@@ -1,20 +1,106 @@
 schema: 1
 port: cjson
 
-# Ultralightweight C JSON parser; tests disabled.
-# Feature switches for this port.
+# cJSON 1.7.18: JSON in ANSI C, plus its JSON Pointer / JSON Patch companion
+# library.  Upstream's CMake install rules are the package (include/cjson, the
+# libraries, lib/cmake/cJSON, libcjson*.pc) and upstream's Unity suite is the
+# verification.
 features:
+  static:
+    default: true
+    description: Build libcjson.a (upstream defaults to a shared library)
+    requires: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build libcjson.so instead of the static archive
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]
+  utils:
+    default: true
+    description: >-
+      Build and install libcjson_utils (JSON Pointer + JSON Patch), which upstream
+      leaves off by default
+    requires: []
+    args: ["-DENABLE_CJSON_UTILS=ON"]
+  no-utils:
+    default: false
+    description: Skip the cJSON_Utils library
+    args: ["-DENABLE_CJSON_UTILS=OFF"]
+    conflicts: ["utils"]
+  locale:
+    default: true
+    description: Compile in upstream's locale-aware number handling (ENABLE_LOCALES)
+    requires: []
+    args: ["-DENABLE_LOCALES=ON"]
+  no-locale:
+    default: false
+    description: Drop locale support
+    args: ["-DENABLE_LOCALES=OFF"]
+    conflicts: ["locale"]
+  tests:
+    default: true
+    description: >-
+      Build and run upstream's suite: 19 library programs (18 Unity tests plus
+      cJSON_test) and 3 utils tests, each a CTest case with its fixtures copied
+      next to the binary
+    requires: []
+    args: []
   no-tests:
     default: false
     description: Skip the upstream test suite
     args: []
-  static:
+    conflicts: ["tests"]
+  cmake-package:
     default: true
-    description: Build static libraries
+    description: Assert upstream's lib/cmake/cJSON package files
+    requires: []
     args: []
-    conflicts: ["shared"]
-  shared:
+  no-cmake-package:
     default: false
-    description: Build shared libraries
+    description: Skip the CMake package assertions
     args: []
-    conflicts: ["static"]
+    conflicts: ["cmake-package"]
+  pkgconfig:
+    default: true
+    description: Assert upstream's generated libcjson.pc (and libcjson_utils.pc)
+    requires: []
+    args: []
+  no-pkgconfig:
+    default: false
+    description: Skip the .pc assertions
+    args: []
+    conflicts: ["pkgconfig"]
+  sanity:
+    default: true
+    description: >-
+      Compile and run a consumer TU: parse, navigate, mutate, print both ways,
+      Duplicate/Compare, JSON Pointer read, JSON Patch apply, and the error path
+    requires: []
+    args: []
+  no-sanity:
+    default: false
+    description: Opt out of the consumer TU
+    args: []
+    conflicts: ["sanity"]
+  docs:
+    default: true
+    description: Install README/CHANGELOG/CONTRIBUTORS/SECURITY under share/doc/cjson
+    requires: []
+    args: []
+  no-docs:
+    default: false
+    description: Opt out of the documentation
+    args: []
+    conflicts: ["docs"]
+  license:
+    default: true
+    description: Install LICENSE (MIT) under share/doc/cjson
+    requires: []
+    args: []
+  no-license:
+    default: false
+    description: Opt out of the license file
+    args: []
+    conflicts: ["license"]

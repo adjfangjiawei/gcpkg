@@ -1,20 +1,104 @@
 schema: 1
 port: json-c
 
-# ONE feature description per library. Enabled features inject
-# build arguments without editing build.lua.
+# json-c 0.18: JSON in C.  Upstream's CMake install rules are the package
+# (include/json-c, the library, lib/cmake/json-c, json-c.pc) and upstream's own
+# shell-driven test suite is the verification.
 features:
-  no-tests:
+  install:
+    default: true
+    description: Install include/json-c, the library and the CMake/pkg-config metadata
+    requires: []
+    args: []
+  no-install:
     default: false
-    description: Skip the upstream test suite
-    args: ["-DBUILD_TESTING=OFF"]
+    description: Opt out of installing anything
+    args: []
+    conflicts: ["install"]
   static:
     default: true
-    description: Build static libraries
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    description: Build libjson-c.a (upstream defaults to building both shapes)
+    requires: []
+    args: ["-DBUILD_STATIC_LIBS=ON", "-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
-    args: ["-DBUILD_SHARED_LIBS=ON"]
+    description: Build libjson-c.so instead of the static archive
+    args: ["-DBUILD_SHARED_LIBS=ON", "-DBUILD_STATIC_LIBS=OFF"]
     conflicts: ["static"]
+  apps:
+    default: true
+    description: >-
+      Build upstream's json_parse tool and run it on a document (upstream ships no
+      install rule for it, so it is exercised in the build tree)
+    requires: []
+    args: ["-DBUILD_APPS=ON"]
+  no-apps:
+    default: false
+    description: Skip the json_parse tool
+    args: []
+    conflicts: ["apps"]
+  tests:
+    default: true
+    description: >-
+      Build and run upstream's test programs: 25 CTest cases, each a /bin/sh driver
+      that diffs the binary's output against tests/<name>.expected*
+    requires: []
+    args: []
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+    args: []
+    conflicts: ["tests"]
+  cmake-package:
+    default: true
+    description: Assert upstream's lib/cmake/json-c package files
+    requires: []
+    args: []
+  no-cmake-package:
+    default: false
+    description: Skip the CMake package assertions
+    args: []
+    conflicts: ["cmake-package"]
+  pkgconfig:
+    default: true
+    description: Assert upstream's generated lib/pkgconfig/json-c.pc
+    requires: []
+    args: []
+  no-pkgconfig:
+    default: false
+    description: Skip the .pc assertion
+    args: []
+    conflicts: ["pkgconfig"]
+  sanity:
+    default: true
+    description: >-
+      Compile and run a consumer TU: parse, navigate object/array/nested values,
+      mutate, serialise compact+pretty, re-parse, and the tokener error path
+    requires: []
+    args: []
+  no-sanity:
+    default: false
+    description: Opt out of the consumer TU
+    args: []
+    conflicts: ["sanity"]
+  docs:
+    default: true
+    description: Install README/ChangeLog/NEWS/AUTHORS/STYLE.txt under share/doc/json-c
+    requires: []
+    args: []
+  no-docs:
+    default: false
+    description: Opt out of the documentation
+    args: []
+    conflicts: ["docs"]
+  license:
+    default: true
+    description: Install COPYING (MIT) under share/doc/json-c
+    requires: []
+    args: []
+  no-license:
+    default: false
+    description: Opt out of the license file
+    args: []
+    conflicts: ["license"]
