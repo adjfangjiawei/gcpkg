@@ -25,6 +25,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
+local cmake = require("gcpkg.build.cmake")
 
 local VERSION = "1.7.0"
 
@@ -109,12 +110,12 @@ local function run_upstream_tests(ctx)
     fs.write(util.join(driver, "CMakeLists.txt"), table.concat(lines, "\n") .. "\n")
 
     local dbuild = util.join(driver, "build")
-    ctx.exec({ "cmake", "-S", driver, "-B", dbuild,
-               "-DCMAKE_BUILD_TYPE=Release",
-               "-DCMAKE_CXX_COMPILER=" .. tostring(ctx.compiler.wrapper_cxx) },
-             { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
-    ctx.exec({ "cmake", "--build", dbuild, "--parallel", tostring(ctx.jobs or 4) },
-             { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
+    -- Through the adapter: no hand-written cmake line, no -DCMAKE_CXX_COMPILER,
+    -- and the configure step is timed against the framework's budget.
+    cmake.driver {
+        src = driver, build_dir = dbuild,
+        exec = ctx.exec, log = ctx.log, env = ctx.env, jobs = ctx.jobs,
+    }
 
     local out = util.join(ctx.build_dir, "ctest.out")
     ctx.exec({ "sh", "-c",
@@ -138,17 +139,16 @@ end
 local function run_lib_use_test(ctx)
     local src = util.join(ctx.src, "tests", "lib_use_test")
     local build = util.join(ctx.build_dir, "lib-use-test")
-    ctx.exec({ "cmake", "-S", src, "-B", build,
-               "-DCMAKE_BUILD_TYPE=Release",
-               "-DCMAKE_CXX_COMPILER=" .. tostring(ctx.compiler.wrapper_cxx),
-               "-DCMAKE_PREFIX_PATH=" .. tostring(ctx.prefix),
-               -- upstream's consumer project says cmake_minimum_required(3.0),
-               -- which CMake  >= 4 refuses outright; this is the documented
-               -- escape hatch and only relaxes that one policy check.
-               "-DCMAKE_POLICY_VERSION_MINIMUM=3.5" },
-             { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
-    ctx.exec({ "cmake", "--build", build, "--parallel", tostring(ctx.jobs or 4) },
-             { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
+    -- A consumer project configured through the adapter: it only needs to be
+    -- pointed at the installed tree (CMAKE_PREFIX_PATH); the policy argument for
+    -- upstream's cmake_minimum_required(3.0), the forced compiler check and the
+    -- compiler itself are supplied by gcpkg.
+    cmake.driver {
+        src = src, build_dir = build,
+        defines = { CMAKE_PREFIX_PATH = tostring(ctx.prefix) },
+        prefix = ctx.prefix,
+        exec = ctx.exec, log = ctx.log, env = ctx.env, jobs = ctx.jobs,
+    }
     local out = util.join(ctx.build_dir, "lib-use-test.out")
     ctx.exec({ "sh", "-c",
                "cd " .. build .. " && ctest --output-on-failure > " .. out ..

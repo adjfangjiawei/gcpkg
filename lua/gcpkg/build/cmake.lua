@@ -298,6 +298,31 @@ macro(check_include_files)
   endif()
 endmacro()
 
+# COMPILER_FORCED also means CMake never learned the compiler's real standard
+# level, so its feature emulation ("CMAKE_CXX_COMPILE_FEATURES is a fixed list")
+# treats cxx_std_20 as already satisfied and emits NO -std= flag at all -- the TU
+# then compiles at the compiler's own default (pfr's C++20-only tests silently
+# built as C++17 and failed on a static_assert).  Translate the standard
+# meta-features into CXX_STANDARD/C_STANDARD, which CMake honours without
+# detection, and pass every other feature through to COMPILE_FEATURES exactly
+# like the builtin command would.
+macro(target_compile_features _gcpkg_tgt)
+  foreach(_gcpkg_f ${ARGN})
+    if(_gcpkg_f STREQUAL "PRIVATE" OR _gcpkg_f STREQUAL "PUBLIC"
+       OR _gcpkg_f STREQUAL "INTERFACE")
+      # visibility keyword: nothing to record
+    elseif(_gcpkg_f MATCHES "^cxx_std_([0-9]+)$")
+      set_property(TARGET ${_gcpkg_tgt} PROPERTY CXX_STANDARD ${CMAKE_MATCH_1})
+      set_property(TARGET ${_gcpkg_tgt} PROPERTY CXX_STANDARD_REQUIRED ON)
+    elseif(_gcpkg_f MATCHES "^c_std_([0-9]+)$")
+      set_property(TARGET ${_gcpkg_tgt} PROPERTY C_STANDARD ${CMAKE_MATCH_1})
+      set_property(TARGET ${_gcpkg_tgt} PROPERTY C_STANDARD_REQUIRED ON)
+    else()
+      set_property(TARGET ${_gcpkg_tgt} APPEND PROPERTY COMPILE_FEATURES ${_gcpkg_f})
+    endif()
+  endforeach()
+endmacro()
+
 # try_run is a probe too: give the table result, never compile or execute.
 function(try_run run_var compile_var)
   if("${compile_var}" IN_LIST GCPKG_TRUE_RESULTS)
@@ -405,6 +430,29 @@ endfunction()
             "letting configure investigate the machine.",
             build, secs, CONFIGURE_BUDGET_SEC))
     end
+    return build
+end
+
+-- Driver / consumer projects a port generates itself (test suites for
+-- header-only libraries, external-project checks) are configured exactly like a
+-- real build: through this module, so the no-probe result table, the forced
+-- compiler checks, the CMake policy argument and the compiler all come from the
+-- framework, and the configure step is timed against the same budget.
+-- Ports must not write "cmake -S ... -B ..." by hand -- that is how a port ends
+-- up re-declaring framework probe policy.
+function M.driver(o)
+    local defines = util.merge({ CMAKE_BUILD_TYPE = "Release" }, o.defines or {})
+    local build = M.configure {
+        src = o.src,
+        build_dir = o.build_dir or util.join(o.src, "build"),
+        prefix = o.prefix,
+        defines = defines,
+        exec = o.exec, log = o.log, env = o.env,
+    }
+    M.build {
+        build_dir = build, jobs = o.jobs, targets = o.targets,
+        exec = o.exec, log = o.log, env = o.env,
+    }
     return build
 end
 

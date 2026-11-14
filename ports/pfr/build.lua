@@ -37,6 +37,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
+local cmake = require("gcpkg.build.cmake")
 local r20 = require("gcpkg.r20")
 
 local VERSION = "1.92.0"
@@ -225,13 +226,13 @@ local function run_upstream_tests(ctx, incdir, dep_includes)
     fs.write(util.join(driver, "CMakeLists.txt"), table.concat(lines, "\n") .. "\n")
 
     local dbuild = util.join(driver, "build")
-    ctx.exec({ "cmake", "-S", driver, "-B", dbuild,
-               "-DCMAKE_BUILD_TYPE=Release",
-               "-DCMAKE_CXX_COMPILER=" .. tostring(ctx.compiler.wrapper_cxx) },
-             { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
-    ctx.exec({ "cmake", "--build", dbuild, "--parallel",
-               tostring(ctx.jobs or 4) },
-             { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
+    -- Configured through gcpkg's cmake adapter: the no-probe result table, the
+    -- forced compiler checks, the policy argument and the compiler are the
+    -- framework's business, and the configure step is timed against its budget.
+    cmake.driver {
+        src = driver, build_dir = dbuild,
+        exec = ctx.exec, log = ctx.log, env = ctx.env, jobs = ctx.jobs,
+    }
 
     local out = util.join(ctx.build_dir, "ctest.out")
     ctx.exec({ "sh", "-c",
