@@ -213,14 +213,23 @@ local function run_upstream_tests(ctx, incdir, boost_inc)
     fs.write(util.join(driver, "CMakeLists.txt"),
              table.concat(lines, "\n") .. "\n")
 
+    -- The driver project is configured through gcpkg's cmake adapter: the
+    -- no-probe result table, the forced compiler checks, the CMake policy
+    -- argument and the compiler itself are the framework's business.  A
+    -- hand-written `cmake -S ... -B ...` (or a -DCMAKE_CXX_COMPILER=... here)
+    -- would be the port restating framework probe policy.
+    local cmake = require("gcpkg.build.cmake")
     local dbuild = util.join(driver, "build")
-    ctx.exec({ "cmake", "-S", driver, "-B", dbuild,
-               "-DCMAKE_BUILD_TYPE=Release",
-               "-DCMAKE_CXX_COMPILER=" .. tostring(ctx.compiler.wrapper_cxx) },
-             { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
-    ctx.exec({ "cmake", "--build", dbuild, "--parallel",
-               tostring(ctx.jobs or 4) },
-             { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
+    cmake.configure {
+        src = driver,
+        build_dir = dbuild,
+        exec = ctx.exec, log = ctx.log, env = ctx.env,
+        defines = { CMAKE_BUILD_TYPE = "Release" },
+    }
+    cmake.build {
+        build_dir = dbuild, jobs = ctx.jobs,
+        exec = ctx.exec, log = ctx.log, env = ctx.env,
+    }
 
     local out = util.join(ctx.build_dir, "ctest.out")
     ctx.exec({ "sh", "-c",
