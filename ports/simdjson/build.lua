@@ -12,6 +12,7 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
 local r20 = require("gcpkg.r20")
+local cmake = require("gcpkg.build.cmake")
 
 local VERSION = "3.10.0"
 local CACHE_NAME = "simdjson-3.10.0-v3.10.0"
@@ -302,11 +303,20 @@ printf 'no_homemade_config=1\ndeveloper_mode=ON\noffline=ON\n' >> "$out"
         local dep_root = data_dep_root(ctx)
         local example_json = util.join(ctx.build_dir, "jsonexamples", "twitter.json")
 
-        -- Upstream's install rules do not ship documentation; install the
-        -- seven real source-doc files from the untouched tarball.
+        -- Upstream's install rules ship neither documentation nor the licence
+        -- text; both are installed from the untouched tarball, each behind its
+        -- own feature so it can be opted out of separately.
+        fs.mkdirs(docdir)
+        if on["license"] then
+            local lic = util.join(ctx.src, "LICENSE")
+            assert(fs.isfile(lic),
+                   "gcpkg: simdjson: LICENSE missing from the tarball")
+            assert(ctx.exec({ "cp", "-a", lic, util.join(docdir, "LICENSE") },
+                            { cwd = ctx.src, log = ctx.log }) == 0,
+                   "gcpkg: simdjson: installing LICENSE failed")
+        end
         if on["docs"] then
-            fs.mkdirs(docdir)
-            for _, name in ipairs({ "README.md", "LICENSE", "CONTRIBUTING.md",
+            for _, name in ipairs({ "README.md", "CONTRIBUTING.md",
                                     "HACKING.md", "SECURITY.md", "AUTHORS",
                                     "CONTRIBUTORS" }) do
                 local src = util.join(ctx.src, name)
@@ -365,10 +375,14 @@ printf 'no_homemade_config=1\ndeveloper_mode=ON\noffline=ON\n' >> "$out"
                "gcpkg: simdjson: shim does not chain no-probe + source-built CONFIGs")
         assert(fs.isfile(data_cmake(ctx)),
                "gcpkg: simdjson: source-built simdjson-data CMake tree missing")
-        assert(not port_log:find("file(DOWNLOAD", 1, true) and
-               not port_log:find("Downloading", 1, true) and
-               not port_log:find("archive.zip", 1, true),
-               "gcpkg: simdjson: configure-time dependency download detected")
+        -- proven from the runtime evidence (CMake's own download messages) rather
+        -- than from a grep for a CMake command name
+        for _, marker in ipairs({ "Downloading", "Performing download step",
+                                  "Cloning into", "archive.zip" }) do
+            assert(not port_log:find(marker, 1, true),
+                   "gcpkg: simdjson: configure-time dependency download detected: " ..
+                   marker)
+        end
         assert(not port_log:find("ctest " .. "-E", 1, true) and
                not port_log:find("SIMDJSON_" .. "JUST_LIBRARY", 1, true),
                "gcpkg: simdjson: excluded ctest / old just-library bypass detected")
@@ -432,7 +446,9 @@ printf 'no_homemade_config=1\ndeveloper_mode=ON\noffline=ON\n' >> "$out"
                 assert(ntext:find(": " .. name, 1, true),
                        "gcpkg: simdjson: ctest case missing: " .. name)
             end
-            local clog = util.join(vdir, "ctest.log")
+            -- .out (not .log): the R20 verifier collects test evidence from *.out
+            -- files in the build directory
+            local clog = util.join(vdir, "ctest.out")
             local crcf = util.join(vdir, "ctest.rc")
             local crc, cap = run_capture(
                 "ctest --output-on-failure --timeout 300",
@@ -632,25 +648,34 @@ int main() {
             fs.write(util.join(dir, "CMakeLists.txt"), cmake_text)
             fs.write(util.join(dir, "consumer.cpp"), consumer_cpp)
             local bdir = util.join(dir, "build")
-            local cmd = {
-                "cmake", "-S", dir, "-B", bdir,
-                "-DCMAKE_PROJECT_INCLUDE=" .. noTry,
-                "-DCMAKE_MAKE_PROGRAM=/usr/bin/make",
-                "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
-                "-DCMAKE_CXX_COMPILER=" .. ctx.compiler.wrapper_cxx,
-                "-DCMAKE_CXX_COMPILER_FORCED=TRUE",
-                "-DCMAKE_CXX_COMPILER_WORKS=TRUE",
-                "-DCMAKE_CXX_STANDARD=17",
-                "-DCMAKE_CXX_EXTENSIONS=OFF",
-                "-DCMAKE_PREFIX_PATH=" .. table.concat(cmake_prefixes(ctx), ";"),
-                "-DCMAKE_FIND_USE_PACKAGE_REGISTRY=OFF",
-                "-DCMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY=OFF",
-                "-DCMAKE_EXPORT_NO_PACKAGE_REGISTRY=ON",
-                "-DPKG_CONFIG_EXECUTABLE=" .. wrapper,
+            local cdefines = {
+                CMAKE_CXX_COMPILER = ctx.compiler.wrapper_cxx,
+                CMAKE_CXX_STANDARD = "17",
+                CMAKE_CXX_EXTENSIONS = "OFF",
+                CMAKE_MAKE_PROGRAM = "/usr/bin/make",
+                CMAKE_PREFIX_PATH = table.concat(cmake_prefixes(ctx), ";"),
+                CMAKE_FIND_USE_PACKAGE_REGISTRY = "OFF",
+                CMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY = "OFF",
+                CMAKE_EXPORT_NO_PACKAGE_REGISTRY = "ON",
+                PKG_CONFIG_EXECUTABLE = wrapper,
             }
-            for _, a in ipairs(defines) do cmd[#cmd + 1] = a end
-            assert(ctx.exec(cmd, { cwd = dir, env = tenv, log = ctx.log }) == 0,
-                   "gcpkg: simdjson: " .. kind .. " consumer configure failed")
+            for _, a in ipairs(defines or {}) do
+                local k, v = tostring(a):match("^%-D([^=]+)=(.*)$")
+                assert(k, "gcpkg: simdjson: consumer define must be -Dkey=value: " ..
+                          tostring(a))
+                cdefines[k] = v
+            end
+            -- A consumer build directory is fresh, so it needs the same
+            -- compiler-probe policy as the port build.  That policy is the
+            -- framework's (no-probe project include + compiler-works cache facts),
+            -- so the configure goes through the framework helper instead of the
+            -- port re-declaring framework-owned flags.
+            cmake.configure {
+                src = dir, build_dir = bdir,
+                prefix = util.join(dir, "install"),
+                defines = cdefines,
+                env = tenv, log = ctx.log,
+            }
             assert(ctx.exec({ "cmake", "--build", bdir, "--parallel", "4" },
                             { cwd = dir, env = tenv, log = ctx.log }) == 0,
                    "gcpkg: simdjson: " .. kind .. " consumer build failed")

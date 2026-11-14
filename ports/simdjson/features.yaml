@@ -135,10 +135,20 @@ features:
     conflicts: ["sanity"]
   docs:
     default: true
-    description: Install the upstream README, LICENSE and contributor source documentation
+    description: Install the upstream README and contributor source documentation
     args: []
   no-docs:
     default: false
     description: Opt out of upstream source documentation
     args: []
     conflicts: ["docs"]
+  license:
+    default: true
+    description: Install the upstream LICENSE (Apache-2.0) under share/doc/simdjson
+    requires: []
+    args: []
+  no-license:
+    default: false
+    description: Opt out of the license file
+    args: []
+    conflicts: ["license"]
