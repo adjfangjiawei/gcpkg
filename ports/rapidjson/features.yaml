@@ -1,20 +1,83 @@
 schema: 1
 port: rapidjson
 
-# Header-only C++ JSON library: no libraries exported, headers only.
-# Feature switches for this port.
+# rapidjson 1.1.0: header-only, SAX + DOM JSON with a schema validator.  Install
+# is upstream's include tree plus its CMake package, .pc file and the doc/examples
+# directory; verification is upstream's 25-TU GoogleTest suite.
 features:
+  install:
+    default: true
+    description: Install include/rapidjson plus CMake and pkg-config metadata
+    requires: []
+    args: []
+  no-install:
+    default: false
+    description: Opt out of installing anything
+    args: []
+    conflicts: ["install"]
+  tests:
+    default: true
+    description: >-
+      Build and run upstream's GoogleTest suite (test/unittest, one CTest case)
+      against the gcpkg googletest port
+    requires: ["googletest"]
+    args: []
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: Skip the upstream GoogleTest suite
     args: []
-  static:
+    conflicts: ["tests"]
+  cmake-package:
     default: true
-    description: Build static libraries
+    description: Assert upstream's lib/cmake/RapidJSON package files
+    requires: []
     args: []
-    conflicts: ["shared"]
-  shared:
+  no-cmake-package:
     default: false
-    description: Build shared libraries
+    description: Skip the CMake package assertions
     args: []
-    conflicts: ["static"]
+    conflicts: ["cmake-package"]
+  pkgconfig:
+    default: true
+    description: Assert upstream's generated lib/pkgconfig/RapidJSON.pc
+    requires: []
+    args: []
+  no-pkgconfig:
+    default: false
+    description: Skip the .pc assertion
+    args: []
+    conflicts: ["pkgconfig"]
+  sanity:
+    default: true
+    description: >-
+      Compile and run a consumer TU against the installed headers: DOM parse,
+      mutate + Writer + re-parse, JSON Pointer lookup, parse-error reporting
+    requires: []
+    args: []
+  no-sanity:
+    default: false
+    description: Opt out of the consumer TU
+    args: []
+    conflicts: ["sanity"]
+  docs:
+    default: true
+    description: >-
+      Keep upstream's documentation install (share/doc/RapidJSON/readme.md and the
+      example sources) and build the examples in the install pass
+    requires: []
+    args: []
+  no-docs:
+    default: false
+    description: Opt out of the documentation and the examples
+    args: []
+    conflicts: ["docs"]
+  license:
+    default: true
+    description: Install license.txt (MIT) under share/doc/RapidJSON
+    requires: []
+    args: []
+  no-license:
+    default: false
+    description: Opt out of the license file
+    args: []
+    conflicts: ["license"]
