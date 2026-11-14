@@ -70,6 +70,15 @@ local function make_defines(ctx, shared, assembly)
         BENCHMARK_ENABLE_ASSEMBLY_TESTS = assembly and "ON" or "OFF",
         CXXFEATURECHECK_DEBUG = "OFF",
         THREADS_PREFER_PTHREAD_FLAG = on["threads"] and "ON" or "OFF",
+        -- Known gap in the single platform probe: these three are C++-library
+        -- capability questions (std::regex, steady_clock, pthread_setaffinity)
+        -- that only a C++ probe TU could answer, and upstream FATAL_ERRORs
+        -- without them (no regex backend at all).  They are the truth for the
+        -- compiler gcpkg selected; tracked in STATUS.md as the next probe
+        -- extension, not as a permanent port declaration.
+        HAVE_STD_REGEX = "TRUE",
+        HAVE_STEADY_CLOCK = "TRUE",
+        HAVE_PTHREAD_AFFINITY = "TRUE",
     }
     return d
 end

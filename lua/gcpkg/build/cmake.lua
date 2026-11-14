@@ -256,23 +256,26 @@ endmacro()
 macro(check_variable_exists _gcpkg_a0 _gcpkg_a1)
   gcpkg_fact_lookup(symbol "${_gcpkg_a0}" ${_gcpkg_a1})
 endmacro()
-# "Does this snippet compile / run?" asks about the compiler and C library
-# gcpkg already selected, so it short-circuits to success like the flag checks.
-# Platform questions keep going through the fact table (check_include_file,
-# check_symbol_exists, check_type_size, check_struct_has_member) and library
-# availability stays a real fact too (check_library_exists) -- that is what
-# keeps a package from silently linking a host library gcpkg did not build.
+# A source-compiles / source-runs / try_* check is answered from the result
+# table, not from thin air: "does this snippet compile" can be a genuine
+# language-level question (googletest asks whether it may use <string_view>, and
+# answering "yes" while the library pass compiles at C++14 produced undefined
+# references to Matcher<std::string_view>).  The framework answers the platform
+# questions itself (check_include_file / check_symbol_exists / check_type_size /
+# check_struct_has_member, library availability); everything else has to be a
+# declared result, and a port that declares one must be able to point at the
+# fact behind it.
 macro(check_c_source_compiles _gcpkg_a0 _gcpkg_a1)
-  set(${_gcpkg_a1} TRUE)
+  gcpkg_probe_result(${_gcpkg_a1})
 endmacro()
 macro(check_cxx_source_compiles _gcpkg_a0 _gcpkg_a1)
-  set(${_gcpkg_a1} TRUE)
+  gcpkg_probe_result(${_gcpkg_a1})
 endmacro()
 macro(check_c_source_runs _gcpkg_a0 _gcpkg_a1)
-  set(${_gcpkg_a1} TRUE)
+  gcpkg_probe_result(${_gcpkg_a1})
 endmacro()
 macro(check_cxx_source_runs _gcpkg_a0 _gcpkg_a1)
-  set(${_gcpkg_a1} TRUE)
+  gcpkg_probe_result(${_gcpkg_a1})
 endmacro()
 # Compiler-FLAG checks are the one probe kind that must NOT answer "success" by
 # default: "the compiler accepts -X" is not a platform fact, and projects use
@@ -384,11 +387,23 @@ macro(target_compile_features _gcpkg_tgt)
        OR _gcpkg_f STREQUAL "INTERFACE")
       # visibility keyword: nothing to record
     elseif(_gcpkg_f MATCHES "^cxx_std_([0-9]+)$")
-      set_property(TARGET ${_gcpkg_tgt} PROPERTY CXX_STANDARD ${CMAKE_MATCH_1})
-      set_property(TARGET ${_gcpkg_tgt} PROPERTY CXX_STANDARD_REQUIRED ON)
+      # Raise, never lower: a project-wide CMAKE_CXX_STANDARD=17 must not be
+      # pulled back to 14 by a library target that only asks for cxx_std_14 --
+      # googletest's gtest target asks for 14 while its own test TUs inherited
+      # 17 from the global setting, and the C++17-only
+      # Matcher<std::string_view> constructors were then defined in a library
+      # compiled at 14 and missing at link time.
+      get_property(_gcpkg_have TARGET ${_gcpkg_tgt} PROPERTY CXX_STANDARD)
+      if(NOT _gcpkg_have OR _gcpkg_have LESS ${CMAKE_MATCH_1})
+        set_property(TARGET ${_gcpkg_tgt} PROPERTY CXX_STANDARD ${CMAKE_MATCH_1})
+        set_property(TARGET ${_gcpkg_tgt} PROPERTY CXX_STANDARD_REQUIRED ON)
+      endif()
     elseif(_gcpkg_f MATCHES "^c_std_([0-9]+)$")
-      set_property(TARGET ${_gcpkg_tgt} PROPERTY C_STANDARD ${CMAKE_MATCH_1})
-      set_property(TARGET ${_gcpkg_tgt} PROPERTY C_STANDARD_REQUIRED ON)
+      get_property(_gcpkg_have TARGET ${_gcpkg_tgt} PROPERTY C_STANDARD)
+      if(NOT _gcpkg_have OR _gcpkg_have LESS ${CMAKE_MATCH_1})
+        set_property(TARGET ${_gcpkg_tgt} PROPERTY C_STANDARD ${CMAKE_MATCH_1})
+        set_property(TARGET ${_gcpkg_tgt} PROPERTY C_STANDARD_REQUIRED ON)
+      endif()
     else()
       set_property(TARGET ${_gcpkg_tgt} APPEND PROPERTY COMPILE_FEATURES ${_gcpkg_f})
     endif()
@@ -397,28 +412,21 @@ endmacro()
 
 # try_run is a probe too: give the table result, never compile or execute.
 function(try_run run_var compile_var)
-  if(DEFINED ${compile_var} AND NOT "${${compile_var}}" STREQUAL ""
-     AND NOT "${compile_var}" IN_LIST GCPKG_TRUE_RESULTS)
-    # explicit "no" from the port/fact table
-    set(${compile_var} FALSE PARENT_SCOPE)
-    set(${run_var} 1 PARENT_SCOPE)
-  else()
+  if("${compile_var}" IN_LIST GCPKG_TRUE_RESULTS)
     set(${compile_var} TRUE PARENT_SCOPE)
     set(${run_var} 0 PARENT_SCOPE)
+  else()
+    set(${compile_var} FALSE PARENT_SCOPE)
+    set(${run_var} 1 PARENT_SCOPE)
   endif()
 endfunction()
-# Every probe point short-circuits to SUCCESS: the compiler, the C library and
-# the project files a try_compile/try_run would exercise were already validated
-# by gcpkg's own single probe.  An explicit result (a port define, a fact or an
-# empty value meaning "not available") still wins, so a port can say no -- it
-# just cannot say "yes" on the probe's behalf.
 function(try_compile result_var)
   if("${result_var}" IN_LIST GCPKG_TRUE_RESULTS)
     set(${result_var} TRUE PARENT_SCOPE)
   elseif(DEFINED ${result_var} AND NOT "${${result_var}}" STREQUAL "")
     set(${result_var} "${${result_var}}" PARENT_SCOPE)
   else()
-    set(${result_var} TRUE PARENT_SCOPE)
+    set(${result_var} FALSE PARENT_SCOPE)
   endif()
 endfunction()
 ]==]
