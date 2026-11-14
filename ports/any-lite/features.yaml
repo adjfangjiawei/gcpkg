@@ -30,6 +30,15 @@ features:
     description: Opt out of the example programs
     args: []
     conflicts: ["examples"]
+  license:
+    default: true
+    description: Install upstream LICENSE.txt (BSL-1.0) under share/doc/any-lite
+    args: []
+  no-license:
+    default: false
+    description: Opt out of the license file
+    args: []
+    conflicts: ["license"]
   select-std:
     default: true
     description: Force std::any selection (mutually exclusive with select-nonstd)

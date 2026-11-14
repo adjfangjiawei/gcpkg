@@ -75,16 +75,34 @@ endforeach()
 ]])
     end,
     post_install = function(ctx)
-        -- Install the license the old header recipe used to copy.
-        local license = fs.read(ctx.src .. "/LICENSE.txt") or ""
-        fs.write(ctx.prefix .. "/share/doc/any-lite/LICENSE.txt", license)
+        local vdir = ctx.build_dir .. "/verify"
+        fs.mkdirs(vdir)
+        -- Upstream's install rules ship the headers only, so the licence text is
+        -- installed from the untouched tarball -- behind its own feature so it can
+        -- be opted out of separately from the build.
+        if ctx.features.enabled["license"] then
+            local text = assert(fs.read(ctx.src .. "/LICENSE.txt"),
+                                "gcpkg: any-lite: LICENSE.txt missing from the tarball")
+            local docdir = ctx.prefix .. "/share/doc/any-lite"
+            fs.mkdirs(docdir)
+            fs.write(docdir .. "/LICENSE.txt", text)
+        end
         -- The tests are a default-ON feature: actually run them, not just
-        -- compile them.  ctest is a build tool, not a library probe.
+        -- compile them.  ctest is a build tool, not a library probe.  The output
+        -- is kept in the build directory as evidence.
         if ctx.features.enabled["tests"] then
-            ctx.exec({ "ctest", "--test-dir", ctx.build_dir,
-                       "--output-on-failure", "--parallel",
-                       tostring(ctx.jobs) },
+            local out = vdir .. "/any-lite-ctest.out"
+            ctx.exec({ "sh", "-c",
+                       "cd " .. ctx.build_dir .. " && ctest --output-on-failure " ..
+                       "--timeout 600 --parallel " .. tostring(ctx.jobs) ..
+                       " > " .. out .. " 2>&1 < /dev/null; echo $? > " .. out .. ".rc" },
                      { cwd = ctx.build_dir, log = ctx.log })
+            local text = assert(fs.read(out),
+                                "gcpkg: any-lite: missing ctest output")
+            local rc = (fs.read(out .. ".rc") or "?"):gsub("%s", "")
+            assert(text:find("100% tests passed", 1, true),
+                   "gcpkg: any-lite: upstream ctest did not pass:\n" .. text)
+            assert(rc == "0", "gcpkg: any-lite: ctest exited with " .. rc)
         end
     end,
     exports = {
