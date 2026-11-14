@@ -80,6 +80,23 @@ function M.configure(o)
     -- global config and the one gcpkg probe describe the ACTUAL platform.
     local defines = util.merge(type(o.defines) == "table" and o.defines or {},
                               triplet.cmake_defines())
+    -- Package-registry lookup and the pkg-config binary are framework policy,
+    -- not port decisions: a configure must never resolve a dependency out of
+    -- whatever user/system registry happens to exist on this machine, and it
+    -- must go through the store's source-only pkg-config wrapper.  Every port
+    -- (and every consumer project) gets the same three switches without
+    -- spelling them out; a port that really wants something else still can,
+    -- because an explicit define wins.
+    for k, v in pairs({ CMAKE_FIND_USE_PACKAGE_REGISTRY = "OFF",
+                        CMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY = "OFF",
+                        CMAKE_EXPORT_NO_PACKAGE_REGISTRY = "ON" }) do
+        if defines[k] == nil then defines[k] = v end
+    end
+    if defines.PKG_CONFIG_EXECUTABLE == nil then
+        local wrapper = util.join(require("gcpkg.paths").store_root(),
+                                  "bin", "gcpkg-pkg-config")
+        if fs.isfile(wrapper) then defines.PKG_CONFIG_EXECUTABLE = wrapper end
+    end
     -- R20: no port runs feature-detection probes.  try_compile is replaced
     -- by a result table; find_package is overridden so imported targets are
     -- supplied directly instead of being discovered through probes.
@@ -483,6 +500,10 @@ function M.driver(o)
         build_dir = o.build_dir or util.join(o.src, "build"),
         prefix = o.prefix,
         defines = defines,
+        -- Extra command-line arguments (a -Dcxxopts_DIR=..., a -C initial
+        -- cache, a generator) are the caller's business; gcpkg still supplies
+        -- compiler, short-circuit, policy and registry switches itself.
+        args = o.args, generator = o.generator, toolchain = o.toolchain,
         exec = o.exec, log = o.log, env = o.env,
     }
     M.build {
