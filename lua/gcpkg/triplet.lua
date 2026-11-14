@@ -45,6 +45,9 @@ local HEADERS = {
     "wordexp.h", "sys/endian.h", "sys/shm.h",
     -- ICU4C: ELF data packaging, xlocale compatibility, nl_langinfo(CODESET).
     "elf.h", "xlocale.h", "langinfo.h",
+    "sys/cdefs.h", "syslog.h", "sys/random.h", "sys/syscall.h",
+    "sys/utsname.h", "sched.h", "libgen.h", "semaphore.h", "paths.h",
+    "spawn.h", "sys/auxv.h",
 }
 
 local FUNCTIONS = {
@@ -85,6 +88,22 @@ local FUNCTIONS = {
     "pthread_mutex_destroy", "wcscpy", "floor",
     "tzname", "_tzname", "timezone", "_timezone", "__timezone",
     "___timezone",
+    -- Symbols that json-c and other C libraries probe with
+    -- check_symbol_exists()/check_function_exists() before including <math.h>
+    -- or <locale.h>.  GLIBC exposes several of them both as macros and as
+    -- weak symbols, so they are added to the macro table below as well.
+    "setlocale", "isinf", "isnan", "nan", "finite", "isfinite",
+    "lround", "trunc", "modf", "strtod",
+}
+
+-- Preprocessor macros are not symbols: dlsym() cannot see them, but upstreams
+-- routinely run check_symbol_exists(NAME "header.h" ...) for them (json-c does
+-- it for INFINITY/NAN before enabling infinity serialisation).  They are probed
+-- with #ifdef here and published through the same `func:` channel, so the
+-- shared fact table answers both forms.
+local MACROS = {
+    "INFINITY", "NAN", "HUGE_VAL", "M_PI", "SIZE_MAX", "SSIZE_MAX",
+    "isinf", "isnan", "isfinite", "signbit", "fpclassify",
 }
 
 local TYPES = {
@@ -106,6 +125,14 @@ local HEADER_TMPL = [==[
 #endif
 #else
   printf("header:%s=1\n");
+#endif
+]==]
+
+local MACRO_TMPL = [==[
+#ifdef %s
+  printf("func:%s=1\n");
+#else
+  printf("func:%s=0\n");
 #endif
 ]==]
 
@@ -133,6 +160,17 @@ local PROLOG = [==[
 #include <wchar.h>
 #include <dlfcn.h>
 #include <langinfo.h>
+/* Headers whose macros upstreams probe with check_symbol_exists(): INFINITY,
+   NAN, isnan/isinf, SIZE_MAX, SSIZE_MAX ... None of these exist until the
+   header is in scope, so the macro table would read 0 for all of them. */
+#include <math.h>
+#include <float.h>
+#include <limits.h>
+#include <locale.h>
+#include <inttypes.h>
+#include <stdint.h>
+#include <fcntl.h>
+#include <unistd.h>
 #define GCPKG_STR2(x) #x
 #define GCPKG_STR(x) GCPKG_STR2(x)
 #if defined(__has_include)
@@ -284,6 +322,9 @@ function M.probe_source()
     out[#out + 1] = EPILOG
     for _, h in ipairs(HEADERS) do
         out[#out + 1] = string.format(HEADER_TMPL, h, h, h, h)
+    end
+    for _, m in ipairs(MACROS) do
+        out[#out + 1] = string.format(MACRO_TMPL, m, m, m)
     end
     for _, t in ipairs(TYPES) do
         if t:match("^__int") then

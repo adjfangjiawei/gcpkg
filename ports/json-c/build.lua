@@ -25,12 +25,14 @@
 --
 -- json-c discovers its platform with ~40 `check_include_file()` /
 -- `check_symbol_exists()` / `check_type_size()` calls whose results land in
--- config.h.  gcpkg runs no probes, so *every* one of them reads false and the
--- library then fails to compile at all (`STDC_HEADERS` off means arraylist.c has
--- no <stdlib.h>).  The port therefore declares the linux/glibc facts explicitly
--- -- booleans as TRUE, sizes as numbers -- which gcpkg's no-probe layer treats as
--- the supplied result.  They are static facts about the target, not probe
--- shortcuts: nothing is discovered at build time either way.
+-- config.h.  The library must not run those probes, so gcpkg SHORT-CIRCUITS every
+-- one of them with the result table built from its single platform probe: the
+-- shim maps check_include_file/check_symbol_exists/check_type_size onto
+-- GCPKG_FACT_HEADER_*/SYMBOL_*/TYPE_* by semantics, not by variable name.  This
+-- port therefore declares **nothing** about the platform -- no HAVE_*, no
+-- SIZEOF_*, no ac_cv_* -- and json-c's config.h is filled in entirely from facts
+-- gcpkg already measured once.  (See the batch16 note in STATUS.md: the earlier
+-- "declare 35 HAVE_* as TRUE in the port" version was the opposite of the rule.)
 --
 -- The `apps` feature builds upstream's json_parse tool.  Upstream deliberately
 -- does not install it ("no install instructions here yet"), so the port runs it
@@ -42,37 +44,6 @@ local cc = require("gcpkg.build.cc")
 
 local VERSION = "0.18"
 local SOURCE_SHA = "3112c1f25d39eca661fe3fc663431e130cc6e2f900c081738317fba49d29e298"
-
--- linux/glibc facts json-c would otherwise discover with check_*()
-local PLATFORM_TRUE = {
-    "STDC_HEADERS", "HAVE_STDLIB_H", "HAVE_STDARG_H", "HAVE_STRING_H",
-    "HAVE_STRINGS_H", "HAVE_UNISTD_H", "HAVE_SYS_TYPES_H", "HAVE_SYS_STAT_H",
-    "HAVE_SYS_PARAM_H", "HAVE_SYS_CDEFS_H", "HAVE_SYS_RESOURCE_H",
-    "HAVE_LIMITS_H", "HAVE_LOCALE_H", "HAVE_STDINT_H", "HAVE_INTTYPES_H",
-    "HAVE_FCNTL_H", "HAVE_DLFCN_H", "HAVE_ENDIAN_H", "HAVE_MEMORY_H",
-    "HAVE_SNPRINTF", "HAVE_VASPRINTF", "HAVE_VSNPRINTF", "HAVE_VPRINTF",
-    "HAVE_REALLOC", "HAVE_SETLOCALE", "HAVE_USELOCALE", "HAVE_STRCASECMP",
-    "HAVE_STRNCASECMP", "HAVE_STRDUP", "HAVE_STRERROR", "HAVE_OPEN",
-    "HAVE_DECL_INFINITY", "HAVE_DECL_ISINF", "HAVE_DECL_ISNAN", "HAVE_DECL_NAN",
-}
--- LP64: int 4, long/long long/size_t/ssize_t/int64_t 8
-local PLATFORM_SIZES = {
-    SIZEOF_INT = "4", SIZEOF_LONG = "8", SIZEOF_LONG_LONG = "8",
-    SIZEOF_SIZE_T = "8", SIZEOF_INT64_T = "8", SIZEOF_SSIZE_T = "8",
-}
-
-local function size_count()
-    local n = 0
-    for _ in pairs(PLATFORM_SIZES) do n = n + 1 end
-    return n
-end
-
-local function platform_facts()
-    local d = {}
-    for _, k in ipairs(PLATFORM_TRUE) do d[k] = "TRUE" end
-    for k, v in pairs(PLATFORM_SIZES) do d[k] = v end
-    return d
-end
 
 local PROBE = [==[
 #include <json-c/json.h>
@@ -167,9 +138,6 @@ local function run_upstream_tests(ctx)
     if fs.isfile(shim) then
         defines[#defines + 1] = "CMAKE_PROJECT_INCLUDE=" .. shim
     end
-    for k, v in pairs(platform_facts()) do
-        defines[#defines + 1] = k .. "=" .. v
-    end
     local args = { "cmake", "-S", ctx.src, "-B", dbuild }
     for _, d in ipairs(defines) do args[#args + 1] = "-D" .. d end
     ctx.exec(args, { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
@@ -226,7 +194,6 @@ return recipe.cmake {
                 CMAKE_INSTALL_LIBDIR = "lib",
                 CMAKE_INSTALL_BINDIR = "bin",
             }
-            for k, v in pairs(platform_facts()) do d[k] = v end
             return d
         end,
     },
@@ -316,11 +283,11 @@ return recipe.cmake {
             "valgrind=not used (available on this host but its vgdb FIFOs cannot " ..
                 "be created on the store, so tests/test-defs.sh is run with " ..
                 "USE_VALGRIND=0; output is still diffed against tests/*.expected)",
-            "platform_facts=" .. tostring(#PLATFORM_TRUE) ..
-                " header/symbol facts declared TRUE plus " ..
-                tostring(size_count()) .. " type sizes (LP64) instead of being " ..
-                "probed; without them json-c's config.h has STDC_HEADERS off and " ..
-                "arraylist.c does not even see <stdlib.h>",
+            "platform_facts=none declared by the port; json-c's ~40 config.h " ..
+                "checks are short-circuited by gcpkg's result table " ..
+                "(GCPKG_FACT_HEADER_*/SYMBOL_*/TYPE_* from the single platform " ..
+                "probe), including the check_include_files() list form that " ..
+                "STDC_HEADERS comes from",
             "headers=" .. tostring(headers),
             "library=" .. (on["shared"] and "shared" or "static"),
             "werror=OFF (upstream defaults DISABLE_WERROR=OFF, i.e. -Werror on: " ..

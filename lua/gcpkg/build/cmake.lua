@@ -235,12 +235,50 @@ macro(check_type_size _gcpkg_a0 _gcpkg_a1)
   gcpkg_fact_lookup(type "${_gcpkg_a0}" ${_gcpkg_a1})
   set(HAVE_${_gcpkg_a1} ${${_gcpkg_a1}})
 endmacro()
+# check_include_files("a.h;b.h;c.h" STDC_HEADERS) -- the multi-header form.
+# Answering it from the shared fact table keeps this a table lookup instead of a
+# compile: TRUE only if the one probe already saw EVERY header in the list.
+# Without this, a library that gates its includes on the result (json-c's
+# STDC_HEADERS guards <stdlib.h>/<string.h>) reads FALSE and does not compile at
+# all, which then looks like a port bug when the platform fact is simply known.
 macro(check_include_files)
-  set(_gcpkg_last "")
-  foreach(_gcpkg_item ${ARGV})
-    set(_gcpkg_last "${_gcpkg_item}")
-  endforeach()
-  gcpkg_probe_result(${_gcpkg_last})
+  set(_gcpkg_args ${ARGV})
+  list(LENGTH _gcpkg_args _gcpkg_nargs)
+  if(_gcpkg_nargs LESS 2)
+    set(_gcpkg_out_v "")
+    set(_gcpkg_hdrs ${_gcpkg_args})
+  else()
+    math(EXPR _gcpkg_last_idx "${_gcpkg_nargs} - 1")
+    list(GET _gcpkg_args ${_gcpkg_last_idx} _gcpkg_out_v)
+    list(REMOVE_AT _gcpkg_args ${_gcpkg_last_idx})
+    set(_gcpkg_hdrs ${_gcpkg_args})
+  endif()
+  # an explicitly supplied result (port define / user fact) always wins
+  if(_gcpkg_out_v AND "${${_gcpkg_out_v}}" IN_LIST GCPKG_TRUE_RESULTS)
+    set(${_gcpkg_out_v} "1")
+  elseif(_gcpkg_out_v AND DEFINED ${_gcpkg_out_v}
+         AND NOT "${${_gcpkg_out_v}}" STREQUAL "")
+    set(${_gcpkg_out_v} "${${_gcpkg_out_v}}")
+  else()
+    set(_gcpkg_ok TRUE)
+    set(_gcpkg_seen FALSE)
+    foreach(_gcpkg_h ${_gcpkg_hdrs})
+      if(NOT "${_gcpkg_h}" STREQUAL "")
+        set(_gcpkg_seen TRUE)
+        gcpkg_fact_lookup(header "${_gcpkg_h}" _gcpkg_r)
+        string(TOLOWER "${_gcpkg_r}" _gcpkg_rl)
+        if("${_gcpkg_rl}" STREQUAL "" OR "${_gcpkg_rl}" STREQUAL "0"
+           OR "${_gcpkg_rl}" STREQUAL "no" OR "${_gcpkg_rl}" STREQUAL "false")
+          set(_gcpkg_ok FALSE)
+        endif()
+      endif()
+    endforeach()
+    if(_gcpkg_ok AND _gcpkg_seen)
+      set(${_gcpkg_out_v} "1")
+    elseif(_gcpkg_out_v)
+      set(${_gcpkg_out_v} "")
+    endif()
+  endif()
 endmacro()
 
 # try_run is a probe too: give the table result, never compile or execute.

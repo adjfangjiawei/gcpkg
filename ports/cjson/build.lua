@@ -18,10 +18,13 @@
 --    real upstream feature (headers, library, .pc and its own 3 Unity tests), so
 --    the port enables it by default and proves it with those tests.
 --  * ENABLE_CUSTOM_COMPILER_FLAGS=ON -- that block adds -Werror -Wconversion
---    -Wc++-compat -std=c89 ... but only after a CHECK_C_COMPILER_FLAG() for each
---    one.  gcpkg runs no probes, so the port turns the block off rather than
---    pretend the flags were accepted: a dependency must not inherit upstream's
---    -Werror anyway.
+--    -Wc++-compat -std=c89 ... but only after a CHECK_C_COMPILER_FLAG() per flag.
+--    The port leaves the option at its upstream default and changes nothing:
+--    gcpkg short-circuits every one of those checks through its result table, so
+--    no compiler is ever invoked and no flag is added -- which also means a
+--    consumer build never inherits upstream's -Werror.  Overriding the option
+--    here would have been the port "solving" a probe problem that the framework
+--    already answers.
 --  * ENABLE_CJSON_TEST=ON -- kept off in the install build (the tests are a
 --    separately configured build directory, see run_upstream_tests()).
 --
@@ -134,7 +137,6 @@ local function run_upstream_tests(ctx)
         "ENABLE_CJSON_TEST=ON",
         "ENABLE_CJSON_UTILS=" .. (on["utils"] and "ON" or "OFF"),
         "BUILD_SHARED_LIBS=" .. (on["shared"] and "ON" or "OFF"),
-        "ENABLE_CUSTOM_COMPILER_FLAGS=OFF",
         "ENABLE_TARGET_EXPORT=ON",
         "CMAKE_BUILD_TYPE=Release",
         "CMAKE_C_COMPILER=" .. tostring(ctx.compiler.wrapper_cc),
@@ -195,6 +197,8 @@ return recipe.cmake {
                 -- upstream Off, pinned so one prefix never gets two libcjson.*
                 BUILD_SHARED_AND_STATIC_LIBS = "OFF",
                 ENABLE_CJSON_UTILS = (on["utils"] and "ON" or "OFF"),
+                -- left at upstream's default: its CHECK_C_COMPILER_FLAG() calls
+                -- are answered from gcpkg's result table, so nothing is probed
                 ENABLE_LOCALES = (on["locale"] and "ON" or "OFF"),
                 ENABLE_TARGET_EXPORT = "ON",
                 ENABLE_CJSON_VERSION_SO = "ON",
@@ -203,8 +207,6 @@ return recipe.cmake {
                 ENABLE_SANITIZERS = "OFF",
                 ENABLE_SAFE_STACK = "OFF",
                 ENABLE_VALGRIND = "OFF",
-                -- its flags are gated on one CHECK_C_COMPILER_FLAG() per flag
-                ENABLE_CUSTOM_COMPILER_FLAGS = "OFF",
                 CMAKE_BUILD_TYPE = "Release",
                 CMAKE_INSTALL_INCLUDEDIR = "include",
                 CMAKE_INSTALL_LIBDIR = "lib",
@@ -305,9 +307,10 @@ return recipe.cmake {
             "version=" .. VERSION,
             "source_patch=NO",
             "network_at_build=NO",
-            "custom_compiler_flags=OFF (upstream enables them by default, but every " ..
-                "flag is gated on a CHECK_C_COMPILER_FLAG() probe; they also carry " ..
-                "-Werror, which a dependency must not impose on a consumer build)",
+            "custom_compiler_flags=upstream default ON, but each flag sits behind " ..
+                "a CHECK_C_COMPILER_FLAG() that gcpkg short-circuits through its " ..
+                "result table -- no probe runs, so no -Werror/-Wconversion is ever " ..
+                "added to the build or inherited by a consumer",
             "locale=support compiled in via ENABLE_LOCALES" ..
                 (on["locale"] and " (on)" or " (off)"),
             "include_layout=headers land in include/cjson while upstream's own " ..
