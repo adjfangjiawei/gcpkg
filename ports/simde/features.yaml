@@ -1,13 +1,77 @@
 schema: 1
 port: simde
 
-# Portable SIMD intrinsics; whole simde/ header tree installed.
+# simde 0.8.2: header-only SIMD emulation, meson-only upstream build.  The
+# package is the include/simde tree (no .pc, no CMake config exist upstream),
+# verified by upstream's own meson test suite and by consumer TUs compiled
+# against the installed headers.
 features:
+  install:
+    default: true
+    description: Install upstream's include/simde header tree
+    requires: []
+    args: []
+  no-install:
+    default: false
+    description: Opt out of installing anything
+    args: []
+    conflicts: ["install"]
+  tests:
+    default: true
+    description: >-
+      Build and run upstream's meson test suite (-Dtests=true): eight groups
+      (common, x86, x86/avx512, arm/neon, arm/sve, wasm/simd128,
+      wasm/relaxed-simd, mips/msa), each family in C and C++ and on both the
+      emulated (SIMDE_NO_NATIVE) and the native code path
+    requires: []
+    args: []
   no-tests:
     default: false
-    description: Skip the upstream test suite
-    args: []
-  header-only:
+    description: Configure with -Dtests=false and skip the suite
+    args: ["-Dtests=false"]
+    conflicts: ["tests"]
+  sanity:
     default: true
-    description: Install headers and compile a probe translation unit
+    description: >-
+      Compile and run consumer TUs against the installed headers: one C TU on
+      the native code path and one C++ TU with -DSIMDE_NO_NATIVE, each using
+      SSE2, AVX2, NEON, WASM SIMD128 and MSA intrinsics
+    requires: []
     args: []
+  no-sanity:
+    default: false
+    description: Opt out of the consumer TUs
+    args: []
+    conflicts: ["sanity"]
+  pkgconfig:
+    default: true
+    description: >-
+      Assert upstream's generated lib/pkgconfig/simde.pc (header-only: Cflags
+      only, no Libs) matches the installed tree
+    requires: []
+    args: []
+  no-pkgconfig:
+    default: false
+    description: Skip the simde.pc assertion
+    args: []
+    conflicts: ["pkgconfig"]
+  docs:
+    default: true
+    description: Install README.md and CONTRIBUTING.md under share/doc/simde
+    requires: []
+    args: []
+  no-docs:
+    default: false
+    description: Opt out of the documentation
+    args: []
+    conflicts: ["docs"]
+  license:
+    default: true
+    description: Install COPYING (MIT)
+    requires: []
+    args: []
+  no-license:
+    default: false
+    description: Opt out of the license file
+    args: []
+    conflicts: ["license"]
