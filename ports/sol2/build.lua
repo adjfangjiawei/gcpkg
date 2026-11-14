@@ -35,6 +35,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
+local cmake = require("gcpkg.build.cmake")
 local r20 = require("gcpkg.r20")
 
 local VERSION = "3.5.0"
@@ -192,25 +193,25 @@ local function run_upstream_tests(ctx)
     local jobs = tostring(ctx.jobs or 4)
     local dbuild = util.join(ctx.build_dir, "tests-build")
     local prefix_path = r20.all_cmake_prefix(ctx) or ""
-    local defines = {
-        "SOL2_TESTS=ON",
-        "SOL2_EXAMPLES=OFF",
-        "SOL2_ENABLE_INSTALL=OFF",
-        "SOL2_BUILD_LUA=OFF",
-        "SOL2_LUA_VERSION=5.4",
-        "SOL2_SINGLE=OFF",
-        "SOL2_DOCS=OFF",
-        "SOL2_CI=OFF",
-        "CMAKE_BUILD_TYPE=Release",
-        "CMAKE_CXX_COMPILER=" .. tostring(ctx.compiler.wrapper_cxx),
-        "CMAKE_CXX_COMPILER_LAUNCHER=" .. warning_filter(ctx),
-        "CMAKE_PREFIX_PATH=" .. prefix_path,
+    -- Through the adapter: the compiler, the forced compiler check, the policy
+    -- argument and the no-probe result table are gcpkg's.  Only two settings are
+    -- the port's own: SOL2_TESTS follows the `tests` feature, and
+    -- SOL2_BUILD_LUA=OFF follows from depending on the lua port rather than
+    -- building upstream's bundled copy.  Everything the port used to pin that is
+    -- merely upstream's default (SOL2_DOCS/EXAMPLES/SINGLE/CI/ENABLE_INSTALL)
+    -- is left alone.
+    cmake.driver {
+        src = ctx.src,
+        build_dir = dbuild,
+        defines = {
+            SOL2_TESTS = (ctx.features.enabled["tests"] and "ON" or "OFF"),
+            SOL2_LUA_VERSION = "5.4",
+            SOL2_BUILD_LUA = "OFF",
+            CMAKE_CXX_COMPILER_LAUNCHER = warning_filter(ctx),
+            CMAKE_PREFIX_PATH = prefix_path,
+        },
+        exec = ctx.exec, log = ctx.log, env = ctx.env, jobs = ctx.jobs,
     }
-    local args = { "cmake", "-S", ctx.src, "-B", dbuild }
-    for _, d in ipairs(defines) do args[#args + 1] = "-D" .. d end
-    ctx.exec(args, { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
-    ctx.exec({ "cmake", "--build", dbuild, "--parallel", jobs },
-             { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
 
     local out = util.join(ctx.build_dir, "ctest.out")
     ctx.exec({ "sh", "-c",

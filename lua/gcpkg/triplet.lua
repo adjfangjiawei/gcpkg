@@ -47,7 +47,7 @@ local HEADERS = {
     "elf.h", "xlocale.h", "langinfo.h",
     "sys/cdefs.h", "syslog.h", "sys/random.h", "sys/syscall.h",
     "sys/utsname.h", "sched.h", "libgen.h", "semaphore.h", "paths.h",
-    "spawn.h", "sys/auxv.h",
+    "spawn.h", "sys/auxv.h", "clocale", "cstdlib", "cstring", "climits",
 }
 
 local FUNCTIONS = {
@@ -94,7 +94,23 @@ local FUNCTIONS = {
     -- weak symbols, so they are added to the macro table below as well.
     "setlocale", "isinf", "isnan", "nan", "finite", "isfinite",
     "lround", "trunc", "modf", "strtod",
+    -- locale-aware number handling (jsoncpp's check_cxx_symbol_exists)
+    "localeconv", "strcoll", "strxfrm",
 }
+
+-- Struct members upstreams ask for with check_struct_has_member().  The probe is
+-- C, so the C spelling of the type is listed separately from the name CMake uses
+-- in the check (jsoncpp asks about `lconv`, C spells it `struct lconv`).
+local MEMBERS = {
+    { "lconv", "struct lconv", "decimal_point", "locale.h" },
+    { "lconv", "struct lconv", "thousands_sep", "locale.h" },
+    { "tm", "struct tm", "tm_year", "time.h" },
+    { "stat", "struct stat", "st_mtime", "sys/stat.h" },
+    { "rusage", "struct rusage", "ru_maxrss", "sys/resource.h" },
+}
+
+-- Types that only exist with a tag in C (check_type_size asks for `lconv`).
+local STRUCT_TYPES = { "lconv" }
 
 -- Preprocessor macros are not symbols: dlsym() cannot see them, but upstreams
 -- routinely run check_symbol_exists(NAME "header.h" ...) for them (json-c does
@@ -125,6 +141,24 @@ local HEADER_TMPL = [==[
 #endif
 #else
   printf("header:%s=1\n");
+#endif
+]==]
+
+local MEMBER_TMPL = [==[
+#if defined(__has_include)
+#if __has_include(<%s>)
+  printf("member:%s %s=%%d\n", (int)(sizeof(((%s *)0)->%s) > 0));
+#else
+  printf("member:%s %s=0\n");
+#endif
+#endif
+]==]
+
+local STRUCT_TYPE_TMPL = [==[
+#if defined(__has_include)
+#if __has_include(<locale.h>)
+  printf("type:%s=%%zu\n", sizeof(struct %s));
+#endif
 #endif
 ]==]
 
@@ -171,6 +205,15 @@ local PROLOG = [==[
 #include <stdint.h>
 #include <fcntl.h>
 #include <unistd.h>
+/* Structs whose members are probed (check_struct_has_member facts). */
+#if defined(__has_include)
+#if __has_include(<sys/stat.h>)
+#include <sys/stat.h>
+#endif
+#if __has_include(<sys/resource.h>)
+#include <sys/resource.h>
+#endif
+#endif
 #define GCPKG_STR2(x) #x
 #define GCPKG_STR(x) GCPKG_STR2(x)
 #if defined(__has_include)
@@ -323,6 +366,13 @@ function M.probe_source()
     for _, h in ipairs(HEADERS) do
         out[#out + 1] = string.format(HEADER_TMPL, h, h, h, h)
     end
+    for _, m in ipairs(MEMBERS) do
+        out[#out + 1] = string.format(MEMBER_TMPL, m[4], m[1], m[3], m[2], m[3],
+                                      m[1], m[3])
+    end
+    for _, t in ipairs(STRUCT_TYPES) do
+        out[#out + 1] = string.format(STRUCT_TYPE_TMPL, t, t, t)
+    end
     for _, m in ipairs(MACROS) do
         out[#out + 1] = string.format(MACRO_TMPL, m, m, m)
     end
@@ -434,8 +484,37 @@ local function probeCxxStandard(spec)
     return tonumber(out:match("__cplusplus%s+(%d+)")) or 0
 end
 
+-- The compiler's multiarch library directory (e.g. /usr/lib/x86_64-linux-gnu)
+-- is a toolchain fact that CMake normally extracts from its compiler-ABI test.
+-- gcpkg runs CMake with COMPILER_FORCED, so that test never runs and
+-- CMAKE_LIBRARY_ARCHITECTURE stays empty -- find_library() is then blind to the
+-- multiarch directory and honest host libraries "go missing" (sol2 ended up
+-- linking -lLUA_MATH_LIBRARY-NOTFOUND on a host that has libm.so).  Ask the one
+-- real compiler once, here, and hand the answer to CMake as a fact.
+local function probeLibraryArch(cc)
+    local ok, out = pcall(function()
+        return gcpkg.capture({ cc, "-print-search-dirs" }, {})
+    end)
+    if not ok or type(out) ~= "string" then return nil end
+    local pick
+    for dir in out:gmatch("[^\n:]+") do
+        dir = dir:gsub("^%s+", ""):gsub("%s+$", "")
+        local a = dir:match("/([%w_]+%-linux%-gnu[%w_%-%.]*)$")
+        if a then
+            -- /usr/lib/<arch> is the directory find_library() searches for
+            -- multiarch system libraries; gcc's internal dirs are a fallback.
+            if dir == "/usr/lib/" .. a or dir == "/lib/" .. a then
+                return a
+            end
+            pick = pick or a
+        end
+    end
+    return pick
+end
+
 local function parseProbe(text)
-    local f = { sizes = {}, headers = {}, functions = {}, defined = {} }
+    local f = { sizes = {}, headers = {}, functions = {}, defined = {},
+                members = {} }
     for line in tostring(text):gmatch("[^\n]+") do
         local k, v = line:match("^([^=]+)=(.*)$")
         if k then
@@ -450,6 +529,8 @@ local function parseProbe(text)
                 f.headers[k:sub(8)] = tonumber(v) or 0
             elseif k:sub(1, 5) == "func:" then
                 f.functions[k:sub(6)] = tonumber(v) or 0
+            elseif k:sub(1, 7) == "member:" then
+                f.members[k:sub(8)] = tonumber(v) or 0
             elseif k:sub(1, 8) == "defined:" then
                 f.defined[k:sub(9)] = tonumber(v) or 0
             end
@@ -461,7 +542,8 @@ end
 local function applyOverrides(f, ov)
     if type(ov) ~= "table" then return f end
     for k, v in pairs(ov) do
-        if k == "headers" or k == "functions" or k == "sizes" or k == "defined" then
+        if k == "headers" or k == "functions" or k == "sizes" or k == "defined"
+           or k == "members" then
             if type(v) == "table" then
                 for n, x in pairs(v) do f[k][n] = x end
             end
@@ -519,6 +601,7 @@ local function writeFacts(name, f)
         "c11_capable: " .. scalar(f.c11_capable),
         "c17_capable: " .. scalar(f.c17_capable),
         "byte_order: " .. tostring(f.byte_order or "unknown"),
+        "library_arch: " .. tostring(f.library_arch or ""),
         "pointer_size: " .. scalar(f.pointer_size),
         "symbol_prefix: " .. scalar(f.symbol_prefix),
         "headers:",
@@ -542,6 +625,13 @@ local function writeFacts(name, f)
     table.sort(names)
     for _, n in ipairs(names) do
         l[#l + 1] = "  " .. n .. ": " .. scalar(f.defined[n])
+    end
+    l[#l + 1] = "members:"
+    names = {}
+    for n in pairs(f.members or {}) do names[#names + 1] = n end
+    table.sort(names)
+    for _, n in ipairs(names) do
+        l[#l + 1] = "  " .. n .. ": " .. scalar(f.members[n])
     end
     l[#l + 1] = "sizes:"
     names = {}
@@ -592,6 +682,31 @@ function M.ensure(opts)
     local f = parseProbe(out)
     -- Compiler language capability is a platform/toolchain fact too: gcpkg
     -- determines it once, ports must never hardcode TRUE/FALSE for it.
+    -- The probe is a C translation unit, so __has_include(<clocale>) answers
+    -- "no" even on a host where <locale.h> is present: the C++ standard names
+    -- are wrappers over the C headers.  Derive them from the C facts so
+    -- check_include_file_cxx(<cname>) is a table lookup, not a guess.
+    local CXX_HEADER_ALIASES = {
+        cassert = "assert.h", cctype = "ctype.h", cerrno = "errno.h",
+        cfloat = "float.h", cinttypes = "inttypes.h", climits = "limits.h",
+        clocale = "locale.h", cmath = "math.h", csetjmp = "setjmp.h",
+        csignal = "signal.h", cstdarg = "stdarg.h", cstddef = "stddef.h",
+        cstdint = "stdint.h", cstdio = "stdio.h", cstdlib = "stdlib.h",
+        cstring = "string.h", ctime = "time.h", cuchar = "uchar.h",
+        cwchar = "wchar.h", cwctype = "wctype.h",
+    }
+    local function present(v)
+        v = scalar(v)
+        return v ~= "" and v ~= "0"
+    end
+    for cxx, c in pairs(CXX_HEADER_ALIASES) do
+        if present(f.headers[c]) then
+            f.headers[cxx] = "1"
+        elseif present(f.headers[cxx]) then
+            f.headers[c] = "1"
+        end
+    end
+    f.library_arch = probeLibraryArch(cc)
     f.cxx_standard = probeCxxStandard(spec)
     f.cxx17_capable = f.cxx_standard >= 201703
     f.cxx20_capable = f.cxx_standard >= 202002
@@ -641,6 +756,9 @@ function M.cmake_fact_lines(opts)
     for n, v in pairs(f.sizes or {}) do
         emit("type", n, v)
     end
+    for n, v in pairs(f.members or {}) do
+        emit("member", n, v)
+    end
     table.sort(lines)
     return lines
 end
@@ -648,11 +766,22 @@ end
 function M.cmake_defines(opts)
     local f = M.facts(opts)
     local big = (tostring(f.byte_order) == "big")
+    local pointer_size = tonumber(f.pointer_size)
     return {
         CMAKE_C_BYTE_ORDER = big and "BIG_ENDIAN" or "LITTLE_ENDIAN",
         CMAKE_CXX_BYTE_ORDER = big and "BIG_ENDIAN" or "LITTLE_ENDIAN",
         big_endian = big and "1" or "0",
         GCPKG_TRIPLET = M.active(opts),
+        -- COMPILER_FORCED skips CMake's compiler-ABI test, which is what fills
+        -- these; find_*() needs the generic one to see the multiarch dir, and
+        -- projects read CMAKE_SIZEOF_VOID_P straight from the cache (sol2's
+        -- tests put it in a -D that tests then compare in #if).
+        CMAKE_LIBRARY_ARCHITECTURE = f.library_arch,
+        CMAKE_C_LIBRARY_ARCHITECTURE = f.library_arch,
+        CMAKE_CXX_LIBRARY_ARCHITECTURE = f.library_arch,
+        CMAKE_SIZEOF_VOID_P = pointer_size,
+        CMAKE_C_SIZEOF_DATA_PTR = pointer_size,
+        CMAKE_CXX_SIZEOF_DATA_PTR = pointer_size,
     }
 end
 

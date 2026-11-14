@@ -30,7 +30,7 @@ features:
     default: true
     description: >-
       Build and run upstream's own runner (src/test_lib_json -> jsoncpp_test)
-      in a second build directory through CTest
+      in the library's build directory, then run it through CTest
     requires: []
     args: []
   no-tests:

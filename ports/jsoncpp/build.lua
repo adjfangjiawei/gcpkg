@@ -14,12 +14,12 @@
 --
 --   * BUILD_SHARED_LIBS defaults to ON upstream; the port pins it so the
 --     package contains exactly one library, chosen by the static/shared feature.
---   * JSONCPP_WITH_POST_BUILD_UNITTEST defaults to ON and would re-run the whole
---     suite as a POST_BUILD custom command on every build.  The port turns it
---     off and runs the suite through CTest instead (the binary is still run once
---     by hand afterwards to keep its per-test summary as evidence).
---   * the test build is a second build directory with JSONCPP_WITH_TESTS=ON and
---     BUILD_TESTING=ON, so no test binary lands in the package.
+--   * the `tests` feature is upstream's JSONCPP_WITH_TESTS/BUILD_TESTING, so the
+--     suite is built in the same build directory as the library (no second
+--     configure) and the port writes no cmake command of its own.
+--   * upstream's four locale checks (clocale / localeconv / lconv /
+--     lconv.decimal_point) are answered from the one gcpkg platform probe; the
+--     port declares none of them.
 --   * JSONCPP_WITH_STRICT_ISO (default ON) adds -pedantic; JSONCPP_WITH_WARNING_AS_ERROR
 --     stays off, i.e. upstream's own default.
 local recipe = require("gcpkg.recipe")
@@ -83,50 +83,6 @@ int main()
 }
 ]==]
 
-local function split_lines(text)
-    local lines = {}
-    for line in text:gmatch("[^\r\n]*") do lines[#lines + 1] = line end
-    return lines
-end
-
--- gcpkg configures with -DCMAKE_CXX_COMPILER_FORCED, i.e. no compiler feature
--- probe is run and the shim supplies CMAKE_CXX_COMPILE_FEATURES as a table of
--- cxx_std_* entries only.  jsoncpp's REQUIRED_FEATURES list asks for ~30
--- fine-grained feature names (cxx_auto_type, cxx_decltype, cxx_lambdas, ...),
--- all of which read as unknown there; the standard-level feature is exactly what
--- that list means, so the list is collapsed to cxx_std_11.  This is the only
--- source edit in the port, and no jsoncpp code is touched.
-local function patch_compile_features(ctx)
-    local p = util.join(ctx.src, "src", "lib_json", "CMakeLists.txt")
-    local text = assert(fs.read(p), "gcpkg: jsoncpp: src/lib_json/CMakeLists.txt missing")
-    if text:find("REQUIRED_FEATURES is collapsed", 1, true) then
-        return  -- already patched
-    end
-    local lines = split_lines(text)
-    local out, i, found = {}, 1, false
-    while i <= #lines do
-        if not found and lines[i]:match("^%s*list%(APPEND REQUIRED_FEATURES%s*$") then
-            out[#out + 1] = "list(APPEND REQUIRED_FEATURES"
-            out[#out + 1] = "        cxx_std_11 # Compiler mode is aware of C++ 11."
-            out[#out + 1] = "        # gcpkg: REQUIRED_FEATURES is collapsed to cxx_std_11:"
-            out[#out + 1] = "        # gcpkg configures with COMPILER_FORCED, so only the"
-            out[#out + 1] = "        # cxx_std_* entries exist in CMAKE_CXX_COMPILE_FEATURES"
-            out[#out + 1] = "        # and the fine-grained names below would be unknown."
-            out[#out + 1] = ")"
-            local j = i + 1
-            while j <= #lines and not lines[j]:match("^%)%s*$") do j = j + 1 end
-            assert(j <= #lines, "gcpkg: jsoncpp: REQUIRED_FEATURES list not terminated")
-            i = j + 1
-            found = true
-        else
-            out[#out + 1] = lines[i]
-            i = i + 1
-        end
-    end
-    assert(found, "gcpkg: jsoncpp: REQUIRED_FEATURES list not found")
-    fs.write(p, table.concat(out, "\n"))
-end
-
 local function find_test_binary(dbuild)
     for _, rel in ipairs({ "bin/jsoncpp_test", "src/test_lib_json/jsoncpp_test",
                            "src/test_lib_json/jsoncpp_test.exe" }) do
@@ -137,36 +93,20 @@ local function find_test_binary(dbuild)
 end
 
 local function run_upstream_tests(ctx)
-    local jobs = tostring(ctx.jobs or 4)
-    local dbuild = util.join(ctx.build_dir, "tests-build")
-    local shared = ctx.features.enabled["shared"]
-    local defines = {
-        "JSONCPP_WITH_TESTS=ON",
-        "BUILD_TESTING=ON",
-        "JSONCPP_WITH_POST_BUILD_UNITTEST=OFF",
-        "JSONCPP_WITH_EXAMPLE=OFF",
-        "BUILD_SHARED_LIBS=" .. (shared and "ON" or "OFF"),
-        "BUILD_STATIC_LIBS=" .. (shared and "OFF" or "ON"),
-        "CMAKE_BUILD_TYPE=Release",
-        "CMAKE_CXX_COMPILER=" .. tostring(ctx.compiler.wrapper_cxx),
-    }
-    local args = { "cmake", "-S", ctx.src, "-B", dbuild }
-    for _, d in ipairs(defines) do args[#args + 1] = "-D" .. d end
-    ctx.exec(args, { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
-    ctx.exec({ "cmake", "--build", dbuild, "--parallel", jobs },
-             { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
-
+    -- Built in the same build directory as the library: the `tests` feature is
+    -- upstream's JSONCPP_WITH_TESTS/BUILD_TESTING, so there is no second
+    -- configure and the port writes no cmake command of its own.
+    local out = util.join(ctx.build_dir, "ctest.out")
     -- ctest runs serially on purpose: jsoncpp's two data-file tests
     -- (jsoncpp_readerwriter, jsoncpp_readerwriter_json_checker) write their
     -- .actual/.actual-rewrite outputs into the SAME test/data directory, so in
     -- parallel they read each other's half-written files and report bogus
     -- rewrite diffs.  Upstream's CI runs them serially too.
-    local out = util.join(ctx.build_dir, "ctest.out")
     ctx.exec({ "sh", "-c",
-               "cd " .. dbuild .. " && ctest --output-on-failure --timeout 600 " ..
-               " > " .. out .. " 2>&1 < /dev/null; echo $? > " ..
+               "cd " .. ctx.build_dir .. " && ctest --output-on-failure " ..
+               "--timeout 600 > " .. out .. " 2>&1 < /dev/null; echo $? > " ..
                out .. ".rc" },
-             { cwd = dbuild, log = ctx.log, env = ctx.env })
+             { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
     local text = assert(fs.read(out), "gcpkg: jsoncpp: missing ctest output")
     local rc = (fs.read(out .. ".rc") or "?"):gsub("%s", "")
     assert(text:find("100% tests passed", 1, true),
@@ -175,9 +115,11 @@ local function run_upstream_tests(ctx)
 
     -- CTest only shows failing output, so the runner is also executed directly
     -- to keep its own per-test summary as evidence.
-    local bin = assert(find_test_binary(dbuild),
+    local bin = assert(find_test_binary(ctx.build_dir),
                        "gcpkg: jsoncpp: jsoncpp_test was not built")
-    local runner_out, runner_rc = ctx.capture({ bin }, { cwd = dbuild, env = ctx.env })
+    local runner_out, runner_rc = ctx.capture({ bin },
+                                              { cwd = ctx.build_dir, env = ctx.env })
+    fs.mkdirs(util.join(ctx.build_dir, "verify"))
     fs.write(util.join(ctx.build_dir, "verify", "jsoncpp-runner.out"),
              tostring(runner_out))
     assert(runner_rc == 0, "gcpkg: jsoncpp: jsoncpp_test failed:\n" ..
@@ -201,31 +143,25 @@ return recipe.cmake {
         strip = 1,
     },
     dependencies = {},
-    pre_build = function(ctx)
-        patch_compile_features(ctx)
-    end,
+    -- No source patch: upstream's fine-grained cxx_* features are all in the
+    -- shim's feature table now, and cxx_std_* is translated to CXX_STANDARD, so
+    -- jsoncpp's REQUIRED_FEATURES list works as written.
     cmake = {
+        -- Every entry is either driven by a feature of the same meaning or is a
+        -- path/build-type decision.  jsoncpp's platform facts (clocale,
+        -- localeconv, lconv, decimal_point) are NOT declared here: gcpkg's probe
+        -- answers check_include_file_cxx / check_cxx_symbol_exists /
+        -- check_type_size / check_struct_has_member from its fact table.
         defines = function(ctx)
             local on = ctx.features.enabled
             return {
-                BUILD_TESTING = "OFF",
-                JSONCPP_WITH_TESTS = "OFF",
-                JSONCPP_WITH_POST_BUILD_UNITTEST = "OFF",
-                JSONCPP_WITH_EXAMPLE = "OFF",
+                BUILD_TESTING = (on["tests"] and "ON" or "OFF"),
+                JSONCPP_WITH_TESTS = (on["tests"] and "ON" or "OFF"),
                 -- upstream defaults both to ON; exactly one library is wanted
                 BUILD_SHARED_LIBS = (on["shared"] and "ON" or "OFF"),
                 BUILD_STATIC_LIBS = (on["shared"] and "OFF" or "ON"),
                 JSONCPP_WITH_CMAKE_PACKAGE = (on["cmake-package"] and "ON" or "OFF"),
                 JSONCPP_WITH_PKGCONFIG_SUPPORT = (on["pkgconfig"] and "ON" or "OFF"),
-                -- gcpkg runs no feature probes: these are the static linux/glibc
-                -- facts jsoncpp would otherwise discover with check_include_file_cxx
-                -- / check_cxx_symbol_exists / check_type_size.  Without them jsoncpp
-                -- compiles itself with JSONCPP_NO_LOCALE_SUPPORT, i.e. without the
-                -- locale-aware number formatting it is supposed to have.
-                HAVE_CLOCALE = "TRUE",
-                HAVE_LOCALECONV = "TRUE",
-                HAVE_LCONV_SIZE = "TRUE",
-                HAVE_DECIMAL_POINT = "TRUE",
                 CMAKE_BUILD_TYPE = "Release",
                 CMAKE_INSTALL_INCLUDEDIR = "include",
                 CMAKE_INSTALL_LIBDIR = "lib",
@@ -317,24 +253,38 @@ return recipe.cmake {
                    "gcpkg: jsoncpp: README.md not installed")
         end
 
-        -- prove the locale-aware code path is actually compiled in
-        local hdr = fs.read(util.join(incdir, "json", "json_config.h"))
-                  or fs.read(util.join(incdir, "json", "config.h")) or ""
-        local fact_locale = hdr:find("JSONCPP_NO_LOCALE_SUPPORT", 1, true)
-            and "locale_support=NO (JSONCPP_NO_LOCALE_SUPPORT is defined)" 
-            or "locale_support=YES (JSONCPP_NO_LOCALE_SUPPORT is not defined)"
+        -- Prove the locale-aware code path is really compiled in.  Upstream
+        -- defines JSONCPP_NO_LOCALE_SUPPORT for the library target only when one
+        -- of its four checks fails; gcpkg answers those four from the platform
+        -- probe, so the define must be absent from the library's flags.
+        local libcm = util.join(ctx.build_dir, "src", "lib_json", "CMakeFiles")
+        local flag_files, no_locale = 0, false
+        for _, d in ipairs(fs.listdir(libcm) or {}) do
+            local fm = util.join(libcm, d, "flags.make")
+            if fs.isfile(fm) then
+                flag_files = flag_files + 1
+                if (fs.read(fm) or ""):find("JSONCPP_NO_LOCALE_SUPPORT", 1, true) then
+                    no_locale = true
+                end
+            end
+        end
+        assert(flag_files > 0, "gcpkg: jsoncpp: no library compile flags to inspect")
+        assert(not no_locale,
+               "gcpkg: jsoncpp: upstream compiled JSONCPP_NO_LOCALE_SUPPORT even though " ..
+               "the platform probe reports clocale/localeconv/lconv/lconv.decimal_point")
+        local fact_locale = "locale_support=YES (no JSONCPP_NO_LOCALE_SUPPORT in " ..
+            flag_files .. " library flag files)"
         local facts = {
             "policy=upstream_cmake_library_install_plus_upstream_ctest_suite",
             "version=" .. VERSION,
-            "source_patch=YES (1 build-system issue, no jsoncpp code touched)",
-            "patch_1=src/lib_json/CMakeLists.txt: REQUIRED_FEATURES (30 fine-grained cxx_* names) collapsed to cxx_std_11, because gcpkg configures with COMPILER_FORCED and only cxx_std_* features exist there",
+            "source_patch=NO (upstream src/lib_json/CMakeLists.txt builds as written: the shim's CMAKE_CXX_COMPILE_FEATURES table contains the fine-grained cxx_* names its REQUIRED_FEATURES list asks for)",
             "network_at_build=NO",
-            "platform_facts=HAVE_CLOCALE,HAVE_LOCALECONV,HAVE_LCONV_SIZE,HAVE_DECIMAL_POINT declared TRUE (linux/glibc) instead of being probed, so JSONCPP_NO_LOCALE_SUPPORT is not forced",
+            "platform_facts=HAVE_CLOCALE,HAVE_LOCALECONV,HAVE_LCONV_SIZE,HAVE_DECIMAL_POINT answered from the one gcpkg platform probe (clocale, localeconv, struct lconv, lconv.decimal_point); the port declares none of them",
             fact_locale,
             "headers=" .. tostring(headers),
             "library=" .. (on["shared"] and "shared" or "static"),
             "tests_framework=jsoncpp's own runner (src/test_lib_json), no external test framework",
-            "post_build_unittest=OFF (upstream default would re-run the suite on every build)",
+            "post_build_unittest=ON (upstream default, left alone: jsoncpp runs its suite once as the library's POST_BUILD step and the port runs it again under CTest)",
         }
 
         if on["tests"] then

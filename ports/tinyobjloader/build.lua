@@ -21,6 +21,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
+local cmake = require("gcpkg.build.cmake")
 
 local VERSION = "v2.0.0rc13"
 local UPSTREAM_VERSION = "2.0.0-rc.13"
@@ -191,8 +192,11 @@ return recipe.cmake {
                 "",
             }, "\n"))
             local dbuild = util.join(driver, "build")
-            ctx.exec({ "cmake", "-S", driver, "-B", dbuild },
-                     { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
+            -- through the adapter, not a hand-written cmake line
+            cmake.driver {
+                src = driver, build_dir = dbuild,
+                exec = ctx.exec, log = ctx.log, env = ctx.env, jobs = ctx.jobs,
+            }
             local out = util.join(ctx.build_dir, "ctest.out")
             ctx.exec({ "sh", "-c",
                        "cd " .. dbuild .. " && ctest --output-on-failure > " .. out ..

@@ -98,7 +98,16 @@ function M.configure(o)
             end
         end
         trueResults[#trueResults + 1] = "CMAKE_HAVE_LIBC_PTHREAD"
-        local includeText = "set(GCPKG_TRUE_RESULTS\n"
+        -- Loaded twice on purpose: CMAKE_PROJECT_INCLUDE_BEFORE runs before
+        -- project(), CMAKE_PROJECT_INCLUDE after it.  Some builds (sol2)
+        -- overwrite CMAKE_PROJECT_INCLUDE with their own file *before* calling
+        -- project(), which silently dropped the shim entirely and let every
+        -- check_*_compiler_flag really compile (~20 try_compile projects,
+        -- 30s+ of configure).  BEFORE cannot be clobbered after the fact, so
+        -- the shim always lands; the guard below makes the second load a no-op.
+        local includeText = "if(GCPKG_PROJECT_SHIM_LOADED)\n  return()\nendif()\n"
+        includeText = includeText .. "set(GCPKG_PROJECT_SHIM_LOADED TRUE)\n"
+        includeText = includeText .. "set(GCPKG_TRUE_RESULTS\n"
         for _, k in ipairs(trueResults) do
             includeText = includeText .. "  " .. k .. "\n"
         end
@@ -107,11 +116,37 @@ function M.configure(o)
         includeText = includeText .. [==[
 # COMPILER_FORCED skips the compiler test that normally fills these tables.
 # Supply the results explicitly; no probe is run.
+# COMPILER_FORCED skips the compiler test, which is also what normally fills the
+# per-language feature tables.  A three-name table is not enough: projects ask
+# for fine-grained features (jsoncpp lists cxx_lambdas, cxx_constexpr,
+# cxx_variadic_templates ...) and would hit "no known features for CXX compiler".
+# Declare the full standard feature set once -- these are compiler facts, which
+# the single gcpkg probe already established (it reports c_standard/cxx_standard).
 set(CMAKE_C_COMPILE_FEATURES
   c_std_90 c_std_99 c_std_11 c_std_17 c_std_23
   c_function_prototypes c_restrict c_static_assert c_variadic_macros)
 set(CMAKE_CXX_COMPILE_FEATURES
-  cxx_std_98 cxx_std_11 cxx_std_14 cxx_std_17 cxx_std_20 cxx_std_23)
+  cxx_std_98 cxx_std_11 cxx_std_14 cxx_std_17 cxx_std_20 cxx_std_23
+  cxx_alias_templates cxx_alignas cxx_alignof cxx_attributes
+  cxx_attribute_deprecated cxx_aggregate_default_initializers cxx_auto_type
+  cxx_binary_literals cxx_constexpr cxx_contextual_conversions cxx_decltype
+  cxx_decltype_auto cxx_decltype_incomplete_return_types
+  cxx_default_function_template_args cxx_defaulted_functions
+  cxx_defaulted_move_initializers cxx_delegating_constructors
+  cxx_deleted_functions cxx_digit_separators cxx_enum_forward_declarations
+  cxx_explicit_conversions cxx_extended_friend_declarations cxx_extern_templates
+  cxx_final cxx_func_identifier cxx_generalized_initializers
+  cxx_generic_lambdas cxx_inheriting_constructors cxx_inline_namespaces
+  cxx_lambdas cxx_lambda_init_captures cxx_local_type_template_args
+  cxx_long_long_type cxx_noexcept cxx_nonstatic_member_init cxx_nullptr
+  cxx_override cxx_range_for cxx_raw_string_literals
+  cxx_reference_qualified_functions cxx_relaxed_constexpr
+  cxx_return_type_deduction cxx_right_angle_brackets cxx_rvalue_references
+  cxx_sizeof_member cxx_static_assert cxx_strong_enums cxx_thread_local
+  cxx_template_template_parameters cxx_trailing_return_types
+  cxx_unicode_literals cxx_uniform_initialization cxx_unrestricted_unions
+  cxx_user_literals cxx_variable_templates cxx_variadic_macros
+  cxx_variadic_templates)
 set(CMAKE_C_STANDARD_COMPUTED_DEFAULT 17)
 set(CMAKE_CXX_STANDARD_COMPUTED_DEFAULT 17)
 if(NOT TARGET Threads::Threads)
@@ -246,7 +281,7 @@ macro(check_library_exists _gcpkg_a0 _gcpkg_a1 _gcpkg_a2 _gcpkg_a3)
   gcpkg_probe_result(${_gcpkg_a3})
 endmacro()
 macro(check_struct_has_member _gcpkg_a0 _gcpkg_a1 _gcpkg_a2 _gcpkg_a3)
-  gcpkg_probe_result(${_gcpkg_a3})
+  gcpkg_fact_lookup(member "${_gcpkg_a0} ${_gcpkg_a1}" ${_gcpkg_a3})
 endmacro()
 macro(check_type_size _gcpkg_a0 _gcpkg_a1)
   gcpkg_fact_lookup(type "${_gcpkg_a0}" ${_gcpkg_a1})
@@ -353,6 +388,7 @@ endfunction()
                   "-DCMAKE_INSTALL_PREFIX=" .. (o.prefix or util.join(build, "install")) }
     if disableTry then
         cmd[#cmd + 1] = "-DCMAKE_PROJECT_INCLUDE=" .. noTry
+        cmd[#cmd + 1] = "-DCMAKE_PROJECT_INCLUDE_BEFORE=" .. noTry
         -- CMake's own compiler test also uses try_compile.  FORCED makes
         -- CMakeTestCCompiler return immediately instead of launching another
         -- nested project; gcpkg has already selected and validated the compiler.
