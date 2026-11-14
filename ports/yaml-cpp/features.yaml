@@ -1,20 +1,94 @@
 schema: 1
 port: yaml-cpp
 
-# YAML parser/emitter; static build.
-# Feature switches for this port.
+# yaml-cpp 0.8.0: a compiled C++ library (libyaml-cpp) with upstream's CMake
+# install rules (headers, library, yaml-cpp-config.cmake, yaml-cpp.pc) and
+# upstream's GoogleTest suite run against the gcpkg googletest port.
 features:
+  install:
+    default: true
+    description: Install the include/yaml-cpp tree, the library and the CMake/pkg-config metadata
+    requires: []
+    args: []
+  no-install:
+    default: false
+    description: Opt out of installing anything
+    args: []
+    conflicts: ["install"]
+  static:
+    default: true
+    description: Build libyaml-cpp.a (upstream default)
+    requires: []
+    args: ["-DYAML_BUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build libyaml-cpp.so instead of the static archive
+    args: ["-DYAML_BUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]
+  tests:
+    default: true
+    description: >-
+      Build and run upstream's GoogleTest suite (one yaml-cpp-tests binary from
+      test/*.cpp, integration/, node/ and new-api/) in a second build directory,
+      with the vendored GoogleTest replaced by the gcpkg googletest port
+    requires: ["googletest"]
+    args: []
   no-tests:
     default: false
     description: Skip the upstream test suite
     args: []
-  static:
+    conflicts: ["tests"]
+  cmake-package:
     default: true
-    description: Build static libraries
+    description: Assert upstream's lib/cmake/yaml-cpp/yaml-cpp-config.cmake export
+    requires: []
     args: []
-    conflicts: ["shared"]
-  shared:
+  no-cmake-package:
     default: false
-    description: Build shared libraries
+    description: Skip the CMake package assertions
     args: []
-    conflicts: ["static"]
+    conflicts: ["cmake-package"]
+  pkgconfig:
+    default: true
+    description: Assert upstream's generated lib/pkgconfig/yaml-cpp.pc
+    requires: []
+    args: []
+  no-pkgconfig:
+    default: false
+    description: Skip the .pc assertion
+    args: []
+    conflicts: ["pkgconfig"]
+  sanity:
+    default: true
+    description: >-
+      Compile and run a consumer TU against the installed library: load a
+      document, typed access to nested maps/sequences, mutate + emit + re-parse,
+      and ParserException on a malformed document
+    requires: []
+    args: []
+  no-sanity:
+    default: false
+    description: Opt out of the consumer TU
+    args: []
+    conflicts: ["sanity"]
+  docs:
+    default: true
+    description: Install README.md and CONTRIBUTING.md under share/doc/yaml-cpp
+    requires: []
+    args: []
+  no-docs:
+    default: false
+    description: Opt out of the documentation
+    args: []
+    conflicts: ["docs"]
+  license:
+    default: true
+    description: Install LICENSE (MIT)
+    requires: []
+    args: []
+  no-license:
+    default: false
+    description: Opt out of the license file
+    args: []
+    conflicts: ["license"]
