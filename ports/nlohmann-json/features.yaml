@@ -1,20 +1,94 @@
 schema: 1
 port: nlohmann-json
 
-# Header-only JSON for Modern C++: headers only.
-# Feature switches for this port.
+# nlohmann-json 3.11.3: header-only.  "Install" is the include tree (multi- or
+# single-header layout) plus upstream's CMake package and .pc file, both of which
+# upstream writes under share/.  Verification is upstream's vendored doctest suite.
 features:
+  install:
+    default: true
+    description: Install the nlohmann/ include tree plus CMake and pkg-config metadata
+    requires: []
+    args: []
+  no-install:
+    default: false
+    description: Opt out of installing anything
+    args: []
+    conflicts: ["install"]
+  multi-header:
+    default: true
+    description: >-
+      Upstream's default layout: json.hpp + json_fwd.hpp + the five top-level
+      headers + detail/** (JSON_MultipleHeaders=ON)
+    requires: []
+    args: []
+    conflicts: ["single-header"]
+  single-header:
+    default: false
+    description: Install only the amalgamated json.hpp (JSON_MultipleHeaders=OFF)
+    args: []
+    conflicts: ["multi-header"]
+  tests:
+    default: true
+    description: >-
+      Build and run upstream's doctest suite (tests/src/unit-*.cpp, one CTest case
+      per TU) with tests/thirdparty/doctest, pinned to C++17
+    requires: []
+    args: []
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: Skip the upstream doctest suite
     args: []
-  static:
+    conflicts: ["tests"]
+  cmake-package:
     default: true
-    description: Build static libraries
+    description: Assert upstream's share/cmake/nlohmann_json package files
+    requires: []
     args: []
-    conflicts: ["shared"]
-  shared:
+  no-cmake-package:
     default: false
-    description: Build shared libraries
+    description: Skip the CMake package assertions
     args: []
-    conflicts: ["static"]
+    conflicts: ["cmake-package"]
+  pkgconfig:
+    default: true
+    description: Assert upstream's share/pkgconfig/nlohmann_json.pc
+    requires: []
+    args: []
+  no-pkgconfig:
+    default: false
+    description: Skip the .pc assertion
+    args: []
+    conflicts: ["pkgconfig"]
+  sanity:
+    default: true
+    description: >-
+      Compile and run a consumer TU against the installed headers: parse, typed
+      access, container (de)serialisation, ordered_json, parse_error, JSON Pointer
+    requires: []
+    args: []
+  no-sanity:
+    default: false
+    description: Opt out of the consumer TU
+    args: []
+    conflicts: ["sanity"]
+  docs:
+    default: true
+    description: Install README.md, ChangeLog.md and AUTHORS.md under share/doc/nlohmann-json
+    requires: []
+    args: []
+  no-docs:
+    default: false
+    description: Opt out of the documentation
+    args: []
+    conflicts: ["docs"]
+  license:
+    default: true
+    description: Install LICENSE.MIT
+    requires: []
+    args: []
+  no-license:
+    default: false
+    description: Opt out of the license file
+    args: []
+    conflicts: ["license"]
