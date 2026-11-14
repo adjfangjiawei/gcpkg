@@ -58,6 +58,7 @@ local FUNCTIONS = {
     "memcmp", "memcpy", "memmove", "memset", "mkdir", "mktime", "mmap",
     "mprotect", "munmap", "qsort", "raise", "rmdir", "setjmp", "signal",
     "snprintf", "strcasecmp", "strchr", "strdup", "strerror", "strftime",
+    "strptime", "timegm",
     "stricmp", "strncasecmp", "strnicmp", "strrchr", "strstr", "time",
     "umask", "utime", "vsnprintf",
     "malloc", "calloc", "realloc", "free", "posix_memalign", "aligned_alloc",

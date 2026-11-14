@@ -33,6 +33,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
+local cmake = require("gcpkg.build.cmake")
 local r20 = require("gcpkg.r20")
 
 local VERSION = "1.1.0"
@@ -221,32 +222,26 @@ local function run_upstream_tests(ctx)
     local dbuild = util.join(ctx.build_dir, "tests-build")
     local libdirs = dep_libdirs(ctx)
     local cs = table.concat(libdirs, ";")
-    local defines = {
-        "RAPIDJSON_BUILD_TESTS=ON",
-        "RAPIDJSON_BUILD_DOC=OFF",
-        "RAPIDJSON_BUILD_EXAMPLES=OFF",
-        "RAPIDJSON_BUILD_THIRDPARTY_GTEST=OFF",
-        -- upstream appends -std=c++11 itself when this is ON, and GoogleTest
-        -- 1.15 requires C++14, so the test build pins the standard via CMake
-        "RAPIDJSON_BUILD_CXX11=OFF",
-        "CMAKE_CXX_STANDARD=17",
-        "RAPIDJSON_BUILD_ASAN=OFF",
-        "RAPIDJSON_BUILD_UBSAN=OFF",
-        "BUILD_TESTING=ON",
-        "CMAKE_BUILD_TYPE=Release",
-        "CMAKE_CXX_COMPILER=" .. tostring(ctx.compiler.wrapper_cxx),
-        "CMAKE_PREFIX_PATH=" .. (r20.all_cmake_prefix(ctx) or ""),
-        "CMAKE_BUILD_RPATH=" .. cs,
-        -- CMake 4 rejects `cmake_minimum_required(VERSION 2.8)`; the same escape
-        -- hatch gcpkg passes for the install configure
-        "CMAKE_POLICY_VERSION_MINIMUM=3.5",
+    -- Only upstream options (plus the test build's own C++ standard and RPATH)
+    -- are named here; compiler, short-circuit, policy floor and package-registry
+    -- isolation come from gcpkg's CMake adapter, which also enforces the budget.
+    cmake.driver {
+        src = ctx.src, build_dir = dbuild, jobs = ctx.jobs,
+        targets = { "unittest" },
+        exec = ctx.exec, log = ctx.log, env = ctx.env,
+        defines = {
+            -- upstream appends -std=c++11 itself when CXX11 is ON, and GoogleTest
+            -- 1.15 needs C++14, so the test build pins the standard via CMake
+            RAPIDJSON_BUILD_CXX11 = "OFF",
+            CMAKE_CXX_STANDARD = "17",
+            -- upstream defaults DOC/EXAMPLES/TESTS to ON; only the tests are wanted
+            RAPIDJSON_BUILD_DOC = "OFF",
+            RAPIDJSON_BUILD_EXAMPLES = "OFF",
+            RAPIDJSON_BUILD_THIRDPARTY_GTEST = "OFF",
+            BUILD_TESTING = "ON",
+            CMAKE_BUILD_RPATH = cs,
+        },
     }
-    local args = { "cmake", "-S", ctx.src, "-B", dbuild }
-    for _, d in ipairs(defines) do args[#args + 1] = "-D" .. d end
-    ctx.exec(args, { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
-    ctx.exec({ "cmake", "--build", dbuild, "--parallel", jobs,
-               "--target", "unittest" },
-             { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
 
     local env = {}
     for k, v in pairs(ctx.env or {}) do env[k] = v end

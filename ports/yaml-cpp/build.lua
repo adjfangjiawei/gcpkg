@@ -34,6 +34,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
+local cmake = require("gcpkg.build.cmake")
 local r20 = require("gcpkg.r20")
 
 local VERSION = "0.8.0"
@@ -165,25 +166,20 @@ local function run_upstream_tests(ctx)
     local jobs = tostring(ctx.jobs or 4)
     local dbuild = util.join(ctx.build_dir, "tests-build")
     local libdirs = dep_libdirs(ctx)
-    local defines = {
-        "YAML_CPP_BUILD_TESTS=ON",
-        "BUILD_TESTING=ON",
-        "YAML_CPP_BUILD_TOOLS=OFF",
-        "YAML_CPP_INSTALL=OFF",
-        "YAML_BUILD_SHARED_LIBS=OFF",
-        "CMAKE_POLICY_VERSION_MINIMUM=3.5",
-        "CMAKE_BUILD_TYPE=Release",
-        "CMAKE_CXX_STANDARD=17",
-        "CMAKE_CXX_COMPILER=" .. tostring(ctx.compiler.wrapper_cxx),
-        "CMAKE_PREFIX_PATH=" .. (r20.all_cmake_prefix(ctx) or ""),
-        "CMAKE_BUILD_RPATH=" .. table.concat(libdirs, ";"),
-        "CMAKE_BUILD_WITH_INSTALL_RPATH=OFF",
+    cmake.driver {
+        src = ctx.src, build_dir = dbuild, jobs = ctx.jobs,
+        exec = ctx.exec, log = ctx.log, env = ctx.env,
+        defines = {
+            YAML_CPP_BUILD_TESTS = "ON",
+            BUILD_TESTING = "ON",
+            YAML_CPP_BUILD_TOOLS = "OFF",
+            YAML_CPP_INSTALL = "OFF",
+            YAML_BUILD_SHARED_LIBS = "OFF",
+            CMAKE_CXX_STANDARD = "17",
+            CMAKE_BUILD_RPATH = table.concat(libdirs, ";"),
+            CMAKE_BUILD_WITH_INSTALL_RPATH = "OFF",
+        },
     }
-    local args = { "cmake", "-S", ctx.src, "-B", dbuild }
-    for _, d in ipairs(defines) do args[#args + 1] = "-D" .. d end
-    ctx.exec(args, { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
-    ctx.exec({ "cmake", "--build", dbuild, "--parallel", jobs },
-             { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
 
     local out = util.join(ctx.build_dir, "ctest.out")
     ctx.exec({ "sh", "-c",

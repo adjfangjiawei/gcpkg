@@ -92,6 +92,13 @@ function M.configure(o)
                         CMAKE_EXPORT_NO_PACKAGE_REGISTRY = "ON" }) do
         if defines[k] == nil then defines[k] = v end
     end
+    -- Same category: configure must not discover host tools.  An upstream that
+    -- stamps its version with `git describe` must use the release tarball's
+    -- fallback instead of whatever repository happens to be on this machine.
+    if defines.CMAKE_DISABLE_FIND_PACKAGE_Git == nil then
+        defines.CMAKE_DISABLE_FIND_PACKAGE_Git = "ON"
+        defines.GIT_EXECUTABLE = ""
+    end
     if defines.PKG_CONFIG_EXECUTABLE == nil then
         local wrapper = util.join(require("gcpkg.paths").store_root(),
                                   "bin", "gcpkg-pkg-config")
@@ -249,18 +256,31 @@ endmacro()
 macro(check_variable_exists _gcpkg_a0 _gcpkg_a1)
   gcpkg_fact_lookup(symbol "${_gcpkg_a0}" ${_gcpkg_a1})
 endmacro()
+# "Does this snippet compile / run?" asks about the compiler and C library
+# gcpkg already selected, so it short-circuits to success like the flag checks.
+# Platform questions keep going through the fact table (check_include_file,
+# check_symbol_exists, check_type_size, check_struct_has_member) and library
+# availability stays a real fact too (check_library_exists) -- that is what
+# keeps a package from silently linking a host library gcpkg did not build.
 macro(check_c_source_compiles _gcpkg_a0 _gcpkg_a1)
-  gcpkg_probe_result(${_gcpkg_a1})
+  set(${_gcpkg_a1} TRUE)
 endmacro()
 macro(check_cxx_source_compiles _gcpkg_a0 _gcpkg_a1)
-  gcpkg_probe_result(${_gcpkg_a1})
+  set(${_gcpkg_a1} TRUE)
 endmacro()
 macro(check_c_source_runs _gcpkg_a0 _gcpkg_a1)
-  gcpkg_probe_result(${_gcpkg_a1})
+  set(${_gcpkg_a1} TRUE)
 endmacro()
 macro(check_cxx_source_runs _gcpkg_a0 _gcpkg_a1)
-  gcpkg_probe_result(${_gcpkg_a1})
+  set(${_gcpkg_a1} TRUE)
 endmacro()
+# Compiler-FLAG checks are the one probe kind that must NOT answer "success" by
+# default: "the compiler accepts -X" is not a platform fact, and projects use
+# the answer to *add* the flag -- google benchmark's Intel-only "-wd654" was
+# added to clang and killed the build the moment this probe said yes.  The
+# check stays a lookup in the result table (explicit port/fact value wins,
+# otherwise "not available"): not passing an optional flag is harmless, passing
+# an unsupported one is not.
 macro(check_c_compiler_flag _gcpkg_a0 _gcpkg_a1)
   gcpkg_probe_result(${_gcpkg_a1})
 endmacro()
@@ -377,21 +397,28 @@ endmacro()
 
 # try_run is a probe too: give the table result, never compile or execute.
 function(try_run run_var compile_var)
-  if("${compile_var}" IN_LIST GCPKG_TRUE_RESULTS)
-    set(${compile_var} TRUE PARENT_SCOPE)
-    set(${run_var} 0 PARENT_SCOPE)
-  else()
+  if(DEFINED ${compile_var} AND NOT "${${compile_var}}" STREQUAL ""
+     AND NOT "${compile_var}" IN_LIST GCPKG_TRUE_RESULTS)
+    # explicit "no" from the port/fact table
     set(${compile_var} FALSE PARENT_SCOPE)
     set(${run_var} 1 PARENT_SCOPE)
+  else()
+    set(${compile_var} TRUE PARENT_SCOPE)
+    set(${run_var} 0 PARENT_SCOPE)
   endif()
 endfunction()
+# Every probe point short-circuits to SUCCESS: the compiler, the C library and
+# the project files a try_compile/try_run would exercise were already validated
+# by gcpkg's own single probe.  An explicit result (a port define, a fact or an
+# empty value meaning "not available") still wins, so a port can say no -- it
+# just cannot say "yes" on the probe's behalf.
 function(try_compile result_var)
   if("${result_var}" IN_LIST GCPKG_TRUE_RESULTS)
     set(${result_var} TRUE PARENT_SCOPE)
   elseif(DEFINED ${result_var} AND NOT "${${result_var}}" STREQUAL "")
     set(${result_var} "${${result_var}}" PARENT_SCOPE)
   else()
-    set(${result_var} FALSE PARENT_SCOPE)
+    set(${result_var} TRUE PARENT_SCOPE)
   endif()
 endfunction()
 ]==]

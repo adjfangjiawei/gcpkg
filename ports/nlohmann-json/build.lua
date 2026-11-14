@@ -32,6 +32,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
+local cmake = require("gcpkg.build.cmake")
 
 local VERSION = "3.11.3"
 local SOURCE_SHA = "0d8ef5af7f9794e3263480193c491549b2ba6cc74bb018906202ada498a79406"
@@ -156,22 +157,23 @@ local function run_upstream_tests(ctx)
     local jobs = tostring(ctx.jobs or 4)
     local dbuild = util.join(ctx.build_dir, "tests-build")
     local multi = ctx.features.enabled["multi-header"]
-    local defines = {
-        "JSON_BuildTests=ON",
-        "BUILD_TESTING=ON",
-        "JSON_Install=ON",
-        "JSON_MultipleHeaders=" .. (multi and "ON" or "OFF"),
-        "JSON_TestStandards=17",
-        "JSON_32bitTest=OFF",
-        "JSON_FastTests=OFF",
-        "CMAKE_BUILD_TYPE=Release",
-        "CMAKE_CXX_COMPILER=" .. tostring(ctx.compiler.wrapper_cxx),
+    -- Only upstream's own options are named here.  The compiler, the
+    -- compiler-check short-circuit, the policy floor, the package-registry
+    -- isolation and PKG_CONFIG_EXECUTABLE come from gcpkg's CMake adapter, and
+    -- the adapter also enforces the configure budget.
+    cmake.driver {
+        src = ctx.src, build_dir = dbuild, jobs = ctx.jobs,
+        exec = ctx.exec, log = ctx.log, env = ctx.env,
+        defines = {
+            JSON_BuildTests = "ON",
+            BUILD_TESTING = "ON",
+            JSON_Install = "ON",
+            JSON_MultipleHeaders = (multi and "ON" or "OFF"),
+            JSON_TestStandards = "17",
+            JSON_32bitTest = "OFF",
+            JSON_FastTests = "OFF",
+        },
     }
-    local args = { "cmake", "-S", ctx.src, "-B", dbuild }
-    for _, d in ipairs(defines) do args[#args + 1] = "-D" .. d end
-    ctx.exec(args, { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
-    ctx.exec({ "cmake", "--build", dbuild, "--parallel", jobs },
-             { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
 
     local out = util.join(ctx.build_dir, "ctest.out")
     ctx.exec({ "sh", "-c",

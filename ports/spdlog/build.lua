@@ -32,6 +32,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
+local cmake = require("gcpkg.build.cmake")
 local r20 = require("gcpkg.r20")
 
 local VERSION = "1.15.3"
@@ -119,25 +120,24 @@ local function run_upstream_tests(ctx)
     local jobs = tostring(ctx.jobs or 4)
     local dbuild = util.join(ctx.build_dir, "tests-build")
     local libdirs = dep_libdirs(ctx)
-    local defines = {
-        "SPDLOG_BUILD_TESTS=ON",
-        "SPDLOG_BUILD_TESTS_HO=ON",
-        "SPDLOG_BUILD_EXAMPLE=OFF",
-        "SPDLOG_BUILD_BENCH=OFF",
-        "SPDLOG_INSTALL=OFF",
-        "BUILD_TESTING=ON",
-        "SPDLOG_FMT_EXTERNAL=" .. (ctx.features.enabled["fmt-external"] and "ON" or "OFF"),
-        "SPDLOG_BUILD_SHARED=" .. (ctx.features.enabled["shared"] and "ON" or "OFF"),
-        "CMAKE_BUILD_TYPE=Release",
-        "CMAKE_CXX_COMPILER=" .. tostring(ctx.compiler.wrapper_cxx),
-        "CMAKE_PREFIX_PATH=" .. (r20.all_cmake_prefix(ctx) or ""),
-        "CMAKE_BUILD_RPATH=" .. table.concat(libdirs, ";"),
+    cmake.driver {
+        src = ctx.src, build_dir = dbuild, jobs = ctx.jobs,
+        exec = ctx.exec, log = ctx.log, env = ctx.env,
+        defines = {
+            SPDLOG_BUILD_TESTS = "ON",
+            SPDLOG_BUILD_TESTS_HO = "ON",
+            SPDLOG_BUILD_EXAMPLE = "OFF",
+            SPDLOG_INSTALL = "OFF",
+            BUILD_TESTING = "ON",
+            -- spdlog itself only asks for cxx_std_11, but Catch2 3.7 (the upstream
+            -- test framework) needs C++14 and the header-only test target builds
+            -- at that level, so the test build pins the standard.
+            CMAKE_CXX_STANDARD = "17",
+            SPDLOG_FMT_EXTERNAL = (ctx.features.enabled["fmt-external"] and "ON" or "OFF"),
+            SPDLOG_BUILD_SHARED = (ctx.features.enabled["shared"] and "ON" or "OFF"),
+            CMAKE_BUILD_RPATH = table.concat(libdirs, ";"),
+        },
     }
-    local args = { "cmake", "-S", ctx.src, "-B", dbuild }
-    for _, d in ipairs(defines) do args[#args + 1] = "-D" .. d end
-    ctx.exec(args, { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
-    ctx.exec({ "cmake", "--build", dbuild, "--parallel", jobs },
-             { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
 
     local env = {}
     for k, v in pairs(ctx.env or {}) do env[k] = v end

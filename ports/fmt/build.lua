@@ -63,22 +63,15 @@ local function make_defines(ctx, shared)
         CMAKE_INSTALL_LIBDIR = "lib",
         CMAKE_INSTALL_INCLUDEDIR = "include",
         CMAKE_INSTALL_DOCDIR = "share/doc/fmt",
+        -- The compiler, the compiler-check results, the no-probe include, the
+        -- policy floor, the package-registry isolation and PKG_CONFIG_EXECUTABLE
+        -- come from gcpkg's CMake adapter, and CMAKE_PREFIX_PATH from the
+        -- dependency manifests.  The port names upstream's options and the
+        -- dependency wiring only.
         CMAKE_PROJECT_INCLUDE = shim,
-        CMAKE_MAKE_PROGRAM = "/usr/bin/make",
-        CMAKE_POLICY_VERSION_MINIMUM = "3.5",
-        CMAKE_EXPORT_NO_PACKAGE_REGISTRY = "ON",
-        CMAKE_FIND_USE_PACKAGE_REGISTRY = "OFF",
-        CMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY = "OFF",
-        CMAKE_DISABLE_FIND_PACKAGE_Git = "ON",
-        GIT_EXECUTABLE = "",
-        CMAKE_PREFIX_PATH = table.concat(prefixes, ";"),
         GTest_DIR = gtest_libdir ~= "" and util.join(gtest_libdir, "cmake", "GTest") or "",
         DOXYGEN = doxygen,
         MKDOCS = "",
-        HAVE_STRPTIME = "TRUE",
-        HAS_NULLPTR_WARNING = "TRUE",
-        HAVE_FNO_EXCEPTIONS_FLAG = "TRUE",
-        compile_result_unused = "TRUE",
         BUILD_SHARED_LIBS = shared and "ON" or "OFF",
         FMT_TEST = on["tests"] and "ON" or "OFF",
         FMT_DOC = on["docs"] and "ON" or "OFF",
