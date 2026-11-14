@@ -19,6 +19,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
+local cmake = require("gcpkg.build.cmake")
 
 local function copy(ctx, src, dst)
     fs.mkdirs(util.dirname(dst))
@@ -92,25 +93,17 @@ return recipe.define {
             ctx.exec({ "cp", "-a", ftest_h, util.join(extern_dir, "ftest.h") },
                      { cwd = ctx.src, log = ctx.log })
 
+            -- The shim, the forced compiler check, the policy argument and the
+            -- compiler are injected by gcpkg's cmake adapter; the port used to
+            -- pass CMAKE_CXX_COMPILER, CMAKE_POLICY_VERSION_MINIMUM and
+            -- CMAKE_PROJECT_INCLUDE itself, i.e. it restated framework policy.
             local bdir = util.join(ctx.build_dir, "tests")
             local env = ctx.env or {}
-            local cmd = {
-                "cmake", "-S", util.join(ctx.src, "tests"), "-B", bdir,
-                "-DCMAKE_BUILD_TYPE=Release",
-                "-DCMAKE_CXX_COMPILER=" .. ctx.compiler.wrapper_cxx,
-                "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
-                "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+            cmake.driver {
+                src = util.join(ctx.src, "tests"), build_dir = bdir,
+                exec = ctx.exec, log = ctx.log, env = env,
+                jobs = ctx.jobs or 8,
             }
-            local noTry = util.join(ctx.build_dir, "gcpkg-no-try-compile.cmake")
-            if fs.isfile(noTry) then
-                cmd[#cmd + 1] = "-DCMAKE_PROJECT_INCLUDE=" .. noTry
-            end
-            assert(ctx.exec(cmd, { cwd = ctx.src, env = env, log = ctx.log }) == 0,
-                   "gcpkg: utfcpp: configuring the upstream test project failed")
-            assert(ctx.exec({ "cmake", "--build", bdir, "--parallel",
-                              tostring(ctx.jobs or 8) },
-                            { cwd = ctx.src, env = env, log = ctx.log }) == 0,
-                   "gcpkg: utfcpp: building the upstream test project failed")
 
             local out = util.join(ctx.build_dir, "ctest.out")
             local script = "ctest --output-on-failure > " .. out .. " 2>&1; echo $? > " ..

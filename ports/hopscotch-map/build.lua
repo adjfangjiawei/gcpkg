@@ -36,6 +36,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
+local cmake = require("gcpkg.build.cmake")
 local r20 = require("gcpkg.r20")
 
 local VERSION = "2.3.1"
@@ -175,16 +176,15 @@ local function run_upstream_tests(ctx, incdir, boost_inc)
 
     local dbuild = util.join(ctx.build_dir, "tests-build")
     local launcher = warning_filter(ctx)
-    ctx.exec({ "cmake", "-S", testsdir, "-B", dbuild,
-               "-DCMAKE_BUILD_TYPE=Release",
-               "-DCMAKE_CXX_COMPILER=" .. tostring(ctx.compiler.wrapper_cxx),
-               "-DCMAKE_CXX_COMPILER_LAUNCHER=" .. launcher,
-               -- tests/CMakeLists.txt says cmake_minimum_required(3.8); CMake 4
-               -- rejects anything below 3.5 outright, this only relaxes that.
-               "-DCMAKE_POLICY_VERSION_MINIMUM=3.5" },
-             { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
-    ctx.exec({ "cmake", "--build", dbuild, "--parallel", tostring(ctx.jobs or 4) },
-             { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
+    -- Through the adapter: the compiler, the policy argument for upstream's
+    -- cmake_minimum_required(3.8) and the no-probe table come from gcpkg.  The
+    -- launcher is the port's own decision (it filters warnings out of upstream
+    -- test output), so it is the one thing passed here.
+    cmake.driver {
+        src = testsdir, build_dir = dbuild,
+        defines = { CMAKE_CXX_COMPILER_LAUNCHER = launcher },
+        exec = ctx.exec, log = ctx.log, env = ctx.env, jobs = ctx.jobs,
+    }
 
     local ctestout = util.join(ctx.build_dir, "ctest.out")
     ctx.exec({ "sh", "-c",

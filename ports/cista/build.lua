@@ -25,6 +25,7 @@
 local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
+local cmake = require("gcpkg.build.cmake")
 
 local VERSION = "0.16"
 
@@ -205,8 +206,10 @@ return recipe.cmake {
             fs.write(util.join(driver, "CMakeLists.txt"),
                      table.concat(lines, "\n") .. "\n")
             local dbuild = util.join(driver, "build")
-            ctx.exec({ "cmake", "-S", driver, "-B", dbuild },
-                     { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
+            cmake.driver {
+                src = driver, build_dir = dbuild,
+                exec = ctx.exec, log = ctx.log, env = ctx.env, jobs = ctx.jobs,
+            }
             local ctest_out = util.join(ctx.build_dir, "ctest.out")
             ctx.exec({ "sh", "-c",
                        "cd " .. dbuild .. " && ctest --output-on-failure > " ..
