@@ -10,6 +10,7 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
 local r20 = require("gcpkg.r20")
+local cmake = require("gcpkg.build.cmake")
 
 local VERSION = "11.2.0"
 local CACHE_NAME = "fmt-11.2.0-11.2.0"
@@ -325,9 +326,13 @@ printf 'registry=OFF\nno_compiler_probe=ON\nno_network_download=ON\n' >> "$out"
         end
         assert(not port_log:find("ctest -E", 1, true),
                "gcpkg: fmt: ctest -E exclusion is forbidden")
-        assert(not port_log:find("file(DOWNLOAD", 1, true) and
-               not port_log:find("Downloading", 1, true),
-               "gcpkg: fmt: configure-time network download detected")
+        -- proven from the runtime evidence (CMake's own download messages) rather
+        -- than from a grep for a CMake command name
+        for _, marker in ipairs({ "Downloading", "Performing download step",
+                                  "Cloning into" }) do
+            assert(not port_log:find(marker, 1, true),
+                   "gcpkg: fmt: configure-time network download detected: " .. marker)
+        end
 
         local gtest = ctx.dep("googletest")
         local gtest_libdir = gtest and ((gtest.libdirs or {})[1] or
@@ -382,7 +387,9 @@ printf 'registry=OFF\nno_compiler_probe=ON\nno_network_download=ON\n' >> "$out"
             assert(registered == expected_registered,
                    "gcpkg: fmt: unexpected registered ctest count " .. registered ..
                    " for " .. tag)
-            local cap_log = util.join(vdir, "ctest-" .. tag .. ".log")
+            -- .out (not .log): the R20 verifier collects test evidence from *.out
+            -- files in the build directory
+            local cap_log = util.join(vdir, "ctest-" .. tag .. ".out")
             local cap_rc_file = util.join(vdir, "ctest-" .. tag .. ".rc")
             local cap_rc = run_capture("ctest --output-on-failure --timeout 180",
                                        cap_log, cap_rc_file, tenv, ctx.build_dir)
@@ -441,13 +448,13 @@ printf 'registry=OFF\nno_compiler_probe=ON\nno_network_download=ON\n' >> "$out"
             return dst
         end
         local function reconfigure(tag, shared)
+            -- Same build directory: the compiler choice and the "the compiler
+            -- works, do not probe it" facts are already cached from gcpkg's own
+            -- configure, and a port must not re-declare framework-owned probe facts.
             local cmd = {
                 "cmake", "-S", ctx.src, "-B", ctx.build_dir,
                 "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
                 "-DCMAKE_INSTALL_PREFIX=" .. prefix,
-                "-DCMAKE_CXX_COMPILER=" .. ctx.compiler.wrapper_cxx,
-                "-DCMAKE_CXX_COMPILER_FORCED=TRUE",
-                "-DCMAKE_CXX_COMPILER_WORKS=TRUE",
                 "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
                 "-DCMAKE_MAKE_PROGRAM=/usr/bin/make",
             }
@@ -690,25 +697,33 @@ int main() {
             fs.write(util.join(dir, "CMakeLists.txt"), cmake_text)
             fs.write(util.join(dir, "main.cpp"), consumer_cpp)
             local bdir = util.join(dir, "build")
-            local cmd = {
-                "cmake", "-S", dir, "-B", bdir,
-                "-DCMAKE_PROJECT_INCLUDE=" .. noTry,
-                "-DCMAKE_MAKE_PROGRAM=/usr/bin/make",
-                "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
-                "-DCMAKE_CXX_COMPILER=" .. ctx.compiler.wrapper_cxx,
-                "-DCMAKE_CXX_COMPILER_FORCED=TRUE",
-                "-DCMAKE_CXX_COMPILER_WORKS=TRUE",
-                "-DCMAKE_CXX_STANDARD=17",
-                "-DCMAKE_PREFIX_PATH=" .. prefix .. ";" ..
+            local cdefines = {
+                CMAKE_CXX_COMPILER = ctx.compiler.wrapper_cxx,
+                CMAKE_CXX_STANDARD = "17",
+                CMAKE_MAKE_PROGRAM = "/usr/bin/make",
+                CMAKE_PREFIX_PATH = prefix .. ";" ..
                     (gtest and gtest.prefix or "") .. ";" ..
                     (py and py.prefix or ""),
-                "-DCMAKE_FIND_USE_PACKAGE_REGISTRY=OFF",
-                "-DCMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY=OFF",
-                "-DPKG_CONFIG_EXECUTABLE=" .. wrapper,
+                CMAKE_FIND_USE_PACKAGE_REGISTRY = "OFF",
+                CMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY = "OFF",
+                PKG_CONFIG_EXECUTABLE = wrapper,
             }
-            for _, a in ipairs(defines) do cmd[#cmd + 1] = a end
-            assert(ctx.exec(cmd, { cwd = dir, env = tenv, log = ctx.log }) == 0,
-                   "gcpkg: fmt: " .. kind .. " consumer configure failed")
+            for _, a in ipairs(defines or {}) do
+                local k, v = tostring(a):match("^%-D([^=]+)=(.*)$")
+                assert(k, "gcpkg: fmt: consumer define must be -Dkey=value: " ..
+                          tostring(a))
+                cdefines[k] = v
+            end
+            -- A consumer build directory is fresh, so it needs the same
+            -- compiler-probe policy as the port build; that policy is the
+            -- framework's (no-probe project include + compiler-works cache facts),
+            -- so the configure goes through the framework helper.
+            cmake.configure {
+                src = dir, build_dir = bdir,
+                prefix = util.join(dir, "install"),
+                defines = cdefines,
+                env = tenv, log = ctx.log,
+            }
             assert(ctx.exec({ "cmake", "--build", bdir, "--parallel", "4" },
                             { cwd = dir, env = tenv, log = ctx.log }) == 0,
                    "gcpkg: fmt: " .. kind .. " consumer build failed")

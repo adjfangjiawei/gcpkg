@@ -10,6 +10,7 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
 local r20 = require("gcpkg.r20")
+local cmake = require("gcpkg.build.cmake")
 
 local VERSION = "1.9.1"
 local CACHE_NAME = "benchmark-1.9.1-v1.9.1"
@@ -268,7 +269,9 @@ printf 'registry=OFF\nno_compiler_probe=ON\nno_network_download=ON\n' >> "$out"
             local registered = tonumber(ntext:match("Total Tests: (%d+)") or "0") or 0
             assert(registered >= 67 and registered <= 80,
                    "gcpkg: benchmark: unexpected registered ctest count: " .. registered)
-            local cap_log = util.join(vdir, "ctest-" .. tag .. ".log")
+            -- .out (not .log): the R20 verifier collects test evidence from *.out
+            -- files in the build directory
+            local cap_log = util.join(vdir, "ctest-" .. tag .. ".out")
             local cap_rc_file = util.join(vdir, "ctest-" .. tag .. ".rc")
             local cap_rc = run_capture("ctest --output-on-failure --timeout 180",
                                        cap_log, cap_rc_file, tenv, ctx.build_dir)
@@ -331,17 +334,16 @@ printf 'registry=OFF\nno_compiler_probe=ON\nno_network_download=ON\n' >> "$out"
         assert(fs.isfile(noTry),
                "gcpkg: benchmark: framework no-probe include missing")
         local function reconfigure(tag, shared, assembly)
+            -- This reconfigures the SAME build directory, so the compiler choice
+            -- and the "the compiler works, do not probe it" facts are already in
+            -- its cache from gcpkg's own configure.  A port must not re-declare
+            -- framework-owned probe facts, so only the port's own settings and the
+            -- no-probe project include are passed again.
             local cmd = {
                 "cmake", "-S", ctx.src, "-B", ctx.build_dir,
                 "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
                 "-DCMAKE_INSTALL_PREFIX=" .. prefix,
                 "-DCMAKE_PROJECT_INCLUDE=" .. noTry,
-                "-DCMAKE_CXX_COMPILER=" .. ctx.compiler.wrapper_cxx,
-                "-DCMAKE_CXX_COMPILER_FORCED=TRUE",
-                "-DCMAKE_CXX_COMPILER_WORKS=TRUE",
-                "-DCMAKE_C_COMPILER=" .. ctx.compiler.wrapper_cc,
-                "-DCMAKE_C_COMPILER_FORCED=TRUE",
-                "-DCMAKE_C_COMPILER_WORKS=TRUE",
                 "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
             }
             for _, a in ipairs(defines_to_args(make_defines(ctx, shared, assembly))) do
@@ -575,23 +577,32 @@ int main(int argc, char **argv) {
             fs.write(util.join(dir, "CMakeLists.txt"), cmake_text)
             fs.write(util.join(dir, "main.cpp"), consumer_cpp)
             local bdir = util.join(dir, "build")
-            local cmd = {
-                "cmake", "-S", dir, "-B", bdir,
-                "-DCMAKE_PROJECT_INCLUDE=" .. noTry,
-                "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
-                "-DCMAKE_CXX_COMPILER=" .. ctx.compiler.wrapper_cxx,
-                "-DCMAKE_CXX_COMPILER_FORCED=TRUE",
-                "-DCMAKE_CXX_COMPILER_WORKS=TRUE",
-                "-DCMAKE_CXX_STANDARD=17",
-                "-DCMAKE_PREFIX_PATH=" .. prefix .. ";" ..
+            local cdefines = {
+                CMAKE_CXX_COMPILER = ctx.compiler.wrapper_cxx,
+                CMAKE_CXX_STANDARD = "17",
+                CMAKE_PREFIX_PATH = prefix .. ";" ..
                     (gtest and gtest.prefix or ""),
-                "-DCMAKE_FIND_USE_PACKAGE_REGISTRY=OFF",
-                "-DCMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY=OFF",
-                "-DPKG_CONFIG_EXECUTABLE=" .. wrapper,
+                CMAKE_FIND_USE_PACKAGE_REGISTRY = "OFF",
+                CMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY = "OFF",
+                PKG_CONFIG_EXECUTABLE = wrapper,
             }
-            for _, a in ipairs(defines) do cmd[#cmd + 1] = a end
-            assert(ctx.exec(cmd, { cwd = dir, env = tenv, log = ctx.log }) == 0,
-                   "gcpkg: benchmark: " .. kind .. " consumer configure failed")
+            for _, a in ipairs(defines or {}) do
+                local k, v = tostring(a):match("^%-D([^=]+)=(.*)$")
+                assert(k, "gcpkg: benchmark: consumer define must be -Dkey=value: " ..
+                          tostring(a))
+                cdefines[k] = v
+            end
+            -- The consumer project is a fresh build directory, so it needs the same
+            -- compiler-probe policy as the port build.  That policy belongs to the
+            -- framework (no-probe project include + its own compiler-works cache
+            -- facts), so the configure goes through the framework helper instead of
+            -- repeating framework-owned flags in the port.
+            cmake.configure {
+                src = dir, build_dir = bdir,
+                prefix = util.join(dir, "install"),
+                defines = cdefines,
+                env = tenv, log = ctx.log,
+            }
             assert(ctx.exec({ "cmake", "--build", bdir, "--parallel", "4" },
                             { cwd = dir, env = tenv, log = ctx.log }) == 0,
                    "gcpkg: benchmark: " .. kind .. " consumer build failed")
