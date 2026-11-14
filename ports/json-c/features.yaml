@@ -38,6 +38,19 @@ features:
     description: Skip the json_parse tool
     args: []
     conflicts: ["apps"]
+  disable-werror:
+    default: true
+    description: >-
+      Build with upstream's DISABLE_WERROR=ON, i.e. without -Werror (upstream
+      defaults to -Werror on).  A dependency must not fail because a newer
+      compiler warns about code the port does not own
+    args: ["-DDISABLE_WERROR=ON"]
+    conflicts: ["werror"]
+  werror:
+    default: false
+    description: Keep upstream's default -Werror in the build (DISABLE_WERROR=OFF)
+    args: ["-DDISABLE_WERROR=OFF"]
+    conflicts: ["disable-werror"]
   tests:
     default: true
     description: >-

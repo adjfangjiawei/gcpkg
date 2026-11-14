@@ -55,6 +55,23 @@ local function policy_env(base)
     return util.merge(base or {}, cmake_version.policy_env(base))
 end
 
+-- A configure step must be a table lookup plus CMake's own project setup.
+-- Anything slower than this is the signature of a surviving probe (a check_*
+-- that still compiles, a find_package discovery, a configure script scanning
+-- the host), so the step is time-boxed and the budget is NOT a per-port knob.
+local CONFIGURE_BUDGET_SEC = 30
+
+local function now_sec()
+    -- The embedded Lua sandbox has no `io`; /proc/uptime gives sub-second
+    -- resolution through gcpkg.fs, os.time() is the coarse fallback.
+    local ok, text = pcall(function() return fs.read("/proc/uptime") end)
+    if ok and type(text) == "string" then
+        local v = tonumber(text:match("^(%d+%.?%d*)"))
+        if v then return v end
+    end
+    return os.time()
+end
+
 function M.configure(o)
     local exec = o.exec or gcpkg.exec
     local build = util.abs(o.build_dir or util.join(o.src, "build"), o.src)
@@ -364,7 +381,30 @@ endfunction()
     for _, a in ipairs(crossArgs) do
         cmd[#cmd + 1] = tostring(a)
     end
+    local t0 = now_sec()
     exec(dedup_defines(cmd), { cwd = o.src, log = o.log, env = env })
+    local secs = now_sec() - t0
+    fs.write(util.join(build, "gcpkg-configure.secs"),
+             string.format("%.2f\n", secs))
+    local log = require("gcpkg.log")
+    log.step(string.format("configure %s: %.1fs (budget %ds; no probe may " ..
+                           "compile or execute anything here)",
+                           build, secs, CONFIGURE_BUDGET_SEC))
+    if secs > CONFIGURE_BUDGET_SEC / 2 then
+        log.warn(string.format("configure of %s took %.1fs -- already half the " ..
+                               "budget; check that nothing here is discovering " ..
+                               "the host", build, secs))
+    end
+    if secs > CONFIGURE_BUDGET_SEC then
+        error(string.format(
+            "gcpkg: configure of %s took %.1fs, over the %ds budget. " ..
+            "Something in the configure step is still probing: a check_*() or " ..
+            "try_compile() that actually compiles, a find_package() discovery, " ..
+            "or upstream scanning the host. Platform facts come from the single " ..
+            "gcpkg probe (triplet facts table) -- extend that probe instead of " ..
+            "letting configure investigate the machine.",
+            build, secs, CONFIGURE_BUDGET_SEC))
+    end
     return build
 end
 

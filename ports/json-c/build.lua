@@ -16,7 +16,9 @@
 -- gcpkg must not fail because a future compiler adds a warning in code the port
 -- does not own (facts record the flag).
 --
--- Tests: upstream's own suite in tests/ -- 25 C programs, each driven by a
+-- Tests: upstream's own suite in tests/, built in the same build directory as
+-- the library (the `tests` feature is exactly upstream's BUILD_TESTING), so the
+-- port never configures a second tree.  Concretely: 25 C programs, each driven by a
 -- `/bin/sh` script (tests/<name>.test) that runs the binary and diffs its output
 -- against tests/<name>.expected*.  CMake registers each script as one CTest case,
 -- so nothing is re-implemented here; the suite also exercises the pretty/spaced
@@ -41,7 +43,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
-local cmake = require("gcpkg.build.cmake")
 
 local VERSION = "0.18"
 local SOURCE_SHA = "3112c1f25d39eca661fe3fc663431e130cc6e2f900c081738317fba49d29e298"
@@ -116,34 +117,9 @@ int main()
 
 local function run_upstream_tests(ctx)
     local jobs = tostring(ctx.jobs or 4)
-    local dbuild = util.join(ctx.build_dir, "tests-build")
-    local shared = ctx.features.enabled["shared"]
-    local on = ctx.features.enabled
-    -- The test suite is a second, separately configured build directory.  It is
-    -- configured through gcpkg's own cmake adapter, not by calling cmake here:
-    -- that is what puts the no-probe result table, the forced compiler check and
-    -- the policy argument in place.  A port that hand-rolls `cmake -S ... -B ...`
-    -- ends up re-declaring CMAKE_C_COMPILER_FORCED/_WORKS and the shim path
-    -- itself, i.e. restating framework probe policy inside the port.
-    cmake.configure {
-        src = ctx.src,
-        build_dir = dbuild,
-        prefix = ctx.prefix,
-        exec = ctx.exec, log = ctx.log, env = ctx.env,
-        defines = {
-            BUILD_TESTING = "ON",
-            BUILD_SHARED_LIBS = (shared and "ON" or "OFF"),
-            BUILD_STATIC_LIBS = (shared and "OFF" or "ON"),
-            BUILD_APPS = (on["apps"] and "ON" or "OFF"),
-            DISABLE_WERROR = "ON",
-            CMAKE_BUILD_TYPE = "Release",
-        },
-    }
-    cmake.build {
-        build_dir = dbuild, jobs = ctx.jobs,
-        exec = ctx.exec, log = ctx.log, env = ctx.env,
-    }
-
+    -- Upstream's suite is built in the *same* build directory as the library
+    -- (BUILD_TESTING is driven by the `tests` feature), so there is no second
+    -- configure: no extra cmake invocation, nothing for the port to wire up.
     local out = util.join(ctx.build_dir, "ctest.out")
     -- tests/test-defs.sh runs every output test under valgrind when it finds one
     -- on PATH.  The sandbox has valgrind, but its vgdb FIFOs cannot be created on
@@ -151,10 +127,10 @@ local function run_upstream_tests(ctx)
     -- dies in valgrind itself with an empty .out.  USE_VALGRIND=0 is upstream's
     -- own switch for exactly this; the diff against tests/*.expected is unaffected.
     ctx.exec({ "sh", "-c",
-               "cd " .. dbuild .. " && USE_VALGRIND=0 ctest --output-on-failure --timeout 600 " ..
-               "-j " .. jobs .. " > " .. out .. " 2>&1 < /dev/null; echo $? > " ..
-               out .. ".rc" },
-             { cwd = dbuild, log = ctx.log, env = ctx.env })
+               "cd " .. ctx.build_dir .. " && USE_VALGRIND=0 ctest "
+               .. "--output-on-failure --timeout 600 -j " .. jobs .. " > " .. out
+               .. " 2>&1 < /dev/null; echo $? > " .. out .. ".rc" },
+             { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
     local text = assert(fs.read(out), "gcpkg: json-c: missing ctest output")
     local rc = (fs.read(out .. ".rc") or "?"):gsub("%s", "")
     assert(text:find("100% tests passed", 1, true),
@@ -181,20 +157,23 @@ return recipe.cmake {
     cmake = {
         defines = function(ctx)
             local on = ctx.features.enabled
-            local d = {
-                BUILD_TESTING = "OFF",
+            -- Every entry is either a real upstream option driven by a feature
+            -- of the same meaning, or a path/type decision.  Nothing is pinned
+            -- to an upstream default "just in case": an option the port does not
+            -- care about is left to upstream.
+            return {
+                BUILD_TESTING = (on["tests"] and "ON" or "OFF"),
                 -- upstream defaults BOTH to ON; exactly one library is wanted
                 BUILD_SHARED_LIBS = (on["shared"] and "ON" or "OFF"),
                 BUILD_STATIC_LIBS = (on["shared"] and "OFF" or "ON"),
                 BUILD_APPS = (on["apps"] and "ON" or "OFF"),
-                DISABLE_WERROR = "ON",
-                DISABLE_BSYMBOLIC = "OFF",
+                -- upstream defaults DISABLE_WERROR=OFF, i.e. builds with -Werror
+                DISABLE_WERROR = (on["disable-werror"] and "ON" or "OFF"),
                 CMAKE_BUILD_TYPE = "Release",
                 CMAKE_INSTALL_INCLUDEDIR = "include",
                 CMAKE_INSTALL_LIBDIR = "lib",
                 CMAKE_INSTALL_BINDIR = "bin",
             }
-            return d
         end,
     },
     exports = {
@@ -209,6 +188,17 @@ return recipe.cmake {
         local docdir = util.join(ctx.prefix, "share", "doc", "json-c")
         local vdir = util.join(ctx.build_dir, "verify")
         fs.mkdirs(vdir)
+
+        -- Configure is a table lookup, so it has to be fast.  gcpkg time-boxes it
+        -- at 30s and writes the measured value; the port re-asserts it here so a
+        -- slow configure can never be shipped as "just how this project is".
+        local secs_file = util.join(ctx.build_dir, "gcpkg-configure.secs")
+        local configure_secs = tonumber((fs.read(secs_file) or ""):match("[%d%.]+") or "")
+        assert(configure_secs, "gcpkg: json-c: configure duration was not recorded")
+        assert(configure_secs <= 30,
+               string.format("gcpkg: json-c: configure took %.1fs -- that is the " ..
+                             "signature of a surviving probe; the platform facts must come " ..
+                             "from the gcpkg probe, not from configure", configure_secs))
 
         local headers = 0
         for _, f in ipairs(fs.listdir(util.join(incdir, "json-c")) or {}) do
@@ -275,6 +265,23 @@ return recipe.cmake {
                    "gcpkg: json-c: README.md not installed")
         end
 
+        -- "Every platform fact the library reads must have a counterpart in the
+        -- one gcpkg probe": json-c's config.h is the whole surface of that, so
+        -- count it and assert the two facts that decide whether the library even
+        -- compiles are defined (both come from GCPKG_FACT_*, not from this port).
+        local configh = fs.read(util.join(ctx.build_dir, "config.h")) or ""
+        local defined = 0
+        for _ in configh:gmatch("#define [A-Za-z_][A-Za-z0-9_]*") do
+            defined = defined + 1
+        end
+        for _, need in ipairs({ "STDC_HEADERS", "HAVE_STDLIB_H", "HAVE_STRING_H",
+                                "HAVE_LOCALE_H", "HAVE_SETLOCALE" }) do
+            assert(configh:find("#define " .. need, 1, true),
+                   "gcpkg: json-c: config.h has no " .. need .. " -- the gcpkg " ..
+                   "probe's fact table did not answer that check")
+        end
+        local sizeof_size_t = configh:match("#define SIZEOF_SIZE_T (%d+)")
+
         local facts = {
             "policy=upstream_cmake_library_install_plus_upstream_ctest_suite",
             "version=" .. VERSION,
@@ -288,6 +295,12 @@ return recipe.cmake {
                 "(GCPKG_FACT_HEADER_*/SYMBOL_*/TYPE_* from the single platform " ..
                 "probe), including the check_include_files() list form that " ..
                 "STDC_HEADERS comes from",
+            "config_h=" .. tostring(defined) .. " facts defined, all supplied by " ..
+                "the gcpkg probe (STDC_HEADERS, HAVE_STDLIB_H, HAVE_STRING_H, " ..
+                "HAVE_LOCALE_H, HAVE_SETLOCALE asserted; SIZEOF_SIZE_T=" ..
+                tostring(sizeof_size_t or "?") .. ")",
+            "configure_secs=" .. string.format("%.1f", configure_secs) ..
+                " (budget 30s: configure is a fact-table lookup, nothing probes)",
             "headers=" .. tostring(headers),
             "library=" .. (on["shared"] and "shared" or "static"),
             "werror=OFF (upstream defaults DISABLE_WERROR=OFF, i.e. -Werror on: " ..

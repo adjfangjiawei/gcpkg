@@ -25,8 +25,8 @@
 --    consumer build never inherits upstream's -Werror.  Overriding the option
 --    here would have been the port "solving" a probe problem that the framework
 --    already answers.
---  * ENABLE_CJSON_TEST=ON -- kept off in the install build (the tests are a
---    separately configured build directory, see run_upstream_tests()).
+--  * ENABLE_CJSON_TEST=ON -- driven by the `tests` feature and built in the same
+--    build directory as the library; the port never configures a second tree.
 --
 -- Tests: upstream's own suite in tests/ -- 19 library programs (18 Unity programs:
 -- parse_*, print_*, misc_tests, cjson_add, readme_examples, minify_tests, ... plus
@@ -39,7 +39,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
-local cmake = require("gcpkg.build.cmake")
 
 local VERSION = "1.7.18"
 local SOURCE_SHA = "3aa806844a03442c00769b83e99970be70fbef03735ff898f4811dd03b9f5ee5"
@@ -133,36 +132,14 @@ int main()
 local function run_upstream_tests(ctx)
     local jobs = tostring(ctx.jobs or 4)
     local on = ctx.features.enabled
-    local dbuild = util.join(ctx.build_dir, "tests-build")
-    -- Second, separately configured build directory -- configured through
-    -- gcpkg's cmake adapter so the no-probe result table, the forced compiler
-    -- check and the policy argument are the framework's business.  Hand-rolling
-    -- `cmake -S ... -B ...` here would mean the port restating
-    -- CMAKE_C_COMPILER_FORCED/_WORKS and the shim path itself.
-    cmake.configure {
-        src = ctx.src,
-        build_dir = dbuild,
-        prefix = ctx.prefix,
-        exec = ctx.exec, log = ctx.log, env = ctx.env,
-        defines = {
-            ENABLE_CJSON_TEST = "ON",
-            ENABLE_CJSON_UTILS = (on["utils"] and "ON" or "OFF"),
-            BUILD_SHARED_LIBS = (on["shared"] and "ON" or "OFF"),
-            ENABLE_TARGET_EXPORT = "ON",
-            CMAKE_BUILD_TYPE = "Release",
-        },
-    }
-    cmake.build {
-        build_dir = dbuild, jobs = ctx.jobs,
-        exec = ctx.exec, log = ctx.log, env = ctx.env,
-    }
-
+    -- Built in the same build directory as the library: the `tests` feature is
+    -- upstream's ENABLE_CJSON_TEST, so there is no second configure at all.
     local out = util.join(ctx.build_dir, "ctest.out")
     ctx.exec({ "sh", "-c",
-               "cd " .. dbuild .. " && ctest --output-on-failure --timeout 600 " ..
-               "-j " .. jobs .. " > " .. out .. " 2>&1 < /dev/null; echo $? > " ..
-               out .. ".rc" },
-             { cwd = dbuild, log = ctx.log, env = ctx.env })
+               "cd " .. ctx.build_dir .. " && ctest --output-on-failure "
+               .. "--timeout 600 -j " .. jobs .. " > " .. out
+               .. " 2>&1 < /dev/null; echo $? > " .. out .. ".rc" },
+             { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
     local text = assert(fs.read(out), "gcpkg: cjson: missing ctest output")
     local rc = (fs.read(out .. ".rc") or "?"):gsub("%s", "")
     local total = tonumber(text:match("out of (%d+)") or "0") or 0
@@ -188,23 +165,17 @@ return recipe.cmake {
     cmake = {
         defines = function(ctx)
             local on = ctx.features.enabled
+            -- Each entry is either an upstream option driven by a feature of the
+            -- same meaning, or a path/type decision.  Options the port has no
+            -- opinion about are left at upstream's default instead of being
+            -- pinned here.
             return {
-                -- the install build is the library only; tests get their own dir
-                ENABLE_CJSON_TEST = "OFF",
-                BUILD_SHARED_LIBS = (on["shared"] and "ON" or "OFF"),
-                -- upstream Off, pinned so one prefix never gets two libcjson.*
-                BUILD_SHARED_AND_STATIC_LIBS = "OFF",
+                ENABLE_CJSON_TEST = (on["tests"] and "ON" or "OFF"),
                 ENABLE_CJSON_UTILS = (on["utils"] and "ON" or "OFF"),
-                -- left at upstream's default: its CHECK_C_COMPILER_FLAG() calls
-                -- are answered from gcpkg's result table, so nothing is probed
                 ENABLE_LOCALES = (on["locale"] and "ON" or "OFF"),
-                ENABLE_TARGET_EXPORT = "ON",
-                ENABLE_CJSON_VERSION_SO = "ON",
-                ENABLE_CJSON_UNINSTALL = "OFF",
-                ENABLE_FUZZING = "OFF",
-                ENABLE_SANITIZERS = "OFF",
-                ENABLE_SAFE_STACK = "OFF",
-                ENABLE_VALGRIND = "OFF",
+                BUILD_SHARED_LIBS = (on["shared"] and "ON" or "OFF"),
+                -- the cmake-package feature is exactly this upstream switch
+                ENABLE_TARGET_EXPORT = (on["cmake-package"] and "ON" or "OFF"),
                 CMAKE_BUILD_TYPE = "Release",
                 CMAKE_INSTALL_INCLUDEDIR = "include",
                 CMAKE_INSTALL_LIBDIR = "lib",
@@ -227,6 +198,17 @@ return recipe.cmake {
         local docdir = util.join(ctx.prefix, "share", "doc", "cjson")
         local vdir = util.join(ctx.build_dir, "verify")
         fs.mkdirs(vdir)
+
+        -- Configure is a table lookup, so it has to be fast.  gcpkg time-boxes it
+        -- at 30s and writes the measured value; the port re-asserts it here so a
+        -- slow configure can never be shipped as "just how this project is".
+        local secs_file = util.join(ctx.build_dir, "gcpkg-configure.secs")
+        local configure_secs = tonumber((fs.read(secs_file) or ""):match("[%d%.]+") or "")
+        assert(configure_secs, "gcpkg: cjson: configure duration was not recorded")
+        assert(configure_secs <= 30,
+               string.format("gcpkg: cjson: configure took %.1fs -- that is the " ..
+                             "signature of a surviving probe; the platform facts must come " ..
+                             "from the gcpkg probe, not from configure", configure_secs))
 
         assert(fs.isfile(util.join(cjsondir, "cJSON.h")),
                "gcpkg: cjson: include/cjson/cJSON.h missing")
@@ -303,6 +285,8 @@ return recipe.cmake {
         local facts = {
             "policy=upstream_cmake_library_install_plus_upstream_unity_ctest_suite",
             "version=" .. VERSION,
+            "configure_secs=" .. string.format("%.1f", configure_secs) ..
+                " (budget 30s: configure is a fact-table lookup, nothing probes)",
             "source_patch=NO",
             "network_at_build=NO",
             "custom_compiler_flags=upstream default ON, but each flag sits behind " ..
