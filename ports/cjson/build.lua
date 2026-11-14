@@ -39,6 +39,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
+local cmake = require("gcpkg.build.cmake")
 
 local VERSION = "1.7.18"
 local SOURCE_SHA = "3aa806844a03442c00769b83e99970be70fbef03735ff898f4811dd03b9f5ee5"
@@ -133,31 +134,28 @@ local function run_upstream_tests(ctx)
     local jobs = tostring(ctx.jobs or 4)
     local on = ctx.features.enabled
     local dbuild = util.join(ctx.build_dir, "tests-build")
-    local defines = {
-        "ENABLE_CJSON_TEST=ON",
-        "ENABLE_CJSON_UTILS=" .. (on["utils"] and "ON" or "OFF"),
-        "BUILD_SHARED_LIBS=" .. (on["shared"] and "ON" or "OFF"),
-        "ENABLE_TARGET_EXPORT=ON",
-        "CMAKE_BUILD_TYPE=Release",
-        "CMAKE_C_COMPILER=" .. tostring(ctx.compiler.wrapper_cc),
-        -- upstream still declares cmake_minimum_required(VERSION 3.0), which
-        -- CMake 4 refuses outright; gcpkg's own configure path passes this too,
-        -- the separately configured test build has to ask for it explicitly.
-        "CMAKE_POLICY_VERSION_MINIMUM=3.5",
-        "CMAKE_C_COMPILER_FORCED=TRUE",
-        "CMAKE_C_COMPILER_WORKS=TRUE",
+    -- Second, separately configured build directory -- configured through
+    -- gcpkg's cmake adapter so the no-probe result table, the forced compiler
+    -- check and the policy argument are the framework's business.  Hand-rolling
+    -- `cmake -S ... -B ...` here would mean the port restating
+    -- CMAKE_C_COMPILER_FORCED/_WORKS and the shim path itself.
+    cmake.configure {
+        src = ctx.src,
+        build_dir = dbuild,
+        prefix = ctx.prefix,
+        exec = ctx.exec, log = ctx.log, env = ctx.env,
+        defines = {
+            ENABLE_CJSON_TEST = "ON",
+            ENABLE_CJSON_UTILS = (on["utils"] and "ON" or "OFF"),
+            BUILD_SHARED_LIBS = (on["shared"] and "ON" or "OFF"),
+            ENABLE_TARGET_EXPORT = "ON",
+            CMAKE_BUILD_TYPE = "Release",
+        },
     }
-    -- reuse gcpkg's no-probe shim: cJSON's CHECK_C_COMPILER_FLAG() calls must not
-    -- turn into compiler probes either
-    local shim = util.join(ctx.build_dir, "gcpkg-no-try-compile.cmake")
-    if fs.isfile(shim) then
-        defines[#defines + 1] = "CMAKE_PROJECT_INCLUDE=" .. shim
-    end
-    local args = { "cmake", "-S", ctx.src, "-B", dbuild }
-    for _, d in ipairs(defines) do args[#args + 1] = "-D" .. d end
-    ctx.exec(args, { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
-    ctx.exec({ "cmake", "--build", dbuild, "--parallel", jobs },
-             { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
+    cmake.build {
+        build_dir = dbuild, jobs = ctx.jobs,
+        exec = ctx.exec, log = ctx.log, env = ctx.env,
+    }
 
     local out = util.join(ctx.build_dir, "ctest.out")
     ctx.exec({ "sh", "-c",

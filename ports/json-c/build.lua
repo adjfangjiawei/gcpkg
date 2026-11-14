@@ -41,6 +41,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
+local cmake = require("gcpkg.build.cmake")
 
 local VERSION = "0.18"
 local SOURCE_SHA = "3112c1f25d39eca661fe3fc663431e130cc6e2f900c081738317fba49d29e298"
@@ -117,32 +118,31 @@ local function run_upstream_tests(ctx)
     local jobs = tostring(ctx.jobs or 4)
     local dbuild = util.join(ctx.build_dir, "tests-build")
     local shared = ctx.features.enabled["shared"]
-    local defines = {
-        "BUILD_TESTING=ON",
-        "BUILD_SHARED_LIBS=" .. (shared and "ON" or "OFF"),
-        "BUILD_STATIC_LIBS=" .. (shared and "OFF" or "ON"),
-        "BUILD_APPS=" .. (ctx.features.enabled["apps"] and "ON" or "OFF"),
-        "DISABLE_WERROR=ON",
-        "CMAKE_BUILD_TYPE=Release",
-        "CMAKE_C_COMPILER=" .. tostring(ctx.compiler.wrapper_cc),
-        -- apps/CMakeLists.txt still declares cmake_minimum_required(2.8.12),
-        -- which CMake 4 refuses outright; gcpkg's own configure path passes this
-        -- too, the separate test build has to ask for it explicitly.
-        "CMAKE_POLICY_VERSION_MINIMUM=3.5",
-        "CMAKE_C_COMPILER_FORCED=TRUE",
-        "CMAKE_C_COMPILER_WORKS=TRUE",
+    local on = ctx.features.enabled
+    -- The test suite is a second, separately configured build directory.  It is
+    -- configured through gcpkg's own cmake adapter, not by calling cmake here:
+    -- that is what puts the no-probe result table, the forced compiler check and
+    -- the policy argument in place.  A port that hand-rolls `cmake -S ... -B ...`
+    -- ends up re-declaring CMAKE_C_COMPILER_FORCED/_WORKS and the shim path
+    -- itself, i.e. restating framework probe policy inside the port.
+    cmake.configure {
+        src = ctx.src,
+        build_dir = dbuild,
+        prefix = ctx.prefix,
+        exec = ctx.exec, log = ctx.log, env = ctx.env,
+        defines = {
+            BUILD_TESTING = "ON",
+            BUILD_SHARED_LIBS = (shared and "ON" or "OFF"),
+            BUILD_STATIC_LIBS = (shared and "OFF" or "ON"),
+            BUILD_APPS = (on["apps"] and "ON" or "OFF"),
+            DISABLE_WERROR = "ON",
+            CMAKE_BUILD_TYPE = "Release",
+        },
     }
-    -- reuse gcpkg's no-probe shim so the test build answers upstream's check_*()
-    -- from the same supplied facts as the library build
-    local shim = util.join(ctx.build_dir, "gcpkg-no-try-compile.cmake")
-    if fs.isfile(shim) then
-        defines[#defines + 1] = "CMAKE_PROJECT_INCLUDE=" .. shim
-    end
-    local args = { "cmake", "-S", ctx.src, "-B", dbuild }
-    for _, d in ipairs(defines) do args[#args + 1] = "-D" .. d end
-    ctx.exec(args, { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
-    ctx.exec({ "cmake", "--build", dbuild, "--parallel", jobs },
-             { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
+    cmake.build {
+        build_dir = dbuild, jobs = ctx.jobs,
+        exec = ctx.exec, log = ctx.log, env = ctx.env,
+    }
 
     local out = util.join(ctx.build_dir, "ctest.out")
     -- tests/test-defs.sh runs every output test under valgrind when it finds one
