@@ -9,6 +9,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
+local cmake = require("gcpkg.build.cmake")
 
 return recipe.cmake {
     name = "nghttp2",
@@ -253,13 +254,14 @@ printf 'uname_s=%s\nuname_m=%s\nlong_bit=%s\nfs_type=%s\nwsl=%s\n' \
                 PKG_CONFIG_PATH = pkgdir .. ":" .. ((ctx.env or {}).PKG_CONFIG_PATH or ""),
                 LD_LIBRARY_PATH = ld,
             }
-            assert(ctx.exec({ "cmake", "-S", psrc, "-B", pbin,
-                              "-DCMAKE_BUILD_RPATH=" .. libdir },
-                            { cwd = vdir, env = penv }) == 0,
-                   "gcpkg: nghttp2: FindPkgConfig consumer configure failed")
-            assert(ctx.exec({ "cmake", "--build", pbin, "-j", tostring(ctx.jobs) },
-                            { cwd = vdir, env = penv }) == 0,
-                   "gcpkg: nghttp2: FindPkgConfig consumer build failed")
+            -- Consumer project through the framework driver: compiler,
+            -- compiler-check short-circuit, policy floor, package-registry
+            -- isolation and PKG_CONFIG_EXECUTABLE are gcpkg's.
+            cmake.driver {
+                src = psrc, build_dir = pbin, jobs = ctx.jobs,
+                defines = { CMAKE_BUILD_RPATH = libdir },
+                exec = ctx.exec, log = ctx.log, env = penv,
+            }
             local pout = util.join(vdir, "pkgconfig-consumer.out")
             assert(ctx.exec({ "sh", "-c", util.join(pbin, "consumer") .. " > " .. pout .. " 2>&1" },
                             { cwd = vdir, env = penv }) == 0,
@@ -328,13 +330,11 @@ printf 'uname_s=%s\nuname_m=%s\nlong_bit=%s\nfs_type=%s\nwsl=%s\n' \
             }, "\n"))
             local ld = libdir .. ":" .. ((ctx.env or {}).LD_LIBRARY_PATH or "")
             local eenv = { LD_LIBRARY_PATH = ld }
-            assert(ctx.exec({ "cmake", "-S", esrc, "-B", ebin,
-                              "-DCMAKE_BUILD_RPATH=" .. libdir },
-                            { cwd = vdir, env = eenv }) == 0,
-                   "gcpkg: nghttp2: upstream export consumer configure failed")
-            assert(ctx.exec({ "cmake", "--build", ebin, "-j", tostring(ctx.jobs) },
-                            { cwd = vdir, env = eenv }) == 0,
-                   "gcpkg: nghttp2: upstream export consumer build failed")
+            cmake.driver {
+                src = esrc, build_dir = ebin, jobs = ctx.jobs,
+                defines = { CMAKE_BUILD_RPATH = libdir },
+                exec = ctx.exec, log = ctx.log, env = eenv,
+            }
             for _, exe in ipairs(exes) do
                 local eout = util.join(vdir, "export-" .. exe .. ".out")
                 assert(ctx.exec({ "sh", "-c", util.join(ebin, exe) .. " > " .. eout .. " 2>&1" },

@@ -679,7 +679,7 @@ print("BUNDLED_GTEST_SOURCES=%d" % bundled)
 #define STR(x) #x
 #define XSTR(x) STR(x)
 int main() {
-  auto s = fmt::format("gcpkg fmt {} ok: {}\n", XSTR(CONSUMER_KIND), XSTR(GCPKG_FMT_VERSION));
+  auto s = fmt::format("gcpkg fmt ok: {} {}\n", XSTR(CONSUMER_KIND), XSTR(GCPKG_FMT_VERSION));
   std::fputs(s.c_str(), stdout);
   return 0;
 }
@@ -690,16 +690,13 @@ int main() {
             fs.write(util.join(dir, "CMakeLists.txt"), cmake_text)
             fs.write(util.join(dir, "main.cpp"), consumer_cpp)
             local bdir = util.join(dir, "build")
+            -- Only the source-built prefixes: compiler, compiler-check
+            -- short-circuit, policy floor, registry isolation and
+            -- PKG_CONFIG_EXECUTABLE are supplied by cmake.driver.
             local cdefines = {
-                CMAKE_CXX_COMPILER = ctx.compiler.wrapper_cxx,
-                CMAKE_CXX_STANDARD = "17",
-                CMAKE_MAKE_PROGRAM = "/usr/bin/make",
                 CMAKE_PREFIX_PATH = prefix .. ";" ..
                     (gtest and gtest.prefix or "") .. ";" ..
                     (py and py.prefix or ""),
-                CMAKE_FIND_USE_PACKAGE_REGISTRY = "OFF",
-                CMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY = "OFF",
-                PKG_CONFIG_EXECUTABLE = wrapper,
             }
             for _, a in ipairs(defines or {}) do
                 local k, v = tostring(a):match("^%-D([^=]+)=(.*)$")
@@ -707,19 +704,11 @@ int main() {
                           tostring(a))
                 cdefines[k] = v
             end
-            -- A consumer build directory is fresh, so it needs the same
-            -- compiler-probe policy as the port build; that policy is the
-            -- framework's (no-probe project include + compiler-works cache facts),
-            -- so the configure goes through the framework helper.
-            cmake.configure {
-                src = dir, build_dir = bdir,
-                prefix = util.join(dir, "install"),
+            cmake.driver {
+                src = dir, build_dir = bdir, jobs = 4,
                 defines = cdefines,
-                env = tenv, log = ctx.log,
+                exec = ctx.exec, log = ctx.log, env = tenv,
             }
-            assert(ctx.exec({ "cmake", "--build", bdir, "--parallel", "4" },
-                            { cwd = dir, env = tenv, log = ctx.log }) == 0,
-                   "gcpkg: fmt: " .. kind .. " consumer build failed")
             local out = util.join(dir, "run.out")
             local rcf = util.join(dir, "run.rc")
             local rc = run_capture(util.join(bdir, "consumer"),
@@ -727,7 +716,7 @@ int main() {
             assert(rc == "0", "gcpkg: fmt: " .. kind .. " consumer run failed")
             local text = assert(fs.read(out),
                                 "gcpkg: fmt: missing " .. kind .. " consumer output")
-            assert(text:find("gcpkg fmt " .. kind .. " ok: " .. VERSION, 1, true),
+            assert(text:find("gcpkg fmt ok: " .. kind .. " " .. VERSION, 1, true),
                    "gcpkg: fmt: " .. kind .. " consumer did not use installed " .. VERSION)
         end
 
@@ -765,7 +754,7 @@ target_link_libraries(consumer PRIVATE PkgConfig::GCPKG_FMT)
 #define STR(x) #x
 #define XSTR(x) STR(x)
 int main() {
-  auto s = fmt::format("gcpkg fmt {} ok: {}\n", XSTR(SANITY_KIND), XSTR(GCPKG_FMT_VERSION));
+  auto s = fmt::format("gcpkg fmt ok: {} {}\n", XSTR(SANITY_KIND), XSTR(GCPKG_FMT_VERSION));
   std::fputs(s.c_str(), stdout);
   return 0;
 }
@@ -792,7 +781,7 @@ int main() {
                 assert(rc == "0", "gcpkg: fmt: " .. kind .. " sanity consumer failed")
                 local text = assert(fs.read(out),
                                     "gcpkg: fmt: missing " .. kind .. " sanity output")
-                assert(text:find("gcpkg fmt " .. kind .. " ok: " .. VERSION, 1, true),
+                assert(text:find("gcpkg fmt ok: " .. kind .. " " .. VERSION, 1, true),
                        "gcpkg: fmt: " .. kind .. " sanity did not link installed " .. VERSION)
             end
             if on["static"] then

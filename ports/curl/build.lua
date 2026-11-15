@@ -13,6 +13,7 @@ local triplet = require("gcpkg.triplet")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
+local cmake = require("gcpkg.build.cmake")
 
 local DEP_FEATURES = {
     { feature = "openssl", port = "openssl", version = "3.4.1" },
@@ -294,9 +295,7 @@ printf 'prefill=ON reason=official_upstream_unix_cache_plus_shared_triplet_facts
                                 "gcpkg: curl: missing platform facts for defines")
             local function f(name) return fact(text, name) end
             local perl = f("perl_exe")
-            local pkgconfig = f("pkgconfig_wrapper")
             assert(perl ~= "" and perl ~= "ABSENT", "gcpkg: curl: Perl fact missing")
-            assert(pkgconfig ~= "" and pkgconfig ~= "ABSENT", "gcpkg: curl: pkg-config wrapper missing")
             local d = {
                 CMAKE_BUILD_TYPE = "Release",
                 CMAKE_INSTALL_LIBDIR = "lib",
@@ -315,10 +314,8 @@ printf 'prefill=ON reason=official_upstream_unix_cache_plus_shared_triplet_facts
                 CMAKE_PREFIX_PATH = f("cmake_prefix_pinned"),
                 CMAKE_INSTALL_RPATH = f("rpath_pinned"),
                 CMAKE_BUILD_RPATH = f("rpath_pinned"),
-                CMAKE_EXPORT_NO_PACKAGE_REGISTRY = "ON",
-                CMAKE_FIND_USE_PACKAGE_REGISTRY = "OFF",
-                CMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY = "OFF",
-                PKG_CONFIG_EXECUTABLE = pkgconfig,
+                -- Package-registry isolation and PKG_CONFIG_EXECUTABLE are
+                -- framework policy, injected by gcpkg.build.cmake.configure.
                 PERL_EXECUTABLE = perl,
                 -- find_program variables are not compiler probes, but R20
                 -- forbids build-time discovery. An empty string is DEFINED and
@@ -918,34 +915,31 @@ int main(void) {
 }
 ]==]
             fs.write(util.join(src, "main.c"), (main_tpl:gsub("@TAG@", tag)))
+            -- Framework-owned keys (registry isolation, PKG_CONFIG_EXECUTABLE,
+            -- policy floor, compiler) are supplied by cmake.driver; the consumer
+            -- only names where the source-built packages are.
             local args = {
-                "cmake", "-S", src, "-B", bin,
-                "-DCMAKE_PREFIX_PATH=" .. f("cmake_prefix_pinned") .. ";" .. prefix,
-                "-DCMAKE_BUILD_RPATH=" .. rpath,
-                "-DCMAKE_INSTALL_RPATH=" .. rpath,
-                "-DCMAKE_FIND_USE_PACKAGE_REGISTRY=OFF",
-                "-DCMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY=OFF",
-                "-DCMAKE_EXPORT_NO_PACKAGE_REGISTRY=ON",
-                "-DCMAKE_SKIP_BUILD_RPATH=OFF",
-                "-DPKG_CONFIG_EXECUTABLE=" .. pkgconfig_wrapper,
-                "-DOPENSSL_ROOT_DIR=" .. f("openssl_prefix"),
-                "-DOPENSSL_INCLUDE_DIR=" .. util.join(f("openssl_prefix"), "include"),
-                "-DOPENSSL_SSL_LIBRARY=" .. assert(pick_lib(f("openssl_prefix"), { "libssl.so", "libssl.a" })),
-                "-DOPENSSL_CRYPTO_LIBRARY=" .. assert(pick_lib(f("openssl_prefix"), { "libcrypto.so", "libcrypto.a" })),
-                "-DOPENSSL_USE_STATIC_LIBS=OFF",
-                "-DZLIB_ROOT=" .. f("zlib_prefix"),
-                "-DZLIB_INCLUDE_DIR=" .. util.join(f("zlib_prefix"), "include"),
-                "-DZLIB_LIBRARY=" .. assert(pick_lib(f("zlib_prefix"), { "libz.so", "libz.a" })),
-                "-DCURL_DIR=" .. cmakedir,
-                "-DCURL_INCLUDE_DIR=" .. incdir,
-                "-DCURL_LIBRARY=" .. assert(curl_so, "gcpkg: curl: shared libcurl needed by consumers"),
+                CMAKE_PREFIX_PATH = f("cmake_prefix_pinned") .. ";" .. prefix,
+                CMAKE_BUILD_RPATH = rpath,
+                CMAKE_INSTALL_RPATH = rpath,
+                CMAKE_SKIP_BUILD_RPATH = "OFF",
+                OPENSSL_ROOT_DIR = f("openssl_prefix"),
+                OPENSSL_INCLUDE_DIR = util.join(f("openssl_prefix"), "include"),
+                OPENSSL_SSL_LIBRARY = assert(pick_lib(f("openssl_prefix"), { "libssl.so", "libssl.a" })),
+                OPENSSL_CRYPTO_LIBRARY = assert(pick_lib(f("openssl_prefix"), { "libcrypto.so", "libcrypto.a" })),
+                OPENSSL_USE_STATIC_LIBS = "OFF",
+                ZLIB_ROOT = f("zlib_prefix"),
+                ZLIB_INCLUDE_DIR = util.join(f("zlib_prefix"), "include"),
+                ZLIB_LIBRARY = assert(pick_lib(f("zlib_prefix"), { "libz.so", "libz.a" })),
+                CURL_DIR = cmakedir,
+                CURL_INCLUDE_DIR = incdir,
+                CURL_LIBRARY = assert(curl_so, "gcpkg: curl: shared libcurl needed by consumers"),
             }
-            for _, a in ipairs(extra_args or {}) do args[#args + 1] = a end
-            assert(ctx.exec(args, { cwd = vdir, env = tenv }) == 0,
-                   "gcpkg: curl: " .. tag .. " consumer configure failed")
-            assert(ctx.exec({ "cmake", "--build", bin, "--parallel", tostring(jobs) },
-                            { cwd = vdir, env = tenv }) == 0,
-                   "gcpkg: curl: " .. tag .. " consumer build failed")
+            for k, v in pairs(extra_args or {}) do args[k] = v end
+            cmake.driver {
+                src = src, build_dir = bin, jobs = jobs,
+                defines = args, exec = ctx.exec, log = ctx.log, env = tenv,
+            }
             local out = util.join(vdir, dirname .. ".out")
             assert(ctx.exec({ "sh", "-c", util.join(bin, "consumer") .. " > " .. out .. " 2>&1" },
                             { cwd = vdir, env = tenv }) == 0,
@@ -982,7 +976,7 @@ int main(void) {
                 "target_include_directories(consumer PRIVATE ${CURL_INCLUDE_DIRS})",
                 "target_link_libraries(consumer PRIVATE ${CURL_LIBRARIES})",
                 "",
-            }, "\n"), { "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=OFF" }, "FindCURL")
+            }, "\n"), { CMAKE_FIND_PACKAGE_PREFER_CONFIG = "OFF" }, "FindCURL")
         end
 
         -- ldd must show source-port shared libraries, never host libssl/libz/...

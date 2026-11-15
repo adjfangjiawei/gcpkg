@@ -13,6 +13,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
+local cmake = require("gcpkg.build.cmake")
 
 return recipe.cmake {
     name = "libssh2",
@@ -50,7 +51,6 @@ sh_exe="$(command -v sh || echo ABSENT)"
 bash_exe="$(command -v bash || echo ABSENT)"
 ssh_exe="$(command -v ssh || echo ABSENT)"
 man_exe="$(command -v man || echo ABSENT)"
-pkgconfig_exe="$(command -v pkg-config || echo ABSENT)"
 gcov_exe="$(command -v gcov || echo ABSENT)"
 mktemp_exe="$(command -v mktemp || echo ABSENT)"
 listen_4711="$( (ss -ltn 2>/dev/null || true) | grep -c ':4711 ' || true)"
@@ -68,8 +68,8 @@ printf 'uname_s=%s\nuname_m=%s\nlong_bit=%s\nfs_type=%s\nwsl=%s\n' \
   "$(uname -s)" "$(uname -m)" "$(getconf LONG_BIT)" "$fs_type" "$wsl" > "$out"
 printf 'docker_exe=%s\nsshd_exe=%s\nsh_exe=%s\nbash_exe=%s\nssh_exe=%s\n' \
   "$docker_exe" "$sshd_exe" "$sh_exe" "$bash_exe" "$ssh_exe" >> "$out"
-printf 'man_exe=%s\npkgconfig_exe=%s\ngcov_exe=%s\nmktemp_exe=%s\n' \
-  "$man_exe" "$pkgconfig_exe" "$gcov_exe" "$mktemp_exe" >> "$out"
+printf 'man_exe=%s\ngcov_exe=%s\nmktemp_exe=%s\n' \
+  "$man_exe" "$gcov_exe" "$mktemp_exe" >> "$out"
 printf 'listen_4711=%s\nsshd_runtime_dir=%s\nid_u=%s\n' \
   "$listen_4711" "$sshd_runtime_dir" "$id_u" >> "$out"
 printf 'run_docker_tests=%s reason=no_persistent_openssh_server_at_4711_and_docker_pull_forbidden\n' \
@@ -132,11 +132,8 @@ printf 'cmake_find_use_system_package_registry=OFF\n' >> "$out"
             local run_sshd = fact("run_sshd_tests") == "ON" and "ON" or "OFF"
             local sh_exe = fact("sh_exe")
             local sshd_exe = fact("sshd_exe")
-            local pkgconfig_exe = fact("pkgconfig_exe")
             assert(sh_exe ~= "" and sh_exe ~= "ABSENT",
                    "gcpkg: libssh2: sh fact missing; cannot pin SH_EXECUTABLE")
-            assert(pkgconfig_exe ~= "" and pkgconfig_exe ~= "ABSENT",
-                   "gcpkg: libssh2: pkg-config fact missing; cannot pin FindPkgConfig")
             if run_sshd == "ON" then
                 assert(sshd_exe ~= "" and sshd_exe ~= "ABSENT",
                        "gcpkg: libssh2: sshd fact missing for RUN_SSHD_TESTS=ON")
@@ -153,15 +150,11 @@ printf 'cmake_find_use_system_package_registry=OFF\n' >> "$out"
                 -- them from the single install-task platform-facts measurement.
                 SH_EXECUTABLE = sh_exe,
                 SSHD_EXECUTABLE = sshd_exe,
-                PKG_CONFIG_EXECUTABLE = pkgconfig_exe,
                 GCOV_PATH = "",
                 NEED_LIB_SOCKET = "0",
                 NEED_LIB_NSL = "0",
-                -- export(PACKAGE libssh2) would otherwise write to the CMake
-                -- user package registry. Keep all registry access off.
-                CMAKE_EXPORT_NO_PACKAGE_REGISTRY = "ON",
-                CMAKE_FIND_USE_PACKAGE_REGISTRY = "OFF",
-                CMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY = "OFF",
+                -- Package-registry isolation is framework policy
+                -- (gcpkg.build.cmake), not a per-port switch.
                 -- Deterministic install layout for all post_install checks.
                 CMAKE_INSTALL_LIBDIR = "lib",
                 CMAKE_INSTALL_INCLUDEDIR = "include",
@@ -295,13 +288,9 @@ printf 'cmake_find_use_system_package_registry=OFF\n' >> "$out"
         local function fact(name)
             return platform_facts:match(name .. "=([^%s\n]+)") or ""
         end
-        local pkgconfig_exe = fact("pkgconfig_exe")
-        assert(pkgconfig_exe ~= "" and pkgconfig_exe ~= "ABSENT",
-               "gcpkg: libssh2: pkg-config fact missing")
-        local pcenv = util.merge(tenv, {
-            PKG_CONFIG_PATH = pc_path,
-            PKG_CONFIG_EXECUTABLE = pkgconfig_exe,
-        })
+        -- pkg-config is the framework's (store source-only wrapper); the port
+        -- only narrows the search path to the source-built .pc files.
+        local pcenv = util.merge(tenv, { PKG_CONFIG_PATH = pc_path })
 
         -- library / headers / static / shared.
         if on["library"] then
@@ -400,16 +389,14 @@ printf 'cmake_find_use_system_package_registry=OFF\n' >> "$out"
                 "}",
                 "",
             }, "\n"))
-            assert(ctx.exec({ "cmake", "-S", psrc, "-B", pbin,
-                              "-DPKG_CONFIG_EXECUTABLE=" .. pkgconfig_exe,
-                              "-DCMAKE_FIND_USE_PACKAGE_REGISTRY=OFF",
-                              "-DCMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY=OFF",
-                              "-DCMAKE_BUILD_RPATH=" .. libdir .. ";" .. ollib .. ";" .. zliblib },
-                            { cwd = vdir, env = pcenv }) == 0,
-                   "gcpkg: libssh2: FindPkgConfig consumer configure failed")
-            assert(ctx.exec({ "cmake", "--build", pbin, "-j", tostring(ctx.jobs) },
-                            { cwd = vdir, env = pcenv }) == 0,
-                   "gcpkg: libssh2: FindPkgConfig consumer build failed")
+            -- Consumer project through the framework driver: compiler,
+            -- short-circuit, policy floor, registry isolation and
+            -- PKG_CONFIG_EXECUTABLE are gcpkg's, not the port's.
+            cmake.driver {
+                src = psrc, build_dir = pbin, jobs = ctx.jobs,
+                defines = { CMAKE_BUILD_RPATH = libdir .. ";" .. ollib .. ";" .. zliblib },
+                exec = ctx.exec, log = ctx.log, env = pcenv,
+            }
             local pout = util.join(vdir, "pkgconfig-consumer.out")
             assert(ctx.exec({ "sh", "-c", util.join(pbin, "consumer") .. " > " .. pout .. " 2>&1" },
                             { cwd = vdir, env = pcenv }) == 0,
@@ -467,30 +454,27 @@ printf 'cmake_find_use_system_package_registry=OFF\n' >> "$out"
                 "",
             }, "\n"))
             local cmake_prefix = prefix .. ";" .. ssl.prefix .. ";" .. (z and z.prefix or "")
-            local cargs = {
-                "cmake", "-S", csrc, "-B", cbin,
-                "-Dlibssh2_DIR=" .. cmakedir,
-                "-DCMAKE_PREFIX_PATH=" .. cmake_prefix,
-                "-DOPENSSL_ROOT_DIR=" .. ssl.prefix,
-                "-DOPENSSL_INCLUDE_DIR=" .. olinc,
-                "-DOPENSSL_CRYPTO_LIBRARY=" .. util.join(ollib, "libcrypto.so"),
-                "-DOPENSSL_SSL_LIBRARY=" .. util.join(ollib, "libssl.so"),
-                "-DOPENSSL_USE_STATIC_LIBS=OFF",
-                "-DCMAKE_FIND_USE_PACKAGE_REGISTRY=OFF",
-                "-DCMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY=OFF",
-                "-DPKG_CONFIG_EXECUTABLE=" .. pkgconfig_exe,
-                "-DCMAKE_BUILD_RPATH=" .. libdir .. ";" .. ollib .. ";" .. zliblib,
+            -- The consumer only says where the source-built packages are.
+            local cdefines = {
+                libssh2_DIR = cmakedir,
+                CMAKE_PREFIX_PATH = cmake_prefix,
+                OPENSSL_ROOT_DIR = ssl.prefix,
+                OPENSSL_INCLUDE_DIR = olinc,
+                OPENSSL_CRYPTO_LIBRARY = util.join(ollib, "libcrypto.so"),
+                OPENSSL_SSL_LIBRARY = util.join(ollib, "libssl.so"),
+                OPENSSL_USE_STATIC_LIBS = "OFF",
+                CMAKE_BUILD_RPATH = libdir .. ";" .. ollib .. ";" .. zliblib,
             }
             if on["zlib"] then
-                cargs[#cargs + 1] = "-DZLIB_ROOT=" .. z.prefix
-                cargs[#cargs + 1] = "-DZLIB_INCLUDE_DIR=" .. zinc
-                cargs[#cargs + 1] = "-DZLIB_LIBRARY=" .. util.join(zliblib, "libz.so")
+                cdefines.ZLIB_ROOT = z.prefix
+                cdefines.ZLIB_INCLUDE_DIR = zinc
+                cdefines.ZLIB_LIBRARY = util.join(zliblib, "libz.so")
             end
-            assert(ctx.exec(cargs, { cwd = vdir, env = pcenv }) == 0,
-                   "gcpkg: libssh2: upstream CONFIG consumer configure failed")
-            assert(ctx.exec({ "cmake", "--build", cbin, "-j", tostring(ctx.jobs) },
-                            { cwd = vdir, env = pcenv }) == 0,
-                   "gcpkg: libssh2: upstream CONFIG consumer build failed")
+            cmake.driver {
+                src = csrc, build_dir = cbin, jobs = ctx.jobs,
+                defines = cdefines,
+                exec = ctx.exec, log = ctx.log, env = pcenv,
+            }
             local cout = util.join(vdir, "config-consumer.out")
             assert(ctx.exec({ "sh", "-c", util.join(cbin, "consumer") .. " > " .. cout .. " 2>&1" },
                             { cwd = vdir, env = pcenv }) == 0,
@@ -514,9 +498,11 @@ printf 'cmake_find_use_system_package_registry=OFF\n' >> "$out"
             local cache = assert(fs.read(util.join(ctx.build_dir, "CMakeCache.txt")),
                                  "gcpkg: libssh2: missing CMakeCache.txt")
             local sshd_initial = cache:match("RUN_SSHD_TESTS:BOOL=(%a+)") or "UNKNOWN"
-            local cap_log = util.join(vdir, "ctest-capability.log")
+            -- *.out so the harness's evidence scanner (tools-r20/verify.py
+            -- aggregates *.out) sees the real ctest output.
+            local cap_log = util.join(vdir, "ctest-capability.out")
             local cap_rc = util.join(vdir, "ctest-capability.rc")
-            local final_log = util.join(vdir, "ctest.log")
+            local final_log = util.join(vdir, "ctest.out")
             local final_rc_file = util.join(vdir, "ctest.rc")
             local facts = util.join(vdir, "capability-facts.txt")
             local write_facts = function(rc, failed, names, frc, found, summary)

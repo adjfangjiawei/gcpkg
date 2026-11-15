@@ -561,7 +561,7 @@ int main(int argc, char **argv) {
   benchmark::Initialize(&argc, argv);
   if (benchmark::ReportUnrecognizedArguments(argc, argv)) return 1;
   benchmark::RunSpecifiedBenchmarks();
-  printf("gcpkg benchmark %s ok: %s\n", XSTR(CONSUMER_KIND), XSTR(GCPKG_BENCHMARK_VERSION));
+  printf("gcpkg benchmark ok: %s %s\n", XSTR(CONSUMER_KIND), XSTR(GCPKG_BENCHMARK_VERSION));
   return 0;
 }
 ]==]
@@ -571,14 +571,12 @@ int main(int argc, char **argv) {
             fs.write(util.join(dir, "CMakeLists.txt"), cmake_text)
             fs.write(util.join(dir, "main.cpp"), consumer_cpp)
             local bdir = util.join(dir, "build")
+            -- Only the source-built prefixes: compiler, compiler-check
+            -- short-circuit, policy floor, registry isolation and
+            -- PKG_CONFIG_EXECUTABLE are supplied by cmake.driver.
             local cdefines = {
-                CMAKE_CXX_COMPILER = ctx.compiler.wrapper_cxx,
-                CMAKE_CXX_STANDARD = "17",
                 CMAKE_PREFIX_PATH = prefix .. ";" ..
                     (gtest and gtest.prefix or ""),
-                CMAKE_FIND_USE_PACKAGE_REGISTRY = "OFF",
-                CMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY = "OFF",
-                PKG_CONFIG_EXECUTABLE = wrapper,
             }
             for _, a in ipairs(defines or {}) do
                 local k, v = tostring(a):match("^%-D([^=]+)=(.*)$")
@@ -586,16 +584,10 @@ int main(int argc, char **argv) {
                           tostring(a))
                 cdefines[k] = v
             end
-            -- The consumer project is a fresh build directory, so it needs the same
-            -- compiler-probe policy as the port build.  That policy belongs to the
-            -- framework (no-probe project include + its own compiler-works cache
-            -- facts), so the configure goes through the framework helper instead of
-            -- repeating framework-owned flags in the port.
-            cmake.configure {
-                src = dir, build_dir = bdir,
-                prefix = util.join(dir, "install"),
+            cmake.driver {
+                src = dir, build_dir = bdir, jobs = 4,
                 defines = cdefines,
-                env = tenv, log = ctx.log,
+                exec = ctx.exec, log = ctx.log, env = tenv,
             }
             assert(ctx.exec({ "cmake", "--build", bdir, "--parallel", "4" },
                             { cwd = dir, env = tenv, log = ctx.log }) == 0,
@@ -609,7 +601,7 @@ int main(int argc, char **argv) {
                    " consumer run failed")
             local text = assert(fs.read(out),
                                 "gcpkg: benchmark: missing " .. kind .. " consumer output")
-            assert(text:find("gcpkg benchmark " .. kind .. " ok: " .. VERSION, 1, true),
+            assert(text:find("gcpkg benchmark ok: " .. kind .. " " .. VERSION, 1, true),
                    "gcpkg: benchmark: " .. kind ..
                    " consumer did not use installed " .. VERSION)
         end
@@ -657,7 +649,7 @@ int main(int argc, char **argv) {
   benchmark::Initialize(&argc, argv);
   if (benchmark::ReportUnrecognizedArguments(argc, argv)) return 1;
   benchmark::RunSpecifiedBenchmarks();
-  printf("gcpkg benchmark %s ok: %s\n", XSTR(SANITY_KIND), XSTR(GCPKG_BENCHMARK_VERSION));
+  printf("gcpkg benchmark ok: %s %s\n", XSTR(SANITY_KIND), XSTR(GCPKG_BENCHMARK_VERSION));
   return 0;
 }
 ]==])
@@ -685,7 +677,7 @@ int main(int argc, char **argv) {
                        " sanity consumer failed")
                 local text = assert(fs.read(out),
                                     "gcpkg: benchmark: missing " .. kind .. " sanity output")
-                assert(text:find("gcpkg benchmark " .. kind .. " ok: " .. VERSION, 1, true),
+                assert(text:find("gcpkg benchmark ok: " .. kind .. " " .. VERSION, 1, true),
                        "gcpkg: benchmark: " .. kind ..
                        " sanity did not link installed " .. VERSION)
             end

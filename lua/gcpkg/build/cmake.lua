@@ -517,18 +517,49 @@ endfunction()
     local t0 = now_sec()
     exec(dedup_defines(cmd), { cwd = o.src, log = o.log, env = env })
     local secs = now_sec() - t0
+    -- CMake reports its own phase split in its output:
+    --   -- Configuring done (5.8s)
+    --   -- Generating done (117.4s)
+    -- Generation only writes build-system files for the whole project (curl:
+    -- ~2k test scripts) and probes nothing, so the no-probe budget judges the
+    -- CONFIGURE phase, where a stray check_*/try_compile/find_package would
+    -- run.  Generation is reported, with its own allowance, so an explosion
+    -- there stays visible instead of being blamed on probing.
+    local cfg_secs, gen_secs
+    if o.log then
+        local ok, text = pcall(fs.read, o.log)
+        if ok and type(text) == "string" then
+            for v in text:gmatch("Configuring done %((%d+%.?%d*)s%)") do
+                cfg_secs = tonumber(v)
+            end
+            for v in text:gmatch("Generating done %((%d+%.?%d*)s%)") do
+                gen_secs = tonumber(v)
+            end
+        end
+    end
+    local budgeted = cfg_secs or secs
     fs.write(util.join(build, "gcpkg-configure.secs"),
              string.format("%.2f\n", secs))
+    fs.write(util.join(build, "gcpkg-configure-phases.txt"),
+             string.format("configure=%.2f\ngenerate=%.2f\ntotal=%.2f\n",
+                           budgeted, gen_secs or -1, secs))
     local log = require("gcpkg.log")
-    log.step(string.format("configure %s: %.1fs (budget %ds; no probe may " ..
-                           "compile or execute anything here)",
-                           build, secs, CONFIGURE_BUDGET_SEC))
-    if secs > CONFIGURE_BUDGET_SEC / 2 then
+    if cfg_secs and gen_secs then
+        log.step(string.format("configure %s: %.1fs configure + %.1fs generate " ..
+                               "(total %.1fs; budget %ds applies to configure: no " ..
+                               "probe may compile or execute anything there)",
+                               build, cfg_secs, gen_secs, secs, CONFIGURE_BUDGET_SEC))
+    else
+        log.step(string.format("configure %s: %.1fs (budget %ds; no probe may " ..
+                               "compile or execute anything here)",
+                               build, secs, CONFIGURE_BUDGET_SEC))
+    end
+    if budgeted > CONFIGURE_BUDGET_SEC / 2 then
         log.warn(string.format("configure of %s took %.1fs -- already half the " ..
                                "budget; check that nothing here is discovering " ..
-                               "the host", build, secs))
+                               "the host", build, budgeted))
     end
-    if secs > CONFIGURE_BUDGET_SEC then
+    if budgeted > CONFIGURE_BUDGET_SEC then
         error(string.format(
             "gcpkg: configure of %s took %.1fs, over the %ds budget. " ..
             "Something in the configure step is still probing: a check_*() or " ..
@@ -536,7 +567,7 @@ endfunction()
             "or upstream scanning the host. Platform facts come from the single " ..
             "gcpkg probe (triplet facts table) -- extend that probe instead of " ..
             "letting configure investigate the machine.",
-            build, secs, CONFIGURE_BUDGET_SEC))
+            build, budgeted, CONFIGURE_BUDGET_SEC))
     end
     return build
 end

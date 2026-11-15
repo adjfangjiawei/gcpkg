@@ -12,6 +12,7 @@
 local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
+local cmake = require("gcpkg.build.cmake")
 
 local VERSION = "3.4.1"
 local SOURCE_URL = "https://github.com/openssl/openssl/releases/download/openssl-3.4.1/openssl-3.4.1.tar.gz"
@@ -361,24 +362,31 @@ return recipe.make {
             fs.write(util.join(src, "main.c"), table.concat({
                 "#include <openssl/opensslv.h>",
                 "#include <openssl/crypto.h>",
+                "#include <stdio.h>",
                 "int main(void) {",
-                "    return OpenSSL_version(OPENSSL_VERSION) ? 0 : 1;",
+                "    if (!OpenSSL_version(OPENSSL_VERSION)) return 1;",
+                "    printf(\"gcpkg openssl ok: %s\\n\", OpenSSL_version(OPENSSL_VERSION));",
+                "    return 0;",
                 "}",
                 "",
             }, "\n"))
-            assert(ctx.exec({ "cmake", "-S", src, "-B", bin,
-                              "-DCMAKE_BUILD_RPATH=" .. libdir,
-                              "-DOPENSSL_ROOT_DIR=" .. prefix,
-                              "-DOPENSSL_USE_STATIC_LIBS=OFF",
-                              "-DOPENSSL_INCLUDE_DIR=" .. incdir,
-                              "-DOPENSSL_SSL_LIBRARY=" .. util.join(libdir, "libssl.so"),
-                              "-DOPENSSL_CRYPTO_LIBRARY=" .. util.join(libdir, "libcrypto.so") },
+            -- Framework driver supplies compiler, short-circuit, policy floor,
+            -- registry isolation and pkg-config; the consumer only names roots.
+            cmake.driver {
+                src = src, build_dir = bin, jobs = ctx.jobs,
+                defines = {
+                    CMAKE_BUILD_RPATH = libdir,
+                    OPENSSL_ROOT_DIR = prefix,
+                    OPENSSL_USE_STATIC_LIBS = "OFF",
+                    OPENSSL_INCLUDE_DIR = incdir,
+                    OPENSSL_SSL_LIBRARY = util.join(libdir, "libssl.so"),
+                    OPENSSL_CRYPTO_LIBRARY = util.join(libdir, "libcrypto.so"),
+                },
+                exec = ctx.exec, log = ctx.log, env = ctx.env,
+            }
+            local cout = util.join(vdir, "consumer.out")
+            assert(ctx.exec({ "sh", "-c", util.join(bin, "consumer") .. " > " .. cout .. " 2>&1" },
                             { cwd = vdir }) == 0,
-                   "gcpkg: openssl: external FindOpenSSL configure failed")
-            assert(ctx.exec({ "cmake", "--build", bin, "-j", tostring(ctx.jobs) },
-                            { cwd = vdir }) == 0,
-                   "gcpkg: openssl: external FindOpenSSL consumer build failed")
-            assert(ctx.exec({ util.join(bin, "consumer") }, { cwd = vdir }) == 0,
                    "gcpkg: openssl: external FindOpenSSL consumer run failed")
             gcpkg.log.info("openssl: external FindOpenSSL module consumer passed")
         end
