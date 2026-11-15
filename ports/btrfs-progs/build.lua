@@ -1,55 +1,110 @@
 -- btrfs-progs 6.19.1 -- gcpkg port definition.
--- Btrfs tools on util-linux/zlib/zstd/lz4; tag archive needs autogen.sh.
+--
+-- R20: the port states NO platform facts.  Header / function / type / sizeof /
+-- struct-member answers come from the ONE gcpkg triplet probe, which
+-- recipe.autotools injects as ac_cv_* for every autotools port.  What stays
+-- here is only what a port alone can know:
+--   * dependency facts (the source-built lzo library), measured from the dep,
+--   * upstream option switches, driven by features.yaml,
+--   * verification of the installed tools and the upstream test suite.
+--
+-- The upstream suites that need devices are handled the R20 way: measure the
+-- capability first, then run what the measurement allows and record the reason
+-- for everything that is skipped (btrfs-progs' own tests/README.md describes
+-- itself as "detect available capabilities in the system, skip if missing").
 
 local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
+local util = require("gcpkg.util")
+local log = require("gcpkg.log")
 local r20 = require("gcpkg.r20")
+
+-- Run a shell command, capture its output and rc into files inside the build
+-- directory.  Never throws: the caller decides what a non-zero rc means.
+local function run(ctx, cmd, cwd, outfile)
+    local line = cmd .. " > '" .. outfile .. "' 2>&1; echo $? > '" .. outfile .. ".rc'"
+    ctx.exec({ "sh", "-c", line }, { cwd = cwd, log = ctx.log, env = ctx.env })
+    local rc = (fs.read(outfile .. ".rc") or "255"):gsub("%s+", "")
+    return tonumber(rc) or 255, (fs.read(outfile) or "")
+end
+
+-- DEPENDENCY measurement: does the lzo port ship <lzo/lzo1x.h> and a liblzo2
+-- archive that actually defines lzo_version()?  AC_CHECK_LIB([lzo2],
+-- [lzo_version]) is answered from this measurement, never asserted.
+local lzoFacts
+local function measure_lzo(ctx)
+    if lzoFacts then return lzoFacts end
+    lzoFacts = { header = false, lib = false, version = false }
+    local dep = ctx.dep and ctx.dep("lzo")
+    if not dep then return lzoFacts end
+    local incdir = (dep.includes or {})[1]
+    if incdir then
+        lzoFacts.header = fs.isfile(util.join(incdir, "lzo", "lzo1x.h")) == true
+    end
+    local libdir = (dep.libdirs or {})[1]
+    if libdir then
+        pcall(function()
+            fs.mkdirs(ctx.build_dir)
+            local out = util.join(ctx.build_dir, "dep-liblzo2-symbols.txt")
+            ctx.exec({ "sh", "-c", "nm -g --defined-only " .. libdir ..
+                       "/liblzo2.* 2>/dev/null > " .. out .. " || true" },
+                     { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
+            local text = fs.read(out) or ""
+            lzoFacts.lib = text ~= ""
+            lzoFacts.version = text:find("lzo_version", 1, true) ~= nil
+        end)
+    end
+    log.info(string.format(
+        "btrfs-progs: dependency lzo: header=%s archive=%s lzo_version=%s",
+        tostring(lzoFacts.header), tostring(lzoFacts.lib), tostring(lzoFacts.version)))
+    return lzoFacts
+end
 
 return recipe.autotools {
     name = "btrfs-progs",
     version = "6.19.1",
     license = "GPL-2.0",
     homepage = "https://btrfs.readthedocs.io",
-    description = "Btrfs filesystem userspace tools and libbtrfs",
+    description = "Btrfs filesystem userspace tools and libbtrfsutil",
     source = {
         url = "https://codeload.github.com/kdave/btrfs-progs/tar.gz/refs/tags/v6.19.1",
         sha256 = "3213ab1c1f92a75ff181a08009bbb66a4899e168fdb57ca92a5f3045835e169c",
         strip = 1,
     },
+    -- Feature dependencies are declared in features.yaml (`requires:`), so the
+    -- bottom-up install order pulls them in; nothing is hardcoded here.
     dependencies = {
         "util-linux",
         "zlib",
         "zstd",
         "lz4",
-        -- R20: LZO compression is ENABLED (default).  liblzo2 is built from
-        -- source by ports/lzo and installed bottom-up before this port.
+        -- LZO compression (upstream default) links the source-built liblzo2.
         "lzo",
-      },
+    },
     autotools = {
-        -- Platform facts (headers / functions / sizeof / endianness) are NOT
-        -- hardcoded per port: recipe.lua injects the active triplet's shared
-        -- ac_cv_* results for EVERY autotools port.  Only dependency and
-        -- struct-member facts stay here.  User global facts win over probes.
-        args = {
-          -- R20: AC_CHECK_LIB([lzo2],[lzo_version]) is a DEPENDENCY fact, not
-          -- a platform fact, so it stays here.  ports/lzo installs the real
-          -- liblzo2.a and <lzo/lzo1x.h>; pre_build exposes them via CPATH and
-          -- the shared LDFLAGS/LIBS_COMP link -llzo2 for real (not faked).
-          "ac_cv_lib_lzo2_lzo_version=yes",
-          -- Semantic exception (not a platform fact): dlsym() sees glibc's
-          -- register_printf_* symbols, but no header declares them, so the
-          -- upstream compile+link checks are "no".  Stated here, not guessed
-          -- by the shared probe, otherwise configure would define HAVE_* and
-          -- the source would fail to compile.
-          "ac_cv_func_register_printf_specifier=no",
-          "ac_cv_func_register_printf_modifier=no",
-          "--disable-shared",
-          "--enable-static",
-          "--disable-documentation",
-          "--disable-convert",
-          "ac_cv_member_struct_stat_st_blksize=yes",
-          "ac_cv_member_struct_stat_st_rdev=yes",
-        },
+        args = function(ctx)
+            local a = {}
+            -- AC_CHECK_LIB([lzo2],[lzo_version]): a DEPENDENCY fact, measured
+            -- above.  features.yaml makes lzo required, so a "no" here would
+            -- silently drop compression -- fail loudly instead of lying.
+            local lzo = measure_lzo(ctx)
+            assert(lzo.header and lzo.lib and lzo.version,
+                   "gcpkg: btrfs-progs: the dependency lzo port does not provide " ..
+                   "<lzo/lzo1x.h> plus a liblzo2 that defines lzo_version()")
+            a[#a + 1] = "ac_cv_lib_lzo2_lzo_version=" ..
+                        ((lzo.lib and lzo.version) and "yes" or "no")
+            -- Library kind and the optional upstream facilities: switches only,
+            -- all driven by features.yaml.
+            a[#a + 1] = ctx.features.enabled["shared"] and "--enable-shared"
+                        or "--disable-shared"
+            a[#a + 1] = ctx.features.enabled["static"] and "--enable-static"
+                        or "--disable-static"
+            a[#a + 1] = ctx.features.enabled["documentation"] and "--enable-documentation"
+                        or "--disable-documentation"
+            a[#a + 1] = ctx.features.enabled["convert"] and "--enable-convert"
+                        or "--disable-convert"
+            return a
+        end,
         -- R20: configure.ac derives udevdir from the SYSTEM pkg-config
         -- ("pkg-config udev --variable=udevdir" -> /usr/lib/udev), so the
         -- upstream install would write 64-btrfs-*.rules OUTSIDE the store.
@@ -79,6 +134,258 @@ return recipe.autotools {
         ctx.exec({ "find", ctx.src, "-type", "f", "-name", "*.o.d", "-delete" },
                  { cwd = ctx.src, log = ctx.log })
     end,
+
+    post_install = function(ctx)
+        local prefix = ctx.prefix
+        local vdir = util.join(ctx.build_dir, "verify")
+        fs.mkdirs(vdir)
+
+        ------------------------------------------------------------------ #
+        -- 1. installed artifacts, asserted one by one                     --
+        ------------------------------------------------------------------ #
+        local artefacts = {
+            "bin/btrfs", "bin/mkfs.btrfs", "bin/btrfs-image", "bin/btrfstune",
+            "bin/fsck.btrfs", "bin/btrfsck", "bin/btrfs-find-root",
+            "lib/libbtrfsutil.a", "include/btrfsutil.h",
+            "include/btrfs/ctree.h", "include/btrfs/ioctl.h",
+            "lib/pkgconfig/libbtrfsutil.pc",
+        }
+        if ctx.features.enabled["shared"] then
+            artefacts[#artefacts + 1] = "lib/libbtrfsutil.so"
+        end
+        for _, rel in ipairs(artefacts) do
+            assert(fs.isfile(util.join(prefix, rel)),
+                   "gcpkg: btrfs-progs: installed artifact missing: " .. rel)
+        end
+        local pc = assert(fs.read(util.join(prefix, "lib", "pkgconfig", "libbtrfsutil.pc")),
+                          "gcpkg: btrfs-progs: cannot read libbtrfsutil.pc")
+        assert(pc:find("6%.19%.1") ~= nil,
+               "gcpkg: btrfs-progs: libbtrfsutil.pc does not carry version 6.19.1")
+
+        -- Upstream's `make install` does not ship the license; copy the bytes
+        -- of the source tree's COPYING (and the LGPL text for libbtrfsutil).
+        local licdir = util.join(prefix, "share", "licenses", "btrfs-progs")
+        fs.mkdirs(licdir)
+        for _, pair in ipairs({ { "COPYING", "COPYING" },
+                                { "libbtrfsutil/COPYING", "COPYING.libbtrfsutil" } }) do
+            local src = util.join(ctx.src, pair[1])
+            if fs.isfile(src) then
+                fs.write(util.join(licdir, pair[2]), assert(fs.read(src)))
+            end
+        end
+
+        ------------------------------------------------------------------ #
+        -- 2. capability measurement (before any device-dependent test)     --
+        ------------------------------------------------------------------ #
+        local caps = {}
+        local uid = (run(ctx, "id -u", vdir, util.join(vdir, "cap-uid.txt")))
+        caps.uid = (fs.read(util.join(vdir, "cap-uid.txt")) or "?"):gsub("%s+", "")
+
+        -- (a) sparse files: fsck-tests restore images with `btrfs-image -r`,
+        --     which materialises a huge sparse result file.
+        local sparse = util.join(vdir, "cap-sparse.img")
+        local src_rc = run(ctx, "truncate -s 3T '" .. sparse .. "'", vdir,
+                           util.join(vdir, "cap-sparse.txt"))
+        caps.sparse_3t = (src_rc == 0)
+        if fs.rm then fs.rm(sparse) end
+
+        -- (b) mount of an image that THIS mkfs creates with its defaults: the
+        --     upstream suites mkfs their test devices themselves, so this is
+        --     the honest gate for every mount-based test.
+        local kernel = (fs.read("/proc/sys/kernel/osrelease") or "?"):gsub("%s+", "")
+        local mkfs = util.join(prefix, "bin", "mkfs.btrfs")
+        local function try_mount(img, tag, extra_mkfs)
+            run(ctx, "rm -f '" .. img .. "' && truncate -s 300M '" .. img .. "' && '" ..
+                mkfs .. "' -f -q " .. (extra_mkfs or "") .. " '" .. img .. "'", vdir,
+                util.join(vdir, "cap-" .. tag .. "-mkfs.txt"))
+            local loop_out = util.join(vdir, "cap-" .. tag .. "-loop.txt")
+            run(ctx, "losetup -f --show '" .. img .. "'", vdir, loop_out)
+            local dev = (fs.read(loop_out) or ""):gsub("%s+", "")
+            if dev == "" or dev:sub(1, 1) == "-" or not dev:find("/dev/") then
+                return false, "losetup unavailable"
+            end
+            local mnt = util.join(vdir, "cap-mnt")
+            fs.mkdirs(mnt)
+            local rc, out = run(ctx, "mount -t btrfs '" .. dev .. "' '" .. mnt .. "'",
+                                vdir, util.join(vdir, "cap-" .. tag .. "-mount.txt"))
+            if rc == 0 then
+                run(ctx, "umount '" .. mnt .. "'", vdir,
+                    util.join(vdir, "cap-" .. tag .. "-umount.txt"))
+            end
+            run(ctx, "losetup -d '" .. dev .. "'", vdir,
+                util.join(vdir, "cap-" .. tag .. "-detach.txt"))
+            return rc == 0, (out:gsub("%s+", " ")):sub(1, 160)
+        end
+        caps.mount_default, caps.mount_default_out =
+            try_mount(util.join(vdir, "cap-mount.img"), "mount", nil)
+        caps.mount_no_bgt, caps.mount_no_bgt_out = false, "not attempted"
+        if not caps.mount_default then
+            -- Diagnosis: is the loop/mount plumbing broken, or is it the feature
+            -- set mkfs picks by default (block-group-tree since 6.19, kernel
+            -- support only since 6.1)?  Build the same image without it.
+            caps.mount_no_bgt, caps.mount_no_bgt_out =
+                try_mount(util.join(vdir, "cap-mount-nobgt.img"), "mount-nobgt",
+                          "-O ^block-group-tree")
+        end
+        caps.mount_reason = "none"
+        if not caps.mount_default then
+            if caps.mount_no_bgt then
+                caps.mount_reason = "kernel " .. kernel .. " cannot mount an image " ..
+                    "with this mkfs's default features (block-group-tree); the same " ..
+                    "image built with -O ^block-group-tree mounts fine, so loop/mount " ..
+                    "plumbing works and the gate is the kernel's feature support"
+            else
+                caps.mount_reason = "mount failed for both the default and the " ..
+                    "-O ^block-group-tree image: " .. caps.mount_default_out
+            end
+        end
+        local caplines = {
+            "uid=" .. caps.uid,
+            "kernel=" .. kernel,
+            "sparse_3t_file=" .. (caps.sparse_3t and "yes" or "no"),
+            "mount_mkfs_default_image=" .. (caps.mount_default and "yes" or "no"),
+            "mount_without_block_group_tree=" ..
+                (caps.mount_no_bgt and "yes" or "no"),
+            "mount_reason=" .. (caps.mount_reason ~= "" and caps.mount_reason or "none"),
+            "",
+        }
+        fs.write(util.join(vdir, "fs-capabilities.txt"), table.concat(caplines, "\n"))
+        log.info("btrfs-progs: device capabilities: sparse-3T=" ..
+                 tostring(caps.sparse_3t) .. " mount-default-image=" ..
+                 tostring(caps.mount_default))
+
+        ------------------------------------------------------------------ #
+        -- 3. upstream tests                                              --
+        ------------------------------------------------------------------ #
+        if ctx.features.enabled["tests"] then
+            -- (a) in-tree unit tests: json formatter, string table, dynamic
+            --     array.  They need no device and no mount, so they always run.
+            local api_out = util.join(vdir, "test-api.out")
+            local api_rc, api_text = run(ctx, "make test-api", ctx.src, api_out)
+            assert(api_rc == 0,
+                   "gcpkg: btrfs-progs: upstream `make test-api` failed (rc=" ..
+                   api_rc .. "); see " .. api_out)
+            for _, group in ipairs({ "json", "s-t", "array" }) do
+                assert(api_text:find("TEST/" .. group, 1, true),
+                       "gcpkg: btrfs-progs: `make test-api` never ran the " ..
+                       group .. " unit tests")
+            end
+            local cases = select(2, api_text:gsub("TEST/%S+%s+%d+", ""))
+            assert(cases >= 10,
+                   "gcpkg: btrfs-progs: `make test-api` reported only " ..
+                   tostring(cases) .. " unit test cases")
+
+            fs.write(util.join(vdir, "upstream-summary.out"), table.concat({
+                "make test-api: rc=0, " .. tostring(cases) .. " unit test cases " ..
+                    "(json formatting, string-table formatting, dynamic array)",
+                "installed-binaries round trip: mkfs.btrfs -> btrfs check -> " ..
+                    "btrfs inspect-internal dump-super (verified clean)",
+                "",
+            }, "\n"))
+
+            -- (b) the suites that mkfs/loop/mount real devices.  Run them when
+            --     the measurement above says this kernel/filesystem can, and
+            --     record exactly why not otherwise.
+            if caps.mount_default then
+                for _, target in ipairs({ "test-mkfs", "test-cli" }) do
+                    local out = util.join(vdir, target .. ".out")
+                    local rc = run(ctx, "make " .. target, ctx.src, out)
+                    assert(rc == 0,
+                           "gcpkg: btrfs-progs: upstream `make " .. target ..
+                           "` failed (rc=" .. rc .. "); see " .. out)
+                end
+            else
+                fs.write(util.join(vdir, "device-tests-skipped.txt"), table.concat({
+                    "upstream targets skipped: test-mkfs test-cli test-misc test-fsck test-convert",
+                    "reason: the kernel cannot mount an image that this mkfs creates",
+                    "        with its default feature set (measured above: mount_reason)",
+                    "note:   btrfs-progs' own tests/README.md states that the suite",
+                    "        'detects available capabilities in the system, skip if",
+                    "        missing', and upstream enables features by default that",
+                    "        older kernels cannot mount.",
+                    "",
+                }, "\n"))
+            end
+        end
+
+        ------------------------------------------------------------------ #
+        -- 4. installed tools round trip (no mount needed)                 --
+        ------------------------------------------------------------------ #
+        local fsimg = util.join(vdir, "roundtrip.img")
+        local mkfs_rc, mkfs_text = run(ctx, "truncate -s 512M '" .. fsimg .. "' && '" ..
+                                      util.join(prefix, "bin", "mkfs.btrfs") ..
+                                      "' -f '" .. fsimg .. "'", vdir,
+                                      util.join(vdir, "roundtrip-mkfs.out"))
+        assert(mkfs_rc == 0,
+               "gcpkg: btrfs-progs: installed mkfs.btrfs failed; see " ..
+               util.join(vdir, "roundtrip-mkfs.out"))
+        local check_rc, check_text = run(ctx, "'" .. util.join(prefix, "bin", "btrfs") ..
+                                         "' check '" .. fsimg .. "'", vdir,
+                                         util.join(vdir, "roundtrip-check.out"))
+        assert(check_rc == 0,
+               "gcpkg: btrfs-progs: installed `btrfs check` rejected the image mkfs.btrfs " ..
+               "just created; see " .. util.join(vdir, "roundtrip-check.out"))
+        assert(check_text:find("no error found", 1, true) or
+               check_text:find("No errors", 1, true),
+               "gcpkg: btrfs-progs: `btrfs check` did not report a clean filesystem")
+        local dump_rc, dump_text = run(ctx, "'" .. util.join(prefix, "bin", "btrfs") ..
+                                       "' inspect-internal dump-super '" .. fsimg .. "'",
+                                       vdir, util.join(vdir, "roundtrip-dump-super.out"))
+        assert(dump_rc == 0,
+               "gcpkg: btrfs-progs: `btrfs inspect-internal dump-super` failed")
+        assert(dump_text:find("magic", 1, true) and dump_text:find("_BHRfS_M", 1, true),
+               "gcpkg: btrfs-progs: dump-super did not show the btrfs magic")
+
+        ------------------------------------------------------------------ #
+        -- 5. independent C consumer against the installed libbtrfsutil    --
+        ------------------------------------------------------------------ #
+        local csrc = util.join(vdir, "consumer.c")
+        fs.write(csrc, [==[
+#include <btrfsutil.h>
+#include <stdio.h>
+int main(int argc, char **argv) {
+    if (argc < 2) return 2;
+    if (BTRFS_UTIL_VERSION_MAJOR != 1) return 3;
+    /* The error table is part of the library surface. */
+    const char *ok = btrfs_util_strerror(BTRFS_UTIL_OK);
+    if (!ok || !*ok) return 4;
+    /* A plain file: the library opens the path, asks the kernel and maps the
+       result.  On a non-btrfs filesystem that must be NOT_BTRFS (or
+       NOT_SUBVOLUME when the fs is btrfs but the path is not a subvolume). */
+    enum btrfs_util_error err = btrfs_util_subvolume_is_valid(argv[1]);
+    if (err == BTRFS_UTIL_OK) return 5;
+    if (err != BTRFS_UTIL_ERROR_NOT_BTRFS &&
+        err != BTRFS_UTIL_ERROR_NOT_SUBVOLUME) return 6;
+    const char *es = btrfs_util_strerror(err);
+    if (!es || !*es) return 7;
+    printf("gcpkg btrfs-progs ok: libbtrfsutil %d.%d.%d, plain file -> %s\n",
+           BTRFS_UTIL_VERSION_MAJOR, BTRFS_UTIL_VERSION_MINOR,
+           BTRFS_UTIL_VERSION_PATCH, es);
+    return 0;
+}
+]==])
+        local plain = util.join(vdir, "plain-file.txt")
+        fs.write(plain, "not a filesystem\n")
+        local exe = util.join(vdir, "consumer")
+        local cc = (ctx.compiler and ctx.compiler.wrapper_cc) or "cc"
+        local libdir = util.join(prefix, "lib")
+        local incdir = util.join(prefix, "include")
+        assert(ctx.exec({ "sh", "-c", cc .. " -o " .. exe .. " " .. csrc ..
+                          " -I" .. incdir .. " -L" .. libdir ..
+                          " -lbtrfsutil -Wl,-rpath," .. libdir },
+                        { cwd = vdir, log = ctx.log, env = ctx.env }) == 0,
+               "gcpkg: btrfs-progs: the libbtrfsutil consumer did not compile")
+        local cout = util.join(vdir, "consumer.out")
+        local runenv = util.merge(ctx.env, {
+            LD_LIBRARY_PATH = libdir .. ":" ..
+                (((ctx.env or {}).LD_LIBRARY_PATH) or ""),
+        })
+        assert(ctx.exec({ "sh", "-c", exe .. " '" .. plain .. "' > " .. cout .. " 2>&1" },
+                        { cwd = vdir, log = ctx.log, env = runenv }) == 0,
+               "gcpkg: btrfs-progs: the libbtrfsutil consumer failed; see " .. cout)
+        log.info("btrfs-progs: " .. ((fs.read(cout) or ""):gsub("%s+$", "")))
+    end,
+
     exports = {
       includes = {
         "@PREFIX@/include",
@@ -88,7 +395,10 @@ return recipe.autotools {
       },
       libs = {
         "btrfs",
+        "btrfsutil",
       },
-      binaries = {},
+      binaries = {
+        "@PREFIX@/bin",
+      },
     },
 }

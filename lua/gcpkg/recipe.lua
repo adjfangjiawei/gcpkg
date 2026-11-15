@@ -149,6 +149,9 @@ function M.define(spec)
                 cc = ctx.env.CC,
                 cxx = ctx.env.CXX,
                 cpp = ctx.env.CPP,
+                -- AC_CHECK_LIB answers the port asks for (libraries gcpkg never
+                -- builds); the probe derives them, the port only names them.
+                lib_facts = cfg.lib_facts,
             }))
             result = autotools.all {
                 src = ctx.src,

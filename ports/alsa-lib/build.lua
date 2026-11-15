@@ -29,6 +29,13 @@ return recipe.autotools {
     -- Feature deps are NOT hardcoded: see features.yaml requires.
     dependencies = {},
     autotools = {
+        -- AC_CHECK_LIB(resmgr, rsm_open_device): gcpkg has no libresmgr port, and
+        -- the answer is DERIVED, not asserted -- see `resmgr` in features.yaml.
+        -- The triplet probe reports whether rsm_open_device exists anywhere on
+        -- the platform; it does not, so the shared facts table answers "no" and
+        -- configure keeps the upstream fallback instead of ever looking for a
+        -- host libresmgr.
+        lib_facts = { { "resmgr", "rsm_open_device" } },
         args = function(ctx)
             local a = {
                 -- Keep runtime socket files inside the store boundary.
@@ -71,12 +78,6 @@ return recipe.autotools {
             else
                 a[#a + 1] = "--without-softfloat"
             end
-            -- AC_CHECK_LIB(resmgr, rsm_open_device): no libresmgr port exists in
-            -- gcpkg, so the honest answer is "no".  Answering it here (instead of
-            -- letting configure look) also keeps a HOST libresmgr from ever being
-            -- linked.  --disable-resmgr comes from features.yaml for the same
-            -- reason; without it configure errors out ("Cannot find libresmgr").
-            a[#a + 1] = "ac_cv_lib_resmgr_rsm_open_device=no"
             -- Python binding: point straight at the source-built python port;
             -- patch-configure.py removes the python3-config subprocesses.
             local py = ctx.dep("python")

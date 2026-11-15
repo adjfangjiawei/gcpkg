@@ -123,6 +123,8 @@ local MEMBERS = {
     { "lconv", "struct lconv", "thousands_sep", "locale.h" },
     { "tm", "struct tm", "tm_year", "time.h" },
     { "stat", "struct stat", "st_mtime", "sys/stat.h" },
+    { "stat", "struct stat", "st_blksize", "sys/stat.h" },
+    { "stat", "struct stat", "st_rdev", "sys/stat.h" },
     { "rusage", "struct rusage", "ru_maxrss", "sys/resource.h" },
 }
 
@@ -170,6 +172,17 @@ local MEMBER_TMPL = [==[
 #endif
 #endif
 ]==]
+
+-- Symbols dlsym() reports as present although using them needs a header that
+-- may not declare them.  AC_CHECK_FUNCS compiles a program that calls the
+-- function, so a port that says "yes" and then fails to compile is a port that
+-- lied.  Each entry is compiled for real (syntax-only, one tiny TU).
+local DECLS = {
+    { "register_printf_specifier", { "stdio.h", "printf.h" },
+      "register_printf_specifier(0x7f, 0, 0)" },
+    { "register_printf_modifier", { "stdio.h", "wchar.h", "printf.h" },
+      "register_printf_modifier(L\"x\")" },
+}
 
 local STRUCT_TYPE_TMPL = [==[
 #if defined(__has_include)
@@ -548,7 +561,7 @@ end
 
 local function parseProbe(text)
     local f = { sizes = {}, headers = {}, functions = {}, defined = {},
-                members = {}, files = {} }
+                members = {}, files = {}, decls = {} }
     for line in tostring(text):gmatch("[^\n]+") do
         local k, v = line:match("^([^=]+)=(.*)$")
         if k then
@@ -663,6 +676,15 @@ local function writeFacts(name, f)
     for _, n in ipairs(names) do
         l[#l + 1] = "  " .. n .. ": " .. scalar(f.functions[n])
     end
+    if next(f.decls or {}) then
+        l[#l + 1] = "declarations:"
+        local dnames = {}
+        for n in pairs(f.decls or {}) do dnames[#dnames + 1] = n end
+        table.sort(dnames)
+        for _, n in ipairs(dnames) do
+            l[#l + 1] = "  " .. n .. ": " .. scalar(f.decls[n])
+        end
+    end
     l[#l + 1] = "files:"
     names = {}
     for n in pairs(f.files or {}) do names[#names + 1] = n end
@@ -731,6 +753,30 @@ function M.ensure(opts)
               .. " or in " .. M.file(name))
     end
     local f = parseProbe(out)
+    -- Declaration facts: a symbol can be present (dlsym) and still be unusable
+    -- because no header declares it.  Override the dlsym answer with a real
+    -- compile of a translation unit that calls it.
+    for _, d in ipairs(DECLS) do
+        local lines = {}
+        for _, h in ipairs(d[2]) do lines[#lines + 1] = "#include <" .. h .. ">" end
+        lines[#lines + 1] = "int main(void) { (void)(" .. d[3] .. "); return 0; }"
+        local dsrc = util.join(probeDir, "decl-" .. d[1] .. ".c")
+        fs.write(dsrc, table.concat(lines, "\n") .. "\n")
+        local declared = pcall(function()
+            gcpkg.exec({ cc, "-fsyntax-only", dsrc }, { quiet = true })
+        end)
+        f.decls = f.decls or {}
+        f.decls[d[1]] = declared and 1 or 0
+        if not declared then
+            f.functions[d[1]] = 0
+            if gcpkg.log and gcpkg.log.debug then
+                gcpkg.log.debug("triplet probe: " .. d[1] ..
+                                " is callable but its header does not declare it")
+            end
+        elseif f.functions[d[1]] == nil then
+            f.functions[d[1]] = 1
+        end
+    end
     -- Compiler language capability is a platform/toolchain fact too: gcpkg
     -- determines it once, ports must never hardcode TRUE/FALSE for it.
     -- The probe is a C translation unit, so __has_include(<clocale>) answers
@@ -848,6 +894,17 @@ function M.autotools_args(opts)
     for n, v in pairs(f.functions or {}) do
         a[#a + 1] = "ac_cv_func_" .. ackey(n) .. "=" .. yesno(v)
     end
+    -- AC_CHECK_MEMBER([struct stat.st_blksize]) -> ac_cv_member_struct_stat_st_blksize
+    local structMembers = {}
+    for _, m in ipairs(MEMBERS) do
+        if tostring(m[2]):match("^struct%s") then
+            structMembers[m[1] .. " " .. m[3]] = true
+        end
+    end
+    for n, v in pairs(f.members or {}) do
+        a[#a + 1] = "ac_cv_member_" .. (structMembers[n] and "struct_" or "") ..
+                    ackey(n) .. "=" .. yesno(v)
+    end
     -- AC_CHECK_FILE("/dev/zero") -> ac_cv_file__dev_zero
     for n, v in pairs(f.files or {}) do
         a[#a + 1] = "ac_cv_file_" .. ackey(n) .. "=" .. yesno(v)
@@ -869,6 +926,18 @@ function M.autotools_args(opts)
                 answer = LIBM[n] and "-lm" or "none required"
             end
             a[#a + 1] = "ac_cv_search_" .. ackey(n) .. "=" .. answer
+        end
+    end
+    -- AC_CHECK_LIB(<lib>, <func>) -> ac_cv_lib_<lib>_<func>.  A port names the
+    -- pairs it cares about (alsa-lib: resmgr/rsm_open_device) and the answer is
+    -- derived from the probe: a function the platform does not have anywhere is
+    -- "no", so configure keeps the upstream fallback instead of linking a host
+    -- library gcpkg never built.
+    for _, pair in ipairs(opts.lib_facts or {}) do
+        local lib, fn = tostring(pair[1]), tostring(pair[2])
+        local raw = (f.functions or {})[fn]
+        if raw == nil or not factTrue(raw) then
+            a[#a + 1] = "ac_cv_lib_" .. ackey(lib) .. "_" .. ackey(fn) .. "=no"
         end
     end
     for n, v in pairs(f.defined or {}) do
