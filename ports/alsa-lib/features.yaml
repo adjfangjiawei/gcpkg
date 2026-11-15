@@ -14,16 +14,16 @@ features:
     description: Opt out of wordexp config expansion
     args: []
     conflicts: ["wordexp"]
-  resmgr:
+  # resmgr is NOT a feature of this port: gcpkg has no libresmgr port and
+  # nothing in the store builds it.  alsa-lib's resmgr shim is the retired
+  # 2009-era device-access daemon client (upstream itself ships it disabled on
+  # modern systems).  There is no source-built library to link, and linking a
+  # HOST libresmgr would pull in something gcpkg never built, so the port asks
+  # for --disable-resmgr explicitly instead of pretending the capability exists.
+  no-resmgr-available:
     default: true
-    description: resmgr device access support (source-built libresmgr port)
-    requires: ["libresmgr"]
-    args: ["--enable-resmgr"]
-  no-resmgr:
-    default: false
-    description: Opt out of resmgr support
-    args: []
-    conflicts: ["resmgr"]
+    description: resmgr support is unavailable (no libresmgr port in gcpkg)
+    args: ["--disable-resmgr"]
   python-bindings:
     default: true
     description: Python mixer binding + Python components (source-built python port)

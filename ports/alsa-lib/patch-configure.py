@@ -23,7 +23,18 @@ def once(text, old, new, label):
         raise SystemExit("PATCH COUNT %d (expected 1): %s" % (n, label))
     return text.replace(old, new, 1)
 
+ALREADY_PATCHED = "gcpkg_have_lfs"
+
 def patch(text):
+    # The store reuses the extracted source tree between builds, and this script
+    # edits upstream's generated `configure` IN PLACE.  A second build therefore
+    # sees an already-patched script: every anchor below is gone and the strict
+    # "must match exactly once" rule would abort the build.  Re-patching is not
+    # needed -- the earlier run already replaced those probes with the same
+    # facts -- so say so and change nothing.
+    if ALREADY_PATCHED in text:
+        print("PATCH_CONFIGURE_ALREADY_APPLIED")
+        return text
     # LFS dirent64 compile+link probe -> shared toolchain fact.
     text = between(
         text,

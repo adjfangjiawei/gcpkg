@@ -82,7 +82,16 @@ def in_range(text, start, end, old, new, label, count=1):
         raise SystemExit("PATCH RANGE COUNT %d (expected %d): %s" % (n, count, label))
     return text[:i] + chunk.replace(old, new) + text[j:]
 
+ALREADY_PATCHED = "gcpkg: shared triplet facts"
+
 def patch(text):
+    # The extracted source tree is reused between builds and this script
+    # edits upstream's generated `configure` IN PLACE: on a rebuild every
+    # anchor is already replaced and the strict match-once rules would
+    # abort.  The previous run already applied the same facts.
+    if ALREADY_PATCHED in text:
+        print("PATCH_ICU_CONFIGURE_ALREADY_APPLIED")
+        return text
     # 1. Framework compiler checks: create the dummy output files Autoconf
     #    expects, but never invoke the compiler/linker or run a conftest.
     text = re.sub(r'\(eval "\$ac_link_default"\)',

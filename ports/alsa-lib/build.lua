@@ -2,7 +2,7 @@
 --
 -- R20 new standard: all features supported on the active triplet are ON by
 -- default.  Their independent libraries are SOURCE-BUILT gcpkg ports pulled
--- in by features.yaml `requires:` (libresmgr, python) and installed
+-- in by features.yaml `requires:` (python) and installed
 -- bottom-up.  Platform/toolchain facts come from the shared triplet probe;
 -- `patch-configure.py` removes the generated configure's remaining compile,
 -- link, CPP, ld and python3-config probes.
@@ -71,10 +71,12 @@ return recipe.autotools {
             else
                 a[#a + 1] = "--without-softfloat"
             end
-            -- Dependency fact: AC_CHECK_LIB(resmgr, rsm_open_device).
-            if ctx.dep("libresmgr") then
-                a[#a + 1] = "ac_cv_lib_resmgr_rsm_open_device=yes"
-            end
+            -- AC_CHECK_LIB(resmgr, rsm_open_device): no libresmgr port exists in
+            -- gcpkg, so the honest answer is "no".  Answering it here (instead of
+            -- letting configure look) also keeps a HOST libresmgr from ever being
+            -- linked.  --disable-resmgr comes from features.yaml for the same
+            -- reason; without it configure errors out ("Cannot find libresmgr").
+            a[#a + 1] = "ac_cv_lib_resmgr_rsm_open_device=no"
             -- Python binding: point straight at the source-built python port;
             -- patch-configure.py removes the python3-config subprocesses.
             local py = ctx.dep("python")
@@ -118,10 +120,8 @@ return recipe.autotools {
         -- Framework preprocessor fact; AC_PROG_CPP cache var is injected by
         -- the shared triplet facts, this keeps the real CPP command aligned.
         ctx.env.CPP = ctx.compiler.wrapper_cc .. " -E"
-        -- 2. Expose the source-built libresmgr header and library to the
-        --    AC_CHECK_LIB result and to the real compile/link of SUPPORT_RESMGR.
-        --    dependency_env already scopes -L/LIBRARY_PATH for direct deps;
-        --    add only what is missing so assertSaneCompilerFlags stays happy.
+        -- 2. libpython wiring needs the same "add only what is missing"
+        --    helpers that the (removed) libresmgr wiring used.
         local function add_flag(key, flag)
             local prev = ctx.env[key]
             if not prev or prev == "" then ctx.env[key] = flag; return end
@@ -138,23 +138,6 @@ return recipe.autotools {
             end
             ctx.env[key] = path .. ":" .. prev
         end
-        local res = ctx.dep("libresmgr")
-        if res then
-            add_path("CPATH", r20.dep_include(ctx, "libresmgr"))
-            local libdir = (res.libdirs or {})[1]
-            if libdir then
-                add_flag("LDFLAGS", "-L" .. libdir)
-                add_path("LIBRARY_PATH", libdir)
-                -- configure's early AC_PROG_CC run test links LIBS; make the
-                -- versioned client .so loadable without a system install.
-                add_path("LD_LIBRARY_PATH", libdir)
-                add_flag("LDFLAGS", "-Wl,-rpath," .. libdir)
-                local libs = ctx.env.LIBS or ""
-                if not libs:find("%-lresmgr") then
-                    ctx.env.LIBS = (libs ~= "") and (libs .. " -lresmgr") or "-lresmgr"
-                end
-            end
-        end
         -- 3. Source-built libpython is a shared library; keep the Python
         --    mixer module loadable at link time and at runtime.  The direct
         --    dependency already provides -L/LIBRARY_PATH, so only add the
@@ -166,6 +149,90 @@ return recipe.autotools {
                 add_flag("LDFLAGS", "-Wl,-rpath," .. pylib)
             end
         end
+    end,
+    post_install = function(ctx)
+        -- alsa-lib ships no test suite of its own, so the evidence is real:
+        -- installed artifacts asserted one by one, then an independent C
+        -- consumer compiled against the installed headers/library and RUN.
+        local util = require("gcpkg.util")
+        local prefix = ctx.prefix
+        local libdir = util.join(prefix, "lib")
+        local incdir = util.join(prefix, "include")
+        local vdir = util.join(ctx.build_dir, "verify")
+        fs.mkdirs(vdir)
+
+        for _, rel in ipairs({ "include/asoundlib.h", "include/alsa/asoundlib.h",
+                               "lib/libasound.so", "lib/pkgconfig/alsa.pc" }) do
+            assert(fs.isfile(util.join(prefix, rel)),
+                   "gcpkg: alsa-lib: installed artifact missing: " .. rel)
+        end
+        local asoundlib = assert(fs.read(util.join(incdir, "alsa", "asoundlib.h")),
+                                 "gcpkg: alsa-lib: cannot read asoundlib.h")
+        assert(asoundlib:find("SOUND_VERSION", 1, true) or
+               asoundlib:find("asoundlib", 1, true),
+               "gcpkg: alsa-lib: asoundlib.h does not look like ALSA's header")
+
+        -- Upstream `make install` ships no license/doc file, so place the
+        -- source tree's own COPYING under share/licenses.  The bytes are
+        -- upstream's; nothing is generated.
+        local licdir = util.join(prefix, "share", "licenses", "alsa-lib")
+        fs.mkdirs(licdir)
+        local copying = assert(fs.read(util.join(ctx.src, "COPYING")),
+                               "gcpkg: alsa-lib: source tree has no COPYING")
+        fs.write(util.join(licdir, "COPYING"), copying)
+
+        local src = util.join(vdir, "consumer.c")
+        -- The consumer exercises the library itself, never the machine: it
+        -- builds an in-memory configuration and queries format facts.  Reading
+        -- /usr/share/alsa or opening a device would test the HOST, not this
+        -- source build (snd_config_update() also fails on a box without the
+        -- matching system config, which says nothing about libasound).
+        fs.write(src, table.concat({
+            "#include <alsa/asoundlib.h>",
+            "#include <stdio.h>",
+            "#include <string.h>",
+            "int main(void) {",
+            "    const char *v = snd_asoundlib_version();",
+            "    if (!v || strcmp(v, \"1.2.9\")) return 2;",
+            "    snd_config_t *top = NULL;",
+            "    if (snd_config_top(&top) < 0 || !top) return 3;",
+            "    snd_config_t *node = NULL;",
+            "    if (snd_config_make_integer(&node, \"gcpkg\") < 0 || !node) return 4;",
+            "    if (snd_config_set_integer(node, 4711) < 0) return 5;",
+            "    long got = 0;",
+            "    if (snd_config_get_integer(node, &got) < 0 || got != 4711) return 6;",
+            "    if (snd_pcm_format_width(SND_PCM_FORMAT_S16_LE) != 16) return 7;",
+            "    if (snd_pcm_format_physical_width(SND_PCM_FORMAT_S32_LE) != 32) return 8;",
+            "    if (snd_pcm_format_size(SND_PCM_FORMAT_S16_LE, 1024) != 2048) return 9;",
+            "    if (strcmp(snd_pcm_format_name(SND_PCM_FORMAT_S16_LE), \"S16_LE\")) return 10;",
+            "    if (strcmp(snd_strerror(0), \"Success\")) return 11;",
+            "    printf(\"gcpkg alsa-lib ok: %s config=in-memory s16=16 s32=32\\n\", v);",
+            "    snd_config_delete(top);",
+            "    return 0;",
+            "}",
+            "",
+        }, "\n"))
+        local exe = util.join(vdir, "consumer")
+        local cc = ctx.compiler and ctx.compiler.wrapper_cc or "cc"
+        local compile = table.concat({
+            cc, "-o", exe, src,
+            "-I" .. incdir,
+            "-L" .. libdir, "-lasound",
+            "-Wl,-rpath," .. libdir,
+        }, " ")
+        assert(ctx.exec({ "sh", "-c", compile }, { cwd = vdir, log = ctx.log }) == 0,
+               "gcpkg: alsa-lib: consumer did not compile against the installed library")
+        local out = util.join(vdir, "consumer.out")
+        local runenv = util.merge(ctx.env, {
+            LD_LIBRARY_PATH = libdir .. ":" .. ((ctx.env or {}).LD_LIBRARY_PATH or ""),
+        })
+        assert(ctx.exec({ "sh", "-c", exe .. " > " .. out .. " 2>&1" },
+                        { cwd = vdir, log = ctx.log, env = runenv }) == 0,
+               "gcpkg: alsa-lib: consumer run failed")
+        local text = assert(fs.read(out), "gcpkg: alsa-lib: missing consumer output")
+        assert(text:find("gcpkg alsa%-lib ok: 1%.2%.9", 1) ~= nil,
+               "gcpkg: alsa-lib: consumer did not report the installed 1.2.9: " .. text)
+        gcpkg.log.info("alsa-lib: installed artifacts + consumer run ok")
     end,
     exports = {
         includes = { "@PREFIX@/include" },
