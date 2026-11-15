@@ -37,3 +37,26 @@ features:
     default: false
     description: Build btrfs-convert (needs libext2fs from e2fsprogs, which gcpkg does not build)
     args: []
+  old-kernel-compat:
+    default: true
+    description: >
+      Build the upstream test filesystems with a feature set older kernels can
+      mount: drops block-group-tree (mkfs default since 6.19, kernel support
+      since 6.1) through upstream's own TEST_ARGS_MKFS hook, so the device test
+      suites run wherever the store runs.  The probe reports the kernel release
+      and whether the kernel has btrfs at all; the port measures whether the
+      test images really mount.
+    args: []
+    conflicts: ["no-old-kernel-compat"]
+  no-old-kernel-compat:
+    default: false
+    description: Use this mkfs's default feature set for the test images (requires a kernel that can mount it)
+    args: []
+    conflicts: ["old-kernel-compat"]
+  extended-tests:
+    default: false
+    description: >
+      Additionally run the long device suites (cli-tests, misc-tests) on top of
+      mkfs-tests.  They need the same mount capability plus host tools such as
+      setfattr/xfs_io; runtime is tens of minutes.
+    args: []

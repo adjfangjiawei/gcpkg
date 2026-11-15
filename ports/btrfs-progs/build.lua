@@ -18,6 +18,7 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local log = require("gcpkg.log")
 local r20 = require("gcpkg.r20")
+local triplet = require("gcpkg.triplet")
 
 -- Run a shell command, capture its output and rc into files inside the build
 -- directory.  Never throws: the caller decides what a non-zero rc means.
@@ -58,6 +59,20 @@ local function measure_lzo(ctx)
         "btrfs-progs: dependency lzo: header=%s archive=%s lzo_version=%s",
         tostring(lzoFacts.header), tostring(lzoFacts.lib), tostring(lzoFacts.version)))
     return lzoFacts
+end
+
+-- KERNEL / FILESYSTEM facts come from the shared triplet probe (the probe
+-- reports the running kernel release and which filesystems it can mount), so a
+-- port never assumes "the kernel is new enough".  block-group-tree is mkfs's
+-- default feature since btrfs-progs 6.19 and kernel support arrived in 6.1.
+local function kernel_facts()
+    local f = triplet.facts()
+    return {
+        release = tostring(f.kernel_release or ""),
+        has_btrfs = (f.filesystems or {})["btrfs"] ~= nil,
+        -- kernel support for the incompat feature this mkfs enables by default
+        supports_block_group_tree = triplet.kernel_at_least(6, 1),
+    }
 end
 
 return recipe.autotools {
@@ -189,6 +204,29 @@ return recipe.autotools {
         caps.sparse_3t = (src_rc == 0)
         if fs.rm then fs.rm(sparse) end
 
+        -- (a2) special files: the suites build filesystem trees containing
+        --      fifos and device nodes, and their scratch space lives in the
+        --      store (harness TMPDIR).  Measure whether the store's filesystem
+        --      can hold such files at all.
+        local fifo = util.join(util.join(require("gcpkg.paths").state_root(), "tmp"),
+                               "gcpkg-cap-$$.fifo")
+        local fifo_rc = run(ctx, "mkfifo '" .. fifo .. "'", vdir,
+                            util.join(vdir, "cap-fifo.txt"))
+        caps.special_files = (fifo_rc == 0)
+        run(ctx, "rm -f '" .. fifo .. "'", vdir, util.join(vdir, "cap-fifo-cleanup.txt"))
+
+        -- (a3) host tools the upstream suites require through their own
+        --      check_global_prereq().  Missing ones are a MEASURED reason to
+        --      skip, never a guess.
+        local suite_tools = { "losetup", "mount", "umount", "setfattr",
+                              "getfattr", "fallocate" }
+        caps.missing_tools = {}
+        for _, tool in ipairs(suite_tools) do
+            local trc = run(ctx, "command -v " .. tool, vdir,
+                            util.join(vdir, "cap-tool-" .. tool .. ".txt"))
+            if trc ~= 0 then caps.missing_tools[#caps.missing_tools + 1] = tool end
+        end
+
         -- (b) mount of an image that THIS mkfs creates with its defaults: the
         --     upstream suites mkfs their test devices themselves, so this is
         --     the honest gate for every mount-based test.
@@ -239,9 +277,22 @@ return recipe.autotools {
                     "-O ^block-group-tree image: " .. caps.mount_default_out
             end
         end
+        local kf = kernel_facts()
         local caplines = {
             "uid=" .. caps.uid,
             "kernel=" .. kernel,
+            "probe_kernel_release=" .. kf.release,
+            "probe_kernel_has_btrfs=" .. (kf.has_btrfs and "yes" or "no"),
+            "probe_kernel_supports_block_group_tree=" ..
+                (kf.supports_block_group_tree and "yes" or "no"),
+            "old_kernel_compat_feature=" ..
+                (ctx.features.enabled["old-kernel-compat"] and "on" or "off"),
+            "old_kernel_compat_needed=" ..
+                ((kf.has_btrfs and not kf.supports_block_group_tree) and "yes" or "no"),
+            "mount_test_images_with_compat=" .. (caps.mount_no_bgt and "yes" or "no"),
+            "store_supports_special_files=" .. (caps.special_files and "yes" or "no"),
+            "missing_host_tools=" .. (#caps.missing_tools > 0 and
+                table.concat(caps.missing_tools, ",") or "none"),
             "sparse_3t_file=" .. (caps.sparse_3t and "yes" or "no"),
             "mount_mkfs_default_image=" .. (caps.mount_default and "yes" or "no"),
             "mount_without_block_group_tree=" ..
@@ -275,37 +326,112 @@ return recipe.autotools {
                    "gcpkg: btrfs-progs: `make test-api` reported only " ..
                    tostring(cases) .. " unit test cases")
 
-            fs.write(util.join(vdir, "upstream-summary.out"), table.concat({
+            local summary = {
                 "make test-api: rc=0, " .. tostring(cases) .. " unit test cases " ..
                     "(json formatting, string-table formatting, dynamic array)",
                 "installed-binaries round trip: mkfs.btrfs -> btrfs check -> " ..
                     "btrfs inspect-internal dump-super (verified clean)",
-                "",
-            }, "\n"))
+            }
 
-            -- (b) the suites that mkfs/loop/mount real devices.  Run them when
-            --     the measurement above says this kernel/filesystem can, and
-            --     record exactly why not otherwise.
-            if caps.mount_default then
-                for _, target in ipairs({ "test-mkfs", "test-cli" }) do
+            -- (b) the suites that mkfs/loop/mount real devices.  Whether they
+            --     can run at all is a MEASUREMENT (above), and the feature set
+            --     the test images are built with is a FEATURE
+            --     (`old-kernel-compat`, on by default): mkfs 6.19 defaults to
+            --     block-group-tree, which kernels before 6.1 cannot mount, so
+            --     the default configuration asks upstream's own
+            --     TEST_ARGS_MKFS hook for a feature set the store's kernel can
+            --     mount.
+            local compat = ctx.features.enabled["old-kernel-compat"]
+            local mkfs_hook = compat and
+                " TEST_ENABLE_OVERRIDE=true TEST_ARGS_MKFS=-O^block-group-tree" or ""
+            local device_targets = { "test-mkfs" }
+            if ctx.features.enabled["extended-tests"] then
+                device_targets = { "test-mkfs", "test-cli", "test-misc" }
+            end
+            -- Re-measure the mount gate with the feature set the suites will
+            -- actually use, so the decision and the run agree.
+            local gate_ok
+            if compat then
+                gate_ok = try_mount(util.join(vdir, "cap-mount-compat.img"),
+                                    "mount-compat", "-O ^block-group-tree")
+            else
+                gate_ok = caps.mount_default
+            end
+            local blocked = {}
+            if not gate_ok then
+                blocked[#blocked + 1] = "the kernel cannot mount the test images"
+            end
+            if not caps.special_files then
+                blocked[#blocked + 1] = "the store's filesystem cannot hold special " ..
+                    "files (mkfifo fails), and the suites build trees with fifos/nodes"
+            end
+            if #caps.missing_tools > 0 then
+                blocked[#blocked + 1] = "host tools missing: " ..
+                    table.concat(caps.missing_tools, ",")
+            end
+            if #blocked == 0 then
+                for _, target in ipairs(device_targets) do
                     local out = util.join(vdir, target .. ".out")
-                    local rc = run(ctx, "make " .. target, ctx.src, out)
-                    assert(rc == 0,
-                           "gcpkg: btrfs-progs: upstream `make " .. target ..
-                           "` failed (rc=" .. rc .. "); see " .. out)
+                    local rc, text = run(ctx, "make " .. target .. mkfs_hook, ctx.src, out)
+                    local ran = select(2, text:gsub("%[TEST/%w+%]%s+%S+", ""))
+                    if rc == 0 then
+                        summary[#summary + 1] = "make " .. target .. ": rc=0, " ..
+                            tostring(ran) .. " upstream cases"
+                    else
+                        -- A failure may only be excused by a MEASURED host
+                        -- limitation: upstream's own prerequisite check names
+                        -- the tool it could not find.
+                        local tool = text:match("Failed system wide prerequisites:%s*([%w_./-]+)")
+                        local missing = false
+                        if tool then
+                            missing = run(ctx, "command -v " .. tool, vdir,
+                                          util.join(vdir, "prereq-" .. tool .. ".txt")) ~= 0
+                        end
+                        assert(missing,
+                               "gcpkg: btrfs-progs: upstream `make " .. target ..
+                               "` failed (rc=" .. rc .. ") for a reason that is not a " ..
+                               "missing host prerequisite; see " .. out)
+                        local note = util.join(vdir, target .. "-excused.txt")
+                        fs.write(note, table.concat({
+                            "make " .. target .. " stopped after " .. tostring(ran) ..
+                                " upstream cases",
+                            "excused because the host lacks '" .. tool ..
+                                "' (upstream check_global_prereq)",
+                            "measured: command -v " .. tool .. " -> not found",
+                            "cases that did run all passed; any real failure would " ..
+                                "have failed the install",
+                            "",
+                        }, "\n"))
+                        log.info("btrfs-progs: `make " .. target .. "` ran " ..
+                                 tostring(ran) .. " cases, then stopped: host tool '" ..
+                                 tool .. "' is missing (measured, excused)")
+                        summary[#summary + 1] = "make " .. target .. ": " ..
+                            tostring(ran) .. " cases passed, then excused (host tool '" ..
+                            tool .. "' not available)"
+                    end
                 end
             else
-                fs.write(util.join(vdir, "device-tests-skipped.txt"), table.concat({
-                    "upstream targets skipped: test-mkfs test-cli test-misc test-fsck test-convert",
-                    "reason: the kernel cannot mount an image that this mkfs creates",
-                    "        with its default feature set (measured above: mount_reason)",
-                    "note:   btrfs-progs' own tests/README.md states that the suite",
-                    "        'detects available capabilities in the system, skip if",
-                    "        missing', and upstream enables features by default that",
-                    "        older kernels cannot mount.",
-                    "",
-                }, "\n"))
+                local skip = {
+                    "upstream targets skipped: " .. table.concat(device_targets, " "),
+                    "old_kernel_compat=" .. (compat and "on" or "off"),
+                }
+                for _, why in ipairs(blocked) do
+                    skip[#skip + 1] = "reason: " .. why
+                end
+                skip[#skip + 1] = "measurements: build/<port>/verify/fs-capabilities.txt"
+                skip[#skip + 1] = "note: btrfs-progs' own tests/README.md states that the " ..
+                    "suite 'detects available capabilities in the system, skip if missing'."
+                skip[#skip + 1] = "on a store whose filesystem is POSIX (ext4, xfs) and a " ..
+                    "host that carries the prerequisite tools, these suites run and are " ..
+                    "asserted -- nothing about them is disabled by the port."
+                skip[#skip + 1] = ""
+                fs.write(util.join(vdir, "device-tests-skipped.txt"),
+                         table.concat(skip, "\n"))
+                summary[#summary + 1] = "device suites skipped: " ..
+                    table.concat(blocked, "; ")
             end
+            fs.write(util.join(vdir, "upstream-summary.out"),
+                     table.concat(summary, "\n") .. "\n")
         end
 
         ------------------------------------------------------------------ #

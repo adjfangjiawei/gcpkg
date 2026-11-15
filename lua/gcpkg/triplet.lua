@@ -312,6 +312,38 @@ int main(void) {
   for (i = 0; gcpkg_funcs[i]; i++)
     printf("func:%s=%d\n", gcpkg_funcs[i],
            dlsym(RTLD_DEFAULT, gcpkg_funcs[i]) != NULL ? 1 : 0);
+  /* Runtime facts the compiler cannot know: which kernel the store actually
+     runs on, and which filesystems that kernel can mount at all.  A port that
+     depends on kernel/filesystem behaviour (btrfs test images) gets the answer
+     from here instead of hardcoding a version assumption. */
+#if defined(__linux__)
+  {
+    FILE *kr = fopen("/proc/sys/kernel/osrelease", "r");
+    char line[256];
+    if (kr) {
+      if (fgets(line, sizeof line, kr)) {
+        size_t n = strlen(line);
+        while (n > 0 && (line[n - 1] == '\n' || line[n - 1] == '\r'))
+          line[--n] = 0;
+        if (n > 0) printf("kernel_release=%s\n", line);
+      }
+      fclose(kr);
+    }
+    kr = fopen("/proc/filesystems", "r");
+    if (kr) {
+      while (fgets(line, sizeof line, kr)) {
+        size_t n = strlen(line);
+        char *name = line;
+        while (n > 0 && (line[n - 1] == '\n' || line[n - 1] == '\r'))
+          line[--n] = 0;
+        if (strncmp(name, "nodev", 5) == 0) name += 5;
+        while (*name == ' ' || *name == '\t') name++;
+        if (*name) printf("fs:%s=1\n", name);
+      }
+      fclose(kr);
+    }
+  }
+#endif
   /* AC_FUNC_ALLOCA: alloca is a compiler builtin on clang/gcc, so dlsym()
      cannot see it.  This is a compiler fact and the probe has the compiler. */
 #if defined(__has_builtin)
@@ -561,13 +593,13 @@ end
 
 local function parseProbe(text)
     local f = { sizes = {}, headers = {}, functions = {}, defined = {},
-                members = {}, files = {}, decls = {} }
+                members = {}, files = {}, decls = {}, filesystems = {} }
     for line in tostring(text):gmatch("[^\n]+") do
         local k, v = line:match("^([^=]+)=(.*)$")
         if k then
             if k == "byte_order" or k == "pointer_size" or k == "arch"
                or k == "os" or k == "compiler_id" or k == "symbol_prefix"
-               or k == "c_standard" then
+               or k == "c_standard" or k == "kernel_release" then
                 f[k] = (k == "pointer_size" or k == "c_standard")
                        and (tonumber(v) or v) or v
             elseif k:sub(1, 5) == "type:" then
@@ -582,6 +614,8 @@ local function parseProbe(text)
                 f.defined[k:sub(9)] = tonumber(v) or 0
             elseif k:sub(1, 5) == "file:" then
                 f.files[k:sub(6)] = tonumber(v) or 0
+            elseif k:sub(1, 3) == "fs:" then
+                f.filesystems[k:sub(4)] = tonumber(v) or 1
             end
         end
     end
@@ -675,6 +709,20 @@ local function writeFacts(name, f)
     table.sort(names)
     for _, n in ipairs(names) do
         l[#l + 1] = "  " .. n .. ": " .. scalar(f.functions[n])
+    end
+    if tostring(f.kernel_release or "") ~= "" then
+        l[#l + 1] = "kernel_release: " .. tostring(f.kernel_release)
+        l[#l + 1] = "kernel_version: " .. tostring(f.kernel_major or 0) .. "." ..
+                    tostring(f.kernel_minor or 0)
+    end
+    if next(f.filesystems or {}) then
+        l[#l + 1] = "filesystems:"
+        local fsnames = {}
+        for n in pairs(f.filesystems) do fsnames[#fsnames + 1] = n end
+        table.sort(fsnames)
+        for _, n in ipairs(fsnames) do
+            l[#l + 1] = "  " .. n .. ": " .. scalar(f.filesystems[n])
+        end
     end
     if next(f.decls or {}) then
         l[#l + 1] = "declarations:"
@@ -807,6 +855,14 @@ function M.ensure(opts)
     f.cxx_standard = probeCxxStandard(spec)
     f.cxx17_capable = f.cxx_standard >= 201703
     f.cxx20_capable = f.cxx_standard >= 202002
+    -- Kernel identity: a port that needs a kernel/filesystem capability reads
+    -- these instead of assuming a version.  Numbers are derived here so ports
+    -- never parse strings.
+    if tostring(f.kernel_release or "") ~= "" then
+        local maj, min = tostring(f.kernel_release):match("^(%d+)%.(%d+)")
+        f.kernel_major = tonumber(maj) or 0
+        f.kernel_minor = tonumber(min) or 0
+    end
     f.c_standard = tonumber(f.c_standard) or 0
     f.c11_capable = f.c_standard >= 201112
     f.c17_capable = f.c_standard >= 201710
@@ -880,6 +936,20 @@ function M.cmake_defines(opts)
         CMAKE_C_SIZEOF_DATA_PTR = pointer_size,
         CMAKE_CXX_SIZEOF_DATA_PTR = pointer_size,
     }
+end
+
+-- Kernel comparison helper: the probe measures the running kernel release, so
+-- a port that needs a kernel capability (btrfs' block-group-tree arrives in 6.1)
+-- asks a question instead of parsing a string.  Returns false when the release
+-- is unknown, so "no measurement" never turns into "supported".
+function M.kernel_at_least(major, minor)
+    local f = M.facts()
+    local rel = tostring(f.kernel_release or "")
+    local ma, mi = rel:match("^(%d+)%.(%d+)")
+    ma, mi = tonumber(ma), tonumber(mi)
+    if not ma then return false end
+    if ma ~= major then return ma > major end
+    return mi >= minor
 end
 
 function M.autotools_args(opts)
