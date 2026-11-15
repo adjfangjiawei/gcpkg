@@ -10,6 +10,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
+local cmake = require("gcpkg.build.cmake")
 
 local function copy(ctx, src, dst)
     fs.mkdirs(util.dirname(dst))
@@ -53,23 +54,13 @@ return recipe.define {
         if on["tests"] then
             local bdir = util.join(ctx.build_dir, "tests")
             local env = ctx.env or {}
-            local cmd = {
-                "cmake", "-S", util.join(ctx.src, "tests"), "-B", bdir,
-                "-DCMAKE_BUILD_TYPE=Release",
-                "-DCMAKE_CXX_COMPILER=" .. ctx.compiler.wrapper_cxx,
-                "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
-                "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+            -- Upstream's own test project, configured and built through the
+            -- framework driver (compiler, short-circuit, policy floor, registry
+            -- isolation, configure budget all supplied by gcpkg).
+            cmake.driver {
+                src = util.join(ctx.src, "tests"), build_dir = bdir,
+                jobs = ctx.jobs, exec = ctx.exec, log = ctx.log, env = env,
             }
-            local noTry = util.join(ctx.build_dir, "gcpkg-no-try-compile.cmake")
-            if fs.isfile(noTry) then
-                cmd[#cmd + 1] = "-DCMAKE_PROJECT_INCLUDE=" .. noTry
-            end
-            assert(ctx.exec(cmd, { cwd = ctx.src, env = env, log = ctx.log }) == 0,
-                   "gcpkg: ftest: configuring the upstream test project failed")
-            assert(ctx.exec({ "cmake", "--build", bdir, "--parallel",
-                              tostring(ctx.jobs or 8) },
-                            { cwd = ctx.src, env = env, log = ctx.log }) == 0,
-                   "gcpkg: ftest: building the upstream test project failed")
             local out = util.join(ctx.build_dir, "ctest.out")
             local script = "ctest --output-on-failure > " .. out .. " 2>&1; echo $? > " ..
                            out .. ".rc"

@@ -8,6 +8,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
+local cmake = require("gcpkg.build.cmake")
 
 local VERSION = "a5b13ba"
 local COMMIT = "a5b13babe65c1bba7186b41b43d4cbdc20a5c470"
@@ -134,16 +135,13 @@ foreach(v SIMDJSON_TEST_DATA_DIR SIMDJSON_MINEFIELD_TEST_DATA_DIR SIMDJSON_BENCH
 endforeach()
 message(STATUS "gcpkg simdjson-data: 4 INTERFACE targets + 3 data dirs + 3 compile definitions OK")
 ]==]):gsub("@DATA_DIR@", dir):gsub("@BUILD_DIR@", cdir))
-            local noTry = util.join(ctx.build_dir, "gcpkg-no-try-compile.cmake")
-            local cmd = {
-                "cmake", "-S", cdir, "-B", util.join(cdir, "build"),
-                "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
+            -- Independent consumer project through the framework driver: the
+            -- compiler, compiler-check short-circuit, policy floor and
+            -- package-registry isolation are gcpkg's.
+            cmake.driver {
+                src = cdir, build_dir = util.join(cdir, "build"),
+                exec = ctx.exec, log = ctx.log, env = ctx.env,
             }
-            if fs.isfile(noTry) then
-                cmd[#cmd + 1] = "-DCMAKE_PROJECT_INCLUDE=" .. noTry
-            end
-            assert(ctx.exec(cmd, { cwd = cdir, env = ctx.env, log = ctx.log }) == 0,
-                   "gcpkg: simdjson-data: independent data CMake consumer failed")
             cmake_targets = "OK"
         end
 

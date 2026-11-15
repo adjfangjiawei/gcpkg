@@ -4,6 +4,8 @@
 -- registry access and no library-side platform probe.
 local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
+local util = require("gcpkg.util")
+local cmake = require("gcpkg.build.cmake")
 
 local function cargo_env(ctx)
     local rust = assert(ctx.dep("rust-toolchain"),
@@ -201,37 +203,30 @@ extern "C" int gcpkg_corrosion_answer();
 int main() {
     int n = gcpkg_corrosion_answer();
     if (n != 42) return 2;
+    std::printf("gcpkg corrosion ok\n");
     std::printf("corrosion consumer ok: %d\n", n);
     return 0;
 }
 ]==])
-        local configure = {
-            "cmake", "-S", cons, "-B", consBuild,
-            "-DCMAKE_PREFIX_PATH=" .. prefix,
-            "-DCMAKE_BUILD_TYPE=Release",
-            "-DCMAKE_C_COMPILER=" .. ctx.compiler.wrapper_cc,
-            "-DCMAKE_CXX_COMPILER=" .. ctx.compiler.wrapper_cxx,
-            "-DCMAKE_C_COMPILER_FORCED=TRUE",
-            "-DCMAKE_CXX_COMPILER_FORCED=TRUE",
-            "-DCMAKE_C_COMPILER_WORKS=TRUE",
-            "-DCMAKE_CXX_COMPILER_WORKS=TRUE",
-            "-DCMAKE_C_ABI_COMPILED=TRUE",
-            "-DCMAKE_CXX_ABI_COMPILED=TRUE",
-            "-DRust_COMPILER=" .. rustPrefix .. "/bin/rustc",
-            "-DRust_CARGO=" .. rustPrefix .. "/bin/cargo",
-            "-DRust_RESOLVE_RUSTUP_TOOLCHAINS=OFF",
+        -- A downstream CMake project that uses corrosion only says where the
+        -- Rust toolchain lives; the compiler, the compiler-check short-circuit,
+        -- the policy floor and the package-registry isolation come from gcpkg's
+        -- CMake adapter (which also enforces the configure budget).
+        local consumerBuild = cmake.driver {
+            src = cons, build_dir = consBuild,
+            jobs = ctx.jobs, exec = ctx.exec, log = ctx.log, env = ctx.env,
+            defines = {
+                CMAKE_PREFIX_PATH = prefix,
+                Rust_COMPILER = rustPrefix .. "/bin/rustc",
+                Rust_CARGO = rustPrefix .. "/bin/cargo",
+                Rust_RESOLVE_RUSTUP_TOOLCHAINS = "OFF",
+            },
         }
         ctx.record({
             directory = cons, file = cons .. "/main.cpp",
-            arguments = configure, output = consumerExe, tag = "cmake",
+            arguments = { "cmake", "--build", consumerBuild, "--config", "Release" },
+            output = consumerExe, tag = "cmake",
         })
-        ctx.exec(configure, { cwd = cons, log = ctx.log, env = ctx.env })
-        local build_cmd = { "cmake", "--build", consBuild, "--config", "Release" }
-        ctx.record({
-            directory = cons, file = cons .. "/main.cpp",
-            arguments = build_cmd, output = consumerExe, tag = "cmake",
-        })
-        ctx.exec(build_cmd, { cwd = cons, log = ctx.log, env = ctx.env })
         assert(fs.isfile(consumerExe),
                "gcpkg: corrosion: CMake consumer was not built")
     end

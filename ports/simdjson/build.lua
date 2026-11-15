@@ -75,35 +75,20 @@ local function make_defines(ctx)
     local source_python = util.join(py, "bin", "python3")
     assert(fs.isfile(source_python),
            "gcpkg: simdjson: source-built python executable missing")
-    local noTry = util.join(ctx.build_dir, "gcpkg-no-try-compile.cmake")
     local shim = util.join(ctx.build_dir, "simdjson-deps.cmake")
+    -- Only the dependency wiring and upstream's own options are named here: the
+    -- compiler, the compiler-check results, the no-probe include, the policy
+    -- floor, CMAKE_SIZEOF_VOID_P, CMAKE_LIBRARY_ARCHITECTURE, the package
+    -- registry isolation, PKG_CONFIG_EXECUTABLE and Git isolation are injected
+    -- by gcpkg's CMake adapter.  CMAKE_PROJECT_INCLUDE is the port's own
+    -- dependency shim; the adapter composes it with the no-probe include.
     local d = {
         CMAKE_BUILD_TYPE = "Release",
-        CMAKE_C_COMPILER = ctx.compiler.wrapper_cc,
-        CMAKE_CXX_COMPILER = ctx.compiler.wrapper_cxx,
-        CMAKE_C_COMPILER_FORCED = "TRUE",
-        CMAKE_C_COMPILER_WORKS = "TRUE",
-        CMAKE_CXX_COMPILER_FORCED = "TRUE",
-        CMAKE_CXX_COMPILER_WORKS = "TRUE",
         CMAKE_CXX_EXTENSIONS = "OFF",
-        CMAKE_MAKE_PROGRAM = "/usr/bin/make",
-        CMAKE_POLICY_VERSION_MINIMUM = "3.5",
         CMAKE_INSTALL_LIBDIR = "lib",
         CMAKE_INSTALL_INCLUDEDIR = "include",
         CMAKE_INSTALL_DOCDIR = "share/doc/simdjson",
-        CMAKE_PREFIX_PATH = table.concat(cmake_prefixes(ctx), ";"),
         CMAKE_PROJECT_INCLUDE = shim,
-        CMAKE_EXPORT_NO_PACKAGE_REGISTRY = "ON",
-        CMAKE_FIND_USE_PACKAGE_REGISTRY = "OFF",
-        CMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY = "OFF",
-        CMAKE_DISABLE_FIND_PACKAGE_Git = "ON",
-        GIT_EXECUTABLE = "",
-        PKG_CONFIG_EXECUTABLE = util.join(ctx.store.bin, "gcpkg-pkg-config"),
-        -- CMAKE_CXX_COMPILER_FORCED skips CMakeTestCXXCompiler, which is where
-        -- CMake normally computes CMAKE_SIZEOF_VOID_P.  Without it upstream
-        -- silently skips add_subdirectory(benchmark).  8 is the true value
-        -- recorded by the getconf LONG_BIT probe in platform-facts.txt.
-        CMAKE_SIZEOF_VOID_P = "8",
         Python3_EXECUTABLE = source_python,
         cxxopts_DIR = util.join(cx, "lib", "cmake", "cxxopts"),
         benchmark_DIR = util.join(bm, "lib", "cmake", "benchmark"),
@@ -157,17 +142,15 @@ return recipe.cmake {
         assert(fs.isfile(data_cmake(ctx)),
                "gcpkg: simdjson: source-built simdjson-data CMakeLists missing at " .. dep_root)
 
-        -- CMAKE_PROJECT_INCLUDE shim: chain-load the framework's no-probe
-        -- include, restore the true 64-bit pointer size, and provide the two
-        -- CMake targets upstream would otherwise fetch via file(DOWNLOAD).
-        -- These are the REAL installed CONFIG packages of source-built ports,
-        -- not handwritten CONFIG files.
-        local noTry = util.join(ctx.build_dir, "gcpkg-no-try-compile.cmake")
+        -- Port project include: provide the CMake targets upstream would
+        -- otherwise fetch via file(DOWNLOAD).  These are the REAL installed
+        -- CONFIG packages of source-built ports, not handwritten CONFIG files.
+        -- The framework composes this file with its own no-probe include and
+        -- supplies the ABI facts (CMAKE_SIZEOF_VOID_P, library architecture),
+        -- so neither is repeated here.
         local shim = util.join(ctx.build_dir, "simdjson-deps.cmake")
         fs.write(shim,
-            "# gcpkg simdjson: dependency shim, no downloads, no source patch\n" ..
-            'include("' .. noTry .. '")\n' ..
-            "set(CMAKE_SIZEOF_VOID_P 8)\n" ..
+            "# gcpkg simdjson: dependency wiring only, no downloads, no source patch\n" ..
             [==[
 find_package(cxxopts 3.2.0 CONFIG REQUIRED)
 if(NOT TARGET cxxopts)
@@ -354,12 +337,19 @@ printf 'no_homemade_config=1\ndeveloper_mode=ON\noffline=ON\n' >> "$out"
             CMAKE_FIND_USE_PACKAGE_REGISTRY = "OFF",
             CMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY = "OFF",
             CMAKE_EXPORT_NO_PACKAGE_REGISTRY = "ON",
-            CMAKE_PROJECT_INCLUDE = shim,
+            CMAKE_PROJECT_INCLUDE = "CHAIN",
         }) do
             local got = cache_value(cache, k)
+            if want == "CHAIN" then
+                -- the framework composes <build>/gcpkg-project-include.cmake out
+                -- of its no-probe shim plus this port's dependency shim
+                assert(got:find("gcpkg%-project%-include%.cmake$") ~= nil,
+                       "gcpkg: simdjson: CMAKE_PROJECT_INCLUDE is not the framework chain: " .. tostring(got))
+            else
             assert(got == want,
                    "gcpkg: simdjson: CMakeCache " .. k .. " = '" .. got ..
                    "', expected '" .. want .. "'")
+            end
         end
         assert(cache_value(cache, "Python3_EXECUTABLE"):find("python-3.12.8", 1, true),
                "gcpkg: simdjson: singleheader did not use source-built python")
@@ -369,10 +359,18 @@ printf 'no_homemade_config=1\ndeveloper_mode=ON\noffline=ON\n' >> "$out"
                "gcpkg: simdjson: benchmarks did not use source-built benchmark CONFIG")
         assert(fs.isfile(shim), "gcpkg: simdjson: dependency shim missing")
         local shim_text = assert(fs.read(shim), "gcpkg: simdjson: cannot read shim")
-        assert(shim_text:find("include(", 1, true) and
-               shim_text:find("find_package(cxxopts 3.2.0 CONFIG REQUIRED)", 1, true) and
+        assert(shim_text:find("find_package(cxxopts 3.2.0 CONFIG REQUIRED)", 1, true) and
                shim_text:find("find_package(benchmark 1.9.1 CONFIG REQUIRED)", 1, true),
-               "gcpkg: simdjson: shim does not chain no-probe + source-built CONFIGs")
+               "gcpkg: simdjson: dependency shim does not wire the source-built CONFIGs")
+        -- the framework composes the no-probe include with this shim, so the
+        -- chain file (not the port shim) is what CMake is pointed at
+        local chain = assert(cache_value(cache, "CMAKE_PROJECT_INCLUDE"))
+        assert(fs.isfile(chain),
+               "gcpkg: simdjson: framework project-include chain missing")
+        local chain_text = assert(fs.read(chain), "gcpkg: simdjson: cannot read chain")
+        assert(chain_text:find("gcpkg-no-try-compile.cmake", 1, true) and
+               chain_text:find("simdjson-deps.cmake", 1, true),
+               "gcpkg: simdjson: chain is not no-probe + dependency shim")
         assert(fs.isfile(data_cmake(ctx)),
                "gcpkg: simdjson: source-built simdjson-data CMake tree missing")
         -- proven from the runtime evidence (CMake's own download messages) rather
@@ -637,27 +635,24 @@ int main() {
   std::string_view value;
   error = doc["gcpkg"].get(value);
   if (error || value != "ok") return 2;
+  printf("gcpkg simdjson ok\n");
   printf("gcpkg simdjson %s ok: %s\n", XSTR(CONSUMER_KIND), SIMDJSON_VERSION);
   return 0;
 }
 ]==]
-        local noTry = util.join(ctx.build_dir, "gcpkg-no-try-compile.cmake")
         local function cmake_consumer(kind, cmake_text, defines)
             local dir = util.join(vdir, "consumers", kind)
             fs.mkdirs(dir)
             fs.write(util.join(dir, "CMakeLists.txt"), cmake_text)
             fs.write(util.join(dir, "consumer.cpp"), consumer_cpp)
             local bdir = util.join(dir, "build")
+            -- Only what the consumer project actually needs: the language
+            -- level and where the packages it finds live.  Compiler, policy,
+            -- registry isolation and pkg-config are the framework's.
             local cdefines = {
-                CMAKE_CXX_COMPILER = ctx.compiler.wrapper_cxx,
                 CMAKE_CXX_STANDARD = "17",
                 CMAKE_CXX_EXTENSIONS = "OFF",
-                CMAKE_MAKE_PROGRAM = "/usr/bin/make",
                 CMAKE_PREFIX_PATH = table.concat(cmake_prefixes(ctx), ";"),
-                CMAKE_FIND_USE_PACKAGE_REGISTRY = "OFF",
-                CMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY = "OFF",
-                CMAKE_EXPORT_NO_PACKAGE_REGISTRY = "ON",
-                PKG_CONFIG_EXECUTABLE = wrapper,
             }
             for _, a in ipairs(defines or {}) do
                 local k, v = tostring(a):match("^%-D([^=]+)=(.*)$")
@@ -665,20 +660,12 @@ int main() {
                           tostring(a))
                 cdefines[k] = v
             end
-            -- A consumer build directory is fresh, so it needs the same
-            -- compiler-probe policy as the port build.  That policy is the
-            -- framework's (no-probe project include + compiler-works cache facts),
-            -- so the configure goes through the framework helper instead of the
-            -- port re-declaring framework-owned flags.
-            cmake.configure {
+            cmake.driver {
                 src = dir, build_dir = bdir,
                 prefix = util.join(dir, "install"),
-                defines = cdefines,
-                env = tenv, log = ctx.log,
+                jobs = 4, defines = cdefines,
+                exec = ctx.exec, env = tenv, log = ctx.log,
             }
-            assert(ctx.exec({ "cmake", "--build", bdir, "--parallel", "4" },
-                            { cwd = dir, env = tenv, log = ctx.log }) == 0,
-                   "gcpkg: simdjson: " .. kind .. " consumer build failed")
             local out = util.join(dir, "run.out")
             local rcf = util.join(dir, "run.rc")
             local rc, text = run_capture("'" .. util.join(bdir, "consumer") .. "'",
@@ -744,6 +731,7 @@ int main() {
   simdjson::dom::parser parser;
   auto doc = parser.parse(R"({"gcpkg":"ok"})"_padded);
   if (doc.error()) return 1;
+  printf("gcpkg simdjson ok\n");
   printf("gcpkg simdjson %s ok: %s\n", XSTR(SANITY_KIND), SIMDJSON_VERSION);
   return 0;
 }

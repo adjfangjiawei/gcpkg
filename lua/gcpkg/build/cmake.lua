@@ -438,8 +438,28 @@ endfunction()
     local cmd = { "cmake", "-S", o.src, "-B", build,
                   "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
                   "-DCMAKE_INSTALL_PREFIX=" .. (o.prefix or util.join(build, "install")) }
+    -- A port may carry its own project include (dependency wiring: a real
+    -- find_package() for a source-built port, or a target upstream would
+    -- otherwise fetch).  The framework COMPOSES it instead of letting the port
+    -- chain-load the no-probe shim itself: BEFORE gets the no-probe shim alone
+    -- (it must run before project() and before any find_package), INCLUDE gets
+    -- no-probe followed by the port's file.
+    local portInclude = defines.CMAKE_PROJECT_INCLUDE
+    if portInclude ~= nil and tostring(portInclude) ~= "" and
+       tostring(portInclude) ~= noTry then
+        local chain = util.join(build, "gcpkg-project-include.cmake")
+        local lines = {
+            'include("' .. noTry .. '")',
+            'include("' .. tostring(portInclude) .. '")',
+            "",
+        }
+        fs.write(chain, table.concat(lines, "\n"))
+        defines.CMAKE_PROJECT_INCLUDE = chain
+    end
     if disableTry then
-        cmd[#cmd + 1] = "-DCMAKE_PROJECT_INCLUDE=" .. noTry
+        local includeChain = defines.CMAKE_PROJECT_INCLUDE
+        cmd[#cmd + 1] = "-DCMAKE_PROJECT_INCLUDE=" ..
+                        tostring(includeChain or noTry)
         cmd[#cmd + 1] = "-DCMAKE_PROJECT_INCLUDE_BEFORE=" .. noTry
         -- CMake's own compiler test also uses try_compile.  FORCED makes
         -- CMakeTestCCompiler return immediately instead of launching another
