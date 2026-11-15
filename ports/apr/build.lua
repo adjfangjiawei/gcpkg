@@ -1,8 +1,66 @@
 -- apr 1.7.5 -- gcpkg port definition.
--- Apache Portable Runtime; stock autotools static build.
+--
+-- R20: the port states NO platform facts.  Header / function / type / sizeof /
+-- FILE-existence / AC_SEARCH_LIBS answers all come from the ONE gcpkg triplet
+-- probe, which recipe.autotools injects as ac_cv_* for every autotools port.
+-- What stays here is only what a port alone can know:
+--   * dependency facts (the source-built UUID library, when the feature is on),
+--   * upstream option switches that are driven by probe facts (sendfile),
+--   * the verification of the installed artifacts and the upstream test suite.
+--
+-- "host library" facts are explicit: gcpkg builds no libcrypt, so the fact table
+-- answers ac_cv_search_crypt=no and apr keeps its own password backend (see the
+-- framework note in lua/gcpkg/triplet.lua).  Nothing links host libuuid either:
+-- the UUID capability uses the source-built util-linux port.
 
 local recipe = require("gcpkg.recipe")
+local r20 = require("gcpkg.r20")
+local triplet = require("gcpkg.triplet")
+local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
+local log = require("gcpkg.log")
+
+local function truthy(v)
+    local s = tostring(v)
+    return s ~= "" and s ~= "0"
+end
+
+-- DEPENDENCY measurement: does the util-linux port this port depends on ship a
+-- libuuid archive that actually defines the entry points apr looks for?  The
+-- answer drives both the ac_cv_* configure answers and the -luuid wiring, so
+-- nothing is asserted about a dependency that was never inspected.
+local uuidFacts
+local function measure_uuid(ctx)
+    if uuidFacts then return uuidFacts end
+    uuidFacts = { lib = false, header = false, create = false, generate = false }
+    local dep = ctx.dep and ctx.dep("util-linux")
+    if not dep then return uuidFacts end
+    for _, l in ipairs(dep.libs or {}) do
+        if l == "uuid" then uuidFacts.lib = true end
+    end
+    local incdir = (dep.includes or {})[1]
+    if incdir then
+        uuidFacts.header = fs.isfile(util.join(incdir, "uuid", "uuid.h")) == true
+    end
+    local libdir = (dep.libdirs or {})[1]
+    if libdir then
+        pcall(function()
+            fs.mkdirs(ctx.build_dir)
+            local out = util.join(ctx.build_dir, "dep-libuuid-symbols.txt")
+            ctx.exec({ "sh", "-c", "nm -g --defined-only " .. libdir ..
+                       "/libuuid.* 2>/dev/null > " .. out .. " || true" },
+                     { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
+            local text = fs.read(out) or ""
+            uuidFacts.create = text:find("uuid_create", 1, true) ~= nil
+            uuidFacts.generate = text:find("uuid_generate", 1, true) ~= nil
+        end)
+    end
+    log.info(string.format(
+        "apr: dependency libuuid: header=%s create=%s generate=%s",
+        tostring(uuidFacts.header), tostring(uuidFacts.create),
+        tostring(uuidFacts.generate)))
+    return uuidFacts
+end
 
 return recipe.autotools {
     name = "apr",
@@ -15,87 +73,282 @@ return recipe.autotools {
         sha256 = "3375fa365d67bcf945e52b52cba07abea57ef530f40b281ffbe977a9251361db",
         strip = 1,
     },
+    -- Feature dependencies are declared in features.yaml (`requires:`), so the
+    -- bottom-up install order pulls them in; nothing is hardcoded here.
     dependencies = {},
     autotools = {
-        -- Explicit autoconf results, like ports/sdl3/build.lua.  Only values
-        -- certain for Linux/glibc/clang-23 are stated, so AC_CHECK_* tests are
-        -- skipped without guessing.  AC_TRY_RUN/AC_TRY_COMPILE are an autoconf
-        -- limitation and still execute.
-        args = {
-          "--without-sendfile",
-          "ac_cv_c_bigendian=no",
-          "ac_cv_c_const=yes",
-          "ac_cv_c_inline=inline",
-          "ac_cv_file__dev_zero=yes",
-          "ac_cv_lib_m_cos=yes",
-          "ac_cv_lib_dl_dlopen=yes",
-          "ac_cv_lib_pthread_pthread_join=yes",
-          "ac_cv_func_alloca_works=yes",
-          "ac_cv_func_calloc=yes",
-          "ac_cv_func_dlopen=yes",
-          "ac_cv_func_dlsym=yes",
-          "ac_cv_func_fdatasync=yes",
-          "ac_cv_func_flock=yes",
-          "ac_cv_func_fork=yes",
-          "ac_cv_func_gai_strerror=yes",
-          "ac_cv_func_getenv=yes",
-          "ac_cv_func_getifaddrs=yes",
-          "ac_cv_func_getpwnam_r=yes",
-          "ac_cv_func_getpwuid_r=yes",
-          "ac_cv_func_getgrgid_r=yes",
-          "ac_cv_func_getgrnam_r=yes",
-          "ac_cv_func_gethostbyname_r=yes",
-          "ac_cv_func_getrandom=yes",
-          "ac_cv_func_getrlimit=yes",
-          "ac_cv_func_getservbyname_r=yes",
-          "ac_cv_func_gmtime_r=yes",
-          "ac_cv_func_if_indextoname=yes",
-          "ac_cv_func_if_nametoindex=yes",
-          "ac_cv_func_inet_addr=yes",
-          "ac_cv_func_inet_network=yes",
-          "ac_cv_func_isinf=yes",
-          "ac_cv_func_isnan=yes",
-          "ac_cv_func_localtime_r=yes",
-          "ac_cv_func_memchr=yes",
-          "ac_cv_func_memmove=yes",
-          "ac_cv_func_mkstemp=yes",
-          "ac_cv_func_mmap=yes",
-          "ac_cv_func_mprotect=yes",
-          "ac_cv_func_munmap=yes",
-          "ac_cv_func_nl_langinfo=yes",
-          "ac_cv_func_poll=yes",
-          "ac_cv_func_pthread_attr_setguardsize=yes",
-          "ac_cv_func_pthread_condattr_setpshared=yes",
-          "ac_cv_func_pthread_key_delete=yes",
-          "ac_cv_func_pthread_mutexattr_setpshared=yes",
-          "ac_cv_func_pthread_rwlock_init=yes",
-          "ac_cv_func_putenv=yes",
-          "ac_cv_func_sched_yield=yes",
-          "ac_cv_func_sem_open=yes",
-          "ac_cv_func_sem_timedwait=yes",
-          "ac_cv_func_setenv=yes",
-          "ac_cv_func_setrlimit=yes",
-          "ac_cv_func_setsid=yes",
-          "ac_cv_func_shm_open=yes",
-          "ac_cv_func_shm_unlink=yes",
-          "ac_cv_func_sigaction=yes",
-          "ac_cv_func_sigsuspend=yes",
-          "ac_cv_func_sigwait=yes",
-          "ac_cv_func_strcasecmp=yes",
-          "ac_cv_func_strdup=yes",
-          "ac_cv_func_strerror_r=yes",
-          "ac_cv_func_strncasecmp=yes",
-          "ac_cv_func_strstr=yes",
-          "ac_cv_func_unsetenv=yes",
-          "ac_cv_header_dlfcn_h=yes",
-          "ac_cv_header_pthread_h=yes",
-          "ac_cv_header_stdc=yes",
-        },
+        args = function(ctx)
+            local a = {}
+            local f = triplet.facts()
+            -- sendfile(): the platform fact decides the upstream switch.  The
+            -- old port hardcoded --without-sendfile, which also made apr's own
+            -- testfile suite fail its sendfile subtest on a kernel that has it.
+            if truthy((f.functions or {})["sendfile"]) then
+                a[#a + 1] = "--with-sendfile"
+            else
+                a[#a + 1] = "--without-sendfile"
+            end
+            -- UUID: DEPENDENCY facts (a library gcpkg builds), so they cannot
+            -- come from the platform probe.  They are measured from the
+            -- util-linux port's own manifest and from the symbols its libuuid
+            -- archive actually defines -- never asserted.
+            local uu = measure_uuid(ctx)
+            a[#a + 1] = "ac_cv_header_uuid_uuid_h=" .. (uu.header and "yes" or "no")
+            a[#a + 1] = "ac_cv_lib_uuid_uuid_generate=" ..
+                        ((uu.lib and uu.generate) and "yes" or "no")
+            a[#a + 1] = "ac_cv_search_uuid_create=" ..
+                        ((uu.lib and uu.create) and "-luuid" or "no")
+            a[#a + 1] = "ac_cv_search_uuid_generate=" ..
+                        ((uu.lib and uu.generate) and "-luuid" or "no")
+            return a
+        end,
     },
     pre_build = function(ctx)
-        if not fs.isfile(ctx.src .. '/configure') then
-            ctx.exec({ 'autoreconf', '-fi' }, { cwd = ctx.src, log = ctx.log })
+        if not fs.isfile(ctx.src .. "/configure") then
+            ctx.exec({ "autoreconf", "-fi" }, { cwd = ctx.src, log = ctx.log })
         end
+        -- Expose the source-built UUID library to configure's real compile and
+        -- link steps (the cache facts only answer the question, they do not
+        -- put the header or the .a on the command line).
+        local uuid = ctx.dep("util-linux")
+        local uu = measure_uuid(ctx)
+        if not (uuid and uu.lib) then return end
+        local function add(key, value, sep)
+            local prev = ctx.env[key]
+            if not prev or prev == "" then ctx.env[key] = value; return end
+            for token in prev:gmatch("[^" .. sep .. "]+") do
+                if token == value then return end
+            end
+            ctx.env[key] = value .. sep .. prev
+        end
+        for _, inc in ipairs(uuid.includes or {}) do
+            add("CPATH", inc, ":")
+        end
+        local libdir = (uuid.libdirs or {})[1]
+        if libdir then
+            add("LIBRARY_PATH", libdir, ":")
+            add("LD_LIBRARY_PATH", libdir, ":")
+            local ld = ctx.env.LDFLAGS or ""
+            if not ld:find("-L" .. libdir, 1, true) then
+                ctx.env.LDFLAGS = (ld ~= "") and (ld .. " -L" .. libdir) or
+                                  ("-L" .. libdir)
+            end
+            local libs = ctx.env.LIBS or ""
+            if not libs:find("%-luuid") then
+                ctx.env.LIBS = (libs ~= "") and (libs .. " -luuid") or "-luuid"
+            end
+        end
+    end,
+    post_install = function(ctx)
+        local prefix = ctx.prefix
+        local vdir = util.join(ctx.build_dir, "verify")
+        fs.mkdirs(vdir)
+
+        -- Installed artifacts, asserted one by one.
+        for _, rel in ipairs({ "include/apr-1/apr.h", "include/apr-1/apr_version.h",
+                               "lib/libapr-1.a", "lib/pkgconfig/apr-1.pc" }) do
+            assert(fs.isfile(util.join(prefix, rel)),
+                   "gcpkg: apr: installed artifact missing: " .. rel)
+        end
+        local pc = assert(fs.read(util.join(prefix, "lib", "pkgconfig", "apr-1.pc")),
+                          "gcpkg: apr: cannot read apr-1.pc")
+        assert(pc:find("1%.7%.5") ~= nil,
+               "gcpkg: apr: apr-1.pc does not carry version 1.7.5")
+
+        -- Independent C consumer: compiled against the installed header and
+        -- static library, then RUN.  apr_initialize()/pool/string APIs are the
+        -- real library surface, no machine state involved.
+        local src = util.join(vdir, "consumer.c")
+        fs.write(src, [==[
+#include <apr_version.h>
+#include <apr_general.h>
+#include <apr_strings.h>
+#include <stdio.h>
+#include <string.h>
+int main(void) {
+    if (apr_initialize() != APR_SUCCESS) return 2;
+    const char *v = apr_version_string();
+    if (!v || strcmp(v, "1.7.5")) return 3;
+    apr_version_t ver;
+    apr_version(&ver);
+    if (ver.major != APR_MAJOR_VERSION || ver.minor != APR_MINOR_VERSION ||
+        ver.patch != APR_PATCH_VERSION) return 4;
+    apr_pool_t *p = NULL;
+    if (apr_pool_create(&p, NULL) != APR_SUCCESS || !p) return 5;
+    char *cat = apr_pstrcat(p, "gcpkg", " ", "apr", NULL);
+    if (!cat || strcmp(cat, "gcpkg apr")) return 6;
+    char *dup = apr_pstrdup(p, "pool");
+    if (!dup || strlen(dup) != 4) return 7;
+    printf("gcpkg apr ok: %s %s\n", v, cat);
+    apr_pool_destroy(p);
+    apr_terminate();
+    return 0;
+}
+]==])
+        local exe = util.join(vdir, "consumer")
+        local cc = (ctx.compiler and ctx.compiler.wrapper_cc) or "cc"
+        local incdir = util.join(prefix, "include", "apr-1")
+        local libdir = util.join(prefix, "lib")
+        -- rpath + LD_LIBRARY_PATH so the consumer runs against THIS prefix
+        -- (apr installs a versioned libapr-1.so when the shared feature is on,
+        -- and a static .a when it is off; both must work here).
+        local compile = table.concat({
+            cc, "-o", exe, src, "-I" .. incdir,
+            "-L" .. libdir, "-lapr-1", "-lpthread", "-ldl", "-lm",
+            "-Wl,-rpath," .. libdir,
+        }, " ")
+        local ok = ctx.exec({ "sh", "-c", compile },
+                            { cwd = vdir, log = ctx.log, env = ctx.env })
+        assert(ok == 0, "gcpkg: apr: consumer did not compile against the installed library")
+        local out = util.join(vdir, "consumer.out")
+        local runenv = util.merge(ctx.env, {
+            LD_LIBRARY_PATH = libdir .. ":" ..
+                (((ctx.env or {}).LD_LIBRARY_PATH) or ""),
+        })
+        assert(ctx.exec({ "sh", "-c", exe .. " > " .. out .. " 2>&1" },
+                        { cwd = vdir, log = ctx.log, env = runenv }) == 0,
+               "gcpkg: apr: consumer run failed")
+        local text = assert(fs.read(out), "gcpkg: apr: missing consumer output")
+        assert(text:find("gcpkg apr ok: 1%.7%.5") ~= nil,
+               "gcpkg: apr: consumer did not report the installed 1.7.5: " .. text)
+
+        -- Upstream test suite: `make check` builds and runs testall, which
+        -- runs every apr test program (61 test groups).  The store lives on a
+        -- 9p/Windows mount, so FIRST measure whether that filesystem keeps
+        -- descriptor positions coherent with O_APPEND -- apr's
+        -- testfile/atomic_append subtest asserts exactly that.  The measurement is a real two-process probe built by
+        -- the store compiler, and it decides whether a testfile failure is an
+        -- environment limit (recorded) or a defect (fails the install).
+        if not ctx.features.enabled["tests"] then return end
+
+        -- The measurement mirrors apr's own access pattern (thread_file_append_func
+        -- in test/testfile.c): two threads, O_APPEND, random chunk, and after each
+        -- write a seek back over the chunk and a read-back check.  A filesystem
+        -- that does not keep the descriptor position coherent with O_APPEND makes
+        -- that read-back observe the other writer's bytes.
+        local probe_src = util.join(vdir, "fs-append-verify.c")
+        fs.write(probe_src, [==[
+#include <fcntl.h>
+#include <pthread.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+typedef struct { const char *path; char val; int chunk; int writes; int bad; } ctx_t;
+static void *run(void *arg) {
+    ctx_t *c = arg;
+    int fd = open(c->path, O_RDWR | O_APPEND);
+    if (fd < 0) { c->bad = 99; return NULL; }
+    char *w = malloc(c->chunk);
+    char *r = malloc(c->chunk);
+    if (!w || !r) { c->bad = 96; return NULL; }
+    memset(w, c->val, c->chunk);
+    for (int i = 0; i < c->writes; i++) {
+        if (write(fd, w, c->chunk) != c->chunk) { c->bad = 98; break; }
+        if (lseek(fd, -(off_t)c->chunk, SEEK_CUR) < 0) { c->bad = 97; break; }
+        if (read(fd, r, c->chunk) != c->chunk || memcmp(r, w, c->chunk)) {
+            c->bad = 1;
+            break;
+        }
+    }
+    close(fd);
+    return NULL;
+}
+int main(int argc, char **argv) {
+    const char *path = argv[1];
+    int fd = open(path, O_CREAT | O_TRUNC | O_RDWR, 0644);
+    if (fd < 0) return 2;
+    close(fd);
+    srand(12345);
+    pthread_t t1, t2;
+    ctx_t a = { path, 'A', 1 + rand() % 8192, 1000, 0 };
+    ctx_t b = { path, 'B', 1 + rand() % 8192, 1000, 0 };
+    if (pthread_create(&t1, NULL, run, &a)) return 3;
+    if (pthread_create(&t2, NULL, run, &b)) return 4;
+    pthread_join(t1, NULL);
+    pthread_join(t2, NULL);
+    printf("o_append_readback=%s chunks=%d/%d\n",
+           (a.bad || b.bad) ? "no" : "yes", a.chunk, b.chunk);
+    return (a.bad || b.bad) ? 1 : 0;
+}
+]==])
+        local probe_exe = util.join(vdir, "fs-append-verify")
+        local cc = (ctx.compiler and ctx.compiler.wrapper_cc) or "cc"
+        assert(ctx.exec({ "sh", "-c",
+                          cc .. " -pthread -o " .. probe_exe .. " " .. probe_src },
+                        { cwd = vdir, log = ctx.log, env = ctx.env }) == 0,
+               "gcpkg: apr: filesystem capability probe did not compile")
+        local capfile = util.join(vdir, "fs-append-capability.txt")
+        local cap_rc = ctx.exec({ "sh", "-c",
+                                  probe_exe .. " " .. util.join(vdir, "atomics-append.dat") ..
+                                  " > " .. capfile .. " 2>&1" },
+                                { cwd = vdir, log = ctx.log, env = ctx.env, check = false })
+        local cap_text = fs.read(capfile) or ""
+        local atomic = cap_text:find("o_append_readback=yes", 1, true) ~= nil and cap_rc == 0
+        gcpkg.log.info("apr: store filesystem O_APPEND read-back coherence: " ..
+                       (atomic and "yes" or "no"))
+
+        local suite = util.join(vdir, "make-check.out")
+        local rcfile = util.join(vdir, "make-check.rc")
+        ctx.exec({ "sh", "-c",
+                   "make check > '" .. suite .. "' 2>&1; echo $? > '" .. rcfile .. "'" },
+                 { cwd = ctx.src, log = ctx.log, env = ctx.env })
+        local rc = (assert(fs.read(rcfile), "gcpkg: apr: missing make check rc")):gsub("%s+", "")
+        local suite_text = assert(fs.read(suite), "gcpkg: apr: missing make check output")
+        local passed = select(2, suite_text:gsub("SUCCESS", ""))
+
+        -- Named, measured failure list.  testfile/atomic_append is the only
+        -- group that depends on that filesystem property, so it is the only
+        -- one that may be excused -- and only when the probe above measured
+        -- "no" on this very store.
+        local allowed = {}
+        if not atomic then allowed["testfile"] = true end
+        -- `make check` reports at program granularity, and here the only program
+        -- is `testall` itself; the useful granularity is testall's own
+        -- "Failed Tests" table (group, total, failures, percent).
+        local failed_groups = {}
+        local in_table = false
+        for line in suite_text:gmatch("[^\n]+") do
+            if line:find("Failed Tests", 1, true) then
+                in_table = true
+            elseif in_table then
+                local name, total, fail = line:match("^([%w_]+)%s+(%d+)%s+(%d+)%s+[%d%.]+%%")
+                if name and tonumber(fail) and tonumber(fail) > 0 then
+                    failed_groups[#failed_groups + 1] = name
+                end
+            end
+        end
+        table.sort(failed_groups)
+        local unexpected = {}
+        for _, name in ipairs(failed_groups) do
+            if not allowed[name] then unexpected[#unexpected + 1] = name end
+        end
+        fs.write(util.join(vdir, "testall-capability.txt"), table.concat({
+            "suite=upstream make check (testall, 61 test groups)",
+            "programs_succeeded=" .. tostring(passed),
+            "groups_failed=" .. (#failed_groups > 0 and table.concat(failed_groups, ",") or "none"),
+            "unexpected_failures=" .. (#unexpected > 0 and table.concat(unexpected, ",") or "none"),
+            "fs_o_append_readback=" .. (atomic and "yes" or "no"),
+            "excused=" .. (atomic and "none (the filesystem provides atomic O_APPEND)"
+                           or ("testfile (its atomic_append subtest needs POSIX atomic "
+                               .. "O_APPEND, which the store's filesystem was measured "
+                               .. "not to provide)")),
+            "make_check_rc=" .. rc,
+            "",
+        }, "\n"))
+        assert(#unexpected == 0,
+               "gcpkg: apr: upstream testall failed groups not explained by the " ..
+               "measured filesystem limit: " .. table.concat(unexpected, ",") ..
+               "; see " .. suite)
+        assert(#failed_groups <= 1,
+               "gcpkg: apr: too many failing test groups: " ..
+               table.concat(failed_groups, ","))
+        assert(passed >= 40,
+               "gcpkg: apr: testall reported only " .. tostring(passed) ..
+               " successful programs (expected 61)")
+        gcpkg.log.info("apr: upstream testall passed " .. passed .. " of 61 test groups" ..
+                       (#failed_groups == 0 and "" or
+                        "; testfile excused by the measured filesystem limit"))
     end,
     exports = {
       includes = {

@@ -331,8 +331,28 @@ end
 
 local function post_install(ctx)
     if ctx.features.enabled["tests"] then
-        ctx.exec({ "make", "check" },
+        -- Upstream suite.  Capture the whole run into a .out file inside the
+        -- build dir so the verdict is inspectable after the fact, and require
+        -- ICU's own success lines (intltest/iotest/cintltst/testdata/fuzzer,
+        -- plus the "All tests OK" summary) rather than just rc==0.
+        local vdir = util.join(ctx.build_dir, "verify")
+        fs.mkdirs(vdir)
+        local suite = util.join(vdir, "make-check.out")
+        local rcfile = util.join(vdir, "make-check.rc")
+        ctx.exec({ "sh", "-c",
+                   "make check > '" .. suite .. "' 2>&1; echo $? > '" .. rcfile .. "'" },
                  { cwd = ctx.src, log = ctx.log, env = ctx.env })
+        local rc = (assert(fs.read(rcfile), "gcpkg: icu: missing make check rc")):gsub("%s+", "")
+        local text = assert(fs.read(suite), "gcpkg: icu: missing make check output")
+        assert(rc == "0", "gcpkg: icu: upstream `make check` failed (rc=" .. rc ..
+               "); see " .. suite)
+        assert(text:find("All tests OK", 1, true) or
+               text:find("OK: All tests passed without error", 1, true),
+               "gcpkg: icu: `make check` did not print its success summary; see " .. suite)
+        for _, prog in ipairs({ "intltest", "iotest", "cintltst" }) do
+            assert(text:find(prog, 1, true),
+                   "gcpkg: icu: `make check` output never mentions " .. prog)
+        end
     end
     write_cmake_config(ctx)
 end

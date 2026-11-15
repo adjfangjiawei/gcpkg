@@ -97,6 +97,22 @@ local FUNCTIONS = {
     "lround", "trunc", "modf", "strtod",
     -- locale-aware number handling (jsoncpp's check_cxx_symbol_exists)
     "localeconv", "strcoll", "strxfrm",
+    -- POSIX/glibc surface that apr, APR-util consumers and other autotools
+    -- libraries ask about with AC_CHECK_FUNCS.  Same channel, same probe:
+    -- dlsym(RTLD_DEFAULT) after linking the probe with -ldl -lm -lpthread.
+    "gai_strerror", "getgrgid_r", "getgrnam_r", "gethostbyname_r",
+    "getifaddrs", "getpwnam_r", "getpwuid_r", "getservbyname_r", "gmtime_r",
+    "if_indextoname", "if_nametoindex", "inet_addr", "inet_network",
+    "mkstemp", "pthread_attr_setguardsize", "pthread_condattr_setpshared",
+    "pthread_key_delete", "pthread_mutexattr_setpshared",
+    "pthread_rwlock_init", "putenv", "sem_open", "sem_timedwait", "setsid",
+    "shm_open", "shm_unlink", "sigsuspend", "sigwait",
+    "cos",
+    -- AC_SEARCH_LIBS surface apr asks about.  crypt is deliberately in the
+    -- list: glibc's libcrypt is a separate library (libxcrypt) that gcpkg does
+    -- not build, so the probe reports it as NOT reachable from the default
+    -- link line and the fact table answers "no" instead of linking the host's.
+    "gethostname", "getnameinfo", "hstrerror", "crypt",
 }
 
 -- Struct members upstreams ask for with check_struct_has_member().  The probe is
@@ -283,6 +299,23 @@ int main(void) {
   for (i = 0; gcpkg_funcs[i]; i++)
     printf("func:%s=%d\n", gcpkg_funcs[i],
            dlsym(RTLD_DEFAULT, gcpkg_funcs[i]) != NULL ? 1 : 0);
+  /* AC_FUNC_ALLOCA: alloca is a compiler builtin on clang/gcc, so dlsym()
+     cannot see it.  This is a compiler fact and the probe has the compiler. */
+#if defined(__has_builtin)
+#if __has_builtin(__builtin_alloca)
+  printf("func:alloca_works=1\n");
+#else
+  printf("func:alloca_works=0\n");
+#endif
+#elif defined(__GNUC__) || defined(_MSC_VER)
+  printf("func:alloca_works=1\n");
+#else
+  printf("func:alloca_works=0\n");
+#endif
+  /* AC_CHECK_FILE("..."): existence is a fact about the target the probe is
+     running on, not a decision a library port gets to make. */
+  printf("file:/dev/zero=%d\n", access("/dev/zero", R_OK) == 0 ? 1 : 0);
+  printf("file:/dev/null=%d\n", access("/dev/null", R_OK) == 0 ? 1 : 0);
 #ifdef FIEMAP_EXTENT_SHARED
   printf("defined:FIEMAP_EXTENT_SHARED_linux_fiemap_h=1\n");
 #else
@@ -515,7 +548,7 @@ end
 
 local function parseProbe(text)
     local f = { sizes = {}, headers = {}, functions = {}, defined = {},
-                members = {} }
+                members = {}, files = {} }
     for line in tostring(text):gmatch("[^\n]+") do
         local k, v = line:match("^([^=]+)=(.*)$")
         if k then
@@ -534,6 +567,8 @@ local function parseProbe(text)
                 f.members[k:sub(8)] = tonumber(v) or 0
             elseif k:sub(1, 8) == "defined:" then
                 f.defined[k:sub(9)] = tonumber(v) or 0
+            elseif k:sub(1, 5) == "file:" then
+                f.files[k:sub(6)] = tonumber(v) or 0
             end
         end
     end
@@ -575,6 +610,14 @@ local function yesno(v)
         return "no"
     end
     return "yes"
+end
+
+-- Fact truthiness at file scope: `yes`, `1`, any non-empty non-zero scalar.
+-- (autotools_args and friends build tables outside the closure that used to
+-- define a local `truthy`.)
+local function factTrue(v)
+    local s = scalar(v)
+    return s ~= "" and s ~= "0"
 end
 
 local function writeFacts(name, f)
@@ -619,6 +662,13 @@ local function writeFacts(name, f)
     table.sort(names)
     for _, n in ipairs(names) do
         l[#l + 1] = "  " .. n .. ": " .. scalar(f.functions[n])
+    end
+    l[#l + 1] = "files:"
+    names = {}
+    for n in pairs(f.files or {}) do names[#names + 1] = n end
+    table.sort(names)
+    for _, n in ipairs(names) do
+        l[#l + 1] = "  " .. n .. ": " .. scalar(f.files[n])
     end
     l[#l + 1] = "defined:"
     names = {}
@@ -798,6 +848,29 @@ function M.autotools_args(opts)
     for n, v in pairs(f.functions or {}) do
         a[#a + 1] = "ac_cv_func_" .. ackey(n) .. "=" .. yesno(v)
     end
+    -- AC_CHECK_FILE("/dev/zero") -> ac_cv_file__dev_zero
+    for n, v in pairs(f.files or {}) do
+        a[#a + 1] = "ac_cv_file_" .. ackey(n) .. "=" .. yesno(v)
+    end
+    -- AC_SEARCH_LIBS("func", [libs...]) -> ac_cv_search_<func>.  The answer is
+    -- the link line the platform needs, and only the probe can say it: the
+    -- probe is linked with -ldl -lm -lpthread and resolves symbols through
+    -- dlsym(RTLD_DEFAULT), so "found" means "already on gcpkg's default line".
+    -- Anything else is "no": a host library that gcpkg never built must never
+    -- be linked just because configure found it.  dlsym keeps its explicit
+    -- -ldl answer above.
+    local LIBM = { cos = 1, sin = 1, tan = 1, sqrt = 1, pow = 1, log = 1,
+                   log10 = 1, exp = 1, fmod = 1, ldexp = 1, floor = 1,
+                   ceil = 1, round = 1, trunc = 1, hypot = 1, atan = 1 }
+    for n, v in pairs(f.functions or {}) do
+        if n ~= "dlsym" then
+            local answer = "no"
+            if factTrue(v) then
+                answer = LIBM[n] and "-lm" or "none required"
+            end
+            a[#a + 1] = "ac_cv_search_" .. ackey(n) .. "=" .. answer
+        end
+    end
     for n, v in pairs(f.defined or {}) do
         local yn = yesno(v)
         a[#a + 1] = "ac_cv_defined_" .. acname(n) .. "=" .. yn
@@ -870,7 +943,11 @@ function M.autotools_args(opts)
     end
     for _, x in ipairs({ { "pthread", "pthread_join" },
                          { "rt", "clock_gettime" },
-                         { "dl", "dlopen" } }) do
+                         { "dl", "dlopen" },
+                         -- -lm: libm is part of glibc's runtime surface, and
+                         -- apr asks AC_CHECK_LIB(m, cos) before deciding
+                         -- whether to add -lm to APR_ADDTO(LIBS).
+                         { "m", "cos" } }) do
         if truthy((f.functions or {})[x[2]]) then
             a[#a + 1] = "ac_cv_lib_" .. x[1] .. "_" .. x[2] .. "=yes"
         end

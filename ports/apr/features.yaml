@@ -1,12 +1,30 @@
 schema: 1
 port: apr
 
-# Apache Portable Runtime; stock autotools static build.
+# R20: every capability this triplet supports is ON by default, and each one
+# carries its positive name plus a no-* twin.  `requires` is the dependency
+# gate: turning a feature off removes BOTH its build switch and its
+# source-built dependency from the bottom-up install order.
 features:
+  tests:
+    default: true
+    description: Run the upstream `make check` suite (testall) as install evidence
+    args: []
   no-tests:
     default: false
     description: Skip the upstream test suite
     args: []
+    conflicts: ["tests"]
+  uuid:
+    default: true
+    description: OS UUID support from the source-built util-linux libuuid (never host libuuid)
+    requires: ["util-linux"]
+    args: []
+  no-uuid:
+    default: false
+    description: Build apr's own UUID backend instead of the source-built libuuid
+    args: []
+    conflicts: ["uuid"]
   static:
     default: true
     description: Build static libraries
