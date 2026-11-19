@@ -113,6 +113,7 @@ local FUNCTIONS = {
     -- not build, so the probe reports it as NOT reachable from the default
     -- link line and the fact table answers "no" instead of linking the host's.
     "gethostname", "getnameinfo", "hstrerror", "crypt",
+    "fseeko", "symlink", "readlink", "getrandom", "arc4random_buf",
 }
 
 -- Struct members upstreams ask for with check_struct_has_member().  The probe is
@@ -242,6 +243,13 @@ local PROLOG = [==[
 #endif
 #if __has_include(<sys/resource.h>)
 #include <sys/resource.h>
+#endif
+#if __has_include(<dirent.h>)
+#include <dirent.h>
+#define GCPKG_HAS_DIR 1
+#elif __has_include(<sys/dirent.h>)
+#include <sys/dirent.h>
+#define GCPKG_HAS_DIR 1
 #endif
 #endif
 #define GCPKG_STR2(x) #x
@@ -462,6 +470,15 @@ function M.probe_source()
             out[#out + 1] = string.format(TYPE_TMPL, t, t)
         end
     end
+    out[#out + 1] = [==[
+#ifdef GCPKG_HAS_DIR
+  printf("type:DIR*=%zu\n", sizeof(DIR *));
+  printf("type:DIR *=%zu\n", sizeof(DIR *));
+#endif
+#if defined(__GLIBC__) && defined(__USE_LARGEFILE64)
+  printf("type:off64_t=%zu\n", sizeof(off64_t));
+#endif
+]==]
     out[#out + 1] = "  return 0;\n}\n"
     return table.concat(out, "\n")
 end
