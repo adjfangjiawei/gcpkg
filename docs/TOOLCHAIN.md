@@ -85,7 +85,7 @@ gcpkg build apps/demo \
 发生的事：
 
 1. `--target` / `--triple` 解析 arch、system、CPU family；`--sysroot` 校验目录存在。
-2. `toolchain.env()` 下发 `--target=...`、`--sysroot=...` 到 `CFLAGS/CXXFLAGS/LDFLAGS` 与 `GCPKG_COMPILER_FLAGS`；`gcpkg-intercept` 把这些 flags 插入真实编译器 argv（并去重），因此拦截 JSONL、manifest compdb、项目 `compile_commands.json` 与 clangd 都保留目标信息。
+2. `toolchain.env()` 下发 `--target=...`、`--sysroot=...` 到 `CFLAGS/CXXFLAGS/LDFLAGS` 与 `GCPKG_COMPILER_FLAGS`；`gcpkg-intercept` 把这些 flags 插入真实编译器 argv（并去重），因此拦截 JSONL、manifest compdb、项目 `compile_commands.json` 与 clangd 都保留目标信息。平台事实探针必须能在宿主机运行；设置 `GCPKG_TRIPLET_PROBE_CC/CXX` 指向宿主 Clang，目标编译器仍使用 `--cc/--cxx`。
 3. `GCPKG_CC_REAL/GCPKG_CXX_REAL` 指向实际 clang；`CC/CXX` 仍指向拦截 wrapper；手写 Makefile 的默认编译器也改成 clang。
 4. CMake adapter 生成 `-DCMAKE_TOOLCHAIN_FILE=<store>/toolchain-<triple>.cmake`，设置 `CMAKE_SYSTEM_NAME/PROCESSOR`、编译器、`*_COMPILER_TARGET`、`CMAKE_SYSROOT` 与 `CMAKE_FIND_ROOT_PATH`；端口/项目自带 toolchain 会 chain-load，不会丢掉依赖注入。在 gcpkg 构建环境里优先使用 `CC/CXX` 拦截 wrapper（`GCPKG_*_REAL` 指向真实 clang），使 CMake 编译器探测也进入 intercept JSONL；注入的 `gcpkg-toolchain.cmake` 只追加 sysroot 到 `CMAKE_FIND_ROOT_PATH`，不覆盖依赖 prefix 或 `*_FLAGS_INIT`。
 5. Meson adapter 生成 `--cross-file=<store>/meson-<triple>.ini`，含 `[binaries]`、`c_args/cpp_args`、`[host_machine]`；内层项目使用注入的 `gcpkg-cross.ini`。

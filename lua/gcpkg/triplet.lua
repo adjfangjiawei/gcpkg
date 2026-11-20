@@ -567,7 +567,8 @@ end
 
 local function probeCompiler(spec)
     local c = (type(spec.compiler) == "table" and spec.compiler.cc) or ""
-    return first(c, getenv("GCPKG_CC_REAL"), getenv("CC_REAL"), "cc")
+    return first(c, getenv("GCPKG_TRIPLET_PROBE_CC"), getenv("GCPKG_CC_REAL"),
+                 getenv("CC_REAL"), "cc")
 end
 
 local function probeEnv()
@@ -595,7 +596,8 @@ end
 
 local function probeCxxStandard(spec)
     local cxx = first((type(spec.compiler) == "table" and spec.compiler.cxx) or "",
-                      getenv("GCPKG_CXX_REAL"), getenv("CXX_REAL"), "c++")
+                      getenv("GCPKG_TRIPLET_PROBE_CXX"), getenv("GCPKG_CXX_REAL"),
+                      getenv("CXX_REAL"), "c++")
     local ok, out = pcall(function()
         return probeCapture({ cxx, "-dM", "-E", "-x", "c++", "/dev/null" }, {})
     end)

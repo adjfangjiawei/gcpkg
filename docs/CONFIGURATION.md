@@ -96,6 +96,7 @@ gcpkg install curl --no-proxy
 | `GCPKG_LLVM_HOME` / `LLVM_HOME` | LLVM/Clang 二进制根目录 |
 | `GCPKG_CC` / `GCPKG_CXX` | 显式编译器选择 |
 | `GCPKG_TARGET` / `GCPKG_TRIPLE` | 交叉目标三元组 |
+| `GCPKG_TRIPLET_PROBE_CC` / `GCPKG_TRIPLET_PROBE_CXX` | 交叉构建时用于可执行平台事实探针的宿主编译器；目标编译器仍由 `--cc` / `--cxx` 选择 |
 | `GCPKG_SYSROOT` | 目标 sysroot |
 | `GCPKG_CROSS_PREFIX` | 交叉 binutils 前缀（默认 `<target>-`） |
 | `GCPKG_COMPILER_FLAGS` | 拦截层注入真实编译器 argv 的 `--target` / `--sysroot` |

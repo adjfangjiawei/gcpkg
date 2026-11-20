@@ -78,6 +78,7 @@ function M.parse_target(triple)
     local parts = util.split(triple, "-")
     local arch = parts[1] or "unknown"
     local rest = table.concat(parts, "-", 2)
+    local androidApi = tonumber(rest:match("android(%d+)"))
     local system = "linux"
     if rest:find("mingw", 1, true) or rest:find("windows", 1, true) or
        rest:find("w64", 1, true) or rest:find("msvc", 1, true) then
@@ -106,6 +107,7 @@ function M.parse_target(triple)
     local endian = (arch == "s390x" or arch == "powerpc64") and "big" or "little"
     return {
         triple = triple, arch = arch, system = system,
+        android_api = androidApi,
         cmake_system = cmakeSystem, meson_system = system,
         cpu_family = cpuFamily, cpu = arch, endian = endian,
         autotools_host = triple,
@@ -597,6 +599,18 @@ function M.cmake_lines(opts)
         "set(CMAKE_SYSTEM_NAME \"" .. cmakeQuote(info.cmake_system) .. "\")",
         "set(CMAKE_SYSTEM_PROCESSOR \"" .. cmakeQuote(info.cpu) .. "\")",
     }
+    if info.system == "android" then
+        local abis = { aarch64 = "arm64-v8a", arm64 = "arm64-v8a",
+                       x86_64 = "x86_64", x86 = "x86" }
+        local abi = abis[info.arch]
+        if not abi then error("unsupported Android target architecture: " .. info.arch) end
+        local api = info.android_api or 21
+        lines[#lines + 1] = "set(CMAKE_SYSTEM_VERSION \"" .. tostring(api) .. "\")"
+        lines[#lines + 1] = "set(CMAKE_ANDROID_API \"" .. tostring(api) .. "\")"
+        lines[#lines + 1] = "set(CMAKE_ANDROID_ARCH_ABI \"" .. abi .. "\")"
+        lines[#lines + 1] = "set(ANDROID_PLATFORM \"android-" .. tostring(api) .. "\")"
+        lines[#lines + 1] = "set(ANDROID_ABI \"" .. abi .. "\")"
+    end
     for _, line in ipairs(compilerLines("CMAKE_C_COMPILER", "CC",
                                         "GCPKG_CC_REAL", cc)) do
         lines[#lines + 1] = line

@@ -115,6 +115,7 @@ assert(aarch.system == "linux" and aarch.cmake_system == "Linux")
 assert(aarch.cpu_family == "aarch64" and aarch.autotools_host == "aarch64-linux-gnu")
 local android = tc.parse_target("aarch64-linux-android24")
 assert(android.system == "android" and android.cmake_system == "Android")
+assert(android.android_api == 24)
 assert(android.cpu_family == "aarch64" and android.autotools_host == "aarch64-linux-android24")
 local androidX64 = tc.parse_target("x86_64-linux-android24")
 assert(androidX64.system == "android" and androidX64.cpu_family == "x86_64")
@@ -159,6 +160,8 @@ tc.configure({
 local androidCmake = table.concat(tc.cmake_lines({ chainload = "/ndk/android.toolchain.cmake" }), "\n")
 assert_text(androidCmake, 'set(CMAKE_SYSTEM_NAME "Android")')
 assert_text(androidCmake, 'set(CMAKE_SYSTEM_PROCESSOR "aarch64")')
+assert_text(androidCmake, 'set(CMAKE_SYSTEM_VERSION "24")')
+assert_text(androidCmake, 'set(CMAKE_ANDROID_ARCH_ABI "arm64-v8a")')
 assert_text(androidCmake, 'include("/ndk/android.toolchain.cmake")')
 tc.configure({
     cc = "/opt/llvm-23/bin/clang-23",
