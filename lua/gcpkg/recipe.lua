@@ -106,7 +106,8 @@ function M.define(spec)
                 env = ctx.env,
                 defines = defines,
                 args = args,
-                generator = cfg.generator or ctx.env.GCPKG_CMAKE_GENERATOR,
+                generator = cfg.generator or ctx.env.GCPKG_CMAKE_GENERATOR
+                            or gcpkg.sys.getenv("GCPKG_CMAKE_GENERATOR"),
             }
 
         elseif kind == "meson" then

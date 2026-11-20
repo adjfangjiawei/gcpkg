@@ -57,7 +57,10 @@ LUAC=luac; command -v luac >/dev/null 2>&1 || LUAC=luac5.4
 echo "== catalog / port files / Lua syntax =="
 grep -F 'FT_DISABLE_HARFBUZZ = "ON"' "$PORTS/freetype/build.lua" > /dev/null || {
     echo "freetype must not link an undeclared host HarfBuzz"; exit 1; }
-grep -F 'generator = cfg.generator or ctx.env.GCPKG_CMAKE_GENERATOR' \
+grep -F 'FT_DISABLE_BROTLI = enabled.brotli and "OFF" or "ON"' \
+    "$PORTS/freetype/build.lua" > /dev/null || {
+    echo "freetype optional codec discovery must be controlled by gcpkg features"; exit 1; }
+grep -F 'gcpkg.sys.getenv("GCPKG_CMAKE_GENERATOR")' \
     "$ROOT/lua/gcpkg/recipe.lua" > /dev/null || {
     echo "CMake recipes must honor GCPKG_CMAKE_GENERATOR"; exit 1; }
 for name in $NAMES; do

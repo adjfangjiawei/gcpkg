@@ -59,7 +59,7 @@ grep -F 'real = cxx ? "clang++" : "clang";' "$ROOT/Source/Intercept/InterceptMai
 grep -F 'fallback = cxx ? "clang++" : "clang";' "$ROOT/Source/Core/Engine.cpp" >/dev/null
 grep -F 'toolchain.cmake_args' "$ROOT/lua/gcpkg/build/cmake.lua" >/dev/null
 grep -F 'baseEnv.GCPKG_CHAINLOAD_TOOLCHAIN_FILE' "$ROOT/lua/gcpkg/build/cmake.lua" >/dev/null
-grep -F 'generator = cfg.generator or ctx.env.GCPKG_CMAKE_GENERATOR' \
+grep -F 'gcpkg.sys.getenv("GCPKG_CMAKE_GENERATOR")' \
     "$ROOT/lua/gcpkg/recipe.lua" >/dev/null
 grep -F 'probeExec({ cc' "$ROOT/lua/gcpkg/triplet.lua" >/dev/null
 grep -F 'GCPKG_TRIPLET_PROBE_CC' "$ROOT/lua/gcpkg/triplet.lua" >/dev/null

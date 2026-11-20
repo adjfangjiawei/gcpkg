@@ -18,3 +18,19 @@ features:
     description: Build shared libraries
     args: []
     conflicts: ["static"]
+  zlib:
+    default: false
+    description: Enable FreeType's zlib-compressed font support
+    requires: [zlib]
+  bzip2:
+    default: false
+    description: Enable FreeType's BZip2-compressed font support
+    requires: [bzip2]
+  png:
+    default: false
+    description: Enable FreeType's PNG-compressed bitmap support
+    requires: [libpng]
+  brotli:
+    default: false
+    description: Enable FreeType's Brotli-compressed font support
+    requires: [brotli]

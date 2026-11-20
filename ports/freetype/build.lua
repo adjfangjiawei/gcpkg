@@ -14,19 +14,19 @@ return recipe.cmake {
         sha256 = "0550350666d427c74daeb85d5ac7bb353acba5f76956395995311a9c6f063289",
         strip = 1,
     },
-    dependencies = {
-        "zlib",
-        "bzip2",
-        "libpng",
-        "brotli",
-      },
+    dependencies = {},
     cmake = {
-        defines = {
+        defines = function(ctx)
+          local enabled = ctx.features.enabled
+          return {
           BUILD_TESTING = "OFF",
-          FT_DISABLE_ZLIB = "OFF",
-          -- HarfBuzz is intentionally not a port dependency. Do not discover a host copy.
+          FT_DISABLE_ZLIB = enabled.zlib and "OFF" or "ON",
+          FT_DISABLE_BZIP2 = enabled.bzip2 and "OFF" or "ON",
+          FT_DISABLE_PNG = enabled.png and "OFF" or "ON",
+          FT_DISABLE_BROTLI = enabled.brotli and "OFF" or "ON",
           FT_DISABLE_HARFBUZZ = "ON",
-        },
+          }
+        end,
         args = {},
     },
     exports = {
