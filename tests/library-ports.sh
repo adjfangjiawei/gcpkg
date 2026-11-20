@@ -55,6 +55,8 @@ command -v luac >/dev/null 2>&1 || command -v luac5.4 >/dev/null 2>&1 || {
 LUAC=luac; command -v luac >/dev/null 2>&1 || LUAC=luac5.4
 
 echo "== catalog / port files / Lua syntax =="
+grep -F 'FT_DISABLE_HARFBUZZ = "ON"' "$PORTS/freetype/build.lua" > /dev/null || {
+    echo "freetype must not link an undeclared host HarfBuzz"; exit 1; }
 for name in $NAMES; do
     d="$PORTS/$name"
     [ -f "$d/build.lua" ] || { echo "missing $d/build.lua"; exit 1; }

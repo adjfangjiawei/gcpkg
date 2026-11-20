@@ -24,6 +24,8 @@ return recipe.cmake {
         defines = {
           BUILD_TESTING = "OFF",
           FT_DISABLE_ZLIB = "OFF",
+          -- HarfBuzz is intentionally not a port dependency. Do not discover a host copy.
+          FT_DISABLE_HARFBUZZ = "ON",
         },
         args = {},
     },
