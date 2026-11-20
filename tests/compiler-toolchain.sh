@@ -47,6 +47,7 @@ elif command -v lua >/dev/null 2>&1; then LUA=lua
 fi
 [ -n "$LUA" ] || fail "lua5.4 is needed for the pure-Lua toolchain unit"
 GCPKG_LUA_ROOT="$ROOT" GCPKG_FAKE_OS=linux \
+  GCPKG_CHAINLOAD_TOOLCHAIN_FILE="$T/host-toolchain.cmake" \
   GCPKG_TEST_SYSROOT="$T/sysroot" GCPKG_TEST_STATE="$T/state" \
   "$LUA" "$ROOT/tests/fixtures/lua-unit-compiler.lua" > "$T/unit.out"
 has "compiler/toolchain Lua unit OK" "$T/unit.out"
@@ -59,6 +60,7 @@ grep -F 'fallback = cxx ? "clang++" : "clang";' "$ROOT/Source/Core/Engine.cpp" >
 grep -F 'toolchain.cmake_args' "$ROOT/lua/gcpkg/build/cmake.lua" >/dev/null
 grep -F 'baseEnv.GCPKG_CHAINLOAD_TOOLCHAIN_FILE' "$ROOT/lua/gcpkg/build/cmake.lua" >/dev/null
 grep -F 'probeExec({ cc' "$ROOT/lua/gcpkg/triplet.lua" >/dev/null
+grep -F 'GCPKG_TRIPLET_PROBE_CC' "$ROOT/lua/gcpkg/triplet.lua" >/dev/null
 grep -F 'toolchain.meson_args' "$ROOT/lua/gcpkg/build/meson.lua" >/dev/null
 grep -F 'toolchain.autotools_args' "$ROOT/lua/gcpkg/build/autotools.lua" >/dev/null
 grep -F 'toolchain.flags()' "$ROOT/lua/gcpkg/build/cc.lua" >/dev/null

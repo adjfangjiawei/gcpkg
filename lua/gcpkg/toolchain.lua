@@ -510,6 +510,8 @@ end
 function M.env(base)
     base = base or {}
     local e = {}
+    local chainload = getenv("GCPKG_CHAINLOAD_TOOLCHAIN_FILE")
+    if chainload ~= "" then e.GCPKG_CHAINLOAD_TOOLCHAIN_FILE = chainload end
     local flags = M.flags()
     if #flags > 0 then
         local text = table.concat(flags, " ")

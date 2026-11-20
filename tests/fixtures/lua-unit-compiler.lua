@@ -142,6 +142,7 @@ assert(contains(tc.flags(), "--sysroot=" .. sysroot))
 
 local env = tc.env({ CFLAGS = "-O2" })
 assert(env.GCPKG_COMPILER_FLAGS:find("--target=aarch64-linux-gnu", 1, true))
+assert(env.GCPKG_CHAINLOAD_TOOLCHAIN_FILE == os.getenv("GCPKG_CHAINLOAD_TOOLCHAIN_FILE"))
 assert(env.GCPKG_CROSS_PREFIX == "aarch64-linux-gnu-")
 assert(env.GCPKG_TARGET_TRIPLET == "aarch64-linux-gnu")
 assert(env.PKG_CONFIG_SYSROOT_DIR == sysroot)
