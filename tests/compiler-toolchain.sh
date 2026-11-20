@@ -58,6 +58,7 @@ grep -F 'real = cxx ? "clang++" : "clang";' "$ROOT/Source/Intercept/InterceptMai
 grep -F 'fallback = cxx ? "clang++" : "clang";' "$ROOT/Source/Core/Engine.cpp" >/dev/null
 grep -F 'toolchain.cmake_args' "$ROOT/lua/gcpkg/build/cmake.lua" >/dev/null
 grep -F 'baseEnv.GCPKG_CHAINLOAD_TOOLCHAIN_FILE' "$ROOT/lua/gcpkg/build/cmake.lua" >/dev/null
+grep -F 'probeExec({ cc' "$ROOT/lua/gcpkg/triplet.lua" >/dev/null
 grep -F 'toolchain.meson_args' "$ROOT/lua/gcpkg/build/meson.lua" >/dev/null
 grep -F 'toolchain.autotools_args' "$ROOT/lua/gcpkg/build/autotools.lua" >/dev/null
 grep -F 'toolchain.flags()' "$ROOT/lua/gcpkg/build/cc.lua" >/dev/null

@@ -570,11 +570,34 @@ local function probeCompiler(spec)
     return first(c, getenv("GCPKG_CC_REAL"), getenv("CC_REAL"), "cc")
 end
 
+local function probeEnv()
+    return { CPPFLAGS = "", CFLAGS = "", CXXFLAGS = "", LDFLAGS = "",
+             GCPKG_COMPILER_FLAGS = "" }
+end
+
+local function probeExec(cmd, opts)
+    opts = opts or {}
+    if require("gcpkg.toolchain").is_cross() then
+        return gcpkg.sys.exec({ cmd = cmd, cwd = opts.cwd, env = probeEnv(),
+                                quiet = opts.quiet })
+    end
+    return gcpkg.exec(cmd, opts)
+end
+
+local function probeCapture(cmd, opts)
+    opts = opts or {}
+    if require("gcpkg.toolchain").is_cross() then
+        local code, out = gcpkg.sys.capture({ cmd = cmd, cwd = opts.cwd, env = probeEnv() })
+        return out, code
+    end
+    return gcpkg.capture(cmd, opts)
+end
+
 local function probeCxxStandard(spec)
     local cxx = first((type(spec.compiler) == "table" and spec.compiler.cxx) or "",
                       getenv("GCPKG_CXX_REAL"), getenv("CXX_REAL"), "c++")
     local ok, out = pcall(function()
-        return gcpkg.capture({ cxx, "-dM", "-E", "-x", "c++", "/dev/null" }, {})
+        return probeCapture({ cxx, "-dM", "-E", "-x", "c++", "/dev/null" }, {})
     end)
     if not ok or type(out) ~= "string" then return 0 end
     return tonumber(out:match("__cplusplus%s+(%d+)")) or 0
@@ -589,7 +612,7 @@ end
 -- real compiler once, here, and hand the answer to CMake as a fact.
 local function probeLibraryArch(cc)
     local ok, out = pcall(function()
-        return gcpkg.capture({ cc, "-print-search-dirs" }, {})
+        return probeCapture({ cc, "-print-search-dirs" }, {})
     end)
     if not ok or type(out) ~= "string" then return nil end
     local pick
@@ -804,14 +827,14 @@ function M.ensure(opts)
     -- is not reported absent on platforms where it lives outside libc.
     local probeLibs = { "-ldl", "-lm", "-lpthread" }
     local ok = pcall(function()
-        gcpkg.exec({ cc, "-O0", "-o", exe, src, "-ldl", "-lm", "-lpthread" },
-                   { quiet = true })
+        probeExec({ cc, "-O0", "-o", exe, src, "-ldl", "-lm", "-lpthread" },
+                  { quiet = true })
     end)
     if not ok then
-        gcpkg.exec({ cc, "-O0", "-o", exe, src, "-lm", "-lpthread" },
-                   { quiet = true })
+        probeExec({ cc, "-O0", "-o", exe, src, "-lm", "-lpthread" },
+                  { quiet = true })
     end
-    local out = gcpkg.capture({ exe }, {})
+    local out = probeCapture({ exe }, {})
     if type(out) ~= "string" or out == "" then
         error("gcpkg triplet probe produced no output (compiler " .. tostring(cc)
               .. "); set facts in config.yaml triplets." .. name .. ".facts"
@@ -828,7 +851,7 @@ function M.ensure(opts)
         local dsrc = util.join(probeDir, "decl-" .. d[1] .. ".c")
         fs.write(dsrc, table.concat(lines, "\n") .. "\n")
         local declared = pcall(function()
-            gcpkg.exec({ cc, "-fsyntax-only", dsrc }, { quiet = true })
+            probeExec({ cc, "-fsyntax-only", dsrc }, { quiet = true })
         end)
         f.decls = f.decls or {}
         f.decls[d[1]] = declared and 1 or 0

@@ -147,6 +147,27 @@ assert(env.GCPKG_TARGET_TRIPLET == "aarch64-linux-gnu")
 assert(env.PKG_CONFIG_SYSROOT_DIR == sysroot)
 assert(env.CFLAGS:find("-O2", 1, true) and env.CFLAGS:find("--target", 1, true))
 
+tc.configure({
+    cc = "/ndk/bin/aarch64-linux-android24-clang",
+    cxx = "/ndk/bin/aarch64-linux-android24-clang++",
+    target = "aarch64-linux-android24",
+    sysroot = sysroot,
+    cross_prefix = "/ndk/bin/llvm-",
+    state_dir = state,
+})
+local androidCmake = table.concat(tc.cmake_lines({ chainload = "/ndk/android.toolchain.cmake" }), "\n")
+assert_text(androidCmake, 'set(CMAKE_SYSTEM_NAME "Android")')
+assert_text(androidCmake, 'set(CMAKE_SYSTEM_PROCESSOR "aarch64")')
+assert_text(androidCmake, 'include("/ndk/android.toolchain.cmake")')
+tc.configure({
+    cc = "/opt/llvm-23/bin/clang-23",
+    cxx = "/opt/llvm-23/bin/clang++-23",
+    target = "aarch64-linux-gnu",
+    sysroot = sysroot,
+    cross_prefix = "aarch64-linux-gnu-",
+    state_dir = state,
+})
+
 local cmake = table.concat(tc.cmake_lines({ chainload = "/tmp/user.cmake" }), "\n")
 assert_text(cmake, 'set(CMAKE_SYSTEM_NAME "Linux")')
 assert_text(cmake, 'set(CMAKE_SYSTEM_PROCESSOR "aarch64")')
