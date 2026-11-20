@@ -113,6 +113,11 @@ assert(mingw.system == "windows" and mingw.cmake_system == "Windows")
 local aarch = tc.parse_target("aarch64-linux-gnu")
 assert(aarch.system == "linux" and aarch.cmake_system == "Linux")
 assert(aarch.cpu_family == "aarch64" and aarch.autotools_host == "aarch64-linux-gnu")
+local android = tc.parse_target("aarch64-linux-android24")
+assert(android.system == "android" and android.cmake_system == "Android")
+assert(android.cpu_family == "aarch64" and android.autotools_host == "aarch64-linux-android24")
+local androidX64 = tc.parse_target("x86_64-linux-android24")
+assert(androidX64.system == "android" and androidX64.cpu_family == "x86_64")
 assert(tc.host_triple() == "x86_64-linux-gnu")
 
 local sysroot = os.getenv("GCPKG_TEST_SYSROOT") or "/tmp/gcpkg-sysroot"

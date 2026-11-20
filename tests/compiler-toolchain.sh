@@ -57,6 +57,7 @@ grep -F 'GCPKG_COMPILER_FLAGS' "$ROOT/Source/Intercept/InterceptMain.cpp" >/dev/
 grep -F 'real = cxx ? "clang++" : "clang";' "$ROOT/Source/Intercept/InterceptMain.cpp" >/dev/null
 grep -F 'fallback = cxx ? "clang++" : "clang";' "$ROOT/Source/Core/Engine.cpp" >/dev/null
 grep -F 'toolchain.cmake_args' "$ROOT/lua/gcpkg/build/cmake.lua" >/dev/null
+grep -F 'baseEnv.GCPKG_CHAINLOAD_TOOLCHAIN_FILE' "$ROOT/lua/gcpkg/build/cmake.lua" >/dev/null
 grep -F 'toolchain.meson_args' "$ROOT/lua/gcpkg/build/meson.lua" >/dev/null
 grep -F 'toolchain.autotools_args' "$ROOT/lua/gcpkg/build/autotools.lua" >/dev/null
 grep -F 'toolchain.flags()' "$ROOT/lua/gcpkg/build/cc.lua" >/dev/null
@@ -174,14 +175,15 @@ echo "  CMake toolchain + Meson cross file + sysroot OK"
 
 echo "== injected cross toolchain keeps dependency flags and wrapper =="
 mkdir -p "$T/inject-store"
-"$BIN" new "$T/inject-cross" --name=injectcross --ports "$ROOT/ports" \
+"$BIN" new "$T/inject-store/inject-cross" --name=injectcross \
+    --ports "$ROOT/ports" --store "$T/inject-store" \
     > "$T/inject-new.out" 2>&1
 env GCPKG_CONFIG="$T/empty.yaml" \
-    "$BIN" inject -C "$T/inject-cross" --install --ports "$ROOT/ports" \
+    "$BIN" inject -C "$T/inject-store/inject-cross" --install --ports "$ROOT/ports" \
     --store "$T/inject-store" --target=aarch64-linux-gnu \
     --sysroot="$T/sysroot" --cc=/opt/llvm-23/bin/clang-23 \
     --cxx=/opt/llvm-23/bin/clang++-23 > "$T/inject-cross.out" 2>&1
-INJECT_DIR="$T/inject-cross/.gcpkg/inject"
+INJECT_DIR="$T/inject-store/inject-cross/.gcpkg/inject"
 INJECT_CMAKE="$INJECT_DIR/gcpkg-toolchain.cmake"
 INJECT_ENV="$INJECT_DIR/gcpkg-env.sh"
 INJECT_MESON="$INJECT_DIR/gcpkg-cross.ini"

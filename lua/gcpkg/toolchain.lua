@@ -82,6 +82,8 @@ function M.parse_target(triple)
     if rest:find("mingw", 1, true) or rest:find("windows", 1, true) or
        rest:find("w64", 1, true) or rest:find("msvc", 1, true) then
         system = "windows"
+    elseif rest:find("android", 1, true) then
+        system = "android"
     elseif rest:find("apple", 1, true) or rest:find("darwin", 1, true) then
         system = "darwin"
     elseif rest:find("emscripten", 1, true) or arch == "wasm32" then
@@ -90,7 +92,7 @@ function M.parse_target(triple)
         system = "freebsd"
     end
     local cmakeSystem = ({
-        linux = "Linux", windows = "Windows", darwin = "Darwin",
+        linux = "Linux", windows = "Windows", android = "Android", darwin = "Darwin",
         emscripten = "Emscripten", freebsd = "FreeBSD",
     })[system]
     local cpuFamily = ({
@@ -136,7 +138,8 @@ end
 
 local function state_dir()
     local c = M.active()
-    return firstIn({ c.state_dir, paths.state_root() })
+    if nonempty(c.state_dir) then return c.state_dir end
+    return paths.state_root()
 end
 
 function M.configure(o)

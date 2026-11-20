@@ -472,6 +472,10 @@ endfunction()
     local args = o.args or {}
     local chainloads = {}
     if o.toolchain then chainloads[#chainloads + 1] = o.toolchain end
+    if baseEnv then
+        local inherited = baseEnv.GCPKG_CHAINLOAD_TOOLCHAIN_FILE
+        if inherited and inherited ~= "" then chainloads[#chainloads + 1] = inherited end
+    end
     for _, a in ipairs(args) do
         local t = toolchain_from_arg(a)
         if t then chainloads[#chainloads + 1] = t end
