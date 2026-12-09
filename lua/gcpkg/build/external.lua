@@ -72,10 +72,13 @@ function M.declare(spec)
     end
 
     p.build = function(ctx)
-        -- The environment variable wins over the marker written by an earlier
-        -- install: moving GCPKG_<NAME>_HOME to another SDK version must be
-        -- honoured (use --no-cache to force re-running this hook).
-        local root = resolve(sdk)
+        -- Project option `sdk_home` / `dir` wins over env vars, which win over
+        -- the marker written by an earlier install.
+        local root = (ctx.option and ctx.option("sdk_home"))
+                     or (ctx.options and ctx.options.source and ctx.options.source.dir)
+        if not root or root == "" then
+            root = resolve(sdk)
+        end
         if not root or not fs.isdir(root) then
             local marker = util.join(ctx.src, ".gcpkg-sdk-root")
             root = fs.isfile(marker) and fs.read(marker) or nil

@@ -104,10 +104,9 @@ function M.configure(o)
                                   "bin", "gcpkg-pkg-config")
         if fs.isfile(wrapper) then defines.PKG_CONFIG_EXECUTABLE = wrapper end
     end
-    -- R20: no port runs feature-detection probes.  try_compile is replaced
-    -- by a result table; find_package is overridden so imported targets are
-    -- supplied directly instead of being discovered through probes.
-    local disableTry = true
+    -- R20: no port runs feature-detection probes by default. Projects may opt
+    -- out (`cmake_no_probe: false`) for exotic upstream packages/versions.
+    local disableTry = (o.no_probe ~= false)
     local noTry
     if disableTry then
         local trueResults = {}
@@ -122,6 +121,17 @@ function M.configure(o)
             end
         end
         trueResults[#trueResults + 1] = "CMAKE_HAVE_LIBC_PTHREAD"
+        -- Compiler-identity facts already proven by the single triplet probe:
+        -- Clang and GCC always support inline/__inline__ __attribute__((always_inline)),
+        -- __thread TLS, and __builtin_ctzl (checked by libjpeg-turbo and others via
+        -- check_c_source_compiles).
+        local tf = triplet.facts()
+        if tf.compiler_id == "clang" or tf.compiler_id == "gcc" then
+            trueResults[#trueResults + 1] = "INLINE_WORKS"
+            trueResults[#trueResults + 1] = "HAVE_THREAD_LOCAL"
+            trueResults[#trueResults + 1] = "HAVE_BUILTIN_CTZL"
+            trueResults[#trueResults + 1] = "RIGHT_SHIFT_IS_UNSIGNED_COMPILES"
+        end
         -- Loaded twice on purpose: CMAKE_PROJECT_INCLUDE_BEFORE runs before
         -- project(), CMAKE_PROJECT_INCLUDE after it.  Some builds (sol2)
         -- overwrite CMAKE_PROJECT_INCLUDE with their own file *before* calling
@@ -225,7 +235,21 @@ macro(gcpkg_probe_result _gcpkg_varname)
     #  No probe is run in any branch.
     set(${_gcpkg_varname} "${${_gcpkg_varname}}")
   else()
-    set(${_gcpkg_varname} FALSE)
+    set(_gcpkg_type_hit FALSE)
+    if("${_gcpkg_varname}" MATCHES "^HAVE_(.+)$")
+      set(_gcpkg_tn "${CMAKE_MATCH_1}")
+      if(DEFINED GCPKG_FACT_TYPE_${_gcpkg_tn}
+         AND NOT "${GCPKG_FACT_TYPE_${_gcpkg_tn}}" STREQUAL "")
+        set(_gcpkg_type_hit TRUE)
+      endif()
+    endif()
+    if(_gcpkg_type_hit)
+      # Triplet probe already measured sizeof(<type>); answer check_c_source_compiles
+      # type-existence checks (e.g., Expat's HAVE_OFF_T) truthfully from the table.
+      set(${_gcpkg_varname} TRUE)
+    else()
+      set(${_gcpkg_varname} FALSE)
+    endif()
   endif()
 endmacro()
 
@@ -417,7 +441,7 @@ function(try_run run_var compile_var)
     set(${run_var} 0 PARENT_SCOPE)
   else()
     set(${compile_var} FALSE PARENT_SCOPE)
-    set(${run_var} 1 PARENT_SCOPE)
+    set(${run_var} FAILED_TO_RUN PARENT_SCOPE)
   endif()
 endfunction()
 function(try_compile result_var)
@@ -547,31 +571,32 @@ endfunction()
     fs.write(util.join(build, "gcpkg-configure-phases.txt"),
              string.format("configure=%.2f\ngenerate=%.2f\ntotal=%.2f\n",
                            budgeted, gen_secs or -1, secs))
+    local budget = o.configure_budget ~= nil and tonumber(o.configure_budget) or CONFIGURE_BUDGET_SEC
     local log = require("gcpkg.log")
     if cfg_secs and gen_secs then
         log.step(string.format("configure %s: %.1fs configure + %.1fs generate " ..
                                "(total %.1fs; budget %ds applies to configure: no " ..
                                "probe may compile or execute anything there)",
-                               build, cfg_secs, gen_secs, secs, CONFIGURE_BUDGET_SEC))
+                               build, cfg_secs, gen_secs, secs, budget))
     else
         log.step(string.format("configure %s: %.1fs (budget %ds; no probe may " ..
                                "compile or execute anything here)",
-                               build, secs, CONFIGURE_BUDGET_SEC))
+                               build, secs, budget))
     end
-    if budgeted > CONFIGURE_BUDGET_SEC / 2 then
+    if budget > 0 and budgeted > budget / 2 then
         log.warn(string.format("configure of %s took %.1fs -- already half the " ..
                                "budget; check that nothing here is discovering " ..
                                "the host", build, budgeted))
     end
-    if budgeted > CONFIGURE_BUDGET_SEC then
+    if budget > 0 and budgeted > budget then
         error(string.format(
             "gcpkg: configure of %s took %.1fs, over the %ds budget. " ..
             "Something in the configure step is still probing: a check_*() or " ..
             "try_compile() that actually compiles, a find_package() discovery, " ..
             "or upstream scanning the host. Platform facts come from the single " ..
             "gcpkg probe (triplet facts table) -- extend that probe instead of " ..
-            "letting configure investigate the machine.",
-            build, budgeted, CONFIGURE_BUDGET_SEC))
+            "letting configure investigate the machine (or set configure_budget in gcpkg.yaml).",
+            build, budgeted, budget))
     end
     return build
 end
@@ -611,6 +636,9 @@ function M.build(o)
     for _, t in ipairs(o.targets or {}) do
         cmd[#cmd + 1] = "--target"
         cmd[#cmd + 1] = t
+    end
+    for _, a in ipairs(o.build_args or {}) do
+        cmd[#cmd + 1] = tostring(a)
     end
     exec(cmd, { cwd = o.src, log = o.log, env = policy_env(o.env) })
     return build

@@ -11,13 +11,17 @@ local M = {}
 
 function M.all(o)
     local exec = o.exec or gcpkg.exec
-    local cmd = { "cargo", "build", "--release" }
+    local isDebug = o.build_type and tostring(o.build_type):lower() == "debug"
+    local cmd = { "cargo", "build" }
+    if not isDebug then
+        cmd[#cmd + 1] = "--release"
+    end
     for _, f in ipairs(o.args or {}) do
         cmd[#cmd + 1] = tostring(f)
     end
     exec(cmd, { cwd = o.src, log = o.log, env = o.env })
 
-    local target = util.join(o.src, "target", "release")
+    local target = util.join(o.src, "target", isDebug and "debug" or "release")
     if not o.prefix then
         return { libdirs = { target }, binaries = { target } }
     end

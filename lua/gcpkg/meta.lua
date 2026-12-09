@@ -18,6 +18,8 @@ local workspace = require("gcpkg.workspace")
 local storeMod = require("gcpkg.store")
 local features = require("gcpkg.features")
 local proxy = require("gcpkg.proxy")
+local optionsMod = require("gcpkg.options")
+local paths = require("gcpkg.paths")
 
 local M = {}
 
@@ -554,9 +556,12 @@ function M.build(root, cfg, opts)
     fs.mkdirs(util.join(g, "compdb"))
     fs.mkdirs(util.join(g, "bin"))
     fs.mkdirs(util.join(g, "projects"))
+    local wsYaml = yaml.parse_file(managed.file(root)) or {}
+    local wsOpts = optionsMod.from_project(wsYaml, nil, cfg.options)
+    local sharedCfg = util.merge(cfg, { options = wsOpts, project_dir = root })
     local sharedManifests = {}
     for _, dep in ipairs(c.data.packages) do
-        sharedManifests[#sharedManifests + 1] = port.install_or_backend(dep, cfg)
+        sharedManifests[#sharedManifests + 1] = port.install_or_backend(dep, sharedCfg)
     end
     local built, allEntries, allIncludes, allDefines = 0, {}, {}, {}
     local projects = {}
@@ -568,11 +573,15 @@ function M.build(root, cfg, opts)
                 error("repository " .. r.name .. " is missing: " .. dir ..
                       "; run `gcpkg workspace sync` first")
             end
+            paths.allow_root(dir)
             local y = yaml.parse_file(util.join(dir, "gcpkg.yaml")) or {}
             local luaSpec = workspace.load_lua_spec(dir)
             local roots = workspace.roots(dir, cfg.ports or port.get_roots(), y)
+            local mergedOpts = optionsMod.from_project(y, luaSpec, wsOpts)
             local repoCfg = util.merge(cfg, {
                 ports = roots, requests = mergeRequests(cfg, y),
+                options = mergedOpts, project_dir = dir,
+                strict_versions = cfg.strict_versions or y.strict_versions == true,
             })
             local depSpecs = workspace.effective_dependencies(dir, y,
                 cfg.store.root, luaSpec)

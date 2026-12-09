@@ -16,6 +16,8 @@ M.META_KEYS = {
     schema = true, port = true, versions = true, dependencies = true,
     project = true, ports = true, inherit_global = true,
     proxy = true, no_proxy = true,
+    url_template = true, strict_versions = true,
+    options = true, packages = true, overrides = true,
 }
 
 -- "openssl:shared", "-openssl:shared" (disable), "shared" (global)

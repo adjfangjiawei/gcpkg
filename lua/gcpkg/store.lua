@@ -18,8 +18,18 @@ function M.new(root)
     return s
 end
 
-function M.key(name, version)
-    return tostring(name) .. "-" .. tostring(version)
+function M.sanitize_key(s)
+    local out = tostring(s or ""):gsub("[^%w%.%-%+_]", "_")
+    out = out:gsub("^_+", ""):gsub("_+$", "")
+    return out ~= "" and out or "0"
+end
+
+function M.key(name, version, variantHash)
+    local base = M.sanitize_key(name) .. "-" .. M.sanitize_key(version)
+    if variantHash and tostring(variantHash) ~= "" then
+        return base .. "-" .. M.sanitize_key(variantHash)
+    end
+    return base
 end
 
 function M.manifest_path(store, key)

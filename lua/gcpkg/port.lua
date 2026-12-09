@@ -15,6 +15,9 @@ local compdb = require("gcpkg.compdb")
 local net = require("gcpkg.net")
 local backends = require("gcpkg.backends")
 local proxy = require("gcpkg.proxy")
+local paths = require("gcpkg.paths")
+local optionsMod = require("gcpkg.options")
+local versionMod = require("gcpkg.version")
 local M = { roots = nil }
 
 function M.default_roots()
@@ -67,11 +70,76 @@ end
 
 local function parseDep(dep)
     if type(dep) == "table" then
-        return { name = tostring(dep.name or dep[1]), version = dep.version,
-                 features = dep.features or {}, backend = dep.backend }
+        local rawName = tostring(dep.name or dep[1] or "")
+        local name, verFromName = rawName:match("^([^@]+)@(.+)$")
+        name = name or rawName
+        return {
+            name = name,
+            version = dep.version or verFromName,
+            features = dep.features or {},
+            backend = dep.backend,
+            options = optionsMod.normalize_port(dep),
+        }
     end
-    local name, version = tostring(dep):match("^([^@]+)@(.+)$")
-    return { name = name or tostring(dep), version = version, features = {} }
+    local s = tostring(dep)
+    if s:find(":") then
+        return { name = s, version = nil, features = {} }
+    end
+    local name, version = s:match("^([^@]+)@(.+)$")
+    return { name = name or s, version = version, features = {} }
+end
+
+local function appendFlag(existing, extra)
+    existing = util.trim(existing or "")
+    extra = util.trim(extra or "")
+    if extra == "" then return existing ~= "" and existing or nil end
+    if existing == "" then return extra end
+    return existing .. " " .. extra
+end
+
+-- Auto-discover installed headers, libraries and binaries in a prefix.
+-- Used for ad-hoc/inline packages, `kind: auto` recipes, or when a project
+-- requests `exports: { auto: true }`.
+function M.discover_exports(prefix)
+    local includes, libdirs, libs, binaries = {}, {}, {}, {}
+    local inc = util.join(prefix, "include")
+    if fs.isdir(inc) then
+        includes[#includes + 1] = inc
+    end
+    local seenLib = {}
+    for _, sub in ipairs({ "lib", "lib64" }) do
+        local d = util.join(prefix, sub)
+        if fs.isdir(d) then
+            local foundAny = false
+            for _, entry in ipairs(fs.listdir(d) or {}) do
+                local p = util.join(d, entry)
+                if fs.isfile(p) then
+                    local libName = entry:match("^lib([^/]+)%.a$")
+                                    or entry:match("^lib([^/]+)%.so$")
+                                    or entry:match("^lib([^/]+)%.dylib$")
+                    if libName and not seenLib[libName] then
+                        seenLib[libName] = true
+                        libs[#libs + 1] = libName
+                        foundAny = true
+                    end
+                end
+            end
+            if foundAny or #libdirs == 0 then
+                libdirs[#libdirs + 1] = d
+            end
+        end
+    end
+    table.sort(libs)
+    local bin = util.join(prefix, "bin")
+    if fs.isdir(bin) and #(fs.listdir(bin) or {}) > 0 then
+        binaries[#binaries + 1] = bin
+    end
+    return {
+        includes = util.uniq(includes),
+        libdirs = util.uniq(libdirs),
+        libs = util.uniq(libs),
+        binaries = util.uniq(binaries),
+    }
 end
 
 -- All transitive dependency manifests, dependencies first (bottom-up).
@@ -228,18 +296,34 @@ end
 -- specs are delegated to an external package manager adapter.
 function M.install_or_backend(dep, cfg)
     local d = parseDep(dep)
-    if d.backend or d.name:find(":") then
-        local spec = (d.backend and (d.backend .. ":" .. d.name)) or d.name
-        return backends.resolve(spec, cfg)
-    end
     local sub = util.deepcopy(cfg)
     sub.requests = util.deepcopy(cfg.requests or {})
     sub.in_progress = cfg.in_progress  -- shared across recursion for cycle detection
-    for _, f in ipairs(d.features) do
+    sub.dep_options = nil
+    if d.options and next(d.options) ~= nil then
+        sub.dep_options = { [d.name] = d.options }
+    end
+    if d.backend or d.name:find(":") then
+        local spec = (d.backend and (d.backend .. ":" .. d.name)) or d.name
+        return backends.resolve(spec, sub)
+    end
+    for _, f in ipairs(type(d.features) == "table" and d.features or {}) do
         features.add_request(sub.requests, d.name .. ":" .. f)
     end
     local name = d.version and (d.name .. "@" .. d.version) or d.name
     return M.install(name, sub)
+end
+
+local function run_shell_hooks(hooks, ctx, label)
+    if type(hooks) ~= "table" or #hooks == 0 then return end
+    for _, cmd in ipairs(hooks) do
+        gcpkg.log.step(label .. ": " .. tostring(cmd))
+        if type(cmd) == "table" then
+            ctx.exec(cmd, { cwd = ctx.src, log = ctx.log })
+        else
+            ctx.exec({ "sh", "-c", tostring(cmd) }, { cwd = ctx.src, log = ctx.log })
+        end
+    end
 end
 
 function M.install(spec_name, cfg)
@@ -253,61 +337,150 @@ function M.install(spec_name, cfg)
 
     local name, wanted = tostring(spec_name):match("^([^@]+)@(.+)$")
     name = name or tostring(spec_name)
-    local dir = M.find(name, cfg.ports)
-    if not dir then
-        error("port '" .. name .. "' not found. Looked in:\n  " ..
-              table.concat(cfg.ports or M.get_roots(), "\n  "))
-    end
-    local spec = M.load(dir)
-    local fspec = M.features_file(dir) or {}
 
-    -- Version selection is REAL: `name@version` must switch the upstream
-    -- source, not merely rename the cache key. Additional releases are
-    -- declared in features.yaml (`versions:`), so a port is still exactly
-    -- two files. An undeclared version is an error instead of a silent lie.
-    if wanted then
-        local entry = (fspec.versions or {})[wanted]
-        if entry then
-            spec.version = wanted
-            local base = type(spec.source) == "table" and util.deepcopy(spec.source) or {}
-            if type(entry.source) == "table" then
-                spec.source = util.merge(base, entry.source)
-            elseif entry.url or entry.sha256 then
-                spec.source = util.merge(base, { url = entry.url, sha256 = entry.sha256 })
-            end
-            if entry.dependencies then
-                spec.dependencies = entry.dependencies
-            end
-        elseif wanted ~= tostring(spec.version) then
-            local avail = util.keys(fspec.versions or {})
-            table.sort(avail)
-            if spec.version then
-                avail[#avail + 1] = tostring(spec.version) .. " (default)"
-            end
-            error("port '" .. name .. "' has no version '" .. wanted ..
-                  "'. Available in " .. util.join(dir, "features.yaml") .. ": " ..
-                  (#avail > 0 and table.concat(avail, ", ") or "none declared"))
-        else
-            spec.version = wanted
-        end
+    local inlineExtra = cfg.dep_options and cfg.dep_options[name] or nil
+    local portOpts = optionsMod.for_port(cfg.options, name, inlineExtra)
+    if portOpts.source and portOpts.source.dir and cfg.project_dir and
+       not util.isabs(portOpts.source.dir) then
+        portOpts.source.dir = util.abs(portOpts.source.dir, cfg.project_dir)
+    end
+
+    local dir = M.find(name, cfg.ports)
+    local spec, fspec
+    local isInline = false
+    if dir then
+        spec = M.load(dir)
+        fspec = M.features_file(dir) or {}
+    elseif cfg.inline_specs and cfg.inline_specs[name] then
+        spec = util.deepcopy(cfg.inline_specs[name])
+        fspec = {}
+        isInline = true
+    elseif portOpts.source and (portOpts.source.url or portOpts.source.git or portOpts.source.dir) then
+        local recipe = require("gcpkg.recipe")
+        spec = recipe.define({
+            name = name,
+            version = portOpts.version or wanted or "0",
+            kind = portOpts.kind or "auto",
+            source = util.deepcopy(portOpts.source),
+            dependencies = portOpts.dependencies or {},
+        })
+        fspec = {}
+        isInline = true
+    else
+        error("port '" .. name .. "' not found. Looked in:\n  " ..
+              table.concat(cfg.ports or M.get_roots(), "\n  ") ..
+              "\nTip: you can also declare an inline package with `url:`, `git:`, or `dir:` in gcpkg.yaml, or use `github:owner/repo@tag`.")
+    end
+
+    -- Project option `version:` overrides both direct AND transitive dependency
+    -- versions, so a project can pin or switch any library in the graph.
+    local effectiveWanted = portOpts.version or wanted
+
+    -- Flexible multi-version resolution: project source -> features.yaml versions
+    -- -> build.lua default -> url_template -> automatic URL derivation.
+    local vres = versionMod.resolve(name, spec, fspec, effectiveWanted, portOpts, cfg)
+    spec.version = vres.version
+    spec.source = vres.source
+    if vres.dependencies then
+        spec.dependencies = vres.dependencies
+    end
+    if type(vres.options) == "table" then
+        portOpts = optionsMod.merge_port(optionsMod.normalize_port(vres.options), portOpts)
+    end
+
+    -- Allow a project to switch a port's build kind explicitly (e.g. `kind: auto`).
+    if portOpts.kind and not isInline and portOpts.kind ~= spec._recipe_kind then
+        local recipe = require("gcpkg.recipe")
+        spec = recipe.define({
+            name = spec.name or name,
+            version = spec.version,
+            description = spec.description,
+            license = spec.license,
+            homepage = spec.homepage,
+            source = spec.source,
+            dependencies = spec.dependencies,
+            kind = portOpts.kind,
+            exports = spec.exports,
+        })
     end
 
     local portName = spec.name or name
-    local version = wanted or spec.version or "0"
-    local key = store.key(portName, version)
+    local version = vres.version or spec.version or "0"
+    local cycleKey = portName .. "@" .. version
 
-    if cfg.in_progress[key] then
-        error("dependency cycle detected at " .. key)
+    if cfg.in_progress[cycleKey] then
+        error("dependency cycle detected at " .. cycleKey)
     end
-    cfg.in_progress[key] = true
+    cfg.in_progress[cycleKey] = true
 
-    local f = features.resolve(fspec.features or fspec, portName, cfg.requests)
+    -- Merge per-port feature toggles declared inside `options:` / `packages:`
+    local localRequests = util.deepcopy(cfg.requests or {})
+    if cfg.options and cfg.options["*"] and cfg.options["*"].features then
+        optionsMod.apply_features_to_requests(localRequests, "*", cfg.options["*"].features)
+    end
+    if portOpts.features then
+        optionsMod.apply_features_to_requests(localRequests, portName, portOpts.features)
+    end
+    local fdefs = fspec.features or fspec
+    -- Sync universal `linkage` / `shared` option with features.yaml `shared`/`static`
+    -- switches so setting `options.<port>.shared = true` disables default `static`!
+    if portOpts.linkage and type(fdefs) == "table" then
+        if portOpts.linkage == "shared" and type(fdefs["shared"]) == "table" then
+            features.add_request(localRequests, portName .. ":shared")
+            if type(fdefs["static"]) == "table" then
+                features.add_request(localRequests, "-" .. portName .. ":static")
+            end
+        elseif portOpts.linkage == "static" and type(fdefs["static"]) == "table" then
+            features.add_request(localRequests, portName .. ":static")
+            if type(fdefs["shared"]) == "table" then
+                features.add_request(localRequests, "-" .. portName .. ":shared")
+            end
+        end
+    end
+    if portOpts.skip_tests == true and type(fdefs) == "table" then
+        if type(fdefs["no-tests"]) == "table" then
+            features.add_request(localRequests, portName .. ":no-tests")
+        elseif type(fdefs["tests"]) == "table" then
+            features.add_request(localRequests, "-" .. portName .. ":tests")
+        end
+    end
 
-    -- 1. dependencies (declared in build.lua + pulled in by enabled features)
-    local deps = util.concat(spec.dependencies or {}, f.requires)
+    local f = features.resolve(fdefs, portName, localRequests)
+    local mopts = optionsMod.resolve_manifest(fspec, portName, portOpts)
+
+    -- 1. dependencies (declared in build.lua + enabled features + manifest options + project overrides)
+    local deps
+    if portOpts.dependencies ~= nil then
+        deps = util.deepcopy(portOpts.dependencies)
+    else
+        deps = util.concat(spec.dependencies or {}, f.requires, mopts.requires)
+    end
+    if portOpts.add_dependencies then
+        local have = {}
+        for _, d in ipairs(deps) do have[parseDep(d).name] = true end
+        for _, d in ipairs(portOpts.add_dependencies) do
+            if not have[parseDep(d).name] then
+                deps[#deps + 1] = d
+                have[parseDep(d).name] = true
+            end
+        end
+    end
+    if portOpts.remove_dependencies and #portOpts.remove_dependencies > 0 then
+        local drop = {}
+        for _, d in ipairs(portOpts.remove_dependencies) do drop[tostring(d)] = true end
+        local kept = {}
+        for _, d in ipairs(deps) do
+            if not drop[parseDep(d).name] then
+                kept[#kept + 1] = d
+            end
+        end
+        deps = kept
+    end
+
+    local subCfg = util.merge(cfg, { dep_options = nil })
     local manifests, depKeys = {}, {}
     for _, dep in ipairs(deps) do
-        local manifest = M.install_or_backend(dep, cfg)
+        local manifest = M.install_or_backend(dep, subCfg)
         manifests[#manifests + 1] = manifest
         if manifest.key then
             depKeys[#depKeys + 1] = manifest.key
@@ -315,25 +488,43 @@ function M.install(spec_name, cfg)
     end
     local ordered = M.transitive(manifests, st)
     local depIncludes, depLibdirs, depLibs, depDefines, depLinkFlags = {}, {}, {}, {}, {}
+    local depVariantTag = {}
     for _, m in ipairs(ordered) do
         depIncludes = util.concat(depIncludes, m.includes or {})
         depLibdirs = util.concat(depLibdirs, m.libdirs or {})
         depLibs = util.concat(depLibs, m.libs or {})
         depDefines = util.concat(depDefines, m.defines or {})
         depLinkFlags = util.concat(depLinkFlags, m.link_flags or {})
+        if m.variant or (type(m.source) == "table" and
+                         (m.source.origin == "project" or m.source.origin == "derived")) then
+            depVariantTag[#depVariantTag + 1] = tostring(m.key or "")
+        end
     end
+    table.sort(depVariantTag)
+    local optHash = optionsMod.variant_hash(
+        portOpts, #depVariantTag > 0 and ("deps=" .. table.concat(depVariantTag, ",")) or nil
+    )
+    local key = store.key(portName, version, optHash)
 
     -- Port files are part of the build recipe: editing build.lua or
     -- features.yaml must invalidate the cached build (CMake defines live in
     -- build.lua, so a stale cache would silently keep old options).
-    local buildHash = net.sha256_cached(util.join(dir, "build.lua")) or ""
-    local featureHash = net.sha256_cached(util.join(dir, "features.yaml")) or ""
+    local buildHash = dir and (net.sha256_cached(util.join(dir, "build.lua")) or "") or "inline"
+    local featureHash = dir and (net.sha256_cached(util.join(dir, "features.yaml")) or "") or ""
+    local srcId = "custom"
+    if type(spec.source) == "table" then
+        srcId = tostring(spec.source.url or spec.source.git or spec.source.dir or "custom")
+        if spec.source.ref then srcId = srcId .. "@" .. tostring(spec.source.ref) end
+        if spec.source.commit then srcId = srcId .. "#" .. tostring(spec.source.commit) end
+        if spec.source.sha256 then srcId = srcId .. ":" .. tostring(spec.source.sha256) end
+    end
     local fingerprint = store.fingerprint(util.concat({
         portName, version, f.hash,
-        (type(spec.source) == "table" and (spec.source.url or spec.source.git or spec.source.dir)) or "custom",
+        srcId,
         gcpkg.sys.os(), gcpkg.sys.arch(), table.concat(depKeys, ","),
         "toolchain=" .. toolchain.fingerprint(),
         "build=" .. buildHash, "features=" .. featureHash,
+        "options=" .. (optHash or "default"),
     }))
 
     local cached = store.read_manifest(st, key)
@@ -347,169 +538,267 @@ function M.install(spec_name, cfg)
         cached.compdb_entries = #entries
         store.write_manifest(st, key, cached)
         gcpkg.log.step("reusing " .. key .. " [" .. table.concat(f.list, ",") .. "]")
-        cfg.in_progress[key] = nil
+        cfg.in_progress[cycleKey] = nil
         return cached
     end
 
-    -- 2. workspace
-    local src = util.join(st.src, key)
-    local buildDir = util.join(st.build, key)
-    local prefix = util.join(st.pkg, key)
-    fs.mkdirs(src)
-    fs.mkdirs(buildDir)
-    fs.mkdirs(prefix)
-    local logPath = store.log_path(st, key)
-    fs.write(logPath, "== gcpkg build " .. key .. " ==\n")
+    -- Run the entire port build strictly confined to the store write boundary.
+    local ok, manifestOrErr = pcall(paths.store_only, function()
+        -- 2. workspace
+        local src = util.join(st.src, key)
+        local buildDir = util.join(st.build, key)
+        local prefix = util.join(st.pkg, key)
+        fs.mkdirs(src)
+        fs.mkdirs(buildDir)
+        fs.mkdirs(prefix)
+        local logPath = store.log_path(st, key)
+        fs.write(logPath, "== gcpkg build " .. key .. " ==\n")
 
-    if spec.source then
-        src = net.prepare(spec.source, src, {
-            cache_dir = st.cache,
-            log = logPath,
+        local resolvedSourceMeta = {}
+        if spec.source then
+            src, resolvedSourceMeta = net.prepare(spec.source, src, {
+                cache_dir = st.cache,
+                log = logPath,
+            })
+        end
+        if portOpts.patches and #portOpts.patches > 0 then
+            net.apply_patches(src, portOpts.patches, {
+                log = logPath,
+                project_dir = cfg.project_dir,
+            })
+        end
+
+        -- 3. compiler interception. Upstream build systems stay untouched: we only
+        -- point CC/CXX at symlinks of gcpkg-intercept.
+        local wrapper = gcpkg.sys.wrapper_bin()
+        local ccLink = util.join(st.bin, "cc")
+        local cxxLink = util.join(st.bin, "c++")
+        fs.symlink(wrapper, ccLink)
+        fs.symlink(wrapper, cxxLink)
+        local jsonl = store.compdb_jsonl(st, key)
+        fs.write(jsonl, "")
+        local ccReal = compilerValue("cc", "cc")
+        local cxxReal = compilerValue("cxx", "c++")
+        local directKeys = {}
+        for _, m in ipairs(manifests) do
+            if m.key then directKeys[m.key] = true end
+        end
+        local baseEnv = util.merge(M.dependency_env(ordered, { include_flags = false, direct_keys = directKeys }), f.env, mopts.env, proxy.env())
+        local env = util.merge(baseEnv, toolchain.env(baseEnv), mopts.override_env, portOpts.env or {}, {
+            CC = ccLink,
+            CXX = cxxLink,
+            GCPKG_CC_REAL = ccReal,
+            GCPKG_CXX_REAL = cxxReal,
+            GCPKG_INTERCEPT_LOG = jsonl,
+            GCPKG_INTERCEPT_TAG = key,
         })
-    end
+        if portOpts.cflags then env.CFLAGS = appendFlag(env.CFLAGS, portOpts.cflags) end
+        if portOpts.cxxflags then env.CXXFLAGS = appendFlag(env.CXXFLAGS, portOpts.cxxflags) end
+        if portOpts.cppflags then env.CPPFLAGS = appendFlag(env.CPPFLAGS, portOpts.cppflags) end
+        if portOpts.ldflags then env.LDFLAGS = appendFlag(env.LDFLAGS, portOpts.ldflags) end
 
-    -- 3. compiler interception. Upstream build systems stay untouched: we only
-    -- point CC/CXX at symlinks of gcpkg-intercept.
-    local wrapper = gcpkg.sys.wrapper_bin()
-    local ccLink = util.join(st.bin, "cc")
-    local cxxLink = util.join(st.bin, "c++")
-    fs.symlink(wrapper, ccLink)
-    fs.symlink(wrapper, cxxLink)
-    local jsonl = store.compdb_jsonl(st, key)
-    fs.write(jsonl, "")
-    local ccReal = compilerValue("cc", "cc")
-    local cxxReal = compilerValue("cxx", "c++")
-    local directKeys = {}
-    for _, m in ipairs(manifests) do
-        if m.key then directKeys[m.key] = true end
-    end
-    local baseEnv = util.merge(M.dependency_env(ordered, { include_flags = false, direct_keys = directKeys }), f.env, proxy.env())
-    local env = util.merge(baseEnv, toolchain.env(baseEnv), {
-        CC = ccLink,
-        CXX = cxxLink,
-        GCPKG_CC_REAL = ccReal,
-        GCPKG_CXX_REAL = cxxReal,
-        GCPKG_INTERCEPT_LOG = jsonl,
-        GCPKG_INTERCEPT_TAG = key,
-    })
-
-    -- 4. build hook context
-    local ctx = {
-        name = portName,
-        version = version,
-        key = key,
-        port_dir = dir,
-        src = src,
-        build_dir = buildDir,
-        prefix = prefix,
-        store = st,
-        log = logPath,
-        jobs = cfg.jobs or gcpkg.sys.nproc(),
-        arch = toolchain.target_arch(),
-        os = toolchain.target_os(),
-        features = f,
-        env = env,
-        dependencies = manifests,
-        all_dependencies = ordered,
-        includes = util.uniq(depIncludes),
-        libdirs = util.uniq(depLibdirs),
-        libs = util.uniq(depLibs),
-        defines = util.uniq(util.concat(depDefines, f.defines or {})),
-        link_flags = util.uniq(depLinkFlags),
-        compiler = { cc = ccReal, cxx = cxxReal, wrapper_cc = ccLink, wrapper_cxx = cxxLink },
-        intercept_log = jsonl,
-        feature_args = function()
-            return util.deepcopy(f.args)
-        end,
-        feature_env = function()
-            return util.deepcopy(f.env)
-        end,
-        feature_defines = function()
-            return util.deepcopy(f.defines or {})
-        end,
-        dep = function(depName)
-            for _, m in ipairs(ordered) do
-                if m.name == depName or m.key == depName then
-                    return m
-                end
+        -- Effective linkage: explicit project option > explicit feature request
+        local function resolveLinkage()
+            if portOpts.linkage then return portOpts.linkage end
+            local reqPort = localRequests[portName] or {}
+            local reqGlob = localRequests["*"] or {}
+            local explicitShared, explicitStatic = false, false
+            for _, r in ipairs(util.concat(reqGlob.enable or {}, reqPort.enable or {})) do
+                if r == "shared" then explicitShared = true end
+                if r == "static" then explicitStatic = true end
             end
+            if explicitShared and explicitStatic then return "both" end
+            if explicitShared then return "shared" end
+            if explicitStatic then return "static" end
             return nil
-        end,
-    }
-    ctx.exec = function(cmd, o)
-        o = o or {}
-        local childEnv = util.merge(env, o.env or {})
-        assertSaneCompilerFlags(childEnv)
-        return gcpkg.exec(cmd, {
-            cwd = o.cwd or ctx.src,
-            env = childEnv,
-            log = o.log or logPath,
-            quiet = o.quiet,
-            check = o.check,
-        })
-    end
-    ctx.capture = function(cmd, o)
-        o = o or {}
-        return gcpkg.capture(cmd, { cwd = o.cwd or ctx.src, env = util.merge(env, o.env or {}) })
-    end
-    ctx.record = function(entry)
-        return compdb.record(jsonl, entry)
-    end
+        end
 
-    if type(spec.build) ~= "function" then
-        error(key .. "/build.lua must define build(ctx)")
-    end
-    toolchain.describe_once()
-    gcpkg.log.step("building " .. key .. " features=[" .. table.concat(f.list, ",") .. "]")
-    local buildStart = gcpkg.sys.now and gcpkg.sys.now() or nil
-    local exports = spec.build(ctx) or {}
-    if buildStart and gcpkg.sys.now then
-        gcpkg.log.info("  compiled in " ..
-                       string.format("%.1fs", gcpkg.sys.now() - buildStart))
-    end
+        -- 4. build hook context
+        local ctx = {
+            name = portName,
+            version = version,
+            key = key,
+            port_dir = dir,
+            src = src,
+            build_dir = buildDir,
+            prefix = prefix,
+            store = st,
+            log = logPath,
+            jobs = portOpts.jobs or cfg.jobs or gcpkg.sys.nproc(),
+            arch = toolchain.target_arch(),
+            os = toolchain.target_os(),
+            features = f,
+            options = portOpts,
+            manifest_options = mopts,
+            opt = mopts.values,
+            env = env,
+            dependencies = manifests,
+            all_dependencies = ordered,
+            includes = util.uniq(depIncludes),
+            libdirs = util.uniq(depLibdirs),
+            libs = util.uniq(depLibs),
+            defines = util.uniq(util.concat(depDefines, f.defines or {}, mopts.cpp_defines or {})),
+            link_flags = util.uniq(depLinkFlags),
+            compiler = { cc = ccReal, cxx = cxxReal, wrapper_cc = ccLink, wrapper_cxx = cxxLink },
+            intercept_log = jsonl,
+            option = function(k, default)
+                if portOpts.custom and portOpts.custom[k] ~= nil then return portOpts.custom[k] end
+                if portOpts[k] ~= nil then return portOpts[k] end
+                if mopts.values[k] ~= nil then return mopts.values[k] end
+                return default
+            end,
+            linkage = resolveLinkage,
+            build_type = function()
+                return portOpts.build_type
+            end,
+            feature_args = function()
+                return util.deepcopy(f.args)
+            end,
+            option_args = function()
+                return util.concat(util.deepcopy(mopts.override_args or {}), util.deepcopy(portOpts.args or {}))
+            end,
+            filter_args = function(baseArgs)
+                return optionsMod.apply_args(baseArgs, portOpts)
+            end,
+            all_args = function(baseArgs)
+                return optionsMod.apply_args(
+                    util.concat(mopts.args or {}, baseArgs or {}, f.args or {}, mopts.override_args or {}),
+                    portOpts
+                )
+            end,
+            feature_env = function()
+                return util.deepcopy(f.env)
+            end,
+            feature_defines = function()
+                return util.deepcopy(f.defines or {})
+            end,
+            dep = function(depName)
+                for _, m in ipairs(ordered) do
+                    if m.name == depName or m.key == depName then
+                        return m
+                    end
+                end
+                return nil
+            end,
+        }
+        ctx.exec = function(cmd, o)
+            o = o or {}
+            local childEnv = util.merge(env, o.env or {})
+            assertSaneCompilerFlags(childEnv)
+            return gcpkg.exec(cmd, {
+                cwd = o.cwd or ctx.src,
+                env = childEnv,
+                log = o.log or logPath,
+                quiet = o.quiet,
+                check = o.check,
+            })
+        end
+        ctx.capture = function(cmd, o)
+            o = o or {}
+            return gcpkg.capture(cmd, { cwd = o.cwd or ctx.src, env = util.merge(env, o.env or {}) })
+        end
+        ctx.record = function(entry)
+            return compdb.record(jsonl, entry)
+        end
 
-    -- 5. compilation database (intercepted + build-system-native ones).
-    -- Rewrite the JSONL with the UNION so it is the single source of truth:
-    -- cache hits (and project merges) then never lose CMake/Meson entries.
-    local entries = compdb.read(jsonl)
-    for _, extra in ipairs(exports.compdb_files or {}) do
-        entries = util.concat(entries, compdb.read(extra, "json"))
-    end
-    entries = compdb.dedup(entries)
-    fs.write(jsonl, "")
-    for _, e in ipairs(entries) do
-        fs.append(jsonl, json.encode(e) .. "\n")
-    end
-    local compdbJson = store.compdb_json(st, key)
-    entries = compdb.write(entries, compdbJson)
-    gcpkg.log.info("  " .. compdb.summary(entries))
+        if type(spec.build) ~= "function" then
+            error(key .. "/build.lua must define build(ctx)")
+        end
+        toolchain.describe_once()
+        local verTag = vres.derived and (" (derived from " .. vres.origin .. ")") or ""
+        gcpkg.log.step("building " .. key .. verTag .. " features=[" .. table.concat(f.list, ",") .. "]")
+        run_shell_hooks(portOpts.pre_build_cmd, ctx, "pre_build_cmd")
+        local buildStart = gcpkg.sys.now and gcpkg.sys.now() or nil
+        local exports = spec.build(ctx) or {}
+        run_shell_hooks(portOpts.post_install_cmd, ctx, "post_install_cmd")
+        if buildStart and gcpkg.sys.now then
+            gcpkg.log.info("  compiled in " ..
+                           string.format("%.1fs", gcpkg.sys.now() - buildStart))
+        end
 
-    -- 6. manifest
-    local manifest = {
-        schema = 1,
-        name = portName,
-        version = version,
-        key = key,
-        prefix = prefix,
-        src = src,
-        includes = util.uniq(exports.includes or {}),
-        libdirs = util.uniq(exports.libdirs or {}),
-        libs = util.uniq(exports.libs or {}),
-        defines = util.uniq(util.concat(exports.defines or {}, f.defines)),
-        link_flags = util.uniq(exports.link_flags or {}),
-        binaries = util.uniq(exports.binaries or {}),
-        provides = util.uniq(f.provides),
-        features = f.list,
-        compdb = compdbJson,
-        compdb_jsonl = jsonl,
-        compdb_entries = #entries,
-        deps = depKeys,
-        fingerprint = fingerprint,
-    }
-    store.write_manifest(st, key, manifest)
-    gcpkg.log.step("installed " .. key .. " -> " .. prefix)
-    cfg.in_progress[key] = nil
-    return manifest
+        -- Auto-discover exports if none were returned or if requested by project.
+        local needAuto = (portOpts.exports and portOpts.exports.auto == true)
+                         or (isInline and #(exports.includes or {}) == 0 and
+                             #(exports.libs or {}) == 0 and #(exports.binaries or {}) == 0)
+        if needAuto then
+            local disc = M.discover_exports(prefix)
+            if #(exports.includes or {}) == 0 then exports.includes = disc.includes end
+            if #(exports.libdirs or {}) == 0 then exports.libdirs = disc.libdirs end
+            if #(exports.libs or {}) == 0 then exports.libs = disc.libs end
+            if #(exports.binaries or {}) == 0 then exports.binaries = disc.binaries end
+        end
+
+        -- Apply explicit project exports overrides.
+        if type(portOpts.exports) == "table" then
+            local pe = portOpts.exports
+            local function expandPath(list)
+                local out = {}
+                for _, item in ipairs(list) do
+                    local s = tostring(item):gsub("@PREFIX@", prefix)
+                                            :gsub("@LIBDIR@", util.join(prefix, "lib"))
+                    out[#out + 1] = s
+                end
+                return out
+            end
+            if pe.includes then exports.includes = expandPath(pe.includes) end
+            if pe.libdirs then exports.libdirs = expandPath(pe.libdirs) end
+            if pe.libs then exports.libs = pe.libs end
+            if pe.defines then exports.defines = pe.defines end
+            if pe.link_flags then exports.link_flags = pe.link_flags end
+            if pe.binaries then exports.binaries = expandPath(pe.binaries) end
+        end
+
+        -- 5. compilation database (intercepted + build-system-native ones).
+        -- Rewrite the JSONL with the UNION so it is the single source of truth:
+        -- cache hits (and project merges) then never lose CMake/Meson entries.
+        local entries = compdb.read(jsonl)
+        for _, extra in ipairs(exports.compdb_files or {}) do
+            entries = util.concat(entries, compdb.read(extra, "json"))
+        end
+        entries = compdb.dedup(entries)
+        fs.write(jsonl, "")
+        for _, e in ipairs(entries) do
+            fs.append(jsonl, json.encode(e) .. "\n")
+        end
+        local compdbJson = store.compdb_json(st, key)
+        entries = compdb.write(entries, compdbJson)
+        gcpkg.log.info("  " .. compdb.summary(entries))
+
+        -- 6. manifest
+        local manifest = {
+            schema = 1,
+            name = portName,
+            version = version,
+            key = key,
+            variant = optHash,
+            prefix = prefix,
+            src = src,
+            includes = util.uniq(exports.includes or {}),
+            libdirs = util.uniq(exports.libdirs or {}),
+            libs = util.uniq(exports.libs or {}),
+            defines = util.uniq(util.concat(exports.defines or {}, f.defines)),
+            link_flags = util.uniq(exports.link_flags or {}),
+            binaries = util.uniq(exports.binaries or {}),
+            provides = util.uniq(f.provides),
+            features = f.list,
+            options = optionsMod.build_subset(portOpts),
+            source = util.merge(resolvedSourceMeta, { origin = vres.origin }),
+            compdb = compdbJson,
+            compdb_jsonl = jsonl,
+            compdb_entries = #entries,
+            deps = depKeys,
+            fingerprint = fingerprint,
+        }
+        store.write_manifest(st, key, manifest)
+        gcpkg.log.step("installed " .. key .. " -> " .. prefix)
+        return manifest
+    end)
+
+    cfg.in_progress[cycleKey] = nil
+    if not ok then
+        error(manifestOrErr, 0)
+    end
+    return manifestOrErr
 end
 
 return M

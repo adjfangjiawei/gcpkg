@@ -6,6 +6,7 @@ local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local yaml = require("gcpkg.yaml")
 local features = require("gcpkg.features")
+local optionsMod = require("gcpkg.options")
 local M = {}
 
 function M.dep_name(dep)
@@ -40,30 +41,65 @@ function M.ports(roots)
     return out
 end
 
--- build.lua dependencies + `requires:` of every currently enabled feature.
-function M.deps(entry, requests, name)
-    local out = util.deepcopy((entry and entry.spec or {}).dependencies or {})
-    if not entry or not fs.isfile(util.join(entry.dir, "features.yaml")) then
-        return out
-    end
-    local ok, fspec = pcall(yaml.parse_file, util.join(entry.dir, "features.yaml"))
-    if not ok or type(fspec) ~= "table" then
-        return out
-    end
-    local portName = name or (entry.spec or {}).name
-    local resolved, f = pcall(features.resolve, fspec.features or fspec,
-                              portName, requests or {})
-    if resolved then
-        for _, r in ipairs(f.requires or {}) do
-            out[#out + 1] = r
+-- build.lua dependencies + `requires:` of every currently enabled feature,
+-- plus any project-level dependency overrides (`dependencies`, `add_dependencies`,
+-- `remove_dependencies`).
+function M.deps(entry, requests, name, allOpts)
+    local portName = name or (entry and entry.spec or {}).name
+    local portOpts = allOpts and portName and optionsMod.for_port(allOpts, portName) or {}
+    local out
+    if portOpts.dependencies ~= nil then
+        out = util.deepcopy(portOpts.dependencies)
+    else
+        out = util.deepcopy((entry and entry.spec or {}).dependencies or {})
+        if entry and fs.isfile(util.join(entry.dir, "features.yaml")) then
+            local ok, fspec = pcall(yaml.parse_file, util.join(entry.dir, "features.yaml"))
+            if ok and type(fspec) == "table" then
+                local localReq = util.deepcopy(requests or {})
+                if portOpts.features then
+                    optionsMod.apply_features_to_requests(localReq, portName, portOpts.features)
+                end
+                local resolved, f = pcall(features.resolve, fspec.features or fspec,
+                                          portName, localReq)
+                if resolved then
+                    for _, r in ipairs(f.requires or {}) do
+                        out[#out + 1] = r
+                    end
+                end
+                local okM, mopts = pcall(optionsMod.resolve_manifest, fspec, portName, portOpts)
+                if okM and mopts then
+                    for _, r in ipairs(mopts.requires or {}) do
+                        out[#out + 1] = r
+                    end
+                end
+            end
         end
+    end
+    if portOpts.add_dependencies then
+        local have = {}
+        for _, d in ipairs(out) do have[M.dep_name(d)] = true end
+        for _, d in ipairs(portOpts.add_dependencies) do
+            if not have[M.dep_name(d)] then
+                out[#out + 1] = d
+                have[M.dep_name(d)] = true
+            end
+        end
+    end
+    if portOpts.remove_dependencies and #portOpts.remove_dependencies > 0 then
+        local drop = {}
+        for _, d in ipairs(portOpts.remove_dependencies) do drop[tostring(d)] = true end
+        local kept = {}
+        for _, d in ipairs(out) do
+            if not drop[M.dep_name(d)] then kept[#kept + 1] = d end
+        end
+        out = kept
     end
     return out
 end
 
 -- DFS post-order: dependencies first ("bottom-up"), i.e. the exact order in
 -- which gcpkg will build them.
-function M.order(name, ports, requests)
+function M.order(name, ports, requests, allOpts)
     local order, seen, stack = {}, {}, {}
     local function visit(n)
         if seen[n] then
@@ -75,7 +111,7 @@ function M.order(name, ports, requests)
         stack[n] = true
         local entry = ports[n]
         if entry and entry.spec then
-            for _, dep in ipairs(M.deps(entry, requests, n)) do
+            for _, dep in ipairs(M.deps(entry, requests, n, allOpts)) do
                 local d = M.dep_name(dep)
                 if not M.is_external(d) and ports[d] then
                     visit(d)

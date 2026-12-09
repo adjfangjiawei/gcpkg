@@ -17,6 +17,8 @@ local yaml = require("gcpkg.yaml")
 local json = require("gcpkg.json")
 local features = require("gcpkg.features")
 local port = require("gcpkg.port")
+local optionsMod = require("gcpkg.options")
+local versionMod = require("gcpkg.version")
 
 local M = {}
 
@@ -222,21 +224,33 @@ end
 
 function M.dep_name(spec)
     if type(spec) == "table" then
-        return tostring(spec.name or spec[1])
+        local raw = tostring(spec.name or spec[1] or "")
+        if raw:find(":") then return raw end
+        return (raw:gsub("@.*$", ""))
     end
-    return (tostring(spec):gsub("@.*$", ""))
+    local s = tostring(spec)
+    if s:find(":") then return s end
+    return (s:gsub("@.*$", ""))
 end
 
 function M.dep_version(spec)
     if type(spec) == "table" then
-        return spec.version and tostring(spec.version) or nil
+        if spec.version then return tostring(spec.version) end
+        local raw = tostring(spec.name or spec[1] or "")
+        if not raw:find(":") then
+            return raw:match("^[^@]+@(.+)$")
+        end
+        return nil
     end
-    return tostring(spec):match("^[^@]+@(.+)$")
+    local s = tostring(spec)
+    if s:find(":") then return nil end
+    return s:match("^[^@]+@(.+)$")
 end
 
 function M.dep_string(spec)
     local v = M.dep_version(spec)
     local n = M.dep_name(spec)
+    if n:find(":") then return n end
     return v and (n .. "@" .. v) or n
 end
 
@@ -399,6 +413,18 @@ local function render(y, fallbackName)
         out[#out + 1] = "features:"
         dump_table(f, 2, out)
     end
+    out[#out + 1] = ""
+    out[#out + 1] = "# Per-package options & overrides (defines, options, args, shared/static, version, url/git, ...)."
+    for _, key in ipairs({ "options", "packages", "overrides" }) do
+        local tbl = y[key]
+        if type(tbl) == "table" and next(tbl) ~= nil then
+            out[#out + 1] = key .. ":"
+            dump_table(tbl, 2, out)
+        end
+    end
+    if y.strict_versions == true then
+        out[#out + 1] = "strict_versions: true"
+    end
     -- managed workspace: preserve the OUTER/INNER split.  `gcpkg add/remove` rewrites the
     -- managed dependency block but must never drop the project's own build
     -- system declaration or its Conan command configuration.
@@ -546,26 +572,35 @@ function M.available_versions(dir)
     return out, default
 end
 
-function M.validate_version(name, wanted, roots)
+function M.validate_version(name, wanted, roots, opts)
+    opts = opts or {}
     if not wanted then
+        return
+    end
+    if tostring(name):find(":") then
         return
     end
     local dir = port.find(name, roots)
     if not dir then
+        if opts.url or opts.git or opts.path then
+            return
+        end
         error("port '" .. name .. "' not found; use `gcpkg add --local " .. name ..
-              "` to scaffold a project-private port")
+              "` to scaffold a project-private port, or pass --url=/--git= for an inline package")
     end
-    local available, default = M.available_versions(dir)
-    if available[wanted] then
+    local ok, spec = pcall(port.load, dir)
+    if not ok or type(spec) ~= "table" then
         return
     end
-    if default == wanted then
-        return
+    local fspec = port.features_file(dir) or {}
+    local portOpts = {}
+    if opts.url or opts.git or opts.path then
+        portOpts.source = { url = opts.url, git = opts.git, ref = opts.ref, dir = opts.path }
     end
-    local list = util.keys(available)
-    error("port '" .. name .. "' has no version '" .. wanted .. "'. Available: " ..
-          (#list > 0 and table.concat(list, ", ") or "(none declared)") ..
-          ". Add one to " .. util.join(dir, "features.yaml") .. " under `versions:`.")
+    local res = versionMod.resolve(name, spec, fspec, wanted, portOpts, {
+        strict_versions = opts.strict_versions,
+    })
+    return res
 end
 
 function M.describe_versions(name, roots)
@@ -574,6 +609,8 @@ function M.describe_versions(name, roots)
         error("port '" .. name .. "' not found")
     end
     local available, default = M.available_versions(dir)
+    local ok, spec = pcall(port.load, dir)
+    local fspec = port.features_file(dir) or {}
     local log = require("gcpkg.log")
     log.step("versions of " .. name .. " (port: " .. dir .. "):")
     for _, v in ipairs(util.keys(available)) do
@@ -584,6 +621,15 @@ function M.describe_versions(name, roots)
     end
     if next(available) == nil then
         log.info("  (no version declared)")
+    end
+    if ok and type(spec) == "table" then
+        local tmpl, kind = versionMod.template_info(spec, fspec)
+        if tmpl then
+            log.info("  dynamic   : ANY version supported [" .. kind .. "] -> " .. tmpl)
+            log.info("              example: gcpkg add " .. name .. "@<VERSION>")
+        else
+            log.info("  dynamic   : pass custom `url:` or `git:` in gcpkg.yaml `options:`")
+        end
     end
     return available
 end
@@ -656,9 +702,10 @@ function M.add(projectDir, specs, opts)
     for _, raw in ipairs(specs) do
         local name, wanted = M.dep_name(raw), M.dep_version(raw)
         -- A brand-new private port has no declared versions yet; the user fills
-        -- in build.lua/features.yaml. Public ports are checked strictly.
+        -- in build.lua/features.yaml. Public ports validate or derive version URLs.
+        local vres = nil
         if not opts.local_port then
-            M.validate_version(name, wanted, roots)
+            vres = M.validate_version(name, wanted, roots, opts)
         end
         local dep = M.dep_string(raw)
         local replaced = false
@@ -672,8 +719,16 @@ function M.add(projectDir, specs, opts)
         if not replaced then
             deps[#deps + 1] = dep
         end
-        local scope = opts.local_port and "project (private port)" or
-                      M.scope_of(port.find(name, roots), projectDir)
+        local scope
+        if opts.local_port then
+            scope = "project (private port)"
+        elseif name:find(":") then
+            scope = "backend"
+        elseif opts.url or opts.git or opts.path then
+            scope = "inline"
+        else
+            scope = M.scope_of(port.find(name, roots), projectDir)
+        end
         if opts.local_port and not opts.global then
             local dst = util.join(projectDir, LOCAL_PORTS_DIR, name)
             local src = port.find(name, roots)
@@ -688,8 +743,28 @@ function M.add(projectDir, specs, opts)
                          " in " .. util.join(dst, "features.yaml") .. " `versions:`")
             end
         end
-        log.info(string.format("added %-24s scope=%s%s", dep, scope,
-                               replaced and " (replaced previous version)" or ""))
+        local extraNote = replaced and " (replaced previous version)" or ""
+        if vres and vres.derived and type(vres.source) == "table" and vres.source.url then
+            extraNote = extraNote .. " [derived: " .. vres.source.url .. "]"
+        end
+        log.info(string.format("added %-24s scope=%s%s", dep, scope, extraNote))
+    end
+    -- If --url / --git / --path / --ref were supplied on `gcpkg add`, persist
+    -- them in `options:<name>` in gcpkg.yaml so builds are self-contained.
+    if not opts.global and (opts.url or opts.git or opts.path or opts.ref) and #specs == 1 then
+        local name = M.dep_name(specs[1])
+        local cur = M.read_yaml(target) or {}
+        cur.dependencies = deps
+        cur.options = type(cur.options) == "table" and cur.options or {}
+        local entry = type(cur.options[name]) == "table" and cur.options[name] or {}
+        if opts.url then entry.url = opts.url end
+        if opts.git then entry.git = opts.git end
+        if opts.ref then entry.ref = opts.ref end
+        if opts.path then entry.dir = opts.path end
+        cur.options[name] = entry
+        fs.write(target, render(cur, fallback))
+        M.write_lock_from_yaml(projectDir, target, M.read_yaml(target), opts)
+        return deps
     end
     local normalized
     if opts.global then
@@ -755,19 +830,44 @@ function M.list(projectDir, opts)
     log.info("  inherit_global : " .. tostring(y.inherit_global == true))
     log.info("  port roots     : " .. tostring(#roots))
     log.info("  dependencies   : " .. #deps .. " (project-specific)")
+    local projOpts = optionsMod.from_project(y, M.load_lua_spec(projectDir), nil)
     for _, d in ipairs(deps) do
-        local dir = port.find(M.dep_name(d), roots)
+        local name = M.dep_name(d)
+        local dir = not name:find(":") and port.find(name, roots) or nil
         local avail, default = {}, nil
+        local spec, fspec = nil, {}
         if dir then
             avail, default = M.available_versions(dir)
+            local ok, s = pcall(port.load, dir)
+            if ok and type(s) == "table" then spec = s end
+            fspec = port.features_file(dir) or {}
         end
-        local v = M.dep_version(d)
+        local po = optionsMod.for_port(projOpts, name)
+        local v = po.version or M.dep_version(d)
         local resolved = v or default or "?"
+        local scope
+        if name:find(":") then
+            scope = "backend"
+        elseif dir then
+            scope = M.scope_of(dir, projectDir)
+        elseif po.source and (po.source.url or po.source.git or po.source.dir) then
+            scope = "inline"
+        else
+            scope = "missing"
+        end
         log.info(string.format("    - %-24s version=%-10s %-8s port=%s", d,
-            tostring(resolved), "[" .. M.scope_of(dir, projectDir) .. "]",
-            tostring(dir or "NOT FOUND")))
-        if v and not avail[v] and v ~= default then
-            log.warn("      requested version " .. v .. " is not declared in this port")
+            tostring(resolved), "[" .. scope .. "]",
+            tostring(dir or (scope == "inline" and "(inline)" or (scope == "backend" and "(backend)" or "NOT FOUND")))))
+        if v and dir and not avail[v] and v ~= default then
+            local okRes, vres = pcall(versionMod.resolve, name, spec, fspec, v, po, {})
+            if okRes and vres and type(vres.source) == "table" and (vres.source.url or vres.source.git) then
+                log.info("      source (" .. vres.origin .. "): " .. tostring(vres.source.url or vres.source.git))
+            else
+                log.warn("      requested version " .. v .. " cannot be resolved automatically (supply url:/git: in options:)")
+            end
+        end
+        if optionsMod.has_build_overrides(po) then
+            log.info("      options: " .. json.encode(optionsMod.build_subset(po)))
         end
     end
     log.info("  global deps    : " .. #global ..
@@ -833,14 +933,48 @@ local function portable(p, projectDir)
     return p
 end
 
+-- Persist one or more `-o PORT:KEY=VAL` options into `<project>/gcpkg.yaml`.
+function M.set_options(projectDir, specs, opts)
+    opts = opts or {}
+    if not projectDir then
+        error("not inside a gcpkg project (no gcpkg.yaml found); run `gcpkg new DIR` first")
+    end
+    local target = util.join(projectDir, "gcpkg.yaml")
+    local y = M.read_yaml(target) or {}
+    y.options = type(y.options) == "table" and y.options or {}
+    local patch = {}
+    for _, s in ipairs(specs or {}) do
+        optionsMod.add_cli(patch, s)
+    end
+    for portName, def in pairs(patch) do
+        local merged = optionsMod.merge_port(
+            optionsMod.normalize_port(y.options[portName]),
+            def
+        )
+        if type(merged.custom) == "table" then
+            for ck, cv in pairs(merged.custom) do
+                merged[ck] = cv
+            end
+            merged.custom = nil
+        end
+        y.options[portName] = merged
+    end
+    fs.write(target, render(y, util.basename(projectDir)))
+    M.write_lock_from_yaml(projectDir, target, M.read_yaml(target), opts)
+    return y.options
+end
+
 local function describe_manifests(ordered, roots, projectDir)
     local out = {}
     for _, m in ipairs(ordered or {}) do
         local dir = port.find(m.name, roots)
         out[#out + 1] = {
             name = m.name, version = m.version, key = m.key,
-            scope = M.scope_of(dir, projectDir),
+            variant = m.variant,
+            scope = dir and M.scope_of(dir, projectDir) or (m.external and "backend" or "inline"),
             port_dir = portable(dir, projectDir),
+            source = m.source,
+            options = m.options,
             compdb_entries = m.compdb_entries or 0,
             prefix = portable(m.prefix, projectDir),
         }
@@ -926,7 +1060,14 @@ function M.install_project(projectDir, cfg)
         end
     end
     local roots = M.roots(projectDir, cfg.ports or port.get_roots(), y)
-    local sub = util.merge(cfg, { requests = requests, ports = roots })
+    local mergedOpts = optionsMod.from_project(y, luaSpec, cfg.options)
+    local sub = util.merge(cfg, {
+        requests = requests,
+        ports = roots,
+        options = mergedOpts,
+        project_dir = projectDir,
+        strict_versions = cfg.strict_versions or y.strict_versions == true,
+    })
     local deps = M.effective_dependencies(projectDir, y,
         cfg.store and cfg.store.root, luaSpec)
     local log = require("gcpkg.log")

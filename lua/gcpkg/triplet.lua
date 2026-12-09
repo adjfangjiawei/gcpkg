@@ -183,6 +183,15 @@ local DECLS = {
       "register_printf_specifier(0x7f, 0, 0)" },
     { "register_printf_modifier", { "stdio.h", "wchar.h", "printf.h" },
       "register_printf_modifier(L\"x\")" },
+    -- glibc exposes arc4random/arc4random_buf in <stdlib.h> only under
+    -- _DEFAULT_SOURCE / GNU mode, NOT strict ISO C99 (-std=c99). C99 projects
+    -- like Expat probe check_symbol_exists("arc4random_buf" "stdlib.h") under
+    -- -std=c99; test declaration under -std=c99 so strict-C99 builds never
+    -- receive an undeclared-function error when glibc has getrandom() anyway.
+    { "arc4random", { "stdlib.h" },
+      "arc4random()", { "-std=c99" } },
+    { "arc4random_buf", { "stdlib.h" },
+      "arc4random_buf((void *)0, 0)", { "-std=c99" } },
 }
 
 local STRUCT_TYPE_TMPL = [==[
@@ -852,8 +861,13 @@ function M.ensure(opts)
         lines[#lines + 1] = "int main(void) { (void)(" .. d[3] .. "); return 0; }"
         local dsrc = util.join(probeDir, "decl-" .. d[1] .. ".c")
         fs.write(dsrc, table.concat(lines, "\n") .. "\n")
+        local dcmd = { cc }
+        for _, fl in ipairs(d[4] or {}) do dcmd[#dcmd + 1] = fl end
+        dcmd[#dcmd + 1] = "-Werror=implicit-function-declaration"
+        dcmd[#dcmd + 1] = "-fsyntax-only"
+        dcmd[#dcmd + 1] = dsrc
         local declared = pcall(function()
-            probeExec({ cc, "-fsyntax-only", dsrc }, { quiet = true })
+            probeExec(dcmd, { quiet = true })
         end)
         f.decls = f.decls or {}
         f.decls[d[1]] = declared and 1 or 0

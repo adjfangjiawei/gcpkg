@@ -2,7 +2,7 @@
 
 gcpkg 是一个**元包管理器**：上层维护项目、工作区、依赖与编译数据库，下层把 CMake、Meson、GN、Autotools、Makefile、Python、Cargo、Conan 等构建方式接入同一个 store。每个库由 `build.lua` 描述构建过程，由 `features.yaml` 描述特性与版本；上游源码无需修改。
 
-当前注册表提供 **346 个 port**，覆盖网络、加密、压缩、媒体、Linux 系统栈、工具链、图形、数据结构和常用 C/C++ 库。构建结果会合并为 `compile_commands.json`，配合 `.clangd` 可以从项目代码直接跳转到依赖源码。
+当前注册表提供 **367 个 port**，覆盖网络、加密、压缩、媒体、Linux 系统栈、工具链、图形、数据结构和常用 C/C++ 库；同时支持**零样板内联包 / `github:` / `git:` / `url:` / `local:` 后端**（自动探测构建系统并导出产物），无需预先编写 port 即可接入任意上游库。每个包的构建选项（静态/动态、构建类型、CMake defines、Meson options、configure/build 参数、环境变量、依赖与任意版本）均可在项目的 `gcpkg.yaml` 或命令行 `-o` 中直接覆盖，不同选项组合在 store 中以独立变体 key 共存，互不冲突。构建结果会合并为 `compile_commands.json`，配合 `.clangd` 可以从项目代码直接跳转到依赖源码。
 
 ## 安装
 
@@ -34,15 +34,21 @@ store 保存下载的源码、prefix、manifest、编译数据库与构建日志
 ```bash
 # 查看、检查与安装
 ./build/bin/gcpkg ports --ports ./ports
+./build/bin/gcpkg search compression --ports ./ports
+./build/bin/gcpkg info opencv --ports ./ports
+./build/bin/gcpkg versions fmt --ports ./ports
 ./build/bin/gcpkg graph curl --ports ./ports
 ./build/bin/gcpkg check --ports ./ports
 ./build/bin/gcpkg install curl --ports ./ports -j 4
 ./build/bin/gcpkg install zlib@1.2.13 --ports ./ports
+./build/bin/gcpkg install fmt@10.2.1 -o fmt:shared=true --ports ./ports
 ./build/bin/gcpkg features openssl --ports ./ports
 
 # 项目工作流
 ./build/bin/gcpkg new apps/demo --name=demo
-./build/bin/gcpkg add zlib@1.2.13 -C apps/demo
+./build/bin/gcpkg add zlib@1.2.13 fmt@10.2.1 -C apps/demo
+./build/bin/gcpkg add github:ocornut/imgui@v1.91.5 -C apps/demo
+./build/bin/gcpkg set opencv:shared=true opencv:defines.BUILD_LIST=core,imgproc,dnn -C apps/demo
 ./build/bin/gcpkg add --local mylib -C apps/demo
 ./build/bin/gcpkg install -C apps/demo
 ./build/bin/gcpkg build apps/demo --ports ./ports

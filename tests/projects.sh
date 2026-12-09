@@ -84,9 +84,9 @@ capture features zlib
 lasthas "no-examples"
 assert "! grep -F 'versions' '$OUT' > /dev/null"
 
-echo "== undeclared versions are rejected, not silently faked =="
-if "${GP[@]}" add zlib@9.9.9 -C "$TMP/app-a" >> "$LOG" 2>&1; then
-    echo "FAILED: undeclared version was accepted"; exit 1
+echo "== undeclared versions are rejected in strict mode, derived flexibly by default =="
+if "${GP[@]}" add zlib@9.9.9 --strict-versions -C "$TMP/app-a" >> "$LOG" 2>&1; then
+    echo "FAILED: undeclared version was accepted under --strict-versions"; exit 1
 fi
 has "has no version '9.9.9'"
 

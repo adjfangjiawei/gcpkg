@@ -39,21 +39,91 @@ port 定义与依赖清单分别有作用域：
 
 同名依赖以项目声明优先。`gcpkg list` 会标出每个依赖实际命中的作用域。
 
-## 版本
+## 版本（任意版本，仅需在项目中设置）
 
 ```bash
-gcpkg versions zlib
+gcpkg versions fmt
+gcpkg add fmt@10.2.1 -C apps/demo
 gcpkg add zlib@1.2.13 -C apps/demo
 gcpkg build apps/demo
 ```
 
-`PORT@VERSION` 会替换 port 的 `source`、`version` 与可选 `dependencies`，生成独立的 store key、prefix 和 manifest。可用版本由 `features.yaml` 的 `versions:` 声明；未声明的版本会报错并列出备选项。
+`PORT@VERSION` 会按以下优先级解析真实上游源码，并生成独立的 store key、prefix 和 manifest：
 
-不同项目可以锁定同一库的不同版本，互不共享 prefix 或 compdb。
+1. 项目 `gcpkg.yaml` 中显式配置的 `url:` / `git:` / `dir:` / `ref:` / `commit:`；
+2. `ports/<name>/features.yaml` 中 `versions:` 声明的固定版本与 SHA256；
+3. `ports/<name>/build.lua` 的默认版本；
+4. 显式 `url_template` 或自动从 `build.lua` 默认 URL 推导版本模板（支持 `v` 前缀、下划线如 Boost `1_81_0`、短横线以及 GitHub `branch:<name>` / `commit:<sha>`）。
+
+不同项目可以锁定同一库的不同版本，也可以在项目 `options:` 中直接覆盖**传递依赖**的版本（例如依赖 `curl` 的同时指定 `options.openssl.version: "3.3.2"`）。如需严格只允许 `features.yaml` 显式列出的版本，可加 `--strict-versions` 或在 `gcpkg.yaml` 中设 `strict_versions: true`。
+
+## 项目级包选项覆盖（拒绝硬编码）
+
+任何包的可配置选项都可以在项目 `gcpkg.yaml` 的 `options:`（或内联在 `dependencies:` map 中）或通过 `gcpkg set` / `-o` 覆盖，无需修改 `ports/<name>/build.lua`：
+
+```yaml
+dependencies:
+  - opencv@4.10.0
+  - ffmpeg@7.1
+  - github:ocornut/imgui@v1.91.5
+
+options:
+  "*":                       # 项目级全局默认选项
+    build_type: Release
+    pic: true
+  opencv:
+    shared: true             # 或 static: true / linkage: both
+    defines:                 # 覆盖 CMake -D 定义（false 可移除默认定义）
+      BUILD_LIST: "core,imgproc,imgcodecs,dnn,videoio"
+      WITH_EIGEN: "ON"
+    add_dependencies: ["eigen"]
+    skip_post_install: false
+  ffmpeg:
+    args: ["--enable-network", "--enable-programs"]
+    remove_args: ["--disable-network", "--disable-programs"]
+    remove_dependencies: ["x265"]
+  openssl:
+    version: "3.3.2"         # 覆盖直接或传递依赖的版本
+    env:
+      CFLAGS: "-O3"
+```
+
+也可以通过命令行写入或临时覆盖：
+
+```bash
+gcpkg set opencv:shared=true opencv:defines.BUILD_LIST=core,imgproc,dnn -C apps/demo
+gcpkg build apps/demo -o *:build_type=Debug -o zlib:shared=true
+```
+
+支持的可配置项包括：`version`、`source`（`url`/`git`/`ref`/`tag`/`commit`/`branch`/`dir`/`sha256`/`strip`/`submodules`/`url_template`）、`kind`（`auto`/`cmake`/`meson`/`autotools`/`make`/`gn`/`cargo`/`python`/`header`）、`shared`/`static`/`linkage`、`build_type`、`pic`、`defines`/`remove_defines`、`options`/`remove_options`（Meson）、`args`/`build_args`/`remove_args`、`vars`/`targets`/`install_target`（Make）、`generator`、`source_subdir`、`env`/`cflags`/`cxxflags`/`cppflags`/`ldflags`、`dependencies`/`add_dependencies`/`remove_dependencies`、`features`、`patches`、`pre_build_cmd`/`post_install_cmd`、`cmake_no_probe`、`configure_budget`、`skip_post_install`/`skip_tests`、`exports`。
+
+不同选项组合会自动生成独立的变体 store key（`<name>-<version>-<hash>`），同一库同一版本的静态/动态或不同编译宏配置可在同一个 store 中共存，不会互相覆盖。
+
+## 零样板内联包与多来源后端
+
+无需提前在 `ports/` 中编写 `build.lua`，项目可以直接消费任意 GitHub 仓库、Git 仓库、压缩包 URL 或本地目录，`gcpkg` 会自动探测构建系统（CMake / Meson / Autotools / Makefile / GN / Cargo / Python / 纯头文件）并自动发现导出的头文件、库与编译数据库：
+
+```yaml
+dependencies:
+  - github:nlohmann/json@v3.11.3
+  - git:https://github.com/org/repo.git@v2.0
+  - url:https://example.com/libfoo-1.2.0.tar.gz
+  - local:../vendor/mylib
+  - my-custom-lib
+
+options:
+  my-custom-lib:
+    version: "1.4.0"
+    git: "https://github.com/org/my-custom-lib.git"
+    ref: "v1.4.0"
+    kind: auto
+    defines:
+      MY_OPT: "ON"
+```
 
 ## 锁文件
 
-`<project>/gcpkg.lock` 是 JSON，记录依赖规格、`inherit_global`、port roots、store 路径，以及实际解析出的 `key`、`version`、`scope`、`port_dir`、`compdb_entries`。`add` / `remove` 会把 resolved 清空并标记 `pending: true`；`install` / `build` 写回完整结果。锁文件适合提交到版本库，便于协作时复现同一组依赖。
+`<project>/gcpkg.lock` 是 JSON，记录依赖规格、`inherit_global`、port roots、store 路径，以及实际解析出的 `key`、`variant`、`version`、`scope`、`port_dir`、`source`（含实际 URL 与 SHA256）、`options` 与 `compdb_entries`。`add` / `remove` / `set` 会把 resolved 清空并标记 `pending: true`；`install` / `build` 写回完整结果。锁文件适合提交到版本库，便于协作时复现同一组依赖与配置。
 
 ## 项目构建文件
 

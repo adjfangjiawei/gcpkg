@@ -1,16 +1,40 @@
 local util = require("gcpkg.util")
+local fs = require("gcpkg.fs")
 local toolchain = require("gcpkg.toolchain")
+local optionsMod = require("gcpkg.options")
 local M = {}
+
+local function ensure_configure(o)
+    local exec = o.exec or gcpkg.exec
+    local configurePath = o.configure or util.join(o.src, "configure")
+    if fs.isfile(configurePath) then
+        return configurePath
+    end
+    -- Git/GitHub tag archives often ship configure.ac or autogen.sh without a
+    -- pre-generated ./configure script. Bootstrap automatically when needed.
+    local autogen = util.join(o.src, "autogen.sh")
+    if fs.isfile(autogen) then
+        exec({ "sh", autogen }, { cwd = o.src, log = o.log, env = util.merge(o.env or {}, { NOCONFIGURE = "1" }) })
+    elseif fs.isfile(util.join(o.src, "configure.ac")) or fs.isfile(util.join(o.src, "configure.in")) then
+        exec({ "autoreconf", "-fi" }, { cwd = o.src, log = o.log, env = o.env })
+    end
+    return configurePath
+end
 
 function M.configure(o)
     local exec = o.exec or gcpkg.exec
     local cwd = o.cwd or o.src
-    local cmd = { o.configure or util.join(o.src, "configure"),
-                  "--prefix=" .. (o.prefix or "/usr/local") }
+    local configurePath = ensure_configure(o)
+    local raw = { "--prefix=" .. (o.prefix or "/usr/local") }
     for _, a in ipairs(o.args or {}) do
-        cmd[#cmd + 1] = tostring(a)
+        raw[#raw + 1] = tostring(a)
     end
     for _, a in ipairs(toolchain.autotools_args()) do
+        raw[#raw + 1] = a
+    end
+    local deduped = optionsMod.dedup_configure_args(raw)
+    local cmd = { configurePath }
+    for _, a in ipairs(deduped) do
         cmd[#cmd + 1] = a
     end
     exec(cmd, { cwd = cwd, log = o.log, env = o.env })

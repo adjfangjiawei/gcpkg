@@ -171,8 +171,29 @@ function M.extract(archive, dest, strip, opts)
     phase(opts, "info", "  expanding source tree: progress is printed while tar runs")
 
     if util.endswith(archive, ".zip") then
-        local cmd = { "unzip", "-q", "-o", archive, "-d", dest }
-        gcpkg.exec(cmd, { log = opts.log })
+        local stripCount = strip == nil and 1 or tonumber(strip) or 0
+        if stripCount > 0 then
+            local tmp = dest .. ".zip-extract"
+            fs.rm(tmp)
+            fs.mkdirs(tmp)
+            gcpkg.exec({ "unzip", "-q", "-o", archive, "-d", tmp }, { log = opts.log })
+            local cur = tmp
+            for _ = 1, stripCount do
+                local entries = fs.listdir(cur) or {}
+                if #entries == 1 and fs.isdir(util.join(cur, entries[1])) then
+                    cur = util.join(cur, entries[1])
+                else
+                    break
+                end
+            end
+            for _, entry in ipairs(fs.listdir(cur) or {}) do
+                gcpkg.exec({ "mv", util.join(cur, entry), dest }, { log = opts.log })
+            end
+            fs.rm(tmp)
+        else
+            local cmd = { "unzip", "-q", "-o", archive, "-d", dest }
+            gcpkg.exec(cmd, { log = opts.log })
+        end
     else
         -- GNU tar defaults to restoring owner, mode, mtime, ACLs, SELinux and
         -- xattrs for EVERY entry. A CMake source tree has ~29k entries; on
@@ -198,39 +219,104 @@ end
 function M.git_clone(url, ref, dest, opts)
     opts = opts or {}
     fs.mkdirs(util.dirname(dest))
-    local cmd = { "git", "clone", "--depth", "1" }
-    if ref and ref ~= "" then
-        cmd[#cmd + 1] = "--branch"
-        cmd[#cmd + 1] = ref
-    end
-    cmd[#cmd + 1] = url
-    cmd[#cmd + 1] = dest
+    local commit = opts.commit
+    local submodules = opts.submodules
     proxy.assert_reachable("clone " .. url)
-    phase(opts, "step", "cloning " .. url)
+    phase(opts, "step", "cloning " .. url ..
+          (commit and (" @" .. commit) or (ref and ref ~= "" and (" @" .. ref) or "")))
     local started = now()
     -- proxy.env() also carries GIT_CONFIG_COUNT/KEY_0/VALUE_0, which forces
     -- git's http.proxy without putting a credentialed URL on the command line.
-    gcpkg.exec(cmd, { log = opts.log, env = proxy.env() })
+    local env = proxy.env()
+    if commit and commit ~= "" then
+        fs.mkdirs(dest)
+        gcpkg.exec({ "git", "init", dest }, { log = opts.log, env = env })
+        gcpkg.exec({ "git", "-C", dest, "remote", "add", "origin", url },
+                   { log = opts.log, env = env })
+        local rc = gcpkg.exec({ "git", "-C", dest, "fetch", "--depth", "1", "origin", commit },
+                              { log = opts.log, env = env, check = false })
+        if rc ~= 0 then
+            gcpkg.exec({ "git", "-C", dest, "fetch", "origin" }, { log = opts.log, env = env })
+            gcpkg.exec({ "git", "-C", dest, "checkout", commit }, { log = opts.log, env = env })
+        else
+            gcpkg.exec({ "git", "-C", dest, "checkout", "FETCH_HEAD" }, { log = opts.log, env = env })
+        end
+        if submodules == true or submodules == "recursive" then
+            gcpkg.exec({ "git", "-C", dest, "submodule", "update", "--init", "--recursive" },
+                       { log = opts.log, env = env })
+        end
+    else
+        local cmd = { "git", "clone", "--depth", "1" }
+        if submodules == true or submodules == "recursive" then
+            cmd[#cmd + 1] = "--recurse-submodules"
+        end
+        if ref and ref ~= "" then
+            cmd[#cmd + 1] = "--branch"
+            cmd[#cmd + 1] = ref
+        end
+        cmd[#cmd + 1] = url
+        cmd[#cmd + 1] = dest
+        gcpkg.exec(cmd, { log = opts.log, env = env })
+    end
     phase(opts, "info", string.format("cloned %s in %s", url,
           humanDuration(math.max(now() - started, 0))))
 end
 
--- prepare(source, srcDir, opts) -> srcDir
+-- Apply project-supplied patch files cleanly (idempotent via marker).
+function M.apply_patches(srcDir, patches, opts)
+    opts = opts or {}
+    if type(patches) ~= "table" or #patches == 0 then
+        return
+    end
+    local marker = util.join(srcDir, ".gcpkg-patches-applied")
+    local id = table.concat(util.map(patches, tostring), "\n")
+    if fs.isfile(marker) and fs.read(marker) == id then
+        return
+    end
+    for _, p in ipairs(patches) do
+        local patchPath = tostring(p)
+        if opts.project_dir and not util.isabs(patchPath) then
+            local cand = util.abs(patchPath, opts.project_dir)
+            if fs.isfile(cand) then patchPath = cand end
+        end
+        if not fs.isfile(patchPath) then
+            error("patch file not found: " .. patchPath)
+        end
+        phase(opts, "step", "applying patch " .. util.basename(patchPath))
+        local rc = gcpkg.exec({ "patch", "-p1", "--forward", "--batch", "-i", patchPath },
+                              { cwd = srcDir, log = opts.log, check = false })
+        if rc ~= 0 then
+            error("failed to apply patch " .. patchPath .. " in " .. srcDir)
+        end
+    end
+    fs.write(marker, id)
+end
+
+-- prepare(source, srcDir, opts) -> srcDir, resolvedMeta
 -- source can be declarative (url / git / dir) or a function for anything else.
 function M.prepare(source, srcDir, opts)
     opts = opts or {}
     if not source then
         fs.mkdirs(srcDir)
-        return srcDir
+        return srcDir, {}
     end
     if type(source) == "function" then
         fs.mkdirs(srcDir)
         source({ dir = srcDir, exec = opts.exec or gcpkg.exec, log = opts.log })
-        return srcDir
+        return srcDir, { kind = "function" }
     end
     if type(source) ~= "table" then
         error("port.source must be a table or a function")
     end
+
+    local resolvedMeta = {
+        url = source.url,
+        git = source.git,
+        ref = source.ref or source.tag or source.branch,
+        commit = source.commit,
+        dir = source.dir,
+        sha256 = source.sha256,
+    }
 
     -- The marker records the exact source identity: a port may legitimately
     -- change its URL or checksum while keeping name/version (e.g. after a
@@ -241,13 +327,19 @@ function M.prepare(source, srcDir, opts)
     if source.sha256 then
         identity = identity .. "|" .. source.sha256
     end
-    if source.git and source.ref then
-        identity = identity .. "|" .. source.ref
+    if source.git and (source.ref or source.tag or source.branch) then
+        identity = identity .. "|" .. tostring(source.ref or source.tag or source.branch)
+    end
+    if source.git and source.commit then
+        identity = identity .. "|commit:" .. tostring(source.commit)
+    end
+    if source.submodules then
+        identity = identity .. "|submodules:" .. tostring(source.submodules)
     end
     if fs.isfile(marker) then
         if fs.read(marker) == identity then
             phase(opts, "info", "reusing prepared sources " .. srcDir)
-            return srcDir
+            return srcDir, resolvedMeta
         end
         phase(opts, "warn", "source identity changed, refreshing " .. srcDir)
         fs.rm(srcDir)
@@ -257,7 +349,11 @@ function M.prepare(source, srcDir, opts)
     if source.git then
         local tmp = srcDir .. ".git-checkout"
         fs.rm(tmp)
-        M.git_clone(source.git, source.ref, tmp, opts)
+        M.git_clone(source.git, source.ref or source.tag or source.branch, tmp, {
+            log = opts.log,
+            commit = source.commit,
+            submodules = source.submodules,
+        })
         -- move contents into the stable srcDir (strip the extra directory level)
         for _, entry in ipairs(fs.listdir(tmp)) do
             gcpkg.exec({ "mv", util.join(tmp, entry), srcDir }, { log = opts.log })
@@ -266,6 +362,7 @@ function M.prepare(source, srcDir, opts)
     elseif source.dir then
         -- A local/vendor directory: used as-is (no copy).
         srcDir = util.join(source.dir)
+        return srcDir, resolvedMeta
     elseif source.url then
         local name = util.basename(source.url):gsub("%?.*$", "")
         -- Scope the download cache by the port's stable srcDir key. Several
@@ -275,12 +372,15 @@ function M.prepare(source, srcDir, opts)
         local cache = util.join(opts.cache_dir or util.join(srcDir, "..", "cache"),
                                 util.basename(srcDir) .. "-" .. name)
         M.download(source.url, cache, source.sha256, opts)
-        M.extract(cache, srcDir, source.strip or 1, opts)
+        if not resolvedMeta.sha256 then
+            resolvedMeta.sha256 = M.sha256(cache)
+        end
+        M.extract(cache, srcDir, source.strip == nil and 1 or source.strip, opts)
     else
         error("port.source needs url, git or dir")
     end
     fs.write(marker, identity)
-    return srcDir
+    return srcDir, resolvedMeta
 end
 
 return M

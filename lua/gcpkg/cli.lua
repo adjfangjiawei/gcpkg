@@ -8,6 +8,8 @@ local config = require("gcpkg.config")
 local managed = require("gcpkg.managed")
 local meta = require("gcpkg.meta")
 local toolchain = require("gcpkg.toolchain")
+local optionsMod = require("gcpkg.options")
+local versionMod = require("gcpkg.version")
 local M = {}
 
 local USAGE = [[
@@ -20,8 +22,11 @@ Project workflow (pnpm-style):
   gcpkg add --local NAME            add a project-private port (gcpkg-ports/NAME/)
   gcpkg add -g DEP[@VERSION]...     add to the user-wide (public) dependency list
   gcpkg remove NAME...              remove libraries from this project
+  gcpkg set PORT:KEY=VAL...         persist per-package build options in gcpkg.yaml
   gcpkg list [DIR]                  show project deps, scopes, versions and lock
-  gcpkg versions PORT               list versions declared for a port
+  gcpkg versions PORT               list versions & dynamic URL template for a port
+  gcpkg info PORT                   show port metadata, options, features & versions
+  gcpkg search QUERY                search ports by name, description or build kind
   gcpkg proxy [URL|--unset]         show / set / clear the proxy configuration
   gcpkg proxy --check               verify the configured proxy listener
   gcpkg store show                show the effective package store
@@ -80,6 +85,8 @@ Options:
   --llvm-home=DIR                  select an installed LLVM/Clang binary tree
   --llvm-version=N                 version for `gcpkg llvm install`
   --feature=PORT:NAME, -f ...      enable a feature (prefix '-' disables it)
+  --option=PORT:KEY=VAL, -o ...    override any package option (defines.*, shared, build_type, args, version, url, ...)
+  --strict-versions                reject versions not explicitly listed in features.yaml
   -j N, --jobs=N                   parallel jobs (default: all CPU cores)
   --no-cache                       force rebuild even if the store is fresh
   --verbose                        print every executed command
@@ -123,8 +130,8 @@ Examples:
 
 local function parse(args)
     local o = {
-        requests = {}, jobs = gcpkg.sys.nproc(), no_cache = false, help = false,
-        positional = {},
+        requests = {}, options = {}, jobs = gcpkg.sys.nproc(), no_cache = false,
+        help = false, positional = {},
     }
     local i = 1
     while i <= #args do
@@ -216,6 +223,16 @@ local function parse(args)
             features.add_request(o.requests, a:match("^--feature=(.*)$"))
         elseif a == "--feature" or a == "-f" then
             features.add_request(o.requests, nextval())
+        elseif a:match("^--option=") then
+            optionsMod.add_cli(o.options, a:match("^--option=(.*)$"))
+        elseif a == "--option" or a == "-o" then
+            optionsMod.add_cli(o.options, nextval())
+        elseif a == "--strict-versions" then
+            o.strict_versions = true
+        elseif a:match("^--git=") then
+            o.git = a:match("^--git=(.*)$")
+        elseif a == "--git" then
+            o.git = nextval()
         elseif a:match("^--jobs=") then
             o.jobs = tonumber(a:match("^--jobs=(.*)$")) or o.jobs
         elseif a == "--jobs" or a == "-j" then
@@ -452,11 +469,14 @@ local function workspaceCli(o, cfg)
     if sub == "new" then
         local dir = o.positional[3] or o.dir
         if not dir then error("workspace new needs a directory (gcpkg workspace new DIR)") end
+        paths.allow_root(util.abs(dir))
         meta.init(dir, o.name)
         log.info("  add repos: gcpkg workspace add -C " .. dir .. " --name=NAME --url=URL")
         log.info("  then:      gcpkg workspace sync -C " .. dir)
         return 0
-    elseif sub == "add" then
+    end
+    paths.allow_root(root)
+    if sub == "add" then
         local name = o.name or o.positional[3]
         if not name then error("workspace add needs --name=NAME") end
         meta.add(root, {
@@ -598,7 +618,9 @@ function M.main(args)
         state_dir = st.root,
     })
     local cfg = {
-        store = st, ports = roots, requests = o.requests, jobs = o.jobs,
+        store = st, ports = roots, requests = o.requests, options = o.options,
+        strict_versions = o.strict_versions,
+        jobs = o.jobs,
         no_cache = o.no_cache, share = o.share or gcpkg.sys.share(),
         system = o.system, systems = o.systems, cmd = o.cmd,
         commands = o.commands, out = o.out, install_prefix = o.install_prefix,
@@ -616,7 +638,9 @@ function M.main(args)
     elseif cmd == "llvm" then
         return llvmCli(o, cfg)
     elseif cmd == "sync" or cmd == "update" then
-        meta.sync(managedRoot(o), cfg,
+        local mr = managedRoot(o)
+        paths.allow_root(mr)
+        meta.sync(mr, cfg,
                   util.merge(o, { update = (cmd == "update" or o.update == true) }))
         return 0
     elseif cmd == "status" then
@@ -624,7 +648,12 @@ function M.main(args)
     elseif cmd == "tree" then
         return meta.graph(managedRoot(o), cfg, o)
     elseif cmd == "inject" then
-        local injection = require("gcpkg.inject").from_lock(project_dir(o), cfg, {
+        local pdir = project_dir(o)
+        paths.allow_root(pdir)
+        if o.out then paths.allow_root(util.abs(o.out)) end
+        if o.build_dir then paths.allow_root(util.abs(o.build_dir)) end
+        if o.install_prefix then paths.allow_root(util.abs(o.install_prefix)) end
+        local injection = require("gcpkg.inject").from_lock(pdir, cfg, {
             out = o.out, install = o.install, system = o.system,
             systems = o.systems, build_dir = o.build_dir,
             install_prefix = o.install_prefix, compdb = o.compdb,
@@ -641,6 +670,9 @@ function M.main(args)
         local value = o.positional[2]
         if o.local_port and not projDir then
             error("--local needs a gcpkg project (run `gcpkg new DIR` first)")
+        end
+        if projDir and not o.global then
+            paths.allow_root(projDir)
         end
         if value == "--check" or value == "check" then
             local p = proxy.describe({ project_dir = projDir, proxy = o.proxy,
@@ -673,6 +705,7 @@ function M.main(args)
         if not dir then
             error("new needs a directory (gcpkg new DIR)")
         end
+        paths.allow_root(util.abs(dir))
         local created = workspace.new_project(dir, o.name)
         log.step("created project " .. created)
         log.info("  gcpkg.lua / gcpkg.yaml / src/main.c / gcpkg-ports/")
@@ -683,16 +716,31 @@ function M.main(args)
         if #specs == 0 then
             error("add needs at least one dependency (e.g. gcpkg add zlib@1.2.13)")
         end
+        if projDir and not o.global then paths.allow_root(projDir) end
         workspace.add(projDir, specs, {
             roots = roots, storeRoot = st.root, global = o.global,
             local_port = o.local_port,
+            url = o.url, git = o.git, ref = o.ref, path = o.path,
+            strict_versions = o.strict_versions,
         })
+        return 0
+    elseif cmd == "set" then
+        local specs = tail(o.positional, 2)
+        if #specs == 0 then
+            error("set needs at least one option (e.g. gcpkg set opencv:shared=true opencv:defines.BUILD_LIST=core,dnn)")
+        end
+        if projDir then paths.allow_root(projDir) end
+        workspace.set_options(projDir, specs, {
+            roots = roots, storeRoot = st.root,
+        })
+        log.step("updated options in " .. util.join(projDir, "gcpkg.yaml"))
         return 0
     elseif cmd == "remove" then
         local specs = tail(o.positional, 2)
         if #specs == 0 then
             error("remove needs at least one library name")
         end
+        if projDir and not o.global then paths.allow_root(projDir) end
         workspace.remove(projDir, specs, {
             roots = roots, storeRoot = st.root, global = o.global,
         })
@@ -712,14 +760,66 @@ function M.main(args)
         end
         workspace.describe_versions(name, roots)
         return 0
+    elseif cmd == "search" then
+        local query = (o.positional[2] or ""):lower()
+        local graph = require("gcpkg.graph")
+        local ports = graph.ports(roots)
+        local names = util.keys(ports)
+        local hits = 0
+        for _, n in ipairs(names) do
+            local s = ports[n].spec or {}
+            local desc = tostring(s.description or "")
+            local kind = tostring(s._recipe_kind or "custom")
+            if query == "" or n:lower():find(query, 1, true) or
+               desc:lower():find(query, 1, true) or kind:lower():find(query, 1, true) then
+                hits = hits + 1
+                log.info(string.format("  %-22s %-12s %-10s %s",
+                    n, tostring(s.version or "?"), "[" .. kind .. "]", desc))
+            end
+        end
+        log.step(hits .. " port(s) matched" .. (query ~= "" and (" '" .. query .. "'") or ""))
+        return 0
+    elseif cmd == "info" then
+        local name = o.positional[2]
+        if not name then error("info needs a port name") end
+        local dir = port.find(name, roots)
+        if not dir then error("port '" .. name .. "' not found") end
+        local spec = port.load(dir)
+        local fspec = port.features_file(dir) or {}
+        local tmpl, tkind = versionMod.template_info(spec, fspec)
+        log.step("port " .. (spec.name or name) .. " @ " .. tostring(spec.version or "?"))
+        log.info("  dir         : " .. dir)
+        log.info("  kind        : " .. tostring(spec._recipe_kind or "custom"))
+        if spec.description then log.info("  description : " .. tostring(spec.description)) end
+        if spec.license then log.info("  license     : " .. tostring(spec.license)) end
+        if spec.homepage then log.info("  homepage    : " .. tostring(spec.homepage)) end
+        local deps = {}
+        for _, d in ipairs(spec.dependencies or {}) do
+            deps[#deps + 1] = workspace.dep_string(d)
+        end
+        log.info("  deps        : " .. (#deps > 0 and table.concat(deps, ", ") or "(none)"))
+        if tmpl then
+            log.info("  versions    : any version via [" .. tkind .. "] " .. tmpl)
+        end
+        local avail = util.keys(fspec.versions or {})
+        if #avail > 0 then
+            log.info("  pinned      : " .. table.concat(avail, ", "))
+        end
+        print(features.describe(fspec.features or fspec, name))
+        print(optionsMod.describe_manifest(fspec, name))
+        return 0
     elseif cmd == "build" then
-        require("gcpkg.project").build(project_dir(o), cfg, {
+        local pdir = project_dir(o)
+        paths.allow_root(pdir)
+        require("gcpkg.project").build(pdir, cfg, {
             system = o.system, systems = o.systems, cmd = o.cmd,
             dry_run = o.dry_run,
         })
         return 0
     elseif cmd == "compdb" then
-        require("gcpkg.project").build(project_dir(o), cfg, {
+        local pdir = project_dir(o)
+        paths.allow_root(pdir)
+        require("gcpkg.project").build(pdir, cfg, {
             skip_build = true, system = o.system, systems = o.systems,
             cmd = o.cmd,
         })
@@ -734,11 +834,14 @@ function M.main(args)
             if not root then
                 error("install with no argument needs a gcpkg.yaml (run `gcpkg new DIR`)")
             end
+            paths.allow_root(root)
             workspace.install_project(root, cfg)
             return 0
         end
-        local m = port.install(o.positional[2], cfg)
-        log.info("manifest: " .. storeMod.manifest_path(st, m.key))
+        local m = port.install_or_backend(o.positional[2], cfg)
+        if m.key then
+            log.info("manifest: " .. storeMod.manifest_path(st, m.key))
+        end
         return 0
     elseif cmd == "triplet" then
         local triplet = require("gcpkg.triplet")
@@ -831,7 +934,7 @@ function M.main(args)
             error("graph needs a port name")
         end
         local graph = require("gcpkg.graph")
-        local order = graph.order(name, graph.ports(roots), o.requests)
+        local order = graph.order(name, graph.ports(roots), o.requests, o.options)
         log.step("bottom-up build order for " .. name .. ":")
         for i, n in ipairs(order) do
             log.info(string.format("  %2d. %s", i, n))
@@ -857,7 +960,9 @@ function M.main(args)
         end
         -- Always scaffold into the FIRST PUBLIC root, not a project-private
         -- directory -- public ports are shared by every project.
-        local dir = util.join(util.abs(publicRoots[1]), name)
+        local pubRoot = util.abs(publicRoots[1])
+        paths.allow_root(pubRoot)
+        local dir = util.join(pubRoot, name)
         if fs.exists(util.join(dir, "build.lua")) then
             error("port already exists: " .. dir)
         end

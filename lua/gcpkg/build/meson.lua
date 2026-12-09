@@ -14,6 +14,27 @@ local fs = require("gcpkg.fs")
 local toolchain = require("gcpkg.toolchain")
 local M = {}
 
+local function dedup_meson_args(cmd)
+    local seen, out = {}, {}
+    for i = #cmd, 1, -1 do
+        local a = tostring(cmd[i])
+        local key = a:match("^%-D([^=]+)=")
+        if not key then
+            local longOpt = a:match("^%-%-([%w_%-]+)=")
+            if longOpt then key = "--" .. longOpt end
+        end
+        if key then
+            if not seen[key] then
+                seen[key] = true
+                table.insert(out, 1, a)
+            end
+        else
+            table.insert(out, 1, a)
+        end
+    end
+    return out
+end
+
 function M.all(o)
     local exec = o.exec or gcpkg.exec
     local src = o.src or error("meson.all: missing src")
@@ -38,8 +59,8 @@ function M.all(o)
     if configured then
         setup[#setup + 1] = "--reconfigure"
     end
-    for k, v in pairs(o.options or {}) do
-        setup[#setup + 1] = "-D" .. tostring(k) .. "=" .. tostring(v)
+    for _, k in ipairs(util.keys(o.options or {})) do
+        setup[#setup + 1] = "-D" .. tostring(k) .. "=" .. tostring(o.options[k])
     end
     local hasCross = false
     for _, a in ipairs(o.args or {}) do
@@ -52,9 +73,12 @@ function M.all(o)
         end
     end
 
-    exec(setup, { cwd = src, log = o.log, env = o.env })
-    exec({ "meson", "compile", "-C", build, "-j", tostring(o.jobs or gcpkg.sys.nproc()) },
-         { cwd = src, log = o.log, env = o.env })
+    exec(dedup_meson_args(setup), { cwd = src, log = o.log, env = o.env })
+    local compileCmd = { "meson", "compile", "-C", build, "-j", tostring(o.jobs or gcpkg.sys.nproc()) }
+    for _, a in ipairs(o.build_args or {}) do
+        compileCmd[#compileCmd + 1] = tostring(a)
+    end
+    exec(compileCmd, { cwd = src, log = o.log, env = o.env })
     exec({ "meson", "install", "-C", build },
          { cwd = src, log = o.log, env = o.env })
     return { compdb_files = { util.join(build, "compile_commands.json") } }

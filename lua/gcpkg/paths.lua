@@ -59,8 +59,37 @@ function M.configure(store_root)
         end
     end
     M.roots = out
+    M.base_roots = { table.unpack(out) }
     M.configured = true
     return M.roots
+end
+
+-- Allow an explicit user-targeted project/workspace directory as writable
+-- during project/workspace CLI commands (`new`, `add`, `build`, `inject`, ...).
+-- Port builds still run under `store_only()` so ports can never write outside
+-- the store / program directory.
+function M.allow_root(dir)
+    if not M.configured or not dir or tostring(dir) == "" then
+        return
+    end
+    local r = norm(dir)
+    for _, existing in ipairs(M.roots) do
+        if existing == r then return end
+    end
+    M.roots[#M.roots + 1] = r
+end
+
+-- Run `fn` with writes strictly confined to the store + program directory.
+function M.store_only(fn)
+    if not M.configured or not M.base_roots then
+        return fn()
+    end
+    local saved = M.roots
+    M.roots = M.base_roots
+    local ok, a, b, c = pcall(fn)
+    M.roots = saved
+    if not ok then error(a, 0) end
+    return a, b, c
 end
 
 local function inside(path, root)

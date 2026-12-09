@@ -17,6 +17,8 @@ local proxy = require("gcpkg.proxy")
 local inject = require("gcpkg.inject")
 local inner = require("gcpkg.inner")
 local toolchain = require("gcpkg.toolchain")
+local optionsMod = require("gcpkg.options")
+local paths = require("gcpkg.paths")
 local M = {}
 
 local function load(project_dir)
@@ -97,13 +99,21 @@ function M.build(projectDir, cfg, opts)
     opts = opts or {}
     cfg = cfg or {}
     projectDir = fs.realpath(projectDir or fs.cwd())
+    paths.allow_root(projectDir)
     local spec, y = load(projectDir)
     local requests = mergeRequests(cfg.requests, features.from_yaml(y))
+    local mergedOpts = optionsMod.from_project(y, spec, cfg.options)
     -- Project-private ports (gcpkg-ports/) + the user registry + the public
     -- registry. First match wins, so a project can override one library
-    -- without forking the shared 145-port registry.
+    -- without forking the shared registry.
     local roots = workspace.roots(projectDir, cfg.ports or port.get_roots(), y)
-    local projectCfg = util.merge(cfg, { requests = requests, ports = roots })
+    local projectCfg = util.merge(cfg, {
+        requests = requests,
+        ports = roots,
+        options = mergedOpts,
+        project_dir = projectDir,
+        strict_versions = cfg.strict_versions or y.strict_versions == true,
+    })
 
     -- Deps may live in gcpkg.lua, in the project's managed gcpkg.yaml block,
     -- or (opt-in) in the user's global gcpkg.yaml. First declaration wins.
