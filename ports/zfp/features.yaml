@@ -1,0 +1,47 @@
+schema: 1
+port: zfp
+url_template: "https://codeload.github.com/LLNL/zfp/tar.gz/refs/tags/{version}"
+
+options:
+  zfp_with_openmp:
+    type: bool
+    default: false
+    define: ZFP_WITH_OPENMP
+    description: "Enable OpenMP parallel compression"
+  zfp_with_cuda:
+    type: bool
+    default: false
+    define: ZFP_WITH_CUDA
+    requires: ["nvidia"]
+    description: "Enable CUDA GPU compression"
+  build_utilities:
+    type: bool
+    default: false
+    define: BUILD_UTILITIES
+    description: "Build zfp CLI utility"
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "Build ZFP unit tests"
+  build_examples:
+    type: bool
+    default: false
+    define: BUILD_EXAMPLES
+    description: "Build ZFP examples"
+
+features:
+  no-tests:
+    default: false
+    description: Skip tests
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libzfp.a
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libzfp.so
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

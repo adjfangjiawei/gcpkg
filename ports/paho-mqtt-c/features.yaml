@@ -1,0 +1,57 @@
+schema: 1
+port: paho-mqtt-c
+url_template: "https://codeload.github.com/eclipse-paho/paho.mqtt.c/tar.gz/refs/tags/v{version}"
+
+options:
+  paho_with_ssl:
+    type: bool
+    default: false
+    define: PAHO_WITH_SSL
+    requires: ["openssl"]
+    description: "Build SSL-enabled MQTT client libraries (paho-mqtt3as / paho-mqtt3cs)"
+  paho_build_static:
+    type: bool
+    default: true
+    define: PAHO_BUILD_STATIC
+    description: "Build static Paho MQTT libraries"
+  paho_build_shared:
+    type: bool
+    default: false
+    define: PAHO_BUILD_SHARED
+    description: "Build shared Paho MQTT libraries"
+  paho_build_samples:
+    type: bool
+    default: false
+    define: PAHO_BUILD_SAMPLES
+    description: "Build sample MQTT clients"
+  paho_build_document:
+    type: bool
+    default: false
+    define: PAHO_BUILD_DOCUMENTATION
+    description: "Build Doxygen documentation"
+  paho_enable_testing:
+    type: bool
+    default: false
+    define: PAHO_ENABLE_TESTING
+    description: "Build test suite"
+  paho_high_performance:
+    type: bool
+    default: false
+    define: PAHO_HIGH_PERFORMANCE
+    description: "Disable tracing and heap tracking for maximum throughput"
+
+features:
+  no-tests:
+    default: false
+    description: Skip tests
+    args: ["-DPAHO_ENABLE_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static Paho MQTT libraries
+    args: ["-DPAHO_BUILD_STATIC=ON", "-DPAHO_BUILD_SHARED=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared Paho MQTT libraries
+    args: ["-DPAHO_BUILD_SHARED=ON", "-DPAHO_BUILD_STATIC=OFF"]
+    conflicts: ["static"]

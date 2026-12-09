@@ -1,0 +1,51 @@
+schema: 1
+port: openblas
+url_template: "https://codeload.github.com/OpenMathLib/OpenBLAS/tar.gz/refs/tags/v{version}"
+
+options:
+  build_without_lapack:
+    type: bool
+    default: true
+    define: BUILD_WITHOUT_LAPACK
+    description: "Skip Fortran LAPACK routines (pure C/ASM BLAS only)"
+  use_thread:
+    type: bool
+    default: true
+    define: USE_THREAD
+    description: "Enable multithreaded BLAS execution"
+  use_openmp:
+    type: bool
+    default: false
+    define: USE_OPENMP
+    description: "Use OpenMP instead of pthreads"
+  dynamic_arch:
+    type: bool
+    default: true
+    define: DYNAMIC_ARCH
+    description: "Compile kernels for multiple CPU architectures with runtime dispatch"
+  num_threads:
+    type: int
+    default: 64
+    define: NUM_THREADS
+    description: "Maximum number of worker threads supported"
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "Build OpenBLAS test suite"
+
+features:
+  no-tests:
+    default: false
+    description: Skip OpenBLAS tests
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libopenblas.a
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libopenblas.so
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

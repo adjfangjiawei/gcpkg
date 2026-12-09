@@ -1,0 +1,51 @@
+schema: 1
+port: glfw
+url_template: "https://codeload.github.com/glfw/glfw/tar.gz/refs/tags/{version}"
+
+options:
+  glfw_build_examples:
+    type: bool
+    default: false
+    define: GLFW_BUILD_EXAMPLES
+    description: "Build the GLFW example programs"
+  glfw_build_tests:
+    type: bool
+    default: false
+    define: GLFW_BUILD_TESTS
+    description: "Build the GLFW test programs"
+  glfw_build_docs:
+    type: bool
+    default: false
+    define: GLFW_BUILD_DOCS
+    description: "Build the GLFW documentation"
+  glfw_build_x11:
+    type: bool
+    default: true
+    define: GLFW_BUILD_X11
+    description: "Build support for X11"
+  glfw_build_wayland:
+    type: bool
+    default: true
+    define: GLFW_BUILD_WAYLAND
+    description: "Build support for Wayland"
+  glfw_install:
+    type: bool
+    default: true
+    define: GLFW_INSTALL
+    description: "Generate installation target"
+
+features:
+  no-tests:
+    default: false
+    description: Skip GLFW test programs
+    args: ["-DGLFW_BUILD_TESTS=OFF"]
+  static:
+    default: true
+    description: Build static libglfw3.a
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libglfw.so
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

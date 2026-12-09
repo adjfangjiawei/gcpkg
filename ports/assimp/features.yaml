@@ -1,0 +1,61 @@
+schema: 1
+port: assimp
+url_template: "https://codeload.github.com/assimp/assimp/tar.gz/refs/tags/v{version}"
+
+options:
+  assimp_build_tests:
+    type: bool
+    default: false
+    define: ASSIMP_BUILD_TESTS
+    description: "Build Assimp unit test suite"
+  assimp_build_assimp_tools:
+    type: bool
+    default: false
+    define: ASSIMP_BUILD_ASSIMP_TOOLS
+    description: "Build assimp CLI tool"
+  assimp_build_samples:
+    type: bool
+    default: false
+    define: ASSIMP_BUILD_SAMPLES
+    description: "Build Assimp sample applications"
+  assimp_build_zlib:
+    type: bool
+    default: false
+    define: ASSIMP_BUILD_ZLIB
+    description: "Build bundled zlib instead of using gcpkg zlib"
+  assimp_no_export:
+    type: bool
+    default: false
+    define: ASSIMP_NO_EXPORT
+    description: "Disable all 3D exporter formats to reduce binary size"
+  assimp_double_precision:
+    type: bool
+    default: false
+    define: ASSIMP_DOUBLE_PRECISION
+    description: "Use 64-bit double precision floats throughout Assimp"
+  assimp_warnings_as_errors:
+    type: bool
+    default: false
+    define: ASSIMP_WARNINGS_AS_ERRORS
+    description: "Treat compiler warnings as errors"
+  assimp_build_all_importers_by_default:
+    type: bool
+    default: true
+    define: ASSIMP_BUILD_ALL_IMPORTERS_BY_DEFAULT
+    description: "Enable all supported 3D asset importers by default"
+
+features:
+  no-tests:
+    default: false
+    description: Skip Assimp tests
+    args: ["-DASSIMP_BUILD_TESTS=OFF"]
+  static:
+    default: true
+    description: Build static libassimp.a
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libassimp.so
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

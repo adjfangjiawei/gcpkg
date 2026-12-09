@@ -1,0 +1,67 @@
+schema: 1
+port: ceres-solver
+url_template: "https://codeload.github.com/ceres-solver/ceres-solver/tar.gz/refs/tags/{version}"
+
+options:
+  miniglog:
+    type: bool
+    default: true
+    define: MINIGLOG
+    description: "Use Ceres built-in minimal glog replacement instead of external glog"
+  use_cuda:
+    type: bool
+    default: false
+    define: USE_CUDA
+    requires: ["nvidia"]
+    description: "Enable NVIDIA CUDA dense/sparse solver support"
+  eigensparse:
+    type: bool
+    default: true
+    define: EIGENSPARSE
+    description: "Enable Eigen sparse linear algebra backend"
+  suitesparse:
+    type: bool
+    default: false
+    define: SUITESPARSE
+    description: "Enable SuiteSparse sparse linear algebra backend"
+  lapack:
+    type: bool
+    default: false
+    define: LAPACK
+    description: "Enable LAPACK dense linear algebra backend"
+  schur_specializations:
+    type: bool
+    default: true
+    define: SCHUR_SPECIALIZATIONS
+    description: "Enable template specializations for fixed-size Schur eliminators"
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "Build Ceres unit tests"
+  build_examples:
+    type: bool
+    default: false
+    define: BUILD_EXAMPLES
+    description: "Build Ceres examples"
+  build_benchmarks:
+    type: bool
+    default: false
+    define: BUILD_BENCHMARKS
+    description: "Build Ceres benchmarks"
+
+features:
+  no-tests:
+    default: false
+    description: Skip unit tests
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libceres.a
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libceres.so
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

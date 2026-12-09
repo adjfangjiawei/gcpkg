@@ -1,0 +1,54 @@
+schema: 1
+port: ixwebsocket
+url_template: "https://codeload.github.com/machinezone/IXWebSocket/tar.gz/refs/tags/v{version}"
+
+options:
+  use_tls:
+    type: bool
+    default: false
+    define: USE_TLS
+    requires: ["openssl"]
+    description: "Enable TLS/WSS support"
+  use_open_ssl:
+    type: bool
+    default: false
+    define: USE_OPEN_SSL
+    requires: ["openssl"]
+    description: "Use OpenSSL as the TLS backend"
+  use_mbed_tls:
+    type: bool
+    default: false
+    define: USE_MBED_TLS
+    requires: ["mbedtls"]
+    description: "Use MbedTLS as the TLS backend"
+  use_zlib:
+    type: bool
+    default: true
+    define: USE_ZLIB
+    description: "Enable permessage-deflate compression via zlib"
+  use_ws:
+    type: bool
+    default: false
+    define: USE_WS
+    description: "Build ws CLI tool"
+  use_test:
+    type: bool
+    default: false
+    define: USE_TEST
+    description: "Build IXWebSocket unit tests"
+
+features:
+  no-tests:
+    default: false
+    description: Skip unit tests
+    args: ["-DUSE_TEST=OFF"]
+  static:
+    default: true
+    description: Build static libixwebsocket.a
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libixwebsocket.so
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

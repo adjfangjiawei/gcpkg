@@ -1,0 +1,49 @@
+schema: 1
+port: raylib
+url_template: "https://codeload.github.com/raysan5/raylib/tar.gz/refs/tags/{version}"
+
+options:
+  build_examples:
+    type: bool
+    default: false
+    define: BUILD_EXAMPLES
+    description: "Build raylib examples"
+  platform:
+    type: enum
+    default: "Desktop"
+    values: ["Desktop", "Web", "Android", "Raspberry Pi", "DRM", "SDL"]
+    define: PLATFORM
+    description: "Target platform backend for raylib"
+  opengl_version:
+    type: enum
+    default: "OFF"
+    values: ["OFF", "4.3", "3.3", "2.1", "1.1", "ES 2.0", "ES 3.0"]
+    define: OPENGL_VERSION
+    description: "Force a specific OpenGL version (OFF = auto)"
+  use_external_glfw:
+    type: enum
+    default: "OFF"
+    values: ["OFF", "ON", "IF_POSSIBLE"]
+    define: USE_EXTERNAL_GLFW
+    description: "Link raylib against system/port GLFW instead of bundled"
+  support_fileformat_jpg:
+    type: bool
+    default: false
+    define: SUPPORT_FILEFORMAT_JPG
+    description: "Enable JPEG image loading"
+
+features:
+  no-tests:
+    default: false
+    description: Skip examples/tests
+    args: ["-DBUILD_EXAMPLES=OFF"]
+  static:
+    default: true
+    description: Build static libraylib.a
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraylib.so
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

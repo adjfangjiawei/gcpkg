@@ -1,0 +1,84 @@
+schema: 1
+port: llama-cpp
+url_template: "https://codeload.github.com/ggml-org/llama.cpp/tar.gz/refs/tags/{version}"
+
+options:
+  ggml_cuda:
+    type: bool
+    default: false
+    define: GGML_CUDA
+    requires: ["nvidia"]
+    description: "Enable NVIDIA CUDA GPU backend"
+  ggml_vulkan:
+    type: bool
+    default: false
+    define: GGML_VULKAN
+    requires: ["vulkan"]
+    description: "Enable Vulkan GPU backend"
+  ggml_openmp:
+    type: bool
+    default: true
+    define: GGML_OPENMP
+    description: "Enable OpenMP multi-threading"
+  ggml_native:
+    type: bool
+    default: false
+    define: GGML_NATIVE
+    description: "Optimize for host CPU instructions (-march=native)"
+  ggml_blas:
+    type: bool
+    default: false
+    define: GGML_BLAS
+    description: "Enable BLAS backend acceleration"
+  ggml_avx2:
+    type: bool
+    default: false
+    define: GGML_AVX2
+    description: "Enable x86 AVX2 SIMD kernels"
+  ggml_avx512:
+    type: bool
+    default: false
+    define: GGML_AVX512
+    description: "Enable x86 AVX-512 SIMD kernels"
+  llama_curl:
+    type: bool
+    default: false
+    define: LLAMA_CURL
+    requires: ["curl"]
+    description: "Enable downloading HuggingFace models via libcurl"
+  llama_build_common:
+    type: bool
+    default: true
+    define: LLAMA_BUILD_COMMON
+    description: "Build common helper library"
+  llama_build_tests:
+    type: bool
+    default: false
+    define: LLAMA_BUILD_TESTS
+    description: "Build llama.cpp test suite"
+  llama_build_examples:
+    type: bool
+    default: false
+    define: LLAMA_BUILD_EXAMPLES
+    description: "Build llama-cli / example programs"
+  llama_build_server:
+    type: bool
+    default: false
+    define: LLAMA_BUILD_SERVER
+    description: "Build llama-server OpenAI-compatible HTTP server"
+
+features:
+  no-tests:
+    default: false
+    description: Skip tests
+    args: ["-DLLAMA_BUILD_TESTS=OFF"]
+  static:
+    default: true
+    description: Build static libllama.a
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libllama.so
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

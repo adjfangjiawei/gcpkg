@@ -1,0 +1,27 @@
+schema: 1
+port: tree-sitter
+url_template: "https://codeload.github.com/tree-sitter/tree-sitter/tar.gz/refs/tags/v{version}"
+
+options:
+  amalgamated:
+    type: bool
+    default: false
+    var: AMALGAMATED
+    on_value: "1"
+    off_value: "0"
+    description: "Build tree-sitter from single amalgamated lib.c unit"
+  cflags:
+    type: string
+    default: ""
+    var: CFLAGS
+    description: "Extra C compiler flags for tree-sitter"
+
+features:
+  static:
+    default: true
+    description: Build static libtree-sitter.a
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libtree-sitter.so
+    conflicts: ["static"]

@@ -1,0 +1,20 @@
+schema: 1
+port: vma
+url_template: "https://codeload.github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator/tar.gz/refs/tags/v{version}"
+
+options:
+  vma_static_vulkan_functions:
+    type: bool
+    default: false
+    defines_cpp: ["VMA_STATIC_VULKAN_FUNCTIONS=1"]
+    description: "Link Vulkan functions statically in consumers"
+  vma_dynamic_vulkan_functions:
+    type: bool
+    default: true
+    defines_cpp: ["VMA_DYNAMIC_VULKAN_FUNCTIONS=1"]
+    description: "Fetch Vulkan functions dynamically via vkGetInstanceProcAddr/vkGetDeviceProcAddr"
+
+features:
+  header-only:
+    default: true
+    description: Header-only Vulkan memory allocator

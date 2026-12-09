@@ -1,0 +1,46 @@
+schema: 1
+port: flecs
+url_template: "https://codeload.github.com/SanderMertens/flecs/tar.gz/refs/tags/v{version}"
+
+options:
+  flecs_static:
+    type: bool
+    default: true
+    define: FLECS_STATIC
+    description: "Build static libflecs_static.a"
+  flecs_shared:
+    type: bool
+    default: false
+    define: FLECS_SHARED
+    description: "Build shared libflecs.so"
+  flecs_pic:
+    type: bool
+    default: true
+    define: FLECS_PIC
+    description: "Compile with position-independent code"
+  flecs_tests:
+    type: bool
+    default: false
+    define: FLECS_TESTS
+    description: "Build Flecs test suite"
+  flecs_examples:
+    type: bool
+    default: false
+    define: FLECS_EXAMPLES
+    description: "Build Flecs examples"
+
+features:
+  no-tests:
+    default: false
+    description: Skip tests
+    args: ["-DFLECS_TESTS=OFF"]
+  static:
+    default: true
+    description: Build static Flecs library
+    args: ["-DFLECS_STATIC=ON", "-DFLECS_SHARED=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared Flecs library
+    args: ["-DFLECS_SHARED=ON", "-DFLECS_STATIC=OFF"]
+    conflicts: ["static"]

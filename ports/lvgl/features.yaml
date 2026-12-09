@@ -1,0 +1,43 @@
+schema: 1
+port: lvgl
+url_template: "https://codeload.github.com/lvgl/lvgl/tar.gz/refs/tags/v{version}"
+
+options:
+  lv_conf_build_disable_examples:
+    type: bool
+    default: true
+    define: CONFIG_LV_BUILD_EXAMPLES
+    on_value: "OFF"
+    off_value: "ON"
+    description: "Disable building LVGL examples"
+  lv_conf_build_demos:
+    type: bool
+    default: false
+    define: CONFIG_LV_BUILD_DEMOS
+    description: "Build LVGL demos"
+  lv_use_draw_sw:
+    type: bool
+    default: true
+    define: CONFIG_LV_USE_DRAW_SW
+    description: "Enable software renderer"
+  lv_build_conf_path:
+    type: string
+    default: ""
+    define: LV_BUILD_CONF_PATH
+    description: "Custom path to lv_conf.h"
+
+features:
+  no-tests:
+    default: false
+    description: Skip LVGL examples and tests
+    args: ["-DCONFIG_LV_BUILD_EXAMPLES=OFF", "-DCONFIG_LV_BUILD_DEMOS=OFF"]
+  static:
+    default: true
+    description: Build static liblvgl.a
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared liblvgl.so
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

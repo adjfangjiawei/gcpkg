@@ -1,0 +1,76 @@
+schema: 1
+port: spirv-cross
+url_template: "https://codeload.github.com/KhronosGroup/SPIRV-Cross/tar.gz/refs/tags/vulkan-sdk-{version}.0"
+
+options:
+  spirv_cross_cli:
+    type: bool
+    default: false
+    define: SPIRV_CROSS_CLI
+    description: "Build spirv-cross CLI executable"
+  spirv_cross_enable_tests:
+    type: bool
+    default: false
+    define: SPIRV_CROSS_ENABLE_TESTS
+    description: "Build SPIRV-Cross test suite"
+  spirv_cross_shared:
+    type: bool
+    default: false
+    define: SPIRV_CROSS_SHARED
+    description: "Build shared C API library"
+  spirv_cross_static:
+    type: bool
+    default: true
+    define: SPIRV_CROSS_STATIC
+    description: "Build static SPIRV-Cross libraries"
+  spirv_cross_enable_glsl:
+    type: bool
+    default: true
+    define: SPIRV_CROSS_ENABLE_GLSL
+    description: "Enable GLSL target backend"
+  spirv_cross_enable_hlsl:
+    type: bool
+    default: true
+    define: SPIRV_CROSS_ENABLE_HLSL
+    description: "Enable HLSL target backend"
+  spirv_cross_enable_msl:
+    type: bool
+    default: true
+    define: SPIRV_CROSS_ENABLE_MSL
+    description: "Enable Metal Shading Language (MSL) target backend"
+  spirv_cross_enable_cpp:
+    type: bool
+    default: true
+    define: SPIRV_CROSS_ENABLE_CPP
+    description: "Enable C++ target backend"
+  spirv_cross_enable_reflect:
+    type: bool
+    default: true
+    define: SPIRV_CROSS_ENABLE_REFLECT
+    description: "Enable JSON reflection backend"
+  spirv_cross_enable_c_api:
+    type: bool
+    default: true
+    define: SPIRV_CROSS_ENABLE_C_API
+    description: "Enable C API library"
+  spirv_cross_exceptions_to_assertions:
+    type: bool
+    default: false
+    define: SPIRV_CROSS_EXCEPTIONS_TO_ASSERTIONS
+    description: "Replace C++ exceptions with abort/assertions"
+
+features:
+  no-tests:
+    default: false
+    description: Skip tests
+    args: ["-DSPIRV_CROSS_ENABLE_TESTS=OFF"]
+  static:
+    default: true
+    description: Build static SPIRV-Cross libraries
+    args: ["-DSPIRV_CROSS_STATIC=ON", "-DSPIRV_CROSS_SHARED=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared SPIRV-Cross C API library
+    args: ["-DSPIRV_CROSS_SHARED=ON"]
+    conflicts: ["static"]

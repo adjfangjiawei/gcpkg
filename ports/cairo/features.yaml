@@ -1,0 +1,76 @@
+schema: 1
+port: cairo
+url_template: "https://www.cairographics.org/releases/cairo-{version}.tar.xz"
+
+options:
+  default_library:
+    type: enum
+    default: "static"
+    values: ["static", "shared", "both"]
+    meson: "default_library"
+    description: "Build static, shared, or both libraries"
+  freetype:
+    type: enum
+    default: "enabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "freetype"
+    description: "Enable FreeType font backend"
+  fontconfig:
+    type: enum
+    default: "enabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "fontconfig"
+    description: "Enable Fontconfig support"
+  png:
+    type: enum
+    default: "enabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "png"
+    description: "Enable PNG surface backend"
+  zlib:
+    type: enum
+    default: "enabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "zlib"
+    description: "Enable zlib compression for PDF/PS/script surfaces"
+  glib:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "glib"
+    requires: ["glib"]
+    description: "Build cairo-gobject integration library"
+  xcb:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "xcb"
+    description: "Enable XCB surface backend"
+  xlib:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "xlib"
+    description: "Enable Xlib surface backend"
+  tests:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "tests"
+    description: "Build Cairo test suite"
+
+features:
+  no-tests:
+    default: false
+    description: Skip Cairo tests
+    args: ["-Dtests=disabled"]
+  static:
+    default: true
+    description: Build static libcairo.a
+    args: ["-Ddefault_library=static"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libcairo.so
+    args: ["-Ddefault_library=shared"]
+    conflicts: ["static"]

@@ -1,0 +1,51 @@
+schema: 1
+port: duckdb
+url_template: "https://codeload.github.com/duckdb/duckdb/tar.gz/refs/tags/v{version}"
+
+options:
+  build_unit_tests:
+    type: bool
+    default: false
+    define: BUILD_UNITTESTS
+    description: "Build DuckDB C++ unit tests"
+  build_shell:
+    type: bool
+    default: true
+    define: BUILD_SHELL
+    description: "Build the duckdb CLI shell executable"
+  build_extensions:
+    type: string
+    default: "parquet;json"
+    define: BUILD_EXTENSIONS
+    description: "Semicolon-separated list of built-in DuckDB extensions (e.g. parquet;json;icu;httpfs)"
+  enable_extension_autoloading:
+    type: bool
+    default: true
+    define: ENABLE_EXTENSION_AUTOLOADING
+    description: "Allow autoloading extensions on demand"
+  enable_extension_autoinstall:
+    type: bool
+    default: false
+    define: ENABLE_EXTENSION_AUTOINSTALL
+    description: "Allow downloading extensions at runtime"
+  disable_threads:
+    type: bool
+    default: false
+    define: DISABLE_THREADS
+    description: "Disable multi-threaded query execution"
+
+features:
+  no-tests:
+    default: false
+    description: Skip unit tests
+    args: ["-DBUILD_UNITTESTS=OFF"]
+  static:
+    default: true
+    description: Build static DuckDB libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libduckdb.so
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

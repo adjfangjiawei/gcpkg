@@ -1,0 +1,15 @@
+schema: 1
+port: expected
+url_template: "https://codeload.github.com/TartanLlama/expected/tar.gz/refs/tags/v{version}"
+
+options:
+  disable_exceptions:
+    type: bool
+    default: false
+    defines_cpp: ["TL_EXPECTED_NO_EXCEPTIONS"]
+    description: "Disable throwing exceptions in tl::expected consumers"
+
+features:
+  header-only:
+    default: true
+    description: Header-only C++ expected<T, E> library
