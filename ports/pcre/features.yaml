@@ -1,20 +1,38 @@
 schema: 1
 port: pcre
 
+url_template: "https://sourceforge.net/projects/pcre/files/pcre/{version}/pcre-{version}.tar.gz/download"
 # Legacy PCRE (complements the existing pcre2 port).
 # Feature switches for this port.
+options:
+  pcre_build_pcrecpp:
+    type: bool
+    default: false
+    define: PCRE_BUILD_PCRECPP
+    description: "CMake define -DPCRE_BUILD_PCRECPP"
+  pcre_build_pcregrep:
+    type: bool
+    default: false
+    define: PCRE_BUILD_PCREGREP
+    description: "CMake define -DPCRE_BUILD_PCREGREP"
+  pcre_build_tests:
+    type: bool
+    default: false
+    define: PCRE_BUILD_TESTS
+    description: "CMake define -DPCRE_BUILD_TESTS"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

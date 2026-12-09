@@ -17,9 +17,14 @@ return recipe.cmake {
     cmake = {
         generator = "Ninja",
         defines = function(ctx)
-            local alsa = r20.lib_file(ctx, "alsa-lib", "asound")
-            local dbusFlags = r20.dep_include_flags(ctx, "dbus")
-            local dbusDirs = r20.dep_include_dirs(ctx, "dbus")
+            local hasAlsa = ctx.dep("alsa-lib") ~= nil
+            local hasDbus = ctx.dep("dbus") ~= nil
+            local alsa = hasAlsa and r20.lib_file(ctx, "alsa-lib", "asound") or nil
+            local dbusFlags = hasDbus and r20.dep_include_flags(ctx, "dbus") or ""
+            local dbusDirs = hasDbus and r20.dep_include_dirs(ctx, "dbus") or ""
+            local linkage = ctx.linkage and ctx.linkage() or "static"
+            local sharedOn = (linkage == "shared" or linkage == "both") and "ON" or "OFF"
+            local staticOn = (linkage ~= "shared") and "ON" or "OFF"
             return {
                 CMAKE_BUILD_TYPE = "Release",
                 CMAKE_INSTALL_LIBDIR = "lib",
@@ -29,12 +34,11 @@ return recipe.cmake {
                 CMAKE_PREFIX_PATH = r20.cmake_prefix(ctx),
                 CMAKE_LIBRARY_PATH = r20.direct_path_list(ctx, "libdirs"),
                 CMAKE_INCLUDE_PATH = r20.direct_path_list(ctx, "includes"),
-                ALSA_INCLUDE_DIR = r20.dep_include(ctx, "alsa-lib"),
-                ALSA_INCLUDE_DIRS = r20.dep_include(ctx, "alsa-lib"),
-                ALSA_LIBRARY = alsa,
-                ALSA_LIBRARIES = alsa,
-                BUILD_SHARED_LIBS = "OFF",
-                BUILD_TESTING = "OFF",
+                ALSA_INCLUDE_DIR = hasAlsa and r20.dep_include(ctx, "alsa-lib") or "",
+                ALSA_INCLUDE_DIRS = hasAlsa and r20.dep_include(ctx, "alsa-lib") or "",
+                ALSA_LIBRARY = alsa or "",
+                ALSA_LIBRARIES = alsa or "",
+                BUILD_SHARED_LIBS = sharedOn,
                 -- Source-only Linux/clang results supplied explicitly so the
                 -- CMake check_* macros never spawn try_compile test projects.
                 HAVE_SDL_THREADS = "TRUE",
@@ -183,23 +187,13 @@ return recipe.cmake {
                 HAVE_BCOPY = "TRUE",
                 HAVE_INDEX = "TRUE",
                 HAVE_RINDEX = "TRUE",
-                SDL_SHARED = "OFF", SDL_STATIC = "ON", SDL_DEPS_SHARED = "OFF",
-                SDL_INSTALL = "ON", SDL_INSTALL_CPACK = "OFF", SDL_INSTALL_DOCS = "OFF",
-                SDL_TEST_LIBRARY = "OFF", SDL_TESTS = "OFF", SDL_INSTALL_TESTS = "OFF",
-                SDL_EXAMPLES = "OFF", SDL_WERROR = "OFF", SDL_CCACHE = "OFF",
-                SDL_CLANG_TIDY = "OFF", SDL_ASAN = "OFF", SDL_DLOPEN_NOTES = "OFF",
-                SDL_ALSA = "ON", SDL_ALSA_SHARED = "OFF",
-                SDL_OSS = "OFF", SDL_JACK = "OFF", SDL_PIPEWIRE = "OFF",
-                SDL_PULSEAUDIO = "OFF", SDL_SNDIO = "OFF",
-                SDL_DISKAUDIO = "ON", SDL_DUMMYAUDIO = "ON",
-                SDL_WAYLAND = "ON", SDL_WAYLAND_LIBDECOR = "ON",
-                SDL_WAYLAND_SHARED = "OFF", SDL_WAYLAND_LIBDECOR_SHARED = "OFF",
-                SDL_X11 = "OFF", SDL_OPENGL = "OFF", SDL_OPENGLES = "OFF",
-                SDL_VULKAN = "OFF", SDL_RENDER_VULKAN = "OFF",
-                SDL_KMSDRM = "OFF", SDL_OFFSCREEN = "ON", SDL_DUMMYVIDEO = "ON",
-                SDL_CAMERA = "OFF", SDL_LIBURING = "OFF",
-                SDL_HIDAPI_LIBUSB = "OFF", SDL_LIBUDEV = "ON",
-                SDL_DBUS = "ON", SDL_IBUS = "ON", SDL_OPENVR = "OFF",
+                SDL_SHARED = sharedOn, SDL_STATIC = staticOn,
+                SDL_ALSA = hasAlsa and "ON" or "OFF",
+                SDL_WAYLAND = ctx.dep("wayland") and "ON" or "OFF",
+                SDL_WAYLAND_LIBDECOR = ctx.dep("libdecor") and "ON" or "OFF",
+                SDL_LIBUDEV = ctx.dep("eudev") and "ON" or "OFF",
+                SDL_DBUS = hasDbus and "ON" or "OFF",
+                SDL_IBUS = hasDbus and "ON" or "OFF",
             }
         end,
         args = {},

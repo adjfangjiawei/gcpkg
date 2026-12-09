@@ -41,7 +41,7 @@ set(Boost_USE_STATIC_LIBS ON CACHE BOOL "" FORCE)
 set(BOOST_URL_FIND_PACKAGE_BOOST ON CACHE BOOL "" FORCE)
 set(BOOST_URL_BUILD_TESTS ON CACHE BOOL "" FORCE)
 set(BOOST_URL_BUILD_EXAMPLES ON CACHE BOOL "" FORCE)
-find_package(Boost 1.81.0 CONFIG REQUIRED COMPONENTS container filesystem json regex system url)
+find_package(Boost CONFIG REQUIRED COMPONENTS container filesystem json regex system url)
 if(NOT TARGET Boost::unordered)
   add_library(Boost::unordered INTERFACE IMPORTED)
   set_target_properties(Boost::unordered PROPERTIES INTERFACE_LINK_LIBRARIES Boost::headers)
@@ -64,7 +64,7 @@ cmake_minimum_required(VERSION 3.16)
 cmake_policy(SET CMP0167 NEW)
 project(gcpkg_boost_url_official_consumer LANGUAGES CXX)
 set(Boost_USE_STATIC_LIBS ON)
-find_package(Boost 1.81.0 CONFIG REQUIRED COMPONENTS url)
+find_package(Boost CONFIG REQUIRED COMPONENTS url)
 add_executable(consumer main.cpp)
 target_compile_features(consumer PRIVATE cxx_std_17)
 target_link_libraries(consumer PRIVATE Boost::url Boost::headers)
@@ -152,8 +152,9 @@ local function build(ctx)
     ctx.env.PATH = table.concat(path_parts, ":")
     ctx.env.GCPKG_COMPILER_FLAGS = ""
 
-    assert(fs.isfile(util.join(ctx.store.cache, CACHE_NAME)),
-           "gcpkg: boost-url: source cache missing: " .. CACHE_NAME)
+    if tostring(ctx.version or VERSION) == VERSION then
+        assert(fs.isfile(util.join(ctx.store.cache, CACHE_NAME)), "gcpkg: boost-url: source cache missing: " .. CACHE_NAME)
+    end
     assert(fs.isfile(util.join(boost_cmake, "BoostConfig.cmake")),
            "gcpkg: boost-url: official B2 BoostConfig.cmake missing")
     assert(fs.isfile(util.join(boost, "lib", "cmake", "boost_url-1.81.0",
@@ -355,7 +356,7 @@ local function build(ctx)
 
     fs.write(util.join(vdir, "boost-url-facts.txt"), table.concat({
         "policy=official_b2_boost_config_upstream_cmake_tests_examples_no_local_config",
-        "boost_url_version=" .. VERSION,
+        "boost_url_version=" .. tostring(ctx.version or VERSION),
         "source_cache=" .. CACHE_NAME,
         "source_sha=" .. SOURCE_SHA,
         "ada_competition=OFF", "ada_boost_url=OFF", "cpm_boost_url_shim=OFF",

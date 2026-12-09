@@ -16,12 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          DISABLE_TESTS = "ON",
-          ENABLE_SSL = "OFF",
-          BUILD_SHARED_LIBS = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

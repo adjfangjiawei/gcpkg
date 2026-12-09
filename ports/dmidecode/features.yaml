@@ -1,20 +1,25 @@
 schema: 1
 port: dmidecode
+url_template: "https://codeload.github.com/mirror/dmidecode/tar.gz/refs/tags/dmidecode-{version_dash}"
 
-# SMBIOS/DMI hardware and disk info; hand-written Makefile.
-# Feature switches for this port.
+options:
+  cflags:
+    type: string
+    default: ""
+    var: CFLAGS
+    description: Override Makefile CFLAGS
+  ldflags:
+    type: string
+    default: ""
+    var: LDFLAGS
+    description: Override Makefile LDFLAGS
+
 features:
-  no-tests:
-    default: false
-    description: Skip the upstream test suite
-    args: []
   static:
     default: true
-    description: Build static libraries
-    args: []
+    description: Build dmidecode CLI tools
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
-    args: []
+    description: Shared linkage marker (CLI tool port)
     conflicts: ["static"]

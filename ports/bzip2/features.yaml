@@ -1,19 +1,22 @@
 schema: 1
 port: bzip2
+url_template: "https://sourceware.org/pub/bzip2/bzip2-{version}.tar.gz"
 
-# Features here demonstrate the other half of the model: YAML does not have to
-# inject flags -- build.lua can branch on ctx.features.enabled[...] directly.
+options:
+  tests:
+    type: bool
+    default: true
+    description: Run bundled bzip2 compression self-test suite during build
+
 features:
   no-tests:
     default: false
-    description: Skip building the bundled test programs
-
+    description: Skip building and running the bundled test suite
   static:
     default: true
-    description: Build libbz2.a (always built by this Makefile)
+    description: Build libbz2.a
     conflicts: ["shared"]
-
   shared:
     default: false
-    description: Also build and install libbz2.so.1.0.8 via Makefile-libbz2_so
+    description: Also build and install libbz2.so via Makefile-libbz2_so
     conflicts: ["static"]

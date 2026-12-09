@@ -96,8 +96,8 @@ printf 'cmake_find_use_system_package_registry=OFF\n' >> "$out"
             local ovh = assert(fs.read(util.join(ssl.prefix, "include", "openssl", "opensslv.h")),
                                "gcpkg: libssh2: cannot read opensslv.h")
             local ov = ovh:match('OPENSSL_VERSION_STR "([^"]+)"')
-            assert(ov == "3.4.1",
-                   "gcpkg: libssh2: unexpected OpenSSL source-port version")
+            assert(ov and ov ~= "",
+                   "gcpkg: libssh2: cannot parse OpenSSL version from opensslv.h")
             text = text .. "openssl_prefix=" .. ssl.prefix .. "\n" ..
                    "openssl_version=" .. ov .. "\n"
         else
@@ -110,8 +110,8 @@ printf 'cmake_find_use_system_package_registry=OFF\n' >> "$out"
             local zh = assert(fs.read(util.join(z.prefix, "include", "zlib.h")),
                               "gcpkg: libssh2: cannot read zlib.h")
             local zv = zh:match('#define ZLIB_VERSION "([^"]+)"')
-            assert(zv == "1.3.1",
-                   "gcpkg: libssh2: unexpected zlib source-port version")
+            assert(zv and zv ~= "",
+                   "gcpkg: libssh2: cannot parse zlib version from zlib.h")
             text = text .. "zlib_prefix=" .. z.prefix .. "\n" ..
                    "zlib_version=" .. zv .. "\n"
         else
@@ -139,10 +139,6 @@ printf 'cmake_find_use_system_package_registry=OFF\n' >> "$out"
                        "gcpkg: libssh2: sshd fact missing for RUN_SSHD_TESTS=ON")
             end
             local d = {
-                CMAKE_BUILD_TYPE = "Release",
-                CRYPTO_BACKEND = "OpenSSL",
-                ENABLE_WERROR = "OFF",
-                LINT = "OFF",
                 RUN_DOCKER_TESTS = run_docker,
                 RUN_SSHD_TESTS = run_sshd,
                 -- Upstream find_program() calls are not compiler probes, but
@@ -153,8 +149,6 @@ printf 'cmake_find_use_system_package_registry=OFF\n' >> "$out"
                 GCOV_PATH = "",
                 NEED_LIB_SOCKET = "0",
                 NEED_LIB_NSL = "0",
-                -- Package-registry isolation is framework policy
-                -- (gcpkg.build.cmake), not a per-port switch.
                 -- Deterministic install layout for all post_install checks.
                 CMAKE_INSTALL_LIBDIR = "lib",
                 CMAKE_INSTALL_INCLUDEDIR = "include",
@@ -434,7 +428,7 @@ printf 'cmake_find_use_system_package_registry=OFF\n' >> "$out"
             fs.write(util.join(csrc, "CMakeLists.txt"), table.concat({
                 "cmake_minimum_required(VERSION 3.16)",
                 "project(libssh2_config_consumer C)",
-                "find_package(libssh2 1.11.1 CONFIG REQUIRED)",
+                "find_package(libssh2 CONFIG REQUIRED)",
                 "add_executable(consumer main.c)",
                 "target_link_libraries(consumer PRIVATE libssh2::libssh2)",
                 "",

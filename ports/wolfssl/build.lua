@@ -17,12 +17,7 @@ return recipe.autotools {
     },
     dependencies = {},
     autotools = {
-        args = {
-          "--disable-shared",
-          "--enable-static",
-          "--disable-examples",
-          "--disable-crypttests",
-        },
+        args = {},
     },
     pre_build = function(ctx)
         if not fs.isfile(ctx.src .. '/configure') then

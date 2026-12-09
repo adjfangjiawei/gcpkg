@@ -15,25 +15,7 @@ return recipe.meson {
     },
     dependencies = { "libpciaccess" },
     meson = {
-        options = {
-          intel = "disabled",
-          radeon = "disabled",
-          amdgpu = "disabled",
-          nouveau = "disabled",
-          vmwgfx = "disabled",
-          omap = "disabled",
-          exynos = "disabled",
-          freedreno = "disabled",
-          tegra = "disabled",
-          vc4 = "disabled",
-          etnaviv = "disabled",
-          ["cairo-tests"] = "disabled",
-          ["man-pages"] = "disabled",
-          valgrind = "disabled",
-          ["install-test-programs"] = "false",
-          udev = "false",
-          tests = "false"
-        },
+        options = {},
         auto_features = "disabled",
     },
     exports = {

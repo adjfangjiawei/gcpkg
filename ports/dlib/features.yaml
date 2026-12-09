@@ -1,20 +1,113 @@
 schema: 1
 port: dlib
 
+url_template: "https://codeload.github.com/davisking/dlib/tar.gz/refs/tags/v{version}"
 # dlib static library using source-built JPEG/PNG/zlib ports, no GUI/CUDA/BLAS
 # License files are installed under share/doc/dlib.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  dlib_enable_asserts:
+    type: bool
+    default: false
+    define: DLIB_ENABLE_ASSERTS
+    description: "CMake define -DDLIB_ENABLE_ASSERTS"
+  dlib_enable_stack_trace:
+    type: bool
+    default: false
+    define: DLIB_ENABLE_STACK_TRACE
+    description: "CMake define -DDLIB_ENABLE_STACK_TRACE"
+  dlib_gif_support:
+    type: bool
+    default: false
+    define: DLIB_GIF_SUPPORT
+    description: "CMake define -DDLIB_GIF_SUPPORT"
+  dlib_iso_cpp_only:
+    type: bool
+    default: false
+    define: DLIB_ISO_CPP_ONLY
+    description: "CMake define -DDLIB_ISO_CPP_ONLY"
+  dlib_jpeg_support:
+    type: bool
+    default: true
+    define: DLIB_JPEG_SUPPORT
+    description: "CMake define -DDLIB_JPEG_SUPPORT"
+  dlib_jxl_support:
+    type: bool
+    default: false
+    define: DLIB_JXL_SUPPORT
+    description: "CMake define -DDLIB_JXL_SUPPORT"
+  dlib_link_with_sqlite3:
+    type: bool
+    default: false
+    define: DLIB_LINK_WITH_SQLITE3
+    description: "CMake define -DDLIB_LINK_WITH_SQLITE3"
+  dlib_no_gui_support:
+    type: bool
+    default: true
+    define: DLIB_NO_GUI_SUPPORT
+    description: "CMake define -DDLIB_NO_GUI_SUPPORT"
+  dlib_png_support:
+    type: bool
+    default: true
+    define: DLIB_PNG_SUPPORT
+    description: "CMake define -DDLIB_PNG_SUPPORT"
+  dlib_use_blas:
+    type: bool
+    default: false
+    define: DLIB_USE_BLAS
+    description: "CMake define -DDLIB_USE_BLAS"
+  dlib_use_cuda:
+    type: bool
+    default: false
+    define: DLIB_USE_CUDA
+    description: "CMake define -DDLIB_USE_CUDA"
+  dlib_use_ffmpeg:
+    type: bool
+    default: false
+    define: DLIB_USE_FFMPEG
+    description: "CMake define -DDLIB_USE_FFMPEG"
+  dlib_use_lapack:
+    type: bool
+    default: false
+    define: DLIB_USE_LAPACK
+    description: "CMake define -DDLIB_USE_LAPACK"
+  dlib_use_mkl_fft:
+    type: bool
+    default: false
+    define: DLIB_USE_MKL_FFT
+    description: "CMake define -DDLIB_USE_MKL_FFT"
+  dlib_use_mkl_sequential:
+    type: bool
+    default: false
+    define: DLIB_USE_MKL_SEQUENTIAL
+    description: "CMake define -DDLIB_USE_MKL_SEQUENTIAL"
+  dlib_use_mkl_with_tbb:
+    type: bool
+    default: false
+    define: DLIB_USE_MKL_WITH_TBB
+    description: "CMake define -DDLIB_USE_MKL_WITH_TBB"
+  dlib_webp_support:
+    type: bool
+    default: false
+    define: DLIB_WEBP_SUPPORT
+    description: "CMake define -DDLIB_WEBP_SUPPORT"
+
 features:
   no-tests:
     default: true
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

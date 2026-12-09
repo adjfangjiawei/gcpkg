@@ -1,9 +1,27 @@
 schema: 1
 port: lz4
 
+url_template: "https://github.com/lz4/lz4/releases/download/v{version}/lz4-{version}.tar.gz"
 # Feature switches are DATA: they inject build flags without
 # editing build.lua, and are resolved from defaults + project
 # gcpkg.yaml + --feature CLI overrides.
+options:
+  lz4_build_cli:
+    type: bool
+    default: false
+    define: LZ4_BUILD_CLI
+    description: "Build lz4 CLI program"
+  lz4_build_legacy_lz4c:
+    type: bool
+    default: false
+    define: LZ4_BUILD_LEGACY_LZ4C
+    description: "Build legacy lz4c program"
+  lz4_position_independent_lib:
+    type: bool
+    default: true
+    define: LZ4_POSITION_INDEPENDENT_LIB
+    description: "Use position independent code for static library (if applicable)"
+
 features:
   no-tests:
     default: false

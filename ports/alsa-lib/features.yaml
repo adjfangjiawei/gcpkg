@@ -1,9 +1,92 @@
 schema: 1
 port: alsa-lib
 
+url_template: "https://www.alsa-project.org/files/pub/lib/alsa-lib-{version}.tar.bz2"
 # R20: every capability supported on the active triplet is ON by default.
 # `requires` is the feature gate: disabling a feature removes BOTH its build
 # switch and its source-built dependency from the bottom-up install order.
+options:
+  aload:
+    type: bool
+    default: true
+    enable: "aload"
+    description: "Enable automatic module loading"
+  ctl_plugins:
+    type: string
+    default: "all"
+    flag: "--with-ctl-plugins={value}"
+    description: "Comma-separated list of control plugins (or 'all')"
+  debug:
+    type: bool
+    default: true
+    with: "debug"
+    description: "Include ALSA debug support"
+  hwdep:
+    type: bool
+    default: true
+    enable: "hwdep"
+    description: "Build ALSA hardware-dependent API"
+  libdl:
+    type: bool
+    default: true
+    with: "libdl"
+    description: "Use libdl for dynamic plugin loading"
+  librt:
+    type: bool
+    default: true
+    with: "librt"
+    description: "Use librt monotonic clock"
+  mixer:
+    type: bool
+    default: true
+    enable: "mixer"
+    description: "Build ALSA mixer API"
+  old_symbols:
+    type: bool
+    default: true
+    enable: "old-symbols"
+    description: "Keep backwards-compatible versioned symbols"
+  pcm:
+    type: bool
+    default: true
+    enable: "pcm"
+    description: "Build ALSA PCM audio API"
+  pcm_plugins:
+    type: string
+    default: "all"
+    flag: "--with-pcm-plugins={value}"
+    description: "Comma-separated list of PCM plugins (or 'all')"
+  pthread:
+    type: bool
+    default: true
+    with: "pthread"
+    description: "Enable pthread thread safety"
+  rawmidi:
+    type: bool
+    default: true
+    enable: "rawmidi"
+    description: "Build ALSA RawMIDI API"
+  seq:
+    type: bool
+    default: true
+    enable: "seq"
+    description: "Build ALSA sequencer API"
+  topology:
+    type: bool
+    default: true
+    enable: "topology"
+    description: "Build ALSA topology API"
+  ucm:
+    type: bool
+    default: true
+    enable: "ucm"
+    description: "Build ALSA Use Case Manager API"
+  versioned:
+    type: bool
+    default: true
+    with: "versioned"
+    description: "Use versioned ELF symbols"
+
 features:
   wordexp:
     default: true

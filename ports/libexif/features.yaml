@@ -1,20 +1,32 @@
 schema: 1
 port: libexif
 
+url_template: "https://codeload.github.com/libexif/libexif/tar.gz/refs/tags/libexif-{version_underscore}-release"
 # EXIF tag parser; GitHub tag ships only configure.ac.
 # Feature switches for this port.
+options:
+  docs:
+    type: bool
+    default: false
+    enable: "docs"
+    description: "Configure switch --enable-docs / --disable-docs"
+  nls:
+    type: bool
+    default: false
+    enable: "nls"
+    description: "Configure switch --enable-nls / --disable-nls"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

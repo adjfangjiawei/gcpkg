@@ -16,18 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          BUILD_SHARED_LIBS = "OFF",
-          WEBP_BUILD_CWEBP = "OFF",
-          WEBP_BUILD_DWEBP = "OFF",
-          WEBP_BUILD_GIF2WEBP = "OFF",
-          WEBP_BUILD_IMG2WEBP = "OFF",
-          WEBP_BUILD_VWEBP = "OFF",
-          WEBP_BUILD_WEBPINFO = "OFF",
-          WEBP_BUILD_ANIM_UTILS = "OFF",
-          WEBP_BUILD_EXTRAS = "OFF",
-          WEBP_BUILD_LIBWEBPMUX = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

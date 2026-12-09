@@ -16,9 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          UTF8PROC_ENABLE_TESTING = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

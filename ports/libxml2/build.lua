@@ -15,16 +15,7 @@ return recipe.cmake {
     },
     dependencies = { "zlib", "xz" },
     cmake = {
-        defines = {
-          BUILD_SHARED_LIBS = "OFF",
-          LIBXML2_WITH_PYTHON = "OFF",
-          LIBXML2_WITH_PROGRAMS = "OFF",
-          LIBXML2_WITH_TESTS = "OFF",
-          LIBXML2_WITH_ZLIB = "ON",
-          LIBXML2_WITH_LZMA = "ON",
-          LIBXML2_WITH_ICONV = "OFF",
-          LIBXML2_WITH_ICU = "OFF"
-        },
+        defines = {},
     },
     exports = {
       includes = { "@PREFIX@/include/libxml2", "@PREFIX@/include" },

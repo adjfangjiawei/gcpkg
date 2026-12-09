@@ -1,19 +1,22 @@
 schema: 1
 port: uthash
+url_template: "https://codeload.github.com/troydhanson/uthash/tar.gz/refs/tags/v{version}"
 
-# Header-only C containers; one real upstream test TU is compiled for compdb.
+options:
+  compile_tests:
+    type: bool
+    default: true
+    description: Compile upstream test TU during installation for validation and compdb
+
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
-    args: []
+    description: Skip compiling verification test TU
   static:
     default: true
-    description: Build static libraries
-    args: []
+    description: Header-only library
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
-    args: []
+    description: Header-only library
     conflicts: ["static"]

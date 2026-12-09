@@ -19,9 +19,7 @@ return recipe.cmake {
         "cmake",
       },
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

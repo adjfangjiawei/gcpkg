@@ -16,13 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-            PCRE2_BUILD_PCRE2GREP = "OFF",
-            PCRE2_SUPPORT_LIBREADLINE = "OFF",
-            PCRE2_SUPPORT_LIBBZ2 = "OFF",
-            PCRE2_SUPPORT_LIBZ = "OFF",
-            PCRE2_SHOW_REPORT = "OFF",
-        },
+        defines = {},
     },
     exports = {
         includes = { "@PREFIX@/include" },

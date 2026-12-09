@@ -1,9 +1,62 @@
 schema: 1
 port: jsoncpp
 
+url_template: "https://codeload.github.com/open-source-parsers/jsoncpp/tar.gz/refs/tags/{version}"
 # jsoncpp 1.9.6: a compiled C++ JSON library.  Upstream's CMake install rules
 # (headers, library, jsoncppConfig.cmake, jsoncpp.pc) are the package, and its
 # own in-tree test runner is the suite (no external test framework needed).
+options:
+  build_object_libs:
+    type: bool
+    default: true
+    define: BUILD_OBJECT_LIBS
+    description: "Build jsoncpp_lib as a object library."
+  build_static_libs:
+    type: bool
+    default: true
+    define: BUILD_STATIC_LIBS
+    description: "Build jsoncpp_lib as a static library."
+  jsoncpp_static_windows_runtime:
+    type: bool
+    default: false
+    define: JSONCPP_STATIC_WINDOWS_RUNTIME
+    description: "Use static (MT/MTd) Windows runtime"
+  jsoncpp_with_cmake_package:
+    type: bool
+    default: true
+    define: JSONCPP_WITH_CMAKE_PACKAGE
+    description: "Generate and install cmake package files"
+  jsoncpp_with_example:
+    type: bool
+    default: false
+    define: JSONCPP_WITH_EXAMPLE
+    description: "Compile JsonCpp example"
+  jsoncpp_with_pkgconfig_support:
+    type: bool
+    default: true
+    define: JSONCPP_WITH_PKGCONFIG_SUPPORT
+    description: "Generate and install .pc files"
+  jsoncpp_with_post_build_unittest:
+    type: bool
+    default: true
+    define: JSONCPP_WITH_POST_BUILD_UNITTEST
+    description: "Automatically run unit-tests as a post build step"
+  jsoncpp_with_strict_iso:
+    type: bool
+    default: true
+    define: JSONCPP_WITH_STRICT_ISO
+    description: "Issue all the warnings demanded by strict ISO C and ISO C++"
+  jsoncpp_with_tests:
+    type: bool
+    default: true
+    define: JSONCPP_WITH_TESTS
+    description: "Compile and (for jsoncpp_check) run JsonCpp test executables"
+  jsoncpp_with_warning_as_error:
+    type: bool
+    default: false
+    define: JSONCPP_WITH_WARNING_AS_ERROR
+    description: "Force compilation to fail if a warning occurs"
+
 features:
   install:
     default: true
@@ -19,12 +72,12 @@ features:
     default: true
     description: Build libjsoncpp.a only (upstream defaults to building both)
     requires: []
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build libjsoncpp.so instead of the static archive
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
   tests:
     default: true
@@ -36,7 +89,7 @@ features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
     conflicts: ["tests"]
   cmake-package:
     default: true

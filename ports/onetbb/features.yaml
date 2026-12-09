@@ -1,21 +1,49 @@
 schema: 1
 port: onetbb
 
+url_template: "https://codeload.github.com/oneapi-src/oneTBB/tar.gz/refs/tags/v{version}"
 # oneTBB; `python` feature enables the optional Python module.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  tbb4py_build:
+    type: bool
+    default: false
+    define: TBB4PY_BUILD
+    description: "CMake define -DTBB4PY_BUILD"
+  tbb_examples:
+    type: bool
+    default: false
+    define: TBB_EXAMPLES
+    description: "CMake define -DTBB_EXAMPLES"
+  tbb_strict:
+    type: bool
+    default: false
+    define: TBB_STRICT
+    description: "CMake define -DTBB_STRICT"
+  tbb_test:
+    type: bool
+    default: false
+    define: TBB_TEST
+    description: "CMake define -DTBB_TEST"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
   python:
     default: true

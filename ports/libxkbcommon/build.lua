@@ -15,13 +15,7 @@ return recipe.meson {
     },
     dependencies = {},
     meson = {
-        options = {
-          ["enable-x11"] = "false",
-          ["enable-wayland"] = "false",
-          ["enable-docs"] = "false",
-          ["enable-tools"] = "false",
-          ["enable-xkbregistry"] = "false"
-        },
+        options = {},
         auto_features = "disabled",
     },
     exports = {

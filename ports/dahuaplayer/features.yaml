@@ -1,9 +1,18 @@
 schema: 1
 port: dahuaplayer
 
-# Proprietary binary SDK from Dahua's support portal (official SHA256 of the Linux64 V3.044 bundle is published there). No anonymous download, no recompilation.
+options:
+  sdk_home:
+    type: string
+    default: ""
+    description: Override Dahua PlaySDK root directory (overrides GCPKG_DAHUAPLAYER_HOME)
+
 features:
-  system-sdk:
+  static:
     default: true
-    description: Use the local SDK pointed at by $GCPKG_DAHUAPLAYER_HOME (no download, no compile)
-    args: []
+    description: External SDK linkage marker
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: External SDK shared linkage marker
+    conflicts: ["static"]

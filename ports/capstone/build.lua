@@ -16,12 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          CAPSTONE_BUILD_TESTS = "OFF",
-          CAPSTONE_BUILD_CSTOOL = "OFF",
-          CAPSTONE_BUILD_SHARED = "OFF",
-          CAPSTONE_BUILD_STATIC = "ON",
-        },
+        defines = {},
         args = {},
     },
     exports = {

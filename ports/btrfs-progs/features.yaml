@@ -1,12 +1,50 @@
 schema: 1
 port: btrfs-progs
 
+url_template: "https://codeload.github.com/kdave/btrfs-progs/tar.gz/refs/tags/v{version}"
 # Btrfs tools on util-linux/zlib/zstd/lz4/lzo; the tag archive needs autogen.sh.
 #
 # Everything here is an upstream switch driven by a feature: the port itself
 # passes no hardcoded option, and the suites that need devices are gated by a
 # MEASUREMENT in post_install (mount / sparse-file capability), not by an
 # assumption.
+options:
+  backtrace:
+    type: bool
+    default: true
+    enable: "backtrace"
+    description: "Enable backtrace printing on crash"
+  convert:
+    type: bool
+    default: false
+    enable: "convert"
+    description: "Build btrfs-convert ext2/3/4 migration tool"
+  documentation:
+    type: bool
+    default: false
+    enable: "documentation"
+    description: "Build man pages and Sphinx documentation"
+  libudev:
+    type: bool
+    default: false
+    enable: "libudev"
+    description: "Use libudev for device scanning"
+  lzo:
+    type: bool
+    default: true
+    enable: "lzo"
+    description: "Enable LZO compression support"
+  python:
+    type: bool
+    default: false
+    enable: "python"
+    description: "Build Python3 libbtrfsutil bindings"
+  zstd:
+    type: bool
+    default: true
+    enable: "zstd"
+    description: "Enable Zstandard compression support"
+
 features:
   tests:
     default: true
@@ -16,17 +54,16 @@ features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
     conflicts: ["tests"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]
   documentation:
     default: false

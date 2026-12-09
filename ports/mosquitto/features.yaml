@@ -1,22 +1,80 @@
 schema: 1
 port: mosquitto
 
+url_template: "https://codeload.github.com/eclipse-mosquitto/mosquitto/tar.gz/refs/tags/v{version}"
 # MQTT client library; `tls` feature enables OpenSSL.
 # Feature switches for this port.
+options:
+  with_static_libraries:
+    type: bool
+    default: true
+    define: WITH_STATIC_LIBRARIES
+    description: "Build static libmosquitto libraries"
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  documentation:
+    type: bool
+    default: false
+    define: DOCUMENTATION
+    description: "CMake define -DDOCUMENTATION"
+  with_apps:
+    type: bool
+    default: false
+    define: WITH_APPS
+    description: "CMake define -DWITH_APPS"
+  with_broker:
+    type: bool
+    default: false
+    define: WITH_BROKER
+    description: "CMake define -DWITH_BROKER"
+  with_cjson:
+    type: bool
+    default: false
+    define: WITH_CJSON
+    description: "CMake define -DWITH_CJSON"
+  with_clients:
+    type: bool
+    default: false
+    define: WITH_CLIENTS
+    description: "CMake define -DWITH_CLIENTS"
+  with_plugins:
+    type: bool
+    default: false
+    define: WITH_PLUGINS
+    description: "CMake define -DWITH_PLUGINS"
+  with_srv:
+    type: bool
+    default: false
+    define: WITH_SRV
+    description: "CMake define -DWITH_SRV"
+  with_tls:
+    type: bool
+    default: false
+    define: WITH_TLS
+    description: "CMake define -DWITH_TLS"
+  with_tls_psk:
+    type: bool
+    default: false
+    define: WITH_TLS_PSK
+    description: "CMake define -DWITH_TLS_PSK"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
   tls:
     default: true

@@ -32,13 +32,7 @@ return recipe.cmake {
     cmake = {
         -- Declared OFF here so the feature flags (appended last) really drive
         -- the build instead of being decoration.
-        defines = {
-            tabulate_BUILD_TESTS = "OFF",
-            SAMPLES = "OFF",
-            USE_CPP17 = "OFF",
-            CMAKE_INSTALL_INCLUDEDIR = "include",
-            CMAKE_INSTALL_LIBDIR = "lib",
-        },
+        defines = { CMAKE_INSTALL_INCLUDEDIR = "include", CMAKE_INSTALL_LIBDIR = "lib" },
     },
     post_install = function(ctx)
         local on = ctx.features.enabled

@@ -58,16 +58,10 @@ local function make_defines(ctx, shared)
     prefixes = util.uniq(prefixes)
     local shim = util.join(ctx.build_dir, "gcpkg-fmt-source-gtest.cmake")
     local d = {
-        CMAKE_BUILD_TYPE = "Release",
         CMAKE_CXX_STANDARD = "17",
         CMAKE_INSTALL_LIBDIR = "lib",
         CMAKE_INSTALL_INCLUDEDIR = "include",
         CMAKE_INSTALL_DOCDIR = "share/doc/fmt",
-        -- The compiler, the compiler-check results, the no-probe include, the
-        -- policy floor, the package-registry isolation and PKG_CONFIG_EXECUTABLE
-        -- come from gcpkg's CMake adapter, and CMAKE_PREFIX_PATH from the
-        -- dependency manifests.  The port names upstream's options and the
-        -- dependency wiring only.
         CMAKE_PROJECT_INCLUDE = shim,
         GTest_DIR = gtest_libdir ~= "" and util.join(gtest_libdir, "cmake", "GTest") or "",
         DOXYGEN = doxygen,
@@ -76,14 +70,9 @@ local function make_defines(ctx, shared)
         FMT_TEST = on["tests"] and "ON" or "OFF",
         FMT_DOC = on["docs"] and "ON" or "OFF",
         FMT_INSTALL = on["library"] and "ON" or "OFF",
-        FMT_FUZZ = "OFF",
         FMT_PEDANTIC = on["pedantic"] and "ON" or "OFF",
-        FMT_WERROR = "OFF",
-        FMT_CUDA_TEST = "OFF",
-        FMT_MODULE = "OFF",
         FMT_OS = on["os"] and "ON" or "OFF",
         FMT_UNICODE = on["unicode"] and "ON" or "OFF",
-        FMT_SYSTEM_HEADERS = "OFF",
     }
     return d
 end
@@ -727,7 +716,7 @@ int main() {
 cmake_minimum_required(VERSION 3.13)
 project(gcpkg_fmt_config_consumer LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
-find_package(fmt 11.2.0 CONFIG REQUIRED)
+find_package(fmt CONFIG REQUIRED)
 add_executable(consumer main.cpp)
 target_compile_definitions(consumer PRIVATE CONSUMER_KIND=CONFIG GCPKG_FMT_VERSION=11.2.0)
 target_link_libraries(consumer PRIVATE fmt::fmt)

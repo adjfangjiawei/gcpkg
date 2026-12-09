@@ -14,11 +14,7 @@ return recipe.meson {
     dependencies = { "meson", "wayland", "wayland-protocols" },
     pre_build = function(ctx) r20.libdecor_source_only_plugins(ctx) end,
     meson = {
-        options = {
-            default_library = "static",
-            demo = "false", install_demo = "false",
-            dbus = "disabled", gtk = "disabled",
-        },
+        options = {},
         auto_features = "disabled",
         buildtype = "release",
         wrap_mode = "nodownload",

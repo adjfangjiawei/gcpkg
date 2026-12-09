@@ -1,9 +1,76 @@
 schema: 1
 port: ada
 
+url_template: "https://codeload.github.com/ada-url/ada/tar.gz/refs/tags/v{version}"
 # R20: every supported capability is ON by default.  `requires:` is the
 # feature gate: the dependency is installed bottom-up ONLY when the feature
 # is enabled, so a user disabling a feature does not build its library.
+options:
+  ada_benchmarks:
+    type: bool
+    default: false
+    define: ADA_BENCHMARKS
+    description: "CMake define -DADA_BENCHMARKS"
+  ada_coverage:
+    type: bool
+    default: false
+    define: ADA_COVERAGE
+    description: "CMake define -DADA_COVERAGE"
+  ada_development_checks:
+    type: bool
+    default: false
+    define: ADA_DEVELOPMENT_CHECKS
+    description: "CMake define -DADA_DEVELOPMENT_CHECKS"
+  ada_logging:
+    type: bool
+    default: false
+    define: ADA_LOGGING
+    description: "CMake define -DADA_LOGGING"
+  ada_sanitize:
+    type: bool
+    default: false
+    define: ADA_SANITIZE
+    description: "CMake define -DADA_SANITIZE"
+  ada_sanitize_bounds_strict:
+    type: bool
+    default: false
+    define: ADA_SANITIZE_BOUNDS_STRICT
+    description: "CMake define -DADA_SANITIZE_BOUNDS_STRICT"
+  ada_sanitize_undefined:
+    type: bool
+    default: false
+    define: ADA_SANITIZE_UNDEFINED
+    description: "CMake define -DADA_SANITIZE_UNDEFINED"
+  ada_sanitize_without_leaks:
+    type: bool
+    default: false
+    define: ADA_SANITIZE_WITHOUT_LEAKS
+    on_value: "TRUE"
+    off_value: "FALSE"
+    description: "CMake define -DADA_SANITIZE_WITHOUT_LEAKS"
+  ada_testing:
+    type: bool
+    default: false
+    define: ADA_TESTING
+    description: "CMake define -DADA_TESTING"
+  ada_tools:
+    type: bool
+    default: false
+    define: ADA_TOOLS
+    description: "CMake define -DADA_TOOLS"
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  code_coverage_verbose:
+    type: bool
+    default: false
+    define: CODE_COVERAGE_VERBOSE
+    on_value: "TRUE"
+    off_value: "FALSE"
+    description: "CMake define -DCODE_COVERAGE_VERBOSE"
+
 features:
   tests:
     default: true
@@ -13,7 +80,7 @@ features:
   no-tests:
     default: false
     description: Opt out of the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
     conflicts: ["tests"]
   tools:
     default: true

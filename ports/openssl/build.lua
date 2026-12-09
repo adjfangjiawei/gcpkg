@@ -20,6 +20,7 @@ local SOURCE_SHA = "002a2d6b30b58bf4bea46c43bdd96365aaf8daa6c428782aa4feee06da19
 
 local function configure(ctx)
     local on = ctx.features.enabled
+    local linkage = ctx.linkage and ctx.linkage() or nil
     local args = {
         "perl", "Configure",
         -- Explicit Linux target: no host-arch autodetection, no CC probe.
@@ -32,10 +33,14 @@ local function configure(ctx)
     }
     -- OpenSSL Configure treats the FIRST bare word as the target, so all
     -- capability switches use the official `enable-*` / `no-*` prefixes.
-    if on["library"] then
+    local wantShared = (linkage == "shared" or linkage == "both") or (linkage == nil and on["library"])
+    if wantShared then
         args[#args + 1] = "enable-shared"
     else
         args[#args + 1] = "no-shared"
+    end
+    if ctx.build_type and tostring(ctx.build_type() or ""):lower() == "debug" then
+        args[#args + 1] = "--debug"
     end
     if on["tools"] then
         args[#args + 1] = "enable-apps"
@@ -69,6 +74,8 @@ local function configure(ctx)
     else
         args[#args + 1] = "no-zlib"
     end
+    -- Append project-configured args / filter remove_args.
+    args = ctx.all_args(args)
     -- Upstream Configure reads CFLAGS/CXXFLAGS/LDFLAGS/CPPFLAGS from env.
     -- ctx.exec already merges ctx.env (compiler wrappers, dependency paths,
     -- toolchain flags) with this per-call environment.
@@ -128,16 +135,19 @@ return recipe.make {
         -- library / headers / tools / license / pkgconfig: assert real
         -- upstream install artifacts.
         if on["library"] then
+            local linkage = ctx.linkage and ctx.linkage() or nil
             for _, name in ipairs({ "libcrypto.a", "libssl.a" }) do
                 assert(fs.isfile(util.join(libdir, name)),
                        "gcpkg: openssl: static " .. name .. " missing")
             end
-            assert(fs.isfile(util.join(libdir, "libcrypto.so")) or
-                   fs.isfile(util.join(libdir, "libcrypto.so.3")),
-                   "gcpkg: openssl: shared libcrypto missing")
-            assert(fs.isfile(util.join(libdir, "libssl.so")) or
-                   fs.isfile(util.join(libdir, "libssl.so.3")),
-                   "gcpkg: openssl: shared libssl missing")
+            if linkage ~= "static" then
+                assert(fs.isfile(util.join(libdir, "libcrypto.so")) or
+                       fs.isfile(util.join(libdir, "libcrypto.so.3")),
+                       "gcpkg: openssl: shared libcrypto missing")
+                assert(fs.isfile(util.join(libdir, "libssl.so")) or
+                       fs.isfile(util.join(libdir, "libssl.so.3")),
+                       "gcpkg: openssl: shared libssl missing")
+            end
         end
         if on["headers"] then
             for _, name in ipairs({ "openssl/ssl.h", "openssl/evp.h", "openssl/opensslv.h" }) do
@@ -313,6 +323,7 @@ return recipe.make {
             local c = util.join(vdir, "sanity.c")
             local exe = util.join(vdir, "sanity")
             local out = util.join(vdir, "sanity.out")
+            local verStr = tostring(ctx.version or VERSION)
             fs.write(c, table.concat({
                 "#include <stdio.h>",
                 "#include <string.h>",
@@ -321,7 +332,7 @@ return recipe.make {
                 "int main(void) {",
                 "    const char *v = OpenSSL_version(OPENSSL_VERSION);",
                 "    printf(\"%s\\n\", OPENSSL_VERSION_TEXT);",
-                "    return (v && strstr(OPENSSL_VERSION_TEXT, \"3.4.1\")) ? 0 : 1;",
+                "    return (v && strstr(OPENSSL_VERSION_TEXT, \"" .. verStr .. "\")) ? 0 : 1;",
                 "}",
                 "",
             }, "\n"))
@@ -333,8 +344,8 @@ return recipe.make {
             assert(ctx.exec({ "sh", "-c", exe .. " > " .. out .. " 2>&1" }) == 0,
                    "gcpkg: openssl: sanity consumer exited nonzero")
             local text = fs.read(out) or ""
-            assert(text:find("OpenSSL 3.4.1", 1, true),
-                   "gcpkg: openssl: sanity did not report 3.4.1: " .. text)
+            assert(text:find("OpenSSL " .. verStr, 1, true),
+                   "gcpkg: openssl: sanity did not report " .. verStr .. ": " .. text)
             gcpkg.log.info("openssl: sanity consumer " .. text:gsub("%s+$", ""))
         end
 
@@ -351,10 +362,11 @@ return recipe.make {
             local bin = util.join(vdir, "build")
             fs.mkdirs(src)
             fs.mkdirs(bin)
+            local verStr = tostring(ctx.version or VERSION)
             fs.write(util.join(src, "CMakeLists.txt"), table.concat({
                 "cmake_minimum_required(VERSION 3.16)",
                 "project(openssl_consumer C)",
-                "find_package(OpenSSL 3.4.1 REQUIRED)",
+                "find_package(OpenSSL " .. verStr .. " REQUIRED)",
                 "add_executable(consumer main.c)",
                 "target_link_libraries(consumer PRIVATE OpenSSL::SSL OpenSSL::Crypto)",
                 "",

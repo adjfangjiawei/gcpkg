@@ -19,13 +19,7 @@ return recipe.autotools {
         "zlib",
       },
     autotools = {
-        args = {
-          "--disable-shared",
-          "--enable-static",
-          "--disable-sasl",
-          "--disable-gssapi",
-          "--disable-curl",
-        },
+        args = {},
     },
     pre_build = function(ctx)
         if not fs.isfile(ctx.src .. '/configure') then

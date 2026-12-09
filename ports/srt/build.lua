@@ -16,15 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          ENABLE_APPS = "OFF",
-          ENABLE_TESTING = "OFF",
-          ENABLE_ENCRYPTION = "OFF",
-          ENABLE_SHARED = "OFF",
-          ENABLE_STATIC = "ON",
-          ENABLE_UNITTESTS = "OFF",
-          ENABLE_CXX11 = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

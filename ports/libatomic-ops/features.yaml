@@ -1,20 +1,33 @@
 schema: 1
 port: libatomic-ops
 
+url_template: "https://codeload.github.com/ivmai/libatomic_ops/tar.gz/refs/tags/v{version}"
 # Atomic memory update primitives; static build.
 # Feature switches for this port.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  enable_gpl:
+    type: bool
+    default: false
+    define: enable_gpl
+    description: "CMake define -Denable_gpl"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

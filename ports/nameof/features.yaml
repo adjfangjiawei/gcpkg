@@ -1,10 +1,28 @@
 schema: 1
 port: nameof
 
+url_template: "https://codeload.github.com/Neargye/nameof/tar.gz/refs/tags/v{version}"
 # Upstream CMakeLists.txt declares three options, all defaulting to
 # PROJECT_IS_TOP_LEVEL.  Two map straight onto a feature/no-feature pair.
 # `NAMEOF_OPT_BUILD_EXAMPLES` cannot be used (see `examples` below), so the
 # examples feature drives the upstream example sources itself.
+options:
+  nameof_opt_build_examples:
+    type: bool
+    default: false
+    define: NAMEOF_OPT_BUILD_EXAMPLES
+    description: "Build nameof examples"
+  nameof_opt_build_tests:
+    type: bool
+    default: false
+    define: NAMEOF_OPT_BUILD_TESTS
+    description: "Build and perform nameof tests"
+  nameof_opt_install:
+    type: bool
+    default: false
+    define: NAMEOF_OPT_INSTALL
+    description: "Generate and install nameof target"
+
 features:
   install:
     default: true

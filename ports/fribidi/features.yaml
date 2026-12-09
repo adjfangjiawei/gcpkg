@@ -1,20 +1,43 @@
 schema: 1
 port: fribidi
 
+url_template: "https://codeload.github.com/fribidi/fribidi/tar.gz/refs/tags/v{version}"
 # Unicode bidi algorithm; Meson only (no configure in tag).
 # Feature switches for this port.
+options:
+  bin:
+    type: bool
+    default: false
+    meson: "bin"
+    description: "Meson option -Dbin"
+  default_library:
+    type: enum
+    default: "static"
+    values: ["static", "shared", "both"]
+    meson: "default_library"
+    description: "Build static, shared, or both libraries (-Ddefault_library)"
+  docs:
+    type: bool
+    default: false
+    meson: "docs"
+    description: "Meson option -Ddocs"
+  tests:
+    type: bool
+    default: false
+    meson: "tests"
+    description: "Meson option -Dtests"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-Ddefault_library=static"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-Ddefault_library=shared"]
     conflicts: ["static"]

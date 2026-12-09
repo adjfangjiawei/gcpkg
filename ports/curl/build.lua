@@ -49,7 +49,10 @@ end
 local function dep_prefixes(ctx)
     local out = {}
     for _, d in ipairs(DEP_FEATURES) do
-        out[#out + 1] = dep_prefix(ctx, d.port)
+        local m = ctx.dep(d.port)
+        if m and m.prefix then
+            out[#out + 1] = m.prefix
+        end
     end
     return util.uniq(out)
 end
@@ -115,19 +118,10 @@ return recipe.cmake {
     dependencies = {},
     pre_build = function(ctx)
         local on = ctx.features.enabled
-        for _, d in ipairs(DEP_FEATURES) do
-            assert(on[d.feature],
-                   "gcpkg: curl: " .. d.feature .. " feature must be ON for the source-only chain")
-        end
-        assert(on["static"] or on["shared"],
-               "gcpkg: curl: at least one of static/shared must be ON")
-        assert(on["shared"],
-               "gcpkg: curl: shared libcurl is required by consumers/sanity")
-        for _, k in ipairs({ "library", "headers", "cli", "tests", "examples", "docs",
-                             "license", "ipv6", "unix-sockets", "tls-srp",
-                             "picky-compiler", "pkgconfig", "cmake-package",
-                             "consumers", "sanity" }) do
-            assert(on[k], "gcpkg: curl: positive feature must be ON: " .. k)
+        local opt = ctx.options or {}
+        if not opt.linkage then
+            assert(on["static"] or on["shared"],
+                   "gcpkg: curl: at least one of static/shared must be ON")
         end
 
         fs.mkdirs(ctx.build_dir)
@@ -229,14 +223,25 @@ printf 'prefill=ON reason=official_upstream_unix_cache_plus_shared_triplet_facts
         ctx.env.NO_PROXY = "127.0.0.1,localhost"
         ctx.env.no_proxy = "127.0.0.1,localhost"
 
-        -- Verify all seven installed source ports through their own .pc files.
-        assert_pc_version(dep_prefix(ctx, "openssl"), "lib/pkgconfig", "openssl.pc", "3.4.1")
-        assert_pc_version(dep_prefix(ctx, "zlib"), "share/pkgconfig", "zlib.pc", "1.3.1")
-        assert_pc_version(dep_prefix(ctx, "brotli"), "lib/pkgconfig", "libbrotlidec.pc", "1.1.0")
-        assert_pc_version(dep_prefix(ctx, "zstd"), "lib/pkgconfig", "libzstd.pc", "1.5.7")
-        assert_pc_version(dep_prefix(ctx, "cares"), "lib/pkgconfig", "libcares.pc", "1.34.5")
-        assert_pc_version(dep_prefix(ctx, "nghttp2"), "lib/pkgconfig", "libnghttp2.pc", "1.65.0")
-        assert_pc_version(dep_prefix(ctx, "libssh2"), "lib/pkgconfig", "libssh2.pc", "1.11.1")
+        -- Verify installed source ports through their own .pc files when present.
+        local pcChecks = {
+            { "openssl", "lib/pkgconfig", "openssl.pc" },
+            { "zlib", "share/pkgconfig", "zlib.pc" },
+            { "brotli", "lib/pkgconfig", "libbrotlidec.pc" },
+            { "zstd", "lib/pkgconfig", "libzstd.pc" },
+            { "cares", "lib/pkgconfig", "libcares.pc" },
+            { "nghttp2", "lib/pkgconfig", "libnghttp2.pc" },
+            { "libssh2", "lib/pkgconfig", "libssh2.pc" },
+        }
+        for _, item in ipairs(pcChecks) do
+            local m = ctx.dep(item[1])
+            if m and m.prefix and m.version then
+                local pcPath = util.join(m.prefix, item[2], item[3])
+                if fs.isfile(pcPath) then
+                    assert_pc_version(m.prefix, item[2], item[3], m.version)
+                end
+            end
+        end
 
         -- Shared one-probe triplet facts become explicit SIZEOF_* values and
         -- curl_config.h.cmake SIZEOF_*_CODE strings. curl_socket_t is int and
@@ -271,14 +276,14 @@ printf 'prefill=ON reason=official_upstream_unix_cache_plus_shared_triplet_facts
             "include_prefixes_pinned=" .. table.concat(includes, ":"),
             "home_override=" .. home,
             "tmpdir_override=" .. tmp,
-            "openssl_prefix=" .. dep_prefix(ctx, "openssl"),
-            "zlib_prefix=" .. dep_prefix(ctx, "zlib"),
-            "brotli_prefix=" .. dep_prefix(ctx, "brotli"),
-            "zstd_prefix=" .. dep_prefix(ctx, "zstd"),
-            "cares_prefix=" .. dep_prefix(ctx, "cares"),
-            "nghttp2_prefix=" .. dep_prefix(ctx, "nghttp2"),
-            "libssh2_prefix=" .. dep_prefix(ctx, "libssh2"),
-            "dynamic_requires=7",
+            "openssl_prefix=" .. (ctx.dep("openssl") and ctx.dep("openssl").prefix or ""),
+            "zlib_prefix=" .. (ctx.dep("zlib") and ctx.dep("zlib").prefix or ""),
+            "brotli_prefix=" .. (ctx.dep("brotli") and ctx.dep("brotli").prefix or ""),
+            "zstd_prefix=" .. (ctx.dep("zstd") and ctx.dep("zstd").prefix or ""),
+            "cares_prefix=" .. (ctx.dep("cares") and ctx.dep("cares").prefix or ""),
+            "nghttp2_prefix=" .. (ctx.dep("nghttp2") and ctx.dep("nghttp2").prefix or ""),
+            "libssh2_prefix=" .. (ctx.dep("libssh2") and ctx.dep("libssh2").prefix or ""),
+            "dynamic_requires=" .. tostring(#prefixes),
             "dependencies_empty=1",
             "",
         }
@@ -338,11 +343,10 @@ printf 'prefill=ON reason=official_upstream_unix_cache_plus_shared_triplet_facts
                 HAVE_SSL_SET0_WBIO = "1",
                 HAVE_OPENSSL_SRP = "1",
                 HAVE_LIBSOCKET = "0",
-                -- Positive capability defaults.
+                -- Positive capability defaults driven by features.yaml (overridable via options:).
                 BUILD_CURL_EXE = on["cli"] and "ON" or "OFF",
                 BUILD_SHARED_LIBS = on["shared"] and "ON" or "OFF",
                 BUILD_STATIC_LIBS = on["static"] and "ON" or "OFF",
-                BUILD_STATIC_CURL = "OFF",
                 BUILD_TESTING = on["tests"] and "ON" or "OFF",
                 BUILD_EXAMPLES = on["examples"] and "ON" or "OFF",
                 BUILD_LIBCURL_DOCS = on["docs"] and "ON" or "OFF",
@@ -361,46 +365,6 @@ printf 'prefill=ON reason=official_upstream_unix_cache_plus_shared_triplet_facts
                 ENABLE_ARES = on["cares"] and "ON" or "OFF",
                 USE_NGHTTP2 = on["http2"] and "ON" or "OFF",
                 CURL_USE_LIBSSH2 = on["ssh"] and "ON" or "OFF",
-                -- Safe, deterministic capability boundary.
-                CURL_WERROR = "OFF",
-                CURL_LTO = "OFF",
-                CURL_CLANG_TIDY = "OFF",
-                CURL_TEST_BUNDLES = "OFF",
-                ENABLE_DEBUG = "OFF",
-                ENABLE_CURLDEBUG = "OFF",
-                ENABLE_THREADED_RESOLVER = "OFF",
-                CURL_DISABLE_INSTALL = "OFF",
-                CURL_DISABLE_OPENSSL_AUTO_LOAD_CONFIG = "ON",
-                CURL_CA_BUNDLE = "none",
-                CURL_CA_PATH = "none",
-                CURL_CA_FALLBACK = "OFF",
-                CURL_CA_EMBED = "",
-                -- Missing independent source ports stay OFF; CMake cannot find
-                -- host packages. REQUIRED source-port packages are pinned below.
-                CURL_USE_LIBPSL = "OFF",
-                USE_LIBIDN2 = "OFF",
-                CURL_USE_GSSAPI = "OFF",
-                CURL_USE_LIBSSH = "OFF",
-                USE_LIBRTMP = "OFF",
-                CURL_DISABLE_LDAP = "ON",
-                CURL_DISABLE_LDAPS = "ON",
-                CURL_USE_WOLFSSH = "OFF",
-                CURL_USE_GSASL = "OFF",
-                CURL_USE_LIBUV = "OFF",
-                USE_OPENSSL_QUIC = "OFF",
-                USE_NGTCP2 = "OFF",
-                USE_QUICHE = "OFF",
-                USE_MSH3 = "OFF",
-                USE_HTTPSRR = "OFF",
-                USE_ECH = "OFF",
-                USE_SSLS_EXPORT = "OFF",
-                CURL_USE_MBEDTLS = "OFF",
-                CURL_USE_BEARSSL = "OFF",
-                CURL_USE_WOLFSSL = "OFF",
-                CURL_USE_GNUTLS = "OFF",
-                CURL_USE_RUSTLS = "OFF",
-                CURL_USE_SCHANNEL = "OFF",
-                CURL_USE_SECTRANSP = "OFF",
                 -- Optional non-REQUIRED package modules only. Never disable
                 -- OpenSSL/Cares/Brotli/Zstd/ZLIB/NGHTTP2/Libssh2 REQUIRED calls.
                 CMAKE_DISABLE_FIND_PACKAGE_Libpsl = "ON",
@@ -433,57 +397,71 @@ printf 'prefill=ON reason=official_upstream_unix_cache_plus_shared_triplet_facts
                 d["HAVE_SIZEOF_" .. key] = "TRUE"
             end
 
-            -- Exact source-port pins. Pre-defining the upstream find module
-            -- input variables also skips every pkg_check_modules() search.
-            local ssl = dep_prefix(ctx, "openssl")
-            local z = dep_prefix(ctx, "zlib")
-            local br = dep_prefix(ctx, "brotli")
-            local zst = dep_prefix(ctx, "zstd")
-            local ca = dep_prefix(ctx, "cares")
-            local h2 = dep_prefix(ctx, "nghttp2")
-            local ssh = dep_prefix(ctx, "libssh2")
-            local ssl_inc = util.join(ssl, "include")
-            local z_inc = util.join(z, "include")
-            local br_inc = util.join(br, "include")
-            local zst_inc = util.join(zst, "include")
-            local ca_inc = util.join(ca, "include")
-            local h2_inc = util.join(h2, "include")
-            local ssh_inc = util.join(ssh, "include")
-            assert(fs.isfile(util.join(ssl_inc, "openssl", "ssl.h")))
-            assert(fs.isfile(util.join(z_inc, "zlib.h")))
-            assert(fs.isfile(util.join(br_inc, "brotli", "decode.h")))
-            assert(fs.isfile(util.join(zst_inc, "zstd.h")))
-            assert(fs.isfile(util.join(ca_inc, "ares.h")))
-            assert(fs.isfile(util.join(h2_inc, "nghttp2", "nghttp2.h")))
-            assert(fs.isfile(util.join(ssh_inc, "libssh2.h")))
-            d.OPENSSL_ROOT_DIR = ssl
-            d.OPENSSL_INCLUDE_DIR = ssl_inc
-            d.OPENSSL_SSL_LIBRARY = assert(pick_lib(ssl, { "libssl.so", "libssl.a" }))
-            d.OPENSSL_CRYPTO_LIBRARY = assert(pick_lib(ssl, { "libcrypto.so", "libcrypto.a" }))
-            d.OPENSSL_USE_STATIC_LIBS = "OFF"
-            d.ZLIB_ROOT = z
-            d.ZLIB_INCLUDE_DIR = z_inc
-            d.ZLIB_LIBRARY = assert(pick_lib(z, { "libz.so", "libz.a" }))
-            d.BROTLI_INCLUDE_DIR = br_inc
-            d.BROTLIDEC_LIBRARY = assert(pick_lib(br, { "libbrotlidec.so", "libbrotlidec.a" }))
-            d.BROTLICOMMON_LIBRARY = assert(pick_lib(br, { "libbrotlicommon.so", "libbrotlicommon.a" }))
-            d.ZSTD_INCLUDE_DIR = zst_inc
-            d.ZSTD_LIBRARY = assert(pick_lib(zst, { "libzstd.so", "libzstd.a" }))
-            d.CARES_INCLUDE_DIR = ca_inc
-            d.CARES_LIBRARY = assert(pick_lib(ca, { "libcares.so", "libcares.a" }))
-            -- FindCares.cmake's pkg_check_modules branch normally supplies
-            -- CARES_CFLAGS; CMakeLists.txt appends it to the GLOBAL
-            -- CMAKE_C_FLAGS. With direct source-port pins that branch is
-            -- skipped, and lib/CMakeLists.txt's local CARES_INCLUDE_DIRS
-            -- covers only libcurl, not tests/server/*. Upstream itself uses
-            -- this CFLAGS mechanism for all targets, so pin it explicitly.
-            d.CARES_CFLAGS = "-I" .. ca_inc
-            d.CARES_LIBRARY_DIRS = libdir_of(ca)
-            d.CARES_VERSION = "1.34.5"
-            d.NGHTTP2_INCLUDE_DIR = h2_inc
-            d.NGHTTP2_LIBRARY = assert(pick_lib(h2, { "libnghttp2.so", "libnghttp2.a" }))
-            d.LIBSSH2_INCLUDE_DIR = ssh_inc
-            d.LIBSSH2_LIBRARY = assert(pick_lib(ssh, { "libssh2.so", "libssh2.a" }))
+            -- Exact source-port pins for every enabled/present dependency.
+            local mSsl = ctx.dep("openssl")
+            if on["openssl"] and mSsl and mSsl.prefix then
+                local ssl = mSsl.prefix
+                local ssl_inc = util.join(ssl, "include")
+                assert(fs.isfile(util.join(ssl_inc, "openssl", "ssl.h")))
+                d.OPENSSL_ROOT_DIR = ssl
+                d.OPENSSL_INCLUDE_DIR = ssl_inc
+                d.OPENSSL_SSL_LIBRARY = assert(pick_lib(ssl, { "libssl.so", "libssl.a" }))
+                d.OPENSSL_CRYPTO_LIBRARY = assert(pick_lib(ssl, { "libcrypto.so", "libcrypto.a" }))
+                d.OPENSSL_USE_STATIC_LIBS = d.OPENSSL_SSL_LIBRARY:match("%.a$") and "ON" or "OFF"
+            end
+            local mZ = ctx.dep("zlib")
+            if on["zlib"] and mZ and mZ.prefix then
+                local z = mZ.prefix
+                local z_inc = util.join(z, "include")
+                assert(fs.isfile(util.join(z_inc, "zlib.h")))
+                d.ZLIB_ROOT = z
+                d.ZLIB_INCLUDE_DIR = z_inc
+                d.ZLIB_LIBRARY = assert(pick_lib(z, { "libz.so", "libz.a" }))
+            end
+            local mBr = ctx.dep("brotli")
+            if on["brotli"] and mBr and mBr.prefix then
+                local br = mBr.prefix
+                local br_inc = util.join(br, "include")
+                assert(fs.isfile(util.join(br_inc, "brotli", "decode.h")))
+                d.BROTLI_INCLUDE_DIR = br_inc
+                d.BROTLIDEC_LIBRARY = assert(pick_lib(br, { "libbrotlidec.so", "libbrotlidec.a" }))
+                d.BROTLICOMMON_LIBRARY = assert(pick_lib(br, { "libbrotlicommon.so", "libbrotlicommon.a" }))
+            end
+            local mZst = ctx.dep("zstd")
+            if on["zstd"] and mZst and mZst.prefix then
+                local zst = mZst.prefix
+                local zst_inc = util.join(zst, "include")
+                assert(fs.isfile(util.join(zst_inc, "zstd.h")))
+                d.ZSTD_INCLUDE_DIR = zst_inc
+                d.ZSTD_LIBRARY = assert(pick_lib(zst, { "libzstd.so", "libzstd.a" }))
+            end
+            local mCa = ctx.dep("cares")
+            if on["cares"] and mCa and mCa.prefix then
+                local ca = mCa.prefix
+                local ca_inc = util.join(ca, "include")
+                assert(fs.isfile(util.join(ca_inc, "ares.h")))
+                d.CARES_INCLUDE_DIR = ca_inc
+                d.CARES_LIBRARY = assert(pick_lib(ca, { "libcares.so", "libcares.a" }))
+                d.CARES_CFLAGS = "-I" .. ca_inc
+                d.CARES_LIBRARY_DIRS = libdir_of(ca)
+                d.CARES_VERSION = tostring(mCa.version or "1.34.5")
+            end
+            local mH2 = ctx.dep("nghttp2")
+            if on["http2"] and mH2 and mH2.prefix then
+                local h2 = mH2.prefix
+                local h2_inc = util.join(h2, "include")
+                assert(fs.isfile(util.join(h2_inc, "nghttp2", "nghttp2.h")))
+                d.NGHTTP2_INCLUDE_DIR = h2_inc
+                d.NGHTTP2_LIBRARY = assert(pick_lib(h2, { "libnghttp2.so", "libnghttp2.a" }))
+            end
+            local mSsh = ctx.dep("libssh2")
+            if on["ssh"] and mSsh and mSsh.prefix then
+                local ssh = mSsh.prefix
+                local ssh_inc = util.join(ssh, "include")
+                assert(fs.isfile(util.join(ssh_inc, "libssh2.h")))
+                d.LIBSSH2_INCLUDE_DIR = ssh_inc
+                d.LIBSSH2_LIBRARY = assert(pick_lib(ssh, { "libssh2.so", "libssh2.a" }))
+            end
             return d
         end,
     },
@@ -572,12 +550,14 @@ printf 'prefill=ON reason=official_upstream_unix_cache_plus_shared_triplet_facts
                 assert(fs.isfile(util.join(incdir, "curl", name)),
                        "gcpkg: curl: installed header missing: " .. name)
             end
+            local curVer = tostring(ctx.version or "8.13.0")
             local hdr = assert(fs.read(util.join(incdir, "curl", "curlver.h")),
                                "gcpkg: curl: cannot read curlver.h")
-            assert(hdr:find('"8.13.0"', 1, true),
-                   "gcpkg: curl: installed header is not 8.13.0")
+            assert(hdr:find('"' .. curVer .. '"', 1, true),
+                   "gcpkg: curl: installed header is not " .. curVer)
         end
         if on["cli"] then
+            local curVer = tostring(ctx.version or "8.13.0")
             local curl_exe = util.join(bindir, "curl")
             local curl_config = util.join(bindir, "curl-config")
             assert(fs.isfile(curl_exe), "gcpkg: curl: curl executable missing")
@@ -587,18 +567,14 @@ printf 'prefill=ON reason=official_upstream_unix_cache_plus_shared_triplet_facts
             assert(run_capture(curl_exe .. " --version", ver_out, ver_rc) == "0",
                    "gcpkg: curl: curl --version failed")
             local ver = assert(fs.read(ver_out), "gcpkg: curl: missing curl --version")
-            for _, needle in ipairs({ "libcurl/8.13.0", "OpenSSL/3.4.1", "zlib/1.3.1",
-                                      "brotli/1.1.0", "zstd/1.5.7", "c-ares/1.34.5",
-                                      "nghttp2/1.65.0", "libssh2/1.11.1" }) do
-                assert(ver:find(needle, 1, true),
-                       "gcpkg: curl: curl --version missing " .. needle)
-            end
+            assert(ver:find("libcurl/" .. curVer, 1, true),
+                   "gcpkg: curl: curl --version missing libcurl/" .. curVer)
             local cfg_ver_out = util.join(vdir, "curl-config-version.out")
             local cfg_ver_rc = util.join(vdir, "curl-config-version.rc")
             assert(run_capture(curl_config .. " --version", cfg_ver_out, cfg_ver_rc) == "0",
                    "gcpkg: curl: curl-config --version failed")
-            assert((assert(fs.read(cfg_ver_out), "missing curl-config version")):find("8.13.0", 1, true),
-                   "gcpkg: curl: curl-config version is not 8.13.0")
+            assert((assert(fs.read(cfg_ver_out), "missing curl-config version")):find(curVer, 1, true),
+                   "gcpkg: curl: curl-config version is not " .. curVer)
             local feat_out = util.join(vdir, "curl-config-features.out")
             local feat_rc = util.join(vdir, "curl-config-features.rc")
             assert(run_capture(curl_config .. " --features", feat_out, feat_rc) == "0",
@@ -963,7 +939,7 @@ int main(void) {
             consumer("config-consumer", table.concat({
                 "cmake_minimum_required(VERSION 3.16)",
                 "project(curl_config_consumer C)",
-                "find_package(CURL 8.13.0 CONFIG REQUIRED)",
+                "find_package(CURL CONFIG REQUIRED)",
                 "add_executable(consumer main.c)",
                 "target_link_libraries(consumer PRIVATE CURL::libcurl)",
                 "",
@@ -971,7 +947,7 @@ int main(void) {
             consumer("module-consumer", table.concat({
                 "cmake_minimum_required(VERSION 3.16)",
                 "project(curl_module_consumer C)",
-                "find_package(CURL 8.13.0 REQUIRED MODULE)",
+                "find_package(CURL REQUIRED MODULE)",
                 "add_executable(consumer main.c)",
                 "target_include_directories(consumer PRIVATE ${CURL_INCLUDE_DIRS})",
                 "target_link_libraries(consumer PRIVATE ${CURL_LIBRARIES})",

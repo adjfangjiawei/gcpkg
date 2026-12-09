@@ -66,15 +66,7 @@ return recipe.cmake {
         patch_gtest(ctx)
     end,
     cmake = {
-        defines = {
-            PHMAP_BUILD_TESTS = "OFF",
-            PHMAP_BUILD_EXAMPLES = "OFF",
-            PHMAP_INSTALL = "OFF",
-            CMAKE_CXX_STANDARD = "17",
-            CMAKE_CXX_STANDARD_REQUIRED = "ON",
-            CMAKE_INSTALL_INCLUDEDIR = "include",
-            CMAKE_INSTALL_LIBDIR = "lib",
-        },
+        defines = { CMAKE_INSTALL_INCLUDEDIR = "include", CMAKE_INSTALL_LIBDIR = "lib" },
     },
     post_install = function(ctx)
         local on = ctx.features.enabled

@@ -16,11 +16,24 @@ return {
     },
     dependencies = {},
     build = function(ctx)
+        local util = require("gcpkg.util")
+        local opt = ctx.options or {}
+        local mo = ctx.manifest_options or {}
         local j = tostring(ctx.jobs or 4)
         local cc = ctx.env.CC
-        ctx.exec({ "make", "-j" .. j, "linux", "CC=" .. cc, "MYCFLAGS=-fPIC" },
-                 { cwd = ctx.src, log = ctx.log })
-        ctx.exec({ "make", "install", "INSTALL_TOP=" .. ctx.prefix, "CC=" .. cc },
+        local myCflags = (opt.pic == false) and "" or "-fPIC"
+        if ctx.env.CFLAGS and ctx.env.CFLAGS ~= "" then
+            myCflags = (myCflags ~= "" and (myCflags .. " ") or "") .. ctx.env.CFLAGS
+        end
+        local vars = util.merge({ CC = cc, MYCFLAGS = myCflags }, mo.vars or {}, opt.vars or {})
+        local plat = ctx.option and ctx.option("platform", "linux") or "linux"
+        local targets = opt.targets or { tostring(plat) }
+        local cmd = { "make", "-j" .. j }
+        for _, t in ipairs(targets) do cmd[#cmd + 1] = tostring(t) end
+        for _, k in ipairs(util.keys(vars)) do cmd[#cmd + 1] = k .. "=" .. tostring(vars[k]) end
+        for _, a in ipairs(ctx.all_args and ctx.all_args() or {}) do cmd[#cmd + 1] = a end
+        ctx.exec(cmd, { cwd = ctx.src, log = ctx.log })
+        ctx.exec({ "make", opt.install_target or "install", "INSTALL_TOP=" .. ctx.prefix, "CC=" .. cc },
                  { cwd = ctx.src, log = ctx.log })
         return {
             includes = { ctx.prefix .. "/include" },

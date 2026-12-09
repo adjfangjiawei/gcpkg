@@ -16,12 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          EIGEN_BUILD_TESTING = "OFF",
-          EIGEN_BUILD_DOC = "OFF",
-          EIGEN_BUILD_PKGCONFIG = "ON",
-        },
+        defines = {},
         args = {},
     },
     exports = {

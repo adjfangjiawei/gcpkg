@@ -1,9 +1,42 @@
 schema: 1
 port: abseil
 
+url_template: "https://codeload.github.com/abseil/abseil-cpp/tar.gz/refs/tags/{version}"
 # R20: every feature supported on the active triplet is ON by default.
 # `requires` makes the dependency dynamic: tests on -> googletest source port
 # installed bottom-up; tests off -> no googletest dependency at all.
+options:
+  absl_build_monolithic_shared_libs:
+    type: bool
+    default: false
+    define: ABSL_BUILD_MONOLITHIC_SHARED_LIBS
+    description: "CMake define -DABSL_BUILD_MONOLITHIC_SHARED_LIBS"
+  absl_enable_install:
+    type: bool
+    default: true
+    define: ABSL_ENABLE_INSTALL
+    description: "CMake define -DABSL_ENABLE_INSTALL"
+  absl_msvc_static_runtime:
+    type: bool
+    default: false
+    define: ABSL_MSVC_STATIC_RUNTIME
+    description: "CMake define -DABSL_MSVC_STATIC_RUNTIME"
+  absl_propagate_cxx_std:
+    type: bool
+    default: true
+    define: ABSL_PROPAGATE_CXX_STD
+    description: "CMake define -DABSL_PROPAGATE_CXX_STD"
+  absl_use_googletest_head:
+    type: bool
+    default: false
+    define: ABSL_USE_GOOGLETEST_HEAD
+    description: "CMake define -DABSL_USE_GOOGLETEST_HEAD"
+  absl_use_system_includes:
+    type: bool
+    default: false
+    define: ABSL_USE_SYSTEM_INCLUDES
+    description: "CMake define -DABSL_USE_SYSTEM_INCLUDES"
+
 features:
   tests:
     default: true
@@ -13,7 +46,7 @@ features:
   no-tests:
     default: false
     description: Opt out of the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
     conflicts: ["tests"]
   static:
     default: true

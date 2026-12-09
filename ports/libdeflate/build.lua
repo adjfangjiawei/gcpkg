@@ -16,9 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          LIBDEFLATE_BUILD_TESTS = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

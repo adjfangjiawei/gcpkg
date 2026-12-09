@@ -1,20 +1,68 @@
 schema: 1
 port: libgpiod
 
+url_template: "https://codeload.github.com/brgl/libgpiod/tar.gz/refs/tags/v{version}"
 # GPIO character-device library; Meson build.
 # Feature switches for this port.
+options:
+  bindings_cxx:
+    type: bool
+    default: false
+    meson: "bindings-cxx"
+    description: "Build C++ bindings (libgpiodcxx)"
+  bindings_glib:
+    type: bool
+    default: false
+    meson: "bindings-glib"
+    description: "Build GLib bindings"
+  bindings_python:
+    type: bool
+    default: false
+    meson: "bindings-python"
+    description: "Build Python3 bindings"
+  dbus:
+    type: bool
+    default: false
+    meson: "dbus"
+    description: "Build gpio-manager D-Bus daemon"
+  default_library:
+    type: enum
+    default: "static"
+    values: ["static", "shared", "both"]
+    meson: "default_library"
+    description: "Build static, shared, or both libraries (-Ddefault_library)"
+  docs:
+    type: bool
+    default: false
+    meson: "docs"
+    description: "Build Doxygen documentation"
+  examples:
+    type: bool
+    default: false
+    meson: "examples"
+    description: "Build example programs"
+  tests:
+    type: bool
+    default: false
+    meson: "tests"
+    description: "Build libgpiod test suite"
+  tools:
+    type: bool
+    default: false
+    meson: "tools"
+    description: "Build gpiodetect/gpioget/gpioset CLI tools"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-Ddefault_library=static"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-Ddefault_library=shared"]
     conflicts: ["static"]

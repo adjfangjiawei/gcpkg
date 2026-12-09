@@ -1,11 +1,22 @@
 schema: 1
 port: ddt
 
+url_template: "https://codeload.github.com/rmisev/ddt/tar.gz/{version}"
 # ddt 9c93e80 -- R20 new-standard header-only source port.
 # The upstream tarball has no build system: gcpkg installs the headers and
 # then verifies every default-ON capability for real (Build and RUN the complete usage scenario documented in the upstream README (upstream ships no unit-test suite)).
 # No dependency is downloaded and no host header is probed: the port has no
 # gcpkg dependencies and every TU is compiled by gcpkg's compiler wrapper.
+options:
+  tests:
+    type: bool
+    default: false
+    description: Run upstream verification/test suite during installation
+  sanity:
+    type: bool
+    default: true
+    description: Run consumer compile/link sanity probe after installation
+
 features:
   headers:
     default: true

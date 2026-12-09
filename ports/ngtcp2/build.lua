@@ -16,11 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          ENABLE_LIB_ONLY = "ON",
-          BUILD_TESTING = "OFF",
-          BUILD_SHARED_LIBS = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

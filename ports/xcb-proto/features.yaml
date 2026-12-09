@@ -1,13 +1,25 @@
 schema: 1
 port: xcb-proto
 
+url_template: "https://www.x.org/archive/individual/proto/xcb-proto-{version}.tar.xz"
 # ONE feature description per library. Enabled features inject
 # build arguments without editing build.lua.
+options:
+  nls:
+    type: bool
+    default: false
+    enable: "nls"
+    description: "Enable Native Language Support (--enable-nls)"
+  silent_rules:
+    type: bool
+    default: true
+    enable: "silent-rules"
+    description: "Use less verbose build output"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries

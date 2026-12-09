@@ -228,7 +228,6 @@ return recipe.meson {
         options = function(ctx)
             return {
                 tests = (ctx.features.enabled["tests"] and "true" or "false"),
-                sleef = "disabled",
             }
         end,
         args = {},

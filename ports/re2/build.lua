@@ -18,12 +18,7 @@ return recipe.cmake {
         "abseil",
       },
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          RE2_BUILD_TESTING = "OFF",
-          RE2_USE_ICU = "OFF",
-          BUILD_SHARED_LIBS = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

@@ -16,14 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          SIMDUTF_TESTS = "OFF",
-          SIMDUTF_BENCHMARKS = "OFF",
-          SIMDUTF_TOOLS = "OFF",
-          SIMDUTF_FUZZERS = "OFF",
-          BUILD_SHARED_LIBS = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

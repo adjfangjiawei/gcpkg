@@ -83,7 +83,6 @@ local function make_defines(ctx)
     -- by gcpkg's CMake adapter.  CMAKE_PROJECT_INCLUDE is the port's own
     -- dependency shim; the adapter composes it with the no-probe include.
     local d = {
-        CMAKE_BUILD_TYPE = "Release",
         CMAKE_CXX_EXTENSIONS = "OFF",
         CMAKE_INSTALL_LIBDIR = "lib",
         CMAKE_INSTALL_INCLUDEDIR = "include",
@@ -92,22 +91,7 @@ local function make_defines(ctx)
         Python3_EXECUTABLE = source_python,
         cxxopts_DIR = util.join(cx, "lib", "cmake", "cxxopts"),
         benchmark_DIR = util.join(bm, "lib", "cmake", "benchmark"),
-        SIMDJSON_CXX_STANDARD = "17",
-        SIMDJSON_COMPETITION = "OFF",
-        SIMDJSON_GOOGLE_BENCHMARKS = "OFF",
-        SIMDJSON_CXXOPTS = "OFF",
-        SIMDJSON_USE_BOOST_JSON = "OFF",
-        SIMDJSON_SANITIZE = "OFF",
-        SIMDJSON_SANITIZE_UNDEFINED = "OFF",
-        SIMDJSON_SANITIZE_THREADS = "OFF",
-        SIMDJSON_SANITIZE_MEMORY = "OFF",
-        SIMDJSON_USE_LIBCPP = "OFF",
-        SIMDJSON_GLIBCXX_ASSERTIONS = "OFF",
-        SIMDJSON_DEVELOPMENT_CHECKS = "OFF",
-        SIMDJSON_DISABLE_DEPRECATED_API = "OFF",
-        SIMDJSON_VERBOSE_LOGGING = "OFF",
         SIMDJSON_INSTALL_CMAKEDIR = "lib/cmake/simdjson",
-        BUILD_TESTING = "ON",
     }
     return d
 end
@@ -680,7 +664,7 @@ cmake_minimum_required(VERSION 3.14)
 project(gcpkg_simdjson_config_consumer LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_EXTENSIONS OFF)
-find_package(simdjson 3.10.0 CONFIG REQUIRED)
+find_package(simdjson CONFIG REQUIRED)
 add_executable(consumer consumer.cpp)
 target_compile_definitions(consumer PRIVATE CONSUMER_KIND=CONFIG-shared)
 target_link_libraries(consumer PRIVATE simdjson::simdjson)
@@ -695,7 +679,7 @@ cmake_minimum_required(VERSION 3.14)
 project(gcpkg_simdjson_static_consumer LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_EXTENSIONS OFF)
-find_package(simdjson 3.10.0 CONFIG REQUIRED)
+find_package(simdjson CONFIG REQUIRED)
 add_executable(consumer consumer.cpp)
 target_compile_definitions(consumer PRIVATE CONSUMER_KIND=CONFIG-static)
 target_include_directories(consumer PRIVATE "${GCPKG_SIMDJSON_INCLUDE}")

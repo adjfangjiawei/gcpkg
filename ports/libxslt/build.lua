@@ -19,11 +19,7 @@ return recipe.autotools {
         "libxml2",
       },
     autotools = {
-        args = {
-          "--disable-shared",
-          "--enable-static",
-          "--without-python",
-        },
+        args = {},
     },
     pre_build = function(ctx)
         if not fs.isfile(ctx.src .. '/configure') then

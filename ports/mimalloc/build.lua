@@ -16,14 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          MI_BUILD_TESTS = "OFF",
-          MI_BUILD_SHARED = "OFF",
-          MI_BUILD_STATIC = "ON",
-          MI_BUILD_OBJECT = "OFF",
-          MI_INSTALL_TOPLEVEL = "ON",
-        },
+        defines = {},
         args = {},
     },
     exports = {

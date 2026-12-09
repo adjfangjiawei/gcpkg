@@ -1,13 +1,72 @@
 schema: 1
 port: systemd
 
+url_template: "https://github.com/systemd/systemd/archive/refs/tags/v{version}.tar.gz"
 # ONE feature description per library. Enabled features inject
 # build arguments without editing build.lua.
+options:
+  default_library:
+    type: enum
+    default: "static"
+    values: ["static", "shared", "both"]
+    meson: "default_library"
+    description: "Build static, shared, or both libraries (-Ddefault_library)"
+  hwdb:
+    type: bool
+    default: false
+    meson: "hwdb"
+    description: "Meson option -Dhwdb"
+  link_udev_shared:
+    type: bool
+    default: false
+    meson: "link-udev-shared"
+    description: "Meson option -Dlink-udev-shared"
+  man:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "man"
+    description: "Meson option -Dman"
+  mode:
+    type: string
+    default: "developer"
+    meson: "mode"
+    description: "Meson option -Dmode"
+  split_bin:
+    type: bool
+    default: false
+    meson: "split-bin"
+    description: "Meson option -Dsplit-bin"
+  split_usr:
+    type: bool
+    default: false
+    meson: "split-usr"
+    description: "Meson option -Dsplit-usr"
+  static_libsystemd:
+    type: bool
+    default: false
+    meson: "static-libsystemd"
+    description: "Meson option -Dstatic-libsystemd"
+  static_libudev:
+    type: bool
+    default: false
+    meson: "static-libudev"
+    description: "Meson option -Dstatic-libudev"
+  tests:
+    type: bool
+    default: false
+    meson: "tests"
+    description: "Meson option -Dtests"
+  translations:
+    type: bool
+    default: false
+    meson: "translations"
+    description: "Meson option -Dtranslations"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries

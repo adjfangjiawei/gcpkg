@@ -1,20 +1,38 @@
 schema: 1
 port: re2
 
+url_template: "https://codeload.github.com/google/re2/tar.gz/refs/tags/{version}"
 # RE2 regex engine on the external abseil port (find_package(absl)).
 # Feature switches for this port.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  re2_build_testing:
+    type: bool
+    default: false
+    define: RE2_BUILD_TESTING
+    description: "CMake define -DRE2_BUILD_TESTING"
+  re2_use_icu:
+    type: bool
+    default: false
+    define: RE2_USE_ICU
+    description: "CMake define -DRE2_USE_ICU"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

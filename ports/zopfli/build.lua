@@ -16,10 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          ZOPFLI_BUILD_TOOLS = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

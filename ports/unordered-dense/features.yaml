@@ -1,19 +1,37 @@
 schema: 1
 port: unordered-dense
 
+url_template: "https://codeload.github.com/martinus/unordered_dense/tar.gz/refs/tags/v{version}"
 # Header-only robin-hood hash map/set.
+options:
+  ankerl_enable_example:
+    type: bool
+    default: false
+    define: ANKERL_ENABLE_EXAMPLE
+    description: "CMake define -DANKERL_ENABLE_EXAMPLE"
+  ankerl_enable_modules:
+    type: bool
+    default: false
+    define: ANKERL_ENABLE_MODULES
+    description: "CMake define -DANKERL_ENABLE_MODULES"
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

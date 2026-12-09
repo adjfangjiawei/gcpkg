@@ -1,19 +1,46 @@
 schema: 1
 port: file
 
+url_template: "https://astron.com/pub/file/file-{version}.tar.gz"
 # libmagic file(1); stock autotools static build.
+options:
+  bzlib:
+    type: bool
+    default: false
+    enable: "bzlib"
+    description: "Enable bzip2 compressed file inspection"
+  seccomp:
+    type: bool
+    default: false
+    enable: "libseccomp"
+    description: "Enable seccomp sandboxing"
+  xzlib:
+    type: bool
+    default: false
+    enable: "xzlib"
+    description: "Enable xz/lzma compressed file inspection"
+  zlib:
+    type: bool
+    default: false
+    enable: "zlib"
+    description: "Enable gzip/zlib compressed file inspection"
+  zstdlib:
+    type: bool
+    default: false
+    enable: "zstdlib"
+    description: "Enable zstd compressed file inspection"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

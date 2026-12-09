@@ -18,10 +18,7 @@ return recipe.cmake {
         "zlib",
       },
     cmake = {
-        defines = {
-          PNG_TESTS = "OFF",
-          PNG_TOOLS = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

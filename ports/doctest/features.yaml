@@ -1,20 +1,38 @@
 schema: 1
 port: doctest
 
+url_template: "https://codeload.github.com/doctest/doctest/tar.gz/refs/tags/v{version}"
 # Header-only C++ test framework: headers only.
 # Feature switches for this port.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  doctest_with_main_in_static_lib:
+    type: bool
+    default: false
+    define: DOCTEST_WITH_MAIN_IN_STATIC_LIB
+    description: "CMake define -DDOCTEST_WITH_MAIN_IN_STATIC_LIB"
+  doctest_with_tests:
+    type: bool
+    default: false
+    define: DOCTEST_WITH_TESTS
+    description: "CMake define -DDOCTEST_WITH_TESTS"
+
 features:
   no-tests:
     default: true
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

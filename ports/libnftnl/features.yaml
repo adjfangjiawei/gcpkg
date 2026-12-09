@@ -1,13 +1,20 @@
 schema: 1
 port: libnftnl
 
+url_template: "https://www.netfilter.org/projects/libnftnl/files/libnftnl-{version}.tar.xz"
 # ONE feature description per library. Enabled features inject
 # build arguments without editing build.lua.
+options:
+  doxygen:
+    type: bool
+    default: false
+    enable: "doxygen"
+    description: "Configure switch --enable-doxygen / --disable-doxygen"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries

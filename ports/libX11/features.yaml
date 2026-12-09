@@ -1,13 +1,20 @@
 schema: 1
 port: libX11
 
+url_template: "https://www.x.org/archive/individual/lib/libX11-{version}.tar.xz"
 # ONE feature description per library. Enabled features inject
 # build arguments without editing build.lua.
+options:
+  specs:
+    type: bool
+    default: false
+    enable: "specs"
+    description: "Configure switch --enable-specs / --disable-specs"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries

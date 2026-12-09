@@ -1,20 +1,47 @@
 schema: 1
 port: nettle
 
+url_template: "https://ftp.gnu.org/gnu/nettle/nettle-{version}.tar.gz"
 # Low-level crypto built on gmp.
 # Feature switches for this port.
+options:
+  assembler:
+    type: bool
+    default: true
+    enable: "assembler"
+    description: "Enable hand-written assembly routines"
+  documentation:
+    type: bool
+    default: false
+    enable: "documentation"
+    description: "Build Nettle documentation"
+  fat:
+    type: bool
+    default: false
+    enable: "fat"
+    description: "Enable runtime CPU SIMD dispatch"
+  mini_gmp:
+    type: bool
+    default: false
+    enable: "mini-gmp"
+    description: "Use bundled mini-gmp instead of system GMP"
+  public_key:
+    type: bool
+    default: true
+    enable: "public-key"
+    description: "Build libhogweed public-key crypto library (requires GMP)"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

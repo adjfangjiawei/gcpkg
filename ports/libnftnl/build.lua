@@ -15,7 +15,7 @@ return recipe.autotools {
     },
     dependencies = { "libmnl" },
     autotools = {
-        args = { "--disable-shared", "--disable-doxygen" },
+        args = {},
     },
     exports = {
       includes = { "@PREFIX@/include/libnftnl", "@PREFIX@/include" },

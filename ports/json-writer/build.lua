@@ -125,7 +125,7 @@ endif()
 set(json-writer_FOUND TRUE)
 ]==])
             fs.write(cmakedir .. "/json-writerConfigVersion.cmake", [==[
-set(PACKAGE_VERSION "6fa1122")
+set(PACKAGE_VERSION "]==] .. tostring(ctx.version or "0.0.0"):gsub("^v", "") .. [==[")
 if(PACKAGE_FIND_VERSION VERSION_GREATER PACKAGE_VERSION)
   set(PACKAGE_VERSION_COMPATIBLE FALSE)
 else()

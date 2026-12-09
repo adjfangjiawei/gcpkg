@@ -16,12 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          CMAKE_BUILD_TYPE = "Release",
-          CMAKE_INSTALL_LIBDIR = "lib",
-          BUILD_TESTING = "OFF",
-          NINJA_BUILD_BINARY = "ON",
-        },
+        defines = { CMAKE_INSTALL_LIBDIR = "lib" },
         args = {},
     },
     exports = {

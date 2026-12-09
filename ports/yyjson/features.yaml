@@ -1,20 +1,33 @@
 schema: 1
 port: yyjson
 
+url_template: "https://codeload.github.com/ibireme/yyjson/tar.gz/refs/tags/{version}"
 # Fast JSON reader/writer; CMake.
 # Feature switches for this port.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  yyjson_build_tests:
+    type: bool
+    default: false
+    define: YYJSON_BUILD_TESTS
+    description: "CMake define -DYYJSON_BUILD_TESTS"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

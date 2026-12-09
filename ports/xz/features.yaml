@@ -1,9 +1,32 @@
 schema: 1
 port: xz
 
+url_template: "https://github.com/tukaani-project/xz/releases/download/v{version}/xz-{version}.tar.gz"
 # Feature switches are DATA: they inject build flags without
 # editing build.lua, and are resolved from defaults + project
 # gcpkg.yaml + --feature CLI overrides.
+options:
+  xz_nls:
+    type: bool
+    default: false
+    define: XZ_NLS
+    description: "CMake define -DXZ_NLS"
+  xz_tool_lzmadec:
+    type: bool
+    default: false
+    define: XZ_TOOL_LZMADEC
+    description: "CMake define -DXZ_TOOL_LZMADEC"
+  xz_tool_lzmainfo:
+    type: bool
+    default: false
+    define: XZ_TOOL_LZMAINFO
+    description: "CMake define -DXZ_TOOL_LZMAINFO"
+  xz_tool_xzdec:
+    type: bool
+    default: false
+    define: XZ_TOOL_XZDEC
+    description: "CMake define -DXZ_TOOL_XZDEC"
+
 features:
   no-tests:
     default: false

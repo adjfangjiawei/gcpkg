@@ -1,20 +1,38 @@
 schema: 1
 port: keyutils
+url_template: "https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git/snapshot/keyutils-{version}.tar.gz"
 
-# Linux kernel keyring; hand-written Makefile.
-# Feature switches for this port.
-features:
-  no-tests:
+options:
+  no_arlib:
+    type: bool
     default: false
-    description: Skip the upstream test suite
-    args: []
+    var: NO_ARLIB
+    on_value: "1"
+    off_value: "0"
+    description: Disable building static libkeyutils.a
+  no_solib:
+    type: bool
+    default: false
+    var: NO_SOLIB
+    on_value: "1"
+    off_value: "0"
+    description: Disable building shared libkeyutils.so
+  no_glibc_keyerr:
+    type: bool
+    default: false
+    var: NO_GLIBC_KEYERR
+    on_value: "1"
+    off_value: "0"
+    description: Disable glibc key error codes compatibility
+
+features:
   static:
     default: true
-    description: Build static libraries
-    args: []
+    description: Build static libkeyutils.a
+    args: ["NO_ARLIB=0", "NO_SOLIB=1"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
-    args: []
+    description: Build shared libkeyutils.so
+    args: ["NO_SOLIB=0"]
     conflicts: ["static"]

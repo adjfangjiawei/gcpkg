@@ -15,13 +15,16 @@ return recipe.make {
     },
     dependencies = {},
     make = {
-        vars = function(ctx) return {
-              prefix = ctx.prefix,
-              lib = "lib",
-              SHARED = "no",
-              PAM_CAP = "no",
-              GOLANG = "no"
-            } end,
+        vars = function(ctx)
+            local v = {
+                prefix = ctx.prefix,
+                lib = "lib",
+            }
+            local link = ctx.linkage and ctx.linkage() or nil
+            if link == "shared" then v.SHARED = "yes"
+            elseif link == "static" then v.SHARED = "no" end
+            return v
+        end,
         install_target = "install",
     },
     exports = {

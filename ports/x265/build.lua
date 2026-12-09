@@ -16,17 +16,7 @@ return recipe.cmake {
     cmake = {
         generator = "Ninja",
         source = "source",
-        defines = {
-            CMAKE_BUILD_TYPE = "Release",
-            CMAKE_INSTALL_LIBDIR = "lib",
-            CMAKE_POSITION_INDEPENDENT_CODE = "ON",
-            BUILD_SHARED_LIBS = "OFF", BUILD_TESTING = "OFF",
-            ENABLE_SHARED = "OFF", ENABLE_CLI = "OFF", ENABLE_PIC = "ON",
-            ENABLE_ASSEMBLY = "ON", ENABLE_LIBNUMA = "OFF",
-            ENABLE_LIBVMAF = "OFF", ENABLE_TESTS = "OFF",
-            HIGH_BIT_DEPTH = "OFF", EXPORT_C_API = "ON",
-            LIB_INSTALL_DIR = "lib",
-        },
+        defines = { CMAKE_INSTALL_LIBDIR = "lib", LIB_INSTALL_DIR = "lib" },
         args = {},
     },
     exports = {

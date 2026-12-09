@@ -15,15 +15,20 @@ return {
     },
     dependencies = {},
     build = function(ctx)
+        local util = require("gcpkg.util")
+        local opt = ctx.options or {}
+        local mo = ctx.manifest_options or {}
         local j = tostring(ctx.jobs or 4)
-        ctx.exec({ "make", "-j" .. j }, { cwd = ctx.src, log = ctx.log })
-        ctx.exec({ "make", "install", "PREFIX=" .. ctx.prefix }, { cwd = ctx.src, log = ctx.log })
+        local vars = util.merge({ CC = ctx.compiler.wrapper_cc, PREFIX = ctx.prefix }, mo.vars or {}, opt.vars or {})
+        local makeVars = {}
+        for _, k in ipairs(util.keys(vars)) do makeVars[#makeVars + 1] = k .. "=" .. tostring(vars[k]) end
+        local extra = ctx.all_args and ctx.all_args() or {}
+        ctx.exec(util.concat({ "make", "-j" .. j }, makeVars, extra, opt.targets or {}), { cwd = ctx.src, log = ctx.log })
+        ctx.exec(util.concat({ "make", opt.install_target or "install" }, makeVars, extra), { cwd = ctx.src, log = ctx.log })
         return {
             includes = { ctx.prefix .. "/include" },
             libdirs = { ctx.prefix .. "/lib" },
-            libs = {
-            "xxhash",
-          },
+            libs = { "xxhash" },
             binaries = {},
         }
     end,

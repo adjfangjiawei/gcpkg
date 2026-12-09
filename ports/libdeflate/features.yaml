@@ -1,20 +1,28 @@
 schema: 1
 port: libdeflate
 
+url_template: "https://codeload.github.com/ebiggers/libdeflate/tar.gz/refs/tags/v{version}"
 # libdeflate 1.26 ships CMakeLists.txt only (no top-level Makefile).
 # Feature switches for this port.
+options:
+  libdeflate_build_tests:
+    type: bool
+    default: false
+    define: LIBDEFLATE_BUILD_TESTS
+    description: "CMake define -DLIBDEFLATE_BUILD_TESTS"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

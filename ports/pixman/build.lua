@@ -15,13 +15,7 @@ return recipe.meson {
     },
     dependencies = {},
     meson = {
-        options = {
-          tests = "disabled",
-          demos = "disabled",
-          gtk = "disabled",
-          libpng = "disabled",
-          openmp = "disabled"
-        },
+        options = {},
         auto_features = "disabled",
     },
     exports = {

@@ -1,20 +1,43 @@
 schema: 1
 port: i2c-tools
+url_template: "https://mirrors.edge.kernel.org/pub/software/utils/i2c-tools/i2c-tools-{version}.tar.xz"
 
-# I2C bus tools/library; hand-written Makefile.
-# Feature switches for this port.
-features:
-  no-tests:
+options:
+  build_dynamic_lib:
+    type: bool
     default: false
-    description: Skip the upstream test suite
-    args: []
+    var: BUILD_DYNAMIC_LIB
+    on_value: "1"
+    off_value: "0"
+    description: Build shared libi2c.so
+  build_static_lib:
+    type: bool
+    default: true
+    var: BUILD_STATIC_LIB
+    on_value: "1"
+    off_value: "0"
+    description: Build static libi2c.a
+  use_static_lib:
+    type: bool
+    default: true
+    var: USE_STATIC_LIB
+    on_value: "1"
+    off_value: "0"
+    description: Link i2c CLI tools statically against libi2c.a
+  extra:
+    type: string
+    default: ""
+    var: EXTRA
+    description: Extra subprojects to build (e.g. 'eeprog py-smbus')
+
+features:
   static:
     default: true
-    description: Build static libraries
-    args: []
+    description: Build static libi2c.a
+    args: ["BUILD_STATIC_LIB=1", "BUILD_DYNAMIC_LIB=0", "USE_STATIC_LIB=1"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
-    args: []
+    description: Build shared libi2c.so
+    args: ["BUILD_DYNAMIC_LIB=1", "BUILD_STATIC_LIB=0"]
     conflicts: ["static"]

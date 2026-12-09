@@ -1,11 +1,24 @@
 schema: 1
 port: uni-algo
 
+url_template: "https://codeload.github.com/uni-algo/uni-algo/tar.gz/refs/tags/{version}"
 # Upstream root CMakeLists.txt options:
 #   BUILD_SHARED_LIBS / UNI_ALGO_HEADER_ONLY / UNI_ALGO_INSTALL
 # and upstream's test/ directory is a separate CMake project driven by its own
 # switches (BUILD_UNI_ALGO, TEST_STANDALONE, ...), which the `tests` and
 # `standalone` features use.
+options:
+  uni_algo_header_only:
+    type: bool
+    default: false
+    define: UNI_ALGO_HEADER_ONLY
+    description: "Header-only"
+  uni_algo_install:
+    type: bool
+    default: false
+    define: UNI_ALGO_INSTALL
+    description: "Generate install targets"
+
 features:
   compiled:
     default: true
@@ -44,7 +57,7 @@ features:
     default: false
     description: Opt out of the upstream test project
     conflicts: ["tests"]
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   standalone:
     default: true
     description: "Also build upstream's standalone-header checks (test/standalone, TEST_STANDALONE=ON): every public header and low-level impl header compiled on its own"

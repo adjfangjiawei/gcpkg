@@ -16,16 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-            BUILD_TESTING = "OFF",
-            CMAKE_BUILD_TYPE = "Release",
-            CMAKE_INSTALL_LIBDIR = "lib",
-            BUILD_SHARED_LIBS = "OFF",
-            MESHOPT_BUILD_DEMO = "OFF",
-            MESHOPT_BUILD_GLTFPACK = "OFF",
-            MESHOPT_BUILD_SHARED_LIBS = "OFF",
-            MESHOPT_WERROR = "OFF",
-          },
+        defines = { CMAKE_BUILD_TYPE = "Release", CMAKE_INSTALL_LIBDIR = "lib" },
         args = {},
     },
     exports = {

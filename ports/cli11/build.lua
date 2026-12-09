@@ -16,14 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          CLI11_BUILD_TESTS = "OFF",
-          CLI11_BUILD_EXAMPLES = "OFF",
-          CLI11_BUILD_DOCS = "OFF",
-          CLI11_INSTALL = "ON",
-          CLI11_PRECOMPILED = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

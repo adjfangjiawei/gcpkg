@@ -16,20 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          CMAKE_BUILD_TYPE = "Release",
-          CMAKE_INSTALL_LIBDIR = "lib",
-          BUILD_SHARED_LIBS = "OFF",
-          BUILD_STATIC_LIBS = "ON",
-          BUILD_CODEC = "OFF",
-          BUILD_UNIT_TESTS = "OFF",
-          BUILD_DOC = "OFF",
-          BUILD_JPIP = "OFF",
-          BUILD_VIEWER = "OFF",
-          BUILD_JAVA = "OFF",
-          BUILD_THIRDPARTY = "OFF",
-        },
+        defines = { CMAKE_BUILD_TYPE = "Release", CMAKE_INSTALL_LIBDIR = "lib" },
         args = {},
     },
     exports = {

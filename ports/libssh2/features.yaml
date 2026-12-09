@@ -1,6 +1,7 @@
 schema: 1
 port: libssh2
 
+url_template: "https://www.libssh2.org/download/libssh2-{version}.tar.gz"
 # New-standard (R20) re-audit of the curl L0 dependency chain.
 # Old draft: `no-tests` default ON with BUILD_TESTING=OFF, BUILD_EXAMPLES=OFF,
 # BUILD_SHARED_LIBS=OFF, static dependencies={"openssl","zlib"} hardcoded in
@@ -20,6 +21,83 @@ port: libssh2
 # exact capability result and re-runs via the official RUN_SSHD_TESTS switch;
 # BUILD_TESTING is never turned off and no ctest -E filter or source patch is
 # used. dependencies = {} stays empty in build.lua.
+options:
+  build_examples:
+    type: bool
+    default: true
+    define: BUILD_EXAMPLES
+    description: "Build libssh2 examples"
+  build_static_libs:
+    type: bool
+    default: true
+    define: BUILD_STATIC_LIBS
+    description: "Build static libraries"
+  build_testing:
+    type: bool
+    default: true
+    define: BUILD_TESTING
+    description: "Build libssh2 test suite"
+  cmake_disable_find_package_zlib:
+    type: bool
+    default: true
+    define: CMAKE_DISABLE_FIND_PACKAGE_ZLIB
+    description: "CMake define -DCMAKE_DISABLE_FIND_PACKAGE_ZLIB"
+  crypto_backend:
+    type: string
+    default: "OpenSSL"
+    define: CRYPTO_BACKEND
+    description: "CMake define -DCRYPTO_BACKEND"
+  enable_debug_logging:
+    type: bool
+    default: false
+    define: ENABLE_DEBUG_LOGGING
+    description: "Log execution with debug trace"
+  enable_ecdsa_wincng:
+    type: bool
+    default: false
+    define: ENABLE_ECDSA_WINCNG
+    description: "Enable WinCNG ECDSA support (requires Windows 10 or later)"
+  enable_werror:
+    type: bool
+    default: false
+    define: ENABLE_WERROR
+    description: "CMake define -DENABLE_WERROR"
+  hide_symbols:
+    type: bool
+    default: true
+    define: HIDE_SYMBOLS
+    description: "Hide all libssh2 symbols that are not officially external"
+  libssh2_no_deprecated:
+    type: bool
+    default: false
+    define: LIBSSH2_NO_DEPRECATED
+    description: "Build without deprecated APIs"
+  lint:
+    type: bool
+    default: false
+    define: LINT
+    description: "Check style while building"
+  openssl_use_static_libs:
+    type: bool
+    default: false
+    define: OPENSSL_USE_STATIC_LIBS
+    description: "CMake define -DOPENSSL_USE_STATIC_LIBS"
+  ssl:
+    type: bool
+    default: true
+    define: SSL
+    description: "CMake define -DSSL"
+  tls:
+    type: bool
+    default: true
+    define: TLS
+    description: "CMake define -DTLS"
+  zlib_found:
+    type: string
+    default: "0"
+    define: ZLIB_FOUND
+    description: "CMake define -DZLIB_FOUND"
+
 features:
   library:
     default: true

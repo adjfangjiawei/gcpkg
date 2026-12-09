@@ -1,19 +1,42 @@
 schema: 1
 port: argparse
 
+url_template: "https://codeload.github.com/p-ranav/argparse/tar.gz/refs/tags/v{version}"
 # Header-only C++ argument parser.
+options:
+  argparse_build_samples:
+    type: bool
+    default: false
+    define: ARGPARSE_BUILD_SAMPLES
+    description: "CMake define -DARGPARSE_BUILD_SAMPLES"
+  argparse_build_tests:
+    type: bool
+    default: false
+    define: ARGPARSE_BUILD_TESTS
+    description: "CMake define -DARGPARSE_BUILD_TESTS"
+  argparse_install:
+    type: bool
+    default: true
+    define: ARGPARSE_INSTALL
+    description: "CMake define -DARGPARSE_INSTALL"
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

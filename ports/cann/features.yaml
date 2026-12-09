@@ -1,9 +1,18 @@
 schema: 1
 port: cann
 
-# The .run installers are ~1-2 GB and licence-gated; point GCPKG_CANN_HOME (or ASCEND_HOME_PATH) at an installed toolkit.
+options:
+  sdk_home:
+    type: string
+    default: ""
+    description: Override Huawei CANN Ascend toolkit root directory (overrides GCPKG_CANN_HOME)
+
 features:
-  system-sdk:
+  static:
     default: true
-    description: Use the local SDK pointed at by $GCPKG_CANN_HOME (no download, no compile)
-    args: []
+    description: External SDK linkage marker
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: External SDK shared linkage marker
+    conflicts: ["static"]

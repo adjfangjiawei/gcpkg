@@ -100,12 +100,6 @@ return recipe.cmake {
     cmake = {
         defines = function(ctx)
             return {
-                CISTA_HASH = "FNV1A",
-                CISTA_FMT = "OFF",
-                CISTA_ZERO_OUT = "OFF",
-                CISTA_USE_MIMALLOC = "OFF",
-                CISTA_COVERAGE = "OFF",
-                CISTA_GENERATE_TO_TUPLE = "OFF",
                 CMAKE_CXX_STANDARD = "17",
                 CMAKE_CXX_STANDARD_REQUIRED = "ON",
                 CMAKE_CXX_COMPILER_LAUNCHER = warning_filter(ctx),

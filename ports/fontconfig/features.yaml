@@ -1,20 +1,42 @@
 schema: 1
 port: fontconfig
 
+url_template: "https://www.freedesktop.org/software/fontconfig/release/fontconfig-{version}.tar.xz"
 # Font configuration on freetype + expat.
 # Feature switches for this port.
+options:
+  docs:
+    type: bool
+    default: false
+    enable: "docs"
+    description: "Build Fontconfig documentation"
+  iconv:
+    type: bool
+    default: false
+    enable: "iconv"
+    description: "Use iconv for character set conversion"
+  libxml2:
+    type: bool
+    default: false
+    enable: "libxml2"
+    description: "Use libxml2 instead of expat for XML parsing"
+  nls:
+    type: bool
+    default: false
+    enable: "nls"
+    description: "Enable Native Language Support"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

@@ -210,33 +210,8 @@ return recipe.cmake {
                 -- CMake/try_compile probe.  Upstream uses it to gate the
                 -- Google Benchmark dependency on 32-bit systems.
                 GCPKG_POINTER_SIZE = triplet.scalar(triplet.facts().pointer_size),
-
-                -- Feature defaults are OFF here; enabled features append the
-                -- matching -D...=ON args last, so disabling a feature really
-                -- removes both its dependency and its build switch.
-                BUILD_TESTING = "OFF",
-                ADA_TESTING = "OFF",
-                ADA_TOOLS = "OFF",
-                BUILD_SHARED_LIBS = "OFF",
-                CMAKE_BUILD_TYPE = "Release",
                 CMAKE_CXX_STANDARD = "17",
-
-                -- ADA_BENCHMARKS is feature-driven: features.yaml appends
-                -- -DADA_BENCHMARKS=ON last, so disabling the feature removes
-                -- both its build switch and its source-built dependencies.
-                ADA_BENCHMARKS = "OFF",
-                -- ADA_COMPETITION / ADA_BOOST_URL are feature-driven:
-                -- features.yaml appends -D...=ON last for enabled features.
-                ADA_LOGGING = "OFF",
-                ADA_DEVELOPMENT_CHECKS = "OFF",
-                ADA_SANITIZE = "OFF",
-                ADA_SANITIZE_WITHOUT_LEAKS = "FALSE",
-                ADA_SANITIZE_BOUNDS_STRICT = "OFF",
-                ADA_SANITIZE_UNDEFINED = "OFF",
-                ADA_COVERAGE = "OFF",
-                CODE_COVERAGE_VERBOSE = "FALSE",
                 HAVE_fprofile_abs_path = "FALSE",
-
                 -- Config-mode find_package for source-built local packages.
                 CMAKE_FIND_PACKAGE_PREFER_CONFIG = "ON",
             }

@@ -16,12 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          BUILD_NESTED_TESTS = "OFF",
-          BUILD_SHARED_LIBS = "OFF",
-          BUILD_STATIC_LIBS = "ON",
-        },
+        defines = {},
         args = {},
     },
     exports = {

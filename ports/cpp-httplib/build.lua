@@ -16,19 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          HTTPLIB_INSTALL = "ON",
-          HTTPLIB_COMPILE = "OFF",
-          BUILD_SHARED_LIBS = "OFF",
-          HTTPLIB_REQUIRE_OPENSSL = "OFF",
-          HTTPLIB_REQUIRE_ZLIB = "OFF",
-          HTTPLIB_REQUIRE_BROTLI = "OFF",
-          HTTPLIB_USE_OPENSSL_IF_AVAILABLE = "OFF",
-          HTTPLIB_USE_ZLIB_IF_AVAILABLE = "OFF",
-          HTTPLIB_USE_BROTLI_IF_AVAILABLE = "OFF",
-          HTTPLIB_USE_ZSTD_IF_AVAILABLE = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

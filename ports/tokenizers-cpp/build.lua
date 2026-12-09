@@ -50,24 +50,24 @@ return {
         end
     end,
     build = function(ctx)
+        local opt = ctx.options or {}
+        local mopts = ctx.manifest_options or {}
+        local linkage = ctx.linkage and ctx.linkage() or "static"
+        local baseDefines = {
+            CMAKE_BUILD_TYPE = ctx.build_type and ctx.build_type() or "Release",
+            BUILD_SHARED_LIBS = (linkage == "shared") and "ON" or "OFF",
+            CMAKE_CXX_STANDARD = "17",
+        }
+        local defines = util.merge(mopts.defines or {}, baseDefines, mopts.override_defines or {}, opt.defines or {})
+        for _, k in ipairs(opt.remove_defines or {}) do defines[tostring(k)] = nil end
         local o = {
             src = ctx.src, build_dir = ctx.build_dir, prefix = ctx.prefix,
             exec = ctx.exec, log = ctx.log, jobs = ctx.jobs, env = ctx.env,
-            defines = {
-                CMAKE_BUILD_TYPE = "Release",
-                BUILD_TESTING = "OFF",
-                CMAKE_CXX_STANDARD = "17",
-                MSGPACK_USE_BOOST = "OFF",
-                MSGPACK_BUILD_TESTS = "OFF",
-                MSGPACK_BUILD_EXAMPLES = "OFF",
-                MLC_ENABLE_SENTENCEPIECE_TOKENIZER = "ON",
-                SPM_ENABLE_SHARED = "OFF",
-                SPM_ENABLE_TCMALLOC = "OFF",
-                SPM_BUILD_TEST = "OFF",
-                SPM_PROTOBUF_PROVIDER = "internal",
-                SPM_ABSL_PROVIDER = "internal",
-            },
-            args = {},
+            defines = defines,
+            args = ctx.all_args({}),
+            generator = opt.generator,
+            no_probe = opt.cmake_no_probe,
+            configure_budget = opt.configure_budget,
         }
         -- Upstream has no install() rules, so configure+build only.
         cmake.configure(o)

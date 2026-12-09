@@ -1,20 +1,47 @@
 schema: 1
 port: elfutils
 
+url_template: "https://sourceware.org/elfutils/ftp/{version}/elfutils-{version}.tar.bz2"
 # libelf/libdw on zlib + zstd + xz; debuginfod (HTTP server) disabled.
 # Feature switches for this port.
+options:
+  debuginfod:
+    type: bool
+    default: false
+    enable: "debuginfod"
+    description: "Build debuginfod HTTP server"
+  deterministic_archives:
+    type: bool
+    default: true
+    enable: "deterministic-archives"
+    description: "Default eu-ar to deterministic mode"
+  libdebuginfod:
+    type: bool
+    default: false
+    enable: "libdebuginfod"
+    description: "Build libdebuginfod client library"
+  nls:
+    type: bool
+    default: false
+    enable: "nls"
+    description: "Enable Native Language Support"
+  symbol_versioning:
+    type: bool
+    default: true
+    enable: "symbol-versioning"
+    description: "Enable ELF symbol versioning"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

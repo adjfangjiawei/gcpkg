@@ -16,14 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          MSGPACK_BUILD_TESTS = "OFF",
-          MSGPACK_BUILD_EXAMPLES = "OFF",
-          MSGPACK_GEN_COVERAGE = "OFF",
-          MSGPACK_32BIT = "OFF",
-          CMAKE_INSTALL_LIBDIR = "lib",
-        },
+        defines = { CMAKE_INSTALL_LIBDIR = "lib" },
         args = {},
     },
     exports = {

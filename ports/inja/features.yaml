@@ -1,6 +1,7 @@
 schema: 1
 port: inja
 
+url_template: "https://codeload.github.com/pantor/inja/tar.gz/refs/tags/v{version}"
 # Header-only Jinja2-like template engine.  Upstream CMakeLists.txt declares
 #   BUILD_TESTING, COVERALLS, INJA_BUILD_TESTS, INJA_ENABLE_CLANG_TIDY,
 #   INJA_EXPORT, INJA_INSTALL, INJA_INSTALL_SINGLE_HEADER, INJA_USE_EMBEDDED_JSON
@@ -9,6 +10,48 @@ port: inja
 # default `plain-build` capability, because turning them on pulls in external
 # tooling rather than a library feature; everything else defaults ON with an
 # explicit opt-out twin.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "Build unit tests"
+  coveralls:
+    type: bool
+    default: false
+    define: COVERALLS
+    description: "Generate coveralls data"
+  inja_build_tests:
+    type: bool
+    default: false
+    define: INJA_BUILD_TESTS
+    description: "Build unit tests when BUILD_TESTING is enabled."
+  inja_enable_clang_tidy:
+    type: bool
+    default: false
+    define: INJA_ENABLE_CLANG_TIDY
+    description: "Enable clang-tidy"
+  inja_export:
+    type: bool
+    default: false
+    define: INJA_EXPORT
+    description: "Export the current build tree to the package registry"
+  inja_install:
+    type: bool
+    default: false
+    define: INJA_INSTALL
+    description: "Generate install targets for inja"
+  inja_install_single_header:
+    type: bool
+    default: false
+    define: INJA_INSTALL_SINGLE_HEADER
+    description: "Install the single header instead"
+  inja_use_embedded_json:
+    type: bool
+    default: false
+    define: INJA_USE_EMBEDDED_JSON
+    description: "Use the shipped json header if not available on the system"
+
 features:
   install:
     default: true

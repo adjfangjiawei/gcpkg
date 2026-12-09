@@ -19,14 +19,7 @@ return recipe.autotools {
         "libogg",
       },
     autotools = {
-        args = {
-          "--disable-shared",
-          "--enable-static",
-          "--disable-examples",
-          "--disable-oggtest",
-          "--disable-vorbistest",
-          "--disable-sdltest",
-        },
+        args = {},
     },
     pre_build = function(ctx)
         if not fs.isfile(ctx.src .. '/configure') then

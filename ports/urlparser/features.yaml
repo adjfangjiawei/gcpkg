@@ -1,6 +1,7 @@
 schema: 1
 port: urlparser
 
+url_template: "https://codeload.github.com/netmindms/urlparser/tar.gz/{version}"
 # netmindms/urlparser (pinned 69c09ed) -- R20 new-standard re-audit.
 # The tarball has no build system at all: one header, one implementation TU
 # and one self-contained example.  Every capability it can offer is an
@@ -8,6 +9,16 @@ port: urlparser
 # that conflict with their twin.  The port never downloads anything (it has
 # no dependencies) and never probes the host: gcpkg's compiler wrapper builds
 # the two translation units directly.
+options:
+  tests:
+    type: bool
+    default: false
+    description: Run upstream verification/test suite during installation
+  sanity:
+    type: bool
+    default: true
+    description: Run consumer compile/link sanity probe after installation
+
 features:
   library:
     default: true
@@ -21,7 +32,6 @@ features:
   static:
     default: true
     description: Build liburlparser.a from src/EdUrlParser.cpp
-    args: []
   no-static:
     default: false
     description: Do not build the static archive
@@ -30,7 +40,6 @@ features:
   shared:
     default: true
     description: Build liburlparser.so with a soname
-    args: []
   no-shared:
     default: false
     description: Do not build the shared object

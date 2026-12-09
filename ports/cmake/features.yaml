@@ -1,19 +1,59 @@
 schema: 1
 port: cmake
+url_template: "https://github.com/Kitware/CMake/releases/download/v{version}/cmake-{version}.tar.gz"
 
-# Built from Kitware's bootstrap (no upstream patch). Exported as a tool port: dependents get its bin/ prepended to PATH.
+options:
+  system_libs:
+    type: bool
+    default: false
+    enable: "system-libs"
+    description: Use system libraries instead of CMake bundled third-party libraries
+  qt_gui:
+    type: bool
+    default: false
+    enable: "qt-gui"
+    description: Build the CMake Qt GUI (cmake-gui)
+  ccache:
+    type: bool
+    default: false
+    enable: "ccache"
+    description: Enable ccache wrapper during CMake bootstrap
+  sphinx_man:
+    type: bool
+    default: false
+    on_args: ["--sphinx-man"]
+    description: Build man pages with Sphinx
+  sphinx_html:
+    type: bool
+    default: false
+    on_args: ["--sphinx-html"]
+    description: Build HTML documentation with Sphinx
+  openssl:
+    type: bool
+    default: false
+    define: CMAKE_USE_OPENSSL
+    description: Enable OpenSSL support in CMake bundled curl
+  curses_dialog:
+    type: bool
+    default: false
+    define: BUILD_CursesDialog
+    description: Build ccmake curses interactive dialog
+  testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: Build CMake test suite
+
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
-    args: []
+    description: Skip CMake test suite
+    args: ["--", "-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
-    args: []
+    description: Build CMake CLI binaries with static internal libraries
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
-    args: []
+    description: Build shared internal libraries where supported
     conflicts: ["static"]

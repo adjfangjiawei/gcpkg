@@ -1,19 +1,52 @@
 schema: 1
 port: libfuse
 
+url_template: "https://codeload.github.com/libfuse/libfuse/tar.gz/refs/tags/fuse-{version}"
 # libfuse 3 uses Meson. No guessed -D options: meson setup runs with the upstream defaults plus gcpkg's prefix/sysconfdir confinement.
+options:
+  default_library:
+    type: enum
+    default: "static"
+    values: ["static", "shared", "both"]
+    meson: "default_library"
+    description: "Build static, shared, or both libraries (-Ddefault_library)"
+  disable_mtab:
+    type: bool
+    default: false
+    meson: "disable-mtab"
+    description: "Disable /etc/mtab updates"
+  examples:
+    type: bool
+    default: false
+    meson: "examples"
+    description: "Build libfuse example filesystems"
+  tests:
+    type: bool
+    default: false
+    meson: "tests"
+    description: "Build libfuse test suite"
+  useroot:
+    type: bool
+    default: false
+    meson: "useroot"
+    description: "Install fusermount3 setuid root"
+  utils:
+    type: bool
+    default: true
+    meson: "utils"
+    description: "Build fusermount3 and mount.fuse3 utilities"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-Ddefault_library=static"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-Ddefault_library=shared"]
     conflicts: ["static"]

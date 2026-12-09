@@ -16,9 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          JANSSON_BUILD_DOCS = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

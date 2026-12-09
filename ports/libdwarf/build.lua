@@ -16,16 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          BUILD_SHARED = "OFF",
-          BUILD_NON_SHARED = "ON",
-          BUILD_DWARFDUMP = "OFF",
-          BUILD_DWARFGEN = "OFF",
-          BUILD_DWARFEXAMPLE = "OFF",
-          ENABLE_DECOMPRESSION = "OFF",
-          DO_TESTING = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

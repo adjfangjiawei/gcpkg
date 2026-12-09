@@ -15,9 +15,7 @@ return recipe.meson {
     },
     dependencies = { "zlib" },
     meson = {
-        options = {
-          zlib = "enabled"
-        },
+        options = {},
         auto_features = "disabled",
     },
     exports = {

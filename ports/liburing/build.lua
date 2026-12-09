@@ -19,7 +19,13 @@ return recipe.make {
         install_target = "install",
     },
     pre_build = function(ctx)
-        ctx.exec({ './configure', '--prefix=' .. ctx.prefix, '--libdir=' .. ctx.prefix .. '/lib', '--includedir=' .. ctx.prefix .. '/include' }, { cwd = ctx.src, log = ctx.log })
+        local cmd = { './configure', '--prefix=' .. ctx.prefix,
+                      '--libdir=' .. ctx.prefix .. '/lib',
+                      '--includedir=' .. ctx.prefix .. '/include' }
+        for _, a in ipairs(ctx.all_args and ctx.all_args() or {}) do
+            cmd[#cmd + 1] = a
+        end
+        ctx.exec(cmd, { cwd = ctx.src, log = ctx.log })
     end,
     exports = {
       includes = { "@PREFIX@/include" },

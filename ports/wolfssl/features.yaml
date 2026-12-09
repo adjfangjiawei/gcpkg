@@ -1,20 +1,92 @@
 schema: 1
 port: wolfssl
 
+url_template: "https://codeload.github.com/wolfSSL/wolfssl/tar.gz/refs/tags/v{version}-stable"
 # Embedded TLS library; big tarball, autoreconf from configure.ac.
 # Feature switches for this port.
+options:
+  aesni:
+    type: bool
+    default: false
+    enable: "aesni"
+    description: "Enable Intel AES-NI hardware acceleration"
+  alpn:
+    type: bool
+    default: true
+    enable: "alpn"
+    description: "Enable Application-Layer Protocol Negotiation (ALPN)"
+  asm:
+    type: bool
+    default: true
+    enable: "asm"
+    description: "Enable inline assembly optimizations"
+  crypttests:
+    type: bool
+    default: false
+    enable: "crypttests"
+    description: "Build wolfCrypt unit test suite"
+  debug:
+    type: bool
+    default: false
+    enable: "debug"
+    description: "Enable debug logging and symbols"
+  dtls:
+    type: bool
+    default: false
+    enable: "dtls"
+    description: "Enable DTLS protocol support"
+  examples:
+    type: bool
+    default: false
+    enable: "examples"
+    description: "Build wolfSSL example clients/servers"
+  ipv6:
+    type: bool
+    default: false
+    enable: "ipv6"
+    description: "Enable IPv6 test/socket support"
+  opensslall:
+    type: bool
+    default: false
+    enable: "opensslall"
+    description: "Enable full OpenSSL compatibility layer"
+  opensslextra:
+    type: bool
+    default: false
+    enable: "opensslextra"
+    description: "Enable OpenSSL compatibility API layer"
+  quic:
+    type: bool
+    default: false
+    enable: "quic"
+    description: "Enable QUIC support"
+  sni:
+    type: bool
+    default: true
+    enable: "sni"
+    description: "Enable Server Name Indication (SNI)"
+  sp:
+    type: bool
+    default: false
+    enable: "sp"
+    description: "Enable Single Precision math"
+  tls13:
+    type: bool
+    default: true
+    enable: "tls13"
+    description: "Enable TLS 1.3 protocol support"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

@@ -1,19 +1,19 @@
 schema: 1
 port: meson
+url_template: "https://codeload.github.com/mesonbuild/meson/tar.gz/refs/tags/{version}"
 
-# Meson build system, installed from upstream source as a tool port.
+options:
+  python:
+    type: string
+    default: ""
+    description: Override Python interpreter path used by the meson wrapper
+
 features:
-  no-tests:
-    default: true
-    description: Skip the upstream test suite
-    args: []
   static:
     default: true
-    description: Build static libraries
-    args: []
+    description: Pure-Python Meson CLI tool
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
-    args: []
+    description: Pure-Python Meson CLI tool
     conflicts: ["static"]

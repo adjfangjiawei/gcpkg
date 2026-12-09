@@ -1,20 +1,47 @@
 schema: 1
 port: gmp
 
+url_template: "https://gmplib.org/download/gmp/gmp-{version}.tar.xz"
 # GNU MP; L0 foundation of the numeric/crypto chain.
 # Feature switches for this port.
+options:
+  assembly:
+    type: bool
+    default: true
+    enable: "assembly"
+    description: "Enable architecture-specific assembly routines"
+  assert:
+    type: bool
+    default: false
+    enable: "assert"
+    description: "Enable internal consistency assertions"
+  cxx:
+    type: bool
+    default: true
+    enable: "cxx"
+    description: "Build C++ wrapper library (libgmpxx)"
+  fat:
+    type: bool
+    default: false
+    enable: "fat"
+    description: "Build fat binary with runtime CPU dispatch"
+  fft:
+    type: bool
+    default: true
+    enable: "fft"
+    description: "Enable FFT multiplication for very large numbers"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

@@ -19,12 +19,10 @@ return recipe.cmake {
         defines = function(ctx)
           local enabled = ctx.features.enabled
           return {
-          BUILD_TESTING = "OFF",
-          FT_DISABLE_ZLIB = enabled.zlib and "OFF" or "ON",
-          FT_DISABLE_BZIP2 = enabled.bzip2 and "OFF" or "ON",
-          FT_DISABLE_PNG = enabled.png and "OFF" or "ON",
-          FT_DISABLE_BROTLI = enabled.brotli and "OFF" or "ON",
-          FT_DISABLE_HARFBUZZ = "ON",
+            FT_DISABLE_ZLIB = enabled.zlib and "OFF" or "ON",
+            FT_DISABLE_BZIP2 = enabled.bzip2 and "OFF" or "ON",
+            FT_DISABLE_PNG = enabled.png and "OFF" or "ON",
+            FT_DISABLE_BROTLI = enabled.brotli and "OFF" or "ON",
           }
         end,
         args = {},

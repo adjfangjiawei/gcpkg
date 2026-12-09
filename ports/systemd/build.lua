@@ -15,23 +15,15 @@ return recipe.meson {
     },
     dependencies = {},
     meson = {
-        options = function(ctx) return {
-              mode = "developer",
-              tests = "false",
-              man = "disabled",
-              hwdb = "false",
-              translations = "false",
-              ["static-libsystemd"] = "false",
-              ["static-libudev"] = "false",
-              ["link-udev-shared"] = "false",
-              ["split-usr"] = "false",
-              ["split-bin"] = "false",
-              rootprefix = ctx.prefix,
-              rootlibdir = ctx.prefix .. '/lib',
-              ["sysvinit-path"] = ctx.prefix .. '/etc/init.d',
-              ["sysvrcnd-path"] = ctx.prefix .. '/etc/rc.d',
-              ["rc-local"] = ctx.prefix .. '/etc/rc.local'
-            } end,
+        options = function(ctx)
+            return {
+                rootprefix = ctx.prefix,
+                rootlibdir = ctx.prefix .. '/lib',
+                ["sysvinit-path"] = ctx.prefix .. '/etc/init.d',
+                ["sysvrcnd-path"] = ctx.prefix .. '/etc/rc.d',
+                ["rc-local"] = ctx.prefix .. '/etc/rc.local',
+            }
+        end,
         auto_features = "disabled",
     },
     exports = {

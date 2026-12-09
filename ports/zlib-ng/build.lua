@@ -16,13 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          ZLIB_COMPAT = "ON",
-          ZLIBNG_ENABLE_TESTS = "OFF",
-          ZLIB_ENABLE_TESTS = "OFF",
-          WITH_GTEST = "OFF",
-          BUILD_SHARED_LIBS = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

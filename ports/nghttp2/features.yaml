@@ -1,6 +1,7 @@
 schema: 1
 port: nghttp2
 
+url_template: "https://github.com/nghttp2/nghttp2/releases/download/v{version}/nghttp2-{version}.tar.gz"
 # New-standard (R20) re-audit of the curl L0 dependency chain.
 # Old draft: `no-tests` and `lib-only` default ON, BUILD_TESTING=OFF,
 # ENABLE_APP/EXAMPLES/HPACK_TOOLS=OFF, BUILD_SHARED_LIBS=OFF and a hardcoded
@@ -17,6 +18,88 @@ port: nghttp2
 # disables only those optional find_package calls. This is an explicit
 # capability boundary, not a hidden negative feature and not a claim of
 # P2-all-features-final. dependencies = {} stays empty in build.lua.
+options:
+  cmake_disable_find_package_zlib:
+    type: bool
+    default: true
+    define: CMAKE_DISABLE_FIND_PACKAGE_ZLIB
+    description: "CMake define -DCMAKE_DISABLE_FIND_PACKAGE_ZLIB"
+  enable_app:
+    type: bool
+    default: false
+    define: ENABLE_APP
+    description: "CMake define -DENABLE_APP"
+  enable_debug:
+    type: bool
+    default: false
+    define: ENABLE_DEBUG
+    description: "CMake define -DENABLE_DEBUG"
+  enable_examples:
+    type: bool
+    default: false
+    define: ENABLE_EXAMPLES
+    description: "CMake define -DENABLE_EXAMPLES"
+  enable_hpack_tools:
+    type: bool
+    default: false
+    define: ENABLE_HPACK_TOOLS
+    description: "CMake define -DENABLE_HPACK_TOOLS"
+  enable_http3:
+    type: bool
+    default: false
+    define: ENABLE_HTTP3
+    description: "CMake define -DENABLE_HTTP3"
+  enable_lib_only:
+    type: bool
+    default: false
+    define: ENABLE_LIB_ONLY
+    description: "CMake define -DENABLE_LIB_ONLY"
+  enable_static_crt:
+    type: bool
+    default: false
+    define: ENABLE_STATIC_CRT
+    description: "CMake define -DENABLE_STATIC_CRT"
+  enable_werror:
+    type: bool
+    default: false
+    define: ENABLE_WERROR
+    description: "CMake define -DENABLE_WERROR"
+  ssl:
+    type: bool
+    default: true
+    define: SSL
+    description: "CMake define -DSSL"
+  with_jemalloc:
+    type: bool
+    default: false
+    define: WITH_JEMALLOC
+    description: "CMake define -DWITH_JEMALLOC"
+  with_libbpf:
+    type: bool
+    default: false
+    define: WITH_LIBBPF
+    description: "CMake define -DWITH_LIBBPF"
+  with_libxml2:
+    type: bool
+    default: false
+    define: WITH_LIBXML2
+    description: "CMake define -DWITH_LIBXML2"
+  with_mruby:
+    type: bool
+    default: false
+    define: WITH_MRUBY
+    description: "CMake define -DWITH_MRUBY"
+  with_neverbleed:
+    type: bool
+    default: false
+    define: WITH_NEVERBLEED
+    description: "CMake define -DWITH_NEVERBLEED"
+  with_wolfssl:
+    type: bool
+    default: false
+    define: WITH_WOLFSSL
+    description: "CMake define -DWITH_WOLFSSL"
+
 features:
   library:
     default: true

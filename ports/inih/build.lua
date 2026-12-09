@@ -16,11 +16,7 @@ return recipe.meson {
     },
     dependencies = {},
     meson = {
-        options = {
-          default_library = "static",
-          with_INIReader = "true",
-          distro_install = "true",
-        },
+        options = {},
         args = {},
     },
     exports = {

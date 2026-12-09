@@ -1,6 +1,45 @@
 schema: 1
 port: python
 
+url_template: "https://www.python.org/ftp/python/{version}/Python-{version}.tgz"
+options:
+  test_modules:
+    type: bool
+    default: false
+    enable: "test-modules"
+    description: Build CPython test extension modules
+  optimizations:
+    type: bool
+    default: false
+    enable: "optimizations"
+    description: Enable PGO profile-guided optimizations (slower build, faster interpreter)
+  lto:
+    type: bool
+    default: false
+    with: "lto"
+    description: Enable link-time optimization (LTO)
+  pydebug:
+    type: bool
+    default: false
+    with: "pydebug"
+    description: Build CPython in debug mode with extra runtime assertions
+  ipv6:
+    type: bool
+    default: true
+    enable: "ipv6"
+    description: Enable IPv6 socket support
+  ensurepip:
+    type: enum
+    default: "upgrade"
+    values: ["upgrade", "install", "no"]
+    flag: "--with-ensurepip={value}"
+    description: Install bundled pip via ensurepip during make install
+  loadable_sqlite_extensions:
+    type: bool
+    default: false
+    enable: "loadable-sqlite-extensions"
+    description: Enable loadable SQLite extensions in sqlite3 module
+
 features:
   no-tests:
     default: true

@@ -16,13 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          CATCH_BUILD_TESTING = "OFF",
-          CATCH_DEVELOPMENT_BUILD = "OFF",
-          CATCH_INSTALL_DOCS = "OFF",
-          BUILD_SHARED_LIBS = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

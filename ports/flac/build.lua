@@ -18,14 +18,7 @@ return recipe.cmake {
         "libogg",
       },
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          BUILD_SHARED_LIBS = "OFF",
-          BUILD_PROGRAMS = "OFF",
-          BUILD_EXAMPLES = "OFF",
-          INSTALL_MANPAGES = "OFF",
-          WITH_OGG = "ON",
-        },
+        defines = {},
         args = {},
     },
     exports = {

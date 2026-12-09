@@ -20,15 +20,7 @@ return recipe.cmake {
     cmake = {
         defines = function(ctx)
             local d = ctx.dep("zlib")
-            local t = {
-              USE_BUNDLED_ZLIB = "OFF",
-              USE_HTTPS = "OFF",
-              USE_SSH = "OFF",
-              USE_ICONV = "OFF",
-              USE_NTLMCLIENT = "OFF",
-              BUILD_TESTS = "OFF",
-              BUILD_CLI = "OFF",
-            }
+            local t = {}
             if d and d.prefix then t.ZLIB_ROOT = d.prefix end
             return t
         end,

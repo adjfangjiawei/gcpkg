@@ -18,15 +18,7 @@ return recipe.cmake {
         "zlib",
       },
     cmake = {
-        defines = {
-          LWS_WITHOUT_TESTAPPS = "ON",
-          LWS_WITHOUT_TEST_SERVER = "ON",
-          LWS_WITHOUT_TEST_CLIENT = "ON",
-          LWS_WITH_MINIMAL_EXAMPLES = "OFF",
-          LWS_WITH_SSL = "OFF",
-          LWS_WITH_SHARED = "OFF",
-          LWS_WITH_STATIC = "ON",
-        },
+        defines = {},
         args = {},
     },
     exports = {

@@ -1,9 +1,20 @@
 schema: 1
 port: rust-toolchain
 
+url_template: "https://static.rust-lang.org/dist/rust-{version}-x86_64-unknown-linux-gnu.tar.xz"
 # Official Rust 1.75.0 standalone installer installed fully inside the store.
 # This is a tool port: cargo/rustc are exported on dependent ports' PATH.
 # `rust` stays as a separate external declaration, not used for source builds.
+options:
+  tests:
+    type: bool
+    default: false
+    description: Run upstream verification/test suite during installation
+  sanity:
+    type: bool
+    default: true
+    description: Run consumer compile/link sanity probe after installation
+
 features:
   toolchain:
     default: true

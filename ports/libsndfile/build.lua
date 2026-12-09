@@ -21,12 +21,7 @@ return recipe.cmake {
         "flac",
       },
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          BUILD_PROGRAMS = "OFF",
-          BUILD_EXAMPLES = "OFF",
-          BUILD_SHARED_LIBS = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

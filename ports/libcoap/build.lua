@@ -16,15 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          ENABLE_DTLS = "OFF",
-          ENABLE_DOCS = "OFF",
-          ENABLE_EXAMPLES = "OFF",
-          ENABLE_TESTS = "OFF",
-          WITH_EPOLL = "OFF",
-          BUILD_SHARED_LIBS = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

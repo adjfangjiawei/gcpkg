@@ -18,9 +18,7 @@ return recipe.meson {
         "libtraceevent",
       },
     meson = {
-        options = {
-          doc = "false",
-        },
+        options = {},
         args = {},
     },
     exports = {

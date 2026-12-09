@@ -42,10 +42,6 @@ return recipe.cmake {
             local testing = gtest ~= nil
             local libdir = gtest and (gtest.libdirs or {})[1] or ""
             local d = {
-                -- Always supported on this triplet.
-                ABSL_ENABLE_INSTALL = "ON",
-                ABSL_PROPAGATE_CXX_STD = "ON",
-
                 -- Testing is a feature gate: ON only when its source-built
                 -- googletest dependency was installed bottom-up.
                 BUILD_TESTING = testing and "ON" or "OFF",
@@ -60,12 +56,6 @@ return recipe.cmake {
 
                 -- find_package(GTest REQUIRED): direct CONFIG, zero searches.
                 CMAKE_FIND_PACKAGE_PREFER_CONFIG = "ON",
-
-                -- Build shapes / unsupported / network-download switches.
-                ABSL_BUILD_MONOLITHIC_SHARED_LIBS = "OFF",
-                ABSL_USE_GOOGLETEST_HEAD = "OFF",
-                ABSL_USE_SYSTEM_INCLUDES = "OFF",
-                ABSL_MSVC_STATIC_RUNTIME = "OFF",
             }
             if testing and libdir ~= "" then
                 d.GTest_DIR = libdir .. "/cmake/GTest"

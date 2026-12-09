@@ -15,7 +15,7 @@ return recipe.autotools {
     },
     dependencies = { "xorgproto", "libxcb" },
     autotools = {
-        args = { "--disable-shared", "--disable-specs" },
+        args = {},
     },
     exports = {
       includes = { "@PREFIX@/include" },

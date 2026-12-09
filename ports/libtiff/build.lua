@@ -21,11 +21,7 @@ return recipe.cmake {
         "libjpeg-turbo",
       },
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          tests = "OFF",
-          tools = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

@@ -19,13 +19,7 @@ return recipe.cmake {
         "zlib",
       },
     cmake = {
-        defines = {
-          UNIT_TESTING = "OFF",
-          CLIENT_TESTING = "OFF",
-          WITH_EXAMPLES = "OFF",
-          WITH_GSSAPI = "OFF",
-          BUILD_SHARED_LIBS = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

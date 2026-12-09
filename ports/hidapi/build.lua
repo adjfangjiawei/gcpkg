@@ -18,9 +18,7 @@ return recipe.cmake {
         "libusb",
       },
     cmake = {
-        defines = {
-          BUILD_SHARED_LIBS = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

@@ -1,20 +1,47 @@
 schema: 1
 port: libusb
 
+url_template: "https://codeload.github.com/libusb/libusb/tar.gz/refs/tags/v{version}"
 # Userspace USB access: GitHub tag archives ship configure.ac, so pre_build runs autoreconf.
 # Feature switches for this port.
+options:
+  debug_log:
+    type: bool
+    default: false
+    enable: "debug-log"
+    description: "Force verbose debug logging"
+  examples_build:
+    type: bool
+    default: false
+    enable: "examples-build"
+    description: "Build libusb example programs"
+  log:
+    type: bool
+    default: true
+    enable: "log"
+    description: "Enable runtime logging messages"
+  tests_build:
+    type: bool
+    default: false
+    enable: "tests-build"
+    description: "Build libusb test programs"
+  udev:
+    type: bool
+    default: false
+    enable: "udev"
+    description: "Use libudev for Linux USB device enumeration"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

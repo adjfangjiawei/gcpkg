@@ -15,13 +15,7 @@ return recipe.meson {
     },
     dependencies = { "libevdev", "wayland", "wayland-protocols" },
     meson = {
-        options = {
-          tests = "false",
-          documentation = "false",
-          ["debug-gui"] = "false",
-          libwacom = "false",
-          ["install-tests"] = "false"
-        },
+        options = {},
         auto_features = "disabled",
     },
     exports = {

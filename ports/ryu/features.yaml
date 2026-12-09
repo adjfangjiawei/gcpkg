@@ -1,18 +1,33 @@
 schema: 1
 port: ryu
 
+url_template: "https://codeload.github.com/dtolnay/ryu/tar.gz/refs/tags/{version}"
+options:
+  features:
+    type: string
+    default: ""
+    flag: "--features={value}"
+    description: Comma-separated Cargo crate features (e.g. 'small,no-panic')
+  no_default_features:
+    type: bool
+    default: false
+    on_args: ["--no-default-features"]
+    description: Disable default Cargo crate features
+  all_features:
+    type: bool
+    default: false
+    on_args: ["--all-features"]
+    description: Enable all Cargo crate features
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries
-    args: []
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
     conflicts: ["static"]

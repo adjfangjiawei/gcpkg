@@ -1,19 +1,37 @@
 schema: 1
 port: fftw
 
+url_template: "https://www.fftw.org/fftw-{version}.tar.gz"
 # FFTW3 discrete Fourier transform library; single-thread static build.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  enable_openmp:
+    type: bool
+    default: false
+    define: ENABLE_OPENMP
+    description: "CMake define -DENABLE_OPENMP"
+  enable_threads:
+    type: bool
+    default: false
+    define: ENABLE_THREADS
+    description: "CMake define -DENABLE_THREADS"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

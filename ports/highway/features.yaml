@@ -1,19 +1,47 @@
 schema: 1
 port: highway
 
+url_template: "https://codeload.github.com/google/highway/tar.gz/refs/tags/{version}"
 # Google Highway portable SIMD library (core; contrib sort disabled: its vqsort templates need multi-GB RAM per TU).
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  hwy_enable_contrib:
+    type: bool
+    default: false
+    define: HWY_ENABLE_CONTRIB
+    description: "CMake define -DHWY_ENABLE_CONTRIB"
+  hwy_enable_examples:
+    type: bool
+    default: false
+    define: HWY_ENABLE_EXAMPLES
+    description: "CMake define -DHWY_ENABLE_EXAMPLES"
+  hwy_enable_tests:
+    type: bool
+    default: false
+    define: HWY_ENABLE_TESTS
+    description: "CMake define -DHWY_ENABLE_TESTS"
+  hwy_force_static_libs:
+    type: bool
+    default: true
+    define: HWY_FORCE_STATIC_LIBS
+    description: "CMake define -DHWY_FORCE_STATIC_LIBS"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

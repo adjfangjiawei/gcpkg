@@ -1,19 +1,37 @@
 schema: 1
 port: capnproto
 
+url_template: "https://codeload.github.com/capnproto/capnproto/tar.gz/refs/tags/v{version}"
 # Cap'n Proto serialization/RPC; static libraries and capnp tools.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  capnp_lite:
+    type: bool
+    default: false
+    define: CAPNP_LITE
+    description: "CMake define -DCAPNP_LITE"
+  external_capnp:
+    type: bool
+    default: false
+    define: EXTERNAL_CAPNP
+    description: "CMake define -DEXTERNAL_CAPNP"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

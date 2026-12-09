@@ -1,11 +1,39 @@
 schema: 1
 port: tinyobjloader
 
+url_template: "https://codeload.github.com/tinyobjloader/tinyobjloader/tar.gz/refs/tags/{version}"
 # Upstream CMakeLists.txt options honoured here:
 #   BUILD_SHARED_LIBS / TINYOBJLOADER_USE_DOUBLE /
 #   TINYOBJLOADER_BUILD_TEST_LOADER / TINYOBJLOADER_BUILD_OBJ_STICHER
 # TINYOBJLOADER_WITH_PYTHON and TINYOBJLOADER_PREFER_LOCAL_PYTHON_INSTALLATION
 # stay OFF: they need pybind11 and a Python development installation.
+options:
+  tinyobjloader_build_obj_sticher:
+    type: bool
+    default: false
+    define: TINYOBJLOADER_BUILD_OBJ_STICHER
+    description: "Build OBJ Sticher Application"
+  tinyobjloader_build_test_loader:
+    type: bool
+    default: false
+    define: TINYOBJLOADER_BUILD_TEST_LOADER
+    description: "Build Example Loader Application"
+  tinyobjloader_prefer_local_python_installation:
+    type: bool
+    default: false
+    define: TINYOBJLOADER_PREFER_LOCAL_PYTHON_INSTALLATION
+    description: "Prefer locally-installed Python interpreter than system or conda/brew installed Python. Please specify your Python interpreter   with `Python3_EXECUTABLE` cmake option if you enable this option."
+  tinyobjloader_use_double:
+    type: bool
+    default: false
+    define: TINYOBJLOADER_USE_DOUBLE
+    description: "Build library with double precision instead of single (float)"
+  tinyobjloader_with_python:
+    type: bool
+    default: false
+    define: TINYOBJLOADER_WITH_PYTHON
+    description: "Build Python module(for developer). Use pyproject.toml/setup.py to build Python module for end-users"
+
 features:
   static:
     default: true
@@ -53,7 +81,7 @@ features:
     default: false
     description: Opt out of the upstream tester run
     conflicts: ["tests"]
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   pkgconfig:
     default: true
     description: "Assert upstream's generated .pc file is installed (lib/pkgconfig/<libraryname>.pc)"

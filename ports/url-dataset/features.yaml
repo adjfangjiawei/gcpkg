@@ -1,9 +1,20 @@
 schema: 1
 port: url-dataset
 
+url_template: "https://codeload.github.com/ada-url/url-dataset/tar.gz/{version}"
 # WHATWG URL benchmark dataset pinned by ada 2.9.2's benchmarks/CMakeLists.txt.
 # Data-only port: no library to compile; one sanity TU records a real compile
 # command so the port has a compdb entry like any other gcpkg port.
+options:
+  tests:
+    type: bool
+    default: false
+    description: Run upstream verification/test suite during installation
+  sanity:
+    type: bool
+    default: true
+    description: Run consumer compile/link sanity probe after installation
+
 features:
   data:
     default: true

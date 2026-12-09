@@ -1,20 +1,38 @@
 schema: 1
 port: inih
 
+url_template: "https://codeload.github.com/benhoyt/inih/tar.gz/refs/tags/{version}"
 # INI parser; only Meson build in the upstream tarball.
 # Feature switches for this port.
+options:
+  default_library:
+    type: enum
+    default: "static"
+    values: ["static", "shared", "both"]
+    meson: "default_library"
+    description: "Build static, shared, or both libraries (-Ddefault_library)"
+  distro_install:
+    type: bool
+    default: true
+    meson: "distro_install"
+    description: "Meson option -Ddistro_install"
+  with_inireader:
+    type: bool
+    default: true
+    meson: "with_INIReader"
+    description: "Meson option -Dwith_INIReader"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-Ddefault_library=static"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-Ddefault_library=shared"]
     conflicts: ["static"]

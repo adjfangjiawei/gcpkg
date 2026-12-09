@@ -287,8 +287,9 @@ local function build(ctx)
     ctx.env.HOME = home
     ctx.env.TMPDIR = tmp
     ctx.env.GCPKG_COMPILER_FLAGS = ""
-    assert(fs.isfile(util.join(ctx.store.cache, CACHE_NAME)),
-           "gcpkg: mp11: source cache missing: " .. CACHE_NAME)
+    if tostring(ctx.version or VERSION) == VERSION then
+        assert(fs.isfile(util.join(ctx.store.cache, CACHE_NAME)), "gcpkg: mp11: source cache missing: " .. CACHE_NAME)
+    end
 
     -- header tree: include/boost/{mp11.hpp,mp11/**}
     ctx.exec({ "cp", "-a", util.join(ctx.src, "include", "boost") .. "/.",
@@ -335,7 +336,7 @@ local function build(ctx)
             "",
             "Name: mp11",
             "Description: C++11 metaprogramming library (Boost.Mp11)",
-            "Version: " .. VERSION,
+            "Version: " .. tostring(ctx.version or VERSION),
             "Cflags: -I${includedir}",
             "",
         }, "\n"))
@@ -345,7 +346,7 @@ local function build(ctx)
 
     local facts = {
         "policy=source_built_header_only_no_upstream_cmake",
-        "version=" .. VERSION,
+        "version=" .. tostring(ctx.version or VERSION),
         "version_number=" .. tostring(VERSION_NUMBER),
         "source_cache=" .. CACHE_NAME,
         "source_sha=" .. SOURCE_SHA,

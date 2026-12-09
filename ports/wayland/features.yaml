@@ -1,8 +1,42 @@
 schema: 1
 port: wayland
 
+url_template: "https://gitlab.freedesktop.org/wayland/wayland/-/archive/{version}/wayland-{version}.tar.gz"
 # ONE feature description per library. Enabled features inject
 # build arguments without editing build.lua.
+options:
+  default_library:
+    type: enum
+    default: "static"
+    values: ["static", "shared", "both"]
+    meson: "default_library"
+    description: "Build static, shared, or both libraries (-Ddefault_library)"
+  documentation:
+    type: bool
+    default: false
+    meson: "documentation"
+    description: "Build the documentation (requires Doxygen, dot, xmlto, xsltproc)"
+  dtd_validation:
+    type: bool
+    default: false
+    meson: "dtd_validation"
+    description: "Validate the protocol DTD (requires libxml2)"
+  libraries:
+    type: bool
+    default: true
+    meson: "libraries"
+    description: "Compile Wayland libraries"
+  scanner:
+    type: bool
+    default: true
+    meson: "scanner"
+    description: "Compile wayland-scanner binary"
+  tests:
+    type: bool
+    default: true
+    meson: "tests"
+    description: "Compile Wayland tests"
+
 features:
   no-tests:
     default: false

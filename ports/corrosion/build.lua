@@ -53,7 +53,7 @@ set(Corrosion_FOUND TRUE)
 ]==]
     fs.write(cmakedir .. "/CorrosionConfig.cmake", cfg)
     fs.write(cmakedir .. "/CorrosionConfigVersion.cmake", [==[
-set(PACKAGE_VERSION "0.4.4")
+set(PACKAGE_VERSION "]==] .. tostring(ctx.version or "0.0.0"):gsub("^v", "") .. [==[")
 if(PACKAGE_FIND_VERSION VERSION_GREATER PACKAGE_VERSION)
     set(PACKAGE_VERSION_COMPATIBLE FALSE)
 else()
@@ -192,7 +192,7 @@ pub extern "C" fn gcpkg_corrosion_answer() -> i32 { 42 }
         fs.write(cons .. "/CMakeLists.txt", [==[
 cmake_minimum_required(VERSION 3.16)
 project(corrosion_consumer LANGUAGES CXX)
-find_package(Corrosion 0.4.4 CONFIG REQUIRED)
+find_package(Corrosion CONFIG REQUIRED)
 corrosion_import_crate(MANIFEST_PATH "${CMAKE_CURRENT_SOURCE_DIR}/rust/Cargo.toml")
 add_executable(consumer main.cpp)
 target_link_libraries(consumer PRIVATE gcpkg_corrosion_sanity)

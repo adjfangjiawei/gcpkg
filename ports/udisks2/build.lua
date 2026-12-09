@@ -26,12 +26,7 @@ return recipe.autotools {
         "libacl",
       },
     autotools = {
-        args = {
-          "--disable-shared",
-          "--enable-static",
-          "--disable-gtk-doc",
-          "--disable-introspection",
-        },
+        args = {},
     },
     pre_build = function(ctx)
         if not fs.isfile(ctx.src .. '/configure') then

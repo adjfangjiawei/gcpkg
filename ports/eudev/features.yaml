@@ -1,20 +1,87 @@
 schema: 1
 port: eudev
 
+url_template: "https://codeload.github.com/gentoo/eudev/tar.gz/refs/tags/v{version}"
 # eudev libudev static library, optional system features disabled
 # License files are installed under share/doc/eudev.
+options:
+  bashcompletiondir:
+    type: string
+    default: "no"
+    flag: "--with-bashcompletiondir={value}"
+    description: "Configure option --with-bashcompletiondir=<value>"
+  blkid:
+    type: bool
+    default: false
+    enable: "blkid"
+    description: "Configure switch --enable-blkid / --disable-blkid"
+  dependency_tracking:
+    type: bool
+    default: false
+    enable: "dependency-tracking"
+    description: "Configure switch --enable-dependency-tracking / --disable-dependency-tracking"
+  hwdb:
+    type: bool
+    default: false
+    enable: "hwdb"
+    description: "Configure switch --enable-hwdb / --disable-hwdb"
+  kmod:
+    type: bool
+    default: false
+    enable: "kmod"
+    description: "Configure switch --enable-kmod / --disable-kmod"
+  manpages:
+    type: bool
+    default: false
+    enable: "manpages"
+    description: "Configure switch --enable-manpages / --disable-manpages"
+  mtd_probe:
+    type: bool
+    default: false
+    enable: "mtd_probe"
+    description: "Configure switch --enable-mtd_probe / --disable-mtd_probe"
+  programs:
+    type: bool
+    default: false
+    enable: "programs"
+    description: "Configure switch --enable-programs / --disable-programs"
+  rule_generator:
+    type: bool
+    default: false
+    enable: "rule-generator"
+    description: "Configure switch --enable-rule-generator / --disable-rule-generator"
+  selinux:
+    type: bool
+    default: false
+    enable: "selinux"
+    description: "Configure switch --enable-selinux / --disable-selinux"
+  systemd_hwdb:
+    type: bool
+    default: false
+    enable: "systemd-hwdb"
+    description: "Configure switch --enable-systemd-hwdb / --disable-systemd-hwdb"
+  tpm2:
+    type: bool
+    default: false
+    enable: "tpm2"
+    description: "Configure switch --enable-tpm2 / --disable-tpm2"
+  zshcompletiondir:
+    type: string
+    default: "no"
+    flag: "--with-zshcompletiondir={value}"
+    description: "Configure option --with-zshcompletiondir=<value>"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

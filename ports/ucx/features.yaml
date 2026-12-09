@@ -1,19 +1,61 @@
 schema: 1
 port: ucx
 
+url_template: "https://codeload.github.com/openucx/ucx/tar.gz/refs/tags/v{version}"
 # Autotools; CUDA/ROCm support is optional and comes from the 'nvidia' SDK port when enabled.
+options:
+  cma:
+    type: bool
+    default: true
+    enable: "cma"
+    description: "Enable Cross Memory Attach transport"
+  debug:
+    type: bool
+    default: false
+    enable: "debug"
+    description: "Enable UCX debug assertions and logging"
+  examples:
+    type: bool
+    default: false
+    enable: "examples"
+    description: "Build UCX examples"
+  gtest:
+    type: bool
+    default: false
+    enable: "gtest"
+    description: "Build GoogleTest unit tests"
+  logging:
+    type: bool
+    default: true
+    enable: "logging"
+    description: "Enable runtime logging"
+  mt:
+    type: bool
+    default: true
+    enable: "mt"
+    description: "Enable thread-safe multi-threaded UCX"
+  numa:
+    type: bool
+    default: false
+    enable: "numa"
+    description: "Enable NUMA awareness"
+  optimizations:
+    type: bool
+    default: true
+    enable: "optimizations"
+    description: "Enable compiler optimizations"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

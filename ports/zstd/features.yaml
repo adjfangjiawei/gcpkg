@@ -1,6 +1,7 @@
 schema: 1
 port: zstd
 
+url_template: "https://github.com/facebook/zstd/releases/download/v{version}/zstd-{version}.tar.gz"
 # New-standard (R20) re-audit of the curl L0 dependency chain.
 # Old draft: `no-tests` default ON with -DZSTD_BUILD_TESTS=OFF, programs OFF,
 # contrib OFF. Now every upstream capability defaults ON:
@@ -21,6 +22,48 @@ port: zstd
 #     targets and EVERY remaining playTests assertion still run fully; on a
 #     fully POSIX-capable triplet no replacement happens at all.
 # `requires:` is empty by design: zstd is L0 with no gcpkg dependencies.
+options:
+  zstd_build_contrib:
+    type: bool
+    default: false
+    define: ZSTD_BUILD_CONTRIB
+    description: "BUILD CONTRIB"
+  zstd_build_programs:
+    type: bool
+    default: true
+    define: ZSTD_BUILD_PROGRAMS
+    description: "BUILD PROGRAMS"
+  zstd_build_tests:
+    type: bool
+    default: false
+    define: ZSTD_BUILD_TESTS
+    description: "BUILD TESTS"
+  zstd_framework:
+    type: bool
+    default: false
+    define: ZSTD_FRAMEWORK
+    description: "Build as Apple Frameworks"
+  zstd_legacy_support:
+    type: bool
+    default: true
+    define: ZSTD_LEGACY_SUPPORT
+    description: "LEGACY SUPPORT"
+  zstd_multithread_support:
+    type: bool
+    default: true
+    define: ZSTD_MULTITHREAD_SUPPORT
+    description: "MULTITHREADING SUPPORT"
+  zstd_programs_link_shared:
+    type: bool
+    default: false
+    define: ZSTD_PROGRAMS_LINK_SHARED
+    description: "PROGRAMS LINK SHARED"
+  zstd_use_static_runtime:
+    type: bool
+    default: false
+    define: ZSTD_USE_STATIC_RUNTIME
+    description: "LINK TO STATIC RUN-TIME LIBRARIES"
+
 features:
   library:
     default: true

@@ -1,20 +1,28 @@
 schema: 1
 port: utf8proc
 
+url_template: "https://codeload.github.com/JuliaStrings/utf8proc/tar.gz/refs/tags/v{version}"
 # Unicode normalization; CMake build.
 # Feature switches for this port.
+options:
+  utf8proc_enable_testing:
+    type: bool
+    default: false
+    define: UTF8PROC_ENABLE_TESTING
+    description: "CMake define -DUTF8PROC_ENABLE_TESTING"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

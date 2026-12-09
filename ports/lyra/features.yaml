@@ -1,10 +1,18 @@
 schema: 1
 port: lyra
 
+url_template: "https://codeload.github.com/bfgroup/Lyra/tar.gz/refs/tags/{version}"
 # Upstream's CMakeLists.txt has no options at all (it is a minimal INTERFACE
 # target plus install rules), so there is no install switch to expose.  The
 # features below are the verification capabilities the port provides on top of
 # that, driven by upstream's own Meson (pkg-config) and B2 (test suite) inputs.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "Build upstream CMake test suite"
+
 features:
   tests:
     default: true
@@ -14,7 +22,7 @@ features:
     default: false
     description: Opt out of the upstream test suite
     conflicts: ["tests"]
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   lib-use-test:
     default: true
     description: "Also build and run upstream's tests/lib_use_test, a separate CMake project that does find_package(lyra REQUIRED) and links bfg::lyra from the installed tree"

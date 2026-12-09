@@ -15,20 +15,7 @@ return recipe.meson {
     },
     dependencies = { "expat" },
     meson = {
-        options = {
-          modular_tests = "disabled",
-          intrusive_tests = "false",
-          installed_tests = "false",
-          doxygen_docs = "disabled",
-          xml_docs = "disabled",
-          traditional_activation = "false",
-          user_session = "false",
-          systemd = "disabled",
-          selinux = "disabled",
-          apparmor = "disabled",
-          libaudit = "disabled",
-          x11_autolaunch = "disabled"
-        },
+        options = {},
         auto_features = "disabled",
     },
     exports = {

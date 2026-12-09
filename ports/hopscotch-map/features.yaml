@@ -1,10 +1,18 @@
 schema: 1
 port: hopscotch-map
 
+url_template: "https://codeload.github.com/Tessil/hopscotch-map/tar.gz/refs/tags/v{version}"
 # tsl::hopscotch_map 2.3.1.  Upstream's own CMake builds the header-only
 # library and its package config; the test project needs one patch (compiled
 # Boost.Test is not available here) which the port applies to a copy of
 # tests/ inside the build directory, never to the source tree.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "Build upstream CMake test suite"
+
 features:
   install:
     default: true
@@ -39,7 +47,7 @@ features:
   no-tests:
     default: false
     description: Opt out of the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
     conflicts: ["tests"]
   pkgconfig:
     default: true

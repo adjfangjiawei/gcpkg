@@ -1,20 +1,43 @@
 schema: 1
 port: catch2
 
+url_template: "https://codeload.github.com/catchorg/Catch2/tar.gz/refs/tags/v{version}"
 # Catch2 v3: two static libs, self-tests off.
 # Feature switches for this port.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  catch_build_testing:
+    type: bool
+    default: false
+    define: CATCH_BUILD_TESTING
+    description: "CMake define -DCATCH_BUILD_TESTING"
+  catch_development_build:
+    type: bool
+    default: false
+    define: CATCH_DEVELOPMENT_BUILD
+    description: "CMake define -DCATCH_DEVELOPMENT_BUILD"
+  catch_install_docs:
+    type: bool
+    default: false
+    define: CATCH_INSTALL_DOCS
+    description: "CMake define -DCATCH_INSTALL_DOCS"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

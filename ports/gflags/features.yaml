@@ -1,20 +1,38 @@
 schema: 1
 port: gflags
 
+url_template: "https://codeload.github.com/gflags/gflags/tar.gz/refs/tags/v{version}"
 # C++ command-line flags; bottom of the gflags -> glog chain.
 # Feature switches for this port.
+options:
+  build_nested_tests:
+    type: bool
+    default: false
+    define: BUILD_NESTED_TESTS
+    description: "CMake define -DBUILD_NESTED_TESTS"
+  build_static_libs:
+    type: bool
+    default: true
+    define: BUILD_STATIC_LIBS
+    description: "CMake define -DBUILD_STATIC_LIBS"
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

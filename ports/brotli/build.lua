@@ -23,14 +23,7 @@ return recipe.cmake {
     -- L0: no gcpkg dependencies. Dynamic requires live in features.yaml.
     dependencies = {},
     cmake = {
-        defines = {
-            CMAKE_BUILD_TYPE = "Release",
-            -- Explicit probe results consumed by gcpkg's absolute-no-probe
-            -- injection: no check_*/try_compile is actually run.
-            BROTLI_EMSCRIPTEN = "FALSE",
-            LOG2_RES = "FALSE",
-            LOG2_LIBM_RES = "TRUE",
-        },
+        defines = { CMAKE_BUILD_TYPE = "Release" },
     },
     exports = {
         includes = { "@PREFIX@/include" },
@@ -139,7 +132,7 @@ set(brotli_FOUND TRUE)
 ]==]
             fs.write(util.join(cmakedir, "brotliConfig.cmake"), cfg)
             fs.write(util.join(cmakedir, "brotliConfigVersion.cmake"), [==[
-set(PACKAGE_VERSION "1.1.0")
+set(PACKAGE_VERSION "]==] .. tostring(ctx.version or "1.1.0"):gsub("^v", "") .. [==[")
 if(PACKAGE_FIND_VERSION VERSION_GREATER PACKAGE_VERSION)
     set(PACKAGE_VERSION_COMPATIBLE FALSE)
 else()

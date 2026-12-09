@@ -6,13 +6,14 @@ local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local cmake_version = require("gcpkg.cmake_version")
 local toolchain = require("gcpkg.toolchain")
+local optionsMod = require("gcpkg.options")
 
 return {
     name = "qt",
     version = "6.12.0",
     license = "LGPL-3.0/GPL-2.0/GPL-3.0",
     homepage = "https://www.qt.io/",
-    description = "Qt 6 Base static core; bundled third-party sources, no system dev packages",
+    description = "Qt 6 Base (configurable linkage, modules, and CMake defines from project gcpkg.yaml)",
     source = {
         url = "https://codeload.github.com/qt/qtbase/tar.gz/refs/tags/v6.12.0",
         sha256 = "dff6570582c272cbe744d2e460700318262af505460f4215276459970ae31b46",
@@ -22,36 +23,42 @@ return {
     build = function(ctx)
         r20.clean_build(ctx)
         r20.restrict_pkgconfig(ctx)
-        local args = {
-            util.join(ctx.src, "configure"),
+        local opt = ctx.options or {}
+        local mo = ctx.manifest_options or {}
+        local linkage = ctx.linkage and ctx.linkage() or "static"
+        local isShared = (linkage == "shared")
+        local bt = ctx.build_type and ctx.build_type() or "Release"
+        local isDebug = tostring(bt):lower() == "debug"
+        local gen = opt.generator or "Ninja"
+
+        local qtFlags = {
             "-prefix", ctx.prefix,
-            "-release", "-static", "-no-pch",
-            "-no-gui", "-no-widgets", "-no-dbus", "-no-opengl",
-            "-no-openssl", "-no-glib", "-no-icu", "-no-journald", "-no-syslog",
-            "-no-sctp", "-no-libproxy", "-no-cups", "-no-gtk", "-no-fontconfig",
-            "-no-eglfs", "-no-gbm", "-no-kms", "-no-linuxfb", "-no-directfb",
-            "-no-xcb", "-no-libudev", "-no-evdev", "-no-libinput",
-            "-no-mtdev", "-no-tslib", "-no-xkbcommon",
-            "-no-feature-network", "-no-feature-sql", "-no-feature-testlib",
-            "-no-feature-xml", "-no-feature-concurrent",
-            "-force-bundled-libs", "-qt-zlib", "-qt-pcre",
-            "-nomake", "examples", "-nomake", "tests", "-nomake", "benchmarks",
-            "-nomake", "manual-tests", "-nomake", "minimal-static-tests",
-            "-nomake", "doc-snippets", "-no-sbom", "-no-sbom-json",
-            "-cmake-generator", "Ninja", "--",
-            "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
-            "-DCMAKE_BUILD_TYPE=Release",
-            "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
-            "-DCMAKE_INSTALL_LIBDIR=lib",
-            "-DBUILD_SHARED_LIBS=OFF",
-            "-DCMAKE_C_COMPILER=" .. ctx.compiler.wrapper_cc,
-            "-DCMAKE_CXX_COMPILER=" .. ctx.compiler.wrapper_cxx,
-            "-DQT_BUILD_TESTS=OFF", "-DQT_BUILD_EXAMPLES=OFF",
-            "-DQT_BUILD_DOCS=OFF", "-DQT_BUILD_BENCHMARKS=OFF",
-            "-DQT_BUILD_MANUAL_TESTS=OFF", "-DQT_BUILD_MINIMAL_STATIC_TESTS=OFF",
-            "-DQT_BUILD_DOC_SNIPPETS=OFF", "-DQT_GENERATE_SBOM=OFF",
-            "-DQT_SBOM_GENERATE_SPDX_V2_JSON=OFF",
+            isDebug and "-debug" or "-release",
+            isShared and "-shared" or "-static",
+            "-cmake-generator", gen,
         }
+        qtFlags = ctx.all_args(qtFlags)
+
+        local cmakeDefines = {
+            CMAKE_EXPORT_COMPILE_COMMANDS = "ON",
+            CMAKE_BUILD_TYPE = bt,
+            CMAKE_POSITION_INDEPENDENT_CODE = (opt.pic == false) and "OFF" or "ON",
+            CMAKE_INSTALL_LIBDIR = "lib",
+            BUILD_SHARED_LIBS = isShared and "ON" or "OFF",
+            CMAKE_C_COMPILER = ctx.compiler.wrapper_cc,
+            CMAKE_CXX_COMPILER = ctx.compiler.wrapper_cxx,
+        }
+        for k, v in pairs(mo.defines or {}) do cmakeDefines[tostring(k)] = tostring(v) end
+        for _, k in ipairs(opt.remove_defines or {}) do cmakeDefines[tostring(k)] = nil end
+        for k, v in pairs(opt.defines or {}) do
+            if v == false or v == "__unset__" then cmakeDefines[tostring(k)] = nil
+            else cmakeDefines[tostring(k)] = tostring(v) end
+        end
+
+        local args = util.concat({ util.join(ctx.src, "configure") }, qtFlags, { "--" })
+        for _, k in ipairs(util.keys(cmakeDefines)) do
+            args[#args + 1] = "-D" .. k .. "=" .. tostring(cmakeDefines[k])
+        end
         local policy = cmake_version.policy_arg()
         if policy then args[#args + 1] = policy end
         for _, a in ipairs(toolchain.cmake_args({ chainload = {}, compiler_from_env = true })) do
@@ -59,25 +66,36 @@ return {
         end
         ctx.exec(args, { cwd = ctx.build_dir, log = ctx.log })
         ctx.exec({ "cmake", "--build", ctx.build_dir,
-                   "--parallel", tostring(ctx.jobs or 2), "--config", "Release" },
+                   "--parallel", tostring(ctx.jobs or 2), "--config", bt },
                  { cwd = ctx.src, log = ctx.log })
         ctx.exec({ "cmake", "--install", ctx.build_dir,
-                   "--prefix", ctx.prefix, "--config", "Release" },
+                   "--prefix", ctx.prefix, "--config", bt },
                  { cwd = ctx.src, log = ctx.log })
-        r20.license(ctx, { "LICENSES" })
+        if opt.skip_post_install ~= true then
+            r20.license(ctx, { "LICENSES" })
+        end
 
         local includes = { util.join(ctx.prefix, "include") }
-        for _, d in ipairs({ "QtCore", "QtNetwork", "QtSql", "QtXml", "QtConcurrent", "QtTest" }) do
-            local p = util.join(ctx.prefix, "include", d)
-            if fs.isdir(p) then includes[#includes + 1] = p end
+        local libs = {}
+        local libdir = util.join(ctx.prefix, "lib")
+        for _, mod in ipairs({ "QtCore", "QtGui", "QtWidgets", "QtNetwork", "QtSql",
+                               "QtXml", "QtConcurrent", "QtTest", "QtDBus", "QtOpenGL" }) do
+            local incp = util.join(ctx.prefix, "include", mod)
+            if fs.isdir(incp) then includes[#includes + 1] = incp end
+            local libName = mod:gsub("^Qt", "Qt6")
+            if fs.isfile(util.join(libdir, "lib" .. libName .. ".a")) or
+               fs.isfile(util.join(libdir, "lib" .. libName .. ".so")) then
+                libs[#libs + 1] = libName
+            end
         end
+        if #libs == 0 then libs = { "Qt6Core" } end
         local binaries = {}
         local b = util.join(ctx.prefix, "bin")
         if fs.isdir(b) then binaries[#binaries + 1] = b end
         return {
             includes = includes,
-            libdirs = { util.join(ctx.prefix, "lib") },
-            libs = { "Qt6Core" },
+            libdirs = { libdir },
+            libs = libs,
             binaries = binaries,
             link_flags = { "-lpthread", "-ldl", "-lz", "-lpcre2-8" },
             compdb_files = { util.join(ctx.build_dir, "compile_commands.json") },

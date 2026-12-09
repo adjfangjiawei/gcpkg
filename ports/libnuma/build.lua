@@ -15,7 +15,7 @@ return recipe.autotools {
     },
     dependencies = {},
     autotools = {
-        args = { "--disable-shared" },
+        args = {},
     },
     exports = {
       includes = { "@PREFIX@/include" },

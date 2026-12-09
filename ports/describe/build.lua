@@ -369,8 +369,9 @@ local function build(ctx)
     ctx.env.HOME = home
     ctx.env.TMPDIR = tmp
     ctx.env.GCPKG_COMPILER_FLAGS = ""
-    assert(fs.isfile(util.join(ctx.store.cache, CACHE_NAME)),
-           "gcpkg: describe: source cache missing: " .. CACHE_NAME)
+    if tostring(ctx.version or VERSION) == VERSION then
+        assert(fs.isfile(util.join(ctx.store.cache, CACHE_NAME)), "gcpkg: describe: source cache missing: " .. CACHE_NAME)
+    end
 
     ctx.exec({ "cp", "-a", util.join(ctx.src, "include", "boost") .. "/.",
                util.join(incdir, "boost") .. "/" },
@@ -416,7 +417,7 @@ local function build(ctx)
             "",
             "Name: describe",
             "Description: C++14 reflection on enums and aggregates (Boost.Describe)",
-            "Version: " .. VERSION,
+            "Version: " .. tostring(ctx.version or VERSION),
             "Requires: mp11",
             "Cflags: -I${includedir}",
             "",
@@ -427,7 +428,7 @@ local function build(ctx)
 
     local facts = {
         "policy=source_built_header_only_no_upstream_cmake",
-        "version=" .. VERSION,
+        "version=" .. tostring(ctx.version or VERSION),
         "source_cache=" .. CACHE_NAME,
         "source_sha=" .. SOURCE_SHA,
         "source_patch=NO",

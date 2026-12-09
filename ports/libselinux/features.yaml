@@ -1,20 +1,50 @@
 schema: 1
 port: libselinux
+url_template: "https://github.com/SELinuxProject/selinux/releases/download/{version}/libselinux-{version}.tar.gz"
 
-# SELinux userspace library; build in src/.
-# Feature switches for this port.
-features:
-  no-tests:
+options:
+  use_pcre2:
+    type: bool
+    default: true
+    var: USE_PCRE2
+    on_value: "y"
+    off_value: "n"
+    description: Use PCRE2 regular expression engine
+  disable_avc:
+    type: bool
     default: false
-    description: Skip the upstream test suite
-    args: []
+    var: DISABLE_AVC
+    on_value: "y"
+    off_value: "n"
+    description: Disable userspace Access Vector Cache (AVC)
+  disable_bool:
+    type: bool
+    default: false
+    var: DISABLE_BOOL
+    on_value: "y"
+    off_value: "n"
+    description: Disable SELinux boolean support
+  disable_rpm:
+    type: bool
+    default: false
+    var: DISABLE_RPM
+    on_value: "y"
+    off_value: "n"
+    description: Disable RPM compatibility functions
+  disable_setrans:
+    type: bool
+    default: false
+    var: DISABLE_SETRANS
+    on_value: "y"
+    off_value: "n"
+    description: Disable setrans label translation
+
+features:
   static:
     default: true
-    description: Build static libraries
-    args: []
+    description: Build static libselinux.a
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
-    args: []
+    description: Build shared libselinux.so
     conflicts: ["static"]

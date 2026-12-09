@@ -1,20 +1,31 @@
 schema: 1
 port: libbpf
+url_template: "https://codeload.github.com/libbpf/libbpf/tar.gz/refs/tags/v{version}"
 
-# Kernel tools/lib/bpf Makefile: build in src/ then install with PREFIX=<prefix>; depends on elfutils.
-# Feature switches for this port.
-features:
-  no-tests:
+options:
+  static_only:
+    type: bool
     default: false
-    description: Skip the upstream test suite
-    args: []
+    var: BUILD_STATIC_ONLY
+    on_value: "y"
+    off_value: "n"
+    description: Build only static libbpf.a (skip libbpf.so)
+  verbose:
+    type: bool
+    default: false
+    var: V
+    on_value: "1"
+    off_value: "0"
+    description: Verbose compiler output during make
+
+features:
   static:
     default: true
-    description: Build static libraries
-    args: []
+    description: Build static libbpf.a only
+    args: ["BUILD_STATIC_ONLY=y"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
-    args: []
+    description: Build shared libbpf.so and static libbpf.a
+    args: ["BUILD_STATIC_ONLY=n"]
     conflicts: ["static"]

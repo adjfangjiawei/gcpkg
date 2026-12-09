@@ -16,10 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          ENABLE_TESTING = "OFF",
-          ENABLE_PROGRAMS = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

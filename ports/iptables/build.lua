@@ -15,7 +15,7 @@ return recipe.autotools {
     },
     dependencies = { "libmnl", "libnftnl" },
     autotools = {
-        args = { "--disable-shared", "--disable-devel", "--disable-libipq", "--disable-bpf-compiler", "--disable-nfsynproxy", "--disable-connlabel" },
+        args = {},
     },
     exports = {
       includes = { "@PREFIX@/include" },

@@ -1,13 +1,75 @@
 schema: 1
 port: libpcap
 
+url_template: "https://www.tcpdump.org/release/libpcap-{version}.tar.xz"
 # ONE feature description per library. Enabled features inject
 # build arguments without editing build.lua.
+options:
+  bluetooth:
+    type: bool
+    default: false
+    enable: "bluetooth"
+    description: "Enable Bluetooth capture"
+  dag:
+    type: bool
+    default: false
+    enable: "dag"
+    description: "Configure switch --enable-dag / --disable-dag"
+  dbus:
+    type: bool
+    default: false
+    enable: "dbus"
+    description: "Enable D-Bus packet capture"
+  ipv6:
+    type: bool
+    default: true
+    enable: "ipv6"
+    description: "Enable IPv6 support"
+  libnl:
+    type: bool
+    default: false
+    with: "libnl"
+    description: "Enable netlink support via libnl"
+  netmap:
+    type: bool
+    default: false
+    enable: "netmap"
+    description: "Configure switch --enable-netmap / --disable-netmap"
+  rdma:
+    type: bool
+    default: false
+    enable: "rdma"
+    description: "Enable RDMA/InfiniBand capture"
+  remote:
+    type: bool
+    default: false
+    enable: "remote"
+    description: "Enable rpcap remote packet capture"
+  septel:
+    type: bool
+    default: false
+    enable: "septel"
+    description: "Configure switch --enable-septel / --disable-septel"
+  snf:
+    type: bool
+    default: false
+    enable: "snf"
+    description: "Configure switch --enable-snf / --disable-snf"
+  tc:
+    type: bool
+    default: false
+    enable: "tc"
+    description: "Configure switch --enable-tc / --disable-tc"
+  usb:
+    type: bool
+    default: false
+    enable: "usb"
+    description: "Enable Linux USB capture"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries

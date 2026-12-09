@@ -16,12 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          OPUS_BUILD_TESTING = "OFF",
-          OPUS_BUILD_PROGRAMS = "OFF",
-          OPUS_BUILD_SHARED_LIBRARY = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

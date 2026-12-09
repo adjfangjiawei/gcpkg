@@ -1,8 +1,46 @@
 schema: 1
 port: uriparser
 
+url_template: "https://codeload.github.com/uriparser/uriparser/tar.gz/{version}fa858abf1d1ebc0634e96e9e29596e92a"
 # uriparser pinned at 634b678 (the exact commit ada 2.9.2 benchmarks use).
 # Requires: gates the source-built googletest dependency for the test suite.
+options:
+  uriparser_build_char:
+    type: bool
+    default: true
+    define: URIPARSER_BUILD_CHAR
+    description: "Build code supporting data type 'char'"
+  uriparser_build_docs:
+    type: bool
+    default: false
+    define: URIPARSER_BUILD_DOCS
+    description: "Build API documentation (requires Doxygen, Graphviz, and (optional) Qt's qhelpgenerator)"
+  uriparser_build_tests:
+    type: bool
+    default: false
+    define: URIPARSER_BUILD_TESTS
+    description: "Build test suite (requires GTest >=1.8.0)"
+  uriparser_build_tools:
+    type: bool
+    default: true
+    define: URIPARSER_BUILD_TOOLS
+    description: "Build tools (e.g. CLI \"uriparse\")"
+  uriparser_build_wchar_t:
+    type: bool
+    default: true
+    define: URIPARSER_BUILD_WCHAR_T
+    description: "Build code supporting data type 'wchar_t'"
+  uriparser_enable_install:
+    type: bool
+    default: true
+    define: URIPARSER_ENABLE_INSTALL
+    description: "Enable installation of uriparser"
+  uriparser_warnings_as_errors:
+    type: bool
+    default: false
+    define: URIPARSER_WARNINGS_AS_ERRORS
+    description: "Treat all compiler warnings as errors"
+
 features:
   char:
     default: true

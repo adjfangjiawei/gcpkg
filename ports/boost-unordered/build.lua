@@ -50,8 +50,9 @@ local function build(ctx)
     ctx.env.HOME = home
     ctx.env.TMPDIR = tmp
     ctx.env.GCPKG_COMPILER_FLAGS = ""
-    assert(fs.isfile(util.join(ctx.store.cache, CACHE_NAME)),
-           "gcpkg: boost-unordered: source cache missing: " .. CACHE_NAME)
+    if tostring(ctx.version or VERSION) == VERSION then
+        assert(fs.isfile(util.join(ctx.store.cache, CACHE_NAME)), "gcpkg: boost-unordered: source cache missing: " .. CACHE_NAME)
+    end
 
     ctx.exec({ "cp", "-a", util.join(ctx.src, "boost", "unordered"), boostdir .. "/" },
              { cwd = ctx.src, log = ctx.log })
@@ -88,7 +89,7 @@ local function build(ctx)
 
     fs.write(util.join(vdir, "boost-unordered-facts.txt"), table.concat({
         "policy=source_built_header_only_no_local_config",
-        "boost_version=" .. VERSION,
+        "boost_version=" .. tostring(ctx.version or VERSION),
         "source_cache=" .. CACHE_NAME,
         "source_sha=" .. SOURCE_SHA,
         "consumer_rc=" .. rc,

@@ -1,9 +1,52 @@
 schema: 1
 port: yaml-cpp
 
+url_template: "https://codeload.github.com/jbeder/yaml-cpp/tar.gz/refs/tags/{version}"
 # yaml-cpp 0.8.0: a compiled C++ library (libyaml-cpp) with upstream's CMake
 # install rules (headers, library, yaml-cpp-config.cmake, yaml-cpp.pc) and
 # upstream's GoogleTest suite run against the gcpkg googletest port.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  yaml_build_shared_libs:
+    type: bool
+    default: false
+    define: YAML_BUILD_SHARED_LIBS
+    description: "Build yaml-cpp shared library"
+  yaml_cpp_build_contrib:
+    type: bool
+    default: true
+    define: YAML_CPP_BUILD_CONTRIB
+    description: "Enable yaml-cpp contrib in library"
+  yaml_cpp_build_tests:
+    type: bool
+    default: false
+    define: YAML_CPP_BUILD_TESTS
+    description: "Enable yaml-cpp tests"
+  yaml_cpp_build_tools:
+    type: bool
+    default: false
+    define: YAML_CPP_BUILD_TOOLS
+    description: "Enable parse tools"
+  yaml_cpp_format_source:
+    type: bool
+    default: false
+    define: YAML_CPP_FORMAT_SOURCE
+    description: "Format source"
+  yaml_cpp_install:
+    type: bool
+    default: true
+    define: YAML_CPP_INSTALL
+    description: "Enable generation of yaml-cpp install targets"
+  yaml_msvc_shared_rt:
+    type: bool
+    default: true
+    define: YAML_MSVC_SHARED_RT
+    description: "MSVC: Build yaml-cpp with shared runtime libs (/MD)"
+
 features:
   install:
     default: true
@@ -37,7 +80,7 @@ features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
     conflicts: ["tests"]
   cmake-package:
     default: true

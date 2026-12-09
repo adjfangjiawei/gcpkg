@@ -1,20 +1,48 @@
 schema: 1
 port: flac
 
+url_template: "https://codeload.github.com/xiph/flac/tar.gz/refs/tags/{version}"
 # FLAC codec on libogg.
 # Feature switches for this port.
+options:
+  build_examples:
+    type: bool
+    default: false
+    define: BUILD_EXAMPLES
+    description: "CMake define -DBUILD_EXAMPLES"
+  build_programs:
+    type: bool
+    default: false
+    define: BUILD_PROGRAMS
+    description: "CMake define -DBUILD_PROGRAMS"
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  install_manpages:
+    type: bool
+    default: false
+    define: INSTALL_MANPAGES
+    description: "CMake define -DINSTALL_MANPAGES"
+  with_ogg:
+    type: bool
+    default: true
+    define: WITH_OGG
+    description: "CMake define -DWITH_OGG"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

@@ -27,62 +27,7 @@ return recipe.cmake {
     -- Static deps: none. `tests` gets googletest through features.yaml requires.
     dependencies = {},
     cmake = {
-        defines = {
-            CMAKE_BUILD_TYPE = "Release",
-            -- Install-task platform facts, explicitly declared (NOT a probe,
-            -- NOT a bypass): the framework's shared no-probe fact table
-            -- supplies only 14 of c-ares' HAVE_* results (getaddrinfo, poll,
-            -- epoll, ...). Everything else c-ares' ares_setup.h / ares_ipv6.h
-            -- / ares_config.h.cmake branch on is declared here as the SAME
-            -- kind of explicit result used by brotli (LOG2_RES) and zstd
-            -- (CMAKE_USE_PTHREADS_INIT). Each check_* call is STILL shorted by
-            -- gcpkg_probe_result against GCPKG_TRUE_RESULTS -- no probe runs,
-            -- no capability is invented. All names below are headers/types/
-            -- symbols that genuinely exist on this Linux/glibc host; Windows,
-            -- BSD, macOS and libresolv-only entries are deliberately left
-            -- FALSE. Without them the upstream fallback redefines struct
-            -- timeval / sockaddr_in6 and loses ares_int64_t / AF_INET6.
-            HAVE_SYS_TYPES_H = "1", HAVE_SYS_RANDOM_H = "1",
-            HAVE_SYS_SOCKET_H = "1", HAVE_SYS_SELECT_H = "1",
-            HAVE_SYS_STAT_H = "1", HAVE_SYS_TIME_H = "1",
-            HAVE_SYS_UIO_H = "1", HAVE_SYS_IOCTL_H = "1",
-            HAVE_SYS_PARAM_H = "1", HAVE_SYS_EPOLL_H = "1",
-            HAVE_ARPA_INET_H = "1", HAVE_ARPA_NAMESER_H = "1",
-            HAVE_ARPA_NAMESER_COMPAT_H = "1", HAVE_ASSERT_H = "1",
-            HAVE_ERRNO_H = "1", HAVE_FCNTL_H = "1", HAVE_INTTYPES_H = "1",
-            HAVE_LIMITS_H = "1", HAVE_MALLOC_H = "1", HAVE_MEMORY_H = "1",
-            HAVE_NETDB_H = "1", HAVE_NETINET_IN_H = "1",
-            HAVE_NETINET_TCP_H = "1", HAVE_NET_IF_H = "1",
-            HAVE_IFADDRS_H = "1", HAVE_SIGNAL_H = "1", HAVE_STDBOOL_H = "1",
-            HAVE_STDINT_H = "1", HAVE_STDLIB_H = "1", HAVE_STRINGS_H = "1",
-            HAVE_STRING_H = "1", HAVE_TIME_H = "1", HAVE_POLL_H = "1",
-            HAVE_DLFCN_H = "1", HAVE_UNISTD_H = "1", HAVE_PTHREAD_H = "1",
-            HAVE_LONGLONG = "1", HAVE_STRUCT_ADDRINFO = "1",
-            HAVE_STRUCT_IN6_ADDR = "1", HAVE_STRUCT_SOCKADDR_IN6 = "1",
-            HAVE_STRUCT_SOCKADDR_STORAGE = "1", HAVE_STRUCT_TIMEVAL = "1",
-            HAVE_STRUCT_SOCKADDR_IN6_SIN6_SCOPE_ID = "1",
-            HAVE_SOCKLEN_T = "1", HAVE_SSIZE_T = "1",
-            HAVE_AF_INET6 = "1", HAVE_PF_INET6 = "1",
-            HAVE_O_NONBLOCK = "1", HAVE_FIONBIO = "1", HAVE_MSG_NOSIGNAL = "1",
-            HAVE_FREEADDRINFO = "1", HAVE_GETHOSTNAME = "1",
-            HAVE_GETNAMEINFO = "1", HAVE_GETSERVBYPORT_R = "1",
-            HAVE_GETSERVBYNAME_R = "1", HAVE_IF_INDEXTONAME = "1",
-            HAVE_IF_NAMETOINDEX = "1", HAVE_CONNECT = "1", HAVE_RECV = "1",
-            HAVE_RECVFROM = "1", HAVE_SEND = "1", HAVE_SENDTO = "1",
-            HAVE_SETSOCKOPT = "1", HAVE_WRITEV = "1",
-            HAVE_CLOCK_GETTIME_MONOTONIC = "1", HAVE_INET_NTOP = "1",
-            HAVE_INET_PTON = "1", HAVE_IOCTL = "1", HAVE_FCNTL = "1",
-            HAVE_STRCASECMP = "1", HAVE_STRNCASECMP = "1",
-            HAVE_STRNLEN = "1", HAVE_MEMMEM = "1",
-            HAVE_GETTIMEOFDAY = "1", HAVE_STAT = "1", HAVE_SOCKET = "1",
-            HAVE_STRDUP = "1", HAVE_GETIFADDRS = "1", HAVE_PIPE = "1",
-            HAVE_PIPE2 = "1", HAVE_POLL = "1", HAVE_EPOLL = "1",
-            HAVE_GETADDRINFO = "1", HAVE_GETRANDOM = "1", HAVE_GETENV = "1",
-            -- Framework no-probe injection also preseeds Threads_FOUND,
-            -- Threads::Threads, CMAKE_THREAD_LIBS_INIT=-pthread and
-            -- CMAKE_HAVE_LIBC_PTHREAD, so FIND_PACKAGE(Threads) and
-            -- CARES_DEPENDENT_LIBS resolve without a host probe.
-        },
+        defines = { CMAKE_BUILD_TYPE = "Release", HAVE_SYS_TYPES_H = "1", HAVE_SYS_RANDOM_H = "1", HAVE_SYS_SOCKET_H = "1", HAVE_SYS_SELECT_H = "1", HAVE_SYS_STAT_H = "1", HAVE_SYS_TIME_H = "1", HAVE_SYS_UIO_H = "1", HAVE_SYS_IOCTL_H = "1", HAVE_SYS_PARAM_H = "1", HAVE_SYS_EPOLL_H = "1", HAVE_ARPA_INET_H = "1", HAVE_ARPA_NAMESER_H = "1", HAVE_ARPA_NAMESER_COMPAT_H = "1", HAVE_ASSERT_H = "1", HAVE_ERRNO_H = "1", HAVE_FCNTL_H = "1", HAVE_INTTYPES_H = "1", HAVE_LIMITS_H = "1", HAVE_MALLOC_H = "1", HAVE_MEMORY_H = "1", HAVE_NETDB_H = "1", HAVE_NETINET_IN_H = "1", HAVE_NETINET_TCP_H = "1", HAVE_NET_IF_H = "1", HAVE_IFADDRS_H = "1", HAVE_SIGNAL_H = "1", HAVE_STDBOOL_H = "1", HAVE_STDINT_H = "1", HAVE_STDLIB_H = "1", HAVE_STRINGS_H = "1", HAVE_STRING_H = "1", HAVE_TIME_H = "1", HAVE_POLL_H = "1", HAVE_DLFCN_H = "1", HAVE_UNISTD_H = "1", HAVE_PTHREAD_H = "1", HAVE_LONGLONG = "1", HAVE_STRUCT_ADDRINFO = "1", HAVE_STRUCT_IN6_ADDR = "1", HAVE_STRUCT_SOCKADDR_IN6 = "1", HAVE_STRUCT_SOCKADDR_STORAGE = "1", HAVE_STRUCT_TIMEVAL = "1", HAVE_STRUCT_SOCKADDR_IN6_SIN6_SCOPE_ID = "1", HAVE_SOCKLEN_T = "1", HAVE_SSIZE_T = "1", HAVE_AF_INET6 = "1", HAVE_PF_INET6 = "1", HAVE_O_NONBLOCK = "1", HAVE_FIONBIO = "1", HAVE_MSG_NOSIGNAL = "1", HAVE_FREEADDRINFO = "1", HAVE_GETHOSTNAME = "1", HAVE_GETNAMEINFO = "1", HAVE_GETSERVBYPORT_R = "1", HAVE_GETSERVBYNAME_R = "1", HAVE_IF_INDEXTONAME = "1", HAVE_IF_NAMETOINDEX = "1", HAVE_CONNECT = "1", HAVE_RECV = "1", HAVE_RECVFROM = "1", HAVE_SEND = "1", HAVE_SENDTO = "1", HAVE_SETSOCKOPT = "1", HAVE_WRITEV = "1", HAVE_CLOCK_GETTIME_MONOTONIC = "1", HAVE_INET_NTOP = "1", HAVE_INET_PTON = "1", HAVE_IOCTL = "1", HAVE_FCNTL = "1", HAVE_STRCASECMP = "1", HAVE_STRNCASECMP = "1", HAVE_STRNLEN = "1", HAVE_MEMMEM = "1", HAVE_GETTIMEOFDAY = "1", HAVE_STAT = "1", HAVE_SOCKET = "1", HAVE_STRDUP = "1", HAVE_GETIFADDRS = "1", HAVE_PIPE = "1", HAVE_PIPE2 = "1", HAVE_POLL = "1", HAVE_EPOLL = "1", HAVE_GETADDRINFO = "1", HAVE_GETRANDOM = "1", HAVE_GETENV = "1" },
     },
     exports = {
         includes = { "@PREFIX@/include" },

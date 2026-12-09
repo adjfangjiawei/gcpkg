@@ -1,20 +1,27 @@
 schema: 1
 port: libxcb
 
+url_template: "https://www.x.org/archive/individual/lib/libxcb-{version}.tar.xz"
 # ONE feature description per library. Enabled features inject
 # build arguments without editing build.lua.
+options:
+  docs:
+    type: bool
+    default: false
+    enable: "docs"
+    description: "Configure switch --enable-docs / --disable-docs"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

@@ -1,10 +1,21 @@
 schema: 1
 port: rust-crates-vendor
 
+url_template: "https://gcpkg.local/offline/rust-crates-vendor-{version}.tar.gz"
 # SHA-verified offline Cargo source bundle for corrosion-generator and the
 # Ada 2.9.2 servo-url competitor.  It is a data port: no dependency on host
 # Rust and no configure-time network.  The sanity/test features consume the
 # source/tool port `rust-toolchain` through dynamic `requires`.
+options:
+  tests:
+    type: bool
+    default: false
+    description: Run upstream verification/test suite during installation
+  sanity:
+    type: bool
+    default: true
+    description: Run consumer compile/link sanity probe after installation
+
 features:
   vendor:
     default: true

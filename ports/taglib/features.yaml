@@ -1,21 +1,44 @@
 schema: 1
 port: taglib
 
+url_template: "https://codeload.github.com/taglib/taglib/tar.gz/refs/tags/v{version}"
 # Audio metadata library; a pinned utfcpp tarball fills the empty git submodule directory.
+options:
+  build_bindings:
+    type: bool
+    default: false
+    define: BUILD_BINDINGS
+    description: "CMake define -DBUILD_BINDINGS"
+  build_examples:
+    type: bool
+    default: false
+    define: BUILD_EXAMPLES
+    description: "CMake define -DBUILD_EXAMPLES"
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  with_zlib:
+    type: bool
+    default: false
+    define: WITH_ZLIB
+    description: "CMake define -DWITH_ZLIB"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
   zlib:
     default: true

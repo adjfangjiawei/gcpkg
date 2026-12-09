@@ -1,20 +1,47 @@
 schema: 1
 port: lcms2
 
+url_template: "https://github.com/mm2/Little-CMS/releases/download/lcms{version}/lcms2-{version}.tar.gz"
 # Little CMS; disable optional host image codecs.
 # Feature switches for this port.
+options:
+  fastfloat:
+    type: bool
+    default: false
+    with: "fastfloat"
+    description: "Build the fast_float performance plugin"
+  jpeg:
+    type: bool
+    default: false
+    with: "jpeg"
+    description: "Enable JPEG support in utility tools"
+  threads:
+    type: bool
+    default: true
+    with: "threads"
+    description: "Enable POSIX threads support"
+  tiff:
+    type: bool
+    default: false
+    with: "tiff"
+    description: "Enable TIFF support in utility tools"
+  zlib:
+    type: bool
+    default: false
+    with: "zlib"
+    description: "Enable zlib compression in utility tools"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

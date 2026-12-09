@@ -1,20 +1,32 @@
 schema: 1
 port: libserialport
 
+url_template: "https://sigrok.org/download/source/libserialport/libserialport-{version}.tar.gz"
 # sigrok serial-port library; tag archive needs autoreconf.
 # Feature switches for this port.
+options:
+  nls:
+    type: bool
+    default: false
+    enable: "nls"
+    description: "Enable Native Language Support (--enable-nls)"
+  silent_rules:
+    type: bool
+    default: true
+    enable: "silent-rules"
+    description: "Use less verbose build output"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

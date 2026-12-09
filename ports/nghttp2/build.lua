@@ -34,23 +34,8 @@ return recipe.cmake {
         -- host package that the top-level CMakeLists would otherwise search.
         defines = function(ctx)
             local d = {
-                CMAKE_BUILD_TYPE = "Release",
-                ENABLE_LIB_ONLY = "OFF",
-                ENABLE_APP = "OFF",
-                ENABLE_EXAMPLES = "OFF",
-                ENABLE_HPACK_TOOLS = "OFF",
-                ENABLE_HTTP3 = "OFF",
-                ENABLE_WERROR = "OFF",
-                ENABLE_DEBUG = "OFF",
-                ENABLE_STATIC_CRT = "OFF",
-                WITH_LIBXML2 = "OFF",
-                WITH_JEMALLOC = "OFF",
-                WITH_MRUBY = "OFF",
-                WITH_NEVERBLEED = "OFF",
-                WITH_LIBBPF = "OFF",
-                WITH_WOLFSSL = "OFF",
-                -- Disable all optional find_package calls for host libraries.
-                -- Threads and ZLIB are deliberately NOT disabled.
+                -- Disable all optional find_package calls for host libraries
+                -- unless enabled via manifest options / project overrides.
                 CMAKE_DISABLE_FIND_PACKAGE_Python3 = "ON",
                 CMAKE_DISABLE_FIND_PACKAGE_Libev = "ON",
                 CMAKE_DISABLE_FIND_PACKAGE_Libcares = "ON",
@@ -69,8 +54,7 @@ return recipe.cmake {
                 CMAKE_DISABLE_FIND_PACKAGE_LibXml2 = "ON",
                 CMAKE_DISABLE_FIND_PACKAGE_Jemalloc = "ON",
                 -- Explicit Linux/glibc results for upstream config.h checks
-                -- not covered by the shared triplet fact table. Windows,
-                -- BSD and macOS entries are deliberately left unavailable.
+                -- not covered by the shared triplet fact table.
                 HAVE_ARPA_INET_H = "1", HAVE_FCNTL_H = "1",
                 HAVE_INTTYPES_H = "1", HAVE_LIMITS_H = "1",
                 HAVE_NETDB_H = "1", HAVE_NETINET_IN_H = "1",

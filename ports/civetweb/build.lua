@@ -16,21 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-            BUILD_TESTING = "OFF",
-            CMAKE_BUILD_TYPE = "Release",
-            CMAKE_INSTALL_LIBDIR = "lib",
-            BUILD_SHARED_LIBS = "OFF",
-            CIVETWEB_BUILD_TESTING = "OFF",
-            CIVETWEB_ENABLE_SERVER_EXECUTABLE = "OFF",
-            CIVETWEB_ENABLE_SSL = "OFF",
-            CIVETWEB_ENABLE_ASAN = "OFF",
-            CIVETWEB_ENABLE_CXX = "ON",
-            CIVETWEB_ENABLE_LUA = "OFF",
-            CIVETWEB_ENABLE_DUKTAPE = "OFF",
-            CIVETWEB_ENABLE_WEBSOCKETS = "OFF",
-            CIVETWEB_ENABLE_THIRD_PARTY_OUTPUT = "OFF",
-          },
+        defines = { CMAKE_INSTALL_LIBDIR = "lib" },
         args = {},
     },
     exports = {

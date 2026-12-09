@@ -15,11 +15,7 @@ return recipe.meson {
     },
     dependencies = {},
     meson = {
-        options = {
-          tests = "disabled",
-          tools = "disabled",
-          documentation = "disabled"
-        },
+        options = {},
         auto_features = "disabled",
     },
     exports = {

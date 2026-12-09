@@ -1,9 +1,20 @@
 schema: 1
 port: zig
 
+url_template: "https://ziglang.org/download/{version}/zig-linux-x86_64-{version}.tar.xz"
 # Official Zig 0.11.0 prebuilt toolchain, installed fully inside the store.
 # This is a tool port (not a C/C++ library): its bin/ is exported so the
 # source-built `zuri` Zig library can call `zig` without any host toolchain.
+options:
+  tests:
+    type: bool
+    default: false
+    description: Run upstream verification/test suite during installation
+  sanity:
+    type: bool
+    default: true
+    description: Run consumer compile/link sanity probe after installation
+
 features:
   toolchain:
     default: true

@@ -1,9 +1,32 @@
 schema: 1
 port: any-lite
 
+url_template: "https://codeload.github.com/martinmoene/any-lite/tar.gz/refs/tags/{version}"
 # std::any backport.  The upstream tarball ships a bundled header-only test
 # framework (test/lest_cpp03.hpp); example 04 also needs the source-built
 # variant-lite header, declared as an examples-only feature dependency.
+options:
+  any_lite_opt_build_examples:
+    type: bool
+    default: false
+    define: ANY_LITE_OPT_BUILD_EXAMPLES
+    description: "CMake define -DANY_LITE_OPT_BUILD_EXAMPLES"
+  any_lite_opt_build_tests:
+    type: bool
+    default: false
+    define: ANY_LITE_OPT_BUILD_TESTS
+    description: "CMake define -DANY_LITE_OPT_BUILD_TESTS"
+  any_lite_opt_select_nonstd:
+    type: bool
+    default: false
+    define: ANY_LITE_OPT_SELECT_NONSTD
+    description: "CMake define -DANY_LITE_OPT_SELECT_NONSTD"
+  any_lite_opt_select_std:
+    type: bool
+    default: false
+    define: ANY_LITE_OPT_SELECT_STD
+    description: "CMake define -DANY_LITE_OPT_SELECT_STD"
+
 features:
   header-only:
     default: true
@@ -17,7 +40,7 @@ features:
   no-tests:
     default: false
     description: Opt out of the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
     conflicts: ["tests"]
   examples:
     default: true

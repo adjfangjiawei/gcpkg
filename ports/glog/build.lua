@@ -18,13 +18,7 @@ return recipe.cmake {
         "gflags",
       },
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          WITH_GFLAGS = "ON",
-          WITH_UNWIND = "OFF",
-          WITH_GTEST = "OFF",
-          BUILD_SHARED_LIBS = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

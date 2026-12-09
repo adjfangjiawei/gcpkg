@@ -1,9 +1,18 @@
 schema: 1
 port: nvidia
 
-# Version string is a placeholder for the store key; the real version is whatever $GCPKG_NVIDIA_HOME (or $CUDA_HOME, or /usr/local/cuda) points at.
+options:
+  sdk_home:
+    type: string
+    default: ""
+    description: Override NVIDIA CUDA Toolkit root directory (overrides GCPKG_NVIDIA_HOME)
+
 features:
-  system-sdk:
+  static:
     default: true
-    description: Use the local SDK pointed at by $GCPKG_NVIDIA_HOME (no download, no compile)
-    args: []
+    description: External SDK linkage marker
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: External SDK shared linkage marker
+    conflicts: ["static"]

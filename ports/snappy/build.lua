@@ -16,11 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          SNAPPY_BUILD_TESTS = "OFF",
-          SNAPPY_BUILD_BENCHMARKS = "OFF",
-          BUILD_SHARED_LIBS = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

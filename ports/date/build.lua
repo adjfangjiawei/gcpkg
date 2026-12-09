@@ -16,16 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          CMAKE_BUILD_TYPE = "Release",
-          CMAKE_INSTALL_LIBDIR = "lib",
-          BUILD_SHARED_LIBS = "OFF",
-          ENABLE_DATE_TESTING = "OFF",
-          BUILD_TZ_LIB = "OFF",
-          USE_SYSTEM_TZ_DB = "ON",
-          ENABLE_DATE_INSTALL = "ON",
-        },
+        defines = { CMAKE_BUILD_TYPE = "Release", CMAKE_INSTALL_LIBDIR = "lib" },
         args = {},
     },
     exports = {

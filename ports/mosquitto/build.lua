@@ -16,19 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          WITH_TLS = "OFF",
-          WITH_TLS_PSK = "OFF",
-          WITH_CJSON = "OFF",
-          WITH_BROKER = "OFF",
-          WITH_CLIENTS = "OFF",
-          WITH_APPS = "OFF",
-          WITH_PLUGINS = "OFF",
-          WITH_SRV = "OFF",
-          DOCUMENTATION = "OFF",
-          WITH_STATIC_LIBRARIES = "ON",
-        },
+        defines = {},
         args = {},
     },
     exports = {

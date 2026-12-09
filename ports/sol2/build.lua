@@ -250,18 +250,7 @@ return recipe.cmake {
         patch_tests(ctx)
     end,
     cmake = {
-        defines = {
-            -- the Lua comes from the gcpkg `lua` port, never from a FetchContent
-            SOL2_BUILD_LUA = "FALSE",
-            SOL2_LUA_VERSION = "5.4",
-            SOL2_ENABLE_INSTALL = "ON",
-            SOL2_TESTS = "OFF",
-            SOL2_EXAMPLES = "OFF",
-            SOL2_SINGLE = "OFF",
-            SOL2_DOCS = "OFF",
-            CMAKE_INSTALL_INCLUDEDIR = "include",
-            CMAKE_INSTALL_DATADIR = "share",
-        },
+        defines = { CMAKE_INSTALL_INCLUDEDIR = "include", CMAKE_INSTALL_DATADIR = "share" },
     },
     post_install = function(ctx)
         local on = ctx.features.enabled

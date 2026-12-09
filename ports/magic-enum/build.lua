@@ -16,11 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          MAGIC_ENUM_OPT_BUILD_EXAMPLES = "OFF",
-          MAGIC_ENUM_OPT_BUILD_TESTS = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

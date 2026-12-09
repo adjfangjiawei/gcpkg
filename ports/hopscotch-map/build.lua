@@ -244,10 +244,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-            CMAKE_INSTALL_INCLUDEDIR = "include",
-            CMAKE_INSTALL_DATAROOTDIR = "share",
-        },
+        defines = { CMAKE_INSTALL_INCLUDEDIR = "include", CMAKE_INSTALL_DATAROOTDIR = "share" },
     },
     post_install = function(ctx)
         local on = ctx.features.enabled

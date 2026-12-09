@@ -1,19 +1,35 @@
 schema: 1
 port: lua
+url_template: "https://www.lua.org/ftp/lua-{version}.tar.gz"
 
-# Hand-written Makefile: 'make linux' then 'make install INSTALL_TOP=<prefix>'. CC is forced to gcpkg-intercept so compdb is produced.
+options:
+  platform:
+    type: enum
+    default: "linux"
+    values: ["linux", "linux-readline", "posix", "generic", "macosx", "bsd", "freebsd", "mingw", "c89"]
+    description: Lua Makefile platform target
+  mycflags:
+    type: string
+    default: ""
+    var: MYCFLAGS
+    description: Extra MYCFLAGS passed to Lua Makefile (e.g. '-DLUA_COMPAT_5_3')
+  myldflags:
+    type: string
+    default: ""
+    var: MYLDFLAGS
+    description: Extra MYLDFLAGS passed to Lua Makefile
+  mylibs:
+    type: string
+    default: ""
+    var: MYLIBS
+    description: Extra MYLIBS passed to Lua Makefile
+
 features:
-  no-tests:
-    default: false
-    description: Skip the upstream test suite
-    args: []
   static:
     default: true
-    description: Build static libraries
-    args: []
+    description: Build static liblua.a
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
-    args: []
+    description: Build with PIC suitable for embedding in shared libraries
     conflicts: ["static"]

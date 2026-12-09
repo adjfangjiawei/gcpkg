@@ -42,19 +42,32 @@ return recipe.make {
     make = {
         -- recipe.make always sets CC=ctx.compiler.wrapper_cc; _GNU_SOURCE is
         -- a platform interface fact, not a disabled feature.
-        vars = { CFLAGS = "-D_GNU_SOURCE -O2 -Wall" },
-        targets = { "libresmgr.so.1.0" },
+        vars = function(ctx)
+            local bt = ctx.build_type and ctx.build_type() or "Release"
+            local opt = (bt == "Debug") and "-O0 -g" or "-O2"
+            return { CFLAGS = "-D_GNU_SOURCE " .. opt .. " -Wall" }
+        end,
+        targets = function(ctx)
+            return { "libresmgr.so." .. tostring(ctx.version or "1.0") }
+        end,
         jobs = 1,
     },
     post_install = function(ctx)
         local libdir = ctx.prefix .. "/lib"
         local incdir = ctx.prefix .. "/include"
+        local ver = tostring(ctx.version or "1.0")
+        local soName = "libresmgr.so." .. ver
+        if not fs.isfile(ctx.src .. "/" .. soName) then
+            for _, entry in ipairs(fs.listdir(ctx.src) or {}) do
+                if entry:match("^libresmgr%.so%.") then soName = entry break end
+            end
+        end
         fs.mkdirs(libdir)
         fs.mkdirs(incdir)
-        fs.copy(ctx.src .. "/libresmgr.so.1.0", libdir .. "/libresmgr.so.1.0")
+        fs.copy(ctx.src .. "/" .. soName, libdir .. "/" .. soName)
         fs.copy(ctx.src .. "/resmgr.h", incdir .. "/resmgr.h")
-        -- -lresmgr resolves through this symlink; SONAME stays .so.1.0.
-        fs.symlink("libresmgr.so.1.0", libdir .. "/libresmgr.so")
+        -- -lresmgr resolves through this symlink.
+        fs.symlink(soName, libdir .. "/libresmgr.so")
     end,
     exports = {
         includes = { "@PREFIX@/include" },

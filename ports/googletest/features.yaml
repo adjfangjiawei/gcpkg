@@ -1,6 +1,7 @@
 schema: 1
 port: googletest
 
+url_template: "https://codeload.github.com/google/googletest/tar.gz/refs/tags/v{version}"
 # New-standard (R20) re-audit of the last old port in the P2 dependency
 # graph.  Old draft: `no-tests` default ON, `static` default ON and
 # `shared` default OFF with a hard conflict, BUILD_GMOCK/INSTALL_GTEST
@@ -31,6 +32,23 @@ port: googletest
 # compile_commands.json arrays are merged in place before the framework
 # imports the compilation database.  No ctest -E, no source/assertion
 # edits, no static test-number blacklist, no hand-written CONFIG file.
+options:
+  build_gmock:
+    type: bool
+    default: true
+    define: BUILD_GMOCK
+    description: "Builds the googlemock subproject"
+  gtest_has_absl:
+    type: bool
+    default: false
+    define: GTEST_HAS_ABSL
+    description: "Use Abseil and RE2. Requires Abseil and RE2 to be separately added to the build."
+  install_gtest:
+    type: bool
+    default: true
+    define: INSTALL_GTEST
+    description: "Enable installation of googletest. (Projects embedding googletest may want to turn this OFF.)"
+
 features:
   library:
     default: true

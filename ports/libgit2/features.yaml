@@ -1,19 +1,57 @@
 schema: 1
 port: libgit2
 
+url_template: "https://codeload.github.com/libgit2/libgit2/tar.gz/refs/tags/v{version}"
 # libgit2; real bottom-up zlib dependency, no bundled zlib.
+options:
+  build_cli:
+    type: bool
+    default: false
+    define: BUILD_CLI
+    description: "CMake define -DBUILD_CLI"
+  build_tests:
+    type: bool
+    default: false
+    define: BUILD_TESTS
+    description: "CMake define -DBUILD_TESTS"
+  use_bundled_zlib:
+    type: bool
+    default: false
+    define: USE_BUNDLED_ZLIB
+    description: "CMake define -DUSE_BUNDLED_ZLIB"
+  use_https:
+    type: bool
+    default: false
+    define: USE_HTTPS
+    description: "CMake define -DUSE_HTTPS"
+  use_iconv:
+    type: bool
+    default: false
+    define: USE_ICONV
+    description: "CMake define -DUSE_ICONV"
+  use_ntlmclient:
+    type: bool
+    default: false
+    define: USE_NTLMCLIENT
+    description: "CMake define -DUSE_NTLMCLIENT"
+  use_ssh:
+    type: bool
+    default: false
+    define: USE_SSH
+    description: "CMake define -DUSE_SSH"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

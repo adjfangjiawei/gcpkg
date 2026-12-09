@@ -1,9 +1,17 @@
 schema: 1
 port: tomlplusplus
 
+url_template: "https://codeload.github.com/marzer/tomlplusplus/tar.gz/refs/tags/v{version}"
 # toml++ 3.4.0: header-only C++17 TOML library.  CMake owns the install (header
 # tree + tomlplusplusConfig.cmake, no .pc upstream); upstream's meson test suite
 # owns the tests (nine locale invocations, Catch2 v2 vendored in the tarball).
+options:
+  build_examples:
+    type: bool
+    default: false
+    define: BUILD_EXAMPLES
+    description: "Build examples tree."
+
 features:
   install:
     default: true
@@ -26,7 +34,7 @@ features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
     conflicts: ["tests"]
   cmake-package:
     default: true

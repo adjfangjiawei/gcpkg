@@ -1,20 +1,53 @@
 schema: 1
 port: flatbuffers
 
+url_template: "https://codeload.github.com/google/flatbuffers/tar.gz/refs/tags/v{version}"
 # FlatBuffers serialization; flatc/tests off.
 # Feature switches for this port.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  flatbuffers_build_flatbuffers:
+    type: bool
+    default: false
+    define: FLATBUFFERS_BUILD_FLATBUFFERS
+    description: "CMake define -DFLATBUFFERS_BUILD_FLATBUFFERS"
+  flatbuffers_build_flatlib:
+    type: bool
+    default: true
+    define: FLATBUFFERS_BUILD_FLATLIB
+    description: "CMake define -DFLATBUFFERS_BUILD_FLATLIB"
+  flatbuffers_build_grpctest:
+    type: bool
+    default: false
+    define: FLATBUFFERS_BUILD_GRPCTEST
+    description: "CMake define -DFLATBUFFERS_BUILD_GRPCTEST"
+  flatbuffers_build_sharedlib:
+    type: bool
+    default: false
+    define: FLATBUFFERS_BUILD_SHAREDLIB
+    description: "CMake define -DFLATBUFFERS_BUILD_SHAREDLIB"
+  flatbuffers_build_tests:
+    type: bool
+    default: false
+    define: FLATBUFFERS_BUILD_TESTS
+    description: "CMake define -DFLATBUFFERS_BUILD_TESTS"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

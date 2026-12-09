@@ -1,20 +1,57 @@
 schema: 1
 port: libunwind
 
+url_template: "https://codeload.github.com/libunwind/libunwind/tar.gz/refs/tags/v{version}"
 # Stack unwinding; upstream CMakeLists.txt is Visual-Studio-only, so the autotools build is used (tag archive needs autoreconf).
 # Feature switches for this port.
+options:
+  coredump:
+    type: bool
+    default: true
+    enable: "coredump"
+    description: "Build libunwind-coredump library"
+  documentation:
+    type: bool
+    default: false
+    enable: "documentation"
+    description: "Build man pages"
+  minidebuginfo:
+    type: bool
+    default: false
+    enable: "minidebuginfo"
+    description: "Enable LZMA minidebuginfo support"
+  ptrace:
+    type: bool
+    default: true
+    enable: "ptrace"
+    description: "Build libunwind-ptrace library"
+  setjmp:
+    type: bool
+    default: true
+    enable: "setjmp"
+    description: "Build libunwind-setjmp library"
+  tests:
+    type: bool
+    default: false
+    enable: "tests"
+    description: "Build test suite"
+  zlibdebuginfo:
+    type: bool
+    default: false
+    enable: "zlibdebuginfo"
+    description: "Enable zlib compressed debug info"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

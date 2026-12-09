@@ -231,18 +231,12 @@ return recipe.cmake {
     cmake = {
         defines = function(ctx)
             local on = ctx.features.enabled
+            local isShared = (ctx.linkage and ctx.linkage() == "shared") or on["shared"]
             return {
                 -- CMake 4.x rejects policy versions below 3.5
                 CMAKE_POLICY_VERSION_MINIMUM = "3.5",
-                BUILD_TESTING = "OFF",
-                YAML_CPP_BUILD_TESTS = "OFF",
-                YAML_CPP_BUILD_TOOLS = "OFF",
-                YAML_CPP_BUILD_CONTRIB = "ON",
-                YAML_CPP_INSTALL = "ON",
-                YAML_CPP_FORMAT_SOURCE = "OFF",
-                YAML_BUILD_SHARED_LIBS = (on["shared"] and "ON" or "OFF"),
-                BUILD_SHARED_LIBS = (on["shared"] and "ON" or "OFF"),
-                CMAKE_BUILD_TYPE = "Release",
+                YAML_BUILD_SHARED_LIBS = (isShared and "ON" or "OFF"),
+                BUILD_SHARED_LIBS = (isShared and "ON" or "OFF"),
                 CMAKE_INSTALL_INCLUDEDIR = "include",
                 CMAKE_INSTALL_LIBDIR = "lib",
                 CMAKE_INSTALL_DATADIR = "share",

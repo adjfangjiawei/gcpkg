@@ -1,20 +1,228 @@
 schema: 1
 port: ffmpeg
+url_template: "https://codeload.github.com/FFmpeg/FFmpeg/tar.gz/refs/tags/n{version}"
 
-# FFmpeg static libraries with source-port x264/x265/LAME/libass codecs
-# License files are installed under share/doc/ffmpeg.
+options:
+  autodetect:
+    type: bool
+    default: false
+    enable: "autodetect"
+    description: Auto-detect external system libraries during configure
+  programs:
+    type: bool
+    default: false
+    enable: "programs"
+    description: Build ffmpeg, ffprobe, and ffplay CLI programs
+  doc:
+    type: bool
+    default: false
+    enable: "doc"
+    description: Build FFmpeg documentation
+  network:
+    type: bool
+    default: false
+    enable: "network"
+    description: Enable network protocols (HTTP, RTSP, RTMP, TLS)
+  pic:
+    type: bool
+    default: true
+    enable: "pic"
+    description: Build position-independent code
+  gpl:
+    type: bool
+    default: true
+    enable: "gpl"
+    description: Allow GPL-licensed components (required for x264/x265)
+  version3:
+    type: bool
+    default: false
+    enable: "version3"
+    description: Upgrade (L)GPL to version 3
+  nonfree:
+    type: bool
+    default: false
+    enable: "nonfree"
+    description: Allow non-free components
+  small:
+    type: bool
+    default: false
+    enable: "small"
+    description: Optimize for binary size instead of speed
+  lto:
+    type: bool
+    default: false
+    enable: "lto"
+    description: Enable link-time optimization
+  asm:
+    type: bool
+    default: true
+    enable: "asm"
+    description: Enable hand-written assembly optimizations
+  pthreads:
+    type: bool
+    default: true
+    enable: "pthreads"
+    description: Enable POSIX threads
+  avdevice:
+    type: bool
+    default: true
+    enable: "avdevice"
+    description: Build libavdevice
+  avcodec:
+    type: bool
+    default: true
+    enable: "avcodec"
+    description: Build libavcodec
+  avformat:
+    type: bool
+    default: true
+    enable: "avformat"
+    description: Build libavformat
+  swresample:
+    type: bool
+    default: true
+    enable: "swresample"
+    description: Build libswresample
+  swscale:
+    type: bool
+    default: true
+    enable: "swscale"
+    description: Build libswscale
+  avfilter:
+    type: bool
+    default: true
+    enable: "avfilter"
+    description: Build libavfilter
+  x264:
+    type: bool
+    default: true
+    description: Enable H.264 encoding via libx264
+  x265:
+    type: bool
+    default: true
+    description: Enable HEVC encoding via libx265
+  lame:
+    type: bool
+    default: true
+    description: Enable MP3 encoding via libmp3lame
+  libass:
+    type: bool
+    default: true
+    description: Enable ASS/SSA subtitle rendering via libass
+  zlib:
+    type: bool
+    default: true
+    description: Enable zlib compression support
+  alsa:
+    type: bool
+    default: false
+    enable: "alsa"
+    description: Enable ALSA audio support
+  iconv:
+    type: bool
+    default: false
+    enable: "iconv"
+    description: Enable iconv character set conversion
+  sdl2:
+    type: bool
+    default: false
+    enable: "sdl2"
+    description: Enable SDL2 output / ffplay support
+  xlib:
+    type: bool
+    default: false
+    enable: "xlib"
+    description: Enable X11 xlib support
+  libdrm:
+    type: bool
+    default: false
+    enable: "libdrm"
+    description: Enable DRM hardware frames support
+  vaapi:
+    type: bool
+    default: false
+    enable: "vaapi"
+    description: Enable VA-API hardware acceleration
+  vdpau:
+    type: bool
+    default: false
+    enable: "vdpau"
+    description: Enable VDPAU hardware acceleration
+  vulkan:
+    type: bool
+    default: false
+    enable: "vulkan"
+    description: Enable Vulkan hardware acceleration
+  openssl:
+    type: bool
+    default: false
+    enable: "openssl"
+    requires: ["openssl"]
+    description: Enable OpenSSL TLS support
+  libopus:
+    type: bool
+    default: false
+    enable: "libopus"
+    requires: ["opus"]
+    description: Enable Opus codec via libopus
+  libvpx:
+    type: bool
+    default: false
+    enable: "libvpx"
+    requires: ["libvpx"]
+    description: Enable VP8/VP9 codecs via libvpx
+  libwebp:
+    type: bool
+    default: false
+    enable: "libwebp"
+    requires: ["libwebp"]
+    description: Enable WebP encoding via libwebp
+  libvorbis:
+    type: bool
+    default: false
+    enable: "libvorbis"
+    requires: ["libvorbis"]
+    description: Enable Vorbis encoding via libvorbis
+  libsrt:
+    type: bool
+    default: false
+    enable: "libsrt"
+    requires: ["srt"]
+    description: Enable SRT protocol via libsrt
+  libfreetype:
+    type: bool
+    default: false
+    enable: "libfreetype"
+    requires: ["freetype"]
+    description: Enable drawtext filter via FreeType
+
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
-    args: []
+    description: Skip FFmpeg FATE test suite
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]
+  programs:
+    default: false
+    description: Build ffmpeg/ffprobe CLI programs
+    args: ["--enable-programs"]
+  network:
+    default: false
+    description: Enable FFmpeg network protocols
+    args: ["--enable-network"]
+  doc:
+    default: false
+    description: Build FFmpeg documentation
+    args: ["--enable-doc"]
+  nonfree:
+    default: false
+    description: Allow non-free codecs
+    args: ["--enable-nonfree"]

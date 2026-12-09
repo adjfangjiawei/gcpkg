@@ -1,5 +1,133 @@
 schema: 1
 port: libarchive
+url_template: "https://github.com/libarchive/libarchive/releases/download/v{version}/libarchive-{version}.tar.gz"
+options:
+  enable_acl:
+    type: bool
+    default: false
+    define: ENABLE_ACL
+    description: "CMake define -DENABLE_ACL"
+  enable_bzip2:
+    type: bool
+    default: true
+    define: ENABLE_BZip2
+    description: "Enable bzip2 compression"
+  enable_cat:
+    type: bool
+    default: false
+    define: ENABLE_CAT
+    description: "Build bsdcat executable"
+  enable_cng:
+    type: bool
+    default: false
+    define: ENABLE_CNG
+    description: "CMake define -DENABLE_CNG"
+  enable_cpio:
+    type: bool
+    default: false
+    define: ENABLE_CPIO
+    description: "Build bsdcpio executable"
+  enable_expat:
+    type: bool
+    default: true
+    define: ENABLE_EXPAT
+    description: "Enable XAR XML support via expat"
+  enable_iconv:
+    type: bool
+    default: false
+    define: ENABLE_ICONV
+    description: "CMake define -DENABLE_ICONV"
+  enable_install:
+    type: bool
+    default: true
+    define: ENABLE_INSTALL
+    description: "CMake define -DENABLE_INSTALL"
+  enable_libb2:
+    type: bool
+    default: false
+    define: ENABLE_LIBB2
+    description: "CMake define -DENABLE_LIBB2"
+  enable_libxml2:
+    type: bool
+    default: false
+    define: ENABLE_LIBXML2
+    description: "CMake define -DENABLE_LIBXML2"
+  enable_lz4:
+    type: bool
+    default: true
+    define: ENABLE_LZ4
+    description: "Enable LZ4 compression"
+  enable_lzma:
+    type: bool
+    default: true
+    define: ENABLE_LZMA
+    description: "Enable xz/LZMA compression"
+  enable_lzo:
+    type: bool
+    default: false
+    define: ENABLE_LZO
+    description: "CMake define -DENABLE_LZO"
+  enable_mbedtls:
+    type: bool
+    default: false
+    define: ENABLE_MBEDTLS
+    description: "CMake define -DENABLE_MBEDTLS"
+  enable_nettle:
+    type: bool
+    default: false
+    define: ENABLE_NETTLE
+    description: "CMake define -DENABLE_NETTLE"
+  enable_openssl:
+    type: bool
+    default: true
+    define: ENABLE_OPENSSL
+    description: "Enable OpenSSL crypto routines"
+  enable_pcre2posix:
+    type: bool
+    default: true
+    define: ENABLE_PCRE2POSIX
+    description: "Enable regex via PCRE2"
+  enable_pcreposix:
+    type: bool
+    default: false
+    define: ENABLE_PCREPOSIX
+    description: "CMake define -DENABLE_PCREPOSIX"
+  enable_tar:
+    type: bool
+    default: false
+    define: ENABLE_TAR
+    description: "Build bsdtar executable"
+  enable_test:
+    type: bool
+    default: false
+    define: ENABLE_TEST
+    description: "Build libarchive test suite"
+  enable_unzip:
+    type: bool
+    default: false
+    define: ENABLE_UNZIP
+    description: "CMake define -DENABLE_UNZIP"
+  enable_werror:
+    type: bool
+    default: false
+    define: ENABLE_WERROR
+    description: "CMake define -DENABLE_WERROR"
+  enable_xattr:
+    type: bool
+    default: false
+    define: ENABLE_XATTR
+    description: "CMake define -DENABLE_XATTR"
+  enable_zlib:
+    type: bool
+    default: true
+    define: ENABLE_ZLIB
+    description: "Enable gzip/deflate via zlib"
+  enable_zstd:
+    type: bool
+    default: true
+    define: ENABLE_ZSTD
+    description: "Enable Zstandard compression"
+
 features:
   no-tests:
     default: false

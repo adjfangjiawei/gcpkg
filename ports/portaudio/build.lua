@@ -16,17 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          PA_BUILD_TESTS = "OFF",
-          PA_BUILD_EXAMPLES = "OFF",
-          PA_BUILD_SHARED = "OFF",
-          PA_BUILD_STATIC = "ON",
-          PA_LIBNAME_ADD_SUFFIX = "OFF",
-          PA_USE_ALSA = "OFF",
-          PA_USE_JACK = "OFF",
-          PA_ENABLE_DEBUG_OUTPUT = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

@@ -16,12 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-            XZ_NLS = "OFF",
-            XZ_TOOL_XZDEC = "OFF",
-            XZ_TOOL_LZMADEC = "OFF",
-            XZ_TOOL_LZMAINFO = "OFF",
-        },
+        defines = {},
     },
     exports = {
         includes = { "@PREFIX@/include" },

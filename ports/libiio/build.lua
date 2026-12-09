@@ -19,13 +19,7 @@ return recipe.cmake {
         "libxml2",
       },
     cmake = {
-        defines = {
-          WITH_TESTS = "OFF",
-          HAVE_DNS_SD = "OFF",
-          WITH_AIO = "OFF",
-          BUILD_SHARED_LIBS = "OFF",
-          INSTALL_UDEV_RULE = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

@@ -20,14 +20,7 @@ return recipe.autotools {
         end
     end,
     autotools = {
-        args = {
-            "--disable-shared", "--enable-static", "--disable-programs",
-            "--disable-blkid", "--disable-selinux", "--disable-kmod",
-            "--disable-hwdb", "--disable-systemd-hwdb", "--disable-mtd_probe",
-            "--disable-tpm2", "--disable-manpages", "--disable-rule-generator",
-            "--with-bashcompletiondir=no", "--with-zshcompletiondir=no",
-            "--disable-dependency-tracking",
-        },
+        args = {},
     },
     exports = {
         includes = { "@PREFIX@/include" },

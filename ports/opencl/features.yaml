@@ -1,20 +1,53 @@
 schema: 1
 port: opencl
 
+url_template: "https://codeload.github.com/KhronosGroup/OpenCL-ICD-Loader/tar.gz/refs/tags/v{version}"
 # Khronos OpenCL ICD loader linked against source-built OpenCL headers
 # License files are installed under share/doc/opencl.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  enable_opencl_layerinfo:
+    type: bool
+    default: false
+    define: ENABLE_OPENCL_LAYERINFO
+    description: "Enable building cllayerinfo tool"
+  enable_opencl_layers:
+    type: bool
+    default: false
+    define: ENABLE_OPENCL_LAYERS
+    description: "Enable OpenCL Layers"
+  enable_opencl_loader_managed_dispatch:
+    type: bool
+    default: false
+    define: ENABLE_OPENCL_LOADER_MANAGED_DISPATCH
+    description: "Enable OpenCL Loader managed dispatch"
+  opencl_icd_loader_build_shared_libs:
+    type: bool
+    default: false
+    define: OPENCL_ICD_LOADER_BUILD_SHARED_LIBS
+    description: "Build OpenCL ICD Loader as shared library"
+  opencl_icd_loader_build_testing:
+    type: bool
+    default: false
+    define: OPENCL_ICD_LOADER_BUILD_TESTING
+    description: "Enable support for OpenCL ICD Loader testing."
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

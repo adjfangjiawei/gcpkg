@@ -16,10 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          ROBIN_MAP_BUILD_TESTS = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

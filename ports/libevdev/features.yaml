@@ -1,8 +1,35 @@
 schema: 1
 port: libevdev
 
+url_template: "https://www.freedesktop.org/software/libevdev/libevdev-{version}.tar.xz"
 # ONE feature description per library. Enabled features inject
 # build arguments without editing build.lua.
+options:
+  default_library:
+    type: enum
+    default: "static"
+    values: ["static", "shared", "both"]
+    meson: "default_library"
+    description: "Build static, shared, or both libraries (-Ddefault_library)"
+  documentation:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "documentation"
+    description: "Meson option -Ddocumentation"
+  tests:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "tests"
+    description: "Meson option -Dtests"
+  tools:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "tools"
+    description: "Meson option -Dtools"
+
 features:
   no-tests:
     default: false

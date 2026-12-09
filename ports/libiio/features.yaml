@@ -1,20 +1,43 @@
 schema: 1
 port: libiio
 
+url_template: "https://codeload.github.com/analogdevicesinc/libiio/tar.gz/refs/tags/v{version}"
 # Industrial I/O kernel interface; CMake, depends on libusb + libxml2. Avahi DNS-SD and libaio are disabled.
 # Feature switches for this port.
+options:
+  have_dns_sd:
+    type: bool
+    default: false
+    define: HAVE_DNS_SD
+    description: "Enable Avahi / Bonjour DNS-SD discovery"
+  install_udev_rule:
+    type: bool
+    default: false
+    define: INSTALL_UDEV_RULE
+    description: "CMake define -DINSTALL_UDEV_RULE"
+  with_aio:
+    type: bool
+    default: false
+    define: WITH_AIO
+    description: "CMake define -DWITH_AIO"
+  with_tests:
+    type: bool
+    default: false
+    define: WITH_TESTS
+    description: "CMake define -DWITH_TESTS"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

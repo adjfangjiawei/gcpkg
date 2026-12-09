@@ -16,12 +16,7 @@ return recipe.meson {
     },
     dependencies = {},
     meson = {
-        options = {
-          docs = "false",
-          bin = "false",
-          tests = "false",
-          default_library = "static",
-        },
+        options = {},
         args = {},
     },
     exports = {

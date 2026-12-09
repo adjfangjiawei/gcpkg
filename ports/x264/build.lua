@@ -13,25 +13,39 @@ return {
     source = { url = "https://code.videolan.org/videolan/x264/-/archive/0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee/x264-0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee.tar.gz", sha256 = "d0967a1348c85dfde363bb52610403be898171493100561efa0dd05d5fd1ae50", strip = 1 },
     dependencies = {},
     build = function(ctx)
+        local optionsMod = require("gcpkg.options")
+        local opt = ctx.options or {}
+        local mo = ctx.manifest_options or {}
+        local linkage = ctx.linkage and ctx.linkage() or "static"
         local cflags, ldflags = r20.flags(ctx)
-        local cfg = {
-            util.join(ctx.src, "configure"),
+        local baseFlags = {
             "--prefix=" .. ctx.prefix,
             "--libdir=" .. util.join(ctx.prefix, "lib"),
             "--includedir=" .. util.join(ctx.prefix, "include"),
-            "--enable-static", "--disable-cli",
-            "--disable-opencl", "--disable-avs", "--disable-swscale",
-            "--disable-lavf", "--disable-ffms", "--disable-gpac",
-            "--disable-lsmash", "--disable-bashcompletion", "--enable-pic",
             "--extra-cflags=" .. cflags, "--extra-ldflags=" .. ldflags,
         }
+        if linkage == "shared" then
+            baseFlags[#baseFlags + 1] = "--enable-shared"
+        elseif linkage == "both" then
+            baseFlags[#baseFlags + 1] = "--enable-static"
+            baseFlags[#baseFlags + 1] = "--enable-shared"
+        else
+            baseFlags[#baseFlags + 1] = "--enable-static"
+        end
+        local cfg = util.concat({ util.join(ctx.src, "configure") },
+                                optionsMod.dedup_configure_args(ctx.all_args(baseFlags)))
         ctx.exec(cfg, { cwd = ctx.src, log = ctx.log })
         local j = tostring(ctx.jobs or 4)
-        ctx.exec({ "make", "-j" .. j, "CC=" .. ctx.compiler.wrapper_cc },
+        local vars = util.merge({ CC = ctx.compiler.wrapper_cc }, mo.vars or {}, opt.vars or {})
+        local makeVars = {}
+        for _, k in ipairs(util.keys(vars)) do makeVars[#makeVars + 1] = k .. "=" .. tostring(vars[k]) end
+        ctx.exec(util.concat({ "make", "-j" .. j }, makeVars, opt.targets or {}),
                  { cwd = ctx.src, log = ctx.log })
-        ctx.exec({ "make", "install", "CC=" .. ctx.compiler.wrapper_cc },
+        ctx.exec(util.concat({ "make", opt.install_target or "install" }, makeVars),
                  { cwd = ctx.src, log = ctx.log })
-        r20.license(ctx, { "COPYING" })
+        if opt.skip_post_install ~= true then
+            r20.license(ctx, { "COPYING" })
+        end
         return {
             includes = { util.join(ctx.prefix, "include") },
             libdirs = { util.join(ctx.prefix, "lib") },

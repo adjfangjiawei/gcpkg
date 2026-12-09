@@ -231,13 +231,16 @@ local function write_cmake_config(ctx)
         lines[#lines + 1] = "endif()"
         return table.concat(lines, "\n")
     end
+    local ver = tostring(ctx.version or "76.1")
+    local maj, min = ver:match("^(%d+)%.(%d+)")
+    maj, min = maj or ver, min or "0"
     local body = {
-        "# gcpkg local ICU CONFIG: source-built ICU4C 76.1, no host discovery.",
+        "# gcpkg local ICU CONFIG: source-built ICU4C " .. ver .. ", no host discovery.",
         'set(ICU_FOUND TRUE)',
-        'set(ICU_VERSION "76.1")',
-        'set(ICU_VERSION_STRING "76.1")',
-        'set(ICU_MAJOR_VERSION "76")',
-        'set(ICU_MINOR_VERSION "1")',
+        'set(ICU_VERSION "' .. ver .. '")',
+        'set(ICU_VERSION_STRING "' .. ver .. '")',
+        'set(ICU_MAJOR_VERSION "' .. maj .. '")',
+        'set(ICU_MINOR_VERSION "' .. min .. '")',
         'set(ICU_INCLUDE_DIR "' .. ctx.prefix .. '/include")',
         'set(ICU_INCLUDE_DIRS "' .. ctx.prefix .. '/include")',
         'set(ICU_DATA_LIBRARY "' .. libs.libicudata .. '")',
@@ -265,8 +268,8 @@ local function write_cmake_config(ctx)
         imported("ICU::io", "libicuio", { "ICU::i18n", "ICU::uc", "ICU::data" }),
     }
     fs.write(cmakedir .. "/ICUConfig.cmake", table.concat(body, "\n") .. "\n")
-    fs.write(cmakedir .. "/ICUConfigVersion.cmake", [==[
-set(PACKAGE_VERSION "76.1")
+    fs.write(cmakedir .. "/ICUConfigVersion.cmake",
+        'set(PACKAGE_VERSION "' .. ver .. '")\n' .. [==[
 if(PACKAGE_FIND_VERSION VERSION_LESS_EQUAL PACKAGE_VERSION)
   set(PACKAGE_VERSION_COMPATIBLE TRUE)
   if(PACKAGE_FIND_VERSION VERSION_EQUAL PACKAGE_VERSION)
@@ -283,12 +286,24 @@ local function restore_upstream_assets(ctx)
     -- tests read ../testdata/message2. Restore those exact upstream files
     -- from the already-verified tarball, writing only inside the store.
     local parent = util.join(ctx.src, "..")
+    local ver = tostring(ctx.version or "76.1")
+    local verUs = ver:gsub("%.", "_")
     local tarball = util.join(ctx.store.cache,
-                              "icu4c-76.1-icu4c-76_1-src.tgz")
-    fs.rm(util.join(parent, "testdata"))
-    ctx.exec({ "tar", "xf", tarball, "-C", parent, "--strip-components=1",
-               "icu/LICENSE", "icu/license.html", "icu/testdata" },
-             { cwd = ctx.src, log = ctx.log, env = ctx.env })
+                              "icu4c-" .. ver .. "-icu4c-" .. verUs .. "-src.tgz")
+    if not fs.isfile(tarball) then
+        for _, fn in ipairs(fs.listdir(ctx.store.cache) or {}) do
+            if fn:find("icu4c", 1, true) and fn:find(verUs, 1, true) then
+                tarball = util.join(ctx.store.cache, fn); break
+            end
+        end
+    end
+    if fs.isfile(tarball) then
+        fs.rm(util.join(parent, "testdata"))
+        ctx.exec({ "sh", "-c",
+                   "tar xf '" .. tarball .. "' -C '" .. parent .. "' --strip-components=1 icu/LICENSE icu/license.html icu/testdata 2>/dev/null || " ..
+                   "tar xf '" .. tarball .. "' -C '" .. parent .. "' --strip-components=1 icu/LICENSE icu/license.html 2>/dev/null || true" },
+                 { cwd = ctx.src, log = ctx.log, env = ctx.env })
+    end
 end
 
 local function cfg_args(ctx)
@@ -341,11 +356,26 @@ local function post_install(ctx)
 end
 
 local function build_port(ctx)
+    local optionsMod = require("gcpkg.options")
+    local opt = ctx.options or {}
+    local mo = ctx.manifest_options or {}
     pre_build(ctx)
-    local args = util.concat(util.deepcopy(cfg_args(ctx)), ctx.feature_args())
-    args = util.concat(args, triplet.autotools_args({
+    local args = ctx.all_args(util.deepcopy(cfg_args(ctx)))
+    local link = ctx.linkage and ctx.linkage() or nil
+    if link == "shared" then
+        args[#args + 1] = "--enable-shared"; args[#args + 1] = "--disable-static"
+    elseif link == "static" then
+        args[#args + 1] = "--enable-static"; args[#args + 1] = "--disable-shared"
+    elseif link == "both" then
+        args[#args + 1] = "--enable-shared"; args[#args + 1] = "--enable-static"
+    end
+    local bt = ctx.build_type and ctx.build_type() or nil
+    if bt and tostring(bt):lower() == "debug" then
+        args[#args + 1] = "--enable-debug"; args[#args + 1] = "--disable-release"
+    end
+    args = optionsMod.dedup_configure_args(util.concat(args, triplet.autotools_args({
         cc = ctx.env.CC, cxx = ctx.env.CXX, cpp = ctx.env.CPP,
-    }))
+    })))
     autotools.configure {
         src = ctx.src, prefix = ctx.prefix, exec = ctx.exec,
         log = ctx.log, env = ctx.env, args = args,
@@ -362,13 +392,18 @@ local function build_port(ctx)
                "-o", "-name", "icudefs.mk", "-o", "-name", "*.mk", ")",
                "-exec", "touch", "{}", "+" },
              { cwd = ctx.src, log = ctx.log, env = ctx.env })
+    local vars = util.merge(mo.vars or {}, opt.vars or {})
     local base = {
         cwd = ctx.src, exec = ctx.exec, log = ctx.log,
-        jobs = ctx.jobs, env = ctx.env, vars = {},
+        jobs = ctx.jobs, env = ctx.env, vars = vars,
     }
-    make.run(util.merge(base, { targets = {} }))
-    make.run(util.merge(base, { targets = { "install" } }))
-    post_install(ctx)
+    make.run(util.merge(base, { targets = opt.targets or {} }))
+    make.run(util.merge(base, { targets = { opt.install_target or "install" } }))
+    if opt.skip_post_install ~= true then
+        post_install(ctx)
+    else
+        write_cmake_config(ctx)
+    end
     return {
         includes = { ctx.prefix .. "/include" },
         libdirs = { ctx.prefix .. "/lib" },

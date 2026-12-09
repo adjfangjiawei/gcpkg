@@ -1,6 +1,7 @@
 schema: 1
 port: brotli
 
+url_template: "https://github.com/google/brotli/archive/refs/tags/v{version}.tar.gz"
 # New-standard (R20) re-audit of the curl L0 dependency chain.
 # Old draft disabled everything by default (no-tests=true, BUILD_TESTING=OFF,
 # BROTLI_DISABLE_TESTS=ON, tools off). Now every upstream capability defaults
@@ -9,6 +10,29 @@ port: brotli
 # `requires:` is empty by design: brotli is L0 with no gcpkg dependencies.
 # static/shared are the two mutually-exclusive values of BUILD_SHARED_LIBS;
 # static is the default because libcurl links these libs statically.
+options:
+  brotli_emscripten:
+    type: bool
+    default: false
+    define: BROTLI_EMSCRIPTEN
+    on_value: "TRUE"
+    off_value: "FALSE"
+    description: "CMake define -DBROTLI_EMSCRIPTEN"
+  log2_libm_res:
+    type: bool
+    default: true
+    define: LOG2_LIBM_RES
+    on_value: "TRUE"
+    off_value: "FALSE"
+    description: "CMake define -DLOG2_LIBM_RES"
+  log2_res:
+    type: bool
+    default: false
+    define: LOG2_RES
+    on_value: "TRUE"
+    off_value: "FALSE"
+    description: "CMake define -DLOG2_RES"
+
 features:
   library:
     default: true

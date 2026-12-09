@@ -1,10 +1,21 @@
 schema: 1
 port: boost-unordered
 
+url_template: "https://archives.boost.io/release/{version}/source/boost_{version_underscore}.tar.gz"
 # Header-only Boost.Unordered 1.81.0 from the pinned Boost superproject
 # tarball.  This is an independent source-built port: it installs the real
 # upstream header tree and compiles a real C++ consumer TU.  No hand-written
 # CONFIG package and no host Boost headers.
+options:
+  tests:
+    type: bool
+    default: false
+    description: Run upstream verification/test suite during installation
+  sanity:
+    type: bool
+    default: true
+    description: Run consumer compile/link sanity probe after installation
+
 features:
   headers:
     default: true

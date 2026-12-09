@@ -168,7 +168,7 @@ message(STATUS "gcpkg simdjson-data: 4 INTERFACE targets + 3 data dirs + 3 compi
         local facts = util.join(ctx.build_dir, "verify", "data-facts.txt")
         fs.mkdirs(util.dirname(facts))
         fs.write(facts, table.concat({
-            "port=simdjson-data", "version=" .. VERSION, "commit=" .. COMMIT,
+            "port=simdjson-data", "version=" .. tostring(ctx.version or VERSION), "commit=" .. COMMIT,
             "cache_name=" .. CACHE_NAME, "cache_sha=" .. CACHE_SHA,
             "data_dir=" .. dir, "json_files=" .. tostring(json_count),
             "docs=" .. tostring(docs), "cmake_data_targets=" .. cmake_targets,

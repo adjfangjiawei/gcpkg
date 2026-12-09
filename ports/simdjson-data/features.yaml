@@ -1,6 +1,7 @@
 schema: 1
 port: simdjson-data
 
+url_template: "https://codeload.github.com/simdjson/simdjson-data/tar.gz/{version}"
 # simdjson 3.10.0's developer-mode test/benchmark data repository, pinned to
 # upstream commit a5b13babe65c1bba7186b41b43d4cbdc20a5c470.  simdjson's
 # dependencies/CMakeLists.txt imports this repository UNCONDITIONALLY through
@@ -12,6 +13,16 @@ port: simdjson-data
 # jsonexamples-data targets with zero configure-time networking.
 # There is no library, no negative default-ON feature and no hand-written
 # CMake CONFIG package.
+options:
+  tests:
+    type: bool
+    default: false
+    description: Run upstream verification/test suite during installation
+  sanity:
+    type: bool
+    default: true
+    description: Run consumer compile/link sanity probe after installation
+
 features:
   data:
     default: true

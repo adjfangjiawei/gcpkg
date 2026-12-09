@@ -15,7 +15,7 @@ return recipe.autotools {
     },
     dependencies = {},
     autotools = {
-        args = { "--disable-shared" },
+        args = {},
     },
     pre_build = function(ctx)
         require('gcpkg.fs').write(ctx.src .. '/NEWS', '')

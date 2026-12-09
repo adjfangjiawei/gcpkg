@@ -15,16 +15,7 @@ return recipe.meson {
                      "bzip2", "brotli", "libpng", "zlib" },
     pre_build = function(ctx) r20.restrict_pkgconfig(ctx) end,
     meson = {
-        options = {
-            default_library = "static",
-            test = "disabled", compare = "disabled", profile = "disabled",
-            fuzz = "disabled", checkasm = "disabled",
-            fontconfig = "enabled", directwrite = "disabled",
-            coretext = "disabled", asm = "enabled",
-            libunibreak = "disabled",
-            ["require-system-font-provider"] = "false",
-            ["large-tiles"] = "false",
-        },
+        options = {},
         auto_features = "disabled",
         buildtype = "release",
         wrap_mode = "nodownload",

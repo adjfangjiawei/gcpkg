@@ -1,20 +1,43 @@
 schema: 1
 port: zlib-ng
 
+url_template: "https://codeload.github.com/zlib-ng/zlib-ng/tar.gz/refs/tags/{version}"
 # zlib-ng in zlib-compat mode; all three test switches must be OFF.
 # Feature switches for this port.
+options:
+  with_gtest:
+    type: bool
+    default: false
+    define: WITH_GTEST
+    description: "CMake define -DWITH_GTEST"
+  zlib_compat:
+    type: bool
+    default: true
+    define: ZLIB_COMPAT
+    description: "CMake define -DZLIB_COMPAT"
+  zlib_enable_tests:
+    type: bool
+    default: false
+    define: ZLIB_ENABLE_TESTS
+    description: "CMake define -DZLIB_ENABLE_TESTS"
+  zlibng_enable_tests:
+    type: bool
+    default: false
+    define: ZLIBNG_ENABLE_TESTS
+    description: "CMake define -DZLIBNG_ENABLE_TESTS"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

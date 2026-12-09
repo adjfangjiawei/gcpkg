@@ -1,20 +1,62 @@
 schema: 1
 port: lame
 
+url_template: "https://downloads.sourceforge.net/project/lame/lame/{version}/lame-{version}.tar.gz"
 # LAME 3.100 static MP3 encoder source port for FFmpeg
 # License files are installed under share/doc/lame.
+options:
+  analyzer_hooks:
+    type: bool
+    default: false
+    enable: "analyzer-hooks"
+    description: "Enable MP3 frame analyzer hooks"
+  debug:
+    type: bool
+    default: false
+    enable: "debug"
+    description: "Enable debugging code"
+  decoder:
+    type: bool
+    default: false
+    enable: "decoder"
+    description: "Include mpg123 MP3 decoding library"
+  dependency_tracking:
+    type: bool
+    default: false
+    enable: "dependency-tracking"
+    description: "Configure switch --enable-dependency-tracking / --disable-dependency-tracking"
+  frontend:
+    type: bool
+    default: false
+    enable: "frontend"
+    description: "Build the lame CLI encoder executable"
+  gtktest:
+    type: bool
+    default: false
+    enable: "gtktest"
+    description: "Run GTK test during configure"
+  nasm:
+    type: bool
+    default: false
+    enable: "nasm"
+    description: "Enable NASM x86 assembly optimizations"
+  rpath:
+    type: bool
+    default: false
+    enable: "rpath"
+    description: "Configure switch --enable-rpath / --disable-rpath"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

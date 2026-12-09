@@ -72,20 +72,10 @@ local function make_defines(ctx, shared)
     assert(pkgconfig ~= "" and pkgconfig ~= "ABSENT",
            "gcpkg: googletest: pkg-config fact missing; cannot pin FindPkgConfig")
     local d = {
-        CMAKE_BUILD_TYPE = "Release",
         CMAKE_INSTALL_LIBDIR = "lib",
         CMAKE_INSTALL_INCLUDEDIR = "include",
-        -- Pin the language level for the WHOLE build: gtest's targets only ask
-        -- for cxx_std_14, so the library objects were C++14 while the test TUs
-        -- fell back to the compiler default (C++17) and referenced
-        -- Matcher<std::string_view> constructors that the C++14 library never
-        -- defined.  gtest 1.15 supports C++17.
         CMAKE_CXX_STANDARD = "17",
         BUILD_GMOCK = on["gmock"] and "ON" or "OFF",
-        INSTALL_GTEST = "ON",
-        GTEST_HAS_ABSL = "OFF",
-        gtest_force_shared_crt = "ON",
-        gtest_hide_internal_symbols = "OFF",
         gtest_disable_pthreads = on["pthreads"] and "OFF" or "ON",
         gtest_build_tests = on["tests"] and "ON" or "OFF",
         gmock_build_tests = on["tests"] and "ON" or "OFF",
@@ -621,7 +611,7 @@ int main(int argc, char **argv) {
 cmake_minimum_required(VERSION 3.13)
 project(gcpkg_googletest_config_consumer LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 14)
-find_package(GTest 1.15.2 CONFIG REQUIRED)
+find_package(GTest CONFIG REQUIRED)
 add_executable(consumer main.cpp)
 target_compile_definitions(consumer PRIVATE CONSUMER_KIND=\"CONFIG\" GCPKG_GTEST_VERSION=1.15.2 GTEST_LINKED_AS_SHARED_LIBRARY=1)
 target_link_libraries(consumer PRIVATE GTest::gtest GTest::gmock)

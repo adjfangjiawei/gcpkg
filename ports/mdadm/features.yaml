@@ -1,20 +1,39 @@
 schema: 1
 port: mdadm
+url_template: "https://git.kernel.org/pub/scm/utils/mdadm/mdadm.git/snapshot/mdadm-{version}.tar.gz"
 
-# MD RAID query/management; hand-written Makefile.
-# Feature switches for this port.
-features:
-  no-tests:
+options:
+  cxflags:
+    type: string
+    default: ""
+    var: CXFLAGS
+    description: Extra C compiler flags for mdadm
+  map_dir:
+    type: string
+    default: ""
+    var: MAP_DIR
+    description: Override mdadm map file directory
+  corosync:
+    type: bool
     default: false
-    description: Skip the upstream test suite
-    args: []
+    var: COROSYNC
+    on_value: "-DCOROSYNC"
+    off_value: ""
+    description: Enable Corosync cluster RAID support
+  dlm:
+    type: bool
+    default: false
+    var: DLM
+    on_value: "-DDLM"
+    off_value: ""
+    description: Enable DLM cluster locking support
+
+features:
   static:
     default: true
-    description: Build static libraries
-    args: []
+    description: Build mdadm tools
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
-    args: []
+    description: Shared linkage marker (CLI tool port)
     conflicts: ["static"]

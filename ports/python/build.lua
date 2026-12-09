@@ -19,12 +19,12 @@ return recipe.autotools {
     },
     dependencies = {},
     autotools = {
-        args = { "--disable-test-modules" },
+        args = {},
     },
     -- Isolate pkg-config from a non-PIC static ncurses in another store; with
     -- --enable-shared the interpreter links the system shared runtime libs,
     -- not those static archives.  Embed a store-local rpath so the installed
-    -- python3 finds libpython3.12.so without any LD_LIBRARY_PATH at runtime.
+    -- python3 finds libpythonX.Y.so without any LD_LIBRARY_PATH at runtime.
     pre_build = function(ctx)
         ctx.env.PKG_CONFIG_LIBDIR = "/nonexistent-gcpkg-pkgconfig"
         ctx.env.PKG_CONFIG_PATH = ""
@@ -38,10 +38,13 @@ return recipe.autotools {
         end
         add_flag("LDFLAGS", "-Wl,-rpath," .. ctx.prefix .. "/lib")
     end,
-    exports = {
-        includes = { "@PREFIX@/include/python3.12" },
-        libdirs = { "@LIBDIR@" },
-        libs = { "python3.12" },
-        binaries = { "@PREFIX@/bin" },
-    },
+    exports = function(ctx)
+        local mm = tostring(ctx.version or "3.12"):match("^(%d+%.%d+)") or "3.12"
+        return {
+            includes = { ctx.prefix .. "/include/python" .. mm },
+            libdirs = { ctx.prefix .. "/lib" },
+            libs = { "python" .. mm },
+            binaries = { ctx.prefix .. "/bin" },
+        }
+    end,
 }

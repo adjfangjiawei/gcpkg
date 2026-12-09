@@ -1,19 +1,42 @@
 schema: 1
 port: cpp-sort
 
+url_template: "https://codeload.github.com/Morwenn/cpp-sort/tar.gz/refs/tags/{version}"
 # Header-only C++ sorting algorithms.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  cppsort_build_examples:
+    type: bool
+    default: false
+    define: CPPSORT_BUILD_EXAMPLES
+    description: "CMake define -DCPPSORT_BUILD_EXAMPLES"
+  cppsort_build_testing:
+    type: bool
+    default: false
+    define: CPPSORT_BUILD_TESTING
+    description: "CMake define -DCPPSORT_BUILD_TESTING"
+  cppsort_use_libassert:
+    type: bool
+    default: false
+    define: CPPSORT_USE_LIBASSERT
+    description: "CMake define -DCPPSORT_USE_LIBASSERT"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

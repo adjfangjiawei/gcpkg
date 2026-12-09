@@ -1,10 +1,21 @@
 schema: 1
 port: pprint
 
+url_template: "https://codeload.github.com/p-ranav/pprint/tar.gz/refs/tags/v{version}"
 # Header-only C++ pretty printer.  Upstream has no build system options at all
 # (its test/CMakeLists.txt declares no option() and registers no CTest entry),
 # so the switches below are gcpkg capabilities: each one performs a real action
 # and is paired with its explicit opt-out.
+options:
+  tests:
+    type: bool
+    default: false
+    description: Run upstream verification/test suite during installation
+  sanity:
+    type: bool
+    default: true
+    description: Run consumer compile/link sanity probe after installation
+
 features:
   headers:
     default: true

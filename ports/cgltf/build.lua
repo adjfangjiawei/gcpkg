@@ -205,7 +205,7 @@ endif()
 set(cgltf_FOUND TRUE)
 ]==])
             fs.write(util.join(cmakedir, "cgltfConfigVersion.cmake"), [==[
-set(PACKAGE_VERSION "1.15")
+set(PACKAGE_VERSION "]==] .. tostring(ctx.version or "0.0.0"):gsub("^v", "") .. [==[")
 if(PACKAGE_FIND_VERSION VERSION_GREATER PACKAGE_VERSION)
   set(PACKAGE_VERSION_COMPATIBLE FALSE)
 else()

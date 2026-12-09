@@ -35,18 +35,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-            BUILD_TESTING = "OFF",
-            INJA_BUILD_TESTS = "OFF",
-            COVERALLS = "OFF",
-            INJA_ENABLE_CLANG_TIDY = "OFF",
-            INJA_EXPORT = "OFF",
-            INJA_INSTALL = "OFF",
-            INJA_INSTALL_SINGLE_HEADER = "OFF",
-            INJA_USE_EMBEDDED_JSON = "OFF",
-            CMAKE_INSTALL_INCLUDEDIR = "include",
-            CMAKE_INSTALL_LIBDIR = "lib",
-        },
+        defines = { CMAKE_INSTALL_INCLUDEDIR = "include", CMAKE_INSTALL_LIBDIR = "lib" },
     },
     post_install = function(ctx)
         local on = ctx.features.enabled

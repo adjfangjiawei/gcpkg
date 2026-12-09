@@ -66,11 +66,16 @@ return recipe.cmake {
 
         -- library / headers / pkgconfig: assert the real installed artifacts.
         if on["library"] then
-            assert(fs.isfile(util.join(libdir, "libz.so")) or
-                   fs.isfile(util.join(libdir, "libz.so.1")),
-                   "gcpkg: zlib: shared libz.so missing")
-            assert(fs.isfile(util.join(libdir, "libz.a")),
-                   "gcpkg: zlib: static libz.a missing")
+            local linkage = ctx.linkage and ctx.linkage() or nil
+            if linkage ~= "static" then
+                assert(fs.isfile(util.join(libdir, "libz.so")) or
+                       fs.isfile(util.join(libdir, "libz.so.1")),
+                       "gcpkg: zlib: shared libz.so missing")
+            end
+            if linkage ~= "shared" then
+                assert(fs.isfile(util.join(libdir, "libz.a")),
+                       "gcpkg: zlib: static libz.a missing")
+            end
         end
         if on["headers"] then
             assert(fs.isfile(util.join(incdir, "zlib.h")),
@@ -118,8 +123,8 @@ if(NOT TARGET zlib)
 endif()
 set(zlib_FOUND TRUE)
 ]==])
-            fs.write(util.join(cmakedir, "zlibConfigVersion.cmake"), [==[
-set(PACKAGE_VERSION "1.3.1")
+            fs.write(util.join(cmakedir, "zlibConfigVersion.cmake"),
+                'set(PACKAGE_VERSION "' .. tostring(ctx.version or "1.3.1") .. '")\n' .. [==[
 if(PACKAGE_FIND_VERSION VERSION_GREATER PACKAGE_VERSION)
     set(PACKAGE_VERSION_COMPATIBLE FALSE)
 else()

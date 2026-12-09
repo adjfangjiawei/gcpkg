@@ -1,20 +1,68 @@
 schema: 1
 port: libwebp
 
+url_template: "https://codeload.github.com/webmproject/libwebp/tar.gz/refs/tags/v{version}"
 # WebP image codec; all command-line tools disabled.
 # Feature switches for this port.
+options:
+  webp_build_anim_utils:
+    type: bool
+    default: false
+    define: WEBP_BUILD_ANIM_UTILS
+    description: "CMake define -DWEBP_BUILD_ANIM_UTILS"
+  webp_build_cwebp:
+    type: bool
+    default: false
+    define: WEBP_BUILD_CWEBP
+    description: "CMake define -DWEBP_BUILD_CWEBP"
+  webp_build_dwebp:
+    type: bool
+    default: false
+    define: WEBP_BUILD_DWEBP
+    description: "CMake define -DWEBP_BUILD_DWEBP"
+  webp_build_extras:
+    type: bool
+    default: false
+    define: WEBP_BUILD_EXTRAS
+    description: "CMake define -DWEBP_BUILD_EXTRAS"
+  webp_build_gif2webp:
+    type: bool
+    default: false
+    define: WEBP_BUILD_GIF2WEBP
+    description: "CMake define -DWEBP_BUILD_GIF2WEBP"
+  webp_build_img2webp:
+    type: bool
+    default: false
+    define: WEBP_BUILD_IMG2WEBP
+    description: "CMake define -DWEBP_BUILD_IMG2WEBP"
+  webp_build_libwebpmux:
+    type: bool
+    default: false
+    define: WEBP_BUILD_LIBWEBPMUX
+    description: "CMake define -DWEBP_BUILD_LIBWEBPMUX"
+  webp_build_vwebp:
+    type: bool
+    default: false
+    define: WEBP_BUILD_VWEBP
+    description: "CMake define -DWEBP_BUILD_VWEBP"
+  webp_build_webpinfo:
+    type: bool
+    default: false
+    define: WEBP_BUILD_WEBPINFO
+    description: "CMake define -DWEBP_BUILD_WEBPINFO"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

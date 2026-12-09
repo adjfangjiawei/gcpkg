@@ -1,22 +1,60 @@
 schema: 1
 port: srt
 
+url_template: "https://codeload.github.com/Haivision/srt/tar.gz/refs/tags/v{version}"
 # Secure Reliable Transport; encryption off by default, `tls` feature adds openssl.
 # Feature switches for this port.
+options:
+  enable_apps:
+    type: bool
+    default: false
+    define: ENABLE_APPS
+    description: "CMake define -DENABLE_APPS"
+  enable_cxx11:
+    type: bool
+    default: false
+    define: ENABLE_CXX11
+    description: "CMake define -DENABLE_CXX11"
+  enable_encryption:
+    type: bool
+    default: false
+    define: ENABLE_ENCRYPTION
+    description: "CMake define -DENABLE_ENCRYPTION"
+  enable_shared:
+    type: bool
+    default: false
+    define: ENABLE_SHARED
+    description: "CMake define -DENABLE_SHARED"
+  enable_static:
+    type: bool
+    default: true
+    define: ENABLE_STATIC
+    description: "CMake define -DENABLE_STATIC"
+  enable_testing:
+    type: bool
+    default: false
+    define: ENABLE_TESTING
+    description: "CMake define -DENABLE_TESTING"
+  enable_unittests:
+    type: bool
+    default: false
+    define: ENABLE_UNITTESTS
+    description: "CMake define -DENABLE_UNITTESTS"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
   tls:
     default: true

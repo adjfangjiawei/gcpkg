@@ -1,13 +1,20 @@
 schema: 1
 port: libseccomp
 
+url_template: "https://github.com/seccomp/libseccomp/releases/download/v{version}/libseccomp-{version}.tar.gz"
 # ONE feature description per library. Enabled features inject
 # build arguments without editing build.lua.
+options:
+  python:
+    type: bool
+    default: false
+    enable: "python"
+    description: "Configure switch --enable-python / --disable-python"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries

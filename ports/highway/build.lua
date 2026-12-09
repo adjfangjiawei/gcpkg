@@ -16,14 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          HWY_ENABLE_TESTS = "OFF",
-          HWY_ENABLE_EXAMPLES = "OFF",
-          HWY_ENABLE_CONTRIB = "OFF",
-          BUILD_SHARED_LIBS = "OFF",
-          HWY_FORCE_STATIC_LIBS = "ON",
-        },
+        defines = {},
         args = {},
     },
     exports = {

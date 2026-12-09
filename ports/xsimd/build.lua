@@ -16,12 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          XSIMD_BUILD_TESTS = "OFF",
-          XSIMD_INSTALL = "ON",
-          XSIMD_REFACTORING = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

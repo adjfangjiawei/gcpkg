@@ -17,9 +17,7 @@ return recipe.cmake {
     dependencies = {},
     cmake = {
         source = "build/cmake",
-        defines = {
-            LZ4_BUILD_CLI = "OFF",
-        },
+        defines = {},
     },
     exports = {
         includes = { "@PREFIX@/include" },

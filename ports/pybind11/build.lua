@@ -18,12 +18,7 @@ return recipe.cmake {
         "python",
       },
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          PYBIND11_INSTALL = "ON",
-          PYBIND11_TEST_OVERRIDE = "OFF",
-          PYBIND11_FINDPYTHON = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

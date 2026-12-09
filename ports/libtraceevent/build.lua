@@ -16,9 +16,7 @@ return recipe.meson {
     },
     dependencies = {},
     meson = {
-        options = {
-          doc = "false",
-        },
+        options = {},
         args = {},
     },
     exports = {

@@ -15,12 +15,7 @@ return recipe.meson {
     },
     dependencies = { "libffi", "expat" },
     meson = {
-        options = {
-          libraries = "true",
-          scanner = "true",
-          documentation = "false",
-          dtd_validation = "false"
-        },
+        options = {},
         auto_features = "disabled",
     },
     exports = {

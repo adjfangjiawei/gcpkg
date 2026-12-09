@@ -1,19 +1,42 @@
 schema: 1
 port: pybind11
 
+url_template: "https://codeload.github.com/pybind/pybind11/tar.gz/refs/tags/v{version}"
 # Header-only C++/Python bindings; uses the python tool port.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  pybind11_findpython:
+    type: bool
+    default: false
+    define: PYBIND11_FINDPYTHON
+    description: "CMake define -DPYBIND11_FINDPYTHON"
+  pybind11_install:
+    type: bool
+    default: true
+    define: PYBIND11_INSTALL
+    description: "CMake define -DPYBIND11_INSTALL"
+  pybind11_test_override:
+    type: bool
+    default: false
+    define: PYBIND11_TEST_OVERRIDE
+    description: "CMake define -DPYBIND11_TEST_OVERRIDE"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

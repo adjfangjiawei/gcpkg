@@ -1,8 +1,18 @@
 schema: 1
 port: llvm
 
+options:
+  sdk_home:
+    type: string
+    default: ""
+    description: Override LLVM/Clang toolchain directory (overrides GCPKG_LLVM_HOME)
+
 features:
-  binary:
+  static:
     default: true
-    description: Use an installed LLVM/Clang binary toolchain; never build LLVM from source
-    args: []
+    description: External toolchain linkage marker
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: External toolchain shared linkage marker
+    conflicts: ["static"]

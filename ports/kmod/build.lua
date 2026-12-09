@@ -15,18 +15,12 @@ return recipe.meson {
     },
     dependencies = {},
     meson = {
-        options = function(ctx) return {
-              tools = "false",
-              manpages = "false",
-              docs = "false",
-              ["build-tests"] = "false",
-              zstd = "disabled",
-              xz = "disabled",
-              zlib = "disabled",
-              openssl = "disabled",
-              distconfdir = ctx.prefix .. '/etc/depmod.d',
-              moduledir = ctx.prefix .. '/lib/modules'
-            } end,
+        options = function(ctx)
+            return {
+                distconfdir = ctx.prefix .. '/etc/depmod.d',
+                moduledir = ctx.prefix .. '/lib/modules',
+            }
+        end,
         auto_features = "disabled",
     },
     exports = {

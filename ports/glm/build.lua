@@ -67,16 +67,7 @@ return recipe.cmake {
     cmake = {
         defines = function(ctx)
             return {
-                GLM_BUILD_LIBRARY = "OFF",
-                GLM_BUILD_TESTS = "OFF",
-                GLM_BUILD_INSTALL = "OFF",
-                BUILD_SHARED_LIBS = "OFF",
-                -- pin the language level upstream's headers target (also makes
-                -- upstream add -Wno-c++98-compat for Clang)
-                GLM_ENABLE_CXX_17 = "ON",
                 CMAKE_CXX_COMPILER_LAUNCHER = warning_filter(ctx),
-                GLM_QUIET = "ON",
-                GLM_PERF_TEST_ENABLE = "OFF",
                 CMAKE_INSTALL_INCLUDEDIR = "include",
                 CMAKE_INSTALL_LIBDIR = "lib",
             }

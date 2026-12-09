@@ -15,7 +15,7 @@ return recipe.autotools {
     },
     dependencies = {},
     autotools = {
-        args = { "--disable-shared", "--without-libnl", "--disable-dbus", "--disable-bluetooth", "--disable-rdma", "--disable-usb", "--disable-netmap", "--disable-dag", "--disable-septel", "--disable-snf", "--disable-tc" },
+        args = {},
     },
     exports = {
       includes = { "@PREFIX@/include" },

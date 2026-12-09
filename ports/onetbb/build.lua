@@ -16,14 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          TBB_TEST = "OFF",
-          TBB_EXAMPLES = "OFF",
-          TBB_STRICT = "OFF",
-          TBB4PY_BUILD = "OFF",
-          BUILD_SHARED_LIBS = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

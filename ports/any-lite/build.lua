@@ -22,16 +22,7 @@ return recipe.cmake {
     cmake = {
         -- Defaults OFF; features.yaml appends -D...=ON last and
         -- cmake.lua's dedup_defines keeps the last -DNAME=VALUE.
-        defines = {
-            ANY_LITE_OPT_BUILD_TESTS = "OFF",
-            ANY_LITE_OPT_BUILD_EXAMPLES = "OFF",
-            ANY_LITE_OPT_SELECT_STD = "OFF",
-            ANY_LITE_OPT_SELECT_NONSTD = "OFF",
-            CMAKE_CXX_STANDARD = "17",
-            CMAKE_CXX_STANDARD_REQUIRED = "ON",
-            CMAKE_INSTALL_INCLUDEDIR = "include",
-            CMAKE_INSTALL_LIBDIR = "lib",
-        },
+        defines = { CMAKE_INSTALL_INCLUDEDIR = "include", CMAKE_INSTALL_LIBDIR = "lib" },
     },
     pre_build = function(ctx)
         -- Clang 23 in -std=c++98 mode does not declare std::swap via

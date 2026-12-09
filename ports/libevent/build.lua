@@ -18,11 +18,7 @@ return recipe.cmake {
         "openssl",
       },
     cmake = {
-        defines = {
-          EVENT__DISABLE_TESTS = "ON",
-          EVENT__DISABLE_BENCHMARK = "ON",
-          EVENT__DISABLE_SAMPLES = "ON",
-        },
+        defines = {},
         args = {},
     },
     exports = {

@@ -1,10 +1,18 @@
 schema: 1
 port: cjson
 
+url_template: "https://codeload.github.com/DaveGamble/cJSON/tar.gz/refs/tags/v{version}"
 # cJSON 1.7.18: JSON in ANSI C, plus its JSON Pointer / JSON Patch companion
 # library.  Upstream's CMake install rules are the package (include/cjson, the
 # libraries, lib/cmake/cJSON, libcjson*.pc) and upstream's Unity suite is the
 # verification.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "Build upstream CMake test suite"
+
 features:
   static:
     default: true
@@ -50,7 +58,7 @@ features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
     conflicts: ["tests"]
   cmake-package:
     default: true

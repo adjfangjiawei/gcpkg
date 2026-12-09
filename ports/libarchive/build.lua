@@ -19,37 +19,7 @@ return recipe.cmake {
         "zlib", "bzip2", "xz", "zstd", "lz4", "openssl", "expat", "pcre2",
     },
     cmake = {
-        defines = {
-            -- use the gcpkg-built lower-level libraries
-            ENABLE_ZLIB = "ON",
-            ENABLE_BZip2 = "ON",
-            ENABLE_LZMA = "ON",
-            ENABLE_ZSTD = "ON",
-            ENABLE_LZ4 = "ON",
-            ENABLE_OPENSSL = "ON",
-            ENABLE_EXPAT = "ON",
-            ENABLE_PCRE2POSIX = "ON",
-            -- avoid unrelated system libraries
-            ENABLE_LIBXML2 = "OFF",
-            ENABLE_PCREPOSIX = "OFF",
-            ENABLE_LIBB2 = "OFF",
-            ENABLE_NETTLE = "OFF",
-            ENABLE_MBEDTLS = "OFF",
-            ENABLE_LZO = "OFF",
-            ENABLE_CNG = "OFF",
-            ENABLE_ICONV = "OFF",
-            ENABLE_ACL = "OFF",
-            ENABLE_XATTR = "OFF",
-            -- library only, no tests / CLI tools
-            ENABLE_TEST = "OFF",
-            ENABLE_TAR = "OFF",
-            ENABLE_CPIO = "OFF",
-            ENABLE_CAT = "OFF",
-            ENABLE_UNZIP = "OFF",
-            ENABLE_WERROR = "OFF",
-            ENABLE_INSTALL = "ON",
-            BUILD_SHARED_LIBS = "OFF",
-        },
+        defines = {},
     },
     exports = {
         includes = { "@PREFIX@/include" },

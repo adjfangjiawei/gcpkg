@@ -1,12 +1,30 @@
 schema: 1
 port: tabulate
 
+url_template: "https://codeload.github.com/p-ranav/tabulate/tar.gz/refs/tags/{version}"
 # Header-only C++ table formatter.  Upstream CMakeLists.txt declares
 #   option(tabulate_BUILD_TESTS), option(SAMPLES)  and the USE_CPP17 cache var.
 # All three are exposed as features that default ON, each with an explicit
 # opt-out twin; the test suite is the real upstream one (16 programs compiled
 # twice = 32 CTest entries) and the samples are really built (and the
 # deterministic ones really run).
+options:
+  samples:
+    type: bool
+    default: false
+    define: SAMPLES
+    description: "Build Samples"
+  tabulate_build_tests:
+    type: bool
+    default: false
+    define: tabulate_BUILD_TESTS
+    description: "Build Tests"
+  use_cpp17:
+    type: bool
+    default: false
+    define: USE_CPP17
+    description: "CMake define -DUSE_CPP17"
+
 features:
   headers:
     default: true

@@ -15,9 +15,7 @@ return recipe.meson {
     },
     dependencies = { "wayland" },
     meson = {
-        options = {
-          tests = "false"
-        },
+        options = {},
         auto_features = "disabled",
     },
     exports = {

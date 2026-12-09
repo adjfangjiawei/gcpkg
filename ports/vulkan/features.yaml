@@ -1,19 +1,27 @@
 schema: 1
 port: vulkan
 
+url_template: "https://codeload.github.com/KhronosGroup/Vulkan-Loader/tar.gz/refs/tags/vulkan-sdk-{version}"
 # Khronos Vulkan-Loader; depends on vulkan-headers and the managed cmake tool port.
+options:
+  build_tests:
+    type: bool
+    default: false
+    define: BUILD_TESTS
+    description: "CMake define -DBUILD_TESTS"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

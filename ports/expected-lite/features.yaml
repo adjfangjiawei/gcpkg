@@ -1,12 +1,35 @@
 schema: 1
 port: expected-lite
 
+url_template: "https://codeload.github.com/martinmoene/expected-lite/tar.gz/refs/tags/{version}"
 # expected-lite v0.8.0 -- R20 new-standard header-only port.
 # Upstream is a real CMake project with a bundled lest test framework.
 # EVERY upstream CMake option is exposed as a feature and defaults ON;
 # the no-* twin is the explicit opt-out and conflicts with its twin.
 # select-std / select-nonstd are an either/or pair (upstream semantics),
 # so nonstd is the opt-in alternative to the default std selection.
+options:
+  expected_lite_opt_build_examples:
+    type: bool
+    default: false
+    define: EXPECTED_LITE_OPT_BUILD_EXAMPLES
+    description: "CMake define -DEXPECTED_LITE_OPT_BUILD_EXAMPLES"
+  expected_lite_opt_build_tests:
+    type: bool
+    default: false
+    define: EXPECTED_LITE_OPT_BUILD_TESTS
+    description: "CMake define -DEXPECTED_LITE_OPT_BUILD_TESTS"
+  expected_lite_opt_select_nonstd:
+    type: bool
+    default: false
+    define: EXPECTED_LITE_OPT_SELECT_NONSTD
+    description: "CMake define -DEXPECTED_LITE_OPT_SELECT_NONSTD"
+  expected_lite_opt_select_std:
+    type: bool
+    default: false
+    define: EXPECTED_LITE_OPT_SELECT_STD
+    description: "CMake define -DEXPECTED_LITE_OPT_SELECT_STD"
+
 features:
   headers:
     default: true

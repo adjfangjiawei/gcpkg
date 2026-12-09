@@ -1,9 +1,23 @@
 schema: 1
 port: url-whatwg
 
+url_template: "https://codeload.github.com/rmisev/url_whatwg/tar.gz/{version}"
 # Pinned rmisev/url_whatwg 72bcabf: the upa::url implementation used by
 # ada 2.9.2 benchmarks.  Every capability supported by this source snapshot
 # is ON; the OFF switches need extra tool ports or are unsupported upstream.
+options:
+  cxx_standard:
+    type: enum
+    default: "17"
+    values: ["11", "14", "17", "20"]
+    define: CMAKE_CXX_STANDARD
+    description: C++ standard for building url_whatwg
+  tests:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: Build url_whatwg test suite
+
 features:
   install:
     default: true
@@ -36,11 +50,9 @@ features:
   static:
     default: true
     description: "Upstream hardcodes a STATIC library target"
-    args: []
   shared:
     default: false
     description: "Shared build is not supported by this upstream snapshot"
-    args: []
   amalgamated:
     default: false
     description: "single_include amalgamation is absent from the pinned tarball"

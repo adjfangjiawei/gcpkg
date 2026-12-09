@@ -1,9 +1,18 @@
 schema: 1
 port: nv-codec-sdk
 
-# Login-walled archive. Headers (nvEncodeAPI.h, cuviddec.h, nvcuvid.h) plus driver stub libs; depends on the 'nvidia' platform port.
+options:
+  sdk_home:
+    type: string
+    default: ""
+    description: Override NVIDIA Video Codec SDK directory (overrides GCPKG_NV_CODEC_SDK_HOME)
+
 features:
-  system-sdk:
+  static:
     default: true
-    description: Use the local SDK pointed at by $GCPKG_NV_CODEC_SDK_HOME (no download, no compile)
-    args: []
+    description: External SDK linkage marker
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: External SDK shared linkage marker
+    conflicts: ["static"]

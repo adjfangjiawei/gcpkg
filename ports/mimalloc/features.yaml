@@ -1,19 +1,52 @@
 schema: 1
 port: mimalloc
 
+url_template: "https://codeload.github.com/microsoft/mimalloc/tar.gz/refs/tags/v{version}"
 # Microsoft mimalloc allocator; static library.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  mi_build_object:
+    type: bool
+    default: false
+    define: MI_BUILD_OBJECT
+    description: "CMake define -DMI_BUILD_OBJECT"
+  mi_build_shared:
+    type: bool
+    default: false
+    define: MI_BUILD_SHARED
+    description: "CMake define -DMI_BUILD_SHARED"
+  mi_build_static:
+    type: bool
+    default: true
+    define: MI_BUILD_STATIC
+    description: "CMake define -DMI_BUILD_STATIC"
+  mi_build_tests:
+    type: bool
+    default: false
+    define: MI_BUILD_TESTS
+    description: "CMake define -DMI_BUILD_TESTS"
+  mi_install_toplevel:
+    type: bool
+    default: true
+    define: MI_INSTALL_TOPLEVEL
+    description: "CMake define -DMI_INSTALL_TOPLEVEL"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

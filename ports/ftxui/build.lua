@@ -16,17 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-            BUILD_TESTING = "OFF",
-            CMAKE_BUILD_TYPE = "Release",
-            CMAKE_INSTALL_LIBDIR = "lib",
-            BUILD_SHARED_LIBS = "OFF",
-            FTXUI_BUILD_EXAMPLES = "OFF",
-            FTXUI_BUILD_DOCS = "OFF",
-            FTXUI_BUILD_TESTS = "OFF",
-            FTXUI_ENABLE_INSTALL = "ON",
-            FTXUI_QUIET = "ON",
-          },
+        defines = { CMAKE_BUILD_TYPE = "Release", CMAKE_INSTALL_LIBDIR = "lib" },
         args = {},
     },
     exports = {

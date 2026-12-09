@@ -1,6 +1,7 @@
 schema: 1
 port: indicators
 
+url_template: "https://codeload.github.com/p-ranav/indicators/tar.gz/refs/tags/{version}"
 # Header-only C++ progress bars.  Upstream CMakeLists.txt declares
 #   option(INDICATORS_BUILD_TESTS) option(INDICATORS_SAMPLES) option(INDICATORS_DEMO)
 # All three are exposed as features that default ON, each with an explicit
@@ -8,6 +9,23 @@ port: indicators
 # port really runs them; INDICATORS_BUILD_TESTS is a DEAD option at this tag (no
 # test/ directory exists), which the port forwards and records rather than
 # pretending a suite ran.
+options:
+  indicators_build_tests:
+    type: bool
+    default: false
+    define: INDICATORS_BUILD_TESTS
+    description: "Build indicators tests + enable CTest"
+  indicators_demo:
+    type: bool
+    default: false
+    define: INDICATORS_DEMO
+    description: "Build indicators demo"
+  indicators_samples:
+    type: bool
+    default: false
+    define: INDICATORS_SAMPLES
+    description: "Build indicators samples"
+
 features:
   headers:
     default: true

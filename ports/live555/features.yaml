@@ -1,19 +1,28 @@
 schema: 1
 port: live555
+url_template: "https://download.videolan.org/pub/contrib/live555/live.{version}.tar.gz"
 
-# Upstream has no install target: ./genMakefiles linux, make, then copy the per-component .a and headers into the gcpkg prefix.
-features:
-  no-tests:
+options:
+  config:
+    type: string
+    default: "linux-with-shared-libraries"
+    description: Upstream genMakefiles config profile (e.g. linux, linux-with-shared-libraries, linux-64bit, linux-no-openssl)
+  openssl:
+    type: bool
     default: false
-    description: Skip the upstream test suite
-    args: []
+    requires: ["openssl"]
+    description: Enable TLS/SRTP support with OpenSSL (when false, passes -DNO_OPENSSL=1)
+  pic:
+    type: bool
+    default: true
+    description: Build with -fPIC
+
+features:
   static:
     default: true
-    description: Build static libraries
-    args: []
+    description: Build static Live555 libraries
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
-    args: []
+    description: Build shared Live555 libraries
     conflicts: ["static"]

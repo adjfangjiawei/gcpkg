@@ -1,12 +1,25 @@
 schema: 1
 port: hana
 
+url_template: "https://github.com/boostorg/hana/archive/refs/tags/v{version}.tar.gz"
 # Boost.Hana 1.7.0.  Genuinely CMake-driven upstream: it installs the headers,
 # generates hana.pc and exports HanaConfig.cmake, and its test/ directory
 # registers one CTest program per test source plus a header-inclusion test.  The
 # port uses all of that and only repairs two release-tarball bugs (a missing
 # example/CMakeLists.txt and a hardcoded __PRETTY_FUNCTION__ prefix in
 # experimental/type_name.hpp) plus filters upstream's -Werror.
+options:
+  boost_hana_enable_concept_checks:
+    type: bool
+    default: true
+    define: BOOST_HANA_ENABLE_CONCEPT_CHECKS
+    description: "Enable concept checking in the interface methods."
+  boost_hana_enable_debug_mode:
+    type: bool
+    default: false
+    define: BOOST_HANA_ENABLE_DEBUG_MODE
+    description: "Enable Hana's debug mode."
+
 features:
   install:
     default: true
@@ -28,7 +41,7 @@ features:
   no-tests:
     default: false
     description: Opt out of the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
     conflicts: ["tests"]
   cmake-package:
     default: true

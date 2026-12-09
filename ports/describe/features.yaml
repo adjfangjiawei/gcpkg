@@ -1,10 +1,21 @@
 schema: 1
 port: describe
 
+url_template: "https://github.com/boostorg/describe/archive/refs/tags/boost-{version}.tar.gz"
 # Boost.Describe 1.92.0, source-built from the boostorg/describe release tag.
 # Header-only; upstream's CMake installs nothing outside the Boost superproject
 # and its test/CMakeLists.txt silently skips the whole suite there, so the port
 # installs the headers itself and reproduces test/Jamfile with CTest.
+options:
+  tests:
+    type: bool
+    default: false
+    description: Run upstream verification/test suite during installation
+  sanity:
+    type: bool
+    default: true
+    description: Run consumer compile/link sanity probe after installation
+
 features:
   headers:
     default: true

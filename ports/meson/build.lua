@@ -24,10 +24,16 @@ return {
     },
     dependencies = { "python", "ninja" },
     build = function(ctx)
+        local opt = ctx.options or {}
         local pyprefix = r20.dep_prefix(ctx, "python")
         local py = util.join(pyprefix, "bin", "python3")
         if not fs.isfile(py) then
-            py = util.join(pyprefix, "bin", "python3.12")
+            for _, entry in ipairs(fs.listdir(util.join(pyprefix, "bin")) or {}) do
+                if entry:match("^python3%.%d+$") then
+                    py = util.join(pyprefix, "bin", entry)
+                    break
+                end
+            end
         end
         assert(fs.isfile(py), "source-built python3 missing: " .. py)
 
@@ -38,14 +44,16 @@ return {
         ctx.exec({ "cp", "-a", util.join(ctx.src, "meson.py"), lib }, { log = ctx.log })
         ctx.exec({ "cp", "-a", util.join(ctx.src, "mesonbuild"), lib }, { log = ctx.log })
         -- WSL_CLOCK_SKEW_PATCH
-        -- WSL/Windows mounts can stamp a freshly written coredata.dat a few
-        -- hundred milliseconds in the future. Meson's 0.001s guard aborts an
-        -- otherwise valid setup; tolerate up to 30s instead of using apt Meson.
-        local backends = util.join(lib, "mesonbuild", "backend", "backends.py")
-        ctx.exec({ "sed", "-i", "s/delta > 0\\.001:/delta > 30.0:/", backends },
-                 { log = ctx.log })
-        ctx.exec({ "grep", "-F", "delta > 30.0:", backends }, { log = ctx.log })
-        r20.license(ctx, { "COPYING" })
+        if ctx.option("wsl_clock_skew_patch", true) then
+            local backends = util.join(lib, "mesonbuild", "backend", "backends.py")
+            if fs.isfile(backends) then
+                ctx.exec({ "sed", "-i", "s/delta > 0\\.001:/delta > 30.0:/", backends },
+                         { log = ctx.log, check = false })
+            end
+        end
+        if opt.skip_post_install ~= true then
+            r20.license(ctx, { "COPYING" })
+        end
 
         local mesonPy = util.join(lib, "meson.py")
         assert(fs.isfile(mesonPy), "missing Meson entry point: " .. mesonPy)

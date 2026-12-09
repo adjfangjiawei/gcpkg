@@ -24,10 +24,7 @@ return recipe.cmake {
         "bzip2",
       },
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          BUILD_TESTS = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

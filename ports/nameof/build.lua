@@ -63,21 +63,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-            NAMEOF_OPT_INSTALL = "OFF",
-            NAMEOF_OPT_BUILD_TESTS = "OFF",
-            -- Not a switch we can honour: the tarball has no
-            -- example/CMakeLists.txt.  Handled by the `examples` feature below.
-            NAMEOF_OPT_BUILD_EXAMPLES = "OFF",
-            CMAKE_INSTALL_INCLUDEDIR = "include",
-            CMAKE_INSTALL_LIBDIR = "lib",
-            -- gcpkg's no-probe toolchain does not let target_compile_features()
-            -- alone drive the language level, and upstream's doctest object
-            -- library relies on exactly that, so state the project-wide
-            -- default explicitly (upstream declares INTERFACE cxx_std_17).
-            CMAKE_CXX_STANDARD = "17",
-            CMAKE_CXX_STANDARD_REQUIRED = "ON",
-        },
+        defines = { CMAKE_INSTALL_INCLUDEDIR = "include", CMAKE_INSTALL_LIBDIR = "lib" },
     },
     post_install = function(ctx)
         local on = ctx.features.enabled

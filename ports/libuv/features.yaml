@@ -1,20 +1,28 @@
 schema: 1
 port: libuv
 
+url_template: "https://codeload.github.com/libuv/libuv/tar.gz/refs/tags/v{version}"
 # Cross-platform async I/O; CMake build.
 # Feature switches for this port.
+options:
+  libuv_build_tests:
+    type: bool
+    default: false
+    define: LIBUV_BUILD_TESTS
+    description: "CMake define -DLIBUV_BUILD_TESTS"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

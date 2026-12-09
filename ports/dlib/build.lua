@@ -16,32 +16,32 @@ return recipe.cmake {
     cmake = {
         generator = "Ninja",
         defines = function(ctx)
-            local jpeg = r20.lib_file(ctx, "libjpeg-turbo", "jpeg")
-            local png = r20.lib_file(ctx, "libpng", "png16")
-            local z = r20.lib_file(ctx, "zlib", "z")
-            return {
-                CMAKE_BUILD_TYPE = "Release",
+            local d = {
                 CMAKE_INSTALL_LIBDIR = "lib",
                 CMAKE_PREFIX_PATH = r20.cmake_prefix(ctx),
-                BUILD_SHARED_LIBS = "OFF", BUILD_TESTING = "OFF",
                 CMAKE_POSITION_INDEPENDENT_CODE = "ON",
-                JPEG_LIBRARY = jpeg, JPEG_LIBRARIES = jpeg,
-                JPEG_INCLUDE_DIR = r20.dep_include(ctx, "libjpeg-turbo"),
-                PNG_LIBRARY = png, PNG_LIBRARIES = png .. ";" .. z,
-                PNG_INCLUDE_DIR = r20.dep_include(ctx, "libpng"),
-                PNG_INCLUDE_DIRS = r20.dep_include(ctx, "libpng"),
-                ZLIB_LIBRARY = z, ZLIB_LIBRARIES = z,
-                ZLIB_INCLUDE_DIR = r20.dep_include(ctx, "zlib"),
-                DLIB_ISO_CPP_ONLY = "OFF", DLIB_NO_GUI_SUPPORT = "ON",
-                DLIB_ENABLE_STACK_TRACE = "OFF", DLIB_ENABLE_ASSERTS = "OFF",
-                DLIB_JPEG_SUPPORT = "ON", DLIB_PNG_SUPPORT = "ON",
-                DLIB_GIF_SUPPORT = "OFF", DLIB_WEBP_SUPPORT = "OFF",
-                DLIB_JXL_SUPPORT = "OFF", DLIB_LINK_WITH_SQLITE3 = "OFF",
-                DLIB_USE_BLAS = "OFF", DLIB_USE_LAPACK = "OFF",
-                DLIB_USE_CUDA = "OFF", DLIB_USE_MKL_SEQUENTIAL = "OFF",
-                DLIB_USE_MKL_WITH_TBB = "OFF", DLIB_USE_MKL_FFT = "OFF", DLIB_USE_MKL_FFT = "OFF",
-                DLIB_USE_FFMPEG = "OFF",
             }
+            if ctx.dep("libjpeg-turbo") then
+                local jpeg = r20.lib_file(ctx, "libjpeg-turbo", "jpeg")
+                d.JPEG_LIBRARY = jpeg
+                d.JPEG_LIBRARIES = jpeg
+                d.JPEG_INCLUDE_DIR = r20.dep_include(ctx, "libjpeg-turbo")
+            end
+            if ctx.dep("libpng") then
+                local png = r20.lib_file(ctx, "libpng", "png16")
+                local z = ctx.dep("zlib") and r20.lib_file(ctx, "zlib", "z") or nil
+                d.PNG_LIBRARY = png
+                d.PNG_LIBRARIES = z and (png .. ";" .. z) or png
+                d.PNG_INCLUDE_DIR = r20.dep_include(ctx, "libpng")
+                d.PNG_INCLUDE_DIRS = r20.dep_include(ctx, "libpng")
+            end
+            if ctx.dep("zlib") then
+                local z = r20.lib_file(ctx, "zlib", "z")
+                d.ZLIB_LIBRARY = z
+                d.ZLIB_LIBRARIES = z
+                d.ZLIB_INCLUDE_DIR = r20.dep_include(ctx, "zlib")
+            end
+            return d
         end,
         args = {},
     },

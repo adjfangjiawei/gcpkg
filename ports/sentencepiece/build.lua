@@ -16,15 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          SPM_BUILD_TEST = "OFF",
-          SPM_ENABLE_SHARED = "OFF",
-          SPM_ENABLE_TCMALLOC = "OFF",
-          SPM_PROTOBUF_PROVIDER = "internal",
-          SPM_ABSL_PROVIDER = "internal",
-          SPM_ENABLE_NFKC_COMPILE = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

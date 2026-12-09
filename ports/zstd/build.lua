@@ -25,19 +25,7 @@ return recipe.cmake {
     dependencies = {},
     cmake = {
         source = "build/cmake",
-        defines = {
-            CMAKE_BUILD_TYPE = "Release",
-            -- Explicit platform facts for zstd's find_package(Threads REQUIRED)
-            -- under the framework's absolute-no-probe injection. The framework
-            -- already supplies CMAKE_HAVE_LIBC_PTHREAD / Threads::Threads /
-            -- CMAKE_THREAD_LIBS_INIT=-pthread; zstd additionally branches on
-            -- CMAKE_USE_PTHREADS_INIT, so we state the SAME real Linux fact
-            -- under that variable name. No probe is run and nothing is faked:
-            -- pthreads are provided by libc on this platform.
-            CMAKE_HAVE_LIBC_PTHREAD = "1",
-            CMAKE_USE_PTHREADS_INIT = "1",
-            CMAKE_THREAD_LIBS_INIT = "-pthread",
-        },
+        defines = { CMAKE_BUILD_TYPE = "Release", CMAKE_HAVE_LIBC_PTHREAD = "1", CMAKE_THREAD_LIBS_INIT = "-pthread", CMAKE_USE_PTHREADS_INIT = "1" },
     },
     exports = {
         includes = { "@PREFIX@/include" },

@@ -1,20 +1,43 @@
 schema: 1
 port: libssh
 
+url_template: "https://codeload.github.com/libssh/libssh-mirror/tar.gz/refs/tags/libssh-{version}"
 # SSH2 on the existing openssl + zlib ports.
 # Feature switches for this port.
+options:
+  client_testing:
+    type: bool
+    default: false
+    define: CLIENT_TESTING
+    description: "CMake define -DCLIENT_TESTING"
+  unit_testing:
+    type: bool
+    default: false
+    define: UNIT_TESTING
+    description: "CMake define -DUNIT_TESTING"
+  with_examples:
+    type: bool
+    default: false
+    define: WITH_EXAMPLES
+    description: "CMake define -DWITH_EXAMPLES"
+  with_gssapi:
+    type: bool
+    default: false
+    define: WITH_GSSAPI
+    description: "CMake define -DWITH_GSSAPI"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

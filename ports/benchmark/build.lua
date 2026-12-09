@@ -45,7 +45,6 @@ local function make_defines(ctx, shared, assembly)
     local prefixes = { ctx.prefix }
     if gtest_prefix ~= "" then prefixes[#prefixes + 1] = gtest_prefix end
     local d = {
-        CMAKE_BUILD_TYPE = "Release",
         CMAKE_CXX_STANDARD = "17",
         CMAKE_INSTALL_LIBDIR = "lib",
         CMAKE_INSTALL_INCLUDEDIR = "include",
@@ -56,26 +55,11 @@ local function make_defines(ctx, shared, assembly)
         BUILD_TESTING = on["tests"] and "ON" or "OFF",
         BENCHMARK_ENABLE_TESTING = on["tests"] and "ON" or "OFF",
         BENCHMARK_ENABLE_GTEST_TESTS = on["gtest-tests"] and "ON" or "OFF",
-        BENCHMARK_USE_BUNDLED_GTEST = "OFF",
-        BENCHMARK_DOWNLOAD_DEPENDENCIES = "OFF",
         BENCHMARK_ENABLE_INSTALL = on["library"] and "ON" or "OFF",
         BENCHMARK_INSTALL_DOCS = on["docs"] and "ON" or "OFF",
-        BENCHMARK_ENABLE_DOXYGEN = "OFF",
         BENCHMARK_ENABLE_EXCEPTIONS = on["exceptions"] and "ON" or "OFF",
-        BENCHMARK_ENABLE_LTO = "OFF",
-        BENCHMARK_USE_LIBCXX = "OFF",
-        BENCHMARK_ENABLE_WERROR = "OFF",
-        BENCHMARK_FORCE_WERROR = "OFF",
-        BENCHMARK_ENABLE_LIBPFM = "OFF",
         BENCHMARK_ENABLE_ASSEMBLY_TESTS = assembly and "ON" or "OFF",
-        CXXFEATURECHECK_DEBUG = "OFF",
         THREADS_PREFER_PTHREAD_FLAG = on["threads"] and "ON" or "OFF",
-        -- Known gap in the single platform probe: these three are C++-library
-        -- capability questions (std::regex, steady_clock, pthread_setaffinity)
-        -- that only a C++ probe TU could answer, and upstream FATAL_ERRORs
-        -- without them (no regex backend at all).  They are the truth for the
-        -- compiler gcpkg selected; tracked in STATUS.md as the next probe
-        -- extension, not as a permanent port declaration.
         HAVE_STD_REGEX = "TRUE",
         HAVE_STEADY_CLOCK = "TRUE",
         HAVE_PTHREAD_AFFINITY = "TRUE",
@@ -613,7 +597,7 @@ int main(int argc, char **argv) {
 cmake_minimum_required(VERSION 3.13)
 project(gcpkg_benchmark_config_consumer LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
-find_package(benchmark 1.9.1 CONFIG REQUIRED)
+find_package(benchmark CONFIG REQUIRED)
 add_executable(consumer main.cpp)
 target_compile_definitions(consumer PRIVATE CONSUMER_KIND=CONFIG GCPKG_BENCHMARK_VERSION=1.9.1)
 target_link_libraries(consumer PRIVATE benchmark::benchmark_main benchmark::benchmark)

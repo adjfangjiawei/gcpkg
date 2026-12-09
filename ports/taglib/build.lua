@@ -19,7 +19,9 @@ return recipe.cmake {
         local cache = util.join(o.dir, ".cache")
         fs.mkdirs(cache)
         local main = util.join(cache, "taglib.tar.gz")
-        net.download(MAIN.url, main, MAIN.sha256, { log = o.log })
+        local mainUrl = (type(o.source) == "table" and o.source.url) or MAIN.url
+        local mainSha = (mainUrl == MAIN.url) and MAIN.sha256 or (type(o.source) == "table" and o.source.sha256 or nil)
+        net.download(mainUrl, main, mainSha, { log = o.log })
         net.extract(main, o.dir, 1, { log = o.log })
         -- GitHub release archives ship an empty 3rdparty/utfcpp submodule.
         -- Fill it with the exact pinned submodule commit, not a moving branch.
@@ -33,13 +35,7 @@ return recipe.cmake {
         defines = function(ctx)
             local d = ctx.dep("zlib")
             local t = {
-              BUILD_TESTING = "OFF",
-              CMAKE_BUILD_TYPE = "Release",
-              CMAKE_INSTALL_LIBDIR = "lib",
-              BUILD_SHARED_LIBS = "OFF",
-              BUILD_EXAMPLES = "OFF",
-              BUILD_BINDINGS = "OFF",
-              WITH_ZLIB = "OFF",
+                CMAKE_INSTALL_LIBDIR = "lib",
             }
             if d and d.prefix then t.ZLIB_ROOT = d.prefix end
             return t

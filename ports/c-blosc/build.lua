@@ -16,15 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          BUILD_TESTS = "OFF",
-          BUILD_BENCHMARKS = "OFF",
-          BUILD_SHARED = "OFF",
-          BUILD_STATIC = "ON",
-          PREFER_EXTERNAL_LZ4 = "OFF",
-          PREFER_EXTERNAL_ZLIB = "OFF",
-          PREFER_EXTERNAL_ZSTD = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

@@ -29,18 +29,9 @@ return recipe.cmake {
     cmake = {
         defines = function(ctx)
             local d = {
-                BUILD_SHARED_LIBS = "OFF",
-                URIPARSER_BUILD_CHAR = "ON",
-                URIPARSER_BUILD_WCHAR_T = "ON",
-                URIPARSER_BUILD_TOOLS = "ON",
-                URIPARSER_BUILD_TESTS = "OFF", -- feature gate appends =ON
-                URIPARSER_BUILD_DOCS = "OFF",  -- Doxygen tool port pending
-                URIPARSER_ENABLE_INSTALL = "ON",
-                URIPARSER_WARNINGS_AS_ERRORS = "OFF",
                 CMAKE_FIND_PACKAGE_PREFER_CONFIG = "ON",
                 CMAKE_INSTALL_INCLUDEDIR = "include",
                 CMAKE_INSTALL_LIBDIR = "lib",
-                CMAKE_BUILD_TYPE = "Release",
             }
             local gtest = ctx.dep("googletest")
             if gtest then

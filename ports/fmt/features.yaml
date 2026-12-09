@@ -1,6 +1,7 @@
 schema: 1
 port: fmt
 
+url_template: "https://codeload.github.com/fmtlib/fmt/tar.gz/refs/tags/{version}"
 # R20 new-standard re-audit of Ada's old fmt dependency.  The previous draft
 # had `no-tests` default ON, static-only, FMT_TEST=OFF, FMT_DOC=OFF and a
 # single BUILD_SHARED_LIBS=OFF pass.  This port exposes positive capabilities
@@ -24,6 +25,13 @@ port: fmt
 # explicit OFF boundaries: fuzzing engine, C++20 modules, CUDA toolkit,
 # -Werror and SYSTEM-header marking are toolchain/engine modes outside this
 # source-port audit.  They are not default-ON negative features.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "Build upstream CMake test suite"
+
 features:
   library:
     default: true
@@ -69,7 +77,7 @@ features:
   no-tests:
     default: false
     description: Opt out of the upstream ctest suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
     conflicts: ["tests", "pedantic"]
   pedantic:
     default: true

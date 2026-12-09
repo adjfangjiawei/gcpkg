@@ -1,20 +1,215 @@
 schema: 1
 port: harfbuzz
 
+url_template: "https://codeload.github.com/harfbuzz/harfbuzz/tar.gz/refs/tags/{version}"
 # Text shaping engine; static Meson build on source-built freetype + glib, no system utilities.
 # Feature switches for this port.
+options:
+  benchmark:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "benchmark"
+    description: "Enable benchmark tests"
+  cairo:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "cairo"
+    description: "Use Cairo graphics library"
+  chafa:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "chafa"
+    description: "Use Chafa terminal graphics library"
+  coretext:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "coretext"
+    description: "Enable CoreText shaper and font backend on Apple platforms"
+  default_library:
+    type: enum
+    default: "static"
+    values: ["static", "shared", "both"]
+    meson: "default_library"
+    description: "Build static, shared, or both libraries (-Ddefault_library)"
+  directwrite:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "directwrite"
+    description: "Enable DirectWrite shaper and font backend on Windows"
+  doc_tests:
+    type: bool
+    default: false
+    meson: "doc_tests"
+    description: "Run gtkdoc-check tests"
+  docs:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "docs"
+    description: "Generate documentation with gtk-doc"
+  experimental_api:
+    type: bool
+    default: false
+    meson: "experimental_api"
+    description: "Enable experimental APIs"
+  fontations:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "fontations"
+    description: "Enable fontations font backend"
+  freetype:
+    type: enum
+    default: "enabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "freetype"
+    description: "Enable freetype font backend"
+  gdi:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "gdi"
+    description: "Enable GDI helpers and Uniscribe shaper backend on Windows"
+  glib:
+    type: enum
+    default: "enabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "glib"
+    description: "Enable GLib unicode functions"
+  gobject:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "gobject"
+    description: "Enable GObject bindings"
+  gpu:
+    type: enum
+    default: "enabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "gpu"
+    description: "Enable HarfBuzz GPU rasterization library"
+  gpu_demo:
+    type: enum
+    default: "auto"
+    values: ["enabled", "disabled", "auto"]
+    meson: "gpu_demo"
+    description: "Build hb-gpu demo tool (needs GLEW, GLFW, GL)"
+  graphite:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "graphite"
+    description: "Deprecated use graphite2 option instead"
+  graphite2:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "graphite2"
+    description: "Enable Graphite2 complementary shaper"
+  harfrust:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "harfrust"
+    description: "Enable HarfRust shaper backend"
+  icu:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "icu"
+    description: "Enable ICU library unicode functions"
+  icu_builtin:
+    type: bool
+    default: false
+    meson: "icu_builtin"
+    description: "Do not use ICU library unicode functions; use built-in tables"
+  introspection:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "introspection"
+    description: "Generate gobject-introspection bindings (.gir/.typelib files)"
+  kbts:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "kbts"
+    description: "Enable kb_text_shape backend"
+  png:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "png"
+    description: "Use PNG library"
+  ragel_subproject:
+    type: bool
+    default: false
+    meson: "ragel_subproject"
+    description: "Build Ragel subproject if no suitable version is found"
+  raster:
+    type: enum
+    default: "enabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "raster"
+    description: "Enable HarfBuzz glyph rasterization library"
+  subset:
+    type: enum
+    default: "enabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "subset"
+    description: "Enable HarfBuzz font subsetting and instancing library"
+  tests:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "tests"
+    description: "Enable or disable unit tests"
+  utilities:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "utilities"
+    description: "Build harfbuzz utils"
+  vector:
+    type: enum
+    default: "enabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "vector"
+    description: "Enable HarfBuzz glyph vector drawing library"
+  wasm:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "wasm"
+    description: "Enable WebAssembly shaper backend (experimental)"
+  with_libstdcxx:
+    type: bool
+    default: false
+    meson: "with_libstdcxx"
+    description: "Allow linking with libstdc++"
+  zlib:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "zlib"
+    description: "Use zlib library"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-Ddefault_library=static"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-Ddefault_library=shared"]
     conflicts: ["static"]

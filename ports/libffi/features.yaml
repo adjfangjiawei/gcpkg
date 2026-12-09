@@ -1,9 +1,47 @@
 schema: 1
 port: libffi
 
+url_template: "https://github.com/libffi/libffi/releases/download/v{version}/libffi-{version}.tar.gz"
 # Feature switches are DATA: they inject build flags without
 # editing build.lua, and are resolved from defaults + project
 # gcpkg.yaml + --feature CLI overrides.
+options:
+  builddir:
+    type: string
+    default: "no"
+    flag: "--enable-builddir={value}"
+    description: "Configure option --enable-builddir=<value>"
+  debug:
+    type: bool
+    default: false
+    enable: "debug"
+    description: "Enable debugging checks"
+  docs:
+    type: bool
+    default: false
+    enable: "docs"
+    description: "Build libffi info documentation"
+  exec_static_tramp:
+    type: bool
+    default: true
+    enable: "exec-static-tramp"
+    description: "Enable static executable trampolines"
+  multi_os_directory:
+    type: bool
+    default: false
+    enable: "multi-os-directory"
+    description: "Install into multilib lib64/lib32 subdirs"
+  raw_api:
+    type: bool
+    default: true
+    enable: "raw-api"
+    description: "Include raw FFI API"
+  structs:
+    type: bool
+    default: true
+    enable: "structs"
+    description: "Include struct passing support"
+
 features:
   static:
     default: true

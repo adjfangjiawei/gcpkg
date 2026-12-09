@@ -1,6 +1,7 @@
 schema: 1
 port: cxxopts
 
+url_template: "https://codeload.github.com/jarro2783/cxxopts/tar.gz/refs/tags/v{version}"
 # R20 new-standard re-audit of Ada's old cxxopts dependency.  The previous
 # draft had `no-tests` default ON, fake header-only `static` ON / `shared` OFF
 # switches, BUILD_TESTING=OFF, CXXOPTS_BUILD_EXAMPLES/TESTS=OFF and no source
@@ -24,6 +25,13 @@ port: cxxopts
 # FuzzedDataProvider requires C++17 and the full ctest suite is a C++17 audit.
 # There is no default-ON negative feature, no `ctest -E`, no test-number
 # blacklist and no hand-written CMake CONFIG.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "Build upstream CMake test suite"
+
 features:
   header:
     default: true

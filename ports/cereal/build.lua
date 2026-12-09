@@ -16,19 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          CMAKE_BUILD_TYPE = "Release",
-          CMAKE_INSTALL_LIBDIR = "lib",
-          BUILD_SHARED_LIBS = "OFF",
-          JUST_INSTALL_CEREAL = "ON",
-          CEREAL_INSTALL = "ON",
-          BUILD_TESTS = "OFF",
-          BUILD_DOC = "OFF",
-          BUILD_SANDBOX = "OFF",
-          SKIP_PERFORMANCE_COMPARISON = "ON",
-          WITH_WERROR = "OFF",
-        },
+        defines = { CMAKE_BUILD_TYPE = "Release", CMAKE_INSTALL_LIBDIR = "lib" },
         args = {},
     },
     exports = {

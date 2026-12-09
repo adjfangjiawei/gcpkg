@@ -303,23 +303,7 @@ return recipe.cmake {
         patch_warning_flags(ctx)
     end,
     cmake = {
-        defines = function(ctx)
-            local on = ctx.features.enabled
-            return {
-                BUILD_TESTING = "OFF",
-                RAPIDJSON_BUILD_TESTS = "OFF",
-                RAPIDJSON_BUILD_DOC = "OFF",
-                -- examples are not built: example/CMakeLists.txt pins its own
-                -- `-Werror -Weverything` chain (2016 code == not warning-clean on
-                -- clang 23); upstream installs the example SOURCES regardless
-                RAPIDJSON_BUILD_EXAMPLES = "OFF",
-                RAPIDJSON_BUILD_THIRDPARTY_GTEST = "OFF",
-                RAPIDJSON_BUILD_CXX11 = "ON",
-                RAPIDJSON_BUILD_ASAN = "OFF",
-                RAPIDJSON_BUILD_UBSAN = "OFF",
-                CMAKE_BUILD_TYPE = "Release",
-            }
-        end,
+        defines = {},
     },
     exports = {
         includes = { "@PREFIX@/include" },

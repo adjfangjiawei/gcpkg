@@ -1,20 +1,160 @@
 schema: 1
 port: glib
 
+url_template: "https://download.gnome.org/sources/glib/{major_minor}/glib-{version}.tar.xz"
 # GLib 2.90.1 upgraded in place; static Meson build on source-built libffi/zlib/pcre2
 # License files are installed under share/doc/glib.
+options:
+  bsymbolic_functions:
+    type: bool
+    default: false
+    meson: "bsymbolic_functions"
+    description: "link with -Bsymbolic-functions if supported"
+  default_library:
+    type: enum
+    default: "static"
+    values: ["static", "shared", "both"]
+    meson: "default_library"
+    description: "Build static, shared, or both libraries (-Ddefault_library)"
+  documentation:
+    type: bool
+    default: false
+    meson: "documentation"
+    description: "Build API reference and tools documentation"
+  dtrace:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "dtrace"
+    description: "include tracing support for dtrace"
+  file_monitor_backend:
+    type: enum
+    default: "auto"
+    values: ["enabled", "disabled", "auto"]
+    meson: "file_monitor_backend"
+    description: "The name of the system API to use as a GFileMonitor backend"
+  force_posix_threads:
+    type: bool
+    default: false
+    meson: "force_posix_threads"
+    description: "Also use posix threads in case the platform defaults to another implementation (on Windows for example)"
+  glib_assert:
+    type: bool
+    default: true
+    meson: "glib_assert"
+    description: "Enable GLib assertion (see docs/macros.md)"
+  glib_checks:
+    type: bool
+    default: true
+    meson: "glib_checks"
+    description: "Enable GLib checks such as API guards (see docs/macros.md)"
+  glib_debug:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "glib_debug"
+    description: "Enable GLib debug infrastructure (distros typically want this disabled in production; see docs/macros.md)"
+  gtk_doc:
+    type: bool
+    default: false
+    meson: "gtk_doc"
+    description: "use gtk-doc to build documentation"
+  installed_tests:
+    type: bool
+    default: false
+    meson: "installed_tests"
+    description: "enable installed tests"
+  introspection:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "introspection"
+    description: "Enable generating introspection data (requires gobject-introspection)"
+  libelf:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "libelf"
+    description: "Enable support for listing and extracting from ELF resource files with gresource tool"
+  libmount:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "libmount"
+    description: "build with libmount support"
+  man:
+    type: bool
+    default: false
+    meson: "man"
+    description: "generate man pages (requires xsltproc)"
+  man_pages:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "man-pages"
+    description: "generate man pages (requires rst2man)"
+  multiarch:
+    type: bool
+    default: false
+    meson: "multiarch"
+    description: "Install some helper executables in per-architecture locations"
+  nls:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "nls"
+    description: "Enable native language support (translations)"
+  oss_fuzz:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "oss_fuzz"
+    description: "Indicate oss-fuzz build environment"
+  selinux:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "selinux"
+    description: "build with selinux support"
+  sysprof:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "sysprof"
+    description: "include tracing support for sysprof"
+  systemtap:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "systemtap"
+    description: "include tracing support for systemtap"
+  tests:
+    type: bool
+    default: false
+    meson: "tests"
+    description: "build tests"
+  werror:
+    type: bool
+    default: false
+    meson: "werror"
+    description: "Meson option -Dwerror"
+  xattr:
+    type: bool
+    default: false
+    meson: "xattr"
+    description: "build with xattr support"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-Ddefault_library=static"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-Ddefault_library=shared"]
     conflicts: ["static"]

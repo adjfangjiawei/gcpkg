@@ -1,12 +1,23 @@
 schema: 1
 port: boost-url
 
+url_template: "https://codeload.github.com/boostorg/url/tar.gz/refs/tags/boost-{version}"
 # boostorg/url @ boost-1.81.0.  Ada's comparison flags and the CPM boost_url
 # shim stay OFF.  The static library and official Boost::url target come from
 # the source-built B2 `boost` port (no local hand-written CONFIG).  Upstream
 # tests and all six examples are built with the official CMake files; finicky,
 # route and the WPT example are executed.  The WPT main is an upstream example
 # (disabled in upstream test/CMakeLists.txt), not a registered ctest.
+options:
+  tests:
+    type: bool
+    default: false
+    description: Run upstream verification/test suite during installation
+  sanity:
+    type: bool
+    default: true
+    description: Run consumer compile/link sanity probe after installation
+
 features:
   headers:
     default: true

@@ -1,22 +1,70 @@
 schema: 1
 port: portaudio
 
+url_template: "https://codeload.github.com/PortAudio/portaudio/tar.gz/refs/tags/v{version}"
 # Portable audio I/O; `alsa` feature pulls the alsa-lib port.
 # Feature switches for this port.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  pa_build_examples:
+    type: bool
+    default: false
+    define: PA_BUILD_EXAMPLES
+    description: "CMake define -DPA_BUILD_EXAMPLES"
+  pa_build_shared:
+    type: bool
+    default: false
+    define: PA_BUILD_SHARED
+    description: "CMake define -DPA_BUILD_SHARED"
+  pa_build_static:
+    type: bool
+    default: true
+    define: PA_BUILD_STATIC
+    description: "CMake define -DPA_BUILD_STATIC"
+  pa_build_tests:
+    type: bool
+    default: false
+    define: PA_BUILD_TESTS
+    description: "CMake define -DPA_BUILD_TESTS"
+  pa_enable_debug_output:
+    type: bool
+    default: false
+    define: PA_ENABLE_DEBUG_OUTPUT
+    description: "CMake define -DPA_ENABLE_DEBUG_OUTPUT"
+  pa_libname_add_suffix:
+    type: bool
+    default: false
+    define: PA_LIBNAME_ADD_SUFFIX
+    description: "CMake define -DPA_LIBNAME_ADD_SUFFIX"
+  pa_use_alsa:
+    type: bool
+    default: false
+    define: PA_USE_ALSA
+    description: "CMake define -DPA_USE_ALSA"
+  pa_use_jack:
+    type: bool
+    default: false
+    define: PA_USE_JACK
+    description: "CMake define -DPA_USE_JACK"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
   alsa:
     default: true

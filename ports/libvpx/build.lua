@@ -18,22 +18,42 @@ return {
         "nasm",
       },
     build = function(ctx)
+        local util = require("gcpkg.util")
+        local optionsMod = require("gcpkg.options")
+        local opt = ctx.options or {}
+        local linkage = ctx.linkage and ctx.linkage() or "static"
+        local bt = ctx.build_type and ctx.build_type() or nil
         local j = tostring(ctx.jobs or 4)
-        ctx.exec({ "./configure", "--prefix=" .. ctx.prefix,
-                   -- The nasm TOOL PORT is on PATH via exports.binaries;
-                   -- x86_64-linux-gcc + --as=nasm enables the SIMD paths.
-                   "--target=x86_64-linux-gcc", "--as=nasm",
-                   "--disable-examples", "--disable-tools", "--disable-docs",
-                   "--disable-unit-tests", "--enable-static", "--disable-shared" },
-                 { cwd = ctx.src, log = ctx.log })
-        ctx.exec({ "make", "-j" .. j }, { cwd = ctx.src, log = ctx.log })
-        ctx.exec({ "make", "install" }, { cwd = ctx.src, log = ctx.log })
+        local baseFlags = {
+            "--prefix=" .. ctx.prefix,
+            "--target=" .. tostring(ctx.option("target", "x86_64-linux-gcc")),
+            "--as=" .. tostring(ctx.option("as", "nasm")),
+            "--enable-pic",
+        }
+        if linkage == "shared" then
+            baseFlags[#baseFlags + 1] = "--enable-shared"
+            baseFlags[#baseFlags + 1] = "--disable-static"
+        elseif linkage == "both" then
+            baseFlags[#baseFlags + 1] = "--enable-shared"
+            baseFlags[#baseFlags + 1] = "--enable-static"
+        else
+            baseFlags[#baseFlags + 1] = "--enable-static"
+            baseFlags[#baseFlags + 1] = "--disable-shared"
+        end
+        if bt and tostring(bt):lower() == "debug" then
+            baseFlags[#baseFlags + 1] = "--enable-debug"
+        end
+        local cfg = util.concat({ "./configure" }, optionsMod.dedup_configure_args(ctx.all_args(baseFlags)))
+        ctx.exec(cfg, { cwd = ctx.src, log = ctx.log })
+        local vars = util.merge((ctx.manifest_options or {}).vars or {}, opt.vars or {})
+        local makeVars = {}
+        for _, k in ipairs(util.keys(vars)) do makeVars[#makeVars + 1] = k .. "=" .. tostring(vars[k]) end
+        ctx.exec(util.concat({ "make", "-j" .. j }, makeVars, opt.targets or {}), { cwd = ctx.src, log = ctx.log })
+        ctx.exec(util.concat({ "make", opt.install_target or "install" }, makeVars), { cwd = ctx.src, log = ctx.log })
         return {
             includes = { ctx.prefix .. "/include" },
             libdirs  = { ctx.prefix .. "/lib" },
-            libs     = {
-            "vpx",
-          },
+            libs     = { "vpx" },
             binaries = {},
         }
     end,

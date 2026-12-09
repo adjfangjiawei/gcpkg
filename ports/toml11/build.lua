@@ -16,14 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          TOML11_BUILD_TESTS = "OFF",
-          TOML11_BUILD_TOML_TESTS = "OFF",
-          TOML11_BUILD_EXAMPLES = "OFF",
-          TOML11_INSTALL = "ON",
-          TOML11_PRECOMPILE = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

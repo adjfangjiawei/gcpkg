@@ -1,6 +1,7 @@
 schema: 1
 port: curl
 
+url_template: "https://curl.se/download/curl-{version}.tar.gz"
 # R20 new-standard re-audit, final port of the curl L0/L1 source chain.
 # Old draft: six negative/partial features ON (no-tests, static, http2, ares,
 # ssh, compression), shared OFF, static/shared conflict; build.lua hardcoded
@@ -20,6 +21,343 @@ port: curl
 # CURL_CA_PATH are explicitly 'none' and OpenSSL config auto-load is disabled;
 # no /etc/ssl host search is performed at configure time. This is not the
 # 346-port final audit and Ada/CPM comparison switches stay OFF.
+options:
+  apxs:
+    type: string
+    default: ""
+    define: APXS
+    description: "CMake define -DAPXS"
+  build_curl_exe:
+    type: bool
+    default: true
+    define: BUILD_CURL_EXE
+    description: "Build curl command-line tool"
+  build_static_curl:
+    type: bool
+    default: false
+    define: BUILD_STATIC_CURL
+    description: "CMake define -DBUILD_STATIC_CURL"
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "Build curl test suite"
+  caddy:
+    type: string
+    default: ""
+    define: CADDY
+    description: "CMake define -DCADDY"
+  cares_cflags:
+    type: string
+    default: "-I"
+    define: CARES_CFLAGS
+    description: "CMake define -DCARES_CFLAGS"
+  clang_tidy:
+    type: string
+    default: ""
+    define: CLANG_TIDY
+    description: "CMake define -DCLANG_TIDY"
+  cmake_disable_find_package_gss:
+    type: bool
+    default: true
+    define: CMAKE_DISABLE_FIND_PACKAGE_GSS
+    description: "CMake define -DCMAKE_DISABLE_FIND_PACKAGE_GSS"
+  cmake_disable_find_package_ldap:
+    type: bool
+    default: true
+    define: CMAKE_DISABLE_FIND_PACKAGE_LDAP
+    description: "CMake define -DCMAKE_DISABLE_FIND_PACKAGE_LDAP"
+  cmake_disable_find_package_msh3:
+    type: bool
+    default: true
+    define: CMAKE_DISABLE_FIND_PACKAGE_MSH3
+    description: "CMake define -DCMAKE_DISABLE_FIND_PACKAGE_MSH3"
+  cmake_disable_find_package_nghttp3:
+    type: bool
+    default: true
+    define: CMAKE_DISABLE_FIND_PACKAGE_NGHTTP3
+    description: "CMake define -DCMAKE_DISABLE_FIND_PACKAGE_NGHTTP3"
+  cmake_disable_find_package_ngtcp2:
+    type: bool
+    default: true
+    define: CMAKE_DISABLE_FIND_PACKAGE_NGTCP2
+    description: "CMake define -DCMAKE_DISABLE_FIND_PACKAGE_NGTCP2"
+  curl_brotli:
+    type: bool
+    default: true
+    define: CURL_BROTLI
+    description: "Enable Brotli content encoding"
+  curl_ca_bundle:
+    type: string
+    default: "none"
+    define: CURL_CA_BUNDLE
+    description: "CMake define -DCURL_CA_BUNDLE"
+  curl_ca_embed:
+    type: string
+    default: ""
+    define: CURL_CA_EMBED
+    description: "CMake define -DCURL_CA_EMBED"
+  curl_ca_fallback:
+    type: bool
+    default: false
+    define: CURL_CA_FALLBACK
+    description: "CMake define -DCURL_CA_FALLBACK"
+  curl_clang_tidy:
+    type: bool
+    default: false
+    define: CURL_CLANG_TIDY
+    description: "CMake define -DCURL_CLANG_TIDY"
+  curl_disable_install:
+    type: bool
+    default: false
+    define: CURL_DISABLE_INSTALL
+    description: "CMake define -DCURL_DISABLE_INSTALL"
+  curl_disable_ldap:
+    type: bool
+    default: true
+    define: CURL_DISABLE_LDAP
+    description: "CMake define -DCURL_DISABLE_LDAP"
+  curl_disable_ldaps:
+    type: bool
+    default: true
+    define: CURL_DISABLE_LDAPS
+    description: "CMake define -DCURL_DISABLE_LDAPS"
+  curl_disable_openssl_auto_load_config:
+    type: bool
+    default: true
+    define: CURL_DISABLE_OPENSSL_AUTO_LOAD_CONFIG
+    description: "CMake define -DCURL_DISABLE_OPENSSL_AUTO_LOAD_CONFIG"
+  curl_lto:
+    type: bool
+    default: false
+    define: CURL_LTO
+    description: "CMake define -DCURL_LTO"
+  curl_prefill:
+    type: bool
+    default: true
+    define: CURL_PREFILL
+    description: "CMake define -DCURL_PREFILL"
+  curl_test_bundles:
+    type: bool
+    default: false
+    define: CURL_TEST_BUNDLES
+    description: "CMake define -DCURL_TEST_BUNDLES"
+  curl_use_bearssl:
+    type: bool
+    default: false
+    define: CURL_USE_BEARSSL
+    description: "CMake define -DCURL_USE_BEARSSL"
+  curl_use_gnutls:
+    type: bool
+    default: false
+    define: CURL_USE_GNUTLS
+    description: "Enable GnuTLS TLS backend"
+  curl_use_gsasl:
+    type: bool
+    default: false
+    define: CURL_USE_GSASL
+    description: "CMake define -DCURL_USE_GSASL"
+  curl_use_gssapi:
+    type: bool
+    default: false
+    define: CURL_USE_GSSAPI
+    description: "CMake define -DCURL_USE_GSSAPI"
+  curl_use_libpsl:
+    type: bool
+    default: false
+    define: CURL_USE_LIBPSL
+    description: "CMake define -DCURL_USE_LIBPSL"
+  curl_use_libssh:
+    type: bool
+    default: false
+    define: CURL_USE_LIBSSH
+    description: "CMake define -DCURL_USE_LIBSSH"
+  curl_use_libssh2:
+    type: bool
+    default: true
+    define: CURL_USE_LIBSSH2
+    description: "Enable SFTP/SCP via libssh2"
+  curl_use_libuv:
+    type: bool
+    default: false
+    define: CURL_USE_LIBUV
+    description: "CMake define -DCURL_USE_LIBUV"
+  curl_use_mbedtls:
+    type: bool
+    default: false
+    define: CURL_USE_MBEDTLS
+    description: "Enable MbedTLS TLS backend"
+  curl_use_openssl:
+    type: bool
+    default: true
+    define: CURL_USE_OPENSSL
+    description: "Enable OpenSSL TLS backend"
+  curl_use_rustls:
+    type: bool
+    default: false
+    define: CURL_USE_RUSTLS
+    description: "CMake define -DCURL_USE_RUSTLS"
+  curl_use_schannel:
+    type: bool
+    default: false
+    define: CURL_USE_SCHANNEL
+    description: "CMake define -DCURL_USE_SCHANNEL"
+  curl_use_sectransp:
+    type: bool
+    default: false
+    define: CURL_USE_SECTRANSP
+    description: "CMake define -DCURL_USE_SECTRANSP"
+  curl_use_wolfssh:
+    type: bool
+    default: false
+    define: CURL_USE_WOLFSSH
+    description: "CMake define -DCURL_USE_WOLFSSH"
+  curl_use_wolfssl:
+    type: bool
+    default: false
+    define: CURL_USE_WOLFSSL
+    description: "Enable wolfSSL TLS backend"
+  curl_werror:
+    type: bool
+    default: false
+    define: CURL_WERROR
+    description: "CMake define -DCURL_WERROR"
+  curl_zlib:
+    type: bool
+    default: true
+    define: CURL_ZLIB
+    description: "Enable gzip/deflate via zlib"
+  curl_zstd:
+    type: bool
+    default: true
+    define: CURL_ZSTD
+    description: "Enable Zstandard content encoding"
+  enable_ares:
+    type: bool
+    default: false
+    define: ENABLE_ARES
+    description: "Enable asynchronous DNS via c-ares"
+  enable_curldebug:
+    type: bool
+    default: false
+    define: ENABLE_CURLDEBUG
+    description: "CMake define -DENABLE_CURLDEBUG"
+  enable_debug:
+    type: bool
+    default: false
+    define: ENABLE_DEBUG
+    description: "CMake define -DENABLE_DEBUG"
+  enable_ipv6:
+    type: bool
+    default: true
+    define: ENABLE_IPV6
+    description: "Enable IPv6 support"
+  enable_threaded_resolver:
+    type: bool
+    default: false
+    define: ENABLE_THREADED_RESOLVER
+    description: "CMake define -DENABLE_THREADED_RESOLVER"
+  enable_websockets:
+    type: bool
+    default: true
+    define: ENABLE_WEBSOCKETS
+    description: "Enable WebSockets protocol support"
+  http_only:
+    type: bool
+    default: false
+    define: HTTP_ONLY
+    description: "Disable all protocols except HTTP/HTTPS"
+  httpd:
+    type: string
+    default: ""
+    define: HTTPD
+    description: "CMake define -DHTTPD"
+  httpd_nghttpx:
+    type: string
+    default: ""
+    define: HTTPD_NGHTTPX
+    description: "CMake define -DHTTPD_NGHTTPX"
+  ssh:
+    type: bool
+    default: true
+    define: SSH
+    description: "CMake define -DSSH"
+  ssl:
+    type: bool
+    default: true
+    define: SSL
+    description: "CMake define -DSSL"
+  test_nghttpx:
+    type: string
+    default: ""
+    define: TEST_NGHTTPX
+    description: "CMake define -DTEST_NGHTTPX"
+  tls:
+    type: bool
+    default: true
+    define: TLS
+    description: "CMake define -DTLS"
+  use_ech:
+    type: bool
+    default: false
+    define: USE_ECH
+    description: "CMake define -DUSE_ECH"
+  use_httpsrr:
+    type: bool
+    default: false
+    define: USE_HTTPSRR
+    description: "CMake define -DUSE_HTTPSRR"
+  use_libidn2:
+    type: bool
+    default: false
+    define: USE_LIBIDN2
+    description: "CMake define -DUSE_LIBIDN2"
+  use_librtmp:
+    type: bool
+    default: false
+    define: USE_LIBRTMP
+    description: "CMake define -DUSE_LIBRTMP"
+  use_msh3:
+    type: bool
+    default: false
+    define: USE_MSH3
+    description: "CMake define -DUSE_MSH3"
+  use_nghttp2:
+    type: bool
+    default: true
+    define: USE_NGHTTP2
+    description: "Enable HTTP/2 via nghttp2"
+  use_nghttp3:
+    type: bool
+    default: false
+    define: USE_NGHTTP3
+    description: "Enable HTTP/3 via nghttp3"
+  use_ngtcp2:
+    type: bool
+    default: false
+    define: USE_NGTCP2
+    description: "CMake define -DUSE_NGTCP2"
+  use_openssl_quic:
+    type: bool
+    default: false
+    define: USE_OPENSSL_QUIC
+    description: "CMake define -DUSE_OPENSSL_QUIC"
+  use_quiche:
+    type: bool
+    default: false
+    define: USE_QUICHE
+    description: "CMake define -DUSE_QUICHE"
+  use_ssls_export:
+    type: bool
+    default: false
+    define: USE_SSLS_EXPORT
+    description: "CMake define -DUSE_SSLS_EXPORT"
+  vsftpd:
+    type: string
+    default: ""
+    define: VSFTPD
+    description: "CMake define -DVSFTPD"
+
 features:
   library:
     default: true

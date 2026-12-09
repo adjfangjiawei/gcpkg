@@ -1,11 +1,114 @@
 schema: 1
 port: glm
 
+url_template: "https://codeload.github.com/g-truc/glm/tar.gz/refs/tags/{version}"
 # Upstream root CMakeLists.txt options actually honoured here:
 #   GLM_BUILD_LIBRARY / BUILD_SHARED_LIBS / GLM_BUILD_TESTS / GLM_BUILD_INSTALL
 # Semantic tuning switches (GLM_ENABLE_FAST_MATH, GLM_ENABLE_SIMD_*,
 # GLM_FORCE_PURE, GLM_ENABLE_CXX_*) stay at upstream defaults: they change
 # generated code rather than add a capability.
+options:
+  glm_build_install:
+    type: bool
+    default: false
+    define: GLM_BUILD_INSTALL
+    description: "Generate the install target"
+  glm_build_tests:
+    type: bool
+    default: false
+    define: GLM_BUILD_TESTS
+    description: "Build the test programs"
+  glm_disable_auto_detection:
+    type: bool
+    default: false
+    define: GLM_DISABLE_AUTO_DETECTION
+    description: "Disable platform, compiler, arch and C++ language detection"
+  glm_enable_cxx_11:
+    type: bool
+    default: false
+    define: GLM_ENABLE_CXX_11
+    description: "Enable C++ 11"
+  glm_enable_cxx_14:
+    type: bool
+    default: false
+    define: GLM_ENABLE_CXX_14
+    description: "Enable C++ 14"
+  glm_enable_cxx_17:
+    type: bool
+    default: true
+    define: GLM_ENABLE_CXX_17
+    description: "Enable C++ 17"
+  glm_enable_cxx_20:
+    type: bool
+    default: false
+    define: GLM_ENABLE_CXX_20
+    description: "Enable C++ 20"
+  glm_enable_cxx_98:
+    type: bool
+    default: false
+    define: GLM_ENABLE_CXX_98
+    description: "Enable C++ 98"
+  glm_enable_fast_math:
+    type: bool
+    default: false
+    define: GLM_ENABLE_FAST_MATH
+    description: "Enable fast math optimizations"
+  glm_enable_lang_extensions:
+    type: bool
+    default: false
+    define: GLM_ENABLE_LANG_EXTENSIONS
+    description: "Enable language extensions"
+  glm_enable_simd_avx:
+    type: bool
+    default: false
+    define: GLM_ENABLE_SIMD_AVX
+    description: "Enable AVX optimizations"
+  glm_enable_simd_avx2:
+    type: bool
+    default: false
+    define: GLM_ENABLE_SIMD_AVX2
+    description: "Enable AVX2 optimizations"
+  glm_enable_simd_sse2:
+    type: bool
+    default: false
+    define: GLM_ENABLE_SIMD_SSE2
+    description: "Enable SSE2 optimizations"
+  glm_enable_simd_sse3:
+    type: bool
+    default: false
+    define: GLM_ENABLE_SIMD_SSE3
+    description: "Enable SSE3 optimizations"
+  glm_enable_simd_sse4_1:
+    type: bool
+    default: false
+    define: GLM_ENABLE_SIMD_SSE4_1
+    description: "Enable SSE 4.1 optimizations"
+  glm_enable_simd_sse4_2:
+    type: bool
+    default: false
+    define: GLM_ENABLE_SIMD_SSE4_2
+    description: "Enable SSE 4.2 optimizations"
+  glm_enable_simd_ssse3:
+    type: bool
+    default: false
+    define: GLM_ENABLE_SIMD_SSSE3
+    description: "Enable SSSE3 optimizations"
+  glm_force_pure:
+    type: bool
+    default: false
+    define: GLM_FORCE_PURE
+    description: "Force 'pure' instructions"
+  glm_perf_test_enable:
+    type: bool
+    default: false
+    define: GLM_PERF_TEST_ENABLE
+    description: "CMake define -DGLM_PERF_TEST_ENABLE"
+  glm_quiet:
+    type: bool
+    default: true
+    define: GLM_QUIET
+    description: "CMake define -DGLM_QUIET"
+
 features:
   compiled:
     default: true

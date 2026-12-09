@@ -19,9 +19,7 @@ return recipe.cmake {
         "nvidia",
       },
     cmake = {
-        defines = {
-          BUILD_TESTS = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

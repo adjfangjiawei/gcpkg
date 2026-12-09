@@ -1,13 +1,27 @@
 schema: 1
 port: libpciaccess
 
+url_template: "https://www.x.org/archive/individual/lib/libpciaccess-{version}.tar.xz"
 # ONE feature description per library. Enabled features inject
 # build arguments without editing build.lua.
+options:
+  default_library:
+    type: enum
+    default: "static"
+    values: ["static", "shared", "both"]
+    meson: "default_library"
+    description: "Build static, shared, or both libraries (-Ddefault_library)"
+  zlib:
+    type: enum
+    default: "enabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "zlib"
+    description: "Meson option -Dzlib"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries

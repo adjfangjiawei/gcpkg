@@ -1,9 +1,57 @@
 schema: 1
 port: rapidjson
 
+url_template: "https://codeload.github.com/Tencent/rapidjson/tar.gz/refs/tags/v{version}"
 # rapidjson 1.1.0: header-only, SAX + DOM JSON with a schema validator.  Install
 # is upstream's include tree plus its CMake package, .pc file and the doc/examples
 # directory; verification is upstream's 25-TU GoogleTest suite.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  rapidjson_build_asan:
+    type: bool
+    default: false
+    define: RAPIDJSON_BUILD_ASAN
+    description: "Build rapidjson with address sanitizer (gcc/clang)"
+  rapidjson_build_cxx11:
+    type: bool
+    default: true
+    define: RAPIDJSON_BUILD_CXX11
+    description: "Build rapidjson with C++11 (gcc/clang)"
+  rapidjson_build_doc:
+    type: bool
+    default: false
+    define: RAPIDJSON_BUILD_DOC
+    description: "Build rapidjson documentation."
+  rapidjson_build_examples:
+    type: bool
+    default: false
+    define: RAPIDJSON_BUILD_EXAMPLES
+    description: "Build rapidjson examples."
+  rapidjson_build_tests:
+    type: bool
+    default: false
+    define: RAPIDJSON_BUILD_TESTS
+    description: "Build rapidjson perftests and unittests."
+  rapidjson_build_thirdparty_gtest:
+    type: bool
+    default: false
+    define: RAPIDJSON_BUILD_THIRDPARTY_GTEST
+    description: "Use gtest installation in `thirdparty/gtest` by default if available"
+  rapidjson_build_ubsan:
+    type: bool
+    default: false
+    define: RAPIDJSON_BUILD_UBSAN
+    description: "Build rapidjson with undefined behavior sanitizer (gcc/clang)"
+  rapidjson_has_stdstring:
+    type: bool
+    default: false
+    define: RAPIDJSON_HAS_STDSTRING
+    description: "CMake option RAPIDJSON_HAS_STDSTRING"
+
 features:
   install:
     default: true
@@ -25,7 +73,7 @@ features:
   no-tests:
     default: false
     description: Skip the upstream GoogleTest suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
     conflicts: ["tests"]
   cmake-package:
     default: true

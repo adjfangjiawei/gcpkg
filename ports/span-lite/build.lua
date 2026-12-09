@@ -24,16 +24,7 @@ return recipe.cmake {
     cmake = {
         -- Every switch is declared OFF here and turned ON by features.yaml,
         -- so the feature really drives the build instead of being decoration.
-        defines = {
-            SPAN_LITE_OPT_BUILD_TESTS = "OFF",
-            SPAN_LITE_OPT_BUILD_EXAMPLES = "OFF",
-            SPAN_LITE_OPT_SELECT_STD = "OFF",
-            SPAN_LITE_OPT_SELECT_NONSTD = "OFF",
-            SPAN_LITE_EXPORT_PACKAGE = "OFF",
-            SPAN_LITE_COLOURISE_TEST = "OFF",
-            CMAKE_INSTALL_INCLUDEDIR = "include",
-            CMAKE_INSTALL_LIBDIR = "lib",
-        },
+        defines = { CMAKE_INSTALL_INCLUDEDIR = "include", CMAKE_INSTALL_LIBDIR = "lib" },
     },
     pre_build = function(ctx)
         if ctx.features.enabled["examples"] then

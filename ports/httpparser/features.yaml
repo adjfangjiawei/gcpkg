@@ -1,6 +1,7 @@
 schema: 1
 port: httpparser
 
+url_template: "https://codeload.github.com/nodejs/http-parser/tar.gz/refs/tags/v{version}"
 # nodejs/http-parser 2.9.4 -- R20 new-standard re-audit.
 # Every capability the upstream tarball actually offers is an independent
 # feature and defaults ON.  The no-* twins are the explicit opt-outs and
@@ -8,6 +9,13 @@ port: httpparser
 # editing build.lua.  Nothing here probes the host: the port is a single C
 # translation unit built by gcpkg's compiler wrapper, and the dependency set
 # is empty (L0), so there is nothing to download or detect.
+options:
+  strict:
+    type: bool
+    default: true
+    defines_cpp: ["HTTP_PARSER_STRICT=1"]
+    description: Enable strict HTTP parsing checks (HTTP_PARSER_STRICT)
+
 features:
   library:
     default: true
@@ -21,7 +29,6 @@ features:
   static:
     default: true
     description: Build libhttp_parser.a from the upstream C source
-    args: []
   no-static:
     default: false
     description: Do not build the static archive
@@ -30,7 +37,6 @@ features:
   shared:
     default: true
     description: Build libhttp_parser.so.2.9.4 with the upstream soname
-    args: []
   no-shared:
     default: false
     description: Do not build the shared object

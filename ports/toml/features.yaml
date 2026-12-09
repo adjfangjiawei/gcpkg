@@ -1,20 +1,30 @@
 schema: 1
 port: toml
 
+url_template: "https://files.pythonhosted.org/packages/source/t/toml/toml-{version}.tar.gz"
+options:
+  no_deps:
+    type: bool
+    default: true
+    on_args: ["--no-deps"]
+    description: Do not install transitive pip dependencies
+  no_build_isolation:
+    type: bool
+    default: true
+    on_args: ["--no-build-isolation"]
+    description: Disable pip build isolation for offline builds
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries
-    args: []
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
     conflicts: ["static"]
   pip:
     default: true

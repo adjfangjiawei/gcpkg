@@ -1,8 +1,26 @@
 schema: 1
 port: parallel-hashmap
 
+url_template: "https://codeload.github.com/greg7mdp/parallel-hashmap/tar.gz/refs/tags/{version}"
 # Upstream CMakeLists.txt options honoured here: PHMAP_BUILD_TESTS,
 # PHMAP_BUILD_EXAMPLES and PHMAP_INSTALL.
+options:
+  phmap_build_examples:
+    type: bool
+    default: false
+    define: PHMAP_BUILD_EXAMPLES
+    description: "Whether or not to build the examples"
+  phmap_build_tests:
+    type: bool
+    default: false
+    define: PHMAP_BUILD_TESTS
+    description: "Whether or not to build the tests"
+  phmap_install:
+    type: bool
+    default: false
+    define: PHMAP_INSTALL
+    description: "Enable installation"
+
 features:
   tests:
     default: true

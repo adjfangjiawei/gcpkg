@@ -43,16 +43,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-            BUILD_SHARED_LIBS = "OFF",
-            TINYOBJLOADER_USE_DOUBLE = "OFF",
-            TINYOBJLOADER_BUILD_TEST_LOADER = "OFF",
-            TINYOBJLOADER_BUILD_OBJ_STICHER = "OFF",
-            TINYOBJLOADER_WITH_PYTHON = "OFF",
-            CMAKE_INSTALL_INCLUDEDIR = "include",
-            CMAKE_INSTALL_LIBDIR = "lib",
-            CMAKE_INSTALL_BINDIR = "bin",
-        },
+        defines = { CMAKE_INSTALL_INCLUDEDIR = "include", CMAKE_INSTALL_LIBDIR = "lib", CMAKE_INSTALL_BINDIR = "bin" },
     },
     post_install = function(ctx)
         local on = ctx.features.enabled

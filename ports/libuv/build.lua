@@ -16,9 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          LIBUV_BUILD_TESTS = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

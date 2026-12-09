@@ -1,20 +1,50 @@
 schema: 1
 port: libdecor
 
+url_template: "https://gitlab.freedesktop.org/libdecor/libdecor/-/archive/{version}/libdecor-{version}.tar.gz"
 # libdecor static Wayland decoration library on source-built Wayland ports
 # License files are installed under share/doc/libdecor.
+options:
+  dbus:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "dbus"
+    description: "use D-Bus to fetch cursor settings"
+  default_library:
+    type: enum
+    default: "static"
+    values: ["static", "shared", "both"]
+    meson: "default_library"
+    description: "Build static, shared, or both libraries (-Ddefault_library)"
+  demo:
+    type: bool
+    default: false
+    meson: "demo"
+    description: "build cairo and EGL client examples"
+  gtk:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "gtk"
+    description: "build GTK plugin"
+  install_demo:
+    type: bool
+    default: false
+    meson: "install_demo"
+    description: "install demo programs"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-Ddefault_library=static"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-Ddefault_library=shared"]
     conflicts: ["static"]

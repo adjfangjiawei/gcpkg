@@ -1,20 +1,45 @@
 schema: 1
 port: pciutils
+url_template: "https://codeload.github.com/pciutils/pciutils/tar.gz/refs/tags/v{version}"
 
-# PCI enumeration (lspci) + libpci; hand-written Makefile, install target writes /sbin so build.lua collects artifacts into the prefix.
-# Feature switches for this port.
-features:
-  no-tests:
+options:
+  zlib:
+    type: bool
+    default: true
+    var: ZLIB
+    on_value: "yes"
+    off_value: "no"
+    description: Enable compressed pci.ids.gz support via zlib
+  dns:
+    type: bool
+    default: true
+    var: DNS
+    on_value: "yes"
+    off_value: "no"
+    description: Enable DNS lookup of unknown PCI IDs
+  hwdb:
+    type: bool
     default: false
-    description: Skip the upstream test suite
-    args: []
+    var: HWDB
+    on_value: "yes"
+    off_value: "no"
+    description: Enable udev hwdb lookup
+  libkmod:
+    type: bool
+    default: false
+    var: LIBKMOD
+    on_value: "yes"
+    off_value: "no"
+    description: Enable kernel module resolution via libkmod
+
+features:
   static:
     default: true
-    description: Build static libraries
-    args: []
+    description: Build static libpci.a
+    args: ["SHARED=no"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
-    args: []
+    description: Build shared libpci.so
+    args: ["SHARED=yes"]
     conflicts: ["static"]

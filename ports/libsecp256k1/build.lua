@@ -16,12 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          SECP256K1_BUILD_TESTS = "OFF",
-          SECP256K1_BUILD_BENCHMARK = "OFF",
-          SECP256K1_BUILD_EXAMPLES = "OFF",
-          BUILD_SHARED_LIBS = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

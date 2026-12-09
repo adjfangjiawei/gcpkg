@@ -17,9 +17,11 @@ return recipe.make {
     dependencies = {},
     make = {
         vars = function(ctx) return { PREFIX = ctx.prefix } end,
-        targets = {
-          "libtomcrypt.a",
-        },
+        targets = function(ctx)
+            local link = ctx.linkage and ctx.linkage() or "static"
+            if link == "shared" then return { "all" } end
+            return { "libtomcrypt.a" }
+        end,
         install_target = "install",
     },
     exports = {

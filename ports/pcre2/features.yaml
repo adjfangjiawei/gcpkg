@@ -1,9 +1,75 @@
 schema: 1
 port: pcre2
 
+url_template: "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-{version}/pcre2-{version}.tar.gz"
 # Feature switches are DATA: they inject build flags without
 # editing build.lua, and are resolved from defaults + project
 # gcpkg.yaml + --feature CLI overrides.
+options:
+  build_static_libs:
+    type: bool
+    default: true
+    define: BUILD_STATIC_LIBS
+    description: "Build static libraries"
+  pcre2_build_pcre2_8:
+    type: bool
+    default: true
+    define: PCRE2_BUILD_PCRE2_8
+    description: "Build 8-bit PCRE2 library (libpcre2-8)"
+  pcre2_build_pcre2_16:
+    type: bool
+    default: false
+    define: PCRE2_BUILD_PCRE2_16
+    description: "Build 16-bit PCRE2 library (libpcre2-16)"
+  pcre2_build_pcre2_32:
+    type: bool
+    default: false
+    define: PCRE2_BUILD_PCRE2_32
+    description: "Build 32-bit PCRE2 library (libpcre2-32)"
+  pcre2_support_jit:
+    type: bool
+    default: true
+    define: PCRE2_SUPPORT_JIT
+    description: "Enable JIT regular expression compilation"
+  pcre2_support_unicode:
+    type: bool
+    default: true
+    define: PCRE2_SUPPORT_UNICODE
+    description: "Enable Unicode/UTF property support"
+  pcre2_build_pcre2grep:
+    type: bool
+    default: false
+    define: PCRE2_BUILD_PCRE2GREP
+    description: "Build pcre2grep CLI utility"
+  pcre2_build_tests:
+    type: bool
+    default: false
+    define: PCRE2_BUILD_TESTS
+    description: "Build PCRE2 test suite"
+  pcre2_support_libreadline:
+    type: bool
+    default: false
+    define: PCRE2_SUPPORT_LIBREADLINE
+    requires: ["readline"]
+    description: "Link pcre2test with readline"
+  pcre2_support_libbz2:
+    type: bool
+    default: false
+    define: PCRE2_SUPPORT_LIBBZ2
+    requires: ["bzip2"]
+    description: "Enable bzip2 support in pcre2grep"
+  pcre2_support_libz:
+    type: bool
+    default: false
+    define: PCRE2_SUPPORT_LIBZ
+    requires: ["zlib"]
+    description: "Enable zlib support in pcre2grep"
+  pcre2_show_report:
+    type: bool
+    default: false
+    define: PCRE2_SHOW_REPORT
+    description: "Show final configuration summary during CMake configure"
+
 features:
   no-tests:
     default: false

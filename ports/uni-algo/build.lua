@@ -85,18 +85,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-            UNI_ALGO_INSTALL = "OFF",
-            UNI_ALGO_HEADER_ONLY = "OFF",
-            BUILD_SHARED_LIBS = "OFF",
-            CMAKE_INSTALL_INCLUDEDIR = "include",
-            CMAKE_INSTALL_LIBDIR = "lib",
-            -- upstream declares cxx_std_17 through target_compile_features(); the
-            -- no-probe toolchain does not let that alone drive the language
-            -- level, so state the project default explicitly.
-            CMAKE_CXX_STANDARD = "17",
-            CMAKE_CXX_STANDARD_REQUIRED = "ON",
-        },
+        defines = { CMAKE_INSTALL_INCLUDEDIR = "include", CMAKE_INSTALL_LIBDIR = "lib" },
     },
     post_install = function(ctx)
         local on = ctx.features.enabled

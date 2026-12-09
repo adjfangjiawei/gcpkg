@@ -15,7 +15,7 @@ return recipe.autotools {
     },
     dependencies = { "xorgproto", "xcb-proto", "libXau", "libXdmcp" },
     autotools = {
-        args = { "--disable-docs" },
+        args = {},
     },
     exports = {
       includes = { "@PREFIX@/include" },

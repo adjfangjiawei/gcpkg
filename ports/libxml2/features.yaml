@@ -1,8 +1,46 @@
 schema: 1
 port: libxml2
 
+url_template: "https://download.gnome.org/sources/libxml2/{major_minor}/libxml2-{version}.tar.xz"
 # ONE feature description per library. Enabled features inject
 # build arguments without editing build.lua.
+options:
+  libxml2_with_iconv:
+    type: bool
+    default: false
+    define: LIBXML2_WITH_ICONV
+    description: "CMake define -DLIBXML2_WITH_ICONV"
+  libxml2_with_icu:
+    type: bool
+    default: false
+    define: LIBXML2_WITH_ICU
+    description: "CMake define -DLIBXML2_WITH_ICU"
+  libxml2_with_lzma:
+    type: bool
+    default: true
+    define: LIBXML2_WITH_LZMA
+    description: "CMake define -DLIBXML2_WITH_LZMA"
+  libxml2_with_programs:
+    type: bool
+    default: false
+    define: LIBXML2_WITH_PROGRAMS
+    description: "CMake define -DLIBXML2_WITH_PROGRAMS"
+  libxml2_with_python:
+    type: bool
+    default: false
+    define: LIBXML2_WITH_PYTHON
+    description: "CMake define -DLIBXML2_WITH_PYTHON"
+  libxml2_with_tests:
+    type: bool
+    default: false
+    define: LIBXML2_WITH_TESTS
+    description: "CMake define -DLIBXML2_WITH_TESTS"
+  libxml2_with_zlib:
+    type: bool
+    default: true
+    define: LIBXML2_WITH_ZLIB
+    description: "CMake define -DLIBXML2_WITH_ZLIB"
+
 features:
   no-tests:
     default: false

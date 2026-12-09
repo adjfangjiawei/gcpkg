@@ -1,6 +1,7 @@
 schema: 1
 port: cares
 
+url_template: "https://github.com/c-ares/c-ares/releases/download/v{version}/c-ares-{version}.tar.gz"
 # New-standard (R20) re-audit of the curl L0 dependency chain.
 # Old draft: `no-tests` default ON with -DBUILD_TESTING=OFF (an option c-ares
 # does not even read), plus CARES_BUILD_TOOLS=OFF hardcoded in build.lua and
@@ -15,6 +16,13 @@ port: cares
 #     and links GTest::gmock. All 3 registered ctest targets really run.
 # No negative `no-*` feature is ON by default. `dependencies = {}` stays empty
 # in build.lua: the only dependency is decided dynamically by features.yaml.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "Build upstream CMake test suite"
+
 features:
   library:
     default: true

@@ -15,25 +15,7 @@ return recipe.meson {
     },
     dependencies = {},
     meson = {
-        options = {
-          ["build-libuuid"] = "enabled",
-          ["build-libblkid"] = "enabled",
-          ["build-libmount"] = "enabled",
-          ["build-libsmartcols"] = "enabled",
-          ["build-libfdisk"] = "enabled",
-          ["build-python"] = "disabled",
-          nls = "disabled",
-          ncursesw = "disabled",
-          readline = "disabled",
-          selinux = "disabled",
-          audit = "disabled",
-          systemd = "disabled",
-          cryptsetup = "disabled",
-          magic = "disabled",
-          econf = "disabled",
-          zlib = "disabled",
-          ["libpcre2-posix"] = "disabled"
-        },
+        options = {},
         auto_features = "disabled",
     },
     exports = {

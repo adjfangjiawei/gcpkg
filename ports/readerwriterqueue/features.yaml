@@ -1,19 +1,27 @@
 schema: 1
 port: readerwriterqueue
+url_template: "https://codeload.github.com/cameron314/readerwriterqueue/tar.gz/refs/tags/v{version}"
 
-# Header-only SPSC C++ queue; two real upstream test TUs are compiled for compdb.
+options:
+  compile_tests:
+    type: bool
+    default: true
+    description: Compile upstream unit-test TUs during installation for validation and compdb
+  cxx_standard:
+    type: enum
+    default: "c++11"
+    values: ["c++11", "c++14", "c++17", "c++20", "c++23"]
+    description: C++ standard used when compiling verification TUs
+
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
-    args: []
+    description: Skip compiling verification test TUs
   static:
     default: true
-    description: Build static libraries
-    args: []
+    description: Header-only library
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
-    args: []
+    description: Header-only library
     conflicts: ["static"]

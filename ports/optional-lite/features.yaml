@@ -1,12 +1,35 @@
 schema: 1
 port: optional-lite
 
+url_template: "https://codeload.github.com/martinmoene/optional-lite/tar.gz/refs/tags/{version}"
 # optional-lite v3.6.0 -- R20 new-standard header-only port.
 # Upstream is a real CMake project with a bundled lest test framework.
 # EVERY upstream CMake option is exposed as a feature and defaults ON;
 # the no-* twin is the explicit opt-out and conflicts with its twin.
 # select-std / select-nonstd are an either/or pair (upstream semantics),
 # so nonstd is the opt-in alternative to the default std selection.
+options:
+  optional_lite_opt_build_examples:
+    type: bool
+    default: false
+    define: OPTIONAL_LITE_OPT_BUILD_EXAMPLES
+    description: "Build optional-lite examples"
+  optional_lite_opt_build_tests:
+    type: bool
+    default: false
+    define: OPTIONAL_LITE_OPT_BUILD_TESTS
+    description: "Build and perform optional-lite tests"
+  optional_lite_opt_select_nonstd:
+    type: bool
+    default: false
+    define: OPTIONAL_LITE_OPT_SELECT_NONSTD
+    description: "Select nonstd::optional"
+  optional_lite_opt_select_std:
+    type: bool
+    default: false
+    define: OPTIONAL_LITE_OPT_SELECT_STD
+    description: "Select std::optional"
+
 features:
   headers:
     default: true

@@ -1,11 +1,22 @@
 schema: 1
 port: servo-url
 
+url_template: "https://gcpkg.local/offline/servo-url-{version}.tar.gz"
 # Ada 2.9.2 benchmarks/competitors/servo-url Rust cdylib, packaged from the
 # pinned ada source tree.  It is built with the source/tool port
 # `rust-toolchain` and the offline `rust-crates-vendor` data port through
 # dynamic `requires`.  The C ABI header and CMake imported target make it
 # usable from Ada's C++ benchmark without a configure-time Cargo download.
+options:
+  tests:
+    type: bool
+    default: false
+    description: Run upstream verification/test suite during installation
+  sanity:
+    type: bool
+    default: true
+    description: Run consumer compile/link sanity probe after installation
+
 features:
   library:
     default: true

@@ -1,6 +1,7 @@
 schema: 1
 port: zlib
 
+url_template: "https://github.com/madler/zlib/releases/download/v{version}/zlib-{version}.tar.gz"
 # New-standard (R20) re-audit of the curl L0 dependency chain.
 # Every capability zlib actually offers on this platform defaults ON:
 #   - positive features inject CMake -D switches through args: and/or drive
@@ -10,6 +11,38 @@ port: zlib
 #   - negative no-* counterparts stay OFF and conflict with their twin, so a
 #     caller can opt out explicitly without editing build.lua.
 # `feature_args()` are appended after recipe defines and win via dedup_defines.
+options:
+  zlib_build_examples:
+    type: bool
+    default: true
+    define: ZLIB_BUILD_EXAMPLES
+    description: "Enable Zlib Examples"
+  zlib_build_minizip:
+    type: bool
+    default: false
+    define: ZLIB_BUILD_MINIZIP
+    description: "Build minizip library and tools"
+  zlib_build_shared:
+    type: bool
+    default: true
+    define: ZLIB_BUILD_SHARED
+    description: "Build shared libz.so"
+  zlib_build_static:
+    type: bool
+    default: true
+    define: ZLIB_BUILD_STATIC
+    description: "Build static libz.a"
+  zlib_build_testing:
+    type: bool
+    default: false
+    define: ZLIB_BUILD_TESTING
+    description: "Build zlib test programs"
+  zlib_install:
+    type: bool
+    default: true
+    define: ZLIB_INSTALL
+    description: "Install zlib headers and libraries"
+
 features:
   library:
     default: true
@@ -46,7 +79,7 @@ features:
     default: false
     description: Opt out of the ctest run
     conflicts: ["tests"]
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   docs:
     default: true
     description: Install README/FAQ/INDEX/ChangeLog and the zlib.3 man page

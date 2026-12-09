@@ -1,10 +1,21 @@
 schema: 1
 port: pfr
 
+url_template: "https://github.com/boostorg/pfr/archive/refs/tags/boost-{version}.tar.gz"
 # Boost.PFR 1.92.0, source-built from the boostorg/pfr release tag.  Header-only
 # library; upstream's CMake has no install rules outside the Boost superproject,
 # so the port installs the header tree itself and drives upstream's own CMake
 # test project (test/CMakeLists.txt) plus its compile-fail set.
+options:
+  tests:
+    type: bool
+    default: false
+    description: Run upstream verification/test suite during installation
+  sanity:
+    type: bool
+    default: true
+    description: Run consumer compile/link sanity probe after installation
+
 features:
   headers:
     default: true

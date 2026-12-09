@@ -19,16 +19,10 @@ return recipe.cmake {
         defines = function(ctx)
             local inc = r20.dep_include(ctx, "opencl-headers")
             return {
-                CMAKE_BUILD_TYPE = "Release",
                 CMAKE_INSTALL_LIBDIR = "lib",
                 CMAKE_PREFIX_PATH = r20.cmake_prefix(ctx),
                 CMAKE_C_FLAGS = "-I" .. inc,
                 CMAKE_CXX_FLAGS = "-I" .. inc,
-                BUILD_SHARED_LIBS = "OFF", BUILD_TESTING = "OFF",
-                OPENCL_ICD_LOADER_BUILD_SHARED_LIBS = "OFF",
-                OPENCL_ICD_LOADER_BUILD_TESTING = "OFF",
-                ENABLE_OPENCL_LAYERS = "OFF", ENABLE_OPENCL_LAYERINFO = "OFF",
-                ENABLE_OPENCL_LOADER_MANAGED_DISPATCH = "OFF",
                 OPENCL_ICD_LOADER_HEADERS_DIR = inc,
             }
         end,

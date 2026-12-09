@@ -16,12 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-            EXPAT_BUILD_TOOLS = "OFF",
-            EXPAT_BUILD_EXAMPLES = "OFF",
-            EXPAT_BUILD_DOCS = "OFF",
-            EXPAT_BUILD_FUZZERS = "OFF",
-        },
+        defines = {},
     },
     exports = {
         includes = { "@PREFIX@/include" },

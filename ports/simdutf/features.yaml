@@ -1,19 +1,47 @@
 schema: 1
 port: simdutf
 
+url_template: "https://codeload.github.com/simdutf/simdutf/tar.gz/refs/tags/v{version}"
 # SIMD Unicode validation/transcoding.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  simdutf_benchmarks:
+    type: bool
+    default: false
+    define: SIMDUTF_BENCHMARKS
+    description: "CMake define -DSIMDUTF_BENCHMARKS"
+  simdutf_fuzzers:
+    type: bool
+    default: false
+    define: SIMDUTF_FUZZERS
+    description: "CMake define -DSIMDUTF_FUZZERS"
+  simdutf_tests:
+    type: bool
+    default: false
+    define: SIMDUTF_TESTS
+    description: "CMake define -DSIMDUTF_TESTS"
+  simdutf_tools:
+    type: bool
+    default: false
+    define: SIMDUTF_TOOLS
+    description: "CMake define -DSIMDUTF_TOOLS"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

@@ -40,25 +40,6 @@ return recipe.autotools {
             local a = {
                 -- Keep runtime socket files inside the store boundary.
                 "--with-tmpdir=" .. ctx.store.root .. "/.gcpkg/tmp",
-                -- All PCM/control plugins, all core components: upstream ON
-                -- by default, stated explicitly so a feature cannot silently
-                -- fall back to a reduced build.
-                "--with-pcm-plugins=all",
-                "--with-ctl-plugins=all",
-                "--enable-mixer",
-                "--enable-pcm",
-                "--enable-rawmidi",
-                "--enable-hwdep",
-                "--enable-seq",
-                "--enable-ucm",
-                "--enable-topology",
-                "--enable-old-symbols",
-                "--enable-aload",
-                "--with-libdl",
-                "--with-pthread",
-                "--with-librt",
-                "--with-versioned",
-                "--with-debug",
             }
             -- Feature gate + active triplet: lockless dmix is an x86 default,
             -- so non-x86 triplets keep the option ON in features but do not

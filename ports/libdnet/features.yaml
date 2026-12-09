@@ -1,20 +1,27 @@
 schema: 1
 port: libdnet
 
+url_template: "https://codeload.github.com/ofalk/libdnet/tar.gz/refs/tags/libdnet-{version}"
 # Low-level networking routines; ships a generated configure.
 # Feature switches for this port.
+options:
+  python:
+    type: bool
+    default: false
+    with: "python"
+    description: "Configure switch --with-python / --without-python"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

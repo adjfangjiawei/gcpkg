@@ -1,6 +1,7 @@
 schema: 1
 port: benchmark
 
+url_template: "https://codeload.github.com/google/benchmark/tar.gz/refs/tags/v{version}"
 # R20 new-standard re-audit of Ada's old benchmark dependency.  The previous
 # draft had `no-tests` default ON, static-only, BENCHMARK_ENABLE_TESTING=OFF,
 # BENCHMARK_ENABLE_GTEST_TESTS=OFF and BENCHMARK_USE_BUNDLED_GTEST=ON.  This
@@ -22,6 +23,13 @@ port: benchmark
 # upstream source docs, not generated HTML; LTO/libc++ are toolchain modes
 # outside this source-port audit.  They are explicit boundaries, not default-ON
 # negative features.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "Build upstream CMake test suite"
+
 features:
   library:
     default: true
@@ -67,7 +75,7 @@ features:
   no-tests:
     default: false
     description: Opt out of the upstream ctest suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
     conflicts: ["tests"]
   gtest-tests:
     default: true

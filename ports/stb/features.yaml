@@ -1,10 +1,21 @@
 schema: 1
 port: stb
 
+url_template: "https://codeload.github.com/nothings/stb/tar.gz/{version}"
 # stb — single-file public-domain C/C++ libraries.  Upstream has no build system
 # and no option() switches; the real switch surface is tests/Makefile, whose three
 # test programs the port builds and runs.  Every feature below is a gcpkg
 # capability that performs a real action and has an explicit opt-out twin.
+options:
+  vorbis:
+    type: bool
+    default: true
+    description: Install stb_vorbis.c alongside stb headers
+  deprecated:
+    type: bool
+    default: false
+    description: Also install deprecated stb headers
+
 features:
   headers:
     default: true

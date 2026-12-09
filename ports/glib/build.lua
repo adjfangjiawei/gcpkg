@@ -22,16 +22,6 @@ return recipe.meson {
     meson = {
         options = function(ctx)
             return {
-                default_library = "static",
-                tests = "false", installed_tests = "false",
-                introspection = "disabled", ["man-pages"] = "disabled",
-                documentation = "false",
-                gtk_doc = "false", nls = "disabled", libmount = "disabled",
-                selinux = "disabled", xattr = "false", libelf = "disabled",
-                dtrace = "disabled", systemtap = "disabled", sysprof = "disabled",
-                oss_fuzz = "disabled", glib_debug = "disabled",
-                bsymbolic_functions = "false", force_posix_threads = "false",
-                multiarch = "false", werror = "false",
                 runtime_dir = util.join(ctx.prefix, "var/run"),
                 gio_module_dir = util.join(ctx.prefix, "lib/gio/modules"),
                 charsetalias_dir = util.join(ctx.prefix, "lib"),

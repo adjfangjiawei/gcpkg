@@ -21,12 +21,7 @@ return recipe.autotools {
         "xz",
       },
     autotools = {
-        args = {
-          "--disable-shared",
-          "--enable-static",
-          "--disable-debuginfod",
-          "--disable-libdebuginfod",
-        },
+        args = {},
     },
     pre_build = function(ctx)
         if not fs.isfile(ctx.src .. '/configure') then

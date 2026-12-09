@@ -18,17 +18,7 @@ return recipe.cmake {
         "zlib",
       },
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          BUILD_TOOLS = "OFF",
-          BUILD_EXAMPLES = "OFF",
-          BUILD_DOC = "OFF",
-          ENABLE_OPENSSL = "OFF",
-          ENABLE_GNUTLS = "OFF",
-          ENABLE_MBEDTLS = "OFF",
-          ENABLE_COMMONCRYPTO = "OFF",
-          BUILD_SHARED_LIBS = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

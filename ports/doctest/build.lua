@@ -16,11 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          DOCTEST_WITH_TESTS = "OFF",
-          DOCTEST_WITH_MAIN_IN_STATIC_LIB = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

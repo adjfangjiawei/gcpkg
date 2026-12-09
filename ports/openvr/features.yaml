@@ -1,20 +1,58 @@
 schema: 1
 port: openvr
 
+url_template: "https://codeload.github.com/ValveSoftware/openvr/tar.gz/refs/tags/v{version}"
 # Valve OpenVR SDK static library and headers built from source
 # License files are installed under share/doc/openvr.
+options:
+  build_framework:
+    type: bool
+    default: false
+    define: BUILD_FRAMEWORK
+    description: "Builds the library as an apple Framework"
+  build_osx_i386:
+    type: bool
+    default: false
+    define: BUILD_OSX_I386
+    description: "Builds the shared or framework as a 32-bit binary, even on a 64-bit platform"
+  build_shared:
+    type: bool
+    default: false
+    define: BUILD_SHARED
+    description: "Builds the library as shared library"
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  build_universal:
+    type: bool
+    default: false
+    define: BUILD_UNIVERSAL
+    description: "Builds the shared or framework as a universal (fat, 32- & 64-bit) binary"
+  use_custom_libcxx:
+    type: bool
+    default: false
+    define: USE_CUSTOM_LIBCXX
+    description: "Uses a custom libc++"
+  use_libcxx:
+    type: bool
+    default: false
+    define: USE_LIBCXX
+    description: "Uses libc++ instead of libstdc++"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

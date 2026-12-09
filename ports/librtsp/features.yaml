@@ -1,19 +1,22 @@
 schema: 1
 port: librtsp
+url_template: "https://codeload.github.com/ireader/media-server/tar.gz/refs/tags/v{version}"
 
-# ireader/media-server is a multi-library repo; the build hook enters librtsp/. Adjust its gcc script per upstream README if the layout changes.
+options:
+  release:
+    type: bool
+    default: true
+    var: RELEASE
+    on_value: "1"
+    off_value: "0"
+    description: Build release (optimized) library instead of debug
+
 features:
-  no-tests:
-    default: false
-    description: Skip the upstream test suite
-    args: []
   static:
     default: true
-    description: Build static libraries
-    args: []
+    description: Build static librtsp.a
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
-    args: []
+    description: Shared linkage marker
     conflicts: ["static"]

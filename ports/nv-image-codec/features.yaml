@@ -1,19 +1,27 @@
 schema: 1
 port: nv-image-codec
 
+url_template: "https://codeload.github.com/NVIDIA/nvImageCodec/tar.gz/refs/tags/v{version}"
 # nvImageCodec requires CUDA >= 12.1 and optionally CV-CUDA (its samples). Both are declared gcpkg ports.
+options:
+  build_tests:
+    type: bool
+    default: false
+    define: BUILD_TESTS
+    description: "CMake define -DBUILD_TESTS"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

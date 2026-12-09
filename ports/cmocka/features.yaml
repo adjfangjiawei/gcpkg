@@ -1,19 +1,42 @@
 schema: 1
 port: cmocka
 
+url_template: "https://cmocka.org/files/{major_minor}/cmocka-{version}.tar.xz"
 # cmocka C mocking framework; static library.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  picky_developer:
+    type: bool
+    default: false
+    define: PICKY_DEVELOPER
+    description: "CMake define -DPICKY_DEVELOPER"
+  unit_testing:
+    type: bool
+    default: false
+    define: UNIT_TESTING
+    description: "CMake define -DUNIT_TESTING"
+  with_examples:
+    type: bool
+    default: false
+    define: WITH_EXAMPLES
+    description: "CMake define -DWITH_EXAMPLES"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

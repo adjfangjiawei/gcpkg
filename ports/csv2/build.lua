@@ -31,13 +31,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-            CSV2_BUILD_TESTS = "OFF",
-            CSV2_SAMPLES = "OFF",
-            CSV2_DEMO = "OFF",
-            CMAKE_INSTALL_INCLUDEDIR = "include",
-            CMAKE_INSTALL_LIBDIR = "lib",
-        },
+        defines = { CMAKE_INSTALL_INCLUDEDIR = "include", CMAKE_INSTALL_LIBDIR = "lib" },
     },
     post_install = function(ctx)
         local on = ctx.features.enabled

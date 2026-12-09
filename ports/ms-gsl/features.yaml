@@ -1,19 +1,37 @@
 schema: 1
 port: ms-gsl
 
+url_template: "https://codeload.github.com/microsoft/GSL/tar.gz/refs/tags/v{version}"
 # Microsoft Guidelines Support Library; extensionless headers under include/gsl.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  gsl_install:
+    type: bool
+    default: true
+    define: GSL_INSTALL
+    description: "CMake define -DGSL_INSTALL"
+  gsl_test:
+    type: bool
+    default: false
+    define: GSL_TEST
+    description: "CMake define -DGSL_TEST"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

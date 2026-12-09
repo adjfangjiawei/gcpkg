@@ -1,10 +1,17 @@
 schema: 1
 port: cgltf
 
+url_template: "https://codeload.github.com/jkuhlmann/cgltf/tar.gz/refs/tags/v{version}"
 # Single-file glTF 2.0 loader/writer.  Upstream has NO build system and no
 # option() switches: it ships cgltf.h, cgltf_write.h and five test programs.
 # The switches below are therefore gcpkg capabilities; each performs a real
 # action and has an explicit opt-out twin.
+options:
+  tests:
+    type: bool
+    default: false
+    description: Compile and run cgltf upstream tests during build
+
 features:
   headers:
     default: true

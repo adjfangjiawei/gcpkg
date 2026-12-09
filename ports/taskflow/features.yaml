@@ -1,19 +1,47 @@
 schema: 1
 port: taskflow
 
+url_template: "https://codeload.github.com/taskflow/taskflow/tar.gz/refs/tags/v{version}"
 # Header-only C++ task-graph parallelism library.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  tf_build_benchmarks:
+    type: bool
+    default: false
+    define: TF_BUILD_BENCHMARKS
+    description: "CMake define -DTF_BUILD_BENCHMARKS"
+  tf_build_examples:
+    type: bool
+    default: false
+    define: TF_BUILD_EXAMPLES
+    description: "CMake define -DTF_BUILD_EXAMPLES"
+  tf_build_profiler:
+    type: bool
+    default: false
+    define: TF_BUILD_PROFILER
+    description: "CMake define -DTF_BUILD_PROFILER"
+  tf_build_tests:
+    type: bool
+    default: false
+    define: TF_BUILD_TESTS
+    description: "CMake define -DTF_BUILD_TESTS"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

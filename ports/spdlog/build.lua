@@ -206,18 +206,12 @@ return recipe.cmake {
         defines = function(ctx)
             local on = ctx.features.enabled
             local external = on["fmt-external"]
+            local isShared = (ctx.linkage and ctx.linkage() == "shared") or on["shared"]
             return {
                 SPDLOG_FMT_EXTERNAL = (external and "ON" or "OFF"),
                 SPDLOG_INSTALL = (on["install"] and "ON" or "OFF"),
-                SPDLOG_BUILD_TESTS = "OFF",
-                SPDLOG_BUILD_TESTS_HO = "OFF",
-                SPDLOG_BUILD_EXAMPLE = "OFF",
-                SPDLOG_BUILD_EXAMPLE_HO = "OFF",
-                SPDLOG_BUILD_BENCH = "OFF",
-                SPDLOG_BUILD_SHARED = (on["shared"] and "ON" or "OFF"),
-                SPDLOG_BUILD_PIC = "ON",
-                BUILD_SHARED_LIBS = (on["shared"] and "ON" or "OFF"),
-                CMAKE_BUILD_TYPE = "Release",
+                SPDLOG_BUILD_SHARED = (isShared and "ON" or "OFF"),
+                BUILD_SHARED_LIBS = (isShared and "ON" or "OFF"),
                 CMAKE_INSTALL_INCLUDEDIR = "include",
                 CMAKE_INSTALL_LIBDIR = "lib",
                 CMAKE_INSTALL_DATADIR = "share",

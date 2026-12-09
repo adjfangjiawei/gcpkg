@@ -23,8 +23,10 @@ return recipe.gn {
     source = function(o)
         local cache = util.join(o.dir, ".cache")
         fs.mkdirs(cache)
+        local mainUrl = (type(o.source) == "table" and o.source.url) or MAIN.url
+        local mainSha = (mainUrl == MAIN.url) and MAIN.sha256 or (type(o.source) == "table" and o.source.sha256 or nil)
         local main = util.join(cache, "crashpad.tar.gz")
-        net.download(MAIN.url, main, MAIN.sha256, { log = o.log })
+        net.download(mainUrl, main, mainSha, { log = o.log })
         net.extract(main, o.dir, 1, { log = o.log })
         for _, x in ipairs(EXTRA) do
             local archive = util.join(cache, x.name .. ".tar.gz")
@@ -39,8 +41,10 @@ return recipe.gn {
             local tool = ctx.dep("gn")
             if not tool or not tool.prefix then error("crashpad needs the gn tool port") end
             local shim = util.join(tool.prefix, "libexec", "gcpkg-gn-clang")
+            local bt = ctx.build_type and ctx.build_type() or "Release"
+            local isDebug = tostring(bt):lower() == "debug"
             return {
-                "is_debug=false",
+                "is_debug=" .. (isDebug and "true" or "false"),
                 'clang_path="' .. shim .. '"',
             }
         end,

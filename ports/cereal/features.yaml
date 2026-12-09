@@ -1,19 +1,62 @@
 schema: 1
 port: cereal
 
+url_template: "https://codeload.github.com/USCiLab/cereal/tar.gz/refs/tags/v{version}"
 # Header-only C++ serialization; just upstream install rules.
+options:
+  build_doc:
+    type: bool
+    default: false
+    define: BUILD_DOC
+    description: "CMake define -DBUILD_DOC"
+  build_sandbox:
+    type: bool
+    default: false
+    define: BUILD_SANDBOX
+    description: "CMake define -DBUILD_SANDBOX"
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  build_tests:
+    type: bool
+    default: false
+    define: BUILD_TESTS
+    description: "CMake define -DBUILD_TESTS"
+  cereal_install:
+    type: bool
+    default: true
+    define: CEREAL_INSTALL
+    description: "CMake define -DCEREAL_INSTALL"
+  just_install_cereal:
+    type: bool
+    default: true
+    define: JUST_INSTALL_CEREAL
+    description: "CMake define -DJUST_INSTALL_CEREAL"
+  skip_performance_comparison:
+    type: bool
+    default: true
+    define: SKIP_PERFORMANCE_COMPARISON
+    description: "CMake define -DSKIP_PERFORMANCE_COMPARISON"
+  with_werror:
+    type: bool
+    default: false
+    define: WITH_WERROR
+    description: "CMake define -DWITH_WERROR"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

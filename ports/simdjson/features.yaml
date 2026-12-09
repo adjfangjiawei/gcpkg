@@ -1,6 +1,7 @@
 schema: 1
 port: simdjson
 
+url_template: "https://codeload.github.com/simdjson/simdjson/tar.gz/refs/tags/v{version}"
 # R20 new-standard re-audit of Ada's old simdjson dependency.  The previous
 # draft had `no-tests [on] static [on] shared [off]` plus a recipe that forced
 # SIMDJSON_DEVELOPER_MODE=OFF, BUILD_TESTING=OFF and the old just-library bypass,
@@ -34,6 +35,33 @@ port: simdjson
 # Every feature below is a positive capability default ON.  The six `no-*`
 # opt-outs only skip post-install verification; no build-affecting feature can
 # be turned off, and there is no default-ON negative feature any more.
+options:
+  simdjson_build_static_lib:
+    type: bool
+    default: false
+    define: SIMDJSON_BUILD_STATIC_LIB
+    description: "Build simdjson_static library along with simdjson"
+  simdjson_developer_mode:
+    type: bool
+    default: false
+    define: SIMDJSON_DEVELOPER_MODE
+    description: "Enable targets for developing simdjson"
+  simdjson_disable_deprecated_api:
+    type: bool
+    default: false
+    define: SIMDJSON_DISABLE_DEPRECATED_API
+    description: "Disables deprecated APIs"
+  simdjson_enable_threads:
+    type: bool
+    default: true
+    define: SIMDJSON_ENABLE_THREADS
+    description: "Link with thread support"
+  simdjson_prefer_lsx:
+    type: bool
+    default: true
+    define: SIMDJSON_PREFER_LSX
+    description: "Prefer LoongArch SX"
+
 features:
   shared:
     default: true

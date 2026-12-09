@@ -1,22 +1,30 @@
 schema: 1
 port: jansson
 
+url_template: "https://codeload.github.com/akheron/jansson/tar.gz/refs/tags/v{version}"
 # JSON C library; complements the existing json-c port.
 # Feature switches for this port.
+options:
+  jansson_build_docs:
+    type: bool
+    default: false
+    define: JANSSON_BUILD_DOCS
+    description: "CMake define -DJANSSON_BUILD_DOCS"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
 
 # Available upstream releases with pinned URL/SHA256.

@@ -14,15 +14,7 @@ return recipe.cmake {
     dependencies = {},
     cmake = {
         generator = "Ninja",
-        defines = {
-            CMAKE_BUILD_TYPE = "Release",
-            CMAKE_INSTALL_LIBDIR = "lib",
-            CMAKE_POSITION_INDEPENDENT_CODE = "ON",
-            BUILD_SHARED_LIBS = "OFF", BUILD_TESTING = "OFF",
-            BUILD_SHARED = "OFF", BUILD_FRAMEWORK = "OFF",
-            BUILD_UNIVERSAL = "OFF", BUILD_OSX_I386 = "OFF",
-            USE_LIBCXX = "OFF", USE_CUSTOM_LIBCXX = "OFF",
-        },
+        defines = { CMAKE_INSTALL_LIBDIR = "lib" },
         args = {},
     },
     exports = {

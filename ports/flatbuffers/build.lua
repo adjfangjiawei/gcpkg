@@ -16,14 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          BUILD_TESTING = "OFF",
-          FLATBUFFERS_BUILD_TESTS = "OFF",
-          FLATBUFFERS_BUILD_GRPCTEST = "OFF",
-          FLATBUFFERS_BUILD_FLATBUFFERS = "OFF",
-          FLATBUFFERS_BUILD_SHAREDLIB = "OFF",
-          FLATBUFFERS_BUILD_FLATLIB = "ON",
-        },
+        defines = {},
         args = {},
     },
     exports = {

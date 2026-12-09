@@ -1,10 +1,38 @@
 schema: 1
 port: apr
 
+url_template: "https://archive.apache.org/dist/apr/apr-{version}.tar.gz"
 # R20: every capability this triplet supports is ON by default, and each one
 # carries its positive name plus a no-* twin.  `requires` is the dependency
 # gate: turning a feature off removes BOTH its build switch and its
 # source-built dependency from the bottom-up install order.
+options:
+  dso:
+    type: bool
+    default: true
+    enable: "dso"
+    description: "Enable dynamic shared object loading"
+  ipv6:
+    type: bool
+    default: true
+    enable: "ipv6"
+    description: "Enable IPv6 socket support"
+  nonportable_atomics:
+    type: bool
+    default: true
+    enable: "nonportable-atomics"
+    description: "Use faster platform-specific atomic operations"
+  pool_debug:
+    type: bool
+    default: false
+    enable: "pool-debug"
+    description: "Enable APR memory pool debugging"
+  threads:
+    type: bool
+    default: true
+    enable: "threads"
+    description: "Enable POSIX threading support"
+
 features:
   tests:
     default: true
@@ -13,7 +41,6 @@ features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
     conflicts: ["tests"]
   uuid:
     default: true
@@ -28,10 +55,10 @@ features:
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

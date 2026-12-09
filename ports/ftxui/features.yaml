@@ -1,19 +1,52 @@
 schema: 1
 port: ftxui
 
+url_template: "https://codeload.github.com/ArthurSonzogni/FTXUI/tar.gz/refs/tags/{version}"
 # Functional terminal UI; three static libraries, tests/examples/docs off.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  ftxui_build_docs:
+    type: bool
+    default: false
+    define: FTXUI_BUILD_DOCS
+    description: "CMake define -DFTXUI_BUILD_DOCS"
+  ftxui_build_examples:
+    type: bool
+    default: false
+    define: FTXUI_BUILD_EXAMPLES
+    description: "CMake define -DFTXUI_BUILD_EXAMPLES"
+  ftxui_build_tests:
+    type: bool
+    default: false
+    define: FTXUI_BUILD_TESTS
+    description: "CMake define -DFTXUI_BUILD_TESTS"
+  ftxui_enable_install:
+    type: bool
+    default: true
+    define: FTXUI_ENABLE_INSTALL
+    description: "CMake define -DFTXUI_ENABLE_INSTALL"
+  ftxui_quiet:
+    type: bool
+    default: true
+    define: FTXUI_QUIET
+    description: "CMake define -DFTXUI_QUIET"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

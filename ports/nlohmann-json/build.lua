@@ -234,12 +234,8 @@ return recipe.cmake {
         defines = function(ctx)
             local on = ctx.features.enabled
             return {
-                BUILD_TESTING = "OFF",
-                JSON_BuildTests = "OFF",
                 JSON_Install = (on["install"] and "ON" or "OFF"),
                 JSON_MultipleHeaders = (on["multi-header"] and "ON" or "OFF"),
-                JSON_CI = "OFF",
-                CMAKE_BUILD_TYPE = "Release",
                 CMAKE_INSTALL_INCLUDEDIR = "include",
                 CMAKE_INSTALL_LIBDIR = "lib",
                 CMAKE_INSTALL_DATADIR = "share",

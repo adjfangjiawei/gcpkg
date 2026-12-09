@@ -16,12 +16,7 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {
-          PCRE_BUILD_TESTS = "OFF",
-          PCRE_BUILD_PCREGREP = "OFF",
-          PCRE_BUILD_PCRECPP = "OFF",
-          BUILD_SHARED_LIBS = "OFF",
-        },
+        defines = {},
         args = {},
     },
     exports = {

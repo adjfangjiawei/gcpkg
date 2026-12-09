@@ -15,9 +15,7 @@ return recipe.meson {
     },
     dependencies = {},
     meson = {
-        options = {
-          legacy = "true"
-        },
+        options = {},
         auto_features = "disabled",
     },
     exports = {

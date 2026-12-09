@@ -1,21 +1,59 @@
 schema: 1
 port: sentencepiece
 
+url_template: "https://codeload.github.com/google/sentencepiece/tar.gz/refs/tags/v{version}"
 # SentencePiece tokenizer; bundled protobuf-lite/absl, tests off; ctx.jobs scales the memory-heavy trainer TUs.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  spm_absl_provider:
+    type: string
+    default: "internal"
+    define: SPM_ABSL_PROVIDER
+    description: "CMake define -DSPM_ABSL_PROVIDER"
+  spm_build_test:
+    type: bool
+    default: false
+    define: SPM_BUILD_TEST
+    description: "CMake define -DSPM_BUILD_TEST"
+  spm_enable_nfkc_compile:
+    type: bool
+    default: false
+    define: SPM_ENABLE_NFKC_COMPILE
+    description: "CMake define -DSPM_ENABLE_NFKC_COMPILE"
+  spm_enable_shared:
+    type: bool
+    default: false
+    define: SPM_ENABLE_SHARED
+    description: "CMake define -DSPM_ENABLE_SHARED"
+  spm_enable_tcmalloc:
+    type: bool
+    default: false
+    define: SPM_ENABLE_TCMALLOC
+    description: "CMake define -DSPM_ENABLE_TCMALLOC"
+  spm_protobuf_provider:
+    type: string
+    default: "internal"
+    define: SPM_PROTOBUF_PROVIDER
+    description: "CMake define -DSPM_PROTOBUF_PROVIDER"
+
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: []
+    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
     description: Build static libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: []
+    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
   shared:
     default: false

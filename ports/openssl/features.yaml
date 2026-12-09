@@ -1,6 +1,7 @@
 schema: 1
 port: openssl
 
+url_template: "https://github.com/openssl/openssl/releases/download/openssl-{version}/openssl-{version}.tar.gz"
 # New-standard (R20) re-audit of the curl L0 dependency chain.
 # Old draft: `no-shared`/`no-tests`/`no-docs` default ON, `shared`/`zlib`
 # default OFF, with a hand-written `perl Configure + make + install_sw`
@@ -21,6 +22,87 @@ port: openssl
 # libz. No negative `no-*` feature is ON by default. `dependencies = {}`
 # stays empty in build.lua: the only dependency is decided dynamically by
 # features.yaml. No homemade OpenSSLConfig.cmake is generated.
+options:
+  shared:
+    type: bool
+    default: true
+    on_args: ["shared"]
+    off_args: ["no-shared"]
+    description: Build OpenSSL shared libraries (libcrypto.so, libssl.so) in addition to static
+  zlib:
+    type: bool
+    default: true
+    on_args: ["zlib"]
+    off_args: ["no-zlib"]
+    requires: ["zlib"]
+    description: Enable zlib compression support in OpenSSL
+  asm:
+    type: bool
+    default: true
+    off_args: ["no-asm"]
+    description: Enable platform-specific assembly optimizations
+  threads:
+    type: bool
+    default: true
+    on_args: ["threads"]
+    off_args: ["no-threads"]
+    description: Enable multithreading support
+  deprecated:
+    type: bool
+    default: true
+    off_args: ["no-deprecated"]
+    description: Keep deprecated APIs available
+  legacy:
+    type: bool
+    default: true
+    off_args: ["no-legacy"]
+    description: Build legacy cryptographic provider
+  quic:
+    type: bool
+    default: true
+    off_args: ["no-quic"]
+    description: Enable QUIC protocol support (OpenSSL 3.2+)
+  tls1_3:
+    type: bool
+    default: true
+    off_args: ["no-tls1_3"]
+    description: Enable TLS 1.3 protocol support
+  dtls:
+    type: bool
+    default: true
+    off_args: ["no-dtls"]
+    description: Enable DTLS protocol support
+  fips:
+    type: bool
+    default: false
+    on_args: ["enable-fips"]
+    description: Build FIPS provider module
+  apps:
+    type: bool
+    default: true
+    off_args: ["no-apps"]
+    description: Build the openssl CLI tool
+  tests:
+    type: bool
+    default: false
+    off_args: ["no-tests"]
+    description: Build OpenSSL unit tests
+  docs:
+    type: bool
+    default: false
+    off_args: ["no-docs"]
+    description: Build and install OpenSSL documentation
+  engines:
+    type: bool
+    default: true
+    off_args: ["no-engine"]
+    description: Enable legacy ENGINE API support
+  dso:
+    type: bool
+    default: true
+    off_args: ["no-dso"]
+    description: Enable dynamic shared object loading
+
 features:
   library:
     default: true
