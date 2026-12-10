@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.16)
+project(absl_base_cmake LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+add_executable(absl_base_cmake src/main.cpp)
+target_link_libraries(absl_base_cmake PRIVATE absl_base absl_raw_logging_internal absl_log_severity absl_spinlock_wait absl_malloc_internal absl_throw_delegate pthread)

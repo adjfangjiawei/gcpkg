@@ -1,0 +1,6 @@
+project: asmjit-shared-cmake
+dependencies:
+  - asmjit
+features:
+  asmjit:
+    enable: [shared]

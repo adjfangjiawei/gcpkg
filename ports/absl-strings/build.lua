@@ -35,7 +35,8 @@ return recipe.cmake {
         local keep = { ["libabsl_strings.a"] = true, ["libabsl_strings.so"] = true, ["libabsl_strings_internal.a"] = true, ["libabsl_strings_internal.so"] = true, ["libabsl_string_view.a"] = true, ["libabsl_string_view.so"] = true, ["libabsl_str_format_internal.a"] = true, ["libabsl_str_format_internal.so"] = true, ["libabsl_cord.a"] = true, ["libabsl_cord.so"] = true, ["libabsl_cord_internal.a"] = true, ["libabsl_cord_internal.so"] = true, ["libabsl_cordz_info.a"] = true, ["libabsl_cordz_info.so"] = true, ["libabsl_cordz_handle.a"] = true, ["libabsl_cordz_handle.so"] = true, ["libabsl_cordz_functions.a"] = true, ["libabsl_cordz_functions.so"] = true }
         local libdir = util.join(ctx.prefix, "lib")
         for _, f in ipairs(fs.listdir(libdir) or {}) do
-            if (f:match("^libabsl_.*%.a$") or f:match("^libabsl_.*%.so")) and not keep[f] then
+            local base = f:gsub("%.so%..*$", ".so")
+            if (f:match("^libabsl_.*%.a$") or f:match("^libabsl_.*%.so")) and not keep[base] then
                 fs.rm(util.join(libdir, f))
             end
         end

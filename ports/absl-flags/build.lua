@@ -35,7 +35,8 @@ return recipe.cmake {
         local keep = { ["libabsl_flags_usage.a"] = true, ["libabsl_flags_usage.so"] = true, ["libabsl_flags_parse.a"] = true, ["libabsl_flags_parse.so"] = true, ["libabsl_flags_reflection.a"] = true, ["libabsl_flags_reflection.so"] = true, ["libabsl_flags_internal.a"] = true, ["libabsl_flags_internal.so"] = true, ["libabsl_flags_config.a"] = true, ["libabsl_flags_config.so"] = true, ["libabsl_flags_marshalling.a"] = true, ["libabsl_flags_marshalling.so"] = true, ["libabsl_flags_commandlineflag.a"] = true, ["libabsl_flags_commandlineflag.so"] = true, ["libabsl_flags_commandlineflag_internal.a"] = true, ["libabsl_flags_commandlineflag_internal.so"] = true, ["libabsl_flags_private_handle_accessor.a"] = true, ["libabsl_flags_private_handle_accessor.so"] = true, ["libabsl_flags_program_name.a"] = true, ["libabsl_flags_program_name.so"] = true, ["libabsl_flags_usage_internal.a"] = true, ["libabsl_flags_usage_internal.so"] = true }
         local libdir = util.join(ctx.prefix, "lib")
         for _, f in ipairs(fs.listdir(libdir) or {}) do
-            if (f:match("^libabsl_.*%.a$") or f:match("^libabsl_.*%.so")) and not keep[f] then
+            local base = f:gsub("%.so%..*$", ".so")
+            if (f:match("^libabsl_.*%.a$") or f:match("^libabsl_.*%.so")) and not keep[base] then
                 fs.rm(util.join(libdir, f))
             end
         end

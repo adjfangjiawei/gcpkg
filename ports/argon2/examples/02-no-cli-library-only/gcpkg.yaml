@@ -1,0 +1,4 @@
+project: argon2-no-cli
+features:
+  argon2:
+    enable: [no-cli]

@@ -35,7 +35,8 @@ return recipe.cmake {
         local keep = { ["libabsl_log_internal_check_op.a"] = true, ["libabsl_log_internal_check_op.so"] = true, ["libabsl_log_internal_conditions.a"] = true, ["libabsl_log_internal_conditions.so"] = true, ["libabsl_log_internal_format.a"] = true, ["libabsl_log_internal_format.so"] = true, ["libabsl_log_internal_globals.a"] = true, ["libabsl_log_internal_globals.so"] = true, ["libabsl_log_internal_log_sink_set.a"] = true, ["libabsl_log_internal_log_sink_set.so"] = true, ["libabsl_log_internal_message.a"] = true, ["libabsl_log_internal_message.so"] = true, ["libabsl_log_internal_nullguard.a"] = true, ["libabsl_log_internal_nullguard.so"] = true, ["libabsl_log_internal_proto.a"] = true, ["libabsl_log_internal_proto.so"] = true, ["libabsl_log_globals.a"] = true, ["libabsl_log_globals.so"] = true, ["libabsl_log_initialize.a"] = true, ["libabsl_log_initialize.so"] = true, ["libabsl_log_sink.a"] = true, ["libabsl_log_sink.so"] = true, ["libabsl_log_entry.a"] = true, ["libabsl_log_entry.so"] = true, ["libabsl_die_if_null.a"] = true, ["libabsl_die_if_null.so"] = true, ["libabsl_vlog_config_internal.a"] = true, ["libabsl_vlog_config_internal.so"] = true }
         local libdir = util.join(ctx.prefix, "lib")
         for _, f in ipairs(fs.listdir(libdir) or {}) do
-            if (f:match("^libabsl_.*%.a$") or f:match("^libabsl_.*%.so")) and not keep[f] then
+            local base = f:gsub("%.so%..*$", ".so")
+            if (f:match("^libabsl_.*%.a$") or f:match("^libabsl_.*%.so")) and not keep[base] then
                 fs.rm(util.join(libdir, f))
             end
         end

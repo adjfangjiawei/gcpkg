@@ -14,7 +14,7 @@ return recipe.header {
         strip = 1,
         extract_paths = { "*/absl/meta/*" },
     },
-    dependencies = { "absl-base" },
+    dependencies = {},
     install = function(ctx)
         local dst = util.join(ctx.prefix, "include", "absl", "meta")
         fs.mkdirs(dst)

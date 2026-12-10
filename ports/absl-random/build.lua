@@ -35,7 +35,8 @@ return recipe.cmake {
         local keep = { ["libabsl_random_distributions.a"] = true, ["libabsl_random_distributions.so"] = true, ["libabsl_random_seed_sequences.a"] = true, ["libabsl_random_seed_sequences.so"] = true, ["libabsl_random_internal_pool_urbg.a"] = true, ["libabsl_random_internal_pool_urbg.so"] = true, ["libabsl_random_internal_randen.a"] = true, ["libabsl_random_internal_randen.so"] = true, ["libabsl_random_internal_randen_hwaes.a"] = true, ["libabsl_random_internal_randen_hwaes.so"] = true, ["libabsl_random_internal_randen_hwaes_impl.a"] = true, ["libabsl_random_internal_randen_hwaes_impl.so"] = true, ["libabsl_random_internal_randen_slow.a"] = true, ["libabsl_random_internal_randen_slow.so"] = true, ["libabsl_random_internal_platform.a"] = true, ["libabsl_random_internal_platform.so"] = true, ["libabsl_random_internal_seed_material.a"] = true, ["libabsl_random_internal_seed_material.so"] = true, ["libabsl_random_seed_gen_exception.a"] = true, ["libabsl_random_seed_gen_exception.so"] = true }
         local libdir = util.join(ctx.prefix, "lib")
         for _, f in ipairs(fs.listdir(libdir) or {}) do
-            if (f:match("^libabsl_.*%.a$") or f:match("^libabsl_.*%.so")) and not keep[f] then
+            local base = f:gsub("%.so%..*$", ".so")
+            if (f:match("^libabsl_.*%.a$") or f:match("^libabsl_.*%.so")) and not keep[base] then
                 fs.rm(util.join(libdir, f))
             end
         end

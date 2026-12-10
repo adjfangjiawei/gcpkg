@@ -1,0 +1,3 @@
+project: argh-cmake
+dependencies:
+  - argh

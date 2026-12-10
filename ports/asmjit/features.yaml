@@ -23,6 +23,41 @@ options:
     default: false
     define: ASMJIT_NO_AARCH64
     description: "Disable AArch64 backend"
+  asmjit_no_jit:
+    type: bool
+    default: false
+    define: ASMJIT_NO_JIT
+    description: "Disable JitRuntime/JitAllocator"
+  asmjit_no_builder:
+    type: bool
+    default: false
+    define: ASMJIT_NO_BUILDER
+    description: "Disable Builder IR emitter"
+  asmjit_no_compiler:
+    type: bool
+    default: false
+    define: ASMJIT_NO_COMPILER
+    description: "Disable Compiler register-allocating IR"
+  asmjit_no_logging:
+    type: bool
+    default: false
+    define: ASMJIT_NO_LOGGING
+    description: "Disable formatting/logging support"
+  asmjit_no_text:
+    type: bool
+    default: false
+    define: ASMJIT_NO_TEXT
+    description: "Disable textual instruction formatting"
+  asmjit_no_validation:
+    type: bool
+    default: false
+    define: ASMJIT_NO_VALIDATION
+    description: "Disable instruction validation"
+  asmjit_no_introspection:
+    type: bool
+    default: false
+    define: ASMJIT_NO_INTROSPECTION
+    description: "Disable instruction introspection API"
 features:
   no-tests:
     default: false

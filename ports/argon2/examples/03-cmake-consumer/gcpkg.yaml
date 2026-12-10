@@ -1,0 +1,3 @@
+project: argon2-cmake
+dependencies:
+  - argon2

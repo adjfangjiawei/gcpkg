@@ -1,0 +1,3 @@
+project: argparse-cmake
+dependencies:
+  - argparse

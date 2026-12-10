@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.16)
+project(as_math_cmake LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+add_executable(as_math_cmake src/main.cpp)
+target_link_libraries(as_math_cmake PRIVATE angelscript_scriptmath angelscript m pthread)

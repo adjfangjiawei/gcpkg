@@ -170,17 +170,46 @@ local function fnv1a_hex(s)
     return string.format("%08x%08x", h1, h2)
 end
 
+local function has_archive_ext(path)
+    local p = path:lower()
+    for _, ext in ipairs({ ".tar.gz", ".tar.xz", ".tar.bz2", ".tar.zst", ".tgz", ".txz", ".tbz2", ".tar", ".zip" }) do
+        if util.endswith(p, ext) then return true end
+    end
+    return false
+end
+
+local function detect_magic(path)
+    if has_archive_ext(path) then return nil end
+    local ok, data = pcall(function() return gcpkg.fs.read(path) end)
+    if not ok or type(data) ~= "string" or #data < 4 then return nil end
+    local b1, b2, b3, b4 = data:byte(1, 4)
+    if b1 == 0x7f and b2 == 0x45 and b3 == 0x4c and b4 == 0x46 then return "elf" end
+    if b1 == 0x4d and b2 == 0x5a then return "pe" end
+    if b1 == 0x23 and b2 == 0x21 then return "script" end
+    if b1 == 0x50 and b2 == 0x4b and b3 == 0x03 and b4 == 0x04 then return "zip" end
+    if (b1 == 0xcf and b2 == 0xfa and b3 == 0xed and b4 == 0xfe) or
+       (b1 == 0xfe and b2 == 0xed and b3 == 0xfa and b4 == 0xcf) then return "macho" end
+    return nil
+end
+
 function M.extract(archive, dest, strip, opts)
     opts = opts or {}
     fs.mkdirs(dest)
     local started = now()
     local base = util.basename(archive)
     local size = fileSize(archive)
+    local magic = detect_magic(archive)
+    if opts.raw == true or magic == "elf" or magic == "pe" or magic == "macho" or magic == "script" then
+        local cleanName = base:gsub("^url%-%x+%-", "")
+        phase(opts, "step", "staging raw file " .. cleanName .. " (" .. humanBytes(size) .. ") -> " .. dest)
+        gcpkg.exec({ "cp", "-f", archive, util.join(dest, cleanName) }, { log = opts.log })
+        return
+    end
     phase(opts, "step", "extracting " .. base .. " (" .. humanBytes(size) ..
           ") -> " .. dest)
     phase(opts, "info", "  expanding source tree: progress is printed while tar runs")
 
-    if util.endswith(archive, ".zip") then
+    if util.endswith(archive, ".zip") or magic == "zip" then
         local stripCount = strip == nil and 1 or tonumber(strip) or 0
         if stripCount > 0 then
             local tmp = dest .. ".zip-extract"

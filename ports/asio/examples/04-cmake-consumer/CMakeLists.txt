@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(asio_cmake LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+add_executable(asio_cmake src/main.cpp)
+target_compile_definitions(asio_cmake PRIVATE ASIO_STANDALONE)
+target_link_libraries(asio_cmake PRIVATE pthread)

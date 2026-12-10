@@ -35,7 +35,8 @@ return recipe.cmake {
         local keep = { ["libabsl_hash.a"] = true, ["libabsl_hash.so"] = true, ["libabsl_city.a"] = true, ["libabsl_city.so"] = true, ["libabsl_low_level_hash.a"] = true, ["libabsl_low_level_hash.so"] = true }
         local libdir = util.join(ctx.prefix, "lib")
         for _, f in ipairs(fs.listdir(libdir) or {}) do
-            if (f:match("^libabsl_.*%.a$") or f:match("^libabsl_.*%.so")) and not keep[f] then
+            local base = f:gsub("%.so%..*$", ".so")
+            if (f:match("^libabsl_.*%.a$") or f:match("^libabsl_.*%.so")) and not keep[base] then
                 fs.rm(util.join(libdir, f))
             end
         end

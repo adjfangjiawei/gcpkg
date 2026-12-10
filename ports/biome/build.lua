@@ -7,7 +7,7 @@ local function build(ctx)
     fs.mkdirs(bindir)
     for _, f in ipairs(fs.listdir(ctx.src) or {}) do
         local p = ctx.src .. "/" .. f
-        if fs.isfile(p) then
+        if not f:match("^%.") and fs.isfile(p) then
             ctx.exec({ "cp", "-a", p, bindir .. "/biome" }, { cwd = ctx.src, log = ctx.log })
             ctx.exec({ "chmod", "+x", bindir .. "/biome" }, { cwd = bindir, log = ctx.log })
             break

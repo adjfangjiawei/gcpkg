@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.16)
+project(libargon2_shared_cmake LANGUAGES C)
+set(CMAKE_C_STANDARD 11)
+add_executable(libargon2_shared_cmake src/main.c)
+target_link_libraries(libargon2_shared_cmake PRIVATE argon2 pthread)

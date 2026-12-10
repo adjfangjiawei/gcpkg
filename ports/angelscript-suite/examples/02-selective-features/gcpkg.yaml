@@ -1,0 +1,5 @@
+project: as-suite-selective
+features:
+  angelscript-suite:
+    enable: [stdstring, math]
+    disable: [array, builder, dictionary, helper]
