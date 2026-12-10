@@ -1,0 +1,8 @@
+schema: 1
+port: pdfium-fxge
+url_template: "https://pdfium.googlesource.com/pdfium/+archive/refs/heads/{version}.tar.gz"
+options:
+  is_debug: { type: bool, default: false, define: is_debug, description: "GN is_debug build flag" }
+features:
+  static: { default: true, description: Static pdfium-fxge component, conflicts: ["shared"] }
+  shared: { default: false, description: Shared component build, conflicts: ["static"] }

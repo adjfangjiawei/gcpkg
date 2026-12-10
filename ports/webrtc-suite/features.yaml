@@ -1,0 +1,13 @@
+schema: 1
+port: webrtc-suite
+features:
+  api: { default: true, description: "Include atomic webrtc-api", requires: ["webrtc-api"] }
+  audio-processing: { default: true, description: "Include atomic webrtc-audio-processing", requires: ["webrtc-audio-processing"] }
+  audio: { default: false, description: "Include atomic webrtc-audio", requires: ["webrtc-audio"] }
+  video: { default: false, description: "Include atomic webrtc-video", requires: ["webrtc-video"] }
+  rtp-rtcp: { default: false, description: "Include atomic webrtc-rtp-rtcp", requires: ["webrtc-rtp-rtcp"] }
+  congestion-control: { default: false, description: "Include atomic webrtc-congestion-control", requires: ["webrtc-congestion-control"] }
+  pacing: { default: false, description: "Include atomic webrtc-pacing", requires: ["webrtc-pacing"] }
+  p2p: { default: false, description: "Include atomic webrtc-p2p", requires: ["webrtc-p2p"] }
+  media: { default: false, description: "Include atomic webrtc-media", requires: ["webrtc-media"] }
+  pc: { default: false, description: "Include atomic webrtc-pc", requires: ["webrtc-pc"] }

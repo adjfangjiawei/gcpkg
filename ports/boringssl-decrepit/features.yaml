@@ -1,0 +1,10 @@
+schema: 1
+port: boringssl-decrepit
+url_template: "https://codeload.github.com/google/boringssl/tar.gz/refs/tags/{version}"
+options:
+  build_testing: { type: bool, default: false, define: BUILD_TESTING, description: "Build BoringSSL tests" }
+  openssl_no_asm: { type: bool, default: false, define: OPENSSL_NO_ASM, description: "Disable assembly optimizations" }
+  install_enabled: { type: bool, default: true, define: INSTALL_ENABLED, description: "Enable install target" }
+features:
+  static: { default: true, description: Build static libdecrepit.a, args: ["-DBUILD_SHARED_LIBS=OFF"], conflicts: ["shared"] }
+  shared: { default: false, description: Build shared libdecrepit.so, args: ["-DBUILD_SHARED_LIBS=ON"], conflicts: ["static"] }

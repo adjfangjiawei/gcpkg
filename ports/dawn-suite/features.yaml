@@ -1,0 +1,7 @@
+schema: 1
+port: dawn-suite
+features:
+  tint: { default: true, description: "Include atomic dawn-tint", requires: ["dawn-tint"] }
+  wire: { default: true, description: "Include atomic dawn-wire", requires: ["dawn-wire"] }
+  proc: { default: false, description: "Include atomic dawn-proc", requires: ["dawn-proc"] }
+  native: { default: false, description: "Include atomic dawn-native", requires: ["dawn-native"] }

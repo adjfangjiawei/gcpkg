@@ -1,0 +1,4 @@
+schema: 1
+port: depot-tools-cipd
+features:
+  default: { default: true, description: "Provide depot-tools-cipd from depot-tools" }

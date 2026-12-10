@@ -1,0 +1,17 @@
+-- chromium-content-app -- fine-grained atomic Chromium component (//content/app:app).
+local chromium = require("gcpkg.chromium_modular")
+return {
+    name = "chromium-content-app",
+    version = "main",
+    license = "BSD-3-Clause",
+    homepage = "https://www.chromium.org",
+    description = "Chromium content atomic ContentMain multi-process entry orchestrator",
+    dependencies = { "chromium-src", "depot-tools", "chromium-content-browser", "chromium-content-renderer", "chromium-content-gpu", "chromium-content-utility" },
+    build = function(ctx)
+        return chromium.build_gn_component(ctx, {
+            gn_target = "//content/app:app",
+            header_dirs = { "content/app" },
+            lib_names = { "content_app" },
+        })
+    end,
+}

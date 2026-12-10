@@ -1,0 +1,7 @@
+schema: 1
+port: skcms
+url_template: "https://skia.googlesource.com/skcms/+archive/refs/heads/{version}.tar.gz"
+options: {}
+features:
+  static: { default: true, description: Build static libskcms.a, args: ["-DBUILD_SHARED_LIBS=OFF"], conflicts: ["shared"] }
+  shared: { default: false, description: Build shared libskcms.so, args: ["-DBUILD_SHARED_LIBS=ON"], conflicts: ["static"] }

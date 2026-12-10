@@ -1,0 +1,18 @@
+-- v8-torque -- atomic v8 component port (//:torque).
+local chromium = require("gcpkg.chromium_modular")
+return {
+    name = "v8-torque",
+    version = "13.2.152.36",
+    license = "BSD-3-Clause",
+    homepage = "https://v8.dev",
+    description = "V8 atomic Torque DSL builtin compiler tool",
+    source = { url = "https://codeload.github.com/v8/v8/tar.gz/refs/tags/13.2.152.36", strip = 1 },
+    dependencies = { "gn", "ninja", "v8-libbase" },
+    build = function(ctx)
+        return chromium.build_gn_component(ctx, {
+            gn_target = "//:torque",
+            header_dirs = { "src/torque" },
+            lib_names = { "torque" },
+        })
+    end,
+}

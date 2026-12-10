@@ -1,0 +1,8 @@
+schema: 1
+port: chromium-mojo
+features:
+  system: { default: true, description: "Include atomic chromium-mojo-system", requires: ["chromium-mojo-system"] }
+  base: { default: true, description: "Include atomic chromium-mojo-base", requires: ["chromium-mojo-base"] }
+  bindings: { default: true, description: "Include atomic chromium-mojo-bindings", requires: ["chromium-mojo-bindings"] }
+  platform: { default: true, description: "Include atomic chromium-mojo-platform", requires: ["chromium-mojo-platform"] }
+  proxy: { default: true, description: "Include atomic chromium-mojo-proxy", requires: ["chromium-mojo-proxy"] }

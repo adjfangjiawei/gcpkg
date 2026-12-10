@@ -1,34 +1,21 @@
--- double-conversion 3.3.0 -- gcpkg port definition.
--- IEEE-754 decimal conversion routines; static build.
-
+-- double-conversion 3.3.1 -- V8/Chromium binary-decimal floating point conversion library.
 local recipe = require("gcpkg.recipe")
-
 return recipe.cmake {
     name = "double-conversion",
-    version = "3.3.0",
+    version = "3.3.1",
     license = "BSD-3-Clause",
     homepage = "https://github.com/google/double-conversion",
-    description = "Binary-decimal and decimal-binary IEEE-754 conversion",
+    description = "Efficient binary-decimal and decimal-binary routines for IEEE doubles (from V8/Chromium)",
     source = {
-        url = "https://codeload.github.com/google/double-conversion/tar.gz/refs/tags/v3.3.0",
-        sha256 = "04ec44461850abbf33824da84978043b22554896b552c5fd11a9c5ae4b4d296e",
+        url = "https://codeload.github.com/google/double-conversion/tar.gz/refs/tags/v3.3.1",
         strip = 1,
     },
     dependencies = {},
-    cmake = {
-        defines = {},
-        args = {},
-    },
+    cmake = { generator = "Ninja", defines = {} },
     exports = {
-      includes = {
-        "@PREFIX@/include",
-      },
-      libdirs = {
-        "@LIBDIR@",
-      },
-      libs = {
-        "double-conversion",
-      },
-      binaries = {},
+        includes = { "@PREFIX@/include", "@PREFIX@/include/double-conversion" },
+        libdirs = { "@LIBDIR@" },
+        libs = { "double-conversion" },
+        binaries = {},
     },
 }

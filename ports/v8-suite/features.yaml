@@ -1,0 +1,10 @@
+schema: 1
+port: v8-suite
+features:
+  libplatform: { default: true, description: "Include atomic v8-libplatform", requires: ["v8-libplatform"] }
+  cppgc: { default: true, description: "Include atomic v8-cppgc", requires: ["v8-cppgc"] }
+  torque: { default: false, description: "Include atomic v8-torque", requires: ["v8-torque"] }
+  inspector: { default: false, description: "Include atomic v8-inspector", requires: ["v8-inspector"] }
+  wasm: { default: false, description: "Include atomic v8-wasm", requires: ["v8-wasm"] }
+  compiler: { default: false, description: "Include atomic v8-compiler", requires: ["v8-compiler"] }
+  core: { default: false, description: "Include atomic v8-core", requires: ["v8-core"] }

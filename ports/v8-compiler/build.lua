@@ -1,0 +1,18 @@
+-- v8-compiler -- atomic v8 component port (//:v8_compiler).
+local chromium = require("gcpkg.chromium_modular")
+return {
+    name = "v8-compiler",
+    version = "13.2.152.36",
+    license = "BSD-3-Clause",
+    homepage = "https://v8.dev",
+    description = "V8 atomic TurboFan/Maglev optimizing JIT compiler",
+    source = { url = "https://codeload.github.com/v8/v8/tar.gz/refs/tags/13.2.152.36", strip = 1 },
+    dependencies = { "gn", "ninja", "v8-libbase", "v8-torque" },
+    build = function(ctx)
+        return chromium.build_gn_component(ctx, {
+            gn_target = "//:v8_compiler",
+            header_dirs = { "src/compiler" },
+            lib_names = { "v8_compiler" },
+        })
+    end,
+}

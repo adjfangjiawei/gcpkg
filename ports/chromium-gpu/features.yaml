@@ -1,0 +1,10 @@
+schema: 1
+port: chromium-gpu
+features:
+  cmdbuf-common: { default: true, description: "Include atomic chromium-gpu-cmdbuf-common", requires: ["chromium-gpu-cmdbuf-common"] }
+  cmdbuf-client: { default: true, description: "Include atomic chromium-gpu-cmdbuf-client", requires: ["chromium-gpu-cmdbuf-client"] }
+  cmdbuf-service: { default: true, description: "Include atomic chromium-gpu-cmdbuf-service", requires: ["chromium-gpu-cmdbuf-service"] }
+  ipc-common: { default: true, description: "Include atomic chromium-gpu-ipc-common", requires: ["chromium-gpu-ipc-common"] }
+  ipc-client: { default: true, description: "Include atomic chromium-gpu-ipc-client", requires: ["chromium-gpu-ipc-client"] }
+  ipc-service: { default: true, description: "Include atomic chromium-gpu-ipc-service", requires: ["chromium-gpu-ipc-service"] }
+  vulkan: { default: true, description: "Include atomic chromium-gpu-vulkan", requires: ["chromium-gpu-vulkan"] }

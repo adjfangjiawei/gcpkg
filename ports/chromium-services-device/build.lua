@@ -1,0 +1,17 @@
+-- chromium-services-device -- fine-grained atomic Chromium component (//services/device:device).
+local chromium = require("gcpkg.chromium_modular")
+return {
+    name = "chromium-services-device",
+    version = "main",
+    license = "BSD-3-Clause",
+    homepage = "https://www.chromium.org",
+    description = "Chromium atomic services/device: USB/HID/Bluetooth/Geolocation/Battery hardware service",
+    dependencies = { "chromium-src", "depot-tools", "chromium-mojo-bindings" },
+    build = function(ctx)
+        return chromium.build_gn_component(ctx, {
+            gn_target = "//services/device:device",
+            header_dirs = { "services/device" },
+            lib_names = { "service_device" },
+        })
+    end,
+}

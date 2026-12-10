@@ -1,0 +1,17 @@
+-- chromium-components-update-client -- fine-grained atomic Chromium component (//components/update_client:update_client).
+local chromium = require("gcpkg.chromium_modular")
+return {
+    name = "chromium-components-update-client",
+    version = "main",
+    license = "BSD-3-Clause",
+    homepage = "https://www.chromium.org",
+    description = "Chromium atomic components/update_client: Omaha differential update protocol client",
+    dependencies = { "chromium-src", "depot-tools", "chromium-net-url-request", "chromium-components-crx-file" },
+    build = function(ctx)
+        return chromium.build_gn_component(ctx, {
+            gn_target = "//components/update_client:update_client",
+            header_dirs = { "components/update_client" },
+            lib_names = { "update_client" },
+        })
+    end,
+}

@@ -1,28 +1,8 @@
 schema: 1
 port: double-conversion
-
 url_template: "https://codeload.github.com/google/double-conversion/tar.gz/refs/tags/v{version}"
-# IEEE-754 decimal conversion routines; static build.
-# Feature switches for this port.
 options:
-  build_testing:
-    type: bool
-    default: false
-    define: BUILD_TESTING
-    description: "CMake define -DBUILD_TESTING"
-
+  build_testing: { type: bool, default: false, define: BUILD_TESTING, description: "Build double-conversion tests" }
 features:
-  no-tests:
-    default: false
-    description: Skip the upstream test suite
-    args: ["-DBUILD_TESTING=OFF"]
-  static:
-    default: true
-    description: Build static libraries
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
-  shared:
-    default: false
-    description: Build shared libraries
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+  static: { default: true, description: Build static libdouble-conversion.a, args: ["-DBUILD_SHARED_LIBS=OFF"], conflicts: ["shared"] }
+  shared: { default: false, description: Build shared libdouble-conversion.so, args: ["-DBUILD_SHARED_LIBS=ON"], conflicts: ["static"] }

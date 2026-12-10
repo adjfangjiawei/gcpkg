@@ -1,0 +1,18 @@
+schema: 1
+port: depot-tools
+url_template: "https://chromium.googlesource.com/chromium/tools/depot_tools/+archive/refs/heads/{version}.tar.gz"
+
+options:
+  auto_update:
+    type: bool
+    default: false
+    description: "Allow depot_tools to self-update on invocation (DEPOT_TOOLS_UPDATE=0 when false for hermetic builds)"
+
+features:
+  python:
+    default: false
+    description: Also require self-contained gcpkg python port
+    requires: ["python"]
+  default:
+    default: true
+    description: Install Chromium depot_tools + gn + ninja

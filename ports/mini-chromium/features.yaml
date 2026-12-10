@@ -1,0 +1,7 @@
+schema: 1
+port: mini-chromium
+url_template: "https://chromium.googlesource.com/chromium/mini_chromium/+archive/refs/heads/{version}.tar.gz"
+options: {}
+features:
+  static: { default: true, description: Build static libmini_chromium_base.a, args: ["-DBUILD_SHARED_LIBS=OFF"], conflicts: ["shared"] }
+  shared: { default: false, description: Build shared libmini_chromium_base.so, args: ["-DBUILD_SHARED_LIBS=ON"], conflicts: ["static"] }

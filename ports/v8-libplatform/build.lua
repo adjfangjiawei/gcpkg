@@ -1,0 +1,18 @@
+-- v8-libplatform -- atomic v8 component port (//:v8_libplatform).
+local chromium = require("gcpkg.chromium_modular")
+return {
+    name = "v8-libplatform",
+    version = "13.2.152.36",
+    license = "BSD-3-Clause",
+    homepage = "https://v8.dev",
+    description = "V8 atomic default worker-pool & task-runner platform",
+    source = { url = "https://codeload.github.com/v8/v8/tar.gz/refs/tags/13.2.152.36", strip = 1 },
+    dependencies = { "gn", "ninja", "v8-libbase" },
+    build = function(ctx)
+        return chromium.build_gn_component(ctx, {
+            gn_target = "//:v8_libplatform",
+            header_dirs = { "include/libplatform" },
+            lib_names = { "v8_libplatform" },
+        })
+    end,
+}

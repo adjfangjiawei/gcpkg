@@ -1,0 +1,17 @@
+-- chromium-components-tracing -- fine-grained atomic Chromium component (//components/tracing:tracing).
+local chromium = require("gcpkg.chromium_modular")
+return {
+    name = "chromium-components-tracing",
+    version = "main",
+    license = "BSD-3-Clause",
+    homepage = "https://www.chromium.org",
+    description = "Chromium atomic components/tracing: Perfetto background tracing & startup config",
+    dependencies = { "chromium-src", "depot-tools", "perfetto-sdk" },
+    build = function(ctx)
+        return chromium.build_gn_component(ctx, {
+            gn_target = "//components/tracing:tracing",
+            header_dirs = { "components/tracing" },
+            lib_names = { "tracing" },
+        })
+    end,
+}
