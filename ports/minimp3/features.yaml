@@ -1,0 +1,10 @@
+schema: 1
+port: minimp3
+
+url_template: "https://codeload.github.com/lieff/minimp3/tar.gz/refs/tags/{version}"
+options: {}
+features:
+  default:
+    default: true
+    description: Install public headers
+    args: []

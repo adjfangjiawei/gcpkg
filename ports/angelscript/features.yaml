@@ -1,0 +1,25 @@
+schema: 1
+port: angelscript
+
+url_template: "https://www.angelcode.com/angelscript/sdk/files/angelscript_{version}.zip"
+options:
+  as_no_exceptions:
+    type: bool
+    default: false
+    define: AS_NO_EXCEPTIONS
+    description: "Disable C++ exceptions in AngelScript"
+features:
+  no-tests:
+    default: false
+    description: Disable upstream test suite
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

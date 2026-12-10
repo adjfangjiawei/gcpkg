@@ -1,0 +1,10 @@
+schema: 1
+port: stb-image-write
+
+url_template: "https://codeload.github.com/nothings/stb/tar.gz/{version}"
+options: {}
+features:
+  default:
+    default: true
+    description: Install stb-image-write atomic component header
+    args: []

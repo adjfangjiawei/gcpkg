@@ -1,0 +1,28 @@
+schema: 1
+port: ruby
+
+url_template: "https://cache.ruby-lang.org/pub/ruby/{major_minor}/ruby-{version}.tar.xz"
+options:
+  install_doc:
+    type: bool
+    default: false
+    flag_on: "--enable-install-doc"
+    flag_off: "--disable-install-doc"
+    description: "Install RDoc documentation"
+  yjit:
+    type: bool
+    default: false
+    flag_on: "--enable-yjit"
+    flag_off: "--disable-yjit"
+    description: "Enable YJIT compiler"
+features:
+  static:
+    default: true
+    description: Build static libruby
+    args: ["--disable-shared"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libruby
+    args: ["--enable-shared"]
+    conflicts: ["static"]

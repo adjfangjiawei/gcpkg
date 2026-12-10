@@ -1,0 +1,26 @@
+schema: 1
+port: yasm
+
+url_template: "https://www.tortall.net/projects/yasm/releases/yasm-{version}.tar.gz"
+options:
+  yasm_build_tests:
+    type: bool
+    default: false
+    define: YASM_BUILD_TESTS
+    description: "Build Yasm unit tests"
+  enable_nls:
+    type: bool
+    default: false
+    define: ENABLE_NLS
+    description: "Enable native language support"
+features:
+  static:
+    default: true
+    description: Build static libyasm
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libyasm
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

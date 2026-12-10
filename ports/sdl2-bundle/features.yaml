@@ -1,0 +1,25 @@
+schema: 1
+port: sdl2-bundle
+
+options: {}
+features:
+  image:
+    default: true
+    description: "Include SDL2_image codec library"
+    requires: ["sdl2-image"]
+    args: []
+  ttf:
+    default: true
+    description: "Include SDL2_ttf font rendering library"
+    requires: ["sdl2-ttf"]
+    args: []
+  mixer:
+    default: true
+    description: "Include SDL2_mixer audio mixer"
+    requires: ["sdl2-mixer"]
+    args: []
+  net:
+    default: true
+    description: "Include SDL2_net networking library"
+    requires: ["sdl2-net"]
+    args: []

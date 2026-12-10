@@ -1,0 +1,40 @@
+schema: 1
+port: lexbor
+
+url_template: "https://codeload.github.com/lexbor/lexbor/tar.gz/refs/tags/v{version}"
+options:
+  lexbor_build_shared:
+    type: bool
+    default: false
+    define: LEXBOR_BUILD_SHARED
+    description: "Build shared liblexbor"
+  lexbor_build_static:
+    type: bool
+    default: true
+    define: LEXBOR_BUILD_STATIC
+    description: "Build static liblexbor"
+  lexbor_build_tests:
+    type: bool
+    default: false
+    define: LEXBOR_BUILD_TESTS
+    description: "Build Lexbor tests"
+  lexbor_build_examples:
+    type: bool
+    default: false
+    define: LEXBOR_BUILD_EXAMPLES
+    description: "Build Lexbor examples"
+features:
+  no-tests:
+    default: false
+    description: Disable upstream test suite
+    args: ["-DLEXBOR_BUILD_TESTS=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DLEXBOR_BUILD_STATIC=ON", "-DLEXBOR_BUILD_SHARED=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DLEXBOR_BUILD_SHARED=ON", "-DLEXBOR_BUILD_STATIC=OFF"]
+    conflicts: ["static"]

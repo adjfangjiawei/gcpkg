@@ -1,0 +1,19 @@
+schema: 1
+port: argon2
+
+url_template: "https://codeload.github.com/P-H-C/phc-winner-argon2/tar.gz/refs/tags/{version}"
+options:
+  no_threads:
+    type: bool
+    default: false
+    flag_on: "NO_THREADS=1"
+    description: "Disable POSIX threads support"
+features:
+  static:
+    default: true
+    description: Build static libargon2.a
+    args: []
+  shared:
+    default: false
+    description: Build shared libargon2.so
+    args: []

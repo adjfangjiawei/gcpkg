@@ -1,0 +1,45 @@
+schema: 1
+port: testing-suite
+
+options: {}
+features:
+  doctest:
+    default: true
+    description: "doctest fast single-header C++ test framework"
+    requires: ["doctest"]
+    args: []
+  unity-test:
+    default: true
+    description: "Unity C unit test framework"
+    requires: ["unity-test"]
+    args: []
+  nanobench:
+    default: true
+    description: "nanobench microbenchmarking"
+    requires: ["nanobench"]
+    args: []
+  trompeloeil:
+    default: true
+    description: "Trompeloeil C++14 mocking framework"
+    requires: ["trompeloeil"]
+    args: []
+  catch2:
+    default: false
+    description: "Catch2 C++ test framework"
+    requires: ["catch2"]
+    args: []
+  snitch:
+    default: false
+    description: "snitch C++20 test framework"
+    requires: ["snitch"]
+    args: []
+  googletest:
+    default: false
+    description: "GoogleTest/GoogleMock"
+    requires: ["googletest"]
+    args: []
+  benchmark:
+    default: false
+    description: "Google Benchmark"
+    requires: ["benchmark"]
+    args: []

@@ -1,0 +1,20 @@
+schema: 1
+port: dr-libs
+
+options: {}
+features:
+  wav:
+    default: true
+    description: "Include dr_wav.h WAV codec component"
+    requires: ["dr-wav"]
+    args: []
+  mp3:
+    default: true
+    description: "Include dr_mp3.h MP3 codec component"
+    requires: ["dr-mp3"]
+    args: []
+  flac:
+    default: true
+    description: "Include dr_flac.h FLAC codec component"
+    requires: ["dr-flac"]
+    args: []

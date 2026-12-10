@@ -1,0 +1,35 @@
+schema: 1
+port: libucl
+
+url_template: "https://codeload.github.com/vstakhov/libucl/tar.gz/refs/tags/{version}"
+options:
+  enable_lua:
+    type: bool
+    default: false
+    define: ENABLE_LUA
+    description: "Enable Lua bindings"
+  enable_url_include:
+    type: bool
+    default: false
+    define: ENABLE_URL_INCLUDE
+    description: "Enable URL include via libcurl"
+  enable_url_sign:
+    type: bool
+    default: false
+    define: ENABLE_URL_SIGN
+    description: "Enable signature verification"
+features:
+  no-tests:
+    default: false
+    description: Disable upstream test suite
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

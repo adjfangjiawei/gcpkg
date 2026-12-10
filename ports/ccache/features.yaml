@@ -1,0 +1,36 @@
+schema: 1
+port: ccache
+
+url_template: "https://github.com/ccache/ccache/releases/download/v{version}/ccache-{version}.tar.xz"
+options:
+  enable_testing:
+    type: bool
+    default: false
+    define: ENABLE_TESTING
+    description: "Build ccache unit tests"
+  enable_documentation:
+    type: bool
+    default: false
+    define: ENABLE_DOCUMENTATION
+    description: "Build ccache man pages and documentation"
+  redis_storage_backend:
+    type: bool
+    default: false
+    define: REDIS_STORAGE_BACKEND
+    description: "Enable Redis storage backend"
+  http_storage_backend:
+    type: bool
+    default: false
+    define: HTTP_STORAGE_BACKEND
+    description: "Enable HTTP storage backend"
+  deps:
+    type: enum
+    default: "LOCAL"
+    values: ["LOCAL", "DOWNLOAD", "AUTO"]
+    define: DEPS
+    description: "Dependency resolution mode"
+features:
+  no-tests:
+    default: false
+    description: Disable test suite
+    args: ["-DENABLE_TESTING=OFF"]

@@ -1,0 +1,16 @@
+schema: 1
+port: swig
+
+url_template: "https://downloads.sourceforge.net/project/swig/swig/swig-{version}/swig-{version}.tar.gz"
+options:
+  pcre:
+    type: bool
+    default: true
+    flag_on: "--with-pcre"
+    flag_off: "--without-pcre"
+    description: "Enable PCRE2 regular expression support" 
+features:
+  default:
+    default: true
+    description: Build swig binary
+    args: []

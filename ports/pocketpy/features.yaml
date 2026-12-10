@@ -1,0 +1,40 @@
+schema: 1
+port: pocketpy
+
+url_template: "https://codeload.github.com/pocketpy/pocketpy/tar.gz/refs/tags/v{version}"
+options:
+  pk_build_shared_lib:
+    type: bool
+    default: false
+    define: PK_BUILD_SHARED_LIB
+    description: "Build shared libpocketpy"
+  pk_build_static_lib:
+    type: bool
+    default: true
+    define: PK_BUILD_STATIC_LIB
+    description: "Build static libpocketpy"
+  pk_enable_os:
+    type: bool
+    default: true
+    define: PK_ENABLE_OS
+    description: "Enable os/sys/io modules"
+  pk_enable_threads:
+    type: bool
+    default: false
+    define: PK_ENABLE_THREADS
+    description: "Enable threading support"
+features:
+  no-tests:
+    default: false
+    description: Disable upstream test suite
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DPK_BUILD_STATIC_LIB=ON", "-DPK_BUILD_SHARED_LIB=OFF", "-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DPK_BUILD_SHARED_LIB=ON", "-DPK_BUILD_STATIC_LIB=OFF", "-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

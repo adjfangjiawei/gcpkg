@@ -1,0 +1,76 @@
+schema: 1
+port: osqp
+url_template: "https://codeload.github.com/osqp/osqp/tar.gz/refs/tags/v{version}"
+
+options:
+  osqp_build_unittests:
+    type: bool
+    default: false
+    define: OSQP_BUILD_UNITTESTS
+    description: "Build OSQP unit tests"
+  osqp_build_demo_exe:
+    type: bool
+    default: false
+    define: OSQP_BUILD_DEMO_EXE
+    description: "Build OSQP demo executable"
+  osqp_use_float:
+    type: bool
+    default: false
+    define: OSQP_USE_FLOAT
+    description: "Use 32-bit floats instead of doubles"
+  osqp_use_long:
+    type: bool
+    default: true
+    define: OSQP_USE_LONG
+    description: "Use 64-bit integers for indexing"
+  osqp_enable_printing:
+    type: bool
+    default: true
+    define: OSQP_ENABLE_PRINTING
+    description: "Enable solver printing"
+  osqp_enable_profiling:
+    type: bool
+    default: true
+    define: OSQP_ENABLE_PROFILING
+    description: "Enable solver profiling (timing)"
+  osqp_enable_interrupt:
+    type: bool
+    default: true
+    define: OSQP_ENABLE_INTERRUPT
+    description: "Enable user interrupt handling"
+  osqp_codegen:
+    type: bool
+    default: false
+    define: OSQP_CODEGEN
+    description: "Enable embedded code generation"
+  osqp_enable_derivatives:
+    type: bool
+    default: false
+    define: OSQP_ENABLE_DERIVATIVES
+    description: "Enable derivative computation"
+  osqp_build_static_lib:
+    type: bool
+    default: true
+    define: OSQP_BUILD_STATIC_LIB
+    description: "Build static libosqpstatic.a"
+  osqp_build_shared_lib:
+    type: bool
+    default: false
+    define: OSQP_BUILD_SHARED_LIB
+    description: "Build shared libosqp.so"
+
+features:
+  no-tests:
+    default: false
+    description: Disable upstream test suite
+    args: ["-DOSQP_BUILD_UNITTESTS=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DOSQP_BUILD_STATIC_LIB=ON", "-DOSQP_BUILD_SHARED_LIB=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DOSQP_BUILD_STATIC_LIB=OFF", "-DOSQP_BUILD_SHARED_LIB=ON"]
+    conflicts: ["static"]

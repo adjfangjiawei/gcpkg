@@ -1,0 +1,30 @@
+schema: 1
+port: imgui-core
+
+url_template: "https://codeload.github.com/ocornut/imgui/tar.gz/refs/tags/v{version}"
+options:
+  demo:
+    type: bool
+    default: true
+    description: "Compile imgui_demo.cpp into libimgui"
+  cxx_standard:
+    type: enum
+    default: "c++17"
+    values: ["c++11", "c++14", "c++17", "c++20"]
+    description: "C++ language standard for building imgui-core"
+  disable_obsolete_functions:
+    type: bool
+    default: false
+    flag_on: "-DIMGUI_DISABLE_OBSOLETE_FUNCTIONS"
+    description: "Disable legacy obsolete Dear ImGui functions"
+features:
+  static:
+    default: true
+    description: Build static libimgui.a
+    args: []
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libimgui.so
+    args: []
+    conflicts: ["static"]

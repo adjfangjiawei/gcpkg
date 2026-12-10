@@ -1,0 +1,31 @@
+schema: 1
+port: sdl2-mixer
+
+url_template: "https://codeload.github.com/libsdl-org/SDL_mixer/tar.gz/refs/tags/release-{version}"
+options:
+  sdl2mixer_samples:
+    type: bool
+    default: false
+    define: SDL2MIXER_SAMPLES
+    description: "Build SDL2_mixer sample player"
+  sdl2mixer_vendored:
+    type: bool
+    default: false
+    define: SDL2MIXER_VENDORED
+    description: "Use vendored audio codecs"
+  sdl2mixer_midi_fluidsynth:
+    type: bool
+    default: false
+    define: SDL2MIXER_MIDI_FLUIDSYNTH
+    description: "Enable FluidSynth MIDI playback" 
+features:
+  static:
+    default: true
+    description: Build static libSDL2_mixer.a
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libSDL2_mixer.so
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

@@ -1,0 +1,16 @@
+schema: 1
+port: zig-clap
+
+url_template: "https://codeload.github.com/Hejsil/zig-clap/tar.gz/refs/tags/{version}"
+options:
+  optimize:
+    type: enum
+    default: "ReleaseFast"
+    values: ["Debug", "ReleaseSafe", "ReleaseFast", "ReleaseSmall"]
+    flag: "-Doptimize={value}"
+    description: "Zig optimization mode"
+features:
+  default:
+    default: true
+    description: Build zig-clap with gcpkg zig toolchain
+    args: []

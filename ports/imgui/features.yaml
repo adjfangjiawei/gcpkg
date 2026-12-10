@@ -1,40 +1,40 @@
 schema: 1
 port: imgui
-url_template: "https://codeload.github.com/ocornut/imgui/tar.gz/refs/tags/v{version}"
 
-options:
-  demo:
-    type: bool
-    default: true
-    description: "Compile imgui_demo.cpp into libimgui"
-  cxx_standard:
-    type: enum
-    default: "c++17"
-    values: ["c++11", "c++14", "c++17", "c++20", "c++23"]
-    description: "C++ standard used to compile Dear ImGui"
-  disable_obsolete_functions:
-    type: bool
-    default: false
-    on_args: ["-DIMGUI_DISABLE_OBSOLETE_FUNCTIONS"]
-    description: "Disable obsolete Dear ImGui APIs"
-  use_wchar32:
-    type: bool
-    default: false
-    on_args: ["-DIMGUI_USE_WCHAR32"]
-    description: "Use 32-bit ImWchar for full Unicode code points"
-  enable_freetype:
-    type: bool
-    default: false
-    on_args: ["-DIMGUI_ENABLE_FREETYPE"]
-    requires: ["freetype"]
-    description: "Enable FreeType font rasterizer support"
-
+options: {}
 features:
-  static:
-    default: true
-    description: Build static libimgui.a
-    conflicts: ["shared"]
-  shared:
+  opengl3:
     default: false
-    description: Build shared libimgui.so
-    conflicts: ["static"]
+    description: "Include OpenGL 3 backend"
+    requires: ["imgui-opengl3"]
+    args: []
+  glfw:
+    default: false
+    description: "Include GLFW platform backend"
+    requires: ["imgui-glfw"]
+    args: []
+  sdl2:
+    default: false
+    description: "Include SDL2 platform backend"
+    requires: ["imgui-sdl2"]
+    args: []
+  sdl3:
+    default: false
+    description: "Include SDL3 platform backend"
+    requires: ["imgui-sdl3"]
+    args: []
+  vulkan:
+    default: false
+    description: "Include Vulkan renderer backend"
+    requires: ["imgui-vulkan"]
+    args: []
+  implot:
+    default: false
+    description: "Include ImPlot 2D plotting library"
+    requires: ["implot"]
+    args: []
+  imguizmo:
+    default: false
+    description: "Include ImGuizmo 3D gizmo library"
+    requires: ["imguizmo"]
+    args: []

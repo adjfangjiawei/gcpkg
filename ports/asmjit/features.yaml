@@ -1,0 +1,40 @@
+schema: 1
+port: asmjit
+
+url_template: "https://codeload.github.com/asmjit/asmjit/tar.gz/refs/tags/{version}"
+options:
+  asmjit_static:
+    type: bool
+    default: true
+    define: ASMJIT_STATIC
+    description: "Build static AsmJit library"
+  asmjit_test:
+    type: bool
+    default: false
+    define: ASMJIT_TEST
+    description: "Build AsmJit unit tests"
+  asmjit_no_x86:
+    type: bool
+    default: false
+    define: ASMJIT_NO_X86
+    description: "Disable x86/x64 backend"
+  asmjit_no_aarch64:
+    type: bool
+    default: false
+    define: ASMJIT_NO_AARCH64
+    description: "Disable AArch64 backend"
+features:
+  no-tests:
+    default: false
+    description: Disable upstream test suite
+    args: ["-DASMJIT_TEST=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DASMJIT_STATIC=ON", "-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DASMJIT_STATIC=OFF", "-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

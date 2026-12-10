@@ -1,0 +1,15 @@
+schema: 1
+port: restic
+
+url_template: "https://codeload.github.com/restic/restic/tar.gz/refs/tags/v{version}"
+options:
+  strip_symbols:
+    type: bool
+    default: true
+    flag_on: "-ldflags=-s -w"
+    description: "Strip DWARF and symbol table"
+features:
+  default:
+    default: true
+    description: Build restic with gcpkg golang toolchain
+    args: []

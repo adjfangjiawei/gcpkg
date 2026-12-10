@@ -1,0 +1,35 @@
+schema: 1
+port: autotools-suite
+
+options: {}
+features:
+  m4:
+    default: true
+    description: "GNU M4 macro processor"
+    requires: ["m4"]
+    args: []
+  autoconf:
+    default: true
+    description: "GNU Autoconf"
+    requires: ["autoconf"]
+    args: []
+  automake:
+    default: true
+    description: "GNU Automake"
+    requires: ["automake"]
+    args: []
+  libtool:
+    default: true
+    description: "GNU Libtool"
+    requires: ["libtool"]
+    args: []
+  pkgconf:
+    default: true
+    description: "pkgconf (pkg-config)"
+    requires: ["pkgconf"]
+    args: []
+  gmake:
+    default: true
+    description: "GNU Make"
+    requires: ["gmake"]
+    args: []

@@ -1,0 +1,15 @@
+schema: 1
+port: prettier
+
+url_template: "https://registry.npmjs.org/prettier/-/prettier-{version}.tgz"
+options:
+  offline:
+    type: bool
+    default: false
+    flag_on: "--offline"
+    description: "Run npm install in offline mode"
+features:
+  default:
+    default: true
+    description: Install prettier via gcpkg nodejs toolchain
+    args: []

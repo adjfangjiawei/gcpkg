@@ -1,0 +1,30 @@
+schema: 1
+port: unity-test
+
+url_template: "https://codeload.github.com/ThrowTheSwitch/Unity/tar.gz/refs/tags/v{version}"
+options:
+  unity_extension_fixture:
+    type: bool
+    default: false
+    define: UNITY_EXTENSION_FIXTURE
+    description: "Enable Unity fixture extension"
+  unity_extension_memory:
+    type: bool
+    default: false
+    define: UNITY_EXTENSION_MEMORY
+    description: "Enable Unity memory extension"
+features:
+  no-tests:
+    default: false
+    description: Disable upstream test suite
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

@@ -1,0 +1,10 @@
+schema: 1
+port: gawk
+
+url_template: "https://ftp.gnu.org/gnu/gawk/gawk-{version}.tar.xz"
+options: {}
+features:
+  default:
+    default: true
+    description: Build gawk tool binary
+    args: []

@@ -1,0 +1,10 @@
+schema: 1
+port: boost-container-hash
+
+url_template: "https://codeload.github.com/boostorg/container_hash/tar.gz/refs/tags/boost-{version}"
+options: {}
+features:
+  default:
+    default: true
+    description: Install boost-container-hash atomic component header
+    args: []

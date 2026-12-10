@@ -1,0 +1,40 @@
+schema: 1
+port: sokol
+
+options: {}
+features:
+  gfx:
+    default: true
+    description: "Include sokol-gfx component"
+    requires: ["sokol-gfx"]
+    args: []
+  app:
+    default: true
+    description: "Include sokol-app component"
+    requires: ["sokol-app"]
+    args: []
+  audio:
+    default: true
+    description: "Include sokol-audio component"
+    requires: ["sokol-audio"]
+    args: []
+  time:
+    default: true
+    description: "Include sokol-time component"
+    requires: ["sokol-time"]
+    args: []
+  log:
+    default: true
+    description: "Include sokol-log component"
+    requires: ["sokol-log"]
+    args: []
+  args:
+    default: true
+    description: "Include sokol-args component"
+    requires: ["sokol-args"]
+    args: []
+  fetch:
+    default: true
+    description: "Include sokol-fetch component"
+    requires: ["sokol-fetch"]
+    args: []

@@ -1,0 +1,22 @@
+schema: 1
+port: bison
+
+url_template: "https://ftp.gnu.org/gnu/bison/bison-{version}.tar.xz"
+options:
+  nls:
+    type: bool
+    default: false
+    flag_on: "--enable-nls"
+    flag_off: "--disable-nls"
+    description: "Enable Native Language Support"
+  yacc:
+    type: bool
+    default: true
+    flag_on: "--enable-yacc"
+    flag_off: "--disable-yacc"
+    description: "Install yacc compatibility wrapper" 
+features:
+  default:
+    default: true
+    description: Build bison binary
+    args: []

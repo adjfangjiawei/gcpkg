@@ -1,0 +1,22 @@
+schema: 1
+port: gmake
+
+url_template: "https://ftp.gnu.org/gnu/make/make-{version}.tar.gz"
+options:
+  guile:
+    type: bool
+    default: false
+    flag_on: "--with-guile"
+    flag_off: "--without-guile"
+    description: "Enable GNU Guile scripting support"
+  nls:
+    type: bool
+    default: false
+    flag_on: "--enable-nls"
+    flag_off: "--disable-nls"
+    description: "Enable Native Language Support" 
+features:
+  default:
+    default: true
+    description: Build gmake binary
+    args: []

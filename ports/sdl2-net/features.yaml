@@ -1,0 +1,21 @@
+schema: 1
+port: sdl2-net
+
+url_template: "https://codeload.github.com/libsdl-org/SDL_net/tar.gz/refs/tags/release-{version}"
+options:
+  sdl2net_samples:
+    type: bool
+    default: false
+    define: SDL2NET_SAMPLES
+    description: "Build SDL2_net sample programs" 
+features:
+  static:
+    default: true
+    description: Build static libSDL2_net.a
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libSDL2_net.so
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

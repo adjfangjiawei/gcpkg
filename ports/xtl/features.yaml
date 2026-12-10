@@ -1,0 +1,25 @@
+schema: 1
+port: xtl
+
+url_template: "https://codeload.github.com/xtensor-stack/xtl/tar.gz/refs/tags/{version}"
+options:
+  build_tests:
+    type: bool
+    default: false
+    define: BUILD_TESTS
+    description: "Build xtl unit tests"
+features:
+  no-tests:
+    default: false
+    description: Disable upstream test suite
+    args: ["-DBUILD_TESTS=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

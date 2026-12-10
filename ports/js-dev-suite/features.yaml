@@ -1,0 +1,25 @@
+schema: 1
+port: js-dev-suite
+
+options: {}
+features:
+  prettier:
+    default: true
+    description: "Prettier code formatter"
+    requires: ["prettier"]
+    args: []
+  typescript:
+    default: true
+    description: "TypeScript compiler (tsc)"
+    requires: ["typescript"]
+    args: []
+  esbuild:
+    default: false
+    description: "esbuild bundler"
+    requires: ["esbuild"]
+    args: []
+  biome:
+    default: false
+    description: "Biome linter & formatter"
+    requires: ["biome"]
+    args: []

@@ -1,0 +1,30 @@
+schema: 1
+port: recastnavigation
+
+options: {}
+features:
+  recast:
+    default: true
+    description: "Include Recast navmesh builder"
+    requires: ["recast"]
+    args: []
+  detour:
+    default: true
+    description: "Include Detour pathfinding runtime"
+    requires: ["detour"]
+    args: []
+  crowd:
+    default: true
+    description: "Include DetourCrowd agent steering"
+    requires: ["detour-crowd"]
+    args: []
+  tilecache:
+    default: true
+    description: "Include DetourTileCache dynamic obstacles"
+    requires: ["detour-tilecache"]
+    args: []
+  debugutils:
+    default: true
+    description: "Include DebugUtils visualization helpers"
+    requires: ["recast-debugutils"]
+    args: []

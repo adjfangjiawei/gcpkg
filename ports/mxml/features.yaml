@@ -1,0 +1,22 @@
+schema: 1
+port: mxml
+
+url_template: "https://github.com/michaelrsweet/mxml/releases/download/v{version}/mxml-{version}.tar.gz"
+options:
+  threads:
+    type: bool
+    default: true
+    flag_on: "--enable-threads"
+    flag_off: "--disable-threads"
+    description: "Enable multi-threading support"
+features:
+  static:
+    default: true
+    description: Build static libmxml
+    args: ["--disable-shared"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libmxml
+    args: ["--enable-shared"]
+    conflicts: ["static"]

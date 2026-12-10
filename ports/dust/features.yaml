@@ -1,0 +1,15 @@
+schema: 1
+port: dust
+
+url_template: "https://codeload.github.com/bootandy/dust/tar.gz/refs/tags/v{version}"
+options:
+  locked:
+    type: bool
+    default: true
+    flag_on: "--locked"
+    description: "Require Cargo.lock to remain up to date"
+features:
+  default:
+    default: true
+    description: Build dust with gcpkg rust-toolchain
+    args: []

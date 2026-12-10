@@ -1,0 +1,25 @@
+schema: 1
+port: upx
+
+url_template: "https://github.com/upx/upx/releases/download/v{version}/upx-{version}-src.tar.xz"
+options:
+  upx_config_disable_werror:
+    type: bool
+    default: true
+    define: UPX_CONFIG_DISABLE_WERROR
+    description: "Disable -Werror during build"
+features:
+  no-tests:
+    default: false
+    description: Disable upstream test suite
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

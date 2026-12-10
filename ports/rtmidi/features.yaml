@@ -1,0 +1,35 @@
+schema: 1
+port: rtmidi
+
+url_template: "https://codeload.github.com/thestk/rtmidi/tar.gz/refs/tags/{version}"
+options:
+  rtmidi_build_testing:
+    type: bool
+    default: false
+    define: RTMIDI_BUILD_TESTING
+    description: "Build RtMidi tests"
+  rtmidi_api_alsa:
+    type: bool
+    default: false
+    define: RTMIDI_API_ALSA
+    description: "Build ALSA MIDI backend"
+  rtmidi_api_jack:
+    type: bool
+    default: false
+    define: RTMIDI_API_JACK
+    description: "Build JACK MIDI backend"
+features:
+  no-tests:
+    default: false
+    description: Disable upstream test suite
+    args: ["-DRTMIDI_BUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

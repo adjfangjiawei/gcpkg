@@ -1,0 +1,10 @@
+schema: 1
+port: patch
+
+url_template: "https://ftp.gnu.org/gnu/patch/patch-{version}.tar.xz"
+options: {}
+features:
+  default:
+    default: true
+    description: Build patch tool binary
+    args: []

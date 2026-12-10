@@ -1,0 +1,105 @@
+schema: 1
+port: boost-modular
+
+options: {}
+features:
+  config:
+    default: true
+    description: "Include boost-config atomic component"
+    requires: ["boost-config"]
+    args: []
+  predef:
+    default: true
+    description: "Include boost-predef atomic component"
+    requires: ["boost-predef"]
+    args: []
+  mp11:
+    default: true
+    description: "Include boost-mp11 atomic component"
+    requires: ["boost-mp11"]
+    args: []
+  preprocessor:
+    default: true
+    description: "Include boost-preprocessor atomic component"
+    requires: ["boost-preprocessor"]
+    args: []
+  leaf:
+    default: true
+    description: "Include boost-leaf atomic component"
+    requires: ["boost-leaf"]
+    args: []
+  pfr:
+    default: true
+    description: "Include boost-pfr atomic component"
+    requires: ["boost-pfr"]
+    args: []
+  assert:
+    default: true
+    description: "Include boost-assert atomic component"
+    requires: ["boost-assert"]
+    args: []
+  static-assert:
+    default: true
+    description: "Include boost-static-assert atomic component"
+    requires: ["boost-static-assert"]
+    args: []
+  throw-exception:
+    default: true
+    description: "Include boost-throw-exception atomic component"
+    requires: ["boost-throw-exception"]
+    args: []
+  core:
+    default: true
+    description: "Include boost-core atomic component"
+    requires: ["boost-core"]
+    args: []
+  describe:
+    default: true
+    description: "Include boost-describe atomic component"
+    requires: ["boost-describe"]
+    args: []
+  container-hash:
+    default: true
+    description: "Include boost-container-hash atomic component"
+    requires: ["boost-container-hash"]
+    args: []
+  variant2:
+    default: true
+    description: "Include boost-variant2 atomic component"
+    requires: ["boost-variant2"]
+    args: []
+  endian:
+    default: true
+    description: "Include boost-endian atomic component"
+    requires: ["boost-endian"]
+    args: []
+  align:
+    default: true
+    description: "Include boost-align atomic component"
+    requires: ["boost-align"]
+    args: []
+  smart-ptr:
+    default: true
+    description: "Include boost-smart-ptr atomic component"
+    requires: ["boost-smart-ptr"]
+    args: []
+  intrusive:
+    default: true
+    description: "Include boost-intrusive atomic component"
+    requires: ["boost-intrusive"]
+    args: []
+  scope:
+    default: true
+    description: "Include boost-scope atomic component"
+    requires: ["boost-scope"]
+    args: []
+  system:
+    default: true
+    description: "Include boost-system atomic component"
+    requires: ["boost-system"]
+    args: []
+  regex:
+    default: true
+    description: "Include boost-regex atomic component"
+    requires: ["boost-regex"]
+    args: []

@@ -1,0 +1,20 @@
+schema: 1
+port: nodejs
+
+url_template: "https://nodejs.org/dist/v{version}/node-v{version}-linux-x64.tar.xz"
+options:
+  node_arch:
+    type: enum
+    default: "x64"
+    values: ["x64", "arm64"]
+    description: "Target architecture for Node.js standalone distribution"
+features:
+  sanity:
+    default: true
+    description: Run node --version smoke check after install
+    args: []
+  no-sanity:
+    default: false
+    description: Skip post-install smoke check
+    conflicts: ["sanity"]
+    args: []

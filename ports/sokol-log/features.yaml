@@ -1,0 +1,10 @@
+schema: 1
+port: sokol-log
+
+url_template: "https://codeload.github.com/floooh/sokol/tar.gz/refs/tags/{version}"
+options: {}
+features:
+  default:
+    default: true
+    description: Install sokol-log atomic component header
+    args: []

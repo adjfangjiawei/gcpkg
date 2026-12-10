@@ -1,0 +1,36 @@
+schema: 1
+port: sdl2-image
+
+url_template: "https://codeload.github.com/libsdl-org/SDL_image/tar.gz/refs/tags/release-{version}"
+options:
+  sdl2image_samples:
+    type: bool
+    default: false
+    define: SDL2IMAGE_SAMPLES
+    description: "Build SDL2_image samples"
+  sdl2image_vendored:
+    type: bool
+    default: false
+    define: SDL2IMAGE_VENDORED
+    description: "Use vendored codec copies instead of gcpkg ports"
+  sdl2image_avif:
+    type: bool
+    default: false
+    define: SDL2IMAGE_AVIF
+    description: "Enable AVIF image support"
+  sdl2image_jxl:
+    type: bool
+    default: false
+    define: SDL2IMAGE_JXL
+    description: "Enable JPEG XL image support" 
+features:
+  static:
+    default: true
+    description: Build static libSDL2_image.a
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libSDL2_image.so
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

@@ -1,0 +1,25 @@
+schema: 1
+port: bat
+
+url_template: "https://codeload.github.com/sharkdp/bat/tar.gz/refs/tags/v{version}"
+options:
+  locked:
+    type: bool
+    default: true
+    flag_on: "--locked"
+    description: "Require Cargo.lock to remain up to date"
+  all_features:
+    type: bool
+    default: false
+    flag_on: "--all-features"
+    description: "Activate all available Cargo features"
+  no_default_features:
+    type: bool
+    default: false
+    flag_on: "--no-default-features"
+    description: "Do not activate the default Cargo feature"
+features:
+  default:
+    default: true
+    description: Build bat with gcpkg rust-toolchain
+    args: []

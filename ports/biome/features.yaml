@@ -1,0 +1,15 @@
+schema: 1
+port: biome
+
+url_template: "https://github.com/biomejs/biome/releases/download/cli%2Fv{version}/biome-linux-x64"
+options: {}
+features:
+  sanity:
+    default: true
+    description: Verify biome --version after install
+    args: []
+  no-sanity:
+    default: false
+    description: Skip smoke check
+    conflicts: ["sanity"]
+    args: []

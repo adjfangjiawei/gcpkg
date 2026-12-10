@@ -1,0 +1,45 @@
+schema: 1
+port: py-dev-suite
+
+options: {}
+features:
+  uv:
+    default: true
+    description: "uv fast Python manager"
+    requires: ["uv"]
+    args: []
+  ruff:
+    default: true
+    description: "ruff fast Python linter/formatter"
+    requires: ["ruff"]
+    args: []
+  pytest:
+    default: true
+    description: "pytest testing framework"
+    requires: ["py-pytest"]
+    args: []
+  black:
+    default: false
+    description: "black code formatter"
+    requires: ["py-black"]
+    args: []
+  mypy:
+    default: false
+    description: "mypy static type checker"
+    requires: ["py-mypy"]
+    args: []
+  isort:
+    default: false
+    description: "isort import sorter"
+    requires: ["py-isort"]
+    args: []
+  flake8:
+    default: false
+    description: "flake8 linter"
+    requires: ["py-flake8"]
+    args: []
+  coverage:
+    default: false
+    description: "coverage.py"
+    requires: ["py-coverage"]
+    args: []

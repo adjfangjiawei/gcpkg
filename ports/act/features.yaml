@@ -1,0 +1,20 @@
+schema: 1
+port: act
+
+url_template: "https://codeload.github.com/nektos/act/tar.gz/refs/tags/v{version}"
+options:
+  race:
+    type: bool
+    default: false
+    flag_on: "-race"
+    description: "Enable Go data race detector"
+  strip_symbols:
+    type: bool
+    default: true
+    flag_on: "-ldflags=-s -w"
+    description: "Strip DWARF and symbol table for smaller binaries"
+features:
+  default:
+    default: true
+    description: Build act with gcpkg golang toolchain
+    args: []

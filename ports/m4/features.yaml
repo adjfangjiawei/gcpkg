@@ -1,0 +1,16 @@
+schema: 1
+port: m4
+
+url_template: "https://ftp.gnu.org/gnu/m4/m4-{version}.tar.xz"
+options:
+  changeword:
+    type: bool
+    default: false
+    flag_on: "--enable-changeword"
+    flag_off: "--disable-changeword"
+    description: "Enable experimental changeword builtin" 
+features:
+  default:
+    default: true
+    description: Build m4 binary
+    args: []

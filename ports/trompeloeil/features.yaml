@@ -1,0 +1,30 @@
+schema: 1
+port: trompeloeil
+
+url_template: "https://codeload.github.com/rollbear/trompeloeil/tar.gz/refs/tags/v{version}"
+options:
+  trompeloeil_install_targets:
+    type: bool
+    default: true
+    define: TROMPELOEIL_INSTALL_TARGETS
+    description: "Install trompeloeil targets"
+  trompeloeil_build_tests:
+    type: bool
+    default: false
+    define: TROMPELOEIL_BUILD_TESTS
+    description: "Build trompeloeil tests"
+features:
+  no-tests:
+    default: false
+    description: Disable upstream test suite
+    args: ["-DTROMPELOEIL_BUILD_TESTS=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

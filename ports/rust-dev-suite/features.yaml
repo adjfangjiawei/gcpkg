@@ -1,0 +1,30 @@
+schema: 1
+port: rust-dev-suite
+
+options: {}
+features:
+  just:
+    default: true
+    description: "just command runner"
+    requires: ["just"]
+    args: []
+  ripgrep:
+    default: false
+    description: "ripgrep fast search"
+    requires: ["ripgrep"]
+    args: []
+  fd:
+    default: false
+    description: "fd fast file finder"
+    requires: ["fd"]
+    args: []
+  hyperfine:
+    default: false
+    description: "hyperfine CLI benchmark"
+    requires: ["hyperfine"]
+    args: []
+  cbindgen:
+    default: false
+    description: "cbindgen C/C++ header generator"
+    requires: ["cbindgen"]
+    args: []

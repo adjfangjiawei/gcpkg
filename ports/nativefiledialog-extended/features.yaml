@@ -1,0 +1,30 @@
+schema: 1
+port: nativefiledialog-extended
+
+url_template: "https://codeload.github.com/btzy/nativefiledialog-extended/tar.gz/refs/tags/v{version}"
+options:
+  nfd_build_tests:
+    type: bool
+    default: false
+    define: NFD_BUILD_TESTS
+    description: "Build NFD tests"
+  nfd_portal:
+    type: bool
+    default: true
+    define: NFD_PORTAL
+    description: "Use xdg-desktop-portal on Linux"
+features:
+  no-tests:
+    default: false
+    description: Disable upstream test suite
+    args: ["-DNFD_BUILD_TESTS=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

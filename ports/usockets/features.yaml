@@ -1,0 +1,22 @@
+schema: 1
+port: usockets
+
+url_template: "https://codeload.github.com/uNetworking/uSockets/tar.gz/refs/tags/v{version}"
+options:
+  with_openssl:
+    type: bool
+    default: false
+    flag_on: "WITH_OPENSSL=1"
+    flag_off: "WITH_OPENSSL=0"
+    description: "Enable OpenSSL TLS support"
+  with_libuv:
+    type: bool
+    default: false
+    flag_on: "WITH_LIBUV=1"
+    flag_off: "WITH_LIBUV=0"
+    description: "Use libuv event loop"
+features:
+  static:
+    default: true
+    description: Build static libusockets.a
+    args: []

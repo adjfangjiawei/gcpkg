@@ -1,0 +1,35 @@
+schema: 1
+port: soundtouch
+
+url_template: "https://codeberg.org/soundtouch/soundtouch/archive/{version}.tar.gz"
+options:
+  soundstretch:
+    type: bool
+    default: false
+    define: SOUNDSTRETCH
+    description: "Build soundstretch CLI utility"
+  soundtouch_dll:
+    type: bool
+    default: false
+    define: SOUNDTOUCH_DLL
+    description: "Build SoundTouchDLL C wrapper"
+  openmp:
+    type: bool
+    default: false
+    define: OPENMP
+    description: "Enable OpenMP parallel processing"
+features:
+  no-tests:
+    default: false
+    description: Disable upstream test suite
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

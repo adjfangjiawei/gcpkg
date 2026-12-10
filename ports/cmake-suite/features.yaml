@@ -1,0 +1,10 @@
+schema: 1
+port: cmake-suite
+
+options: {}
+features:
+  ccache:
+    default: false
+    description: "Include ccache compiler cache"
+    requires: ["ccache"]
+    args: []

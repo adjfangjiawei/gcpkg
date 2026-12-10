@@ -1,0 +1,21 @@
+schema: 1
+port: plutovg
+
+url_template: "https://codeload.github.com/sammycage/plutovg/tar.gz/refs/tags/v{version}"
+options:
+  plutovg_build_examples:
+    type: bool
+    default: false
+    define: PLUTOVG_BUILD_EXAMPLES
+    description: "Build plutovg example programs"
+features:
+  static:
+    default: true
+    description: Build static libplutovg
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libplutovg
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

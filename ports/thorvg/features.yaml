@@ -1,0 +1,44 @@
+schema: 1
+port: thorvg
+
+url_template: "https://codeload.github.com/thorvg/thorvg/tar.gz/refs/tags/v{version}"
+options:
+  engines:
+    type: string
+    default: "sw"
+    flag: "-Dengines={value}"
+    description: "Rendering engines (sw, gl, wg, all)"
+  loaders:
+    type: string
+    default: "svg,lottie,ttf"
+    flag: "-Dloaders={value}"
+    description: "Enabled vector/image loaders"
+  threads:
+    type: bool
+    default: true
+    flag_on: "-Dthreads=true"
+    flag_off: "-Dthreads=false"
+    description: "Enable multi-threading support"
+  tests:
+    type: bool
+    default: false
+    flag_on: "-Dtests=true"
+    flag_off: "-Dtests=false"
+    description: "Build ThorVG unit tests"
+  examples:
+    type: bool
+    default: false
+    flag_on: "-Dexamples=true"
+    flag_off: "-Dexamples=false"
+    description: "Build ThorVG examples"
+features:
+  static:
+    default: true
+    description: Build static libthorvg
+    args: ["-Ddefault_library=static"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libthorvg
+    args: ["-Ddefault_library=shared"]
+    conflicts: ["static"]

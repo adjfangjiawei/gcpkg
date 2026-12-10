@@ -1,0 +1,10 @@
+schema: 1
+port: tinyexr
+
+url_template: "https://codeload.github.com/syoyo/tinyexr/tar.gz/refs/tags/v{version}"
+options: {}
+features:
+  default:
+    default: true
+    description: Install public headers
+    args: []

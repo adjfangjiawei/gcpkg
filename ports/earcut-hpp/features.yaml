@@ -1,0 +1,10 @@
+schema: 1
+port: earcut-hpp
+
+url_template: "https://codeload.github.com/mapbox/earcut.hpp/tar.gz/refs/tags/v{version}"
+options: {}
+features:
+  default:
+    default: true
+    description: Install public headers
+    args: []

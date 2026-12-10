@@ -1,0 +1,10 @@
+schema: 1
+port: boost-config
+
+url_template: "https://codeload.github.com/boostorg/config/tar.gz/refs/tags/boost-{version}"
+options: {}
+features:
+  default:
+    default: true
+    description: Install boost-config atomic component header
+    args: []

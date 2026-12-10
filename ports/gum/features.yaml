@@ -1,0 +1,15 @@
+schema: 1
+port: gum
+
+url_template: "https://codeload.github.com/charmbracelet/gum/tar.gz/refs/tags/v{version}"
+options:
+  strip_symbols:
+    type: bool
+    default: true
+    flag_on: "-ldflags=-s -w"
+    description: "Strip DWARF and symbol table"
+features:
+  default:
+    default: true
+    description: Build gum with gcpkg golang toolchain
+    args: []

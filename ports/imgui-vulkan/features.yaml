@@ -1,0 +1,10 @@
+schema: 1
+port: imgui-vulkan
+
+url_template: "https://codeload.github.com/ocornut/imgui/tar.gz/refs/tags/v{version}"
+options: {}
+features:
+  default:
+    default: true
+    description: Install imgui-vulkan atomic component header
+    args: []

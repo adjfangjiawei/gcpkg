@@ -1,0 +1,35 @@
+schema: 1
+port: nanopb
+
+url_template: "https://codeload.github.com/nanopb/nanopb/tar.gz/refs/tags/{version}"
+options:
+  nanopb_build_runtime:
+    type: bool
+    default: true
+    define: nanopb_BUILD_RUNTIME
+    description: "Build nanopb C runtime library"
+  nanopb_build_generator:
+    type: bool
+    default: false
+    define: nanopb_BUILD_GENERATOR
+    description: "Build Python protoc generator"
+  nanopb_msvc_static_runtime:
+    type: bool
+    default: false
+    define: nanopb_MSVC_STATIC_RUNTIME
+    description: "Use static MSVC runtime"
+features:
+  no-tests:
+    default: false
+    description: Disable upstream test suite
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

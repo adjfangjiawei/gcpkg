@@ -1,0 +1,55 @@
+schema: 1
+port: ncnn
+
+url_template: "https://codeload.github.com/Tencent/ncnn/tar.gz/refs/tags/{version}"
+options:
+  ncnn_build_examples:
+    type: bool
+    default: false
+    define: NCNN_BUILD_EXAMPLES
+    description: "Build ncnn examples"
+  ncnn_build_tools:
+    type: bool
+    default: false
+    define: NCNN_BUILD_TOOLS
+    description: "Build ncnn model conversion tools"
+  ncnn_build_tests:
+    type: bool
+    default: false
+    define: NCNN_BUILD_TESTS
+    description: "Build ncnn unit tests"
+  ncnn_build_benchmark:
+    type: bool
+    default: false
+    define: NCNN_BUILD_BENCHMARK
+    description: "Build ncnn benchmark"
+  ncnn_openmp:
+    type: bool
+    default: false
+    define: NCNN_OPENMP
+    description: "Enable OpenMP support"
+  ncnn_vulkan:
+    type: bool
+    default: false
+    define: NCNN_VULKAN
+    description: "Enable Vulkan GPU compute backend"
+  ncnn_shared_lib:
+    type: bool
+    default: false
+    define: NCNN_SHARED_LIB
+    description: "Build shared libncnn"
+features:
+  no-tests:
+    default: false
+    description: Disable upstream test suite
+    args: ["-DNCNN_BUILD_TESTS=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DNCNN_SHARED_LIB=OFF", "-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DNCNN_SHARED_LIB=ON", "-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

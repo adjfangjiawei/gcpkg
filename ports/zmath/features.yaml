@@ -1,0 +1,10 @@
+schema: 1
+port: zmath
+
+url_template: "https://codeload.github.com/zig-gamedev/zmath/tar.gz/refs/tags/v{version}"
+options: {}
+features:
+  default:
+    default: true
+    description: Install zmath Zig package
+    args: []

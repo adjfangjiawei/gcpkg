@@ -1,0 +1,10 @@
+schema: 1
+port: boost-align
+
+url_template: "https://codeload.github.com/boostorg/align/tar.gz/refs/tags/boost-{version}"
+options: {}
+features:
+  default:
+    default: true
+    description: Install boost-align atomic component header
+    args: []

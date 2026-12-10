@@ -1,0 +1,15 @@
+schema: 1
+port: delve
+
+url_template: "https://codeload.github.com/go-delve/delve/tar.gz/refs/tags/v{version}"
+options:
+  strip_symbols:
+    type: bool
+    default: true
+    flag_on: "-ldflags=-s -w"
+    description: "Strip DWARF and symbol table"
+features:
+  default:
+    default: true
+    description: Build delve with gcpkg golang toolchain
+    args: []

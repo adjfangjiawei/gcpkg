@@ -1,0 +1,21 @@
+schema: 1
+port: luajit
+
+url_template: "https://codeload.github.com/LuaJIT/LuaJIT/tar.gz/refs/tags/v{version}"
+options:
+  lua52compat:
+    type: bool
+    default: false
+    flag_on: "XCFLAGS=-DLUAJIT_ENABLE_LUA52COMPAT"
+    description: "Enable Lua 5.2 compatibility mode"
+features:
+  static:
+    default: true
+    description: Build static libluajit
+    args: ["BUILDMODE=static"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libluajit
+    args: ["BUILDMODE=dynamic"]
+    conflicts: ["static"]

@@ -1,0 +1,10 @@
+schema: 1
+port: boost-regex
+
+url_template: "https://codeload.github.com/boostorg/regex/tar.gz/refs/tags/boost-{version}"
+options: {}
+features:
+  default:
+    default: true
+    description: Install boost-regex atomic component header
+    args: []

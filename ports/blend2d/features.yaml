@@ -1,0 +1,35 @@
+schema: 1
+port: blend2d
+
+url_template: "https://blend2d.com/download/blend2d-{version}.tar.gz"
+options:
+  blend2d_static:
+    type: bool
+    default: true
+    define: BLEND2D_STATIC
+    description: "Build static Blend2D library"
+  blend2d_test:
+    type: bool
+    default: false
+    define: BLEND2D_TEST
+    description: "Build Blend2D unit tests"
+  blend2d_no_jit:
+    type: bool
+    default: false
+    define: BLEND2D_NO_JIT
+    description: "Disable JIT pipeline compilation"
+features:
+  no-tests:
+    default: false
+    description: Disable upstream test suite
+    args: ["-DBLEND2D_TEST=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBLEND2D_STATIC=ON", "-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBLEND2D_STATIC=OFF", "-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

@@ -1,0 +1,10 @@
+schema: 1
+port: boost-assert
+
+url_template: "https://codeload.github.com/boostorg/assert/tar.gz/refs/tags/boost-{version}"
+options: {}
+features:
+  default:
+    default: true
+    description: Install boost-assert atomic component header
+    args: []

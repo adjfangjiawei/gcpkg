@@ -1,0 +1,10 @@
+schema: 1
+port: parson
+
+url_template: "https://codeload.github.com/kgabis/parson/tar.gz/refs/tags/{version}"
+options: {}
+features:
+  default:
+    default: true
+    description: Install public headers
+    args: []

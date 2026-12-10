@@ -1,0 +1,10 @@
+schema: 1
+port: cargo-bin
+
+url_template: "https://static.rust-lang.org/dist/rust-{version}-x86_64-unknown-linux-gnu.tar.xz"
+options: {}
+features:
+  default:
+    default: true
+    description: Install atomic cargo-bin component
+    args: []

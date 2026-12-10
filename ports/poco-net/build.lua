@@ -1,0 +1,22 @@
+-- poco-net 1.14.1 -- atomic Poco C++ library component port.
+local recipe = require("gcpkg.recipe")
+
+return recipe.cmake {
+    name = "poco-net",
+    version = "1.14.1",
+    license = "BSL-1.0",
+    homepage = "https://pocoproject.org",
+    description = "Poco Net TCP/UDP/HTTP/WebSocket networking component (atomic)",
+    source = {
+        url = "https://codeload.github.com/pocoproject/poco/tar.gz/refs/tags/poco-1.14.1-release",
+        strip = 1,
+    },
+    dependencies = {  },
+    cmake = { defines = {} },
+    exports = {
+        includes = { "@PREFIX@/include" },
+        libdirs = { "@LIBDIR@" },
+        libs = { "PocoNet", "PocoFoundation" },
+        binaries = {},
+    },
+}

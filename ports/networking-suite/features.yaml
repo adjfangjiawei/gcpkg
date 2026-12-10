@@ -1,0 +1,55 @@
+schema: 1
+port: networking-suite
+
+options: {}
+features:
+  asio:
+    default: true
+    description: "Asio async networking"
+    requires: ["asio"]
+    args: []
+  enet:
+    default: true
+    description: "ENet reliable UDP"
+    requires: ["enet"]
+    args: []
+  kcp:
+    default: true
+    description: "KCP low-latency ARQ"
+    requires: ["kcp"]
+    args: []
+  llhttp:
+    default: true
+    description: "llhttp HTTP/1.x parser"
+    requires: ["llhttp"]
+    args: []
+  cares:
+    default: false
+    description: "c-ares async DNS"
+    requires: ["cares"]
+    args: []
+  libuv:
+    default: false
+    description: "libuv async I/O"
+    requires: ["libuv"]
+    args: []
+  curl:
+    default: false
+    description: "libcurl multiprotocol transfer"
+    requires: ["curl"]
+    args: []
+  nghttp2:
+    default: false
+    description: "nghttp2 HTTP/2"
+    requires: ["nghttp2"]
+    args: []
+  libzmq:
+    default: false
+    description: "ZeroMQ messaging"
+    requires: ["libzmq"]
+    args: []
+  nng:
+    default: false
+    description: "nanomsg-next-gen messaging"
+    requires: ["nng"]
+    args: []

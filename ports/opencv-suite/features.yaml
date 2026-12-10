@@ -1,0 +1,40 @@
+schema: 1
+port: opencv-suite
+
+options: {}
+features:
+  imgproc:
+    default: true
+    description: "Include opencv-imgproc module"
+    requires: ["opencv-imgproc"]
+    args: []
+  imgcodecs:
+    default: true
+    description: "Include opencv-imgcodecs module"
+    requires: ["opencv-imgcodecs"]
+    args: []
+  video:
+    default: false
+    description: "Include opencv-video module"
+    requires: ["opencv-video"]
+    args: []
+  features2d:
+    default: false
+    description: "Include opencv-features2d module"
+    requires: ["opencv-features2d"]
+    args: []
+  calib3d:
+    default: false
+    description: "Include opencv-calib3d module"
+    requires: ["opencv-calib3d"]
+    args: []
+  ml:
+    default: false
+    description: "Include opencv-ml module"
+    requires: ["opencv-ml"]
+    args: []
+  photo:
+    default: false
+    description: "Include opencv-photo module"
+    requires: ["opencv-photo"]
+    args: []

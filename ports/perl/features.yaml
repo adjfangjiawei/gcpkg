@@ -1,0 +1,22 @@
+schema: 1
+port: perl
+
+url_template: "https://www.cpan.org/src/5.0/perl-{version}.tar.gz"
+options:
+  usethreads:
+    type: bool
+    default: true
+    flag_on: "-Dusethreads"
+    flag_off: "-Uusethreads"
+    description: "Enable ithreads support"
+features:
+  static:
+    default: true
+    description: Build static libperl
+    args: ["-Uuseshrplib"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libperl
+    args: ["-Duseshrplib"]
+    conflicts: ["static"]

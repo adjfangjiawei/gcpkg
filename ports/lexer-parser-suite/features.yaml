@@ -1,0 +1,30 @@
+schema: 1
+port: lexer-parser-suite
+
+options: {}
+features:
+  m4:
+    default: true
+    description: "GNU M4"
+    requires: ["m4"]
+    args: []
+  flex:
+    default: true
+    description: "Flex lexer generator"
+    requires: ["flex"]
+    args: []
+  bison:
+    default: true
+    description: "GNU Bison parser generator"
+    requires: ["bison"]
+    args: []
+  re2c:
+    default: true
+    description: "re2c DFA lexer generator"
+    requires: ["re2c"]
+    args: []
+  gperf:
+    default: true
+    description: "GNU gperf perfect hash generator"
+    requires: ["gperf"]
+    args: []

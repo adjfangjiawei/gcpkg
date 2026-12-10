@@ -1,0 +1,10 @@
+schema: 1
+port: qoi
+
+url_template: "https://codeload.github.com/phoboslab/qoi/tar.gz/refs/tags/{version}"
+options: {}
+features:
+  default:
+    default: true
+    description: Install public headers
+    args: []
