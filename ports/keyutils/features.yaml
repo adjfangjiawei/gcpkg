@@ -2,37 +2,16 @@ schema: 1
 port: keyutils
 url_template: "https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git/snapshot/keyutils-{version}.tar.gz"
 
-options:
-  no_arlib:
-    type: bool
-    default: false
-    var: NO_ARLIB
-    on_value: "1"
-    off_value: "0"
-    description: Disable building static libkeyutils.a
-  no_solib:
-    type: bool
-    default: false
-    var: NO_SOLIB
-    on_value: "1"
-    off_value: "0"
-    description: Disable building shared libkeyutils.so
-  no_glibc_keyerr:
-    type: bool
-    default: false
-    var: NO_GLIBC_KEYERR
-    on_value: "1"
-    off_value: "0"
-    description: Disable glibc key error codes compatibility
-
 features:
+  cli:
+    default: true
+    description: Include keyctl and request-key CLI utilities
+    dependencies: ["keyutils-cli"]
   static:
     default: true
-    description: Build static libkeyutils.a
-    args: ["NO_ARLIB=0", "NO_SOLIB=1"]
+    description: Prefer static libkeyutils linkage
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libkeyutils.so
-    args: ["NO_SOLIB=0"]
+    description: Prefer shared libkeyutils linkage
     conflicts: ["static"]

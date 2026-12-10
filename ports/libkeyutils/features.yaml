@@ -1,0 +1,13 @@
+schema: 1
+port: libkeyutils
+url_template: "https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git/snapshot/keyutils-{version}.tar.gz"
+
+features:
+  static:
+    default: true
+    description: Build static libkeyutils.a
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libkeyutils.so
+    conflicts: ["static"]

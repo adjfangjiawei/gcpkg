@@ -14,7 +14,7 @@ return recipe.cmake {
     dependencies = {  },
     cmake = { defines = {} },
     exports = {
-        includes = { "@PREFIX@/include" },
+        includes = { "@PREFIX@/include", "@PREFIX@/include/iniparser" },
         libdirs = { "@LIBDIR@" },
         libs = { "iniparser" },
         binaries = {},

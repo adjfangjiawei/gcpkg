@@ -268,6 +268,16 @@ return recipe.cmake {
                 end
             end
         end
+        if flag_files == 0 then
+            local ccjson = util.join(ctx.build_dir, "compile_commands.json")
+            local text = fs.read(ccjson) or ""
+            if text:find("json_reader.cpp", 1, true) then
+                flag_files = 1
+                if text:find("JSONCPP_NO_LOCALE_SUPPORT", 1, true) then
+                    no_locale = true
+                end
+            end
+        end
         assert(flag_files > 0, "gcpkg: jsoncpp: no library compile flags to inspect")
         assert(not no_locale,
                "gcpkg: jsoncpp: upstream compiled JSONCPP_NO_LOCALE_SUPPORT even though " ..

@@ -1,0 +1,8 @@
+schema: 1
+port: keyutils-cli
+url_template: "https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git/snapshot/keyutils-{version}.tar.gz"
+
+features:
+  default:
+    default: true
+    description: Build keyctl and request-key CLI tools linked against libkeyutils

@@ -1124,8 +1124,16 @@ function M.autotools_args(opts)
     local objext = (f.compiler_id == "msvc") and "obj" or "o"
     local exeext = (f.os == "windows") and ".exe" or ""
     local x86 = (f.arch == "x86_64" or f.arch == "x86")
-    local build = tc.host_triple()
-    local host = tc.target_triplet()
+    local function canonical_gnu_triple(t)
+        -- Autoconf expects 4-part canonical triples (cpu-vendor-os) so
+        -- `case "${host}" in *-*-linux*)` matches (e.g. jemalloc).
+        if t and t:match("^[^%-]+%-linux%-") then
+            return t:gsub("^([^%-]+)%-linux%-", "%1-pc-linux-", 1)
+        end
+        return t
+    end
+    local build = canonical_gnu_triple(tc.host_triple())
+    local host = canonical_gnu_triple(tc.target_triplet())
     a[#a + 1] = "ac_cv_build=" .. build
     a[#a + 1] = "ac_cv_host=" .. host
     a[#a + 1] = "ac_cv_target=" .. host

@@ -1,31 +1,17 @@
 schema: 1
 port: gsl
-
 url_template: "https://ftp.gnu.org/gnu/gsl/gsl-{version}.tar.gz"
-# GNU Scientific Library; stock autotools static build.
-options:
-  nls:
-    type: bool
-    default: false
-    enable: "nls"
-    description: "Enable Native Language Support (--enable-nls)"
-  silent_rules:
-    type: bool
-    default: true
-    enable: "silent-rules"
-    description: "Use less verbose build output"
 
 features:
-  no-tests:
-    default: false
-    description: Skip the upstream test suite
+  cli:
+    default: true
+    description: Include gsl-histogram and gsl-randist CLI tools
+    dependencies: ["gsl-cli"]
   static:
     default: true
-    description: Build static libraries
-    args: ["--enable-static", "--disable-shared"]
+    description: Prefer static libgsl linkage
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
-    args: ["--enable-shared", "--disable-static"]
+    description: Prefer shared libgsl linkage
     conflicts: ["static"]

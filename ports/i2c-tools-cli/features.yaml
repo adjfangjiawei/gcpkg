@@ -1,0 +1,8 @@
+schema: 1
+port: i2c-tools-cli
+url_template: "https://mirrors.edge.kernel.org/pub/software/utils/i2c-tools/i2c-tools-{version}.tar.xz"
+
+features:
+  default:
+    default: true
+    description: Build I2C CLI tools linked against libi2c

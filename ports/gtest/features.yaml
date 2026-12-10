@@ -1,10 +1,17 @@
 schema: 1
 port: gtest
 url_template: "https://codeload.github.com/google/googletest/tar.gz/refs/tags/v{version}"
-options:
-  build_gmock: { type: bool, default: false, define: BUILD_GMOCK, description: "Build GMock (disabled for atomic gtest)" }
-  install_gtest: { type: bool, default: true, define: INSTALL_GTEST, description: "Install GoogleTest" }
-  gtest_build_tests: { type: bool, default: false, define: gtest_build_tests, description: "Build gtest self-tests" }
+
 features:
-  static: { default: true, description: Build static libgtest.a, args: ["-DBUILD_SHARED_LIBS=OFF"], conflicts: ["shared"] }
-  shared: { default: false, description: Build shared libgtest.so, args: ["-DBUILD_SHARED_LIBS=ON"], conflicts: ["static"] }
+  main:
+    default: true
+    description: Include default gtest_main entry point
+    dependencies: ["gtest-main"]
+  static:
+    default: true
+    description: Prefer static gtest linkage
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Prefer shared gtest linkage
+    conflicts: ["static"]

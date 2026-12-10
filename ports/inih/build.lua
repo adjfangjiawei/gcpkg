@@ -1,35 +1,11 @@
--- inih r58 -- gcpkg port definition.
--- INI parser; only Meson build in the upstream tarball.
-
+-- inih r58 -- zero-rebuild umbrella port composing atomic libinih + inih-cpp.
 local recipe = require("gcpkg.recipe")
 
-return recipe.meson {
+return recipe.meta {
     name = "inih",
     version = "r58",
     license = "BSD-3-Clause",
     homepage = "https://github.com/benhoyt/inih",
-    description = "Simple .INI file parser",
-    source = {
-        url = "https://codeload.github.com/benhoyt/inih/tar.gz/refs/tags/r58",
-        sha256 = "e79216260d5dffe809bda840be48ab0eec7737b2bb9f02d2275c1b46344ea7b7",
-        strip = 1,
-    },
-    dependencies = {},
-    meson = {
-        options = {},
-        args = {},
-    },
-    exports = {
-      includes = {
-        "@PREFIX@/include",
-      },
-      libdirs = {
-        "@LIBDIR@",
-      },
-      libs = {
-        "inih",
-        "INIReader",
-      },
-      binaries = {},
-    },
+    description = "Simple .INI file parser suite (meta umbrella over libinih + inih-cpp)",
+    dependencies = { "libinih" },
 }

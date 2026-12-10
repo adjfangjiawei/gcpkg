@@ -1,0 +1,3 @@
+project: jsoncpp-cmake
+dependencies:
+  - jsoncpp

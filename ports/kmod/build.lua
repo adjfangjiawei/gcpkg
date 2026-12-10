@@ -26,6 +26,7 @@ return recipe.meson {
     exports = {
       includes = { "@PREFIX@/include" },
       libdirs = { "@LIBDIR@" },
-      libs = { "kmod" }
+      libs = { "kmod" },
+      link_flags = { "-Wl,-rpath,@LIBDIR@" },
     },
 }

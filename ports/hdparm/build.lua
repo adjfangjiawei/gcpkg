@@ -23,7 +23,7 @@ return {
         local mo = ctx.manifest_options or {}
         -- Many kernel-tool Makefiles hardcode CC=gcc; a command-line override
         -- keeps the gcpkg-intercept wrapper in place so compdb is produced.
-        local cmd = { "make", "-j" .. j, "CC=" .. ctx.env.CC }
+        local cmd = { "make", "-j" .. j, "CC=" .. ctx.env.CC, "STRIP=strip" }
         local vars = util.merge(mo.vars or {}, opts.vars or {})
         for _, k in ipairs(util.keys(vars)) do
             cmd[#cmd + 1] = k .. "=" .. tostring(vars[k])
