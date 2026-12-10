@@ -138,7 +138,7 @@ Cflags: -I${includedir}
             env.LD_LIBRARY_PATH = util.join(ctx.prefix, "lib") ..
                 (env.LD_LIBRARY_PATH and (":" .. env.LD_LIBRARY_PATH) or "")
             local function is_demo(f)
-                for _, d in ipairs(demos) do if d == f then return true end end
+                for _, d in ipairs(demos) do if f:find(d, 1, true) then return true end end
                 return false
             end
             for _, f in ipairs(fs.listdir(exdir)) do

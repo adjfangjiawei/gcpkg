@@ -26,13 +26,13 @@ options:
   shared:
     type: bool
     default: true
-    on_args: ["shared"]
+    on_args: ["enable-shared"]
     off_args: ["no-shared"]
     description: Build OpenSSL shared libraries (libcrypto.so, libssl.so) in addition to static
   zlib:
     type: bool
     default: true
-    on_args: ["zlib"]
+    on_args: ["enable-zlib"]
     off_args: ["no-zlib"]
     requires: ["zlib"]
     description: Enable zlib compression support in OpenSSL
@@ -44,7 +44,7 @@ options:
   threads:
     type: bool
     default: true
-    on_args: ["threads"]
+    on_args: ["enable-threads"]
     off_args: ["no-threads"]
     description: Enable multithreading support
   deprecated:
@@ -84,12 +84,12 @@ options:
     description: Build the openssl CLI tool
   tests:
     type: bool
-    default: false
+    default: true
     off_args: ["no-tests"]
     description: Build OpenSSL unit tests
   docs:
     type: bool
-    default: false
+    default: true
     off_args: ["no-docs"]
     description: Build and install OpenSSL documentation
   engines:

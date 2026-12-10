@@ -31,6 +31,21 @@ options:
     default: false
     define: SUPPORT_FILEFORMAT_JPG
     description: "Enable JPEG image loading"
+  use_wayland:
+    type: bool
+    default: false
+    define: USE_WAYLAND
+    description: "Build raylib with Wayland display backend instead of X11"
+  glfw_build_x11:
+    type: bool
+    default: true
+    define: GLFW_BUILD_X11
+    description: "Enable X11 support in bundled GLFW"
+  glfw_build_wayland:
+    type: bool
+    default: false
+    define: GLFW_BUILD_WAYLAND
+    description: "Enable Wayland support in bundled GLFW"
 
 features:
   no-tests:

@@ -41,7 +41,8 @@ local SOURCE_SHA = "0d8ef5af7f9794e3263480193c491549b2ba6cc74bb018906202ada498a7
 -- upstream's cmake/download_test_data.cmake at build time)
 local DATA_DEPENDENT = {
     "binary_formats", "bjdata", "bson", "cbor", "inspection", "json_patch",
-    "msgpack", "regression1", "testsuites", "ubjson", "unicode1",
+    "msgpack", "regression1", "testsuites", "ubjson",
+    "unicode1", "unicode2", "unicode3", "unicode4", "unicode5",
 }
 
 local PROBE = [==[
@@ -156,11 +157,15 @@ end
 local function run_upstream_tests(ctx)
     local jobs = tostring(ctx.jobs or 4)
     local dbuild = util.join(ctx.build_dir, "tests-build")
+    local empty_data = util.join(ctx.build_dir, "empty-test-data")
+    fs.mkdirs(empty_data)
     local multi = ctx.features.enabled["multi-header"]
     -- Only upstream's own options are named here.  The compiler, the
     -- compiler-check short-circuit, the policy floor, the package-registry
     -- isolation and PKG_CONFIG_EXECUTABLE come from gcpkg's CMake adapter, and
     -- the adapter also enforces the configure budget.
+    -- Passing JSON_TestDataDirectory disables upstream's build-time git clone
+    -- in cmake/download_test_data.cmake (making download_test_data a no-op).
     cmake.driver {
         src = ctx.src, build_dir = dbuild, jobs = ctx.jobs,
         exec = ctx.exec, log = ctx.log, env = ctx.env,
@@ -170,6 +175,7 @@ local function run_upstream_tests(ctx)
             JSON_Install = "ON",
             JSON_MultipleHeaders = (multi and "ON" or "OFF"),
             JSON_TestStandards = "17",
+            JSON_TestDataDirectory = empty_data,
             JSON_32bitTest = "OFF",
             JSON_FastTests = "OFF",
         },

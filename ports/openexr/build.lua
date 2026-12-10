@@ -5,6 +5,6 @@ return recipe.cmake {
     homepage = "https://openexr.com",
     description = "High dynamic-range (HDR) image file format library",
     source = { url = "https://codeload.github.com/AcademySoftwareFoundation/openexr/tar.gz/refs/tags/v3.3.2", strip = 1 },
-    dependencies = { "imath", "zlib" }, cmake = { defines = {} },
+    dependencies = { "imath", "zlib", "libdeflate" }, cmake = { defines = {} },
     exports = { includes = { "@PREFIX@/include", "@PREFIX@/include/OpenEXR" }, libdirs = { "@LIBDIR@" }, libs = { "OpenEXR", "OpenEXRCore", "OpenEXRUtil", "IlmThread", "Iex" }, binaries = { "@PREFIX@/bin" } },
 }

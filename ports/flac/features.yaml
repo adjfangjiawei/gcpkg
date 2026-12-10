@@ -5,6 +5,11 @@ url_template: "https://codeload.github.com/xiph/flac/tar.gz/refs/tags/{version}"
 # FLAC codec on libogg.
 # Feature switches for this port.
 options:
+  build_docs:
+    type: bool
+    default: false
+    define: BUILD_DOCS
+    description: "Build FLAC Doxygen API documentation"
   build_examples:
     type: bool
     default: false

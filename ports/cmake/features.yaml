@@ -6,27 +6,24 @@ options:
   system_libs:
     type: bool
     default: false
-    enable: "system-libs"
+    flag_on: "--system-libs"
+    flag_off: "--no-system-libs"
     description: Use system libraries instead of CMake bundled third-party libraries
   qt_gui:
     type: bool
     default: false
-    enable: "qt-gui"
+    flag_on: "--qt-gui"
+    flag_off: "--no-qt-gui"
     description: Build the CMake Qt GUI (cmake-gui)
-  ccache:
-    type: bool
-    default: false
-    enable: "ccache"
-    description: Enable ccache wrapper during CMake bootstrap
   sphinx_man:
     type: bool
     default: false
-    on_args: ["--sphinx-man"]
+    flag_on: "--sphinx-man"
     description: Build man pages with Sphinx
   sphinx_html:
     type: bool
     default: false
-    on_args: ["--sphinx-html"]
+    flag_on: "--sphinx-html"
     description: Build HTML documentation with Sphinx
   openssl:
     type: bool

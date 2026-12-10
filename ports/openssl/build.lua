@@ -21,10 +21,12 @@ local SOURCE_SHA = "002a2d6b30b58bf4bea46c43bdd96365aaf8daa6c428782aa4feee06da19
 local function configure(ctx)
     local on = ctx.features.enabled
     local linkage = ctx.linkage and ctx.linkage() or nil
-    local args = {
+    local cmd = {
         "perl", "Configure",
         -- Explicit Linux target: no host-arch autodetection, no CC probe.
         ctx.os:lower() .. "-" .. ctx.arch,
+    }
+    local args = {
         "--prefix=" .. ctx.prefix,
         "--openssldir=" .. util.join(ctx.prefix, "ssl"),
         "--libdir=lib",
@@ -74,12 +76,12 @@ local function configure(ctx)
     else
         args[#args + 1] = "no-zlib"
     end
-    -- Append project-configured args / filter remove_args.
-    args = ctx.all_args(args)
+    -- Append project-configured args / filter remove_args AFTER `perl Configure <target>`.
+    cmd = util.concat(cmd, ctx.all_args(args))
     -- Upstream Configure reads CFLAGS/CXXFLAGS/LDFLAGS/CPPFLAGS from env.
     -- ctx.exec already merges ctx.env (compiler wrappers, dependency paths,
     -- toolchain flags) with this per-call environment.
-    assert(ctx.exec(args, { env = {
+    assert(ctx.exec(cmd, { env = {
         CFLAGS = ctx.env.CFLAGS or "",
         CXXFLAGS = ctx.env.CXXFLAGS or "",
         LDFLAGS = ctx.env.LDFLAGS or "",
