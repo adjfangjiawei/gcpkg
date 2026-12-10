@@ -387,7 +387,7 @@ local function run_kind(kind, spec, ctx, featureArgs)
         local rawArgs = util.concat(util.deepcopy(cfg.args or {}), featureArgs)
         local args = optionsMod.apply_args(rawArgs, opt)
         return python.all {
-            src = srcDir,
+            src = srcDir, version = ctx.version,
             prefix = ctx.prefix, exec = ctx.exec, log = ctx.log,
             env = ctx.env, mode = cfg.mode, python = cfg.python, args = args,
             no_isolation = cfg.no_isolation,
@@ -398,12 +398,55 @@ local function run_kind(kind, spec, ctx, featureArgs)
         local cfg = spec.cargo or {}
         local srcDir = opt.source_subdir and util.join(ctx.src, opt.source_subdir)
                        or (cfg.source and util.join(ctx.src, cfg.source) or ctx.src)
-        local rawArgs = util.concat(util.deepcopy(cfg.args or {}), featureArgs)
+        local rawArgs = util.concat(mopts.args or {}, util.deepcopy(cfg.args or {}), featureArgs, mopts.override_args or {})
         local args = optionsMod.apply_args(rawArgs, opt)
         return cargo.all {
-            src = srcDir,
+            src = srcDir, build_dir = ctx.build_dir,
             prefix = ctx.prefix, exec = ctx.exec, log = ctx.log,
             env = ctx.env, args = args, build_type = buildType,
+        }
+
+    elseif kind == "go" then
+        local goMod = require("gcpkg.build.go")
+        local cfg = spec.go or {}
+        local srcDir = opt.source_subdir and util.join(ctx.src, opt.source_subdir)
+                       or (cfg.source and util.join(ctx.src, cfg.source) or ctx.src)
+        local rawArgs = util.concat(mopts.args or {}, util.deepcopy(cfg.args or {}), featureArgs, mopts.override_args or {})
+        local args = optionsMod.apply_args(rawArgs, opt)
+        return goMod.all {
+            name = spec.name, src = srcDir, build_dir = ctx.build_dir,
+            prefix = ctx.prefix, exec = ctx.exec, log = ctx.log,
+            env = ctx.env, args = args, build_type = buildType,
+            go = cfg.go, packages = cfg.packages, output = cfg.output,
+            buildmode = cfg.buildmode, libname = cfg.libname, cgo = cfg.cgo,
+        }
+
+    elseif kind == "zig" then
+        local zigMod = require("gcpkg.build.zig")
+        local cfg = spec.zig or {}
+        local srcDir = opt.source_subdir and util.join(ctx.src, opt.source_subdir)
+                       or (cfg.source and util.join(ctx.src, cfg.source) or ctx.src)
+        local rawArgs = util.concat(mopts.args or {}, util.deepcopy(cfg.args or {}), featureArgs, mopts.override_args or {})
+        local args = optionsMod.apply_args(rawArgs, opt)
+        return zigMod.all {
+            src = srcDir, build_dir = ctx.build_dir,
+            prefix = ctx.prefix, exec = ctx.exec, log = ctx.log,
+            env = ctx.env, args = args, build_type = buildType,
+            zig = cfg.zig, step = cfg.step, optimize = cfg.optimize,
+        }
+
+    elseif kind == "npm" then
+        local npmMod = require("gcpkg.build.npm")
+        local cfg = spec.npm or {}
+        local srcDir = opt.source_subdir and util.join(ctx.src, opt.source_subdir)
+                       or (cfg.source and util.join(ctx.src, cfg.source) or ctx.src)
+        local rawArgs = util.concat(mopts.args or {}, util.deepcopy(cfg.args or {}), featureArgs, mopts.override_args or {})
+        local args = optionsMod.apply_args(rawArgs, opt)
+        return npmMod.all {
+            name = spec.name, src = srcDir, build_dir = ctx.build_dir,
+            prefix = ctx.prefix, exec = ctx.exec, log = ctx.log,
+            env = ctx.env, args = args, npm = cfg.npm, mode = cfg.mode,
+            package_name = cfg.package_name,
         }
 
     else
@@ -490,6 +533,57 @@ end
 function M.cargo(spec)
     spec.kind = "cargo"
     return M.define(spec)
+end
+
+function M.go(spec)
+    spec.kind = "go"
+    return M.define(spec)
+end
+
+function M.zig(spec)
+    spec.kind = "zig"
+    return M.define(spec)
+end
+
+function M.npm(spec)
+    spec.kind = "npm"
+    return M.define(spec)
+end
+
+-- Meta / umbrella port: aggregates atomic component ports via `dependencies`
+-- and `features.yaml` `requires:` with zero compilation overhead, forwarding
+-- all transitive includes/libdirs/libs/defines/link_flags/binaries cleanly.
+function M.meta(spec)
+    spec.kind = "meta"
+    spec.build = spec.build or function(ctx)
+        local fs = require("gcpkg.fs")
+        local bins = {}
+        local members = {}
+        for _, m in ipairs(ctx.all_dependencies or {}) do
+            bins = util.concat(bins, m.binaries or {})
+            if m.name then
+                members[#members + 1] = tostring(m.name) .. "@" .. tostring(m.version or "0")
+            end
+        end
+        local metaDir = util.join(ctx.prefix, "share", "gcpkg")
+        fs.mkdirs(metaDir)
+        fs.write(util.join(metaDir, (spec.name or ctx.name or "bundle") .. ".components"),
+                 table.concat(util.uniq(members), "\n") .. "\n")
+        local expSpec = type(spec.exports) == "function" and spec.exports(ctx) or (spec.exports or {})
+        return {
+            meta = true,
+            includes = util.uniq(util.concat(ctx.includes or {}, expand(ctx, expSpec.includes))),
+            libdirs = util.uniq(util.concat(ctx.libdirs or {}, expand(ctx, expSpec.libdirs))),
+            libs = util.uniq(util.concat(ctx.libs or {}, expand(ctx, expSpec.libs))),
+            defines = util.uniq(util.concat(ctx.defines or {}, expand(ctx, expSpec.defines))),
+            link_flags = util.uniq(util.concat(ctx.link_flags or {}, expand(ctx, expSpec.link_flags))),
+            binaries = util.uniq(util.concat(bins, expand(ctx, expSpec.binaries))),
+            compdb_files = {},
+        }
+    end
+    local pt = M.define(spec)
+    pt._is_meta = true
+    return pt
 end
 
 function M.auto(spec)

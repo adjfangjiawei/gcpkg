@@ -12,6 +12,9 @@ local MODULES = {
     autotools = "gcpkg.build.autotools",
     make = "gcpkg.build.make",
     cargo = "gcpkg.build.cargo",
+    go = "gcpkg.build.go",
+    zig = "gcpkg.build.zig",
+    npm = "gcpkg.build.npm",
     gn = "gcpkg.build.gn",
     python = "gcpkg.build.python",
 }

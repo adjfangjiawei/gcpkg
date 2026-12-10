@@ -324,42 +324,58 @@ local function scan_compilers(extraDirs)
     end
     local function record(entry, dir)
         local name = tostring(entry):lower():gsub("%.exe$", "")
-        local full = util.join(dir, entry)
-        if not fs.isfile(full) then return end
-        local v
+        -- Fast prefix filter BEFORE stat(): avoids 10,000+ slow cross-VM 9p
+        -- stat() calls on /mnt/c/Windows/System32 in WSL PATH.
+        if name:sub(1, 5) ~= "clang" then return end
+        local v, cxxRankVal
         if name == "clang" then
             v = 0
         elseif name:match("^clang%-(%d+)$") then
             v = tonumber(name:match("^clang%-(%d+)$"))
         elseif name == "clang-cl" then
-            v = 0
-            setCxx(v, full, 1)
+            v = 0; cxxRankVal = 1
         elseif name:match("^clang%-cl%-(%d+)$") then
-            v = tonumber(name:match("^clang%-cl%-(%d+)$"))
-            setCxx(v, full, 1)
+            v = tonumber(name:match("^clang%-cl%-(%d+)$")); cxxRankVal = 1
         elseif name == "clang-cpp" then
-            setCxx(0, full, 2)
-            return
+            v = 0; cxxRankVal = 2
         elseif name:match("^clang%-cpp%-(%d+)$") then
-            v = tonumber(name:match("^clang%-cpp%-(%d+)$"))
-            setCxx(v, full, 2)
-            return
+            v = tonumber(name:match("^clang%-cpp%-(%d+)$")); cxxRankVal = 2
         elseif name == "clang++" then
-            setCxx(0, full, 3)
-            return
+            v = 0; cxxRankVal = 3
         elseif name:match("^clang%+%+%-(%d+)$") then
-            v = tonumber(name:match("^clang%+%+%-(%d+)$"))
-            setCxx(v, full, 3)
-            return
+            v = tonumber(name:match("^clang%+%+%-(%d+)$")); cxxRankVal = 3
         else
+            return
+        end
+        local full = util.join(dir, entry)
+        if not fs.isfile(full) then return end
+        if cxxRankVal then
+            setCxx(v, full, cxxRankVal)
+            if name == "clang-cl" or name:match("^clang%-cl%-(%d+)$") then
+                if cc[v] == nil then cc[v] = full end
+            end
             return
         end
         if v ~= nil and cc[v] == nil then cc[v] = full end
     end
     for _, dir in ipairs(dirs) do
-        local ok, entries = pcall(fs.listdir, dir)
-        if ok and type(entries) == "table" then
-            for _, entry in ipairs(entries) do record(entry, dir) end
+        -- On Linux/WSL, skip Windows /mnt/<drive>/... PATH entries unless no
+        -- native Linux clang exists (avoids slow 9p readdir of System32).
+        if not dir:match("^/mnt/[a-zA-Z]/") then
+            local ok, entries = pcall(fs.listdir, dir)
+            if ok and type(entries) == "table" then
+                for _, entry in ipairs(entries) do record(entry, dir) end
+            end
+        end
+    end
+    if next(cc) == nil and next(cxx) == nil then
+        for _, dir in ipairs(dirs) do
+            if dir:match("^/mnt/[a-zA-Z]/") then
+                local ok, entries = pcall(fs.listdir, dir)
+                if ok and type(entries) == "table" then
+                    for _, entry in ipairs(entries) do record(entry, dir) end
+                end
+            end
         end
     end
     return cc, cxx
@@ -390,7 +406,10 @@ local function resolve_compiler(kind)
     local defaults = M.platform_defaults()
     local explicit = configured_compiler(kind, defaults)
     if explicit then return explicit, "configured" end
-    local cc, cxx = scan_compilers(M.llvm_dirs())
+    if not M.cache.scanned_cc then
+        M.cache.scanned_cc, M.cache.scanned_cxx = scan_compilers(M.llvm_dirs())
+    end
+    local cc, cxx = M.cache.scanned_cc, M.cache.scanned_cxx
     local ccVersions, cxxVersions = util.keys(cc), util.keys(cxx)
     table.sort(ccVersions, function(a, b) return a > b end)
     table.sort(cxxVersions, function(a, b) return a > b end)

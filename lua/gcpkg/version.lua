@@ -193,6 +193,16 @@ function M.resolve(name, spec, fspec, wanted, portOpts, cfg)
         }
     end
 
+    -- Meta / umbrella ports have no source archive; accept version overrides directly.
+    if spec._is_meta or spec._recipe_kind == "meta" then
+        return {
+            version = targetVer,
+            source = nil,
+            origin = wanted and "meta" or "build.lua",
+            derived = false,
+        }
+    end
+
     -- 2. If requesting default version (or no specific version requested)
     if not wanted and not portOpts.version then
         local src = baseSource or spec.source

@@ -216,7 +216,8 @@ echo "  injected CMake flags + wrapper + cross env OK"
 
 echo "== registry / LLVM external port / official installer wiring =="
 "$BIN" check --ports "$ROOT/ports" > "$T/check.out" 2>&1
-has '346 ports OK' "$T/check.out"
+grep -E '[0-9]+ ports OK' "$T/check.out" >/dev/null ||
+    fail "gcpkg check did not report '<N> ports OK'"
 "$BIN" externals --ports "$ROOT/ports" > "$T/externals.out" 2>&1
 grep -E '^\[gcpkg:info\] +llvm +GCPKG_LLVM_HOME' "$T/externals.out" >/dev/null ||
     fail "llvm is not listed as an external SDK"

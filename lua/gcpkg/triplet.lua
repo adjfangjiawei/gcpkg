@@ -48,6 +48,7 @@ local HEADERS = {
     "sys/cdefs.h", "syslog.h", "sys/random.h", "sys/syscall.h",
     "sys/utsname.h", "sched.h", "libgen.h", "semaphore.h", "paths.h",
     "spawn.h", "sys/auxv.h", "clocale", "cstdlib", "cstring", "climits",
+    "ciso646",
 }
 
 local FUNCTIONS = {
@@ -114,6 +115,12 @@ local FUNCTIONS = {
     -- link line and the fact table answers "no" instead of linking the host's.
     "gethostname", "getnameinfo", "hstrerror", "crypt",
     "fseeko", "symlink", "readlink", "getrandom", "arc4random_buf",
+    -- Standard C99/POSIX string, scanning, wide-char and libm surface
+    -- (probed by SDL2, zfp, nlopt and many portable C libraries).
+    "strtoll", "vsscanf", "sscanf", "strtok_r", "bsearch", "strtof", "strtold",
+    "wcslen", "wcscmp", "wcsncmp", "wcsdup", "wcsstr",
+    "sqrt", "pow", "sin", "tan", "exp", "log", "log10", "ceil", "fabs",
+    "fmod", "round", "copysign", "scalbn", "acos", "asin", "atan", "atan2",
 }
 
 -- Struct members upstreams ask for with check_struct_has_member().  The probe is
@@ -822,6 +829,7 @@ function M.ensure(opts)
     if cache[name] then currentName = name; return cache[name] end
     local util = require("gcpkg.util")
     local fs = require("gcpkg.fs")
+    local json = require("gcpkg.json")
     local spec = M.spec(name)
     local fileSpec, globalSpec = M.file_spec(name), M.global_spec(name)
     local cc = probeCompiler(spec)
@@ -830,98 +838,103 @@ function M.ensure(opts)
     local probeDir = util.join(util.join(require("gcpkg.paths").state_root(),
                                         "probe"), key(name))
     fs.mkdirs(probeDir)
-    local src = util.join(probeDir, "platform.c")
-    local exe = util.join(probeDir, "platform")
-    fs.write(src, M.probe_source())
-    -- The probe resolves libc/libm/libpthread symbols via dlsym(RTLD_DEFAULT).
-    -- Link those runtime libraries into the probe itself so a present symbol
-    -- is not reported absent on platforms where it lives outside libc.
-    local probeLibs = { "-ldl", "-lm", "-lpthread" }
-    local ok = pcall(function()
-        probeExec({ cc, "-O0", "-o", exe, src, "-ldl", "-lm", "-lpthread" },
-                  { quiet = true })
-    end)
-    if not ok then
-        probeExec({ cc, "-O0", "-o", exe, src, "-lm", "-lpthread" },
-                  { quiet = true })
+    local probeSrc = M.probe_source()
+    local probeSig = tostring(cc) .. "|" .. tostring(#probeSrc) .. "|" .. tostring(#DECLS)
+    local cacheFile = util.join(probeDir, "facts.cache.json")
+    local f
+    if not opts.force_probe and fs.isfile(cacheFile) then
+        local ok, saved = pcall(function() return json.decode(fs.read(cacheFile) or "") end)
+        if ok and type(saved) == "table" and saved._sig == probeSig and type(saved.facts) == "table" then
+            f = saved.facts
+        end
     end
-    local out = probeCapture({ exe }, {})
-    if type(out) ~= "string" or out == "" then
-        error("gcpkg triplet probe produced no output (compiler " .. tostring(cc)
-              .. "); set facts in config.yaml triplets." .. name .. ".facts"
-              .. " or in " .. M.file(name))
-    end
-    local f = parseProbe(out)
-    -- Declaration facts: a symbol can be present (dlsym) and still be unusable
-    -- because no header declares it.  Override the dlsym answer with a real
-    -- compile of a translation unit that calls it.
-    for _, d in ipairs(DECLS) do
-        local lines = {}
-        for _, h in ipairs(d[2]) do lines[#lines + 1] = "#include <" .. h .. ">" end
-        lines[#lines + 1] = "int main(void) { (void)(" .. d[3] .. "); return 0; }"
-        local dsrc = util.join(probeDir, "decl-" .. d[1] .. ".c")
-        fs.write(dsrc, table.concat(lines, "\n") .. "\n")
-        local dcmd = { cc }
-        for _, fl in ipairs(d[4] or {}) do dcmd[#dcmd + 1] = fl end
-        dcmd[#dcmd + 1] = "-Werror=implicit-function-declaration"
-        dcmd[#dcmd + 1] = "-fsyntax-only"
-        dcmd[#dcmd + 1] = dsrc
-        local declared = pcall(function()
-            probeExec(dcmd, { quiet = true })
+    if not f then
+        local src = util.join(probeDir, "platform.c")
+        local exe = util.join(probeDir, "platform")
+        fs.write(src, probeSrc)
+        -- The probe resolves libc/libm/libpthread symbols via dlsym(RTLD_DEFAULT).
+        -- Link those runtime libraries into the probe itself so a present symbol
+        -- is not reported absent on platforms where it lives outside libc.
+        local ok = pcall(function()
+            probeExec({ cc, "-O0", "-o", exe, src, "-ldl", "-lm", "-lpthread" },
+                      { quiet = true })
         end)
-        f.decls = f.decls or {}
-        f.decls[d[1]] = declared and 1 or 0
-        if not declared then
-            f.functions[d[1]] = 0
-            if gcpkg.log and gcpkg.log.debug then
-                gcpkg.log.debug("triplet probe: " .. d[1] ..
-                                " is callable but its header does not declare it")
+        if not ok then
+            probeExec({ cc, "-O0", "-o", exe, src, "-lm", "-lpthread" },
+                      { quiet = true })
+        end
+        local out = probeCapture({ exe }, {})
+        if type(out) ~= "string" or out == "" then
+            error("gcpkg triplet probe produced no output (compiler " .. tostring(cc)
+                  .. "); set facts in config.yaml triplets." .. name .. ".facts"
+                  .. " or in " .. M.file(name))
+        end
+        f = parseProbe(out)
+        -- Declaration facts: a symbol can be present (dlsym) and still be unusable
+        -- because no header declares it.  Override the dlsym answer with a real
+        -- compile of a translation unit that calls it.
+        for _, d in ipairs(DECLS) do
+            local lines = {}
+            for _, h in ipairs(d[2]) do lines[#lines + 1] = "#include <" .. h .. ">" end
+            lines[#lines + 1] = "int main(void) { (void)(" .. d[3] .. "); return 0; }"
+            local dsrc = util.join(probeDir, "decl-" .. d[1] .. ".c")
+            fs.write(dsrc, table.concat(lines, "\n") .. "\n")
+            local dcmd = { cc }
+            for _, fl in ipairs(d[4] or {}) do dcmd[#dcmd + 1] = fl end
+            dcmd[#dcmd + 1] = "-Werror=implicit-function-declaration"
+            dcmd[#dcmd + 1] = "-fsyntax-only"
+            dcmd[#dcmd + 1] = dsrc
+            local declared = pcall(function()
+                probeExec(dcmd, { quiet = true })
+            end)
+            f.decls = f.decls or {}
+            f.decls[d[1]] = declared and 1 or 0
+            if not declared then
+                f.functions[d[1]] = 0
+                if gcpkg.log and gcpkg.log.debug then
+                    gcpkg.log.debug("triplet probe: " .. d[1] ..
+                                    " is callable but its header does not declare it")
+                end
+            elseif f.functions[d[1]] == nil then
+                f.functions[d[1]] = 1
             end
-        elseif f.functions[d[1]] == nil then
-            f.functions[d[1]] = 1
         end
-    end
-    -- Compiler language capability is a platform/toolchain fact too: gcpkg
-    -- determines it once, ports must never hardcode TRUE/FALSE for it.
-    -- The probe is a C translation unit, so __has_include(<clocale>) answers
-    -- "no" even on a host where <locale.h> is present: the C++ standard names
-    -- are wrappers over the C headers.  Derive them from the C facts so
-    -- check_include_file_cxx(<cname>) is a table lookup, not a guess.
-    local CXX_HEADER_ALIASES = {
-        cassert = "assert.h", cctype = "ctype.h", cerrno = "errno.h",
-        cfloat = "float.h", cinttypes = "inttypes.h", climits = "limits.h",
-        clocale = "locale.h", cmath = "math.h", csetjmp = "setjmp.h",
-        csignal = "signal.h", cstdarg = "stdarg.h", cstddef = "stddef.h",
-        cstdint = "stdint.h", cstdio = "stdio.h", cstdlib = "stdlib.h",
-        cstring = "string.h", ctime = "time.h", cuchar = "uchar.h",
-        cwchar = "wchar.h", cwctype = "wctype.h",
-    }
-    local function present(v)
-        v = scalar(v)
-        return v ~= "" and v ~= "0"
-    end
-    for cxx, c in pairs(CXX_HEADER_ALIASES) do
-        if present(f.headers[c]) then
-            f.headers[cxx] = "1"
-        elseif present(f.headers[cxx]) then
-            f.headers[c] = "1"
+        local CXX_HEADER_ALIASES = {
+            cassert = "assert.h", cctype = "ctype.h", cerrno = "errno.h",
+            cfloat = "float.h", cinttypes = "inttypes.h", climits = "limits.h",
+            clocale = "locale.h", cmath = "math.h", csetjmp = "setjmp.h",
+            csignal = "signal.h", cstdarg = "stdarg.h", cstddef = "stddef.h",
+            cstdint = "stdint.h", cstdio = "stdio.h", cstdlib = "stdlib.h",
+            cstring = "string.h", ctime = "time.h", cuchar = "uchar.h",
+            cwchar = "wchar.h", cwctype = "wctype.h",
+        }
+        local function present(v)
+            v = scalar(v)
+            return v ~= "" and v ~= "0"
         end
+        for cxx, c in pairs(CXX_HEADER_ALIASES) do
+            if present(f.headers[c]) then
+                f.headers[cxx] = "1"
+            elseif present(f.headers[cxx]) then
+                f.headers[c] = "1"
+            end
+        end
+        f.library_arch = probeLibraryArch(cc)
+        f.cxx_standard = probeCxxStandard(spec)
+        f.cxx17_capable = f.cxx_standard >= 201703
+        f.cxx20_capable = f.cxx_standard >= 202002
+        if tostring(f.kernel_release or "") ~= "" then
+            local maj, min = tostring(f.kernel_release):match("^(%d+)%.(%d+)")
+            f.kernel_major = tonumber(maj) or 0
+            f.kernel_minor = tonumber(min) or 0
+        end
+        f.c_standard = tonumber(f.c_standard) or 0
+        f.c11_capable = f.c_standard >= 201112
+        f.c17_capable = f.c_standard >= 201710
+        pcall(function()
+            fs.write(cacheFile, json.encode({ _sig = probeSig, facts = f }))
+        end)
     end
-    f.library_arch = probeLibraryArch(cc)
-    f.cxx_standard = probeCxxStandard(spec)
-    f.cxx17_capable = f.cxx_standard >= 201703
-    f.cxx20_capable = f.cxx_standard >= 202002
-    -- Kernel identity: a port that needs a kernel/filesystem capability reads
-    -- these instead of assuming a version.  Numbers are derived here so ports
-    -- never parse strings.
-    if tostring(f.kernel_release or "") ~= "" then
-        local maj, min = tostring(f.kernel_release):match("^(%d+)%.(%d+)")
-        f.kernel_major = tonumber(maj) or 0
-        f.kernel_minor = tonumber(min) or 0
-    end
-    f.c_standard = tonumber(f.c_standard) or 0
-    f.c11_capable = f.c_standard >= 201112
-    f.c17_capable = f.c_standard >= 201710
     -- Precedence INSIDE this triplet: matching config.yaml section wins over
     -- the triplet file, which wins over the probe.  Nothing leaks to another
     -- triplet; a flat config.yaml `facts:` is deliberately not consulted.

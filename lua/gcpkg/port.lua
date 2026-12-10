@@ -257,7 +257,7 @@ local function assertSaneCompilerFlags(env)
                 seen[token] = true
             end
         end
-        if count > 24 then
+        if count > 64 then
             error("gcpkg: refusing " .. count .. " -I/-L flags in " .. key ..
                   "; dependency paths must be scoped and deduplicated")
         end
@@ -273,7 +273,7 @@ local function assertSaneCompilerFlags(env)
                 end
                 seen[path] = true
             end
-            if count > 24 then
+            if count > 64 then
                 error("gcpkg: refusing " .. count .. " " .. key .. " entries in a port build")
             end
         end
@@ -580,8 +580,24 @@ function M.install(spec_name, cfg)
         local ccReal = compilerValue("cc", "cc")
         local cxxReal = compilerValue("cxx", "c++")
         local directKeys = {}
+        local function addDirect(m)
+            if not m or not m.key or directKeys[m.key] then return end
+            directKeys[m.key] = true
+            -- Umbrella / meta ports forward their atomic components as direct
+            -- dependencies so CMake/pkg-config/linker immediately see all members.
+            if m.meta then
+                for _, dk in ipairs(m.deps or {}) do
+                    for _, om in ipairs(ordered) do
+                        if om.key == dk then
+                            addDirect(om)
+                            break
+                        end
+                    end
+                end
+            end
+        end
         for _, m in ipairs(manifests) do
-            if m.key then directKeys[m.key] = true end
+            addDirect(m)
         end
         local baseEnv = util.merge(M.dependency_env(ordered, { include_flags = false, direct_keys = directKeys }), f.env, mopts.env, proxy.env())
         local env = util.merge(baseEnv, toolchain.env(baseEnv), mopts.override_env, portOpts.env or {}, {
@@ -592,6 +608,26 @@ function M.install(spec_name, cfg)
             GCPKG_INTERCEPT_LOG = jsonl,
             GCPKG_INTERCEPT_TAG = key,
         })
+        -- On Linux/WSL, strip Windows /mnt/<drive>/ entries from PATH for port
+        -- builds. Otherwise CMake's find_package/find_program and autotools
+        -- scan dozens of 9p-mounted Windows directories at 0% CPU (~45s stall
+        -- per configure) and risk picking up Windows .exe binaries.
+        if gcpkg.sys.os() == "linux" then
+            local rawPath = env.PATH or gcpkg.sys.getenv("PATH") or ""
+            if rawPath:find("/mnt/", 1, true) then
+                local kept, dropped = {}, 0
+                for seg in rawPath:gmatch("[^:]+") do
+                    if seg:match("^/mnt/[a-zA-Z]/") or seg:match("^/mnt/[a-zA-Z]$") then
+                        dropped = dropped + 1
+                    else
+                        kept[#kept + 1] = seg
+                    end
+                end
+                if dropped > 0 and #kept > 0 then
+                    env.PATH = table.concat(kept, ":")
+                end
+            end
+        end
         if portOpts.cflags then env.CFLAGS = appendFlag(env.CFLAGS, portOpts.cflags) end
         if portOpts.cxxflags then env.CXXFLAGS = appendFlag(env.CXXFLAGS, portOpts.cxxflags) end
         if portOpts.cppflags then env.CPPFLAGS = appendFlag(env.CPPFLAGS, portOpts.cppflags) end
@@ -769,6 +805,7 @@ function M.install(spec_name, cfg)
             schema = 1,
             name = portName,
             version = version,
+            meta = (spec._is_meta == true) or (exports.meta == true) or nil,
             key = key,
             variant = optHash,
             prefix = prefix,

@@ -14,8 +14,16 @@ function M.all(o)
     local exec = o.exec or gcpkg.exec
     local python = o.python or "python3"
     local site = util.join(o.prefix, "lib", "python3", "site-packages")
+    local env = o.env or {}
+    if o.version and tostring(o.version) ~= "" then
+        local ver = tostring(o.version):gsub("^[vV]", "")
+        env = util.merge(env, {
+            SETUPTOOLS_SCM_PRETEND_VERSION = env.SETUPTOOLS_SCM_PRETEND_VERSION or ver,
+            VCS_VERSIONING_PRETEND_VERSION = env.VCS_VERSIONING_PRETEND_VERSION or ver,
+        })
+    end
     local function run(args, cwd)
-        exec(args, { cwd = cwd or o.src, log = o.log, env = o.env })
+        exec(args, { cwd = cwd or o.src, log = o.log, env = env })
     end
     run({ "mkdir", "-p", site })
 

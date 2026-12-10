@@ -131,6 +131,36 @@ function M.configure(o)
             trueResults[#trueResults + 1] = "HAVE_THREAD_LOCAL"
             trueResults[#trueResults + 1] = "HAVE_BUILTIN_CTZL"
             trueResults[#trueResults + 1] = "RIGHT_SHIFT_IS_UNSIGNED_COMPILES"
+            trueResults[#trueResults + 1] = "HAVE_CPU_BASELINE_FLAGS"
+        end
+        if (tonumber(tf.cxx_standard) or 0) >= 201103 or tf.cxx17_capable then
+            trueResults[#trueResults + 1] = "HAVE_CXX11"
+            trueResults[#trueResults + 1] = "HAVE_STD_CXX11"
+            trueResults[#trueResults + 1] = "HAVE_CXX14"
+            trueResults[#trueResults + 1] = "SYSTEM_HAS_CXX"
+        end
+        if tf.cxx17_capable then
+            trueResults[#trueResults + 1] = "_COMPILER_TEST_RESULT"
+            trueResults[#trueResults + 1] = "CXX17_COMPILER"
+            trueResults[#trueResults + 1] = "COMPILER_SUPPORTS_CXX17"
+            trueResults[#trueResults + 1] = "HAVE_CXX17"
+            trueResults[#trueResults + 1] = "HAVE_STD_CXX17"
+            trueResults[#trueResults + 1] = "SCN_CHARCONV_SUCCESS"
+        end
+        local hdr = tf.headers or {}
+        if tonumber(hdr["math.h"]) == 1 or tostring(hdr["math.h"]) == "1" then
+            trueResults[#trueResults + 1] = "HAVE_LIBM_MATH"
+        end
+        local fn = tf.functions or {}
+        if tonumber(fn.pthread_create) == 1 or tostring(fn.pthread_create) == "1" then
+            trueResults[#trueResults + 1] = "HAVE_PTHREADS"
+            local def = tf.defined or {}
+            if tonumber(def.PTHREAD_MUTEX_RECURSIVE) == 1 or tostring(def.PTHREAD_MUTEX_RECURSIVE) == "1" then
+                trueResults[#trueResults + 1] = "HAVE_RECURSIVE_MUTEXES"
+            end
+            if tonumber(hdr["semaphore.h"]) == 1 or tostring(hdr["semaphore.h"]) == "1" then
+                trueResults[#trueResults + 1] = "HAVE_PTHREADS_SEM"
+            end
         end
         -- Loaded twice on purpose: CMAKE_PROJECT_INCLUDE_BEFORE runs before
         -- project(), CMAKE_PROJECT_INCLUDE after it.  Some builds (sol2)
@@ -183,6 +213,17 @@ set(CMAKE_CXX_COMPILE_FEATURES
   cxx_variadic_templates)
 set(CMAKE_C_STANDARD_COMPUTED_DEFAULT 17)
 set(CMAKE_CXX_STANDARD_COMPUTED_DEFAULT 17)
+# COMPILER_FORCED skips compiler inspection that normally populates implicit
+# system include directories. Without them, find_package() hits in /usr/include
+# emit `-isystem /usr/include`, shadowing libstdc++'s <cstdlib> `#include_next`.
+if(UNIX)
+  if(NOT CMAKE_C_IMPLICIT_INCLUDE_DIRECTORIES)
+    set(CMAKE_C_IMPLICIT_INCLUDE_DIRECTORIES "/usr/include;/usr/local/include")
+  endif()
+  if(NOT CMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES)
+    set(CMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES "/usr/include;/usr/local/include")
+  endif()
+endif()
 if(NOT TARGET Threads::Threads)
   add_library(Threads::Threads INTERFACE IMPORTED)
   set_target_properties(Threads::Threads PROPERTIES
@@ -269,10 +310,36 @@ macro(gcpkg_fact_lookup _gcpkg_kind _gcpkg_name _gcpkg_outvar)
 endmacro()
 
 macro(check_include_file _gcpkg_a0 _gcpkg_a1)
-  gcpkg_fact_lookup(header "${_gcpkg_a0}" ${_gcpkg_a1})
+  set(_gcpkg_req_found FALSE)
+  if(CMAKE_REQUIRED_INCLUDES)
+    foreach(_gcpkg_incdir ${CMAKE_REQUIRED_INCLUDES})
+      if(EXISTS "${_gcpkg_incdir}/${_gcpkg_a0}")
+        set(_gcpkg_req_found TRUE)
+        break()
+      endif()
+    endforeach()
+  endif()
+  if(_gcpkg_req_found)
+    set(${_gcpkg_a1} TRUE)
+  else()
+    gcpkg_fact_lookup(header "${_gcpkg_a0}" ${_gcpkg_a1})
+  endif()
 endmacro()
 macro(check_include_file_cxx _gcpkg_a0 _gcpkg_a1)
-  gcpkg_fact_lookup(header "${_gcpkg_a0}" ${_gcpkg_a1})
+  set(_gcpkg_req_found FALSE)
+  if(CMAKE_REQUIRED_INCLUDES)
+    foreach(_gcpkg_incdir ${CMAKE_REQUIRED_INCLUDES})
+      if(EXISTS "${_gcpkg_incdir}/${_gcpkg_a0}")
+        set(_gcpkg_req_found TRUE)
+        break()
+      endif()
+    endforeach()
+  endif()
+  if(_gcpkg_req_found)
+    set(${_gcpkg_a1} TRUE)
+  else()
+    gcpkg_fact_lookup(header "${_gcpkg_a0}" ${_gcpkg_a1})
+  endif()
 endmacro()
 macro(check_function_exists _gcpkg_a0 _gcpkg_a1)
   gcpkg_fact_lookup(func "${_gcpkg_a0}" ${_gcpkg_a1})
@@ -327,7 +394,11 @@ macro(check_symbol_exists _gcpkg_a0 _gcpkg_a1 _gcpkg_a2)
   gcpkg_fact_lookup(symbol "${_gcpkg_a0}" ${_gcpkg_a2})
 endmacro()
 macro(check_cxx_symbol_exists _gcpkg_a0 _gcpkg_a1 _gcpkg_a2)
-  gcpkg_fact_lookup(symbol "${_gcpkg_a0}" ${_gcpkg_a2})
+  if("${_gcpkg_a0}" STREQUAL "__cplusplus")
+    set(${_gcpkg_a2} TRUE)
+  else()
+    gcpkg_fact_lookup(symbol "${_gcpkg_a0}" ${_gcpkg_a2})
+  endif()
 endmacro()
 macro(check_source_compiles _gcpkg_a0 _gcpkg_a1 _gcpkg_a2)
   gcpkg_probe_result(${_gcpkg_a2})
@@ -381,6 +452,7 @@ macro(check_include_files)
     foreach(_gcpkg_h ${_gcpkg_hdrs})
       if(NOT "${_gcpkg_h}" STREQUAL "")
         set(_gcpkg_seen TRUE)
+        unset(_gcpkg_r)
         gcpkg_fact_lookup(header "${_gcpkg_h}" _gcpkg_r)
         string(TOLOWER "${_gcpkg_r}" _gcpkg_rl)
         if("${_gcpkg_rl}" STREQUAL "" OR "${_gcpkg_rl}" STREQUAL "0"
@@ -524,9 +596,32 @@ endfunction()
     if policy and not policy_set then
         cmd[#cmd + 1] = policy
     end
-    if o.generator then
+    local hasExplicitGen = (o.generator ~= nil and o.generator ~= "") or
+                           (defines.CMAKE_MAKE_PROGRAM ~= nil and tostring(defines.CMAKE_MAKE_PROGRAM) ~= "") or
+                           (baseEnv and baseEnv.CMAKE_GENERATOR ~= nil and baseEnv.CMAKE_GENERATOR ~= "")
+    for _, a in ipairs(args) do
+        local s = tostring(a)
+        if s == "-G" or s:sub(1, 2) == "-G" then
+            hasExplicitGen = true
+            break
+        end
+    end
+    -- Prefer Ninja over Unix Makefiles when available: 3-5x faster CMake
+    -- generation and full-core parallel saturation with zero recursive make
+    -- stalls. Respect an existing CMakeCache.txt generator on reconfigures.
+    local effectiveGen = o.generator
+    if not hasExplicitGen and not fs.isfile(util.join(build, "CMakeCache.txt")) then
+        local pathStr = (env and env.PATH) or os.getenv("PATH") or "/usr/bin:/bin"
+        for dir in tostring(pathStr):gmatch("[^:;]+") do
+            if not dir:match("^/mnt/[a-zA-Z]/") and fs.isfile(util.join(dir, "ninja")) then
+                effectiveGen = "Ninja"
+                break
+            end
+        end
+    end
+    if effectiveGen then
         cmd[#cmd + 1] = "-G"
-        cmd[#cmd + 1] = o.generator
+        cmd[#cmd + 1] = effectiveGen
     end
     if o.toolchain and not toolchain.is_cross() then
         cmd[#cmd + 1] = "-DCMAKE_TOOLCHAIN_FILE=" .. o.toolchain

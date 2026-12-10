@@ -22,6 +22,7 @@ local RULES = {
     { "gn", { ".gn", "BUILD.gn" } },
     { "meson", { "meson.build" } },
     { "cargo", { "Cargo.toml" } },
+    { "zig", { "build.zig" } },
     { "go", { "go.mod" } },
     { "npm", { "package.json" } },
     { "python", { "pyproject.toml", "setup.py" } },

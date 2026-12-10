@@ -58,7 +58,7 @@ function M.fix_timestamps(o)
 set -e
 cd "$1" || exit 1
 find . -type f \( -name 'aclocal.m4' -o -name 'configure' \
-     -o -name 'config.h.in' -o -name 'config.h.in~' -o -name 'Makefile.in' \
+     -o -name 'config.h.in' -o -name 'config-h.in' -o -name 'config.h.in~' -o -name 'Makefile.in' \
      -o -name 'config.guess' -o -name 'config.sub' -o -name 'ltmain.sh' \
      -o -name 'missing' -o -name 'compile' -o -name 'depcomp' \
      -o -name 'install-sh' -o -name 'test-driver' -o -name 'mkinstalldirs' \
@@ -69,6 +69,10 @@ for f in aclocal.m4 configure config.h.in; do
     fi
 done
 find . -name 'Makefile.in' -exec touch {} +
+# Keep pre-shipped man pages and info docs newer than configure/Makefile.in so
+# GNU autotools tarballs (m4, autoconf, bison, flex, gawk) never invoke host
+# help2man or makeinfo to regenerate already-shipped documentation.
+find . -type f \( -name '*.1' -o -name '*.3' -o -name '*.info' -o -name '*.info-*' \) -exec touch {} +
 # Some autotools release tarballs ship PlantUML documentation sources without
 # the generated SVG files, and their doc Makefile has an unconditional all
 # target that invokes plantuml. Create the generated placeholders here (after

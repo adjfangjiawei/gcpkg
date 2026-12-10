@@ -12,6 +12,15 @@ local M = {}
 function M.all(o)
     local exec = o.exec or gcpkg.exec
     local isDebug = o.build_type and tostring(o.build_type):lower() == "debug"
+    local buildDir = o.build_dir or o.src
+    local targetDir = util.join(buildDir, "target")
+    local cargoHome = util.join(buildDir, ".cargo-home")
+    fs.mkdirs(targetDir)
+    fs.mkdirs(cargoHome)
+    local env = util.merge(o.env or {}, {
+        CARGO_TARGET_DIR = targetDir,
+        CARGO_HOME = (o.env and o.env.CARGO_HOME and o.env.CARGO_HOME ~= "") and o.env.CARGO_HOME or cargoHome,
+    })
     local cmd = { "cargo", "build" }
     if not isDebug then
         cmd[#cmd + 1] = "--release"
@@ -19,9 +28,9 @@ function M.all(o)
     for _, f in ipairs(o.args or {}) do
         cmd[#cmd + 1] = tostring(f)
     end
-    exec(cmd, { cwd = o.src, log = o.log, env = o.env })
+    exec(cmd, { cwd = o.src, log = o.log, env = env })
 
-    local target = util.join(o.src, "target", isDebug and "debug" or "release")
+    local target = util.join(targetDir, isDebug and "debug" or "release")
     if not o.prefix then
         return { libdirs = { target }, binaries = { target } }
     end
