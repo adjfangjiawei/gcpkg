@@ -1,0 +1,11 @@
+schema: 1
+port: libevent-pthreads
+url_template: "https://github.com/libevent/libevent/releases/download/release-{version}-stable/libevent-{version}-stable.tar.gz"
+options:
+  event__disable_tests: { type: bool, default: true, define: EVENT__DISABLE_TESTS, description: "Disable libevent tests" }
+  event__disable_samples: { type: bool, default: true, define: EVENT__DISABLE_SAMPLES, description: "Disable libevent samples" }
+  event__disable_benchmark: { type: bool, default: true, define: EVENT__DISABLE_BENCHMARK, description: "Disable libevent benchmarks" }
+  event__disable_openssl: { type: bool, default: true, define: EVENT__DISABLE_OPENSSL, description: "Disable OpenSSL" }
+features:
+  static: { default: true, description: Build static libevent_pthreads.a, args: ["-DBUILD_SHARED_LIBS=OFF"], conflicts: ["shared"] }
+  shared: { default: false, description: Build shared libevent_pthreads.so, args: ["-DBUILD_SHARED_LIBS=ON"], conflicts: ["static"] }

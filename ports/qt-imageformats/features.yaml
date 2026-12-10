@@ -1,0 +1,27 @@
+schema: 1
+port: qt-imageformats
+url_template: "https://codeload.github.com/qt/qtimageformats/tar.gz/refs/tags/v{version}"
+
+options:
+  qt_build_tests:
+    type: bool
+    default: false
+    define: QT_BUILD_TESTS
+    description: "Build qtimageformats unit tests"
+  qt_build_examples:
+    type: bool
+    default: false
+    define: QT_BUILD_EXAMPLES
+    description: "Build qtimageformats examples"
+
+features:
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

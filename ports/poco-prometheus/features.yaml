@@ -1,0 +1,140 @@
+schema: 1
+port: poco-prometheus
+url_template: "https://codeload.github.com/pocoproject/poco/tar.gz/refs/tags/poco-{version}-release"
+options:
+  enable_xml:
+    type: bool
+    default: true
+    define: ENABLE_XML
+    description: "Poco CMake option ENABLE_XML"
+  enable_json:
+    type: bool
+    default: true
+    define: ENABLE_JSON
+    description: "Poco CMake option ENABLE_JSON"
+  enable_util:
+    type: bool
+    default: true
+    define: ENABLE_UTIL
+    description: "Poco CMake option ENABLE_UTIL"
+  enable_net:
+    type: bool
+    default: true
+    define: ENABLE_NET
+    description: "Poco CMake option ENABLE_NET"
+  enable_netssl:
+    type: bool
+    default: false
+    define: ENABLE_NETSSL
+    description: "Poco CMake option ENABLE_NETSSL"
+  enable_crypto:
+    type: bool
+    default: false
+    define: ENABLE_CRYPTO
+    description: "Poco CMake option ENABLE_CRYPTO"
+  enable_jwt:
+    type: bool
+    default: false
+    define: ENABLE_JWT
+    description: "Poco CMake option ENABLE_JWT"
+  enable_data:
+    type: bool
+    default: false
+    define: ENABLE_DATA
+    description: "Poco CMake option ENABLE_DATA"
+  enable_data_sqlite:
+    type: bool
+    default: false
+    define: ENABLE_DATA_SQLITE
+    description: "Poco CMake option ENABLE_DATA_SQLITE"
+  enable_data_mysql:
+    type: bool
+    default: false
+    define: ENABLE_DATA_MYSQL
+    description: "Poco CMake option ENABLE_DATA_MYSQL"
+  enable_data_odbc:
+    type: bool
+    default: false
+    define: ENABLE_DATA_ODBC
+    description: "Poco CMake option ENABLE_DATA_ODBC"
+  enable_data_postgresql:
+    type: bool
+    default: false
+    define: ENABLE_DATA_POSTGRESQL
+    description: "Poco CMake option ENABLE_DATA_POSTGRESQL"
+  enable_mongodb:
+    type: bool
+    default: false
+    define: ENABLE_MONGODB
+    description: "Poco CMake option ENABLE_MONGODB"
+  enable_redis:
+    type: bool
+    default: false
+    define: ENABLE_REDIS
+    description: "Poco CMake option ENABLE_REDIS"
+  enable_prometheus:
+    type: bool
+    default: true
+    define: ENABLE_PROMETHEUS
+    description: "Poco CMake option ENABLE_PROMETHEUS"
+  enable_zip:
+    type: bool
+    default: false
+    define: ENABLE_ZIP
+    description: "Poco CMake option ENABLE_ZIP"
+  enable_pagecompiler:
+    type: bool
+    default: false
+    define: ENABLE_PAGECOMPILER
+    description: "Poco CMake option ENABLE_PAGECOMPILER"
+  enable_pagecompiler_file2page:
+    type: bool
+    default: false
+    define: ENABLE_PAGECOMPILER_FILE2PAGE
+    description: "Poco CMake option ENABLE_PAGECOMPILER_FILE2PAGE"
+  enable_activerecord:
+    type: bool
+    default: false
+    define: ENABLE_ACTIVERECORD
+    description: "Poco CMake option ENABLE_ACTIVERECORD"
+  enable_activerecord_compiler:
+    type: bool
+    default: false
+    define: ENABLE_ACTIVERECORD_COMPILER
+    description: "Poco CMake option ENABLE_ACTIVERECORD_COMPILER"
+  enable_encodings:
+    type: bool
+    default: false
+    define: ENABLE_ENCODINGS
+    description: "Poco CMake option ENABLE_ENCODINGS"
+  enable_encodings_compiler:
+    type: bool
+    default: false
+    define: ENABLE_ENCODINGS_COMPILER
+    description: "Poco CMake option ENABLE_ENCODINGS_COMPILER"
+  enable_sevenzip:
+    type: bool
+    default: false
+    define: ENABLE_SEVENZIP
+    description: "Poco CMake option ENABLE_SEVENZIP"
+  enable_tests:
+    type: bool
+    default: false
+    define: ENABLE_TESTS
+    description: "Poco CMake option ENABLE_TESTS"
+  enable_samples:
+    type: bool
+    default: false
+    define: ENABLE_SAMPLES
+    description: "Poco CMake option ENABLE_SAMPLES"
+features:
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

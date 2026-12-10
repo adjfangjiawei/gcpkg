@@ -1,0 +1,7 @@
+schema: 1
+port: openexr-suite
+features:
+  full:
+    default: false
+    description: Include full C++ OpenEXR + OpenEXRUtil APIs
+    requires: ["openexr"]

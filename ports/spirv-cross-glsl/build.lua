@@ -1,0 +1,19 @@
+-- spirv-cross-glsl vulkan-sdk-1.3.296.0 -- atomic SPIRV-Cross spirv-cross-glsl component port.
+local recipe = require("gcpkg.recipe")
+local fs = require("gcpkg.fs")
+local util = require("gcpkg.util")
+return recipe.cmake {
+    name = "spirv-cross-glsl", version = "vulkan-sdk-1.3.296.0", license = "Apache-2.0",
+    homepage = "https://github.com/KhronosGroup/SPIRV-Cross",
+    description = "SPIRV-Cross atomic GLSL backend library",
+    source = { url = "https://codeload.github.com/KhronosGroup/SPIRV-Cross/tar.gz/refs/tags/vulkan-sdk-1.3.296.0", strip = 1 },
+    dependencies = { "spirv-cross-core" },
+    cmake = { generator = "Ninja", defines = {} },
+    post_install = function(ctx)
+        for _, other in ipairs({ "spirv-cross-core", "spirv-cross-hlsl", "spirv-cross-msl", "spirv-cross-cpp", "spirv-cross-reflect", "spirv-cross-c" }) do
+            fs.rm(util.join(ctx.prefix, "lib", "lib" .. other .. ".a"))
+            fs.rm(util.join(ctx.prefix, "lib", "lib" .. other .. ".so"))
+        end
+    end,
+    exports = { includes = { "@PREFIX@/include", "@PREFIX@/include/spirv_cross" }, libdirs = { "@LIBDIR@" }, libs = { "spirv-cross-glsl" }, binaries = {} },
+}

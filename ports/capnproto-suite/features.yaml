@@ -1,0 +1,4 @@
+schema: 1
+port: capnproto-suite
+features:
+  full: { default: true, description: "Include all atomic components of capnproto-suite" }

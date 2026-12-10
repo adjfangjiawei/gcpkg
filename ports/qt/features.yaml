@@ -1,189 +1,112 @@
 schema: 1
 port: qt
-url_template: "https://codeload.github.com/qt/qtbase/tar.gz/refs/tags/v{version}"
-
-options:
-  gui:
-    type: bool
-    default: false
-    on_args: ["-gui"]
-    off_args: ["-no-gui"]
-    description: Build QtGui module
-  widgets:
-    type: bool
-    default: false
-    on_args: ["-widgets"]
-    off_args: ["-no-widgets"]
-    description: Build QtWidgets module (requires gui)
-  network:
-    type: bool
-    default: false
-    on_args: ["-feature-network"]
-    off_args: ["-no-feature-network"]
-    description: Build QtNetwork module
-  sql:
-    type: bool
-    default: false
-    on_args: ["-feature-sql"]
-    off_args: ["-no-feature-sql"]
-    description: Build QtSql module
-  xml:
-    type: bool
-    default: false
-    on_args: ["-feature-xml"]
-    off_args: ["-no-feature-xml"]
-    description: Build QtXml module
-  concurrent:
-    type: bool
-    default: false
-    on_args: ["-feature-concurrent"]
-    off_args: ["-no-feature-concurrent"]
-    description: Build QtConcurrent module
-  testlib:
-    type: bool
-    default: false
-    on_args: ["-feature-testlib"]
-    off_args: ["-no-feature-testlib"]
-    description: Build QtTest module
-  dbus:
-    type: bool
-    default: false
-    on_args: ["-dbus"]
-    off_args: ["-no-dbus"]
-    description: Build QtDBus module
-  opengl:
-    type: bool
-    default: false
-    on_args: ["-opengl", "desktop"]
-    off_args: ["-no-opengl"]
-    description: Enable OpenGL support
-  openssl:
-    type: bool
-    default: false
-    on_args: ["-openssl"]
-    off_args: ["-no-openssl"]
-    requires: ["openssl"]
-    description: Enable OpenSSL TLS backend for QtNetwork
-  glib:
-    type: bool
-    default: false
-    on_args: ["-glib"]
-    off_args: ["-no-glib"]
-    description: Enable GLib event loop integration
-  icu:
-    type: bool
-    default: false
-    on_args: ["-icu"]
-    off_args: ["-no-icu"]
-    description: Enable ICU Unicode/locale backend
-  fontconfig:
-    type: bool
-    default: false
-    on_args: ["-fontconfig"]
-    off_args: ["-no-fontconfig"]
-    description: Enable Fontconfig support
-  xcb:
-    type: bool
-    default: false
-    on_args: ["-xcb"]
-    off_args: ["-no-xcb"]
-    description: Enable XCB X11 platform plugin
-  xkbcommon:
-    type: bool
-    default: false
-    on_args: ["-xkbcommon"]
-    off_args: ["-no-xkbcommon"]
-    description: Enable xkbcommon keyboard handling
-  eglfs:
-    type: bool
-    default: false
-    on_args: ["-eglfs"]
-    off_args: ["-no-eglfs"]
-    description: Enable EGLFS platform plugin
-  libudev:
-    type: bool
-    default: false
-    on_args: ["-libudev"]
-    off_args: ["-no-libudev"]
-    description: Enable libudev device discovery
-  evdev:
-    type: bool
-    default: false
-    on_args: ["-evdev"]
-    off_args: ["-no-evdev"]
-    description: Enable Linux evdev input support
-  libinput:
-    type: bool
-    default: false
-    on_args: ["-libinput"]
-    off_args: ["-no-libinput"]
-    description: Enable libinput support
-  cups:
-    type: bool
-    default: false
-    on_args: ["-cups"]
-    off_args: ["-no-cups"]
-    description: Enable CUPS printing support
-  gtk:
-    type: bool
-    default: false
-    on_args: ["-gtk"]
-    off_args: ["-no-gtk"]
-    description: Enable GTK platform theme
-  pch:
-    type: bool
-    default: false
-    on_args: ["-pch"]
-    off_args: ["-no-pch"]
-    description: Use precompiled headers during Qt build
-  bundled_libs:
-    type: bool
-    default: true
-    on_args: ["-force-bundled-libs", "-qt-zlib", "-qt-pcre"]
-    off_args: ["-system-zlib", "-system-pcre"]
-    description: Use Qt bundled third-party zlib/pcre2 instead of system/port libs
-  tests:
-    type: bool
-    default: false
-    define: QT_BUILD_TESTS
-    off_args: ["-nomake", "tests"]
-    description: Build Qt unit tests
-  examples:
-    type: bool
-    default: false
-    define: QT_BUILD_EXAMPLES
-    off_args: ["-nomake", "examples"]
-    description: Build Qt examples
-  docs:
-    type: bool
-    default: false
-    define: QT_BUILD_DOCS
-    description: Build Qt documentation
-  benchmarks:
-    type: bool
-    default: false
-    define: QT_BUILD_BENCHMARKS
-    off_args: ["-nomake", "benchmarks"]
-    description: Build Qt benchmarks
-  sbom:
-    type: bool
-    default: false
-    define: QT_GENERATE_SBOM
-    off_args: ["-no-sbom", "-no-sbom-json"]
-    description: Generate SPDX SBOM artifacts
 
 features:
-  no-tests:
-    default: false
-    description: Skip Qt test suite
-    args: ["-nomake", "tests"]
-  static:
+  xml:
     default: true
-    description: Build static Qt libraries
-    args: ["-static"]
-    conflicts: ["shared"]
-  shared:
+    description: Include atomic qt-xml
+    requires: ["qt-xml"]
+  concurrent:
+    default: true
+    description: Include atomic qt-concurrent
+    requires: ["qt-concurrent"]
+  network:
     default: false
-    description: Build shared Qt libraries
-    args: ["-shared"]
-    conflicts: ["static"]
+    description: Include atomic qt-network
+    requires: ["qt-network"]
+  sql:
+    default: false
+    description: Include atomic qt-sql
+    requires: ["qt-sql"]
+  test:
+    default: false
+    description: Include atomic qt-test
+    requires: ["qt-test"]
+  dbus:
+    default: false
+    description: Include atomic qt-dbus
+    requires: ["qt-dbus"]
+  gui:
+    default: false
+    description: Include atomic qt-gui
+    requires: ["qt-gui"]
+  widgets:
+    default: false
+    description: Include atomic qt-widgets
+    requires: ["qt-widgets"]
+  opengl:
+    default: false
+    description: Include atomic qt-opengl
+    requires: ["qt-opengl"]
+  printsupport:
+    default: false
+    description: Include atomic qt-printsupport
+    requires: ["qt-printsupport"]
+  svg:
+    default: false
+    description: Include atomic qt-svg
+    requires: ["qt-svg"]
+  shadertools:
+    default: false
+    description: Include atomic qt-shadertools
+    requires: ["qt-shadertools"]
+  declarative:
+    default: false
+    description: Include atomic qt-declarative (QML + Quick)
+    requires: ["qt-declarative"]
+  websockets:
+    default: false
+    description: Include atomic qt-websockets
+    requires: ["qt-websockets"]
+  httpserver:
+    default: false
+    description: Include atomic qt-httpserver
+    requires: ["qt-httpserver"]
+  imageformats:
+    default: false
+    description: Include atomic qt-imageformats
+    requires: ["qt-imageformats"]
+  multimedia:
+    default: false
+    description: Include atomic qt-multimedia
+    requires: ["qt-multimedia"]
+  serialport:
+    default: false
+    description: Include atomic qt-serialport
+    requires: ["qt-serialport"]
+  charts:
+    default: false
+    description: Include atomic qt-charts
+    requires: ["qt-charts"]
+  5compat:
+    default: false
+    description: Include atomic qt-5compat
+    requires: ["qt-5compat"]
+  networkauth:
+    default: false
+    description: Include atomic qt-networkauth
+    requires: ["qt-networkauth"]
+  scxml:
+    default: false
+    description: Include atomic qt-scxml
+    requires: ["qt-scxml"]
+  remoteobjects:
+    default: false
+    description: Include atomic qt-remoteobjects
+    requires: ["qt-remoteobjects"]
+  positioning:
+    default: false
+    description: Include atomic qt-positioning
+    requires: ["qt-positioning"]
+  sensors:
+    default: false
+    description: Include atomic qt-sensors
+    requires: ["qt-sensors"]
+  webchannel:
+    default: false
+    description: Include atomic qt-webchannel
+    requires: ["qt-webchannel"]
+  tools:
+    default: false
+    description: Include atomic qt-tools
+    requires: ["qt-tools"]

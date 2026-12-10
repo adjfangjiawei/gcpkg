@@ -1,22 +1,52 @@
--- cmake 3.31.6 -- gcpkg port definition.
--- Built from Kitware's bootstrap (no upstream patch). Exported as a tool port: dependents get its bin/ prepended to PATH.
-
-
+-- cmake 3.31.6 -- unified binary/source CMake tool port.
+-- Select installation mode via features:
+--   `binary` (default): official prebuilt Kitware binary release (fast 2s install)
+--   `source`          : compiled from upstream source via ./bootstrap + make
+-- Both modes coexist side by side in the same store with distinct variant keys.
+local util = require("gcpkg.util")
+local fs = require("gcpkg.fs")
+local net = require("gcpkg.net")
 
 return {
     name = "cmake",
     version = "3.31.6",
-    description = "CMake build system itself, built from source via ./bootstrap",
+    description = "CMake build system (unified binary/source port; select via features binary|source)",
     license = "BSD-3-Clause",
     homepage = "https://cmake.org",
-    source = {
-        url = "https://cmake.org/files/v3.31/cmake-3.31.6.tar.gz",
-        sha256 = "653427f0f5014750aafff22727fb2aa60c6c732ca91808cfb78ce22ddd9e55f0",
-        strip = 1,
-    },
     dependencies = {},
     build = function(ctx)
-        local util = require("gcpkg.util")
+        local ver = ctx.version or "3.31.6"
+        local majMin = ver:match("^(%d+%.%d+)") or "3.31"
+        if ctx.features and ctx.features.enabled and ctx.features.enabled["binary"] then
+            local osName = (ctx.os or "linux"):lower()
+            local arch = ctx.arch or "x86_64"
+            local binUrl
+            if osName == "darwin" or osName == "macos" then
+                binUrl = string.format("https://github.com/Kitware/CMake/releases/download/v%s/cmake-%s-macos-universal.tar.gz", ver, ver)
+            else
+                binUrl = string.format("https://github.com/Kitware/CMake/releases/download/v%s/cmake-%s-linux-%s.tar.gz", ver, ver, arch)
+            end
+            local binDir = util.join(ctx.build_dir, "cmake-binary")
+            net.prepare({ url = binUrl, strip = 1 }, binDir, {
+                cache_dir = util.join(ctx.store.root, "cache"),
+                log = ctx.log,
+            })
+            fs.mkdirs(ctx.prefix)
+            ctx.exec({ "cp", "-a", binDir .. "/.", ctx.prefix }, { log = ctx.log })
+            return {
+                includes = {},
+                libdirs = {},
+                libs = {},
+                binaries = { util.join(ctx.prefix, "bin") },
+            }
+        end
+
+        local srcUrl = string.format("https://cmake.org/files/v%s/cmake-%s.tar.gz", majMin, ver)
+        net.prepare({ url = srcUrl, strip = 1 }, ctx.src, {
+            cache_dir = util.join(ctx.store.root, "cache"),
+            log = ctx.log,
+        })
+
         local opt = ctx.options or {}
         local mopts = ctx.manifest_options or {}
         local j = tostring(ctx.jobs or 4)

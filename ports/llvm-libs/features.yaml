@@ -1,0 +1,40 @@
+schema: 1
+port: llvm-libs
+
+features:
+  targetparser:
+    default: true
+    description: Include atomic llvm-targetparser
+    requires: ["llvm-targetparser"]
+  binaryformat:
+    default: true
+    description: Include atomic llvm-binaryformat
+    requires: ["llvm-binaryformat"]
+  bitstream:
+    default: true
+    description: Include atomic llvm-bitstream
+    requires: ["llvm-bitstream"]
+  remarks:
+    default: true
+    description: Include atomic llvm-remarks
+    requires: ["llvm-remarks"]
+  option:
+    default: true
+    description: Include atomic llvm-option
+    requires: ["llvm-option"]
+  lineeditor:
+    default: false
+    description: Include atomic llvm-lineeditor
+    requires: ["llvm-lineeditor"]
+  tablegen:
+    default: false
+    description: Include atomic llvm-tablegen
+    requires: ["llvm-tablegen"]
+  debuginfo:
+    default: false
+    description: Include atomic llvm-debuginfomsf + llvm-debuginfocodeview + llvm-debuginfodwarf + llvm-symbolize
+    requires: ["llvm-debuginfomsf", "llvm-debuginfocodeview", "llvm-debuginfodwarf", "llvm-symbolize"]
+  object:
+    default: false
+    description: Include atomic llvm-textapi + llvm-mc + llvm-object
+    requires: ["llvm-textapi", "llvm-mc", "llvm-object"]

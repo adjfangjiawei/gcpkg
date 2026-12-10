@@ -22,20 +22,27 @@ return {
         sha256 = "64731a3a08ae94837e480f866cb1a2be9b12b9010899317f1db097ce5281a52a",
         strip = 1,
     },
-    dependencies = { "python", "ninja" },
+    dependencies = { "ninja" },
     build = function(ctx)
         local opt = ctx.options or {}
-        local pyprefix = r20.dep_prefix(ctx, "python")
-        local py = util.join(pyprefix, "bin", "python3")
-        if not fs.isfile(py) then
-            for _, entry in ipairs(fs.listdir(util.join(pyprefix, "bin")) or {}) do
-                if entry:match("^python3%.%d+$") then
-                    py = util.join(pyprefix, "bin", entry)
-                    break
+        local py = opt.python and opt.python ~= "" and opt.python or nil
+        if not py then
+            if ctx.features and ctx.features.enabled["system_python"] then
+                py = "python3"
+            else
+                local pyprefix = r20.dep_prefix(ctx, "python")
+                py = util.join(pyprefix, "bin", "python3")
+                if not fs.isfile(py) then
+                    for _, entry in ipairs(fs.listdir(util.join(pyprefix, "bin")) or {}) do
+                        if entry:match("^python3%.%d+$") then
+                            py = util.join(pyprefix, "bin", entry)
+                            break
+                        end
+                    end
                 end
+                assert(fs.isfile(py), "source-built python3 missing: " .. py)
             end
         end
-        assert(fs.isfile(py), "source-built python3 missing: " .. py)
 
         local lib = util.join(ctx.prefix, "lib", "meson")
         local bin = util.join(ctx.prefix, "bin")

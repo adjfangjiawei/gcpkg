@@ -1,15 +1,12 @@
--- Rust toolchain (rustc/cargo) as an EXTERNAL tool port.
--- Building rustc from source needs a multi-hour bootstrap, so it is declared
--- like the vendor SDKs: `gcpkg externals` lists the variable offline, and
--- `gcpkg install` validates it. Set GCPKG_RUST_HOME to a rustup toolchain
--- root (or CARGO_HOME=~/.cargo from a standard rustup install).
--- Its bin/ is exported, so cargo/rustc land on every dependent's PATH.
--- STATIC VALIDATION ONLY in this sandbox (no rustc/cargo installed).
+-- Rust unified toolchain port: supports host external binary (`binary`, default)
+-- and self-contained standalone atomic binaries (`standalone`: rustc-bin + cargo-bin).
+-- Both modes coexist side by side in the same store with distinct variant keys.
 local external = require("gcpkg.build.external")
-return external.declare {
+
+local spec = external.declare {
     name = "rust",
     version = "stable",
-    description = "Rust toolchain (rustc + cargo) installed on the host",
+    description = "Rust toolchain (unified host-binary / standalone-binary port; select via features binary|standalone)",
     license = "Apache-2.0 OR MIT",
     homepage = "https://www.rust-lang.org",
     dependencies = {},
@@ -25,3 +22,19 @@ return external.declare {
         binaries = { "bin" },
     },
 }
+
+local origBuild = spec.build
+spec.build = function(ctx)
+    if ctx.features and ctx.features.enabled and ctx.features.enabled["standalone"] then
+        return {
+            meta = true,
+            includes = {},
+            libdirs = {},
+            libs = {},
+            binaries = {},
+        }
+    end
+    return origBuild(ctx)
+end
+
+return spec

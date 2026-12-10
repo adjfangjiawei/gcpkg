@@ -1,0 +1,12 @@
+schema: 1
+port: ncurses-panel
+url_template: "https://ftp.gnu.org/gnu/ncurses/ncurses-{version}.tar.gz"
+options:
+  without_cxx: { type: bool, default: true, on_args: ["--without-cxx", "--without-cxx-binding"], description: "Skip C++ bindings" }
+  without_ada: { type: bool, default: true, on_args: ["--without-ada"], description: "Skip Ada bindings" }
+  without_manpages: { type: bool, default: true, on_args: ["--without-manpages"], description: "Skip manpages" }
+  without_progs: { type: bool, default: true, on_args: ["--without-progs"], description: "Skip CLI utilities" }
+  without_tests: { type: bool, default: true, on_args: ["--without-tests"], description: "Skip test programs" }
+features:
+  static: { default: true, description: Build static libpanel.a, args: ["--enable-static", "--disable-shared"], conflicts: ["shared"] }
+  shared: { default: false, description: Build shared libpanel.so, args: ["--disable-static", "--enable-shared"], conflicts: ["static"] }

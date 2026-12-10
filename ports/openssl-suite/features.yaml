@@ -1,0 +1,4 @@
+schema: 1
+port: openssl-suite
+features:
+  ssl: { default: true, description: Include TLS/QUIC libssl, requires: ["openssl-ssl"] }

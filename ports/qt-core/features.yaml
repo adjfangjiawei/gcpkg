@@ -1,0 +1,133 @@
+schema: 1
+port: qt-core
+url_template: "https://codeload.github.com/qt/qtbase/tar.gz/refs/tags/v{version}"
+
+options:
+  qt_build_tests:
+    type: bool
+    default: false
+    define: QT_BUILD_TESTS
+    description: "Build QtBase unit tests"
+  qt_build_examples:
+    type: bool
+    default: false
+    define: QT_BUILD_EXAMPLES
+    description: "Build QtBase examples"
+  qt_build_benchmarks:
+    type: bool
+    default: false
+    define: QT_BUILD_BENCHMARKS
+    description: "Build QtBase benchmarks"
+  feature_gui:
+    type: bool
+    default: false
+    define: FEATURE_gui
+    description: "Enable QtGui module inside qt-core build (disabled for atomic qt-core)"
+  feature_widgets:
+    type: bool
+    default: false
+    define: FEATURE_widgets
+    description: "Enable QtWidgets module"
+  feature_network:
+    type: bool
+    default: false
+    define: FEATURE_network
+    description: "Enable QtNetwork module"
+  feature_sql:
+    type: bool
+    default: false
+    define: FEATURE_sql
+    description: "Enable QtSql module"
+  feature_xml:
+    type: bool
+    default: false
+    define: FEATURE_xml
+    description: "Enable QtXml module"
+  feature_dbus:
+    type: bool
+    default: false
+    define: FEATURE_dbus
+    description: "Enable QtDBus module"
+  feature_testlib:
+    type: bool
+    default: false
+    define: FEATURE_testlib
+    description: "Enable QtTest module"
+  feature_concurrent:
+    type: bool
+    default: false
+    define: FEATURE_concurrent
+    description: "Enable QtConcurrent module"
+  feature_opengl:
+    type: bool
+    default: false
+    define: FEATURE_opengl
+    description: "Enable QtOpenGL module"
+  feature_printsupport:
+    type: bool
+    default: false
+    define: FEATURE_printsupport
+    description: "Enable QtPrintSupport module"
+  feature_system_zlib:
+    type: bool
+    default: true
+    define: FEATURE_system_zlib
+    description: "Use external gcpkg zlib instead of bundled zlib"
+  feature_system_pcre2:
+    type: bool
+    default: true
+    define: FEATURE_system_pcre2
+    description: "Use external gcpkg pcre2 instead of bundled pcre2"
+  feature_icu:
+    type: bool
+    default: false
+    define: FEATURE_icu
+    description: "Enable ICU Unicode support in QtCore"
+  feature_zstd:
+    type: bool
+    default: false
+    define: FEATURE_zstd
+    description: "Enable zstd support in QtCore"
+  feature_glib:
+    type: bool
+    default: false
+    define: FEATURE_glib
+    description: "Enable GLib event loop integration"
+  feature_androiddeployqt:
+    type: bool
+    default: false
+    define: FEATURE_androiddeployqt
+    description: "Build androiddeployqt tool"
+  feature_qmake:
+    type: bool
+    default: false
+    define: FEATURE_qmake
+    description: "Build legacy qmake tool"
+  input_doubleconversion:
+    type: enum
+    default: "qt"
+    values: ["qt", "system", "no"]
+    define: INPUT_doubleconversion
+    description: "double-conversion provider"
+
+features:
+  icu:
+    default: false
+    description: Enable ICU support via gcpkg icu4c port
+    requires: ["icu4c"]
+    args: ["-DFEATURE_icu=ON"]
+  zstd:
+    default: false
+    description: Enable zstd support via gcpkg zstd port
+    requires: ["zstd"]
+    args: ["-DFEATURE_zstd=ON"]
+  static:
+    default: true
+    description: Build static libQt6Core.a
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libQt6Core.so
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

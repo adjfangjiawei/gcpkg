@@ -5,14 +5,27 @@ options:
   sdk_home:
     type: string
     default: ""
-    description: Override LLVM/Clang toolchain directory (overrides GCPKG_LLVM_HOME)
+    description: Override LLVM/Clang binary toolchain directory (overrides GCPKG_LLVM_HOME)
 
 features:
+  binary:
+    default: true
+    description: Use host/prebuilt LLVM/Clang binary toolchain (apt.llvm.org / GCPKG_LLVM_HOME)
+    conflicts: ["source"]
+  source:
+    default: false
+    description: Compose source-built atomic LLVM C++ libraries (llvm-libs + llvm-tablegen + llvm-lineeditor + llvm-debuginfomsf)
+    conflicts: ["binary"]
+    requires:
+      - llvm-libs
+      - llvm-lineeditor
+      - llvm-tablegen
+      - llvm-debuginfomsf
   static:
     default: true
-    description: External toolchain linkage marker
+    description: Static linkage marker
     conflicts: ["shared"]
   shared:
     default: false
-    description: External toolchain shared linkage marker
+    description: Shared linkage marker
     conflicts: ["static"]

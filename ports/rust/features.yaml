@@ -5,14 +5,23 @@ options:
   sdk_home:
     type: string
     default: ""
-    description: Override Rust toolchain directory (overrides GCPKG_RUST_HOME)
+    description: Override host Rust toolchain root (overrides GCPKG_RUST_HOME)
 
 features:
-  static:
+  binary:
     default: true
-    description: External toolchain linkage marker
-    conflicts: ["shared"]
-  shared:
+    description: Use host-installed Rust toolchain (GCPKG_RUST_HOME / rustup)
+    conflicts: ["standalone"]
+  standalone:
     default: false
-    description: External toolchain shared linkage marker
-    conflicts: ["static"]
+    description: Compose self-contained downloaded atomic rustc-bin + cargo-bin ports
+    conflicts: ["binary"]
+    requires: ["rustc-bin", "cargo-bin"]
+  rustfmt:
+    default: false
+    description: Also include atomic rustfmt-bin formatter
+    requires: ["rustfmt-bin"]
+  clippy:
+    default: false
+    description: Also include atomic clippy-bin linter
+    requires: ["clippy-bin"]

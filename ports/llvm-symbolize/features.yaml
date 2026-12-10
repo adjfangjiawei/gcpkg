@@ -1,0 +1,27 @@
+schema: 1
+port: llvm-symbolize
+url_template: "https://github.com/llvm/llvm-project/releases/download/llvmorg-{version}/llvm-{version}.src.tar.xz"
+
+options:
+  llvm_enable_rtti:
+    type: bool
+    default: true
+    define: LLVM_ENABLE_RTTI
+    description: "Build LLVMSymbolize with C++ RTTI enabled"
+  llvm_enable_exceptions:
+    type: bool
+    default: false
+    define: LLVM_ENABLE_EXCEPTIONS
+    description: "Build LLVMSymbolize with C++ exceptions enabled"
+
+features:
+  static:
+    default: true
+    description: Build static libLLVMSymbolize.a
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libLLVMSymbolize.so
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

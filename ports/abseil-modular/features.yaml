@@ -1,0 +1,84 @@
+schema: 1
+port: abseil-modular
+
+features:
+  meta:
+    default: true
+    description: "Include atomic absl-meta"
+    requires: ["absl-meta"]
+  algorithm:
+    default: true
+    description: "Include atomic absl-algorithm"
+    requires: ["absl-algorithm"]
+  memory:
+    default: true
+    description: "Include atomic absl-memory"
+    requires: ["absl-memory"]
+  cleanup:
+    default: true
+    description: "Include atomic absl-cleanup"
+    requires: ["absl-cleanup"]
+  utility:
+    default: true
+    description: "Include atomic absl-utility"
+    requires: ["absl-utility"]
+  functional:
+    default: true
+    description: "Include atomic absl-functional"
+    requires: ["absl-functional"]
+  numeric:
+    default: false
+    description: "Include atomic absl-numeric"
+    requires: ["absl-numeric"]
+  types:
+    default: false
+    description: "Include atomic absl-types"
+    requires: ["absl-types"]
+  strings:
+    default: true
+    description: "Include atomic absl-strings"
+    requires: ["absl-strings"]
+  time:
+    default: true
+    description: "Include atomic absl-time"
+    requires: ["absl-time"]
+  crc:
+    default: false
+    description: "Include atomic absl-crc"
+    requires: ["absl-crc"]
+  debugging:
+    default: false
+    description: "Include atomic absl-debugging"
+    requires: ["absl-debugging"]
+  synchronization:
+    default: false
+    description: "Include atomic absl-synchronization"
+    requires: ["absl-synchronization"]
+  profiling:
+    default: false
+    description: "Include atomic absl-profiling"
+    requires: ["absl-profiling"]
+  hash:
+    default: true
+    description: "Include atomic absl-hash"
+    requires: ["absl-hash"]
+  container:
+    default: true
+    description: "Include atomic absl-container"
+    requires: ["absl-container"]
+  random:
+    default: false
+    description: "Include atomic absl-random"
+    requires: ["absl-random"]
+  status:
+    default: true
+    description: "Include atomic absl-status"
+    requires: ["absl-status"]
+  flags:
+    default: false
+    description: "Include atomic absl-flags"
+    requires: ["absl-flags"]
+  log:
+    default: false
+    description: "Include atomic absl-log"
+    requires: ["absl-log"]

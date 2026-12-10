@@ -1,40 +1,64 @@
 schema: 1
 port: opencv-suite
 
-options: {}
 features:
+  flann:
+    default: false
+    description: "Include atomic opencv-flann"
+    requires: ["opencv-flann"]
   imgproc:
     default: true
-    description: "Include opencv-imgproc module"
+    description: "Include atomic opencv-imgproc"
     requires: ["opencv-imgproc"]
-    args: []
-  imgcodecs:
-    default: true
-    description: "Include opencv-imgcodecs module"
-    requires: ["opencv-imgcodecs"]
-    args: []
-  video:
-    default: false
-    description: "Include opencv-video module"
-    requires: ["opencv-video"]
-    args: []
-  features2d:
-    default: false
-    description: "Include opencv-features2d module"
-    requires: ["opencv-features2d"]
-    args: []
-  calib3d:
-    default: false
-    description: "Include opencv-calib3d module"
-    requires: ["opencv-calib3d"]
-    args: []
   ml:
     default: false
-    description: "Include opencv-ml module"
+    description: "Include atomic opencv-ml"
     requires: ["opencv-ml"]
-    args: []
   photo:
     default: false
-    description: "Include opencv-photo module"
+    description: "Include atomic opencv-photo"
     requires: ["opencv-photo"]
-    args: []
+  imgcodecs:
+    default: true
+    description: "Include atomic opencv-imgcodecs"
+    requires: ["opencv-imgcodecs"]
+  videoio:
+    default: false
+    description: "Include atomic opencv-videoio"
+    requires: ["opencv-videoio"]
+  highgui:
+    default: false
+    description: "Include atomic opencv-highgui"
+    requires: ["opencv-highgui"]
+  features2d:
+    default: false
+    description: "Include atomic opencv-features2d"
+    requires: ["opencv-features2d"]
+  calib3d:
+    default: false
+    description: "Include atomic opencv-calib3d"
+    requires: ["opencv-calib3d"]
+  video:
+    default: false
+    description: "Include atomic opencv-video"
+    requires: ["opencv-video"]
+  objdetect:
+    default: false
+    description: "Include atomic opencv-objdetect"
+    requires: ["opencv-objdetect"]
+  dnn:
+    default: false
+    description: "Include atomic opencv-dnn"
+    requires: ["opencv-dnn"]
+  stitching:
+    default: false
+    description: "Include atomic opencv-stitching"
+    requires: ["opencv-stitching"]
+  gapi:
+    default: false
+    description: "Include atomic opencv-gapi"
+    requires: ["opencv-gapi"]
+  ts:
+    default: false
+    description: "Include atomic opencv-ts"
+    requires: ["opencv-ts"]

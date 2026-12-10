@@ -1,4 +1,4 @@
--- opencv-suite 4.10.0 -- umbrella meta-port aggregating atomic component ports.
+-- opencv-suite 4.10.0 -- umbrella meta-port composing all 16 atomic OpenCV module ports.
 local recipe = require("gcpkg.recipe")
 
 return recipe.meta {
@@ -6,6 +6,6 @@ return recipe.meta {
     version = "4.10.0",
     license = "Apache-2.0",
     homepage = "https://opencv.org",
-    description = "Modular umbrella bundle for selecting individual OpenCV atomic modules",
+    description = "Modular OpenCV umbrella meta-port composing all 16 atomic opencv-* module ports",
     dependencies = { "opencv-core" },
 }

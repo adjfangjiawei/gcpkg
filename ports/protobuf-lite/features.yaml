@@ -1,0 +1,10 @@
+schema: 1
+port: protobuf-lite
+url_template: "https://codeload.github.com/protocolbuffers/protobuf/tar.gz/refs/tags/v{version}"
+options:
+  protobuf_build_tests: { type: bool, default: false, define: protobuf_BUILD_TESTS, description: "Build Protobuf tests" }
+  protobuf_absl_provider: { type: enum, default: "package", values: ["package", "module"], define: protobuf_ABSL_PROVIDER, description: "Use gcpkg abseil package" }
+  protobuf_build_protoc_binaries: { type: bool, default: false, define: protobuf_BUILD_PROTOC_BINARIES, description: "Disable protoc for lightweight runtime" }
+features:
+  static: { default: true, description: Build static libprotobuf-lite.a, args: ["-DBUILD_SHARED_LIBS=OFF"], conflicts: ["shared"] }
+  shared: { default: false, description: Build shared libprotobuf-lite.so, args: ["-DBUILD_SHARED_LIBS=ON"], conflicts: ["static"] }

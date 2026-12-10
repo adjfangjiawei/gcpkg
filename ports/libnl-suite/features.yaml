@@ -1,0 +1,4 @@
+schema: 1
+port: libnl-suite
+features:
+  full: { default: true, description: "Include all atomic components of libnl-suite" }

@@ -1,56 +1,35 @@
 schema: 1
 port: cmake
-url_template: "https://github.com/Kitware/CMake/releases/download/v{version}/cmake-{version}.tar.gz"
 
+url_template: "https://cmake.org/files/v{major_minor}/cmake-{version}.tar.gz"
 options:
   system_libs:
     type: bool
     default: false
-    flag_on: "--system-libs"
-    flag_off: "--no-system-libs"
-    description: Use system libraries instead of CMake bundled third-party libraries
+    on_args: ["--system-libs"]
+    off_args: ["--no-system-libs"]
+    description: "Use system libraries instead of bundled CMake third-party libraries (source mode)"
   qt_gui:
     type: bool
     default: false
-    flag_on: "--qt-gui"
-    flag_off: "--no-qt-gui"
-    description: Build the CMake Qt GUI (cmake-gui)
-  sphinx_man:
-    type: bool
-    default: false
-    flag_on: "--sphinx-man"
-    description: Build man pages with Sphinx
-  sphinx_html:
-    type: bool
-    default: false
-    flag_on: "--sphinx-html"
-    description: Build HTML documentation with Sphinx
-  openssl:
-    type: bool
-    default: false
-    define: CMAKE_USE_OPENSSL
-    description: Enable OpenSSL support in CMake bundled curl
-  curses_dialog:
-    type: bool
-    default: false
-    define: BUILD_CursesDialog
-    description: Build ccmake curses interactive dialog
-  testing:
-    type: bool
-    default: false
-    define: BUILD_TESTING
-    description: Build CMake test suite
+    on_args: ["--qt-gui"]
+    off_args: ["--no-qt-gui"]
+    description: "Build the CMake Qt GUI (source mode)"
 
 features:
-  no-tests:
+  binary:
+    default: true
+    description: Install official prebuilt Kitware CMake binary release (fast, no bootstrap)
+    conflicts: ["source"]
+  source:
     default: false
-    description: Skip CMake test suite
-    args: ["--", "-DBUILD_TESTING=OFF"]
+    description: Build CMake from upstream source via ./bootstrap + make
+    conflicts: ["binary"]
   static:
     default: true
-    description: Build CMake CLI binaries with static internal libraries
+    description: Static build mode marker
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared internal libraries where supported
+    description: Shared build mode marker
     conflicts: ["static"]

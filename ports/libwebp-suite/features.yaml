@@ -1,0 +1,4 @@
+schema: 1
+port: libwebp-suite
+features:
+  full: { default: true, description: "Include all atomic components of libwebp-suite" }

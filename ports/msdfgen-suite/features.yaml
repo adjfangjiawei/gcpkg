@@ -1,0 +1,4 @@
+schema: 1
+port: msdfgen-suite
+features:
+  ext: { default: true, description: Include FreeType/PNG extensions, requires: ["msdfgen-ext"] }

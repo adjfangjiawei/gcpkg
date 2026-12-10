@@ -1,0 +1,8 @@
+schema: 1
+port: boost-logic
+url_template: "https://codeload.github.com/boostorg/logic/tar.gz/refs/tags/boost-{version}"
+options: {}
+features:
+  headers:
+    default: true
+    description: Install official boostorg/logic headers

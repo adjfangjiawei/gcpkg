@@ -1,0 +1,6 @@
+schema: 1
+port: ftxui-suite
+features:
+  full:
+    default: true
+    description: Include screen, dom, and component atomic libraries

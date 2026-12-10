@@ -9,6 +9,15 @@ options:
     description: Override Python interpreter path used by the meson wrapper
 
 features:
+  source_python:
+    default: true
+    description: Use source-built gcpkg python port (self-contained)
+    requires: ["python"]
+    conflicts: ["system_python"]
+  system_python:
+    default: false
+    description: Lightweight mode using host python3 (fast install, coexists with meson[source_python])
+    conflicts: ["source_python"]
   static:
     default: true
     description: Pure-Python Meson CLI tool

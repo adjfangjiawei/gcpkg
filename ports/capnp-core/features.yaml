@@ -1,0 +1,8 @@
+schema: 1
+port: capnp-core
+url_template: "https://codeload.github.com/capnproto/capnproto/tar.gz/refs/tags/v{version}"
+options:
+  build_testing: { type: bool, default: false, define: BUILD_TESTING, description: "Build CapnProto tests" }
+features:
+  static: { default: true, description: Build static libcapnp.a, args: ["-DBUILD_SHARED_LIBS=OFF"], conflicts: ["shared"] }
+  shared: { default: false, description: Build shared libcapnp.so, args: ["-DBUILD_SHARED_LIBS=ON"], conflicts: ["static"] }

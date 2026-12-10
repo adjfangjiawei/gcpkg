@@ -1,0 +1,87 @@
+schema: 1
+port: qt-printsupport
+url_template: "https://codeload.github.com/qt/qtbase/tar.gz/refs/tags/v{version}"
+
+options:
+  qt_build_tests:
+    type: bool
+    default: false
+    define: QT_BUILD_TESTS
+    description: "Build Qt unit tests"
+  qt_build_examples:
+    type: bool
+    default: false
+    define: QT_BUILD_EXAMPLES
+    description: "Build Qt examples"
+  feature_system_zlib:
+    type: bool
+    default: true
+    define: FEATURE_system_zlib
+    description: "Use gcpkg zlib"
+  feature_system_pcre2:
+    type: bool
+    default: true
+    define: FEATURE_system_pcre2
+    description: "Use gcpkg pcre2"
+  feature_gui:
+    type: bool
+    default: true
+    define: FEATURE_gui
+    description: "Enable Qt gui feature"
+  feature_widgets:
+    type: bool
+    default: true
+    define: FEATURE_widgets
+    description: "Enable Qt widgets feature"
+  feature_network:
+    type: bool
+    default: false
+    define: FEATURE_network
+    description: "Enable Qt network feature"
+  feature_sql:
+    type: bool
+    default: false
+    define: FEATURE_sql
+    description: "Enable Qt sql feature"
+  feature_xml:
+    type: bool
+    default: false
+    define: FEATURE_xml
+    description: "Enable Qt xml feature"
+  feature_dbus:
+    type: bool
+    default: false
+    define: FEATURE_dbus
+    description: "Enable Qt dbus feature"
+  feature_testlib:
+    type: bool
+    default: false
+    define: FEATURE_testlib
+    description: "Enable Qt testlib feature"
+  feature_concurrent:
+    type: bool
+    default: false
+    define: FEATURE_concurrent
+    description: "Enable Qt concurrent feature"
+  feature_opengl:
+    type: bool
+    default: false
+    define: FEATURE_opengl
+    description: "Enable Qt opengl feature"
+  feature_printsupport:
+    type: bool
+    default: true
+    define: FEATURE_printsupport
+    description: "Enable Qt printsupport feature"
+
+features:
+  static:
+    default: true
+    description: Build static libQt6PrintSupport.a
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libQt6PrintSupport.so
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]
