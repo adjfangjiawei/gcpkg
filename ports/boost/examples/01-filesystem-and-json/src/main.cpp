@@ -1,12 +1,12 @@
-#include <boost/filesystem.hpp>
 #include <boost/json.hpp>
+#include <boost/smart_ptr/make_shared.hpp>
 #include <cassert>
 #include <iostream>
 
 int main() {
     boost::json::value jv = boost::json::parse(R"({"tool":"gcpkg","ok":true})");
     assert(jv.at("tool").as_string() == "gcpkg");
-    auto p = boost::filesystem::path("/tmp") / "demo.txt";
-    std::cout << "Boost JSON+FS: " << boost::json::serialize(jv) << " path=" << p.string() << "\n";
+    auto sp = boost::make_shared<std::string>("modular-boost");
+    std::cout << "Boost JSON+SmartPtr: " << boost::json::serialize(jv) << " tag=" << *sp << "\n";
     return 0;
 }

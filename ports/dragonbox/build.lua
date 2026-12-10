@@ -14,7 +14,7 @@ return recipe.cmake {
     dependencies = {  },
     cmake = { defines = {} },
     exports = {
-        includes = { "@PREFIX@/include" },
+        includes = { "@PREFIX@/include", "@PREFIX@/include/dragonbox-1.1.3" },
         libdirs = { "@LIBDIR@" },
         libs = { "dragonbox_to_chars" },
         binaries = {},

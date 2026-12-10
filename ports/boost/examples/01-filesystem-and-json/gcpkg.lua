@@ -4,7 +4,7 @@ local util = require("gcpkg.util")
 return {
     name = "boost-fs-json",
     version = "0.1.0",
-    dependencies = { "boost" },
+    dependencies = { "boost[json]" },
     build = function(ctx)
         local objects = cc.compile {
             sources = { "src/main.cpp" },

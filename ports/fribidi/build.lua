@@ -22,6 +22,7 @@ return recipe.meson {
     exports = {
       includes = {
         "@PREFIX@/include",
+        "@PREFIX@/include/fribidi",
       },
       libdirs = {
         "@LIBDIR@",

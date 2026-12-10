@@ -1,0 +1,3 @@
+project: draco-cmake
+dependencies:
+  - draco

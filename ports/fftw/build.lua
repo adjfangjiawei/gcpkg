@@ -1,6 +1,4 @@
 -- fftw 3.3.10 -- gcpkg port definition.
--- FFTW3 discrete Fourier transform library; single-thread static build.
-
 local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
@@ -16,19 +14,19 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = { CMAKE_BUILD_TYPE = "Release", CMAKE_INSTALL_LIBDIR = "lib" },
+        defines = {
+            CMAKE_BUILD_TYPE = "Release",
+            CMAKE_INSTALL_LIBDIR = "lib",
+            HAVE_LIBM = "TRUE",
+            LIBM_LIBRARY = "m",
+        },
         args = {},
     },
     exports = {
-      includes = {
-        "@PREFIX@/include",
-      },
-      libdirs = {
-        "@LIBDIR@",
-      },
-      libs = {
-        "fftw3",
-      },
-      binaries = {},
+        includes = { "@PREFIX@/include" },
+        libdirs = { "@LIBDIR@" },
+        libs = { "fftw3" },
+        link_flags = { "-lm" },
+        binaries = {},
     },
 }

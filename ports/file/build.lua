@@ -1,41 +1,11 @@
--- file 5.46 -- gcpkg port definition.
--- libmagic file(1); stock autotools static build.
-
+-- file 5.46 -- zero-rebuild umbrella port aggregating atomic libmagic + file-cli.
 local recipe = require("gcpkg.recipe")
-local fs = require("gcpkg.fs")
 
-return recipe.autotools {
+return recipe.meta {
     name = "file",
     version = "5.46",
     license = "BSD-2-Clause",
     homepage = "https://www.darwinsys.com/file/",
-    description = "File type identification library and command",
-    source = {
-        url = "https://astron.com/pub/file/file-5.46.tar.gz",
-        sha256 = "c9cc77c7c560c543135edc555af609d5619dbef011997e988ce40a3d75d86088",
-        strip = 1,
-    },
-    dependencies = {},
-    autotools = {
-        args = {},
-    },
-    pre_build = function(ctx)
-        if not fs.isfile(ctx.src .. '/configure') then
-            ctx.exec({ 'autoreconf', '-fi' }, { cwd = ctx.src, log = ctx.log })
-        end
-    end,
-    exports = {
-      includes = {
-        "@PREFIX@/include",
-      },
-      libdirs = {
-        "@LIBDIR@",
-      },
-      libs = {
-        "magic",
-      },
-      binaries = {
-        "@PREFIX@/bin",
-      },
-    },
+    description = "File type identification suite (meta umbrella over libmagic + file-cli)",
+    dependencies = { "libmagic" },
 }

@@ -1057,12 +1057,19 @@ function M.autotools_args(opts)
     -- -ldl answer above.
     local LIBM = { cos = 1, sin = 1, tan = 1, sqrt = 1, pow = 1, log = 1,
                    log10 = 1, exp = 1, fmod = 1, ldexp = 1, floor = 1,
-                   ceil = 1, round = 1, trunc = 1, hypot = 1, atan = 1 }
+                   ceil = 1, round = 1, trunc = 1, hypot = 1, atan = 1,
+                   atan2 = 1, acos = 1, asin = 1, fabs = 1, lround = 1 }
+    local hasMathH = factTrue((f.headers or {})["math.h"])
     for n, v in pairs(f.functions or {}) do
         if n ~= "dlsym" then
             local answer = "no"
             if factTrue(v) then
                 answer = LIBM[n] and "-lm" or "none required"
+            elseif LIBM[n] and hasMathH then
+                -- Linker --as-needed can drop libm from the dlsym probe when
+                -- nothing directly references it; standard C99 math functions
+                -- live in -lm whenever <math.h> is present on Unix.
+                answer = "-lm"
             end
             a[#a + 1] = "ac_cv_search_" .. ackey(n) .. "=" .. answer
         end

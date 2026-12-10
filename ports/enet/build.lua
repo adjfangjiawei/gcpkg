@@ -15,7 +15,7 @@ return recipe.cmake {
     cmake = { defines = {} },
     exports = {
         includes = { "@PREFIX@/include" },
-        libdirs = { "@LIBDIR@" },
+        libdirs = { "@LIBDIR@", "@LIBDIR@/static" },
         libs = { "enet" },
         binaries = {},
     },

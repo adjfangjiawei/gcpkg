@@ -16,7 +16,10 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {},
+        defines = {
+            CMAKE_Fortran_COMPILER_FORCED = "TRUE",
+            CMAKE_Fortran_COMPILER_WORKS = "TRUE",
+        },
         args = {},
     },
     exports = {

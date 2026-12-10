@@ -1,0 +1,36 @@
+schema: 1
+port: libflatbuffers
+url_template: "https://codeload.github.com/google/flatbuffers/tar.gz/refs/tags/v{version}"
+
+options:
+  flatbuffers_build_flatlib:
+    type: bool
+    default: true
+    define: FLATBUFFERS_BUILD_FLATLIB
+    description: "Build static libflatbuffers.a"
+  flatbuffers_build_sharedlib:
+    type: bool
+    default: false
+    define: FLATBUFFERS_BUILD_SHAREDLIB
+    description: "Build shared libflatbuffers.so"
+  flatbuffers_build_tests:
+    type: bool
+    default: false
+    define: FLATBUFFERS_BUILD_TESTS
+    description: "Build FlatBuffers test suite"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+    args: ["-DFLATBUFFERS_BUILD_TESTS=OFF"]
+  static:
+    default: true
+    description: Build static libflatbuffers.a
+    args: ["-DFLATBUFFERS_BUILD_FLATLIB=ON", "-DFLATBUFFERS_BUILD_SHAREDLIB=OFF", "-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libflatbuffers.so
+    args: ["-DFLATBUFFERS_BUILD_FLATLIB=OFF", "-DFLATBUFFERS_BUILD_SHAREDLIB=ON", "-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

@@ -1,0 +1,8 @@
+schema: 1
+port: file-cli
+url_template: "https://astron.com/pub/file/file-{version}.tar.gz"
+
+features:
+  default:
+    default: true
+    description: Build file(1) CLI linked against libmagic

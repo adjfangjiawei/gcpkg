@@ -1,30 +1,54 @@
 schema: 1
 port: fftw
-
 url_template: "https://www.fftw.org/fftw-{version}.tar.gz"
-# FFTW3 discrete Fourier transform library; single-thread static build.
+
 options:
-  build_testing:
+  build_tests:
     type: bool
     default: false
-    define: BUILD_TESTING
-    description: "CMake define -DBUILD_TESTING"
+    define: BUILD_TESTS
+    description: "Build FFTW benchmark and test executables"
+  enable_float:
+    type: bool
+    default: false
+    define: ENABLE_FLOAT
+    description: "Build single-precision float library (libfftw3f)"
+  enable_long_double:
+    type: bool
+    default: false
+    define: ENABLE_LONG_DOUBLE
+    description: "Build long-double precision library (libfftw3l)"
   enable_openmp:
     type: bool
     default: false
     define: ENABLE_OPENMP
-    description: "CMake define -DENABLE_OPENMP"
+    description: "Enable OpenMP multi-threading support"
   enable_threads:
     type: bool
     default: false
     define: ENABLE_THREADS
-    description: "CMake define -DENABLE_THREADS"
+    description: "Enable POSIX threads support (libfftw3_threads)"
+  enable_sse2:
+    type: bool
+    default: false
+    define: ENABLE_SSE2
+    description: "Enable SSE2 SIMD codelets"
+  enable_avx:
+    type: bool
+    default: false
+    define: ENABLE_AVX
+    description: "Enable AVX SIMD codelets"
+  enable_avx2:
+    type: bool
+    default: false
+    define: ENABLE_AVX2
+    description: "Enable AVX2 SIMD codelets"
 
 features:
   no-tests:
     default: false
     description: Skip the upstream test suite
-    args: ["-DBUILD_TESTING=OFF"]
+    args: ["-DBUILD_TESTS=OFF"]
   static:
     default: true
     description: Build static libraries

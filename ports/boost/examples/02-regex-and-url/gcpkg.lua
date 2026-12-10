@@ -4,7 +4,7 @@ local util = require("gcpkg.util")
 return {
     name = "boost-regex-url",
     version = "0.1.0",
-    dependencies = { "boost" },
+    dependencies = { "boost[url]" },
     build = function(ctx)
         local objects = cc.compile {
             sources = { "src/main.cpp" },

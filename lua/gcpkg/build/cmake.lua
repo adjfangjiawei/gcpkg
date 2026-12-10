@@ -99,6 +99,10 @@ function M.configure(o)
         defines.CMAKE_DISABLE_FIND_PACKAGE_Git = "ON"
         defines.GIT_EXECUTABLE = ""
     end
+    -- Never auto-discover host ccache/sccache (writes outside gcpkgstore into
+    -- $HOME/.cache/ccache and doubles preprocessor I/O over WSL DrvFs).
+    if defines.CCACHE_PROGRAM == nil then defines.CCACHE_PROGRAM = "CCACHE_PROGRAM-NOTFOUND" end
+    if defines.SCCACHE_PROGRAM == nil then defines.SCCACHE_PROGRAM = "SCCACHE_PROGRAM-NOTFOUND" end
     if defines.PKG_CONFIG_EXECUTABLE == nil then
         local wrapper = util.join(require("gcpkg.paths").store_root(),
                                   "bin", "gcpkg-pkg-config")
@@ -150,6 +154,7 @@ function M.configure(o)
         local hdr = tf.headers or {}
         if tonumber(hdr["math.h"]) == 1 or tostring(hdr["math.h"]) == "1" then
             trueResults[#trueResults + 1] = "HAVE_LIBM_MATH"
+            trueResults[#trueResults + 1] = "standard_math_library_linked_to_automatically"
         end
         local fn = tf.functions or {}
         if tonumber(fn.pthread_create) == 1 or tostring(fn.pthread_create) == "1" then
@@ -169,8 +174,67 @@ function M.configure(o)
         -- check_*_compiler_flag really compile (~20 try_compile projects,
         -- 30s+ of configure).  BEFORE cannot be clobbered after the fact, so
         -- the shim always lands; the guard below makes the second load a no-op.
-        local includeText = "if(GCPKG_PROJECT_SHIM_LOADED)\n  return()\nendif()\n"
-        includeText = includeText .. "set(GCPKG_PROJECT_SHIM_LOADED TRUE)\n"
+        local includeText = [==[
+# Re-populate per-standard compile feature tables both before and after project()
+# because COMPILER_FORCED skips CMakeDetermine*Compiler inspection and resets
+# CMAKE_CXX11_COMPILE_FEATURES .. CMAKE_CXX23_COMPILE_FEATURES to empty during
+# project(), which would otherwise make target_compile_features(... cxx_std_11)
+# fall back to -std=c++98 when CMAKE_CXX_EXTENSIONS is OFF.
+set(CMAKE_C90_COMPILE_FEATURES c_std_90 c_function_prototypes)
+set(CMAKE_C99_COMPILE_FEATURES c_std_99 c_restrict c_variadic_macros)
+set(CMAKE_C11_COMPILE_FEATURES c_std_11 c_static_assert)
+set(CMAKE_C17_COMPILE_FEATURES c_std_17)
+set(CMAKE_C23_COMPILE_FEATURES c_std_23)
+set(CMAKE_C_COMPILE_FEATURES
+  ${CMAKE_C90_COMPILE_FEATURES}
+  ${CMAKE_C99_COMPILE_FEATURES}
+  ${CMAKE_C11_COMPILE_FEATURES}
+  ${CMAKE_C17_COMPILE_FEATURES}
+  ${CMAKE_C23_COMPILE_FEATURES})
+set(CMAKE_CXX98_COMPILE_FEATURES cxx_std_98 cxx_template_template_parameters)
+set(CMAKE_CXX11_COMPILE_FEATURES
+  cxx_std_11
+  cxx_alias_templates cxx_alignas cxx_alignof cxx_attributes
+  cxx_auto_type cxx_constexpr cxx_decltype cxx_decltype_incomplete_return_types
+  cxx_default_function_template_args cxx_defaulted_functions
+  cxx_defaulted_move_initializers cxx_delegating_constructors
+  cxx_deleted_functions cxx_enum_forward_declarations
+  cxx_explicit_conversions cxx_extended_friend_declarations cxx_extern_templates
+  cxx_final cxx_func_identifier cxx_generalized_initializers
+  cxx_inheriting_constructors cxx_inline_namespaces
+  cxx_lambdas cxx_local_type_template_args
+  cxx_long_long_type cxx_noexcept cxx_nonstatic_member_init cxx_nullptr
+  cxx_override cxx_range_for cxx_raw_string_literals
+  cxx_reference_qualified_functions cxx_right_angle_brackets cxx_rvalue_references
+  cxx_sizeof_member cxx_static_assert cxx_strong_enums cxx_thread_local
+  cxx_trailing_return_types cxx_unicode_literals cxx_uniform_initialization
+  cxx_unrestricted_unions cxx_user_literals cxx_variadic_macros
+  cxx_variadic_templates)
+set(CMAKE_CXX14_COMPILE_FEATURES
+  cxx_std_14
+  cxx_aggregate_default_initializers cxx_attribute_deprecated
+  cxx_binary_literals cxx_contextual_conversions cxx_decltype_auto
+  cxx_digit_separators cxx_generic_lambdas cxx_lambda_init_captures
+  cxx_relaxed_constexpr cxx_return_type_deduction cxx_variable_templates)
+set(CMAKE_CXX17_COMPILE_FEATURES cxx_std_17)
+set(CMAKE_CXX20_COMPILE_FEATURES cxx_std_20)
+set(CMAKE_CXX23_COMPILE_FEATURES cxx_std_23)
+set(CMAKE_CXX_COMPILE_FEATURES
+  ${CMAKE_CXX98_COMPILE_FEATURES}
+  ${CMAKE_CXX11_COMPILE_FEATURES}
+  ${CMAKE_CXX14_COMPILE_FEATURES}
+  ${CMAKE_CXX17_COMPILE_FEATURES}
+  ${CMAKE_CXX20_COMPILE_FEATURES}
+  ${CMAKE_CXX23_COMPILE_FEATURES})
+set(CMAKE_C_STANDARD_COMPUTED_DEFAULT 17)
+set(CMAKE_C_STANDARD_DEFAULT 17)
+set(CMAKE_CXX_STANDARD_COMPUTED_DEFAULT 17)
+set(CMAKE_CXX_STANDARD_DEFAULT 17)
+if(GCPKG_PROJECT_SHIM_LOADED)
+  return()
+endif()
+set(GCPKG_PROJECT_SHIM_LOADED TRUE)
+]==]
         includeText = includeText .. "set(GCPKG_TRUE_RESULTS\n"
         for _, k in ipairs(trueResults) do
             includeText = includeText .. "  " .. k .. "\n"
@@ -178,41 +242,6 @@ function M.configure(o)
         includeText = includeText .. ")\n"
         includeText = includeText .. table.concat(triplet.cmake_fact_lines(), "\n") .. "\n"
         includeText = includeText .. [==[
-# COMPILER_FORCED skips the compiler test that normally fills these tables.
-# Supply the results explicitly; no probe is run.
-# COMPILER_FORCED skips the compiler test, which is also what normally fills the
-# per-language feature tables.  A three-name table is not enough: projects ask
-# for fine-grained features (jsoncpp lists cxx_lambdas, cxx_constexpr,
-# cxx_variadic_templates ...) and would hit "no known features for CXX compiler".
-# Declare the full standard feature set once -- these are compiler facts, which
-# the single gcpkg probe already established (it reports c_standard/cxx_standard).
-set(CMAKE_C_COMPILE_FEATURES
-  c_std_90 c_std_99 c_std_11 c_std_17 c_std_23
-  c_function_prototypes c_restrict c_static_assert c_variadic_macros)
-set(CMAKE_CXX_COMPILE_FEATURES
-  cxx_std_98 cxx_std_11 cxx_std_14 cxx_std_17 cxx_std_20 cxx_std_23
-  cxx_alias_templates cxx_alignas cxx_alignof cxx_attributes
-  cxx_attribute_deprecated cxx_aggregate_default_initializers cxx_auto_type
-  cxx_binary_literals cxx_constexpr cxx_contextual_conversions cxx_decltype
-  cxx_decltype_auto cxx_decltype_incomplete_return_types
-  cxx_default_function_template_args cxx_defaulted_functions
-  cxx_defaulted_move_initializers cxx_delegating_constructors
-  cxx_deleted_functions cxx_digit_separators cxx_enum_forward_declarations
-  cxx_explicit_conversions cxx_extended_friend_declarations cxx_extern_templates
-  cxx_final cxx_func_identifier cxx_generalized_initializers
-  cxx_generic_lambdas cxx_inheriting_constructors cxx_inline_namespaces
-  cxx_lambdas cxx_lambda_init_captures cxx_local_type_template_args
-  cxx_long_long_type cxx_noexcept cxx_nonstatic_member_init cxx_nullptr
-  cxx_override cxx_range_for cxx_raw_string_literals
-  cxx_reference_qualified_functions cxx_relaxed_constexpr
-  cxx_return_type_deduction cxx_right_angle_brackets cxx_rvalue_references
-  cxx_sizeof_member cxx_static_assert cxx_strong_enums cxx_thread_local
-  cxx_template_template_parameters cxx_trailing_return_types
-  cxx_unicode_literals cxx_uniform_initialization cxx_unrestricted_unions
-  cxx_user_literals cxx_variable_templates cxx_variadic_macros
-  cxx_variadic_templates)
-set(CMAKE_C_STANDARD_COMPUTED_DEFAULT 17)
-set(CMAKE_CXX_STANDARD_COMPUTED_DEFAULT 17)
 # COMPILER_FORCED skips compiler inspection that normally populates implicit
 # system include directories. Without them, find_package() hits in /usr/include
 # emit `-isystem /usr/include`, shadowing libstdc++'s <cstdlib> `#include_next`.
@@ -232,6 +261,9 @@ if(NOT TARGET Threads::Threads)
 endif()
 set(Threads_FOUND TRUE)
 set(CMAKE_THREAD_LIBS_INIT "-pthread")
+if(UNIX)
+  set(CMAKE_USE_PTHREADS_INIT 1)
+endif()
 if(ALSA_LIBRARY AND NOT TARGET ALSA::ALSA)
   add_library(ALSA::ALSA UNKNOWN IMPORTED)
   set_target_properties(ALSA::ALSA PROPERTIES
