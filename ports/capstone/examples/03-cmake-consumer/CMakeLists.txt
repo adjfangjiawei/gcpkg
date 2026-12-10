@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.16)
+project(capstone_cmake LANGUAGES C)
+set(CMAKE_C_STANDARD 11)
+add_executable(capstone_cmake src/main.c)
+target_link_libraries(capstone_cmake PRIVATE capstone)

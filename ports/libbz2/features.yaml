@@ -1,0 +1,15 @@
+schema: 1
+port: libbz2
+url_template: "https://sourceware.org/pub/bzip2/bzip2-{version}.tar.gz"
+options: {}
+features:
+  static:
+    default: true
+    description: Build static libbz2.a
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libbz2.so
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.16)
+project(bzip3_cmake LANGUAGES C)
+set(CMAKE_C_STANDARD 11)
+add_executable(bzip3_cmake src/main.c)
+target_link_libraries(bzip3_cmake PRIVATE bzip3)

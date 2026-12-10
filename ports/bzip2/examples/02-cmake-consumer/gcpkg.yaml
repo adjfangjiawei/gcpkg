@@ -1,0 +1,3 @@
+project: bzip2-cmake
+dependencies:
+  - bzip2

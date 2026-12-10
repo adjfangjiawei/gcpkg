@@ -1,0 +1,3 @@
+project: cereal-cmake
+dependencies:
+  - cereal

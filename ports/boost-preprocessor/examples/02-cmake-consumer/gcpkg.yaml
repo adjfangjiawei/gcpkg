@@ -1,0 +1,3 @@
+project: boost-pp-cmake
+dependencies:
+  - boost-preprocessor

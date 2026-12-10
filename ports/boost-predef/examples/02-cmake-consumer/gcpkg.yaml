@@ -1,0 +1,3 @@
+project: boost-predef-cmake
+dependencies:
+  - boost-predef

@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.16)
+project(cblosc_cmake LANGUAGES C)
+set(CMAKE_C_STANDARD 11)
+add_executable(cblosc_cmake src/main.c)
+target_link_libraries(cblosc_cmake PRIVATE blosc pthread)

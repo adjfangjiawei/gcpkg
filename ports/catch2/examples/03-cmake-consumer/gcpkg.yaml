@@ -1,0 +1,3 @@
+project: catch2-cmake
+dependencies:
+  - catch2

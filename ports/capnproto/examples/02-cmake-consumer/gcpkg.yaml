@@ -1,0 +1,3 @@
+project: capnproto-cmake
+dependencies:
+  - capnproto

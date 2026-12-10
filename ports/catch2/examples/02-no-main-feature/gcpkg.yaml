@@ -1,0 +1,4 @@
+project: catch2-no-main
+features:
+  catch2:
+    enable: [no-main]

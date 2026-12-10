@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.16)
+project(libbz2_shared_cmake LANGUAGES C)
+set(CMAKE_C_STANDARD 11)
+add_executable(libbz2_shared_cmake src/main.c)
+target_link_libraries(libbz2_shared_cmake PRIVATE bz2)

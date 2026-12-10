@@ -8,7 +8,7 @@ return recipe.cmake {
     description = "Cap'n Proto atomic capability-based RPC protocol library",
     source = { url = "https://codeload.github.com/capnproto/capnproto/tar.gz/refs/tags/v1.1.0", strip = 1 },
     dependencies = { "capnp-core", "kj-async" },
-    cmake = { generator = "Ninja", defines = {} },
+    cmake = { generator = "Ninja", defines = { HAS_CXX14 = "1" } },
     post_install = function(ctx)
         for _, other in ipairs({ "kj", "kj-async", "kj-http", "kj-gzip", "kj-tls", "kj-test", "capnp", "capnp-json", "capnp-websocket", "capnpc" }) do
             for _, f in ipairs(fs.listdir(util.join(ctx.prefix, "lib")) or {}) do

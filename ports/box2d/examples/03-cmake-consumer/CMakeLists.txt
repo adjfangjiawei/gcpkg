@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.16)
+project(box2d_cmake LANGUAGES C)
+set(CMAKE_C_STANDARD 11)
+add_executable(box2d_cmake src/main.c)
+target_link_libraries(box2d_cmake PRIVATE box2d m)

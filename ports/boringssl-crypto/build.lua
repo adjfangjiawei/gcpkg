@@ -10,6 +10,7 @@ return recipe.cmake {
     dependencies = {  },
     cmake = { generator = "Ninja", defines = {} },
     post_install = function(ctx)
+        fs.rm(util.join(ctx.prefix, "bin"))
         for _, other in ipairs({ "ssl", "pki", "decrepit" }) do
             fs.rm(util.join(ctx.prefix, "lib", "lib" .. other .. ".a"))
             fs.rm(util.join(ctx.prefix, "lib", "lib" .. other .. ".so"))
