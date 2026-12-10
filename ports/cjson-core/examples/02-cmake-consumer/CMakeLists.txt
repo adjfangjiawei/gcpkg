@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.16)
+project(cjson_core_cmake LANGUAGES C)
+set(CMAKE_C_STANDARD 11)
+add_executable(cjson_core_cmake src/main.c)
+target_link_libraries(cjson_core_cmake PRIVATE cjson)

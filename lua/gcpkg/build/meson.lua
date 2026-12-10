@@ -35,15 +35,48 @@ local function dedup_meson_args(cmd)
     return out
 end
 
+local function resolve_meson_bin(build)
+    -- On WSL DrvFs (/mnt/*), Windows NTFS mtimes can be 10-100ms ahead of WSL's
+    -- Linux clock, causing Debian's /usr/bin/meson check_clock_skew (>0.001s) to
+    -- abort. Provide a store-local Python shim that relaxes check_clock_skew
+    -- without touching host files.
+    if build:match("^/mnt/[a-zA-Z]/") then
+        local ok, storeRoot = pcall(function() return require("gcpkg.paths").store_root() end)
+        if ok and storeRoot and storeRoot ~= "" then
+            local shim = util.join(storeRoot, "bin", "gcpkg-meson")
+            if not fs.isfile(shim) then
+                fs.mkdirs(util.dirname(shim))
+                fs.write(shim, table.concat({
+                    "#!/usr/bin/env python3",
+                    "import os, shutil, sys",
+                    "try:",
+                    "    from mesonbuild import mesonmain",
+                    "    from mesonbuild.backend import backends",
+                    "    if hasattr(backends, 'Backend') and hasattr(backends.Backend, 'check_clock_skew'):",
+                    "        backends.Backend.check_clock_skew = lambda self, file_list: None",
+                    "    sys.exit(mesonmain.main())",
+                    "except ImportError:",
+                    "    m = shutil.which('meson')",
+                    "    os.execv(m, [m] + sys.argv[1:])",
+                }, "\n") .. "\n")
+                gcpkg.exec({ "chmod", "755", shim }, { check = false })
+            end
+            return shim
+        end
+    end
+    return "meson"
+end
+
 function M.all(o)
     local exec = o.exec or gcpkg.exec
     local src = o.src or error("meson.all: missing src")
     local build = util.abs(o.build_dir or util.join(src, "build"), src)
     local prefix = o.prefix or "/usr/local"
+    local mesonBin = resolve_meson_bin(build)
 
     local configured = fs.isfile(util.join(build, "meson-private", "coredata.dat"))
     local setup = {
-        "meson", "setup", build, src,
+        mesonBin, "setup", build, src,
         "--prefix=" .. prefix,
         -- Without an explicit libdir Debian's meson installs into
         -- lib/x86_64-linux-gnu, which would break @LIBDIR@ in exports.
@@ -74,12 +107,12 @@ function M.all(o)
     end
 
     exec(dedup_meson_args(setup), { cwd = src, log = o.log, env = o.env })
-    local compileCmd = { "meson", "compile", "-C", build, "-j", tostring(o.jobs or gcpkg.sys.nproc()) }
+    local compileCmd = { mesonBin, "compile", "-C", build, "-j", tostring(o.jobs or gcpkg.sys.nproc()) }
     for _, a in ipairs(o.build_args or {}) do
         compileCmd[#compileCmd + 1] = tostring(a)
     end
     exec(compileCmd, { cwd = src, log = o.log, env = o.env })
-    exec({ "meson", "install", "-C", build },
+    exec({ mesonBin, "install", "-C", build },
          { cwd = src, log = o.log, env = o.env })
     return { compdb_files = { util.join(build, "compile_commands.json") } }
 end

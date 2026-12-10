@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.16)
+project(check_cmake LANGUAGES C)
+set(CMAKE_C_STANDARD 11)
+add_executable(check_cmake src/main.c)
+target_link_libraries(check_cmake PRIVATE check pthread m rt)

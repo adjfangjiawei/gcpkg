@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.16)
+project(crc32c_cmake LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+add_executable(crc32c_cmake src/main.cpp)
+target_link_libraries(crc32c_cmake PRIVATE crc32c)

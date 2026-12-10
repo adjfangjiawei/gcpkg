@@ -1,0 +1,3 @@
+project: libcmark-cmake
+dependencies:
+  - libcmark

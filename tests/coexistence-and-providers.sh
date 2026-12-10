@@ -7,8 +7,7 @@
 #   5. Zero-recompile & zero-conflict umbrella meta port reuse of already-installed atomic ports
 set -euo pipefail
 
-: "${HOME:?HOME must be set}"
-CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}"
+CACHE_DIR="${GCPKG_TEST_DIR:-${XDG_CACHE_HOME:-/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest}}"
 mkdir -p "$CACHE_DIR"
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

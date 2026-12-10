@@ -16,7 +16,13 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {},
+        defines = {
+            HAVE_STRUCT_ITIMERSPEC_IT_VALUE = "1",
+            HAVE_CLOCKID_T = "1",
+            CLOCKID_T = "4",
+            HAVE_TIMER_T = "1",
+            TIMER_T = "8",
+        },
         args = {},
     },
     exports = {

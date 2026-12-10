@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.16)
+project(civetweb_c_cmake LANGUAGES C)
+set(CMAKE_C_STANDARD 11)
+add_executable(civetweb_c_cmake src/main.c)
+target_link_libraries(civetweb_c_cmake PRIVATE civetweb pthread dl)

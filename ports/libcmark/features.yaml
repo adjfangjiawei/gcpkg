@@ -1,0 +1,15 @@
+schema: 1
+port: libcmark
+url_template: "https://codeload.github.com/commonmark/cmark/tar.gz/refs/tags/{version}"
+options: {}
+features:
+  static:
+    default: true
+    description: Build static libcmark.a
+    args: ["-DCMARK_STATIC=ON", "-DCMARK_SHARED=OFF", "-DCMARK_TESTS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libcmark.so
+    args: ["-DCMARK_STATIC=OFF", "-DCMARK_SHARED=ON", "-DCMARK_TESTS=OFF"]
+    conflicts: ["static"]

@@ -1,0 +1,3 @@
+project: cista-cmake
+dependencies:
+  - cista

@@ -1,0 +1,3 @@
+project: doctest-cmake
+dependencies:
+  - doctest

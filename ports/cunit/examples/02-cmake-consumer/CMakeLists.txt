@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.16)
+project(cunit_cmake LANGUAGES C)
+set(CMAKE_C_STANDARD 11)
+add_executable(cunit_cmake src/main.c)
+target_link_libraries(cunit_cmake PRIVATE cunit)

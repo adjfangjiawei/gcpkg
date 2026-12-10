@@ -1,0 +1,3 @@
+project: cityhash-cmake
+dependencies:
+  - cityhash

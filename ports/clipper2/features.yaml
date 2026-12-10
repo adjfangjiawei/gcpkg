@@ -1,35 +1,14 @@
 schema: 1
 port: clipper2
-
 url_template: "https://codeload.github.com/AngusJohnson/Clipper2/tar.gz/refs/tags/Clipper2_{version}"
-options:
-  clipper2_utils:
-    type: bool
-    default: false
-    define: CLIPPER2_UTILS
-    description: "Build Clipper2 utilities"
-  clipper2_examples:
-    type: bool
-    default: false
-    define: CLIPPER2_EXAMPLES
-    description: "Build Clipper2 examples"
-  clipper2_tests:
-    type: bool
-    default: false
-    define: CLIPPER2_TESTS
-    description: "Build Clipper2 unit tests"
+options: {}
 features:
-  no-tests:
-    default: false
-    description: Disable upstream test suite
-    args: ["-DCLIPPER2_TESTS=OFF"]
-  static:
+  z:
     default: true
-    description: Build static libraries
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
-  shared:
+    description: Include atomic clipper2-z library (USINGZ)
+    requires: ["clipper2-z"]
+    conflicts: ["no-z"]
+  no-z:
     default: false
-    description: Build shared libraries
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: 2D clipper2-core only
+    conflicts: ["z"]

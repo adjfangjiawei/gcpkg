@@ -1,0 +1,3 @@
+project: civetweb-c-cmake
+dependencies:
+  - civetweb-c

@@ -1,72 +1,14 @@
 schema: 1
 port: civetweb
-
 url_template: "https://codeload.github.com/civetweb/civetweb/tar.gz/refs/tags/{version}"
-# Embeddable web server; static C and C++ wrappers, SSL/tests/tools off.
-options:
-  civetweb_enable_server_executable:
-    type: bool
-    default: false
-    define: CIVETWEB_ENABLE_SERVER_EXECUTABLE
-    description: "Build CivetWeb standalone server executable"
-  build_testing:
-    type: bool
-    default: false
-    define: BUILD_TESTING
-    description: "CMake define -DBUILD_TESTING"
-  civetweb_build_testing:
-    type: bool
-    default: false
-    define: CIVETWEB_BUILD_TESTING
-    description: "CMake define -DCIVETWEB_BUILD_TESTING"
-  civetweb_enable_asan:
-    type: bool
-    default: false
-    define: CIVETWEB_ENABLE_ASAN
-    description: "CMake define -DCIVETWEB_ENABLE_ASAN"
-  civetweb_enable_cxx:
-    type: bool
-    default: true
-    define: CIVETWEB_ENABLE_CXX
-    description: "CMake define -DCIVETWEB_ENABLE_CXX"
-  civetweb_enable_duktape:
-    type: bool
-    default: false
-    define: CIVETWEB_ENABLE_DUKTAPE
-    description: "CMake define -DCIVETWEB_ENABLE_DUKTAPE"
-  civetweb_enable_lua:
-    type: bool
-    default: false
-    define: CIVETWEB_ENABLE_LUA
-    description: "CMake define -DCIVETWEB_ENABLE_LUA"
-  civetweb_enable_ssl:
-    type: bool
-    default: false
-    define: CIVETWEB_ENABLE_SSL
-    description: "CMake define -DCIVETWEB_ENABLE_SSL"
-  civetweb_enable_third_party_output:
-    type: bool
-    default: false
-    define: CIVETWEB_ENABLE_THIRD_PARTY_OUTPUT
-    description: "CMake define -DCIVETWEB_ENABLE_THIRD_PARTY_OUTPUT"
-  civetweb_enable_websockets:
-    type: bool
-    default: false
-    define: CIVETWEB_ENABLE_WEBSOCKETS
-    description: "CMake define -DCIVETWEB_ENABLE_WEBSOCKETS"
-
+options: {}
 features:
-  no-tests:
-    default: false
-    description: Skip the upstream test suite
-    args: ["-DBUILD_TESTING=OFF"]
-  static:
+  cpp:
     default: true
-    description: Build static libraries
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
-  shared:
+    description: Include atomic civetweb-cpp C++ wrapper
+    requires: ["civetweb-cpp"]
+    conflicts: ["no-cpp"]
+  no-cpp:
     default: false
-    description: Build shared libraries
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Pure C server library only (omit civetweb-cpp)
+    conflicts: ["cpp"]

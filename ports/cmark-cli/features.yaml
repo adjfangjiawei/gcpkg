@@ -1,0 +1,8 @@
+schema: 1
+port: cmark-cli
+url_template: "https://codeload.github.com/commonmark/cmark/tar.gz/refs/tags/{version}"
+options: {}
+features:
+  default:
+    default: true
+    description: Build cmark CLI executable linked against libcmark

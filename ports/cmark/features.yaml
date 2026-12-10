@@ -1,30 +1,14 @@
 schema: 1
 port: cmark
-
 url_template: "https://codeload.github.com/commonmark/cmark/tar.gz/refs/tags/{version}"
-options:
-  build_testing:
-    type: bool
-    default: false
-    define: BUILD_TESTING
-    description: "Build cmark test suite"
-  cmark_lib_fuzzing_engine:
-    type: bool
-    default: false
-    define: CMARK_LIB_FUZZING_ENGINE
-    description: "Build cmark fuzzing targets"
+options: {}
 features:
-  no-tests:
-    default: false
-    description: Disable upstream test suite
-    args: ["-DBUILD_TESTING=OFF"]
-  static:
+  cli:
     default: true
-    description: Build static libcmark
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
-  shared:
+    description: Include atomic cmark-cli command-line converter
+    requires: ["cmark-cli"]
+    conflicts: ["no-cli"]
+  no-cli:
     default: false
-    description: Build shared libcmark
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Library only (omit cmark-cli)
+    conflicts: ["cli"]

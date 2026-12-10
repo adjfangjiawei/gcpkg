@@ -1,0 +1,3 @@
+project: date-cmake
+dependencies:
+  - date

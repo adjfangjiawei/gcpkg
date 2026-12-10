@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.16)
+project(cmocka_cmake LANGUAGES C)
+set(CMAKE_C_STANDARD 11)
+add_executable(cmocka_cmake src/main.c)
+target_link_libraries(cmocka_cmake PRIVATE cmocka)
