@@ -107,10 +107,12 @@ function M.build(projectDir, cfg, opts)
     -- registry. First match wins, so a project can override one library
     -- without forking the shared registry.
     local roots = workspace.roots(projectDir, cfg.ports or port.get_roots(), y)
+    local mergedProviders = util.merge(cfg.providers or {}, optionsMod.providers_from_yaml(y))
     local projectCfg = util.merge(cfg, {
         requests = requests,
         ports = roots,
         options = mergedOpts,
+        providers = mergedProviders,
         project_dir = projectDir,
         strict_versions = cfg.strict_versions or y.strict_versions == true,
     })

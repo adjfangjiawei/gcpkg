@@ -196,8 +196,8 @@ local function run_kind(kind, spec, ctx, featureArgs)
             args = args,
             targets = opt.targets or cfg.targets,
             build_args = opt.build_args or cfg.build_args,
-            no_probe = opt.cmake_no_probe,
-            configure_budget = opt.configure_budget,
+            no_probe = (opt.cmake_no_probe ~= nil) and opt.cmake_no_probe or cfg.no_probe,
+            configure_budget = opt.configure_budget or cfg.configure_budget,
             generator = opt.generator or cfg.generator or ctx.env.GCPKG_CMAKE_GENERATOR
                         or gcpkg.sys.getenv("GCPKG_CMAKE_GENERATOR"),
         }
@@ -327,13 +327,15 @@ local function run_kind(kind, spec, ctx, featureArgs)
         end
         local rawTargets = opt.targets or (type(cfg.targets) == "function" and cfg.targets(ctx) or cfg.targets) or {}
         local targets = util.deepcopy(rawTargets)
-        local allArgs = optionsMod.apply_args(featureArgs, opt)
-        for _, a in ipairs(allArgs) do
-            local k, v = tostring(a):match("^([%w_]+)=(.*)$")
-            if k then
-                vars[k] = v
-            else
-                targets[#targets + 1] = a
+        if cfg.pass_args ~= false then
+            local allArgs = optionsMod.apply_args(featureArgs, opt)
+            for _, a in ipairs(allArgs) do
+                local k, v = tostring(a):match("^([%w_]+)=(.*)$")
+                if k then
+                    vars[k] = v
+                else
+                    targets[#targets + 1] = a
+                end
             end
         end
         for k, v in pairs(opt.vars or {}) do

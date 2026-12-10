@@ -182,6 +182,52 @@ function M.unset_toolchain_value(key)
     return M.set_toolchain_value(key, nil)
 end
 
+local function providers_path()
+    local ok, state = pcall(paths.state_root)
+    if ok and state then return util.join(state, "providers.json") end
+    local pr = paths.program_root()
+    if pr then return util.join(pr, ".gcpkg", "providers.json") end
+    return nil
+end
+
+function M.read_providers()
+    local out = {}
+    local y = M.read() or {}
+    local optionsMod = require("gcpkg.options")
+    if type(y.providers) == "table" then
+        for k, v in pairs(y.providers) do
+            if v ~= nil then out[tostring(k)] = optionsMod.parse_provider(tostring(k), v) end
+        end
+    end
+    local p = providers_path()
+    if p and fs.isfile(p) then
+        local ok, data = pcall(json.decode, fs.read(p) or "{}")
+        if ok and type(data) == "table" then
+            for k, v in pairs(data) do
+                if v ~= nil then out[tostring(k)] = optionsMod.parse_provider(tostring(k), v) end
+            end
+        end
+    end
+    return out
+end
+
+function M.set_provider(portName, specStr)
+    local p = assert(providers_path(), "gcpkg: store boundary not configured")
+    local raw = {}
+    if fs.isfile(p) then
+        local ok, data = pcall(json.decode, fs.read(p) or "{}")
+        if ok and type(data) == "table" then raw = data end
+    end
+    if specStr == nil or specStr == "" then
+        raw[tostring(portName)] = nil
+    else
+        raw[tostring(portName)] = tostring(specStr)
+    end
+    fs.mkdirs(util.dirname(p))
+    fs.write(p, json.encode(raw) .. "\n")
+    return raw[tostring(portName)]
+end
+
 -- Precedence, highest first: --store, GCPKG_STORE, GCPKG_HOME, persistent
 -- user config, then ~/.gcpkg.  A source label is returned for `gcpkg doctor`
 -- and `gcpkg store show`.

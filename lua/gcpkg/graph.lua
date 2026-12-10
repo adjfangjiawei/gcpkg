@@ -11,9 +11,9 @@ local M = {}
 
 function M.dep_name(dep)
     if type(dep) == "table" then
-        return tostring(dep.name or dep[1])
+        return tostring(dep.name or dep[1]):gsub("%[.*%]$", ""):gsub("@.*$", "")
     end
-    return (tostring(dep):gsub("@.*$", ""))
+    return (tostring(dep):gsub("%[.*%]$", ""):gsub("@.*$", ""))
 end
 
 function M.is_external(dep)

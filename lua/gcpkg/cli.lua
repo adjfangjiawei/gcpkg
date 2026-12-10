@@ -130,7 +130,7 @@ Examples:
 
 local function parse(args)
     local o = {
-        requests = {}, options = {}, jobs = gcpkg.sys.nproc(), no_cache = false,
+        requests = {}, options = {}, providers = {}, jobs = gcpkg.sys.nproc(), no_cache = false,
         help = false, positional = {},
     }
     local i = 1
@@ -149,6 +149,14 @@ local function parse(args)
             o.verbose = true
         elseif a == "--no-cache" then
             o.no_cache = true
+        elseif a:match("^--provider=") then
+            local kv = a:match("^--provider=(.*)$")
+            local pk, pv = kv:match("^([^=]+)=(.+)$")
+            if pk then o.providers[pk] = optionsMod.parse_provider(pk, pv) end
+        elseif a == "--provider" then
+            local kv = nextval()
+            local pk, pv = kv:match("^([^=]+)=(.+)$")
+            if pk then o.providers[pk] = optionsMod.parse_provider(pk, pv) end
         elseif a:match("^--triplet=") then
             o.triplet = a:match("^--triplet=(.*)$")
         elseif a == "--triplet" then
@@ -617,8 +625,15 @@ function M.main(args)
         user = config.read_toolchain(),
         state_dir = st.root,
     })
+    local mergedProviders = util.merge(
+        config.read_providers(),
+        optionsMod.providers_from_yaml(wy),
+        optionsMod.providers_from_yaml(py),
+        o.providers or {}
+    )
     local cfg = {
         store = st, ports = roots, requests = o.requests, options = o.options,
+        providers = mergedProviders,
         strict_versions = o.strict_versions,
         jobs = o.jobs,
         no_cache = o.no_cache, share = o.share or gcpkg.sys.share(),
@@ -637,6 +652,41 @@ function M.main(args)
         return 0
     elseif cmd == "llvm" then
         return llvmCli(o, cfg)
+    elseif cmd == "provider" then
+        local action = o.positional[2] or "list"
+        if action == "list" or action == "show" then
+            local all = config.read_providers()
+            local keys = util.keys(all)
+            if #keys == 0 then
+                log.info("  (no default providers configured; use `gcpkg provider set <port> <spec>`)")
+            else
+                for _, k in ipairs(keys) do
+                    local p = all[k]
+                    local spec = (p.name or k) .. (p.version and ("@" .. p.version) or "")
+                    if p.features and #p.features > 0 then
+                        spec = spec .. "[" .. table.concat(p.features, ",") .. "]"
+                    end
+                    log.info(string.format("  %-22s -> %s", k, spec))
+                end
+            end
+            return 0
+        elseif action == "set" then
+            local pname = o.positional[3]
+            local pspec = o.positional[4]
+            if not pname or not pspec then
+                error("provider set needs <port> <spec> (e.g. `gcpkg provider set llvm llvm@19.1.7[source]`)")
+            end
+            config.set_provider(pname, pspec)
+            log.step("provider set: " .. pname .. " -> " .. pspec)
+            return 0
+        elseif action == "unset" or action == "remove" then
+            local pname = o.positional[3]
+            if not pname then error("provider unset needs <port>") end
+            config.set_provider(pname, nil)
+            log.step("provider unset: " .. pname)
+            return 0
+        end
+        error("unknown provider action '" .. tostring(action) .. "' (expected list|set|unset)")
     elseif cmd == "sync" or cmd == "update" then
         local mr = managedRoot(o)
         paths.allow_root(mr)

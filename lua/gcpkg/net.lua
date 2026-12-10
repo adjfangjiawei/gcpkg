@@ -160,6 +160,16 @@ function M.download(url, dest, expected, opts)
     return dest
 end
 
+local function fnv1a_hex(s)
+    local h1, h2 = 0x811c9dc5, 0x01000193
+    for i = 1, #s do
+        local b = s:byte(i)
+        h1 = ((h1 ~ b) * 0x01000193) & 0xffffffff
+        h2 = ((h2 ~ b) * 0x01000193 + (i & 0xff)) & 0xffffffff
+    end
+    return string.format("%08x%08x", h1, h2)
+end
+
 function M.extract(archive, dest, strip, opts)
     opts = opts or {}
     fs.mkdirs(dest)
@@ -208,6 +218,12 @@ function M.extract(archive, dest, strip, opts)
             "--checkpoint=4000",
             "--checkpoint-action=echo=  expanding source tree: %T",
         }
+        if opts.extract_paths and #opts.extract_paths > 0 then
+            tarArgs[#tarArgs + 1] = "--wildcards"
+            for _, pat in ipairs(opts.extract_paths) do
+                tarArgs[#tarArgs + 1] = pat
+            end
+        end
         -- exec.run records the command and redirects tar output directly to
         -- the per-port log; no shell pipeline or progress tee is needed.
         gcpkg.exec(tarArgs, { log = opts.log })
@@ -365,17 +381,19 @@ function M.prepare(source, srcDir, opts)
         return srcDir, resolvedMeta
     elseif source.url then
         local name = util.basename(source.url):gsub("%?.*$", "")
-        -- Scope the download cache by the port's stable srcDir key. Several
-        -- ports (e.g. Boost mp11/describe and ut/sol2) share the same upstream
-        -- tag basename; without this prefix their tarballs overwrite one
-        -- another and trigger bogus "checksum mismatch, re-downloading" warnings.
-        local cache = util.join(opts.cache_dir or util.join(srcDir, "..", "cache"),
-                                util.basename(srcDir) .. "-" .. name)
+        -- Key the download cache by URL hash + basename: different repos with
+        -- the same tag basename (e.g. boostorg/mp11 vs boostorg/describe) never
+        -- collide, AND atomic sub-ports carved from the same upstream monorepo
+        -- tarball (llvm-*, qt-*, opencv-*, ffmpeg-*, absl-*, etc.) download
+        -- the archive once and share it instantaneously!
+        local cacheDir = opts.cache_dir or util.join(srcDir, "..", "cache")
+        local cache = util.join(cacheDir, "url-" .. fnv1a_hex(source.url) .. "-" .. name)
         M.download(source.url, cache, source.sha256, opts)
         if not resolvedMeta.sha256 then
             resolvedMeta.sha256 = M.sha256(cache)
         end
-        M.extract(cache, srcDir, source.strip == nil and 1 or source.strip, opts)
+        local extractOpts = util.merge(opts, { extract_paths = source.extract_paths })
+        M.extract(cache, srcDir, source.strip == nil and 1 or source.strip, extractOpts)
     else
         error("port.source needs url, git or dir")
     end

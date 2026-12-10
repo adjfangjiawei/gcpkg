@@ -71,12 +71,25 @@ end
 local function parseDep(dep)
     if type(dep) == "table" then
         local rawName = tostring(dep.name or dep[1] or "")
+        local bracketFeats = {}
+        local base, bracket = rawName:match("^(.-)%[([^%]]+)%]$")
+        if base then
+            rawName = base
+            for _, bf in ipairs(util.split(bracket, ",")) do
+                bf = util.trim(bf)
+                if bf ~= "" then bracketFeats[#bracketFeats + 1] = bf end
+            end
+        end
         local name, verFromName = rawName:match("^([^@]+)@(.+)$")
         name = name or rawName
+        local feats = util.concat(bracketFeats, type(dep.features) == "table" and dep.features or {})
+        local ver = dep.version or verFromName
         return {
             name = name,
-            version = dep.version or verFromName,
-            features = dep.features or {},
+            version = ver,
+            features = feats,
+            explicit_version = ver ~= nil,
+            explicit_features = #feats > 0,
             backend = dep.backend,
             options = optionsMod.normalize_port(dep),
         }
@@ -85,8 +98,23 @@ local function parseDep(dep)
     if s:find(":") then
         return { name = s, version = nil, features = {} }
     end
+    local feats = {}
+    local base, bracket = s:match("^(.-)%[([^%]]+)%]$")
+    if base then
+        s = base
+        for _, bf in ipairs(util.split(bracket, ",")) do
+            bf = util.trim(bf)
+            if bf ~= "" then feats[#feats + 1] = bf end
+        end
+    end
     local name, version = s:match("^([^@]+)@(.+)$")
-    return { name = name or s, version = version, features = {} }
+    return {
+        name = name or s,
+        version = version,
+        features = feats,
+        explicit_version = version ~= nil,
+        explicit_features = #feats > 0,
+    }
 end
 
 local function appendFlag(existing, extra)
@@ -296,10 +324,42 @@ end
 -- specs are delegated to an external package manager adapter.
 function M.install_or_backend(dep, cfg)
     local d = parseDep(dep)
+    -- 1. Per-consumer explicit dependency provider override (`dep_providers`)
+    if type(cfg.dep_providers_override) == "table" and cfg.dep_providers_override[d.name] ~= nil then
+        local prov = optionsMod.parse_provider(d.name, cfg.dep_providers_override[d.name])
+        d.name = prov.name or d.name
+        if prov.version then
+            d.version = prov.version
+            d.explicit_version = true
+        end
+        if prov.features and #prov.features > 0 then
+            d.features = prov.features
+            d.explicit_features = true
+        end
+    -- 2. Global default provider selection (`providers:` in gcpkg.yaml / config)
+    --    applies whenever the consumer did NOT explicitly pin a version/feature.
+    elseif type(cfg.providers) == "table" and cfg.providers[d.name] ~= nil then
+        local prov = cfg.providers[d.name]
+        if type(prov) ~= "table" or not prov.name then
+            prov = optionsMod.parse_provider(d.name, prov)
+        end
+        if not d.explicit_version and not d.explicit_features and prov.name then
+            d.name = prov.name
+        end
+        if not d.explicit_version and prov.version then
+            d.version = prov.version
+        end
+        if not d.explicit_features and prov.features and #prov.features > 0 then
+            d.features = prov.features
+        end
+    end
+
     local sub = util.deepcopy(cfg)
     sub.requests = util.deepcopy(cfg.requests or {})
     sub.in_progress = cfg.in_progress  -- shared across recursion for cycle detection
     sub.dep_options = nil
+    sub.dep_providers_override = nil
+    sub.explicit_version = d.explicit_version and d.version or nil
     if d.options and next(d.options) ~= nil then
         sub.dep_options = { [d.name] = d.options }
     end
@@ -308,7 +368,12 @@ function M.install_or_backend(dep, cfg)
         return backends.resolve(spec, sub)
     end
     for _, f in ipairs(type(d.features) == "table" and d.features or {}) do
-        features.add_request(sub.requests, d.name .. ":" .. f)
+        local fs_s = tostring(f)
+        if fs_s:sub(1, 1) == "-" then
+            features.add_request(sub.requests, "-" .. d.name .. ":" .. fs_s:sub(2))
+        else
+            features.add_request(sub.requests, d.name .. ":" .. fs_s)
+        end
     end
     local name = d.version and (d.name .. "@" .. d.version) or d.name
     return M.install(name, sub)
@@ -372,9 +437,9 @@ function M.install(spec_name, cfg)
               "\nTip: you can also declare an inline package with `url:`, `git:`, or `dir:` in gcpkg.yaml, or use `github:owner/repo@tag`.")
     end
 
-    -- Project option `version:` overrides both direct AND transitive dependency
-    -- versions, so a project can pin or switch any library in the graph.
-    local effectiveWanted = portOpts.version or wanted
+    -- Explicit edge pin (`dep@ver[feat]` or `dep_providers`) wins for THIS edge;
+    -- otherwise project option `version:` overrides default version.
+    local effectiveWanted = cfg.explicit_version or portOpts.version or wanted
 
     -- Flexible multi-version resolution: project source -> features.yaml versions
     -- -> build.lua default -> url_template -> automatic URL derivation.
@@ -446,6 +511,7 @@ function M.install(spec_name, cfg)
     end
 
     local f = features.resolve(fdefs, portName, localRequests)
+    local defaultF = features.resolve(fdefs, portName, {})
     local mopts = optionsMod.resolve_manifest(fspec, portName, portOpts)
 
     -- 1. dependencies (declared in build.lua + enabled features + manifest options + project overrides)
@@ -477,7 +543,11 @@ function M.install(spec_name, cfg)
         deps = kept
     end
 
-    local subCfg = util.merge(cfg, { dep_options = nil })
+    local subCfg = util.merge(cfg, {
+        dep_options = nil,
+        explicit_version = nil,
+        dep_providers_override = portOpts.dep_providers,
+    })
     local manifests, depKeys = {}, {}
     for _, dep in ipairs(deps) do
         local manifest = M.install_or_backend(dep, subCfg)
@@ -501,8 +571,18 @@ function M.install(spec_name, cfg)
         end
     end
     table.sort(depVariantTag)
+    local extraParts = {}
+    -- Non-default feature sets (e.g. binary vs source, shared vs static) get
+    -- their own variant key so multiple install modes and versions coexist
+    -- side by side in the same store without overwriting each other.
+    if f.hash ~= defaultF.hash then
+        extraParts[#extraParts + 1] = "feat=" .. tostring(f.hash)
+    end
+    if #depVariantTag > 0 then
+        extraParts[#extraParts + 1] = "deps=" .. table.concat(depVariantTag, ",")
+    end
     local optHash = optionsMod.variant_hash(
-        portOpts, #depVariantTag > 0 and ("deps=" .. table.concat(depVariantTag, ",")) or nil
+        portOpts, #extraParts > 0 and table.concat(extraParts, "|") or nil
     )
     local key = store.key(portName, version, optHash)
 

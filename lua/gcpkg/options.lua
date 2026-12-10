@@ -15,7 +15,7 @@ local SOURCE_KEYS = {
 
 local MAP_KEYS = {
     defines = true, options = true, vars = true, env = true,
-    source = true, exports = true, custom = true,
+    source = true, exports = true, custom = true, dep_providers = true,
 }
 
 local RESERVED_PORT_KEYS = {
@@ -34,7 +34,7 @@ local RESERVED_PORT_KEYS = {
     vars = true, targets = true,
     env = true, cflags = true, cxxflags = true, cppflags = true, ldflags = true,
     dependencies = true, add_dependencies = true, extra_dependencies = true,
-    remove_dependencies = true, features = true,
+    remove_dependencies = true, dep_providers = true, features = true,
     patches = true, pre_build_cmd = true, post_install_cmd = true,
     exports = true, backend = true, custom = true,
 }
@@ -57,7 +57,7 @@ local BUILD_AFFECTING_KEYS = {
     "vars", "targets", "install_target",
     "generator", "source_subdir",
     "env", "cflags", "cxxflags", "cppflags", "ldflags",
-    "dependencies", "add_dependencies", "remove_dependencies",
+    "dependencies", "add_dependencies", "remove_dependencies", "dep_providers",
     "patches", "pre_build_cmd", "post_install_cmd",
     "cmake_no_probe", "skip_post_install", "skip_tests",
     "exports", "custom",
@@ -273,6 +273,13 @@ function M.normalize_port(raw)
     if #addDeps > 0 then out.add_dependencies = addDeps end
     if raw.remove_dependencies ~= nil then
         out.remove_dependencies = util.map(to_list(raw.remove_dependencies), tostring)
+    end
+    if type(raw.dep_providers) == "table" then
+        local dp = {}
+        for k, v in pairs(raw.dep_providers) do
+            if v ~= nil then dp[tostring(k)] = util.deepcopy(v) end
+        end
+        if next(dp) ~= nil then out.dep_providers = dp end
     end
 
     -- Per-port features (kept so port.lua can apply them to requests)
@@ -764,7 +771,64 @@ function M.variant_hash(opt, extraTag)
     if extraTag and extraTag ~= "" then
         payload = payload .. "|" .. tostring(extraTag)
     end
-    return M.short_hash(payload)
+    -- Parse a provider specification ("llvm@19.1.7[source]", "zlib@1.2.13",
+-- or { version = "19.1.7", features = { "source" } }) into normalized form.
+function M.parse_provider(name, raw)
+    if type(raw) == "table" then
+        local out = {
+            name = tostring(raw.name or name),
+            version = raw.version and tostring(raw.version) or nil,
+            features = {},
+        }
+        if type(raw.features) == "table" then
+            for _, f in ipairs(raw.features) do out.features[#out.features + 1] = tostring(f) end
+        elseif type(raw.features) == "string" and raw.features ~= "" then
+            for _, f in ipairs(util.split(raw.features, ",")) do
+                out.features[#out.features + 1] = util.trim(f)
+            end
+        end
+        if raw.mode and tostring(raw.mode) ~= "" then
+            out.features[#out.features + 1] = tostring(raw.mode)
+        end
+        return out
+    end
+    local s = util.trim(tostring(raw or ""))
+    local feats = {}
+    local base, bracket = s:match("^(.-)%[([^%]]+)%]$")
+    if base then
+        s = base
+        for _, f in ipairs(util.split(bracket, ",")) do
+            local tf = util.trim(f)
+            if tf ~= "" then feats[#feats + 1] = tf end
+        end
+    end
+    local p, ver = s:match("^([^@]+)@(.+)$")
+    if not p then
+        -- Allow shorthand version-only or mode-only spec when key already names the port
+        if s == "binary" or s == "source" or s == "static" or s == "shared" then
+            feats[#feats + 1] = s
+            p, ver = name, nil
+        elseif s:match("^%d") or s == "system" then
+            p, ver = name, s
+        else
+            p, ver = (s ~= "" and s or name), nil
+        end
+    end
+    return { name = p, version = ver, features = feats }
+end
+
+function M.providers_from_yaml(y)
+    local out = {}
+    if type(y) ~= "table" or type(y.providers) ~= "table" then return out end
+    for k, v in pairs(y.providers) do
+        if v ~= nil then
+            out[tostring(k)] = M.parse_provider(tostring(k), v)
+        end
+    end
+    return out
+end
+
+return M.short_hash(payload)
 end
 
 -- Check if `arg` matches a remove_args rule (exact, prefix ending with `*` or `=`).
@@ -864,6 +928,63 @@ function M.apply_features_to_requests(requests, portName, featSpec)
             end
         end
     end
+end
+
+-- Parse a provider specification ("llvm@19.1.7[source]", "zlib@1.2.13",
+-- or { version = "19.1.7", features = { "source" } }) into normalized form.
+function M.parse_provider(name, raw)
+    if type(raw) == "table" then
+        local out = {
+            name = tostring(raw.name or name),
+            version = raw.version and tostring(raw.version) or nil,
+            features = {},
+        }
+        if type(raw.features) == "table" then
+            for _, f in ipairs(raw.features) do out.features[#out.features + 1] = tostring(f) end
+        elseif type(raw.features) == "string" and raw.features ~= "" then
+            for _, f in ipairs(util.split(raw.features, ",")) do
+                out.features[#out.features + 1] = util.trim(f)
+            end
+        end
+        if raw.mode and tostring(raw.mode) ~= "" then
+            out.features[#out.features + 1] = tostring(raw.mode)
+        end
+        return out
+    end
+    local s = util.trim(tostring(raw or ""))
+    local feats = {}
+    local base, bracket = s:match("^(.-)%[([^%]]+)%]$")
+    if base then
+        s = base
+        for _, f in ipairs(util.split(bracket, ",")) do
+            local tf = util.trim(f)
+            if tf ~= "" then feats[#feats + 1] = tf end
+        end
+    end
+    local p, ver = s:match("^([^@]+)@(.+)$")
+    if not p then
+        -- Allow shorthand version-only or mode-only spec when key already names the port
+        if s == "binary" or s == "source" or s == "static" or s == "shared" then
+            feats[#feats + 1] = s
+            p, ver = name, nil
+        elseif s:match("^%d") or s == "system" then
+            p, ver = name, s
+        else
+            p, ver = (s ~= "" and s or name), nil
+        end
+    end
+    return { name = p, version = ver, features = feats }
+end
+
+function M.providers_from_yaml(y)
+    local out = {}
+    if type(y) ~= "table" or type(y.providers) ~= "table" then return out end
+    for k, v in pairs(y.providers) do
+        if v ~= nil then
+            out[tostring(k)] = M.parse_provider(tostring(k), v)
+        end
+    end
+    return out
 end
 
 return M
