@@ -7,5 +7,5 @@ options:
   event__disable_benchmark: { type: bool, default: true, define: EVENT__DISABLE_BENCHMARK, description: "Disable libevent benchmarks" }
   event__disable_openssl: { type: bool, default: true, define: EVENT__DISABLE_OPENSSL, description: "Disable OpenSSL" }
 features:
-  static: { default: true, description: Build static libevent_core.a, args: ["-DBUILD_SHARED_LIBS=OFF"], conflicts: ["shared"] }
-  shared: { default: false, description: Build shared libevent_core.so, args: ["-DBUILD_SHARED_LIBS=ON"], conflicts: ["static"] }
+  static: { default: true, description: Build static libevent_core.a, args: ["-DEVENT__LIBRARY_TYPE=STATIC"], conflicts: ["shared"] }
+  shared: { default: false, description: Build shared libevent_core.so, args: ["-DEVENT__LIBRARY_TYPE=SHARED"], conflicts: ["static"] }

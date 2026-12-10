@@ -15,6 +15,7 @@ return recipe.make {
     },
     dependencies = {},
     make = {
+        source = "libcap",
         vars = function(ctx)
             local v = {
                 prefix = ctx.prefix,
@@ -31,6 +32,6 @@ return recipe.make {
       includes = { "@PREFIX@/include" },
       libdirs = { "@LIBDIR@" },
       libs = { "cap", "psx" },
-      binaries = { "@PREFIX@/sbin" }
+      binaries = {}
     },
 }

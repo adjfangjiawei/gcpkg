@@ -5,6 +5,11 @@ url_template: "https://codeload.github.com/openSUSE/libeconf/tar.gz/refs/tags/v{
 # openSUSE /etc config file parser; CMake.
 # Feature switches for this port.
 options:
+  build_documentation:
+    type: bool
+    default: false
+    define: BUILD_DOCUMENTATION
+    description: "Build and install Doxygen HTML documentation (-DBUILD_DOCUMENTATION)"
   build_testing:
     type: bool
     default: false

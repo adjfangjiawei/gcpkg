@@ -23,6 +23,15 @@ return recipe.autotools {
         if not fs.isfile(ctx.src .. '/configure') then
             ctx.exec({ 'autoreconf', '-fi' }, { cwd = ctx.src, log = ctx.log })
         end
+        -- Build only the atomic libraries (common, libaudit, libauparse);
+        -- upstream src/ CLI binaries have a duplicate symbol against static libauparse.a.
+        local min = ctx.src .. '/Makefile.in'
+        local text = fs.read(min)
+        if text then
+            local patched = text:gsub("SUBDIRS%s*=%s*common lib auparse[^\n]*\\\r?\n[^\n]*", "SUBDIRS = common lib auparse")
+            patched = patched:gsub("(SUBDIRS%s*=%s*common lib auparse)\r?\n\tm4 docs rules", "%1")
+            if patched ~= text then fs.write(min, patched) end
+        end
     end,
     exports = {
       includes = {

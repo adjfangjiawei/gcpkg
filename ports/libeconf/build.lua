@@ -29,6 +29,7 @@ return recipe.cmake {
       libs = {
         "econf",
       },
-      binaries = {},
+      link_flags = { "-Wl,-rpath,@LIBDIR@" },
+      binaries = { "@PREFIX@/bin" },
     },
 }

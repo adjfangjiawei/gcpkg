@@ -10,6 +10,11 @@ options:
     default: false
     with: "python"
     description: "Configure switch --with-python / --without-python"
+  python3:
+    type: bool
+    default: false
+    with: "python3"
+    description: "Configure switch --with-python3 / --without-python3"
 
 features:
   no-tests:

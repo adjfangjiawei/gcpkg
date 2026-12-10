@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.16)
+project(libconfig_umbrella LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+add_executable(libconfig_umbrella main.cpp)
+target_link_libraries(libconfig_umbrella PRIVATE config++ config)

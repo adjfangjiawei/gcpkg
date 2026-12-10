@@ -15,6 +15,21 @@ options:
     default: true
     enable: "silent-rules"
     description: "Use less verbose build output"
+  zos_remote:
+    type: bool
+    default: false
+    enable: "zos-remote"
+    description: "Enable z/OS remote plugin (requires OpenLDAP)"
+  python3:
+    type: bool
+    default: false
+    with: "python3"
+    description: "Build Python 3 bindings (--with-python3)"
+  golang:
+    type: bool
+    default: false
+    with: "golang"
+    description: "Build Go language bindings (--with-golang)"
 
 features:
   no-tests:

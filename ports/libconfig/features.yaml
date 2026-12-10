@@ -1,37 +1,6 @@
 schema: 1
 port: libconfig
 
-url_template: "https://codeload.github.com/hyperrealm/libconfig/tar.gz/refs/tags/v{version}"
-# Structured config parser; docs/examples/tests off (no makeinfo).
-# Feature switches for this port.
-options:
-  doc:
-    type: bool
-    default: false
-    enable: "doc"
-    description: "Configure switch --enable-doc / --disable-doc"
-  examples:
-    type: bool
-    default: false
-    enable: "examples"
-    description: "Configure switch --enable-examples / --disable-examples"
-  tests:
-    type: bool
-    default: false
-    enable: "tests"
-    description: "Configure switch --enable-tests / --disable-tests"
-
-features:
-  no-tests:
-    default: false
-    description: Skip the upstream test suite
-  static:
-    default: true
-    description: Build static libraries
-    args: ["--enable-static", "--disable-shared"]
-    conflicts: ["shared"]
-  shared:
-    default: false
-    description: Build shared libraries
-    args: ["--enable-shared", "--disable-static"]
-    conflicts: ["static"]
+# Umbrella meta-port composing atomic libconfig-c + libconfig-cpp.
+options: {}
+features: {}

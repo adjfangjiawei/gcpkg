@@ -32,10 +32,12 @@ local HEADERS = {
     "sys/stat.h", "sys/time.h", "sys/types.h", "sys/wait.h",
     "stdbool.h", "stdalign.h", "inttypes.h", "wchar.h", "dlfcn.h",
     "execinfo.h", "sys/ioctl.h", "sys/socket.h", "sys/select.h", "sys/uio.h",
-    "netinet/in.h", "arpa/inet.h", "poll.h", "pthread.h", "getopt.h",
+    "netinet/in.h", "netinet/tcp.h", "arpa/inet.h", "netdb.h", "sys/un.h",
+    "ifaddrs.h", "poll.h", "pthread.h", "getopt.h",
     "fnmatch.h", "regex.h", "termios.h", "grp.h", "pwd.h", "byteswap.h",
     "endian.h", "features.h", "stdatomic.h", "complex.h", "locale.h",
-    "math.h", "iconv.h", "sys/epoll.h", "sys/eventfd.h", "sys/inotify.h",
+    "math.h", "iconv.h", "sys/epoll.h", "sys/eventfd.h", "sys/timerfd.h",
+    "sys/sendfile.h", "sys/inotify.h",
     "mntent.h", "sys/file.h", "sys/param.h", "sys/statfs.h",
     "sys/statvfs.h", "printf.h", "linux/perf_event.h",
     "linux/hw_breakpoint.h", "linux/fsverity.h", "linux/fiemap.h",
@@ -134,10 +136,29 @@ local MEMBERS = {
     { "stat", "struct stat", "st_blksize", "sys/stat.h" },
     { "stat", "struct stat", "st_rdev", "sys/stat.h" },
     { "rusage", "struct rusage", "ru_maxrss", "sys/resource.h" },
+    { "sockaddr_storage", "struct sockaddr_storage", "ss_family", "sys/socket.h" },
+    { "in6_addr", "struct in6_addr", "s6_addr", "netinet/in.h" },
+    { "in6_addr", "struct in6_addr", "s6_addr16", "netinet/in.h" },
+    { "in6_addr", "struct in6_addr", "s6_addr32", "netinet/in.h" },
 }
 
 -- Types that only exist with a tag in C (check_type_size asks for `lconv`).
 local STRUCT_TYPES = { "lconv" }
+
+-- Header-guarded POSIX / socket types checked via check_type_size().
+local GUARDED_TYPES = {
+    { "socklen_t", "sys/socket.h" },
+    { "sa_family_t", "sys/socket.h" },
+    { "struct sockaddr_storage", "sys/socket.h" },
+    { "struct linger", "sys/socket.h" },
+    { "struct sockaddr_un", "sys/un.h" },
+    { "struct sockaddr_in", "netinet/in.h" },
+    { "struct sockaddr_in6", "netinet/in.h" },
+    { "struct in6_addr", "netinet/in.h" },
+    { "struct addrinfo", "netdb.h" },
+    { "pthread_t", "pthread.h" },
+    { "fd_mask", "sys/select.h" },
+}
 
 -- Preprocessor macros are not symbols: dlsym() cannot see them, but upstreams
 -- routinely run check_symbol_exists(NAME "header.h" ...) for them (json-c does
@@ -147,6 +168,7 @@ local STRUCT_TYPES = { "lconv" }
 local MACROS = {
     "INFINITY", "NAN", "HUGE_VAL", "M_PI", "SIZE_MAX", "SSIZE_MAX",
     "isinf", "isnan", "isfinite", "signbit", "fpclassify",
+    "__GNU_LIBRARY__", "__GLIBC__",
 }
 
 local TYPES = {
@@ -154,7 +176,7 @@ local TYPES = {
     "void *", "size_t", "ptrdiff_t", "intmax_t", "uintmax_t", "intptr_t",
     "uintptr_t", "float", "double", "long double", "dev_t", "fpos_t",
     "mode_t", "off_t", "ssize_t", "time_t", "char", "wchar_t",
-    "unsigned int", "unsigned long", "unsigned long long", "int8_t",
+    "unsigned", "unsigned int", "unsigned long", "unsigned long long", "int8_t",
     "int16_t", "int32_t", "int64_t", "uint8_t", "uint16_t", "uint32_t",
     "uint64_t", "pid_t", "uid_t", "gid_t",
 }
@@ -205,6 +227,14 @@ local STRUCT_TYPE_TMPL = [==[
 #if defined(__has_include)
 #if __has_include(<locale.h>)
   printf("type:%s=%%zu\n", sizeof(struct %s));
+#endif
+#endif
+]==]
+
+local GUARDED_TYPE_TMPL = [==[
+#if defined(__has_include)
+#if __has_include(<%s>)
+  printf("type:%s=%%zu\n", sizeof(%s));
 #endif
 #endif
 ]==]
@@ -273,6 +303,21 @@ local PROLOG = [==[
 #if defined(__has_include)
 #if __has_include(<pthread.h>)
 #include <pthread.h>
+#endif
+#if __has_include(<sys/socket.h>)
+#include <sys/socket.h>
+#endif
+#if __has_include(<sys/un.h>)
+#include <sys/un.h>
+#endif
+#if __has_include(<netinet/in.h>)
+#include <netinet/in.h>
+#endif
+#if __has_include(<netdb.h>)
+#include <netdb.h>
+#endif
+#if __has_include(<sys/select.h>)
+#include <sys/select.h>
 #endif
 #endif
 #if defined(__linux__) && defined(__has_include)
@@ -475,6 +520,9 @@ function M.probe_source()
     end
     for _, t in ipairs(STRUCT_TYPES) do
         out[#out + 1] = string.format(STRUCT_TYPE_TMPL, t, t, t)
+    end
+    for _, gt in ipairs(GUARDED_TYPES) do
+        out[#out + 1] = string.format(GUARDED_TYPE_TMPL, gt[2], gt[1], gt[1])
     end
     for _, m in ipairs(MACROS) do
         out[#out + 1] = string.format(MACRO_TMPL, m, m, m)
@@ -980,6 +1028,9 @@ function M.cmake_fact_lines(opts)
     end
     for n, v in pairs(f.members or {}) do
         emit("member", n, v)
+        if not n:match("^struct%s") then
+            emit("member", "struct " .. n, v)
+        end
     end
     table.sort(lines)
     return lines

@@ -311,7 +311,8 @@ local function run_kind(kind, spec, ctx, featureArgs)
     elseif kind == "make" then
         local make = require("gcpkg.build.make")
         local cfg = spec.make or {}
-        local srcDir = opt.source_subdir and util.join(ctx.src, opt.source_subdir) or ctx.src
+        local srcDir = opt.source_subdir and util.join(ctx.src, opt.source_subdir)
+                       or (cfg.source and util.join(ctx.src, cfg.source) or ctx.src)
         local vars = util.merge(
             mopts.vars or {},
             type(cfg.vars) == "function" and cfg.vars(ctx) or cfg.vars or {},

@@ -1,0 +1,3 @@
+project: lcms2-umbrella
+dependencies:
+  - lcms2

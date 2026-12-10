@@ -5,6 +5,11 @@ url_template: "https://codeload.github.com/aklomp/base64/tar.gz/refs/tags/v{vers
 # SIMD base64 codec; CMake (also ships a hand-written Makefile).
 # Feature switches for this port.
 options:
+  build_cli:
+    type: bool
+    default: false
+    define: BASE64_BUILD_CLI
+    description: "Build base64 CLI executable (split into libbase64-cli)"
   build_testing:
     type: bool
     default: false

@@ -3,6 +3,7 @@
 
 local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
+local util = require("gcpkg.util")
 
 return recipe.autotools {
     name = "libattr",
@@ -23,10 +24,11 @@ return recipe.autotools {
         if not fs.isfile(ctx.src .. '/configure') then
             ctx.exec({ 'autoreconf', '-fi' }, { cwd = ctx.src, log = ctx.log })
         end
-        -- Static libbrotlidec needs libbrotlicommon; pkg-config does not add it.
-        if ctx.name == "fontconfig" then
-            ctx.env.LIBS = "-lbrotlicommon " .. (ctx.env.LIBS or "")
-        end
+    end,
+    post_install = function(ctx)
+        -- CLI utilities (attr, getfattr, setfattr) are provided by the atomic attr-cli port.
+        local bindir = util.join(ctx.prefix, "bin")
+        if fs.isdir(bindir) then fs.rm(bindir) end
     end,
     exports = {
       includes = {
