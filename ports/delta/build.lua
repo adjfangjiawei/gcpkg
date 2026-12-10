@@ -11,7 +11,7 @@ return recipe.cargo {
         url = "https://codeload.github.com/dandavison/delta/tar.gz/refs/tags/0.18.2",
         strip = 1,
     },
-    dependencies = { "rust-toolchain" },
+    dependencies = { "rust[standalone]" },
     cargo = { args = {} },
     exports = {
         libdirs = { "@LIBDIR@" },

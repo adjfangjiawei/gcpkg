@@ -7,5 +7,5 @@ return recipe.meta {
     license = "Apache-2.0",
     homepage = "https://mesonbuild.com",
     description = "Self-contained Meson + Ninja + pkgconf build toolchain suite",
-    dependencies = { "meson-tool", "ninja", "pkgconf" },
+    dependencies = { "meson[system_python]", "ninja", "pkgconf" },
 }

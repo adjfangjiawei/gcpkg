@@ -1,4 +1,0 @@
-schema: 1
-port: libevent-suite
-features:
-  full: { default: true, description: "Include all atomic components of libevent-suite" }

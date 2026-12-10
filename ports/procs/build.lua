@@ -11,7 +11,7 @@ return recipe.cargo {
         url = "https://codeload.github.com/dalance/procs/tar.gz/refs/tags/v0.14.9",
         strip = 1,
     },
-    dependencies = { "rust-toolchain" },
+    dependencies = { "rust[standalone]" },
     cargo = { args = {} },
     exports = { binaries = { "@PREFIX@/bin" } },
 }

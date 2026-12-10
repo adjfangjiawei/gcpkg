@@ -38,7 +38,7 @@ features:
   tests:
     default: true
     description: Run cargo test --offline on a real Rust consumer of vendored serde/serde_json/itoa/libc
-    requires: ["rust-toolchain"]
+    requires: ["rust[standalone]"]
     args: []
   no-tests:
     default: false
@@ -48,7 +48,7 @@ features:
   sanity:
     default: true
     description: Compile and run a real offline Rust TU against the vendored crates
-    requires: ["rust-toolchain"]
+    requires: ["rust[standalone]"]
     args: []
   no-sanity:
     default: false

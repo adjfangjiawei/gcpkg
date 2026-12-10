@@ -1,27 +1,8 @@
--- Wayland core libraries and protocol scanner
--- gcpkg port definition.
+-- wayland 1.23.1 -- umbrella composing atomic Wayland components.
 local recipe = require("gcpkg.recipe")
-
-return recipe.meson {
-    name = "wayland",
-    version = "1.23.1",
-    description = "Wayland core libraries and protocol scanner",
-    license = "MIT",
-    homepage = "https://wayland.freedesktop.org",
-    source = {
-        url = "https://gitlab.freedesktop.org/wayland/wayland/-/archive/1.23.1/wayland-1.23.1.tar.gz",
-        sha256 = "158ec49af498f2558c7fbf7e8b070d010d4e270cc6076003a18a6c813f87e244",
-        strip = 1,
-    },
-    dependencies = { "libffi", "expat" },
-    meson = {
-        options = {},
-        auto_features = "disabled",
-    },
-    exports = {
-      includes = { "@PREFIX@/include" },
-      libdirs = { "@LIBDIR@" },
-      libs = { "wayland-server", "wayland-client", "wayland-cursor", "wayland-egl" },
-      binaries = { "@PREFIX@/bin" }
-    },
+return recipe.meta {
+    name = "wayland", version = "1.23.1", license = "MIT",
+    homepage = "https://wayland.freedesktop.org/",
+    description = "Modular Wayland umbrella composing atomic wayland-scanner, wayland-client, wayland-server, and wayland-cursor",
+    dependencies = { "wayland-scanner", "wayland-client", "wayland-server", "wayland-cursor" },
 }

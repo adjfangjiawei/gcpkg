@@ -1,8 +1,0 @@
-schema: 1
-port: spirv-cross-suite
-features:
-  hlsl: { default: true, description: Include HLSL backend, requires: ["spirv-cross-hlsl"] }
-  msl: { default: true, description: Include Metal backend, requires: ["spirv-cross-msl"] }
-  cpp: { default: false, description: Include C++ backend, requires: ["spirv-cross-cpp"] }
-  reflect: { default: false, description: Include JSON reflection backend, requires: ["spirv-cross-reflect"] }
-  c-api: { default: false, description: Include C API library, requires: ["spirv-cross-c"] }

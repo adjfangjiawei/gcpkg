@@ -1,4 +1,0 @@
-schema: 1
-port: md4c-suite
-features:
-  html: { default: true, description: Include HTML renderer, requires: ["md4c-html"] }

@@ -7,7 +7,7 @@ local fs = require("gcpkg.fs")
 local cc = require("gcpkg.build.cc")
 
 local function cargo_env(ctx)
-    local rust = assert(ctx.dep("rust-toolchain"),
+    local rust = assert(ctx.dep("rust[standalone]"),
                        "gcpkg: servo-url: missing rust-toolchain dependency")
     local vendor = assert(ctx.dep("rust-crates-vendor"),
                          "gcpkg: servo-url: missing rust-crates-vendor dependency")

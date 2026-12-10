@@ -1,393 +1,64 @@
 schema: 1
 port: opencv
-
 url_template: "https://codeload.github.com/opencv/opencv/tar.gz/refs/tags/{version}"
-# OpenCV core/imgproc/imgcodecs with bundled source-built codec libraries
-# License files are installed under share/doc/opencv.
-options:
-  build_clapack:
-    type: bool
-    default: false
-    define: BUILD_CLAPACK
-    description: "CMake define -DBUILD_CLAPACK"
-  build_docs:
-    type: bool
-    default: false
-    define: BUILD_DOCS
-    description: "Build OpenCV documentation"
-  build_examples:
-    type: bool
-    default: false
-    define: BUILD_EXAMPLES
-    description: "Build OpenCV example programs"
-  build_harfbuzz:
-    type: bool
-    default: false
-    define: BUILD_HARFBUZZ
-    description: "CMake define -DBUILD_HARFBUZZ"
-  build_ipp_iw:
-    type: bool
-    default: false
-    define: BUILD_IPP_IW
-    description: "CMake define -DBUILD_IPP_IW"
-  build_itt:
-    type: bool
-    default: false
-    define: BUILD_ITT
-    description: "CMake define -DBUILD_ITT"
-  build_jasper:
-    type: bool
-    default: false
-    define: BUILD_JASPER
-    description: "CMake define -DBUILD_JASPER"
-  build_java:
-    type: bool
-    default: false
-    define: BUILD_JAVA
-    description: "CMake define -DBUILD_JAVA"
-  build_jpeg:
-    type: bool
-    default: true
-    define: BUILD_JPEG
-    description: "CMake define -DBUILD_JPEG"
-  build_list:
-    type: string
-    default: "core,imgproc,imgcodecs"
-    define: BUILD_LIST
-    description: "Comma-separated list of OpenCV modules to build (e.g. core,imgproc,imgcodecs,videoio,dnn,calib3d,features2d,objdetect,highgui)"
-  build_opencv_apps:
-    type: bool
-    default: false
-    define: BUILD_opencv_apps
-    description: "Build OpenCV CLI apps"
-  build_opencv_python3:
-    type: bool
-    default: false
-    define: BUILD_opencv_python3
-    description: "CMake define -DBUILD_opencv_python3"
-  build_openjpeg:
-    type: bool
-    default: false
-    define: BUILD_OPENJPEG
-    description: "CMake define -DBUILD_OPENJPEG"
-  build_package:
-    type: bool
-    default: false
-    define: BUILD_PACKAGE
-    description: "CMake define -DBUILD_PACKAGE"
-  build_perf_tests:
-    type: bool
-    default: false
-    define: BUILD_PERF_TESTS
-    description: "Build OpenCV performance tests"
-  build_png:
-    type: bool
-    default: true
-    define: BUILD_PNG
-    description: "CMake define -DBUILD_PNG"
-  build_tbb:
-    type: bool
-    default: false
-    define: BUILD_TBB
-    description: "CMake define -DBUILD_TBB"
-  build_testing:
-    type: bool
-    default: false
-    define: BUILD_TESTING
-    description: "CMake define -DBUILD_TESTING"
-  build_tests:
-    type: bool
-    default: false
-    define: BUILD_TESTS
-    description: "Build OpenCV accuracy tests"
-  build_tiff:
-    type: bool
-    default: false
-    define: BUILD_TIFF
-    description: "CMake define -DBUILD_TIFF"
-  build_webp:
-    type: bool
-    default: false
-    define: BUILD_WEBP
-    description: "CMake define -DBUILD_WEBP"
-  build_zlib:
-    type: bool
-    default: true
-    define: BUILD_ZLIB
-    description: "CMake define -DBUILD_ZLIB"
-  opencv_force_3rdparty_build:
-    type: bool
-    default: true
-    define: OPENCV_FORCE_3RDPARTY_BUILD
-    description: "CMake define -DOPENCV_FORCE_3RDPARTY_BUILD"
-  opencv_generate_pkgconfig:
-    type: bool
-    default: true
-    define: OPENCV_GENERATE_PKGCONFIG
-    description: "Generate opencv4.pc pkg-config file"
-  with_1394:
-    type: bool
-    default: false
-    define: WITH_1394
-    description: "CMake define -DWITH_1394"
-  with_avif:
-    type: bool
-    default: false
-    define: WITH_AVIF
-    description: "CMake define -DWITH_AVIF"
-  with_cann:
-    type: bool
-    default: false
-    define: WITH_CANN
-    description: "CMake define -DWITH_CANN"
-  with_cpufeatures:
-    type: bool
-    default: false
-    define: WITH_CPUFEATURES
-    description: "CMake define -DWITH_CPUFEATURES"
-  with_cuda:
-    type: bool
-    default: false
-    define: WITH_CUDA
-    description: "Include NVIDIA CUDA GPU acceleration"
-  with_directml:
-    type: bool
-    default: false
-    define: WITH_DIRECTML
-    description: "CMake define -DWITH_DIRECTML"
-  with_directx:
-    type: bool
-    default: false
-    define: WITH_DIRECTX
-    description: "CMake define -DWITH_DIRECTX"
-  with_eigen:
-    type: bool
-    default: false
-    define: WITH_EIGEN
-    description: "Include Eigen matrix acceleration"
-  with_ffmpeg:
-    type: bool
-    default: false
-    define: WITH_FFMPEG
-    description: "Include FFmpeg video I/O support"
-  with_flatbuffers:
-    type: bool
-    default: false
-    define: WITH_FLATBUFFERS
-    description: "CMake define -DWITH_FLATBUFFERS"
-  with_gdal:
-    type: bool
-    default: false
-    define: WITH_GDAL
-    description: "CMake define -DWITH_GDAL"
-  with_gdcm:
-    type: bool
-    default: false
-    define: WITH_GDCM
-    description: "CMake define -DWITH_GDCM"
-  with_gstreamer:
-    type: bool
-    default: false
-    define: WITH_GSTREAMER
-    description: "Include GStreamer video I/O support"
-  with_gtk:
-    type: bool
-    default: false
-    define: WITH_GTK
-    description: "Include GTK GUI backend for highgui"
-  with_hpx:
-    type: bool
-    default: false
-    define: WITH_HPX
-    description: "CMake define -DWITH_HPX"
-  with_imgcodec_gif:
-    type: bool
-    default: false
-    define: WITH_IMGCODEC_GIF
-    description: "CMake define -DWITH_IMGCODEC_GIF"
-  with_imgcodec_hdr:
-    type: bool
-    default: false
-    define: WITH_IMGCODEC_HDR
-    description: "CMake define -DWITH_IMGCODEC_HDR"
-  with_imgcodec_pfm:
-    type: bool
-    default: false
-    define: WITH_IMGCODEC_PFM
-    description: "CMake define -DWITH_IMGCODEC_PFM"
-  with_imgcodec_pxm:
-    type: bool
-    default: false
-    define: WITH_IMGCODEC_PXM
-    description: "CMake define -DWITH_IMGCODEC_PXM"
-  with_imgcodec_sunraster:
-    type: bool
-    default: false
-    define: WITH_IMGCODEC_SUNRASTER
-    description: "CMake define -DWITH_IMGCODEC_SUNRASTER"
-  with_ipp:
-    type: bool
-    default: false
-    define: WITH_IPP
-    description: "Include Intel IPP optimizations"
-  with_itt:
-    type: bool
-    default: false
-    define: WITH_ITT
-    description: "Include Intel ITT instrumentation"
-  with_jasper:
-    type: bool
-    default: false
-    define: WITH_JASPER
-    description: "CMake define -DWITH_JASPER"
-  with_jpeg:
-    type: bool
-    default: true
-    define: WITH_JPEG
-    description: "Include JPEG image codec support"
-  with_jpegxl:
-    type: bool
-    default: false
-    define: WITH_JPEGXL
-    description: "CMake define -DWITH_JPEGXL"
-  with_lapack:
-    type: bool
-    default: false
-    define: WITH_LAPACK
-    description: "CMake define -DWITH_LAPACK"
-  with_mfx:
-    type: bool
-    default: false
-    define: WITH_MFX
-    description: "CMake define -DWITH_MFX"
-  with_obsensor:
-    type: bool
-    default: false
-    define: WITH_OBSENSOR
-    description: "CMake define -DWITH_OBSENSOR"
-  with_opencl:
-    type: bool
-    default: false
-    define: WITH_OPENCL
-    description: "Include OpenCL runtime support"
-  with_opencl_svm:
-    type: bool
-    default: false
-    define: WITH_OPENCL_SVM
-    description: "CMake define -DWITH_OPENCL_SVM"
-  with_openclamdblas:
-    type: bool
-    default: false
-    define: WITH_OPENCLAMDBLAS
-    description: "CMake define -DWITH_OPENCLAMDBLAS"
-  with_openclamdfft:
-    type: bool
-    default: false
-    define: WITH_OPENCLAMDFFT
-    description: "CMake define -DWITH_OPENCLAMDFFT"
-  with_openexr:
-    type: bool
-    default: false
-    define: WITH_OPENEXR
-    description: "Include OpenEXR HDR image support"
-  with_opengl:
-    type: bool
-    default: false
-    define: WITH_OPENGL
-    description: "CMake define -DWITH_OPENGL"
-  with_openjpeg:
-    type: bool
-    default: false
-    define: WITH_OPENJPEG
-    description: "CMake define -DWITH_OPENJPEG"
-  with_openmp:
-    type: bool
-    default: false
-    define: WITH_OPENMP
-    description: "Include OpenMP parallel backend"
-  with_openvino:
-    type: bool
-    default: false
-    define: WITH_OPENVINO
-    description: "CMake define -DWITH_OPENVINO"
-  with_png:
-    type: bool
-    default: true
-    define: WITH_PNG
-    description: "Include PNG image codec support"
-  with_protobuf:
-    type: bool
-    default: false
-    define: WITH_PROTOBUF
-    description: "Include Protobuf for OpenCV DNN"
-  with_qt:
-    type: bool
-    default: false
-    define: WITH_QT
-    description: "Include Qt GUI backend for highgui"
-  with_tbb:
-    type: bool
-    default: false
-    define: WITH_TBB
-    description: "Include Intel oneTBB parallel backend"
-  with_tiff:
-    type: bool
-    default: false
-    define: WITH_TIFF
-    description: "Include TIFF image codec support"
-  with_v4l:
-    type: bool
-    default: false
-    define: WITH_V4L
-    description: "Include Video4Linux video capture support"
-  with_va:
-    type: bool
-    default: false
-    define: WITH_VA
-    description: "CMake define -DWITH_VA"
-  with_va_intel:
-    type: bool
-    default: false
-    define: WITH_VA_INTEL
-    description: "CMake define -DWITH_VA_INTEL"
-  with_vtk:
-    type: bool
-    default: false
-    define: WITH_VTK
-    description: "CMake define -DWITH_VTK"
-  with_vulkan:
-    type: bool
-    default: false
-    define: WITH_VULKAN
-    description: "Include Vulkan DNN backend"
-  with_wayland:
-    type: bool
-    default: false
-    define: WITH_WAYLAND
-    description: "CMake define -DWITH_WAYLAND"
-  with_webp:
-    type: bool
-    default: false
-    define: WITH_WEBP
-    description: "Include WebP image codec support"
-  with_zlib_ng:
-    type: bool
-    default: false
-    define: WITH_ZLIB_NG
-    description: "CMake define -DWITH_ZLIB_NG"
-
 features:
-  no-tests:
+  flann:
     default: false
-    description: Skip the upstream test suite
-    args: ["-DBUILD_TESTING=OFF"]
-  static:
+    description: "Include atomic opencv-flann"
+    requires: ["opencv-flann"]
+  imgproc:
     default: true
-    description: Build static libraries
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
-  shared:
+    description: "Include atomic opencv-imgproc"
+    requires: ["opencv-imgproc"]
+  ml:
     default: false
-    description: Build shared libraries
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: "Include atomic opencv-ml"
+    requires: ["opencv-ml"]
+  photo:
+    default: false
+    description: "Include atomic opencv-photo"
+    requires: ["opencv-photo"]
+  imgcodecs:
+    default: true
+    description: "Include atomic opencv-imgcodecs"
+    requires: ["opencv-imgcodecs"]
+  videoio:
+    default: false
+    description: "Include atomic opencv-videoio"
+    requires: ["opencv-videoio"]
+  highgui:
+    default: false
+    description: "Include atomic opencv-highgui"
+    requires: ["opencv-highgui"]
+  features2d:
+    default: false
+    description: "Include atomic opencv-features2d"
+    requires: ["opencv-features2d"]
+  calib3d:
+    default: false
+    description: "Include atomic opencv-calib3d"
+    requires: ["opencv-calib3d"]
+  video:
+    default: false
+    description: "Include atomic opencv-video"
+    requires: ["opencv-video"]
+  objdetect:
+    default: false
+    description: "Include atomic opencv-objdetect"
+    requires: ["opencv-objdetect"]
+  dnn:
+    default: false
+    description: "Include atomic opencv-dnn"
+    requires: ["opencv-dnn"]
+  stitching:
+    default: false
+    description: "Include atomic opencv-stitching"
+    requires: ["opencv-stitching"]
+  gapi:
+    default: false
+    description: "Include atomic opencv-gapi"
+    requires: ["opencv-gapi"]
+  ts:
+    default: false
+    description: "Include atomic opencv-ts"
+    requires: ["opencv-ts"]

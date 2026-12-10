@@ -29,7 +29,7 @@ local function build(ctx)
     if on["tests"] or on["sanity"] then
         assert(on["vendor"],
                "gcpkg: rust-crates-vendor: offline checks need the vendor feature")
-        local m = assert(ctx.dep("rust-toolchain"),
+        local m = assert(ctx.dep("rust[standalone]"),
                          "gcpkg: rust-crates-vendor: missing rust-toolchain dependency")
         local rustPrefix = assert(m.prefix,
                                   "gcpkg: rust-crates-vendor: rust-toolchain has no prefix")

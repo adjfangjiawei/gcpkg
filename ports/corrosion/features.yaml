@@ -19,7 +19,7 @@ features:
   generator:
     default: true
     description: Build and install corrosion-generator from source with cargo --offline --locked
-    requires: ["rust-toolchain", "rust-crates-vendor"]
+    requires: ["rust[standalone]", "rust-crates-vendor"]
     args: []
   no-generator:
     default: false
@@ -56,7 +56,7 @@ features:
   tests:
     default: true
     description: Run cargo test --offline --locked on the generator and build a real CMake corrosion_import_crate consumer
-    requires: ["rust-toolchain", "rust-crates-vendor"]
+    requires: ["rust[standalone]", "rust-crates-vendor"]
     args: []
   no-tests:
     default: false
@@ -66,7 +66,7 @@ features:
   examples:
     default: true
     description: Build a real C++ consumer linked to a Rust staticlib imported by corrosion
-    requires: ["rust-toolchain", "rust-crates-vendor"]
+    requires: ["rust[standalone]", "rust-crates-vendor"]
     args: []
   no-examples:
     default: false
@@ -76,7 +76,7 @@ features:
   sanity:
     default: true
     description: Run the C++/Rust CMake consumer and assert its output
-    requires: ["rust-toolchain", "rust-crates-vendor"]
+    requires: ["rust[standalone]", "rust-crates-vendor"]
     args: []
   no-sanity:
     default: false

@@ -11,7 +11,7 @@ return recipe.cargo {
         url = "https://codeload.github.com/XAMPPRocky/tokei/tar.gz/refs/tags/v12.1.2",
         strip = 1,
     },
-    dependencies = { "rust-toolchain" },
+    dependencies = { "rust[standalone]" },
     cargo = { args = {} },
     exports = {
         libdirs = { "@LIBDIR@" },

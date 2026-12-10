@@ -1,27 +1,5 @@
 schema: 1
 port: libnl
-
 url_template: "https://github.com/thom311/libnl/releases/download/libnl{version_underscore}/libnl-{version}.tar.gz"
-# ONE feature description per library. Enabled features inject
-# build arguments without editing build.lua.
-options:
-  cli:
-    type: bool
-    default: false
-    enable: "cli"
-    description: "Configure switch --enable-cli / --disable-cli"
-
 features:
-  no-tests:
-    default: false
-    description: Skip the upstream test suite
-  static:
-    default: true
-    description: Build static libraries
-    args: ["--disable-shared"]
-    conflicts: ["shared"]
-  shared:
-    default: false
-    description: Build shared libraries
-    args: ["--enable-shared"]
-    conflicts: ["static"]
+  full: { default: true, description: "Include all atomic components of libnl-suite" }

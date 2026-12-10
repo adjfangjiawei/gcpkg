@@ -1,4 +1,0 @@
-schema: 1
-port: elfutils-suite
-features:
-  full: { default: true, description: "Include all atomic components of elfutils-suite" }

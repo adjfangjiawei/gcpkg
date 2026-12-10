@@ -1,22 +1,8 @@
--- SPIRV-Cross 1.4.304 -- gcpkg port definition.
+-- spirv-cross vulkan-sdk-1.3.296.0 -- umbrella composing all 7 atomic SPIRV-Cross libraries.
 local recipe = require("gcpkg.recipe")
-
-return recipe.cmake {
-    name = "spirv-cross",
-    version = "1.4.304",
-    license = "Apache-2.0",
+return recipe.meta {
+    name = "spirv-cross", version = "vulkan-sdk-1.3.296.0", license = "Apache-2.0",
     homepage = "https://github.com/KhronosGroup/SPIRV-Cross",
-    description = "Tool and library for parsing and converting SPIR-V to other shader languages",
-    source = {
-        url = "https://codeload.github.com/KhronosGroup/SPIRV-Cross/tar.gz/refs/tags/vulkan-sdk-1.4.304.0",
-        strip = 1,
-    },
-    dependencies = {},
-    cmake = { defines = {} },
-    exports = {
-        includes = { "@PREFIX@/include", "@PREFIX@/include/spirv_cross" },
-        libdirs = { "@LIBDIR@" },
-        libs = { "spirv-cross-c", "spirv-cross-glsl", "spirv-cross-hlsl", "spirv-cross-msl", "spirv-cross-core" },
-        binaries = { "@PREFIX@/bin" },
-    },
+    description = "Modular SPIRV-Cross umbrella composing atomic core, glsl, hlsl, msl, cpp, reflect, and c API libraries",
+    dependencies = { "spirv-cross-core", "spirv-cross-glsl" },
 }

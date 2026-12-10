@@ -8,7 +8,7 @@ local util = require("gcpkg.util")
 local cmake = require("gcpkg.build.cmake")
 
 local function cargo_env(ctx)
-    local rust = assert(ctx.dep("rust-toolchain"),
+    local rust = assert(ctx.dep("rust[standalone]"),
                        "gcpkg: corrosion: missing rust-toolchain dependency")
     local vendor = assert(ctx.dep("rust-crates-vendor"),
                          "gcpkg: corrosion: missing rust-crates-vendor dependency")

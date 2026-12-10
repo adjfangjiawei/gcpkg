@@ -1,41 +1,8 @@
 schema: 1
 port: openexr
 url_template: "https://codeload.github.com/AcademySoftwareFoundation/openexr/tar.gz/refs/tags/v{version}"
-
-options:
-  build_testing:
-    type: bool
-    default: false
-    define: BUILD_TESTING
-    description: "Build OpenEXR test suite"
-  openexr_build_tools:
-    type: bool
-    default: false
-    define: OPENEXR_BUILD_TOOLS
-    description: "Build exrheader/exrinfo/exrmaketiled CLI tools"
-  openexr_build_examples:
-    type: bool
-    default: false
-    define: OPENEXR_BUILD_EXAMPLES
-    description: "Build OpenEXR example programs"
-  openexr_enable_threading:
-    type: bool
-    default: true
-    define: OPENEXR_ENABLE_THREADING
-    description: "Enable IlmThread multithreading"
-
 features:
-  no-tests:
+  full:
     default: false
-    description: Skip tests
-    args: ["-DBUILD_TESTING=OFF"]
-  static:
-    default: true
-    description: Build static OpenEXR libraries
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
-  shared:
-    default: false
-    description: Build shared OpenEXR libraries
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Include full C++ OpenEXR + OpenEXRUtil APIs
+    requires: ["openexr"]

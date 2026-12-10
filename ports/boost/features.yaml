@@ -1,129 +1,48 @@
 schema: 1
 port: boost
-
 url_template: "https://archives.boost.io/release/{version}/source/boost_{version_underscore}.tar.gz"
-# Boost 1.81.0 superproject, source-built with upstream B2.  The old
-# header-only port with a hand-written BoostConfig.cmake is replaced by the
-# real b2 install: compiled Boost.Container, Boost.Filesystem, Boost.Json,
-# Boost.Regex, Boost.System, Boost.Atomic and Boost.URL libraries, plus the
-# official BoostConfig.cmake and per-component CONFIG packages.
-options:
-  libraries:
-    type: string
-    default: "container,filesystem,json,regex,system,url"
-    description: Comma-separated Boost compiled libraries to build via b2 --with-<lib> (or 'all')
-  cxxstd:
-    type: enum
-    default: "17"
-    values: ["11", "14", "17", "20", "23"]
-    description: C++ standard passed to Boost.Build (cxxstd=...)
-  threading:
-    type: enum
-    default: "multi"
-    values: ["multi", "single"]
-    description: Boost threading model (threading=multi|single)
-  icu:
-    type: bool
-    default: false
-    on_args: ["--with-icu"]
-    off_args: ["--disable-icu"]
-    requires: ["icu4c"]
-    description: Enable ICU Unicode support in Boost.Regex/Boost.Locale
-  layout:
-    type: enum
-    default: "system"
-    values: ["system", "tagged", "versioned"]
-    flag: "--layout={value}"
-    description: Boost library naming layout
-
 features:
-  headers:
-    default: true
-    description: Install the complete upstream boost/ header tree
-    args: []
-  no-headers:
+  unordered:
     default: false
-    description: Opt out of the header tree
-    args: []
-    conflicts: ["headers"]
-  container:
-    default: true
-    description: Build and install libboost_container.a with upstream B2
-    args: []
-  no-container:
+    description: Include Boost.Unordered (flat_map, flat_set)
+    requires: ["boost-unordered"]
+  uuid:
     default: false
-    description: Opt out of Boost.Container
-    args: []
-    conflicts: ["container"]
-  filesystem:
-    default: true
-    description: Build and install libboost_filesystem.a with upstream B2
-    args: []
-  no-filesystem:
+    description: Include Boost.UUID
+    requires: ["boost-uuid"]
+  asio:
     default: false
-    description: Opt out of Boost.Filesystem
-    args: []
-    conflicts: ["filesystem"]
+    description: Include Boost.Asio networking
+    requires: ["boost-asio"]
+  beast:
+    default: false
+    description: Include Boost.Beast HTTP/WebSocket
+    requires: ["boost-beast"]
   json:
-    default: true
-    description: Build and install libboost_json.a with upstream B2
-    args: []
-  no-json:
     default: false
-    description: Opt out of Boost.Json
-    args: []
-    conflicts: ["json"]
-  regex:
-    default: true
-    description: Build and install libboost_regex.a with upstream B2, ICU disabled
-    args: []
-  no-regex:
-    default: false
-    description: Opt out of Boost.Regex
-    args: []
-    conflicts: ["regex"]
-  system:
-    default: true
-    description: Build and install libboost_system.a with upstream B2
-    args: []
-  no-system:
-    default: false
-    description: Opt out of Boost.System
-    args: []
-    conflicts: ["system"]
+    description: Include Boost.JSON
+    requires: ["boost-json"]
   url:
-    default: true
-    description: Build and install libboost_url.a and official boost_url CONFIG with upstream B2
-    args: []
-  no-url:
     default: false
-    description: Opt out of Boost.URL
-    args: []
-    conflicts: ["url"]
-  cmake-package:
-    default: true
-    description: Use the official b2-generated BoostConfig.cmake (no local hand-written CONFIG)
-    args: []
-  no-cmake-package:
+    description: Include Boost.URL
+    requires: ["boost-url"]
+  container:
     default: false
-    description: Opt out of the official CMake package
-    args: []
-    conflicts: ["cmake-package"]
-  sanity:
-    default: true
-    description: Compile and run a real official Boost CONFIG consumer and direct sanity TU
-    args: []
-  no-sanity:
+    description: Include Boost.Container
+    requires: ["boost-container"]
+  optional:
     default: false
-    description: Opt out of the CMake consumer and sanity checks
-    args: []
-    conflicts: ["sanity"]
-  license:
-    default: true
-    description: Install LICENSE_1_0.txt
-    args: []
-  no-license:
+    description: Include Boost.Optional
+    requires: ["boost-optional"]
+  algorithm:
     default: false
-    description: Opt out of the license file
-    args: []
-    conflicts: ["license"]
+    description: Include Boost.Algorithm + Boost.Range
+    requires: ["boost-algorithm"]
+  lexical-cast:
+    default: false
+    description: Include Boost.LexicalCast
+    requires: ["boost-lexical-cast"]
+  date-time:
+    default: false
+    description: Include Boost.DateTime + Boost.Chrono
+    requires: ["boost-date-time", "boost-chrono"]

@@ -21,7 +21,7 @@ features:
   library:
     default: true
     description: Build and install libservo_url.so from Cargo with --offline --locked
-    requires: ["rust-toolchain", "rust-crates-vendor"]
+    requires: ["rust[standalone]", "rust-crates-vendor"]
     args: []
   no-library:
     default: false
@@ -58,7 +58,7 @@ features:
   tests:
     default: true
     description: Run cargo test --offline --locked on the servo-url cdylib
-    requires: ["rust-toolchain", "rust-crates-vendor"]
+    requires: ["rust[standalone]", "rust-crates-vendor"]
     args: []
   no-tests:
     default: false

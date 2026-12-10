@@ -11,7 +11,7 @@ return recipe.cargo {
         url = "https://codeload.github.com/ajeetdsouza/zoxide/tar.gz/refs/tags/v0.9.7",
         strip = 1,
     },
-    dependencies = { "rust-toolchain" },
+    dependencies = { "rust[standalone]" },
     cargo = { args = {} },
     exports = {
         libdirs = { "@LIBDIR@" },

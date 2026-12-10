@@ -11,7 +11,7 @@ return recipe.cargo {
         url = "https://codeload.github.com/tamasfe/taplo/tar.gz/refs/tags/0.9.3",
         strip = 1,
     },
-    dependencies = { "rust-toolchain" },
+    dependencies = { "rust[standalone]" },
     cargo = { args = {} },
     exports = {
         libdirs = { "@LIBDIR@" },

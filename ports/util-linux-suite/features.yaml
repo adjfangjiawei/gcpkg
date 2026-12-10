@@ -1,4 +1,0 @@
-schema: 1
-port: util-linux-suite
-features:
-  full: { default: true, description: "Include all atomic components of util-linux-suite" }

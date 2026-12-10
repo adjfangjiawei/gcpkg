@@ -1,4 +1,0 @@
-schema: 1
-port: onetbb-suite
-features:
-  full: { default: true, description: "Include all atomic components of onetbb-suite" }

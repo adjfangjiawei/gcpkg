@@ -11,7 +11,7 @@ return recipe.cargo {
         url = "https://codeload.github.com/BurntSushi/ripgrep/tar.gz/refs/tags/14.1.1",
         strip = 1,
     },
-    dependencies = { "rust-toolchain" },
+    dependencies = { "rust[standalone]" },
     cargo = { args = {} },
     exports = {
         libdirs = { "@LIBDIR@" },

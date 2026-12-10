@@ -25,9 +25,9 @@ echo "R20_FLAGS_GUARD_OK"
 
 grep -F 'GCPKG_PKG_CONFIG_INCLUDE_PREFIXES' "$R20" >/dev/null
 grep -F 'ctx.env.PKG_CONFIG = wrapper' "$R20" >/dev/null
-grep -F '"--cc=" .. ctx.compiler.wrapper_cc' "$ROOT/ports/ffmpeg/build.lua" >/dev/null
-grep -F '"--cxx=" .. ctx.compiler.wrapper_cxx' "$ROOT/ports/ffmpeg/build.lua" >/dev/null
-grep -F '"--pkg-config=" .. ctx.env.PKG_CONFIG' "$ROOT/ports/ffmpeg/build.lua" >/dev/null
+grep -F '"--cc=" .. ctx.compiler.wrapper_cc' "$ROOT/ports/ffmpeg-avutil/build.lua" >/dev/null
+grep -F '"--cxx=" .. ctx.compiler.wrapper_cxx' "$ROOT/ports/ffmpeg-avutil/build.lua" >/dev/null
+grep -F '"--pkg-config=" .. ctx.env.PKG_CONFIG' "$ROOT/ports/ffmpeg-avutil/build.lua" >/dev/null
 
 grep -F 'include_flags = false, direct_keys = directKeys' "$PORT" >/dev/null
 grep -F 'local directLibdirs, pkgdirs, bins = {}, {}, {}' "$PORT" >/dev/null
@@ -40,7 +40,7 @@ grep -F 'ctx.dependencies or {}' "$ROOT/lua/gcpkg/recipe.lua" >/dev/null
 grep -F 'function M.direct_path_list' "$R20" >/dev/null
 grep -F 'function M.dep_include_flags' "$R20" >/dev/null
 grep -F 'CMAKE_REQUIRED_INCLUDES' "$ROOT/ports/sdl3/build.lua" >/dev/null
-if grep -F 'configure-cache' "$ROOT/ports/ffmpeg/build.lua" >/dev/null; then
+if grep -F 'configure-cache' "$ROOT/ports/ffmpeg-avutil/build.lua" >/dev/null; then
     echo "configure cache must not be used as a performance fix" >&2
     exit 1
 fi

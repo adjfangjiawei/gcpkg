@@ -7,5 +7,5 @@ return recipe.meta {
     license = "Apache-2.0 OR MIT",
     homepage = "https://www.rust-lang.org",
     description = "Self-contained Rust development suite (rust-toolchain + optional CLI tools)",
-    dependencies = { "rust-toolchain" },
+    dependencies = { "rust[standalone]" },
 }

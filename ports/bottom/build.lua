@@ -11,7 +11,7 @@ return recipe.cargo {
         url = "https://codeload.github.com/ClementTsang/bottom/tar.gz/refs/tags/0.10.2",
         strip = 1,
     },
-    dependencies = { "rust-toolchain" },
+    dependencies = { "rust[standalone]" },
     cargo = { args = {} },
     exports = { binaries = { "@PREFIX@/bin" } },
 }

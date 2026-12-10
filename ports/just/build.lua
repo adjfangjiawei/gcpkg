@@ -11,7 +11,7 @@ return recipe.cargo {
         url = "https://codeload.github.com/casey/just/tar.gz/refs/tags/1.39.0",
         strip = 1,
     },
-    dependencies = { "rust-toolchain" },
+    dependencies = { "rust[standalone]" },
     cargo = { args = {} },
     exports = {
         libdirs = { "@LIBDIR@" },

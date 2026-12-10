@@ -1,25 +1,8 @@
--- Netlink protocol library suite
--- gcpkg port definition.
+-- libnl 3.11.0 -- umbrella composing atomic libnl-suite libraries.
 local recipe = require("gcpkg.recipe")
-
-return recipe.autotools {
-    name = "libnl",
-    version = "3.11.0",
-    description = "Netlink protocol library suite",
-    license = "LGPL-2.1",
+return recipe.meta {
+    name = "libnl", version = "3.11.0", license = "LGPL-2.1-only",
     homepage = "https://github.com/thom311/libnl",
-    source = {
-        url = "https://github.com/thom311/libnl/releases/download/libnl3_11_0/libnl-3.11.0.tar.gz",
-        sha256 = "2a56e1edefa3e68a7c00879496736fdbf62fc94ed3232c0baba127ecfa76874d",
-        strip = 1,
-    },
-    dependencies = {},
-    autotools = {
-        args = {},
-    },
-    exports = {
-      includes = { "@PREFIX@/include/libnl3", "@PREFIX@/include" },
-      libdirs = { "@LIBDIR@" },
-      libs = { "nl-3", "nl-genl-3", "nl-route-3" }
-    },
+    description = "Modular libnl umbrella composing atomic libnl-core, libnl-genl, and libnl-route",
+    dependencies = { "libnl-core", "libnl-genl", "libnl-route" },
 }

@@ -1,26 +1,8 @@
--- libuuid / libblkid / libmount / libsmartcols / libfdisk
--- gcpkg port definition.
+-- util-linux 2.40.2 -- umbrella composing atomic util-linux-suite libraries.
 local recipe = require("gcpkg.recipe")
-
-return recipe.meson {
-    name = "util-linux",
-    version = "2.41",
-    description = "libuuid / libblkid / libmount / libsmartcols / libfdisk",
-    license = "LGPL-2.1/BSD/GPL",
+return recipe.meta {
+    name = "util-linux", version = "2.40.2", license = "BSD-3-Clause",
     homepage = "https://github.com/util-linux/util-linux",
-    source = {
-        url = "https://mirrors.edge.kernel.org/pub/linux/utils/util-linux/v2.41/util-linux-2.41.tar.xz",
-        sha256 = "81ee93b3cfdfeb7d7c4090cedeba1d7bbce9141fd0b501b686b3fe475ddca4c6",
-        strip = 1,
-    },
-    dependencies = {},
-    meson = {
-        options = {},
-        auto_features = "disabled",
-    },
-    exports = {
-      includes = { "@PREFIX@/include" },
-      libdirs = { "@LIBDIR@" },
-      libs = { "uuid", "blkid", "mount", "smartcols", "fdisk" }
-    },
+    description = "Modular util-linux umbrella composing atomic libuuid, libblkid, libmount, libsmartcols, and libfdisk",
+    dependencies = { "libuuid", "libblkid", "libmount", "libsmartcols", "libfdisk" },
 }

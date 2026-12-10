@@ -301,7 +301,7 @@ return recipe.cmake {
                 local rustpfx = "rust-toolchain-"
                 for _, m in ipairs(ctx.all_dependencies or {}) do
                     local k = m.key or ""
-                    if m.name == "rust-toolchain" or k:sub(1, #rustpfx) == rustpfx then
+                    if m.name == "rust[standalone]" or k:sub(1, #rustpfx) == rustpfx then
                         rustver = m.version or k:match("^rust%-toolchain%-(.+)$")
                     end
                 end

@@ -1,57 +1,5 @@
 schema: 1
 port: protobuf
 url_template: "https://github.com/protocolbuffers/protobuf/releases/download/v{version}/protobuf-{version}.tar.gz"
-
-options:
-  protobuf_build_tests:
-    type: bool
-    default: false
-    define: protobuf_BUILD_TESTS
-    description: "Build Protocol Buffers unit tests"
-  protobuf_build_examples:
-    type: bool
-    default: false
-    define: protobuf_BUILD_EXAMPLES
-    description: "Build Protocol Buffers examples"
-  protobuf_build_protoc_binaries:
-    type: bool
-    default: true
-    define: protobuf_BUILD_PROTOC_BINARIES
-    description: "Build libprotoc and protoc compiler executable"
-  protobuf_build_libprotoc:
-    type: bool
-    default: true
-    define: protobuf_BUILD_LIBPROTOC
-    description: "Build libprotoc library"
-  protobuf_with_zlib:
-    type: bool
-    default: true
-    define: protobuf_WITH_ZLIB
-    description: "Enable gzip_stream compression via zlib"
-  protobuf_absl_provider:
-    type: enum
-    default: "package"
-    values: ["package", "module"]
-    define: protobuf_ABSL_PROVIDER
-    description: "How Protobuf locates Abseil (package = gcpkg abseil port)"
-  protobuf_disable_rtti:
-    type: bool
-    default: false
-    define: protobuf_DISABLE_RTTI
-    description: "Remove runtime type information (RTTI)"
-
 features:
-  no-tests:
-    default: false
-    description: Skip protobuf tests
-    args: ["-Dprotobuf_BUILD_TESTS=OFF"]
-  static:
-    default: true
-    description: Build static libprotobuf.a
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
-  shared:
-    default: false
-    description: Build shared libprotobuf.so
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+  full: { default: true, description: "Include all atomic components of protobuf-suite" }

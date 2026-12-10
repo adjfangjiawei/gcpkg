@@ -7,5 +7,5 @@ return recipe.meta {
     license = "BSD-3-Clause",
     homepage = "https://cmake.org",
     description = "Self-contained CMake + Ninja + pkgconf (+ optional ccache) build toolchain suite",
-    dependencies = { "cmake-tool", "ninja", "pkgconf" },
+    dependencies = { "cmake[binary]", "ninja", "pkgconf" },
 }

@@ -11,7 +11,7 @@ return recipe.cargo {
         url = "https://codeload.github.com/eza-community/eza/tar.gz/refs/tags/v0.20.23",
         strip = 1,
     },
-    dependencies = { "rust-toolchain" },
+    dependencies = { "rust[standalone]" },
     cargo = { args = {} },
     exports = {
         libdirs = { "@LIBDIR@" },

@@ -1,35 +1,8 @@
--- onetbb 2022.0.0 -- gcpkg port definition.
--- oneTBB; `python` feature enables the optional Python module.
-
+-- onetbb 2022.0.0 -- umbrella composing atomic onetbb-suite components.
 local recipe = require("gcpkg.recipe")
-
-return recipe.cmake {
-    name = "onetbb",
-    version = "2022.0.0",
-    license = "Apache-2.0",
-    homepage = "https://github.com/oneapi-src/oneTBB",
-    description = "oneAPI Threading Building Blocks",
-    source = {
-        url = "https://codeload.github.com/oneapi-src/oneTBB/tar.gz/refs/tags/v2022.0.0",
-        sha256 = "e8e89c9c345415b17b30a2db3095ba9d47647611662073f7fbf54ad48b7f3c2a",
-        strip = 1,
-    },
-    dependencies = {},
-    cmake = {
-        defines = {},
-        args = {},
-    },
-    exports = {
-      includes = {
-        "@PREFIX@/include",
-      },
-      libdirs = {
-        "@LIBDIR@",
-      },
-      libs = {
-        "tbb",
-        "tbbmalloc",
-      },
-      binaries = {},
-    },
+return recipe.meta {
+    name = "onetbb", version = "2022.0.0", license = "Apache-2.0",
+    homepage = "https://oneapi-src.github.io/oneTBB/",
+    description = "Modular oneTBB umbrella composing atomic tbb-core and tbb-malloc",
+    dependencies = { "tbb-core", "tbb-malloc" },
 }

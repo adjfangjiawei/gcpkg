@@ -11,7 +11,7 @@ return recipe.cargo {
         url = "https://codeload.github.com/crate-ci/typos/tar.gz/refs/tags/v1.30.0",
         strip = 1,
     },
-    dependencies = { "rust-toolchain" },
+    dependencies = { "rust[standalone]" },
     cargo = { args = {} },
     exports = {
         libdirs = { "@LIBDIR@" },

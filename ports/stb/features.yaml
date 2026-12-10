@@ -1,100 +1,50 @@
 schema: 1
 port: stb
-
 url_template: "https://codeload.github.com/nothings/stb/tar.gz/{version}"
-# stb — single-file public-domain C/C++ libraries.  Upstream has no build system
-# and no option() switches; the real switch surface is tests/Makefile, whose three
-# test programs the port builds and runs.  Every feature below is a gcpkg
-# capability that performs a real action and has an explicit opt-out twin.
-options:
-  vorbis:
-    type: bool
-    default: true
-    description: Install stb_vorbis.c alongside stb headers
-  deprecated:
-    type: bool
-    default: false
-    description: Also install deprecated stb headers
-
+options: {}
 features:
-  headers:
+  image:
     default: true
-    description: "Install every upstream single-file header (*.h: image, image_write, truetype, rect_pack, textedit, ds, perlin, dxt, easy_font, c_lexer, divide, hexwave, connected_components, herringbone, include, leakcheck, tilemap_editor, voxel_render)"
+    description: "Include stb-image component"
+    requires: ["stb-image"]
     args: []
-  no-headers:
-    default: false
-    description: Opt out of the public header install
-    conflicts: ["headers"]
-    args: []
-  vorbis-source:
+  image-write:
     default: true
-    description: "Install stb_vorbis.c (the one stb library shipped as a C source file, meant to be compiled by the consumer)"
+    description: "Include stb-image-write component"
+    requires: ["stb-image-write"]
     args: []
-  no-vorbis-source:
-    default: false
-    description: Opt out of the stb_vorbis.c install
-    conflicts: ["vorbis-source"]
-    args: []
-  deprecated-headers:
+  image-resize:
     default: true
-    description: "Also install the headers upstream keeps in deprecated/ (stb.h, stb_sprintf.h, stb_image_resize.h, stb_image_resize2.h) - its own test programs still include them"
+    description: "Include stb-image-resize component"
+    requires: ["stb-image-resize"]
     args: []
-  no-deprecated-headers:
-    default: false
-    description: Opt out of the deprecated/ headers
-    conflicts: ["deprecated-headers"]
-    args: []
-  tests:
+  truetype:
     default: true
-    description: "Build and RUN upstream's aggregate C test binary (its own tests/Makefile file list), compile the C++ compilation test, and run test_siphash / test_png_paeth / stblib_test / image_write_test -DIWT_TEST"
+    description: "Include stb-truetype component"
+    requires: ["stb-truetype"]
     args: []
-  no-tests:
-    default: false
-    description: Opt out of the upstream test programs
-    conflicts: ["tests"]
-    args: []
-  sanity:
+  rect-pack:
     default: true
-    description: "Compile, link and run a C99 consumer against the INSTALLED headers (encode a PNG in memory and decode it back)"
+    description: "Include stb-rect-pack component"
+    requires: ["stb-rect-pack"]
     args: []
-  no-sanity:
-    default: false
-    description: Opt out of the installed-tree consumer check
-    conflicts: ["sanity"]
-    args: []
-  pkgconfig:
+  sprintf:
     default: true
-    description: "Install lib/pkgconfig/stb.pc"
+    description: "Include stb-sprintf component"
+    requires: ["stb-sprintf"]
     args: []
-  no-pkgconfig:
-    default: false
-    description: Opt out of the pkg-config metadata
-    conflicts: ["pkgconfig"]
-    args: []
-  cmake-package:
+  ds:
     default: true
-    description: "Install a CONFIG package (find_package(stb CONFIG) -> stb::stb, links -lm)"
+    description: "Include stb-ds component"
+    requires: ["stb-ds"]
     args: []
-  no-cmake-package:
-    default: false
-    description: Opt out of the CONFIG package
-    conflicts: ["cmake-package"]
-    args: []
-  docs:
+  perlin:
     default: true
-    description: "Install README.md, Release_Notes.txt and the upstream docs/ folder into share/doc/stb"
+    description: "Include stb-perlin component"
+    requires: ["stb-perlin"]
     args: []
-  no-docs:
-    default: false
-    description: Opt out of the documentation install
-    conflicts: ["docs"]
-    args: []
-  license:
+  vorbis:
     default: true
-    description: "Install the upstream LICENSE into share/doc/stb"
-    args: []
-  no-license:
-    default: false
-    description: Opt out of the license install
-    conflicts: ["license"]
+    description: "Include stb-vorbis component"
+    requires: ["stb-vorbis"]
     args: []

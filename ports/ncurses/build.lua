@@ -1,47 +1,8 @@
--- ncurses 6.5 -- gcpkg port definition.
--- Terminal/terminfo library; readline depends on it.
-
+-- ncurses 6.5 -- umbrella composing atomic ncurses-suite libraries.
 local recipe = require("gcpkg.recipe")
-local fs = require("gcpkg.fs")
-
-return recipe.autotools {
-    name = "ncurses",
-    version = "6.5",
-    license = "MIT-like",
+return recipe.meta {
+    name = "ncurses", version = "6.5", license = "MIT",
     homepage = "https://invisible-island.net/ncurses/",
-    description = "Terminal UI / terminfo library",
-    source = {
-        url = "https://ftp.gnu.org/gnu/ncurses/ncurses-6.5.tar.gz",
-        sha256 = "136d91bc269a9a5785e5f9e980bc76ab57428f604ce3e5a5a90cebc767971cc6",
-        strip = 1,
-    },
-    dependencies = {},
-    autotools = {
-        args = {},
-    },
-    pre_build = function(ctx)
-        if not fs.isfile(ctx.src .. '/configure') then
-            ctx.exec({ 'autoreconf', '-fi' }, { cwd = ctx.src, log = ctx.log })
-        end
-        -- Static libbrotlidec needs libbrotlicommon; pkg-config does not add it.
-        if ctx.name == "fontconfig" then
-            ctx.env.LIBS = "-lbrotlicommon " .. (ctx.env.LIBS or "")
-        end
-    end,
-    exports = {
-      includes = {
-        "@PREFIX@/include",
-      },
-      libdirs = {
-        "@LIBDIR@",
-      },
-      libs = {
-        "ncurses",
-        "tinfo",
-        "panel",
-        "menu",
-        "form",
-      },
-      binaries = {},
-    },
+    description = "Modular ncurses umbrella composing atomic tinfo, ncurses, panel, menu, and form libraries",
+    dependencies = { "ncurses-tinfo", "ncurses-core", "ncurses-panel", "ncurses-menu", "ncurses-form" },
 }

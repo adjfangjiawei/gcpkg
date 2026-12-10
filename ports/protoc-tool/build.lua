@@ -7,7 +7,7 @@ return recipe.cmake {
     homepage = "https://protobuf.dev/",
     description = "Protobuf atomic protoc schema compiler tool",
     source = { url = "https://codeload.github.com/protocolbuffers/protobuf/tar.gz/refs/tags/v29.3", strip = 1 },
-    dependencies = { "protobuf-full", "abseil" },
+    dependencies = { "protobuf", "abseil" },
     cmake = { generator = "Ninja", defines = {} },
     post_install = function(ctx)
         for _, other in ipairs({ "protobuf-lite", "protobuf" }) do

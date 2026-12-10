@@ -11,7 +11,7 @@ return recipe.cargo {
         url = "https://codeload.github.com/rust-lang/rust-bindgen/tar.gz/refs/tags/v0.71.1",
         strip = 1,
     },
-    dependencies = { "rust-toolchain" },
+    dependencies = { "rust[standalone]" },
     cargo = { args = {} },
     exports = {
         libdirs = { "@LIBDIR@" },

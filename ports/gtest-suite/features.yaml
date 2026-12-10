@@ -1,4 +1,0 @@
-schema: 1
-port: gtest-suite
-features:
-  gmock: { default: true, description: Include GoogleMock, requires: ["gmock"] }
