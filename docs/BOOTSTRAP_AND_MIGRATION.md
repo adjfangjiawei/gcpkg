@@ -86,24 +86,44 @@ system_effects = { "/etc/udev/rules.d/99-example.rules" },
 
 也可以在 `build(ctx)` 返回的 `exports` 表中按特性动态覆盖（例如 `rust` 的 `standalone` 特性返回 `scope = "store"`，而 `binary` 特性为 `scope = "system"`）。
 
-### 3.2 查看迁移清单与执行 Store 重定位
+### 3.2 迁移粒度、跨机 SSH 迁移与直接远程安装
+
+`gcpkg` 区分四种常见迁移与部署粒度，覆盖同机重定位、A 机到 B 机 SSH 迁移以及直接以远端 SSH 目录作为 Store 安装：
+
+| 场景 | 命令与关键参数 | 说明 |
+| --- | --- | --- |
+| **查看作用域与策略** | `gcpkg migrate-info [PORT]` | 列出每个已安装包是 `store` 可迁移还是 `system` 需重装 |
+| **同机/离线拷贝重定位** | `gcpkg relocate /old/store /new/store` | 重写 manifest、`.pc`/`.cmake`/`.la`/脚本前缀，并用 `patchelf` 修复 ELF `RPATH`/`RUNPATH` |
+| **全量跨机 SSH 迁移** | `gcpkg migrate /local/store ssh://user@host[:port]/remote/store` | 在本地临时暂存区完成前缀重写与 `patchelf`，通过 `tar \| ssh` 流式推送至 B 机 |
+| **按包/子图细粒度迁移** | `gcpkg migrate /local/store ssh://user@host/remote/store --pkg=qhull-cli [--no-deps]` | 仅迁移指定包及其传递依赖闭包（加 `--no-deps` 则仅迁移指定包本身） |
+| **连同 `gcpkg` 本体一并迁移** | `gcpkg migrate ... --with-gcpkg [--no-ports] [--with-src]` | 同步打包 `bin/gcpkg`、`bin/gcpkg-intercept`、非 glibc 共享库（并写入 `$ORIGIN/../lib/gcpkg` RPATH）、`share/gcpkg/lua/`（以及默认携带的 `ports/`；加 `--no-ports` 仅迁移引擎，加 `--with-src` 附带源码供远程 `clangd` 跳转） |
+| **从远端 SSH 拉回本机** | `gcpkg migrate ssh://user@host/remote/store /local/store` | 通过 `ssh tar \| tar` 拉取并自动重定位为本地路径 |
+| **直接安装到远端 SSH Store** | `gcpkg install foo --store ssh://user@host[:port]/remote/store` | 在本机暂存 Store（默认 `$GCPKG_LOCAL_STAGE_STORE` 或 `$GCPKG_STORE`）完成构建后，自动按远端路径完成重定位并增量推送该包及其依赖至远端 Store |
+
+对于选中集合中包含的 `scope=system` 包（如 `tar[apt]`、宿主机外部 SDK），迁移不会盲目拷贝，而是自动在目标 Store 根目录生成：
+- `REINSTALL_SYSTEM_PORTS.txt`：需在目标机器重装的系统级包清单及其 `system_effects`；
+- `reinstall-system-ports.sh`：可在目标机器直接执行的重装脚本。
 
 ```bash
-# 查看整个 store（或单个 port）的作用域与迁移策略
+# 1. 查看迁移审计报告
 gcpkg migrate-info
-gcpkg migrate-info qhull-cli
+gcpkg migrate-info tar
 
-# 将已拷贝到新路径/新机器的 store 从旧路径重定位到新路径
-# 1) 自动重写 manifest、.pc、.cmake、.la、shebang 脚本中的旧 store 路径
-# 2) 自动调用 store 中（或系统）的 patchelf 重写所有 ELF 的 RPATH/RUNPATH
-# 3) 明确列出所有 scope=system、需要在新机器上重装的包
+# 2. 试运行（仅输出迁移与重装计划，不修改或传输文件）
+gcpkg migrate /srv/storeA ssh://ops@hostB:22/opt/storeB --pkg=qhull-cli --with-gcpkg --dry-run
+
+# 3. 细粒度跨机迁移（仅迁移 qhull-cli 及其依赖 + 可独立运行的 gcpkg 本体，指定私钥）
+gcpkg migrate /srv/storeA ssh://ops@hostB:22/opt/storeB \
+    --pkg=qhull-cli --with-gcpkg --no-ports --ssh-key=~/.ssh/id_ed25519
+
+# 4. 直接把目标 Store 设为另一台机器的 SSH 地址执行安装
+gcpkg install quickjs-cli --store ssh://ops@hostB:22/opt/storeB --ports ./ports
+
+# 5. 同机路径变更或离线硬盘拷贝后的本地重定位
 gcpkg relocate /old/path/gcpkgstore /new/path/gcpkgstore
-
-# 先试运行检查（不修改文件）
-gcpkg relocate /old/path/gcpkgstore /new/path/gcpkgstore --dry-run
 ```
 
-建议提前在 store 内安装 `gcpkg install patchelf`，使重定位过程不依赖宿主机 `patchelf`。
+SSH 认证支持 `ssh-agent`、`--ssh-key=FILE` / `GCPKG_SSH_KEY` 与附加参数 `GCPKG_SSH_OPTS`。建议在 Store 中安装 `gcpkg install patchelf` 与 `gcpkg install tar`，使重定位与流式传输优先使用 Store 管理的工具。
 
 ---
 

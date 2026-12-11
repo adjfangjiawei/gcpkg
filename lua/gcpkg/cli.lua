@@ -323,6 +323,28 @@ local function parse(args)
             o.sha = a:match("^--sha=(.*)$")
         elseif a == "--sha" then
             o.sha = nextval()
+        elseif a:match("^%-%-pkg=") then
+            o.pkgs = o.pkgs or {}
+            for _, tok in ipairs(util.split(a:match("^%-%-pkg=(.*)$"), ",")) do
+                if tok ~= "" then o.pkgs[#o.pkgs + 1] = tok end
+            end
+        elseif a == "--pkg" then
+            o.pkgs = o.pkgs or {}
+            for _, tok in ipairs(util.split(nextval(), ",")) do
+                if tok ~= "" then o.pkgs[#o.pkgs + 1] = tok end
+            end
+        elseif a == "--with-gcpkg" then
+            o.with_gcpkg = true
+        elseif a == "--with-src" then
+            o.with_src = true
+        elseif a == "--no-deps" then
+            o.no_deps = true
+        elseif a == "--no-ports" then
+            o.no_ports = true
+        elseif a:match("^%-%-ssh%-key=") then
+            o.ssh_key = a:match("^%-%-ssh%-key=(.*)$")
+        elseif a == "--ssh-key" then
+            o.ssh_key = nextval()
         elseif a:match("^--message=") then
             o.message = a:match("^--message=(.*)$")
         elseif a == "--message" then
@@ -542,7 +564,26 @@ function M.main(args)
     -- other code can create a state file.  Exactly two roots are writable:
     -- the resolved store and the gcpkg program directory.  NO exceptions.
     -- The resolved store root is reused below so boundary and store agree.
-    local boundaryStore, boundarySource = config.resolve(o.store)
+    local relocateMod = require("gcpkg.relocate")
+    local rawStoreArg = o.store or os.getenv("GCPKG_STORE")
+    local remoteStoreTarget = nil
+    local boundaryStore, boundarySource
+    if rawStoreArg and relocateMod.is_remote(rawStoreArg) then
+        remoteStoreTarget = relocateMod.parse_target(rawStoreArg)
+        local localStage = os.getenv("GCPKG_LOCAL_STAGE_STORE")
+        if localStage and localStage ~= "" then
+            boundaryStore, boundarySource = util.abs(localStage), "GCPKG_LOCAL_STAGE_STORE"
+        else
+            local cfgLocal = config.store()
+            if cfgLocal and not relocateMod.is_remote(cfgLocal) then
+                boundaryStore, boundarySource = util.abs(cfgLocal), "local-stage(config)"
+            else
+                boundaryStore, boundarySource = util.abs(util.join(fs.cwd(), ".gcpkg", "remote-stage")), "local-stage(cwd)"
+            end
+        end
+    else
+        boundaryStore, boundarySource = config.resolve(o.store)
+    end
     paths.configure(boundaryStore)
     -- --triplet selects the active triplet for this process.  Per-triplet
     -- settings live in config.yaml `triplets:` and triplets/<name>.yaml.
@@ -892,6 +933,25 @@ function M.main(args)
         if m.key then
             log.info("manifest: " .. storeMod.manifest_path(st, m.key))
         end
+        if remoteStoreTarget and m.key then
+            log.step("deploying " .. m.key .. " (+ deps) to remote SSH store " .. remoteStoreTarget.raw)
+            local rep = relocateMod.migrate(st.root, remoteStoreTarget.raw, {
+                pkgs = { m.key },
+                with_deps = not o.no_deps,
+                with_gcpkg = o.with_gcpkg,
+                with_ports = not o.no_ports,
+                with_src = o.with_src,
+                ssh_key = o.ssh_key,
+                dry_run = o.dry_run,
+            })
+            for _, w in ipairs(rep.warnings) do log.warn("  " .. w) end
+            for _, r in ipairs(rep.reinstall_required) do
+                log.warn(string.format("  REMOTE REINSTALL REQUIRED (scope=system): %s [%s]",
+                    r.key, table.concat(r.effects or {}, ", ")))
+            end
+            log.step(string.format("remote install complete: pushed %d store-portable package(s) to %s (%d system package(s) require host install)",
+                #rep.relocated, remoteStoreTarget.raw, #rep.reinstall_required))
+        end
         return 0
     elseif cmd == "triplet" then
         local triplet = require("gcpkg.triplet")
@@ -1028,15 +1088,42 @@ function M.main(args)
         end
         log.step(string.format("migration summary: %d store-portable, %d system (reinstall required)", nStore, nSystem))
         return 0
-    elseif cmd == "relocate" then
-        local oldStore = o.positional[2]
-        local newStore = o.positional[3] or storeRoot
-        if not oldStore or oldStore == "" then
-            error("relocate needs <OLD_STORE> [NEW_STORE]")
+    elseif cmd == "relocate" or cmd == "migrate" then
+        local srcArg = o.positional[2]
+        local dstArg = o.positional[3]
+        if cmd == "migrate" and not dstArg then
+            -- Convenience: `gcpkg migrate <DST>` migrates from current active store
+            dstArg = srcArg
+            srcArg = storeRoot
+        elseif cmd == "relocate" and not dstArg then
+            dstArg = storeRoot
         end
-        local st = storeMod.new(newStore)
+        if not srcArg or srcArg == "" or not dstArg or dstArg == "" then
+            error(cmd .. " needs <SRC_STORE> <DST_STORE> (supports local paths or ssh://[user@]host[:port]/path)")
+        end
         local relocate = require("gcpkg.relocate")
-        local rep = relocate.relocate_store(st, oldStore, newStore, { dry_run = o.dry_run })
+        local rep
+        if cmd == "relocate" and not relocate.is_remote(srcArg) and not relocate.is_remote(dstArg)
+           and not fs.isdir(srcArg) and fs.isdir(dstArg) then
+            -- Classic in-place relocation after user manually copied store from old_path -> new_path
+            local dstSt = storeMod.new(util.abs(dstArg))
+            paths.allow_root(dstSt.root)
+            rep = relocate.relocate_store(dstSt, srcArg, dstSt.root, {
+                pkgs = o.pkgs,
+                with_deps = not o.no_deps,
+                dry_run = o.dry_run,
+            })
+        else
+            rep = relocate.migrate(srcArg, dstArg, {
+                pkgs = o.pkgs,
+                with_deps = not o.no_deps,
+                with_gcpkg = o.with_gcpkg,
+                with_ports = not o.no_ports,
+                with_src = o.with_src,
+                ssh_key = o.ssh_key,
+                dry_run = o.dry_run,
+            })
+        end
         for _, w in ipairs(rep.warnings) do
             log.warn("  " .. w)
         end
@@ -1044,8 +1131,10 @@ function M.main(args)
             log.warn(string.format("  REINSTALL REQUIRED (scope=system): %s [%s]",
                 r.key, table.concat(r.effects or {}, ", ")))
         end
-        log.step(string.format("relocated %d store-portable package(s); %d system package(s) require reinstall on target host",
-            #rep.relocated, #rep.reinstall_required))
+        log.step(string.format("%s complete: %d store-portable package(s) -> %s%s; %d system package(s) require host reinstall",
+            cmd, #rep.relocated, dstArg,
+            rep.bundled_gcpkg and " (+ bundled gcpkg runtime)" or "",
+            #rep.reinstall_required))
         return 0
     elseif cmd == "port" and o.positional[2] == "new" then
         local name = o.positional[3]

@@ -82,11 +82,13 @@ gcpkg workspace sync -C ws
 gcpkg workspace build -C ws --ports ./ports
 gcpkg inject apps/demo --install --system=cmake
 
-# Store 作用域审计与跨机迁移
+# Store 作用域审计、跨机 SSH 迁移与直接远程安装
 gcpkg migrate-info
 gcpkg migrate-info tar
 gcpkg relocate /old/store /new/store --dry-run
 gcpkg relocate /old/store /new/store
+gcpkg migrate /local/store ssh://user@host:22/opt/store --pkg=qhull-cli --with-gcpkg
+gcpkg install quickjs-cli --store ssh://user@host:22/opt/store --ports ./ports
 
 # 代理、后端与外部 SDK
 gcpkg proxy http://proxy.example:3128 -g
