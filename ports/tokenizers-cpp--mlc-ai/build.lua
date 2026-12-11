@@ -15,7 +15,7 @@
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local net = require("gcpkg.net")
-local cmake = require("gcpkg.build.cmake")
+local cmake = require("gcpkg.build_rules").load("cmake")
 
 local MAIN = {
     url = "https://codeload.github.com/mlc-ai/tokenizers-cpp/tar.gz/c586c52f93f7b060753bd2388eb96a105cb7374d",

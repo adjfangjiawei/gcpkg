@@ -21,7 +21,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
-local cmake = require("gcpkg.build.cmake")
+local cmake = require("gcpkg.build_rules").load("cmake")
 
 local VERSION = "v2.0.0rc13"
 local UPSTREAM_VERSION = "2.0.0-rc.13"

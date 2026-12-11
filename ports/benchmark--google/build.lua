@@ -10,7 +10,7 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
 local helpers = require("gcpkg.port_helpers")
-local cmake = require("gcpkg.build.cmake")
+local cmake = require("gcpkg.build_rules").load("cmake")
 
 local VERSION = "1.9.1"
 local CACHE_NAME = "benchmark-1.9.1-v1.9.1"

@@ -19,7 +19,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
-local cmake = require("gcpkg.build.cmake")
+local cmake = require("gcpkg.build_rules").load("cmake")
 
 local function copy(ctx, src, dst)
     fs.mkdirs(util.dirname(dst))

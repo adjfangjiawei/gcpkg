@@ -12,7 +12,7 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
 local helpers = require("gcpkg.port_helpers")
-local cmake = require("gcpkg.build.cmake")
+local cmake = require("gcpkg.build_rules").load("cmake")
 
 local VERSION = "3.10.0"
 local CACHE_NAME = "simdjson-3.10.0-v3.10.0"

@@ -7,7 +7,7 @@
 - **库名优先的任意深度树形注册表（1,300+ ports）**：采用 `<pkg>--<owner>[/<subport>...]` 规范命名（如 `sokol--floooh/gfx`、`zlib--madler`、`chromium/base/numerics`、`llvm/build-rules`），按库名首字母自然浏览、防重名并支持同名 fork 并存；大型仓库按子库、CLI 与内层辅助构建规则拆分为可独立复用的原子 port，由零重编译伞包（`recipe.meta`）聚合，并通过显式 `ports/aliases.yaml` 兼容经典短名。
 - **多版本与源码/二进制共存**：同一库的多个版本、源码编译模式与二进制模式（如 `llvm`、`rust`、`tar`、`cmake` 等）以独立变体 key 在同一 Store 中共存，支持默认 provider 设定与显式版本依赖。
 - **声明式选项与零硬编码**：所有上游编译开关通过 `features.yaml` 声明，项目 `gcpkg.yaml` 或命令行 `-o` 可随时覆盖，不同选项组合自动隔离缓存。
-- **纯净最小自举**：`gcpkg` 二进制本体仅内置最小自举三件套（`libarchive` 解压、`libcurl` 下载、OpenSSL `EVP_sha256` 校验）；下载、解压与构建工具优先使用 Store 内 `gcpkg` 管理的工具 port，最大限度减少对宿主机工具的依赖。
+- **纯净微内核与可插拔构建系统**：`gcpkg` C++ 二进制本体仅内置最小自举三件套（`libarchive`、`libcurl`、`EVP_sha256`）；`lua/gcpkg/build/` 仅保留 5 个最小自举原语（`cc`/`make`/`autotools`/`external`/`auto`，共 ~15 KiB）；CMake、Meson、GN、Python、Cargo、Go、Zig、npm 及未来扩展的任意构建系统均作为版本化规则端口维护在 `ports/<tool>/build-rules/` 并由 `ports/build-systems.yaml` 声明加载；所有工具优先使用 Store 内 `gcpkg` 管理的工具 port。
 - **明确的作用域与跨机迁移**：每个已安装包在 manifest 中明确记录 `scope`（`store` 或 `system`）与重定位策略（`copy` / `rewrite-prefix` / `patchelf` / `reinstall`），提供 `gcpkg migrate-info` 与 `gcpkg relocate` 一键迁移。
 - **跨平台生态接入**：支持 Linux（`apt`/`dnf`/`pacman`/`apk`/`zypper`/`nix`）、macOS（`brew`/`macports`）、Windows（`winget`/`scoop`/`choco`）、FreeBSD（`pkg`），以及零样板 `github:`/`git:`/`url:`/`local:`/`pkgconfig:`/`vcpkg:` 后端。
 - **统一编译数据库**：自动合并拦截层、CMake/Meson/GN/Ninja 原生 compdb 与依赖 manifest compdb，生成项目根 `compile_commands.json`，配合 clangd 实现跨依赖源码精准跳转。

@@ -1,4 +1,4 @@
--- CMake adapter. Just a Lua module: `local cmake = require("gcpkg.build.cmake")`
+-- CMake build-system adapter rule port (`cmake--kitware/build-rules`). Loaded via `ctx.build_rule("cmake")`.
 -- is all a port needs to gain CMake build functions. CMake itself is untouched.
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
@@ -669,8 +669,11 @@ endfunction()
     local effectiveGen = o.generator
     if not hasExplicitGen and not fs.isfile(util.join(build, "CMakeCache.txt")) then
         local pathStr = (env and env.PATH) or os.getenv("PATH") or "/usr/bin:/bin"
+        local storeRoot = (os.getenv("GCPKG_STORE") or os.getenv("GCPKG_HOME") or ""):gsub("/+$", "")
+        local storePrefix = storeRoot ~= "" and (storeRoot .. "/") or nil
         for dir in tostring(pathStr):gmatch("[^:;]+") do
-            if not dir:match("^/mnt/[a-zA-Z]/") and fs.isfile(util.join(dir, "ninja")) then
+            local inStore = storePrefix and (dir == storeRoot or dir:sub(1, #storePrefix) == storePrefix)
+            if (inStore or not dir:match("^/mnt/[a-zA-Z]/")) and fs.isfile(util.join(dir, "ninja")) then
                 effectiveGen = "Ninja"
                 break
             end
@@ -814,6 +817,98 @@ function M.all(o)
     M.build(o)
     M.install(o)
     return { compdb_files = { util.join(build, "compile_commands.json") } }
+end
+
+-- Recipe plugin entrypoint: invoked generically by the gcpkg microkernel (`recipe.lua`).
+function M.run_recipe(spec, ctx, h)
+    local opt = ctx.options or {}
+    local mopts = ctx.manifest_options or {}
+    local cfg = spec.cmake or {}
+    local srcDir = opt.source_subdir and util.join(ctx.src, opt.source_subdir)
+                   or (cfg.source and util.join(ctx.src, cfg.source) or ctx.src)
+    local recipeDefines = type(cfg.defines) == "function" and cfg.defines(ctx) or cfg.defines or {}
+    local defines = util.merge(mopts.defines or {}, recipeDefines, mopts.override_defines or {})
+    local prefixes = h.dependency_prefixes(ctx)
+    if #prefixes > 0 and not defines.CMAKE_PREFIX_PATH then
+        defines.CMAKE_PREFIX_PATH = table.concat(prefixes, ";")
+    end
+    if h.build_type then
+        defines.CMAKE_BUILD_TYPE = h.build_type
+    end
+    if opt.pic ~= nil then
+        defines.CMAKE_POSITION_INDEPENDENT_CODE = opt.pic and "ON" or "OFF"
+    end
+    if h.linkage == "shared" then
+        defines.BUILD_SHARED_LIBS = "ON"
+    elseif h.linkage == "static" then
+        defines.BUILD_SHARED_LIBS = "OFF"
+    end
+    for _, k in ipairs(opt.remove_defines or {}) do
+        defines[tostring(k)] = nil
+    end
+    for k, v in pairs(opt.defines or {}) do
+        if v == false or v == "__unset__" then
+            defines[tostring(k)] = nil
+        else
+            defines[tostring(k)] = tostring(v)
+        end
+    end
+
+    local rawArgs = util.concat(util.deepcopy(cfg.args or {}), h.feature_args, mopts.override_args or {})
+    local args = h.options.apply_args(rawArgs, opt)
+    for _, k in ipairs(util.keys(mopts.override_defines or {})) do
+        args[#args + 1] = "-D" .. tostring(k) .. "=" .. tostring(mopts.override_defines[k])
+    end
+    if opt.build_type then
+        args[#args + 1] = "-DCMAKE_BUILD_TYPE=" .. tostring(h.build_type)
+    end
+    if opt.pic ~= nil then
+        args[#args + 1] = "-DCMAKE_POSITION_INDEPENDENT_CODE=" .. (opt.pic and "ON" or "OFF")
+    end
+    if opt.linkage == "shared" then
+        args[#args + 1] = "-DBUILD_SHARED_LIBS=ON"
+    elseif opt.linkage == "static" then
+        args[#args + 1] = "-DBUILD_SHARED_LIBS=OFF"
+    end
+    for _, k in ipairs(util.keys(opt.defines or {})) do
+        local v = opt.defines[k]
+        if v ~= false and v ~= "__unset__" then
+            args[#args + 1] = "-D" .. tostring(k) .. "=" .. tostring(v)
+        end
+    end
+
+    return M.all {
+        src = srcDir,
+        build_dir = ctx.build_dir,
+        prefix = ctx.prefix,
+        exec = ctx.exec,
+        log = ctx.log,
+        jobs = opt.jobs or cfg.jobs or ctx.jobs,
+        env = ctx.env,
+        defines = defines,
+        args = args,
+        targets = opt.targets or cfg.targets,
+        build_args = opt.build_args or cfg.build_args,
+        no_probe = (opt.cmake_no_probe ~= nil) and opt.cmake_no_probe or cfg.no_probe,
+        configure_budget = opt.configure_budget or cfg.configure_budget,
+        generator = opt.generator or cfg.generator or ctx.env.GCPKG_CMAKE_GENERATOR
+                    or gcpkg.sys.getenv("GCPKG_CMAKE_GENERATOR"),
+    }
+end
+
+-- Inner project/workspace build entrypoint: invoked generically by `inner.lua`.
+function M.run_inner(ctx, opts, compdb, h)
+    local files = ctx.inject.files
+    local result = M.all {
+        src = ctx.project_dir,
+        build_dir = util.abs(opts.build_dir or ctx.build_dir or files.build_dir),
+        prefix = files.install_prefix,
+        exec = ctx.exec, log = ctx.log, jobs = ctx.jobs,
+        env = ctx.env,
+        args = { "-C", files.cache },
+    }
+    for _, p in ipairs(result.compdb_files or {}) do compdb[#compdb + 1] = p end
+    h.collect_compdb(ctx, opts, compdb)
 end
 
 return M

@@ -57,16 +57,6 @@ local function dependencyPrefixes(ctx)
     return util.uniq(out)
 end
 
-local function mesonBuildType(bt)
-    if not bt then return nil end
-    local l = tostring(bt):lower()
-    if l == "release" then return "release" end
-    if l == "debug" then return "debug" end
-    if l == "relwithdebinfo" or l == "debugoptimized" then return "debugoptimized" end
-    if l == "minsizerel" or l == "minsize" then return "minsize" end
-    return tostring(bt)
-end
-
 local function buildTypeCFlags(bt)
     if not bt then return nil end
     local l = tostring(bt):lower()
@@ -103,161 +93,18 @@ local function run_kind(kind, spec, ctx, featureArgs)
 
     if kind == "auto" then
         local auto = require("gcpkg.build.auto")
-        local detected = auto.available(srcBase)
-        if detected == "cmake" or detected == "meson" or detected == "autotools" or
-           detected == "make" or detected == "gn" or detected == "python" or
-           detected == "cargo" then
+        local detected = auto.available(srcBase, ctx.ports)
+        if detected and detected ~= "header" then
             return run_kind(detected, spec, ctx, featureArgs)
         end
         return auto.all {
             src = srcBase, build_dir = ctx.build_dir, prefix = ctx.prefix,
             exec = ctx.exec, log = ctx.log, jobs = opt.jobs or ctx.jobs,
-            env = ctx.env,
+            env = ctx.env, store = ctx.store, roots = ctx.ports,
         }
     end
 
-    if kind == "cmake" then
-        local cmake = require("gcpkg.build.cmake")
-        local cfg = spec.cmake or {}
-        local srcDir = opt.source_subdir and util.join(ctx.src, opt.source_subdir)
-                       or (cfg.source and util.join(ctx.src, cfg.source) or ctx.src)
-        -- Layer order (lowest -> highest priority):
-        --   manifest option defaults -> recipe defines -> manifest option user overrides
-        --   -> universal build_type/pic/linkage -> raw project defines.
-        local recipeDefines = type(cfg.defines) == "function" and cfg.defines(ctx) or cfg.defines or {}
-        local defines = util.merge(mopts.defines or {}, recipeDefines, mopts.override_defines or {})
-        local prefixes = dependencyPrefixes(ctx)
-        if #prefixes > 0 and not defines.CMAKE_PREFIX_PATH then
-            defines.CMAKE_PREFIX_PATH = table.concat(prefixes, ";")
-        end
-
-        -- Project-level universal options override hardcoded recipe defaults.
-        if buildType then
-            defines.CMAKE_BUILD_TYPE = buildType
-        end
-        if opt.pic ~= nil then
-            defines.CMAKE_POSITION_INDEPENDENT_CODE = opt.pic and "ON" or "OFF"
-        end
-        if linkage == "shared" then
-            defines.BUILD_SHARED_LIBS = "ON"
-        elseif linkage == "static" then
-            defines.BUILD_SHARED_LIBS = "OFF"
-        end
-
-        -- Explicit remove_defines unsets hardcoded recipe defines.
-        for _, k in ipairs(opt.remove_defines or {}) do
-            defines[tostring(k)] = nil
-        end
-        -- Project defines win over recipe defaults; `false` / `"__unset__"` unsets a key.
-        for k, v in pairs(opt.defines or {}) do
-            if v == false or v == "__unset__" then
-                defines[tostring(k)] = nil
-            else
-                defines[tostring(k)] = tostring(v)
-            end
-        end
-
-        -- Order: recipe args -> feature args -> manifest override args -> project remove_args/args.
-        local rawArgs = util.concat(util.deepcopy(cfg.args or {}), featureArgs, mopts.override_args or {})
-        local args = optionsMod.apply_args(rawArgs, opt)
-
-        -- Ensure manifest overrides, universal linkage/build_type/pic, and explicit
-        -- project `defines` ALWAYS win even over feature args.
-        for _, k in ipairs(util.keys(mopts.override_defines or {})) do
-            args[#args + 1] = "-D" .. tostring(k) .. "=" .. tostring(mopts.override_defines[k])
-        end
-        if opt.build_type then
-            args[#args + 1] = "-DCMAKE_BUILD_TYPE=" .. tostring(buildType)
-        end
-        if opt.pic ~= nil then
-            args[#args + 1] = "-DCMAKE_POSITION_INDEPENDENT_CODE=" .. (opt.pic and "ON" or "OFF")
-        end
-        if opt.linkage == "shared" then
-            args[#args + 1] = "-DBUILD_SHARED_LIBS=ON"
-        elseif opt.linkage == "static" then
-            args[#args + 1] = "-DBUILD_SHARED_LIBS=OFF"
-        end
-        for _, k in ipairs(util.keys(opt.defines or {})) do
-            local v = opt.defines[k]
-            if v ~= false and v ~= "__unset__" then
-                args[#args + 1] = "-D" .. tostring(k) .. "=" .. tostring(v)
-            end
-        end
-
-        return cmake.all {
-            src = srcDir,
-            build_dir = ctx.build_dir,
-            prefix = ctx.prefix,
-            exec = ctx.exec,
-            log = ctx.log,
-            jobs = opt.jobs or cfg.jobs or ctx.jobs,
-            env = ctx.env,
-            defines = defines,
-            args = args,
-            targets = opt.targets or cfg.targets,
-            build_args = opt.build_args or cfg.build_args,
-            no_probe = (opt.cmake_no_probe ~= nil) and opt.cmake_no_probe or cfg.no_probe,
-            configure_budget = opt.configure_budget or cfg.configure_budget,
-            generator = opt.generator or cfg.generator or ctx.env.GCPKG_CMAKE_GENERATOR
-                        or gcpkg.sys.getenv("GCPKG_CMAKE_GENERATOR"),
-        }
-
-    elseif kind == "meson" then
-        local meson = require("gcpkg.build.meson")
-        local cfg = spec.meson or {}
-        local srcDir = opt.source_subdir and util.join(ctx.src, opt.source_subdir)
-                       or (cfg.source and util.join(ctx.src, cfg.source) or ctx.src)
-        local recipeOptions = type(cfg.options) == "function" and cfg.options(ctx) or cfg.options or {}
-        local options = util.merge(mopts.meson_options or {}, recipeOptions, mopts.override_meson_options or {})
-        if cfg.auto_features then
-            options.auto_features = cfg.auto_features
-        end
-        if linkage == "shared" or linkage == "static" or linkage == "both" then
-            options.default_library = linkage
-        end
-        if opt.pic ~= nil then
-            options.b_pic = opt.pic and "true" or "false"
-        end
-        for _, k in ipairs(opt.remove_options or {}) do
-            options[tostring(k)] = nil
-        end
-        for k, v in pairs(opt.options or {}) do
-            if v == false or v == "__unset__" then
-                options[tostring(k)] = nil
-            else
-                options[tostring(k)] = tostring(v)
-            end
-        end
-
-        local rawArgs = util.concat(util.deepcopy(cfg.args or {}), featureArgs, mopts.override_args or {})
-        local args = optionsMod.apply_args(rawArgs, opt)
-        for _, k in ipairs(util.keys(mopts.override_meson_options or {})) do
-            args[#args + 1] = "-D" .. tostring(k) .. "=" .. tostring(mopts.override_meson_options[k])
-        end
-        for _, k in ipairs(util.keys(opt.options or {})) do
-            local v = opt.options[k]
-            if v ~= false and v ~= "__unset__" then
-                args[#args + 1] = "-D" .. tostring(k) .. "=" .. tostring(v)
-            end
-        end
-
-        return meson.all {
-            src = srcDir,
-            build_dir = ctx.build_dir,
-            prefix = ctx.prefix,
-            exec = ctx.exec,
-            log = ctx.log,
-            jobs = opt.jobs or cfg.jobs or ctx.jobs,
-            env = ctx.env,
-            options = options,
-            args = args,
-            build_args = opt.build_args,
-            libdir = cfg.libdir,
-            buildtype = mesonBuildType(buildType) or cfg.buildtype,
-            wrap_mode = cfg.wrap_mode,
-        }
-
-    elseif kind == "autotools" then
+    if kind == "autotools" then
         local autotools = require("gcpkg.build.autotools")
         local cfg = spec.autotools or {}
         local srcDir = opt.source_subdir and util.join(ctx.src, opt.source_subdir) or ctx.src
@@ -358,108 +205,42 @@ local function run_kind(kind, spec, ctx, featureArgs)
         end
         return {}
 
-    elseif kind == "gn" then
-        local gn = require("gcpkg.build.gn")
-        local cfg = spec.gn or {}
-        local srcDir = opt.source_subdir and util.join(ctx.src, opt.source_subdir)
-                       or (cfg.source and util.join(ctx.src, cfg.source) or ctx.src)
-        local a = cfg.args
-        if type(a) == "function" then a = a(ctx) end
-        if type(a) == "string" then a = { a } end
-        local rawArgs = util.concat(mopts.gn_args or {}, util.deepcopy(a or {}), featureArgs, mopts.override_gn_args or {})
-        local args = optionsMod.apply_args(rawArgs, opt)
-        return gn.all {
-            src = srcDir,
-            build_dir = ctx.build_dir,
-            prefix = ctx.prefix,
-            exec = ctx.exec,
-            log = ctx.log,
-            jobs = opt.jobs or cfg.jobs or ctx.jobs,
-            env = ctx.env,
-            args = args,
-            targets = opt.targets or cfg.targets or {},
-            gn = cfg.gn or "gn",
-            ninja = cfg.ninja or "ninja",
-        }
-
-    elseif kind == "python" then
-        local python = require("gcpkg.build.python")
-        local cfg = spec.python or {}
-        local srcDir = opt.source_subdir and util.join(ctx.src, opt.source_subdir)
-                       or (cfg.source and util.join(ctx.src, cfg.source) or ctx.src)
-        local rawArgs = util.concat(util.deepcopy(cfg.args or {}), featureArgs)
-        local args = optionsMod.apply_args(rawArgs, opt)
-        return python.all {
-            src = srcDir, build_dir = ctx.build_dir, version = ctx.version,
-            prefix = ctx.prefix, exec = ctx.exec, log = ctx.log,
-            jobs = opt.jobs or ctx.jobs,
-            env = ctx.env, mode = cfg.mode, python = cfg.python, args = args,
-            no_isolation = cfg.no_isolation,
-        }
-
-    elseif kind == "cargo" then
-        local cargo = require("gcpkg.build.cargo")
-        local cfg = spec.cargo or {}
-        local srcDir = opt.source_subdir and util.join(ctx.src, opt.source_subdir)
-                       or (cfg.source and util.join(ctx.src, cfg.source) or ctx.src)
-        local rawArgs = util.concat(mopts.args or {}, util.deepcopy(cfg.args or {}), featureArgs, mopts.override_args or {})
-        local args = optionsMod.apply_args(rawArgs, opt)
-        return cargo.all {
-            src = srcDir, build_dir = ctx.build_dir,
-            prefix = ctx.prefix, exec = ctx.exec, log = ctx.log,
-            env = ctx.env, args = args, build_type = buildType,
-        }
-
-    elseif kind == "go" then
-        local goMod = require("gcpkg.build.go")
-        local cfg = spec.go or {}
-        local srcDir = opt.source_subdir and util.join(ctx.src, opt.source_subdir)
-                       or (cfg.source and util.join(ctx.src, cfg.source) or ctx.src)
-        local rawArgs = util.concat(mopts.args or {}, util.deepcopy(cfg.args or {}), featureArgs, mopts.override_args or {})
-        local args = optionsMod.apply_args(rawArgs, opt)
-        return goMod.all {
-            name = spec.name, src = srcDir, build_dir = ctx.build_dir,
-            prefix = ctx.prefix, exec = ctx.exec, log = ctx.log,
-            env = ctx.env, args = args, build_type = buildType,
-            go = cfg.go, packages = cfg.packages, output = cfg.output,
-            buildmode = cfg.buildmode, libname = cfg.libname, cgo = cfg.cgo,
-        }
-
-    elseif kind == "zig" then
-        local zigMod = require("gcpkg.build.zig")
-        local cfg = spec.zig or {}
-        local srcDir = opt.source_subdir and util.join(ctx.src, opt.source_subdir)
-                       or (cfg.source and util.join(ctx.src, cfg.source) or ctx.src)
-        local rawArgs = util.concat(mopts.args or {}, util.deepcopy(cfg.args or {}), featureArgs, mopts.override_args or {})
-        local args = optionsMod.apply_args(rawArgs, opt)
-        return zigMod.all {
-            src = srcDir, build_dir = ctx.build_dir,
-            prefix = ctx.prefix, exec = ctx.exec, log = ctx.log,
-            env = ctx.env, args = args, build_type = buildType,
-            zig = cfg.zig, step = cfg.step, optimize = cfg.optimize,
-        }
-
-    elseif kind == "npm" then
-        local npmMod = require("gcpkg.build.npm")
-        local cfg = spec.npm or {}
-        local srcDir = opt.source_subdir and util.join(ctx.src, opt.source_subdir)
-                       or (cfg.source and util.join(ctx.src, cfg.source) or ctx.src)
-        local rawArgs = util.concat(mopts.args or {}, util.deepcopy(cfg.args or {}), featureArgs, mopts.override_args or {})
-        local args = optionsMod.apply_args(rawArgs, opt)
-        return npmMod.all {
-            name = spec.name, src = srcDir, build_dir = ctx.build_dir,
-            prefix = ctx.prefix, exec = ctx.exec, log = ctx.log,
-            env = ctx.env, args = args, npm = cfg.npm, mode = cfg.mode,
-            package_name = cfg.package_name,
-        }
-
     else
-        error("unknown recipe kind '" .. tostring(kind) .. "'")
+        -- Generic microkernel dispatch: ALL non-bootstrap build systems are
+        -- extensible versioned tool ports declared in `build-systems.yaml`.
+        -- Zero build-tool list is hardcoded in `lua/gcpkg/recipe.lua`.
+        local buildRules = require("gcpkg.build_rules")
+        if buildRules.spec_for(kind, ctx.ports) then
+            local impl = ctx.build_rule(kind)
+            local h = {
+                feature_args = featureArgs,
+                linkage = linkage,
+                build_type = buildType,
+                options = optionsMod,
+                dependency_prefixes = dependencyPrefixes,
+                with_build_type_env = withBuildTypeEnv,
+            }
+            if type(impl.run_recipe) == "function" then
+                return impl.run_recipe(spec, ctx, h)
+            end
+            local cfg = spec[kind] or {}
+            local srcDir = opt.source_subdir and util.join(ctx.src, opt.source_subdir)
+                           or (cfg.source and util.join(ctx.src, cfg.source) or ctx.src)
+            local rawArgs = util.concat(mopts.args or {}, util.deepcopy(cfg.args or {}), featureArgs, mopts.override_args or {})
+            local args = optionsMod.apply_args(rawArgs, opt)
+            return impl.all(util.merge(cfg, {
+                name = spec.name, src = srcDir, build_dir = ctx.build_dir,
+                prefix = ctx.prefix, exec = ctx.exec, log = ctx.log,
+                jobs = opt.jobs or cfg.jobs or ctx.jobs, env = ctx.env,
+                args = args, build_type = buildType, linkage = linkage,
+            }))
+        end
+        error("unknown recipe kind '" .. tostring(kind) .. "' (not a bootstrap primitive and not declared in build-systems.yaml)")
     end
 end
 
 function M.define(spec)
-    local kind = spec.kind or "cmake"
+    local kind = spec.kind or "auto"
     local portTable = {
         name = spec.name,
         version = spec.version,
@@ -504,16 +285,9 @@ function M.define(spec)
     return portTable
 end
 
-function M.cmake(spec)
-    spec.kind = "cmake"
-    return M.define(spec)
-end
-
-function M.meson(spec)
-    spec.kind = "meson"
-    return M.define(spec)
-end
-
+-- Bootstrap recipe constructors; ALL other build-system constructors
+-- (`recipe.cmake`, `recipe.meson`, `recipe.gn`, `recipe.bazel`, ...) are
+-- provided dynamically by the metatable below via `ports/build-systems.yaml`.
 function M.autotools(spec)
     spec.kind = "autotools"
     return M.define(spec)
@@ -524,35 +298,18 @@ function M.make(spec)
     return M.define(spec)
 end
 
-function M.gn(spec)
-    spec.kind = "gn"
-    return M.define(spec)
-end
-
-function M.python(spec)
-    spec.kind = "python"
-    return M.define(spec)
-end
-
-function M.cargo(spec)
-    spec.kind = "cargo"
-    return M.define(spec)
-end
-
-function M.go(spec)
-    spec.kind = "go"
-    return M.define(spec)
-end
-
-function M.zig(spec)
-    spec.kind = "zig"
-    return M.define(spec)
-end
-
-function M.npm(spec)
-    spec.kind = "npm"
-    return M.define(spec)
-end
+setmetatable(M, {
+    __index = function(_, kind)
+        if type(kind) ~= "string" or kind:sub(1, 1) == "_" then
+            return nil
+        end
+        return function(spec)
+            spec = spec or {}
+            spec.kind = kind
+            return M.define(spec)
+        end
+    end,
+})
 
 -- Meta / umbrella port: aggregates atomic component ports via `dependencies`
 -- and `features.yaml` `requires:` with zero compilation overhead, forwarding

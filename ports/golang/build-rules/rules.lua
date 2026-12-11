@@ -73,4 +73,22 @@ function M.all(o)
     return { libdirs = {}, includes = {}, binaries = { bindir } }
 end
 
+-- Recipe plugin entrypoint: invoked generically by the gcpkg microkernel (`recipe.lua`).
+function M.run_recipe(spec, ctx, h)
+    local opt = ctx.options or {}
+    local mopts = ctx.manifest_options or {}
+    local cfg = spec.go or {}
+    local srcDir = opt.source_subdir and util.join(ctx.src, opt.source_subdir)
+                   or (cfg.source and util.join(ctx.src, cfg.source) or ctx.src)
+    local rawArgs = util.concat(mopts.args or {}, util.deepcopy(cfg.args or {}), h.feature_args, mopts.override_args or {})
+    local args = h.options.apply_args(rawArgs, opt)
+    return M.all {
+        name = spec.name, src = srcDir, build_dir = ctx.build_dir,
+        prefix = ctx.prefix, exec = ctx.exec, log = ctx.log,
+        env = ctx.env, args = args, build_type = h.build_type,
+        go = cfg.go, packages = cfg.packages, output = cfg.output,
+        buildmode = cfg.buildmode, libname = cfg.libname, cgo = cfg.cgo,
+    }
+end
+
 return M

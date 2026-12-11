@@ -29,6 +29,20 @@ C++ 本体刻意保持最小体积，仅负责：
 - 进程执行、环境变量传递与文件系统原语；
 - **最小自举三件套（`Source/Core/BuiltinIO.cpp`）**：`libarchive` 进程内解压（`.tar.*`/`.zip`）、`libcurl` 进程内下载、OpenSSL `EVP_sha256` 校验，用于 Store 尚未安装对应工具 port 时的首次零宿主机工具自举。
 
+## 微内核与构建系统插件化（`lua/gcpkg/build/` + `ports/build-systems.yaml`）
+
+- **轻量微内核（`lua/gcpkg/build/`）**：核心引擎刻意仅保留**极少量用于自举的基础构建原语**（`cc.lua`、`make.lua`、`autotools.lua`、`external.lua` 与分发器 `auto.lua`），确保零外部重工具即可自举底层工具链。
+- **构建系统规则作为一等工具 port**：所有中高级构建系统适配器均作为版本化规则端口维护在对应工具端口子树内，并通过 `ports/build-systems.yaml` 注册、由 `lua/gcpkg/build_rules.lua` 按需安装与加载：
+  - `ports/cmake--kitware/build-rules/`（CMake）
+  - `ports/meson--mesonbuild/build-rules/`（Meson）
+  - `ports/gn--timniederhausen/build-rules/`（GN + Ninja）
+  - `ports/python/build-rules/`（Python/PEP-517）
+  - `ports/rust--rust-lang/build-rules/`（Cargo）
+  - `ports/golang/build-rules/`（Go）
+  - `ports/zig--ziglang/build-rules/`（Zig）
+  - `ports/nodejs/build-rules/`（npm）
+- **面向未来的零内核改动扩展**：新增任意构建系统（如 Bazel、SCons、XMake、Premake、Gradle、SwiftPM、ESP-IDF 等）只需在注册表或项目 `gcpkg-ports/` 下提供对应的 `build-rules` 端口并登记至 `build-systems.yaml`，无需修改一行 `lua/gcpkg/` 核心代码。
+
 ## Port、原子化与伞包
 
 - `ports/<name>/build.lua` 描述构建逻辑：优先使用 `gcpkg.recipe` 声明式 recipe 或独立精简的原子 `CMakeLists.txt` / `gcpkg.build.cc`，通过 `require("gcpkg.atomic")` 复用版本号/SOVERSION 自动探测、版本范围分派（`version_dispatch`）、动态源码发现与依赖参数聚合。
@@ -90,7 +104,8 @@ C++ 本体刻意保持最小体积，仅负责：
 | `lua/gcpkg/managed.lua` | 多仓库工作区同步与拓扑构建 |
 | `lua/gcpkg/inject.lua` | 跨构建系统依赖注入文件生成 |
 | `lua/gcpkg/recipe.lua` | 声明式 recipe（`cmake`/`meson`/`autotools`/`make`/`gn`/`header`/`python`/`cargo`/`go`/`zig`/`npm`/`meta`） |
-| `lua/gcpkg/build/*.lua` | 各构建系统 adapter（全部缓存严格隔离在 store 内） |
+| `lua/gcpkg/build_rules.lua` | 微内核构建系统插件加载器（解析 `build-systems.yaml`，按需从工具 port 加载规则） |
+| `lua/gcpkg/build/*.lua` | 最小自举构建原语（仅 `cc`/`make`/`autotools`/`external`/`auto`；其余均在 `ports/*/build-rules/`） |
 | `lua/gcpkg/exec.lua` | 子进程执行、工具路径日志记录与凭据脱敏 |
 | `lua/gcpkg/proxy.lua` | 代理作用域解析、可达性探查与凭据脱敏 |
 | `lua/gcpkg/net.lua` | 下载、解压、Git clone、SHA-256 与缓存标记 |

@@ -53,11 +53,11 @@ done
 echo "  catalog + 2 generators regenerate byte-identical ports"
 
 echo "== tool ports, adapters and the external Rust port =="
-grep -F 'require("gcpkg.build.python")' "$ROOT/lua/gcpkg/recipe.lua" > /dev/null
-grep -F 'require("gcpkg.build.cargo")' "$ROOT/lua/gcpkg/recipe.lua" > /dev/null
-grep -F 'function M.python' "$ROOT/lua/gcpkg/recipe.lua" > /dev/null
-grep -F 'function M.cargo' "$ROOT/lua/gcpkg/recipe.lua" > /dev/null
-[ -f "$ROOT/lua/gcpkg/build/python.lua" ] && [ -f "$ROOT/lua/gcpkg/build/cargo.lua" ]
+grep -F 'ctx.build_rule(kind)' "$ROOT/lua/gcpkg/recipe.lua" > /dev/null
+grep -F 'setmetatable(M' "$ROOT/lua/gcpkg/recipe.lua" > /dev/null
+grep -F 'python/build-rules' "$ROOT/ports/build-systems.yaml" > /dev/null
+grep -F 'rust--rust-lang/build-rules' "$ROOT/ports/build-systems.yaml" > /dev/null
+[ -f "$ROOT/ports/python/build-rules/rules.lua" ] && [ -f "$ROOT/ports/rust--rust-lang/build-rules/rules.lua" ]
 grep -F 'recipe.python' "$ROOT/ports/toml--uiri/build.lua" > /dev/null
 grep -F 'recipe.cargo' "$ROOT/ports/ryu--dtolnay/build.lua" > /dev/null
 grep -F 'GCPKG_RUST_HOME' "$ROOT/ports/rust--rust-lang/build.lua" > /dev/null

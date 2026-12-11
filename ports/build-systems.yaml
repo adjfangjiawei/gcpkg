@@ -1,0 +1,52 @@
+schema: 1
+# Registry build-system plugin table (true microkernel architecture).
+#
+# The gcpkg microkernel (`lua/gcpkg/`) contains ZERO hardcoded list or count
+# of higher-level build systems; it provides only generic plugin loading,
+# dynamic `recipe.<kind>(...)` dispatch, detection by marker files, and 4
+# minimal bootstrap primitives (cc, make, autotools, external).
+#
+# Add any new build system (Bazel, SCons, XMake, Premake, Gradle, SwiftPM,
+# ESP-IDF, ...) purely as a versioned port + an entry here or in a project's
+# `gcpkg-ports/build-systems.yaml` without touching a single line of `lua/gcpkg/`.
+build_systems:
+  cmake:
+    port: cmake--kitware/build-rules
+    rule: cmake
+    priority: 10
+    markers: ["CMakeLists.txt"]
+  gn:
+    port: gn--timniederhausen/build-rules
+    rule: gn
+    priority: 20
+    markers: [".gn", "BUILD.gn"]
+  meson:
+    port: meson--mesonbuild/build-rules
+    rule: meson
+    priority: 30
+    markers: ["meson.build"]
+  cargo:
+    port: rust--rust-lang/build-rules
+    rule: cargo
+    priority: 40
+    markers: ["Cargo.toml"]
+  zig:
+    port: zig--ziglang/build-rules
+    rule: zig
+    priority: 50
+    markers: ["build.zig"]
+  go:
+    port: golang/build-rules
+    rule: go
+    priority: 60
+    markers: ["go.mod"]
+  npm:
+    port: nodejs/build-rules
+    rule: npm
+    priority: 70
+    markers: ["package.json"]
+  python:
+    port: python/build-rules
+    rule: python
+    priority: 80
+    markers: ["pyproject.toml", "setup.py"]

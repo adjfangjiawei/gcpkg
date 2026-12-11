@@ -1,23 +1,13 @@
 -- Dispatch on whatever build system the upstream library actually uses.
--- Supports cmake, meson, autotools, make, cargo, gn, python, and pure
--- header-only trees (fallback when an include/ directory or headers exist).
+-- Loads bootstrap primitives (make, autotools) from the microkernel and all
+-- higher-level build systems (cmake, meson, gn, python, cargo, go, zig, npm,
+-- or custom registry plugins) from versioned build-rule tool ports via
+-- `gcpkg.build_rules`.
 local detect = require("gcpkg.detect")
+local buildRules = require("gcpkg.build_rules")
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local M = {}
-
-local MODULES = {
-    cmake = "gcpkg.build.cmake",
-    meson = "gcpkg.build.meson",
-    autotools = "gcpkg.build.autotools",
-    make = "gcpkg.build.make",
-    cargo = "gcpkg.build.cargo",
-    go = "gcpkg.build.go",
-    zig = "gcpkg.build.zig",
-    npm = "gcpkg.build.npm",
-    gn = "gcpkg.build.gn",
-    python = "gcpkg.build.python",
-}
 
 local function has_headers(src)
     if fs.isdir(util.join(src, "include")) then
@@ -31,10 +21,10 @@ local function has_headers(src)
     return false
 end
 
-function M.available(src)
+function M.available(src, roots)
     local kind = detect.build_system(src)
-    if kind and MODULES[kind] then
-        return kind, MODULES[kind]
+    if kind and buildRules.spec_for(kind, roots) then
+        return kind, kind
     end
     if has_headers(src) then
         return "header", nil
@@ -43,7 +33,7 @@ function M.available(src)
 end
 
 function M.all(o)
-    local kind, module = M.available(o.src)
+    local kind, ruleKind = M.available(o.src, o.roots)
     if kind == "header" then
         local incdir = util.join(o.prefix, "include")
         local libdir = util.join(o.prefix, "lib")
@@ -66,12 +56,12 @@ function M.all(o)
         end
         return { compdb_files = {} }
     end
-    if not module then
+    if not ruleKind then
         error("no automatic adapter for '" .. tostring(kind) ..
               "' in " .. tostring(o.src) ..
               "; specify `kind:` in gcpkg.yaml or write build.lua explicitly")
     end
-    local impl = require(module)
+    local impl = buildRules.load(ruleKind, { store = o.store, roots = o.roots })
     if kind == "make" then
         impl.run(util.merge(o, { cwd = o.cwd or o.src }))
         if o.install_target ~= "" then

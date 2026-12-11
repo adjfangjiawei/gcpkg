@@ -169,7 +169,7 @@ local function run_upstream_tests(ctx)
             (env.LOCPATH and (":" .. env.LOCPATH) or "")
     end
 
-    local mesonBin = require("gcpkg.build.meson").resolve_bin(mbuild)
+    local mesonBin = require("gcpkg.build_rules").load("meson").resolve_bin(mbuild)
     ctx.exec({ mesonBin, "setup", mbuild, ctx.src,
                "-Dbuild_tests=true",
                "-Duse_vendored_libs=true",

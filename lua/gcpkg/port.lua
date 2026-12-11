@@ -781,16 +781,19 @@ function M.install(spec_name, cfg)
             GCPKG_INTERCEPT_LOG = jsonl,
             GCPKG_INTERCEPT_TAG = key,
         })
-        -- On Linux/WSL, strip Windows /mnt/<drive>/ entries from PATH for port
-        -- builds. Otherwise CMake's find_package/find_program and autotools
-        -- scan dozens of 9p-mounted Windows directories at 0% CPU (~45s stall
-        -- per configure) and risk picking up Windows .exe binaries.
+        -- On Linux/WSL, strip host Windows /mnt/<drive>/ entries from PATH for port
+        -- builds (avoiding 9p stalls and Windows .exe collisions), while ALWAYS
+        -- preserving store-managed tool ports when the gcpkg store itself lives
+        -- on a mounted drive (e.g. /mnt/f/SoftwareDevelop/gcpkg/gcpkgstore).
         if gcpkg.sys.os() == "linux" then
             local rawPath = env.PATH or gcpkg.sys.getenv("PATH") or ""
             if rawPath:find("/mnt/", 1, true) then
+                local storeRoot = st.root:gsub("/+$", "")
+                local storePrefix = storeRoot .. "/"
                 local kept, dropped = {}, 0
                 for seg in rawPath:gmatch("[^:]+") do
-                    if seg:match("^/mnt/[a-zA-Z]/") or seg:match("^/mnt/[a-zA-Z]$") then
+                    local inStore = (seg == storeRoot) or (seg:sub(1, #storePrefix) == storePrefix)
+                    if not inStore and (seg:match("^/mnt/[a-zA-Z]/") or seg:match("^/mnt/[a-zA-Z]$")) then
                         dropped = dropped + 1
                     else
                         kept[#kept + 1] = seg
@@ -889,6 +892,14 @@ function M.install(spec_name, cfg)
                     end
                 end
                 return nil
+            end,
+            store = st,
+            ports = cfg.ports,
+            -- Load a build-system adapter (microkernel bootstrap primitive or
+            -- versioned `ports/<tool>/build-rules/` tool port declared in build-systems.yaml).
+            build_rule = function(kind, extraOpts)
+                local buildRules = require("gcpkg.build_rules")
+                return buildRules.load(kind, util.merge({ store = st, roots = cfg.ports }, extraOpts or {}))
             end,
             -- Load a Lua build-rule helper installed by a build-rules dependency
             -- port (`<dep.prefix>/share/gcpkg-rules/<ruleName>.lua`). Keeps all

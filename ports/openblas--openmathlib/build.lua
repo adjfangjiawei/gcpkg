@@ -30,7 +30,7 @@ return recipe.make {
         install_target = "install",
     },
     exports = {
-        includes = { "@PREFIX@/include", "@PREFIX@/include/openblas" },
+        includes = { "@PREFIX@/include" },
         libdirs = { "@LIBDIR@" },
         libs = { "openblas", "pthread", "m" },
         binaries = {},

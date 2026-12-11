@@ -105,4 +105,21 @@ function M.all(o)
     return { pythonpath = { site }, libdirs = {}, includes = {} }
 end
 
+-- Recipe plugin entrypoint: invoked generically by the gcpkg microkernel (`recipe.lua`).
+function M.run_recipe(spec, ctx, h)
+    local opt = ctx.options or {}
+    local cfg = spec.python or {}
+    local srcDir = opt.source_subdir and util.join(ctx.src, opt.source_subdir)
+                   or (cfg.source and util.join(ctx.src, cfg.source) or ctx.src)
+    local rawArgs = util.concat(util.deepcopy(cfg.args or {}), h.feature_args)
+    local args = h.options.apply_args(rawArgs, opt)
+    return M.all {
+        src = srcDir, build_dir = ctx.build_dir, version = ctx.version,
+        prefix = ctx.prefix, exec = ctx.exec, log = ctx.log,
+        jobs = opt.jobs or ctx.jobs,
+        env = ctx.env, mode = cfg.mode, python = cfg.python, args = args,
+        no_isolation = cfg.no_isolation,
+    }
+end
+
 return M

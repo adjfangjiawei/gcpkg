@@ -135,20 +135,6 @@ local function makefileHasInstall(src)
     return false
 end
 
-local function gnDeclaresArgs(src)
-    local files = {
-        ".gn", "BUILDCONFIG.gn", "build/BUILDCONFIG.gn",
-        "build/config/BUILDCONFIG.gn", "gn/BUILDCONFIG.gn",
-    }
-    for _, name in ipairs(files) do
-        local text = fs.read(util.join(src, name))
-        if text and text:find("declare_args", 1, true) and text:find("gcpkg_", 1, true) then
-            return true
-        end
-    end
-    return false
-end
-
 local function runCustom(ctx, opts, value, compdb)
     for _, argv in ipairs(commandSteps(value)) do
         exec(ctx, argv, opts)
@@ -156,56 +142,31 @@ local function runCustom(ctx, opts, value, compdb)
     collectCompdb(ctx, opts, compdb)
 end
 
-local function runCmake(ctx, opts, compdb)
-    local cmake = require("gcpkg.build.cmake")
+local function runPluginSystem(ctx, system, opts, compdb)
+    local buildRules = require("gcpkg.build_rules")
+    local roots = ctx.cfg and ctx.cfg.ports or ctx.ports
+    if not buildRules.spec_for(system, roots) then
+        return false
+    end
+    local impl = buildRules.load(system, {
+        store = ctx.cfg and ctx.cfg.store or ctx.store,
+        roots = roots,
+    })
+    if type(impl.run_inner) == "function" then
+        impl.run_inner(ctx, opts, compdb, { collect_compdb = collectCompdb })
+        return true
+    end
     local files = ctx.inject.files
-    local result = cmake.all {
+    local result = impl.all {
         src = ctx.project_dir,
         build_dir = util.abs(opts.build_dir or ctx.build_dir or files.build_dir),
         prefix = files.install_prefix,
         exec = ctx.exec, log = ctx.log, jobs = ctx.jobs,
         env = ctx.env,
-        args = { "-C", files.cache },
     }
-    for _, p in ipairs(result.compdb_files or {}) do compdb[#compdb + 1] = p end
+    for _, p in ipairs((result and result.compdb_files) or {}) do compdb[#compdb + 1] = p end
     collectCompdb(ctx, opts, compdb)
-end
-
-local function runMeson(ctx, opts, compdb)
-    local meson = require("gcpkg.build.meson")
-    local files = ctx.inject.files
-    local mesonArgs = { "--native-file=" .. files.meson }
-    if toolchain.is_cross() and fs.isfile(files.cross_meson) then
-        mesonArgs[#mesonArgs + 1] = "--cross-file=" .. files.cross_meson
-    end
-    local result = meson.all {
-        src = ctx.project_dir,
-        build_dir = util.abs(opts.build_dir or ctx.build_dir or files.build_dir),
-        prefix = files.install_prefix,
-        exec = ctx.exec, log = ctx.log, jobs = ctx.jobs,
-        env = ctx.env, libdir = "lib", wrap_mode = "nodownload",
-        args = mesonArgs,
-    }
-    for _, p in ipairs(result.compdb_files or {}) do compdb[#compdb + 1] = p end
-    collectCompdb(ctx, opts, compdb)
-end
-
-local function runGn(ctx, opts, compdb)
-    local gn = require("gcpkg.build.gn")
-    local files = ctx.inject.files
-    local args
-    if gnDeclaresArgs(ctx.project_dir) then
-        args = fs.read(files.gn_args) or ""
-    end
-    local result = gn.all {
-        src = ctx.project_dir,
-        build_dir = util.abs(opts.build_dir or ctx.build_dir or files.build_dir),
-        exec = ctx.exec, log = ctx.log, jobs = ctx.jobs,
-        env = ctx.env, args = args,
-        extra_args = { "--root=" .. ctx.project_dir },
-    }
-    for _, p in ipairs(result.compdb_files or {}) do compdb[#compdb + 1] = p end
-    collectCompdb(ctx, opts, compdb)
+    return true
 end
 
 local function runMakefile(ctx, opts, compdb)
@@ -313,12 +274,6 @@ function M.run(ctx, opts)
                     for _, p in ipairs(result.compdb_files or {}) do compdb[#compdb + 1] = p end
                 end
             end
-        elseif system == "cmake" then
-            runCmake(ctx, opts, compdb)
-        elseif system == "meson" then
-            runMeson(ctx, opts, compdb)
-        elseif system == "gn" then
-            runGn(ctx, opts, compdb)
         elseif system == "makefile" then
             runMakefile(ctx, opts, compdb)
         elseif system == "ninja" then
@@ -327,7 +282,7 @@ function M.run(ctx, opts)
             runConan(ctx, opts, compdb)
         elseif system == "none" then
             log.info("  no inner build system declared; injection files are ready")
-        else
+        elseif not runPluginSystem(ctx, system, opts, compdb) then
             error("unsupported inner system: " .. tostring(system))
         end
     end

@@ -8,7 +8,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
-local cmake = require("gcpkg.build.cmake")
+local cmake = require("gcpkg.build_rules").load("cmake")
 
 local VERSION = "a5b13ba"
 local COMMIT = "a5b13babe65c1bba7186b41b43d4cbdc20a5c470"

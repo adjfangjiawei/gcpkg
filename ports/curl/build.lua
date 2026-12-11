@@ -13,7 +13,7 @@ local triplet = require("gcpkg.triplet")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
-local cmake = require("gcpkg.build.cmake")
+local cmake = require("gcpkg.build_rules").load("cmake")
 
 local DEP_FEATURES = {
     { feature = "openssl", port = "openssl", version = "3.4.1" },

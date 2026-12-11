@@ -8,7 +8,7 @@
 -- target component's library and headers into its isolated gcpkg prefix.
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
-local gn = require("gcpkg.build.gn")
+local gn = require("gcpkg.build_rules").load("gn")
 
 local M = {}
 

@@ -17,17 +17,8 @@ local PACKAGE_MANAGERS = {
                  "canon.yaml", "canon.lock" } },
 }
 
-local RULES = {
-    { "cmake", { "CMakeLists.txt" } },
-    { "gn", { ".gn", "BUILD.gn" } },
-    { "meson", { "meson.build" } },
-    { "cargo", { "Cargo.toml" } },
-    { "zig", { "build.zig" } },
-    { "go", { "go.mod" } },
-    { "npm", { "package.json" } },
-    { "python", { "pyproject.toml", "setup.py" } },
+local BOOTSTRAP_RULES = {
     { "autotools", { "configure", "configure.ac", "autogen.sh" } },
-    { "perl", { "Configure" } },
     { "make", { "Makefile", "makefile", "GNUmakefile" } },
     { "ninja", { "build.ninja" } },
 }
@@ -53,8 +44,16 @@ function M.package_managers(src)
     return out
 end
 
-function M.build_system(src)
-    for _, rule in ipairs(RULES) do
+function M.build_system(src, roots)
+    -- 1. Dynamic plugin build systems declared in `<ports-root>/build-systems.yaml`
+    local buildRules = require("gcpkg.build_rules")
+    for _, plugin in ipairs(buildRules.ordered_plugins(roots)) do
+        if plugin.markers and #plugin.markers > 0 and hasAny(src, plugin.markers) then
+            return plugin.name
+        end
+    end
+    -- 2. Minimal microkernel bootstrap fallbacks (autotools, make, ninja)
+    for _, rule in ipairs(BOOTSTRAP_RULES) do
         if hasAny(src, rule[2]) then return rule[1] end
     end
     return nil

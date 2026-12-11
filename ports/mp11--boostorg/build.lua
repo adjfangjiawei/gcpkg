@@ -218,7 +218,7 @@ local function run_upstream_tests(ctx, incdir, boost_inc)
     -- argument and the compiler itself are the framework's business.  A
     -- hand-written `cmake -S ... -B ...` (or a -DCMAKE_CXX_COMPILER=... here)
     -- would be the port restating framework probe policy.
-    local cmake = require("gcpkg.build.cmake")
+    local cmake = require("gcpkg.build_rules").load("cmake")
     local dbuild = util.join(driver, "build")
     cmake.configure {
         src = driver,

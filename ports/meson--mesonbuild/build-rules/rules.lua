@@ -119,4 +119,92 @@ function M.all(o)
     return { compdb_files = { util.join(build, "compile_commands.json") } }
 end
 
+local function mesonBuildType(bt)
+    if not bt then return nil end
+    local l = tostring(bt):lower()
+    if l == "debug" then return "debug"
+    elseif l == "release" then return "release"
+    elseif l == "relwithdebinfo" then return "debugoptimized"
+    elseif l == "minsizerel" then return "minsize"
+    end
+    return l
+end
+
+-- Recipe plugin entrypoint: invoked generically by the gcpkg microkernel (`recipe.lua`).
+function M.run_recipe(spec, ctx, h)
+    local opt = ctx.options or {}
+    local mopts = ctx.manifest_options or {}
+    local cfg = spec.meson or {}
+    local srcDir = opt.source_subdir and util.join(ctx.src, opt.source_subdir)
+                   or (cfg.source and util.join(ctx.src, cfg.source) or ctx.src)
+    local recipeOptions = type(cfg.options) == "function" and cfg.options(ctx) or cfg.options or {}
+    local options = util.merge(mopts.meson_options or {}, recipeOptions, mopts.override_meson_options or {})
+    if cfg.auto_features then
+        options.auto_features = cfg.auto_features
+    end
+    if h.linkage == "shared" or h.linkage == "static" or h.linkage == "both" then
+        options.default_library = h.linkage
+    end
+    if opt.pic ~= nil then
+        options.b_pic = opt.pic and "true" or "false"
+    end
+    for _, k in ipairs(opt.remove_options or {}) do
+        options[tostring(k)] = nil
+    end
+    for k, v in pairs(opt.options or {}) do
+        if v == false or v == "__unset__" then
+            options[tostring(k)] = nil
+        else
+            options[tostring(k)] = tostring(v)
+        end
+    end
+
+    local rawArgs = util.concat(util.deepcopy(cfg.args or {}), h.feature_args, mopts.override_args or {})
+    local args = h.options.apply_args(rawArgs, opt)
+    for _, k in ipairs(util.keys(mopts.override_meson_options or {})) do
+        args[#args + 1] = "-D" .. tostring(k) .. "=" .. tostring(mopts.override_meson_options[k])
+    end
+    for _, k in ipairs(util.keys(opt.options or {})) do
+        local v = opt.options[k]
+        if v ~= false and v ~= "__unset__" then
+            args[#args + 1] = "-D" .. tostring(k) .. "=" .. tostring(v)
+        end
+    end
+
+    return M.all {
+        src = srcDir,
+        build_dir = ctx.build_dir,
+        prefix = ctx.prefix,
+        exec = ctx.exec,
+        log = ctx.log,
+        jobs = opt.jobs or cfg.jobs or ctx.jobs,
+        env = ctx.env,
+        options = options,
+        args = args,
+        build_args = opt.build_args,
+        libdir = cfg.libdir,
+        buildtype = mesonBuildType(h.build_type) or cfg.buildtype,
+        wrap_mode = cfg.wrap_mode,
+    }
+end
+
+-- Inner project/workspace build entrypoint: invoked generically by `inner.lua`.
+function M.run_inner(ctx, opts, compdb, h)
+    local files = ctx.inject.files
+    local mesonArgs = { "--native-file=" .. files.meson }
+    if toolchain.is_cross() and fs.isfile(files.cross_meson) then
+        mesonArgs[#mesonArgs + 1] = "--cross-file=" .. files.cross_meson
+    end
+    local result = M.all {
+        src = ctx.project_dir,
+        build_dir = util.abs(opts.build_dir or ctx.build_dir or files.build_dir),
+        prefix = files.install_prefix,
+        exec = ctx.exec, log = ctx.log, jobs = ctx.jobs,
+        env = ctx.env, libdir = "lib", wrap_mode = "nodownload",
+        args = mesonArgs,
+    }
+    for _, p in ipairs(result.compdb_files or {}) do compdb[#compdb + 1] = p end
+    h.collect_compdb(ctx, opts, compdb)
+end
+
 return M
