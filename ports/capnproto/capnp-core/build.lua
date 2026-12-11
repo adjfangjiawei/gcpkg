@@ -18,5 +18,5 @@ return recipe.cmake {
             end
         end
     end,
-    exports = { includes = { "@PREFIX@/include" }, libdirs = { "@LIBDIR@" }, libs = { "capnp" }, binaries = {} },
+    exports = { includes = { "@PREFIX@/include" }, libdirs = { "@LIBDIR@" }, libs = { "capnp" }, link_flags = { "-lpthread" }, binaries = { "@PREFIX@/bin" } },
 }

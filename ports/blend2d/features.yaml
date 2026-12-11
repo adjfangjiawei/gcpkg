@@ -1,7 +1,7 @@
 schema: 1
 port: blend2d
 
-url_template: "https://blend2d.com/download/blend2d-{version}.tar.gz"
+url_template: "https://codeload.github.com/blend2d/blend2d/tar.gz/refs/heads/{version}"
 options:
   blend2d_static:
     type: bool
@@ -19,8 +19,12 @@ options:
     define: BLEND2D_NO_JIT
     description: "Disable JIT pipeline compilation"
 features:
+  external-asmjit:
+    default: true
+    description: Link against store-managed asmjit via find_package(asmjit) instead of bundled sources
+    args: ["-DBLEND2D_EXTERNAL_ASMJIT=ON"]
   no-tests:
-    default: false
+    default: true
     description: Disable upstream test suite
     args: ["-DBLEND2D_TEST=OFF"]
   static:

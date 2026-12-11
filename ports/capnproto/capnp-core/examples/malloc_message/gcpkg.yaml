@@ -1,0 +1,5 @@
+schema: 1
+name: capnproto-capnp-core-malloc_message
+version: 0.1.0
+dependencies:
+  capnproto/capnp-core: {}

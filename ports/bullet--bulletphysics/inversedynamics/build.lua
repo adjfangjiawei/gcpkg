@@ -1,4 +1,6 @@
--- bullet-inversedynamics 3.25 -- atomic Bullet3 BulletInverseDynamics component port.
+-- bullet--bulletphysics/inversedynamics 3.25 -- atomic Bullet3 BulletInverseDynamics component port.
+-- Compiles ONLY src/BulletInverseDynamics linking store-managed LinearMath + Bullet3Common,
+-- and installs all BulletInverseDynamics *.hpp headers (which upstream's "*.h" glob omits).
 local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
@@ -15,21 +17,29 @@ return recipe.cmake {
     },
     dependencies = { "bullet--bulletphysics/3common", "bullet--bulletphysics/linearmath" },
     pre_build = function(ctx)
-        -- Patch src/CMakeLists.txt to build ONLY LinearMath Bullet3Common BulletInverseDynamics (skipping unrelated physics modules)
-        local p = util.join(ctx.src, "src", "CMakeLists.txt")
-        local txt = fs.read(p) or ""
-        txt = txt:gsub("SUBDIRS%(%s*BulletInverseDynamics.-Bullet3Common%)", "SUBDIRS(LinearMath Bullet3Common BulletInverseDynamics)")
-        fs.write(p, txt)
+        local lm = assert(ctx.dep("bullet--bulletphysics/linearmath"), "linearmath dep missing")
+        local b3c = assert(ctx.dep("bullet--bulletphysics/3common"), "3common dep missing")
+        local cm = table.concat({
+            "cmake_minimum_required(VERSION 3.16)",
+            "project(BulletInverseDynamics LANGUAGES C CXX)",
+            "set(CMAKE_POSITION_INDEPENDENT_CODE ON)",
+            "set(BULLET_VERSION 3.25)",
+            "set(BULLET_PHYSICS_SOURCE_DIR \"${CMAKE_CURRENT_SOURCE_DIR}\")",
+            "set(INSTALL_LIBS ON)",
+            "set(INCLUDE_INSTALL_DIR include/bullet)",
+            "add_library(LinearMath UNKNOWN IMPORTED)",
+            "find_library(LM_LIB NAMES LinearMath PATHS \"" .. lm.prefix .. "/lib\" NO_DEFAULT_PATH REQUIRED)",
+            "set_target_properties(LinearMath PROPERTIES IMPORTED_LOCATION \"${LM_LIB}\" INTERFACE_INCLUDE_DIRECTORIES \"" .. lm.prefix .. "/include/bullet\")",
+            "add_library(Bullet3Common UNKNOWN IMPORTED)",
+            "find_library(B3C_LIB NAMES Bullet3Common PATHS \"" .. b3c.prefix .. "/lib\" NO_DEFAULT_PATH REQUIRED)",
+            "set_target_properties(Bullet3Common PROPERTIES IMPORTED_LOCATION \"${B3C_LIB}\" INTERFACE_INCLUDE_DIRECTORIES \"" .. b3c.prefix .. "/include/bullet\")",
+            "add_subdirectory(src/BulletInverseDynamics)",
+            "install(DIRECTORY src/BulletInverseDynamics DESTINATION include/bullet FILES_MATCHING PATTERN \"*.h\" PATTERN \"*.hpp\")",
+            "",
+        }, "\n")
+        fs.write(util.join(ctx.src, "CMakeLists.txt"), cm)
     end,
     cmake = { generator = "Ninja", defines = {} },
-    post_install = function(ctx)
-        for _, other in ipairs({ "LinearMath", "Bullet3Common", "BulletCollision", "BulletDynamics", "BulletSoftBody" }) do
-            for _, ext in ipairs({ ".a", ".so" }) do
-                fs.rm(util.join(ctx.prefix, "lib", "lib" .. other .. ext))
-            end
-            fs.rm(util.join(ctx.prefix, "include", "bullet", other))
-        end
-    end,
     exports = {
         includes = { "@PREFIX@/include", "@PREFIX@/include/bullet" },
         libdirs = { "@LIBDIR@" },

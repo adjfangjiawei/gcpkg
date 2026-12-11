@@ -1,0 +1,5 @@
+schema: 1
+name: detour-tilecache-recastnavigation-tilecache_alloc
+version: 0.1.0
+dependencies:
+  detour-tilecache--recastnavigation: {}

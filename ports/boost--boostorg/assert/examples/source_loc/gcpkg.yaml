@@ -1,0 +1,5 @@
+schema: 1
+name: boost-boostorg-assert-source_loc
+version: 0.1.0
+dependencies:
+  boost--boostorg/assert: {}

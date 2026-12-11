@@ -9,6 +9,21 @@ options:
     default: false
     define: BUILD_TESTS
     description: "CMake define -DBUILD_TESTS"
+  build_python:
+    type: bool
+    default: false
+    define: BUILD_PYTHON
+    description: "Build CV-CUDA Python bindings"
+  build_python_wheel:
+    type: bool
+    default: false
+    define: BUILD_PYTHON_WHEEL
+    description: "Package CV-CUDA Python bindings into a wheel"
+  enable_compat_old_glibc:
+    type: bool
+    default: false
+    define: ENABLE_COMPAT_OLD_GLIBC
+    description: "Link legacy glibc 2.17 compat stubs (requires git-lfs)"
 
 features:
   no-tests:

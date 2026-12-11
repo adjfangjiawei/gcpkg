@@ -1,0 +1,5 @@
+schema: 1
+name: boringssl-google-pki-cert_pool
+version: 0.1.0
+dependencies:
+  boringssl--google/pki: {}

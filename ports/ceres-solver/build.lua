@@ -14,9 +14,10 @@ return recipe.cmake {
     dependencies = { "eigen--libeigen" },
     cmake = { defines = {} },
     exports = {
-        includes = { "@PREFIX@/include" },
+        includes = { "@PREFIX@/include", "@PREFIX@/include/ceres/internal/miniglog" },
         libdirs = { "@LIBDIR@" },
         libs = { "ceres" },
+        link_flags = { "-lpthread", "-lm" },
         binaries = {},
     },
 }

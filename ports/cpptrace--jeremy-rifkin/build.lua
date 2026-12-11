@@ -13,10 +13,14 @@ return recipe.cmake {
     },
     dependencies = { "zstd--facebook" },
     cmake = { defines = {} },
-    exports = {
-        includes = { "@PREFIX@/include" },
-        libdirs = { "@LIBDIR@" },
-        libs = { "cpptrace" },
-        binaries = {},
-    },
+    exports = function(ctx)
+        return {
+            includes = { "@PREFIX@/include" },
+            libdirs = { "@LIBDIR@" },
+            libs = { "cpptrace" },
+            defines = ctx.features.enabled["static"] and { "CPPTRACE_STATIC_DEFINE" } or {},
+            link_flags = { "-ldl" },
+            binaries = {},
+        }
+    end,
 }

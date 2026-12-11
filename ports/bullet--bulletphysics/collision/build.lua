@@ -1,4 +1,5 @@
--- bullet-collision 3.25 -- atomic Bullet3 BulletCollision component port.
+-- bullet--bulletphysics/collision 3.25 -- atomic Bullet3 BulletCollision component port.
+-- Compiles ONLY src/BulletCollision linking store-managed LinearMath (zero duplicate compilation).
 local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
@@ -15,21 +16,25 @@ return recipe.cmake {
     },
     dependencies = { "bullet--bulletphysics/linearmath" },
     pre_build = function(ctx)
-        -- Patch src/CMakeLists.txt to build ONLY LinearMath BulletCollision (skipping unrelated physics modules)
-        local p = util.join(ctx.src, "src", "CMakeLists.txt")
-        local txt = fs.read(p) or ""
-        txt = txt:gsub("SUBDIRS%(%s*BulletInverseDynamics.-Bullet3Common%)", "SUBDIRS(LinearMath BulletCollision)")
-        fs.write(p, txt)
+        local lm = assert(ctx.dep("bullet--bulletphysics/linearmath"), "linearmath dep missing")
+        local cm = table.concat({
+            "cmake_minimum_required(VERSION 3.16)",
+            "project(BulletCollision LANGUAGES C CXX)",
+            "set(CMAKE_POSITION_INDEPENDENT_CODE ON)",
+            "set(BULLET_VERSION 3.25)",
+            "set(BULLET_PHYSICS_SOURCE_DIR \"${CMAKE_CURRENT_SOURCE_DIR}\")",
+            "set(INSTALL_LIBS ON)",
+            "set(INCLUDE_INSTALL_DIR include/bullet)",
+            "add_library(LinearMath UNKNOWN IMPORTED)",
+            "find_library(LM_LIB NAMES LinearMath PATHS \"" .. lm.prefix .. "/lib\" NO_DEFAULT_PATH REQUIRED)",
+            "set_target_properties(LinearMath PROPERTIES IMPORTED_LOCATION \"${LM_LIB}\" INTERFACE_INCLUDE_DIRECTORIES \"" .. lm.prefix .. "/include/bullet\")",
+            "add_subdirectory(src/BulletCollision)",
+            "install(FILES src/btBulletCollisionCommon.h DESTINATION include/bullet)",
+            "",
+        }, "\n")
+        fs.write(util.join(ctx.src, "CMakeLists.txt"), cm)
     end,
     cmake = { generator = "Ninja", defines = {} },
-    post_install = function(ctx)
-        for _, other in ipairs({ "LinearMath", "Bullet3Common", "BulletDynamics", "BulletSoftBody", "BulletInverseDynamics" }) do
-            for _, ext in ipairs({ ".a", ".so" }) do
-                fs.rm(util.join(ctx.prefix, "lib", "lib" .. other .. ext))
-            end
-            fs.rm(util.join(ctx.prefix, "include", "bullet", other))
-        end
-    end,
     exports = {
         includes = { "@PREFIX@/include", "@PREFIX@/include/bullet" },
         libdirs = { "@LIBDIR@" },

@@ -17,6 +17,7 @@ return recipe.cmake {
         includes = { "@PREFIX@/include" },
         libdirs = { "@LIBDIR@" },
         libs = { "blosc2" },
+        link_flags = { "-lpthread", "-lm" },
         binaries = {},
     },
 }

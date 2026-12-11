@@ -1,0 +1,5 @@
+schema: 1
+name: ceres-solver-quadratic_min
+version: 0.1.0
+dependencies:
+  ceres-solver: {}
