@@ -45,7 +45,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
-local r20 = require("gcpkg.r20")
+local helpers = require("gcpkg.port_helpers")
 
 local VERSION = "1.92.0"
 local VERSION_NUMBER = 109200
@@ -259,9 +259,9 @@ local function build(ctx)
     for _, k in ipairs({ "headers", "sanity", "license" }) do
         assert(on[k], "gcpkg: mp11: mandatory capability OFF: " .. k)
     end
-    r20.restrict_pkgconfig(ctx)
+    helpers.restrict_pkgconfig(ctx)
 
-    local boost = assert(r20.dep_prefix(ctx, "boost"),
+    local boost = assert(helpers.dep_prefix(ctx, "boost"),
                          "gcpkg: mp11: missing boost dependency")
     local boost_ver = "?"
     for _, m in ipairs(ctx.dependencies or {}) do

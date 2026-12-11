@@ -1,8 +1,8 @@
 -- sdl3 3.4.20 -- gcpkg port definition.
 -- Static SDL3 with source-built Wayland/ALSA/udev/dbus; X11/EGL/Vulkan and other host SDKs off.
--- License files are installed under share/doc/sdl3 by gcpkg.r20.
+-- License files are installed under share/doc/sdl3 by gcpkg.port_helpers.
 local recipe = require("gcpkg.recipe")
-local r20 = require("gcpkg.r20")
+local helpers = require("gcpkg.port_helpers")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
@@ -13,15 +13,15 @@ return recipe.cmake {
     description = "SDL3 static library with source-built Wayland/ALSA/udev/dbus ports, no X11/EGL/Vulkan",
     source = { url = "https://codeload.github.com/libsdl-org/SDL/tar.gz/refs/tags/release-3.4.20", sha256 = "5cb56d4223a41283f3c2baf6f1263fba171692409ae405a50417a7c8e7e28deb", strip = 1 },
     dependencies = { "alsa-lib", "eudev", "libdecor", "libxkbcommon", "wayland", "wayland-protocols", "dbus" },
-    pre_build = function(ctx) r20.sdl3_source_only_wayland(ctx) end,
+    pre_build = function(ctx) helpers.sdl3_source_only_wayland(ctx) end,
     cmake = {
         generator = "Ninja",
         defines = function(ctx)
             local hasAlsa = ctx.dep("alsa-lib") ~= nil
             local hasDbus = ctx.dep("dbus") ~= nil
-            local alsa = hasAlsa and r20.lib_file(ctx, "alsa-lib", "asound") or nil
-            local dbusFlags = hasDbus and r20.dep_include_flags(ctx, "dbus") or ""
-            local dbusDirs = hasDbus and r20.dep_include_dirs(ctx, "dbus") or ""
+            local alsa = hasAlsa and helpers.lib_file(ctx, "alsa-lib", "asound") or nil
+            local dbusFlags = hasDbus and helpers.dep_include_flags(ctx, "dbus") or ""
+            local dbusDirs = hasDbus and helpers.dep_include_dirs(ctx, "dbus") or ""
             local linkage = ctx.linkage and ctx.linkage() or "static"
             local sharedOn = (linkage == "shared" or linkage == "both") and "ON" or "OFF"
             local staticOn = (linkage ~= "shared") and "ON" or "OFF"
@@ -31,11 +31,11 @@ return recipe.cmake {
                 CMAKE_C_FLAGS = dbusFlags,
                 CMAKE_CXX_FLAGS = dbusFlags,
                 CMAKE_REQUIRED_INCLUDES = dbusDirs,
-                CMAKE_PREFIX_PATH = r20.cmake_prefix(ctx),
-                CMAKE_LIBRARY_PATH = r20.direct_path_list(ctx, "libdirs"),
-                CMAKE_INCLUDE_PATH = r20.direct_path_list(ctx, "includes"),
-                ALSA_INCLUDE_DIR = hasAlsa and r20.dep_include(ctx, "alsa-lib") or "",
-                ALSA_INCLUDE_DIRS = hasAlsa and r20.dep_include(ctx, "alsa-lib") or "",
+                CMAKE_PREFIX_PATH = helpers.cmake_prefix(ctx),
+                CMAKE_LIBRARY_PATH = helpers.direct_path_list(ctx, "libdirs"),
+                CMAKE_INCLUDE_PATH = helpers.direct_path_list(ctx, "includes"),
+                ALSA_INCLUDE_DIR = hasAlsa and helpers.dep_include(ctx, "alsa-lib") or "",
+                ALSA_INCLUDE_DIRS = hasAlsa and helpers.dep_include(ctx, "alsa-lib") or "",
                 ALSA_LIBRARY = alsa or "",
                 ALSA_LIBRARIES = alsa or "",
                 BUILD_SHARED_LIBS = sharedOn,
@@ -207,5 +207,5 @@ return recipe.cmake {
                        "-lwayland-client", "-lwayland-cursor", "-lwayland-egl",
                        "-lxkbcommon", "-lpthread", "-lm", "-lstdc++" },
     },
-    post_install = function(ctx) r20.license(ctx, { "LICENSE.txt" }) end,
+    post_install = function(ctx) helpers.license(ctx, { "LICENSE.txt" }) end,
 }

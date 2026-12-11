@@ -34,7 +34,7 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
 local cmake = require("gcpkg.build.cmake")
-local r20 = require("gcpkg.r20")
+local helpers = require("gcpkg.port_helpers")
 
 local VERSION = "1.1.0"
 local SOURCE_SHA = "bf7ced29704a1e696fbccf2a2b4ea068e7774fa37f6d7dd4039d0787f8bed98e"
@@ -210,7 +210,7 @@ end
 
 local function dep_libdirs(ctx)
     local dirs = {}
-    for _, p in ipairs(r20.all_prefixes(ctx) or {}) do
+    for _, p in ipairs(helpers.all_prefixes(ctx) or {}) do
         local d = util.join(p, "lib")
         if fs.isdir(d) then dirs[#dirs + 1] = d end
     end

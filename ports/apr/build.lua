@@ -14,7 +14,7 @@
 -- the UUID capability uses the source-built util-linux port.
 
 local recipe = require("gcpkg.recipe")
-local r20 = require("gcpkg.r20")
+local helpers = require("gcpkg.port_helpers")
 local triplet = require("gcpkg.triplet")
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")

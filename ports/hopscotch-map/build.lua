@@ -37,7 +37,7 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
 local cmake = require("gcpkg.build.cmake")
-local r20 = require("gcpkg.r20")
+local helpers = require("gcpkg.port_helpers")
 
 local VERSION = "2.3.1"
 
@@ -316,7 +316,7 @@ return recipe.cmake {
         }
 
         if on["tests"] then
-            local boost = assert(r20.dep_prefix(ctx, "boost"),
+            local boost = assert(helpers.dep_prefix(ctx, "boost"),
                                  "gcpkg: hopscotch-map: missing boost dependency")
             local r = run_upstream_tests(ctx, incdir, util.join(boost, "include"))
             facts[#facts + 1] = "tests_cases=" .. tostring(r.cases)

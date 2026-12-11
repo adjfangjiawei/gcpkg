@@ -17,7 +17,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local log = require("gcpkg.log")
-local r20 = require("gcpkg.r20")
+local helpers = require("gcpkg.port_helpers")
 local triplet = require("gcpkg.triplet")
 
 -- Run a shell command, capture its output and rc into files inside the build
@@ -138,7 +138,7 @@ return recipe.autotools {
         -- for port builds (dependency_env(include_flags=false)).  Expose the
         -- source-built lzo headers through the compiler-level include search
         -- path so COMPRESSION_LZO=1 really compiles and links -llzo2.
-        local inc = r20.dep_include(ctx, "lzo")
+        local inc = helpers.dep_include(ctx, "lzo")
         local prev = ctx.env.CPATH
         ctx.env.CPATH = (prev and prev ~= "") and (inc .. ":" .. prev) or inc
         -- Drop stale auto-generated dependency files.  DEPCOMMAND uses

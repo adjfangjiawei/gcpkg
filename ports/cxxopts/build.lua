@@ -9,7 +9,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
-local r20 = require("gcpkg.r20")
+local helpers = require("gcpkg.port_helpers")
 local cmake = require("gcpkg.build.cmake")
 
 local VERSION = "3.2.0"
@@ -49,7 +49,7 @@ local function dep_info(ctx, name)
 end
 local function cmake_prefixes(ctx)
     local out = { ctx.prefix }
-    for _, p in ipairs(util.split(r20.all_cmake_prefix(ctx), ";")) do
+    for _, p in ipairs(util.split(helpers.all_cmake_prefix(ctx), ";")) do
         if p ~= "" then out[#out + 1] = p end
     end
     return util.uniq(out)
@@ -145,7 +145,7 @@ return recipe.cmake {
         if icu then allowed[#allowed + 1] = icu_include end
         allowed = util.uniq(allowed)
 
-        r20.restrict_pkgconfig(ctx)
+        helpers.restrict_pkgconfig(ctx)
         local wrapper = util.join(ctx.store.bin, "gcpkg-pkg-config")
         assert(fs.isfile(wrapper), "gcpkg: cxxopts: source-only pkg-config wrapper missing")
         local pc_list = table.concat(pc_dirs, ":")

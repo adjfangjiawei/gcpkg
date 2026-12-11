@@ -5,7 +5,7 @@
 -- a source-built tool dependency, so Meson never silently uses apt packages.
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
-local r20 = require("gcpkg.r20")
+local helpers = require("gcpkg.port_helpers")
 
 local function shQuote(s)
     return "'" .. s:gsub("'", "'\\''") .. "'"
@@ -30,7 +30,7 @@ return {
             if ctx.features and ctx.features.enabled["system_python"] then
                 py = "python3"
             else
-                local pyprefix = r20.dep_prefix(ctx, "python")
+                local pyprefix = helpers.dep_prefix(ctx, "python")
                 py = util.join(pyprefix, "bin", "python3")
                 if not fs.isfile(py) then
                     for _, entry in ipairs(fs.listdir(util.join(pyprefix, "bin")) or {}) do
@@ -59,7 +59,7 @@ return {
             end
         end
         if opt.skip_post_install ~= true then
-            r20.license(ctx, { "COPYING" })
+            helpers.license(ctx, { "COPYING" })
         end
 
         local mesonPy = util.join(lib, "meson.py")

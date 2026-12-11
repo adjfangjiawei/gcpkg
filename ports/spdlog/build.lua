@@ -33,7 +33,7 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
 local cmake = require("gcpkg.build.cmake")
-local r20 = require("gcpkg.r20")
+local helpers = require("gcpkg.port_helpers")
 
 local VERSION = "1.15.3"
 local SOURCE_SHA = "15a04e69c222eb6c01094b5c7ff8a249b36bb22788d72519646fb85feb267e67"
@@ -109,7 +109,7 @@ int main()
 
 local function dep_libdirs(ctx)
     local dirs = {}
-    for _, p in ipairs(r20.all_prefixes(ctx) or {}) do
+    for _, p in ipairs(helpers.all_prefixes(ctx) or {}) do
         local d = util.join(p, "lib")
         if fs.isdir(d) then dirs[#dirs + 1] = d end
     end
@@ -266,7 +266,7 @@ return recipe.cmake {
         -- external fmt: spdlog must NOT ship its bundled copy, and it must link
         -- the fmt that the gcpkg fmt port installed
         local bundled = fs.isdir(util.join(incdir, "spdlog", "fmt", "bundled"))
-        local fmt_prefix = r20.dep_prefix(ctx, "fmt")
+        local fmt_prefix = helpers.dep_prefix(ctx, "fmt")
         if on["fmt-external"] then
             assert(not bundled,
                    "gcpkg: spdlog: SPDLOG_FMT_EXTERNAL=ON but spdlog/fmt/bundled " ..
@@ -386,7 +386,7 @@ return recipe.cmake {
                 -- spdlogConfig.cmake puts on the imported target; a consumer
                 -- that compiles by hand has to pass it too
                 libs[#libs + 1] = "fmt"
-                local fp = assert(r20.dep_prefix(ctx, "fmt"),
+                local fp = assert(helpers.dep_prefix(ctx, "fmt"),
                                   "gcpkg: spdlog: fmt dependency prefix missing")
                 libdirs[#libdirs + 1] = util.join(fp, "lib")
                 includes[#includes + 1] = util.join(fp, "include")

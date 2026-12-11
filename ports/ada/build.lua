@@ -25,7 +25,7 @@
 local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local triplet = require("gcpkg.triplet")
-local r20 = require("gcpkg.r20")
+local helpers = require("gcpkg.port_helpers")
 
 local CPM_SHIM = [==[
 # gcpkg local CPM shim.  Replaces the upstream network bootstrap
@@ -288,13 +288,13 @@ return recipe.cmake {
                 d.zuri_DIR = zuri .. "/lib/cmake/zuri"
                 d.GCPKG_SERVO_URL_DIR = servo .. "/lib/cmake/servo-url"
 
-                d.GCPKG_URLPARSER_LIB = r20.lib_file(ctx, "urlparser", "urlparser")
-                d.GCPKG_URLPARSER_INCLUDE = r20.dep_include(ctx, "urlparser")
-                d.GCPKG_HTTPPARSER_LIB = r20.lib_file(ctx, "httpparser", "http_parser")
-                d.GCPKG_HTTPPARSER_INCLUDE = r20.dep_include(ctx, "httpparser")
-                d.GCPKG_BOOST_URL_INCLUDE = r20.dep_include(ctx, "boost-url")
-                d.GCPKG_BOOST_INCLUDE = r20.dep_include(ctx, "boost")
-                d.GCPKG_CURL_INCLUDE = r20.dep_include(ctx, "curl")
+                d.GCPKG_URLPARSER_LIB = helpers.lib_file(ctx, "urlparser", "urlparser")
+                d.GCPKG_URLPARSER_INCLUDE = helpers.dep_include(ctx, "urlparser")
+                d.GCPKG_HTTPPARSER_LIB = helpers.lib_file(ctx, "httpparser", "http_parser")
+                d.GCPKG_HTTPPARSER_INCLUDE = helpers.dep_include(ctx, "httpparser")
+                d.GCPKG_BOOST_URL_INCLUDE = helpers.dep_include(ctx, "boost-url")
+                d.GCPKG_BOOST_INCLUDE = helpers.dep_include(ctx, "boost")
+                d.GCPKG_CURL_INCLUDE = helpers.dep_include(ctx, "curl")
 
                 -- Real Rust version from the source-built toolchain port.
                 local rustver

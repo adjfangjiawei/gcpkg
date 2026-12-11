@@ -1,8 +1,8 @@
 -- x265 3.4 -- gcpkg port definition.
 -- Static HEVC encoder; CLI/shared library and optional host SDKs disabled.
--- License files are installed under share/doc/x265 by gcpkg.r20.
+-- License files are installed under share/doc/x265 by gcpkg.port_helpers.
 local recipe = require("gcpkg.recipe")
-local r20 = require("gcpkg.r20")
+local helpers = require("gcpkg.port_helpers")
 
 return recipe.cmake {
     name = "x265",
@@ -12,7 +12,7 @@ return recipe.cmake {
     description = "x265 3.4 static HEVC encoder source port for FFmpeg",
     source = { url = "https://codeload.github.com/videolan/x265/tar.gz/refs/tags/3.4", sha256 = "544d147bf146f8994a7bf8521ed878c93067ea1c7c6e93ab602389be3117eaaf", strip = 1 },
     dependencies = {},
-    pre_build = function(ctx) r20.patch_x265_cmake_policies(ctx) end,
+    pre_build = function(ctx) helpers.patch_x265_cmake_policies(ctx) end,
     cmake = {
         generator = "Ninja",
         source = "source",
@@ -26,5 +26,5 @@ return recipe.cmake {
         binaries = {},
         link_flags = { "-lstdc++", "-lm", "-lpthread", "-ldl" },
     },
-    post_install = function(ctx) r20.license(ctx, { "COPYING" }) end,
+    post_install = function(ctx) helpers.license(ctx, { "COPYING" }) end,
 }

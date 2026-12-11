@@ -1,8 +1,8 @@
 -- lame 3.100 -- gcpkg port definition.
 -- Static MP3 encoder; frontend, decoder, GTK and shared library disabled.
--- License files are installed under share/doc/lame by gcpkg.r20.
+-- License files are installed under share/doc/lame by gcpkg.port_helpers.
 local recipe = require("gcpkg.recipe")
-local r20 = require("gcpkg.r20")
+local helpers = require("gcpkg.port_helpers")
 
 return recipe.autotools {
     name = "lame",
@@ -22,5 +22,5 @@ return recipe.autotools {
         binaries = {},
         link_flags = { "-lm" },
     },
-    post_install = function(ctx) r20.license(ctx, { "LICENSE", "COPYING" }) end,
+    post_install = function(ctx) helpers.license(ctx, { "LICENSE", "COPYING" }) end,
 }

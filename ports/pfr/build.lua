@@ -38,7 +38,7 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
 local cmake = require("gcpkg.build.cmake")
-local r20 = require("gcpkg.r20")
+local helpers = require("gcpkg.port_helpers")
 
 local VERSION = "1.92.0"
 local CACHE_NAME = "pfr-1.92.0-boost-1.92.0"
@@ -269,9 +269,9 @@ local function build(ctx)
     for _, k in ipairs({ "headers", "sanity", "license" }) do
         assert(on[k], "gcpkg: pfr: mandatory capability OFF: " .. k)
     end
-    r20.restrict_pkgconfig(ctx)
+    helpers.restrict_pkgconfig(ctx)
 
-    local boost = assert(r20.dep_prefix(ctx, "boost"),
+    local boost = assert(helpers.dep_prefix(ctx, "boost"),
                          "gcpkg: pfr: missing boost dependency")
     local boost_ver = "?"
     for _, m in ipairs(ctx.dependencies or {}) do

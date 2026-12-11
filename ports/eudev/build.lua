@@ -1,8 +1,8 @@
 -- eudev 3.3.0 -- gcpkg port definition.
 -- Static libudev only; programs and optional host libraries are disabled.
--- License files are installed under share/doc/eudev by gcpkg.r20.
+-- License files are installed under share/doc/eudev by gcpkg.port_helpers.
 local recipe = require("gcpkg.recipe")
-local r20 = require("gcpkg.r20")
+local helpers = require("gcpkg.port_helpers")
 
 return recipe.autotools {
     name = "eudev",
@@ -29,5 +29,5 @@ return recipe.autotools {
         binaries = {},
         link_flags = { "-lpthread", "-lrt", "-lm" },
     },
-    post_install = function(ctx) r20.license(ctx, { "COPYING" }) end,
+    post_install = function(ctx) helpers.license(ctx, { "COPYING" }) end,
 }

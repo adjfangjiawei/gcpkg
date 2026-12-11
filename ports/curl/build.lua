@@ -8,7 +8,7 @@
 -- runtests.pl custom target, verifies generated docs/pkgconfig/upstream CONFIG
 -- and runs independent consumers plus a direct C sanity binary.
 local recipe = require("gcpkg.recipe")
-local r20 = require("gcpkg.r20")
+local helpers = require("gcpkg.port_helpers")
 local triplet = require("gcpkg.triplet")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
@@ -187,7 +187,7 @@ printf 'prefill=ON reason=official_upstream_unix_cache_plus_shared_triplet_facts
 
         -- Source-only pkg-config: the R20 wrapper is kept, but BOTH PATH and
         -- LIBDIR are pinned to the exact seven source-port .pc directories.
-        r20.restrict_pkgconfig(ctx)
+        helpers.restrict_pkgconfig(ctx)
         local pc_dirs = pkgconfig_dirs(ctx)
         local pc_path = table.concat(pc_dirs, ":")
         local prefixes = dep_prefixes(ctx)
@@ -614,7 +614,7 @@ printf 'prefill=ON reason=official_upstream_unix_cache_plus_shared_triplet_facts
                    "gcpkg: curl: generated curl.1 missing")
         end
         if on["license"] then
-            r20.license(ctx, { "COPYING", "README", "RELEASE-NOTES", "docs/FAQ",
+            helpers.license(ctx, { "COPYING", "README", "RELEASE-NOTES", "docs/FAQ",
                                "docs/KNOWN_BUGS", "docs/THANKS", "docs/BUGS.md" })
             local docdir = util.join(prefix, "share", "doc", "curl")
             for _, name in ipairs({ "COPYING", "README", "RELEASE-NOTES", "FAQ",

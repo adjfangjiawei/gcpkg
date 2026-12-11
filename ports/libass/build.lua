@@ -1,8 +1,8 @@
 -- libass 0.17.5 -- gcpkg port definition.
 -- Static subtitle renderer on source-built freetype/fribidi/harfbuzz/fontconfig.
--- License files are installed under share/doc/libass by gcpkg.r20.
+-- License files are installed under share/doc/libass by gcpkg.port_helpers.
 local recipe = require("gcpkg.recipe")
-local r20 = require("gcpkg.r20")
+local helpers = require("gcpkg.port_helpers")
 
 return recipe.meson {
     name = "libass",
@@ -13,7 +13,7 @@ return recipe.meson {
     source = { url = "https://codeload.github.com/libass/libass/tar.gz/refs/tags/0.17.5", sha256 = "fa286fc9ee1ba3b932703a3df7b8474d01dc8abe29ec69b6fa68781dc4bf7acc", strip = 1 },
     dependencies = { "meson", "freetype", "fribidi", "harfbuzz", "fontconfig", "expat",
                      "bzip2", "brotli", "libpng", "zlib" },
-    pre_build = function(ctx) r20.restrict_pkgconfig(ctx) end,
+    pre_build = function(ctx) helpers.restrict_pkgconfig(ctx) end,
     meson = {
         options = {},
         auto_features = "disabled",
@@ -30,5 +30,5 @@ return recipe.meson {
                        "-lexpat", "-lz", "-lbz2", "-lbrotlidec", "-lbrotlienc",
                        "-lpng16", "-lm", "-lpthread", "-ldl" },
     },
-    post_install = function(ctx) r20.license(ctx, { "COPYING" }) end,
+    post_install = function(ctx) helpers.license(ctx, { "COPYING" }) end,
 }

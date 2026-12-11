@@ -9,7 +9,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
-local r20 = require("gcpkg.r20")
+local helpers = require("gcpkg.port_helpers")
 local cmake = require("gcpkg.build.cmake")
 
 local VERSION = "11.2.0"
@@ -52,7 +52,7 @@ local function make_defines(ctx, shared)
     local gtest_libdir = gtest and ((gtest.libdirs or {})[1] or
                           util.join(gtest_prefix, "lib")) or ""
     local prefixes = { ctx.prefix }
-    for _, p in ipairs(util.split(r20.all_cmake_prefix(ctx), ";")) do
+    for _, p in ipairs(util.split(helpers.all_cmake_prefix(ctx), ";")) do
         if p ~= "" then prefixes[#prefixes + 1] = p end
     end
     prefixes = util.uniq(prefixes)
@@ -205,7 +205,7 @@ printf 'registry=OFF\nno_compiler_probe=ON\nno_network_download=ON\n' >> "$out"
             "",
         }, "\n"))
 
-        r20.restrict_pkgconfig(ctx)
+        helpers.restrict_pkgconfig(ctx)
         local pc_dir = util.join(ctx.prefix, "lib", "pkgconfig")
         local wrapper = util.join(ctx.store.bin, "gcpkg-pkg-config")
         assert(fs.isfile(wrapper),

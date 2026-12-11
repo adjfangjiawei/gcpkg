@@ -49,7 +49,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
-local r20 = require("gcpkg.r20")
+local helpers = require("gcpkg.port_helpers")
 
 local VERSION = "1.7.0"
 local CACHE_NAME = "hana-1.7.0-v1.7.0"
@@ -230,7 +230,7 @@ return recipe.cmake {
             local on = ctx.features.enabled
             local boost_args = {}
             if on["tests"] then
-                local boost = assert(r20.dep_prefix(ctx, "boost"),
+                local boost = assert(helpers.dep_prefix(ctx, "boost"),
                                      "gcpkg: hana: missing boost dependency")
                 -- upstream does find_package(Boost 1.64); this host has a system
                 -- Boost in /usr/include, so pin the config package to the store.

@@ -36,7 +36,7 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
 local cmake = require("gcpkg.build.cmake")
-local r20 = require("gcpkg.r20")
+local helpers = require("gcpkg.port_helpers")
 
 local VERSION = "3.5.0"
 local SOURCE_SHA = "86c0f6d2836b184a250fc2907091c076bf53c9603dd291eaebade36cc342e13c"
@@ -192,7 +192,7 @@ end
 local function run_upstream_tests(ctx)
     local jobs = tostring(ctx.jobs or 4)
     local dbuild = util.join(ctx.build_dir, "tests-build")
-    local prefix_path = r20.all_cmake_prefix(ctx) or ""
+    local prefix_path = helpers.all_cmake_prefix(ctx) or ""
     -- Through the adapter: the compiler, the forced compiler check, the policy
     -- argument and the no-probe result table are gcpkg's.  Only two settings are
     -- the port's own: SOL2_TESTS follows the `tests` feature, and
@@ -346,7 +346,7 @@ return recipe.cmake {
         end
 
         if on["sanity"] then
-            local lua = assert(r20.dep_prefix(ctx, "lua"),
+            local lua = assert(helpers.dep_prefix(ctx, "lua"),
                                "gcpkg: sol2: missing lua dependency")
             local probe = util.join(vdir, "sol2_probe.cpp")
             fs.write(probe, PROBE)

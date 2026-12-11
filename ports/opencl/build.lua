@@ -1,8 +1,8 @@
 -- opencl 2026.05.29 -- gcpkg port definition.
 -- Khronos OpenCL ICD loader on the source-built opencl-headers port.
--- License files are installed under share/doc/opencl by gcpkg.r20.
+-- License files are installed under share/doc/opencl by gcpkg.port_helpers.
 local recipe = require("gcpkg.recipe")
-local r20 = require("gcpkg.r20")
+local helpers = require("gcpkg.port_helpers")
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 
@@ -17,10 +17,10 @@ return recipe.cmake {
     cmake = {
         generator = "Ninja",
         defines = function(ctx)
-            local inc = r20.dep_include(ctx, "opencl-headers")
+            local inc = helpers.dep_include(ctx, "opencl-headers")
             return {
                 CMAKE_INSTALL_LIBDIR = "lib",
-                CMAKE_PREFIX_PATH = r20.cmake_prefix(ctx),
+                CMAKE_PREFIX_PATH = helpers.cmake_prefix(ctx),
                 CMAKE_C_FLAGS = "-I" .. inc,
                 CMAKE_CXX_FLAGS = "-I" .. inc,
                 OPENCL_ICD_LOADER_HEADERS_DIR = inc,
@@ -39,7 +39,7 @@ return recipe.cmake {
     post_install = function(ctx)
         local inc = util.join(ctx.prefix, "include")
         fs.mkdirs(inc)
-        local dep_inc = r20.dep_include(ctx, "opencl-headers")
+        local dep_inc = helpers.dep_include(ctx, "opencl-headers")
         local cl = util.join(dep_inc, "CL")
         if fs.isdir(cl) then
             ctx.exec({ "cp", "-a", cl, inc }, { log = ctx.log })
@@ -48,6 +48,6 @@ return recipe.cmake {
         if fs.isfile(extra) and fs.isdir(util.join(inc, "CL")) then
             ctx.exec({ "cp", "-a", extra, util.join(inc, "CL") }, { log = ctx.log })
         end
-        r20.license(ctx, { "LICENSE" })
+        helpers.license(ctx, { "LICENSE" })
     end,
 }

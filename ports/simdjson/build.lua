@@ -11,7 +11,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
-local r20 = require("gcpkg.r20")
+local helpers = require("gcpkg.port_helpers")
 local cmake = require("gcpkg.build.cmake")
 
 local VERSION = "3.10.0"
@@ -46,7 +46,7 @@ local function dep_prefix(ctx, name)
 end
 local function cmake_prefixes(ctx)
     local out = { ctx.prefix }
-    for _, p in ipairs(util.split(r20.all_cmake_prefix(ctx), ";")) do
+    for _, p in ipairs(util.split(helpers.all_cmake_prefix(ctx), ";")) do
         if p ~= "" then out[#out + 1] = p end
     end
     return util.uniq(out)
@@ -157,9 +157,9 @@ find_package(benchmark 1.9.1 CONFIG REQUIRED)
                                         prev_flags .. " " or "") .. COMPAT_FLAG
 
         local own_pc = util.join(ctx.prefix, "lib", "pkgconfig")
-        r20.restrict_pkgconfig(ctx)
+        helpers.restrict_pkgconfig(ctx)
         local pc_dirs = util.uniq(util.concat({ own_pc },
-            r20.pkgconfig_dirs(ctx)))
+            helpers.pkgconfig_dirs(ctx)))
         local allowed = { util.join(ctx.prefix, "include") }
         for _, m in ipairs(ctx.dependencies or {}) do
             for _, p in ipairs(m.includes or {}) do
@@ -375,7 +375,7 @@ printf 'no_homemade_config=1\ndeveloper_mode=ON\noffline=ON\n' >> "$out"
         end
         ld_parts = util.uniq(ld_parts)
         local pc_dirs = util.uniq(util.concat({ pkgdir },
-            r20.pkgconfig_dirs(ctx)))
+            helpers.pkgconfig_dirs(ctx)))
         local allowed = { incdir }
         for _, m in ipairs(ctx.dependencies or {}) do
             for _, p in ipairs(m.includes or {}) do allowed[#allowed + 1] = p end

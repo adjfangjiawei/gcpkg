@@ -9,7 +9,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
-local r20 = require("gcpkg.r20")
+local helpers = require("gcpkg.port_helpers")
 local cmake = require("gcpkg.build.cmake")
 
 local VERSION = "1.9.1"
@@ -144,7 +144,7 @@ printf 'registry=OFF\nno_compiler_probe=ON\nno_network_download=ON\n' >> "$out"
             "",
         }, "\n"))
 
-        r20.restrict_pkgconfig(ctx)
+        helpers.restrict_pkgconfig(ctx)
         local pc_dir = util.join(ctx.prefix, "lib", "pkgconfig")
         local wrapper = util.join(ctx.store.bin, "gcpkg-pkg-config")
         assert(fs.isfile(wrapper),

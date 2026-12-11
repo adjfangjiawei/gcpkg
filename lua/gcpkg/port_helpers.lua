@@ -1,5 +1,7 @@
--- Helpers for the R20 source-only port batch.
--- No host paths, no system -dev packages and no credentials live here.
+-- gcpkg.port_helpers -- dependency prefix, compiler flag, pkg-config isolation,
+-- and recipe helper utilities for source-built ports.
+-- Keeps direct vs. transitive dependency scopes strictly separated so compiler
+-- probes and pkg-config --cflags never leak unrelated include paths or host -dev trees.
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local M = {}
@@ -80,8 +82,8 @@ function M.dep_include_flags(ctx, name)
 end
 
 -- CMAKE_REQUIRED_INCLUDES is a CMake list of directories, not a shell flag
--- string.  Passing "-I..." here made every try_compile search a bogus path
--- like <scratch>/-I/prefix/include.
+-- string. Passing "-I..." here makes try_compile search bogus paths like
+-- <scratch>/-I/prefix/include.
 function M.dep_include_dirs(ctx, name)
     local m = ctx.dep(name)
     assert(m, "missing dependency: " .. tostring(name))
@@ -119,8 +121,18 @@ function M.restrict_pkgconfig(ctx)
     ctx.env.GCPKG_PKG_CONFIG_INCLUDE_PREFIXES =
         table.concat(util.uniq(allowed), ":")
 
-    local real = "/usr/bin/pkg-config"
-    assert(fs.isfile(real), "system pkg-config tool is missing: " .. real)
+    local tools = require("gcpkg.tools")
+    local storeRoot = ctx.store and ctx.store.root or nil
+    local real = tools.resolve("pkg-config", storeRoot)
+    if not fs.isfile(real) then
+        local pkgconf = tools.resolve("pkgconf", storeRoot)
+        if fs.isfile(pkgconf) then
+            real = pkgconf
+        else
+            real = "/usr/bin/pkg-config"
+        end
+    end
+    assert(fs.isfile(real), "pkg-config / pkgconf tool is missing: " .. tostring(real))
     local wrapper = util.join(ctx.store.bin, "gcpkg-pkg-config")
     fs.write(wrapper, [==[
 #!/usr/bin/env bash
@@ -226,10 +238,17 @@ shared_module('decor-dummy',
 end
 
 function M.enable_source_wrap_proxy(ctx)
-    local p = "http://127.0.0.1:7890"
-    for _, k in ipairs({ "http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY",
-                         "ALL_PROXY", "all_proxy" }) do
-        ctx.env[k] = p
+    local okP, proxyMod = pcall(require, "gcpkg.proxy")
+    local p = (okP and proxyMod.active and proxyMod.active().url)
+           or gcpkg.sys.getenv("HTTPS_PROXY")
+           or gcpkg.sys.getenv("HTTP_PROXY")
+           or gcpkg.sys.getenv("https_proxy")
+           or gcpkg.sys.getenv("http_proxy")
+    if p and p ~= "" then
+        for _, k in ipairs({ "http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY",
+                             "ALL_PROXY", "all_proxy" }) do
+            ctx.env[k] = p
+        end
     end
     ctx.env.GIT_TERMINAL_PROMPT = "0"
 end
@@ -246,8 +265,8 @@ end
 
 -- Only direct dependency exports belong in --extra-cflags / --extra-ldflags.
 -- ctx.includes / ctx.libdirs contain the whole transitive closure; injecting
--- those into a configure line made every compiler probe search dozens of
--- unrelated headers and was the R20 performance bug.
+-- those into a configure line makes every compiler probe search dozens of
+-- unrelated headers.
 function M.flags(ctx)
     local cflags, ldflags = {}, {}
     for _, i in ipairs(direct_values(ctx, "includes")) do

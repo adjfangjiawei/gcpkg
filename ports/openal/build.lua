@@ -1,8 +1,8 @@
 -- openal 1.25.2 -- gcpkg port definition.
 -- OpenAL Soft static library; SDL3/ALSA backends use source-built ports.
--- License files are installed under share/doc/openal by gcpkg.r20.
+-- License files are installed under share/doc/openal by gcpkg.port_helpers.
 local recipe = require("gcpkg.recipe")
-local r20 = require("gcpkg.r20")
+local helpers = require("gcpkg.port_helpers")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
@@ -13,22 +13,22 @@ return recipe.cmake {
     description = "OpenAL Soft static library with source-built SDL3/ALSA backends and Wave/Null",
     source = { url = "https://codeload.github.com/kcat/openal-soft/tar.gz/refs/tags/1.25.2", sha256 = "fb27e5839aa11f0e5b9d33756965291fad5d6909ab928ea1f796f4a1a6877894", strip = 1 },
     dependencies = { "sdl3", "alsa-lib" },
-    pre_build = function(ctx) r20.restrict_pkgconfig(ctx) end,
+    pre_build = function(ctx) helpers.restrict_pkgconfig(ctx) end,
     cmake = {
         generator = "Ninja",
         defines = function(ctx)
             local d = {
                 CMAKE_INSTALL_LIBDIR = "lib",
-                CMAKE_PREFIX_PATH = r20.cmake_prefix(ctx),
+                CMAKE_PREFIX_PATH = helpers.cmake_prefix(ctx),
             }
             if ctx.dep("sdl3") then
-                local sdl = r20.dep_prefix(ctx, "sdl3")
+                local sdl = helpers.dep_prefix(ctx, "sdl3")
                 d.SDL3_DIR = util.join(sdl, "lib", "cmake", "SDL3")
             end
             if ctx.dep("alsa-lib") then
-                local alsa = r20.lib_file(ctx, "alsa-lib", "asound")
-                d.ALSA_INCLUDE_DIR = r20.dep_include(ctx, "alsa-lib")
-                d.ALSA_INCLUDE_DIRS = r20.dep_include(ctx, "alsa-lib")
+                local alsa = helpers.lib_file(ctx, "alsa-lib", "asound")
+                d.ALSA_INCLUDE_DIR = helpers.dep_include(ctx, "alsa-lib")
+                d.ALSA_INCLUDE_DIRS = helpers.dep_include(ctx, "alsa-lib")
                 d.ALSA_LIBRARY = alsa
                 d.ALSA_LIBRARIES = alsa
             end
@@ -48,6 +48,6 @@ return recipe.cmake {
         link_flags = { "-lasound", "-lSDL3", "-ldl", "-lpthread", "-lstdc++", "-lm" },
     },
     post_install = function(ctx)
-        r20.license(ctx, { "COPYING", "fmt-11.2.0/LICENSE", "gsl/LICENSE" })
+        helpers.license(ctx, { "COPYING", "fmt-11.2.0/LICENSE", "gsl/LICENSE" })
     end,
 }

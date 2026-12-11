@@ -1,7 +1,7 @@
 -- x264 snapshot-0480cb05 -- gcpkg port definition.
 -- Static x264 snapshot for FFmpeg; CLI and external input libraries disabled.
--- License files are installed under share/doc/x264 by gcpkg.r20.
-local r20 = require("gcpkg.r20")
+-- License files are installed under share/doc/x264 by gcpkg.port_helpers.
+local helpers = require("gcpkg.port_helpers")
 local util = require("gcpkg.util")
 
 return {
@@ -17,7 +17,7 @@ return {
         local opt = ctx.options or {}
         local mo = ctx.manifest_options or {}
         local linkage = ctx.linkage and ctx.linkage() or "static"
-        local cflags, ldflags = r20.flags(ctx)
+        local cflags, ldflags = helpers.flags(ctx)
         local baseFlags = {
             "--prefix=" .. ctx.prefix,
             "--libdir=" .. util.join(ctx.prefix, "lib"),
@@ -44,7 +44,7 @@ return {
         ctx.exec(util.concat({ "make", opt.install_target or "install" }, makeVars),
                  { cwd = ctx.src, log = ctx.log })
         if opt.skip_post_install ~= true then
-            r20.license(ctx, { "COPYING" })
+            helpers.license(ctx, { "COPYING" })
         end
         return {
             includes = { util.join(ctx.prefix, "include") },

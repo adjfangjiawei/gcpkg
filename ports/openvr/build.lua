@@ -1,8 +1,8 @@
 -- openvr 2.15.6 -- gcpkg port definition.
 -- ValveSoftware/openvr static SDK; OpenGR/OpenGR-IRIT was a typo and is not used.
--- License files are installed under share/doc/openvr by gcpkg.r20.
+-- License files are installed under share/doc/openvr by gcpkg.port_helpers.
 local recipe = require("gcpkg.recipe")
-local r20 = require("gcpkg.r20")
+local helpers = require("gcpkg.port_helpers")
 
 return recipe.cmake {
     name = "openvr",
@@ -24,5 +24,5 @@ return recipe.cmake {
         binaries = {},
         link_flags = { "-ldl", "-lstdc++", "-lpthread" },
     },
-    post_install = function(ctx) r20.license(ctx, { "LICENSE" }) end,
+    post_install = function(ctx) helpers.license(ctx, { "LICENSE" }) end,
 }

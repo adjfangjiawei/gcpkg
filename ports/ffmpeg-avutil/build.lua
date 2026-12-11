@@ -3,7 +3,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local optionsMod = require("gcpkg.options")
-local r20 = require("gcpkg.r20")
+local helpers = require("gcpkg.port_helpers")
 
 return recipe.make {
     name = "ffmpeg-avutil",
@@ -17,7 +17,7 @@ return recipe.make {
     },
     dependencies = {  },
     pre_build = function(ctx)
-        r20.restrict_pkgconfig(ctx)
+        helpers.restrict_pkgconfig(ctx)
         local baseFlags = {
             "--pkg-config=" .. ctx.env.PKG_CONFIG,
             "--prefix=" .. ctx.prefix,

@@ -35,7 +35,7 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
 local cmake = require("gcpkg.build.cmake")
-local r20 = require("gcpkg.r20")
+local helpers = require("gcpkg.port_helpers")
 
 local VERSION = "0.8.0"
 local SOURCE_SHA = "fbe74bbdcee21d656715688706da3c8becfd946d92cd44705cc6098bb23b3a16"
@@ -144,7 +144,7 @@ end
 -- (rpath) and ctest (LD_LIBRARY_PATH) need the dependency lib directories.
 local function dep_libdirs(ctx)
     local dirs = {}
-    for _, p in ipairs(r20.all_prefixes(ctx) or {}) do
+    for _, p in ipairs(helpers.all_prefixes(ctx) or {}) do
         local d = util.join(p, "lib")
         if fs.isdir(d) then dirs[#dirs + 1] = d end
     end

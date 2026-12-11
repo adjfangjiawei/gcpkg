@@ -12,7 +12,7 @@
 -- configure no longer lets it silently disable alisp or PCM plugins.
 
 local recipe = require("gcpkg.recipe")
-local r20 = require("gcpkg.r20")
+local helpers = require("gcpkg.port_helpers")
 local fs = require("gcpkg.fs")
 
 return recipe.autotools {
