@@ -1,0 +1,4 @@
+name: pocketpy-umbrella_embed
+version: 0.1.0
+dependencies:
+  - pocketpy

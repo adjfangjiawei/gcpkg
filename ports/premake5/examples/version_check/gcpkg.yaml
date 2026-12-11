@@ -1,0 +1,4 @@
+name: premake5-version_check
+version: 0.1.0
+dependencies:
+  - premake5

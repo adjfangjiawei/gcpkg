@@ -1,0 +1,4 @@
+name: poco-foundation-sha256_uuid
+version: 0.1.0
+dependencies:
+  - poco-foundation

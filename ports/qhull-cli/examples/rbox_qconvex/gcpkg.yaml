@@ -1,0 +1,4 @@
+name: qhull-cli-rbox_qconvex
+version: 0.1.0
+dependencies:
+  - qhull-cli

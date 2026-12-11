@@ -1,0 +1,4 @@
+name: qhull-umbrella_hull
+version: 0.1.0
+dependencies:
+  - qhull

@@ -1,0 +1,4 @@
+name: pprint-pretty_containers
+version: 0.1.0
+dependencies:
+  - pprint

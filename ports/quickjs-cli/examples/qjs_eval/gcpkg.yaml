@@ -1,0 +1,4 @@
+name: quickjs-cli-qjs_eval
+version: 0.1.0
+dependencies:
+  - quickjs-cli

@@ -1,20 +1,12 @@
 schema: 1
 port: quickjs
 
-url_template: "https://bellard.org/quickjs/quickjs-{version}.tar.xz"
-options:
-  config_lto:
-    type: bool
-    default: false
-    flag_on: "CONFIG_LTO=y"
-    description: "Enable Link-Time Optimization"
-  config_bignum:
-    type: bool
-    default: false
-    flag_on: "CONFIG_BIGNUM=y"
-    description: "Enable BigInt/BigFloat/BigDecimal extensions"
 features:
+  cli:
+    default: true
+    description: Include qjs and qjsc CLI binaries
+    requires: ["quickjs-cli"]
   static:
     default: true
-    description: Build static libquickjs.a
+    description: Select static libquickjs.a
     args: []

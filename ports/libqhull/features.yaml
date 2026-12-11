@@ -1,0 +1,26 @@
+schema: 1
+port: libqhull
+
+url_template: "https://codeload.github.com/qhull/qhull/tar.gz/refs/tags/v{version}"
+options:
+  build_static_libs:
+    type: bool
+    default: true
+    define: BUILD_STATIC_LIBS
+    description: "Build static Qhull C libraries (qhullstatic_r, qhullstatic)"
+  build_shared_libs:
+    type: bool
+    default: false
+    define: BUILD_SHARED_LIBS
+    description: "Build shared Qhull reentrant C library (qhull_r)"
+features:
+  static:
+    default: true
+    description: Build static C libraries
+    args: ["-DBUILD_STATIC_LIBS=ON", "-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared C library (libqhull_r.so)
+    args: ["-DBUILD_SHARED_LIBS=ON", "-DBUILD_STATIC_LIBS=OFF"]
+    conflicts: ["static"]

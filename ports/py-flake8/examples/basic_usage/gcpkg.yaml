@@ -1,0 +1,4 @@
+name: py-flake8-basic_usage
+version: 0.1.0
+dependencies:
+  - py-flake8

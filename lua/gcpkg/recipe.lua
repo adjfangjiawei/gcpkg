@@ -49,7 +49,7 @@ end
 
 local function dependencyPrefixes(ctx)
     local out = {}
-    for _, m in ipairs(ctx.dependencies or {}) do
+    for _, m in ipairs(ctx.all_dependencies or ctx.dependencies or {}) do
         if m.prefix then
             out[#out + 1] = m.prefix
         end
@@ -390,8 +390,9 @@ local function run_kind(kind, spec, ctx, featureArgs)
         local rawArgs = util.concat(util.deepcopy(cfg.args or {}), featureArgs)
         local args = optionsMod.apply_args(rawArgs, opt)
         return python.all {
-            src = srcDir, version = ctx.version,
+            src = srcDir, build_dir = ctx.build_dir, version = ctx.version,
             prefix = ctx.prefix, exec = ctx.exec, log = ctx.log,
+            jobs = opt.jobs or ctx.jobs,
             env = ctx.env, mode = cfg.mode, python = cfg.python, args = args,
             no_isolation = cfg.no_isolation,
         }

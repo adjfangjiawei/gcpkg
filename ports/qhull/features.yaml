@@ -1,35 +1,22 @@
 schema: 1
 port: qhull
 
-url_template: "https://codeload.github.com/qhull/qhull/tar.gz/refs/tags/v{version}"
-options:
-  build_static_libs:
-    type: bool
-    default: true
-    define: BUILD_STATIC_LIBS
-    description: "Build static Qhull libraries"
-  build_shared_libs:
-    type: bool
-    default: false
-    define: BUILD_SHARED_LIBS
-    description: "Build shared Qhull libraries"
-  build_applications:
-    type: bool
-    default: false
-    define: BUILD_APPLICATIONS
-    description: "Build Qhull CLI applications"
 features:
-  no-tests:
-    default: false
-    description: Disable upstream test suite
-    args: ["-DBUILD_TESTING=OFF"]
+  cpp:
+    default: true
+    description: Include Qhull C++ interface library (libqhull-cpp)
+    requires: ["libqhull-cpp"]
+  cli:
+    default: true
+    description: Include Qhull CLI applications (qconvex, qdelaunay, qhalf, qhull, qvoronoi, rbox)
+    requires: ["qhull-cli"]
   static:
     default: true
-    description: Build static libraries
-    args: ["-DBUILD_STATIC_LIBS=ON", "-DBUILD_SHARED_LIBS=OFF"]
+    description: Select static Qhull libraries
+    args: []
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
-    args: ["-DBUILD_SHARED_LIBS=ON", "-DBUILD_STATIC_LIBS=OFF"]
+    description: Select shared Qhull C library
+    args: []
     conflicts: ["static"]

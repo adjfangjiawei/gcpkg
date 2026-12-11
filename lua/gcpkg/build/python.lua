@@ -8,13 +8,46 @@
 -- already collected by port.dependency_env() into PYTHONPATH for downstream
 -- ports, and by project.lua for project builds.
 local util = require("gcpkg.util")
+local fs = require("gcpkg.fs")
 local M = {}
 
 function M.all(o)
     local exec = o.exec or gcpkg.exec
     local python = o.python or "python3"
     local site = util.join(o.prefix, "lib", "python3", "site-packages")
-    local env = o.env or {}
+    local jobs = tonumber(o.jobs) or (gcpkg and gcpkg.nproc and gcpkg.nproc()) or 8
+    if jobs < 1 then jobs = 1 end
+    local jobsStr = tostring(math.tointeger(math.floor(jobs)) or 8)
+
+    -- Keep all pip/xdg/temp caches strictly inside the gcpkg store (never /root/.cache).
+    local storeRoot = os.getenv("GCPKG_STORE")
+    if not storeRoot or storeRoot == "" then
+        storeRoot = util.dirname(util.dirname(o.prefix))
+    end
+    local cacheRoot = util.join(storeRoot, "cache")
+    local pipCache = util.join(cacheRoot, "pip")
+    local xdgCache = util.join(cacheRoot, "xdg")
+    fs.mkdirs(pipCache)
+    fs.mkdirs(xdgCache)
+
+    local env = util.merge(o.env or {}, {
+        PIP_CACHE_DIR = pipCache,
+        XDG_CACHE_HOME = xdgCache,
+        NPY_NUM_BUILD_JOBS = jobsStr,
+        CMAKE_BUILD_PARALLEL_LEVEL = jobsStr,
+        MAX_JOBS = jobsStr,
+    })
+
+    if o.build_dir and o.build_dir ~= "" then
+        fs.mkdirs(o.build_dir)
+        local tmpDir = util.join(o.build_dir, "tmp")
+        fs.mkdirs(tmpDir)
+        local cfgPath = util.join(o.build_dir, "distutils_parallel.cfg")
+        fs.write(cfgPath, "[build_ext]\nparallel = " .. jobsStr .. "\n")
+        env.DIST_EXTRA_CONFIG = cfgPath
+        env.TMPDIR = tmpDir
+    end
+
     if o.version and tostring(o.version) ~= "" then
         local ver = tostring(o.version):gsub("^[vV]", "")
         env = util.merge(env, {
@@ -41,6 +74,22 @@ function M.all(o)
             cmd[#cmd + 1] = tostring(a)
         end
         run(cmd)
+        -- Promote console scripts placed in <site>/bin by pip --target into
+        -- <prefix>/bin so ports declaring exports.binaries = { "@PREFIX@/bin" }
+        -- actually expose their CLI entrypoints on PATH.
+        local siteBin = util.join(site, "bin")
+        if fs.isdir(siteBin) then
+            local prefixBin = util.join(o.prefix, "bin")
+            fs.mkdirs(prefixBin)
+            for _, name in ipairs(fs.listdir(siteBin) or {}) do
+                local srcBin = util.join(siteBin, name)
+                local dstBin = util.join(prefixBin, name)
+                if fs.isfile(srcBin) then
+                    run({ "cp", "-af", srcBin, dstBin })
+                    run({ "chmod", "+x", dstBin })
+                end
+            end
+        end
     else
         local build = { python, "setup.py", "build" }
         for _, a in ipairs(o.args or {}) do

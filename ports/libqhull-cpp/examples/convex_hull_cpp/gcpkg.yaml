@@ -1,0 +1,4 @@
+name: libqhull-cpp-convex_hull_cpp
+version: 0.1.0
+dependencies:
+  - libqhull-cpp
