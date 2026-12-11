@@ -169,18 +169,19 @@ local function run_upstream_tests(ctx)
             (env.LOCPATH and (":" .. env.LOCPATH) or "")
     end
 
-    ctx.exec({ "meson", "setup", mbuild, ctx.src,
+    local mesonBin = require("gcpkg.build.meson").resolve_bin(mbuild)
+    ctx.exec({ mesonBin, "setup", mbuild, ctx.src,
                "-Dbuild_tests=true",
                "-Duse_vendored_libs=true",
                "-Dbuildtype=release",
                "--libdir=lib",
                "--wrap-mode=nodownload" },
              { cwd = ctx.src, log = ctx.log, env = env })
-    ctx.exec({ "meson", "compile", "-C", mbuild, "-j", jobs },
+    ctx.exec({ mesonBin, "compile", "-C", mbuild, "-j", jobs },
              { cwd = ctx.src, log = ctx.log, env = env })
 
     local out = util.join(ctx.build_dir, "meson-test.out")
-    local argline = { "meson", "test", "-C", mbuild, "--print-errorlogs",
+    local argline = { mesonBin, "test", "-C", mbuild, "--print-errorlogs",
                       "--timeout-multiplier", "4", "-j", jobs }
     local quoted = {}
     for _, a in ipairs(argline) do quoted[#quoted + 1] = "'" .. a .. "'" end

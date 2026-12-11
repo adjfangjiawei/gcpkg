@@ -121,12 +121,19 @@ return recipe.cmake {
             assert(fs.isfile(exportFile),
                    "gcpkg: tabulate: upstream export file missing")
             local targets = fs.read(exportFile) or ""
+            local logTxt = (ctx.log and fs.read(ctx.log)) or ""
             if on["cpp17"] then
-                assert(targets:find("cxx_std_17", 1, true),
+                -- CMake >= 3.20 elides INTERFACE cxx_std_17 when the compiler's
+                -- default standard is already C++17+, so accept either an
+                -- explicit cxx_std_17 export or upstream's "-- Using C++17"
+                -- configure selection without cxx_std_11.
+                assert(targets:find("cxx_std_17", 1, true)
+                       or (logTxt:find("Using C++17", 1, true) and not targets:find("cxx_std_11", 1, true)),
                        "gcpkg: tabulate: cpp17 feature is on but the exported target " ..
                        "does not require cxx_std_17")
             else
-                assert(targets:find("cxx_std_11", 1, true),
+                assert(targets:find("cxx_std_11", 1, true)
+                       or logTxt:find("Using C++11", 1, true),
                        "gcpkg: tabulate: cpp11 feature is on but the exported target " ..
                        "does not require cxx_std_11")
             end

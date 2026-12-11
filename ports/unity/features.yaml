@@ -2,6 +2,9 @@ schema: 1
 port: unity
 
 url_template: "https://codeload.github.com/ThrowTheSwitch/Unity/tar.gz/refs/tags/v{version}"
+versions:
+  "2.6.1": {}
+  "2.6.0": {}
 # Unity C test framework; static library and headers.
 options:
   build_testing:

@@ -1,0 +1,5 @@
+schema: 1
+name: tree-sitter-parser_lifecycle
+version: 0.1.0
+dependencies:
+  tree-sitter: {}

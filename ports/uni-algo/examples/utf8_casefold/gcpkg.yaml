@@ -1,0 +1,5 @@
+schema: 1
+name: uni-algo-utf8_casefold
+version: 0.1.0
+dependencies:
+  uni-algo: {}

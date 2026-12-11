@@ -5,13 +5,12 @@ local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
     name = "unity",
-    version = "2.6.0",
+    version = "2.6.1",
     license = "MIT",
     homepage = "https://github.com/ThrowTheSwitch/Unity",
     description = "Embedded C unit test framework",
     source = {
-        url = "https://codeload.github.com/ThrowTheSwitch/Unity/tar.gz/refs/tags/v2.6.0",
-        sha256 = "aa4c9fb1ae5fc5242f914c65f3557e817e40cb37f04a31e5ff76d1ab89dbf674",
+        url = "https://codeload.github.com/ThrowTheSwitch/Unity/tar.gz/refs/tags/v2.6.1",
         strip = 1,
     },
     dependencies = {},

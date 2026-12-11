@@ -12,11 +12,16 @@ return recipe.cmake {
         strip = 1,
     },
     dependencies = {  },
-    cmake = { defines = {} },
+    cmake = {
+        defines = {
+            CMAKE_C_FLAGS = "-funsigned-char",
+            CMAKE_CXX_FLAGS = "-funsigned-char",
+        },
+    },
     exports = {
         includes = { "@PREFIX@/include" },
         libdirs = { "@LIBDIR@" },
         libs = {  },
-        binaries = {},
+        binaries = { "@PREFIX@/bin" },
     },
 }

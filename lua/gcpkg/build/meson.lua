@@ -67,6 +67,8 @@ local function resolve_meson_bin(build)
     return "meson"
 end
 
+M.resolve_bin = resolve_meson_bin
+
 function M.all(o)
     local exec = o.exec or gcpkg.exec
     local src = o.src or error("meson.all: missing src")

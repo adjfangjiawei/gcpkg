@@ -1,0 +1,5 @@
+schema: 1
+name: utf8proc-nfc_normalize
+version: 0.1.0
+dependencies:
+  utf8proc: {}

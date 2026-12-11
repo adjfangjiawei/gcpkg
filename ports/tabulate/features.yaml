@@ -21,7 +21,7 @@ options:
     description: "Build Tests"
   use_cpp17:
     type: bool
-    default: false
+    default: true
     define: USE_CPP17
     description: "CMake define -DUSE_CPP17"
 

@@ -5,18 +5,21 @@ local util = require("gcpkg.util")
 return {
     name = "rtaudio-enumerate_apis",
     build = function(ctx)
-        local libs = { "pthread" }
-        for _, l in ipairs(ctx.dep_libs or {}) do
+        local libs = {}
+        for _, l in ipairs(ctx.libs or {}) do
+            libs[#libs + 1] = l
+        end
+        for _, l in ipairs({ "pthread" }) do
             libs[#libs + 1] = l
         end
         return cc.executable {
-            sources = { util.join(ctx.dir, "main.cpp") },
-            includes = ctx.dep_includes or {},
-            libdirs = ctx.dep_libdirs or {},
+            sources = { util.join(ctx.project_dir, "main.cpp") },
+            includes = ctx.includes or {},
+            libdirs = ctx.libdirs or {},
             libs = libs,
-            link_flags = ctx.dep_link_flags or {},
+            link_flags = ctx.link_flags or {},
             flags = { "-std=c++17" },
-            cwd = ctx.dir,
+            cwd = ctx.project_dir,
             outdir = util.join(ctx.build_dir, "obj"),
             compiler = ctx.compiler.wrapper_cxx,
             exec = ctx.exec,
