@@ -28,6 +28,7 @@
 #include <vector>
 
 #include "Process.h"
+#include "BuiltinIO.h"
 
 namespace fs = std::filesystem;
 
@@ -640,6 +641,10 @@ void createEnv(lua_State* L, Context* c) {
     reg(L, c, "exe", l_exe);
     reg(L, c, "wrapper_bin", l_wrapper_bin);
     reg(L, c, "loadchunk", l_loadchunk);
+    reg(L, c, "builtin_extract", gcpkg::l_builtin_extract);
+    reg(L, c, "builtin_download", gcpkg::l_builtin_download);
+    reg(L, c, "builtin_sha256", gcpkg::l_builtin_sha256);
+    reg(L, c, "builtin_capabilities", gcpkg::l_builtin_capabilities);
     lua_setfield(L, g, "sys");
 
     lua_newtable(L);  // gcpkg.args

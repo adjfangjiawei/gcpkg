@@ -4,6 +4,7 @@
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local proxy = require("gcpkg.proxy")
+local tools = require("gcpkg.tools")
 local M = {}
 
 local function now()
@@ -70,6 +71,13 @@ function M.clear_hash_cache()
 end
 
 function M.sha256(path)
+    if gcpkg.sys and gcpkg.sys.builtin_sha256 then
+        local caps = gcpkg.sys.builtin_capabilities and gcpkg.sys.builtin_capabilities() or {}
+        if caps.sha256 then
+            local hex = gcpkg.sys.builtin_sha256(path)
+            if hex then return hex end
+        end
+    end
     local real = "/usr/bin/sha256sum"
     if not fs.isfile(real) then real = "sha256sum" end
     local out, code = gcpkg.capture({ real, path })
@@ -109,37 +117,53 @@ function M.download(url, dest, expected, opts)
     local started = now()
     -- Proxy credentials stay in a private 0600 curl config, never in argv.
     -- -q ignores any inherited .curlrc; -K then forces THIS resolved proxy.
-    local env = proxy.env()
-    local cmd = { "curl" }
-    if env.GCPKG_CURL_CONFIG then
-        cmd[#cmd + 1] = "-q"
-        cmd[#cmd + 1] = "-K"
-        cmd[#cmd + 1] = env.GCPKG_CURL_CONFIG
-    end
-    for _, a in ipairs({ "-fL", "--retry", "3", "--connect-timeout", "20",
-                         "-o", dest, url }) do
-        cmd[#cmd + 1] = a
-    end
-    -- A proxy can drop a codeload response mid-stream (curl exit 18). Curl's
-    -- own --retry does not cover every partial-transfer case, so retry the
-    -- whole download from a clean destination a bounded number of times.
-    local attempts, code = 8, nil
-    for attempt = 1, attempts do
-        code = gcpkg.exec(cmd, { log = opts.log, env = env, check = false })
-        if code == 0 then
-            break
+    local env = tools.env(opts.store_root, proxy.env())
+    local caps = (gcpkg.sys and gcpkg.sys.builtin_capabilities) and gcpkg.sys.builtin_capabilities() or {}
+    if caps.http and gcpkg.sys.builtin_download and not os.getenv("GCPKG_USE_EXTERNAL_CURL") then
+        local proxyUrl = env.HTTPS_PROXY or env.https_proxy or env.HTTP_PROXY or env.http_proxy or env.ALL_PROXY or ""
+        local noProxy = env.NO_PROXY or env.no_proxy or ""
+        local ok, detail = gcpkg.sys.builtin_download(url, dest, {
+            proxy = proxyUrl,
+            noproxy = noProxy,
+            connect_timeout = 20,
+            retries = 8,
+        })
+        if not ok then
+            error("builtin download failed (" .. tostring(detail) .. "): " .. url)
         end
-        if fs.isfile(dest) then
-            fs.rm(dest)
+    else
+        local curlBin = tools.resolve("curl", opts.store_root)
+        local cmd = { curlBin }
+        if env.GCPKG_CURL_CONFIG then
+            cmd[#cmd + 1] = "-q"
+            cmd[#cmd + 1] = "-K"
+            cmd[#cmd + 1] = env.GCPKG_CURL_CONFIG
         end
-        if attempt < attempts then
-            phase(opts, "warn", "download failed (exit " .. tostring(code) ..
-                  "), retrying " .. attempt .. "/" .. attempts .. " " .. url)
+        for _, a in ipairs({ "-fL", "--retry", "3", "--connect-timeout", "20",
+                             "-o", dest, url }) do
+            cmd[#cmd + 1] = a
         end
-    end
-    if code ~= 0 then
-        error("download failed after " .. attempts .. " attempts (exit " ..
-              tostring(code) .. "): " .. url)
+        -- A proxy can drop a codeload response mid-stream (curl exit 18). Curl's
+        -- own --retry does not cover every partial-transfer case, so retry the
+        -- whole download from a clean destination a bounded number of times.
+        local attempts, code = 8, nil
+        for attempt = 1, attempts do
+            code = gcpkg.exec(cmd, { log = opts.log, env = env, check = false })
+            if code == 0 then
+                break
+            end
+            if fs.isfile(dest) then
+                fs.rm(dest)
+            end
+            if attempt < attempts then
+                phase(opts, "warn", "download failed (exit " .. tostring(code) ..
+                      "), retrying " .. attempt .. "/" .. attempts .. " " .. url)
+            end
+        end
+        if code ~= 0 then
+            error("download failed after " .. attempts .. " attempts (exit " ..
+                  tostring(code) .. "): " .. url)
+        end
     end
     local elapsed = math.max(now() - started, 0)
     local size = fileSize(dest)
@@ -209,13 +233,28 @@ function M.extract(archive, dest, strip, opts)
           ") -> " .. dest)
     phase(opts, "info", "  expanding source tree: progress is printed while tar runs")
 
-    if util.endswith(archive, ".zip") or magic == "zip" then
+    local caps = (gcpkg.sys and gcpkg.sys.builtin_capabilities) and gcpkg.sys.builtin_capabilities() or {}
+    local builtinDone = false
+    if caps.archive and gcpkg.sys.builtin_extract and not os.getenv("GCPKG_USE_EXTERNAL_TAR") then
+        local stripCount = strip == nil and 1 or tonumber(strip) or 0
+        local ok, countOrErr = gcpkg.sys.builtin_extract(archive, dest, stripCount, opts.extract_paths)
+        if ok then
+            builtinDone = true
+        else
+            phase(opts, "warn", "builtin libarchive extract fallback (" .. tostring(countOrErr) .. "); trying store tool")
+        end
+    end
+    local toolEnv = tools.env(opts.store_root)
+    if builtinDone then
+        -- Extracted purely in-process via builtin libarchive; no external tar/unzip spawned.
+    elseif util.endswith(archive, ".zip") or magic == "zip" then
+        local unzipBin = tools.resolve("unzip", opts.store_root)
         local stripCount = strip == nil and 1 or tonumber(strip) or 0
         if stripCount > 0 then
             local tmp = dest .. ".zip-extract"
             fs.rm(tmp)
             fs.mkdirs(tmp)
-            gcpkg.exec({ "unzip", "-q", "-o", archive, "-d", tmp }, { log = opts.log })
+            gcpkg.exec({ unzipBin, "-q", "-o", archive, "-d", tmp }, { log = opts.log, env = toolEnv })
             local cur = tmp
             for _ = 1, stripCount do
                 local entries = fs.listdir(cur) or {}
@@ -226,20 +265,21 @@ function M.extract(archive, dest, strip, opts)
                 end
             end
             for _, entry in ipairs(fs.listdir(cur) or {}) do
-                gcpkg.exec({ "mv", util.join(cur, entry), dest }, { log = opts.log })
+                gcpkg.exec({ "mv", util.join(cur, entry), dest }, { log = opts.log, env = toolEnv })
             end
             fs.rm(tmp)
         else
-            local cmd = { "unzip", "-q", "-o", archive, "-d", dest }
-            gcpkg.exec(cmd, { log = opts.log })
+            local cmd = { unzipBin, "-q", "-o", archive, "-d", dest }
+            gcpkg.exec(cmd, { log = opts.log, env = toolEnv })
         end
     else
         -- GNU tar defaults to restoring owner, mode, mtime, ACLs, SELinux and
         -- xattrs for EVERY entry. A CMake source tree has ~29k entries; on
         -- metadata-heavy mounts those extra syscalls dominate the wall time.
         -- Source builds only need the bytes, so skip all of that metadata.
+        local tarBin = tools.resolve("tar", opts.store_root)
         local tarArgs = {
-            "tar", "-xf", archive, "-C", dest,
+            tarBin, "-xf", archive, "-C", dest,
             "--strip-components=" .. tostring(strip or 1),
             "-m", "--no-same-owner", "--no-same-permissions",
             "--no-acls", "--no-selinux", "--no-xattrs",
@@ -255,7 +295,7 @@ function M.extract(archive, dest, strip, opts)
         end
         -- exec.run records the command and redirects tar output directly to
         -- the per-port log; no shell pipeline or progress tee is needed.
-        gcpkg.exec(tarArgs, { log = opts.log })
+        gcpkg.exec(tarArgs, { log = opts.log, env = toolEnv })
     end
     phase(opts, "info", string.format("extracted %s in %s",
           base, humanDuration(math.max(now() - started, 0))))

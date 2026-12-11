@@ -14,6 +14,20 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(LUA REQUIRED IMPORTED_TARGET lua5.4)
 pkg_check_modules(YAMLCPP REQUIRED IMPORTED_TARGET yaml-cpp)
 
+option(GCPKG_BUILTIN_ARCHIVE "Link libarchive directly into gcpkg for pure zero-host-tar bootstrap" ON)
+option(GCPKG_BUILTIN_HTTP "Link libcurl directly into gcpkg for pure zero-host-curl bootstrap" ON)
+option(GCPKG_BUILTIN_SHA256 "Link OpenSSL libcrypto directly into gcpkg for pure in-process SHA-256" ON)
+
+if (GCPKG_BUILTIN_ARCHIVE)
+    pkg_check_modules(LIBARCHIVE IMPORTED_TARGET libarchive)
+endif()
+if (GCPKG_BUILTIN_HTTP)
+    pkg_check_modules(LIBCURL IMPORTED_TARGET libcurl)
+endif()
+if (GCPKG_BUILTIN_SHA256)
+    pkg_check_modules(LIBCRYPTO IMPORTED_TARGET libcrypto)
+endif()
+
 add_subdirectory(Source/Core)
 add_subdirectory(Source/Intercept)
 

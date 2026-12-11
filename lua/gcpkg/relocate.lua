@@ -153,15 +153,9 @@ function M.inspect(prefix, spec, exports)
 end
 
 local function find_patchelf(st)
-    if st and st.root then
-        local pkgs = fs.listdir(util.join(st.root, "pkg")) or {}
-        for _, name in ipairs(pkgs) do
-            if name:match("^patchelf%-") then
-                local cand = util.join(st.root, "pkg", name, "bin", "patchelf")
-                if fs.isfile(cand) then return cand end
-            end
-        end
-    end
+    local tools = require("gcpkg.tools")
+    local bin, src = tools.resolve("patchelf", st and st.root)
+    if src ~= "host" then return bin end
     local ok, out = pcall(gcpkg.capture, { "which", "patchelf" }, {})
     if ok and out then
         local p = out:gsub("%s+$", "")

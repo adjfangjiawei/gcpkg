@@ -240,12 +240,58 @@ M.register("system", {
             name = "system:" .. name,
             key = "system-" .. name,
             version = "system",
+            scope = "system",
+            system_effects = { "system:" .. name },
+            relocation = { strategy = "reinstall", needs_patchelf = false, needs_prefix_rewrite = false, elf_count = 0 },
             includes = { util.join(prefix, "include") },
             libdirs = { util.join(prefix, "lib"), util.join(prefix, "lib64") },
             libs = {},
         })
     end,
 })
+
+-- Cross-platform OS package manager backends (Linux / macOS / Windows / BSD).
+-- All produce scope="system" manifests so migration requires host reinstall.
+do
+    local syspkg = require("gcpkg.syspkg")
+    for mgrName, _ in pairs(syspkg.MANAGERS) do
+        M.register(mgrName, {
+            probe = function() return syspkg.probe(mgrName) end,
+            resolve = function(pkg, cfg)
+                local res = syspkg.install(mgrName, pkg, {
+                    log = cfg and cfg.log,
+                    env = cfg and cfg.env,
+                    skip_install = cfg and cfg.dry_run,
+                })
+                local prefix = res.prefix or "/usr"
+                return manifest({
+                    name = mgrName .. ":" .. pkg,
+                    key = mgrName .. "-" .. pkg:gsub("[^%w%._%-]", "_"),
+                    version = "system",
+                    prefix = prefix,
+                    scope = "system",
+                    system_effects = res.system_effects,
+                    relocation = { strategy = "reinstall", needs_patchelf = false, needs_prefix_rewrite = false, elf_count = 0 },
+                    includes = { util.join(prefix, "include") },
+                    libdirs = { util.join(prefix, "lib") },
+                    binaries = { util.join(prefix, "bin") },
+                    libs = {},
+                })
+            end,
+        })
+    end
+    M.register("syspkg", {
+        probe = function()
+            local m = syspkg.detect_manager()
+            return m ~= nil, m and ("auto -> " .. m) or "no supported OS package manager"
+        end,
+        resolve = function(pkg, cfg)
+            local m = syspkg.detect_manager()
+            if not m then error("syspkg: no OS package manager found on this host") end
+            return M.adapters[m].resolve(pkg, cfg)
+        end,
+    })
+end
 
 -- Generic escape hatch: call any package manager unmodified and use its output
 -- as a manifest. Spec syntax:  call:<manager>:<arg1>,<arg2>...
