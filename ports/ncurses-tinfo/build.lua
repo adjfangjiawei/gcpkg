@@ -10,14 +10,22 @@ return recipe.autotools {
     dependencies = {  },
     autotools = { args = {} },
     post_install = function(ctx)
+        local libdir = util.join(ctx.prefix, "lib")
         for _, other in ipairs({ "ncurses", "panel", "menu", "form" }) do
-            for _, f in ipairs(fs.listdir(util.join(ctx.prefix, "lib")) or {}) do
-                if f:match("^lib" .. other .. "[%.]") then
-                    fs.rm(util.join(ctx.prefix, "lib", f))
+            for _, f in ipairs(fs.listdir(libdir) or {}) do
+                if f:match("^lib" .. other .. "w?[%._]") then
+                    fs.rm(util.join(libdir, f))
                 end
             end
-            fs.rm(util.join(ctx.prefix, "lib", "pkgconfig", other .. ".pc"))
+            fs.rm(util.join(libdir, "pkgconfig", other .. ".pc"))
+            fs.rm(util.join(libdir, "pkgconfig", other .. "w.pc"))
+        end
+        for _, f in ipairs(fs.listdir(libdir) or {}) do
+            if f:match("_g%.a$") then fs.rm(util.join(libdir, f)) end
+        end
+        if fs.isfile(util.join(libdir, "libtinfow.a")) and not fs.isfile(util.join(libdir, "libtinfo.a")) then
+            ctx.exec({ "ln", "-sf", "libtinfow.a", util.join(libdir, "libtinfo.a") }, { log = ctx.log })
         end
     end,
-    exports = { includes = { "@PREFIX@/include" }, libdirs = { "@LIBDIR@" }, libs = { "tinfo" }, binaries = {} },
+    exports = { includes = { "@PREFIX@/include", "@PREFIX@/include/ncursesw" }, libdirs = { "@LIBDIR@" }, libs = { "tinfo" }, binaries = {} },
 }

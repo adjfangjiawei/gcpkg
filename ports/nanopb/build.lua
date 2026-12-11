@@ -14,7 +14,7 @@ return recipe.cmake {
     dependencies = {  },
     cmake = { defines = {} },
     exports = {
-        includes = { "@PREFIX@/include" },
+        includes = { "@PREFIX@/include", "@PREFIX@/include/nanopb" },
         libdirs = { "@LIBDIR@" },
         libs = { "protobuf-nanopb" },
         binaries = {},

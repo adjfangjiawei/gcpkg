@@ -409,6 +409,9 @@ local function coerce_option_value(portName, optName, def, rawVal)
             error("option '" .. tostring(portName) .. ":" .. tostring(optName) ..
                   "' expects number, got '" .. tostring(rawVal) .. "'")
         end
+        if t == "int" or t == "integer" then
+            return math.tointeger(math.floor(n)) or n
+        end
         return n
     elseif t == "enum" then
         local s = tostring(rawVal)

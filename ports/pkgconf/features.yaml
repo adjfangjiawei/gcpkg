@@ -1,22 +1,5 @@
 schema: 1
 port: pkgconf
-
-url_template: "https://distfiles.ariadne.space/pkgconf/pkgconf-{version}.tar.xz"
-options:
-  strict:
-    type: bool
-    default: false
-    flag_on: "--enable-strict"
-    flag_off: "--disable-strict"
-    description: "Enable strict mode by default"
-features:
-  static:
-    default: true
-    description: Build static libpkgconf
-    args: ["--enable-static", "--disable-shared"]
-    conflicts: ["shared"]
-  shared:
-    default: false
-    description: Build shared libpkgconf
-    args: ["--enable-shared", "--disable-static"]
-    conflicts: ["static"]
+# Umbrella meta-port composing atomic libpkgconf + pkgconf-cli.
+options: {}
+features: {}

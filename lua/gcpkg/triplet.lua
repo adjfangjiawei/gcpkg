@@ -173,7 +173,7 @@ local MACROS = {
 
 local TYPES = {
     "short", "int", "long", "long long", "__int16", "__int32", "__int64",
-    "void *", "size_t", "ptrdiff_t", "intmax_t", "uintmax_t", "intptr_t",
+    "void *", "void*", "size_t", "ptrdiff_t", "intmax_t", "uintmax_t", "intptr_t",
     "uintptr_t", "float", "double", "long double", "dev_t", "fpos_t",
     "mode_t", "off_t", "ssize_t", "time_t", "char", "wchar_t",
     "unsigned", "unsigned int", "unsigned long", "unsigned long long", "int8_t",
