@@ -1,8 +1,6 @@
 cmake_minimum_required(VERSION 3.28)
 
-# gcpkg: a thin C++ runtime + a Lua-driven package/project engine.
-# The old TOML prototype under Source/MainProcess, Source/Basic is kept in the
-# tree for reference but is intentionally NOT part of the build (see docs/ARCHITECTURE.md).
+# gcpkg: a minimal C++ bootstrap runtime + a Lua-driven atomic package/project engine.
 project(gcpkg LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
