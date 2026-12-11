@@ -118,8 +118,12 @@ function M.download(url, dest, expected, opts)
     -- Proxy credentials stay in a private 0600 curl config, never in argv.
     -- -q ignores any inherited .curlrc; -K then forces THIS resolved proxy.
     local env = tools.env(opts.store_root, proxy.env())
+    local curlBin, curlSrc = tools.resolve("curl", opts.store_root)
     local caps = (gcpkg.sys and gcpkg.sys.builtin_capabilities) and gcpkg.sys.builtin_capabilities() or {}
-    if caps.http and gcpkg.sys.builtin_download and not os.getenv("GCPKG_USE_EXTERNAL_CURL") then
+    -- Priority: (1) gcpkg store-managed curl port -> (2) builtin C++ bootstrap libcurl -> (3) host fallback.
+    local useBuiltinHttp = (curlSrc == "host") and caps.http and gcpkg.sys.builtin_download
+                           and not os.getenv("GCPKG_USE_EXTERNAL_CURL")
+    if useBuiltinHttp then
         local proxyUrl = env.HTTPS_PROXY or env.https_proxy or env.HTTP_PROXY or env.http_proxy or env.ALL_PROXY or ""
         local noProxy = env.NO_PROXY or env.no_proxy or ""
         local ok, detail = gcpkg.sys.builtin_download(url, dest, {
@@ -132,7 +136,6 @@ function M.download(url, dest, expected, opts)
             error("builtin download failed (" .. tostring(detail) .. "): " .. url)
         end
     else
-        local curlBin = tools.resolve("curl", opts.store_root)
         local cmd = { curlBin }
         if env.GCPKG_CURL_CONFIG then
             cmd[#cmd + 1] = "-q"
@@ -233,22 +236,25 @@ function M.extract(archive, dest, strip, opts)
           ") -> " .. dest)
     phase(opts, "info", "  expanding source tree: progress is printed while tar runs")
 
+    local isZip = util.endswith(archive, ".zip") or magic == "zip"
+    local toolEnv = tools.env(opts.store_root)
+    local storeToolBin, storeToolSrc = tools.resolve(isZip and "unzip" or "tar", opts.store_root)
     local caps = (gcpkg.sys and gcpkg.sys.builtin_capabilities) and gcpkg.sys.builtin_capabilities() or {}
+    -- Priority: (1) gcpkg store-managed tar/unzip port -> (2) builtin C++ bootstrap libarchive -> (3) host fallback.
     local builtinDone = false
-    if caps.archive and gcpkg.sys.builtin_extract and not os.getenv("GCPKG_USE_EXTERNAL_TAR") then
+    if storeToolSrc == "host" and caps.archive and gcpkg.sys.builtin_extract and not os.getenv("GCPKG_USE_EXTERNAL_TAR") then
         local stripCount = strip == nil and 1 or tonumber(strip) or 0
         local ok, countOrErr = gcpkg.sys.builtin_extract(archive, dest, stripCount, opts.extract_paths)
         if ok then
             builtinDone = true
         else
-            phase(opts, "warn", "builtin libarchive extract fallback (" .. tostring(countOrErr) .. "); trying store tool")
+            phase(opts, "warn", "builtin libarchive extract fallback (" .. tostring(countOrErr) .. "); trying fallback tool")
         end
     end
-    local toolEnv = tools.env(opts.store_root)
     if builtinDone then
-        -- Extracted purely in-process via builtin libarchive; no external tar/unzip spawned.
-    elseif util.endswith(archive, ".zip") or magic == "zip" then
-        local unzipBin = tools.resolve("unzip", opts.store_root)
+        -- Extracted purely in-process via minimal builtin libarchive during bootstrap.
+    elseif isZip then
+        local unzipBin = storeToolBin
         local stripCount = strip == nil and 1 or tonumber(strip) or 0
         if stripCount > 0 then
             local tmp = dest .. ".zip-extract"
@@ -277,7 +283,7 @@ function M.extract(archive, dest, strip, opts)
         -- xattrs for EVERY entry. A CMake source tree has ~29k entries; on
         -- metadata-heavy mounts those extra syscalls dominate the wall time.
         -- Source builds only need the bytes, so skip all of that metadata.
-        local tarBin = tools.resolve("tar", opts.store_root)
+        local tarBin = storeToolBin
         local tarArgs = {
             tarBin, "-xf", archive, "-C", dest,
             "--strip-components=" .. tostring(strip or 1),
