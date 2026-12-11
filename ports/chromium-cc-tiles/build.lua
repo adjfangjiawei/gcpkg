@@ -1,5 +1,5 @@
 -- chromium-cc-tiles -- fine-grained atomic Chromium component (//cc/tiles:tiles).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-cc-tiles",
     version = "main",

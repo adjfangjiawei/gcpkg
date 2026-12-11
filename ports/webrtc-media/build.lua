@@ -1,5 +1,5 @@
 -- webrtc-media -- atomic webrtc component port (//media:rtc_media).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "webrtc-media",
     version = "main",

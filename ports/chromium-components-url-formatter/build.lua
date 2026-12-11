@@ -1,5 +1,5 @@
 -- chromium-components-url-formatter -- fine-grained atomic Chromium component (//components/url_formatter:url_formatter).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-components-url-formatter",
     version = "main",

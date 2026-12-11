@@ -1,5 +1,5 @@
 -- chromium-blink-html -- fine-grained atomic Chromium component (//third_party/blink/renderer/core/html:html).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-blink-html",
     version = "main",

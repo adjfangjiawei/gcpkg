@@ -1,5 +1,5 @@
 -- chromium-services-audio -- fine-grained atomic Chromium component (//services/audio:audio).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-services-audio",
     version = "main",

@@ -1,5 +1,5 @@
 -- chromium-media-muxers -- fine-grained atomic Chromium component (//media/muxers:muxers).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-media-muxers",
     version = "main",

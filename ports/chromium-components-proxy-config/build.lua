@@ -1,5 +1,5 @@
 -- chromium-components-proxy-config -- fine-grained atomic Chromium component (//components/proxy_config:proxy_config).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-components-proxy-config",
     version = "main",

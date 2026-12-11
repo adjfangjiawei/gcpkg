@@ -1,5 +1,5 @@
 -- v8-compiler -- atomic v8 component port (//:v8_compiler).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "v8-compiler",
     version = "13.2.152.36",

@@ -1,5 +1,5 @@
 -- webrtc-rtc-base -- atomic webrtc component port (//rtc_base:rtc_base).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "webrtc-rtc-base",
     version = "main",

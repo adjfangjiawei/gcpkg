@@ -1,5 +1,5 @@
 -- chromium-components-translate -- fine-grained atomic Chromium component (//components/translate:translate).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-components-translate",
     version = "main",

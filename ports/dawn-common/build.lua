@@ -1,5 +1,5 @@
 -- dawn-common -- atomic dawn component port (//src/dawn/common:common).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "dawn-common",
     version = "main",

@@ -1,5 +1,5 @@
 -- chromium-components-ssl-errors -- fine-grained atomic Chromium component (//components/ssl_errors:ssl_errors).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-components-ssl-errors",
     version = "main",

@@ -1,5 +1,5 @@
 -- chromium-viz-client -- fine-grained atomic Chromium component (//components/viz/client:client).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-viz-client",
     version = "main",

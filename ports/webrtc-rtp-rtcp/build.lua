@@ -1,5 +1,5 @@
 -- webrtc-rtp-rtcp -- atomic webrtc component port (//modules/rtp_rtcp:rtp_rtcp).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "webrtc-rtp-rtcp",
     version = "main",

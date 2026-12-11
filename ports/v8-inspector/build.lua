@@ -1,5 +1,5 @@
 -- v8-inspector -- atomic v8 component port (//src/inspector:inspector).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "v8-inspector",
     version = "13.2.152.36",

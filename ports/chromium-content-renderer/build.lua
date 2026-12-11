@@ -1,5 +1,5 @@
 -- chromium-content-renderer -- fine-grained atomic Chromium component (//content/renderer:renderer).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-content-renderer",
     version = "main",

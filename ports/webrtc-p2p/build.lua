@@ -1,5 +1,5 @@
 -- webrtc-p2p -- atomic webrtc component port (//p2p:rtc_p2p).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "webrtc-p2p",
     version = "main",

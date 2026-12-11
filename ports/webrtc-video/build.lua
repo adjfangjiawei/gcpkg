@@ -1,5 +1,5 @@
 -- webrtc-video -- atomic webrtc component port (//video:video).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "webrtc-video",
     version = "main",

@@ -1,5 +1,5 @@
 -- chromium-components-feature-engagement -- fine-grained atomic Chromium component (//components/feature_engagement:feature_engagement).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-components-feature-engagement",
     version = "main",

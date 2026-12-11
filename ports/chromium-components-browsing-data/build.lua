@@ -1,5 +1,5 @@
 -- chromium-components-browsing-data -- fine-grained atomic Chromium component (//components/browsing_data:browsing_data).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-components-browsing-data",
     version = "main",

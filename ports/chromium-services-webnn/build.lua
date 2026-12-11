@@ -1,5 +1,5 @@
 -- chromium-services-webnn -- fine-grained atomic Chromium component (//services/webnn:webnn).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-services-webnn",
     version = "main",

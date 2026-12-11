@@ -1,5 +1,5 @@
 -- chromium-components-password-manager -- fine-grained atomic Chromium component (//components/password_manager:password_manager).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-components-password-manager",
     version = "main",

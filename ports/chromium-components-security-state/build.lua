@@ -1,5 +1,5 @@
 -- chromium-components-security-state -- fine-grained atomic Chromium component (//components/security_state:security_state).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-components-security-state",
     version = "main",

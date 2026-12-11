@@ -1,5 +1,5 @@
 -- chromium-components-omnibox -- fine-grained atomic Chromium component (//components/omnibox:omnibox).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-components-omnibox",
     version = "main",

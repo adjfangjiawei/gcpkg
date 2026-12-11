@@ -1,5 +1,5 @@
 -- chromium-components-page-load-metrics -- fine-grained atomic Chromium component (//components/page_load_metrics:page_load_metrics).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-components-page-load-metrics",
     version = "main",

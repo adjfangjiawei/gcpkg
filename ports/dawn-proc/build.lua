@@ -1,5 +1,5 @@
 -- dawn-proc -- atomic dawn component port (//src/dawn:proc).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "dawn-proc",
     version = "main",

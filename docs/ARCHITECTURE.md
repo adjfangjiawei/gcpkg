@@ -32,6 +32,7 @@ C++ 本体刻意保持最小体积，仅负责：
 ## Port、原子化与伞包
 
 - `ports/<name>/build.lua` 描述构建逻辑：优先使用 `gcpkg.recipe` 声明式 recipe 或独立精简的原子 `CMakeLists.txt` / `gcpkg.build.cc`，通过 `require("gcpkg.atomic")` 复用版本号/SOVERSION 自动探测、版本范围分派（`version_dispatch`）、动态源码发现与依赖参数聚合。
+- `ports/_lib/<family>.lua` 存放**特定大型生态家族的共享构建辅助模块**（如 `ports/_lib/chromium.lua`、`ports/_lib/llvm.lua`），由对应家族的 `build.lua` 通过 `require("gcpkg.port").lib("<family>")` 按端口根优先级加载（项目 `gcpkg-ports/_lib/` > 用户端口目录 > 公共 `ports/_lib/`）；**`lua/gcpkg/` 引擎本体严格保持与具体 port 无关**，不存放任何特定库或生态的定制逻辑。
 - `ports/<name>/features.yaml` 声明本组件自身相关的构建开关（`options`）、特性组合（`features`）、条件依赖（`requires`）、互斥约束（`conflicts`）与版本覆盖（`versions`）。
 - 伞包通过 `recipe.meta` 零重编译聚合原子子包，透传全部头文件、库目录、链接库、宏与二进制目录。
 

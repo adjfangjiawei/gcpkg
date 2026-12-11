@@ -1,5 +1,5 @@
 -- chromium-components-content-settings -- fine-grained atomic Chromium component (//components/content_settings:content_settings).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-components-content-settings",
     version = "main",

@@ -1,5 +1,5 @@
 -- chromium-ui-ozone -- fine-grained atomic Chromium component (//ui/ozone:ozone).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-ui-ozone",
     version = "main",

@@ -60,6 +60,24 @@ function M.load(dir)
     return spec
 end
 
+--- Load a port-registry helper module from `<port_root>/_lib/<name>.lua`.
+-- Keeps port-family build logic (Chromium, LLVM, Qt, ...) inside the port
+-- registry itself rather than polluting the port-agnostic `lua/gcpkg/` core.
+function M.lib(name, roots)
+    M._lib_cache = M._lib_cache or {}
+    local clean = tostring(name or ""):gsub("%.lua$", "")
+    for _, root in ipairs(roots or M.get_roots()) do
+        local path = util.join(root, "_lib", clean .. ".lua")
+        if fs.isfile(path) then
+            if M._lib_cache[path] == nil then
+                M._lib_cache[path] = gcpkg.sys.loadchunk(path)
+            end
+            return M._lib_cache[path]
+        end
+    end
+    error("gcpkg: port helper library '_lib/" .. clean .. ".lua' not found in any port root")
+end
+
 function M.features_file(dir)
     local path = util.join(dir, "features.yaml")
     if not fs.isfile(path) then

@@ -1,5 +1,5 @@
 -- chromium-components-optimization-guide -- fine-grained atomic Chromium component (//components/optimization_guide:optimization_guide).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-components-optimization-guide",
     version = "main",

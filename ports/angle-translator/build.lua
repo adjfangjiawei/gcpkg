@@ -1,5 +1,5 @@
 -- angle-translator -- atomic angle component port (//:translator).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "angle-translator",
     version = "main",

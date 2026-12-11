@@ -1,5 +1,5 @@
 -- chromium-ui-accessibility -- fine-grained atomic Chromium component (//ui/accessibility:accessibility).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-ui-accessibility",
     version = "main",

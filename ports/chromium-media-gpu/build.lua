@@ -1,5 +1,5 @@
 -- chromium-media-gpu -- fine-grained atomic Chromium component (//media/gpu:gpu).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-media-gpu",
     version = "main",

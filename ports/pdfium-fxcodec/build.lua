@@ -1,5 +1,5 @@
 -- pdfium-fxcodec -- atomic pdfium component port (//core/fxcodec:fxcodec).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "pdfium-fxcodec",
     version = "main",

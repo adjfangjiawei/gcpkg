@@ -1,5 +1,5 @@
 -- dawn-wire -- atomic dawn component port (//src/dawn/wire:wire).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "dawn-wire",
     version = "main",

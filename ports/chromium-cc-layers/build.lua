@@ -1,5 +1,5 @@
 -- chromium-cc-layers -- fine-grained atomic Chromium component (//cc/layers:layers).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-cc-layers",
     version = "main",

@@ -1,5 +1,5 @@
 -- chromium-ui-gl -- fine-grained atomic Chromium component (//ui/gl:gl).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-ui-gl",
     version = "main",

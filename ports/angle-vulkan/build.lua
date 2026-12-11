@@ -1,5 +1,5 @@
 -- angle-vulkan -- atomic angle component port (//src/libANGLE/renderer/vulkan:angle_vulkan_backend).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "angle-vulkan",
     version = "main",

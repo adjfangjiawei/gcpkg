@@ -1,5 +1,5 @@
 -- chromium-services-on-device-model -- fine-grained atomic Chromium component (//services/on_device_model:on_device_model).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-services-on-device-model",
     version = "main",

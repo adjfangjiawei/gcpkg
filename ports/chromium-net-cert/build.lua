@@ -1,5 +1,5 @@
 -- chromium-net-cert -- fine-grained atomic Chromium component (//net:net).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-net-cert",
     version = "main",

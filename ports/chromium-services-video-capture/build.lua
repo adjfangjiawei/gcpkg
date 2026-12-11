@@ -1,5 +1,5 @@
 -- chromium-services-video-capture -- fine-grained atomic Chromium component (//services/video_capture:video_capture).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-services-video-capture",
     version = "main",

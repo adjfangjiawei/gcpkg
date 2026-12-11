@@ -1,5 +1,5 @@
 -- chromium-media-video -- fine-grained atomic Chromium component (//media/video:video).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-media-video",
     version = "main",

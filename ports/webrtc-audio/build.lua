@@ -1,5 +1,5 @@
 -- webrtc-audio -- atomic webrtc component port (//audio:audio).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "webrtc-audio",
     version = "main",

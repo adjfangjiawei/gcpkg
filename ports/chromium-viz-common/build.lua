@@ -1,5 +1,5 @@
 -- chromium-viz-common -- fine-grained atomic Chromium component (//components/viz/common:common).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-viz-common",
     version = "main",

@@ -1,5 +1,5 @@
 -- chromium-gpu-config -- fine-grained atomic Chromium component (//gpu/config:config).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-gpu-config",
     version = "main",

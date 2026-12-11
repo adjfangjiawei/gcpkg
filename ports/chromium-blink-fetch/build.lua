@@ -1,5 +1,5 @@
 -- chromium-blink-fetch -- fine-grained atomic Chromium component (//third_party/blink/renderer/core/fetch:fetch).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-blink-fetch",
     version = "main",

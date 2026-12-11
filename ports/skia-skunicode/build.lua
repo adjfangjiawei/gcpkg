@@ -1,5 +1,5 @@
 -- skia-skunicode -- atomic skia component port (//modules/skunicode:skunicode).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "skia-skunicode",
     version = "main",

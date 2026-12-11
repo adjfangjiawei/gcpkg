@@ -1,5 +1,5 @@
 -- dawn-native -- atomic dawn component port (//src/dawn/native:native).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "dawn-native",
     version = "main",

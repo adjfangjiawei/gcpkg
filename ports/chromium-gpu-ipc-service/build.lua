@@ -1,5 +1,5 @@
 -- chromium-gpu-ipc-service -- fine-grained atomic Chromium component (//gpu/ipc/service:service).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-gpu-ipc-service",
     version = "main",

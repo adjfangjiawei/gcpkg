@@ -1,5 +1,5 @@
 -- chromium-components-gcm-driver -- fine-grained atomic Chromium component (//components/gcm_driver:gcm_driver).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-components-gcm-driver",
     version = "main",

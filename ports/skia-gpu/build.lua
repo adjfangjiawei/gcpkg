@@ -1,5 +1,5 @@
 -- skia-gpu -- atomic skia component port (//:skia).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "skia-gpu",
     version = "main",

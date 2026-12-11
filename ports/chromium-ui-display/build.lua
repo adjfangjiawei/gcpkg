@@ -1,5 +1,5 @@
 -- chromium-ui-display -- fine-grained atomic Chromium component (//ui/display:display).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-ui-display",
     version = "main",

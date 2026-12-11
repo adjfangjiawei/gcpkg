@@ -1,5 +1,5 @@
 -- chromium-ui-compositor -- fine-grained atomic Chromium component (//ui/compositor:compositor).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-ui-compositor",
     version = "main",

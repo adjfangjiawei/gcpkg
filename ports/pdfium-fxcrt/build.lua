@@ -1,5 +1,5 @@
 -- pdfium-fxcrt -- atomic pdfium component port (//core/fxcrt:fxcrt).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "pdfium-fxcrt",
     version = "main",

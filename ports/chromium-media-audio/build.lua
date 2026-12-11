@@ -1,5 +1,5 @@
 -- chromium-media-audio -- fine-grained atomic Chromium component (//media/audio:audio).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-media-audio",
     version = "main",

@@ -1,5 +1,5 @@
 -- chromium-components-language -- fine-grained atomic Chromium component (//components/language:language).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-components-language",
     version = "main",

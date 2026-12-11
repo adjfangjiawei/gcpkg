@@ -1,5 +1,5 @@
 -- quiche-quic -- atomic quiche component port (//quiche:quic).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "quiche-quic",
     version = "main",

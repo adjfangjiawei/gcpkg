@@ -1,5 +1,5 @@
 -- chromium-components-keyed-service -- fine-grained atomic Chromium component (//components/keyed_service:keyed_service).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-components-keyed-service",
     version = "main",

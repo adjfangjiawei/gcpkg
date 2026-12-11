@@ -1,5 +1,5 @@
 -- chromium-services-media-session -- fine-grained atomic Chromium component (//services/media_session:media_session).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-services-media-session",
     version = "main",

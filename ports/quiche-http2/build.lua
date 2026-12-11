@@ -1,5 +1,5 @@
 -- quiche-http2 -- atomic quiche component port (//quiche:http2).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "quiche-http2",
     version = "main",

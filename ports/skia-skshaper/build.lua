@@ -1,5 +1,5 @@
 -- skia-skshaper -- atomic skia component port (//modules/skshaper:skshaper).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "skia-skshaper",
     version = "main",

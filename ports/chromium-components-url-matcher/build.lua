@@ -1,5 +1,5 @@
 -- chromium-components-url-matcher -- fine-grained atomic Chromium component (//components/url_matcher:url_matcher).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-components-url-matcher",
     version = "main",

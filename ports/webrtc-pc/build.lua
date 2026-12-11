@@ -1,5 +1,5 @@
 -- webrtc-pc -- atomic webrtc component port (//pc:peerconnection).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "webrtc-pc",
     version = "main",

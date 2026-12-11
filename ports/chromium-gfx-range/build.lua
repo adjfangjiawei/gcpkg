@@ -1,5 +1,5 @@
 -- chromium-gfx-range -- fine-grained atomic Chromium component (//ui/gfx/range:range).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-gfx-range",
     version = "main",

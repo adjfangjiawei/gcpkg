@@ -1,5 +1,5 @@
 -- pdfium-fpdfsdk -- atomic pdfium component port (//fpdfsdk:fpdfsdk).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "pdfium-fpdfsdk",
     version = "main",

@@ -1,5 +1,5 @@
 -- chromium-cc-trees -- fine-grained atomic Chromium component (//cc:cc).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-cc-trees",
     version = "main",

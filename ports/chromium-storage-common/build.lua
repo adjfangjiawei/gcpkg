@@ -1,5 +1,5 @@
 -- chromium-storage-common -- fine-grained atomic Chromium component (//storage/common:common).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-storage-common",
     version = "main",

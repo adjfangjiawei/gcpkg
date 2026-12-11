@@ -1,5 +1,5 @@
 -- chromium-blink-graphics -- fine-grained atomic Chromium component (//third_party/blink/renderer/platform:platform).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-blink-graphics",
     version = "main",

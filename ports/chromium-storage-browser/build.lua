@@ -1,5 +1,5 @@
 -- chromium-storage-browser -- fine-grained atomic Chromium component (//storage/browser:browser).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-storage-browser",
     version = "main",

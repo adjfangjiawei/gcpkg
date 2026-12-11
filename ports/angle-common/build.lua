@@ -1,5 +1,5 @@
 -- angle-common -- atomic angle component port (//:angle_common).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "angle-common",
     version = "main",

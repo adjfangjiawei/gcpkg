@@ -1,5 +1,5 @@
 -- chromium-ui-aura -- fine-grained atomic Chromium component (//ui/aura:aura).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-ui-aura",
     version = "main",

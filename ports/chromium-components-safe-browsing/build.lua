@@ -1,5 +1,5 @@
 -- chromium-components-safe-browsing -- fine-grained atomic Chromium component (//components/safe_browsing:safe_browsing).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-components-safe-browsing",
     version = "main",

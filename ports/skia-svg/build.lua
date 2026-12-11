@@ -1,5 +1,5 @@
 -- skia-svg -- atomic skia component port (//modules/svg:svg).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "skia-svg",
     version = "main",

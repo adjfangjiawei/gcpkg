@@ -1,5 +1,5 @@
 -- chromium-media-capture -- fine-grained atomic Chromium component (//media/capture:capture).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-media-capture",
     version = "main",

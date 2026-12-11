@@ -1,5 +1,5 @@
 -- chromium-content-public -- fine-grained atomic Chromium component (//content/public/common:common).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-content-public",
     version = "main",

@@ -1,5 +1,5 @@
 -- chromium-blink-webgl -- fine-grained atomic Chromium component (//third_party/blink/renderer/modules/webgl:webgl).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-blink-webgl",
     version = "main",

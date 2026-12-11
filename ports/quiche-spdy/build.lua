@@ -1,5 +1,5 @@
 -- quiche-spdy -- atomic quiche component port (//quiche:spdy).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "quiche-spdy",
     version = "main",

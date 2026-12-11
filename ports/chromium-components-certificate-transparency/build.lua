@@ -1,5 +1,5 @@
 -- chromium-components-certificate-transparency -- fine-grained atomic Chromium component (//components/certificate_transparency:certificate_transparency).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-components-certificate-transparency",
     version = "main",

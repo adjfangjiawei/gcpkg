@@ -1,5 +1,5 @@
 -- chromium-components-crash -- fine-grained atomic Chromium component (//components/crash:crash).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-components-crash",
     version = "main",

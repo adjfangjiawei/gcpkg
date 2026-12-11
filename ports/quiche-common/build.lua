@@ -1,5 +1,5 @@
 -- quiche-common -- atomic quiche component port (//quiche:quiche_common).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "quiche-common",
     version = "main",

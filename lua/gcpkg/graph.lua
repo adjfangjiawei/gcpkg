@@ -26,6 +26,7 @@ function M.ports(roots)
     for _, root in ipairs(roots or {}) do
         if fs.isdir(root) then
             for _, entry in ipairs(fs.listdir(root)) do
+                if entry:sub(1, 1) ~= "_" then
                 local dir = util.join(root, entry)
                 if not out[entry] and fs.isfile(util.join(dir, "build.lua")) then
                     local ok, spec = pcall(gcpkg.sys.loadchunk, util.join(dir, "build.lua"))
@@ -34,6 +35,7 @@ function M.ports(roots)
                     else
                         out[entry] = { dir = dir, error = tostring(spec) }
                     end
+                end
                 end
             end
         end

@@ -3,6 +3,7 @@
 -- License files are installed under share/doc/sdl3 by gcpkg.port_helpers.
 local recipe = require("gcpkg.recipe")
 local helpers = require("gcpkg.port_helpers")
+local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
@@ -13,7 +14,20 @@ return recipe.cmake {
     description = "SDL3 static library with source-built Wayland/ALSA/udev/dbus ports, no X11/EGL/Vulkan",
     source = { url = "https://codeload.github.com/libsdl-org/SDL/tar.gz/refs/tags/release-3.4.20", sha256 = "5cb56d4223a41283f3c2baf6f1263fba171692409ae405a50417a7c8e7e28deb", strip = 1 },
     dependencies = { "alsa-lib", "eudev", "libdecor", "libxkbcommon", "wayland", "wayland-protocols", "dbus" },
-    pre_build = function(ctx) helpers.sdl3_source_only_wayland(ctx) end,
+    pre_build = function(ctx)
+        helpers.restrict_pkgconfig(ctx)
+        local checks = util.join(ctx.src, "cmake", "sdlchecks.cmake")
+        assert(fs.isfile(checks), "SDL3 sdlchecks.cmake is missing")
+        local text = fs.read(checks)
+        local old = 'set(WAYLAND_PKG_CONFIG_SPEC "wayland-client>=1.18" wayland-egl wayland-cursor egl "xkbcommon>=0.5.0")'
+        local new = 'set(WAYLAND_PKG_CONFIG_SPEC "wayland-client>=1.18" wayland-egl wayland-cursor "xkbcommon>=0.5.0")'
+        local start, finish = text:find(old, 1, true)
+        if start then
+            fs.write(checks, text:sub(1, start - 1) .. new .. text:sub(finish + 1))
+        else
+            assert(text:find(new, 1, true), "SDL3 Wayland pkg-config spec is neither upstream nor source-only")
+        end
+    end,
     cmake = {
         generator = "Ninja",
         defines = function(ctx)

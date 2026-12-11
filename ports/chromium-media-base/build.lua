@@ -1,5 +1,5 @@
 -- chromium-media-base -- fine-grained atomic Chromium component (//media/base:base).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-media-base",
     version = "main",

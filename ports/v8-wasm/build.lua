@@ -1,5 +1,5 @@
 -- v8-wasm -- atomic v8 component port (//:v8_base_without_compiler).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "v8-wasm",
     version = "13.2.152.36",

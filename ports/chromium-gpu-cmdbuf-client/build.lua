@@ -1,5 +1,5 @@
 -- chromium-gpu-cmdbuf-client -- fine-grained atomic Chromium component (//gpu/command_buffer/client:client).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-gpu-cmdbuf-client",
     version = "main",

@@ -1,5 +1,5 @@
 -- chromium-components-spellcheck -- fine-grained atomic Chromium component (//components/spellcheck:spellcheck).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-components-spellcheck",
     version = "main",

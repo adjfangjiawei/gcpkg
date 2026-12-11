@@ -1,5 +1,5 @@
 -- webrtc-pacing -- atomic webrtc component port (//modules/pacing:pacing).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "webrtc-pacing",
     version = "main",

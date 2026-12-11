@@ -1,5 +1,5 @@
 -- chromium-components-filename-generation -- fine-grained atomic Chromium component (//components/filename_generation:filename_generation).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-components-filename-generation",
     version = "main",

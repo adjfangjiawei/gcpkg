@@ -1,5 +1,5 @@
 -- chromium-components-storage-monitor -- fine-grained atomic Chromium component (//components/storage_monitor:storage_monitor).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-components-storage-monitor",
     version = "main",

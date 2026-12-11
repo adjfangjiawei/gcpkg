@@ -1,5 +1,5 @@
 -- chromium-components-permissions -- fine-grained atomic Chromium component (//components/permissions:permissions).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-components-permissions",
     version = "main",

@@ -1,5 +1,5 @@
 -- chromium-gfx-font -- fine-grained atomic Chromium component (//ui/gfx:gfx).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-gfx-font",
     version = "main",

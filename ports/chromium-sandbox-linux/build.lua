@@ -1,5 +1,5 @@
 -- chromium-sandbox-linux -- fine-grained atomic Chromium component (//sandbox/linux:sandbox).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-sandbox-linux",
     version = "main",

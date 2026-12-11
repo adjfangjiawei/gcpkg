@@ -1,5 +1,5 @@
 -- chromium-components-favicon -- fine-grained atomic Chromium component (//components/favicon:favicon).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-components-favicon",
     version = "main",

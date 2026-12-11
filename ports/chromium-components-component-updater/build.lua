@@ -1,5 +1,5 @@
 -- chromium-components-component-updater -- fine-grained atomic Chromium component (//components/component_updater:component_updater).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-components-component-updater",
     version = "main",

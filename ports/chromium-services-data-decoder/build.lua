@@ -1,5 +1,5 @@
 -- chromium-services-data-decoder -- fine-grained atomic Chromium component (//services/data_decoder:data_decoder).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-services-data-decoder",
     version = "main",

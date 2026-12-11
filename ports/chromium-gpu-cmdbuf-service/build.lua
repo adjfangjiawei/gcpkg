@@ -1,5 +1,5 @@
 -- chromium-gpu-cmdbuf-service -- fine-grained atomic Chromium component (//gpu/command_buffer/service:service).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-gpu-cmdbuf-service",
     version = "main",

@@ -1,5 +1,5 @@
 -- chromium-gfx-animation -- fine-grained atomic Chromium component (//ui/gfx/animation:animation).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-gfx-animation",
     version = "main",

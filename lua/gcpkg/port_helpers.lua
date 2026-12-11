@@ -190,53 +190,6 @@ printf '%s\n' "${kept[*]}"
     return dirs
 end
 
-function M.libdecor_source_only_plugins(ctx)
-    -- Restrict pkg-config to the source-built dependency prefixes. The
-    -- upstream Cairo/Pango plugin is only built when those source ports are
-    -- present; otherwise only the source-built dummy plugin is installed.
-    M.restrict_pkgconfig(ctx)
-    local plugins = util.join(ctx.src, "src", "plugins", "meson.build")
-    local dummy = util.join(ctx.src, "src", "plugins", "dummy", "meson.build")
-    assert(fs.isfile(plugins) and fs.isfile(dummy),
-           "libdecor Meson plugin files are missing")
-    fs.write(plugins, [=[
-gtk_dep = dependency('gtk+-3.0', required: get_option('gtk'))
-
-plugin_include_path = include_directories('.')
-
-cairo_dep = dependency('cairo', required: false, method: 'pkg-config')
-pangocairo_dep = dependency('pangocairo', required: false, method: 'pkg-config')
-
-if cairo_dep.found() and pangocairo_dep.found()
-  subdir('common')
-  subdir('cairo')
-endif
-
-subdir('dummy')
-
-if gtk_dep.found()
-  subdir('gtk')
-endif
-]=])
-    fs.write(dummy, [=[
-shared_module('decor-dummy',
-  sources: [
-    'libdecor-dummy.c',
-  ],
-  include_directories: [
-    top_includepath,
-    libdecor_includepath,
-  ],
-  gnu_symbol_visibility: 'hidden',
-  dependencies: [
-    libdecor_dep,
-  ],
-  install: true,
-  install_dir: join_paths(plugindir),
-)
-]=])
-end
-
 function M.enable_source_wrap_proxy(ctx)
     local okP, proxyMod = pcall(require, "gcpkg.proxy")
     local p = (okP and proxyMod.active and proxyMod.active().url)
@@ -298,45 +251,6 @@ end
 function M.clean_build(ctx)
     fs.rm(ctx.build_dir)
     fs.mkdirs(ctx.build_dir)
-end
-
-function M.sdl3_source_only_wayland(ctx)
-    -- SDL's upstream check wants a host egl.pc. In a source-only stack the
-    -- source-built wayland-egl.pc already provides the Wayland EGL window
-    -- integration, and SDL_OPENGL/SDL_OPENGLES are off. Drop only that token.
-    M.restrict_pkgconfig(ctx)
-    local checks = util.join(ctx.src, "cmake", "sdlchecks.cmake")
-    assert(fs.isfile(checks), "SDL3 sdlchecks.cmake is missing")
-    local text = fs.read(checks)
-    local old = 'set(WAYLAND_PKG_CONFIG_SPEC "wayland-client>=1.18" wayland-egl wayland-cursor egl "xkbcommon>=0.5.0")'
-    local new = 'set(WAYLAND_PKG_CONFIG_SPEC "wayland-client>=1.18" wayland-egl wayland-cursor "xkbcommon>=0.5.0")'
-    local start, finish = text:find(old, 1, true)
-    if start then
-        fs.write(checks, text:sub(1, start - 1) .. new .. text:sub(finish + 1))
-    else
-        assert(text:find(new, 1, true),
-               "SDL3 Wayland pkg-config spec is neither upstream nor source-only")
-    end
-end
-
-function M.patch_x265_cmake_policies(ctx)
-    local cmake_lists = util.join(ctx.src, "source", "CMakeLists.txt")
-    assert(fs.isfile(cmake_lists), "x265 source/CMakeLists.txt is missing")
-    local text = fs.read(cmake_lists)
-    local replacements = {
-        { "cmake_policy(SET CMP0025 OLD)", "cmake_policy(SET CMP0025 NEW)" },
-        { "cmake_policy(SET CMP0054 OLD)", "cmake_policy(SET CMP0054 NEW)" },
-    }
-    for _, r in ipairs(replacements) do
-        local old, new = r[1], r[2]
-        local start, finish = text:find(old, 1, true)
-        if start then
-            text = text:sub(1, start - 1) .. new .. text:sub(finish + 1)
-        else
-            assert(text:find(new, 1, true), "x265 policy is neither OLD nor NEW: " .. old)
-        end
-    end
-    fs.write(cmake_lists, text)
 end
 
 return M

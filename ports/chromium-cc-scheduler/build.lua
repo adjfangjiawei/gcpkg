@@ -1,5 +1,5 @@
 -- chromium-cc-scheduler -- fine-grained atomic Chromium component (//cc/scheduler:scheduler).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-cc-scheduler",
     version = "main",

@@ -1,5 +1,5 @@
 -- chromium-base-partition-alloc -- fine-grained atomic Chromium component (//base/allocator/partition_allocator/src/partition_alloc:partition_alloc).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-base-partition-alloc",
     version = "main",

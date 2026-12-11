@@ -1,5 +1,5 @@
 -- chromium-services-viz -- fine-grained atomic Chromium component (//services/viz:viz).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-services-viz",
     version = "main",

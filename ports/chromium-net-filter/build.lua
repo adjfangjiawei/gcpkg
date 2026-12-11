@@ -1,5 +1,5 @@
 -- chromium-net-filter -- fine-grained atomic Chromium component (//net:net).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-net-filter",
     version = "main",

@@ -1,5 +1,5 @@
 -- chromium-crypto -- fine-grained atomic Chromium component (//crypto:crypto).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-crypto",
     version = "main",

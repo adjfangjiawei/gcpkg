@@ -1,5 +1,5 @@
 -- chromium-url -- fine-grained atomic Chromium component (//url:url).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-url",
     version = "main",

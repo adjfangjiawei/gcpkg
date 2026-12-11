@@ -1,5 +1,5 @@
 -- chromium-services-device -- fine-grained atomic Chromium component (//services/device:device).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-services-device",
     version = "main",

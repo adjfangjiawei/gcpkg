@@ -1,5 +1,5 @@
 -- chromium-content-app -- fine-grained atomic Chromium component (//content/app:app).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-content-app",
     version = "main",

@@ -1,5 +1,5 @@
 -- chromium-services-metrics -- fine-grained atomic Chromium component (//services/metrics:metrics).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-services-metrics",
     version = "main",

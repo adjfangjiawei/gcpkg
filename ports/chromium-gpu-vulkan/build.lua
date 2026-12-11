@@ -1,5 +1,5 @@
 -- chromium-gpu-vulkan -- fine-grained atomic Chromium component (//gpu/vulkan:vulkan).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-gpu-vulkan",
     version = "main",

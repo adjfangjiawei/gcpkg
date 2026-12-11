@@ -1,5 +1,5 @@
 -- quiche-balsa -- atomic quiche component port (//quiche:balsa).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "quiche-balsa",
     version = "main",

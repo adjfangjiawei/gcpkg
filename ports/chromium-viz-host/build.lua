@@ -1,5 +1,5 @@
 -- chromium-viz-host -- fine-grained atomic Chromium component (//components/viz/host:host).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-viz-host",
     version = "main",

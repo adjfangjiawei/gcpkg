@@ -1,5 +1,5 @@
 -- chromium-components-os-crypt -- fine-grained atomic Chromium component (//components/os_crypt:os_crypt).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-components-os-crypt",
     version = "main",

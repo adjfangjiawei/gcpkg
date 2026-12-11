@@ -1,5 +1,5 @@
 -- skia-skparagraph -- atomic skia component port (//modules/skparagraph:skparagraph).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "skia-skparagraph",
     version = "main",

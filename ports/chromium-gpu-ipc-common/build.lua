@@ -1,5 +1,5 @@
 -- chromium-gpu-ipc-common -- fine-grained atomic Chromium component (//gpu/ipc/common:common).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-gpu-ipc-common",
     version = "main",

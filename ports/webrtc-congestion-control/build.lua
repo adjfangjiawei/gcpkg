@@ -1,5 +1,5 @@
 -- webrtc-congestion-control -- atomic webrtc component port (//modules/congestion_controller:congestion_controller).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "webrtc-congestion-control",
     version = "main",

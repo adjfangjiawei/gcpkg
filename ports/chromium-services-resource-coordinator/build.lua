@@ -1,5 +1,5 @@
 -- chromium-services-resource-coordinator -- fine-grained atomic Chromium component (//services/resource_coordinator:resource_coordinator).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-services-resource-coordinator",
     version = "main",

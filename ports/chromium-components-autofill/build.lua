@@ -1,5 +1,5 @@
 -- chromium-components-autofill -- fine-grained atomic Chromium component (//components/autofill:autofill).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-components-autofill",
     version = "main",

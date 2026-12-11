@@ -1,5 +1,5 @@
 -- chromium-base-numerics -- fine-grained atomic Chromium component (//base/numerics:base_numerics).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-base-numerics",
     version = "main",

@@ -1,5 +1,5 @@
 -- v8-torque -- atomic v8 component port (//:torque).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "v8-torque",
     version = "13.2.152.36",

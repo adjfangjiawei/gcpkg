@@ -1,5 +1,5 @@
 -- chromium-components-cookie-config -- fine-grained atomic Chromium component (//components/cookie_config:cookie_config).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-components-cookie-config",
     version = "main",

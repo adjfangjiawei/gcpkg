@@ -1,5 +1,5 @@
 -- chromium-components-update-client -- fine-grained atomic Chromium component (//components/update_client:update_client).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-components-update-client",
     version = "main",

@@ -1,5 +1,5 @@
 -- angle-glesv2 -- atomic angle component port (//:libGLESv2).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "angle-glesv2",
     version = "main",

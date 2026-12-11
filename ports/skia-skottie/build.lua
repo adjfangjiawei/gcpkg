@@ -1,5 +1,5 @@
 -- skia-skottie -- atomic skia component port (//modules/skottie:skottie).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "skia-skottie",
     version = "main",

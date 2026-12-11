@@ -1,5 +1,5 @@
 -- chromium-services-tracing -- fine-grained atomic Chromium component (//services/tracing:tracing).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-services-tracing",
     version = "main",

@@ -1,5 +1,5 @@
 -- pdfium-fxge -- atomic pdfium component port (//core/fxge:fxge).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "pdfium-fxge",
     version = "main",

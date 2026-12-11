@@ -1,6 +1,6 @@
 -- llvm-targetparser 19.1.7 -- atomic LLVM component port (LLVMTargetParser).
 local recipe = require("gcpkg.recipe")
-local llvm_mod = require("gcpkg.llvm_modular")
+local llvm_mod = require("gcpkg.port").lib("llvm")
 
 return recipe.cmake {
     name = "llvm-targetparser",

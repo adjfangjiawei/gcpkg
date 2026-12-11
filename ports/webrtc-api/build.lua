@@ -1,5 +1,5 @@
 -- webrtc-api -- atomic webrtc component port (//api:libjingle_peerconnection_api).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "webrtc-api",
     version = "main",

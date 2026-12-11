@@ -1,5 +1,5 @@
 -- chromium-components-policy -- fine-grained atomic Chromium component (//components/policy:policy).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-components-policy",
     version = "main",

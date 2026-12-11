@@ -1,5 +1,5 @@
 -- chromium-services-preferences -- fine-grained atomic Chromium component (//services/preferences:preferences).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-services-preferences",
     version = "main",

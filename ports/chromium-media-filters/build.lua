@@ -1,5 +1,5 @@
 -- chromium-media-filters -- fine-grained atomic Chromium component (//media/filters:filters).
-local chromium = require("gcpkg.chromium_modular")
+local chromium = require("gcpkg.port").lib("chromium")
 return {
     name = "chromium-media-filters",
     version = "main",
