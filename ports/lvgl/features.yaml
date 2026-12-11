@@ -3,28 +3,31 @@ port: lvgl
 url_template: "https://codeload.github.com/lvgl/lvgl/tar.gz/refs/tags/v{version}"
 
 options:
+  lv_conf_skip:
+    type: bool
+    default: true
+    define: LV_CONF_SKIP
+    description: "Use built-in LVGL default config without external lv_conf.h (-DLV_CONF_SKIP)"
   lv_conf_build_disable_examples:
     type: bool
     default: true
-    define: CONFIG_LV_BUILD_EXAMPLES
-    on_value: "OFF"
-    off_value: "ON"
-    description: "Disable building LVGL examples"
-  lv_conf_build_demos:
+    define: LV_CONF_BUILD_DISABLE_EXAMPLES
+    description: "Disable building LVGL examples (-DLV_CONF_BUILD_DISABLE_EXAMPLES)"
+  lv_conf_build_disable_demos:
     type: bool
-    default: false
-    define: CONFIG_LV_BUILD_DEMOS
-    description: "Build LVGL demos"
+    default: true
+    define: LV_CONF_BUILD_DISABLE_DEMOS
+    description: "Disable building LVGL demos (-DLV_CONF_BUILD_DISABLE_DEMOS)"
+  lv_conf_build_disable_thorvg_internal:
+    type: bool
+    default: true
+    define: LV_CONF_BUILD_DISABLE_THORVG_INTERNAL
+    description: "Disable internal ThorVG library (-DLV_CONF_BUILD_DISABLE_THORVG_INTERNAL)"
   lv_use_draw_sw:
     type: bool
     default: true
     define: CONFIG_LV_USE_DRAW_SW
     description: "Enable software renderer"
-  lv_build_conf_path:
-    type: string
-    default: ""
-    define: LV_BUILD_CONF_PATH
-    description: "Custom path to lv_conf.h"
 
 features:
   no-tests:

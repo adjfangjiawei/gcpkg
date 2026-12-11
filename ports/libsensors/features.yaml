@@ -1,0 +1,13 @@
+schema: 1
+port: libsensors
+url_template: "https://codeload.github.com/lm-sensors/lm-sensors/tar.gz/refs/tags/V{version}"
+options: {}
+features:
+  static:
+    default: true
+    description: Build static libsensors.a
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libsensors.so
+    conflicts: ["static"]

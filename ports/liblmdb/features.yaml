@@ -1,0 +1,13 @@
+schema: 1
+port: liblmdb
+url_template: "https://codeload.github.com/LMDB/lmdb/tar.gz/refs/tags/LMDB_{version}"
+options: {}
+features:
+  static:
+    default: true
+    description: Build static liblmdb.a
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared liblmdb.so
+    conflicts: ["static"]

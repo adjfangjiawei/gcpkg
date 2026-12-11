@@ -14,7 +14,7 @@ return recipe.autotools {
     dependencies = {},
     autotools = { args = {} },
     exports = {
-        includes = { "@PREFIX@/include" },
+        includes = { "@PREFIX@/include", "@PREFIX@/include/libmxml4" },
         libdirs = { "@LIBDIR@" },
         libs = { "mxml4" },
     },

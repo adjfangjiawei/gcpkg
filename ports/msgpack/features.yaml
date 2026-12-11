@@ -1,47 +1,6 @@
 schema: 1
 port: msgpack
 
-url_template: "https://github.com/msgpack/msgpack-c/releases/download/c-{version}/msgpack-c-{version}.tar.gz"
-# MessagePack C/C++; exported as headers (uppercase OPTION() upstream).
-options:
-  build_testing:
-    type: bool
-    default: false
-    define: BUILD_TESTING
-    description: "CMake define -DBUILD_TESTING"
-  msgpack_32bit:
-    type: bool
-    default: false
-    define: MSGPACK_32BIT
-    description: "CMake define -DMSGPACK_32BIT"
-  msgpack_build_examples:
-    type: bool
-    default: false
-    define: MSGPACK_BUILD_EXAMPLES
-    description: "CMake define -DMSGPACK_BUILD_EXAMPLES"
-  msgpack_build_tests:
-    type: bool
-    default: false
-    define: MSGPACK_BUILD_TESTS
-    description: "CMake define -DMSGPACK_BUILD_TESTS"
-  msgpack_gen_coverage:
-    type: bool
-    default: false
-    define: MSGPACK_GEN_COVERAGE
-    description: "CMake define -DMSGPACK_GEN_COVERAGE"
-
-features:
-  no-tests:
-    default: false
-    description: Skip the upstream test suite
-    args: ["-DBUILD_TESTING=OFF"]
-  static:
-    default: true
-    description: Build static libraries
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
-  shared:
-    default: false
-    description: Build shared libraries
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+# Umbrella meta-port composing atomic msgpack-c.
+options: {}
+features: {}

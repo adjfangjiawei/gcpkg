@@ -604,10 +604,13 @@ function M.header(spec)
         local libdir = util.join(ctx.prefix, "lib")
         fs.mkdirs(incdir)
         fs.mkdirs(libdir)
-        if h.headers and #h.headers > 0 then
-            for _, entry in ipairs(h.headers) do
+        local hdrs = (h.headers and #h.headers > 0) and h.headers or spec.headers
+        if hdrs and #hdrs > 0 then
+            for _, entry in ipairs(hdrs) do
                 local src = util.join(ctx.src, entry.src)
-                local dst = entry.dst and util.join(incdir, entry.dst) or incdir
+                local relDst = entry.dst
+                if relDst then relDst = relDst:gsub("^include/", "") end
+                local dst = relDst and util.join(incdir, relDst) or incdir
                 fs.mkdirs(util.dirname(dst))
                 ctx.exec({ "cp", "-a", src, dst }, { cwd = ctx.src, log = ctx.log })
             end

@@ -1,28 +1,5 @@
 schema: 1
 port: lzfse
-
-url_template: "https://codeload.github.com/lzfse/lzfse/tar.gz/refs/tags/lzfse-{version}"
-# Apple LZFSE codec; small standalone CMake project.
-# Feature switches for this port.
-options:
-  build_testing:
-    type: bool
-    default: false
-    define: BUILD_TESTING
-    description: "CMake define -DBUILD_TESTING"
-
-features:
-  no-tests:
-    default: false
-    description: Skip the upstream test suite
-    args: ["-DBUILD_TESTING=OFF"]
-  static:
-    default: true
-    description: Build static libraries
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
-  shared:
-    default: false
-    description: Build shared libraries
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+# Umbrella meta-port composing atomic liblzfse + lzfse-cli.
+options: {}
+features: {}

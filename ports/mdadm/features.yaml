@@ -5,9 +5,14 @@ url_template: "https://git.kernel.org/pub/scm/utils/mdadm/mdadm.git/snapshot/mda
 options:
   cxflags:
     type: string
-    default: ""
+    default: "-O2 -DNO_LIBUDEV"
     var: CXFLAGS
     description: Extra C compiler flags for mdadm
+  cwflags:
+    type: string
+    default: "-Wall -Wstrict-prototypes -Wextra -Wno-unused-parameter -fPIE"
+    var: CWFLAGS
+    description: Warning flags for mdadm
   map_dir:
     type: string
     default: ""
@@ -17,15 +22,15 @@ options:
     type: bool
     default: false
     var: COROSYNC
-    on_value: "-DCOROSYNC"
-    off_value: ""
+    on_value: ""
+    off_value: "-DNO_COROSYNC"
     description: Enable Corosync cluster RAID support
   dlm:
     type: bool
     default: false
     var: DLM
-    on_value: "-DDLM"
-    off_value: ""
+    on_value: ""
+    off_value: "-DNO_DLM"
     description: Enable DLM cluster locking support
 
 features:

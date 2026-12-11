@@ -22,6 +22,7 @@ return recipe.cmake {
     exports = {
       includes = {
         "@PREFIX@/include",
+        "@PREFIX@/include/miniz",
       },
       libdirs = {
         "@LIBDIR@",

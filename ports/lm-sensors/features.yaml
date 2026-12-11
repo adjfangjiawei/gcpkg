@@ -1,36 +1,5 @@
 schema: 1
 port: lm-sensors
-url_template: "https://codeload.github.com/lm-sensors/lm-sensors/tar.gz/refs/tags/V{version_dash}"
-
-options:
-  build_static_lib:
-    type: bool
-    default: true
-    var: BUILD_STATIC_LIB
-    on_value: "1"
-    off_value: "0"
-    description: Build static libsensors.a
-  build_shared_lib:
-    type: bool
-    default: true
-    var: BUILD_SHARED_LIB
-    on_value: "1"
-    off_value: "0"
-    description: Build shared libsensors.so
-  prog_extra:
-    type: string
-    default: ""
-    var: PROG_EXTRA
-    description: Extra programs to build (e.g. 'sensord')
-
-features:
-  static:
-    default: true
-    description: Build static libsensors.a
-    args: ["BUILD_STATIC_LIB=1", "BUILD_SHARED_LIB=0"]
-    conflicts: ["shared"]
-  shared:
-    default: false
-    description: Build shared libsensors.so
-    args: ["BUILD_SHARED_LIB=1", "BUILD_STATIC_LIB=0"]
-    conflicts: ["static"]
+# Umbrella meta-port composing atomic libsensors + sensors-cli.
+options: {}
+features: {}

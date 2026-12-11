@@ -11,10 +11,10 @@ return recipe.cmake {
         url = "https://codeload.github.com/wjakob/nanobind/tar.gz/refs/tags/v2.5.0",
         strip = 1,
     },
-    dependencies = {  },
+    dependencies = { "robin-map" },
     cmake = { defines = {} },
     exports = {
-        includes = { "@PREFIX@/include" },
+        includes = { "@PREFIX@/include", "@PREFIX@/nanobind/include" },
         libdirs = { "@LIBDIR@" },
         libs = {  },
         binaries = {},
