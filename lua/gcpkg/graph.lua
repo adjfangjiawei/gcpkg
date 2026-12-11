@@ -20,22 +20,42 @@ function M.is_external(dep)
     return M.dep_name(dep):find(":") ~= nil
 end
 
+local NON_PORT_SUBDIRS = {
+    examples = true,
+    patches = true,
+    docs = true,
+    tests = true,
+    files = true,
+}
+
 -- name -> {dir, spec}; first root wins (so a user registry can override).
+-- Supports both 1-level (`ports/<name>/`) and 2-level ecosystem family
+-- directories (`ports/<family>/<name>/`).
 function M.ports(roots)
     local out = {}
+    local function register(entry, dir)
+        if not out[entry] and fs.isfile(util.join(dir, "build.lua")) then
+            local ok, spec = pcall(gcpkg.sys.loadchunk, util.join(dir, "build.lua"))
+            if ok and type(spec) == "table" then
+                out[entry] = { dir = dir, spec = spec }
+            else
+                out[entry] = { dir = dir, error = tostring(spec) }
+            end
+        end
+    end
     for _, root in ipairs(roots or {}) do
         if fs.isdir(root) then
             for _, entry in ipairs(fs.listdir(root)) do
-                if entry:sub(1, 1) ~= "_" then
-                local dir = util.join(root, entry)
-                if not out[entry] and fs.isfile(util.join(dir, "build.lua")) then
-                    local ok, spec = pcall(gcpkg.sys.loadchunk, util.join(dir, "build.lua"))
-                    if ok and type(spec) == "table" then
-                        out[entry] = { dir = dir, spec = spec }
-                    else
-                        out[entry] = { dir = dir, error = tostring(spec) }
+                if entry:sub(1, 1) ~= "." and entry:sub(1, 1) ~= "_" then
+                    local dir = util.join(root, entry)
+                    register(entry, dir)
+                    if fs.isdir(dir) and not NON_PORT_SUBDIRS[entry] then
+                        for _, sub in ipairs(fs.listdir(dir) or {}) do
+                            if sub:sub(1, 1) ~= "." and sub:sub(1, 1) ~= "_" and not NON_PORT_SUBDIRS[sub] then
+                                register(sub, util.join(dir, sub))
+                            end
+                        end
                     end
-                end
                 end
             end
         end

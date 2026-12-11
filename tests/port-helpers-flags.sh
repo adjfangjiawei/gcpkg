@@ -30,12 +30,12 @@ grep -F '"--cxx=" .. ctx.compiler.wrapper_cxx' "$ROOT/ports/ffmpeg-avutil/build.
 grep -F '"--pkg-config=" .. ctx.env.PKG_CONFIG' "$ROOT/ports/ffmpeg-avutil/build.lua" >/dev/null
 
 grep -F 'include_flags = false, direct_keys = directKeys' "$PORT" >/dev/null
-grep -F 'local directLibdirs, pkgdirs, bins = {}, {}, {}' "$PORT" >/dev/null
+grep -F 'local directLibdirs, directPrefixes, pkgdirs, bins = {}, {}, {}, {}' "$PORT" >/dev/null
 grep -F 'env.LIBRARY_PATH = table.concat(util.uniq(directLibdirs), ":")' "$PORT" >/dev/null
 grep -F '"LDFLAGS"' "$PORT" >/dev/null
 grep -F 'duplicate " .. prefix .. " flag' "$PORT" >/dev/null
 grep -F 'net.sha256_cached' "$PORT" >/dev/null
-grep -F 'CMAKE_PREFIX_PATH = table.concat(util.uniq(directPrefixes), ";")' "$PORT" >/dev/null
+grep -F 'CMAKE_PREFIX_PATH = table.concat(util.uniq(directPrefixes), ":")' "$PORT" >/dev/null
 grep -F 'ctx.dependencies or {}' "$ROOT/lua/gcpkg/recipe.lua" >/dev/null
 grep -F 'function M.direct_path_list' "$HELPERS" >/dev/null
 grep -F 'function M.dep_include_flags' "$HELPERS" >/dev/null

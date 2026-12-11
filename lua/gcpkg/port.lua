@@ -34,8 +34,46 @@ function M.default_roots()
     return util.uniq(roots)
 end
 
+local NON_PORT_SUBDIRS = {
+    examples = true,
+    patches = true,
+    docs = true,
+    tests = true,
+    files = true,
+}
+
+local function build_root_index(roots)
+    local index = {}
+    for _, root in ipairs(roots or {}) do
+        if fs.isdir(root) then
+            for _, entry in ipairs(fs.listdir(root) or {}) do
+                if entry:sub(1, 1) ~= "." and entry:sub(1, 1) ~= "_" then
+                    local dir = util.join(root, entry)
+                    if not index[entry] and fs.isfile(util.join(dir, "build.lua")) then
+                        index[entry] = dir
+                    end
+                    -- 2-level ecosystem family directory (ports/<family>/<port>/build.lua)
+                    if fs.isdir(dir) and not NON_PORT_SUBDIRS[entry] then
+                        for _, sub in ipairs(fs.listdir(dir) or {}) do
+                            if sub:sub(1, 1) ~= "." and sub:sub(1, 1) ~= "_" and not NON_PORT_SUBDIRS[sub] then
+                                local subDir = util.join(dir, sub)
+                                if not index[sub] and fs.isfile(util.join(subDir, "build.lua")) then
+                                    index[sub] = subDir
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return index
+end
+
 function M.set_roots(roots)
     M.roots = roots
+    M._index = nil
+    M._index_key = nil
 end
 
 function M.get_roots()
@@ -43,13 +81,13 @@ function M.get_roots()
 end
 
 function M.find(name, roots)
-    for _, root in ipairs(roots or M.get_roots()) do
-        local dir = util.join(root, tostring(name))
-        if fs.isfile(util.join(dir, "build.lua")) then
-            return dir
-        end
+    local effRoots = roots or M.get_roots()
+    local key = table.concat(effRoots, "\0")
+    if M._index_key ~= key or not M._index then
+        M._index = build_root_index(effRoots)
+        M._index_key = key
     end
-    return nil
+    return M._index[tostring(name)]
 end
 
 function M.load(dir)
@@ -58,24 +96,6 @@ function M.load(dir)
         error(dir .. "/build.lua must return a table")
     end
     return spec
-end
-
---- Load a port-registry helper module from `<port_root>/_lib/<name>.lua`.
--- Keeps port-family build logic (Chromium, LLVM, Qt, ...) inside the port
--- registry itself rather than polluting the port-agnostic `lua/gcpkg/` core.
-function M.lib(name, roots)
-    M._lib_cache = M._lib_cache or {}
-    local clean = tostring(name or ""):gsub("%.lua$", "")
-    for _, root in ipairs(roots or M.get_roots()) do
-        local path = util.join(root, "_lib", clean .. ".lua")
-        if fs.isfile(path) then
-            if M._lib_cache[path] == nil then
-                M._lib_cache[path] = gcpkg.sys.loadchunk(path)
-            end
-            return M._lib_cache[path]
-        end
-    end
-    error("gcpkg: port helper library '_lib/" .. clean .. ".lua' not found in any port root")
 end
 
 function M.features_file(dir)
@@ -608,6 +628,9 @@ function M.install(spec_name, cfg)
     -- features.yaml must invalidate the cached build (CMake defines live in
     -- build.lua, so a stale cache would silently keep old options).
     local buildHash = dir and (net.sha256_cached(util.join(dir, "build.lua")) or "") or "inline"
+    if dir and fs.isfile(util.join(dir, "rules.lua")) then
+        buildHash = buildHash .. ":" .. (net.sha256_cached(util.join(dir, "rules.lua")) or "")
+    end
     local featureHash = dir and (net.sha256_cached(util.join(dir, "features.yaml")) or "") or ""
     local srcId = "custom"
     if type(spec.source) == "table" then
@@ -813,6 +836,22 @@ function M.install(spec_name, cfg)
                     end
                 end
                 return nil
+            end,
+            -- Load a Lua build-rule helper installed by a build-rules dependency
+            -- port (`<dep.prefix>/share/gcpkg-rules/<ruleName>.lua`). Keeps all
+            -- family-specific build rules versioned inside the dependency graph.
+            load_rule = function(depName, ruleName)
+                local m = nil
+                for _, dm in ipairs(ordered) do
+                    if dm.name == depName or dm.key == depName then m = dm; break end
+                end
+                assert(m and m.prefix,
+                       "gcpkg: build-rules dependency '" .. tostring(depName) .. "' is not in dependencies")
+                local clean = tostring(ruleName or depName):gsub("%.lua$", "")
+                local p = util.join(m.prefix, "share", "gcpkg-rules", clean .. ".lua")
+                assert(fs.isfile(p),
+                       "gcpkg: build-rule '" .. clean .. ".lua' missing in " .. tostring(depName) .. " (" .. p .. ")")
+                return gcpkg.sys.loadchunk(p)
             end,
         }
         ctx.exec = function(cmd, o)

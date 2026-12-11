@@ -32,7 +32,10 @@ C++ 本体刻意保持最小体积，仅负责：
 ## Port、原子化与伞包
 
 - `ports/<name>/build.lua` 描述构建逻辑：优先使用 `gcpkg.recipe` 声明式 recipe 或独立精简的原子 `CMakeLists.txt` / `gcpkg.build.cc`，通过 `require("gcpkg.atomic")` 复用版本号/SOVERSION 自动探测、版本范围分派（`version_dispatch`）、动态源码发现与依赖参数聚合。
-- `ports/_lib/<family>.lua` 存放**特定大型生态家族的共享构建辅助模块**（如 `ports/_lib/chromium.lua`、`ports/_lib/llvm.lua`），由对应家族的 `build.lua` 通过 `require("gcpkg.port").lib("<family>")` 按端口根优先级加载（项目 `gcpkg-ports/_lib/` > 用户端口目录 > 公共 `ports/_lib/`）；**`lua/gcpkg/` 引擎本体严格保持与具体 port 无关**，不存放任何特定库或生态的定制逻辑。
+- **端口目录组织（两级生态家族 + 构建规则依赖端口）**：
+  - 独立 port 位于 `ports/<name>/build.lua`；大型生态家族采用两级目录 `ports/<family>/<subport>/build.lua`（如 `ports/chromium/<subport>/`、`ports/llvm/<subport>/`，同时允许家族根目录自身作为伞包或主包存在，如 `ports/llvm/build.lua`），全局 port 名称保持唯一，支持通过目录结构自然聚合与检索。
+  - 特定生态家族共享的 Lua 构建辅助规则本身作为**一等版本的规则依赖端口**维护在对应家族目录内（如 `ports/chromium/chromium-build-rules/`、`ports/llvm/llvm-build-rules/`），安装后导出 `<prefix>/share/gcpkg-rules/<rule>.lua`；子包通过标准 `dependencies` 声明版本化依赖，并在 `build.lua` 中调用 `ctx.load_rule("<rules-port>", "<rule>")` 加载，自动参与依赖图、锁定与缓存哈希。
+  - **`lua/gcpkg/` 引擎本体严格保持 100% 与具体 port 无关**，不存放任何特定库或生态的定制逻辑，也不存在扁平公共脚本杂物目录。
 - `ports/<name>/features.yaml` 声明本组件自身相关的构建开关（`options`）、特性组合（`features`）、条件依赖（`requires`）、互斥约束（`conflicts`）与版本覆盖（`versions`）。
 - 伞包通过 `recipe.meta` 零重编译聚合原子子包，透传全部头文件、库目录、链接库、宏与二进制目录。
 
