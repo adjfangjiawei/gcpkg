@@ -246,6 +246,40 @@ local function parse(args)
             optionsMod.add_cli(o.options, nextval())
         elseif a == "--strict-versions" then
             o.strict_versions = true
+        elseif a == "--frozen-lockfile" or a == "--locked" then
+            o.frozen_lockfile = true
+        elseif a == "--plan" then
+            o.plan = true
+        elseif a:match("^--libc=") then
+            o.libc = a:match("^--libc=(.*)$")
+        elseif a == "--libc" then
+            o.libc = nextval()
+        elseif a:match("^--libc%-version=") then
+            o.libc_version = a:match("^--libc%-version=(.*)$")
+        elseif a == "--libc-version" then
+            o.libc_version = nextval()
+        elseif a:match("^--cxx%-stdlib=") then
+            o.cxx_stdlib = a:match("^--cxx%-stdlib=(.*)$")
+        elseif a == "--cxx-stdlib" or a == "--stdlib" then
+            o.cxx_stdlib = nextval()
+        elseif a:match("^--stdlib=") then
+            o.cxx_stdlib = a:match("^--stdlib=(.*)$")
+        elseif a:match("^--cxx11%-abi=") then
+            o.cxx11_abi = a:match("^--cxx11%-abi=(.*)$")
+        elseif a == "--cxx11-abi" then
+            o.cxx11_abi = nextval()
+        elseif a:match("^--isa=") then
+            o.isa = a:match("^--isa=(.*)$")
+        elseif a == "--isa" then
+            o.isa = nextval()
+        elseif a:match("^--gpu%-arch=") then
+            o.gpu_arch = a:match("^--gpu%-arch=(.*)$")
+        elseif a == "--gpu-arch" then
+            o.gpu_arch = nextval()
+        elseif a:match("^--abi%-backend=") then
+            o.abi_backend = a:match("^--abi%-backend=(.*)$")
+        elseif a == "--abi-backend" then
+            o.abi_backend = nextval()
         elseif a:match("^--git=") then
             o.git = a:match("^--git=(.*)$")
         elseif a == "--git" then
@@ -671,7 +705,12 @@ function M.main(args)
         target = o.target, triple = o.triple,
         sysroot = o.sysroot, cross_prefix = o.cross_prefix,
         llvm_home = o.llvm_home,
+        libc = o.libc, libc_version = o.libc_version,
+        cxx_stdlib = o.cxx_stdlib, cxx11_abi = o.cxx11_abi,
+        isa = o.isa, gpu_arch = o.gpu_arch,
+        abi_backend = o.abi_backend,
         project = util.merge(config.toolchain_block(wy), config.toolchain_block(py)),
+        project_abi = type(py.abi) == "table" and py.abi or (type(wy.abi) == "table" and wy.abi or {}),
         user = config.read_toolchain(),
         state_dir = st.root,
     })
@@ -685,6 +724,7 @@ function M.main(args)
         store = st, ports = roots, requests = o.requests, options = o.options,
         providers = mergedProviders,
         strict_versions = o.strict_versions,
+        frozen_lockfile = o.frozen_lockfile,
         jobs = o.jobs,
         no_cache = o.no_cache, share = o.share or gcpkg.sys.share(),
         system = o.system, systems = o.systems, cmd = o.cmd,
@@ -700,6 +740,55 @@ function M.main(args)
         toolchain.validate()
         toolchain.describe()
         return 0
+    elseif cmd == "env" then
+        local hfMod = require("gcpkg.host_facts")
+        local facts = hfMod.collect()
+        log.step("host environment profile:")
+        for line in hfMod.format_summary(facts):gmatch("[^\r\n]+") do
+            log.info("  " .. line)
+        end
+        local prof = toolchain.abi_profile(facts)
+        log.step("active ABI target:")
+        log.info(string.format("  os=%s arch=%s libc=%s%s cxx_stdlib=%s cxx11_abi=%s isa=%s backend=%s",
+            tostring(prof.os), tostring(prof.arch), tostring(prof.libc),
+            prof.libc_version and ("@" .. prof.libc_version) or "",
+            tostring(prof.cxx_stdlib), tostring(prof.cxx11_abi),
+            tostring(prof.isa), tostring(prof.backend)))
+        return 0
+    elseif cmd == "audit" then
+        local hfMod = require("gcpkg.host_facts")
+        local compatMod = require("gcpkg.compat")
+        local facts = hfMod.collect()
+        local dir = o.positional[2] and util.abs(o.positional[2]) or projDir
+        local prevTc = nil
+        if dir and fs.isfile(util.join(dir, "gcpkg.yaml")) then
+            local dy = workspace.read_yaml(util.join(dir, "gcpkg.yaml")) or {}
+            prevTc = toolchain.with_project_abi(dy.abi, dy.toolchain)
+        end
+        local activeAbi = toolchain.abi_profile(facts)
+        local nodes = {}
+        local label = "store " .. st.root
+        if dir and fs.isfile(util.join(dir, "gcpkg.lock")) then
+            label = "project " .. dir
+            local locked = workspace.read_lock(dir)
+            for _, r in ipairs((locked and locked.resolved) or {}) do
+                local m = r.key and storeMod.read_manifest(st, r.key) or nil
+                nodes[#nodes + 1] = m or r
+            end
+        else
+            for _, k in ipairs(storeMod.list_manifests(st)) do
+                local m = storeMod.read_manifest(st, k)
+                if m then nodes[#nodes + 1] = m end
+            end
+        end
+        local rep = compatMod.check_graph(nodes, activeAbi, facts, { project_name = label })
+        if prevTc ~= nil then toolchain.restore(prevTc) end
+        if rep.ok and #(rep.warnings or {}) == 0 then
+            log.step("audit OK: " .. #nodes .. " package(s) checked against " .. label)
+            return 0
+        end
+        print(compatMod.format_report(rep, "audit " .. label))
+        return rep.ok and 0 or 1
     elseif cmd == "llvm" then
         return llvmCli(o, cfg)
     elseif cmd == "provider" then
@@ -1114,6 +1203,31 @@ function M.main(args)
             error(cmd .. " needs <SRC_STORE> <DST_STORE> (supports local paths or ssh://[user@]host[:port]/path)")
         end
         local relocate = require("gcpkg.relocate")
+        if o.plan then
+            local srcRoot = util.abs(srcArg)
+            local srcSt = {
+                root = srcRoot,
+                manifest = util.join(srcRoot, "manifest"),
+                pkg = util.join(srcRoot, "pkg"),
+            }
+            local plan = relocate.plan_migration(srcSt, srcSt.root, dstArg, nil, {
+                pkgs = o.pkgs,
+                with_deps = not o.no_deps,
+            })
+            log.step(string.format("migration plan (%s -> %s):", srcSt.root, dstArg))
+            log.info(string.format("  Level 0 reuse-direct   : %d package(s) (no patchelf needed)", #plan.reuse_direct))
+            log.info(string.format("  Level 1 rewrite-prefix : %d package(s) (text configs only)", #plan.rewrite_prefix))
+            log.info(string.format("  Level 2 patchelf       : %d package(s) (ABI compatible, surgical RPATH/INTERP)", #plan.patchelf))
+            log.info(string.format("  Level 3 rebuild        : %d package(s) (incompatible ABI/ISA/driver)", #plan.rebuild))
+            for _, r in ipairs(plan.rebuild) do
+                local rs = {}
+                for _, d in ipairs(r.reasons or {}) do
+                    rs[#rs + 1] = tostring(d.code) .. "(" .. tostring(d.detail) .. ")"
+                end
+                log.warn(string.format("  REBUILD %s [ring=%d]: %s", r.key, tonumber(r.ring or 0), table.concat(rs, "; ")))
+            end
+            return 0
+        end
         local rep
         if cmd == "relocate" and not relocate.is_remote(srcArg) and not relocate.is_remote(dstArg)
            and not fs.isdir(srcArg) and fs.isdir(dstArg) then
@@ -1140,8 +1254,13 @@ function M.main(args)
             log.warn("  " .. w)
         end
         for _, r in ipairs(rep.reinstall_required) do
-            log.warn(string.format("  REINSTALL REQUIRED (scope=system): %s [%s]",
-                r.key, table.concat(r.effects or {}, ", ")))
+            local rs = {}
+            for _, d in ipairs(r.reasons or {}) do
+                rs[#rs + 1] = tostring(d.code) .. ": " .. tostring(d.detail)
+            end
+            local detail = #rs > 0 and table.concat(rs, "; ") or table.concat(r.effects or {}, ", ")
+            log.warn(string.format("  REBUILD/REINSTALL REQUIRED (ring=%s): %s [%s]",
+                tostring(r.ring or "system"), r.key, detail))
         end
         log.step(string.format("%s complete: %d store-portable package(s) -> %s%s; %d system package(s) require host reinstall",
             cmd, #rep.relocated, dstArg,

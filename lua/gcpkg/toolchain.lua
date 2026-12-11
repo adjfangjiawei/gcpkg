@@ -153,14 +153,128 @@ function M.configure(o)
             target = o.target, triple = o.triple,
             sysroot = o.sysroot, cross_prefix = o.cross_prefix,
             llvm_home = o.llvm_home,
+            libc = o.libc, libc_version = o.libc_version,
+            cxx_stdlib = o.cxx_stdlib, cxx11_abi = o.cxx11_abi,
+            isa = o.isa, gpu_arch = o.gpu_arch,
+            numa = o.numa, abi_backend = o.abi_backend,
         },
         project = type(o.project) == "table" and o.project or {},
+        project_abi = type(o.project_abi) == "table" and o.project_abi or {},
         user = type(o.user) == "table" and o.user or {},
         state_dir = o.state_dir,
     }
     M.cache = {}
     M.described = false
     return M.current
+end
+
+--- Temporarily overlay a project's `abi:` (and optional `toolchain:`) block on
+--- top of the active CLI/user configuration, returning a snapshot that can be
+--- passed back to `M.restore(snap)`.
+function M.with_project_abi(projAbi, projTc)
+    local prev = M.current and util.deepcopy(M.current) or nil
+    local cur = M.active()
+    local nextCfg = util.deepcopy(cur)
+    if type(projAbi) == "table" then
+        nextCfg.project_abi = util.deepcopy(projAbi)
+    end
+    if type(projTc) == "table" then
+        for k, v in pairs(projTc) do
+            if nextCfg.project[k] == nil then
+                nextCfg.project[k] = v
+            end
+        end
+    end
+    M.current = nextCfg
+    M.cache = {}
+    return prev
+end
+
+function M.restore(snap)
+    M.current = snap
+    M.cache = {}
+end
+
+local function abi_opt(name, envName)
+    local c = M.active()
+    if c.cli[name] ~= nil and tostring(c.cli[name]) ~= "" then return c.cli[name] end
+    if c.project_abi and c.project_abi[name] ~= nil and tostring(c.project_abi[name]) ~= "" then
+        return c.project_abi[name]
+    end
+    if c.project and c.project[name] ~= nil and tostring(c.project[name]) ~= "" then
+        return c.project[name]
+    end
+    if c.user and c.user[name] ~= nil and tostring(c.user[name]) ~= "" then
+        return c.user[name]
+    end
+    if envName then
+        local ev = getenv(envName)
+        if ev ~= "" then return ev end
+    end
+    return nil
+end
+
+--- Return the normalized `AbiProfile` for the active toolchain configuration.
+function M.abi_profile(hostFacts)
+    if M.cache.abi_profile and not hostFacts then
+        return M.cache.abi_profile
+    end
+    local abiMod = require("gcpkg.abi")
+    local hf = hostFacts
+    if not hf then
+        local okHf, hfMod = pcall(require, "gcpkg.host_facts")
+        if okHf then
+            hf = hfMod.collect({ skip_gpu = true })
+        end
+    end
+    local raw = {
+        os = M.target_os(),
+        arch = M.target_arch(),
+        libc = abi_opt("libc", "GCPKG_LIBC"),
+        libc_version = abi_opt("libc_version", "GCPKG_LIBC_VERSION"),
+        cxx_stdlib = abi_opt("cxx_stdlib", "GCPKG_CXX_STDLIB") or abi_opt("stdlib", nil),
+        cxx11_abi = abi_opt("cxx11_abi", "GCPKG_CXX11_ABI"),
+        isa = abi_opt("isa", "GCPKG_ISA") or abi_opt("cpu_isa", nil),
+        gpu_arch = abi_opt("gpu_arch", "GCPKG_GPU_ARCH"),
+        numa = abi_opt("numa", "GCPKG_NUMA"),
+        backend = abi_opt("abi_backend", "GCPKG_ABI_BACKEND") or abi_opt("backend", nil),
+    }
+    -- Infer musl from explicit cross triple like `x86_64-linux-musl`
+    if not raw.libc then
+        local tgt = M.target()
+        if tgt and tgt:lower():find("musl", 1, true) then
+            raw.libc = "musl"
+        end
+    end
+    local prof = abiMod.normalize(raw, hf)
+    if not hostFacts then
+        M.cache.abi_profile = prof
+    end
+    return prof
+end
+
+--- Compute Zig `-target` string when Zig hermetic libc backend is active.
+function M.zig_target()
+    local prof = M.abi_profile()
+    if prof.backend ~= "zig" then return nil end
+    local zArch = prof.arch
+    if zArch == "amd64" then zArch = "x86_64" end
+    if zArch == "arm64" then zArch = "aarch64" end
+    if prof.os == "linux" then
+        if prof.libc == "musl" then
+            return zArch .. "-linux-musl"
+        end
+        local base = zArch .. "-linux-gnu"
+        if prof.libc_version and prof.libc_version ~= "" then
+            return base .. "." .. prof.libc_version
+        end
+        return base
+    elseif prof.os == "darwin" then
+        return zArch .. "-macos"
+    elseif prof.os == "windows" then
+        return zArch .. "-windows-gnu"
+    end
+    return zArch .. "-" .. prof.os
 end
 
 function M.active()
@@ -626,14 +740,45 @@ local function flags_family()
 end
 
 function M.flags()
-    if not M.is_cross() then return {} end
     local out = {}
-    local family = flags_family()
-    if family == "clang" or family == "unknown" then
-        out[#out + 1] = "--target=" .. M.target()
+    if M.is_cross() then
+        local family = flags_family()
+        if family == "clang" or family == "unknown" then
+            out[#out + 1] = "--target=" .. M.target()
+        end
+        local sysroot = M.sysroot()
+        if sysroot then out[#out + 1] = "--sysroot=" .. sysroot end
     end
-    local sysroot = M.sysroot()
-    if sysroot then out[#out + 1] = "--sysroot=" .. sysroot end
+    local abiMod = require("gcpkg.abi")
+    local prof = M.abi_profile()
+    local isaFlag = abiMod.isa_compiler_flag(prof.isa, prof.arch)
+    if isaFlag then
+        out[#out + 1] = isaFlag
+    end
+    return out
+end
+
+--- C++-only ABI flags (NEVER emitted into CFLAGS so C compilers stay clean).
+function M.cxx_abi_flags()
+    local out = {}
+    local prof = M.abi_profile()
+    if prof.cxx_stdlib == "libc++" then
+        out[#out + 1] = "-stdlib=libc++"
+    elseif prof.cxx_stdlib == "libstdc++" then
+        if prof.cxx11_abi == 0 then
+            out[#out + 1] = "-D_GLIBCXX_USE_CXX11_ABI=0"
+        end
+    end
+    return out
+end
+
+--- Link-time ABI flags (e.g. `-stdlib=libc++` when linking with clang++).
+function M.abi_link_flags()
+    local out = {}
+    local prof = M.abi_profile()
+    if prof.cxx_stdlib == "libc++" then
+        out[#out + 1] = "-stdlib=libc++"
+    end
     return out
 end
 
@@ -656,6 +801,8 @@ function M.env(base)
     local chainload = getenv("GCPKG_CHAINLOAD_TOOLCHAIN_FILE")
     if chainload ~= "" then e.GCPKG_CHAINLOAD_TOOLCHAIN_FILE = chainload end
     local flags = M.flags()
+    local cxxAbiFlags = M.cxx_abi_flags()
+    local abiLdFlags = M.abi_link_flags()
     local ldFlags = M.linker_flags()
     if #flags > 0 then
         local text = table.concat(flags, " ")
@@ -663,8 +810,18 @@ function M.env(base)
         e.CXXFLAGS = append_flags(base, "CXXFLAGS", flags)
         e.LDFLAGS = append_flags(base, "LDFLAGS", flags)
         -- gcpkg-intercept injects these into every real compiler argv, so
-        -- compile_commands.json / clangd see the cross target too.
+        -- compile_commands.json / clangd see the cross/ISA target too.
         e.GCPKG_COMPILER_FLAGS = text
+    end
+    if #cxxAbiFlags > 0 then
+        e.CXXFLAGS = append_flags({ CXXFLAGS = e.CXXFLAGS or (type(base) == "table" and base.CXXFLAGS) or getenv("CXXFLAGS") }, "CXXFLAGS", cxxAbiFlags)
+    end
+    if #abiLdFlags > 0 then
+        e.LDFLAGS = append_flags({ LDFLAGS = e.LDFLAGS or (type(base) == "table" and base.LDFLAGS) or getenv("LDFLAGS") }, "LDFLAGS", abiLdFlags)
+    end
+    local zigTgt = M.zig_target()
+    if zigTgt then
+        e.GCPKG_ZIG_TARGET = zigTgt
     end
     if #ldFlags > 0 then
         local curLd = e.LDFLAGS or (type(base) == "table" and base.LDFLAGS) or getenv("LDFLAGS") or ""
@@ -897,7 +1054,7 @@ function M.validate()
     return true
 end
 
-function M.fingerprint()
+function M.fingerprint(surface)
     local ok, cc = pcall(M.compiler, "cc")
     local ok2, cxx = pcall(M.compiler, "cxx")
     local parts = {
@@ -912,6 +1069,12 @@ function M.fingerprint()
     }
     local expLd = explicit_linker()
     if expLd then parts[#parts + 1] = "ld=" .. expLd end
+    local abiMod = require("gcpkg.abi")
+    local prof = M.abi_profile()
+    local surf = surface or "cxx"
+    if abiMod.short_tag(prof, surf) ~= nil then
+        parts[#parts + 1] = "abi=" .. abiMod.fingerprint(prof, surf)
+    end
     return table.concat(parts, "|")
 end
 
@@ -942,6 +1105,13 @@ function M.describe()
     log.info("  cross prefix        : " .. (M.cross_prefix() or "(none)"))
     log.info("  compiler flags      : " ..
              (#M.flags() > 0 and table.concat(M.flags(), " ") or "(none)"))
+    local prof = M.abi_profile()
+    log.info("  abi profile         : libc=" .. tostring(prof.libc)
+             .. (prof.libc_version and ("@" .. prof.libc_version) or "")
+             .. ", cxx_stdlib=" .. tostring(prof.cxx_stdlib)
+             .. ", cxx11_abi=" .. tostring(prof.cxx11_abi)
+             .. ", isa=" .. tostring(prof.isa)
+             .. ", backend=" .. tostring(prof.backend))
     local rootsOk, roots = pcall(M.llvm_roots)
     if not rootsOk or type(roots) ~= "table" then roots = {} end
     local shown = {}

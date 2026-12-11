@@ -655,12 +655,43 @@ function M.install(spec_name, cfg)
         depLibs = util.concat(depLibs, m.libs or {})
         depDefines = util.concat(depDefines, m.defines or {})
         depLinkFlags = util.concat(depLinkFlags, m.link_flags or {})
-        if m.variant or (type(m.source) == "table" and
+        if m.variant or m.abi_tag or (type(m.source) == "table" and
                          (m.source.origin == "project" or m.source.origin == "derived")) then
             depVariantTag[#depVariantTag + 1] = tostring(m.key or "")
         end
     end
     table.sort(depVariantTag)
+
+    -- Determine port ABI surface (`c` | `cxx` | `header` | `tool`) and effective ABI tag
+    -- so multiple ABIs (libc++ vs libstdc++, glibc vs musl, AVX2 vs baseline) and
+    -- custom project configs coexist side-by-side in the same store without clobbering.
+    local abiMod = require("gcpkg.abi")
+    local hostFactsMod = require("gcpkg.host_facts")
+    local hostFacts = hostFactsMod.collect({ skip_gpu = true })
+    local abiSurface = spec.abi_surface or (type(fspec) == "table" and fspec.abi_surface) or nil
+    if not abiSurface then
+        if spec._recipe_kind == "header" or spec._is_meta then
+            abiSurface = "header"
+        elseif type(spec.exports) == "table" then
+            local hasLibs = type(spec.exports.libs) == "table" and #spec.exports.libs > 0
+            local hasBins = type(spec.exports.binaries) == "table" and #spec.exports.binaries > 0
+            local hasIncs = type(spec.exports.includes) == "table" and #spec.exports.includes > 0
+            if hasBins and not hasLibs and not hasIncs then
+                abiSurface = "tool"
+            elseif hasIncs and not hasLibs and not hasBins then
+                abiSurface = "header"
+            else
+                abiSurface = "cxx"
+            end
+        else
+            abiSurface = "cxx"
+        end
+    end
+    abiSurface = abiMod.normalize_surface(abiSurface)
+    local activeAbi = toolchain.abi_profile(hostFacts)
+    local effAbi = abiMod.effective_for_surface(activeAbi, abiSurface, hostFacts)
+    local abiTag = abiMod.short_tag(activeAbi, abiSurface, hostFacts)
+
     local extraParts = {}
     -- Non-default feature sets (e.g. binary vs source, shared vs static) get
     -- their own variant key so multiple install modes and versions coexist
@@ -674,7 +705,15 @@ function M.install(spec_name, cfg)
     local optHash = optionsMod.variant_hash(
         portOpts, #extraParts > 0 and table.concat(extraParts, "|") or nil
     )
-    local key = store.key(portName, version, optHash)
+    local slotSuffix = nil
+    if abiTag and optHash then
+        slotSuffix = abiTag .. "-" .. optHash
+    elseif abiTag then
+        slotSuffix = abiTag
+    elseif optHash then
+        slotSuffix = optHash
+    end
+    local key = store.key(portName, version, slotSuffix)
 
     -- Port files are part of the build recipe: editing build.lua or
     -- features.yaml must invalidate the cached build (CMake defines live in
@@ -695,7 +734,7 @@ function M.install(spec_name, cfg)
         portName, version, f.hash,
         srcId,
         gcpkg.sys.os(), gcpkg.sys.arch(), table.concat(depKeys, ","),
-        "toolchain=" .. toolchain.fingerprint(),
+        "toolchain=" .. toolchain.fingerprint(abiSurface),
         "build=" .. buildHash, "features=" .. featureHash,
         "options=" .. (optHash or "default"),
     }))
@@ -752,6 +791,22 @@ function M.install(spec_name, cfg)
         fs.write(jsonl, "")
         local ccReal = compilerValue("cc", "cc")
         local cxxReal = compilerValue("cxx", "c++")
+        -- Zig hermetic libc backend: synthesize thin `zig cc/c++ -target ...`
+        -- shims inside st.bin so upstream build systems transparently target
+        -- pinned glibc versions (e.g. glibc@2.28) or static musl.
+        local zigTgt = toolchain.zig_target()
+        if zigTgt and abiSurface ~= "tool" then
+            local toolsMod = require("gcpkg.tools")
+            local zigBin = toolsMod.resolve("zig", st.root)
+            local safeTgt = zigTgt:gsub("[^%w%.%-]", "_")
+            local zigCc = util.join(st.bin, "zig-cc-" .. safeTgt)
+            local zigCxx = util.join(st.bin, "zig-cxx-" .. safeTgt)
+            fs.write(zigCc, "#!/bin/sh\nexec \"" .. zigBin .. "\" cc -target " .. zigTgt .. " \"$@\"\n")
+            fs.write(zigCxx, "#!/bin/sh\nexec \"" .. zigBin .. "\" c++ -target " .. zigTgt .. " \"$@\"\n")
+            pcall(gcpkg.exec, { "chmod", "+x", zigCc, zigCxx }, { quiet = true })
+            ccReal = zigCc
+            cxxReal = zigCxx
+        end
         local directKeys = {}
         local function addDirect(m)
             if not m or not m.key or directKeys[m.key] then return end
@@ -1013,17 +1068,36 @@ function M.install(spec_name, cfg)
         entries = compdb.write(entries, compdbJson)
         gcpkg.log.info("  " .. compdb.summary(entries))
 
-        -- 6. manifest (includes store-only vs system scope + relocation metadata)
+        -- 6. manifest (includes store-only vs system scope, real ELF audit,
+        --    coupling ring, ABI profile, host facts, and relocation metadata)
         local relocate = require("gcpkg.relocate")
-        local relInfo = relocate.inspect(prefix, spec, exports)
+        local relInfo = relocate.inspect(prefix, spec, exports, st.root)
+        local compatRing = tonumber(spec.compat_ring)
+            or (type(fspec) == "table" and tonumber(fspec.compat_ring))
+            or (relInfo.elf_audit and relInfo.elf_audit.highest_ring)
+            or (relInfo.scope == "system" and abiMod.RING.KERNEL_DRIVER or 0)
+        local driverBinding = spec.driver_binding
+            or (type(fspec) == "table" and fspec.driver_binding)
+            or "hard"
+        local stdlibSupport = spec.stdlib_support
+            or (type(fspec) == "table" and fspec.stdlib_support)
+            or nil
         local manifest = {
-            schema = 1,
+            schema = 2,
             name = portName,
             version = version,
             meta = (spec._is_meta == true) or (exports.meta == true) or nil,
             scope = relInfo.scope,
             system_effects = relInfo.system_effects,
             relocation = relInfo.relocation,
+            abi_surface = abiSurface,
+            abi_tag = abiTag,
+            abi = effAbi,
+            compat_ring = compatRing,
+            driver_binding = driverBinding,
+            stdlib_support = stdlibSupport,
+            elf_audit = relInfo.elf_audit,
+            host_profile = hostFactsMod.compact(hostFacts),
             key = key,
             variant = optHash,
             prefix = prefix,
@@ -1044,6 +1118,20 @@ function M.install(spec_name, cfg)
             deps = depKeys,
             fingerprint = fingerprint,
         }
+        -- Gate 2 post-build ELF / archive ABI closure verification
+        local compatMod = require("gcpkg.compat")
+        local auditRes = compatMod.verify_artifact(manifest, effAbi)
+        if #(auditRes.warnings or {}) > 0 then
+            gcpkg.log.warn(compatMod.format_report({ warnings = auditRes.warnings }, "post-build audit " .. key))
+        end
+        if not auditRes.ok then
+            local msg = compatMod.format_report(auditRes, "post-build ABI audit failed for " .. key)
+            if abiTag ~= nil or cfg.strict_abi == true then
+                error(msg, 0)
+            else
+                gcpkg.log.warn(msg)
+            end
+        end
         store.write_manifest(st, key, manifest)
         gcpkg.log.step("installed " .. key .. " -> " .. prefix)
         return manifest

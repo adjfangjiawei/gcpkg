@@ -101,6 +101,8 @@ function M.build(projectDir, cfg, opts)
     projectDir = fs.realpath(projectDir or fs.cwd())
     paths.allow_root(projectDir)
     local spec, y = load(projectDir)
+    local prevTc = toolchain.with_project_abi(y.abi, y.toolchain)
+    local okRun, resOrErr = pcall(function()
     local requests = mergeRequests(cfg.requests, features.from_yaml(y))
     local mergedOpts = optionsMod.from_project(y, spec, cfg.options)
     -- Project-private ports (gcpkg-ports/) + the user registry + the public
@@ -126,6 +128,23 @@ function M.build(projectDir, cfg, opts)
         manifests[#manifests + 1] = port.install_or_backend(dep, projectCfg)
     end
     local ordered = collectManifests(manifests, projectCfg)
+
+    -- Gate 1: graph-time ABI / libc / C++ stdlib / diamond version / ISA conflict check
+    local hostFacts = require("gcpkg.host_facts").collect({ skip_gpu = true })
+    local activeAbi = toolchain.abi_profile(hostFacts)
+    local compatMod = require("gcpkg.compat")
+    local graphCheck = compatMod.check_graph(ordered, activeAbi, hostFacts, {
+        project_name = spec.name or y.project or util.basename(projectDir),
+    })
+    if #(graphCheck.warnings or {}) > 0 then
+        require("gcpkg.log").warn(compatMod.format_report({ warnings = graphCheck.warnings }))
+    end
+    if not graphCheck.ok then
+        error(compatMod.format_report(graphCheck, "dependency compatibility check failed for project " .. tostring(spec.name or util.basename(projectDir))), 0)
+    end
+    if cfg.frozen_lockfile or y.frozen_lockfile == true then
+        workspace.verify_lock(projectDir, ordered, activeAbi)
+    end
 
     local includes, libdirs, libs, defines, linkFlags = {}, {}, {}, {}, {}
     for _, m in ipairs(ordered) do
@@ -282,9 +301,15 @@ function M.build(projectDir, cfg, opts)
 
     log.step("compile database: " .. outPath .. " (" .. compdb.summary(entries) .. ")")
     log.info("  clangd can now navigate project + dependency sources")
-    -- Per-project resolution record: which versions/scopes were actually used.
+    -- Per-project resolution record: which versions/scopes/ABI slots were actually used.
     workspace.write_lock(projectDir, y, projectCfg, ordered, spec)
-    return { compile_commands = outPath, entries = #entries, dependencies = ordered }
+    return { compile_commands = outPath, entries = #entries, dependencies = ordered, abi = activeAbi }
+    end)
+    toolchain.restore(prevTc)
+    if not okRun then
+        error(resOrErr, 0)
+    end
+    return resOrErr
 end
 
 return M

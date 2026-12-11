@@ -971,6 +971,12 @@ local function describe_manifests(ordered, roots, projectDir)
         out[#out + 1] = {
             name = m.name, version = m.version, key = m.key,
             variant = m.variant,
+            abi_tag = m.abi_tag,
+            abi_surface = m.abi_surface,
+            compat_ring = m.compat_ring,
+            abi = m.abi,
+            deps = m.deps,
+            fingerprint = m.fingerprint,
             scope = dir and M.scope_of(dir, projectDir) or (m.external and "backend" or "inline"),
             port_dir = portable(dir, projectDir),
             source = m.source,
@@ -982,6 +988,38 @@ local function describe_manifests(ordered, roots, projectDir)
     return out
 end
 
+--- Verify that the current resolved dependency closure matches an existing
+--- committed `gcpkg.lock` (deterministic `--frozen-lockfile` hash check).
+function M.verify_lock(projectDir, ordered, abiProfile)
+    local locked = M.read_lock(projectDir)
+    if not locked or locked.pending == true then
+        error("gcpkg: --frozen-lockfile requested, but no finalized gcpkg.lock exists in " .. tostring(projectDir), 0)
+    end
+    local lockedByName = {}
+    for _, r in ipairs(locked.resolved or {}) do
+        lockedByName[tostring(r.name)] = r
+    end
+    local diffs = {}
+    for _, m in ipairs(ordered or {}) do
+        local exp = lockedByName[tostring(m.name)]
+        if not exp then
+            diffs[#diffs + 1] = "  + unexpected dependency '" .. tostring(m.name) .. "' (key=" .. tostring(m.key) .. ")"
+        elseif exp.key ~= m.key then
+            diffs[#diffs + 1] = string.format("  ~ '%s' slot drift: locked=%s != resolved=%s",
+                tostring(m.name), tostring(exp.key), tostring(m.key))
+        elseif exp.fingerprint and m.fingerprint and exp.fingerprint ~= m.fingerprint then
+            diffs[#diffs + 1] = string.format("  ~ '%s' fingerprint drift (build recipe/options/ABI changed)",
+                tostring(m.name))
+        end
+    end
+    if #diffs > 0 then
+        error("gcpkg: --frozen-lockfile verification failed against " .. M.lock_path(projectDir)
+              .. ":\n" .. table.concat(diffs, "\n")
+              .. "\n  fix: run `gcpkg install` (without --frozen-lockfile) to refresh gcpkg.lock", 0)
+    end
+    return true
+end
+
 function M.write_lock(projectDir, y, cfg, ordered, luaSpec)
     if not projectDir then
         return
@@ -989,9 +1027,20 @@ function M.write_lock(projectDir, y, cfg, ordered, luaSpec)
     local deps = M.effective_dependencies(projectDir, y,
         cfg.store and cfg.store.root, luaSpec)
     local roots = cfg.ports or port.get_roots()
+    local tc = require("gcpkg.toolchain")
+    local hfMod = require("gcpkg.host_facts")
+    local hf = hfMod.collect({ skip_gpu = true })
+    local activeAbi = tc.abi_profile(hf)
+    local slotKeys = {}
+    for _, m in ipairs(ordered or {}) do
+        slotKeys[#slotKeys + 1] = tostring(m.key or "")
+    end
+    local storeMod = require("gcpkg.store")
     local value = {
-        schema = 1,
+        schema = 2,
         project = y.project or util.basename(projectDir),
+        abi_profile = activeAbi,
+        host_profile = hfMod.compact(hf),
         dependencies = deps,
         inherit_global = y.inherit_global == true,
         ports = util.map(cfg.ports or {}, function(r)
@@ -999,7 +1048,8 @@ function M.write_lock(projectDir, y, cfg, ordered, luaSpec)
         end),
         store = portable(cfg.store and cfg.store.root, projectDir),
         resolved = describe_manifests(ordered, roots, projectDir),
-        fingerprint = require("gcpkg.store").fingerprint(deps),
+        closure_hash = optionsMod.short_hash(storeMod.fingerprint(slotKeys)),
+        fingerprint = storeMod.fingerprint(util.concat(deps, slotKeys)),
     }
     fs.write(M.lock_path(projectDir), encode_lock(value))
     return value
@@ -1044,42 +1094,59 @@ end
 function M.install_project(projectDir, cfg)
     local y = M.read_yaml(util.join(projectDir, "gcpkg.yaml"))
     local luaSpec = M.load_lua_spec(projectDir)
-    -- Same merge rule as gcpkg.project.build: project YAML features are
-    -- applied on top of CLI --feature requests. from_yaml() returns a map of
-    -- port -> {enable={feature names}, disable={...}}, so re-add them with the
-    -- explicit "port:feature" form rather than treating them as globals.
-    local requests = util.deepcopy(cfg.requests or {})
-    local fromYaml = features.from_yaml(y)
-    for _, portName in ipairs(util.keys(fromYaml)) do
-        local entry = fromYaml[portName]
-        for _, f in ipairs(entry.enable or {}) do
-            features.add_request(requests, portName .. ":" .. f)
+    local tc = require("gcpkg.toolchain")
+    local prevTc = tc.with_project_abi(y.abi, y.toolchain)
+    local okRun, resOrErr = pcall(function()
+        local requests = util.deepcopy(cfg.requests or {})
+        local fromYaml = features.from_yaml(y)
+        for _, portName in ipairs(util.keys(fromYaml)) do
+            local entry = fromYaml[portName]
+            for _, f in ipairs(entry.enable or {}) do
+                features.add_request(requests, portName .. ":" .. f)
+            end
+            for _, f in ipairs(entry.disable or {}) do
+                features.add_request(requests, "-" .. portName .. ":" .. f)
+            end
         end
-        for _, f in ipairs(entry.disable or {}) do
-            features.add_request(requests, "-" .. portName .. ":" .. f)
+        local roots = M.roots(projectDir, cfg.ports or port.get_roots(), y)
+        local mergedOpts = optionsMod.from_project(y, luaSpec, cfg.options)
+        local sub = util.merge(cfg, {
+            requests = requests,
+            ports = roots,
+            options = mergedOpts,
+            project_dir = projectDir,
+            strict_versions = cfg.strict_versions or y.strict_versions == true,
+        })
+        local deps = M.effective_dependencies(projectDir, y,
+            cfg.store and cfg.store.root, luaSpec)
+        local log = require("gcpkg.log")
+        local manifests = {}
+        for _, d in ipairs(deps) do
+            manifests[#manifests + 1] = port.install_or_backend(d, sub)
         end
+        local ordered = port.transitive(manifests, cfg.store)
+        local hf = require("gcpkg.host_facts").collect({ skip_gpu = true })
+        local activeAbi = tc.abi_profile(hf)
+        local compatMod = require("gcpkg.compat")
+        local check = compatMod.check_graph(ordered, activeAbi, hf, {
+            project_name = y.project or util.basename(projectDir),
+        })
+        if not check.ok then
+            error(compatMod.format_report(check, "dependency compatibility check failed for " .. tostring(y.project or projectDir)), 0)
+        end
+        if cfg.frozen_lockfile or y.frozen_lockfile == true then
+            M.verify_lock(projectDir, ordered, activeAbi)
+        end
+        M.write_lock(projectDir, y, sub, ordered, luaSpec)
+        log.step(#deps .. " project dependencies installed; " ..
+                 "lock written to " .. M.lock_path(projectDir))
+        return ordered
+    end)
+    tc.restore(prevTc)
+    if not okRun then
+        error(resOrErr, 0)
     end
-    local roots = M.roots(projectDir, cfg.ports or port.get_roots(), y)
-    local mergedOpts = optionsMod.from_project(y, luaSpec, cfg.options)
-    local sub = util.merge(cfg, {
-        requests = requests,
-        ports = roots,
-        options = mergedOpts,
-        project_dir = projectDir,
-        strict_versions = cfg.strict_versions or y.strict_versions == true,
-    })
-    local deps = M.effective_dependencies(projectDir, y,
-        cfg.store and cfg.store.root, luaSpec)
-    local log = require("gcpkg.log")
-    local manifests = {}
-    for _, d in ipairs(deps) do
-        manifests[#manifests + 1] = port.install_or_backend(d, sub)
-    end
-    local ordered = port.transitive(manifests, cfg.store)
-    M.write_lock(projectDir, y, sub, ordered, luaSpec)
-    log.step(#deps .. " project dependencies installed; " ..
-             "lock written to " .. M.lock_path(projectDir))
-    return ordered
+    return resOrErr
 end
 
 return M

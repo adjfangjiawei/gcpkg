@@ -121,8 +121,9 @@ local function ssh_cmd_parts(target, opts)
     return parts
 end
 
---- Inspect an installed port prefix and classify its scope & relocation strategy.
-function M.inspect(prefix, spec, exports)
+--- Inspect an installed port prefix and classify its scope, real ELF audit,
+--- coupling ring, and minimal relocation strategy.
+function M.inspect(prefix, spec, exports, storeRoot)
     spec = spec or {}
     exports = exports or {}
     local isMeta = (spec._is_meta == true) or (exports.meta == true)
@@ -169,16 +170,16 @@ function M.inspect(prefix, spec, exports)
         }
     end
 
-    local elfCount = 0
+    local elfMod = require("gcpkg.elf")
+    local elfAudit = elfMod.inspect_prefix(prefix, storeRoot or prefix)
+    local elfCount = elfAudit.elf_count or 0
     local needsPrefixRewrite = false
 
     for _, sub in ipairs({ "bin", "sbin" }) do
         for _, f in ipairs(walk_files(util.join(prefix, sub), 2)) do
-            if is_elf(f) then
-                elfCount = elfCount + 1
-            elseif is_text_script(f) then
+            if not is_elf(f) and is_text_script(f) then
                 local txt = fs.read(f)
-                if txt and txt:find(prefix, 1, true) then
+                if txt and (txt:find(prefix, 1, true) or (storeRoot and txt:find(storeRoot, 1, true))) then
                     needsPrefixRewrite = true
                 end
             end
@@ -189,14 +190,10 @@ function M.inspect(prefix, spec, exports)
         if fs.isdir(d) then
             for _, name in ipairs(fs.listdir(d) or {}) do
                 local f = util.join(d, name)
-                if fs.isfile(f) then
-                    if name:match("%.so") and is_elf(f) then
-                        elfCount = elfCount + 1
-                    elseif name:match("%.la$") then
-                        local txt = fs.read(f)
-                        if txt and txt:find(prefix, 1, true) then
-                            needsPrefixRewrite = true
-                        end
+                if fs.isfile(f) and name:match("%.la$") then
+                    local txt = fs.read(f)
+                    if txt and (txt:find(prefix, 1, true) or (storeRoot and txt:find(storeRoot, 1, true))) then
+                        needsPrefixRewrite = true
                     end
                 end
             end
@@ -204,7 +201,7 @@ function M.inspect(prefix, spec, exports)
                 for _, f in ipairs(walk_files(util.join(d, cfgSub), 3)) do
                     if f:match("%.pc$") or f:match("%.cmake$") then
                         local txt = fs.read(f)
-                        if txt and txt:find(prefix, 1, true) then
+                        if txt and (txt:find(prefix, 1, true) or (storeRoot and txt:find(storeRoot, 1, true))) then
                             needsPrefixRewrite = true
                         end
                     end
@@ -213,8 +210,11 @@ function M.inspect(prefix, spec, exports)
         end
     end
 
-    local strategy = "copy"
-    if elfCount > 0 then
+    -- ONLY mark `needs_patchelf` when dynamic ELFs actually embed store paths
+    -- in RPATH/RUNPATH (never for static binaries or `$ORIGIN`-only ELFs!).
+    local needsPatchelf = (elfAudit.has_old_store_rpath == true)
+    local strategy = "reuse-direct"
+    if needsPatchelf then
         strategy = "patchelf"
     elseif needsPrefixRewrite then
         strategy = "rewrite-prefix"
@@ -223,11 +223,14 @@ function M.inspect(prefix, spec, exports)
     return {
         scope = "store",
         system_effects = effects,
+        elf_audit = elfAudit,
         relocation = {
             strategy = strategy,
-            needs_patchelf = elfCount > 0,
+            needs_patchelf = needsPatchelf,
             needs_prefix_rewrite = needsPrefixRewrite,
             elf_count = elfCount,
+            static_only = elfAudit.static_only == true,
+            highest_ring = elfAudit.highest_ring or 0,
         },
     }
 end
@@ -308,79 +311,121 @@ function M.select_keys(st, opts)
     return selected
 end
 
---- Relocate one manifest + its installed prefix on disk from `old_store` -> `new_store`.
+--- Relocate one manifest + its installed prefix on disk from `old_store` -> `new_store`,
+--- driven by the 4-tier compatibility comparison (`abi.compare`) against `targetHost`.
 local function relocate_one(st, key, old_store, new_store, patchelf, opts, report)
     local m = storeMod.read_manifest(st, key)
     if not m then return end
-    local scope = m.scope or "store"
-    local strat = m.relocation and m.relocation.strategy or (scope == "system" and "reinstall" or "copy")
-    if scope == "system" or strat == "reinstall" then
-        report.reinstall_required[#report.reinstall_required + 1] = {
+    local abiMod = require("gcpkg.abi")
+    local targetHost = opts.target_host
+    if not targetHost and opts.check_host ~= false then
+        local okHf, hf = pcall(require, "gcpkg.host_facts")
+        if okHf then targetHost = hf.collect() end
+    end
+
+    local cmp = abiMod.compare(m, targetHost or {}, {
+        old_store = old_store,
+        new_store = new_store,
+        strict_gpu_sass = opts.strict_gpu_sass,
+        allow_ring3_relocate = opts.allow_ring3_relocate,
+    })
+    for _, w in ipairs(cmp.warnings or {}) do
+        report.warnings[#report.warnings + 1] = key .. " [" .. tostring(w.code) .. "]: " .. tostring(w.detail)
+    end
+
+    if cmp.decision == "rebuild" then
+        local entry = {
             key = key,
             name = m.name,
             version = m.version,
             features = m.features or {},
             effects = m.system_effects or {},
+            ring = cmp.ring,
+            reasons = cmp.reasons,
         }
+        report.reinstall_required[#report.reinstall_required + 1] = entry
+        if report.rebuild_required then
+            report.rebuild_required[#report.rebuild_required + 1] = entry
+        end
         return
     end
 
+    local strat = cmp.decision
     local diskPrefix = util.join(st.pkg, key)
     local newPrefix = select(1, replace_literal(m.prefix or (old_store .. "/pkg/" .. key), old_store, new_store))
     local touchedFiles, patchedElfs = 0, 0
 
     if fs.isdir(diskPrefix) then
-        -- 1. Rewrite text configs (.pc, .cmake, .la, shebang scripts)
-        for _, sub in ipairs({ "bin", "sbin", "lib/pkgconfig", "lib/cmake", "lib64/pkgconfig", "lib64/cmake" }) do
-            for _, f in ipairs(walk_files(util.join(diskPrefix, sub), 3)) do
-                if f:match("%.pc$") or f:match("%.cmake$") or f:match("%.la$") or is_text_script(f) then
-                    local txt = fs.read(f)
-                    if txt and txt:find(old_store, 1, true) then
-                        local updated, changed = replace_literal(txt, old_store, new_store)
-                        if changed and not opts.dry_run then
-                            fs.write(f, updated)
-                            touchedFiles = touchedFiles + 1
-                        end
-                    end
-                end
-            end
-        end
-
-        -- 2. Rewrite ELF RPATH/RUNPATH using patchelf
-        local elfTargets = {}
-        for _, sub in ipairs({ "bin", "sbin" }) do
-            for _, f in ipairs(walk_files(util.join(diskPrefix, sub), 2)) do
-                if is_elf(f) then elfTargets[#elfTargets + 1] = f end
-            end
-        end
-        for _, sub in ipairs({ "lib", "lib64" }) do
-            local d = util.join(diskPrefix, sub)
-            if fs.isdir(d) then
-                for _, name in ipairs(fs.listdir(d) or {}) do
-                    local f = util.join(d, name)
-                    if name:match("%.so") and fs.isfile(f) and is_elf(f) then
-                        elfTargets[#elfTargets + 1] = f
-                    end
-                end
-            end
-        end
-
-        if #elfTargets > 0 then
-            if not patchelf then
-                report.warnings[#report.warnings + 1] =
-                    key .. ": " .. #elfTargets .. " ELF file(s) need patchelf, but patchelf is not installed (run: gcpkg install patchelf)"
-            else
-                for _, ef in ipairs(elfTargets) do
-                    local ok, rpath = pcall(gcpkg.capture, { patchelf, "--print-rpath", ef }, {})
-                    if ok and rpath then
-                        rpath = rpath:gsub("%s+$", "")
-                        if rpath ~= "" and rpath:find(old_store, 1, true) then
-                            local newRpath = select(1, replace_literal(rpath, old_store, new_store))
-                            if not opts.dry_run then
-                                gcpkg.exec({ patchelf, "--set-rpath", newRpath, ef }, {})
+        -- 1. Rewrite text configs (.pc, .cmake, .la, shebang scripts) ONLY when needed
+        if strat == "rewrite-prefix" or strat == "patchelf" or (old_store ~= new_store) then
+            for _, sub in ipairs({ "bin", "sbin", "lib/pkgconfig", "lib/cmake", "lib64/pkgconfig", "lib64/cmake" }) do
+                for _, f in ipairs(walk_files(util.join(diskPrefix, sub), 3)) do
+                    if f:match("%.pc$") or f:match("%.cmake$") or f:match("%.la$") or is_text_script(f) then
+                        local txt = fs.read(f)
+                        if txt and txt:find(old_store, 1, true) then
+                            local updated, changed = replace_literal(txt, old_store, new_store)
+                            if changed and not opts.dry_run then
+                                fs.write(f, updated)
+                                touchedFiles = touchedFiles + 1
                             end
-                            patchedElfs = patchedElfs + 1
                         end
+                    end
+                end
+            end
+        end
+
+        -- 2. Surgically run patchelf ONLY when decision == "patchelf" (ABI proven compatible,
+        --    and RPATH or PT_INTERP genuinely needs updating). NEVER touch static or $ORIGIN ELFs!
+        if strat == "patchelf" then
+            local elfTargets = {}
+            for _, sub in ipairs({ "bin", "sbin" }) do
+                for _, f in ipairs(walk_files(util.join(diskPrefix, sub), 2)) do
+                    if is_elf(f) then elfTargets[#elfTargets + 1] = f end
+                end
+            end
+            for _, sub in ipairs({ "lib", "lib64" }) do
+                local d = util.join(diskPrefix, sub)
+                if fs.isdir(d) then
+                    for _, name in ipairs(fs.listdir(d) or {}) do
+                        local f = util.join(d, name)
+                        if name:match("%.so") and fs.isfile(f) and is_elf(f) then
+                            elfTargets[#elfTargets + 1] = f
+                        end
+                    end
+                end
+            end
+
+            if #elfTargets > 0 then
+                if not patchelf then
+                    report.warnings[#report.warnings + 1] =
+                        key .. ": " .. #elfTargets .. " ELF file(s) need patchelf, but patchelf is not installed (run: gcpkg install patchelf)"
+                else
+                    for _, ef in ipairs(elfTargets) do
+                        local didPatch = false
+                        local ok, rpath = pcall(gcpkg.capture, { patchelf, "--print-rpath", ef }, {})
+                        if ok and rpath then
+                            rpath = rpath:gsub("%s+$", "")
+                            if rpath ~= "" and rpath:find(old_store, 1, true) then
+                                local newRpath = select(1, replace_literal(rpath, old_store, new_store))
+                                if not opts.dry_run then
+                                    gcpkg.exec({ patchelf, "--set-rpath", newRpath, ef }, {})
+                                end
+                                didPatch = true
+                            end
+                        end
+                        if targetHost and targetHost.interp then
+                            local okI, curInterp = pcall(gcpkg.capture, { patchelf, "--print-interpreter", ef }, {})
+                            if okI and curInterp then
+                                curInterp = curInterp:gsub("%s+$", "")
+                                if curInterp ~= "" and curInterp ~= targetHost.interp then
+                                    if not opts.dry_run then
+                                        gcpkg.exec({ patchelf, "--set-interpreter", targetHost.interp, ef }, {})
+                                    end
+                                    didPatch = true
+                                end
+                            end
+                        end
+                        if didPatch then patchedElfs = patchedElfs + 1 end
                     end
                 end
             end
@@ -403,9 +448,55 @@ local function relocate_one(st, key, old_store, new_store, patchelf, opts, repor
     report.relocated[#report.relocated + 1] = {
         key = key,
         strategy = strat,
+        ring = cmp.ring,
         rewritten_files = touchedFiles,
         patched_elfs = patchedElfs,
     }
+end
+
+--- Compute a read-only 4-tier migration plan (`reuse-direct` / `rewrite-prefix`
+--- / `patchelf` / `rebuild`) for every selected package in `st` against `targetHost`.
+function M.plan_migration(st, old_store, new_store, targetHost, opts)
+    opts = opts or {}
+    local abiMod = require("gcpkg.abi")
+    if not targetHost then
+        targetHost = require("gcpkg.host_facts").collect()
+    end
+    local plan = {
+        old_store = old_store or st.root,
+        new_store = new_store or st.root,
+        target_host = targetHost,
+        reuse_direct = {},
+        rewrite_prefix = {},
+        patchelf = {},
+        rebuild = {},
+    }
+    for _, key in ipairs(M.select_keys(st, opts)) do
+        local m = storeMod.read_manifest(st, key)
+        if m then
+            local cmp = abiMod.compare(m, targetHost, {
+                old_store = plan.old_store,
+                new_store = plan.new_store,
+                strict_gpu_sass = opts.strict_gpu_sass,
+                allow_ring3_relocate = opts.allow_ring3_relocate,
+            })
+            local rec = {
+                key = key, name = m.name, version = m.version,
+                decision = cmp.decision, ring = cmp.ring,
+                reasons = cmp.reasons, warnings = cmp.warnings,
+            }
+            if cmp.decision == "reuse-direct" then
+                plan.reuse_direct[#plan.reuse_direct + 1] = rec
+            elseif cmp.decision == "rewrite-prefix" then
+                plan.rewrite_prefix[#plan.rewrite_prefix + 1] = rec
+            elseif cmp.decision == "patchelf" then
+                plan.patchelf[#plan.patchelf + 1] = rec
+            else
+                plan.rebuild[#plan.rebuild + 1] = rec
+            end
+        end
+    end
+    return plan
 end
 
 --- Relocate packages in-place inside local store `st` from `old_store` to `new_store`.
@@ -416,6 +507,7 @@ function M.relocate_store(st, old_store, new_store, opts)
     local report = {
         relocated = {},
         reinstall_required = {},
+        rebuild_required = {},
         warnings = {},
     }
     local keys = M.select_keys(st, opts)
