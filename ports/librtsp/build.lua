@@ -1,7 +1,6 @@
--- librtsp 1.0.0 -- gcpkg port definition.
--- ireader/media-server is a multi-library repo; the build hook enters librtsp/. Adjust its gcc script per upstream README if the layout changes.
-
-
+-- librtsp 1.0.0 -- atomic RTSP/SDP client and server library (ireader/media-server).
+local fs = require("gcpkg.fs")
+local util = require("gcpkg.util")
 
 return {
     name = "librtsp",
@@ -14,36 +13,53 @@ return {
         sha256 = "91c099160dc6e94ea1c4532058f1bedcec5058cb072de00264a2596e9c1c403e",
         strip = 1,
     },
-    dependencies = {},
+    dependencies = { "ireader-sdk" },
     build = function(ctx)
-        local util = require("gcpkg.util")
+        local sdk = assert(ctx.dep("ireader-sdk"), "gcpkg: librtsp requires ireader-sdk")
         local d = util.join(ctx.src, "librtsp")
-        local opts = ctx.options or {}
-        local mo = ctx.manifest_options or {}
-        local vars = util.merge(mo.vars or {}, opts.vars or {})
-        local bt = ctx.build_type and ctx.build_type() or nil
-        if bt == "Debug" and vars.RELEASE == nil then
-            vars.RELEASE = "0"
-        elseif (bt == "Release" or bt == "RelWithDebInfo") and vars.RELEASE == nil then
-            vars.RELEASE = "1"
+        local cc = ctx.env.CC or "cc"
+        local ar = ctx.env.AR or "ar"
+        local incdir = util.join(ctx.prefix, "include")
+        local libdir = util.join(ctx.prefix, "lib")
+        fs.mkdirs(incdir)
+        fs.mkdirs(libdir)
+        local incs = {
+            "-I" .. d,
+            "-I" .. util.join(d, "include"),
+            "-I" .. util.join(sdk.prefix, "include"),
+            "-I" .. util.join(ctx.src, "librtp", "include"),
+            "-I" .. util.join(ctx.src, "libmpeg", "include"),
+            "-I" .. util.join(ctx.src, "libflv", "include"),
+            "-I" .. util.join(ctx.src, "libmov", "include"),
+            "-I" .. util.join(ctx.src, "libmkv", "include"),
+        }
+        local dirs = { "source", "source/client", "source/server", "source/utils", "source/sdp" }
+        local objs = {}
+        local idx = 0
+        for _, sub in ipairs(dirs) do
+            local full = util.join(d, sub)
+            for _, f in ipairs(fs.listdir(full) or {}) do
+                if f:match("%.c$") and f ~= "rtsp-demuxer.c" and f ~= "rtsp-muxer.c" then
+                    idx = idx + 1
+                    local o = util.join(d, "_rtsp_" .. tostring(idx) .. ".o")
+                    local cmd = { cc, "-O2", "-fPIC", "-DOS_LINUX", "-DRTP_OVER_RTSP_TRY_TO_FIND_NEXT_PACKET" }
+                    for _, inc in ipairs(incs) do cmd[#cmd + 1] = inc end
+                    cmd[#cmd + 1] = "-c"
+                    cmd[#cmd + 1] = util.join(full, f)
+                    cmd[#cmd + 1] = "-o"
+                    cmd[#cmd + 1] = o
+                    ctx.exec(cmd, { cwd = d, log = ctx.log })
+                    objs[#objs + 1] = o
+                end
+            end
         end
-        local cmd = { "make", "-j1", "CC=" .. ctx.env.CC }
-        for _, k in ipairs(util.keys(vars)) do
-            cmd[#cmd + 1] = k .. "=" .. tostring(vars[k])
-        end
-        for _, a in ipairs(ctx.all_args and ctx.all_args() or {}) do
-            cmd[#cmd + 1] = a
-        end
-        for _, t in ipairs(opts.targets or {}) do cmd[#cmd + 1] = tostring(t) end
-        ctx.exec(cmd, { cwd = d, log = ctx.log })
-        local cp = "mkdir -p '" .. ctx.prefix .. "/lib' '" .. ctx.prefix .. "/include' && " ..
-                   "cp -af *.a *.so* '" .. ctx.prefix .. "/lib/' 2>/dev/null || true; " ..
-                   "cp -af debug*/*.a release*/*.a '" .. ctx.prefix .. "/lib/' 2>/dev/null || true; " ..
-                   "cp -f include/*.h '" .. ctx.prefix .. "/include/' 2>/dev/null || true"
-        ctx.exec({ "sh", "-c", cp }, { cwd = d, log = ctx.log })
+        local arcmd = { ar, "rcs", util.join(libdir, "librtsp.a") }
+        for _, o in ipairs(objs) do arcmd[#arcmd + 1] = o end
+        ctx.exec(arcmd, { cwd = d, log = ctx.log })
+        ctx.exec({ "cp", "-af", util.join(d, "include") .. "/.", incdir .. "/" }, { log = ctx.log })
         return {
-            includes = { ctx.prefix .. "/include" },
-            libdirs = { ctx.prefix .. "/lib" },
+            includes = { incdir },
+            libdirs = { libdir },
             libs = { "rtsp" },
             binaries = {},
         }

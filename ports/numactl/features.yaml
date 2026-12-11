@@ -1,0 +1,6 @@
+schema: 1
+port: numactl
+
+url_template: "https://github.com/numactl/numactl/releases/download/v{version}/numactl-{version}.tar.gz"
+options: {}
+features: {}

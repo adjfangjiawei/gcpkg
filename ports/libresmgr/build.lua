@@ -73,6 +73,7 @@ return recipe.make {
         includes = { "@PREFIX@/include" },
         libdirs = { "@LIBDIR@" },
         libs = { "resmgr" },
+        link_flags = { "-Wl,-rpath,@LIBDIR@" },
         binaries = {},
     },
 }

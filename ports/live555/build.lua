@@ -19,7 +19,8 @@ return {
         local util = require("gcpkg.util")
         local opt = ctx.options or {}
         local linkage = ctx.linkage and ctx.linkage() or "static"
-        local config = tostring(ctx.option("config", linkage == "shared" and "linux-with-shared-libraries" or "linux"))
+        local cfgOpt = tostring(ctx.option("config", ""))
+        local config = (cfgOpt ~= "" and cfgOpt) or (linkage == "shared" and "linux-with-shared-libraries" or "linux")
         ctx.exec({ "./genMakefiles", config }, { cwd = ctx.src, log = ctx.log })
         local vars = util.merge({
             C_COMPILER = ctx.compiler.wrapper_cc,
@@ -31,14 +32,18 @@ return {
         ctx.exec(util.concat({ "make", "-j" .. tostring(opt.jobs or 1) }, makeVars, opt.targets or {}),
                  { cwd = ctx.src, log = ctx.log })
         local cp = "mkdir -p '" .. ctx.prefix .. "/lib' '" .. ctx.prefix .. "/include' && " ..
-                   "cp -f */lib*.a */lib*.so* '" .. ctx.prefix .. "/lib/' 2>/dev/null || true; " ..
+                   "cp -af */lib*.a */lib*.so* '" .. ctx.prefix .. "/lib/' 2>/dev/null || true; " ..
                    "cp -f */include/* '" .. ctx.prefix .. "/include/' 2>/dev/null || true"
         ctx.exec({ "sh", "-c", cp }, { cwd = ctx.src, log = ctx.log })
-        return {
+        local res = {
             includes = { ctx.prefix .. "/include" },
             libdirs = { ctx.prefix .. "/lib" },
             libs = { "liveMedia", "groupsock", "BasicUsageEnvironment", "UsageEnvironment" },
             binaries = {},
         }
+        if linkage == "shared" then
+            res.link_flags = { "-Wl,-rpath," .. ctx.prefix .. "/lib" }
+        end
+        return res
     end,
 }

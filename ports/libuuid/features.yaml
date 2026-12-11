@@ -2,10 +2,31 @@ schema: 1
 port: libuuid
 url_template: "https://www.kernel.org/pub/linux/utils/util-linux/v2.40/util-linux-{version}.tar.xz"
 options:
-  all_programs: { type: bool, default: false, on_args: ["--enable-all-programs"], off_args: ["--disable-all-programs"], description: "Build CLI programs" }
-  nls: { type: bool, default: false, on_args: ["--enable-nls"], off_args: ["--disable-nls"], description: "Enable NLS localization" }
-  bash_completion: { type: bool, default: false, on_args: ["--enable-bash-completion"], off_args: ["--disable-bash-completion"], description: "Install bash completions" }
-  libuuid: { type: bool, default: true, on_args: ["--enable-libuuid"], off_args: ["--disable-libuuid"], description: "Build libuuid" }
+  auto_features:
+    type: enum
+    default: "disabled"
+    values: ["disabled", "enabled", "auto"]
+    meson: "auto_features"
+    description: "Disable unrelated util-linux features by default"
+  build_libuuid:
+    type: enum
+    default: "enabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "build-libuuid"
+    description: "Build libuuid library"
+  program_tests:
+    type: bool
+    default: false
+    meson: "program-tests"
+    description: "Build util-linux test programs"
 features:
-  static: { default: true, description: Build static libuuid.a, args: ["--enable-static", "--disable-shared"], conflicts: ["shared"] }
-  shared: { default: false, description: Build shared libuuid.so, args: ["--disable-static", "--enable-shared"], conflicts: ["static"] }
+  static:
+    default: true
+    description: Build static libuuid.a
+    args: ["-Ddefault_library=static"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libuuid.so
+    args: ["-Ddefault_library=shared"]
+    conflicts: ["static"]

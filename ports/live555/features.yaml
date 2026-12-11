@@ -5,8 +5,8 @@ url_template: "https://download.videolan.org/pub/contrib/live555/live.{version}.
 options:
   config:
     type: string
-    default: "linux-with-shared-libraries"
-    description: Upstream genMakefiles config profile (e.g. linux, linux-with-shared-libraries, linux-64bit, linux-no-openssl)
+    default: ""
+    description: "Upstream genMakefiles config profile (empty = auto from static/shared: linux or linux-with-shared-libraries)"
   openssl:
     type: bool
     default: false

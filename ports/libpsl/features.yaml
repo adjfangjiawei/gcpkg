@@ -1,31 +1,39 @@
 schema: 1
 port: libpsl
 
-url_template: "https://codeload.github.com/rockdaboot/libpsl/tar.gz/refs/tags/libpsl-{version}"
-# GitHub tag archives ship configure.ac only; pre_build regenerates ./configure when needed. Needs libidn2/libunistring headers from the host.
+url_template: "https://github.com/rockdaboot/libpsl/releases/download/{version}/libpsl-{version}.tar.gz"
 options:
-  nls:
-    type: bool
-    default: false
-    enable: "nls"
-    description: "Enable Native Language Support (--enable-nls)"
-  silent_rules:
+  builtin:
     type: bool
     default: true
-    enable: "silent-rules"
-    description: "Use less verbose build output"
+    meson: "builtin"
+    description: "Compile built-in Public Suffix List DAFSA table"
+  runtime:
+    type: enum
+    default: "no"
+    values: ["no", "libidn2", "libicu", "libidn"]
+    meson: "runtime"
+    description: "Runtime IDNA conversion library"
+  tests:
+    type: bool
+    default: false
+    meson: "tests"
+    description: "Build libpsl test suite"
+  default_library:
+    type: enum
+    default: "static"
+    values: ["static", "shared", "both"]
+    meson: "default_library"
+    description: "Library linkage (-Ddefault_library)"
 
 features:
-  no-tests:
-    default: false
-    description: Skip the upstream test suite
   static:
     default: true
     description: Build static libraries
-    args: ["--enable-static", "--disable-shared"]
+    args: ["-Ddefault_library=static"]
     conflicts: ["shared"]
   shared:
     default: false
     description: Build shared libraries
-    args: ["--enable-shared", "--disable-static"]
+    args: ["-Ddefault_library=shared"]
     conflicts: ["static"]

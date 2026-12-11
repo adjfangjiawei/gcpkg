@@ -1,0 +1,6 @@
+schema: 1
+port: ireader-sdk
+
+url_template: "https://codeload.github.com/ireader/sdk/tar.gz/refs/heads/{version}"
+options: {}
+features: {}

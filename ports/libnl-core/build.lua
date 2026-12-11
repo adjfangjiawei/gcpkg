@@ -11,13 +11,14 @@ return recipe.autotools {
     autotools = { args = {} },
     post_install = function(ctx)
         for _, other in ipairs({ "nl-genl-3", "nl-route-3", "nl-nf-3", "nl-idiag-3", "nl-xfrm-3" }) do
+            local pat = "^lib" .. other:gsub("%-", "%%-") .. "[%.]"
             for _, f in ipairs(fs.listdir(util.join(ctx.prefix, "lib")) or {}) do
-                if f:match("^lib" .. other .. "[%.]") then
+                if f:match(pat) then
                     fs.rm(util.join(ctx.prefix, "lib", f))
                 end
             end
-            fs.rm(util.join(ctx.prefix, "lib", "pkgconfig", other .. ".pc"))
+            fs.rm(util.join(ctx.prefix, "lib", "pkgconfig", "lib" .. other .. ".0.pc"))
         end
     end,
-    exports = { includes = { "@PREFIX@/include" }, libdirs = { "@LIBDIR@" }, libs = { "nl-3" }, binaries = {} },
+    exports = { includes = { "@PREFIX@/include", "@PREFIX@/include/libnl3" }, libdirs = { "@LIBDIR@" }, libs = { "nl-3" }, binaries = {} },
 }

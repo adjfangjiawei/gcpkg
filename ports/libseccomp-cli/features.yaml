@@ -1,0 +1,6 @@
+schema: 1
+port: libseccomp-cli
+
+url_template: "https://github.com/seccomp/libseccomp/releases/download/v{version}/libseccomp-{version}.tar.gz"
+options: {}
+features: {}

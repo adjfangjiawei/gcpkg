@@ -11,7 +11,7 @@ return recipe.cmake {
         url = "https://codeload.github.com/jtv/libpqxx/tar.gz/refs/tags/7.10.0",
         strip = 1,
     },
-    dependencies = {  },
+    dependencies = { "libpq" },
     cmake = { defines = {} },
     exports = {
         includes = { "@PREFIX@/include" },

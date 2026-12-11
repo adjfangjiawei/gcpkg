@@ -2,10 +2,31 @@ schema: 1
 port: libsmartcols
 url_template: "https://www.kernel.org/pub/linux/utils/util-linux/v2.40/util-linux-{version}.tar.xz"
 options:
-  all_programs: { type: bool, default: false, on_args: ["--enable-all-programs"], off_args: ["--disable-all-programs"], description: "Build CLI programs" }
-  nls: { type: bool, default: false, on_args: ["--enable-nls"], off_args: ["--disable-nls"], description: "Enable NLS localization" }
-  bash_completion: { type: bool, default: false, on_args: ["--enable-bash-completion"], off_args: ["--disable-bash-completion"], description: "Install bash completions" }
-  libsmartcols: { type: bool, default: true, on_args: ["--enable-libsmartcols"], off_args: ["--disable-libsmartcols"], description: "Build libsmartcols" }
+  auto_features:
+    type: enum
+    default: "disabled"
+    values: ["disabled", "enabled", "auto"]
+    meson: "auto_features"
+    description: "Disable unrelated util-linux features by default"
+  build_libsmartcols:
+    type: enum
+    default: "enabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "build-libsmartcols"
+    description: "Build libsmartcols library"
+  program_tests:
+    type: bool
+    default: false
+    meson: "program-tests"
+    description: "Build util-linux test programs"
 features:
-  static: { default: true, description: Build static libsmartcols.a, args: ["--enable-static", "--disable-shared"], conflicts: ["shared"] }
-  shared: { default: false, description: Build shared libsmartcols.so, args: ["--disable-static", "--enable-shared"], conflicts: ["static"] }
+  static:
+    default: true
+    description: Build static libsmartcols.a
+    args: ["-Ddefault_library=static"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libsmartcols.so
+    args: ["-Ddefault_library=shared"]
+    conflicts: ["static"]
