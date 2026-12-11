@@ -1,0 +1,5 @@
+schema: 1
+name: fzf-junegunn-cli_check
+version: 0.1.0
+dependencies:
+  fzf--junegunn: {}

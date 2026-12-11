@@ -5,7 +5,7 @@ return {
     license = "BSD-3-Clause",
     homepage = "https://www.chromium.org",
     description = "Chromium ui/gl atomic EGL/GLX/ANGLE OpenGL context wrapper",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/gfx-geometry", "angle--google/egl" },
+    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/ui/gfx/geometry", "angle--google/egl" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

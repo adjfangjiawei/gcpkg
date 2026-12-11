@@ -8,7 +8,7 @@ return recipe.meta {
     license = "MIT",
     homepage = "https://www.littlecms.com",
     description = "Little CMS color management engine (meta-port: liblcms2 + lcms2-tools)",
-    dependencies = { "liblcms2--mm2", "lcms2-tools--mm2" },
+    dependencies = { "lcms2--mm2/lib", "lcms2--mm2/tools" },
     exports = {
         includes = {},
         libdirs = {},

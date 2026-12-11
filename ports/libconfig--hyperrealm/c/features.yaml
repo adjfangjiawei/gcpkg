@@ -1,0 +1,27 @@
+schema: 1
+port: libconfig--hyperrealm/c
+
+url_template: "https://codeload.github.com/hyperrealm/libconfig/tar.gz/refs/tags/v{version}"
+options:
+  build_examples:
+    type: bool
+    default: false
+    define: BUILD_EXAMPLES
+    description: "Build example programs (-DBUILD_EXAMPLES)"
+  build_tests:
+    type: bool
+    default: false
+    define: BUILD_TESTS
+    description: "Build test suite (-DBUILD_TESTS)"
+
+features:
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

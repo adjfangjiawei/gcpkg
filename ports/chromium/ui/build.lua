@@ -4,5 +4,5 @@ return recipe.meta {
     name = "chromium/ui", version = "main", license = "BSD-3-Clause",
     homepage = "https://www.chromium.org",
     description = "Chromium UI/GFX/Events/Ozone/Views umbrella (16 atomic components)",
-    dependencies = { "chromium/gfx-geometry" },
+    dependencies = { "chromium/ui/gfx/geometry" },
 }

@@ -5,7 +5,7 @@ return {
     license = "BSD-3-Clause",
     homepage = "https://www.chromium.org",
     description = "Chromium gpu atomic Vulkan device, queue, and swapchain wrapper",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/base/logging", "vulkan-headers--khronosgroup" },
+    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/base/logging", "vulkan--khronosgroup/headers" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

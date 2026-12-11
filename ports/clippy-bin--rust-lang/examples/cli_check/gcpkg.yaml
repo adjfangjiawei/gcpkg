@@ -1,5 +1,0 @@
-schema: 1
-name: clippy-bin-rust-lang-cli_check
-version: 0.1.0
-dependencies:
-  clippy-bin--rust-lang: {}

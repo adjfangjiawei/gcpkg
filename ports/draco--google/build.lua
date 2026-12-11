@@ -7,5 +7,5 @@ return recipe.meta {
     license = "Apache-2.0",
     homepage = "https://google.github.io/draco/",
     description = "Google Draco 3D mesh/point-cloud compression suite (meta umbrella over libdraco + draco-tools)",
-    dependencies = { "libdraco--google" },
+    dependencies = { "draco--google/lib" },
 }

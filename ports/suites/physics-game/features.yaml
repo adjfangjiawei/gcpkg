@@ -31,7 +31,7 @@ features:
   bullet3:
     default: false
     description: "Bullet 3D physics engine"
-    requires: ["bullet3--bulletphysics"]
+    requires: ["bullet--bulletphysics"]
     args: []
   joltphysics:
     default: false

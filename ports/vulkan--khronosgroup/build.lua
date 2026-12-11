@@ -16,7 +16,7 @@ return recipe.cmake {
         strip = 1,
     },
     dependencies = {
-        "vulkan-headers--khronosgroup",
+        "vulkan--khronosgroup/headers",
         "cmake--kitware",
       },
     cmake = {

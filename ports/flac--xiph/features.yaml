@@ -5,6 +5,11 @@ url_template: "https://codeload.github.com/xiph/flac/tar.gz/refs/tags/{version}"
 # FLAC codec on libogg.
 # Feature switches for this port.
 options:
+  build_cxxlibs:
+    type: bool
+    default: false
+    define: BUILD_CXXLIBS
+    description: "Build libFLAC++ C++ bindings"
   build_docs:
     type: bool
     default: false

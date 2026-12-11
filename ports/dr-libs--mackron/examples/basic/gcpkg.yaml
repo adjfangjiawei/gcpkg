@@ -1,0 +1,5 @@
+schema: 1
+name: dr-libs-mackron-basic
+version: 0.1.0
+dependencies:
+  dr-libs--mackron: {}

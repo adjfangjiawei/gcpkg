@@ -1,7 +1,0 @@
-schema: 1
-port: angle--google/suite
-features:
-  translator: { default: true, description: "Include atomic angle-translator", requires: ["angle--google/translator"] }
-  vulkan: { default: true, description: "Include atomic angle-vulkan", requires: ["angle--google/vulkan"] }
-  glesv2: { default: false, description: "Include atomic angle-glesv2", requires: ["angle--google/glesv2"] }
-  egl: { default: false, description: "Include atomic angle-egl", requires: ["angle--google/egl"] }

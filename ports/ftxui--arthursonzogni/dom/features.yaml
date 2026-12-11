@@ -1,0 +1,15 @@
+schema: 1
+port: ftxui--arthursonzogni/dom
+url_template: "https://codeload.github.com/ArthurSonzogni/FTXUI/tar.gz/refs/tags/v{version}"
+options: {}
+features:
+  static:
+    default: true
+    description: Build static libftxui-dom.a
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libftxui-dom.so
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

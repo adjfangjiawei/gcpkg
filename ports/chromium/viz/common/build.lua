@@ -5,7 +5,7 @@ return {
     license = "BSD-3-Clause",
     homepage = "https://www.chromium.org",
     description = "Chromium viz atomic FrameSinkId, CompositorFrame, RenderPass, BeginFrame",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/gfx-geometry", "chromium/cc/base" },
+    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/ui/gfx/geometry", "chromium/cc/base" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

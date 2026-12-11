@@ -1,0 +1,30 @@
+schema: 1
+port: protobuf--protocolbuffers/full
+url_template: "https://codeload.github.com/protocolbuffers/protobuf/tar.gz/refs/tags/v{version}"
+options:
+  build_tests:
+    type: bool
+    default: false
+    define: protobuf_BUILD_TESTS
+    description: "Build Protobuf tests"
+  build_protoc_binaries:
+    type: bool
+    default: false
+    define: protobuf_BUILD_PROTOC_BINARIES
+    description: "Build protoc compiler binaries"
+  absl_provider:
+    type: string
+    default: "package"
+    define: protobuf_ABSL_PROVIDER
+    description: "Abseil provider (package)"
+features:
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

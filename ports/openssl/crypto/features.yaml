@@ -1,0 +1,12 @@
+schema: 1
+port: openssl/crypto
+url_template: "https://github.com/openssl/openssl/releases/download/openssl-{version}/openssl-{version}.tar.gz"
+options:
+  shared: { type: bool, default: false, on_args: ["enable-shared"], off_args: ["no-shared"], description: "Build shared library" }
+  asm: { type: bool, default: true, off_args: ["no-asm"], description: "Enable assembly optimizations" }
+  apps: { type: bool, default: false, off_args: ["no-apps"], description: "Build CLI apps" }
+  tests: { type: bool, default: false, off_args: ["no-tests"], description: "Build unit tests" }
+  docs: { type: bool, default: false, off_args: ["no-docs"], description: "Build documentation" }
+features:
+  static: { default: true, description: Build static libcrypto.a, args: ["no-shared"], conflicts: ["shared"] }
+  shared: { default: false, description: Build shared libcrypto.so, args: ["enable-shared"], conflicts: ["static"] }

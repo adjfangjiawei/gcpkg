@@ -11,7 +11,7 @@ return recipe.cmake {
         url = "https://codeload.github.com/zeux/volk/tar.gz/refs/tags/vulkan-sdk-1.4.304.0",
         strip = 1,
     },
-    dependencies = { "vulkan-headers--khronosgroup" },
+    dependencies = { "vulkan--khronosgroup/headers" },
     cmake = { defines = {} },
     exports = {
         includes = { "@PREFIX@/include" },

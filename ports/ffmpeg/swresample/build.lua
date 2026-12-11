@@ -3,6 +3,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local optionsMod = require("gcpkg.options")
+local helpers = require("gcpkg.port_helpers")
 
 return recipe.make {
     name = "ffmpeg/swresample",
@@ -10,13 +11,16 @@ return recipe.make {
     license = "LGPL-2.1-or-later",
     homepage = "https://ffmpeg.org",
     description = "FFmpeg atomic libswresample audio resampling/rematrixing library",
+    abi_surface = "c",
     source = {
         url = "https://ffmpeg.org/releases/ffmpeg-7.1.1.tar.xz",
         strip = 1,
     },
     dependencies = { "ffmpeg/avutil" },
     pre_build = function(ctx)
+        helpers.restrict_pkgconfig(ctx)
         local baseFlags = {
+            "--pkg-config=" .. ctx.env.PKG_CONFIG,
             "--prefix=" .. ctx.prefix,
             "--cc=" .. ctx.compiler.wrapper_cc,
             "--cxx=" .. ctx.compiler.wrapper_cxx,

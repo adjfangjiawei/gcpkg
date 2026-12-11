@@ -13,7 +13,7 @@ return recipe.meson {
         sha256 = "a13f8c9a7d93df3c85c66afd135f0296701d8d32f911991b7aa4273fdd6a42a3",
         strip = 1,
     },
-    dependencies = { "libevdev--freedesktop", "wayland--freedesktop", "wayland-protocols--freedesktop" },
+    dependencies = { "libevdev--freedesktop", "wayland--freedesktop", "wayland--freedesktop/protocols" },
     meson = {
         options = {},
         auto_features = "disabled",

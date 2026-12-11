@@ -1,0 +1,22 @@
+schema: 1
+port: googletest--google/gtest/core
+url_template: "https://codeload.github.com/google/googletest/tar.gz/refs/tags/v{version}"
+
+options:
+  gtest_build_tests:
+    type: bool
+    default: false
+    define: gtest_build_tests
+    description: "Build gtest self-tests"
+
+features:
+  static:
+    default: true
+    description: Build static libgtest.a
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libgtest.so
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

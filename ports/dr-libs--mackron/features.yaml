@@ -6,15 +6,15 @@ features:
   wav:
     default: true
     description: "Include dr_wav.h WAV codec component"
-    requires: ["dr-wav--mackron"]
+    requires: ["dr-libs--mackron/wav"]
     args: []
   mp3:
     default: true
     description: "Include dr_mp3.h MP3 codec component"
-    requires: ["dr-mp3--mackron"]
+    requires: ["dr-libs--mackron/mp3"]
     args: []
   flac:
     default: true
     description: "Include dr_flac.h FLAC codec component"
-    requires: ["dr-flac--mackron"]
+    requires: ["dr-libs--mackron/flac"]
     args: []

@@ -7,5 +7,5 @@ return recipe.meta {
     license = "BSD-3-Clause",
     homepage = "https://github.com/benhoyt/inih",
     description = "Simple .INI file parser suite (meta umbrella over libinih + inih-cpp)",
-    dependencies = { "libinih--benhoyt" },
+    dependencies = { "inih--benhoyt/lib" },
 }

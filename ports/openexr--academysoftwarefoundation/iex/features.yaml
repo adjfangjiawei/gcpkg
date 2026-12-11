@@ -1,0 +1,15 @@
+schema: 1
+port: openexr--academysoftwarefoundation/iex
+url_template: "https://codeload.github.com/AcademySoftwareFoundation/openexr/tar.gz/refs/tags/v{version}"
+options: {}
+features:
+  static:
+    default: true
+    description: Build static libIex.a
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libIex.so
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

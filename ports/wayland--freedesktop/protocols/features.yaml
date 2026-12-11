@@ -1,0 +1,28 @@
+schema: 1
+port: wayland--freedesktop/protocols
+
+url_template: "https://gitlab.freedesktop.org/wayland/wayland-protocols/-/archive/{version}/wayland-protocols-{version}.tar.gz"
+# ONE feature description per library. Enabled features inject
+# build arguments without editing build.lua.
+options:
+  tests:
+    type: bool
+    default: false
+    meson: "tests"
+    description: "Build the tests"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+    args: ["-Dtests=false"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-Ddefault_library=static"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-Ddefault_library=shared"]
+    conflicts: ["static"]

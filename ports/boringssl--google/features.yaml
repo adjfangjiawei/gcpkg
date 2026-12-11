@@ -1,0 +1,5 @@
+schema: 1
+port: boringssl--google
+features:
+  pki: { default: true, description: Include X.509 PKI verifier, requires: ["boringssl--google/pki"] }
+  decrepit: { default: false, description: Include legacy decrepit shims, requires: ["boringssl--google/decrepit"] }

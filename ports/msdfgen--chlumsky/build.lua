@@ -6,5 +6,5 @@ return recipe.meta {
     license = "MIT",
     homepage = "https://github.com/Chlumsky/msdfgen",
     description = "Multi-channel signed distance field umbrella composing atomic msdfgen-core and msdfgen-ext",
-    dependencies = { "msdfgen-core--chlumsky", "msdfgen-ext--chlumsky" },
+    dependencies = { "msdfgen--chlumsky/core", "msdfgen--chlumsky/ext" },
 }

@@ -6,25 +6,25 @@ features:
   recast:
     default: true
     description: "Include Recast navmesh builder"
-    requires: ["recast--recastnavigation"]
+    requires: ["recastnavigation/recast"]
     args: []
   detour:
     default: true
     description: "Include Detour pathfinding runtime"
-    requires: ["detour--recastnavigation"]
+    requires: ["recastnavigation/detour"]
     args: []
   crowd:
     default: true
     description: "Include DetourCrowd agent steering"
-    requires: ["detour-crowd--recastnavigation"]
+    requires: ["recastnavigation/detour-crowd"]
     args: []
   tilecache:
     default: true
     description: "Include DetourTileCache dynamic obstacles"
-    requires: ["detour-tilecache--recastnavigation"]
+    requires: ["recastnavigation/detour-tilecache"]
     args: []
   debugutils:
     default: true
     description: "Include DebugUtils visualization helpers"
-    requires: ["recast-debugutils--recastnavigation"]
+    requires: ["recastnavigation/debugutils"]
     args: []

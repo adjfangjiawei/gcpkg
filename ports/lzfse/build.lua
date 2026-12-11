@@ -7,6 +7,6 @@ return recipe.meta {
     license = "BSD-3-Clause",
     homepage = "https://github.com/lzfse/lzfse",
     description = "Apple LZFSE compression umbrella meta-port (liblzfse + lzfse-cli)",
-    dependencies = { "liblzfse--lzfse", "lzfse-cli--lzfse" },
+    dependencies = { "lzfse/lib", "lzfse/cli" },
     exports = { includes = {}, libdirs = {}, libs = {}, binaries = {} },
 }

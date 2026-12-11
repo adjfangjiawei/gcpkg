@@ -16,12 +16,12 @@ features:
     default: false
     description: Compose self-contained downloaded atomic rustc-bin + cargo-bin ports
     conflicts: ["binary"]
-    requires: ["rustc-bin--rust-lang", "cargo-bin--rust-lang"]
+    requires: ["rust--rust-lang/rustc", "rust--rust-lang/cargo"]
   rustfmt:
     default: false
     description: Also include atomic rustfmt-bin formatter
-    requires: ["rustfmt-bin--rust-lang"]
+    requires: ["rust--rust-lang/rustfmt"]
   clippy:
     default: false
     description: Also include atomic clippy-bin linter
-    requires: ["clippy-bin--rust-lang"]
+    requires: ["rust--rust-lang/clippy"]

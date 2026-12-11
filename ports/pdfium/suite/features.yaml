@@ -1,8 +1,0 @@
-schema: 1
-port: pdfium/suite
-features:
-  fxcodec: { default: true, description: "Include atomic pdfium-fxcodec", requires: ["pdfium/fxcodec"] }
-  fxge: { default: true, description: "Include atomic pdfium-fxge", requires: ["pdfium/fxge"] }
-  fpdfapi: { default: false, description: "Include atomic pdfium-fpdfapi", requires: ["pdfium/fpdfapi"] }
-  fpdfdoc: { default: false, description: "Include atomic pdfium-fpdfdoc", requires: ["pdfium/fpdfdoc"] }
-  fpdfsdk: { default: false, description: "Include atomic pdfium-fpdfsdk", requires: ["pdfium/fpdfsdk"] }

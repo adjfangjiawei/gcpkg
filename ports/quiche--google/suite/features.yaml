@@ -1,8 +1,0 @@
-schema: 1
-port: quiche--google/suite
-features:
-  http2: { default: true, description: "Include atomic quiche-http2", requires: ["quiche--google/http2"] }
-  spdy: { default: true, description: "Include atomic quiche-spdy", requires: ["quiche--google/spdy"] }
-  balsa: { default: false, description: "Include atomic quiche-balsa", requires: ["quiche--google/balsa"] }
-  quic: { default: false, description: "Include atomic quiche-quic", requires: ["quiche--google/quic"] }
-  ohttp: { default: false, description: "Include atomic quiche-ohttp", requires: ["quiche--google/ohttp"] }

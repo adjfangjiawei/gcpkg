@@ -1,0 +1,9 @@
+schema: 1
+port: qhull/cpp
+
+url_template: "https://codeload.github.com/qhull/qhull/tar.gz/refs/tags/v{version}"
+features:
+  static:
+    default: true
+    description: Build static libqhullcpp.a (upstream requires static for C++ wrapper)
+    args: []

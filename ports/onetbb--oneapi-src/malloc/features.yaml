@@ -1,0 +1,9 @@
+schema: 1
+port: onetbb--oneapi-src/malloc
+url_template: "https://codeload.github.com/oneapi-src/oneTBB/tar.gz/refs/tags/v{version}"
+options:
+  tbb_test: { type: bool, default: false, define: TBB_TEST, description: "Build oneTBB tests" }
+  tbb_strict: { type: bool, default: false, define: TBB_STRICT, description: "Treat warnings as errors" }
+features:
+  static: { default: true, description: Build static libtbbmalloc.a, args: ["-DBUILD_SHARED_LIBS=OFF"], conflicts: ["shared"] }
+  shared: { default: false, description: Build shared libtbbmalloc.so, args: ["-DBUILD_SHARED_LIBS=ON"], conflicts: ["static"] }

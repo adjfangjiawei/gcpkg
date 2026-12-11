@@ -3,4 +3,4 @@ name: vma-header_check
 version: 0.1.0
 dependencies:
   vma--gpuopen-librariesandsdks: {}
-  vulkan-headers--khronosgroup: {}
+  vulkan--khronosgroup/headers: {}

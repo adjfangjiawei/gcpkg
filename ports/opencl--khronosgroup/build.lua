@@ -13,7 +13,7 @@ return recipe.cmake {
     homepage = "https://github.com/KhronosGroup/OpenCL-ICD-Loader",
     description = "Khronos OpenCL ICD loader linked against source-built OpenCL headers",
     source = { url = "https://codeload.github.com/KhronosGroup/OpenCL-ICD-Loader/tar.gz/refs/tags/v2026.05.29", sha256 = "48fd0c5181db7cd046f4f731d5955694892e10998d49d09ee0d997e7e04fd939", strip = 1 },
-    dependencies = { "opencl-headers--khronosgroup" },
+    dependencies = { "opencl--khronosgroup/headers" },
     cmake = {
         generator = "Ninja",
         defines = function(ctx)

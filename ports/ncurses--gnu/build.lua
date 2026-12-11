@@ -4,5 +4,5 @@ return recipe.meta {
     name = "ncurses--gnu", version = "6.5", license = "MIT",
     homepage = "https://invisible-island.net/ncurses/",
     description = "Modular ncurses umbrella composing atomic tinfo, ncurses, panel, menu, and form libraries",
-    dependencies = { "ncurses-tinfo--gnu", "ncurses-core--gnu", "ncurses-panel--gnu", "ncurses-menu--gnu", "ncurses-form--gnu" },
+    dependencies = { "ncurses--gnu/tinfo", "ncurses--gnu/core", "ncurses--gnu/panel", "ncurses--gnu/menu", "ncurses--gnu/form" },
 }

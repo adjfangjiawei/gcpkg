@@ -7,5 +7,5 @@ return recipe.meta {
     license = "Apache-2.0",
     homepage = "https://github.com/google/flatbuffers",
     description = "Memory-efficient serialization suite (meta umbrella over libflatbuffers + flatc)",
-    dependencies = { "libflatbuffers--google" },
+    dependencies = { "flatbuffers--google/lib" },
 }

@@ -1,0 +1,6 @@
+schema: 1
+port: libdeflate--ebiggers/cli
+
+url_template: "https://codeload.github.com/ebiggers/libdeflate/tar.gz/refs/tags/v{version}"
+options: {}
+features: {}

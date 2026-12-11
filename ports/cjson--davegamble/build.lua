@@ -6,5 +6,5 @@ return recipe.meta {
     license = "MIT",
     homepage = "https://github.com/DaveGamble/cJSON",
     description = "Umbrella meta port composing atomic cjson-core + optional cjson-utils (zero rebuild)",
-    dependencies = { "cjson-core--davegamble" },
+    dependencies = { "cjson--davegamble/core" },
 }

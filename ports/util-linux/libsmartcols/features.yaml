@@ -1,0 +1,32 @@
+schema: 1
+port: util-linux/libsmartcols
+url_template: "https://www.kernel.org/pub/linux/utils/util-linux/v2.40/util-linux-{version}.tar.xz"
+options:
+  auto_features:
+    type: enum
+    default: "disabled"
+    values: ["disabled", "enabled", "auto"]
+    meson: "auto_features"
+    description: "Disable unrelated util-linux features by default"
+  build_libsmartcols:
+    type: enum
+    default: "enabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "build-libsmartcols"
+    description: "Build libsmartcols library"
+  program_tests:
+    type: bool
+    default: false
+    meson: "program-tests"
+    description: "Build util-linux test programs"
+features:
+  static:
+    default: true
+    description: Build static libsmartcols.a
+    args: ["-Ddefault_library=static"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libsmartcols.so
+    args: ["-Ddefault_library=shared"]
+    conflicts: ["static"]

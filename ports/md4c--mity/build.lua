@@ -6,5 +6,5 @@ return recipe.meta {
     license = "MIT",
     homepage = "https://github.com/mity/md4c",
     description = "CommonMark Markdown parser umbrella composing atomic md4c-core and md4c-html",
-    dependencies = { "md4c-core--mity", "md4c-html--mity" },
+    dependencies = { "md4c--mity/core", "md4c--mity/html" },
 }

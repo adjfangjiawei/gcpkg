@@ -6,7 +6,7 @@ features:
   cli:
     default: true
     description: Include atomic argon2-cli command-line tool
-    requires: ["argon2-cli--p-h-c"]
+    requires: ["argon2--p-h-c/cli"]
     conflicts: ["no-cli"]
   no-cli:
     default: false

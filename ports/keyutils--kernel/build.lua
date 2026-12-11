@@ -7,5 +7,5 @@ return recipe.meta {
     license = "GPL-2.0/LGPL-2.1",
     homepage = "https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git",
     description = "Linux kernel keyring suite (meta umbrella over libkeyutils + keyutils-cli)",
-    dependencies = { "libkeyutils--kernel" },
+    dependencies = { "keyutils--kernel/lib" },
 }

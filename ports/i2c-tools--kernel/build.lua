@@ -7,5 +7,5 @@ return recipe.meta {
     license = "GPL-2.0",
     homepage = "https://i2c.wiki.kernel.org",
     description = "I2C bus tools and libi2c suite (meta umbrella over libi2c + i2c-tools-cli)",
-    dependencies = { "libi2c--kernel" },
+    dependencies = { "i2c-tools--kernel/lib" },
 }

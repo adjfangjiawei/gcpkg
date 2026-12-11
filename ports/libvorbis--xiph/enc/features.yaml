@@ -1,0 +1,8 @@
+schema: 1
+port: libvorbis--xiph/enc
+url_template: "https://codeload.github.com/xiph/vorbis/tar.gz/refs/tags/v{version}"
+options:
+  build_testing: { type: bool, default: false, define: BUILD_TESTING, description: "Build tests" }
+features:
+  static: { default: true, description: Build static libvorbisenc.a, args: ["-DBUILD_SHARED_LIBS=OFF"], conflicts: ["shared"] }
+  shared: { default: false, description: Build shared libvorbisenc.so, args: ["-DBUILD_SHARED_LIBS=ON"], conflicts: ["static"] }

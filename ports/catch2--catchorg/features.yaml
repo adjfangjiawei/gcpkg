@@ -6,7 +6,7 @@ features:
   with-main:
     default: true
     description: Include atomic catch2-main default main() driver
-    requires: ["catch2-main--catchorg"]
+    requires: ["catch2--catchorg/main"]
     conflicts: ["no-main"]
   no-main:
     default: false

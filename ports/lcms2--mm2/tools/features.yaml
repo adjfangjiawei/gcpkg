@@ -1,0 +1,6 @@
+schema: 1
+port: lcms2--mm2/tools
+
+url_template: "https://github.com/mm2/Little-CMS/releases/download/lcms{version}/lcms2-{version}.tar.gz"
+options: {}
+features: {}

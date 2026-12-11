@@ -1,0 +1,6 @@
+schema: 1
+port: libattr--savannah/cli
+
+url_template: "https://download.savannah.nongnu.org/releases/attr/attr-{version}.tar.gz"
+options: {}
+features: {}

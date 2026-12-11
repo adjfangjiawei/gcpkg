@@ -7,5 +7,5 @@ return recipe.meta {
     license = "CC0-1.0 OR Apache-2.0",
     homepage = "https://github.com/P-H-C/phc-winner-argon2",
     description = "Umbrella meta port composing atomic libargon2 library + argon2-cli utility (zero rebuild)",
-    dependencies = { "libargon2--p-h-c" },
+    dependencies = { "argon2--p-h-c/lib" },
 }

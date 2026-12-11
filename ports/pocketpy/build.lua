@@ -7,5 +7,5 @@ return recipe.meta {
     license = "MIT",
     homepage = "https://pocketpy.dev",
     description = "Umbrella bundle for PocketPy (libpocketpy C11 library + pocketpy-cli interpreter)",
-    dependencies = { "libpocketpy--pocketpy" },
+    dependencies = { "pocketpy/lib" },
 }

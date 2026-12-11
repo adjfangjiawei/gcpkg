@@ -6,5 +6,5 @@ return recipe.meta {
     license = "MIT",
     homepage = "https://arthursonzogni.github.io/FTXUI/",
     description = "C++ functional terminal UI umbrella composing atomic ftxui-screen, ftxui-dom, and ftxui-component",
-    dependencies = { "ftxui-screen--arthursonzogni", "ftxui-dom--arthursonzogni", "ftxui-component--arthursonzogni" },
+    dependencies = { "ftxui--arthursonzogni/screen", "ftxui--arthursonzogni/dom", "ftxui--arthursonzogni/component" },
 }

@@ -8,7 +8,7 @@ return recipe.meta {
     license = "LGPL-2.1",
     homepage = "https://hyperrealm.github.io/libconfig/",
     description = "Structured configuration file parser (meta-port: libconfig-c + libconfig-cpp)",
-    dependencies = { "libconfig-c--hyperrealm", "libconfig-cpp--hyperrealm" },
+    dependencies = { "libconfig--hyperrealm/c", "libconfig--hyperrealm/cpp" },
     exports = {
         includes = {},
         libdirs = {},

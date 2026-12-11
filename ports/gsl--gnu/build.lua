@@ -7,5 +7,5 @@ return recipe.meta {
     license = "GPL-3.0-or-later",
     homepage = "https://www.gnu.org/software/gsl/",
     description = "GNU Scientific Library suite (meta umbrella over libgsl + gsl-cli)",
-    dependencies = { "libgsl--gnu" },
+    dependencies = { "gsl--gnu/lib" },
 }

@@ -6,7 +6,7 @@ features:
   utils:
     default: true
     description: Include atomic cjson-utils (JSON Pointer/Patch/Merge)
-    requires: ["cjson-utils--davegamble"]
+    requires: ["cjson--davegamble/utils"]
     conflicts: ["no-utils"]
   no-utils:
     default: false

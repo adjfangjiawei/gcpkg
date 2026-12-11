@@ -6,7 +6,7 @@ features:
   cli:
     default: true
     description: Include atomic cmark-cli command-line converter
-    requires: ["cmark-cli--commonmark"]
+    requires: ["cmark--commonmark/cli"]
     conflicts: ["no-cli"]
   no-cli:
     default: false

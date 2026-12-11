@@ -6,5 +6,5 @@ return recipe.meta {
     license = "BSL-1.0",
     homepage = "https://github.com/AngusJohnson/Clipper2",
     description = "Umbrella meta port composing atomic clipper2-core (2D) + optional clipper2-z (2.5D)",
-    dependencies = { "clipper2-core--angusjohnson" },
+    dependencies = { "clipper2--angusjohnson/core" },
 }

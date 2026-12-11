@@ -1,5 +1,0 @@
-schema: 1
-name: cargo-bin-rust-lang-cli_check
-version: 0.1.0
-dependencies:
-  cargo-bin--rust-lang: {}

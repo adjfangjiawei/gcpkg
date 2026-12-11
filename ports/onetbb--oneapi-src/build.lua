@@ -4,5 +4,5 @@ return recipe.meta {
     name = "onetbb--oneapi-src", version = "2022.0.0", license = "Apache-2.0",
     homepage = "https://oneapi-src.github.io/oneTBB/",
     description = "Modular oneTBB umbrella composing atomic tbb-core and tbb-malloc",
-    dependencies = { "tbb-core--oneapi-src", "tbb-malloc--oneapi-src" },
+    dependencies = { "onetbb--oneapi-src/core", "onetbb--oneapi-src/malloc" },
 }

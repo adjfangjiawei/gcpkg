@@ -13,7 +13,7 @@ return recipe.meson {
     homepage = "https://gitlab.freedesktop.org/libdecor/libdecor",
     description = "libdecor static Wayland decoration library on source-built Wayland ports",
     source = { url = "https://gitlab.freedesktop.org/libdecor/libdecor/-/archive/0.2.5/libdecor-0.2.5.tar.gz", sha256 = "39c109a9a7eae943ba34d18a282c447d5729f9c486c8bc05ea305e4acd341522", strip = 1 },
-    dependencies = { "meson--mesonbuild", "wayland--freedesktop", "wayland-protocols--freedesktop" },
+    dependencies = { "meson--mesonbuild", "wayland--freedesktop", "wayland--freedesktop/protocols" },
     pre_build = function(ctx)
         helpers.restrict_pkgconfig(ctx)
         local plugins = util.join(ctx.src, "src", "plugins", "meson.build")

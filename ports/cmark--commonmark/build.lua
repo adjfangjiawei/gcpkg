@@ -6,5 +6,5 @@ return recipe.meta {
     license = "BSD-2-Clause",
     homepage = "https://github.com/commonmark/cmark",
     description = "Umbrella meta port composing atomic libcmark library + optional cmark-cli (zero rebuild)",
-    dependencies = { "libcmark--commonmark" },
+    dependencies = { "cmark--commonmark/lib" },
 }

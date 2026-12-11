@@ -5,7 +5,7 @@ features:
   cli:
     default: true
     description: Include pocketpy CLI interpreter binary
-    requires: ["pocketpy-cli--pocketpy"]
+    requires: ["pocketpy/cli"]
   static:
     default: true
     description: Select static libpocketpy (default)

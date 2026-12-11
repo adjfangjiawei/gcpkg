@@ -2,8 +2,8 @@ schema: 1
 port: spirv-cross--khronosgroup
 url_template: "https://codeload.github.com/KhronosGroup/SPIRV-Cross/tar.gz/refs/tags/vulkan-sdk-{version}.0"
 features:
-  hlsl: { default: true, description: Include HLSL backend, requires: ["spirv-cross-hlsl--khronosgroup"] }
-  msl: { default: true, description: Include Metal backend, requires: ["spirv-cross-msl--khronosgroup"] }
-  cpp: { default: false, description: Include C++ backend, requires: ["spirv-cross-cpp--khronosgroup"] }
-  reflect: { default: false, description: Include JSON reflection backend, requires: ["spirv-cross-reflect--khronosgroup"] }
-  c-api: { default: false, description: Include C API library, requires: ["spirv-cross-c--khronosgroup"] }
+  hlsl: { default: true, description: Include HLSL backend, requires: ["spirv-cross--khronosgroup/hlsl"] }
+  msl: { default: true, description: Include Metal backend, requires: ["spirv-cross--khronosgroup/msl"] }
+  cpp: { default: false, description: Include C++ backend, requires: ["spirv-cross--khronosgroup/cpp"] }
+  reflect: { default: false, description: Include JSON reflection backend, requires: ["spirv-cross--khronosgroup/reflect"] }
+  c-api: { default: false, description: Include C API library, requires: ["spirv-cross--khronosgroup/c"] }

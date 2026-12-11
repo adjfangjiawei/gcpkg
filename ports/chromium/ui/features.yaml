@@ -1,11 +1,11 @@
 schema: 1
 port: chromium/ui
 features:
-  chromium-gfx-range: { default: true, description: "Include atomic chromium-gfx-range", requires: ["chromium/gfx-range"] }
-  chromium-gfx-color-space: { default: true, description: "Include atomic chromium-gfx-color-space", requires: ["chromium/gfx-color-space"] }
-  chromium-gfx-codec: { default: true, description: "Include atomic chromium-gfx-codec", requires: ["chromium/gfx-codec"] }
-  chromium-gfx-animation: { default: true, description: "Include atomic chromium-gfx-animation", requires: ["chromium/gfx-animation"] }
-  chromium-gfx-font: { default: true, description: "Include atomic chromium-gfx-font", requires: ["chromium/gfx-font"] }
+  chromium-gfx-range: { default: true, description: "Include atomic chromium-gfx-range", requires: ["chromium/ui/gfx/range"] }
+  chromium-gfx-color-space: { default: true, description: "Include atomic chromium-gfx-color-space", requires: ["chromium/ui/gfx/color-space"] }
+  chromium-gfx-codec: { default: true, description: "Include atomic chromium-gfx-codec", requires: ["chromium/ui/gfx/codec"] }
+  chromium-gfx-animation: { default: true, description: "Include atomic chromium-gfx-animation", requires: ["chromium/ui/gfx/animation"] }
+  chromium-gfx-font: { default: true, description: "Include atomic chromium-gfx-font", requires: ["chromium/ui/gfx/font"] }
   events: { default: true, description: "Include atomic chromium-ui-events", requires: ["chromium/ui/events"] }
   display: { default: true, description: "Include atomic chromium-ui-display", requires: ["chromium/ui/display"] }
   gl: { default: true, description: "Include atomic chromium-ui-gl", requires: ["chromium/ui/gl"] }

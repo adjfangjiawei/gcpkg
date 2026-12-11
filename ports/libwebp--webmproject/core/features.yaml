@@ -1,0 +1,15 @@
+schema: 1
+port: libwebp--webmproject/core
+url_template: "https://codeload.github.com/webmproject/libwebp/tar.gz/refs/tags/v{version}"
+options:
+  webp_build_cwebp: { type: bool, default: false, define: WEBP_BUILD_CWEBP, description: "Build cwebp CLI" }
+  webp_build_dwebp: { type: bool, default: false, define: WEBP_BUILD_DWEBP, description: "Build dwebp CLI" }
+  webp_build_gif2webp: { type: bool, default: false, define: WEBP_BUILD_GIF2WEBP, description: "Build gif2webp CLI" }
+  webp_build_img2webp: { type: bool, default: false, define: WEBP_BUILD_IMG2WEBP, description: "Build img2webp CLI" }
+  webp_build_vwebp: { type: bool, default: false, define: WEBP_BUILD_VWEBP, description: "Build vwebp viewer" }
+  webp_build_webpinfo: { type: bool, default: false, define: WEBP_BUILD_WEBPINFO, description: "Build webpinfo CLI" }
+  webp_build_webpmux: { type: bool, default: false, define: WEBP_BUILD_WEBPMUX, description: "Build webpmux CLI" }
+  webp_build_extras: { type: bool, default: false, define: WEBP_BUILD_EXTRAS, description: "Build extras" }
+features:
+  static: { default: true, description: Build static libwebp.a, args: ["-DBUILD_SHARED_LIBS=OFF"], conflicts: ["shared"] }
+  shared: { default: false, description: Build shared libwebp.so, args: ["-DBUILD_SHARED_LIBS=ON"], conflicts: ["static"] }

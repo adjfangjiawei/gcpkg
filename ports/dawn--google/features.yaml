@@ -1,0 +1,7 @@
+schema: 1
+port: dawn--google
+features:
+  tint: { default: true, description: "Include atomic dawn-tint", requires: ["dawn--google/tint"] }
+  wire: { default: true, description: "Include atomic dawn-wire", requires: ["dawn--google/wire"] }
+  proc: { default: false, description: "Include atomic dawn-proc", requires: ["dawn--google/proc"] }
+  native: { default: false, description: "Include atomic dawn-native", requires: ["dawn--google/native"] }

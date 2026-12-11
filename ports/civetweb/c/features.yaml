@@ -1,0 +1,30 @@
+schema: 1
+port: civetweb/c
+url_template: "https://codeload.github.com/civetweb/civetweb/tar.gz/refs/tags/{version}"
+options:
+  enable_websockets:
+    type: bool
+    default: true
+    define: CIVETWEB_ENABLE_WEBSOCKETS
+    description: "Enable WebSocket support"
+  enable_ipv6:
+    type: bool
+    default: true
+    define: CIVETWEB_ENABLE_IPV6
+    description: "Enable IPv6 support"
+  enable_ssl:
+    type: bool
+    default: false
+    define: CIVETWEB_ENABLE_SSL
+    description: "Enable TLS/SSL support"
+features:
+  static:
+    default: true
+    description: Build static libcivetweb.a (C only)
+    args: ["-DBUILD_SHARED_LIBS=OFF", "-DCIVETWEB_ENABLE_CXX=OFF", "-DCIVETWEB_BUILD_TESTING=OFF", "-DCIVETWEB_ENABLE_SERVER_EXECUTABLE=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libcivetweb.so (C only)
+    args: ["-DBUILD_SHARED_LIBS=ON", "-DCIVETWEB_ENABLE_CXX=OFF", "-DCIVETWEB_BUILD_TESTING=OFF", "-DCIVETWEB_ENABLE_SERVER_EXECUTABLE=OFF"]
+    conflicts: ["static"]

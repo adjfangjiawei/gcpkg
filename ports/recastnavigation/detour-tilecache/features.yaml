@@ -1,0 +1,21 @@
+schema: 1
+port: recastnavigation/detour-tilecache
+
+url_template: "https://codeload.github.com/recastnavigation/recastnavigation/tar.gz/refs/tags/v{version}"
+options:
+  polyref64:
+    type: bool
+    default: false
+    flag_on: "-DDT_POLYREF64=1"
+    description: "Use 64-bit Detour polygon references"
+features:
+  static:
+    default: true
+    description: Build static libDetourTileCache.a
+    args: []
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libDetourTileCache.so
+    args: []
+    conflicts: ["static"]

@@ -1,0 +1,30 @@
+schema: 1
+port: vulkan--khronosgroup/sdk
+
+options: {}
+features:
+  headers:
+    default: true
+    description: "Vulkan C/C++ headers"
+    requires: ["vulkan--khronosgroup/headers"]
+    args: []
+  volk:
+    default: true
+    description: "volk Vulkan meta-loader"
+    requires: ["volk--zeux"]
+    args: []
+  vma:
+    default: true
+    description: "Vulkan Memory Allocator"
+    requires: ["vma--gpuopen-librariesandsdks"]
+    args: []
+  spirv-cross:
+    default: true
+    description: "SPIRV-Cross shader compiler/reflector"
+    requires: ["spirv-cross--khronosgroup"]
+    args: []
+  loader:
+    default: false
+    description: "Vulkan ICD loader"
+    requires: ["vulkan--khronosgroup"]
+    args: []
