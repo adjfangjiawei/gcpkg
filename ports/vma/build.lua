@@ -12,6 +12,6 @@ return recipe.header {
         strip = 1,
     },
     dependencies = {},
-    headers = { { src = "include", dst = "include" } },
+    headers = { { src = "include/vk_mem_alloc.h" } },
     exports = { includes = { "@PREFIX@/include" }, libdirs = {}, libs = {}, binaries = {} },
 }

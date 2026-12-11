@@ -1,0 +1,5 @@
+schema: 1
+name: yyjson-parse_json
+version: 0.1.0
+dependencies:
+  yyjson: {}

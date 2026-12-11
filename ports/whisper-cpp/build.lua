@@ -16,7 +16,8 @@ return recipe.cmake {
     exports = {
         includes = { "@PREFIX@/include" },
         libdirs = { "@LIBDIR@" },
-        libs = { "whisper", "ggml" },
-        binaries = {},
+        libs = { "whisper", "ggml", "ggml-cpu", "ggml-base" },
+        link_flags = { "-lpthread", "-lm" },
+        binaries = { "@PREFIX@/bin" },
     },
 }

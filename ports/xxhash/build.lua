@@ -29,7 +29,7 @@ return {
             includes = { ctx.prefix .. "/include" },
             libdirs = { ctx.prefix .. "/lib" },
             libs = { "xxhash" },
-            binaries = {},
+            binaries = { ctx.prefix .. "/bin" },
         }
     end,
 

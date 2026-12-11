@@ -16,11 +16,17 @@ return recipe.cmake {
     },
     dependencies = {},
     cmake = {
-        defines = {},
+        defines = {
+            -- Pre-seed POSIX sysconf probes when CMake try_compile is disabled.
+            TUKLIB_CPUCORES_SYSCONF = "1",
+            TUKLIB_PHYSMEM_SYSCONF = "1",
+        },
     },
     exports = {
         includes = { "@PREFIX@/include" },
         libdirs = { "@LIBDIR@" },
         libs = { "lzma" },
+        link_flags = { "-lpthread" },
+        binaries = { "@PREFIX@/bin" },
     },
 }

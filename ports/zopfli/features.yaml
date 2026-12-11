@@ -1,33 +1,12 @@
 schema: 1
 port: zopfli
 
-url_template: "https://codeload.github.com/google/zopfli/tar.gz/refs/tags/zopfli-{version}"
-# DEFLATE encoder; CMake.
-# Feature switches for this port.
-options:
-  build_testing:
-    type: bool
-    default: false
-    define: BUILD_TESTING
-    description: "CMake define -DBUILD_TESTING"
-  zopfli_build_tools:
-    type: bool
-    default: false
-    define: ZOPFLI_BUILD_TOOLS
-    description: "CMake define -DZOPFLI_BUILD_TOOLS"
-
 features:
-  no-tests:
-    default: false
-    description: Skip the upstream test suite
-    args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    description: Aggregate static Zopfli libraries and CLI tools
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
-    args: ["-DBUILD_SHARED_LIBS=ON"]
+    description: Aggregate shared Zopfli libraries and CLI tools
     conflicts: ["static"]

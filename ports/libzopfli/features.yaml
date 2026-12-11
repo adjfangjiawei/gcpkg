@@ -1,0 +1,15 @@
+schema: 1
+port: libzopfli
+
+url_template: "https://codeload.github.com/google/zopfli/tar.gz/refs/tags/zopfli-{version}"
+features:
+  static:
+    default: true
+    description: Build static libzopfli library
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libzopfli library
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]
