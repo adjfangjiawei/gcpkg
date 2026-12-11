@@ -1,0 +1,9 @@
+schema: 1
+port: ocaml/dune
+
+options: {}
+features:
+  default:
+    default: true
+    description: Bootstrapped Dune build system
+    args: []

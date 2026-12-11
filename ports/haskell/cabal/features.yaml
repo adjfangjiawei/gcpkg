@@ -1,0 +1,9 @@
+schema: 1
+port: haskell/cabal
+
+options: {}
+features:
+  default:
+    default: true
+    description: Official cabal-install prebuilt CLI
+    args: []

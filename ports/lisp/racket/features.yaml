@@ -1,0 +1,9 @@
+schema: 1
+port: lisp/racket
+
+options: {}
+features:
+  default:
+    default: true
+    description: Racket CS build from source
+    args: []

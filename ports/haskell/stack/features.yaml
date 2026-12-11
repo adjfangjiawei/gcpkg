@@ -1,0 +1,9 @@
+schema: 1
+port: haskell/stack
+
+options: {}
+features:
+  default:
+    default: true
+    description: Official Haskell Stack prebuilt CLI
+    args: []

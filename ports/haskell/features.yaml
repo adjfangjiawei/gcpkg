@@ -1,0 +1,9 @@
+schema: 1
+port: haskell
+
+options: {}
+features:
+  default:
+    default: true
+    description: Haskell toolchain umbrella
+    args: []

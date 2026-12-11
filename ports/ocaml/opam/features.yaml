@@ -1,0 +1,9 @@
+schema: 1
+port: ocaml/opam
+
+options: {}
+features:
+  default:
+    default: true
+    description: Official opam prebuilt binary CLI
+    args: []

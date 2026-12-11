@@ -1,0 +1,9 @@
+schema: 1
+port: lapack--reference-lapack/cblas
+
+options: {}
+features:
+  default:
+    default: true
+    description: CBLAS C interface component
+    args: []

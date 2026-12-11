@@ -1,0 +1,9 @@
+schema: 1
+port: llvm/flang
+
+options: {}
+features:
+  default:
+    default: true
+    description: LLVM Flang Fortran compiler
+    args: []

@@ -1,0 +1,9 @@
+schema: 1
+port: ocaml/compiler
+
+options: {}
+features:
+  default:
+    default: true
+    description: OCaml 5.x native compiler build
+    args: []

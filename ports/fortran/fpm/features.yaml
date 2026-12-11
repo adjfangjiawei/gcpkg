@@ -1,0 +1,9 @@
+schema: 1
+port: fortran/fpm
+
+options: {}
+features:
+  default:
+    default: true
+    description: Official fpm prebuilt Linux CLI
+    args: []

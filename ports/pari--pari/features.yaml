@@ -1,0 +1,9 @@
+schema: 1
+port: pari--pari
+
+options: {}
+features:
+  default:
+    default: true
+    description: PARI/GP static library and gp calculator
+    args: []

@@ -1,0 +1,9 @@
+schema: 1
+port: haskell/build-rules
+
+options: {}
+features:
+  default:
+    default: true
+    description: Cabal build-system plugin rules
+    args: []

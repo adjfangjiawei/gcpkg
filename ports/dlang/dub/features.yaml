@@ -1,0 +1,9 @@
+schema: 1
+port: dlang/dub
+
+options: {}
+features:
+  default:
+    default: true
+    description: DUB package manager via LDC2 toolchain
+    args: []

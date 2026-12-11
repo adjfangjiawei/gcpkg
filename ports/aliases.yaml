@@ -54,6 +54,8 @@ aliases:
   argparse: argparse--p-ranav
   args: args--taywee
   armadillo: armadillo--conradsnicta
+  arpack: arpack-ng--opencollab
+  arpack-ng: arpack-ng--opencollab
   asio: asio--chriskohlhoff
   attr-cli: libattr--savannah/cli
   attr-cli--savannah: libattr--savannah/cli
@@ -73,6 +75,7 @@ aliases:
   bison: bison--gnu
   bitsery: bitsery--fraillt
   blake3: blake3--blake3-team
+  blas: lapack--reference-lapack/blas
   boehm-gc: bdwgc--ivmai/gc
   boost: boost--boostorg
   boost-algorithm: boost--boostorg/algorithm
@@ -163,6 +166,8 @@ aliases:
   bzip3: bzip3--kspalaiologos
   c-blosc: c-blosc--blosc
   c-blosc2: c-blosc2--blosc
+  cabal: haskell/cabal
+  cabal-install: haskell/cabal
   caddy: caddy--caddyserver
   cairo: cairo--freedesktop
   cann: cann--huawei
@@ -179,9 +184,11 @@ aliases:
   catch2-main: catch2--catchorg/main
   catch2-main--catchorg: catch2--catchorg/main
   cbindgen: cbindgen--mozilla
+  cblas: lapack--reference-lapack/cblas
   cereal: cereal--uscilab
   cgltf: cgltf--jkuhlmann
   check: check--libcheck
+  cholmod: suitesparse--drtimothyaldendavis
   chromium-base: chromium/base
   chromium-base-containers: chromium/base/containers
   chromium-base-debug: chromium/base/debug
@@ -521,7 +528,9 @@ aliases:
   draco-tools--google: draco--google/tools
   dragonbox: dragonbox--jk-jeon
   drbox: drbox--liulei01
+  dub: dlang/dub
   duktape: duktape--svaarala
+  dune: ocaml/dune
   dust: dust--bootandy
   e2fsprogs: e2fsprogs--tytso
   earcut-hpp: earcut-hpp--mapbox
@@ -559,6 +568,7 @@ aliases:
   filelocator: filelocator--mythicsoft
   fizz: fizz--facebookincubator
   flac: flac--xiph
+  flang: llvm/flang
   flatbuffers: flatbuffers--google
   flatc: flatbuffers--google/flatc
   flatc--google: flatbuffers--google/flatc
@@ -570,6 +580,7 @@ aliases:
   folly: folly--facebook
   fontconfig: fontconfig--freedesktop
   fontutil: fontutil--xorg
+  fpm: fortran/fpm
   frozen: frozen--serge-sans-paille
   ftest: ftest--nemtrif
   ftpclient-cpp: ftpclient-cpp--embeddedmz
@@ -588,6 +599,7 @@ aliases:
   gfortran: gcc--gnu/gfortran
   ggml: ggml--ggml-org
   gh: gh--cli
+  ghc: haskell/ghc
   giac: giac--geogebra
   giflib-tools: giflib/tools
   giflib-tools--giflib: giflib/tools
@@ -601,6 +613,7 @@ aliases:
   glm: glm--g-truc
   glog: glog--google
   glow: glow--charmbracelet
+  glpk: glpk--gnu
   gmake: gmake--gnu
   gmock: googletest--google/gmock
   gmock--google: googletest--google/gmock
@@ -628,9 +641,11 @@ aliases:
   gtest-core--google: googletest--google/gtest/core
   gtest-main: googletest--google/gtest/main
   gtest-main--google: googletest--google/gtest/main
+  guile: lisp/guile
   gum: gum--charmbracelet
   hana: boost--boostorg/hana
   hana--boostorg: boost--boostorg/hana
+  haskell-stack: haskell/stack
   heatshrink: heatshrink--atomicobject
   heavydb: heavydb--heavyai
   helm: k8s/helm
@@ -702,11 +717,15 @@ aliases:
   kubectl: k8s/kubectl
   kubernetes: k8s
   lac: lac--baidu
+  lapack: lapack--reference-lapack
+  lapacke: lapack--reference-lapack/lapacke
   lazygit: lazygit--jesseduffield
   lbfgsb-gpu: lbfgsb-gpu--raymondyfei
   lcms2: lcms2--mm2
   lcms2-tools: lcms2--mm2/tools
   lcms2-tools--mm2: lcms2--mm2/tools
+  ldc: dlang/ldc
+  ldc2: dlang/ldc
   leptonica: leptonica--danbloomberg
   leveldb: leveldb--google
   lexer-parser-suite: suites/lexer-parser
@@ -958,6 +977,7 @@ aliases:
   lzfse-cli--lzfse: lzfse/cli
   lzo: lzo--oberhumer
   m4: m4--gnu
+  m4ri: m4ri--malb
   maddy: maddy--progsource
   magic-enum: magic-enum--neargye
   mariadb-connector-c: mariadb-connector-c--mariadb-corporation
@@ -1061,6 +1081,7 @@ aliases:
   onetbb: onetbb--oneapi-src
   oniguruma: oniguruma--kkos
   onnx: onnx--onnx
+  opam: ocaml/opam
   openal: openal--kcat
   openblas: openblas--openmathlib
   opencl: opencl--khronosgroup
@@ -1101,6 +1122,8 @@ aliases:
   p7zip: 7zip--ip7zip
   paho-mqtt-c: paho-mqtt-c--eclipse-paho
   parallel-hashmap: parallel-hashmap--greg7mdp
+  pari: pari--pari
+  pari-gp: pari--pari
   parson: parson--kgabis
   patch: patch--gnu
   patchelf: patchelf--nixos
@@ -1250,6 +1273,7 @@ aliases:
   quickjs-cli: quickjs--bellard/cli
   quill: quill--odygrd
   qv2ray: qv2ray--qv2ray
+  racket: lisp/racket
   range-v3: range-v3--ericniebler
   ranges-gpu: ranges-gpu--pdziepak
   rapidjson: rapidjson--tencent
@@ -1286,6 +1310,8 @@ aliases:
   ryu: ryu--dtolnay
   sage: sagemath--sagemath
   sagemath: sagemath--sagemath
+  sbcl: lisp/sbcl
+  scalapack: scalapack--netlib
   sccache: sccache--mozilla
   scnlib: scnlib--eliaskosunen
   scripting-suite: suites/scripting
@@ -1389,6 +1415,8 @@ aliases:
   stb-truetype: stb--nothings/truetype
   stb-vorbis: stb--nothings/vorbis
   stellarium: stellarium--stellarium
+  suitesparse: suitesparse--drtimothyaldendavis
+  superlu: superlu--xiaoyeli
   tabulate: tabulate--p-ranav
   taplo: taplo--tamasfe
   tar: tar--gnu
@@ -1419,6 +1447,7 @@ aliases:
   ucx: ucx--openucx
   udisks2: udisks2--storaged-project
   ue5: unreal-engine--epicgames
+  umfpack: suitesparse--drtimothyaldendavis
   unity: unity--throwtheswitch
   unity-test: unity--throwtheswitch
   unity-test--throwtheswitch: unity--throwtheswitch

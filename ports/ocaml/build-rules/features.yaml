@@ -1,0 +1,9 @@
+schema: 1
+port: ocaml/build-rules
+
+options: {}
+features:
+  default:
+    default: true
+    description: OCaml Dune build-system plugin rules
+    args: []

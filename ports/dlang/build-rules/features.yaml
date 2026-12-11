@@ -1,0 +1,9 @@
+schema: 1
+port: dlang/build-rules
+
+options: {}
+features:
+  default:
+    default: true
+    description: D Language DUB build-system plugin rules
+    args: []

@@ -1,0 +1,9 @@
+schema: 1
+port: lisp/sbcl
+
+options: {}
+features:
+  default:
+    default: true
+    description: Official SBCL prebuilt Linux distribution
+    args: []

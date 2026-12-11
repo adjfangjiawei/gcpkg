@@ -1,0 +1,9 @@
+schema: 1
+port: haskell/ghc
+
+options: {}
+features:
+  default:
+    default: true
+    description: Official GHC prebuilt Linux binary distribution
+    args: []

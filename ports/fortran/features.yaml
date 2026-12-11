@@ -1,0 +1,9 @@
+schema: 1
+port: fortran
+
+options: {}
+features:
+  default:
+    default: true
+    description: Fortran toolchain umbrella
+    args: []

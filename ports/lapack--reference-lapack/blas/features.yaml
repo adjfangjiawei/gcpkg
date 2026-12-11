@@ -1,0 +1,9 @@
+schema: 1
+port: lapack--reference-lapack/blas
+
+options: {}
+features:
+  default:
+    default: true
+    description: Reference BLAS component
+    args: []

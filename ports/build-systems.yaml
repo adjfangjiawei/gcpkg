@@ -50,3 +50,28 @@ build_systems:
     rule: python
     priority: 80
     markers: ["pyproject.toml", "setup.py"]
+  cabal:
+    port: haskell/build-rules
+    rule: cabal
+    priority: 90
+    markers: ["cabal.project"]
+  dune:
+    port: ocaml/build-rules
+    rule: dune
+    priority: 100
+    markers: ["dune-project"]
+  dub:
+    port: dlang/build-rules
+    rule: dub
+    priority: 110
+    markers: ["dub.json", "dub.sdl"]
+  fpm:
+    port: fortran/build-rules
+    rule: fpm
+    priority: 120
+    markers: ["fpm.toml"]
+  asdf:
+    port: lisp/build-rules
+    rule: asdf
+    priority: 130
+    markers: ["asd"]

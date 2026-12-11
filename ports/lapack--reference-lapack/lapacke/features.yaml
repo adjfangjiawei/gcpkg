@@ -1,0 +1,9 @@
+schema: 1
+port: lapack--reference-lapack/lapacke
+
+options: {}
+features:
+  default:
+    default: true
+    description: LAPACKE C interface component
+    args: []

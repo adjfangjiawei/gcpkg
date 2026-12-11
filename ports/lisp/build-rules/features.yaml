@@ -1,0 +1,9 @@
+schema: 1
+port: lisp/build-rules
+
+options: {}
+features:
+  default:
+    default: true
+    description: Common Lisp ASDF build-system plugin rules
+    args: []

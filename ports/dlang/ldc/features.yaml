@@ -1,0 +1,9 @@
+schema: 1
+port: dlang/ldc
+
+options: {}
+features:
+  default:
+    default: true
+    description: Official LDC2 LLVM-based D compiler release
+    args: []
