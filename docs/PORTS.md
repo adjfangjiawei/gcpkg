@@ -63,33 +63,10 @@ gcpkg install zlib@1.2.13 --ports ./ports
 gcpkg versions zlib --ports ./ports
 ```
 
-## 外部 SDK 与系统组件
+## 外部 SDK 与统一源码/二进制工具链
 
-少数库需要登录或专有 SDK。`gcpkg externals` 列出这些 port 和对应环境变量；在本机设置变量后再安装即可。`llvm` 也是外部 SDK port：它接入官方二进制 LLVM/Clang，不从源码编译；Linux/WSL 可用 `gcpkg llvm install 23`（内部调用 `wget https://apt.llvm.org/llvm.sh`），再用 `gcpkg llvm use DIR` 选择安装目录。系统 `-dev` 组件通过 `pkgconfig` backend 接入，不走源码下载。
-
-## R20：源码构建的多媒体 / 图形 / 系统库
-
-| port | 版本 | 形态 | 说明 |
-| --- | --- | --- | --- |
-| `qt` | 6.12.0 | CMake 静态库 | qtbase QtCore；第三方库全部使用上游内置源码 |
-| `opencv` | 5.1.0 | CMake 静态库 | core/imgproc/imgcodecs；内置源码编译图像编解码 |
-| `ffmpeg` | 9.0.2 | Makefile 静态库 | 内置全量 codecs + x264/x265/LAME/libass 源码 port |
-| `sdl3` | 3.4.20 | CMake 静态库 | Wayland/ALSA/udev/DBus 源码 port；关闭 X11/EGL/Vulkan 等 |
-| `glib` | 2.90.1 | Meson 静态库 | 保留现有 port 并原地升级，依赖 libffi/zlib/pcre2 与源码 Meson |
-| `dlib` | 20.0.1 | CMake 静态库 | JPEG/PNG/zlib 源码 port；关闭 GUI/CUDA/BLAS |
-| `opencl-headers` | 2026.05.29 | 头文件库 | Khronos OpenCL Headers，供 `opencl` 使用 |
-| `opencl` | 2026.05.29 | CMake 静态库 | Khronos OpenCL ICD Loader |
-| `openal` | 1.25.2 | CMake 静态库 | OpenAL Soft；SDL3/ALSA 后端使用源码 port |
-| `openvr` | 2.15.6 | CMake 静态库 | ValveSoftware/openvr；`opengr` 为打错，未实现 OpenGR |
-| `meson` | 1.12.1 | 工具 port | 源码 Meson 1.12.1；所有 Meson port 通过它构建，不调用系统 meson |
-| `x264` | snapshot-0480cb05 | Makefile 静态库 | FFmpeg 的源码 H.264 编码依赖 |
-| `x265` | 3.4 | CMake 静态库 | FFmpeg 的源码 HEVC 编码依赖 |
-| `lame` | 3.100 | Autotools 静态库 | FFmpeg 的源码 MP3 编码依赖 |
-| `libass` | 0.17.5 | Meson 静态库 | FFmpeg 的源码字幕渲染依赖 |
-| `libdecor` | 0.2.5 | Meson 静态库 | Wayland 装饰库，依赖源码 wayland ports |
-| `eudev` | 3.3.0 | Autotools 静态库 | libudev 源码 port，可选系统特性关闭 |
-
-本批所有编译型 port 都在 `share/doc/<port>` 安装许可证；系统级依赖由 gcpkg port 源码构建，Meson 1.12.1 也由源码工具 port 提供，不调用 apt、系统 meson 或 `pkgconfig` backend 的系统 `-dev` 包。
+- **专有/登录受限 SDK**（如 `nvidia`、`cann`、`dahuaplayer`）：运行 `gcpkg externals` 查看各 SDK 所需环境变量，在宿主机配置后安装；这类端口自动标记 `scope = "system"`，跨机迁移时需重新配置宿主机环境。
+- **统一源码/二进制工具链端口**（如 `llvm`、`rust`、`tar`、`cmake`）：单个 port 通过 `features.yaml` 同时支持二进制/宿主机模式与纯源码构建模式，多个版本与模式可在同一 Store 中以不同变体 key 共存，并通过 `default_provider` 或显式版本指定供下游依赖。
 
 ## 完整目录
 

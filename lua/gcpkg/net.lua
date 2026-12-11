@@ -124,6 +124,12 @@ function M.download(url, dest, expected, opts)
     local useBuiltinHttp = (curlSrc == "host") and caps.http and gcpkg.sys.builtin_download
                            and not os.getenv("GCPKG_USE_EXTERNAL_CURL")
     if useBuiltinHttp then
+        local exePath = gcpkg.exe or "gcpkg"
+        if opts.log then
+            fs.append(opts.log, string.format(
+                "[gcpkg:tool] download source=builtin:libcurl path=%s url=%s dest=%s\n",
+                exePath, require("gcpkg.exec").redact(url), dest))
+        end
         local proxyUrl = env.HTTPS_PROXY or env.https_proxy or env.HTTP_PROXY or env.http_proxy or env.ALL_PROXY or ""
         local noProxy = env.NO_PROXY or env.no_proxy or ""
         local ok, detail = gcpkg.sys.builtin_download(url, dest, {
@@ -136,6 +142,10 @@ function M.download(url, dest, expected, opts)
             error("builtin download failed (" .. tostring(detail) .. "): " .. url)
         end
     else
+        if opts.log then
+            fs.append(opts.log, string.format(
+                "[gcpkg:tool] download source=%s path=%s\n", curlSrc, curlBin))
+        end
         local cmd = { curlBin }
         if env.GCPKG_CURL_CONFIG then
             cmd[#cmd + 1] = "-q"
@@ -244,6 +254,11 @@ function M.extract(archive, dest, strip, opts)
     local builtinDone = false
     if storeToolSrc == "host" and caps.archive and gcpkg.sys.builtin_extract and not os.getenv("GCPKG_USE_EXTERNAL_TAR") then
         local stripCount = strip == nil and 1 or tonumber(strip) or 0
+        if opts.log then
+            fs.append(opts.log, string.format(
+                "[gcpkg:tool] extract source=builtin:libarchive path=%s archive=%s dest=%s strip=%d\n",
+                gcpkg.exe or "gcpkg", archive, dest, stripCount))
+        end
         local ok, countOrErr = gcpkg.sys.builtin_extract(archive, dest, stripCount, opts.extract_paths)
         if ok then
             builtinDone = true
@@ -254,6 +269,10 @@ function M.extract(archive, dest, strip, opts)
     if builtinDone then
         -- Extracted purely in-process via minimal builtin libarchive during bootstrap.
     elseif isZip then
+        if opts.log then
+            fs.append(opts.log, string.format(
+                "[gcpkg:tool] extract source=%s path=%s format=zip\n", storeToolSrc, storeToolBin))
+        end
         local unzipBin = storeToolBin
         local stripCount = strip == nil and 1 or tonumber(strip) or 0
         if stripCount > 0 then
@@ -284,6 +303,10 @@ function M.extract(archive, dest, strip, opts)
         -- metadata-heavy mounts those extra syscalls dominate the wall time.
         -- Source builds only need the bytes, so skip all of that metadata.
         local tarBin = storeToolBin
+        if opts.log then
+            fs.append(opts.log, string.format(
+                "[gcpkg:tool] extract source=%s path=%s format=tar\n", storeToolSrc, tarBin))
+        end
         local tarArgs = {
             tarBin, "-xf", archive, "-C", dest,
             "--strip-components=" .. tostring(strip or 1),

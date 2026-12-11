@@ -1,149 +1,140 @@
 # gcpkg
 
-gcpkg 是一个**元包管理器**：上层维护项目、工作区、依赖与编译数据库，下层把 CMake、Meson、GN、Autotools、Makefile、Python、Cargo、Conan 等构建方式接入同一个 store。每个库由 `build.lua` 描述构建过程，由 `features.yaml` 描述特性与版本；上游源码无需修改。
+`gcpkg` 是一个面向 C/C++ 与多语言生态的**原子化元包管理器**：上层统一管理项目、工作区、多版本依赖、Store 迁移与 IDE 编译数据库，下层将 CMake、Meson、GN、Autotools、Makefile、Python、Cargo、Go、Zig、npm、Conan 以及各平台 OS 包管理器接入同一个确定性 Store。
 
-当前注册表提供 **367 个 port**，覆盖网络、加密、压缩、媒体、Linux 系统栈、工具链、图形、数据结构和常用 C/C++ 库；同时支持**零样板内联包 / `github:` / `git:` / `url:` / `local:` 后端**（自动探测构建系统并导出产物），无需预先编写 port 即可接入任意上游库。每个包的构建选项（静态/动态、构建类型、CMake defines、Meson options、configure/build 参数、环境变量、依赖与任意版本）均可在项目的 `gcpkg.yaml` 或命令行 `-o` 中直接覆盖，不同选项组合在 store 中以独立变体 key 共存，互不冲突。构建结果会合并为 `compile_commands.json`，配合 `.clangd` 可以从项目代码直接跳转到依赖源码。
+## 核心特性
 
-## 安装
+- **极致原子化注册表（1,290+ ports）**：大型仓库按子库与 CLI 拆分为可独立复用的原子 port，并由零重编译伞包（`recipe.meta`）聚合；小模块与大包可同时安装、零重复编译、零文件冲突。
+- **多版本与源码/二进制共存**：同一库的多个版本、源码编译模式与二进制模式（如 `llvm`、`rust`、`tar`、`cmake` 等）以独立变体 key 在同一 Store 中共存，支持默认 provider 设定与显式版本依赖。
+- **声明式选项与零硬编码**：所有上游编译开关通过 `features.yaml` 声明，项目 `gcpkg.yaml` 或命令行 `-o` 可随时覆盖，不同选项组合自动隔离缓存。
+- **纯净最小自举**：`gcpkg` 二进制本体仅内置最小自举三件套（`libarchive` 解压、`libcurl` 下载、OpenSSL `EVP_sha256` 校验）；下载、解压与构建工具优先使用 Store 内 `gcpkg` 管理的工具 port，最大限度减少对宿主机工具的依赖。
+- **明确的作用域与跨机迁移**：每个已安装包在 manifest 中明确记录 `scope`（`store` 或 `system`）与重定位策略（`copy` / `rewrite-prefix` / `patchelf` / `reinstall`），提供 `gcpkg migrate-info` 与 `gcpkg relocate` 一键迁移。
+- **跨平台生态接入**：支持 Linux（`apt`/`dnf`/`pacman`/`apk`/`zypper`/`nix`）、macOS（`brew`/`macports`）、Windows（`winget`/`scoop`/`choco`）、FreeBSD（`pkg`），以及零样板 `github:`/`git:`/`url:`/`local:`/`pkgconfig:`/`vcpkg:` 后端。
+- **统一编译数据库**：自动合并拦截层、CMake/Meson/GN/Ninja 原生 compdb 与依赖 manifest compdb，生成项目根 `compile_commands.json`，配合 clangd 实现跨依赖源码精准跳转。
 
-在 Debian / Ubuntu 上，仓库根目录的安装脚本会准备编译 gcpkg 与常见 port 所需的工具：
+---
+
+## 最小系统依赖与编译安装
+
+### 运行预编译二进制
+- 操作系统基础 C/C++ 运行库与 POSIX Shell（`/bin/sh` + 基本文件命令）。
+- 构建应用级 C/C++ 库时，仅需宿主机 C 运行库/系统头文件与 C/C++ 编译器（推荐 Clang，也可通过 `llvm` port 获取）；**无需宿主机预装 `tar`、`unzip`、`curl`、`sha256sum`、`cmake`、`ninja`、`meson`、`pkgconf` 等工具**，全部可由 `gcpkg` 自举并在 Store 内管理。完整边界见 [docs/BOOTSTRAP_AND_MIGRATION.md](docs/BOOTSTRAP_AND_MIGRATION.md)。
+
+### 从源码编译 `gcpkg`
+
+所需依赖：C++20 编译器、CMake >= 3.28、Ninja/Make、`pkg-config`、`lua5.4`、`yaml-cpp`，以及内置自举三件套 `libarchive`、`libcurl`、`libcrypto`（OpenSSL）。
 
 ```bash
+# Debian / Ubuntu 可直接运行辅助脚本准备编译依赖
 bash ./setup-gcpkg-toolchain.sh
-cmake -S . -B build
+
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
 ./build/bin/gcpkg doctor
 ```
 
-脚本使用 `sudo apt-get`，只从仓库自身位置推导路径。其他发行版可按脚本里的包清单安装等价组件；gcpkg 本体需要 CMake、C++20 编译器、Lua 5.4、yaml-cpp、libcurl 与 pkg-config。
+---
 
-## 设置一次全局 store
+## 配置全局 Store
 
-store 保存下载的源码、prefix、manifest、编译数据库与构建日志。首次使用时设置一个用户级目录，之后命令不再需要长 `--store` 参数：
+Store 保存下载缓存、源码树、构建目录、安装 prefix、manifest、编译数据库与构建日志。建议显式配置一个专用目录：
 
 ```bash
-./build/bin/gcpkg store set ~/.cache/gcpkg-store
+./build/bin/gcpkg store set /path/to/gcpkgstore
 ./build/bin/gcpkg store show
 ./build/bin/gcpkg doctor
 ```
 
-优先级从高到低为 `--store`、`GCPKG_STORE`、`GCPKG_HOME`、用户级 `config.yaml`、默认 `~/.gcpkg`。配置位置是 `$GCPKG_CONFIG`，或 `$XDG_CONFIG_HOME/gcpkg/config.yaml`，或 `~/.config/gcpkg/config.yaml`。清除配置用 `gcpkg store unset`。详见 [docs/CONFIGURATION.md](docs/CONFIGURATION.md)。
+Store 路径优先级（由高到低）：`--store` > `GCPKG_STORE` > `GCPKG_HOME` > 用户级 `config.yaml` > 默认 `~/.gcpkg`。详见 [docs/CONFIGURATION.md](docs/CONFIGURATION.md)。
 
-## 常用命令
+---
+
+## 常用命令参考
 
 ```bash
-# 查看、检查与安装
-./build/bin/gcpkg ports --ports ./ports
-./build/bin/gcpkg search compression --ports ./ports
-./build/bin/gcpkg info opencv --ports ./ports
-./build/bin/gcpkg versions fmt --ports ./ports
-./build/bin/gcpkg graph curl --ports ./ports
-./build/bin/gcpkg check --ports ./ports
-./build/bin/gcpkg install curl --ports ./ports -j 4
-./build/bin/gcpkg install zlib@1.2.13 --ports ./ports
-./build/bin/gcpkg install fmt@10.2.1 -o fmt:shared=true --ports ./ports
-./build/bin/gcpkg features openssl --ports ./ports
+# 注册表查询、校验与安装
+gcpkg ports --ports ./ports
+gcpkg search compression --ports ./ports
+gcpkg info libqhull --ports ./ports
+gcpkg versions fmt --ports ./ports
+gcpkg graph poco-json --ports ./ports
+gcpkg check --ports ./ports
+gcpkg install poco-json --ports ./ports -j 8
+gcpkg install zlib@1.2.13 --ports ./ports
+gcpkg install fmt@10.2.1 -o fmt:shared=true --ports ./ports
+gcpkg features openssl --ports ./ports
 
 # 项目工作流
-./build/bin/gcpkg new apps/demo --name=demo
-./build/bin/gcpkg add zlib@1.2.13 fmt@10.2.1 -C apps/demo
-./build/bin/gcpkg add github:ocornut/imgui@v1.91.5 -C apps/demo
-./build/bin/gcpkg set opencv:shared=true opencv:defines.BUILD_LIST=core,imgproc,dnn -C apps/demo
-./build/bin/gcpkg add --local mylib -C apps/demo
-./build/bin/gcpkg install -C apps/demo
-./build/bin/gcpkg build apps/demo --ports ./ports
-./build/bin/gcpkg compdb apps/demo
-./build/bin/gcpkg list -C apps/demo
+gcpkg new apps/demo --name=demo
+gcpkg add zlib@1.2.13 fmt@10.2.1 -C apps/demo
+gcpkg add github:ocornut/imgui@v1.91.5 -C apps/demo
+gcpkg set opencv:shared=true -C apps/demo
+gcpkg add --local mylib -C apps/demo
+gcpkg install -C apps/demo
+gcpkg build apps/demo --ports ./ports
+gcpkg compdb apps/demo
+gcpkg list -C apps/demo
 
-# 工作区与依赖注入
-./build/bin/gcpkg workspace new ws --name=my-workspace
-./build/bin/gcpkg workspace add -C ws --name=app --url=https://example.com/app.git \
-    --system=conan,cmake
-./build/bin/gcpkg workspace sync -C ws
-./build/bin/gcpkg workspace build -C ws --ports ./ports
-./build/bin/gcpkg inject apps/demo --install --system=cmake
+# 多仓库工作区与依赖注入
+gcpkg workspace new ws --name=my-workspace
+gcpkg workspace add -C ws --name=app --url=https://example.com/app.git --system=conan,cmake
+gcpkg workspace sync -C ws
+gcpkg workspace build -C ws --ports ./ports
+gcpkg inject apps/demo --install --system=cmake
 
-# 网络与诊断
-./build/bin/gcpkg proxy http://proxy.example:3128 -g
-./build/bin/gcpkg proxy --check
-./build/bin/gcpkg proxy --unset -g
-./build/bin/gcpkg install curl --no-proxy
-./build/bin/gcpkg backends
-./build/bin/gcpkg externals
+# Store 作用域审计与跨机迁移
+gcpkg migrate-info
+gcpkg migrate-info tar
+gcpkg relocate /old/store /new/store --dry-run
+gcpkg relocate /old/store /new/store
 
-# 编译器、LLVM 与交叉编译
-./build/bin/gcpkg toolchain
-./build/bin/gcpkg llvm show
-./build/bin/gcpkg llvm install 23 --dry-run
-./build/bin/gcpkg llvm use /usr/lib/llvm-23
-./build/bin/gcpkg build apps/demo --target=aarch64-linux-gnu --sysroot=/srv/sysroot
+# 代理、后端与外部 SDK
+gcpkg proxy http://proxy.example:3128 -g
+gcpkg proxy --check
+gcpkg proxy --unset -g
+gcpkg install curl --no-proxy
+gcpkg backends
+gcpkg externals
+
+# 工具链、LLVM 与交叉编译
+gcpkg toolchain
+gcpkg llvm show
+gcpkg llvm use /usr/lib/llvm-23
+gcpkg build apps/demo --target=aarch64-linux-gnu --sysroot=/srv/sysroot
 ```
 
-`gcpkg proxy` 保存的代理会通过私有 curl 配置（`-q -K` / `CURL_HOME`）和 Git `GIT_CONFIG_*` 显式下发给下载、克隆与构建钩子，不会被 `~/.curlrc`、`NO_PROXY=*` 或 `~/.gitconfig` 静默绕开；详见 [docs/PROXY.md](docs/PROXY.md)。CMake 4 对旧版上游库的策略兼容也由引擎统一处理，详见 [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)。
+`--ports` 支持 `DIR[:DIR...]` 多根目录；项目私有 port 置于 `<project>/gcpkg-ports/`，用户级 port 置于 `$GCPKG_HOME/ports/`。
 
-`--ports` 可以写 `DIR[:DIR...]`，项目私有 port 放在 `<project>/gcpkg-ports/`，用户级 port 放在 `$GCPKG_HOME/ports/`。
+---
 
 ## 文档导航
 
 | 文档 | 内容 |
 | --- | --- |
-| [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | store、port 搜索路径、代理、环境变量与优先级 |
-| [docs/TOOLCHAIN.md](docs/TOOLCHAIN.md) | clang 默认、版本化探查、LLVM port、交叉编译与配置优先级 |
-| [docs/PORTS.md](docs/PORTS.md) | 全部 port、常用库、特性、版本与外部 SDK |
-| [docs/EXTENDING.md](docs/EXTENDING.md) | 编写 `build.lua` / `features.yaml`，使用声明式 recipe |
-| [docs/PROJECTS.md](docs/PROJECTS.md) | 项目创建、依赖、作用域、版本锁定 |
-| [docs/MANAGED_WORKSPACES.md](docs/MANAGED_WORKSPACES.md) | 多仓库工作区、Git 同步、拓扑构建 |
-| [docs/DEPENDENCY_INJECTION.md](docs/DEPENDENCY_INJECTION.md) | toolchain、env、native file、GN、Makefile 与 JSON 清单 |
-| [docs/CONAN.md](docs/CONAN.md) | 把 Conan 作为项目内层包管理器接入 |
-| [docs/BUILD_SYSTEMS.md](docs/BUILD_SYSTEMS.md) | 支持的构建系统与编译数据库来源 |
-| [docs/PROXY.md](docs/PROXY.md) | 代理配置、凭据脱敏与绕过列表 |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 引擎、store 与编译数据库的工作原理 |
-| [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | `doctor`、诊断与常见问题 |
+| [docs/BOOTSTRAP_AND_MIGRATION.md](docs/BOOTSTRAP_AND_MIGRATION.md) | 最小宿主机自举依赖、工具解析优先级、日志溯源、`store`/`system` 作用域、跨机重定位与跨平台系统包后端 |
+| [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | Store、port 搜索路径、代理、环境变量与配置优先级 |
+| [docs/TOOLCHAIN.md](docs/TOOLCHAIN.md) | Clang 默认策略、LLVM 统一 port、交叉编译与编译器标志优先级 |
+| [docs/PORTS.md](docs/PORTS.md) | Port 目录、特性、版本覆盖与外部 SDK 说明 |
+| [docs/EXTENDING.md](docs/EXTENDING.md) | 编写原子 `build.lua` / `features.yaml`、`gcpkg.atomic` 公共能力与声明式 recipe |
+| [docs/PROJECTS.md](docs/PROJECTS.md) | 项目创建、依赖声明、变体覆盖、作用域与锁文件 |
+| [docs/MANAGED_WORKSPACES.md](docs/MANAGED_WORKSPACES.md) | 多仓库工作区、Git 同步与拓扑构建 |
+| [docs/DEPENDENCY_INJECTION.md](docs/DEPENDENCY_INJECTION.md) | CMake toolchain/cache、Meson native、GN、Makefile、env 与 JSON 注入 |
+| [docs/CONAN.md](docs/CONAN.md) | 将 Conan 作为项目内层包管理器接入 |
+| [docs/BUILD_SYSTEMS.md](docs/BUILD_SYSTEMS.md) | 支持的构建系统与编译数据库采集机制 |
+| [docs/PROXY.md](docs/PROXY.md) | 代理配置、凭据自动脱敏与绕过规则 |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | C++ 最小自举运行时、Lua 引擎模块、Store 布局与 compdb 合并原理 |
+| [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | `doctor` 诊断、构建日志排查与常见问题 |
 
-## 编译数据库
-
-`gcpkg build` 会把以下来源合并到项目根目录的 `compile_commands.json`：
-
-1. 编译拦截层采集的命令；
-2. CMake、Meson、GN、Ninja 等原生编译数据库；
-3. 每个已安装 port 的 manifest compdb；
-4. 托管工作区中先前仓库的编译数据库。
-
-源码目录保留在 store 中，路径稳定，clangd 可以在项目与依赖之间双向跳转。只重建数据库时运行 `gcpkg compdb <project>`。
+---
 
 ## 仓库结构
 
 ```text
-setup-gcpkg-toolchain.sh  主机工具安装脚本
-lua/gcpkg/                Lua 引擎、recipe、adapter、CLI
-ports/<name>/             每个库两个文件：build.lua + features.yaml
-examples/                 可直接构建的项目示例
-tests/                    本地自检脚本与离线 fixture
-tools/                    port 清单与生成脚本
-docs/                     使用文档
+Source/Core/              极简 C++ 运行时（Lua 5.4、YAML、进程执行、内置自举解压/下载/SHA-256）
+Source/Intercept/         编译器调用拦截器（采集 compile_commands）
+lua/gcpkg/                Lua 引擎、atomic 公共库、relocate、tools、syspkg、recipe、build adapters、CLI
+ports/<name>/             原子与伞包 port 定义（build.lua + features.yaml + examples/）
+examples/                 可直接构建的完整示例项目
+tests/                    回归自检脚本与离线测试套件
+docs/                     用户文档
 ```
-
-`build/`、store 与缓存不属于版本库内容。仓库不会写入本机专用绝对路径；示例统一使用相对路径、`~`、`$HOME`、`$XDG_CONFIG_HOME` 或 `mktemp -d`。
-
-
-## R20：源码构建的多媒体 / 图形 / 系统库
-
-本批新增 `qt`、`opencv`、`ffmpeg`、`sdl3`、`dlib`、`opencl`、`openal`、`openvr`，并把已有 `glib` 原地升级到 2.90.1。`opengr` 已按用户纠正实现为 `ValveSoftware/openvr`；未实现 STORM-IRIT/OpenGR。
-
-| 用户库 | 版本 | 实现要点 |
-| --- | --- | --- |
-| `qt` | 6.12.0 | qtbase 静态 QtCore；`-force-bundled-libs`，GUI/Widgets/DBus/OpenGL/X11/系统库全关 |
-| `opencv` | 5.1.0 | `BUILD_LIST=core,imgproc,imgcodecs`，OpenCV 内置第三方源码编译，外部 `WITH_*` 全关 |
-| `ffmpeg` | 9.0.2 | `--disable-autodetect`，启用源码 port 的 x264/x265/LAME/libass/zlib |
-| `sdl3` | 3.4.20 | 静态 SDL3；Wayland/ALSA/udev/DBus 走源码 port，X11/EGL/Vulkan/PipeWire 等系统 SDK 关闭 |
-| `glib` | 2.90.1 | 现有 port 原地升级；libffi/zlib/pcre2 与源码 Meson 工具 port，静态构建 |
-| `dlib` | 20.0.1 | JPEG/PNG/zlib 使用源码 port，GUI/CUDA/BLAS/FFmpeg/SQLite 关闭 |
-| `opencl` | 2026.05.29 | `opencl-headers` + Khronos ICD Loader 两个源码 port |
-| `openal` | 1.25.2 | OpenAL Soft 静态库；SDL3/ALSA 后端使用源码 port，其他系统后端关闭 |
-| `openvr` | 2.15.6 | Valve OpenVR SDK 静态库 |
-
-系统级组件也做成源码 port：`x264`（最新快照）、`x265` 3.4、`lame` 3.100、`libass` 0.17.5、`libdecor` 0.2.5、`eudev` 3.3.0。Meson 1.12.1 也注册为源码工具 port（依赖源码 CPython/Ninja），所有 Meson port 使用它，不调用系统 meson。所有源码 URL/SHA256 均经真实代理实测并固定在 `tools/library-catalog.tsv`；没有使用 apt、系统 `-dev` 包或长期链接系统库。
-
-纯源码构建下，`libdecor` 只在存在对应源码 port 时启用 Cairo/Pango 装饰插件，并安装源码构建的 dummy plugin；不链接系统 Cairo/Pango `-dev` 包。
-
-SDL3 的 Wayland 后端使用源码 Wayland/libdecor/libxkbcommon ports；源码内将上游 `egl` pkg-config 检查替换为已有的 `wayland-egl`，不依赖系统 EGL `-dev` 包。

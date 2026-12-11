@@ -34,6 +34,21 @@ local function normalize(cmd)
     return out
 end
 
+local function resolveToolPath(prog, env)
+    if not prog or prog == "" then return "" end
+    if prog:find("/", 1, true) or prog:find("\\", 1, true) then
+        return prog
+    end
+    local pathEnv = (type(env) == "table" and env.PATH) or os.getenv("PATH") or ""
+    for dir in pathEnv:gmatch("[^:]+") do
+        if dir ~= "" then
+            local cand = dir .. "/" .. prog
+            if fs.isfile(cand) then return cand end
+        end
+    end
+    return prog
+end
+
 -- exec(cmd, opts) -> exit code; raises on failure unless opts.check = false.
 -- opts: cwd, env, log, quiet, check
 function M.run(cmd, opts)
@@ -42,13 +57,17 @@ function M.run(cmd, opts)
     if #cmd == 0 then
         error("exec: empty command")
     end
+    local effEnv = withToolchain(opts.env)
     if opts.log then
+        local toolPath = resolveToolPath(cmd[1], effEnv)
+        local cwdStr = opts.cwd and (" cwd=" .. tostring(opts.cwd)) or ""
+        fs.append(opts.log, "[gcpkg:exec] tool=" .. toolPath .. cwdStr .. "\n")
         fs.append(opts.log, "+ " .. M.redact(table.concat(cmd, " ")) .. "\n")
     end
     local code = gcpkg.sys.exec({
         cmd = cmd,
         cwd = opts.cwd,
-        env = withToolchain(opts.env),
+        env = effEnv,
         log = opts.log,
         quiet = opts.quiet,
     })

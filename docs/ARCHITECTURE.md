@@ -1,76 +1,91 @@
-# 工作原理
+# 架构与工作原理
 
-gcpkg 分三层工作：外层负责项目与仓库，中层负责依赖解析与 store，内层调用各项目自己的构建系统。
+`gcpkg` 采用**极简 C++ 自举运行时 + Lua 引擎**的双层内核设计，向上分为项目/工作区、解析与 Store、构建与注入、统一编译数据库四层：
 
 ```text
 项目 / 工作区
   gcpkg.yaml、gcpkg.lua、gcpkg.lock、workspace.yaml、workspace.lock
         |
         v
-解析层
-  port 搜索、features、版本、依赖图、下载与缓存、proxy、store
+解析与 Store 层
+  port 搜索、features/options、多版本与变体 key、拓扑依赖图、
+  tools（store 优先）-> 内置自举运行时（libcurl/libarchive/SHA-256）、
+  scope（store vs system）与 relocate（前缀重写 + patchelf）
         |
         v
 构建与注入层
-  CMake / Meson / GN / Autotools / Makefile / Python / Cargo / Conan
-  gcpkg-intercept、依赖 prefix、toolchain、env、JSON 清单
+  CMake / Meson / GN / Autotools / Makefile / CC / Python / Cargo / Go / Zig / npm / Conan
+  gcpkg-intercept、toolchain、env、pkg-config、JSON 清单、跨平台 syspkg 后端
         |
         v
-统一 compdb
+统一编译数据库
   compile_commands.json + .clangd
 ```
 
-## port
+## 极简 C++ 运行时（`Source/Core/`）
 
-`ports/<name>/build.lua` 返回一个 Lua 表，声明 `name`、`version`、`source`、`dependencies` 和 `build(ctx)`。多数 port 使用 `gcpkg.recipe` 的声明式 recipe；需要特殊步骤时可以写 `pre_build`、`post_install` 或完整的 `build(ctx)`。
+C++ 本体刻意保持最小体积，仅负责：
+- 嵌入式 Lua 5.4 沙箱与 `yaml-cpp` 解析；
+- 进程执行、环境变量传递与文件系统原语；
+- **最小自举三件套（`Source/Core/BuiltinIO.cpp`）**：`libarchive` 进程内解压（`.tar.*`/`.zip`）、`libcurl` 进程内下载、OpenSSL `EVP_sha256` 校验，用于 Store 尚未安装对应工具 port 时的首次零宿主机工具自举。
 
-`ports/<name>/features.yaml` 描述可开关特性、构建参数、条件依赖、冲突与版本表。命令行 `--feature=PORT:NAME` 会把启用特性的参数传给构建上下文。
+## Port、原子化与伞包
 
-## store
+- `ports/<name>/build.lua` 描述构建逻辑：优先使用 `gcpkg.recipe` 声明式 recipe 或独立精简的原子 `CMakeLists.txt` / `gcpkg.build.cc`，通过 `require("gcpkg.atomic")` 复用版本号/SOVERSION 自动探测、版本范围分派（`version_dispatch`）、动态源码发现与依赖参数聚合。
+- `ports/<name>/features.yaml` 声明本组件自身相关的构建开关（`options`）、特性组合（`features`）、条件依赖（`requires`）、互斥约束（`conflicts`）与版本覆盖（`versions`）。
+- 伞包通过 `recipe.meta` 零重编译聚合原子子包，透传全部头文件、库目录、链接库、宏与二进制目录。
 
-每个已安装的 port 有一个稳定 key，例如 `zlib-1.3.1`。对应目录包括：
+## Store 布局与作用域
+
+每个已安装的 port 变体具有确定性 key（默认变体如 `zlib-1.3.1`，非默认特性/选项组合追加变体哈希后缀以便多版本、源码/二进制共存）：
 
 ```text
-<store>/src/<key>/         上游源码
+<store>/cache/             下载与 pip/xdg 隔离缓存
+<store>/src/<key>/         解压后的上游源码（路径稳定，供 clangd 跳转）
 <store>/build/<key>/       out-of-tree 构建目录
 <store>/pkg/<key>/         安装 prefix
-<store>/manifest/<key>.json
-<store>/logs/              构建日志
+<store>/manifest/<key>.json  产物清单（含 scope、system_effects、relocation）
+<store>/compdb/            每个 port 的编译数据库
+<store>/logs/<key>.log     完整构建日志（含 [gcpkg:tool] 与 [gcpkg:exec] 工具路径及命令）
 ```
 
-manifest 记录 `includes`、`libdirs`、`libs`、`defines`、`link_flags`、`binaries`、`compdb_entries` 与依赖信息。相同 key 命中缓存时不会重复构建；`--no-cache` 可强制重建。
+每个 manifest 均显式记录 `scope`（`"store"` 或 `"system"`）及 `relocation`（`copy` / `rewrite-prefix` / `patchelf` / `reinstall`），供 `gcpkg migrate-info` 与 `gcpkg relocate` 执行安全迁移。
 
-## 依赖图
+## 工具解析与跨平台后端
 
-`gcpkg graph PORT` 按依赖层次自底向上输出顺序。依赖可以来自 `build.lua` 的 `dependencies`，也可以由 `features.yaml` 的 `requires` 按特性条件引入。循环依赖会直接报错。
-
-项目模式下，`gcpkg.yaml` 的 `dependencies` 与用户级清单共同决定安装集合；`gcpkg.lock` 记录实际解析出的 key、版本、作用域与 port 目录。
+1. 核心工具优先使用 `$GCPKG_STORE/pkg/<tool>-*/bin/<tool>`（`lua/gcpkg/tools.lua`），未安装时回退到 `gcpkg` 内置极简 C++ 自举运行时，最后才回退宿主机 `PATH`。
+2. 跨平台 OS 包管理器（Linux `apt`/`dnf`/`pacman`/`apk`/`zypper`/`nix`、macOS `brew`/`macports`、Windows `winget`/`scoop`/`choco`、FreeBSD `pkg`）由 `lua/gcpkg/syspkg.lua` 与 `lua/gcpkg/backends.lua` 统一适配，并强制标记为 `scope = "system"`。
 
 ## 编译拦截与合并
 
-`gcpkg-intercept` 位于 `CC` / `CXX` 包装层，把每次编译器调用记录为 JSONL。CMake、Meson、GN、Ninja 的原生 compdb 会一并读取。gcpkg 将所有条目中的 `file` 归一化，去除无效路径，再写出项目根或工作区根的 `compile_commands.json`。
+`gcpkg-intercept` 挂接在 `CC` / `CXX` 包装层，将每次编译调用写入 JSONL；与 CMake/Meson/GN/Ninja 原生 compdb 及依赖 manifest compdb 合并归一化后输出项目根 `compile_commands.json`。
 
-由于依赖源码与 prefix 保存在 store 中，clangd 可以使用每个库自己的 `-I`、`-D` 与编译参数跳转到依赖内部。
+## 依赖注入
 
-## 注入
+`gcpkg inject` 与 `workspace build` 在 `.gcpkg/inject/` 下生成同一份依赖视图的多种原生格式（CMake toolchain/cache、Meson native、GN `.gni`、Makefile flags、shell env、pkg-config、`gcpkg-deps.json` 与 Conan 清单），无需改写上游项目构建脚本。详见 [DEPENDENCY_INJECTION.md](DEPENDENCY_INJECTION.md)。
 
-`gcpkg inject` 与 `workspace build` 在 `.gcpkg/inject/` 下生成一组文件：CMake toolchain / cache、Meson native file、GN `.gni`、Makefile flags、shell env、pkg-config 链接、`gcpkg-deps.json` 和 Conan 清单。它们描述同一份依赖信息，供内层系统按原生格式读取，不需要改写项目源码。详见 [DEPENDENCY_INJECTION.md](DEPENDENCY_INJECTION.md)。
-
-## 引擎模块
+## 引擎模块索引
 
 | 文件 | 职责 |
 | --- | --- |
-| `lua/gcpkg/cli.lua` | 命令、选项、帮助与 doctor |
-| `lua/gcpkg/config.lua` | 用户级 store 配置与优先级 |
-| `lua/gcpkg/port.lua` | 单个 port 的下载、构建、manifest |
-| `lua/gcpkg/features.lua` | YAML 特性、版本与条件依赖 |
-| `lua/gcpkg/graph.lua` | 依赖图与拓扑顺序 |
-| `lua/gcpkg/project.lua` | 项目构建、依赖安装、lock、compdb |
-| `lua/gcpkg/workspace.lua` | 项目工作流与用户级清单 |
-| `lua/gcpkg/managed.lua` | 多仓库工作区清单与锁 |
-| `lua/gcpkg/inject.lua` | 注入文件与环境变量 |
-| `lua/gcpkg/inner.lua` | 内层系统命令链 |
-| `lua/gcpkg/recipe.lua` | 声明式构建 recipe |
-| `lua/gcpkg/build/*.lua` | CMake / Meson / GN / Make / CC / Python / Cargo adapter |
-| `lua/gcpkg/proxy.lua` | 代理解析、作用域与脱敏 |
-| `lua/gcpkg/net.lua` | 下载、Git clone 与缓存标记 |
+| `Source/Core/BuiltinIO.cpp` | 最小内置自举原语（`libarchive`、`libcurl`、`EVP_sha256`） |
+| `lua/gcpkg/cli.lua` | CLI 命令分派、参数解析、`doctor`、`migrate-info`、`relocate` |
+| `lua/gcpkg/config.lua` | Store、默认 provider 与用户级配置优先级 |
+| `lua/gcpkg/port.lua` | 单个 port 的准备、构建、变体共存与 manifest 生成 |
+| `lua/gcpkg/atomic.lua` | 原子 port 通用库（版本探测/分派、动态源码收集、依赖聚合、`.pc` 生成） |
+| `lua/gcpkg/relocate.lua` | `store`/`system` 作用域分类、文本前缀重写与 `patchelf` RPATH 重定位 |
+| `lua/gcpkg/tools.lua` | Store 优先的核心工具解析与 `PATH` 注入 |
+| `lua/gcpkg/syspkg.lua` | 跨平台 OS 包管理器统一封装（`apt`/`brew`/`winget` 等） |
+| `lua/gcpkg/backends.lua` | 元包管理器后端注册（`native`/`pkgconfig`/`vcpkg`/`github`/`git`/`url`/`local`/`syspkg` 等） |
+| `lua/gcpkg/features.lua` | YAML 特性、版本表、条件依赖与互斥检查 |
+| `lua/gcpkg/options.lua` | 声明式 `options` 解析、类型校验与命令行/项目覆盖 |
+| `lua/gcpkg/graph.lua` | 依赖图验证与自底向上拓扑排序 |
+| `lua/gcpkg/project.lua` | 项目构建、依赖安装、锁文件与 compdb 合并 |
+| `lua/gcpkg/workspace.lua` | 项目脚手架与用户级依赖清单 |
+| `lua/gcpkg/managed.lua` | 多仓库工作区同步与拓扑构建 |
+| `lua/gcpkg/inject.lua` | 跨构建系统依赖注入文件生成 |
+| `lua/gcpkg/recipe.lua` | 声明式 recipe（`cmake`/`meson`/`autotools`/`make`/`gn`/`header`/`python`/`cargo`/`go`/`zig`/`npm`/`meta`） |
+| `lua/gcpkg/build/*.lua` | 各构建系统 adapter（全部缓存严格隔离在 store 内） |
+| `lua/gcpkg/exec.lua` | 子进程执行、工具路径日志记录与凭据脱敏 |
+| `lua/gcpkg/proxy.lua` | 代理作用域解析、可达性探查与凭据脱敏 |
+| `lua/gcpkg/net.lua` | 下载、解压、Git clone、SHA-256 与缓存标记 |
