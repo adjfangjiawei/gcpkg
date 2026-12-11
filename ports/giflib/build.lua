@@ -7,5 +7,5 @@ return recipe.meta {
     license = "MIT",
     homepage = "https://sourceforge.net/projects/giflib/",
     description = "GIF image encoding/decoding suite (meta umbrella over libgif + giflib-tools)",
-    dependencies = { "libgif" },
+    dependencies = { "libgif--giflib" },
 }

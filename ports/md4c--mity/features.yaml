@@ -1,0 +1,25 @@
+schema: 1
+port: md4c--mity
+
+url_template: "https://codeload.github.com/mity/md4c/tar.gz/refs/tags/release-{version}"
+options:
+  build_md2html_executable:
+    type: bool
+    default: true
+    define: BUILD_MD2HTML_EXECUTABLE
+    description: "Build md2html CLI tool"
+features:
+  no-tests:
+    default: false
+    description: Disable upstream test suite
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

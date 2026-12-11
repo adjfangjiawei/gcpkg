@@ -34,16 +34,16 @@ features:
   zlib:
     default: false
     description: Enable FreeType's zlib-compressed font support
-    requires: [zlib]
+    requires: [zlib--madler]
   bzip2:
     default: false
     description: Enable FreeType's BZip2-compressed font support
-    requires: [bzip2]
+    requires: [bzip2--sourceware]
   png:
     default: false
     description: Enable FreeType's PNG-compressed bitmap support
-    requires: [libpng]
+    requires: [libpng--pnggroup]
   brotli:
     default: false
     description: Enable FreeType's Brotli-compressed font support
-    requires: [brotli]
+    requires: [brotli--google]

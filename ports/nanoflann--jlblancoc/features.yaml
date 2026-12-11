@@ -1,0 +1,10 @@
+schema: 1
+port: nanoflann--jlblancoc
+
+url_template: "https://codeload.github.com/jlblancoc/nanoflann/tar.gz/refs/tags/v{version}"
+options: {}
+features:
+  default:
+    default: true
+    description: Install public headers
+    args: []

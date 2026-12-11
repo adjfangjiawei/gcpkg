@@ -1,0 +1,32 @@
+schema: 1
+port: libunistring--gnu
+
+url_template: "https://ftp.gnu.org/gnu/libunistring/libunistring-{version}.tar.xz"
+# Unicode primitives for libidn2 and GnuTLS.
+# Feature switches for this port.
+options:
+  nls:
+    type: bool
+    default: false
+    enable: "nls"
+    description: "Enable Native Language Support (--enable-nls)"
+  silent_rules:
+    type: bool
+    default: true
+    enable: "silent-rules"
+    description: "Use less verbose build output"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+  static:
+    default: true
+    description: Build static libraries
+    args: ["--enable-static", "--disable-shared"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["--enable-shared", "--disable-static"]
+    conflicts: ["static"]

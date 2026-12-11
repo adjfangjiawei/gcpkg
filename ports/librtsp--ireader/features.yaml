@@ -1,0 +1,22 @@
+schema: 1
+port: librtsp--ireader
+url_template: "https://codeload.github.com/ireader/media-server/tar.gz/refs/tags/v{version}"
+
+options:
+  release:
+    type: bool
+    default: true
+    var: RELEASE
+    on_value: "1"
+    off_value: "0"
+    description: Build release (optimized) library instead of debug
+
+features:
+  static:
+    default: true
+    description: Build static librtsp.a
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Shared linkage marker
+    conflicts: ["static"]

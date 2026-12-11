@@ -1,0 +1,17 @@
+schema: 1
+port: gsl--gnu
+url_template: "https://ftp.gnu.org/gnu/gsl/gsl-{version}.tar.gz"
+
+features:
+  cli:
+    default: true
+    description: Include gsl-histogram and gsl-randist CLI tools
+    dependencies: ["gsl-cli"]
+  static:
+    default: true
+    description: Prefer static libgsl linkage
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Prefer shared libgsl linkage
+    conflicts: ["static"]

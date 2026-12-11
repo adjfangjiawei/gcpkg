@@ -1,3 +1,0 @@
-project: bullet3common-cmake
-dependencies:
-  - bullet-3common

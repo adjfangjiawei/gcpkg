@@ -1,0 +1,73 @@
+schema: 1
+port: x265--videolan
+
+url_template: "https://codeload.github.com/videolan/x265/tar.gz/refs/tags/{version}"
+# x265 3.4 static HEVC encoder source port for FFmpeg
+# License files are installed under share/doc/x265.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  enable_assembly:
+    type: bool
+    default: true
+    define: ENABLE_ASSEMBLY
+    description: "CMake define -DENABLE_ASSEMBLY"
+  enable_cli:
+    type: bool
+    default: false
+    define: ENABLE_CLI
+    description: "CMake define -DENABLE_CLI"
+  enable_libnuma:
+    type: bool
+    default: false
+    define: ENABLE_LIBNUMA
+    description: "CMake define -DENABLE_LIBNUMA"
+  enable_libvmaf:
+    type: bool
+    default: false
+    define: ENABLE_LIBVMAF
+    description: "CMake define -DENABLE_LIBVMAF"
+  enable_pic:
+    type: bool
+    default: true
+    define: ENABLE_PIC
+    description: "CMake define -DENABLE_PIC"
+  enable_shared:
+    type: bool
+    default: false
+    define: ENABLE_SHARED
+    description: "CMake define -DENABLE_SHARED"
+  enable_tests:
+    type: bool
+    default: false
+    define: ENABLE_TESTS
+    description: "CMake define -DENABLE_TESTS"
+  export_c_api:
+    type: bool
+    default: true
+    define: EXPORT_C_API
+    description: "CMake define -DEXPORT_C_API"
+  high_bit_depth:
+    type: bool
+    default: false
+    define: HIGH_BIT_DEPTH
+    description: "CMake define -DHIGH_BIT_DEPTH"
+
+features:
+  no-tests:
+    default: true
+    description: Skip the upstream test suite
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

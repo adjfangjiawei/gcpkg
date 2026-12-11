@@ -1,0 +1,16 @@
+schema: 1
+port: soci/empty
+
+url_template: "https://codeload.github.com/SOCI/soci/tar.gz/refs/tags/v{version}"
+options: {}
+features:
+  static:
+    default: true
+    description: Build static libsoci_empty.a
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libsoci_empty.so
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

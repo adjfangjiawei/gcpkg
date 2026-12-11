@@ -1,8 +1,0 @@
--- libvorbis 1.3.7 -- umbrella composing atomic libvorbis-suite components.
-local recipe = require("gcpkg.recipe")
-return recipe.meta {
-    name = "libvorbis", version = "1.3.7", license = "BSD-3-Clause",
-    homepage = "https://xiph.org/vorbis/",
-    description = "Modular libvorbis umbrella composing atomic libvorbis-core, libvorbis-file, and libvorbis-enc",
-    dependencies = { "libvorbis-core", "libvorbis-file", "libvorbis-enc" },
-}

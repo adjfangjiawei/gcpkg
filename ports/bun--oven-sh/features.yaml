@@ -1,0 +1,15 @@
+schema: 1
+port: bun--oven-sh
+
+url_template: "https://github.com/oven-sh/bun/releases/download/bun-v{version}/bun-linux-x64.zip"
+options: {}
+features:
+  sanity:
+    default: true
+    description: Verify bun --version after install
+    args: []
+  no-sanity:
+    default: false
+    description: Skip smoke check
+    conflicts: ["sanity"]
+    args: []

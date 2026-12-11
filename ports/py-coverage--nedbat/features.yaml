@@ -1,0 +1,16 @@
+schema: 1
+port: py-coverage--nedbat
+
+url_template: "https://codeload.github.com/nedbat/coveragepy/tar.gz/refs/tags/{version}"
+options:
+  compile_bytecode:
+    type: bool
+    default: true
+    flag_on: "--compile"
+    flag_off: "--no-compile"
+    description: "Compile Python source files to bytecode"
+features:
+  default:
+    default: true
+    description: Install py-coverage into store site-packages
+    args: []

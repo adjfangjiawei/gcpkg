@@ -1,0 +1,10 @@
+schema: 1
+port: boost--boostorg/smart-ptr
+
+url_template: "https://codeload.github.com/boostorg/smart_ptr/tar.gz/refs/tags/boost-{version}"
+options: {}
+features:
+  default:
+    default: true
+    description: Install boost-smart-ptr atomic component header
+    args: []

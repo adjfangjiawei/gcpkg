@@ -1,0 +1,96 @@
+schema: 1
+port: libvpx--webmproject
+url_template: "https://codeload.github.com/webmproject/libvpx/tar.gz/refs/tags/v{version}"
+
+options:
+  vp8:
+    type: bool
+    default: true
+    enable: "vp8"
+    description: Enable VP8 encoder and decoder
+  vp9:
+    type: bool
+    default: true
+    enable: "vp9"
+    description: Enable VP9 encoder and decoder
+  vp9_highbitdepth:
+    type: bool
+    default: false
+    enable: "vp9-highbitdepth"
+    description: Enable 10-bit and 12-bit VP9 support
+  vp9_postproc:
+    type: bool
+    default: false
+    enable: "vp9-postproc"
+    description: Enable VP9 post-processing
+  vp9_temporal_denoising:
+    type: bool
+    default: false
+    enable: "vp9-temporal-denoising"
+    description: Enable VP9 temporal denoising
+  multithread:
+    type: bool
+    default: true
+    enable: "multithread"
+    description: Enable multithreaded encoding/decoding
+  pic:
+    type: bool
+    default: true
+    enable: "pic"
+    description: Build position-independent code
+  runtime_cpu_detect:
+    type: bool
+    default: true
+    enable: "runtime-cpu-detect"
+    description: Enable runtime CPU SIMD detection
+  postproc:
+    type: bool
+    default: false
+    enable: "postproc"
+    description: Enable VP8 post-processing
+  examples:
+    type: bool
+    default: false
+    enable: "examples"
+    description: Build vpxenc/vpxdec example tools
+  tools:
+    type: bool
+    default: false
+    enable: "tools"
+    description: Build auxiliary tools
+  docs:
+    type: bool
+    default: false
+    enable: "docs"
+    description: Build Doxygen documentation
+  unit_tests:
+    type: bool
+    default: false
+    enable: "unit-tests"
+    description: Build unit test suite
+  target:
+    type: string
+    default: ""
+    flag: "--target={value}"
+    description: Explicit libvpx target triple (e.g. x86_64-linux-gcc, generic-gnu)
+  as:
+    type: enum
+    default: "auto"
+    values: ["auto", "yasm", "nasm"]
+    description: Assembler for x86 SIMD (auto selects yasm/nasm or falls back to generic-gnu)
+
+features:
+  no-tests:
+    default: false
+    description: Disable unit tests
+    args: ["--disable-unit-tests"]
+  static:
+    default: true
+    description: Build static libvpx.a
+    args: ["--enable-static", "--disable-shared"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libvpx.so
+    args: ["--enable-shared", "--disable-static"]
+    conflicts: ["static"]

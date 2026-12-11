@@ -1,0 +1,25 @@
+schema: 1
+port: dmidecode--mirror
+url_template: "https://codeload.github.com/mirror/dmidecode/tar.gz/refs/tags/dmidecode-{version_dash}"
+
+options:
+  cflags:
+    type: string
+    default: ""
+    var: CFLAGS
+    description: Override Makefile CFLAGS
+  ldflags:
+    type: string
+    default: ""
+    var: LDFLAGS
+    description: Override Makefile LDFLAGS
+
+features:
+  static:
+    default: true
+    description: Build dmidecode CLI tools
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Shared linkage marker (CLI tool port)
+    conflicts: ["static"]

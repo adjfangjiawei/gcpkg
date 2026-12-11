@@ -1,0 +1,3 @@
+project: args-cmake
+dependencies:
+  - args

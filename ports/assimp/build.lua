@@ -11,7 +11,7 @@ return recipe.cmake {
         url = "https://codeload.github.com/assimp/assimp/tar.gz/refs/tags/v5.4.3",
         strip = 1,
     },
-    dependencies = { "zlib" },
+    dependencies = { "zlib--madler" },
     cmake = { defines = {} },
     exports = {
         includes = { "@PREFIX@/include" },

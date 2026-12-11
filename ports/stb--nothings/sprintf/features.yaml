@@ -1,0 +1,10 @@
+schema: 1
+port: stb--nothings/sprintf
+
+url_template: "https://codeload.github.com/nothings/stb/tar.gz/{version}"
+options: {}
+features:
+  default:
+    default: true
+    description: Install stb-sprintf atomic component header
+    args: []

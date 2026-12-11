@@ -1,0 +1,5 @@
+schema: 1
+port: glib--gnome
+url_template: "https://download.gnome.org/sources/glib/{major_minor}/glib-{version}.tar.xz"
+features:
+  full: { default: true, description: Include all atomic GLib components }

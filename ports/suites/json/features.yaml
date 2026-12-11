@@ -1,0 +1,45 @@
+schema: 1
+port: suites/json
+
+options: {}
+features:
+  nlohmann:
+    default: true
+    description: "nlohmann/json modern C++"
+    requires: ["nlohmann-json--nlohmann"]
+    args: []
+  yyjson:
+    default: true
+    description: "yyjson ultra-fast C JSON"
+    requires: ["yyjson--ibireme"]
+    args: []
+  cjson:
+    default: true
+    description: "cJSON ultralight C parser"
+    requires: ["cjson--davegamble"]
+    args: []
+  jsmn:
+    default: true
+    description: "jsmn minimalistic single-header C parser"
+    requires: ["jsmn--zserge"]
+    args: []
+  parson:
+    default: false
+    description: "parson lightweight C JSON"
+    requires: ["parson--kgabis"]
+    args: []
+  simdjson:
+    default: false
+    description: "simdjson SIMD C++ parser"
+    requires: ["simdjson"]
+    args: []
+  rapidjson:
+    default: false
+    description: "RapidJSON C++ parser"
+    requires: ["rapidjson--tencent"]
+    args: []
+  json-c:
+    default: false
+    description: "json-c C library"
+    requires: ["json-c"]
+    args: []

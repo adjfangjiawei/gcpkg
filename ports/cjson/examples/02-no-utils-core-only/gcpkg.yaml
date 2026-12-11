@@ -1,4 +1,0 @@
-project: cjson-no-utils
-features:
-  cjson:
-    enable: [no-utils]

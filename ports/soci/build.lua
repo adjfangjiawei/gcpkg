@@ -7,5 +7,5 @@ return recipe.meta {
     license = "BSL-1.0",
     homepage = "https://soci.sourceforge.net",
     description = "SOCI C++ database access umbrella (soci-core + soci-empty + soci-sqlite3)",
-    dependencies = { "soci-core", "soci-empty", "soci-sqlite3" },
+    dependencies = { "soci/core", "soci/empty", "soci/sqlite3" },
 }

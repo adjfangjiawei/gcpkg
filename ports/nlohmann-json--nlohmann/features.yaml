@@ -1,0 +1,152 @@
+schema: 1
+port: nlohmann-json--nlohmann
+
+url_template: "https://codeload.github.com/nlohmann/json/tar.gz/refs/tags/v{version}"
+# nlohmann-json 3.11.3: header-only.  "Install" is the include tree (multi- or
+# single-header layout) plus upstream's CMake package and .pc file, both of which
+# upstream writes under share/.  Verification is upstream's vendored doctest suite.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  json_buildtests:
+    type: bool
+    default: false
+    define: JSON_BuildTests
+    description: "Build the unit tests when BUILD_TESTING is enabled."
+  json_ci:
+    type: bool
+    default: false
+    define: JSON_CI
+    description: "Enable CI build targets."
+  json_diagnostics:
+    type: bool
+    default: false
+    define: JSON_Diagnostics
+    description: "Use extended diagnostic messages."
+  json_disableenumserialization:
+    type: bool
+    default: false
+    define: JSON_DisableEnumSerialization
+    description: "Disable default integer enum serialization."
+  json_globaludls:
+    type: bool
+    default: true
+    define: JSON_GlobalUDLs
+    description: "Place use-defined string literals in the global namespace."
+  json_implicitconversions:
+    type: bool
+    default: true
+    define: JSON_ImplicitConversions
+    description: "Enable implicit conversions."
+  json_install:
+    type: bool
+    default: false
+    define: JSON_Install
+    description: "Install CMake targets during install step."
+  json_legacydiscardedvaluecomparison:
+    type: bool
+    default: false
+    define: JSON_LegacyDiscardedValueComparison
+    description: "Enable legacy discarded value comparison."
+  json_multipleheaders:
+    type: bool
+    default: true
+    define: JSON_MultipleHeaders
+    description: "Use non-amalgamated version of the library."
+  json_systeminclude:
+    type: bool
+    default: false
+    define: JSON_SystemInclude
+    description: "Include as system headers (skip for clang-tidy)."
+
+features:
+  install:
+    default: true
+    description: Install the nlohmann/ include tree plus CMake and pkg-config metadata
+    requires: []
+    args: []
+  no-install:
+    default: false
+    description: Opt out of installing anything
+    args: []
+    conflicts: ["install"]
+  multi-header:
+    default: true
+    description: >-
+      Upstream's default layout: json.hpp + json_fwd.hpp + the five top-level
+      headers + detail/** (JSON_MultipleHeaders=ON)
+    requires: []
+    args: []
+    conflicts: ["single-header"]
+  single-header:
+    default: false
+    description: Install only the amalgamated json.hpp (JSON_MultipleHeaders=OFF)
+    args: []
+    conflicts: ["multi-header"]
+  tests:
+    default: true
+    description: >-
+      Build and run upstream's doctest suite (tests/src/unit-*.cpp, one CTest case
+      per TU) with tests/thirdparty/doctest, pinned to C++17
+    requires: []
+    args: []
+  no-tests:
+    default: false
+    description: Skip the upstream doctest suite
+    args: ["-DBUILD_TESTING=OFF"]
+    conflicts: ["tests"]
+  cmake-package:
+    default: true
+    description: Assert upstream's share/cmake/nlohmann_json package files
+    requires: []
+    args: []
+  no-cmake-package:
+    default: false
+    description: Skip the CMake package assertions
+    args: []
+    conflicts: ["cmake-package"]
+  pkgconfig:
+    default: true
+    description: Assert upstream's share/pkgconfig/nlohmann_json.pc
+    requires: []
+    args: []
+  no-pkgconfig:
+    default: false
+    description: Skip the .pc assertion
+    args: []
+    conflicts: ["pkgconfig"]
+  sanity:
+    default: true
+    description: >-
+      Compile and run a consumer TU against the installed headers: parse, typed
+      access, container (de)serialisation, ordered_json, parse_error, JSON Pointer
+    requires: []
+    args: []
+  no-sanity:
+    default: false
+    description: Opt out of the consumer TU
+    args: []
+    conflicts: ["sanity"]
+  docs:
+    default: true
+    description: Install README.md, ChangeLog.md and AUTHORS.md under share/doc/nlohmann-json
+    requires: []
+    args: []
+  no-docs:
+    default: false
+    description: Opt out of the documentation
+    args: []
+    conflicts: ["docs"]
+  license:
+    default: true
+    description: Install LICENSE.MIT
+    requires: []
+    args: []
+  no-license:
+    default: false
+    description: Opt out of the license file
+    args: []
+    conflicts: ["license"]

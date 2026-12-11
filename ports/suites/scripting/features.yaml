@@ -1,0 +1,40 @@
+schema: 1
+port: suites/scripting
+
+options: {}
+features:
+  lua:
+    default: true
+    description: "Lua 5.4 scripting engine"
+    requires: ["lua"]
+    args: []
+  duktape:
+    default: true
+    description: "Duktape embeddable JS engine"
+    requires: ["duktape--svaarala"]
+    args: []
+  quickjs:
+    default: false
+    description: "QuickJS ES2023 engine"
+    requires: ["quickjs--bellard"]
+    args: []
+  luajit:
+    default: false
+    description: "LuaJIT 2.1 compiler"
+    requires: ["luajit"]
+    args: []
+  pocketpy:
+    default: false
+    description: "PocketPy C11 Python engine"
+    requires: ["pocketpy"]
+    args: []
+  angelscript:
+    default: false
+    description: "AngelScript C++-like scripting"
+    requires: ["angelscript--angelcode"]
+    args: []
+  sol2:
+    default: false
+    description: "sol2 C++/Lua binding library"
+    requires: ["sol2--thephd"]
+    args: []

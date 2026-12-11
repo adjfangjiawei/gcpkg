@@ -11,7 +11,7 @@ return recipe.cmake {
         url = "https://github.com/ccache/ccache/releases/download/v4.10.2/ccache-4.10.2.tar.xz",
         strip = 1,
     },
-    dependencies = { "zstd", "xxhash", "fmt" },
+    dependencies = { "zstd--facebook", "xxhash--cyan4973", "fmt--fmtlib" },
     cmake = { defines = {} },
     exports = { binaries = { "@PREFIX@/bin" } },
 }

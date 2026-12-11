@@ -1,0 +1,41 @@
+schema: 1
+port: libsoxr--soxr
+url_template: "https://downloads.sourceforge.net/project/soxr/soxr-{version}-Source.tar.xz"
+
+options:
+  with_openmp:
+    type: bool
+    default: false
+    define: WITH_OPENMP
+    description: "Enable OpenMP multi-channel parallelism"
+  with_pffft:
+    type: bool
+    default: true
+    define: WITH_PFFFT
+    description: "Use SIMD PFFFT FFT engine"
+  build_tests:
+    type: bool
+    default: false
+    define: BUILD_TESTS
+    description: "Build libsoxr test suite"
+  build_examples:
+    type: bool
+    default: false
+    define: BUILD_EXAMPLES
+    description: "Build example programs"
+
+features:
+  no-tests:
+    default: false
+    description: Skip libsoxr tests
+    args: ["-DBUILD_TESTS=OFF"]
+  static:
+    default: true
+    description: Build static libsoxr.a
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libsoxr.so
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

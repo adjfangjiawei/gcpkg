@@ -7,5 +7,5 @@ return recipe.meta {
     license = "LGPL-2.1",
     homepage = "https://sourceforge.net/projects/soxr/",
     description = "SoX Resampler umbrella (libsoxr + libsoxr-lsr)",
-    dependencies = { "libsoxr", "libsoxr-lsr" },
+    dependencies = { "libsoxr--soxr", "libsoxr-lsr--soxr" },
 }

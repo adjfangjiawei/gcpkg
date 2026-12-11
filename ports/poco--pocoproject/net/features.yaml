@@ -1,0 +1,26 @@
+schema: 1
+port: poco--pocoproject/net
+
+url_template: "https://codeload.github.com/pocoproject/poco/tar.gz/refs/tags/poco-{version}-release"
+options:
+  enable_tests:
+    type: bool
+    default: false
+    define: ENABLE_TESTS
+    description: "Build Poco Net unit tests"
+  enable_samples:
+    type: bool
+    default: false
+    define: ENABLE_SAMPLES
+    description: "Build Poco Net sample applications"
+features:
+  static:
+    default: true
+    description: Build static PocoNet library
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared PocoNet library
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

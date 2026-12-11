@@ -1,0 +1,47 @@
+schema: 1
+port: libxslt--gnome
+
+url_template: "https://download.gnome.org/sources/libxslt/{major_minor}/libxslt-{version}.tar.xz"
+# XSLT processor on top of the existing libxml2 port.
+# Feature switches for this port.
+options:
+  crypto:
+    type: bool
+    default: false
+    with: "crypto"
+    description: "Enable EXSLT crypto extensions via libgcrypt"
+  debugger:
+    type: bool
+    default: true
+    with: "debugger"
+    description: "Enable XSLT debugger hooks"
+  plugins:
+    type: bool
+    default: true
+    with: "plugins"
+    description: "Enable dynamically loaded extension plugins"
+  profiler:
+    type: bool
+    default: true
+    with: "profiler"
+    description: "Enable XSLT profiler support"
+  python:
+    type: bool
+    default: false
+    with: "python"
+    description: "Build Python bindings"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+  static:
+    default: true
+    description: Build static libraries
+    args: ["--enable-static", "--disable-shared"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["--enable-shared", "--disable-static"]
+    conflicts: ["static"]

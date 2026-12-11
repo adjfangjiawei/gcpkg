@@ -16,7 +16,7 @@ return recipe.autotools {
         strip = 1,
     },
     dependencies = {
-        "rpcsvc-proto",
+        "rpcsvc-proto--thkukuk",
       },
     autotools = {
         args = {},

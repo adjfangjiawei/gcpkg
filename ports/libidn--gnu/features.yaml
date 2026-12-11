@@ -1,0 +1,32 @@
+schema: 1
+port: libidn--gnu
+
+url_template: "https://ftp.gnu.org/gnu/libidn/libidn-{version}.tar.gz"
+# IDNA2003 stringprep library; GNU autotools.
+# Feature switches for this port.
+options:
+  doc:
+    type: bool
+    default: false
+    enable: "doc"
+    description: "Configure switch --enable-doc / --disable-doc"
+  nls:
+    type: bool
+    default: false
+    enable: "nls"
+    description: "Configure switch --enable-nls / --disable-nls"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+  static:
+    default: true
+    description: Build static libraries
+    args: ["--enable-static", "--disable-shared"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["--enable-shared", "--disable-static"]
+    conflicts: ["static"]

@@ -12,7 +12,7 @@ return recipe.cmake {
         url = "https://codeload.github.com/osqp/osqp/tar.gz/refs/tags/v1.0.0",
         strip = 1,
     },
-    dependencies = { "qdldl" },
+    dependencies = { "qdldl--osqp" },
     cmake = {
         defines = function(ctx)
             local qdldl = ctx.dep("qdldl")

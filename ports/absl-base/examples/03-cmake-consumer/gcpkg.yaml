@@ -1,3 +1,0 @@
-project: absl-base-cmake
-dependencies:
-  - absl-base

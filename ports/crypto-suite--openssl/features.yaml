@@ -1,0 +1,40 @@
+schema: 1
+port: crypto-suite--openssl
+
+options: {}
+features:
+  monocypher:
+    default: true
+    description: "Monocypher auditable C crypto"
+    requires: ["monocypher--loup-vaillant"]
+    args: []
+  blake3:
+    default: true
+    description: "BLAKE3 cryptographic hash"
+    requires: ["blake3--blake3-team"]
+    args: []
+  argon2:
+    default: true
+    description: "Argon2 password hashing"
+    requires: ["argon2--p-h-c"]
+    args: []
+  openssl:
+    default: false
+    description: "OpenSSL TLS/crypto"
+    requires: ["openssl"]
+    args: []
+  mbedtls:
+    default: false
+    description: "Mbed TLS"
+    requires: ["mbedtls--mbed-tls"]
+    args: []
+  libsodium:
+    default: false
+    description: "libsodium modern crypto"
+    requires: ["libsodium--jedisct1"]
+    args: []
+  liboqs:
+    default: false
+    description: "Open Quantum Safe post-quantum crypto"
+    requires: ["liboqs--open-quantum-safe"]
+    args: []

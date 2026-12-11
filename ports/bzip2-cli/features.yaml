@@ -1,8 +1,0 @@
-schema: 1
-port: bzip2-cli
-url_template: "https://sourceware.org/pub/bzip2/bzip2-{version}.tar.gz"
-options: {}
-features:
-  default:
-    default: true
-    description: Build bzip2/bunzip2/bzcat/bzip2recover CLI utilities

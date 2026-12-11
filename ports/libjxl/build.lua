@@ -11,7 +11,7 @@ return recipe.cmake {
         url = "https://codeload.github.com/libjxl/libjxl/tar.gz/refs/tags/v0.11.1",
         strip = 1,
     },
-    dependencies = { "brotli", "highway", "lcms2" },
+    dependencies = { "brotli--google", "highway--google", "lcms2--mm2" },
     cmake = { defines = {} },
     exports = {
         includes = { "@PREFIX@/include" },

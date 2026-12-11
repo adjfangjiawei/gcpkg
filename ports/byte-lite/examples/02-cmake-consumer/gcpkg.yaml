@@ -1,3 +1,0 @@
-project: byte-lite-cmake
-dependencies:
-  - byte-lite

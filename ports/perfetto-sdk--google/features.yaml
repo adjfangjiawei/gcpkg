@@ -1,0 +1,7 @@
+schema: 1
+port: perfetto-sdk--google
+url_template: "https://codeload.github.com/google/perfetto/tar.gz/refs/tags/v{version}"
+options: {}
+features:
+  static: { default: true, description: Build static libperfetto.a, args: ["-DBUILD_SHARED_LIBS=OFF"], conflicts: ["shared"] }
+  shared: { default: false, description: Build shared libperfetto.so, args: ["-DBUILD_SHARED_LIBS=ON"], conflicts: ["static"] }

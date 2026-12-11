@@ -1,6 +1,0 @@
-schema: 1
-port: lcms2
-
-# Umbrella meta-port composing atomic liblcms2 + lcms2-tools.
-options: {}
-features: {}

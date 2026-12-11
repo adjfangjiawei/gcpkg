@@ -1,3 +1,0 @@
-project: as-helper-cmake
-dependencies:
-  - angelscript-scripthelper

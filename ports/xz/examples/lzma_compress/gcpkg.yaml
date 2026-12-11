@@ -1,5 +1,0 @@
-schema: 1
-name: xz-lzma_compress
-version: 0.1.0
-dependencies:
-  xz: {}

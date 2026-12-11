@@ -7,5 +7,5 @@ return recipe.meta {
     license = "LGPL-3.0/GPL-2.0/GPL-3.0",
     homepage = "https://www.qt.io/",
     description = "Qt 6 modular umbrella composing atomic qt-core, qt-xml, qt-concurrent, qt-network, qt-sql, qt-gui, qt-widgets, and 17 official Qt 6 add-on ports",
-    dependencies = { "qt-core" },
+    dependencies = { "qt/core" },
 }

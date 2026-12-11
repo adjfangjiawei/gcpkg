@@ -1,5 +1,0 @@
-schema: 1
-port: wayland
-url_template: "https://gitlab.freedesktop.org/wayland/wayland/-/archive/{version}/wayland-{version}.tar.gz"
-features:
-  full: { default: true, description: Include all atomic Wayland components }

@@ -1,0 +1,131 @@
+schema: 1
+port: rapidjson--tencent
+
+url_template: "https://codeload.github.com/Tencent/rapidjson/tar.gz/refs/tags/v{version}"
+# rapidjson 1.1.0: header-only, SAX + DOM JSON with a schema validator.  Install
+# is upstream's include tree plus its CMake package, .pc file and the doc/examples
+# directory; verification is upstream's 25-TU GoogleTest suite.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  rapidjson_build_asan:
+    type: bool
+    default: false
+    define: RAPIDJSON_BUILD_ASAN
+    description: "Build rapidjson with address sanitizer (gcc/clang)"
+  rapidjson_build_cxx11:
+    type: bool
+    default: true
+    define: RAPIDJSON_BUILD_CXX11
+    description: "Build rapidjson with C++11 (gcc/clang)"
+  rapidjson_build_doc:
+    type: bool
+    default: false
+    define: RAPIDJSON_BUILD_DOC
+    description: "Build rapidjson documentation."
+  rapidjson_build_examples:
+    type: bool
+    default: false
+    define: RAPIDJSON_BUILD_EXAMPLES
+    description: "Build rapidjson examples."
+  rapidjson_build_tests:
+    type: bool
+    default: false
+    define: RAPIDJSON_BUILD_TESTS
+    description: "Build rapidjson perftests and unittests."
+  rapidjson_build_thirdparty_gtest:
+    type: bool
+    default: false
+    define: RAPIDJSON_BUILD_THIRDPARTY_GTEST
+    description: "Use gtest installation in `thirdparty/gtest` by default if available"
+  rapidjson_build_ubsan:
+    type: bool
+    default: false
+    define: RAPIDJSON_BUILD_UBSAN
+    description: "Build rapidjson with undefined behavior sanitizer (gcc/clang)"
+  rapidjson_has_stdstring:
+    type: bool
+    default: false
+    define: RAPIDJSON_HAS_STDSTRING
+    description: "CMake option RAPIDJSON_HAS_STDSTRING"
+
+features:
+  install:
+    default: true
+    description: Install include/rapidjson plus CMake and pkg-config metadata
+    requires: []
+    args: []
+  no-install:
+    default: false
+    description: Opt out of installing anything
+    args: []
+    conflicts: ["install"]
+  tests:
+    default: true
+    description: >-
+      Build and run upstream's GoogleTest suite (test/unittest, one CTest case)
+      against the gcpkg googletest port
+    requires: ["googletest--google"]
+    args: []
+  no-tests:
+    default: false
+    description: Skip the upstream GoogleTest suite
+    args: ["-DBUILD_TESTING=OFF"]
+    conflicts: ["tests"]
+  cmake-package:
+    default: true
+    description: Assert upstream's lib/cmake/RapidJSON package files
+    requires: []
+    args: []
+  no-cmake-package:
+    default: false
+    description: Skip the CMake package assertions
+    args: []
+    conflicts: ["cmake-package"]
+  pkgconfig:
+    default: true
+    description: Assert upstream's generated lib/pkgconfig/RapidJSON.pc
+    requires: []
+    args: []
+  no-pkgconfig:
+    default: false
+    description: Skip the .pc assertion
+    args: []
+    conflicts: ["pkgconfig"]
+  sanity:
+    default: true
+    description: >-
+      Compile and run a consumer TU against the installed headers: DOM parse,
+      mutate + Writer + re-parse, JSON Pointer lookup, parse-error reporting
+    requires: []
+    args: []
+  no-sanity:
+    default: false
+    description: Opt out of the consumer TU
+    args: []
+    conflicts: ["sanity"]
+  docs:
+    default: true
+    description: >-
+      Keep upstream's documentation install (share/doc/RapidJSON/readme.md and the
+      example sources) and build the examples in the install pass
+    requires: []
+    args: []
+  no-docs:
+    default: false
+    description: Opt out of the documentation and the examples
+    args: []
+    conflicts: ["docs"]
+  license:
+    default: true
+    description: Install license.txt (MIT) under share/doc/RapidJSON
+    requires: []
+    args: []
+  no-license:
+    default: false
+    description: Opt out of the license file
+    args: []
+    conflicts: ["license"]

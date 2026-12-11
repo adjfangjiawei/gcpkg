@@ -1,5 +1,0 @@
-schema: 1
-name: stb-rect-pack-pack_rects
-version: 0.1.0
-dependencies:
-  stb-rect-pack: {}

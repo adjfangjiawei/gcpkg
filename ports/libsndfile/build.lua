@@ -15,10 +15,10 @@ return recipe.cmake {
         strip = 1,
     },
     dependencies = {
-        "libogg",
-        "libvorbis",
-        "opus",
-        "flac",
+        "libogg--xiph",
+        "libvorbis--xiph",
+        "opus--xiph",
+        "flac--xiph",
       },
     cmake = {
         defines = {},

@@ -1,0 +1,14 @@
+schema: 1
+port: cmark--commonmark
+url_template: "https://codeload.github.com/commonmark/cmark/tar.gz/refs/tags/{version}"
+options: {}
+features:
+  cli:
+    default: true
+    description: Include atomic cmark-cli command-line converter
+    requires: ["cmark-cli--commonmark"]
+    conflicts: ["no-cli"]
+  no-cli:
+    default: false
+    description: Library only (omit cmark-cli)
+    conflicts: ["cli"]

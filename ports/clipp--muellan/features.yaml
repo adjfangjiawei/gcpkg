@@ -1,0 +1,19 @@
+schema: 1
+port: clipp--muellan
+
+url_template: "https://codeload.github.com/muellan/clipp/tar.gz/refs/tags/v{version}"
+# Header-only command-line argument parser.
+options:
+  cxx_standard:
+    type: enum
+    default: "17"
+    values: ["11", "14", "17", "20", "23"]
+    description: Recommended C++ standard for consuming headers
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+  header-only:
+    default: true
+    description: Install headers and compile a probe translation unit

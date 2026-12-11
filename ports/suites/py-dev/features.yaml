@@ -1,0 +1,45 @@
+schema: 1
+port: suites/py-dev
+
+options: {}
+features:
+  uv:
+    default: true
+    description: "uv fast Python manager"
+    requires: ["uv--astral-sh"]
+    args: []
+  ruff:
+    default: true
+    description: "ruff fast Python linter/formatter"
+    requires: ["ruff--astral-sh"]
+    args: []
+  pytest:
+    default: true
+    description: "pytest testing framework"
+    requires: ["py-pytest--pytest-dev"]
+    args: []
+  black:
+    default: false
+    description: "black code formatter"
+    requires: ["py-black--psf"]
+    args: []
+  mypy:
+    default: false
+    description: "mypy static type checker"
+    requires: ["py-mypy--python"]
+    args: []
+  isort:
+    default: false
+    description: "isort import sorter"
+    requires: ["py-isort--pycqa"]
+    args: []
+  flake8:
+    default: false
+    description: "flake8 linter"
+    requires: ["py-flake8--pycqa"]
+    args: []
+  coverage:
+    default: false
+    description: "coverage.py"
+    requires: ["py-coverage--nedbat"]
+    args: []

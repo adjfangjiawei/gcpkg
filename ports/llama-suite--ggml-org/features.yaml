@@ -1,0 +1,11 @@
+schema: 1
+port: llama-suite--ggml-org
+features:
+  llama:
+    default: true
+    description: Include llama-cpp LLM engine
+    requires: ["llama-cpp--ggml-org"]
+  whisper:
+    default: false
+    description: Include whisper-cpp ASR engine
+    requires: ["whisper-cpp--ggml-org"]

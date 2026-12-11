@@ -61,7 +61,7 @@ features:
   tests:
     default: true
     description: Build and run the upstream testrunner (source-built googletest)
-    requires: ["googletest"]
+    requires: ["googletest--google"]
     args: ["-DURIPARSER_BUILD_TESTS=ON"]
     conflicts: ["no-tests"]
   no-tests:

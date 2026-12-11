@@ -1,5 +1,0 @@
-schema: 1
-name: usrsctp-init_finish
-version: 0.1.0
-dependencies:
-  usrsctp: {}

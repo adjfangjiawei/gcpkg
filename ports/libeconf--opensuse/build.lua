@@ -1,0 +1,35 @@
+-- libeconf 0.7.5 -- gcpkg port definition.
+-- openSUSE /etc config file parser; CMake.
+
+local recipe = require("gcpkg.recipe")
+
+return recipe.cmake {
+    name = "libeconf--opensuse",
+    version = "0.7.5",
+    license = "MIT",
+    homepage = "https://github.com/openSUSE/libeconf",
+    description = "Configuration file parser for /etc and /usr",
+    source = {
+        url = "https://codeload.github.com/openSUSE/libeconf/tar.gz/refs/tags/v0.7.5",
+        sha256 = "f78fe2ad7b2c8894f459e4e678acdbbdbf8a8c8453eb90257b1dfa674e6a08da",
+        strip = 1,
+    },
+    dependencies = {},
+    cmake = {
+        defines = {},
+        args = {},
+    },
+    exports = {
+      includes = {
+        "@PREFIX@/include",
+      },
+      libdirs = {
+        "@LIBDIR@",
+      },
+      libs = {
+        "econf",
+      },
+      link_flags = { "-Wl,-rpath,@LIBDIR@" },
+      binaries = { "@PREFIX@/bin" },
+    },
+}

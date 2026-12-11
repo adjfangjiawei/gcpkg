@@ -1,8 +1,0 @@
-schema: 1
-port: skia-pdf
-url_template: "https://codeload.github.com/google/skia/tar.gz/refs/heads/{version}"
-options:
-  is_debug: { type: bool, default: false, define: is_debug, description: "GN is_debug build flag" }
-features:
-  static: { default: true, description: Static skia-pdf component, conflicts: ["shared"] }
-  shared: { default: false, description: Shared component build, conflicts: ["static"] }

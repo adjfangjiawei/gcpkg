@@ -1,0 +1,33 @@
+schema: 1
+port: nghttp3--ngtcp2
+
+url_template: "https://github.com/ngtcp2/nghttp3/releases/download/v{version}/nghttp3-{version}.tar.xz"
+# HTTP/3 library; library-only CMake build.
+# Feature switches for this port.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  enable_lib_only:
+    type: bool
+    default: true
+    define: ENABLE_LIB_ONLY
+    description: "CMake define -DENABLE_LIB_ONLY"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

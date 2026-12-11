@@ -1,0 +1,28 @@
+schema: 1
+port: miniz--richgel999
+
+url_template: "https://codeload.github.com/richgel999/miniz/tar.gz/refs/tags/{version}"
+# Single-file zlib/zip replacement.
+# Feature switches for this port.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

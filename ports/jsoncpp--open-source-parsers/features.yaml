@@ -1,0 +1,146 @@
+schema: 1
+port: jsoncpp--open-source-parsers
+
+url_template: "https://codeload.github.com/open-source-parsers/jsoncpp/tar.gz/refs/tags/{version}"
+# jsoncpp 1.9.6: a compiled C++ JSON library.  Upstream's CMake install rules
+# (headers, library, jsoncppConfig.cmake, jsoncpp.pc) are the package, and its
+# own in-tree test runner is the suite (no external test framework needed).
+options:
+  build_object_libs:
+    type: bool
+    default: true
+    define: BUILD_OBJECT_LIBS
+    description: "Build jsoncpp_lib as a object library."
+  build_static_libs:
+    type: bool
+    default: true
+    define: BUILD_STATIC_LIBS
+    description: "Build jsoncpp_lib as a static library."
+  jsoncpp_static_windows_runtime:
+    type: bool
+    default: false
+    define: JSONCPP_STATIC_WINDOWS_RUNTIME
+    description: "Use static (MT/MTd) Windows runtime"
+  jsoncpp_with_cmake_package:
+    type: bool
+    default: true
+    define: JSONCPP_WITH_CMAKE_PACKAGE
+    description: "Generate and install cmake package files"
+  jsoncpp_with_example:
+    type: bool
+    default: false
+    define: JSONCPP_WITH_EXAMPLE
+    description: "Compile JsonCpp example"
+  jsoncpp_with_pkgconfig_support:
+    type: bool
+    default: true
+    define: JSONCPP_WITH_PKGCONFIG_SUPPORT
+    description: "Generate and install .pc files"
+  jsoncpp_with_post_build_unittest:
+    type: bool
+    default: true
+    define: JSONCPP_WITH_POST_BUILD_UNITTEST
+    description: "Automatically run unit-tests as a post build step"
+  jsoncpp_with_strict_iso:
+    type: bool
+    default: true
+    define: JSONCPP_WITH_STRICT_ISO
+    description: "Issue all the warnings demanded by strict ISO C and ISO C++"
+  jsoncpp_with_tests:
+    type: bool
+    default: true
+    define: JSONCPP_WITH_TESTS
+    description: "Compile and (for jsoncpp_check) run JsonCpp test executables"
+  jsoncpp_with_warning_as_error:
+    type: bool
+    default: false
+    define: JSONCPP_WITH_WARNING_AS_ERROR
+    description: "Force compilation to fail if a warning occurs"
+
+features:
+  install:
+    default: true
+    description: Install include/json, the library and the CMake/pkg-config metadata
+    requires: []
+    args: []
+  no-install:
+    default: false
+    description: Opt out of installing anything
+    args: []
+    conflicts: ["install"]
+  static:
+    default: true
+    description: Build libjsoncpp.a only (upstream defaults to building both)
+    requires: []
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build libjsoncpp.so instead of the static archive
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]
+  tests:
+    default: true
+    description: >-
+      Build and run upstream's own runner (src/test_lib_json -> jsoncpp_test)
+      in the library's build directory, then run it through CTest
+    requires: []
+    args: []
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+    args: ["-DBUILD_TESTING=OFF"]
+    conflicts: ["tests"]
+  cmake-package:
+    default: true
+    description: Assert upstream's lib/cmake/jsoncpp/jsoncppConfig.cmake export
+    requires: []
+    args: []
+  no-cmake-package:
+    default: false
+    description: Skip the CMake package assertions
+    args: []
+    conflicts: ["cmake-package"]
+  pkgconfig:
+    default: true
+    description: Assert upstream's generated lib/pkgconfig/jsoncpp.pc
+    requires: []
+    args: []
+  no-pkgconfig:
+    default: false
+    description: Skip the .pc assertion
+    args: []
+    conflicts: ["pkgconfig"]
+  sanity:
+    default: true
+    description: >-
+      Compile and run a consumer TU against the installed library: parse with
+      CharReaderBuilder, typed access, mutate + writeString + re-parse, and a
+      clean parse failure with an error message
+    requires: []
+    args: []
+  no-sanity:
+    default: false
+    description: Opt out of the consumer TU
+    args: []
+    conflicts: ["sanity"]
+  docs:
+    default: true
+    description: Install README.md, CONTRIBUTING.md and AUTHORS under share/doc/jsoncpp
+    requires: []
+    args: []
+  no-docs:
+    default: false
+    description: Opt out of the documentation
+    args: []
+    conflicts: ["docs"]
+  license:
+    default: true
+    description: Install LICENSE (MIT)
+    requires: []
+    args: []
+  no-license:
+    default: false
+    description: Opt out of the license file
+    args: []
+    conflicts: ["license"]

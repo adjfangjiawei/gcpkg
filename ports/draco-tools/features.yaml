@@ -1,8 +1,0 @@
-schema: 1
-port: draco-tools
-url_template: "https://codeload.github.com/google/draco/tar.gz/refs/tags/{version}"
-
-features:
-  default:
-    default: true
-    description: Build draco_encoder and draco_decoder CLI tools linked against libdraco

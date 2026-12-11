@@ -1,0 +1,40 @@
+schema: 1
+port: suites/graphics-2d
+
+options: {}
+features:
+  lunasvg:
+    default: true
+    description: "LunaSVG standalone SVG renderer"
+    requires: ["lunasvg--sammycage"]
+    args: []
+  thorvg:
+    default: false
+    description: "ThorVG SVG/Lottie engine"
+    requires: ["thorvg"]
+    args: []
+  freetype:
+    default: false
+    description: "FreeType font rasterizer"
+    requires: ["freetype"]
+    args: []
+  harfbuzz:
+    default: false
+    description: "HarfBuzz text shaping"
+    requires: ["harfbuzz"]
+    args: []
+  cairo:
+    default: false
+    description: "Cairo 2D vector graphics"
+    requires: ["cairo--freedesktop"]
+    args: []
+  msdfgen:
+    default: false
+    description: "MSDFGen signed distance field generator"
+    requires: ["msdfgen--chlumsky"]
+    args: []
+  blend2d:
+    default: false
+    description: "Blend2D JIT 2D vector engine"
+    requires: ["blend2d"]
+    args: []

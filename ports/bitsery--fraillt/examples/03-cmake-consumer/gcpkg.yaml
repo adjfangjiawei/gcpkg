@@ -1,0 +1,3 @@
+project: bitsery-cmake
+dependencies:
+  - bitsery

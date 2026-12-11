@@ -1,3 +1,0 @@
-project: crc32c-cmake
-dependencies:
-  - crc32c

@@ -1,0 +1,19 @@
+schema: 1
+port: robin-hood-hashing--martinus
+
+url_template: "https://codeload.github.com/martinus/robin-hood-hashing/tar.gz/refs/tags/{version}"
+# Header-only robin-hood hash map and set.
+options:
+  cxx_standard:
+    type: enum
+    default: "17"
+    values: ["11", "14", "17", "20", "23"]
+    description: Recommended C++ standard for consuming headers
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+  header-only:
+    default: true
+    description: Install headers and compile a probe translation unit

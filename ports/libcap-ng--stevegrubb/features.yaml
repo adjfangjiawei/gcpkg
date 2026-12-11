@@ -1,0 +1,32 @@
+schema: 1
+port: libcap-ng--stevegrubb
+
+url_template: "https://github.com/stevegrubb/libcap-ng/archive/refs/tags/v{version}.tar.gz"
+# ONE feature description per library. Enabled features inject
+# build arguments without editing build.lua.
+options:
+  python:
+    type: bool
+    default: false
+    with: "python"
+    description: "Configure switch --with-python / --without-python"
+  python3:
+    type: bool
+    default: false
+    with: "python3"
+    description: "Configure switch --with-python3 / --without-python3"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+  static:
+    default: true
+    description: Build static libraries
+    args: ["--disable-shared"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["--enable-shared"]
+    conflicts: ["static"]

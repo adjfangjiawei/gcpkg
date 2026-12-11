@@ -1,0 +1,58 @@
+schema: 1
+port: c-blosc--blosc
+
+url_template: "https://codeload.github.com/Blosc/c-blosc/tar.gz/refs/tags/v{version}"
+# Blosc blocking compressor; uses bundled codecs to stay self-contained.
+# Feature switches for this port.
+options:
+  build_benchmarks:
+    type: bool
+    default: false
+    define: BUILD_BENCHMARKS
+    description: "CMake define -DBUILD_BENCHMARKS"
+  build_shared:
+    type: bool
+    default: false
+    define: BUILD_SHARED
+    description: "CMake define -DBUILD_SHARED"
+  build_static:
+    type: bool
+    default: true
+    define: BUILD_STATIC
+    description: "CMake define -DBUILD_STATIC"
+  build_tests:
+    type: bool
+    default: false
+    define: BUILD_TESTS
+    description: "CMake define -DBUILD_TESTS"
+  prefer_external_lz4:
+    type: bool
+    default: false
+    define: PREFER_EXTERNAL_LZ4
+    description: "CMake define -DPREFER_EXTERNAL_LZ4"
+  prefer_external_zlib:
+    type: bool
+    default: false
+    define: PREFER_EXTERNAL_ZLIB
+    description: "CMake define -DPREFER_EXTERNAL_ZLIB"
+  prefer_external_zstd:
+    type: bool
+    default: false
+    define: PREFER_EXTERNAL_ZSTD
+    description: "CMake define -DPREFER_EXTERNAL_ZSTD"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

@@ -1,5 +1,0 @@
-schema: 1
-name: rtaudio-enumerate_apis
-version: 0.1.0
-dependencies:
-  rtaudio: {}

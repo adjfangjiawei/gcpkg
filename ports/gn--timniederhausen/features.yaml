@@ -1,0 +1,41 @@
+schema: 1
+port: gn--timniederhausen
+url_template: "https://codeload.github.com/timniederhausen/gn/tar.gz/{version}"
+
+options:
+  debug:
+    type: bool
+    default: false
+    on_args: ["--debug"]
+    description: Build GN with debug symbols and assertions
+  no_last_commit_position:
+    type: bool
+    default: true
+    on_args: ["--no-last-commit-position"]
+    description: Skip git commit position detection when building from tarball
+  no_strip:
+    type: bool
+    default: false
+    on_args: ["--no-strip"]
+    description: Do not strip the gn binary
+  no_static_libstdc:
+    type: bool
+    default: false
+    on_args: ["--no-static-libstdc++"]
+    description: Link dynamically against libstdc++
+  use_lto:
+    type: bool
+    default: false
+    on_args: ["--use-lto"]
+    description: Enable link-time optimization
+
+features:
+  static:
+    default: true
+    description: Build GN executable
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build GN executable with dynamic C++ runtime
+    args: ["--no-static-libstdc++"]
+    conflicts: ["static"]

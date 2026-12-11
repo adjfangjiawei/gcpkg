@@ -1,5 +1,0 @@
-schema: 1
-name: spirv-cross-core-ir_version
-version: 0.1.0
-dependencies:
-  spirv-cross-core: {}

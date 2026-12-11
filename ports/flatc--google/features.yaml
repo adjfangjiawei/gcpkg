@@ -1,0 +1,15 @@
+schema: 1
+port: flatc--google
+url_template: "https://codeload.github.com/google/flatbuffers/tar.gz/refs/tags/v{version}"
+
+options:
+  flatbuffers_build_flathash:
+    type: bool
+    default: false
+    define: FLATBUFFERS_BUILD_FLATHASH
+    description: "Also build the flathash utility executable"
+
+features:
+  default:
+    default: true
+    description: Build the flatc FlatBuffers schema compiler binary

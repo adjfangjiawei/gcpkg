@@ -1,0 +1,8 @@
+schema: 1
+port: brotli--google/cli
+url_template: "https://codeload.github.com/google/brotli/tar.gz/refs/tags/v{version}"
+options: {}
+features:
+  default:
+    default: true
+    description: Build brotli CLI executable linking atomic brotli libraries

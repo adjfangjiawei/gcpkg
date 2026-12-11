@@ -1,0 +1,12 @@
+schema: 1
+port: quickjs--bellard
+
+features:
+  cli:
+    default: true
+    description: Include qjs and qjsc CLI binaries
+    requires: ["quickjs--bellard/cli"]
+  static:
+    default: true
+    description: Select static libquickjs.a
+    args: []

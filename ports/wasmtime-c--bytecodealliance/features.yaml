@@ -1,0 +1,14 @@
+schema: 1
+port: wasmtime-c--bytecodealliance
+
+url_template: "https://github.com/bytecodealliance/wasmtime/releases/download/v{version}/wasmtime-v{version}-x86_64-linux-c-api.tar.xz"
+options: {}
+features:
+  static:
+    default: true
+    description: Use static libwasmtime.a
+    args: []
+  shared:
+    default: false
+    description: Use shared libwasmtime.so
+    args: []

@@ -1,5 +1,0 @@
-schema: 1
-name: xxhash-xxh3_hash
-version: 0.1.0
-dependencies:
-  xxhash: {}

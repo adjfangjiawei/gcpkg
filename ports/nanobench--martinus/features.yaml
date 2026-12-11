@@ -1,0 +1,15 @@
+schema: 1
+port: nanobench--martinus
+url_template: "https://codeload.github.com/martinus/nanobench/tar.gz/refs/tags/v{version}"
+
+options:
+  cxx_standard:
+    type: enum
+    default: "17"
+    values: ["11", "14", "17", "20", "23"]
+    description: "Recommended C++ standard for consuming nanobench.h"
+
+features:
+  header-only:
+    default: true
+    description: Single-header C++ microbenchmarking library

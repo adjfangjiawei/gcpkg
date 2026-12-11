@@ -5,11 +5,11 @@ features:
   cpp:
     default: true
     description: Include Qhull C++ interface library (libqhull-cpp)
-    requires: ["libqhull-cpp"]
+    requires: ["libqhull-cpp--qhull"]
   cli:
     default: true
     description: Include Qhull CLI applications (qconvex, qdelaunay, qhalf, qhull, qvoronoi, rbox)
-    requires: ["qhull-cli"]
+    requires: ["qhull-cli--qhull"]
   static:
     default: true
     description: Select static Qhull libraries

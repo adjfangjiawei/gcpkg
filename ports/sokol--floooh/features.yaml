@@ -1,0 +1,40 @@
+schema: 1
+port: sokol--floooh
+
+options: {}
+features:
+  gfx:
+    default: true
+    description: "Include sokol-gfx component"
+    requires: ["sokol--floooh/gfx"]
+    args: []
+  app:
+    default: true
+    description: "Include sokol-app component"
+    requires: ["sokol--floooh/app"]
+    args: []
+  audio:
+    default: true
+    description: "Include sokol-audio component"
+    requires: ["sokol--floooh/audio"]
+    args: []
+  time:
+    default: true
+    description: "Include sokol-time component"
+    requires: ["sokol--floooh/time"]
+    args: []
+  log:
+    default: true
+    description: "Include sokol-log component"
+    requires: ["sokol--floooh/log"]
+    args: []
+  args:
+    default: true
+    description: "Include sokol-args component"
+    requires: ["sokol--floooh/args"]
+    args: []
+  fetch:
+    default: true
+    description: "Include sokol-fetch component"
+    requires: ["sokol--floooh/fetch"]
+    args: []

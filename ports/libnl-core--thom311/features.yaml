@@ -1,0 +1,8 @@
+schema: 1
+port: libnl-core--thom311
+url_template: "https://github.com/thom311/libnl/releases/download/libnl3_11_0/libnl-{version}.tar.gz"
+options:
+  cli: { type: bool, default: false, on_args: ["--enable-cli"], off_args: ["--disable-cli"], description: "Build libnl CLI tools" }
+features:
+  static: { default: true, description: Build static libnl-3.a, args: ["--enable-static", "--disable-shared"], conflicts: ["shared"] }
+  shared: { default: false, description: Build shared libnl-3.so, args: ["--disable-static", "--enable-shared"], conflicts: ["static"] }

@@ -16,8 +16,8 @@ return recipe.autotools {
         strip = 1,
     },
     dependencies = {
-        "zlib",
-        "xz",
+        "zlib--madler",
+        "xz--tukaani-project",
       },
     autotools = {
         args = {},

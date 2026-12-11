@@ -1,3 +1,0 @@
-project: boost-mp11-cmake
-dependencies:
-  - boost-mp11

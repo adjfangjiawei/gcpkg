@@ -1,5 +1,0 @@
-schema: 1
-name: urlparser-parse_url
-version: 0.1.0
-dependencies:
-  urlparser: {}

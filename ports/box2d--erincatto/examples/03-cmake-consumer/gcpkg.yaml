@@ -1,0 +1,3 @@
+project: box2d-cmake
+dependencies:
+  - box2d

@@ -1,0 +1,8 @@
+schema: 1
+port: chromium/url
+options:
+  is_debug: { type: bool, default: false, define: is_debug, description: "GN is_debug build flag" }
+  use_thin_lto: { type: bool, default: false, define: use_thin_lto, description: "Enable ThinLTO" }
+features:
+  static: { default: true, description: Static chromium-url library, conflicts: ["shared"] }
+  shared: { default: false, description: Component shared library, conflicts: ["static"] }

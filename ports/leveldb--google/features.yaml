@@ -1,0 +1,42 @@
+schema: 1
+port: leveldb--google
+
+url_template: "https://codeload.github.com/google/leveldb/tar.gz/refs/tags/{version}"
+# LevelDB key-value store; tests and benchmarks off.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  leveldb_build_benchmarks:
+    type: bool
+    default: false
+    define: LEVELDB_BUILD_BENCHMARKS
+    description: "CMake define -DLEVELDB_BUILD_BENCHMARKS"
+  leveldb_build_tests:
+    type: bool
+    default: false
+    define: LEVELDB_BUILD_TESTS
+    description: "CMake define -DLEVELDB_BUILD_TESTS"
+  leveldb_install:
+    type: bool
+    default: true
+    define: LEVELDB_INSTALL
+    description: "CMake define -DLEVELDB_INSTALL"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

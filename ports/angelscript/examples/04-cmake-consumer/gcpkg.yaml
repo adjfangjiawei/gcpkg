@@ -1,3 +1,0 @@
-project: angelscript-cmake
-dependencies:
-  - angelscript

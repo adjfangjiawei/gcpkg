@@ -1,0 +1,5 @@
+schema: 1
+port: protobuf--protocolbuffers
+url_template: "https://github.com/protocolbuffers/protobuf/releases/download/v{version}/protobuf-{version}.tar.gz"
+features:
+  full: { default: true, description: "Include all atomic components of protobuf-suite" }

@@ -55,7 +55,7 @@ has "$ROOT/docs/TROUBLESHOOTING.md" "CMAKE_POLICY_VERSION_MINIMUM=3.5"
 has "$ROOT/docs/BUILD_SYSTEMS.md" "CMAKE_POLICY_VERSION_MINIMUM"
 hasnt "$ROOT/lua/gcpkg/proxy.lua" "GCPKG_WSL_HOST"
 hasnt "$ROOT/docs/PROXY.md" "Allow LAN"
-if grep -Fq 'ZLIB_BUILD_EXAMPLES' "$ROOT/ports/zlib/build.lua"; then
+if grep -Fq 'ZLIB_BUILD_EXAMPLES' "$ROOT/ports/zlib--madler/build.lua"; then
     fail "zlib still has a redundant hard-coded define"
 fi
 "$BIN" --help > "$T/help.log" 2>&1

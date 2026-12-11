@@ -1,0 +1,393 @@
+schema: 1
+port: openal--kcat
+
+url_template: "https://codeload.github.com/kcat/openal-soft/tar.gz/refs/tags/{version}"
+# OpenAL Soft static library with source-built SDL3/ALSA backends and Wave/Null
+# License files are installed under share/doc/openal.
+options:
+  alsoft_backend_alsa:
+    type: bool
+    default: true
+    define: ALSOFT_BACKEND_ALSA
+    description: "Enable ALSA backend"
+  alsoft_backend_coreaudio:
+    type: bool
+    default: false
+    define: ALSOFT_BACKEND_COREAUDIO
+    description: "Enable CoreAudio backend"
+  alsoft_backend_dsound:
+    type: bool
+    default: false
+    define: ALSOFT_BACKEND_DSOUND
+    description: "Enable DirectSound backend"
+  alsoft_backend_jack:
+    type: bool
+    default: false
+    define: ALSOFT_BACKEND_JACK
+    description: "Enable JACK backend"
+  alsoft_backend_oboe:
+    type: bool
+    default: false
+    define: ALSOFT_BACKEND_OBOE
+    description: "Enable Oboe backend"
+  alsoft_backend_opensl:
+    type: bool
+    default: false
+    define: ALSOFT_BACKEND_OPENSL
+    description: "Enable OpenSL backend"
+  alsoft_backend_oss:
+    type: bool
+    default: false
+    define: ALSOFT_BACKEND_OSS
+    description: "Enable OSS backend"
+  alsoft_backend_pipewire:
+    type: bool
+    default: false
+    define: ALSOFT_BACKEND_PIPEWIRE
+    description: "Enable PipeWire backend"
+  alsoft_backend_portaudio:
+    type: bool
+    default: false
+    define: ALSOFT_BACKEND_PORTAUDIO
+    description: "Enable PortAudio backend"
+  alsoft_backend_pulseaudio:
+    type: bool
+    default: false
+    define: ALSOFT_BACKEND_PULSEAUDIO
+    description: "Enable PulseAudio backend"
+  alsoft_backend_sdl2:
+    type: bool
+    default: false
+    define: ALSOFT_BACKEND_SDL2
+    description: "Enable SDL2 backend"
+  alsoft_backend_sdl3:
+    type: bool
+    default: true
+    define: ALSOFT_BACKEND_SDL3
+    description: "Enable SDL3 backend"
+  alsoft_backend_sndio:
+    type: bool
+    default: false
+    define: ALSOFT_BACKEND_SNDIO
+    description: "Enable SndIO backend"
+  alsoft_backend_solaris:
+    type: bool
+    default: false
+    define: ALSOFT_BACKEND_SOLARIS
+    description: "Enable Solaris backend"
+  alsoft_backend_wasapi:
+    type: bool
+    default: false
+    define: ALSOFT_BACKEND_WASAPI
+    description: "Enable WASAPI backend"
+  alsoft_backend_wave:
+    type: bool
+    default: true
+    define: ALSOFT_BACKEND_WAVE
+    description: "Enable Wave Writer backend"
+  alsoft_backend_winmm:
+    type: bool
+    default: false
+    define: ALSOFT_BACKEND_WINMM
+    description: "Enable Windows Multimedia backend"
+  alsoft_build_import_lib:
+    type: bool
+    default: true
+    define: ALSOFT_BUILD_IMPORT_LIB
+    description: "Build an import .lib using dlltool (requires sed)"
+  alsoft_build_router:
+    type: bool
+    default: false
+    define: ALSOFT_BUILD_ROUTER
+    description: "Build the router (EXPERIMENTAL; creates OpenAL32.dll and soft_oal.dll)"
+  alsoft_cpuext_neon:
+    type: bool
+    default: true
+    define: ALSOFT_CPUEXT_NEON
+    description: "Enable ARM NEON support"
+  alsoft_cpuext_sse:
+    type: bool
+    default: true
+    define: ALSOFT_CPUEXT_SSE
+    description: "Enable SSE support"
+  alsoft_cpuext_sse2:
+    type: bool
+    default: true
+    define: ALSOFT_CPUEXT_SSE2
+    description: "Enable SSE2 support"
+  alsoft_cpuext_sse3:
+    type: bool
+    default: true
+    define: ALSOFT_CPUEXT_SSE3
+    description: "Enable SSE3 support"
+  alsoft_cpuext_sse4_1:
+    type: bool
+    default: true
+    define: ALSOFT_CPUEXT_SSE4_1
+    description: "Enable SSE4.1 support"
+  alsoft_dlopen:
+    type: bool
+    default: false
+    define: ALSOFT_DLOPEN
+    description: "Check for the dlopen API for loading optional libs"
+  alsoft_dlopen_notes:
+    type: bool
+    default: false
+    define: ALSOFT_DLOPEN_NOTES
+    description: "Record dlopen dependencies in .note.dlopen section"
+  alsoft_eax:
+    type: bool
+    default: false
+    define: ALSOFT_EAX
+    description: "Enable legacy EAX extensions"
+  alsoft_embed_hrtf_data:
+    type: bool
+    default: true
+    define: ALSOFT_EMBED_HRTF_DATA
+    description: "Embed the HRTF data files (increases library footprint)"
+  alsoft_enable_modules:
+    type: bool
+    default: false
+    define: ALSOFT_ENABLE_MODULES
+    description: "Enable use of C++20 modules when supported"
+  alsoft_enable_sse2_codegen:
+    type: bool
+    default: true
+    define: ALSOFT_ENABLE_SSE2_CODEGEN
+    description: "Enable SSE2 code generation instead of x87 for 32-bit targets."
+  alsoft_examples:
+    type: bool
+    default: false
+    define: ALSOFT_EXAMPLES
+    description: "Build example programs"
+  alsoft_install:
+    type: bool
+    default: true
+    define: ALSOFT_INSTALL
+    description: "Install main library"
+  alsoft_install_ambdec_presets:
+    type: bool
+    default: false
+    define: ALSOFT_INSTALL_AMBDEC_PRESETS
+    description: "Install AmbDec preset files"
+  alsoft_install_config:
+    type: bool
+    default: false
+    define: ALSOFT_INSTALL_CONFIG
+    description: "Install alsoft.conf sample configuration file"
+  alsoft_install_examples:
+    type: bool
+    default: false
+    define: ALSOFT_INSTALL_EXAMPLES
+    description: "Install example programs (alplay, alstream, ...)"
+  alsoft_install_hrtf_data:
+    type: bool
+    default: false
+    define: ALSOFT_INSTALL_HRTF_DATA
+    description: "Install HRTF data files"
+  alsoft_install_utils:
+    type: bool
+    default: false
+    define: ALSOFT_INSTALL_UTILS
+    description: "Install utility programs (openal-info, alsoft-config, ...)"
+  alsoft_no_config_util:
+    type: bool
+    default: true
+    define: ALSOFT_NO_CONFIG_UTIL
+    description: "Disable building the alsoft-config utility"
+  alsoft_no_uid_defs:
+    type: bool
+    default: false
+    define: ALSOFT_NO_UID_DEFS
+    description: "Do not define GUIDs, IIDs, CLSIDs, or PropertyKeys"
+  alsoft_osx_framework:
+    type: bool
+    default: false
+    define: ALSOFT_OSX_FRAMEWORK
+    description: "Build as macOS framework"
+  alsoft_require_alsa:
+    type: bool
+    default: true
+    define: ALSOFT_REQUIRE_ALSA
+    description: "Require ALSA backend"
+  alsoft_require_coreaudio:
+    type: bool
+    default: false
+    define: ALSOFT_REQUIRE_COREAUDIO
+    description: "Require CoreAudio backend"
+  alsoft_require_dsound:
+    type: bool
+    default: false
+    define: ALSOFT_REQUIRE_DSOUND
+    description: "Require DirectSound backend"
+  alsoft_require_jack:
+    type: bool
+    default: false
+    define: ALSOFT_REQUIRE_JACK
+    description: "Require JACK backend"
+  alsoft_require_neon:
+    type: bool
+    default: false
+    define: ALSOFT_REQUIRE_NEON
+    description: "Require ARM NEON support"
+  alsoft_require_oboe:
+    type: bool
+    default: false
+    define: ALSOFT_REQUIRE_OBOE
+    description: "Require Oboe backend"
+  alsoft_require_opensl:
+    type: bool
+    default: false
+    define: ALSOFT_REQUIRE_OPENSL
+    description: "Require OpenSL backend"
+  alsoft_require_oss:
+    type: bool
+    default: false
+    define: ALSOFT_REQUIRE_OSS
+    description: "Require OSS backend"
+  alsoft_require_pipewire:
+    type: bool
+    default: false
+    define: ALSOFT_REQUIRE_PIPEWIRE
+    description: "Require PipeWire backend"
+  alsoft_require_portaudio:
+    type: bool
+    default: false
+    define: ALSOFT_REQUIRE_PORTAUDIO
+    description: "Require PortAudio backend"
+  alsoft_require_pulseaudio:
+    type: bool
+    default: false
+    define: ALSOFT_REQUIRE_PULSEAUDIO
+    description: "Require PulseAudio backend"
+  alsoft_require_rtkit:
+    type: bool
+    default: false
+    define: ALSOFT_REQUIRE_RTKIT
+    description: "Require RTKit/D-Bus support"
+  alsoft_require_sdl2:
+    type: bool
+    default: false
+    define: ALSOFT_REQUIRE_SDL2
+    description: "Require SDL2 backend"
+  alsoft_require_sdl3:
+    type: bool
+    default: true
+    define: ALSOFT_REQUIRE_SDL3
+    description: "Require SDL3 backend"
+  alsoft_require_sndio:
+    type: bool
+    default: false
+    define: ALSOFT_REQUIRE_SNDIO
+    description: "Require SndIO backend"
+  alsoft_require_solaris:
+    type: bool
+    default: false
+    define: ALSOFT_REQUIRE_SOLARIS
+    description: "Require Solaris backend"
+  alsoft_require_sse:
+    type: bool
+    default: false
+    define: ALSOFT_REQUIRE_SSE
+    description: "Require SSE support"
+  alsoft_require_sse2:
+    type: bool
+    default: false
+    define: ALSOFT_REQUIRE_SSE2
+    description: "Require SSE2 support"
+  alsoft_require_sse3:
+    type: bool
+    default: false
+    define: ALSOFT_REQUIRE_SSE3
+    description: "Require SSE3 support"
+  alsoft_require_sse4_1:
+    type: bool
+    default: false
+    define: ALSOFT_REQUIRE_SSE4_1
+    description: "Require SSE4.1 support"
+  alsoft_require_wasapi:
+    type: bool
+    default: false
+    define: ALSOFT_REQUIRE_WASAPI
+    description: "Require WASAPI backend"
+  alsoft_require_winmm:
+    type: bool
+    default: false
+    define: ALSOFT_REQUIRE_WINMM
+    description: "Require Windows Multimedia backend"
+  alsoft_rtkit:
+    type: bool
+    default: false
+    define: ALSOFT_RTKIT
+    description: "Enable RTKit support"
+  alsoft_search_install_datadir:
+    type: bool
+    default: false
+    define: ALSOFT_SEARCH_INSTALL_DATADIR
+    description: "Search the installation data directory"
+  alsoft_static_libgcc:
+    type: bool
+    default: false
+    define: ALSOFT_STATIC_LIBGCC
+    description: "Force -static-libgcc for static GCC runtimes"
+  alsoft_static_stdcxx:
+    type: bool
+    default: false
+    define: ALSOFT_STATIC_STDCXX
+    description: "Static link libstdc++"
+  alsoft_static_winpthread:
+    type: bool
+    default: false
+    define: ALSOFT_STATIC_WINPTHREAD
+    description: "Static link libwinpthread"
+  alsoft_tests:
+    type: bool
+    default: false
+    define: ALSOFT_TESTS
+    description: "Build test programs"
+  alsoft_update_build_version:
+    type: bool
+    default: false
+    define: ALSOFT_UPDATE_BUILD_VERSION
+    description: "Update git build version info"
+  alsoft_utils:
+    type: bool
+    default: false
+    define: ALSOFT_UTILS
+    description: "Build utility programs"
+  alsoft_werror:
+    type: bool
+    default: false
+    define: ALSOFT_WERROR
+    description: "Treat compile warnings as errors"
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  force_static_vcrt:
+    type: bool
+    default: false
+    define: FORCE_STATIC_VCRT
+    description: "Force /MT for static VC runtimes"
+  libtype:
+    type: string
+    default: "STATIC"
+    define: LIBTYPE
+    description: "CMake define -DLIBTYPE"
+
+features:
+  no-tests:
+    default: true
+    description: Skip the upstream test suite
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

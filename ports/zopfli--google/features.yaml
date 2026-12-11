@@ -1,0 +1,12 @@
+schema: 1
+port: zopfli--google
+
+features:
+  static:
+    default: true
+    description: Aggregate static Zopfli libraries and CLI tools
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Aggregate shared Zopfli libraries and CLI tools
+    conflicts: ["static"]

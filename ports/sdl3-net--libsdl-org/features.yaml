@@ -1,0 +1,8 @@
+schema: 1
+port: sdl3-net--libsdl-org
+url_template: "https://codeload.github.com/libsdl-org/SDL_net/tar.gz/refs/tags/release-{version}"
+options:
+  build_testing: { type: bool, default: false, define: BUILD_TESTING, description: "Build tests" }
+features:
+  static: { default: true, description: Build static libSDL3_net.a, args: ["-DBUILD_SHARED_LIBS=OFF"], conflicts: ["shared"] }
+  shared: { default: false, description: Build shared libSDL3_net.so, args: ["-DBUILD_SHARED_LIBS=ON"], conflicts: ["static"] }

@@ -1,0 +1,8 @@
+schema: 1
+port: boost--boostorg/array
+url_template: "https://codeload.github.com/boostorg/array/tar.gz/refs/tags/boost-{version}"
+options: {}
+features:
+  headers:
+    default: true
+    description: Install official boostorg/array headers

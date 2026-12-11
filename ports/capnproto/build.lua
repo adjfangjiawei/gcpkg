@@ -7,5 +7,5 @@ return recipe.meta {
     license = "MIT",
     homepage = "https://capnproto.org",
     description = "Umbrella meta port composing atomic kj-core, kj-async, capnp-core, capnp-rpc, and capnp-json (zero rebuild)",
-    dependencies = { "kj-core", "capnp-core" },
+    dependencies = { "capnproto/kj-core", "capnproto/capnp-core" },
 }

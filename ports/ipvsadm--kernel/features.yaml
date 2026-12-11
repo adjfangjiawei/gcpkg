@@ -1,0 +1,27 @@
+schema: 1
+port: ipvsadm--kernel
+
+url_template: "https://mirrors.edge.kernel.org/pub/linux/utils/kernel/ipvsadm/ipvsadm-{version}.tar.xz"
+# ONE feature description per library. Enabled features inject
+# build arguments without editing build.lua.
+options:
+  have_nl:
+    type: bool
+    default: true
+    var: HAVE_NL
+    on_value: "1"
+    off_value: "0"
+    description: Enable libnl netlink communication support
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+  static:
+    default: true
+    description: Build static libraries
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    conflicts: ["static"]

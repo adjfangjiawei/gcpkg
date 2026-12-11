@@ -1,0 +1,5 @@
+schema: 1
+port: onetbb--oneapi-src
+url_template: "https://codeload.github.com/oneapi-src/oneTBB/tar.gz/refs/tags/v{version}"
+features:
+  full: { default: true, description: "Include all atomic components of onetbb-suite" }

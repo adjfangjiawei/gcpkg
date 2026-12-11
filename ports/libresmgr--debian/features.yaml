@@ -1,0 +1,21 @@
+schema: 1
+port: libresmgr--debian
+
+url_template: "https://archive.debian.org/debian/pool/main/r/resmgr/resmgr_{version}.orig.tar.gz"
+# Only the client library is built; the upstream daemon/PAM pieces would
+# require system service directories and are not an alsa-lib feature.
+options:
+  cflags:
+    type: string
+    default: "-D_GNU_SOURCE -O2 -Wall"
+    var: CFLAGS
+    description: Compiler flags passed to libresmgr Makefile
+
+features:
+  shared:
+    default: true
+    description: Build the shared libresmgr client library
+  static:
+    default: false
+    description: Static shape (upstream Makefile builds shared by default)
+    conflicts: ["shared"]

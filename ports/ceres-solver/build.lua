@@ -11,7 +11,7 @@ return recipe.cmake {
         url = "https://codeload.github.com/ceres-solver/ceres-solver/tar.gz/refs/tags/2.2.0",
         strip = 1,
     },
-    dependencies = { "eigen" },
+    dependencies = { "eigen--libeigen" },
     cmake = { defines = {} },
     exports = {
         includes = { "@PREFIX@/include" },

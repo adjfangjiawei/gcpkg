@@ -1,5 +1,0 @@
-schema: 1
-port: ncurses
-url_template: "https://ftp.gnu.org/gnu/ncurses/ncurses-{version}.tar.gz"
-features:
-  full: { default: true, description: "Include all atomic components of ncurses-suite" }

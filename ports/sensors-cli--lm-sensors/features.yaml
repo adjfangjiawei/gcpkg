@@ -1,0 +1,5 @@
+schema: 1
+port: sensors-cli--lm-sensors
+url_template: "https://codeload.github.com/lm-sensors/lm-sensors/tar.gz/refs/tags/V{version}"
+options: {}
+features: {}

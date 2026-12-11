@@ -1,0 +1,14 @@
+schema: 1
+port: clipper2--angusjohnson
+url_template: "https://codeload.github.com/AngusJohnson/Clipper2/tar.gz/refs/tags/Clipper2_{version}"
+options: {}
+features:
+  z:
+    default: true
+    description: Include atomic clipper2-z library (USINGZ)
+    requires: ["clipper2-z--angusjohnson"]
+    conflicts: ["no-z"]
+  no-z:
+    default: false
+    description: 2D clipper2-core only
+    conflicts: ["z"]

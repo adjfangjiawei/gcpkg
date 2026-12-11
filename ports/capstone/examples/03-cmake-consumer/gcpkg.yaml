@@ -1,3 +1,0 @@
-project: capstone-cmake
-dependencies:
-  - capstone

@@ -69,5 +69,5 @@ features:
   alsa:
     default: true
     description: Pull in alsa-lib for this optional capability
-    requires: [alsa-lib]
+    requires: [alsa-lib--alsa-project]
     args: ["-DPA_USE_ALSA=ON"]

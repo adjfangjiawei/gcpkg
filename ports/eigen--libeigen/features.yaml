@@ -1,0 +1,42 @@
+schema: 1
+port: eigen--libeigen
+
+url_template: "https://gitlab.com/libeigen/eigen/-/archive/{version}/eigen-{version}.tar.gz"
+# Header-only linear algebra; headers land in include/eigen3.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  eigen_build_doc:
+    type: bool
+    default: false
+    define: EIGEN_BUILD_DOC
+    description: "CMake define -DEIGEN_BUILD_DOC"
+  eigen_build_pkgconfig:
+    type: bool
+    default: true
+    define: EIGEN_BUILD_PKGCONFIG
+    description: "CMake define -DEIGEN_BUILD_PKGCONFIG"
+  eigen_build_testing:
+    type: bool
+    default: false
+    define: EIGEN_BUILD_TESTING
+    description: "CMake define -DEIGEN_BUILD_TESTING"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

@@ -1,0 +1,97 @@
+schema: 1
+port: dbus--freedesktop
+
+url_template: "https://dbus.freedesktop.org/releases/dbus/dbus-{version}.tar.xz"
+# ONE feature description per library. Enabled features inject
+# build arguments without editing build.lua.
+options:
+  apparmor:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "apparmor"
+    description: "Meson option -Dapparmor"
+  default_library:
+    type: enum
+    default: "static"
+    values: ["static", "shared", "both"]
+    meson: "default_library"
+    description: "Build static, shared, or both libraries (-Ddefault_library)"
+  doxygen_docs:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "doxygen_docs"
+    description: "Meson option -Ddoxygen_docs"
+  installed_tests:
+    type: bool
+    default: false
+    meson: "installed_tests"
+    description: "Meson option -Dinstalled_tests"
+  intrusive_tests:
+    type: bool
+    default: false
+    meson: "intrusive_tests"
+    description: "Meson option -Dintrusive_tests"
+  libaudit:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "libaudit"
+    description: "Meson option -Dlibaudit"
+  modular_tests:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "modular_tests"
+    description: "Meson option -Dmodular_tests"
+  selinux:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "selinux"
+    description: "Meson option -Dselinux"
+  systemd:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "systemd"
+    description: "Meson option -Dsystemd"
+  traditional_activation:
+    type: bool
+    default: false
+    meson: "traditional_activation"
+    description: "Meson option -Dtraditional_activation"
+  user_session:
+    type: bool
+    default: false
+    meson: "user_session"
+    description: "Meson option -Duser_session"
+  x11_autolaunch:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "x11_autolaunch"
+    description: "Meson option -Dx11_autolaunch"
+  xml_docs:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "xml_docs"
+    description: "Meson option -Dxml_docs"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+    args: ["-Dmodular_tests=disabled"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-Ddefault_library=static"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-Ddefault_library=shared"]
+    conflicts: ["static"]

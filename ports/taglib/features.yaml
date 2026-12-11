@@ -43,5 +43,5 @@ features:
   zlib:
     default: true
     description: Enable compressed ID3 frames through the gcpkg zlib port
-    requires: ["zlib"]
+    requires: ["zlib--madler"]
     args: ["-DWITH_ZLIB=ON"]

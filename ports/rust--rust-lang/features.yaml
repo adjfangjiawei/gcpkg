@@ -1,0 +1,27 @@
+schema: 1
+port: rust--rust-lang
+
+options:
+  sdk_home:
+    type: string
+    default: ""
+    description: Override host Rust toolchain root (overrides GCPKG_RUST_HOME)
+
+features:
+  binary:
+    default: true
+    description: Use host-installed Rust toolchain (GCPKG_RUST_HOME / rustup)
+    conflicts: ["standalone"]
+  standalone:
+    default: false
+    description: Compose self-contained downloaded atomic rustc-bin + cargo-bin ports
+    conflicts: ["binary"]
+    requires: ["rustc-bin--rust-lang", "cargo-bin--rust-lang"]
+  rustfmt:
+    default: false
+    description: Also include atomic rustfmt-bin formatter
+    requires: ["rustfmt-bin--rust-lang"]
+  clippy:
+    default: false
+    description: Also include atomic clippy-bin linter
+    requires: ["clippy-bin--rust-lang"]

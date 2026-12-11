@@ -1,0 +1,10 @@
+schema: 1
+port: picohttpparser--h2o
+
+url_template: "https://codeload.github.com/h2o/picohttpparser/tar.gz/refs/tags/{version}"
+options: {}
+features:
+  default:
+    default: true
+    description: Install public headers
+    args: []

@@ -1,0 +1,47 @@
+schema: 1
+port: iptables--netfilter
+
+url_template: "https://www.netfilter.org/projects/iptables/files/iptables-{version}.tar.xz"
+# ONE feature description per library. Enabled features inject
+# build arguments without editing build.lua.
+options:
+  bpf_compiler:
+    type: bool
+    default: false
+    enable: "bpf-compiler"
+    description: "Configure switch --enable-bpf-compiler / --disable-bpf-compiler"
+  connlabel:
+    type: bool
+    default: false
+    enable: "connlabel"
+    description: "Configure switch --enable-connlabel / --disable-connlabel"
+  devel:
+    type: bool
+    default: false
+    enable: "devel"
+    description: "Configure switch --enable-devel / --disable-devel"
+  libipq:
+    type: bool
+    default: false
+    enable: "libipq"
+    description: "Configure switch --enable-libipq / --disable-libipq"
+  nfsynproxy:
+    type: bool
+    default: false
+    enable: "nfsynproxy"
+    description: "Configure switch --enable-nfsynproxy / --disable-nfsynproxy"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+  static:
+    default: true
+    description: Build static libraries
+    args: ["--disable-shared"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["--enable-shared"]
+    conflicts: ["static"]

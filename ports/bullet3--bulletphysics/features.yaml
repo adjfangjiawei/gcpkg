@@ -1,0 +1,61 @@
+schema: 1
+port: bullet3--bulletphysics
+url_template: "https://codeload.github.com/bulletphysics/bullet3/tar.gz/refs/tags/{version}"
+
+options:
+  use_double_precision:
+    type: bool
+    default: false
+    define: USE_DOUBLE_PRECISION
+    description: "Use 64-bit double precision scalars"
+  build_bullet2_demos:
+    type: bool
+    default: false
+    define: BUILD_BULLET2_DEMOS
+    description: "Build Bullet 2 example browser and demos"
+  build_cpu_demos:
+    type: bool
+    default: false
+    define: BUILD_CPU_DEMOS
+    description: "Build CPU demos"
+  build_opengl3_demos:
+    type: bool
+    default: false
+    define: BUILD_OPENGL3_DEMOS
+    description: "Build OpenGL3 demos"
+  build_unit_tests:
+    type: bool
+    default: false
+    define: BUILD_UNIT_TESTS
+    description: "Build Bullet unit tests"
+  build_extras:
+    type: bool
+    default: false
+    define: BUILD_EXTRAS
+    description: "Build Bullet extras libraries"
+  install_libs:
+    type: bool
+    default: true
+    define: INSTALL_LIBS
+    description: "Install Bullet libraries and headers"
+  bullet2_multithreading:
+    type: bool
+    default: true
+    define: BULLET2_MULTITHREADING
+    description: "Enable Bullet 2 multithreaded solver"
+
+features:
+  no-tests:
+    default: false
+    description: Skip unit tests
+    args: ["-DBUILD_UNIT_TESTS=OFF"]
+  static:
+    default: true
+    description: Build static Bullet libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared Bullet libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

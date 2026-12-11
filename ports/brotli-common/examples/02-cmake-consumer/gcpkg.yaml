@@ -1,3 +1,0 @@
-project: brotli-common-cmake
-dependencies:
-  - brotli-common

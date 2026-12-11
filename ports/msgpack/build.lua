@@ -7,7 +7,7 @@ return recipe.meta {
     license = "BSL-1.0",
     homepage = "https://github.com/msgpack/msgpack-c",
     description = "MessagePack serialization umbrella alias (composes atomic msgpack-c)",
-    dependencies = { "msgpack-c" },
+    dependencies = { "msgpack-c--msgpack" },
     exports = {
         includes = {},
         libdirs = {},

@@ -1,0 +1,39 @@
+schema: 1
+port: entt--skypjack
+url_template: "https://codeload.github.com/skypjack/entt/tar.gz/refs/tags/v{version}"
+
+options:
+  entt_build_testing:
+    type: bool
+    default: false
+    define: ENTT_BUILD_TESTING
+    description: "Build EnTT unit tests"
+  entt_build_benchmark:
+    type: bool
+    default: false
+    define: ENTT_BUILD_BENCHMARK
+    description: "Build EnTT benchmarks"
+  entt_build_example:
+    type: bool
+    default: false
+    define: ENTT_BUILD_EXAMPLE
+    description: "Build EnTT examples"
+  entt_build_docs:
+    type: bool
+    default: false
+    define: ENTT_BUILD_DOCS
+    description: "Build EnTT documentation"
+  entt_install:
+    type: bool
+    default: true
+    define: ENTT_INSTALL
+    description: "Generate installation targets"
+
+features:
+  no-tests:
+    default: false
+    description: Skip EnTT tests
+    args: ["-DENTT_BUILD_TESTING=OFF"]
+  header-only:
+    default: true
+    description: Header-only ECS library

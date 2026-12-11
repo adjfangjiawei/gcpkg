@@ -34,7 +34,7 @@ options:
     default: true
     on_args: ["enable-zlib"]
     off_args: ["no-zlib"]
-    requires: ["zlib"]
+    requires: ["zlib--madler"]
     description: Enable zlib compression support in OpenSSL
   asm:
     type: bool
@@ -188,7 +188,7 @@ features:
   zlib:
     default: true
     description: Enable OpenSSL zlib compression against the separately installed zlib port prefix
-    requires: ["zlib"]
+    requires: ["zlib--madler"]
     args: []
   no-zlib:
     default: false

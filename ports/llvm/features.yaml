@@ -17,10 +17,10 @@ features:
     description: Compose source-built atomic LLVM C++ libraries (llvm-libs + llvm-tablegen + llvm-lineeditor + llvm-debuginfomsf)
     conflicts: ["binary"]
     requires:
-      - llvm-libs
-      - llvm-lineeditor
-      - llvm-tablegen
-      - llvm-debuginfomsf
+      - llvm/libs
+      - llvm/lineeditor
+      - llvm/tablegen
+      - llvm/debuginfomsf
   static:
     default: true
     description: Static linkage marker

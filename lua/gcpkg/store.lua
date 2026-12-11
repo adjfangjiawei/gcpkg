@@ -19,7 +19,9 @@ function M.new(root)
 end
 
 function M.sanitize_key(s)
-    local out = tostring(s or ""):gsub("[^%w%.%-%+_]", "_")
+    -- Map tree path separator `/` to `__` so `<pkg>--<owner>/<subport>` stays
+    -- distinct and reversible inside flat store keys (`sokol--floooh__gfx`).
+    local out = tostring(s or ""):gsub("/", "__"):gsub("[^%w%.%-%+_]", "_")
     out = out:gsub("^_+", ""):gsub("_+$", "")
     return out ~= "" and out or "0"
 end

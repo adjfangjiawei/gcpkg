@@ -1,0 +1,18 @@
+schema: 1
+port: cann--huawei
+
+options:
+  sdk_home:
+    type: string
+    default: ""
+    description: Override Huawei CANN Ascend toolkit root directory (overrides GCPKG_CANN_HOME)
+
+features:
+  static:
+    default: true
+    description: External SDK linkage marker
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: External SDK shared linkage marker
+    conflicts: ["static"]

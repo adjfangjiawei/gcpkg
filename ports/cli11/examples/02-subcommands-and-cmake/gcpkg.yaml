@@ -1,3 +1,0 @@
-project: cli11-cmake
-dependencies:
-  - cli11

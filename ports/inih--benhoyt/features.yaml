@@ -1,0 +1,17 @@
+schema: 1
+port: inih--benhoyt
+url_template: "https://codeload.github.com/benhoyt/inih/tar.gz/refs/tags/{version}"
+
+features:
+  cpp:
+    default: true
+    description: Include C++ INIReader wrapper library (inih-cpp)
+    dependencies: ["inih-cpp"]
+  static:
+    default: true
+    description: Prefer static linkage
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Prefer shared linkage
+    conflicts: ["static"]

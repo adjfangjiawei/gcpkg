@@ -1,0 +1,35 @@
+schema: 1
+port: zycore--zyantific
+
+url_template: "https://codeload.github.com/zyantific/zycore-c/tar.gz/refs/tags/v{version}"
+options:
+  zycore_build_tests:
+    type: bool
+    default: false
+    define: ZYCORE_BUILD_TESTS
+    description: "Build Zycore unit tests"
+  zycore_build_examples:
+    type: bool
+    default: false
+    define: ZYCORE_BUILD_EXAMPLES
+    description: "Build Zycore examples"
+  zycore_build_shared_lib:
+    type: bool
+    default: false
+    define: ZYCORE_BUILD_SHARED_LIB
+    description: "Build shared libZycore"
+features:
+  no-tests:
+    default: false
+    description: Disable upstream test suite
+    args: ["-DZYCORE_BUILD_TESTS=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DZYCORE_BUILD_SHARED_LIB=OFF", "-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DZYCORE_BUILD_SHARED_LIB=ON", "-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

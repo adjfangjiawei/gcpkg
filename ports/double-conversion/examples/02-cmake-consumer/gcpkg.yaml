@@ -1,3 +1,0 @@
-project: double-conv-cmake
-dependencies:
-  - double-conversion

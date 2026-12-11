@@ -1,0 +1,136 @@
+schema: 1
+port: ada--ada-url
+
+url_template: "https://codeload.github.com/ada-url/ada/tar.gz/refs/tags/v{version}"
+# R20: every supported capability is ON by default.  `requires:` is the
+# feature gate: the dependency is installed bottom-up ONLY when the feature
+# is enabled, so a user disabling a feature does not build its library.
+options:
+  ada_benchmarks:
+    type: bool
+    default: false
+    define: ADA_BENCHMARKS
+    description: "CMake define -DADA_BENCHMARKS"
+  ada_coverage:
+    type: bool
+    default: false
+    define: ADA_COVERAGE
+    description: "CMake define -DADA_COVERAGE"
+  ada_development_checks:
+    type: bool
+    default: false
+    define: ADA_DEVELOPMENT_CHECKS
+    description: "CMake define -DADA_DEVELOPMENT_CHECKS"
+  ada_logging:
+    type: bool
+    default: false
+    define: ADA_LOGGING
+    description: "CMake define -DADA_LOGGING"
+  ada_sanitize:
+    type: bool
+    default: false
+    define: ADA_SANITIZE
+    description: "CMake define -DADA_SANITIZE"
+  ada_sanitize_bounds_strict:
+    type: bool
+    default: false
+    define: ADA_SANITIZE_BOUNDS_STRICT
+    description: "CMake define -DADA_SANITIZE_BOUNDS_STRICT"
+  ada_sanitize_undefined:
+    type: bool
+    default: false
+    define: ADA_SANITIZE_UNDEFINED
+    description: "CMake define -DADA_SANITIZE_UNDEFINED"
+  ada_sanitize_without_leaks:
+    type: bool
+    default: false
+    define: ADA_SANITIZE_WITHOUT_LEAKS
+    on_value: "TRUE"
+    off_value: "FALSE"
+    description: "CMake define -DADA_SANITIZE_WITHOUT_LEAKS"
+  ada_testing:
+    type: bool
+    default: false
+    define: ADA_TESTING
+    description: "CMake define -DADA_TESTING"
+  ada_tools:
+    type: bool
+    default: false
+    define: ADA_TOOLS
+    description: "CMake define -DADA_TOOLS"
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  code_coverage_verbose:
+    type: bool
+    default: false
+    define: CODE_COVERAGE_VERBOSE
+    on_value: "TRUE"
+    off_value: "FALSE"
+    description: "CMake define -DCODE_COVERAGE_VERBOSE"
+
+features:
+  tests:
+    default: true
+    description: Build ada's own C++ test suite (source-built googletest + simdjson)
+    requires: ["googletest--google", "simdjson"]
+    args: ["-DBUILD_TESTING=ON", "-DADA_TESTING=ON"]
+  no-tests:
+    default: false
+    description: Opt out of the upstream test suite
+    args: ["-DBUILD_TESTING=OFF"]
+    conflicts: ["tests"]
+  tools:
+    default: true
+    description: Build the adaparse CLI (source-built fmt + cxxopts)
+    requires: ["fmt--fmtlib", "cxxopts--jarro2783"]
+    args: ["-DADA_TOOLS=ON"]
+  no-tools:
+    default: false
+    description: Opt out of the adaparse CLI
+    args: []
+    conflicts: ["tools"]
+  amalgamation:
+    default: true
+    description: Generate the single-header amalgamation using source-built Python
+    requires: ["python"]
+    args: []
+  no-amalgamation:
+    default: false
+    description: Opt out of the single-header amalgamation
+    args: []
+    conflicts: ["amalgamation"]
+  benchmarks:
+    default: true
+    description: Build all seven upstream benchmark executables (source-built benchmark + url-dataset)
+    requires: ["benchmark--google", "url-dataset--ada-url"]
+    args: ["-DADA_BENCHMARKS=ON"]
+    conflicts: ["no-benchmarks"]
+  no-benchmarks:
+    default: false
+    description: Opt out of the upstream benchmark executables
+    args: []
+    conflicts: ["benchmarks"]
+  competition:
+    default: true
+    description: Build all six upstream comparison families from source-built gcpkg ports (ICU/url_whatwg, CURL, Boost::system + Boost.URL, uriparser/urlparser/httpparser, ZURI, servo-url/Rust)
+    requires: ["icu4c72--unicode-org", "url-whatwg--rmisev", "curl", "boost--boostorg", "boost--boostorg/url", "uriparser", "urlparser--netmindms", "httpparser--nodejs", "zuri--pascaldekloe", "servo-url--ada-url"]
+    args: ["-DADA_COMPETITION=ON", "-DADA_BOOST_URL=ON"]
+    conflicts: ["no-competition"]
+  no-competition:
+    default: false
+    description: Opt out of every comparison benchmark family
+    args: []
+    conflicts: ["competition"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

@@ -1,0 +1,8 @@
+schema: 1
+port: abseil/memory
+url_template: "https://codeload.github.com/abseil/abseil-cpp/tar.gz/refs/tags/{version}"
+options: {}
+features:
+  headers:
+    default: true
+    description: Install absl/memory headers

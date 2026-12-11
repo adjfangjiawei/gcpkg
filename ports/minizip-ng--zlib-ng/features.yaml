@@ -1,0 +1,142 @@
+schema: 1
+port: minizip-ng--zlib-ng
+
+url_template: "https://codeload.github.com/zlib-ng/minizip-ng/tar.gz/refs/tags/{version}"
+# Modern zip library; zlib compression only, optional codecs/crypto off.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  mz_build_fuzz_tests:
+    type: bool
+    default: false
+    define: MZ_BUILD_FUZZ_TESTS
+    description: "Builds minizip fuzzer executables"
+  mz_build_tests:
+    type: bool
+    default: false
+    define: MZ_BUILD_TESTS
+    description: "Builds minizip test executable"
+  mz_build_unit_tests:
+    type: bool
+    default: false
+    define: MZ_BUILD_UNIT_TESTS
+    description: "Builds minizip unit test project"
+  mz_bzip2:
+    type: bool
+    default: false
+    define: MZ_BZIP2
+    description: "Enables BZIP2 compression"
+  mz_code_coverage:
+    type: bool
+    default: false
+    define: MZ_CODE_COVERAGE
+    description: "Builds with code coverage flags"
+  mz_compat:
+    type: bool
+    default: false
+    define: MZ_COMPAT
+    description: "Enables compatibility layer"
+  mz_compress_only:
+    type: bool
+    default: false
+    define: MZ_COMPRESS_ONLY
+    description: "Only support compression"
+  mz_decompress_only:
+    type: bool
+    default: false
+    define: MZ_DECOMPRESS_ONLY
+    description: "Only support decompression"
+  mz_fetch_libs:
+    type: bool
+    default: false
+    define: MZ_FETCH_LIBS
+    description: "Enables fetching third-party libraries if not found"
+  mz_file32_api:
+    type: bool
+    default: false
+    define: MZ_FILE32_API
+    description: "Builds using posix 32-bit file api"
+  mz_force_fetch_libs:
+    type: bool
+    default: false
+    define: MZ_FORCE_FETCH_LIBS
+    description: "Enables fetching third-party libraries always"
+  mz_iconv:
+    type: bool
+    default: false
+    define: MZ_ICONV
+    description: "Enables iconv for string encoding conversion"
+  mz_libbsd:
+    type: bool
+    default: false
+    define: MZ_LIBBSD
+    description: "Builds with libbsd crypto random"
+  mz_libcomp:
+    type: bool
+    default: true
+    define: MZ_LIBCOMP
+    description: "Enables Apple compression"
+  mz_lzma:
+    type: bool
+    default: false
+    define: MZ_LZMA
+    description: "Enables LZMA & XZ compression"
+  mz_openssl:
+    type: bool
+    default: false
+    define: MZ_OPENSSL
+    description: "Enables OpenSSL for encryption"
+  mz_pkcrypt:
+    type: bool
+    default: false
+    define: MZ_PKCRYPT
+    description: "Enables PKWARE traditional encryption"
+  mz_ppmd:
+    type: bool
+    default: false
+    define: MZ_PPMD
+    description: "Enables PPMD compression"
+  mz_sanitizer:
+    type: bool
+    default: false
+    define: MZ_SANITIZER
+    description: "CMake define -DMZ_SANITIZER"
+  mz_wzaes:
+    type: bool
+    default: false
+    define: MZ_WZAES
+    description: "Enables WinZIP AES encryption"
+  mz_zlib:
+    type: bool
+    default: true
+    define: MZ_ZLIB
+    description: "Enables ZLIB compression"
+  mz_zlib_flavor:
+    type: string
+    default: "zlib"
+    define: MZ_ZLIB_FLAVOR
+    description: "CMake define -DMZ_ZLIB_FLAVOR"
+  mz_zstd:
+    type: bool
+    default: false
+    define: MZ_ZSTD
+    description: "Enables ZSTD compression"
+
+features:
+  no-tests:
+    default: true
+    description: Skip the upstream test suite
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

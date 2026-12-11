@@ -5,80 +5,80 @@ features:
   meta:
     default: true
     description: "Include atomic absl-meta"
-    requires: ["absl-meta"]
+    requires: ["abseil/meta"]
   algorithm:
     default: true
     description: "Include atomic absl-algorithm"
-    requires: ["absl-algorithm"]
+    requires: ["abseil/algorithm"]
   memory:
     default: true
     description: "Include atomic absl-memory"
-    requires: ["absl-memory"]
+    requires: ["abseil/memory"]
   cleanup:
     default: true
     description: "Include atomic absl-cleanup"
-    requires: ["absl-cleanup"]
+    requires: ["abseil/cleanup"]
   utility:
     default: true
     description: "Include atomic absl-utility"
-    requires: ["absl-utility"]
+    requires: ["abseil/utility"]
   functional:
     default: true
     description: "Include atomic absl-functional"
-    requires: ["absl-functional"]
+    requires: ["abseil/functional"]
   numeric:
     default: false
     description: "Include atomic absl-numeric"
-    requires: ["absl-numeric"]
+    requires: ["abseil/numeric"]
   types:
     default: false
     description: "Include atomic absl-types"
-    requires: ["absl-types"]
+    requires: ["abseil/types"]
   strings:
     default: true
     description: "Include atomic absl-strings"
-    requires: ["absl-strings"]
+    requires: ["abseil/strings"]
   time:
     default: true
     description: "Include atomic absl-time"
-    requires: ["absl-time"]
+    requires: ["abseil/time"]
   crc:
     default: false
     description: "Include atomic absl-crc"
-    requires: ["absl-crc"]
+    requires: ["abseil/crc"]
   debugging:
     default: false
     description: "Include atomic absl-debugging"
-    requires: ["absl-debugging"]
+    requires: ["abseil/debugging"]
   synchronization:
     default: false
     description: "Include atomic absl-synchronization"
-    requires: ["absl-synchronization"]
+    requires: ["abseil/synchronization"]
   profiling:
     default: false
     description: "Include atomic absl-profiling"
-    requires: ["absl-profiling"]
+    requires: ["abseil/profiling"]
   hash:
     default: true
     description: "Include atomic absl-hash"
-    requires: ["absl-hash"]
+    requires: ["abseil/hash"]
   container:
     default: true
     description: "Include atomic absl-container"
-    requires: ["absl-container"]
+    requires: ["abseil/container"]
   random:
     default: false
     description: "Include atomic absl-random"
-    requires: ["absl-random"]
+    requires: ["abseil/random"]
   status:
     default: true
     description: "Include atomic absl-status"
-    requires: ["absl-status"]
+    requires: ["abseil/status"]
   flags:
     default: false
     description: "Include atomic absl-flags"
-    requires: ["absl-flags"]
+    requires: ["abseil/flags"]
   log:
     default: false
     description: "Include atomic absl-log"
-    requires: ["absl-log"]
+    requires: ["abseil/log"]

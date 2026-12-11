@@ -15,9 +15,9 @@ return recipe.cmake {
         strip = 1,
     },
     dependencies = {
-        "zlib",
-        "xz",
-        "zstd",
+        "zlib--madler",
+        "xz--tukaani-project",
+        "zstd--facebook",
         "libjpeg-turbo",
       },
     cmake = {

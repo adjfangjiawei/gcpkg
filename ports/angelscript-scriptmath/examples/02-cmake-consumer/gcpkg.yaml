@@ -1,3 +1,0 @@
-project: as-math-cmake
-dependencies:
-  - angelscript-scriptmath

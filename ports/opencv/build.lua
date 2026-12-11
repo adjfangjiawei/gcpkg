@@ -7,5 +7,5 @@ return recipe.meta {
     license = "Apache-2.0",
     homepage = "https://opencv.org",
     description = "Modular OpenCV umbrella meta-port composing all 16 atomic opencv-* module ports",
-    dependencies = { "opencv-core" },
+    dependencies = { "opencv/core" },
 }

@@ -1,0 +1,30 @@
+schema: 1
+port: crashpad--chromium
+
+url_template: "https://codeload.github.com/chromium/crashpad/tar.gz/{version}"
+# GN-native Crashpad; pinned mini_chromium and Linux-syscall-support tarballs fill empty submodules.
+options:
+  is_debug:
+    type: bool
+    default: false
+    gn: is_debug
+    description: Enable GN debug build with assertions and debug symbols
+  use_external_zlib:
+    type: bool
+    default: false
+    gn: crashpad_use_boringssl_for_http_transport_socket
+    description: Use BoringSSL for HTTP transport sockets when available
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+    args: []
+  static:
+    default: true
+    description: Build static libraries
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    conflicts: ["static"]

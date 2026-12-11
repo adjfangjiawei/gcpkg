@@ -1,4 +1,0 @@
-project: absl-base-shared
-features:
-  absl-base:
-    enable: [shared]

@@ -1,0 +1,35 @@
+schema: 1
+port: usrsctp--sctplab
+
+url_template: "https://codeload.github.com/sctplab/usrsctp/tar.gz/refs/tags/{version}"
+options:
+  sctp_build_programs:
+    type: bool
+    default: false
+    define: sctp_build_programs
+    description: "Build sample SCTP programs"
+  sctp_build_shared_lib:
+    type: bool
+    default: false
+    define: sctp_build_shared_lib
+    description: "Build shared libusrsctp"
+  sctp_werror:
+    type: bool
+    default: false
+    define: sctp_werror
+    description: "Treat compiler warnings as errors"
+features:
+  no-tests:
+    default: false
+    description: Disable upstream test suite
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-Dsctp_build_shared_lib=OFF", "-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-Dsctp_build_shared_lib=ON", "-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

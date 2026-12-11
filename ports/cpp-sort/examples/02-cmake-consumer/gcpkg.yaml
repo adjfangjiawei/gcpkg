@@ -1,3 +1,0 @@
-project: cppsort-cmake
-dependencies:
-  - cpp-sort

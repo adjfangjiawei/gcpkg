@@ -58,15 +58,15 @@ grep -F 'gn, python, cargo' "$ROOT/lua/gcpkg/recipe.lua" > /dev/null
 [ -f "$ROOT/lua/gcpkg/build/gn.lua" ]
 grep -F -- '--export-compile-commands' "$ROOT/lua/gcpkg/build/gn.lua" > /dev/null
 grep -F 'compdb_files' "$ROOT/lua/gcpkg/build/gn.lua" > /dev/null
-grep -F 'recipe.gn' "$PORTS/crashpad/build.lua" > /dev/null
-grep -F 'dependencies = { "ninja" }' "$PORTS/gn/build.lua" > /dev/null
-grep -F 'dependencies = { "gn" }' "$PORTS/crashpad/build.lua" > /dev/null
-grep -F 'clang_path' "$PORTS/crashpad/build.lua" > /dev/null
-grep -F 'recipe.cmake' "$PORTS/ninja/build.lua" > /dev/null
-grep -F 'binaries = { "@PREFIX@/bin" }' "$PORTS/ninja/build.lua" > /dev/null
-grep -F 'net.download' "$PORTS/crashpad/build.lua" > /dev/null
+grep -F 'recipe.gn' "$PORTS/crashpad--chromium/build.lua" > /dev/null
+grep -F 'dependencies = { "ninja--ninja-build" }' "$PORTS/gn--timniederhausen/build.lua" > /dev/null
+grep -F 'dependencies = { "gn--timniederhausen" }' "$PORTS/crashpad--chromium/build.lua" > /dev/null
+grep -F 'clang_path' "$PORTS/crashpad--chromium/build.lua" > /dev/null
+grep -F 'recipe.cmake' "$PORTS/ninja--ninja-build/build.lua" > /dev/null
+grep -F 'binaries = { "@PREFIX@/bin" }' "$PORTS/ninja--ninja-build/build.lua" > /dev/null
+grep -F 'net.download' "$PORTS/crashpad--chromium/build.lua" > /dev/null
 grep -F 'net.download' "$PORTS/taglib/build.lua" > /dev/null
-[ "$(grep -cE 'sha256 = "[0-9a-f]{64}"' "$PORTS/crashpad/build.lua")" -eq 3 ] ||
+[ "$(grep -cE 'sha256 = "[0-9a-f]{64}"' "$PORTS/crashpad--chromium/build.lua")" -eq 3 ] ||
     { echo "crashpad needs 3 pinned tarballs"; exit 1; }
 [ "$(grep -cE 'sha256 = "[0-9a-f]{64}"' "$PORTS/taglib/build.lua")" -eq 2 ] ||
     { echo "taglib needs 2 pinned tarballs"; exit 1; }

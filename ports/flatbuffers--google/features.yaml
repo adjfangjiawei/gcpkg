@@ -1,0 +1,17 @@
+schema: 1
+port: flatbuffers--google
+url_template: "https://codeload.github.com/google/flatbuffers/tar.gz/refs/tags/v{version}"
+
+features:
+  flatc:
+    default: true
+    description: Include the flatc schema compiler CLI
+    dependencies: ["flatc"]
+  static:
+    default: true
+    description: Prefer static libflatbuffers linkage
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Prefer shared libflatbuffers linkage
+    conflicts: ["static"]

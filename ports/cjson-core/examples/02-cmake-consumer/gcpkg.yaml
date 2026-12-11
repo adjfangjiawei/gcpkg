@@ -1,3 +1,0 @@
-project: cjson-core-cmake
-dependencies:
-  - cjson-core

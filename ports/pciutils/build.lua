@@ -14,7 +14,7 @@ return {
         strip = 1,
     },
     dependencies = {
-        "zlib",
+        "zlib--madler",
       },
     build = function(ctx)
         local util = require("gcpkg.util")

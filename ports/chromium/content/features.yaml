@@ -1,0 +1,10 @@
+schema: 1
+port: chromium/content
+features:
+  public: { default: true, description: "Include atomic chromium-content-public", requires: ["chromium/content/public"] }
+  child: { default: true, description: "Include atomic chromium-content-child", requires: ["chromium/content/child"] }
+  utility: { default: true, description: "Include atomic chromium-content-utility", requires: ["chromium/content/utility"] }
+  gpu: { default: true, description: "Include atomic chromium-content-gpu", requires: ["chromium/content/gpu"] }
+  renderer: { default: true, description: "Include atomic chromium-content-renderer", requires: ["chromium/content/renderer"] }
+  browser: { default: true, description: "Include atomic chromium-content-browser", requires: ["chromium/content/browser"] }
+  app: { default: true, description: "Include atomic chromium-content-app", requires: ["chromium/content/app"] }

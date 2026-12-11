@@ -1,0 +1,35 @@
+schema: 1
+port: fastgltf--spnda
+
+url_template: "https://codeload.github.com/spnda/fastgltf/tar.gz/refs/tags/v{version}"
+options:
+  fastgltf_enable_tests:
+    type: bool
+    default: false
+    define: FASTGLTF_ENABLE_TESTS
+    description: "Build fastgltf tests"
+  fastgltf_enable_examples:
+    type: bool
+    default: false
+    define: FASTGLTF_ENABLE_EXAMPLES
+    description: "Build fastgltf examples"
+  fastgltf_use_64bit_float:
+    type: bool
+    default: false
+    define: FASTGLTF_USE_64BIT_FLOAT
+    description: "Use double precision floats"
+features:
+  no-tests:
+    default: false
+    description: Disable upstream test suite
+    args: ["-DFASTGLTF_ENABLE_TESTS=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

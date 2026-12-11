@@ -1,0 +1,35 @@
+schema: 1
+port: suites/go-dev
+
+options: {}
+features:
+  shfmt:
+    default: true
+    description: "Shell formatter"
+    requires: ["shfmt--mvdan"]
+    args: []
+  yq:
+    default: true
+    description: "YAML/JSON processor"
+    requires: ["yq--mikefarah"]
+    args: []
+  fzf:
+    default: false
+    description: "Fuzzy finder"
+    requires: ["fzf--junegunn"]
+    args: []
+  esbuild:
+    default: false
+    description: "Fast JS/TS bundler"
+    requires: ["esbuild--evanw"]
+    args: []
+  delve:
+    default: false
+    description: "Go debugger (dlv)"
+    requires: ["delve--go-delve"]
+    args: []
+  gopls:
+    default: false
+    description: "Go LSP server"
+    requires: ["gopls--golang"]
+    args: []

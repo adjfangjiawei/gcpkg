@@ -1,0 +1,52 @@
+schema: 1
+port: blake3--blake3-team
+
+url_template: "https://codeload.github.com/BLAKE3-team/BLAKE3/tar.gz/refs/tags/{version}"
+# BLAKE3 C build lives in the c/ subdir (cmake.source).
+# Feature switches for this port.
+options:
+  blake3_fetch_tbb:
+    type: bool
+    default: false
+    define: BLAKE3_FETCH_TBB
+    description: "CMake define -DBLAKE3_FETCH_TBB"
+  blake3_have_glibcxx:
+    type: bool
+    default: true
+    define: BLAKE3_HAVE_GLIBCXX
+    on_value: "TRUE"
+    off_value: "FALSE"
+    description: "CMake define -DBLAKE3_HAVE_GLIBCXX"
+  blake3_have_libcpp:
+    type: bool
+    default: false
+    define: BLAKE3_HAVE_LIBCPP
+    on_value: "TRUE"
+    off_value: "FALSE"
+    description: "CMake define -DBLAKE3_HAVE_LIBCPP"
+  blake3_use_tbb:
+    type: bool
+    default: false
+    define: BLAKE3_USE_TBB
+    description: "CMake define -DBLAKE3_USE_TBB"
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

@@ -1,0 +1,3 @@
+project: clipper2-core-cmake
+dependencies:
+  - clipper2-core

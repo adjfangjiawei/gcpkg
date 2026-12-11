@@ -1,0 +1,5 @@
+schema: 1
+name: sentencepiece-processor_init
+version: 0.1.0
+dependencies:
+  sentencepiece--google: {}

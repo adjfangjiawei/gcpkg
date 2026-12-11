@@ -1,0 +1,31 @@
+schema: 1
+port: soci/core
+
+url_template: "https://codeload.github.com/SOCI/soci/tar.gz/refs/tags/v{version}"
+options:
+  soci_cxx11:
+    type: bool
+    default: true
+    define: SOCI_CXX11
+    description: "Enable C++11 support"
+  soci_static:
+    type: bool
+    default: true
+    define: SOCI_STATIC
+    description: "Build static libsoci_core"
+  soci_shared:
+    type: bool
+    default: false
+    define: SOCI_SHARED
+    description: "Build shared libsoci_core"
+features:
+  static:
+    default: true
+    description: Build static libsoci_core.a
+    args: ["-DSOCI_STATIC=ON", "-DSOCI_SHARED=OFF", "-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libsoci_core.so
+    args: ["-DSOCI_SHARED=ON", "-DSOCI_STATIC=OFF", "-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

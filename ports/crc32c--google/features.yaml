@@ -1,0 +1,40 @@
+schema: 1
+port: crc32c--google
+
+url_template: "https://codeload.github.com/google/crc32c/tar.gz/refs/tags/{version}"
+options:
+  crc32c_build_tests:
+    type: bool
+    default: false
+    define: CRC32C_BUILD_TESTS
+    description: "Build CRC32C unit tests"
+  crc32c_build_benchmarks:
+    type: bool
+    default: false
+    define: CRC32C_BUILD_BENCHMARKS
+    description: "Build CRC32C benchmarks"
+  crc32c_use_glog:
+    type: bool
+    default: false
+    define: CRC32C_USE_GLOG
+    description: "Use Google Logging"
+  crc32c_install:
+    type: bool
+    default: true
+    define: CRC32C_INSTALL
+    description: "Install CRC32C targets"
+features:
+  no-tests:
+    default: false
+    description: Disable upstream test suite
+    args: ["-DCRC32C_BUILD_TESTS=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

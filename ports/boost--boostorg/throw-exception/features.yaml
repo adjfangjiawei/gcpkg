@@ -1,0 +1,10 @@
+schema: 1
+port: boost--boostorg/throw-exception
+
+url_template: "https://codeload.github.com/boostorg/throw_exception/tar.gz/refs/tags/boost-{version}"
+options: {}
+features:
+  default:
+    default: true
+    description: Install boost-throw-exception atomic component header
+    args: []

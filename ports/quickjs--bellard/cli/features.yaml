@@ -1,0 +1,9 @@
+schema: 1
+port: quickjs--bellard/cli
+
+url_template: "https://bellard.org/quickjs/quickjs-{version}.tar.xz"
+features:
+  default:
+    default: true
+    description: Build qjs and qjsc CLI binaries linking libquickjs
+    args: []

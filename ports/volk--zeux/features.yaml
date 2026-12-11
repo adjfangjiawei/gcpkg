@@ -1,0 +1,27 @@
+schema: 1
+port: volk--zeux
+url_template: "https://codeload.github.com/zeux/volk/tar.gz/refs/tags/vulkan-sdk-{version}.0"
+
+options:
+  volk_install:
+    type: bool
+    default: true
+    define: VOLK_INSTALL
+    description: "Generate installation targets for volk"
+  volk_pull_in_vulkan:
+    type: bool
+    default: true
+    define: VOLK_PULL_IN_VULKAN
+    description: "Automatically link Vulkan headers target"
+
+features:
+  static:
+    default: true
+    description: Build static libvolk.a
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libvolk.so
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

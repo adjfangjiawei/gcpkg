@@ -213,7 +213,7 @@ features:
   zlib:
     default: true
     description: Use the separately installed zlib source port (never the host libz)
-    requires: ["zlib"]
+    requires: ["zlib--madler"]
     args: []
   no-zlib:
     default: false

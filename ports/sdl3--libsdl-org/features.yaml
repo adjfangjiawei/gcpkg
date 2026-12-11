@@ -1,0 +1,272 @@
+schema: 1
+port: sdl3--libsdl-org
+
+url_template: "https://codeload.github.com/libsdl-org/SDL/tar.gz/refs/tags/release-{version}"
+# SDL3 static library with source-built ALSA/udev/dbus ports, no X11/EGL/Vulkan
+# License files are installed under share/doc/sdl3.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  compiler_supports_gcc_atomics:
+    type: bool
+    default: true
+    define: COMPILER_SUPPORTS_GCC_ATOMICS
+    on_value: "TRUE"
+    off_value: "FALSE"
+    description: "CMake define -DCOMPILER_SUPPORTS_GCC_ATOMICS"
+  libc_is_glibc:
+    type: bool
+    default: true
+    define: LIBC_IS_GLIBC
+    on_value: "TRUE"
+    off_value: "FALSE"
+    description: "CMake define -DLIBC_IS_GLIBC"
+  sdl_alsa:
+    type: bool
+    default: false
+    define: SDL_ALSA
+    description: "Enable ALSA audio driver"
+  sdl_alsa_shared:
+    type: bool
+    default: false
+    define: SDL_ALSA_SHARED
+    description: "CMake define -DSDL_ALSA_SHARED"
+  sdl_asan:
+    type: bool
+    default: false
+    define: SDL_ASAN
+    description: "CMake define -DSDL_ASAN"
+  sdl_audio:
+    type: bool
+    default: true
+    define: SDL_AUDIO
+    description: "Enable SDL3 audio subsystem"
+  sdl_camera:
+    type: bool
+    default: false
+    define: SDL_CAMERA
+    description: "Enable SDL3 camera subsystem"
+  sdl_ccache:
+    type: bool
+    default: false
+    define: SDL_CCACHE
+    description: "CMake define -DSDL_CCACHE"
+  sdl_clang_tidy:
+    type: bool
+    default: false
+    define: SDL_CLANG_TIDY
+    description: "CMake define -DSDL_CLANG_TIDY"
+  sdl_cpu_x64:
+    type: string
+    default: "1"
+    define: SDL_CPU_X64
+    description: "CMake define -DSDL_CPU_X64"
+  sdl_deps_shared:
+    type: bool
+    default: false
+    define: SDL_DEPS_SHARED
+    description: "CMake define -DSDL_DEPS_SHARED"
+  sdl_diskaudio:
+    type: bool
+    default: true
+    define: SDL_DISKAUDIO
+    description: "CMake define -DSDL_DISKAUDIO"
+  sdl_dlopen_notes:
+    type: bool
+    default: false
+    define: SDL_DLOPEN_NOTES
+    description: "CMake define -DSDL_DLOPEN_NOTES"
+  sdl_dummyaudio:
+    type: bool
+    default: true
+    define: SDL_DUMMYAUDIO
+    description: "CMake define -DSDL_DUMMYAUDIO"
+  sdl_dummyvideo:
+    type: bool
+    default: true
+    define: SDL_DUMMYVIDEO
+    description: "CMake define -DSDL_DUMMYVIDEO"
+  sdl_examples:
+    type: bool
+    default: false
+    define: SDL_EXAMPLES
+    description: "Build SDL3 example programs"
+  sdl_framework:
+    type: bool
+    default: false
+    define: SDL_FRAMEWORK
+    description: "Build SDL libraries as Apple Framework"
+  sdl_gpu:
+    type: bool
+    default: true
+    define: SDL_GPU
+    description: "Enable SDL3 GPU API subsystem"
+  sdl_haptic:
+    type: bool
+    default: true
+    define: SDL_HAPTIC
+    description: "Enable SDL3 haptic/force-feedback subsystem"
+  sdl_hidapi:
+    type: bool
+    default: true
+    define: SDL_HIDAPI
+    description: "Enable SDL3 HIDAPI controller drivers"
+  sdl_hidapi_libusb:
+    type: bool
+    default: false
+    define: SDL_HIDAPI_LIBUSB
+    description: "CMake define -DSDL_HIDAPI_LIBUSB"
+  sdl_install:
+    type: bool
+    default: true
+    define: SDL_INSTALL
+    description: "CMake define -DSDL_INSTALL"
+  sdl_install_cpack:
+    type: bool
+    default: false
+    define: SDL_INSTALL_CPACK
+    description: "CMake define -DSDL_INSTALL_CPACK"
+  sdl_install_docs:
+    type: bool
+    default: false
+    define: SDL_INSTALL_DOCS
+    description: "Install docs for SDL3"
+  sdl_install_tests:
+    type: bool
+    default: false
+    define: SDL_INSTALL_TESTS
+    description: "CMake define -DSDL_INSTALL_TESTS"
+  sdl_jack:
+    type: bool
+    default: false
+    define: SDL_JACK
+    description: "CMake define -DSDL_JACK"
+  sdl_joystick:
+    type: bool
+    default: true
+    define: SDL_JOYSTICK
+    description: "Enable SDL3 joystick/gamepad subsystem"
+  sdl_kmsdrm:
+    type: bool
+    default: false
+    define: SDL_KMSDRM
+    description: "CMake define -DSDL_KMSDRM"
+  sdl_liburing:
+    type: bool
+    default: false
+    define: SDL_LIBURING
+    description: "CMake define -DSDL_LIBURING"
+  sdl_offscreen:
+    type: bool
+    default: true
+    define: SDL_OFFSCREEN
+    description: "CMake define -DSDL_OFFSCREEN"
+  sdl_opengl:
+    type: bool
+    default: false
+    define: SDL_OPENGL
+    description: "Enable desktop OpenGL support"
+  sdl_opengles:
+    type: bool
+    default: false
+    define: SDL_OPENGLES
+    description: "Enable OpenGL ES support"
+  sdl_openvr:
+    type: bool
+    default: false
+    define: SDL_OPENVR
+    description: "CMake define -DSDL_OPENVR"
+  sdl_oss:
+    type: bool
+    default: false
+    define: SDL_OSS
+    description: "CMake define -DSDL_OSS"
+  sdl_pipewire:
+    type: bool
+    default: false
+    define: SDL_PIPEWIRE
+    description: "Enable PipeWire audio driver"
+  sdl_preseed:
+    type: bool
+    default: true
+    define: SDL_PRESEED
+    description: "Preseed CMake cache to speed up configuration"
+  sdl_pulseaudio:
+    type: bool
+    default: false
+    define: SDL_PULSEAUDIO
+    description: "Enable PulseAudio audio driver"
+  sdl_render:
+    type: bool
+    default: true
+    define: SDL_RENDER
+    description: "Enable SDL3 2D renderer subsystem"
+  sdl_render_vulkan:
+    type: bool
+    default: false
+    define: SDL_RENDER_VULKAN
+    description: "CMake define -DSDL_RENDER_VULKAN"
+  sdl_sndio:
+    type: bool
+    default: false
+    define: SDL_SNDIO
+    description: "CMake define -DSDL_SNDIO"
+  sdl_tests:
+    type: bool
+    default: false
+    define: SDL_TESTS
+    description: "Build SDL3 test suite"
+  sdl_video:
+    type: bool
+    default: true
+    define: SDL_VIDEO
+    description: "Enable SDL3 video subsystem"
+  sdl_vulkan:
+    type: bool
+    default: false
+    define: SDL_VULKAN
+    description: "Enable Vulkan rendering support"
+  sdl_wayland:
+    type: bool
+    default: true
+    define: SDL_WAYLAND
+    description: "Enable Wayland video driver"
+  sdl_wayland_libdecor_shared:
+    type: bool
+    default: false
+    define: SDL_WAYLAND_LIBDECOR_SHARED
+    description: "CMake define -DSDL_WAYLAND_LIBDECOR_SHARED"
+  sdl_wayland_shared:
+    type: bool
+    default: false
+    define: SDL_WAYLAND_SHARED
+    description: "CMake define -DSDL_WAYLAND_SHARED"
+  sdl_werror:
+    type: bool
+    default: false
+    define: SDL_WERROR
+    description: "CMake define -DSDL_WERROR"
+  sdl_x11:
+    type: bool
+    default: false
+    define: SDL_X11
+    description: "Enable X11 video driver"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

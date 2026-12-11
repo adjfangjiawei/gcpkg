@@ -1,0 +1,27 @@
+schema: 1
+port: libX11--xorg
+
+url_template: "https://www.x.org/archive/individual/lib/libX11-{version}.tar.xz"
+# ONE feature description per library. Enabled features inject
+# build arguments without editing build.lua.
+options:
+  specs:
+    type: bool
+    default: false
+    enable: "specs"
+    description: "Configure switch --enable-specs / --disable-specs"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+  static:
+    default: true
+    description: Build static libraries
+    args: ["--disable-shared"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["--enable-shared"]
+    conflicts: ["static"]

@@ -1,0 +1,13 @@
+schema: 1
+port: chromium/media
+features:
+  audio: { default: true, description: "Include atomic chromium-media-audio", requires: ["chromium/media/audio"] }
+  video: { default: true, description: "Include atomic chromium-media-video", requires: ["chromium/media/video"] }
+  formats: { default: true, description: "Include atomic chromium-media-formats", requires: ["chromium/media/formats"] }
+  muxers: { default: true, description: "Include atomic chromium-media-muxers", requires: ["chromium/media/muxers"] }
+  filters: { default: true, description: "Include atomic chromium-media-filters", requires: ["chromium/media/filters"] }
+  capture: { default: true, description: "Include atomic chromium-media-capture", requires: ["chromium/media/capture"] }
+  gpu: { default: true, description: "Include atomic chromium-media-gpu", requires: ["chromium/media/gpu"] }
+  midi: { default: true, description: "Include atomic chromium-media-midi", requires: ["chromium/media/midi"] }
+  cdm: { default: true, description: "Include atomic chromium-media-cdm", requires: ["chromium/media/cdm"] }
+  webrtc: { default: true, description: "Include atomic chromium-media-webrtc", requires: ["chromium/media/webrtc"] }

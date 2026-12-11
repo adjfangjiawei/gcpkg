@@ -1,0 +1,27 @@
+schema: 1
+port: libnftnl--netfilter
+
+url_template: "https://www.netfilter.org/projects/libnftnl/files/libnftnl-{version}.tar.xz"
+# ONE feature description per library. Enabled features inject
+# build arguments without editing build.lua.
+options:
+  doxygen:
+    type: bool
+    default: false
+    enable: "doxygen"
+    description: "Configure switch --enable-doxygen / --disable-doxygen"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+  static:
+    default: true
+    description: Build static libraries
+    args: ["--disable-shared"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["--enable-shared"]
+    conflicts: ["static"]

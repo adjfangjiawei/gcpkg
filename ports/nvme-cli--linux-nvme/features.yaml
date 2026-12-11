@@ -1,0 +1,39 @@
+schema: 1
+port: nvme-cli--linux-nvme
+
+url_template: "https://codeload.github.com/linux-nvme/nvme-cli/tar.gz/refs/tags/v{version}"
+# NVMe query CLI built on libnvme.
+# Feature switches for this port.
+options:
+  docs:
+    type: enum
+    default: "false"
+    values: ["false", "man", "html", "all"]
+    meson: "docs"
+    description: "Build nvme-cli man pages / HTML docs"
+  json_c:
+    type: enum
+    default: "auto"
+    values: ["enabled", "disabled", "auto"]
+    meson: "json-c"
+    description: "Enable JSON output formatting via json-c"
+  pdc_enabled:
+    type: bool
+    default: false
+    meson: "pdc-enabled"
+    description: "Enable Persistent Discovery Controller support"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-Ddefault_library=static"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-Ddefault_library=shared"]
+    conflicts: ["static"]

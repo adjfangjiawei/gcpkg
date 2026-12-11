@@ -1,8 +1,0 @@
-schema: 1
-port: quiche-suite
-features:
-  http2: { default: true, description: "Include atomic quiche-http2", requires: ["quiche-http2"] }
-  spdy: { default: true, description: "Include atomic quiche-spdy", requires: ["quiche-spdy"] }
-  balsa: { default: false, description: "Include atomic quiche-balsa", requires: ["quiche-balsa"] }
-  quic: { default: false, description: "Include atomic quiche-quic", requires: ["quiche-quic"] }
-  ohttp: { default: false, description: "Include atomic quiche-ohttp", requires: ["quiche-ohttp"] }

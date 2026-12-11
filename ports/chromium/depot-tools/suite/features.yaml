@@ -1,0 +1,11 @@
+schema: 1
+port: chromium/depot-tools/suite
+features:
+  ccache:
+    default: false
+    description: Include ccache compiler cache
+    requires: ["ccache"]
+  sccache:
+    default: false
+    description: Include sccache compiler cache
+    requires: ["sccache--mozilla"]

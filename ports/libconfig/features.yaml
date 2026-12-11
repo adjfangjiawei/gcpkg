@@ -1,6 +1,0 @@
-schema: 1
-port: libconfig
-
-# Umbrella meta-port composing atomic libconfig-c + libconfig-cpp.
-options: {}
-features: {}

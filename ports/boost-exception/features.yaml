@@ -1,8 +1,0 @@
-schema: 1
-port: boost-exception
-url_template: "https://codeload.github.com/boostorg/exception/tar.gz/refs/tags/boost-{version}"
-options: {}
-features:
-  headers:
-    default: true
-    description: Install official boostorg/exception headers

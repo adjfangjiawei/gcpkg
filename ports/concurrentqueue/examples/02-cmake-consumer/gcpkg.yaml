@@ -1,3 +1,0 @@
-project: concurrentqueue-cmake
-dependencies:
-  - concurrentqueue

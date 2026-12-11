@@ -1,0 +1,5 @@
+schema: 1
+port: pkgconf/cli
+url_template: "https://distfiles.ariadne.space/pkgconf/pkgconf-{version}.tar.xz"
+options: {}
+features: {}

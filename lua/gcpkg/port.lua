@@ -34,60 +34,102 @@ function M.default_roots()
     return util.uniq(roots)
 end
 
-local NON_PORT_SUBDIRS = {
-    examples = true,
-    patches = true,
-    docs = true,
-    tests = true,
-    files = true,
-}
-
-local function build_root_index(roots)
-    local index = {}
+-- Load explicit `<root>/aliases.yaml` short-name mappings across port roots
+-- in O(roots) without walking the entire port tree. Never guesses leaf names implicitly.
+local function load_aliases(roots)
+    local aliases = {}
     for _, root in ipairs(roots or {}) do
-        if fs.isdir(root) then
-            for _, entry in ipairs(fs.listdir(root) or {}) do
-                if entry:sub(1, 1) ~= "." and entry:sub(1, 1) ~= "_" then
-                    local dir = util.join(root, entry)
-                    if not index[entry] and fs.isfile(util.join(dir, "build.lua")) then
-                        index[entry] = dir
-                    end
-                    -- 2-level ecosystem family directory (ports/<family>/<port>/build.lua)
-                    if fs.isdir(dir) and not NON_PORT_SUBDIRS[entry] then
-                        for _, sub in ipairs(fs.listdir(dir) or {}) do
-                            if sub:sub(1, 1) ~= "." and sub:sub(1, 1) ~= "_" and not NON_PORT_SUBDIRS[sub] then
-                                local subDir = util.join(dir, sub)
-                                if not index[sub] and fs.isfile(util.join(subDir, "build.lua")) then
-                                    index[sub] = subDir
-                                end
-                            end
-                        end
+        local aliasPath = util.join(root, "aliases.yaml")
+        if fs.isfile(aliasPath) then
+            local ok, doc = pcall(yaml.parse_file, aliasPath)
+            if ok and type(doc) == "table" then
+                local tbl = type(doc.aliases) == "table" and doc.aliases or doc
+                for k, v in pairs(tbl) do
+                    if k ~= "schema" and type(v) == "string" and not aliases[k] then
+                        aliases[k] = v
                     end
                 end
             end
         end
     end
-    return index
+    return aliases
+end
+
+local function ensure_aliases(roots)
+    local effRoots = roots or M.get_roots()
+    local key = table.concat(effRoots, "\0")
+    if M._aliases_key ~= key or not M._aliases then
+        M._aliases = load_aliases(effRoots)
+        M._aliases_key = key
+        M._find_cache = {}
+    end
+    return effRoots, M._aliases
+end
+
+local function safe_rel_port(s)
+    if s == "" or s:sub(1, 1) == "/" or s:find("%.%.", 1, true) then
+        return false
+    end
+    return true
+end
+
+local function direct_find(rel, effRoots)
+    if not safe_rel_port(rel) then return nil end
+    for _, root in ipairs(effRoots) do
+        local dir = util.join(root, rel)
+        if fs.isfile(util.join(dir, "build.lua")) then
+            return dir
+        end
+    end
+    return nil
 end
 
 function M.set_roots(roots)
     M.roots = roots
-    M._index = nil
-    M._index_key = nil
+    M._aliases = nil
+    M._aliases_key = nil
+    M._find_cache = nil
 end
 
 function M.get_roots()
     return M.roots or M.default_roots()
 end
 
+function M.aliases(roots)
+    local _, aliases = ensure_aliases(roots)
+    return aliases
+end
+
+-- O(1) direct tree-path lookup (`ports/<pkg>--<owner>[/<subport>...]/build.lua`),
+-- falling back strictly to explicit `<root>/aliases.yaml` (never guesses leaf names).
 function M.find(name, roots)
-    local effRoots = roots or M.get_roots()
-    local key = table.concat(effRoots, "\0")
-    if M._index_key ~= key or not M._index then
-        M._index = build_root_index(effRoots)
-        M._index_key = key
+    local effRoots, aliases = ensure_aliases(roots)
+    local s = tostring(name or "")
+    local cached = M._find_cache and M._find_cache[s]
+    if cached ~= nil then
+        if cached == false then return nil, s end
+        return cached.dir, cached.canon
     end
-    return M._index[tostring(name)]
+    local dir = direct_find(s, effRoots)
+    if dir then
+        M._find_cache[s] = { dir = dir, canon = s }
+        return dir, s
+    end
+    local mapped = aliases[s]
+    if mapped then
+        dir = direct_find(mapped, effRoots)
+        if dir then
+            M._find_cache[s] = { dir = dir, canon = mapped }
+            return dir, mapped
+        end
+    end
+    M._find_cache[s] = false
+    return nil, s
+end
+
+function M.resolve_name(name, roots)
+    local _, canon = M.find(name, roots)
+    return canon
 end
 
 function M.load(dir)
@@ -438,11 +480,16 @@ function M.install(spec_name, cfg)
         error("port.install: missing cfg.store")
     end
 
-    local name, wanted = tostring(spec_name):match("^([^@]+)@(.+)$")
-    name = name or tostring(spec_name)
+    local rawName, wanted = tostring(spec_name):match("^([^@]+)@(.+)$")
+    rawName = rawName or tostring(spec_name)
+    local name = M.resolve_name(rawName, cfg.ports)
 
-    local inlineExtra = cfg.dep_options and cfg.dep_options[name] or nil
+    local inlineExtra = cfg.dep_options and (cfg.dep_options[name] or cfg.dep_options[rawName]) or nil
     local portOpts = optionsMod.for_port(cfg.options, name, inlineExtra)
+    if rawName ~= name then
+        local aliasOpts = optionsMod.for_port(cfg.options, rawName)
+        portOpts = optionsMod.merge_port(aliasOpts, portOpts)
+    end
     if portOpts.source and portOpts.source.dir and cfg.project_dir and
        not util.isabs(portOpts.source.dir) then
         portOpts.source.dir = util.abs(portOpts.source.dir, cfg.project_dir)
@@ -518,6 +565,11 @@ function M.install(spec_name, cfg)
 
     -- Merge per-port feature toggles declared inside `options:` / `packages:`
     local localRequests = util.deepcopy(cfg.requests or {})
+    -- Forward explicit CLI/YAML feature requests written against an alias (e.g. `-f zlib:shared`)
+    -- onto the resolved canonical ID (`zlib--madler`).
+    if rawName ~= name and type(localRequests[rawName]) == "table" then
+        localRequests[name] = util.merge(localRequests[rawName], localRequests[name] or {})
+    end
     if cfg.options and cfg.options["*"] and cfg.options["*"].features then
         optionsMod.apply_features_to_requests(localRequests, "*", cfg.options["*"].features)
     end
@@ -830,8 +882,9 @@ function M.install(spec_name, cfg)
                 return util.deepcopy(f.defines or {})
             end,
             dep = function(depName)
+                local canonDep = M.resolve_name(depName, cfg.ports)
                 for _, m in ipairs(ordered) do
-                    if m.name == depName or m.key == depName then
+                    if m.name == depName or m.name == canonDep or m.key == depName then
                         return m
                     end
                 end
@@ -839,18 +892,30 @@ function M.install(spec_name, cfg)
             end,
             -- Load a Lua build-rule helper installed by a build-rules dependency
             -- port (`<dep.prefix>/share/gcpkg-rules/<ruleName>.lua`). Keeps all
-            -- family-specific build rules versioned inside the dependency graph.
+            -- family/subsystem build rules versioned inside the dependency graph.
             load_rule = function(depName, ruleName)
+                local canonDep = M.resolve_name(depName, cfg.ports)
                 local m = nil
                 for _, dm in ipairs(ordered) do
-                    if dm.name == depName or dm.key == depName then m = dm; break end
+                    if dm.name == depName or dm.name == canonDep or dm.key == depName then m = dm; break end
                 end
                 assert(m and m.prefix,
                        "gcpkg: build-rules dependency '" .. tostring(depName) .. "' is not in dependencies")
-                local clean = tostring(ruleName or depName):gsub("%.lua$", "")
-                local p = util.join(m.prefix, "share", "gcpkg-rules", clean .. ".lua")
+                local rulesDir = util.join(m.prefix, "share", "gcpkg-rules")
+                local p
+                if ruleName and tostring(ruleName) ~= "" then
+                    local clean = tostring(ruleName):gsub("%.lua$", "")
+                    p = util.join(rulesDir, clean .. ".lua")
+                else
+                    local luaFiles = {}
+                    for _, f in ipairs(fs.listdir(rulesDir) or {}) do
+                        if f:match("%.lua$") then luaFiles[#luaFiles + 1] = util.join(rulesDir, f) end
+                    end
+                    table.sort(luaFiles)
+                    p = luaFiles[1] or util.join(rulesDir, "rules.lua")
+                end
                 assert(fs.isfile(p),
-                       "gcpkg: build-rule '" .. clean .. ".lua' missing in " .. tostring(depName) .. " (" .. p .. ")")
+                       "gcpkg: build-rule missing in " .. tostring(depName) .. " (" .. tostring(p) .. ")")
                 return gcpkg.sys.loadchunk(p)
             end,
         }

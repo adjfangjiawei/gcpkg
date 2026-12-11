@@ -1,0 +1,42 @@
+schema: 1
+port: libgcrypt--gnupg
+
+url_template: "https://gnupg.org/ftp/gcrypt/libgcrypt/libgcrypt-{version}.tar.bz2"
+# GNU crypto library; depends on libgpg-error.
+# Feature switches for this port.
+options:
+  asm:
+    type: bool
+    default: true
+    enable: "asm"
+    description: "Enable architecture assembly optimizations"
+  doc:
+    type: bool
+    default: false
+    enable: "doc"
+    description: "Build libgcrypt documentation"
+  hmac_binary_check:
+    type: bool
+    default: false
+    enable: "hmac-binary-check"
+    description: "Enable FIPS HMAC binary integrity check"
+  m_guard:
+    type: bool
+    default: false
+    enable: "m-guard"
+    description: "Enable memory guard debugging"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+  static:
+    default: true
+    description: Build static libraries
+    args: ["--enable-static", "--disable-shared"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["--enable-shared", "--disable-static"]
+    conflicts: ["static"]

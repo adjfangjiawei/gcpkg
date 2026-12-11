@@ -882,12 +882,13 @@ function M.main(args)
     elseif cmd == "info" then
         local name = o.positional[2]
         if not name then error("info needs a port name") end
-        local dir = port.find(name, roots)
+        local dir, canon = port.find(name, roots)
         if not dir then error("port '" .. name .. "' not found") end
         local spec = port.load(dir)
         local fspec = port.features_file(dir) or {}
         local tmpl, tkind = versionMod.template_info(spec, fspec)
-        log.step("port " .. (spec.name or name) .. " @ " .. tostring(spec.version or "?"))
+        log.step("port " .. (spec.name or canon) .. " @ " .. tostring(spec.version or "?") ..
+                 (canon ~= name and (" (alias: " .. name .. ")") or ""))
         log.info("  dir         : " .. dir)
         log.info("  kind        : " .. tostring(spec._recipe_kind or "custom"))
         if spec.description then log.info("  description : " .. tostring(spec.description)) end
@@ -1027,7 +1028,7 @@ function M.main(args)
     elseif cmd == "ports" then
         local graph = require("gcpkg.graph")
         local ports = graph.ports(roots)
-        local layers = graph.layers(ports, o.requests)
+        local layers = graph.layers(ports, o.requests, roots)
         local names = util.keys(ports)
         table.sort(names, function(a, b)
             if layers[a] ~= layers[b] then
@@ -1053,8 +1054,10 @@ function M.main(args)
             error("graph needs a port name")
         end
         local graph = require("gcpkg.graph")
-        local order = graph.order(name, graph.ports(roots), o.requests, o.options)
-        log.step("bottom-up build order for " .. name .. ":")
+        local ports = graph.ports(roots)
+        local order = graph.order(name, ports, o.requests, o.options, roots)
+        local canon = port.resolve_name(name, roots)
+        log.step("bottom-up build order for " .. canon .. (canon ~= name and (" (alias: " .. name .. ")") or "") .. ":")
         for i, n in ipairs(order) do
             log.info(string.format("  %2d. %s", i, n))
         end
@@ -1062,7 +1065,7 @@ function M.main(args)
     elseif cmd == "check" then
         local graph = require("gcpkg.graph")
         local ports = graph.ports(roots)
-        local problems = graph.validate(ports, o.requests)
+        local problems = graph.validate(ports, o.requests, roots)
         for _, p in ipairs(problems) do
             log.warn("  " .. p)
         end

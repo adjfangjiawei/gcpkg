@@ -1,5 +1,0 @@
-schema: 1
-name: span-lite-subspan_sum
-version: 0.1.0
-dependencies:
-  span-lite: {}

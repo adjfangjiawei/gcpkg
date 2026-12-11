@@ -1,0 +1,15 @@
+schema: 1
+port: ruff--astral-sh
+
+url_template: "https://github.com/astral-sh/ruff/releases/download/{version}/ruff-x86_64-unknown-linux-gnu.tar.gz"
+options: {}
+features:
+  sanity:
+    default: true
+    description: Verify ruff --version after install
+    args: []
+  no-sanity:
+    default: false
+    description: Skip smoke check
+    conflicts: ["sanity"]
+    args: []

@@ -1,0 +1,10 @@
+schema: 1
+port: stb--nothings/vorbis
+
+url_template: "https://codeload.github.com/nothings/stb/tar.gz/{version}"
+options: {}
+features:
+  default:
+    default: true
+    description: Install stb-vorbis atomic component header
+    args: []

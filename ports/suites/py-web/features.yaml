@@ -1,0 +1,35 @@
+schema: 1
+port: suites/py-web
+
+options: {}
+features:
+  flask:
+    default: true
+    description: "Flask WSGI framework"
+    requires: ["py-flask--pallets"]
+    args: []
+  jinja2:
+    default: true
+    description: "Jinja2 template engine"
+    requires: ["py-jinja2--pallets"]
+    args: []
+  requests:
+    default: true
+    description: "Requests HTTP client"
+    requires: ["py-requests--psf"]
+    args: []
+  starlette:
+    default: false
+    description: "Starlette ASGI framework"
+    requires: ["py-starlette--encode"]
+    args: []
+  uvicorn:
+    default: false
+    description: "Uvicorn ASGI server"
+    requires: ["py-uvicorn--encode"]
+    args: []
+  httpx:
+    default: false
+    description: "HTTPX async HTTP client"
+    requires: ["py-httpx--encode"]
+    args: []

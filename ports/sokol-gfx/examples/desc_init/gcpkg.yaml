@@ -1,5 +1,0 @@
-schema: 1
-name: sokol-gfx-desc_init
-version: 0.1.0
-dependencies:
-  sokol-gfx: {}

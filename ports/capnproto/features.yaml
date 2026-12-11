@@ -6,12 +6,12 @@ features:
   async:
     default: true
     description: Include kj-async event loop & promises
-    requires: ["kj-async"]
+    requires: ["capnproto/kj-async"]
   rpc:
     default: true
     description: Include capnp-rpc capability RPC protocol
-    requires: ["capnp-rpc"]
+    requires: ["capnproto/capnp-rpc"]
   json:
     default: true
     description: Include capnp-json codec
-    requires: ["capnp-json"]
+    requires: ["capnproto/capnp-json"]

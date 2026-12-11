@@ -1,0 +1,10 @@
+schema: 1
+port: wyhash--wangyi-fudan
+
+url_template: "https://codeload.github.com/wangyi-fudan/wyhash/tar.gz/refs/tags/{version}"
+options: {}
+features:
+  default:
+    default: true
+    description: Install public headers
+    args: []

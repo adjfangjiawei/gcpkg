@@ -1,0 +1,5 @@
+schema: 1
+name: sokol-fetch-setup_shutdown
+version: 0.1.0
+dependencies:
+  sokol--floooh/fetch: {}

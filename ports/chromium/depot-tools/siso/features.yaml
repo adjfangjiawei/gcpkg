@@ -1,0 +1,4 @@
+schema: 1
+port: chromium/depot-tools/siso
+features:
+  default: { default: true, description: "Provide depot-tools-siso from depot-tools" }

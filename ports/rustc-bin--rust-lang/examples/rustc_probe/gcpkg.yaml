@@ -1,0 +1,5 @@
+schema: 1
+name: rustc-bin-rustc_probe
+version: 0.1.0
+dependencies:
+  rustc-bin--rust-lang: {}

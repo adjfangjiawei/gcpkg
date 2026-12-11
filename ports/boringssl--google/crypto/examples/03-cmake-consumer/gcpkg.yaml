@@ -1,0 +1,3 @@
+project: boringssl-crypto-cmake
+dependencies:
+  - boringssl-crypto

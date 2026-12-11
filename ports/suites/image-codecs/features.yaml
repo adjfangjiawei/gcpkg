@@ -1,0 +1,50 @@
+schema: 1
+port: suites/image-codecs
+
+options: {}
+features:
+  png:
+    default: true
+    description: "libpng PNG codec"
+    requires: ["libpng--pnggroup"]
+    args: []
+  jpeg:
+    default: true
+    description: "libjpeg-turbo SIMD JPEG codec"
+    requires: ["libjpeg-turbo"]
+    args: []
+  qoi:
+    default: true
+    description: "QOI lossless image format"
+    requires: ["qoi--phoboslab"]
+    args: []
+  lodepng:
+    default: true
+    description: "lodepng zero-dep PNG codec"
+    requires: ["lodepng--lvandeve"]
+    args: []
+  stb-image:
+    default: true
+    description: "stb_image decoder"
+    requires: ["stb--nothings/image"]
+    args: []
+  stb-image-write:
+    default: true
+    description: "stb_image_write encoder"
+    requires: ["stb--nothings/image-write"]
+    args: []
+  webp:
+    default: false
+    description: "Google WebP codec"
+    requires: ["libwebp--webmproject"]
+    args: []
+  tiff:
+    default: false
+    description: "libtiff TIFF codec"
+    requires: ["libtiff"]
+    args: []
+  openexr:
+    default: false
+    description: "OpenEXR HDR image format"
+    requires: ["openexr--academysoftwarefoundation"]
+    args: []

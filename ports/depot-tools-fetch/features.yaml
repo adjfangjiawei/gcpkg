@@ -1,4 +1,0 @@
-schema: 1
-port: depot-tools-fetch
-features:
-  default: { default: true, description: "Provide depot-tools-fetch from depot-tools" }

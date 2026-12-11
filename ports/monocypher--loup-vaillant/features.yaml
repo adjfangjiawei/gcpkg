@@ -1,0 +1,14 @@
+schema: 1
+port: monocypher--loup-vaillant
+
+url_template: "https://monocypher.org/download/monocypher-{version}.tar.gz"
+options: {}
+features:
+  static:
+    default: true
+    description: Build static libmonocypher.a
+    args: []
+  shared:
+    default: false
+    description: Build shared libmonocypher.so
+    args: []

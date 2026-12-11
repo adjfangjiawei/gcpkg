@@ -1,0 +1,82 @@
+schema: 1
+port: gnutls--gnupg
+
+url_template: "https://www.gnupg.org/ftp/gcrypt/gnutls/v{major_minor}/gnutls-{version}.tar.xz"
+# Widest new dependency surface: nettle, gmp, libtasn1, libidn2, libunistring and the existing zlib port.
+# Feature switches for this port.
+options:
+  brotli:
+    type: bool
+    default: false
+    with: "brotli"
+    description: "Enable Brotli certificate compression"
+  cxx:
+    type: bool
+    default: true
+    enable: "cxx"
+    description: "Build C++ wrapper library (libgnutlsxx)"
+  dane:
+    type: bool
+    default: false
+    enable: "libdane"
+    description: "Enable DANE DNSSEC certificate verification"
+  doc:
+    type: bool
+    default: false
+    enable: "doc"
+    description: "Build GnuTLS documentation"
+  guile:
+    type: bool
+    default: false
+    enable: "guile"
+    description: "Build Guile Scheme bindings"
+  nls:
+    type: bool
+    default: false
+    enable: "nls"
+    description: "Enable Native Language Support"
+  openssl_compatibility:
+    type: bool
+    default: false
+    enable: "openssl-compatibility"
+    description: "Build OpenSSL compatibility wrapper library"
+  p11_kit:
+    type: bool
+    default: false
+    with: "p11-kit"
+    description: "Enable PKCS #11 smartcard support via p11-kit"
+  tools:
+    type: bool
+    default: true
+    enable: "tools"
+    description: "Build gnutls-cli / certtool CLI utilities"
+  tpm2:
+    type: bool
+    default: false
+    with: "tpm2"
+    description: "Enable TPM 2.0 support"
+  zlib:
+    type: bool
+    default: true
+    with: "zlib"
+    description: "Enable zlib compression support"
+  zstd:
+    type: bool
+    default: false
+    with: "zstd"
+    description: "Enable zstd certificate compression"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+  static:
+    default: true
+    description: Build static libraries
+    args: ["--enable-static", "--disable-shared"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["--enable-shared", "--disable-static"]
+    conflicts: ["static"]

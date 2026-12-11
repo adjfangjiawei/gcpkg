@@ -1,0 +1,10 @@
+schema: 1
+port: stb--nothings/ds
+
+url_template: "https://codeload.github.com/nothings/stb/tar.gz/{version}"
+options: {}
+features:
+  default:
+    default: true
+    description: Install stb-ds atomic component header
+    args: []

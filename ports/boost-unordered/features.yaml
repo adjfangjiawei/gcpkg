@@ -1,8 +1,0 @@
-schema: 1
-port: boost-unordered
-url_template: "https://codeload.github.com/boostorg/unordered/tar.gz/refs/tags/boost-{version}"
-options: {}
-features:
-  headers:
-    default: true
-    description: Install official boostorg/unordered headers

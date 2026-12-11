@@ -1,0 +1,47 @@
+schema: 1
+port: libsodium--jedisct1
+
+url_template: "https://download.libsodium.org/libsodium/releases/libsodium-{version}.tar.gz"
+# Self-contained modern crypto (autotools).
+# Feature switches for this port.
+options:
+  asm:
+    type: bool
+    default: true
+    enable: "asm"
+    description: "Enable assembly implementations"
+  minimal:
+    type: bool
+    default: false
+    enable: "minimal"
+    description: "Only compile the minimum set of modern APIs"
+  opt:
+    type: bool
+    default: false
+    enable: "opt"
+    description: "Optimize for native build host CPU (-march=native)"
+  pie:
+    type: bool
+    default: true
+    enable: "pie"
+    description: "Produce position-independent executables"
+  ssp:
+    type: bool
+    default: true
+    enable: "ssp"
+    description: "Enable stack-smashing protection"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+  static:
+    default: true
+    description: Build static libraries
+    args: ["--enable-static", "--disable-shared"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["--enable-shared", "--disable-static"]
+    conflicts: ["static"]

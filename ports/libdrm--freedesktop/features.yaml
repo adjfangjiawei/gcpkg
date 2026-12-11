@@ -1,0 +1,128 @@
+schema: 1
+port: libdrm--freedesktop
+
+url_template: "https://dri.freedesktop.org/libdrm/libdrm-{version}.tar.xz"
+# ONE feature description per library. Enabled features inject
+# build arguments without editing build.lua.
+options:
+  amdgpu:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "amdgpu"
+    description: "Meson option -Damdgpu"
+  cairo_tests:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "cairo-tests"
+    description: "Meson option -Dcairo-tests"
+  default_library:
+    type: enum
+    default: "static"
+    values: ["static", "shared", "both"]
+    meson: "default_library"
+    description: "Build static, shared, or both libraries (-Ddefault_library)"
+  etnaviv:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "etnaviv"
+    description: "Meson option -Detnaviv"
+  exynos:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "exynos"
+    description: "Meson option -Dexynos"
+  freedreno:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "freedreno"
+    description: "Meson option -Dfreedreno"
+  install_test_programs:
+    type: bool
+    default: false
+    meson: "install-test-programs"
+    description: "Meson option -Dinstall-test-programs"
+  intel:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "intel"
+    description: "Meson option -Dintel"
+  man_pages:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "man-pages"
+    description: "Meson option -Dman-pages"
+  nouveau:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "nouveau"
+    description: "Meson option -Dnouveau"
+  omap:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "omap"
+    description: "Meson option -Domap"
+  radeon:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "radeon"
+    description: "Meson option -Dradeon"
+  tegra:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "tegra"
+    description: "Meson option -Dtegra"
+  tests:
+    type: bool
+    default: false
+    meson: "tests"
+    description: "Meson option -Dtests"
+  udev:
+    type: bool
+    default: false
+    meson: "udev"
+    description: "Meson option -Dudev"
+  valgrind:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "valgrind"
+    description: "Meson option -Dvalgrind"
+  vc4:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "vc4"
+    description: "Meson option -Dvc4"
+  vmwgfx:
+    type: enum
+    default: "disabled"
+    values: ["enabled", "disabled", "auto"]
+    meson: "vmwgfx"
+    description: "Meson option -Dvmwgfx"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+    args: ["-Dtests=false"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-Ddefault_library=static"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-Ddefault_library=shared"]
+    conflicts: ["static"]

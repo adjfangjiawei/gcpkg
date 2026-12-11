@@ -1,0 +1,40 @@
+schema: 1
+port: suites/physics-game
+
+options: {}
+features:
+  entt:
+    default: true
+    description: "EnTT C++ ECS framework"
+    requires: ["entt--skypjack"]
+    args: []
+  flecs:
+    default: true
+    description: "Flecs C/C++ ECS framework"
+    requires: ["flecs--sandermertens"]
+    args: []
+  glm:
+    default: true
+    description: "OpenGL Mathematics (GLM)"
+    requires: ["glm--g-truc"]
+    args: []
+  box2d:
+    default: true
+    description: "Box2D 2D physics engine"
+    requires: ["box2d--erincatto"]
+    args: []
+  recastnavigation:
+    default: true
+    description: "Recast & Detour navmesh suite"
+    requires: ["recastnavigation"]
+    args: []
+  bullet3:
+    default: false
+    description: "Bullet 3D physics engine"
+    requires: ["bullet3--bulletphysics"]
+    args: []
+  joltphysics:
+    default: false
+    description: "Jolt 3D physics engine"
+    requires: ["joltphysics--jrouwe"]
+    args: []

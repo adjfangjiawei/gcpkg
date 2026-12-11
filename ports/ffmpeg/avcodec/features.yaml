@@ -1,0 +1,101 @@
+schema: 1
+port: ffmpeg/avcodec
+url_template: "https://ffmpeg.org/releases/ffmpeg-{version}.tar.xz"
+
+options:
+  programs:
+    type: bool
+    default: false
+    on_args: ["--enable-programs"]
+    off_args: ["--disable-programs"]
+    description: "Build ffmpeg/ffprobe CLI programs"
+  doc:
+    type: bool
+    default: false
+    on_args: ["--enable-doc"]
+    off_args: ["--disable-doc"]
+    description: "Build FFmpeg documentation"
+  asm:
+    type: bool
+    default: false
+    on_args: ["--enable-asm"]
+    off_args: ["--disable-asm"]
+    description: "Enable x86/ARM assembly optimizations (requires nasm/yasm)"
+  pic:
+    type: bool
+    default: true
+    on_args: ["--enable-pic"]
+    off_args: ["--disable-pic"]
+    description: "Build position-independent code"
+  gpl:
+    type: bool
+    default: false
+    on_args: ["--enable-gpl"]
+    off_args: ["--disable-gpl"]
+    description: "Enable GPL components"
+  network:
+    type: bool
+    default: false
+    on_args: ["--enable-network"]
+    off_args: ["--disable-network"]
+    description: "Enable network protocols"
+  zlib:
+    type: bool
+    default: false
+    on_args: ["--enable-zlib"]
+    off_args: ["--disable-zlib"]
+    description: "Enable zlib compression"
+  avutil:
+    type: bool
+    default: true
+    on_args: ["--enable-avutil"]
+    off_args: ["--disable-avutil"]
+    description: "Enable libavutil"
+  swresample:
+    type: bool
+    default: true
+    on_args: ["--enable-swresample"]
+    off_args: ["--disable-swresample"]
+    description: "Enable libswresample"
+  swscale:
+    type: bool
+    default: false
+    on_args: ["--enable-swscale"]
+    off_args: ["--disable-swscale"]
+    description: "Enable libswscale"
+  avcodec:
+    type: bool
+    default: true
+    on_args: ["--enable-avcodec"]
+    off_args: ["--disable-avcodec"]
+    description: "Enable libavcodec"
+  avformat:
+    type: bool
+    default: false
+    on_args: ["--enable-avformat"]
+    off_args: ["--disable-avformat"]
+    description: "Enable libavformat"
+  avfilter:
+    type: bool
+    default: false
+    on_args: ["--enable-avfilter"]
+    off_args: ["--disable-avfilter"]
+    description: "Enable libavfilter"
+  avdevice:
+    type: bool
+    default: false
+    on_args: ["--enable-avdevice"]
+    off_args: ["--disable-avdevice"]
+    description: "Enable libavdevice"
+
+features:
+  static:
+    default: true
+    description: Build static libavcodec.a
+    args: ["--enable-static", "--disable-shared"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libavcodec.so
+    args: ["--disable-static", "--enable-shared"]
+    conflicts: ["static"]

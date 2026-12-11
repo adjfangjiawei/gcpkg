@@ -1,0 +1,10 @@
+schema: 1
+port: boost--boostorg/preprocessor
+
+url_template: "https://codeload.github.com/boostorg/preprocessor/tar.gz/refs/tags/boost-{version}"
+options: {}
+features:
+  default:
+    default: true
+    description: Install boost-preprocessor atomic component header
+    args: []

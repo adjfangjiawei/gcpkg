@@ -1,3 +1,0 @@
-project: as-array-cmake
-dependencies:
-  - angelscript-scriptarray

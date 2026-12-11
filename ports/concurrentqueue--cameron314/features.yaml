@@ -1,0 +1,27 @@
+schema: 1
+port: concurrentqueue--cameron314
+
+url_template: "https://codeload.github.com/cameron314/concurrentqueue/tar.gz/refs/tags/v{version}"
+# Header-only lock-free queue; installs under include/concurrentqueue.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

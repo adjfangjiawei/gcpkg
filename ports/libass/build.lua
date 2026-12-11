@@ -11,8 +11,8 @@ return recipe.meson {
     homepage = "https://github.com/libass/libass",
     description = "libass static subtitle renderer on source-built font/shaping ports",
     source = { url = "https://codeload.github.com/libass/libass/tar.gz/refs/tags/0.17.5", sha256 = "fa286fc9ee1ba3b932703a3df7b8474d01dc8abe29ec69b6fa68781dc4bf7acc", strip = 1 },
-    dependencies = { "meson", "freetype", "fribidi", "harfbuzz", "fontconfig", "expat",
-                     "bzip2", "brotli", "libpng", "zlib" },
+    dependencies = { "meson--mesonbuild", "freetype", "fribidi", "harfbuzz", "fontconfig--freedesktop", "expat--libexpat",
+                     "bzip2--sourceware", "brotli--google", "libpng--pnggroup", "zlib--madler" },
     pre_build = function(ctx) helpers.restrict_pkgconfig(ctx) end,
     meson = {
         options = {},

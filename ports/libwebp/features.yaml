@@ -1,5 +1,0 @@
-schema: 1
-port: libwebp
-url_template: "https://codeload.github.com/webmproject/libwebp/tar.gz/refs/tags/v{version}"
-features:
-  full: { default: true, description: "Include all atomic components of libwebp-suite" }

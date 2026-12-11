@@ -1,0 +1,10 @@
+schema: 1
+port: dr-flac--mackron
+
+url_template: "https://codeload.github.com/mackron/dr_libs/tar.gz/refs/tags/{version}"
+options: {}
+features:
+  default:
+    default: true
+    description: Install dr-flac atomic component header
+    args: []

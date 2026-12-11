@@ -7,6 +7,6 @@ return recipe.meta {
     license = "ISC",
     homepage = "https://gitea.treehouse.systems/ariadne/pkgconf",
     description = "Self-contained package compiler and linker metadata toolkit (umbrella: libpkgconf + pkgconf-cli)",
-    dependencies = { "libpkgconf", "pkgconf-cli" },
+    dependencies = { "pkgconf/libpkgconf", "pkgconf/cli" },
     exports = { includes = {}, libdirs = {}, libs = {}, binaries = {} },
 }

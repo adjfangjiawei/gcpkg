@@ -7,6 +7,6 @@ return recipe.meta {
     license = "OLDAP-2.8",
     homepage = "https://github.com/LMDB/lmdb",
     description = "Memory-mapped transactional key/value store (umbrella: liblmdb + lmdb-tools)",
-    dependencies = { "liblmdb", "lmdb-tools" },
+    dependencies = { "liblmdb--lmdb", "lmdb-tools--lmdb" },
     exports = { includes = {}, libdirs = {}, libs = {}, binaries = {} },
 }

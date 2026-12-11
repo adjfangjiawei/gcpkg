@@ -1,3 +1,0 @@
-project: boost-leaf-cmake
-dependencies:
-  - boost-leaf

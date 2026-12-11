@@ -1,0 +1,10 @@
+schema: 1
+port: boost--boostorg/endian
+
+url_template: "https://codeload.github.com/boostorg/endian/tar.gz/refs/tags/boost-{version}"
+options: {}
+features:
+  default:
+    default: true
+    description: Install boost-endian atomic component header
+    args: []

@@ -1,0 +1,50 @@
+schema: 1
+port: suites/audio-codecs
+
+options: {}
+features:
+  miniaudio:
+    default: true
+    description: "miniaudio single-header audio I/O"
+    requires: ["miniaudio--mackron"]
+    args: []
+  dr-libs:
+    default: true
+    description: "dr_libs WAV/MP3/FLAC decoders"
+    requires: ["dr-libs--mackron"]
+    args: []
+  minimp3:
+    default: true
+    description: "minimp3 MP3 decoder"
+    requires: ["minimp3--lieff"]
+    args: []
+  opus:
+    default: false
+    description: "Opus audio codec"
+    requires: ["opus--xiph"]
+    args: []
+  flac:
+    default: false
+    description: "FLAC lossless audio codec"
+    requires: ["flac--xiph"]
+    args: []
+  vorbis:
+    default: false
+    description: "Ogg Vorbis audio codec"
+    requires: ["libvorbis--xiph"]
+    args: []
+  lame:
+    default: false
+    description: "LAME MP3 encoder"
+    requires: ["lame"]
+    args: []
+  speex:
+    default: false
+    description: "Speex voice codec"
+    requires: ["speex--xiph"]
+    args: []
+  soxr:
+    default: false
+    description: "SoX high-quality resampler"
+    requires: ["soxr"]
+    args: []

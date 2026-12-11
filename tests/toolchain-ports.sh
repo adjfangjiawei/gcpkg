@@ -58,32 +58,32 @@ grep -F 'require("gcpkg.build.cargo")' "$ROOT/lua/gcpkg/recipe.lua" > /dev/null
 grep -F 'function M.python' "$ROOT/lua/gcpkg/recipe.lua" > /dev/null
 grep -F 'function M.cargo' "$ROOT/lua/gcpkg/recipe.lua" > /dev/null
 [ -f "$ROOT/lua/gcpkg/build/python.lua" ] && [ -f "$ROOT/lua/gcpkg/build/cargo.lua" ]
-grep -F 'recipe.python' "$ROOT/ports/toml/build.lua" > /dev/null
-grep -F 'recipe.cargo' "$ROOT/ports/ryu/build.lua" > /dev/null
-grep -F 'GCPKG_RUST_HOME' "$ROOT/ports/rust/build.lua" > /dev/null
-grep -F 'external.declare' "$ROOT/ports/rust/build.lua" > /dev/null
+grep -F 'recipe.python' "$ROOT/ports/toml--uiri/build.lua" > /dev/null
+grep -F 'recipe.cargo' "$ROOT/ports/ryu--dtolnay/build.lua" > /dev/null
+grep -F 'GCPKG_RUST_HOME' "$ROOT/ports/rust--rust-lang/build.lua" > /dev/null
+grep -F 'external.declare' "$ROOT/ports/rust--rust-lang/build.lua" > /dev/null
 "$BIN" externals --ports "$ROOT/ports" 2>&1 | grep -E '^\[gcpkg:info\] +rust +GCPKG_RUST_HOME' > /dev/null
-grep -F 'bin/cargo' "$ROOT/ports/rust/build.lua" > /dev/null
+grep -F 'bin/cargo' "$ROOT/ports/rust--rust-lang/build.lua" > /dev/null
 echo "  recipe.python / recipe.cargo + rust external declaration OK"
 
 echo "== nasm is a real SOURCE tool port and libvpx consumes it =="
 grep -F 'version = "2.16.03"' "$ROOT/ports/nasm/build.lua" > /dev/null
 grep -F 'binaries =' "$ROOT/ports/nasm/build.lua" > /dev/null
-grep -F '"--as=nasm"' "$ROOT/ports/libvpx/build.lua" > /dev/null
-grep -F '"--target=x86_64-linux-gcc"' "$ROOT/ports/libvpx/build.lua" > /dev/null
-if grep -F 'generic-gnu' "$ROOT/ports/libvpx/build.lua" > /dev/null; then
+grep -F '"--as=nasm"' "$ROOT/ports/libvpx--webmproject/build.lua" > /dev/null
+grep -F '"--target=x86_64-linux-gcc"' "$ROOT/ports/libvpx--webmproject/build.lua" > /dev/null
+if grep -F 'generic-gnu' "$ROOT/ports/libvpx--webmproject/build.lua" > /dev/null; then
     echo "libvpx fell back to the pure-C target"; exit 1
 fi
 grep -F 'libvpx' "$ROOT/tools/extra-catalog.tsv" | grep -F 'nasm' > /dev/null
 echo "  nasm source port -> libvpx SIMD configure (no generic-gnu fallback)"
 
 echo "== tokenizers-cpp: pinned upstream revision + 3 pinned tarballs =="
-grep -F 'c586c52f93f7b060753bd2388eb96a105cb7374d' "$ROOT/ports/tokenizers-cpp/build.lua" > /dev/null
-[ "$(grep -cE 'sha256 = "[0-9a-f]{64}"' "$ROOT/ports/tokenizers-cpp/build.lua")" -eq 3 ] ||
+grep -F 'c586c52f93f7b060753bd2388eb96a105cb7374d' "$ROOT/ports/tokenizers-cpp--mlc-ai/build.lua" > /dev/null
+[ "$(grep -cE 'sha256 = "[0-9a-f]{64}"' "$ROOT/ports/tokenizers-cpp--mlc-ai/build.lua")" -eq 3 ] ||
     { echo "expected 3 pinned tarballs"; exit 1; }
-grep -F 'net.download' "$ROOT/ports/tokenizers-cpp/build.lua" > /dev/null
-grep -F 'compdb_files' "$ROOT/ports/tokenizers-cpp/build.lua" > /dev/null
-grep -F 'dependencies = { "rust" }' "$ROOT/ports/tokenizers-cpp/build.lua" > /dev/null
+grep -F 'net.download' "$ROOT/ports/tokenizers-cpp--mlc-ai/build.lua" > /dev/null
+grep -F 'compdb_files' "$ROOT/ports/tokenizers-cpp--mlc-ai/build.lua" > /dev/null
+grep -F 'dependencies = { "rust--rust-lang" }' "$ROOT/ports/tokenizers-cpp--mlc-ai/build.lua" > /dev/null
 echo "  Rust -> C -> C++ binding, empty submodules filled from pinned tarballs"
 
 echo "== bottom-up dependency chains =="
@@ -105,9 +105,9 @@ fi
 grep -F 'openssl' "$T/tls.log" > /dev/null && grep -F 'zlib' "$T/tls.log" > /dev/null
 "$BIN" graph onetbb --feature=python --ports "$ROOT/ports" > "$T/tbb.log" 2>&1
 grep -F 'python' "$T/tbb.log" > /dev/null
-grep -F 'description: Build shared libraries' "$ROOT/ports/sentencepiece/features.yaml" > /dev/null
-grep -F 'HWY_ENABLE_CONTRIB = "OFF"' "$ROOT/ports/highway/build.lua" > /dev/null
-grep -F 'ctx.jobs scales the memory-heavy trainer TUs' "$ROOT/ports/sentencepiece/build.lua" > /dev/null
+grep -F 'description: Build shared libraries' "$ROOT/ports/sentencepiece--google/features.yaml" > /dev/null
+grep -F 'HWY_ENABLE_CONTRIB = "OFF"' "$ROOT/ports/highway--google/build.lua" > /dev/null
+grep -F 'ctx.jobs scales the memory-heavy trainer TUs' "$ROOT/ports/sentencepiece--google/build.lua" > /dev/null
 echo "  cpp-httplib:tls / onetbb:python / sentencepiece:shared / highway switch OK"
 
 echo "== registry and CLI compatibility =="

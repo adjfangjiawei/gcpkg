@@ -1,0 +1,77 @@
+schema: 1
+port: opencv/gapi
+url_template: "https://codeload.github.com/opencv/opencv/tar.gz/refs/tags/{version}"
+
+options:
+  build_list:
+    type: string
+    default: "core,imgproc,gapi"
+    define: BUILD_LIST
+    description: "OpenCV CMake BUILD_LIST module set"
+  build_tests:
+    type: bool
+    default: false
+    define: BUILD_TESTS
+    description: "Build OpenCV unit tests"
+  build_perf_tests:
+    type: bool
+    default: false
+    define: BUILD_PERF_TESTS
+    description: "Build OpenCV performance tests"
+  build_examples:
+    type: bool
+    default: false
+    define: BUILD_EXAMPLES
+    description: "Build OpenCV examples"
+  build_opencv_apps:
+    type: bool
+    default: false
+    define: BUILD_opencv_apps
+    description: "Build OpenCV CLI apps"
+  build_opencv_python3:
+    type: bool
+    default: false
+    define: BUILD_opencv_python3
+    description: "Build Python 3 bindings"
+  with_ipp:
+    type: bool
+    default: false
+    define: WITH_IPP
+    description: "Enable Intel IPP"
+  with_ffmpeg:
+    type: bool
+    default: false
+    define: WITH_FFMPEG
+    description: "Enable FFmpeg backend"
+  with_gtk:
+    type: bool
+    default: false
+    define: WITH_GTK
+    description: "Enable GTK GUI backend"
+  with_openmp:
+    type: bool
+    default: false
+    define: WITH_OPENMP
+    description: "Enable OpenMP threading"
+  with_cuda:
+    type: bool
+    default: false
+    define: WITH_CUDA
+    description: "Enable CUDA GPU acceleration"
+  opencv_enable_allocator_stats:
+    type: bool
+    default: false
+    define: OPENCV_ENABLE_ALLOCATOR_STATS
+    description: "Enable allocator statistics"
+
+features:
+  static:
+    default: true
+    description: Build static libopencv_gapi.a
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libopencv_gapi.so
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

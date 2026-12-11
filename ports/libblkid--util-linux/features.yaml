@@ -1,0 +1,11 @@
+schema: 1
+port: libblkid--util-linux
+url_template: "https://www.kernel.org/pub/linux/utils/util-linux/v2.40/util-linux-{version}.tar.xz"
+options:
+  all_programs: { type: bool, default: false, on_args: ["--enable-all-programs"], off_args: ["--disable-all-programs"], description: "Build CLI programs" }
+  nls: { type: bool, default: false, on_args: ["--enable-nls"], off_args: ["--disable-nls"], description: "Enable NLS localization" }
+  bash_completion: { type: bool, default: false, on_args: ["--enable-bash-completion"], off_args: ["--disable-bash-completion"], description: "Install bash completions" }
+  libblkid: { type: bool, default: true, on_args: ["--enable-libblkid"], off_args: ["--disable-libblkid"], description: "Build libblkid" }
+features:
+  static: { default: true, description: Build static libblkid.a, args: ["--enable-static", "--disable-shared"], conflicts: ["shared"] }
+  shared: { default: false, description: Build shared libblkid.so, args: ["--disable-static", "--enable-shared"], conflicts: ["static"] }

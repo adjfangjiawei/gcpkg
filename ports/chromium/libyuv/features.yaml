@@ -1,0 +1,32 @@
+schema: 1
+port: chromium/libyuv
+url_template: "https://chromium.googlesource.com/libyuv/libyuv"
+
+options:
+  test:
+    type: bool
+    default: false
+    define: TEST
+    description: "Build libyuv unit tests"
+  with_jpeg:
+    type: bool
+    default: false
+    define: WITH_JPEG
+    requires: ["libjpeg-turbo"]
+    description: "Enable MJPEG decoding via libjpeg"
+
+features:
+  no-tests:
+    default: false
+    description: Skip unit tests
+    args: ["-DTEST=OFF"]
+  static:
+    default: true
+    description: Build static libyuv.a
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libyuv.so
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

@@ -1,0 +1,5 @@
+schema: 1
+name: tracy-zone_macro
+version: 0.1.0
+dependencies:
+  tracy--wolfpld: {}

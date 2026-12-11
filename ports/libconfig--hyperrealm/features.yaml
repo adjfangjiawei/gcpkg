@@ -1,0 +1,6 @@
+schema: 1
+port: libconfig--hyperrealm
+
+# Umbrella meta-port composing atomic libconfig-c + libconfig-cpp.
+options: {}
+features: {}

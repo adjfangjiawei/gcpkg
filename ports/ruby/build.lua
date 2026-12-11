@@ -11,7 +11,7 @@ return recipe.autotools {
         url = "https://cache.ruby-lang.org/pub/ruby/3.4/ruby-3.4.2.tar.xz",
         strip = 1,
     },
-    dependencies = { "zlib", "openssl", "libffi", "libyaml" },
+    dependencies = { "zlib--madler", "openssl", "libffi", "libyaml--yaml" },
     autotools = { args = {} },
     exports = {
         includes = { "@PREFIX@/include" },

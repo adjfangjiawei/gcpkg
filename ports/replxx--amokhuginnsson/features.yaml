@@ -1,0 +1,30 @@
+schema: 1
+port: replxx--amokhuginnsson
+
+url_template: "https://codeload.github.com/AmokHuginnsson/replxx/tar.gz/refs/tags/release-{version}"
+options:
+  replxx_build_examples:
+    type: bool
+    default: false
+    define: REPLXX_BuildExamples
+    description: "Build replxx example programs"
+  replxx_build_package:
+    type: bool
+    default: false
+    define: REPLXX_BuildPackage
+    description: "Build replxx package"
+features:
+  no-tests:
+    default: false
+    description: Disable upstream test suite
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

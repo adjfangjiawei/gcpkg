@@ -1,0 +1,5 @@
+schema: 1
+port: mbedtls--mbed-tls
+url_template: "https://codeload.github.com/Mbed-TLS/mbedtls/tar.gz/refs/tags/v{version}"
+features:
+  full: { default: true, description: "Include all atomic components of mbedtls-suite" }

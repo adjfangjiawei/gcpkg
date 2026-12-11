@@ -1,0 +1,40 @@
+schema: 1
+port: whisper-cpp--ggml-org
+
+url_template: "https://codeload.github.com/ggml-org/whisper.cpp/tar.gz/refs/tags/v{version}"
+options:
+  whisper_build_tests:
+    type: bool
+    default: false
+    define: WHISPER_BUILD_TESTS
+    description: "Build whisper.cpp tests"
+  whisper_build_examples:
+    type: bool
+    default: true
+    define: WHISPER_BUILD_EXAMPLES
+    description: "Build whisper CLI examples"
+  ggml_native:
+    type: bool
+    default: false
+    define: GGML_NATIVE
+    description: "Optimize for host CPU native ISA"
+  ggml_openmp:
+    type: bool
+    default: false
+    define: GGML_OPENMP
+    description: "Enable OpenMP acceleration"
+features:
+  no-tests:
+    default: false
+    description: Disable upstream test suite
+    args: ["-DWHISPER_BUILD_TESTS=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

@@ -7,6 +7,6 @@ return recipe.meta {
     description = "Lua 5.4 umbrella meta-port (liblua + lua-cli)",
     license = "MIT",
     homepage = "https://www.lua.org",
-    dependencies = { "liblua", "lua-cli" },
+    dependencies = { "lua/liblua", "lua/cli" },
     exports = { includes = {}, libdirs = {}, libs = {}, binaries = {} },
 }

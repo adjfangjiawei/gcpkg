@@ -1,5 +1,0 @@
-schema: 1
-name: libsoxr-lsr-lsr_simple
-version: 0.1.0
-dependencies:
-  libsoxr-lsr: {}

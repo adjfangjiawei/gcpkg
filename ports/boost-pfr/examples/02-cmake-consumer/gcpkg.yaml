@@ -1,3 +1,0 @@
-project: boost-pfr-cmake
-dependencies:
-  - boost-pfr

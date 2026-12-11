@@ -1,8 +1,0 @@
-schema: 1
-port: boost-functional
-url_template: "https://codeload.github.com/boostorg/functional/tar.gz/refs/tags/boost-{version}"
-options: {}
-features:
-  headers:
-    default: true
-    description: Install official boostorg/functional headers

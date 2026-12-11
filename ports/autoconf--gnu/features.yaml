@@ -1,0 +1,10 @@
+schema: 1
+port: autoconf--gnu
+
+url_template: "https://ftp.gnu.org/gnu/autoconf/autoconf-{version}.tar.xz"
+options: {}
+features:
+  default:
+    default: true
+    description: Build autoconf tool binary
+    args: []

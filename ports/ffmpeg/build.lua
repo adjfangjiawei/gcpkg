@@ -7,5 +7,5 @@ return recipe.meta {
     license = "LGPL-2.1-or-later",
     homepage = "https://ffmpeg.org",
     description = "Modular FFmpeg umbrella composing atomic ffmpeg-avutil, swresample, swscale, avcodec, avformat, avfilter, and avdevice",
-    dependencies = { "ffmpeg-avutil" },
+    dependencies = { "ffmpeg/avutil" },
 }

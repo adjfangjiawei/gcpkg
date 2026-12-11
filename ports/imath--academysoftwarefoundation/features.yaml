@@ -1,0 +1,36 @@
+schema: 1
+port: imath--academysoftwarefoundation
+url_template: "https://codeload.github.com/AcademySoftwareFoundation/Imath/tar.gz/refs/tags/v{version}"
+
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "Build Imath unit tests"
+  imath_half_use_lookup_table:
+    type: bool
+    default: true
+    define: IMATH_HALF_USE_LOOKUP_TABLE
+    description: "Use lookup table for half-to-float conversion"
+  python:
+    type: bool
+    default: false
+    define: PYTHON
+    description: "Build PyImath Python bindings"
+
+features:
+  no-tests:
+    default: false
+    description: Skip unit tests
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libImath.a
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libImath.so
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

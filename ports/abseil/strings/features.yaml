@@ -1,0 +1,37 @@
+schema: 1
+port: abseil/strings
+url_template: "https://codeload.github.com/abseil/abseil-cpp/tar.gz/refs/tags/{version}"
+
+options:
+  absl_enable_install:
+    type: bool
+    default: true
+    define: ABSL_ENABLE_INSTALL
+    description: "Generate install target"
+  absl_propagate_cxx_std:
+    type: bool
+    default: true
+    define: ABSL_PROPAGATE_CXX_STD
+    description: "Propagate C++ standard to targets"
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "Build Abseil unit tests"
+  absl_build_testing:
+    type: bool
+    default: false
+    define: ABSL_BUILD_TESTING
+    description: "Enable Abseil CMake tests"
+
+features:
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

@@ -1,0 +1,21 @@
+schema: 1
+port: py-urllib3--urllib3
+
+url_template: "https://codeload.github.com/urllib3/urllib3/tar.gz/refs/tags/{version}"
+options:
+  verbose:
+    type: bool
+    default: false
+    flag_on: "-v"
+    description: "Enable verbose pip installation logs"
+  compile_bytecode:
+    type: bool
+    default: true
+    flag_on: "--compile"
+    flag_off: "--no-compile"
+    description: "Compile Python source files to bytecode"
+features:
+  default:
+    default: true
+    description: Install py-urllib3 into store site-packages
+    args: []

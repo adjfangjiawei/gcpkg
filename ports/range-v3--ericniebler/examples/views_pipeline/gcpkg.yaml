@@ -1,0 +1,5 @@
+schema: 1
+name: range-v3-views_pipeline
+version: 0.1.0
+dependencies:
+  range-v3--ericniebler: {}

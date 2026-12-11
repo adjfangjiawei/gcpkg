@@ -1,0 +1,6 @@
+project: libargon2-shared-cmake
+dependencies:
+  - libargon2
+features:
+  libargon2:
+    enable: [shared]

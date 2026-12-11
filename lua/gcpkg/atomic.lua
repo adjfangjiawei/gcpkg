@@ -210,6 +210,10 @@ end
 
 --- Look up a resolved dependency manifest by port name from `ctx.all_dependencies` / `ctx.dependencies`.
 function M.find_dep(ctx, name)
+    if type(ctx.dep) == "function" then
+        local hit = ctx.dep(name)
+        if hit then return hit end
+    end
     for _, list in ipairs({ ctx.dependencies or {}, ctx.all_dependencies or {} }) do
         if type(list[name]) == "table" then return list[name] end
         for _, dep in ipairs(list) do

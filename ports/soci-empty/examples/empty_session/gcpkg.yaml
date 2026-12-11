@@ -1,5 +1,0 @@
-schema: 1
-name: soci-empty-empty_session
-version: 0.1.0
-dependencies:
-  soci-empty: {}

@@ -1,5 +1,0 @@
-schema: 1
-port: lmdb-tools
-url_template: "https://codeload.github.com/LMDB/lmdb/tar.gz/refs/tags/LMDB_{version}"
-options: {}
-features: {}

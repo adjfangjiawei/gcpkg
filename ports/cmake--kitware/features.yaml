@@ -1,0 +1,35 @@
+schema: 1
+port: cmake--kitware
+
+url_template: "https://cmake.org/files/v{major_minor}/cmake-{version}.tar.gz"
+options:
+  system_libs:
+    type: bool
+    default: false
+    on_args: ["--system-libs"]
+    off_args: ["--no-system-libs"]
+    description: "Use system libraries instead of bundled CMake third-party libraries (source mode)"
+  qt_gui:
+    type: bool
+    default: false
+    on_args: ["--qt-gui"]
+    off_args: ["--no-qt-gui"]
+    description: "Build the CMake Qt GUI (source mode)"
+
+features:
+  binary:
+    default: true
+    description: Install official prebuilt Kitware CMake binary release (fast, no bootstrap)
+    conflicts: ["source"]
+  source:
+    default: false
+    description: Build CMake from upstream source via ./bootstrap + make
+    conflicts: ["binary"]
+  static:
+    default: true
+    description: Static build mode marker
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Shared build mode marker
+    conflicts: ["static"]

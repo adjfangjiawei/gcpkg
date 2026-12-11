@@ -1,0 +1,10 @@
+schema: 1
+port: lodepng--lvandeve
+
+url_template: "https://codeload.github.com/lvandeve/lodepng/tar.gz/refs/tags/{version}"
+options: {}
+features:
+  default:
+    default: true
+    description: Install public headers
+    args: []

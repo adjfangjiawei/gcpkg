@@ -1,0 +1,9 @@
+schema: 1
+port: pocketpy-cli--pocketpy
+
+url_template: "https://codeload.github.com/pocketpy/pocketpy/tar.gz/refs/tags/v{version}"
+features:
+  default:
+    default: true
+    description: Build pocketpy CLI interpreter linking libpocketpy
+    args: []

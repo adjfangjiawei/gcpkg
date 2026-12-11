@@ -79,7 +79,7 @@ features:
     default: true
     description: Enable SIMDJSON_DEVELOPER_MODE so all upstream tests, examples, tools, singleheader, benchmarks and fuzzers exist
     args: ["-DSIMDJSON_DEVELOPER_MODE=ON"]
-    requires: ["simdjson-data"]
+    requires: ["simdjson-data--simdjson"]
   offline:
     default: true
     description: Use upstream's supported no-download switch so import.cmake never reaches file(DOWNLOAD)
@@ -92,12 +92,12 @@ features:
     default: true
     description: Build and run json2json, jsonstats, jsonpointer and minify via the source-built cxxopts target
     args: []
-    requires: ["cxxopts"]
+    requires: ["cxxopts--jarro2783"]
   benchmarks:
     default: true
     description: Build the upstream benchmark tree including the three Google-Benchmark targets via source-built benchmark
     args: []
-    requires: ["benchmark"]
+    requires: ["benchmark--google"]
   fuzz:
     default: true
     description: Build all 13 upstream fuzzers with the upstream LINKMAIN reproducer mode

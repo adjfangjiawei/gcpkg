@@ -1,0 +1,9 @@
+schema: 1
+port: suites/meson
+
+options: {}
+features:
+  default:
+    default: true
+    description: Install all atomic components in this umbrella bundle
+    args: []

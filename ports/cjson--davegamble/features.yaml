@@ -1,0 +1,14 @@
+schema: 1
+port: cjson--davegamble
+url_template: "https://codeload.github.com/DaveGamble/cJSON/tar.gz/refs/tags/v{version}"
+options: {}
+features:
+  utils:
+    default: true
+    description: Include atomic cjson-utils (JSON Pointer/Patch/Merge)
+    requires: ["cjson-utils--davegamble"]
+    conflicts: ["no-utils"]
+  no-utils:
+    default: false
+    description: Core parser/printer only (omit cjson-utils)
+    conflicts: ["utils"]

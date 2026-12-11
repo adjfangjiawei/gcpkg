@@ -6,7 +6,7 @@ features:
   cpp:
     default: true
     description: Include atomic civetweb-cpp C++ wrapper
-    requires: ["civetweb-cpp"]
+    requires: ["civetweb-cpp--civetweb"]
     conflicts: ["no-cpp"]
   no-cpp:
     default: false

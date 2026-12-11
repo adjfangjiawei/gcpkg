@@ -1,3 +1,0 @@
-project: csv2-cmake
-dependencies:
-  - csv2

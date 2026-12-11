@@ -52,7 +52,7 @@ local function cmake_prefixes(ctx)
     return util.uniq(out)
 end
 local function data_dep_root(ctx)
-    return util.join(dep_prefix(ctx, "simdjson-data"), "share", "simdjson-data")
+    return util.join(dep_prefix(ctx, "simdjson-data--simdjson"), "share", "simdjson-data")
 end
 local function data_cmake(ctx)
     return util.join(data_dep_root(ctx), "simdjson-data", "CMakeLists.txt")
@@ -70,8 +70,8 @@ local function make_defines(ctx)
     assert(fact(facts, "data_cmake_present") == "YES",
            "gcpkg: simdjson: source-built simdjson-data CMake tree missing")
     local py = dep_prefix(ctx, "python")
-    local cx = dep_prefix(ctx, "cxxopts")
-    local bm = dep_prefix(ctx, "benchmark")
+    local cx = dep_prefix(ctx, "cxxopts--jarro2783")
+    local bm = dep_prefix(ctx, "benchmark--google")
     local source_python = util.join(py, "bin", "python3")
     assert(fs.isfile(source_python),
            "gcpkg: simdjson: source-built python executable missing")

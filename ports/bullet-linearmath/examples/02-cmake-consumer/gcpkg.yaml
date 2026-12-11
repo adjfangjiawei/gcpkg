@@ -1,3 +1,0 @@
-project: bullet-linearmath-cmake
-dependencies:
-  - bullet-linearmath

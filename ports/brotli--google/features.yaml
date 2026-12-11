@@ -1,0 +1,14 @@
+schema: 1
+port: brotli--google
+url_template: "https://codeload.github.com/google/brotli/tar.gz/refs/tags/v{version}"
+options: {}
+features:
+  cli:
+    default: true
+    description: Include atomic brotli-cli command-line tool
+    requires: ["brotli--google/cli"]
+    conflicts: ["no-cli"]
+  no-cli:
+    default: false
+    description: Libraries only (omit brotli-cli)
+    conflicts: ["cli"]

@@ -1,0 +1,10 @@
+schema: 1
+port: libtool--gnu
+
+url_template: "https://ftp.gnu.org/gnu/libtool/libtool-{version}.tar.xz"
+options: {}
+features:
+  default:
+    default: true
+    description: Build libtool tool binary
+    args: []

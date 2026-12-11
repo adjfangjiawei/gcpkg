@@ -1,0 +1,44 @@
+schema: 1
+port: qt/base
+
+features:
+  xml:
+    default: true
+    description: Include atomic qt-xml
+    requires: ["qt/xml"]
+  concurrent:
+    default: true
+    description: Include atomic qt-concurrent
+    requires: ["qt/concurrent"]
+  network:
+    default: true
+    description: Include atomic qt-network
+    requires: ["qt/network"]
+  sql:
+    default: false
+    description: Include atomic qt-sql
+    requires: ["qt/sql"]
+  test:
+    default: false
+    description: Include atomic qt-test
+    requires: ["qt/test"]
+  dbus:
+    default: false
+    description: Include atomic qt-dbus
+    requires: ["qt/dbus"]
+  gui:
+    default: false
+    description: Include atomic qt-gui
+    requires: ["qt/gui"]
+  widgets:
+    default: false
+    description: Include atomic qt-widgets
+    requires: ["qt/widgets"]
+  opengl:
+    default: false
+    description: Include atomic qt-opengl
+    requires: ["qt/opengl"]
+  printsupport:
+    default: false
+    description: Include atomic qt-printsupport
+    requires: ["qt/printsupport"]

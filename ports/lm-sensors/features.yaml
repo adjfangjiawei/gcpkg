@@ -1,5 +1,0 @@
-schema: 1
-port: lm-sensors
-# Umbrella meta-port composing atomic libsensors + sensors-cli.
-options: {}
-features: {}

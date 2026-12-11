@@ -11,7 +11,7 @@ return recipe.autotools {
         url = "https://downloads.sourceforge.net/project/swig/swig/swig-4.3.0/swig-4.3.0.tar.gz",
         strip = 1,
     },
-    dependencies = { "pcre2" },
+    dependencies = { "pcre2--pcre2project" },
     autotools = { args = {} },
     exports = { binaries = { "@PREFIX@/bin" } },
 }

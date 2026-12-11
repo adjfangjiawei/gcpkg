@@ -1,3 +1,0 @@
-project: cblosc-cmake
-dependencies:
-  - c-blosc

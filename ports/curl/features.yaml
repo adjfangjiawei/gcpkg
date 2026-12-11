@@ -454,7 +454,7 @@ features:
   zlib:
     default: true
     description: Enable upstream zlib compression using the zlib 1.3.1 source port
-    requires: ["zlib"]
+    requires: ["zlib--madler"]
     args: ["-DCURL_ZLIB=ON"]
   no-zlib:
     default: false
@@ -464,7 +464,7 @@ features:
   brotli:
     default: true
     description: Enable upstream Brotli content decoding using the brotli 1.1.0 source port
-    requires: ["brotli"]
+    requires: ["brotli--google"]
     args: ["-DCURL_BROTLI=ON"]
   no-brotli:
     default: false
@@ -474,7 +474,7 @@ features:
   zstd:
     default: true
     description: Enable upstream Zstandard content decoding using the zstd 1.5.7 source port
-    requires: ["zstd"]
+    requires: ["zstd--facebook"]
     args: ["-DCURL_ZSTD=ON"]
   no-zstd:
     default: false
@@ -484,7 +484,7 @@ features:
   cares:
     default: true
     description: Enable asynchronous DNS using the c-ares 1.34.5 source port
-    requires: ["cares"]
+    requires: ["cares--c-ares"]
     args: ["-DENABLE_ARES=ON"]
   no-cares:
     default: false

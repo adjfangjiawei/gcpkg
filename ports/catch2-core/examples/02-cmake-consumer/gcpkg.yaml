@@ -1,3 +1,0 @@
-project: catch2-core-cmake
-dependencies:
-  - catch2-core

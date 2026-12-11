@@ -1,0 +1,46 @@
+schema: 1
+port: msgpack-c--msgpack
+url_template: "https://github.com/msgpack/msgpack-c/releases/download/c-{version}/msgpack-c-{version}.tar.gz"
+
+options:
+  msgpack_build_tests:
+    type: bool
+    default: false
+    define: MSGPACK_BUILD_TESTS
+    description: "Build msgpack-c unit tests"
+  msgpack_build_examples:
+    type: bool
+    default: false
+    define: MSGPACK_BUILD_EXAMPLES
+    description: "Build msgpack-c examples"
+  msgpack_build_docs:
+    type: bool
+    default: false
+    define: MSGPACK_BUILD_DOCS
+    description: "Build Doxygen documentation"
+  msgpack_enable_shared:
+    type: bool
+    default: false
+    define: MSGPACK_ENABLE_SHARED
+    description: "Build shared libmsgpack-c.so"
+  msgpack_enable_static:
+    type: bool
+    default: true
+    define: MSGPACK_ENABLE_STATIC
+    description: "Build static libmsgpack-c.a"
+
+features:
+  no-tests:
+    default: false
+    description: Skip unit tests
+    args: ["-DMSGPACK_BUILD_TESTS=OFF"]
+  static:
+    default: true
+    description: Build static libmsgpack-c.a
+    args: ["-DMSGPACK_ENABLE_STATIC=ON", "-DMSGPACK_ENABLE_SHARED=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libmsgpack-c.so
+    args: ["-DMSGPACK_ENABLE_SHARED=ON", "-DMSGPACK_ENABLE_STATIC=OFF"]
+    conflicts: ["static"]

@@ -1,3 +1,0 @@
-project: as-builder-cmake
-dependencies:
-  - angelscript-scriptbuilder

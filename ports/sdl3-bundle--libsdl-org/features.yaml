@@ -1,0 +1,6 @@
+schema: 1
+port: sdl3-bundle--libsdl-org
+features:
+  image: { default: true, description: Include sdl3-image, requires: ["sdl3-image--libsdl-org"] }
+  ttf: { default: true, description: Include sdl3-ttf, requires: ["sdl3-ttf--libsdl-org"] }
+  net: { default: false, description: Include sdl3-net, requires: ["sdl3-net--libsdl-org"] }

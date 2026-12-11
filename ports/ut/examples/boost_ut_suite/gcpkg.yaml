@@ -1,5 +1,0 @@
-schema: 1
-name: ut-boost_ut_suite
-version: 0.1.0
-dependencies:
-  ut: {}

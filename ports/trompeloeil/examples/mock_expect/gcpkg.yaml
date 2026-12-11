@@ -1,5 +1,0 @@
-schema: 1
-name: trompeloeil-mock_expect
-version: 0.1.0
-dependencies:
-  trompeloeil: {}

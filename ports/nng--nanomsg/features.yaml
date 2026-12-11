@@ -1,0 +1,47 @@
+schema: 1
+port: nng--nanomsg
+
+url_template: "https://codeload.github.com/nanomsg/nng/tar.gz/refs/tags/{version}"
+# NNG messaging library; static build without TLS or tools.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  nng_enable_nngcat:
+    type: bool
+    default: false
+    define: NNG_ENABLE_NNGCAT
+    description: "CMake define -DNNG_ENABLE_NNGCAT"
+  nng_enable_tls:
+    type: bool
+    default: false
+    define: NNG_ENABLE_TLS
+    description: "CMake define -DNNG_ENABLE_TLS"
+  nng_tests:
+    type: bool
+    default: false
+    define: NNG_TESTS
+    description: "CMake define -DNNG_TESTS"
+  nng_tools:
+    type: bool
+    default: false
+    define: NNG_TOOLS
+    description: "CMake define -DNNG_TOOLS"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

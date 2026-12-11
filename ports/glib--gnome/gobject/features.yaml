@@ -1,0 +1,12 @@
+schema: 1
+port: glib--gnome/gobject
+url_template: "https://download.gnome.org/sources/glib/2.90/glib-{version}.tar.xz"
+options:
+  tests: { type: bool, default: false, on_args: ["-Dtests=true"], off_args: ["-Dtests=false"], description: "Build GLib tests" }
+  nls: { type: enum, default: "disabled", values: ["disabled", "enabled", "auto"], arg: "-Dnls={value}", description: "NLS support" }
+  selinux: { type: enum, default: "disabled", values: ["disabled", "enabled", "auto"], arg: "-Dselinux={value}", description: "SELinux support" }
+  libmount: { type: enum, default: "disabled", values: ["disabled", "enabled", "auto"], arg: "-Dlibmount={value}", description: "libmount support" }
+  introspection: { type: enum, default: "disabled", values: ["disabled", "enabled", "auto"], arg: "-Dintrospection={value}", description: "GObject introspection" }
+features:
+  static: { default: true, description: Build static libgobject-2.0.a, args: ["-Ddefault_library=static"], conflicts: ["shared"] }
+  shared: { default: false, description: Build shared libgobject-2.0.so, args: ["-Ddefault_library=shared"], conflicts: ["static"] }

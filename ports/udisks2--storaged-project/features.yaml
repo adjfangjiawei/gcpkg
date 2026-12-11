@@ -1,0 +1,32 @@
+schema: 1
+port: udisks2--storaged-project
+
+url_template: "https://codeload.github.com/storaged-project/udisks/tar.gz/refs/tags/udisks-{version}"
+# Widest disk-info dependency surface: glib, dbus, libgudev, libatasmart, libnvme (-> liburing), libparted, util-linux, libacl.
+# Feature switches for this port.
+options:
+  gtk_doc:
+    type: bool
+    default: false
+    enable: "gtk-doc"
+    description: "Configure switch --enable-gtk-doc / --disable-gtk-doc"
+  introspection:
+    type: bool
+    default: false
+    enable: "introspection"
+    description: "Configure switch --enable-introspection / --disable-introspection"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+  static:
+    default: true
+    description: Build static libraries
+    args: ["--enable-static", "--disable-shared"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["--enable-shared", "--disable-static"]
+    conflicts: ["static"]

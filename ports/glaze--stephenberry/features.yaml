@@ -1,0 +1,19 @@
+schema: 1
+port: glaze--stephenberry
+
+url_template: "https://codeload.github.com/stephenberry/glaze/tar.gz/refs/tags/v{version}"
+# Header-only C++23 JSON and binary serialization; probe uses -std=c++23.
+options:
+  exceptions:
+    type: bool
+    default: true
+    defines_cpp: ["GLZ_DISABLE_EXCEPTIONS=0"]
+    description: Allow C++ exceptions in Glaze consumers
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+  header-only:
+    default: true
+    description: Install headers and compile a probe translation unit

@@ -1,0 +1,15 @@
+schema: 1
+port: libinih--benhoyt
+url_template: "https://codeload.github.com/benhoyt/inih/tar.gz/refs/tags/{version}"
+
+features:
+  static:
+    default: true
+    description: Build static libinih.a
+    args: ["-Ddefault_library=static"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libinih.so
+    args: ["-Ddefault_library=shared"]
+    conflicts: ["static"]

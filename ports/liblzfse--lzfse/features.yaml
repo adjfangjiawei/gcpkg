@@ -1,0 +1,15 @@
+schema: 1
+port: liblzfse--lzfse
+url_template: "https://codeload.github.com/lzfse/lzfse/tar.gz/refs/tags/lzfse-{version}"
+options: {}
+features:
+  static:
+    default: true
+    description: Build static liblzfse.a
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared liblzfse.so
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

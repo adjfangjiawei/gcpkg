@@ -1,3 +1,0 @@
-project: dr-flac-cmake
-dependencies:
-  - dr-flac

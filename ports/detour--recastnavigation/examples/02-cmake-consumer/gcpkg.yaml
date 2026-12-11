@@ -1,0 +1,3 @@
+project: detour-cmake
+dependencies:
+  - detour

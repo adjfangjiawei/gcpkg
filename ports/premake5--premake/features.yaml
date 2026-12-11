@@ -1,0 +1,10 @@
+schema: 1
+port: premake5--premake
+
+url_template: "https://github.com/premake/premake-core/releases/download/v{version}/premake-{version}-linux.tar.gz"
+options: {}
+features:
+  default:
+    default: true
+    description: Install premake5 binary
+    args: []

@@ -1,0 +1,29 @@
+schema: 1
+port: liburing--axboe
+
+url_template: "https://github.com/axboe/liburing/archive/refs/tags/liburing-{version}.tar.gz"
+# ONE feature description per library. Enabled features inject
+# build arguments without editing build.lua.
+options:
+  use_libc:
+    type: bool
+    default: false
+    on_args: ["--use-libc"]
+    description: Build liburing using standard libc instead of nolibc
+  cxx:
+    type: bool
+    default: true
+    description: Enable C++ compatibility checks during configure
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+  static:
+    default: true
+    description: Build static libraries
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    conflicts: ["static"]

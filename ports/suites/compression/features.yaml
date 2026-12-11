@@ -1,0 +1,55 @@
+schema: 1
+port: suites/compression
+
+options: {}
+features:
+  zlib:
+    default: true
+    description: "zlib DEFLATE"
+    requires: ["zlib--madler"]
+    args: []
+  zstd:
+    default: true
+    description: "Zstandard"
+    requires: ["zstd--facebook"]
+    args: []
+  lz4:
+    default: true
+    description: "LZ4 ultra-fast compression"
+    requires: ["lz4"]
+    args: []
+  bzip2:
+    default: true
+    description: "bzip2 compression"
+    requires: ["bzip2--sourceware"]
+    args: []
+  brotli:
+    default: true
+    description: "Brotli compression"
+    requires: ["brotli--google"]
+    args: []
+  snappy:
+    default: false
+    description: "Google Snappy"
+    requires: ["snappy--google"]
+    args: []
+  xz:
+    default: false
+    description: "XZ / LZMA"
+    requires: ["xz--tukaani-project"]
+    args: []
+  lzo:
+    default: false
+    description: "LZO real-time compression"
+    requires: ["lzo--oberhumer"]
+    args: []
+  libdeflate:
+    default: false
+    description: "libdeflate fast DEFLATE"
+    requires: ["libdeflate--ebiggers"]
+    args: []
+  miniz:
+    default: false
+    description: "miniz single-file DEFLATE"
+    requires: ["miniz--richgel999"]
+    args: []

@@ -1,14 +1,15 @@
 # Port 目录
 
-注册表当前提供 **346 个 port**。每个 port 对应一个真实上游来源，由 `build.lua` 描述构建，由 `features.yaml` 描述特性与可选版本。
+注册表当前提供 **1,300+ 个 port**，采用**库名优先的任意深度树形命名规范 `<pkg>--<owner>[/<subport>...]`**（例如 `sokol--floooh/gfx`、`redpanda--redpanda-data`、`zlib--madler`、`chromium/base/numerics`、`chromium/build-rules`、`llvm/build-rules`）。官方同名生态（`chromium`、`llvm`、`ffmpeg`、`openssl`、`curl` 等）省略冗余后缀；经典短名通过显式 `ports/aliases.yaml` 映射（绝不隐式猜测叶子名），lockfile 与 manifest 永久锁定规范全路径 ID。每个 port 由 `build.lua` 描述构建，由 `features.yaml` 描述特性与可选版本。
 
 ```bash
 gcpkg ports --ports ./ports
 gcpkg check --ports ./ports
-gcpkg graph curl --ports ./ports
+gcpkg info sokol--floooh/gfx --ports ./ports
+gcpkg graph zopfli--google --ports ./ports
 gcpkg features openssl --ports ./ports
-gcpkg versions zlib --ports ./ports
-gcpkg install zlib@1.2.13 --ports ./ports
+gcpkg versions zlib--madler --ports ./ports
+gcpkg install zlib--madler@1.2.13 --ports ./ports
 ```
 
 `gcpkg ports` 按依赖层级列出 L0（无 gcpkg 依赖）到 L4。`gcpkg graph` 输出自底向上的实际构建顺序；`--feature=PORT:NAME` 可启用条件依赖。port 可接入 CMake、Meson、GN、Autotools、Makefile、Python、Cargo 等构建系统，详见 [BUILD_SYSTEMS.md](BUILD_SYSTEMS.md)。

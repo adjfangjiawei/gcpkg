@@ -1,0 +1,5 @@
+schema: 1
+name: robin-hood-hashing-flat_map
+version: 0.1.0
+dependencies:
+  robin-hood-hashing--martinus: {}

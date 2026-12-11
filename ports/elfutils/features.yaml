@@ -1,5 +1,0 @@
-schema: 1
-port: elfutils
-url_template: "https://sourceware.org/elfutils/ftp/{version}/elfutils-{version}.tar.bz2"
-features:
-  full: { default: true, description: "Include all atomic components of elfutils-suite" }

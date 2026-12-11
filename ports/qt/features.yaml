@@ -5,108 +5,108 @@ features:
   xml:
     default: true
     description: Include atomic qt-xml
-    requires: ["qt-xml"]
+    requires: ["qt/xml"]
   concurrent:
     default: true
     description: Include atomic qt-concurrent
-    requires: ["qt-concurrent"]
+    requires: ["qt/concurrent"]
   network:
     default: false
     description: Include atomic qt-network
-    requires: ["qt-network"]
+    requires: ["qt/network"]
   sql:
     default: false
     description: Include atomic qt-sql
-    requires: ["qt-sql"]
+    requires: ["qt/sql"]
   test:
     default: false
     description: Include atomic qt-test
-    requires: ["qt-test"]
+    requires: ["qt/test"]
   dbus:
     default: false
     description: Include atomic qt-dbus
-    requires: ["qt-dbus"]
+    requires: ["qt/dbus"]
   gui:
     default: false
     description: Include atomic qt-gui
-    requires: ["qt-gui"]
+    requires: ["qt/gui"]
   widgets:
     default: false
     description: Include atomic qt-widgets
-    requires: ["qt-widgets"]
+    requires: ["qt/widgets"]
   opengl:
     default: false
     description: Include atomic qt-opengl
-    requires: ["qt-opengl"]
+    requires: ["qt/opengl"]
   printsupport:
     default: false
     description: Include atomic qt-printsupport
-    requires: ["qt-printsupport"]
+    requires: ["qt/printsupport"]
   svg:
     default: false
     description: Include atomic qt-svg
-    requires: ["qt-svg"]
+    requires: ["qt/svg"]
   shadertools:
     default: false
     description: Include atomic qt-shadertools
-    requires: ["qt-shadertools"]
+    requires: ["qt/shadertools"]
   declarative:
     default: false
     description: Include atomic qt-declarative (QML + Quick)
-    requires: ["qt-declarative"]
+    requires: ["qt/declarative"]
   websockets:
     default: false
     description: Include atomic qt-websockets
-    requires: ["qt-websockets"]
+    requires: ["qt/websockets"]
   httpserver:
     default: false
     description: Include atomic qt-httpserver
-    requires: ["qt-httpserver"]
+    requires: ["qt/httpserver"]
   imageformats:
     default: false
     description: Include atomic qt-imageformats
-    requires: ["qt-imageformats"]
+    requires: ["qt/imageformats"]
   multimedia:
     default: false
     description: Include atomic qt-multimedia
-    requires: ["qt-multimedia"]
+    requires: ["qt/multimedia"]
   serialport:
     default: false
     description: Include atomic qt-serialport
-    requires: ["qt-serialport"]
+    requires: ["qt/serialport"]
   charts:
     default: false
     description: Include atomic qt-charts
-    requires: ["qt-charts"]
+    requires: ["qt/charts"]
   5compat:
     default: false
     description: Include atomic qt-5compat
-    requires: ["qt-5compat"]
+    requires: ["qt/5compat"]
   networkauth:
     default: false
     description: Include atomic qt-networkauth
-    requires: ["qt-networkauth"]
+    requires: ["qt/networkauth"]
   scxml:
     default: false
     description: Include atomic qt-scxml
-    requires: ["qt-scxml"]
+    requires: ["qt/scxml"]
   remoteobjects:
     default: false
     description: Include atomic qt-remoteobjects
-    requires: ["qt-remoteobjects"]
+    requires: ["qt/remoteobjects"]
   positioning:
     default: false
     description: Include atomic qt-positioning
-    requires: ["qt-positioning"]
+    requires: ["qt/positioning"]
   sensors:
     default: false
     description: Include atomic qt-sensors
-    requires: ["qt-sensors"]
+    requires: ["qt/sensors"]
   webchannel:
     default: false
     description: Include atomic qt-webchannel
-    requires: ["qt-webchannel"]
+    requires: ["qt/webchannel"]
   tools:
     default: false
     description: Include atomic qt-tools
-    requires: ["qt-tools"]
+    requires: ["qt/tools"]

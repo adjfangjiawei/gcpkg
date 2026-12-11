@@ -14,8 +14,8 @@ return {
         strip = 1,
     },
     dependencies = {
-        "elfutils",
-        "zlib",
+        "elfutils--sourceware",
+        "zlib--madler",
       },
     build = function(ctx)
         local util = require("gcpkg.util")

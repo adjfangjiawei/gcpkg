@@ -1,0 +1,37 @@
+schema: 1
+port: speex--xiph
+url_template: "https://downloads.xiph.org/releases/speex/speex-{version}.tar.gz"
+
+options:
+  binaries:
+    type: bool
+    default: false
+    enable: "binaries"
+    description: "Build speexenc and speexdec CLI tools"
+  fixed_point:
+    type: bool
+    default: false
+    enable: "fixed-point"
+    description: "Compile without floating-point arithmetic (fixed-point DSP)"
+  sse:
+    type: bool
+    default: true
+    enable: "sse"
+    description: "Enable SSE SIMD optimizations"
+  valgrind:
+    type: bool
+    default: false
+    enable: "valgrind"
+    description: "Enable Valgrind extra checks"
+
+features:
+  static:
+    default: true
+    description: Build static libspeex.a
+    args: ["--enable-static", "--disable-shared"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libspeex.so
+    args: ["--enable-shared", "--disable-static"]
+    conflicts: ["static"]

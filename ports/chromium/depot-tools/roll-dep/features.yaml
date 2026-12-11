@@ -1,0 +1,4 @@
+schema: 1
+port: chromium/depot-tools/roll-dep
+features:
+  default: { default: true, description: "Provide depot-tools-roll-dep from depot-tools" }

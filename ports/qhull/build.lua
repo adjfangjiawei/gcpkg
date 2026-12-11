@@ -7,5 +7,5 @@ return recipe.meta {
     license = "Qhull",
     homepage = "http://www.qhull.org",
     description = "Umbrella bundle for Qhull (libqhull C library, libqhull-cpp C++ wrapper, qhull-cli tools)",
-    dependencies = { "libqhull" },
+    dependencies = { "libqhull--qhull" },
 }

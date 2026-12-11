@@ -1,0 +1,25 @@
+schema: 1
+port: tinygltf--syoyo
+url_template: "https://codeload.github.com/syoyo/tinygltf/tar.gz/refs/tags/v{version}"
+
+options:
+  no_stb_image:
+    type: bool
+    default: false
+    defines_cpp: ["TINYGLTF_NO_STB_IMAGE"]
+    description: "Disable built-in stb_image decoding in consumers"
+  no_stb_image_write:
+    type: bool
+    default: false
+    defines_cpp: ["TINYGLTF_NO_STB_IMAGE_WRITE"]
+    description: "Disable built-in stb_image_write encoding in consumers"
+  no_external_image:
+    type: bool
+    default: false
+    defines_cpp: ["TINYGLTF_NO_EXTERNAL_IMAGE"]
+    description: "Disable loading external image files"
+
+features:
+  header-only:
+    default: true
+    description: Header-only glTF 2.0 library

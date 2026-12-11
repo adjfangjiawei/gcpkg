@@ -1,0 +1,6 @@
+schema: 1
+port: libbase64-cli--aklomp
+
+url_template: "https://codeload.github.com/aklomp/base64/tar.gz/refs/tags/v{version}"
+options: {}
+features: {}

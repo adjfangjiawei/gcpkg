@@ -1,0 +1,48 @@
+schema: 1
+port: libsrtp--cisco
+
+url_template: "https://codeload.github.com/cisco/libsrtp/tar.gz/refs/tags/v{version}"
+# Secure RTP; `openssl` feature enables the OpenSSL crypto engine.
+# Feature switches for this port.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  enable_openssl:
+    type: bool
+    default: false
+    define: ENABLE_OPENSSL
+    description: "CMake define -DENABLE_OPENSSL"
+  enable_warnings_as_errors:
+    type: bool
+    default: false
+    define: ENABLE_WARNINGS_AS_ERRORS
+    description: "CMake define -DENABLE_WARNINGS_AS_ERRORS"
+  libsrtp_test_apps:
+    type: bool
+    default: false
+    define: LIBSRTP_TEST_APPS
+    description: "CMake define -DLIBSRTP_TEST_APPS"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]
+  openssl:
+    default: true
+    description: Pull in openssl for this optional capability
+    requires: [openssl]
+    args: ["-DENABLE_OPENSSL=ON"]

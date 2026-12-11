@@ -1,0 +1,6 @@
+schema: 1
+port: libtasn1-cli--gnu
+
+url_template: "https://ftp.gnu.org/gnu/libtasn1/libtasn1-{version}.tar.gz"
+options: {}
+features: {}

@@ -1,0 +1,28 @@
+schema: 1
+port: angelscript--angelcode/suite
+options: {}
+features:
+  stdstring:
+    default: true
+    description: Include angelscript-scriptstdstring add-on
+    requires: ["angelscript--angelcode/scriptstdstring"]
+  array:
+    default: true
+    description: Include angelscript-scriptarray add-on
+    requires: ["angelscript--angelcode/scriptarray"]
+  builder:
+    default: true
+    description: Include angelscript-scriptbuilder add-on
+    requires: ["angelscript--angelcode/scriptbuilder"]
+  math:
+    default: true
+    description: Include angelscript-scriptmath add-on
+    requires: ["angelscript--angelcode/scriptmath"]
+  dictionary:
+    default: true
+    description: Include angelscript-scriptdictionary add-on
+    requires: ["angelscript--angelcode/scriptdictionary"]
+  helper:
+    default: true
+    description: Include angelscript-scripthelper add-on
+    requires: ["angelscript--angelcode/scripthelper"]

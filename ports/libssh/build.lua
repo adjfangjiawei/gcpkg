@@ -16,7 +16,7 @@ return recipe.cmake {
     },
     dependencies = {
         "openssl",
-        "zlib",
+        "zlib--madler",
       },
     cmake = {
         defines = {},

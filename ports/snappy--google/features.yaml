@@ -1,0 +1,33 @@
+schema: 1
+port: snappy--google
+
+url_template: "https://codeload.github.com/google/snappy/tar.gz/refs/tags/{version}"
+# Google's fast compressor; static CMake build.
+# Feature switches for this port.
+options:
+  snappy_build_benchmarks:
+    type: bool
+    default: false
+    define: SNAPPY_BUILD_BENCHMARKS
+    description: "CMake define -DSNAPPY_BUILD_BENCHMARKS"
+  snappy_build_tests:
+    type: bool
+    default: false
+    define: SNAPPY_BUILD_TESTS
+    description: "CMake define -DSNAPPY_BUILD_TESTS"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

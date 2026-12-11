@@ -16,7 +16,7 @@ return recipe.meson {
     },
     dependencies = {
         "freetype",
-        "glib",
+        "glib--gnome",
       },
     meson = {
         options = {},

@@ -1,0 +1,4 @@
+project: as-dict-cmake
+dependencies:
+  - angelscript-scriptdictionary
+  - angelscript-scriptstdstring

@@ -26,38 +26,66 @@ local NON_PORT_SUBDIRS = {
     docs = true,
     tests = true,
     files = true,
+    assets = true,
 }
 
--- name -> {dir, spec}; first root wins (so a user registry can override).
--- Supports both 1-level (`ports/<name>/`) and 2-level ecosystem family
--- directories (`ports/<family>/<name>/`).
+-- Load explicit short-name aliases from `<root>/aliases.yaml` across port roots.
+function M.aliases(roots)
+    local out = {}
+    for _, root in ipairs(roots or {}) do
+        local aliasPath = util.join(root, "aliases.yaml")
+        if fs.isfile(aliasPath) then
+            local ok, doc = pcall(yaml.parse_file, aliasPath)
+            if ok and type(doc) == "table" then
+                local tbl = type(doc.aliases) == "table" and doc.aliases or doc
+                for k, v in pairs(tbl) do
+                    if k ~= "schema" and type(v) == "string" and not out[k] then
+                        out[k] = v
+                    end
+                end
+            end
+        end
+    end
+    return out
+end
+
+function M.resolve_name(name, ports, aliases)
+    local s = tostring(name or "")
+    if ports and ports[s] then return s end
+    if aliases and aliases[s] and (not ports or ports[aliases[s]]) then
+        return aliases[s]
+    end
+    return s
+end
+
+-- canonical_id -> {dir, spec}; first root wins (so a user registry can override).
+-- Recursively discovers arbitrary-depth port trees (`ports/<pkg>--<owner>[/<subport>...]/build.lua`).
 function M.ports(roots)
     local out = {}
-    local function register(entry, dir)
-        if not out[entry] and fs.isfile(util.join(dir, "build.lua")) then
+    local function walk(dir, rel)
+        if rel ~= "" and not out[rel] and fs.isfile(util.join(dir, "build.lua")) then
             local ok, spec = pcall(gcpkg.sys.loadchunk, util.join(dir, "build.lua"))
             if ok and type(spec) == "table" then
-                out[entry] = { dir = dir, spec = spec }
+                out[rel] = { dir = dir, spec = spec }
             else
-                out[entry] = { dir = dir, error = tostring(spec) }
+                out[rel] = { dir = dir, error = tostring(spec) }
+            end
+        end
+        local entries = fs.listdir(dir)
+        if not entries then return end
+        for _, entry in ipairs(entries) do
+            if entry:sub(1, 1) ~= "." and entry:sub(1, 1) ~= "_" then
+                local child = util.join(dir, entry)
+                if fs.isdir(child) and (not NON_PORT_SUBDIRS[entry] or fs.isfile(util.join(child, "build.lua"))) then
+                    local childRel = rel ~= "" and (rel .. "/" .. entry) or entry
+                    walk(child, childRel)
+                end
             end
         end
     end
     for _, root in ipairs(roots or {}) do
         if fs.isdir(root) then
-            for _, entry in ipairs(fs.listdir(root)) do
-                if entry:sub(1, 1) ~= "." and entry:sub(1, 1) ~= "_" then
-                    local dir = util.join(root, entry)
-                    register(entry, dir)
-                    if fs.isdir(dir) and not NON_PORT_SUBDIRS[entry] then
-                        for _, sub in ipairs(fs.listdir(dir) or {}) do
-                            if sub:sub(1, 1) ~= "." and sub:sub(1, 1) ~= "_" and not NON_PORT_SUBDIRS[sub] then
-                                register(sub, util.join(dir, sub))
-                            end
-                        end
-                    end
-                end
-            end
+            walk(root, "")
         end
     end
     return out
@@ -121,9 +149,11 @@ end
 
 -- DFS post-order: dependencies first ("bottom-up"), i.e. the exact order in
 -- which gcpkg will build them.
-function M.order(name, ports, requests, allOpts)
+function M.order(name, ports, requests, allOpts, roots)
+    local aliases = roots and M.aliases(roots) or {}
     local order, seen, stack = {}, {}, {}
-    local function visit(n)
+    local function visit(rawN)
+        local n = M.resolve_name(rawN, ports, aliases)
         if seen[n] then
             return
         end
@@ -134,7 +164,7 @@ function M.order(name, ports, requests, allOpts)
         local entry = ports[n]
         if entry and entry.spec then
             for _, dep in ipairs(M.deps(entry, requests, n, allOpts)) do
-                local d = M.dep_name(dep)
+                local d = M.resolve_name(M.dep_name(dep), ports, aliases)
                 if not M.is_external(d) and ports[d] then
                     visit(d)
                 end
@@ -148,7 +178,8 @@ function M.order(name, ports, requests, allOpts)
     return order
 end
 
-function M.layers(ports, requests)
+function M.layers(ports, requests, roots)
+    local aliases = roots and M.aliases(roots) or {}
     local memo = {}
     local function layer(n, path)
         if memo[n] then
@@ -162,7 +193,7 @@ function M.layers(ports, requests)
         local best = 0
         if entry and entry.spec then
             for _, dep in ipairs(M.deps(entry, requests, n)) do
-                local d = M.dep_name(dep)
+                local d = M.resolve_name(M.dep_name(dep), ports, aliases)
                 if not M.is_external(d) and ports[d] then
                     best = math.max(best, layer(d, path) + 1)
                 end
@@ -179,20 +210,29 @@ function M.layers(ports, requests)
     return out
 end
 
-function M.validate(ports, requests)
+function M.validate(ports, requests, roots)
+    local aliases = roots and M.aliases(roots) or {}
     local problems = {}
     for name, entry in pairs(ports) do
         if entry.error then
             problems[#problems + 1] = name .. ": build.lua error: " .. entry.error
+        elseif entry.spec and entry.spec.name and entry.spec.name ~= name then
+            problems[#problems + 1] = name .. ": spec.name '" .. tostring(entry.spec.name) .. "' does not match tree path '" .. name .. "'"
         end
         if not fs.isfile(util.join(entry.dir, "features.yaml")) then
             problems[#problems + 1] = name .. ": missing features.yaml"
         end
         for _, dep in ipairs(M.deps(entry, requests, name)) do
-            local d = M.dep_name(dep)
-            if not M.is_external(d) and not ports[d] then
-                problems[#problems + 1] = name .. ": unknown dependency '" .. d .. "'"
+            local rawD = M.dep_name(dep)
+            local d = M.resolve_name(rawD, ports, aliases)
+            if not M.is_external(rawD) and not ports[d] then
+                problems[#problems + 1] = name .. ": unknown dependency '" .. rawD .. "'"
             end
+        end
+    end
+    for alias, target in pairs(aliases) do
+        if not ports[target] then
+            problems[#problems + 1] = "aliases.yaml: alias '" .. alias .. "' points to unknown port '" .. target .. "'"
         end
     end
     return problems

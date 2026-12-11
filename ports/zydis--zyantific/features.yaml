@@ -1,0 +1,45 @@
+schema: 1
+port: zydis--zyantific
+
+url_template: "https://codeload.github.com/zyantific/zydis/tar.gz/refs/tags/v{version}"
+options:
+  zydis_build_tools:
+    type: bool
+    default: false
+    define: ZYDIS_BUILD_TOOLS
+    description: "Build Zydis CLI tools"
+  zydis_build_examples:
+    type: bool
+    default: false
+    define: ZYDIS_BUILD_EXAMPLES
+    description: "Build Zydis examples"
+  zydis_build_tests:
+    type: bool
+    default: false
+    define: ZYDIS_BUILD_TESTS
+    description: "Build Zydis tests"
+  zydis_build_shared_lib:
+    type: bool
+    default: false
+    define: ZYDIS_BUILD_SHARED_LIB
+    description: "Build shared libZydis"
+  zyan_system_zycore:
+    type: bool
+    default: true
+    define: ZYAN_SYSTEM_ZYCORE
+    description: "Use external zycore port"
+features:
+  no-tests:
+    default: false
+    description: Disable upstream test suite
+    args: ["-DZYDIS_BUILD_TESTS=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DZYDIS_BUILD_SHARED_LIB=OFF", "-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DZYDIS_BUILD_SHARED_LIB=ON", "-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

@@ -13,7 +13,7 @@ return {
         sha256 = "f2672a0381cb59196e9c246bf8bcc43d5568bc457700a697f1a1df762b9af884",
         strip = 1,
     },
-    dependencies = { "libnuma" },
+    dependencies = { "libnuma--numactl" },
     build = function(ctx)
         local dep = assert(ctx.dep("libnuma"), "gcpkg: numactl requires libnuma")
         local cc = ctx.env.CC or "cc"

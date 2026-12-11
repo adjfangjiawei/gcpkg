@@ -1,0 +1,17 @@
+schema: 1
+port: libsoxr-lsr--soxr
+url_template: "https://downloads.sourceforge.net/project/soxr/soxr-{version}-Source.tar.xz"
+
+options: {}
+
+features:
+  static:
+    default: true
+    description: Build static libsoxr-lsr.a
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libsoxr-lsr.so
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

@@ -1,0 +1,4 @@
+schema: 1
+port: chromium/depot-tools/gclient
+features:
+  default: { default: true, description: "Provide depot-tools-gclient from depot-tools" }

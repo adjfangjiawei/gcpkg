@@ -1,0 +1,3 @@
+project: blake3-cmake
+dependencies:
+  - blake3

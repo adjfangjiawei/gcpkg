@@ -1,0 +1,16 @@
+schema: 1
+port: py-h11--python-hyper
+
+url_template: "https://codeload.github.com/python-hyper/h11/tar.gz/refs/tags/v{version}"
+options:
+  compile_bytecode:
+    type: bool
+    default: true
+    flag_on: "--compile"
+    flag_off: "--no-compile"
+    description: "Compile Python source files to bytecode"
+features:
+  default:
+    default: true
+    description: Install py-h11 into store site-packages
+    args: []

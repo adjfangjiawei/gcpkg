@@ -26,7 +26,7 @@ options:
     type: bool
     default: false
     define: USE_BOOST_REGEX
-    requires: ["boost"]
+    requires: ["boost--boostorg"]
     description: Use Boost.Regex instead of std::regex
 
 features:
@@ -86,7 +86,7 @@ features:
   boost-regex:
     default: false
     description: Replace std::regex with Boost.Regex (USE_BOOST_REGEX=ON); needs a compiled Boost.Regex, so it is the opt-in alternative to std-regex
-    requires: ["boost"]
+    requires: ["boost--boostorg"]
     conflicts: ["std-regex"]
     args: []
   pkgconfig:

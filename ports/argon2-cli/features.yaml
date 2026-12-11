@@ -1,8 +1,0 @@
-schema: 1
-port: argon2-cli
-url_template: "https://codeload.github.com/P-H-C/phc-winner-argon2/tar.gz/refs/tags/{version}"
-options: {}
-features:
-  default:
-    default: true
-    description: Build argon2 CLI executable linked against libargon2

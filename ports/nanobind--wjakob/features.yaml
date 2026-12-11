@@ -1,0 +1,30 @@
+schema: 1
+port: nanobind--wjakob
+
+url_template: "https://codeload.github.com/wjakob/nanobind/tar.gz/refs/tags/v{version}"
+options:
+  nb_use_submodule_deps:
+    type: bool
+    default: false
+    define: NB_USE_SUBMODULE_DEPS
+    description: "Use bundled git submodule robin-map instead of gcpkg robin-map port"
+  nb_test:
+    type: bool
+    default: false
+    define: NB_TEST
+    description: "Build nanobind unit tests"
+features:
+  no-tests:
+    default: false
+    description: Disable upstream test suite
+    args: ["-DNB_TEST=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

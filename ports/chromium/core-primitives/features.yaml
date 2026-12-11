@@ -1,0 +1,10 @@
+schema: 1
+port: chromium/core-primitives
+features:
+  chromium-crypto: { default: true, description: "Include atomic chromium-crypto", requires: ["chromium/crypto"] }
+  chromium-ipc: { default: true, description: "Include atomic chromium-ipc", requires: ["chromium/ipc"] }
+  chromium-sql: { default: true, description: "Include atomic chromium-sql", requires: ["chromium/sql"] }
+  chromium-sandbox-linux: { default: true, description: "Include atomic chromium-sandbox-linux", requires: ["chromium/sandbox-linux"] }
+  chromium-sandbox-policy: { default: true, description: "Include atomic chromium-sandbox-policy", requires: ["chromium/sandbox-policy"] }
+  chromium-storage-common: { default: true, description: "Include atomic chromium-storage-common", requires: ["chromium/storage-common"] }
+  chromium-storage-browser: { default: true, description: "Include atomic chromium-storage-browser", requires: ["chromium/storage-browser"] }

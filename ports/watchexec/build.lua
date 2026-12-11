@@ -11,7 +11,7 @@ return recipe.cargo {
         url = "https://codeload.github.com/watchexec/watchexec/tar.gz/refs/tags/v2.2.1",
         strip = 1,
     },
-    dependencies = { "rust[standalone]" },
+    dependencies = { "rust--rust-lang[standalone]" },
     cargo = { args = {} },
     exports = { binaries = { "@PREFIX@/bin" } },
 }

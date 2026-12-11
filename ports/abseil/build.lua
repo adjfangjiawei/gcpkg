@@ -7,5 +7,5 @@ return recipe.meta {
     license = "Apache-2.0",
     homepage = "https://abseil.io",
     description = "Modular Abseil umbrella composing all 21 atomic absl-* component ports",
-    dependencies = { "absl-base" },
+    dependencies = { "abseil/base" },
 }

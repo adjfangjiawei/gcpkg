@@ -1,0 +1,37 @@
+schema: 1
+port: libebur128--jiixyj
+
+url_template: "https://codeload.github.com/jiixyj/libebur128/tar.gz/refs/tags/v{version}"
+# EBU R128 loudness library; static build.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  enable_fuzzer:
+    type: bool
+    default: false
+    define: ENABLE_FUZZER
+    description: "CMake define -DENABLE_FUZZER"
+  enable_tests:
+    type: bool
+    default: false
+    define: ENABLE_TESTS
+    description: "CMake define -DENABLE_TESTS"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

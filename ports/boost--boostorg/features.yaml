@@ -1,0 +1,48 @@
+schema: 1
+port: boost--boostorg
+url_template: "https://archives.boost.io/release/{version}/source/boost_{version_underscore}.tar.gz"
+features:
+  unordered:
+    default: false
+    description: Include Boost.Unordered (flat_map, flat_set)
+    requires: ["boost--boostorg/unordered"]
+  uuid:
+    default: false
+    description: Include Boost.UUID
+    requires: ["boost--boostorg/uuid"]
+  asio:
+    default: false
+    description: Include Boost.Asio networking
+    requires: ["boost--boostorg/asio"]
+  beast:
+    default: false
+    description: Include Boost.Beast HTTP/WebSocket
+    requires: ["boost--boostorg/beast"]
+  json:
+    default: false
+    description: Include Boost.JSON
+    requires: ["boost--boostorg/json"]
+  url:
+    default: false
+    description: Include Boost.URL
+    requires: ["boost--boostorg/url"]
+  container:
+    default: false
+    description: Include Boost.Container
+    requires: ["boost--boostorg/container"]
+  optional:
+    default: false
+    description: Include Boost.Optional
+    requires: ["boost--boostorg/optional"]
+  algorithm:
+    default: false
+    description: Include Boost.Algorithm + Boost.Range
+    requires: ["boost--boostorg/algorithm"]
+  lexical-cast:
+    default: false
+    description: Include Boost.LexicalCast
+    requires: ["boost--boostorg/lexical-cast"]
+  date-time:
+    default: false
+    description: Include Boost.DateTime + Boost.Chrono
+    requires: ["boost--boostorg/date-time", "boost--boostorg/chrono"]

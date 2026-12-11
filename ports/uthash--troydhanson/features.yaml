@@ -1,0 +1,22 @@
+schema: 1
+port: uthash--troydhanson
+url_template: "https://codeload.github.com/troydhanson/uthash/tar.gz/refs/tags/v{version}"
+
+options:
+  compile_tests:
+    type: bool
+    default: true
+    description: Compile upstream test TU during installation for validation and compdb
+
+features:
+  no-tests:
+    default: false
+    description: Skip compiling verification test TU
+  static:
+    default: true
+    description: Header-only library
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Header-only library
+    conflicts: ["static"]

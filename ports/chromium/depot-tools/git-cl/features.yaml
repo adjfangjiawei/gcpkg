@@ -1,0 +1,4 @@
+schema: 1
+port: chromium/depot-tools/git-cl
+features:
+  default: { default: true, description: "Provide depot-tools-git-cl from depot-tools" }

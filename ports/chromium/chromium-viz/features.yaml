@@ -1,6 +1,0 @@
-schema: 1
-port: chromium-viz
-features:
-  client: { default: true, description: "Include atomic chromium-viz-client", requires: ["chromium-viz-client"] }
-  host: { default: true, description: "Include atomic chromium-viz-host", requires: ["chromium-viz-host"] }
-  service: { default: true, description: "Include atomic chromium-viz-service", requires: ["chromium-viz-service"] }

@@ -1,0 +1,6 @@
+schema: 1
+port: mmdblookup--maxmind
+
+url_template: "https://codeload.github.com/maxmind/libmaxminddb/tar.gz/refs/tags/{version}"
+options: {}
+features: {}

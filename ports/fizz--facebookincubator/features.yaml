@@ -1,0 +1,32 @@
+schema: 1
+port: fizz--facebookincubator
+
+url_template: "https://codeload.github.com/facebookincubator/fizz/tar.gz/refs/tags/v{version}"
+# Facebook v2026.10.26.00 release line, same tag as folly/wangle/mvfst/proxygen.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  build_tests:
+    type: bool
+    default: false
+    define: BUILD_TESTS
+    description: "CMake define -DBUILD_TESTS"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

@@ -1,0 +1,25 @@
+schema: 1
+port: chromium/suite
+features:
+  highway: { default: true, description: Include Highway SIMD, requires: ["highway--google"] }
+  perfetto: { default: true, description: Include Perfetto tracing SDK, requires: ["perfetto-sdk--google"] }
+  boringssl: { default: true, description: Include atomic BoringSSL suite, requires: ["boringssl--google/suite"] }
+  quiche: { default: false, description: Include atomic QUICHE suite, requires: ["quiche--google/suite"] }
+  skia: { default: false, description: Include atomic Skia suite, requires: ["skia--google/suite"] }
+  v8: { default: false, description: Include atomic V8 suite, requires: ["v8/suite"] }
+  dawn: { default: false, description: Include atomic Dawn WebGPU suite, requires: ["dawn--google/suite"] }
+  angle: { default: false, description: Include atomic ANGLE suite, requires: ["angle--google/suite"] }
+  webrtc: { default: false, description: Include atomic WebRTC suite, requires: ["webrtc/suite"] }
+  pdfium: { default: false, description: Include atomic PDFium suite, requires: ["pdfium/suite"] }
+  base: { default: false, description: Include atomic chromium-base (18 modules), requires: ["chromium/base"] }
+  mojo: { default: false, description: Include atomic chromium-mojo (6 modules), requires: ["chromium/mojo"] }
+  net: { default: false, description: Include atomic chromium-net (15 modules), requires: ["chromium/net"] }
+  ui: { default: false, description: Include atomic chromium-ui (16 modules), requires: ["chromium/ui"] }
+  cc: { default: false, description: Include atomic chromium-cc (10 modules), requires: ["chromium/cc"] }
+  viz: { default: false, description: Include atomic chromium-viz (4 modules), requires: ["chromium/viz"] }
+  gpu: { default: false, description: Include atomic chromium-gpu (8 modules), requires: ["chromium/gpu"] }
+  media: { default: false, description: Include atomic chromium-media (11 modules), requires: ["chromium/media"] }
+  blink: { default: false, description: Include atomic chromium-blink (20 modules), requires: ["chromium/blink"] }
+  components: { default: false, description: Include atomic chromium-components (56 modules), requires: ["chromium/components"] }
+  services: { default: false, description: Include atomic chromium-services (16 modules), requires: ["chromium/services"] }
+  content: { default: false, description: Include atomic chromium-content (8 modules), requires: ["chromium/content"] }

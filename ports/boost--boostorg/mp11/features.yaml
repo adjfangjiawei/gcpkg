@@ -1,0 +1,10 @@
+schema: 1
+port: boost--boostorg/mp11
+
+url_template: "https://codeload.github.com/boostorg/mp11/tar.gz/refs/tags/boost-{version}"
+options: {}
+features:
+  default:
+    default: true
+    description: Install boost-mp11 atomic component header
+    args: []

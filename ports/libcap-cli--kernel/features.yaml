@@ -1,0 +1,6 @@
+schema: 1
+port: libcap-cli--kernel
+
+url_template: "https://mirrors.edge.kernel.org/pub/linux/libs/security/linux-privs/libcap2/libcap-{version}.tar.xz"
+options: {}
+features: {}

@@ -1,0 +1,13 @@
+schema: 1
+port: inih-cpp--benhoyt
+url_template: "https://codeload.github.com/benhoyt/inih/tar.gz/refs/tags/{version}"
+
+features:
+  static:
+    default: true
+    description: Build static libINIReader.a
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libINIReader.so
+    conflicts: ["static"]

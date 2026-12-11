@@ -1,8 +1,0 @@
-schema: 1
-port: boost-ratio
-url_template: "https://codeload.github.com/boostorg/ratio/tar.gz/refs/tags/boost-{version}"
-options: {}
-features:
-  headers:
-    default: true
-    description: Install official boostorg/ratio headers

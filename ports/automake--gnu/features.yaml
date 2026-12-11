@@ -1,0 +1,10 @@
+schema: 1
+port: automake--gnu
+
+url_template: "https://ftp.gnu.org/gnu/automake/automake-{version}.tar.xz"
+options: {}
+features:
+  default:
+    default: true
+    description: Build automake tool binary
+    args: []

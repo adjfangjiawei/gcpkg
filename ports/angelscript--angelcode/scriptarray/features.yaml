@@ -1,0 +1,15 @@
+schema: 1
+port: angelscript--angelcode/scriptarray
+url_template: "https://www.angelcode.com/angelscript/sdk/files/angelscript_{version}.zip"
+options: {}
+features:
+  static:
+    default: true
+    description: Build static angelscript_scriptarray library
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared angelscript_scriptarray library
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

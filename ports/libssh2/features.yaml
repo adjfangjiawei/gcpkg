@@ -167,7 +167,7 @@ features:
   zlib:
     default: true
     description: Enable upstream zlib compression using the separately installed zlib 1.3.1 source port
-    requires: ["zlib"]
+    requires: ["zlib--madler"]
     args: ["-DENABLE_ZLIB_COMPRESSION=ON"]
   no-zlib:
     default: false

@@ -1,0 +1,8 @@
+schema: 1
+port: boost--boostorg/tokenizer
+url_template: "https://codeload.github.com/boostorg/tokenizer/tar.gz/refs/tags/boost-{version}"
+options: {}
+features:
+  headers:
+    default: true
+    description: Install official boostorg/tokenizer headers

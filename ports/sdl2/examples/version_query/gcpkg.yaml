@@ -1,5 +1,0 @@
-schema: 1
-name: sdl2-version_query
-version: 0.1.0
-dependencies:
-  sdl2: {}

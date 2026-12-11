@@ -1,0 +1,40 @@
+schema: 1
+port: poco--pocoproject
+
+options: {}
+features:
+  xml:
+    default: true
+    description: "Include Poco XML component"
+    requires: ["poco--pocoproject/xml"]
+    args: []
+  json:
+    default: true
+    description: "Include Poco JSON component"
+    requires: ["poco--pocoproject/json"]
+    args: []
+  util:
+    default: true
+    description: "Include Poco Util component"
+    requires: ["poco--pocoproject/util"]
+    args: []
+  net:
+    default: true
+    description: "Include Poco Net component"
+    requires: ["poco--pocoproject/net"]
+    args: []
+  crypto:
+    default: false
+    description: "Include Poco Crypto component"
+    requires: ["poco--pocoproject/crypto"]
+    args: []
+  netssl:
+    default: false
+    description: "Include Poco NetSSL component"
+    requires: ["poco--pocoproject/netssl"]
+    args: []
+  zip:
+    default: false
+    description: "Include Poco Zip component"
+    requires: ["poco--pocoproject/zip"]
+    args: []

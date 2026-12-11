@@ -1,0 +1,16 @@
+schema: 1
+port: patchelf--nixos
+
+url_template: "https://github.com/NixOS/patchelf/releases/download/{version}/patchelf-{version}.tar.gz"
+options:
+  asan:
+    type: bool
+    default: false
+    flag_on: "--with-asan"
+    flag_off: "--without-asan"
+    description: "Build with AddressSanitizer"
+features:
+  default:
+    default: true
+    description: Build patchelf binary
+    args: []

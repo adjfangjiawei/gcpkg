@@ -1,0 +1,57 @@
+schema: 1
+port: range-v3--ericniebler
+
+url_template: "https://codeload.github.com/ericniebler/range-v3/tar.gz/refs/tags/{version}"
+# Header-only C++ ranges; tests/examples/docs disabled.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  range_v3_docs:
+    type: bool
+    default: false
+    define: RANGE_V3_DOCS
+    description: "CMake define -DRANGE_V3_DOCS"
+  range_v3_examples:
+    type: bool
+    default: false
+    define: RANGE_V3_EXAMPLES
+    description: "CMake define -DRANGE_V3_EXAMPLES"
+  range_v3_perf:
+    type: bool
+    default: false
+    define: RANGE_V3_PERF
+    description: "CMake define -DRANGE_V3_PERF"
+  range_v3_tests:
+    type: bool
+    default: false
+    define: RANGE_V3_TESTS
+    description: "CMake define -DRANGE_V3_TESTS"
+  ranges_build_calendar_example:
+    type: bool
+    default: false
+    define: RANGES_BUILD_CALENDAR_EXAMPLE
+    description: "CMake define -DRANGES_BUILD_CALENDAR_EXAMPLE"
+  ranges_native:
+    type: bool
+    default: false
+    define: RANGES_NATIVE
+    description: "CMake define -DRANGES_NATIVE"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

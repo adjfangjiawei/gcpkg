@@ -15,7 +15,7 @@ return recipe.cmake {
         strip = 1,
     },
     dependencies = {
-        "zlib",
+        "zlib--madler",
       },
     cmake = {
         defines = function(ctx)

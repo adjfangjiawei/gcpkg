@@ -1,5 +1,0 @@
-schema: 1
-port: lzfse-cli
-url_template: "https://codeload.github.com/lzfse/lzfse/tar.gz/refs/tags/lzfse-{version}"
-options: {}
-features: {}

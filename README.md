@@ -4,7 +4,7 @@
 
 ## 核心特性
 
-- **极致原子化注册表（1,290+ ports）**：大型仓库按子库与 CLI 拆分为可独立复用的原子 port，并由零重编译伞包（`recipe.meta`）聚合；小模块与大包可同时安装、零重复编译、零文件冲突。
+- **库名优先的任意深度树形注册表（1,300+ ports）**：采用 `<pkg>--<owner>[/<subport>...]` 规范命名（如 `sokol--floooh/gfx`、`zlib--madler`、`chromium/base/numerics`、`llvm/build-rules`），按库名首字母自然浏览、防重名并支持同名 fork 并存；大型仓库按子库、CLI 与内层辅助构建规则拆分为可独立复用的原子 port，由零重编译伞包（`recipe.meta`）聚合，并通过显式 `ports/aliases.yaml` 兼容经典短名。
 - **多版本与源码/二进制共存**：同一库的多个版本、源码编译模式与二进制模式（如 `llvm`、`rust`、`tar`、`cmake` 等）以独立变体 key 在同一 Store 中共存，支持默认 provider 设定与显式版本依赖。
 - **声明式选项与零硬编码**：所有上游编译开关通过 `features.yaml` 声明，项目 `gcpkg.yaml` 或命令行 `-o` 可随时覆盖，不同选项组合自动隔离缓存。
 - **纯净最小自举**：`gcpkg` 二进制本体仅内置最小自举三件套（`libarchive` 解压、`libcurl` 下载、OpenSSL `EVP_sha256` 校验）；下载、解压与构建工具优先使用 Store 内 `gcpkg` 管理的工具 port，最大限度减少对宿主机工具的依赖。

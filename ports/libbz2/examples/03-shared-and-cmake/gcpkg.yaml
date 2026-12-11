@@ -1,6 +1,0 @@
-project: libbz2-shared-cmake
-dependencies:
-  - libbz2
-features:
-  libbz2:
-    enable: [shared]

@@ -1,0 +1,41 @@
+schema: 1
+port: libdraco--google
+url_template: "https://codeload.github.com/google/draco/tar.gz/refs/tags/{version}"
+
+options:
+  draco_tests:
+    type: bool
+    default: false
+    define: DRACO_TESTS
+    description: "Build Draco unit tests"
+  draco_point_cloud_compression:
+    type: bool
+    default: true
+    define: DRACO_POINT_CLOUD_COMPRESSION
+    description: "Enable point cloud compression"
+  draco_mesh_compression:
+    type: bool
+    default: true
+    define: DRACO_MESH_COMPRESSION
+    description: "Enable 3D mesh compression"
+  draco_transcoder_supported:
+    type: bool
+    default: false
+    define: DRACO_TRANSCODER_SUPPORTED
+    description: "Enable glTF/texture transcoding support"
+
+features:
+  no-tests:
+    default: false
+    description: Skip Draco tests
+    args: ["-DDRACO_TESTS=OFF"]
+  static:
+    default: true
+    description: Build static libdraco.a
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libdraco.so
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

@@ -1,0 +1,5 @@
+schema: 1
+port: zopfli--google/cli
+
+url_template: "https://codeload.github.com/google/zopfli/tar.gz/refs/tags/zopfli-{version}"
+features: {}

@@ -1,0 +1,52 @@
+schema: 1
+port: tracy--wolfpld
+url_template: "https://codeload.github.com/wolfpld/tracy/tar.gz/refs/tags/v{version}"
+
+options:
+  tracy_enable:
+    type: bool
+    default: true
+    define: TRACY_ENABLE
+    description: "Enable Tracy profiling instrumentation"
+  tracy_on_demand:
+    type: bool
+    default: false
+    define: TRACY_ON_DEMAND
+    description: "Collect profiling data only while a profiler UI is connected"
+  tracy_callstack:
+    type: bool
+    default: false
+    define: TRACY_CALLSTACK
+    description: "Enforce callstack collection for all zones"
+  tracy_no_broadcast:
+    type: bool
+    default: false
+    define: TRACY_NO_BROADCAST
+    description: "Disable UDP client discovery announcements"
+  tracy_only_localhost:
+    type: bool
+    default: false
+    define: TRACY_ONLY_LOCALHOST
+    description: "Listen only on localhost interface"
+  tracy_no_exit:
+    type: bool
+    default: false
+    define: TRACY_NO_EXIT
+    description: "Wait for profiler to fetch remaining data before process exit"
+  tracy_no_system_tracing:
+    type: bool
+    default: false
+    define: TRACY_NO_SYSTEM_TRACING
+    description: "Disable OS context-switch and sampling tracing"
+
+features:
+  static:
+    default: true
+    description: Build static libTracyClient.a
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libTracyClient.so
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

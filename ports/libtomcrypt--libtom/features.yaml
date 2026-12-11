@@ -1,0 +1,45 @@
+schema: 1
+port: libtomcrypt--libtom
+
+url_template: "https://codeload.github.com/libtom/libtomcrypt/tar.gz/refs/tags/v{version}"
+# Hand-written lowercase makefile; `ltm` feature pulls libtommath.
+# Feature switches for this port.
+options:
+  ltm:
+    type: bool
+    default: false
+    var: EXTRALIBS
+    on_value: "-ltommath"
+    off_value: ""
+    requires: ["libtommath--libtom"]
+    description: Enable LibTomMath multiprecision integer provider (LTM_DESC)
+  gmp:
+    type: bool
+    default: false
+    var: EXTRALIBS
+    on_value: "-lgmp"
+    off_value: ""
+    requires: ["gmp--gmplib"]
+    description: Enable GMP multiprecision integer provider (GMP_DESC)
+  cflags:
+    type: string
+    default: ""
+    var: CFLAGS
+    description: Extra CFLAGS (e.g. '-DLTC_SMALL_CODE -DLTC_NO_ASM -DLTC_NO_TEST')
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+  static:
+    default: true
+    description: Build static libraries
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    conflicts: ["static"]
+  ltm:
+    default: true
+    description: Pull in libtommath for this optional capability
+    requires: [libtommath--libtom]

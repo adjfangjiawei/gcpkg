@@ -1,0 +1,54 @@
+schema: 1
+port: libinput--freedesktop
+
+url_template: "https://gitlab.freedesktop.org/libinput/libinput/-/archive/{version}/libinput-{version}.tar.gz"
+# ONE feature description per library. Enabled features inject
+# build arguments without editing build.lua.
+options:
+  debug_gui:
+    type: bool
+    default: false
+    meson: "debug-gui"
+    description: "Meson option -Ddebug-gui"
+  default_library:
+    type: enum
+    default: "static"
+    values: ["static", "shared", "both"]
+    meson: "default_library"
+    description: "Build static, shared, or both libraries (-Ddefault_library)"
+  documentation:
+    type: bool
+    default: false
+    meson: "documentation"
+    description: "Meson option -Ddocumentation"
+  install_tests:
+    type: bool
+    default: false
+    meson: "install-tests"
+    description: "Meson option -Dinstall-tests"
+  libwacom:
+    type: bool
+    default: false
+    meson: "libwacom"
+    description: "Meson option -Dlibwacom"
+  tests:
+    type: bool
+    default: false
+    meson: "tests"
+    description: "Meson option -Dtests"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+    args: ["-Dtests=false"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-Ddefault_library=static"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-Ddefault_library=shared"]
+    conflicts: ["static"]

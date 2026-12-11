@@ -1,3 +1,0 @@
-project: boost-config-cmake
-dependencies:
-  - boost-config

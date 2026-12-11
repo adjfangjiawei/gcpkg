@@ -1,0 +1,40 @@
+schema: 1
+port: cpptrace--jeremy-rifkin
+
+url_template: "https://codeload.github.com/jeremy-rifkin/cpptrace/tar.gz/refs/tags/v{version}"
+options:
+  cpptrace_get_symbols_with_libdwarf:
+    type: bool
+    default: false
+    define: CPPTRACE_GET_SYMBOLS_WITH_LIBDWARF
+    description: "Use libdwarf for symbol resolution"
+  cpptrace_get_symbols_with_addr2line:
+    type: bool
+    default: true
+    define: CPPTRACE_GET_SYMBOLS_WITH_ADDR2LINE
+    description: "Use addr2line for symbol resolution"
+  cpptrace_unwind_with_unwind:
+    type: bool
+    default: true
+    define: CPPTRACE_UNWIND_WITH_UNWIND
+    description: "Use libgcc _Unwind_Backtrace"
+  cpptrace_build_testing:
+    type: bool
+    default: false
+    define: CPPTRACE_BUILD_TESTING
+    description: "Build cpptrace tests"
+features:
+  no-tests:
+    default: false
+    description: Disable upstream test suite
+    args: ["-DCPPTRACE_BUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

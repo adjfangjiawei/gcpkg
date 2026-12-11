@@ -1,0 +1,11 @@
+schema: 1
+port: highway--google
+url_template: "https://codeload.github.com/google/highway/tar.gz/refs/tags/{version}"
+options:
+  build_testing: { type: bool, default: false, define: BUILD_TESTING, description: "Build Highway tests" }
+  hwy_enable_examples: { type: bool, default: false, define: HWY_ENABLE_EXAMPLES, description: "Build Highway examples" }
+  hwy_enable_contrib: { type: bool, default: true, define: HWY_ENABLE_CONTRIB, description: "Build Highway contrib algorithms" }
+  hwy_enable_install: { type: bool, default: true, define: HWY_ENABLE_INSTALL, description: "Install Highway headers and libs" }
+features:
+  static: { default: true, description: Build static libhwy.a, args: ["-DBUILD_SHARED_LIBS=OFF"], conflicts: ["shared"] }
+  shared: { default: false, description: Build shared libhwy.so, args: ["-DBUILD_SHARED_LIBS=ON"], conflicts: ["static"] }

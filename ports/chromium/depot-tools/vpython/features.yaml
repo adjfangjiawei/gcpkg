@@ -1,0 +1,4 @@
+schema: 1
+port: chromium/depot-tools/vpython
+features:
+  default: { default: true, description: "Provide depot-tools-vpython from depot-tools" }

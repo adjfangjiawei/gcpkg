@@ -1,0 +1,17 @@
+schema: 1
+port: draco--google
+url_template: "https://codeload.github.com/google/draco/tar.gz/refs/tags/{version}"
+
+features:
+  tools:
+    default: true
+    description: Include draco_encoder and draco_decoder CLI utilities
+    dependencies: ["draco-tools"]
+  static:
+    default: true
+    description: Prefer static libdraco linkage
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Prefer shared libdraco linkage
+    conflicts: ["static"]

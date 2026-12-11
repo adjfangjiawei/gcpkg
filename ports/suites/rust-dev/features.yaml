@@ -1,0 +1,30 @@
+schema: 1
+port: suites/rust-dev
+
+options: {}
+features:
+  just:
+    default: true
+    description: "just command runner"
+    requires: ["just--casey"]
+    args: []
+  ripgrep:
+    default: false
+    description: "ripgrep fast search"
+    requires: ["ripgrep--burntsushi"]
+    args: []
+  fd:
+    default: false
+    description: "fd fast file finder"
+    requires: ["fd--sharkdp"]
+    args: []
+  hyperfine:
+    default: false
+    description: "hyperfine CLI benchmark"
+    requires: ["hyperfine--sharkdp"]
+    args: []
+  cbindgen:
+    default: false
+    description: "cbindgen C/C++ header generator"
+    requires: ["cbindgen--mozilla"]
+    args: []

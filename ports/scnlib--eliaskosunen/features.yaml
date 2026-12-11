@@ -1,0 +1,60 @@
+schema: 1
+port: scnlib--eliaskosunen
+
+url_template: "https://codeload.github.com/eliaskosunen/scnlib/tar.gz/refs/tags/v{version}"
+options:
+  scn_tests:
+    type: bool
+    default: false
+    define: SCN_TESTS
+    description: "Build scnlib tests"
+  scn_examples:
+    type: bool
+    default: false
+    define: SCN_EXAMPLES
+    description: "Build scnlib examples"
+  scn_benchmarks:
+    type: bool
+    default: false
+    define: SCN_BENCHMARKS
+    description: "Build scnlib benchmarks"
+  scn_docs:
+    type: bool
+    default: false
+    define: SCN_DOCS
+    description: "Build scnlib documentation"
+  scn_install:
+    type: bool
+    default: true
+    define: SCN_INSTALL
+    description: "Generate install target"
+  scn_use_external_fast_float:
+    type: bool
+    default: false
+    define: SCN_USE_EXTERNAL_FAST_FLOAT
+    description: "Use external fast-float port instead of FetchContent"
+  scn_disable_fast_float:
+    type: bool
+    default: true
+    define: SCN_DISABLE_FAST_FLOAT
+    description: "Disable fast_float floating-point parsing backend (use standard std::from_chars)"
+features:
+  fast-float:
+    default: false
+    description: Enable external fast-float backend (requires fast-float 6.x)
+    requires: ["fast-float--fastfloat"]
+    args: ["-DSCN_DISABLE_FAST_FLOAT=OFF", "-DSCN_USE_EXTERNAL_FAST_FLOAT=ON"]
+  no-tests:
+    default: false
+    description: Disable upstream test suite
+    args: ["-DSCN_TESTS=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

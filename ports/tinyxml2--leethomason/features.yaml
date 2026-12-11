@@ -1,0 +1,33 @@
+schema: 1
+port: tinyxml2--leethomason
+
+url_template: "https://codeload.github.com/leethomason/tinyxml2/tar.gz/refs/tags/{version}"
+# Small C++ XML parser; tests off.
+# Feature switches for this port.
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: "CMake define -DBUILD_TESTING"
+  tinyxml2_build_testing:
+    type: bool
+    default: false
+    define: tinyxml2_BUILD_TESTING
+    description: "CMake define -Dtinyxml2_BUILD_TESTING"
+
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+    args: ["-DBUILD_TESTING=OFF"]
+  static:
+    default: true
+    description: Build static libraries
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libraries
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

@@ -1,5 +1,0 @@
-schema: 1
-port: googletest
-url_template: "https://codeload.github.com/google/googletest/tar.gz/refs/tags/v{version}"
-features:
-  gmock: { default: true, description: Include GoogleMock, requires: ["gmock"] }

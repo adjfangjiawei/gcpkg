@@ -66,7 +66,7 @@ for pair in "libsrtp:openssl:openssl" "mosquitto:tls:openssl" "srt:tls:openssl" 
     grep -F "$dep" "$T/f.log" > /dev/null || { echo "$feat did not pull $dep"; exit 1; }
 done
 "$BIN" features libdwarf --ports "$ROOT/ports" 2>&1 | grep -F "compression" > /dev/null
-grep -F 'args: ["-DENABLE_OPENSSL=ON"]' "$ROOT/ports/libsrtp/features.yaml" > /dev/null ||
+grep -F 'args: ["-DENABLE_OPENSSL=ON"]' "$ROOT/ports/libsrtp--cisco/features.yaml" > /dev/null ||
     { echo "feature-gated CMake switch missing"; exit 1; }
 echo "  seven optional features resolve; default graphs stay lean"
 

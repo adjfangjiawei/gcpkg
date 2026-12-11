@@ -1,5 +1,0 @@
-schema: 1
-name: sparsepp-spp_hash_map
-version: 0.1.0
-dependencies:
-  sparsepp: {}

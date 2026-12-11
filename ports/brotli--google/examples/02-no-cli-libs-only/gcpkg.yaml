@@ -1,0 +1,4 @@
+project: brotli-no-cli
+features:
+  brotli:
+    enable: [no-cli]

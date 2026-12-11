@@ -1,3 +1,0 @@
-project: ctre-cmake
-dependencies:
-  - ctre

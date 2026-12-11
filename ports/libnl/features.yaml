@@ -1,5 +1,0 @@
-schema: 1
-port: libnl
-url_template: "https://github.com/thom311/libnl/releases/download/libnl{version_underscore}/libnl-{version}.tar.gz"
-features:
-  full: { default: true, description: "Include all atomic components of libnl-suite" }

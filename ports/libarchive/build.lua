@@ -16,7 +16,7 @@ return recipe.cmake {
         strip = 1,
     },
     dependencies = {
-        "zlib", "bzip2", "xz", "zstd", "lz4", "openssl", "expat", "pcre2",
+        "zlib--madler", "bzip2--sourceware", "xz--tukaani-project", "zstd--facebook", "lz4", "openssl", "expat--libexpat", "pcre2--pcre2project",
     },
     cmake = {
         defines = {},

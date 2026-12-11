@@ -1,9 +1,0 @@
-schema: 1
-port: qhull-cli
-
-url_template: "https://codeload.github.com/qhull/qhull/tar.gz/refs/tags/v{version}"
-features:
-  default:
-    default: true
-    description: Build all 6 Qhull CLI binaries linking libqhull
-    args: []

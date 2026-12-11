@@ -1,8 +1,0 @@
-schema: 1
-port: webrtc-rtp-rtcp
-url_template: "https://webrtc.googlesource.com/src/+archive/refs/heads/{version}.tar.gz"
-options:
-  is_debug: { type: bool, default: false, define: is_debug, description: "GN is_debug build flag" }
-features:
-  static: { default: true, description: Static webrtc-rtp-rtcp component, conflicts: ["shared"] }
-  shared: { default: false, description: Shared component build, conflicts: ["static"] }

@@ -1,0 +1,50 @@
+schema: 1
+port: stb--nothings
+url_template: "https://codeload.github.com/nothings/stb/tar.gz/{version}"
+options: {}
+features:
+  image:
+    default: true
+    description: "Include stb-image component"
+    requires: ["stb--nothings/image"]
+    args: []
+  image-write:
+    default: true
+    description: "Include stb-image-write component"
+    requires: ["stb--nothings/image-write"]
+    args: []
+  image-resize:
+    default: true
+    description: "Include stb-image-resize component"
+    requires: ["stb--nothings/image-resize"]
+    args: []
+  truetype:
+    default: true
+    description: "Include stb-truetype component"
+    requires: ["stb--nothings/truetype"]
+    args: []
+  rect-pack:
+    default: true
+    description: "Include stb-rect-pack component"
+    requires: ["stb--nothings/rect-pack"]
+    args: []
+  sprintf:
+    default: true
+    description: "Include stb-sprintf component"
+    requires: ["stb--nothings/sprintf"]
+    args: []
+  ds:
+    default: true
+    description: "Include stb-ds component"
+    requires: ["stb--nothings/ds"]
+    args: []
+  perlin:
+    default: true
+    description: "Include stb-perlin component"
+    requires: ["stb--nothings/perlin"]
+    args: []
+  vorbis:
+    default: true
+    description: "Include stb-vorbis component"
+    requires: ["stb--nothings/vorbis"]
+    args: []

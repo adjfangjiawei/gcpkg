@@ -1,0 +1,22 @@
+schema: 1
+port: flex--westes
+
+url_template: "https://github.com/westes/flex/releases/download/v{version}/flex-{version}.tar.gz"
+options:
+  nls:
+    type: bool
+    default: false
+    flag_on: "--enable-nls"
+    flag_off: "--disable-nls"
+    description: "Enable Native Language Support"
+  libfl:
+    type: bool
+    default: true
+    flag_on: "--enable-libfl"
+    flag_off: "--disable-libfl"
+    description: "Build libfl runtime library" 
+features:
+  default:
+    default: true
+    description: Build flex binary
+    args: []
