@@ -28,6 +28,8 @@ spec.build = function(ctx)
     if ctx.features and ctx.features.enabled and ctx.features.enabled["standalone"] then
         return {
             meta = true,
+            scope = "store",
+            system_effects = {},
             includes = {},
             libdirs = {},
             libs = {},

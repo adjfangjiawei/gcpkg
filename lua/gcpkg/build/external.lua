@@ -50,6 +50,8 @@ function M.declare(spec)
         description = spec.description,
         license = spec.license,
         homepage = spec.homepage or sdk.url,
+        scope = spec.scope or "system",
+        system_effects = spec.system_effects or { "host-sdk:" .. tostring(sdk.env) },
         sdk = sdk,
         dependencies = spec.dependencies or {},
     }

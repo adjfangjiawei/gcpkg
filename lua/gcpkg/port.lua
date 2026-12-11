@@ -880,12 +880,17 @@ function M.install(spec_name, cfg)
         entries = compdb.write(entries, compdbJson)
         gcpkg.log.info("  " .. compdb.summary(entries))
 
-        -- 6. manifest
+        -- 6. manifest (includes store-only vs system scope + relocation metadata)
+        local relocate = require("gcpkg.relocate")
+        local relInfo = relocate.inspect(prefix, spec, exports)
         local manifest = {
             schema = 1,
             name = portName,
             version = version,
             meta = (spec._is_meta == true) or (exports.meta == true) or nil,
+            scope = relInfo.scope,
+            system_effects = relInfo.system_effects,
+            relocation = relInfo.relocation,
             key = key,
             variant = optHash,
             prefix = prefix,

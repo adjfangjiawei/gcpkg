@@ -1003,6 +1003,50 @@ function M.main(args)
         end
         log.step(#util.keys(ports) .. " ports OK (build.lua + features.yaml + resolvable deps)")
         return 0
+    elseif cmd == "migrate-info" then
+        local filter = o.positional[2]
+        local st = storeMod.new(storeRoot)
+        local relocate = require("gcpkg.relocate")
+        local keys = storeMod.list_manifests(st)
+        local nStore, nSystem = 0, 0
+        for _, key in ipairs(keys) do
+            local m = storeMod.read_manifest(st, key)
+            if m and (not filter or m.name == filter or key == filter) then
+                local scope = m.scope
+                local rel = m.relocation
+                if not scope or not rel then
+                    local info = relocate.inspect(m.prefix, {}, {})
+                    scope = scope or info.scope
+                    rel = rel or info.relocation
+                end
+                if scope == "system" then nSystem = nSystem + 1 else nStore = nStore + 1 end
+                local eff = (m.system_effects and #m.system_effects > 0)
+                            and (" effects=[" .. table.concat(m.system_effects, ",") .. "]") or ""
+                log.info(string.format("  %-30s scope=%-6s strategy=%-14s elf=%d%s",
+                    key, scope, rel.strategy or "?", tonumber(rel.elf_count or 0), eff))
+            end
+        end
+        log.step(string.format("migration summary: %d store-portable, %d system (reinstall required)", nStore, nSystem))
+        return 0
+    elseif cmd == "relocate" then
+        local oldStore = o.positional[2]
+        local newStore = o.positional[3] or storeRoot
+        if not oldStore or oldStore == "" then
+            error("relocate needs <OLD_STORE> [NEW_STORE]")
+        end
+        local st = storeMod.new(newStore)
+        local relocate = require("gcpkg.relocate")
+        local rep = relocate.relocate_store(st, oldStore, newStore, { dry_run = o.dry_run })
+        for _, w in ipairs(rep.warnings) do
+            log.warn("  " .. w)
+        end
+        for _, r in ipairs(rep.reinstall_required) do
+            log.warn(string.format("  REINSTALL REQUIRED (scope=system): %s [%s]",
+                r.key, table.concat(r.effects or {}, ", ")))
+        end
+        log.step(string.format("relocated %d store-portable package(s); %d system package(s) require reinstall on target host",
+            #rep.relocated, #rep.reinstall_required))
+        return 0
     elseif cmd == "port" and o.positional[2] == "new" then
         local name = o.positional[3]
         if not name then

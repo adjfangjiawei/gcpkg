@@ -52,6 +52,17 @@ function M.write_manifest(store, key, manifest)
     fs.write(M.manifest_path(store, key), json.encode(manifest, true) .. "\n")
 end
 
+function M.list_manifests(store)
+    local out = {}
+    local entries = fs.listdir(store.manifest) or {}
+    table.sort(entries)
+    for _, name in ipairs(entries) do
+        local key = name:match("^(.+)%.json$")
+        if key then out[#out + 1] = key end
+    end
+    return out
+end
+
 function M.compdb_jsonl(store, key)
     return store.compdb .. "/" .. key .. ".jsonl"
 end
