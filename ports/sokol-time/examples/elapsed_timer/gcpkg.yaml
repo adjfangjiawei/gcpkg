@@ -1,0 +1,5 @@
+schema: 1
+name: sokol-time-elapsed_timer
+version: 0.1.0
+dependencies:
+  sokol-time: {}

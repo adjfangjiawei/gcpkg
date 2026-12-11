@@ -34,6 +34,8 @@ return recipe.autotools {
       libs = {
         "sgutils2",
       },
-      binaries = {},
+      binaries = {
+        "@PREFIX@/bin",
+      },
     },
 }

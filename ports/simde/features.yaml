@@ -21,7 +21,7 @@ options:
     description: "Enable SLEEF integration"
   tests:
     type: bool
-    default: true
+    default: false
     meson: "tests"
     description: "Enable dependencies required for testing"
 
@@ -37,16 +37,16 @@ features:
     args: []
     conflicts: ["install"]
   tests:
-    default: true
+    default: false
     description: >-
       Build and run upstream's meson test suite (-Dtests=true): eight groups
       (common, x86, x86/avx512, arm/neon, arm/sve, wasm/simd128,
       wasm/relaxed-simd, mips/msa), each family in C and C++ and on both the
       emulated (SIMDE_NO_NATIVE) and the native code path
     requires: []
-    args: []
+    args: ["-Dtests=true"]
   no-tests:
-    default: false
+    default: true
     description: Configure with -Dtests=false and skip the suite
     args: ["-Dtests=false"]
     conflicts: ["tests"]

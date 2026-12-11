@@ -1,45 +1,5 @@
 schema: 1
 port: soci
 
-url_template: "https://codeload.github.com/SOCI/soci/tar.gz/refs/tags/v{version}"
-options:
-  soci_tests:
-    type: bool
-    default: false
-    define: SOCI_TESTS
-    description: "Build SOCI tests"
-  soci_static:
-    type: bool
-    default: true
-    define: SOCI_STATIC
-    description: "Build static SOCI libraries"
-  soci_shared:
-    type: bool
-    default: false
-    define: SOCI_SHARED
-    description: "Build shared SOCI libraries"
-  soci_empty:
-    type: bool
-    default: true
-    define: SOCI_EMPTY
-    description: "Build empty sample backend"
-  soci_cxx11:
-    type: bool
-    default: true
-    define: SOCI_CXX11
-    description: "Enable C++11 support"
-features:
-  no-tests:
-    default: false
-    description: Disable upstream test suite
-    args: ["-DSOCI_TESTS=OFF"]
-  static:
-    default: true
-    description: Build static libraries
-    args: ["-DSOCI_STATIC=ON", "-DSOCI_SHARED=OFF", "-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
-  shared:
-    default: false
-    description: Build shared libraries
-    args: ["-DSOCI_SHARED=ON", "-DSOCI_STATIC=OFF", "-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+options: {}
+features: {}

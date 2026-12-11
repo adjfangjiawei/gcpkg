@@ -1,0 +1,16 @@
+schema: 1
+port: soci-sqlite3
+
+url_template: "https://codeload.github.com/SOCI/soci/tar.gz/refs/tags/v{version}"
+options: {}
+features:
+  static:
+    default: true
+    description: Build static libsoci_sqlite3.a
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared libsoci_sqlite3.so
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

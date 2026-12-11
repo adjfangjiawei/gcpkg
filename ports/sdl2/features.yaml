@@ -73,11 +73,21 @@ options:
     default: false
     define: SDL_PIPEWIRE
     description: "Enable PipeWire audio driver"
+  sdl_test:
+    type: bool
+    default: false
+    define: SDL_TEST
+    description: "Build SDL2_test helper library"
   sdl_tests:
     type: bool
     default: false
     define: SDL_TESTS
     description: "Build SDL2 test suite"
+  sdl_ccache:
+    type: bool
+    default: false
+    define: SDL_CCACHE
+    description: "Use ccache compiler launcher (disabled by default for store isolation)"
   sdl_shared:
     type: bool
     default: false

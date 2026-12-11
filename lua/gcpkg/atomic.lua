@@ -208,6 +208,19 @@ function M.collect_files(dir, include_pats, exclude_pats)
     return out
 end
 
+--- Look up a resolved dependency manifest by port name from `ctx.all_dependencies` / `ctx.dependencies`.
+function M.find_dep(ctx, name)
+    for _, list in ipairs({ ctx.dependencies or {}, ctx.all_dependencies or {} }) do
+        if type(list[name]) == "table" then return list[name] end
+        for _, dep in ipairs(list) do
+            if type(dep) == "table" and dep.name == name then
+                return dep
+            end
+        end
+    end
+    return nil
+end
+
 --- Aggregate include dirs, lib dirs, libs, rpath flags, and link flags from
 -- `ctx.all_dependencies` for atomic CLI / wrapper ports.
 function M.collect_dep_flags(ctx, opts)

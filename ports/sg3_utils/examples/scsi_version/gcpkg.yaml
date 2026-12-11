@@ -1,0 +1,5 @@
+schema: 1
+name: sg3_utils-scsi_version
+version: 0.1.0
+dependencies:
+  sg3_utils: {}

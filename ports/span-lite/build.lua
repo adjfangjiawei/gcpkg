@@ -129,7 +129,7 @@ Cflags: -I${includedir}
         -- are allowed to die, every other example must exit 0.
         if on["examples"] then
             local exdir = util.join(ctx.build_dir, "example")
-            local demos = { "02-span" }
+            local demos = { "02-span", "span-lite-02-span" }
             local ran, ok_ran, notes, wrong = 0, 0, {}, {}
             local env = ctx.env or {}
             env.LD_LIBRARY_PATH = util.join(ctx.prefix, "lib") ..
