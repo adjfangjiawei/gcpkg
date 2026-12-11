@@ -114,6 +114,7 @@ gcpkg build apps/demo --target=aarch64-linux-gnu --sysroot=/srv/sysroot
 | 文档 | 内容 |
 | --- | --- |
 | [docs/BOOTSTRAP_AND_MIGRATION.md](docs/BOOTSTRAP_AND_MIGRATION.md) | 最小宿主机自举依赖、工具解析优先级、日志溯源、`store`/`system` 作用域、跨机重定位与跨平台系统包后端 |
+| [docs/REMOTE_AND_EMBEDDED.md](docs/REMOTE_AND_EMBEDDED.md) | 远程多范式通信（`ssh-stdio`/`ssh-exec`/`tcp-rpc`）、构建位置策略、远端运行时部署与嵌入式烧录/监控/调试治理设计 |
 | [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | Store、port 搜索路径、代理、环境变量与配置优先级 |
 | [docs/TOOLCHAIN.md](docs/TOOLCHAIN.md) | Clang 默认策略、LLVM 统一 port、交叉编译与编译器标志优先级 |
 | [docs/PORTS.md](docs/PORTS.md) | Port 目录、特性、版本覆盖与外部 SDK 说明 |
