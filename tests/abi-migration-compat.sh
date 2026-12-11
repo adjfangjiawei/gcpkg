@@ -392,5 +392,218 @@ echo "FROZEN_LOCKFILE_DRIFT_CAUGHT_OK"
 # Verify gcpkg audit on proj-b
 "$GCPKG" audit "$TEST_ROOT/proj-b" --ports "$TEST_ROOT/ports" --store "$TEST_ROOT/store"
 
+# ---------------------------------------------------------------------------
+# 6. Live Clang vs GCC ABI Governance:
+#    - gcc-only port defaults to `.so` shared library and links cleanly into
+#      Clang projects (including libc++ when abi_surface="c") alongside Clang `.a`
+#    - forcing `[static]` on a gcc-only port alongside a Clang static `.a` in
+#      EITHER a project OR another port MUST fail with `E_COMPILER_STATIC_MIX`
+#    - gcc-only C++ port under `libc++` MUST fail with `E_STDLIB_UNSUPPORTED`
+# ---------------------------------------------------------------------------
+if command -v gcc >/dev/null 2>&1; then
+    echo "=== [6] Clang-first + GCC-only shared-default & E_COMPILER_STATIC_MIX ==="
+    mkdir -p "$TEST_ROOT/ports/gcc-only-c" "$TEST_ROOT/ports/gcc-only-cxx" "$TEST_ROOT/ports/clang-consumer-port" \
+             "$TEST_ROOT/proj-gcc-ok" "$TEST_ROOT/proj-gcc-static-bad" "$TEST_ROOT/proj-gcc-cxx-libcxx-bad"
+
+    cat > "$TEST_ROOT/ports/gcc-only-c/features.yaml" <<'YAML'
+schema: 1
+port: gcc-only-c
+abi_surface: c
+compiler_policy: gcc-only
+features:
+  static:
+    default: true
+    description: Build static archive
+    args: []
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: Build shared library
+    args: []
+    conflicts: ["static"]
+YAML
+
+    cat > "$TEST_ROOT/ports/gcc-only-c/build.lua" <<'LUA'
+local fs = require("gcpkg.fs")
+local util = require("gcpkg.util")
+return {
+    name = "gcc-only-c",
+    version = "1.0.0",
+    abi_surface = "c",
+    compiler_policy = "gcc-only",
+    dependencies = {},
+    build = function(ctx)
+        fs.mkdirs(util.join(ctx.prefix, "include"))
+        fs.mkdirs(util.join(ctx.prefix, "lib"))
+        fs.write(util.join(ctx.prefix, "include", "gcc_only_c.h"), "int gcc_only_add(int a, int b);\n")
+        local cpath = util.join(ctx.build_dir, "gcc_only_c.c")
+        fs.write(cpath, '#include "gcc_only_c.h"\nint gcc_only_add(int a, int b) { return a + b; }\n')
+        local obj = util.join(ctx.build_dir, "gcc_only_c.o")
+        ctx.exec({ ctx.compiler.wrapper_cc, "-O2", "-fPIC", "-I" .. util.join(ctx.prefix, "include"), "-c", cpath, "-o", obj }, { cwd = ctx.build_dir, log = ctx.log })
+        local isStatic = ctx.features and ctx.features.enabled and ctx.features.enabled["static"] and not ctx.features.enabled["shared"]
+        if isStatic then
+            ctx.exec({ "ar", "rcs", util.join(ctx.prefix, "lib", "libgcc_only_c.a"), obj }, { cwd = ctx.build_dir, log = ctx.log })
+        else
+            ctx.exec({ ctx.compiler.wrapper_cc, "-shared", "-Wl,-soname,libgcc_only_c.so", obj, "-o", util.join(ctx.prefix, "lib", "libgcc_only_c.so") }, { cwd = ctx.build_dir, log = ctx.log })
+        end
+        return {
+            includes = { util.join(ctx.prefix, "include") },
+            libdirs = { util.join(ctx.prefix, "lib") },
+            libs = { "gcc_only_c" },
+        }
+    end,
+}
+LUA
+
+    cat > "$TEST_ROOT/ports/gcc-only-cxx/features.yaml" <<'YAML'
+schema: 1
+port: gcc-only-cxx
+abi_surface: cxx
+compiler_policy: gcc-only
+features:
+  shared:
+    default: true
+    args: []
+YAML
+    cat > "$TEST_ROOT/ports/gcc-only-cxx/build.lua" <<'LUA'
+local fs = require("gcpkg.fs")
+local util = require("gcpkg.util")
+return {
+    name = "gcc-only-cxx",
+    version = "1.0.0",
+    abi_surface = "cxx",
+    compiler_policy = "gcc-only",
+    dependencies = {},
+    build = function(ctx)
+        fs.mkdirs(util.join(ctx.prefix, "include"))
+        fs.mkdirs(util.join(ctx.prefix, "lib"))
+        return { includes = { util.join(ctx.prefix, "include") }, libdirs = { util.join(ctx.prefix, "lib") }, libs = {} }
+    end,
+}
+LUA
+
+    # Port that links gcc-only-c[static] + pure-c-lib (clang static) -> MUST fail Gate 1 BEFORE building!
+    cat > "$TEST_ROOT/ports/clang-consumer-port/build.lua" <<'LUA'
+return {
+    name = "clang-consumer-port",
+    version = "1.0.0",
+    abi_surface = "c",
+    dependencies = { "pure-c-lib", "gcc-only-c[static]" },
+    build = function(ctx)
+        error("SHOULD_NOT_REACH_BUILD_WITH_MIXED_STATIC_COMPILERS")
+    end,
+}
+LUA
+
+    # 6a. Project linking default gcc-only-c (auto-defaults to shared `.so`!) + cpp-lib (Clang libc++ static `.a`) -> MUST PASS & RUN!
+    cat > "$TEST_ROOT/proj-gcc-ok/gcpkg.yaml" <<'YAML'
+schema: 1
+project: proj-gcc-ok
+abi:
+  libc: glibc
+  cxx_stdlib: libc++
+dependencies:
+  - gcc-only-c
+  - cpp-lib
+YAML
+    cat > "$TEST_ROOT/proj-gcc-ok/main.cpp" <<'CPP'
+#include <iostream>
+#include <cpp_lib.hpp>
+extern "C" {
+#include <gcc_only_c.h>
+}
+int main() {
+    std::cout << "mixed_ok:" << cpp_tag() << ":" << gcc_only_add(19, 23) << "\n";
+    return 0;
+}
+CPP
+    cat > "$TEST_ROOT/proj-gcc-ok/gcpkg.lua" <<'LUA'
+local cc = require("gcpkg.build.cc")
+local util = require("gcpkg.util")
+return {
+    name = "proj-gcc-ok",
+    build = function(ctx)
+        return cc.executable {
+            sources = { util.join(ctx.project_dir, "main.cpp") },
+            includes = ctx.includes,
+            libdirs = ctx.libdirs,
+            libs = ctx.libs,
+            link_flags = ctx.link_flags,
+            flags = { "-std=c++17" },
+            cwd = ctx.project_dir,
+            outdir = util.join(ctx.build_dir, "obj"),
+            compiler = ctx.compiler.wrapper_cxx,
+            cxx = true,
+            exec = ctx.exec, record = ctx.record, log = ctx.log,
+            output = util.join(ctx.build_dir, "proj-gcc-ok"),
+        }
+    end,
+}
+LUA
+    "$GCPKG" build -C "$TEST_ROOT/proj-gcc-ok" --ports "$TEST_ROOT/ports" --store "$TEST_ROOT/store"
+    OUT_OK=$("$TEST_ROOT/proj-gcc-ok/.gcpkg/build/proj-gcc-ok")
+    echo "proj-gcc-ok output: $OUT_OK"
+    [ "$OUT_OK" = "mixed_ok:49:42" ]
+
+    # Verify manifest recorded compiler_family=gcc, linkage=shared, and real `.comment` detected gcc!
+    python3 - "$TEST_ROOT" <<'PY'
+import glob, json, sys
+root = sys.argv[1]
+mfs = glob.glob(f"{root}/store/manifest/gcc-only-c-1.0.0*.json")
+assert len(mfs) == 1, f"expected 1 gcc-only-c manifest, got {mfs}"
+m = json.load(open(mfs[0]))
+assert m["compiler_policy"] == "gcc-only", m
+assert m["compiler_family"] == "gcc", m
+assert m["linkage"] == "shared", m
+assert m["elf_audit"]["has_shared_libs"] is True, m["elf_audit"]
+assert "gcc" in m["elf_audit"]["compilers"], m["elf_audit"]
+print("GCC_ONLY_SHARED_DEFAULT_AND_COMMENT_AUDIT_OK")
+PY
+
+    # 6b. Project forcing gcc-only-c[static] alongside Clang static pure-c-lib -> MUST FAIL with E_COMPILER_STATIC_MIX!
+    cat > "$TEST_ROOT/proj-gcc-static-bad/gcpkg.yaml" <<'YAML'
+schema: 1
+project: proj-gcc-static-bad
+dependencies:
+  - gcc-only-c[static]
+  - pure-c-lib
+YAML
+    set +e
+    BAD_PROJ_OUT=$("$GCPKG" install -C "$TEST_ROOT/proj-gcc-static-bad" --ports "$TEST_ROOT/ports" --store "$TEST_ROOT/store" 2>&1)
+    BAD_PROJ_RC=$?
+    set -e
+    echo "$BAD_PROJ_OUT" | grep -q "E_COMPILER_STATIC_MIX" || { echo "Missing E_COMPILER_STATIC_MIX in project error:"; echo "$BAD_PROJ_OUT"; exit 1; }
+    [ "$BAD_PROJ_RC" -ne 0 ]
+    echo "PROJECT_COMPILER_STATIC_MIX_CAUGHT_OK"
+
+    # 6c. Port linking gcc-only-c[static] alongside Clang static pure-c-lib -> MUST FAIL with E_COMPILER_STATIC_MIX BEFORE port build!
+    set +e
+    BAD_PORT_OUT=$("$GCPKG" install clang-consumer-port --ports "$TEST_ROOT/ports" --store "$TEST_ROOT/store" 2>&1)
+    BAD_PORT_RC=$?
+    set -e
+    echo "$BAD_PORT_OUT" | grep -q "E_COMPILER_STATIC_MIX" || { echo "Missing E_COMPILER_STATIC_MIX in port error:"; echo "$BAD_PORT_OUT"; exit 1; }
+    echo "$BAD_PORT_OUT" | grep -qv "SHOULD_NOT_REACH_BUILD_WITH_MIXED_STATIC_COMPILERS"
+    [ "$BAD_PORT_RC" -ne 0 ]
+    echo "PORT_COMPILER_STATIC_MIX_CAUGHT_OK"
+
+    # 6d. gcc-only C++ port under libc++ project -> MUST FAIL with E_STDLIB_UNSUPPORTED!
+    cat > "$TEST_ROOT/proj-gcc-cxx-libcxx-bad/gcpkg.yaml" <<'YAML'
+schema: 1
+project: proj-gcc-cxx-libcxx-bad
+abi:
+  libc: glibc
+  cxx_stdlib: libc++
+dependencies:
+  - gcc-only-cxx
+YAML
+    set +e
+    BAD_CXX_OUT=$("$GCPKG" install -C "$TEST_ROOT/proj-gcc-cxx-libcxx-bad" --ports "$TEST_ROOT/ports" --store "$TEST_ROOT/store" 2>&1)
+    BAD_CXX_RC=$?
+    set -e
+    echo "$BAD_CXX_OUT" | grep -q "E_STDLIB_UNSUPPORTED" || { echo "Missing E_STDLIB_UNSUPPORTED:"; echo "$BAD_CXX_OUT"; exit 1; }
+    [ "$BAD_CXX_RC" -ne 0 ]
+    echo "GCC_ONLY_CXX_LIBCXX_REJECTED_OK"
+fi
+
 rm -rf "$TEST_ROOT"
 echo "ABI_MIGRATION_COMPAT_ALL_PASSED"

@@ -34,6 +34,13 @@ function M.compile(o)
         local obj = util.join(outdir, util.stem(absSrc) .. ".o")
         local cmd = { compiler }
         for _, f in ipairs(toolchain.flags()) do cmd[#cmd + 1] = f end
+        if o.cxx then
+            for _, f in ipairs(toolchain.cxx_abi_flags()) do
+                local dup = false
+                for _, tf in ipairs(tail) do if tf == f then dup = true; break end end
+                if not dup then cmd[#cmd + 1] = f end
+            end
+        end
         cmd[#cmd + 1] = "-c"
         cmd[#cmd + 1] = absSrc
         cmd[#cmd + 1] = "-o"
@@ -55,6 +62,13 @@ function M.link(o)
     local compiler = o.compiler or gcpkg.sys.compiler(o.cxx and "cxx" or "cc")
     local cmd = { compiler }
     for _, f in ipairs(toolchain.flags()) do cmd[#cmd + 1] = f end
+    if o.cxx then
+        for _, f in ipairs(toolchain.abi_link_flags()) do
+            local dup = false
+            for _, tf in ipairs(o.flags or {}) do if tf == f then dup = true; break end end
+            if not dup then cmd[#cmd + 1] = f end
+        end
+    end
     local hasFuseLd = false
     for _, f in ipairs(o.flags or {}) do
         if tostring(f):find("-fuse-ld=", 1, true) then hasFuseLd = true; break end
@@ -76,6 +90,9 @@ function M.link(o)
     end
     for _, lib in ipairs(o.libs or {}) do
         cmd[#cmd + 1] = "-l" .. lib
+    end
+    for _, lf in ipairs(o.link_flags or {}) do
+        cmd[#cmd + 1] = tostring(lf)
     end
     fs.mkdirs(util.dirname(util.abs(o.output, cwd)))
     exec(cmd, { cwd = cwd, log = o.log })

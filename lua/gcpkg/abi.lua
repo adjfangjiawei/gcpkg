@@ -329,6 +329,66 @@ function M.normalize_surface(raw)
     return "cxx"
 end
 
+--- Normalize a port's compiler compatibility policy:
+---   * `"any"`        (default: built with Clang+lld as 1st-class citizen)
+---   * `"gcc-only"`   (upstream strictly requires GCC; defaults to `.so` shared linkage)
+---   * `"clang-only"` (upstream strictly requires Clang)
+function M.normalize_compiler_policy(spec, fspec)
+    spec = type(spec) == "table" and spec or {}
+    fspec = type(fspec) == "table" and fspec or {}
+    local raw = spec.compiler_policy or fspec.compiler_policy
+    if raw and tostring(raw) ~= "" then
+        local s = tostring(raw):lower():gsub("_", "-")
+        if s == "gcc" or s == "gcc-only" or s == "gnu" then return "gcc-only" end
+        if s == "clang" or s == "clang-only" or s == "llvm" then return "clang-only" end
+        return "any"
+    end
+    if spec.requires_gcc == true or fspec.requires_gcc == true then
+        return "gcc-only"
+    end
+    local supp = spec.supported_compilers or fspec.supported_compilers
+    if type(supp) == "table" and #supp > 0 then
+        local hasClang, hasGcc = false, false
+        for _, c in ipairs(supp) do
+            local cl = tostring(c):lower()
+            if cl:find("clang", 1, true) or cl == "llvm" or cl == "zig" then hasClang = true end
+            if cl:find("gcc", 1, true) or cl == "gnu" then hasGcc = true end
+        end
+        if hasGcc and not hasClang then return "gcc-only" end
+        if hasClang and not hasGcc then return "clang-only" end
+    end
+    return "any"
+end
+
+--- Normalize compiler family to `"clang"` | `"gcc"` | `"zig"` | `nil`.
+function M.normalize_compiler_family(raw)
+    if not raw or tostring(raw) == "" then return nil end
+    local s = tostring(raw):lower()
+    if s == "zig" then return "zig" end
+    if s:find("clang", 1, true) or s == "llvm" then return "clang" end
+    if s:find("gcc", 1, true) or s:find("g++", 1, true) or s == "gnu" then return "gcc" end
+    return nil
+end
+
+--- Map compiler family to its binary/static-archive ABI group (`"clang"` vs `"gcc"`).
+--- `zig cc` uses the Clang/LLVM compiler frontend, so its static-archive ABI group is `"clang"`.
+function M.compiler_abi_family(raw)
+    local fam = M.normalize_compiler_family(raw)
+    if fam == "zig" then return "clang" end
+    return fam
+end
+
+function M.normalize_linkage(raw)
+    if not raw or tostring(raw) == "" then return nil end
+    local s = tostring(raw):lower()
+    if s == "shared" or s == "dynamic" or s == "so" or s == "dylib" or s == "dll" then return "shared" end
+    if s == "static" or s == "archive" or s == "a" then return "static" end
+    if s == "mixed" or s == "both" then return "mixed" end
+    if s == "header" or s == "header-only" then return "header" end
+    if s == "tool" or s == "cli" or s == "binary" then return "tool" end
+    return nil
+end
+
 --- Normalize an ABI profile table against optional `hostFacts`.
 function M.normalize(raw, hostFacts)
     raw = type(raw) == "table" and raw or {}

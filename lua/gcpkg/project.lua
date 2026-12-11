@@ -135,6 +135,8 @@ function M.build(projectDir, cfg, opts)
     local compatMod = require("gcpkg.compat")
     local graphCheck = compatMod.check_graph(ordered, activeAbi, hostFacts, {
         project_name = spec.name or y.project or util.basename(projectDir),
+        consumer_name = spec.name or y.project or util.basename(projectDir),
+        consumer_compiler = toolchain.active_compiler_family(),
     })
     if #(graphCheck.warnings or {}) > 0 then
         require("gcpkg.log").warn(compatMod.format_report({ warnings = graphCheck.warnings }))

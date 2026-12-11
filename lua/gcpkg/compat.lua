@@ -10,10 +10,11 @@
 --     * E_ISA_INCOMPATIBLE         (artifact requires CPU ISA flags unsupported by target)
 --     * E_GLIBC_TOO_NEW            (artifact requires GLIBC_x.y > target libc version)
 --     * E_DRIVER_ABI_MISMATCH      (Ring-3 proprietary glibc driver inside musl closure, etc.)
+--     * E_COMPILER_STATIC_MIX      (gcc-only static `.a` mixed with clang static `.a` or clang consumer)
 --
 -- Gate 2 (`M.verify_artifact`): runs post-install against `elf_audit` to catch
---   upstream build scripts that silently leaked host glibc into a musl build
---   or libstdc++ into a libc++ build.
+--   upstream build scripts that silently leaked host glibc into a musl build,
+--   libstdc++ into a libc++ build, or mixed gcc/clang objects in one `.a`.
 local abi = require("gcpkg.abi")
 local M = {}
 
@@ -35,6 +36,39 @@ local function list_contains(list, val)
     return false
 end
 
+local function infer_node_compiler(node, nAbi, audit)
+    local c = abi.compiler_abi_family(node.compiler_family or nAbi.backend)
+    if c then return c end
+    if node.compiler_policy == "gcc-only" then return "gcc" end
+    if node.compiler_policy == "clang-only" then return "clang" end
+    local arComps = (audit and audit.archive_compilers) or {}
+    if #arComps == 1 then return abi.compiler_abi_family(arComps[1]) end
+    local comps = (audit and audit.compilers) or {}
+    if #comps == 1 then return abi.compiler_abi_family(comps[1]) end
+    return "clang"
+end
+
+local function infer_node_linkage(node, audit, surface)
+    if surface == "header" or surface == "tool" then return surface end
+    if node.meta == true then return "meta" end
+    local declared = abi.normalize_linkage(node.linkage)
+    if declared then return declared end
+    local feats = type(node.features) == "table" and node.features or {}
+    local hasSharedFeat = list_contains(feats, "shared")
+    local hasStaticFeat = list_contains(feats, "static")
+    if hasSharedFeat and not hasStaticFeat then return "shared" end
+    if hasStaticFeat and not hasSharedFeat then return "static" end
+    if type(audit) == "table" then
+        if audit.detected_linkage == "shared" then return "shared" end
+        if audit.detected_linkage == "static" then return "static" end
+        if audit.has_shared_libs and (audit.archive_count or 0) == 0 then return "shared" end
+        if (audit.archive_count or 0) > 0 and not audit.has_shared_libs then return "static" end
+    end
+    -- Meta or library-less nodes do not link static archives.
+    if type(node.libs) == "table" and #node.libs == 0 then return "none" end
+    return "static"
+end
+
 --- Gate 1: Check a list of resolved dependency manifests/nodes belonging to ONE
 --- link closure (e.g. a project's transitive dependencies).
 ---
@@ -51,6 +85,8 @@ function M.check_graph(nodes, targetAbi, hostFacts, opts)
     local seenLibc = {}     -- libc -> first non-tool node
     local seenStdlib = {}   -- cxx_stdlib -> first cxx node
     local seenCxx11 = {}    -- cxx11_abi -> first cxx node
+    local gccStaticNodes = {}
+    local clangStaticNodes = {}
 
     for _, node in ipairs(nodes or {}) do
         local name = tostring(node.name or node.key or "?")
@@ -59,7 +95,10 @@ function M.check_graph(nodes, targetAbi, hostFacts, opts)
         local nAbi = type(node.abi) == "table" and node.abi or {}
         local audit = type(node.elf_audit) == "table" and node.elf_audit or {}
         local ring = tonumber(node.compat_ring) or tonumber(audit.highest_ring) or 0
-        local dpath = node.dep_path or { opts.project_name or "project", name }
+        local dpath = node.dep_path or { opts.consumer_name or opts.project_name or "project", name }
+        local compPolicy = node.compiler_policy or "any"
+        local nodeCompiler = infer_node_compiler(node, nAbi, audit)
+        local nodeLinkage = infer_node_linkage(node, audit, surface)
 
         -- Build-time tools cross a process boundary: never participate in the
         -- link closure's libc / C++ stdlib / diamond library conflict checks.
@@ -90,22 +129,50 @@ function M.check_graph(nodes, targetAbi, hostFacts, opts)
             byName[name] = { version = ver, key = node.key, path = dpath }
         end
 
-        -- 2. Explicit port stdlib support constraint
-        if surface == "cxx" and type(node.stdlib_support) == "table" and #node.stdlib_support > 0 then
-            if not list_contains(node.stdlib_support, targetAbi.cxx_stdlib) then
+        -- 2. Explicit port stdlib support constraint (gcc-only C++ ports only support libstdc++)
+        local stdlibSupp = node.stdlib_support
+        if surface == "cxx" and compPolicy == "gcc-only" and (type(stdlibSupp) ~= "table" or #stdlibSupp == 0) then
+            stdlibSupp = { "libstdc++" }
+        end
+        if surface == "cxx" and type(stdlibSupp) == "table" and #stdlibSupp > 0 then
+            if not list_contains(stdlibSupp, targetAbi.cxx_stdlib) then
                 add_diag(errors, {
                     code = "E_STDLIB_UNSUPPORTED",
                     offender = name .. "@" .. ver,
                     path = path_str(dpath),
                     reason = string.format(
-                        "port '%s' supports cxx_stdlib=[%s], which excludes target '%s'",
-                        name, table.concat(node.stdlib_support, ", "), targetAbi.cxx_stdlib
+                        "port '%s'%s supports cxx_stdlib=[%s], which excludes target '%s'",
+                        name,
+                        compPolicy == "gcc-only" and " (gcc-only)" or "",
+                        table.concat(stdlibSupp, ", "),
+                        targetAbi.cxx_stdlib
                     ),
                     hints = {
-                        "switch project `abi.cxx_stdlib` to one of: " .. table.concat(node.stdlib_support, ", "),
-                        "or add a dual-stdlib compatibility patch in `ports/" .. name .. "/patches/`",
+                        "switch project `abi.cxx_stdlib` to one of: " .. table.concat(stdlibSupp, ", "),
+                        compPolicy == "gcc-only"
+                            and ("or expose a pure-C shared library boundary (`abi_surface: c`, default `shared`) for `" .. name .. "` so it links cleanly into libc++ Clang builds")
+                            or ("or add a dual-stdlib compatibility patch in `ports/" .. name .. "/patches/`"),
                     },
                 })
+            end
+        end
+
+        -- Track static-archive compiler families (skip header/meta/shared/tool)
+        if surface ~= "header" and nodeLinkage == "static" then
+            if nodeCompiler == "gcc" or compPolicy == "gcc-only" then
+                gccStaticNodes[#gccStaticNodes + 1] = {
+                    name = name,
+                    version = ver,
+                    policy = compPolicy,
+                    path = dpath,
+                }
+            elseif nodeCompiler == "clang" then
+                clangStaticNodes[#clangStaticNodes + 1] = {
+                    name = name,
+                    version = ver,
+                    policy = compPolicy,
+                    path = dpath,
+                }
             end
         end
 
@@ -301,6 +368,59 @@ function M.check_graph(nodes, targetAbi, hostFacts, opts)
         ::continue::
     end
 
+    -- 7. Cross-compiler static-archive mixing guard (Clang vs GCC ABI safety):
+    --    GCC-only ports default to `.so` shared libraries so Clang remains a
+    --    1st-class citizen and multi-compiler linking works cleanly across the
+    --    ELF dynamic boundary. Forcing a `gcc-only` (or GCC-built) library to
+    --    `static` (`.a`) and linking it alongside Clang `.a` static libraries
+    --    or inside a Clang consumer is rejected with an exact diagnostic.
+    if #gccStaticNodes > 0 then
+        local consumerName = tostring(opts.consumer_name or opts.project_name or "project")
+        local consumerCompiler = abi.compiler_abi_family(opts.consumer_compiler or targetAbi.backend or "clang") or "clang"
+        if #clangStaticNodes > 0 then
+            local clangNames = {}
+            for _, cn in ipairs(clangStaticNodes) do
+                clangNames[#clangNames + 1] = cn.name .. "@" .. cn.version
+            end
+            for _, gn in ipairs(gccStaticNodes) do
+                add_diag(errors, {
+                    code = "E_COMPILER_STATIC_MIX",
+                    offender = gn.name .. "@" .. gn.version,
+                    path = path_str(gn.path),
+                    reason = string.format(
+                        "GCC%s static library '%s@%s' cannot be statically linked together with Clang static %s [%s] in '%s' (incompatible compiler runtimes/LTO/ABI across static archives)",
+                        gn.policy == "gcc-only" and "-only" or "",
+                        gn.name, gn.version,
+                        #clangNames == 1 and "library" or "libraries",
+                        table.concat(clangNames, ", "),
+                        consumerName
+                    ),
+                    hints = {
+                        "remove `[static]` on `" .. gn.name .. "` so it builds as its default `.so` shared library (`" .. gn.name .. "[shared]`), which links cleanly with Clang",
+                        "or switch the entire link closure and consumer `" .. consumerName .. "` to GCC (`--cc gcc --cxx g++` / `abi.backend: gcc`) if all static dependencies support GCC",
+                    },
+                })
+            end
+        elseif consumerCompiler == "clang" and opts.is_meta_consumer ~= true then
+            for _, gn in ipairs(gccStaticNodes) do
+                add_diag(errors, {
+                    code = "E_COMPILER_STATIC_MIX",
+                    offender = gn.name .. "@" .. gn.version,
+                    path = path_str(gn.path),
+                    reason = string.format(
+                        "GCC%s static library '%s@%s' cannot be statically linked into Clang-compiled consumer '%s'",
+                        gn.policy == "gcc-only" and "-only" or "",
+                        gn.name, gn.version, consumerName
+                    ),
+                    hints = {
+                        "use `" .. gn.name .. "` as a shared library (the default for gcc-only ports) instead of forcing `[static]`",
+                        "or compile `" .. consumerName .. "` with GCC (`--cc gcc --cxx g++` / `abi.backend: gcc`)",
+                    },
+                })
+            end
+        end
+    end
+
     return {
         ok = (#errors == 0),
         errors = errors,
@@ -410,6 +530,33 @@ function M.verify_artifact(manifest, expectedAbi, opts)
             reason = "port declared `abi_surface: c` but references C++ runtime [" .. table.concat(audit.cxx_runtimes, ", ") .. "]",
             hints = {
                 "change `abi_surface` to `cxx` so libc++ and libstdc++ builds stay isolated",
+            },
+        })
+    end
+
+    -- 5. Detect mixed GCC + Clang objects inside the same package's static `.a` archives
+    if audit.archive_compilers and #audit.archive_compilers > 1 then
+        add_diag(errors, {
+            code = "E_COMPILER_STATIC_MIX",
+            offender = name .. "@" .. ver,
+            path = name,
+            reason = "installed static archive(s) mix object files from multiple compilers: [" .. table.concat(audit.archive_compilers, ", ") .. "]",
+            hints = {
+                "ensure all translation units in `" .. name .. "` are compiled with one compiler family, or isolate GCC-only components as `.so` shared libraries",
+            },
+        })
+    end
+
+    -- 6. Warn if a `gcc-only` port expected to build as `.so` silently produced static `.a` only
+    if manifest.compiler_policy == "gcc-only" and manifest.requested_linkage == "shared"
+       and audit.detected_linkage == "static" then
+        add_diag(warnings, {
+            code = "W_GCC_ONLY_EXPECTED_SHARED",
+            offender = name .. "@" .. ver,
+            path = name,
+            reason = "gcc-only port defaulted to `shared` (`.so`) for Clang interoperability, but upstream only installed static `.a` archives",
+            hints = {
+                "patch `ports/" .. name .. "/build.lua` to produce a `.so` shared library (`-DBUILD_SHARED_LIBS=ON` or `--enable-shared --disable-static`)",
             },
         })
     end

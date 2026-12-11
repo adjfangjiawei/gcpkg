@@ -599,10 +599,63 @@ end
 
 function M.family(value)
     value = basename(value):lower():gsub("%.exe$", "")
-    if value:find("clang", 1, true) then return "clang" end
+    if value:find("clang", 1, true) or value:find("zig", 1, true) then return "clang" end
     if value:find("gcc", 1, true) or value:find("g++", 1, true) or
        value == "cc" or value == "c++" then return "gcc" end
     return "unknown"
+end
+
+--- Return the active compiler ABI family (`"clang"` or `"gcc"`).
+--- Clang is always the 1st-class default unless GCC was explicitly configured.
+function M.active_compiler_family()
+    local prof = M.abi_profile()
+    if prof and prof.backend == "gcc" then return "gcc" end
+    if prof and (prof.backend == "clang" or prof.backend == "zig") then
+        local ok, cc = pcall(M.compiler, "cc")
+        if ok and cc and M.family(cc) == "gcc" then
+            return "gcc"
+        end
+        return "clang"
+    end
+    local ok, cc = pcall(M.compiler, "cc")
+    if ok and cc then
+        local fam = M.family(cc)
+        if fam == "gcc" or fam == "clang" then return fam end
+    end
+    return "clang"
+end
+
+--- Locate GCC (`gcc` / `g++`) explicitly for ports marked `compiler_policy = "gcc-only"`.
+--- Never used as default for regular ports (Clang remains 1st-class citizen).
+function M.find_gcc(kind)
+    kind = (kind == "cxx") and "cxx" or "cc"
+    local names = (kind == "cxx")
+        and { "g++", "g++-14", "g++-13", "g++-12", "g++-11" }
+        or  { "gcc", "gcc-14", "gcc-13", "gcc-12", "gcc-11" }
+    -- 1. Check store-managed gcc port first if installed
+    local okStore, storeRoot = pcall(function() return paths.store_root() end)
+    if okStore and storeRoot and storeRoot ~= "" then
+        local pkgDir = util.join(storeRoot, "pkg")
+        if fs.isdir(pkgDir) then
+            for _, entry in ipairs(fs.listdir(pkgDir) or {}) do
+                if entry:match("^gcc") then
+                    for _, n in ipairs(names) do
+                        local cand = util.join(pkgDir, entry, "bin", n)
+                        if fs.isfile(cand) then return cand end
+                    end
+                end
+            end
+        end
+    end
+    -- 2. Search PATH
+    local pathEnv = getenv("PATH")
+    for dir in pathEnv:gmatch("[^:;]+") do
+        for _, n in ipairs(names) do
+            local cand = util.join(dir, n)
+            if fs.isfile(cand) then return cand end
+        end
+    end
+    error("gcpkg: gcc-only port requires '" .. names[1] .. "', but no GCC compiler was found in $GCPKG_STORE or PATH", 0)
 end
 
 local function explicit_linker()
@@ -795,15 +848,25 @@ end
 
 -- Extra environment for build hooks / project builds. Does NOT set CC/CXX:
 -- those stay pointed at gcpkg-intercept wrappers.
-function M.env(base)
+-- Optional `opts.compiler_family == "gcc"` adapts flags for `gcc-only` ports
+-- (omitting Clang-only `-stdlib=libc++` and Clang-only `-fuse-ld=lld`).
+function M.env(base, opts)
     base = base or {}
+    opts = opts or {}
+    local isGccBuild = (opts.compiler_family == "gcc")
     local e = {}
     local chainload = getenv("GCPKG_CHAINLOAD_TOOLCHAIN_FILE")
     if chainload ~= "" then e.GCPKG_CHAINLOAD_TOOLCHAIN_FILE = chainload end
     local flags = M.flags()
-    local cxxAbiFlags = M.cxx_abi_flags()
-    local abiLdFlags = M.abi_link_flags()
-    local ldFlags = M.linker_flags()
+    local cxxAbiFlags = isGccBuild and {} or M.cxx_abi_flags()
+    if isGccBuild then
+        local prof = M.abi_profile()
+        if prof.cxx11_abi == 0 then
+            cxxAbiFlags[#cxxAbiFlags + 1] = "-D_GLIBCXX_USE_CXX11_ABI=0"
+        end
+    end
+    local abiLdFlags = isGccBuild and {} or M.abi_link_flags()
+    local ldFlags = isGccBuild and {} or M.linker_flags()
     if #flags > 0 then
         local text = table.concat(flags, " ")
         e.CFLAGS = append_flags(base, "CFLAGS", flags)

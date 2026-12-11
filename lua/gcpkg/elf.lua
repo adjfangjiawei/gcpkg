@@ -119,6 +119,25 @@ local function add_unique(list, seen, val)
     end
 end
 
+--- Inspect `.comment` section of an ELF or `.a` archive via `readelf -p .comment`
+--- to extract real compiler provenance (`"gcc"` vs `"clang"`).
+function M.detect_compilers(path)
+    local tools = resolve_tools()
+    if not tools.readelf or not fs.isfile(path) then return {} end
+    local ok, out = pcall(gcpkg.capture, { tools.readelf, "-p", ".comment", path }, {})
+    if not ok or type(out) ~= "string" or out == "" then return {} end
+    local comps, seen = {}, {}
+    local low = out:lower()
+    if low:find("clang version", 1, true) or low:find("clang ", 1, true) then
+        add_unique(comps, seen, "clang")
+    end
+    if out:find("GCC:", 1, true) then
+        add_unique(comps, seen, "gcc")
+    end
+    table.sort(comps)
+    return comps
+end
+
 --- Inspect a single ELF file (executable or `.so`).
 function M.inspect_file(path)
     if not M.is_elf(path) then return nil end
@@ -277,6 +296,7 @@ function M.inspect_archive(path)
         path = path,
         cxx_runtimes = runtimes,
         has_cxx_symbols = #runtimes > 0,
+        compilers = M.detect_compilers(path),
     }
 end
 
@@ -302,6 +322,11 @@ function M.inspect_prefix(prefix, oldStore, opts)
     local summary = {
         elf_count = 0,
         static_only = true,
+        has_shared_libs = false,
+        archive_count = 0,
+        detected_linkage = "none",
+        compilers = {},
+        archive_compilers = {},
         interps = {},
         needed = {},
         rpaths = {},
@@ -325,6 +350,7 @@ function M.inspect_prefix(prefix, oldStore, opts)
 
     local seenInterp, seenNeeded, seenRpath, seenIsa = {}, {}, {}, {}
     local seenSm, seenPtx, seenCxx, seenLibc, seenArCxx = {}, {}, {}, {}, {}
+    local seenComp, seenArComp = {}, {}
 
     local elfCandidates = {}
     for _, sub in ipairs({ "bin", "sbin" }) do
@@ -338,17 +364,22 @@ function M.inspect_prefix(prefix, oldStore, opts)
             local name = util.basename(f)
             if name:match("%.so") and M.is_elf(f) then
                 elfCandidates[#elfCandidates + 1] = f
+                summary.has_shared_libs = true
             elseif name:match("%.a$") then
                 archives[#archives + 1] = f
             end
         end
     end
+    summary.archive_count = #archives
 
     for _, f in ipairs(elfCandidates) do
         local info = M.inspect_file(f)
         if info then
             summary.elf_count = summary.elf_count + 1
             if not info.is_static then summary.static_only = false end
+            for _, c in ipairs(M.detect_compilers(f)) do
+                add_unique(summary.compilers, seenComp, c)
+            end
             add_unique(summary.interps, seenInterp, info.interp)
             for _, n in ipairs(info.needed) do add_unique(summary.needed, seenNeeded, n) end
             for _, rp in ipairs(info.rpaths) do
@@ -385,8 +416,20 @@ function M.inspect_prefix(prefix, oldStore, opts)
                     add_unique(summary.archive_cxx_runtimes, seenArCxx, r)
                     add_unique(summary.cxx_runtimes, seenCxx, r)
                 end
+                for _, c in ipairs(ai.compilers or {}) do
+                    add_unique(summary.archive_compilers, seenArComp, c)
+                    add_unique(summary.compilers, seenComp, c)
+                end
             end
         end
+    end
+
+    if summary.has_shared_libs and summary.archive_count > 0 then
+        summary.detected_linkage = "mixed"
+    elseif summary.has_shared_libs then
+        summary.detected_linkage = "shared"
+    elseif summary.archive_count > 0 then
+        summary.detected_linkage = "static"
     end
 
     table.sort(summary.needed)
@@ -394,6 +437,8 @@ function M.inspect_prefix(prefix, oldStore, opts)
     table.sort(summary.isa_levels)
     table.sort(summary.cxx_runtimes)
     table.sort(summary.libc_flavors)
+    table.sort(summary.compilers)
+    table.sort(summary.archive_compilers)
     return summary
 end
 

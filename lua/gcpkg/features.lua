@@ -18,6 +18,9 @@ M.META_KEYS = {
     proxy = true, no_proxy = true,
     url_template = true, strict_versions = true,
     options = true, packages = true, overrides = true,
+    abi_surface = true, compat_ring = true, driver_binding = true,
+    stdlib_support = true, compiler_policy = true, requires_gcc = true,
+    supported_compilers = true,
 }
 
 -- "openssl:shared", "-openssl:shared" (disable), "shared" (global)

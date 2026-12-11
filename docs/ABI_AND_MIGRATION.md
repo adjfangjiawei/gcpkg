@@ -119,3 +119,19 @@ Each project maintains its own `gcpkg.yaml` and `gcpkg.lock`. Multiple projects 
 2. **Gate 2 — Post-Build ELF Closure Verifier (`compat.verify_artifact`)**: inspects actual installed ELFs and static archives (`llvm-readelf` / `llvm-nm` / Lua ELF64 reader) to catch rogue upstream build scripts that silently linked host `libc.so.6` during a `musl` build or `libstdc++.so.6` during a `libc++` build.
 
 Every diagnostic emits: **Error Code**, **Offending Package**, **Exact Dependency Path**, **Root Cause**, and **Concrete Fix Hints**.
+
+---
+
+## 7. Clang-First Policy & GCC-Only Cross-Compiler ABI Governance
+
+`gcpkg` treats **Clang + lld** as its first-class default toolchain across all ports and projects, while cleanly supporting upstream libraries that strictly require **GCC** (e.g., GNU Fortran, GCC-only extensions/builtins, or legacy GNU-only inline assembly):
+
+0. **Patch-for-Clang-First Policy (Non-Negotiable)**: Any library that *can* be built statically with Clang via a clean upstream patch (fixing GCC-only flags, warning-as-error, or minor C/C++ idioms) **MUST be patched to support Clang static builds** instead of being marked `gcc-only`. `compiler_policy = "gcc-only"` is strictly a last-resort escape hatch for genuinely unpatchable GCC-only codebases.
+1. **Declarative Policy**: Ports that genuinely cannot compile with Clang declare `compiler_policy = "gcc-only"` (or `requires_gcc = true` / `supported_compilers = { "gcc" }`) in `build.lua` or `features.yaml`.
+2. **Automatic Shared-Library Default (`.so`)**: Any `gcc-only` port automatically defaults to **`shared` (`.so`)** linkage instead of `static` (`.a`). The `.so` encapsulates GCC's own runtime dependencies (`libgcc_s.so.1`, `libgfortran.so`, `libquadmath.so`, `libgomp.so`, etc.) behind a clean ELF dynamic symbol boundary, allowing Clang executables and Clang static libraries to link cleanly against it (including `libc++` consumers when `abi_surface = "c"`).
+3. **Hard Guard Against Mixed-Compiler Static Linking (`E_COMPILER_STATIC_MIX`)**:
+   - Mixing a GCC-only `.a` static archive with Clang `.a` static archives (or linking a GCC-only `.a` directly into a Clang project or port) risks incompatible LTO bitcode (GIMPLE vs LLVM IR), mismatched compiler builtins (`libgcc` vs `compiler-rt`), OpenMP runtime clashes (`libgomp` vs `libomp`), and C++ ABI/EH-frame issues.
+   - **Gate 1 (`compat.check_graph`)** runs before compilation/linking in **both projects (`project.lua`) and ports (`port.lua`)**. If a `gcc-only` port is explicitly forced to `[static]` and combined with any Clang static library (or a Clang consumer), `gcpkg` fails immediately with `E_COMPILER_STATIC_MIX`, naming the offending GCC-only static port, the conflicting Clang static libraries/consumer, the exact dependency path, and concrete fix hints (keep `[shared]` default or unify on GCC).
+   - **Gate 2 (`elf.lua` + `compat.verify_artifact`)** inspects `.comment` sections (`readelf -p .comment`) on installed ELFs and `.a` archives to detect real binary compiler provenance (`gcc` vs `clang`) and catch silent static fallbacks (`W_GCC_ONLY_EXPECTED_SHARED`) or mixed-compiler objects inside a single archive (`E_COMPILER_STATIC_MIX`).
+   - A `gcc-only` port with `abi_surface = "cxx"` implicitly restricts `stdlib_support = { "libstdc++" }` and is rejected under `abi.cxx_stdlib: libc++` (`E_STDLIB_UNSUPPORTED`) even when built as `.so`.
+

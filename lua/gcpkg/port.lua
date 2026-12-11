@@ -600,9 +600,53 @@ function M.install(spec_name, cfg)
         end
     end
 
+    local abiMod = require("gcpkg.abi")
+    local compilerPolicy = abiMod.normalize_compiler_policy(spec, fspec)
+
+    local function req_has(reqTbl, targetPort, featName, kind)
+        for _, scope in ipairs({ targetPort, "*" }) do
+            local e = reqTbl and reqTbl[scope]
+            if type(e) == "table" then
+                for _, item in ipairs(e[kind] or {}) do
+                    if item == featName then return true end
+                end
+            end
+        end
+        return false
+    end
+
+    local explicitStatic = (portOpts.linkage == "static")
+        or req_has(localRequests, portName, "static", "enable")
+    local explicitShared = (portOpts.linkage == "shared")
+        or req_has(localRequests, portName, "shared", "enable")
+
+    -- GCC-only ports default to `.so` shared libraries so Clang remains a
+    -- 1st-class citizen and cross-compiler linking works across the ELF
+    -- dynamic boundary (unless the caller explicitly forces `[static]`).
+    local defaultRequests = {}
+    if compilerPolicy == "gcc-only" and type(fdefs) == "table" and type(fdefs["shared"]) == "table" then
+        features.add_request(defaultRequests, portName .. ":shared")
+        if type(fdefs["static"]) == "table" then
+            features.add_request(defaultRequests, "-" .. portName .. ":static")
+        end
+        if not explicitStatic and not explicitShared then
+            features.add_request(localRequests, portName .. ":shared")
+            if type(fdefs["static"]) == "table" then
+                features.add_request(localRequests, "-" .. portName .. ":static")
+            end
+        end
+    end
+
     local f = features.resolve(fdefs, portName, localRequests)
-    local defaultF = features.resolve(fdefs, portName, {})
+    local defaultF = features.resolve(fdefs, portName, defaultRequests)
     local mopts = optionsMod.resolve_manifest(fspec, portName, portOpts)
+
+    local requestedLinkage = "static"
+    if explicitStatic or (f.enabled["static"] and not f.enabled["shared"]) then
+        requestedLinkage = "static"
+    elseif explicitShared or f.enabled["shared"] or compilerPolicy == "gcc-only" then
+        requestedLinkage = "shared"
+    end
 
     -- 1. dependencies (declared in build.lua + enabled features + manifest options + project overrides)
     local deps
@@ -665,7 +709,6 @@ function M.install(spec_name, cfg)
     -- Determine port ABI surface (`c` | `cxx` | `header` | `tool`) and effective ABI tag
     -- so multiple ABIs (libc++ vs libstdc++, glibc vs musl, AVX2 vs baseline) and
     -- custom project configs coexist side-by-side in the same store without clobbering.
-    local abiMod = require("gcpkg.abi")
     local hostFactsMod = require("gcpkg.host_facts")
     local hostFacts = hostFactsMod.collect({ skip_gpu = true })
     local abiSurface = spec.abi_surface or (type(fspec) == "table" and fspec.abi_surface) or nil
@@ -689,8 +732,54 @@ function M.install(spec_name, cfg)
     end
     abiSurface = abiMod.normalize_surface(abiSurface)
     local activeAbi = toolchain.abi_profile(hostFacts)
+    local portCompilerFamily = (compilerPolicy == "gcc-only") and "gcc" or toolchain.active_compiler_family()
+
+    -- Gate 1 inside port builds: reject incompatible dependency graphs (including
+    -- `E_COMPILER_STATIC_MIX` when a gcc-only `[static]` port is linked alongside
+    -- a Clang static port or inside a Clang port) BEFORE compiling this port.
+    if #ordered > 0 and abiSurface ~= "tool" then
+        local compatMod = require("gcpkg.compat")
+        local depCheck = compatMod.check_graph(ordered, activeAbi, hostFacts, {
+            consumer_name = portName,
+            consumer_compiler = portCompilerFamily,
+            is_meta_consumer = (spec._is_meta == true),
+        })
+        if #(depCheck.warnings or {}) > 0 then
+            gcpkg.log.warn(compatMod.format_report({ warnings = depCheck.warnings }, "dependency audit for port " .. portName))
+        end
+        if not depCheck.ok then
+            error(compatMod.format_report(depCheck, "dependency compatibility check failed for port " .. portName), 0)
+        end
+    end
+
+    -- A gcc-only C++ port cannot satisfy a libc++ target ABI.
+    if compilerPolicy == "gcc-only" and abiSurface == "cxx" and activeAbi.cxx_stdlib == "libc++" then
+        local compatMod = require("gcpkg.compat")
+        local selfCheck = compatMod.check_graph({
+            {
+                name = portName,
+                version = version,
+                abi_surface = abiSurface,
+                compiler_policy = compilerPolicy,
+                compiler_family = "gcc",
+                linkage = requestedLinkage,
+                stdlib_support = { "libstdc++" },
+                dep_path = { portName },
+            },
+        }, activeAbi, hostFacts, { consumer_name = portName, consumer_compiler = "gcc" })
+        if not selfCheck.ok then
+            error(compatMod.format_report(selfCheck, "compiler/stdlib compatibility check failed for port " .. portName), 0)
+        end
+    end
+
     local effAbi = abiMod.effective_for_surface(activeAbi, abiSurface, hostFacts)
-    local abiTag = abiMod.short_tag(activeAbi, abiSurface, hostFacts)
+    if compilerPolicy == "gcc-only" and abiSurface ~= "header" and abiSurface ~= "tool" then
+        effAbi.backend = "gcc"
+        if abiSurface == "cxx" then
+            effAbi.cxx_stdlib = "libstdc++"
+        end
+    end
+    local abiTag = abiMod.short_tag(effAbi, abiSurface, hostFacts)
 
     local extraParts = {}
     -- Non-default feature sets (e.g. binary vs source, shared vs static) get
@@ -730,14 +819,19 @@ function M.install(spec_name, cfg)
         if spec.source.commit then srcId = srcId .. "#" .. tostring(spec.source.commit) end
         if spec.source.sha256 then srcId = srcId .. ":" .. tostring(spec.source.sha256) end
     end
-    local fingerprint = store.fingerprint(util.concat({
+    local fpItems = {
         portName, version, f.hash,
         srcId,
         gcpkg.sys.os(), gcpkg.sys.arch(), table.concat(depKeys, ","),
         "toolchain=" .. toolchain.fingerprint(abiSurface),
         "build=" .. buildHash, "features=" .. featureHash,
         "options=" .. (optHash or "default"),
-    }))
+    }
+    if portCompilerFamily ~= "clang" or compilerPolicy == "gcc-only" then
+        fpItems[#fpItems + 1] = "compiler=" .. portCompilerFamily
+        fpItems[#fpItems + 1] = "linkage=" .. requestedLinkage
+    end
+    local fingerprint = store.fingerprint(util.concat(fpItems))
 
     local cached = store.read_manifest(st, key)
     if not cfg.no_cache and store.is_fresh(cached, fingerprint) then
@@ -791,10 +885,14 @@ function M.install(spec_name, cfg)
         fs.write(jsonl, "")
         local ccReal = compilerValue("cc", "cc")
         local cxxReal = compilerValue("cxx", "c++")
+        if compilerPolicy == "gcc-only" and abiSurface ~= "header" then
+            ccReal = toolchain.find_gcc("cc")
+            cxxReal = toolchain.find_gcc("cxx")
+        end
         -- Zig hermetic libc backend: synthesize thin `zig cc/c++ -target ...`
         -- shims inside st.bin so upstream build systems transparently target
         -- pinned glibc versions (e.g. glibc@2.28) or static musl.
-        local zigTgt = toolchain.zig_target()
+        local zigTgt = (compilerPolicy ~= "gcc-only") and toolchain.zig_target() or nil
         if zigTgt and abiSurface ~= "tool" then
             local toolsMod = require("gcpkg.tools")
             local zigBin = toolsMod.resolve("zig", st.root)
@@ -828,7 +926,7 @@ function M.install(spec_name, cfg)
             addDirect(m)
         end
         local baseEnv = util.merge(M.dependency_env(ordered, { include_flags = false, direct_keys = directKeys }), f.env, mopts.env, proxy.env())
-        local env = util.merge(baseEnv, toolchain.env(baseEnv), mopts.override_env, portOpts.env or {}, {
+        local env = util.merge(baseEnv, toolchain.env(baseEnv, { compiler_family = portCompilerFamily }), mopts.override_env, portOpts.env or {}, {
             CC = ccLink,
             CXX = cxxLink,
             GCPKG_CC_REAL = ccReal,
@@ -877,6 +975,7 @@ function M.install(spec_name, cfg)
             if explicitShared and explicitStatic then return "both" end
             if explicitShared then return "shared" end
             if explicitStatic then return "static" end
+            if compilerPolicy == "gcc-only" then return "shared" end
             return nil
         end
 
@@ -894,6 +993,8 @@ function M.install(spec_name, cfg)
             jobs = portOpts.jobs or cfg.jobs or gcpkg.sys.nproc(),
             arch = toolchain.target_arch(),
             os = toolchain.target_os(),
+            compiler_policy = compilerPolicy,
+            compiler_family = portCompilerFamily,
             features = f,
             options = portOpts,
             manifest_options = mopts,
@@ -1081,7 +1182,16 @@ function M.install(spec_name, cfg)
             or "hard"
         local stdlibSupport = spec.stdlib_support
             or (type(fspec) == "table" and fspec.stdlib_support)
-            or nil
+            or (compilerPolicy == "gcc-only" and abiSurface == "cxx" and { "libstdc++" } or nil)
+        local detectedLinkage = relInfo.elf_audit and relInfo.elf_audit.detected_linkage or nil
+        local resolvedLinkage = requestedLinkage
+        if abiSurface == "header" or abiSurface == "tool" then
+            resolvedLinkage = abiSurface
+        elseif spec._is_meta == true or exports.meta == true then
+            resolvedLinkage = "meta"
+        elseif detectedLinkage == "shared" or detectedLinkage == "static" then
+            resolvedLinkage = detectedLinkage
+        end
         local manifest = {
             schema = 2,
             name = portName,
@@ -1093,6 +1203,10 @@ function M.install(spec_name, cfg)
             abi_surface = abiSurface,
             abi_tag = abiTag,
             abi = effAbi,
+            compiler_policy = compilerPolicy,
+            compiler_family = portCompilerFamily,
+            requested_linkage = requestedLinkage,
+            linkage = resolvedLinkage,
             compat_ring = compatRing,
             driver_binding = driverBinding,
             stdlib_support = stdlibSupport,
