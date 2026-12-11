@@ -1,0 +1,5 @@
+schema: 1
+name: googletest-gmock-basic
+version: 0.1.0
+dependencies:
+  googletest--google/gmock: {}

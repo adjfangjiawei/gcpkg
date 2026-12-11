@@ -41,12 +41,14 @@ options:
   tests:
     type: bool
     default: false
-    enable: "tests"
+    flag_on: "--enable-tests"
+    flag_off: "--disable-tests"
     description: Build ICU test suite
   samples:
     type: bool
     default: false
-    enable: "samples"
+    flag_on: "--enable-samples"
+    flag_off: "--disable-samples"
     description: Build ICU sample programs
   renaming:
     type: bool
@@ -175,20 +177,22 @@ features:
     description: Opt out of ICU tools
     conflicts: ["tools"]
   tests:
-    default: true
+    default: false
     description: Build and run ICU's own test suite
     args: ["--enable-tests"]
   no-tests:
     default: false
     description: Opt out of ICU tests
+    args: ["--disable-tests"]
     conflicts: ["tests"]
   samples:
-    default: true
+    default: false
     description: ICU sample programs
     args: ["--enable-samples"]
   no-samples:
     default: false
     description: Opt out of samples
+    args: ["--disable-samples"]
     conflicts: ["samples"]
   icu-config:
     default: true

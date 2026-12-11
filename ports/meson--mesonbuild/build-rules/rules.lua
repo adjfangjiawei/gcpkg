@@ -35,13 +35,25 @@ local function dedup_meson_args(cmd)
     return out
 end
 
-local function resolve_meson_bin(build)
+local function resolve_meson_bin(build, env)
+    -- Prefer a store-managed meson (e.g. meson--mesonbuild 1.12.1, which already
+    -- includes the WSL clock-skew patch) before falling back to host meson.
+    local ok, storeRoot = pcall(function() return require("gcpkg.paths").store_root() end)
+    if ok and storeRoot and storeRoot ~= "" then
+        local storePrefix = storeRoot:gsub("/+$", "") .. "/"
+        local pathStr = (type(env) == "table" and env.PATH) or gcpkg.sys.getenv("PATH") or ""
+        for seg in pathStr:gmatch("[^:]+") do
+            if seg:sub(1, #storePrefix) == storePrefix then
+                local cand = util.join(seg, "meson")
+                if fs.isfile(cand) then return cand end
+            end
+        end
+    end
     -- On WSL DrvFs (/mnt/*), Windows NTFS mtimes can be 10-100ms ahead of WSL's
     -- Linux clock, causing Debian's /usr/bin/meson check_clock_skew (>0.001s) to
     -- abort. Provide a store-local Python shim that relaxes check_clock_skew
     -- without touching host files.
     if build:match("^/mnt/[a-zA-Z]/") then
-        local ok, storeRoot = pcall(function() return require("gcpkg.paths").store_root() end)
         if ok and storeRoot and storeRoot ~= "" then
             local shim = util.join(storeRoot, "bin", "gcpkg-meson")
             if not fs.isfile(shim) then
@@ -74,7 +86,7 @@ function M.all(o)
     local src = o.src or error("meson.all: missing src")
     local build = util.abs(o.build_dir or util.join(src, "build"), src)
     local prefix = o.prefix or "/usr/local"
-    local mesonBin = resolve_meson_bin(build)
+    local mesonBin = resolve_meson_bin(build, o.env)
 
     local configured = fs.isfile(util.join(build, "meson-private", "coredata.dat"))
     local setup = {
@@ -159,7 +171,7 @@ function M.run_recipe(spec, ctx, h)
         end
     end
 
-    local rawArgs = util.concat(util.deepcopy(cfg.args or {}), h.feature_args, mopts.override_args or {})
+    local rawArgs = util.concat(mopts.args or {}, util.deepcopy(cfg.args or {}), h.feature_args, mopts.override_args or {})
     local args = h.options.apply_args(rawArgs, opt)
     for _, k in ipairs(util.keys(mopts.override_meson_options or {})) do
         args[#args + 1] = "-D" .. tostring(k) .. "=" .. tostring(mopts.override_meson_options[k])

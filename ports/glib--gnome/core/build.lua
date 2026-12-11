@@ -7,7 +7,7 @@ return recipe.meson {
     homepage = "https://docs.gtk.org/glib/",
     description = "GLib atomic core data structures, main loop, and threading library (libglib-2.0)",
     source = { url = "https://download.gnome.org/sources/glib/2.90/glib-2.90.1.tar.xz", strip = 1 },
-    dependencies = { "libffi", "pcre2--pcre2project", "zlib--madler" },
+    dependencies = { "meson--mesonbuild", "libffi", "pcre2--pcre2project", "zlib--madler" },
     meson = { args = {} },
     post_install = function(ctx)
         for _, other in ipairs({ "gobject-2.0", "gmodule-2.0", "gio-2.0", "gthread-2.0" }) do

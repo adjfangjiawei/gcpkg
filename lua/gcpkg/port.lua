@@ -875,12 +875,14 @@ function M.install(spec_name, cfg)
         end
 
         -- 3. compiler interception. Upstream build systems stay untouched: we only
-        -- point CC/CXX at symlinks of gcpkg-intercept.
+        -- point CC/CXX at symlinks of gcpkg-intercept. Only create/update the
+        -- symlink when missing so concurrent `gcpkg install` processes never
+        -- unlink `$GCPKG_STORE/bin/cc` out from under an active build.
         local wrapper = gcpkg.sys.wrapper_bin()
         local ccLink = util.join(st.bin, "cc")
         local cxxLink = util.join(st.bin, "c++")
-        fs.symlink(wrapper, ccLink)
-        fs.symlink(wrapper, cxxLink)
+        if not fs.isfile(ccLink) then fs.symlink(wrapper, ccLink) end
+        if not fs.isfile(cxxLink) then fs.symlink(wrapper, cxxLink) end
         local jsonl = store.compdb_jsonl(st, key)
         fs.write(jsonl, "")
         local ccReal = compilerValue("cc", "cc")

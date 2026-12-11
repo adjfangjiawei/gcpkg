@@ -18,7 +18,17 @@ return recipe.cmake {
         "gflags",
       },
     cmake = {
-        defines = {},
+        defines = {
+            HAVE_LINK_H = "1",
+            HAVE_DLFCN_H = "1",
+            HAVE_ELF_H = "1",
+            HAVE_DLADDR = "1",
+            HAVE_GLOB_H = "1",
+            HAVE_PWD_H = "1",
+            HAVE_FCNTL = "1",
+            HAVE_PREAD = "1",
+            HAVE_POSIX_FADVISE = "1",
+        },
         args = {},
     },
     exports = {

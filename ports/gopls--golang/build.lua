@@ -13,7 +13,8 @@ return recipe.go {
     },
     dependencies = { "golang" },
     go = {
-        packages = { "./gopls" },
+        source = "gopls",
+        packages = { "." },
         output = "gopls",
         args = {},
     },

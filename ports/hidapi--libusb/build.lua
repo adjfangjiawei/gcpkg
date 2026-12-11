@@ -9,6 +9,7 @@ return recipe.cmake {
     license = "BSD-3-Clause/HIDAPI",
     homepage = "https://github.com/libusb/hidapi",
     description = "HID device access library",
+    abi_surface = "c",
     source = {
         url = "https://codeload.github.com/libusb/hidapi/tar.gz/refs/tags/hidapi-0.15.0",
         sha256 = "5d84dec684c27b97b921d2f3b73218cb773cf4ea915caee317ac8fc73cef8136",
@@ -18,7 +19,10 @@ return recipe.cmake {
         "libusb",
       },
     cmake = {
-        defines = {},
+        defines = {
+            Iconv_IS_BUILT_IN = "TRUE",
+            Iconv_INCLUDE_DIR = "/usr/include",
+        },
         args = {},
     },
     exports = {
