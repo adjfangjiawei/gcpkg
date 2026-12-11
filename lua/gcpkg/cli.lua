@@ -79,6 +79,7 @@ Options:
   --ports=DIR[:DIR...]             public port registry roots
   --share=DIR                      engine root (contains lua/ and ports/)
   --cc=CMD, --cxx=CMD              explicit C/C++ compilers (highest priority)
+  --ld=CMD, --linker=CMD           explicit linker (default #1 priority: lld, fallback: ld)
   --target=TRIPLE, --triple=TRIPLE cross target (e.g. aarch64-linux-gnu)
   --sysroot=DIR                    target sysroot
   --cross-prefix=PREFIX            cross binutils prefix (default TRIPLE-)
@@ -183,10 +184,18 @@ local function parse(args)
             o.cc = a:match("^--cc=(.*)$")
         elseif a == "--cc" then
             o.cc = nextval()
-        elseif a:match("^--cxx=") then
-            o.cxx = a:match("^--cxx=(.*)$")
+        elseif a:match("^%-%-cxx=") then
+            o.cxx = a:match("^%-%-cxx=(.*)$")
         elseif a == "--cxx" then
             o.cxx = nextval()
+        elseif a:match("^%-%-ld=") then
+            o.ld = a:match("^%-%-ld=(.*)$")
+        elseif a == "--ld" then
+            o.ld = nextval()
+        elseif a:match("^%-%-linker=") then
+            o.ld = a:match("^%-%-linker=(.*)$")
+        elseif a == "--linker" then
+            o.ld = nextval()
         elseif a:match("^--target=") then
             o.target = a:match("^--target=(.*)$")
         elseif a == "--target" then
@@ -658,7 +667,7 @@ function M.main(args)
     local wsRoot = managed.find_root(o.dir or fs.cwd())
     local wy = wsRoot and workspace.read_yaml(util.join(wsRoot, "workspace.yaml")) or {}
     toolchain.configure({
-        cc = o.cc, cxx = o.cxx,
+        cc = o.cc, cxx = o.cxx, ld = o.ld,
         target = o.target, triple = o.triple,
         sysroot = o.sysroot, cross_prefix = o.cross_prefix,
         llvm_home = o.llvm_home,

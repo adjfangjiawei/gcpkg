@@ -55,6 +55,13 @@ function M.link(o)
     local compiler = o.compiler or gcpkg.sys.compiler(o.cxx and "cxx" or "cc")
     local cmd = { compiler }
     for _, f in ipairs(toolchain.flags()) do cmd[#cmd + 1] = f end
+    local hasFuseLd = false
+    for _, f in ipairs(o.flags or {}) do
+        if tostring(f):find("-fuse-ld=", 1, true) then hasFuseLd = true; break end
+    end
+    if not hasFuseLd then
+        for _, f in ipairs(toolchain.linker_flags()) do cmd[#cmd + 1] = f end
+    end
     for _, obj in ipairs(o.objects or {}) do
         cmd[#cmd + 1] = obj
     end

@@ -4,7 +4,8 @@
 
 ## 默认策略
 
-- **默认 clang，不是 gcc/MSVC**：自动探查 `clang`、`clang++`、`clang-N`、`clang++-N`、`clang-cl[-N]`、`clang-cpp[-N]`（含 Windows 静态分析的 `.exe`），优先选版本号最高且 C/C++ 成对的版本，例如 `clang-23` + `clang++-23` 或 `clang-cl-23` + `clang-cpp-23`；`clang++` > `clang-cpp` > `clang-cl` 的 C++ 驱动优先级是确定的。
+- **默认 clang + lld，不是 gcc/MSVC/GNU ld**：自动探查 `clang`、`clang++`、`clang-N`、`clang++-N`、`clang-cl[-N]`、`clang-cpp[-N]`（含 Windows 静态分析的 `.exe`），优先选版本号最高且 C/C++ 成对的版本，例如 `clang-23` + `clang++-23` 或 `clang-cl-23` + `clang-cpp-23`；`clang++` > `clang-cpp` > `clang-cl` 的 C++ 驱动优先级是确定的。
+- **默认第一优先级链接器为 `lld`**：按「Store 内 `lld`/`llvm` port -> 已选 Clang 同目录 / LLVM root 内的 `ld.lld` -> `PATH` 中的 `ld.lld[-N]`」顺序自动解析并注入 `-fuse-ld=lld`（仅在链接阶段下发至 `LDFLAGS`、`CMAKE_*_LINKER_FLAGS_INIT`、Meson `*_link_args` 与 `cc.link`），仅当系统中不存在 `lld` 时才回退默认 `ld`；可通过 `--ld=` / `--linker=`、`GCPKG_LD` 或 `compiler.ld` 显式覆盖（如 `bfd`/`mold`）。
 - 也会扫描 `GCPKG_LLVM_HOME`/`LLVM_HOME` 和 `/usr/lib/llvm-*/bin`、`/opt/llvm-*/bin`，因此 apt.llvm.org 只安装带版本号的编译器也能被发现。
 - 找不到 clang 时构建会**报错并给出安装/选择方法**，不会悄悄回退 `cc`/`c++`/`gcc`/`g++`；只有显式 `GCPKG_ALLOW_GCC_FALLBACK=1` 才允许 gcc 作为最后手段。
 - 环境里的 `CC=cc`、`CC=gcc`、`CC=cl.exe` 等发行版/Visual Studio 默认值会被忽略；显式 `--cc`、`GCPKG_CC`、项目/用户配置仍然可以选择任意编译器。
@@ -25,10 +26,10 @@ gcpkg doctor
 
 | 优先级 | 来源 | 示例 |
 | --- | --- | --- |
-| 1 | CLI | `--cc=/usr/bin/clang-23 --cxx=/usr/bin/clang++-23` |
+| 1 | CLI | `--cc=/usr/bin/clang-23 --cxx=/usr/bin/clang++-23 --ld=lld` |
 | 2 | 项目 | `<project>/gcpkg.yaml` 或 `workspace.yaml` 的 `compiler:` / `toolchain:` 块 |
 | 3 | 用户 | `$GCPKG_CONFIG` / `$XDG_CONFIG_HOME/gcpkg/config.yaml` 的 `compiler:` 块 |
-| 4 | 环境变量 | `GCPKG_CC`、`GCPKG_CXX`、`GCPKG_TARGET`、`GCPKG_SYSROOT`、`GCPKG_CROSS_PREFIX`、`GCPKG_LLVM_HOME`；`CC/CXX` 仅在非默认值时生效 |
+| 4 | 环境变量 | `GCPKG_CC`、`GCPKG_CXX`、`GCPKG_LD`、`GCPKG_TARGET`、`GCPKG_SYSROOT`、`GCPKG_CROSS_PREFIX`、`GCPKG_LLVM_HOME`；`CC/CXX` 仅在非默认值时生效 |
 | 5 | 自动探查 | PATH / LLVM root 中版本最高的 clang 对 |
 
 用户配置示例：

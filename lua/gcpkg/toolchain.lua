@@ -16,7 +16,7 @@ local paths = require("gcpkg.paths")
 local fs = require("gcpkg.fs")
 local M = { current = nil, cache = {}, described = false }
 
-local TOOLCHAIN_KEYS = { "cc", "cxx", "target", "triple", "sysroot",
+local TOOLCHAIN_KEYS = { "cc", "cxx", "ld", "linker", "target", "triple", "sysroot",
                          "cross_prefix", "llvm_home" }
 
 local function getenv(k)
@@ -68,6 +68,7 @@ function M.platform_defaults(name)
         platform = platform,
         cc = { "clang", "clang-cl" },
         cxx = { "clang++", "clang-cpp", "clang-cl" },
+        ld = { "ld.lld", "lld" },
         reject = { "cl.exe", "cl", "msvc", "gcc", "g++", "cc", "c++" },
         versioned = true,
     }
@@ -148,7 +149,8 @@ function M.configure(o)
     o = o or {}
     M.current = {
         cli = {
-            cc = o.cc, cxx = o.cxx, target = o.target, triple = o.triple,
+            cc = o.cc, cxx = o.cxx, ld = o.ld, linker = o.linker,
+            target = o.target, triple = o.triple,
             sysroot = o.sysroot, cross_prefix = o.cross_prefix,
             llvm_home = o.llvm_home,
         },
@@ -489,6 +491,126 @@ function M.family(value)
     return "unknown"
 end
 
+local function explicit_linker()
+    return option("ld", { "GCPKG_LD", "GCPKG_LINKER" }, "linker")
+end
+
+-- Resolve the active linker. Default #1 priority is lld (store -> selected LLVM
+-- root -> PATH ld.lld[-N] / lld), falling back to system ld only if lld is
+-- unavailable.
+local function resolve_linker()
+    local explicit = explicit_linker()
+    if explicit then return explicit, "configured" end
+
+    -- 1. Store-managed lld / llvm tool port (highest priority when installed)
+    local okStore, storeRoot = pcall(function() return paths.store_root() end)
+    if okStore and storeRoot and storeRoot ~= "" then
+        local pkgDir = util.join(storeRoot, "pkg")
+        if fs.isdir(pkgDir) then
+            local entries = fs.listdir(pkgDir) or {}
+            table.sort(entries, function(a, b) return a > b end)
+            for _, entry in ipairs(entries) do
+                if entry:match("^lld%-") or entry == "lld" or entry:match("^llvm%-") or entry == "llvm" then
+                    for _, b in ipairs({ "ld.lld", "lld" }) do
+                        local cand = util.join(pkgDir, entry, "bin", b)
+                        if fs.isfile(cand) then return cand, "store:" .. entry end
+                    end
+                end
+            end
+        end
+    end
+
+    -- 2. Sibling of the resolved clang binary / discovered LLVM roots
+    local okCc, ccPath = pcall(M.compiler, "cc")
+    if okCc and type(ccPath) == "string" and (ccPath:find("/") or ccPath:find("\\", 1, true)) then
+        local sib = util.join(util.dirname(ccPath), "ld.lld")
+        if fs.isfile(sib) then return sib, "lld" end
+    end
+    for _, dir in ipairs(M.llvm_dirs()) do
+        local cand = util.join(dir, "ld.lld")
+        if fs.isfile(cand) then return cand, "lld" end
+    end
+
+    -- 3. PATH scan for ld.lld, ld.lld-<N>, lld (prefer highest version)
+    local bestVer, bestPath = -1, nil
+    local pathEnv = getenv("PATH")
+    if pathEnv == "" then pathEnv = "/usr/bin:/bin" end
+    for dir in pathEnv:gmatch("[^:;]+") do
+        if not dir:match("^/mnt/[a-zA-Z]/") then
+            local ok, entries = pcall(fs.listdir, dir)
+            if ok and type(entries) == "table" then
+                for _, entry in ipairs(entries) do
+                    local name = tostring(entry):lower():gsub("%.exe$", "")
+                    if name == "ld.lld" then
+                        local full = util.join(dir, entry)
+                        if fs.isfile(full) and bestVer < 0 then
+                            bestVer, bestPath = 0, full
+                        end
+                    elseif name:match("^ld%.lld%-(%d+)$") then
+                        local v = tonumber(name:match("^ld%.lld%-(%d+)$")) or 0
+                        local full = util.join(dir, entry)
+                        if fs.isfile(full) and v > bestVer then
+                            bestVer, bestPath = v, full
+                        end
+                    end
+                end
+            end
+        end
+    end
+    if bestPath then
+        local src = bestVer > 0 and ("lld-" .. tostring(bestVer)) or "lld"
+        return bestPath, src
+    end
+
+    -- 4. Fallback to host ld only when lld is absent
+    return "ld", "fallback:ld"
+end
+
+function M.linker()
+    M.cache = M.cache or {}
+    if M.cache.ld then return M.cache.ld end
+    local value, source = resolve_linker()
+    M.cache.ld = value
+    M.cache.ld_source = source
+    return value
+end
+
+function M.linker_source()
+    local ok = pcall(M.linker)
+    if not ok then return "unresolved" end
+    return M.cache.ld_source or "configured"
+end
+
+-- Driver link-stage flags (e.g. -fuse-ld=lld). Never pass to compile-only -c
+-- invocations; inject only into link commands (LDFLAGS, CMAKE_*_LINKER_FLAGS,
+-- Meson *_link_args, cc.link).
+function M.linker_flags()
+    local ld = M.linker()
+    local src = M.linker_source()
+    if not ld or ld == "" then return {} end
+    if src == "fallback:ld" then return {} end
+
+    local base = basename(ld):lower():gsub("%.exe$", "")
+    if base == "ld" or base == "ld.bfd" or base == "bfd" then
+        return src == "configured" and { "-fuse-ld=bfd" } or {}
+    end
+    if base == "lld" or base == "ld.lld" or base:match("^ld%.lld%-(%d+)$") then
+        -- When ld.lld lives alongside the resolved clang (or is unversioned on
+        -- PATH), `-fuse-ld=lld` works cleanly across clang, CMake, Meson, and
+        -- libtool; otherwise pass the exact absolute path so clang finds it.
+        local okCc, ccPath = pcall(M.compiler, "cc")
+        if okCc and type(ccPath) == "string" and
+           util.dirname(ccPath) == util.dirname(ld) and base == "ld.lld" then
+            return { "-fuse-ld=lld" }
+        end
+        if ld:find("/") or ld:find("\\", 1, true) then
+            return { "-fuse-ld=" .. ld }
+        end
+        return { "-fuse-ld=lld" }
+    end
+    return { "-fuse-ld=" .. ld }
+end
+
 -- Flags every compiler invocation needs for the selected target. Use the
 -- ACTUAL resolved compiler family: with GCPKG_ALLOW_GCC_FALLBACK=1 a missing
 -- clang resolves to gcc, which must not receive clang's --target option.
@@ -534,6 +656,7 @@ function M.env(base)
     local chainload = getenv("GCPKG_CHAINLOAD_TOOLCHAIN_FILE")
     if chainload ~= "" then e.GCPKG_CHAINLOAD_TOOLCHAIN_FILE = chainload end
     local flags = M.flags()
+    local ldFlags = M.linker_flags()
     if #flags > 0 then
         local text = table.concat(flags, " ")
         e.CFLAGS = append_flags(base, "CFLAGS", flags)
@@ -542,6 +665,16 @@ function M.env(base)
         -- gcpkg-intercept injects these into every real compiler argv, so
         -- compile_commands.json / clangd see the cross target too.
         e.GCPKG_COMPILER_FLAGS = text
+    end
+    if #ldFlags > 0 then
+        local curLd = e.LDFLAGS or (type(base) == "table" and base.LDFLAGS) or getenv("LDFLAGS") or ""
+        if not tostring(curLd):find("-fuse-ld=", 1, true) then
+            e.LDFLAGS = append_flags({ LDFLAGS = curLd }, "LDFLAGS", ldFlags)
+        end
+    end
+    local okLd, resolvedLd = pcall(M.linker)
+    if okLd and resolvedLd and resolvedLd ~= "" then
+        e.GCPKG_LINKER = resolvedLd
     end
     if M.is_cross() then
         local target = M.target()
@@ -655,9 +788,12 @@ function M.cmake_lines(opts)
         lines[#lines + 1] = "set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)"
         lines[#lines + 1] = "set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)"
     end
+    local linkFlagText = trim(flagText .. (#M.linker_flags() > 0 and (" " .. table.concat(M.linker_flags(), " ")) or ""))
     lines[#lines + 1] = "set(CMAKE_C_FLAGS_INIT \"" .. cmakeQuote(flagText) .. "\")"
     lines[#lines + 1] = "set(CMAKE_CXX_FLAGS_INIT \"" .. cmakeQuote(flagText) .. "\")"
-    lines[#lines + 1] = "set(CMAKE_EXE_LINKER_FLAGS_INIT \"" .. cmakeQuote(flagText) .. "\")"
+    lines[#lines + 1] = "set(CMAKE_EXE_LINKER_FLAGS_INIT \"" .. cmakeQuote(linkFlagText) .. "\")"
+    lines[#lines + 1] = "set(CMAKE_SHARED_LINKER_FLAGS_INIT \"" .. cmakeQuote(linkFlagText) .. "\")"
+    lines[#lines + 1] = "set(CMAKE_MODULE_LINKER_FLAGS_INIT \"" .. cmakeQuote(linkFlagText) .. "\")"
     local chainloads = type(opts.chainload) == "table" and opts.chainload or
                        { opts.chainload }
     local seen = {}
@@ -697,9 +833,16 @@ function M.meson_lines()
     end
     local info = M.parse_target(M.target())
     local flags = M.flags()
-    local list = {}
-    for _, flag in ipairs(flags) do list[#list + 1] = mesonQuote(flag) end
+    local list, linkList = {}, {}
+    for _, flag in ipairs(flags) do
+        list[#list + 1] = mesonQuote(flag)
+        linkList[#linkList + 1] = mesonQuote(flag)
+    end
+    for _, flag in ipairs(M.linker_flags()) do
+        linkList[#linkList + 1] = mesonQuote(flag)
+    end
     local flagText = "[" .. table.concat(list, ", ") .. "]"
+    local linkFlagText = "[" .. table.concat(linkList, ", ") .. "]"
     local prefix = M.cross_prefix()
     local function bintool(name, fallback)
         return prefix and prefix ~= "" and (prefix .. name) or fallback
@@ -714,8 +857,8 @@ function M.meson_lines()
         "[built-in options]",
         "c_args = " .. flagText,
         "cpp_args = " .. flagText,
-        "c_link_args = " .. flagText,
-        "cpp_link_args = " .. flagText,
+        "c_link_args = " .. linkFlagText,
+        "cpp_link_args = " .. linkFlagText,
         "[host_machine]",
         "system = " .. mesonQuote(info.meson_system),
         "cpu_family = " .. mesonQuote(info.cpu_family),
@@ -757,7 +900,7 @@ end
 function M.fingerprint()
     local ok, cc = pcall(M.compiler, "cc")
     local ok2, cxx = pcall(M.compiler, "cxx")
-    return table.concat({
+    local parts = {
         "platform=" .. M.platform_defaults().platform,
         "cc=" .. (ok and cc or "unresolved"),
         "cxx=" .. (ok2 and cxx or "unresolved"),
@@ -766,7 +909,10 @@ function M.fingerprint()
         "prefix=" .. (M.cross_prefix() or ""),
         "llvm=" .. (M.llvm_home() or ""),
         "flags=" .. table.concat(M.flags(), " "),
-    }, "|")
+    }
+    local expLd = explicit_linker()
+    if expLd then parts[#parts + 1] = "ld=" .. expLd end
+    return table.concat(parts, "|")
 end
 
 function M.describe()
@@ -779,12 +925,15 @@ function M.describe()
         local ok, value = pcall(M.compiler_source, kind)
         return ok and value or "unresolved"
     end
+    local okLd, ldVal = pcall(M.linker)
     log.step("toolchain:")
     log.info("  cc                  : " .. safe("cc") ..
              " [" .. safeSource("cc") .. "]")
     log.info("  cxx                 : " .. safe("cxx") ..
              " [" .. safeSource("cxx") .. "]")
-    log.info("  default policy      : clang (never gcc/MSVC); WSL == linux")
+    log.info("  ld                  : " .. (okLd and ldVal or "ld") ..
+             " [" .. M.linker_source() .. "]")
+    log.info("  default policy      : clang + lld (never gcc/MSVC); WSL == linux")
     log.info("  platform            : " .. M.normalize_platform())
     log.info("  host triple         : " .. M.host_triple())
     log.info("  target              : " .. (M.target() or "native"))

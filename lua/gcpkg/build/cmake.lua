@@ -103,6 +103,22 @@ function M.configure(o)
     -- $HOME/.cache/ccache and doubles preprocessor I/O over WSL DrvFs).
     if defines.CCACHE_PROGRAM == nil then defines.CCACHE_PROGRAM = "CCACHE_PROGRAM-NOTFOUND" end
     if defines.SCCACHE_PROGRAM == nil then defines.SCCACHE_PROGRAM = "SCCACHE_PROGRAM-NOTFOUND" end
+    -- Default #1 priority linker: lld (-fuse-ld=lld) unless explicitly overridden.
+    local ldFlags = toolchain.linker_flags()
+    if #ldFlags > 0 then
+        local ldText = table.concat(ldFlags, " ")
+        for _, k in ipairs({
+            "CMAKE_EXE_LINKER_FLAGS_INIT",
+            "CMAKE_SHARED_LINKER_FLAGS_INIT",
+            "CMAKE_MODULE_LINKER_FLAGS_INIT",
+        }) do
+            if defines[k] == nil then
+                defines[k] = ldText
+            elseif not tostring(defines[k]):find("-fuse-ld=", 1, true) then
+                defines[k] = util.trim(tostring(defines[k]) .. " " .. ldText)
+            end
+        end
+    end
     if defines.PKG_CONFIG_EXECUTABLE == nil then
         local wrapper = util.join(require("gcpkg.paths").store_root(),
                                   "bin", "gcpkg-pkg-config")
@@ -142,6 +158,8 @@ function M.configure(o)
             trueResults[#trueResults + 1] = "HAVE_STD_CXX11"
             trueResults[#trueResults + 1] = "HAVE_CXX14"
             trueResults[#trueResults + 1] = "SYSTEM_HAS_CXX"
+            trueResults[#trueResults + 1] = "HAVE_CXX_ATOMICS_WITHOUT_LIB"
+            trueResults[#trueResults + 1] = "HAVE_CXX_ATOMICS64_WITHOUT_LIB"
         end
         if tf.cxx17_capable then
             trueResults[#trueResults + 1] = "_COMPILER_TEST_RESULT"
@@ -245,6 +263,8 @@ set(GCPKG_PROJECT_SHIM_LOADED TRUE)
             includeText = includeText .. "  " .. k .. "\n"
         end
         includeText = includeText .. ")\n"
+        includeText = includeText .. "set(HAVE_CXX_ATOMICS_WITHOUT_LIB 1 CACHE INTERNAL \"gcpkg triplet fact\")\n"
+        includeText = includeText .. "set(HAVE_CXX_ATOMICS64_WITHOUT_LIB 1 CACHE INTERNAL \"gcpkg triplet fact\")\n"
         includeText = includeText .. table.concat(triplet.cmake_fact_lines(), "\n") .. "\n"
         includeText = includeText .. [==[
 # COMPILER_FORCED skips compiler inspection that normally populates implicit

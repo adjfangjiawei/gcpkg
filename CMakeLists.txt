@@ -8,6 +8,14 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
+# Default #1 priority linker: prefer lld over GNU ld when available.
+find_program(GCPKG_LLD_EXECUTABLE NAMES ld.lld lld ld.lld-23 ld.lld-22 ld.lld-20
+    HINTS /usr/lib/llvm-23/bin /usr/lib/llvm-22/bin /usr/lib/llvm-20/bin)
+if (GCPKG_LLD_EXECUTABLE AND NOT CMAKE_EXE_LINKER_FLAGS MATCHES "-fuse-ld=")
+    add_link_options("-fuse-ld=lld")
+    message(STATUS "gcpkg linker      : lld (${GCPKG_LLD_EXECUTABLE})")
+endif()
+
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(LUA REQUIRED IMPORTED_TARGET lua5.4)
 pkg_check_modules(YAMLCPP REQUIRED IMPORTED_TARGET yaml-cpp)
