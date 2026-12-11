@@ -1,0 +1,15 @@
+schema: 1
+port: odb--codesynthesis/compiler
+
+options: {}
+features:
+  static:
+    default: false
+    description: Build static libraries
+    args: ["--enable-static", "--disable-shared"]
+    conflicts: ["shared"]
+  shared:
+    default: true
+    description: Build shared libraries
+    args: ["--enable-shared", "--disable-static"]
+    conflicts: ["static"]

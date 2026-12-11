@@ -1,0 +1,9 @@
+schema: 1
+port: cuda-text-search--n00rsy
+
+options: {}
+features:
+  default:
+    default: true
+    description: Default build configuration
+    args: []

@@ -1,0 +1,17 @@
+schema: 1
+port: gcc--gnu/gdc
+
+options:
+  sdk_home:
+    type: string
+    default: ""
+    description: "Override local installation root (overrides GCPKG_GDC_HOME)"
+features:
+  static:
+    default: false
+    description: External SDK/application static linkage marker
+    conflicts: ["shared"]
+  shared:
+    default: true
+    description: External SDK/application shared linkage marker
+    conflicts: ["static"]

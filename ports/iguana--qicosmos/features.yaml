@@ -1,0 +1,9 @@
+schema: 1
+port: iguana--qicosmos
+
+options: {}
+features:
+  header-only:
+    default: true
+    description: Header-only C/C++ library
+    args: []

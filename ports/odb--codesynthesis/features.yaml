@@ -1,0 +1,9 @@
+schema: 1
+port: odb--codesynthesis
+
+options: {}
+features:
+  default:
+    default: true
+    description: Install default umbrella components
+    args: []

@@ -1,0 +1,9 @@
+schema: 1
+port: xwin--jake-shadle
+
+options: {}
+features:
+  default:
+    default: true
+    description: Build with gcpkg rust/cargo toolchain
+    args: []

@@ -1,0 +1,9 @@
+schema: 1
+port: infer--facebook
+
+options: {}
+features:
+  default:
+    default: true
+    description: Default build configuration
+    args: []

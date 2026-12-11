@@ -1,0 +1,9 @@
+schema: 1
+port: crystaldiskinfo--hiyohiyo
+
+options: {}
+features:
+  default:
+    default: true
+    description: Default build configuration
+    args: []

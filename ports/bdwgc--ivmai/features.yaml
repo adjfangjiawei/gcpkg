@@ -1,0 +1,9 @@
+schema: 1
+port: bdwgc--ivmai
+
+options: {}
+features:
+  default:
+    default: true
+    description: Install default umbrella components
+    args: []

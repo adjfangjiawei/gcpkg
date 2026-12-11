@@ -1,0 +1,9 @@
+schema: 1
+port: k8s
+
+options: {}
+features:
+  default:
+    default: true
+    description: Install default umbrella components
+    args: []

@@ -1,0 +1,9 @@
+schema: 1
+port: sagemath--sagemath
+
+options: {}
+features:
+  default:
+    default: true
+    description: Install default umbrella components
+    args: []

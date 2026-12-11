@@ -1,0 +1,17 @@
+schema: 1
+port: winsdk--microsoft
+
+options:
+  sdk_home:
+    type: string
+    default: ""
+    description: "Override local installation root (overrides GCPKG_WINSDK_HOME)"
+features:
+  static:
+    default: true
+    description: External SDK/application static linkage marker
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: External SDK/application shared linkage marker
+    conflicts: ["static"]

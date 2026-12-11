@@ -1,0 +1,9 @@
+schema: 1
+port: 7zip--ip7zip
+
+options: {}
+features:
+  default:
+    default: true
+    description: Default build configuration
+    args: []
