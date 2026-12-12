@@ -28,6 +28,16 @@ local function hs_defines(ctx)
     return util.uniq(util.concat(ctx.defines or {}, defs))
 end
 
+local function patch_config_header(ctx)
+    local cfgPath = util.join(ctx.src, "heatshrink_config.h")
+    local txt = fs.read(cfgPath) or ""
+    if not txt:find("#ifndef%s+HEATSHRINK_USE_INDEX") then
+        txt = txt:gsub("#define%s+HEATSHRINK_USE_INDEX%s+1",
+            "#ifndef HEATSHRINK_USE_INDEX\n#define HEATSHRINK_USE_INDEX 1\n#endif")
+        fs.write(cfgPath, txt)
+    end
+end
+
 local function install_headers_and_license(ctx)
     local incDir = util.join(ctx.prefix, "include")
     fs.mkdirs(incDir)
@@ -174,6 +184,7 @@ return recipe.define {
         local isShared = on["shared"] == true or ctx.linkage() == "shared"
         local verStr = norm_ver(ctx.version)
         atomic.check_version_range(ctx.name, verStr, "0.3.0", "1.99.99")
+        patch_config_header(ctx)
         local defs = hs_defines(ctx)
         local compdbFiles = {}
 

@@ -1,4 +1,4 @@
--- py-black 25.1.0 -- Python package port managed by gcpkg.
+-- Pure build procedure for py-black--psf (all static metadata lives in features.yaml).
 local recipe = require("gcpkg.recipe")
 
 return recipe.python {

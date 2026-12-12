@@ -1,4 +1,4 @@
--- py-starlette 0.46.0 -- Python package port managed by gcpkg.
+-- Pure build procedure for py-starlette--encode (all static metadata lives in features.yaml).
 local recipe = require("gcpkg.recipe")
 
 return recipe.python {

@@ -1,4 +1,4 @@
--- py-requests 2.32.3 -- Python package port managed by gcpkg.
+-- Pure build procedure for py-requests--psf (all static metadata lives in features.yaml).
 local recipe = require("gcpkg.recipe")
 
 return recipe.python {

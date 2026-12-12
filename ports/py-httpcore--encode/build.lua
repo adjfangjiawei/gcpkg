@@ -1,4 +1,4 @@
--- py-httpcore 1.0.7 -- Python package port managed by gcpkg.
+-- Pure build procedure for py-httpcore--encode (all static metadata lives in features.yaml).
 local recipe = require("gcpkg.recipe")
 
 return recipe.python {

@@ -21,10 +21,11 @@ int main(void) {
     assert(linenoiseHistoryAdd("install zlib") == 1);
     assert(linenoiseHistoryAdd("status") == 1);
 
-    const char *hist_file = ".gcpkg/build/linenoise_history.txt";
+    const char *hist_file = "linenoise_history_test.tmp";
     assert(linenoiseHistorySave(hist_file) == 0);
     assert(linenoiseHistoryLoad(hist_file) == 0);
+    remove(hist_file);
 
-    printf("linenoise history & completion API verified (saved to %s)\n", hist_file);
+    printf("linenoise history, deduplication, save/load & completion API verified\n");
     return 0;
 }

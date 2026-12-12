@@ -1,4 +1,4 @@
--- py-uvicorn 0.34.0 -- Python package port managed by gcpkg.
+-- Pure build procedure for py-uvicorn--encode (all static metadata lives in features.yaml).
 local recipe = require("gcpkg.recipe")
 
 return recipe.python {

@@ -16,6 +16,13 @@ source:
     - "*/LICENSE"
 dependencies: []
 
+options:
+  no_stdio:
+    type: "bool"
+    default: false
+    defines_cpp: ["STBI_WRITE_NO_STDIO"]
+    description: "Disable FILE* output helpers (callback-only writing, STBI_WRITE_NO_STDIO)"
+
 features:
   header-only:
     default: true

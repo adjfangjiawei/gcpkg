@@ -11,7 +11,7 @@ url_template: "https://codeload.github.com/encode/httpx/tar.gz/refs/tags/{versio
 source:
   url: "https://codeload.github.com/encode/httpx/tar.gz/refs/tags/0.29.0"
   strip: 1
-dependencies: ["py-certifi--certifi", "py-idna--kjd", "python", "python/build-rules"]
+dependencies: ["py-httpcore--encode", "py-anyio--agronholm", "py-certifi--certifi", "py-idna--kjd", "python", "python/build-rules"]
 
 options:
   verbose:

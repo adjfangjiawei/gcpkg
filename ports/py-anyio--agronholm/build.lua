@@ -1,4 +1,4 @@
--- py-anyio 4.8.0 -- Python package port managed by gcpkg.
+-- Pure build procedure for py-anyio--agronholm (all static metadata lives in features.yaml).
 local recipe = require("gcpkg.recipe")
 
 return recipe.python {

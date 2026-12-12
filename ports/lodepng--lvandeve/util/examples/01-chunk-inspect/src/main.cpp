@@ -6,15 +6,26 @@
 #include <vector>
 
 int main() {
-    std::vector<unsigned char> img(4 * 4 * 4, 200), png;
-    assert(lodepng::encode(png, img, 4, 4) == 0);
+    const unsigned W = 4, H = 4;
+    std::vector<unsigned char> img(W * H * 4, 200), png;
+    assert(lodepng::encode(png, img, W, H) == 0);
 
-    std::vector<std::string> names[3];
-    std::vector<std::vector<unsigned char>> data[3];
-    unsigned err = lodepng::getChunks(names, data, png);
-    assert(err == 0);
-    size_t total_chunks = names[0].size() + names[1].size() + names[2].size();
-    std::printf("lodepng_util inspected PNG (%zu bytes, ancillary chunks=%zu)\n",
-                png.size(), total_chunks);
+    /* 1. Enumerate all PNG chunks (IHDR, IDAT, IEND, etc.) and verify structure. */
+    std::vector<std::string> chunkNames;
+    std::vector<size_t> chunkSizes;
+    assert(lodepng::getChunkInfo(chunkNames, chunkSizes, png) == 0);
+    assert(chunkNames.size() >= 3 && chunkNames.front() == "IHDR" && chunkNames.back() == "IEND");
+
+    /* 2. Extract ancillary chunks by placement slot. */
+    std::vector<std::string> ancNames[3];
+    std::vector<std::vector<unsigned char>> ancData[3];
+    assert(lodepng::getChunks(ancNames, ancData, png) == 0);
+
+    /* 3. Inspect per-scanline PNG filter types. */
+    std::vector<unsigned char> filters;
+    assert(lodepng::getFilterTypes(filters, png) == 0 && filters.size() == H);
+
+    std::printf("lodepng_util inspected PNG (%zu bytes, %zu chunks, %zu scanline filters)\n",
+                png.size(), chunkNames.size(), filters.size());
     return 0;
 }

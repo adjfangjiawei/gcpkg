@@ -16,6 +16,28 @@ source:
     - "*/LICENSE"
 dependencies: []
 
+options:
+  no_stdio:
+    type: "bool"
+    default: false
+    defines_cpp: ["STBI_NO_STDIO"]
+    description: "Disable FILE* I/O helpers (memory-only decoding, STBI_NO_STDIO)"
+  no_hdr:
+    type: "bool"
+    default: false
+    defines_cpp: ["STBI_NO_HDR"]
+    description: "Omit Radiance HDR float image decoder (STBI_NO_HDR)"
+  no_simd:
+    type: "bool"
+    default: false
+    defines_cpp: ["STBI_NO_SIMD"]
+    description: "Disable SIMD codepaths in stb_image (STBI_NO_SIMD)"
+  no_failure_strings:
+    type: "bool"
+    default: false
+    defines_cpp: ["STBI_NO_FAILURE_STRINGS"]
+    description: "Omit verbose failure reason strings for smaller footprint (STBI_NO_FAILURE_STRINGS)"
+
 features:
   header-only:
     default: true

@@ -1,4 +1,4 @@
--- py-httpx 0.28.1 -- Python package port managed by gcpkg.
+-- Pure build procedure for py-httpx--encode (all static metadata lives in features.yaml).
 local recipe = require("gcpkg.recipe")
 
 return recipe.python {

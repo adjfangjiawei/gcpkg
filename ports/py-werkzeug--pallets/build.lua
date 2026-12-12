@@ -1,4 +1,4 @@
--- py-werkzeug 3.1.3 -- Python package port managed by gcpkg.
+-- Pure build procedure for py-werkzeug--pallets (all static metadata lives in features.yaml).
 local recipe = require("gcpkg.recipe")
 
 return recipe.python {
