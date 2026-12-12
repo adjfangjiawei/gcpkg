@@ -1,0 +1,3 @@
+project: abseil-flags-demo
+dependencies:
+  - abseil/flags

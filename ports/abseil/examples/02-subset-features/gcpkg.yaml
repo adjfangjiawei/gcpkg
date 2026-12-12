@@ -1,0 +1,6 @@
+project: abseil-subset-features
+dependencies:
+  - abseil
+features:
+  abseil:
+    disable: [log, flags, random]

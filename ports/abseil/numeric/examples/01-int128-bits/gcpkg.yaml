@@ -1,0 +1,3 @@
+project: abseil-numeric-demo
+dependencies:
+  - abseil/numeric

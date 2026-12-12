@@ -4,81 +4,85 @@ url_template: "https://codeload.github.com/abseil/abseil-cpp/tar.gz/refs/tags/{v
 features:
   meta:
     default: true
-    description: "Include atomic absl-meta"
+    description: "Include atomic abseil/meta"
     requires: ["abseil/meta"]
+  numeric:
+    default: true
+    description: "Include atomic abseil/numeric"
+    requires: ["abseil/numeric"]
+  profiling:
+    default: true
+    description: "Include atomic abseil/profiling"
+    requires: ["abseil/profiling"]
   algorithm:
     default: true
-    description: "Include atomic absl-algorithm"
+    description: "Include atomic abseil/algorithm"
     requires: ["abseil/algorithm"]
   memory:
     default: true
-    description: "Include atomic absl-memory"
+    description: "Include atomic abseil/memory"
     requires: ["abseil/memory"]
-  cleanup:
-    default: true
-    description: "Include atomic absl-cleanup"
-    requires: ["abseil/cleanup"]
   utility:
     default: true
-    description: "Include atomic absl-utility"
+    description: "Include atomic abseil/utility"
     requires: ["abseil/utility"]
+  cleanup:
+    default: true
+    description: "Include atomic abseil/cleanup"
+    requires: ["abseil/cleanup"]
   functional:
     default: true
-    description: "Include atomic absl-functional"
+    description: "Include atomic abseil/functional"
     requires: ["abseil/functional"]
-  numeric:
-    default: false
-    description: "Include atomic absl-numeric"
-    requires: ["abseil/numeric"]
   types:
-    default: false
-    description: "Include atomic absl-types"
+    default: true
+    description: "Include atomic abseil/types"
     requires: ["abseil/types"]
   strings:
     default: true
-    description: "Include atomic absl-strings"
+    description: "Include atomic abseil/strings"
     requires: ["abseil/strings"]
-  time:
-    default: true
-    description: "Include atomic absl-time"
-    requires: ["abseil/time"]
   crc:
-    default: false
-    description: "Include atomic absl-crc"
+    default: true
+    description: "Include atomic abseil/crc"
     requires: ["abseil/crc"]
   debugging:
-    default: false
-    description: "Include atomic absl-debugging"
+    default: true
+    description: "Include atomic abseil/debugging"
     requires: ["abseil/debugging"]
-  synchronization:
-    default: false
-    description: "Include atomic absl-synchronization"
-    requires: ["abseil/synchronization"]
-  profiling:
-    default: false
-    description: "Include atomic absl-profiling"
-    requires: ["abseil/profiling"]
+  time:
+    default: true
+    description: "Include atomic abseil/time"
+    requires: ["abseil/time"]
   hash:
     default: true
-    description: "Include atomic absl-hash"
+    description: "Include atomic abseil/hash"
     requires: ["abseil/hash"]
+  synchronization:
+    default: true
+    description: "Include atomic abseil/synchronization"
+    requires: ["abseil/synchronization"]
+  cord:
+    default: true
+    description: "Include atomic abseil/cord"
+    requires: ["abseil/cord"]
   container:
     default: true
-    description: "Include atomic absl-container"
+    description: "Include atomic abseil/container"
     requires: ["abseil/container"]
   random:
-    default: false
-    description: "Include atomic absl-random"
+    default: true
+    description: "Include atomic abseil/random"
     requires: ["abseil/random"]
+  flags:
+    default: true
+    description: "Include atomic abseil/flags"
+    requires: ["abseil/flags"]
   status:
     default: true
-    description: "Include atomic absl-status"
+    description: "Include atomic abseil/status"
     requires: ["abseil/status"]
-  flags:
-    default: false
-    description: "Include atomic absl-flags"
-    requires: ["abseil/flags"]
   log:
-    default: false
-    description: "Include atomic absl-log"
+    default: true
+    description: "Include atomic abseil/log"
     requires: ["abseil/log"]

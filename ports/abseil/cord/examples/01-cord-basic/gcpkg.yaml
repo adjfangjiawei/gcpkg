@@ -1,0 +1,3 @@
+project: abseil-cord-demo
+dependencies:
+  - abseil/cord

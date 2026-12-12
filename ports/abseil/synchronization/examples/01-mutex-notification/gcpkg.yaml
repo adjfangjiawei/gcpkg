@@ -1,0 +1,3 @@
+project: abseil-synchronization-demo
+dependencies:
+  - abseil/synchronization

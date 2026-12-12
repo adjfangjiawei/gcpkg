@@ -8,11 +8,13 @@ aliases:
   absl-base: abseil/base
   absl-cleanup: abseil/cleanup
   absl-container: abseil/container
+  absl-cord: abseil/cord
   absl-crc: abseil/crc
   absl-debugging: abseil/debugging
   absl-flags: abseil/flags
   absl-functional: abseil/functional
   absl-hash: abseil/hash
+  absl-headers: abseil/headers
   absl-log: abseil/log
   absl-memory: abseil/memory
   absl-meta: abseil/meta

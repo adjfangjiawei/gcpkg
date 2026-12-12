@@ -1,0 +1,21 @@
+schema: 1
+port: abseil/headers
+url_template: "https://codeload.github.com/abseil/abseil-cpp/tar.gz/refs/tags/{version}"
+
+options:
+  absl_propagate_cxx_std:
+    type: bool
+    default: true
+    define: ABSL_PROPAGATE_CXX_STD
+    description: "Propagate C++ standard compile feature on absl::headers"
+  absl_use_system_includes:
+    type: bool
+    default: false
+    define: ABSL_USE_SYSTEM_INCLUDES
+    description: "Mark Abseil headers as SYSTEM includes"
+
+features:
+  header-only:
+    default: true
+    description: Install canonical Abseil public headers and pinned options.h
+    args: []

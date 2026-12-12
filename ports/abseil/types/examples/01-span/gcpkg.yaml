@@ -1,0 +1,3 @@
+project: abseil-types-demo
+dependencies:
+  - abseil/types

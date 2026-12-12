@@ -1,0 +1,3 @@
+project: abseil-headers-demo
+dependencies:
+  - abseil/headers

@@ -1,26 +1,11 @@
--- absl-meta 20240722.0 -- atomic header-only Abseil meta component.
-local recipe = require("gcpkg.recipe")
-local fs = require("gcpkg.fs")
+-- abseil/meta -- atomic Abseil meta component port (lean single-module CMake build).
+-- Supported upstream range: Abseil LTS 20230802.0 .. 20269999.0.
 local util = require("gcpkg.util")
+local absl = gcpkg.sys.loadchunk(util.join(util.dirname(GCPKG_PORT_DIR), "_common.lua"))
 
-return recipe.header {
-    name = "abseil/meta",
-    version = "20240722.0",
-    license = "Apache-2.0",
-    homepage = "https://abseil.io",
-    description = "Abseil atomic meta type-traits header library",
-    source = {
-        url = "https://codeload.github.com/abseil/abseil-cpp/tar.gz/refs/tags/20240722.0",
-        strip = 1,
-        extract_paths = { "*/absl/meta/*" },
-    },
-    dependencies = {},
-    install = function(ctx)
-        local dst = util.join(ctx.prefix, "include", "absl", "meta")
-        fs.mkdirs(dst)
-        ctx.exec({ "cp", "-a", util.join(ctx.src, "absl", "meta") .. "/.", dst }, { log = ctx.log })
-    end,
-    exports = {
-        includes = { "@PREFIX@/include" },
-    },
+return absl.module_port {
+    mod = "meta",
+    header_only = true,
+    description = "Abseil atomic meta type-traits header library (absl::type_traits)",
+    dependencies = { "abseil/headers", "abseil/base" },
 }

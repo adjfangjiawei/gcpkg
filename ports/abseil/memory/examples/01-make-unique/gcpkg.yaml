@@ -1,0 +1,3 @@
+project: abseil-memory-demo
+dependencies:
+  - abseil/memory

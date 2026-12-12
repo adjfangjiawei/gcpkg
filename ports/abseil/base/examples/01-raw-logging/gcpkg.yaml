@@ -1,1 +1,3 @@
-project: absl-base-raw-logging
+project: abseil-base-demo
+dependencies:
+  - abseil/base

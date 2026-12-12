@@ -1,0 +1,3 @@
+project: abseil-random-demo
+dependencies:
+  - abseil/random

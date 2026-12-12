@@ -1,0 +1,3 @@
+project: abseil-all-modules
+dependencies:
+  - abseil

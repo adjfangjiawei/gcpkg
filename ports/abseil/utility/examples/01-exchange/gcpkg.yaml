@@ -1,0 +1,3 @@
+project: abseil-utility-demo
+dependencies:
+  - abseil/utility

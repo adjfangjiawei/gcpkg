@@ -1,8 +1,66 @@
 schema: 1
 port: abseil/utility
 url_template: "https://codeload.github.com/abseil/abseil-cpp/tar.gz/refs/tags/{version}"
-options: {}
-features:
-  headers:
+
+options:
+  absl_enable_install:
+    type: bool
     default: true
-    description: Install absl/utility headers
+    define: ABSL_ENABLE_INSTALL
+    description: "Generate install rules, CMake exports, and pkg-config files"
+  absl_propagate_cxx_std:
+    type: bool
+    default: true
+    define: ABSL_PROPAGATE_CXX_STD
+    description: "Propagate C++ standard compile features to downstream targets"
+  absl_use_system_includes:
+    type: bool
+    default: false
+    define: ABSL_USE_SYSTEM_INCLUDES
+    description: "Mark Abseil headers as SYSTEM includes"
+
+features:
+  header-only:
+    default: true
+    description: "Header-only Abseil module (CMake targets + pkg-config)"
+    args: []
+  cmake:
+    default: true
+    description: "Build via CMake + Ninja using upstream AbseilHelpers.cmake (default)"
+    args: []
+    conflicts: ["cc", "system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  cc:
+    default: false
+    description: "Build directly via gcpkg.build.cc (Clang + LLD, zero CMake configure)"
+    args: []
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via auto-detected OS install channel port (scope=system)"
+    args: []
+    conflicts: ["cmake", "cc", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install Debian/Ubuntu libabsl-dev via channels/apt (scope=system)"
+    args: []
+    conflicts: ["cmake", "cc", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install Fedora/RHEL abseil-cpp-devel via channels/dnf (scope=system)"
+    args: []
+    conflicts: ["cmake", "cc", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install Homebrew abseil via channels/brew (scope=system)"
+    args: []
+    conflicts: ["cmake", "cc", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install Arch/MSYS2 abseil-cpp via channels/pacman (scope=system)"
+    args: []
+    conflicts: ["cmake", "cc", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Import Abseil from VCPKG_ROOT via channels/vcpkg (scope=system)"
+    args: []
+    conflicts: ["cmake", "cc", "system", "apt", "dnf", "brew", "pacman"]

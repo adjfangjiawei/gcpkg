@@ -1,0 +1,3 @@
+project: abseil-crc-demo
+dependencies:
+  - abseil/crc

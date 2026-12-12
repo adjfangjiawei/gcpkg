@@ -1,0 +1,3 @@
+project: abseil-profiling-demo
+dependencies:
+  - abseil/profiling

@@ -1,0 +1,3 @@
+project: abseil-container-demo
+dependencies:
+  - abseil/container

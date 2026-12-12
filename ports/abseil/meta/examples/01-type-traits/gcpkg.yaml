@@ -1,0 +1,3 @@
+project: abseil-meta-demo
+dependencies:
+  - abseil/meta

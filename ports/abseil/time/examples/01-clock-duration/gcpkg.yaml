@@ -1,0 +1,3 @@
+project: abseil-time-demo
+dependencies:
+  - abseil/time

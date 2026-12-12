@@ -1,0 +1,3 @@
+project: abseil-strings-demo
+dependencies:
+  - abseil/strings

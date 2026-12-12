@@ -1,0 +1,3 @@
+project: abseil-algorithm-demo
+dependencies:
+  - abseil/algorithm

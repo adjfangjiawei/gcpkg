@@ -1,0 +1,3 @@
+project: abseil-functional-demo
+dependencies:
+  - abseil/functional

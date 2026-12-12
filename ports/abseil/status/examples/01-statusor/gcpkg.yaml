@@ -1,0 +1,3 @@
+project: abseil-status-demo
+dependencies:
+  - abseil/status
