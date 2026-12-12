@@ -21,7 +21,7 @@ function M.lib_file(ctx, name, lib)
     local m = ctx.dep(name)
     assert(m, "missing dependency: " .. tostring(name))
     for _, d in ipairs(m.libdirs or {}) do
-        for _, f in ipairs({ "lib" .. lib .. ".a", "lib" .. lib .. ".so" }) do
+        for _, f in ipairs({ "lib" .. lib .. ".a", "lib" .. lib .. ".so", "lib" .. lib .. ".dylib", lib .. ".lib", "lib" .. lib .. ".dll.a" }) do
             local p = util.join(d, f)
             if fs.isfile(p) then return p end
         end
@@ -123,18 +123,36 @@ function M.restrict_pkgconfig(ctx)
 
     local tools = require("gcpkg.tools")
     local storeRoot = ctx.store and ctx.store.root or nil
+    local function find_host_bin(names)
+        local pathEnv = (ctx.env and ctx.env.PATH) or gcpkg.sys.getenv("PATH") or "/usr/local/bin:/usr/bin:/bin"
+        local sepPat = (gcpkg.sys.os() == "windows") and "[^;]+" or "[^:]+"
+        for dir in pathEnv:gmatch(sepPat) do
+            if dir ~= "" then
+                for _, n in ipairs(names) do
+                    local cand = util.join(dir, n)
+                    if fs.isfile(cand) then return cand end
+                end
+            end
+        end
+        return nil
+    end
     local real = tools.resolve("pkg-config", storeRoot)
     if not fs.isfile(real) then
         local pkgconf = tools.resolve("pkgconf", storeRoot)
         if fs.isfile(pkgconf) then
             real = pkgconf
         else
-            real = "/usr/bin/pkg-config"
+            real = find_host_bin({ "pkg-config", "pkgconf" }) or "/usr/bin/pkg-config"
         end
     end
     assert(fs.isfile(real), "pkg-config / pkgconf tool is missing: " .. tostring(real))
-    local wrapper = util.join(ctx.store.bin, "gcpkg-pkg-config")
-    fs.write(wrapper, [==[
+    -- Write into per-build dir (falling back to atomic swap in store.bin) to avoid
+    -- ETXTBSY / truncation races across concurrent parallel_dag worker VMs.
+    local wrapperDir = (ctx.build_dir and ctx.build_dir ~= "") and ctx.build_dir or ctx.store.bin
+    fs.mkdirs(wrapperDir)
+    local wrapper = util.join(wrapperDir, "gcpkg-pkg-config")
+    local tmpWrapper = wrapper .. ".tmp." .. tostring(os.time()) .. "." .. tostring(math.random(100000, 999999))
+    fs.write(tmpWrapper, [==[
 #!/usr/bin/env bash
 # gcpkg pkg-config wrapper: --static is needed for --libs, but must not drag
 # private dependency include paths into --cflags for every compile unit.
@@ -169,6 +187,7 @@ fi
 
 IFS=: read -r -a prefixes <<< "$allowed"
 kept=()
+set -f
 for token in $out; do
     if [[ "$token" == -I* ]]; then
         path=${token#-I}
@@ -183,9 +202,15 @@ for token in $out; do
         kept+=("$token")
     fi
 done
+set +f
 printf '%s\n' "${kept[*]}"
 ]==])
-    ctx.exec({ "chmod", "+x", wrapper }, { quiet = true, check = false })
+    fs.chmod(tmpWrapper, 493) -- 0755
+    if not fs.rename(tmpWrapper, wrapper) then
+        fs.copy(tmpWrapper, wrapper)
+        fs.chmod(wrapper, 493)
+        fs.rm(tmpWrapper)
+    end
     ctx.env.GCPKG_PKG_CONFIG_REAL = real
     ctx.env.PKG_CONFIG = wrapper
     return dirs

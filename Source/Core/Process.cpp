@@ -33,9 +33,24 @@ void writeAllStderr(const char* msg) {
     std::size_t off = 0;
     while (off < len) {
         ssize_t n = ::write(STDERR_FILENO, msg + off, len - off);
-        if (n <= 0) break;
+        if (n < 0) {
+            if (errno == EINTR) continue;
+            break;
+        }
+        if (n == 0) break;
         off += static_cast<std::size_t>(n);
     }
+}
+
+bool retryDup2(int oldfd, int newfd) {
+    if (oldfd == newfd) {
+        ::fcntl(newfd, F_SETFD, 0);
+        return true;
+    }
+    while (::dup2(oldfd, newfd) < 0) {
+        if (errno != EINTR) return false;
+    }
+    return true;
 }
 
 // Snapshot process environ under lock and overlay `overrides` BEFORE fork().
@@ -101,11 +116,20 @@ std::string resolveProgram(const std::string& prog, const std::string& pathEnv,
         std::string dir = pathEnv.substr(
             start, pos == std::string::npos ? std::string::npos : pos - start);
         if (dir.empty()) dir = ".";
-        std::string cand = dir;
-        if (cand.back() != '/') cand.push_back('/');
-        cand += prog;
-        if (isExecutableFile(cand)) {
-            return cand;
+        if (dir == "." && !cwd.empty()) {
+            std::string checkPath = cwd;
+            if (checkPath.back() != '/') checkPath.push_back('/');
+            checkPath += prog;
+            if (isExecutableFile(checkPath)) {
+                return "./" + prog;
+            }
+        } else {
+            std::string cand = dir;
+            if (cand.back() != '/') cand.push_back('/');
+            cand += prog;
+            if (isExecutableFile(cand)) {
+                return cand;
+            }
         }
         if (pos == std::string::npos) break;
         start = pos + 1;
@@ -158,6 +182,7 @@ ExecResult execute(const ExecOptions& o) {
     const char* progStr = resolvedProg.c_str();
 
     std::string chdirErr = "gcpkg: chdir failed: " + o.cwd + "\n";
+    std::string logErr = "gcpkg: cannot open log file: " + o.log + "\n";
     std::string execErr = "gcpkg: cannot execute '" + o.argv[0] + "'\n";
 
     int pipefd[2] = {-1, -1};
@@ -184,26 +209,28 @@ ExecResult execute(const ExecOptions& o) {
         }
 
         if (o.capture) {
-            ::dup2(pipefd[1], STDOUT_FILENO);
-            if (pipefd[1] > STDERR_FILENO) ::close(pipefd[1]);
+            retryDup2(pipefd[1], STDOUT_FILENO);
+            if (pipefd[1] != STDOUT_FILENO && pipefd[1] != STDERR_FILENO) ::close(pipefd[1]);
             int devnull = ::open("/dev/null", O_WRONLY);
             if (devnull >= 0) {
-                ::dup2(devnull, STDERR_FILENO);
-                if (devnull > STDERR_FILENO) ::close(devnull);
+                retryDup2(devnull, STDERR_FILENO);
+                if (devnull != STDOUT_FILENO && devnull != STDERR_FILENO) ::close(devnull);
             }
         } else if (logStr) {
             int fd = ::open(logStr, O_WRONLY | O_CREAT | O_APPEND, 0644);
-            if (fd >= 0) {
-                ::dup2(fd, STDOUT_FILENO);
-                ::dup2(fd, STDERR_FILENO);
-                if (fd > STDERR_FILENO) ::close(fd);
+            if (fd < 0) {
+                writeAllStderr(logErr.c_str());
+                _exit(126);
             }
+            retryDup2(fd, STDOUT_FILENO);
+            retryDup2(fd, STDERR_FILENO);
+            if (fd != STDOUT_FILENO && fd != STDERR_FILENO) ::close(fd);
         } else if (o.quiet) {
             int devnull = ::open("/dev/null", O_WRONLY);
             if (devnull >= 0) {
-                ::dup2(devnull, STDOUT_FILENO);
-                ::dup2(devnull, STDERR_FILENO);
-                if (devnull > STDERR_FILENO) ::close(devnull);
+                retryDup2(devnull, STDOUT_FILENO);
+                retryDup2(devnull, STDERR_FILENO);
+                if (devnull != STDOUT_FILENO && devnull != STDERR_FILENO) ::close(devnull);
             }
         }
 
@@ -227,9 +254,12 @@ ExecResult execute(const ExecOptions& o) {
     }
 
     int status = 0;
-    while (::waitpid(pid, &status, 0) < 0 && errno == EINTR) {
+    pid_t w = -1;
+    while ((w = ::waitpid(pid, &status, 0)) < 0 && errno == EINTR) {
     }
-    if (WIFEXITED(status)) {
+    if (w < 0) {
+        result.code = 124;
+    } else if (WIFEXITED(status)) {
         result.code = WEXITSTATUS(status);
     } else if (WIFSIGNALED(status)) {
         result.code = 128 + WTERMSIG(status);

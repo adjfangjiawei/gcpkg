@@ -50,6 +50,8 @@ function M.hydrate_spec(spec, fspec, fallbackName)
         if fspec.compiler_policy ~= nil then spec.compiler_policy = tostring(fspec.compiler_policy) end
         if fspec.scope ~= nil then spec.scope = tostring(fspec.scope) end
         if fspec.relocation_policy ~= nil then spec.relocation_policy = tostring(fspec.relocation_policy) end
+        if fspec.page_size_sensitive ~= nil then spec.page_size_sensitive = fspec.page_size_sensitive == true end
+        if type(fspec.aliases) == "table" then spec.aliases = util.deepcopy(fspec.aliases) end
         if type(fspec.stdlib_support) == "table" then spec.stdlib_support = util.deepcopy(fspec.stdlib_support) end
         if type(fspec.system_libs) == "table" then spec.system_libs = util.deepcopy(fspec.system_libs) end
         if type(fspec.channels) == "table" then spec.channels = util.deepcopy(fspec.channels) end
@@ -116,10 +118,19 @@ function M.from_yaml(value)
                     end
                 elseif type(def) == "table" then
                     for _, x in ipairs(def) do
-                        M.add_request(requests, port .. ":" .. x)
+                        local xs = tostring(x)
+                        if xs:sub(1, 1) == "-" then
+                            M.add_request(requests, "-" .. port .. ":" .. xs:sub(2))
+                        else
+                            M.add_request(requests, port .. ":" .. xs)
+                        end
                     end
                 elseif type(def) == "string" then
-                    M.add_request(requests, port .. ":" .. def)
+                    if def:sub(1, 1) == "-" then
+                        M.add_request(requests, "-" .. port .. ":" .. def:sub(2))
+                    else
+                        M.add_request(requests, port .. ":" .. def)
+                    end
                 end
             end
         end
@@ -171,20 +182,23 @@ function M.resolve(spec, port_name, requests)
             end
         end
     end
+    -- Apply in strict specificity order:
+    --   defaults -> global.enable -> global.disable -> localReq.enable -> localReq.disable
+    -- Global wildcard requests only apply when the port actually defines that
+    -- feature (so `-f shared` on an umbrella graph does not crash on header/tool deps).
     for _, f in ipairs(global.enable or {}) do
-        if not validDefs[f] then
-            error("unknown feature '" .. tostring(f) .. "' (global request)")
+        if validDefs[f] then
+            enabled[f] = true
         end
-        enabled[f] = true
+    end
+    for _, f in ipairs(global.disable or {}) do
+        enabled[f] = nil
     end
     for _, f in ipairs(localReq.enable or {}) do
         if not validDefs[f] then
             error("unknown feature '" .. port_name .. ":" .. tostring(f) .. "'")
         end
         enabled[f] = true
-    end
-    for _, f in ipairs(global.disable or {}) do
-        enabled[f] = nil
     end
     for _, f in ipairs(localReq.disable or {}) do
         enabled[f] = nil
@@ -223,8 +237,12 @@ function M.resolve(spec, port_name, requests)
         if type(def.env) == "table" then
             for k, v in pairs(def.env) do
                 if type(k) == "number" then
-                    local pair = util.split(tostring(v), "=")
-                    env[pair[1]] = pair[2] or ""
+                    local ek, ev = tostring(v):match("^([^=]+)=(.*)$")
+                    if ek then
+                        env[ek] = ev
+                    else
+                        env[tostring(v)] = ""
+                    end
                 else
                     env[k] = tostring(v)
                 end
@@ -249,8 +267,8 @@ function M.describe(spec, port_name)
     local lines = {}
     local defs = (spec or {}).features or spec or {}
     for _, name in ipairs(util.keys(defs)) do
-        if not M.META_KEYS[name] then
-            local def = defs[name] or {}
+        local def = defs[name]
+        if not M.META_KEYS[name] and type(def) == "table" then
             lines[#lines + 1] = string.format("  %-18s %-8s %s", name,
                 def.default and "[on]" or "[off]", def.description or "")
         end

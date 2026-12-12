@@ -163,8 +163,10 @@ function M.define(spec)
         local on = ctx.features and ctx.features.enabled or {}
         local channels = require("gcpkg.channels")
         local osCh = channels.selected_os_feature(on, ctx.ports)
-        local expSpec = type(spec.exports) == "function" and spec.exports(ctx) or (spec.exports or {})
-        local defaultLibs = type(expSpec.libs) == "table" and expSpec.libs or {}
+        local function defaultLibs()
+            local expSpec = type(spec.exports) == "function" and spec.exports(ctx) or (spec.exports or {})
+            return type(expSpec.libs) == "table" and expSpec.libs or {}
+        end
         if osCh then
             local res = channels.install_pkg(osCh, chMap, {
                 store = ctx.store, roots = ctx.ports, ctx = ctx,
@@ -174,10 +176,10 @@ function M.define(spec)
             return {
                 scope = "system",
                 system_effects = res.system_effects or { tostring(osCh) .. ":" .. tostring(res.package or ctx.name or "pkg") },
-                includes = { util.join(pfx, "include") },
-                libdirs = { util.join(pfx, "lib") },
-                libs = defaultLibs,
-                binaries = {},
+                includes = (type(res.includes) == "table" and #res.includes > 0) and res.includes or { util.join(pfx, "include") },
+                libdirs = (type(res.libdirs) == "table" and #res.libdirs > 0) and res.libdirs or { util.join(pfx, "lib") },
+                libs = (type(res.libs) == "table" and #res.libs > 0) and res.libs or defaultLibs(),
+                binaries = type(res.binaries) == "table" and res.binaries or {},
             }
         end
         local reg = channels.registry(ctx.ports)
@@ -192,7 +194,7 @@ function M.define(spec)
                     system_effects = { tostring(chName) .. ":" .. tostring(pkgName) },
                     includes = m.includes or {},
                     libdirs = m.libdirs or {},
-                    libs = (m.libs and #m.libs > 0) and m.libs or defaultLibs,
+                    libs = (m.libs and #m.libs > 0) and m.libs or defaultLibs(),
                     binaries = m.binaries or {},
                 }
             end
@@ -260,11 +262,10 @@ setmetatable(M, {
 function M.meta(spec)
     spec.kind = "meta"
     spec.build = spec.build or function(ctx)
-        local fs = require("gcpkg.fs")
         local bins = {}
         local members = {}
         for _, m in ipairs(ctx.all_dependencies or {}) do
-            bins = util.concat(bins, m.binaries or {})
+            for _, b in ipairs(m.binaries or {}) do bins[#bins + 1] = b end
             if m.name then
                 members[#members + 1] = tostring(m.name) .. "@" .. tostring(m.version or "0")
             end
@@ -339,9 +340,10 @@ function M.header(spec)
                 ctx.exec({ "cp", "-a", lp, doc }, { cwd = ctx.src, log = ctx.log })
             end
         end
+        local expSpec = type(spec.exports) == "function" and spec.exports(ctx) or (type(spec.exports) == "table" and spec.exports or {})
         local hdrDefines = util.uniq(util.concat(
             ctx.defines or {},
-            expand(ctx, (type(spec.exports) == "table" and spec.exports.defines) or nil)
+            expand(ctx, expSpec.defines)
         ))
         local probeIncludes = util.uniq(util.concat({ incdir }, ctx.includes or {}))
         if h.include and opt.skip_post_install ~= true then
@@ -354,7 +356,8 @@ function M.header(spec)
             lines[#lines + 1] = "#include <" .. tostring(h.include) .. ">"
             lines[#lines + 1] = "int main(void) { return 0; }"
             fs.write(probe, table.concat(lines, "\n") .. "\n")
-            local cc = require("gcpkg.build.cc")
+            local cc = (type(ctx.build_rule) == "function") and ctx.build_rule("cc")
+                       or require("gcpkg.build_rules").load("cc", { ctx = ctx, roots = ctx.ports, store = ctx.store })
             local stdOpt = ctx.option and ctx.option("cxx_standard", nil) or nil
             local stdStr = stdOpt ~= nil and tostring(stdOpt):gsub("%.0+$", "") or "17"
             local defaultFlags = cxx and { "-std=c++" .. stdStr } or { "-std=c11" }
@@ -376,7 +379,7 @@ function M.header(spec)
         local cleanVer = tostring(ver):match("(%d+%.%d+%.?%d*)") or "0.1.0"
         local depIncs = ctx.includes or {}
         local depLibdirs = ctx.libdirs or {}
-        local expLibs = (type(spec.exports) == "table" and type(spec.exports.libs) == "table") and spec.exports.libs or {}
+        local expLibs = type(expSpec.libs) == "table" and expSpec.libs or {}
         local depLibs = util.uniq(util.concat(ctx.libs or {}, expLibs))
         local pcCflags = { "-I${includedir}" }
         for _, di in ipairs(depIncs) do

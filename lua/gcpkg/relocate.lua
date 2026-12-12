@@ -210,6 +210,17 @@ function M.inspect(prefix, spec, exports, storeRoot)
         end
     end
 
+    for _, cfgDir in ipairs({ "share/pkgconfig", "share/cmake" }) do
+        for _, f in ipairs(walk_files(util.join(prefix, cfgDir), 3)) do
+            if f:match("%.pc$") or f:match("%.cmake$") then
+                local txt = fs.read(f)
+                if txt and (txt:find(prefix, 1, true) or (storeRoot and txt:find(storeRoot, 1, true))) then
+                    needsPrefixRewrite = true
+                end
+            end
+        end
+    end
+
     -- ONLY mark `needs_patchelf` when dynamic ELFs actually embed store paths
     -- in RPATH/RUNPATH (never for static binaries or `$ORIGIN`-only ELFs!).
     local needsPatchelf = (elfAudit.has_old_store_rpath == true)
@@ -389,20 +400,23 @@ local function relocate_one(st, key, old_store, new_store, patchelf, opts, repor
         -- 2. Surgically run patchelf ONLY when decision == "patchelf" (ABI proven compatible,
         --    and RPATH or PT_INTERP genuinely needs updating). NEVER touch static or $ORIGIN ELFs!
         if strat == "patchelf" then
-            local elfTargets = {}
+            local elfTargets, seenReal = {}, {}
+            local function pushElf(f)
+                local rp = (fs.realpath and fs.realpath(f)) or f
+                if not seenReal[rp] and is_elf(f) then
+                    seenReal[rp] = true
+                    elfTargets[#elfTargets + 1] = f
+                end
+            end
             for _, sub in ipairs({ "bin", "sbin" }) do
                 for _, f in ipairs(walk_files(util.join(diskPrefix, sub), 2)) do
-                    if is_elf(f) then elfTargets[#elfTargets + 1] = f end
+                    pushElf(f)
                 end
             end
             for _, sub in ipairs({ "lib", "lib64" }) do
-                local d = util.join(diskPrefix, sub)
-                if fs.isdir(d) then
-                    for _, name in ipairs(fs.listdir(d) or {}) do
-                        local f = util.join(d, name)
-                        if name:match("%.so") and fs.isfile(f) and is_elf(f) then
-                            elfTargets[#elfTargets + 1] = f
-                        end
+                for _, f in ipairs(walk_files(util.join(diskPrefix, sub), 2)) do
+                    if util.basename(f):match("%.so") then
+                        pushElf(f)
                     end
                 end
             end
@@ -414,26 +428,38 @@ local function relocate_one(st, key, old_store, new_store, patchelf, opts, repor
                 else
                     for _, ef in ipairs(elfTargets) do
                         local didPatch = false
-                        local ok, rpath = pcall(gcpkg.capture, { patchelf, "--print-rpath", ef }, {})
-                        if ok and rpath then
+                        local ok, rpath, rcR = pcall(gcpkg.capture, { patchelf, "--print-rpath", ef }, { toolchain = false })
+                        if ok and rcR == 0 and rpath then
                             rpath = rpath:gsub("%s+$", "")
                             if rpath ~= "" and rpath:find(old_store, 1, true) then
                                 local newRpath = select(1, replace_literal(rpath, old_store, new_store))
                                 if not opts.dry_run then
-                                    gcpkg.exec({ patchelf, "--set-rpath", newRpath, ef }, {})
+                                    local okSet = pcall(gcpkg.exec, { patchelf, "--set-rpath", newRpath, ef }, { toolchain = false })
+                                    if not okSet then
+                                        report.warnings[#report.warnings + 1] = key .. ": patchelf --set-rpath failed on " .. ef
+                                    else
+                                        didPatch = true
+                                    end
+                                else
+                                    didPatch = true
                                 end
-                                didPatch = true
                             end
                         end
                         if targetHost and targetHost.interp then
-                            local okI, curInterp = pcall(gcpkg.capture, { patchelf, "--print-interpreter", ef }, {})
-                            if okI and curInterp then
+                            local okI, curInterp, rcI = pcall(gcpkg.capture, { patchelf, "--print-interpreter", ef }, { toolchain = false })
+                            if okI and rcI == 0 and curInterp then
                                 curInterp = curInterp:gsub("%s+$", "")
                                 if curInterp ~= "" and curInterp ~= targetHost.interp then
                                     if not opts.dry_run then
-                                        gcpkg.exec({ patchelf, "--set-interpreter", targetHost.interp, ef }, {})
+                                        local okSet = pcall(gcpkg.exec, { patchelf, "--set-interpreter", targetHost.interp, ef }, { toolchain = false })
+                                        if not okSet then
+                                            report.warnings[#report.warnings + 1] = key .. ": patchelf --set-interpreter failed on " .. ef
+                                        else
+                                            didPatch = true
+                                        end
+                                    else
+                                        didPatch = true
                                     end
-                                    didPatch = true
                                 end
                             end
                         end
@@ -444,15 +470,28 @@ local function relocate_one(st, key, old_store, new_store, patchelf, opts, repor
         end
     end
 
-    -- 3. Update manifest fields to point at new_store
+    -- 3. Update manifest fields to point at new_store (preserve nil fields cleanly)
     m.prefix = newPrefix
-    m.src = select(1, replace_literal(m.src or "", old_store, new_store))
+    if type(m.src) == "string" and m.src ~= "" then
+        m.src = select(1, replace_literal(m.src, old_store, new_store))
+    end
     m.includes = rewrite_list(m.includes, old_store, new_store)
     m.libdirs = rewrite_list(m.libdirs, old_store, new_store)
     m.binaries = rewrite_list(m.binaries, old_store, new_store)
     m.link_flags = rewrite_list(m.link_flags, old_store, new_store)
-    m.compdb = select(1, replace_literal(m.compdb or "", old_store, new_store))
-    m.compdb_jsonl = select(1, replace_literal(m.compdb_jsonl or "", old_store, new_store))
+    if type(m.pkgconfig_dirs) == "table" then
+        m.pkgconfig_dirs = rewrite_list(m.pkgconfig_dirs, old_store, new_store)
+    end
+    if type(m.elf_audit) == "table" and type(m.elf_audit.rpaths) == "table" then
+        m.elf_audit.rpaths = rewrite_list(m.elf_audit.rpaths, old_store, new_store)
+        m.elf_audit.has_old_store_rpath = false
+    end
+    if type(m.compdb) == "string" and m.compdb ~= "" then
+        m.compdb = select(1, replace_literal(m.compdb, old_store, new_store))
+    end
+    if type(m.compdb_jsonl) == "string" and m.compdb_jsonl ~= "" then
+        m.compdb_jsonl = select(1, replace_literal(m.compdb_jsonl, old_store, new_store))
+    end
     if not opts.dry_run then
         storeMod.write_manifest(st, key, m)
     end
@@ -535,6 +574,7 @@ local function is_core_os_so(soname)
         or soname:match("^librt%.so") or soname:match("^libresolv%.so")
         or soname:match("^libgcc_s%.so") or soname:match("^libstdc%+%+%.so")
         or soname:match("^ld%-linux") or soname:match("^linux%-vdso")
+        or soname:match("^ld%-musl") or soname:match("^libc%.musl")
 end
 
 --- Bundle the gcpkg binary + Lua engine (+ non-glibc runtime .so libs + optional ports registry) into `stageDir`.
@@ -597,7 +637,7 @@ local function write_reinstall_plan(stageDir, targetPath, reinstallList)
     local script = {
         "#!/usr/bin/env bash",
         "set -euo pipefail",
-        'export GCPKG_STORE="${GCPKG_STORE:-' .. tostring(targetPath) .. '}"',
+        'export GCPKG_STORE="${GCPKG_STORE:-' .. tostring(targetPath):gsub('["$`\\]', "\\%0") .. '}"',
         'GCPKG_BIN="${GCPKG_BIN:-$GCPKG_STORE/bin/gcpkg}"',
         '[ -x "$GCPKG_BIN" ] || GCPKG_BIN="gcpkg"',
         "",
@@ -605,17 +645,20 @@ local function write_reinstall_plan(stageDir, targetPath, reinstallList)
     for _, r in ipairs(reinstallList) do
         local fstr = ""
         for _, f in ipairs(r.features or {}) do
-            fstr = fstr .. " --feature=" .. tostring(f)
+            fstr = fstr .. " --feature=" .. shquote(f)
         end
         lines[#lines + 1] = string.format("- %s (%s@%s) effects=[%s]",
             r.key, r.name, tostring(r.version or ""), table.concat(r.effects or {}, ", "))
-        script[#script + 1] = string.format('"$GCPKG_BIN" install %s@%s%s',
-            shquote(r.name), shquote(r.version or ""), fstr)
+        local targetSpec = (r.version and tostring(r.version) ~= "")
+            and (tostring(r.name) .. "@" .. tostring(r.version))
+            or tostring(r.name)
+        script[#script + 1] = string.format('"$GCPKG_BIN" install %s%s',
+            shquote(targetSpec), fstr)
     end
     fs.write(util.join(stageDir, "REINSTALL_SYSTEM_PORTS.txt"), table.concat(lines, "\n") .. "\n")
     local shPath = util.join(stageDir, "reinstall-system-ports.sh")
     fs.write(shPath, table.concat(script, "\n") .. "\n")
-    gcpkg.exec({ "chmod", "+x", shPath }, {})
+    fs.chmod(shPath, 493) -- 0755
 end
 
 --- Migrate/relocate packages across local paths or over SSH:
@@ -649,10 +692,12 @@ function M.migrate(src_spec, dst_spec, opts)
             for _, p in ipairs(sshParts) do sshPrefix[#sshPrefix + 1] = shquote(p) end
             local tools = require("gcpkg.tools")
             local tarBin = tools.resolve("tar", dstRoot)
-            local remoteCmd = "cd " .. shquote(src.path) .. " && tar -cf - pkg manifest compdb 2>/dev/null || tar -cf - pkg manifest"
-            local pipeline = table.concat(sshPrefix, " ") .. " " .. shquote(remoteCmd) ..
+            local remoteCmd = "cd " .. shquote(src.path) ..
+                              " && dirs=''; for d in pkg manifest compdb; do [ -d \"$d\" ] && dirs=\"$dirs $d\"; done;" ..
+                              " [ -n \"$dirs\" ] && tar -cf - $dirs"
+            local pipeline = "set -o pipefail; " .. table.concat(sshPrefix, " ") .. " " .. shquote(remoteCmd) ..
                              " | " .. shquote(tarBin) .. " -xf - -C " .. shquote(dstRoot)
-            gcpkg.exec({ "sh", "-c", pipeline }, {})
+            gcpkg.exec({ "bash", "-c", pipeline }, { env = tools.env(dstRoot), toolchain = false })
         end
         return M.relocate_store(dstStore, src.path, dstRoot, opts)
     end
@@ -685,89 +730,95 @@ function M.migrate(src_spec, dst_spec, opts)
     local report = {
         relocated = {},
         reinstall_required = {},
+        rebuild_required = {},
         warnings = {},
         bundled_gcpkg = (opts.with_gcpkg == true),
         target = dst.raw,
     }
     local patchelf = find_patchelf(srcStore)
-
-    if not opts.dry_run then
-        fs.mkdirs(stageStore.pkg)
-        fs.mkdirs(stageStore.manifest)
-        fs.mkdirs(stageStore.compdb)
-        if opts.with_src then fs.mkdirs(stageStore.src) end
+    -- When pushing to a remote SSH host without explicit `opts.target_host`,
+    -- do NOT compare/patch against the LOCAL host's ABI/PT_INTERP.
+    local relocOpts = opts
+    if dst.kind == "ssh" and not opts.target_host then
+        relocOpts = util.merge(opts, { check_host = false })
     end
 
-    for _, key in ipairs(keys) do
-        local m = storeMod.read_manifest(srcStore, key)
-        if m then
-            local scope = m.scope or "store"
-            local strat = m.relocation and m.relocation.strategy or (scope == "system" and "reinstall" or "copy")
-            if scope == "system" or strat == "reinstall" then
-                report.reinstall_required[#report.reinstall_required + 1] = {
-                    key = key,
-                    name = m.name,
-                    version = m.version,
-                    features = m.features or {},
-                    effects = m.system_effects or {},
-                }
-            else
-                if not opts.dry_run then
-                    local srcPkg = util.join(srcStore.pkg, key)
-                    if fs.isdir(srcPkg) then
-                        local dstPkg = util.join(stageStore.pkg, key)
-                        if fs.exists(dstPkg) then fs.rm(dstPkg) end
-                        gcpkg.exec({ "cp", "-af", srcPkg, dstPkg }, {})
-                    end
-                    local srcMan = storeMod.manifest_path(srcStore, key)
-                    if fs.isfile(srcMan) then
-                        fs.copy(srcMan, storeMod.manifest_path(stageStore, key))
-                    end
-                    local srcComp = storeMod.compdb_json(srcStore, key)
-                    if fs.isfile(srcComp) then
-                        fs.copy(srcComp, storeMod.compdb_json(stageStore, key))
-                    end
-                    if opts.with_src then
-                        local srcTree = util.join(srcStore.src, key)
-                        if fs.isdir(srcTree) then
-                            local dstTree = util.join(stageStore.src, key)
-                            if fs.exists(dstTree) then fs.rm(dstTree) end
-                            gcpkg.exec({ "cp", "-af", srcTree, dstTree }, {})
-                        end
-                    end
-                end
-                if opts.dry_run then
-                    report.relocated[#report.relocated + 1] = {
-                        key = key, strategy = strat, rewritten_files = 0, patched_elfs = 0,
+    local okRun, runErr = pcall(function()
+        if not opts.dry_run then
+            fs.mkdirs(stageStore.pkg)
+            fs.mkdirs(stageStore.manifest)
+            fs.mkdirs(stageStore.compdb)
+            if opts.with_src then fs.mkdirs(stageStore.src) end
+        end
+
+        for _, key in ipairs(keys) do
+            local m = storeMod.read_manifest(srcStore, key)
+            if m then
+                local scope = m.scope or "store"
+                local strat = m.relocation and m.relocation.strategy or (scope == "system" and "reinstall" or "copy")
+                if scope == "system" or strat == "reinstall" then
+                    report.reinstall_required[#report.reinstall_required + 1] = {
+                        key = key,
+                        name = m.name,
+                        version = m.version,
+                        features = m.features or {},
+                        effects = m.system_effects or {},
                     }
                 else
-                    relocate_one(stageStore, key, srcRoot, dst.path, patchelf, opts, report)
+                    if not opts.dry_run then
+                        local srcPkg = util.join(srcStore.pkg, key)
+                        if fs.isdir(srcPkg) then
+                            local dstPkg = util.join(stageStore.pkg, key)
+                            if fs.exists(dstPkg) then fs.rm(dstPkg) end
+                            gcpkg.exec({ "cp", "-af", srcPkg, dstPkg }, { toolchain = false })
+                        end
+                        local srcMan = storeMod.manifest_path(srcStore, key)
+                        if fs.isfile(srcMan) then
+                            fs.copy(srcMan, storeMod.manifest_path(stageStore, key))
+                        end
+                        local srcComp = storeMod.compdb_json(srcStore, key)
+                        if fs.isfile(srcComp) then
+                            fs.copy(srcComp, storeMod.compdb_json(stageStore, key))
+                        end
+                        if opts.with_src then
+                            local srcTree = util.join(srcStore.src, key)
+                            if fs.isdir(srcTree) then
+                                local dstTree = util.join(stageStore.src, key)
+                                if fs.exists(dstTree) then fs.rm(dstTree) end
+                                gcpkg.exec({ "cp", "-af", srcTree, dstTree }, { toolchain = false })
+                            end
+                        end
+                    end
+                    relocate_one(opts.dry_run and srcStore or stageStore, key, srcRoot, dst.path, patchelf, relocOpts, report)
                 end
             end
         end
-    end
 
-    if not opts.dry_run then
-        if opts.with_gcpkg then
-            bundle_gcpkg_runtime(stageDir, patchelf, opts)
-        end
-        write_reinstall_plan(stageDir, dst.path, report.reinstall_required)
+        if not opts.dry_run then
+            if opts.with_gcpkg then
+                bundle_gcpkg_runtime(stageDir, patchelf, opts)
+            end
+            write_reinstall_plan(stageDir, dst.path, report.reinstall_required)
 
-        if dst.kind == "ssh" then
-            local tools = require("gcpkg.tools")
-            local tarBin = tools.resolve("tar", srcRoot)
-            local sshParts = ssh_cmd_parts(dst, opts)
-            local sshPrefix = {}
-            for _, p in ipairs(sshParts) do sshPrefix[#sshPrefix + 1] = shquote(p) end
-            local remoteCmd = "mkdir -p " .. shquote(dst.path) .. " && tar -xf - -C " .. shquote(dst.path)
-            local pipeline = shquote(tarBin) .. " -cf - -C " .. shquote(stageDir) .. " . | " ..
-                             table.concat(sshPrefix, " ") .. " " .. shquote(remoteCmd)
-            gcpkg.exec({ "sh", "-c", pipeline }, { env = tools.env(srcRoot) })
+            if dst.kind == "ssh" then
+                local tools = require("gcpkg.tools")
+                local tarBin = tools.resolve("tar", srcRoot)
+                local sshParts = ssh_cmd_parts(dst, opts)
+                local sshPrefix = {}
+                for _, p in ipairs(sshParts) do sshPrefix[#sshPrefix + 1] = shquote(p) end
+                local remoteCmd = "mkdir -p " .. shquote(dst.path) .. " && tar -xf - -C " .. shquote(dst.path)
+                local pipeline = "set -o pipefail; " .. shquote(tarBin) .. " -cf - -C " .. shquote(stageDir) .. " . | " ..
+                                 table.concat(sshPrefix, " ") .. " " .. shquote(remoteCmd)
+                gcpkg.exec({ "bash", "-c", pipeline }, { env = tools.env(srcRoot), toolchain = false })
+            end
         end
-    end
+    end)
 
     if cleanupStage and fs.isdir(stageDir) then
         fs.rm(stageDir)
+    end
+    if not okRun then
+        error(runErr, 0)
     end
 
     return report

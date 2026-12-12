@@ -49,10 +49,18 @@ std::vector<std::string> splitFlags(const std::string& text) {
     std::vector<std::string> out;
     std::string current;
     char quote = 0;
-    for (char ch : text) {
+    for (std::size_t i = 0; i < text.size(); ++i) {
+        char ch = text[i];
         if (quote) {
-            if (ch == quote) quote = 0;
-            else current.push_back(ch);
+            if (quote == '"' && ch == '\\' && i + 1 < text.size()) {
+                current.push_back(text[++i]);
+            } else if (ch == quote) {
+                quote = 0;
+            } else {
+                current.push_back(ch);
+            }
+        } else if (ch == '\\' && i + 1 < text.size()) {
+            current.push_back(text[++i]);
         } else if (ch == '\'' || ch == '"') {
             quote = ch;
         } else if (std::isspace(static_cast<unsigned char>(ch))) {
@@ -70,7 +78,9 @@ std::vector<std::string> splitFlags(const std::string& text) {
 
 bool isTwoTokenFlag(const std::string& flag) {
     return flag == "-target" || flag == "--target" || flag == "-isysroot" ||
-           flag == "--sysroot" || flag == "-B" || flag == "-gcc-toolchain";
+           flag == "--sysroot" || flag == "-B" || flag == "-gcc-toolchain" ||
+           flag == "-isystem" || flag == "-iquote" || flag == "-iframework" ||
+           flag == "-x";
 }
 
 bool hasFlagPair(const std::vector<std::string>& userArgs, const std::string& k,
@@ -89,7 +99,7 @@ bool hasFlagSingle(const std::vector<std::string>& userArgs, const std::string& 
 }
 
 bool isCxxName(const std::string& base) {
-    for (const char* needle : {"c++", "cxx", "g++", "clang++", "clang-cl", "cpp"}) {
+    for (const char* needle : {"c++", "cxx", "g++", "clang++", "clang-cl"}) {
         if (base.find(needle) != std::string::npos) {
             return true;
         }
@@ -102,7 +112,7 @@ bool isCxxName(const std::string& base) {
 int main(int argc, char** argv) {
     const char* modeEnv = std::getenv("GCPKG_INTERCEPT_MODE");
     std::string base = (argc > 0 && argv[0]) ? argv[0] : "cc";
-    std::size_t slash = base.find_last_of('/');
+    std::size_t slash = base.find_last_of("/\\");
     if (slash != std::string::npos) {
         base = base.substr(slash + 1);
     }
@@ -113,6 +123,11 @@ int main(int argc, char** argv) {
         real = cxx ? "clang++" : "clang";
     }
 
+    std::vector<std::string> realCmd = splitFlags(real);
+    if (realCmd.empty()) {
+        realCmd.emplace_back(cxx ? "clang++" : "clang");
+    }
+
     std::vector<std::string> userArgs;
     userArgs.reserve(argc > 1 ? static_cast<std::size_t>(argc - 1) : 0);
     for (int i = 1; i < argc; ++i) {
@@ -120,8 +135,10 @@ int main(int argc, char** argv) {
     }
 
     std::vector<std::string> args;
-    args.reserve(userArgs.size() + 16);
-    args.emplace_back(real);
+    args.reserve(realCmd.size() + userArgs.size() + 16);
+    for (auto& tok : realCmd) {
+        args.push_back(std::move(tok));
+    }
 
     // Cross/ABI flags travel in a dedicated variable so CMake/Meson/Makefile CFLAGS
     // cannot make us lose --target/--sysroot. Build in O(N) and treat 2-token flags
@@ -185,7 +202,7 @@ int main(int argc, char** argv) {
         av.push_back(const_cast<char*>(a.c_str()));
     }
     av.push_back(nullptr);
-    ::execvp(real, av.data());
-    std::fprintf(stderr, "gcpkg-intercept: cannot exec '%s': %s\n", real, std::strerror(errno));
+    ::execvp(args[0].c_str(), av.data());
+    std::fprintf(stderr, "gcpkg-intercept: cannot exec '%s': %s\n", args[0].c_str(), std::strerror(errno));
     return 127;
 }

@@ -43,25 +43,39 @@ local function config_home()
     return util.join(home_dir(), ".config", "gcpkg")
 end
 
--- The persistent config now lives INSIDE the store.  A legacy config in
--- ~/.config/gcpkg is still READ (for backwards compatibility) but never
--- written, so gcpkg never creates files outside the store boundary.
+-- Persistent config lives INSIDE the store (or `<program_root>/.gcpkg/config.yaml`
+-- for bootstrap settings like `store:` that must be readable before a store is
+-- configured). A legacy `~/.config/gcpkg/config.yaml` is still READ for fallback
+-- but never written.
+function M.bootstrap_path()
+    local explicit = getenv("GCPKG_CONFIG")
+    if explicit ~= "" then return util.abs(explicit) end
+    local pr = paths.program_root()
+    if pr then return util.join(pr, ".gcpkg", "config.yaml") end
+    return nil
+end
+
 function M.path()
     local explicit = getenv("GCPKG_CONFIG")
     if explicit ~= "" then return util.abs(explicit) end
     local ok, state = pcall(paths.state_root)
     if ok and state then return util.join(state, "config.yaml") end
-    local pr = paths.program_root()
-    if pr then return util.join(pr, ".gcpkg", "config.yaml") end
-    return "(gcpkg store not configured)"
+    return M.bootstrap_path()
+end
+
+local function read_with_source()
+    local p = M.path()
+    if p and fs.isfile(p) then return yaml.parse_file(p) or {}, p end
+    local bp = M.bootstrap_path()
+    if bp and bp ~= p and fs.isfile(bp) then return yaml.parse_file(bp) or {}, bp end
+    local legacy = util.join(config_home(), "config.yaml")
+    if fs.isfile(legacy) then return yaml.parse_file(legacy) or {}, legacy end
+    return {}, nil
 end
 
 function M.read()
-    local p = M.path()
-    if p and fs.isfile(p) then return yaml.parse_file(p) or {} end
-    local legacy = util.join(config_home(), "config.yaml")
-    if fs.isfile(legacy) then return yaml.parse_file(legacy) or {} end
-    return {}
+    local doc = read_with_source()
+    return doc
 end
 
 -- compiler:/toolchain: blocks are the canonical user/project toolchain config;
@@ -89,16 +103,26 @@ function M.read_toolchain()
 end
 
 function M.store()
-    local value = M.read().store
-    if type(value) == "string" and value ~= "" then
-        return value
+    local bp = M.bootstrap_path()
+    if bp and fs.isfile(bp) then
+        local doc = yaml.parse_file(bp) or {}
+        if type(doc.store) == "string" and doc.store ~= "" then
+            return doc.store, bp
+        end
     end
-    return nil
+    local doc, src = read_with_source()
+    local value = doc.store
+    if type(value) == "string" and value ~= "" then
+        return value, src
+    end
+    return nil, nil
 end
 
 local function expand(path)
     path = tostring(path or "")
-    if path:sub(1, 2) == "~/" then
+    if path == "~" then
+        path = home_dir()
+    elseif path:sub(1, 2) == "~/" then
         path = util.join(home_dir(), path:sub(3))
     end
     return util.abs(path)
@@ -119,37 +143,42 @@ function M.set_store(path)
     if path == nil or path == "" then
         error("store set needs a directory")
     end
-    assert(M.path(), "gcpkg: store boundary not configured")
+    local target = M.bootstrap_path() or M.path()
+    assert(target, "gcpkg: store boundary not configured")
     local absolute = expand(path)
-    local lines = without_store(fs.lines(M.path()))
+    local lines = without_store(fs.lines(target))
     lines[#lines + 1] = "store: " .. json.encode(absolute)
-    fs.write(M.path(), table.concat(lines, "\n") .. "\n")
+    fs.write(target, table.concat(lines, "\n") .. "\n")
     return absolute
 end
 
 function M.unset_store()
-    assert(M.path(), "gcpkg: store boundary not configured")
-    local lines = without_store(fs.lines(M.path()))
-    fs.write(M.path(), table.concat(lines, "\n") .. "\n")
+    local target = M.bootstrap_path() or M.path()
+    assert(target, "gcpkg: store boundary not configured")
+    local lines = without_store(fs.lines(target))
+    fs.write(target, table.concat(lines, "\n") .. "\n")
 end
 
 local function without_toolchain_block(lines)
     local out, skipping = {}, false
     for _, line in ipairs(lines or {}) do
-        -- Anchor at column 0 so nested `triplets.<name>.compiler:` blocks survive.
-        if line:match("^compiler%s*:") or line:match("^toolchain%s*:") then
-            skipping = true
-        elseif skipping then
+        if skipping then
             if line:match("^%s*$") or line:match("^%s+") then
                 -- drop the old block's indented keys / blank lines
             else
                 skipping = false
-                out[#out + 1] = line
+                -- Re-evaluate this unindented line below (might be another block or flat key).
             end
-        else
-            local top = line:match("^([%w_]+)%s*:")
-            if not (top and contains(TOOLCHAIN_KEYS, top)) then
-                out[#out + 1] = line
+        end
+        if not skipping then
+            -- Anchor at column 0 so nested `triplets.<name>.compiler:` blocks survive.
+            if line:match("^compiler%s*:") or line:match("^toolchain%s*:") then
+                skipping = true
+            else
+                local top = line:match("^([%w_]+)%s*:")
+                if not (top and util.contains(TOOLCHAIN_KEYS, top)) then
+                    out[#out + 1] = line
+                end
             end
         end
     end
@@ -254,9 +283,9 @@ function M.resolve(explicit)
     if legacyHome ~= "" then
         return util.abs(legacyHome), "GCPKG_HOME"
     end
-    local configured = M.store()
+    local configured, cfgSrc = M.store()
     if configured then
-        return util.abs(configured), M.path()
+        return util.abs(configured), cfgSrc or M.path() or "config.yaml"
     end
     -- R20: the implicit default store must NOT live in $HOME.  Keep it inside
     -- the gcpkg program directory, one of the two writable roots.

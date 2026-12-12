@@ -2,13 +2,16 @@
 
 #include <algorithm>
 #include <cctype>
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <mutex>
 #include <string>
+#include <thread>
 #include <vector>
 
 #if defined(__unix__) || defined(__APPLE__)
@@ -90,6 +93,46 @@ std::string toLowerAscii(std::string s) {
     return s;
 }
 
+bool isPathWithinLexicalRoot(const fs::path& rootNorm, const fs::path& candidate) {
+    fs::path candNorm = candidate.lexically_normal();
+    auto rit = rootNorm.begin();
+    auto cit = candNorm.begin();
+    for (; rit != rootNorm.end(); ++rit, ++cit) {
+        if (cit == candNorm.end() || *rit != *cit) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool hasSymlinkParentUnder(const fs::path& destRoot, const fs::path& relPath) {
+    std::error_code ec;
+    fs::path cur = destRoot;
+    fs::path parentRel = relPath.parent_path();
+    for (const auto& part : parentRel) {
+        if (part.empty() || part == ".") continue;
+        cur /= part;
+        ec.clear();
+        if (fs::is_symlink(cur, ec) && !ec) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool isSymlinkTargetSafe(const fs::path& destRootNorm, const fs::path& linkPath,
+                         const std::string& rawTarget) {
+    if (rawTarget.empty()) return false;
+    // Reject absolute symlink targets (POSIX '/' or Windows drive/backslash).
+    if (rawTarget[0] == '/' || rawTarget[0] == '\\') return false;
+    if (rawTarget.size() >= 2 && std::isalpha(static_cast<unsigned char>(rawTarget[0])) &&
+        rawTarget[1] == ':') {
+        return false;
+    }
+    fs::path resolved = (linkPath.parent_path() / fs::path(rawTarget)).lexically_normal();
+    return isPathWithinLexicalRoot(destRootNorm, resolved);
+}
+
 #ifdef GCPKG_HAVE_LIBCURL
 std::once_flag g_curlInitOnce;
 
@@ -164,7 +207,13 @@ bool sha256File(const std::string& path, std::string& outHex, std::string& outEr
     while ((n = std::fread(buf, 1, sizeof(buf), fp)) > 0) {
         EVP_DigestUpdate(ctx, buf, n);
     }
+    bool readErr = std::ferror(fp) != 0;
     std::fclose(fp);
+    if (readErr) {
+        EVP_MD_CTX_free(ctx);
+        outErr = "read error during sha256: " + path;
+        return false;
+    }
 
     unsigned char digest[EVP_MAX_MD_SIZE];
     unsigned int dlen = 0;
@@ -200,10 +249,11 @@ DownloadResult downloadFile(const std::string& url, const std::string& dest,
     if (destPath.has_parent_path()) {
         fs::create_directories(destPath.parent_path(), ec);
     }
-    fs::path partPath = destPath;
-    partPath += ".part";
+    const std::size_t tidHash = std::hash<std::thread::id>{}(std::this_thread::get_id());
 
     for (int attempt = 1; attempt <= retries; ++attempt) {
+        fs::path partPath = destPath;
+        partPath += ".part." + std::to_string(tidHash) + "." + std::to_string(attempt);
         fs::remove(partPath, ec);
         std::FILE* fp = std::fopen(partPath.c_str(), "wb");
         if (!fp) {
@@ -213,6 +263,7 @@ DownloadResult downloadFile(const std::string& url, const std::string& dest,
         CURL* curl = curl_easy_init();
         if (!curl) {
             std::fclose(fp);
+            fs::remove(partPath, ec);
             res.error = "curl_easy_init failed";
             return res;
         }
@@ -236,21 +287,35 @@ DownloadResult downloadFile(const std::string& url, const std::string& dest,
         long httpCode = 0;
         curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &httpCode);
         curl_easy_cleanup(curl);
-        std::fclose(fp);
+        bool flushOk = (std::fclose(fp) == 0);
 
         res.httpCode = httpCode;
+        if (ccode == CURLE_OK && !flushOk) {
+            res.error = "disk flush failed for: " + partPath.string();
+            fs::remove(partPath, ec);
+            if (attempt < retries) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(std::min(2000, 200 * attempt)));
+            }
+            continue;
+        }
         if (ccode == CURLE_OK) {
             if (!opts.expectedSha256.empty()) {
                 std::string actual, hashErr;
                 if (!sha256File(partPath.string(), actual, hashErr)) {
                     res.error = hashErr;
                     fs::remove(partPath, ec);
+                    if (attempt < retries) {
+                        std::this_thread::sleep_for(std::chrono::milliseconds(std::min(2000, 200 * attempt)));
+                    }
                     continue;
                 }
                 res.sha256 = actual;
                 if (toLowerAscii(actual) != toLowerAscii(opts.expectedSha256)) {
                     res.error = "sha256 mismatch: expected " + opts.expectedSha256 + ", got " + actual;
                     fs::remove(partPath, ec);
+                    if (attempt < retries) {
+                        std::this_thread::sleep_for(std::chrono::milliseconds(std::min(2000, 200 * attempt)));
+                    }
                     continue;
                 }
             }
@@ -266,6 +331,13 @@ DownloadResult downloadFile(const std::string& url, const std::string& dest,
         }
         res.error = std::string(curl_easy_strerror(ccode)) + " (HTTP " + std::to_string(httpCode) + ")";
         fs::remove(partPath, ec);
+        // Do not retry non-transient 4xx responses (except 408 Request Timeout & 429 Too Many Requests).
+        if (httpCode >= 400 && httpCode < 500 && httpCode != 408 && httpCode != 429) {
+            break;
+        }
+        if (attempt < retries) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(std::min(2000, 200 * attempt)));
+        }
     }
     res.ok = false;
     return res;
@@ -340,6 +412,7 @@ int l_builtin_extract(lua_State* L) {
     std::error_code ec;
     fs::create_directories(destDir, ec);
     fs::path destRoot(destDir);
+    fs::path destRootNorm = destRoot.lexically_normal();
 
     struct archive_entry* entry = nullptr;
     lua_Integer count = 0;
@@ -365,19 +438,66 @@ int l_builtin_extract(lua_State* L) {
             continue;
         }
 
-        fs::path target = destRoot / fs::path(rel);
+        fs::path relPath(rel);
+        fs::path target = destRoot / relPath;
+        if (!isPathWithinLexicalRoot(destRootNorm, target) ||
+            hasSymlinkParentUnder(destRoot, relPath)) {
+            std::string err = "unsafe archive path blocked: " + rawStr;
+            archive_read_close(a);
+            archive_read_free(a);
+            lua_pushboolean(L, 0);
+            lua_pushstring(L, err.c_str());
+            return 2;
+        }
+
+        const char* hardTarget = archive_entry_hardlink(entry);
+        if (hardTarget && *hardTarget) {
+            std::string hardRel = stripLeadingComponents(hardTarget, strip);
+            if (hardRel.empty()) {
+                archive_read_data_skip(a);
+                continue;
+            }
+            fs::path hardSrc = destRoot / fs::path(hardRel);
+            if (!isPathWithinLexicalRoot(destRootNorm, hardSrc) ||
+                hasSymlinkParentUnder(destRoot, fs::path(hardRel))) {
+                std::string err = "unsafe archive hardlink blocked: " + std::string(hardTarget);
+                archive_read_close(a);
+                archive_read_free(a);
+                lua_pushboolean(L, 0);
+                lua_pushstring(L, err.c_str());
+                return 2;
+            }
+            fs::create_directories(target.parent_path(), ec);
+            fs::remove(target, ec);
+            ec.clear();
+            fs::create_hard_link(hardSrc, target, ec);
+            if (ec) {
+                ec.clear();
+                fs::copy_file(hardSrc, target, fs::copy_options::overwrite_existing, ec);
+            }
+            ++count;
+            continue;
+        }
+
         auto ftype = archive_entry_filetype(entry);
 
         if (ftype == AE_IFDIR) {
             fs::create_directories(target, ec);
             ++count;
         } else if (ftype == AE_IFLNK) {
+            const char* linkTarget = archive_entry_symlink(entry);
+            if (!linkTarget || !isSymlinkTargetSafe(destRootNorm, target, linkTarget)) {
+                std::string err = "unsafe archive symlink blocked: " + rawStr + " -> " +
+                                  (linkTarget ? std::string(linkTarget) : "");
+                archive_read_close(a);
+                archive_read_free(a);
+                lua_pushboolean(L, 0);
+                lua_pushstring(L, err.c_str());
+                return 2;
+            }
             fs::create_directories(target.parent_path(), ec);
             fs::remove(target, ec);
-            const char* linkTarget = archive_entry_symlink(entry);
-            if (linkTarget) {
-                fs::create_symlink(linkTarget, target, ec);
-            }
+            fs::create_symlink(linkTarget, target, ec);
             ++count;
         } else if (ftype == AE_IFREG) {
             fs::create_directories(target.parent_path(), ec);
@@ -418,7 +538,13 @@ int l_builtin_extract(lua_State* L) {
                     return 2;
                 }
             }
-            std::fclose(fp);
+            if (std::fclose(fp) != 0) {
+                archive_read_close(a);
+                archive_read_free(a);
+                lua_pushboolean(L, 0);
+                lua_pushstring(L, ("flush failed: " + target.string()).c_str());
+                return 2;
+            }
 #if defined(__unix__) || defined(__APPLE__)
             auto perm = archive_entry_perm(entry);
             if ((perm & 0111) != 0) {

@@ -588,7 +588,8 @@ function M.compiler(kind)
     if M.is_cross() and M.family(value) == "gcc" then
         local prefix = M.cross_prefix()
         if prefix then
-            local name = basename(value):gsub("^.*%-", "")
+            local b = basename(value):lower():gsub("%.exe$", "")
+            local name = (b:find("g++", 1, true) or b:find("c++", 1, true)) and "g++" or "gcc"
             local crossName = prefix .. name
             if path_has_program(crossName) then
                 value = crossName
@@ -1066,15 +1067,16 @@ function M.describe()
     log.info("  llvm roots          : " ..
              (#shown > 0 and table.concat(shown, ", ") or "(none)"))
     if M.is_cross() then
-        local ok, args = pcall(M.cmake_args)
-        if ok and args[1] then
-            log.info("  cmake toolchain     : " ..
-                     (args[1]:match("^%-DCMAKE_TOOLCHAIN_FILE=(.*)$") or args[1]))
-        end
-        local ok2, margs = pcall(M.meson_args)
-        if ok2 and margs[1] then
-            log.info("  meson cross file    : " ..
-                     (margs[1]:match("^%-%-cross%-file=(.*)$") or margs[1]))
+        local okBr, br = pcall(require, "gcpkg.build_rules")
+        if okBr and br and br.ordered_plugins then
+            for _, p in ipairs(br.ordered_plugins() or {}) do
+                if type(p.spec) == "table" and type(p.spec.cross_describe) == "function" then
+                    local okD, desc = pcall(p.spec.cross_describe, M)
+                    if okD and type(desc) == "string" and desc ~= "" then
+                        log.info(string.format("  %-19s : %s", p.name .. " cross", desc))
+                    end
+                end
+            end
         end
     end
     M.described = true

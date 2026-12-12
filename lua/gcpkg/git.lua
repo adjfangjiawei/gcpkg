@@ -9,13 +9,19 @@
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local proxy = require("gcpkg.proxy")
+local exec = require("gcpkg.exec")
 local M = {}
 
 local function env()
-    return util.merge(proxy.env(), {
+    local e = util.merge(proxy.env(), {
         GIT_TERMINAL_PROMPT = "0",
-        GIT_ASKPASS = "/bin/true",
     })
+    if fs.isfile("/bin/true") then
+        e.GIT_ASKPASS = "/bin/true"
+    elseif fs.isfile("/usr/bin/true") then
+        e.GIT_ASKPASS = "/usr/bin/true"
+    end
+    return e
 end
 
 local function argv(args)
@@ -23,22 +29,22 @@ local function argv(args)
 end
 
 function M.available()
-    return gcpkg.have("git")
+    return exec.have("git")
 end
 
 function M.capture(repo, args, opts)
     opts = opts or {}
-    local out, code = gcpkg.capture(argv(args), {
-        cwd = repo, env = util.merge(env(), opts.env or {}),
+    local out, code = exec.capture(argv(args), {
+        cwd = repo, env = util.merge(env(), opts.env or {}), toolchain = false,
     })
     return (out or ""):gsub("%s+$", ""), code or 1
 end
 
 function M.run(repo, args, opts)
     opts = opts or {}
-    return gcpkg.exec(argv(args), {
+    return exec.run(argv(args), {
         cwd = repo, env = util.merge(env(), opts.env or {}),
-        log = opts.log, quiet = opts.quiet, check = opts.check,
+        log = opts.log, quiet = opts.quiet, check = opts.check, toolchain = false,
     })
 end
 
@@ -65,11 +71,17 @@ function M.clone(url, dest, opts)
     end
     fs.mkdirs(util.dirname(dest))
     local source = tostring(url)
-    if opts.base and not source:match("^%a[%w+%.%-]*://") and not util.isabs(source) then
+    if source:sub(1, 1) == "-" then
+        error("git.clone: invalid repository URL starting with '-': " .. source)
+    end
+    local isRemoteUrl = source:match("^%a[%w+%.%-]*://") ~= nil
+                        or source:match("^[^/]+@[^/:]+:") ~= nil
+    if opts.base and not isRemoteUrl and not util.isabs(source) then
         source = util.abs(source, opts.base)
     end
     local cmd = { "clone" }
     if opts.quiet then cmd[#cmd + 1] = "--quiet" end
+    cmd[#cmd + 1] = "--"
     cmd[#cmd + 1] = source
     cmd[#cmd + 1] = dest
     return M.run(util.dirname(dest), cmd, opts)
@@ -84,11 +96,11 @@ function M.fetch(repo, opts)
     -- already brought the remote refs up to date.
     if opts.ref and opts.ref ~= "" then
         M.run(repo, { "fetch", "origin", opts.ref },
-              { check = false, log = opts.log, quiet = opts.quiet })
+              { check = false, log = opts.log, quiet = opts.quiet, env = opts.env })
     end
     if opts.sha and opts.sha ~= "" then
         M.run(repo, { "fetch", "origin", opts.sha },
-              { check = false, log = opts.log, quiet = opts.quiet })
+              { check = false, log = opts.log, quiet = opts.quiet, env = opts.env })
     end
     return code
 end
@@ -132,10 +144,14 @@ function M.checkout(repo, rev, opts)
         error("repository has local tracked changes: " .. repo ..
               " (commit them, or pass --force to discard)")
     end
+    local revStr = tostring(rev or "")
+    if revStr == "" or revStr:sub(1, 1) == "-" then
+        error("git.checkout: invalid revision: " .. revStr)
+    end
     local cmd = { "checkout" }
     if opts.force then cmd[#cmd + 1] = "--force" end
     cmd[#cmd + 1] = "--detach"
-    cmd[#cmd + 1] = tostring(rev)
+    cmd[#cmd + 1] = revStr
     return M.run(repo, cmd, opts)
 end
 
@@ -205,8 +221,12 @@ end
 function M.submodule_add(repo, url, path, opts)
     opts = opts or {}
     path = tostring(path or "")
-    if path == "" or util.isabs(path) or path:match("^%.%./") then
+    local normPath = util.join(path)
+    if path == "" or util.isabs(path) or normPath == "" or normPath == "." or normPath == ".." or normPath:match("^%.%./") then
         error("submodule path must be relative and inside the repository: " .. path)
+    end
+    if tostring(url or ""):sub(1, 1) == "-" then
+        error("submodule_add: invalid repository URL starting with '-': " .. tostring(url))
     end
     fs.mkdirs(repo)
     local cmd = { "submodule", "add" }
@@ -214,16 +234,17 @@ function M.submodule_add(repo, url, path, opts)
         cmd[#cmd + 1] = "--branch"
         cmd[#cmd + 1] = opts.ref
     end
+    cmd[#cmd + 1] = "--"
     cmd[#cmd + 1] = url
     cmd[#cmd + 1] = path
     M.run(repo, cmd, opts)
     local child = util.join(repo, path)
     if opts.sha and opts.sha ~= "" then
         M.run(child, { "checkout", "--detach", opts.sha }, opts)
-        M.run(repo, { "add", ".gitmodules", path }, opts)
+        M.run(repo, { "add", "--", ".gitmodules", path }, opts)
     end
     if opts.commit then
-        M.run(repo, { "add", ".gitmodules", path }, opts)
+        M.run(repo, { "add", "--", ".gitmodules", path }, opts)
         M.commit_paths(repo, { ".gitmodules", path },
                        opts.message or ("gcpkg: add submodule " .. path), opts)
     end
@@ -235,20 +256,22 @@ function M.commit_paths(repo, paths, message, opts)
     local cmd = {
         "-c", "user.name=gcpkg", "-c", "user.email=gcpkg@localhost",
         "commit", "-m", message or "gcpkg: update managed workspace",
+        "--",
     }
     for _, p in ipairs(paths) do cmd[#cmd + 1] = p end
-    -- `git -c ... commit <paths>` commits the current content of those paths.
+    -- `git -c ... commit -- <paths>` commits the current content of those paths.
     return M.run(repo, cmd, opts)
 end
 
 function M.status(repo)
+    local isRepo = M.is_repo(repo)
     local info = {
-        path = repo, repo = M.is_repo(repo),
-        head = M.is_repo(repo) and M.head(repo) or "untracked",
-        branch = M.is_repo(repo) and M.branch(repo) or "-",
-        dirty = M.is_repo(repo) and M.dirty(repo) or false,
-        remote = M.is_repo(repo) and M.remote(repo) or nil,
-        submodules = M.is_repo(repo) and M.submodule_pins(repo) or {},
+        path = repo, repo = isRepo,
+        head = isRepo and M.head(repo) or "untracked",
+        branch = isRepo and M.branch(repo) or "-",
+        dirty = isRepo and M.dirty(repo) or false,
+        remote = isRepo and M.remote(repo) or nil,
+        submodules = isRepo and M.submodule_pins(repo) or {},
     }
     return info
 end

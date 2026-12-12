@@ -65,9 +65,9 @@ end
 
 local function chmod(paths)
     if not paths or #paths == 0 then return end
-    local cmd = { "chmod", "+x" }
-    for _, p in ipairs(util.uniq(paths)) do cmd[#cmd + 1] = p end
-    gcpkg.exec(cmd, { quiet = true, check = false })
+    for _, p in ipairs(util.uniq(paths)) do
+        fs.chmod(p, 493) -- 0755
+    end
 end
 
 local function systems(v)
@@ -187,12 +187,19 @@ local function discoverPlugins(roots)
 end
 
 local function linkPkgConfig(files, f)
+    -- Clean stale .pc symlinks from removed dependencies and keep first-dir-wins precedence.
+    fs.rm(files.pkgconfig)
     fs.mkdirs(files.pkgconfig)
     for _, dir in ipairs(f.pkgconfig_dirs) do
         if fs.isdir(dir) then
-            for _, name in ipairs(fs.listdir(dir) or {}) do
+            local entries = fs.listdir(dir) or {}
+            table.sort(entries)
+            for _, name in ipairs(entries) do
                 if util.endswith(name, ".pc") then
-                    fs.symlink(util.join(dir, name), util.join(files.pkgconfig, name))
+                    local dst = util.join(files.pkgconfig, name)
+                    if not fs.exists(dst) then
+                        fs.symlink(util.join(dir, name), dst)
+                    end
                 end
             end
         end
@@ -330,19 +337,25 @@ local function writeBaseEnvScript(path, f, files, env, pluginEnvLines)
     out[#out + 1] = "export CXXFLAGS=\"${CXXFLAGS:-} ${GCPKG_CXXFLAGS} ${GCPKG_COMPILER_FLAGS}\""
     out[#out + 1] = "export LDFLAGS=\"${LDFLAGS:-} ${GCPKG_LDFLAGS} ${GCPKG_COMPILER_FLAGS}\""
     out[#out + 1] = "export LDLIBS=\"${LDLIBS:-} ${GCPKG_LDLIBS}\""
-    out[#out + 1] = "export CPATH=" .. shquote(colon(f.includes)) .. "${CPATH:+:$CPATH}"
-    out[#out + 1] = "export C_INCLUDE_PATH=" .. shquote(colon(f.includes)) .. "${C_INCLUDE_PATH:+:$C_INCLUDE_PATH}"
-    out[#out + 1] = "export CPLUS_INCLUDE_PATH=" .. shquote(colon(f.includes)) .. "${CPLUS_INCLUDE_PATH:+:$CPLUS_INCLUDE_PATH}"
-    out[#out + 1] = "export LIBRARY_PATH=" .. shquote(colon(f.libdirs)) .. "${LIBRARY_PATH:+:$LIBRARY_PATH}"
-    out[#out + 1] = "export LD_LIBRARY_PATH=" .. shquote(colon(f.libdirs)) .. "${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-    out[#out + 1] = "export PKG_CONFIG_PATH=" .. shquote(colon(f.pkgconfig_dirs)) .. "${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+    local function exportPathVar(varName, val)
+        if val ~= "" then
+            out[#out + 1] = "export " .. varName .. "=" .. shquote(val) .. "${" .. varName .. ":+:$" .. varName .. "}"
+        end
+    end
+    local incPath = colon(f.includes)
+    local libPath = colon(f.libdirs)
+    local pcPath = colon(f.pkgconfig_dirs)
+    local aclPath = colon(util.map(f.prefixes, function(p) return util.join(p, "share", "aclocal") end))
+    exportPathVar("CPATH", incPath)
+    exportPathVar("C_INCLUDE_PATH", incPath)
+    exportPathVar("CPLUS_INCLUDE_PATH", incPath)
+    exportPathVar("LIBRARY_PATH", libPath)
+    exportPathVar("LD_LIBRARY_PATH", libPath)
+    exportPathVar("PKG_CONFIG_PATH", pcPath)
     out[#out + 1] = "export PKG_CONFIG_ALLOW_SYSTEM_CFLAGS=1"
     out[#out + 1] = "export PKG_CONFIG_ALLOW_SYSTEM_LIBS=1"
-    out[#out + 1] = "export ACLOCAL_PATH=" .. shquote(colon(util.map(f.prefixes, function(p) return util.join(p, "share", "aclocal") end))) .. "${ACLOCAL_PATH:+:$ACLOCAL_PATH}"
-    local bins = colon(f.binaries)
-    if bins ~= "" then
-        out[#out + 1] = "export PATH=" .. shquote(bins) .. "${PATH:+:$PATH}"
-    end
+    exportPathVar("ACLOCAL_PATH", aclPath)
+    exportPathVar("PATH", colon(f.binaries))
     for _, line in ipairs(pluginEnvLines or {}) do
         out[#out + 1] = line
     end
@@ -469,9 +482,10 @@ function M.from_lock(projectDir, cfg, opts)
     injectOpts.project_name = opts.project_name or y.project or util.basename(projectDir)
     injectOpts.system = opts.system or y.system
     injectOpts.systems = systems(opts.systems or opts.system or y.systems or y.system)
-    injectOpts.out_dir = opts.out or util.join(projectDir, ".gcpkg", "inject")
+    injectOpts.out_dir = opts.out or opts.out_dir or util.join(projectDir, ".gcpkg", "inject")
     injectOpts.build_dir = opts.build_dir or util.join(projectDir, ".gcpkg", "build")
     injectOpts.install_prefix = opts.install_prefix or util.join(projectDir, ".gcpkg", "install")
+    injectOpts.roots = opts.roots or workspace.roots(projectDir, cfg.ports or port.get_roots(), y)
     if opts.install then
         local ordered = workspace.install_project(projectDir, cfg)
         return M.generate(ordered, injectOpts)
@@ -484,7 +498,16 @@ function M.from_lock(projectDir, cfg, opts)
     local candidates = {}
     if cfg.store then candidates[#candidates + 1] = cfg.store end
     if lock.store then
-        candidates[#candidates + 1] = storeMod.new(expandPath(lock.store, projectDir))
+        local lockStoreRoot = expandPath(lock.store, projectDir)
+        -- Inspect lock.store read-only (never mkdirs a foreign machine's path).
+        if fs.isdir(util.join(lockStoreRoot, "manifest")) then
+            candidates[#candidates + 1] = {
+                root = lockStoreRoot,
+                manifest = util.join(lockStoreRoot, "manifest"),
+                pkg = util.join(lockStoreRoot, "pkg"),
+                compdb = util.join(lockStoreRoot, "compdb"),
+            }
+        end
     end
     local problems = {}
     for _, st in ipairs(candidates) do

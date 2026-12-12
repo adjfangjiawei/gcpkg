@@ -25,17 +25,6 @@ local M = {}
 
 local function trim(s) return (tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", "")) end
 
-local function rootOf(opts)
-    opts = opts or {}
-    local start = opts.dir and util.abs(opts.dir) or fs.cwd()
-    local found = managed.find_root(start)
-    if found then return found end
-    if opts.dir and fs.isfile(managed.file(util.abs(opts.dir))) then
-        return util.abs(opts.dir)
-    end
-    error("not inside a managed workspace (no workspace.yaml); run `gcpkg workspace new DIR`")
-end
-
 local function context(root, cfg, opts)
     local data = managed.read(root)
     local edges = managed.infer_edges(root, data)
@@ -396,7 +385,7 @@ local function addExistingDir(out, path)
     if fs.isdir(path) then out[#out + 1] = path end
 end
 
-local function projectExports(r, prefix, buildDir)
+local function projectExports(r, dir, prefix, buildDir)
     local includes, libdirs, binaries, libs, pkgdirs = {}, {}, {}, {}, {}
     addExistingDir(includes, util.join(prefix, "include"))
     addExistingDir(includes, util.join(buildDir, "include"))
@@ -435,7 +424,7 @@ local function projectExports(r, prefix, buildDir)
         end
     end
     return {
-        name = r.name, path = managed.repo_dir(managed.find_root(prefix) or prefix, r),
+        name = r.name, path = dir,
         prefix = prefix, includes = util.uniq(includes), libdirs = util.uniq(libdirs),
         binaries = util.uniq(binaries), libs = util.uniq(libs),
         defines = {}, link_flags = {}, pkgconfig_dirs = util.uniq(pkgdirs),
@@ -495,7 +484,8 @@ local function makeContext(root, r, dir, injection, buildDir, prefix, jsonl, log
     local ctx = {
         name = r.name, version = "0", project_dir = dir, build_dir = buildDir,
         gcpkg_dir = gdir(root), inject = injection, inject_dir = injection.dir,
-        install_prefix = prefix, log = logPath, jobs = cfg.jobs or gcpkg.sys.nproc(),
+        install_prefix = prefix, cfg = cfg, ports = cfg.ports, store = cfg.store,
+        log = logPath, jobs = cfg.jobs or gcpkg.sys.nproc(),
         env = interceptEnv, intercept_log = jsonl, compdb_log = jsonl,
         includes = injection.flags.includes, libdirs = injection.flags.libdirs,
         libs = injection.flags.libs, defines = injection.flags.defines,
@@ -605,6 +595,7 @@ function M.build(root, cfg, opts)
                 project_name = r.name, build_dir = buildDir,
                 install_prefix = prefix, compdb = compdbPath,
                 systems = systems, projects = projects,
+                roots = roots,
             })
             -- Existing per-project gcpkg.lock stays usable by `gcpkg inject`
             -- and `gcpkg build`; the workspace lock additionally records the
@@ -623,7 +614,7 @@ function M.build(root, cfg, opts)
             local logPath = logFile(root, "build-" .. r.name)
             fs.write(logPath, "== gcpkg workspace build " .. r.name .. " ==\n")
             local ctx = makeContext(root, r, dir, injection, buildDir, prefix,
-                                    jsonl, logPath, cfg, ordered)
+                                    jsonl, logPath, repoCfg, ordered)
             if not opts.inject_only then
                 toolchain.describe_once()
                 local buildStart = gcpkg.sys.now and gcpkg.sys.now() or nil
@@ -647,12 +638,14 @@ function M.build(root, cfg, opts)
                 log.step("injection files ready for " .. r.name .. ": " .. injection.dir)
             end
             -- Export this project's install prefix to every later dependent.
-            projects[#projects + 1] = projectExports(r, prefix, buildDir)
+            projects[#projects + 1] = projectExports(r, dir, prefix, buildDir)
             built = built + 1
         end
     end
+    local finalEntriesCount = #allEntries
     if not opts.inject_only then
         local entries = compdb.write(allEntries, util.join(root, "compile_commands.json"))
+        finalEntriesCount = #entries
         fs.write(util.join(g, "compdb", "compile_commands.json"),
                  json.encode(entries, true) .. "\n")
         compdb.write_clangd(root, util.uniq(allIncludes),
@@ -665,7 +658,7 @@ function M.build(root, cfg, opts)
         if u then for k, v in pairs(u) do e[k] = v end end
     end)
     log.step(built .. " repositories processed; " .. managed.lock_file(root) .. " updated")
-    return { repos = built, entries = #allEntries }
+    return { repos = built, entries = finalEntriesCount }
 end
 
 function M.inject(root, cfg, opts)

@@ -51,7 +51,8 @@ function M.expand_template(tmpl, ver)
         patch = pat,
         major_minor = majMin,
     }
-    local out = tostring(tmpl):gsub("@VERSION@", ver)
+    local safeVer = ver:gsub("%%", "%%%%")
+    local out = tostring(tmpl):gsub("@VERSION@", safeVer)
     out = out:gsub("%${([%w_]+)}", function(k) return map[k] or ("${" .. k .. "}") end)
     out = out:gsub("{([%w_]+)}", function(k) return map[k] or ("{" .. k .. "}") end)
     return out
@@ -149,6 +150,35 @@ local function parse_ref_version(wanted)
     return nil, nil
 end
 
+local function merge_source_override(base, over)
+    local src = util.deepcopy(base or {})
+    if type(over) ~= "table" then return src end
+    if over.git or over.dir then
+        -- Switching to git or local dir drops old tarball url/sha256.
+        src.url = nil
+        src.sha256 = nil
+        if over.dir then
+            src.git, src.ref, src.tag, src.branch, src.commit = nil, nil, nil, nil, nil
+        else
+            src.dir = nil
+        end
+    elseif over.url then
+        -- Switching to url drops old git/dir transport fields and stale sha256.
+        src.git, src.ref, src.tag, src.branch, src.commit, src.dir = nil, nil, nil, nil, nil, nil
+        if base and base.url ~= over.url and not over.sha256 then
+            src.sha256 = nil
+        end
+    end
+    for k, v in pairs(over) do
+        src[k] = v
+    end
+    if src.git then
+        if src.tag and not src.ref then src.ref = src.tag end
+        if src.branch and not src.ref then src.ref = src.branch end
+    end
+    return src
+end
+
 -- Resolve version + source for a port.
 -- Returns:
 --   {
@@ -172,17 +202,8 @@ function M.resolve(name, spec, fspec, wanted, portOpts, cfg)
 
     -- 1. Explicit project source override (`url` / `git` / `dir`) ALWAYS wins.
     if optSrc and (optSrc.url or optSrc.git or optSrc.dir) then
-        local merged
-        if optSrc.git or optSrc.dir then
-            -- Switching transport to git or local dir drops the old tarball url/sha256.
-            merged = normalize_git_source({}, optSrc)
-        else
-            merged = util.merge(baseSource or {}, optSrc)
-            if optSrc.url and baseSource and optSrc.url ~= baseSource.url and not optSrc.sha256 then
-                merged.sha256 = nil
-            end
-        end
-        if merged.url and (merged.url:find("{version", 1, true) or merged.url:find("@VERSION@", 1, true)) then
+        local merged = merge_source_override(baseSource, optSrc)
+        if merged.url and (merged.url:find("{", 1, true) or merged.url:find("@VERSION@", 1, true)) then
             merged.url = M.expand_template(merged.url, targetVer)
         end
         return {
@@ -207,7 +228,7 @@ function M.resolve(name, spec, fspec, wanted, portOpts, cfg)
     if not wanted and not portOpts.version then
         local src = baseSource or spec.source
         if type(src) == "table" and optSrc then
-            src = util.merge(src, optSrc)
+            src = merge_source_override(src, optSrc)
         end
         return {
             version = targetVer,
@@ -220,17 +241,19 @@ function M.resolve(name, spec, fspec, wanted, portOpts, cfg)
     -- 3. Declared `versions:` entry in features.yaml
     local entry = (fspec.versions or {})[targetVer]
     if entry then
-        local src = util.deepcopy(baseSource or {})
         if type(entry) == "table" then
+            local over = nil
             if type(entry.source) == "table" then
-                src = util.merge(src, entry.source)
-            elseif entry.url or entry.sha256 or entry.git or entry.ref then
-                src = util.merge(src, {
+                over = entry.source
+            elseif entry.url or entry.sha256 or entry.git or entry.ref or entry.tag or entry.branch or entry.commit or entry.dir then
+                over = {
                     url = entry.url, sha256 = entry.sha256,
-                    git = entry.git, ref = entry.ref, strip = entry.strip,
-                })
+                    git = entry.git, ref = entry.ref, tag = entry.tag, branch = entry.branch,
+                    commit = entry.commit, dir = entry.dir, strip = entry.strip,
+                }
             end
-            if optSrc then src = util.merge(src, optSrc) end
+            local src = over and merge_source_override(baseSource, over) or util.deepcopy(baseSource or {})
+            if optSrc then src = merge_source_override(src, optSrc) end
             return {
                 version = targetVer,
                 source = src,
@@ -246,7 +269,7 @@ function M.resolve(name, spec, fspec, wanted, portOpts, cfg)
     if defaultVer and targetVer == defaultVer then
         local src = baseSource or spec.source
         if type(src) == "table" and optSrc then
-            src = util.merge(src, optSrc)
+            src = merge_source_override(src, optSrc)
         end
         return {
             version = targetVer,
@@ -287,6 +310,7 @@ function M.resolve(name, spec, fspec, wanted, portOpts, cfg)
             src.commit = refVal
             src.ref = nil
         else
+            src.commit = nil
             src.ref = refVal or targetVer
         end
         if optSrc then src = util.merge(src, optSrc) end

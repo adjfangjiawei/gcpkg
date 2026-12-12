@@ -7,29 +7,47 @@
 -- has been installed into the active store.
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
-local storeMod = require("gcpkg.store")
 
 local M = {}
 
--- Maps tool executable name -> candidate port name prefixes in priority order.
+-- Maps tool executable name -> candidate port name stems in priority order.
 local TOOL_PORTS = {
-    tar      = { "tar", "libarchive" },
-    curl     = { "curl", "curl-cli" },
-    unzip    = { "unzip", "libarchive" },
-    git      = { "git" },
-    patch    = { "patch" },
-    patchelf = { "patchelf" },
-    xz       = { "xz" },
-    zstd     = { "zstd" },
-    bzip2    = { "bzip2", "bzip2-cli" },
-    cmake    = { "cmake" },
-    ninja    = { "ninja" },
+    tar          = { "tar--gnu", "tar", "libarchive--libarchive", "libarchive" },
+    curl         = { "curl--curl", "curl", "curl-cli" },
+    unzip        = { "unzip--info-zip", "unzip", "libarchive--libarchive", "libarchive" },
+    git          = { "git--git", "git" },
+    patch        = { "patch--gnu", "patch" },
+    patchelf     = { "patchelf--nixos", "patchelf" },
+    xz           = { "xz--tukaani-project", "xz" },
+    zstd         = { "zstd--facebook", "zstd" },
+    bzip2        = { "bzip2--sourceware", "bzip2", "bzip2-cli" },
+    cmake        = { "cmake--kitware", "cmake" },
+    ninja        = { "ninja--ninja-build", "ninja" },
+    ["pkg-config"] = { "pkgconf__cli", "pkgconf--pkgconf", "pkgconf" },
+    pkgconf      = { "pkgconf__cli", "pkgconf--pkgconf", "pkgconf" },
+}
+
+local TOOL_BIN_NAMES = {
+    ["pkg-config"] = { "pkg-config", "pkgconf" },
+    pkgconf        = { "pkgconf", "pkg-config" },
+    tar            = { "tar", "bsdtar" },
 }
 
 local CORE_PATH_PORTS = {
     "tar", "curl", "xz", "zstd", "bzip2", "bzip2-cli",
-    "patch", "patchelf", "unzip", "git", "libarchive",
+    "patch", "patchelf", "unzip", "git", "libarchive", "pkgconf",
 }
+
+local function matches_port_key(dirName, portName)
+    local esc = portName:gsub("([%^%$%(%)%%%.%[%]%*%+%-%?])", "%%%1")
+    -- Match bare `<port>-<ver>`, namespaced `toolchains__<port>-<ver>`,
+    -- owner-qualified `<port>--<owner>-<ver>`, or subport `...__<port>-<ver>`.
+    if dirName:match("^" .. esc .. "%-") then return true end
+    if dirName:match("__" .. esc .. "%-") then return true end
+    if dirName:match("^" .. esc .. "__") then return true end
+    if dirName:match("__" .. esc .. "__") then return true end
+    return false
+end
 
 local function active_store_root(storeRoot)
     if storeRoot and storeRoot ~= "" then return storeRoot end
@@ -44,18 +62,24 @@ local function find_in_store(toolName, storeRoot)
     local pkgDir = util.join(root, "pkg")
     if not fs.isdir(pkgDir) then return nil end
 
-    -- First check configured default providers if present
     local portNames = TOOL_PORTS[toolName] or { toolName }
     local entries = fs.listdir(pkgDir) or {}
-    table.sort(entries)
+    -- Prefer newest version first (reverse lexicographical sort).
+    table.sort(entries, function(a, b) return a > b end)
 
+    local isWin = (gcpkg.sys.os() == "windows")
+    local binNames = TOOL_BIN_NAMES[toolName] or { toolName }
     for _, portName in ipairs(portNames) do
-        local pat = "^" .. portName:gsub("%-", "%%-") .. "%-"
         for _, dirName in ipairs(entries) do
-            if dirName:match(pat) then
-                local cand = util.join(pkgDir, dirName, "bin", toolName)
-                if fs.isfile(cand) then
-                    return cand, dirName
+            if matches_port_key(dirName, portName) then
+                for _, binName in ipairs(binNames) do
+                    local cand = util.join(pkgDir, dirName, "bin", binName)
+                    if fs.isfile(cand) then
+                        return cand, dirName
+                    end
+                    if isWin and fs.isfile(cand .. ".exe") then
+                        return cand .. ".exe", dirName
+                    end
                 end
             end
         end
@@ -86,12 +110,11 @@ function M.env(storeRoot, baseEnv)
     if not fs.isdir(pkgDir) then return env end
 
     local entries = fs.listdir(pkgDir) or {}
-    table.sort(entries)
+    table.sort(entries, function(a, b) return a > b end)
     local bindirs = {}
     for _, portName in ipairs(CORE_PATH_PORTS) do
-        local pat = "^" .. portName:gsub("%-", "%%-") .. "%-"
         for _, dirName in ipairs(entries) do
-            if dirName:match(pat) then
+            if matches_port_key(dirName, portName) then
                 local b = util.join(pkgDir, dirName, "bin")
                 if fs.isdir(b) then
                     bindirs[#bindirs + 1] = b
@@ -101,8 +124,9 @@ function M.env(storeRoot, baseEnv)
     end
     if #bindirs > 0 then
         bindirs = util.uniq(bindirs)
+        local sep = (gcpkg.sys.os() == "windows") and ";" or ":"
         local curPath = env.PATH or gcpkg.sys.getenv("PATH") or ""
-        env.PATH = table.concat(bindirs, ":") .. (curPath ~= "" and (":" .. curPath) or "")
+        env.PATH = table.concat(bindirs, sep) .. (curPath ~= "" and (sep .. curPath) or "")
     end
     return env
 end

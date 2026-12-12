@@ -55,8 +55,7 @@ repos:
 ]]
 
 local BUILTIN_SYSTEMS = {
-    auto = true, none = true, makefile = true, make = true, cc = true,
-    autotools = true, external = true, ninja = true, conan = true, canon = true,
+    auto = true, none = true,
 }
 
 local function is_valid_system(name)
@@ -343,8 +342,8 @@ function M.add(root, spec)
         commit = trim(spec.commit) ~= "" and trim(spec.commit) or nil,
         submodules = trim(spec.submodules),
         systems = list(spec.system or spec.systems),
-        conan_cmd = command_value(spec.conan_cmd or spec.cmd),
-        canon_cmd = command_value(spec.canon_cmd or spec.cmd),
+        conan_cmd = command_value(spec.conan_cmd),
+        canon_cmd = command_value(spec.canon_cmd),
         commands = command_value(spec.commands or {}),
         depends = list(spec.depends), packages = list(spec.packages),
         exports = list(spec.exports),
@@ -434,8 +433,12 @@ function M.infer_edges(root, data)
     local edges, byname = {}, {}
     for _, r in ipairs(data.repos) do byname[r.name] = r end
     for _, r in ipairs(data.repos) do
-        local y = yaml.parse_file(util.join(M.repo_dir(root, r), "gcpkg.yaml"))
-        if y then
+        local yPath = util.join(M.repo_dir(root, r), "gcpkg.yaml")
+        local okY, y = false, nil
+        if fs.isfile(yPath) then
+            okY, y = pcall(yaml.parse_file, yPath)
+        end
+        if okY and type(y) == "table" then
             for _, d in ipairs(list(y.depends or y.projects)) do
                 if byname[d] then
                     edges[r.name] = edges[r.name] or {}

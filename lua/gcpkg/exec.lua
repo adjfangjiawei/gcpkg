@@ -4,23 +4,31 @@ local toolchain = require("gcpkg.toolchain")
 local M = {}
 
 -- Every child process inherits the selected cross flags. If the caller already
--- injected them (port/project/meta build env), do not append the same flags
--- twice: GCPKG_COMPILER_FLAGS is the marker written by toolchain.env().
-local function withToolchain(env)
+-- injected them (port/project/meta build env), do not append or overwrite flags
+-- (which would clobber gcc-only port environments).
+local function withToolchain(env, opts)
+    if opts and opts.toolchain == false then
+        return env or {}
+    end
+    -- If caller already populated GCPKG_LINKER / GCPKG_COMPILER_FLAGS / GCPKG_CC_REAL
+    -- (from port/project/meta build env), respect its exact compiler-family env.
+    if type(env) == "table" and (
+        (type(env.GCPKG_LINKER) == "string" and env.GCPKG_LINKER ~= "") or
+        (type(env.GCPKG_COMPILER_FLAGS) == "string" and env.GCPKG_COMPILER_FLAGS ~= "") or
+        (type(env.GCPKG_CC_REAL) == "string" and env.GCPKG_CC_REAL ~= "")
+    ) then
+        return env
+    end
     local ok, extra = pcall(toolchain.env, env)
     if not ok or type(extra) ~= "table" then
         return env or {}
     end
-    local marker = type(env) == "table" and env.GCPKG_COMPILER_FLAGS or nil
-    if type(marker) == "string" and marker ~= "" then
-        extra.CFLAGS, extra.CXXFLAGS, extra.LDFLAGS = nil, nil, nil
-    end
     return util.merge(env or {}, extra)
 end
 
--- Never write proxy/URL credentials into a build log.
+-- Never write proxy/URL credentials into a build log or error message.
 function M.redact(s)
-    return (tostring(s):gsub("([%w][%w+%.%-]*://)[^/@%s]+@", "%1***@"))
+    return (tostring(s):gsub("([%w][%w+%.%-]*://)[^/%s]+@", "%1***@"))
 end
 
 local function normalize(cmd)
@@ -58,7 +66,7 @@ function M.run(cmd, opts)
     if #cmd == 0 then
         error("exec: empty command")
     end
-    local effEnv = withToolchain(opts.env)
+    local effEnv = withToolchain(opts.env, opts)
     if opts.log then
         local toolPath = resolveToolPath(cmd[1], effEnv)
         local cwdStr = opts.cwd and (" cwd=" .. tostring(opts.cwd)) or ""
@@ -74,7 +82,7 @@ function M.run(cmd, opts)
     })
     if code ~= 0 and opts.check ~= false then
         local extra = opts.log and ("\n  see log: " .. opts.log) or ""
-        error("command failed (exit " .. code .. "): " .. table.concat(cmd, " ") .. extra)
+        error("command failed (exit " .. code .. "): " .. M.redact(table.concat(cmd, " ")) .. extra)
     end
     return code
 end
@@ -85,14 +93,33 @@ function M.capture(cmd, opts)
     local code, out = gcpkg.sys.capture({
         cmd = normalize(cmd),
         cwd = opts.cwd,
-        env = withToolchain(opts.env),
+        env = withToolchain(opts.env, opts),
     })
     return out or "", code
 end
 
-function M.have(program)
-    local _, code = M.capture({ "which", program }, { quiet = true })
-    return code == 0
+function M.have(program, env)
+    if type(program) ~= "string" or program == "" then
+        return false
+    end
+    if program:find("/", 1, true) or program:find("\\", 1, true) then
+        return fs.isfile(program)
+    end
+    local pathEnv = (type(env) == "table" and env.PATH) or gcpkg.sys.getenv("PATH") or ""
+    if pathEnv == "" then pathEnv = "/usr/local/bin:/usr/bin:/bin" end
+    local isWin = (gcpkg.sys.os() == "windows")
+    local sepPat = isWin and "[^;]+" or "[^:]+"
+    for dir in pathEnv:gmatch(sepPat) do
+        if dir ~= "" then
+            if fs.isfile(dir .. "/" .. program) then return true end
+            if isWin and (fs.isfile(dir .. "/" .. program .. ".exe") or
+                          fs.isfile(dir .. "/" .. program .. ".cmd") or
+                          fs.isfile(dir .. "/" .. program .. ".bat")) then
+                return true
+            end
+        end
+    end
+    return false
 end
 
 return M

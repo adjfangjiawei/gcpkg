@@ -68,7 +68,7 @@ function M.redact(s)
     if type(s) ~= "string" then
         return s
     end
-    return (s:gsub("([%w][%w+%.%-]*://)[^/@%s]+@", "%1***@"))
+    return (s:gsub("([%w][%w+%.%-]*://)[^/%s]+@", "%1***@"))
 end
 
 -- Implicit state lives inside the store, never in $HOME.
@@ -77,7 +77,9 @@ function M.home()
 end
 
 function M.global_yaml()
-    return util.join(M.home(), "gcpkg.yaml")
+    local ok, h = pcall(M.home)
+    if not ok or not h then return nil end
+    return util.join(h, "gcpkg.yaml")
 end
 
 local function read_yaml(path)
@@ -104,9 +106,51 @@ local function config(path, key)
     return nil
 end
 
+-- Split just enough of a proxy URL to find the listener. Credentials are
+-- never passed to a probe command.
+local function split_url(url)
+    local scheme, rest = tostring(url or ""):match("^([%w+%.%-]+)://(.*)$")
+    if not scheme or not rest or rest == "" then
+        return nil
+    end
+    local slash = rest:find("/", 1, true)
+    local authorityRaw = slash and rest:sub(1, slash - 1) or rest
+    local pathTail = slash and rest:sub(slash) or ""
+    if authorityRaw == "" then
+        return nil
+    end
+    -- Split at the LAST '@' inside the authority so passwords containing '@' work
+    -- and URLs like https://example.com/@org/pkg never confuse path '@' for userinfo.
+    local lastAt = authorityRaw:match("^.*()@")
+    local auth, authority = "", authorityRaw
+    if lastAt then
+        auth = authorityRaw:sub(1, lastAt)
+        authority = authorityRaw:sub(lastAt + 1)
+    end
+    local host, portPart
+    if authority:sub(1, 1) == "[" then
+        host, portPart = authority:match("^(%[[^%]]+%])(.*)$")
+    else
+        host, portPart = authority:match("^([^:/]+)(.*)$")
+    end
+    if not host or host == "" then
+        return nil
+    end
+    portPart = portPart or ""
+    local port = DEFAULT_PORT[scheme:lower()]
+    if portPart ~= "" then
+        local p = portPart:match("^:(%d+)$")
+        if not p then return nil end
+        port = tonumber(p)
+        if not port or port < 1 or port > 65535 then return nil end
+    end
+    return scheme, auth, host, port, portPart .. pathTail
+end
+
 local function valid(url)
-    return type(url) == "string" and url ~= "" and
-           url:match("^([%w+%.%-]+)://[%w%.%-%:]+") ~= nil
+    if type(url) ~= "string" or url == "" then return false end
+    local scheme, _, host = split_url(url)
+    return scheme ~= nil and host ~= nil
 end
 
 local function first(list)
@@ -116,32 +160,6 @@ local function first(list)
         end
     end
     return nil
-end
-
--- Split just enough of a proxy URL to find the listener. Credentials are
--- never passed to a probe command.
-local function split_url(url)
-    local scheme, rest = tostring(url):match("^([%w+%.%-]+)://(.*)$")
-    if not scheme or not rest then
-        return nil
-    end
-    local auth, authority = "", rest
-    local at = rest:find("@", 1, true)
-    if at then
-        auth, authority = rest:sub(1, at), rest:sub(at + 1)
-    end
-    local host, tail
-    if authority:sub(1, 1) == "[" then
-        host, tail = authority:match("^(%[[^%]]+%])(.*)$")
-    else
-        host, tail = authority:match("^([^:/]+)(.*)$")
-    end
-    if not host then
-        return nil
-    end
-    tail = tail or ""
-    local port = tonumber(tail:match("^:(%d+)") or "") or DEFAULT_PORT[scheme]
-    return scheme, auth, host, port, tail
 end
 
 local function host_of(url)
@@ -183,14 +201,19 @@ local function curl_config(p)
         return path, dir, gitValue
     end
     fs.mkdirs(dir)
-    -- Create with restrictive permissions BEFORE credentialed content is
-    -- written: std::ofstream truncates an existing file without changing mode.
-    if not fs.isfile(path) then
-        fs.write(path, "")
+    fs.chmod(dir, 448) -- 0700
+    -- Write atomically via a private temp file so concurrent workers never read
+    -- a half-truncated .curlrc, and chmod 0600 before moving into place.
+    local tmp = path .. ".tmp." .. tostring(os.time()) .. "." .. tostring(math.random(100000, 999999))
+    fs.write(tmp, "")
+    fs.chmod(tmp, 384) -- 0600
+    fs.write(tmp, content)
+    fs.chmod(tmp, 384) -- 0600
+    if not fs.rename(tmp, path) then
+        fs.write(path, content)
+        fs.chmod(path, 384)
+        fs.rm(tmp)
     end
-    pcall(exec.run, { "chmod", "700", dir }, { quiet = true, check = false })
-    pcall(exec.run, { "chmod", "600", path }, { quiet = true, check = false })
-    fs.write(path, content)
     curlConfigPath, curlConfigContent = path, content
     return path, dir, gitValue
 end
@@ -226,10 +249,19 @@ local function reachable(url, timeout)
     -- A local HTTP probe is enough to distinguish "no listener" from "proxy
     -- app accepted a TCP connection". SOCKS/TLS proxies may close it with a
     -- curl 35/52/56 code; those still prove the listener is reachable.
+    if not exec.have("curl") then
+        local caps = (gcpkg.sys and gcpkg.sys.builtin_capabilities) and gcpkg.sys.builtin_capabilities() or {}
+        if caps.http then
+            local result = { ok = true, reason = "builtin libcurl active (host curl CLI not installed; skipped pre-probe)" }
+            reachCache[key] = result
+            return result.ok, result.reason
+        end
+    end
+    local nullDev = (gcpkg.sys.os() == "windows") and "NUL" or "/dev/null"
     local cmd = { "curl", "-q", "--noproxy", "*", "--connect-timeout", tostring(timeout),
-                  "--max-time", tostring(timeout + 1), "-sS", "-o", "/dev/null",
+                  "--max-time", tostring(timeout + 1), "-sS", "-o", nullDev,
                   "http://" .. targetHost .. ":" .. tostring(port) .. "/" }
-    local ok, _, code = pcall(exec.capture, cmd, { env = probeEnv })
+    local ok, _, code = pcall(exec.capture, cmd, { env = probeEnv, toolchain = false })
     local result = { ok = false, reason = "proxy listener probe failed" }
     if not ok then
         result.reason = "proxy listener probe could not be started"
@@ -254,26 +286,28 @@ M.reachable = reachable
 function M.sources(o)
     o = o or {}
     local proj = o.project_dir and util.join(o.project_dir, "gcpkg.yaml") or nil
+    local gy = M.global_yaml()
     return {
         { name = "--no-proxy", value = o.no_proxy and "__disabled__" or nil },
         { name = "--proxy", value = o.proxy },
         { name = "GCPKG_PROXY", value = getenv("GCPKG_PROXY") },
         { name = "project gcpkg.yaml", value = proj and config(proj, "proxy") or nil },
-        { name = "store gcpkg.yaml", value = config(M.global_yaml(), "proxy") },
+        { name = "store gcpkg.yaml", value = gy and config(gy, "proxy") or nil },
         { name = "HTTPS_PROXY/https_proxy",
-          value = getenv("HTTPS_PROXY") or getenv("https_proxy") },
+          value = first({ getenv("HTTPS_PROXY") or "", getenv("https_proxy") or "" }) },
         { name = "HTTP_PROXY/http_proxy",
-          value = getenv("HTTP_PROXY") or getenv("http_proxy") },
+          value = first({ getenv("HTTP_PROXY") or "", getenv("http_proxy") or "" }) },
         { name = "ALL_PROXY/all_proxy",
-          value = getenv("ALL_PROXY") or getenv("all_proxy") },
+          value = first({ getenv("ALL_PROXY") or "", getenv("all_proxy") or "" }) },
     }
 end
 
 local function no_proxy_list(o, projectDir, inheritStandard)
     local proj = projectDir and util.join(projectDir, "gcpkg.yaml") or nil
+    local gy = M.global_yaml()
     local standard = ""
     if inheritStandard then
-        standard = getenv("NO_PROXY") or getenv("no_proxy") or ""
+        standard = first({ getenv("NO_PROXY") or "", getenv("no_proxy") or "" }) or ""
     end
     -- Use "" rather than nil: Lua's ipairs stops at the first nil element,
     -- which would make every later (lower-priority) candidate unreachable.
@@ -281,7 +315,7 @@ local function no_proxy_list(o, projectDir, inheritStandard)
         o.no_proxy_list or "",
         getenv("GCPKG_NO_PROXY") or "",
         proj and config(proj, "no_proxy") or "",
-        config(M.global_yaml(), "no_proxy") or "",
+        gy and config(gy, "no_proxy") or "",
         standard,
     }) or ""
 end
@@ -472,7 +506,8 @@ end
 
 local function block(url, noProxy)
     local function q(s)
-        return '"' .. tostring(s or ""):gsub("\\", "\\\\"):gsub('"', '\\"') .. '"'
+        return '"' .. tostring(s or ""):gsub("\\", "\\\\"):gsub('"', '\\"')
+               :gsub("\r", "\\r"):gsub("\n", "\\n") .. '"'
     end
     return {
         M.BLOCK_START,

@@ -524,10 +524,12 @@ function M.short_tag(profile, surface, hostFacts)
         parts[#parts + 1] = lt
     end
     if surface ~= "c" then
-        if eff.cxx_stdlib == "libc++" then
-            parts[#parts + 1] = "libcxx"
-        elseif eff.cxx_stdlib ~= defStdlib then
-            parts[#parts + 1] = eff.cxx_stdlib:gsub("%+", "x")
+        if eff.cxx_stdlib ~= defStdlib then
+            if eff.cxx_stdlib == "libc++" then
+                parts[#parts + 1] = "libcxx"
+            else
+                parts[#parts + 1] = eff.cxx_stdlib:gsub("%+", "x")
+            end
         end
         if eff.cxx11_abi == 0 then
             parts[#parts + 1] = "cxx03abi"
@@ -689,10 +691,11 @@ function M.compare(manifest, targetHost, opts)
                 end
             end
         end
+        local defaultArchCap = (artArch == "aarch64" or artArch == "arm64") and "armv8-a" or "x86-64-v1"
         local isaOk, isaErr = M.isa_compatible(
             reqIsa,
             artAbi.cpu_flags,
-            targetHost.cpu_level or "x86-64-v1",
+            targetHost.cpu_level or defaultArchCap,
             targetHost.cpu_flags,
             artArch
         )
@@ -701,11 +704,12 @@ function M.compare(manifest, targetHost, opts)
         end
 
         -- 5. Kernel page size (matters primarily on ARM64 4K vs 16K/64K allocators)
-        if manifest.page_size_sensitive and manifest.host_page_size and targetHost.page_size and
-           tonumber(manifest.host_page_size) ~= tonumber(targetHost.page_size) then
+        local builtPageSize = manifest.host_page_size or (manifest.host_profile and manifest.host_profile.page_size)
+        if manifest.page_size_sensitive and builtPageSize and targetHost.page_size and
+           tonumber(builtPageSize) ~= tonumber(targetHost.page_size) then
             fail("E_PAGE_SIZE_MISMATCH",
                  string.format("artifact built for page_size=%s != target %s",
-                               tostring(manifest.host_page_size), tostring(targetHost.page_size)))
+                               tostring(builtPageSize), tostring(targetHost.page_size)))
         end
 
         -- 6. Ring 2: NUMA & system hardware runtimes
@@ -747,7 +751,9 @@ function M.compare(manifest, targetHost, opts)
                              string.format("artifact built for CUDA %s > target driver max CUDA %s",
                                            tostring(artCuda), tostring(tgtNv.driver_max_cuda)))
                     end
-                    local artSms = audit.cuda_sms or (artAbi.gpu_arch and { artAbi.gpu_arch } or {})
+                    local artSms = (type(audit.cuda_sms) == "table" and #audit.cuda_sms > 0)
+                        and audit.cuda_sms
+                        or (artAbi.gpu_arch and { artAbi.gpu_arch } or {})
                     local tgtSms = tgtNv.gpu_sms or {}
                     if #artSms > 0 and #tgtSms > 0 and not has_any_sm(artSms, tgtSms) then
                         local ptxMin = min_sm(audit.cuda_ptx or {})

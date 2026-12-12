@@ -23,7 +23,10 @@ function M.sanitize_key(s)
     -- distinct and reversible inside flat store keys (`sokol--floooh__gfx`).
     local out = tostring(s or ""):gsub("/", "__"):gsub("[^%w%.%-%+_]", "_")
     out = out:gsub("^_+", ""):gsub("_+$", "")
-    return out ~= "" and out or "0"
+    if out == "" or out == "." or out == ".." then
+        return "0"
+    end
+    return out
 end
 
 function M.key(name, version, variantHash)
@@ -51,7 +54,13 @@ function M.read_manifest(store, key)
 end
 
 function M.write_manifest(store, key, manifest)
-    fs.write(M.manifest_path(store, key), json.encode(manifest, true) .. "\n")
+    local target = M.manifest_path(store, key)
+    local tmp = target .. ".tmp." .. tostring(os.time()) .. "." .. tostring(math.random(100000, 999999))
+    fs.write(tmp, json.encode(manifest, true) .. "\n")
+    if not fs.rename(tmp, target) then
+        fs.write(target, json.encode(manifest, true) .. "\n")
+        fs.rm(tmp)
+    end
 end
 
 function M.list_manifests(store)
@@ -88,7 +97,7 @@ function M.is_fresh(manifest, fingerprint)
     if manifest.prefix and tostring(manifest.prefix) ~= "" and not fs.isdir(manifest.prefix) then
         return false
     end
-    if not fs.isfile(manifest.compdb) then
+    if type(manifest.compdb) ~= "string" or manifest.compdb == "" or not fs.isfile(manifest.compdb) then
         return false
     end
     for _, p in ipairs(manifest.includes or {}) do

@@ -135,7 +135,8 @@ function M.load(kind, opts)
         return mod
     end
 
-    local cacheKey = entry.port .. "|" .. entry.rule .. "|" .. ((opts.direct or not st) and "direct" or st.root)
+    local rootsKey = table.concat(effRoots, "\0")
+    local cacheKey = entry.port .. "|" .. entry.rule .. "|" .. ((opts.direct or not st) and "direct" or st.root) .. "|" .. rootsKey
     if M._mod_cache[cacheKey] then
         return M._mod_cache[cacheKey]
     end
@@ -170,8 +171,10 @@ function M.load(kind, opts)
                 store = st,
                 ports = effRoots,
                 requests = {},
-                options = {},
-                in_progress = {},
+                options = (opts.cfg and opts.cfg.options) or {},
+                no_cache = opts.cfg and opts.cfg.no_cache,
+                in_progress = (opts.cfg and opts.cfg.in_progress) or {},
+                _resolved = opts.cfg and opts.cfg._resolved,
             })
             local rulesDir = util.join(manifest.prefix, "share", "gcpkg-rules")
             local p = util.join(rulesDir, entry.rule .. ".lua")
@@ -240,7 +243,7 @@ function M.auto_all(o)
               "' in " .. tostring(o.src) ..
               "; specify `kind:` in gcpkg.yaml or write build.lua explicitly")
     end
-    local impl = M.load(ruleKind, { store = o.store, roots = o.roots })
+    local impl = M.load(ruleKind, { store = o.store, roots = o.roots, ctx = o.ctx })
     return impl.all(o)
 end
 

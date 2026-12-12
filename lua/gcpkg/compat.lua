@@ -221,7 +221,8 @@ function M.check_graph(nodes, targetAbi, hostFacts, opts)
         end
 
         -- Ring-3 proprietary glibc driver pulled into a musl link closure
-        if ring >= abi.RING.KERNEL_DRIVER and targetAbi.libc == "musl" then
+        if ring >= abi.RING.KERNEL_DRIVER and targetAbi.libc == "musl"
+           and node.driver_binding ~= "dlopen-stub" then
             add_diag(errors, {
                 code = "E_DRIVER_ABI_MISMATCH",
                 offender = name .. "@" .. ver,
@@ -345,13 +346,19 @@ function M.check_graph(nodes, targetAbi, hostFacts, opts)
                 reqIsa = l
             end
         end
-        local capLevel = (targetAbi.isa and targetAbi.isa ~= "baseline" and targetAbi.isa ~= "native")
-            and targetAbi.isa
-            or (hostFacts and hostFacts.cpu_level)
-            or "x86-64-v1"
-        local capFlags = (targetAbi.isa and targetAbi.isa ~= "baseline" and targetAbi.isa ~= "native")
-            and nil
-            or (hostFacts and hostFacts.cpu_flags)
+        local sameArchHost = (hostFacts and hostFacts.arch == targetAbi.arch)
+        local defaultArchCap = (targetAbi.arch == "aarch64" or targetAbi.arch == "arm64") and "armv8-a" or "x86-64-v1"
+        local capLevel, capFlags
+        if targetAbi.isa and targetAbi.isa ~= "native" and targetAbi.isa ~= "baseline" then
+            capLevel = targetAbi.isa
+            capFlags = nil
+        elseif targetAbi.isa == "baseline" then
+            capLevel = sameArchHost and (hostFacts.cpu_level or defaultArchCap) or defaultArchCap
+            capFlags = sameArchHost and hostFacts.cpu_flags or nil
+        else
+            capLevel = sameArchHost and (hostFacts.cpu_level or defaultArchCap) or defaultArchCap
+            capFlags = sameArchHost and hostFacts.cpu_flags or nil
+        end
         local isaOk, isaErr = abi.isa_compatible(reqIsa, nAbi.cpu_flags, capLevel, capFlags, targetAbi.arch)
         if not isaOk then
             add_diag(errors, {

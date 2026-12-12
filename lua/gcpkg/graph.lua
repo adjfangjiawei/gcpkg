@@ -15,7 +15,7 @@ local M = {}
 
 function M.dep_name(dep)
     if type(dep) == "table" then
-        return tostring(dep.name or dep[1]):gsub("%[.*%]$", ""):gsub("@.*$", "")
+        return (tostring(dep.name or dep[1]):gsub("%[.*%]$", ""):gsub("@.*$", ""))
     end
     return (tostring(dep):gsub("%[.*%]$", ""):gsub("@.*$", ""))
 end
@@ -60,6 +60,37 @@ function M.resolve_name(name, ports, aliases)
         return aliases[s]
     end
     return s
+end
+
+-- Worker initializer invoked once per isolated C++ Lua VM before batches run.
+function M._init_worker(shared)
+    require("gcpkg.build_rules").install_loader()
+    gcpkg.util = util
+    gcpkg.path = util.join
+    gcpkg.fs = fs
+    gcpkg.log = require("gcpkg.log")
+    gcpkg.yaml = yaml
+    gcpkg.json = require("gcpkg.json")
+    gcpkg.recipe = require("gcpkg.recipe")
+    local port = require("gcpkg.port")
+    if type(shared) == "table" and type(shared.roots) == "table" then
+        port.set_roots(shared.roots)
+    end
+    gcpkg.port = port
+    gcpkg.import = function(name)
+        local dir = port.find(name)
+        if not dir then error("gcpkg.import: port '" .. tostring(name) .. "' not found") end
+        local fspec = port.features_file(dir) or {}
+        local prevDir, prevMeta = _G.GCPKG_PORT_DIR, _G.GCPKG_PORT_META
+        _G.GCPKG_PORT_DIR = dir
+        _G.GCPKG_PORT_META = fspec
+        local ok, mod = pcall(gcpkg.sys.loadchunk, util.join(dir, "build.lua"))
+        _G.GCPKG_PORT_DIR = prevDir
+        _G.GCPKG_PORT_META = prevMeta
+        if not ok then error(mod, 0) end
+        return mod
+    end
+    return true
 end
 
 -- Worker entrypoint invoked concurrently across isolated C++ Lua VMs by
@@ -139,7 +170,7 @@ function M.ports(roots)
             return out
         end
         local nproc = gcpkg.sys.nproc and gcpkg.sys.nproc() or 4
-        local workers = math.min(math.max(nproc, 8), 16)
+        local workers = math.min(math.max(nproc, 2), 16)
         if total < 32 or workers <= 1 then
             local loaded = M._load_port_batch(discovered)
             for _, entry in ipairs(loaded) do
@@ -163,6 +194,9 @@ function M.ports(roots)
         end
         local mapped = gcpkg.sys.parallel_map(batches, "gcpkg.graph", "_load_port_batch", {
             jobs = workers,
+            init_module = "gcpkg.graph",
+            init_fn = "_init_worker",
+            shared = { roots = roots or {} },
         })
         for _, res in ipairs(mapped) do
             if res.ok and type(res.value) == "table" then
@@ -184,9 +218,10 @@ function M.ports(roots)
             local fp = util.join(dir, "features.yaml")
             local hasFeat = fs.isfile(fp)
             local fspec = {}
+            local fErr = nil
             if hasFeat then
                 local okF, parsed = pcall(yaml.parse_file, fp)
-                if okF and type(parsed) == "table" then fspec = parsed end
+                if okF and type(parsed) == "table" then fspec = parsed else fErr = tostring(parsed) end
             end
             local prevDir = _G.GCPKG_PORT_DIR
             local prevMeta = _G.GCPKG_PORT_META
@@ -197,9 +232,9 @@ function M.ports(roots)
             _G.GCPKG_PORT_META = prevMeta
             if ok and type(spec) == "table" then
                 features.hydrate_spec(spec, fspec, rel)
-                out[rel] = { dir = dir, spec = spec, fspec = fspec, has_features = hasFeat }
+                out[rel] = { dir = dir, spec = spec, fspec = fspec, fspec_error = fErr, has_features = hasFeat }
             else
-                out[rel] = { dir = dir, error = tostring(spec), fspec = fspec, has_features = hasFeat }
+                out[rel] = { dir = dir, error = tostring(spec), fspec = fspec, fspec_error = fErr, has_features = hasFeat }
             end
         end
         local entries = fs.listdir(dir)
@@ -243,8 +278,15 @@ function M.deps(entry, requests, name, allOpts)
         end
         if type(fspec) == "table" then
             if type(fspec.dependencies) == "table" then
+                local seenDep = {}
+                for _, d in ipairs(out) do
+                    if type(d) == "string" then seenDep[d] = true end
+                end
                 for _, d in ipairs(fspec.dependencies) do
-                    out[#out + 1] = d
+                    if type(d) ~= "string" or not seenDep[d] then
+                        out[#out + 1] = d
+                        if type(d) == "string" then seenDep[d] = true end
+                    end
                 end
             end
             local localReq = util.deepcopy(requests or {})
@@ -289,16 +331,23 @@ function M.deps(entry, requests, name, allOpts)
 end
 
 local function parse_inline_req(rawDep, aliases, ports)
-    local s = type(rawDep) == "table" and tostring(rawDep.name or "") or tostring(rawDep or "")
+    local s = type(rawDep) == "table" and tostring(rawDep.name or rawDep[1] or "") or tostring(rawDep or "")
     local base, feats = s:match("^([^%[]+)%[([^%]]+)%]$")
     local namePart = base or s
     namePart = namePart:match("^([^@]+)") or namePart
     local canon = M.resolve_name(namePart, ports, aliases)
-    if not feats then return canon, nil end
     local list = {}
-    for tok in feats:gmatch("[^,]+") do
-        tok = util.trim(tok)
-        if tok ~= "" then list[#list + 1] = tok end
+    if feats then
+        for tok in feats:gmatch("[^,]+") do
+            tok = util.trim(tok)
+            if tok ~= "" then list[#list + 1] = tok end
+        end
+    end
+    if type(rawDep) == "table" and type(rawDep.features) == "table" then
+        for _, f in ipairs(rawDep.features) do
+            local fs = util.trim(tostring(f))
+            if fs ~= "" then list[#list + 1] = fs end
+        end
     end
     return canon, (#list > 0 and list or nil)
 end
@@ -307,7 +356,12 @@ local function merged_requests(baseReq, targetName, inlineFeats)
     if not inlineFeats then return baseReq end
     local copy = util.deepcopy(baseReq or {})
     for _, f in ipairs(inlineFeats) do
-        features.add_request(copy, targetName .. ":" .. f)
+        local fs = tostring(f)
+        if fs:sub(1, 1) == "-" then
+            features.add_request(copy, "-" .. targetName .. ":" .. fs:sub(2))
+        else
+            features.add_request(copy, targetName .. ":" .. fs)
+        end
     end
     return copy
 end
@@ -316,18 +370,19 @@ end
 -- which gcpkg will build them.
 function M.order(name, ports, requests, allOpts, roots)
     local aliases = roots and M.aliases(roots) or {}
-    local order, seen, stack = {}, {}, {}
+    local order, seenVisit, emitted, stack, stackList = {}, {}, {}, {}, {}
     local function visit(rawN, req)
         local n, inline = parse_inline_req(rawN, aliases, ports)
         local effReq = merged_requests(req, n, inline)
         local visitKey = inline and (n .. "[" .. table.concat(inline, ",") .. "]") or n
-        if seen[visitKey] then
+        if seenVisit[visitKey] then
             return
         end
         if stack[visitKey] then
-            error("dependency cycle: " .. table.concat(util.keys(stack), " -> ") .. " -> " .. visitKey)
+            error("dependency cycle: " .. table.concat(stackList, " -> ") .. " -> " .. visitKey)
         end
         stack[visitKey] = true
+        stackList[#stackList + 1] = visitKey
         local entry = ports[n]
         if entry and entry.spec then
             for _, dep in ipairs(M.deps(entry, effReq, n, allOpts)) do
@@ -337,10 +392,11 @@ function M.order(name, ports, requests, allOpts, roots)
                 end
             end
         end
+        stackList[#stackList] = nil
         stack[visitKey] = nil
-        seen[visitKey] = true
-        if not seen[n] then
-            seen[n] = true
+        seenVisit[visitKey] = true
+        if not emitted[n] then
+            emitted[n] = true
             order[#order + 1] = n
         end
     end

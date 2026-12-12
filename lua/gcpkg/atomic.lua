@@ -49,11 +49,13 @@ function M.detect_version(srcDir, fallback, opts)
     opts = opts or {}
     local ver, sover
 
-    if opts.cmake_patterns then
+    if opts.cmake_patterns or opts.sover_patterns then
         local cm = fs.read(util.join(srcDir, opts.cmake_file or "CMakeLists.txt")) or ""
-        for _, pat in ipairs(opts.cmake_patterns) do
-            local m = cm:match(pat)
-            if m then ver = m; break end
+        if opts.cmake_patterns then
+            for _, pat in ipairs(opts.cmake_patterns) do
+                local m = cm:match(pat)
+                if m then ver = m; break end
+            end
         end
         if opts.sover_patterns then
             for _, pat in ipairs(opts.sover_patterns) do
@@ -231,7 +233,11 @@ function M.collect_dep_flags(ctx, opts)
     opts = opts or {}
     local incs, libdirs, libs, lflags, rpaths = {}, {}, {}, {}, {}
     local libFilter = opts.lib_filter
-    for _, dep in ipairs(ctx.all_dependencies or {}) do
+    -- `ctx.all_dependencies` is bottom-up (leaves first, direct deps last).
+    -- Unix static linkers require consumers BEFORE their dependencies, so reverse
+    -- when emitting libraries and link flags.
+    local topDown = util.reverse(ctx.all_dependencies or {})
+    for _, dep in ipairs(topDown) do
         for _, p in ipairs(dep.includes or {}) do incs[#incs + 1] = p end
         for _, p in ipairs(dep.libdirs or {}) do
             libdirs[#libdirs + 1] = p
@@ -249,8 +255,17 @@ function M.collect_dep_flags(ctx, opts)
     rpaths = util.uniq(rpaths)
     local flat = {}
     for _, d in ipairs(libdirs) do flat[#flat + 1] = "-L" .. d end
-    for _, r in ipairs(rpaths) do flat[#flat + 1] = r end
-    for _, l in ipairs(libs) do flat[#flat + 1] = "-l" .. l end
+    if opts.rpath ~= false then
+        for _, r in ipairs(rpaths) do flat[#flat + 1] = r end
+    end
+    for _, l in ipairs(libs) do
+        local s = tostring(l)
+        if s:sub(1, 1) == "-" or s:find("/", 1, true) or s:match("%.a$") or s:match("%.so") or s:match("%.dylib$") then
+            flat[#flat + 1] = s
+        else
+            flat[#flat + 1] = "-l" .. s
+        end
+    end
     for _, f in ipairs(lflags) do flat[#flat + 1] = f end
     return {
         includes = incs,

@@ -2,10 +2,12 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cerrno>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <limits>
 #include <string>
 #include <utility>
 #include <vector>
@@ -43,19 +45,25 @@ void appendIndent(std::string& out, int depth) {
     out.append(static_cast<std::size_t>(depth * 2), ' ');
 }
 
-void encodeValue(lua_State* L, int idx, bool pretty, int depth, std::string& out) {
+bool encodeValue(lua_State* L, int idx, bool pretty, int depth, std::string& out,
+                 std::string& err) {
     if (depth > 128) {
-        luaL_error(L, "json.encode: nesting depth exceeded");
+        err = "json.encode: nesting depth exceeded";
+        return false;
+    }
+    if (!lua_checkstack(L, 8)) {
+        err = "json.encode: Lua stack overflow";
+        return false;
     }
     idx = lua_absindex(L, idx);
     int t = lua_type(L, idx);
     switch (t) {
         case LUA_TNIL:
             out += "null";
-            return;
+            return true;
         case LUA_TBOOLEAN:
             out += lua_toboolean(L, idx) ? "true" : "false";
-            return;
+            return true;
         case LUA_TNUMBER:
             if (lua_isinteger(L, idx)) {
                 out += std::to_string(lua_tointeger(L, idx));
@@ -69,12 +77,12 @@ void encodeValue(lua_State* L, int idx, bool pretty, int depth, std::string& out
                     out += buf;
                 }
             }
-            return;
+            return true;
         case LUA_TSTRING: {
             std::size_t len = 0;
             const char* s = lua_tolstring(L, idx, &len);
             appendEscaped(out, s, len);
-            return;
+            return true;
         }
         case LUA_TTABLE: {
             // Determine whether table is a dense 1..N array.
@@ -100,7 +108,7 @@ void encodeValue(lua_State* L, int idx, bool pretty, int depth, std::string& out
             }
             if (count == 0) {
                 out += "{}";
-                return;
+                return true;
             }
             if (isArray && static_cast<std::size_t>(maxIdx) == count) {
                 out.push_back('[');
@@ -111,15 +119,16 @@ void encodeValue(lua_State* L, int idx, bool pretty, int depth, std::string& out
                         appendIndent(out, depth + 1);
                     }
                     lua_rawgeti(L, idx, i);
-                    encodeValue(L, -1, pretty, depth + 1, out);
+                    bool ok = encodeValue(L, -1, pretty, depth + 1, out, err);
                     lua_pop(L, 1);
+                    if (!ok) return false;
                 }
                 if (pretty) {
                     out.push_back('\n');
                     appendIndent(out, depth);
                 }
                 out.push_back(']');
-                return;
+                return true;
             }
 
             // Object: collect (keyStr, rawKeyRef) pairs sorted deterministically.
@@ -177,21 +186,22 @@ void encodeValue(lua_State* L, int idx, bool pretty, int depth, std::string& out
                     lua_pushlstring(L, entries[i].keyStr.data(), entries[i].keyStr.size());
                 }
                 lua_rawget(L, idx);
-                encodeValue(L, -1, pretty, depth + 1, out);
+                bool ok = encodeValue(L, -1, pretty, depth + 1, out, err);
                 lua_pop(L, 1);
+                if (!ok) return false;
             }
             if (pretty && !entries.empty()) {
                 out.push_back('\n');
                 appendIndent(out, depth);
             }
             out.push_back('}');
-            return;
+            return true;
         }
         default: {
-            std::string s = luaL_tolstring(L, idx, nullptr);
-            lua_pop(L, 1);
+            const char* tn = luaL_typename(L, idx);
+            std::string s = tn ? tn : "unknown";
             appendEscaped(out, s.data(), s.size());
-            return;
+            return true;
         }
     }
 }
@@ -201,23 +211,30 @@ public:
     JsonParser(lua_State* L, const char* data, std::size_t len)
         : L_(L), data_(data), len_(len), pos_(0) {}
 
-    void parseRoot() {
+    bool parseRoot() {
         skipWs();
-        parseValue(0);
+        if (!parseValue(0)) return false;
         skipWs();
         if (pos_ != len_) {
-            fail("trailing characters after JSON value");
+            return fail("trailing characters after JSON value");
         }
+        return true;
     }
+
+    const std::string& error() const { return err_; }
 
 private:
     lua_State* L_;
     const char* data_;
     std::size_t len_;
     std::size_t pos_;
+    std::string err_;
 
-    void fail(const char* msg) {
-        luaL_error(L_, "json.decode error at byte %d: %s", static_cast<int>(pos_ + 1), msg);
+    bool fail(const char* msg) {
+        if (err_.empty()) {
+            err_ = "json.decode error at byte " + std::to_string(pos_ + 1) + ": " + msg;
+        }
+        return false;
     }
 
     void skipWs() {
@@ -249,8 +266,8 @@ private:
         }
     }
 
-    unsigned int parseHex4() {
-        if (pos_ + 4 > len_) fail("truncated \\u escape");
+    bool parseHex4(unsigned int& out) {
+        if (pos_ + 4 > len_) return fail("truncated \\u escape");
         unsigned int v = 0;
         for (int i = 0; i < 4; ++i) {
             char c = data_[pos_++];
@@ -258,27 +275,28 @@ private:
             if (c >= '0' && c <= '9') v |= static_cast<unsigned int>(c - '0');
             else if (c >= 'a' && c <= 'f') v |= static_cast<unsigned int>(c - 'a' + 10);
             else if (c >= 'A' && c <= 'F') v |= static_cast<unsigned int>(c - 'A' + 10);
-            else fail("invalid hex digit in \\u escape");
+            else return fail("invalid hex digit in \\u escape");
         }
-        return v;
+        out = v;
+        return true;
     }
 
-    std::string parseString() {
-        if (pos_ >= len_ || data_[pos_] != '"') fail("expected '\"'");
+    bool parseString(std::string& out) {
+        if (pos_ >= len_ || data_[pos_] != '"') return fail("expected '\"'");
         ++pos_;
-        std::string out;
+        out.clear();
         std::size_t chunkStart = pos_;
         while (pos_ < len_) {
             unsigned char c = static_cast<unsigned char>(data_[pos_]);
             if (c == '"') {
                 if (pos_ > chunkStart) out.append(data_ + chunkStart, pos_ - chunkStart);
                 ++pos_;
-                return out;
+                return true;
             }
             if (c == '\\') {
                 if (pos_ > chunkStart) out.append(data_ + chunkStart, pos_ - chunkStart);
                 ++pos_;
-                if (pos_ >= len_) fail("unterminated string escape");
+                if (pos_ >= len_) return fail("unterminated string escape");
                 char esc = data_[pos_++];
                 switch (esc) {
                     case '"': out.push_back('"'); break;
@@ -290,54 +308,59 @@ private:
                     case 'r': out.push_back('\r'); break;
                     case 't': out.push_back('\t'); break;
                     case 'u': {
-                        unsigned int cp = parseHex4();
+                        unsigned int cp = 0;
+                        if (!parseHex4(cp)) return false;
                         if (cp >= 0xD800 && cp <= 0xDBFF && pos_ + 2 <= len_ &&
                             data_[pos_] == '\\' && data_[pos_ + 1] == 'u') {
+                            std::size_t savedPos = pos_;
                             pos_ += 2;
-                            unsigned int low = parseHex4();
-                            if (low >= 0xDC00 && low <= 0xDFFF) {
+                            unsigned int low = 0;
+                            if (parseHex4(low) && low >= 0xDC00 && low <= 0xDFFF) {
                                 cp = 0x10000 + (((cp - 0xD800) << 10) | (low - 0xDC00));
+                            } else {
+                                // Not a valid low surrogate pair: rewind so the following escape is parsed normally.
+                                err_.clear();
+                                pos_ = savedPos;
                             }
                         }
                         appendUtf8(out, cp);
                         break;
                     }
-                    default: fail("invalid escape character");
+                    default: return fail("invalid escape character");
                 }
                 chunkStart = pos_;
             } else if (c < 0x20) {
-                fail("unescaped control character in string");
+                return fail("unescaped control character in string");
             } else {
                 ++pos_;
             }
         }
-        fail("unterminated string");
-        return "";
+        return fail("unterminated string");
     }
 
-    void parseNumber() {
+    bool parseNumber() {
         std::size_t start = pos_;
         bool isFloat = false;
         if (pos_ < len_ && data_[pos_] == '-') ++pos_;
-        if (pos_ >= len_) fail("invalid number");
+        if (pos_ >= len_) return fail("invalid number");
         if (data_[pos_] == '0') {
             ++pos_;
         } else if (data_[pos_] >= '1' && data_[pos_] <= '9') {
             while (pos_ < len_ && data_[pos_] >= '0' && data_[pos_] <= '9') ++pos_;
         } else {
-            fail("invalid number");
+            return fail("invalid number");
         }
         if (pos_ < len_ && data_[pos_] == '.') {
             isFloat = true;
             ++pos_;
-            if (pos_ >= len_ || data_[pos_] < '0' || data_[pos_] > '9') fail("invalid fraction");
+            if (pos_ >= len_ || data_[pos_] < '0' || data_[pos_] > '9') return fail("invalid fraction");
             while (pos_ < len_ && data_[pos_] >= '0' && data_[pos_] <= '9') ++pos_;
         }
         if (pos_ < len_ && (data_[pos_] == 'e' || data_[pos_] == 'E')) {
             isFloat = true;
             ++pos_;
             if (pos_ < len_ && (data_[pos_] == '+' || data_[pos_] == '-')) ++pos_;
-            if (pos_ >= len_ || data_[pos_] < '0' || data_[pos_] > '9') fail("invalid exponent");
+            if (pos_ >= len_ || data_[pos_] < '0' || data_[pos_] > '9') return fail("invalid exponent");
             while (pos_ < len_ && data_[pos_] >= '0' && data_[pos_] <= '9') ++pos_;
         }
         std::string numStr(data_ + start, pos_ - start);
@@ -345,95 +368,128 @@ private:
             char* end = nullptr;
             errno = 0;
             long long iv = std::strtoll(numStr.c_str(), &end, 10);
-            if (errno == 0 && end && *end == '\0') {
+            if (errno == 0 && end && *end == '\0' &&
+                iv >= static_cast<long long>(std::numeric_limits<lua_Integer>::min()) &&
+                iv <= static_cast<long long>(std::numeric_limits<lua_Integer>::max())) {
                 lua_pushinteger(L_, static_cast<lua_Integer>(iv));
-                return;
+                return true;
             }
         }
         char* end = nullptr;
         double dv = std::strtod(numStr.c_str(), &end);
-        if (!end || *end != '\0') fail("invalid number");
+        if (!end || *end != '\0') return fail("invalid number");
         lua_pushnumber(L_, dv);
+        return true;
     }
 
-    void parseArray(int depth) {
+    bool parseArray(int depth) {
         ++pos_;  // '['
         lua_newtable(L_);
         skipWs();
         if (pos_ < len_ && data_[pos_] == ']') {
             ++pos_;
-            return;
+            return true;
         }
         lua_Integer idx = 1;
         while (true) {
             skipWs();
-            parseValue(depth + 1);
+            if (!parseValue(depth + 1)) {
+                lua_pop(L_, 1);
+                return false;
+            }
             lua_rawseti(L_, -2, idx++);
             skipWs();
-            if (pos_ >= len_) fail("unterminated array");
+            if (pos_ >= len_) {
+                lua_pop(L_, 1);
+                return fail("unterminated array");
+            }
             if (data_[pos_] == ']') {
                 ++pos_;
-                return;
+                return true;
             }
-            if (data_[pos_] != ',') fail("expected ',' or ']' in array");
+            if (data_[pos_] != ',') {
+                lua_pop(L_, 1);
+                return fail("expected ',' or ']' in array");
+            }
             ++pos_;
         }
     }
 
-    void parseObject(int depth) {
+    bool parseObject(int depth) {
         ++pos_;  // '{'
         lua_newtable(L_);
         skipWs();
         if (pos_ < len_ && data_[pos_] == '}') {
             ++pos_;
-            return;
+            return true;
         }
+        std::string key;
         while (true) {
             skipWs();
-            std::string key = parseString();
+            if (!parseString(key)) {
+                lua_pop(L_, 1);
+                return false;
+            }
             skipWs();
-            if (pos_ >= len_ || data_[pos_] != ':') fail("expected ':' after object key");
+            if (pos_ >= len_ || data_[pos_] != ':') {
+                lua_pop(L_, 1);
+                return fail("expected ':' after object key");
+            }
             ++pos_;
             skipWs();
             lua_pushlstring(L_, key.data(), key.size());
-            parseValue(depth + 1);
+            if (!parseValue(depth + 1)) {
+                lua_pop(L_, 2);
+                return false;
+            }
             lua_rawset(L_, -3);
             skipWs();
-            if (pos_ >= len_) fail("unterminated object");
+            if (pos_ >= len_) {
+                lua_pop(L_, 1);
+                return fail("unterminated object");
+            }
             if (data_[pos_] == '}') {
                 ++pos_;
-                return;
+                return true;
             }
-            if (data_[pos_] != ',') fail("expected ',' or '}' in object");
+            if (data_[pos_] != ',') {
+                lua_pop(L_, 1);
+                return fail("expected ',' or '}' in object");
+            }
             ++pos_;
         }
     }
 
-    void parseValue(int depth) {
-        if (depth > 128) fail("nesting depth exceeded");
-        if (pos_ >= len_) fail("unexpected end of JSON");
-        luaL_checkstack(L_, 8, "json.decode stack overflow");
+    bool parseValue(int depth) {
+        if (depth > 128) return fail("nesting depth exceeded");
+        if (pos_ >= len_) return fail("unexpected end of JSON");
+        if (!lua_checkstack(L_, 8)) return fail("Lua stack overflow");
         char c = data_[pos_];
         if (c == '"') {
-            std::string s = parseString();
+            std::string s;
+            if (!parseString(s)) return false;
             lua_pushlstring(L_, s.data(), s.size());
+            return true;
         } else if (c == '{') {
-            parseObject(depth);
+            return parseObject(depth);
         } else if (c == '[') {
-            parseArray(depth);
+            return parseArray(depth);
         } else if (c == 't' && pos_ + 4 <= len_ && std::memcmp(data_ + pos_, "true", 4) == 0) {
             pos_ += 4;
             lua_pushboolean(L_, 1);
+            return true;
         } else if (c == 'f' && pos_ + 5 <= len_ && std::memcmp(data_ + pos_, "false", 5) == 0) {
             pos_ += 5;
             lua_pushboolean(L_, 0);
+            return true;
         } else if (c == 'n' && pos_ + 4 <= len_ && std::memcmp(data_ + pos_, "null", 4) == 0) {
             pos_ += 4;
             lua_pushnil(L_);
+            return true;
         } else if (c == '-' || (c >= '0' && c <= '9')) {
-            parseNumber();
+            return parseNumber();
         } else {
-            fail("unexpected token");
+            return fail("unexpected token");
         }
     }
 };
@@ -442,18 +498,40 @@ private:
 
 int l_json_encode(lua_State* L) {
     bool pretty = lua_toboolean(L, 2) != 0;
-    std::string out;
-    out.reserve(256);
-    encodeValue(L, 1, pretty, 0, out);
-    lua_pushlstring(L, out.data(), out.size());
+    char errBuf[256] = {0};
+    bool ok = false;
+    {
+        std::string out;
+        std::string err;
+        out.reserve(256);
+        ok = encodeValue(L, 1, pretty, 0, out, err);
+        if (ok) {
+            lua_pushlstring(L, out.data(), out.size());
+        } else {
+            std::snprintf(errBuf, sizeof(errBuf), "%s", err.c_str());
+        }
+    }
+    if (!ok) {
+        return luaL_error(L, "%s", errBuf);
+    }
     return 1;
 }
 
 int l_json_decode(lua_State* L) {
     std::size_t len = 0;
     const char* data = luaL_checklstring(L, 1, &len);
-    JsonParser parser(L, data, len);
-    parser.parseRoot();
+    char errBuf[256] = {0};
+    bool ok = false;
+    {
+        JsonParser parser(L, data, len);
+        ok = parser.parseRoot();
+        if (!ok) {
+            std::snprintf(errBuf, sizeof(errBuf), "%s", parser.error().c_str());
+        }
+    }
+    if (!ok) {
+        return luaL_error(L, "%s", errBuf);
+    }
     return 1;
 }
 

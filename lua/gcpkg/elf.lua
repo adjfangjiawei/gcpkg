@@ -11,18 +11,13 @@
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local abi = require("gcpkg.abi")
+local exec = require("gcpkg.exec")
 local M = { _tools = nil }
 
 local function read_head(path, nbytes)
-    if type(io) == "table" and type(io.open) == "function" then
-        local f = io.open(path, "rb")
-        if not f then return nil end
-        local data = f:read(nbytes)
-        f:close()
-        return data
+    if fs.read_head then
+        return fs.read_head(path, nbytes)
     end
-    local ok, out = pcall(gcpkg.capture, { "head", "-c", tostring(nbytes), path }, {})
-    if ok and type(out) == "string" then return out end
     local full = fs.read(path)
     return full and full:sub(1, nbytes) or nil
 end
@@ -41,7 +36,8 @@ local function find_bin(names, extraDirs)
         end
     end
     local pathEnv = gcpkg.sys.getenv("PATH") or "/usr/bin:/bin"
-    for d in pathEnv:gmatch("[^:;]+") do
+    local sepPat = (gcpkg.sys.os() == "windows") and "[^;]+" or "[^:]+"
+    for d in pathEnv:gmatch(sepPat) do
         for _, n in ipairs(names) do
             local p = util.join(d, n)
             if fs.isfile(p) then return p end
@@ -124,11 +120,11 @@ end
 function M.detect_compilers(path)
     local tools = resolve_tools()
     if not tools.readelf or not fs.isfile(path) then return {} end
-    local ok, out = pcall(gcpkg.capture, { tools.readelf, "-p", ".comment", path }, {})
-    if not ok or type(out) ~= "string" or out == "" then return {} end
+    local ok, out, code = pcall(exec.capture, { tools.readelf, "-p", ".comment", path }, { toolchain = false })
+    if not ok or code ~= 0 or type(out) ~= "string" or out == "" then return {} end
     local comps, seen = {}, {}
     local low = out:lower()
-    if low:find("clang version", 1, true) or low:find("clang ", 1, true) then
+    if low:find("clang ", 1, true) then
         add_unique(comps, seen, "clang")
     end
     if out:find("GCC:", 1, true) then
@@ -162,11 +158,13 @@ function M.inspect_file(path)
     local seenNeeded, seenRpath, seenIsa, seenCxx, seenLibc = {}, {}, {}, {}, {}
 
     local tools = resolve_tools()
+    local readelfOk = false
     if tools.readelf then
-        local ok, out = pcall(gcpkg.capture, {
+        local ok, out, code = pcall(exec.capture, {
             tools.readelf, "-h", "-l", "-d", "-V", "-n", "-S", path,
-        }, {})
-        if ok and type(out) == "string" and out ~= "" then
+        }, { toolchain = false })
+        if ok and code == 0 and type(out) == "string" and out ~= "" then
+            readelfOk = true
             -- Machine
             local mach = out:match("Machine:%s*([^\r\n]+)")
             if mach then
@@ -181,8 +179,9 @@ function M.inspect_file(path)
                         or out:match("INTERP[^\r\n]*\r?\n%s*%[Requesting program interpreter:%s*([^%]]+)%]")
             if interp then res.interp = util.trim(interp) end
 
-            -- Dynamic section presence
-            local hasDynamic = out:find("DYNAMIC", 1, true) ~= nil
+            -- Dynamic section presence (match program header or dynamic section heading, not arbitrary symbols)
+            local hasDynamic = (out:find("Dynamic section at offset", 1, true) ~= nil)
+                            or (out:match("\n%s*DYNAMIC%s+") ~= nil)
 
             -- DT_NEEDED, DT_RPATH, DT_RUNPATH
             for line in out:gmatch("[^\r\n]+") do
@@ -216,13 +215,14 @@ function M.inspect_file(path)
             end
 
             -- CUDA fatbin section
-            if out:find("%.nv_fatbin", 1, false) or out:find("nv_fatbin", 1, true) then
+            if out:find("nv_fatbin", 1, true) then
                 res.has_nv_fatbin = true
             end
 
             res.is_static = (not hasDynamic) and (res.interp == nil) and (#res.needed == 0)
         end
-    else
+    end
+    if not readelfOk then
         local basic = lua_elf64_basic(path)
         if basic then
             res.machine = basic.machine
@@ -255,17 +255,20 @@ function M.inspect_file(path)
     if res.has_nv_fatbin then
         res.highest_ring = math.max(res.highest_ring, abi.RING.KERNEL_DRIVER)
         if tools.cuobjdump then
-            local ok, out = pcall(gcpkg.capture, { tools.cuobjdump, "--list-elf", path }, {})
+            local ok, out, code = pcall(exec.capture, { tools.cuobjdump, "--list-elf", path }, { toolchain = false })
             local seenSm = {}
-            if ok and out then
+            if ok and code == 0 and out then
                 for sm in out:gmatch("sm_(%d+)") do
                     add_unique(res.cuda_sms, seenSm, "sm_" .. sm)
                 end
             end
-            local ok2, out2 = pcall(gcpkg.capture, { tools.cuobjdump, "--list-ptx", path }, {})
+            local ok2, out2, code2 = pcall(exec.capture, { tools.cuobjdump, "--list-ptx", path }, { toolchain = false })
             local seenPtx = {}
-            if ok2 and out2 then
+            if ok2 and code2 == 0 and out2 then
                 for sm in out2:gmatch("sm_(%d+)") do
+                    add_unique(res.cuda_ptx, seenPtx, "compute_" .. sm)
+                end
+                for sm in out2:gmatch("compute_(%d+)") do
                     add_unique(res.cuda_ptx, seenPtx, "compute_" .. sm)
                 end
             end
@@ -280,8 +283,8 @@ end
 function M.inspect_archive(path)
     local tools = resolve_tools()
     if not tools.nm or not fs.isfile(path) then return nil end
-    local ok, out = pcall(gcpkg.capture, { tools.nm, "-g", path }, {})
-    if not ok or type(out) ~= "string" then return nil end
+    local ok, out, code = pcall(exec.capture, { tools.nm, "-g", path }, { toolchain = false })
+    if not ok or code ~= 0 or type(out) ~= "string" then return nil end
     local runtimes, seen = {}, {}
     if out:find("_ZNSt3__1", 1, true) or out:find("_ZNKSt3__1", 1, true)
        or out:find("St3__1", 1, true) then
@@ -352,24 +355,37 @@ function M.inspect_prefix(prefix, oldStore, opts)
     local seenSm, seenPtx, seenCxx, seenLibc, seenArCxx = {}, {}, {}, {}, {}
     local seenComp, seenArComp = {}, {}
 
-    local elfCandidates = {}
+    local elfCandidates, seenRealElf = {}, {}
+    local function pushElf(f)
+        local rp = (fs.realpath and fs.realpath(f)) or f
+        if not seenRealElf[rp] and M.is_elf(f) then
+            seenRealElf[rp] = true
+            elfCandidates[#elfCandidates + 1] = f
+            return true
+        end
+        return false
+    end
     for _, sub in ipairs({ "bin", "sbin" }) do
         for _, f in ipairs(walk_shallow(util.join(prefix, sub), 2)) do
-            if M.is_elf(f) then elfCandidates[#elfCandidates + 1] = f end
+            pushElf(f)
         end
     end
-    local archives = {}
+    local archives, seenRealAr = {}, {}
     for _, sub in ipairs({ "lib", "lib64" }) do
         for _, f in ipairs(walk_shallow(util.join(prefix, sub), 2)) do
             local name = util.basename(f)
-            if name:match("%.so") and M.is_elf(f) then
-                elfCandidates[#elfCandidates + 1] = f
-                summary.has_shared_libs = true
+            if name:match("%.so") then
+                if pushElf(f) then summary.has_shared_libs = true end
             elseif name:match("%.a$") then
-                archives[#archives + 1] = f
+                local rp = (fs.realpath and fs.realpath(f)) or f
+                if not seenRealAr[rp] then
+                    seenRealAr[rp] = true
+                    archives[#archives + 1] = f
+                end
             end
         end
     end
+    table.sort(archives)
     summary.archive_count = #archives
 
     for _, f in ipairs(elfCandidates) do

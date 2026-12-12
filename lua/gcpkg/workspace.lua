@@ -203,7 +203,7 @@ function M.roots(projectDir, base, y)
     for _, r in ipairs(base or {}) do
         out[#out + 1] = r
     end
-    return util.uniq(out)
+    return port.expand_roots(out)
 end
 
 function M.scope_of(dir, projectDir)
@@ -226,11 +226,11 @@ function M.dep_name(spec)
     if type(spec) == "table" then
         local raw = tostring(spec.name or spec[1] or "")
         if raw:find(":") then return raw end
-        return (raw:gsub("@.*$", ""))
+        return (raw:gsub("%[.-%]", ""):gsub("@.*$", ""))
     end
     local s = tostring(spec)
     if s:find(":") then return s end
-    return (s:gsub("@.*$", ""))
+    return (s:gsub("%[.-%]", ""):gsub("@.*$", ""))
 end
 
 function M.dep_version(spec)
@@ -238,13 +238,13 @@ function M.dep_version(spec)
         if spec.version then return tostring(spec.version) end
         local raw = tostring(spec.name or spec[1] or "")
         if not raw:find(":") then
-            return raw:match("^[^@]+@(.+)$")
+            return (raw:gsub("%[.-%]", "")):match("^[^@]+@(.+)$")
         end
         return nil
     end
     local s = tostring(spec)
     if s:find(":") then return nil end
-    return s:match("^[^@]+@(.+)$")
+    return (s:gsub("%[.-%]", "")):match("^[^@]+@(.+)$")
 end
 
 function M.dep_string(spec)
@@ -722,7 +722,7 @@ function M.add(projectDir, specs, opts)
         target = util.join(projectDir, "gcpkg.yaml")
         fallback = util.basename(projectDir)
     end
-    local y = M.read_yaml(target)
+    local y = M.read_yaml(target) or {}
     local deps = M.dependencies(y)
     local log = require("gcpkg.log")
     for _, raw in ipairs(specs) do
@@ -819,7 +819,7 @@ function M.remove(projectDir, specs, opts)
         target = util.join(projectDir, "gcpkg.yaml")
         fallback = util.basename(projectDir)
     end
-    local y = M.read_yaml(target)
+    local y = M.read_yaml(target) or {}
     local deps = M.dependencies(y)
     local log = require("gcpkg.log")
     for _, raw in ipairs(specs) do
@@ -847,7 +847,7 @@ function M.list(projectDir, opts)
     opts = opts or {}
     local log = require("gcpkg.log")
     local target = util.join(projectDir, "gcpkg.yaml")
-    local y = M.read_yaml(target)
+    local y = M.read_yaml(target) or {}
     local deps = M.dependencies(y)
     local global = M.dependencies(M.read_yaml(M.global_yaml_path(opts.storeRoot)))
     local roots = opts.roots or {}
@@ -966,7 +966,7 @@ function M.set_options(projectDir, specs, opts)
         error("not inside a gcpkg project (no gcpkg.yaml found); run `gcpkg new DIR` first")
     end
     local target = util.join(projectDir, "gcpkg.yaml")
-    local y = M.read_yaml(target) or {}
+    local y = M.read_yaml(target) or {} or {}
     y.options = type(y.options) == "table" and y.options or {}
     local patch = {}
     for _, s in ipairs(specs or {}) do
@@ -1134,7 +1134,7 @@ end
 -- `gcpkg install` with no argument: install a project's declared libraries
 -- only (no project sources), then refresh its lock file.
 function M.install_project(projectDir, cfg)
-    local y = M.read_yaml(util.join(projectDir, "gcpkg.yaml"))
+    local y = M.read_yaml(util.join(projectDir, "gcpkg.yaml")) or {}
     local luaSpec = M.load_lua_spec(projectDir)
     local tc = require("gcpkg.toolchain")
     local prevTc = tc.with_project_abi(y.abi, y.toolchain)

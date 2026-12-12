@@ -189,6 +189,7 @@ function M.build(projectDir, cfg, opts)
         compdb = util.join(buildDir, "compile_commands.json"),
         systems = cfg.systems or cfg.system or spec.systems or y.systems or y.system,
         projects = spec.projects or y.projects or {},
+        roots = roots,
     })
     if opts.skip_build ~= true then
         fs.write(projectLog, "== gcpkg project " .. (spec.name or util.basename(projectDir)) .. " ==\n")
@@ -198,16 +199,27 @@ function M.build(projectDir, cfg, opts)
     -- Same interception trick for projects: any build system invoked through
     -- ctx.exec (make, autotools, cargo, ...) contributes compdb entries too.
     local wrapper = gcpkg.sys.wrapper_bin()
+    local wrapperReal = fs.realpath(wrapper) or wrapper
     local binDir = util.join(gdir, "bin")
     local ccLink, cxxLink = util.join(binDir, "cc"), util.join(binDir, "c++")
-    fs.symlink(wrapper, ccLink)
-    fs.symlink(wrapper, cxxLink)
+    if not fs.isfile(ccLink) or fs.realpath(ccLink) ~= wrapperReal then fs.symlink(wrapper, ccLink) end
+    if not fs.isfile(cxxLink) or fs.realpath(cxxLink) ~= wrapperReal then fs.symlink(wrapper, cxxLink) end
+    local function safeCompiler(kind)
+        local c = gcpkg.sys.compiler(kind)
+        local cReal = c and fs.realpath(c) or c
+        if not c or c == "" or c == ccLink or c == cxxLink or cReal == wrapperReal or tostring(c):find("gcpkg-intercept", 1, true) then
+            c = toolchain.compiler_for_files(kind)
+        end
+        return c
+    end
+    local ccReal = safeCompiler("cc")
+    local cxxReal = safeCompiler("cxx")
     local injectBase = util.merge(proxy.env(), injection.env)
     local interceptEnv = util.merge(injectBase, toolchain.env(injectBase), {
         CC = ccLink,
         CXX = cxxLink,
-        GCPKG_CC_REAL = gcpkg.sys.compiler("cc"),
-        GCPKG_CXX_REAL = gcpkg.sys.compiler("cxx"),
+        GCPKG_CC_REAL = ccReal,
+        GCPKG_CXX_REAL = cxxReal,
         GCPKG_INTERCEPT_LOG = jsonl,
         GCPKG_INTERCEPT_TAG = "project:" .. (spec.name or "project"),
     })
@@ -241,7 +253,9 @@ function M.build(projectDir, cfg, opts)
         inject = injection,
         inject_dir = injection.dir,
         install_prefix = installPrefix,
-        cfg = cfg,
+        cfg = projectCfg,
+        ports = roots,
+        store = projectCfg.store,
         log = projectLog,
         jobs = cfg.jobs or gcpkg.sys.nproc(),
         includes = util.uniq(includes),
@@ -256,7 +270,7 @@ function M.build(projectDir, cfg, opts)
         intercept_log = jsonl,
         compdb_log = jsonl,
         env = interceptEnv,
-        compiler = { cc = gcpkg.sys.compiler("cc"), cxx = gcpkg.sys.compiler("cxx"),
+        compiler = { cc = ccReal, cxx = cxxReal,
                      wrapper_cc = ccLink, wrapper_cxx = cxxLink },
     }
     ctx.exec = function(cmd, o)
@@ -290,8 +304,13 @@ function M.build(projectDir, cfg, opts)
     if opts.skip_build ~= true then
         local explicitSys = opts.systems or opts.system or cfg.systems or cfg.system
         local explicitCmd = opts.cmd or cfg.cmd
-        local useExplicitInner = (explicitCmd ~= nil and explicitCmd ~= "")
-            or (explicitSys ~= nil and explicitSys ~= "" and explicitSys ~= "gcpkg" and explicitSys ~= "lua")
+        local hasExplicitSys = false
+        if type(explicitSys) == "table" then
+            hasExplicitSys = #explicitSys > 0
+        elseif explicitSys ~= nil and explicitSys ~= "" and explicitSys ~= "gcpkg" and explicitSys ~= "lua" then
+            hasExplicitSys = true
+        end
+        local useExplicitInner = (explicitCmd ~= nil and explicitCmd ~= "") or hasExplicitSys
         if not useExplicitInner and type(spec.build) ~= "function" then
             error(projectDir .. "/gcpkg.lua (or build.lua) must define build(ctx), or remove it to auto-drive the inner build system")
         end
@@ -316,11 +335,16 @@ function M.build(projectDir, cfg, opts)
             log.info("  compiled in " ..
                      string.format("%.1fs", gcpkg.sys.now() - buildStart))
         end
-        for _, extra in ipairs(extras.compdb_files or {}) do
-            -- returned by build() so e.g. a CMake-driven project can contribute
-            jsonl = util.join(gdir, "compdb", "project.jsonl")
-            for _, e in ipairs(compdb.read(extra, "json")) do
-                compdb.record(jsonl, e)
+        if #(extras.compdb_files or {}) > 0 then
+            local json = require("gcpkg.json")
+            local lines = {}
+            for _, extra in ipairs(extras.compdb_files) do
+                for _, e in ipairs(compdb.read(extra, "json")) do
+                    lines[#lines + 1] = json.encode(e)
+                end
+            end
+            if #lines > 0 then
+                fs.append(jsonl, table.concat(lines, "\n") .. "\n")
             end
         end
     end

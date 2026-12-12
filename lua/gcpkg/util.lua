@@ -8,22 +8,32 @@ end
 function U.join(...)
     local n = select("#", ...)
     local parts = {}
-    local first = tostring(select(1, ...) or "")
+    local isAbs = false
+    local sawNonEmpty = false
     for i = 1, n do
         local v = tostring(select(i, ...) or "")
-        for seg in v:gmatch("[^/]+") do
-            if seg == ".." then
-                if #parts > 0 and parts[#parts] ~= ".." then
-                    table.remove(parts)
-                else
+        if v ~= "" then
+            if not sawNonEmpty then
+                sawNonEmpty = true
+                isAbs = U.isabs(v)
+            end
+            for seg in v:gmatch("[^/]+") do
+                if seg == ".." then
+                    if #parts > 0 and parts[#parts] ~= ".." then
+                        table.remove(parts)
+                    elseif not isAbs then
+                        parts[#parts + 1] = seg
+                    end
+                elseif seg ~= "." then
                     parts[#parts + 1] = seg
                 end
-            elseif seg ~= "." then
-                parts[#parts + 1] = seg
             end
         end
     end
-    local prefix = U.isabs(first) and "/" or ""
+    local prefix = isAbs and "/" or ""
+    if not isAbs and #parts == 0 and sawNonEmpty then
+        return "."
+    end
     return prefix .. table.concat(parts, "/")
 end
 
@@ -39,7 +49,11 @@ function U.basename(p)
 end
 
 function U.dirname(p)
-    local d = tostring(p):match("^(.*)/[^/]+/?$")
+    local s = tostring(p or ""):gsub("/+", "/"):gsub("/$", "")
+    if s == "" then
+        return U.isabs(p) and "/" or "."
+    end
+    local d = s:match("^(.*)/[^/]+$")
     if not d or d == "" then
         return U.isabs(p) and "/" or "."
     end

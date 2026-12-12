@@ -158,6 +158,8 @@ function M.normalize_port(raw)
     if raw.verify ~= nil then
         if raw.verify == false or tostring(raw.verify) == "false" then
             out.skip_post_install = true
+        elseif raw.verify == true or tostring(raw.verify) == "true" then
+            out.skip_post_install = false
         end
     end
     if raw.strict_versions ~= nil then
@@ -323,7 +325,7 @@ function M.merge_port(base, over)
     if type(over) ~= "table" then return out end
     for k, v in pairs(over) do
         if MAP_KEYS[k] and type(v) == "table" and type(out[k]) == "table" then
-            out[k] = util.merge(out[k], v)
+            out[k] = util.merge(out[k], util.deepcopy(v))
         elseif LIST_KEYS[k] and type(v) == "table" and type(out[k]) == "table" then
             out[k] = util.concat(out[k], v)
         elseif (k == "cflags" or k == "cxxflags" or k == "cppflags" or k == "ldflags") and
@@ -368,10 +370,16 @@ function M.add_cli(store, spec)
             local targetKey = key == "configure_args" and "args"
                               or (key == "extra_dependencies" and "add_dependencies" or key)
             entry[targetKey] = type(entry[targetKey]) == "table" and entry[targetKey] or {}
-            if op == "+=" or #entry[targetKey] > 0 then
+            if op == "+=" then
                 entry[targetKey][#entry[targetKey] + 1] = val
             else
                 entry[targetKey] = { val }
+            end
+        elseif key == "cflags" or key == "cxxflags" or key == "cppflags" or key == "ldflags" then
+            if op == "+=" and type(entry[key]) == "string" and entry[key] ~= "" then
+                entry[key] = entry[key] .. " " .. val
+            else
+                entry[key] = val
             end
         elseif key == "dependencies" then
             entry.dependencies = util.split(val, ",")
@@ -840,17 +848,21 @@ function M.dedup_configure_args(args)
         end
         return nil
     end
-    local seen, out = {}, {}
+    local seen, rev = {}, {}
     for i = #args, 1, -1 do
         local k = key_of(args[i])
         if k then
             if not seen[k] then
                 seen[k] = true
-                table.insert(out, 1, tostring(args[i]))
+                rev[#rev + 1] = tostring(args[i])
             end
         else
-            table.insert(out, 1, tostring(args[i]))
+            rev[#rev + 1] = tostring(args[i])
         end
+    end
+    local out = {}
+    for i = #rev, 1, -1 do
+        out[#out + 1] = rev[i]
     end
     return out
 end

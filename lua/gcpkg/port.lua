@@ -538,16 +538,17 @@ function M.install(spec_name, cfg)
         portOpts.source.dir = util.abs(portOpts.source.dir, cfg.project_dir)
     end
 
-    local dir = M.find(name, cfg.ports)
+    local inlineSpec = cfg.inline_specs and (cfg.inline_specs[rawName] or cfg.inline_specs[name]) or nil
+    local dir = (not inlineSpec) and M.find(name, cfg.ports) or nil
     local spec, fspec
     local isInline = false
-    if dir then
-        spec = M.load(dir)
-        fspec = M.features_file(dir) or {}
-    elseif cfg.inline_specs and cfg.inline_specs[name] then
-        spec = util.deepcopy(cfg.inline_specs[name])
+    if inlineSpec then
+        spec = util.deepcopy(inlineSpec)
         fspec = {}
         isInline = true
+    elseif dir then
+        spec = M.load(dir)
+        fspec = M.features_file(dir) or {}
     elseif portOpts.source and (portOpts.source.url or portOpts.source.git or portOpts.source.dir) then
         local recipe = require("gcpkg.recipe")
         spec = recipe.define({
@@ -614,6 +615,8 @@ function M.install(spec_name, cfg)
         error("dependency cycle detected at " .. cycleKey)
     end
     cfg.in_progress[cycleKey] = true
+
+    local function doInstall()
 
     -- Merge per-port feature toggles declared inside `options:` / `packages:`
     local localRequests = util.deepcopy(cfg.requests or {})
@@ -966,17 +969,19 @@ function M.install(spec_name, cfg)
 
     local cached = store.read_manifest(st, key)
     if not cfg.no_cache and store.is_fresh(cached, fingerprint) then
-        -- Re-materialise this library's own compile_commands.json from the
-        -- intercept log (cheap, and keeps it correct if the normaliser changed).
+        -- Re-materialise this library's own compile_commands.json only when
+        -- missing or older than the intercept JSONL.
         local jsonl = store.compdb_jsonl(st, key)
-        local entries = compdb.write(compdb.read(jsonl), store.compdb_json(st, key))
-        cached.compdb = store.compdb_json(st, key)
-        cached.compdb_jsonl = jsonl
-        cached.compdb_entries = #entries
-        store.write_manifest(st, key, cached)
+        local compdbJson = store.compdb_json(st, key)
+        if not fs.isfile(compdbJson) or (fs.isfile(jsonl) and (fs.mtime(jsonl) or 0) > (fs.mtime(compdbJson) or 0)) then
+            local entries = compdb.write(compdb.read(jsonl), compdbJson)
+            cached.compdb = compdbJson
+            cached.compdb_jsonl = jsonl
+            cached.compdb_entries = #entries
+            store.write_manifest(st, key, cached)
+        end
         gcpkg.log.step("reusing " .. key .. " [" .. table.concat(f.list, ",") .. "]")
         cfg._resolved[memoKey] = cached
-        cfg.in_progress[cycleKey] = nil
         return cached
     end
 
@@ -1011,10 +1016,11 @@ function M.install(spec_name, cfg)
         -- symlink when missing so concurrent `gcpkg install` processes never
         -- unlink `$GCPKG_STORE/bin/cc` out from under an active build.
         local wrapper = gcpkg.sys.wrapper_bin()
+        local wrapperReal = fs.realpath(wrapper) or wrapper
         local ccLink = util.join(st.bin, "cc")
         local cxxLink = util.join(st.bin, "c++")
-        if not fs.isfile(ccLink) then fs.symlink(wrapper, ccLink) end
-        if not fs.isfile(cxxLink) then fs.symlink(wrapper, cxxLink) end
+        if not fs.isfile(ccLink) or fs.realpath(ccLink) ~= wrapperReal then fs.symlink(wrapper, ccLink) end
+        if not fs.isfile(cxxLink) or fs.realpath(cxxLink) ~= wrapperReal then fs.symlink(wrapper, cxxLink) end
         local jsonl = store.compdb_jsonl(st, key)
         fs.write(jsonl, "")
         local ccReal = compilerValue("cc", "cc")
@@ -1035,7 +1041,12 @@ function M.install(spec_name, cfg)
             local zigCxx = util.join(st.bin, "zig-cxx-" .. safeTgt)
             fs.write(zigCc, "#!/bin/sh\nexec \"" .. zigBin .. "\" cc -target " .. zigTgt .. " \"$@\"\n")
             fs.write(zigCxx, "#!/bin/sh\nexec \"" .. zigBin .. "\" c++ -target " .. zigTgt .. " \"$@\"\n")
-            pcall(gcpkg.exec, { "chmod", "+x", zigCc, zigCxx }, { quiet = true })
+            if fs.chmod then
+                fs.chmod(zigCc, 493)
+                fs.chmod(zigCxx, 493)
+            else
+                pcall(gcpkg.exec, { "chmod", "+x", zigCc, zigCxx }, { quiet = true })
+            end
             ccReal = zigCc
             cxxReal = zigCxx
         end
@@ -1309,10 +1320,11 @@ function M.install(spec_name, cfg)
             entries = util.concat(entries, compdb.read(extra, "json"))
         end
         entries = compdb.dedup(entries)
-        fs.write(jsonl, "")
+        local lines = {}
         for _, e in ipairs(entries) do
-            fs.append(jsonl, json.encode(e) .. "\n")
+            lines[#lines + 1] = json.encode(e)
         end
+        fs.write(jsonl, #lines > 0 and (table.concat(lines, "\n") .. "\n") or "")
         local compdbJson = store.compdb_json(st, key)
         entries = compdb.write(entries, compdbJson)
         gcpkg.log.info("  " .. compdb.summary(entries))
@@ -1358,6 +1370,8 @@ function M.install(spec_name, cfg)
             compat_ring = compatRing,
             driver_binding = driverBinding,
             stdlib_support = stdlibSupport,
+            page_size_sensitive = (spec.page_size_sensitive == true)
+                or (type(fspec) == "table" and fspec.page_size_sensitive == true) or nil,
             elf_audit = relInfo.elf_audit,
             host_profile = hostFactsMod.compact(hostFacts),
             key = key,
@@ -1400,12 +1414,19 @@ function M.install(spec_name, cfg)
         return manifest
     end)
 
-    cfg.in_progress[cycleKey] = nil
     if not ok then
         error(manifestOrErr, 0)
     end
     cfg._resolved[memoKey] = manifestOrErr
     return manifestOrErr
+    end -- doInstall
+
+    local okInstall, resOrErr = pcall(doInstall)
+    cfg.in_progress[cycleKey] = nil
+    if not okInstall then
+        error(resOrErr, 0)
+    end
+    return resOrErr
 end
 
 return M

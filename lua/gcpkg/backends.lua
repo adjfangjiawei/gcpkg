@@ -58,7 +58,10 @@ M.register("native", {
 
 -- 2. git:<url>[@<ref>]
 M.register("git", {
-    probe = function() return gcpkg.have("git"), gcpkg.have("git") and "auto-build any Git repository" or "git not found" end,
+    probe = function()
+        local has = require("gcpkg.exec").have("git")
+        return has, has and "auto-build any Git repository" or "git not found"
+    end,
     resolve = function(spec, cfg)
         local lastSlash = spec:match("^.*()/") or 0
         local url, ref = spec, nil
@@ -80,7 +83,14 @@ M.register("git", {
 
 -- 3. url:<archive-url>
 M.register("url", {
-    probe = function() return gcpkg.have("curl"), gcpkg.have("curl") and "auto-build any tarball/zip URL" or "curl not found" end,
+    probe = function()
+        local caps = (gcpkg.sys and gcpkg.sys.builtin_capabilities) and gcpkg.sys.builtin_capabilities() or {}
+        if caps.http then
+            return true, "auto-build any tarball/zip URL (builtin libcurl)"
+        end
+        local has = require("gcpkg.exec").have("curl")
+        return has, has and "auto-build any tarball/zip URL" or "curl not found"
+    end,
     resolve = function(spec, cfg)
         local clean = spec:gsub("%?.*$", "")
         local base = util.basename(clean)
@@ -144,8 +154,8 @@ M.register("call", {
 
 -- Auto-select best OS channel port from `install-channels.yaml` (`syspkg:<pkg>`).
 M.register("syspkg", {
-    probe = function()
-        local ch = channels.detect_os_channel()
+    probe = function(roots)
+        local ch = channels.detect_os_channel(roots)
         return ch ~= nil, ch and ("auto -> channels/" .. ch) or "no supported OS install channel available"
     end,
     resolve = function(pkg, cfg)
@@ -189,7 +199,7 @@ function M.probe_all(roots)
         local adapter = M.adapters[name]
         local ok, detail = false, "no probe"
         if adapter.probe then
-            local success, a, b = pcall(adapter.probe)
+            local success, a, b = pcall(adapter.probe, roots)
             if success then ok, detail = a, b or "" else ok, detail = false, tostring(a) end
         end
         out[#out + 1] = { name = name, available = ok, detail = detail }

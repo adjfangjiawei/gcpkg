@@ -65,8 +65,10 @@ end
 local function tokens(ctx, opts)
     local inject = ctx.inject or error("inner: missing injected dependency context")
     local files = inject.files or {}
-    local build = util.abs(opts.build_dir or ctx.build_dir or files.build_dir)
-    local prefix = util.abs(opts.install_prefix or files.install_prefix)
+    local buildRaw = opts.build_dir or ctx.build_dir or files.build_dir
+    local prefixRaw = opts.install_prefix or files.install_prefix
+    local build = buildRaw and util.abs(buildRaw) or ""
+    local prefix = prefixRaw and util.abs(prefixRaw) or ""
     local env = ctx.env or {}
     local out = {
         ["@root@"] = files.root, ["@workspace@"] = files.root,
@@ -91,14 +93,11 @@ local function expand(argv, ctx, opts)
     local t = tokens(ctx, opts)
     local out = {}
     for _, a in ipairs(argv) do
-        local s = tostring(a)
-        for k, v in pairs(t) do
-            if v ~= nil then
-                local pattern = k:gsub("([^%w])", "%%%1")
-                local repl = tostring(v):gsub("%%", "%%%%")
-                s = s:gsub(pattern, repl)
-            end
-        end
+        -- Single-pass deterministic token substitution (prevents order-dependent re-expansion).
+        local s = tostring(a):gsub("@[%w_]+@", function(tok)
+            local v = t[tok]
+            return v ~= nil and tostring(v) or tok
+        end)
         out[#out + 1] = s
     end
     return out
@@ -160,6 +159,9 @@ local function runPlugin(ctx, system, opts, compdb)
             impl.run_inner(ctx, opts, compdb, innerHelpers)
             return true
         end
+        if type(impl.all) ~= "function" then
+            error("inner build-system plugin '" .. canon .. "' implements neither run_inner() nor all()")
+        end
         local files = ctx.inject.files
         local result = impl.all {
             src = ctx.project_dir,
@@ -209,10 +211,13 @@ function M.run(ctx, opts)
         if custom then
             runCustom(ctx, opts, custom, compdb)
         elseif system == "auto" then
-            local detected = M.systems_for(ctx.project_dir, {})
+            local roots = ctx.cfg and ctx.cfg.ports or ctx.ports
+            local detected = detect.build_systems(ctx.project_dir, roots)
+            local subCommands = util.deepcopy(commands)
+            subCommands.auto = nil
             for _, s in ipairs(detected) do
                 if s ~= "auto" and s ~= "none" then
-                    local innerOpts = util.merge(opts, { systems = { s }, commands = {} })
+                    local innerOpts = util.merge(opts, { systems = { s }, commands = subCommands })
                     local result = M.run(ctx, innerOpts)
                     for _, p in ipairs(result.compdb_files or {}) do compdb[#compdb + 1] = p end
                 end

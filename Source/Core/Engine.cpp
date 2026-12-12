@@ -16,12 +16,14 @@
 #include <cerrno>
 #include <chrono>
 #include <cmath>
+#include <csignal>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <limits>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -87,12 +89,12 @@ bool optBool(lua_State* L, int idx, const char* key, bool def = false) {
     return out;
 }
 
-ExecOptions parseExec(lua_State* L, bool capture) {
+bool parseExec(lua_State* L, bool capture, ExecOptions& o, std::string& err) {
     int idx = lua_absindex(L, 1);
     if (!lua_istable(L, idx)) {
-        luaL_error(L, "exec options must be a table");
+        err = "exec options must be a table";
+        return false;
     }
-    ExecOptions o;
     o.capture = capture;
 
     lua_getfield(L, idx, "cmd");
@@ -100,7 +102,12 @@ ExecOptions parseExec(lua_State* L, bool capture) {
         lua_Integer n = static_cast<lua_Integer>(lua_rawlen(L, -1));
         for (lua_Integer i = 1; i <= n; ++i) {
             lua_rawgeti(L, -1, i);
-            o.argv.emplace_back(luaL_checkstring(L, -1));
+            if (!lua_isstring(L, -1)) {
+                lua_pop(L, 2);
+                err = "exec: cmd[" + std::to_string(i) + "] must be a string";
+                return false;
+            }
+            o.argv.emplace_back(lua_tostring(L, -1));
             lua_pop(L, 1);
         }
     } else if (lua_isstring(L, -1)) {
@@ -124,34 +131,62 @@ ExecOptions parseExec(lua_State* L, bool capture) {
         }
     }
     lua_pop(L, 1);
-    return o;
+    return true;
 }
 
 // ---------------------------------------------------------------- sys.exec --
 
 int l_exec(lua_State* L) {
     RuntimeConfig* c = configOf(L);
-    ExecOptions o = parseExec(L, false);
-    if (o.argv.empty()) {
-        return luaL_error(L, "exec: empty command");
-    }
-    if (c->verbose.load(std::memory_order_relaxed)) {
-        std::string line = "[gcpkg:cmd]";
-        for (const auto& a : o.argv) {
-            line += " " + a;
+    char errBuf[256] = {0};
+    bool hasErr = false;
+    int exitCode = 0;
+    {
+        ExecOptions o;
+        std::string err;
+        if (!parseExec(L, false, o, err)) {
+            std::snprintf(errBuf, sizeof(errBuf), "%s", err.c_str());
+            hasErr = true;
+        } else if (o.argv.empty()) {
+            std::snprintf(errBuf, sizeof(errBuf), "exec: empty command");
+            hasErr = true;
+        } else {
+            if (c->verbose.load(std::memory_order_relaxed)) {
+                std::string line = "[gcpkg:cmd]";
+                for (const auto& a : o.argv) {
+                    line += " " + a;
+                }
+                std::lock_guard<std::mutex> lock(g_logMutex);
+                std::cout << line << std::endl;
+            }
+            exitCode = execute(o).code;
         }
-        std::lock_guard<std::mutex> lock(g_logMutex);
-        std::cout << line << std::endl;
     }
-    lua_pushinteger(L, execute(o).code);
+    if (hasErr) {
+        return luaL_error(L, "%s", errBuf);
+    }
+    lua_pushinteger(L, exitCode);
     return 1;
 }
 
 int l_capture(lua_State* L) {
-    ExecOptions o = parseExec(L, true);
-    ExecResult r = execute(o);
-    lua_pushinteger(L, r.code);
-    lua_pushlstring(L, r.out.data(), r.out.size());
+    char errBuf[256] = {0};
+    bool hasErr = false;
+    {
+        ExecOptions o;
+        std::string err;
+        if (!parseExec(L, true, o, err)) {
+            std::snprintf(errBuf, sizeof(errBuf), "%s", err.c_str());
+            hasErr = true;
+        } else {
+            ExecResult r = execute(o);
+            lua_pushinteger(L, r.code);
+            lua_pushlstring(L, r.out.data(), r.out.size());
+        }
+    }
+    if (hasErr) {
+        return luaL_error(L, "%s", errBuf);
+    }
     return 2;
 }
 
@@ -193,7 +228,9 @@ int l_read(lua_State* L) {
     }
     std::string data;
     struct stat st {};
-    if (::fstat(::fileno(fp), &st) == 0 && S_ISREG(st.st_mode) && st.st_size >= 0) {
+    // Note: pseudo-regular files such as /proc/cpuinfo report S_ISREG with st_size == 0;
+    // only take the pre-sized fast path when st_size > 0, otherwise stream in chunks.
+    if (::fstat(::fileno(fp), &st) == 0 && S_ISREG(st.st_mode) && st.st_size > 0) {
         data.resize(static_cast<std::size_t>(st.st_size));
         std::size_t total = 0;
         while (total < data.size()) {
@@ -203,7 +240,7 @@ int l_read(lua_State* L) {
         }
         data.resize(total);
     } else {
-        // Non-regular file (e.g. /proc/*, pipes): stream in chunks.
+        // Non-regular or 0-sized pseudo-files (e.g. /proc/*, /sys/*, pipes): stream in chunks.
         char buf[8192];
         std::size_t n = 0;
         while ((n = std::fread(buf, 1, sizeof(buf), fp)) > 0) {
@@ -428,6 +465,10 @@ bool parseStrictInteger(const std::string& s, lua_Integer& out) {
     errno = 0;
     long long v = std::strtoll(s.c_str(), &end, 10);
     if (errno == ERANGE || !end || *end != '\0') return false;
+    if (v < static_cast<long long>(std::numeric_limits<lua_Integer>::min()) ||
+        v > static_cast<long long>(std::numeric_limits<lua_Integer>::max())) {
+        return false;
+    }
     out = static_cast<lua_Integer>(v);
     return true;
 }
@@ -463,36 +504,46 @@ bool parseStrictFloat(const std::string& s, double& out) {
     return true;
 }
 
-void pushYaml(lua_State* L, const YAML::Node& node, bool inSequence = false) {
-    luaL_checkstack(L, 8, "yaml_parse stack overflow");
+bool pushYaml(lua_State* L, const YAML::Node& node, bool inSequence, std::string& err) {
+    if (!lua_checkstack(L, 8)) {
+        err = "yaml_parse stack overflow";
+        return false;
+    }
     if (!node || node.IsNull()) {
         if (inSequence) lua_pushboolean(L, 0);
         else lua_pushnil(L);
-        return;
+        return true;
     }
     if (node.IsSequence()) {
         lua_createtable(L, static_cast<int>(node.size()), 0);
         for (std::size_t i = 0; i < node.size(); ++i) {
-            pushYaml(L, node[i], true);
+            if (!pushYaml(L, node[i], true, err)) {
+                lua_pop(L, 1);
+                return false;
+            }
             lua_rawseti(L, -2, static_cast<lua_Integer>(i + 1));
         }
-        return;
+        return true;
     }
     if (node.IsMap()) {
         lua_createtable(L, 0, static_cast<int>(node.size()));
         for (auto it = node.begin(); it != node.end(); ++it) {
+            if (!it->first.IsScalar()) continue;
             std::string key = it->first.Scalar();
             lua_pushlstring(L, key.data(), key.size());
-            pushYaml(L, it->second, false);
+            if (!pushYaml(L, it->second, false, err)) {
+                lua_pop(L, 2);
+                return false;
+            }
             lua_rawset(L, -3);
         }
-        return;
+        return true;
     }
     std::string s = node.Scalar();
     if (node.Tag() == "!") {
         // Quoted scalar in yaml-cpp has tag "!" (or "!!str"); preserve as exact string.
         lua_pushlstring(L, s.data(), s.size());
-        return;
+        return true;
     }
     if (s == "true" || s == "True" || s == "TRUE") {
         lua_pushboolean(L, 1);
@@ -514,29 +565,52 @@ void pushYaml(lua_State* L, const YAML::Node& node, bool inSequence = false) {
     } else {
         lua_pushlstring(L, s.data(), s.size());
     }
+    return true;
 }
 
 int l_yaml_parse(lua_State* L) {
     std::size_t len = 0;
     const char* text = luaL_checklstring(L, 1, &len);
-    try {
-        YAML::Node root = YAML::Load(std::string(text, len));
-        pushYaml(L, root, false);
-        return 1;
-    } catch (const YAML::Exception& e) {
-        return luaL_error(L, "YAML parse error: %s", e.what());
+    char errBuf[512] = {0};
+    bool ok = false;
+    {
+        try {
+            YAML::Node root = YAML::Load(std::string(text, len));
+            std::string err;
+            ok = pushYaml(L, root, false, err);
+            if (!ok) {
+                std::snprintf(errBuf, sizeof(errBuf), "YAML parse error: %s", err.c_str());
+            }
+        } catch (const YAML::Exception& e) {
+            std::snprintf(errBuf, sizeof(errBuf), "YAML parse error: %s", e.what());
+        }
     }
+    if (!ok) {
+        return luaL_error(L, "%s", errBuf);
+    }
+    return 1;
 }
 
 int l_yaml_parse_file(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
-    try {
-        YAML::Node root = YAML::LoadFile(path);
-        pushYaml(L, root, false);
-        return 1;
-    } catch (const YAML::Exception& e) {
-        return luaL_error(L, "YAML parse error (%s): %s", path, e.what());
+    char errBuf[512] = {0};
+    bool ok = false;
+    {
+        try {
+            YAML::Node root = YAML::LoadFile(path);
+            std::string err;
+            ok = pushYaml(L, root, false, err);
+            if (!ok) {
+                std::snprintf(errBuf, sizeof(errBuf), "YAML parse error (%s): %s", path, err.c_str());
+            }
+        } catch (const YAML::Exception& e) {
+            std::snprintf(errBuf, sizeof(errBuf), "YAML parse error (%s): %s", path, e.what());
+        }
     }
+    if (!ok) {
+        return luaL_error(L, "%s", errBuf);
+    }
+    return 1;
 }
 
 // ---------------------------------------------------------------- misc ------
@@ -700,49 +774,75 @@ bool callChunk(lua_State* L, const std::string& path) {
 
 int l_require(lua_State* L) {
     RuntimeConfig* c = configOf(L);
-    std::string name = luaL_checkstring(L, 1);
+    const char* nameCStr = luaL_checkstring(L, 1);
 
     pushLoaded(L);
-    lua_getfield(L, -1, name.c_str());
+    lua_getfield(L, -1, nameCStr);
     if (!lua_isnil(L, -1)) {
+        lua_remove(L, -2);
         return 1;
     }
     lua_pop(L, 2);
 
-    std::string rel = name;
-    std::replace(rel.begin(), rel.end(), '.', '/');
+    bool chunkFailed = false;
+    bool notFound = false;
+    {
+        std::string name(nameCStr);
+        std::string rel = name;
+        std::replace(rel.begin(), rel.end(), '.', '/');
 
-    auto roots = c->snapshotRoots();
-    std::vector<std::string> tried;
-    std::error_code ec;
-    for (const auto& root : roots) {
-        for (const char* suffix : {".lua", "/init.lua"}) {
-            std::string path = root + "/" + rel + suffix;
-            tried.push_back(path);
-            ec.clear();
-            if (!fs::is_regular_file(path, ec) || ec) {
-                continue;
+        auto roots = c->snapshotRoots();
+        std::vector<std::string> tried;
+        std::error_code ec;
+        bool loaded = false;
+        for (const auto& root : roots) {
+            for (const char* suffix : {".lua", "/init.lua"}) {
+                std::string path = root + "/" + rel + suffix;
+                tried.push_back(path);
+                ec.clear();
+                if (!fs::is_regular_file(path, ec) || ec) {
+                    continue;
+                }
+                if (!callChunk(L, path)) {
+                    chunkFailed = true;
+                    break;
+                }
+                if (lua_isnil(L, -1)) {
+                    lua_pop(L, 1);
+                    lua_pushboolean(L, 1);
+                }
+                pushLoaded(L);
+                lua_pushvalue(L, -2);
+                lua_setfield(L, -2, name.c_str());
+                lua_pop(L, 1);
+                loaded = true;
+                break;
             }
-            if (!callChunk(L, path)) {
-                return lua_error(L);
+            if (loaded || chunkFailed) break;
+        }
+        if (!loaded && !chunkFailed) {
+            std::string msg = "module '" + name + "' not found. Searched:\n  ";
+            for (const auto& p : tried) {
+                msg += p + "\n  ";
             }
-            pushLoaded(L);
-            lua_pushvalue(L, -2);
-            lua_setfield(L, -2, name.c_str());
-            lua_pop(L, 1);
-            return 1;
+            lua_pushlstring(L, msg.data(), msg.size());
+            notFound = true;
         }
     }
-    std::string msg = "module '" + name + "' not found. Searched:\n  ";
-    for (const auto& p : tried) {
-        msg += p + "\n  ";
+    if (chunkFailed || notFound) {
+        return lua_error(L);
     }
-    return luaL_error(L, "%s", msg.c_str());
+    return 1;
 }
 
 int l_loadchunk(lua_State* L) {
-    std::string path = luaL_checkstring(L, 1);
-    if (!callChunk(L, path)) {
+    const char* pathCStr = luaL_checkstring(L, 1);
+    bool ok = false;
+    {
+        std::string path(pathCStr);
+        ok = callChunk(L, path);
+    }
+    if (!ok) {
         return lua_error(L);
     }
     return 1;
@@ -774,7 +874,7 @@ void createEnv(lua_State* L, RuntimeConfig* c) {
     lua_setfield(L, e, "os");
 
     lua_newtable(L);
-    lua_newtable(L);
+    pushLoaded(L);
     lua_setfield(L, -2, "loaded");
     lua_setfield(L, e, "package");
 
@@ -968,8 +1068,12 @@ bool callSandboxedModuleFn(lua_State* L, const std::string& moduleName,
 }  // namespace gcpkg
 
 int gcpkg_main(int argc, char** argv) {
+#if defined(SIGPIPE)
+    std::signal(SIGPIPE, SIG_IGN);
+#endif
     std::string exe = (argc > 0 && argv[0]) ? argv[0] : "gcpkg";
-    if (exe.find('/') == std::string::npos) {
+#if defined(__linux__)
+    {
         char buf[4096];
         ssize_t n = ::readlink("/proc/self/exe", buf, sizeof(buf) - 1);
         if (n > 0) {
@@ -977,6 +1081,7 @@ int gcpkg_main(int argc, char** argv) {
             exe = buf;
         }
     }
+#endif
     std::error_code ec;
     fs::path canExe = fs::weakly_canonical(exe, ec);
     if (!ec) exe = canExe.string();

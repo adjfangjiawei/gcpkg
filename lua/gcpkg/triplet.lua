@@ -94,7 +94,16 @@ function M.load(name, roots)
         return nil
     end
 
-    local plugin = tryLoad(name) or tryLoad("native")
+    local plugin = tryLoad(name)
+    if not plugin then
+        -- Allow user-created YAML override triplets (`<state>/triplets/<name>.yaml` or
+        -- `config.yaml` `triplets.<name>`) to inherit the `native` plugin, but NEVER
+        -- silently swallow a misspelled/non-existent `--triplet=...` name.
+        local hasOverride = (name == "native") or fs.isfile(M.file(name)) or next(M.global_spec(name)) ~= nil
+        if hasOverride then
+            plugin = tryLoad("native")
+        end
+    end
     if not plugin then
         error("triplet plugin '" .. tostring(name) ..
               "' not found under triplets/ in roots: " .. table.concat(searchRoots, ", "))
@@ -123,6 +132,19 @@ function M.set_cli(name)
     cache = {}
 end
 
+local function merge_spec_tables(base, over)
+    if type(over) ~= "table" then return base end
+    local nested = { target = true, abi = true, compiler = true, facts = true }
+    for k, v in pairs(over) do
+        if nested[k] and type(v) == "table" and type(base[k]) == "table" then
+            base[k] = util.merge(base[k], util.deepcopy(v))
+        else
+            base[k] = util.deepcopy(v)
+        end
+    end
+    return base
+end
+
 function M.spec(name, roots)
     local plugin = M.load(name, roots)
     local base = {
@@ -133,9 +155,10 @@ function M.spec(name, roots)
         compiler = util.deepcopy(plugin.compiler or {}),
         facts = util.deepcopy(plugin.facts or {}),
     }
-    local merged = util.merge(util.merge(base, M.file_spec(name)), M.global_spec(name))
-    merged.name = name
-    return merged
+    merge_spec_tables(base, M.file_spec(name))
+    merge_spec_tables(base, M.global_spec(name))
+    base.name = name
+    return base
 end
 
 function M.preset(name, roots)
@@ -185,8 +208,8 @@ function M.fingerprint(opts)
     local name = M.active(opts)
     local fileSpec, globalSpec = M.file_spec(name), M.global_spec(name)
     local payload = name .. "|" ..
-                    json.encode(fileSpec.facts or {}) .. "|" ..
-                    json.encode(globalSpec.facts or {})
+                    json.encode(fileSpec) .. "|" ..
+                    json.encode(globalSpec)
     return sha256Str(payload):sub(1, 12)
 end
 
@@ -228,6 +251,7 @@ function M.facts(opts)
 end
 
 function M.kernel_at_least(major, minor, opts)
+    minor = minor or 0
     local f = M.facts(opts)
     local rel = tostring(f.kernel_release or "")
     local ma, mi = rel:match("^(%d+)%.(%d+)")
@@ -248,8 +272,7 @@ function M.set_active(name)
     out[#out + 1] = "triplet: " .. tostring(name)
     fs.write(p, table.concat(out, "\n") .. "\n")
     cache = {}
-    currentName = nil
-    cliName = name
+    currentName = name
 end
 
 function M.create(name)
@@ -279,7 +302,7 @@ function M.describe(name)
             ", C++20=" .. tostring(f.cxx20_capable) .. ")",
         "  byte_order    : " .. M.scalar(f.byte_order),
         "  pointer_size  : " .. M.scalar(f.pointer_size),
-        "  facts file    : " .. M.dir() .. "/" .. name .. ".facts.yaml",
+        "  facts file    : " .. util.join(M.dir(), name .. ".facts.yaml"),
     }
     return table.concat(l, "\n")
 end

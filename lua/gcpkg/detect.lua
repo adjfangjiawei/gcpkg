@@ -39,26 +39,25 @@ function M.package_managers(src)
 end
 
 function M.build_system(src, roots)
-    -- Pure data-driven detection via `<ports-root>/build-systems.yaml` plugins.
+    -- Pure data-driven detection via `<ports-root>/systems/build-systems.yaml` plugins.
     local buildRules = require("gcpkg.build_rules")
     for _, plugin in ipairs(buildRules.ordered_plugins(roots)) do
         if plugin.markers and #plugin.markers > 0 and hasAny(src, plugin.markers) then
             return plugin.name
         end
     end
-    if fs.isfile(util.join(src, "build.ninja")) then
-        return "ninja"
-    end
     return nil
 end
 
 -- Ordered inner systems for a project that has no explicit `systems:` list.
-function M.build_systems(src)
+function M.build_systems(src, roots)
     local out = M.package_managers(src)
-    local kind = M.build_system(src)
+    local kind = M.build_system(src, roots)
     if kind then out[#out + 1] = kind end
     return out
 end
+
+local SKIP_LANG_DIRS = { [".git"] = true, [".gcpkg"] = true, build = true, node_modules = true }
 
 function M.language(src)
     local counts = { c = 0, cpp = 0 }
@@ -66,16 +65,18 @@ function M.language(src)
         if depth > 2 then
             return
         end
-        for _, entry in ipairs(fs.listdir(dir)) do
-            local p = util.join(dir, entry)
-            if fs.isdir(p) then
-                walk(p, depth + 1)
-            elseif fs.isfile(p) then
-                local ext = util.ext(p)
-                if ext == "c" then
-                    counts.c = counts.c + 1
-                elseif ext == "cc" or ext == "cpp" or ext == "cxx" then
-                    counts.cpp = counts.cpp + 1
+        for _, entry in ipairs(fs.listdir(dir) or {}) do
+            if not SKIP_LANG_DIRS[entry] then
+                local p = util.join(dir, entry)
+                if fs.isdir(p) then
+                    walk(p, depth + 1)
+                elseif fs.isfile(p) then
+                    local ext = util.ext(p):lower()
+                    if ext == "c" then
+                        counts.c = counts.c + 1
+                    elseif ext == "cc" or ext == "cpp" or ext == "cxx" or ext == "hpp" or ext == "hh" or ext == "hxx" then
+                        counts.cpp = counts.cpp + 1
+                    end
                 end
             end
         end
@@ -84,8 +85,8 @@ function M.language(src)
     return counts.cpp > counts.c and "c++" or "c", counts
 end
 
-function M.describe(src)
-    local systems = M.build_systems(src)
+function M.describe(src, roots)
+    local systems = M.build_systems(src, roots)
     return (#systems > 0 and table.concat(systems, "+") or "unknown") ..
            " (" .. M.language(src) .. ")"
 end

@@ -130,6 +130,13 @@ Examples:
   gcpkg build apps/demo --target=aarch64-linux-gnu --sysroot=/srv/sysroot
 ]]
 
+local function flag_val(arg, prefix)
+    if util.startswith(arg, prefix) then
+        return arg:sub(#prefix + 1)
+    end
+    return nil
+end
+
 local function parse(args)
     local o = {
         requests = {}, options = {}, providers = {}, jobs = gcpkg.sys.nproc(), no_cache = false,
@@ -145,104 +152,105 @@ local function parse(args)
             end
             return args[i]
         end
+        local v
         if a == "-h" or a == "--help" then
             o.help = true
         elseif a == "--verbose" or a == "-v" then
             o.verbose = true
         elseif a == "--no-cache" then
             o.no_cache = true
-        elseif a:match("^--provider=") then
-            local kv = a:match("^--provider=(.*)$")
+        elseif flag_val(a, "--provider=") then
+            local kv = flag_val(a, "--provider=")
             local pk, pv = kv:match("^([^=]+)=(.+)$")
             if pk then o.providers[pk] = optionsMod.parse_provider(pk, pv) end
         elseif a == "--provider" then
             local kv = nextval()
             local pk, pv = kv:match("^([^=]+)=(.+)$")
             if pk then o.providers[pk] = optionsMod.parse_provider(pk, pv) end
-        elseif a:match("^--triplet=") then
-            o.triplet = a:match("^--triplet=(.*)$")
+        elseif flag_val(a, "--triplet=") then
+            o.triplet = flag_val(a, "--triplet=")
         elseif a == "--triplet" then
             o.triplet = nextval()
-        elseif a:match("^--proxy=") then
-            o.proxy = a:match("^--proxy=(.*)$")
+        elseif flag_val(a, "--proxy=") then
+            o.proxy = flag_val(a, "--proxy=")
         elseif a == "--proxy" then
             o.proxy = nextval()
         elseif a == "--no-proxy" then
             o.no_proxy = true
-        elseif a:match("^--noproxy=") then
-            o.no_proxy_list = a:match("^--noproxy=(.*)$")
+        elseif flag_val(a, "--noproxy=") then
+            o.no_proxy_list = flag_val(a, "--noproxy=")
         elseif a == "--noproxy" then
             o.no_proxy_list = nextval()
         elseif a == "--local" then
             o.local_port = true
         elseif a == "--global" or a == "-g" then
             o.global = true
-        elseif a:match("^--store=") then
-            o.store = a:match("^--store=(.*)$")
+        elseif flag_val(a, "--store=") then
+            o.store = flag_val(a, "--store=")
         elseif a == "--store" then
             o.store = nextval()
-        elseif a:match("^--cc=") then
-            o.cc = a:match("^--cc=(.*)$")
+        elseif flag_val(a, "--cc=") then
+            o.cc = flag_val(a, "--cc=")
         elseif a == "--cc" then
             o.cc = nextval()
-        elseif a:match("^%-%-cxx=") then
-            o.cxx = a:match("^%-%-cxx=(.*)$")
+        elseif flag_val(a, "--cxx=") then
+            o.cxx = flag_val(a, "--cxx=")
         elseif a == "--cxx" then
             o.cxx = nextval()
-        elseif a:match("^%-%-ld=") then
-            o.ld = a:match("^%-%-ld=(.*)$")
+        elseif flag_val(a, "--ld=") then
+            o.ld = flag_val(a, "--ld=")
         elseif a == "--ld" then
             o.ld = nextval()
-        elseif a:match("^%-%-linker=") then
-            o.ld = a:match("^%-%-linker=(.*)$")
+        elseif flag_val(a, "--linker=") then
+            o.ld = flag_val(a, "--linker=")
         elseif a == "--linker" then
             o.ld = nextval()
-        elseif a:match("^--target=") then
-            o.target = a:match("^--target=(.*)$")
+        elseif flag_val(a, "--target=") then
+            o.target = flag_val(a, "--target=")
         elseif a == "--target" then
             o.target = nextval()
-        elseif a:match("^--triple=") then
-            o.triple = a:match("^--triple=(.*)$")
+        elseif flag_val(a, "--triple=") then
+            o.triple = flag_val(a, "--triple=")
         elseif a == "--triple" then
             o.triple = nextval()
-        elseif a:match("^--sysroot=") then
-            o.sysroot = a:match("^--sysroot=(.*)$")
+        elseif flag_val(a, "--sysroot=") then
+            o.sysroot = flag_val(a, "--sysroot=")
         elseif a == "--sysroot" then
             o.sysroot = nextval()
-        elseif a:match("^--cross-prefix=") then
-            o.cross_prefix = a:match("^--cross-prefix=(.*)$")
+        elseif flag_val(a, "--cross-prefix=") then
+            o.cross_prefix = flag_val(a, "--cross-prefix=")
         elseif a == "--cross-prefix" then
             o.cross_prefix = nextval()
-        elseif a:match("^--llvm-home=") then
-            o.llvm_home = a:match("^--llvm-home=(.*)$")
+        elseif flag_val(a, "--llvm-home=") then
+            o.llvm_home = flag_val(a, "--llvm-home=")
         elseif a == "--llvm-home" then
             o.llvm_home = nextval()
-        elseif a:match("^--llvm-version=") then
-            o.llvm_version = a:match("^--llvm-version=(.*)$")
+        elseif flag_val(a, "--llvm-version=") then
+            o.llvm_version = flag_val(a, "--llvm-version=")
         elseif a == "--llvm-version" then
             o.llvm_version = nextval()
-        elseif a:match("^--ports=") then
-            o.ports = a:match("^--ports=(.*)$")
+        elseif flag_val(a, "--ports=") then
+            o.ports = flag_val(a, "--ports=")
         elseif a == "--ports" then
             o.ports = nextval()
-        elseif a:match("^--share=") then
-            o.share = a:match("^--share=(.*)$")
+        elseif flag_val(a, "--share=") then
+            o.share = flag_val(a, "--share=")
         elseif a == "--share" then
             o.share = nextval()
-        elseif a:match("^--name=") then
-            o.name = a:match("^--name=(.*)$")
+        elseif flag_val(a, "--name=") then
+            o.name = flag_val(a, "--name=")
         elseif a == "--name" then
             o.name = nextval()
-        elseif a:match("^--dir=") then
-            o.dir = a:match("^--dir=(.*)$")
+        elseif flag_val(a, "--dir=") then
+            o.dir = flag_val(a, "--dir=")
         elseif a == "--dir" or a == "-C" then
             o.dir = nextval()
-        elseif a:match("^--feature=") then
-            features.add_request(o.requests, a:match("^--feature=(.*)$"))
+        elseif flag_val(a, "--feature=") then
+            features.add_request(o.requests, flag_val(a, "--feature="))
         elseif a == "--feature" or a == "-f" then
             features.add_request(o.requests, nextval())
-        elseif a:match("^--option=") then
-            optionsMod.add_cli(o.options, a:match("^--option=(.*)$"))
+        elseif flag_val(a, "--option=") then
+            optionsMod.add_cli(o.options, flag_val(a, "--option="))
         elseif a == "--option" or a == "-o" then
             optionsMod.add_cli(o.options, nextval())
         elseif a == "--strict-versions" then
@@ -251,125 +259,130 @@ local function parse(args)
             o.frozen_lockfile = true
         elseif a == "--plan" then
             o.plan = true
-        elseif a:match("^--libc=") then
-            o.libc = a:match("^--libc=(.*)$")
+        elseif flag_val(a, "--libc=") then
+            o.libc = flag_val(a, "--libc=")
         elseif a == "--libc" then
             o.libc = nextval()
-        elseif a:match("^--libc%-version=") then
-            o.libc_version = a:match("^--libc%-version=(.*)$")
+        elseif flag_val(a, "--libc-version=") then
+            o.libc_version = flag_val(a, "--libc-version=")
         elseif a == "--libc-version" then
             o.libc_version = nextval()
-        elseif a:match("^--cxx%-stdlib=") then
-            o.cxx_stdlib = a:match("^--cxx%-stdlib=(.*)$")
+        elseif flag_val(a, "--cxx-stdlib=") then
+            o.cxx_stdlib = flag_val(a, "--cxx-stdlib=")
         elseif a == "--cxx-stdlib" or a == "--stdlib" then
             o.cxx_stdlib = nextval()
-        elseif a:match("^--stdlib=") then
-            o.cxx_stdlib = a:match("^--stdlib=(.*)$")
-        elseif a:match("^--cxx11%-abi=") then
-            o.cxx11_abi = a:match("^--cxx11%-abi=(.*)$")
+        elseif flag_val(a, "--stdlib=") then
+            o.cxx_stdlib = flag_val(a, "--stdlib=")
+        elseif flag_val(a, "--cxx11-abi=") then
+            o.cxx11_abi = flag_val(a, "--cxx11-abi=")
         elseif a == "--cxx11-abi" then
             o.cxx11_abi = nextval()
-        elseif a:match("^--isa=") then
-            o.isa = a:match("^--isa=(.*)$")
+        elseif flag_val(a, "--isa=") then
+            o.isa = flag_val(a, "--isa=")
         elseif a == "--isa" then
             o.isa = nextval()
-        elseif a:match("^--gpu%-arch=") then
-            o.gpu_arch = a:match("^--gpu%-arch=(.*)$")
+        elseif flag_val(a, "--gpu-arch=") then
+            o.gpu_arch = flag_val(a, "--gpu-arch=")
         elseif a == "--gpu-arch" then
             o.gpu_arch = nextval()
-        elseif a:match("^--abi%-backend=") then
-            o.abi_backend = a:match("^--abi%-backend=(.*)$")
+        elseif flag_val(a, "--abi-backend=") then
+            o.abi_backend = flag_val(a, "--abi-backend=")
         elseif a == "--abi-backend" then
             o.abi_backend = nextval()
-        elseif a:match("^--git=") then
-            o.git = a:match("^--git=(.*)$")
+        elseif flag_val(a, "--numa=") then
+            o.numa = flag_val(a, "--numa=")
+        elseif a == "--numa" then
+            o.numa = nextval()
+        elseif flag_val(a, "--git=") then
+            o.git = flag_val(a, "--git=")
         elseif a == "--git" then
             o.git = nextval()
-        elseif a:match("^--jobs=") then
-            o.jobs = tonumber(a:match("^--jobs=(.*)$")) or o.jobs
+        elseif flag_val(a, "--jobs=") then
+            o.jobs = tonumber(flag_val(a, "--jobs=")) or o.jobs
         elseif a == "--jobs" or a == "-j" then
             o.jobs = tonumber(nextval()) or o.jobs
         elseif a:match("^%-j%d+$") then
             o.jobs = tonumber(a:match("^%-j(%d+)$"))
-        elseif a:match("^--url=") then
-            o.url = a:match("^--url=(.*)$")
+        elseif flag_val(a, "--url=") then
+            o.url = flag_val(a, "--url=")
         elseif a == "--url" then
             o.url = nextval()
-        elseif a:match("^--path=") then
-            o.path = a:match("^--path=(.*)$")
+        elseif flag_val(a, "--path=") then
+            o.path = flag_val(a, "--path=")
         elseif a == "--path" then
             o.path = nextval()
-        elseif a:match("^--ref=") then
-            o.ref = a:match("^--ref=(.*)$")
+        elseif flag_val(a, "--ref=") then
+            o.ref = flag_val(a, "--ref=")
         elseif a == "--ref" then
             o.ref = nextval()
-        elseif a:match("^--commit=") then
-            o.commit = a:match("^--commit=(.*)$")
+        elseif flag_val(a, "--commit=") then
+            o.commit = flag_val(a, "--commit=")
         elseif a == "--commit" then
             o.commit = nextval()
-        elseif a:match("^--submodules=") then
-            o.submodules = a:match("^--submodules=(.*)$")
+        elseif flag_val(a, "--submodules=") then
+            o.submodules = flag_val(a, "--submodules=")
         elseif a == "--submodules" then
             o.submodules = nextval()
-        elseif a:match("^--system=") then
-            o.system = a:match("^--system=(.*)$")
+        elseif flag_val(a, "--system=") then
+            o.system = flag_val(a, "--system=")
         elseif a == "--system" then
             o.system = nextval()
-        elseif a:match("^--systems=") then
-            o.systems = a:match("^--systems=(.*)$")
+        elseif flag_val(a, "--systems=") then
+            o.systems = flag_val(a, "--systems=")
         elseif a == "--systems" then
             o.systems = nextval()
-        elseif a:match("^--depends=") then
-            o.depends = a:match("^--depends=(.*)$")
+        elseif flag_val(a, "--depends=") then
+            o.depends = flag_val(a, "--depends=")
         elseif a == "--depends" then
             o.depends = nextval()
-        elseif a:match("^--packages=") then
-            o.packages = a:match("^--packages=(.*)$")
+        elseif flag_val(a, "--packages=") then
+            o.packages = flag_val(a, "--packages=")
         elseif a == "--packages" then
             o.packages = nextval()
-        elseif a:match("^--only=") then
-            o.only = a:match("^--only=(.*)$")
+        elseif flag_val(a, "--only=") then
+            o.only = flag_val(a, "--only=")
         elseif a == "--only" then
             o.only = nextval()
-        elseif a:match("^--repo=") then
-            o.repo = a:match("^--repo=(.*)$")
+        elseif flag_val(a, "--repo=") then
+            o.repo = flag_val(a, "--repo=")
         elseif a == "--repo" then
             o.repo = nextval()
-        elseif a:match("^--cmd=") then
-            o.cmd = a:match("^--cmd=(.*)$")
+        elseif flag_val(a, "--cmd=") then
+            o.cmd = flag_val(a, "--cmd=")
         elseif a == "--cmd" then
             o.cmd = nextval()
-        elseif a:match("^--out=") then
-            o.out = a:match("^--out=(.*)$")
+        elseif flag_val(a, "--out=") then
+            o.out = flag_val(a, "--out=")
         elseif a == "--out" then
             o.out = nextval()
-        elseif a:match("^--install-prefix=") then
-            o.install_prefix = a:match("^--install-prefix=(.*)$")
+        elseif flag_val(a, "--install-prefix=") then
+            o.install_prefix = flag_val(a, "--install-prefix=")
         elseif a == "--install-prefix" then
             o.install_prefix = nextval()
-        elseif a:match("^--build-dir=") then
-            o.build_dir = a:match("^--build-dir=(.*)$")
+        elseif flag_val(a, "--build-dir=") then
+            o.build_dir = flag_val(a, "--build-dir=")
         elseif a == "--build-dir" then
             o.build_dir = nextval()
-        elseif a:match("^--compdb=") then
-            o.compdb = a:match("^--compdb=(.*)$")
+        elseif flag_val(a, "--compdb=") then
+            o.compdb = flag_val(a, "--compdb=")
         elseif a == "--compdb" then
             o.compdb = nextval()
-        elseif a:match("^--workspace-root=") then
-            o.workspace_root = a:match("^--workspace-root=(.*)$")
+        elseif flag_val(a, "--workspace-root=") then
+            o.workspace_root = flag_val(a, "--workspace-root=")
         elseif a == "--workspace-root" then
             o.workspace_root = nextval()
-        elseif a:match("^--project-name=") then
-            o.project_name = a:match("^--project-name=(.*)$")
+        elseif flag_val(a, "--project-name=") then
+            o.project_name = flag_val(a, "--project-name=")
         elseif a == "--project-name" then
             o.project_name = nextval()
-        elseif a:match("^--sha=") then
-            o.sha = a:match("^--sha=(.*)$")
+        elseif flag_val(a, "--sha=") then
+            o.sha = flag_val(a, "--sha=")
         elseif a == "--sha" then
             o.sha = nextval()
-        elseif a:match("^%-%-pkgs?=") then
+        elseif flag_val(a, "--pkg=") or flag_val(a, "--pkgs=") then
+            v = flag_val(a, "--pkg=") or flag_val(a, "--pkgs=")
             o.pkgs = o.pkgs or {}
-            for _, tok in ipairs(util.split(a:match("^%-%-pkgs?=(.*)$"), ",")) do
+            for _, tok in ipairs(util.split(v, ",")) do
                 if tok ~= "" then o.pkgs[#o.pkgs + 1] = tok end
             end
         elseif a == "--pkg" or a == "--pkgs" then
@@ -385,12 +398,12 @@ local function parse(args)
             o.no_deps = true
         elseif a == "--no-ports" then
             o.no_ports = true
-        elseif a:match("^%-%-ssh%-key=") then
-            o.ssh_key = a:match("^%-%-ssh%-key=(.*)$")
+        elseif flag_val(a, "--ssh-key=") then
+            o.ssh_key = flag_val(a, "--ssh-key=")
         elseif a == "--ssh-key" then
             o.ssh_key = nextval()
-        elseif a:match("^--message=") then
-            o.message = a:match("^--message=(.*)$")
+        elseif flag_val(a, "--message=") then
+            o.message = flag_val(a, "--message=")
         elseif a == "--message" then
             o.message = nextval()
         elseif a == "--install" then
@@ -553,12 +566,17 @@ local function workspaceCli(o, cfg)
     if sub == "add" then
         local name = o.name or o.positional[3]
         if not name then error("workspace add needs --name=NAME") end
+        local sysStr = tostring(o.system or o.systems or ""):lower()
+        local isConan = sysStr:find("conan", 1, true) ~= nil
+        local isCanon = sysStr:find("canon", 1, true) ~= nil
         meta.add(root, {
             name = name, url = o.url, path = o.path, ref = o.ref,
             commit = o.commit, submodules = o.submodules,
             system = o.system or o.systems,
             depends = o.depends, packages = o.packages,
-            conan_cmd = o.cmd, canon_cmd = o.cmd, commands = o.commands,
+            conan_cmd = isConan and o.cmd or nil,
+            canon_cmd = isCanon and o.cmd or nil,
+            commands = o.commands,
         })
         return 0
     elseif sub == "remove" then
@@ -857,11 +875,12 @@ function M.main(args)
             workspace_root = o.workspace_root, project_name = o.project_name,
         })
         log.step("dependency injection written to " .. injection.dir)
-        log.info("  CMake toolchain : " .. injection.files.toolchain)
-        log.info("  CMake cache     : " .. injection.files.cache)
-        log.info("  env script      : " .. injection.files.env)
-        log.info("  Conan manifest  : " .. injection.files.conan)
-        log.info("  canon alias     : " .. injection.files.canon)
+        for _, k in ipairs(util.keys(injection.files or {})) do
+            local p = injection.files[k]
+            if type(p) == "string" and p ~= "" then
+                log.info(string.format("  %-18s: %s", k, p))
+            end
+        end
         return 0
     elseif cmd == "proxy" then
         local value = o.positional[2]
@@ -991,9 +1010,15 @@ function M.main(args)
         if spec.description then log.info("  description : " .. tostring(spec.description)) end
         if spec.license then log.info("  license     : " .. tostring(spec.license)) end
         if spec.homepage then log.info("  homepage    : " .. tostring(spec.homepage)) end
-        local deps = {}
-        for _, d in ipairs(spec.dependencies or {}) do
-            deps[#deps + 1] = workspace.dep_string(d)
+        local deps, seenDep = {}, {}
+        for _, list in ipairs({ spec.dependencies or {}, fspec.dependencies or {} }) do
+            for _, d in ipairs(list) do
+                local ds = workspace.dep_string(d)
+                if not seenDep[ds] then
+                    seenDep[ds] = true
+                    deps[#deps + 1] = ds
+                end
+            end
         end
         log.info("  deps        : " .. (#deps > 0 and table.concat(deps, ", ") or "(none)"))
         if tmpl then
@@ -1083,7 +1108,7 @@ function M.main(args)
         local sub = o.positional[2] or "show"
         if sub == "list" then
             for _, n in ipairs(triplet.list()) do
-                print(string.format("  %-24s %s", n, triplet.spec(n).description or ""))
+                print(string.format("  %-24s %s", n, (triplet.spec(n) or {}).description or ""))
             end
         elseif sub == "use" then
             local n = o.positional[3]

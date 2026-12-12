@@ -12,7 +12,14 @@ local util = require("gcpkg.util")
 local M = { roots = {}, configured = false }
 
 local function norm(p)
-    return util.abs(util.join(tostring(p or "")))
+    local abs = util.abs(util.join(tostring(p or "")))
+    if gcpkg and gcpkg.sys and type(gcpkg.sys.realpath) == "function" then
+        local ok, can = pcall(gcpkg.sys.realpath, abs)
+        if ok and type(can) == "string" and can ~= "" then
+            return can
+        end
+    end
+    return abs
 end
 
 local function program_root()
@@ -85,14 +92,16 @@ function M.store_only(fn)
         return fn()
     end
     local saved = M.roots
-    M.roots = M.base_roots
-    local ok, a, b, c = pcall(fn)
+    -- Shallow copy so any allow_root() inside fn() cannot mutate M.base_roots.
+    M.roots = { table.unpack(M.base_roots) }
+    local res = table.pack(pcall(fn))
     M.roots = saved
-    if not ok then error(a, 0) end
-    return a, b, c
+    if not res[1] then error(res[2], 0) end
+    return table.unpack(res, 2, res.n)
 end
 
 local function inside(path, root)
+    if root == "/" then return path:sub(1, 1) == "/" end
     return path == root or path:sub(1, #root + 1) == root .. "/"
 end
 

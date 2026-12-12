@@ -5,7 +5,22 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local proxy = require("gcpkg.proxy")
 local tools = require("gcpkg.tools")
+local exec = require("gcpkg.exec")
+local log = require("gcpkg.log")
 local M = {}
+
+local function env_truthy(name)
+    local v = gcpkg.sys and gcpkg.sys.getenv and gcpkg.sys.getenv(name)
+    return v ~= nil and v ~= "" and v ~= "0" and v ~= "false"
+end
+
+local function first_nonempty(...)
+    for i = 1, select("#", ...) do
+        local v = select(i, ...)
+        if type(v) == "string" and v ~= "" then return v end
+    end
+    return ""
+end
 
 local function now()
     if gcpkg.sys.now then
@@ -18,7 +33,7 @@ local function fileSize(path)
     if gcpkg.sys.size then
         return gcpkg.sys.size(path) or 0
     end
-    local out, code = gcpkg.capture({ "stat", "-c", "%s", path })
+    local out, code = exec.capture({ "stat", "-c", "%s", path }, { toolchain = false })
     return code == 0 and tonumber(out) or 0
 end
 
@@ -47,22 +62,11 @@ end
 -- by gcpkg.exec, so without this the build log has no phase markers either.
 local function phase(opts, level, message)
     opts = opts or {}
-    gcpkg.log[level](message)
+    local safeMsg = exec.redact(message)
+    log[level](safeMsg)
     if opts.log and opts.log ~= "" then
-        pcall(fs.append, opts.log, "[gcpkg:" .. level .. "] " .. message .. "\n")
+        pcall(fs.append, opts.log, "[gcpkg:" .. level .. "] " .. safeMsg .. "\n")
     end
-end
-
-local function shellQuote(value)
-    return "'" .. tostring(value):gsub("'", "'\"'\"'") .. "'"
-end
-
-local function shellJoin(args)
-    local out = {}
-    for _, arg in ipairs(args) do
-        out[#out + 1] = shellQuote(arg)
-    end
-    return table.concat(out, " ")
 end
 
 local hashCache = {}
@@ -80,7 +84,7 @@ function M.sha256(path)
     end
     local real = "/usr/bin/sha256sum"
     if not fs.isfile(real) then real = "sha256sum" end
-    local out, code = gcpkg.capture({ real, path })
+    local out, code = exec.capture({ real, path }, { toolchain = false })
     if code ~= 0 then
         return nil
     end
@@ -100,20 +104,22 @@ end
 
 function M.download(url, dest, expected, opts)
     opts = opts or {}
+    local safeUrl = exec.redact(url)
     fs.mkdirs(util.dirname(dest))
     if fs.isfile(dest) then
-        if not expected or M.sha256(dest) == expected then
+        local got = expected and M.sha256(dest) or nil
+        if not expected or (got and got:lower() == expected:lower()) then
             phase(opts, "info", "cached " .. util.basename(dest) ..
                   " (" .. humanBytes(fileSize(dest)) .. ")")
             return dest
         end
-        phase(opts, "warn", "checksum mismatch, re-downloading " .. url)
+        phase(opts, "warn", "checksum mismatch, re-downloading " .. safeUrl)
         fs.rm(dest)
     end
     -- A configured but unreachable proxy must not turn into a silent direct
     -- download or a 20-second connect stall. The probe uses host:port only.
-    proxy.assert_reachable("download " .. url)
-    phase(opts, "step", "downloading " .. url)
+    proxy.assert_reachable("download " .. safeUrl)
+    phase(opts, "step", "downloading " .. safeUrl)
     local started = now()
     -- Proxy credentials stay in a private 0600 curl config, never in argv.
     -- -q ignores any inherited .curlrc; -K then forces THIS resolved proxy.
@@ -122,30 +128,32 @@ function M.download(url, dest, expected, opts)
     local caps = (gcpkg.sys and gcpkg.sys.builtin_capabilities) and gcpkg.sys.builtin_capabilities() or {}
     -- Priority: (1) gcpkg store-managed curl port -> (2) builtin C++ bootstrap libcurl -> (3) host fallback.
     local useBuiltinHttp = (curlSrc == "host") and caps.http and gcpkg.sys.builtin_download
-                           and not gcpkg.sys.getenv("GCPKG_USE_EXTERNAL_CURL")
+                           and not env_truthy("GCPKG_USE_EXTERNAL_CURL")
     if useBuiltinHttp then
         local exePath = gcpkg.exe or "gcpkg"
         if opts.log then
             fs.append(opts.log, string.format(
                 "[gcpkg:tool] download source=builtin:libcurl path=%s url=%s dest=%s\n",
-                exePath, require("gcpkg.exec").redact(url), dest))
+                exePath, safeUrl, dest))
         end
-        local proxyUrl = env.HTTPS_PROXY or env.https_proxy or env.HTTP_PROXY or env.http_proxy or env.ALL_PROXY or ""
-        local noProxy = env.NO_PROXY or env.no_proxy or ""
+        local proxyUrl = first_nonempty(env.HTTPS_PROXY, env.https_proxy, env.HTTP_PROXY, env.http_proxy, env.ALL_PROXY, env.all_proxy)
+        local noProxy = first_nonempty(env.NO_PROXY, env.no_proxy)
         local ok, detail = gcpkg.sys.builtin_download(url, dest, {
             proxy = proxyUrl,
             noproxy = noProxy,
             connect_timeout = 20,
             retries = 8,
+            sha256 = expected,
         })
         if not ok then
-            error("builtin download failed (" .. tostring(detail) .. "): " .. url)
+            error("builtin download failed (" .. tostring(detail) .. "): " .. safeUrl)
         end
     else
         if opts.log then
             fs.append(opts.log, string.format(
                 "[gcpkg:tool] download source=%s path=%s\n", curlSrc, curlBin))
         end
+        local partDest = dest .. ".part." .. tostring(os.time()) .. "." .. tostring(math.random(100000, 999999))
         local cmd = { curlBin }
         if env.GCPKG_CURL_CONFIG then
             cmd[#cmd + 1] = "-q"
@@ -153,29 +161,35 @@ function M.download(url, dest, expected, opts)
             cmd[#cmd + 1] = env.GCPKG_CURL_CONFIG
         end
         for _, a in ipairs({ "-fL", "--retry", "3", "--connect-timeout", "20",
-                             "-o", dest, url }) do
+                             "-o", partDest, url }) do
             cmd[#cmd + 1] = a
         end
         -- A proxy can drop a codeload response mid-stream (curl exit 18). Curl's
         -- own --retry does not cover every partial-transfer case, so retry the
-        -- whole download from a clean destination a bounded number of times.
+        -- whole download from a clean temp destination and atomically rename.
         local attempts, code = 8, nil
         for attempt = 1, attempts do
-            code = gcpkg.exec(cmd, { log = opts.log, env = env, check = false })
+            fs.rm(partDest)
+            code = exec.run(cmd, { log = opts.log, env = env, check = false, toolchain = false })
             if code == 0 then
                 break
             end
-            if fs.isfile(dest) then
-                fs.rm(dest)
-            end
+            fs.rm(partDest)
             if attempt < attempts then
                 phase(opts, "warn", "download failed (exit " .. tostring(code) ..
-                      "), retrying " .. attempt .. "/" .. attempts .. " " .. url)
+                      "), retrying " .. attempt .. "/" .. attempts .. " " .. safeUrl)
             end
         end
         if code ~= 0 then
             error("download failed after " .. attempts .. " attempts (exit " ..
-                  tostring(code) .. "): " .. url)
+                  tostring(code) .. "): " .. safeUrl)
+        end
+        if not fs.rename(partDest, dest) then
+            if not fs.copy(partDest, dest) then
+                fs.rm(partDest)
+                error("failed to finalize download to " .. dest)
+            end
+            fs.rm(partDest)
         end
     end
     local elapsed = math.max(now() - started, 0)
@@ -189,8 +203,9 @@ function M.download(url, dest, expected, opts)
           humanBytes(size), humanDuration(elapsed), rate, dest))
     if expected then
         local got = M.sha256(dest)
-        if got ~= expected then
-            error("sha256 mismatch for " .. url .. "\n  expected " .. expected ..
+        if not got or got:lower() ~= expected:lower() then
+            fs.rm(dest)
+            error("sha256 mismatch for " .. safeUrl .. "\n  expected " .. expected ..
                   "\n  got      " .. tostring(got))
         end
     end
@@ -239,20 +254,22 @@ function M.extract(archive, dest, strip, opts)
     if opts.raw == true or magic == "elf" or magic == "pe" or magic == "macho" or magic == "script" then
         local cleanName = base:gsub("^url%-%x+%-", "")
         phase(opts, "step", "staging raw file " .. cleanName .. " (" .. humanBytes(size) .. ") -> " .. dest)
-        gcpkg.exec({ "cp", "-f", archive, util.join(dest, cleanName) }, { log = opts.log })
+        if not fs.copy(archive, util.join(dest, cleanName)) then
+            error("failed to copy raw file " .. archive .. " -> " .. dest)
+        end
         return
     end
     phase(opts, "step", "extracting " .. base .. " (" .. humanBytes(size) ..
           ") -> " .. dest)
     phase(opts, "info", "  expanding source tree: progress is printed while tar runs")
 
-    local isZip = util.endswith(archive, ".zip") or magic == "zip"
+    local isZip = util.endswith(archive:lower(), ".zip") or magic == "zip"
     local toolEnv = tools.env(opts.store_root)
     local storeToolBin, storeToolSrc = tools.resolve(isZip and "unzip" or "tar", opts.store_root)
     local caps = (gcpkg.sys and gcpkg.sys.builtin_capabilities) and gcpkg.sys.builtin_capabilities() or {}
     -- Priority: (1) gcpkg store-managed tar/unzip port -> (2) builtin C++ bootstrap libarchive -> (3) host fallback.
     local builtinDone = false
-    if storeToolSrc == "host" and caps.archive and gcpkg.sys.builtin_extract and not gcpkg.sys.getenv("GCPKG_USE_EXTERNAL_TAR") then
+    if storeToolSrc == "host" and caps.archive and gcpkg.sys.builtin_extract and not env_truthy("GCPKG_USE_EXTERNAL_TAR") then
         local stripCount = strip == nil and 1 or math.floor(tonumber(strip) or 0)
         if opts.log then
             fs.append(opts.log, string.format(
@@ -263,7 +280,15 @@ function M.extract(archive, dest, strip, opts)
         if ok then
             builtinDone = true
         else
-            phase(opts, "warn", "builtin libarchive extract fallback (" .. tostring(countOrErr) .. "); trying fallback tool")
+            local errMsg = tostring(countOrErr or "")
+            -- Never fall back to external tar/unzip on security rejections!
+            if errMsg:match("^unsafe archive") then
+                fs.rm(dest)
+                error("extract blocked (" .. errMsg .. "): " .. archive)
+            end
+            fs.rm(dest)
+            fs.mkdirs(dest)
+            phase(opts, "warn", "builtin libarchive extract fallback (" .. errMsg .. "); trying fallback tool")
         end
     end
     if builtinDone then
@@ -279,7 +304,7 @@ function M.extract(archive, dest, strip, opts)
             local tmp = dest .. ".zip-extract"
             fs.rm(tmp)
             fs.mkdirs(tmp)
-            gcpkg.exec({ unzipBin, "-q", "-o", archive, "-d", tmp }, { log = opts.log, env = toolEnv })
+            exec.run({ unzipBin, "-q", "-o", archive, "-d", tmp }, { log = opts.log, env = toolEnv, toolchain = false })
             local cur = tmp
             for _ = 1, stripCount do
                 local entries = fs.listdir(cur) or {}
@@ -290,41 +315,44 @@ function M.extract(archive, dest, strip, opts)
                 end
             end
             for _, entry in ipairs(fs.listdir(cur) or {}) do
-                gcpkg.exec({ "mv", util.join(cur, entry), dest }, { log = opts.log, env = toolEnv })
+                local srcItem = util.join(cur, entry)
+                local dstItem = util.join(dest, entry)
+                if not fs.rename(srcItem, dstItem) then
+                    exec.run({ "mv", srcItem, dest }, { log = opts.log, env = toolEnv, toolchain = false })
+                end
             end
             fs.rm(tmp)
         else
             local cmd = { unzipBin, "-q", "-o", archive, "-d", dest }
-            gcpkg.exec(cmd, { log = opts.log, env = toolEnv })
+            exec.run(cmd, { log = opts.log, env = toolEnv, toolchain = false })
         end
     else
-        -- GNU tar defaults to restoring owner, mode, mtime, ACLs, SELinux and
-        -- xattrs for EVERY entry. A CMake source tree has ~29k entries; on
-        -- metadata-heavy mounts those extra syscalls dominate the wall time.
-        -- Source builds only need the bytes, so skip all of that metadata.
         local tarBin = storeToolBin
         if opts.log then
             fs.append(opts.log, string.format(
                 "[gcpkg:tool] extract source=%s path=%s format=tar\n", storeToolSrc, tarBin))
         end
+        local verOut, verCode = exec.capture({ tarBin, "--version" }, { env = toolEnv, toolchain = false })
+        local isGnuTar = (verCode == 0 and tostring(verOut):find("GNU tar", 1, true) ~= nil)
         local tarArgs = {
             tarBin, "-xf", archive, "-C", dest,
             "--strip-components=" .. tostring(strip == nil and 1 or math.floor(tonumber(strip) or 0)),
             "-m", "--no-same-owner", "--no-same-permissions",
-            "--no-acls", "--no-selinux", "--no-xattrs",
-            -- %T prints transferred tar-stream bytes and rate to the log.
-            "--checkpoint=4000",
-            "--checkpoint-action=echo=  expanding source tree: %T",
         }
+        if isGnuTar then
+            tarArgs[#tarArgs + 1] = "--no-acls"
+            tarArgs[#tarArgs + 1] = "--no-selinux"
+            tarArgs[#tarArgs + 1] = "--no-xattrs"
+            tarArgs[#tarArgs + 1] = "--checkpoint=4000"
+            tarArgs[#tarArgs + 1] = "--checkpoint-action=echo=  expanding source tree: %T"
+        end
         if opts.extract_paths and #opts.extract_paths > 0 then
-            tarArgs[#tarArgs + 1] = "--wildcards"
+            if isGnuTar then tarArgs[#tarArgs + 1] = "--wildcards" end
             for _, pat in ipairs(opts.extract_paths) do
                 tarArgs[#tarArgs + 1] = pat
             end
         end
-        -- exec.run records the command and redirects tar output directly to
-        -- the per-port log; no shell pipeline or progress tee is needed.
-        gcpkg.exec(tarArgs, { log = opts.log, env = toolEnv })
+        exec.run(tarArgs, { log = opts.log, env = toolEnv, toolchain = false })
     end
     phase(opts, "info", string.format("extracted %s in %s",
           base, humanDuration(math.max(now() - started, 0))))
@@ -332,32 +360,39 @@ end
 
 function M.git_clone(url, ref, dest, opts)
     opts = opts or {}
+    if tostring(url or ""):sub(1, 1) == "-" then
+        error("git_clone: invalid repository URL starting with '-': " .. tostring(url))
+    end
+    local safeUrl = exec.redact(url)
     fs.mkdirs(util.dirname(dest))
     local commit = opts.commit
     local submodules = opts.submodules
-    proxy.assert_reachable("clone " .. url)
-    phase(opts, "step", "cloning " .. url ..
+    proxy.assert_reachable("clone " .. safeUrl)
+    phase(opts, "step", "cloning " .. safeUrl ..
           (commit and (" @" .. commit) or (ref and ref ~= "" and (" @" .. ref) or "")))
     local started = now()
     -- proxy.env() also carries GIT_CONFIG_COUNT/KEY_0/VALUE_0, which forces
     -- git's http.proxy without putting a credentialed URL on the command line.
     local env = proxy.env()
     if commit and commit ~= "" then
+        if tostring(commit):sub(1, 1) == "-" then
+            error("git_clone: invalid commit starting with '-': " .. tostring(commit))
+        end
         fs.mkdirs(dest)
-        gcpkg.exec({ "git", "init", dest }, { log = opts.log, env = env })
-        gcpkg.exec({ "git", "-C", dest, "remote", "add", "origin", url },
-                   { log = opts.log, env = env })
-        local rc = gcpkg.exec({ "git", "-C", dest, "fetch", "--depth", "1", "origin", commit },
-                              { log = opts.log, env = env, check = false })
+        exec.run({ "git", "init", dest }, { log = opts.log, env = env, toolchain = false })
+        exec.run({ "git", "-C", dest, "remote", "add", "--", "origin", url },
+                 { log = opts.log, env = env, toolchain = false })
+        local rc = exec.run({ "git", "-C", dest, "fetch", "--depth", "1", "origin", commit },
+                            { log = opts.log, env = env, check = false, toolchain = false })
         if rc ~= 0 then
-            gcpkg.exec({ "git", "-C", dest, "fetch", "origin" }, { log = opts.log, env = env })
-            gcpkg.exec({ "git", "-C", dest, "checkout", commit }, { log = opts.log, env = env })
+            exec.run({ "git", "-C", dest, "fetch", "origin" }, { log = opts.log, env = env, toolchain = false })
+            exec.run({ "git", "-C", dest, "checkout", commit }, { log = opts.log, env = env, toolchain = false })
         else
-            gcpkg.exec({ "git", "-C", dest, "checkout", "FETCH_HEAD" }, { log = opts.log, env = env })
+            exec.run({ "git", "-C", dest, "checkout", "FETCH_HEAD" }, { log = opts.log, env = env, toolchain = false })
         end
         if submodules == true or submodules == "recursive" then
-            gcpkg.exec({ "git", "-C", dest, "submodule", "update", "--init", "--recursive" },
-                       { log = opts.log, env = env })
+            exec.run({ "git", "-C", dest, "submodule", "update", "--init", "--recursive" },
+                     { log = opts.log, env = env, toolchain = false })
         end
     else
         local cmd = { "git", "clone", "--depth", "1" }
@@ -368,11 +403,12 @@ function M.git_clone(url, ref, dest, opts)
             cmd[#cmd + 1] = "--branch"
             cmd[#cmd + 1] = ref
         end
+        cmd[#cmd + 1] = "--"
         cmd[#cmd + 1] = url
         cmd[#cmd + 1] = dest
-        gcpkg.exec(cmd, { log = opts.log, env = env })
+        exec.run(cmd, { log = opts.log, env = env, toolchain = false })
     end
-    phase(opts, "info", string.format("cloned %s in %s", url,
+    phase(opts, "info", string.format("cloned %s in %s", safeUrl,
           humanDuration(math.max(now() - started, 0))))
 end
 
@@ -383,10 +419,8 @@ function M.apply_patches(srcDir, patches, opts)
         return
     end
     local marker = util.join(srcDir, ".gcpkg-patches-applied")
-    local id = table.concat(util.map(patches, tostring), "\n")
-    if fs.isfile(marker) and fs.read(marker) == id then
-        return
-    end
+    local idParts = {}
+    local resolvedPatches = {}
     for _, p in ipairs(patches) do
         local patchPath = tostring(p)
         if opts.project_dir and not util.isabs(patchPath) then
@@ -396,9 +430,19 @@ function M.apply_patches(srcDir, patches, opts)
         if not fs.isfile(patchPath) then
             error("patch file not found: " .. patchPath)
         end
+        resolvedPatches[#resolvedPatches + 1] = patchPath
+        idParts[#idParts + 1] = patchPath .. ":" .. tostring(M.sha256(patchPath) or "")
+    end
+    local id = table.concat(idParts, "\n")
+    if fs.isfile(marker) and fs.read(marker) == id then
+        return
+    end
+    local patchBin = tools.resolve("patch", opts.store_root)
+    local patchEnv = tools.env(opts.store_root)
+    for _, patchPath in ipairs(resolvedPatches) do
         phase(opts, "step", "applying patch " .. util.basename(patchPath))
-        local rc = gcpkg.exec({ "patch", "-p1", "--forward", "--batch", "-i", patchPath },
-                              { cwd = srcDir, log = opts.log, check = false })
+        local rc = exec.run({ patchBin, "-p1", "--forward", "--batch", "-i", patchPath },
+                            { cwd = srcDir, env = patchEnv, log = opts.log, check = false, toolchain = false })
         if rc ~= 0 then
             error("failed to apply patch " .. patchPath .. " in " .. srcDir)
         end
@@ -416,7 +460,7 @@ function M.prepare(source, srcDir, opts)
     end
     if type(source) == "function" then
         fs.mkdirs(srcDir)
-        source({ dir = srcDir, exec = opts.exec or gcpkg.exec, log = opts.log })
+        source({ dir = srcDir, exec = opts.exec or exec.run, log = opts.log })
         return srcDir, { kind = "function" }
     end
     if type(source) ~= "table" then
@@ -453,6 +497,16 @@ function M.prepare(source, srcDir, opts)
     if type(source.extract_paths) == "table" and #source.extract_paths > 0 then
         identity = identity .. "|extract:" .. table.concat(source.extract_paths, ",")
     end
+    if source.strip ~= nil then
+        identity = identity .. "|strip:" .. tostring(source.strip)
+    end
+    if source.raw == true then
+        identity = identity .. "|raw:true"
+    end
+    if source.dir and not source.git then
+        -- A local/vendor directory: used as-is (no copy, no empty srcDir created).
+        return util.join(source.dir), resolvedMeta
+    end
     if fs.isfile(marker) then
         if fs.read(marker) == identity then
             phase(opts, "info", "reusing prepared sources " .. srcDir)
@@ -472,28 +526,28 @@ function M.prepare(source, srcDir, opts)
             submodules = source.submodules,
         })
         -- move contents into the stable srcDir (strip the extra directory level)
-        for _, entry in ipairs(fs.listdir(tmp)) do
-            gcpkg.exec({ "mv", util.join(tmp, entry), srcDir }, { log = opts.log })
+        for _, entry in ipairs(fs.listdir(tmp) or {}) do
+            local srcItem = util.join(tmp, entry)
+            local dstItem = util.join(srcDir, entry)
+            if not fs.rename(srcItem, dstItem) then
+                exec.run({ "mv", srcItem, srcDir }, { log = opts.log, toolchain = false })
+            end
         end
         fs.rm(tmp)
-    elseif source.dir then
-        -- A local/vendor directory: used as-is (no copy).
-        srcDir = util.join(source.dir)
-        return srcDir, resolvedMeta
     elseif source.url then
-        local name = util.basename(source.url):gsub("%?.*$", "")
+        local name = util.basename(source.url):gsub("[?#].*$", "")
         -- Key the download cache by URL hash + basename: different repos with
         -- the same tag basename (e.g. boostorg/mp11 vs boostorg/describe) never
         -- collide, AND atomic sub-ports carved from the same upstream monorepo
         -- tarball (llvm-*, qt-*, opencv-*, ffmpeg-*, absl-*, etc.) download
         -- the archive once and share it instantaneously!
-        local cacheDir = opts.cache_dir or util.join(srcDir, "..", "cache")
+        local cacheDir = opts.cache_dir or util.join(util.dirname(util.dirname(srcDir)), "cache")
         local cache = util.join(cacheDir, "url-" .. fnv1a_hex(source.url) .. "-" .. name)
         M.download(source.url, cache, source.sha256, opts)
         if not resolvedMeta.sha256 then
             resolvedMeta.sha256 = M.sha256(cache)
         end
-        local extractOpts = util.merge(opts, { extract_paths = source.extract_paths })
+        local extractOpts = util.merge(opts, { extract_paths = source.extract_paths, raw = source.raw })
         M.extract(cache, srcDir, source.strip == nil and 1 or source.strip, extractOpts)
     else
         error("port.source needs url, git or dir")

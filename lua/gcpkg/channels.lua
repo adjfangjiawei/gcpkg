@@ -19,7 +19,8 @@ function M.detect_platform()
     if sysOs == "windows" then return "windows" end
     if sysOs == "darwin" then return "macos" end
     if sysOs == "linux" then return "linux" end
-    local sep = package.config and package.config:sub(1, 1) or "/"
+    if sysOs == "freebsd" then return "freebsd" end
+    local sep = (type(package) == "table" and type(package.config) == "string") and package.config:sub(1, 1) or "/"
     if sep == "\\" or (gcpkg.sys.getenv("OS") or ""):lower():find("windows", 1, true) then
         return "windows"
     end
@@ -139,18 +140,21 @@ function M.load(name, opts)
     -- Strict explicit-dependency enforcement for ports:
     -- A port invoking an install channel must explicitly declare `channels/<name>`
     -- (or `channels/system` when auto-dispatching via the `system` feature).
-    if opts.direct ~= true and opts.ctx and opts.ctx.port_dir then
-        local declared = type(opts.ctx.dep) == "function"
-            and (opts.ctx.dep(entry.port) or opts.ctx.dep("channels/system"))
+    local activeCtx = opts.ctx or (opts.cfg and opts.cfg.ctx)
+    if opts.direct ~= true and activeCtx and activeCtx.port_dir then
+        local allowSystem = (entry.kind == "os") and activeCtx.dep("channels/system")
+        local declared = type(activeCtx.dep) == "function"
+            and (activeCtx.dep(entry.port) or allowSystem)
         if not declared then
             error(string.format(
                 "E_UNDECLARED_CHANNEL: port '%s' attempted to use install channel '%s' without explicitly declaring '%s' in features.yaml `requires:` or build.lua `dependencies`",
-                tostring(opts.ctx.name or opts.ctx.port_dir), k, entry.port
+                tostring(activeCtx.name or activeCtx.port_dir), k, entry.port
             ), 0)
         end
     end
 
-    local cacheKey = entry.port .. "|" .. k .. "|" .. (st and st.root or "direct")
+    local rootsKey = table.concat(effRoots, "\0")
+    local cacheKey = entry.port .. "|" .. k .. "|" .. (st and st.root or "direct") .. "|" .. rootsKey
     if M._mod_cache[cacheKey] then
         return M._mod_cache[cacheKey]
     end
@@ -163,8 +167,10 @@ function M.load(name, opts)
                 store = st,
                 ports = effRoots,
                 requests = {},
-                options = {},
-                in_progress = {},
+                options = (opts.cfg and opts.cfg.options) or {},
+                no_cache = opts.cfg and opts.cfg.no_cache,
+                in_progress = (opts.cfg and opts.cfg.in_progress) or {},
+                _resolved = opts.cfg and opts.cfg._resolved,
             })
             local p = util.join(manifest.prefix, "share", "gcpkg-channels", k .. ".lua")
             assert(fs.isfile(p), "gcpkg: channel script '" .. k .. ".lua' missing in " .. entry.port .. " (" .. p .. ")")
@@ -252,6 +258,7 @@ function M.resolve(channelName, spec, cfg)
     local mod = M.load(channelName, {
         store = cfg and cfg.store,
         roots = cfg and cfg.ports,
+        ctx = cfg and cfg.ctx,
         cfg = cfg,
     })
     assert(type(mod.resolve) == "function", "gcpkg.channels: channel '" .. tostring(channelName) .. "' does not implement resolve()")

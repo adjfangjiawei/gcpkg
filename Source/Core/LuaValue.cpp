@@ -1,9 +1,12 @@
 #include "LuaValue.h"
 
+#include <algorithm>
+#include <limits>
+
 namespace gcpkg {
 
 LuaValue LuaValue::fromLua(lua_State* L, int idx, int maxDepth) {
-    if (maxDepth <= 0) {
+    if (maxDepth <= 0 || !lua_checkstack(L, 6)) {
         return LuaValue::nil();
     }
     idx = lua_absindex(L, idx);
@@ -94,8 +97,11 @@ void LuaValue::pushToLua(lua_State* L) const {
                 lua_newtable(L);
                 return;
             }
-            lua_createtable(L, static_cast<int>(table->array.size()),
-                            static_cast<int>(table->map.size()));
+            int narr = static_cast<int>(
+                std::min<std::size_t>(table->array.size(), std::numeric_limits<int>::max()));
+            int nrec = static_cast<int>(
+                std::min<std::size_t>(table->map.size(), std::numeric_limits<int>::max()));
+            lua_createtable(L, narr, nrec);
             for (std::size_t i = 0; i < table->array.size(); ++i) {
                 table->array[i].pushToLua(L);
                 lua_rawseti(L, -2, static_cast<lua_Integer>(i + 1));

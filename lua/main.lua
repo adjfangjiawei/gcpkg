@@ -37,7 +37,17 @@ gcpkg.import = function(name)
     if not dir then
         error("gcpkg.import: port '" .. tostring(name) .. "' not found")
     end
-    return gcpkg.sys.loadchunk(util.join(dir, "build.lua"))
+    local fspec = gcpkg.port.features_file(dir) or {}
+    local prevDir, prevMeta = _G.GCPKG_PORT_DIR, _G.GCPKG_PORT_META
+    _G.GCPKG_PORT_DIR = dir
+    _G.GCPKG_PORT_META = fspec
+    local ok, mod = pcall(gcpkg.sys.loadchunk, util.join(dir, "build.lua"))
+    _G.GCPKG_PORT_DIR = prevDir
+    _G.GCPKG_PORT_META = prevMeta
+    if not ok then
+        error(mod, 0)
+    end
+    return mod
 end
 
 local M = {}
