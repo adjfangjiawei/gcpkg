@@ -11,7 +11,7 @@ url_template: "https://ftp.gnu.org/gnu/autoconf/autoconf-{version}.tar.xz"
 source:
   strip: 1
   url: "https://ftp.gnu.org/gnu/autoconf/autoconf-2.72.tar.xz"
-dependencies: ["m4--gnu", "suites/autotools"]
+dependencies: ["m4--gnu", "gmake--gnu"]
 
 features:
   default:

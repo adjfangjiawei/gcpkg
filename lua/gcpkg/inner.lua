@@ -87,7 +87,8 @@ local function expand(argv, ctx, opts)
         local s = tostring(a)
         for k, v in pairs(t) do
             local pattern = k:gsub("([^%w])", "%%%1")
-            s = s:gsub(pattern, tostring(v))
+            local repl = tostring(v):gsub("%%", "%%%%")
+            s = s:gsub(pattern, repl)
         end
         out[#out + 1] = s
     end

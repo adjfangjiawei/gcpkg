@@ -609,12 +609,12 @@ function M.main(args)
     -- the resolved store and the gcpkg program directory.  NO exceptions.
     -- The resolved store root is reused below so boundary and store agree.
     local relocateMod = require("gcpkg.relocate")
-    local rawStoreArg = o.store or os.getenv("GCPKG_STORE")
+    local rawStoreArg = o.store or gcpkg.sys.getenv("GCPKG_STORE")
     local remoteStoreTarget = nil
     local boundaryStore, boundarySource
     if rawStoreArg and relocateMod.is_remote(rawStoreArg) then
         remoteStoreTarget = relocateMod.parse_target(rawStoreArg)
-        local localStage = os.getenv("GCPKG_LOCAL_STAGE_STORE")
+        local localStage = gcpkg.sys.getenv("GCPKG_LOCAL_STAGE_STORE")
         if localStage and localStage ~= "" then
             boundaryStore, boundarySource = util.abs(localStage), "GCPKG_LOCAL_STAGE_STORE"
         else
@@ -629,11 +629,6 @@ function M.main(args)
         boundaryStore, boundarySource = config.resolve(o.store)
     end
     paths.configure(boundaryStore)
-    -- --triplet selects the active triplet for this process.  Per-triplet
-    -- settings live in config.yaml `triplets:` and triplets/<name>.yaml.
-    if o.triplet and o.triplet ~= "" then
-        require("gcpkg.triplet").set_cli(o.triplet)
-    end
     if o.verbose then
         gcpkg.sys.set_verbose(true)
     end
@@ -701,6 +696,16 @@ function M.main(args)
     gcpkg.sys.add_root(util.join(st.root, "lua"))
     local wsRoot = managed.find_root(o.dir or fs.cwd())
     local wy = wsRoot and workspace.read_yaml(util.join(wsRoot, "workspace.yaml")) or {}
+    local tripletMod = require("gcpkg.triplet")
+    if o.triplet and o.triplet ~= "" then
+        tripletMod.set_cli(o.triplet)
+    end
+    local activeTriplet = tripletMod.active({ triplet = o.triplet or py.triplet or wy.triplet })
+    local tripletPreset = tripletMod.preset(activeTriplet, roots)
+    local mergedProjAbi = util.merge(
+        type(wy.abi) == "table" and wy.abi or {},
+        type(py.abi) == "table" and py.abi or {}
+    )
     toolchain.configure({
         cc = o.cc, cxx = o.cxx, ld = o.ld,
         target = o.target, triple = o.triple,
@@ -710,8 +715,10 @@ function M.main(args)
         cxx_stdlib = o.cxx_stdlib, cxx11_abi = o.cxx11_abi,
         isa = o.isa, gpu_arch = o.gpu_arch,
         abi_backend = o.abi_backend,
+        triplet_preset = tripletPreset,
+        triplet_cli = tripletMod.is_cli_selected(),
         project = util.merge(config.toolchain_block(wy), config.toolchain_block(py)),
-        project_abi = type(py.abi) == "table" and py.abi or (type(wy.abi) == "table" and wy.abi or {}),
+        project_abi = mergedProjAbi,
         user = config.read_toolchain(),
         state_dir = st.root,
     })
@@ -1016,9 +1023,9 @@ function M.main(args)
         })
         return 0
     elseif cmd == "install" then
-        -- ONE platform probe for the whole install task.  Every port in this
-        -- process shares the same triplet fact table; no library probes.
-        require("gcpkg.triplet").ensure(o)
+        -- Triplet probing is lazy (runs on first port that requests platform
+        -- facts), so remote SSH / system-channel / pure header installs never
+        -- require a local C compiler just to start.
         if not o.positional[2] then
             -- pnpm-style: install every dependency of the current project.
             local root = workspace.find_root(o.dir or fs.cwd())
@@ -1026,7 +1033,25 @@ function M.main(args)
                 error("install with no argument needs a gcpkg.yaml (run `gcpkg new DIR`)")
             end
             paths.allow_root(root)
-            workspace.install_project(root, cfg)
+            local ordered = workspace.install_project(root, cfg)
+            if remoteStoreTarget and type(ordered) == "table" and #ordered > 0 then
+                local keys = {}
+                for _, item in ipairs(ordered) do
+                    if item.key then keys[#keys + 1] = item.key end
+                end
+                if #keys > 0 then
+                    log.step("deploying " .. #keys .. " project package(s) to remote SSH store " .. remoteStoreTarget.raw)
+                    relocateMod.migrate(st.root, remoteStoreTarget.raw, {
+                        pkgs = keys,
+                        with_deps = not o.no_deps,
+                        with_gcpkg = o.with_gcpkg,
+                        with_ports = not o.no_ports,
+                        with_src = o.with_src,
+                        ssh_key = o.ssh_key,
+                        dry_run = o.dry_run,
+                    })
+                end
+            end
             return 0
         end
         local m = port.install_or_backend(o.positional[2], cfg)
@@ -1094,12 +1119,10 @@ function M.main(args)
         return 0
     elseif cmd == "systems" then
         local br = require("gcpkg.build_rules")
-        for _, b in ipairs({ "cc", "make", "autotools", "external" }) do
-            log.info(string.format("  %-12s %-10s %s", b, "builtin", "microkernel bootstrap primitive"))
-        end
         for _, p in ipairs(br.ordered_plugins(roots)) do
+            local kindTag = p.bootstrap and "bootstrap" or "plugin"
             local mk = (#(p.markers or {}) > 0) and (" markers=[" .. table.concat(p.markers, ",") .. "]") or ""
-            log.info(string.format("  %-12s %-10s port=%s%s", p.name, "plugin", p.port, mk))
+            log.info(string.format("  %-12s %-10s port=%s%s", p.name, kindTag, p.port, mk))
         end
         return 0
     elseif cmd == "externals" then
@@ -1114,7 +1137,7 @@ function M.main(args)
             local sdk = (ports[name].spec or {}).sdk
             if sdk then
                 n = n + 1
-                local set = os.getenv(sdk.env or "") and "set" or "unset"
+                local set = gcpkg.sys.getenv(sdk.env or "") and "set" or "unset"
                 local detail = sdk.url or sdk.description or ""
                 if sdk.installer then
                     detail = detail .. " | install: " .. sdk.installer
@@ -1177,7 +1200,6 @@ function M.main(args)
         return 0
     elseif cmd == "migrate-info" then
         local filter = o.positional[2]
-        local st = storeMod.new(storeRoot)
         local relocate = require("gcpkg.relocate")
         local keys = storeMod.list_manifests(st)
         local nStore, nSystem = 0, 0
@@ -1215,6 +1237,9 @@ function M.main(args)
         end
         local relocate = require("gcpkg.relocate")
         if o.plan then
+            if relocate.is_remote(srcArg) then
+                error("migrate --plan currently requires a local source store")
+            end
             local srcRoot = util.abs(srcArg)
             local srcSt = {
                 root = srcRoot,
@@ -1251,6 +1276,9 @@ function M.main(args)
                 dry_run = o.dry_run,
             })
         else
+            if not relocate.is_remote(dstArg) then
+                paths.allow_root(util.abs(dstArg))
+            end
             rep = relocate.migrate(srcArg, dstArg, {
                 pkgs = o.pkgs,
                 with_deps = not o.no_deps,

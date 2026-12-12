@@ -131,8 +131,16 @@ local function option(name, envNames, alias)
     local list = {}
     push(list, c.cli[name])
     if alias then push(list, c.cli[alias]) end
+    if c.triplet_cli and c.triplet then
+        push(list, c.triplet[name])
+        if alias then push(list, c.triplet[alias]) end
+    end
     push(list, c.project[name])
     if alias then push(list, c.project[alias]) end
+    if not c.triplet_cli and c.triplet then
+        push(list, c.triplet[name])
+        if alias then push(list, c.triplet[alias]) end
+    end
     push(list, c.user[name])
     if alias then push(list, c.user[alias]) end
     for _, e in ipairs(envNames or {}) do push(list, getenv(e)) end
@@ -158,6 +166,8 @@ function M.configure(o)
             isa = o.isa, gpu_arch = o.gpu_arch,
             numa = o.numa, abi_backend = o.abi_backend,
         },
+        triplet = type(o.triplet_preset) == "table" and o.triplet_preset or {},
+        triplet_cli = o.triplet_cli == true,
         project = type(o.project) == "table" and o.project or {},
         project_abi = type(o.project_abi) == "table" and o.project_abi or {},
         user = type(o.user) == "table" and o.user or {},
@@ -198,11 +208,17 @@ end
 local function abi_opt(name, envName)
     local c = M.active()
     if c.cli[name] ~= nil and tostring(c.cli[name]) ~= "" then return c.cli[name] end
+    if c.triplet_cli and c.triplet and c.triplet[name] ~= nil and tostring(c.triplet[name]) ~= "" then
+        return c.triplet[name]
+    end
     if c.project_abi and c.project_abi[name] ~= nil and tostring(c.project_abi[name]) ~= "" then
         return c.project_abi[name]
     end
     if c.project and c.project[name] ~= nil and tostring(c.project[name]) ~= "" then
         return c.project[name]
+    end
+    if not c.triplet_cli and c.triplet and c.triplet[name] ~= nil and tostring(c.triplet[name]) ~= "" then
+        return c.triplet[name]
     end
     if c.user and c.user[name] ~= nil and tostring(c.user[name]) ~= "" then
         return c.user[name]
@@ -393,7 +409,9 @@ local function configured_compiler(kind, defaults)
     local c = M.active()
     local list = {}
     push(list, c.cli[kind])
+    if c.triplet_cli and c.triplet then push(list, c.triplet[kind]) end
     push(list, c.project[kind])
+    if not c.triplet_cli and c.triplet then push(list, c.triplet[kind]) end
     push(list, c.user[kind])
     push(list, getenv(kind == "cxx" and "GCPKG_CXX" or "GCPKG_CC"))
     local envValue = getenv(kind == "cxx" and "CXX" or "CC")
@@ -748,6 +766,32 @@ function M.linker_source()
     return M.cache.ld_source or "configured"
 end
 
+-- Resolve a companion binutils tool (`ar`, `ranlib`, `nm`, `strip`, `objdump`).
+-- Prefers target-prefixed cross binutils when cross-compiling, then LLVM's
+-- `llvm-<name>` alongside the active Clang toolchain, falling back to `<name>`.
+function M.bintool(name)
+    if M.is_cross() then
+        local prefix = M.cross_prefix()
+        if prefix and prefix ~= "" and path_has_program(prefix .. name) then
+            return prefix .. name
+        end
+    end
+    local okCc, ccPath = pcall(M.compiler, "cc")
+    if okCc and ccPath and M.family(ccPath) == "clang" then
+        local llvmTool = "llvm-" .. name
+        if ccPath:find("/") or ccPath:find("\\", 1, true) then
+            local cand = util.join(util.dirname(ccPath), llvmTool)
+            if fs.isfile(cand) then return cand end
+        end
+        for _, dir in ipairs(M.llvm_dirs()) do
+            local cand = util.join(dir, llvmTool)
+            if fs.isfile(cand) then return cand end
+        end
+        if path_has_program(llvmTool) then return llvmTool end
+    end
+    return name
+end
+
 -- Driver link-stage flags (e.g. -fuse-ld=lld). Never pass to compile-only -c
 -- invocations; inject only into link commands (LDFLAGS, CMAKE_*_LINKER_FLAGS,
 -- Meson *_link_args, cc.link).
@@ -1008,9 +1052,15 @@ function M.cmake_lines(opts)
         lines[#lines + 1] = "set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)"
         lines[#lines + 1] = "set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)"
     end
-    local linkFlagText = trim(flagText .. (#M.linker_flags() > 0 and (" " .. table.concat(M.linker_flags(), " ")) or ""))
+    local cxxAbiFlags = M.cxx_abi_flags()
+    local cxxFlagText = trim(flagText .. (#cxxAbiFlags > 0 and (" " .. table.concat(cxxAbiFlags, " ")) or ""))
+    local ldParts = {}
+    if flagText ~= "" then ldParts[#ldParts + 1] = flagText end
+    for _, lf in ipairs(M.linker_flags()) do ldParts[#ldParts + 1] = lf end
+    for _, lf in ipairs(M.abi_link_flags()) do ldParts[#ldParts + 1] = lf end
+    local linkFlagText = trim(table.concat(ldParts, " "))
     lines[#lines + 1] = "set(CMAKE_C_FLAGS_INIT \"" .. cmakeQuote(flagText) .. "\")"
-    lines[#lines + 1] = "set(CMAKE_CXX_FLAGS_INIT \"" .. cmakeQuote(flagText) .. "\")"
+    lines[#lines + 1] = "set(CMAKE_CXX_FLAGS_INIT \"" .. cmakeQuote(cxxFlagText) .. "\")"
     lines[#lines + 1] = "set(CMAKE_EXE_LINKER_FLAGS_INIT \"" .. cmakeQuote(linkFlagText) .. "\")"
     lines[#lines + 1] = "set(CMAKE_SHARED_LINKER_FLAGS_INIT \"" .. cmakeQuote(linkFlagText) .. "\")"
     lines[#lines + 1] = "set(CMAKE_MODULE_LINKER_FLAGS_INIT \"" .. cmakeQuote(linkFlagText) .. "\")"
@@ -1053,30 +1103,37 @@ function M.meson_lines()
     end
     local info = M.parse_target(M.target())
     local flags = M.flags()
-    local list, linkList = {}, {}
+    local cList, cxxList, linkList = {}, {}, {}
     for _, flag in ipairs(flags) do
-        list[#list + 1] = mesonQuote(flag)
+        cList[#cList + 1] = mesonQuote(flag)
+        cxxList[#cxxList + 1] = mesonQuote(flag)
         linkList[#linkList + 1] = mesonQuote(flag)
+    end
+    for _, flag in ipairs(M.cxx_abi_flags()) do
+        cxxList[#cxxList + 1] = mesonQuote(flag)
     end
     for _, flag in ipairs(M.linker_flags()) do
         linkList[#linkList + 1] = mesonQuote(flag)
     end
-    local flagText = "[" .. table.concat(list, ", ") .. "]"
+    for _, flag in ipairs(M.abi_link_flags()) do
+        linkList[#linkList + 1] = mesonQuote(flag)
+    end
+    local cFlagText = "[" .. table.concat(cList, ", ") .. "]"
+    local cxxFlagText = "[" .. table.concat(cxxList, ", ") .. "]"
     local linkFlagText = "[" .. table.concat(linkList, ", ") .. "]"
     local prefix = M.cross_prefix()
-    local function bintool(name, fallback)
-        return prefix and prefix ~= "" and (prefix .. name) or fallback
-    end
+    local pkgcfg = (prefix and prefix ~= "" and path_has_program(prefix .. "pkg-config"))
+                   and (prefix .. "pkg-config") or "pkg-config"
     local lines = {
         "[binaries]",
         "c = " .. mesonQuote(M.compiler_for_files("cc")),
         "cpp = " .. mesonQuote(M.compiler_for_files("cxx")),
-        "ar = " .. mesonQuote(bintool("ar", "llvm-ar")),
-        "strip = " .. mesonQuote(bintool("strip", "llvm-strip")),
-        "pkgconfig = " .. mesonQuote(bintool("pkg-config", "pkg-config")),
+        "ar = " .. mesonQuote(M.bintool("ar")),
+        "strip = " .. mesonQuote(M.bintool("strip")),
+        "pkgconfig = " .. mesonQuote(pkgcfg),
         "[built-in options]",
-        "c_args = " .. flagText,
-        "cpp_args = " .. flagText,
+        "c_args = " .. cFlagText,
+        "cpp_args = " .. cxxFlagText,
         "c_link_args = " .. linkFlagText,
         "cpp_link_args = " .. linkFlagText,
         "[host_machine]",

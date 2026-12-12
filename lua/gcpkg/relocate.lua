@@ -17,12 +17,12 @@ local paths = require("gcpkg.paths")
 local M = {}
 
 local function is_elf(path)
-    local data = fs.read(path)
+    local data = fs.read_head(path, 4)
     return data ~= nil and data:sub(1, 4) == "\127ELF"
 end
 
 local function is_text_script(path)
-    local data = fs.read(path)
+    local data = fs.read_head(path, 2)
     return data ~= nil and data:sub(1, 2) == "#!"
 end
 
@@ -105,12 +105,12 @@ local function ssh_cmd_parts(target, opts)
         parts[#parts + 1] = "-p"
         parts[#parts + 1] = tostring(target.port)
     end
-    local keyFile = opts.ssh_key or os.getenv("GCPKG_SSH_KEY")
+    local keyFile = opts.ssh_key or gcpkg.sys.getenv("GCPKG_SSH_KEY")
     if keyFile and keyFile ~= "" then
         parts[#parts + 1] = "-i"
         parts[#parts + 1] = keyFile
     end
-    local extra = os.getenv("GCPKG_SSH_OPTS")
+    local extra = gcpkg.sys.getenv("GCPKG_SSH_OPTS")
     if extra and extra ~= "" then
         for tok in extra:gmatch("%S+") do
             parts[#parts + 1] = tok
@@ -358,8 +358,9 @@ local function relocate_one(st, key, old_store, new_store, patchelf, opts, repor
     if fs.isdir(diskPrefix) then
         -- 1. Rewrite text configs (.pc, .cmake, .la, shebang scripts) ONLY when needed
         if strat == "rewrite-prefix" or strat == "patchelf" or (old_store ~= new_store) then
-            for _, sub in ipairs({ "bin", "sbin", "lib/pkgconfig", "lib/cmake", "lib64/pkgconfig", "lib64/cmake" }) do
-                for _, f in ipairs(walk_files(util.join(diskPrefix, sub), 3)) do
+            for _, sub in ipairs({ "bin", "sbin", "lib", "lib64", "share/pkgconfig", "share/cmake" }) do
+                local maxD = (sub == "lib" or sub == "lib64") and 3 or 3
+                for _, f in ipairs(walk_files(util.join(diskPrefix, sub), maxD)) do
                     if f:match("%.pc$") or f:match("%.cmake$") or f:match("%.la$") or is_text_script(f) then
                         local txt = fs.read(f)
                         if txt and txt:find(old_store, 1, true) then
@@ -369,6 +370,17 @@ local function relocate_one(st, key, old_store, new_store, patchelf, opts, repor
                                 touchedFiles = touchedFiles + 1
                             end
                         end
+                    end
+                end
+            end
+            local compPath = storeMod.compdb_json(st, key)
+            if fs.isfile(compPath) then
+                local ctxt = fs.read(compPath)
+                if ctxt and ctxt:find(old_store, 1, true) then
+                    local updated, changed = replace_literal(ctxt, old_store, new_store)
+                    if changed and not opts.dry_run then
+                        fs.write(compPath, updated)
+                        touchedFiles = touchedFiles + 1
                     end
                 end
             end
@@ -700,20 +712,24 @@ function M.migrate(src_spec, dst_spec, opts)
                 if not opts.dry_run then
                     local srcPkg = util.join(srcStore.pkg, key)
                     if fs.isdir(srcPkg) then
-                        gcpkg.exec({ "cp", "-af", srcPkg, util.join(stageStore.pkg, key) }, {})
+                        local dstPkg = util.join(stageStore.pkg, key)
+                        if fs.exists(dstPkg) then fs.rm(dstPkg) end
+                        gcpkg.exec({ "cp", "-af", srcPkg, dstPkg }, {})
                     end
                     local srcMan = storeMod.manifest_path(srcStore, key)
                     if fs.isfile(srcMan) then
-                        gcpkg.exec({ "cp", "-af", srcMan, storeMod.manifest_path(stageStore, key) }, {})
+                        fs.copy(srcMan, storeMod.manifest_path(stageStore, key))
                     end
                     local srcComp = storeMod.compdb_json(srcStore, key)
                     if fs.isfile(srcComp) then
-                        gcpkg.exec({ "cp", "-af", srcComp, storeMod.compdb_json(stageStore, key) }, {})
+                        fs.copy(srcComp, storeMod.compdb_json(stageStore, key))
                     end
                     if opts.with_src then
                         local srcTree = util.join(srcStore.src, key)
                         if fs.isdir(srcTree) then
-                            gcpkg.exec({ "cp", "-af", srcTree, util.join(stageStore.src, key) }, {})
+                            local dstTree = util.join(stageStore.src, key)
+                            if fs.exists(dstTree) then fs.rm(dstTree) end
+                            gcpkg.exec({ "cp", "-af", srcTree, dstTree }, {})
                         end
                     end
                 end

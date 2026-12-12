@@ -41,3 +41,8 @@ features:
     description: "GNU Make"
     requires: ["gmake--gnu"]
     args: []
+  build_rules:
+    default: true
+    description: "Include Autotools & Make build-system adapter rules"
+    requires: ["autoconf--gnu/build-rules", "gmake--gnu/build-rules"]
+    args: []

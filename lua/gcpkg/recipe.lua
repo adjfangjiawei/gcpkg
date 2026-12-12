@@ -40,7 +40,9 @@ local function expand(ctx, list)
                 out[#out + 1] = tostring(value)
             end
         else
-            local s = tostring(item):gsub("@PREFIX@", ctx.prefix):gsub("@LIBDIR@", autoLibDir(ctx))
+            local safePrefix = tostring(ctx.prefix):gsub("%%", "%%%%")
+            local safeLibdir = tostring(autoLibDir(ctx)):gsub("%%", "%%%%")
+            local s = tostring(item):gsub("@PREFIX@", safePrefix):gsub("@LIBDIR@", safeLibdir)
             out[#out + 1] = s
         end
     end
@@ -292,7 +294,8 @@ function M.define(spec)
             }
         end
         local reg = channels.registry(ctx.ports)
-        for chName, pkgName in pairs(chMap) do
+        for _, chName in ipairs(util.keys(chMap)) do
+            local pkgName = chMap[chName]
             if on[chName] == true and reg[chName] and reg[chName].kind == "foreign" then
                 local m = channels.resolve(chName, pkgName, {
                     store = ctx.store, ports = ctx.ports, log = ctx.log, env = ctx.env, ctx = ctx,
@@ -497,7 +500,8 @@ function M.header(spec)
         local cleanVer = tostring(ver):match("(%d+%.%d+%.?%d*)") or "0.1.0"
         local depIncs = ctx.includes or {}
         local depLibdirs = ctx.libdirs or {}
-        local depLibs = ctx.libs or {}
+        local expLibs = (type(spec.exports) == "table" and type(spec.exports.libs) == "table") and spec.exports.libs or {}
+        local depLibs = util.uniq(util.concat(ctx.libs or {}, expLibs))
         local pcCflags = { "-I${includedir}" }
         for _, di in ipairs(depIncs) do
             if di ~= incdir then pcCflags[#pcCflags + 1] = "-I" .. tostring(di) end

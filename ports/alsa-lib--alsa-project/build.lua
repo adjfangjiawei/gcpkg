@@ -26,9 +26,19 @@ return recipe.autotools {
         -- host libresmgr.
         lib_facts = { { "resmgr", "rsm_open_device" } },
         args = function(ctx)
+            local triplet = require("gcpkg.triplet")
+            local tf = triplet.facts()
+            local gnu = (tf.compiler_id == "clang" or tf.compiler_id == "gcc") and "yes" or "no"
+            local x86 = (tf.arch == "x86_64" or tf.arch == "x86")
             local a = {
                 -- Keep runtime socket files inside the store boundary.
                 "--with-tmpdir=" .. ctx.store.root .. "/.gcpkg/tmp",
+                -- Results consumed by alsa-lib's patched configure (port-local, not microkernel).
+                "gcc_have_atomics=" .. gnu,
+                "gcpkg_have_lfs=" .. ((tf.os == "linux") and "yes" or "no"),
+                "gcpkg_have___thread=" .. gnu,
+                "gcpkg_have_mmx=" .. ((x86 and gnu == "yes") and "yes" or "no"),
+                "gcpkg_symbol_prefix=" .. triplet.scalar(tf.symbol_prefix or ""),
             }
             -- Feature gate + active triplet: lockless dmix is an x86 default,
             -- so non-x86 triplets keep the option ON in features but do not

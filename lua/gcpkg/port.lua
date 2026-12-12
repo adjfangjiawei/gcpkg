@@ -361,7 +361,7 @@ function M.dependency_env(ordered, opts)
     end
     if #bins > 0 then
         env.PATH = table.concat(util.uniq(bins), ":") .. ":" ..
-                   (os.getenv("PATH") or "/usr/bin:/bin")
+                   (gcpkg.sys.getenv("PATH") or "/usr/bin:/bin")
     end
     return env
 end
@@ -566,11 +566,20 @@ function M.install(spec_name, cfg)
         spec = recipe.define({
             name = spec.name or name,
             version = spec.version,
+            version_range = spec.version_range,
             description = spec.description,
             license = spec.license,
             homepage = spec.homepage,
             source = spec.source,
             dependencies = spec.dependencies,
+            abi_surface = spec.abi_surface,
+            compat_ring = spec.compat_ring,
+            driver_binding = spec.driver_binding,
+            compiler_policy = spec.compiler_policy,
+            stdlib_support = spec.stdlib_support,
+            scope = spec.scope,
+            relocation_policy = spec.relocation_policy,
+            channels = spec.channels,
             kind = portOpts.kind,
             exports = spec.exports,
         })
@@ -588,9 +597,14 @@ function M.install(spec_name, cfg)
     -- Merge per-port feature toggles declared inside `options:` / `packages:`
     local localRequests = util.deepcopy(cfg.requests or {})
     -- Forward explicit CLI/YAML feature requests written against an alias (e.g. `-f zlib:shared`)
-    -- onto the resolved canonical ID (`zlib--madler`).
+    -- onto the resolved canonical ID (`zlib--madler`) without overwriting either list.
     if rawName ~= name and type(localRequests[rawName]) == "table" then
-        localRequests[name] = util.merge(localRequests[rawName], localRequests[name] or {})
+        local rawEntry = localRequests[rawName]
+        local canonEntry = localRequests[name] or { enable = {}, disable = {} }
+        localRequests[name] = {
+            enable = util.concat(rawEntry.enable or {}, canonEntry.enable or {}),
+            disable = util.concat(rawEntry.disable or {}, canonEntry.disable or {}),
+        }
     end
     if cfg.options and cfg.options["*"] and cfg.options["*"].features then
         optionsMod.apply_features_to_requests(localRequests, "*", cfg.options["*"].features)
@@ -697,6 +711,8 @@ function M.install(spec_name, cfg)
         end
         return table.concat(parts, ";")
     end
+    local okTr, tripletMod = pcall(require, "gcpkg.triplet")
+    local tripletFp = (okTr and tripletMod and tripletMod.fingerprint) and tripletMod.fingerprint() or ""
     local memoKey = table.concat({
         tostring(st.root),
         portName,
@@ -704,6 +720,8 @@ function M.install(spec_name, cfg)
         tostring(f.hash),
         tostring(optionsMod.variant_hash(portOpts) or ""),
         tostring(requestedLinkage),
+        tostring(toolchain.fingerprint("cxx")),
+        tostring(tripletFp),
         serialize_requests(cfg.requests),
         serialize_providers(portOpts.dep_providers),
         serialize_providers(cfg.dep_providers_override),
@@ -915,6 +933,7 @@ function M.install(spec_name, cfg)
         srcId,
         gcpkg.sys.os(), gcpkg.sys.arch(), table.concat(depKeys, ","),
         "toolchain=" .. toolchain.fingerprint(abiSurface),
+        "triplet=" .. tostring(tripletFp),
         "build=" .. buildHash, "features=" .. featureHash,
         "options=" .. (optHash or "default"),
     }
@@ -1151,7 +1170,6 @@ function M.install(spec_name, cfg)
                 end
                 return nil
             end,
-            store = st,
             ports = cfg.ports,
             -- Load a build-system adapter (microkernel bootstrap primitive or
             -- versioned `ports/<tool>/build-rules/` tool port declared in build-systems.yaml).
@@ -1238,11 +1256,13 @@ function M.install(spec_name, cfg)
         -- Apply explicit project exports overrides.
         if type(portOpts.exports) == "table" then
             local pe = portOpts.exports
+            local safePrefix = tostring(prefix):gsub("%%", "%%%%")
+            local safeLibdir = tostring(util.join(prefix, "lib")):gsub("%%", "%%%%")
             local function expandPath(list)
                 local out = {}
                 for _, item in ipairs(list) do
-                    local s = tostring(item):gsub("@PREFIX@", prefix)
-                                            :gsub("@LIBDIR@", util.join(prefix, "lib"))
+                    local s = tostring(item):gsub("@PREFIX@", safePrefix)
+                                            :gsub("@LIBDIR@", safeLibdir)
                     out[#out + 1] = s
                 end
                 return out
@@ -1321,7 +1341,7 @@ function M.install(spec_name, cfg)
             includes = util.uniq(exports.includes or {}),
             libdirs = util.uniq(exports.libdirs or {}),
             libs = util.uniq(exports.libs or {}),
-            defines = util.uniq(util.concat(exports.defines or {}, f.defines)),
+            defines = util.uniq(util.concat(exports.defines or {}, f.defines or {}, mopts.cpp_defines or {})),
             link_flags = util.uniq(exports.link_flags or {}),
             binaries = util.uniq(exports.binaries or {}),
             provides = util.uniq(f.provides),

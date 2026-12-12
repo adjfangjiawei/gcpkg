@@ -122,7 +122,7 @@ function M.download(url, dest, expected, opts)
     local caps = (gcpkg.sys and gcpkg.sys.builtin_capabilities) and gcpkg.sys.builtin_capabilities() or {}
     -- Priority: (1) gcpkg store-managed curl port -> (2) builtin C++ bootstrap libcurl -> (3) host fallback.
     local useBuiltinHttp = (curlSrc == "host") and caps.http and gcpkg.sys.builtin_download
-                           and not os.getenv("GCPKG_USE_EXTERNAL_CURL")
+                           and not gcpkg.sys.getenv("GCPKG_USE_EXTERNAL_CURL")
     if useBuiltinHttp then
         local exePath = gcpkg.exe or "gcpkg"
         if opts.log then
@@ -217,7 +217,7 @@ end
 
 local function detect_magic(path)
     if has_archive_ext(path) then return nil end
-    local ok, data = pcall(function() return gcpkg.fs.read(path) end)
+    local ok, data = pcall(function() return fs.read_head(path, 8) end)
     if not ok or type(data) ~= "string" or #data < 4 then return nil end
     local b1, b2, b3, b4 = data:byte(1, 4)
     if b1 == 0x7f and b2 == 0x45 and b3 == 0x4c and b4 == 0x46 then return "elf" end
@@ -252,7 +252,7 @@ function M.extract(archive, dest, strip, opts)
     local caps = (gcpkg.sys and gcpkg.sys.builtin_capabilities) and gcpkg.sys.builtin_capabilities() or {}
     -- Priority: (1) gcpkg store-managed tar/unzip port -> (2) builtin C++ bootstrap libarchive -> (3) host fallback.
     local builtinDone = false
-    if storeToolSrc == "host" and caps.archive and gcpkg.sys.builtin_extract and not os.getenv("GCPKG_USE_EXTERNAL_TAR") then
+    if storeToolSrc == "host" and caps.archive and gcpkg.sys.builtin_extract and not gcpkg.sys.getenv("GCPKG_USE_EXTERNAL_TAR") then
         local stripCount = strip == nil and 1 or math.floor(tonumber(strip) or 0)
         if opts.log then
             fs.append(opts.log, string.format(

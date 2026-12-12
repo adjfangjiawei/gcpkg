@@ -20,8 +20,11 @@ struct ExecResult {
     std::string out;
 };
 
-// argv-based process execution: never goes through a shell, so port scripts
-// cannot accidentally inject commands through file names or versions.
+// Thread-safe, fork-safe argv-based process execution:
+//   - never goes through a shell (no command injection),
+//   - builds merged envp + resolves executable BEFORE fork() (zero heap alloc /
+//     setenv calls in the forked child, safe under multi-threaded Lua VMs),
+//   - uses O_CLOEXEC pipes so concurrent child processes never leak pipe FDs.
 ExecResult execute(const ExecOptions& options);
 
 }  // namespace gcpkg

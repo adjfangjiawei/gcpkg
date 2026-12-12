@@ -22,7 +22,7 @@ local function has_headers(src)
 end
 
 function M.available(src, roots)
-    local kind = detect.build_system(src)
+    local kind = detect.build_system(src, roots)
     if kind and buildRules.spec_for(kind, roots) then
         return kind, kind
     end

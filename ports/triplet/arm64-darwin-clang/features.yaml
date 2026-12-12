@@ -1,0 +1,16 @@
+schema: 1
+port: triplet/arm64-darwin-clang
+version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+compat_ring: 0
+license: Apache-2.0
+homepage: "https://github.com/adjfangjiawei/gcpkg"
+description: "AArch64 Darwin (macOS) / Clang triplet plugin"
+abi_surface: tool
+target:
+  arch: aarch64
+  os: darwin
+  compiler: clang
+  triple: aarch64-apple-darwin
+dependencies: []
+features: {}

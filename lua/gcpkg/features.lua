@@ -24,6 +24,9 @@ M.META_KEYS = {
     abi_surface = true, compat_ring = true, driver_binding = true,
     stdlib_support = true, compiler_policy = true, requires_gcc = true,
     supported_compilers = true, channels = true,
+    extract_paths = true, aliases = true, tags = true, abi = true,
+    target = true, compiler = true, facts = true,
+    build_system = true, page_size_sensitive = true,
 }
 
 -- Hydrate a port's `build.lua` table with authoritative static metadata from
@@ -158,24 +161,24 @@ function M.resolve(spec, port_name, requests)
         explicit[f] = true
     end
 
+    local validDefs = {}
     local enabled = {}
     for name, def in pairs(defs) do
-        if M.META_KEYS[name] then
-            defs[name] = nil  -- map-shaped metadata (versions:, dependencies:)
-        elseif type(def) == "table" and def.default == true then
-            enabled[name] = true
-        elseif type(def) ~= "table" then
-            defs[name] = nil  -- ignore scalar metadata (schema, port, ...)
+        if not M.META_KEYS[name] and type(def) == "table" then
+            validDefs[name] = def
+            if def.default == true then
+                enabled[name] = true
+            end
         end
     end
     for _, f in ipairs(global.enable or {}) do
-        if not defs[f] then
+        if not validDefs[f] then
             error("unknown feature '" .. tostring(f) .. "' (global request)")
         end
         enabled[f] = true
     end
     for _, f in ipairs(localReq.enable or {}) do
-        if not defs[f] then
+        if not validDefs[f] then
             error("unknown feature '" .. port_name .. ":" .. tostring(f) .. "'")
         end
         enabled[f] = true
@@ -188,20 +191,23 @@ function M.resolve(spec, port_name, requests)
     end
 
     -- Conflict resolution: explicit choices win over defaults; two conflicting
-    -- explicit choices are an error rather than a silent surprise.
-    for name in pairs(enabled) do
-        local def = defs[name] or {}
-        for _, other in ipairs(def.conflicts or {}) do
-            if enabled[other] then
-                if explicit[name] and explicit[other] then
-                    error("conflicting features '" .. name .. "' and '" .. other ..
-                          "' for " .. port_name)
-                elseif explicit[name] then
-                    enabled[other] = nil
-                elseif explicit[other] then
-                    enabled[name] = nil
-                else
-                    enabled[other] = nil
+    -- explicit choices are an error rather than a silent surprise. Iterate in
+    -- deterministic sorted key order.
+    for _, name in ipairs(util.keys(enabled)) do
+        if enabled[name] then
+            local def = validDefs[name] or {}
+            for _, other in ipairs(def.conflicts or {}) do
+                if enabled[other] then
+                    if explicit[name] and explicit[other] then
+                        error("conflicting features '" .. name .. "' and '" .. other ..
+                              "' for " .. port_name)
+                    elseif explicit[name] then
+                        enabled[other] = nil
+                    elseif explicit[other] then
+                        enabled[name] = nil
+                    else
+                        enabled[other] = nil
+                    end
                 end
             end
         end
@@ -209,7 +215,7 @@ function M.resolve(spec, port_name, requests)
 
     local args, defines, requires, provides, env = {}, {}, {}, {}, {}
     for _, name in ipairs(util.keys(enabled)) do
-        local def = defs[name] or {}
+        local def = validDefs[name] or {}
         appendList(args, def.args)
         appendList(defines, def.defines)
         appendList(requires, def.requires)

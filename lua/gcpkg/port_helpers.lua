@@ -175,7 +175,8 @@ for token in $out; do
         ok=0
         for prefix in "${prefixes[@]}"; do
             [ -n "$prefix" ] || continue
-            if [[ "$path" == "$prefix"* ]]; then ok=1; break; fi
+            prefix="${prefix%/}"
+            if [[ "$path" == "$prefix" || "$path" == "$prefix/"* ]]; then ok=1; break; fi
         done
         [ "$ok" -eq 1 ] && kept+=("$token")
     else

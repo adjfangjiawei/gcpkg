@@ -10,7 +10,14 @@ function M.reset()
     cached = nil
 end
 
-function M.major()
+function M.major(env)
+    if env ~= nil then
+        local ok, out, code = pcall(exec.capture, { "cmake", "--version" }, { env = env })
+        if ok and code == 0 then
+            return tonumber((out or ""):match("cmake version (%d+)") or "") or 0
+        end
+        return 0
+    end
     if cached == nil then
         local ok, out, code = pcall(exec.capture, { "cmake", "--version" })
         if ok and code == 0 then
@@ -22,19 +29,19 @@ function M.major()
     return cached
 end
 
-function M.policy_version()
-    return M.major() >= 4 and "3.5" or nil
+function M.policy_version(env)
+    return M.major(env) >= 4 and "3.5" or nil
 end
 
-function M.policy_arg()
-    local v = M.policy_version()
+function M.policy_arg(env)
+    local v = M.policy_version(env)
     return v and "-DCMAKE_POLICY_VERSION_MINIMUM=" .. v or nil
 end
 
 -- Respect an explicit value already supplied by the caller. The returned
 -- table is safe to merge over an existing child-process environment.
 function M.policy_env(base)
-    local v = M.policy_version()
+    local v = M.policy_version(base)
     if not v then
         return {}
     end

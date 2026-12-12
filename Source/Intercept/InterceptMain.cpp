@@ -10,10 +10,10 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include <cctype>
 #include <cerrno>
 #include <cstdio>
 #include <cstdlib>
-#include <cctype>
 #include <cstring>
 #include <string>
 #include <vector>
@@ -21,7 +21,9 @@
 namespace {
 
 std::string jsonQuote(const std::string& s) {
-    std::string out = "\"";
+    std::string out;
+    out.reserve(s.size() + 8);
+    out.push_back('"');
     char buf[8];
     for (unsigned char ch : s) {
         switch (ch) {
@@ -35,11 +37,11 @@ std::string jsonQuote(const std::string& s) {
                     std::snprintf(buf, sizeof(buf), "\\u%04x", ch);
                     out += buf;
                 } else {
-                    out += static_cast<char>(ch);
+                    out.push_back(static_cast<char>(ch));
                 }
         }
     }
-    out += "\"";
+    out.push_back('"');
     return out;
 }
 
@@ -50,20 +52,40 @@ std::vector<std::string> splitFlags(const std::string& text) {
     for (char ch : text) {
         if (quote) {
             if (ch == quote) quote = 0;
-            else current += ch;
+            else current.push_back(ch);
         } else if (ch == '\'' || ch == '"') {
             quote = ch;
         } else if (std::isspace(static_cast<unsigned char>(ch))) {
             if (!current.empty()) {
-                out.push_back(current);
+                out.push_back(std::move(current));
                 current.clear();
             }
         } else {
-            current += ch;
+            current.push_back(ch);
         }
     }
-    if (!current.empty()) out.push_back(current);
+    if (!current.empty()) out.push_back(std::move(current));
     return out;
+}
+
+bool isTwoTokenFlag(const std::string& flag) {
+    return flag == "-target" || flag == "--target" || flag == "-isysroot" ||
+           flag == "--sysroot" || flag == "-B" || flag == "-gcc-toolchain";
+}
+
+bool hasFlagPair(const std::vector<std::string>& userArgs, const std::string& k,
+                 const std::string& v) {
+    for (std::size_t i = 0; i + 1 < userArgs.size(); ++i) {
+        if (userArgs[i] == k && userArgs[i + 1] == v) return true;
+    }
+    return false;
+}
+
+bool hasFlagSingle(const std::vector<std::string>& userArgs, const std::string& flag) {
+    for (const auto& a : userArgs) {
+        if (a == flag) return true;
+    }
+    return false;
 }
 
 bool isCxxName(const std::string& base) {
@@ -91,24 +113,38 @@ int main(int argc, char** argv) {
         real = cxx ? "clang++" : "clang";
     }
 
-    std::vector<std::string> args;
-    args.emplace_back(real);
+    std::vector<std::string> userArgs;
+    userArgs.reserve(argc > 1 ? static_cast<std::size_t>(argc - 1) : 0);
     for (int i = 1; i < argc; ++i) {
-        args.emplace_back(argv[i] ? argv[i] : "");
+        userArgs.emplace_back(argv[i] ? argv[i] : "");
     }
-    // Cross flags travel in a dedicated variable so CMake/Meson/Makefile CFLAGS
-    // cannot make us lose --target/--sysroot. Deduplicate against argv: many
-    // build systems already got the same flags from toolchain.env().
+
+    std::vector<std::string> args;
+    args.reserve(userArgs.size() + 16);
+    args.emplace_back(real);
+
+    // Cross/ABI flags travel in a dedicated variable so CMake/Meson/Makefile CFLAGS
+    // cannot make us lose --target/--sysroot. Build in O(N) and treat 2-token flags
+    // (like `-target aarch64-linux-gnu`) as atomic pairs.
     const char* extra = std::getenv("GCPKG_COMPILER_FLAGS");
     if (extra && *extra) {
-        auto insertPos = args.begin() + 1;
-        for (const auto& flag : splitFlags(extra)) {
-            bool exists = false;
-            for (std::size_t i = 1; i < args.size(); ++i) {
-                if (args[i] == flag) { exists = true; break; }
+        std::vector<std::string> extraFlags = splitFlags(extra);
+        for (std::size_t i = 0; i < extraFlags.size(); ++i) {
+            if (isTwoTokenFlag(extraFlags[i]) && i + 1 < extraFlags.size()) {
+                if (!hasFlagPair(userArgs, extraFlags[i], extraFlags[i + 1])) {
+                    args.push_back(extraFlags[i]);
+                    args.push_back(extraFlags[i + 1]);
+                }
+                ++i;
+            } else {
+                if (!hasFlagSingle(userArgs, extraFlags[i])) {
+                    args.push_back(extraFlags[i]);
+                }
             }
-            if (!exists) insertPos = args.insert(insertPos, flag) + 1;
         }
+    }
+    for (auto& a : userArgs) {
+        args.push_back(std::move(a));
     }
 
     const char* log = std::getenv("GCPKG_INTERCEPT_LOG");
@@ -120,25 +156,25 @@ int main(int argc, char** argv) {
         const char* tag = std::getenv("GCPKG_INTERCEPT_TAG");
         std::string line = "{\"directory\":" + jsonQuote(cwd) + ",\"arguments\":[";
         for (std::size_t i = 0; i < args.size(); ++i) {
-            if (i) {
-                line += ",";
-            }
+            if (i) line.push_back(',');
             line += jsonQuote(args[i]);
         }
         line += "],\"tag\":" + jsonQuote(tag ? tag : "") + "}\n";
 
         int fd = ::open(log, O_WRONLY | O_CREAT | O_APPEND, 0644);
         if (fd >= 0) {
-            ::flock(fd, LOCK_EX);
+            while (::flock(fd, LOCK_EX) < 0 && errno == EINTR) {}
             std::size_t written = 0;
             while (written < line.size()) {
                 ssize_t n = ::write(fd, line.data() + written, line.size() - written);
-                if (n <= 0) {
+                if (n < 0) {
+                    if (errno == EINTR) continue;
                     break;
                 }
+                if (n == 0) break;
                 written += static_cast<std::size_t>(n);
             }
-            ::flock(fd, LOCK_UN);
+            while (::flock(fd, LOCK_UN) < 0 && errno == EINTR) {}
             ::close(fd);
         }
     }

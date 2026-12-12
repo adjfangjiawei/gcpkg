@@ -1,0 +1,494 @@
+schema: 1
+# Shared platform probe surface catalog for `ports/triplet/*` plugins.
+# Individual triplet plugins (`ports/triplet/<name>/triplet.lua`) may extend,
+# override, or bypass this catalog completely (e.g. for bare-metal / WASM /
+# custom cross targets).
+
+headers:
+  - assert.h
+  - ctype.h
+  - dirent.h
+  - errno.h
+  - fcntl.h
+  - float.h
+  - limits.h
+  - malloc.h
+  - memory.h
+  - setjmp.h
+  - signal.h
+  - stdarg.h
+  - stddef.h
+  - stdint.h
+  - stdio.h
+  - stdlib.h
+  - string.h
+  - strings.h
+  - time.h
+  - unistd.h
+  - utime.h
+  - sys/mman.h
+  - sys/resource.h
+  - sys/stat.h
+  - sys/time.h
+  - sys/types.h
+  - sys/wait.h
+  - stdbool.h
+  - stdalign.h
+  - inttypes.h
+  - wchar.h
+  - dlfcn.h
+  - execinfo.h
+  - sys/ioctl.h
+  - sys/socket.h
+  - sys/select.h
+  - sys/uio.h
+  - netinet/in.h
+  - netinet/tcp.h
+  - arpa/inet.h
+  - netdb.h
+  - sys/un.h
+  - ifaddrs.h
+  - poll.h
+  - pthread.h
+  - getopt.h
+  - fnmatch.h
+  - regex.h
+  - termios.h
+  - grp.h
+  - pwd.h
+  - byteswap.h
+  - endian.h
+  - features.h
+  - stdatomic.h
+  - complex.h
+  - locale.h
+  - math.h
+  - iconv.h
+  - sys/epoll.h
+  - sys/eventfd.h
+  - sys/timerfd.h
+  - sys/sendfile.h
+  - sys/inotify.h
+  - mntent.h
+  - sys/file.h
+  - sys/param.h
+  - sys/statfs.h
+  - sys/statvfs.h
+  - printf.h
+  - linux/perf_event.h
+  - linux/hw_breakpoint.h
+  - linux/fsverity.h
+  - linux/fiemap.h
+  - linux/blkzoned.h
+  - ext2fs/ext2_fs.h
+  - linux/types.h
+  - linux/ioctl.h
+  - sys/mount.h
+  - sys/vfs.h
+  - linux/magic.h
+  - minix/config.h
+  - vfork.h
+  - wordexp.h
+  - sys/endian.h
+  - sys/shm.h
+  - elf.h
+  - xlocale.h
+  - langinfo.h
+  - sys/cdefs.h
+  - syslog.h
+  - sys/random.h
+  - sys/syscall.h
+  - sys/utsname.h
+  - sched.h
+  - libgen.h
+  - semaphore.h
+  - paths.h
+  - spawn.h
+  - sys/auxv.h
+  - iso646.h
+
+cxx_header_aliases:
+  cassert: assert.h
+  cctype: ctype.h
+  cerrno: errno.h
+  cfloat: float.h
+  cinttypes: inttypes.h
+  ciso646: iso646.h
+  climits: limits.h
+  clocale: locale.h
+  cmath: math.h
+  csetjmp: setjmp.h
+  csignal: signal.h
+  cstdarg: stdarg.h
+  cstddef: stddef.h
+  cstdint: stdint.h
+  cstdio: stdio.h
+  cstdlib: stdlib.h
+  cstring: string.h
+  ctime: time.h
+  cuchar: uchar.h
+  cwchar: wchar.h
+  cwctype: wctype.h
+
+functions:
+  - access
+  - alloca
+  - atexit
+  - atoi
+  - atol
+  - chmod
+  - chown
+  - clock_getcpuclockid
+  - clock_getres
+  - clock_gettime
+  - ctime
+  - difftime
+  - fstat
+  - getenv
+  - getpagesize
+  - getrusage
+  - gettimeofday
+  - gmtime
+  - isatty
+  - localtime
+  - longjmp
+  - lstat
+  - memcmp
+  - memcpy
+  - memmove
+  - memset
+  - mkdir
+  - mktime
+  - mmap
+  - mprotect
+  - munmap
+  - qsort
+  - raise
+  - rmdir
+  - setjmp
+  - signal
+  - snprintf
+  - strcasecmp
+  - strchr
+  - strdup
+  - strerror
+  - strftime
+  - strptime
+  - timegm
+  - stricmp
+  - strncasecmp
+  - strnicmp
+  - strrchr
+  - strstr
+  - time
+  - umask
+  - utime
+  - vsnprintf
+  - malloc
+  - calloc
+  - realloc
+  - free
+  - posix_memalign
+  - aligned_alloc
+  - dlopen
+  - dlsym
+  - dlclose
+  - backtrace
+  - backtrace_symbols
+  - asprintf
+  - vasprintf
+  - getline
+  - getopt_long
+  - mkdtemp
+  - realpath
+  - setenv
+  - unsetenv
+  - strerror_r
+  - pthread_create
+  - pthread_join
+  - uselocale
+  - eaccess
+  - socket
+  - poll
+  - fork
+  - vfork
+  - getpgrp
+  - setpgrp
+  - bcopy
+  - index
+  - rindex
+  - bzero
+  - vprintf
+  - doprnt
+  - epoll_create1
+  - eventfd
+  - inotify_init1
+  - fstatat
+  - openat
+  - readlink
+  - symlink
+  - getaddrinfo
+  - arc4random
+  - getrandom
+  - explicit_bzero
+  - memmem
+  - qsort_r
+  - reallocarray
+  - dup3
+  - pipe2
+  - accept4
+  - statx
+  - copy_file_range
+  - sendfile
+  - preadv
+  - pwritev
+  - strlcpy
+  - strlcat
+  - strcasestr
+  - strsignal
+  - sigaction
+  - sigprocmask
+  - nanosleep
+  - sched_yield
+  - basename
+  - dirname
+  - strsep
+  - syncfs
+  - clock_nanosleep
+  - pthread_setname_np
+  - fchdir
+  - fdatasync
+  - ftruncate
+  - getcwd
+  - getmntent
+  - lchown
+  - localtime_r
+  - memchr
+  - mkfifo
+  - regcomp
+  - select
+  - strndup
+  - strtol
+  - strtoul
+  - strtoull
+  - sysinfo
+  - uname
+  - fsync
+  - fstatfs
+  - fstatvfs
+  - lseek
+  - pread
+  - pwrite
+  - read
+  - write
+  - close
+  - open
+  - opendir
+  - readdir
+  - stat
+  - strnlen
+  - strtol_l
+  - strtoull_l
+  - getrlimit
+  - setrlimit
+  - sched_getaffinity
+  - posix_fadvise
+  - fallocate
+  - flock
+  - backtrace_symbols_fd
+  - popen
+  - tzset
+  - _tzset
+  - nl_langinfo
+  - strtod_l
+  - pthread_mutex_lock
+  - pthread_attr_init
+  - pthread_mutex_init
+  - pthread_mutex_destroy
+  - wcscpy
+  - floor
+  - tzname
+  - _tzname
+  - timezone
+  - _timezone
+  - __timezone
+  - ___timezone
+  - setlocale
+  - isinf
+  - isnan
+  - nan
+  - finite
+  - isfinite
+  - lround
+  - trunc
+  - modf
+  - strtod
+  - localeconv
+  - strcoll
+  - strxfrm
+  - gai_strerror
+  - getgrgid_r
+  - getgrnam_r
+  - gethostbyname_r
+  - getifaddrs
+  - getpwnam_r
+  - getpwuid_r
+  - getservbyname_r
+  - gmtime_r
+  - if_indextoname
+  - if_nametoindex
+  - inet_addr
+  - inet_network
+  - mkstemp
+  - pthread_attr_setguardsize
+  - pthread_condattr_setpshared
+  - pthread_key_delete
+  - pthread_mutexattr_setpshared
+  - pthread_rwlock_init
+  - putenv
+  - sem_open
+  - sem_timedwait
+  - setsid
+  - shm_open
+  - shm_unlink
+  - sigsuspend
+  - sigwait
+  - cos
+  - gethostname
+  - getnameinfo
+  - hstrerror
+  - crypt
+  - fseeko
+  - arc4random_buf
+  - strtoll
+  - vsscanf
+  - sscanf
+  - strtok_r
+  - bsearch
+  - strtof
+  - strtold
+  - wcslen
+  - wcscmp
+  - wcsncmp
+  - wcsdup
+  - wcsstr
+  - sqrt
+  - pow
+  - sin
+  - tan
+  - exp
+  - log
+  - log10
+  - ceil
+  - fabs
+  - fmod
+  - round
+  - copysign
+  - scalbn
+  - acos
+  - asin
+  - atan
+  - atan2
+
+members:
+  - [lconv, struct lconv, decimal_point, locale.h]
+  - [lconv, struct lconv, thousands_sep, locale.h]
+  - [tm, struct tm, tm_year, time.h]
+  - [stat, struct stat, st_mtime, sys/stat.h]
+  - [stat, struct stat, st_blksize, sys/stat.h]
+  - [stat, struct stat, st_rdev, sys/stat.h]
+  - [rusage, struct rusage, ru_maxrss, sys/resource.h]
+  - [sockaddr_storage, struct sockaddr_storage, ss_family, sys/socket.h]
+  - [in6_addr, struct in6_addr, s6_addr, netinet/in.h]
+  - [in6_addr, struct in6_addr, s6_addr16, netinet/in.h]
+  - [in6_addr, struct in6_addr, s6_addr32, netinet/in.h]
+
+struct_types:
+  - lconv
+
+guarded_types:
+  - [socklen_t, sys/socket.h]
+  - [sa_family_t, sys/socket.h]
+  - [struct sockaddr_storage, sys/socket.h]
+  - [struct linger, sys/socket.h]
+  - [struct sockaddr_un, sys/un.h]
+  - [struct sockaddr_in, netinet/in.h]
+  - [struct sockaddr_in6, netinet/in.h]
+  - [struct in6_addr, netinet/in.h]
+  - [struct addrinfo, netdb.h]
+  - [pthread_t, pthread.h]
+  - [fd_mask, sys/select.h]
+
+macros:
+  - INFINITY
+  - NAN
+  - HUGE_VAL
+  - M_PI
+  - SIZE_MAX
+  - SSIZE_MAX
+  - isinf
+  - isnan
+  - isfinite
+  - signbit
+  - fpclassify
+  - __GNU_LIBRARY__
+  - __GLIBC__
+
+types:
+  - short
+  - int
+  - long
+  - long long
+  - __int16
+  - __int32
+  - __int64
+  - "void *"
+  - "void*"
+  - size_t
+  - ptrdiff_t
+  - intmax_t
+  - uintmax_t
+  - intptr_t
+  - uintptr_t
+  - float
+  - double
+  - long double
+  - dev_t
+  - fpos_t
+  - mode_t
+  - off_t
+  - ssize_t
+  - time_t
+  - char
+  - wchar_t
+  - unsigned
+  - unsigned int
+  - unsigned long
+  - unsigned long long
+  - int8_t
+  - int16_t
+  - int32_t
+  - int64_t
+  - uint8_t
+  - uint16_t
+  - uint32_t
+  - uint64_t
+  - pid_t
+  - uid_t
+  - gid_t
+
+decls:
+  - name: register_printf_specifier
+    headers: [stdio.h, printf.h]
+    expr: "register_printf_specifier(0x7f, 0, 0)"
+  - name: register_printf_modifier
+    headers: [stdio.h, wchar.h, printf.h]
+    expr: 'register_printf_modifier(L"x")'
+  - name: arc4random
+    headers: [stdlib.h]
+    expr: "arc4random()"
+    flags: ["-std=c99"]
+  - name: arc4random_buf
+    headers: [stdlib.h]
+    expr: "arc4random_buf((void *)0, 0)"
+    flags: ["-std=c99"]

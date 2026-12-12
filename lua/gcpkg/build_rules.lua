@@ -1,21 +1,15 @@
--- gcpkg.build_rules -- microkernel build-system plugin loader.
+-- gcpkg.build_rules -- pure microkernel build-system plugin loader.
 --
--- Keeps `lua/gcpkg/build/` minimal (ONLY bootstrap primitives: cc, make,
--- autotools, external, auto). All higher-level build-system adapters (cmake,
--- meson, gn, python, cargo, go, zig, npm, and any future systems) live as
--- versioned build-rule tool ports declared in `<ports-root>/build-systems.yaml`.
+-- The microkernel contains ZERO hardcoded build systems (not even cc/make/
+-- autotools/external). Every build system lives as a versioned port declared
+-- in `<ports-root>/build-systems.yaml`; entries marked `bootstrap: true`
+-- serve as cold-start roots (defaulting to `system` toolchain mode) so a fresh
+-- store can bootstrap with zero circular dependencies.
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local yaml = require("gcpkg.yaml")
 
 local M = { _reg_cache = {}, _mod_cache = {} }
-
-local BOOTSTRAP_BUILTINS = {
-    cc = true,
-    make = true,
-    autotools = true,
-    external = true,
-}
 
 local function effective_roots(roots)
     local port = require("gcpkg.port")
@@ -23,10 +17,8 @@ local function effective_roots(roots)
     for _, r in ipairs(roots or port.get_roots() or {}) do
         list[#list + 1] = r
     end
-    local sharePorts = gcpkg.sys.share() .. "/ports"
-    local cwdPorts = fs.cwd() .. "/ports"
-    list[#list + 1] = sharePorts
-    list[#list + 1] = cwdPorts
+    list[#list + 1] = gcpkg.sys.share() .. "/ports"
+    list[#list + 1] = fs.cwd() .. "/ports"
     return util.uniq(list)
 end
 
@@ -52,6 +44,7 @@ function M.registry(roots)
                                 name = tostring(k),
                                 port = tostring(v.port),
                                 rule = tostring(v.rule or k),
+                                bootstrap = v.bootstrap == true,
                                 priority = tonumber(v.priority) or 100,
                                 markers = type(v.markers) == "table" and v.markers or {},
                             }
@@ -60,6 +53,7 @@ function M.registry(roots)
                                 name = tostring(k),
                                 port = v,
                                 rule = k,
+                                bootstrap = false,
                                 priority = 100,
                                 markers = {},
                             }
@@ -86,46 +80,35 @@ function M.ordered_plugins(roots)
     return list
 end
 
-function M.is_builtin(kind)
-    return BOOTSTRAP_BUILTINS[tostring(kind or "")] == true
+function M.is_builtin(kind, roots)
+    local entry = M.spec_for(kind, roots)
+    return entry ~= nil and entry.bootstrap == true
 end
 
 function M.spec_for(kind, roots)
     local k = tostring(kind or "")
-    if BOOTSTRAP_BUILTINS[k] then
-        return { builtin = true, kind = k }
-    end
     local reg = M.registry(roots)
     return reg[k]
 end
 
--- Load a build-system adapter module by kind (e.g. "cmake", "meson", "gn",
--- "python", "cargo", "go", "zig", "npm", or any custom build system registered
--- in `build-systems.yaml`).
---
--- opts (optional): { store = st, roots = roots, ctx = ctx, cfg = cfg, port = explicitPort, rule = explicitRule }
+-- Load a build-system adapter module by kind from its port declared in `build-systems.yaml`.
 function M.load(kind, opts)
     opts = opts or {}
     local k = tostring(kind or "")
-    if BOOTSTRAP_BUILTINS[k] then
-        return require("gcpkg.build." .. k)
-    end
-
     local reg, effRoots = M.registry(opts.roots or (opts.cfg and opts.cfg.ports))
-    local entry = (opts.port and { port = opts.port, rule = opts.rule or k }) or reg[k]
+    local entry = (opts.port and { port = opts.port, rule = opts.rule or k, bootstrap = false }) or reg[k]
     if not entry then
-        error("gcpkg: unknown build system '" .. k .. "' (not a bootstrap builtin and not declared in build-systems.yaml)")
+        error("gcpkg: unknown build system '" .. k .. "' (not declared in build-systems.yaml)")
     end
 
     local portMod = require("gcpkg.port")
     local st = opts.store or (opts.cfg and opts.cfg.store) or (opts.ctx and opts.ctx.store)
 
-    -- Strict explicit-dependency enforcement for ports:
-    -- A port MUST explicitly declare its build-system rule port (directly, e.g.
-    -- `cmake--kitware/build-rules`, or via a suite such as `suites/cmake`) in
-    -- `features.yaml` `requires:` / `dependencies:` or `build.lua` `dependencies`.
-    -- Implicitly invoking CMake/Meson/GN/... without declaring it is forbidden.
-    if opts.ctx and opts.ctx.port_dir then
+    -- Strict explicit-dependency enforcement for non-bootstrap build systems:
+    -- Cold-start bootstrap roots (`bootstrap: true`, defaulting to `system`)
+    -- may be loaded directly; higher-level build systems MUST be explicitly
+    -- declared in features.yaml / build.lua dependencies.
+    if not entry.bootstrap and opts.ctx and opts.ctx.port_dir then
         local declared = (type(opts.ctx.dep) == "function" and opts.ctx.dep(entry.port))
         if not declared then
             error(string.format(
@@ -147,8 +130,22 @@ function M.load(kind, opts)
         return mod
     end
 
-    -- 2. If a store is available, install/reuse the build-rule tool port in the
-    -- store (0.0s once cached) and load its installed share/gcpkg-rules/<rule>.lua.
+    -- 2. For bootstrap roots (or storeless static loading), load directly from
+    -- the port's `rules.lua` to avoid circular cold-start installs.
+    if entry.bootstrap or not st then
+        local dir = portMod.find(entry.port, effRoots)
+        if dir then
+            local p = util.join(dir, "rules.lua")
+            if fs.isfile(p) then
+                local mod = gcpkg.sys.loadchunk(p)
+                M._mod_cache[cacheKey] = mod
+                return mod
+            end
+        end
+    end
+
+    -- 3. Install/reuse the versioned build-rule tool port in the store and load
+    -- its installed share/gcpkg-rules/<rule>.lua.
     if st then
         local dir = portMod.find(entry.port, effRoots)
         if dir then
@@ -161,17 +158,6 @@ function M.load(kind, opts)
             })
             local p = util.join(manifest.prefix, "share", "gcpkg-rules", entry.rule .. ".lua")
             assert(fs.isfile(p), "gcpkg: build-rule '" .. entry.rule .. ".lua' missing in " .. entry.port .. " (" .. p .. ")")
-            local mod = gcpkg.sys.loadchunk(p)
-            M._mod_cache[cacheKey] = mod
-            return mod
-        end
-    end
-
-    -- 3. Direct fallback (e.g. parse-time loadchunk or storeless static unit test).
-    local dir = portMod.find(entry.port, effRoots)
-    if dir then
-        local p = util.join(dir, "rules.lua")
-        if fs.isfile(p) then
             local mod = gcpkg.sys.loadchunk(p)
             M._mod_cache[cacheKey] = mod
             return mod

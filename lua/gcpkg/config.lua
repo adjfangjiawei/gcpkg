@@ -11,8 +11,13 @@ local json = require("gcpkg.json")
 local paths = require("gcpkg.paths")
 local M = {}
 
-local TOOLCHAIN_KEYS = { "cc", "cxx", "target", "triple", "sysroot",
-                         "cross_prefix", "llvm_home" }
+local TOOLCHAIN_KEYS = {
+    "cc", "cxx", "ld", "linker", "target", "triple", "sysroot",
+    "cross_prefix", "llvm_home",
+    "libc", "libc_version", "cxx_stdlib", "cxx11_abi",
+    "isa", "gpu_arch", "numa", "abi_backend",
+}
+local PATH_KEYS = { llvm_home = true, sysroot = true }
 local function contains(list, value)
     for _, v in ipairs(list) do if v == value then return true end end
     return false
@@ -102,7 +107,8 @@ end
 local function without_store(lines)
     local out = {}
     for _, line in ipairs(lines or {}) do
-        if not line:match("^%s*store%s*:") then
+        -- Anchor at column 0 so nested `store:` entries are never stripped.
+        if not line:match("^store%s*:") then
             out[#out + 1] = line
         end
     end
@@ -130,7 +136,8 @@ end
 local function without_toolchain_block(lines)
     local out, skipping = {}, false
     for _, line in ipairs(lines or {}) do
-        if line:match("^%s*compiler%s*:") or line:match("^%s*toolchain%s*:") then
+        -- Anchor at column 0 so nested `triplets.<name>.compiler:` blocks survive.
+        if line:match("^compiler%s*:") or line:match("^toolchain%s*:") then
             skipping = true
         elseif skipping then
             if line:match("^%s*$") or line:match("^%s+") then
@@ -149,8 +156,8 @@ local function without_toolchain_block(lines)
     return out
 end
 
--- Persist one compiler/cross/LLVM key without destroying `store:` or other
--- user-level YAML. `value == nil` removes the key.
+-- Persist one compiler/cross/LLVM/ABI key without destroying `store:` or
+-- `triplets:` blocks. `value == nil` removes the key.
 function M.set_toolchain_value(key, value)
     assert(contains(TOOLCHAIN_KEYS, key), "unknown toolchain key: " .. tostring(key))
     assert(M.path(), "gcpkg: store boundary not configured")
@@ -158,11 +165,15 @@ function M.set_toolchain_value(key, value)
     if value == nil then
         t[key] = nil
     else
-        value = expand(value)
-        if key == "llvm_home" and not fs.isdir(value) then
-            error("LLVM home does not exist: " .. value)
+        local s = tostring(value)
+        if PATH_KEYS[key] or ((key == "cc" or key == "cxx" or key == "ld" or key == "linker") and
+           (s:sub(1, 1) == "/" or s:sub(1, 2) == "~/" or s:sub(1, 2) == "./" or s:sub(1, 3) == "../")) then
+            s = expand(s)
         end
-        t[key] = value
+        if key == "llvm_home" and not fs.isdir(s) then
+            error("LLVM home does not exist: " .. s)
+        end
+        t[key] = s
     end
     local lines = without_toolchain_block(fs.lines(M.path()))
     local body = {}

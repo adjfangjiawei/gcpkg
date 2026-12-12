@@ -54,10 +54,22 @@ repos:
   #     conan: ["conan", "install", ".", "--output-folder=@build@"]
 ]]
 
-local SYSTEMS = {
-    cmake = true, gn = true, meson = true, conan = true, canon = true,
-    makefile = true, make = true, ninja = true, auto = true, none = true,
+local BUILTIN_SYSTEMS = {
+    auto = true, none = true, makefile = true, make = true, cc = true,
+    autotools = true, external = true, ninja = true, conan = true, canon = true,
 }
+
+local function is_valid_system(name)
+    if BUILTIN_SYSTEMS[name] then return true end
+    local okBr, br = pcall(require, "gcpkg.build_rules")
+    if okBr and br and br.spec_for then
+        local okS, sp = pcall(br.spec_for, name)
+        if okS and sp ~= nil then return true end
+    end
+    -- Microkernel extensibility: allow valid lowercase identifier names for
+    -- custom port-registered or project-defined build systems.
+    return name:match("^[%w_%-]+$") ~= nil
+end
 
 local function trim(s)
     return (tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", ""))
@@ -165,8 +177,8 @@ local function systems_value(v)
     for _, s in ipairs(list(v)) do
         s = trim(s):lower()
         if s == "make" then s = "makefile" end
-        if not SYSTEMS[s] then
-            error("unknown inner system '" .. s .. "' (expected cmake/gn/meson/conan/canon/makefile/ninja/auto/none)")
+        if not is_valid_system(s) then
+            error("invalid inner system name '" .. s .. "' (see `gcpkg systems`)")
         end
         out[#out + 1] = s
     end
@@ -314,7 +326,8 @@ function M.init(root, name)
     fs.mkdirs(root)
     local file = M.file(root)
     if fs.exists(file) then error("workspace already exists: " .. file) end
-    fs.write(file, (DEFAULT_TEMPLATE:gsub("my%-workspace", tostring(name or util.basename(root)), 1)))
+    local safeName = tostring(name or util.basename(root)):gsub("%%", "%%%%")
+    fs.write(file, (DEFAULT_TEMPLATE:gsub("my%-workspace", safeName, 1)))
     fs.mkdirs(M.repos_dir(root))
     log.step("created workspace " .. file)
     return file

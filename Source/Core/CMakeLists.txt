@@ -1,11 +1,16 @@
+find_package(Threads REQUIRED)
+
 add_executable(gcpkg
     main.cpp
     Engine.cpp
     Process.cpp
     BuiltinIO.cpp
+    FastJson.cpp
+    LuaValue.cpp
+    Scheduler.cpp
 )
 
-target_link_libraries(gcpkg PRIVATE PkgConfig::LUA PkgConfig::YAMLCPP)
+target_link_libraries(gcpkg PRIVATE PkgConfig::LUA PkgConfig::YAMLCPP Threads::Threads)
 if (TARGET PkgConfig::LIBARCHIVE)
     target_link_libraries(gcpkg PRIVATE PkgConfig::LIBARCHIVE)
     target_compile_definitions(gcpkg PRIVATE GCPKG_HAVE_LIBARCHIVE=1)
@@ -25,5 +30,5 @@ target_compile_definitions(gcpkg PRIVATE
 )
 
 if (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(gcpkg PRIVATE -Wall -Wextra -Wno-unused-parameter)
+    target_compile_options(gcpkg PRIVATE -O2 -Wall -Wextra -Wno-unused-parameter)
 endif()

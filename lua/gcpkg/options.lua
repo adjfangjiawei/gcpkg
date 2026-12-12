@@ -780,64 +780,7 @@ function M.variant_hash(opt, extraTag)
     if extraTag and extraTag ~= "" then
         payload = payload .. "|" .. tostring(extraTag)
     end
-    -- Parse a provider specification ("llvm@19.1.7[source]", "zlib@1.2.13",
--- or { version = "19.1.7", features = { "source" } }) into normalized form.
-function M.parse_provider(name, raw)
-    if type(raw) == "table" then
-        local out = {
-            name = tostring(raw.name or name),
-            version = raw.version and tostring(raw.version) or nil,
-            features = {},
-        }
-        if type(raw.features) == "table" then
-            for _, f in ipairs(raw.features) do out.features[#out.features + 1] = tostring(f) end
-        elseif type(raw.features) == "string" and raw.features ~= "" then
-            for _, f in ipairs(util.split(raw.features, ",")) do
-                out.features[#out.features + 1] = util.trim(f)
-            end
-        end
-        if raw.mode and tostring(raw.mode) ~= "" then
-            out.features[#out.features + 1] = tostring(raw.mode)
-        end
-        return out
-    end
-    local s = util.trim(tostring(raw or ""))
-    local feats = {}
-    local base, bracket = s:match("^(.-)%[([^%]]+)%]$")
-    if base then
-        s = base
-        for _, f in ipairs(util.split(bracket, ",")) do
-            local tf = util.trim(f)
-            if tf ~= "" then feats[#feats + 1] = tf end
-        end
-    end
-    local p, ver = s:match("^([^@]+)@(.+)$")
-    if not p then
-        -- Allow shorthand version-only or mode-only spec when key already names the port
-        if s == "binary" or s == "source" or s == "static" or s == "shared" then
-            feats[#feats + 1] = s
-            p, ver = name, nil
-        elseif s:match("^%d") or s == "system" then
-            p, ver = name, s
-        else
-            p, ver = (s ~= "" and s or name), nil
-        end
-    end
-    return { name = p, version = ver, features = feats }
-end
-
-function M.providers_from_yaml(y)
-    local out = {}
-    if type(y) ~= "table" or type(y.providers) ~= "table" then return out end
-    for k, v in pairs(y.providers) do
-        if v ~= nil then
-            out[tostring(k)] = M.parse_provider(tostring(k), v)
-        end
-    end
-    return out
-end
-
-return M.short_hash(payload)
+    return M.short_hash(payload)
 end
 
 -- Check if `arg` matches a remove_args rule (exact, prefix ending with `*` or `=`).

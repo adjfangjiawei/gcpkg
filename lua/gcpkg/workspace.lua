@@ -342,7 +342,14 @@ local function dump_table(t, indent, out)
                 else
                     out[#out + 1] = pad .. tostring(k) .. ":"
                     for _, x in ipairs(v) do
-                        dump_table(x, indent + 2, out)
+                        local sub = dump_table(x, indent + 4, {})
+                        for si, sline in ipairs(sub) do
+                            if si == 1 then
+                                out[#out + 1] = pad .. "  - " .. sline:gsub("^%s+", "")
+                            else
+                                out[#out + 1] = sline
+                            end
+                        end
                     end
                 end
             elseif next(v) == nil then
@@ -424,6 +431,25 @@ local function render(y, fallbackName)
     end
     if y.strict_versions == true then
         out[#out + 1] = "strict_versions: true"
+    end
+    if y.frozen_lockfile == true then
+        out[#out + 1] = "frozen_lockfile: true"
+    end
+    if type(y.triplet) == "string" and y.triplet ~= "" then
+        out[#out + 1] = "triplet: " .. scalar(y.triplet)
+    end
+    for _, key in ipairs({ "abi", "toolchain", "compiler", "providers" }) do
+        local tbl = y[key]
+        if type(tbl) == "table" and next(tbl) ~= nil then
+            out[#out + 1] = key .. ":"
+            dump_table(tbl, 2, out)
+        end
+    end
+    if type(y.proxy) == "string" and y.proxy ~= "" then
+        out[#out + 1] = "proxy: " .. scalar(y.proxy)
+    end
+    if y.no_proxy ~= nil then
+        out[#out + 1] = "no_proxy: " .. (type(y.no_proxy) == "table" and inline_list(y.no_proxy) or scalar(y.no_proxy))
     end
     -- managed workspace: preserve the OUTER/INNER split.  `gcpkg add/remove` rewrites the
     -- managed dependency block but must never drop the project's own build
@@ -999,17 +1025,33 @@ function M.verify_lock(projectDir, ordered, abiProfile)
     for _, r in ipairs(locked.resolved or {}) do
         lockedByName[tostring(r.name)] = r
     end
+    local resolvedByName = {}
     local diffs = {}
+    if type(abiProfile) == "table" and type(locked.abi_profile) == "table" then
+        for _, k in ipairs({ "os", "arch", "libc", "cxx_stdlib", "cxx11_abi", "isa" }) do
+            if locked.abi_profile[k] ~= nil and abiProfile[k] ~= nil and
+               tostring(locked.abi_profile[k]) ~= tostring(abiProfile[k]) then
+                diffs[#diffs + 1] = string.format("  ~ abi.%s drift: locked=%s != active=%s",
+                    k, tostring(locked.abi_profile[k]), tostring(abiProfile[k]))
+            end
+        end
+    end
     for _, m in ipairs(ordered or {}) do
-        local exp = lockedByName[tostring(m.name)]
+        local nm = tostring(m.name)
+        resolvedByName[nm] = true
+        local exp = lockedByName[nm]
         if not exp then
-            diffs[#diffs + 1] = "  + unexpected dependency '" .. tostring(m.name) .. "' (key=" .. tostring(m.key) .. ")"
+            diffs[#diffs + 1] = "  + unexpected dependency '" .. nm .. "' (key=" .. tostring(m.key) .. ")"
         elseif exp.key ~= m.key then
             diffs[#diffs + 1] = string.format("  ~ '%s' slot drift: locked=%s != resolved=%s",
-                tostring(m.name), tostring(exp.key), tostring(m.key))
+                nm, tostring(exp.key), tostring(m.key))
         elseif exp.fingerprint and m.fingerprint and exp.fingerprint ~= m.fingerprint then
-            diffs[#diffs + 1] = string.format("  ~ '%s' fingerprint drift (build recipe/options/ABI changed)",
-                tostring(m.name))
+            diffs[#diffs + 1] = string.format("  ~ '%s' fingerprint drift (build recipe/options/ABI changed)", nm)
+        end
+    end
+    for _, nm in ipairs(util.keys(lockedByName)) do
+        if not resolvedByName[nm] then
+            diffs[#diffs + 1] = "  - missing locked dependency '" .. nm .. "' (key=" .. tostring(lockedByName[nm].key) .. ")"
         end
     end
     if #diffs > 0 then
@@ -1062,7 +1104,7 @@ function M.write_lock_from_yaml(projectDir, target, y, opts)
         return
     end
     local value = {
-        schema = 1,
+        schema = 2,
         project = y.project or util.basename(projectDir),
         dependencies = M.effective_dependencies(projectDir, y, opts.storeRoot),
         inherit_global = y.inherit_global == true,
@@ -1097,7 +1139,8 @@ function M.install_project(projectDir, cfg)
     local tc = require("gcpkg.toolchain")
     local prevTc = tc.with_project_abi(y.abi, y.toolchain)
     local okRun, resOrErr = pcall(function()
-        local requests = util.deepcopy(cfg.requests or {})
+        -- Precedence: gcpkg.yaml features first, CLI `-f` requests last (CLI wins).
+        local requests = {}
         local fromYaml = features.from_yaml(y)
         for _, portName in ipairs(util.keys(fromYaml)) do
             local entry = fromYaml[portName]
@@ -1106,6 +1149,16 @@ function M.install_project(projectDir, cfg)
             end
             for _, f in ipairs(entry.disable or {}) do
                 features.add_request(requests, "-" .. portName .. ":" .. f)
+            end
+        end
+        for _, portName in ipairs(util.keys(cfg.requests or {})) do
+            local entry = cfg.requests[portName]
+            local prefix = (portName == "*") and "" or (portName .. ":")
+            for _, f in ipairs(entry.enable or {}) do
+                features.add_request(requests, prefix .. f)
+            end
+            for _, f in ipairs(entry.disable or {}) do
+                features.add_request(requests, "-" .. prefix .. f)
             end
         end
         local roots = M.roots(projectDir, cfg.ports or port.get_roots(), y)

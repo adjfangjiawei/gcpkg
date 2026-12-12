@@ -33,7 +33,7 @@ local CORE_PATH_PORTS = {
 
 local function active_store_root(storeRoot)
     if storeRoot and storeRoot ~= "" then return storeRoot end
-    local envRoot = os.getenv("GCPKG_STORE")
+    local envRoot = gcpkg.sys.getenv("GCPKG_STORE")
     if envRoot and envRoot ~= "" then return envRoot end
     return nil
 end
@@ -46,7 +46,6 @@ local function find_in_store(toolName, storeRoot)
 
     -- First check configured default providers if present
     local portNames = TOOL_PORTS[toolName] or { toolName }
-    local st = storeMod.new(root)
     local entries = fs.listdir(pkgDir) or {}
     table.sort(entries)
 
@@ -61,7 +60,6 @@ local function find_in_store(toolName, storeRoot)
             end
         end
     end
-    local _ = st
     return nil
 end
 
@@ -103,7 +101,7 @@ function M.env(storeRoot, baseEnv)
     end
     if #bindirs > 0 then
         bindirs = util.uniq(bindirs)
-        local curPath = env.PATH or os.getenv("PATH") or ""
+        local curPath = env.PATH or gcpkg.sys.getenv("PATH") or ""
         env.PATH = table.concat(bindirs, ":") .. (curPath ~= "" and (":" .. curPath) or "")
     end
     return env

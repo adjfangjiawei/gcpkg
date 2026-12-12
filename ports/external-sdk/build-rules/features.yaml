@@ -1,0 +1,15 @@
+schema: 1
+port: external-sdk/build-rules
+version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+compat_ring: 0
+license: Apache-2.0
+homepage: "https://github.com/adjfangjiawei/gcpkg"
+description: "External host/vendor SDK adapter build-rules (cold-start root)"
+abi_surface: tool
+scope: store
+dependencies: []
+features:
+  system:
+    default: true
+    description: Use system toolchain / cold-start bootstrap root

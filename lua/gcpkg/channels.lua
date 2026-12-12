@@ -15,16 +15,13 @@ local M = { _reg_cache = {}, _mod_cache = {} }
 
 --- Detect host platform category: "windows" | "macos" | "linux" | "freebsd" | "unix".
 function M.detect_platform()
+    local sysOs = gcpkg.sys and gcpkg.sys.os and gcpkg.sys.os() or nil
+    if sysOs == "windows" then return "windows" end
+    if sysOs == "darwin" then return "macos" end
+    if sysOs == "linux" then return "linux" end
     local sep = package.config and package.config:sub(1, 1) or "/"
-    if sep == "\\" or (os.getenv("OS") or ""):lower():find("windows", 1, true) then
+    if sep == "\\" or (gcpkg.sys.getenv("OS") or ""):lower():find("windows", 1, true) then
         return "windows"
-    end
-    local ok, out = pcall(gcpkg.capture, { "uname", "-s" })
-    if ok and out then
-        local s = out:lower()
-        if s:find("darwin", 1, true) then return "macos" end
-        if s:find("linux", 1, true) then return "linux" end
-        if s:find("freebsd", 1, true) then return "freebsd" end
     end
     return "unix"
 end
@@ -214,8 +211,8 @@ end
 function M.selected_os_feature(enabledFeatures, roots)
     if type(enabledFeatures) ~= "table" then return nil end
     local reg = M.registry(roots)
-    for feat, on in pairs(enabledFeatures) do
-        if on and reg[feat] and reg[feat].kind == "os" then
+    for _, feat in ipairs(util.keys(enabledFeatures)) do
+        if enabledFeatures[feat] and reg[feat] and reg[feat].kind == "os" then
             return feat
         end
     end

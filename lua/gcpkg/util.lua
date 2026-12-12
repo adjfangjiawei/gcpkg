@@ -99,6 +99,10 @@ function U.startswith(s, p)
 end
 
 function U.endswith(s, p)
+    p = tostring(p or "")
+    if p == "" then
+        return true
+    end
     return tostring(s):sub(-#p) == p
 end
 

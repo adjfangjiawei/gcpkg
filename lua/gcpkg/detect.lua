@@ -17,12 +17,6 @@ local PACKAGE_MANAGERS = {
                  "canon.yaml", "canon.lock" } },
 }
 
-local BOOTSTRAP_RULES = {
-    { "autotools", { "configure", "configure.ac", "autogen.sh" } },
-    { "make", { "Makefile", "makefile", "GNUmakefile" } },
-    { "ninja", { "build.ninja" } },
-}
-
 local function hasAny(src, markers)
     for _, marker in ipairs(markers) do
         if fs.isfile(util.join(src, marker)) then return true end
@@ -45,16 +39,15 @@ function M.package_managers(src)
 end
 
 function M.build_system(src, roots)
-    -- 1. Dynamic plugin build systems declared in `<ports-root>/build-systems.yaml`
+    -- Pure data-driven detection via `<ports-root>/build-systems.yaml` plugins.
     local buildRules = require("gcpkg.build_rules")
     for _, plugin in ipairs(buildRules.ordered_plugins(roots)) do
         if plugin.markers and #plugin.markers > 0 and hasAny(src, plugin.markers) then
             return plugin.name
         end
     end
-    -- 2. Minimal microkernel bootstrap fallbacks (autotools, make, ninja)
-    for _, rule in ipairs(BOOTSTRAP_RULES) do
-        if hasAny(src, rule[2]) then return rule[1] end
+    if fs.isfile(util.join(src, "build.ninja")) then
+        return "ninja"
     end
     return nil
 end

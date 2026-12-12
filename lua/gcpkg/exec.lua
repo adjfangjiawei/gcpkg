@@ -39,8 +39,9 @@ local function resolveToolPath(prog, env)
     if prog:find("/", 1, true) or prog:find("\\", 1, true) then
         return prog
     end
-    local pathEnv = (type(env) == "table" and env.PATH) or os.getenv("PATH") or ""
-    for dir in pathEnv:gmatch("[^:]+") do
+    local pathEnv = (type(env) == "table" and env.PATH) or gcpkg.sys.getenv("PATH") or ""
+    local sepPat = (gcpkg.sys.os() == "windows") and "[^;]+" or "[^:]+"
+    for dir in pathEnv:gmatch(sepPat) do
         if dir ~= "" then
             local cand = dir .. "/" .. prog
             if fs.isfile(cand) then return cand end

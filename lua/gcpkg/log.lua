@@ -25,7 +25,8 @@ function M.error(...)
 end
 
 function M.debug(...)
-    if gcpkg.sys.getenv("GCPKG_DEBUG") then
+    local v = gcpkg.sys.getenv("GCPKG_DEBUG")
+    if v and v ~= "" and v ~= "0" and v ~= "false" then
         emit("debug", ...)
     end
 end

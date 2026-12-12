@@ -1,0 +1,15 @@
+schema: 1
+port: cc/build-rules
+version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+compat_ring: 0
+license: Apache-2.0
+homepage: "https://github.com/adjfangjiawei/gcpkg"
+description: "Direct C/C++ compile & link build-rules (cold-start root, defaults to system toolchain)"
+abi_surface: tool
+scope: store
+dependencies: []
+features:
+  system:
+    default: true
+    description: Use system toolchain / cold-start bootstrap root

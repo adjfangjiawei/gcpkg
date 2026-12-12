@@ -40,6 +40,7 @@ local EXPLICIT_SOURCES = {
     ["--proxy"] = true,
     ["GCPKG_PROXY"] = true,
     ["project gcpkg.yaml"] = true,
+    ["store gcpkg.yaml"] = true,
     ["$GCPKG_HOME/gcpkg.yaml"] = true,
 }
 local UNREACHABLE_CURL = {
@@ -501,10 +502,10 @@ function M.set_block(path, url, noProxy)
         for _, l in ipairs(block(url, noProxy)) do out[#out + 1] = l end
         for i = e + 1, #lines do out[#out + 1] = lines[i] end
     else
-        -- No managed block yet: strip any hand-written top-level proxy keys
-        -- (duplicate YAML keys are ambiguous) and append our block.
+        -- No managed block yet: strip only top-level (column-0) proxy keys
+        -- so nested blocks are never clobbered.
         for _, line in ipairs(lines) do
-            if not line:match("^%s*proxy%s*:") and not line:match("^%s*no_proxy%s*:") then
+            if not line:match("^proxy%s*:") and not line:match("^no_proxy%s*:") then
                 out[#out + 1] = line
             end
         end

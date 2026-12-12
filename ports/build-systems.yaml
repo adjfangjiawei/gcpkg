@@ -2,14 +2,15 @@ schema: 1
 # Registry build-system plugin table (true microkernel architecture).
 #
 # The gcpkg microkernel (`lua/gcpkg/`) contains ZERO hardcoded list or count
-# of higher-level build systems; it provides only generic plugin loading,
-# dynamic `recipe.<kind>(...)` dispatch, detection by marker files, and 4
-# minimal bootstrap primitives (cc, make, autotools, external).
-#
-# Add any new build system (Bazel, SCons, XMake, Premake, Gradle, SwiftPM,
-# ESP-IDF, ...) purely as a versioned port + an entry here or in a project's
-# `gcpkg-ports/build-systems.yaml` without touching a single line of `lua/gcpkg/`.
+# of build systems; every build system — including cold-start bootstrap roots
+# (`cc`, `make`, `autotools`, `external`, defaulting to `system` mode) — lives
+# as a versioned port declared here or in a project's `gcpkg-ports/build-systems.yaml`.
 build_systems:
+  cc:
+    port: cc/build-rules
+    rule: cc
+    bootstrap: true
+    priority: 5
   cmake:
     port: cmake--kitware/build-rules
     rule: cmake
@@ -75,3 +76,20 @@ build_systems:
     rule: asdf
     priority: 130
     markers: ["asd"]
+  autotools:
+    port: autoconf--gnu/build-rules
+    rule: autotools
+    bootstrap: true
+    priority: 200
+    markers: ["configure", "configure.ac", "autogen.sh"]
+  make:
+    port: gmake--gnu/build-rules
+    rule: make
+    bootstrap: true
+    priority: 210
+    markers: ["Makefile", "makefile", "GNUmakefile"]
+  external:
+    port: external-sdk/build-rules
+    rule: external
+    bootstrap: true
+    priority: 220

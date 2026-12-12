@@ -2,6 +2,10 @@
 -- Feature requests can add dependencies (`requires:` in features.yaml), so the
 -- graph is computed from *effective* dependencies, not just build.lua's static
 -- `dependencies` list. port.install() uses the same rule.
+--
+-- Performance: uses C++ multi-threaded `sys.scan_ports` + multi-VM
+-- `sys.parallel_map` to discover and parse 1,500+ ports across all CPU cores,
+-- and caches `entry.fspec` so `M.deps()` never re-reads features.yaml.
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local yaml = require("gcpkg.yaml")
@@ -58,15 +62,128 @@ function M.resolve_name(name, ports, aliases)
     return s
 end
 
--- canonical_id -> {dir, spec}; first root wins (so a user registry can override).
+-- Worker entrypoint invoked concurrently across isolated C++ Lua VMs by
+-- `gcpkg.sys.parallel_map`. Returns serializable metadata (no functions).
+function M._load_port_batch(batch)
+    local results = {}
+    for i, item in ipairs(batch or {}) do
+        local dir = item.dir
+        local rel = item.id
+        local hasFeatures = item.has_features == true
+        local fspec = {}
+        local fErr = nil
+        if hasFeatures then
+            local okF, parsed = pcall(yaml.parse_file, util.join(dir, "features.yaml"))
+            if okF and type(parsed) == "table" then
+                fspec = parsed
+            else
+                fErr = tostring(parsed)
+            end
+        end
+        local prevDir = _G.GCPKG_PORT_DIR
+        local prevMeta = _G.GCPKG_PORT_META
+        _G.GCPKG_PORT_DIR = dir
+        _G.GCPKG_PORT_META = fspec
+        local ok, spec = pcall(gcpkg.sys.loadchunk, util.join(dir, "build.lua"))
+        _G.GCPKG_PORT_DIR = prevDir
+        _G.GCPKG_PORT_META = prevMeta
+        if ok and type(spec) == "table" then
+            features.hydrate_spec(spec, fspec, rel)
+            -- Keep only data fields needed for graph/search/check so LuaValue
+            -- transfer across VMs stays ultra-fast and compact.
+            local slimSpec = {
+                name = spec.name,
+                version = spec.version,
+                description = spec.description,
+                license = spec.license,
+                homepage = spec.homepage,
+                dependencies = spec.dependencies,
+                _recipe_kind = spec._recipe_kind,
+                sdk = spec.sdk,
+                abi_surface = spec.abi_surface,
+                compat_ring = spec.compat_ring,
+                scope = spec.scope,
+                aliases = spec.aliases,
+            }
+            results[i] = {
+                id = rel,
+                dir = dir,
+                has_features = hasFeatures,
+                fspec = fspec,
+                fspec_error = fErr,
+                spec = slimSpec,
+            }
+        else
+            results[i] = {
+                id = rel,
+                dir = dir,
+                has_features = hasFeatures,
+                fspec = fspec,
+                fspec_error = fErr,
+                error = tostring(spec),
+            }
+        end
+    end
+    return results
+end
+
+-- canonical_id -> {dir, spec, fspec, has_features}; first root wins.
 -- Recursively discovers arbitrary-depth port trees (`ports/<pkg>--<owner>[/<subport>...]/build.lua`).
 function M.ports(roots)
     local out = {}
+    if gcpkg.sys.scan_ports and gcpkg.sys.parallel_map then
+        local discovered = gcpkg.sys.scan_ports(roots or {})
+        local total = #discovered
+        if total == 0 then
+            return out
+        end
+        local nproc = gcpkg.sys.nproc and gcpkg.sys.nproc() or 4
+        local workers = math.min(math.max(nproc, 8), 16)
+        if total < 32 or workers <= 1 then
+            local loaded = M._load_port_batch(discovered)
+            for _, entry in ipairs(loaded) do
+                out[entry.id] = entry
+            end
+            return out
+        end
+        -- Partition into ~4*workers fine-grained batches for dynamic work stealing.
+        local numBatches = math.min(total, workers * 4)
+        local batchSize = math.ceil(total / numBatches)
+        local batches = {}
+        local idx = 1
+        while idx <= total do
+            local b = {}
+            local last = math.min(total, idx + batchSize - 1)
+            for j = idx, last do
+                b[#b + 1] = discovered[j]
+            end
+            batches[#batches + 1] = b
+            idx = last + 1
+        end
+        local mapped = gcpkg.sys.parallel_map(batches, "gcpkg.graph", "_load_port_batch", {
+            jobs = workers,
+        })
+        for _, res in ipairs(mapped) do
+            if res.ok and type(res.value) == "table" then
+                for _, entry in ipairs(res.value) do
+                    if not out[entry.id] then
+                        out[entry.id] = entry
+                    end
+                end
+            elseif not res.ok then
+                error("graph.ports worker failed: " .. tostring(res.err))
+            end
+        end
+        return out
+    end
+
+    -- Pure-Lua fallback (if running against an older binary).
     local function walk(dir, rel)
         if rel ~= "" and not out[rel] and fs.isfile(util.join(dir, "build.lua")) then
-            local fspec = {}
             local fp = util.join(dir, "features.yaml")
-            if fs.isfile(fp) then
+            local hasFeat = fs.isfile(fp)
+            local fspec = {}
+            if hasFeat then
                 local okF, parsed = pcall(yaml.parse_file, fp)
                 if okF and type(parsed) == "table" then fspec = parsed end
             end
@@ -79,9 +196,9 @@ function M.ports(roots)
             _G.GCPKG_PORT_META = prevMeta
             if ok and type(spec) == "table" then
                 features.hydrate_spec(spec, fspec, rel)
-                out[rel] = { dir = dir, spec = spec }
+                out[rel] = { dir = dir, spec = spec, fspec = fspec, has_features = hasFeat }
             else
-                out[rel] = { dir = dir, error = tostring(spec) }
+                out[rel] = { dir = dir, error = tostring(spec), fspec = fspec, has_features = hasFeat }
             end
         end
         local entries = fs.listdir(dir)
@@ -115,30 +232,35 @@ function M.deps(entry, requests, name, allOpts)
         out = util.deepcopy(portOpts.dependencies)
     else
         out = util.deepcopy((entry and entry.spec or {}).dependencies or {})
-        if entry and fs.isfile(util.join(entry.dir, "features.yaml")) then
-            local ok, fspec = pcall(yaml.parse_file, util.join(entry.dir, "features.yaml"))
-            if ok and type(fspec) == "table" then
-                if type(fspec.dependencies) == "table" then
-                    for _, d in ipairs(fspec.dependencies) do
-                        out[#out + 1] = d
-                    end
+        local fspec = entry and entry.fspec
+        if fspec == nil and entry and fs.isfile(util.join(entry.dir, "features.yaml")) then
+            local ok, parsed = pcall(yaml.parse_file, util.join(entry.dir, "features.yaml"))
+            if ok and type(parsed) == "table" then
+                fspec = parsed
+                entry.fspec = parsed
+            end
+        end
+        if type(fspec) == "table" then
+            if type(fspec.dependencies) == "table" then
+                for _, d in ipairs(fspec.dependencies) do
+                    out[#out + 1] = d
                 end
-                local localReq = util.deepcopy(requests or {})
-                if portOpts.features then
-                    optionsMod.apply_features_to_requests(localReq, portName, portOpts.features)
+            end
+            local localReq = util.deepcopy(requests or {})
+            if portOpts.features then
+                optionsMod.apply_features_to_requests(localReq, portName, portOpts.features)
+            end
+            local resolved, f = pcall(features.resolve, fspec.features or fspec,
+                                      portName, localReq)
+            if resolved then
+                for _, r in ipairs(f.requires or {}) do
+                    out[#out + 1] = r
                 end
-                local resolved, f = pcall(features.resolve, fspec.features or fspec,
-                                          portName, localReq)
-                if resolved then
-                    for _, r in ipairs(f.requires or {}) do
-                        out[#out + 1] = r
-                    end
-                end
-                local okM, mopts = pcall(optionsMod.resolve_manifest, fspec, portName, portOpts)
-                if okM and mopts then
-                    for _, r in ipairs(mopts.requires or {}) do
-                        out[#out + 1] = r
-                    end
+            end
+            local okM, mopts = pcall(optionsMod.resolve_manifest, fspec, portName, portOpts)
+            if okM and mopts then
+                for _, r in ipairs(mopts.requires or {}) do
+                    out[#out + 1] = r
                 end
             end
         end
@@ -222,7 +344,7 @@ function M.layers(ports, requests, roots)
         return best
     end
     local out = {}
-    for name in pairs(ports) do
+    for _, name in ipairs(util.keys(ports)) do
         out[name] = layer(name, {})
     end
     return out
@@ -231,14 +353,21 @@ end
 function M.validate(ports, requests, roots)
     local aliases = roots and M.aliases(roots) or {}
     local problems = {}
-    for name, entry in pairs(ports) do
+    for _, name in ipairs(util.keys(ports)) do
+        local entry = ports[name]
         if entry.error then
             problems[#problems + 1] = name .. ": build.lua error: " .. entry.error
         elseif entry.spec and entry.spec.name and entry.spec.name ~= name then
             problems[#problems + 1] = name .. ": spec.name '" .. tostring(entry.spec.name) .. "' does not match tree path '" .. name .. "'"
         end
-        if not fs.isfile(util.join(entry.dir, "features.yaml")) then
+        local hasFeat = entry.has_features
+        if hasFeat == nil then
+            hasFeat = fs.isfile(util.join(entry.dir, "features.yaml"))
+        end
+        if not hasFeat then
             problems[#problems + 1] = name .. ": missing features.yaml"
+        elseif entry.fspec_error then
+            problems[#problems + 1] = name .. ": features.yaml parse error: " .. entry.fspec_error
         end
         for _, dep in ipairs(M.deps(entry, requests, name)) do
             local rawD = M.dep_name(dep)
@@ -248,7 +377,8 @@ function M.validate(ports, requests, roots)
             end
         end
     end
-    for alias, target in pairs(aliases) do
+    for _, alias in ipairs(util.keys(aliases)) do
+        local target = aliases[alias]
         if not ports[target] then
             problems[#problems + 1] = "aliases.yaml: alias '" .. alias .. "' points to unknown port '" .. target .. "'"
         end

@@ -12,7 +12,8 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 find_program(GCPKG_LLD_EXECUTABLE NAMES ld.lld lld ld.lld-23 ld.lld-22 ld.lld-20
     HINTS /usr/lib/llvm-23/bin /usr/lib/llvm-22/bin /usr/lib/llvm-20/bin)
 if (GCPKG_LLD_EXECUTABLE AND NOT CMAKE_EXE_LINKER_FLAGS MATCHES "-fuse-ld=")
-    add_link_options("-fuse-ld=lld")
+    get_filename_component(GCPKG_LLD_DIR "${GCPKG_LLD_EXECUTABLE}" DIRECTORY)
+    add_link_options("-B${GCPKG_LLD_DIR}" "-fuse-ld=lld")
     message(STATUS "gcpkg linker      : lld (${GCPKG_LLD_EXECUTABLE})")
 endif()
 
