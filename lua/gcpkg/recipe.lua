@@ -250,6 +250,15 @@ function M.define(spec)
         source = spec.source,
         dependencies = spec.dependencies or {},
         exports = spec.exports,
+        abi_surface = spec.abi_surface,
+        compat_ring = spec.compat_ring,
+        driver_binding = spec.driver_binding,
+        compiler_policy = spec.compiler_policy,
+        stdlib_support = spec.stdlib_support,
+        scope = spec.scope,
+        relocation_policy = spec.relocation_policy,
+        system_libs = spec.system_libs,
+        version_range = spec.version_range,
         _recipe_kind = kind,
     }
 

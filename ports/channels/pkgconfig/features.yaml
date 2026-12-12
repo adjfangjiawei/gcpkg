@@ -1,0 +1,7 @@
+schema: 1
+port: channels/pkgconfig
+features:
+  default:
+    default: true
+    description: "Install pkgconfig channel plugin"
+    args: []

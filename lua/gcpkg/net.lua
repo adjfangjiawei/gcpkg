@@ -450,6 +450,9 @@ function M.prepare(source, srcDir, opts)
     if source.submodules then
         identity = identity .. "|submodules:" .. tostring(source.submodules)
     end
+    if type(source.extract_paths) == "table" and #source.extract_paths > 0 then
+        identity = identity .. "|extract:" .. table.concat(source.extract_paths, ",")
+    end
     if fs.isfile(marker) then
         if fs.read(marker) == identity then
             phase(opts, "info", "reusing prepared sources " .. srcDir)

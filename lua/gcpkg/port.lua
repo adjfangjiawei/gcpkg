@@ -133,7 +133,13 @@ function M.resolve_name(name, roots)
 end
 
 function M.load(dir)
-    local spec = gcpkg.sys.loadchunk(util.join(dir, "build.lua"))
+    local prevDir = _G.GCPKG_PORT_DIR
+    _G.GCPKG_PORT_DIR = dir
+    local ok, spec = pcall(gcpkg.sys.loadchunk, util.join(dir, "build.lua"))
+    _G.GCPKG_PORT_DIR = prevDir
+    if not ok then
+        error(spec, 0)
+    end
     if type(spec) ~= "table" then
         error(dir .. "/build.lua must return a table")
     end
@@ -434,9 +440,16 @@ function M.install_or_backend(dep, cfg)
         end
     end
 
+    local savedInProgress = cfg.in_progress
+    local savedResolved = cfg._resolved
+    cfg.in_progress = nil
+    cfg._resolved = nil
     local sub = util.deepcopy(cfg)
+    cfg.in_progress = savedInProgress
+    cfg._resolved = savedResolved
     sub.requests = util.deepcopy(cfg.requests or {})
-    sub.in_progress = cfg.in_progress  -- shared across recursion for cycle detection
+    sub.in_progress = savedInProgress  -- shared across recursion for cycle detection
+    sub._resolved = savedResolved      -- shared across recursion for O(N) DAG memoization
     sub.dep_options = nil
     sub.dep_providers_override = nil
     sub.explicit_version = d.explicit_version and d.version or nil
@@ -648,6 +661,50 @@ function M.install(spec_name, cfg)
         requestedLinkage = "shared"
     end
 
+    -- Per-session DAG memoization: on dense diamond dependency graphs (e.g.
+    -- atomic Abseil/Boost/Qt/LLVM), visit each unique resolved node once O(N)
+    -- instead of re-traversing shared subtrees exponentially O(2^D).
+    cfg._resolved = cfg._resolved or {}
+    local function serialize_requests(reqTbl)
+        if type(reqTbl) ~= "table" then return "" end
+        local parts = {}
+        for _, scope in ipairs(util.keys(reqTbl)) do
+            local e = reqTbl[scope]
+            if type(e) == "table" then
+                local en = util.deepcopy(e.enable or {})
+                local dis = util.deepcopy(e.disable or {})
+                table.sort(en)
+                table.sort(dis)
+                parts[#parts + 1] = tostring(scope) .. ":+" .. table.concat(en, ",") .. ":-" .. table.concat(dis, ",")
+            end
+        end
+        return table.concat(parts, ";")
+    end
+    local function serialize_providers(p)
+        if type(p) ~= "table" then return "" end
+        local parts = {}
+        for _, k in ipairs(util.keys(p)) do
+            parts[#parts + 1] = tostring(k) .. "=" .. tostring(p[k])
+        end
+        return table.concat(parts, ";")
+    end
+    local memoKey = table.concat({
+        tostring(st.root),
+        portName,
+        version,
+        tostring(f.hash),
+        tostring(optionsMod.variant_hash(portOpts) or ""),
+        tostring(requestedLinkage),
+        serialize_requests(cfg.requests),
+        serialize_providers(portOpts.dep_providers),
+        serialize_providers(cfg.dep_providers_override),
+        tostring(cfg.no_cache == true),
+    }, "\0")
+    if cfg._resolved[memoKey] then
+        cfg.in_progress[cycleKey] = nil
+        return cfg._resolved[memoKey]
+    end
+
     -- 1. dependencies (declared in build.lua + enabled features + manifest options + project overrides)
     local deps
     if portOpts.dependencies ~= nil then
@@ -811,6 +868,10 @@ function M.install(spec_name, cfg)
     if dir and fs.isfile(util.join(dir, "rules.lua")) then
         buildHash = buildHash .. ":" .. (net.sha256_cached(util.join(dir, "rules.lua")) or "")
     end
+    local siblingCommon = dir and util.join(util.dirname(dir), "_common.lua") or nil
+    if siblingCommon and fs.isfile(siblingCommon) then
+        buildHash = buildHash .. ":" .. (net.sha256_cached(siblingCommon) or "")
+    end
     local featureHash = dir and (net.sha256_cached(util.join(dir, "features.yaml")) or "") or ""
     local srcId = "custom"
     if type(spec.source) == "table" then
@@ -844,6 +905,7 @@ function M.install(spec_name, cfg)
         cached.compdb_entries = #entries
         store.write_manifest(st, key, cached)
         gcpkg.log.step("reusing " .. key .. " [" .. table.concat(f.list, ",") .. "]")
+        cfg._resolved[memoKey] = cached
         cfg.in_progress[cycleKey] = nil
         return cached
     end
@@ -1257,6 +1319,7 @@ function M.install(spec_name, cfg)
     if not ok then
         error(manifestOrErr, 0)
     end
+    cfg._resolved[memoKey] = manifestOrErr
     return manifestOrErr
 end
 

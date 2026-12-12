@@ -1,0 +1,7 @@
+schema: 1
+port: channels/conan
+features:
+  default:
+    default: true
+    description: "Install conan channel plugin"
+    args: []

@@ -1,0 +1,7 @@
+schema: 1
+port: channels/nix
+features:
+  default:
+    default: true
+    description: "Install nix channel plugin"
+    args: []

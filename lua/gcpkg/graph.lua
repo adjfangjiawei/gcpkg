@@ -64,7 +64,10 @@ function M.ports(roots)
     local out = {}
     local function walk(dir, rel)
         if rel ~= "" and not out[rel] and fs.isfile(util.join(dir, "build.lua")) then
+            local prevDir = _G.GCPKG_PORT_DIR
+            _G.GCPKG_PORT_DIR = dir
             local ok, spec = pcall(gcpkg.sys.loadchunk, util.join(dir, "build.lua"))
+            _G.GCPKG_PORT_DIR = prevDir
             if ok and type(spec) == "table" then
                 out[rel] = { dir = dir, spec = spec }
             else

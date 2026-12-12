@@ -1,0 +1,7 @@
+schema: 1
+port: channels/github
+features:
+  default:
+    default: true
+    description: "Install github channel plugin"
+    args: []

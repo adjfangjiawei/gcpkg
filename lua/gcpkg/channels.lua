@@ -1,0 +1,242 @@
+-- gcpkg.channels -- microkernel install-channel plugin loader.
+--
+-- Keeps `lua/gcpkg/` minimal: ZERO OS package manager list (`apt`, `dnf`,
+-- `winget`, `brew`, `scoop`, `choco`, `pacman`, `apk`, `zypper`, `nix`,
+-- `macports`, `pkg`, `flatpak`, `snap`, ...) and ZERO foreign ecosystem list
+-- (`pkgconfig`, `vcpkg`, `conan`, `github`, `system`, ...) are hardcoded in
+-- the kernel. Every install channel is a versioned port declared in
+-- `<ports-root>/install-channels.yaml` (and extensible in a project's
+-- `gcpkg-ports/install-channels.yaml`).
+local fs = require("gcpkg.fs")
+local util = require("gcpkg.util")
+local yaml = require("gcpkg.yaml")
+
+local M = { _reg_cache = {}, _mod_cache = {} }
+
+--- Detect host platform category: "windows" | "macos" | "linux" | "freebsd" | "unix".
+function M.detect_platform()
+    local sep = package.config and package.config:sub(1, 1) or "/"
+    if sep == "\\" or (os.getenv("OS") or ""):lower():find("windows", 1, true) then
+        return "windows"
+    end
+    local ok, out = pcall(gcpkg.capture, { "uname", "-s" })
+    if ok and out then
+        local s = out:lower()
+        if s:find("darwin", 1, true) then return "macos" end
+        if s:find("linux", 1, true) then return "linux" end
+        if s:find("freebsd", 1, true) then return "freebsd" end
+    end
+    return "unix"
+end
+
+local function effective_roots(roots)
+    local port = require("gcpkg.port")
+    local list = {}
+    for _, r in ipairs(roots or port.get_roots() or {}) do
+        list[#list + 1] = r
+    end
+    list[#list + 1] = gcpkg.sys.share() .. "/ports"
+    list[#list + 1] = fs.cwd() .. "/ports"
+    return util.uniq(list)
+end
+
+local function supports_platform(entry, plat)
+    if not plat then return true end
+    local plats = entry.platforms
+    if type(plats) ~= "table" or #plats == 0 then return true end
+    for _, p in ipairs(plats) do
+        if tostring(p) == plat then return true end
+    end
+    return false
+end
+
+--- Load merged `install-channels.yaml` across port roots (first root wins).
+function M.registry(roots)
+    local eff = effective_roots(roots)
+    local key = table.concat(eff, "\0")
+    if M._reg_cache[key] then
+        return M._reg_cache[key], eff
+    end
+    local reg = {}
+    for _, root in ipairs(eff) do
+        local p = util.join(root, "install-channels.yaml")
+        if fs.isfile(p) then
+            local ok, doc = pcall(yaml.parse_file, p)
+            if ok and type(doc) == "table" then
+                local tbl = type(doc.channels) == "table" and doc.channels or doc
+                for k, v in pairs(tbl) do
+                    if k ~= "schema" and not reg[k] then
+                        if type(v) == "table" and v.port then
+                            reg[k] = {
+                                name = tostring(k),
+                                port = tostring(v.port),
+                                kind = tostring(v.kind or "foreign"),
+                                platforms = type(v.platforms) == "table" and v.platforms or {},
+                                priority = tonumber(v.priority) or 100,
+                            }
+                        elseif type(v) == "string" then
+                            reg[k] = {
+                                name = tostring(k),
+                                port = v,
+                                kind = "foreign",
+                                platforms = {},
+                                priority = 100,
+                            }
+                        end
+                    end
+                end
+            end
+        end
+    end
+    M._reg_cache[key] = reg
+    return reg, eff
+end
+
+--- Return registered channels sorted by (priority, name), optionally filtered
+--- by `{ kind = "os"|"foreign", platform = "linux"|... }`.
+function M.ordered_channels(roots, filter)
+    filter = filter or {}
+    local reg = M.registry(roots)
+    local list = {}
+    for _, entry in pairs(reg) do
+        if (not filter.kind or entry.kind == filter.kind)
+           and supports_platform(entry, filter.platform) then
+            list[#list + 1] = entry
+        end
+    end
+    table.sort(list, function(a, b)
+        if a.priority ~= b.priority then return a.priority < b.priority end
+        return a.name < b.name
+    end)
+    return list
+end
+
+function M.spec_for(name, roots)
+    local reg = M.registry(roots)
+    return reg[tostring(name or "")]
+end
+
+--- Load a channel plugin module from its versioned channel port.
+--- When `opts.store` is provided and `opts.direct ~= true`, installs/reuses the
+--- channel port inside `$GCPKG_STORE` and loads `<prefix>/share/gcpkg-channels/<name>.lua`.
+--- For read-only probing (`gcpkg backends`), pass `direct = true` to avoid side effects.
+function M.load(name, opts)
+    opts = opts or {}
+    local k = tostring(name or "")
+    local reg, effRoots = M.registry(opts.roots or (opts.cfg and opts.cfg.ports))
+    local entry = (opts.port and { name = k, port = opts.port }) or reg[k]
+    if not entry then
+        error("gcpkg: unknown install channel '" .. k .. "' (not declared in install-channels.yaml)")
+    end
+
+    local portMod = require("gcpkg.port")
+    local st = (opts.direct ~= true) and (opts.store or (opts.cfg and opts.cfg.store) or (opts.ctx and opts.ctx.store)) or nil
+    local cacheKey = entry.port .. "|" .. k .. "|" .. (st and st.root or "direct")
+    if M._mod_cache[cacheKey] then
+        return M._mod_cache[cacheKey]
+    end
+
+    -- 1. Store-installed versioned channel port (when executing an install/resolve with a store).
+    if st then
+        local dir = portMod.find(entry.port, effRoots)
+        if dir then
+            local manifest = portMod.install(entry.port, {
+                store = st,
+                ports = effRoots,
+                requests = {},
+                options = {},
+                in_progress = {},
+            })
+            local p = util.join(manifest.prefix, "share", "gcpkg-channels", k .. ".lua")
+            assert(fs.isfile(p), "gcpkg: channel script '" .. k .. ".lua' missing in " .. entry.port .. " (" .. p .. ")")
+            local mod = gcpkg.sys.loadchunk(p)
+            M._mod_cache[cacheKey] = mod
+            return mod
+        end
+    end
+
+    -- 2. Direct read-only load from port directory (used by `gcpkg backends` probe and storeless tests).
+    local dir = portMod.find(entry.port, effRoots)
+    if dir then
+        local p = util.join(dir, "channel.lua")
+        if fs.isfile(p) then
+            local mod = gcpkg.sys.loadchunk(p)
+            M._mod_cache[cacheKey] = mod
+            return mod
+        end
+    end
+
+    error("gcpkg: install-channel port '" .. entry.port .. "' not found in port roots:\n  " ..
+          table.concat(effRoots, "\n  "))
+end
+
+function M.probe(name, opts)
+    opts = util.merge(opts or {}, { direct = true })
+    local okLoad, modOrErr = pcall(M.load, name, opts)
+    if not okLoad then
+        return false, tostring(modOrErr)
+    end
+    if type(modOrErr.probe) == "function" then
+        local ok, a, b = pcall(modOrErr.probe)
+        if ok then return a == true, b or "" end
+        return false, tostring(a)
+    end
+    return true, "loaded"
+end
+
+--- Auto-detect the highest-priority available OS install channel on this host.
+function M.detect_os_channel(roots)
+    local plat = M.detect_platform()
+    for _, entry in ipairs(M.ordered_channels(roots, { kind = "os", platform = plat })) do
+        local ok = M.probe(entry.name, { roots = roots })
+        if ok then return entry.name end
+    end
+    return nil
+end
+
+--- Dynamically check whether a port's enabled features table selects any
+--- registered OS install channel (or `"system"` -> `"auto"`).
+function M.selected_os_feature(enabledFeatures, roots)
+    if type(enabledFeatures) ~= "table" then return nil end
+    local reg = M.registry(roots)
+    for feat, on in pairs(enabledFeatures) do
+        if on and reg[feat] and reg[feat].kind == "os" then
+            return feat
+        end
+    end
+    if enabledFeatures["system"] then
+        return "auto"
+    end
+    return nil
+end
+
+--- Install a package via an OS install channel (`channelName` or `"auto"`).
+--- `pkgSpec` may be a string or a table `{ apt = "...", brew = "...", winget = "...", default = "..." }`.
+function M.install_pkg(channelName, pkgSpec, opts)
+    opts = opts or {}
+    local roots = opts.roots
+    local mgr = (not channelName or channelName == "auto") and M.detect_os_channel(roots) or tostring(channelName)
+    if not mgr or not M.spec_for(mgr, roots) then
+        error("gcpkg.channels: no supported OS install channel available (requested: " .. tostring(channelName) .. ")")
+    end
+    local mod = M.load(mgr, { store = opts.store, roots = roots, ctx = opts.ctx })
+    local pkg = type(pkgSpec) == "table" and (pkgSpec[mgr] or pkgSpec.default) or tostring(pkgSpec)
+    if not pkg or pkg == "" then
+        error("gcpkg.channels: no package name defined for channel '" .. mgr .. "'")
+    end
+    assert(type(mod.install) == "function", "gcpkg.channels: channel '" .. mgr .. "' does not support install()")
+    return mod.install(pkg, opts)
+end
+
+--- Resolve a `<channel>:<spec>` dependency via its versioned channel port.
+function M.resolve(channelName, spec, cfg)
+    local mod = M.load(channelName, {
+        store = cfg and cfg.store,
+        roots = cfg and cfg.ports,
+        cfg = cfg,
+    })
+    assert(type(mod.resolve) == "function", "gcpkg.channels: channel '" .. tostring(channelName) .. "' does not implement resolve()")
+    return mod.resolve(spec, cfg)
+end
+
+return M

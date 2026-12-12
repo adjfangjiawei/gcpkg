@@ -1,14 +1,16 @@
--- Meta-package-manager layer.
+-- Meta-package-manager microkernel layer.
 --
--- gcpkg does NOT fork or patch vcpkg/conan/pkg-config/apt/...: an adapter just
--- asks the foreign manager (unmodified) what it has, and translates the answer
--- into the SAME manifest shape native ports produce (includes / libdirs / libs
--- / defines / compdb). Project builds and clangd then treat external and
--- native dependencies identically. Adding a manager = registering one Lua
--- function; no C++ rebuild, no upstream patch.
+-- Keeps the kernel strictly minimal: ONLY the 5 bootstrap source/escape-hatch
+-- primitives live here (`native`, `url`, `git`, `local`, `call`).
+--
+-- ALL OS install channels (`apt`, `dnf`, `winget`, `brew`, `scoop`, `choco`,
+-- `pacman`, `apk`, `zypper`, `nix`, `macports`, `pkg`, `flatpak`, `snap`, ...)
+-- and ALL foreign ecosystems (`pkgconfig`, `vcpkg`, `conan`, `github`, `system`,
+-- ...) are versioned channel ports under `ports/channels/<name>/` declared in
+-- `<ports-root>/install-channels.yaml` and loaded dynamically via `gcpkg.channels`.
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
-local log = require("gcpkg.log")
+local channels = require("gcpkg.channels")
 local M = { adapters = {} }
 
 function M.register(name, adapter)
@@ -24,108 +26,11 @@ local function manifest(o)
         compdb = nil, compdb_jsonl = nil,
     }, o)
 end
-
--- native: a gcpkg port (build.lua + features.yaml)
-M.register("native", {
-    probe = function() return true, "built-in port engine" end,
-    resolve = function(name, cfg)
-        return require("gcpkg.port").install(name, cfg)
-    end,
-})
-
--- pkg-config: already-installed system libraries
-M.register("pkgconfig", {
-    probe = function()
-        if gcpkg.have("pkg-config") then
-            return true, gcpkg.capture({ "pkg-config", "--version" }):gsub("%s+$", "")
-        end
-        return false, "pkg-config not found"
-    end,
-    resolve = function(name, cfg)
-        local flags, code = gcpkg.capture({ "pkg-config", "--cflags", "--libs", name })
-        if code ~= 0 then
-            error("pkg-config cannot resolve '" .. name .. "'")
-        end
-        local version = gcpkg.capture({ "pkg-config", "--modversion", name }):gsub("%s+$", "")
-        local includes, libdirs, libs, defines, others = {}, {}, {}, {}, {}
-        for _, f in ipairs(util.split(flags)) do
-            if f:sub(1, 2) == "-I" then
-                includes[#includes + 1] = f:sub(3)
-            elseif f:sub(1, 2) == "-D" then
-                defines[#defines + 1] = f:sub(3)
-            elseif f:sub(1, 2) == "-L" then
-                libdirs[#libdirs + 1] = f:sub(3)
-            elseif f:sub(1, 2) == "-l" then
-                libs[#libs + 1] = f:sub(3)
-            else
-                others[#others + 1] = f
-            end
-        end
-        return manifest({
-            name = "pkgconfig:" .. name,
-            key = "pkgconfig-" .. name,
-            version = version ~= "" and version or "system",
-            includes = util.uniq(includes),
-            libdirs = util.uniq(libdirs),
-            libs = util.uniq(libs),
-            defines = util.uniq(defines),
-            link_flags = util.uniq(others),
-        })
-    end,
-})
-
--- vcpkg: import the installed tree without invoking vcpkg's own build logic
-M.register("vcpkg", {
-    probe = function()
-        local root = gcpkg.sys.getenv("VCPKG_ROOT")
-        return root ~= nil and fs.isdir(root), root or "VCPKG_ROOT is unset"
-    end,
-    resolve = function(name, cfg)
-        local root = gcpkg.sys.getenv("VCPKG_ROOT")
-        local triplet = gcpkg.sys.getenv("VCPKG_DEFAULT_TRIPLET") or "x64-linux"
-        if not root then
-            error("vcpkg adapter requires VCPKG_ROOT")
-        end
-        local base = util.join(root, "installed", triplet)
-        if not fs.isdir(base) then
-            error("vcpkg installed tree not found: " .. base)
-        end
-        local includes = { util.join(base, "include") }
-        local libdirs = { util.join(base, "lib"), util.join(base, "debug", "lib") }
-        local libs, defines, others = {}, {}, {}
-        local pcDir = util.join(base, "lib", "pkgconfig")
-        if gcpkg.have("pkg-config") and fs.isdir(pcDir) then
-            local flags, code = gcpkg.capture(
-                { "pkg-config", "--cflags", "--libs", name },
-                { env = { PKG_CONFIG_LIBDIR = pcDir, PKG_CONFIG_PATH = pcDir } }
-            )
-            if code == 0 and flags and flags ~= "" then
-                for _, f in ipairs(util.split(flags)) do
-                    if f:sub(1, 2) == "-I" then includes[#includes + 1] = f:sub(3)
-                    elseif f:sub(1, 2) == "-D" then defines[#defines + 1] = f:sub(3)
-                    elseif f:sub(1, 2) == "-L" then libdirs[#libdirs + 1] = f:sub(3)
-                    elseif f:sub(1, 2) == "-l" then libs[#libs + 1] = f:sub(3)
-                    else others[#others + 1] = f end
-                end
-            end
-        end
-        return manifest({
-            name = "vcpkg:" .. name,
-            key = "vcpkg-" .. name,
-            version = triplet,
-            prefix = base,
-            includes = util.uniq(includes),
-            libdirs = util.uniq(libdirs),
-            libs = util.uniq(libs),
-            defines = util.uniq(defines),
-            link_flags = util.uniq(others),
-        })
-    end,
-})
+M.manifest = manifest
 
 -- Helper: build any ad-hoc source package inside the gcpkg store via auto-detected
 -- build system, honoring all project options and generating full compdb.
-local function install_inline(name, version, source, cfg)
+function M.install_inline(name, version, source, cfg)
     local port = require("gcpkg.port")
     local recipe = require("gcpkg.recipe")
     local sub = util.deepcopy(cfg or {})
@@ -143,48 +48,18 @@ local function install_inline(name, version, source, cfg)
     return port.install(version and (name .. "@" .. version) or name, sub)
 end
 
--- github:<owner>/<repo>[@<tag|branch:name|commit:sha>]
--- Fetch and build ANY GitHub C/C++/Rust/Python/Meson/CMake/header repository
--- without needing a pre-written port in ports/.
-M.register("github", {
-    probe = function() return true, "auto-build any GitHub repo (github:owner/repo@ref)" end,
-    resolve = function(spec, cfg)
-        local pathPart, ref = spec:match("^([^@]+)@(.+)$")
-        pathPart = pathPart or spec
-        local owner, repo = pathPart:match("^([^/]+)/([^/]+)$")
-        if not owner or not repo then
-            error("github adapter expects 'github:<owner>/<repo>[@<ref>]', got: " .. tostring(spec))
-        end
-        repo = repo:gsub("%.git$", "")
-        local source, version
-        if ref and ref ~= "" then
-            version = ref
-            local b = ref:match("^branch:(.+)$")
-            local c = ref:match("^commit:(.+)$")
-            local t = ref:match("^tag:(.+)$")
-            if b then
-                source = { url = "https://codeload.github.com/" .. owner .. "/" .. repo ..
-                                 "/tar.gz/refs/heads/" .. b, strip = 1 }
-            elseif c or ref:match("^%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x$") then
-                source = { url = "https://codeload.github.com/" .. owner .. "/" .. repo ..
-                                 "/tar.gz/" .. (c or ref), strip = 1 }
-            else
-                source = { url = "https://codeload.github.com/" .. owner .. "/" .. repo ..
-                                 "/tar.gz/refs/tags/" .. (t or ref), strip = 1 }
-            end
-        else
-            version = "head"
-            source = { git = "https://github.com/" .. owner .. "/" .. repo .. ".git" }
-        end
-        return install_inline(repo, version, source, cfg)
+-- 1. native: built-in gcpkg port engine
+M.register("native", {
+    probe = function() return true, "built-in port engine" end,
+    resolve = function(name, cfg)
+        return require("gcpkg.port").install(name, cfg)
     end,
 })
 
--- git:<url>[@<ref>]
+-- 2. git:<url>[@<ref>]
 M.register("git", {
     probe = function() return gcpkg.have("git"), gcpkg.have("git") and "auto-build any Git repository" or "git not found" end,
     resolve = function(spec, cfg)
-        -- Split optional @ref only after the last `/` so SSH `git@host:...` stays intact.
         local lastSlash = spec:match("^.*()/") or 0
         local url, ref = spec, nil
         local at = spec:find("@", lastSlash + 1, true)
@@ -199,11 +74,11 @@ M.register("git", {
             local c = ref:match("^commit:(.+)$")
             if c then source.commit = c else source.ref = ref end
         end
-        return install_inline(name, ref or "head", source, cfg)
+        return M.install_inline(name, ref or "head", source, cfg)
     end,
 })
 
--- url:<archive-url>
+-- 3. url:<archive-url>
 M.register("url", {
     probe = function() return gcpkg.have("curl"), gcpkg.have("curl") and "auto-build any tarball/zip URL" or "curl not found" end,
     resolve = function(spec, cfg)
@@ -213,11 +88,11 @@ M.register("url", {
         local pkgName, pkgVer = name:match("^([%w_%-]+)%-(%d[%w%.%-_]*)$")
         pkgName = pkgName or (name ~= "" and name or "urlpkg")
         pkgVer = pkgVer or "custom"
-        return install_inline(pkgName, pkgVer, { url = spec, strip = 1 }, cfg)
+        return M.install_inline(pkgName, pkgVer, { url = spec, strip = 1 }, cfg)
     end,
 })
 
--- local:<path>
+-- 4. local:<path>
 M.register("local", {
     probe = function() return true, "auto-build any local source directory" end,
     resolve = function(spec, cfg)
@@ -227,76 +102,11 @@ M.register("local", {
             error("local package directory does not exist: " .. dir)
         end
         local name = util.basename(dir)
-        return install_inline(name, "local", { dir = dir }, cfg)
+        return M.install_inline(name, "local", { dir = dir }, cfg)
     end,
 })
 
--- system: raw prefix, useful for distro packages / hand-installed SDKs
-M.register("system", {
-    probe = function() return fs.isdir("/usr/include"), "/usr/include" end,
-    resolve = function(name, cfg)
-        local prefix = gcpkg.sys.getenv("GCPKG_SYSTEM_PREFIX") or "/usr"
-        return manifest({
-            name = "system:" .. name,
-            key = "system-" .. name,
-            version = "system",
-            scope = "system",
-            system_effects = { "system:" .. name },
-            relocation = { strategy = "reinstall", needs_patchelf = false, needs_prefix_rewrite = false, elf_count = 0 },
-            includes = { util.join(prefix, "include") },
-            libdirs = { util.join(prefix, "lib"), util.join(prefix, "lib64") },
-            libs = {},
-        })
-    end,
-})
-
--- Cross-platform OS package manager backends (Linux / macOS / Windows / BSD).
--- All produce scope="system" manifests so migration requires host reinstall.
-do
-    local syspkg = require("gcpkg.syspkg")
-    for mgrName, _ in pairs(syspkg.MANAGERS) do
-        M.register(mgrName, {
-            probe = function() return syspkg.probe(mgrName) end,
-            resolve = function(pkg, cfg)
-                local res = syspkg.install(mgrName, pkg, {
-                    log = cfg and cfg.log,
-                    env = cfg and cfg.env,
-                    skip_install = cfg and cfg.dry_run,
-                })
-                local prefix = res.prefix or "/usr"
-                return manifest({
-                    name = mgrName .. ":" .. pkg,
-                    key = mgrName .. "-" .. pkg:gsub("[^%w%._%-]", "_"),
-                    version = "system",
-                    prefix = prefix,
-                    scope = "system",
-                    system_effects = res.system_effects,
-                    relocation = { strategy = "reinstall", needs_patchelf = false, needs_prefix_rewrite = false, elf_count = 0 },
-                    includes = { util.join(prefix, "include") },
-                    libdirs = { util.join(prefix, "lib") },
-                    binaries = { util.join(prefix, "bin") },
-                    libs = {},
-                })
-            end,
-        })
-    end
-    M.register("syspkg", {
-        probe = function()
-            local m = syspkg.detect_manager()
-            return m ~= nil, m and ("auto -> " .. m) or "no supported OS package manager"
-        end,
-        resolve = function(pkg, cfg)
-            local m = syspkg.detect_manager()
-            if not m then error("syspkg: no OS package manager found on this host") end
-            return M.adapters[m].resolve(pkg, cfg)
-        end,
-    })
-end
-
--- Generic escape hatch: call any package manager unmodified and use its output
--- as a manifest. Spec syntax:  call:<manager>:<arg1>,<arg2>...
--- The adapter is deliberately transparent -- gcpkg never reimplements the
--- other manager's resolver.
+-- 5. call:<manager>:<arg1>,<arg2>... (generic verbatim escape hatch)
 M.register("call", {
     probe = function() return true, "runs an external manager verbatim" end,
     resolve = function(spec, cfg)
@@ -312,17 +122,11 @@ M.register("call", {
         end
         local includes, libdirs, libs, defines, others = {}, {}, {}, {}, {}
         for _, f in ipairs(util.split(out)) do
-            if f:sub(1, 2) == "-I" then
-                includes[#includes + 1] = f:sub(3)
-            elseif f:sub(1, 2) == "-D" then
-                defines[#defines + 1] = f:sub(3)
-            elseif f:sub(1, 2) == "-L" then
-                libdirs[#libdirs + 1] = f:sub(3)
-            elseif f:sub(1, 2) == "-l" then
-                libs[#libs + 1] = f:sub(3)
-            else
-                others[#others + 1] = f
-            end
+            if f:sub(1, 2) == "-I" then includes[#includes + 1] = f:sub(3)
+            elseif f:sub(1, 2) == "-D" then defines[#defines + 1] = f:sub(3)
+            elseif f:sub(1, 2) == "-L" then libdirs[#libdirs + 1] = f:sub(3)
+            elseif f:sub(1, 2) == "-l" then libs[#libs + 1] = f:sub(3)
+            else others[#others + 1] = f end
         end
         return manifest({
             name = "call:" .. manager,
@@ -338,37 +142,70 @@ M.register("call", {
     end,
 })
 
--- Resolve "<adapter>:<name>" (or a bare name = native port).
+-- Auto-select best OS channel port from `install-channels.yaml` (`syspkg:<pkg>`).
+M.register("syspkg", {
+    probe = function()
+        local ch = channels.detect_os_channel()
+        return ch ~= nil, ch and ("auto -> channels/" .. ch) or "no supported OS install channel available"
+    end,
+    resolve = function(pkg, cfg)
+        local roots = cfg and cfg.ports
+        local ch = channels.detect_os_channel(roots)
+        if not ch then
+            error("syspkg: no supported OS install channel found on this host")
+        end
+        return channels.resolve(ch, pkg, cfg)
+    end,
+})
+
+-- Resolve "<adapter-or-channel>:<name>" (or a bare name = native port).
 function M.resolve(spec, cfg)
     local adapterName, name = tostring(spec):match("^([%w_-]+):(.+)$")
     if not adapterName then
         adapterName, name = "native", tostring(spec)
     end
     local adapter = M.adapters[adapterName]
-    if not adapter then
-        error("no backend adapter '" .. adapterName .. "'. Available: " ..
-              table.concat(util.keys(M.adapters), ", "))
+    if adapter then
+        return adapter.resolve(name, cfg)
     end
-    return adapter.resolve(name, cfg)
+    local roots = cfg and cfg.ports
+    if channels.spec_for(adapterName, roots) then
+        return channels.resolve(adapterName, name, cfg)
+    end
+    local avail = util.keys(M.adapters)
+    for _, ch in ipairs(channels.ordered_channels(roots)) do
+        avail[#avail + 1] = ch.name
+    end
+    table.sort(avail)
+    error("no backend/channel '" .. adapterName .. "'. Available: " .. table.concat(util.uniq(avail), ", "))
 end
 
--- Foreign managers we can see on this machine. Presence alone is enough to
--- report; resolution is opt-in via "<adapter>:<name>" or a registered adapter.
-function M.probe_all()
+-- Probe all bootstrap primitives + all versioned channel ports from `install-channels.yaml`.
+function M.probe_all(roots)
     local out = {}
+    local seen = {}
     for _, name in ipairs(util.keys(M.adapters)) do
+        seen[name] = true
         local adapter = M.adapters[name]
         local ok, detail = false, "no probe"
         if adapter.probe then
             local success, a, b = pcall(adapter.probe)
-            if success then
-                ok, detail = a, b or ""
-            else
-                ok, detail = false, tostring(a)
-            end
+            if success then ok, detail = a, b or "" else ok, detail = false, tostring(a) end
         end
         out[#out + 1] = { name = name, available = ok, detail = detail }
     end
+    for _, entry in ipairs(channels.ordered_channels(roots)) do
+        if not seen[entry.name] then
+            seen[entry.name] = true
+            local ok, detail = channels.probe(entry.name, { roots = roots })
+            out[#out + 1] = {
+                name = entry.name,
+                available = ok,
+                detail = tostring(detail or "") .. " [port: " .. entry.port .. "]",
+            }
+        end
+    end
+    table.sort(out, function(a, b) return a.name < b.name end)
     return out
 end
 

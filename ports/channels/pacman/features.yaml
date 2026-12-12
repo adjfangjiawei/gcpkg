@@ -1,0 +1,7 @@
+schema: 1
+port: channels/pacman
+features:
+  default:
+    default: true
+    description: "Install pacman channel plugin"
+    args: []

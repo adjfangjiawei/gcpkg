@@ -1,0 +1,7 @@
+schema: 1
+port: channels/apt
+features:
+  default:
+    default: true
+    description: "Install apt channel plugin"
+    args: []

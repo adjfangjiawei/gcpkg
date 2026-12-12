@@ -1,0 +1,112 @@
+schema: 1
+# Registry install-channel plugin table (true microkernel architecture).
+#
+# The gcpkg microkernel (`lua/gcpkg/`) contains ZERO hardcoded list of OS
+# package managers (apt, dnf, winget, brew, ...) or foreign ecosystems
+# (pkgconfig, vcpkg, conan, github, ...). The kernel retains only the 5
+# minimal bootstrap primitives (`native`, `url`, `git`, `local`, `call`) plus
+# generic channel discovery & dispatch in `lua/gcpkg/channels.lua`.
+#
+# Every install channel is a versioned port under `ports/channels/<name>/`.
+# Add any new install channel (e.g. portage, xbps, spack, conda, pip, cargo-binstall,
+# msstore, msi, dmg, appimage, ...) purely as a port + an entry here or in a
+# project's `gcpkg-ports/install-channels.yaml` without touching `lua/gcpkg/`.
+channels:
+  # --- OS package manager channels (scope = system, relocation = reinstall) ---
+  apt:
+    port: channels/apt
+    kind: os
+    platforms: [linux, unix]
+    priority: 10
+  dnf:
+    port: channels/dnf
+    kind: os
+    platforms: [linux, unix]
+    priority: 20
+  pacman:
+    port: channels/pacman
+    kind: os
+    platforms: [linux, windows, unix]
+    priority: 30
+  apk:
+    port: channels/apk
+    kind: os
+    platforms: [linux]
+    priority: 40
+  zypper:
+    port: channels/zypper
+    kind: os
+    platforms: [linux]
+    priority: 50
+  nix:
+    port: channels/nix
+    kind: os
+    platforms: [linux, macos, freebsd, unix]
+    priority: 60
+  brew:
+    port: channels/brew
+    kind: os
+    platforms: [macos, linux, unix]
+    priority: 15
+  macports:
+    port: channels/macports
+    kind: os
+    platforms: [macos]
+    priority: 25
+  winget:
+    port: channels/winget
+    kind: os
+    platforms: [windows]
+    priority: 10
+  scoop:
+    port: channels/scoop
+    kind: os
+    platforms: [windows]
+    priority: 20
+  choco:
+    port: channels/choco
+    kind: os
+    platforms: [windows]
+    priority: 30
+  pkg:
+    port: channels/pkg
+    kind: os
+    platforms: [freebsd, unix]
+    priority: 10
+  flatpak:
+    port: channels/flatpak
+    kind: os
+    platforms: [linux]
+    priority: 70
+  snap:
+    port: channels/snap
+    kind: os
+    platforms: [linux]
+    priority: 80
+
+  # --- Foreign / ecosystem package manager channels ---
+  pkgconfig:
+    port: channels/pkgconfig
+    kind: foreign
+    platforms: [linux, macos, freebsd, windows, unix]
+    priority: 100
+  vcpkg:
+    port: channels/vcpkg
+    kind: foreign
+    platforms: [linux, macos, windows, unix]
+    priority: 110
+  conan:
+    port: channels/conan
+    kind: foreign
+    platforms: [linux, macos, windows, unix]
+    priority: 120
+  github:
+    port: channels/github
+    kind: foreign
+    platforms: [linux, macos, freebsd, windows, unix]
+    priority: 130
+  system:
+    port: channels/system
+    kind: foreign
+    platforms: [linux, macos, freebsd, windows, unix]
+    priority: 140

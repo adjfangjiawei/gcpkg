@@ -1,0 +1,7 @@
+schema: 1
+port: channels/zypper
+features:
+  default:
+    default: true
+    description: "Install zypper channel plugin"
+    args: []

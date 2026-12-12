@@ -23,16 +23,23 @@ local M = {}
 
 local function load(project_dir)
     local luaPath = util.join(project_dir, "gcpkg.lua")
+    local buildLuaPath = util.join(project_dir, "build.lua")
     local yamlPath = util.join(project_dir, "gcpkg.yaml")
     local y = yaml.parse_file(yamlPath) or {}
     gcpkg.sys.add_root(util.join(project_dir, "lua"))
     gcpkg.sys.add_root(util.join(project_dir, ".gcpkg", "lua"))
-    if not fs.isfile(luaPath) then
+    local scriptPath = nil
+    if fs.isfile(luaPath) then
+        scriptPath = luaPath
+    elseif fs.isfile(buildLuaPath) and fs.isfile(yamlPath) then
+        scriptPath = buildLuaPath
+    end
+    if not scriptPath then
         -- A project can be described by gcpkg.yaml alone.  gcpkg then drives
         -- the project's OWN build systems (CMake, GN, Meson, Conan, Makefile)
         -- without ever rewriting its sources.
         if not fs.isfile(yamlPath) then
-            error("no gcpkg.lua or gcpkg.yaml in " .. project_dir)
+            error("no gcpkg.lua, build.lua, or gcpkg.yaml in " .. project_dir)
         end
         local auto = {
             name = y.project or util.basename(project_dir),
@@ -40,8 +47,9 @@ local function load(project_dir)
             dependencies = {},
             systems = y.systems or y.system,
             commands = y.commands or {},
-            conan_cmd = y.conan_cmd or y.canon_cmd or y.cmd,
-            canon_cmd = y.canon_cmd or y.cmd,
+            cmd = y.cmd,
+            conan_cmd = y.conan_cmd or y.canon_cmd,
+            canon_cmd = y.canon_cmd,
         }
         auto.build = function(ctx)
             return inner.run(ctx, {
@@ -49,16 +57,16 @@ local function load(project_dir)
                 commands = auto.commands,
                 conan_cmd = auto.conan_cmd,
                 canon_cmd = auto.canon_cmd,
-                cmd = ctx.cfg and ctx.cfg.cmd or nil,
+                cmd = (ctx.cfg and ctx.cfg.cmd) or auto.cmd,
                 build_dir = ctx.build_dir,
                 install_prefix = ctx.install_prefix,
             })
         end
         return auto, y
     end
-    local spec = gcpkg.sys.loadchunk(luaPath)
+    local spec = gcpkg.sys.loadchunk(scriptPath)
     if type(spec) ~= "table" then
-        error(luaPath .. " must return a table")
+        error(scriptPath .. " must return a table")
     end
     return spec, y
 end
@@ -203,6 +211,25 @@ function M.build(projectDir, cfg, opts)
         GCPKG_INTERCEPT_LOG = jsonl,
         GCPKG_INTERCEPT_TAG = "project:" .. (spec.name or "project"),
     })
+    if gcpkg.sys.os() == "linux" then
+        local rawPath = interceptEnv.PATH or gcpkg.sys.getenv("PATH") or ""
+        if rawPath:find("/mnt/", 1, true) then
+            local storeRoot = (cfg.store and cfg.store.root or ""):gsub("/+$", "")
+            local storePrefix = storeRoot ~= "" and (storeRoot .. "/") or nil
+            local kept, dropped = {}, 0
+            for seg in rawPath:gmatch("[^:]+") do
+                local inStore = storePrefix and ((seg == storeRoot) or (seg:sub(1, #storePrefix) == storePrefix))
+                if not inStore and (seg:match("^/mnt/[a-zA-Z]/") or seg:match("^/mnt/[a-zA-Z]$")) then
+                    dropped = dropped + 1
+                else
+                    kept[#kept + 1] = seg
+                end
+            end
+            if dropped > 0 and #kept > 0 then
+                interceptEnv.PATH = table.concat(kept, ":")
+            end
+        end
+    end
 
     local log = require("gcpkg.log")
     local ctx = {
@@ -261,13 +288,30 @@ function M.build(projectDir, cfg, opts)
     ctx.inner = function(o) return inner.run(ctx, o) end
 
     if opts.skip_build ~= true then
-        if type(spec.build) ~= "function" then
-            error(projectDir .. "/gcpkg.lua must define build(ctx), or remove it to auto-drive the inner build system")
+        local explicitSys = opts.systems or opts.system or cfg.systems or cfg.system
+        local explicitCmd = opts.cmd or cfg.cmd
+        local useExplicitInner = (explicitCmd ~= nil and explicitCmd ~= "")
+            or (explicitSys ~= nil and explicitSys ~= "" and explicitSys ~= "gcpkg" and explicitSys ~= "lua")
+        if not useExplicitInner and type(spec.build) ~= "function" then
+            error(projectDir .. "/gcpkg.lua (or build.lua) must define build(ctx), or remove it to auto-drive the inner build system")
         end
         toolchain.describe_once()
         log.step("building project " .. ctx.name)
         local buildStart = gcpkg.sys.now and gcpkg.sys.now() or nil
-        local extras = spec.build(ctx) or {}
+        local extras
+        if useExplicitInner then
+            extras = inner.run(ctx, {
+                systems = explicitSys,
+                commands = y.commands or {},
+                conan_cmd = y.conan_cmd or y.canon_cmd,
+                canon_cmd = y.canon_cmd,
+                cmd = explicitCmd,
+                build_dir = ctx.build_dir,
+                install_prefix = ctx.install_prefix,
+            }) or {}
+        else
+            extras = spec.build(ctx) or {}
+        end
         if buildStart and gcpkg.sys.now then
             log.info("  compiled in " ..
                      string.format("%.1fs", gcpkg.sys.now() - buildStart))

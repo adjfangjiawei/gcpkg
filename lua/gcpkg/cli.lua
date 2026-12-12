@@ -39,7 +39,8 @@ Build / inspection:
   gcpkg compdb [PROJECT_DIR]        rebuild merged compile_commands.json only
   gcpkg inject [DIR] [--install]    write vcpkg-style toolchain/env injection
   gcpkg features PORT               list a library's YAML features
-  gcpkg backends                    list external package-manager adapters
+  gcpkg backends | channels         list registered install-channel ports & bootstrap adapters
+  gcpkg systems                     list registered build-system plugin ports & bootstrap primitives
   gcpkg externals                   list vendor SDK ports + the env var each needs
   gcpkg ports                       list ports grouped by dependency layer
   gcpkg graph PORT                  print the bottom-up build order for a port
@@ -97,7 +98,7 @@ Managed-workspace / injection options:
   --url=URL, --path=PATH          git remote or local checkout for `workspace add`
   --ref=REF, --commit=SHA         branch/tag and optional pinned commit
   --submodules=recursive          recursive git submodule sync (or normal/shallow)
-  --system=SYSTEMS                 inner systems, comma-separated (conan,cmake,...)
+  --system=SYSTEMS                 inner build system(s), comma-separated (port-registered; see `gcpkg systems`)
   --depends=LIST, --packages=LIST  repository edges and catalog dependencies
   --cmd=COMMAND                    override an inner command; @conan@ / @canon@ etc. expand
   --only=NAME                      build/inject one repository (+ its dependencies)
@@ -1085,10 +1086,20 @@ function M.main(args)
         local spec = port.features_file(dir) or {}
         print(features.describe(spec.features or spec, o.positional[2]))
         return 0
-    elseif cmd == "backends" then
-        for _, b in ipairs(require("gcpkg.backends").probe_all()) do
+    elseif cmd == "backends" or cmd == "channels" then
+        for _, b in ipairs(require("gcpkg.backends").probe_all(roots)) do
             log.info(string.format("  %-12s %-8s %s", b.name,
                                    b.available and "ready" or "n/a", b.detail))
+        end
+        return 0
+    elseif cmd == "systems" then
+        local br = require("gcpkg.build_rules")
+        for _, b in ipairs({ "cc", "make", "autotools", "external" }) do
+            log.info(string.format("  %-12s %-10s %s", b, "builtin", "microkernel bootstrap primitive"))
+        end
+        for _, p in ipairs(br.ordered_plugins(roots)) do
+            local mk = (#(p.markers or {}) > 0) and (" markers=[" .. table.concat(p.markers, ",") .. "]") or ""
+            log.info(string.format("  %-12s %-10s port=%s%s", p.name, "plugin", p.port, mk))
         end
         return 0
     elseif cmd == "externals" then

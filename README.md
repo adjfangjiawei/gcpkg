@@ -113,6 +113,8 @@ gcpkg build apps/demo --target=aarch64-linux-gnu --sysroot=/srv/sysroot
 
 | 文档 | 内容 |
 | --- | --- |
+| [docs/REQUIREMENTS_AND_PRINCIPLES.md](docs/REQUIREMENTS_AND_PRINCIPLES.md) | **核心工程宪法（永久存根）**：微内核边界、原子化构建入口铁律、版本韧性、Clang-first、ABI/迁移与远程范式要求 |
+| [docs/ABI_AND_MIGRATION.md](docs/ABI_AND_MIGRATION.md) | 双端环境画像、四环耦合模型、4 级迁移状态机、`libc++`/`libstdc++`/Zig/musl、多版本共存与冲突门禁 |
 | [docs/BOOTSTRAP_AND_MIGRATION.md](docs/BOOTSTRAP_AND_MIGRATION.md) | 最小宿主机自举依赖、工具解析优先级、日志溯源、`store`/`system` 作用域、跨机重定位与跨平台系统包后端 |
 | [docs/REMOTE_AND_EMBEDDED.md](docs/REMOTE_AND_EMBEDDED.md) | 远程多范式通信（`ssh-stdio`/`ssh-exec`/`tcp-rpc`）、构建位置策略、远端运行时部署与嵌入式烧录/监控/调试治理设计 |
 | [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | Store、port 搜索路径、代理、环境变量与配置优先级 |

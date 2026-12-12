@@ -1,0 +1,7 @@
+schema: 1
+port: channels/system
+features:
+  default:
+    default: true
+    description: "Install system channel plugin"
+    args: []

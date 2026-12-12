@@ -1,0 +1,7 @@
+schema: 1
+port: channels/brew
+features:
+  default:
+    default: true
+    description: "Install brew channel plugin"
+    args: []
