@@ -11,7 +11,7 @@ url_template: "https://codeload.github.com/dtolnay/ryu/tar.gz/refs/tags/{version
 source:
   strip: 1
   url: "https://codeload.github.com/dtolnay/ryu/tar.gz/refs/tags/1.0.23"
-dependencies: ["rust--rust-lang", "rust--rust-lang/build-rules"]
+dependencies: ["toolchains/rust--rust-lang", "systems/cargo"]
 
 options:
   features:

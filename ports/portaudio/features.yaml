@@ -13,7 +13,7 @@ source:
   strip: 1
   sha256: "5af29ba58bbdbb7bbcefaaecc77ec8fc413f0db6f4c4e286c40c3e1b83174fa0"
   url: "https://codeload.github.com/PortAudio/portaudio/tar.gz/refs/tags/v19.7.0"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   build_testing:
@@ -80,5 +80,5 @@ features:
   alsa:
     default: true
     description: "Pull in alsa-lib for this optional capability"
-    requires: ["alsa-lib--alsa-project"]
+    requires: ["system-lib/alsa-lib--alsa-project"]
     args: ["-DPA_USE_ALSA=ON"]

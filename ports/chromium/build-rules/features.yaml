@@ -7,7 +7,7 @@ license: 0BSD
 homepage: "https://www.chromium.org"
 description: "Reusable gcpkg Lua build rules for atomic Chromium/ANGLE GN component ports"
 abi_surface: tool
-dependencies: ["suites/gn"]
+dependencies: ["systems/gn"]
 
 options: {}
 features: {}

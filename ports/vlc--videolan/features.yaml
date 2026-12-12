@@ -10,7 +10,7 @@ compat_ring: 0
 source:
   strip: 1
   url: "https://codeload.github.com/videolan/vlc/tar.gz/refs/tags/3.0.24"
-dependencies: ["zlib--madler", "ffmpeg", "suites/autotools"]
+dependencies: ["zlib--madler", "ffmpeg", "systems/autotools"]
 
 features:
   static:

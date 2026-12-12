@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/eclipse-paho/paho.mqtt.c/tar.gz/refs/
 source:
   strip: 1
   url: "https://codeload.github.com/eclipse-paho/paho.mqtt.c/tar.gz/refs/tags/v1.3.16"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   paho_with_ssl:

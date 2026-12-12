@@ -17,13 +17,16 @@ local function effective_roots(roots)
     for _, r in ipairs(roots or port.get_roots() or {}) do
         list[#list + 1] = r
     end
+    list[#list + 1] = gcpkg.sys.share() .. "/core-ports"
     list[#list + 1] = gcpkg.sys.share() .. "/ports"
+    list[#list + 1] = fs.cwd() .. "/core-ports"
     list[#list + 1] = fs.cwd() .. "/ports"
-    return util.uniq(list)
+    return port.expand_roots(list)
 end
 
 -- Load merged `build-systems.yaml` across port roots (first root wins so a
--- project's `gcpkg-ports/build-systems.yaml` can override or add build systems).
+-- project's `gcpkg-ports/systems/build-systems.yaml` or `gcpkg-ports/build-systems.yaml`
+-- can override or add build systems).
 function M.registry(roots)
     local eff = effective_roots(roots)
     local key = table.concat(eff, "\0")
@@ -32,31 +35,36 @@ function M.registry(roots)
     end
     local reg = {}
     for _, root in ipairs(eff) do
-        local p = util.join(root, "build-systems.yaml")
-        if fs.isfile(p) then
-            local ok, doc = pcall(yaml.parse_file, p)
-            if ok and type(doc) == "table" then
-                local tbl = type(doc.build_systems) == "table" and doc.build_systems or doc
-                for k, v in pairs(tbl) do
-                    if k ~= "schema" and not reg[k] then
-                        if type(v) == "table" and v.port then
-                            reg[k] = {
-                                name = tostring(k),
-                                port = tostring(v.port),
-                                rule = tostring(v.rule or k),
-                                bootstrap = v.bootstrap == true,
-                                priority = tonumber(v.priority) or 100,
-                                markers = type(v.markers) == "table" and v.markers or {},
-                            }
-                        elseif type(v) == "string" then
-                            reg[k] = {
-                                name = tostring(k),
-                                port = v,
-                                rule = k,
-                                bootstrap = false,
-                                priority = 100,
-                                markers = {},
-                            }
+        local candidates = {
+            util.join(root, "systems", "build-systems.yaml"),
+            util.join(root, "build-systems.yaml"),
+        }
+        for _, p in ipairs(candidates) do
+            if fs.isfile(p) then
+                local ok, doc = pcall(yaml.parse_file, p)
+                if ok and type(doc) == "table" then
+                    local tbl = type(doc.build_systems) == "table" and doc.build_systems or doc
+                    for k, v in pairs(tbl) do
+                        if k ~= "schema" and not reg[k] then
+                            if type(v) == "table" and v.port then
+                                reg[k] = {
+                                    name = tostring(k),
+                                    port = tostring(v.port),
+                                    rule = tostring(v.rule or k),
+                                    bootstrap = v.bootstrap == true,
+                                    priority = tonumber(v.priority) or 100,
+                                    markers = type(v.markers) == "table" and v.markers or {},
+                                }
+                            elseif type(v) == "string" then
+                                reg[k] = {
+                                    name = tostring(k),
+                                    port = v,
+                                    rule = k,
+                                    bootstrap = false,
+                                    priority = 100,
+                                    markers = {},
+                                }
+                            end
                         end
                     end
                 end
@@ -112,32 +120,41 @@ function M.load(kind, opts)
         local declared = (type(opts.ctx.dep) == "function" and opts.ctx.dep(entry.port))
         if not declared then
             error(string.format(
-                "E_UNDECLARED_BUILD_TOOL: port '%s' attempted to use build system '%s' without explicitly declaring '%s' in features.yaml (e.g. `requires: [\"suites/%s\"]` or `requires: [\"%s\"]`) or build.lua `dependencies`",
-                tostring(opts.ctx.name or opts.ctx.port_dir), k, entry.port, k, entry.port
+                "E_UNDECLARED_BUILD_TOOL: port '%s' attempted to use build system '%s' without explicitly declaring '%s' in features.yaml (e.g. `requires: [\"%s\"]`) or build.lua `dependencies`",
+                tostring(opts.ctx.name or opts.ctx.port_dir), k, entry.port, entry.port
             ), 0)
         end
     end
 
-    local cacheKey = entry.port .. "|" .. entry.rule .. "|" .. (st and st.root or "direct")
+    local function load_rule_chunk(path, ruleDir)
+        local prevDir = _G.GCPKG_RULE_DIR
+        _G.GCPKG_RULE_DIR = ruleDir
+        local ok, mod = pcall(gcpkg.sys.loadchunk, path)
+        _G.GCPKG_RULE_DIR = prevDir
+        if not ok then error(mod) end
+        return mod
+    end
+
+    local cacheKey = entry.port .. "|" .. entry.rule .. "|" .. ((opts.direct or not st) and "direct" or st.root)
     if M._mod_cache[cacheKey] then
         return M._mod_cache[cacheKey]
     end
 
     -- 1. If the caller already depends on the rule port in ctx, load straight from ctx.load_rule.
-    if opts.ctx and type(opts.ctx.dep) == "function" and opts.ctx.dep(entry.port) then
+    if opts.direct ~= true and opts.ctx and type(opts.ctx.dep) == "function" and opts.ctx.dep(entry.port) then
         local mod = opts.ctx.load_rule(entry.port, entry.rule)
         M._mod_cache[cacheKey] = mod
         return mod
     end
 
-    -- 2. For bootstrap roots (or storeless static loading), load directly from
-    -- the port's `rules.lua` to avoid circular cold-start installs.
-    if entry.bootstrap or not st then
+    -- 2. For bootstrap roots (or direct/storeless static loading), load directly
+    -- from the port's `rules.lua` to avoid circular cold-start installs.
+    if entry.bootstrap or opts.direct == true or not st then
         local dir = portMod.find(entry.port, effRoots)
         if dir then
             local p = util.join(dir, "rules.lua")
             if fs.isfile(p) then
-                local mod = gcpkg.sys.loadchunk(p)
+                local mod = load_rule_chunk(p, dir)
                 M._mod_cache[cacheKey] = mod
                 return mod
             end
@@ -156,9 +173,10 @@ function M.load(kind, opts)
                 options = {},
                 in_progress = {},
             })
-            local p = util.join(manifest.prefix, "share", "gcpkg-rules", entry.rule .. ".lua")
+            local rulesDir = util.join(manifest.prefix, "share", "gcpkg-rules")
+            local p = util.join(rulesDir, entry.rule .. ".lua")
             assert(fs.isfile(p), "gcpkg: build-rule '" .. entry.rule .. ".lua' missing in " .. entry.port .. " (" .. p .. ")")
-            local mod = gcpkg.sys.loadchunk(p)
+            local mod = load_rule_chunk(p, rulesDir)
             M._mod_cache[cacheKey] = mod
             return mod
         end
@@ -166,6 +184,91 @@ function M.load(kind, opts)
 
     error("gcpkg: build-system rule port '" .. entry.port .. "' not found in port roots:\n  " ..
           table.concat(effRoots, "\n  "))
+end
+
+-- Generic build-system auto-dispatcher (formerly `lua/gcpkg/build/auto.lua`).
+-- Zero hardcoded build systems: delegates strictly to `detect.build_system` +
+-- `build_rules.load(kind)` + generic header-only fallback.
+local function has_headers(src)
+    if fs.isdir(util.join(src, "include")) then return true end
+    for _, entry in ipairs(fs.listdir(src) or {}) do
+        if entry:match("%.h$") or entry:match("%.hpp$") or entry:match("%.hh$") or entry:match("%.hxx$") then
+            return true
+        end
+    end
+    return false
+end
+
+function M.auto_available(src, roots)
+    local detect = require("gcpkg.detect")
+    local kind = detect.build_system(src, roots)
+    if kind and M.spec_for(kind, roots) then
+        return kind, kind
+    end
+    if has_headers(src) then
+        return "header", nil
+    end
+    return kind, nil
+end
+
+function M.auto_all(o)
+    local kind, ruleKind = M.auto_available(o.src, o.roots)
+    if kind == "header" then
+        local incdir = util.join(o.prefix, "include")
+        local libdir = util.join(o.prefix, "lib")
+        fs.mkdirs(incdir)
+        fs.mkdirs(libdir)
+        local exec = o.exec or gcpkg.exec
+        local srcInc = util.join(o.src, "include")
+        if fs.isdir(srcInc) then
+            for _, entry in ipairs(fs.listdir(srcInc) or {}) do
+                exec({ "cp", "-a", util.join(srcInc, entry), incdir },
+                     { cwd = o.src, log = o.log, env = o.env })
+            end
+        else
+            for _, entry in ipairs(fs.listdir(o.src) or {}) do
+                if entry:match("%.h$") or entry:match("%.hpp$") or entry:match("%.hh$") or entry:match("%.hxx$") then
+                    exec({ "cp", "-a", util.join(o.src, entry), incdir },
+                         { cwd = o.src, log = o.log, env = o.env })
+                end
+            end
+        end
+        return { compdb_files = {} }
+    end
+    if not ruleKind then
+        error("no automatic adapter for '" .. tostring(kind) ..
+              "' in " .. tostring(o.src) ..
+              "; specify `kind:` in gcpkg.yaml or write build.lua explicitly")
+    end
+    local impl = M.load(ruleKind, { store = o.store, roots = o.roots })
+    return impl.all(o)
+end
+
+local autoFacade = {
+    available = M.auto_available,
+    all = M.auto_all,
+}
+
+function M.auto()
+    return autoFacade
+end
+
+-- Install dynamic `require("gcpkg.build.<sys>")` plugin resolver so the
+-- microkernel needs ZERO files under `lua/gcpkg/build/`.
+function M.install_loader()
+    if M._loader_installed then return end
+    M._loader_installed = true
+    local rawRequire = _G.require
+    _G.require = function(name)
+        if type(name) == "string" then
+            local sysName = name:match("^gcpkg%.build%.(.+)$")
+            if sysName then
+                if sysName == "auto" then return autoFacade end
+                return M.load(sysName)
+            end
+        end
+        return rawRequire(name)
+    end
 end
 
 return M

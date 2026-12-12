@@ -13,7 +13,7 @@ source:
   sha256: "9a25e64b0117a2492d4fb22eb700553c2cb662cc7660bf820ce95c25a3309fe0"
   url: "https://codeload.github.com/NVIDIA/DCGM/tar.gz/refs/tags/v4.7.0"
   strip: 1
-dependencies: ["nvidia", "suites/cmake"]
+dependencies: ["nvidia", "systems/cmake"]
 
 options:
   build_testing:

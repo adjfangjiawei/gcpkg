@@ -13,7 +13,7 @@ source:
   strip: 1
   extract_paths: ["*/src/xml/*"]
   url: "https://codeload.github.com/qt/qtbase/tar.gz/refs/tags/v6.12.1"
-dependencies: ["qt/core", "suites/cmake"]
+dependencies: ["qt/core", "systems/cmake"]
 
 options:
   qt_feature_dom:

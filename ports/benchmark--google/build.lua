@@ -78,7 +78,7 @@ return recipe.cmake {
         local probe = util.join(vdir, "platform-facts.sh")
         local cache = util.join(ctx.store.cache, CACHE_NAME)
         local gtest = ctx.dep("googletest")
-        local py = ctx.dep("python")
+        local py = ctx.dep("toolchains/python")
         fs.write(probe, [==[
 set -u
 out="$1"; root="$2"; cache="$3"; jobs="$4"; vdir="$5"; src="$6"; cxxreal="$7"
@@ -192,7 +192,7 @@ printf 'registry=OFF\nno_compiler_probe=ON\nno_network_download=ON\n' >> "$out"
         local gtest = ctx.dep("googletest")
         local gtest_libdir = gtest and ((gtest.libdirs or {})[1] or
                               util.join(gtest.prefix, "lib")) or ""
-        local py = ctx.dep("python")
+        local py = ctx.dep("toolchains/python")
         local source_python = py and util.join(py.prefix, "bin", "python3") or host_python
 
         local tenv = util.merge(ctx.env, {

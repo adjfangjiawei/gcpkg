@@ -11,7 +11,7 @@ url_template: "https://codeload.github.com/tqdm/tqdm/tar.gz/refs/tags/v{version}
 source:
   strip: 1
   url: "https://codeload.github.com/tqdm/tqdm/tar.gz/refs/tags/v4.70.1"
-dependencies: ["python", "python/build-rules"]
+dependencies: ["toolchains/python", "systems/python"]
 
 options:
   compile_bytecode:

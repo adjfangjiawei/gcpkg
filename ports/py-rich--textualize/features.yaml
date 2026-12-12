@@ -11,7 +11,7 @@ url_template: "https://codeload.github.com/Textualize/rich/tar.gz/refs/tags/v{ve
 source:
   url: "https://codeload.github.com/Textualize/rich/tar.gz/refs/tags/v15.0.0"
   strip: 1
-dependencies: ["python", "python/build-rules"]
+dependencies: ["toolchains/python", "systems/python"]
 
 options:
   verbose:

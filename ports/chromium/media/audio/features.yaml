@@ -8,7 +8,7 @@ description: "Chromium media atomic ALSA/PulseAudio/CoreAudio/WASAPI audio I/O"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
-dependencies: ["chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/media/base", "alsa-lib--alsa-project"]
+dependencies: ["chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/media/base", "system-lib/alsa-lib--alsa-project"]
 
 options:
   is_debug:

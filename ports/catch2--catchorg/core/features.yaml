@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/catchorg/Catch2/tar.gz/refs/tags/v{ve
 source:
   strip: 1
   url: "https://codeload.github.com/catchorg/Catch2/tar.gz/refs/tags/v3.16.1"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   catch_install_docs:

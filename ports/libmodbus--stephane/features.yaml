@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/stephane/libmodbus/tar.gz/refs/tags/v
 source:
   url: "https://codeload.github.com/stephane/libmodbus/tar.gz/refs/tags/v3.2.0"
   strip: 1
-dependencies: ["suites/autotools"]
+dependencies: ["systems/autotools"]
 
 options:
   nls:

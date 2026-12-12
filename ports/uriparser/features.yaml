@@ -13,7 +13,7 @@ source:
   sha256: "91356109d1ec6ae4a4380653905acebde44d40f60fba94095596195bc58799b0"
   url: "https://codeload.github.com/uriparser/uriparser/tar.gz/634b678fa858abf1d1ebc0634e96e9e29596e92a"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   uriparser_build_char:

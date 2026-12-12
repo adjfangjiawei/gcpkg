@@ -11,7 +11,7 @@ url_template: "https://codeload.github.com/corrosion-rs/corrosion/tar.gz/refs/ta
 source:
   strip: 1
   url: "https://codeload.github.com/corrosion-rs/corrosion/tar.gz/refs/tags/v0.6.1"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   tests:

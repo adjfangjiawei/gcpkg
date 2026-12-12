@@ -44,7 +44,7 @@ return recipe.gn {
     end,
     gn = {
         args = function(ctx)
-            local tool = atomic.find_dep(ctx, "gn--timniederhausen") or ctx.dep("gn")
+            local tool = atomic.find_dep(ctx, "toolchains/gn--timniederhausen") or ctx.dep("gn")
             if not tool or not tool.prefix then error("crashpad needs the gn--timniederhausen tool port") end
             local shim = util.join(tool.prefix, "libexec", "gcpkg-gn-clang")
             local bt = ctx.build_type and ctx.build_type() or "Release"

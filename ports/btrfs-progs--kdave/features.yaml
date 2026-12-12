@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/kdave/btrfs-progs/tar.gz/refs/tags/v{
 source:
   strip: 1
   url: "https://codeload.github.com/kdave/btrfs-progs/tar.gz/refs/tags/v7.3"
-dependencies: ["util-linux", "zlib--madler", "zstd--facebook", "lz4", "lzo--oberhumer", "suites/autotools"]
+dependencies: ["system-lib/util-linux", "zlib--madler", "zstd--facebook", "lz4", "lzo--oberhumer", "systems/autotools"]
 
 options:
   backtrace:

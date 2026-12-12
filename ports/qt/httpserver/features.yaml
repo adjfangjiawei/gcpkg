@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/qt/qthttpserver/tar.gz/refs/tags/v{ve
 source:
   url: "https://codeload.github.com/qt/qthttpserver/tar.gz/refs/tags/v6.12.1"
   strip: 1
-dependencies: ["qt/network", "qt/websockets", "suites/cmake"]
+dependencies: ["qt/network", "qt/websockets", "systems/cmake"]
 
 options:
   qt_build_tests:

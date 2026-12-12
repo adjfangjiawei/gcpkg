@@ -13,7 +13,7 @@ source:
   sha256: "9f82eaa7002673291629077b80ee005cadfcd49854907a22007fed70b0ef596e"
   strip: 1
   url: "https://codeload.github.com/tytso/e2fsprogs/tar.gz/refs/tags/v1.47.4"
-dependencies: ["util-linux", "suites/autotools"]
+dependencies: ["system-lib/util-linux", "systems/autotools"]
 
 options:
   nls:

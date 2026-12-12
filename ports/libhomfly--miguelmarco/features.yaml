@@ -10,7 +10,7 @@ compat_ring: 0
 source:
   url: "https://codeload.github.com/miguelmarco/libhomfly/tar.gz/refs/tags/1.05"
   strip: 1
-dependencies: ["bdwgc--ivmai/gc", "suites/autotools"]
+dependencies: ["bdwgc--ivmai/gc", "systems/autotools"]
 
 features:
   static:

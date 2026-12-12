@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/capnproto/capnproto/tar.gz/refs/tags/
 source:
   url: "https://codeload.github.com/capnproto/capnproto/tar.gz/refs/tags/v1.6.1"
   strip: 1
-dependencies: ["capnproto/capnp-core", "capnproto/kj-async", "suites/cmake"]
+dependencies: ["capnproto/capnp-core", "capnproto/kj-async", "systems/cmake"]
 
 options:
   build_testing:

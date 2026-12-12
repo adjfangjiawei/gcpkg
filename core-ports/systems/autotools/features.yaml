@@ -1,0 +1,30 @@
+schema: 1
+port: systems/autotools
+version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+compat_ring: 0
+license: Apache-2.0
+homepage: "https://github.com/adjfangjiawei/gcpkg"
+description: "GNU Autotools configure+make build-rules (cold-start root defaulting to system shell/make; enable [gnu] for store-built autotools)"
+abi_surface: tool
+scope: store
+dependencies: []
+
+options: {}
+features:
+  system:
+    default: true
+    description: "Use host/system shell, configure, and make (cold-start bootstrap root)"
+    conflicts: ["gnu"]
+  gnu:
+    default: false
+    description: "Bundle store-built GNU m4, autoconf, automake, libtool, gmake, and pkgconf"
+    requires:
+      - "toolchains/m4--gnu"
+      - "toolchains/autoconf--gnu"
+      - "toolchains/automake--gnu"
+      - "toolchains/libtool--gnu"
+      - "toolchains/gmake--gnu"
+      - "toolchains/pkgconf"
+      - "systems/make"
+    conflicts: ["system"]

@@ -13,7 +13,7 @@ source:
   sha256: "d87303d55ef8c92bcad4dd3f978b26d272013642b029425775f5bad1009fe7b2"
   strip: 1
   url: "https://www.netfilter.org/projects/iptables/files/iptables-1.8.11.tar.xz"
-dependencies: ["libmnl--netfilter", "libnftnl--netfilter", "suites/autotools"]
+dependencies: ["system-lib/libmnl--netfilter", "system-lib/libnftnl--netfilter", "systems/autotools"]
 
 options:
   bpf_compiler:

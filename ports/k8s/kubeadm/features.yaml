@@ -10,7 +10,7 @@ compat_ring: 0
 source:
   url: "https://codeload.github.com/kubernetes/kubernetes/tar.gz/refs/tags/v1.37.4"
   strip: 1
-dependencies: ["golang"]
+dependencies: ["toolchains/golang"]
 
 options:
   strip_symbols:

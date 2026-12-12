@@ -11,7 +11,7 @@ compat_ring: 0
 source:
   url: "https://codeload.github.com/onnx/onnx/tar.gz/refs/tags/v1.23.2"
   strip: 1
-dependencies: ["protobuf--protocolbuffers", "suites/cmake"]
+dependencies: ["protobuf--protocolbuffers", "systems/cmake"]
 
 features:
   static:

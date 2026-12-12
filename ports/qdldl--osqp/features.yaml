@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/osqp/qdldl/tar.gz/refs/tags/v{version
 source:
   url: "https://codeload.github.com/osqp/qdldl/tar.gz/refs/tags/v0.1.9"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   qdldl_float:

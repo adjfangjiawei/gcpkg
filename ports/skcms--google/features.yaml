@@ -12,7 +12,7 @@ url_template: "https://skia.googlesource.com/skcms/+archive/refs/heads/{version}
 source:
   url: "https://skia.googlesource.com/skcms/+archive/refs/heads/main.tar.gz"
   strip: 0
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 features:
   static:

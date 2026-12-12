@@ -11,7 +11,7 @@ compiler_policy: "gcc-only"
 source:
   strip: 1
   url: "https://codeload.github.com/Reference-LAPACK/lapack/tar.gz/refs/tags/v3.12.1"
-dependencies: ["gcc--gnu/gfortran", "suites/cmake"]
+dependencies: ["toolchains/gcc--gnu/gfortran", "systems/cmake"]
 
 features:
   static:

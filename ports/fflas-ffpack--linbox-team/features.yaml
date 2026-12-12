@@ -11,7 +11,7 @@ compat_ring: 0
 source:
   strip: 1
   url: "https://codeload.github.com/linbox-team/fflas-ffpack/tar.gz/refs/tags/v2.5.0"
-dependencies: ["gmp--gmplib", "givaro--linbox-team", "openblas--openmathlib", "suites/autotools"]
+dependencies: ["gmp--gmplib", "givaro--linbox-team", "openblas--openmathlib", "systems/autotools"]
 
 features:
   static:

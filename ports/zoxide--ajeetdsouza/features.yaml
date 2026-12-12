@@ -11,7 +11,7 @@ url_template: "https://codeload.github.com/ajeetdsouza/zoxide/tar.gz/refs/tags/v
 source:
   url: "https://codeload.github.com/ajeetdsouza/zoxide/tar.gz/refs/tags/v0.11.0"
   strip: 1
-dependencies: ["rust--rust-lang[standalone]", "rust--rust-lang/build-rules"]
+dependencies: ["toolchains/rust--rust-lang[standalone]", "systems/cargo"]
 
 options:
   locked:

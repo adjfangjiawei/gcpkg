@@ -8,7 +8,7 @@ description: "Chromium media atomic WebMIDI hardware interface"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
-dependencies: ["chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/base/task", "alsa-lib--alsa-project"]
+dependencies: ["chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/base/task", "system-lib/alsa-lib--alsa-project"]
 
 options:
   is_debug:

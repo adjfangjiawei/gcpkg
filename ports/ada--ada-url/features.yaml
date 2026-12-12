@@ -107,7 +107,7 @@ features:
   amalgamation:
     default: true
     description: "Generate the single-header amalgamation using source-built Python"
-    requires: ["python"]
+    requires: ["toolchains/python"]
     args: []
   no-amalgamation:
     default: false
@@ -159,7 +159,7 @@ features:
   cmake:
     default: true
     description: "Build from source via CMake + Ninja (default)"
-    requires: ["suites/cmake"]
+    requires: ["systems/cmake"]
     conflicts: ["system", "brew", "vcpkg"]
   system:
     default: false

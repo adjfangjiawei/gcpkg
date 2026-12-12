@@ -11,7 +11,7 @@ url_template: "https://codeload.github.com/benjaminp/six/tar.gz/refs/tags/{versi
 source:
   strip: 1
   url: "https://codeload.github.com/benjaminp/six/tar.gz/refs/tags/1.17.0"
-dependencies: ["python", "python/build-rules"]
+dependencies: ["toolchains/python", "systems/python"]
 
 options:
   verbose:

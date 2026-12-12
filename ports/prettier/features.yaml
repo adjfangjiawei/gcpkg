@@ -11,7 +11,7 @@ url_template: "https://registry.npmjs.org/prettier/-/prettier-{version}.tgz"
 source:
   url: "https://registry.npmjs.org/prettier/-/prettier-3.5.3.tgz"
   strip: 1
-dependencies: ["nodejs"]
+dependencies: ["toolchains/nodejs"]
 
 options:
   offline:

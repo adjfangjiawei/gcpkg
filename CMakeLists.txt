@@ -41,6 +41,7 @@ add_subdirectory(Source/Intercept)
 # The Lua engine and the port registry are data, not compiled code: adding a
 # build-system adapter or a library port never requires recompiling gcpkg.
 install(DIRECTORY lua/ DESTINATION share/gcpkg/lua)
+install(DIRECTORY core-ports/ DESTINATION share/gcpkg/core-ports)
 install(DIRECTORY ports/ DESTINATION share/gcpkg/ports)
 install(DIRECTORY examples/ DESTINATION share/gcpkg/examples)
 

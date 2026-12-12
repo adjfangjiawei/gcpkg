@@ -1,5 +1,0 @@
-name: cargo-bin-rust-lang-cli_check
-version: 0.1.0
-dependencies:
-  - rust--rust-lang/cargo
-schema: 1

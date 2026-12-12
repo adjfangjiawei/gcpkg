@@ -11,7 +11,7 @@ compat_ring: 0
 source:
   strip: 1
   url: "https://codeload.github.com/forhappy/neo4j-cpp-driver/tar.gz/1d5d94961557"
-dependencies: ["libneo4j-client--cleishm", "suites/cmake"]
+dependencies: ["libneo4j-client--cleishm", "systems/cmake"]
 
 features:
   static:

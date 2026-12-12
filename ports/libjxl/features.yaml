@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/libjxl/libjxl/tar.gz/refs/tags/v{vers
 source:
   strip: 1
   url: "https://codeload.github.com/libjxl/libjxl/tar.gz/refs/tags/v0.13.0"
-dependencies: ["brotli--google", "highway--google", "lcms2--mm2", "suites/cmake"]
+dependencies: ["brotli--google", "highway--google", "lcms2--mm2", "systems/cmake"]
 
 options:
   jpegxl_enable_tools:

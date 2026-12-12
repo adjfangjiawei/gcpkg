@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/libsdl-org/SDL_net/tar.gz/refs/tags/r
 source:
   url: "https://codeload.github.com/libsdl-org/SDL_net/tar.gz/refs/heads/main"
   strip: 1
-dependencies: ["sdl3--libsdl-org", "suites/cmake"]
+dependencies: ["sdl3--libsdl-org", "systems/cmake"]
 
 options:
   build_testing:

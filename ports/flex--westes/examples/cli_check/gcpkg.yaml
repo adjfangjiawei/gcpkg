@@ -1,5 +1,0 @@
-name: flex-westes-cli_check
-version: 0.1.0
-dependencies:
-  - flex--westes
-schema: 1

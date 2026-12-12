@@ -13,7 +13,7 @@ source:
   extract_paths: ["*/src/lib/IlmThread/*"]
   url: "https://codeload.github.com/AcademySoftwareFoundation/openexr/tar.gz/refs/tags/v3.5.5"
   strip: 1
-dependencies: ["openexr--academysoftwarefoundation/iex", "suites/cmake"]
+dependencies: ["openexr--academysoftwarefoundation/iex", "systems/cmake"]
 
 options:
   ilmthread_enable_threading:

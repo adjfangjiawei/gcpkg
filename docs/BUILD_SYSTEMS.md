@@ -1,23 +1,23 @@
 # 构建系统（微内核 + 可插拔工具 port）
 
 `gcpkg` 采用**微内核 + 规则插件端口**架构，不替换项目或上游库的构建系统：
-- **微内核自举层（`lua/gcpkg/build/`）**：仅保留 5 个最小自举原语（`cc`、`make`、`autotools`、`external` 与自动分发器 `auto`）。
-- **工具 port 插件层（`ports/<tool>/build-rules/` + `ports/build-systems.yaml`）**：CMake、Meson、GN、Python、Cargo、Go、Zig、npm 等构建系统适配器全部作为版本化规则端口维护在对应工具端口树内，由 `lua/gcpkg/build_rules.lua` 按需安装与加载。任何注册表或项目 `gcpkg-ports/build-systems.yaml` 均可零内核改动接入新构建系统（如 Bazel、SCons、XMake、ESP-IDF 等）。
+- **微内核分发层（`lua/gcpkg/build/`）**：仅保留转发至插件的薄代理与自动分发器 `auto`。
+- **构建系统插件层（`core-ports/systems/<name>/` + `core-ports/systems/build-systems.yaml`）**：全部 17 套构建系统（包括冷启动自举根 `cc`、`make`、`autotools`、`external` 及 `cmake`、`meson`、`gn`、`python`、`cargo`、`go`、`zig`、`npm`、`cabal`、`dune`、`dub`、`fpm`、`asdf`）一律作为独立版本化插件端口维护在 `core-ports/systems/` 下，由 `lua/gcpkg/build_rules.lua` 按需加载。任何项目 `gcpkg-ports/systems/build-systems.yaml` 均可零内核改动扩展新构建系统。
 
 | 构建系统 | 实现位置 | port recipe / 内层 system | 原生 compdb |
 | --- | --- | --- | --- |
-| CMake | `ports/cmake--kitware/build-rules/` | `recipe.cmake` / `cmake` | `CMAKE_EXPORT_COMPILE_COMMANDS` |
-| Meson | `ports/meson--mesonbuild/build-rules/` | `recipe.meson` / `meson` | Meson 原生 `compile_commands.json` |
-| GN + Ninja | `ports/gn--timniederhausen/build-rules/` | `recipe.gn` / `gn` | `gn gen --export-compile-commands` |
-| Python | `ports/python/build-rules/` | `recipe.python` | 拦截层 JSONL |
-| Cargo | `ports/rust--rust-lang/build-rules/` | `recipe.cargo` | 拦截层 JSONL |
-| Go | `ports/golang/build-rules/` | `recipe.go` | 拦截层 JSONL |
-| Zig | `ports/zig--ziglang/build-rules/` | `recipe.zig` | 拦截层 JSONL |
-| npm | `ports/nodejs/build-rules/` | `recipe.npm` | — |
-| C/C++ 直接编译 | `lua/gcpkg/build/cc.lua`（自举核心） | `gcpkg.build.cc` | 拦截层 JSONL |
-| Autotools | `lua/gcpkg/build/autotools.lua`（自举核心） | `recipe.autotools` | 拦截层 JSONL |
-| 手写 Makefile | `lua/gcpkg/build/make.lua`（自举核心） | `recipe.make` / `makefile` | 拦截层 JSONL |
-| 外部 SDK / pkg-config | `lua/gcpkg/build/external.lua`（自举核心） | `gcpkg.build.external` / `pkgconfig` | 按实际构建产生 |
+| CMake | `core-ports/systems/cmake/` | `recipe.cmake` / `cmake` | `CMAKE_EXPORT_COMPILE_COMMANDS` |
+| Meson | `core-ports/systems/meson/` | `recipe.meson` / `meson` | Meson 原生 `compile_commands.json` |
+| GN + Ninja | `core-ports/systems/gn/` | `recipe.gn` / `gn` | `gn gen --export-compile-commands` |
+| Python | `core-ports/systems/python/` | `recipe.python` | 拦截层 JSONL |
+| Cargo | `core-ports/systems/cargo/` | `recipe.cargo` | 拦截层 JSONL |
+| Go | `core-ports/systems/go/` | `recipe.go` | 拦截层 JSONL |
+| Zig | `core-ports/systems/zig/` | `recipe.zig` | 拦截层 JSONL |
+| npm | `core-ports/systems/npm/` | `recipe.npm` | — |
+| C/C++ 直接编译 | `core-ports/systems/cc/`（冷启动根） | `gcpkg.build.cc` | 拦截层 JSONL |
+| Autotools | `core-ports/systems/autotools/`（冷启动根） | `recipe.autotools` | 拦截层 JSONL |
+| 手写 Makefile | `core-ports/systems/make/`（冷启动根） | `recipe.make` / `makefile` | 拦截层 JSONL |
+| 外部 SDK / pkg-config | `core-ports/systems/external/`（冷启动根） | `gcpkg.build.external` / `pkgconfig` | 按实际构建产生 |
 | 单文件 / 头文件库 | `lua/gcpkg/recipe.lua` | `recipe.header` | probe 编译命令 |
 | Conan | `lua/gcpkg/inner.lua` | `conan` / `conan_cmd` | 由后续构建系统或拦截层产出 |
 

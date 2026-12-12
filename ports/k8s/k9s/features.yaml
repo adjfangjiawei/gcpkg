@@ -10,7 +10,7 @@ compat_ring: 0
 source:
   url: "https://codeload.github.com/derailed/k9s/tar.gz/refs/tags/v0.60.0"
   strip: 1
-dependencies: ["golang"]
+dependencies: ["toolchains/golang"]
 
 options:
   strip_symbols:

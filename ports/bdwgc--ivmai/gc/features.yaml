@@ -10,7 +10,7 @@ compat_ring: 0
 source:
   url: "https://codeload.github.com/ivmai/bdwgc/tar.gz/refs/tags/v8.2.12"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 features:
   static:

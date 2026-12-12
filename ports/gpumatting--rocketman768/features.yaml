@@ -12,7 +12,7 @@ driver_binding: "hard"
 source:
   strip: 1
   url: "https://codeload.github.com/rocketman768/gpumatting/tar.gz/b005eb41c99e"
-dependencies: ["nvidia", "opencv", "suites/cmake"]
+dependencies: ["nvidia", "opencv", "systems/cmake"]
 
 features:
   static:

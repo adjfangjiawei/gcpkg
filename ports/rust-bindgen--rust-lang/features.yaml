@@ -11,7 +11,7 @@ url_template: "https://codeload.github.com/rust-lang/rust-bindgen/tar.gz/refs/ta
 source:
   strip: 1
   url: "https://codeload.github.com/rust-lang/rust-bindgen/tar.gz/refs/tags/v0.73.2"
-dependencies: ["rust--rust-lang[standalone]", "rust--rust-lang/build-rules"]
+dependencies: ["toolchains/rust--rust-lang[standalone]", "systems/cargo"]
 
 options:
   locked:

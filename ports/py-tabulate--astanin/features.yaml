@@ -11,7 +11,7 @@ url_template: "https://codeload.github.com/astanin/python-tabulate/tar.gz/refs/t
 source:
   url: "https://codeload.github.com/astanin/python-tabulate/tar.gz/refs/tags/v0.10.0"
   strip: 1
-dependencies: ["python", "python/build-rules"]
+dependencies: ["toolchains/python", "systems/python"]
 
 options:
   compile_bytecode:

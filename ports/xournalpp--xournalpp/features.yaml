@@ -10,7 +10,7 @@ compat_ring: 0
 source:
   strip: 1
   url: "https://codeload.github.com/xournalpp/xournalpp/tar.gz/refs/tags/v1.3.8"
-dependencies: ["glib--gnome/core", "zlib--madler", "libxml2--gnome", "suites/cmake"]
+dependencies: ["glib--gnome/core", "zlib--madler", "libxml2--gnome", "systems/cmake"]
 
 features:
   static:

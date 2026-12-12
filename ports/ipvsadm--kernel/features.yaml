@@ -13,7 +13,7 @@ source:
   url: "https://mirrors.edge.kernel.org/pub/linux/utils/kernel/ipvsadm/ipvsadm-1.31.tar.xz"
   strip: 1
   sha256: "1a0a5e25b5a1226435d2fb76341656f83a710183aebb0d204db39c0ec3bedfdb"
-dependencies: ["libnl--thom311", "popt--rpm-software-management"]
+dependencies: ["system-lib/libnl--thom311", "popt--rpm-software-management"]
 
 options:
   have_nl:

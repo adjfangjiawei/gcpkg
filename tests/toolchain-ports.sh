@@ -55,20 +55,20 @@ echo "  catalog + 2 generators regenerate byte-identical ports"
 echo "== tool ports, adapters and the external Rust port =="
 grep -F 'ctx.build_rule(kind)' "$ROOT/lua/gcpkg/recipe.lua" > /dev/null
 grep -F 'setmetatable(M' "$ROOT/lua/gcpkg/recipe.lua" > /dev/null
-grep -F 'python/build-rules' "$ROOT/ports/build-systems.yaml" > /dev/null
-grep -F 'rust--rust-lang/build-rules' "$ROOT/ports/build-systems.yaml" > /dev/null
-[ -f "$ROOT/ports/python/build-rules/rules.lua" ] && [ -f "$ROOT/ports/rust--rust-lang/build-rules/rules.lua" ]
+grep -F 'systems/python' "$ROOT/core-ports/systems/build-systems.yaml" > /dev/null
+grep -F 'systems/cargo' "$ROOT/core-ports/systems/build-systems.yaml" > /dev/null
+[ -f "$ROOT/core-ports/systems/python/rules.lua" ] && [ -f "$ROOT/core-ports/systems/cargo/rules.lua" ]
 grep -F 'recipe.python' "$ROOT/ports/toml--uiri/build.lua" > /dev/null
 grep -F 'recipe.cargo' "$ROOT/ports/ryu--dtolnay/build.lua" > /dev/null
-grep -F 'GCPKG_RUST_HOME' "$ROOT/ports/rust--rust-lang/build.lua" > /dev/null
-grep -F 'external.declare' "$ROOT/ports/rust--rust-lang/build.lua" > /dev/null
+grep -F 'GCPKG_RUST_HOME' "$ROOT/core-ports/rust--rust-lang/build.lua" > /dev/null
+grep -F 'external.declare' "$ROOT/core-ports/rust--rust-lang/build.lua" > /dev/null
 "$BIN" externals --ports "$ROOT/ports" 2>&1 | grep -E '^\[gcpkg:info\] +rust +GCPKG_RUST_HOME' > /dev/null
-grep -F 'bin/cargo' "$ROOT/ports/rust--rust-lang/build.lua" > /dev/null
+grep -F 'bin/cargo' "$ROOT/core-ports/rust--rust-lang/build.lua" > /dev/null
 echo "  recipe.python / recipe.cargo + rust external declaration OK"
 
 echo "== nasm is a real SOURCE tool port and libvpx consumes it =="
-grep -F 'version = "2.16.03"' "$ROOT/ports/nasm/build.lua" > /dev/null
-grep -F 'binaries =' "$ROOT/ports/nasm/build.lua" > /dev/null
+grep -F 'version = "2.16.03"' "$ROOT/core-ports/nasm/build.lua" > /dev/null
+grep -F 'binaries =' "$ROOT/core-ports/nasm/build.lua" > /dev/null
 grep -F '"--as=nasm"' "$ROOT/ports/libvpx--webmproject/build.lua" > /dev/null
 grep -F '"--target=x86_64-linux-gcc"' "$ROOT/ports/libvpx--webmproject/build.lua" > /dev/null
 if grep -F 'generic-gnu' "$ROOT/ports/libvpx--webmproject/build.lua" > /dev/null; then

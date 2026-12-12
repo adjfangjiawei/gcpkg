@@ -41,7 +41,7 @@ local function make_defines(ctx, shared)
         assert(gtest and gtest.prefix,
                "gcpkg: fmt: tests need source-built googletest")
     end
-    local py = ctx.dep("python")
+    local py = ctx.dep("toolchains/python")
     if on["compdb"] then
         assert(py and py.prefix,
                "gcpkg: fmt: compdb needs source-built python")
@@ -118,7 +118,7 @@ include("@@NOTRY@@")
         local probe = util.join(vdir, "platform-facts.sh")
         local cache = util.join(ctx.store.cache, CACHE_NAME)
         local gtest = ctx.dep("googletest")
-        local py = ctx.dep("python")
+        local py = ctx.dep("toolchains/python")
         local gtest_prefix = gtest and gtest.prefix or "ABSENT"
         local python_prefix = py and py.prefix or "ABSENT"
         local source_python = py and util.join(py.prefix, "bin", "python3") or "ABSENT"
@@ -305,7 +305,7 @@ printf 'registry=OFF\nno_compiler_probe=ON\nno_network_download=ON\n' >> "$out"
         local gtest = ctx.dep("googletest")
         local gtest_libdir = gtest and ((gtest.libdirs or {})[1] or
                               util.join(gtest.prefix, "lib")) or ""
-        local py = ctx.dep("python")
+        local py = ctx.dep("toolchains/python")
         local source_python = nil
         if on["compdb"] then
             assert(py and py.prefix,

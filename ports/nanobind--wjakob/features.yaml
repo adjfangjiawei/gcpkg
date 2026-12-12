@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/wjakob/nanobind/tar.gz/refs/tags/v{ve
 source:
   strip: 1
   url: "https://codeload.github.com/wjakob/nanobind/tar.gz/refs/tags/v3.1.0"
-dependencies: ["robin-map--tessil", "suites/cmake"]
+dependencies: ["robin-map--tessil", "systems/cmake"]
 
 options:
   nb_use_submodule_deps:

@@ -1,0 +1,5 @@
+name: llvm-project-toolchain_info
+version: 0.1.0
+dependencies:
+  - toolchains/llvm-project
+project: "llvm-toolchain-info"

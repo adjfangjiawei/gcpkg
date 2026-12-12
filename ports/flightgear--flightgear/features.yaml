@@ -10,7 +10,7 @@ compat_ring: 0
 source:
   url: "https://codeload.github.com/FlightGear/flightgear/tar.gz/refs/tags/v2024.1.1"
   strip: 1
-dependencies: ["zlib--madler", "curl", "boost--boostorg", "suites/cmake"]
+dependencies: ["zlib--madler", "curl", "boost--boostorg", "systems/cmake"]
 
 features:
   static:

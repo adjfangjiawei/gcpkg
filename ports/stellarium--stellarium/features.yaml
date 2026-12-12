@@ -10,7 +10,7 @@ compat_ring: 0
 source:
   strip: 1
   url: "https://codeload.github.com/Stellarium/stellarium/tar.gz/refs/tags/v26.3"
-dependencies: ["qt/base", "zlib--madler", "suites/cmake"]
+dependencies: ["qt/base", "zlib--madler", "systems/cmake"]
 
 features:
   static:

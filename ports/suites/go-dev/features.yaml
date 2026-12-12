@@ -14,12 +14,12 @@ features:
   golang:
     default: true
     description: "Go compiler toolchain (golang)"
-    requires: ["golang"]
+    requires: ["toolchains/golang"]
     args: []
   build_rules:
     default: true
-    description: "Go build-system adapter rules (golang/build-rules)"
-    requires: ["golang/build-rules"]
+    description: "Go build-system adapter rules (systems/go)"
+    requires: ["systems/go"]
     args: []
   shfmt:
     default: true

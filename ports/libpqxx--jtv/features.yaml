@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/jtv/libpqxx/tar.gz/refs/tags/{version
 source:
   strip: 1
   url: "https://codeload.github.com/jtv/libpqxx/tar.gz/refs/tags/8.0.2"
-dependencies: ["libpq--postgresql", "suites/cmake"]
+dependencies: ["libpq--postgresql", "systems/cmake"]
 
 options:
   skip_build_test:

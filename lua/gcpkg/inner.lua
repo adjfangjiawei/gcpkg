@@ -1,21 +1,29 @@
--- Inner build-system driver for projects managed by gcpkg.
+-- Pure microkernel inner build-system driver for projects managed by gcpkg.
 --
--- gcpkg does NOT replace a project's own build system.  It injects the outer
--- dependencies (see inject.lua) and then invokes the inner system(s) in order:
--- a project's own Conan (plus the legacy `canon` alias), CMake, GN, Meson, a
--- Makefile, Ninja, or any user-provided command. Multiple systems may be listed,
--- e.g. `systems: [conan, cmake]` runs Conan first and CMake second with the SAME
--- injected environment.  No file in the project source tree is rewritten.
+-- Zero build-system or foreign package-manager commands are hardcoded here:
+-- `inner.run()` dynamically dispatches to whichever `core-ports/systems/<name>`
+-- or `core-ports/channels/<name>` plugin implements `run_inner` (or `all`).
 
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local detect = require("gcpkg.detect")
 local log = require("gcpkg.log")
-local toolchain = require("gcpkg.toolchain")
+local buildRules = require("gcpkg.build_rules")
+local channels = require("gcpkg.channels")
 
 local M = {}
 
 local function trim(s) return (tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", "")) end
+
+local SYSTEM_ALIASES = {
+    makefile = "make",
+    canon = "conan",
+}
+
+local function normalizeSystem(s)
+    local k = trim(s):lower()
+    return SYSTEM_ALIASES[k] or k
+end
 
 local function systems(v)
     if v == nil or v == "" then return nil end
@@ -56,28 +64,27 @@ end
 
 local function tokens(ctx, opts)
     local inject = ctx.inject or error("inner: missing injected dependency context")
-    local files = inject.files
+    local files = inject.files or {}
     local build = util.abs(opts.build_dir or ctx.build_dir or files.build_dir)
     local prefix = util.abs(opts.install_prefix or files.install_prefix)
     local env = ctx.env or {}
-    return {
+    local out = {
         ["@root@"] = files.root, ["@workspace@"] = files.root,
         ["@project@"] = ctx.project_dir, ["@src@"] = ctx.project_dir,
         ["@build@"] = build, ["@prefix@"] = prefix, ["@inject@"] = files.dir,
         ["@jobs@"] = tostring(ctx.jobs or gcpkg.sys.nproc()),
-        ["@toolchain@"] = files.toolchain, ["@cmake-toolchain@"] = files.toolchain,
-        ["@cache@"] = files.cache, ["@cmake-cache@"] = files.cache,
-        ["@native@"] = files.meson, ["@meson@"] = files.meson,
-        ["@gni@"] = files.gn_gni, ["@gnargs@"] = files.gn_args,
-        ["@makeflags@"] = files.make_flags, ["@deps@"] = files.deps,
-        ["@conan@"] = files.conan, ["@conan-json@"] = files.conan,
-        ["@canon@"] = files.canon, ["@canon-json@"] = files.canon,
-        ["@conan-env@"] = files.conan_env,
-        ["@env@"] = files.env, ["@canon-env@"] = files.canon_env,
+        ["@deps@"] = files.deps, ["@env@"] = files.env,
         ["@pkgconfig@"] = files.pkgconfig, ["@compdb@"] = files.compdb,
         ["@cc@"] = env.CC or (ctx.compiler or {}).wrapper_cc or "cc",
         ["@cxx@"] = env.CXX or (ctx.compiler or {}).wrapper_cxx or "c++",
     }
+    -- Dynamically expose every plugin-contributed file key as `@<key>@`.
+    for k, v in pairs(files) do
+        if type(v) == "string" and not out["@" .. k .. "@"] then
+            out["@" .. k .. "@"] = v
+        end
+    end
+    return out
 end
 
 local function expand(argv, ctx, opts)
@@ -86,9 +93,11 @@ local function expand(argv, ctx, opts)
     for _, a in ipairs(argv) do
         local s = tostring(a)
         for k, v in pairs(t) do
-            local pattern = k:gsub("([^%w])", "%%%1")
-            local repl = tostring(v):gsub("%%", "%%%%")
-            s = s:gsub(pattern, repl)
+            if v ~= nil then
+                local pattern = k:gsub("([^%w])", "%%%1")
+                local repl = tostring(v):gsub("%%", "%%%%")
+                s = s:gsub(pattern, repl)
+            end
         end
         out[#out + 1] = s
     end
@@ -127,15 +136,6 @@ local function collectCompdb(ctx, opts, out)
     return out
 end
 
-local function makefileHasInstall(src)
-    for _, name in ipairs({ "Makefile", "makefile", "GNUmakefile" }) do
-        local text = fs.read(util.join(src, name))
-        if text and text:match("[\r\n]%s*install%s*:") then return true end
-        if text and text:match("^%s*install%s*:") then return true end
-    end
-    return false
-end
-
 local function runCustom(ctx, opts, value, compdb)
     for _, argv in ipairs(commandSteps(value)) do
         exec(ctx, argv, opts)
@@ -143,98 +143,45 @@ local function runCustom(ctx, opts, value, compdb)
     collectCompdb(ctx, opts, compdb)
 end
 
-local function runPluginSystem(ctx, system, opts, compdb)
-    local buildRules = require("gcpkg.build_rules")
+local innerHelpers = {
+    exec = exec,
+    collect_compdb = collectCompdb,
+    run_custom = runCustom,
+}
+
+local function runPlugin(ctx, system, opts, compdb)
+    local canon = normalizeSystem(system)
     local roots = ctx.cfg and ctx.cfg.ports or ctx.ports
-    if not buildRules.spec_for(system, roots) then
-        return false
-    end
-    local impl = buildRules.load(system, {
-        store = ctx.cfg and ctx.cfg.store or ctx.store,
-        roots = roots,
-    })
-    if type(impl.run_inner) == "function" then
-        impl.run_inner(ctx, opts, compdb, { collect_compdb = collectCompdb })
+    local st = ctx.cfg and ctx.cfg.store or ctx.store
+
+    if buildRules.spec_for(canon, roots) then
+        local impl = buildRules.load(canon, { store = st, roots = roots })
+        if type(impl.run_inner) == "function" then
+            impl.run_inner(ctx, opts, compdb, innerHelpers)
+            return true
+        end
+        local files = ctx.inject.files
+        local result = impl.all {
+            src = ctx.project_dir,
+            build_dir = util.abs(opts.build_dir or ctx.build_dir or files.build_dir),
+            prefix = files.install_prefix,
+            exec = ctx.exec, log = ctx.log, jobs = ctx.jobs,
+            env = ctx.env,
+        }
+        for _, p in ipairs((result and result.compdb_files) or {}) do compdb[#compdb + 1] = p end
+        collectCompdb(ctx, opts, compdb)
         return true
     end
-    local files = ctx.inject.files
-    local result = impl.all {
-        src = ctx.project_dir,
-        build_dir = util.abs(opts.build_dir or ctx.build_dir or files.build_dir),
-        prefix = files.install_prefix,
-        exec = ctx.exec, log = ctx.log, jobs = ctx.jobs,
-        env = ctx.env,
-    }
-    for _, p in ipairs((result and result.compdb_files) or {}) do compdb[#compdb + 1] = p end
-    collectCompdb(ctx, opts, compdb)
-    return true
-end
 
-local function runMakefile(ctx, opts, compdb)
-    local make = require("gcpkg.build.make")
-    local files = ctx.inject.files
-    local env = ctx.env or {}
-    local function compilerDefault(kind, fallback)
-        local ok, value = pcall(toolchain.compiler, kind)
-        return (ok and value and value ~= "" and value) or fallback
+    if channels.spec_for(canon, roots) then
+        local ch = channels.load(canon, { direct = true, roots = roots })
+        if type(ch) == "table" and type(ch.run_inner) == "function" then
+            ch.run_inner(ctx, opts, compdb, innerHelpers)
+            return true
+        end
     end
-    local vars = {
-        CC = env.CC or (ctx.compiler or {}).wrapper_cc or compilerDefault("cc", "clang"),
-        CXX = env.CXX or (ctx.compiler or {}).wrapper_cxx or compilerDefault("cxx", "clang++"),
-        CPPFLAGS = env.CPPFLAGS or "", CFLAGS = env.CFLAGS or "",
-        CXXFLAGS = env.CXXFLAGS or "", LDFLAGS = env.LDFLAGS or "",
-        LDLIBS = env.LDLIBS or "", PREFIX = files.install_prefix,
-    }
-    local common = {
-        cwd = ctx.project_dir, exec = ctx.exec, log = ctx.log,
-        jobs = ctx.jobs, env = ctx.env, vars = vars,
-    }
-    make.run(common)
-    if makefileHasInstall(ctx.project_dir) then
-        make.run(util.merge(common, { targets = { "install" } }))
-    end
-    collectCompdb(ctx, opts, compdb)
-end
 
-local function runNinja(ctx, opts, compdb)
-    local files = ctx.inject.files
-    local build = util.abs(opts.build_dir or ctx.build_dir or files.build_dir)
-    exec(ctx, { "ninja", "-C", ctx.project_dir, "-j", "@jobs@" }, opts)
-    local out, code = ctx.capture({ "ninja", "-C", ctx.project_dir, "-t", "compdb" },
-                                  { env = ctx.env })
-    if code == 0 and out and out ~= "" then
-        fs.mkdirs(build)
-        fs.write(util.join(build, "compile_commands.json"), out)
-    end
-    collectCompdb(ctx, opts, compdb)
-end
-
-local function runConan(ctx, opts, compdb)
-    local files = ctx.inject.files
-    local custom = (opts.commands or {}).conan or opts.conan_cmd or
-                   (ctx.env or {}).CONAN_CMD or
-                   (opts.commands or {}).canon or opts.canon_cmd or
-                   (ctx.env or {}).CANON_CMD
-    if custom then
-        runCustom(ctx, opts, custom, compdb)
-        return
-    end
-    if gcpkg.have("conan") then
-        -- Conan 2 syntax. Explicit commands.conan / conan_cmd are preferred;
-        -- gcpkg never parses Conan output or rewrites conanfile.py/txt.
-        exec(ctx, { "conan", "install", ".", "--output-folder=@build@" }, opts)
-        collectCompdb(ctx, opts, compdb)
-        return
-    end
-    if gcpkg.have("canon") then
-        exec(ctx, { "canon", "install" }, opts)
-        collectCompdb(ctx, opts, compdb)
-        return
-    end
-    error("inner Conan package manager has no command configured; set " ..
-          "commands.conan / conan_cmd in workspace.yaml (or --cmd), or put a " ..
-          "`conan` executable on PATH. The legacy `canon` alias is still accepted. " ..
-          "gcpkg has already written " .. files.conan .. " and the CONAN_* variables.")
+    return false
 end
 
 function M.systems_for(src, opts)
@@ -243,12 +190,7 @@ function M.systems_for(src, opts)
     if explicit and #explicit > 0 then return explicit end
     local kinds = detect.build_systems(src)
     if #kinds == 0 then return { "none" } end
-    local out = {}
-    for _, kind in ipairs(kinds) do
-        if kind == "make" then kind = "makefile" end
-        out[#out + 1] = kind
-    end
-    return out
+    return kinds
 end
 
 function M.run(ctx, opts)
@@ -260,10 +202,10 @@ function M.run(ctx, opts)
     end
     local list = M.systems_for(ctx.project_dir, opts)
     local commands = opts.commands or {}
-    for _, system in ipairs(list) do
-        if system == "make" then system = "makefile" end
-        log.step("inner system " .. system .. " for " .. (ctx.name or util.basename(ctx.project_dir)))
-        local custom = commands.all or commands[system]
+    for _, rawSystem in ipairs(list) do
+        local system = normalizeSystem(rawSystem)
+        log.step("inner system " .. rawSystem .. " for " .. (ctx.name or util.basename(ctx.project_dir)))
+        local custom = commands.all or commands[rawSystem] or commands[system]
         if custom then
             runCustom(ctx, opts, custom, compdb)
         elseif system == "auto" then
@@ -275,16 +217,10 @@ function M.run(ctx, opts)
                     for _, p in ipairs(result.compdb_files or {}) do compdb[#compdb + 1] = p end
                 end
             end
-        elseif system == "makefile" then
-            runMakefile(ctx, opts, compdb)
-        elseif system == "ninja" then
-            runNinja(ctx, opts, compdb)
-        elseif system == "conan" or system == "canon" then
-            runConan(ctx, opts, compdb)
         elseif system == "none" then
             log.info("  no inner build system declared; injection files are ready")
-        elseif not runPluginSystem(ctx, system, opts, compdb) then
-            error("unsupported inner system: " .. tostring(system))
+        elseif not runPlugin(ctx, system, opts, compdb) then
+            error("unsupported inner system: " .. tostring(rawSystem))
         end
     end
     return { compdb_files = util.uniq(compdb) }

@@ -13,7 +13,7 @@ source:
   strip: 1
   sha256: "544d147bf146f8994a7bf8521ed878c93067ea1c7c6e93ab602389be3117eaaf"
   url: "https://codeload.github.com/videolan/x265/tar.gz/refs/tags/3.4"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   build_testing:

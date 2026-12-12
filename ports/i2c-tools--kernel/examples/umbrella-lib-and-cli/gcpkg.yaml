@@ -1,5 +1,0 @@
-name: i2c-tools-umbrella-lib-and-cli
-version: 0.1.0
-dependencies:
-  - i2c-tools--kernel
-project: "i2c-tools-umbrella"

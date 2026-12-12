@@ -11,7 +11,7 @@ compat_ring: 0
 source:
   url: "https://codeload.github.com/ZLMediaKit/ZLMediaKit/tar.gz/51d62c1a34fa"
   strip: 1
-dependencies: ["openssl", "zlib--madler", "suites/cmake"]
+dependencies: ["openssl", "zlib--madler", "systems/cmake"]
 
 features:
   static:

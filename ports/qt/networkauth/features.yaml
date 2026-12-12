@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/qt/qtnetworkauth/tar.gz/refs/tags/v{v
 source:
   url: "https://codeload.github.com/qt/qtnetworkauth/tar.gz/refs/tags/v6.12.1"
   strip: 1
-dependencies: ["qt/network", "suites/cmake"]
+dependencies: ["qt/network", "systems/cmake"]
 
 options:
   qt_build_tests:

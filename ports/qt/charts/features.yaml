@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/qt/qtcharts/tar.gz/refs/tags/v{versio
 source:
   url: "https://codeload.github.com/qt/qtcharts/tar.gz/refs/tags/v6.12.1"
   strip: 1
-dependencies: ["qt/widgets", "suites/cmake"]
+dependencies: ["qt/widgets", "systems/cmake"]
 
 options:
   qt_build_tests:

@@ -66,7 +66,7 @@ local function make_defines(ctx)
            "gcpkg: simdjson: this port needs the true 64-bit pointer size")
     assert(fact(facts, "data_cmake_present") == "YES",
            "gcpkg: simdjson: source-built simdjson-data CMake tree missing")
-    local py = dep_prefix(ctx, "python")
+    local py = dep_prefix(ctx, "toolchains/python")
     local cx = dep_prefix(ctx, "cxxopts--jarro2783")
     local bm = dep_prefix(ctx, "benchmark--google")
     local source_python = util.join(py, "bin", "python3")
@@ -178,7 +178,7 @@ find_package(benchmark 1.9.1 CONFIG REQUIRED)
         if old_ld ~= "" then ld_parts[#ld_parts + 1] = old_ld end
         ctx.env.LD_LIBRARY_PATH = table.concat(ld_parts, ":")
 
-        local py = dep_prefix(ctx, "python")
+        local py = dep_prefix(ctx, "toolchains/python")
         local path_parts = { util.join(py, "bin"), "/usr/lib/llvm-23/bin" }
         local old_path = tostring((ctx.env or {}).PATH or os.getenv("PATH") or "")
         if old_path ~= "" then path_parts[#path_parts + 1] = old_path end
@@ -439,7 +439,7 @@ printf 'no_homemade_config=1\ndeveloper_mode=ON\noffline=ON\n' >> "$out"
         -- ===== capability probe: artifacts, tools, benchmarks, fuzzers, compdb =====
         local probe = util.join(vdir, "capability-probe.sh")
         local cap_file = util.join(vdir, "capability-probe.txt")
-        local py = dep_prefix(ctx, "python")
+        local py = dep_prefix(ctx, "toolchains/python")
         fs.write(probe, [==[
 set -u
 PREFIX="$1"; BUILD="$2"; SRC="$3"; VDIR="$4"; PY="$5"; EX="$6"; DATA_CMAKE="$7"

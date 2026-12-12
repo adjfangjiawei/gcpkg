@@ -6,8 +6,8 @@
 -- ALL OS install channels (`apt`, `dnf`, `winget`, `brew`, `scoop`, `choco`,
 -- `pacman`, `apk`, `zypper`, `nix`, `macports`, `pkg`, `flatpak`, `snap`, ...)
 -- and ALL foreign ecosystems (`pkgconfig`, `vcpkg`, `conan`, `github`, `system`,
--- ...) are versioned channel ports under `ports/channels/<name>/` declared in
--- `<ports-root>/install-channels.yaml` and loaded dynamically via `gcpkg.channels`.
+-- ...) are versioned channel ports under `core-ports/channels/<name>/` declared in
+-- `<core-ports>/channels/install-channels.yaml` and loaded dynamically via `gcpkg.channels`.
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local channels = require("gcpkg.channels")

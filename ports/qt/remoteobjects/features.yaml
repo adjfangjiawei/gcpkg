@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/qt/qtremoteobjects/tar.gz/refs/tags/v
 source:
   strip: 1
   url: "https://codeload.github.com/qt/qtremoteobjects/tar.gz/refs/tags/v6.12.1"
-dependencies: ["qt/network", "suites/cmake"]
+dependencies: ["qt/network", "systems/cmake"]
 
 options:
   qt_build_tests:

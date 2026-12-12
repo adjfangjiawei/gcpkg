@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/aklomp/base64/tar.gz/refs/tags/v{vers
 source:
   strip: 1
   url: "https://codeload.github.com/aklomp/base64/tar.gz/refs/tags/v0.6.0"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   build_cli:

@@ -1,5 +1,0 @@
-name: eudev-hwdb-and-list
-version: 0.1.0
-dependencies:
-  - eudev--gentoo
-project: "eudev-device-path"

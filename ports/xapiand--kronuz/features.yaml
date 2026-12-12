@@ -11,7 +11,7 @@ compat_ring: 0
 source:
   url: "https://codeload.github.com/Kronuz/Xapiand/tar.gz/refs/tags/v0.40.0"
   strip: 1
-dependencies: ["zlib--madler", "lz4", "zstd--facebook", "openssl", "suites/cmake"]
+dependencies: ["zlib--madler", "lz4", "zstd--facebook", "openssl", "systems/cmake"]
 
 features:
   static:

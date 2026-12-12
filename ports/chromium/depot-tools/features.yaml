@@ -11,7 +11,7 @@ url_template: "https://chromium.googlesource.com/chromium/tools/depot_tools/+arc
 source:
   url: "https://chromium.googlesource.com/chromium/tools/depot_tools/+archive/refs/heads/main.tar.gz"
   strip: 0
-dependencies: ["suites/gn"]
+dependencies: ["systems/gn"]
 
 options:
   auto_update:
@@ -23,7 +23,7 @@ features:
   python:
     default: false
     description: "Also require self-contained gcpkg python port"
-    requires: ["python"]
+    requires: ["toolchains/python"]
   default:
     default: true
     description: "Install Chromium depot_tools + gn + ninja"

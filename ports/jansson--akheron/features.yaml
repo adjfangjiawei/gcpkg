@@ -30,7 +30,7 @@ versions:
     source:
       url: "https://codeload.github.com/akheron/jansson/tar.gz/refs/tags/v2.12"
       sha256: "76260d30e9bbd0ef392798525e8cd7fe59a6450c54ca6135672e3cd6a1642941"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   jansson_build_docs:

@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/AmokHuginnsson/replxx/tar.gz/refs/tag
 source:
   strip: 1
   url: "https://codeload.github.com/AmokHuginnsson/replxx/tar.gz/refs/tags/release-0.0.4"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   replxx_build_examples:

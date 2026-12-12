@@ -1,5 +1,0 @@
-name: libcap-cap_proc_inspect
-version: 0.1.0
-dependencies:
-  - libcap--kernel
-project: "libcap-proc"

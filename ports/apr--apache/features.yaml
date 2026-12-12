@@ -13,7 +13,7 @@ source:
   sha256: "3375fa365d67bcf945e52b52cba07abea57ef530f40b281ffbe977a9251361db"
   url: "https://archive.apache.org/dist/apr/apr-1.7.5.tar.gz"
   strip: 1
-dependencies: ["suites/autotools"]
+dependencies: ["systems/autotools"]
 
 options:
   dso:
@@ -54,7 +54,7 @@ features:
   uuid:
     default: true
     description: "OS UUID support from the source-built util-linux libuuid (never host libuuid)"
-    requires: ["util-linux"]
+    requires: ["system-lib/util-linux"]
     args: []
   no-uuid:
     default: false

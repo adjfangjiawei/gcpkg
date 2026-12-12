@@ -1,0 +1,5 @@
+name: libdaemon-ident_and_signal
+version: 0.1.0
+dependencies:
+  - system-lib/libdaemon--0pointer
+project: "libdaemon-ident"

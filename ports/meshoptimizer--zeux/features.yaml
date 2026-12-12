@@ -13,7 +13,7 @@ source:
   sha256: "e296cf0685b6421f84bd8a44d0a3cca82a219500f11c793dfbb6087ec86bb1a3"
   url: "https://codeload.github.com/zeux/meshoptimizer/tar.gz/refs/tags/v0.22"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   build_testing:

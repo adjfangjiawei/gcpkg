@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/LLNL/zfp/tar.gz/refs/tags/{version}"
 source:
   url: "https://codeload.github.com/LLNL/zfp/tar.gz/refs/tags/1.0.1"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   zfp_with_openmp:

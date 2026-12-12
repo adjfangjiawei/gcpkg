@@ -54,16 +54,16 @@ echo "  catalog + 2 generators regenerate all 28 ports"
 echo "== GN adapter, source tool ports and Crashpad =="
 grep -F 'setmetatable(M' "$ROOT/lua/gcpkg/recipe.lua" > /dev/null
 grep -F 'ctx.build_rule(kind)' "$ROOT/lua/gcpkg/recipe.lua" > /dev/null
-grep -F 'gn--timniederhausen/build-rules' "$ROOT/ports/build-systems.yaml" > /dev/null
-[ -f "$ROOT/ports/gn--timniederhausen/build-rules/rules.lua" ]
-grep -F -- '--export-compile-commands' "$ROOT/ports/gn--timniederhausen/build-rules/rules.lua" > /dev/null
-grep -F 'compdb_files' "$ROOT/ports/gn--timniederhausen/build-rules/rules.lua" > /dev/null
+grep -F 'systems/gn' "$ROOT/core-ports/systems/build-systems.yaml" > /dev/null
+[ -f "$ROOT/core-ports/systems/gn/rules.lua" ]
+grep -F -- '--export-compile-commands' "$ROOT/core-ports/systems/gn/rules.lua" > /dev/null
+grep -F 'compdb_files' "$ROOT/core-ports/systems/gn/rules.lua" > /dev/null
 grep -F 'recipe.gn' "$PORTS/crashpad--chromium/build.lua" > /dev/null
-grep -F 'dependencies = { "ninja--ninja-build" }' "$PORTS/gn--timniederhausen/build.lua" > /dev/null
+grep -F 'dependencies = { "ninja--ninja-build" }' "$ROOT/core-ports/gn--timniederhausen/build.lua" > /dev/null
 grep -F 'dependencies = { "gn--timniederhausen" }' "$PORTS/crashpad--chromium/build.lua" > /dev/null
 grep -F 'clang_path' "$PORTS/crashpad--chromium/build.lua" > /dev/null
-grep -F 'recipe.cmake' "$PORTS/ninja--ninja-build/build.lua" > /dev/null
-grep -F 'binaries = { "@PREFIX@/bin" }' "$PORTS/ninja--ninja-build/build.lua" > /dev/null
+grep -F 'recipe.cmake' "$ROOT/core-ports/ninja--ninja-build/build.lua" > /dev/null
+grep -F 'binaries = { "@PREFIX@/bin" }' "$ROOT/core-ports/ninja--ninja-build/build.lua" > /dev/null
 grep -F 'net.download' "$PORTS/crashpad--chromium/build.lua" > /dev/null
 grep -F 'net.download' "$PORTS/taglib/build.lua" > /dev/null
 [ "$(grep -cE 'sha256 = "[0-9a-f]{64}"' "$PORTS/crashpad--chromium/build.lua")" -eq 3 ] ||

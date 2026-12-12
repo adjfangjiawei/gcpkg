@@ -1,5 +1,0 @@
-name: rpcsvc-proto-proto_header
-version: 0.1.0
-dependencies:
-  - rpcsvc-proto--thkukuk
-schema: 1

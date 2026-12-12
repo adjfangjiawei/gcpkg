@@ -11,7 +11,7 @@ url_template: "https://codeload.github.com/ClementTsang/bottom/tar.gz/refs/tags/
 source:
   strip: 1
   url: "https://codeload.github.com/ClementTsang/bottom/tar.gz/refs/tags/0.15.0"
-dependencies: ["rust--rust-lang[standalone]", "rust--rust-lang/build-rules"]
+dependencies: ["toolchains/rust--rust-lang[standalone]", "systems/cargo"]
 
 options:
   locked:

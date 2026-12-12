@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/pybind/pybind11/tar.gz/refs/tags/v{ve
 source:
   strip: 1
   url: "https://codeload.github.com/pybind/pybind11/tar.gz/refs/tags/v3.1.0"
-dependencies: ["python"]
+dependencies: ["toolchains/python"]
 channels:
   apt: "pybind11-dev"
   dnf: "pybind11-devel"
@@ -60,7 +60,7 @@ features:
   cmake:
     default: true
     description: "Build from source via CMake + Ninja (default)"
-    requires: ["suites/cmake"]
+    requires: ["systems/cmake"]
     conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
   system:
     default: false

@@ -1,0 +1,5 @@
+name: eudev-enumerate-subsystems
+version: 0.1.0
+dependencies:
+  - system-lib/eudev--gentoo
+project: "eudev-enumerate"

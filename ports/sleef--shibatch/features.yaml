@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/shibatch/sleef/tar.gz/refs/tags/{vers
 source:
   url: "https://codeload.github.com/shibatch/sleef/tar.gz/refs/tags/3.9.0"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   sleef_build_tests:

@@ -1,0 +1,5 @@
+name: libaudit-name_and_auparse
+version: 0.1.0
+dependencies:
+  - system-lib/libaudit--linux-audit
+project: "libaudit-parse"

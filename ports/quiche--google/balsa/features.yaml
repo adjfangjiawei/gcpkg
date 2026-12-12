@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/google/quiche/tar.gz/refs/heads/{vers
 source:
   url: "https://codeload.github.com/google/quiche/tar.gz/refs/heads/main"
   strip: 1
-dependencies: ["chromium/build-rules", "cmake--kitware[binary]", "ninja--ninja-build", "quiche--google/common"]
+dependencies: ["chromium/build-rules", "toolchains/cmake--kitware[binary]", "toolchains/ninja--ninja-build", "quiche--google/common"]
 
 options:
   is_debug:

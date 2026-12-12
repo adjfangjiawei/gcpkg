@@ -1,0 +1,89 @@
+schema: 1
+port: toolchains/llvm-project
+version: "23.1.7"
+version_range: "18.0.0..23.99.99"
+license: "Apache-2.0 WITH LLVM-exception"
+homepage: "https://llvm.org"
+description: "LLVM Project monorepo umbrella mirroring upstream directory tree (binary host toolchain or atomic source subprojects)"
+abi_surface: tool
+compat_ring: 0
+scope: "system"
+relocation_policy: "reinstall"
+dependencies: []
+
+options:
+  sdk_home:
+    type: "string"
+    default: ""
+    description: "Override LLVM/Clang host binary toolchain directory (overrides GCPKG_LLVM_HOME)"
+
+features:
+  binary:
+    default: true
+    description: "Use host/prebuilt LLVM/Clang binary toolchain (apt.llvm.org / GCPKG_LLVM_HOME)"
+    conflicts: ["source"]
+  source:
+    default: false
+    description: "Compose source-built atomic llvm-project subprojects"
+    conflicts: ["binary"]
+    requires: ["toolchains/llvm-project/llvm"]
+  llvm:
+    default: false
+    description: "Include atomic llvm-project/llvm core libraries and tools"
+    requires: ["toolchains/llvm-project/llvm"]
+  clang:
+    default: false
+    description: "Include atomic llvm-project/clang frontend libraries and compiler"
+    requires: ["toolchains/llvm-project/clang"]
+  clang_tools_extra:
+    default: false
+    description: "Include atomic llvm-project/clang-tools-extra (clangd, clang-tidy, ...)"
+    requires: ["toolchains/llvm-project/clang-tools-extra"]
+  lld:
+    default: false
+    description: "Include atomic llvm-project/lld linker (ELF, COFF, MachO, Wasm)"
+    requires: ["toolchains/llvm-project/lld"]
+  flang:
+    default: false
+    description: "Include atomic llvm-project/flang Fortran compiler & runtime"
+    requires: ["toolchains/llvm-project/flang"]
+  mlir:
+    default: false
+    description: "Include atomic llvm-project/mlir compiler infrastructure"
+    requires: ["toolchains/llvm-project/mlir"]
+  lldb:
+    default: false
+    description: "Include atomic llvm-project/lldb debugger"
+    requires: ["toolchains/llvm-project/lldb"]
+  polly:
+    default: false
+    description: "Include llvm-project/polly polyhedral optimizer"
+    requires: ["toolchains/llvm-project/polly"]
+  bolt:
+    default: false
+    description: "Include llvm-project/bolt post-link binary optimizer"
+    requires: ["toolchains/llvm-project/bolt"]
+  libunwind:
+    default: false
+    description: "Include llvm-project/libunwind unwinder runtime"
+    requires: ["toolchains/llvm-project/libunwind"]
+  libcxxabi:
+    default: false
+    description: "Include llvm-project/libcxxabi C++ ABI runtime"
+    requires: ["toolchains/llvm-project/libcxxabi"]
+  libcxx:
+    default: false
+    description: "Include llvm-project/libcxx C++ standard library"
+    requires: ["toolchains/llvm-project/libcxx"]
+  compiler_rt:
+    default: false
+    description: "Include atomic llvm-project/compiler-rt (builtins, asan, tsan, ubsan, msan, profile, xray)"
+    requires: ["toolchains/llvm-project/compiler-rt"]
+  openmp:
+    default: false
+    description: "Include llvm-project/openmp runtime"
+    requires: ["toolchains/llvm-project/openmp"]
+  libc:
+    default: false
+    description: "Include llvm-project/libc C library"
+    requires: ["toolchains/llvm-project/libc"]

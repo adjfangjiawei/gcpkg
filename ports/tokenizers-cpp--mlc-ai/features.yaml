@@ -9,7 +9,7 @@ abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
 url_template: "https://github.com/mlc-ai/tokenizers-cpp.git"
-dependencies: ["rust--rust-lang"]
+dependencies: ["toolchains/rust--rust-lang"]
 
 options:
   sentencepiece:

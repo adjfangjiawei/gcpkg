@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/machinezone/IXWebSocket/tar.gz/refs/t
 source:
   url: "https://codeload.github.com/machinezone/IXWebSocket/tar.gz/refs/tags/v13.0.0"
   strip: 1
-dependencies: ["zlib--madler", "suites/cmake"]
+dependencies: ["zlib--madler", "systems/cmake"]
 
 options:
   use_tls:

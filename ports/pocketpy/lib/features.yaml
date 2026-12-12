@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/pocketpy/pocketpy/tar.gz/refs/tags/v{
 source:
   url: "https://codeload.github.com/pocketpy/pocketpy/tar.gz/refs/tags/v2.2.1"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   pk_build_shared_lib:

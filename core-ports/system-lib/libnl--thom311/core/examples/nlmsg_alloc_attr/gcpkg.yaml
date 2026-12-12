@@ -1,0 +1,5 @@
+name: libnl-core-nlmsg_alloc_attr
+version: 0.1.0
+dependencies:
+  - system-lib/libnl--thom311/core
+project: "libnl-core-msg"

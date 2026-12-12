@@ -12,7 +12,7 @@ url_template: "https://downloads.sourceforge.net/project/arma/armadillo-{version
 source:
   strip: 1
   url: "https://downloads.sourceforge.net/project/arma/armadillo-14.2.3.tar.xz"
-dependencies: ["openblas--openmathlib", "suites/cmake"]
+dependencies: ["openblas--openmathlib", "systems/cmake"]
 
 options:
   build_smoke_test:

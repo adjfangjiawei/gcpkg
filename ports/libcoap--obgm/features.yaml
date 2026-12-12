@@ -13,7 +13,7 @@ source:
   url: "https://codeload.github.com/obgm/libcoap/tar.gz/refs/tags/v4.3.5"
   sha256: "a417ed26ec6c95c041b42353b5b6fad1602e2bf42a6e26c09863450e227b7b5f"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   build_testing:

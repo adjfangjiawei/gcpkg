@@ -1,0 +1,69 @@
+schema: 1
+port: texlive--tug/luatex
+version: "20250308"
+version_range: "20230313..20279999"
+license: "GPL-2.0-or-later"
+homepage: "https://www.luatex.org/"
+description: "TeX Live atomic LuaTeX / LuaHBTeX programmable engine linking store-managed kpathsea, gmp, mpfr, cairo, pixman, zlib, libpng"
+abi_surface: tool
+compat_ring: 0
+source:
+  url: "https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/texlive-20250308-source.tar.xz"
+  strip: 1
+  extract_paths:
+    - "*/configure"
+    - "*/configure.ac"
+    - "*/Makefile.in"
+    - "*/build-aux/*"
+    - "*/m4/*"
+    - "*/texk/web2c/*"
+    - "*/libs/lua53/*"
+    - "*/libs/luajit/*"
+    - "*/libs/pplib/*"
+dependencies:
+  - "texlive--tug/kpathsea"
+  - "gmp--gmplib"
+  - "mpfr--gnu"
+  - "cairo--freedesktop"
+  - "pixman--freedesktop"
+  - "harfbuzz"
+  - "libpng--pnggroup"
+  - "zlib--madler"
+
+channels:
+  apt: "texlive-luatex"
+  dnf: "texlive-luatex"
+  pacman: "texlive-luatex"
+  brew: "texlive"
+
+features:
+  autotools:
+    default: true
+    description: "Build atomic LuaTeX + LuaHBTeX engine via GNU Autotools (--disable-all-pkgs --enable-luatex --enable-luahbtex)"
+    requires: ["systems/autotools"]
+    conflicts: ["system", "apt", "dnf", "pacman", "brew"]
+  system:
+    default: false
+    description: "Install LuaTeX via auto-detected OS channel (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["autotools", "apt", "dnf", "pacman", "brew"]
+  apt:
+    default: false
+    description: "Install texlive-luatex via channels/apt (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["autotools", "system", "dnf", "pacman", "brew"]
+  dnf:
+    default: false
+    description: "Install texlive-luatex via channels/dnf (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["autotools", "system", "apt", "pacman", "brew"]
+  pacman:
+    default: false
+    description: "Install texlive-luatex via channels/pacman (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["autotools", "system", "apt", "dnf", "brew"]
+  brew:
+    default: false
+    description: "Install Homebrew texlive via channels/brew (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["autotools", "system", "apt", "dnf", "pacman"]

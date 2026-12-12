@@ -12,7 +12,7 @@ url_template: "https://downloads.xiph.org/releases/speex/speex-{version}.tar.gz"
 source:
   url: "https://downloads.xiph.org/releases/speex/speex-1.2.1.tar.gz"
   strip: 1
-dependencies: ["suites/autotools"]
+dependencies: ["systems/autotools"]
 
 options:
   binaries:

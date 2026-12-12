@@ -11,7 +11,7 @@ url_template: "https://codeload.github.com/golang/tools/tar.gz/refs/tags/gopls/v
 source:
   url: "https://codeload.github.com/golang/tools/tar.gz/refs/tags/gopls/v0.25.0"
   strip: 1
-dependencies: ["golang"]
+dependencies: ["toolchains/golang"]
 
 options:
   strip_symbols:

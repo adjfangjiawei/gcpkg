@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/libsdl-org/SDL_ttf/tar.gz/refs/tags/r
 source:
   strip: 1
   url: "https://codeload.github.com/libsdl-org/SDL_ttf/tar.gz/refs/tags/release-3.2.2"
-dependencies: ["sdl3--libsdl-org", "freetype", "harfbuzz", "suites/cmake"]
+dependencies: ["sdl3--libsdl-org", "freetype", "harfbuzz", "systems/cmake"]
 
 options:
   build_testing:

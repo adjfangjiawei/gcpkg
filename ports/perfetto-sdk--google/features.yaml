@@ -13,7 +13,7 @@ source:
   strip: 1
   url: "https://codeload.github.com/google/perfetto/tar.gz/refs/tags/v59.2"
   extract_paths: ["*/sdk/*"]
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 features:
   static:

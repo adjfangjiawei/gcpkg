@@ -11,7 +11,7 @@ compat_ring: 0
 source:
   url: "https://codeload.github.com/oneapi-src/oneDAL/tar.gz/refs/tags/2026.3.0"
   strip: 1
-dependencies: ["onetbb--oneapi-src", "suites/cmake"]
+dependencies: ["onetbb--oneapi-src", "systems/cmake"]
 
 features:
   static:

@@ -162,7 +162,7 @@ features:
   cmake-package:
     default: true
     description: "Verify an external CMake consumer using CMake's own FindOpenSSL module (no homemade CONFIG)"
-    requires: ["suites/cmake"]
+    requires: ["systems/cmake"]
     args: []
   no-cmake-package:
     default: false

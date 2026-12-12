@@ -29,26 +29,22 @@ C++ 本体刻意保持最小体积，仅负责：
 - 进程执行、环境变量传递与文件系统原语；
 - **最小自举三件套（`Source/Core/BuiltinIO.cpp`）**：`libarchive` 进程内解压（`.tar.*`/`.zip`）、`libcurl` 进程内下载、OpenSSL `EVP_sha256` 校验，用于 Store 尚未安装对应工具 port 时的首次零宿主机工具自举。
 
-## 微内核与构建系统插件化（`lua/gcpkg/build/` + `ports/build-systems.yaml`）
+## 微内核与 `core-ports/` 插件层（`core-ports/{channels,systems,triplets,suites}/`）
 
-- **轻量微内核（`lua/gcpkg/build/`）**：核心引擎刻意仅保留**极少量用于自举的基础构建原语**（`cc.lua`、`make.lua`、`autotools.lua`、`external.lua` 与分发器 `auto.lua`），确保零外部重工具即可自举底层工具链。
-- **构建系统规则作为一等工具 port**：所有中高级构建系统适配器均作为版本化规则端口维护在对应工具端口子树内，并通过 `ports/build-systems.yaml` 注册、由 `lua/gcpkg/build_rules.lua` 按需安装与加载：
-  - `ports/cmake--kitware/build-rules/`（CMake）
-  - `ports/meson--mesonbuild/build-rules/`（Meson）
-  - `ports/gn--timniederhausen/build-rules/`（GN + Ninja）
-  - `ports/python/build-rules/`（Python/PEP-517）
-  - `ports/rust--rust-lang/build-rules/`（Cargo）
-  - `ports/golang/build-rules/`（Go）
-  - `ports/zig--ziglang/build-rules/`（Zig）
-  - `ports/nodejs/build-rules/`（npm）
-- **面向未来的零内核改动扩展**：新增任意构建系统（如 Bazel、SCons、XMake、Premake、Gradle、SwiftPM、ESP-IDF 等）只需在注册表或项目 `gcpkg-ports/` 下提供对应的 `build-rules` 端口并登记至 `build-systems.yaml`，无需修改一行 `lua/gcpkg/` 核心代码。
+- **纯净微内核（`lua/gcpkg/` + `Source/Core/`）**：核心引擎不包含任何写死的构建系统、安装渠道或目标平台实现；`lua/gcpkg/build/{cc,make,autotools,external}.lua` 仅为向 `core-ports/systems/*` 转发的薄代理。
+- **独立平级 `core-ports/` 端口根（与 `ports/` 统一命名空间、互相引用）**：
+  - `core-ports/systems/`（+ `build-systems.yaml`）：全部 17 套版本化构建系统插件，包括冷启动自举根（`systems/cc`、`systems/make`、`systems/autotools`、`systems/external`，默认走 `system` 模式）与高层构建系统（`systems/cmake`、`systems/meson`、`systems/gn`、`systems/cargo`、`systems/zig`、`systems/go`、`systems/npm`、`systems/python`、`systems/cabal`、`systems/dune`、`systems/dub`、`systems/fpm`、`systems/asdf`）。
+  - `core-ports/channels/`（+ `install-channels.yaml`）：全部 19 套 OS 与外生态安装渠道插件（`apt`、`dnf`、`winget`、`brew`、`system`、`pkgconfig`、`vcpkg`、`conan`、`github` 等）。
+  - `core-ports/triplets/`（+ `probes.yaml`）：全部目标平台/ABI Triplet 插件（`native`、`x64-linux-clang`、`x64-linux-musl-clang`、`arm64-linux-clang` 等）。
+  - `core-ports/suites/`：组合元包（`suites/cmake`、`suites/meson`、`suites/gn`、`suites/autotools` 等），自由引用 `ports/` 与 `core-ports/` 内的工具与规则端口。
+- **面向未来的零内核改动扩展**：新增任意构建系统、安装渠道或目标 Triplet 只需在 `core-ports/` 或项目 `gcpkg-ports/` 下添加对应端口，无需修改一行 `lua/gcpkg/` 核心代码。
 
 ## Port、原子化与伞包
 
 - `ports/<name>/build.lua` 描述构建逻辑：优先使用 `gcpkg.recipe` 声明式 recipe 或独立精简的原子 `CMakeLists.txt` / `gcpkg.build.cc`，通过 `require("gcpkg.atomic")` 复用版本号/SOVERSION 自动探测、版本范围分派（`version_dispatch`）、动态源码发现与依赖参数聚合。
 - **端口目录组织（库名优先 `<pkg>--<owner>` + 任意深度树 + 内层辅助规则端口）**：
   - **三层正交分隔符**：词内连接使用单 `-`（`whisper-cpp`、`redpanda-data`）；库名与仓库持有者使用双 `--`（`sokol--floooh`、`redpanda--redpanda-data`、`zlib--madler`，官方同名生态如 `chromium`、`llvm-project`、`ffmpeg` 省略冗余后缀）；树形嵌套层级使用 `/`（`sokol--floooh/gfx`、`chromium/base/numerics`、`chromium/blink/css`、`llvm-project/clang/sema`）。目录路径即为规范 Port ID，按库名首字母自然浏览，同名 fork（如 `zlib--madler` / `zlib--cloudflare`）物理上相邻零冲突。
-  - **任意深度嵌套树与多层次内层辅助端口**：任意包含 `build.lua` 的目录即是一个 port（中间节点也可同时作为子树伞包并拥有子节点）。各层级的共享 Lua 构建辅助规则本身作为**一等版本化辅助端口**就近放置于对应子树内层（如生态级 `ports/chromium/build-rules/`、`ports/llvm-project/build-rules/`，以及子系统级 `ports/chromium/blink/idl-rules/`），安装后导出 `<prefix>/share/gcpkg-rules/<rule>.lua`；子包通过标准 `dependencies` + `ctx.load_rule("<rules-port>", "<rule>")` 加载，自动参与依赖图、锁定与缓存哈希。
+  - **任意深度嵌套树与多层次内层辅助端口**：任意包含 `build.lua` 的目录即是一个 port（中间节点也可同时作为子树伞包并拥有子节点）。各层级的共享 Lua 构建辅助规则本身作为**一等版本化辅助端口**就近放置于对应子树内层（如生态级 `ports/chromium/build-rules/`、`core-ports/llvm-project/build-rules/`，以及子系统级 `ports/chromium/blink/idl-rules/`），安装后导出 `<prefix>/share/gcpkg-rules/<rule>.lua`；子包通过标准 `dependencies` + `ctx.load_rule("<rules-port>", "<rule>")` 加载，自动参与依赖图、锁定与缓存哈希。
   - **显式别名表（`ports/aliases.yaml`）**：仅对显式声明的经典短名（如 `zlib: zlib--madler`、`sokol: sokol--floooh`）做确定性映射，**绝不隐式猜测叶子名**；`ports/` 内部依赖、示例、`gcpkg.lock` 与 `manifest` 一律记录规范全路径 ID，Store 扁平键将 `/` 映射为 `__`（如 `sokol--floooh__gfx-1.0.0`）。
   - **`lua/gcpkg/` 引擎本体严格保持 100% 与具体 port 无关**，不存放任何特定库或生态的定制逻辑，也不存在扁平公共脚本杂物目录。
 - `ports/<name>/features.yaml` 是全部静态元数据的唯一真源（`port`、`version`、`version_range`、`license`、`homepage`、`description`、`abi_surface`、`stdlib_support`、`compat_ring`、`source`、`dependencies`、`channels`、`options`、`features`、`versions`）；`build.lua` 只描述构建过程。
@@ -105,7 +101,7 @@ C++ 本体刻意保持最小体积，仅负责：
 | `lua/gcpkg/inject.lua` | 跨构建系统依赖注入文件生成 |
 | `lua/gcpkg/recipe.lua` | 声明式 recipe（`cmake`/`meson`/`autotools`/`make`/`gn`/`header`/`python`/`cargo`/`go`/`zig`/`npm`/`meta`） |
 | `lua/gcpkg/build_rules.lua` | 微内核构建系统插件加载器（解析 `build-systems.yaml`，按需从工具 port 加载规则） |
-| `lua/gcpkg/build/*.lua` | 最小自举构建原语（仅 `cc`/`make`/`autotools`/`external`/`auto`；其余均在 `ports/*/build-rules/`） |
+| `lua/gcpkg/build/*.lua` | 薄分发代理（转发至 `core-ports/systems/{cc,make,autotools,external}/` 与自动分发 `auto`） |
 | `lua/gcpkg/exec.lua` | 子进程执行、工具路径日志记录与凭据脱敏 |
 | `lua/gcpkg/proxy.lua` | 代理作用域解析、可达性探查与凭据脱敏 |
 | `lua/gcpkg/net.lua` | 下载、解压、Git clone、SHA-256 与缓存标记 |

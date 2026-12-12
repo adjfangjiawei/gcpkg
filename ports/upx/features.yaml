@@ -12,7 +12,7 @@ url_template: "https://github.com/upx/upx/releases/download/v{version}/upx-{vers
 source:
   url: "https://github.com/upx/upx/releases/download/v5.0.0/upx-5.0.0-src.tar.xz"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   upx_config_disable_werror:

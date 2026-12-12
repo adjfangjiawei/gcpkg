@@ -11,7 +11,7 @@ compat_ring: 0
 source:
   url: "https://codeload.github.com/tesseract-ocr/tesseract/tar.gz/refs/tags/5.5.5"
   strip: 1
-dependencies: ["leptonica--danbloomberg", "libarchive", "curl", "suites/cmake"]
+dependencies: ["leptonica--danbloomberg", "libarchive", "curl", "systems/cmake"]
 
 features:
   static:

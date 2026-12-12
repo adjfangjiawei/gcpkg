@@ -11,7 +11,7 @@ url_template: "https://codeload.github.com/pallets/flask/tar.gz/refs/tags/{versi
 source:
   url: "https://codeload.github.com/pallets/flask/tar.gz/refs/tags/3.1.3"
   strip: 1
-dependencies: ["py-werkzeug--pallets", "py-jinja2--pallets", "py-itsdangerous--pallets", "py-click--pallets", "py-blinker--pallets-eco", "python", "python/build-rules"]
+dependencies: ["py-werkzeug--pallets", "py-jinja2--pallets", "py-itsdangerous--pallets", "py-click--pallets", "py-blinker--pallets-eco", "toolchains/python", "systems/python"]
 
 options:
   compile_bytecode:

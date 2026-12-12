@@ -11,7 +11,7 @@ url_template: "https://codeload.github.com/fastapi/typer/tar.gz/refs/tags/{versi
 source:
   url: "https://codeload.github.com/fastapi/typer/tar.gz/refs/tags/0.29.3"
   strip: 1
-dependencies: ["py-click--pallets", "python", "python/build-rules"]
+dependencies: ["py-click--pallets", "toolchains/python", "systems/python"]
 
 options:
   compile_bytecode:

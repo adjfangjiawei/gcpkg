@@ -11,7 +11,7 @@ compat_ring: 0
 source:
   strip: 1
   url: "https://codeload.github.com/Singular/Singular/tar.gz/refs/tags/Release-4-4-1p5"
-dependencies: ["gmp--gmplib", "mpfr--gnu", "flint--flintlib", "ntl--libntl", "suites/autotools"]
+dependencies: ["gmp--gmplib", "mpfr--gnu", "flint--flintlib", "ntl--libntl", "systems/autotools"]
 
 features:
   static:

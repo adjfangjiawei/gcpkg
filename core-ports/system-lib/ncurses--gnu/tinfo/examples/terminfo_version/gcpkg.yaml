@@ -1,0 +1,5 @@
+name: ncurses-tinfo-terminfo_version
+version: 0.1.0
+dependencies:
+  - system-lib/ncurses--gnu/tinfo
+project: "ncurses-tinfo-ver"

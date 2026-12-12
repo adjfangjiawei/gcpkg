@@ -1,5 +1,0 @@
-name: libmnl-nlmsg_build_parse
-version: 0.1.0
-dependencies:
-  - libmnl--netfilter
-project: "libmnl-nlmsg"

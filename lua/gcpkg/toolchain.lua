@@ -946,8 +946,17 @@ function M.env(base, opts)
         e.GCPKG_TARGET_TRIPLET = target
         local prefix = M.cross_prefix()
         if prefix then e.GCPKG_CROSS_PREFIX = prefix end
-        e.GCPKG_CMAKE_CROSS_FILE = M.cmake_toolchain_path()
-        e.GCPKG_MESON_CROSS_FILE = M.meson_cross_path()
+        -- Let any registered build-system plugin contribute cross env keys
+        -- (e.g. GCPKG_CMAKE_CROSS_FILE, GCPKG_MESON_CROSS_FILE) without hardcoding here.
+        local okBR, buildRules = pcall(require, "gcpkg.build_rules")
+        if okBR and buildRules then
+            for _, entry in ipairs(buildRules.ordered_plugins()) do
+                local okP, mod = pcall(buildRules.load, entry.name, { direct = true })
+                if okP and type(mod) == "table" and type(mod.toolchain_env) == "function" then
+                    pcall(mod.toolchain_env, e)
+                end
+            end
+        end
         local sysroot = M.sysroot()
         if sysroot then
             e.GCPKG_SYSROOT = sysroot
@@ -965,206 +974,21 @@ function M.env(base, opts)
     return e
 end
 
-local function cmakeQuote(s)
-    return tostring(s or ""):gsub("\\", "\\\\"):gsub('"', '\\"')
+function M.state_dir()
+    return state_dir()
 end
 
-local function mesonQuote(s)
-    return "'" .. tostring(s or ""):gsub("\\", "\\\\"):gsub("'", "\\'") .. "'"
-end
-
-local function safeStem(triple)
+function M.safe_stem(triple)
     return (tostring(triple):gsub("[^%w%.%-]", "_"))
 end
 
-function M.cmake_toolchain_path()
-    if not M.is_cross() then return nil end
-    return util.join(state_dir(), "toolchain-" .. safeStem(M.target()) .. ".cmake")
+function M.path_has_program(name)
+    return path_has_program(name)
 end
 
-function M.meson_cross_path()
-    if not M.is_cross() then return nil end
-    return util.join(state_dir(), "meson-" .. safeStem(M.target()) .. ".ini")
-end
-
-function M.cmake_lines(opts)
-    if not M.is_cross() then return {} end
-    opts = opts or {}
-    local info = M.parse_target(M.target())
-    local cc = M.compiler_for_files("cc")
-    local cxx = M.compiler_for_files("cxx")
-    local flagText = table.concat(M.flags(), " ")
-    -- Inside a gcpkg build, CC/CXX are gcpkg-intercept symlinks and
-    -- GCPKG_*_REAL points at the selected clang. Prefer that pair so CMake's
-    -- compiler probes still contribute JSONL/compdb entries; outside gcpkg,
-    -- use the resolved clang path directly (never cc/c++/gcc/MSVC).
-    local function compilerLines(var, envName, realEnvName, value)
-        local fixed = "set(" .. var .. " \"" .. cmakeQuote(value) .. "\")"
-        if not opts.compiler_from_env then return { fixed } end
-        return {
-            "if(NOT \"$ENV{" .. envName .. "}\" STREQUAL \"\" AND " ..
-                "NOT \"$ENV{" .. realEnvName .. "}\" STREQUAL \"\")",
-            "  set(" .. var .. " \"$ENV{" .. envName .. "}\")",
-            "else()",
-            "  " .. fixed,
-            "endif()",
-        }
-    end
-    local lines = {
-        "set(GCPKG_TARGET_TRIPLE \"" .. cmakeQuote(info.triple) .. "\")",
-        "set(CMAKE_SYSTEM_NAME \"" .. cmakeQuote(info.cmake_system) .. "\")",
-        "set(CMAKE_SYSTEM_PROCESSOR \"" .. cmakeQuote(info.cpu) .. "\")",
-    }
-    if info.system == "android" then
-        local abis = { aarch64 = "arm64-v8a", arm64 = "arm64-v8a",
-                       x86_64 = "x86_64", x86 = "x86" }
-        local abi = abis[info.arch]
-        if not abi then error("unsupported Android target architecture: " .. info.arch) end
-        local api = info.android_api or 21
-        lines[#lines + 1] = "set(CMAKE_SYSTEM_VERSION \"" .. tostring(api) .. "\")"
-        lines[#lines + 1] = "set(CMAKE_ANDROID_API \"" .. tostring(api) .. "\")"
-        lines[#lines + 1] = "set(CMAKE_ANDROID_ARCH_ABI \"" .. abi .. "\")"
-        lines[#lines + 1] = "set(ANDROID_PLATFORM \"android-" .. tostring(api) .. "\")"
-        lines[#lines + 1] = "set(ANDROID_ABI \"" .. abi .. "\")"
-    end
-    for _, line in ipairs(compilerLines("CMAKE_C_COMPILER", "CC",
-                                        "GCPKG_CC_REAL", cc)) do
-        lines[#lines + 1] = line
-    end
-    for _, line in ipairs(compilerLines("CMAKE_CXX_COMPILER", "CXX",
-                                        "GCPKG_CXX_REAL", cxx)) do
-        lines[#lines + 1] = line
-    end
-    if M.family(cc) == "clang" then
-        lines[#lines + 1] = "set(CMAKE_C_COMPILER_TARGET \"" ..
-                            cmakeQuote(info.triple) .. "\")"
-    end
-    if M.family(cxx) == "clang" then
-        lines[#lines + 1] = "set(CMAKE_CXX_COMPILER_TARGET \"" ..
-                            cmakeQuote(info.triple) .. "\")"
-    end
-    local sysroot = M.sysroot()
-    if sysroot then
-        lines[#lines + 1] = "set(CMAKE_SYSROOT \"" .. cmakeQuote(sysroot) .. "\")"
-        lines[#lines + 1] = "set(CMAKE_FIND_ROOT_PATH \"" .. cmakeQuote(sysroot) .. "\")"
-        lines[#lines + 1] = "set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)"
-        lines[#lines + 1] = "set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)"
-        lines[#lines + 1] = "set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)"
-        lines[#lines + 1] = "set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)"
-    end
-    local cxxAbiFlags = M.cxx_abi_flags()
-    local cxxFlagText = trim(flagText .. (#cxxAbiFlags > 0 and (" " .. table.concat(cxxAbiFlags, " ")) or ""))
-    local ldParts = {}
-    if flagText ~= "" then ldParts[#ldParts + 1] = flagText end
-    for _, lf in ipairs(M.linker_flags()) do ldParts[#ldParts + 1] = lf end
-    for _, lf in ipairs(M.abi_link_flags()) do ldParts[#ldParts + 1] = lf end
-    local linkFlagText = trim(table.concat(ldParts, " "))
-    lines[#lines + 1] = "set(CMAKE_C_FLAGS_INIT \"" .. cmakeQuote(flagText) .. "\")"
-    lines[#lines + 1] = "set(CMAKE_CXX_FLAGS_INIT \"" .. cmakeQuote(cxxFlagText) .. "\")"
-    lines[#lines + 1] = "set(CMAKE_EXE_LINKER_FLAGS_INIT \"" .. cmakeQuote(linkFlagText) .. "\")"
-    lines[#lines + 1] = "set(CMAKE_SHARED_LINKER_FLAGS_INIT \"" .. cmakeQuote(linkFlagText) .. "\")"
-    lines[#lines + 1] = "set(CMAKE_MODULE_LINKER_FLAGS_INIT \"" .. cmakeQuote(linkFlagText) .. "\")"
-    local chainloads = type(opts.chainload) == "table" and opts.chainload or
-                       { opts.chainload }
-    local seen = {}
-    for _, path in ipairs(chainloads) do
-        path = nonempty(path)
-        if path and path ~= opts.path and not seen[path] then
-            seen[path] = true
-            lines[#lines + 1] = "if(EXISTS \"" .. cmakeQuote(path) .. "\")"
-            lines[#lines + 1] = "  include(\"" .. cmakeQuote(path) .. "\")"
-            lines[#lines + 1] = "endif()"
-        end
-    end
-    return lines
-end
-
-function M.cmake_file(path, opts)
-    fs.mkdirs(util.dirname(path))
-    fs.write(path, "# Generated by gcpkg cross toolchain. Do not edit.\n" ..
-             table.concat(M.cmake_lines(opts or {}), "\n") .. "\n")
-    return path
-end
-
-function M.cmake_args(opts)
-    if not M.is_cross() then return {} end
-    opts = opts or {}
-    local path = opts.path or M.cmake_toolchain_path()
-    -- Files written for real builds prefer the interceptor CC/CXX environment;
-    -- callers can opt out with compiler_from_env=false for a standalone file.
-    local fileOpts = util.merge({ compiler_from_env = true }, opts, { path = path })
-    M.cmake_file(path, fileOpts)
-    return { "-DCMAKE_TOOLCHAIN_FILE=" .. path }
-end
-
-function M.meson_lines()
-    if not M.is_cross() then
-        return { "# Generated by gcpkg -- no cross build selected." }
-    end
-    local info = M.parse_target(M.target())
-    local flags = M.flags()
-    local cList, cxxList, linkList = {}, {}, {}
-    for _, flag in ipairs(flags) do
-        cList[#cList + 1] = mesonQuote(flag)
-        cxxList[#cxxList + 1] = mesonQuote(flag)
-        linkList[#linkList + 1] = mesonQuote(flag)
-    end
-    for _, flag in ipairs(M.cxx_abi_flags()) do
-        cxxList[#cxxList + 1] = mesonQuote(flag)
-    end
-    for _, flag in ipairs(M.linker_flags()) do
-        linkList[#linkList + 1] = mesonQuote(flag)
-    end
-    for _, flag in ipairs(M.abi_link_flags()) do
-        linkList[#linkList + 1] = mesonQuote(flag)
-    end
-    local cFlagText = "[" .. table.concat(cList, ", ") .. "]"
-    local cxxFlagText = "[" .. table.concat(cxxList, ", ") .. "]"
-    local linkFlagText = "[" .. table.concat(linkList, ", ") .. "]"
-    local prefix = M.cross_prefix()
-    local pkgcfg = (prefix and prefix ~= "" and path_has_program(prefix .. "pkg-config"))
-                   and (prefix .. "pkg-config") or "pkg-config"
-    local lines = {
-        "[binaries]",
-        "c = " .. mesonQuote(M.compiler_for_files("cc")),
-        "cpp = " .. mesonQuote(M.compiler_for_files("cxx")),
-        "ar = " .. mesonQuote(M.bintool("ar")),
-        "strip = " .. mesonQuote(M.bintool("strip")),
-        "pkgconfig = " .. mesonQuote(pkgcfg),
-        "[built-in options]",
-        "c_args = " .. cFlagText,
-        "cpp_args = " .. cxxFlagText,
-        "c_link_args = " .. linkFlagText,
-        "cpp_link_args = " .. linkFlagText,
-        "[host_machine]",
-        "system = " .. mesonQuote(info.meson_system),
-        "cpu_family = " .. mesonQuote(info.cpu_family),
-        "cpu = " .. mesonQuote(info.cpu),
-        "endian = " .. mesonQuote(info.endian),
-    }
-    return lines
-end
-
-function M.meson_file(path)
-    fs.mkdirs(util.dirname(path))
-    fs.write(path, "# Generated by gcpkg Meson cross file. Do not edit.\n" ..
-             table.concat(M.meson_lines(), "\n") .. "\n")
-    return path
-end
-
-function M.meson_args(opts)
-    if not M.is_cross() then return {} end
-    opts = opts or {}
-    local path = opts.path or M.meson_cross_path()
-    M.meson_file(path)
-    return { "--cross-file=" .. path }
-end
-
-function M.autotools_args()
-    if not M.is_cross() then return {} end
-    return { "--host=" .. M.parse_target(M.target()).autotools_host,
-             "--build=" .. M.host_triple() }
-end
+-- Build-system-specific cross-toolchain adapters (`cmake_*`, `meson_*`,
+-- `autotools_*`, etc.) live purely in `core-ports/systems/<sys>/rules.lua`
+-- and are forwarded dynamically via `__index` below.
 
 function M.validate()
     local sysroot = M.sysroot()
@@ -1274,4 +1098,17 @@ if type(gcpkg) == "table" and type(gcpkg.sys) == "table" then
     end
 end
 
-return M
+return setmetatable(M, {
+    __index = function(_, key)
+        if type(key) ~= "string" then return nil end
+        local sys, fn = key:match("^([a-z0-9]+)_(.+)$")
+        if not sys or not fn then return nil end
+        local okBR, buildRules = pcall(require, "gcpkg.build_rules")
+        if not okBR or not buildRules or not buildRules.spec_for(sys) then return nil end
+        local okP, mod = pcall(buildRules.load, sys, { direct = true })
+        if not okP or type(mod) ~= "table" then return nil end
+        local targetFn = mod["toolchain_" .. fn]
+        if type(targetFn) == "function" then return targetFn end
+        return nil
+    end,
+})

@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/CrowCpp/Crow/tar.gz/refs/tags/v{versi
 source:
   url: "https://codeload.github.com/CrowCpp/Crow/tar.gz/refs/tags/v1.3.5"
   strip: 1
-dependencies: ["asio--chriskohlhoff", "suites/cmake"]
+dependencies: ["asio--chriskohlhoff", "systems/cmake"]
 
 options:
   crow_build_examples:

@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/zyantific/zycore-c/tar.gz/refs/tags/v
 source:
   strip: 1
   url: "https://codeload.github.com/zyantific/zycore-c/tar.gz/refs/tags/v1.5.2"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   zycore_build_tests:

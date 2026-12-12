@@ -48,7 +48,7 @@ features:
     description: "Build via CMake + Ninja (default)"
     args: []
     conflicts: ["cc", "system", "apt", "dnf", "brew", "pacman", "vcpkg"]
-    requires: ["suites/cmake"]
+    requires: ["systems/cmake"]
   cc:
     default: false
     description: "Build directly via parallel gcpkg.build.cc (Clang + LLD, zero CMake configure)"

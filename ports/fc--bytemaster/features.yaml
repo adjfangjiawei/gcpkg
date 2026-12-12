@@ -11,7 +11,7 @@ compat_ring: 0
 source:
   url: "https://codeload.github.com/bytemaster/fc/tar.gz/6ac0085e4046"
   strip: 1
-dependencies: ["boost--boostorg", "openssl", "zlib--madler", "suites/cmake"]
+dependencies: ["boost--boostorg", "openssl", "zlib--madler", "systems/cmake"]
 
 features:
   static:

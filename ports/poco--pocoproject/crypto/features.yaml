@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/pocoproject/poco/tar.gz/refs/tags/poc
 source:
   strip: 1
   url: "https://codeload.github.com/pocoproject/poco/tar.gz/refs/tags/poco-1.14.1-release"
-dependencies: ["openssl", "suites/cmake"]
+dependencies: ["openssl", "systems/cmake"]
 
 options:
   enable_xml:

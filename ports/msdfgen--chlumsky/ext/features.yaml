@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/Chlumsky/msdfgen/tar.gz/refs/tags/v{v
 source:
   url: "https://codeload.github.com/Chlumsky/msdfgen/tar.gz/refs/tags/v1.13.1"
   strip: 1
-dependencies: ["msdfgen--chlumsky/core", "freetype", "libpng--pnggroup", "tinyxml2--leethomason", "suites/cmake"]
+dependencies: ["msdfgen--chlumsky/core", "freetype", "libpng--pnggroup", "tinyxml2--leethomason", "systems/cmake"]
 
 options:
   msdfgen_core_only:

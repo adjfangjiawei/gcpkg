@@ -13,7 +13,7 @@ source:
   sha256: "70da7a693ff7a6a283850ab6d62acf628eea17d386488af8918576d0760aef7b"
   strip: 1
   url: "https://codeload.github.com/p-ranav/indicators/tar.gz/refs/tags/v2.3"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   indicators_build_tests:

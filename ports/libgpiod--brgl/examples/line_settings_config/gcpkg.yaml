@@ -1,5 +1,0 @@
-name: libgpiod-line_settings_config
-version: 0.1.0
-dependencies:
-  - libgpiod--brgl
-project: "libgpiod-config"

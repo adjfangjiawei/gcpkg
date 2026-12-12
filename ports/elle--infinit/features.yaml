@@ -11,7 +11,7 @@ compat_ring: 0
 source:
   url: "https://codeload.github.com/infinit/elle/tar.gz/refs/tags/0.2.0"
   strip: 1
-dependencies: ["boost--boostorg", "openssl", "zlib--madler", "suites/cmake"]
+dependencies: ["boost--boostorg", "openssl", "zlib--madler", "systems/cmake"]
 
 features:
   static:

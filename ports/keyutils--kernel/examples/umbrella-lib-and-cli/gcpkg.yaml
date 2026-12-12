@@ -1,5 +1,0 @@
-name: keyutils-umbrella-lib-and-cli
-version: 0.1.0
-dependencies:
-  - keyutils--kernel
-project: "keyutils-umbrella"

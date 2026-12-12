@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/ArthurSonzogni/FTXUI/tar.gz/refs/tags
 source:
   strip: 1
   url: "https://codeload.github.com/ArthurSonzogni/FTXUI/tar.gz/refs/tags/v7.0.3"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 features:
   static:

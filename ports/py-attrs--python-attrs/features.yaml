@@ -11,7 +11,7 @@ url_template: "https://codeload.github.com/python-attrs/attrs/tar.gz/refs/tags/{
 source:
   url: "https://codeload.github.com/python-attrs/attrs/tar.gz/refs/tags/26.1.0"
   strip: 1
-dependencies: ["python", "python/build-rules"]
+dependencies: ["toolchains/python", "systems/python"]
 
 options:
   compile_bytecode:

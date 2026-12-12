@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/xiph/vorbis/tar.gz/refs/tags/v{versio
 source:
   strip: 1
   url: "https://codeload.github.com/xiph/vorbis/tar.gz/refs/tags/v1.3.7"
-dependencies: ["libogg--xiph", "suites/cmake"]
+dependencies: ["libogg--xiph", "systems/cmake"]
 
 options:
   build_testing:

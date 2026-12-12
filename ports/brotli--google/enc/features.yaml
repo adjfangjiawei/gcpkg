@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/google/brotli/tar.gz/refs/tags/v{vers
 source:
   strip: 1
   url: "https://codeload.github.com/google/brotli/tar.gz/refs/tags/v1.2.1"
-dependencies: ["brotli--google/common", "suites/cmake"]
+dependencies: ["brotli--google/common", "systems/cmake"]
 
 features:
   static:

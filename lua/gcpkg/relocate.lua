@@ -580,6 +580,9 @@ local function bundle_gcpkg_runtime(stageDir, patchelf, opts)
     if opts.with_ports ~= false and share and fs.isdir(util.join(share, "ports")) then
         gcpkg.exec({ "cp", "-af", util.join(share, "ports"), util.join(shareDst, "ports") }, {})
     end
+    if opts.with_ports ~= false and share and fs.isdir(util.join(share, "core-ports")) then
+        gcpkg.exec({ "cp", "-af", util.join(share, "core-ports"), util.join(shareDst, "core-ports") }, {})
+    end
 end
 
 --- Emit REINSTALL_SYSTEM_PORTS.txt and executable reinstall-system-ports.sh

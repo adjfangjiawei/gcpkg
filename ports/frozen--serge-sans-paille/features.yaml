@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/serge-sans-paille/frozen/tar.gz/refs/
 source:
   url: "https://codeload.github.com/serge-sans-paille/frozen/tar.gz/refs/tags/1.2.0"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   frozen_tests:

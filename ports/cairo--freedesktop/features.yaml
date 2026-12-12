@@ -12,7 +12,7 @@ url_template: "https://www.cairographics.org/releases/cairo-{version}.tar.xz"
 source:
   url: "https://www.cairographics.org/releases/cairo-1.18.2.tar.xz"
   strip: 1
-dependencies: ["zlib--madler", "libpng--pnggroup", "freetype", "fontconfig--freedesktop", "pixman--freedesktop", "suites/meson"]
+dependencies: ["zlib--madler", "libpng--pnggroup", "freetype", "fontconfig--freedesktop", "pixman--freedesktop", "systems/meson"]
 
 options:
   default_library:

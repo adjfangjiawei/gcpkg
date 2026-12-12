@@ -11,7 +11,7 @@ url_template: "https://ftp.gnu.org/gnu/gawk/gawk-{version}.tar.xz"
 source:
   url: "https://ftp.gnu.org/gnu/gawk/gawk-5.3.1.tar.xz"
   strip: 1
-dependencies: ["suites/autotools"]
+dependencies: ["systems/autotools"]
 
 features:
   default:

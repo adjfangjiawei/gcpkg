@@ -10,7 +10,7 @@ compat_ring: 0
 source:
   strip: 1
   url: "https://codeload.github.com/malb/m4ri/tar.gz/refs/tags/release-20240729"
-dependencies: ["suites/autotools"]
+dependencies: ["systems/autotools"]
 
 features:
   static:

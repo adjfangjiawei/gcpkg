@@ -11,7 +11,7 @@ compat_ring: 0
 source:
   url: "https://codeload.github.com/milvus-io/milvus-sdk-cpp/tar.gz/refs/tags/v3.0.7"
   strip: 1
-dependencies: ["protobuf--protocolbuffers", "nlohmann-json--nlohmann", "openssl", "zlib--madler", "suites/cmake"]
+dependencies: ["protobuf--protocolbuffers", "nlohmann-json--nlohmann", "openssl", "zlib--madler", "systems/cmake"]
 
 features:
   static:

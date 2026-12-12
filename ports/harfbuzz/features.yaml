@@ -232,7 +232,7 @@ features:
   meson:
     default: true
     description: "Build from source via Meson + Ninja (default)"
-    requires: ["suites/meson"]
+    requires: ["systems/meson"]
     conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
   system:
     default: false

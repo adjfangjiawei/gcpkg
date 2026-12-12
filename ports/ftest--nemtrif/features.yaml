@@ -13,7 +13,7 @@ source:
   url: "https://codeload.github.com/nemtrif/ftest/tar.gz/ae470119f0842b9d65b8bd2e5f0b6115259ffac0"
   strip: 1
   sha256: "c2dcc85b5f3ff151a12093ed20519e12cd748bf974d20e4c4cd2778de69219f3"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   tests:

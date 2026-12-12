@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/P-H-C/phc-winner-argon2/tar.gz/refs/t
 source:
   strip: 1
   url: "https://codeload.github.com/P-H-C/phc-winner-argon2/tar.gz/refs/tags/20190702"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   no_threads:

@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/libsdl-org/SDL_image/tar.gz/refs/tags
 source:
   strip: 1
   url: "https://codeload.github.com/libsdl-org/SDL_image/tar.gz/refs/tags/release-2.8.8"
-dependencies: ["sdl2--libsdl-org", "libpng--pnggroup", "libjpeg-turbo", "libwebp--webmproject", "suites/cmake"]
+dependencies: ["sdl2--libsdl-org", "libpng--pnggroup", "libjpeg-turbo", "libwebp--webmproject", "systems/cmake"]
 
 options:
   sdl2image_samples:

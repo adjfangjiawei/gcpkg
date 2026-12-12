@@ -11,7 +11,7 @@ url_template: "https://downloads.sourceforge.net/project/swig/swig/swig-{version
 source:
   url: "https://downloads.sourceforge.net/project/swig/swig/swig-4.3.0/swig-4.3.0.tar.gz"
   strip: 1
-dependencies: ["pcre2--pcre2project", "suites/autotools"]
+dependencies: ["pcre2--pcre2project", "systems/autotools"]
 
 options:
   pcre:

@@ -11,7 +11,7 @@ url_template: "https://codeload.github.com/commonmark/cmark/tar.gz/refs/tags/{ve
 source:
   url: "https://codeload.github.com/commonmark/cmark/tar.gz/refs/tags/0.31.2"
   strip: 1
-dependencies: ["cmark--commonmark/lib", "suites/cmake"]
+dependencies: ["cmark--commonmark/lib", "systems/cmake"]
 
 features:
   default:

@@ -1,5 +1,0 @@
-name: ninja-cli_check
-version: 0.1.0
-dependencies:
-  - ninja--ninja-build
-project: "ninja-cli-check"

@@ -1,0 +1,94 @@
+schema: 1
+port: texlive--tug
+version: "20250308"
+version_range: "20230313..20279999"
+license: "LPPL-1.3c"
+homepage: "https://tug.org/texlive/"
+description: "Modular TeX Live umbrella composing atomic kpathsea, pdftex, xetex, luatex, dvisvgm, and tlmgr (or multi-channel OS install)"
+abi_surface: tool
+compat_ring: 0
+url_template: "https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/{major}/texlive-{version}-source.tar.xz"
+dependencies: []
+
+channels:
+  apt: "texlive-base"
+  dnf: "texlive"
+  pacman: "texlive-basic"
+  apk: "texlive"
+  brew: "texlive"
+  winget: "TeXLive.TeXLive"
+  choco: "texlive"
+  scoop: "texlive"
+  nix: "nixpkgs#texliveSmall"
+
+features:
+  kpathsea:
+    default: true
+    description: "Include atomic texlive--tug/kpathsea (libkpathsea + kpsewhich)"
+    requires: ["texlive--tug/kpathsea"]
+    conflicts: ["system", "apt", "dnf", "pacman", "brew", "winget", "choco", "scoop"]
+  pdftex:
+    default: true
+    description: "Include atomic texlive--tug/pdftex (pdfTeX / pdfLaTeX engine)"
+    requires: ["texlive--tug/pdftex"]
+    conflicts: ["system", "apt", "dnf", "pacman", "brew", "winget", "choco", "scoop"]
+  xetex:
+    default: true
+    description: "Include atomic texlive--tug/xetex (XeTeX Unicode/OpenType engine)"
+    requires: ["texlive--tug/xetex"]
+    conflicts: ["system", "apt", "dnf", "pacman", "brew", "winget", "choco", "scoop"]
+  luatex:
+    default: true
+    description: "Include atomic texlive--tug/luatex (LuaTeX / LuaHBTeX engine)"
+    requires: ["texlive--tug/luatex"]
+    conflicts: ["system", "apt", "dnf", "pacman", "brew", "winget", "choco", "scoop"]
+  dvisvgm:
+    default: true
+    description: "Include atomic texlive--tug/dvisvgm (DVI/EPS/PDF to SVG converter)"
+    requires: ["texlive--tug/dvisvgm"]
+    conflicts: ["system", "apt", "dnf", "pacman", "brew", "winget", "choco", "scoop"]
+  tlmgr:
+    default: true
+    description: "Include atomic texlive--tug/tlmgr (TeX Live package manager & texmf bootstrap)"
+    requires: ["texlive--tug/tlmgr"]
+    conflicts: ["system", "apt", "dnf", "pacman", "brew", "winget", "choco", "scoop"]
+  system:
+    default: false
+    description: "Install TeX Live via auto-detected OS channel (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["kpathsea", "pdftex", "xetex", "luatex", "dvisvgm", "tlmgr", "apt", "dnf", "pacman", "brew", "winget", "choco", "scoop"]
+  apt:
+    default: false
+    description: "Install Debian/Ubuntu texlive-base via channels/apt (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["kpathsea", "pdftex", "xetex", "luatex", "dvisvgm", "tlmgr", "system", "dnf", "pacman", "brew", "winget", "choco", "scoop"]
+  dnf:
+    default: false
+    description: "Install Fedora/RHEL texlive via channels/dnf (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["kpathsea", "pdftex", "xetex", "luatex", "dvisvgm", "tlmgr", "system", "apt", "pacman", "brew", "winget", "choco", "scoop"]
+  pacman:
+    default: false
+    description: "Install Arch/MSYS2 texlive-basic via channels/pacman (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["kpathsea", "pdftex", "xetex", "luatex", "dvisvgm", "tlmgr", "system", "apt", "dnf", "brew", "winget", "choco", "scoop"]
+  brew:
+    default: false
+    description: "Install Homebrew texlive via channels/brew (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["kpathsea", "pdftex", "xetex", "luatex", "dvisvgm", "tlmgr", "system", "apt", "dnf", "pacman", "winget", "choco", "scoop"]
+  winget:
+    default: false
+    description: "Install Windows TeX Live via channels/winget (scope=system)"
+    requires: ["channels/winget"]
+    conflicts: ["kpathsea", "pdftex", "xetex", "luatex", "dvisvgm", "tlmgr", "system", "apt", "dnf", "pacman", "brew", "choco", "scoop"]
+  choco:
+    default: false
+    description: "Install Windows TeX Live via channels/choco (scope=system)"
+    requires: ["channels/choco"]
+    conflicts: ["kpathsea", "pdftex", "xetex", "luatex", "dvisvgm", "tlmgr", "system", "apt", "dnf", "pacman", "brew", "winget", "scoop"]
+  scoop:
+    default: false
+    description: "Install Windows TeX Live via channels/scoop (scope=system)"
+    requires: ["channels/scoop"]
+    conflicts: ["kpathsea", "pdftex", "xetex", "luatex", "dvisvgm", "tlmgr", "system", "apt", "dnf", "pacman", "brew", "winget", "choco"]

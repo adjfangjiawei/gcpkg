@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/google/cityhash/tar.gz/refs/tags/{ver
 source:
   strip: 1
   url: "https://codeload.github.com/google/cityhash/tar.gz/refs/heads/master"
-dependencies: ["suites/autotools"]
+dependencies: ["systems/autotools"]
 
 options:
   sse42:

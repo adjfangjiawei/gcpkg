@@ -11,7 +11,7 @@ url_template: "https://codeload.github.com/schollz/croc/tar.gz/refs/tags/v{versi
 source:
   strip: 1
   url: "https://codeload.github.com/schollz/croc/tar.gz/refs/tags/v11.7.2"
-dependencies: ["golang"]
+dependencies: ["toolchains/golang"]
 
 options:
   strip_symbols:

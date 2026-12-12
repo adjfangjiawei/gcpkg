@@ -170,69 +170,33 @@ local function detect_cxx_runtimes()
     return maxGlibcxx, hasLibcxx
 end
 
-local function detect_nvidia_gpu()
-    local info = nil
-    local driverVer = nil
-    local procVer = fs.read("/proc/driver/nvidia/version")
-    if procVer then
-        driverVer = procVer:match("Module%s+([%d%.]+)")
+-- Discover vendor hardware/SDK probe plugins (`<root>/<vendor>/probe.lua`)
+-- dynamically so the microkernel contains ZERO vendor-specific GPU/driver logic.
+local function discover_port_probes(roots)
+    local out = {}
+    local seen = {}
+    local okP, portMod = pcall(require, "gcpkg.port")
+    local searchRoots = roots
+    if not searchRoots and okP and portMod then
+        searchRoots = (portMod.get_roots and portMod.get_roots()) or (portMod.default_roots and portMod.default_roots()) or {}
     end
-
-    local smi = capture_quiet({
-        "nvidia-smi",
-        "--query-gpu=driver_version,compute_cap",
-        "--format=csv,noheader",
-    })
-    local sms, seenSm = {}, {}
-    if smi and smi ~= "" then
-        for line in smi:gmatch("[^\r\n]+") do
-            local dv, cc = line:match("^%s*([%d%.]+)%s*,%s*([%d%.]+)")
-            if dv and not driverVer then driverVer = dv end
-            if cc then
-                local maj, min = cc:match("^(%d+)%.(%d+)$")
-                if maj and min then
-                    local sm = "sm_" .. maj .. min
-                    if not seenSm[sm] then
-                        seenSm[sm] = true
-                        sms[#sms + 1] = sm
+    for _, root in ipairs(searchRoots or {}) do
+        if fs.isdir(root) then
+            for _, entry in ipairs(fs.listdir(root) or {}) do
+                if entry:sub(1, 1) ~= "." and entry:sub(1, 1) ~= "_" and not seen[entry] then
+                    local probeFile = util.join(root, entry, "probe.lua")
+                    if fs.isfile(probeFile) then
+                        local ok, mod = pcall(gcpkg.sys.loadchunk, probeFile)
+                        if ok and type(mod) == "table" and type(mod.probe) == "function" then
+                            seen[entry] = true
+                            out[#out + 1] = mod
+                        end
                     end
                 end
             end
         end
     end
-
-    -- Also read CUDA version from `nvidia-smi` header or `/usr/local/cuda/version.json`
-    local driverMaxCuda = nil
-    if smi and smi ~= "" then
-        local hdr = capture_quiet({ "nvidia-smi" })
-        if hdr then
-            driverMaxCuda = hdr:match("CUDA Version:%s*([%d%.]+)")
-        end
-    end
-    local toolkitCuda = nil
-    local cudaHome = gcpkg.sys.getenv("GCPKG_NVIDIA_HOME")
-                  or gcpkg.sys.getenv("CUDA_HOME")
-                  or "/usr/local/cuda"
-    local vjson = fs.read(util.join(cudaHome, "version.json"))
-    if vjson then
-        toolkitCuda = vjson:match('"cuda"%s*:%s*{[^}]*"version"%s*:%s*"([%d%.]+)"')
-    end
-
-    local hasLibcuda = fs.isfile("/usr/lib/x86_64-linux-gnu/libcuda.so.1")
-                    or fs.isfile("/usr/lib/wsl/lib/libcuda.so.1")
-                    or fs.isfile("/usr/lib64/libcuda.so.1")
-                    or fs.isfile(util.join(cudaHome, "lib64", "stubs", "libcuda.so"))
-
-    if driverVer or driverMaxCuda or toolkitCuda or #sms > 0 or hasLibcuda then
-        info = {
-            driver_version = driverVer,
-            driver_max_cuda = driverMaxCuda or toolkitCuda,
-            toolkit_cuda = toolkitCuda,
-            gpu_sms = sms,
-            has_libcuda = hasLibcuda,
-        }
-    end
-    return info
+    return out
 end
 
 --- Collect structured `HostProfile` for the current machine (cached per process).
@@ -249,12 +213,6 @@ function M.collect(opts)
     local cpuLevel, cpuFlags = detect_cpu_flags(arch)
     local numaNodes, hasLibnuma, libnumaSoname = detect_numa()
     local maxGlibcxx, hasLibcxx = detect_cxx_runtimes()
-
-    local gpu = {}
-    if not opts.skip_gpu then
-        local nv = detect_nvidia_gpu()
-        if nv then gpu.nvidia = nv end
-    end
 
     local facts = {
         schema = 1,
@@ -273,10 +231,18 @@ function M.collect(opts)
         numa_nodes = numaNodes,
         has_libnuma = hasLibnuma,
         libnuma_soname = libnumaSoname,
-        gpu = gpu,
-        cuda_version = gpu.nvidia and (gpu.nvidia.toolkit_cuda or gpu.nvidia.driver_max_cuda) or nil,
+        gpu = {},
+        cuda_version = nil,
         extra = {},
     }
+
+    local helpers = { capture_quiet = capture_quiet }
+    if not opts.skip_gpu then
+        M._port_probes = discover_port_probes(opts.roots)
+        for _, plugin in ipairs(M._port_probes) do
+            pcall(plugin.probe, facts, helpers)
+        end
+    end
 
     for name, fn in pairs(M._probes) do
         pcall(fn, facts, name)
@@ -331,13 +297,17 @@ function M.format_summary(facts)
         "numa         : nodes=" .. tostring(facts.numa_nodes or 0)
             .. ", libnuma=" .. tostring(facts.libnuma_soname or "absent"),
     }
-    if facts.gpu and facts.gpu.nvidia then
-        local nv = facts.gpu.nvidia
-        lines[#lines + 1] = "gpu (nvidia) : driver=" .. tostring(nv.driver_version or "?")
-            .. ", max_cuda=" .. tostring(nv.driver_max_cuda or "?")
-            .. ", toolkit=" .. tostring(nv.toolkit_cuda or "?")
-            .. ", sms=[" .. table.concat(nv.gpu_sms or {}, ",") .. "]"
-    else
+    local anyGpu = false
+    for _, plugin in ipairs(M._port_probes or discover_port_probes()) do
+        if type(plugin.format_summary) == "function" then
+            local ok, s = pcall(plugin.format_summary, facts)
+            if ok and type(s) == "string" and s ~= "" then
+                lines[#lines + 1] = s
+                anyGpu = true
+            end
+        end
+    end
+    if not anyGpu then
         lines[#lines + 1] = "gpu          : none detected"
     end
     return table.concat(lines, "\n")

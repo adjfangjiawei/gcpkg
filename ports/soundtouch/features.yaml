@@ -12,7 +12,7 @@ url_template: "https://codeberg.org/soundtouch/soundtouch/archive/{version}.tar.
 source:
   strip: 1
   url: "https://codeberg.org/soundtouch/soundtouch/archive/2.3.3.tar.gz"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   soundstretch:

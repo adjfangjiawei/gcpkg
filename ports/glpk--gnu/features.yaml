@@ -10,7 +10,7 @@ compat_ring: 0
 source:
   url: "https://ftp.gnu.org/gnu/glpk/glpk-5.0.tar.gz"
   strip: 1
-dependencies: ["gmp--gmplib", "suites/autotools"]
+dependencies: ["gmp--gmplib", "systems/autotools"]
 
 features:
   static:

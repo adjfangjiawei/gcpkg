@@ -1,0 +1,5 @@
+name: m4-cli_check
+version: 0.1.0
+dependencies:
+  - toolchains/m4--gnu
+project: "m4-cli-check"

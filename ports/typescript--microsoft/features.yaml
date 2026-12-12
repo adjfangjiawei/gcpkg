@@ -11,7 +11,7 @@ url_template: "https://registry.npmjs.org/typescript/-/typescript-{version}.tgz"
 source:
   strip: 1
   url: "https://registry.npmjs.org/typescript/-/typescript-5.8.2.tgz"
-dependencies: ["nodejs"]
+dependencies: ["toolchains/nodejs"]
 
 options:
   offline:

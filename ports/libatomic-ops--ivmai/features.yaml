@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/ivmai/libatomic_ops/tar.gz/refs/tags/
 source:
   url: "https://codeload.github.com/ivmai/libatomic_ops/tar.gz/refs/tags/v7.10.0"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   build_testing:

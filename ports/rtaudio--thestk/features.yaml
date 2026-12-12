@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/thestk/rtaudio/tar.gz/refs/tags/{vers
 source:
   strip: 1
   url: "https://codeload.github.com/thestk/rtaudio/tar.gz/refs/tags/6.0.1"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   rtaudio_build_testing:

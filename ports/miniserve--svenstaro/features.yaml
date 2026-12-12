@@ -11,7 +11,7 @@ url_template: "https://codeload.github.com/svenstaro/miniserve/tar.gz/refs/tags/
 source:
   url: "https://codeload.github.com/svenstaro/miniserve/tar.gz/refs/tags/v0.35.0"
   strip: 1
-dependencies: ["rust--rust-lang[standalone]", "rust--rust-lang/build-rules"]
+dependencies: ["toolchains/rust--rust-lang[standalone]", "systems/cargo"]
 
 options:
   locked:

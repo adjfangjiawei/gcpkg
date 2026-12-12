@@ -11,7 +11,7 @@ url_template: "https://codeload.github.com/executablebooks/mdurl/tar.gz/refs/tag
 source:
   url: "https://codeload.github.com/executablebooks/mdurl/tar.gz/refs/tags/0.1.2"
   strip: 1
-dependencies: ["python", "python/build-rules"]
+dependencies: ["toolchains/python", "systems/python"]
 
 options:
   compile_bytecode:

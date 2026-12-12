@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/confluentinc/librdkafka/tar.gz/refs/t
 source:
   url: "https://codeload.github.com/confluentinc/librdkafka/tar.gz/refs/tags/v2.16.0"
   strip: 1
-dependencies: ["zlib--madler", "suites/autotools"]
+dependencies: ["zlib--madler", "systems/autotools"]
 
 options:
   curl:

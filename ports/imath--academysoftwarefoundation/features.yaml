@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/AcademySoftwareFoundation/Imath/tar.g
 source:
   strip: 1
   url: "https://codeload.github.com/AcademySoftwareFoundation/Imath/tar.gz/refs/tags/v3.2.3"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   build_testing:

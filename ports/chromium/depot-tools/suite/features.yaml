@@ -17,24 +17,24 @@ features:
   gn:
     default: true
     description: "Include gn--timniederhausen"
-    requires: ["gn--timniederhausen"]
+    requires: ["toolchains/gn--timniederhausen"]
   ninja:
     default: true
     description: "Include ninja--ninja-build"
-    requires: ["ninja--ninja-build"]
+    requires: ["toolchains/ninja--ninja-build"]
   cmake:
     default: true
     description: "Include cmake--kitware[binary]"
-    requires: ["cmake--kitware[binary]"]
+    requires: ["toolchains/cmake--kitware[binary]"]
   pkgconf:
     default: true
     description: "Include pkgconf"
-    requires: ["pkgconf"]
+    requires: ["toolchains/pkgconf"]
   ccache:
     default: false
     description: "Include ccache compiler cache"
-    requires: ["ccache"]
+    requires: ["toolchains/ccache"]
   sccache:
     default: false
     description: "Include sccache compiler cache"
-    requires: ["sccache--mozilla"]
+    requires: ["toolchains/sccache--mozilla"]

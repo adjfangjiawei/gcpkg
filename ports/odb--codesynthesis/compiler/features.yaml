@@ -11,7 +11,7 @@ compiler_policy: "gcc-only"
 source:
   url: "https://git.codesynthesis.com/cgit/odb/odb/snapshot/odb-v2.6.0.tar.gz"
   strip: 1
-dependencies: ["suites/autotools"]
+dependencies: ["systems/autotools"]
 
 features:
   static:

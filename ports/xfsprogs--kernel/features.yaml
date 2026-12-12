@@ -13,7 +13,7 @@ source:
   url: "https://mirrors.edge.kernel.org/pub/linux/utils/fs/xfs/xfsprogs/xfsprogs-6.12.0.tar.xz"
   sha256: "0832407247db791cc70def96e7e254bd6edf043dc84a80a62f3ccd6e3dffd329"
   strip: 1
-dependencies: ["util-linux", "libattr--savannah", "suites/autotools"]
+dependencies: ["system-lib/util-linux", "system-lib/libattr--savannah", "systems/autotools"]
 
 options:
   nls:

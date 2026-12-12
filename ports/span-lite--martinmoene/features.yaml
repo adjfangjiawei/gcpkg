@@ -13,7 +13,7 @@ source:
   url: "https://codeload.github.com/martinmoene/span-lite/tar.gz/refs/tags/v0.11.0"
   sha256: "ef4e028e18ff21044da4b4641ca1bc8a2e2d656e2028322876c0e1b9b6904f9d"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   span_lite_colourise_test:

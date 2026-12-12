@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/google/draco/tar.gz/refs/tags/{versio
 source:
   strip: 1
   url: "https://codeload.github.com/google/draco/tar.gz/refs/tags/1.5.9"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   draco_tests:

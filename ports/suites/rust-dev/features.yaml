@@ -14,12 +14,12 @@ features:
   rust:
     default: true
     description: "Rust compiler & Cargo toolchain (rust--rust-lang[standalone])"
-    requires: ["rust--rust-lang[standalone]"]
+    requires: ["toolchains/rust--rust-lang[standalone]"]
     args: []
   build_rules:
     default: true
-    description: "Cargo/Rust build-system adapter rules (rust--rust-lang/build-rules)"
-    requires: ["rust--rust-lang/build-rules"]
+    description: "Cargo/Rust build-system adapter rules (systems/cargo)"
+    requires: ["systems/cargo"]
     args: []
   just:
     default: true

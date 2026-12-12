@@ -311,7 +311,7 @@ local function cfg_args(ctx)
 end
 
 local function pre_build(ctx)
-    local py = ctx.dep("python")
+    local py = ctx.dep("toolchains/python")
     assert(py, "gcpkg: icu4c:python feature requires the source-built python port")
     local pybin = (py.binaries or {})[1]
     ctx.env.PYTHON = pybin and (pybin .. "/python3") or

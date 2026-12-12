@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/nanopb/nanopb/tar.gz/refs/tags/{versi
 source:
   url: "https://codeload.github.com/nanopb/nanopb/tar.gz/refs/tags/0.4.93"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   nanopb_build_runtime:

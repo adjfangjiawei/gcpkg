@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/AcademySoftwareFoundation/openexr/tar
 source:
   strip: 1
   url: "https://codeload.github.com/AcademySoftwareFoundation/openexr/tar.gz/refs/tags/v3.5.5"
-dependencies: ["imath--academysoftwarefoundation", "zlib--madler", "libdeflate--ebiggers", "suites/cmake"]
+dependencies: ["imath--academysoftwarefoundation", "zlib--madler", "libdeflate--ebiggers", "systems/cmake"]
 
 options:
   build_testing:

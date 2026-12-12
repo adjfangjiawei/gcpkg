@@ -11,7 +11,7 @@ compat_ring: 0
 source:
   url: "https://codeload.github.com/aws/aws-sdk-cpp/tar.gz/refs/tags/1.11.949"
   strip: 1
-dependencies: ["curl", "openssl", "zlib--madler", "suites/cmake"]
+dependencies: ["curl", "openssl", "zlib--madler", "systems/cmake"]
 
 features:
   static:

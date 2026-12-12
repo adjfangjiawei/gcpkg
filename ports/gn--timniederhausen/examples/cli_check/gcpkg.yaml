@@ -1,5 +1,0 @@
-name: gn-timniederhausen-cli_check
-version: 0.1.0
-dependencies:
-  - gn--timniederhausen
-schema: 1

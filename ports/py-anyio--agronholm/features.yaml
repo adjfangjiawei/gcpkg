@@ -11,7 +11,7 @@ url_template: "https://codeload.github.com/agronholm/anyio/tar.gz/refs/tags/{ver
 source:
   url: "https://codeload.github.com/agronholm/anyio/tar.gz/refs/tags/4.16.0"
   strip: 1
-dependencies: ["py-idna--kjd", "py-sniffio--python-trio", "python", "python/build-rules"]
+dependencies: ["py-idna--kjd", "py-sniffio--python-trio", "toolchains/python", "systems/python"]
 
 options:
   compile_bytecode:

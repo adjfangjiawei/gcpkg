@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/facebook/proxygen/tar.gz/refs/tags/v{
 source:
   strip: 1
   url: "https://codeload.github.com/facebook/proxygen/tar.gz/refs/tags/v2026.12.07.00"
-dependencies: ["folly--facebook", "fizz--facebookincubator", "wangle--facebook", "mvfst--facebook", "cmake--kitware"]
+dependencies: ["folly--facebook", "fizz--facebookincubator", "wangle--facebook", "mvfst--facebook", "toolchains/cmake--kitware"]
 
 options:
   build_testing:

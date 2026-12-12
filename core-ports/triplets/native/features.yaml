@@ -1,0 +1,11 @@
+schema: 1
+port: triplets/native
+version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+compat_ring: 0
+license: Apache-2.0
+homepage: "https://github.com/adjfangjiawei/gcpkg"
+description: "Auto-probe the active toolchain, OS and CPU lazily on first demand"
+abi_surface: tool
+dependencies: []
+features: {}

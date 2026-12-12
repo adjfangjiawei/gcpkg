@@ -1,0 +1,5 @@
+name: libusb-version_and_capability
+version: 0.1.0
+dependencies:
+  - system-lib/libusb
+project: "libusb-version"

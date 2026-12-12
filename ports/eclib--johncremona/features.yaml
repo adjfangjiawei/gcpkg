@@ -11,7 +11,7 @@ compat_ring: 0
 source:
   url: "https://codeload.github.com/JohnCremona/eclib/tar.gz/refs/tags/v20261210"
   strip: 1
-dependencies: ["ntl--libntl", "flint--flintlib", "gmp--gmplib", "suites/autotools"]
+dependencies: ["ntl--libntl", "flint--flintlib", "gmp--gmplib", "systems/autotools"]
 
 features:
   static:

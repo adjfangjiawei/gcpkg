@@ -12,7 +12,7 @@ url_template: "https://github.com/strukturag/libheif/releases/download/v{version
 source:
   strip: 1
   url: "https://github.com/strukturag/libheif/releases/download/v1.19.7/libheif-1.19.7.tar.gz"
-dependencies: ["x265--videolan", "dav1d--videolan", "suites/cmake"]
+dependencies: ["x265--videolan", "dav1d--videolan", "systems/cmake"]
 
 options:
   with_x265:

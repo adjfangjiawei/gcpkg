@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/webmproject/libvpx/tar.gz/refs/tags/v
 source:
   url: "https://codeload.github.com/webmproject/libvpx/tar.gz/refs/tags/v1.17.0"
   strip: 1
-dependencies: ["nasm"]
+dependencies: ["toolchains/nasm"]
 
 options:
   vp8:

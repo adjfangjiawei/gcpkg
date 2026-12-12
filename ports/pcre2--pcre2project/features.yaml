@@ -13,7 +13,7 @@ source:
   url: "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.45/pcre2-10.45.tar.gz"
   sha256: "0e138387df7835d7403b8351e2226c1377da804e0737db0e071b48f07c9d12ee"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   build_static_libs:
@@ -60,7 +60,7 @@ options:
     type: "bool"
     default: false
     define: "PCRE2_SUPPORT_LIBREADLINE"
-    requires: ["readline--gnu"]
+    requires: ["system-lib/readline--gnu"]
     description: "Link pcre2test with readline"
   pcre2_support_libbz2:
     type: "bool"

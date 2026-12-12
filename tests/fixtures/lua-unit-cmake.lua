@@ -35,8 +35,8 @@ function gcpkg.sys.capture(o)
 end
 
 local util = require("gcpkg.util")
-local cmake = require("gcpkg.build_rules").load("cmake")
-local cv = require("gcpkg.cmake_version")
+local cmake = require("gcpkg.build_rules").load("cmake", { direct = true })
+local cv = cmake.cmake_version
 
 local function assertf(cond, message)
     if not cond then error(message, 0) end

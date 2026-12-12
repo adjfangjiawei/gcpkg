@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/pocoproject/poco/tar.gz/refs/tags/poc
 source:
   url: "https://codeload.github.com/pocoproject/poco/tar.gz/refs/tags/poco-1.14.1-release"
   strip: 1
-dependencies: ["zlib--madler", "expat--libexpat", "suites/cmake"]
+dependencies: ["zlib--madler", "expat--libexpat", "systems/cmake"]
 
 options:
   enable_xml:

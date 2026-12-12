@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/open-quantum-safe/liboqs/tar.gz/refs/
 source:
   url: "https://codeload.github.com/open-quantum-safe/liboqs/tar.gz/refs/tags/0.17.0"
   strip: 1
-dependencies: ["openssl", "suites/cmake"]
+dependencies: ["openssl", "systems/cmake"]
 
 options:
   oqs_use_openssl:

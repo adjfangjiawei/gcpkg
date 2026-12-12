@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/oneapi-src/oneTBB/tar.gz/refs/tags/v{
 source:
   url: "https://codeload.github.com/oneapi-src/oneTBB/tar.gz/refs/tags/v2023.2.0"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   tbb_test:

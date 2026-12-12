@@ -20,6 +20,24 @@ local optionsMod = require("gcpkg.options")
 local versionMod = require("gcpkg.version")
 local M = { roots = nil }
 
+-- Expand a list of port roots so that any `.../ports` root automatically pairs
+-- with its sibling `.../core-ports` directory (if it exists), keeping `ports/`
+-- and `core-ports/` mutually referenceable as one unified port namespace.
+function M.expand_roots(roots)
+    local out = {}
+    for _, r in ipairs(roots or {}) do
+        out[#out + 1] = r
+        local parent, leaf = r:match("^(.*)[/\\]([^/\\]+)[/\\]?$")
+        if leaf == "ports" and parent and parent ~= "" then
+            local sib = util.join(parent, "core-ports")
+            if fs.isdir(sib) then
+                out[#out + 1] = sib
+            end
+        end
+    end
+    return util.uniq(out)
+end
+
 function M.default_roots()
     local roots = {}
     local env = gcpkg.sys.getenv("GCPKG_PORTS")
@@ -29,9 +47,12 @@ function M.default_roots()
         end
     end
     roots[#roots + 1] = gcpkg.sys.share() .. "/ports"
+    roots[#roots + 1] = gcpkg.sys.share() .. "/core-ports"
     roots[#roots + 1] = fs.cwd() .. "/ports"
+    roots[#roots + 1] = fs.cwd() .. "/core-ports"
     roots[#roots + 1] = fs.cwd() .. "/gcpkg/ports"
-    return util.uniq(roots)
+    roots[#roots + 1] = fs.cwd() .. "/gcpkg/core-ports"
+    return M.expand_roots(roots)
 end
 
 -- Load explicit `<root>/aliases.yaml` short-name mappings across port roots
@@ -734,7 +755,7 @@ function M.install(spec_name, cfg)
 
     -- Determine port ABI surface (`c` | `cxx` | `header` | `tool`) up front so
     -- build-time tool dependencies (`abi_surface == "tool"`, e.g. `suites/cmake`,
-    -- `cmake--kitware/build-rules`, `channels/*`) stay strictly separated from
+    -- `systems/cmake`, `channels/*`) stay strictly separated from
     -- runtime link dependencies (`manifest.deps` vs `manifest.build_deps`).
     local hostFactsMod = require("gcpkg.host_facts")
     local hostFacts = hostFactsMod.collect({ skip_gpu = true })
@@ -1172,7 +1193,7 @@ function M.install(spec_name, cfg)
             end,
             ports = cfg.ports,
             -- Load a build-system adapter (microkernel bootstrap primitive or
-            -- versioned `ports/<tool>/build-rules/` tool port declared in build-systems.yaml).
+            -- versioned `core-ports/systems/<name>/` tool port declared in build-systems.yaml).
             build_rule = function(kind, extraOpts)
                 local buildRules = require("gcpkg.build_rules")
                 return buildRules.load(kind, util.merge({ store = st, roots = cfg.ports, ctx = ctx }, extraOpts or {}))
@@ -1203,7 +1224,12 @@ function M.install(spec_name, cfg)
                 end
                 assert(fs.isfile(p),
                        "gcpkg: build-rule missing in " .. tostring(depName) .. " (" .. tostring(p) .. ")")
-                return gcpkg.sys.loadchunk(p)
+                local prevRuleDir = _G.GCPKG_RULE_DIR
+                _G.GCPKG_RULE_DIR = rulesDir
+                local okRule, modRule = pcall(gcpkg.sys.loadchunk, p)
+                _G.GCPKG_RULE_DIR = prevRuleDir
+                if not okRule then error(modRule) end
+                return modRule
             end,
         }
         ctx.exec = function(cmd, o)

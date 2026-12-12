@@ -214,7 +214,7 @@ return recipe.cmake {
             cfgdir("fmt", "fmt")
             cfgdir("cxxopts", "cxxopts")
             cfgdir("benchmark", "benchmark")
-            local py = ctx.dep("python")
+            local py = ctx.dep("toolchains/python")
             if py and py.prefix then d.GCPKG_PYTHON3 = py.prefix .. "/bin/python3" end
             local dataset = ctx.dep("url-dataset")
             if dataset and dataset.prefix then
@@ -290,7 +290,7 @@ return recipe.cmake {
                 local rustpfx = "rust-toolchain-"
                 for _, m in ipairs(ctx.all_dependencies or {}) do
                     local k = m.key or ""
-                    if m.name == "rust--rust-lang[standalone]" or k:sub(1, #rustpfx) == rustpfx then
+                    if m.name == "toolchains/rust--rust-lang[standalone]" or k:sub(1, #rustpfx) == rustpfx then
                         rustver = m.version or k:match("^rust%-toolchain%-(.+)$")
                     end
                 end
@@ -319,7 +319,7 @@ return recipe.cmake {
               "find_program%(CCACHE_FOUND ccache%)", "set(CCACHE_FOUND FALSE)")
         -- 4. singleheader uses a Python interpreter.  Point it at the
         --    source-built python port instead of find_package(Python3).
-        local py = ctx.dep("python")
+        local py = ctx.dep("toolchains/python")
         local pyOn = 'set(Python3_Interpreter_FOUND TRUE)\n' ..
                      'set(Python3_EXECUTABLE "${GCPKG_PYTHON3}")'
         local pyOff = 'set(Python3_Interpreter_FOUND FALSE)'

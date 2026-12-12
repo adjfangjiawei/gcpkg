@@ -13,7 +13,7 @@ source:
   sha256: "889549098291a1313d2fc8cd12dcdab13214d05cdce7ed5fe2dc724cdd7b3125"
   strip: 1
   url: "https://codeload.github.com/martinmoene/any-lite/tar.gz/refs/tags/v0.4.0"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   any_lite_opt_build_examples:

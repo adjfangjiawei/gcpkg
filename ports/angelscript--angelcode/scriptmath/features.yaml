@@ -12,7 +12,7 @@ url_template: "https://www.angelcode.com/angelscript/sdk/files/angelscript_{vers
 source:
   url: "https://www.angelcode.com/angelscript/sdk/files/angelscript_2.37.0.zip"
   strip: 1
-dependencies: ["angelscript--angelcode", "suites/cmake"]
+dependencies: ["angelscript--angelcode", "systems/cmake"]
 
 features:
   static:

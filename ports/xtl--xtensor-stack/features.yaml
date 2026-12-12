@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/xtensor-stack/xtl/tar.gz/refs/tags/{v
 source:
   strip: 1
   url: "https://codeload.github.com/xtensor-stack/xtl/tar.gz/refs/tags/0.8.2"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   build_tests:

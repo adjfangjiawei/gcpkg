@@ -12,7 +12,7 @@ driver_binding: "hard"
 source:
   url: "https://codeload.github.com/heavyai/heavydb/tar.gz/refs/tags/v10.0.0"
   strip: 1
-dependencies: ["nvidia", "boost--boostorg", "llvm", "openssl", "curl", "suites/cmake"]
+dependencies: ["nvidia", "boost--boostorg", "llvm", "openssl", "curl", "systems/cmake"]
 
 features:
   static:

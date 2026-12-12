@@ -1,0 +1,5 @@
+name: libfuse-version_and_args
+version: 0.1.0
+dependencies:
+  - system-lib/libfuse
+project: "libfuse-args"

@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/eliaskosunen/scnlib/tar.gz/refs/tags/
 source:
   url: "https://codeload.github.com/eliaskosunen/scnlib/tar.gz/refs/tags/v4.0.1"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   scn_tests:

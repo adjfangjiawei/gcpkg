@@ -70,7 +70,7 @@ features:
   cmake:
     default: true
     description: "Build from source via CMake + Ninja (default)"
-    requires: ["suites/cmake"]
+    requires: ["systems/cmake"]
     conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
   system:
     default: false

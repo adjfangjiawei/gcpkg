@@ -1,4 +1,0 @@
-name: lisp-sbcl-01-basic
-version: 0.1.0
-dependencies:
-  - lisp/sbcl

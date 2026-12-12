@@ -11,7 +11,7 @@ url_template: "https://codeload.github.com/jesseduffield/lazygit/tar.gz/refs/tag
 source:
   url: "https://codeload.github.com/jesseduffield/lazygit/tar.gz/refs/tags/v0.67.0"
   strip: 1
-dependencies: ["golang"]
+dependencies: ["toolchains/golang"]
 
 options:
   race:

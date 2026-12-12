@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/libsdl-org/SDL/tar.gz/refs/tags/relea
 source:
   strip: 1
   url: "https://codeload.github.com/libsdl-org/SDL/tar.gz/refs/tags/release-3.4.22"
-dependencies: ["alsa-lib--alsa-project", "eudev--gentoo", "libdecor--freedesktop", "libxkbcommon--xkbcommon", "wayland--freedesktop", "wayland--freedesktop/protocols", "dbus--freedesktop", "suites/cmake"]
+dependencies: ["system-lib/alsa-lib--alsa-project", "system-lib/eudev--gentoo", "libdecor--freedesktop", "system-lib/libxkbcommon--xkbcommon", "system-lib/wayland--freedesktop", "system-lib/wayland--freedesktop/protocols", "system-lib/dbus--freedesktop", "systems/cmake"]
 
 options:
   build_testing:

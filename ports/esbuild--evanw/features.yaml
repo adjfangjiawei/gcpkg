@@ -11,7 +11,7 @@ url_template: "https://codeload.github.com/evanw/esbuild/tar.gz/refs/tags/v{vers
 source:
   url: "https://codeload.github.com/evanw/esbuild/tar.gz/refs/tags/v0.28.2"
   strip: 1
-dependencies: ["golang"]
+dependencies: ["toolchains/golang"]
 
 options:
   race:

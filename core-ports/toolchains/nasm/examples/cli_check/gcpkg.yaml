@@ -1,0 +1,5 @@
+name: nasm-cli_check
+version: 0.1.0
+dependencies:
+  - toolchains/nasm
+project: "nasm-cli-check"

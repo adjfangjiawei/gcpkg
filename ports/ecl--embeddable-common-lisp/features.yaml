@@ -10,7 +10,7 @@ compat_ring: 0
 source:
   strip: 1
   url: "https://gitlab.com/embeddable-common-lisp/ecl/-/archive/8e454fbc28b9/ecl-8e454fbc28b9.tar.gz"
-dependencies: ["gmp--gmplib", "bdwgc--ivmai/gc", "suites/autotools"]
+dependencies: ["gmp--gmplib", "bdwgc--ivmai/gc", "systems/autotools"]
 
 features:
   static:

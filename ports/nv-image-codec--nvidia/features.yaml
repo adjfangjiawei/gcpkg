@@ -13,7 +13,7 @@ url_template: "https://codeload.github.com/NVIDIA/nvImageCodec/tar.gz/refs/tags/
 source:
   strip: 1
   url: "https://codeload.github.com/NVIDIA/nvImageCodec/tar.gz/refs/tags/v0.10.1"
-dependencies: ["nvidia", "cv-cuda--cvcuda", "suites/cmake"]
+dependencies: ["nvidia", "cv-cuda--cvcuda", "systems/cmake"]
 
 options:
   build_tests:

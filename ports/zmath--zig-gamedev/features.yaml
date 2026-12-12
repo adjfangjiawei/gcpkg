@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/zig-gamedev/zmath/tar.gz/refs/tags/v{
 source:
   url: "https://codeload.github.com/zig-gamedev/zmath/tar.gz/refs/heads/main"
   strip: 1
-dependencies: ["zig--ziglang"]
+dependencies: ["toolchains/zig--ziglang"]
 
 features:
   default:

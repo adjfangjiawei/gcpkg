@@ -13,7 +13,7 @@ source:
   sha256: "f4352ddbca70dfa4b8070b517529313dd9c707a03964befb6ddae1476a94de1c"
   url: "https://codeload.github.com/rmisev/url_whatwg/tar.gz/72bcabf9e138f1e90dc80507a991c2c68270145d"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   cxx_standard:

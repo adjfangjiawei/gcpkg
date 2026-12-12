@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/ValveSoftware/openvr/tar.gz/refs/tags
 source:
   url: "https://codeload.github.com/ValveSoftware/openvr/tar.gz/refs/tags/v2.18.4"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   build_framework:

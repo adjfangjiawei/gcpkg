@@ -10,7 +10,7 @@ compat_ring: 0
 source:
   url: "https://codeload.github.com/containerd/containerd/tar.gz/refs/tags/v2.4.3"
   strip: 1
-dependencies: ["golang"]
+dependencies: ["toolchains/golang"]
 
 options:
   strip_symbols:

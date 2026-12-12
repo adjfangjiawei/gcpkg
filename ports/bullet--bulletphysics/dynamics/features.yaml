@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/bulletphysics/bullet3/tar.gz/refs/tag
 source:
   url: "https://codeload.github.com/bulletphysics/bullet3/tar.gz/refs/tags/3.25"
   strip: 1
-dependencies: ["bullet--bulletphysics/collision", "bullet--bulletphysics/linearmath", "suites/cmake"]
+dependencies: ["bullet--bulletphysics/collision", "bullet--bulletphysics/linearmath", "systems/cmake"]
 
 options:
   install_libs:

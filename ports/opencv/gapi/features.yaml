@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/opencv/opencv/tar.gz/refs/tags/{versi
 source:
   url: "https://codeload.github.com/opencv/opencv/tar.gz/refs/tags/5.1.0"
   strip: 1
-dependencies: ["opencv/imgproc", "suites/cmake"]
+dependencies: ["opencv/imgproc", "systems/cmake"]
 
 options:
   build_list:

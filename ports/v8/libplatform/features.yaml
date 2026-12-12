@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/v8/v8/tar.gz/refs/tags/{version}"
 source:
   strip: 1
   url: "https://codeload.github.com/v8/v8/tar.gz/refs/tags/16.1.148"
-dependencies: ["chromium/build-rules", "gn--timniederhausen", "ninja--ninja-build", "v8/libbase"]
+dependencies: ["chromium/build-rules", "toolchains/gn--timniederhausen", "toolchains/ninja--ninja-build", "v8/libbase"]
 
 options:
   is_debug:

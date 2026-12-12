@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/ggml-org/llama.cpp/tar.gz/refs/tags/{
 source:
   strip: 1
   url: "https://codeload.github.com/ggml-org/llama.cpp/tar.gz/refs/tags/b4790"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   ggml_cuda:

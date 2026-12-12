@@ -1,0 +1,5 @@
+name: rust-toolchain_probe
+version: 0.1.0
+dependencies:
+  - toolchains/rust--rust-lang
+schema: 1

@@ -13,7 +13,7 @@ source:
   extract_paths: ["*/src/lib/Iex/*", "*/cmake/IexConfig.h.in"]
   strip: 1
   url: "https://codeload.github.com/AcademySoftwareFoundation/openexr/tar.gz/refs/tags/v3.5.5"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 features:
   static:

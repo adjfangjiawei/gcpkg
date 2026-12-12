@@ -1,0 +1,5 @@
+name: libacl-savannah-basic
+version: 0.1.0
+dependencies:
+  - system-lib/libacl--savannah
+schema: 1

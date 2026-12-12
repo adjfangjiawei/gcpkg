@@ -58,7 +58,7 @@ end
 --   lib_names = { "url" },
 -- }
 function M.build_gn_component(ctx, spec)
-    -- Strict microkernel build-tool resolution (validates declared gn/build-rules dep).
+    -- Strict microkernel build-tool resolution (validates declared systems/gn dep).
     local gn = ctx.build_rule("gn")
     local root = M.chromium_root(ctx)
     local outDir = util.join(ctx.build_dir, "out")

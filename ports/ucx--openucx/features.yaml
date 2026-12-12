@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/openucx/ucx/tar.gz/refs/tags/v{versio
 source:
   url: "https://codeload.github.com/openucx/ucx/tar.gz/refs/tags/v1.23.0"
   strip: 1
-dependencies: ["suites/autotools"]
+dependencies: ["systems/autotools"]
 
 options:
   cma:

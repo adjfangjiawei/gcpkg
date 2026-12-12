@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/pocoproject/poco/tar.gz/refs/tags/poc
 source:
   strip: 1
   url: "https://codeload.github.com/pocoproject/poco/tar.gz/refs/tags/poco-1.14.1-release"
-dependencies: ["pcre2--pcre2project", "zlib--madler", "utf8proc--juliastrings", "suites/cmake"]
+dependencies: ["pcre2--pcre2project", "zlib--madler", "utf8proc--juliastrings", "systems/cmake"]
 
 options:
   poco_unbundled:

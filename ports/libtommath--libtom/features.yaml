@@ -13,7 +13,7 @@ source:
   sha256: "6d099e93ff00fa9b18346f4bcd97dcc48c3e91286f7e16c4ac5515a7171c3149"
   strip: 1
   url: "https://codeload.github.com/libtom/libtommath/tar.gz/refs/tags/v1.3.0"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   build_testing:

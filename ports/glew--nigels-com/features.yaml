@@ -12,7 +12,7 @@ url_template: "https://github.com/nigels-com/glew/releases/download/glew-{versio
 source:
   url: "https://github.com/nigels-com/glew/releases/download/glew-2.2.0/glew-2.2.0.tgz"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   build_utils:

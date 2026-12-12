@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/wolfpld/tracy/tar.gz/refs/tags/v{vers
 source:
   url: "https://codeload.github.com/wolfpld/tracy/tar.gz/refs/tags/v0.15.0"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   tracy_enable:

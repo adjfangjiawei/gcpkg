@@ -13,7 +13,7 @@ source:
   url: "https://github.com/boostorg/hana/archive/refs/tags/v1.7.0.tar.gz"
   sha256: "f228013dc32acf69e30c2200964c96b119a6e779817b24457c76096bb57e1280"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   boost_hana_enable_concept_checks:

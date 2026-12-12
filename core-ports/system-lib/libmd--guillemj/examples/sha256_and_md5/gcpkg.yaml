@@ -1,0 +1,5 @@
+name: libmd-sha256_and_md5
+version: 0.1.0
+dependencies:
+  - system-lib/libmd--guillemj
+project: "libmd-hashes"

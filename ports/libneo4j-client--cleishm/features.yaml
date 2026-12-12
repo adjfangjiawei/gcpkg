@@ -10,7 +10,7 @@ compat_ring: 0
 source:
   url: "https://codeload.github.com/cleishm/libneo4j-client/tar.gz/refs/tags/v2.2.0"
   strip: 1
-dependencies: ["openssl", "suites/autotools"]
+dependencies: ["openssl", "systems/autotools"]
 
 features:
   static:

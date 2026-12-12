@@ -1,0 +1,5 @@
+name: clippy-bin-rust-lang-cli_check
+version: 0.1.0
+dependencies:
+  - toolchains/rust--rust-lang/clippy
+schema: 1

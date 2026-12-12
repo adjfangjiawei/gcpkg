@@ -1,0 +1,101 @@
+schema: 1
+# Registry build-system plugin table (true microkernel architecture).
+#
+# The gcpkg microkernel (`lua/gcpkg/`) contains ZERO hardcoded list or count
+# of build systems; every build system — including cold-start bootstrap roots
+# (`cc`, `make`, `autotools`, `external`, defaulting to `system` mode) — lives
+# as a versioned plugin port under `core-ports/systems/<name>/` (or overridden/
+# extended in a project's `gcpkg-ports/systems/build-systems.yaml`).
+build_systems:
+  cc:
+    port: systems/cc
+    rule: cc
+    bootstrap: true
+    priority: 5
+  cmake:
+    port: systems/cmake
+    rule: cmake
+    priority: 10
+    markers: ["CMakeLists.txt"]
+  gn:
+    port: systems/gn
+    rule: gn
+    priority: 20
+    markers: [".gn", "BUILD.gn"]
+  meson:
+    port: systems/meson
+    rule: meson
+    priority: 30
+    markers: ["meson.build"]
+  cargo:
+    port: systems/cargo
+    rule: cargo
+    priority: 40
+    markers: ["Cargo.toml"]
+  zig:
+    port: systems/zig
+    rule: zig
+    priority: 50
+    markers: ["build.zig"]
+  go:
+    port: systems/go
+    rule: go
+    priority: 60
+    markers: ["go.mod"]
+  npm:
+    port: systems/npm
+    rule: npm
+    priority: 70
+    markers: ["package.json"]
+  python:
+    port: systems/python
+    rule: python
+    priority: 80
+    markers: ["pyproject.toml", "setup.py"]
+  cabal:
+    port: systems/cabal
+    rule: cabal
+    priority: 90
+    markers: ["cabal.project"]
+  dune:
+    port: systems/dune
+    rule: dune
+    priority: 100
+    markers: ["dune-project"]
+  dub:
+    port: systems/dub
+    rule: dub
+    priority: 110
+    markers: ["dub.json", "dub.sdl"]
+  fpm:
+    port: systems/fpm
+    rule: fpm
+    priority: 120
+    markers: ["fpm.toml"]
+  asdf:
+    port: systems/asdf
+    rule: asdf
+    priority: 130
+    markers: ["asd"]
+  autotools:
+    port: systems/autotools
+    rule: autotools
+    bootstrap: true
+    priority: 200
+    markers: ["configure", "configure.ac", "autogen.sh"]
+  make:
+    port: systems/make
+    rule: make
+    bootstrap: true
+    priority: 210
+    markers: ["Makefile", "makefile", "GNUmakefile"]
+  ninja:
+    port: systems/ninja
+    rule: ninja
+    priority: 215
+    markers: ["build.ninja"]
+  external:
+    port: systems/external
+    rule: external
+    bootstrap: true
+    priority: 220

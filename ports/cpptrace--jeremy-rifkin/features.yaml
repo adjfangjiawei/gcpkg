@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/jeremy-rifkin/cpptrace/tar.gz/refs/ta
 source:
   url: "https://codeload.github.com/jeremy-rifkin/cpptrace/tar.gz/refs/tags/v1.0.4"
   strip: 1
-dependencies: ["zstd--facebook", "suites/cmake"]
+dependencies: ["zstd--facebook", "systems/cmake"]
 
 options:
   cpptrace_get_symbols_with_libdwarf:

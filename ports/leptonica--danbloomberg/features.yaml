@@ -10,7 +10,7 @@ compat_ring: 0
 source:
   strip: 1
   url: "https://codeload.github.com/DanBloomberg/leptonica/tar.gz/refs/tags/1.87.0"
-dependencies: ["zlib--madler", "libpng--pnggroup", "libjpeg-turbo", "libtiff", "libwebp--webmproject", "suites/cmake"]
+dependencies: ["zlib--madler", "libpng--pnggroup", "libjpeg-turbo", "libtiff", "libwebp--webmproject", "systems/cmake"]
 
 features:
   static:

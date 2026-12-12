@@ -12,7 +12,7 @@ url_template: "https://download.gnome.org/sources/glib/2.90/glib-{version}.tar.x
 source:
   url: "https://download.gnome.org/sources/glib/2.90/glib-2.90.1.tar.xz"
   strip: 1
-dependencies: ["glib--gnome/core", "suites/meson"]
+dependencies: ["glib--gnome/core", "systems/meson"]
 
 options:
   tests:

@@ -1,5 +1,0 @@
-name: libacl-savannah-basic
-version: 0.1.0
-dependencies:
-  - libacl--savannah
-schema: 1

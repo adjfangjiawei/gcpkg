@@ -12,7 +12,7 @@ url_template: "https://github.com/zeromq/libzmq/releases/download/v{version}/zer
 source:
   url: "https://github.com/zeromq/libzmq/releases/download/v4.3.5/zeromq-4.3.5.tar.gz"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   build_tests:

@@ -11,7 +11,7 @@ url_template: "https://codeload.github.com/executablebooks/markdown-it-py/tar.gz
 source:
   url: "https://codeload.github.com/executablebooks/markdown-it-py/tar.gz/refs/tags/v4.3.0"
   strip: 1
-dependencies: ["py-mdurl--executablebooks", "python", "python/build-rules"]
+dependencies: ["py-mdurl--executablebooks", "toolchains/python", "systems/python"]
 
 options:
   compile_bytecode:

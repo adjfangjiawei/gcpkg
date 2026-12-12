@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/civetweb/civetweb/tar.gz/refs/tags/{v
 source:
   strip: 1
   url: "https://codeload.github.com/civetweb/civetweb/tar.gz/refs/tags/v1.16"
-dependencies: ["civetweb/c", "suites/cmake"]
+dependencies: ["civetweb/c", "systems/cmake"]
 
 features:
   static:

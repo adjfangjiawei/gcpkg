@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/sctplab/usrsctp/tar.gz/refs/tags/{ver
 source:
   url: "https://codeload.github.com/sctplab/usrsctp/tar.gz/refs/tags/0.9.5.0"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   sctp_build_programs:

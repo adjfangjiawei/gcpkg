@@ -13,7 +13,7 @@ source:
   strip: 1
   url: "https://codeload.github.com/martinmoene/variant-lite/tar.gz/refs/tags/v2.0.0"
   sha256: "70c1509e24d03abfd22d2e702ab398238e69658b7b2890ce1d7e9731d6b5a7cb"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   variant_lite_opt_build_examples:

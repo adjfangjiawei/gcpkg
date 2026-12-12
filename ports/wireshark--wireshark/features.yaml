@@ -10,7 +10,7 @@ compat_ring: 0
 source:
   strip: 1
   url: "https://codeload.github.com/wireshark/wireshark/tar.gz/refs/tags/v5.0.0"
-dependencies: ["glib--gnome/core", "libpcap--tcpdump", "zlib--madler", "libgcrypt--gnupg", "suites/cmake"]
+dependencies: ["glib--gnome/core", "libpcap--tcpdump", "zlib--madler", "libgcrypt--gnupg", "systems/cmake"]
 
 features:
   static:

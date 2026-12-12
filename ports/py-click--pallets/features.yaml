@@ -11,7 +11,7 @@ url_template: "https://codeload.github.com/pallets/click/tar.gz/refs/tags/{versi
 source:
   strip: 1
   url: "https://codeload.github.com/pallets/click/tar.gz/refs/tags/8.5.1"
-dependencies: ["python", "python/build-rules"]
+dependencies: ["toolchains/python", "systems/python"]
 
 options:
   verbose:

@@ -12,7 +12,7 @@ url_template: "https://github.com/michaelrsweet/mxml/releases/download/v{version
 source:
   url: "https://github.com/michaelrsweet/mxml/releases/download/v4.0.3/mxml-4.0.3.tar.gz"
   strip: 1
-dependencies: ["suites/autotools"]
+dependencies: ["systems/autotools"]
 
 options:
   threads:

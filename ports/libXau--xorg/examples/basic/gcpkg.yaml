@@ -1,5 +1,0 @@
-name: libXau-xorg-basic
-version: 0.1.0
-dependencies:
-  - libXau--xorg
-schema: 1

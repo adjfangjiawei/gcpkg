@@ -1,0 +1,5 @@
+name: dbus-freedesktop-version_error
+version: 0.1.0
+dependencies:
+  - system-lib/dbus--freedesktop
+schema: 1

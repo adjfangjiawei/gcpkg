@@ -1,0 +1,5 @@
+name: alsa-lib-alsa-project-pcm_info
+version: 0.1.0
+dependencies:
+  - system-lib/alsa-lib--alsa-project
+schema: 1

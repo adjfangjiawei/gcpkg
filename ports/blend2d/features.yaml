@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/blend2d/blend2d/tar.gz/refs/heads/{ve
 source:
   url: "https://codeload.github.com/blend2d/blend2d/tar.gz/refs/heads/master"
   strip: 1
-dependencies: ["asmjit", "suites/cmake"]
+dependencies: ["asmjit", "systems/cmake"]
 
 options:
   blend2d_static:

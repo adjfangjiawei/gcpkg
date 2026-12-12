@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/qt/qtdeclarative/tar.gz/refs/tags/v{v
 source:
   url: "https://codeload.github.com/qt/qtdeclarative/tar.gz/refs/tags/v6.12.1"
   strip: 1
-dependencies: ["qt/gui", "qt/network", "qt/shadertools", "suites/cmake"]
+dependencies: ["qt/gui", "qt/network", "qt/shadertools", "systems/cmake"]
 
 options:
   qt_build_tests:

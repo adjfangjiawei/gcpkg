@@ -3,8 +3,8 @@
 -- ZERO OS package managers are hardcoded in the microkernel. All OS install
 -- channels (`apt`, `dnf`, `pacman`, `apk`, `zypper`, `nix`, `brew`, `macports`,
 -- `winget`, `scoop`, `choco`, `pkg`, `flatpak`, `snap`, and any future channel)
--- live as versioned ports under `ports/channels/<name>/` declared in
--- `ports/install-channels.yaml`.
+-- live as versioned ports under `core-ports/channels/<name>/` declared in
+-- `core-ports/channels/install-channels.yaml`.
 local channels = require("gcpkg.channels")
 
 local M = {}

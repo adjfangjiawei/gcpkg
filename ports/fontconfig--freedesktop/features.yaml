@@ -59,7 +59,7 @@ features:
   autotools:
     default: true
     description: "Build from source via Autotools (default)"
-    requires: ["suites/autotools"]
+    requires: ["systems/autotools"]
     conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
   system:
     default: false

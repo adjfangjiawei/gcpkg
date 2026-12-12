@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/osqp/osqp/tar.gz/refs/tags/v{version}
 source:
   strip: 1
   url: "https://codeload.github.com/osqp/osqp/tar.gz/refs/tags/v1.0.0"
-dependencies: ["qdldl--osqp", "suites/cmake"]
+dependencies: ["qdldl--osqp", "systems/cmake"]
 
 options:
   osqp_build_unittests:

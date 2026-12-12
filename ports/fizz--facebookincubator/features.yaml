@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/facebookincubator/fizz/tar.gz/refs/ta
 source:
   strip: 1
   url: "https://codeload.github.com/facebookincubator/fizz/tar.gz/refs/tags/v2026.12.07.00"
-dependencies: ["folly--facebook", "openssl", "cmake--kitware"]
+dependencies: ["folly--facebook", "openssl", "toolchains/cmake--kitware"]
 
 options:
   build_testing:

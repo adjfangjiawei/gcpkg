@@ -2,6 +2,7 @@
 -- `gcpkg.sys` holds the audited OS primitives. Everything below this line is
 -- ordinary, replaceable Lua code.
 local util = require("gcpkg.util")
+require("gcpkg.build_rules").install_loader()
 
 gcpkg.util = util
 require("gcpkg.net").clear_hash_cache()

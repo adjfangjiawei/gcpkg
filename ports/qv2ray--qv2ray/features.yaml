@@ -10,7 +10,7 @@ compat_ring: 0
 source:
   url: "https://codeload.github.com/Qv2ray/Qv2ray/tar.gz/refs/tags/v2.7.0"
   strip: 1
-dependencies: ["qt/base", "openssl", "suites/cmake"]
+dependencies: ["qt/base", "openssl", "systems/cmake"]
 
 features:
   static:

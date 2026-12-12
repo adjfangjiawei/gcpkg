@@ -13,7 +13,7 @@ source:
   sha256: "52b1e439e30d1ed8162a16308a8525a862183b67aa30373b11166ecbab000d63"
   strip: 1
   url: "https://codeload.github.com/wolfSSL/wolfssl/tar.gz/refs/tags/v5.7.6-stable"
-dependencies: ["suites/autotools"]
+dependencies: ["systems/autotools"]
 
 options:
   aesni:

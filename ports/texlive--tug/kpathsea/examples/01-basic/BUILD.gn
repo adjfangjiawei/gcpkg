@@ -1,0 +1,8 @@
+import("//.gcpkg/inject/gcpkg.gni")
+
+executable("kpathsea_example") {
+  sources = [ "src/main.c" ]
+  include_dirs = gcpkg_include_dirs
+  lib_dirs = gcpkg_lib_dirs
+  libs = gcpkg_libs + [ "kpathsea" ]
+}

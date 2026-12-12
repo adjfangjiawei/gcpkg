@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/google/sentencepiece/tar.gz/refs/tags
 source:
   strip: 1
   url: "https://codeload.github.com/google/sentencepiece/tar.gz/refs/tags/v0.2.3"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   build_testing:

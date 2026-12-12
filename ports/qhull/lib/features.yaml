@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/qhull/qhull/tar.gz/refs/tags/v{versio
 source:
   strip: 1
   url: "https://codeload.github.com/qhull/qhull/tar.gz/refs/tags/v8.0.2"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   build_static_libs:

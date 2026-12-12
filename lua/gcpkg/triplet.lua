@@ -2,7 +2,7 @@
 --
 -- Microkernel boundary: `lua/gcpkg/` contains ZERO platform/OS/compiler/
 -- build-tool specifics. Every triplet is an independent plugin port under
--- `ports/triplet/<name>/` (`triplet.lua` + `features.yaml` + `build.lua`).
+-- `core-ports/triplets/<name>/` (`triplet.lua` + `features.yaml` + `build.lua`).
 -- Any plugin-defined adapter method (e.g. `cmake_defines`, `autotools_args`,
 -- or custom tool adapters) is forwarded dynamically via `__index` / `M.call`.
 local fs = require("gcpkg.fs")
@@ -18,14 +18,19 @@ local currentName = nil
 local cliName = nil
 
 local function resolve_roots(roots)
-    if type(roots) == "table" and #roots > 0 then return roots end
     local ok, portMod = pcall(require, "gcpkg.port")
-    if ok and portMod then
+    local list = nil
+    if type(roots) == "table" and #roots > 0 then
+        list = roots
+    elseif ok and portMod then
         local r = portMod.get_roots and portMod.get_roots() or nil
-        if type(r) == "table" and #r > 0 then return r end
-        if portMod.default_roots then return portMod.default_roots() end
+        if type(r) == "table" and #r > 0 then list = r
+        elseif portMod.default_roots then list = portMod.default_roots() end
     end
-    return {}
+    if ok and portMod and portMod.expand_roots then
+        return portMod.expand_roots(list or {})
+    end
+    return list or {}
 end
 
 local function sha256Str(s)
@@ -74,7 +79,7 @@ function M.load(name, roots)
 
     local function tryLoad(tName)
         for _, root in ipairs(searchRoots) do
-            local dir = util.join(root, "triplet", tName)
+            local dir = util.join(root, "triplets", tName)
             local entry = util.join(dir, "triplet.lua")
             if fs.isfile(entry) then
                 local prevDir = _G.GCPKG_PORT_DIR
@@ -92,7 +97,7 @@ function M.load(name, roots)
     local plugin = tryLoad(name) or tryLoad("native")
     if not plugin then
         error("triplet plugin '" .. tostring(name) ..
-              "' not found under ports/triplet/ in roots: " .. table.concat(searchRoots, ", "))
+              "' not found under triplets/ in roots: " .. table.concat(searchRoots, ", "))
     end
     pluginCache[cacheKey] = plugin
     return plugin
@@ -147,7 +152,7 @@ function M.list(roots)
     local searchRoots = resolve_roots(roots)
     local names = {}
     for _, root in ipairs(searchRoots) do
-        local tdir = util.join(root, "triplet")
+        local tdir = util.join(root, "triplets")
         if fs.isdir(tdir) then
             for _, entry in ipairs(fs.listdir(tdir) or {}) do
                 if entry:sub(1, 1) ~= "." and entry:sub(1, 1) ~= "_" then
@@ -254,7 +259,7 @@ function M.create(name)
     fs.write(p, table.concat({
         "schema: 1",
         "name: " .. name,
-        "description: User triplet override (or create ports/triplet/" .. name .. "/ for a full plugin)",
+        "description: User triplet override (or create core-ports/triplets/" .. name .. "/ for a full plugin)",
         "facts: {}",
         "",
     }, "\n"))
@@ -280,7 +285,7 @@ function M.describe(name)
 end
 
 -- Generic dynamic dispatch to any plugin-implemented adapter method
--- (build-tool / platform adapters live purely in `ports/triplet/<name>/triplet.lua`).
+-- (build-tool / platform adapters live purely in `core-ports/triplets/<name>/triplet.lua`).
 function M.call(method, opts)
     local name = M.active(opts)
     local plugin = M.load(name, opts and opts.roots)

@@ -65,6 +65,7 @@ end
 -- Worker entrypoint invoked concurrently across isolated C++ Lua VMs by
 -- `gcpkg.sys.parallel_map`. Returns serializable metadata (no functions).
 function M._load_port_batch(batch)
+    require("gcpkg.build_rules").install_loader()
     local results = {}
     for i, item in ipairs(batch or {}) do
         local dir = item.dir
@@ -287,65 +288,97 @@ function M.deps(entry, requests, name, allOpts)
     return out
 end
 
+local function parse_inline_req(rawDep, aliases, ports)
+    local s = type(rawDep) == "table" and tostring(rawDep.name or "") or tostring(rawDep or "")
+    local base, feats = s:match("^([^%[]+)%[([^%]]+)%]$")
+    local namePart = base or s
+    namePart = namePart:match("^([^@]+)") or namePart
+    local canon = M.resolve_name(namePart, ports, aliases)
+    if not feats then return canon, nil end
+    local list = {}
+    for tok in feats:gmatch("[^,]+") do
+        tok = util.trim(tok)
+        if tok ~= "" then list[#list + 1] = tok end
+    end
+    return canon, (#list > 0 and list or nil)
+end
+
+local function merged_requests(baseReq, targetName, inlineFeats)
+    if not inlineFeats then return baseReq end
+    local copy = util.deepcopy(baseReq or {})
+    for _, f in ipairs(inlineFeats) do
+        features.add_request(copy, targetName .. ":" .. f)
+    end
+    return copy
+end
+
 -- DFS post-order: dependencies first ("bottom-up"), i.e. the exact order in
 -- which gcpkg will build them.
 function M.order(name, ports, requests, allOpts, roots)
     local aliases = roots and M.aliases(roots) or {}
     local order, seen, stack = {}, {}, {}
-    local function visit(rawN)
-        local n = M.resolve_name(rawN, ports, aliases)
-        if seen[n] then
+    local function visit(rawN, req)
+        local n, inline = parse_inline_req(rawN, aliases, ports)
+        local effReq = merged_requests(req, n, inline)
+        local visitKey = inline and (n .. "[" .. table.concat(inline, ",") .. "]") or n
+        if seen[visitKey] then
             return
         end
-        if stack[n] then
-            error("dependency cycle: " .. table.concat(util.keys(stack), " -> ") .. " -> " .. n)
+        if stack[visitKey] then
+            error("dependency cycle: " .. table.concat(util.keys(stack), " -> ") .. " -> " .. visitKey)
         end
-        stack[n] = true
+        stack[visitKey] = true
         local entry = ports[n]
         if entry and entry.spec then
-            for _, dep in ipairs(M.deps(entry, requests, n, allOpts)) do
+            for _, dep in ipairs(M.deps(entry, effReq, n, allOpts)) do
                 local d = M.resolve_name(M.dep_name(dep), ports, aliases)
                 if not M.is_external(d) and ports[d] then
-                    visit(d)
+                    visit(dep, effReq)
                 end
             end
         end
-        stack[n] = nil
-        seen[n] = true
-        order[#order + 1] = n
+        stack[visitKey] = nil
+        seen[visitKey] = true
+        if not seen[n] then
+            seen[n] = true
+            order[#order + 1] = n
+        end
     end
-    visit(name)
+    visit(name, requests)
     return order
 end
 
 function M.layers(ports, requests, roots)
     local aliases = roots and M.aliases(roots) or {}
     local memo = {}
-    local function layer(n, path)
-        if memo[n] then
-            return memo[n]
+    local function layer(rawN, path, req)
+        local n, inline = parse_inline_req(rawN, aliases, ports)
+        local effReq = merged_requests(req, n, inline)
+        local key = inline and (n .. "[" .. table.concat(inline, ",") .. "]") or n
+        if memo[key] then
+            return memo[key]
         end
-        if path[n] then
+        if path[key] then
             return 0
         end
-        path[n] = true
+        path[key] = true
         local entry = ports[n]
         local best = 0
         if entry and entry.spec then
-            for _, dep in ipairs(M.deps(entry, requests, n)) do
+            for _, dep in ipairs(M.deps(entry, effReq, n)) do
                 local d = M.resolve_name(M.dep_name(dep), ports, aliases)
                 if not M.is_external(d) and ports[d] then
-                    best = math.max(best, layer(d, path) + 1)
+                    best = math.max(best, layer(dep, path, effReq) + 1)
                 end
             end
         end
-        path[n] = nil
-        memo[n] = best
+        path[key] = nil
+        memo[key] = best
         return best
     end
     local out = {}
     for _, name in ipairs(util.keys(ports)) do
-        out[name] = layer(name, {})
+        out[name] = layer(name, {}, requests)
     end
     return out
 end

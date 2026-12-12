@@ -11,7 +11,7 @@ url_template: "https://codeload.github.com/certifi/python-certifi/tar.gz/refs/ta
 source:
   strip: 1
   url: "https://codeload.github.com/certifi/python-certifi/tar.gz/refs/tags/2026.11.20"
-dependencies: ["python", "python/build-rules"]
+dependencies: ["toolchains/python", "systems/python"]
 
 options:
   verbose:

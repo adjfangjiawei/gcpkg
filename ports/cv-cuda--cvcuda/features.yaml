@@ -14,7 +14,7 @@ source:
   strip: 1
   url: "https://codeload.github.com/CVCUDA/CV-CUDA/tar.gz/refs/tags/v0.19.0"
   sha256: "8659124529341bdffeb11d88c2ed189a68d5817dd3f77a35248824dd29bd2fed"
-dependencies: ["nvidia", "suites/cmake"]
+dependencies: ["nvidia", "systems/cmake"]
 
 options:
   build_tests:

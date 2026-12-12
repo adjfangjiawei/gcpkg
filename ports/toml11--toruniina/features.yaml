@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/ToruNiina/toml11/tar.gz/refs/tags/v{v
 source:
   url: "https://codeload.github.com/ToruNiina/toml11/tar.gz/refs/tags/v4.4.0"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   build_testing:

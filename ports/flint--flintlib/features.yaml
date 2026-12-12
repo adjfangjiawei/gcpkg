@@ -10,7 +10,7 @@ compat_ring: 0
 source:
   url: "https://codeload.github.com/flintlib/flint/tar.gz/refs/tags/v3.6.0"
   strip: 1
-dependencies: ["gmp--gmplib", "mpfr--gnu", "suites/cmake"]
+dependencies: ["gmp--gmplib", "mpfr--gnu", "systems/cmake"]
 
 features:
   static:

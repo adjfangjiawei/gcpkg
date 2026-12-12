@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/taskflow/taskflow/tar.gz/refs/tags/v{
 source:
   url: "https://codeload.github.com/taskflow/taskflow/tar.gz/refs/tags/v4.1.0"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   build_testing:

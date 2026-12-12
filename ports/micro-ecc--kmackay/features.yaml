@@ -57,7 +57,7 @@ features:
   cmake:
     default: false
     description: "Build via CMake + Ninja"
-    requires: ["suites/cmake"]
+    requires: ["systems/cmake"]
     conflicts: ["cc", "vcpkg"]
   vcpkg:
     default: false

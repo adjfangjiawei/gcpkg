@@ -33,12 +33,12 @@ features:
   cmake:
     default: false
     description: "Build via official upstream CMakeLists.txt (CMake + Ninja)"
-    requires: ["suites/cmake"]
+    requires: ["systems/cmake"]
     conflicts: ["cc", "meson", "system", "dnf", "brew", "vcpkg"]
   meson:
     default: false
     description: "Build via official upstream meson.build (Meson + Ninja)"
-    requires: ["suites/meson"]
+    requires: ["systems/meson"]
     conflicts: ["cc", "cmake", "system", "dnf", "brew", "vcpkg"]
   system:
     default: false

@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/g-truc/glm/tar.gz/refs/tags/{version}
 source:
   url: "https://codeload.github.com/g-truc/glm/tar.gz/refs/tags/1.0.3"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   glm_build_install:

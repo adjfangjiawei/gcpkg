@@ -11,7 +11,7 @@ compat_ring: 0
 source:
   url: "https://www-fourier.univ-grenoble-alpes.fr/~parisse/debian/dists/stable/main/source/giac_2.1.0-1.tar.gz"
   strip: 1
-dependencies: ["gmp--gmplib", "mpfr--gnu", "ntl--libntl", "gsl--gnu", "zlib--madler", "suites/autotools"]
+dependencies: ["gmp--gmplib", "mpfr--gnu", "ntl--libntl", "gsl--gnu", "zlib--madler", "systems/autotools"]
 
 features:
   static:

@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/ggml-org/ggml/tar.gz/refs/tags/v{vers
 source:
   url: "https://codeload.github.com/ggml-org/ggml/tar.gz/refs/tags/v1.2.0"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   ggml_build_tests:

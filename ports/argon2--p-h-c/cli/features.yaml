@@ -11,7 +11,7 @@ url_template: "https://codeload.github.com/P-H-C/phc-winner-argon2/tar.gz/refs/t
 source:
   url: "https://codeload.github.com/P-H-C/phc-winner-argon2/tar.gz/refs/tags/20190702"
   strip: 1
-dependencies: ["argon2--p-h-c/lib", "suites/cmake"]
+dependencies: ["argon2--p-h-c/lib", "systems/cmake"]
 
 features:
   default:

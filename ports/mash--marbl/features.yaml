@@ -11,7 +11,7 @@ compat_ring: 0
 source:
   strip: 1
   url: "https://codeload.github.com/marbl/Mash/tar.gz/refs/tags/v2.3"
-dependencies: ["capnproto", "gsl--gnu", "zlib--madler", "suites/autotools"]
+dependencies: ["capnproto", "gsl--gnu", "zlib--madler", "systems/autotools"]
 
 features:
   static:

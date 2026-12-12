@@ -15,7 +15,7 @@ source:
 versions:
   2.6.1: "{}"
   2.6.0: "{}"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   build_testing:

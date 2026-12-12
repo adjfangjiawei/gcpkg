@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/cisco/libsrtp/tar.gz/refs/tags/v{vers
 source:
   strip: 1
   url: "https://codeload.github.com/cisco/libsrtp/tar.gz/refs/tags/v2.8.3"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   build_testing:

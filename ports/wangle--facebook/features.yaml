@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/facebook/wangle/tar.gz/refs/tags/v{ve
 source:
   url: "https://codeload.github.com/facebook/wangle/tar.gz/refs/tags/v2026.12.07.00"
   strip: 1
-dependencies: ["folly--facebook", "fizz--facebookincubator", "cmake--kitware"]
+dependencies: ["folly--facebook", "fizz--facebookincubator", "toolchains/cmake--kitware"]
 
 options:
   build_testing:

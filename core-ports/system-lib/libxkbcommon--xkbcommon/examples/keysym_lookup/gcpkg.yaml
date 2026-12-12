@@ -1,0 +1,5 @@
+name: libxkbcommon-keysym_lookup
+version: 0.1.0
+dependencies:
+  - system-lib/libxkbcommon--xkbcommon
+project: "libxkbcommon-keysym"

@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/SanderMertens/flecs/tar.gz/refs/tags/
 source:
   url: "https://codeload.github.com/SanderMertens/flecs/tar.gz/refs/tags/v4.2.0"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   flecs_static:

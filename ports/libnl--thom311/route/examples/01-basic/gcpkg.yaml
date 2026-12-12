@@ -1,4 +1,0 @@
-name: libnl-route-01-basic
-version: 0.1.0
-dependencies:
-  - libnl--thom311/route

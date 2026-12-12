@@ -11,7 +11,7 @@ url_template: "https://codeload.github.com/psf/requests/tar.gz/refs/tags/v{versi
 source:
   strip: 1
   url: "https://codeload.github.com/psf/requests/tar.gz/refs/tags/v2.34.2"
-dependencies: ["py-urllib3--urllib3", "py-certifi--certifi", "py-idna--kjd", "py-charset-normalizer--jawah", "python", "python/build-rules"]
+dependencies: ["py-urllib3--urllib3", "py-certifi--certifi", "py-idna--kjd", "py-charset-normalizer--jawah", "toolchains/python", "systems/python"]
 
 options:
   verbose:

@@ -32,7 +32,7 @@ features:
     description: "Build via CMake + Ninja (default)"
     args: []
     conflicts: ["cc"]
-    requires: ["suites/cmake"]
+    requires: ["systems/cmake"]
   cc:
     default: false
     description: "Build directly via gcpkg.build.cc (Clang + LLD, zero CMake configure)"

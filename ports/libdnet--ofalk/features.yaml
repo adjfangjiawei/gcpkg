@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/ofalk/libdnet/tar.gz/refs/tags/libdne
 source:
   url: "https://codeload.github.com/ofalk/libdnet/tar.gz/refs/tags/libdnet-1.18.3"
   strip: 1
-dependencies: ["suites/autotools"]
+dependencies: ["systems/autotools"]
 
 options:
   python:

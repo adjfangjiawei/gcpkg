@@ -31,5 +31,5 @@ features:
   header-only:
     default: true
     description: "Install canonical Abseil public headers and pinned options.h via CMake"
-    requires: ["suites/cmake"]
+    requires: ["systems/cmake"]
     args: []

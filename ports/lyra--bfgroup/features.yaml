@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/bfgroup/Lyra/tar.gz/refs/tags/{versio
 source:
   url: "https://codeload.github.com/bfgroup/Lyra/tar.gz/refs/tags/1.8.0"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   build_testing:

@@ -11,7 +11,7 @@ compat_ring: 0
 source:
   url: "https://codeload.github.com/apache/activemq-cpp/tar.gz/refs/tags/activemq-cpp-3.9.5"
   strip: 1
-dependencies: ["apr--apache", "openssl", "zlib--madler", "suites/autotools"]
+dependencies: ["apr--apache", "openssl", "zlib--madler", "systems/autotools"]
 
 features:
   static:

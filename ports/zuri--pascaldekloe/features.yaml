@@ -29,7 +29,7 @@ features:
   library:
     default: true
     description: "Build all upstream zig build installArtifact outputs (libzuri.a, cross libs, bench, fuzzers)"
-    requires: ["zig--ziglang"]
+    requires: ["toolchains/zig--ziglang"]
     args: []
   no-library:
     default: false
@@ -66,7 +66,7 @@ features:
   tests:
     default: true
     description: "Run zig build -j1 test (unit tests and fuzz sample quick-checks)"
-    requires: ["zig--ziglang"]
+    requires: ["toolchains/zig--ziglang"]
     args: []
   no-tests:
     default: false
@@ -76,7 +76,7 @@ features:
   examples:
     default: true
     description: "Build the upstream demo.c C ABI example"
-    requires: ["zig--ziglang"]
+    requires: ["toolchains/zig--ziglang"]
     args: []
   no-examples:
     default: false
@@ -86,7 +86,7 @@ features:
   sanity:
     default: true
     description: "Run demo.c as a real C consumer linked against libzuri.a"
-    requires: ["zig--ziglang"]
+    requires: ["toolchains/zig--ziglang"]
     args: []
   no-sanity:
     default: false

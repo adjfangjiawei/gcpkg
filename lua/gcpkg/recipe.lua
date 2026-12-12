@@ -1,17 +1,8 @@
--- Declarative port recipes: the bottom layer of the port ecosystem.
+-- Declarative port recipes: pure microkernel dispatcher.
 --
--- A library that uses a stock build system can be described in ~15 lines:
---   local recipe = require("gcpkg.recipe")
---   return recipe.cmake {
---     name="zlib", version="1.3.1", source={url=..., sha256=...},
---     exports={includes={"@PREFIX@/include"}, libdirs={"@LIBDIR@"}, libs={"z"}},
---   }
--- Every configurable option (linkage, build_type, pic, CMake defines, Meson
--- options, configure/build args, Make vars, generator, targets, env, etc.) can
--- be overridden from the project's gcpkg.yaml / gcpkg.lua / CLI without editing
--- the port's build.lua.
---
--- Supported kinds: cmake, meson, autotools, make, gn, python, cargo, header, auto.
+-- Zero build-system implementations or templates live here: every `recipe.<kind>`
+-- dynamically dispatches to the corresponding plugin port declared in
+-- `core-ports/systems/build-systems.yaml` via `gcpkg.build_rules`.
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local optionsMod = require("gcpkg.options")
@@ -94,7 +85,7 @@ local function run_kind(kind, spec, ctx, featureArgs)
     local srcBase = opt.source_subdir and util.join(ctx.src, opt.source_subdir) or ctx.src
 
     if kind == "auto" then
-        local auto = require("gcpkg.build.auto")
+        local auto = require("gcpkg.build_rules").auto()
         local detected = auto.available(srcBase, ctx.ports)
         if detected and detected ~= "header" then
             return run_kind(detected, spec, ctx, featureArgs)
@@ -106,139 +97,35 @@ local function run_kind(kind, spec, ctx, featureArgs)
         }
     end
 
-    if kind == "autotools" then
-        local autotools = require("gcpkg.build.autotools")
-        local cfg = spec.autotools or {}
-        local srcDir = opt.source_subdir and util.join(ctx.src, opt.source_subdir) or ctx.src
-        local cfgArgs = type(cfg.args) == "function" and cfg.args(ctx)
-                        or cfg.args or {}
-        local rawArgs = util.concat(mopts.args or {}, util.deepcopy(cfgArgs), featureArgs, mopts.override_args or {})
-        if linkage == "shared" then
-            rawArgs[#rawArgs + 1] = "--enable-shared"
-            rawArgs[#rawArgs + 1] = "--disable-static"
-        elseif linkage == "static" then
-            rawArgs[#rawArgs + 1] = "--disable-shared"
-            rawArgs[#rawArgs + 1] = "--enable-static"
-        elseif linkage == "both" then
-            rawArgs[#rawArgs + 1] = "--enable-shared"
-            rawArgs[#rawArgs + 1] = "--enable-static"
-        end
-        if opt.pic == true then
-            rawArgs[#rawArgs + 1] = "--with-pic"
-        elseif opt.pic == false then
-            rawArgs[#rawArgs + 1] = "--without-pic"
-        end
-        local args = optionsMod.apply_args(rawArgs, opt)
-        -- Shared triplet facts short-circuit AC_CHECK_* for EVERY
-        -- autotools port; appended last so user global facts win.
-        args = util.concat(args, require("gcpkg.triplet").autotools_args({
-            cc = ctx.env.CC,
-            cxx = ctx.env.CXX,
-            cpp = ctx.env.CPP,
-            lib_facts = cfg.lib_facts,
-        }))
-        local vars = util.merge(
-            mopts.vars or {},
-            type(cfg.vars) == "function" and cfg.vars(ctx) or cfg.vars or {},
-            mopts.override_vars or {},
-            opt.vars or {}
-        )
-        return autotools.all {
-            src = srcDir,
-            configure = cfg.configure and util.join(srcDir, cfg.configure) or nil,
-            prefix = ctx.prefix,
-            exec = ctx.exec,
-            log = ctx.log,
-            jobs = opt.jobs or cfg.jobs or ctx.jobs,
-            env = withBuildTypeEnv(ctx.env, buildType, nil),
-            args = args,
-            vars = vars,
-            targets = opt.targets or cfg.targets,
-            install_target = opt.install_target or cfg.install_target or "install",
+    -- Pure microkernel dispatch: ALL build systems (including bootstrap roots)
+    -- live as versioned plugin ports declared in `build-systems.yaml`.
+    local buildRules = require("gcpkg.build_rules")
+    if buildRules.spec_for(kind, ctx.ports) then
+        local impl = ctx.build_rule(kind)
+        local h = {
+            feature_args = featureArgs,
+            linkage = linkage,
+            build_type = buildType,
+            options = optionsMod,
+            dependency_prefixes = dependencyPrefixes,
+            with_build_type_env = withBuildTypeEnv,
         }
-
-    elseif kind == "make" then
-        local make = require("gcpkg.build.make")
-        local cfg = spec.make or {}
+        if type(impl.run_recipe) == "function" then
+            return impl.run_recipe(spec, ctx, h)
+        end
+        local cfg = spec[kind] or {}
         local srcDir = opt.source_subdir and util.join(ctx.src, opt.source_subdir)
                        or (cfg.source and util.join(ctx.src, cfg.source) or ctx.src)
-        local vars = util.merge(
-            mopts.vars or {},
-            type(cfg.vars) == "function" and cfg.vars(ctx) or cfg.vars or {},
-            mopts.override_vars or {}
-        )
-        -- Hand-written Makefiles often hard-code CC=gcc, which would bypass
-        -- our interceptor. Command-line make variables win over the file.
-        if not vars.CC then
-            vars.CC = ctx.compiler.wrapper_cc
-        end
-        if not vars.CXX then
-            vars.CXX = ctx.compiler.wrapper_cxx
-        end
-        local rawTargets = opt.targets or (type(cfg.targets) == "function" and cfg.targets(ctx) or cfg.targets) or {}
-        local targets = util.deepcopy(rawTargets)
-        if cfg.pass_args ~= false then
-            local allArgs = optionsMod.apply_args(featureArgs, opt)
-            for _, a in ipairs(allArgs) do
-                local k, v = tostring(a):match("^([%w_]+)=(.*)$")
-                if k then
-                    vars[k] = v
-                else
-                    targets[#targets + 1] = a
-                end
-            end
-        end
-        for k, v in pairs(opt.vars or {}) do
-            vars[k] = v
-        end
-        local buildEnv = withBuildTypeEnv(ctx.env, buildType, opt.pic)
-        make.run {
-            cwd = srcDir, exec = ctx.exec, log = ctx.log,
-            jobs = opt.jobs or cfg.jobs or ctx.jobs, env = buildEnv,
-            vars = vars, targets = targets,
-        }
-        local installTarget = opt.install_target ~= nil and opt.install_target or cfg.install_target
-        if installTarget and installTarget ~= "" then
-            make.run {
-                cwd = srcDir, exec = ctx.exec, log = ctx.log,
-                jobs = opt.jobs or cfg.jobs or ctx.jobs, env = buildEnv,
-                vars = vars, targets = { installTarget },
-            }
-        end
-        return {}
-
-    else
-        -- Generic microkernel dispatch: ALL non-bootstrap build systems are
-        -- extensible versioned tool ports declared in `build-systems.yaml`.
-        -- Zero build-tool list is hardcoded in `lua/gcpkg/recipe.lua`.
-        local buildRules = require("gcpkg.build_rules")
-        if buildRules.spec_for(kind, ctx.ports) then
-            local impl = ctx.build_rule(kind)
-            local h = {
-                feature_args = featureArgs,
-                linkage = linkage,
-                build_type = buildType,
-                options = optionsMod,
-                dependency_prefixes = dependencyPrefixes,
-                with_build_type_env = withBuildTypeEnv,
-            }
-            if type(impl.run_recipe) == "function" then
-                return impl.run_recipe(spec, ctx, h)
-            end
-            local cfg = spec[kind] or {}
-            local srcDir = opt.source_subdir and util.join(ctx.src, opt.source_subdir)
-                           or (cfg.source and util.join(ctx.src, cfg.source) or ctx.src)
-            local rawArgs = util.concat(mopts.args or {}, util.deepcopy(cfg.args or {}), featureArgs, mopts.override_args or {})
-            local args = optionsMod.apply_args(rawArgs, opt)
-            return impl.all(util.merge(cfg, {
-                name = spec.name, src = srcDir, build_dir = ctx.build_dir,
-                prefix = ctx.prefix, exec = ctx.exec, log = ctx.log,
-                jobs = opt.jobs or cfg.jobs or ctx.jobs, env = ctx.env,
-                args = args, build_type = buildType, linkage = linkage,
-            }))
-        end
-        error("unknown recipe kind '" .. tostring(kind) .. "' (not a bootstrap primitive and not declared in build-systems.yaml)")
+        local rawArgs = util.concat(mopts.args or {}, util.deepcopy(cfg.args or {}), featureArgs, mopts.override_args or {})
+        local args = optionsMod.apply_args(rawArgs, opt)
+        return impl.all(util.merge(cfg, {
+            name = spec.name, src = srcDir, build_dir = ctx.build_dir,
+            prefix = ctx.prefix, exec = ctx.exec, log = ctx.log,
+            jobs = opt.jobs or cfg.jobs or ctx.jobs, env = ctx.env,
+            args = args, build_type = buildType, linkage = linkage,
+        }))
     end
+    error("unknown recipe kind '" .. tostring(kind) .. "' (not declared in build-systems.yaml)")
 end
 
 function M.define(spec)
@@ -267,7 +154,7 @@ function M.define(spec)
 
     -- Generic declarative install-channel dispatch (`channels:` in features.yaml).
     -- Zero channel names are hardcoded here: OS & foreign channels are discovered
-    -- dynamically from `ports/install-channels.yaml` via `gcpkg.channels`.
+    -- dynamically from `core-ports/channels/install-channels.yaml` via `gcpkg.channels`.
     local function try_channel_install(ctx)
         local chMap = portTable.channels or (ctx.meta and ctx.meta.channels)
         if type(chMap) ~= "table" or next(chMap) == nil then
@@ -352,19 +239,8 @@ function M.define(spec)
     return portTable
 end
 
--- Bootstrap recipe constructors; ALL other build-system constructors
--- (`recipe.cmake`, `recipe.meson`, `recipe.gn`, `recipe.bazel`, ...) are
--- provided dynamically by the metatable below via `ports/build-systems.yaml`.
-function M.autotools(spec)
-    spec.kind = "autotools"
-    return M.define(spec)
-end
-
-function M.make(spec)
-    spec.kind = "make"
-    return M.define(spec)
-end
-
+-- ALL build-system recipe constructors (`recipe.<kind>`) are provided
+-- dynamically by the metatable below via `core-ports/systems/build-systems.yaml`.
 setmetatable(M, {
     __index = function(_, kind)
         if type(kind) ~= "string" or kind:sub(1, 1) == "_" then
@@ -531,83 +407,26 @@ function M.header(spec)
         emitHeaderPc(pcName)
         if pcName ~= slug then emitHeaderPc(slug) end
 
-        -- Build relocatable CMake INTERFACE properties (converting sibling store paths to ${_IMPORT_PREFIX}/..).
-        local storePrefixDir = util.dirname(ctx.prefix)
-        local function relocPath(p)
-            local sp = tostring(p):gsub("\\", "/")
-            local base = tostring(storePrefixDir):gsub("\\", "/") .. "/"
-            if sp:sub(1, #base) == base then
-                return "${_IMPORT_PREFIX}/../" .. sp:sub(#base + 1)
+        -- Generic plugin export hook: let any registered build-system plugin
+        -- (e.g. `systems/cmake` for `*Config.cmake`) emit its native header
+        -- package metadata without hardcoding any build system in `recipe.lua`.
+        local buildRules = require("gcpkg.build_rules")
+        local headerMeta = {
+            header = h,
+            libdir = libdir,
+            incdir = incdir,
+            slug = slug,
+            version = cleanVer,
+            defines = hdrDefines,
+            dep_includes = depIncs,
+            dep_libdirs = depLibdirs,
+            dep_libs = depLibs,
+        }
+        for _, entry in ipairs(buildRules.ordered_plugins(ctx.ports)) do
+            local okP, mod = pcall(buildRules.load, entry.name, { direct = true, roots = ctx.ports })
+            if okP and type(mod) == "table" and type(mod.emit_header_export) == "function" then
+                mod.emit_header_export(ctx, headerMeta)
             end
-            return sp
-        end
-        local cmIncs = { "${_IMPORT_PREFIX}/include" }
-        for _, di in ipairs(depIncs) do
-            if di ~= incdir then cmIncs[#cmIncs + 1] = relocPath(di) end
-        end
-        local cmIncProp = table.concat(cmIncs, ";")
-        local cmExtraProps = ""
-        if #hdrDefines > 0 then
-            cmExtraProps = cmExtraProps .. "\n      INTERFACE_COMPILE_DEFINITIONS \"" .. table.concat(hdrDefines, ";") .. "\""
-        end
-        if #depLibdirs > 0 then
-            local cmDirs = {}
-            for _, dl in ipairs(depLibdirs) do cmDirs[#cmDirs + 1] = relocPath(dl) end
-            cmExtraProps = cmExtraProps .. "\n      INTERFACE_LINK_DIRECTORIES \"" .. table.concat(cmDirs, ";") .. "\""
-        end
-        if #depLibs > 0 then
-            cmExtraProps = cmExtraProps .. "\n      INTERFACE_LINK_LIBRARIES \"" .. table.concat(depLibs, ";") .. "\""
-        end
-        local function writeHeaderCmake(pkgName, targetName, aliasTarget)
-            local cmakeDir = util.join(libdir, "cmake", pkgName)
-            local cmakeCfg = util.join(cmakeDir, pkgName .. "Config.cmake")
-            if fs.isfile(cmakeCfg) then return end
-            fs.mkdirs(cmakeDir)
-            local guard = "_GCPKG_" .. pkgName:upper():gsub("[^A-Z0-9]", "_") .. "_LOADED"
-            local aliasBlock = ""
-            if aliasTarget and aliasTarget ~= targetName then
-                aliasBlock = string.format([[
-  if(NOT TARGET %s)
-    add_library(%s INTERFACE IMPORTED)
-    set_target_properties(%s PROPERTIES
-      INTERFACE_INCLUDE_DIRECTORIES "%s"%s
-    )
-  endif()
-]], aliasTarget, aliasTarget, aliasTarget, cmIncProp, cmExtraProps)
-            end
-            fs.write(cmakeCfg, string.format([[
-get_property(_gcpkg_loaded GLOBAL PROPERTY %s)
-if(NOT _gcpkg_loaded)
-  set_property(GLOBAL PROPERTY %s TRUE)
-  get_filename_component(_IMPORT_PREFIX "${CMAKE_CURRENT_LIST_FILE}" PATH)
-  get_filename_component(_IMPORT_PREFIX "${_IMPORT_PREFIX}" PATH)
-  get_filename_component(_IMPORT_PREFIX "${_IMPORT_PREFIX}" PATH)
-  get_filename_component(_IMPORT_PREFIX "${_IMPORT_PREFIX}" PATH)
-  if(NOT TARGET %s)
-    add_library(%s INTERFACE IMPORTED)
-    set_target_properties(%s PROPERTIES
-      INTERFACE_INCLUDE_DIRECTORIES "%s"%s
-    )
-  endif()
-%sendif()
-]], guard, guard, targetName, targetName, targetName, cmIncProp, cmExtraProps, aliasBlock))
-            fs.write(util.join(cmakeDir, pkgName .. "ConfigVersion.cmake"), string.format([[
-set(PACKAGE_VERSION "%s")
-if(PACKAGE_VERSION VERSION_LESS PACKAGE_FIND_VERSION)
-  set(PACKAGE_VERSION_COMPATIBLE FALSE)
-else()
-  set(PACKAGE_VERSION_COMPATIBLE TRUE)
-  if(PACKAGE_FIND_VERSION STREQUAL PACKAGE_VERSION)
-    set(PACKAGE_VERSION_EXACT TRUE)
-  endif()
-endif()
-]], cleanVer))
-        end
-        local cmPkg = h.cmake_package or slug
-        local cmTgt = h.cmake_target or (cmPkg .. "::" .. cmPkg)
-        writeHeaderCmake(cmPkg, cmTgt, slug .. "::" .. slug)
-        if cmPkg ~= slug then
-            writeHeaderCmake(slug, slug .. "::" .. slug, cmTgt)
         end
         return {
             includes = util.uniq(util.concat({ incdir }, depIncs)),

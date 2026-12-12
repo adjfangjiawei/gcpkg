@@ -11,7 +11,7 @@ compat_ring: 0
 source:
   strip: 1
   url: "https://codeload.github.com/zauguin/i18n-cpp/tar.gz/1d8dd3e53bc0"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 features:
   static:

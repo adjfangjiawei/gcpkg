@@ -1,5 +1,0 @@
-name: libXdmcp-xorg-basic
-version: 0.1.0
-dependencies:
-  - libXdmcp--xorg
-schema: 1

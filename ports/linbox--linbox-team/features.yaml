@@ -11,7 +11,7 @@ compat_ring: 0
 source:
   url: "https://codeload.github.com/linbox-team/linbox/tar.gz/refs/tags/v1.7.1"
   strip: 1
-dependencies: ["gmp--gmplib", "givaro--linbox-team", "fflas-ffpack--linbox-team", "ntl--libntl", "flint--flintlib", "suites/autotools"]
+dependencies: ["gmp--gmplib", "givaro--linbox-team", "fflas-ffpack--linbox-team", "ntl--libntl", "flint--flintlib", "systems/autotools"]
 
 features:
   static:

@@ -11,7 +11,7 @@ compat_ring: 0
 source:
   url: "https://codeload.github.com/BRiAl/BRiAl/tar.gz/refs/tags/1.2.15"
   strip: 1
-dependencies: ["boost--boostorg", "suites/autotools"]
+dependencies: ["boost--boostorg", "systems/autotools"]
 
 features:
   static:

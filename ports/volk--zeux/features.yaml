@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/zeux/volk/tar.gz/refs/tags/vulkan-sdk
 source:
   strip: 1
   url: "https://codeload.github.com/zeux/volk/tar.gz/refs/tags/vulkan-sdk-1.4.304.0"
-dependencies: ["vulkan--khronosgroup/headers", "suites/cmake"]
+dependencies: ["vulkan--khronosgroup/headers", "systems/cmake"]
 
 options:
   volk_install:

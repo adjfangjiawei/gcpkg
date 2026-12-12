@@ -9,9 +9,11 @@
 1. **定位**：`gcpkg` 是面向 AI Agent 与开发者的**无头 IDE / 原子化元包管理器**（`0BSD` 协议），统一管理 C/C++ 库、多语言工具链、构建系统插件、硬件 SDK 以及桌面/CLI 应用软件。
 2. **纯净微内核（严禁在内核写死构建工具或安装渠道个数）**：
    - C++ 本体（`Source/Core/`）仅保留最小自举三件套（`libarchive`、`libcurl`、`EVP_sha256`）与进程/文件系统/Lua 宿主能力。
-   - `lua/gcpkg/build/` 仅保留最小自举原语（`cc`、`make`、`autotools`、`external`、`auto`）。
-   - 所有高层构建系统（`cmake`、`meson`、`gn`、`cargo`、`go`、`zig`、`npm`、`python`、`cabal`、`dune`、`dub`、`fpm`、`asdf` 及未来扩展）**一律作为版本化规则端口维护在 `ports/<tool>/build-rules/`**，通过 [ports/build-systems.yaml](../ports/build-systems.yaml) 与 `lua/gcpkg/build_rules.lua` 声明注册与动态调度。
-   - **所有安装渠道同样贯彻微内核“渠道即 Port”原则**：`lua/gcpkg/backends.lua` 仅保留 5 个最小自举原语（`native`、`url`、`git`、`local`、`call`）；所有 OS 包管理器渠道（`apt`、`dnf`、`pacman`、`apk`、`zypper`、`nix`、`brew`、`macports`、`winget`、`scoop`、`choco`、`pkg`、`flatpak`、`snap`）及外部生态渠道（`pkgconfig`、`vcpkg`、`conan`、`github`、`system` 等）**一律作为版本化端口维护在 `ports/channels/<name>/`**，通过 [ports/install-channels.yaml](../ports/install-channels.yaml) 与 `lua/gcpkg/channels.lua` 动态加载，内核中零硬编码渠道表。
+   - 全部微内核扩展插件独立维护在与 `ports/` 齐平的专用端口目录 `core-ports/` 下（与 `ports/` 共享统一命名空间、可自由互相引用），彻底避免插件目录与软件本体混杂：
+     - **构建系统插件（`core-ports/systems/<name>/`）**：全部构建系统适配器——含冷启动自举根（`systems/cc`、`systems/make`、`systems/autotools`、`systems/external`，默认 `system` 模式）及高层构建系统（`systems/cmake`、`systems/meson`、`systems/gn`、`systems/cargo`、`systems/zig`、`systems/go`、`systems/npm`、`systems/python`、`systems/cabal`、`systems/dune`、`systems/dub`、`systems/fpm`、`systems/asdf` 等）——一律通过 [core-ports/systems/build-systems.yaml](../core-ports/systems/build-systems.yaml) 与 `lua/gcpkg/build_rules.lua` 声明注册与动态调度，`lua/gcpkg/build/` 仅保留薄转发代理。
+     - **安装渠道插件（`core-ports/channels/<name>/`）**：`lua/gcpkg/backends.lua` 仅保留 5 个最小自举原语（`native`、`url`、`git`、`local`、`call`）；所有 OS 包管理器渠道（`apt`、`dnf`、`pacman`、`apk`、`zypper`、`nix`、`brew`、`macports`、`winget`、`scoop`、`choco`、`pkg`、`flatpak`、`snap`）及外部生态渠道（`pkgconfig`、`vcpkg`、`conan`、`github`、`system` 等）一律通过 [core-ports/channels/install-channels.yaml](../core-ports/channels/install-channels.yaml) 与 `lua/gcpkg/channels.lua` 动态加载，内核中零硬编码渠道表。
+     - **目标平台 Triplet 插件（`core-ports/triplets/<name>/`）**：每个目标平台/ABI Triplet 作为独立插件端口实现（`native`、`x64-linux-clang`、`x64-linux-musl-clang` 等），`lua/gcpkg/triplet.lua` 仅保留通用插件加载与动态转发。
+     - **组合元包（`core-ports/suites/<name>/`）**：将工具本体（`ports/`）与规则插件（`core-ports/systems/`）按需聚合成易用套件。
    - **CLI 参数严禁写死或限死具体构建系统与安装渠道枚举**：命令行只定义通用参数槽位（如 `--system=<name>`、`--cmd=<command>`、`<channel>:<pkg>`），不校验或限制具体构建工具/渠道名称；一切可选值均由当前生效注册表（`ports/` 与项目本地 `gcpkg-ports/`）的 `build-systems.yaml` / `install-channels.yaml` 动态注册，并通过 `gcpkg systems` / `gcpkg channels` / `gcpkg backends` 运行时发现。
 3. **多种安装渠道与多构建方式选择（严禁后续 Port 遗忘）**：
    - 任何库、工具或应用 Port 在合理场景下应通过 `features.yaml` 支持多种构建方式与多种安装渠道的互斥切换，例如：`cmake` / `cc`（直接源码无 CMake 编译）/ `binary`（预编译二进制）/ `system`（自动探测宿主机 OS 渠道）/ `apt` / `dnf` / `brew` / `winget` / `scoop` / `choco` / `pacman` / `vcpkg` 等。
@@ -134,15 +136,14 @@
 以下为当前主干已实现的核心架构与系统能力：
 
 1. **微内核与可扩展构建系统 + 安装渠道插件（零内核硬编码）**：
-   - 构建系统内核 `lua/gcpkg/build/` 仅保留 5 个最小自举原语（`cc`、`make`、`autotools`、`external`、`auto`）；[ports/build-systems.yaml](../ports/build-systems.yaml) 已声明并实装 **13 套** 版本化构建规则插件（`cmake`、`gn`、`meson`、`cargo`、`zig`、`go`、`npm`、`python`、`cabal`、`dune`、`dub`、`fpm`、`asdf`）。
-   - 安装渠道内核 `lua/gcpkg/backends.lua` 仅保留 5 个最小自举原语（`native`、`url`、`git`、`local`、`call`）与 `syspkg` 自动路由；[ports/install-channels.yaml](../ports/install-channels.yaml) 与 `lua/gcpkg/channels.lua` 已实装 **19 个版本化安装渠道端口**（14 个 OS 渠道：`channels/apt`、`dnf`、`pacman`、`apk`、`zypper`、`nix`、`brew`、`macports`、`winget`、`scoop`、`choco`、`pkg`、`flatpak`、`snap`；5 个生态渠道：`channels/pkgconfig`、`vcpkg`、`conan`、`github`、`system`）。
+   - 微内核扩展统一收口于与 `ports/` 齐平的 `core-ports/`（统一命名空间、互相引用）：[core-ports/systems/build-systems.yaml](../core-ports/systems/build-systems.yaml) 已声明并实装 **17 套** 版本化构建系统插件（含 4 个冷启动自举根 `systems/cc`、`systems/make`、`systems/autotools`、`systems/external` 与 13 套高层构建系统）；[core-ports/channels/install-channels.yaml](../core-ports/channels/install-channels.yaml) 与 `lua/gcpkg/channels.lua` 已实装 **19 个版本化安装渠道端口**；`core-ports/triplets/` 已实装 **10 个目标平台 Triplet 插件端口**；`core-ports/suites/` 收录 **22 个组合元包**。
 2. **原子化工程基础设施与多构建系统项目驱动**：
    - `lua/gcpkg/atomic.lua`：统一提供 `detect_version`、`version_ge`/`version_lt`/`version_in_range`/`version_dispatch`、`check_version_range`、`collect_files`、`find_dep`、`collect_dep_flags`、`write_pkgconfig`。
    - `lua/gcpkg/port.lua`：提供 `_G.GCPKG_PORT_DIR` 自动注入（支持同家族共享 `_common.lua` 且自动计入 `buildHash` 缓存失效）与 `cfg._resolved` O(N) 菱形 DAG 会话级记忆化。
    - `lua/gcpkg/project.lua`：同时支持 `gcpkg.lua` / `build.lua` 原生入口，并支持对同一项目目录按需通过 `--system=cmake|meson|gn|makefile` 或 `--cmd="sh build.sh"` 无缝切换构建系统。
    - **标杆实现**：`ports/abseil/`（`abseil/headers` + 22 个严格无环原子模块 + 零重编 `abslConfig.cmake` 聚合伞包；全部 22 个原子 `features.yaml` 支持选择 `cmake` / `cc` / `system` / `apt` / `dnf` / `brew` / `pacman` / `vcpkg` 构建与安装方式；全部 24 个端口均配备最小原子依赖的 6 构建系统统一 `examples/`）。
 3. **Clang + LLD 一等公民与跨编译器安全门禁**：
-   - C/C++ 默认 `clang` + `ld.lld`；Rust/Cargo 规则（`ports/rust--rust-lang/build-rules/rules.lua`）自动接线 `ld.lld` / `rust-lld` 覆盖主程序与 `build.rs`；Haskell/Dlang 同步支持 LLD。
+   - C/C++ 默认 `clang` + `ld.lld`；Rust/Cargo 规则（`core-ports/systems/cargo/rules.lua`）自动接线 `ld.lld` / `rust-lld` 覆盖主程序与 `build.rs`；Haskell/Dlang 同步支持 LLD。
    - 已实现 `compiler_policy = "gcc-only"` 自动共享库（`.so`）默认策略 + Gate 1（`project.lua` / `port.lua` 构图期）与 Gate 2（`elf.lua` `.comment` 节溯源 + `compat.verify_artifact`）双重 `E_COMPILER_STATIC_MIX` 拦截。
 4. **ABI / 兼容性 / 多变体共存 / 4 级迁移内核**：
    - `lua/gcpkg/abi.lua`、`host_facts.lua`、`elf.lua`、`compat.lua`、`relocate.lua`、`lockfile.lua`、`store.lua` 已完整实现：

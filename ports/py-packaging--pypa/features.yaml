@@ -11,7 +11,7 @@ url_template: "https://codeload.github.com/pypa/packaging/tar.gz/refs/tags/{vers
 source:
   url: "https://codeload.github.com/pypa/packaging/tar.gz/refs/tags/26.4"
   strip: 1
-dependencies: ["python", "python/build-rules"]
+dependencies: ["toolchains/python", "systems/python"]
 
 options:
   verbose:

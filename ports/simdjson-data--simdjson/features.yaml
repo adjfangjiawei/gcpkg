@@ -13,7 +13,7 @@ source:
   url: "https://codeload.github.com/simdjson/simdjson-data/tar.gz/a5b13babe65c1bba7186b41b43d4cbdc20a5c470"
   strip: 1
   sha256: "aa5c4e199d05730116f3c9664a1897a75fde30dd9236334800eb83b08c6aba70"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   tests:

@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/libsdl-org/SDL_mixer/tar.gz/refs/tags
 source:
   url: "https://codeload.github.com/libsdl-org/SDL_mixer/tar.gz/refs/tags/release-2.8.1"
   strip: 1
-dependencies: ["sdl2--libsdl-org", "libogg--xiph", "libvorbis--xiph", "flac--xiph", "suites/cmake"]
+dependencies: ["sdl2--libsdl-org", "libogg--xiph", "libvorbis--xiph", "flac--xiph", "systems/cmake"]
 
 options:
   sdl2mixer_samples:

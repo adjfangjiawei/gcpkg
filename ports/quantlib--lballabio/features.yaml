@@ -11,7 +11,7 @@ compat_ring: 0
 source:
   url: "https://codeload.github.com/lballabio/QuantLib/tar.gz/refs/tags/v1.44"
   strip: 1
-dependencies: ["boost--boostorg", "suites/cmake"]
+dependencies: ["boost--boostorg", "systems/cmake"]
 
 features:
   static:

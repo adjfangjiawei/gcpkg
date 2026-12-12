@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/lvgl/lvgl/tar.gz/refs/tags/v{version}
 source:
   strip: 1
   url: "https://codeload.github.com/lvgl/lvgl/tar.gz/refs/tags/v9.6.0"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   lv_conf_skip:

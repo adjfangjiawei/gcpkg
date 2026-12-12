@@ -1,0 +1,4 @@
+name: gcc-gfortran-01-basic
+version: 0.1.0
+dependencies:
+  - toolchains/gcc--gnu/gfortran

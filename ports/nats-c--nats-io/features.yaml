@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/nats-io/nats.c/tar.gz/refs/tags/v{ver
 source:
   url: "https://codeload.github.com/nats-io/nats.c/tar.gz/refs/tags/v3.15.0"
   strip: 1
-dependencies: ["openssl", "suites/cmake"]
+dependencies: ["openssl", "systems/cmake"]
 
 options:
   nats_build_with_tls:

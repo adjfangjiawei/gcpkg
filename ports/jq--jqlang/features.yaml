@@ -11,7 +11,7 @@ url_template: "https://github.com/jqlang/jq/releases/download/jq-{version}/jq-{v
 source:
   strip: 1
   url: "https://github.com/jqlang/jq/releases/download/jq-1.7.1/jq-1.7.1.tar.gz"
-dependencies: ["oniguruma--kkos", "suites/autotools"]
+dependencies: ["oniguruma--kkos", "systems/autotools"]
 
 options:
   docs:

@@ -57,15 +57,15 @@ grep -F 'toolchain.fingerprint()' "$ROOT/lua/gcpkg/port.lua" >/dev/null
 grep -F 'GCPKG_COMPILER_FLAGS' "$ROOT/Source/Intercept/InterceptMain.cpp" >/dev/null
 grep -F 'real = cxx ? "clang++" : "clang";' "$ROOT/Source/Intercept/InterceptMain.cpp" >/dev/null
 grep -F 'fallback = cxx ? "clang++" : "clang";' "$ROOT/Source/Core/Engine.cpp" >/dev/null
-grep -F 'toolchain.cmake_args' "$ROOT/ports/cmake--kitware/build-rules/rules.lua" >/dev/null
-grep -F 'baseEnv.GCPKG_CHAINLOAD_TOOLCHAIN_FILE' "$ROOT/ports/cmake--kitware/build-rules/rules.lua" >/dev/null
+grep -F 'toolchain.cmake_args' "$ROOT/core-ports/systems/cmake/rules.lua" >/dev/null
+grep -F 'baseEnv.GCPKG_CHAINLOAD_TOOLCHAIN_FILE' "$ROOT/core-ports/systems/cmake/rules.lua" >/dev/null
 grep -F 'gcpkg.sys.getenv("GCPKG_CMAKE_GENERATOR")' \
     "$ROOT/lua/gcpkg/recipe.lua" >/dev/null
 grep -F 'probeExec({ cc' "$ROOT/lua/gcpkg/triplet.lua" >/dev/null
 grep -F 'GCPKG_TRIPLET_PROBE_CC' "$ROOT/lua/gcpkg/triplet.lua" >/dev/null
-grep -F 'toolchain.meson_args' "$ROOT/ports/meson--mesonbuild/build-rules/rules.lua" >/dev/null
-grep -F 'toolchain.autotools_args' "$ROOT/lua/gcpkg/build/autotools.lua" >/dev/null
-grep -F 'toolchain.flags()' "$ROOT/lua/gcpkg/build/cc.lua" >/dev/null
+grep -F 'toolchain.meson_args' "$ROOT/core-ports/systems/meson/rules.lua" >/dev/null
+grep -F 'toolchain.autotools_args' "$ROOT/core-ports/systems/autotools/rules.lua" >/dev/null
+grep -F 'toolchain.flags()' "$ROOT/core-ports/systems/cc/rules.lua" >/dev/null
 grep -F 'gcpkg-cross.ini' "$ROOT/lua/gcpkg/inject.lua" >/dev/null
 grep -F 'external.declare' "$ROOT/ports/llvm/build.lua" >/dev/null
 grep -F 'https://apt.llvm.org/llvm.sh' "$ROOT/ports/llvm/build.lua" >/dev/null

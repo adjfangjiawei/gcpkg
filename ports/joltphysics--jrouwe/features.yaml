@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/jrouwe/JoltPhysics/tar.gz/refs/tags/v
 source:
   url: "https://codeload.github.com/jrouwe/JoltPhysics/tar.gz/refs/tags/v5.7.0"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   target_unit_tests:

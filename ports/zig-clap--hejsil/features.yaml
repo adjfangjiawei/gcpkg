@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/Hejsil/zig-clap/tar.gz/refs/tags/{ver
 source:
   strip: 1
   url: "https://codeload.github.com/Hejsil/zig-clap/tar.gz/refs/tags/0.13.0"
-dependencies: ["zig--ziglang"]
+dependencies: ["toolchains/zig--ziglang"]
 
 options:
   optimize:

@@ -687,8 +687,8 @@ function M.main(args)
         end
     end
     local py = projDir and workspace.read_yaml(util.join(projDir, "gcpkg.yaml")) or {}
-    local roots = util.map(workspace.roots(projDir, publicRoots, py),
-                          function(r) return util.abs(r) end)
+    local roots = port.expand_roots(util.map(workspace.roots(projDir, publicRoots, py),
+                          function(r) return util.abs(r) end))
     port.set_roots(roots)
     local storeRoot, storeSource = boundaryStore, boundarySource
     local st = storeMod.new(storeRoot)

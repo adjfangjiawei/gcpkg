@@ -13,7 +13,7 @@ source:
   sha256: "998d355294bb94072f40584272cf4424571c396c631620ce463f6ea97aa67d2e"
   strip: 1
   url: "https://codeload.github.com/libcheck/check/tar.gz/refs/tags/0.15.2"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   check_enable_tests:

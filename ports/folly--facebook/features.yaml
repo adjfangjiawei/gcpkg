@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/facebook/folly/tar.gz/refs/tags/v{ver
 source:
   strip: 1
   url: "https://codeload.github.com/facebook/folly/tar.gz/refs/tags/v2026.12.07.00"
-dependencies: ["cmake--kitware", "openssl", "zlib--madler", "zstd--facebook", "lz4", "bzip2--sourceware"]
+dependencies: ["toolchains/cmake--kitware", "openssl", "zlib--madler", "zstd--facebook", "lz4", "bzip2--sourceware"]
 
 options:
   build_testing:

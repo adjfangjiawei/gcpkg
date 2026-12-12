@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/bitcoin-core/secp256k1/tar.gz/refs/ta
 source:
   strip: 1
   url: "https://codeload.github.com/bitcoin-core/secp256k1/tar.gz/refs/tags/v0.8.0"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   secp256k1_build_benchmark:

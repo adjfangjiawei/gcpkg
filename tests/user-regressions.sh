@@ -27,8 +27,8 @@ command -v "$LUAC" >/dev/null 2>&1 || LUAC=luac5.4
 command -v "$LUAC" >/dev/null 2>&1 || fail "luac or luac5.4 is required"
 
 echo "== static: syntax, engine wiring and user documentation =="
-for f in lua/gcpkg/proxy.lua lua/gcpkg/net.lua lua/gcpkg/cmake_version.lua \
-         lua/gcpkg/build_rules.lua ports/cmake--kitware/build-rules/rules.lua lua/gcpkg/inject.lua lua/gcpkg/cli.lua \
+for f in lua/gcpkg/proxy.lua lua/gcpkg/net.lua core-ports/systems/cmake/cmake_version.lua \
+         lua/gcpkg/build_rules.lua core-ports/systems/cmake/rules.lua lua/gcpkg/inject.lua lua/gcpkg/cli.lua \
          tests/fixtures/lua-unit-cmake.lua tests/fixtures/lua-unit-proxy.lua; do
     "$LUAC" -p "$ROOT/$f"
 done
@@ -44,9 +44,9 @@ has "$ROOT/Source/Core/Engine.cpp" "l_now"
 has "$ROOT/docs/TROUBLESHOOTING.md" "expanding source tree"
 has "$ROOT/lua/gcpkg/proxy.lua" "CURL_HOME"
 has "$ROOT/lua/gcpkg/proxy.lua" "GIT_CONFIG_COUNT"
-has "$ROOT/ports/cmake--kitware/build-rules/rules.lua" "dedup_defines"
-has "$ROOT/ports/cmake--kitware/build-rules/rules.lua" "CMAKE_POLICY_VERSION_MINIMUM"
-has "$ROOT/lua/gcpkg/cmake_version.lua" "policy_env"
+has "$ROOT/core-ports/systems/cmake/rules.lua" "dedup_defines"
+has "$ROOT/core-ports/systems/cmake/rules.lua" "CMAKE_POLICY_VERSION_MINIMUM"
+has "$ROOT/core-ports/systems/cmake/cmake_version.lua" "policy_env"
 has "$ROOT/lua/gcpkg/inject.lua" "CMAKE_POLICY_VERSION_MINIMUM"
 has "$ROOT/lua/gcpkg/cli.lua" "gcpkg proxy --check"
 has "$ROOT/docs/PROXY.md" "gcpkg proxy --check"

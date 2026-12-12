@@ -5,8 +5,8 @@
 -- `macports`, `pkg`, `flatpak`, `snap`, ...) and ZERO foreign ecosystem list
 -- (`pkgconfig`, `vcpkg`, `conan`, `github`, `system`, ...) are hardcoded in
 -- the kernel. Every install channel is a versioned port declared in
--- `<ports-root>/install-channels.yaml` (and extensible in a project's
--- `gcpkg-ports/install-channels.yaml`).
+-- `<core-ports>/channels/install-channels.yaml` (and extensible in a project's
+-- `gcpkg-ports/channels/install-channels.yaml`).
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local yaml = require("gcpkg.yaml")
@@ -32,9 +32,11 @@ local function effective_roots(roots)
     for _, r in ipairs(roots or port.get_roots() or {}) do
         list[#list + 1] = r
     end
+    list[#list + 1] = gcpkg.sys.share() .. "/core-ports"
     list[#list + 1] = gcpkg.sys.share() .. "/ports"
+    list[#list + 1] = fs.cwd() .. "/core-ports"
     list[#list + 1] = fs.cwd() .. "/ports"
-    return util.uniq(list)
+    return port.expand_roots(list)
 end
 
 local function supports_platform(entry, plat)
@@ -56,29 +58,34 @@ function M.registry(roots)
     end
     local reg = {}
     for _, root in ipairs(eff) do
-        local p = util.join(root, "install-channels.yaml")
-        if fs.isfile(p) then
-            local ok, doc = pcall(yaml.parse_file, p)
-            if ok and type(doc) == "table" then
-                local tbl = type(doc.channels) == "table" and doc.channels or doc
-                for k, v in pairs(tbl) do
-                    if k ~= "schema" and not reg[k] then
-                        if type(v) == "table" and v.port then
-                            reg[k] = {
-                                name = tostring(k),
-                                port = tostring(v.port),
-                                kind = tostring(v.kind or "foreign"),
-                                platforms = type(v.platforms) == "table" and v.platforms or {},
-                                priority = tonumber(v.priority) or 100,
-                            }
-                        elseif type(v) == "string" then
-                            reg[k] = {
-                                name = tostring(k),
-                                port = v,
-                                kind = "foreign",
-                                platforms = {},
-                                priority = 100,
-                            }
+        local candidates = {
+            util.join(root, "channels", "install-channels.yaml"),
+            util.join(root, "install-channels.yaml"),
+        }
+        for _, p in ipairs(candidates) do
+            if fs.isfile(p) then
+                local ok, doc = pcall(yaml.parse_file, p)
+                if ok and type(doc) == "table" then
+                    local tbl = type(doc.channels) == "table" and doc.channels or doc
+                    for k, v in pairs(tbl) do
+                        if k ~= "schema" and not reg[k] then
+                            if type(v) == "table" and v.port then
+                                reg[k] = {
+                                    name = tostring(k),
+                                    port = tostring(v.port),
+                                    kind = tostring(v.kind or "foreign"),
+                                    platforms = type(v.platforms) == "table" and v.platforms or {},
+                                    priority = tonumber(v.priority) or 100,
+                                }
+                            elseif type(v) == "string" then
+                                reg[k] = {
+                                    name = tostring(k),
+                                    port = v,
+                                    kind = "foreign",
+                                    platforms = {},
+                                    priority = 100,
+                                }
+                            end
                         end
                     end
                 end

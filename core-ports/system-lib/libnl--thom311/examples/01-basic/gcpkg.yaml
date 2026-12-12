@@ -1,0 +1,4 @@
+name: libnl-01-basic
+version: 0.1.0
+dependencies:
+  - system-lib/libnl--thom311

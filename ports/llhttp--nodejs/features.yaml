@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/nodejs/llhttp/tar.gz/refs/tags/releas
 source:
   url: "https://codeload.github.com/nodejs/llhttp/tar.gz/refs/tags/release/v9.5.0"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   build_static_libs:

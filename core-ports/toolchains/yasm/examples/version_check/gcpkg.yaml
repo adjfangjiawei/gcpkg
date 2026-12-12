@@ -1,0 +1,5 @@
+name: yasm-version_check
+version: 0.1.0
+dependencies:
+  - toolchains/yasm
+schema: 1

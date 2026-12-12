@@ -91,7 +91,7 @@ features:
     default: true
     description: "Generate simdjson.cpp/simdjson.h with amalgamate.py through source-built Python and install the upstream single header"
     args: []
-    requires: ["python"]
+    requires: ["toolchains/python"]
   examples:
     default: true
     description: "Build and run the upstream quickstart compile examples (C++17/C++14/C++11, exceptions and no-exceptions)"
@@ -168,7 +168,7 @@ features:
   cmake:
     default: true
     description: "Build from source via CMake + Ninja (default)"
-    requires: ["suites/cmake"]
+    requires: ["systems/cmake"]
     conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
   system:
     default: false

@@ -9,7 +9,7 @@ abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
 url_template: "https://codeload.github.com/chromium/crashpad/tar.gz/{version}"
-dependencies: ["suites/gn"]
+dependencies: ["systems/gn"]
 
 options:
   is_debug:

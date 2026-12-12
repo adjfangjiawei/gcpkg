@@ -11,7 +11,7 @@ url_template: "https://codeload.github.com/fullstorydev/grpcurl/tar.gz/refs/tags
 source:
   strip: 1
   url: "https://codeload.github.com/fullstorydev/grpcurl/tar.gz/refs/tags/v1.9.4"
-dependencies: ["golang"]
+dependencies: ["toolchains/golang"]
 
 options:
   race:

@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/thestk/rtmidi/tar.gz/refs/tags/{versi
 source:
   strip: 1
   url: "https://codeload.github.com/thestk/rtmidi/tar.gz/refs/tags/6.1.0"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   rtmidi_build_testing:

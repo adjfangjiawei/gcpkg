@@ -11,7 +11,7 @@ url_template: "https://codeload.github.com/pallets-eco/blinker/tar.gz/refs/tags/
 source:
   strip: 1
   url: "https://codeload.github.com/pallets-eco/blinker/tar.gz/refs/tags/1.9.0"
-dependencies: ["python", "python/build-rules"]
+dependencies: ["toolchains/python", "systems/python"]
 
 options:
   compile_bytecode:

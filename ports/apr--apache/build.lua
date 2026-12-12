@@ -33,7 +33,7 @@ local uuidFacts
 local function measure_uuid(ctx)
     if uuidFacts then return uuidFacts end
     uuidFacts = { lib = false, header = false, create = false, generate = false }
-    local dep = ctx.dep and ctx.dep("util-linux")
+    local dep = ctx.dep and ctx.dep("system-lib/util-linux")
     if not dep then return uuidFacts end
     for _, l in ipairs(dep.libs or {}) do
         if l == "uuid" then uuidFacts.lib = true end
@@ -99,7 +99,7 @@ return recipe.autotools {
         -- Expose the source-built UUID library to configure's real compile and
         -- link steps (the cache facts only answer the question, they do not
         -- put the header or the .a on the command line).
-        local uuid = ctx.dep("util-linux")
+        local uuid = ctx.dep("system-lib/util-linux")
         local uu = measure_uuid(ctx)
         if not (uuid and uu.lib) then return end
         local function add(key, value, sep)

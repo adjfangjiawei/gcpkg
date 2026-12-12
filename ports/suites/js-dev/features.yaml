@@ -14,12 +14,12 @@ features:
   nodejs:
     default: true
     description: "Node.js JavaScript runtime & npm (nodejs)"
-    requires: ["nodejs"]
+    requires: ["toolchains/nodejs"]
     args: []
   build_rules:
     default: true
-    description: "Node/npm build-system adapter rules (nodejs/build-rules)"
-    requires: ["nodejs/build-rules"]
+    description: "Node/npm build-system adapter rules (systems/npm)"
+    requires: ["systems/npm"]
     args: []
   prettier:
     default: true

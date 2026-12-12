@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/martinus/unordered_dense/tar.gz/refs/
 source:
   url: "https://codeload.github.com/martinus/unordered_dense/tar.gz/refs/tags/v5.4.0"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   ankerl_enable_example:

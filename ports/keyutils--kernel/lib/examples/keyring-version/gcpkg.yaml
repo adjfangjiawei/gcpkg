@@ -1,5 +1,0 @@
-name: keyutils-lib-keyring-version
-version: 0.1.0
-dependencies:
-  - keyutils--kernel/lib
-project: "libkeyutils-ver"

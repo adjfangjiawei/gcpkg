@@ -1,5 +1,0 @@
-name: zig-version_check
-version: 0.1.0
-dependencies:
-  - zig--ziglang
-schema: 1

@@ -61,7 +61,7 @@ local function make_defines(ctx)
     if GCPKG_PORT_META and GCPKG_PORT_META.source and GCPKG_PORT_META.source.sha256 == CACHE_SHA then assert(facts:find("cache_sha=" .. CACHE_SHA, 1, true), "gcpkg: cxxopts: cached source tarball SHA mismatch") end
     local icu = on["unicode"] and assert(dep_info(ctx, "icu4c72"),
         "gcpkg: cxxopts: unicode needs source-built icu4c72") or nil
-    local py = on["compdb"] and assert(dep_info(ctx, "python"),
+    local py = on["compdb"] and assert(dep_info(ctx, "toolchains/python"),
         "gcpkg: cxxopts: compdb needs source-built python") or nil
     if py then
         local source_python = util.join(py.prefix, "bin", "python3")
@@ -111,7 +111,7 @@ return recipe.cmake {
 
         local icu = on["unicode"] and assert(dep_info(ctx, "icu4c72"),
             "gcpkg: cxxopts: unicode needs source-built icu4c72") or nil
-        local py = on["compdb"] and assert(dep_info(ctx, "python"),
+        local py = on["compdb"] and assert(dep_info(ctx, "toolchains/python"),
             "gcpkg: cxxopts: compdb needs source-built python") or nil
         local icu_prefix = icu and icu.prefix or "ABSENT"
         local icu_include = icu and icu.include or "ABSENT"
@@ -369,7 +369,7 @@ printf 'no_source_patch=1\nno_ctest_E=1\nno_test_number_blacklist=1\nheader_only
 
         local icu = on["unicode"] and assert(dep_info(ctx, "icu4c72"),
             "gcpkg: cxxopts: unicode needs source-built icu4c72") or nil
-        local py = on["compdb"] and assert(dep_info(ctx, "python"),
+        local py = on["compdb"] and assert(dep_info(ctx, "toolchains/python"),
             "gcpkg: cxxopts: compdb needs source-built python") or nil
         local icu_include = icu and icu.include or "ABSENT"
         local icu_libdir = icu and icu.libdir or "ABSENT"

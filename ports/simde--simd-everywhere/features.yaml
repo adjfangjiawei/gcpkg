@@ -13,7 +13,7 @@ source:
   url: "https://github.com/simd-everywhere/simde/archive/refs/tags/v0.8.2.tar.gz"
   strip: 1
   sha256: "ed2a3268658f2f2a9b5367628a85ccd4cf9516460ed8604eed369653d49b25fb"
-dependencies: ["suites/meson"]
+dependencies: ["systems/meson"]
 
 options:
   default_library:

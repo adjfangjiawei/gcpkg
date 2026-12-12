@@ -11,7 +11,7 @@ compat_ring: 0
 source:
   url: "https://codeload.github.com/dbzhang800/QtXlsxWriter/tar.gz/refs/tags/v0.3.0"
   strip: 1
-dependencies: ["qt/base", "zlib--madler", "suites/cmake"]
+dependencies: ["qt/base", "zlib--madler", "systems/cmake"]
 
 features:
   static:

@@ -1,0 +1,5 @@
+name: hidapi-libusb-basic
+version: 0.1.0
+dependencies:
+  - system-lib/hidapi--libusb
+schema: 1

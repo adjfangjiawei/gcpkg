@@ -213,7 +213,7 @@ features:
   python:
     default: true
     description: "Source-built Python for ICU's generated configure patch"
-    requires: ["python"]
+    requires: ["toolchains/python"]
   no-python:
     default: false
     description: "Opt out of source-built Python (disables the configure patch)"

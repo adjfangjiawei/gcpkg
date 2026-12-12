@@ -47,9 +47,9 @@ compiler:
 
 项目 `gcpkg.yaml` / `workspace.yaml` 可以使用同名 `compiler:` 或 `toolchain:` 块覆盖用户配置。`--target` 与 `--triple` 是别名；`--cross-prefix` 未给出时默认是 `<target>-`。
 
-## LLVM Project port（`ports/llvm-project/`）
+## LLVM Project port（`core-ports/llvm-project/`）
 
-`ports/llvm-project/` 按官方 `llvm/llvm-project` monorepo 目录树拆分为 130 个原子端口（默认版本 **`23.1.7`**，涵盖 `llvm/`、`clang/`、`clang-tools-extra/`、`lld/`、`flang/`、`mlir/`、`lldb/`、`libcxx/`、`compiler-rt/` 等），短别名 `llvm` 映射到 `llvm-project`。顶层伞包同样支持快速探测宿主机/二进制 LLVM（`GCPKG_LLVM_HOME` / `LLVM_HOME` / `LLVM_ROOT` 或 `/usr/lib/llvm-N`）导出 `bin/`、`include/`、`lib/`。
+`core-ports/llvm-project/` 按官方 `llvm/llvm-project` monorepo 目录树拆分为 130 个原子端口（默认版本 **`23.1.7`**，涵盖 `llvm/`、`clang/`、`clang-tools-extra/`、`lld/`、`flang/`、`mlir/`、`lldb/`、`libcxx/`、`compiler-rt/` 等），短别名 `llvm` 映射到 `llvm-project`。顶层伞包同样支持快速探测宿主机/二进制 LLVM（`GCPKG_LLVM_HOME` / `LLVM_HOME` / `LLVM_ROOT` 或 `/usr/lib/llvm-N`）导出 `bin/`、`include/`、`lib/`。
 
 ```bash
 # 查看已安装 LLVM root 与官方安装命令（WSL/Linux 一致）

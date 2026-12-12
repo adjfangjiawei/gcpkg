@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/hyperrealm/libconfig/tar.gz/refs/tags
 source:
   url: "https://codeload.github.com/hyperrealm/libconfig/tar.gz/refs/tags/v1.8.3"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   build_examples:

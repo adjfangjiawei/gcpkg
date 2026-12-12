@@ -1,0 +1,21 @@
+schema: 1
+port: systems/ninja
+version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+compat_ring: 0
+license: Apache-2.0
+homepage: "https://ninja-build.org"
+description: "Ninja direct build-system adapter rules (build.ninja execution & compdb export)"
+abi_surface: tool
+dependencies: []
+
+features:
+  ninja:
+    default: true
+    description: "Include Ninja parallel build executor (toolchains/ninja--ninja-build)"
+    requires: ["toolchains/ninja--ninja-build"]
+    conflicts: ["rules_only"]
+  rules_only:
+    default: false
+    description: "Install only ninja.lua adapter rules without bundling ninja binary"
+    conflicts: ["ninja"]

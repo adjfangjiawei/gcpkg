@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/google/flatbuffers/tar.gz/refs/tags/v
 source:
   url: "https://codeload.github.com/google/flatbuffers/tar.gz/refs/tags/v26.12.11"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   flatbuffers_build_flatlib:

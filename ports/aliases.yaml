@@ -2,6 +2,8 @@ schema: 1
 # Explicit short-name aliases -> canonical <owner>/<project>[/<subport>] IDs.
 # gcpkg NEVER guesses leaf names implicitly; lockfiles and manifests always pin canonical IDs.
 aliases:
+  "crypto++": cryptopp--weidai11
+  "xournal++": xournalpp--xournalpp
   7z: 7zip--ip7zip
   7zip: 7zip--ip7zip
   absl-algorithm: abseil/algorithm
@@ -31,7 +33,8 @@ aliases:
   activemq-cpp: activemq-cpp--apache
   ada: ada--ada-url
   age: age--filosottile
-  alsa-lib: alsa-lib--alsa-project
+  alsa-lib: system-lib/alsa-lib--alsa-project
+  alsa-lib--alsa-project: system-lib/alsa-lib--alsa-project
   angelscript: angelscript--angelcode
   angelscript-scriptarray: angelscript--angelcode/scriptarray
   angelscript-scriptbuilder: angelscript--angelcode/scriptbuilder
@@ -40,10 +43,10 @@ aliases:
   angelscript-scriptmath: angelscript--angelcode/scriptmath
   angelscript-scriptstdstring: angelscript--angelcode/scriptstdstring
   angelscript-suite: angelscript--angelcode/suite
-  angle--google/suite: angle--google
   angle-common: angle--google/common
   angle-egl: angle--google/egl
   angle-glesv2: angle--google/glesv2
+  angle--google/suite: angle--google
   angle-suite: angle--google
   angle-translator: angle--google/translator
   angle-vulkan: angle--google/vulkan
@@ -58,14 +61,17 @@ aliases:
   armadillo: armadillo--conradsnicta
   arpack: arpack-ng--opencollab
   arpack-ng: arpack-ng--opencollab
+  asan: toolchains/llvm-project/compiler-rt/asan
   asio: asio--chriskohlhoff
-  attr-cli: libattr--savannah/cli
-  attr-cli--savannah: libattr--savannah/cli
+  attr-cli: system-lib/libattr--savannah/cli
+  attr-cli--savannah: system-lib/libattr--savannah/cli
   audio-codecs-suite: suites/audio-codecs
-  autoconf: autoconf--gnu
-  automake: automake--gnu
-  autotools-suite: suites/autotools
-  autotools-suite--gnu: suites/autotools
+  autoconf: toolchains/autoconf--gnu
+  autoconf--gnu: toolchains/autoconf--gnu
+  automake: toolchains/automake--gnu
+  automake--gnu: toolchains/automake--gnu
+  autotools-suite: systems/autotools
+  autotools-suite--gnu: systems/autotools
   aws-sdk: aws-sdk-cpp--aws
   aws-sdk-cpp: aws-sdk-cpp--aws
   backward-cpp: backward-cpp--bombela
@@ -74,11 +80,13 @@ aliases:
   benchmark: benchmark--google
   bfs-cuda-gpu: bfs-cuda-gpu--kaletap
   biome: biome--biomejs
-  bison: bison--gnu
+  bison: toolchains/bison--gnu
+  bison--gnu: toolchains/bison--gnu
   bitsery: bitsery--fraillt
   blake3: blake3--blake3-team
   blas: lapack--reference-lapack/blas
   boehm-gc: bdwgc--ivmai/gc
+  bolt: toolchains/llvm-project/bolt
   boost: boost--boostorg
   boost-algorithm: boost--boostorg/algorithm
   boost-align: boost--boostorg/align
@@ -100,8 +108,8 @@ aliases:
   boost-endian: boost--boostorg/endian
   boost-exception: boost--boostorg/exception
   boost-function: boost--boostorg/function
-  boost-function-types: boost--boostorg/function-types
   boost-functional: boost--boostorg/functional
+  boost-function-types: boost--boostorg/function-types
   boost-fusion: boost--boostorg/fusion
   boost-integer: boost--boostorg/integer
   boost-intrusive: boost--boostorg/intrusive
@@ -130,16 +138,16 @@ aliases:
   boost-tokenizer: boost--boostorg/tokenizer
   boost-tuple: boost--boostorg/tuple
   boost-type-index: boost--boostorg/type-index
-  boost-type-traits: boost--boostorg/type-traits
   boost-typeof: boost--boostorg/typeof
+  boost-type-traits: boost--boostorg/type-traits
   boost-unordered: boost--boostorg/unordered
   boost-url: boost--boostorg/url
   boost-utility: boost--boostorg/utility
   boost-uuid: boost--boostorg/uuid
   boost-variant2: boost--boostorg/variant2
-  boringssl--google/suite: boringssl--google
   boringssl-crypto: boringssl--google/crypto
   boringssl-decrepit: boringssl--google/decrepit
+  boringssl--google/suite: boringssl--google
   boringssl-pki: boringssl--google/pki
   boringssl-ssl: boringssl--google/ssl
   boringssl-suite: boringssl--google
@@ -153,23 +161,21 @@ aliases:
   brotli-enc: brotli--google/enc
   btrfs-progs: btrfs-progs--kdave
   buf: buf--bufbuild
+  bullet3: bullet--bulletphysics
+  bullet3--bulletphysics: bullet--bulletphysics
   bullet-3common: bullet--bulletphysics/3common
   bullet-collision: bullet--bulletphysics/collision
   bullet-dynamics: bullet--bulletphysics/dynamics
   bullet-inversedynamics: bullet--bulletphysics/inversedynamics
   bullet-linearmath: bullet--bulletphysics/linearmath
   bullet-softbody: bullet--bulletphysics/softbody
-  bullet3: bullet--bulletphysics
-  bullet3--bulletphysics: bullet--bulletphysics
   bun: bun--oven-sh
   byte-lite: byte-lite--martinmoene
   bzip2: bzip2--sourceware
   bzip2-cli: bzip2--sourceware/cli
   bzip3: bzip3--kspalaiologos
-  c-blosc: c-blosc--blosc
-  c-blosc2: c-blosc2--blosc
-  cabal: haskell/cabal
-  cabal-install: haskell/cabal
+  cabal: toolchains/haskell/cabal
+  cabal-install: toolchains/haskell/cabal
   caddy: caddy--caddyserver
   cairo: cairo--freedesktop
   cann: cann--huawei
@@ -178,8 +184,8 @@ aliases:
   capnp-rpc: capnproto/capnp-rpc
   capstone: capstone--capstone-engine
   cares: cares--c-ares
-  cargo-bin: rust--rust-lang/cargo
-  cargo-bin--rust-lang: rust--rust-lang/cargo
+  cargo-bin: toolchains/rust--rust-lang/cargo
+  cargo-bin--rust-lang: toolchains/rust--rust-lang/cargo
   catch2: catch2--catchorg
   catch2-core: catch2--catchorg/core
   catch2-core--catchorg: catch2--catchorg/core
@@ -187,10 +193,24 @@ aliases:
   catch2-main--catchorg: catch2--catchorg/main
   cbindgen: cbindgen--mozilla
   cblas: lapack--reference-lapack/cblas
+  c-blosc: c-blosc--blosc
+  c-blosc2: c-blosc2--blosc
+  ccache: toolchains/ccache
   cereal: cereal--uscilab
   cgltf: cgltf--jkuhlmann
   check: check--libcheck
   cholmod: suitesparse--drtimothyaldendavis
+  chromium/gfx-animation: chromium/ui/gfx/animation
+  chromium/gfx-codec: chromium/ui/gfx/codec
+  chromium/gfx-color-space: chromium/ui/gfx/color-space
+  chromium/gfx-font: chromium/ui/gfx/font
+  chromium/gfx-geometry: chromium/ui/gfx/geometry
+  chromium/gfx-range: chromium/ui/gfx/range
+  chromium/sandbox-linux: chromium/sandbox/linux
+  chromium/sandbox-policy: chromium/sandbox/policy
+  chromium/storage-browser: chromium/storage/browser
+  chromium/storage-common: chromium/storage/common
+  chromium/suite: chromium
   chromium-base: chromium/base
   chromium-base-containers: chromium/base/containers
   chromium-base-debug: chromium/base/debug
@@ -403,17 +423,6 @@ aliases:
   chromium-viz-common: chromium/viz/common
   chromium-viz-host: chromium/viz/host
   chromium-viz-service: chromium/viz/service
-  chromium/gfx-animation: chromium/ui/gfx/animation
-  chromium/gfx-codec: chromium/ui/gfx/codec
-  chromium/gfx-color-space: chromium/ui/gfx/color-space
-  chromium/gfx-font: chromium/ui/gfx/font
-  chromium/gfx-geometry: chromium/ui/gfx/geometry
-  chromium/gfx-range: chromium/ui/gfx/range
-  chromium/sandbox-linux: chromium/sandbox/linux
-  chromium/sandbox-policy: chromium/sandbox/policy
-  chromium/storage-browser: chromium/storage/browser
-  chromium/storage-common: chromium/storage/common
-  chromium/suite: chromium
   cipd: chromium/depot-tools/cipd
   cista: cista--felixguendling
   cityhash: cityhash--google
@@ -426,6 +435,20 @@ aliases:
   cjson-core--davegamble: cjson--davegamble/core
   cjson-utils: cjson--davegamble/utils
   cjson-utils--davegamble: cjson--davegamble/utils
+  clang: toolchains/llvm-project/clang
+  clang-ast: toolchains/llvm-project/clang/ast
+  clang-basic: toolchains/llvm-project/clang/basic
+  clang-codegen: toolchains/llvm-project/clang/codegen
+  clangd: toolchains/llvm-project/clang-tools-extra/clangd
+  clang-driver: toolchains/llvm-project/clang/driver
+  clang-format: toolchains/llvm-project/clang/tools/clang-format
+  clang-frontend: toolchains/llvm-project/clang/frontend
+  clang-lex: toolchains/llvm-project/clang/lex
+  clang-parse: toolchains/llvm-project/clang/parse
+  clang-sema: toolchains/llvm-project/clang/sema
+  clang-tidy: toolchains/llvm-project/clang-tools-extra/clang-tidy
+  clang-tooling: toolchains/llvm-project/clang/tooling
+  clang-tools-extra: toolchains/llvm-project/clang-tools-extra
   cld2: cld2--cld2owners
   cli11: cli11--cliutils
   clipp: clipp--muellan
@@ -435,57 +458,59 @@ aliases:
   clipper2-core--angusjohnson: clipper2--angusjohnson/core
   clipper2-z: clipper2--angusjohnson/z
   clipper2-z--angusjohnson: clipper2--angusjohnson/z
-  clippy-bin: rust--rust-lang/clippy
-  clippy-bin--rust-lang: rust--rust-lang/clippy
-  cmake: cmake--kitware
-  cmake-suite: suites/cmake
+  clippy-bin: toolchains/rust--rust-lang/clippy
+  clippy-bin--rust-lang: toolchains/rust--rust-lang/clippy
+  cmake: toolchains/cmake--kitware
+  cmake--kitware: toolchains/cmake--kitware
+  cmake-suite: systems/cmake
   cmark: cmark--commonmark
   cmark-cli: cmark--commonmark/cli
   cmark-cli--commonmark: cmark--commonmark/cli
+  compiler-rt: toolchains/llvm-project/compiler-rt
   compression-suite: suites/compression
   concurrentqueue: concurrentqueue--cameron314
   conduktor: conduktor--conduktor
   containerd: docker/containerd
   cord: bdwgc--ivmai/cord
   corrosion: corrosion--corrosion-rs
+  cppcoro: cppcoro--andreasbuhr
   cpp-httplib: cpp-httplib--yhirose
   cpp-sort: cpp-sort--morwenn
-  cppcoro: cppcoro--andreasbuhr
   cpptrace: cpptrace--jeremy-rifkin
   cppzmq: cppzmq--zeromq
   cpr: cpr--libcpr
-  cpu-z: cpu-z--cpuid
   cpuz: cpu-z--cpuid
+  cpu-z: cpu-z--cpuid
   crashpad: chromium/crashpad
   crashpad--chromium: chromium/crashpad
   crc32c: crc32c--google
   croc: croc--schollz
   crow: crow--crowcpp
-  "crypto++": cryptopp--weidai11
+  cryptopp: cryptopp--weidai11
   crypto-suite: suites/crypto
   crypto-suite--openssl: suites/crypto
-  cryptopp: cryptopp--weidai11
   crystaldiskinfo: crystaldiskinfo--hiyohiyo
   csv2: csv2--p-ranav
   ctre: ctre--hanickadot
-  cuda-text-search: cuda-text-search--n00rsy
   cudakalmanfilter: cudakalmanfilter--inganesa
+  cuda-text-search: cuda-text-search--n00rsy
   cv-cuda: cv-cuda--cvcuda
   cxxopts: cxxopts--jarro2783
   dahuaplayer: dahuaplayer--dahuatech
   date: date--howardhinnant
   dav1d: dav1d--videolan
-  dawn--google/suite: dawn--google
   dawn-common: dawn--google/common
+  dawn--google/suite: dawn--google
   dawn-native: dawn--google/native
   dawn-proc: dawn--google/proc
   dawn-suite: dawn--google
   dawn-tint: dawn--google/tint
   dawn-wire: dawn--google/wire
-  dbus: dbus--freedesktop
+  dbus: system-lib/dbus--freedesktop
+  dbus--freedesktop: system-lib/dbus--freedesktop
   dcgm: dcgm--nvidia
-  ddj-store: ddj-store--d-d-j
   ddj_store: ddj-store--d-d-j
+  ddj-store: ddj-store--d-d-j
   ddt: ddt--rmisev
   deepspeech: deepspeech--mozilla
   delta: delta--dandavison
@@ -503,13 +528,15 @@ aliases:
   depot-tools-vpython: chromium/depot-tools/vpython
   describe: describe--boostorg
   detour: recastnavigation/detour
-  detour--recastnavigation: recastnavigation/detour
   detour-crowd: recastnavigation/detour-crowd
   detour-crowd--recastnavigation: recastnavigation/detour-crowd
+  detour--recastnavigation: recastnavigation/detour
   detour-tilecache: recastnavigation/detour-tilecache
   detour-tilecache--recastnavigation: recastnavigation/detour-tilecache
+  dlang: toolchains/dlang
   dlib: dlib--davisking
-  dmd: dmd--dlang
+  dmd: toolchains/dmd--dlang
+  dmd--dlang: toolchains/dmd--dlang
   dmidecode: dmidecode--mirror
   docker-buildx: docker/buildx
   docker-cli: docker/cli
@@ -518,6 +545,11 @@ aliases:
   dotnet: dotnet--microsoft
   dotnet-sdk: dotnet--microsoft
   double-conversion: double-conversion--google
+  draco: draco--google
+  draco-tools: draco--google/tools
+  draco-tools--google: draco--google/tools
+  dragonbox: dragonbox--jk-jeon
+  drbox: drbox--liulei01
   dr-flac: dr-libs--mackron/flac
   dr-flac--mackron: dr-libs--mackron/flac
   dr-libs: dr-libs--mackron
@@ -525,27 +557,25 @@ aliases:
   dr-mp3--mackron: dr-libs--mackron/mp3
   dr-wav: dr-libs--mackron/wav
   dr-wav--mackron: dr-libs--mackron/wav
-  draco: draco--google
-  draco-tools: draco--google/tools
-  draco-tools--google: draco--google/tools
-  dragonbox: dragonbox--jk-jeon
-  drbox: drbox--liulei01
-  dub: dlang/dub
+  dub: toolchains/dlang/dub
   duktape: duktape--svaarala
-  dune: ocaml/dune
+  dune: toolchains/ocaml/dune
   dust: dust--bootandy
+  dvisvgm: texlive--tug/dvisvgm
   e2fsprogs: e2fsprogs--tytso
   earcut-hpp: earcut-hpp--mapbox
   ecl: ecl--embeddable-common-lisp
   eclib: eclib--johncremona
   ecuda: ecuda--baderlab
   eigen: eigen--libeigen
-  elfutils: elfutils--sourceware
+  elfutils: system-lib/elfutils--sourceware
+  elfutils--sourceware: system-lib/elfutils--sourceware
   elle: elle--infinit
   enet: enet--lsalzman
   entt: entt--skypjack
   esbuild: esbuild--evanw
-  eudev: eudev--gentoo
+  eudev: system-lib/eudev--gentoo
+  eudev--gentoo: system-lib/eudev--gentoo
   expat: expat--libexpat
   expected: expected--tartanllama
   expected-lite: expected-lite--martinmoene
@@ -570,19 +600,21 @@ aliases:
   filelocator: filelocator--mythicsoft
   fizz: fizz--facebookincubator
   flac: flac--xiph
-  flang: llvm-project/flang
+  flang: toolchains/llvm-project/flang
   flatbuffers: flatbuffers--google
   flatc: flatbuffers--google/flatc
   flatc--google: flatbuffers--google/flatc
   flecs: flecs--sandermertens
-  flex: flex--westes
+  flex: toolchains/flex--westes
+  flex--westes: toolchains/flex--westes
   flightgear: flightgear--flightgear
   flint: flint--flintlib
   fmt: fmt--fmtlib
   folly: folly--facebook
   fontconfig: fontconfig--freedesktop
   fontutil: fontutil--xorg
-  fpm: fortran/fpm
+  fortran: toolchains/fortran
+  fpm: toolchains/fortran/fpm
   frozen: frozen--serge-sans-paille
   ftest: ftest--nemtrif
   ftpclient-cpp: ftpclient-cpp--embeddedmz
@@ -595,13 +627,15 @@ aliases:
   ftxui-screen--arthursonzogni: ftxui--arthursonzogni/screen
   fzf: fzf--junegunn
   gawk: gawk--gnu
-  gcc: gcc--gnu
-  gdc: gcc--gnu/gdc
-  gettext: gettext--gnu
-  gfortran: gcc--gnu/gfortran
+  gcc: toolchains/gcc--gnu
+  gcc--gnu: toolchains/gcc--gnu
+  gdc: toolchains/gcc--gnu/gdc
+  gettext: system-lib/gettext--gnu
+  gettext--gnu: system-lib/gettext--gnu
+  gfortran: toolchains/gcc--gnu/gfortran
   ggml: ggml--ggml-org
   gh: gh--cli
-  ghc: haskell/ghc
+  ghc: toolchains/haskell/ghc
   giac: giac--geogebra
   giflib-tools: giflib/tools
   giflib-tools--giflib: giflib/tools
@@ -616,44 +650,50 @@ aliases:
   glog: glog--google
   glow: glow--charmbracelet
   glpk: glpk--gnu
-  gmake: gmake--gnu
+  gmake: toolchains/gmake--gnu
+  gmake--gnu: toolchains/gmake--gnu
   gmock: googletest--google/gmock
   gmock--google: googletest--google/gmock
   gmodule: glib--gnome/gmodule
   gmp: gmp--gmplib
-  gn: gn--timniederhausen
+  gn: toolchains/gn--timniederhausen
+  gn--timniederhausen: toolchains/gn--timniederhausen
   gnutls: gnutls--gnupg
-  go-dev-suite: suites/go-dev
   gobject: glib--gnome/gobject
+  go-dev-suite: suites/go-dev
+  golang: toolchains/golang
   googletest: googletest--google
   gopls: gopls--golang
-  gperf: gperf--gnu
-  gpu-no-sql: gpu-no-sql--benjamintrapani
-  gpu-z: gpu-z--techpowerup
+  gperf: toolchains/gperf--gnu
+  gperf--gnu: toolchains/gperf--gnu
   gpumatting: gpumatting--rocketman768
+  gpu-no-sql: gpu-no-sql--benjamintrapani
   gpuz: gpu-z--techpowerup
+  gpu-z: gpu-z--techpowerup
   graphics-2d-suite: suites/graphics-2d
   grpcurl: grpcurl--fullstorydev
   gsl: gsl--gnu
   gsl-cli: gsl--gnu/cli
   gsl-cli--gnu: gsl--gnu/cli
   gtest: googletest--google/gtest
-  gtest--google: googletest--google/gtest
   gtest-core: googletest--google/gtest/core
   gtest-core--google: googletest--google/gtest/core
+  gtest--google: googletest--google/gtest
   gtest-main: googletest--google/gtest/main
   gtest-main--google: googletest--google/gtest/main
-  guile: lisp/guile
+  guile: toolchains/lisp/guile
   gum: gum--charmbracelet
   hana: boost--boostorg/hana
   hana--boostorg: boost--boostorg/hana
-  haskell-stack: haskell/stack
+  haskell: toolchains/haskell
+  haskell-stack: toolchains/haskell/stack
   heatshrink: heatshrink--atomicobject
   heatshrink-cli: heatshrink--atomicobject/cli
   heatshrink-lib: heatshrink--atomicobject/lib
   heavydb: heavydb--heavyai
   helm: k8s/helm
-  hidapi: hidapi--libusb
+  hidapi: system-lib/hidapi--libusb
+  hidapi--libusb: system-lib/hidapi--libusb
   highway: highway--google
   hiredis: hiredis--redis
   hnswlib: hnswlib--nmslib
@@ -664,9 +704,10 @@ aliases:
   hugo: hugo--gohugoio
   hyperfine: hyperfine--sharkdp
   i18n-cpp: i18n-cpp--zauguin
-  i2c-tools: i2c-tools--kernel
-  i2c-tools-cli: i2c-tools--kernel/cli
-  i2c-tools-cli--kernel: i2c-tools--kernel/cli
+  i2c-tools: system-lib/i2c-tools--kernel
+  i2c-tools-cli: system-lib/i2c-tools--kernel/cli
+  i2c-tools-cli--kernel: system-lib/i2c-tools--kernel/cli
+  i2c-tools--kernel: system-lib/i2c-tools--kernel
   icu4c: icu4c--unicode-org
   icu4c72: icu4c72--unicode-org
   idgenerator: idgenerator--yitter
@@ -703,20 +744,23 @@ aliases:
   jq: jq--jqlang
   js-dev-suite: suites/js-dev
   jsmn: jsmn--zserge
-  json-suite: suites/json
-  json-writer: json-writer--rmisev
   jsoncons: jsoncons--danielaparker
   jsoncpp: jsoncpp--open-source-parsers
+  json-suite: suites/json
+  json-writer: json-writer--rmisev
   just: just--casey
   k9s: k8s/k9s
   kcp: kcp--skywind3000
-  keyutils: keyutils--kernel
-  keyutils-cli: keyutils--kernel/cli
-  keyutils-cli--kernel: keyutils--kernel/cli
+  keyutils: system-lib/keyutils--kernel
+  keyutils-cli: system-lib/keyutils--kernel/cli
+  keyutils-cli--kernel: system-lib/keyutils--kernel/cli
+  keyutils--kernel: system-lib/keyutils--kernel
   kind: k8s/kind
   kj-async: capnproto/kj-async
   kj-core: capnproto/kj-core
-  kmod: kmod--kernel
+  kmod: system-lib/kmod--kernel
+  kmod--kernel: system-lib/kmod--kernel
+  kpathsea: texlive--tug/kpathsea
   kubeadm: k8s/kubeadm
   kubectl: k8s/kubectl
   kubernetes: k8s
@@ -728,34 +772,44 @@ aliases:
   lcms2: lcms2--mm2
   lcms2-tools: lcms2--mm2/tools
   lcms2-tools--mm2: lcms2--mm2/tools
-  ldc: dlang/ldc
-  ldc2: dlang/ldc
+  ldc: toolchains/dlang/ldc
+  ldc2: toolchains/dlang/ldc
   leptonica: leptonica--danbloomberg
   leveldb: leveldb--google
   lexer-parser-suite: suites/lexer-parser
   lexer-parser-suite--gnu: suites/lexer-parser
-  libacl: libacl--savannah
-  libaio: libaio--pagure
+  libacl: system-lib/libacl--savannah
+  libacl--savannah: system-lib/libacl--savannah
+  libaio: system-lib/libaio--pagure
+  libaio--pagure: system-lib/libaio--pagure
   libargon2: argon2--p-h-c/lib
   libargon2--p-h-c: argon2--p-h-c/lib
-  libatasmart: libatasmart--0pointer
+  libatasmart: system-lib/libatasmart--0pointer
+  libatasmart--0pointer: system-lib/libatasmart--0pointer
   libatomic-ops: libatomic-ops--ivmai
-  libattr: libattr--savannah
-  libaudit: libaudit--linux-audit
+  libattr: system-lib/libattr--savannah
+  libattr--savannah: system-lib/libattr--savannah
+  libaudit: system-lib/libaudit--linux-audit
+  libaudit--linux-audit: system-lib/libaudit--linux-audit
   libavif: libavif--aomediacodec
   libbase64: libbase64--aklomp
   libbase64-cli: libbase64--aklomp/cli
   libbase64-cli--aklomp: libbase64--aklomp/cli
-  libblkid: util-linux/libblkid
-  libblkid--util-linux: util-linux/libblkid
+  libblkid: system-lib/util-linux/libblkid
+  libblkid--util-linux: system-lib/util-linux/libblkid
+  libbpf: system-lib/libbpf
   libbrial: brial--brial
-  libbsd: libbsd--freedesktop
+  libbsd: system-lib/libbsd--freedesktop
+  libbsd--freedesktop: system-lib/libbsd--freedesktop
   libbz2: bzip2--sourceware/libbz2
-  libcap: libcap--kernel
-  libcap-cli: libcap--kernel/cli
-  libcap-cli--kernel: libcap--kernel/cli
-  libcap-ng: libcap-ng--stevegrubb
+  libcap: system-lib/libcap--kernel
+  libcap-cli: system-lib/libcap--kernel/cli
+  libcap-cli--kernel: system-lib/libcap--kernel/cli
+  libcap--kernel: system-lib/libcap--kernel
+  libcap-ng: system-lib/libcap-ng--stevegrubb
+  libcap-ng--stevegrubb: system-lib/libcap-ng--stevegrubb
   libcbor: libcbor--pjk
+  libclang: toolchains/llvm-project/clang/libclang
   libcmark: cmark--commonmark/lib
   libcmark--commonmark: cmark--commonmark/lib
   libcoap: libcoap--obgm
@@ -766,7 +820,10 @@ aliases:
   libconfig-cpp--hyperrealm: libconfig--hyperrealm/cpp
   libconfuse: libconfuse--martinh
   libcord: bdwgc--ivmai/cord
-  libdaemon: libdaemon--0pointer
+  libcxx: toolchains/llvm-project/libcxx
+  libcxxabi: toolchains/llvm-project/libcxxabi
+  libdaemon: system-lib/libdaemon--0pointer
+  libdaemon--0pointer: system-lib/libdaemon--0pointer
   libdecor: libdecor--freedesktop
   libdeflate: libdeflate--ebiggers
   libdeflate-cli: libdeflate--ebiggers/cli
@@ -774,17 +831,22 @@ aliases:
   libdnet: libdnet--ofalk
   libdraco: draco--google/lib
   libdraco--google: draco--google/lib
-  libdrm: libdrm--freedesktop
-  libdw: elfutils--sourceware/libdw
-  libdwarf: libdwarf--davea42
+  libdrm: system-lib/libdrm--freedesktop
+  libdrm--freedesktop: system-lib/libdrm--freedesktop
+  libdw: system-lib/elfutils--sourceware/libdw
+  libdwarf: system-lib/libdwarf--davea42
+  libdwarf--davea42: system-lib/libdwarf--davea42
   libebur128: libebur128--jiixyj
   libec: eclib--johncremona
   libecl: ecl--embeddable-common-lisp
-  libeconf: libeconf--opensuse
-  libedit: libedit--thrysoee
-  libelf: elfutils--sourceware/libelf
+  libeconf: system-lib/libeconf--opensuse
+  libeconf--opensuse: system-lib/libeconf--opensuse
+  libedit: system-lib/libedit--thrysoee
+  libedit--thrysoee: system-lib/libedit--thrysoee
+  libelf: system-lib/elfutils--sourceware/libelf
   libev: libev--schmorp
-  libevdev: libevdev--freedesktop
+  libevdev: system-lib/libevdev--freedesktop
+  libevdev--freedesktop: system-lib/libevdev--freedesktop
   libevent-core: libevent/core
   libevent-core--libevent: libevent/core
   libevent-extra: libevent/extra
@@ -793,32 +855,38 @@ aliases:
   libevent-openssl--libevent: libevent/openssl
   libevent-pthreads: libevent/pthreads
   libevent-pthreads--libevent: libevent/pthreads
-  libfdisk: util-linux/libfdisk
-  libfdisk--util-linux: util-linux/libfdisk
+  libfdisk: system-lib/util-linux/libfdisk
+  libfdisk--util-linux: system-lib/util-linux/libfdisk
+  libffi: system-lib/libffi
   libflatbuffers: flatbuffers--google/lib
   libflatbuffers--google: flatbuffers--google/lib
   libflint: flint--flintlib
+  libfuse: system-lib/libfuse
   libgcrypt: libgcrypt--gnupg
   libgif: giflib/lib
   libgif--giflib: giflib/lib
   libgpg-error: libgpg-error--gnupg
-  libgpiod: libgpiod--brgl
+  libgpiod: system-lib/libgpiod--brgl
+  libgpiod--brgl: system-lib/libgpiod--brgl
   libgsl: gsl--gnu/lib
   libgsl--gnu: gsl--gnu/lib
-  libgudev: libgudev--gnome
+  libgudev: system-lib/libgudev--gnome
+  libgudev--gnome: system-lib/libgudev--gnome
   libheif: libheif--strukturag
   libhomfly: libhomfly--miguelmarco
-  libi2c: i2c-tools--kernel/lib
-  libi2c--kernel: i2c-tools--kernel/lib
+  libi2c: system-lib/i2c-tools--kernel/lib
+  libi2c--kernel: system-lib/i2c-tools--kernel/lib
   libidn: libidn--gnu
   libidn2: libidn2--gnu
-  libiio: libiio--analogdevicesinc
+  libiio: system-lib/libiio--analogdevicesinc
+  libiio--analogdevicesinc: system-lib/libiio--analogdevicesinc
   libinih: inih--benhoyt/lib
   libinih--benhoyt: inih--benhoyt/lib
-  libinput: libinput--freedesktop
-  libintl: gettext--gnu
-  libkeyutils: keyutils--kernel/lib
-  libkeyutils--kernel: keyutils--kernel/lib
+  libinput: system-lib/libinput--freedesktop
+  libinput--freedesktop: system-lib/libinput--freedesktop
+  libintl: system-lib/gettext--gnu
+  libkeyutils: system-lib/keyutils--kernel/lib
+  libkeyutils--kernel: system-lib/keyutils--kernel/lib
   liblcms2: lcms2--mm2/lib
   liblcms2--mm2: lcms2--mm2/lib
   liblibbox: linbox--linbox-team
@@ -830,35 +898,44 @@ aliases:
   liblzfse--lzfse: lzfse/lib
   libmagic: file--astron/libmagic
   libmaxminddb: libmaxminddb--maxmind
-  libmd: libmd--guillemj
+  libmd: system-lib/libmd--guillemj
+  libmd--guillemj: system-lib/libmd--guillemj
   libmicrohttpd: libmicrohttpd--gnu
-  libmnl: libmnl--netfilter
+  libmnl: system-lib/libmnl--netfilter
+  libmnl--netfilter: system-lib/libmnl--netfilter
   libmodbus: libmodbus--stephane
-  libmount: util-linux/libmount
-  libmount--util-linux: util-linux/libmount
+  libmount: system-lib/util-linux/libmount
+  libmount--util-linux: system-lib/util-linux/libmount
   libneo4j-client: libneo4j-client--cleishm
-  libnetfilter_conntrack: libnetfilter_conntrack--netfilter
-  libnfnetlink: libnfnetlink--netfilter
-  libnftnl: libnftnl--netfilter
-  libnl: libnl--thom311
-  libnl-core: libnl--thom311/core
-  libnl-core--thom311: libnl--thom311/core
-  libnl-genl: libnl--thom311/genl
-  libnl-genl--thom311: libnl--thom311/genl
-  libnl-route: libnl--thom311/route
-  libnl-route--thom311: libnl--thom311/route
+  libnetfilter_conntrack: system-lib/libnetfilter_conntrack--netfilter
+  libnetfilter_conntrack--netfilter: system-lib/libnetfilter_conntrack--netfilter
+  libnfnetlink: system-lib/libnfnetlink--netfilter
+  libnfnetlink--netfilter: system-lib/libnfnetlink--netfilter
+  libnftnl: system-lib/libnftnl--netfilter
+  libnftnl--netfilter: system-lib/libnftnl--netfilter
+  libnl: system-lib/libnl--thom311
+  libnl-core: system-lib/libnl--thom311/core
+  libnl-core--thom311: system-lib/libnl--thom311/core
+  libnl-genl: system-lib/libnl--thom311/genl
+  libnl-genl--thom311: system-lib/libnl--thom311/genl
+  libnl-route: system-lib/libnl--thom311/route
+  libnl-route--thom311: system-lib/libnl--thom311/route
+  libnl--thom311: system-lib/libnl--thom311
   libntl: ntl--libntl
-  libnuma: numactl/libnuma
-  libnuma--numactl: numactl/libnuma
-  libnvme: libnvme--linux-nvme
+  libnuma: system-lib/numactl/libnuma
+  libnuma--numactl: system-lib/numactl/libnuma
+  libnvme: system-lib/libnvme--linux-nvme
+  libnvme--linux-nvme: system-lib/libnvme--linux-nvme
   libodb: odb--codesynthesis/libodb
   libogg: libogg--xiph
   liboqs: liboqs--open-quantum-safe
-  libparted: libparted--gnu
+  libparted: system-lib/libparted--gnu
+  libparted--gnu: system-lib/libparted--gnu
   libpcap: libpcap--tcpdump
-  libpciaccess: libpciaccess--xorg
+  libpciaccess: system-lib/libpciaccess--xorg
+  libpciaccess--xorg: system-lib/libpciaccess--xorg
   libphonenumber: libphonenumber--google
-  libpkgconf: pkgconf/libpkgconf
+  libpkgconf: toolchains/pkgconf/libpkgconf
   libpng: libpng--pnggroup
   libpocketpy: pocketpy/lib
   libpocketpy--pocketpy: pocketpy/lib
@@ -866,52 +943,62 @@ aliases:
   libpqxx: libpqxx--jtv
   libpsl: libpsl--rockdaboot
   libqhull: qhull/lib
-  libqhull--qhull: qhull/lib
   libqhull-cpp: qhull/cpp
   libqhull-cpp--qhull: qhull/cpp
+  libqhull--qhull: qhull/lib
   libquickjs: quickjs--bellard/libquickjs
   librdkafka: librdkafka--confluentinc
-  libresmgr: libresmgr--debian
+  libresmgr: system-lib/libresmgr--debian
+  libresmgr--debian: system-lib/libresmgr--debian
   librtsp: librtsp--ireader
   libsamplerate: libsamplerate--libsndfile
-  libseccomp: libseccomp--seccomp
-  libseccomp-cli: libseccomp--seccomp/cli
-  libseccomp-cli--seccomp: libseccomp--seccomp/cli
+  libseccomp: system-lib/libseccomp--seccomp
+  libseccomp-cli: system-lib/libseccomp--seccomp/cli
+  libseccomp-cli--seccomp: system-lib/libseccomp--seccomp/cli
+  libseccomp--seccomp: system-lib/libseccomp--seccomp
   libsecp256k1: libsecp256k1--bitcoin-core
-  libselinux: libselinux--selinuxproject
-  libsensors: lm-sensors--kernel/lib
-  libsensors--lm-sensors: lm-sensors--kernel/lib
+  libselinux: system-lib/libselinux--selinuxproject
+  libselinux--selinuxproject: system-lib/libselinux--selinuxproject
+  libsensors: system-lib/lm-sensors--kernel/lib
+  libsensors--lm-sensors: system-lib/lm-sensors--kernel/lib
   libserialport: libserialport--sigrok
   libsingular: singular--singular
-  libSingular: singular--singular
-  libsmartcols: util-linux/libsmartcols
-  libsmartcols--util-linux: util-linux/libsmartcols
+  libsmartcols: system-lib/util-linux/libsmartcols
+  libsmartcols--util-linux: system-lib/util-linux/libsmartcols
   libsodium: libsodium--jedisct1
   libsoxr: soxr/lib
-  libsoxr--soxr: soxr/lib
   libsoxr-lsr: soxr/lsr
   libsoxr-lsr--soxr: soxr/lsr
+  libsoxr--soxr: soxr/lib
   libsrtp: libsrtp--cisco
-  libssp: gcc--gnu/libssp
-  libstoragemgmt: libstoragemgmt--libstorage
+  libssp: toolchains/gcc--gnu/libssp
+  libstoragemgmt: system-lib/libstoragemgmt--libstorage
+  libstoragemgmt--libstorage: system-lib/libstoragemgmt--libstorage
   libtasn1: libtasn1--gnu
   libtasn1-cli: libtasn1--gnu/cli
   libtasn1-cli--gnu: libtasn1--gnu/cli
   libtheora: libtheora--xiph
+  libtirpc: system-lib/libtirpc
   libtomcrypt: libtomcrypt--libtom
   libtommath: libtommath--libtom
-  libtool: libtool--gnu
+  libtool: toolchains/libtool--gnu
+  libtool--gnu: toolchains/libtool--gnu
   libtorrent: libtorrent--arvidn
   libtorrent-rasterbar: libtorrent--arvidn
-  libtraceevent: libtraceevent--kernel
-  libtracefs: libtracefs--kernel
-  libtsan: llvm-project/compiler-rt/tsan
+  libtraceevent: system-lib/libtraceevent--kernel
+  libtraceevent--kernel: system-lib/libtraceevent--kernel
+  libtracefs: system-lib/libtracefs--kernel
+  libtracefs--kernel: system-lib/libtracefs--kernel
+  libtsan: toolchains/llvm-project/compiler-rt/tsan
   libucl: libucl--vstakhov
   libunibreak: libunibreak--adah1972
   libunistring: libunistring--gnu
-  liburing: liburing--axboe
-  libuuid: util-linux/libuuid
-  libuuid--util-linux: util-linux/libuuid
+  libunwind: toolchains/llvm-project/libunwind
+  liburing: system-lib/liburing--axboe
+  liburing--axboe: system-lib/liburing--axboe
+  libusb: system-lib/libusb
+  libuuid: system-lib/util-linux/libuuid
+  libuuid--util-linux: system-lib/util-linux/libuuid
   libvorbis: libvorbis--xiph
   libvorbis-core: libvorbis--xiph/core
   libvorbis-core--xiph: libvorbis--xiph/core
@@ -930,11 +1017,16 @@ aliases:
   libwebp-sharpyuv: libwebp--webmproject/sharpyuv
   libwebp-sharpyuv--webmproject: libwebp--webmproject/sharpyuv
   libwebsockets: libwebsockets--warmcat
-  libX11: libX11--xorg
-  libXau: libXau--xorg
-  libxcb: libxcb--xorg
-  libXdmcp: libXdmcp--xorg
-  libxkbcommon: libxkbcommon--xkbcommon
+  libX11: system-lib/libX11--xorg
+  libX11--xorg: system-lib/libX11--xorg
+  libXau: system-lib/libXau--xorg
+  libXau--xorg: system-lib/libXau--xorg
+  libxcb: system-lib/libxcb--xorg
+  libxcb--xorg: system-lib/libxcb--xorg
+  libXdmcp: system-lib/libXdmcp--xorg
+  libXdmcp--xorg: system-lib/libXdmcp--xorg
+  libxkbcommon: system-lib/libxkbcommon--xkbcommon
+  libxkbcommon--xkbcommon: system-lib/libxkbcommon--xkbcommon
   libxml2: libxml2--gnome
   libxslt: libxslt--gnome
   libyaml: libyaml--yaml
@@ -946,79 +1038,57 @@ aliases:
   libzopflipng: zopfli--google/libzopflipng
   linbox: linbox--linbox-team
   linenoise: linenoise--antirez
+  lisp: toolchains/lisp
   llama-cpp: llama-cpp--ggml-org
   llama-suite: suites/llama
   llama-suite--ggml-org: suites/llama
+  lld: toolchains/llvm-project/lld
+  lldb: toolchains/llvm-project/lldb
+  lld-elf: toolchains/llvm-project/lld/elf
   llhttp: llhttp--nodejs
-  llvm: llvm-project
-  llvm-core: llvm-project/llvm
-  llvm-binaryformat: llvm-project/llvm/binaryformat
-  llvm-bitstream: llvm-project/llvm/bitstream
-  llvm-build-rules: llvm-project/build-rules
-  llvm-debuginfo: llvm-project/llvm/debuginfo
-  llvm-debuginfocodeview: llvm-project/llvm/debuginfo/codeview
-  llvm-debuginfodwarf: llvm-project/llvm/debuginfo/dwarf
-  llvm-debuginfomsf: llvm-project/llvm/debuginfo/msf
-  llvm-debuginfopdb: llvm-project/llvm/debuginfo/pdb
-  llvm-debuginfobtf: llvm-project/llvm/debuginfo/btf
-  llvm-demangle: llvm-project/llvm/demangle
-  llvm-libs: llvm-project/llvm
-  llvm-lineeditor: llvm-project/llvm/lineeditor
-  llvm-mc: llvm-project/llvm/mc
-  llvm-object: llvm-project/llvm/object
-  llvm-option: llvm-project/llvm/option
-  llvm-remarks: llvm-project/llvm/remarks
-  llvm-support: llvm-project/llvm/support
-  llvm-symbolize: llvm-project/llvm/debuginfo/symbolize
-  llvm-tablegen: llvm-project/llvm/tablegen
-  llvm-targetparser: llvm-project/llvm/targetparser
-  llvm-textapi: llvm-project/llvm/textapi
-  clang: llvm-project/clang
-  clang-basic: llvm-project/clang/basic
-  clang-lex: llvm-project/clang/lex
-  clang-ast: llvm-project/clang/ast
-  clang-sema: llvm-project/clang/sema
-  clang-parse: llvm-project/clang/parse
-  clang-frontend: llvm-project/clang/frontend
-  clang-codegen: llvm-project/clang/codegen
-  clang-driver: llvm-project/clang/driver
-  clang-tooling: llvm-project/clang/tooling
-  clang-format: llvm-project/clang/tools/clang-format
-  libclang: llvm-project/clang/libclang
-  clang-tools-extra: llvm-project/clang-tools-extra
-  clangd: llvm-project/clang-tools-extra/clangd
-  clang-tidy: llvm-project/clang-tools-extra/clang-tidy
-  lld: llvm-project/lld
-  lld-elf: llvm-project/lld/elf
-  mlir: llvm-project/mlir
-  lldb: llvm-project/lldb
-  polly: llvm-project/polly
-  bolt: llvm-project/bolt
-  libunwind: llvm-project/libunwind
-  libcxxabi: llvm-project/libcxxabi
-  libcxx: llvm-project/libcxx
-  compiler-rt: llvm-project/compiler-rt
-  asan: llvm-project/compiler-rt/asan
-  ubsan: llvm-project/compiler-rt/ubsan
-  msan: llvm-project/compiler-rt/msan
-  openmp: llvm-project/openmp
-  llvm-libc: llvm-project/libc
-  lm-sensors: lm-sensors--kernel
+  llvm: toolchains/llvm-project
+  llvm-binaryformat: toolchains/llvm-project/llvm/binaryformat
+  llvm-bitstream: toolchains/llvm-project/llvm/bitstream
+  llvm-build-rules: toolchains/llvm-project/build-rules
+  llvm-core: toolchains/llvm-project/llvm
+  llvm-debuginfo: toolchains/llvm-project/llvm/debuginfo
+  llvm-debuginfobtf: toolchains/llvm-project/llvm/debuginfo/btf
+  llvm-debuginfocodeview: toolchains/llvm-project/llvm/debuginfo/codeview
+  llvm-debuginfodwarf: toolchains/llvm-project/llvm/debuginfo/dwarf
+  llvm-debuginfomsf: toolchains/llvm-project/llvm/debuginfo/msf
+  llvm-debuginfopdb: toolchains/llvm-project/llvm/debuginfo/pdb
+  llvm-demangle: toolchains/llvm-project/llvm/demangle
+  llvm-libc: toolchains/llvm-project/libc
+  llvm-libs: toolchains/llvm-project/llvm
+  llvm-lineeditor: toolchains/llvm-project/llvm/lineeditor
+  llvm-mc: toolchains/llvm-project/llvm/mc
+  llvm-object: toolchains/llvm-project/llvm/object
+  llvm-option: toolchains/llvm-project/llvm/option
+  llvm-project: toolchains/llvm-project
+  llvm-remarks: toolchains/llvm-project/llvm/remarks
+  llvm-support: toolchains/llvm-project/llvm/support
+  llvm-symbolize: toolchains/llvm-project/llvm/debuginfo/symbolize
+  llvm-tablegen: toolchains/llvm-project/llvm/tablegen
+  llvm-targetparser: toolchains/llvm-project/llvm/targetparser
+  llvm-textapi: toolchains/llvm-project/llvm/textapi
   lmdb-tools: lmdb/tools
   lmdb-tools--lmdb: lmdb/tools
   lmdbxx: lmdbxx--hoytech
+  lm-sensors: system-lib/lm-sensors--kernel
+  lm-sensors--kernel: system-lib/lm-sensors--kernel
   lodepng: lodepng--lvandeve
   lodepng-core: lodepng--lvandeve/core
   lodepng-util: lodepng--lvandeve/util
-  pngdetail: lodepng--lvandeve/cli
   lua-cli: lua/cli
+  luatex: texlive--tug/luatex
   lunasvg: lunasvg--sammycage
   lvm2: lvm2--lvmteam
   lyra: lyra--bfgroup
   lzfse-cli: lzfse/cli
   lzfse-cli--lzfse: lzfse/cli
   lzo: lzo--oberhumer
-  m4: m4--gnu
+  m4: toolchains/m4--gnu
+  m4--gnu: toolchains/m4--gnu
   m4ri: m4ri--malb
   maddy: maddy--progsource
   magic-enum: magic-enum--neargye
@@ -1038,13 +1108,14 @@ aliases:
   md4c-html--mity: md4c--mity/html
   mdadm: mdadm--kernel
   meshoptimizer: meshoptimizer--zeux
-  meson: meson--mesonbuild
-  meson-suite: suites/meson
+  meson: toolchains/meson--mesonbuild
+  meson--mesonbuild: toolchains/meson--mesonbuild
+  meson-suite: systems/meson
   micro-ecc: micro-ecc--kmackay
   milvus-sdk-cpp: milvus-sdk-cpp--milvus-io
   mimalloc: mimalloc--microsoft
-  mini-chromium: chromium/mini-chromium
   miniaudio: miniaudio--mackron
+  mini-chromium: chromium/mini-chromium
   minikube: k8s/minikube
   minimp3: minimp3--lieff
   minio-cpp: minio-cpp--minio
@@ -1055,16 +1126,18 @@ aliases:
   mkl: oneapi/sdk
   ml-inference-suite: suites/ml-inference
   ml-inference-suite--ggml-org: suites/ml-inference
+  mlir: toolchains/llvm-project/mlir
   mmdblookup: libmaxminddb--maxmind/mmdblookup
   mmdblookup--maxmind: libmaxminddb--maxmind/mmdblookup
-  mold: mold--rui314
+  mold: toolchains/mold--rui314
+  mold--rui314: toolchains/mold--rui314
   mongoose: mongoose--cesanta
   monocypher: monocypher--loup-vaillant
   mosquitto: mosquitto--eclipse-mosquitto
   mp11: mp11--boostorg
   mpc: mpc--gnu
   mpfr: mpfr--gnu
-  ms-gsl: ms-gsl--microsoft
+  msan: toolchains/llvm-project/compiler-rt/msan
   msdfgen: msdfgen--chlumsky
   msdfgen-core: msdfgen--chlumsky/core
   msdfgen-core--chlumsky: msdfgen--chlumsky/core
@@ -1072,7 +1145,9 @@ aliases:
   msdfgen-ext--chlumsky: msdfgen--chlumsky/ext
   msgpack-c: msgpack/c
   msgpack-c--msgpack: msgpack/c
-  msvc: msvc--microsoft
+  ms-gsl: ms-gsl--microsoft
+  msvc: toolchains/msvc--microsoft
+  msvc--microsoft: toolchains/msvc--microsoft
   mvfst: mvfst--facebook
   mxml: mxml--michaelrsweet
   named-operator: named-operator--klmr
@@ -1080,36 +1155,42 @@ aliases:
   nanobench: nanobench--martinus
   nanobind: nanobind--wjakob
   nanoflann: nanoflann--jlblancoc
+  nasm: toolchains/nasm
   nativefiledialog-extended: nativefiledialog-extended--btzy
   nats-c: nats-c--nats-io
   ncnn: ncnn--tencent
-  ncurses: ncurses--gnu
-  ncurses-core: ncurses--gnu/core
-  ncurses-core--gnu: ncurses--gnu/core
-  ncurses-form: ncurses--gnu/form
-  ncurses-form--gnu: ncurses--gnu/form
-  ncurses-menu: ncurses--gnu/menu
-  ncurses-menu--gnu: ncurses--gnu/menu
-  ncurses-panel: ncurses--gnu/panel
-  ncurses-panel--gnu: ncurses--gnu/panel
-  ncurses-tinfo: ncurses--gnu/tinfo
-  ncurses-tinfo--gnu: ncurses--gnu/tinfo
+  ncurses: system-lib/ncurses--gnu
+  ncurses-core: system-lib/ncurses--gnu/core
+  ncurses-core--gnu: system-lib/ncurses--gnu/core
+  ncurses-form: system-lib/ncurses--gnu/form
+  ncurses-form--gnu: system-lib/ncurses--gnu/form
+  ncurses--gnu: system-lib/ncurses--gnu
+  ncurses-menu: system-lib/ncurses--gnu/menu
+  ncurses-menu--gnu: system-lib/ncurses--gnu/menu
+  ncurses-panel: system-lib/ncurses--gnu/panel
+  ncurses-panel--gnu: system-lib/ncurses--gnu/panel
+  ncurses-tinfo: system-lib/ncurses--gnu/tinfo
+  ncurses-tinfo--gnu: system-lib/ncurses--gnu/tinfo
   neatdm: neatdm--neatdownloadmanager
   neo4j-cpp-driver: neo4j-cpp-driver--forhappy
   nettle: nettle--gnu
   networking-suite: suites/networking
   networking-suite--curl: suites/networking
   nghttp3: nghttp3--ngtcp2
-  ninja: ninja--ninja-build
+  ninja: toolchains/ninja--ninja-build
+  ninja--ninja-build: toolchains/ninja--ninja-build
   nlohmann-json: nlohmann-json--nlohmann
   nlopt: nlopt--stevengj
   nng: nng--nanomsg
+  nodejs: toolchains/nodejs
   ntl: ntl--libntl
   nuklear: nuklear--immediate-mode-ui
+  numactl: system-lib/numactl
   nv-codec-sdk: nv-codec-sdk--nvidia
   nv-image-codec: nv-image-codec--nvidia
-  nvme-cli: libnvme--linux-nvme/cli
-  nvme-cli--linux-nvme: libnvme--linux-nvme/cli
+  nvme-cli: system-lib/libnvme--linux-nvme/cli
+  nvme-cli--linux-nvme: system-lib/libnvme--linux-nvme/cli
+  ocaml: toolchains/ocaml
   odb: odb--codesynthesis
   odb-compiler: odb--codesynthesis/compiler
   oha: oha--hatoo
@@ -1123,7 +1204,7 @@ aliases:
   onetbb: onetbb--oneapi-src
   oniguruma: oniguruma--kkos
   onnx: onnx--onnx
-  opam: ocaml/opam
+  opam: toolchains/ocaml/opam
   openal: openal--kcat
   openblas: openblas--openmathlib
   opencl: opencl--khronosgroup
@@ -1153,6 +1234,7 @@ aliases:
   openexr-ilmthread: openexr--academysoftwarefoundation/ilmthread
   openexr-ilmthread--academysoftwarefoundation: openexr--academysoftwarefoundation/ilmthread
   openjpeg: openjpeg--uclouvain
+  openmp: toolchains/llvm-project/openmp
   openssl-crypto: openssl/crypto
   openssl-crypto--openssl: openssl/crypto
   openssl-ssl: openssl/ssl
@@ -1167,9 +1249,13 @@ aliases:
   pari: pari--pari
   pari-gp: pari--pari
   parson: parson--kgabis
-  patch: patch--gnu
-  patchelf: patchelf--nixos
+  patch: toolchains/patch--gnu
+  patchelf: toolchains/patchelf--nixos
+  patchelf--nixos: toolchains/patchelf--nixos
+  patch--gnu: toolchains/patch--gnu
+  pciutils: system-lib/pciutils
   pcre2: pcre2--pcre2project
+  pdfium/suite: pdfium
   pdfium-fpdfapi: pdfium/fpdfapi
   pdfium-fpdfdoc: pdfium/fpdfdoc
   pdfium-fpdfsdk: pdfium/fpdfsdk
@@ -1177,18 +1263,21 @@ aliases:
   pdfium-fxcrt: pdfium/fxcrt
   pdfium-fxge: pdfium/fxge
   pdfium-suite: pdfium
-  pdfium/suite: pdfium
+  pdftex: texlive--tug/pdftex
   pegtl: pegtl--taocpp
   perfetto-sdk: perfetto-sdk--google
+  perl: toolchains/perl
   pfr: pfr--boostorg
   physics-game-suite: suites/physics-game
   picohttpparser: picohttpparser--h2o
   picojson: picojson--kazuho
   pixman: pixman--freedesktop
-  pkgconf-cli: pkgconf/cli
+  pkgconf: toolchains/pkgconf
+  pkgconf-cli: toolchains/pkgconf/cli
   planet: planet--xiexiexx
   plog: plog--sergiusthebest
   plutovg: plutovg--sammycage
+  pngdetail: lodepng--lvandeve/cli
   pocketpy-cli: pocketpy/cli
   pocketpy-cli--pocketpy: pocketpy/cli
   poco: poco--pocoproject
@@ -1208,6 +1297,7 @@ aliases:
   poco-util: poco--pocoproject/util
   poco-xml: poco--pocoproject/xml
   poco-zip: poco--pocoproject/zip
+  polly: toolchains/llvm-project/polly
   polybori: brial--brial
   popt: popt--rpm-software-management
   pprint: pprint--p-ranav
@@ -1223,6 +1313,7 @@ aliases:
   pugixml: pugixml--zeux
   py-anyio: py-anyio--agronholm
   py-attrs: py-attrs--python-attrs
+  pybind11: pybind11--pybind
   py-black: py-black--psf
   py-blinker: py-blinker--pallets-eco
   py-certifi: py-certifi--certifi
@@ -1259,6 +1350,7 @@ aliases:
   py-sniffio: py-sniffio--python-trio
   py-starlette: py-starlette--encode
   py-tabulate: py-tabulate--astanin
+  python: toolchains/python
   py-tomli: py-tomli--hukkin
   py-tqdm: py-tqdm--tqdm
   py-typer: py-typer--fastapi
@@ -1267,13 +1359,12 @@ aliases:
   py-web-suite: suites/py-web
   py-werkzeug: py-werkzeug--pallets
   py-wheel: py-wheel--pypa
-  pybind11: pybind11--pybind
   qdldl: qdldl--osqp
   qhull-cli: qhull/cli
   qhull-cli--qhull: qhull/cli
   qoi: qoi--phoboslab
-  qoi-headers: qoi--phoboslab/headers
   qoiconv: qoi--phoboslab/cli
+  qoi-headers: qoi--phoboslab/headers
   qt-5compat: qt/5compat
   qt-base: qt/base
   qt-charts: qt/charts
@@ -1302,12 +1393,12 @@ aliases:
   qt-webchannel: qt/webchannel
   qt-websockets: qt/websockets
   qt-widgets: qt/widgets
-  qt-xml: qt/xml
   qtxlsxwriter: qtxlsxwriter--dbzhang800
+  qt-xml: qt/xml
   quantlib: quantlib--lballabio
-  quiche--google/suite: quiche--google
   quiche-balsa: quiche--google/balsa
   quiche-common: quiche--google/common
+  quiche--google/suite: quiche--google
   quiche-http2: quiche--google/http2
   quiche-ohttp: quiche--google/ohttp
   quiche-quic: quiche--google/quic
@@ -1317,19 +1408,21 @@ aliases:
   quickjs-cli: quickjs--bellard/cli
   quill: quill--odygrd
   qv2ray: qv2ray--qv2ray
-  racket: lisp/racket
-  range-v3: range-v3--ericniebler
+  racket: toolchains/lisp/racket
   ranges-gpu: ranges-gpu--pdziepak
+  range-v3: range-v3--ericniebler
   rapidjson: rapidjson--tencent
   raylib: raylib--raysan5
   re2: re2--google
-  re2c: re2c--skvadrik
+  re2c: toolchains/re2c--skvadrik
+  re2c--skvadrik: toolchains/re2c--skvadrik
   readerwriterqueue: readerwriterqueue--cameron314
-  readline: readline--gnu
+  readline: system-lib/readline--gnu
+  readline--gnu: system-lib/readline--gnu
   recast: recastnavigation/recast
-  recast--recastnavigation: recastnavigation/recast
   recast-debugutils: recastnavigation/debugutils
   recast-debugutils--recastnavigation: recastnavigation/debugutils
+  recast--recastnavigation: recastnavigation/recast
   redis-plus-plus: redis-plus-plus--sewenew
   redpanda: redpanda--redpanda-data
   replxx: replxx--amokhuginnsson
@@ -1337,26 +1430,30 @@ aliases:
   robin-hood-hashing: robin-hood-hashing--martinus
   robin-map: robin-map--tessil
   rocksdb: rocksdb--facebook
-  rpcsvc-proto: rpcsvc-proto--thkukuk
+  rpcsvc-proto: system-lib/rpcsvc-proto--thkukuk
+  rpcsvc-proto--thkukuk: system-lib/rpcsvc-proto--thkukuk
   rtaudio: rtaudio--thestk
   rtmidi: rtmidi--thestk
+  ruby: toolchains/ruby
   ruff: ruff--astral-sh
   rufus: rufus--pbatard
   runc: docker/runc
-  rust: rust--rust-lang
+  rust: toolchains/rust--rust-lang
   rust-bindgen: rust-bindgen--rust-lang
+  rustc-bin: toolchains/rust--rust-lang/rustc
+  rustc-bin--rust-lang: toolchains/rust--rust-lang/rustc
   rust-crates-vendor: rust-crates-vendor--gcpkg
   rust-dev-suite: suites/rust-dev
-  rustc-bin: rust--rust-lang/rustc
-  rustc-bin--rust-lang: rust--rust-lang/rustc
-  rustfmt-bin: rust--rust-lang/rustfmt
-  rustfmt-bin--rust-lang: rust--rust-lang/rustfmt
+  rustfmt-bin: toolchains/rust--rust-lang/rustfmt
+  rustfmt-bin--rust-lang: toolchains/rust--rust-lang/rustfmt
+  rust--rust-lang: toolchains/rust--rust-lang
   ryu: ryu--dtolnay
   sage: sagemath--sagemath
   sagemath: sagemath--sagemath
-  sbcl: lisp/sbcl
+  sbcl: toolchains/lisp/sbcl
   scalapack: scalapack--netlib
-  sccache: sccache--mozilla
+  sccache: toolchains/sccache--mozilla
+  sccache--mozilla: toolchains/sccache--mozilla
   scnlib: scnlib--eliaskosunen
   scripting-suite: suites/scripting
   sd: sd--chmln
@@ -1380,8 +1477,8 @@ aliases:
   sdl3-net--libsdl-org: sdl3--libsdl-org/net
   sdl3-ttf: sdl3--libsdl-org/ttf
   sdl3-ttf--libsdl-org: sdl3--libsdl-org/ttf
-  sensors-cli: lm-sensors--kernel/cli
-  sensors-cli--lm-sensors: lm-sensors--kernel/cli
+  sensors-cli: system-lib/lm-sensors--kernel/cli
+  sensors-cli--lm-sensors: system-lib/lm-sensors--kernel/cli
   sentencepiece: sentencepiece--google
   servo-url: servo-url--ada-url
   sg3_utils: sg3_utils--hreinecke
@@ -1391,11 +1488,11 @@ aliases:
   simplegpuhashtable: simplegpuhashtable--nosferalatu
   singular: singular--singular
   skcms: skcms--google
-  skia--google/suite: skia--google
   skia-codec: skia--google/codec
   skia-core: skia--google/core
   skia-effects: skia--google/effects
   skia-ganesh: skia--google/ganesh
+  skia--google/suite: skia--google
   skia-gpu: skia--google/gpu
   skia-graphite: skia--google/graphite
   skia-pathops: skia--google/pathops
@@ -1461,9 +1558,11 @@ aliases:
   stellarium: stellarium--stellarium
   suitesparse: suitesparse--drtimothyaldendavis
   superlu: superlu--xiaoyeli
+  systemd: system-lib/systemd
   tabulate: tabulate--p-ranav
   taplo: taplo--tamasfe
-  tar: tar--gnu
+  tar: toolchains/tar--gnu
+  tar--gnu: toolchains/tar--gnu
   tbb-core: onetbb--oneapi-src/core
   tbb-core--oneapi-src: onetbb--oneapi-src/core
   tbb-malloc: onetbb--oneapi-src/malloc
@@ -1474,9 +1573,12 @@ aliases:
   tesseract-ocr: tesseract--tesseract-ocr
   testing-suite: suites/testing
   testing-suite--catchorg: suites/testing
+  texlive: texlive--tug
+  tex-live: texlive--tug
   tinyexr: tinyexr--syoyo
   tinygltf: tinygltf--syoyo
   tinyxml2: tinyxml2--leethomason
+  tlmgr: texlive--tug/tlmgr
   tokei: tokei--xampprocky
   tokenizers-cpp: tokenizers-cpp--mlc-ai
   toml: toml--uiri
@@ -1485,9 +1587,10 @@ aliases:
   tracy: tracy--wolfpld
   trafficmonitor: trafficmonitor--zhongyang219
   trompeloeil: trompeloeil--rollbear
-  tsan: llvm-project/compiler-rt/tsan
+  tsan: toolchains/llvm-project/compiler-rt/tsan
   typescript: typescript--microsoft
   typos: typos--crate-ci
+  ubsan: toolchains/llvm-project/compiler-rt/ubsan
   ucx: ucx--openucx
   udisks2: udisks2--storaged-project
   ue5: unreal-engine--epicgames
@@ -1499,21 +1602,23 @@ aliases:
   unreal: unreal-engine--epicgames
   unreal-engine: unreal-engine--epicgames
   url-dataset: url-dataset--ada-url
+  urlparser: urlparser--netmindms
   url-whatwg: url-whatwg--rmisev
   url-wpt-data: url-wpt-data--web-platform-tests
-  urlparser: urlparser--netmindms
   usockets: usockets--unetworking
   usrsctp: usrsctp--sctplab
   ut: ut--boost-ext
-  utf8-range: utf8-range--protocolbuffers
   utf8_range: utf8-range--protocolbuffers
   utf8proc: utf8proc--juliastrings
+  utf8-range: utf8-range--protocolbuffers
   utfcpp: utfcpp--nemtrif
   uthash: uthash--troydhanson
+  util-linux: system-lib/util-linux
   utorrent: utorrent--bittorrent
   utorrentt: utorrent--bittorrent
   uv: uv--astral-sh
   uwebsockets: uwebsockets--unetworking
+  v8/suite: v8
   v8-compiler: v8/compiler
   v8-core: v8/core
   v8-cppgc: v8/cppgc
@@ -1523,7 +1628,6 @@ aliases:
   v8-suite: v8
   v8-torque: v8/torque
   v8-wasm: v8/wasm
-  v8/suite: v8
   variant-lite: variant-lite--martinmoene
   virtualdub: virtualdub2--shekh
   virtualdub2: virtualdub2--shekh
@@ -1538,17 +1642,19 @@ aliases:
   vulkan-sdk--khronosgroup: vulkan--khronosgroup/sdk
   wangle: wangle--facebook
   wasmtime-c: wasmtime-c--bytecodealliance
-  wayland: wayland--freedesktop
-  wayland-client: wayland--freedesktop/client
-  wayland-client--freedesktop: wayland--freedesktop/client
-  wayland-cursor: wayland--freedesktop/cursor
-  wayland-cursor--freedesktop: wayland--freedesktop/cursor
-  wayland-protocols: wayland--freedesktop/protocols
-  wayland-protocols--freedesktop: wayland--freedesktop/protocols
-  wayland-scanner: wayland--freedesktop/scanner
-  wayland-scanner--freedesktop: wayland--freedesktop/scanner
-  wayland-server: wayland--freedesktop/server
-  wayland-server--freedesktop: wayland--freedesktop/server
+  wayland: system-lib/wayland--freedesktop
+  wayland-client: system-lib/wayland--freedesktop/client
+  wayland-client--freedesktop: system-lib/wayland--freedesktop/client
+  wayland-cursor: system-lib/wayland--freedesktop/cursor
+  wayland-cursor--freedesktop: system-lib/wayland--freedesktop/cursor
+  wayland--freedesktop: system-lib/wayland--freedesktop
+  wayland-protocols: system-lib/wayland--freedesktop/protocols
+  wayland-protocols--freedesktop: system-lib/wayland--freedesktop/protocols
+  wayland-scanner: system-lib/wayland--freedesktop/scanner
+  wayland-scanner--freedesktop: system-lib/wayland--freedesktop/scanner
+  wayland-server: system-lib/wayland--freedesktop/server
+  wayland-server--freedesktop: system-lib/wayland--freedesktop/server
+  webrtc/suite: webrtc
   webrtc-api: webrtc/api
   webrtc-audio: webrtc/audio
   webrtc-audio-processing: webrtc/audio-processing
@@ -1561,10 +1667,10 @@ aliases:
   webrtc-rtp-rtcp: webrtc/rtp-rtcp
   webrtc-suite: webrtc
   webrtc-video: webrtc/video
-  webrtc/suite: webrtc
   whisper-cpp: whisper-cpp--ggml-org
-  windows-sdk: winsdk--microsoft
-  winsdk: winsdk--microsoft
+  windows-sdk: toolchains/winsdk--microsoft
+  winsdk: toolchains/winsdk--microsoft
+  winsdk--microsoft: toolchains/winsdk--microsoft
   wireshark: wireshark--wireshark
   workflow: workflow--sogou
   wyhash: wyhash--wangyi-fudan
@@ -1573,26 +1679,31 @@ aliases:
   xapiand: xapiand--kronuz
   xcas: giac--geogebra
   xcasnew: giac--geogebra
-  xcb-proto: xcb-proto--xorg
+  xcb-proto: system-lib/xcb-proto--xorg
+  xcb-proto--xorg: system-lib/xcb-proto--xorg
+  xetex: texlive--tug/xetex
   xfsprogs: xfsprogs--kernel
   xh: xh--ducaale
-  xorgproto: xorgproto--xorg
-  "xournal++": xournalpp--xournalpp
+  xorgproto: system-lib/xorgproto--xorg
+  xorgproto--xorg: system-lib/xorgproto--xorg
   xournalpp: xournalpp--xournalpp
   xserver: xserver--xorg
   xsimd: xsimd--xtensor-stack
   xtensor: xtensor--xtensor-stack
   xtl: xtl--xtensor-stack
-  xwin: xwin--jake-shadle
+  xwin: toolchains/xwin--jake-shadle
+  xwin--jake-shadle: toolchains/xwin--jake-shadle
   xxhash: xxhash--cyan4973
   xz: xz--tukaani-project
   yaml-cpp: yaml-cpp--jbeder
+  yasm: toolchains/yasm
   yq: yq--mikefarah
   yyjson: yyjson--ibireme
   z3: z3--z3prover
   zfp: zfp--llnl
-  zig: zig--ziglang
+  zig: toolchains/zig--ziglang
   zig-clap: zig-clap--hejsil
+  zig--ziglang: toolchains/zig--ziglang
   zlib: zlib--madler
   zlmediakit: zlmediakit--zlmediakit
   zmath: zmath--zig-gamedev

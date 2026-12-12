@@ -13,7 +13,7 @@ source:
   url: "https://codeload.github.com/nanomsg/nng/tar.gz/refs/tags/v1.8.0"
   strip: 1
   sha256: "cfacfdfa35c1618a28bb940e71f774a513dcb91292999696b4346ad8bfb5baff"
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 options:
   build_testing:

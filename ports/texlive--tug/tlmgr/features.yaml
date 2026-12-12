@@ -1,0 +1,59 @@
+schema: 1
+port: texlive--tug/tlmgr
+version: "20250308"
+version_range: "20230313..20279999"
+license: "LPPL-1.3c"
+homepage: "https://tug.org/texlive/tlmgr.html"
+description: "TeX Live Manager (tlmgr) & isolated store texmf tree bootstrapper (scheme-minimal / basic / medium / full)"
+abi_surface: tool
+compat_ring: 0
+source:
+  url: "https://mirror.ctan.org/systems/texlive/tlnet/install-tl-unx.tar.gz"
+  strip: 1
+dependencies:
+  - "toolchains/perl"
+  - "texlive--tug/kpathsea"
+
+options:
+  scheme:
+    type: "enum"
+    default: "basic"
+    values: ["minimal", "basic", "small", "medium", "full"]
+    description: "TeX Live texmf installation scheme for install-tl"
+
+channels:
+  apt: "texlive-base"
+  dnf: "texlive-tlmgr"
+  pacman: "texlive-basic"
+  brew: "texlive"
+
+features:
+  install_tl:
+    default: true
+    description: "Bootstrap isolated TeX Live texmf tree & tlmgr into $GCPKG_STORE via official install-tl"
+    conflicts: ["system", "apt", "dnf", "pacman", "brew"]
+  system:
+    default: false
+    description: "Use OS-provided tlmgr/texlive via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["install_tl", "apt", "dnf", "pacman", "brew"]
+  apt:
+    default: false
+    description: "Install texlive-base via channels/apt (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["install_tl", "system", "dnf", "pacman", "brew"]
+  dnf:
+    default: false
+    description: "Install texlive-tlmgr via channels/dnf (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["install_tl", "system", "apt", "pacman", "brew"]
+  pacman:
+    default: false
+    description: "Install texlive-basic via channels/pacman (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["install_tl", "system", "apt", "dnf", "brew"]
+  brew:
+    default: false
+    description: "Install Homebrew texlive via channels/brew (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["install_tl", "system", "apt", "dnf", "pacman"]

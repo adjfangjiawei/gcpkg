@@ -11,7 +11,7 @@ compat_ring: 0
 source:
   url: "https://codeload.github.com/andreasbuhr/cppcoro/tar.gz/8642e98596a9"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 features:
   static:

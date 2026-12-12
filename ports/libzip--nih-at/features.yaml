@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/nih-at/libzip/tar.gz/refs/tags/v{vers
 source:
   strip: 1
   url: "https://codeload.github.com/nih-at/libzip/tar.gz/refs/tags/v1.12.1"
-dependencies: ["zlib--madler", "suites/cmake"]
+dependencies: ["zlib--madler", "systems/cmake"]
 
 options:
   build_doc:

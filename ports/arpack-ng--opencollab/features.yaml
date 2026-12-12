@@ -11,7 +11,7 @@ compiler_policy: "gcc-only"
 source:
   strip: 1
   url: "https://codeload.github.com/opencollab/arpack-ng/tar.gz/refs/tags/3.9.1"
-dependencies: ["gcc--gnu/gfortran", "openblas--openmathlib", "suites/cmake"]
+dependencies: ["toolchains/gcc--gnu/gfortran", "openblas--openmathlib", "systems/cmake"]
 
 features:
   static:

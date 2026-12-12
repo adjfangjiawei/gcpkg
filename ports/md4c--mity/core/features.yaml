@@ -12,7 +12,7 @@ url_template: "https://codeload.github.com/mity/md4c/tar.gz/refs/tags/release-{v
 source:
   url: "https://codeload.github.com/mity/md4c/tar.gz/refs/tags/release-0.5.3"
   strip: 1
-dependencies: ["suites/cmake"]
+dependencies: ["systems/cmake"]
 
 features:
   static:

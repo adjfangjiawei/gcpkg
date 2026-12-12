@@ -14,25 +14,25 @@ features:
   m4:
     default: true
     description: "GNU M4"
-    requires: ["m4--gnu"]
+    requires: ["toolchains/m4--gnu"]
     args: []
   flex:
     default: true
     description: "Flex lexer generator"
-    requires: ["flex--westes"]
+    requires: ["toolchains/flex--westes"]
     args: []
   bison:
     default: true
     description: "GNU Bison parser generator"
-    requires: ["bison--gnu"]
+    requires: ["toolchains/bison--gnu"]
     args: []
   re2c:
     default: true
     description: "re2c DFA lexer generator"
-    requires: ["re2c--skvadrik"]
+    requires: ["toolchains/re2c--skvadrik"]
     args: []
   gperf:
     default: true
     description: "GNU gperf perfect hash generator"
-    requires: ["gperf--gnu"]
+    requires: ["toolchains/gperf--gnu"]
     args: []

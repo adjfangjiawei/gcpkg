@@ -40,7 +40,7 @@ grep -F 'CMAKE_C_STANDARD_LIBRARIES_INIT' "$ROOT/lua/gcpkg/inject.lua" > /dev/nu
 grep -F 'if(NOT DEFINED ENV{GCPKG_INJECT_DIR})' "$ROOT/lua/gcpkg/inject.lua" > /dev/null
 grep -F 'makeValue' "$ROOT/lua/gcpkg/inject.lua" > /dev/null
 grep -F 'build_rules' "$ROOT/lua/gcpkg/build/auto.lua" > /dev/null
-grep -F 'gn--timniederhausen/build-rules' "$ROOT/ports/build-systems.yaml" > /dev/null
+grep -F 'systems/gn' "$ROOT/core-ports/systems/build-systems.yaml" > /dev/null
 grep -F 'conanfile.py' "$ROOT/lua/gcpkg/detect.lua" > /dev/null
 grep -F 'canonfile' "$ROOT/lua/gcpkg/detect.lua" > /dev/null
 grep -F 'function M.header' "$ROOT/lua/gcpkg/recipe.lua" > /dev/null

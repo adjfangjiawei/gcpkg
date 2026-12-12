@@ -8,7 +8,7 @@ description: "Chromium ui/ozone atomic Wayland/X11/DRM/Headless platform abstrac
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
-dependencies: ["chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/ui/events", "chromium/ui/display", "chromium/ui/gl", "wayland--freedesktop/client"]
+dependencies: ["chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/ui/events", "chromium/ui/display", "chromium/ui/gl", "system-lib/wayland--freedesktop/client"]
 
 options:
   is_debug:

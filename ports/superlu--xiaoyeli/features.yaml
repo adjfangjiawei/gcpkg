@@ -10,7 +10,7 @@ compat_ring: 0
 source:
   url: "https://codeload.github.com/xiaoyeli/superlu/tar.gz/refs/tags/v7.0.1"
   strip: 1
-dependencies: ["openblas--openmathlib", "suites/cmake"]
+dependencies: ["openblas--openmathlib", "systems/cmake"]
 
 features:
   static:
