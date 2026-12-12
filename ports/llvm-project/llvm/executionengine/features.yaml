@@ -1,0 +1,20 @@
+schema: 1
+port: llvm-project/llvm/executionengine
+version: "19.1.7"
+version_range: "18.0.0..23.99.99"
+license: "Apache-2.0 WITH LLVM-exception"
+homepage: "https://llvm.org"
+description: "LLVM ExecutionEngine umbrella composing atomic ORC JIT and MCJIT"
+abi_surface: cxx
+stdlib_support: [libstdc++, libc++]
+dependencies: []
+
+features:
+  orc:
+    default: true
+    description: "LLVM ORC JIT (llvm/lib/ExecutionEngine/Orc)"
+    requires: ["llvm-project/llvm/executionengine/orc"]
+  mcjit:
+    default: false
+    description: "LLVM MCJIT (llvm/lib/ExecutionEngine/MCJIT)"
+    requires: ["llvm-project/llvm/executionengine/mcjit"]

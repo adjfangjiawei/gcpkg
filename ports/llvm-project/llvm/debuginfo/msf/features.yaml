@@ -1,0 +1,29 @@
+schema: 1
+port: llvm-project/llvm/debuginfo/msf
+version: "19.1.7"
+version_range: "18.0.0..23.99.99"
+license: "Apache-2.0 WITH LLVM-exception"
+homepage: "https://llvm.org"
+description: "LLVM DebugInfo Multi-Stream Format (MSF/PDB) library (llvm/lib/DebugInfo/MSF)"
+abi_surface: cxx
+stdlib_support: [libstdc++, libc++]
+url_template: "https://github.com/llvm/llvm-project/releases/download/llvmorg-{version}/llvm-{version}.src.tar.xz"
+source:
+  url: "https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7/llvm-19.1.7.src.tar.xz"
+  strip: 1
+  extract_paths:
+    - "*/lib/DebugInfo/MSF/*"
+    - "*/include/llvm/DebugInfo/MSF/*"
+dependencies: ["llvm-project/build-rules", "llvm-project/llvm/support", "suites/cmake"]
+
+features:
+  static:
+    default: true
+    description: "Build static libLLVMDebugInfoMSF.a"
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: "Build shared libLLVMDebugInfoMSF.so with $ORIGIN RPATH"
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

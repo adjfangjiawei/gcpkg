@@ -1,0 +1,39 @@
+schema: 1
+port: llvm-project/clang-tools-extra/clang-tidy
+version: "19.1.7"
+version_range: "18.0.0..23.99.99"
+license: "Apache-2.0 WITH LLVM-exception"
+homepage: "https://clang.llvm.org"
+description: "clang-tidy umbrella composing atomic core framework, check modules, and CLI"
+abi_surface: tool
+dependencies: []
+
+features:
+  core:
+    default: true
+    description: "clang-tidy core framework"
+    requires: ["llvm-project/clang-tools-extra/clang-tidy/core"]
+  modernize:
+    default: true
+    description: "modernize-* checks"
+    requires: ["llvm-project/clang-tools-extra/clang-tidy/modernize"]
+  bugprone:
+    default: true
+    description: "bugprone-* checks"
+    requires: ["llvm-project/clang-tools-extra/clang-tidy/bugprone"]
+  performance:
+    default: true
+    description: "performance-* checks"
+    requires: ["llvm-project/clang-tools-extra/clang-tidy/performance"]
+  readability:
+    default: true
+    description: "readability-* checks"
+    requires: ["llvm-project/clang-tools-extra/clang-tidy/readability"]
+  cppcoreguidelines:
+    default: true
+    description: "cppcoreguidelines-* checks"
+    requires: ["llvm-project/clang-tools-extra/clang-tidy/cppcoreguidelines"]
+  cli:
+    default: true
+    description: "clang-tidy executable"
+    requires: ["llvm-project/clang-tools-extra/clang-tidy/cli"]

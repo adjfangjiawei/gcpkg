@@ -1,0 +1,28 @@
+schema: 1
+port: llvm-project/compiler-rt/tsan
+version: "19.1.7"
+version_range: "18.0.0..23.99.99"
+license: "Apache-2.0 WITH LLVM-exception"
+homepage: "https://llvm.org"
+description: "ThreadSanitizer data-race detector runtime (compiler-rt/lib/tsan)"
+abi_surface: c
+url_template: "https://github.com/llvm/llvm-project/releases/download/llvmorg-{version}/llvm-project-{version}.src.tar.xz"
+source:
+  url: "https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7/llvm-project-19.1.7.src.tar.xz"
+  strip: 1
+  extract_paths:
+    - "*/compiler-rt/*"
+    - "*/cmake/*"
+dependencies: ["llvm-project/compiler-rt/sanitizer-common", "suites/cmake"]
+
+features:
+  static:
+    default: true
+    description: "Build static library for llvm-project/compiler-rt/tsan"
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: "Build shared library for llvm-project/compiler-rt/tsan with $ORIGIN RPATH"
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

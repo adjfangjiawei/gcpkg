@@ -1,0 +1,35 @@
+schema: 1
+port: llvm-project/lld
+version: "19.1.7"
+version_range: "18.0.0..23.99.99"
+license: "Apache-2.0 WITH LLVM-exception"
+homepage: "https://lld.llvm.org"
+description: "LLD subproject umbrella composing atomic Common, ELF, COFF, MachO, Wasm linkers and CLI"
+abi_surface: tool
+dependencies: []
+
+features:
+  common:
+    default: true
+    description: "lldCommon library"
+    requires: ["llvm-project/lld/common"]
+  elf:
+    default: true
+    description: "lldELF (ld.lld)"
+    requires: ["llvm-project/lld/elf"]
+  coff:
+    default: true
+    description: "lldCOFF (lld-link)"
+    requires: ["llvm-project/lld/coff"]
+  macho:
+    default: true
+    description: "lldMachO (ld64.lld)"
+    requires: ["llvm-project/lld/macho"]
+  wasm:
+    default: true
+    description: "lldWasm (wasm-ld)"
+    requires: ["llvm-project/lld/wasm"]
+  cli:
+    default: true
+    description: "lld / ld.lld executable"
+    requires: ["llvm-project/lld/cli"]

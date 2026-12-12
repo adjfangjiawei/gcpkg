@@ -1,0 +1,36 @@
+schema: 1
+port: llvm-project/mlir
+version: "19.1.7"
+version_range: "18.0.0..23.99.99"
+license: "Apache-2.0 WITH LLVM-exception"
+homepage: "https://mlir.llvm.org"
+description: "MLIR subproject umbrella composing atomic IR, Parser, Dialect, Pass, Conversion, and tools"
+abi_surface: cxx
+stdlib_support: [libstdc++, libc++]
+dependencies: []
+
+features:
+  ir:
+    default: true
+    description: "MLIRIR & Support"
+    requires: ["llvm-project/mlir/ir"]
+  parser:
+    default: true
+    description: "MLIRParser"
+    requires: ["llvm-project/mlir/parser"]
+  dialect:
+    default: true
+    description: "MLIR Dialects"
+    requires: ["llvm-project/mlir/dialect"]
+  pass:
+    default: true
+    description: "MLIRPass & Transforms"
+    requires: ["llvm-project/mlir/pass"]
+  conversion:
+    default: true
+    description: "MLIR Conversions & LLVMIR export"
+    requires: ["llvm-project/mlir/conversion"]
+  tools:
+    default: true
+    description: "mlir-tblgen / mlir-opt / mlir-translate"
+    requires: ["llvm-project/mlir/tools"]

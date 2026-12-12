@@ -1,0 +1,88 @@
+schema: 1
+port: llvm-project/clang
+version: "19.1.7"
+version_range: "18.0.0..23.99.99"
+license: "Apache-2.0 WITH LLVM-exception"
+homepage: "https://clang.llvm.org"
+description: "Clang subproject umbrella composing atomic Basic, Lex, AST, Sema, Parse, Driver, Frontend, CodeGen, Tooling, Format, Index, StaticAnalyzer, libclang, and tools"
+abi_surface: cxx
+stdlib_support: [libstdc++, libc++]
+dependencies: []
+
+features:
+  basic:
+    default: true
+    description: "Clang Basic diagnostics, SourceManager, FileManager, TargetInfo (clang/lib/Basic)"
+    requires: ["llvm-project/clang/basic"]
+  lex:
+    default: true
+    description: "Clang C/C++/ObjC preprocessor and lexer library (clang/lib/Lex)"
+    requires: ["llvm-project/clang/lex"]
+  ast:
+    default: true
+    description: "Clang Abstract Syntax Tree (AST) nodes, types, and visitors (clang/lib/AST)"
+    requires: ["llvm-project/clang/ast"]
+  astmatchers:
+    default: true
+    description: "Clang ASTMatchers declarative C++ AST query library (clang/lib/ASTMatchers)"
+    requires: ["llvm-project/clang/astmatchers"]
+  analysis:
+    default: true
+    description: "Clang CFG, dataflow, thread-safety, and path-sensitive analysis library (clang/lib/Analysis)"
+    requires: ["llvm-project/clang/analysis"]
+  edit:
+    default: true
+    description: "Clang source-code edit commit helpers (clang/lib/Edit)"
+    requires: ["llvm-project/clang/edit"]
+  rewrite:
+    default: true
+    description: "Clang source-code text rewriter library (clang/lib/Rewrite)"
+    requires: ["llvm-project/clang/rewrite"]
+  sema:
+    default: true
+    description: "Clang semantic analysis, type checking, template instantiation, and overload resolution (clang/lib/Sema)"
+    requires: ["llvm-project/clang/sema"]
+  parse:
+    default: true
+    description: "Clang recursive-descent C/C++/ObjC parser (clang/lib/Parse)"
+    requires: ["llvm-project/clang/parse"]
+  serialization:
+    default: true
+    description: "Clang PCH and C++20 module AST reader/writer (clang/lib/Serialization)"
+    requires: ["llvm-project/clang/serialization"]
+  driver:
+    default: true
+    description: "Clang compiler driver flag parsing and toolchain job planner (clang/lib/Driver)"
+    requires: ["llvm-project/clang/driver"]
+  frontend:
+    default: true
+    description: "Clang CompilerInstance, ASTUnit, and FrontendAction framework (clang/lib/Frontend)"
+    requires: ["llvm-project/clang/frontend"]
+  codegen:
+    default: true
+    description: "Clang AST-to-LLVM-IR code generation library (clang/lib/CodeGen)"
+    requires: ["llvm-project/clang/codegen"]
+  tooling:
+    default: true
+    description: "Clang LibTooling compilation-database & standalone C++ refactoring library (clang/lib/Tooling)"
+    requires: ["llvm-project/clang/tooling"]
+  format:
+    default: true
+    description: "Clang code formatting engine library (clang/lib/Format)"
+    requires: ["llvm-project/clang/format"]
+  index:
+    default: true
+    description: "Clang USR & symbol cross-reference indexing library (clang/lib/Index)"
+    requires: ["llvm-project/clang/index"]
+  staticanalyzer:
+    default: true
+    description: "Clang Static Analyzer core, checkers, and frontend libraries (clang/lib/StaticAnalyzer)"
+    requires: ["llvm-project/clang/staticanalyzer"]
+  libclang:
+    default: true
+    description: "libclang C API"
+    requires: ["llvm-project/clang/libclang"]
+  tools:
+    default: true
+    description: "Clang CLI tools"
+    requires: ["llvm-project/clang/tools"]

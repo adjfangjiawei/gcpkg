@@ -570,7 +570,7 @@ aliases:
   filelocator: filelocator--mythicsoft
   fizz: fizz--facebookincubator
   flac: flac--xiph
-  flang: llvm/flang
+  flang: llvm-project/flang
   flatbuffers: flatbuffers--google
   flatc: flatbuffers--google/flatc
   flatc--google: flatbuffers--google/flatc
@@ -903,7 +903,7 @@ aliases:
   libtorrent-rasterbar: libtorrent--arvidn
   libtraceevent: libtraceevent--kernel
   libtracefs: libtracefs--kernel
-  libtsan: llvm/tsan
+  libtsan: llvm-project/compiler-rt/tsan
   libucl: libucl--vstakhov
   libunibreak: libunibreak--adah1972
   libunistring: libunistring--gnu
@@ -948,24 +948,59 @@ aliases:
   llama-suite: suites/llama
   llama-suite--ggml-org: suites/llama
   llhttp: llhttp--nodejs
-  llvm-binaryformat: llvm/binaryformat
-  llvm-bitstream: llvm/bitstream
-  llvm-build-rules: llvm/build-rules
-  llvm-debuginfocodeview: llvm/debuginfocodeview
-  llvm-debuginfodwarf: llvm/debuginfodwarf
-  llvm-debuginfomsf: llvm/debuginfomsf
-  llvm-demangle: llvm/demangle
-  llvm-libs: llvm/libs
-  llvm-lineeditor: llvm/lineeditor
-  llvm-mc: llvm/mc
-  llvm-object: llvm/object
-  llvm-option: llvm/option
-  llvm-remarks: llvm/remarks
-  llvm-support: llvm/support
-  llvm-symbolize: llvm/symbolize
-  llvm-tablegen: llvm/tablegen
-  llvm-targetparser: llvm/targetparser
-  llvm-textapi: llvm/textapi
+  llvm: llvm-project
+  llvm-core: llvm-project/llvm
+  llvm-binaryformat: llvm-project/llvm/binaryformat
+  llvm-bitstream: llvm-project/llvm/bitstream
+  llvm-build-rules: llvm-project/build-rules
+  llvm-debuginfo: llvm-project/llvm/debuginfo
+  llvm-debuginfocodeview: llvm-project/llvm/debuginfo/codeview
+  llvm-debuginfodwarf: llvm-project/llvm/debuginfo/dwarf
+  llvm-debuginfomsf: llvm-project/llvm/debuginfo/msf
+  llvm-debuginfopdb: llvm-project/llvm/debuginfo/pdb
+  llvm-debuginfobtf: llvm-project/llvm/debuginfo/btf
+  llvm-demangle: llvm-project/llvm/demangle
+  llvm-libs: llvm-project/llvm
+  llvm-lineeditor: llvm-project/llvm/lineeditor
+  llvm-mc: llvm-project/llvm/mc
+  llvm-object: llvm-project/llvm/object
+  llvm-option: llvm-project/llvm/option
+  llvm-remarks: llvm-project/llvm/remarks
+  llvm-support: llvm-project/llvm/support
+  llvm-symbolize: llvm-project/llvm/debuginfo/symbolize
+  llvm-tablegen: llvm-project/llvm/tablegen
+  llvm-targetparser: llvm-project/llvm/targetparser
+  llvm-textapi: llvm-project/llvm/textapi
+  clang: llvm-project/clang
+  clang-basic: llvm-project/clang/basic
+  clang-lex: llvm-project/clang/lex
+  clang-ast: llvm-project/clang/ast
+  clang-sema: llvm-project/clang/sema
+  clang-parse: llvm-project/clang/parse
+  clang-frontend: llvm-project/clang/frontend
+  clang-codegen: llvm-project/clang/codegen
+  clang-driver: llvm-project/clang/driver
+  clang-tooling: llvm-project/clang/tooling
+  clang-format: llvm-project/clang/tools/clang-format
+  libclang: llvm-project/clang/libclang
+  clang-tools-extra: llvm-project/clang-tools-extra
+  clangd: llvm-project/clang-tools-extra/clangd
+  clang-tidy: llvm-project/clang-tools-extra/clang-tidy
+  lld: llvm-project/lld
+  lld-elf: llvm-project/lld/elf
+  mlir: llvm-project/mlir
+  lldb: llvm-project/lldb
+  polly: llvm-project/polly
+  bolt: llvm-project/bolt
+  libunwind: llvm-project/libunwind
+  libcxxabi: llvm-project/libcxxabi
+  libcxx: llvm-project/libcxx
+  compiler-rt: llvm-project/compiler-rt
+  asan: llvm-project/compiler-rt/asan
+  ubsan: llvm-project/compiler-rt/ubsan
+  msan: llvm-project/compiler-rt/msan
+  openmp: llvm-project/openmp
+  llvm-libc: llvm-project/libc
   lm-sensors: lm-sensors--kernel
   lmdb-tools: lmdb/tools
   lmdb-tools--lmdb: lmdb/tools
@@ -1443,7 +1478,7 @@ aliases:
   tracy: tracy--wolfpld
   trafficmonitor: trafficmonitor--zhongyang219
   trompeloeil: trompeloeil--rollbear
-  tsan: llvm/tsan
+  tsan: llvm-project/compiler-rt/tsan
   typescript: typescript--microsoft
   typos: typos--crate-ci
   ucx: ucx--openucx

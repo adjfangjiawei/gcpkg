@@ -1,0 +1,36 @@
+schema: 1
+port: llvm-project/llvm/debuginfo
+version: "19.1.7"
+version_range: "18.0.0..23.99.99"
+license: "Apache-2.0 WITH LLVM-exception"
+homepage: "https://llvm.org"
+description: "LLVM DebugInfo umbrella composing atomic MSF, CodeView, DWARF, PDB, BTF, and Symbolize"
+abi_surface: cxx
+stdlib_support: [libstdc++, libc++]
+dependencies: []
+
+features:
+  msf:
+    default: true
+    description: "LLVMDebugInfoMSF (llvm/lib/DebugInfo/MSF)"
+    requires: ["llvm-project/llvm/debuginfo/msf"]
+  codeview:
+    default: true
+    description: "LLVMDebugInfoCodeView (llvm/lib/DebugInfo/CodeView)"
+    requires: ["llvm-project/llvm/debuginfo/codeview"]
+  dwarf:
+    default: true
+    description: "LLVMDebugInfoDWARF (llvm/lib/DebugInfo/DWARF)"
+    requires: ["llvm-project/llvm/debuginfo/dwarf"]
+  pdb:
+    default: true
+    description: "LLVMDebugInfoPDB (llvm/lib/DebugInfo/PDB)"
+    requires: ["llvm-project/llvm/debuginfo/pdb"]
+  btf:
+    default: true
+    description: "LLVMDebugInfoBTF (llvm/lib/DebugInfo/BTF)"
+    requires: ["llvm-project/llvm/debuginfo/btf"]
+  symbolize:
+    default: true
+    description: "LLVMSymbolize (llvm/lib/DebugInfo/Symbolize)"
+    requires: ["llvm-project/llvm/debuginfo/symbolize"]

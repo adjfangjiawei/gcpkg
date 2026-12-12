@@ -1,0 +1,18 @@
+schema: 1
+port: llvm-project/llvm/tools/llvm-tblgen
+version: "19.1.7"
+version_range: "18.0.0..23.99.99"
+license: "Apache-2.0 WITH LLVM-exception"
+homepage: "https://llvm.org"
+description: "LLVM TableGen build-time code generator tool (llvm/utils/TableGen)"
+abi_surface: tool
+url_template: "https://github.com/llvm/llvm-project/releases/download/llvmorg-{version}/llvm-project-{version}.src.tar.xz"
+source:
+  url: "https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7/llvm-project-19.1.7.src.tar.xz"
+  strip: 1
+  extract_paths:
+    - "*/llvm/*"
+    - "*/cmake/*"
+dependencies: ["llvm-project/llvm/tablegen", "llvm-project/llvm/support", "suites/cmake"]
+
+features: {}

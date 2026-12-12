@@ -1,0 +1,19 @@
+schema: 1
+port: llvm-project/lldb
+version: "19.1.7"
+version_range: "18.0.0..23.99.99"
+license: "Apache-2.0 WITH LLVM-exception"
+homepage: "https://lldb.llvm.org"
+description: "LLDB debugger subproject umbrella composing atomic liblldb and CLI tools"
+abi_surface: tool
+dependencies: []
+
+features:
+  liblldb:
+    default: true
+    description: "liblldb core library"
+    requires: ["llvm-project/lldb/liblldb"]
+  cli:
+    default: true
+    description: "lldb / lldb-server / lldb-dap CLI"
+    requires: ["llvm-project/lldb/cli"]

@@ -1,0 +1,116 @@
+schema: 1
+port: llvm-project/llvm
+version: "19.1.7"
+version_range: "18.0.0..23.99.99"
+license: "Apache-2.0 WITH LLVM-exception"
+homepage: "https://llvm.org"
+description: "LLVM core subproject umbrella mirroring llvm-project/llvm/ atomic libraries and tools"
+abi_surface: cxx
+stdlib_support: [libstdc++, libc++]
+dependencies: []
+
+features:
+  demangle:
+    default: true
+    description: "LLVMDemangle"
+    requires: ["llvm-project/llvm/demangle"]
+  support:
+    default: true
+    description: "LLVMSupport & ADT"
+    requires: ["llvm-project/llvm/support"]
+  targetparser:
+    default: true
+    description: "LLVMTargetParser"
+    requires: ["llvm-project/llvm/targetparser"]
+  binaryformat:
+    default: true
+    description: "LLVMBinaryFormat"
+    requires: ["llvm-project/llvm/binaryformat"]
+  bitstream:
+    default: true
+    description: "LLVMBitstreamReader"
+    requires: ["llvm-project/llvm/bitstream"]
+  remarks:
+    default: true
+    description: "LLVMRemarks"
+    requires: ["llvm-project/llvm/remarks"]
+  option:
+    default: true
+    description: "LLVMOption"
+    requires: ["llvm-project/llvm/option"]
+  lineeditor:
+    default: false
+    description: "LLVMLineEditor"
+    requires: ["llvm-project/llvm/lineeditor"]
+  tablegen:
+    default: true
+    description: "LLVMTableGen"
+    requires: ["llvm-project/llvm/tablegen"]
+  textapi:
+    default: true
+    description: "LLVMTextAPI"
+    requires: ["llvm-project/llvm/textapi"]
+  mc:
+    default: true
+    description: "LLVMMC"
+    requires: ["llvm-project/llvm/mc"]
+  object:
+    default: true
+    description: "LLVMObject"
+    requires: ["llvm-project/llvm/object"]
+  debuginfo:
+    default: true
+    description: "LLVMDebugInfo (MSF, CodeView, DWARF, PDB, BTF, Symbolize)"
+    requires: ["llvm-project/llvm/debuginfo"]
+  ir:
+    default: false
+    description: "LLVMCore IR"
+    requires: ["llvm-project/llvm/ir"]
+  bitcode:
+    default: false
+    description: "LLVMBitReader / LLVMBitWriter"
+    requires: ["llvm-project/llvm/bitcode"]
+  asmparser:
+    default: false
+    description: "LLVMAsmParser"
+    requires: ["llvm-project/llvm/asmparser"]
+  irreader:
+    default: false
+    description: "LLVMIRReader"
+    requires: ["llvm-project/llvm/irreader"]
+  profiledata:
+    default: false
+    description: "LLVMProfileData"
+    requires: ["llvm-project/llvm/profiledata"]
+  analysis:
+    default: false
+    description: "LLVMAnalysis"
+    requires: ["llvm-project/llvm/analysis"]
+  transforms:
+    default: false
+    description: "LLVMTransforms (Utils, InstCombine, Scalar, Vectorize, IPO)"
+    requires: ["llvm-project/llvm/transforms"]
+  codegen:
+    default: false
+    description: "LLVMCodeGen"
+    requires: ["llvm-project/llvm/codegen"]
+  passes:
+    default: false
+    description: "LLVMPasses"
+    requires: ["llvm-project/llvm/passes"]
+  lto:
+    default: false
+    description: "LLVMLTO"
+    requires: ["llvm-project/llvm/lto"]
+  executionengine:
+    default: false
+    description: "LLVMExecutionEngine (ORC, MCJIT)"
+    requires: ["llvm-project/llvm/executionengine"]
+  target:
+    default: false
+    description: "LLVM Target backends (X86, AArch64, ARM, RISCV, Wasm, NVPTX)"
+    requires: ["llvm-project/llvm/target"]
+  tools:
+    default: false
+    description: "LLVM CLI tools (llvm-tblgen, llvm-ar, llvm-objdump)"
+    requires: ["llvm-project/llvm/tools"]

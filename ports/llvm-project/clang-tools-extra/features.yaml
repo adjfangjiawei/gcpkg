@@ -1,0 +1,39 @@
+schema: 1
+port: llvm-project/clang-tools-extra
+version: "19.1.7"
+version_range: "18.0.0..23.99.99"
+license: "Apache-2.0 WITH LLVM-exception"
+homepage: "https://clang.llvm.org"
+description: "clang-tools-extra subproject umbrella composing atomic clangd, clang-tidy, and standalone refactoring tools"
+abi_surface: tool
+dependencies: []
+
+features:
+  clangd:
+    default: true
+    description: "clangd LSP server & indexing libs"
+    requires: ["llvm-project/clang-tools-extra/clangd"]
+  clang_tidy:
+    default: true
+    description: "clang-tidy linter & check modules"
+    requires: ["llvm-project/clang-tools-extra/clang-tidy"]
+  clang_apply_replacements:
+    default: true
+    description: "clang-apply-replacements CLI"
+    requires: ["llvm-project/clang-tools-extra/clang-apply-replacements"]
+  clang_include_fixer:
+    default: false
+    description: "clang-include-fixer CLI"
+    requires: ["llvm-project/clang-tools-extra/clang-include-fixer"]
+  clang_query:
+    default: false
+    description: "clang-query ASTMatcher REPL"
+    requires: ["llvm-project/clang-tools-extra/clang-query"]
+  clang_rename:
+    default: false
+    description: "clang-rename CLI"
+    requires: ["llvm-project/clang-tools-extra/clang-rename"]
+  modularize:
+    default: false
+    description: "modularize checker"
+    requires: ["llvm-project/clang-tools-extra/modularize"]

@@ -1,0 +1,32 @@
+schema: 1
+port: llvm-project/llvm/transforms
+version: "19.1.7"
+version_range: "18.0.0..23.99.99"
+license: "Apache-2.0 WITH LLVM-exception"
+homepage: "https://llvm.org"
+description: "LLVM Transforms umbrella composing atomic Utils, InstCombine, Scalar, Vectorize, and IPO passes"
+abi_surface: cxx
+stdlib_support: [libstdc++, libc++]
+dependencies: []
+
+features:
+  utils:
+    default: true
+    description: "LLVMTransformUtils"
+    requires: ["llvm-project/llvm/transforms/utils"]
+  instcombine:
+    default: true
+    description: "LLVMInstCombine"
+    requires: ["llvm-project/llvm/transforms/instcombine"]
+  scalar:
+    default: true
+    description: "LLVMScalarOpts"
+    requires: ["llvm-project/llvm/transforms/scalar"]
+  vectorize:
+    default: true
+    description: "LLVMVectorize"
+    requires: ["llvm-project/llvm/transforms/vectorize"]
+  ipo:
+    default: true
+    description: "LLVMipo"
+    requires: ["llvm-project/llvm/transforms/ipo"]

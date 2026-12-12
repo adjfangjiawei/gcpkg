@@ -1,0 +1,23 @@
+-- Pure build procedure for llvm-project/llvm/debuginfo/codeview (all static metadata lives in features.yaml).
+local recipe = require("gcpkg.recipe")
+
+return recipe.cmake {
+    pre_build = function(ctx)
+        local llvm_mod = ctx.load_rule("llvm-project/build-rules", "llvm")
+        llvm_mod.prepare(ctx, {
+            target = "LLVMDebugInfoCodeView",
+            subdir = "lib/DebugInfo/CodeView",
+            headers = { "llvm/DebugInfo/CodeView" },
+            dep_libs = { { dep = "llvm-project/llvm/support", lib = "LLVMSupport" }, { dep = "llvm-project/llvm/debuginfo/msf", lib = "LLVMDebugInfoMSF" } },
+            system_libs = {  },
+        })
+    end,
+    cmake = { defines = {} },
+    exports = {
+        includes = { "@PREFIX@/include" },
+        libdirs = { "@LIBDIR@" },
+        libs = { "LLVMDebugInfoCodeView" },
+        link_flags = {  },
+        binaries = {},
+    },
+}

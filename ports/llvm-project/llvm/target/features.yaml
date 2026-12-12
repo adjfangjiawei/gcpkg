@@ -1,0 +1,36 @@
+schema: 1
+port: llvm-project/llvm/target
+version: "19.1.7"
+version_range: "18.0.0..23.99.99"
+license: "Apache-2.0 WITH LLVM-exception"
+homepage: "https://llvm.org"
+description: "LLVM Target backends umbrella composing atomic X86, AArch64, ARM, RISCV, WebAssembly, and NVPTX backends"
+abi_surface: cxx
+stdlib_support: [libstdc++, libc++]
+dependencies: []
+
+features:
+  x86:
+    default: true
+    description: "X86 / x86-64 backend"
+    requires: ["llvm-project/llvm/target/x86"]
+  aarch64:
+    default: false
+    description: "AArch64 backend"
+    requires: ["llvm-project/llvm/target/aarch64"]
+  arm:
+    default: false
+    description: "ARM backend"
+    requires: ["llvm-project/llvm/target/arm"]
+  riscv:
+    default: false
+    description: "RISC-V backend"
+    requires: ["llvm-project/llvm/target/riscv"]
+  webassembly:
+    default: false
+    description: "WebAssembly backend"
+    requires: ["llvm-project/llvm/target/webassembly"]
+  nvptx:
+    default: false
+    description: "NVIDIA NVPTX GPU backend"
+    requires: ["llvm-project/llvm/target/nvptx"]

@@ -1,0 +1,27 @@
+schema: 1
+port: llvm-project/clang-tools-extra/clangd
+version: "19.1.7"
+version_range: "18.0.0..23.99.99"
+license: "Apache-2.0 WITH LLVM-exception"
+homepage: "https://clang.llvm.org"
+description: "clangd umbrella composing atomic support, index, refactor, and daemon LSP server"
+abi_surface: tool
+dependencies: []
+
+features:
+  support:
+    default: true
+    description: "clangd support library"
+    requires: ["llvm-project/clang-tools-extra/clangd/support"]
+  index:
+    default: true
+    description: "clangd Dex & background index"
+    requires: ["llvm-project/clang-tools-extra/clangd/index"]
+  refactor:
+    default: true
+    description: "clangd Tweak refactoring engine"
+    requires: ["llvm-project/clang-tools-extra/clangd/refactor"]
+  daemon:
+    default: true
+    description: "clangd LSP executable"
+    requires: ["llvm-project/clang-tools-extra/clangd/daemon"]

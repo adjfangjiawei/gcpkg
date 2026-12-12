@@ -10,8 +10,8 @@ dependencies: []
 features:
   flang:
     default: true
-    description: "LLVM Flang Fortran compiler (llvm/flang)"
-    requires: ["llvm/flang"]
+    description: "LLVM Flang Fortran compiler (llvm-project/flang)"
+    requires: ["llvm-project/flang"]
   fpm:
     default: true
     description: "Fortran Package Manager CLI (fortran/fpm)"

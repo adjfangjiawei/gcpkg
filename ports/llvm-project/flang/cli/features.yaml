@@ -1,0 +1,18 @@
+schema: 1
+port: llvm-project/flang/cli
+version: "19.1.7"
+version_range: "18.0.0..23.99.99"
+license: "Apache-2.0 WITH LLVM-exception"
+homepage: "https://flang.llvm.org"
+description: "LLVM Flang Fortran compiler CLI (flang / flang-new) (flang/tools/flang-driver)"
+abi_surface: tool
+url_template: "https://github.com/llvm/llvm-project/releases/download/llvmorg-{version}/llvm-project-{version}.src.tar.xz"
+source:
+  url: "https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7/llvm-project-19.1.7.src.tar.xz"
+  strip: 1
+  extract_paths:
+    - "*/flang/*"
+    - "*/cmake/*"
+dependencies: ["llvm-project/flang/frontend", "llvm-project/flang/runtime", "llvm-project/llvm/target", "suites/cmake"]
+
+features: {}

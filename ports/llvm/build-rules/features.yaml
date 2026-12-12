@@ -1,9 +1,0 @@
-schema: 1
-port: llvm/build-rules
-version: "1.0.0"
-license: "0BSD"
-homepage: "https://llvm.org"
-description: "Reusable gcpkg Lua build rules for atomic LLVM CMake component ports"
-abi_surface: tool
-dependencies: []
-features: {}

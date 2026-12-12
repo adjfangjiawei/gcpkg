@@ -1,0 +1,23 @@
+schema: 1
+port: llvm-project/clang/tools
+version: "19.1.7"
+version_range: "18.0.0..23.99.99"
+license: "Apache-2.0 WITH LLVM-exception"
+homepage: "https://clang.llvm.org"
+description: "Clang CLI tools umbrella composing atomic clang-tblgen, clang driver, and clang-format"
+abi_surface: tool
+dependencies: []
+
+features:
+  clang_tblgen:
+    default: true
+    description: "clang-tblgen generator"
+    requires: ["llvm-project/clang/tools/clang-tblgen"]
+  driver:
+    default: true
+    description: "clang / clang++ compiler CLI"
+    requires: ["llvm-project/clang/tools/driver"]
+  clang_format:
+    default: true
+    description: "clang-format CLI"
+    requires: ["llvm-project/clang/tools/clang-format"]
