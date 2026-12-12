@@ -2,4 +2,3 @@ name: sokol-args-parse_args
 version: 0.1.0
 dependencies:
   - sokol--floooh/args
-schema: 1

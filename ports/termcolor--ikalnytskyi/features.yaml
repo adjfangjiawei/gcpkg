@@ -1,18 +1,19 @@
 schema: 1
 port: termcolor--ikalnytskyi
 version: "2.1.0"
-version_range: "2.0.0..7.99.99"
+version_range: "2.0.0..3.99.99"
 license: "MIT"
 homepage: "https://github.com/ikalnytskyi/termcolor"
-description: "Header-only terminal color and text style formatting"
-abi_surface: cxx
+description: "Header-only C++ library for printing colored messages to the terminal"
+abi_surface: header
 stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
 url_template: "https://codeload.github.com/ikalnytskyi/termcolor/tar.gz/refs/tags/v{version}"
 source:
   url: "https://codeload.github.com/ikalnytskyi/termcolor/tar.gz/refs/tags/v2.1.0"
-  strip: 1
   sha256: "435994c32557674469404cb1527c283fdcf45746f7df75fd2996bb200d6a759f"
+  strip: 1
+  extract_paths: ["*/include/termcolor/*", "*/LICENSE"]
 dependencies: []
 channels:
   vcpkg: "termcolor"
@@ -22,18 +23,15 @@ options:
     type: "enum"
     default: "17"
     values: ["11", "14", "17", "20", "23"]
-    description: "Recommended C++ standard for consuming headers"
+    description: "C++ standard for header probe compilation"
 
 features:
-  no-tests:
-    default: false
-    description: "Skip the upstream test suite"
   header-only:
     default: true
-    description: "Install headers and compile a probe translation unit"
+    description: "Install termcolor/ headers into gcpkg store and compile probe translation unit"
     conflicts: ["vcpkg"]
   vcpkg:
     default: false
-    description: "Install via channels/vcpkg (termcolor) (scope=system)"
+    description: "Import termcolor via channels/vcpkg (scope=system)"
     requires: ["channels/vcpkg"]
     conflicts: ["header-only"]

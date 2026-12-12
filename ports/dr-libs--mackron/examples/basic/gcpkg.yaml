@@ -1,5 +1,4 @@
-name: dr-libs-mackron-basic
+name: dr-libs-basic
 version: 0.1.0
 dependencies:
   - dr-libs--mackron
-schema: 1

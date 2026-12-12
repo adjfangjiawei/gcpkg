@@ -4,25 +4,29 @@ version: "master"
 version_range: "master"
 license: "MIT-0 OR Unlicense"
 homepage: "https://github.com/mackron/dr_libs"
-description: "Umbrella bundle for dr_libs audio codecs (dr-wav, dr-mp3, dr-flac)"
-abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
+description: "Modular dr_libs umbrella composing atomic wav, mp3, and flac single-header C codecs (zero rebuild)"
+abi_surface: header
 compat_ring: 0
+url_template: "https://codeload.github.com/mackron/dr_libs/tar.gz/refs/heads/{version}"
 dependencies: []
+channels:
+  vcpkg: "drlibs"
 
 features:
   wav:
     default: true
-    description: "Include dr_wav.h WAV codec component"
+    description: "Include dr-libs--mackron/wav (dr_wav.h)"
     requires: ["dr-libs--mackron/wav"]
-    args: []
   mp3:
     default: true
-    description: "Include dr_mp3.h MP3 codec component"
+    description: "Include dr-libs--mackron/mp3 (dr_mp3.h)"
     requires: ["dr-libs--mackron/mp3"]
-    args: []
   flac:
     default: true
-    description: "Include dr_flac.h FLAC codec component"
+    description: "Include dr-libs--mackron/flac (dr_flac.h)"
     requires: ["dr-libs--mackron/flac"]
-    args: []
+  vcpkg:
+    default: false
+    description: "Import drlibs via channels/vcpkg (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["wav", "mp3", "flac"]

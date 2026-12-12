@@ -4,7 +4,7 @@ executable("backward_cpp_01_stacktrace_print") {
   sources = [ "src/main.cpp" ]
   include_dirs = gcpkg_include_dirs
   lib_dirs = gcpkg_lib_dirs
-  libs = gcpkg_libs
+  libs = gcpkg_libs + [ "dl" ]
   defines = gcpkg_defines
   ldflags = gcpkg_ldflags
 }

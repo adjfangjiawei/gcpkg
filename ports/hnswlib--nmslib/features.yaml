@@ -1,29 +1,36 @@
 schema: 1
 port: hnswlib--nmslib
 version: "0.9.0"
-version_range: "0.0.0..5.99.99"
+version_range: "0.7.0..2.99.99"
 license: "Apache-2.0"
 homepage: "https://github.com/nmslib/hnswlib"
-description: "Header-only C++/Python library for fast approximate nearest neighbor vector search"
-abi_surface: cxx
+description: "Header-only C++ library for fast approximate nearest neighbor vector search (HNSW)"
+abi_surface: header
 stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
 url_template: "https://codeload.github.com/nmslib/hnswlib/tar.gz/refs/tags/v{version}"
 source:
-  strip: 1
   url: "https://codeload.github.com/nmslib/hnswlib/tar.gz/refs/tags/v0.9.0"
+  strip: 1
+  extract_paths: ["*/hnswlib/*", "*/LICENSE"]
 dependencies: []
 channels:
   vcpkg: "hnswlib"
 
+options:
+  cxx_standard:
+    type: "enum"
+    default: "17"
+    values: ["11", "14", "17", "20", "23"]
+    description: "C++ standard for header probe compilation"
+
 features:
-  default:
+  header-only:
     default: true
-    description: "Install public headers"
-    args: []
+    description: "Install hnswlib/ headers into gcpkg store and compile probe translation unit"
     conflicts: ["vcpkg"]
   vcpkg:
     default: false
-    description: "Install via channels/vcpkg (hnswlib) (scope=system)"
+    description: "Import hnswlib via channels/vcpkg (scope=system)"
     requires: ["channels/vcpkg"]
-    conflicts: ["default"]
+    conflicts: ["header-only"]

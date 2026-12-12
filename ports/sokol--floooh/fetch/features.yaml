@@ -4,18 +4,19 @@ version: "master"
 version_range: "master"
 license: "Zlib"
 homepage: "https://github.com/floooh/sokol"
-description: "Asynchronous file/HTTP streaming header (atomic component of sokol)"
-abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
+description: "Asynchronous file and HTTP streaming header (sokol_fetch.h)"
+abi_surface: header
 compat_ring: 0
-url_template: "https://codeload.github.com/floooh/sokol/tar.gz/refs/tags/{version}"
+url_template: "https://codeload.github.com/floooh/sokol/tar.gz/refs/heads/{version}"
 source:
   url: "https://codeload.github.com/floooh/sokol/tar.gz/refs/heads/master"
   strip: 1
+  extract_paths:
+    - "*/sokol_fetch.h"
+    - "*/LICENSE"
 dependencies: []
 
 features:
-  default:
+  header-only:
     default: true
-    description: "Install sokol-fetch atomic component header"
-    args: []
+    description: "Install sokol_fetch.h into gcpkg store and compile C11 probe translation unit"

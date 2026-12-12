@@ -2,4 +2,3 @@ name: immer-persistent-vector
 version: 0.1.0
 dependencies:
   - immer--arximboldi
-project: "immer-vector"

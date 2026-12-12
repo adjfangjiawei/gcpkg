@@ -6,6 +6,7 @@
 --   gcpkg build --system makefile
 --   gcpkg build --cmd "sh build.sh"
 local cc = require("gcpkg.build.cc")
+local util = require("gcpkg.util")
 
 return {
     name = "backward-cpp-02-trace-resolver",
@@ -18,7 +19,7 @@ return {
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
-            libs = ctx.libs,
+            libs = util.concat(ctx.libs or {}, { "dl" }),
             link_flags = ctx.link_flags,
             defines = ctx.defines,
             flags = { "-std=c++17", "-O2" },

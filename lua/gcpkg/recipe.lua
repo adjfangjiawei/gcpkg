@@ -464,6 +464,7 @@ function M.header(spec)
             ctx.defines or {},
             expand(ctx, (type(spec.exports) == "table" and spec.exports.defines) or nil)
         ))
+        local probeIncludes = util.uniq(util.concat({ incdir }, ctx.includes or {}))
         if h.include and opt.skip_post_install ~= true then
             local cxx = h.cxx ~= false
             local probe = util.join(ctx.build_dir, cxx and "gcpkg_header_probe.cpp" or "gcpkg_header_probe.c")
@@ -480,7 +481,7 @@ function M.header(spec)
             local defaultFlags = cxx and { "-std=c++" .. stdStr } or { "-std=c11" }
             local flags = optionsMod.apply_args(h.flags or defaultFlags, opt)
             cc.compile {
-                sources = { probe }, includes = { incdir },
+                sources = { probe }, includes = probeIncludes,
                 defines = hdrDefines,
                 flags = flags,
                 cwd = ctx.build_dir, outdir = util.join(ctx.build_dir, "obj"),
@@ -490,39 +491,68 @@ function M.header(spec)
             }
         end
         -- Auto-emit relocatable pkg-config (.pc) & CMake Config (<pkg>::<tgt>)
-        -- so every header-only port natively supports CMake/Meson/Shell consumers.
+        -- so every header-only port natively supports CMake/Meson/Shell consumers,
+        -- including transitive C/C++ runtime deps (e.g., header-only wrappers).
         local pcName = h.pc_name or slug
         local cleanVer = tostring(ver):match("(%d+%.%d+%.?%d*)") or "0.1.0"
+        local depIncs = ctx.includes or {}
+        local depLibdirs = ctx.libdirs or {}
+        local depLibs = ctx.libs or {}
         local pcCflags = { "-I${includedir}" }
+        for _, di in ipairs(depIncs) do
+            if di ~= incdir then pcCflags[#pcCflags + 1] = "-I" .. tostring(di) end
+        end
         for _, d in ipairs(hdrDefines) do
             pcCflags[#pcCflags + 1] = "-D" .. tostring(d)
         end
         local pcCflagsStr = table.concat(pcCflags, " ")
-        local pcFile = util.join(libdir, "pkgconfig", pcName .. ".pc")
-        if not fs.isfile(pcFile) then
+        local pcLibdirs = {}
+        for _, dl in ipairs(depLibdirs) do
+            if dl ~= libdir then pcLibdirs[#pcLibdirs + 1] = tostring(dl) end
+        end
+        local function emitHeaderPc(name)
+            local pcFile = util.join(libdir, "pkgconfig", name .. ".pc")
+            if fs.isfile(pcFile) then return end
             atomic.write_pkgconfig({
                 prefix = ctx.prefix,
-                name = pcName,
+                name = name,
                 description = ctx.description or ("Header-only library " .. slug),
                 version = cleanVer,
+                no_self_libdir = true,
+                libdirs = pcLibdirs,
+                libs = depLibs,
                 cflags = pcCflagsStr,
             })
         end
-        if pcName ~= slug then
-            local aliasPc = util.join(libdir, "pkgconfig", slug .. ".pc")
-            if not fs.isfile(aliasPc) then
-                atomic.write_pkgconfig({
-                    prefix = ctx.prefix,
-                    name = slug,
-                    description = ctx.description or ("Header-only library " .. slug),
-                    version = cleanVer,
-                    cflags = pcCflagsStr,
-                })
+        emitHeaderPc(pcName)
+        if pcName ~= slug then emitHeaderPc(slug) end
+
+        -- Build relocatable CMake INTERFACE properties (converting sibling store paths to ${_IMPORT_PREFIX}/..).
+        local storePrefixDir = util.dirname(ctx.prefix)
+        local function relocPath(p)
+            local sp = tostring(p):gsub("\\", "/")
+            local base = tostring(storePrefixDir):gsub("\\", "/") .. "/"
+            if sp:sub(1, #base) == base then
+                return "${_IMPORT_PREFIX}/../" .. sp:sub(#base + 1)
             end
+            return sp
         end
-        local cmakeDefProp = ""
+        local cmIncs = { "${_IMPORT_PREFIX}/include" }
+        for _, di in ipairs(depIncs) do
+            if di ~= incdir then cmIncs[#cmIncs + 1] = relocPath(di) end
+        end
+        local cmIncProp = table.concat(cmIncs, ";")
+        local cmExtraProps = ""
         if #hdrDefines > 0 then
-            cmakeDefProp = "\n      INTERFACE_COMPILE_DEFINITIONS \"" .. table.concat(hdrDefines, ";") .. "\""
+            cmExtraProps = cmExtraProps .. "\n      INTERFACE_COMPILE_DEFINITIONS \"" .. table.concat(hdrDefines, ";") .. "\""
+        end
+        if #depLibdirs > 0 then
+            local cmDirs = {}
+            for _, dl in ipairs(depLibdirs) do cmDirs[#cmDirs + 1] = relocPath(dl) end
+            cmExtraProps = cmExtraProps .. "\n      INTERFACE_LINK_DIRECTORIES \"" .. table.concat(cmDirs, ";") .. "\""
+        end
+        if #depLibs > 0 then
+            cmExtraProps = cmExtraProps .. "\n      INTERFACE_LINK_LIBRARIES \"" .. table.concat(depLibs, ";") .. "\""
         end
         local function writeHeaderCmake(pkgName, targetName, aliasTarget)
             local cmakeDir = util.join(libdir, "cmake", pkgName)
@@ -536,10 +566,10 @@ function M.header(spec)
   if(NOT TARGET %s)
     add_library(%s INTERFACE IMPORTED)
     set_target_properties(%s PROPERTIES
-      INTERFACE_INCLUDE_DIRECTORIES "${_IMPORT_PREFIX}/include"%s
+      INTERFACE_INCLUDE_DIRECTORIES "%s"%s
     )
   endif()
-]], aliasTarget, aliasTarget, aliasTarget, cmakeDefProp)
+]], aliasTarget, aliasTarget, aliasTarget, cmIncProp, cmExtraProps)
             end
             fs.write(cmakeCfg, string.format([[
 get_property(_gcpkg_loaded GLOBAL PROPERTY %s)
@@ -552,11 +582,11 @@ if(NOT _gcpkg_loaded)
   if(NOT TARGET %s)
     add_library(%s INTERFACE IMPORTED)
     set_target_properties(%s PROPERTIES
-      INTERFACE_INCLUDE_DIRECTORIES "${_IMPORT_PREFIX}/include"%s
+      INTERFACE_INCLUDE_DIRECTORIES "%s"%s
     )
   endif()
 %sendif()
-]], guard, guard, targetName, targetName, targetName, cmakeDefProp, aliasBlock))
+]], guard, guard, targetName, targetName, targetName, cmIncProp, cmExtraProps, aliasBlock))
             fs.write(util.join(cmakeDir, pkgName .. "ConfigVersion.cmake"), string.format([[
 set(PACKAGE_VERSION "%s")
 if(PACKAGE_VERSION VERSION_LESS PACKAGE_FIND_VERSION)
@@ -576,8 +606,13 @@ endif()
             writeHeaderCmake(slug, slug .. "::" .. slug, cmTgt)
         end
         return {
-            includes = { incdir }, libdirs = { libdir },
-            libs = {}, defines = hdrDefines, binaries = {}, compdb_files = {},
+            includes = util.uniq(util.concat({ incdir }, depIncs)),
+            libdirs = util.uniq(util.concat({ libdir }, depLibdirs)),
+            libs = util.uniq(depLibs),
+            defines = hdrDefines,
+            link_flags = util.uniq(ctx.link_flags or {}),
+            binaries = {},
+            compdb_files = {},
         }
     end
     return M.define(spec)

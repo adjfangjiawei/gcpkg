@@ -1,5 +1,0 @@
-name: backward-cpp-03-cmake-consumer
-version: 0.1.0
-dependencies:
-  - backward-cpp--bombela
-project: "backward-cmake"

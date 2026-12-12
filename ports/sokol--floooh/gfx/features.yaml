@@ -4,18 +4,19 @@ version: "master"
 version_range: "master"
 license: "Zlib"
 homepage: "https://github.com/floooh/sokol"
-description: "Cross-platform 3D graphics API wrapper (atomic component of sokol)"
-abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
+description: "Cross-platform 3D graphics API wrapper header (sokol_gfx.h)"
+abi_surface: header
 compat_ring: 0
-url_template: "https://codeload.github.com/floooh/sokol/tar.gz/refs/tags/{version}"
+url_template: "https://codeload.github.com/floooh/sokol/tar.gz/refs/heads/{version}"
 source:
-  strip: 1
   url: "https://codeload.github.com/floooh/sokol/tar.gz/refs/heads/master"
+  strip: 1
+  extract_paths:
+    - "*/sokol_gfx.h"
+    - "*/LICENSE"
 dependencies: []
 
 features:
-  default:
+  header-only:
     default: true
-    description: "Install sokol-gfx atomic component header"
-    args: []
+    description: "Install sokol_gfx.h into gcpkg store and compile C11 probe translation unit"

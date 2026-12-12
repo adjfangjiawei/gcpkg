@@ -1,18 +1,19 @@
 schema: 1
 port: jsoncons--danielaparker
 version: "1.10.0"
-version_range: "1.0.0..6.99.99"
+version_range: "1.0.0..3.99.99"
 license: "BSL-1.0"
 homepage: "https://github.com/danielaparker/jsoncons"
-description: "Header-only JSON, JSON Pointer, JSON Patch and CBOR library"
-abi_surface: cxx
+description: "Header-only C++ JSON, JSONPath, JSON Pointer, JSON Patch, CBOR, BSON, and MsgPack library"
+abi_surface: header
 stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
 url_template: "https://codeload.github.com/danielaparker/jsoncons/tar.gz/refs/tags/v{version}"
 source:
-  strip: 1
   url: "https://codeload.github.com/danielaparker/jsoncons/tar.gz/refs/tags/v1.10.0"
   sha256: "c829350a2eece662beb378143e2ab1c1cbb07d703687bf168626665a8a7d8bc1"
+  strip: 1
+  extract_paths: ["*/include/jsoncons/*", "*/include/jsoncons_ext/*", "*/LICENSE"]
 dependencies: []
 channels:
   vcpkg: "jsoncons"
@@ -22,18 +23,15 @@ options:
     type: "enum"
     default: "17"
     values: ["11", "14", "17", "20", "23"]
-    description: "Recommended C++ standard for consuming headers"
+    description: "C++ standard for header probe compilation"
 
 features:
-  no-tests:
-    default: false
-    description: "Skip the upstream test suite"
   header-only:
     default: true
-    description: "Install headers and compile a probe translation unit"
+    description: "Install jsoncons/ and jsoncons_ext/ headers into gcpkg store and compile probe"
     conflicts: ["vcpkg"]
   vcpkg:
     default: false
-    description: "Install via channels/vcpkg (jsoncons) (scope=system)"
+    description: "Import jsoncons via channels/vcpkg (scope=system)"
     requires: ["channels/vcpkg"]
     conflicts: ["header-only"]

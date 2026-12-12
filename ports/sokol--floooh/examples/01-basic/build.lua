@@ -6,24 +6,25 @@
 --   gcpkg build --system makefile
 --   gcpkg build --cmd "sh build.sh"
 local cc = require("gcpkg.build.cc")
+local util = require("gcpkg.util")
 
 return {
     name = "sokol-01-basic",
     dependencies = { "sokol--floooh" },
     build = function(ctx)
         local bin = cc.executable {
-            cxx = true,
-            sources = { "src/main.cpp" },
+            cxx = false,
+            sources = { "src/main.c" },
             output = ctx.build_dir .. "/sokol_01_basic",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
-            libs = ctx.libs,
+            libs = util.concat(ctx.libs or {}, { "pthread" }),
             link_flags = ctx.link_flags,
             defines = ctx.defines,
-            flags = { "-std=c++17", "-O2" },
+            flags = { "-std=c11", "-O2" },
             cwd = ctx.project_dir,
-            compiler = ctx.compiler and ctx.compiler.cxx or nil,
+            compiler = ctx.compiler and ctx.compiler.cc or nil,
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,

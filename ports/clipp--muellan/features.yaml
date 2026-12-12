@@ -1,11 +1,11 @@
 schema: 1
 port: clipp--muellan
 version: "1.2.3"
-version_range: "1.0.0..6.99.99"
+version_range: "1.0.0..2.99.99"
 license: "MIT"
 homepage: "https://github.com/muellan/clipp"
-description: "Header-only command-line argument parser"
-abi_surface: cxx
+description: "Header-only declarative C++ command-line argument parser"
+abi_surface: header
 stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
 url_template: "https://codeload.github.com/muellan/clipp/tar.gz/refs/tags/v{version}"
@@ -22,18 +22,15 @@ options:
     type: "enum"
     default: "17"
     values: ["11", "14", "17", "20", "23"]
-    description: "Recommended C++ standard for consuming headers"
+    description: "C++ standard for header probe compilation"
 
 features:
-  no-tests:
-    default: false
-    description: "Skip the upstream test suite"
   header-only:
     default: true
-    description: "Install headers and compile a probe translation unit"
+    description: "Install clipp.h into gcpkg store and compile probe translation unit"
     conflicts: ["vcpkg"]
   vcpkg:
     default: false
-    description: "Install via channels/vcpkg (clipp) (scope=system)"
+    description: "Import clipp via channels/vcpkg (scope=system)"
     requires: ["channels/vcpkg"]
     conflicts: ["header-only"]

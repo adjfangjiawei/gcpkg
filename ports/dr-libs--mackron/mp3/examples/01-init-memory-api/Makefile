@@ -3,7 +3,7 @@ CPPFLAGS ?=
 CFLAGS ?=
 LDFLAGS ?=
 LDLIBS ?=
-OUT := .gcpkg/build/dr_libs_mp3_01_init_memory_api
+OUT := .gcpkg/build/dr_mp3_01_init_memory_api
 
 all: $(OUT)
 

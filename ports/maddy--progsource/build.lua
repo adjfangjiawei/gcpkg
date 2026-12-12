@@ -1,25 +1,15 @@
--- maddy 1.6.0 -- gcpkg port definition.
--- Header-only C++ Markdown parser; whole maddy/ tree installed.
-
+-- Pure build procedure for maddy--progsource (all static metadata lives in features.yaml).
 local recipe = require("gcpkg.recipe")
 
 return recipe.header {
     header = {
-        headers = {
-            { src = "include/maddy", dst = "maddy" },
-          },
+        headers = { { src = "include/maddy", dst = "maddy" } },
         include = "maddy/parser.h",
-        flags = {
-            "-std=c++17",
-          },
-        license_files = {
-            "LICENSE",
-          },
+        cxx = true,
+        cmake_package = "maddy",
+        cmake_target = "maddy::maddy",
+        pc_name = "maddy",
+        license_files = { "LICENSE" },
     },
-    exports = {
-      includes = { "@PREFIX@/include" },
-      libdirs = { "@LIBDIR@" },
-      libs = {},
-      binaries = {},
-    },
+    exports = { includes = { "@PREFIX@/include" }, libdirs = { "@LIBDIR@" }, libs = {}, binaries = {} },
 }

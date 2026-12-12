@@ -2,4 +2,3 @@ name: glaze-beve-binary
 version: 0.1.0
 dependencies:
   - glaze--stephenberry
-project: "glaze-beve"

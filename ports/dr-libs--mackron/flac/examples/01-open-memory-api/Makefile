@@ -3,7 +3,7 @@ CPPFLAGS ?=
 CFLAGS ?=
 LDFLAGS ?=
 LDLIBS ?=
-OUT := .gcpkg/build/dr_libs_flac_01_open_memory_api
+OUT := .gcpkg/build/dr_flac_01_open_memory_api
 
 all: $(OUT)
 

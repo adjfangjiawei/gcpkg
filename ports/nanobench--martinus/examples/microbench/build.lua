@@ -13,7 +13,7 @@ return {
     build = function(ctx)
         local bin = cc.executable {
             cxx = true,
-            sources = { "main.cpp" },
+            sources = { "src/main.cpp" },
             output = ctx.build_dir .. "/nanobench_microbench",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,

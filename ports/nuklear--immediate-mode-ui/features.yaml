@@ -1,17 +1,17 @@
 schema: 1
 port: nuklear--immediate-mode-ui
 version: "4.13.2"
-version_range: "4.0.0..9.99.99"
+version_range: "4.0.0..5.99.99"
 license: "MIT OR Public-Domain"
 homepage: "https://github.com/Immediate-Mode-UI/Nuklear"
-description: "Single-header ANSI C immediate-mode cross-platform GUI library"
-abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
+description: "Single-header ANSI C immediate-mode cross-platform GUI library (nuklear.h)"
+abi_surface: header
 compat_ring: 0
 url_template: "https://codeload.github.com/Immediate-Mode-UI/Nuklear/tar.gz/refs/tags/{version}"
 source:
   url: "https://codeload.github.com/Immediate-Mode-UI/Nuklear/tar.gz/refs/tags/4.13.2"
   strip: 1
+  extract_paths: ["*/nuklear.h", "*/LICENSE"]
 dependencies: []
 channels:
   vcpkg: "nuklear"
@@ -41,10 +41,10 @@ options:
 features:
   header-only:
     default: true
-    description: "Single-header ANSI C GUI toolkit"
+    description: "Install nuklear.h into gcpkg store and compile C11 probe translation unit"
     conflicts: ["vcpkg"]
   vcpkg:
     default: false
-    description: "Install via channels/vcpkg (nuklear) (scope=system)"
+    description: "Import nuklear via channels/vcpkg (scope=system)"
     requires: ["channels/vcpkg"]
     conflicts: ["header-only"]

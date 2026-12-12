@@ -2,4 +2,3 @@ name: sokol-log-log_callback
 version: 0.1.0
 dependencies:
   - sokol--floooh/log
-schema: 1

@@ -1,5 +1,7 @@
-project('dr_libs_wav_float32_seek', 'c', default_options: ['c_std=c11'])
+project('dr_wav_float32_seek', 'c', default_options: ['c_std=c11'])
 deps = [
-  dependency('dr-libs-wav'),
+  dependency('dr-wav'),
 ]
-executable('dr_libs_wav_float32_seek', ['src/main.c'], dependencies: deps, install: true)
+cc = meson.get_compiler('c')
+deps += [cc.find_library('m', required: false)]
+executable('dr_wav_float32_seek', ['src/main.c'], dependencies: deps, install: true)

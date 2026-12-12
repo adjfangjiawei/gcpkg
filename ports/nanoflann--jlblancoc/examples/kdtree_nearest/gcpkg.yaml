@@ -2,4 +2,3 @@ name: nanoflann-kdtree_nearest
 version: 0.1.0
 dependencies:
   - nanoflann--jlblancoc
-project: "nanoflann-kd"

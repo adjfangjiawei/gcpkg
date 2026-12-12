@@ -1,25 +1,15 @@
--- clipp 1.2.3 -- gcpkg port definition.
--- Header-only command-line argument parser.
-
+-- Pure build procedure for clipp--muellan (all static metadata lives in features.yaml).
 local recipe = require("gcpkg.recipe")
 
 return recipe.header {
     header = {
-        headers = {
-            { src = "include/clipp.h", dst = "clipp.h" },
-          },
+        headers = { { src = "include/clipp.h", dst = "clipp.h" } },
         include = "clipp.h",
-        flags = {
-            "-std=c++17",
-          },
-        license_files = {
-            "LICENSE",
-          },
+        cxx = true,
+        cmake_package = "clipp",
+        cmake_target = "clipp::clipp",
+        pc_name = "clipp",
+        license_files = { "LICENSE" },
     },
-    exports = {
-      includes = { "@PREFIX@/include" },
-      libdirs = { "@LIBDIR@" },
-      libs = {},
-      binaries = {},
-    },
+    exports = { includes = { "@PREFIX@/include" }, libdirs = { "@LIBDIR@" }, libs = {}, binaries = {} },
 }

@@ -1,11 +1,11 @@
 schema: 1
 port: backward-cpp--bombela
 version: "1.6"
-version_range: "1.0.0..6.99.99"
+version_range: "1.0..2.99"
 license: "MIT"
 homepage: "https://github.com/bombela/backward-cpp"
-description: "Beautiful stack trace pretty printer for C++"
-abi_surface: cxx
+description: "Header-only C++ stack trace capture and pretty-printer (backward.hpp)"
+abi_surface: header
 stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
 url_template: "https://codeload.github.com/bombela/backward-cpp/tar.gz/refs/tags/v{version}"
@@ -18,29 +18,35 @@ channels:
   dnf: "backward-cpp-devel"
   vcpkg: "backward-cpp"
 
+options:
+  cxx_standard:
+    type: "enum"
+    default: "17"
+    values: ["11", "14", "17", "20", "23"]
+    description: "C++ standard for header probe compilation"
+
 features:
-  default:
+  header-only:
     default: true
-    description: "Install public headers"
-    args: []
+    description: "Install backward.hpp into gcpkg store and compile probe translation unit"
     conflicts: ["system", "apt", "dnf", "vcpkg"]
   system:
     default: false
-    description: "Install via channels/system (scope=system)"
+    description: "Install via auto-detected OS channel (scope=system)"
     requires: ["channels/system"]
-    conflicts: ["default", "apt", "dnf", "vcpkg"]
+    conflicts: ["header-only", "apt", "dnf", "vcpkg"]
   apt:
     default: false
-    description: "Install via channels/apt (libbackward-cpp-dev) (scope=system)"
+    description: "Install Debian/Ubuntu libbackward-cpp-dev via channels/apt (scope=system)"
     requires: ["channels/apt"]
-    conflicts: ["default", "system", "dnf", "vcpkg"]
+    conflicts: ["header-only", "system", "dnf", "vcpkg"]
   dnf:
     default: false
-    description: "Install via channels/dnf (backward-cpp-devel) (scope=system)"
+    description: "Install Fedora/RHEL backward-cpp-devel via channels/dnf (scope=system)"
     requires: ["channels/dnf"]
-    conflicts: ["default", "system", "apt", "vcpkg"]
+    conflicts: ["header-only", "system", "apt", "vcpkg"]
   vcpkg:
     default: false
-    description: "Install via channels/vcpkg (backward-cpp) (scope=system)"
+    description: "Import backward-cpp via channels/vcpkg (scope=system)"
     requires: ["channels/vcpkg"]
-    conflicts: ["default", "system", "apt", "dnf"]
+    conflicts: ["header-only", "system", "apt", "dnf"]

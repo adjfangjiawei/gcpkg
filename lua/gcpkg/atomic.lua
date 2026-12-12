@@ -281,8 +281,16 @@ function M.write_pkgconfig(opts)
     end
     local libsPart = {}
     if opts.libs and #opts.libs > 0 then
-        libsPart[#libsPart + 1] = "-L${libdir}"
-        for _, l in ipairs(opts.libs) do libsPart[#libsPart + 1] = "-l" .. l end
+        if not opts.no_self_libdir then
+            libsPart[#libsPart + 1] = "-L${libdir}"
+        end
+        if opts.libdirs and #opts.libdirs > 0 then
+            for _, d in ipairs(opts.libdirs) do libsPart[#libsPart + 1] = "-L" .. tostring(d) end
+        end
+        for _, l in ipairs(opts.libs) do
+            local s = tostring(l)
+            libsPart[#libsPart + 1] = s:sub(1, 1) == "-" and s or ("-l" .. s)
+        end
     end
     lines[#lines + 1] = "Libs: " .. table.concat(libsPart, " ")
     if opts.libs_private and #opts.libs_private > 0 then

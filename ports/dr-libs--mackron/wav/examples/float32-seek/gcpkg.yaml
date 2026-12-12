@@ -1,5 +1,4 @@
-name: dr-libs-wav-float32-seek
+name: dr-wav-float32-seek
 version: 0.1.0
 dependencies:
   - dr-libs--mackron/wav
-project: "dr-wav-float32-seek"

@@ -1,18 +1,19 @@
 schema: 1
 port: immer--arximboldi
 version: "0.9.1"
-version_range: "0.0.0..5.99.99"
+version_range: "0.8.0..2.99.99"
 license: "BSL-1.0"
 homepage: "https://github.com/arximboldi/immer"
-description: "Header-only immutable and persistent data structures"
-abi_surface: cxx
+description: "Header-only C++ persistent and immutable data structures"
+abi_surface: header
 stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
 url_template: "https://codeload.github.com/arximboldi/immer/tar.gz/refs/tags/v{version}"
 source:
-  strip: 1
   url: "https://codeload.github.com/arximboldi/immer/tar.gz/refs/tags/v0.9.1"
   sha256: "b18b92ba60ec3186dc36ef671d3c2ae542cbb63eb6dc0e258476c6111a67c971"
+  strip: 1
+  extract_paths: ["*/immer/*", "*/LICENSE"]
 dependencies: []
 channels:
   apt: "libimmer-dev"
@@ -24,39 +25,36 @@ options:
   cxx_standard:
     type: "enum"
     default: "17"
-    values: ["11", "14", "17", "20", "23"]
-    description: "Recommended C++ standard for consuming headers"
+    values: ["14", "17", "20", "23"]
+    description: "C++ standard for header probe compilation"
 
 features:
-  no-tests:
-    default: false
-    description: "Skip the upstream test suite"
   header-only:
     default: true
-    description: "Install headers and compile a probe translation unit"
+    description: "Install immer/ headers into gcpkg store and compile probe translation unit"
     conflicts: ["system", "apt", "dnf", "pacman", "vcpkg"]
   system:
     default: false
-    description: "Install via channels/system (scope=system)"
+    description: "Install via auto-detected OS channel (scope=system)"
     requires: ["channels/system"]
     conflicts: ["header-only", "apt", "dnf", "pacman", "vcpkg"]
   apt:
     default: false
-    description: "Install via channels/apt (libimmer-dev) (scope=system)"
+    description: "Install Debian/Ubuntu libimmer-dev via channels/apt (scope=system)"
     requires: ["channels/apt"]
     conflicts: ["header-only", "system", "dnf", "pacman", "vcpkg"]
   dnf:
     default: false
-    description: "Install via channels/dnf (immer-devel) (scope=system)"
+    description: "Install Fedora/RHEL immer-devel via channels/dnf (scope=system)"
     requires: ["channels/dnf"]
     conflicts: ["header-only", "system", "apt", "pacman", "vcpkg"]
   pacman:
     default: false
-    description: "Install via channels/pacman (immer) (scope=system)"
+    description: "Install Arch immer via channels/pacman (scope=system)"
     requires: ["channels/pacman"]
     conflicts: ["header-only", "system", "apt", "dnf", "vcpkg"]
   vcpkg:
     default: false
-    description: "Install via channels/vcpkg (immer) (scope=system)"
+    description: "Import immer via channels/vcpkg (scope=system)"
     requires: ["channels/vcpkg"]
     conflicts: ["header-only", "system", "apt", "dnf", "pacman"]

@@ -1,17 +1,18 @@
 schema: 1
 port: nanoflann--jlblancoc
 version: "1.10.0"
-version_range: "1.0.0..6.99.99"
+version_range: "1.4.0..2.99.99"
 license: "BSD-3-Clause"
 homepage: "https://github.com/jlblancoc/nanoflann"
-description: "Header-only C++11 library for building KD-Trees for nearest-neighbor search"
-abi_surface: cxx
+description: "Header-only C++ library for building KD-Trees for fast nearest-neighbor search"
+abi_surface: header
 stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
 url_template: "https://codeload.github.com/jlblancoc/nanoflann/tar.gz/refs/tags/v{version}"
 source:
-  strip: 1
   url: "https://codeload.github.com/jlblancoc/nanoflann/tar.gz/refs/tags/v1.10.0"
+  strip: 1
+  extract_paths: ["*/include/nanoflann.hpp", "*/COPYING"]
 dependencies: []
 channels:
   apt: "libnanoflann-dev"
@@ -19,34 +20,40 @@ channels:
   pacman: "nanoflann"
   vcpkg: "nanoflann"
 
+options:
+  cxx_standard:
+    type: "enum"
+    default: "17"
+    values: ["11", "14", "17", "20", "23"]
+    description: "C++ standard for header probe compilation"
+
 features:
-  default:
+  header-only:
     default: true
-    description: "Install public headers"
-    args: []
+    description: "Install nanoflann.hpp into gcpkg store and compile probe translation unit"
     conflicts: ["system", "apt", "dnf", "pacman", "vcpkg"]
   system:
     default: false
-    description: "Install via channels/system (scope=system)"
+    description: "Install via auto-detected OS channel (scope=system)"
     requires: ["channels/system"]
-    conflicts: ["default", "apt", "dnf", "pacman", "vcpkg"]
+    conflicts: ["header-only", "apt", "dnf", "pacman", "vcpkg"]
   apt:
     default: false
-    description: "Install via channels/apt (libnanoflann-dev) (scope=system)"
+    description: "Install Debian/Ubuntu libnanoflann-dev via channels/apt (scope=system)"
     requires: ["channels/apt"]
-    conflicts: ["default", "system", "dnf", "pacman", "vcpkg"]
+    conflicts: ["header-only", "system", "dnf", "pacman", "vcpkg"]
   dnf:
     default: false
-    description: "Install via channels/dnf (nanoflann-devel) (scope=system)"
+    description: "Install Fedora/RHEL nanoflann-devel via channels/dnf (scope=system)"
     requires: ["channels/dnf"]
-    conflicts: ["default", "system", "apt", "pacman", "vcpkg"]
+    conflicts: ["header-only", "system", "apt", "pacman", "vcpkg"]
   pacman:
     default: false
-    description: "Install via channels/pacman (nanoflann) (scope=system)"
+    description: "Install Arch nanoflann via channels/pacman (scope=system)"
     requires: ["channels/pacman"]
-    conflicts: ["default", "system", "apt", "dnf", "vcpkg"]
+    conflicts: ["header-only", "system", "apt", "dnf", "vcpkg"]
   vcpkg:
     default: false
-    description: "Install via channels/vcpkg (nanoflann) (scope=system)"
+    description: "Import nanoflann via channels/vcpkg (scope=system)"
     requires: ["channels/vcpkg"]
-    conflicts: ["default", "system", "apt", "dnf", "pacman"]
+    conflicts: ["header-only", "system", "apt", "dnf", "pacman"]

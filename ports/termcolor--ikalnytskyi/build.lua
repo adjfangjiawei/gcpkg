@@ -1,28 +1,16 @@
--- termcolor 2.1.0 -- gcpkg port definition.
--- Header-only terminal colors; cstdint prelude fixes upstream uint8_t.
-
+-- Pure build procedure for termcolor--ikalnytskyi (all static metadata lives in features.yaml).
 local recipe = require("gcpkg.recipe")
 
 return recipe.header {
     header = {
-        headers = {
-            { src = "include/termcolor", dst = "termcolor" },
-          },
+        headers = { { src = "include/termcolor", dst = "termcolor" } },
         include = "termcolor/termcolor.hpp",
-        prelude = {
-            "cstdint",
-          },
-        flags = {
-            "-std=c++17",
-          },
-        license_files = {
-            "LICENSE",
-          },
+        prelude = { "cstdint" },
+        cxx = true,
+        cmake_package = "termcolor",
+        cmake_target = "termcolor::termcolor",
+        pc_name = "termcolor",
+        license_files = { "LICENSE" },
     },
-    exports = {
-      includes = { "@PREFIX@/include" },
-      libdirs = { "@LIBDIR@" },
-      libs = {},
-      binaries = {},
-    },
+    exports = { includes = { "@PREFIX@/include" }, libdirs = { "@LIBDIR@" }, libs = {}, binaries = {} },
 }

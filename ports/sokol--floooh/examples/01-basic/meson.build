@@ -1,5 +1,7 @@
-project('sokol_01_basic', 'cpp', default_options: ['cpp_std=c++17'])
+project('sokol_01_basic', 'c', default_options: ['c_std=c11'])
 deps = [
-  dependency('sokol', required: false),
+  dependency('sokol'),
 ]
-executable('sokol_01_basic', ['src/main.cpp'], dependencies: deps, install: true)
+cc = meson.get_compiler('c')
+deps += [cc.find_library('pthread', required: false)]
+executable('sokol_01_basic', ['src/main.c'], dependencies: deps, install: true)

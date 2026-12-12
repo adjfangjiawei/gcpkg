@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for dr-libs-mp3-01-init-memory-api
+-- Direct gcpkg build (cc.executable) for dr-mp3-01-init-memory-api
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,13 +8,13 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "dr-libs-mp3-01-init-memory-api",
+    name = "dr-mp3-01-init-memory-api",
     dependencies = { "dr-libs--mackron/mp3" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = false,
             sources = { "src/main.c" },
-            output = ctx.build_dir .. "/dr_libs_mp3_01_init_memory_api",
+            output = ctx.build_dir .. "/dr_mp3_01_init_memory_api",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
@@ -27,7 +27,7 @@ return {
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "dr-libs-mp3-01-init-memory-api",
+            tag = "dr-mp3-01-init-memory-api",
         }
         gcpkg.log.step("built " .. bin)
         return {}

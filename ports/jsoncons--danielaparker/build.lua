@@ -1,25 +1,18 @@
--- jsoncons 1.10.0 -- gcpkg port definition.
--- Header-only JSON, JSON Pointer, JSON Patch and CBOR library.
-
+-- Pure build procedure for jsoncons--danielaparker (all static metadata lives in features.yaml).
 local recipe = require("gcpkg.recipe")
 
 return recipe.header {
     header = {
         headers = {
             { src = "include/jsoncons", dst = "jsoncons" },
-          },
+            { src = "include/jsoncons_ext", dst = "jsoncons_ext" },
+        },
         include = "jsoncons/json.hpp",
-        flags = {
-            "-std=c++17",
-          },
-        license_files = {
-            "LICENSE",
-          },
+        cxx = true,
+        cmake_package = "jsoncons",
+        cmake_target = "jsoncons",
+        pc_name = "jsoncons",
+        license_files = { "LICENSE" },
     },
-    exports = {
-      includes = { "@PREFIX@/include" },
-      libdirs = { "@LIBDIR@" },
-      libs = {},
-      binaries = {},
-    },
+    exports = { includes = { "@PREFIX@/include" }, libdirs = { "@LIBDIR@" }, libs = {}, binaries = {} },
 }

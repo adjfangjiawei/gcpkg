@@ -2,4 +2,3 @@ name: sokol-audio-desc_init
 version: 0.1.0
 dependencies:
   - sokol--floooh/audio
-schema: 1

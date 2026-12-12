@@ -1,25 +1,15 @@
--- immer 0.9.1 -- gcpkg port definition.
--- Header-only immutable and persistent data structures.
-
+-- Pure build procedure for immer--arximboldi (all static metadata lives in features.yaml).
 local recipe = require("gcpkg.recipe")
 
 return recipe.header {
     header = {
-        headers = {
-            { src = "immer", dst = "immer" },
-          },
+        headers = { { src = "immer", dst = "immer" } },
         include = "immer/vector.hpp",
-        flags = {
-            "-std=c++17",
-          },
-        license_files = {
-            "LICENSE",
-          },
+        cxx = true,
+        cmake_package = "Immer",
+        cmake_target = "immer",
+        pc_name = "immer",
+        license_files = { "LICENSE" },
     },
-    exports = {
-      includes = { "@PREFIX@/include" },
-      libdirs = { "@LIBDIR@" },
-      libs = {},
-      binaries = {},
-    },
+    exports = { includes = { "@PREFIX@/include" }, libdirs = { "@LIBDIR@" }, libs = {}, binaries = {} },
 }
