@@ -1,26 +1,39 @@
 schema: 1
 port: poco--pocoproject/net
-
+version: "1.14.1"
+version_range: "1.0.0..6.99.99"
+license: "BSL-1.0"
+homepage: "https://pocoproject.org"
+description: "Poco Net TCP/UDP/HTTP/WebSocket networking component (atomic)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/pocoproject/poco/tar.gz/refs/tags/poco-{version}-release"
+source:
+  strip: 1
+  url: "https://codeload.github.com/pocoproject/poco/tar.gz/refs/tags/poco-1.14.1-release"
+dependencies: ["poco--pocoproject/foundation", "suites/cmake"]
+
 options:
   enable_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_TESTS
+    define: "ENABLE_TESTS"
     description: "Build Poco Net unit tests"
   enable_samples:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_SAMPLES
+    define: "ENABLE_SAMPLES"
     description: "Build Poco Net sample applications"
+
 features:
   static:
     default: true
-    description: Build static PocoNet library
+    description: "Build static PocoNet library"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared PocoNet library
+    description: "Build shared PocoNet library"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

@@ -4,16 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "opencv/calib3d",
-    version = "4.10.0",
-    license = "Apache-2.0",
-    homepage = "https://opencv.org",
-    description = "OpenCV atomic calib3d camera calibration, PnP, stereo, and 3D reconstruction module",
-    source = {
-        url = "https://codeload.github.com/opencv/opencv/tar.gz/refs/tags/4.10.0",
-        strip = 1,
-    },
-    dependencies = { "opencv/features2d" },
     cmake = {
         generator = "Ninja",
         defines = { CMAKE_INSTALL_LIBDIR = "lib" },

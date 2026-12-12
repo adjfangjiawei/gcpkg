@@ -1,8 +1,3 @@
--- quiche-suite -- umbrella meta-port composing all atomic quiche components.
+-- Pure umbrella composition for quiche--google (all static metadata & members live in features.yaml).
 local recipe = require("gcpkg.recipe")
-return recipe.meta {
-    name = "quiche--google", version = "main", license = "BSD-3-Clause",
-    homepage = "https://github.com/google/quiche",
-    description = "Modular Chromium QUICHE umbrella composing atomic common, http2, spdy, balsa, quic, and ohttp",
-    dependencies = { "quiche--google/common" },
-}
+return recipe.meta {}

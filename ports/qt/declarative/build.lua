@@ -2,16 +2,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
-    name = "qt/declarative",
-    version = "6.8.2",
-    license = "LGPL-3.0/GPL-2.0/GPL-3.0",
-    homepage = "https://www.qt.io/",
-    description = "Qt 6 Declarative (QML engine and Qt Quick scene graph)",
-    source = {
-        url = "https://codeload.github.com/qt/qtdeclarative/tar.gz/refs/tags/v6.8.2",
-        strip = 1,
-    },
-    dependencies = { "qt/gui", "qt/network", "qt/shadertools" },
     cmake = {
         generator = "Ninja",
         defines = function(ctx)

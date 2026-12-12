@@ -2,16 +2,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
-    name = "qt/remoteobjects",
-    version = "6.8.2",
-    license = "LGPL-3.0/GPL-2.0/GPL-3.0",
-    homepage = "https://www.qt.io/",
-    description = "Qt 6 Remote Objects IPC/RPC module",
-    source = {
-        url = "https://codeload.github.com/qt/qtremoteobjects/tar.gz/refs/tags/v6.8.2",
-        strip = 1,
-    },
-    dependencies = { "qt/network" },
     cmake = {
         generator = "Ninja",
         defines = function(ctx)

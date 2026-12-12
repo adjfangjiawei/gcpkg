@@ -1,0 +1,4 @@
+name: webrtc-rtp-rtcp-01-basic
+version: 0.1.0
+dependencies:
+  - webrtc/rtp-rtcp

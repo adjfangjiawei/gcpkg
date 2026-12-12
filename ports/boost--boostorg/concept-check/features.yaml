@@ -1,8 +1,20 @@
 schema: 1
 port: boost--boostorg/concept-check
+version: "1.93.0"
+version_range: "1.0.0..6.99.99"
+license: "BSL-1.0"
+homepage: "https://www.boost.org/libs/concept_check/"
+description: "Boost.ConceptCheck compile-time concept validation (official boostorg/concept_check atomic port)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/boostorg/concept_check/tar.gz/refs/tags/boost-{version}"
-options: {}
+source:
+  strip: 1
+  url: "https://codeload.github.com/boostorg/concept_check/tar.gz/refs/tags/boost-1.93.0"
+dependencies: ["boost--boostorg/config", "boost--boostorg/preprocessor", "boost--boostorg/static-assert", "boost--boostorg/type-traits"]
+
 features:
   headers:
     default: true
-    description: Install official boostorg/concept_check headers
+    description: "Install official boostorg/concept_check headers"

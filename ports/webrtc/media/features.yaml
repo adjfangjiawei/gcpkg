@@ -1,8 +1,32 @@
 schema: 1
 port: webrtc/media
+version: "main"
+version_range: "main"
+license: "BSD-3-Clause"
+homepage: "https://webrtc.org"
+description: "WebRTC atomic media engine glue"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://webrtc.googlesource.com/src/+archive/refs/heads/{version}.tar.gz"
+source:
+  url: "https://webrtc.googlesource.com/src/+archive/refs/heads/main.tar.gz"
+  strip: 1
+dependencies: ["chromium/build-rules", "chromium/depot-tools", "webrtc/audio", "webrtc/video", "webrtc/rtp-rtcp"]
+
 options:
-  is_debug: { type: bool, default: false, define: is_debug, description: "GN is_debug build flag" }
+  is_debug:
+    type: "bool"
+    default: false
+    define: "is_debug"
+    description: "GN is_debug build flag"
+
 features:
-  static: { default: true, description: Static webrtc-media component, conflicts: ["shared"] }
-  shared: { default: false, description: Shared component build, conflicts: ["static"] }
+  static:
+    default: true
+    description: "Static webrtc-media component"
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: "Shared component build"
+    conflicts: ["static"]

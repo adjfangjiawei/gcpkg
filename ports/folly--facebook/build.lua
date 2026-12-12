@@ -5,24 +5,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
-    name = "folly--facebook",
-    version = "2026.10.26.00",
-    description = "Facebook C++ foundation library",
-    license = "Apache-2.0",
-    homepage = "https://github.com/facebook/folly",
-    source = {
-        url = "https://codeload.github.com/facebook/folly/tar.gz/refs/tags/v2026.10.26.00",
-        sha256 = "b47fe04b804adfb51c65cda6b171505e67b9d1d69621106e54697821d1bf7ebc",
-        strip = 1,
-    },
-    dependencies = {
-        "cmake--kitware",
-        "openssl",
-        "zlib--madler",
-        "zstd--facebook",
-        "lz4",
-        "bzip2--sourceware",
-      },
     cmake = {
         defines = {},
         args = {},

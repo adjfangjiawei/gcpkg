@@ -1,3 +1,5 @@
-project: boost-pfr-cmake
+name: boost-pfr-02-cmake-consumer
+version: 0.1.0
 dependencies:
-  - boost-pfr
+  - boost--boostorg/pfr
+project: "boost-pfr-cmake"

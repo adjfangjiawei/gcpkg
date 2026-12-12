@@ -1,0 +1,4 @@
+name: boost-move-01-basic
+version: 0.1.0
+dependencies:
+  - boost--boostorg/move

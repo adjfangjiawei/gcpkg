@@ -4,16 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "opencv/videoio",
-    version = "4.10.0",
-    license = "Apache-2.0",
-    homepage = "https://opencv.org",
-    description = "OpenCV atomic videoio video capture and writer module",
-    source = {
-        url = "https://codeload.github.com/opencv/opencv/tar.gz/refs/tags/4.10.0",
-        strip = 1,
-    },
-    dependencies = { "opencv/imgcodecs" },
     cmake = {
         generator = "Ninja",
         defines = { CMAKE_INSTALL_LIBDIR = "lib" },

@@ -1,1 +1,5 @@
-project: boost-mp11-lists
+name: boost-mp11-01-type-lists-and-algorithms
+version: 0.1.0
+dependencies:
+  - boost--boostorg/mp11
+project: "boost-mp11-lists"

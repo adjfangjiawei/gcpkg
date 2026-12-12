@@ -210,17 +210,6 @@ local function run_upstream_tests(ctx)
 end
 
 return recipe.cmake {
-    name = "boost--boostorg/hana",
-    version = VERSION,
-    license = "BSL-1.0",
-    homepage = "https://boostorg.github.io/hana/",
-    description = "Your standard library for metaprogramming (Boost.Hana)",
-    source = {
-        url = "https://github.com/boostorg/hana/archive/refs/tags/v1.7.0.tar.gz",
-        sha256 = SOURCE_SHA,
-        strip = 1,
-    },
-    dependencies = {},
     pre_build = function(ctx)
         warning_filter(ctx)
         patch_source(ctx)

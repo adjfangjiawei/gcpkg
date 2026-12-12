@@ -1,10 +1,21 @@
 schema: 1
 port: boost--boostorg/system
-
+version: "1.93.0"
+version_range: "1.0.0..6.99.99"
+license: "BSL-1.0"
+homepage: "https://www.boost.org/libs/system/"
+description: "Boost.System extensible error_code, error_condition, and result<T,E> (atomic)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/boostorg/system/tar.gz/refs/tags/boost-{version}"
-options: {}
+source:
+  url: "https://codeload.github.com/boostorg/system/tar.gz/refs/tags/boost-1.93.0"
+  strip: 1
+dependencies: ["boost--boostorg/assert", "boost--boostorg/config", "boost--boostorg/throw-exception", "boost--boostorg/variant2"]
+
 features:
   default:
     default: true
-    description: Install boost-system atomic component header
+    description: "Install boost-system atomic component header"
     args: []

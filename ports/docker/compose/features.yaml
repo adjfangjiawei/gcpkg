@@ -1,14 +1,26 @@
 schema: 1
 port: docker/compose
+version: "5.8.1"
+version_range: "5.0.0..10.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/docker/compose"
+description: "Docker Compose multi-container orchestration CLI plugin"
+abi_surface: tool
+compat_ring: 0
+source:
+  strip: 1
+  url: "https://codeload.github.com/docker/compose/tar.gz/refs/tags/v5.8.1"
+dependencies: ["golang"]
 
 options:
   strip_symbols:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "-ldflags=-s -w"
     description: "Strip DWARF and symbol table"
+
 features:
   default:
     default: true
-    description: Build with gcpkg golang toolchain
+    description: "Build with gcpkg golang toolchain"
     args: []

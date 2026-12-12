@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(boost_pfr_01_struct_reflection LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(boost-pfr CONFIG REQUIRED)
+add_executable(boost_pfr_01_struct_reflection src/main.cpp)
+target_link_libraries(boost_pfr_01_struct_reflection PRIVATE boost-pfr::boost-pfr)

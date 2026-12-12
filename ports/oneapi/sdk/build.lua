@@ -2,14 +2,6 @@
 local external = require("gcpkg.build.external")
 
 return external.declare {
-    name = "oneapi/sdk",
-    version = "2025.0",
-    license = "Proprietary",
-    homepage = "https://www.intel.com/content/www/us/en/developer/tools/oneapi/base-toolkit.html",
-    description = "Intel oneAPI Base Toolkit external SDK (MKL, IPP, DPC++ compiler)",
-    abi_surface = "tool",
-
-    dependencies = {},
     sdk = {
         env = "GCPKG_ONEAPI_HOME",
         alt_env = { "ONEAPI_ROOT" },

@@ -1,4 +1,4 @@
 name: poco-net-socket_address_http
 version: 0.1.0
 dependencies:
-  - poco-net
+  - poco--pocoproject/net

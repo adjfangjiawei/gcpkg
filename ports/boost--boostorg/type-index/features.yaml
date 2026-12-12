@@ -1,8 +1,20 @@
 schema: 1
 port: boost--boostorg/type-index
+version: "1.93.0"
+version_range: "1.0.0..6.99.99"
+license: "BSL-1.0"
+homepage: "https://www.boost.org/libs/type_index/"
+description: "Boost.TypeIndex runtime/compile-time type info without RTTI (official boostorg/type_index atomic port)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/boostorg/type_index/tar.gz/refs/tags/boost-{version}"
-options: {}
+source:
+  url: "https://codeload.github.com/boostorg/type_index/tar.gz/refs/tags/boost-1.93.0"
+  strip: 1
+dependencies: ["boost--boostorg/config", "boost--boostorg/container-hash", "boost--boostorg/core", "boost--boostorg/preprocessor", "boost--boostorg/throw-exception"]
+
 features:
   headers:
     default: true
-    description: Install official boostorg/type_index headers
+    description: "Install official boostorg/type_index headers"

@@ -1,1 +1,5 @@
-project: boost-regex-url
+name: boost-02-regex-and-url
+version: 0.1.0
+dependencies:
+  - boost--boostorg
+project: "boost-regex-url"

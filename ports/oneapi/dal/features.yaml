@@ -1,15 +1,26 @@
 schema: 1
 port: oneapi/dal
+version: "2026.3.0"
+version_range: "2026.0.0..2031.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/oneapi-src/oneDAL"
+description: "oneAPI Data Analytics Library (oneDAL)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+source:
+  url: "https://codeload.github.com/oneapi-src/oneDAL/tar.gz/refs/tags/2026.3.0"
+  strip: 1
+dependencies: ["onetbb--oneapi-src", "suites/cmake"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

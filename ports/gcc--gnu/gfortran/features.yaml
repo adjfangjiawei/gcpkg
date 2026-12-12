@@ -1,17 +1,29 @@
 schema: 1
 port: gcc--gnu/gfortran
+version: "14.2.0"
+version_range: "14.0.0..19.99.99"
+license: "GPL-3.0-with-GCC-exception"
+homepage: "https://gcc.gnu.org/fortran/"
+description: "GNU Fortran (gfortran) compiler and libgfortran shared runtime"
+abi_surface: c
+compat_ring: 0
+compiler_policy: "gcc-only"
+scope: "system"
+relocation_policy: "reinstall"
+dependencies: ["gcc--gnu"]
 
 options:
   sdk_home:
-    type: string
+    type: "string"
     default: ""
     description: "Override local installation root (overrides GCPKG_GFORTRAN_HOME)"
+
 features:
   static:
     default: false
-    description: External SDK/application static linkage marker
+    description: "External SDK/application static linkage marker"
     conflicts: ["shared"]
   shared:
     default: true
-    description: External SDK/application shared linkage marker
+    description: "External SDK/application shared linkage marker"
     conflicts: ["static"]

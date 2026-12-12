@@ -4,16 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "opencv/flann",
-    version = "4.10.0",
-    license = "Apache-2.0",
-    homepage = "https://opencv.org",
-    description = "OpenCV atomic FLANN fast approximate nearest neighbor search module",
-    source = {
-        url = "https://codeload.github.com/opencv/opencv/tar.gz/refs/tags/4.10.0",
-        strip = 1,
-    },
-    dependencies = { "opencv/core" },
     cmake = {
         generator = "Ninja",
         defines = { CMAKE_INSTALL_LIBDIR = "lib" },

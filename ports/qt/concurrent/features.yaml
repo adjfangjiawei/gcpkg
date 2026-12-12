@@ -1,17 +1,28 @@
 schema: 1
 port: qt/concurrent
+version: "6.12.1"
+version_range: "6.0.0..11.99.99"
+license: "LGPL-3.0/GPL-2.0/GPL-3.0"
+homepage: "https://www.qt.io/"
+description: "Atomic Qt 6 Concurrent high-level multithreading library (QtConcurrent::run/map/filter) decoupled from qtbase"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/qt/qtbase/tar.gz/refs/tags/v{version}"
-
-options: {}
+source:
+  url: "https://codeload.github.com/qt/qtbase/tar.gz/refs/tags/v6.12.1"
+  strip: 1
+  extract_paths: ["*/src/concurrent/*"]
+dependencies: ["qt/core", "suites/cmake"]
 
 features:
   static:
     default: true
-    description: Build static libQt6Concurrent.a
+    description: "Build static libQt6Concurrent.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libQt6Concurrent.so
+    description: "Build shared libQt6Concurrent.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

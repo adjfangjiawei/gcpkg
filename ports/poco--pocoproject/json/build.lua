@@ -25,16 +25,6 @@ add_subdirectory(JSON)
 ]]
 
 return recipe.cmake {
-    name = "poco--pocoproject/json",
-    version = "1.14.1",
-    license = "BSL-1.0",
-    homepage = "https://pocoproject.org",
-    description = "Poco JSON parser and serializer component (atomic)",
-    source = {
-        url = "https://codeload.github.com/pocoproject/poco/tar.gz/refs/tags/poco-1.14.1-release",
-        strip = 1,
-    },
-    dependencies = { "poco--pocoproject/foundation" },
     cmake = { defines = {} },
     pre_build = function(ctx)
         -- Replace monolithic 592-line root CMakeLists.txt with lean atomic entry (<0.5s configure).

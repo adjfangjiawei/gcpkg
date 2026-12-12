@@ -1,8 +1,37 @@
 schema: 1
 port: pdfium
+version: "main"
+version_range: "main"
+license: "BSD-3-Clause"
+homepage: "https://pdfium.googlesource.com/pdfium/"
+description: "Modular Chromium PDFium umbrella composing 6 atomic PDFium libraries"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+dependencies: []
+
 features:
-  fxcodec: { default: true, description: "Include atomic pdfium-fxcodec", requires: ["pdfium/fxcodec"] }
-  fxge: { default: true, description: "Include atomic pdfium-fxge", requires: ["pdfium/fxge"] }
-  fpdfapi: { default: false, description: "Include atomic pdfium-fpdfapi", requires: ["pdfium/fpdfapi"] }
-  fpdfdoc: { default: false, description: "Include atomic pdfium-fpdfdoc", requires: ["pdfium/fpdfdoc"] }
-  fpdfsdk: { default: false, description: "Include atomic pdfium-fpdfsdk", requires: ["pdfium/fpdfsdk"] }
+  fxcrt:
+    default: true
+    description: "Include pdfium/fxcrt"
+    requires: ["pdfium/fxcrt"]
+  fxcodec:
+    default: true
+    description: "Include atomic pdfium-fxcodec"
+    requires: ["pdfium/fxcodec"]
+  fxge:
+    default: true
+    description: "Include atomic pdfium-fxge"
+    requires: ["pdfium/fxge"]
+  fpdfapi:
+    default: false
+    description: "Include atomic pdfium-fpdfapi"
+    requires: ["pdfium/fpdfapi"]
+  fpdfdoc:
+    default: false
+    description: "Include atomic pdfium-fpdfdoc"
+    requires: ["pdfium/fpdfdoc"]
+  fpdfsdk:
+    default: false
+    description: "Include atomic pdfium-fpdfsdk"
+    requires: ["pdfium/fpdfsdk"]

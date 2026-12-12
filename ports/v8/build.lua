@@ -1,8 +1,3 @@
--- v8-suite -- umbrella meta-port composing all atomic v8 components.
+-- Pure umbrella composition for v8 (all static metadata & members live in features.yaml).
 local recipe = require("gcpkg.recipe")
-return recipe.meta {
-    name = "v8", version = "13.2.152.36", license = "BSD-3-Clause",
-    homepage = "https://v8.dev",
-    description = "Modular V8 JavaScript/WebAssembly engine umbrella composing 8 atomic V8 components",
-    dependencies = { "v8/libbase" },
-}
+return recipe.meta {}

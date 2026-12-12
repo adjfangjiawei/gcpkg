@@ -1,41 +1,54 @@
 schema: 1
 port: poco--pocoproject/foundation
-
+version: "1.14.1"
+version_range: "1.0.0..6.99.99"
+license: "BSL-1.0"
+homepage: "https://pocoproject.org"
+description: "Poco Foundation core runtime, threads, streams, and utilities (atomic)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/pocoproject/poco/tar.gz/refs/tags/poco-{version}-release"
+source:
+  strip: 1
+  url: "https://codeload.github.com/pocoproject/poco/tar.gz/refs/tags/poco-1.14.1-release"
+dependencies: ["pcre2--pcre2project", "zlib--madler", "utf8proc--juliastrings", "suites/cmake"]
+
 options:
   poco_unbundled:
-    type: bool
+    type: "bool"
     default: true
-    define: POCO_UNBUNDLED
+    define: "POCO_UNBUNDLED"
     description: "Use atomic gcpkg ports (pcre2, zlib, utf8proc) instead of bundled third-party copies"
   poco_enable_std_mutex:
-    type: bool
+    type: "bool"
     default: false
-    define: POCO_ENABLE_STD_MUTEX
+    define: "POCO_ENABLE_STD_MUTEX"
     description: "Use std::mutex instead of OS native mutex in Poco Foundation"
   poco_no_fork_exec:
-    type: bool
+    type: "bool"
     default: false
-    define: POCO_NO_FORK_EXEC
+    define: "POCO_NO_FORK_EXEC"
     description: "Disable fork()/exec*() process launching APIs"
   enable_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_TESTS
+    define: "ENABLE_TESTS"
     description: "Build Poco Foundation unit tests"
   enable_samples:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_SAMPLES
+    define: "ENABLE_SAMPLES"
     description: "Build Poco Foundation sample applications"
+
 features:
   static:
     default: true
-    description: Build static PocoFoundation library
+    description: "Build static PocoFoundation library"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared PocoFoundation library
+    description: "Build shared PocoFoundation library"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

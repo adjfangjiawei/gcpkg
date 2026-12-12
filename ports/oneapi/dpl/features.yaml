@@ -1,9 +1,19 @@
 schema: 1
 port: oneapi/dpl
+version: "2022.15.0"
+version_range: "2022.0.0..2027.99.99"
+license: "Apache-2.0 WITH LLVM-exception"
+homepage: "https://github.com/oneapi-src/oneDPL"
+description: "oneAPI DPC++ Library (oneDPL) parallel STL algorithms"
+abi_surface: header-only
+compat_ring: 0
+source:
+  strip: 1
+  url: "https://codeload.github.com/oneapi-src/oneDPL/tar.gz/refs/tags/oneDPL-release-2022.15.0"
+dependencies: ["onetbb--oneapi-src"]
 
-options: {}
 features:
   header-only:
     default: true
-    description: Header-only C/C++ library
+    description: "Header-only C/C++ library"
     args: []

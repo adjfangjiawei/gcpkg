@@ -4,16 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "poco--pocoproject/jwt",
-    version = "1.14.0",
-    license = "BSL-1.0",
-    homepage = "https://pocoproject.org",
-    description = "Poco atomic JSON Web Token (JWT) signing & verification library",
-    source = {
-        url = "https://codeload.github.com/pocoproject/poco/tar.gz/refs/tags/poco-1.14.0-release",
-        strip = 1,
-    },
-    dependencies = { "poco--pocoproject/json", "poco--pocoproject/crypto" },
     cmake = { generator = "Ninja", defines = {} },
     post_install = function(ctx)
         local keep = { ["libPocoJWT.a"] = true, ["libPocoJWT.so"] = true }

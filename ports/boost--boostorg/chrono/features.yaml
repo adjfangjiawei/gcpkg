@@ -1,8 +1,20 @@
 schema: 1
 port: boost--boostorg/chrono
+version: "1.93.0"
+version_range: "1.0.0..6.99.99"
+license: "BSL-1.0"
+homepage: "https://www.boost.org/libs/chrono/"
+description: "Boost.Chrono clocks and durations (header-only mode) (official boostorg/chrono atomic port)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/boostorg/chrono/tar.gz/refs/tags/boost-{version}"
-options: {}
+source:
+  url: "https://codeload.github.com/boostorg/chrono/tar.gz/refs/tags/boost-1.93.0"
+  strip: 1
+dependencies: ["boost--boostorg/assert", "boost--boostorg/config", "boost--boostorg/core", "boost--boostorg/integer", "boost--boostorg/move", "boost--boostorg/mpl", "boost--boostorg/predef", "boost--boostorg/ratio", "boost--boostorg/static-assert", "boost--boostorg/system", "boost--boostorg/throw-exception", "boost--boostorg/type-traits", "boost--boostorg/typeof", "boost--boostorg/utility"]
+
 features:
   headers:
     default: true
-    description: Install official boostorg/chrono headers
+    description: "Install official boostorg/chrono headers"

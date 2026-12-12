@@ -1,3 +1,5 @@
-project: boost-config-cmake
+name: boost-config-02-cmake-consumer
+version: 0.1.0
 dependencies:
-  - boost-config
+  - boost--boostorg/config
+project: "boost-config-cmake"

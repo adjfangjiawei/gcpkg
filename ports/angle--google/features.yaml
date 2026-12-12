@@ -1,7 +1,33 @@
 schema: 1
 port: angle--google
+version: "main"
+version_range: "main"
+license: "BSD-3-Clause"
+homepage: "https://angleproject.org"
+description: "Modular Chromium ANGLE umbrella composing atomic common, translator, vulkan, glesv2, and egl"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+dependencies: []
+
 features:
-  translator: { default: true, description: "Include atomic angle-translator", requires: ["angle--google/translator"] }
-  vulkan: { default: true, description: "Include atomic angle-vulkan", requires: ["angle--google/vulkan"] }
-  glesv2: { default: false, description: "Include atomic angle-glesv2", requires: ["angle--google/glesv2"] }
-  egl: { default: false, description: "Include atomic angle-egl", requires: ["angle--google/egl"] }
+  common:
+    default: true
+    description: "Include angle--google/common"
+    requires: ["angle--google/common"]
+  translator:
+    default: true
+    description: "Include atomic angle-translator"
+    requires: ["angle--google/translator"]
+  vulkan:
+    default: true
+    description: "Include atomic angle-vulkan"
+    requires: ["angle--google/vulkan"]
+  glesv2:
+    default: false
+    description: "Include atomic angle-glesv2"
+    requires: ["angle--google/glesv2"]
+  egl:
+    default: false
+    description: "Include atomic angle-egl"
+    requires: ["angle--google/egl"]

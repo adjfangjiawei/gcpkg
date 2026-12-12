@@ -1,0 +1,4 @@
+name: qt-5compat-01-basic
+version: 0.1.0
+dependencies:
+  - qt/5compat

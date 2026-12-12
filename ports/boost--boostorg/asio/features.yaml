@@ -1,8 +1,20 @@
 schema: 1
 port: boost--boostorg/asio
+version: "1.93.0"
+version_range: "1.0.0..6.99.99"
+license: "BSL-1.0"
+homepage: "https://www.boost.org/libs/asio/"
+description: "Boost.Asio asynchronous network and low-level I/O library (official boostorg/asio atomic port)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/boostorg/asio/tar.gz/refs/tags/boost-{version}"
-options: {}
+source:
+  url: "https://codeload.github.com/boostorg/asio/tar.gz/refs/tags/boost-1.93.0"
+  strip: 1
+dependencies: ["boost--boostorg/align", "boost--boostorg/array", "boost--boostorg/assert", "boost--boostorg/config", "boost--boostorg/date-time", "boost--boostorg/system", "boost--boostorg/throw-exception"]
+
 features:
   headers:
     default: true
-    description: Install official boostorg/asio headers
+    description: "Install official boostorg/asio headers"

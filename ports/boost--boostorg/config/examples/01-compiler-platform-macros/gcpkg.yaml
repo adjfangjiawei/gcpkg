@@ -1,1 +1,5 @@
-project: boost-config-macros
+name: boost-config-01-compiler-platform-macros
+version: 0.1.0
+dependencies:
+  - boost--boostorg/config
+project: "boost-config-macros"

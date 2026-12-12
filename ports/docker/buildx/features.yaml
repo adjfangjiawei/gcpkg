@@ -1,14 +1,26 @@
 schema: 1
 port: docker/buildx
+version: "0.39.1"
+version_range: "0.0.0..5.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/docker/buildx"
+description: "Docker Buildx CLI plugin for BuildKit extended builds"
+abi_surface: tool
+compat_ring: 0
+source:
+  strip: 1
+  url: "https://codeload.github.com/docker/buildx/tar.gz/refs/tags/v0.39.1"
+dependencies: ["golang"]
 
 options:
   strip_symbols:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "-ldflags=-s -w"
     description: "Strip DWARF and symbol table"
+
 features:
   default:
     default: true
-    description: Build with gcpkg golang toolchain
+    description: "Build with gcpkg golang toolchain"
     args: []

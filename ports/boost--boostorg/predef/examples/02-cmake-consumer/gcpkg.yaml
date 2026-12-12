@@ -1,3 +1,5 @@
-project: boost-predef-cmake
+name: boost-predef-02-cmake-consumer
+version: 0.1.0
 dependencies:
-  - boost-predef
+  - boost--boostorg/predef
+project: "boost-predef-cmake"

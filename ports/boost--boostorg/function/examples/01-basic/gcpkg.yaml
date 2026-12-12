@@ -1,0 +1,4 @@
+name: boost-function-01-basic
+version: 0.1.0
+dependencies:
+  - boost--boostorg/function

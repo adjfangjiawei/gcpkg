@@ -1,13 +1,57 @@
 schema: 1
 port: webrtc
+version: "main"
+version_range: "main"
+license: "BSD-3-Clause"
+homepage: "https://webrtc.org"
+description: "Modular Chromium WebRTC umbrella composing 11 atomic WebRTC components"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+dependencies: []
+
 features:
-  api: { default: true, description: "Include atomic webrtc-api", requires: ["webrtc/api"] }
-  audio-processing: { default: true, description: "Include atomic webrtc-audio-processing", requires: ["webrtc/audio-processing"] }
-  audio: { default: false, description: "Include atomic webrtc-audio", requires: ["webrtc/audio"] }
-  video: { default: false, description: "Include atomic webrtc-video", requires: ["webrtc/video"] }
-  rtp-rtcp: { default: false, description: "Include atomic webrtc-rtp-rtcp", requires: ["webrtc/rtp-rtcp"] }
-  congestion-control: { default: false, description: "Include atomic webrtc-congestion-control", requires: ["webrtc/congestion-control"] }
-  pacing: { default: false, description: "Include atomic webrtc-pacing", requires: ["webrtc/pacing"] }
-  p2p: { default: false, description: "Include atomic webrtc-p2p", requires: ["webrtc/p2p"] }
-  media: { default: false, description: "Include atomic webrtc-media", requires: ["webrtc/media"] }
-  pc: { default: false, description: "Include atomic webrtc-pc", requires: ["webrtc/pc"] }
+  rtc-base:
+    default: true
+    description: "Include webrtc/rtc-base"
+    requires: ["webrtc/rtc-base"]
+  api:
+    default: true
+    description: "Include atomic webrtc-api"
+    requires: ["webrtc/api"]
+  audio-processing:
+    default: true
+    description: "Include atomic webrtc-audio-processing"
+    requires: ["webrtc/audio-processing"]
+  audio:
+    default: false
+    description: "Include atomic webrtc-audio"
+    requires: ["webrtc/audio"]
+  video:
+    default: false
+    description: "Include atomic webrtc-video"
+    requires: ["webrtc/video"]
+  rtp-rtcp:
+    default: false
+    description: "Include atomic webrtc-rtp-rtcp"
+    requires: ["webrtc/rtp-rtcp"]
+  congestion-control:
+    default: false
+    description: "Include atomic webrtc-congestion-control"
+    requires: ["webrtc/congestion-control"]
+  pacing:
+    default: false
+    description: "Include atomic webrtc-pacing"
+    requires: ["webrtc/pacing"]
+  p2p:
+    default: false
+    description: "Include atomic webrtc-p2p"
+    requires: ["webrtc/p2p"]
+  media:
+    default: false
+    description: "Include atomic webrtc-media"
+    requires: ["webrtc/media"]
+  pc:
+    default: false
+    description: "Include atomic webrtc-pc"
+    requires: ["webrtc/pc"]

@@ -1,0 +1,4 @@
+name: docker-runc-01-basic
+version: 0.1.0
+dependencies:
+  - docker/runc

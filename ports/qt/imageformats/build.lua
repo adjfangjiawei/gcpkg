@@ -2,16 +2,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
-    name = "qt/imageformats",
-    version = "6.8.2",
-    license = "LGPL-3.0/GPL-2.0/GPL-3.0",
-    homepage = "https://www.qt.io/",
-    description = "Qt 6 extra image format plugins (TIFF, WebP, TGA, ICNS, WBMP)",
-    source = {
-        url = "https://codeload.github.com/qt/qtimageformats/tar.gz/refs/tags/v6.8.2",
-        strip = 1,
-    },
-    dependencies = { "qt/gui", "libwebp--webmproject", "libtiff" },
     cmake = {
         generator = "Ninja",
         defines = function(ctx)
@@ -26,7 +16,7 @@ return recipe.cmake {
     exports = {
         includes = { "@PREFIX@/include", "@PREFIX@/include/QtImageFormats" },
         libdirs = { "@LIBDIR@" },
-        libs = {  },
+        libs = {},
         binaries = { "@PREFIX@/bin" },
     },
 }

@@ -1,14 +1,26 @@
 schema: 1
 port: k8s/minikube
+version: "1.39.0"
+version_range: "1.0.0..6.99.99"
+license: "Apache-2.0"
+homepage: "https://minikube.sigs.k8s.io"
+description: "minikube local single-node Kubernetes cluster CLI"
+abi_surface: tool
+compat_ring: 0
+source:
+  strip: 1
+  url: "https://codeload.github.com/kubernetes/minikube/tar.gz/refs/tags/v1.39.0"
+dependencies: ["golang"]
 
 options:
   strip_symbols:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "-ldflags=-s -w"
     description: "Strip DWARF and symbol table"
+
 features:
   default:
     default: true
-    description: Build with gcpkg golang toolchain
+    description: "Build with gcpkg golang toolchain"
     args: []

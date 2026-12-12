@@ -1,77 +1,89 @@
 schema: 1
 port: opencv/imgproc
+version: "5.1.0"
+version_range: "5.0.0..10.99.99"
+license: "Apache-2.0"
+homepage: "https://opencv.org"
+description: "OpenCV atomic imgproc 2D image processing and filtering module"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/opencv/opencv/tar.gz/refs/tags/{version}"
+source:
+  url: "https://codeload.github.com/opencv/opencv/tar.gz/refs/tags/5.1.0"
+  strip: 1
+dependencies: ["opencv/core", "suites/cmake"]
 
 options:
   build_list:
-    type: string
+    type: "string"
     default: "core,imgproc"
-    define: BUILD_LIST
+    define: "BUILD_LIST"
     description: "OpenCV CMake BUILD_LIST module set"
   build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTS
+    define: "BUILD_TESTS"
     description: "Build OpenCV unit tests"
   build_perf_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_PERF_TESTS
+    define: "BUILD_PERF_TESTS"
     description: "Build OpenCV performance tests"
   build_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_EXAMPLES
+    define: "BUILD_EXAMPLES"
     description: "Build OpenCV examples"
   build_opencv_apps:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_opencv_apps
+    define: "BUILD_opencv_apps"
     description: "Build OpenCV CLI apps"
   build_opencv_python3:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_opencv_python3
+    define: "BUILD_opencv_python3"
     description: "Build Python 3 bindings"
   with_ipp:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_IPP
+    define: "WITH_IPP"
     description: "Enable Intel IPP"
   with_ffmpeg:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_FFMPEG
+    define: "WITH_FFMPEG"
     description: "Enable FFmpeg backend"
   with_gtk:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_GTK
+    define: "WITH_GTK"
     description: "Enable GTK GUI backend"
   with_openmp:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_OPENMP
+    define: "WITH_OPENMP"
     description: "Enable OpenMP threading"
   with_cuda:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_CUDA
+    define: "WITH_CUDA"
     description: "Enable CUDA GPU acceleration"
   opencv_enable_allocator_stats:
-    type: bool
+    type: "bool"
     default: false
-    define: OPENCV_ENABLE_ALLOCATOR_STATS
+    define: "OPENCV_ENABLE_ALLOCATOR_STATS"
     description: "Enable allocator statistics"
 
 features:
   static:
     default: true
-    description: Build static libopencv_imgproc.a
+    description: "Build static libopencv_imgproc.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libopencv_imgproc.so
+    description: "Build shared libopencv_imgproc.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

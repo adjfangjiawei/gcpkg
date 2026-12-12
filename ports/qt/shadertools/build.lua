@@ -2,16 +2,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
-    name = "qt/shadertools",
-    version = "6.8.2",
-    license = "LGPL-3.0/GPL-2.0/GPL-3.0",
-    homepage = "https://www.qt.io/",
-    description = "Qt 6 Shader Tools (GLSL/HLSL/MSL/SPIR-V shader conditioning)",
-    source = {
-        url = "https://codeload.github.com/qt/qtshadertools/tar.gz/refs/tags/v6.8.2",
-        strip = 1,
-    },
-    dependencies = { "qt/gui" },
     cmake = {
         generator = "Ninja",
         defines = function(ctx)

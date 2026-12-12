@@ -1,0 +1,4 @@
+name: docker-compose-01-basic
+version: 0.1.0
+dependencies:
+  - docker/compose

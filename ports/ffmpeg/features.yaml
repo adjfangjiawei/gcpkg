@@ -1,28 +1,42 @@
 schema: 1
 port: ffmpeg
+version: "7.1.1"
+version_range: "7.0.0..12.99.99"
+license: "LGPL-2.1-or-later"
+homepage: "https://ffmpeg.org"
+description: "Modular FFmpeg umbrella composing atomic ffmpeg-avutil, swresample, swscale, avcodec, avformat, avfilter, and avdevice"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/FFmpeg/FFmpeg/tar.gz/refs/tags/n{version}"
+dependencies: []
+
 features:
+  avutil:
+    default: true
+    description: "Include ffmpeg/avutil"
+    requires: ["ffmpeg/avutil"]
   swresample:
     default: true
-    description: Include atomic ffmpeg-swresample
+    description: "Include atomic ffmpeg-swresample"
     requires: ["ffmpeg/swresample"]
   swscale:
     default: true
-    description: Include atomic ffmpeg-swscale
+    description: "Include atomic ffmpeg-swscale"
     requires: ["ffmpeg/swscale"]
   avcodec:
     default: true
-    description: Include atomic ffmpeg-avcodec
+    description: "Include atomic ffmpeg-avcodec"
     requires: ["ffmpeg/avcodec"]
   avformat:
     default: true
-    description: Include atomic ffmpeg-avformat
+    description: "Include atomic ffmpeg-avformat"
     requires: ["ffmpeg/avformat"]
   avfilter:
     default: false
-    description: Include atomic ffmpeg-avfilter
+    description: "Include atomic ffmpeg-avfilter"
     requires: ["ffmpeg/avfilter"]
   avdevice:
     default: false
-    description: Include atomic ffmpeg-avdevice
+    description: "Include atomic ffmpeg-avdevice"
     requires: ["ffmpeg/avdevice"]

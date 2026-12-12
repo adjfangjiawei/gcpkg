@@ -1,0 +1,4 @@
+name: angle-glesv2-01-basic
+version: 0.1.0
+dependencies:
+  - angle--google/glesv2

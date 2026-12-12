@@ -1,0 +1,4 @@
+name: webrtc-p2p-01-basic
+version: 0.1.0
+dependencies:
+  - webrtc/p2p

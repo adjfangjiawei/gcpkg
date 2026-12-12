@@ -1,0 +1,4 @@
+name: angle-translator-01-basic
+version: 0.1.0
+dependencies:
+  - angle--google/translator

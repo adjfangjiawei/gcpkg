@@ -1,14 +1,26 @@
 schema: 1
 port: k8s/k9s
+version: "0.60.0"
+version_range: "0.0.0..5.99.99"
+license: "Apache-2.0"
+homepage: "https://k9scli.io"
+description: "K9s terminal UI to interact with Kubernetes clusters"
+abi_surface: tool
+compat_ring: 0
+source:
+  url: "https://codeload.github.com/derailed/k9s/tar.gz/refs/tags/v0.60.0"
+  strip: 1
+dependencies: ["golang"]
 
 options:
   strip_symbols:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "-ldflags=-s -w"
     description: "Strip DWARF and symbol table"
+
 features:
   default:
     default: true
-    description: Build with gcpkg golang toolchain
+    description: "Build with gcpkg golang toolchain"
     args: []

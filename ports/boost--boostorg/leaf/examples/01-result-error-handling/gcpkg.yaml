@@ -1,1 +1,5 @@
-project: boost-leaf-result
+name: boost-leaf-01-result-error-handling
+version: 0.1.0
+dependencies:
+  - boost--boostorg/leaf
+project: "boost-leaf-result"

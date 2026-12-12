@@ -1,8 +1,20 @@
 schema: 1
 port: boost--boostorg/function-types
+version: "1.93.0"
+version_range: "1.0.0..6.99.99"
+license: "BSL-1.0"
+homepage: "https://www.boost.org/libs/function_types/"
+description: "Boost.FunctionTypes callable type traits (official boostorg/function_types atomic port)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/boostorg/function_types/tar.gz/refs/tags/boost-{version}"
-options: {}
+source:
+  url: "https://codeload.github.com/boostorg/function_types/tar.gz/refs/tags/boost-1.93.0"
+  strip: 1
+dependencies: ["boost--boostorg/config", "boost--boostorg/core", "boost--boostorg/detail", "boost--boostorg/mpl", "boost--boostorg/preprocessor", "boost--boostorg/type-traits"]
+
 features:
   headers:
     default: true
-    description: Install official boostorg/function_types headers
+    description: "Install official boostorg/function_types headers"

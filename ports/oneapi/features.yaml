@@ -1,9 +1,33 @@
 schema: 1
 port: oneapi
+version: "2026.3"
+version_range: "2026.0.0..2031.99.99"
+license: "Apache-2.0"
+homepage: "https://www.oneapi.io"
+description: "Intel oneAPI open-source performance libraries umbrella (oneTBB, oneDNN, oneDPL, oneMath)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+dependencies: []
 
-options: {}
 features:
+  onetbb-oneapi-src:
+    default: true
+    description: "Include onetbb--oneapi-src"
+    requires: ["onetbb--oneapi-src"]
+  dnn:
+    default: true
+    description: "Include oneapi/dnn"
+    requires: ["oneapi/dnn"]
+  dpl:
+    default: true
+    description: "Include oneapi/dpl"
+    requires: ["oneapi/dpl"]
+  math:
+    default: true
+    description: "Include oneapi/math"
+    requires: ["oneapi/math"]
   default:
     default: true
-    description: Install default umbrella components
+    description: "Install default umbrella components"
     args: []

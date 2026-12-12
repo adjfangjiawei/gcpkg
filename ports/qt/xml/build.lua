@@ -4,17 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "qt/xml",
-    version = "6.8.2",
-    license = "LGPL-3.0/GPL-2.0/GPL-3.0",
-    homepage = "https://www.qt.io/",
-    description = "Atomic Qt 6 Xml (DOM) library decoupled from qtbase (links against qt-core)",
-    source = {
-        url = "https://codeload.github.com/qt/qtbase/tar.gz/refs/tags/v6.8.2",
-        strip = 1,
-        extract_paths = { "*/src/xml/*" },
-    },
-    dependencies = { "qt/core" },
     pre_build = function(ctx)
         local core = assert(ctx.dep("qt-core"), "gcpkg: qt-xml requires qt-core")
         local ver = ctx.version or "6.8.2"

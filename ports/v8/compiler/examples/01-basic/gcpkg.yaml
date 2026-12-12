@@ -1,0 +1,4 @@
+name: v8-compiler-01-basic
+version: 0.1.0
+dependencies:
+  - v8/compiler

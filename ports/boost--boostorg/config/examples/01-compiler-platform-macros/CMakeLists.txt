@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(boost_config_01_compiler_platform_macros LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(boost-config CONFIG REQUIRED)
+add_executable(boost_config_01_compiler_platform_macros src/main.cpp)
+target_link_libraries(boost_config_01_compiler_platform_macros PRIVATE boost-config::boost-config)

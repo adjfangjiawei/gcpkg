@@ -1,27 +1,39 @@
 schema: 1
 port: qt/5compat
+version: "6.12.1"
+version_range: "6.0.0..11.99.99"
+license: "LGPL-3.0/GPL-2.0/GPL-3.0"
+homepage: "https://www.qt.io/"
+description: "Qt 6 Core5Compat legacy Qt 5 compatibility APIs"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/qt/qt5compat/tar.gz/refs/tags/v{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/qt/qt5compat/tar.gz/refs/tags/v6.12.1"
+dependencies: ["qt/core", "suites/cmake"]
 
 options:
   qt_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: QT_BUILD_TESTS
+    define: "QT_BUILD_TESTS"
     description: "Build qt5compat unit tests"
   qt_build_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: QT_BUILD_EXAMPLES
+    define: "QT_BUILD_EXAMPLES"
     description: "Build qt5compat examples"
 
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

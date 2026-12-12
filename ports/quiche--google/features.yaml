@@ -1,8 +1,37 @@
 schema: 1
 port: quiche--google
+version: "main"
+version_range: "main"
+license: "BSD-3-Clause"
+homepage: "https://github.com/google/quiche"
+description: "Modular Chromium QUICHE umbrella composing atomic common, http2, spdy, balsa, quic, and ohttp"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+dependencies: []
+
 features:
-  http2: { default: true, description: "Include atomic quiche-http2", requires: ["quiche--google/http2"] }
-  spdy: { default: true, description: "Include atomic quiche-spdy", requires: ["quiche--google/spdy"] }
-  balsa: { default: false, description: "Include atomic quiche-balsa", requires: ["quiche--google/balsa"] }
-  quic: { default: false, description: "Include atomic quiche-quic", requires: ["quiche--google/quic"] }
-  ohttp: { default: false, description: "Include atomic quiche-ohttp", requires: ["quiche--google/ohttp"] }
+  common:
+    default: true
+    description: "Include quiche--google/common"
+    requires: ["quiche--google/common"]
+  http2:
+    default: true
+    description: "Include atomic quiche-http2"
+    requires: ["quiche--google/http2"]
+  spdy:
+    default: true
+    description: "Include atomic quiche-spdy"
+    requires: ["quiche--google/spdy"]
+  balsa:
+    default: false
+    description: "Include atomic quiche-balsa"
+    requires: ["quiche--google/balsa"]
+  quic:
+    default: false
+    description: "Include atomic quiche-quic"
+    requires: ["quiche--google/quic"]
+  ohttp:
+    default: false
+    description: "Include atomic quiche-ohttp"
+    requires: ["quiche--google/ohttp"]

@@ -4,16 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.header {
-    name = "boost--boostorg/unordered",
-    version = "1.87.0",
-    license = "BSL-1.0",
-    homepage = "https://www.boost.org/libs/unordered/",
-    description = "Boost.Unordered ultra-fast open-addressing flat_map/flat_set (official boostorg/unordered atomic port)",
-    source = {
-        url = "https://codeload.github.com/boostorg/unordered/tar.gz/refs/tags/boost-1.87.0",
-        strip = 1,
-    },
-    dependencies = { "boost--boostorg/assert", "boost--boostorg/config", "boost--boostorg/container-hash", "boost--boostorg/core", "boost--boostorg/mp11", "boost--boostorg/predef", "boost--boostorg/throw-exception" },
     install = function(ctx)
         local inc = util.join(ctx.prefix, "include")
         fs.mkdirs(inc)

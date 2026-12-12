@@ -2,16 +2,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
-    name = "qt/svg",
-    version = "6.8.2",
-    license = "LGPL-3.0/GPL-2.0/GPL-3.0",
-    homepage = "https://www.qt.io/",
-    description = "Qt 6 SVG rendering and SVG widgets module",
-    source = {
-        url = "https://codeload.github.com/qt/qtsvg/tar.gz/refs/tags/v6.8.2",
-        strip = 1,
-    },
-    dependencies = { "qt/gui" },
     cmake = {
         generator = "Ninja",
         defines = function(ctx)

@@ -1,3 +1,5 @@
-project: boost-mp11-cmake
+name: boost-mp11-02-cmake-consumer
+version: 0.1.0
 dependencies:
-  - boost-mp11
+  - boost--boostorg/mp11
+project: "boost-mp11-cmake"

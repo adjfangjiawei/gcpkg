@@ -1,7 +1,33 @@
 schema: 1
 port: dawn--google
+version: "main"
+version_range: "main"
+license: "BSD-3-Clause"
+homepage: "https://dawn.googlesource.com/dawn"
+description: "Modular Chromium Dawn WebGPU umbrella composing atomic common, tint, wire, proc, and native"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+dependencies: []
+
 features:
-  tint: { default: true, description: "Include atomic dawn-tint", requires: ["dawn--google/tint"] }
-  wire: { default: true, description: "Include atomic dawn-wire", requires: ["dawn--google/wire"] }
-  proc: { default: false, description: "Include atomic dawn-proc", requires: ["dawn--google/proc"] }
-  native: { default: false, description: "Include atomic dawn-native", requires: ["dawn--google/native"] }
+  common:
+    default: true
+    description: "Include dawn--google/common"
+    requires: ["dawn--google/common"]
+  tint:
+    default: true
+    description: "Include atomic dawn-tint"
+    requires: ["dawn--google/tint"]
+  wire:
+    default: true
+    description: "Include atomic dawn-wire"
+    requires: ["dawn--google/wire"]
+  proc:
+    default: false
+    description: "Include atomic dawn-proc"
+    requires: ["dawn--google/proc"]
+  native:
+    default: false
+    description: "Include atomic dawn-native"
+    requires: ["dawn--google/native"]

@@ -1,17 +1,29 @@
 schema: 1
 port: oneapi/sdk
+version: "2025.0"
+version_range: "2025.0.0..2030.99.99"
+license: "Proprietary"
+homepage: "https://www.intel.com/content/www/us/en/developer/tools/oneapi/base-toolkit.html"
+description: "Intel oneAPI Base Toolkit external SDK (MKL, IPP, DPC++ compiler)"
+abi_surface: tool
+compat_ring: 3
+driver_binding: "hard"
+scope: "system"
+relocation_policy: "reinstall"
+dependencies: []
 
 options:
   sdk_home:
-    type: string
+    type: "string"
     default: ""
     description: "Override local installation root (overrides GCPKG_ONEAPI_HOME)"
+
 features:
   static:
     default: true
-    description: External SDK/application static linkage marker
+    description: "External SDK/application static linkage marker"
     conflicts: ["shared"]
   shared:
     default: false
-    description: External SDK/application shared linkage marker
+    description: "External SDK/application shared linkage marker"
     conflicts: ["static"]

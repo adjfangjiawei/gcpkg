@@ -1,44 +1,57 @@
 schema: 1
 port: qt/base
+version: "6.8.2"
+version_range: "6.0.0..11.99.99"
+license: "LGPL-3.0/GPL-2.0/GPL-3.0"
+homepage: "https://www.qt.io/"
+description: "Qt 6 Base umbrella composing atomic qt-core, qt-xml, qt-concurrent, qt-network, qt-sql, qt-test, qt-gui, qt-widgets, qt-opengl, qt-printsupport"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+dependencies: []
 
 features:
+  core:
+    default: true
+    description: "Include qt/core"
+    requires: ["qt/core"]
   xml:
     default: true
-    description: Include atomic qt-xml
+    description: "Include atomic qt-xml"
     requires: ["qt/xml"]
   concurrent:
     default: true
-    description: Include atomic qt-concurrent
+    description: "Include atomic qt-concurrent"
     requires: ["qt/concurrent"]
   network:
     default: true
-    description: Include atomic qt-network
+    description: "Include atomic qt-network"
     requires: ["qt/network"]
   sql:
     default: false
-    description: Include atomic qt-sql
+    description: "Include atomic qt-sql"
     requires: ["qt/sql"]
   test:
     default: false
-    description: Include atomic qt-test
+    description: "Include atomic qt-test"
     requires: ["qt/test"]
   dbus:
     default: false
-    description: Include atomic qt-dbus
+    description: "Include atomic qt-dbus"
     requires: ["qt/dbus"]
   gui:
     default: false
-    description: Include atomic qt-gui
+    description: "Include atomic qt-gui"
     requires: ["qt/gui"]
   widgets:
     default: false
-    description: Include atomic qt-widgets
+    description: "Include atomic qt-widgets"
     requires: ["qt/widgets"]
   opengl:
     default: false
-    description: Include atomic qt-opengl
+    description: "Include atomic qt-opengl"
     requires: ["qt/opengl"]
   printsupport:
     default: false
-    description: Include atomic qt-printsupport
+    description: "Include atomic qt-printsupport"
     requires: ["qt/printsupport"]

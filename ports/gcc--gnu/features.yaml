@@ -1,17 +1,28 @@
 schema: 1
 port: gcc--gnu
+version: "14.2.0"
+version_range: "14.0.0..19.99.99"
+license: "GPL-3.0-with-GCC-exception"
+homepage: "https://gcc.gnu.org"
+description: "GNU Compiler Collection (GCC) toolchain umbrella"
+abi_surface: tool
+compat_ring: 0
+scope: "system"
+relocation_policy: "reinstall"
+dependencies: []
 
 options:
   sdk_home:
-    type: string
+    type: "string"
     default: ""
     description: "Override local installation root (overrides GCPKG_GCC_HOME)"
+
 features:
   static:
     default: true
-    description: External SDK/application static linkage marker
+    description: "External SDK/application static linkage marker"
     conflicts: ["shared"]
   shared:
     default: false
-    description: External SDK/application shared linkage marker
+    description: "External SDK/application shared linkage marker"
     conflicts: ["static"]

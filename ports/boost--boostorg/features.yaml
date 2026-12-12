@@ -1,48 +1,138 @@
 schema: 1
 port: boost--boostorg
+version: "1.87.0"
+version_range: "1.0.0..6.99.99"
+license: "BSL-1.0"
+homepage: "https://www.boost.org/"
+description: "Modular Boost umbrella composing official standalone boostorg/* atomic ports (57 components)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://archives.boost.io/release/{version}/source/boost_{version_underscore}.tar.gz"
+dependencies: []
+
 features:
+  config:
+    default: true
+    description: "Include boost--boostorg/config"
+    requires: ["boost--boostorg/config"]
+  predef:
+    default: true
+    description: "Include boost--boostorg/predef"
+    requires: ["boost--boostorg/predef"]
+  mp11:
+    default: true
+    description: "Include boost--boostorg/mp11"
+    requires: ["boost--boostorg/mp11"]
+  preprocessor:
+    default: true
+    description: "Include boost--boostorg/preprocessor"
+    requires: ["boost--boostorg/preprocessor"]
+  leaf:
+    default: true
+    description: "Include boost--boostorg/leaf"
+    requires: ["boost--boostorg/leaf"]
+  pfr:
+    default: true
+    description: "Include boost--boostorg/pfr"
+    requires: ["boost--boostorg/pfr"]
+  assert:
+    default: true
+    description: "Include boost--boostorg/assert"
+    requires: ["boost--boostorg/assert"]
+  static-assert:
+    default: true
+    description: "Include boost--boostorg/static-assert"
+    requires: ["boost--boostorg/static-assert"]
+  throw-exception:
+    default: true
+    description: "Include boost--boostorg/throw-exception"
+    requires: ["boost--boostorg/throw-exception"]
+  core:
+    default: true
+    description: "Include boost--boostorg/core"
+    requires: ["boost--boostorg/core"]
+  describe:
+    default: true
+    description: "Include boost--boostorg/describe"
+    requires: ["boost--boostorg/describe"]
+  container-hash:
+    default: true
+    description: "Include boost--boostorg/container-hash"
+    requires: ["boost--boostorg/container-hash"]
+  variant2:
+    default: true
+    description: "Include boost--boostorg/variant2"
+    requires: ["boost--boostorg/variant2"]
+  endian:
+    default: true
+    description: "Include boost--boostorg/endian"
+    requires: ["boost--boostorg/endian"]
+  align:
+    default: true
+    description: "Include boost--boostorg/align"
+    requires: ["boost--boostorg/align"]
+  smart-ptr:
+    default: true
+    description: "Include boost--boostorg/smart-ptr"
+    requires: ["boost--boostorg/smart-ptr"]
+  intrusive:
+    default: true
+    description: "Include boost--boostorg/intrusive"
+    requires: ["boost--boostorg/intrusive"]
+  scope:
+    default: true
+    description: "Include boost--boostorg/scope"
+    requires: ["boost--boostorg/scope"]
+  system:
+    default: true
+    description: "Include boost--boostorg/system"
+    requires: ["boost--boostorg/system"]
+  regex:
+    default: true
+    description: "Include boost--boostorg/regex"
+    requires: ["boost--boostorg/regex"]
   unordered:
     default: false
-    description: Include Boost.Unordered (flat_map, flat_set)
+    description: "Include Boost.Unordered (flat_map, flat_set)"
     requires: ["boost--boostorg/unordered"]
   uuid:
     default: false
-    description: Include Boost.UUID
+    description: "Include Boost.UUID"
     requires: ["boost--boostorg/uuid"]
   asio:
     default: false
-    description: Include Boost.Asio networking
+    description: "Include Boost.Asio networking"
     requires: ["boost--boostorg/asio"]
   beast:
     default: false
-    description: Include Boost.Beast HTTP/WebSocket
+    description: "Include Boost.Beast HTTP/WebSocket"
     requires: ["boost--boostorg/beast"]
   json:
     default: false
-    description: Include Boost.JSON
+    description: "Include Boost.JSON"
     requires: ["boost--boostorg/json"]
   url:
     default: false
-    description: Include Boost.URL
+    description: "Include Boost.URL"
     requires: ["boost--boostorg/url"]
   container:
     default: false
-    description: Include Boost.Container
+    description: "Include Boost.Container"
     requires: ["boost--boostorg/container"]
   optional:
     default: false
-    description: Include Boost.Optional
+    description: "Include Boost.Optional"
     requires: ["boost--boostorg/optional"]
   algorithm:
     default: false
-    description: Include Boost.Algorithm + Boost.Range
+    description: "Include Boost.Algorithm + Boost.Range"
     requires: ["boost--boostorg/algorithm"]
   lexical-cast:
     default: false
-    description: Include Boost.LexicalCast
+    description: "Include Boost.LexicalCast"
     requires: ["boost--boostorg/lexical-cast"]
   date-time:
     default: false
-    description: Include Boost.DateTime + Boost.Chrono
+    description: "Include Boost.DateTime + Boost.Chrono"
     requires: ["boost--boostorg/date-time", "boost--boostorg/chrono"]

@@ -1,7 +1,21 @@
 schema: 1
 port: opencv
+version: "4.10.0"
+version_range: "4.0.0..9.99.99"
+license: "Apache-2.0"
+homepage: "https://opencv.org"
+description: "Modular OpenCV umbrella meta-port composing all 16 atomic opencv-* module ports"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/opencv/opencv/tar.gz/refs/tags/{version}"
+dependencies: []
+
 features:
+  core:
+    default: true
+    description: "Include opencv/core"
+    requires: ["opencv/core"]
   flann:
     default: false
     description: "Include atomic opencv-flann"

@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(boost_preprocessor_01_repeat_and_seq LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(boost-preprocessor CONFIG REQUIRED)
+add_executable(boost_preprocessor_01_repeat_and_seq src/main.cpp)
+target_link_libraries(boost_preprocessor_01_repeat_and_seq PRIVATE boost-preprocessor::boost-preprocessor)

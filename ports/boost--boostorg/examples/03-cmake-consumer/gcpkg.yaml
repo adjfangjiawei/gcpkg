@@ -1,3 +1,5 @@
-project: boost-cmake
+name: boost-03-cmake-consumer
+version: 0.1.0
 dependencies:
-  - boost[json]
+  - boost--boostorg
+project: "boost-cmake"

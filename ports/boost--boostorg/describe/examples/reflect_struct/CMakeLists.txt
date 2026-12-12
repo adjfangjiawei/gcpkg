@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(boost_describe_reflect_struct LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(boost-describe CONFIG REQUIRED)
+add_executable(boost_describe_reflect_struct main.cpp)
+target_link_libraries(boost_describe_reflect_struct PRIVATE boost-describe::boost-describe)

@@ -1,1 +1,5 @@
-project: boost-pp-repeat
+name: boost-preprocessor-01-repeat-and-seq
+version: 0.1.0
+dependencies:
+  - boost--boostorg/preprocessor
+project: "boost-pp-repeat"

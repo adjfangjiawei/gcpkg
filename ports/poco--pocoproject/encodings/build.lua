@@ -4,16 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "poco--pocoproject/encodings",
-    version = "1.14.0",
-    license = "BSL-1.0",
-    homepage = "https://pocoproject.org",
-    description = "Poco atomic double-byte text encodings library",
-    source = {
-        url = "https://codeload.github.com/pocoproject/poco/tar.gz/refs/tags/poco-1.14.0-release",
-        strip = 1,
-    },
-    dependencies = { "poco--pocoproject/foundation" },
     cmake = { generator = "Ninja", defines = {} },
     post_install = function(ctx)
         local keep = { ["libPocoEncodings.a"] = true, ["libPocoEncodings.so"] = true }

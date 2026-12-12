@@ -1,8 +1,3 @@
--- webrtc-suite -- umbrella meta-port composing all atomic webrtc components.
+-- Pure umbrella composition for webrtc (all static metadata & members live in features.yaml).
 local recipe = require("gcpkg.recipe")
-return recipe.meta {
-    name = "webrtc", version = "main", license = "BSD-3-Clause",
-    homepage = "https://webrtc.org",
-    description = "Modular Chromium WebRTC umbrella composing 11 atomic WebRTC components",
-    dependencies = { "webrtc/rtc-base" },
-}
+return recipe.meta {}

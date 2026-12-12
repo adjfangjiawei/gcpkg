@@ -1,22 +1,35 @@
 schema: 1
 port: qt/xml
+version: "6.12.1"
+version_range: "6.0.0..11.99.99"
+license: "LGPL-3.0/GPL-2.0/GPL-3.0"
+homepage: "https://www.qt.io/"
+description: "Atomic Qt 6 Xml (DOM) library decoupled from qtbase (links against qt-core)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/qt/qtbase/tar.gz/refs/tags/v{version}"
+source:
+  strip: 1
+  extract_paths: ["*/src/xml/*"]
+  url: "https://codeload.github.com/qt/qtbase/tar.gz/refs/tags/v6.12.1"
+dependencies: ["qt/core", "suites/cmake"]
 
 options:
   qt_feature_dom:
-    type: bool
+    type: "bool"
     default: true
-    define: QT_FEATURE_dom
+    define: "QT_FEATURE_dom"
     description: "Enable DOM XML classes (QDomDocument, QDomElement, QDomNode)"
 
 features:
   static:
     default: true
-    description: Build static libQt6Xml.a
+    description: "Build static libQt6Xml.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libQt6Xml.so
+    description: "Build shared libQt6Xml.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

@@ -1,87 +1,99 @@
 schema: 1
 port: qt/dbus
+version: "6.12.1"
+version_range: "6.0.0..11.99.99"
+license: "LGPL-3.0/GPL-2.0/GPL-3.0"
+homepage: "https://www.qt.io/"
+description: "Atomic Qt 6 D-Bus IPC library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/qt/qtbase/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/qt/qtbase/tar.gz/refs/tags/v6.12.1"
+  strip: 1
+dependencies: ["qt/core", "dbus--freedesktop", "suites/cmake"]
 
 options:
   qt_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: QT_BUILD_TESTS
+    define: "QT_BUILD_TESTS"
     description: "Build Qt unit tests"
   qt_build_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: QT_BUILD_EXAMPLES
+    define: "QT_BUILD_EXAMPLES"
     description: "Build Qt examples"
   feature_system_zlib:
-    type: bool
+    type: "bool"
     default: true
-    define: FEATURE_system_zlib
+    define: "FEATURE_system_zlib"
     description: "Use gcpkg zlib"
   feature_system_pcre2:
-    type: bool
+    type: "bool"
     default: true
-    define: FEATURE_system_pcre2
+    define: "FEATURE_system_pcre2"
     description: "Use gcpkg pcre2"
   feature_gui:
-    type: bool
+    type: "bool"
     default: false
-    define: FEATURE_gui
+    define: "FEATURE_gui"
     description: "Enable Qt gui feature"
   feature_widgets:
-    type: bool
+    type: "bool"
     default: false
-    define: FEATURE_widgets
+    define: "FEATURE_widgets"
     description: "Enable Qt widgets feature"
   feature_network:
-    type: bool
+    type: "bool"
     default: false
-    define: FEATURE_network
+    define: "FEATURE_network"
     description: "Enable Qt network feature"
   feature_sql:
-    type: bool
+    type: "bool"
     default: false
-    define: FEATURE_sql
+    define: "FEATURE_sql"
     description: "Enable Qt sql feature"
   feature_xml:
-    type: bool
+    type: "bool"
     default: false
-    define: FEATURE_xml
+    define: "FEATURE_xml"
     description: "Enable Qt xml feature"
   feature_dbus:
-    type: bool
+    type: "bool"
     default: true
-    define: FEATURE_dbus
+    define: "FEATURE_dbus"
     description: "Enable Qt dbus feature"
   feature_testlib:
-    type: bool
+    type: "bool"
     default: false
-    define: FEATURE_testlib
+    define: "FEATURE_testlib"
     description: "Enable Qt testlib feature"
   feature_concurrent:
-    type: bool
+    type: "bool"
     default: false
-    define: FEATURE_concurrent
+    define: "FEATURE_concurrent"
     description: "Enable Qt concurrent feature"
   feature_opengl:
-    type: bool
+    type: "bool"
     default: false
-    define: FEATURE_opengl
+    define: "FEATURE_opengl"
     description: "Enable Qt opengl feature"
   feature_printsupport:
-    type: bool
+    type: "bool"
     default: false
-    define: FEATURE_printsupport
+    define: "FEATURE_printsupport"
     description: "Enable Qt printsupport feature"
 
 features:
   static:
     default: true
-    description: Build static libQt6DBus.a
+    description: "Build static libQt6DBus.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libQt6DBus.so
+    description: "Build shared libQt6DBus.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

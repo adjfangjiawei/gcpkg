@@ -1,4 +1,4 @@
 name: poco-json-parse_object
 version: 0.1.0
 dependencies:
-  - poco-json
+  - poco--pocoproject/json

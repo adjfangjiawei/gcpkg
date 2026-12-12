@@ -1,8 +1,20 @@
 schema: 1
 port: poco--pocoproject
+version: "1.14.1"
+version_range: "1.0.0..6.99.99"
+license: "BSL-1.0"
+homepage: "https://pocoproject.org"
+description: "Umbrella bundle for Poco C++ Libraries (select Foundation/XML/JSON/Util/Net/Crypto/NetSSL/Zip)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+dependencies: []
 
-options: {}
 features:
+  foundation:
+    default: true
+    description: "Include poco--pocoproject/foundation"
+    requires: ["poco--pocoproject/foundation"]
   xml:
     default: true
     description: "Include Poco XML component"

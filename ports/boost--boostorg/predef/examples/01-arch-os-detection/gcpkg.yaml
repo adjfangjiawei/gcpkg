@@ -1,1 +1,5 @@
-project: boost-predef-detect
+name: boost-predef-01-arch-os-detection
+version: 0.1.0
+dependencies:
+  - boost--boostorg/predef
+project: "boost-predef-detect"

@@ -1,15 +1,26 @@
 schema: 1
 port: gcc--gnu/libssp
+version: "14.2.0"
+version_range: "14.0.0..19.99.99"
+license: "GPL-3.0-with-GCC-exception"
+homepage: "https://gcc.gnu.org"
+description: "GCC Stack-Smashing Protector (libssp) runtime library"
+abi_surface: c
+compat_ring: 0
+compiler_policy: "gcc-only"
+source:
+  strip: 1
+  url: "https://ftp.gnu.org/gnu/gcc/gcc-14.2.0/gcc-14.2.0.tar.xz"
+dependencies: ["suites/autotools"]
 
-options: {}
 features:
   static:
     default: false
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: true
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

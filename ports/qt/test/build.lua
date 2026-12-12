@@ -4,16 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "qt/test",
-    version = "6.8.2",
-    license = "LGPL-3.0/GPL-2.0/GPL-3.0",
-    homepage = "https://www.qt.io/",
-    description = "Atomic Qt 6 Test unit-testing and benchmarking framework",
-    source = {
-        url = "https://codeload.github.com/qt/qtbase/tar.gz/refs/tags/v6.8.2",
-        strip = 1,
-    },
-    dependencies = { "qt/core" },
     cmake = {
         generator = "Ninja",
         no_probe = false,

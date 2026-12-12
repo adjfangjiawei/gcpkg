@@ -1,15 +1,65 @@
 schema: 1
 port: skia--google
+version: "main"
+version_range: "main"
+license: "BSD-3-Clause"
+homepage: "https://skia.org"
+description: "Modular Skia 2D graphics umbrella composing 14 atomic Skia + skcms components"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+dependencies: []
+
 features:
-  codec: { default: true, description: "Include atomic skia-codec", requires: ["skia--google/codec"] }
-  effects: { default: true, description: "Include atomic skia-effects", requires: ["skia--google/effects"] }
-  pathops: { default: false, description: "Include atomic skia-pathops", requires: ["skia--google/pathops"] }
-  gpu: { default: false, description: "Include atomic skia-gpu", requires: ["skia--google/gpu"] }
-  ganesh: { default: false, description: "Include atomic skia-ganesh", requires: ["skia--google/ganesh"] }
-  graphite: { default: false, description: "Include atomic skia-graphite", requires: ["skia--google/graphite"] }
-  pdf: { default: false, description: "Include atomic skia-pdf", requires: ["skia--google/pdf"] }
-  svg: { default: false, description: "Include atomic skia-svg", requires: ["skia--google/svg"] }
-  skunicode: { default: false, description: "Include atomic skia-skunicode", requires: ["skia--google/skunicode"] }
-  skshaper: { default: false, description: "Include atomic skia-skshaper", requires: ["skia--google/skshaper"] }
-  skparagraph: { default: false, description: "Include atomic skia-skparagraph", requires: ["skia--google/skparagraph"] }
-  skottie: { default: false, description: "Include atomic skia-skottie", requires: ["skia--google/skottie"] }
+  core:
+    default: true
+    description: "Include skia--google/core"
+    requires: ["skia--google/core"]
+  codec:
+    default: true
+    description: "Include atomic skia-codec"
+    requires: ["skia--google/codec"]
+  effects:
+    default: true
+    description: "Include atomic skia-effects"
+    requires: ["skia--google/effects"]
+  pathops:
+    default: false
+    description: "Include atomic skia-pathops"
+    requires: ["skia--google/pathops"]
+  gpu:
+    default: false
+    description: "Include atomic skia-gpu"
+    requires: ["skia--google/gpu"]
+  ganesh:
+    default: false
+    description: "Include atomic skia-ganesh"
+    requires: ["skia--google/ganesh"]
+  graphite:
+    default: false
+    description: "Include atomic skia-graphite"
+    requires: ["skia--google/graphite"]
+  pdf:
+    default: false
+    description: "Include atomic skia-pdf"
+    requires: ["skia--google/pdf"]
+  svg:
+    default: false
+    description: "Include atomic skia-svg"
+    requires: ["skia--google/svg"]
+  skunicode:
+    default: false
+    description: "Include atomic skia-skunicode"
+    requires: ["skia--google/skunicode"]
+  skshaper:
+    default: false
+    description: "Include atomic skia-skshaper"
+    requires: ["skia--google/skshaper"]
+  skparagraph:
+    default: false
+    description: "Include atomic skia-skparagraph"
+    requires: ["skia--google/skparagraph"]
+  skottie:
+    default: false
+    description: "Include atomic skia-skottie"
+    requires: ["skia--google/skottie"]

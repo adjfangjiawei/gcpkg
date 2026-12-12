@@ -1,0 +1,4 @@
+name: ffmpeg-avformat-01-basic
+version: 0.1.0
+dependencies:
+  - ffmpeg/avformat

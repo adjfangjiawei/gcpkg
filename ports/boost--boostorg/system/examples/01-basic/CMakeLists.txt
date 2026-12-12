@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(boost_system_01_basic LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(boost-system CONFIG REQUIRED)
+add_executable(boost_system_01_basic src/main.cpp)
+target_link_libraries(boost_system_01_basic PRIVATE boost-system::boost-system)

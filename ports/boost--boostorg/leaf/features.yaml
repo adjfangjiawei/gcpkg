@@ -1,10 +1,21 @@
 schema: 1
 port: boost--boostorg/leaf
-
+version: "1.93.0"
+version_range: "1.0.0..6.99.99"
+license: "BSL-1.0"
+homepage: "https://www.boost.org/libs/leaf/"
+description: "Boost.LEAF lightweight error handling library (atomic)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/boostorg/leaf/tar.gz/refs/tags/boost-{version}"
-options: {}
+source:
+  url: "https://codeload.github.com/boostorg/leaf/tar.gz/refs/tags/boost-1.93.0"
+  strip: 1
+dependencies: []
+
 features:
   default:
     default: true
-    description: Install boost-leaf atomic component header
+    description: "Install boost-leaf atomic component header"
     args: []

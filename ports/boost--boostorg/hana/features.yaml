@@ -1,79 +1,81 @@
 schema: 1
 port: boost--boostorg/hana
-
+version: "1.7.0"
+version_range: "1.0.0..6.99.99"
+license: "BSL-1.0"
+homepage: "https://boostorg.github.io/hana/"
+description: "Your standard library for metaprogramming (Boost.Hana)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://github.com/boostorg/hana/archive/refs/tags/v{version}.tar.gz"
-# Boost.Hana 1.7.0.  Genuinely CMake-driven upstream: it installs the headers,
-# generates hana.pc and exports HanaConfig.cmake, and its test/ directory
-# registers one CTest program per test source plus a header-inclusion test.  The
-# port uses all of that and only repairs two release-tarball bugs (a missing
-# example/CMakeLists.txt and a hardcoded __PRETTY_FUNCTION__ prefix in
-# experimental/type_name.hpp) plus filters upstream's -Werror.
+source:
+  url: "https://github.com/boostorg/hana/archive/refs/tags/v1.7.0.tar.gz"
+  sha256: "f228013dc32acf69e30c2200964c96b119a6e779817b24457c76096bb57e1280"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 options:
   boost_hana_enable_concept_checks:
-    type: bool
+    type: "bool"
     default: true
-    define: BOOST_HANA_ENABLE_CONCEPT_CHECKS
+    define: "BOOST_HANA_ENABLE_CONCEPT_CHECKS"
     description: "Enable concept checking in the interface methods."
   boost_hana_enable_debug_mode:
-    type: bool
+    type: "bool"
     default: false
-    define: BOOST_HANA_ENABLE_DEBUG_MODE
+    define: "BOOST_HANA_ENABLE_DEBUG_MODE"
     description: "Enable Hana's debug mode."
 
 features:
   install:
     default: true
-    description: Install the boost/hana header tree (450 headers)
+    description: "Install the boost/hana header tree (450 headers)"
     requires: []
     args: []
   no-install:
     default: false
-    description: Opt out of installing anything
+    description: "Opt out of installing anything"
     args: []
     conflicts: ["install"]
   tests:
     default: true
-    description: >-
-      Build and run upstream's CTest suite: 746 registered test programs plus
-      the header-inclusion program covering every public header
+    description: "Build and run upstream's CTest suite: 746 registered test programs plus the header-inclusion program covering every public header"
     requires: ["boost--boostorg"]
     args: []
   no-tests:
     default: false
-    description: Opt out of the upstream test suite
+    description: "Opt out of the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
     conflicts: ["tests"]
   cmake-package:
     default: true
-    description: Assert upstream's lib/cmake/hana/HanaConfig.cmake export
+    description: "Assert upstream's lib/cmake/hana/HanaConfig.cmake export"
     requires: []
     args: []
   no-cmake-package:
     default: false
-    description: Skip the HanaConfig assertion
+    description: "Skip the HanaConfig assertion"
     args: []
     conflicts: ["cmake-package"]
   pkgconfig:
     default: true
-    description: Assert upstream's generated lib/pkgconfig/hana.pc
+    description: "Assert upstream's generated lib/pkgconfig/hana.pc"
     requires: []
     args: []
   no-pkgconfig:
     default: false
-    description: Skip the .pc assertion
+    description: "Skip the .pc assertion"
     args: []
     conflicts: ["pkgconfig"]
   sanity:
     default: true
-    description: >-
-      Compile and run a real Boost.Hana consumer TU against the installed header
-      tree (make_tuple/transform/fold_left/make_map/string and the patched
-      experimental::type_name)
+    description: "Compile and run a real Boost.Hana consumer TU against the installed header tree (make_tuple/transform/fold_left/make_map/string and the patched experimental::type_name)"
     requires: []
     args: []
   no-sanity:
     default: false
-    description: Opt out of the consumer TU
+    description: "Opt out of the consumer TU"
     args: []
     conflicts: ["sanity"]
   concept-checks:
@@ -89,17 +91,13 @@ features:
     conflicts: ["concept-checks"]
   release-mode:
     default: true
-    description: >-
-      Leave Hana's debug mode off (BOOST_HANA_ENABLE_DEBUG_MODE=OFF), the
-      upstream default
+    description: "Leave Hana's debug mode off (BOOST_HANA_ENABLE_DEBUG_MODE=OFF), the upstream default"
     requires: []
     args: []
     conflicts: ["debug-mode"]
   debug-mode:
     default: false
-    description: >-
-      BOOST_HANA_ENABLE_DEBUG_MODE=ON (adds Hana's runtime invariant checks; it
-      changes the library configuration, not just the build)
+    description: "BOOST_HANA_ENABLE_DEBUG_MODE=ON (adds Hana's runtime invariant checks; it changes the library configuration, not just the build)"
     requires: []
     args: []
     conflicts: ["release-mode"]
@@ -127,21 +125,21 @@ features:
     conflicts: ["exceptions"]
   docs:
     default: true
-    description: Install README.md and RELEASE_NOTES.md under share/doc/hana
+    description: "Install README.md and RELEASE_NOTES.md under share/doc/hana"
     requires: []
     args: []
   no-docs:
     default: false
-    description: Opt out of the documentation
+    description: "Opt out of the documentation"
     args: []
     conflicts: ["docs"]
   license:
     default: true
-    description: Install LICENSE.md (BSL-1.0)
+    description: "Install LICENSE.md (BSL-1.0)"
     requires: []
     args: []
   no-license:
     default: false
-    description: Opt out of the license file
+    description: "Opt out of the license file"
     args: []
     conflicts: ["license"]

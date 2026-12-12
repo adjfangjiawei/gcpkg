@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(boost_leaf_01_result_error_handling LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(boost-leaf CONFIG REQUIRED)
+add_executable(boost_leaf_01_result_error_handling src/main.cpp)
+target_link_libraries(boost_leaf_01_result_error_handling PRIVATE boost-leaf::boost-leaf)

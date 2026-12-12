@@ -1,8 +1,20 @@
 schema: 1
 port: boost--boostorg/move
+version: "1.93.0"
+version_range: "1.0.0..6.99.99"
+license: "BSL-1.0"
+homepage: "https://www.boost.org/libs/move/"
+description: "Boost.Move portable move semantics (official boostorg/move atomic port)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/boostorg/move/tar.gz/refs/tags/boost-{version}"
-options: {}
+source:
+  strip: 1
+  url: "https://codeload.github.com/boostorg/move/tar.gz/refs/tags/boost-1.93.0"
+dependencies: ["boost--boostorg/config", "boost--boostorg/static-assert"]
+
 features:
   headers:
     default: true
-    description: Install official boostorg/move headers
+    description: "Install official boostorg/move headers"

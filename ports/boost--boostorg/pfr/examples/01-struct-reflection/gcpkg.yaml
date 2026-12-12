@@ -1,1 +1,5 @@
-project: boost-pfr-reflect
+name: boost-pfr-01-struct-reflection
+version: 0.1.0
+dependencies:
+  - boost--boostorg/pfr
+project: "boost-pfr-reflect"

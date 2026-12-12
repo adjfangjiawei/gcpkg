@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(boost_io_quoted_stream LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(boost-io CONFIG REQUIRED)
+add_executable(boost_io_quoted_stream main.cpp)
+target_link_libraries(boost_io_quoted_stream PRIVATE boost-io::boost-io)

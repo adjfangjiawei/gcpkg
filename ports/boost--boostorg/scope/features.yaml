@@ -1,10 +1,21 @@
 schema: 1
 port: boost--boostorg/scope
-
+version: "1.93.0"
+version_range: "1.0.0..6.99.99"
+license: "BSL-1.0"
+homepage: "https://www.boost.org/libs/scope/"
+description: "Boost.Scope scope guards and unique_resource utilities (atomic)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/boostorg/scope/tar.gz/refs/tags/boost-{version}"
-options: {}
+source:
+  strip: 1
+  url: "https://codeload.github.com/boostorg/scope/tar.gz/refs/tags/boost-1.93.0"
+dependencies: ["boost--boostorg/assert", "boost--boostorg/config", "boost--boostorg/core"]
+
 features:
   default:
     default: true
-    description: Install boost-scope atomic component header
+    description: "Install boost-scope atomic component header"
     args: []

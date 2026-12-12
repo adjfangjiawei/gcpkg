@@ -1,8 +1,32 @@
 schema: 1
 port: v8/compiler
+version: "16.1.148"
+version_range: "16.0.0..21.99.99"
+license: "BSD-3-Clause"
+homepage: "https://v8.dev"
+description: "V8 atomic TurboFan/Maglev optimizing JIT compiler"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/v8/v8/tar.gz/refs/tags/{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/v8/v8/tar.gz/refs/tags/16.1.148"
+dependencies: ["chromium/build-rules", "gn--timniederhausen", "ninja--ninja-build", "v8/libbase", "v8/torque"]
+
 options:
-  is_debug: { type: bool, default: false, define: is_debug, description: "GN is_debug build flag" }
+  is_debug:
+    type: "bool"
+    default: false
+    define: "is_debug"
+    description: "GN is_debug build flag"
+
 features:
-  static: { default: true, description: Static v8-compiler component, conflicts: ["shared"] }
-  shared: { default: false, description: Shared component build, conflicts: ["static"] }
+  static:
+    default: true
+    description: "Static v8-compiler component"
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: "Shared component build"
+    conflicts: ["static"]

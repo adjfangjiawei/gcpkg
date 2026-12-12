@@ -1,1 +1,5 @@
-project: boost-fs-json
+name: boost-01-filesystem-and-json
+version: 0.1.0
+dependencies:
+  - boost--boostorg
+project: "boost-fs-json"

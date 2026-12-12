@@ -36,16 +36,6 @@ endif()
 ]]
 
 return recipe.cmake {
-    name = "poco--pocoproject/foundation",
-    version = "1.14.1",
-    license = "BSL-1.0",
-    homepage = "https://pocoproject.org",
-    description = "Poco Foundation core runtime, threads, streams, and utilities (atomic)",
-    source = {
-        url = "https://codeload.github.com/pocoproject/poco/tar.gz/refs/tags/poco-1.14.1-release",
-        strip = 1,
-    },
-    dependencies = { "pcre2--pcre2project", "zlib--madler", "utf8proc--juliastrings" },
     cmake = { defines = {} },
     pre_build = function(ctx)
         -- Replace monolithic 592-line root CMakeLists.txt with lean atomic entry (no OpenSSL/DB/Apache probes).

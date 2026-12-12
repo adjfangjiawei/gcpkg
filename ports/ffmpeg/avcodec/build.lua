@@ -5,16 +5,6 @@ local util = require("gcpkg.util")
 local optionsMod = require("gcpkg.options")
 
 return recipe.make {
-    name = "ffmpeg/avcodec",
-    version = "7.1.1",
-    license = "LGPL-2.1-or-later",
-    homepage = "https://ffmpeg.org",
-    description = "FFmpeg atomic libavcodec audio/video encoder & decoder library",
-    source = {
-        url = "https://ffmpeg.org/releases/ffmpeg-7.1.1.tar.xz",
-        strip = 1,
-    },
-    dependencies = { "ffmpeg/avutil", "ffmpeg/swresample" },
     pre_build = function(ctx)
         local baseFlags = {
             "--prefix=" .. ctx.prefix,

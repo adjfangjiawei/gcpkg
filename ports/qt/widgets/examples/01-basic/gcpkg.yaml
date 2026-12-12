@@ -1,0 +1,4 @@
+name: qt-widgets-01-basic
+version: 0.1.0
+dependencies:
+  - qt/widgets

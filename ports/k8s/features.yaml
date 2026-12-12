@@ -1,9 +1,41 @@
 schema: 1
 port: k8s
+version: "1.37.4"
+version_range: "1.0.0..6.99.99"
+license: "Apache-2.0"
+homepage: "https://kubernetes.io"
+description: "Kubernetes (k8s) CLI & cluster tooling umbrella (kubectl, kubeadm, helm, k9s, kind, minikube)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+dependencies: []
 
-options: {}
 features:
+  kubectl:
+    default: true
+    description: "Include k8s/kubectl"
+    requires: ["k8s/kubectl"]
+  helm:
+    default: true
+    description: "Include k8s/helm"
+    requires: ["k8s/helm"]
+  k9s:
+    default: true
+    description: "Include k8s/k9s"
+    requires: ["k8s/k9s"]
+  kind:
+    default: true
+    description: "Include k8s/kind"
+    requires: ["k8s/kind"]
+  minikube:
+    default: true
+    description: "Include k8s/minikube"
+    requires: ["k8s/minikube"]
+  kubeadm:
+    default: true
+    description: "Include k8s/kubeadm"
+    requires: ["k8s/kubeadm"]
   default:
     default: true
-    description: Install default umbrella components
+    description: "Install default umbrella components"
     args: []

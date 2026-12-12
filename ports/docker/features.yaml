@@ -1,9 +1,37 @@
 schema: 1
 port: docker
+version: "29.10.2"
+version_range: "29.0.0..34.99.99"
+license: "Apache-2.0"
+homepage: "https://www.docker.com"
+description: "Docker & OCI container tooling umbrella (cli, compose, buildx, containerd, runc)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+dependencies: []
 
-options: {}
 features:
+  cli:
+    default: true
+    description: "Include docker/cli"
+    requires: ["docker/cli"]
+  compose:
+    default: true
+    description: "Include docker/compose"
+    requires: ["docker/compose"]
+  buildx:
+    default: true
+    description: "Include docker/buildx"
+    requires: ["docker/buildx"]
+  containerd:
+    default: true
+    description: "Include docker/containerd"
+    requires: ["docker/containerd"]
+  runc:
+    default: true
+    description: "Include docker/runc"
+    requires: ["docker/runc"]
   default:
     default: true
-    description: Install default umbrella components
+    description: "Install default umbrella components"
     args: []

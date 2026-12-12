@@ -1,1 +1,5 @@
-project: avutil-crypto
+name: ffmpeg-avutil-md5-and-base64
+version: 0.1.0
+dependencies:
+  - ffmpeg/avutil
+project: "avutil-crypto"
