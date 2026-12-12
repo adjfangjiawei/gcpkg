@@ -13,15 +13,45 @@ source:
   strip: 1
 dependencies: []
 channels:
+  apt: "libqoi-dev"
+  dnf: "qoi-devel"
+  pacman: "qoi"
   vcpkg: "qoi"
+
+options:
+  no_stdio:
+    type: "bool"
+    default: false
+    defines_cpp: ["QOI_NO_STDIO"]
+    description: "Disable qoi_read/qoi_write stdio functions for freestanding/embedded use (QOI_NO_STDIO)"
 
 features:
   header-only:
     default: true
     description: "Install qoi.h into gcpkg store and compile C11 probe translation unit"
-    conflicts: ["vcpkg"]
+    conflicts: ["system", "apt", "dnf", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via auto-detected OS channel (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["header-only", "apt", "dnf", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install Debian/Ubuntu libqoi-dev via channels/apt (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["header-only", "system", "dnf", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install Fedora/RHEL qoi-devel via channels/dnf (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["header-only", "system", "apt", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install Arch qoi via channels/pacman (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["header-only", "system", "apt", "dnf", "vcpkg"]
   vcpkg:
     default: false
     description: "Import qoi via channels/vcpkg (scope=system)"
     requires: ["channels/vcpkg"]
-    conflicts: ["header-only"]
+    conflicts: ["header-only", "system", "apt", "dnf", "pacman"]

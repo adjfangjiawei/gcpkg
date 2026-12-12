@@ -3,7 +3,10 @@ local recipe = require("gcpkg.recipe")
 
 return recipe.header {
     header = {
-        headers = { { src = "wyhash.h", dst = "wyhash.h" } },
+        headers = {
+            { src = "wyhash.h", dst = "wyhash.h" },
+            { src = "wyhash32.h", dst = "wyhash32.h" },
+        },
         include = "wyhash.h",
         cxx = false,
         flags = { "-std=c11" },

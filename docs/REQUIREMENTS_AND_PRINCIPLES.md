@@ -54,15 +54,18 @@
 6. **配置时间红线与 O(N) 依赖图记忆化**：
    - 必须实测并监控每一个原子目标的解压与配置耗时（禁止全量重复解压大压缩包、禁止在配置阶段触发主机探测、禁止 O(N²) 重复 `find_package` 或 O(2^D) 菱形依赖图递归）。
    - 使用 `source.extract_paths` 定向解压本模块所需源码，依赖图安装期通过 `cfg._resolved` 保证每个唯一节点仅访问一次。
-7. **每个原子子包独立且统一的多构建系统 `examples/` 规范**：
-   - 每个原子子包（以及顶层伞包）都必须拥有独立的 `examples/`，且子包示例**严格只引用最小的单个原子包**（例如 `abseil/synchronization` 的示例只依赖 `abseil/synchronization`，严禁偷懒依赖顶层伞包）。
-   - **单个示例目录同时提供多构建系统构建入口**（共享同一份 `src/main.cpp` 与 `gcpkg.yaml`）：
+7. **按语言与类型因地制宜的真实 `examples/` 规范（严禁“为了例子而例子”）**：
+   - 每个原子子包（以及顶层伞包）的示例必须调用该包**真实核心 API 或真实工具能力并附带断言验证**，**严禁**无意义的 `std::cout << "foo OK"` 空壳桩，也**严禁**死板地给非 C/C++ 包硬套 C++/CMake/Meson/GN！
+   - 子包示例**严格只引用最小的单个原子包**（例如 `abseil/synchronization` 的示例只依赖 `abseil/synchronization`，严禁偷懒依赖顶层伞包）。
+   - **C / C++ 原生库**（`abi_surface: c | cxx | header`）：同一示例目录下共享同一份 `src/main.c`（纯 C 库）或 `src/main.cpp`（C++ 库）与干净 4 行 `gcpkg.yaml`，同时提供 6 种原生构建入口：
      - `build.lua`（`gcpkg build` 直接原生编译）；
-     - `CMakeLists.txt`（`gcpkg build --system=cmake`）；
-     - `meson.build`（`gcpkg build --system=meson`）；
+     - `CMakeLists.txt`（`gcpkg build --system=cmake`，使用真实官方 `find_package` 与 target）；
+     - `meson.build`（`gcpkg build --system=meson`，使用真实 `.pc` 名）；
      - `BUILD.gn` + `.gn` + `gn/`（`gcpkg build --system=gn`；**严禁**命名为 `build/`，避免 Windows 大小写不敏感 `.gitignore` 误忽略 `Build`）；
      - `Makefile`（`gcpkg build --system=makefile`）；
-     - `build.sh`（`gcpkg build --cmd="sh build.sh"`，基于 `.gcpkg/inject/gcpkg-env.sh` + `pkg-config`）。
+     - `build.sh`（`gcpkg build --cmd="sh build.sh"`，基于 `.gcpkg/inject/gcpkg-env.sh` + `pkg-config --exists` 与 `GCPKG_CPPFLAGS`/`LDFLAGS`/`LDLIBS` 优雅回退）。
+   - **Python 库 / CLI**（`py-*`）：使用真实 Python 脚本（`src/*.py` 导入真实模块并断言结果）+ `gcpkg.yaml` + `build.lua` + `run.sh`（利用 Store 注入的 `PYTHONPATH`/`PATH` 运行验证），**绝不**硬塞 C++/CMake/Meson/GN。
+   - **CLI 工具 / 应用软件 / 数据集 / 其他语言生态**（Rust/Go/Node/Haskell/OCaml/Lisp/D/Fortran/Zig/Java 等）：使用**该语言/工具自身的原生示例与真实用法**（如 `.rs`/`.go`/`.hs`/`.f90`/`.zig` 或真实 CLI 输入样本 + 输出断言）配合 `gcpkg.yaml` + `build.lua` + `run.sh`。
 8. **严格第三方依赖抽离、零隐式工具/渠道依赖、静态元数据归 `features.yaml` 与“谁的问题谁处理”**：
    - 凡上游内嵌的独立第三方库（如 `utf8_range`、`abseil`、`zlib`、`gtest`）必须抽离为独立顶级 Port 并通过 `dependencies` 复用，严禁重复构建；
    - 严禁未显式声明 `suites/cmake` / `suites/meson` / `suites/gn` / `suites/autotools` / `channels/*` 即隐式调用（内核以 `E_UNDECLARED_BUILD_TOOL` / `E_UNDECLARED_CHANNEL` 硬拦截；工具 Port 标 `abi_surface: tool` 归入 `manifest.build_deps`）；

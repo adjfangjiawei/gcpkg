@@ -2,4 +2,3 @@ name: jsmn-tokenize-json
 version: 0.1.0
 dependencies:
   - jsmn--zserge
-project: "jsmn-tokenize"

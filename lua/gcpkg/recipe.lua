@@ -460,6 +460,10 @@ function M.header(spec)
                 ctx.exec({ "cp", "-a", lp, doc }, { cwd = ctx.src, log = ctx.log })
             end
         end
+        local hdrDefines = util.uniq(util.concat(
+            ctx.defines or {},
+            expand(ctx, (type(spec.exports) == "table" and spec.exports.defines) or nil)
+        ))
         if h.include and opt.skip_post_install ~= true then
             local cxx = h.cxx ~= false
             local probe = util.join(ctx.build_dir, cxx and "gcpkg_header_probe.cpp" or "gcpkg_header_probe.c")
@@ -472,10 +476,12 @@ function M.header(spec)
             fs.write(probe, table.concat(lines, "\n") .. "\n")
             local cc = require("gcpkg.build.cc")
             local stdOpt = ctx.option and ctx.option("cxx_standard", nil) or nil
-            local defaultFlags = cxx and { "-std=c++" .. tostring(stdOpt or "17") } or { "-std=c11" }
+            local stdStr = stdOpt ~= nil and tostring(stdOpt):gsub("%.0+$", "") or "17"
+            local defaultFlags = cxx and { "-std=c++" .. stdStr } or { "-std=c11" }
             local flags = optionsMod.apply_args(h.flags or defaultFlags, opt)
             cc.compile {
                 sources = { probe }, includes = { incdir },
+                defines = hdrDefines,
                 flags = flags,
                 cwd = ctx.build_dir, outdir = util.join(ctx.build_dir, "obj"),
                 compiler = cxx and ctx.compiler.wrapper_cxx or ctx.compiler.wrapper_cc,
@@ -487,6 +493,11 @@ function M.header(spec)
         -- so every header-only port natively supports CMake/Meson/Shell consumers.
         local pcName = h.pc_name or slug
         local cleanVer = tostring(ver):match("(%d+%.%d+%.?%d*)") or "0.1.0"
+        local pcCflags = { "-I${includedir}" }
+        for _, d in ipairs(hdrDefines) do
+            pcCflags[#pcCflags + 1] = "-D" .. tostring(d)
+        end
+        local pcCflagsStr = table.concat(pcCflags, " ")
         local pcFile = util.join(libdir, "pkgconfig", pcName .. ".pc")
         if not fs.isfile(pcFile) then
             atomic.write_pkgconfig({
@@ -494,7 +505,7 @@ function M.header(spec)
                 name = pcName,
                 description = ctx.description or ("Header-only library " .. slug),
                 version = cleanVer,
-                cflags = "-I${includedir}",
+                cflags = pcCflagsStr,
             })
         end
         if pcName ~= slug then
@@ -505,9 +516,13 @@ function M.header(spec)
                     name = slug,
                     description = ctx.description or ("Header-only library " .. slug),
                     version = cleanVer,
-                    cflags = "-I${includedir}",
+                    cflags = pcCflagsStr,
                 })
             end
+        end
+        local cmakeDefProp = ""
+        if #hdrDefines > 0 then
+            cmakeDefProp = "\n      INTERFACE_COMPILE_DEFINITIONS \"" .. table.concat(hdrDefines, ";") .. "\""
         end
         local function writeHeaderCmake(pkgName, targetName, aliasTarget)
             local cmakeDir = util.join(libdir, "cmake", pkgName)
@@ -521,10 +536,10 @@ function M.header(spec)
   if(NOT TARGET %s)
     add_library(%s INTERFACE IMPORTED)
     set_target_properties(%s PROPERTIES
-      INTERFACE_INCLUDE_DIRECTORIES "${_IMPORT_PREFIX}/include"
+      INTERFACE_INCLUDE_DIRECTORIES "${_IMPORT_PREFIX}/include"%s
     )
   endif()
-]], aliasTarget, aliasTarget, aliasTarget)
+]], aliasTarget, aliasTarget, aliasTarget, cmakeDefProp)
             end
             fs.write(cmakeCfg, string.format([[
 get_property(_gcpkg_loaded GLOBAL PROPERTY %s)
@@ -537,15 +552,21 @@ if(NOT _gcpkg_loaded)
   if(NOT TARGET %s)
     add_library(%s INTERFACE IMPORTED)
     set_target_properties(%s PROPERTIES
-      INTERFACE_INCLUDE_DIRECTORIES "${_IMPORT_PREFIX}/include"
+      INTERFACE_INCLUDE_DIRECTORIES "${_IMPORT_PREFIX}/include"%s
     )
   endif()
 %sendif()
-]], guard, guard, targetName, targetName, targetName, aliasBlock))
+]], guard, guard, targetName, targetName, targetName, cmakeDefProp, aliasBlock))
             fs.write(util.join(cmakeDir, pkgName .. "ConfigVersion.cmake"), string.format([[
 set(PACKAGE_VERSION "%s")
-set(PACKAGE_VERSION_COMPATIBLE TRUE)
-set(PACKAGE_VERSION_EXACT FALSE)
+if(PACKAGE_VERSION VERSION_LESS PACKAGE_FIND_VERSION)
+  set(PACKAGE_VERSION_COMPATIBLE FALSE)
+else()
+  set(PACKAGE_VERSION_COMPATIBLE TRUE)
+  if(PACKAGE_FIND_VERSION STREQUAL PACKAGE_VERSION)
+    set(PACKAGE_VERSION_EXACT TRUE)
+  endif()
+endif()
 ]], cleanVer))
         end
         local cmPkg = h.cmake_package or slug
@@ -556,7 +577,7 @@ set(PACKAGE_VERSION_EXACT FALSE)
         end
         return {
             includes = { incdir }, libdirs = { libdir },
-            libs = {}, binaries = {}, compdb_files = {},
+            libs = {}, defines = hdrDefines, binaries = {}, compdb_files = {},
         }
     end
     return M.define(spec)

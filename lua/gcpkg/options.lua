@@ -623,7 +623,13 @@ function M.describe_manifest(fspec, portName)
         local d = schema[k]
         if type(d) == "table" then
             local t = tostring(d.type or "string")
-            local defStr = d.default == nil and "-" or tostring(d.default)
+            local function fmtScalar(x)
+                if type(x) == "number" and x == math.floor(x) then
+                    return string.format("%.0f", x)
+                end
+                return tostring(x)
+            end
+            local defStr = d.default == nil and "-" or fmtScalar(d.default)
             local map = d.define and ("-D" .. d.define)
                         or (d.meson and ("-D" .. d.meson))
                         or (d.enable and ("--enable-" .. d.enable))
@@ -634,7 +640,7 @@ function M.describe_manifest(fspec, portName)
                         or ""
             local extra = ""
             if type(d.values) == "table" and #d.values > 0 then
-                extra = extra .. " [" .. table.concat(util.map(d.values, tostring), "|") .. "]"
+                extra = extra .. " [" .. table.concat(util.map(d.values, fmtScalar), "|") .. "]"
             end
             if type(d.requires) == "table" and #d.requires > 0 then
                 extra = extra .. " (requires: " .. table.concat(util.map(d.requires, tostring), ",") .. ")"

@@ -15,6 +15,18 @@ dependencies: []
 channels:
   vcpkg: "jsmn"
 
+options:
+  strict:
+    type: "bool"
+    default: false
+    defines_cpp: ["JSMN_STRICT"]
+    description: "Enable strict JSON validation (JSMN_STRICT)"
+  parent_links:
+    type: "bool"
+    default: false
+    defines_cpp: ["JSMN_PARENT_LINKS"]
+    description: "Add parent token indices for O(1) tree navigation (JSMN_PARENT_LINKS)"
+
 features:
   header-only:
     default: true

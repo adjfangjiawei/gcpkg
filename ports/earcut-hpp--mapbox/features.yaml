@@ -6,6 +6,7 @@ license: "ISC"
 homepage: "https://github.com/mapbox/earcut.hpp"
 description: "Fast header-only C++ polygon triangulation library (mapbox::earcut)"
 abi_surface: header
+stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
 url_template: "https://codeload.github.com/mapbox/earcut.hpp/tar.gz/refs/tags/v{version}"
 source:

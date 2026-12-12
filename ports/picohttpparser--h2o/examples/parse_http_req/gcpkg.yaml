@@ -2,4 +2,3 @@ name: picohttpparser-parse_http_req
 version: 0.1.0
 dependencies:
   - picohttpparser--h2o
-project: "picohttpparser-req"

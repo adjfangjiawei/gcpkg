@@ -4,7 +4,7 @@ version: "master"
 version_range: "master"
 license: "MIT"
 homepage: "https://github.com/kgabis/parson"
-description: "Lightweight pure-C JSON library compiled as libparson (supports [cc], [cmake], [static], [shared])"
+description: "Lightweight pure-C JSON library compiled as libparson (supports [cc], [cmake], [meson], [static], [shared])"
 abi_surface: c
 compat_ring: 0
 url_template: "https://codeload.github.com/kgabis/parson/tar.gz/refs/heads/{version}"
@@ -13,30 +13,50 @@ source:
   strip: 1
 dependencies: []
 channels:
+  dnf: "parson-devel"
+  brew: "parson"
   vcpkg: "parson"
 
 features:
   static:
     default: true
     description: "Build static libparson.a"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: "Build shared libparson.so with SOVERSION and $ORIGIN RPATH"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
   cc:
     default: true
-    description: "Build directly via gcpkg.build.cc (Clang + LLD, zero CMake overhead)"
-    conflicts: ["cmake", "vcpkg"]
+    description: "Build directly via gcpkg.build.cc (Clang + LLD, zero configure overhead)"
+    conflicts: ["cmake", "meson", "system", "dnf", "brew", "vcpkg"]
   cmake:
     default: false
-    description: "Build via CMake + Ninja"
+    description: "Build via official upstream CMakeLists.txt (CMake + Ninja)"
     requires: ["suites/cmake"]
-    conflicts: ["cc", "vcpkg"]
+    conflicts: ["cc", "meson", "system", "dnf", "brew", "vcpkg"]
+  meson:
+    default: false
+    description: "Build via official upstream meson.build (Meson + Ninja)"
+    requires: ["suites/meson"]
+    conflicts: ["cc", "cmake", "system", "dnf", "brew", "vcpkg"]
+  system:
+    default: false
+    description: "Install via auto-detected OS install channel (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cc", "cmake", "meson", "dnf", "brew", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install Fedora/RHEL parson-devel via channels/dnf (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cc", "cmake", "meson", "system", "brew", "vcpkg"]
+  brew:
+    default: false
+    description: "Install Homebrew parson via channels/brew (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cc", "cmake", "meson", "system", "dnf", "vcpkg"]
   vcpkg:
     default: false
     description: "Import parson via channels/vcpkg (scope=system)"
     requires: ["channels/vcpkg"]
-    conflicts: ["cc", "cmake"]
+    conflicts: ["cc", "cmake", "meson", "system", "dnf", "brew"]

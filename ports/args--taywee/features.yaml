@@ -6,6 +6,7 @@ license: "MIT"
 homepage: "https://github.com/Taywee/args"
 description: "Simple header-only C++ argument parser library"
 abi_surface: header
+stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
 url_template: "https://codeload.github.com/Taywee/args/tar.gz/refs/tags/{version}"
 source:
@@ -15,6 +16,7 @@ source:
 dependencies: []
 channels:
   apt: "libargs-dev"
+  dnf: "taywee-args-devel"
   brew: "taywee-args"
   vcpkg: "args"
 
@@ -29,24 +31,29 @@ features:
   header-only:
     default: true
     description: "Install args.hxx into gcpkg store and compile probe translation unit"
-    conflicts: ["system", "apt", "brew", "vcpkg"]
+    conflicts: ["system", "apt", "dnf", "brew", "vcpkg"]
   system:
     default: false
     description: "Install via auto-detected OS channel (scope=system)"
     requires: ["channels/system"]
-    conflicts: ["header-only", "apt", "brew", "vcpkg"]
+    conflicts: ["header-only", "apt", "dnf", "brew", "vcpkg"]
   apt:
     default: false
     description: "Install Debian/Ubuntu libargs-dev via channels/apt (scope=system)"
     requires: ["channels/apt"]
-    conflicts: ["header-only", "system", "brew", "vcpkg"]
+    conflicts: ["header-only", "system", "dnf", "brew", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install Fedora/RHEL taywee-args-devel via channels/dnf (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["header-only", "system", "apt", "brew", "vcpkg"]
   brew:
     default: false
     description: "Install Homebrew taywee-args via channels/brew (scope=system)"
     requires: ["channels/brew"]
-    conflicts: ["header-only", "system", "apt", "vcpkg"]
+    conflicts: ["header-only", "system", "apt", "dnf", "vcpkg"]
   vcpkg:
     default: false
     description: "Import args via channels/vcpkg (scope=system)"
     requires: ["channels/vcpkg"]
-    conflicts: ["header-only", "system", "apt", "brew"]
+    conflicts: ["header-only", "system", "apt", "dnf", "brew"]

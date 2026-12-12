@@ -6,6 +6,7 @@ license: "BSD-3-Clause"
 homepage: "https://github.com/adishavit/argh"
 description: "Header-only minimalist C++ command-line argument parser"
 abi_surface: header
+stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
 url_template: "https://codeload.github.com/adishavit/argh/tar.gz/refs/tags/v{version}"
 source:

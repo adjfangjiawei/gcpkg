@@ -6,6 +6,7 @@ license: "CC0-1.0"
 homepage: "https://github.com/TartanLlama/expected"
 description: "C++11/14/17 std::expected implementation with functional-style extensions (tl::expected)"
 abi_surface: header
+stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
 url_template: "https://codeload.github.com/TartanLlama/expected/tar.gz/refs/tags/v{version}"
 source:
@@ -15,6 +16,7 @@ dependencies: []
 channels:
   apt: "tl-expected-dev"
   dnf: "tl-expected-devel"
+  brew: "tl-expected"
   pacman: "tl-expected"
   vcpkg: "tl-expected"
 
@@ -34,29 +36,34 @@ features:
   header-only:
     default: true
     description: "Install tl/expected.hpp into gcpkg store and compile probe translation unit"
-    conflicts: ["system", "apt", "dnf", "pacman", "vcpkg"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
   system:
     default: false
     description: "Install via auto-detected OS channel (scope=system)"
     requires: ["channels/system"]
-    conflicts: ["header-only", "apt", "dnf", "pacman", "vcpkg"]
+    conflicts: ["header-only", "apt", "dnf", "brew", "pacman", "vcpkg"]
   apt:
     default: false
     description: "Install Debian/Ubuntu tl-expected-dev via channels/apt (scope=system)"
     requires: ["channels/apt"]
-    conflicts: ["header-only", "system", "dnf", "pacman", "vcpkg"]
+    conflicts: ["header-only", "system", "dnf", "brew", "pacman", "vcpkg"]
   dnf:
     default: false
     description: "Install Fedora/RHEL tl-expected-devel via channels/dnf (scope=system)"
     requires: ["channels/dnf"]
-    conflicts: ["header-only", "system", "apt", "pacman", "vcpkg"]
+    conflicts: ["header-only", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install Homebrew tl-expected via channels/brew (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["header-only", "system", "apt", "dnf", "pacman", "vcpkg"]
   pacman:
     default: false
     description: "Install Arch tl-expected via channels/pacman (scope=system)"
     requires: ["channels/pacman"]
-    conflicts: ["header-only", "system", "apt", "dnf", "vcpkg"]
+    conflicts: ["header-only", "system", "apt", "dnf", "brew", "vcpkg"]
   vcpkg:
     default: false
     description: "Import tl-expected via channels/vcpkg (scope=system)"
     requires: ["channels/vcpkg"]
-    conflicts: ["header-only", "system", "apt", "dnf", "pacman"]
+    conflicts: ["header-only", "system", "apt", "dnf", "brew", "pacman"]

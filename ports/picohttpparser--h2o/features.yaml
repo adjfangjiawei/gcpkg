@@ -13,30 +13,39 @@ source:
   strip: 1
 dependencies: []
 channels:
+  dnf: "picohttpparser-devel"
   vcpkg: "picohttpparser"
 
 features:
   static:
     default: true
     description: "Build static libpicohttpparser.a"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
     description: "Build shared libpicohttpparser.so with SOVERSION and $ORIGIN RPATH"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
   cc:
     default: true
-    description: "Build directly via gcpkg.build.cc (Clang + LLD, zero CMake overhead)"
-    conflicts: ["cmake", "vcpkg"]
+    description: "Build directly via gcpkg.build.cc (Clang + LLD, zero configure overhead)"
+    conflicts: ["cmake", "system", "dnf", "vcpkg"]
   cmake:
     default: false
     description: "Build via CMake + Ninja"
     requires: ["suites/cmake"]
-    conflicts: ["cc", "vcpkg"]
+    conflicts: ["cc", "system", "dnf", "vcpkg"]
+  system:
+    default: false
+    description: "Install via auto-detected OS install channel (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cc", "cmake", "dnf", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install Fedora/RHEL picohttpparser-devel via channels/dnf (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cc", "cmake", "system", "vcpkg"]
   vcpkg:
     default: false
     description: "Import picohttpparser via channels/vcpkg (scope=system)"
     requires: ["channels/vcpkg"]
-    conflicts: ["cc", "cmake"]
+    conflicts: ["cc", "cmake", "system", "dnf"]

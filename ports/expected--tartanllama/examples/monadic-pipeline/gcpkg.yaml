@@ -2,4 +2,3 @@ name: expected-monadic-pipeline
 version: 0.1.0
 dependencies:
   - expected--tartanllama
-project: "expected-monadic"

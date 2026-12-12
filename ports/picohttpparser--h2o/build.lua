@@ -1,4 +1,6 @@
--- Pure build procedure for picohttpparser--h2o (compiled pure-C libpicohttpparser; all static metadata lives in features.yaml).
+-- Pure build procedure for picohttpparser--h2o (all static metadata & channels live in features.yaml).
+-- Upstream has no CMakeLists.txt; supports [cc] (default, zero configure), [cmake], [static]/[shared],
+-- and declarative OS/foreign channels via recipe.define.
 local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
@@ -11,12 +13,37 @@ local function norm_ver(v)
     return s:match("(%d+%.%d+%.%d+)") or "1.5.0"
 end
 
+local function opt_flags_for(bt)
+    local l = tostring(bt or "Release"):lower()
+    if l == "debug" then return { "-O0", "-g" }
+    elseif l == "relwithdebinfo" then return { "-O2", "-g" }
+    elseif l == "minsizerel" then return { "-Os" }
+    end
+    return { "-O2" }
+end
+
+local function install_docs(ctx)
+    local docDir = util.join(ctx.prefix, "share", "doc", "picohttpparser")
+    for _, f in ipairs({ "LICENSE", "README.md" }) do
+        local p = util.join(ctx.src, f)
+        if fs.isfile(p) then
+            fs.mkdirs(docDir)
+            fs.write(util.join(docDir, f), fs.read(p))
+        end
+    end
+end
+
 local function write_exports(ctx, isShared, verStr)
     local libDir = util.join(ctx.prefix, "lib")
     local cmakeDir = util.join(libDir, "cmake", "picohttpparser")
     fs.mkdirs(cmakeDir)
+    local soMajor = verStr:match("^(%d+)") or "1"
     local kind = isShared and "SHARED" or "STATIC"
-    local libFile = isShared and "libpicohttpparser.so" or "libpicohttpparser.a"
+    local libFile = isShared and ("libpicohttpparser.so." .. verStr) or "libpicohttpparser.a"
+    if isShared and not fs.isfile(util.join(libDir, libFile)) then
+        libFile = "libpicohttpparser.so"
+    end
+    local sonameProp = isShared and string.format('\n    IMPORTED_SONAME "libpicohttpparser.so.%s"', soMajor) or ""
 
     atomic.write_pkgconfig({
         prefix = ctx.prefix,
@@ -36,11 +63,11 @@ get_filename_component(_IMPORT_PREFIX "${_IMPORT_PREFIX}" PATH)
 if(NOT TARGET picohttpparser::picohttpparser)
   add_library(picohttpparser::picohttpparser %s IMPORTED)
   set_target_properties(picohttpparser::picohttpparser PROPERTIES
-    IMPORTED_LOCATION "${_IMPORT_PREFIX}/lib/%s"
+    IMPORTED_LOCATION "${_IMPORT_PREFIX}/lib/%s"%s
     INTERFACE_INCLUDE_DIRECTORIES "${_IMPORT_PREFIX}/include"
   )
 endif()
-]], kind, libFile))
+]], kind, libFile, sonameProp))
 
     fs.write(util.join(cmakeDir, "picohttpparserConfig.cmake"), [[
 get_property(_gcpkg_loaded GLOBAL PROPERTY _GCPKG_PICOHTTPPARSER_LOADED)
@@ -52,31 +79,32 @@ endif()
 
     fs.write(util.join(cmakeDir, "picohttpparserConfigVersion.cmake"), string.format([[
 set(PACKAGE_VERSION "%s")
-set(PACKAGE_VERSION_COMPATIBLE TRUE)
-set(PACKAGE_VERSION_EXACT FALSE)
+if(PACKAGE_VERSION VERSION_LESS PACKAGE_FIND_VERSION)
+  set(PACKAGE_VERSION_COMPATIBLE FALSE)
+else()
+  set(PACKAGE_VERSION_COMPATIBLE TRUE)
+  if(PACKAGE_FIND_VERSION STREQUAL PACKAGE_VERSION)
+    set(PACKAGE_VERSION_EXACT TRUE)
+  endif()
+endif()
 ]], verStr))
 end
 
-local function build_via_cc(ctx)
-    local on = ctx.features and ctx.features.enabled or {}
-    local isShared = on["shared"] == true
-    local verStr = norm_ver(ctx.version)
-    atomic.check_version_range(ctx.name, verStr, "1.0.0", "2.99.99")
-
+local function build_via_cc(ctx, isShared, verStr)
     local libDir = util.join(ctx.prefix, "lib")
     local incDir = util.join(ctx.prefix, "include")
-    local docDir = util.join(ctx.prefix, "share", "doc", "picohttpparser")
     fs.mkdirs(libDir)
     fs.mkdirs(incDir)
-    fs.mkdirs(docDir)
 
     local ccBin = (ctx.compiler and ctx.compiler.cc) or (ctx.env and ctx.env.CC) or "clang"
     local arBin = gcpkg.have("llvm-ar") and "llvm-ar" or "ar"
+    local soMajor = verStr:match("^(%d+)") or "1"
+    local cflags = util.concat(opt_flags_for(ctx.build_type and ctx.build_type()), { "-fPIC", "-std=c11" })
 
     local objs = cc.compile {
         sources = { util.join(ctx.src, "picohttpparser.c") },
         includes = { ctx.src },
-        flags = { "-O2", "-fPIC", "-std=c11" },
+        flags = cflags,
         cxx = false,
         outdir = util.join(ctx.build_dir, "cc_objs"),
         cwd = ctx.src,
@@ -89,41 +117,47 @@ local function build_via_cc(ctx)
 
     if isShared then
         local soName = "libpicohttpparser.so." .. verStr
+        local soMaj = "libpicohttpparser.so." .. soMajor
         cc.link {
             objects = objs,
             output = util.join(libDir, soName),
-            flags = { "-shared", "-Wl,-soname,libpicohttpparser.so.1", "-Wl,-rpath,$ORIGIN" },
+            flags = { "-shared", "-Wl,-soname," .. soMaj, "-Wl,-rpath,$ORIGIN" },
             cxx = false,
             cwd = ctx.src,
             compiler = ccBin,
             exec = ctx.exec,
             log = ctx.log,
         }
-        fs.symlink(soName, util.join(libDir, "libpicohttpparser.so.1"))
-        fs.symlink("libpicohttpparser.so.1", util.join(libDir, "libpicohttpparser.so"))
+        fs.symlink(soName, util.join(libDir, soMaj))
+        fs.symlink(soMaj, util.join(libDir, "libpicohttpparser.so"))
     else
-        ctx.exec({ arBin, "rcs", util.join(libDir, "libpicohttpparser.a"), objs[1] }, { cwd = ctx.src, log = ctx.log })
+        ctx.exec({ arBin, "rcs", util.join(libDir, "libpicohttpparser.a"), objs[1] },
+                 { cwd = ctx.src, log = ctx.log, env = ctx.env })
     end
 
     fs.write(util.join(incDir, "picohttpparser.h"), assert(fs.read(util.join(ctx.src, "picohttpparser.h"))))
-    if fs.isfile(util.join(ctx.src, "README.md")) then
-        fs.write(util.join(docDir, "README.md"), fs.read(util.join(ctx.src, "README.md")))
-    end
+    install_docs(ctx)
     write_exports(ctx, isShared, verStr)
-
-    return {
-        includes = { incDir },
-        libdirs = { libDir },
-        libs = { "picohttpparser" },
-        binaries = {},
-    }
 end
 
-local portDef = recipe.cmake {
-    pre_build = function(ctx)
+return recipe.define {
+    kind = "cc",
+    exports = {
+        includes = { "@PREFIX@/include" },
+        libdirs = { "@LIBDIR@" },
+        libs = { "picohttpparser" },
+        binaries = {},
+    },
+    build = function(ctx)
+        local on = ctx.features and ctx.features.enabled or {}
+        local isShared = on["shared"] == true
         local verStr = norm_ver(ctx.version)
         atomic.check_version_range(ctx.name, verStr, "1.0.0", "2.99.99")
-        fs.write(util.join(ctx.src, "CMakeLists.txt"), string.format([=[
+        local compdbFiles = {}
+
+        if on["cmake"] then
+            local soMajor = verStr:match("^(%d+)") or "1"
+            fs.write(util.join(ctx.src, "CMakeLists.txt"), string.format([=[
 cmake_minimum_required(VERSION 3.16)
 project(picohttpparser LANGUAGES C VERSION %s)
 
@@ -142,7 +176,7 @@ option(BUILD_SHARED_LIBS "Build shared library" OFF)
 
 add_library(picohttpparser picohttpparser.c)
 add_library(picohttpparser::picohttpparser ALIAS picohttpparser)
-set_target_properties(picohttpparser PROPERTIES VERSION ${PROJECT_VERSION} SOVERSION 1)
+set_target_properties(picohttpparser PROPERTIES VERSION ${PROJECT_VERSION} SOVERSION %s)
 target_include_directories(picohttpparser PUBLIC
   "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>"
   "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
@@ -153,28 +187,36 @@ install(TARGETS picohttpparser
   RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
 )
 install(FILES picohttpparser.h DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
-]=], verStr))
+]=], verStr, soMajor))
+            local cmake = ctx.build_rule("cmake")
+            local r = cmake.all {
+                name = ctx.name,
+                src = ctx.src,
+                build_dir = ctx.build_dir,
+                prefix = ctx.prefix,
+                generator = "Ninja",
+                build_type = (ctx.build_type and ctx.build_type()) or "Release",
+                defines = {
+                    BUILD_SHARED_LIBS = isShared and "ON" or "OFF",
+                },
+                exec = ctx.exec,
+                log = ctx.log,
+                jobs = ctx.jobs,
+                env = ctx.env,
+            }
+            compdbFiles = (r and r.compdb_files) or {}
+            install_docs(ctx)
+            write_exports(ctx, isShared, verStr)
+        else
+            build_via_cc(ctx, isShared, verStr)
+        end
+
+        return {
+            includes = { util.join(ctx.prefix, "include") },
+            libdirs = { util.join(ctx.prefix, "lib") },
+            libs = { "picohttpparser" },
+            binaries = {},
+            compdb_files = compdbFiles,
+        }
     end,
-    post_install = function(ctx)
-        local on = ctx.features and ctx.features.enabled or {}
-        write_exports(ctx, on["shared"] == true, norm_ver(ctx.version))
-    end,
-    cmake = { generator = "Ninja", defines = {} },
-    exports = {
-        includes = { "@PREFIX@/include" },
-        libdirs = { "@LIBDIR@" },
-        libs = { "picohttpparser" },
-        binaries = {},
-    },
 }
-
-local baseBuild = portDef.build
-portDef.build = function(ctx)
-    local on = ctx.features and ctx.features.enabled or {}
-    if on["cc"] and not on["cmake"] and not on["vcpkg"] then
-        return build_via_cc(ctx)
-    end
-    return baseBuild(ctx)
-end
-
-return portDef

@@ -6,6 +6,7 @@ license: "MIT"
 homepage: "https://github.com/fraillt/bitsery"
 description: "Header-only C++ binary serialization library designed around networking requirements"
 abi_surface: header
+stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
 url_template: "https://codeload.github.com/fraillt/bitsery/tar.gz/refs/tags/v{version}"
 source:

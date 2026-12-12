@@ -1,4 +1,6 @@
--- Pure build procedure for parson--kgabis (compiled pure-C libparson; all static metadata lives in features.yaml).
+-- Pure build procedure for parson--kgabis (all static metadata & channels live in features.yaml).
+-- Supports [cc] (default, zero configure), [cmake] (upstream CMakeLists.txt), [meson] (upstream meson.build),
+-- [static]/[shared], and declarative OS/foreign channels via recipe.define.
 local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
@@ -10,25 +12,75 @@ local function detect_ver(srcRoot)
     local maj = h:match("#define%s+PARSON_VERSION_MAJOR%s+(%d+)")
     local min = h:match("#define%s+PARSON_VERSION_MINOR%s+(%d+)")
     local pat = h:match("#define%s+PARSON_VERSION_PATCH%s+(%d+)")
-    if maj and min and pat then return maj .. "." .. min .. "." .. pat end
-    return "1.5.3"
+    if maj and min and pat then return maj .. "." .. min .. "." .. pat, maj end
+    return "1.5.4", "1"
 end
 
-local function write_exports(ctx, isShared, verStr)
+local function opt_flags_for(bt)
+    local l = tostring(bt or "Release"):lower()
+    if l == "debug" then return { "-O0", "-g" }
+    elseif l == "relwithdebinfo" then return { "-O2", "-g" }
+    elseif l == "minsizerel" then return { "-Os" }
+    end
+    return { "-O2" }
+end
+
+local function meson_bt(bt)
+    local l = tostring(bt or "Release"):lower()
+    if l == "debug" then return "debug"
+    elseif l == "relwithdebinfo" then return "debugoptimized"
+    elseif l == "minsizerel" then return "minsize"
+    end
+    return "release"
+end
+
+local function install_license(ctx)
+    local lp = util.join(ctx.src, "LICENSE")
+    if fs.isfile(lp) then
+        local docDir = util.join(ctx.prefix, "share", "doc", "parson")
+        fs.mkdirs(docDir)
+        fs.write(util.join(docDir, "LICENSE"), fs.read(lp))
+    end
+end
+
+local function write_version_file(cmakeDir, verStr)
+    fs.write(util.join(cmakeDir, "parsonConfigVersion.cmake"), string.format([[
+set(PACKAGE_VERSION "%s")
+if(PACKAGE_VERSION VERSION_LESS PACKAGE_FIND_VERSION)
+  set(PACKAGE_VERSION_COMPATIBLE FALSE)
+else()
+  set(PACKAGE_VERSION_COMPATIBLE TRUE)
+  if(PACKAGE_FIND_VERSION STREQUAL PACKAGE_VERSION)
+    set(PACKAGE_VERSION_EXACT TRUE)
+  endif()
+endif()
+]], verStr))
+end
+
+local function write_pkgconfig_if_missing(ctx, verStr)
+    local pcPath = util.join(ctx.prefix, "lib", "pkgconfig", "parson.pc")
+    if not fs.isfile(pcPath) then
+        atomic.write_pkgconfig({
+            prefix = ctx.prefix,
+            name = "parson",
+            description = ctx.description or "Lightweight JSON library written in C",
+            version = verStr,
+            libs = { "parson" },
+            cflags = "-I${includedir}",
+        })
+    end
+end
+
+local function write_cmake_exports(ctx, isShared, verStr, soMajor)
     local libDir = util.join(ctx.prefix, "lib")
     local cmakeDir = util.join(libDir, "cmake", "parson")
     fs.mkdirs(cmakeDir)
     local kind = isShared and "SHARED" or "STATIC"
-    local libFile = isShared and "libparson.so" or "libparson.a"
-
-    atomic.write_pkgconfig({
-        prefix = ctx.prefix,
-        name = "parson",
-        description = ctx.description or "Lightweight JSON library written in C",
-        version = verStr,
-        libs = { "parson" },
-        cflags = "-I${includedir}",
-    })
+    local libFile = isShared and ("libparson.so." .. verStr) or "libparson.a"
+    if isShared and not fs.isfile(util.join(libDir, libFile)) then
+        libFile = "libparson.so"
+    end
+    local sonameProp = isShared and string.format('\n    IMPORTED_SONAME "libparson.so.%s"', soMajor) or ""
 
     fs.write(util.join(cmakeDir, "parsonTargets.cmake"), string.format([[
 get_filename_component(_IMPORT_PREFIX "${CMAKE_CURRENT_LIST_FILE}" PATH)
@@ -39,11 +91,11 @@ get_filename_component(_IMPORT_PREFIX "${_IMPORT_PREFIX}" PATH)
 if(NOT TARGET parson::parson)
   add_library(parson::parson %s IMPORTED)
   set_target_properties(parson::parson PROPERTIES
-    IMPORTED_LOCATION "${_IMPORT_PREFIX}/lib/%s"
+    IMPORTED_LOCATION "${_IMPORT_PREFIX}/lib/%s"%s
     INTERFACE_INCLUDE_DIRECTORIES "${_IMPORT_PREFIX}/include"
   )
 endif()
-]], kind, libFile))
+]], kind, libFile, sonameProp))
 
     fs.write(util.join(cmakeDir, "parsonConfig.cmake"), [[
 get_property(_gcpkg_loaded GLOBAL PROPERTY _GCPKG_PARSON_LOADED)
@@ -52,32 +104,23 @@ if(NOT _gcpkg_loaded)
   include("${CMAKE_CURRENT_LIST_DIR}/parsonTargets.cmake")
 endif()
 ]])
-
-    fs.write(util.join(cmakeDir, "parsonConfigVersion.cmake"), string.format([[
-set(PACKAGE_VERSION "%s")
-set(PACKAGE_VERSION_COMPATIBLE TRUE)
-set(PACKAGE_VERSION_EXACT FALSE)
-]], verStr))
+    write_version_file(cmakeDir, verStr)
 end
 
-local function build_via_cc(ctx)
-    local on = ctx.features and ctx.features.enabled or {}
-    local isShared = on["shared"] == true
-    local verStr = detect_ver(ctx.src)
+local function build_via_cc(ctx, isShared, verStr, soMajor)
     local libDir = util.join(ctx.prefix, "lib")
     local incDir = util.join(ctx.prefix, "include")
-    local docDir = util.join(ctx.prefix, "share", "doc", "parson")
     fs.mkdirs(libDir)
     fs.mkdirs(incDir)
-    fs.mkdirs(docDir)
 
     local ccBin = (ctx.compiler and ctx.compiler.cc) or (ctx.env and ctx.env.CC) or "clang"
     local arBin = gcpkg.have("llvm-ar") and "llvm-ar" or "ar"
+    local cflags = util.concat(opt_flags_for(ctx.build_type and ctx.build_type()), { "-fPIC", "-std=c11" })
 
     local objs = cc.compile {
         sources = { util.join(ctx.src, "parson.c") },
         includes = { ctx.src },
-        flags = { "-O2", "-fPIC", "-std=c11" },
+        flags = cflags,
         cxx = false,
         outdir = util.join(ctx.build_dir, "cc_objs"),
         cwd = ctx.src,
@@ -90,91 +133,103 @@ local function build_via_cc(ctx)
 
     if isShared then
         local soName = "libparson.so." .. verStr
+        local soMaj = "libparson.so." .. soMajor
         cc.link {
             objects = objs,
             output = util.join(libDir, soName),
-            flags = { "-shared", "-Wl,-soname,libparson.so.1", "-Wl,-rpath,$ORIGIN" },
+            flags = { "-shared", "-Wl,-soname," .. soMaj, "-Wl,-rpath,$ORIGIN" },
             cxx = false,
             cwd = ctx.src,
             compiler = ccBin,
             exec = ctx.exec,
             log = ctx.log,
         }
-        fs.symlink(soName, util.join(libDir, "libparson.so.1"))
-        fs.symlink("libparson.so.1", util.join(libDir, "libparson.so"))
+        fs.symlink(soName, util.join(libDir, soMaj))
+        fs.symlink(soMaj, util.join(libDir, "libparson.so"))
     else
-        ctx.exec({ arBin, "rcs", util.join(libDir, "libparson.a"), objs[1] }, { cwd = ctx.src, log = ctx.log })
+        ctx.exec({ arBin, "rcs", util.join(libDir, "libparson.a"), objs[1] },
+                 { cwd = ctx.src, log = ctx.log, env = ctx.env })
     end
 
     fs.write(util.join(incDir, "parson.h"), assert(fs.read(util.join(ctx.src, "parson.h"))))
-    if fs.isfile(util.join(ctx.src, "LICENSE")) then
-        fs.write(util.join(docDir, "LICENSE"), fs.read(util.join(ctx.src, "LICENSE")))
-    end
-    write_exports(ctx, isShared, verStr)
-
-    return {
-        includes = { incDir },
-        libdirs = { libDir },
-        libs = { "parson" },
-        binaries = {},
-    }
+    install_license(ctx)
+    write_pkgconfig_if_missing(ctx, verStr)
+    write_cmake_exports(ctx, isShared, verStr, soMajor)
+    return {}
 end
 
-local portDef = recipe.cmake {
-    pre_build = function(ctx)
-        local verStr = detect_ver(ctx.src)
-        fs.write(util.join(ctx.src, "CMakeLists.txt"), string.format([=[
-cmake_minimum_required(VERSION 3.16)
-project(parson LANGUAGES C VERSION %s)
-
-include(GNUInstallDirs)
-set(CMAKE_C_STANDARD 11)
-set(CMAKE_C_STANDARD_REQUIRED ON)
-set(CMAKE_POSITION_INDEPENDENT_CODE ON)
-set(CMAKE_INSTALL_RPATH "$ORIGIN")
-if(APPLE)
-  set(CMAKE_INSTALL_RPATH "@loader_path")
-endif()
-set(CMAKE_INSTALL_RPATH_USE_LINK_PATH OFF)
-set(CMAKE_BUILD_RPATH_USE_ORIGIN ON)
-
-option(BUILD_SHARED_LIBS "Build shared library" OFF)
-
-add_library(parson parson.c)
-add_library(parson::parson ALIAS parson)
-set_target_properties(parson PROPERTIES VERSION ${PROJECT_VERSION} SOVERSION 1)
-target_include_directories(parson PUBLIC
-  "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>"
-  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
-)
-install(TARGETS parson
-  ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
-  LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
-  RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
-)
-install(FILES parson.h DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
-]=], verStr))
-    end,
-    post_install = function(ctx)
-        local on = ctx.features and ctx.features.enabled or {}
-        write_exports(ctx, on["shared"] == true, detect_ver(ctx.src))
-    end,
-    cmake = { generator = "Ninja", defines = {} },
+return recipe.define {
+    kind = "cc",
     exports = {
         includes = { "@PREFIX@/include" },
         libdirs = { "@LIBDIR@" },
         libs = { "parson" },
         binaries = {},
     },
+    build = function(ctx)
+        local on = ctx.features and ctx.features.enabled or {}
+        local isShared = on["shared"] == true
+        local verStr, soMajor = detect_ver(ctx.src)
+        local compdbFiles = {}
+
+        if on["cmake"] then
+            -- Use official upstream CMakeLists.txt directly (no overwriting).
+            local cmake = ctx.build_rule("cmake")
+            local r = cmake.all {
+                name = ctx.name,
+                src = ctx.src,
+                build_dir = ctx.build_dir,
+                prefix = ctx.prefix,
+                generator = "Ninja",
+                build_type = (ctx.build_type and ctx.build_type()) or "Release",
+                defines = {
+                    BUILD_SHARED_LIBS = isShared and "ON" or "OFF",
+                    CMAKE_POSITION_INDEPENDENT_CODE = "ON",
+                    CMAKE_INSTALL_RPATH = "$ORIGIN",
+                    CMAKE_INSTALL_RPATH_USE_LINK_PATH = "OFF",
+                    CMAKE_BUILD_RPATH_USE_ORIGIN = "ON",
+                },
+                exec = ctx.exec,
+                log = ctx.log,
+                jobs = ctx.jobs,
+                env = ctx.env,
+            }
+            compdbFiles = (r and r.compdb_files) or {}
+            install_license(ctx)
+            write_pkgconfig_if_missing(ctx, verStr)
+            write_version_file(util.join(ctx.prefix, "lib", "cmake", "parson"), verStr)
+        elseif on["meson"] then
+            -- Use official upstream meson.build directly (already emits parson.pc).
+            local meson = ctx.build_rule("meson")
+            local r = meson.all {
+                name = ctx.name,
+                src = ctx.src,
+                build_dir = ctx.build_dir,
+                prefix = ctx.prefix,
+                buildtype = meson_bt(ctx.build_type and ctx.build_type()),
+                options = {
+                    default_library = isShared and "shared" or "static",
+                    b_pic = "true",
+                },
+                exec = ctx.exec,
+                log = ctx.log,
+                jobs = ctx.jobs,
+                env = ctx.env,
+            }
+            compdbFiles = (r and r.compdb_files) or {}
+            install_license(ctx)
+            write_pkgconfig_if_missing(ctx, verStr)
+            write_cmake_exports(ctx, isShared, verStr, soMajor)
+        else
+            build_via_cc(ctx, isShared, verStr, soMajor)
+        end
+
+        return {
+            includes = { util.join(ctx.prefix, "include") },
+            libdirs = { util.join(ctx.prefix, "lib") },
+            libs = { "parson" },
+            binaries = {},
+            compdb_files = compdbFiles,
+        }
+    end,
 }
-
-local baseBuild = portDef.build
-portDef.build = function(ctx)
-    local on = ctx.features and ctx.features.enabled or {}
-    if on["cc"] and not on["cmake"] and not on["vcpkg"] then
-        return build_via_cc(ctx)
-    end
-    return baseBuild(ctx)
-end
-
-return portDef

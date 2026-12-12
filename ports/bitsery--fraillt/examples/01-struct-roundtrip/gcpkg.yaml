@@ -2,4 +2,3 @@ name: bitsery-01-struct-roundtrip
 version: 0.1.0
 dependencies:
   - bitsery--fraillt
-project: "bitsery-roundtrip"
