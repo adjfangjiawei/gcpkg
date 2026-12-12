@@ -3,13 +3,6 @@
 local external = require("gcpkg.build.external")
 
 return external.declare {
-    name = "unreal-engine--epicgames",
-    version = "5.5",
-    license = "Proprietary",
-    homepage = "https://www.unrealengine.com",
-    description = "Epic Games Unreal Engine 5 SDK & UnrealBuildTool (future mega-ecosystem governance item)",
-    abi_surface = "tool",
-    dependencies = {},
     sdk = {
         env = "GCPKG_UE_HOME",
         alt_env = { "UE_ROOT", "UNREAL_ENGINE_ROOT" },

@@ -1,18 +1,24 @@
 schema: 1
 port: nv-codec-sdk--nvidia
+version: "12.2"
+license: "Proprietary"
+homepage: "https://developer.nvidia.com/video-codec-sdk"
+description: "NVIDIA Video Codec SDK (NVENC/NVDEC headers + driver stubs)"
+abi_surface: cxx
+dependencies: ["nvidia"]
 
 options:
   sdk_home:
-    type: string
+    type: "string"
     default: ""
-    description: Override NVIDIA Video Codec SDK directory (overrides GCPKG_NV_CODEC_SDK_HOME)
+    description: "Override NVIDIA Video Codec SDK directory (overrides GCPKG_NV_CODEC_SDK_HOME)"
 
 features:
   static:
     default: true
-    description: External SDK linkage marker
+    description: "External SDK linkage marker"
     conflicts: ["shared"]
   shared:
     default: false
-    description: External SDK shared linkage marker
+    description: "External SDK shared linkage marker"
     conflicts: ["static"]

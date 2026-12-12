@@ -1,10 +1,20 @@
 schema: 1
 port: lmdbxx--hoytech
+version: "1.0.3"
+license: "Unlicense"
+homepage: "https://github.com/hoytech/lmdbxx"
+description: "Modern C++17 wrapper for the LMDB embedded B+ tree database"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/hoytech/lmdbxx/tar.gz/refs/tags/{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/hoytech/lmdbxx/tar.gz/refs/tags/1.0.3"
+dependencies: ["lmdb"]
 
 options:
   cxx_standard:
-    type: enum
+    type: "enum"
     default: "17"
     values: ["17", "20", "23"]
     description: "Recommended C++ standard for consuming lmdb++.h"
@@ -12,4 +22,4 @@ options:
 features:
   header-only:
     default: true
-    description: Header-only C++ wrapper for LMDB
+    description: "Header-only C++ wrapper for LMDB"

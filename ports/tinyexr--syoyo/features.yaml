@@ -1,10 +1,19 @@
 schema: 1
 port: tinyexr--syoyo
-
+version: "3.5.0"
+license: "BSD-3-Clause"
+homepage: "https://github.com/syoyo/tinyexr"
+description: "Tiny OpenEXR image loader/saver library in C++"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/syoyo/tinyexr/tar.gz/refs/tags/v{version}"
-options: {}
+source:
+  strip: 1
+  url: "https://codeload.github.com/syoyo/tinyexr/tar.gz/refs/tags/v3.5.0"
+dependencies: []
+
 features:
   default:
     default: true
-    description: Install public headers
+    description: "Install public headers"
     args: []

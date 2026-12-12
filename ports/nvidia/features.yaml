@@ -1,18 +1,24 @@
 schema: 1
 port: nvidia
+version: "12.8"
+license: "Proprietary"
+homepage: "https://developer.nvidia.com/cuda-toolkit"
+description: "NVIDIA CUDA Toolkit / driver platform"
+abi_surface: cxx
+dependencies: []
 
 options:
   sdk_home:
-    type: string
+    type: "string"
     default: ""
-    description: Override NVIDIA CUDA Toolkit root directory (overrides GCPKG_NVIDIA_HOME)
+    description: "Override NVIDIA CUDA Toolkit root directory (overrides GCPKG_NVIDIA_HOME)"
 
 features:
   static:
     default: true
-    description: External SDK linkage marker
+    description: "External SDK linkage marker"
     conflicts: ["shared"]
   shared:
     default: false
-    description: External SDK shared linkage marker
+    description: "External SDK shared linkage marker"
     conflicts: ["static"]

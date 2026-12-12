@@ -1,10 +1,19 @@
 schema: 1
 port: qoi--phoboslab
-
+version: "master"
+license: "MIT"
+homepage: "https://qoiformat.org"
+description: "The Quite OK Image Format for fast, lossless image compression"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/phoboslab/qoi/tar.gz/refs/tags/{version}"
-options: {}
+source:
+  url: "https://codeload.github.com/phoboslab/qoi/tar.gz/refs/heads/master"
+  strip: 1
+dependencies: []
+
 features:
   default:
     default: true
-    description: Install public headers
+    description: "Install public headers"
     args: []

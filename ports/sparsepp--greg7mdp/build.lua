@@ -19,7 +19,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
-local cmake = require("gcpkg.build_rules").load("cmake")
 
 local VERSION = "v0.95"
 
@@ -32,17 +31,6 @@ local TEST_PROGRAMS = {
 }
 
 return recipe.header {
-    name = "sparsepp--greg7mdp",
-    version = VERSION,
-    license = "BSD-3-Clause",
-    homepage = "https://github.com/greg7mdp/sparsepp",
-    description = "Fast header-only sparse hash map derived from Google sparsehash",
-    source = {
-        url = "https://codeload.github.com/greg7mdp/sparsepp/tar.gz/refs/tags/v0.95",
-        sha256 = "cde419e440ec6aecc2fe2c4612d702ce243de16c3c616485d2f719e96315150d",
-        strip = 1,
-    },
-    dependencies = {},
     header = {
         headers = {
             { src = "sparsepp", dst = "sparsepp" },
@@ -180,6 +168,7 @@ return recipe.header {
                      table.concat(lines, "\n") .. "\n")
             local dbuild = util.join(driver, "build")
             -- through the adapter: no hand-written cmake line in the port
+            local cmake = ctx.build_rule("cmake")
             cmake.driver {
                 src = driver, build_dir = dbuild,
                 exec = ctx.exec, log = ctx.log, env = ctx.env, jobs = ctx.jobs,

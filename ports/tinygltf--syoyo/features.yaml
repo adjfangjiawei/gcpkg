@@ -1,20 +1,30 @@
 schema: 1
 port: tinygltf--syoyo
+version: "3.1.0"
+license: "MIT"
+homepage: "https://github.com/syoyo/tinygltf"
+description: "Header-only C++11 glTF 2.0 loader and serializer"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/syoyo/tinygltf/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/syoyo/tinygltf/tar.gz/refs/tags/v3.1.0"
+  strip: 1
+dependencies: []
 
 options:
   no_stb_image:
-    type: bool
+    type: "bool"
     default: false
     defines_cpp: ["TINYGLTF_NO_STB_IMAGE"]
     description: "Disable built-in stb_image decoding in consumers"
   no_stb_image_write:
-    type: bool
+    type: "bool"
     default: false
     defines_cpp: ["TINYGLTF_NO_STB_IMAGE_WRITE"]
     description: "Disable built-in stb_image_write encoding in consumers"
   no_external_image:
-    type: bool
+    type: "bool"
     default: false
     defines_cpp: ["TINYGLTF_NO_EXTERNAL_IMAGE"]
     description: "Disable loading external image files"
@@ -22,4 +32,4 @@ options:
 features:
   header-only:
     default: true
-    description: Header-only glTF 2.0 library
+    description: "Header-only glTF 2.0 library"

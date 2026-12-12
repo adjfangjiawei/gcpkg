@@ -1,19 +1,29 @@
 schema: 1
 port: robin-hood-hashing--martinus
-
+version: "3.11.5"
+license: "MIT"
+homepage: "https://github.com/martinus/robin-hood-hashing"
+description: "Header-only robin-hood hash map and set"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/martinus/robin-hood-hashing/tar.gz/refs/tags/{version}"
-# Header-only robin-hood hash map and set.
+source:
+  strip: 1
+  sha256: "3693e44dda569e9a8b87ce8263f7477b23af448a3c3600c8ab9004fe79c20ad0"
+  url: "https://codeload.github.com/martinus/robin-hood-hashing/tar.gz/refs/tags/3.11.5"
+dependencies: []
+
 options:
   cxx_standard:
-    type: enum
+    type: "enum"
     default: "17"
     values: ["11", "14", "17", "20", "23"]
-    description: Recommended C++ standard for consuming headers
+    description: "Recommended C++ standard for consuming headers"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   header-only:
     default: true
-    description: Install headers and compile a probe translation unit
+    description: "Install headers and compile a probe translation unit"

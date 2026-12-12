@@ -1,10 +1,19 @@
 schema: 1
 port: lodepng--lvandeve
-
+version: "master"
+license: "Zlib"
+homepage: "https://lodev.org/lodepng/"
+description: "Zero-dependency PNG encoder and decoder in C and C++"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/lvandeve/lodepng/tar.gz/refs/tags/{version}"
-options: {}
+source:
+  strip: 1
+  url: "https://codeload.github.com/lvandeve/lodepng/tar.gz/refs/heads/master"
+dependencies: []
+
 features:
   default:
     default: true
-    description: Install public headers
+    description: "Install public headers"
     args: []

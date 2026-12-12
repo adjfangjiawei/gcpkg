@@ -1,10 +1,19 @@
 schema: 1
 port: implot--epezent
-
+version: "1.1"
+license: "MIT"
+homepage: "https://github.com/epezent/implot"
+description: "Immediate mode 2D plotting library for Dear ImGui"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/epezent/implot/tar.gz/refs/tags/v{version}"
-options: {}
+source:
+  url: "https://codeload.github.com/epezent/implot/tar.gz/refs/tags/v1.1"
+  strip: 1
+dependencies: ["imgui--ocornut"]
+
 features:
   default:
     default: true
-    description: Install public headers
+    description: "Install public headers"
     args: []

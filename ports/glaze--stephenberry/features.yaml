@@ -1,19 +1,29 @@
 schema: 1
 port: glaze--stephenberry
-
+version: "9.1.0"
+license: "MIT"
+homepage: "https://github.com/stephenberry/glaze"
+description: "Header-only C++23 JSON and binary serialization library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/stephenberry/glaze/tar.gz/refs/tags/v{version}"
-# Header-only C++23 JSON and binary serialization; probe uses -std=c++23.
+source:
+  sha256: "55f8a675397c505f9bee6c160e1c26b0085868f185d04d7a7727531fdbff4bd4"
+  strip: 1
+  url: "https://codeload.github.com/stephenberry/glaze/tar.gz/refs/tags/v9.1.0"
+dependencies: []
+
 options:
   exceptions:
-    type: bool
+    type: "bool"
     default: true
     defines_cpp: ["GLZ_DISABLE_EXCEPTIONS=0"]
-    description: Allow C++ exceptions in Glaze consumers
+    description: "Allow C++ exceptions in Glaze consumers"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   header-only:
     default: true
-    description: Install headers and compile a probe translation unit
+    description: "Install headers and compile a probe translation unit"

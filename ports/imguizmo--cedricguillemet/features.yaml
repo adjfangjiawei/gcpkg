@@ -1,10 +1,19 @@
 schema: 1
 port: imguizmo--cedricguillemet
-
+version: "1.83"
+license: "MIT"
+homepage: "https://github.com/CedricGuillemet/ImGuizmo"
+description: "Immediate mode 3D gizmo for scene editing and other controls built on Dear ImGui"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/CedricGuillemet/ImGuizmo/tar.gz/refs/tags/{version}"
-options: {}
+source:
+  strip: 1
+  url: "https://codeload.github.com/CedricGuillemet/ImGuizmo/tar.gz/refs/tags/1.83"
+dependencies: ["imgui--ocornut"]
+
 features:
   default:
     default: true
-    description: Install public headers
+    description: "Install public headers"
     args: []

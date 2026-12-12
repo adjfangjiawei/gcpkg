@@ -5,12 +5,6 @@
 local external = require("gcpkg.build.external")
 
 return external.declare {
-    name = "cann--huawei",
-    version = "9.0.0",
-    description = "Huawei CANN Ascend toolkit (AscendCL / ops)",
-    license = "Proprietary",
-    homepage = "https://www.hiascend.com/cann",
-    dependencies = {},
     sdk = {
         env = "GCPKG_CANN_HOME",
         default = "/usr/local/Ascend/ascend-toolkit/latest",

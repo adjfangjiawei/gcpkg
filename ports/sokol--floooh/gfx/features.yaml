@@ -1,10 +1,19 @@
 schema: 1
 port: sokol--floooh/gfx
-
+version: "master"
+license: "Zlib"
+homepage: "https://github.com/floooh/sokol"
+description: "Cross-platform 3D graphics API wrapper (atomic component of sokol)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/floooh/sokol/tar.gz/refs/tags/{version}"
-options: {}
+source:
+  strip: 1
+  url: "https://codeload.github.com/floooh/sokol/tar.gz/refs/heads/master"
+dependencies: []
+
 features:
   default:
     default: true
-    description: Install sokol-gfx atomic component header
+    description: "Install sokol-gfx atomic component header"
     args: []

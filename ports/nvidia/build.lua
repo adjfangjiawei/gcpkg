@@ -5,12 +5,6 @@
 local external = require("gcpkg.build.external")
 
 return external.declare {
-    name = "nvidia",
-    version = "12.8",
-    description = "NVIDIA CUDA Toolkit / driver platform",
-    license = "Proprietary",
-    homepage = "https://developer.nvidia.com/cuda-toolkit",
-    dependencies = {},
     sdk = {
         env = "GCPKG_NVIDIA_HOME",
         default = "/usr/local/cuda",

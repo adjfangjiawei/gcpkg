@@ -1,19 +1,29 @@
 schema: 1
 port: jsoncons--danielaparker
-
+version: "1.10.0"
+license: "BSL-1.0"
+homepage: "https://github.com/danielaparker/jsoncons"
+description: "Header-only JSON, JSON Pointer, JSON Patch and CBOR library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/danielaparker/jsoncons/tar.gz/refs/tags/v{version}"
-# Header-only JSON, JSON Pointer, JSON Patch and CBOR library.
+source:
+  strip: 1
+  url: "https://codeload.github.com/danielaparker/jsoncons/tar.gz/refs/tags/v1.10.0"
+  sha256: "c829350a2eece662beb378143e2ab1c1cbb07d703687bf168626665a8a7d8bc1"
+dependencies: []
+
 options:
   cxx_standard:
-    type: enum
+    type: "enum"
     default: "17"
     values: ["11", "14", "17", "20", "23"]
-    description: Recommended C++ standard for consuming headers
+    description: "Recommended C++ standard for consuming headers"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   header-only:
     default: true
-    description: Install headers and compile a probe translation unit
+    description: "Install headers and compile a probe translation unit"

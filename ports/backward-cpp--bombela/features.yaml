@@ -1,10 +1,19 @@
 schema: 1
 port: backward-cpp--bombela
-
+version: "1.6"
+license: "MIT"
+homepage: "https://github.com/bombela/backward-cpp"
+description: "Beautiful stack trace pretty printer for C++"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/bombela/backward-cpp/tar.gz/refs/tags/v{version}"
-options: {}
+source:
+  url: "https://codeload.github.com/bombela/backward-cpp/tar.gz/refs/tags/v1.6"
+  strip: 1
+dependencies: []
+
 features:
   default:
     default: true
-    description: Install public headers
+    description: "Install public headers"
     args: []

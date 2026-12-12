@@ -1,19 +1,29 @@
 schema: 1
 port: immer--arximboldi
-
+version: "0.9.1"
+license: "BSL-1.0"
+homepage: "https://github.com/arximboldi/immer"
+description: "Header-only immutable and persistent data structures"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/arximboldi/immer/tar.gz/refs/tags/v{version}"
-# Header-only immutable and persistent data structures.
+source:
+  strip: 1
+  url: "https://codeload.github.com/arximboldi/immer/tar.gz/refs/tags/v0.9.1"
+  sha256: "b18b92ba60ec3186dc36ef671d3c2ae542cbb63eb6dc0e258476c6111a67c971"
+dependencies: []
+
 options:
   cxx_standard:
-    type: enum
+    type: "enum"
     default: "17"
     values: ["11", "14", "17", "20", "23"]
-    description: Recommended C++ standard for consuming headers
+    description: "Recommended C++ standard for consuming headers"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   header-only:
     default: true
-    description: Install headers and compile a probe translation unit
+    description: "Install headers and compile a probe translation unit"

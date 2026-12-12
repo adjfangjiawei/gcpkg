@@ -1,7 +1,14 @@
 schema: 1
 port: stb--nothings
+version: "4e9b368"
+license: "MIT OR Unlicense"
+homepage: "https://github.com/nothings/stb"
+description: "Modular umbrella bundle aggregating atomic stb-* single-file components"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/nothings/stb/tar.gz/{version}"
-options: {}
+dependencies: []
+
 features:
   image:
     default: true

@@ -2,14 +2,6 @@
 local external = require("gcpkg.build.external")
 
 return external.declare {
-    name = "neatdm--neatdownloadmanager",
-    version = "1.4",
-    license = "Proprietary",
-    homepage = "https://www.neatdownloadmanager.com",
-    description = "Neat Download Manager lightweight multi-connection HTTP/HTTPS download accelerator",
-    abi_surface = "tool",
-
-    dependencies = {},
     sdk = {
         env = "GCPKG_NEATDM_HOME",
         alt_env = {},

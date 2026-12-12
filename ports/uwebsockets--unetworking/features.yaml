@@ -1,10 +1,19 @@
 schema: 1
 port: uwebsockets--unetworking
-
+version: "20.81.0"
+license: "Apache-2.0"
+homepage: "https://github.com/uNetworking/uWebSockets"
+description: "Simple, secure, and standards-compliant high-performance C++ HTTP/WebSocket library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/uNetworking/uWebSockets/tar.gz/refs/tags/v{version}"
-options: {}
+source:
+  strip: 1
+  url: "https://codeload.github.com/uNetworking/uWebSockets/tar.gz/refs/tags/v20.81.0"
+dependencies: ["zlib--madler"]
+
 features:
   default:
     default: true
-    description: Install public headers
+    description: "Install public headers"
     args: []

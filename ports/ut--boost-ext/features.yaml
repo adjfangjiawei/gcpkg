@@ -1,19 +1,29 @@
 schema: 1
 port: ut--boost-ext
-
+version: "2.3.1"
+license: "BSL-1.0"
+homepage: "https://github.com/boost-ext/ut"
+description: "Boost-ext UT header-only C++20 unit testing framework"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/boost-ext/ut/tar.gz/refs/tags/v{version}"
-# Boost-ext UT single-header C++20 unit testing framework.
+source:
+  url: "https://codeload.github.com/boost-ext/ut/tar.gz/refs/tags/v2.3.1"
+  sha256: "e51bf1873705819730c3f9d2d397268d1c26128565478e2e65b7d0abb45ea9b1"
+  strip: 1
+dependencies: []
+
 options:
   cxx_standard:
-    type: enum
+    type: "enum"
     default: "17"
     values: ["11", "14", "17", "20", "23"]
-    description: Recommended C++ standard for consuming headers
+    description: "Recommended C++ standard for consuming headers"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   header-only:
     default: true
-    description: Install headers and compile a probe translation unit
+    description: "Install headers and compile a probe translation unit"

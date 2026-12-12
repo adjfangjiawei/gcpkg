@@ -1,10 +1,19 @@
 schema: 1
 port: sokol--floooh/fetch
-
+version: "master"
+license: "Zlib"
+homepage: "https://github.com/floooh/sokol"
+description: "Asynchronous file/HTTP streaming header (atomic component of sokol)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/floooh/sokol/tar.gz/refs/tags/{version}"
-options: {}
+source:
+  url: "https://codeload.github.com/floooh/sokol/tar.gz/refs/heads/master"
+  strip: 1
+dependencies: []
+
 features:
   default:
     default: true
-    description: Install sokol-fetch atomic component header
+    description: "Install sokol-fetch atomic component header"
     args: []

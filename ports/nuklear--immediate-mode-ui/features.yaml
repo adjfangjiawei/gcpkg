@@ -1,25 +1,35 @@
 schema: 1
 port: nuklear--immediate-mode-ui
+version: "4.13.2"
+license: "MIT OR Public-Domain"
+homepage: "https://github.com/Immediate-Mode-UI/Nuklear"
+description: "Single-header ANSI C immediate-mode cross-platform GUI library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/Immediate-Mode-UI/Nuklear/tar.gz/refs/tags/{version}"
+source:
+  url: "https://codeload.github.com/Immediate-Mode-UI/Nuklear/tar.gz/refs/tags/4.13.2"
+  strip: 1
+dependencies: []
 
 options:
   include_fixed_types:
-    type: bool
+    type: "bool"
     default: true
     defines_cpp: ["NK_INCLUDE_FIXED_TYPES"]
     description: "Define NK_INCLUDE_FIXED_TYPES in consumers"
   include_default_allocator:
-    type: bool
+    type: "bool"
     default: true
     defines_cpp: ["NK_INCLUDE_DEFAULT_ALLOCATOR"]
     description: "Define NK_INCLUDE_DEFAULT_ALLOCATOR in consumers"
   include_font_baking:
-    type: bool
+    type: "bool"
     default: true
     defines_cpp: ["NK_INCLUDE_FONT_BAKING"]
     description: "Define NK_INCLUDE_FONT_BAKING in consumers"
   include_default_font:
-    type: bool
+    type: "bool"
     default: true
     defines_cpp: ["NK_INCLUDE_DEFAULT_FONT"]
     description: "Define NK_INCLUDE_DEFAULT_FONT in consumers"
@@ -27,4 +37,4 @@ options:
 features:
   header-only:
     default: true
-    description: Single-header ANSI C GUI toolkit
+    description: "Single-header ANSI C GUI toolkit"

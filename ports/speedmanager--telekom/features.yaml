@@ -1,17 +1,24 @@
 schema: 1
 port: speedmanager--telekom
+version: "1.0"
+license: "Proprietary"
+homepage: "https://www.telekom.de"
+description: "SpeedManager network bandwidth monitor and connection manager application"
+abi_surface: tool
+dependencies: []
 
 options:
   sdk_home:
-    type: string
+    type: "string"
     default: ""
     description: "Override local installation root (overrides GCPKG_SPEEDMANAGER_HOME)"
+
 features:
   static:
     default: true
-    description: External SDK/application static linkage marker
+    description: "External SDK/application static linkage marker"
     conflicts: ["shared"]
   shared:
     default: false
-    description: External SDK/application shared linkage marker
+    description: "External SDK/application shared linkage marker"
     conflicts: ["static"]

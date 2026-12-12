@@ -2,14 +2,6 @@
 local external = require("gcpkg.build.external")
 
 return external.declare {
-    name = "cpu-z--cpuid",
-    version = "2.15",
-    license = "Proprietary",
-    homepage = "https://www.cpuid.com/softwares/cpu-z.html",
-    description = "CPUID CPU-Z hardware system profiler application",
-    abi_surface = "tool",
-
-    dependencies = {},
     sdk = {
         env = "GCPKG_CPUZ_HOME",
         alt_env = {},

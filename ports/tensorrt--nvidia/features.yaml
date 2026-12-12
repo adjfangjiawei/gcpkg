@@ -1,17 +1,26 @@
 schema: 1
 port: tensorrt--nvidia
+version: "11.5"
+license: "Proprietary"
+homepage: "https://developer.nvidia.com/tensorrt"
+description: "NVIDIA TensorRT high-performance deep learning inference SDK"
+abi_surface: tool
+compat_ring: 3
+driver_binding: "hard"
+dependencies: ["nvidia"]
 
 options:
   sdk_home:
-    type: string
+    type: "string"
     default: ""
     description: "Override local installation root (overrides GCPKG_TENSORRT_HOME)"
+
 features:
   static:
     default: true
-    description: External SDK/application static linkage marker
+    description: "External SDK/application static linkage marker"
     conflicts: ["shared"]
   shared:
     default: false
-    description: External SDK/application shared linkage marker
+    description: "External SDK/application shared linkage marker"
     conflicts: ["static"]

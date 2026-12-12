@@ -2,14 +2,6 @@
 local external = require("gcpkg.build.external")
 
 return external.declare {
-    name = "filelocator--mythicsoft",
-    version = "2024",
-    license = "Proprietary",
-    homepage = "https://www.mythicsoft.com/filelocatorlite/",
-    description = "Mythicsoft FileLocator Lite/Pro fast full-text file search desktop utility",
-    abi_surface = "tool",
-
-    dependencies = {},
     sdk = {
         env = "GCPKG_FILELOCATOR_HOME",
         alt_env = {},

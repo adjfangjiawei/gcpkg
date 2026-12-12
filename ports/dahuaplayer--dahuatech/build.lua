@@ -5,12 +5,6 @@
 local external = require("gcpkg.build.external")
 
 return external.declare {
-    name = "dahuaplayer--dahuatech",
-    version = "3.044.0000000.1",
-    description = "Dahua PlaySDK / dhplay proprietary playback library",
-    license = "Proprietary",
-    homepage = "https://www.dahuatech.com",
-    dependencies = {},
     sdk = {
         env = "GCPKG_DAHUAPLAYER_HOME",
         default = "/opt/dahua/playsdk",

@@ -1,10 +1,19 @@
 schema: 1
 port: dr-libs--mackron/wav
-
+version: "master"
+license: "MIT-0 OR Unlicense"
+homepage: "https://github.com/mackron/dr_libs"
+description: "Single-file WAV audio decoder and encoder (atomic component of dr-libs)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/mackron/dr_libs/tar.gz/refs/tags/{version}"
-options: {}
+source:
+  url: "https://codeload.github.com/mackron/dr_libs/tar.gz/refs/heads/master"
+  strip: 1
+dependencies: []
+
 features:
   default:
     default: true
-    description: Install dr-wav atomic component header
+    description: "Install dr-wav atomic component header"
     args: []

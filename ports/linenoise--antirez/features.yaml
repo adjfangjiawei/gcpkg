@@ -1,10 +1,19 @@
 schema: 1
 port: linenoise--antirez
-
+version: "master"
+license: "BSD-2-Clause"
+homepage: "https://github.com/antirez/linenoise"
+description: "Minimal zero-config BSD-licensed readline replacement in C"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/antirez/linenoise/tar.gz/refs/tags/{version}"
-options: {}
+source:
+  strip: 1
+  url: "https://codeload.github.com/antirez/linenoise/tar.gz/refs/heads/master"
+dependencies: []
+
 features:
   default:
     default: true
-    description: Install public headers
+    description: "Install public headers"
     args: []

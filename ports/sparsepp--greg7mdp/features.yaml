@@ -1,50 +1,59 @@
 schema: 1
 port: sparsepp--greg7mdp
-
+version: "v0.95"
+license: "BSD-3-Clause"
+homepage: "https://github.com/greg7mdp/sparsepp"
+description: "Fast header-only sparse hash map derived from Google sparsehash"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/greg7mdp/sparsepp/tar.gz/refs/tags/v{version}"
-# Upstream has no build system for the library (headers only) and no options;
-# the only build description is tests/makefile, whose targets the `tests`
-# feature reproduces with the same flags.
+source:
+  url: "https://codeload.github.com/greg7mdp/sparsepp/tar.gz/refs/tags/v0.95"
+  strip: 1
+  sha256: "cde419e440ec6aecc2fe2c4612d702ce243de16c3c616485d2f719e96315150d"
+dependencies: []
+
 options:
   cxx_standard:
-    type: enum
+    type: "enum"
     default: "17"
     values: ["11", "14", "17", "20", "23"]
-    description: Recommended C++ standard for consuming headers
+    description: "Recommended C++ standard for consuming headers"
 
 features:
   tests:
     default: true
     description: "Build and run upstream's tests/makefile test programs with its own flags (-O2 -std=c++11 -Wall -pedantic -Wextra -D_XOPEN_SOURCE=700, -DNDEBUG for the two non-default targets): spp_test (prints PASS), spp_alloc_test, spp_bitset_test (num_errors must stay 0), and register the three runs with CTest. perftest1 is a benchmark and is not run"
+    requires: ["suites/cmake"]
   no-tests:
     default: false
-    description: Opt out of the upstream test programs
+    description: "Opt out of the upstream test programs"
     conflicts: ["tests"]
   pkgconfig:
     default: true
     description: "Write lib/pkgconfig/sparsepp.pc for the installed tree (upstream ships none)"
   no-pkgconfig:
     default: false
-    description: Opt out of the pkg-config file
+    description: "Opt out of the pkg-config file"
     conflicts: ["pkgconfig"]
   sanity:
     default: true
     description: "Compile, link and run a consumer against the INSTALLED headers (sparse_hash_map, sparse_hash_set)"
   no-sanity:
     default: false
-    description: Opt out of the installed-tree consumer check
+    description: "Opt out of the installed-tree consumer check"
     conflicts: ["sanity"]
   docs:
     default: true
     description: "Install README.md, CHANGELOG.md, bench.md and the upstream docs/ folder into share/doc/sparsepp"
   no-docs:
     default: false
-    description: Opt out of the documentation install
+    description: "Opt out of the documentation install"
     conflicts: ["docs"]
   license:
     default: true
     description: "Install LICENSE into share/doc/sparsepp"
   no-license:
     default: false
-    description: Opt out of the license install
+    description: "Opt out of the license install"
     conflicts: ["license"]

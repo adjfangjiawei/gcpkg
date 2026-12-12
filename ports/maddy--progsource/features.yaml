@@ -1,19 +1,29 @@
 schema: 1
 port: maddy--progsource
-
+version: "1.6.0"
+license: "MIT"
+homepage: "https://github.com/progsource/maddy"
+description: "Header-only C++ Markdown parser"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/progsource/maddy/tar.gz/refs/tags/{version}"
-# Header-only C++ Markdown parser; whole maddy/ tree installed.
+source:
+  url: "https://codeload.github.com/progsource/maddy/tar.gz/refs/tags/1.6.0"
+  sha256: "811b19efbc2fbf1957486ed78aabaf5d164d15f84464f7b4a7033b44591845c5"
+  strip: 1
+dependencies: []
+
 options:
   cxx_standard:
-    type: enum
+    type: "enum"
     default: "17"
     values: ["11", "14", "17", "20", "23"]
-    description: Recommended C++ standard for consuming headers
+    description: "Recommended C++ standard for consuming headers"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   header-only:
     default: true
-    description: Install headers and compile a probe translation unit
+    description: "Install headers and compile a probe translation unit"

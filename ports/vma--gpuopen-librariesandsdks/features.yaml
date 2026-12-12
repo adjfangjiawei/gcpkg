@@ -1,15 +1,25 @@
 schema: 1
 port: vma--gpuopen-librariesandsdks
+version: "3.5.0"
+license: "MIT"
+homepage: "https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator"
+description: "Easy to integrate Vulkan memory allocation library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator/tar.gz/refs/tags/v{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator/tar.gz/refs/tags/v3.5.0"
+dependencies: []
 
 options:
   vma_static_vulkan_functions:
-    type: bool
+    type: "bool"
     default: false
     defines_cpp: ["VMA_STATIC_VULKAN_FUNCTIONS=1"]
     description: "Link Vulkan functions statically in consumers"
   vma_dynamic_vulkan_functions:
-    type: bool
+    type: "bool"
     default: true
     defines_cpp: ["VMA_DYNAMIC_VULKAN_FUNCTIONS=1"]
     description: "Fetch Vulkan functions dynamically via vkGetInstanceProcAddr/vkGetDeviceProcAddr"
@@ -17,4 +27,4 @@ options:
 features:
   header-only:
     default: true
-    description: Header-only Vulkan memory allocator
+    description: "Header-only Vulkan memory allocator"

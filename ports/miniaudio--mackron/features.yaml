@@ -1,25 +1,35 @@
 schema: 1
 port: miniaudio--mackron
+version: "0.11.26"
+license: "MIT-0 OR Unlicense"
+homepage: "https://miniaud.io"
+description: "Single-file audio playback, capture, decoding, and DSP library in C"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/mackron/miniaudio/tar.gz/refs/tags/{version}"
+source:
+  url: "https://codeload.github.com/mackron/miniaudio/tar.gz/refs/tags/0.11.26"
+  strip: 1
+dependencies: []
 
 options:
   no_decoding:
-    type: bool
+    type: "bool"
     default: false
     defines_cpp: ["MA_NO_DECODING"]
     description: "Exclude built-in audio decoders (WAV/MP3/FLAC) in consumers"
   no_encoding:
-    type: bool
+    type: "bool"
     default: false
     defines_cpp: ["MA_NO_ENCODING"]
     description: "Exclude built-in audio encoders in consumers"
   no_device_io:
-    type: bool
+    type: "bool"
     default: false
     defines_cpp: ["MA_NO_DEVICE_IO"]
     description: "Exclude OS audio device I/O backends (DSP/decoding only)"
   no_engine:
-    type: bool
+    type: "bool"
     default: false
     defines_cpp: ["MA_NO_ENGINE"]
     description: "Exclude high-level ma_engine API"
@@ -27,4 +37,4 @@ options:
 features:
   header-only:
     default: true
-    description: Single-header C audio library
+    description: "Single-header C audio library"

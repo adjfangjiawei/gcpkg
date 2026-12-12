@@ -1,10 +1,19 @@
 schema: 1
 port: micro-ecc--kmackay
-
+version: "2.1"
+license: "BSD-2-Clause"
+homepage: "https://github.com/kmackay/micro-ecc"
+description: "Small and fast ECDH and ECDSA implementation for 8-bit, 32-bit, and 64-bit processors"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/kmackay/micro-ecc/tar.gz/refs/tags/v{version}"
-options: {}
+source:
+  url: "https://codeload.github.com/kmackay/micro-ecc/tar.gz/refs/tags/v2.1"
+  strip: 1
+dependencies: []
+
 features:
   default:
     default: true
-    description: Install public headers
+    description: "Install public headers"
     args: []

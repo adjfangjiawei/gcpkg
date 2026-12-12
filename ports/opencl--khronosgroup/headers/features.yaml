@@ -1,19 +1,29 @@
 schema: 1
 port: opencl--khronosgroup/headers
-
+version: "2026.05.29"
+license: "Apache-2.0"
+homepage: "https://github.com/KhronosGroup/OpenCL-Headers"
+description: "Khronos OpenCL API headers; header-only C probe"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/KhronosGroup/OpenCL-Headers/tar.gz/refs/tags/v{version}"
-# Khronos OpenCL API headers; C probe, no compiled runtime dependency.
+source:
+  strip: 1
+  url: "https://codeload.github.com/KhronosGroup/OpenCL-Headers/tar.gz/refs/tags/v2026.05.29"
+  sha256: "d9e6c48357de5002da11ce45de600e0c3ffe6ab4f628a3b9fe2b38603161658a"
+dependencies: []
+
 options:
   cxx_standard:
-    type: enum
+    type: "enum"
     default: "17"
     values: ["11", "14", "17", "20", "23"]
-    description: Recommended C++ standard for consuming headers
+    description: "Recommended C++ standard for consuming headers"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   header-only:
     default: true
-    description: Install headers and compile a probe translation unit
+    description: "Install headers and compile a probe translation unit"

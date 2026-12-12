@@ -2,14 +2,6 @@
 local external = require("gcpkg.build.external")
 
 return external.declare {
-    name = "msvc--microsoft",
-    version = "14.42",
-    license = "Proprietary",
-    homepage = "https://visualstudio.microsoft.com/visual-cpp-build-tools/",
-    description = "Microsoft Visual C++ (MSVC) Build Tools & CRT (native Windows or xwin sysroot)",
-    abi_surface = "tool",
-
-    dependencies = {},
     sdk = {
         env = "GCPKG_MSVC_HOME",
         alt_env = { "VCToolsInstallDir", "MSVC_ROOT" },

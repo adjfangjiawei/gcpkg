@@ -1,19 +1,29 @@
 schema: 1
 port: bitsery--fraillt
-
+version: "5.2.5"
+license: "MIT"
+homepage: "https://github.com/fraillt/bitsery"
+description: "Header-only C++ binary serialization library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/fraillt/bitsery/tar.gz/refs/tags/v{version}"
-# Header-only binary serialization; whole bitsery/ tree installed.
+source:
+  sha256: "22a6d92ac030e999b53d57a0c9afe28723766595c6d00c91ab9c5637d4ed0eec"
+  url: "https://codeload.github.com/fraillt/bitsery/tar.gz/refs/tags/v5.2.5"
+  strip: 1
+dependencies: []
+
 options:
   cxx_standard:
-    type: enum
+    type: "enum"
     default: "17"
     values: ["11", "14", "17", "20", "23"]
-    description: Recommended C++ standard for consuming headers
+    description: "Recommended C++ standard for consuming headers"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   header-only:
     default: true
-    description: Install headers and compile a probe translation unit
+    description: "Install headers and compile a probe translation unit"

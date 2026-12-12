@@ -1,19 +1,29 @@
 schema: 1
 port: termcolor--ikalnytskyi
-
+version: "2.1.0"
+license: "MIT"
+homepage: "https://github.com/ikalnytskyi/termcolor"
+description: "Header-only terminal color and text style formatting"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/ikalnytskyi/termcolor/tar.gz/refs/tags/v{version}"
-# Header-only terminal colors; cstdint prelude fixes upstream uint8_t.
+source:
+  url: "https://codeload.github.com/ikalnytskyi/termcolor/tar.gz/refs/tags/v2.1.0"
+  strip: 1
+  sha256: "435994c32557674469404cb1527c283fdcf45746f7df75fd2996bb200d6a759f"
+dependencies: []
+
 options:
   cxx_standard:
-    type: enum
+    type: "enum"
     default: "17"
     values: ["11", "14", "17", "20", "23"]
-    description: Recommended C++ standard for consuming headers
+    description: "Recommended C++ standard for consuming headers"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   header-only:
     default: true
-    description: Install headers and compile a probe translation unit
+    description: "Install headers and compile a probe translation unit"

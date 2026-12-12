@@ -1,10 +1,19 @@
 schema: 1
 port: nanoflann--jlblancoc
-
+version: "1.10.0"
+license: "BSD-3-Clause"
+homepage: "https://github.com/jlblancoc/nanoflann"
+description: "Header-only C++11 library for building KD-Trees for nearest-neighbor search"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/jlblancoc/nanoflann/tar.gz/refs/tags/v{version}"
-options: {}
+source:
+  strip: 1
+  url: "https://codeload.github.com/jlblancoc/nanoflann/tar.gz/refs/tags/v1.10.0"
+dependencies: []
+
 features:
   default:
     default: true
-    description: Install public headers
+    description: "Install public headers"
     args: []

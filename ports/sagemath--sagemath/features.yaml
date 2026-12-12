@@ -1,9 +1,75 @@
 schema: 1
 port: sagemath--sagemath
+version: "10.10"
+license: "GPL-3.0-or-later"
+homepage: "https://www.sagemath.org"
+description: "SageMath open-source mathematics C/C++ CAS core ecosystem umbrella"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+dependencies: []
 
-options: {}
 features:
+  gmp-gmplib:
+    default: true
+    description: "Include gmp--gmplib"
+    requires: ["gmp--gmplib"]
+  mpfr-gnu:
+    default: true
+    description: "Include mpfr--gnu"
+    requires: ["mpfr--gnu"]
+  mpc-gnu:
+    default: true
+    description: "Include mpc--gnu"
+    requires: ["mpc--gnu"]
+  ntl-libntl:
+    default: true
+    description: "Include ntl--libntl"
+    requires: ["ntl--libntl"]
+  flint-flintlib:
+    default: true
+    description: "Include flint--flintlib"
+    requires: ["flint--flintlib"]
+  givaro-linbox-team:
+    default: true
+    description: "Include givaro--linbox-team"
+    requires: ["givaro--linbox-team"]
+  fflas-ffpack-linbox-team:
+    default: true
+    description: "Include fflas-ffpack--linbox-team"
+    requires: ["fflas-ffpack--linbox-team"]
+  linbox-linbox-team:
+    default: true
+    description: "Include linbox--linbox-team"
+    requires: ["linbox--linbox-team"]
+  eclib-johncremona:
+    default: true
+    description: "Include eclib--johncremona"
+    requires: ["eclib--johncremona"]
+  ecl-embeddable-common-lisp:
+    default: true
+    description: "Include ecl--embeddable-common-lisp"
+    requires: ["ecl--embeddable-common-lisp"]
+  bdwgc-ivmai:
+    default: true
+    description: "Include bdwgc--ivmai"
+    requires: ["bdwgc--ivmai"]
+  brial-brial:
+    default: true
+    description: "Include brial--brial"
+    requires: ["brial--brial"]
+  singular-singular:
+    default: true
+    description: "Include singular--singular"
+    requires: ["singular--singular"]
+  libhomfly-miguelmarco:
+    default: true
+    description: "Include libhomfly--miguelmarco"
+    requires: ["libhomfly--miguelmarco"]
+  giac-geogebra:
+    default: true
+    description: "Include giac--geogebra"
+    requires: ["giac--geogebra"]
   default:
     default: true
-    description: Install default umbrella components
+    description: "Install default umbrella components"
     args: []

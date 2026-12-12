@@ -2,14 +2,6 @@
 local external = require("gcpkg.build.external")
 
 return external.declare {
-    name = "speedmanager--telekom",
-    version = "1.0",
-    license = "Proprietary",
-    homepage = "https://www.telekom.de",
-    description = "SpeedManager network bandwidth monitor and connection manager application",
-    abi_surface = "tool",
-
-    dependencies = {},
     sdk = {
         env = "GCPKG_SPEEDMANAGER_HOME",
         alt_env = {},

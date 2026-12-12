@@ -1,17 +1,24 @@
 schema: 1
 port: unreal-engine--epicgames
+version: "5.5"
+license: "Proprietary"
+homepage: "https://www.unrealengine.com"
+description: "Epic Games Unreal Engine 5 SDK & UnrealBuildTool (future mega-ecosystem governance item)"
+abi_surface: tool
+dependencies: []
 
 options:
   sdk_home:
-    type: string
+    type: "string"
     default: ""
     description: "Override local installation root (overrides GCPKG_UE_HOME)"
+
 features:
   static:
     default: true
-    description: External SDK/application static linkage marker
+    description: "External SDK/application static linkage marker"
     conflicts: ["shared"]
   shared:
     default: false
-    description: External SDK/application shared linkage marker
+    description: "External SDK/application shared linkage marker"
     conflicts: ["static"]

@@ -1,17 +1,24 @@
 schema: 1
 port: winsdk--microsoft
+version: "10.0.26100"
+license: "Proprietary"
+homepage: "https://developer.microsoft.com/en-us/windows/downloads/windows-sdk/"
+description: "Microsoft Windows SDK headers, libraries, and tools (native Windows or xwin sysroot)"
+abi_surface: tool
+dependencies: []
 
 options:
   sdk_home:
-    type: string
+    type: "string"
     default: ""
     description: "Override local installation root (overrides GCPKG_WINSDK_HOME)"
+
 features:
   static:
     default: true
-    description: External SDK/application static linkage marker
+    description: "External SDK/application static linkage marker"
     conflicts: ["shared"]
   shared:
     default: false
-    description: External SDK/application shared linkage marker
+    description: "External SDK/application shared linkage marker"
     conflicts: ["static"]

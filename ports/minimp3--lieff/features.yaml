@@ -1,10 +1,19 @@
 schema: 1
 port: minimp3--lieff
-
+version: "master"
+license: "CC0-1.0"
+homepage: "https://github.com/lieff/minimp3"
+description: "Minimalistic, fast, single-header MP3 decoder in C"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/lieff/minimp3/tar.gz/refs/tags/{version}"
-options: {}
+source:
+  url: "https://codeload.github.com/lieff/minimp3/tar.gz/refs/heads/master"
+  strip: 1
+dependencies: []
+
 features:
   default:
     default: true
-    description: Install public headers
+    description: "Install public headers"
     args: []

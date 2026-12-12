@@ -1,10 +1,19 @@
 schema: 1
 port: dr-libs--mackron/mp3
-
+version: "master"
+license: "MIT-0 OR Unlicense"
+homepage: "https://github.com/mackron/dr_libs"
+description: "Single-file MP3 audio decoder (atomic component of dr-libs)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/mackron/dr_libs/tar.gz/refs/tags/{version}"
-options: {}
+source:
+  strip: 1
+  url: "https://codeload.github.com/mackron/dr_libs/tar.gz/refs/heads/master"
+dependencies: []
+
 features:
   default:
     default: true
-    description: Install dr-mp3 atomic component header
+    description: "Install dr-mp3 atomic component header"
     args: []

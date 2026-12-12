@@ -1,7 +1,13 @@
 schema: 1
 port: sokol--floooh
+version: "master"
+license: "Zlib"
+homepage: "https://github.com/floooh/sokol"
+description: "Umbrella bundle for sokol single-header C libraries"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+dependencies: []
 
-options: {}
 features:
   gfx:
     default: true

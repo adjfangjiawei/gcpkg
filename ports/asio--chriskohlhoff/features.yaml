@@ -1,29 +1,39 @@
 schema: 1
 port: asio--chriskohlhoff
-
+version: "asio-1-34-2"
+license: "BSL-1.0"
+homepage: "https://github.com/chriskohlhoff/asio"
+description: "Standalone Asio asynchronous I/O C++ library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/chriskohlhoff/asio/tar.gz/refs/tags/asio-{version_dash}"
-# Standalone Asio; no Boost required, probe uses -pthread.
+source:
+  strip: 1
+  url: "https://codeload.github.com/chriskohlhoff/asio/tar.gz/refs/tags/asio-1-34-2"
+  sha256: "f3bac015305fbb700545bd2959fbc52d75a1ec2e05f9c7f695801273ceb78cf5"
+dependencies: []
+
 options:
   standalone:
-    type: bool
+    type: "bool"
     default: true
     defines_cpp: ["ASIO_STANDALONE=1"]
-    description: Export ASIO_STANDALONE=1 to consumers (no Boost dependency)
+    description: "Export ASIO_STANDALONE=1 to consumers (no Boost dependency)"
   no_deprecated:
-    type: bool
+    type: "bool"
     default: false
     defines_cpp: ["ASIO_NO_DEPRECATED=1"]
-    description: Disable deprecated Asio interfaces in consumers
+    description: "Disable deprecated Asio interfaces in consumers"
   separate_compilation:
-    type: bool
+    type: "bool"
     default: false
     defines_cpp: ["ASIO_SEPARATE_COMPILATION=1"]
-    description: Enable Asio separate compilation mode
+    description: "Enable Asio separate compilation mode"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   header-only:
     default: true
-    description: Install headers and compile a probe translation unit
+    description: "Install headers and compile a probe translation unit"

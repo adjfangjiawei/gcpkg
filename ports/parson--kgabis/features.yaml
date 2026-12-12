@@ -1,10 +1,19 @@
 schema: 1
 port: parson--kgabis
-
+version: "master"
+license: "MIT"
+homepage: "https://github.com/kgabis/parson"
+description: "Lightweight JSON library written in C"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/kgabis/parson/tar.gz/refs/tags/{version}"
-options: {}
+source:
+  url: "https://codeload.github.com/kgabis/parson/tar.gz/refs/heads/master"
+  strip: 1
+dependencies: []
+
 features:
   default:
     default: true
-    description: Install public headers
+    description: "Install public headers"
     args: []

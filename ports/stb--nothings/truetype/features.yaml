@@ -1,10 +1,19 @@
 schema: 1
 port: stb--nothings/truetype
-
+version: "4e9b368"
+license: "MIT OR Unlicense"
+homepage: "https://github.com/nothings/stb"
+description: "Single-header TrueType/OpenType font rasterizer"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/nothings/stb/tar.gz/{version}"
-options: {}
+source:
+  strip: 1
+  url: "https://codeload.github.com/nothings/stb/tar.gz/4e9b368bfc071e97206ea5c6adba68dd0cbf8897"
+dependencies: []
+
 features:
   default:
     default: true
-    description: Install stb-truetype atomic component header
+    description: "Install stb-truetype atomic component header"
     args: []

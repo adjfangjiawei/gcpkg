@@ -5,14 +5,6 @@
 local external = require("gcpkg.build.external")
 
 return external.declare {
-    name = "nv-codec-sdk--nvidia",
-    version = "12.2",
-    description = "NVIDIA Video Codec SDK (NVENC/NVDEC headers + driver stubs)",
-    license = "Proprietary",
-    homepage = "https://developer.nvidia.com/video-codec-sdk",
-    dependencies = {
-        "nvidia",
-      },
     sdk = {
         env = "GCPKG_NV_CODEC_SDK_HOME",
         default = "/opt/nvidia/video-codec-sdk",

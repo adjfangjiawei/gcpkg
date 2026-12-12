@@ -1,53 +1,62 @@
 schema: 1
 port: opencl--khronosgroup
-
+version: "2026.05.29"
+license: "Apache-2.0"
+homepage: "https://github.com/KhronosGroup/OpenCL-ICD-Loader"
+description: "Khronos OpenCL ICD loader linked against source-built OpenCL headers"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/KhronosGroup/OpenCL-ICD-Loader/tar.gz/refs/tags/v{version}"
-# Khronos OpenCL ICD loader linked against source-built OpenCL headers
-# License files are installed under share/doc/opencl.
+source:
+  url: "https://codeload.github.com/KhronosGroup/OpenCL-ICD-Loader/tar.gz/refs/tags/v2026.05.29"
+  strip: 1
+  sha256: "48fd0c5181db7cd046f4f731d5955694892e10998d49d09ee0d997e7e04fd939"
+dependencies: ["opencl--khronosgroup/headers", "suites/cmake"]
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   enable_opencl_layerinfo:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_OPENCL_LAYERINFO
+    define: "ENABLE_OPENCL_LAYERINFO"
     description: "Enable building cllayerinfo tool"
   enable_opencl_layers:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_OPENCL_LAYERS
+    define: "ENABLE_OPENCL_LAYERS"
     description: "Enable OpenCL Layers"
   enable_opencl_loader_managed_dispatch:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_OPENCL_LOADER_MANAGED_DISPATCH
+    define: "ENABLE_OPENCL_LOADER_MANAGED_DISPATCH"
     description: "Enable OpenCL Loader managed dispatch"
   opencl_icd_loader_build_shared_libs:
-    type: bool
+    type: "bool"
     default: false
-    define: OPENCL_ICD_LOADER_BUILD_SHARED_LIBS
+    define: "OPENCL_ICD_LOADER_BUILD_SHARED_LIBS"
     description: "Build OpenCL ICD Loader as shared library"
   opencl_icd_loader_build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: OPENCL_ICD_LOADER_BUILD_TESTING
+    define: "OPENCL_ICD_LOADER_BUILD_TESTING"
     description: "Enable support for OpenCL ICD Loader testing."
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

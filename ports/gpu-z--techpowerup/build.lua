@@ -2,14 +2,6 @@
 local external = require("gcpkg.build.external")
 
 return external.declare {
-    name = "gpu-z--techpowerup",
-    version = "2.64",
-    license = "Proprietary",
-    homepage = "https://www.techpowerup.com/gpuz/",
-    description = "TechPowerUp GPU-Z graphics card & GPU telemetry utility",
-    abi_surface = "tool",
-
-    dependencies = {},
     sdk = {
         env = "GCPKG_GPUZ_HOME",
         alt_env = {},

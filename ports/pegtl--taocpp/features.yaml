@@ -1,30 +1,41 @@
 schema: 1
 port: pegtl--taocpp
-
+version: "4.0.2"
+license: "BSL-1.0"
+homepage: "https://github.com/taocpp/PEGTL"
+description: "Parsing Expression Grammar Template Library (C++17 header-only)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/taocpp/PEGTL/tar.gz/refs/tags/{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/taocpp/PEGTL/tar.gz/refs/tags/4.0.2"
+dependencies: []
+
 options:
   pegtl_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: PEGTL_BUILD_TESTS
+    define: "PEGTL_BUILD_TESTS"
     description: "Build PEGTL unit tests"
   pegtl_build_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: PEGTL_BUILD_EXAMPLES
+    define: "PEGTL_BUILD_EXAMPLES"
     description: "Build PEGTL examples"
+
 features:
   no-tests:
     default: false
-    description: Disable upstream test suite
+    description: "Disable upstream test suite"
     args: ["-DPEGTL_BUILD_TESTS=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

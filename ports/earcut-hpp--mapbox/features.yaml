@@ -1,10 +1,19 @@
 schema: 1
 port: earcut-hpp--mapbox
-
+version: "3.2.4"
+license: "ISC"
+homepage: "https://github.com/mapbox/earcut.hpp"
+description: "Fast header-only C++ polygon triangulation library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/mapbox/earcut.hpp/tar.gz/refs/tags/v{version}"
-options: {}
+source:
+  url: "https://codeload.github.com/mapbox/earcut.hpp/tar.gz/refs/tags/v3.2.4"
+  strip: 1
+dependencies: []
+
 features:
   default:
     default: true
-    description: Install public headers
+    description: "Install public headers"
     args: []

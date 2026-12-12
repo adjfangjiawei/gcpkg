@@ -1,19 +1,29 @@
 schema: 1
 port: args--taywee
-
+version: "6.6.1"
+license: "MIT"
+homepage: "https://github.com/Taywee/args"
+description: "Header-only C++ command-line argument parser"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/Taywee/args/tar.gz/refs/tags/{version}"
-# Header-only C++ command-line argument parser.
+source:
+  url: "https://codeload.github.com/Taywee/args/tar.gz/refs/tags/6.6.1"
+  strip: 1
+  sha256: "61cdbb13f55493e6ffe07018c86b17f9ff68a5c1059eb15f4f079e04429915ff"
+dependencies: []
+
 options:
   cxx_standard:
-    type: enum
+    type: "enum"
     default: "17"
     values: ["11", "14", "17", "20", "23"]
-    description: Recommended C++ standard for consuming headers
+    description: "Recommended C++ standard for consuming headers"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   header-only:
     default: true
-    description: Install headers and compile a probe translation unit
+    description: "Install headers and compile a probe translation unit"
