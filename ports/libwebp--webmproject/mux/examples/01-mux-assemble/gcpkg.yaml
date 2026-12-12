@@ -1,0 +1,3 @@
+project: libwebp-mux-demo
+dependencies:
+  - libwebp--webmproject/mux

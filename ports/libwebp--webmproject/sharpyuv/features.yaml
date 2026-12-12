@@ -1,15 +1,62 @@
 schema: 1
 port: libwebp--webmproject/sharpyuv
 url_template: "https://codeload.github.com/webmproject/libwebp/tar.gz/refs/tags/v{version}"
+
 options:
-  webp_build_cwebp: { type: bool, default: false, define: WEBP_BUILD_CWEBP, description: "Build cwebp CLI" }
-  webp_build_dwebp: { type: bool, default: false, define: WEBP_BUILD_DWEBP, description: "Build dwebp CLI" }
-  webp_build_gif2webp: { type: bool, default: false, define: WEBP_BUILD_GIF2WEBP, description: "Build gif2webp CLI" }
-  webp_build_img2webp: { type: bool, default: false, define: WEBP_BUILD_IMG2WEBP, description: "Build img2webp CLI" }
-  webp_build_vwebp: { type: bool, default: false, define: WEBP_BUILD_VWEBP, description: "Build vwebp viewer" }
-  webp_build_webpinfo: { type: bool, default: false, define: WEBP_BUILD_WEBPINFO, description: "Build webpinfo CLI" }
-  webp_build_webpmux: { type: bool, default: false, define: WEBP_BUILD_WEBPMUX, description: "Build webpmux CLI" }
-  webp_build_extras: { type: bool, default: false, define: WEBP_BUILD_EXTRAS, description: "Build extras" }
+  enable_simd:
+    type: bool
+    default: true
+    define: WEBP_ENABLE_SIMD
+    description: "Enable runtime-dispatched SIMD optimizations (SSE2/NEON)"
+
 features:
-  static: { default: true, description: Build static libsharpyuv.a, args: ["-DBUILD_SHARED_LIBS=OFF"], conflicts: ["shared"] }
-  shared: { default: false, description: Build shared libsharpyuv.so, args: ["-DBUILD_SHARED_LIBS=ON"], conflicts: ["static"] }
+  static:
+    default: true
+    description: "Build static libsharpyuv.a"
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: "Build shared libsharpyuv.so with upstream SOVERSION and $ORIGIN RPATH"
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]
+  cmake:
+    default: true
+    description: "Build via CMake + Ninja (default)"
+    args: []
+    conflicts: ["cc", "system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  cc:
+    default: false
+    description: "Build directly via gcpkg.build.cc (Clang + LLD, zero CMake configure)"
+    args: []
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via auto-detected OS install channel port (scope=system)"
+    args: []
+    conflicts: ["cmake", "cc", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install Debian/Ubuntu libwebp-dev via channels/apt (scope=system)"
+    args: []
+    conflicts: ["cmake", "cc", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install Fedora/RHEL libwebp-devel via channels/dnf (scope=system)"
+    args: []
+    conflicts: ["cmake", "cc", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install Homebrew webp via channels/brew (scope=system)"
+    args: []
+    conflicts: ["cmake", "cc", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install Arch/MSYS2 libwebp via channels/pacman (scope=system)"
+    args: []
+    conflicts: ["cmake", "cc", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Import libwebp from VCPKG_ROOT via channels/vcpkg (scope=system)"
+    args: []
+    conflicts: ["cmake", "cc", "system", "apt", "dnf", "brew", "pacman"]

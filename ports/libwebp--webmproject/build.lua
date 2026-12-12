@@ -1,8 +1,5 @@
--- libwebp 1.5.0 -- umbrella composing atomic libwebp-suite components.
-local recipe = require("gcpkg.recipe")
-return recipe.meta {
-    name = "libwebp--webmproject", version = "1.5.0", license = "BSD-3-Clause",
-    homepage = "https://developers.google.com/speed/webp",
-    description = "Modular libwebp umbrella composing atomic sharpyuv, webp, webpdemux, and webpmux",
-    dependencies = { "libwebp--webmproject/sharpyuv", "libwebp--webmproject/core", "libwebp--webmproject/demux", "libwebp--webmproject/mux" },
-}
+-- libwebp--webmproject -- zero-rebuild umbrella composing atomic sharpyuv, core, demux, and mux.
+-- Supported upstream range: libwebp 1.3.0 .. 1.99.99 (default 1.5.0).
+local util = require("gcpkg.util")
+local webp = gcpkg.sys.loadchunk(util.join(GCPKG_PORT_DIR, "_common.lua"))
+return webp.umbrella_port()

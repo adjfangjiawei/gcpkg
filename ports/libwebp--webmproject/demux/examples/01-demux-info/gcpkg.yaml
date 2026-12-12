@@ -1,0 +1,3 @@
+project: libwebp-demux-demo
+dependencies:
+  - libwebp--webmproject/demux

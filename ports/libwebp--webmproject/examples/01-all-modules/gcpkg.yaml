@@ -1,0 +1,3 @@
+project: libwebp-all-modules-demo
+dependencies:
+  - libwebp--webmproject

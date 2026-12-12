@@ -5,8 +5,8 @@ features:
   x509:
     default: true
     description: "Include atomic mbedtls--mbed-tls/x509 component"
-    deps: ["mbedtls--mbed-tls/x509"]
+    requires: ["mbedtls--mbed-tls/x509"]
   tls:
     default: true
     description: "Include atomic mbedtls--mbed-tls/tls component"
-    deps: ["mbedtls--mbed-tls/tls"]
+    requires: ["mbedtls--mbed-tls/tls"]

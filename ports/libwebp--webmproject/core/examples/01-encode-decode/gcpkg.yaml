@@ -1,0 +1,3 @@
+project: libwebp-core-demo
+dependencies:
+  - libwebp--webmproject/core

@@ -469,9 +469,13 @@ local function makeEnv(path, f, files, env)
     out[#out + 1] = "export LIBRARY_PATH=" .. shquote(colon(f.libdirs)) .. "${LIBRARY_PATH:+:$LIBRARY_PATH}"
     out[#out + 1] = "export LD_LIBRARY_PATH=" .. shquote(colon(f.libdirs)) .. "${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
     out[#out + 1] = "export PKG_CONFIG_PATH=" .. shquote(colon(f.pkgconfig_dirs)) .. "${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+    out[#out + 1] = "export PKG_CONFIG_ALLOW_SYSTEM_CFLAGS=1"
+    out[#out + 1] = "export PKG_CONFIG_ALLOW_SYSTEM_LIBS=1"
     out[#out + 1] = "export ACLOCAL_PATH=" .. shquote(colon(util.map(f.prefixes, function(p) return util.join(p, "share", "aclocal") end))) .. "${ACLOCAL_PATH:+:$ACLOCAL_PATH}"
     out[#out + 1] = "export CMAKE_PREFIX_PATH=" .. shquote(semicolon(f.prefixes)) .. "${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}"
-    out[#out + 1] = "export CMAKE_FIND_ROOT_PATH=" .. shquote(semicolon(f.prefixes)) .. "${CMAKE_FIND_ROOT_PATH:+;$CMAKE_FIND_ROOT_PATH}"
+    if toolchain.is_cross() then
+        out[#out + 1] = "export CMAKE_FIND_ROOT_PATH=" .. shquote(semicolon(f.prefixes)) .. "${CMAKE_FIND_ROOT_PATH:+;$CMAKE_FIND_ROOT_PATH}"
+    end
     out[#out + 1] = "export CMAKE_INSTALL_PREFIX=" .. shquote(files.install_prefix)
     out[#out + 1] = "export CMAKE_EXPORT_COMPILE_COMMANDS=ON"
     if env.CMAKE_POLICY_VERSION_MINIMUM then
@@ -619,6 +623,8 @@ local function environment(f, files, ordered)
     set("LIBRARY_PATH", appendVar("LIBRARY_PATH", colon(f.libdirs), ":"))
     set("LD_LIBRARY_PATH", appendVar("LD_LIBRARY_PATH", colon(f.libdirs), ":"))
     set("PKG_CONFIG_PATH", appendVar("PKG_CONFIG_PATH", colon(f.pkgconfig_dirs), ":"))
+    set("PKG_CONFIG_ALLOW_SYSTEM_CFLAGS", "1")
+    set("PKG_CONFIG_ALLOW_SYSTEM_LIBS", "1")
     set("ACLOCAL_PATH", appendVar("ACLOCAL_PATH", colon(util.map(f.prefixes, function(p) return util.join(p, "share", "aclocal") end)), ":"))
     set("CMAKE_PREFIX_PATH", appendVar("CMAKE_PREFIX_PATH", semicolon(f.prefixes), ";"))
     if toolchain.is_cross() then

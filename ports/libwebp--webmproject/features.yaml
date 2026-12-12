@@ -2,4 +2,11 @@ schema: 1
 port: libwebp--webmproject
 url_template: "https://codeload.github.com/webmproject/libwebp/tar.gz/refs/tags/v{version}"
 features:
-  full: { default: true, description: "Include all atomic components of libwebp-suite" }
+  demux:
+    default: true
+    description: "Include atomic libwebp--webmproject/demux"
+    requires: ["libwebp--webmproject/demux"]
+  mux:
+    default: true
+    description: "Include atomic libwebp--webmproject/mux"
+    requires: ["libwebp--webmproject/mux"]

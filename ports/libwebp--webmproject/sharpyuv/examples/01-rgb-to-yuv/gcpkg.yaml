@@ -1,0 +1,3 @@
+project: libwebp-sharpyuv-demo
+dependencies:
+  - libwebp--webmproject/sharpyuv
