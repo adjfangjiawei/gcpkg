@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(lodepng_util_01_chunk_inspect LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(lodepng_util CONFIG REQUIRED)
+add_executable(lodepng_util_01_chunk_inspect src/main.cpp)
+target_link_libraries(lodepng_util_01_chunk_inspect PRIVATE lodepng::util)

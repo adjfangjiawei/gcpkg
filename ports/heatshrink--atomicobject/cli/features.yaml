@@ -1,0 +1,20 @@
+schema: 1
+port: heatshrink--atomicobject/cli
+version: "0.4.1"
+version_range: "0.3.0..1.99.99"
+license: "ISC"
+homepage: "https://github.com/atomicobject/heatshrink"
+description: "heatshrink LZSS compression/decompression command-line tool"
+abi_surface: tool
+compat_ring: 0
+url_template: "https://codeload.github.com/atomicobject/heatshrink/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/atomicobject/heatshrink/tar.gz/refs/tags/v0.4.1"
+  strip: 1
+  extract_paths: ["*/heatshrink.c", "*/LICENSE"]
+dependencies: ["heatshrink--atomicobject/lib"]
+
+features:
+  cc:
+    default: true
+    description: "Build heatshrink CLI directly via gcpkg.build.cc linking heatshrink--atomicobject/lib"

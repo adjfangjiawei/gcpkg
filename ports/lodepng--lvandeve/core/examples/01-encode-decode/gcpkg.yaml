@@ -1,0 +1,4 @@
+name: lodepng-core-01-encode-decode
+version: 0.1.0
+dependencies:
+  - lodepng--lvandeve/core

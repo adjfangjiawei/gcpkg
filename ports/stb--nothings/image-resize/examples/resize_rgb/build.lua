@@ -6,6 +6,7 @@
 --   gcpkg build --system makefile
 --   gcpkg build --cmd "sh build.sh"
 local cc = require("gcpkg.build.cc")
+local util = require("gcpkg.util")
 
 return {
     name = "stb-image-resize-resize_rgb",
@@ -13,12 +14,12 @@ return {
     build = function(ctx)
         local bin = cc.executable {
             cxx = false,
-            sources = { "main.c" },
+            sources = { "src/main.c" },
             output = ctx.build_dir .. "/stb_image_resize_resize_rgb",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
-            libs = ctx.libs,
+            libs = util.concat(ctx.libs or {}, { "m" }),
             link_flags = ctx.link_flags,
             defines = ctx.defines,
             flags = { "-std=c11", "-O2" },

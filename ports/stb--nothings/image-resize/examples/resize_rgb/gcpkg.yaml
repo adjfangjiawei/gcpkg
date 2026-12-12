@@ -2,4 +2,3 @@ name: stb-image-resize-resize_rgb
 version: 0.1.0
 dependencies:
   - stb--nothings/image-resize
-schema: 1

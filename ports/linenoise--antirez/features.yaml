@@ -4,26 +4,30 @@ version: "master"
 version_range: "master"
 license: "BSD-2-Clause"
 homepage: "https://github.com/antirez/linenoise"
-description: "Minimal zero-config BSD-licensed readline replacement in C"
-abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
+description: "Minimal zero-config BSD-licensed readline replacement compiled as liblinenoise (supports [cc], [cmake], [static], [shared])"
+abi_surface: c
 compat_ring: 0
-url_template: "https://codeload.github.com/antirez/linenoise/tar.gz/refs/tags/{version}"
+url_template: "https://codeload.github.com/antirez/linenoise/tar.gz/refs/heads/{version}"
 source:
-  strip: 1
   url: "https://codeload.github.com/antirez/linenoise/tar.gz/refs/heads/master"
+  strip: 1
 dependencies: []
-channels:
-  vcpkg: "linenoise-ng"
 
 features:
-  default:
+  static:
     default: true
-    description: "Install public headers"
-    args: []
-    conflicts: ["vcpkg"]
-  vcpkg:
+    description: "Build static liblinenoise.a"
+    conflicts: ["shared"]
+  shared:
     default: false
-    description: "Install via channels/vcpkg (linenoise-ng) (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["default"]
+    description: "Build shared liblinenoise.so with SOVERSION and $ORIGIN RPATH"
+    conflicts: ["static"]
+  cc:
+    default: true
+    description: "Build directly via gcpkg.build.cc (Clang + LLD, zero configure overhead)"
+    conflicts: ["cmake"]
+  cmake:
+    default: false
+    description: "Build via CMake + Ninja"
+    requires: ["suites/cmake"]
+    conflicts: ["cc"]

@@ -1,21 +1,22 @@
 schema: 1
 port: stb--nothings/image-resize
 version: "4e9b368"
-version_range: "4e9b368..9999.99.99"
+version_range: "4e9b368"
 license: "MIT OR Unlicense"
 homepage: "https://github.com/nothings/stb"
-description: "Single-header high-quality image resizer"
-abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
+description: "Single-header high-quality image resizer (stb_image_resize2.h & stb_image_resize.h)"
+abi_surface: header
 compat_ring: 0
 url_template: "https://codeload.github.com/nothings/stb/tar.gz/{version}"
 source:
   url: "https://codeload.github.com/nothings/stb/tar.gz/4e9b368bfc071e97206ea5c6adba68dd0cbf8897"
   strip: 1
+  extract_paths:
+    - "*/deprecated/stb_image_resize*.h"
+    - "*/LICENSE"
 dependencies: []
 
 features:
-  default:
+  header-only:
     default: true
-    description: "Install stb-image-resize atomic component header"
-    args: []
+    description: "Install stb_image_resize2.h into gcpkg store and compile C11 probe translation unit"

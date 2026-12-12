@@ -1,5 +1,7 @@
-project('stb_01_basic', 'cpp', default_options: ['cpp_std=c++17'])
+project('stb_01_basic', 'c', default_options: ['c_std=c11'])
 deps = [
-  dependency('stb', required: false),
+  dependency('stb'),
 ]
-executable('stb_01_basic', ['src/main.cpp'], dependencies: deps, install: true)
+cc = meson.get_compiler('c')
+deps += [cc.find_library('m', required: false)]
+executable('stb_01_basic', ['src/main.c'], dependencies: deps, install: true)

@@ -4,26 +4,42 @@ version: "master"
 version_range: "master"
 license: "CC0-1.0"
 homepage: "https://github.com/lieff/minimp3"
-description: "Minimalistic, fast, single-header MP3 decoder in C"
-abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
+description: "Minimalistic, fast, single-header MP3 decoder in C (minimp3.h & minimp3_ex.h)"
+abi_surface: header
 compat_ring: 0
-url_template: "https://codeload.github.com/lieff/minimp3/tar.gz/refs/tags/{version}"
+url_template: "https://codeload.github.com/lieff/minimp3/tar.gz/refs/heads/{version}"
 source:
   url: "https://codeload.github.com/lieff/minimp3/tar.gz/refs/heads/master"
   strip: 1
+  extract_paths: ["*/minimp3.h", "*/minimp3_ex.h", "*/LICENSE", "*/README.md"]
 dependencies: []
 channels:
   vcpkg: "minimp3"
 
+options:
+  only_mp3:
+    type: "bool"
+    default: false
+    defines_cpp: ["MINIMP3_ONLY_MP3"]
+    description: "Decode MPEG Layer III (MP3) only for smaller code size (MINIMP3_ONLY_MP3)"
+  float_output:
+    type: "bool"
+    default: false
+    defines_cpp: ["MINIMP3_FLOAT_OUTPUT"]
+    description: "Output 32-bit float PCM samples instead of int16_t (MINIMP3_FLOAT_OUTPUT)"
+  no_simd:
+    type: "bool"
+    default: false
+    defines_cpp: ["MINIMP3_NO_SIMD"]
+    description: "Disable architecture-specific SIMD paths (MINIMP3_NO_SIMD)"
+
 features:
-  default:
+  header-only:
     default: true
-    description: "Install public headers"
-    args: []
+    description: "Install minimp3.h and minimp3_ex.h into gcpkg store and compile C11 probe translation unit"
     conflicts: ["vcpkg"]
   vcpkg:
     default: false
-    description: "Install via channels/vcpkg (minimp3) (scope=system)"
+    description: "Import minimp3 via channels/vcpkg (scope=system)"
     requires: ["channels/vcpkg"]
-    conflicts: ["default"]
+    conflicts: ["header-only"]

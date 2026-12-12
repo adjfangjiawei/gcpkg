@@ -7,9 +7,9 @@ OUT := .gcpkg/build/stb_image_resize_resize_rgb
 
 all: $(OUT)
 
-$(OUT): main.c
+$(OUT): src/main.c
 	@mkdir -p .gcpkg/build
-	$(CC) -std=c11 -O2 $(CPPFLAGS) $(CFLAGS) main.c $(LDFLAGS) $(LDLIBS) -o $(OUT)
+	$(CC) -std=c11 -O2 $(CPPFLAGS) $(CFLAGS) src/main.c $(LDFLAGS) $(LDLIBS) -lm -o $(OUT)
 
 clean:
 	rm -f $(OUT)

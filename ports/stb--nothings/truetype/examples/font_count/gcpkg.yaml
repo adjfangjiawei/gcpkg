@@ -2,4 +2,3 @@ name: stb-truetype-font_count
 version: 0.1.0
 dependencies:
   - stb--nothings/truetype
-schema: 1

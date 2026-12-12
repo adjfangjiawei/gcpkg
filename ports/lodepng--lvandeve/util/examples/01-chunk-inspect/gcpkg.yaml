@@ -1,0 +1,4 @@
+name: lodepng-util-01-chunk-inspect
+version: 0.1.0
+dependencies:
+  - lodepng--lvandeve/util

@@ -1,0 +1,58 @@
+schema: 1
+port: heatshrink--atomicobject/lib
+version: "0.4.1"
+version_range: "0.3.0..1.99.99"
+license: "ISC"
+homepage: "https://github.com/atomicobject/heatshrink"
+description: "Embedded/real-time LZSS compression library compiled as libheatshrink (supports [cc], [cmake], [static], [shared])"
+abi_surface: c
+compat_ring: 0
+url_template: "https://codeload.github.com/atomicobject/heatshrink/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/atomicobject/heatshrink/tar.gz/refs/tags/v0.4.1"
+  strip: 1
+  extract_paths:
+    - "*/heatshrink_common.h"
+    - "*/heatshrink_config.h"
+    - "*/heatshrink_encoder.h"
+    - "*/heatshrink_decoder.h"
+    - "*/heatshrink_encoder.c"
+    - "*/heatshrink_decoder.c"
+    - "*/LICENSE"
+dependencies: []
+channels:
+  vcpkg: "heatshrink"
+
+options:
+  dynamic_alloc:
+    type: "bool"
+    default: true
+    description: "Enable dynamic heap allocation APIs (HEATSHRINK_DYNAMIC_ALLOC)"
+  use_index:
+    type: "bool"
+    default: true
+    description: "Enable encoder search index for faster compression (HEATSHRINK_USE_INDEX)"
+
+features:
+  static:
+    default: true
+    description: "Build static libheatshrink.a"
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: "Build shared libheatshrink.so with SOVERSION and $ORIGIN RPATH"
+    conflicts: ["static"]
+  cc:
+    default: true
+    description: "Build directly via gcpkg.build.cc (Clang + LLD, zero configure overhead)"
+    conflicts: ["cmake", "vcpkg"]
+  cmake:
+    default: false
+    description: "Build via CMake + Ninja"
+    requires: ["suites/cmake"]
+    conflicts: ["cc", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Import heatshrink via channels/vcpkg (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cc", "cmake"]

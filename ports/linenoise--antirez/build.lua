@@ -1,16 +1,221 @@
--- linenoise master -- header-only C/C++ library port.
+-- Pure build procedure for linenoise--antirez (compiled pure-C liblinenoise; all static metadata in features.yaml).
 local recipe = require("gcpkg.recipe")
+local optionsMod = require("gcpkg.options")
+local fs = require("gcpkg.fs")
+local util = require("gcpkg.util")
+local atomic = require("gcpkg.atomic")
+local cc = require("gcpkg.build.cc")
 
-return recipe.header {
-    header = {
-        headers = { { src = "linenoise.h" }, { src = "linenoise.c" } },
-        include = "linenoise.h",
+local VER_STR = "1.0.0"
+local SO_MAJOR = "1"
+
+local function opt_flags_for(bt)
+    local l = tostring(bt or "Release"):lower()
+    if l == "debug" then return { "-O0", "-g" }
+    elseif l == "relwithdebinfo" then return { "-O2", "-g" }
+    elseif l == "minsizerel" then return { "-Os" }
+    end
+    return { "-O2" }
+end
+
+local function install_license(ctx)
+    local lp = util.join(ctx.src, "LICENSE")
+    if fs.isfile(lp) then
+        local docDir = util.join(ctx.prefix, "share", "doc", "linenoise")
+        fs.mkdirs(docDir)
+        fs.write(util.join(docDir, "LICENSE"), fs.read(lp))
+    end
+end
+
+local function write_exports(ctx, isShared)
+    local libDir = util.join(ctx.prefix, "lib")
+    local cmakeDir = util.join(libDir, "cmake", "linenoise")
+    fs.mkdirs(cmakeDir)
+    local kind = isShared and "SHARED" or "STATIC"
+    local libFile = isShared and ("liblinenoise.so." .. VER_STR) or "liblinenoise.a"
+    if isShared and not fs.isfile(util.join(libDir, libFile)) then
+        libFile = "liblinenoise.so"
+    end
+    local sonameProp = isShared and string.format('\n    IMPORTED_SONAME "liblinenoise.so.%s"', SO_MAJOR) or ""
+
+    atomic.write_pkgconfig({
+        prefix = ctx.prefix,
+        name = "linenoise",
+        description = ctx.description or "Minimal readline replacement in C",
+        version = VER_STR,
+        libs = { "linenoise" },
+        cflags = "-I${includedir}",
+    })
+
+    fs.write(util.join(cmakeDir, "linenoiseTargets.cmake"), string.format([[
+get_filename_component(_IMPORT_PREFIX "${CMAKE_CURRENT_LIST_FILE}" PATH)
+get_filename_component(_IMPORT_PREFIX "${_IMPORT_PREFIX}" PATH)
+get_filename_component(_IMPORT_PREFIX "${_IMPORT_PREFIX}" PATH)
+get_filename_component(_IMPORT_PREFIX "${_IMPORT_PREFIX}" PATH)
+
+if(NOT TARGET linenoise::linenoise)
+  add_library(linenoise::linenoise %s IMPORTED)
+  set_target_properties(linenoise::linenoise PROPERTIES
+    IMPORTED_LOCATION "${_IMPORT_PREFIX}/lib/%s"%s
+    INTERFACE_INCLUDE_DIRECTORIES "${_IMPORT_PREFIX}/include"
+  )
+endif()
+]], kind, libFile, sonameProp))
+
+    fs.write(util.join(cmakeDir, "linenoiseConfig.cmake"), [[
+get_property(_gcpkg_loaded GLOBAL PROPERTY _GCPKG_LINENOISE_LOADED)
+if(NOT _gcpkg_loaded)
+  set_property(GLOBAL PROPERTY _GCPKG_LINENOISE_LOADED TRUE)
+  include("${CMAKE_CURRENT_LIST_DIR}/linenoiseTargets.cmake")
+endif()
+]])
+
+    fs.write(util.join(cmakeDir, "linenoiseConfigVersion.cmake"), string.format([[
+set(PACKAGE_VERSION "%s")
+if(PACKAGE_VERSION VERSION_LESS PACKAGE_FIND_VERSION)
+  set(PACKAGE_VERSION_COMPATIBLE FALSE)
+else()
+  set(PACKAGE_VERSION_COMPATIBLE TRUE)
+  if(PACKAGE_FIND_VERSION STREQUAL PACKAGE_VERSION)
+    set(PACKAGE_VERSION_EXACT TRUE)
+  endif()
+endif()
+]], VER_STR))
+end
+
+local function build_via_cc(ctx, isShared)
+    local opt = ctx.options or {}
+    local libDir = util.join(ctx.prefix, "lib")
+    local incDir = util.join(ctx.prefix, "include")
+    fs.mkdirs(libDir)
+    fs.mkdirs(incDir)
+
+    local ccBin = (ctx.compiler and ctx.compiler.cc) or (ctx.env and ctx.env.CC) or "clang"
+    local arBin = gcpkg.have("llvm-ar") and "llvm-ar" or "ar"
+    local baseFlags = util.concat(opt_flags_for(ctx.build_type and ctx.build_type()), { "-std=c11" })
+    if opt.pic ~= false then baseFlags[#baseFlags + 1] = "-fPIC" end
+    if opt.cflags and tostring(opt.cflags) ~= "" then
+        for tok in tostring(opt.cflags):gmatch("%S+") do baseFlags[#baseFlags + 1] = tok end
+    end
+    local cflags = optionsMod.apply_args(baseFlags, opt)
+
+    local objs = cc.compile {
+        sources = { util.join(ctx.src, "linenoise.c") },
+        includes = { ctx.src },
+        defines = ctx.defines or {},
+        flags = cflags,
         cxx = false,
-    },
+        outdir = util.join(ctx.build_dir, "cc_objs"),
+        cwd = ctx.src,
+        compiler = ccBin,
+        exec = ctx.exec,
+        record = ctx.record,
+        log = ctx.log,
+        tag = "linenoise:c",
+    }
+
+    if isShared then
+        local soName = "liblinenoise.so." .. VER_STR
+        local soMaj = "liblinenoise.so." .. SO_MAJOR
+        cc.link {
+            objects = objs,
+            output = util.join(libDir, soName),
+            flags = { "-shared", "-Wl,-soname," .. soMaj, "-Wl,-rpath,$ORIGIN" },
+            cxx = false,
+            cwd = ctx.src,
+            compiler = ccBin,
+            exec = ctx.exec,
+            log = ctx.log,
+        }
+        fs.symlink(soName, util.join(libDir, soMaj))
+        fs.symlink(soMaj, util.join(libDir, "liblinenoise.so"))
+    else
+        ctx.exec({ arBin, "rcs", util.join(libDir, "liblinenoise.a"), objs[1] },
+                 { cwd = ctx.src, log = ctx.log, env = ctx.env })
+    end
+
+    fs.write(util.join(incDir, "linenoise.h"), assert(fs.read(util.join(ctx.src, "linenoise.h"))))
+    install_license(ctx)
+    write_exports(ctx, isShared)
+end
+
+return recipe.define {
+    kind = "cc",
     exports = {
         includes = { "@PREFIX@/include" },
-        libdirs = {},
-        libs = {},
+        libdirs = { "@LIBDIR@" },
+        libs = { "linenoise" },
         binaries = {},
     },
+    build = function(ctx)
+        local on = ctx.features and ctx.features.enabled or {}
+        local opt = ctx.options or {}
+        local isShared = on["shared"] == true or ctx.linkage() == "shared"
+        local compdbFiles = {}
+
+        if on["cmake"] then
+            fs.write(util.join(ctx.src, "CMakeLists.txt"), string.format([=[
+cmake_minimum_required(VERSION 3.16)
+project(linenoise LANGUAGES C VERSION %s)
+include(GNUInstallDirs)
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+set(CMAKE_INSTALL_RPATH "$ORIGIN")
+if(APPLE)
+  set(CMAKE_INSTALL_RPATH "@loader_path")
+endif()
+set(CMAKE_INSTALL_RPATH_USE_LINK_PATH OFF)
+set(CMAKE_BUILD_RPATH_USE_ORIGIN ON)
+option(BUILD_SHARED_LIBS "Build shared library" OFF)
+add_library(linenoise linenoise.c)
+add_library(linenoise::linenoise ALIAS linenoise)
+set_target_properties(linenoise PROPERTIES VERSION ${PROJECT_VERSION} SOVERSION %s)
+target_include_directories(linenoise PUBLIC
+  "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
+)
+install(TARGETS linenoise
+  ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+  LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+  RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
+)
+install(FILES linenoise.h DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
+]=], VER_STR, SO_MAJOR))
+            local cmake = ctx.build_rule("cmake")
+            local defines = util.merge({
+                BUILD_SHARED_LIBS = isShared and "ON" or "OFF",
+                CMAKE_POSITION_INDEPENDENT_CODE = (opt.pic == false) and "OFF" or "ON",
+            }, opt.defines or {})
+            for _, k in ipairs(opt.remove_defines or {}) do defines[tostring(k)] = nil end
+            local r = cmake.all {
+                name = ctx.name,
+                src = ctx.src,
+                build_dir = ctx.build_dir,
+                prefix = ctx.prefix,
+                generator = opt.generator or "Ninja",
+                build_type = (ctx.build_type and ctx.build_type()) or "Release",
+                defines = defines,
+                args = optionsMod.apply_args(ctx.feature_args(), opt),
+                build_args = opt.build_args or {},
+                exec = ctx.exec,
+                log = ctx.log,
+                jobs = opt.jobs or ctx.jobs,
+                env = ctx.env,
+            }
+            compdbFiles = (r and r.compdb_files) or {}
+            install_license(ctx)
+            write_exports(ctx, isShared)
+        else
+            build_via_cc(ctx, isShared)
+        end
+
+        return {
+            includes = { util.join(ctx.prefix, "include") },
+            libdirs = { util.join(ctx.prefix, "lib") },
+            libs = { "linenoise" },
+            binaries = {},
+            compdb_files = compdbFiles,
+        }
+    end,
 }

@@ -13,7 +13,7 @@ return {
     build = function(ctx)
         local bin = cc.executable {
             cxx = false,
-            sources = { "main.c" },
+            sources = { "src/main.c" },
             output = ctx.build_dir .. "/stb_rect_pack_pack_rects",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,

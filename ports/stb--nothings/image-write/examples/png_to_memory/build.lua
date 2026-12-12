@@ -13,7 +13,7 @@ return {
     build = function(ctx)
         local bin = cc.executable {
             cxx = false,
-            sources = { "main.c" },
+            sources = { "src/main.c" },
             output = ctx.build_dir .. "/stb_image_write_png_to_memory",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,

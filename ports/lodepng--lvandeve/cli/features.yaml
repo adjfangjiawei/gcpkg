@@ -1,0 +1,20 @@
+schema: 1
+port: lodepng--lvandeve/cli
+version: "master"
+version_range: "master"
+license: "Zlib"
+homepage: "https://lodev.org/lodepng/"
+description: "pngdetail command-line PNG chunk, header, and color-profile inspector"
+abi_surface: tool
+compat_ring: 0
+url_template: "https://codeload.github.com/lvandeve/lodepng/tar.gz/refs/heads/{version}"
+source:
+  url: "https://codeload.github.com/lvandeve/lodepng/tar.gz/refs/heads/master"
+  strip: 1
+  extract_paths: ["*/pngdetail.cpp", "*/LICENSE"]
+dependencies: ["lodepng--lvandeve/core", "lodepng--lvandeve/util"]
+
+features:
+  cc:
+    default: true
+    description: "Build pngdetail CLI directly via gcpkg.build.cc linking lodepng/core and lodepng/util"

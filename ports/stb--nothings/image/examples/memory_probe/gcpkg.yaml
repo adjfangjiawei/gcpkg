@@ -2,4 +2,3 @@ name: stb-image-memory_probe
 version: 0.1.0
 dependencies:
   - stb--nothings/image
-schema: 1

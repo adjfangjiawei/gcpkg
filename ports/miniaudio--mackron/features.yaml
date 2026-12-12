@@ -1,17 +1,17 @@
 schema: 1
 port: miniaudio--mackron
 version: "0.11.26"
-version_range: "0.0.0..5.99.99"
+version_range: "0.11.0..0.99.99"
 license: "MIT-0 OR Unlicense"
 homepage: "https://miniaud.io"
-description: "Single-file audio playback, capture, decoding, and DSP library in C"
-abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
+description: "Single-header C audio playback, capture, decoding, and DSP library (miniaudio.h)"
+abi_surface: header
 compat_ring: 0
 url_template: "https://codeload.github.com/mackron/miniaudio/tar.gz/refs/tags/{version}"
 source:
   url: "https://codeload.github.com/mackron/miniaudio/tar.gz/refs/tags/0.11.26"
   strip: 1
+  extract_paths: ["*/miniaudio.h", "*/LICENSE", "*/README.md"]
 dependencies: []
 channels:
   vcpkg: "miniaudio"
@@ -41,10 +41,10 @@ options:
 features:
   header-only:
     default: true
-    description: "Single-header C audio library"
+    description: "Install miniaudio.h into gcpkg store and compile C11 probe translation unit"
     conflicts: ["vcpkg"]
   vcpkg:
     default: false
-    description: "Install via channels/vcpkg (miniaudio) (scope=system)"
+    description: "Import miniaudio via channels/vcpkg (scope=system)"
     requires: ["channels/vcpkg"]
     conflicts: ["header-only"]

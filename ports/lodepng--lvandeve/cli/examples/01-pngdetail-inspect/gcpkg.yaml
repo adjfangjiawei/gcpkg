@@ -1,0 +1,4 @@
+name: lodepng-cli-01-pngdetail-inspect
+version: 0.1.0
+dependencies:
+  - lodepng--lvandeve/cli

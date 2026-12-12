@@ -4,26 +4,23 @@ version: "master"
 version_range: "master"
 license: "Zlib"
 homepage: "https://lodev.org/lodepng/"
-description: "Zero-dependency PNG encoder and decoder in C and C++"
+description: "Modular LodePNG umbrella composing atomic lodepng--lvandeve/core (default), util, and pngdetail cli"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
-url_template: "https://codeload.github.com/lvandeve/lodepng/tar.gz/refs/tags/{version}"
-source:
-  strip: 1
-  url: "https://codeload.github.com/lvandeve/lodepng/tar.gz/refs/heads/master"
+url_template: "https://codeload.github.com/lvandeve/lodepng/tar.gz/refs/heads/{version}"
 dependencies: []
-channels:
-  vcpkg: "lodepng"
 
 features:
-  default:
+  core:
     default: true
-    description: "Install public headers"
-    args: []
-    conflicts: ["vcpkg"]
-  vcpkg:
+    description: "Include compiled liblodepng PNG encoder/decoder (lodepng--lvandeve/core)"
+    requires: ["lodepng--lvandeve/core"]
+  util:
     default: false
-    description: "Install via channels/vcpkg (lodepng) (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["default"]
+    description: "Include compiled liblodepng_util chunk/ICC utilities (lodepng--lvandeve/util)"
+    requires: ["lodepng--lvandeve/util"]
+  cli:
+    default: false
+    description: "Include pngdetail CLI inspector (lodepng--lvandeve/cli)"
+    requires: ["lodepng--lvandeve/cli"]

@@ -1,0 +1,4 @@
+name: heatshrink-lib-01-compress-decompress
+version: 0.1.0
+dependencies:
+  - heatshrink--atomicobject/lib

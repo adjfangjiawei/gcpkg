@@ -649,6 +649,8 @@ aliases:
   hana--boostorg: boost--boostorg/hana
   haskell-stack: haskell/stack
   heatshrink: heatshrink--atomicobject
+  heatshrink-cli: heatshrink--atomicobject/cli
+  heatshrink-lib: heatshrink--atomicobject/lib
   heavydb: heavydb--heavyai
   helm: k8s/helm
   hidapi: hidapi--libusb
@@ -1006,6 +1008,9 @@ aliases:
   lmdb-tools--lmdb: lmdb/tools
   lmdbxx: lmdbxx--hoytech
   lodepng: lodepng--lvandeve
+  lodepng-core: lodepng--lvandeve/core
+  lodepng-util: lodepng--lvandeve/util
+  pngdetail: lodepng--lvandeve/cli
   lua-cli: lua/cli
   lunasvg: lunasvg--sammycage
   lvm2: lvm2--lvmteam

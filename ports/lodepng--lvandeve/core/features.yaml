@@ -1,0 +1,54 @@
+schema: 1
+port: lodepng--lvandeve/core
+version: "master"
+version_range: "master"
+license: "Zlib"
+homepage: "https://lodev.org/lodepng/"
+description: "Zero-dependency PNG encoder and decoder compiled as liblodepng (C & C++ APIs, supports [cc], [cmake], [static], [shared])"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+url_template: "https://codeload.github.com/lvandeve/lodepng/tar.gz/refs/heads/{version}"
+source:
+  url: "https://codeload.github.com/lvandeve/lodepng/tar.gz/refs/heads/master"
+  strip: 1
+  extract_paths: ["*/lodepng.h", "*/lodepng.cpp", "*/LICENSE"]
+dependencies: []
+channels:
+  vcpkg: "lodepng"
+
+options:
+  no_compile_disk:
+    type: "bool"
+    default: false
+    defines_cpp: ["LODEPNG_NO_COMPILE_DISK"]
+    description: "Omit file load/save helpers (LODEPNG_NO_COMPILE_DISK)"
+  no_compile_ancillary_chunks:
+    type: "bool"
+    default: false
+    defines_cpp: ["LODEPNG_NO_COMPILE_ANCILLARY_CHUNKS"]
+    description: "Omit ancillary PNG chunk support (LODEPNG_NO_COMPILE_ANCILLARY_CHUNKS)"
+
+features:
+  static:
+    default: true
+    description: "Build static liblodepng.a"
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: "Build shared liblodepng.so with SOVERSION and $ORIGIN RPATH"
+    conflicts: ["static"]
+  cc:
+    default: true
+    description: "Build directly via gcpkg.build.cc (Clang + LLD, zero configure overhead)"
+    conflicts: ["cmake", "vcpkg"]
+  cmake:
+    default: false
+    description: "Build via CMake + Ninja"
+    requires: ["suites/cmake"]
+    conflicts: ["cc", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Import lodepng via channels/vcpkg (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cc", "cmake"]

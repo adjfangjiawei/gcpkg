@@ -1,21 +1,22 @@
 schema: 1
 port: stb--nothings/sprintf
 version: "4e9b368"
-version_range: "4e9b368..9999.99.99"
+version_range: "4e9b368"
 license: "MIT OR Unlicense"
 homepage: "https://github.com/nothings/stb"
-description: "Fast standalone snprintf/sprintf implementation"
-abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
+description: "Single-header fast locale-independent sprintf replacement (stb_sprintf.h)"
+abi_surface: header
 compat_ring: 0
 url_template: "https://codeload.github.com/nothings/stb/tar.gz/{version}"
 source:
-  strip: 1
   url: "https://codeload.github.com/nothings/stb/tar.gz/4e9b368bfc071e97206ea5c6adba68dd0cbf8897"
+  strip: 1
+  extract_paths:
+    - "*/deprecated/stb_sprintf.h"
+    - "*/LICENSE"
 dependencies: []
 
 features:
-  default:
+  header-only:
     default: true
-    description: "Install stb-sprintf atomic component header"
-    args: []
+    description: "Install stb_sprintf.h into gcpkg store and compile C11 probe translation unit"

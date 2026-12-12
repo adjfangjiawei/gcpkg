@@ -1,12 +1,11 @@
 schema: 1
 port: micro-ecc--kmackay
 version: "2.1"
-version_range: "2.0.0..7.99.99"
+version_range: "1.0..3.99"
 license: "BSD-2-Clause"
 homepage: "https://github.com/kmackay/micro-ecc"
-description: "Small and fast ECDH and ECDSA implementation for 8-bit, 32-bit, and 64-bit processors"
-abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
+description: "Small and fast ECDH and ECDSA library compiled as libuECC (supports [cc], [cmake], [static], [shared])"
+abi_surface: c
 compat_ring: 0
 url_template: "https://codeload.github.com/kmackay/micro-ecc/tar.gz/refs/tags/v{version}"
 source:
@@ -16,14 +15,52 @@ dependencies: []
 channels:
   vcpkg: "micro-ecc"
 
-features:
-  default:
+options:
+  secp160r1:
+    type: "bool"
     default: true
-    description: "Install public headers"
-    args: []
-    conflicts: ["vcpkg"]
+    description: "Enable secp160r1 curve (uECC_SUPPORTS_secp160r1)"
+  secp192r1:
+    type: "bool"
+    default: true
+    description: "Enable secp192r1 curve (uECC_SUPPORTS_secp192r1)"
+  secp224r1:
+    type: "bool"
+    default: true
+    description: "Enable secp224r1 curve (uECC_SUPPORTS_secp224r1)"
+  secp256r1:
+    type: "bool"
+    default: true
+    description: "Enable secp256r1 (NIST P-256) curve (uECC_SUPPORTS_secp256r1)"
+  secp256k1:
+    type: "bool"
+    default: true
+    description: "Enable secp256k1 curve (uECC_SUPPORTS_secp256k1)"
+  support_compressed_point:
+    type: "bool"
+    default: true
+    description: "Enable public key point compression/decompression (uECC_SUPPORT_COMPRESSED_POINT)"
+
+features:
+  static:
+    default: true
+    description: "Build static libuECC.a"
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: "Build shared libuECC.so with SOVERSION and $ORIGIN RPATH"
+    conflicts: ["static"]
+  cc:
+    default: true
+    description: "Build directly via gcpkg.build.cc (Clang + LLD, zero configure overhead)"
+    conflicts: ["cmake", "vcpkg"]
+  cmake:
+    default: false
+    description: "Build via CMake + Ninja"
+    requires: ["suites/cmake"]
+    conflicts: ["cc", "vcpkg"]
   vcpkg:
     default: false
-    description: "Install via channels/vcpkg (micro-ecc) (scope=system)"
+    description: "Import micro-ecc via channels/vcpkg (scope=system)"
     requires: ["channels/vcpkg"]
-    conflicts: ["default"]
+    conflicts: ["cc", "cmake"]

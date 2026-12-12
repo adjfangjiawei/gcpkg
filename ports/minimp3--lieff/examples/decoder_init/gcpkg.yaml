@@ -2,4 +2,3 @@ name: minimp3-decoder_init
 version: 0.1.0
 dependencies:
   - minimp3--lieff
-project: "minimp3-init"

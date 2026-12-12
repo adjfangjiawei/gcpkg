@@ -1,21 +1,36 @@
 schema: 1
 port: stb--nothings/vorbis
 version: "4e9b368"
-version_range: "4e9b368..9999.99.99"
+version_range: "4e9b368"
 license: "MIT OR Unlicense"
 homepage: "https://github.com/nothings/stb"
-description: "Single-file Ogg Vorbis audio decoder"
-abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
+description: "Single-file Ogg Vorbis audio decoder compiled as libstb_vorbis (supports [cc], [cmake], [static], [shared])"
+abi_surface: c
 compat_ring: 0
 url_template: "https://codeload.github.com/nothings/stb/tar.gz/{version}"
 source:
-  strip: 1
   url: "https://codeload.github.com/nothings/stb/tar.gz/4e9b368bfc071e97206ea5c6adba68dd0cbf8897"
+  strip: 1
+  extract_paths:
+    - "*/stb_vorbis.c"
+    - "*/LICENSE"
 dependencies: []
 
 features:
-  default:
+  static:
     default: true
-    description: "Install stb-vorbis atomic component header"
-    args: []
+    description: "Build static libstb_vorbis.a"
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: "Build shared libstb_vorbis.so with SOVERSION and $ORIGIN RPATH"
+    conflicts: ["static"]
+  cc:
+    default: true
+    description: "Build directly via gcpkg.build.cc (Clang + LLD, zero configure overhead)"
+    conflicts: ["cmake"]
+  cmake:
+    default: false
+    description: "Build via CMake + Ninja"
+    requires: ["suites/cmake"]
+    conflicts: ["cc"]

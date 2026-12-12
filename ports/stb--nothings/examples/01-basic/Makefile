@@ -1,15 +1,15 @@
-CXX ?= clang++
+CC ?= clang
 CPPFLAGS ?=
-CXXFLAGS ?=
+CFLAGS ?=
 LDFLAGS ?=
 LDLIBS ?=
 OUT := .gcpkg/build/stb_01_basic
 
 all: $(OUT)
 
-$(OUT): src/main.cpp
+$(OUT): src/main.c
 	@mkdir -p .gcpkg/build
-	$(CXX) -std=c++17 -O2 $(CPPFLAGS) $(CXXFLAGS) src/main.cpp $(LDFLAGS) $(LDLIBS) -o $(OUT)
+	$(CC) -std=c11 -O2 $(CPPFLAGS) $(CFLAGS) src/main.c $(LDFLAGS) $(LDLIBS) -lm -o $(OUT)
 
 clean:
 	rm -f $(OUT)

@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(lodepng_core_01_encode_decode LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(lodepng CONFIG REQUIRED)
+add_executable(lodepng_core_01_encode_decode src/main.cpp)
+target_link_libraries(lodepng_core_01_encode_decode PRIVATE lodepng::lodepng)
