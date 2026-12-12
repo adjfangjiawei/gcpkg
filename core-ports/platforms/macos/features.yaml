@@ -1,0 +1,10 @@
+schema: 1
+name: platforms/macos
+version: "1.0.0"
+license: Apache-2.0
+homepage: https://www.apple.com/macos
+description: "macOS (Darwin) OS platform plugin (POSIX paths, case-insensitive APFS awareness, sysctl/libSystem probe, Mach-O binary inspector, scutil/env proxy)"
+abi_surface: tool
+compat_ring: 0
+default_features: []
+features: {}

@@ -1,23 +1,23 @@
--- Compiler / cross-compilation toolchain resolution.
+-- Pure microkernel toolchain dispatcher.
 --
--- ONE place decides which C/C++ compiler every build uses. The default is
--- clang (including versioned names like clang-23 / clang++-23); gcc and MSVC
--- are never selected implicitly. WSL is Linux: gcpkg.sys.os() already reports
--- "linux" there. A native Windows build reports "windows" but only changes the
--- STATIC default policy (still clang, never cl.exe/MSVC). There is no Win32
--- runtime port and no WSL-specific branch.
+-- Contains ZERO hardcoded compiler names, linker names, vendor paths, or
+-- driver-specific flags. All concrete compiler/linker/bintool/ABI-flag logic
+-- lives in versioned toolchain driver plugins declared in
+-- `<ports-root>/toolchains/drivers.yaml` (e.g. `core-ports/toolchains/llvm-project/driver.lua`,
+-- `core-ports/toolchains/gcc--gnu/driver.lua`, `core-ports/toolchains/zig--ziglang/driver.lua`).
 --
--- Resolution is lazy: `check`, `ports`, `graph`, `proxy`, `--help`, ... never
--- probe the compiler. Actual builds call describe_once(), compiler(), env(),
--- cmake_args(), meson_args() etc. Configuration precedence is:
---   CLI > project (gcpkg.yaml / workspace.yaml) > user config.yaml > env > auto.
+-- Configuration precedence:
+--   CLI > triplet (if CLI) > project (gcpkg.yaml / workspace.yaml) >
+--   triplet (default) > user config.yaml > env > driver plugins (by priority).
 local util = require("gcpkg.util")
 local paths = require("gcpkg.paths")
 local fs = require("gcpkg.fs")
+local yaml = require("gcpkg.yaml")
+
 local M = { current = nil, cache = {}, described = false }
 
-local TOOLCHAIN_KEYS = { "cc", "cxx", "ld", "linker", "target", "triple", "sysroot",
-                         "cross_prefix", "llvm_home" }
+local registryCache = {}
+local driverModuleCache = {}
 
 local function getenv(k)
     return gcpkg.sys.getenv(k) or ""
@@ -47,31 +47,439 @@ local function trim(s)
     return util.trim(s or "")
 end
 
--- Static platform policy. Kept pure so unit tests can verify Windows defaults
--- without running on Windows. WSL/msys/POSIX-on-Windows all normalise to linux.
-function M.normalize_platform(name)
-    name = tostring(name or gcpkg.sys.os() or "linux"):lower()
-    if name == "windows" or name == "win32" or name == "win64" or
-       name == "win" or name:find("windows", 1, true) then
-        return "windows"
-    elseif name == "darwin" or name == "macos" or name == "osx" then
-        return "darwin"
+local function path_sep_pat()
+    return require("gcpkg.platform").field("list_sep_pattern", "[^:]+")
+end
+
+-- Pure PATH lookup: resolving a tool must never spawn a child process.
+local function path_has_program(name)
+    if type(name) ~= "string" or name == "" then return false end
+    local plat = require("gcpkg.platform")
+    if plat.call("has_path_sep", name) then return fs.isfile(name) end
+    local path = getenv("PATH")
+    if path == "" then path = plat.field("default_search_path", "") end
+    local suffixes = plat.field("exe_suffixes", {})
+    for dir in path:gmatch(path_sep_pat()) do
+        local base = util.join(dir, name)
+        if fs.isfile(base) then return true end
+        for _, ext in ipairs(suffixes) do
+            if fs.isfile(base .. ext) then return true end
+        end
     end
-    return "linux"  -- linux, wsl, msys, cygwin, ...
+    return false
+end
+
+--------------------------------------------------------------------------------
+-- Generic Driver Plugin Registry (`<ports-root>/toolchains/drivers.yaml`)
+
+local function effective_roots(roots)
+    if type(roots) == "table" and #roots > 0 then return roots end
+    local okPort, port = pcall(require, "gcpkg.port")
+    if okPort and port and port.get_roots then
+        local r = port.get_roots()
+        if type(r) == "table" and #r > 0 then return r end
+    end
+    local share = gcpkg and gcpkg.sys and gcpkg.sys.share and gcpkg.sys.share() or nil
+    if share and share ~= "" then
+        local out = {}
+        local cp = util.join(share, "core-ports")
+        if fs.isdir(cp) then out[#out + 1] = cp end
+        local p = util.join(share, "ports")
+        if fs.isdir(p) then out[#out + 1] = p end
+        if #out > 0 then return out end
+    end
+    return {}
+end
+
+local function load_driver_registry(roots)
+    roots = effective_roots(roots)
+    local cacheKey = table.concat(roots, "\0")
+    if registryCache[cacheKey] then return registryCache[cacheKey] end
+
+    local byName, aliasMap = {}, {}
+    -- Later roots have lower priority than earlier roots (project overrides core-ports).
+    for i = #roots, 1, -1 do
+        local root = roots[i]
+        local regPath = util.join(root, "toolchains", "drivers.yaml")
+        if fs.isfile(regPath) then
+            local ok, doc = pcall(yaml.parse_file, regPath)
+            if ok and type(doc) == "table" and type(doc.drivers) == "table" then
+                for drvName, spec in pairs(doc.drivers) do
+                    if type(spec) == "table" then
+                        local portRel = tostring(spec.port or ("toolchains/" .. drvName))
+                        local drvFile = tostring(spec.driver or "driver.lua")
+                        local fullPath = util.join(root, portRel, drvFile)
+                        if fs.isfile(fullPath) then
+                            local entry = {
+                                name = drvName,
+                                port = portRel,
+                                path = fullPath,
+                                priority = tonumber(spec.priority) or 100,
+                                default = spec.default == true,
+                                abi_family = spec.abi_family or drvName,
+                                supports_libc_floor = spec.supports_libc_floor == true,
+                                default_linkage = spec.default_linkage,
+                                forced_stdlib = spec.forced_stdlib,
+                                stdlib_support = type(spec.stdlib_support) == "table" and spec.stdlib_support or nil,
+                                opt_in_env = spec.opt_in_env,
+                                aliases = type(spec.aliases) == "table" and spec.aliases or {},
+                            }
+                            byName[drvName] = entry
+                            aliasMap[drvName] = drvName
+                            for _, a in ipairs(entry.aliases) do
+                                aliasMap[tostring(a)] = drvName
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    local ordered = {}
+    for _, entry in pairs(byName) do ordered[#ordered + 1] = entry end
+    table.sort(ordered, function(a, b)
+        if a.priority ~= b.priority then return a.priority < b.priority end
+        return a.name < b.name
+    end)
+    local reg = { by_name = byName, aliases = aliasMap, ordered = ordered }
+    registryCache[cacheKey] = reg
+    return reg
+end
+
+local function load_driver_module(entry)
+    if not entry or not entry.path then return nil end
+    if driverModuleCache[entry.path] then return driverModuleCache[entry.path] end
+    local ok, mod = pcall(gcpkg.sys.loadchunk, entry.path)
+    if ok and type(mod) == "table" then
+        driverModuleCache[entry.path] = mod
+        return mod
+    end
+    return nil
+end
+
+function M.drivers(roots)
+    local reg = load_driver_registry(roots)
+    local out = {}
+    for _, entry in ipairs(reg.ordered) do
+        local mod = load_driver_module(entry)
+        if mod then
+            out[#out + 1] = { entry = entry, mod = mod }
+        end
+    end
+    return out
+end
+
+function M.driver(name, roots)
+    if not name or name == "" then return nil end
+    local reg = load_driver_registry(roots)
+    local canon = reg.aliases[tostring(name):lower()] or reg.aliases[tostring(name)] or tostring(name)
+    local entry = reg.by_name[canon]
+    if not entry then return nil end
+    return load_driver_module(entry), entry
+end
+
+function M.default_driver(roots)
+    local list = M.drivers(roots)
+    for _, item in ipairs(list) do
+        if item.entry.default then return item.mod, item.entry end
+    end
+    if list[1] then return list[1].mod, list[1].entry end
+    return nil, nil
+end
+
+function M.driver_for_binary(binary, roots)
+    if not binary or binary == "" then return nil, nil end
+    for _, item in ipairs(M.drivers(roots)) do
+        if type(item.mod.matches) == "function" then
+            local ok, matched = pcall(item.mod.matches, binary)
+            if ok and matched then return item.mod, item.entry end
+        end
+    end
+    return nil, nil
+end
+
+function M.driver_cli(cmd, o, cfg)
+    local drv = M.driver(cmd, cfg and cfg.ports)
+    if drv and type(drv.cli) == "function" then
+        return drv.cli(o, cfg, M)
+    end
+    return nil
+end
+
+function M.default_backend(roots)
+    local _, entry = M.default_driver(roots)
+    return (entry and entry.name) or "default"
+end
+
+function M.default_compiler(kind)
+    local drv = M.active_driver()
+    if drv and type(drv.default_binary) == "function" then
+        return drv.default_binary(kind)
+    end
+    return (kind == "cxx") and "c++" or "cc"
+end
+
+function M.normalize_family(raw, roots)
+    if raw == nil then return nil end
+    local s = tostring(raw):lower():match("^%s*(.-)%s*$")
+    if s == "" then return nil end
+    local reg = load_driver_registry(roots)
+    if reg.aliases[s] then return reg.aliases[s] end
+    for _, entry in ipairs(reg.ordered) do
+        if s:find(entry.name, 1, true) then return entry.name end
+        for _, a in ipairs(entry.aliases or {}) do
+            local al = tostring(a):lower()
+            if al ~= "" and s:find(al, 1, true) then return entry.name end
+        end
+    end
+    return nil
+end
+
+function M.abi_family(family, roots)
+    if not family or family == "" then return nil end
+    local drv, entry = M.driver(family, roots)
+    if entry and entry.abi_family then return entry.abi_family end
+    if drv and drv.abi_family then return drv.abi_family end
+    return family
+end
+
+function M.policy_info(policy, roots)
+    local forced = type(policy) == "string" and policy:match("^([%w_%-]+)%-only$") or nil
+    local defName = M.default_backend(roots)
+    if not forced then
+        return {
+            forced_family = nil,
+            is_default_family = true,
+            default_linkage = nil,
+            forced_stdlib = nil,
+            stdlib_support = nil,
+        }
+    end
+    local drv, entry = M.driver(forced, roots)
+    local canon = (entry and entry.name) or forced
+    return {
+        forced_family = canon,
+        is_default_family = (canon == defName),
+        default_linkage = (entry and entry.default_linkage) or (drv and drv.default_linkage) or nil,
+        forced_stdlib = (entry and entry.forced_stdlib) or (drv and drv.forced_stdlib) or nil,
+        stdlib_support = (entry and entry.stdlib_support) or (drv and drv.stdlib_support) or nil,
+    }
+end
+
+function M.select_backend_for_abi(libcFlavor, libcVer, hostLibcVer, roots)
+    local okAbi, abiMod = pcall(require, "gcpkg.abi")
+    local rt = (okAbi and abiMod and libcFlavor) and (abiMod.rules(roots).libc_runtimes or {})[libcFlavor] or nil
+    if rt and rt.version_floor == true and libcVer and hostLibcVer then
+        for _, item in ipairs(M.drivers(roots)) do
+            if item.entry.supports_libc_floor or item.mod.supports_libc_floor then
+                return item.entry.name
+            end
+        end
+    end
+    return nil
+end
+
+function M.stdlib_aliases(roots)
+    local out = {}
+    for _, item in ipairs(M.drivers(roots)) do
+        if type(item.mod.stdlib_aliases) == "table" then
+            for k, v in pairs(item.mod.stdlib_aliases) do
+                out[tostring(k):lower()] = v
+            end
+        end
+    end
+    return out
+end
+
+function M.isa_flag(isa, arch, overrideFamily)
+    local drv = M.active_driver(overrideFamily)
+    if drv and type(drv.isa_flag) == "function" then
+        return drv.isa_flag(isa, arch)
+    end
+    return nil
+end
+
+function M.build_type_flags(bt, overrideFamily)
+    local drv = M.active_driver(overrideFamily)
+    if drv and type(drv.build_type_flags) == "function" then
+        return drv.build_type_flags(bt)
+    end
+    return ""
+end
+
+function M.pic_flag(overrideFamily)
+    local drv = M.active_driver(overrideFamily)
+    if drv and type(drv.pic_flag) == "function" then
+        return drv.pic_flag()
+    end
+    return nil
+end
+
+function M.std_flag(lang, std, overrideFamily)
+    local drv = M.active_driver(overrideFamily)
+    if drv and type(drv.std_flag) == "function" then
+        return drv.std_flag(lang, std)
+    end
+    return nil
+end
+
+function M.tool_dirs(roots)
+    local out, seen = {}, {}
+    for _, item in ipairs(M.drivers(roots)) do
+        if type(item.mod.tool_dirs) == "function" then
+            local ok, dirs = pcall(item.mod.tool_dirs, M)
+            if ok and type(dirs) == "table" then
+                for _, d in ipairs(dirs) do
+                    if type(d) == "string" and d ~= "" and not seen[d] then
+                        seen[d] = true
+                        out[#out + 1] = d
+                    end
+                end
+            end
+        end
+    end
+    return out
+end
+
+function M.runtime_search_dirs(roots)
+    local out, seen = {}, {}
+    for _, item in ipairs(M.drivers(roots)) do
+        if type(item.mod.runtime_search_dirs) == "function" then
+            local ok, dirs = pcall(item.mod.runtime_search_dirs, M)
+            if ok and type(dirs) == "table" then
+                for _, d in ipairs(dirs) do
+                    if type(d) == "string" and d ~= "" and not seen[d] then
+                        seen[d] = true
+                        out[#out + 1] = d
+                    end
+                end
+            end
+        end
+    end
+    return out
+end
+
+function M.elf_comment_signatures(roots)
+    local out = {}
+    for _, item in ipairs(M.drivers(roots)) do
+        if type(item.mod.elf_comment_signatures) == "table" then
+            for _, sig in ipairs(item.mod.elf_comment_signatures) do
+                out[#out + 1] = sig
+            end
+        end
+    end
+    return out
+end
+
+function M.compile_flag_spec(overrideFamily)
+    local drv = M.active_driver(overrideFamily)
+    if drv and type(drv.compile_flag_spec) == "table" then
+        return drv.compile_flag_spec
+    end
+    return { compile_only = {}, preprocess = {}, output = {} }
+end
+
+function M.compile_shared_plugin(opts, overrideFamily)
+    opts = opts or {}
+    local drv = M.active_driver(overrideFamily)
+    if drv and type(drv.compile_shared_plugin) == "function" then
+        return drv.compile_shared_plugin(opts, M)
+    end
+    for _, item in ipairs(M.drivers()) do
+        if type(item.mod.compile_shared_plugin) == "function" then
+            return item.mod.compile_shared_plugin(opts, M)
+        end
+    end
+    error("no registered toolchain driver plugin implements compile_shared_plugin()")
+end
+
+function M.compdb_provider()
+    local drv = M.active_driver()
+    if drv and type(drv.compdb_provider) == "function" then
+        local ok, p = pcall(drv.compdb_provider, M)
+        if ok and type(p) == "table" then return p end
+    end
+    for _, item in ipairs(M.drivers()) do
+        if type(item.mod.compdb_provider) == "function" then
+            local ok, p = pcall(item.mod.compdb_provider, M)
+            if ok and type(p) == "table" then return p end
+        end
+    end
+    return nil
+end
+
+function M.write_ide_config(project_dir, includes, extra_flags)
+    local drv = M.active_driver()
+    if drv and type(drv.write_ide_config) == "function" then
+        return drv.write_ide_config(project_dir, includes, extra_flags)
+    end
+    return nil
+end
+
+function M.doctor_tools()
+    local out, seen = {}, {}
+    local drv = M.active_driver()
+    if drv and type(drv.doctor_tools) == "table" then
+        for _, t in ipairs(drv.doctor_tools) do
+            if not seen[t] then seen[t] = true; out[#out + 1] = t end
+        end
+    end
+    return out
+end
+
+function M.config_keys(roots)
+    local keys, pathKeys = {}, {}
+    for _, item in ipairs(M.drivers(roots)) do
+        if type(item.mod.config_keys) == "table" then
+            for _, k in ipairs(item.mod.config_keys) do keys[k] = true end
+        end
+        if type(item.mod.path_config_keys) == "table" then
+            for _, k in ipairs(item.mod.path_config_keys) do pathKeys[k] = true end
+        end
+    end
+    return keys, pathKeys
+end
+
+function M.validate_config(key, val, roots)
+    for _, item in ipairs(M.drivers(roots)) do
+        if type(item.mod.validate_config) == "function" then
+            local ok, res = pcall(item.mod.validate_config, key, val)
+            if not ok then error(res, 0) end
+        end
+    end
+    return true
+end
+
+function M.inject_env()
+    local e = {}
+    local drv = M.active_driver()
+    if drv and type(drv.extra_env) == "function" then
+        for k, v in pairs(drv.extra_env(M) or {}) do e[k] = v end
+    end
+    return e
+end
+
+--------------------------------------------------------------------------------
+-- Platform & Target Triple Normalization (Pure Generic)
+
+function M.normalize_platform(name)
+    local plat = require("gcpkg.platform")
+    local id = plat.resolve_id(name)
+    local loaded = plat.load(id)
+    if loaded and type(loaded.os_title) == "string" then
+        return loaded.os_title:lower()
+    end
+    return id
 end
 
 function M.platform_defaults(name)
     local platform = M.normalize_platform(name)
-    -- clang-cl is clang, not MSVC, but plain clang/clang++ are preferred.
-    -- cl.exe / msvc / gcc / g++ / cc / c++ are excluded from auto-detection.
-    return {
-        platform = platform,
-        cc = { "clang", "clang-cl" },
-        cxx = { "clang++", "clang-cpp", "clang-cl" },
-        ld = { "ld.lld", "lld" },
-        reject = { "cl.exe", "cl", "msvc", "gcc", "g++", "cc", "c++" },
-        versioned = true,
-    }
+    local drv = M.default_driver()
+    if drv and type(drv.platform_defaults) == "function" then
+        return drv.platform_defaults(platform)
+    end
+    return { platform = platform, cc = {}, cxx = {}, ld = {}, reject = {} }
 end
 
 function M.parse_target(triple)
@@ -80,23 +488,26 @@ function M.parse_target(triple)
     local arch = parts[1] or "unknown"
     local rest = table.concat(parts, "-", 2)
     local androidApi = tonumber(rest:match("android(%d+)"))
-    local system = "linux"
-    if rest:find("mingw", 1, true) or rest:find("windows", 1, true) or
-       rest:find("w64", 1, true) or rest:find("msvc", 1, true) then
-        system = "windows"
-    elseif rest:find("android", 1, true) then
+    local platMod = require("gcpkg.platform")
+    local system = M.normalize_platform()
+    local systemTitle = platMod.field("os_title", system)
+    for _, tok in ipairs(parts) do
+        local low = tok:lower()
+        local resolved = platMod.resolve_id(low)
+        local pl = platMod.load(resolved)
+        if pl and pl.id == resolved and low ~= arch:lower() then
+            system = (pl.os_title or pl.id):lower()
+            systemTitle = pl.os_title or pl.id
+            break
+        end
+    end
+    if rest:find("android", 1, true) then
         system = "android"
-    elseif rest:find("apple", 1, true) or rest:find("darwin", 1, true) then
-        system = "darwin"
+        systemTitle = "Android"
     elseif rest:find("emscripten", 1, true) or arch == "wasm32" then
         system = "emscripten"
-    elseif rest:find("freebsd", 1, true) then
-        system = "freebsd"
+        systemTitle = "Emscripten"
     end
-    local cmakeSystem = ({
-        linux = "Linux", windows = "Windows", android = "Android", darwin = "Darwin",
-        emscripten = "Emscripten", freebsd = "FreeBSD",
-    })[system]
     local cpuFamily = ({
         x86_64 = "x86_64", amd64 = "x86_64",
         i386 = "x86", i486 = "x86", i586 = "x86", i686 = "x86",
@@ -108,25 +519,23 @@ function M.parse_target(triple)
     local endian = (arch == "s390x" or arch == "powerpc64") and "big" or "little"
     return {
         triple = triple, arch = arch, system = system,
+        system_title = systemTitle,
         android_api = androidApi,
-        cmake_system = cmakeSystem, meson_system = system,
         cpu_family = cpuFamily, cpu = arch, endian = endian,
-        autotools_host = triple,
     }
 end
 
 function M.host_triple()
     local arch = gcpkg.sys.arch() or "unknown"
-    local osName = M.normalize_platform()
-    if osName == "darwin" then
-        return arch .. "-apple-darwin"
-    elseif osName == "windows" then
-        return arch .. "-pc-windows-msvc"
-    end
-    return arch .. "-linux-gnu"
+    local platMod = require("gcpkg.platform")
+    local suffix = platMod.field("triple_suffix", "-unknown")
+    return arch .. suffix
 end
 
-local function option(name, envNames, alias)
+--------------------------------------------------------------------------------
+-- Configuration & Precedence State
+
+function M.option(name, envNames, alias)
     local c = M.active()
     local list = {}
     push(list, c.cli[name])
@@ -155,17 +564,26 @@ end
 
 function M.configure(o)
     o = o or {}
+    local cliTbl = {
+        cc = o.cc, cxx = o.cxx, ld = o.ld, linker = o.linker,
+        target = o.target, triple = o.triple,
+        sysroot = o.sysroot, cross_prefix = o.cross_prefix,
+        driver = o.driver,
+        libc = o.libc, libc_version = o.libc_version,
+        cxx_stdlib = o.cxx_stdlib, cxx11_abi = o.cxx11_abi,
+        isa = o.isa, gpu_arch = o.gpu_arch,
+        numa = o.numa, abi_backend = o.abi_backend,
+    }
+    if type(o.driver_opts) == "table" then
+        for k, v in pairs(o.driver_opts) do cliTbl[k] = v end
+    end
+    for k, v in pairs(o) do
+        if cliTbl[k] == nil and type(v) == "string" and k ~= "state_dir" then
+            cliTbl[k] = v
+        end
+    end
     M.current = {
-        cli = {
-            cc = o.cc, cxx = o.cxx, ld = o.ld, linker = o.linker,
-            target = o.target, triple = o.triple,
-            sysroot = o.sysroot, cross_prefix = o.cross_prefix,
-            llvm_home = o.llvm_home,
-            libc = o.libc, libc_version = o.libc_version,
-            cxx_stdlib = o.cxx_stdlib, cxx11_abi = o.cxx11_abi,
-            isa = o.isa, gpu_arch = o.gpu_arch,
-            numa = o.numa, abi_backend = o.abi_backend,
-        },
+        cli = cliTbl,
         triplet = type(o.triplet_preset) == "table" and o.triplet_preset or {},
         triplet_cli = o.triplet_cli == true,
         project = type(o.project) == "table" and o.project or {},
@@ -178,9 +596,6 @@ function M.configure(o)
     return M.current
 end
 
---- Temporarily overlay a project's `abi:` (and optional `toolchain:`) block on
---- top of the active CLI/user configuration, returning a snapshot that can be
---- passed back to `M.restore(snap)`.
 function M.with_project_abi(projAbi, projTc)
     local prev = M.current and util.deepcopy(M.current) or nil
     local cur = M.active()
@@ -230,7 +645,6 @@ local function abi_opt(name, envName)
     return nil
 end
 
---- Return the normalized `AbiProfile` for the active toolchain configuration.
 function M.abi_profile(hostFacts)
     if M.cache.abi_profile and not hostFacts then
         return M.cache.abi_profile
@@ -255,11 +669,16 @@ function M.abi_profile(hostFacts)
         numa = abi_opt("numa", "GCPKG_NUMA"),
         backend = abi_opt("abi_backend", "GCPKG_ABI_BACKEND") or abi_opt("backend", nil),
     }
-    -- Infer musl from explicit cross triple like `x86_64-linux-musl`
     if not raw.libc then
         local tgt = M.target()
-        if tgt and tgt:lower():find("musl", 1, true) then
-            raw.libc = "musl"
+        if tgt then
+            local low = tgt:lower()
+            for flavor, _ in pairs(abiMod.rules().libc_runtimes or {}) do
+                if low:find(tostring(flavor):lower(), 1, true) then
+                    raw.libc = flavor
+                    break
+                end
+            end
         end
     end
     local prof = abiMod.normalize(raw, hf)
@@ -267,30 +686,6 @@ function M.abi_profile(hostFacts)
         M.cache.abi_profile = prof
     end
     return prof
-end
-
---- Compute Zig `-target` string when Zig hermetic libc backend is active.
-function M.zig_target()
-    local prof = M.abi_profile()
-    if prof.backend ~= "zig" then return nil end
-    local zArch = prof.arch
-    if zArch == "amd64" then zArch = "x86_64" end
-    if zArch == "arm64" then zArch = "aarch64" end
-    if prof.os == "linux" then
-        if prof.libc == "musl" then
-            return zArch .. "-linux-musl"
-        end
-        local base = zArch .. "-linux-gnu"
-        if prof.libc_version and prof.libc_version ~= "" then
-            return base .. "." .. prof.libc_version
-        end
-        return base
-    elseif prof.os == "darwin" then
-        return zArch .. "-macos"
-    elseif prof.os == "windows" then
-        return zArch .. "-windows-gnu"
-    end
-    return zArch .. "-" .. prof.os
 end
 
 function M.active()
@@ -301,14 +696,16 @@ function M.reset()
     M.current = nil
     M.cache = {}
     M.described = false
+    registryCache = {}
+    driverModuleCache = {}
 end
 
 function M.target()
-    return option("target", { "GCPKG_TARGET", "GCPKG_TRIPLE" }, "triple")
+    return M.option("target", { "GCPKG_TARGET", "GCPKG_TRIPLE" }, "triple")
 end
 
 function M.sysroot()
-    return option("sysroot", { "GCPKG_SYSROOT" })
+    return M.option("sysroot", { "GCPKG_SYSROOT" })
 end
 
 function M.is_cross()
@@ -331,61 +728,14 @@ function M.target_triplet()
 end
 
 function M.cross_prefix()
-    local explicit = option("cross_prefix", { "GCPKG_CROSS_PREFIX" })
+    local explicit = M.option("cross_prefix", { "GCPKG_CROSS_PREFIX" })
     if explicit then return explicit end
     if M.is_cross() then return M.target() .. "-" end
     return nil
 end
 
-function M.llvm_home()
-    return option("llvm_home", { "GCPKG_LLVM_HOME", "LLVM_HOME", "LLVM_ROOT" })
-end
-
--- Installed LLVM roots are the preferred place to find versioned clang pairs
--- even when apt.llvm.org did not add unversioned clang/clang++ to PATH.
-function M.llvm_roots()
-    if M.cache.llvm_roots then return M.cache.llvm_roots end
-    local out, seen = {}, {}
-    local function add(root)
-        if type(root) == "string" and root ~= "" and not seen[root] then
-            seen[root] = true
-            out[#out + 1] = root
-        end
-    end
-    add(M.llvm_home())
-    local scanned = {}
-    for _, base in ipairs({ "/usr/lib", "/usr/local", "/opt" }) do
-        local ok, entries = pcall(fs.listdir, base)
-        if ok and type(entries) == "table" then
-            for _, entry in ipairs(entries) do
-                local lower = tostring(entry):lower()
-                if lower:match("^llvm%-?(%d*)$") then
-                    local root = util.join(base, entry)
-                    if fs.isfile(util.join(root, "bin", "clang")) or
-                       fs.isfile(util.join(root, "bin", "clang++")) then
-                        local version = tonumber(lower:match("^llvm%-?(%d+)$")) or 0
-                        scanned[#scanned + 1] = { root = root, version = version }
-                    end
-                end
-            end
-        end
-    end
-    table.sort(scanned, function(a, b)
-        if a.version ~= b.version then return a.version > b.version end
-        return a.root < b.root
-    end)
-    for _, item in ipairs(scanned) do add(item.root) end
-    M.cache.llvm_roots = out
-    return out
-end
-
-function M.llvm_dirs()
-    local out = {}
-    for _, root in ipairs(M.llvm_roots()) do
-        out[#out + 1] = util.join(root, "bin")
-    end
-    return out
-end
+--------------------------------------------------------------------------------
+-- Generic Compiler / Linker / Bintool Resolution (100% Driver-Plugin Dispatched)
 
 local function is_wrapper(value)
     value = tostring(value or "")
@@ -395,9 +745,11 @@ local function is_wrapper(value)
     return base == "cc" or base == "c++"
 end
 
-local function implicit_default(value, defaults)
+local function is_rejected_implicit(value)
+    local drv = M.default_driver()
+    local list = (drv and type(drv.reject_implicit) == "table") and drv.reject_implicit or {}
     local base = basename(value):lower():gsub("%.exe$", "")
-    for _, rejected in ipairs(defaults.reject) do
+    for _, rejected in ipairs(list) do
         if base == rejected or base == rejected:gsub("%.exe$", "") then
             return true
         end
@@ -405,7 +757,7 @@ local function implicit_default(value, defaults)
     return false
 end
 
-local function configured_compiler(kind, defaults)
+local function configured_compiler(kind)
     local c = M.active()
     local list = {}
     push(list, c.cli[kind])
@@ -415,10 +767,7 @@ local function configured_compiler(kind, defaults)
     push(list, c.user[kind])
     push(list, getenv(kind == "cxx" and "GCPKG_CXX" or "GCPKG_CC"))
     local envValue = getenv(kind == "cxx" and "CXX" or "CC")
-    -- Visual Studio / distro defaults (cl.exe, gcc, cc, c++) are not a user
-    -- choice: never let them become gcpkg's implicit compiler.
-    if envValue ~= "" and not is_wrapper(envValue) and
-       not implicit_default(envValue, defaults) then
+    if envValue ~= "" and not is_wrapper(envValue) and not is_rejected_implicit(envValue) then
         push(list, envValue)
     end
     local value = firstIn(list)
@@ -426,156 +775,42 @@ local function configured_compiler(kind, defaults)
     return value
 end
 
--- Peek without scanning PATH: enough to decide which cross flags to emit.
-local function peek_compiler(kind)
-    local defaults = M.platform_defaults()
-    return configured_compiler(kind, defaults) or
-           (kind == "cxx" and "clang++" or "clang")
-end
-
-local function scan_compilers(extraDirs)
-    local dirs, seenDir = {}, {}
-    local function addDir(dir)
-        if dir and dir ~= "" and not seenDir[dir] then
-            seenDir[dir] = true
-            dirs[#dirs + 1] = dir
-        end
-    end
-    for _, d in ipairs(extraDirs or {}) do addDir(d) end
-    -- Accept both POSIX ':' and Windows ';' PATH separators for static analysis.
-    for d in tostring(firstIn({ getenv("PATH"), "/usr/bin:/bin" }) or ""):gmatch("[^:;]+") do
-        addDir(d)
-    end
-    local cc, cxx, cxxRank = {}, {}, {}
-    -- clang++ is the preferred C++ driver, clang-cpp next, and clang-cl is a
-    -- valid MSVC-style driver/fallback for both languages. A versioned
-    -- clang-cl-N + clang-cpp-N pair must still be matched deterministically.
-    local function setCxx(v, full, rank)
-        if cxx[v] == nil or (cxxRank[v] or 0) < rank then
-            cxx[v] = full
-            cxxRank[v] = rank
-        end
-    end
-    local function record(entry, dir)
-        local name = tostring(entry):lower():gsub("%.exe$", "")
-        -- Fast prefix filter BEFORE stat(): avoids 10,000+ slow cross-VM 9p
-        -- stat() calls on /mnt/c/Windows/System32 in WSL PATH.
-        if name:sub(1, 5) ~= "clang" then return end
-        local v, cxxRankVal
-        if name == "clang" then
-            v = 0
-        elseif name:match("^clang%-(%d+)$") then
-            v = tonumber(name:match("^clang%-(%d+)$"))
-        elseif name == "clang-cl" then
-            v = 0; cxxRankVal = 1
-        elseif name:match("^clang%-cl%-(%d+)$") then
-            v = tonumber(name:match("^clang%-cl%-(%d+)$")); cxxRankVal = 1
-        elseif name == "clang-cpp" then
-            v = 0; cxxRankVal = 2
-        elseif name:match("^clang%-cpp%-(%d+)$") then
-            v = tonumber(name:match("^clang%-cpp%-(%d+)$")); cxxRankVal = 2
-        elseif name == "clang++" then
-            v = 0; cxxRankVal = 3
-        elseif name:match("^clang%+%+%-(%d+)$") then
-            v = tonumber(name:match("^clang%+%+%-(%d+)$")); cxxRankVal = 3
-        else
-            return
-        end
-        local full = util.join(dir, entry)
-        if not fs.isfile(full) then return end
-        if cxxRankVal then
-            setCxx(v, full, cxxRankVal)
-            if name == "clang-cl" or name:match("^clang%-cl%-(%d+)$") then
-                if cc[v] == nil then cc[v] = full end
-            end
-            return
-        end
-        if v ~= nil and cc[v] == nil then cc[v] = full end
-    end
-    for _, dir in ipairs(dirs) do
-        -- On Linux/WSL, skip Windows /mnt/<drive>/... PATH entries unless no
-        -- native Linux clang exists (avoids slow 9p readdir of System32).
-        if not dir:match("^/mnt/[a-zA-Z]/") then
-            local ok, entries = pcall(fs.listdir, dir)
-            if ok and type(entries) == "table" then
-                for _, entry in ipairs(entries) do record(entry, dir) end
-            end
-        end
-    end
-    if next(cc) == nil and next(cxx) == nil then
-        for _, dir in ipairs(dirs) do
-            if dir:match("^/mnt/[a-zA-Z]/") then
-                local ok, entries = pcall(fs.listdir, dir)
-                if ok and type(entries) == "table" then
-                    for _, entry in ipairs(entries) do record(entry, dir) end
-                end
-            end
-        end
-    end
-    return cc, cxx
-end
-
--- Pure PATH lookup: resolving a compiler must not spawn a child process,
--- because exec.capture/exec.run call toolchain.env() -> flags() -> compiler().
-local function path_has_program(name)
-    if type(name) ~= "string" or name == "" then return false end
-    if name:find("/") or name:find("\\", 1, true) then return fs.isfile(name) end
-    local path = getenv("PATH")
-    if path == "" then path = "/usr/bin:/bin" end
-    for dir in path:gmatch("[^:;]+") do
-        if fs.isfile(util.join(dir, name)) or
-           fs.isfile(util.join(dir, name .. ".exe")) then
-            return true
-        end
-    end
-    return false
-end
-
-local function gcc_fallback(kind)
-    if getenv("GCPKG_ALLOW_GCC_FALLBACK") ~= "1" then return nil end
-    return kind == "cxx" and "g++" or "gcc"
-end
-
 local function resolve_compiler(kind)
-    local defaults = M.platform_defaults()
-    local explicit = configured_compiler(kind, defaults)
-    if explicit then return explicit, "configured" end
-    if not M.cache.scanned_cc then
-        M.cache.scanned_cc, M.cache.scanned_cxx = scan_compilers(M.llvm_dirs())
+    local explicit = configured_compiler(kind)
+    if explicit then
+        local drv = M.driver_for_binary(explicit)
+        if drv and type(drv.adapt_cross_compiler) == "function" then
+            return drv.adapt_cross_compiler(kind, explicit, "configured", M)
+        end
+        return explicit, "configured"
     end
-    local cc, cxx = M.cache.scanned_cc, M.cache.scanned_cxx
-    local ccVersions, cxxVersions = util.keys(cc), util.keys(cxx)
-    table.sort(ccVersions, function(a, b) return a > b end)
-    table.sort(cxxVersions, function(a, b) return a > b end)
-    -- Prefer matching version pairs: clang-23 + clang++-23.
-    for _, v in ipairs(ccVersions) do
-        if cxx[v] then
-            local source = v > 0 and ("clang-" .. tostring(v)) or "clang"
-            return (kind == "cxx") and cxx[v] or cc[v], source
+
+    local drivers = M.drivers()
+    local hints = {}
+    -- Pass 1: default / non-opt-in drivers in priority order.
+    for _, item in ipairs(drivers) do
+        local e, mod = item.entry, item.mod
+        if not e.opt_in_env and type(mod.resolve_compiler) == "function" then
+            local bin, src = mod.resolve_compiler(kind, M, { fallback = false })
+            if bin and bin ~= "" then return bin, src or e.name end
+            if type(mod.missing_compiler_hint) == "function" then
+                hints[#hints + 1] = mod.missing_compiler_hint(kind)
+            end
         end
     end
-    -- Mismatched versions are still better than no clang; warn once.
-    local candidate = (kind == "cxx") and
-                      (cxx[cxxVersions[1]] or cxx[0]) or
-                      (cc[ccVersions[1]] or cc[0])
-    if candidate then
-        if not M.cache.mismatchWarn and gcpkg.log and gcpkg.log.warn then
-            gcpkg.log.warn("  versioned clang pair mismatch; using " .. candidate)
-            M.cache.mismatchWarn = true
+    -- Pass 2: opt-in fallback drivers in priority order.
+    for _, item in ipairs(drivers) do
+        local e, mod = item.entry, item.mod
+        if e.opt_in_env and type(mod.resolve_compiler) == "function" then
+            local bin, src = mod.resolve_compiler(kind, M, { fallback = true })
+            if bin and bin ~= "" then return bin, src or e.name end
         end
-        return candidate, "clang (version mismatch)"
     end
-    local fallback = gcc_fallback(kind)
-    if fallback then return fallback, "gcc (GCPKG_ALLOW_GCC_FALLBACK=1)" end
-    error("no clang compiler found for " .. kind ..
-          " (looked for clang[-N] / clang++[-N] in PATH, $GCPKG_LLVM_HOME/bin " ..
-          "and /usr/lib/llvm-*/bin).\n" ..
-          "  Install LLVM, e.g. Linux: wget https://apt.llvm.org/llvm.sh && " ..
-          "chmod +x llvm.sh && sudo ./llvm.sh <version>\n" ..
-          "  Or set --cc/--cxx, GCPKG_CC/GCPKG_CXX, compiler.cc/cxx in " ..
-          "gcpkg.yaml, or use `gcpkg llvm use DIR`.\n" ..
-          "  gcc/MSVC is never the default; GCPKG_ALLOW_GCC_FALLBACK=1 " ..
-          "opts in to gcc explicitly.")
+    if #hints > 0 then
+        error(table.concat(hints, "\n"))
+    end
+    error("gcpkg: no compiler driver resolved '" .. tostring(kind) ..
+          "' (configure --cc/--cxx or register a driver plugin in toolchains/drivers.yaml)")
 end
 
 function M.compiler(kind)
@@ -583,20 +818,6 @@ function M.compiler(kind)
     M.cache = M.cache or {}
     if M.cache[kind] then return M.cache[kind] end
     local value, source = resolve_compiler(kind)
-    -- For cross builds with an explicitly chosen gcc family, prefer a
-    -- triplet-prefixed cross compiler when one exists.
-    if M.is_cross() and M.family(value) == "gcc" then
-        local prefix = M.cross_prefix()
-        if prefix then
-            local b = basename(value):lower():gsub("%.exe$", "")
-            local name = (b:find("g++", 1, true) or b:find("c++", 1, true)) and "g++" or "gcc"
-            local crossName = prefix .. name
-            if path_has_program(crossName) then
-                value = crossName
-                source = "cross-" .. source
-            end
-        end
-    end
     M.cache[kind] = value
     M.cache[kind .. "_source"] = source
     return value
@@ -613,142 +834,102 @@ function M.compiler_for_files(kind)
     kind = (kind == "cxx") and "cxx" or "cc"
     local ok, value = pcall(M.compiler, kind)
     if ok and value and value ~= "" then return value end
-    return kind == "cxx" and "clang++" or "clang"
+    local drv = M.default_driver()
+    if drv and type(drv.default_binary) == "function" then
+        return drv.default_binary(kind)
+    end
+    return kind == "cxx" and "c++" or "cc"
 end
 
 function M.family(value)
-    value = basename(value):lower():gsub("%.exe$", "")
-    if value:find("clang", 1, true) or value:find("zig", 1, true) then return "clang" end
-    if value:find("gcc", 1, true) or value:find("g++", 1, true) or
-       value == "cc" or value == "c++" then return "gcc" end
+    local drv, entry = M.driver_for_binary(value)
+    if entry then return entry.name end
+    if drv and drv.name then return drv.name end
     return "unknown"
 end
 
---- Return the active compiler ABI family (`"clang"` or `"gcc"`).
---- Clang is always the 1st-class default unless GCC was explicitly configured.
-function M.active_compiler_family()
+function M.active_driver(overrideFamily)
+    if overrideFamily and overrideFamily ~= "" then
+        local drv, entry = M.driver(overrideFamily)
+        if drv then return drv, entry end
+    end
     local prof = M.abi_profile()
-    if prof and prof.backend == "gcc" then return "gcc" end
-    if prof and (prof.backend == "clang" or prof.backend == "zig") then
-        local ok, cc = pcall(M.compiler, "cc")
-        if ok and cc and M.family(cc) == "gcc" then
-            return "gcc"
+    if prof and prof.backend and prof.backend ~= "" then
+        local okCc, cc = pcall(M.compiler, "cc")
+        if okCc and cc and cc ~= "" then
+            local binDrv, binEntry = M.driver_for_binary(cc)
+            if binDrv then return binDrv, binEntry end
         end
-        return "clang"
+        local bDrv, bEntry = M.driver(prof.backend)
+        if bDrv then return bDrv, bEntry end
     end
-    local ok, cc = pcall(M.compiler, "cc")
-    if ok and cc then
-        local fam = M.family(cc)
-        if fam == "gcc" or fam == "clang" then return fam end
+    local okCc, cc = pcall(M.compiler, "cc")
+    if okCc and cc and cc ~= "" then
+        local binDrv, binEntry = M.driver_for_binary(cc)
+        if binDrv then return binDrv, binEntry end
     end
-    return "clang"
+    return M.default_driver()
 end
 
---- Locate GCC (`gcc` / `g++`) explicitly for ports marked `compiler_policy = "gcc-only"`.
---- Never used as default for regular ports (Clang remains 1st-class citizen).
-function M.find_gcc(kind)
+function M.active_compiler_family()
+    local _, entry = M.active_driver()
+    if entry and entry.name then return entry.name end
+    local defDrv, defEntry = M.default_driver()
+    return (defEntry and defEntry.name) or (defDrv and defDrv.name) or "unknown"
+end
+
+--- Resolve a compiler from a specific named driver plugin (e.g. for ports with
+--- `compiler_policy: "<driver>-only"`).
+function M.find_driver_compiler(driverName, kind)
     kind = (kind == "cxx") and "cxx" or "cc"
-    local names = (kind == "cxx")
-        and { "g++", "g++-14", "g++-13", "g++-12", "g++-11" }
-        or  { "gcc", "gcc-14", "gcc-13", "gcc-12", "gcc-11" }
-    -- 1. Check store-managed gcc port first if installed
-    local okStore, storeRoot = pcall(function() return paths.store_root() end)
-    if okStore and storeRoot and storeRoot ~= "" then
-        local pkgDir = util.join(storeRoot, "pkg")
-        if fs.isdir(pkgDir) then
-            for _, entry in ipairs(fs.listdir(pkgDir) or {}) do
-                if entry:match("^gcc") then
-                    for _, n in ipairs(names) do
-                        local cand = util.join(pkgDir, entry, "bin", n)
-                        if fs.isfile(cand) then return cand end
-                    end
-                end
-            end
+    local drv = M.driver(driverName)
+    if not drv or type(drv.resolve_compiler) ~= "function" then
+        error("gcpkg: toolchain driver plugin '" .. tostring(driverName) .. "' is not registered", 0)
+    end
+    local bin = drv.resolve_compiler(kind, M, { fallback = false })
+    if not bin or bin == "" then
+        error("gcpkg: compiler driver '" .. tostring(driverName) .. "' could not locate '" .. kind .. "' in store or PATH", 0)
+    end
+    return bin
+end
+
+--- Generic port compiler resolution hook for `port.lua`: handles per-port
+--- `compiler_policy` (`"<driver>-only"`) and backend shims (e.g. hermetic libc
+--- drivers) purely via registered driver plugins.
+function M.resolve_port_compilers(compilerPolicy, abiSurface, st, fallbackCc, fallbackCxx)
+    local ccReal = fallbackCc
+    local cxxReal = fallbackCxx
+    local forcedFamily = type(compilerPolicy) == "string" and compilerPolicy:match("^([%w_%-]+)%-only$") or nil
+    if forcedFamily and abiSurface ~= "header" then
+        ccReal = M.find_driver_compiler(forcedFamily, "cc")
+        cxxReal = M.find_driver_compiler(forcedFamily, "cxx")
+        return ccReal, cxxReal, forcedFamily
+    end
+    local prof = M.abi_profile()
+    local backendDrv = prof and prof.backend and M.driver(prof.backend) or nil
+    if backendDrv and type(backendDrv.prepare_shim) == "function" then
+        local shim = backendDrv.prepare_shim(M, st, abiSurface)
+        if type(shim) == "table" and shim.cc and shim.cxx then
+            return shim.cc, shim.cxx, M.active_compiler_family()
         end
     end
-    -- 2. Search PATH
-    local pathEnv = getenv("PATH")
-    for dir in pathEnv:gmatch("[^:;]+") do
-        for _, n in ipairs(names) do
-            local cand = util.join(dir, n)
-            if fs.isfile(cand) then return cand end
-        end
-    end
-    error("gcpkg: gcc-only port requires '" .. names[1] .. "', but no GCC compiler was found in $GCPKG_STORE or PATH", 0)
+    return ccReal, cxxReal, M.active_compiler_family()
 end
 
 local function explicit_linker()
-    return option("ld", { "GCPKG_LD", "GCPKG_LINKER" }, "linker")
+    return M.option("ld", { "GCPKG_LD", "GCPKG_LINKER" }, "linker")
 end
 
--- Resolve the active linker. Default #1 priority is lld (store -> selected LLVM
--- root -> PATH ld.lld[-N] / lld), falling back to system ld only if lld is
--- unavailable.
 local function resolve_linker()
     local explicit = explicit_linker()
     if explicit then return explicit, "configured" end
-
-    -- 1. Store-managed lld / llvm tool port (highest priority when installed)
-    local okStore, storeRoot = pcall(function() return paths.store_root() end)
-    if okStore and storeRoot and storeRoot ~= "" then
-        local pkgDir = util.join(storeRoot, "pkg")
-        if fs.isdir(pkgDir) then
-            local entries = fs.listdir(pkgDir) or {}
-            table.sort(entries, function(a, b) return a > b end)
-            for _, entry in ipairs(entries) do
-                if entry:match("^lld%-") or entry == "lld" or entry:match("^llvm%-") or entry == "llvm" then
-                    for _, b in ipairs({ "ld.lld", "lld" }) do
-                        local cand = util.join(pkgDir, entry, "bin", b)
-                        if fs.isfile(cand) then return cand, "store:" .. entry end
-                    end
-                end
-            end
-        end
-    end
-
-    -- 2. Sibling of the resolved clang binary / discovered LLVM roots
     local okCc, ccPath = pcall(M.compiler, "cc")
-    if okCc and type(ccPath) == "string" and (ccPath:find("/") or ccPath:find("\\", 1, true)) then
-        local sib = util.join(util.dirname(ccPath), "ld.lld")
-        if fs.isfile(sib) then return sib, "lld" end
+    ccPath = okCc and ccPath or nil
+    local drv = M.active_driver()
+    if drv and type(drv.resolve_linker) == "function" then
+        local ld, src = drv.resolve_linker(M, ccPath)
+        if ld and ld ~= "" then return ld, src or drv.name end
     end
-    for _, dir in ipairs(M.llvm_dirs()) do
-        local cand = util.join(dir, "ld.lld")
-        if fs.isfile(cand) then return cand, "lld" end
-    end
-
-    -- 3. PATH scan for ld.lld, ld.lld-<N>, lld (prefer highest version)
-    local bestVer, bestPath = -1, nil
-    local pathEnv = getenv("PATH")
-    if pathEnv == "" then pathEnv = "/usr/bin:/bin" end
-    for dir in pathEnv:gmatch("[^:;]+") do
-        if not dir:match("^/mnt/[a-zA-Z]/") then
-            local ok, entries = pcall(fs.listdir, dir)
-            if ok and type(entries) == "table" then
-                for _, entry in ipairs(entries) do
-                    local name = tostring(entry):lower():gsub("%.exe$", "")
-                    if name == "ld.lld" then
-                        local full = util.join(dir, entry)
-                        if fs.isfile(full) and bestVer < 0 then
-                            bestVer, bestPath = 0, full
-                        end
-                    elseif name:match("^ld%.lld%-(%d+)$") then
-                        local v = tonumber(name:match("^ld%.lld%-(%d+)$")) or 0
-                        local full = util.join(dir, entry)
-                        if fs.isfile(full) and v > bestVer then
-                            bestVer, bestPath = v, full
-                        end
-                    end
-                end
-            end
-        end
-    end
-    if bestPath then
-        local src = bestVer > 0 and ("lld-" .. tostring(bestVer)) or "lld"
-        return bestPath, src
-    end
-
-    -- 4. Fallback to host ld only when lld is absent
     return "ld", "fallback:ld"
 end
 
@@ -767,9 +948,6 @@ function M.linker_source()
     return M.cache.ld_source or "configured"
 end
 
--- Resolve a companion binutils tool (`ar`, `ranlib`, `nm`, `strip`, `objdump`).
--- Prefers target-prefixed cross binutils when cross-compiling, then LLVM's
--- `llvm-<name>` alongside the active Clang toolchain, falling back to `<name>`.
 function M.bintool(name)
     if M.is_cross() then
         local prefix = M.cross_prefix()
@@ -778,106 +956,58 @@ function M.bintool(name)
         end
     end
     local okCc, ccPath = pcall(M.compiler, "cc")
-    if okCc and ccPath and M.family(ccPath) == "clang" then
-        local llvmTool = "llvm-" .. name
-        if ccPath:find("/") or ccPath:find("\\", 1, true) then
-            local cand = util.join(util.dirname(ccPath), llvmTool)
-            if fs.isfile(cand) then return cand end
-        end
-        for _, dir in ipairs(M.llvm_dirs()) do
-            local cand = util.join(dir, llvmTool)
-            if fs.isfile(cand) then return cand end
-        end
-        if path_has_program(llvmTool) then return llvmTool end
+    ccPath = okCc and ccPath or nil
+    local drv = M.active_driver()
+    if drv and type(drv.bintool) == "function" then
+        local tool = drv.bintool(name, ccPath, M)
+        if tool and tool ~= "" then return tool end
     end
     return name
 end
 
--- Driver link-stage flags (e.g. -fuse-ld=lld). Never pass to compile-only -c
--- invocations; inject only into link commands (LDFLAGS, CMAKE_*_LINKER_FLAGS,
--- Meson *_link_args, cc.link).
-function M.linker_flags()
+function M.linker_flags(overrideFamily)
     local ld = M.linker()
     local src = M.linker_source()
     if not ld or ld == "" then return {} end
-    if src == "fallback:ld" then return {} end
-
-    local base = basename(ld):lower():gsub("%.exe$", "")
-    if base == "ld" or base == "ld.bfd" or base == "bfd" then
-        return src == "configured" and { "-fuse-ld=bfd" } or {}
+    local okCc, ccPath = pcall(M.compiler, "cc")
+    ccPath = okCc and ccPath or nil
+    local drv = M.active_driver(overrideFamily)
+    if drv and type(drv.linker_flags) == "function" then
+        return drv.linker_flags(ld, src, ccPath, M) or {}
     end
-    if base == "lld" or base == "ld.lld" or base:match("^ld%.lld%-(%d+)$") then
-        -- When ld.lld lives alongside the resolved clang (or is unversioned on
-        -- PATH), `-fuse-ld=lld` works cleanly across clang, CMake, Meson, and
-        -- libtool; otherwise pass the exact absolute path so clang finds it.
-        local okCc, ccPath = pcall(M.compiler, "cc")
-        if okCc and type(ccPath) == "string" and
-           util.dirname(ccPath) == util.dirname(ld) and base == "ld.lld" then
-            return { "-fuse-ld=lld" }
-        end
-        if ld:find("/") or ld:find("\\", 1, true) then
-            return { "-fuse-ld=" .. ld }
-        end
-        return { "-fuse-ld=lld" }
-    end
-    return { "-fuse-ld=" .. ld }
+    return {}
 end
 
--- Flags every compiler invocation needs for the selected target. Use the
--- ACTUAL resolved compiler family: with GCPKG_ALLOW_GCC_FALLBACK=1 a missing
--- clang resolves to gcc, which must not receive clang's --target option.
--- compiler() is pure filesystem/PATH scanning now, so this cannot recurse into
--- exec.capture() even when a child process inherits toolchain.env().
-local function flags_family()
-    local ok, value = pcall(M.compiler, "cc")
-    if ok and value and value ~= "" then
-        local resolved = M.family(value)
-        if resolved ~= "unknown" then return resolved end
+function M.flags(overrideFamily)
+    local drv = M.active_driver(overrideFamily)
+    local prof = M.abi_profile()
+    if drv and type(drv.compile_flags) == "function" then
+        return drv.compile_flags(M, prof) or {}
     end
-    return M.family(peek_compiler("cc"))
-end
-
-function M.flags()
     local out = {}
     if M.is_cross() then
-        local family = flags_family()
-        if family == "clang" or family == "unknown" then
-            out[#out + 1] = "--target=" .. M.target()
-        end
         local sysroot = M.sysroot()
         if sysroot then out[#out + 1] = "--sysroot=" .. sysroot end
     end
-    local abiMod = require("gcpkg.abi")
-    local prof = M.abi_profile()
-    local isaFlag = abiMod.isa_compiler_flag(prof.isa, prof.arch)
-    if isaFlag then
-        out[#out + 1] = isaFlag
-    end
     return out
 end
 
---- C++-only ABI flags (NEVER emitted into CFLAGS so C compilers stay clean).
-function M.cxx_abi_flags()
-    local out = {}
+function M.cxx_abi_flags(overrideFamily)
+    local drv = M.active_driver(overrideFamily)
     local prof = M.abi_profile()
-    if prof.cxx_stdlib == "libc++" then
-        out[#out + 1] = "-stdlib=libc++"
-    elseif prof.cxx_stdlib == "libstdc++" then
-        if prof.cxx11_abi == 0 then
-            out[#out + 1] = "-D_GLIBCXX_USE_CXX11_ABI=0"
-        end
+    if drv and type(drv.cxx_abi_flags) == "function" then
+        return drv.cxx_abi_flags(M, prof) or {}
     end
-    return out
+    return {}
 end
 
---- Link-time ABI flags (e.g. `-stdlib=libc++` when linking with clang++).
-function M.abi_link_flags()
-    local out = {}
+function M.abi_link_flags(overrideFamily)
+    local drv = M.active_driver(overrideFamily)
     local prof = M.abi_profile()
-    if prof.cxx_stdlib == "libc++" then
-        out[#out + 1] = "-stdlib=libc++"
+    if drv and type(drv.abi_link_flags) == "function" then
+        return drv.abi_link_flags(M, prof) or {}
     end
-    return out
+    return {}
 end
 
 local function append_flags(base, key, flags)
@@ -891,34 +1021,24 @@ local function append_flags(base, key, flags)
     return out
 end
 
--- Extra environment for build hooks / project builds. Does NOT set CC/CXX:
--- those stay pointed at gcpkg-intercept wrappers.
--- Optional `opts.compiler_family == "gcc"` adapts flags for `gcc-only` ports
--- (omitting Clang-only `-stdlib=libc++` and Clang-only `-fuse-ld=lld`).
 function M.env(base, opts)
     base = base or {}
     opts = opts or {}
-    local isGccBuild = (opts.compiler_family == "gcc")
+    local fam = opts.compiler_family
+    local drv = M.active_driver(fam)
     local e = {}
     local chainload = getenv("GCPKG_CHAINLOAD_TOOLCHAIN_FILE")
     if chainload ~= "" then e.GCPKG_CHAINLOAD_TOOLCHAIN_FILE = chainload end
-    local flags = M.flags()
-    local cxxAbiFlags = isGccBuild and {} or M.cxx_abi_flags()
-    if isGccBuild then
-        local prof = M.abi_profile()
-        if prof.cxx11_abi == 0 then
-            cxxAbiFlags[#cxxAbiFlags + 1] = "-D_GLIBCXX_USE_CXX11_ABI=0"
-        end
-    end
-    local abiLdFlags = isGccBuild and {} or M.abi_link_flags()
-    local ldFlags = isGccBuild and {} or M.linker_flags()
+
+    local flags = M.flags(fam)
+    local cxxAbiFlags = M.cxx_abi_flags(fam)
+    local abiLdFlags = M.abi_link_flags(fam)
+    local ldFlags = M.linker_flags(fam)
     if #flags > 0 then
         local text = table.concat(flags, " ")
         e.CFLAGS = append_flags(base, "CFLAGS", flags)
         e.CXXFLAGS = append_flags(base, "CXXFLAGS", flags)
         e.LDFLAGS = append_flags(base, "LDFLAGS", flags)
-        -- gcpkg-intercept injects these into every real compiler argv, so
-        -- compile_commands.json / clangd see the cross/ISA target too.
         e.GCPKG_COMPILER_FLAGS = text
     end
     if #cxxAbiFlags > 0 then
@@ -927,13 +1047,13 @@ function M.env(base, opts)
     if #abiLdFlags > 0 then
         e.LDFLAGS = append_flags({ LDFLAGS = e.LDFLAGS or (type(base) == "table" and base.LDFLAGS) or getenv("LDFLAGS") }, "LDFLAGS", abiLdFlags)
     end
-    local zigTgt = M.zig_target()
-    if zigTgt then
-        e.GCPKG_ZIG_TARGET = zigTgt
-    end
     if #ldFlags > 0 then
         local curLd = e.LDFLAGS or (type(base) == "table" and base.LDFLAGS) or getenv("LDFLAGS") or ""
-        if not tostring(curLd):find("-fuse-ld=", 1, true) then
+        local alreadyHasLd = false
+        for _, f in ipairs(ldFlags) do
+            if curLd:find(f, 1, true) then alreadyHasLd = true; break end
+        end
+        if not alreadyHasLd then
             e.LDFLAGS = append_flags({ LDFLAGS = curLd }, "LDFLAGS", ldFlags)
         end
     end
@@ -941,14 +1061,23 @@ function M.env(base, opts)
     if okLd and resolvedLd and resolvedLd ~= "" then
         e.GCPKG_LINKER = resolvedLd
     end
+    -- Let active driver & backend driver contribute any driver-specific env vars.
+    local prof = M.abi_profile()
+    local seenDrv = {}
+    for _, d in ipairs({ drv, prof and prof.backend and M.driver(prof.backend) or nil }) do
+        if d and not seenDrv[d] then
+            seenDrv[d] = true
+            if type(d.extra_env) == "function" then
+                for k, v in pairs(d.extra_env(M) or {}) do e[k] = v end
+            end
+        end
+    end
     if M.is_cross() then
         local target = M.target()
         e.GCPKG_TARGET_TRIPLE = target
         e.GCPKG_TARGET_TRIPLET = target
         local prefix = M.cross_prefix()
         if prefix then e.GCPKG_CROSS_PREFIX = prefix end
-        -- Let any registered build-system plugin contribute cross env keys
-        -- (e.g. GCPKG_CMAKE_CROSS_FILE, GCPKG_MESON_CROSS_FILE) without hardcoding here.
         local okBR, buildRules = pcall(require, "gcpkg.build_rules")
         if okBR and buildRules then
             for _, entry in ipairs(buildRules.ordered_plugins()) do
@@ -961,17 +1090,17 @@ function M.env(base, opts)
         local sysroot = M.sysroot()
         if sysroot then
             e.GCPKG_SYSROOT = sysroot
-            e.PKG_CONFIG_SYSROOT_DIR = sysroot
-            local dirs = { util.join(sysroot, "usr", "lib", "pkgconfig"),
-                           util.join(sysroot, "usr", "share", "pkgconfig") }
-            local prev = (type(base) == "table" and base.PKG_CONFIG_LIBDIR) or
-                         getenv("PKG_CONFIG_LIBDIR") or ""
-            e.PKG_CONFIG_LIBDIR = trim((prev ~= "" and prev .. ":" or "") ..
-                                       table.concat(dirs, ":"))
+        end
+        local okCh, channels = pcall(require, "gcpkg.channels")
+        if okCh and channels and channels.ordered_plugins then
+            for _, entry in ipairs(channels.ordered_plugins()) do
+                local okP, mod = pcall(channels.load, entry.name, { direct = true })
+                if okP and type(mod) == "table" and type(mod.toolchain_env) == "function" then
+                    pcall(mod.toolchain_env, e, M, base)
+                end
+            end
         end
     end
-    local home = M.llvm_home()
-    if home then e.GCPKG_LLVM_HOME = home end
     return e
 end
 
@@ -987,10 +1116,6 @@ function M.path_has_program(name)
     return path_has_program(name)
 end
 
--- Build-system-specific cross-toolchain adapters (`cmake_*`, `meson_*`,
--- `autotools_*`, etc.) live purely in `core-ports/systems/<sys>/rules.lua`
--- and are forwarded dynamically via `__index` below.
-
 function M.validate()
     local sysroot = M.sysroot()
     if sysroot and not fs.isdir(sysroot) then
@@ -1003,15 +1128,21 @@ function M.fingerprint(surface)
     local ok, cc = pcall(M.compiler, "cc")
     local ok2, cxx = pcall(M.compiler, "cxx")
     local parts = {
-        "platform=" .. M.platform_defaults().platform,
+        "platform=" .. M.normalize_platform(),
+        "driver=" .. M.active_compiler_family(),
         "cc=" .. (ok and cc or "unresolved"),
         "cxx=" .. (ok2 and cxx or "unresolved"),
         "target=" .. (M.target() or "native"),
         "sysroot=" .. (M.sysroot() or ""),
         "prefix=" .. (M.cross_prefix() or ""),
-        "llvm=" .. (M.llvm_home() or ""),
         "flags=" .. table.concat(M.flags(), " "),
     }
+    local drv = M.active_driver()
+    if drv and type(drv.fingerprint_parts) == "function" then
+        for _, p in ipairs(drv.fingerprint_parts(M) or {}) do
+            parts[#parts + 1] = p
+        end
+    end
     local expLd = explicit_linker()
     if expLd then parts[#parts + 1] = "ld=" .. expLd end
     local abiMod = require("gcpkg.abi")
@@ -1027,29 +1158,26 @@ function M.describe()
     local log = require("gcpkg.log")
     local function safe(kind)
         local ok, value = pcall(M.compiler, kind)
-        return ok and value or "(no clang found; see docs/TOOLCHAIN.md)"
+        return ok and value or "(unresolved; configure --cc/--cxx or driver plugin)"
     end
     local function safeSource(kind)
         local ok, value = pcall(M.compiler_source, kind)
         return ok and value or "unresolved"
     end
     local okLd, ldVal = pcall(M.linker)
+    local drv, drvEntry = M.active_driver()
     log.step("toolchain:")
-    log.info("  cc                  : " .. safe("cc") ..
-             " [" .. safeSource("cc") .. "]")
-    log.info("  cxx                 : " .. safe("cxx") ..
-             " [" .. safeSource("cxx") .. "]")
-    log.info("  ld                  : " .. (okLd and ldVal or "ld") ..
-             " [" .. M.linker_source() .. "]")
-    log.info("  default policy      : clang + lld (never gcc/MSVC); WSL == linux")
+    log.info("  driver              : " .. ((drvEntry and drvEntry.name) or "unknown"))
+    log.info("  cc                  : " .. safe("cc") .. " [" .. safeSource("cc") .. "]")
+    log.info("  cxx                 : " .. safe("cxx") .. " [" .. safeSource("cxx") .. "]")
+    log.info("  ld                  : " .. (okLd and ldVal or "ld") .. " [" .. M.linker_source() .. "]")
     log.info("  platform            : " .. M.normalize_platform())
     log.info("  host triple         : " .. M.host_triple())
     log.info("  target              : " .. (M.target() or "native"))
     log.info("  sysroot             : " .. (M.sysroot() or "(none)"))
     log.info("  cross               : " .. (M.is_cross() and "yes" or "no"))
     log.info("  cross prefix        : " .. (M.cross_prefix() or "(none)"))
-    log.info("  compiler flags      : " ..
-             (#M.flags() > 0 and table.concat(M.flags(), " ") or "(none)"))
+    log.info("  compiler flags      : " .. (#M.flags() > 0 and table.concat(M.flags(), " ") or "(none)"))
     local prof = M.abi_profile()
     log.info("  abi profile         : libc=" .. tostring(prof.libc)
              .. (prof.libc_version and ("@" .. prof.libc_version) or "")
@@ -1057,21 +1185,18 @@ function M.describe()
              .. ", cxx11_abi=" .. tostring(prof.cxx11_abi)
              .. ", isa=" .. tostring(prof.isa)
              .. ", backend=" .. tostring(prof.backend))
-    local rootsOk, roots = pcall(M.llvm_roots)
-    if not rootsOk or type(roots) ~= "table" then roots = {} end
-    local shown = {}
-    for i = 1, math.min(3, #roots) do shown[#shown + 1] = roots[i] end
-    log.info("  llvm home           : " ..
-             (M.llvm_home() or roots[1] or "(none)") ..
-             (M.llvm_home() and " [configured]" or " [auto]"))
-    log.info("  llvm roots          : " ..
-             (#shown > 0 and table.concat(shown, ", ") or "(none)"))
+    if drv and type(drv.describe_lines) == "function" then
+        for _, line in ipairs(drv.describe_lines(M) or {}) do
+            log.info(line)
+        end
+    end
     if M.is_cross() then
         local okBr, br = pcall(require, "gcpkg.build_rules")
-        if okBr and br and br.ordered_plugins then
+        if okBr and br and br.ordered_plugins and br.load then
             for _, p in ipairs(br.ordered_plugins() or {}) do
-                if type(p.spec) == "table" and type(p.spec.cross_describe) == "function" then
-                    local okD, desc = pcall(p.spec.cross_describe, M)
+                local okMod, mod = pcall(br.load, p.name, { direct = true })
+                if okMod and type(mod) == "table" and type(mod.cross_describe) == "function" then
+                    local okD, desc = pcall(mod.cross_describe, M)
                     if okD and type(desc) == "string" and desc ~= "" then
                         log.info(string.format("  %-19s : %s", p.name .. " cross", desc))
                     end
@@ -1085,32 +1210,41 @@ end
 function M.describe_once()
     if M.described then return end
     M.validate()
-    -- Fail early and explain how to install/choose LLVM instead of silently
-    -- falling back to gcc/MSVC.
     M.compiler("cc")
     M.compiler("cxx")
     M.describe()
 end
 
--- Make this the single sys.compiler knob even when a module is required
--- directly by a unit-test shim rather than through lua/main.lua.
 if type(gcpkg) == "table" and type(gcpkg.sys) == "table" then
     gcpkg.sys.compiler = function(kind)
         return M.compiler(kind == "cxx" and "cxx" or "cc")
     end
 end
 
+-- Dynamic forwarding to:
+--   1. Build-system plugin helpers (`<sys>_<fn>` -> `systems/<sys>/rules.lua:toolchain_<fn>`)
+--   2. Toolchain driver plugin helpers (`<drv>_<fn>` -> `toolchains/<drv>/driver.lua:<drv>_<fn>` or `<fn>`)
 return setmetatable(M, {
     __index = function(_, key)
         if type(key) ~= "string" then return nil end
-        local sys, fn = key:match("^([a-z0-9]+)_(.+)$")
-        if not sys or not fn then return nil end
+        local prefix, fn = key:match("^([a-z0-9]+)_(.+)$")
+        if not prefix or not fn then return nil end
         local okBR, buildRules = pcall(require, "gcpkg.build_rules")
-        if not okBR or not buildRules or not buildRules.spec_for(sys) then return nil end
-        local okP, mod = pcall(buildRules.load, sys, { direct = true })
-        if not okP or type(mod) ~= "table" then return nil end
-        local targetFn = mod["toolchain_" .. fn]
-        if type(targetFn) == "function" then return targetFn end
+        if okBR and buildRules and buildRules.spec_for(prefix) then
+            local okP, mod = pcall(buildRules.load, prefix, { direct = true })
+            if okP and type(mod) == "table" and type(mod["toolchain_" .. fn]) == "function" then
+                return mod["toolchain_" .. fn]
+            end
+        end
+        local drv = M.driver(prefix)
+        if drv then
+            local direct = drv[key] or drv[fn]
+            if type(direct) == "function" then
+                return function(...)
+                    return direct(M, ...)
+                end
+            end
+        end
         return nil
     end,
 })

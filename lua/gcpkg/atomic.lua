@@ -1,8 +1,9 @@
--- gcpkg.atomic -- reusable helpers for lean, version-resilient atomic ports.
--- Centralizes upstream version/SOVERSION detection, version-range checks,
--- dynamic source collection, transitive dependency flag aggregation, and
--- standard pkg-config / CMake package export generation so individual ports
--- never duplicate boilerplate.
+-- gcpkg.atomic -- pure microkernel helpers for version-resilient atomic ports.
+--
+-- Contains ZERO build-system or package-export format hardcoding.
+-- Build-file version detection is dispatched to registered `build_rules`
+-- plugins (`plugin.detect_version(srcDir)`), and ecosystem export helpers
+-- are resolved dynamically from `channels` / `build_rules` plugins via __index.
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
@@ -42,24 +43,23 @@ local function cmp_semver(a, b)
 end
 
 --- Detect upstream library version & SOVERSION dynamically from source tree.
--- Inspects optional custom patterns on specified files first, then falls back
--- to standard upstream metadata files (VERSION, libversion, CMakeLists.txt,
--- meson.build, configure.ac), and finally to `fallback`.
 function M.detect_version(srcDir, fallback, opts)
     opts = opts or {}
     local ver, sover
 
-    if opts.cmake_patterns or opts.sover_patterns then
-        local cm = fs.read(util.join(srcDir, opts.cmake_file or "CMakeLists.txt")) or ""
-        if opts.cmake_patterns then
-            for _, pat in ipairs(opts.cmake_patterns) do
-                local m = cm:match(pat)
+    local patFile = opts.file
+    local verPats = opts.patterns
+    if patFile and (verPats or opts.sover_patterns) then
+        local txt = fs.read(util.join(srcDir, patFile)) or ""
+        if verPats then
+            for _, pat in ipairs(verPats) do
+                local m = txt:match(pat)
                 if m then ver = m; break end
             end
         end
         if opts.sover_patterns then
             for _, pat in ipairs(opts.sover_patterns) do
-                local m = cm:match(pat)
+                local m = txt:match(pat)
                 if m then sover = m; break end
             end
         end
@@ -75,29 +75,20 @@ function M.detect_version(srcDir, fallback, opts)
         end
     end
 
+    -- Delegate build-file version detection to registered build-system plugins.
     if not ver then
-        local cm = fs.read(util.join(srcDir, "CMakeLists.txt"))
-        if cm then
-            local m = cm:match("project%s*%([^%)]-VERSION%s+([%d%.]+)")
-                   or cm:match("CMAKE_PROJECT_VERSION%s+([%d%.]+)")
-            if m then ver = m end
-        end
-    end
-
-    if not ver then
-        local mb = fs.read(util.join(srcDir, "meson.build"))
-        if mb then
-            local m = mb:match("version%s*:%s*'([%d%.]+)'")
-                   or mb:match('version%s*:%s*"([%d%.]+)"')
-            if m then ver = m end
-        end
-    end
-
-    if not ver then
-        local ac = fs.read(util.join(srcDir, "configure.ac"))
-        if ac then
-            local m = ac:match("AC_INIT%s*%([^,]+,%s*%[?([%d%.]+)%]?")
-            if m then ver = m end
+        local okBr, buildRules = pcall(require, "gcpkg.build_rules")
+        if okBr and buildRules and buildRules.ordered_plugins then
+            for _, entry in ipairs(buildRules.ordered_plugins(opts.roots)) do
+                local okMod, mod = pcall(buildRules.load, entry.name, { direct = true, roots = opts.roots })
+                if okMod and type(mod) == "table" and type(mod.detect_version) == "function" then
+                    local okV, v = pcall(mod.detect_version, srcDir)
+                    if okV and type(v) == "string" and v ~= "" then
+                        ver = v
+                        break
+                    end
+                end
+            end
         end
     end
 
@@ -118,7 +109,6 @@ function M.detect_version(srcDir, fallback, opts)
     return parsed
 end
 
---- Compare semantic versions cleanly for version-specific upstream adaptations.
 function M.version_ge(v, target)
     local a, b = parse_semver(v), parse_semver(target)
     if not a or not b then return false end
@@ -145,10 +135,6 @@ function M.version_in_range(v, min_ver, max_ver)
     return true
 end
 
---- Dispatch version-specific build adaptations across multiple upstream series
--- (e.g., Qt 5 vs 6, FFmpeg 5/6/7, OpenSSL 1.1 vs 3.x, LLVM 18..23).
--- `rules` is an ordered list of `{ min = "x.y.z", max = "x.y.z", apply = fn_or_val }`.
--- Returns the first matching rule's value (or result of calling `apply(parsed)`).
 function M.version_dispatch(version, rules, default_val)
     local cur = parse_semver(version)
     for _, r in ipairs(rules or {}) do
@@ -163,8 +149,6 @@ function M.version_dispatch(version, rules, default_val)
     return default_val
 end
 
---- Warn (or assert when opts.strict == true) if `version` falls outside
--- [min_ver, max_ver], helping maintainers catch breaking upstream bumps early.
 function M.check_version_range(port_name, version, min_ver, max_ver, opts)
     opts = opts or {}
     local cur = parse_semver(version)
@@ -187,8 +171,6 @@ function M.check_version_range(port_name, version, min_ver, max_ver, opts)
     return ok
 end
 
---- Deterministically collect source/header files in `dir` matching any Lua
--- pattern in `include_pats` and excluding any pattern in `exclude_pats`.
 function M.collect_files(dir, include_pats, exclude_pats)
     local out = {}
     local entries = fs.listdir(dir) or {}
@@ -210,7 +192,6 @@ function M.collect_files(dir, include_pats, exclude_pats)
     return out
 end
 
---- Look up a resolved dependency manifest by port name from `ctx.all_dependencies` / `ctx.dependencies`.
 function M.find_dep(ctx, name)
     if type(ctx.dep) == "function" then
         local hit = ctx.dep(name)
@@ -227,15 +208,10 @@ function M.find_dep(ctx, name)
     return nil
 end
 
---- Aggregate include dirs, lib dirs, libs, rpath flags, and link flags from
--- `ctx.all_dependencies` for atomic CLI / wrapper ports.
 function M.collect_dep_flags(ctx, opts)
     opts = opts or {}
     local incs, libdirs, libs, lflags, rpaths = {}, {}, {}, {}, {}
     local libFilter = opts.lib_filter
-    -- `ctx.all_dependencies` is bottom-up (leaves first, direct deps last).
-    -- Unix static linkers require consumers BEFORE their dependencies, so reverse
-    -- when emitting libraries and link flags.
     local topDown = util.reverse(ctx.all_dependencies or {})
     for _, dep in ipairs(topDown) do
         for _, p in ipairs(dep.includes or {}) do incs[#incs + 1] = p end
@@ -277,43 +253,19 @@ function M.collect_dep_flags(ctx, opts)
     }
 end
 
---- Generate a standard pkg-config .pc file in `<prefix>/lib/pkgconfig/<name>.pc`.
-function M.write_pkgconfig(opts)
-    local pcdir = util.join(opts.prefix, "lib", "pkgconfig")
-    fs.mkdirs(pcdir)
-    local lines = {
-        "prefix=" .. opts.prefix,
-        "exec_prefix=${prefix}",
-        "libdir=${exec_prefix}/lib",
-        "includedir=${prefix}/include",
-        "",
-        "Name: " .. opts.name,
-        "Description: " .. (opts.description or opts.name),
-        "Version: " .. tostring(opts.version or "0.0.0"),
-    }
-    if opts.requires and #opts.requires > 0 then
-        lines[#lines + 1] = "Requires: " .. table.concat(opts.requires, " ")
-    end
-    local libsPart = {}
-    if opts.libs and #opts.libs > 0 then
-        if not opts.no_self_libdir then
-            libsPart[#libsPart + 1] = "-L${libdir}"
+return setmetatable(M, {
+    __index = function(_, key)
+        if type(key) ~= "string" then return nil end
+        local okCh, channels = pcall(require, "gcpkg.channels")
+        if okCh and channels and type(channels.resolve_helper) == "function" then
+            local fn = channels.resolve_helper(key)
+            if fn then return fn end
         end
-        if opts.libdirs and #opts.libdirs > 0 then
-            for _, d in ipairs(opts.libdirs) do libsPart[#libsPart + 1] = "-L" .. tostring(d) end
+        local okBr, buildRules = pcall(require, "gcpkg.build_rules")
+        if okBr and buildRules and type(buildRules.resolve_helper) == "function" then
+            local fn = buildRules.resolve_helper(key)
+            if fn then return fn end
         end
-        for _, l in ipairs(opts.libs) do
-            local s = tostring(l)
-            libsPart[#libsPart + 1] = s:sub(1, 1) == "-" and s or ("-l" .. s)
-        end
-    end
-    lines[#lines + 1] = "Libs: " .. table.concat(libsPart, " ")
-    if opts.libs_private and #opts.libs_private > 0 then
-        lines[#lines + 1] = "Libs.private: " .. table.concat(opts.libs_private, " ")
-    end
-    local cflags = opts.cflags or "-I${includedir}"
-    lines[#lines + 1] = "Cflags: " .. cflags
-    fs.write(util.join(pcdir, (opts.pc_name or opts.name) .. ".pc"), table.concat(lines, "\n") .. "\n")
-end
-
-return M
+        return nil
+    end,
+})

@@ -1,8 +1,9 @@
--- Zig build adapter. Runs `zig build` using the self-contained `zig` gcpkg
--- tool port on PATH, installing artifacts directly into <prefix> with all
--- Zig caches isolated inside the port's build directory.
+-- Zig build adapter. Runs `zig build` using `toolchains/zig--ziglang` on PATH,
+-- installing artifacts directly into <prefix> with all Zig caches isolated
+-- inside the port's build directory.
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
+local toolchain = require("gcpkg.toolchain")
 local M = {}
 
 local function optimize_flag(build_type)
@@ -14,10 +15,11 @@ local function optimize_flag(build_type)
 end
 
 function M.all(o)
+    o = o or {}
     local exec = o.exec or gcpkg.exec
     local zig = o.zig or "zig"
-    local src = o.src
-    local prefix = o.prefix
+    local src = assert(o.src, "zig.all: missing src")
+    local prefix = assert(o.prefix, "zig.all: missing prefix")
     local buildDir = o.build_dir or util.join(src, ".zig-build")
     local cacheDir = util.join(buildDir, "zig-cache")
     local globalCache = util.join(buildDir, "zig-global-cache")
@@ -31,13 +33,25 @@ function M.all(o)
         "--cache-dir", cacheDir,
         "--global-cache-dir", globalCache,
     }
-    local hasOpt = false
+    if o.jobs and tonumber(o.jobs) then
+        cmd[#cmd + 1] = "-j" .. tostring(math.tointeger(math.floor(tonumber(o.jobs))) or 1)
+    end
+    local hasOpt, hasTarget = false, false
     for _, a in ipairs(o.args or {}) do
         local s = tostring(a)
         if s:match("^%-Doptimize=") or s:match("^%-Drelease") then
             hasOpt = true
         end
+        if s:match("^%-Dtarget=") then
+            hasTarget = true
+        end
         cmd[#cmd + 1] = s
+    end
+    if not hasTarget and toolchain.is_cross and toolchain.is_cross() then
+        local zt = toolchain.zig_target and toolchain.zig_target() or nil
+        if zt and zt ~= "" then
+            cmd[#cmd + 1] = "-Dtarget=" .. zt
+        end
     end
     if not hasOpt and o.optimize ~= false then
         cmd[#cmd + 1] = "-Doptimize=" .. optimize_flag(o.build_type)
@@ -66,6 +80,7 @@ function M.run_recipe(spec, ctx, h)
     return M.all {
         src = srcDir, build_dir = ctx.build_dir,
         prefix = ctx.prefix, exec = ctx.exec, log = ctx.log,
+        jobs = opt.jobs or cfg.jobs or ctx.jobs,
         env = ctx.env, args = args, build_type = h.build_type,
         zig = cfg.zig, step = cfg.step, optimize = cfg.optimize,
     }

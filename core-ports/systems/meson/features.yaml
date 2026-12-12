@@ -24,7 +24,7 @@ features:
   pkgconf:
     default: true
     description: "Include pkgconf / pkg-config metadata tool (toolchains/pkgconf)"
-    requires: ["pkgconf"]
+    requires: ["toolchains/pkgconf"]
     conflicts: ["rules_only"]
   rules_only:
     default: false

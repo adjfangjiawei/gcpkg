@@ -1,6 +1,5 @@
--- Stable on-disk layout. Dependency source trees live here permanently, which
--- is what makes cross-library clangd navigation work: the absolute paths inside
--- compile_commands.json stay valid after the build finishes.
+-- Stable on-disk layout. Dependency source trees live here permanently so
+-- generated compilation databases keep valid absolute source paths after build.
 local fs = require("gcpkg.fs")
 local json = require("gcpkg.json")
 local util = require("gcpkg.util")

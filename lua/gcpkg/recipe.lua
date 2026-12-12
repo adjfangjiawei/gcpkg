@@ -1,19 +1,29 @@
 -- Declarative port recipes: pure microkernel dispatcher.
 --
--- Zero build-system implementations or templates live here: every `recipe.<kind>`
--- dynamically dispatches to the corresponding plugin port declared in
--- `core-ports/systems/build-systems.yaml` via `gcpkg.build_rules`.
+-- Contains ZERO build-system implementations, ZERO compiler flags, and ZERO
+-- package-export formats. Everything concrete is dispatched dynamically to
+-- `build_rules`, `channels`, and `toolchain` plugins.
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local optionsMod = require("gcpkg.options")
 local M = {}
 
+local function copy_tree(src, dst)
+    if fs.isdir(src) then
+        fs.mkdirs(dst)
+        for _, name in ipairs(fs.listdir(src) or {}) do
+            copy_tree(util.join(src, name), util.join(dst, name))
+        end
+    elseif fs.isfile(src) then
+        fs.mkdirs(util.dirname(dst))
+        fs.copy(src, dst)
+    end
+end
+
 local function autoLibDir(ctx)
     for _, name in ipairs({ "lib64", "lib" }) do
         local p = util.join(ctx.prefix, name)
-        if fs.isdir(p) then
-            return p
-        end
+        if fs.isdir(p) then return p end
     end
     return util.join(ctx.prefix, "lib")
 end
@@ -24,9 +34,7 @@ local function expand(ctx, list)
         if type(item) == "function" then
             local value = item(ctx)
             if type(value) == "table" then
-                for _, v in ipairs(value) do
-                    out[#out + 1] = tostring(v)
-                end
+                for _, v in ipairs(value) do out[#out + 1] = tostring(v) end
             elseif value then
                 out[#out + 1] = tostring(value)
             end
@@ -43,28 +51,22 @@ end
 local function dependencyPrefixes(ctx)
     local out = {}
     for _, m in ipairs(ctx.all_dependencies or ctx.dependencies or {}) do
-        if m.prefix then
-            out[#out + 1] = m.prefix
-        end
+        if m.prefix then out[#out + 1] = m.prefix end
     end
     return util.uniq(out)
 end
 
-local function buildTypeCFlags(bt)
-    if not bt then return nil end
-    local l = tostring(bt):lower()
-    if l == "debug" then return "-O0 -g" end
-    if l == "release" then return "-O2 -DNDEBUG" end
-    if l == "relwithdebinfo" or l == "debugoptimized" then return "-O2 -g" end
-    if l == "minsizerel" or l == "minsize" then return "-Os -DNDEBUG" end
-    return nil
-end
-
 local function withBuildTypeEnv(env, bt, pic)
+    local okTc, tc = pcall(require, "gcpkg.toolchain")
     local extra = {}
-    local f = buildTypeCFlags(bt)
-    if f then extra[#extra + 1] = f end
-    if pic == true then extra[#extra + 1] = "-fPIC" end
+    if bt and okTc and tc and type(tc.build_type_flags) == "function" then
+        local f = tc.build_type_flags(bt)
+        if f and f ~= "" then extra[#extra + 1] = f end
+    end
+    if pic == true and okTc and tc and type(tc.pic_flag) == "function" then
+        local pf = tc.pic_flag()
+        if pf and pf ~= "" then extra[#extra + 1] = pf end
+    end
     if #extra == 0 then return env end
     local add = table.concat(extra, " ")
     local out = util.deepcopy(env or {})
@@ -97,8 +99,6 @@ local function run_kind(kind, spec, ctx, featureArgs)
         }
     end
 
-    -- Pure microkernel dispatch: ALL build systems (including bootstrap roots)
-    -- live as versioned plugin ports declared in `build-systems.yaml`.
     local buildRules = require("gcpkg.build_rules")
     if buildRules.spec_for(kind, ctx.ports) then
         local impl = ctx.build_rule(kind)
@@ -152,9 +152,6 @@ function M.define(spec)
         _recipe_kind = kind,
     }
 
-    -- Generic declarative install-channel dispatch (`channels:` in features.yaml).
-    -- Zero channel names are hardcoded here: OS & foreign channels are discovered
-    -- dynamically from `core-ports/channels/install-channels.yaml` via `gcpkg.channels`.
     local function try_channel_install(ctx)
         local chMap = portTable.channels or (ctx.meta and ctx.meta.channels)
         if type(chMap) ~= "table" or next(chMap) == nil then
@@ -206,18 +203,14 @@ function M.define(spec)
         local featureArgs = ctx.feature_args()
         local opt = ctx.options or {}
 
-        if spec.pre_build then
-            spec.pre_build(ctx)
-        end
-
+        if spec.pre_build then spec.pre_build(ctx) end
         local result = run_kind(kind, spec, ctx, featureArgs) or {}
-
         if spec.post_install and opt.skip_post_install ~= true then
             spec.post_install(ctx)
         end
 
         local expSpec = type(spec.exports) == "function" and spec.exports(ctx) or spec.exports
-        local exports = {
+        return {
             includes = expand(ctx, expSpec and expSpec.includes),
             libdirs = expand(ctx, expSpec and expSpec.libdirs),
             libs = expand(ctx, expSpec and expSpec.libs),
@@ -227,27 +220,20 @@ function M.define(spec)
             compdb_files = util.concat(result.compdb_files or {},
                                        expSpec and expSpec.compdb_files or {}),
         }
-        return exports
     end
 
     local innerBuild = spec.build or generated
     portTable.build = function(ctx)
         local chRes = try_channel_install(ctx)
-        if chRes then
-            return chRes
-        end
+        if chRes then return chRes end
         return innerBuild(ctx)
     end
     return portTable
 end
 
--- ALL build-system recipe constructors (`recipe.<kind>`) are provided
--- dynamically by the metatable below via `core-ports/systems/build-systems.yaml`.
 setmetatable(M, {
     __index = function(_, kind)
-        if type(kind) ~= "string" or kind:sub(1, 1) == "_" then
-            return nil
-        end
+        if type(kind) ~= "string" or kind:sub(1, 1) == "_" then return nil end
         return function(spec)
             spec = spec or {}
             spec.kind = kind
@@ -256,14 +242,10 @@ setmetatable(M, {
     end,
 })
 
--- Meta / umbrella port: aggregates atomic component ports via `dependencies`
--- and `features.yaml` `requires:` with zero compilation overhead, forwarding
--- all transitive includes/libdirs/libs/defines/link_flags/binaries cleanly.
 function M.meta(spec)
     spec.kind = "meta"
     spec.build = spec.build or function(ctx)
-        local bins = {}
-        local members = {}
+        local bins, members = {}, {}
         for _, m in ipairs(ctx.all_dependencies or {}) do
             for _, b in ipairs(m.binaries or {}) do bins[#bins + 1] = b end
             if m.name then
@@ -296,7 +278,9 @@ function M.auto(spec)
     return M.define(spec)
 end
 
--- Header-only tarballs without upstream CMake install rules.
+-- Header-only package recipe: installs headers, runs optional compile probe
+-- via bootstrap compiler rule, and dispatches native package metadata export
+-- to all registered `build_rules` and `channels` plugins.
 function M.header(spec)
     spec.kind = "header"
     spec.build = spec.build or function(ctx)
@@ -312,14 +296,12 @@ function M.header(spec)
                 local src = util.join(ctx.src, entry.src)
                 local relDst = entry.dst
                 if relDst then relDst = relDst:gsub("^include/", "") end
-                local dst = relDst and util.join(incdir, relDst) or incdir
-                fs.mkdirs(util.dirname(dst))
-                ctx.exec({ "cp", "-a", src, dst }, { cwd = ctx.src, log = ctx.log })
+                local dst = relDst and util.join(incdir, relDst) or util.join(incdir, util.basename(src))
+                copy_tree(src, dst)
             end
         elseif fs.isdir(util.join(ctx.src, "include")) then
             for _, entry in ipairs(fs.listdir(util.join(ctx.src, "include")) or {}) do
-                ctx.exec({ "cp", "-a", util.join(ctx.src, "include", entry), incdir },
-                         { cwd = ctx.src, log = ctx.log })
+                copy_tree(util.join(ctx.src, "include", entry), util.join(incdir, entry))
             end
         end
         local portName = ctx.name or spec.name or "header"
@@ -337,7 +319,7 @@ function M.header(spec)
             fs.mkdirs(doc)
             local lp = util.join(ctx.src, license)
             if fs.isfile(lp) or fs.isdir(lp) then
-                ctx.exec({ "cp", "-a", lp, doc }, { cwd = ctx.src, log = ctx.log })
+                copy_tree(lp, util.join(doc, util.basename(lp)))
             end
         end
         local expSpec = type(spec.exports) == "function" and spec.exports(ctx) or (type(spec.exports) == "table" and spec.exports or {})
@@ -356,64 +338,41 @@ function M.header(spec)
             lines[#lines + 1] = "#include <" .. tostring(h.include) .. ">"
             lines[#lines + 1] = "int main(void) { return 0; }"
             fs.write(probe, table.concat(lines, "\n") .. "\n")
-            local cc = (type(ctx.build_rule) == "function") and ctx.build_rule("cc")
-                       or require("gcpkg.build_rules").load("cc", { ctx = ctx, roots = ctx.ports, store = ctx.store })
-            local stdOpt = ctx.option and ctx.option("cxx_standard", nil) or nil
-            local stdStr = stdOpt ~= nil and tostring(stdOpt):gsub("%.0+$", "") or "17"
-            local defaultFlags = cxx and { "-std=c++" .. stdStr } or { "-std=c11" }
-            local flags = optionsMod.apply_args(h.flags or defaultFlags, opt)
-            cc.compile {
-                sources = { probe }, includes = probeIncludes,
-                defines = hdrDefines,
-                flags = flags,
-                cwd = ctx.build_dir, outdir = util.join(ctx.build_dir, "obj"),
-                compiler = cxx and ctx.compiler.wrapper_cxx or ctx.compiler.wrapper_cc,
-                exec = ctx.exec, record = ctx.record, log = ctx.log,
-                tag = portName,
-            }
+            local buildRules = require("gcpkg.build_rules")
+            local compilerRule = nil
+            for _, entry in ipairs(buildRules.ordered_plugins(ctx.ports)) do
+                if entry.bootstrap then
+                    local okP, mod = pcall(buildRules.load, entry.name, { direct = true, roots = ctx.ports })
+                    if okP and type(mod) == "table" and type(mod.compile) == "function" then
+                        compilerRule = mod
+                        break
+                    end
+                end
+            end
+            if compilerRule then
+                local tc = require("gcpkg.toolchain")
+                local stdOpt = ctx.option and ctx.option("cxx_standard", nil) or nil
+                local stdStr = stdOpt ~= nil and tostring(stdOpt):gsub("%.0+$", "") or "17"
+                local stdFlag = tc.std_flag(cxx and "cxx" or "c", cxx and stdStr or "11")
+                local defaultFlags = stdFlag and { stdFlag } or {}
+                local flags = optionsMod.apply_args(h.flags or defaultFlags, opt)
+                compilerRule.compile {
+                    sources = { probe }, includes = probeIncludes,
+                    defines = hdrDefines,
+                    flags = flags,
+                    cwd = ctx.build_dir, outdir = util.join(ctx.build_dir, "obj"),
+                    compiler = cxx and ctx.compiler.wrapper_cxx or ctx.compiler.wrapper_cc,
+                    exec = ctx.exec, record = ctx.record, log = ctx.log,
+                    tag = portName,
+                }
+            end
         end
-        -- Auto-emit relocatable pkg-config (.pc) & CMake Config (<pkg>::<tgt>)
-        -- so every header-only port natively supports CMake/Meson/Shell consumers,
-        -- including transitive C/C++ runtime deps (e.g., header-only wrappers).
-        local pcName = h.pc_name or slug
+
         local cleanVer = tostring(ver):match("(%d+%.%d+%.?%d*)") or "0.1.0"
         local depIncs = ctx.includes or {}
         local depLibdirs = ctx.libdirs or {}
         local expLibs = type(expSpec.libs) == "table" and expSpec.libs or {}
         local depLibs = util.uniq(util.concat(ctx.libs or {}, expLibs))
-        local pcCflags = { "-I${includedir}" }
-        for _, di in ipairs(depIncs) do
-            if di ~= incdir then pcCflags[#pcCflags + 1] = "-I" .. tostring(di) end
-        end
-        for _, d in ipairs(hdrDefines) do
-            pcCflags[#pcCflags + 1] = "-D" .. tostring(d)
-        end
-        local pcCflagsStr = table.concat(pcCflags, " ")
-        local pcLibdirs = {}
-        for _, dl in ipairs(depLibdirs) do
-            if dl ~= libdir then pcLibdirs[#pcLibdirs + 1] = tostring(dl) end
-        end
-        local function emitHeaderPc(name)
-            local pcFile = util.join(libdir, "pkgconfig", name .. ".pc")
-            if fs.isfile(pcFile) then return end
-            atomic.write_pkgconfig({
-                prefix = ctx.prefix,
-                name = name,
-                description = ctx.description or ("Header-only library " .. slug),
-                version = cleanVer,
-                no_self_libdir = true,
-                libdirs = pcLibdirs,
-                libs = depLibs,
-                cflags = pcCflagsStr,
-            })
-        end
-        emitHeaderPc(pcName)
-        if pcName ~= slug then emitHeaderPc(slug) end
-
-        -- Generic plugin export hook: let any registered build-system plugin
-        -- (e.g. `systems/cmake` for `*Config.cmake`) emit its native header
-        -- package metadata without hardcoding any build system in `recipe.lua`.
-        local buildRules = require("gcpkg.build_rules")
         local headerMeta = {
             header = h,
             libdir = libdir,
@@ -425,6 +384,15 @@ function M.header(spec)
             dep_libdirs = depLibdirs,
             dep_libs = depLibs,
         }
+        -- Generic plugin export hook across BOTH `channels` and `build_rules` plugins.
+        local channels = require("gcpkg.channels")
+        for _, entry in ipairs(channels.ordered_channels(ctx.ports)) do
+            local okP, mod = pcall(channels.load, entry.name, { direct = true, roots = ctx.ports })
+            if okP and type(mod) == "table" and type(mod.emit_header_export) == "function" then
+                mod.emit_header_export(ctx, headerMeta)
+            end
+        end
+        local buildRules = require("gcpkg.build_rules")
         for _, entry in ipairs(buildRules.ordered_plugins(ctx.ports)) do
             local okP, mod = pcall(buildRules.load, entry.name, { direct = true, roots = ctx.ports })
             if okP and type(mod) == "table" and type(mod.emit_header_export) == "function" then

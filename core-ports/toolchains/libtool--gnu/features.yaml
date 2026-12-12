@@ -11,7 +11,7 @@ url_template: "https://ftp.gnu.org/gnu/libtool/libtool-{version}.tar.xz"
 source:
   strip: 1
   url: "https://ftp.gnu.org/gnu/libtool/libtool-2.5.4.tar.xz"
-dependencies: ["toolchains/m4--gnu", "toolchains/autoconf--gnu", "toolchains/automake--gnu", "systems/autotools"]
+dependencies: ["toolchains/m4--gnu", "toolchains/autoconf--gnu", "toolchains/automake--gnu"]
 
 features:
   default:

@@ -1,0 +1,10 @@
+schema: 1
+name: channels/git
+version: "1.0.0"
+license: Apache-2.0
+homepage: https://git-scm.com
+description: "Git VCS capability provider & GIT_CONFIG proxy adapter plugin"
+abi_surface: tool
+compat_ring: 0
+default_features: []
+features: {}

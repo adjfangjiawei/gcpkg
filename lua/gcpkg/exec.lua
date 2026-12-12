@@ -1,11 +1,12 @@
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local toolchain = require("gcpkg.toolchain")
+local platform = require("gcpkg.platform")
 local M = {}
 
 -- Every child process inherits the selected cross flags. If the caller already
 -- injected them (port/project/meta build env), do not append or overwrite flags
--- (which would clobber gcc-only port environments).
+-- (which would clobber driver-specific port environments).
 local function withToolchain(env, opts)
     if opts and opts.toolchain == false then
         return env or {}
@@ -44,15 +45,20 @@ end
 
 local function resolveToolPath(prog, env)
     if not prog or prog == "" then return "" end
-    if prog:find("/", 1, true) or prog:find("\\", 1, true) then
+    if platform.call("has_path_sep", prog) then
         return prog
     end
     local pathEnv = (type(env) == "table" and env.PATH) or gcpkg.sys.getenv("PATH") or ""
-    local sepPat = (gcpkg.sys.os() == "windows") and "[^;]+" or "[^:]+"
+    local sepPat = platform.field("list_sep_pattern", "[^:]+")
+    local suffixes = platform.field("exe_suffixes", {})
     for dir in pathEnv:gmatch(sepPat) do
         if dir ~= "" then
-            local cand = dir .. "/" .. prog
+            local cand = util.join(dir, prog)
             if fs.isfile(cand) then return cand end
+            for _, ext in ipairs(suffixes) do
+                local c2 = cand .. ext
+                if fs.isfile(c2) then return c2 end
+            end
         end
     end
     return prog
@@ -102,20 +108,21 @@ function M.have(program, env)
     if type(program) ~= "string" or program == "" then
         return false
     end
-    if program:find("/", 1, true) or program:find("\\", 1, true) then
+    if platform.call("has_path_sep", program) then
         return fs.isfile(program)
     end
     local pathEnv = (type(env) == "table" and env.PATH) or gcpkg.sys.getenv("PATH") or ""
-    if pathEnv == "" then pathEnv = "/usr/local/bin:/usr/bin:/bin" end
-    local isWin = (gcpkg.sys.os() == "windows")
-    local sepPat = isWin and "[^;]+" or "[^:]+"
+    if pathEnv == "" then
+        pathEnv = platform.field("default_search_path", "")
+    end
+    local sepPat = platform.field("list_sep_pattern", "[^:]+")
+    local suffixes = platform.field("exe_suffixes", {})
     for dir in pathEnv:gmatch(sepPat) do
         if dir ~= "" then
-            if fs.isfile(dir .. "/" .. program) then return true end
-            if isWin and (fs.isfile(dir .. "/" .. program .. ".exe") or
-                          fs.isfile(dir .. "/" .. program .. ".cmd") or
-                          fs.isfile(dir .. "/" .. program .. ".bat")) then
-                return true
+            local base = util.join(dir, program)
+            if fs.isfile(base) then return true end
+            for _, ext in ipairs(suffixes) do
+                if fs.isfile(base .. ext) then return true end
             end
         end
     end

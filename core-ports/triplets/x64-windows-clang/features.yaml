@@ -12,5 +12,7 @@ target:
   os: windows
   compiler: clang
   triple: x86_64-pc-windows-msvc
+abi:
+  libc: ucrt
 dependencies: []
 features: {}

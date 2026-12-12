@@ -12,5 +12,8 @@ target:
   os: darwin
   compiler: clang
   triple: x86_64-apple-darwin
+abi:
+  libc: libsystem
+  cxx_stdlib: libc++
 dependencies: []
 features: {}

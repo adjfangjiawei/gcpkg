@@ -13,9 +13,9 @@ local versionMod = require("gcpkg.version")
 local M = {}
 
 local USAGE = [[
-gcpkg ]] .. (gcpkg.version or "") .. [[ -- Lua-described meta package manager
+gcpkg ]] .. (gcpkg.version or "") .. [[ -- Lua-described microkernel meta package manager
 
-Project workflow (pnpm-style):
+Project workflow:
   gcpkg new DIR [--name=NAME]       scaffold a project (gcpkg.lua + gcpkg.yaml + gcpkg-ports/)
   gcpkg init [DIR]                  same, in the current directory
   gcpkg add DEP[@VERSION]...        add libraries to THIS project's gcpkg.yaml
@@ -29,40 +29,39 @@ Project workflow (pnpm-style):
   gcpkg search QUERY                search ports by name, description or build kind
   gcpkg proxy [URL|--unset]         show / set / clear the proxy configuration
   gcpkg proxy --check               verify the configured proxy listener
-  gcpkg store show                show the effective package store
-  gcpkg store set DIR              persist a user-wide store directory
-  gcpkg store unset                remove the persisted store directory
+  gcpkg store show                  show the effective package store
+  gcpkg store set DIR               persist a user-wide store directory
+  gcpkg store unset                 remove the persisted store directory
 
 Build / inspection:
-  gcpkg build [PROJECT_DIR]         build a project + merged compile_commands.json
-  gcpkg install [PORT@VERSION]     with no argument: install ALL project deps
-  gcpkg compdb [PROJECT_DIR]        rebuild merged compile_commands.json only
-  gcpkg inject [DIR] [--install]    write vcpkg-style toolchain/env injection
+  gcpkg build [PROJECT_DIR]         build a project + merged compilation database
+  gcpkg install [PORT@VERSION]      with no argument: install ALL project deps
+  gcpkg compdb [PROJECT_DIR]        rebuild merged compilation database only
+  gcpkg inject [DIR] [--install]    write build-system toolchain/env injection files
   gcpkg features PORT               list a library's YAML features
-  gcpkg backends | channels         list registered install-channel ports & bootstrap adapters
-  gcpkg systems                     list registered build-system plugin ports & bootstrap primitives
+  gcpkg backends | channels         list registered install-channel plugin ports
+  gcpkg systems                     list registered build-system plugin ports
   gcpkg externals                   list vendor SDK ports + the env var each needs
   gcpkg ports                       list ports grouped by dependency layer
   gcpkg graph PORT                  print the bottom-up build order for a port
   gcpkg check                       validate all ports (files + dependencies)
   gcpkg doctor                      show toolchain / paths / wrapper status
   gcpkg toolchain                   show selected compilers + cross settings
-  gcpkg llvm show|use DIR|unset|install [VERSION]
-                                    LLVM binary toolchain (no source build)
+  gcpkg <driver> [ACTION...]        dispatch to a registered toolchain driver plugin
   gcpkg port new NAME               scaffold build.lua + features.yaml
 
-Managed workspaces (outer gcpkg / inner CMake, GN, Meson, Conan, Makefile):
+Managed workspaces (outer gcpkg / inner port-registered build systems):
   gcpkg workspace new DIR [--name=NAME]
   gcpkg workspace add --name=NAME (--url=URL|--path=PATH) [--ref=REF]
                        [--commit=SHA] [--submodules=recursive]
-                       [--system=conan,cmake] [--depends=a,b] [--packages=zlib]
+                       [--system=SYS1,SYS2] [--depends=a,b] [--packages=p1,p2]
   gcpkg workspace remove NAME
   gcpkg workspace list | graph | status
   gcpkg workspace sync [--update] [--force]   clone/fetch/checkout/submodules
-  gcpkg workspace update                     fetch latest + refresh pins
+  gcpkg workspace update                      fetch latest + refresh pins
   gcpkg workspace pin NAME [SHA] [--unpin]
   gcpkg workspace build [--only=NAME] [--system=...] [--cmd=...] [--dry-run]
-  gcpkg workspace inject [NAME]              injection files only, no inner build
+  gcpkg workspace inject [NAME]               injection files only, no inner build
   gcpkg workspace submodule status|sync|pin|add [REPO] [--repo=NAME]
   gcpkg sync | status | tree [-C DIR]         short aliases for a workspace
 
@@ -75,19 +74,18 @@ Options:
   --no-proxy                       force a direct connection for this run
   --noproxy=LIST                   comma-separated hosts that bypass the proxy
   --check                          (proxy) check the effective proxy listener
-  --store=DIR                      package store (default $GCPKG_STORE,
-                                   $GCPKG_HOME, user config, or ~/.gcpkg)
+  --store=DIR                      package store (default $GCPKG_STORE / config.yaml)
   --ports=DIR[:DIR...]             public port registry roots
   --share=DIR                      engine root (contains lua/ and ports/)
   --cc=CMD, --cxx=CMD              explicit C/C++ compilers (highest priority)
-  --ld=CMD, --linker=CMD           explicit linker (default #1 priority: lld, fallback: ld)
-  --target=TRIPLE, --triple=TRIPLE cross target (e.g. aarch64-linux-gnu)
+  --ld=CMD, --linker=CMD           explicit linker (resolved by active driver plugin)
+  --target=TRIPLE, --triple=TRIPLE cross target triple
   --sysroot=DIR                    target sysroot
-  --cross-prefix=PREFIX            cross binutils prefix (default TRIPLE-)
-  --llvm-home=DIR                  select an installed LLVM/Clang binary tree
-  --llvm-version=N                 version for `gcpkg llvm install`
+  --cross-prefix=PREFIX            cross bintools prefix (default TRIPLE-)
+  --driver-opt=KEY=VAL             pass a driver-specific option to toolchain plugins
+  --abi-extra=KEY=VAL              set an extensible ABI axis value
   --feature=PORT:NAME, -f ...      enable a feature (prefix '-' disables it)
-  --option=PORT:KEY=VAL, -o ...    override any package option (defines.*, shared, build_type, args, version, url, ...)
+  --option=PORT:KEY=VAL, -o ...    override any package option
   --strict-versions                reject versions not explicitly listed in features.yaml
   -j N, --jobs=N                   parallel jobs (default: all CPU cores)
   --no-cache                       force rebuild even if the store is fresh
@@ -95,12 +93,12 @@ Options:
   -h, --help                       this help
 
 Managed-workspace / injection options:
-  --url=URL, --path=PATH          git remote or local checkout for `workspace add`
-  --ref=REF, --commit=SHA         branch/tag and optional pinned commit
-  --submodules=recursive          recursive git submodule sync (or normal/shallow)
-  --system=SYSTEMS                 inner build system(s), comma-separated (port-registered; see `gcpkg systems`)
+  --url=URL, --path=PATH           git remote or local checkout for `workspace add`
+  --ref=REF, --commit=SHA          branch/tag and optional pinned commit
+  --submodules=recursive           recursive git submodule sync (or normal/shallow)
+  --system=SYSTEMS                 inner build system(s), comma-separated (see `gcpkg systems`)
   --depends=LIST, --packages=LIST  repository edges and catalog dependencies
-  --cmd=COMMAND                    override an inner command; @conan@ / @canon@ etc. expand
+  --cmd=COMMAND                    override an inner command (@build@, @prefix@, etc. expand)
   --only=NAME                      build/inject one repository (+ its dependencies)
   --repo=NAME                      target repo for `workspace submodule`
   --out=DIR                        injection output directory
@@ -109,25 +107,6 @@ Managed-workspace / injection options:
   --workspace-root=DIR, --project-name=NAME
   --update, --force, --unpin, --dry-run, --git-commit
   --sha=SHA, --message=MSG         (submodule add) pin + optional commit message
-
-Examples:
-  gcpkg new apps/demo && gcpkg add zlib@1.2.13 -C apps/demo
-  gcpkg new apps/other && gcpkg add zlib@1.3.1 -C apps/other
-  gcpkg versions zlib
-  gcpkg store set ~/.cache/gcpkg-store
-  gcpkg build apps/demo
-  gcpkg install openssl --feature=openssl:shared
-  gcpkg graph udisks2                       # feature-conditional deps
-  gcpkg compdb . --ports ./ports:~/my-ports
-  gcpkg workspace new ws && gcpkg workspace add -C ws --name=app --url=... --system=conan,cmake
-  gcpkg workspace sync -C ws && gcpkg workspace build -C ws
-  gcpkg inject apps/demo --install --system=cmake
-  gcpkg build apps/demo --system=conan,cmake
-  gcpkg toolchain
-  gcpkg llvm show
-  gcpkg llvm install 23 --dry-run
-  gcpkg llvm use /usr/lib/llvm-23
-  gcpkg build apps/demo --target=aarch64-linux-gnu --sysroot=/srv/sysroot
 ]]
 
 local function flag_val(arg, prefix)
@@ -221,14 +200,22 @@ local function parse(args)
             o.cross_prefix = flag_val(a, "--cross-prefix=")
         elseif a == "--cross-prefix" then
             o.cross_prefix = nextval()
-        elseif flag_val(a, "--llvm-home=") then
-            o.llvm_home = flag_val(a, "--llvm-home=")
-        elseif a == "--llvm-home" then
-            o.llvm_home = nextval()
-        elseif flag_val(a, "--llvm-version=") then
-            o.llvm_version = flag_val(a, "--llvm-version=")
-        elseif a == "--llvm-version" then
-            o.llvm_version = nextval()
+        elseif flag_val(a, "--driver-opt=") then
+            local kv = flag_val(a, "--driver-opt=")
+            local dk, dv = kv:match("^([^=]+)=(.*)$")
+            if dk then o.driver_opts = o.driver_opts or {}; o.driver_opts[dk] = dv end
+        elseif a == "--driver-opt" then
+            local kv = nextval()
+            local dk, dv = kv:match("^([^=]+)=(.*)$")
+            if dk then o.driver_opts = o.driver_opts or {}; o.driver_opts[dk] = dv end
+        elseif flag_val(a, "--abi-extra=") then
+            local kv = flag_val(a, "--abi-extra=")
+            local ak, av = kv:match("^([^=]+)=(.*)$")
+            if ak then o.abi_extra = o.abi_extra or {}; o.abi_extra[ak] = av end
+        elseif a == "--abi-extra" then
+            local kv = nextval()
+            local ak, av = kv:match("^([^=]+)=(.*)$")
+            if ak then o.abi_extra = o.abi_extra or {}; o.abi_extra[ak] = av end
         elseif flag_val(a, "--ports=") then
             o.ports = flag_val(a, "--ports=")
         elseif a == "--ports" then
@@ -281,18 +268,10 @@ local function parse(args)
             o.isa = flag_val(a, "--isa=")
         elseif a == "--isa" then
             o.isa = nextval()
-        elseif flag_val(a, "--gpu-arch=") then
-            o.gpu_arch = flag_val(a, "--gpu-arch=")
-        elseif a == "--gpu-arch" then
-            o.gpu_arch = nextval()
         elseif flag_val(a, "--abi-backend=") then
             o.abi_backend = flag_val(a, "--abi-backend=")
         elseif a == "--abi-backend" then
             o.abi_backend = nextval()
-        elseif flag_val(a, "--numa=") then
-            o.numa = flag_val(a, "--numa=")
-        elseif a == "--numa" then
-            o.numa = nextval()
         elseif flag_val(a, "--git=") then
             o.git = flag_val(a, "--git=")
         elseif a == "--git" then
@@ -418,6 +397,13 @@ local function parse(args)
             o.dry_run = true
         elseif a == "--git-commit" then
             o.git_commit = true
+        elseif a:match("^%-%-([%w_%-]+)=(.*)$") then
+            -- Generic plugin/driver option forwarding (e.g. `--<driver>-<key>=VAL`)
+            local rawK, rawV = a:match("^%-%-([%w_%-]+)=(.*)$")
+            local normK = rawK:gsub("%-", "_")
+            o.driver_opts = o.driver_opts or {}
+            o.driver_opts[normK] = rawV
+            o[normK] = rawV
         else
             o.positional[#o.positional + 1] = a
         end
@@ -448,76 +434,15 @@ local function doctor(cfg, o)
     log.info("compiler interceptor: " .. wrapper ..
              (fs.isfile(wrapper) and " [ok]" or " [MISSING]"))
     toolchain.describe()
-    for _, tool in ipairs({ "clang", "clang++", "llvm-ar", "cmake", "make",
-                            "perl", "curl", "tar", "pkg-config", "ninja",
-                            "meson", "git" }) do
+    local toolsMod = require("gcpkg.tools")
+    local checkTools = util.uniq(util.concat(
+        toolchain.doctor_tools() or {},
+        toolsMod.doctor_tools(cfg.ports) or {}
+    ))
+    for _, tool in ipairs(checkTools) do
         log.info(string.format("  %-12s %s", tool, gcpkg.have(tool) and "ok" or "missing"))
     end
     return 0
-end
-
-local function llvmCli(o, cfg)
-    local log = require("gcpkg.log")
-    local action = o.positional[2] or "show"
-    local version = o.llvm_version or o.positional[3] or ""
-    local installer = "wget https://apt.llvm.org/llvm.sh && chmod +x llvm.sh && " ..
-                      "sudo ./llvm.sh " .. (version ~= "" and version or "<version>")
-    if action == "show" then
-        local ok, roots = pcall(toolchain.llvm_roots)
-        if not ok or type(roots) ~= "table" then roots = {} end
-        local shown = {}
-        for i = 1, math.min(5, #roots) do shown[#shown + 1] = roots[i] end
-        log.step("LLVM binary toolchain (no source build):")
-        log.info("  platform          : " .. toolchain.normalize_platform() ..
-                 " (WSL == linux)")
-        log.info("  selected home     : " ..
-                 (toolchain.llvm_home() or roots[1] or "(none)"))
-        log.info("  config            : " .. config.path())
-        if #shown > 0 then
-            for _, root in ipairs(shown) do
-                log.info("  detected          : " .. root)
-            end
-        else
-            log.info("  detected          : (none)")
-        end
-        log.info("  official installer: " .. installer)
-        log.info("  select after install: gcpkg llvm use /usr/lib/llvm-<version>")
-        log.info("  external port     : gcpkg install llvm")
-        return 0
-    elseif action == "use" then
-        local path = o.positional[3]
-        if not path then error("gcpkg llvm use needs a directory") end
-        local absolute = config.set_toolchain_value("llvm_home", path)
-        log.step("LLVM home set to " .. absolute)
-        log.info("  config: " .. config.path())
-        log.info("  next  : gcpkg toolchain / gcpkg install llvm")
-        return 0
-    elseif action == "unset" then
-        config.unset_toolchain_value("llvm_home")
-        log.step("LLVM home selection removed")
-        return 0
-    elseif action == "install" then
-        local script = util.join(cfg.share or gcpkg.sys.share(), "tools",
-                                 "llvm-install.sh")
-        log.step("LLVM official binary installer (no source build):")
-        log.info("  " .. installer)
-        log.info("  script: " .. script)
-        if o.dry_run then
-            log.info("  dry run: not executing " .. script)
-            return 0
-        end
-        if toolchain.normalize_platform() == "windows" then
-            log.warn("  native Windows: install LLVM binaries, then `gcpkg llvm use <dir>`")
-            return 0
-        end
-        if not fs.isfile(script) then error("missing installer helper: " .. script) end
-        local argv = { script }
-        if version ~= "" then argv[#argv + 1] = version end
-        gcpkg.exec(argv)
-        return 0
-    end
-    error("unknown llvm action '" .. tostring(action) ..
-          "' (expected show|use|unset|install)")
 end
 
 local function project_dir(o)
@@ -566,17 +491,18 @@ local function workspaceCli(o, cfg)
     if sub == "add" then
         local name = o.name or o.positional[3]
         if not name then error("workspace add needs --name=NAME") end
-        local sysStr = tostring(o.system or o.systems or ""):lower()
-        local isConan = sysStr:find("conan", 1, true) ~= nil
-        local isCanon = sysStr:find("canon", 1, true) ~= nil
+        local cmds = util.deepcopy(o.commands or {})
+        if o.cmd and o.cmd ~= "" then
+            local rawSys = tostring(o.system or o.systems or "")
+            local firstSys = rawSys:match("^([^,%s]+)") or "all"
+            cmds[firstSys:lower()] = o.cmd
+        end
         meta.add(root, {
             name = name, url = o.url, path = o.path, ref = o.ref,
             commit = o.commit, submodules = o.submodules,
             system = o.system or o.systems,
             depends = o.depends, packages = o.packages,
-            conan_cmd = isConan and o.cmd or nil,
-            canon_cmd = isCanon and o.cmd or nil,
-            commands = o.commands,
+            commands = cmds,
         })
         return 0
     elseif sub == "remove" then
@@ -728,10 +654,11 @@ function M.main(args)
         cc = o.cc, cxx = o.cxx, ld = o.ld,
         target = o.target, triple = o.triple,
         sysroot = o.sysroot, cross_prefix = o.cross_prefix,
-        llvm_home = o.llvm_home,
+        driver_opts = o.driver_opts,
         libc = o.libc, libc_version = o.libc_version,
         cxx_stdlib = o.cxx_stdlib, cxx11_abi = o.cxx11_abi,
         isa = o.isa, gpu_arch = o.gpu_arch,
+        numa = o.numa, abi_extra = o.abi_extra,
         abi_backend = o.abi_backend,
         triplet_preset = tripletPreset,
         triplet_cli = tripletMod.is_cli_selected(),
@@ -815,8 +742,6 @@ function M.main(args)
         end
         print(compatMod.format_report(rep, "audit " .. label))
         return rep.ok and 0 or 1
-    elseif cmd == "llvm" then
-        return llvmCli(o, cfg)
     elseif cmd == "provider" then
         local action = o.positional[2] or "list"
         if action == "list" or action == "show" then
@@ -839,7 +764,7 @@ function M.main(args)
             local pname = o.positional[3]
             local pspec = o.positional[4]
             if not pname or not pspec then
-                error("provider set needs <port> <spec> (e.g. `gcpkg provider set llvm llvm@19.1.7[source]`)")
+                error("provider set needs <port> <spec> (e.g. `gcpkg provider set <port> <port>@<version>[<feature>]`)")
             end
             config.set_provider(pname, pspec)
             log.step("provider set: " .. pname .. " -> " .. pspec)
@@ -925,12 +850,12 @@ function M.main(args)
         local created = workspace.new_project(dir, o.name)
         log.step("created project " .. created)
         log.info("  gcpkg.lua / gcpkg.yaml / src/main.c / gcpkg-ports/")
-        log.info("  next: gcpkg add zlib@1.2.13 -C " .. dir)
+        log.info("  next: gcpkg add <pkg>@<version> -C " .. dir)
         return 0
     elseif cmd == "add" then
         local specs = tail(o.positional, 2)
         if #specs == 0 then
-            error("add needs at least one dependency (e.g. gcpkg add zlib@1.2.13)")
+            error("add needs at least one dependency (e.g. gcpkg add <pkg>@<version>)")
         end
         if projDir and not o.global then paths.allow_root(projDir) end
         workspace.add(projDir, specs, {
@@ -943,7 +868,7 @@ function M.main(args)
     elseif cmd == "set" then
         local specs = tail(o.positional, 2)
         if #specs == 0 then
-            error("set needs at least one option (e.g. gcpkg set opencv:shared=true opencv:defines.BUILD_LIST=core,dnn)")
+            error("set needs at least one option (e.g. gcpkg set <port>:shared=true <port>:defines.KEY=VAL)")
         end
         if projDir then paths.allow_root(projDir) end
         workspace.set_options(projDir, specs, {
@@ -1065,7 +990,7 @@ function M.main(args)
                     if item.key then keys[#keys + 1] = item.key end
                 end
                 if #keys > 0 then
-                    log.step("deploying " .. #keys .. " project package(s) to remote SSH store " .. remoteStoreTarget.raw)
+                    log.step("deploying " .. #keys .. " project package(s) to remote store " .. remoteStoreTarget.raw)
                     relocateMod.migrate(st.root, remoteStoreTarget.raw, {
                         pkgs = keys,
                         with_deps = not o.no_deps,
@@ -1084,7 +1009,7 @@ function M.main(args)
             log.info("manifest: " .. storeMod.manifest_path(st, m.key))
         end
         if remoteStoreTarget and m.key then
-            log.step("deploying " .. m.key .. " (+ deps) to remote SSH store " .. remoteStoreTarget.raw)
+            log.step("deploying " .. m.key .. " (+ deps) to remote store " .. remoteStoreTarget.raw)
             local rep = relocateMod.migrate(st.root, remoteStoreTarget.raw, {
                 pkgs = { m.key },
                 with_deps = not o.no_deps,
@@ -1241,8 +1166,8 @@ function M.main(args)
                 if scope == "system" then nSystem = nSystem + 1 else nStore = nStore + 1 end
                 local eff = (m.system_effects and #m.system_effects > 0)
                             and (" effects=[" .. table.concat(m.system_effects, ",") .. "]") or ""
-                log.info(string.format("  %-30s scope=%-6s strategy=%-14s elf=%d%s",
-                    key, scope, rel.strategy or "?", tonumber(rel.elf_count or 0), eff))
+                log.info(string.format("  %-30s scope=%-6s strategy=%-14s binaries=%d%s",
+                    key, scope, rel.strategy or "?", tonumber(rel.binary_count or rel.elf_count or 0), eff))
             end
         end
         log.step(string.format("migration summary: %d store-portable, %d system (reinstall required)", nStore, nSystem))
@@ -1258,7 +1183,7 @@ function M.main(args)
             dstArg = storeRoot
         end
         if not srcArg or srcArg == "" or not dstArg or dstArg == "" then
-            error(cmd .. " needs <SRC_STORE> <DST_STORE> (supports local paths or ssh://[user@]host[:port]/path)")
+            error(cmd .. " needs <SRC_STORE> <DST_STORE> (supports local paths or registered remote transfer URIs)")
         end
         local relocate = require("gcpkg.relocate")
         if o.plan then
@@ -1276,10 +1201,10 @@ function M.main(args)
                 with_deps = not o.no_deps,
             })
             log.step(string.format("migration plan (%s -> %s):", srcSt.root, dstArg))
-            log.info(string.format("  Level 0 reuse-direct   : %d package(s) (no patchelf needed)", #plan.reuse_direct))
-            log.info(string.format("  Level 1 rewrite-prefix : %d package(s) (text configs only)", #plan.rewrite_prefix))
-            log.info(string.format("  Level 2 patchelf       : %d package(s) (ABI compatible, surgical RPATH/INTERP)", #plan.patchelf))
-            log.info(string.format("  Level 3 rebuild        : %d package(s) (incompatible ABI/ISA/driver)", #plan.rebuild))
+            log.info(string.format("  Level 0 reuse-direct    : %d package(s) (no binary modification)", #plan.reuse_direct))
+            log.info(string.format("  Level 1 rewrite-prefix  : %d package(s) (text configs only)", #plan.rewrite_prefix))
+            log.info(string.format("  Level 2 binary-relocate : %d package(s) (ABI compatible, surgical binary relocation)", #plan.binary_relocate))
+            log.info(string.format("  Level 3 rebuild         : %d package(s) (incompatible ABI/ISA/driver)", #plan.rebuild))
             for _, r in ipairs(plan.rebuild) do
                 local rs = {}
                 for _, d in ipairs(r.reasons or {}) do
@@ -1347,6 +1272,11 @@ function M.main(args)
         workspace.scaffold_port(dir, name)
         log.step("created port " .. dir)
         return 0
+    end
+    -- Generic dispatch to registered toolchain driver CLI plugins (e.g. `gcpkg <driver> ...`).
+    local drvExit = toolchain.driver_cli(cmd, o, cfg)
+    if drvExit ~= nil then
+        return drvExit
     end
     log.error("unknown command: " .. tostring(cmd))
     print(USAGE)

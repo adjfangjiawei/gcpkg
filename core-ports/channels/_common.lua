@@ -15,14 +15,14 @@ local M = {}
 -- abi_surface, dependencies) lives exclusively in sibling `features.yaml`.
 function M.channel_port()
     return recipe.define {
-        scope = "store",
         build = function(ctx)
             local chName = util.basename(ctx.port_dir)
             local srcFile = util.join(ctx.port_dir, "channel.lua")
             assert(fs.isfile(srcFile), "gcpkg: channels/" .. chName .. ": missing channel.lua at " .. srcFile)
+            local body = assert(fs.read(srcFile), "gcpkg: channels/" .. chName .. ": failed to read " .. srcFile)
             local dstDir = util.join(ctx.prefix, "share", "gcpkg-channels")
             fs.mkdirs(dstDir)
-            fs.write(util.join(dstDir, chName .. ".lua"), fs.read(srcFile))
+            fs.write(util.join(dstDir, chName .. ".lua"), body)
             return {
                 includes = {},
                 libdirs = {},

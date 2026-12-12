@@ -103,7 +103,8 @@ function M.run_recipe(spec, ctx, h)
     local opt = ctx.options or {}
     local mopts = ctx.manifest_options or {}
     local cfg = spec.autotools or {}
-    local srcDir = opt.source_subdir and util.join(ctx.src, opt.source_subdir) or ctx.src
+    local srcDir = opt.source_subdir and util.join(ctx.src, opt.source_subdir)
+                   or (cfg.source and util.join(ctx.src, cfg.source) or ctx.src)
     local cfgArgs = type(cfg.args) == "function" and cfg.args(ctx) or cfg.args or {}
     local rawArgs = util.concat(mopts.args or {}, util.deepcopy(cfgArgs), h.feature_args or {}, mopts.override_args or {})
     if h.linkage == "shared" then
@@ -151,8 +152,115 @@ end
 
 function M.toolchain_args()
     if not toolchain.is_cross() then return {} end
-    return { "--host=" .. toolchain.parse_target(toolchain.target()).autotools_host,
+    return { "--host=" .. toolchain.parse_target(toolchain.target()).triple,
              "--build=" .. toolchain.host_triple() }
+end
+
+function M.cross_describe()
+    local a = M.toolchain_args()
+    if #a > 0 then return table.concat(a, " ") end
+    return nil
+end
+
+function M.dependency_env(ordered, env, h)
+    local dirs = {}
+    for _, m in ipairs(ordered or {}) do
+        if m.prefix then
+            local d = util.join(m.prefix, "share", "aclocal")
+            if fs.isdir(d) then dirs[#dirs + 1] = d end
+        end
+    end
+    if #dirs > 0 then
+        env.ACLOCAL_PATH = h.prepend_path(env.ACLOCAL_PATH or gcpkg.sys.getenv("ACLOCAL_PATH"), dirs)
+    end
+end
+
+function M.inject_prepare(ictx)
+    local f = ictx.flags
+    local h = ictx.helpers
+    local aclPath = h.colon(util.map(f.prefixes or {}, function(p) return util.join(p, "share", "aclocal") end))
+    local envLines = {}
+    if aclPath ~= "" then
+        envLines[#envLines + 1] = "export ACLOCAL_PATH=" .. h.shquote(aclPath) .. "${ACLOCAL_PATH:+:$ACLOCAL_PATH}"
+    end
+    return {
+        env = { ACLOCAL_PATH = h.appendVar("ACLOCAL_PATH", aclPath, ":") },
+        env_lines = envLines,
+    }
+end
+
+function M.detect_version(srcDir)
+    local ac = fs.read(util.join(srcDir, "configure.ac"))
+    if ac then
+        return ac:match("AC_INIT%s*%([^,]+,%s*%[?([%d%.]+)%]?")
+    end
+    return nil
+end
+
+function M.relocatable_patterns()
+    return {
+        subdirs = {},
+        extensions = { "%.la$" },
+    }
+end
+
+function M.translate_option(def, val, isOverridden, res)
+    local handled = false
+    if def.enable then
+        handled = true
+        if def.type == "bool" then
+            local flag = (val and "--enable-" or "--disable-") .. def.enable
+            res.args[#res.args + 1] = flag
+            if isOverridden then res.override_args[#res.override_args + 1] = flag end
+        elseif val ~= nil and tostring(val) ~= "" then
+            local flag = "--enable-" .. def.enable .. "=" .. tostring(val)
+            res.args[#res.args + 1] = flag
+            if isOverridden then res.override_args[#res.override_args + 1] = flag end
+        end
+    end
+    if def.with then
+        handled = true
+        if def.type == "bool" then
+            local flag = (val and "--with-" or "--without-") .. def.with
+            res.args[#res.args + 1] = flag
+            if isOverridden then res.override_args[#res.override_args + 1] = flag end
+        elseif val ~= nil and tostring(val) ~= "" then
+            local flag = "--with-" .. def.with .. "=" .. tostring(val)
+            res.args[#res.args + 1] = flag
+            if isOverridden then res.override_args[#res.override_args + 1] = flag end
+        end
+    end
+    return handled
+end
+
+function M.describe_option(def)
+    if def.enable then return "--enable-" .. tostring(def.enable) end
+    if def.with then return "--with-" .. tostring(def.with) end
+    return nil
+end
+
+function M.dedup_args(args)
+    local lastIdx = {}
+    local function keyOf(a)
+        local s = tostring(a)
+        local k = s:match("^%-%-enable%-([^=]+)") or s:match("^%-%-disable%-([^=]+)")
+        if k then return "enable:" .. k end
+        k = s:match("^%-%-with%-([^=]+)") or s:match("^%-%-without%-([^=]+)")
+        if k then return "with:" .. k end
+        k = s:match("^%-D([^:=]+)")
+        if k then return "define:" .. k end
+        return nil
+    end
+    for i, a in ipairs(args or {}) do
+        local k = keyOf(a)
+        if k then lastIdx[k] = i end
+    end
+    local out = {}
+    for i, a in ipairs(args or {}) do
+        local k = keyOf(a)
+        if not k or lastIdx[k] == i then out[#out + 1] = a end
+    end
+    return out
 end
 
 return M

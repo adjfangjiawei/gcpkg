@@ -301,13 +301,11 @@ function M.transitive(manifests, st)
     return ordered
 end
 
--- Make lower-level libraries visible to higher-level builds *without* editing
--- the upstream project: standard env vars understood by CMake, autotools,
--- pkg-config and most hand-written Makefiles.
+-- Expose lower-level libraries to higher-level builds via generic compiler/linker
+-- env vars (`CPPFLAGS`, `CPATH`, `LDFLAGS`, `LIBRARY_PATH`, `PATH`), plus any
+-- ecosystem-specific env vars contributed dynamically by registered `channels`
+-- and `build_rules` plugins (`plugin.dependency_env(ordered, env, helpers)`).
 function M.dependency_env(ordered, opts)
-    -- Port builds pass include_flags=false and direct_keys. Dependency headers
-    -- and link directories are then scoped to direct dependencies; pkg-config
-    -- and CMAKE_PREFIX_PATH still expose the full transitive .pc graph.
     opts = opts or {}
     local includeFlags = opts.include_flags ~= false
     local directKeys = opts.direct_keys
@@ -315,12 +313,14 @@ function M.dependency_env(ordered, opts)
         return {}
     end
     local includes, libdirs, defines, prefixes = {}, {}, {}, {}
-    local directLibdirs, directPrefixes, pkgdirs, bins = {}, {}, {}, {}
+    local directLibdirs, directPrefixes, bins = {}, {}, {}
     local runtimeKeys = opts.runtime_keys
+    local runtimeOrdered = {}
     for _, m in ipairs(ordered) do
         bins = util.concat(bins, m.binaries or {})
         local isRuntime = (not runtimeKeys) or (m.key and runtimeKeys[m.key])
         if isRuntime then
+            runtimeOrdered[#runtimeOrdered + 1] = m
             includes = util.concat(includes, m.includes or {})
             libdirs = util.concat(libdirs, m.libdirs or {})
             defines = util.concat(defines, m.defines or {})
@@ -343,46 +343,52 @@ function M.dependency_env(ordered, opts)
     for _, l in ipairs(util.uniq(directLibdirs)) do
         ld[#ld + 1] = "-L" .. l
     end
-    for _, l in ipairs(util.uniq(libdirs)) do
-        pkgdirs[#pkgdirs + 1] = util.join(l, "pkgconfig")
-    end
-    local acl, py = {}, {}
-    for _, p in ipairs(util.uniq(prefixes)) do
-        pkgdirs[#pkgdirs + 1] = util.join(p, "lib", "pkgconfig")
-        pkgdirs[#pkgdirs + 1] = util.join(p, "lib64", "pkgconfig")
-        pkgdirs[#pkgdirs + 1] = util.join(p, "share", "pkgconfig")
-        acl[#acl + 1] = util.join(p, "share", "aclocal")
-        py[#py + 1] = util.join(p, "lib", "python3", "site-packages")
-    end
+    local pathSep = require("gcpkg.platform").field("list_sep", ":")
     local env = {}
     if includeFlags and #cpp > 0 then
         env.CPPFLAGS = table.concat(cpp, " ")
-        env.CPATH = table.concat(util.uniq(includes), ":")
+        env.CPATH = table.concat(util.uniq(includes), pathSep)
     end
     if #ld > 0 then
         env.LDFLAGS = table.concat(ld, " ")
-        env.LIBRARY_PATH = table.concat(util.uniq(directLibdirs), ":")
-    end
-    if #pkgdirs > 0 then
-        env.PKG_CONFIG_PATH = table.concat(util.uniq(pkgdirs), ":")
-    end
-    if #acl > 0 then
-        env.ACLOCAL_PATH = table.concat(util.uniq(acl), ":")
-    end
-    if #py > 0 then
-        env.PYTHONPATH = table.concat(util.uniq(py), ":")
-    end
-    -- The environment variable is split on the platform path separator
-    -- (colon on Unix).  Using semicolons here made CMake treat the whole
-    -- dependency list as one malformed prefix during find_program/library.
-    if #directPrefixes > 0 then
-        env.CMAKE_PREFIX_PATH = table.concat(util.uniq(directPrefixes), ":")
-    elseif #prefixes > 0 then
-        env.CMAKE_PREFIX_PATH = table.concat(util.uniq(prefixes), ":")
+        env.LIBRARY_PATH = table.concat(util.uniq(directLibdirs), pathSep)
     end
     if #bins > 0 then
-        env.PATH = table.concat(util.uniq(bins), ":") .. ":" ..
-                   (gcpkg.sys.getenv("PATH") or "/usr/bin:/bin")
+        local curPath = gcpkg.sys.getenv("PATH") or ""
+        env.PATH = table.concat(util.uniq(bins), pathSep) .. (curPath ~= "" and (pathSep .. curPath) or "")
+    end
+
+    -- Dispatch ecosystem-specific dependency env vars to plugins (zero hardcoding in kernel).
+    local depHelpers = {
+        path_sep = pathSep,
+        direct_prefixes = util.uniq(directPrefixes),
+        all_prefixes = util.uniq(prefixes),
+        prepend_path = function(existing, dirs)
+            local uniqDirs = util.uniq(dirs or {})
+            if #uniqDirs == 0 then return existing end
+            local head = table.concat(uniqDirs, pathSep)
+            existing = tostring(existing or "")
+            return existing ~= "" and (head .. pathSep .. existing) or head
+        end,
+    }
+    local roots = opts.roots or M.get_roots()
+    local okCh, chMod = pcall(require, "gcpkg.channels")
+    if okCh and chMod and chMod.ordered_channels then
+        for _, entry in ipairs(chMod.ordered_channels(roots)) do
+            local okM, mod = pcall(chMod.load, entry.name, { direct = true, roots = roots })
+            if okM and type(mod) == "table" and type(mod.dependency_env) == "function" then
+                pcall(mod.dependency_env, runtimeOrdered, env, depHelpers)
+            end
+        end
+    end
+    local okBr, brMod = pcall(require, "gcpkg.build_rules")
+    if okBr and brMod and brMod.ordered_plugins then
+        for _, entry in ipairs(brMod.ordered_plugins(roots)) do
+            local okM, mod = pcall(brMod.load, entry.name, { direct = true, roots = roots })
+            if okM and type(mod) == "table" and type(mod.dependency_env) == "function" then
+                pcall(mod.dependency_env, runtimeOrdered, env, depHelpers)
+            end
+        end
     end
     return env
 end
@@ -424,14 +430,12 @@ local function assertSaneCompilerFlags(env)
     end
 end
 
-local function compilerValue(kind, fallback)
+local function compilerValue(kind)
     local ok, v = pcall(gcpkg.sys.compiler, kind)
     if not ok or not v or v == "" or v:find("gcpkg-intercept") or
        v:find("/cc$") or v:find("/c%+%+$") then
-        -- Guard against recursing into our own wrapper symlink. The fallback is
-        -- still clang, never cc/c++/gcc/MSVC.
         local ok2, real = pcall(toolchain.compiler_for_files, kind)
-        return (ok2 and real) or (kind == "cxx" and "clang++" or "clang")
+        return (ok2 and real) or toolchain.default_compiler(kind)
     end
     return v
 end
@@ -680,11 +684,12 @@ function M.install(spec_name, cfg)
     local explicitShared = (portOpts.linkage == "shared")
         or req_has(localRequests, portName, "shared", "enable")
 
-    -- GCC-only ports default to `.so` shared libraries so Clang remains a
-    -- 1st-class citizen and cross-compiler linking works across the ELF
-    -- dynamic boundary (unless the caller explicitly forces `[static]`).
+    local polInfo = toolchain.policy_info(compilerPolicy)
+
+    -- Toolchain drivers that require shared linkage for cross-compiler ABI
+    -- interoperability default to `shared` unless the caller forces `[static]`.
     local defaultRequests = {}
-    if compilerPolicy == "gcc-only" and type(fdefs) == "table" and type(fdefs["shared"]) == "table" then
+    if polInfo.default_linkage == "shared" and type(fdefs) == "table" and type(fdefs["shared"]) == "table" then
         features.add_request(defaultRequests, portName .. ":shared")
         if type(fdefs["static"]) == "table" then
             features.add_request(defaultRequests, "-" .. portName .. ":static")
@@ -704,7 +709,7 @@ function M.install(spec_name, cfg)
     local requestedLinkage = "static"
     if explicitStatic or (f.enabled["static"] and not f.enabled["shared"]) then
         requestedLinkage = "static"
-    elseif explicitShared or f.enabled["shared"] or compilerPolicy == "gcc-only" then
+    elseif explicitShared or f.enabled["shared"] or polInfo.default_linkage == "shared" then
         requestedLinkage = "shared"
     end
 
@@ -852,7 +857,8 @@ function M.install(spec_name, cfg)
     table.sort(depVariantTag)
 
     local activeAbi = toolchain.abi_profile(hostFacts)
-    local portCompilerFamily = (compilerPolicy == "gcc-only") and "gcc" or toolchain.active_compiler_family()
+    local forcedFamily = type(compilerPolicy) == "string" and compilerPolicy:match("^([%w_%-]+)%-only$") or nil
+    local portCompilerFamily = forcedFamily or toolchain.active_compiler_family()
 
     -- Gate 1 inside port builds: reject incompatible dependency graphs (including
     -- `E_COMPILER_STATIC_MIX` when a gcc-only `[static]` port is linked alongside
@@ -872,8 +878,8 @@ function M.install(spec_name, cfg)
         end
     end
 
-    -- A gcc-only C++ port cannot satisfy a libc++ target ABI.
-    if compilerPolicy == "gcc-only" and abiSurface == "cxx" and activeAbi.cxx_stdlib == "libc++" then
+    -- Enforce compiler-driver stdlib constraints generically via driver policy metadata.
+    if polInfo.forced_stdlib and abiSurface == "cxx" and activeAbi.cxx_stdlib ~= polInfo.forced_stdlib then
         local compatMod = require("gcpkg.compat")
         local selfCheck = compatMod.check_graph({
             {
@@ -881,22 +887,22 @@ function M.install(spec_name, cfg)
                 version = version,
                 abi_surface = abiSurface,
                 compiler_policy = compilerPolicy,
-                compiler_family = "gcc",
+                compiler_family = portCompilerFamily,
                 linkage = requestedLinkage,
-                stdlib_support = { "libstdc++" },
+                stdlib_support = polInfo.stdlib_support or { polInfo.forced_stdlib },
                 dep_path = { portName },
             },
-        }, activeAbi, hostFacts, { consumer_name = portName, consumer_compiler = "gcc" })
+        }, activeAbi, hostFacts, { consumer_name = portName, consumer_compiler = portCompilerFamily })
         if not selfCheck.ok then
             error(compatMod.format_report(selfCheck, "compiler/stdlib compatibility check failed for port " .. portName), 0)
         end
     end
 
     local effAbi = abiMod.effective_for_surface(activeAbi, abiSurface, hostFacts)
-    if compilerPolicy == "gcc-only" and abiSurface ~= "header" and abiSurface ~= "tool" then
-        effAbi.backend = "gcc"
-        if abiSurface == "cxx" then
-            effAbi.cxx_stdlib = "libstdc++"
+    if polInfo.forced_family and abiSurface ~= "header" and abiSurface ~= "tool" then
+        effAbi.backend = polInfo.forced_family
+        if abiSurface == "cxx" and polInfo.forced_stdlib then
+            effAbi.cxx_stdlib = polInfo.forced_stdlib
         end
     end
     local abiTag = abiMod.short_tag(effAbi, abiSurface, hostFacts)
@@ -928,18 +934,30 @@ function M.install(spec_name, cfg)
     -- features.yaml must invalidate the cached build (CMake defines live in
     -- build.lua, so a stale cache would silently keep old options).
     local buildHash = dir and (net.sha256_cached(util.join(dir, "build.lua")) or "") or "inline"
-    if dir and fs.isfile(util.join(dir, "rules.lua")) then
-        buildHash = buildHash .. ":" .. (net.sha256_cached(util.join(dir, "rules.lua")) or "")
+    if dir then
+        local entries = fs.listdir(dir) or {}
+        table.sort(entries)
+        for _, fname in ipairs(entries) do
+            if fname ~= "build.lua" and fname ~= "features.yaml" and
+               (fname:match("%.lua$") or fname:match("%.yaml$")) then
+                local p = util.join(dir, fname)
+                if fs.isfile(p) then
+                    buildHash = buildHash .. ":" .. (net.sha256_cached(p) or "")
+                end
+            end
+        end
     end
-    -- A nested port can load _common.lua from any enclosing family, and an
+    -- A nested port can load _common.lua / probes.yaml from any enclosing family, and an
     -- umbrella can load its own. Include those helpers in its cache identity.
     if dir then
         local _, depth = portName:gsub("/", "")
         local current = dir
         for _ = 0, depth do
-            local helper = util.join(current, "_common.lua")
-            if fs.isfile(helper) then
-                buildHash = buildHash .. ":" .. (net.sha256_cached(helper) or "")
+            for _, helperName in ipairs({ "_common.lua", "probes.yaml" }) do
+                local helper = util.join(current, helperName)
+                if fs.isfile(helper) then
+                    buildHash = buildHash .. ":" .. (net.sha256_cached(helper) or "")
+                end
             end
             current = util.dirname(current)
         end
@@ -961,7 +979,7 @@ function M.install(spec_name, cfg)
         "build=" .. buildHash, "features=" .. featureHash,
         "options=" .. (optHash or "default"),
     }
-    if portCompilerFamily ~= "clang" or compilerPolicy == "gcc-only" then
+    if portCompilerFamily ~= toolchain.default_backend() or not polInfo.is_default_family then
         fpItems[#fpItems + 1] = "compiler=" .. portCompilerFamily
         fpItems[#fpItems + 1] = "linkage=" .. requestedLinkage
     end
@@ -1023,33 +1041,9 @@ function M.install(spec_name, cfg)
         if not fs.isfile(cxxLink) or fs.realpath(cxxLink) ~= wrapperReal then fs.symlink(wrapper, cxxLink) end
         local jsonl = store.compdb_jsonl(st, key)
         fs.write(jsonl, "")
-        local ccReal = compilerValue("cc", "cc")
-        local cxxReal = compilerValue("cxx", "c++")
-        if compilerPolicy == "gcc-only" and abiSurface ~= "header" then
-            ccReal = toolchain.find_gcc("cc")
-            cxxReal = toolchain.find_gcc("cxx")
-        end
-        -- Zig hermetic libc backend: synthesize thin `zig cc/c++ -target ...`
-        -- shims inside st.bin so upstream build systems transparently target
-        -- pinned glibc versions (e.g. glibc@2.28) or static musl.
-        local zigTgt = (compilerPolicy ~= "gcc-only") and toolchain.zig_target() or nil
-        if zigTgt and abiSurface ~= "tool" then
-            local toolsMod = require("gcpkg.tools")
-            local zigBin = toolsMod.resolve("zig", st.root)
-            local safeTgt = zigTgt:gsub("[^%w%.%-]", "_")
-            local zigCc = util.join(st.bin, "zig-cc-" .. safeTgt)
-            local zigCxx = util.join(st.bin, "zig-cxx-" .. safeTgt)
-            fs.write(zigCc, "#!/bin/sh\nexec \"" .. zigBin .. "\" cc -target " .. zigTgt .. " \"$@\"\n")
-            fs.write(zigCxx, "#!/bin/sh\nexec \"" .. zigBin .. "\" c++ -target " .. zigTgt .. " \"$@\"\n")
-            if fs.chmod then
-                fs.chmod(zigCc, 493)
-                fs.chmod(zigCxx, 493)
-            else
-                pcall(gcpkg.exec, { "chmod", "+x", zigCc, zigCxx }, { quiet = true })
-            end
-            ccReal = zigCc
-            cxxReal = zigCxx
-        end
+        local ccReal = compilerValue("cc")
+        local cxxReal = compilerValue("cxx")
+        ccReal, cxxReal = toolchain.resolve_port_compilers(compilerPolicy, abiSurface, st, ccReal, cxxReal)
         local directKeys = {}
         local function addDirect(m)
             if not m or not m.key or directKeys[m.key] then return end
@@ -1079,27 +1073,12 @@ function M.install(spec_name, cfg)
             GCPKG_INTERCEPT_LOG = jsonl,
             GCPKG_INTERCEPT_TAG = key,
         })
-        -- On Linux/WSL, strip host Windows /mnt/<drive>/ entries from PATH for port
-        -- builds (avoiding 9p stalls and Windows .exe collisions), while ALWAYS
-        -- preserving store-managed tool ports when the gcpkg store itself lives
-        -- on a mounted drive (e.g. /mnt/f/SoftwareDevelop/gcpkg/gcpkgstore).
-        if gcpkg.sys.os() == "linux" then
+        -- Delegate host-OS PATH sanitization to the active triplet/platform plugin.
+        if okTr and tripletMod and type(tripletMod.sanitize_host_path) == "function" then
             local rawPath = env.PATH or gcpkg.sys.getenv("PATH") or ""
-            if rawPath:find("/mnt/", 1, true) then
-                local storeRoot = st.root:gsub("/+$", "")
-                local storePrefix = storeRoot .. "/"
-                local kept, dropped = {}, 0
-                for seg in rawPath:gmatch("[^:]+") do
-                    local inStore = (seg == storeRoot) or (seg:sub(1, #storePrefix) == storePrefix)
-                    if not inStore and (seg:match("^/mnt/[a-zA-Z]/") or seg:match("^/mnt/[a-zA-Z]$")) then
-                        dropped = dropped + 1
-                    else
-                        kept[#kept + 1] = seg
-                    end
-                end
-                if dropped > 0 and #kept > 0 then
-                    env.PATH = table.concat(kept, ":")
-                end
+            local cleanPath = tripletMod.sanitize_host_path(rawPath, st.root)
+            if cleanPath and cleanPath ~= "" and cleanPath ~= rawPath then
+                env.PATH = cleanPath
             end
         end
         if portOpts.cflags then env.CFLAGS = appendFlag(env.CFLAGS, portOpts.cflags) end
@@ -1120,7 +1099,7 @@ function M.install(spec_name, cfg)
             if explicitShared and explicitStatic then return "both" end
             if explicitShared then return "shared" end
             if explicitStatic then return "static" end
-            if compilerPolicy == "gcc-only" then return "shared" end
+            if polInfo.default_linkage == "shared" then return "shared" end
             return nil
         end
 
@@ -1342,7 +1321,7 @@ function M.install(spec_name, cfg)
             or "hard"
         local stdlibSupport = spec.stdlib_support
             or (type(fspec) == "table" and fspec.stdlib_support)
-            or (compilerPolicy == "gcc-only" and abiSurface == "cxx" and { "libstdc++" } or nil)
+            or (abiSurface == "cxx" and polInfo.stdlib_support or nil)
         local detectedLinkage = relInfo.elf_audit and relInfo.elf_audit.detected_linkage or nil
         local resolvedLinkage = requestedLinkage
         if abiSurface == "header" or abiSurface == "tool" then

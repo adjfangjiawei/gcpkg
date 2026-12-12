@@ -106,6 +106,8 @@ headers:
   - spawn.h
   - sys/auxv.h
   - iso646.h
+  - uchar.h
+  - wctype.h
 
 cxx_header_aliases:
   cassert: assert.h
@@ -418,6 +420,11 @@ guarded_types:
   - [struct addrinfo, netdb.h]
   - [pthread_t, pthread.h]
   - [fd_mask, sys/select.h]
+  - [mode_t, unistd.h]
+  - [ssize_t, unistd.h]
+  - [pid_t, unistd.h]
+  - [uid_t, unistd.h]
+  - [gid_t, unistd.h]
 
 macros:
   - INFINITY
@@ -455,9 +462,7 @@ types:
   - long double
   - dev_t
   - fpos_t
-  - mode_t
   - off_t
-  - ssize_t
   - time_t
   - char
   - wchar_t
@@ -473,9 +478,6 @@ types:
   - uint16_t
   - uint32_t
   - uint64_t
-  - pid_t
-  - uid_t
-  - gid_t
 
 decls:
   - name: register_printf_specifier

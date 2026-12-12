@@ -1,0 +1,10 @@
+schema: 1
+name: platforms/freebsd
+version: "1.0.0"
+license: Apache-2.0
+homepage: https://www.freebsd.org
+description: "FreeBSD OS platform plugin (POSIX paths, uname/getconf host probe, ELF64 binary inspector, POSIX env proxy)"
+abi_surface: tool
+compat_ring: 0
+default_features: []
+features: {}

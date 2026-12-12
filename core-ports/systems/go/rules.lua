@@ -1,16 +1,28 @@
 -- Go build adapter. Builds Go binaries, C-archive (.a + .h), or C-shared
--- (.so + .h) libraries using the `golang` gcpkg tool port on PATH.
+-- (.so/.dylib/.dll + .h) libraries using `toolchains/golang` on PATH.
 -- All Go caches (GOCACHE, GOMODCACHE, GOPATH) are kept inside the store/build
 -- directory so nothing leaks to $HOME or relies on host packages.
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
+local toolchain = require("gcpkg.toolchain")
 local M = {}
 
+local function go_arch(a)
+    a = tostring(a or ""):lower()
+    if a == "x86_64" or a == "amd64" then return "amd64" end
+    if a == "aarch64" or a == "arm64" then return "arm64" end
+    if a == "x86" or a == "i686" or a == "i386" then return "386" end
+    if a == "riscv64" then return "riscv64" end
+    if a == "ppc64le" then return "ppc64le" end
+    return a
+end
+
 function M.all(o)
+    o = o or {}
     local exec = o.exec or gcpkg.exec
     local go = o.go or "go"
-    local src = o.src
-    local prefix = o.prefix
+    local src = assert(o.src, "go.all: missing src")
+    local prefix = assert(o.prefix, "go.all: missing prefix")
     local bindir = util.join(prefix, "bin")
     local libdir = util.join(prefix, "lib")
     local incdir = util.join(prefix, "include")
@@ -23,6 +35,12 @@ function M.all(o)
         GOMODCACHE = util.join(cacheRoot, "mod"),
         GOPATH = util.join(cacheRoot, "gopath"),
     })
+    local tgtOs = (toolchain.target_os and toolchain.target_os()) or gcpkg.sys.os()
+    if toolchain.is_cross and toolchain.is_cross() then
+        local goos = (tgtOs == "macos") and "darwin" or tgtOs
+        if not env.GOOS then env.GOOS = goos end
+        if not env.GOARCH then env.GOARCH = go_arch(toolchain.target_arch and toolchain.target_arch() or gcpkg.sys.arch()) end
+    end
     if o.cgo ~= nil then
         env.CGO_ENABLED = o.cgo and "1" or "0"
     end
@@ -42,7 +60,8 @@ function M.all(o)
         fs.mkdirs(libdir)
         fs.mkdirs(incdir)
         local libname = o.libname or o.name or "golib"
-        local ext = (buildmode == "c-shared") and ".so" or ".a"
+        local sharedExt = (tgtOs == "windows") and ".dll" or ((tgtOs == "darwin" or tgtOs == "macos") and ".dylib" or ".so")
+        local ext = (buildmode == "c-shared") and sharedExt or ".a"
         local outLib = util.join(libdir, "lib" .. libname .. ext)
         local cmd = { go, "build", "-buildmode=" .. buildmode, "-o", outLib }
         for _, a in ipairs(extra) do cmd[#cmd + 1] = a end
@@ -50,8 +69,13 @@ function M.all(o)
         exec(cmd, { cwd = src, log = o.log, env = env })
         local genHdr = util.join(libdir, "lib" .. libname .. ".h")
         if fs.isfile(genHdr) then
-            exec({ "mv", genHdr, util.join(incdir, libname .. ".h") },
-                 { cwd = src, log = o.log, env = env })
+            local dstHdr = util.join(incdir, libname .. ".h")
+            if fs.rename then
+                fs.rename(genHdr, dstHdr)
+            else
+                fs.copy(genHdr, dstHdr)
+                pcall(fs.rm, genHdr)
+            end
         end
         return { includes = { incdir }, libdirs = { libdir }, binaries = { bindir } }
     end

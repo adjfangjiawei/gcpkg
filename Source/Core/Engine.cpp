@@ -10,6 +10,11 @@
 
 #include <sys/stat.h>
 #include <unistd.h>
+#if defined(_WIN32)
+#include <windows.h>
+#else
+#include <dlfcn.h>
+#endif
 
 #include <algorithm>
 #include <cctype>
@@ -27,10 +32,12 @@
 #include <mutex>
 #include <string>
 #include <thread>
+#include <unordered_map>
 #include <vector>
 
 #include "BuiltinIO.h"
 #include "FastJson.h"
+#include "PluginABI.h"
 #include "Process.h"
 #include "Scheduler.h"
 
@@ -848,6 +855,160 @@ int l_loadchunk(lua_State* L) {
     return 1;
 }
 
+std::mutex g_pluginMutex;
+std::unordered_map<std::string, void*> g_pluginHandles;
+
+int api_gettop(lua_State* L) { return lua_gettop(L); }
+void api_settop(lua_State* L, int idx) { lua_settop(L, idx); }
+int api_type(lua_State* L, int idx) { return lua_type(L, idx); }
+void api_pushnil(lua_State* L) { lua_pushnil(L); }
+void api_pushboolean(lua_State* L, int b) { lua_pushboolean(L, b); }
+void api_pushinteger(lua_State* L, int64_t n) { lua_pushinteger(L, static_cast<lua_Integer>(n)); }
+void api_pushnumber(lua_State* L, double n) { lua_pushnumber(L, static_cast<lua_Number>(n)); }
+void api_pushlstring(lua_State* L, const char* s, size_t len) { lua_pushlstring(L, s, len); }
+void api_pushstring(lua_State* L, const char* s) { lua_pushstring(L, s); }
+void api_pushcclosure(lua_State* L, lua_CFunction fn, int n) { lua_pushcclosure(L, fn, n); }
+void api_createtable(lua_State* L, int narr, int nrec) { lua_createtable(L, narr, nrec); }
+void api_setfield(lua_State* L, int idx, const char* k) { lua_setfield(L, idx, k); }
+void api_getfield(lua_State* L, int idx, const char* k) { lua_getfield(L, idx, k); }
+void api_rawseti(lua_State* L, int idx, int64_t n) { lua_rawseti(L, idx, static_cast<lua_Integer>(n)); }
+void api_rawgeti(lua_State* L, int idx, int64_t n) { lua_rawgeti(L, idx, static_cast<lua_Integer>(n)); }
+int api_toboolean(lua_State* L, int idx) { return lua_toboolean(L, idx); }
+int64_t api_tointeger(lua_State* L, int idx) { return static_cast<int64_t>(lua_tointeger(L, idx)); }
+double api_tonumber(lua_State* L, int idx) { return static_cast<double>(lua_tonumber(L, idx)); }
+const char* api_tolstring(lua_State* L, int idx, size_t* len) { return lua_tolstring(L, idx, len); }
+const char* api_checklstring(lua_State* L, int arg, size_t* len) { return luaL_checklstring(L, arg, len); }
+int64_t api_checkinteger(lua_State* L, int arg) { return static_cast<int64_t>(luaL_checkinteger(L, arg)); }
+double api_checknumber(lua_State* L, int arg) { return static_cast<double>(luaL_checknumber(L, arg)); }
+int api_raise_error(lua_State* L, const char* msg) { return luaL_error(L, "%s", msg ? msg : "plugin error"); }
+
+const gcpkg_plugin_api_t g_pluginApi = {
+    GCPKG_PLUGIN_ABI_VERSION,
+    static_cast<uint32_t>(sizeof(gcpkg_plugin_api_t)),
+    static_cast<int32_t>(LUA_VERSION_NUM),
+    0,
+    api_gettop, api_settop, api_type,
+    api_pushnil, api_pushboolean, api_pushinteger, api_pushnumber,
+    api_pushlstring, api_pushstring, api_pushcclosure,
+    api_createtable, api_setfield, api_getfield, api_rawseti, api_rawgeti,
+    api_toboolean, api_tointeger, api_tonumber, api_tolstring,
+    api_checklstring, api_checkinteger, api_checknumber,
+    api_raise_error,
+};
+
+int l_plugin_abi(lua_State* L) {
+    lua_newtable(L);
+#if defined(_WIN32)
+    lua_pushliteral(L, ".dll");
+#elif defined(__APPLE__)
+    lua_pushliteral(L, ".dylib");
+#else
+    lua_pushliteral(L, ".so");
+#endif
+    lua_setfield(L, -2, "ext");
+    lua_pushinteger(L, GCPKG_PLUGIN_ABI_VERSION);
+    lua_setfield(L, -2, "abi_version");
+    lua_pushinteger(L, LUA_VERSION_NUM);
+    lua_setfield(L, -2, "lua_version_num");
+    lua_pushliteral(L, LUA_RELEASE);
+    lua_setfield(L, -2, "lua_release");
+#ifdef GCPKG_PLUGIN_INCLUDE_DIR
+    lua_pushliteral(L, GCPKG_PLUGIN_INCLUDE_DIR);
+    lua_setfield(L, -2, "plugin_include_dir");
+#endif
+    lua_newtable(L);
+#ifdef GCPKG_LUA_INCLUDE_DIRS
+    {
+        std::string raw(GCPKG_LUA_INCLUDE_DIRS);
+        std::size_t start = 0;
+        lua_Integer idx = 1;
+        while (start <= raw.size()) {
+            std::size_t pos = raw.find(';', start);
+            std::string part = raw.substr(start, pos == std::string::npos ? std::string::npos : pos - start);
+            if (!part.empty()) {
+                lua_pushlstring(L, part.data(), part.size());
+                lua_rawseti(L, -2, idx++);
+            }
+            if (pos == std::string::npos) break;
+            start = pos + 1;
+        }
+    }
+#endif
+    lua_setfield(L, -2, "lua_include_dirs");
+    return 1;
+}
+
+int l_load_plugin(lua_State* L) {
+    const char* rawPath = luaL_checkstring(L, 1);
+    const char* reqSym = luaL_checkstring(L, 2);
+    const char* abiMode = luaL_optstring(L, 3, "gcpkg_vtable");
+    if (!reqSym || !*reqSym) {
+        return luaL_error(L, "gcpkg.sys.load_plugin: explicit entrypoint symbol name is required");
+    }
+    bool useVtable = (std::strcmp(abiMode, "gcpkg_vtable") == 0);
+    bool useLuaCapi = (std::strcmp(abiMode, "lua_capi") == 0);
+    if (!useVtable && !useLuaCapi) {
+        return luaL_error(L, "gcpkg.sys.load_plugin: unsupported abi_mode '%s' (expected 'gcpkg_vtable' or 'lua_capi')", abiMode);
+    }
+    void* rawFn = nullptr;
+    std::string errMsg;
+    {
+        std::error_code ec;
+        fs::path p(rawPath);
+        fs::path can = fs::weakly_canonical(p, ec);
+        std::string pathStr = ec ? p.string() : can.string();
+        if (!fs::is_regular_file(pathStr, ec) || ec) {
+            errMsg = "native plugin not found: " + pathStr;
+        } else {
+            void* handle = nullptr;
+            {
+                std::lock_guard<std::mutex> lock(g_pluginMutex);
+                auto it = g_pluginHandles.find(pathStr);
+                if (it != g_pluginHandles.end()) {
+                    handle = it->second;
+                } else {
+#if defined(_WIN32)
+                    handle = static_cast<void*>(LoadLibraryA(pathStr.c_str()));
+                    if (!handle) {
+                        errMsg = "LoadLibrary failed for native plugin: " + pathStr;
+                    }
+#else
+                    handle = dlopen(pathStr.c_str(), RTLD_NOW | RTLD_LOCAL);
+                    if (!handle) {
+                        const char* de = dlerror();
+                        errMsg = std::string("dlopen failed for native plugin '") + pathStr + "': " + (de ? de : "unknown");
+                    }
+#endif
+                    if (handle) {
+                        g_pluginHandles[pathStr] = handle;
+                    }
+                }
+            }
+            if (handle) {
+#if defined(_WIN32)
+                rawFn = reinterpret_cast<void*>(GetProcAddress(static_cast<HMODULE>(handle), reqSym));
+#else
+                rawFn = dlsym(handle, reqSym);
+#endif
+                if (!rawFn) {
+                    errMsg = std::string("native plugin '") + pathStr + "' does not export symbol '" + reqSym + "'";
+                }
+            }
+        }
+    }
+    if (!rawFn) {
+        return luaL_error(L, "%s", errMsg.c_str());
+    }
+    if (useVtable) {
+        auto vfn = reinterpret_cast<gcpkg_plugin_vtable_entry_t>(rawFn);
+        int nret = vfn(&g_pluginApi, L);
+        return nret > 0 ? nret : 0;
+    }
+    lua_pushcfunction(L, reinterpret_cast<lua_CFunction>(rawFn));
+    lua_call(L, 0, 1);
+    return 1;
+}
+
 void createEnv(lua_State* L, RuntimeConfig* c) {
     lua_newtable(L);
     int e = lua_absindex(L, -1);
@@ -926,6 +1087,8 @@ void createEnv(lua_State* L, RuntimeConfig* c) {
     reg(L, c, "exe", l_exe);
     reg(L, c, "wrapper_bin", l_wrapper_bin);
     reg(L, c, "loadchunk", l_loadchunk);
+    reg(L, c, "load_plugin", l_load_plugin);
+    reg(L, c, "plugin_abi", l_plugin_abi);
     reg(L, c, "builtin_extract", l_builtin_extract);
     reg(L, c, "builtin_download", l_builtin_download);
     reg(L, c, "builtin_sha256", l_builtin_sha256);

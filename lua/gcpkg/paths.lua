@@ -23,16 +23,17 @@ local function norm(p)
 end
 
 local function program_root()
-    -- C++ registers gcpkg.exe as the absolute, canonicalized binary path
-    -- (argv[0] or /proc/self/exe).  Its directory is the ONLY second root.
+    -- C++ registers gcpkg.exe as the absolute, canonicalized binary path.
+    -- Its directory is the ONLY second writable root.
     local e = gcpkg and gcpkg.exe
     if type(e) == "string" and e ~= "" and util.isabs(e) then
         return norm(util.dirname(e))
     end
     -- Fallback for standalone Lua tooling (no embedded engine).
     for entry in tostring(package.path or ""):gmatch("([^;]+)") do
-        local d = entry:match("^(.*)/lua/%?/init%.lua$")
-               or entry:match("^(.*)/lua/%?%.lua$")
+        local normE = entry:gsub("\\", "/")
+        local d = normE:match("^(.*)/lua/%?/init%.lua$")
+               or normE:match("^(.*)/lua/%?%.lua$")
         if d and d ~= "" then
             return norm(d)
         end
@@ -101,8 +102,14 @@ function M.store_only(fn)
 end
 
 local function inside(path, root)
-    if root == "/" then return path:sub(1, 1) == "/" end
-    return path == root or path:sub(1, #root + 1) == root .. "/"
+    local okP, plat = pcall(require, "gcpkg.platform")
+    if okP and plat then
+        local res = plat.call("is_inside", path, root)
+        if res ~= nil then return res == true end
+    end
+    local sep = (okP and plat and plat.field("sep", "/")) or "/"
+    if root == sep then return path:sub(1, #sep) == sep end
+    return path == root or path:sub(1, #root + #sep) == root .. sep
 end
 
 function M.assert_write(path)

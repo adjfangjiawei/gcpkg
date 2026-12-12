@@ -3,10 +3,11 @@
 -- and its artifacts are installed into the port prefix, so C/C++ dependents
 -- can link the resulting static library through ordinary -L/-l flags.
 --
--- `cargo` is expected on PATH: the `rust` tool port exports its toolchain
--- bin/ directory and port.dependency_env() prepends it for dependents.
+-- `cargo` is expected on PATH: the `toolchains/rust--rust-lang` tool port exports
+-- its toolchain bin/ directory and port.dependency_env() prepends it for dependents.
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
+local toolchain = require("gcpkg.toolchain")
 local M = {}
 
 -- Resolve an LLD binary for rustc/cargo on ELF targets so rustc never falls
@@ -27,9 +28,12 @@ local function resolve_rust_lld(env)
         end
     end
     -- Fallback: locate rustc on PATH and check its bundled gcc-ld/ld.lld or rust-lld
-    local pathEnv = (env and env.PATH) or os.getenv("PATH") or ""
-    for dir in tostring(pathEnv):gmatch("[^:]+") do
-        local rustcBin = util.join(dir, "rustc")
+    local isWin = (gcpkg.sys.os() == "windows")
+    local pathEnv = (env and env.PATH) or gcpkg.sys.getenv("PATH") or ""
+    local sepPat = isWin and "[^;]+" or "[^:]+"
+    local rustcName = isWin and "rustc.exe" or "rustc"
+    for dir in tostring(pathEnv):gmatch(sepPat) do
+        local rustcBin = util.join(dir, rustcName)
         if fs.isfile(rustcBin) then
             local rustPrefix = util.dirname(dir)
             local rustlib = util.join(rustPrefix, "lib", "rustlib")
@@ -64,8 +68,9 @@ local function resolve_linker_driver(env)
 end
 
 local function apply_lld_rustflags(env)
-    local osName = gcpkg and gcpkg.sys and gcpkg.sys.os and tostring(gcpkg.sys.os()):lower() or "linux"
-    if osName == "darwin" or osName == "macos" or osName == "windows" then
+    local tgtOs = (toolchain.target_os and toolchain.target_os()) or (gcpkg and gcpkg.sys and gcpkg.sys.os and gcpkg.sys.os()) or "linux"
+    tgtOs = tostring(tgtOs):lower()
+    if tgtOs == "darwin" or tgtOs == "macos" or tgtOs == "windows" then
         return
     end
     local lld = resolve_rust_lld(env)
@@ -73,7 +78,7 @@ local function apply_lld_rustflags(env)
     local driver = resolve_linker_driver(env)
 
     local extra = {}
-    local existing = env.CARGO_ENCODED_RUSTFLAGS or env.RUSTFLAGS or os.getenv("RUSTFLAGS") or ""
+    local existing = env.CARGO_ENCODED_RUSTFLAGS or env.RUSTFLAGS or gcpkg.sys.getenv("RUSTFLAGS") or ""
     if driver and not existing:find("linker=", 1, true) then
         extra[#extra + 1] = "-C"
         extra[#extra + 1] = "linker=" .. driver
@@ -96,9 +101,11 @@ local function apply_lld_rustflags(env)
 end
 
 function M.all(o)
+    o = o or {}
     local exec = o.exec or gcpkg.exec
+    local src = assert(o.src, "cargo.all: missing src")
     local isDebug = o.build_type and tostring(o.build_type):lower() == "debug"
-    local buildDir = o.build_dir or o.src
+    local buildDir = o.build_dir or src
     local targetDir = util.join(buildDir, "target")
     local cargoHome = util.join(buildDir, ".cargo-home")
     fs.mkdirs(targetDir)
@@ -112,12 +119,25 @@ function M.all(o)
     if not isDebug then
         cmd[#cmd + 1] = "--release"
     end
-    for _, f in ipairs(o.args or {}) do
-        cmd[#cmd + 1] = tostring(f)
+    local cargoTriple = env.CARGO_BUILD_TARGET
+    for idx, f in ipairs(o.args or {}) do
+        local s = tostring(f)
+        if s == "--target" and o.args[idx + 1] then
+            cargoTriple = tostring(o.args[idx + 1])
+        elseif s:match("^%-%-target=(.+)$") then
+            cargoTriple = s:match("^%-%-target=(.+)$")
+        end
+        cmd[#cmd + 1] = s
     end
-    exec(cmd, { cwd = o.src, log = o.log, env = env })
+    exec(cmd, { cwd = src, log = o.log, env = env })
 
-    local target = util.join(targetDir, isDebug and "debug" or "release")
+    local profile = isDebug and "debug" or "release"
+    local target = (cargoTriple and cargoTriple ~= "")
+                   and util.join(targetDir, cargoTriple, profile)
+                   or util.join(targetDir, profile)
+    if not fs.isdir(target) then
+        target = util.join(targetDir, profile)
+    end
     if not o.prefix then
         return { libdirs = { target }, binaries = { target } }
     end
@@ -125,17 +145,27 @@ function M.all(o)
     local bindir = util.join(o.prefix, "bin")
     fs.mkdirs(libdir)
     fs.mkdirs(bindir)
+    local isWin = (toolchain.target_os and toolchain.target_os() == "windows") or (gcpkg.sys.os() == "windows")
     for _, name in ipairs(fs.listdir(target) or {}) do
-        local src = util.join(target, name)
-        if fs.isfile(src) then
+        local p = util.join(target, name)
+        if fs.isfile(p) then
             local dest
-            if name:match("%.a$") or name:match("%.so") or name:match("%.rlib$") then
+            if name:match("%.a$") or name:match("%.so$") or name:match("%.so%.[%d%.]+$") or
+               name:match("%.dylib$") or name:match("%.lib$") or name:match("%.rlib$") then
                 dest = util.join(libdir, name)
-            elseif not name:match("%.") and not name:match("%.d$") then
+            elseif name:match("%.dll$") or name:match("%.exe$") then
                 dest = util.join(bindir, name)
+            elseif not isWin and not name:match("%.d$") and not name:match("%.rmeta$") and not name:match("%.pdb$") then
+                local head = fs.read_head and fs.read_head(p, 4) or nil
+                if head and (head:sub(1, 4) == "\127ELF" or head:sub(1, 4) == "\207\250\237\254" or head:sub(1, 4) == "\206\250\237\254") then
+                    dest = util.join(bindir, name)
+                end
             end
             if dest then
-                exec({ "cp", "-a", src, dest }, { log = o.log, env = o.env })
+                fs.copy(p, dest)
+                if not isWin and dest:sub(1, #bindir) == bindir and fs.chmod then
+                    fs.chmod(dest, 493)
+                end
             end
         end
     end

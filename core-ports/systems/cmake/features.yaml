@@ -26,12 +26,7 @@ features:
     description: "Include pkgconf / pkg-config metadata tool (toolchains/pkgconf)"
     requires: ["toolchains/pkgconf"]
     conflicts: ["rules_only"]
-  ccache:
-    default: false
-    description: "Include ccache compiler cache (toolchains/ccache)"
-    requires: ["toolchains/ccache"]
-    conflicts: ["rules_only"]
   rules_only:
     default: false
     description: "Install only cmake.lua adapter rules without bundling ninja/pkgconf (bootstrap-safe)"
-    conflicts: ["cmake", "ninja", "pkgconf", "ccache"]
+    conflicts: ["cmake", "ninja", "pkgconf"]

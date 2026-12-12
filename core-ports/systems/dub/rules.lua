@@ -2,13 +2,40 @@
 -- prefers LLVM-based ldc2 (with LLD) or falls back to dmd, and installs artifacts.
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
+local toolchain = require("gcpkg.toolchain")
 local M = {}
 
+local function collect_artifacts(dir, libdir, bindir, depth, isWin)
+    if depth > 2 or not fs.isdir(dir) then return end
+    for _, name in ipairs(fs.listdir(dir) or {}) do
+        if name ~= ".git" and name ~= ".dub" and name ~= ".dub-build" and name ~= ".dub-home" then
+            local p = util.join(dir, name)
+            if fs.isdir(p) then
+                collect_artifacts(p, libdir, bindir, depth + 1, isWin)
+            elseif fs.isfile(p) then
+                if name:match("%.a$") or name:match("%.so$") or name:match("%.so%.[%d%.]+$") or
+                   name:match("%.dylib$") or name:match("%.lib$") then
+                    fs.copy(p, util.join(libdir, name))
+                elseif (isWin and (name:match("%.exe$") or name:match("%.dll$"))) or
+                       (not isWin and not name:match("%.") and not name:match("^dub")) then
+                    -- Check ELF/Mach-O executable magic via fs.read_head so we never copy scripts/READMEs.
+                    local head = fs.read_head and fs.read_head(p, 4) or nil
+                    if isWin or (head and (head:sub(1, 4) == "\127ELF" or head:sub(1, 4) == "\207\250\237\254" or head:sub(1, 4) == "\206\250\237\254")) then
+                        fs.copy(p, util.join(bindir, name))
+                        if not isWin and fs.chmod then fs.chmod(util.join(bindir, name), 493) end
+                    end
+                end
+            end
+        end
+    end
+end
+
 function M.all(o)
+    o = o or {}
     local exec = o.exec or gcpkg.exec
     local dub = o.dub or "dub"
-    local src = o.src
-    local prefix = o.prefix
+    local src = assert(o.src, "dub.all: missing src")
+    local prefix = assert(o.prefix, "dub.all: missing prefix")
     local buildDir = o.build_dir or util.join(src, ".dub-build")
     local dubHome = util.join(buildDir, ".dub-home")
     local bindir = util.join(prefix, "bin")
@@ -27,17 +54,18 @@ function M.all(o)
         "--build=" .. (isDebug and "debug" or "release"),
         "--compiler=" .. compiler,
     }
+    local tgtOs = toolchain.target_os and toolchain.target_os() or gcpkg.sys.os()
     local lld = env.GCPKG_LINKER
-    if type(lld) == "string" and lld:lower():find("lld", 1, true) and fs.isfile(lld) then
-        env.DFLAGS = ((env.DFLAGS or "") ~= "" and (env.DFLAGS .. " ") or "") .. "-L=-fuse-ld=" .. lld
+    if (tgtOs == "linux" or tgtOs == "freebsd") and type(lld) == "string" and lld:lower():find("lld", 1, true) then
+        local ldOpt = (compiler:lower():find("ldc", 1, true) and "-L=-fuse-ld=" or "-L-fuse-ld=") .. lld
+        env.DFLAGS = ((env.DFLAGS or "") ~= "" and (env.DFLAGS .. " ") or "") .. ldOpt
     end
     for _, a in ipairs(o.args or {}) do
         cmd[#cmd + 1] = tostring(a)
     end
     exec(cmd, { cwd = src, log = o.log, env = env })
 
-    exec({ "bash", "-c", [[find . -maxdepth 2 \( -name '*.a' -o -name '*.so*' \) -exec cp -a {} ]] .. libdir .. [[/ \; 2>/dev/null || true]] }, { cwd = src, log = o.log })
-    exec({ "bash", "-c", [[find . -maxdepth 2 -type f -executable ! -name '*.sh' ! -name '*.so*' -exec cp -a {} ]] .. bindir .. [[/ \; 2>/dev/null || true]] }, { cwd = src, log = o.log })
+    collect_artifacts(src, libdir, bindir, 0, tgtOs == "windows")
     return {
         includes = { util.join(prefix, "include") },
         libdirs = { libdir },

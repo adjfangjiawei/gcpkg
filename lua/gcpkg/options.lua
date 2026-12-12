@@ -1,9 +1,10 @@
 -- Per-package project options & overrides.
 --
--- Keeps build choices (linkage, build type, CMake defines, Meson options,
--- configure/build args, Make vars, env flags, source/version overrides,
--- dependency overrides, hooks, exports) out of hardcoded ports/<name>/build.lua
--- and inside the project's gcpkg.yaml / gcpkg.lua / CLI flags.
+-- Microkernel contract:
+--   Contains ZERO build-system-specific option translators or flag syntax
+--   rules. Concrete option translation (`translate_option`), description
+--   (`describe_option`), and argument deduplication (`dedup_args`) are
+--   dispatched dynamically to registered `build_rules` plugins.
 local util = require("gcpkg.util")
 local json = require("gcpkg.json")
 local M = {}
@@ -23,13 +24,13 @@ local RESERVED_PORT_KEYS = {
     linkage = true, shared = true, static = true, pic = true,
     generator = true, source_subdir = true, subdir = true,
     install_target = true, jobs = true, configure_budget = true,
-    cmake_no_probe = true, skip_post_install = true, skip_tests = true,
+    no_probe = true, skip_post_install = true, skip_tests = true,
     verify = true, strict_versions = true,
-    source = true, url = true, sha256 = true, git = true, ref = true,
+    source = true, url = true, sha256 = true, vcs = true, git = true, ref = true,
     tag = true, commit = true, branch = true, dir = true, strip = true,
     submodules = true, url_template = true,
     defines = true, remove_defines = true,
-    options = true, meson_options = true, remove_options = true,
+    options = true, remove_options = true,
     args = true, configure_args = true, build_args = true, remove_args = true,
     vars = true, targets = true,
     env = true, cflags = true, cxxflags = true, cppflags = true, ldflags = true,
@@ -59,7 +60,7 @@ local BUILD_AFFECTING_KEYS = {
     "env", "cflags", "cxxflags", "cppflags", "ldflags",
     "dependencies", "add_dependencies", "remove_dependencies", "dep_providers",
     "patches", "pre_build_cmd", "post_install_cmd",
-    "cmake_no_probe", "skip_post_install", "skip_tests",
+    "no_probe", "skip_post_install", "skip_tests",
     "exports", "custom",
 }
 
@@ -146,8 +147,8 @@ function M.normalize_port(raw)
     if raw.pic ~= nil then
         out.pic = raw.pic == true or tostring(raw.pic) == "true" or tostring(raw.pic) == "ON"
     end
-    if raw.cmake_no_probe ~= nil then
-        out.cmake_no_probe = raw.cmake_no_probe ~= false and tostring(raw.cmake_no_probe) ~= "false"
+    if raw.no_probe ~= nil then
+        out.no_probe = raw.no_probe ~= false and tostring(raw.no_probe) ~= "false"
     end
     if raw.skip_post_install ~= nil then
         out.skip_post_install = raw.skip_post_install == true or tostring(raw.skip_post_install) == "true"
@@ -201,7 +202,7 @@ function M.normalize_port(raw)
         out.source = src
     end
 
-    -- CMake defines
+    -- Build-system key/value defines
     if type(raw.defines) == "table" then
         local d = {}
         for k, v in pairs(raw.defines) do
@@ -213,11 +214,8 @@ function M.normalize_port(raw)
         out.remove_defines = to_list(raw.remove_defines)
     end
 
-    -- Meson options (`options` or `meson_options`)
+    -- Build-system key/value options
     local mo = {}
-    if type(raw.meson_options) == "table" then
-        for k, v in pairs(raw.meson_options) do mo[tostring(k)] = v end
-    end
     if type(raw.options) == "table" then
         for k, v in pairs(raw.options) do mo[tostring(k)] = v end
     end
@@ -357,7 +355,7 @@ function M.add_cli(store, spec)
     local group, sub = key:match("^([%w_]+)%.(.+)$")
     if group then
         entry[group] = type(entry[group]) == "table" and entry[group] or {}
-        if group == "defines" or group == "options" or group == "meson_options" or
+        if group == "defines" or group == "options" or
            group == "vars" or group == "env" then
             entry[group][sub] = val
         elseif group == "source" then
@@ -458,14 +456,10 @@ function M.resolve_manifest(fspec, portName, portOpts)
         overridden = {},
         defines = {},
         override_defines = {},
-        meson_options = {},
-        override_meson_options = {},
         args = {},
         override_args = {},
         vars = {},
         override_vars = {},
-        gn_args = {},
-        override_gn_args = {},
         env = {},
         override_env = {},
         cpp_defines = {},
@@ -499,45 +493,17 @@ function M.resolve_manifest(fspec, portName, portOpts)
                 res.values[optName] = val
                 if isOverridden then res.overridden[optName] = val end
 
-                if def.define then
-                    local k = tostring(def.define)
-                    local v
-                    if type(val) == "boolean" then
-                        v = val and tostring(def.on_value or "ON") or tostring(def.off_value or "OFF")
-                    else
-                        v = tostring(val)
+                -- Dispatch concrete build-system option translation to registered `build_rules` plugins.
+                local okBr, brMod = pcall(require, "gcpkg.build_rules")
+                if okBr and brMod and type(brMod.loaded_plugins) == "function" then
+                    for _, item in ipairs(brMod.loaded_plugins()) do
+                        if type(item.mod.translate_option) == "function" then
+                            pcall(item.mod.translate_option, def, val, isOverridden, res)
+                        end
                     end
-                    res.defines[k] = v
-                    if isOverridden then res.override_defines[k] = v end
-                end
-
-                if def.meson then
-                    local k = tostring(def.meson)
-                    local v
-                    if type(val) == "boolean" then
-                        v = val and tostring(def.on_value or "true") or tostring(def.off_value or "false")
-                    else
-                        v = tostring(val)
-                    end
-                    res.meson_options[k] = v
-                    if isOverridden then res.override_meson_options[k] = v end
                 end
 
                 local emitted = {}
-                if def.enable then
-                    if type(val) == "boolean" then
-                        emitted[#emitted + 1] = (val and "--enable-" or "--disable-") .. tostring(def.enable)
-                    elseif tostring(val) ~= "" then
-                        emitted[#emitted + 1] = "--enable-" .. tostring(def.enable) .. "=" .. tostring(val)
-                    end
-                end
-                if def.with then
-                    if type(val) == "boolean" then
-                        emitted[#emitted + 1] = (val and "--with-" or "--without-") .. tostring(def.with)
-                    elseif tostring(val) ~= "" then
-                        emitted[#emitted + 1] = "--with-" .. tostring(def.with) .. "=" .. tostring(val)
-                    end
-                end
                 if def.on_args or def.off_args then
                     local srcArgs = val == true and def.on_args or (val == false and def.off_args or nil)
                     for _, a in ipairs(to_list(srcArgs) or {}) do
@@ -558,31 +524,6 @@ function M.resolve_manifest(fspec, portName, portOpts)
                 for _, a in ipairs(emitted) do
                     res.args[#res.args + 1] = a
                     if isOverridden then res.override_args[#res.override_args + 1] = a end
-                end
-
-                if def.var then
-                    local k = tostring(def.var)
-                    local v
-                    if type(val) == "boolean" then
-                        v = val and tostring(def.on_value or "1") or tostring(def.off_value or "0")
-                    else
-                        v = tostring(val)
-                    end
-                    res.vars[k] = v
-                    if isOverridden then res.override_vars[k] = v end
-                end
-
-                if def.gn then
-                    local expr
-                    if type(val) == "boolean" then
-                        expr = tostring(def.gn) .. "=" .. (val and "true" or "false")
-                    elseif type(val) == "number" then
-                        expr = tostring(def.gn) .. "=" .. tostring(val)
-                    else
-                        expr = tostring(def.gn) .. '="' .. tostring(val) .. '"'
-                    end
-                    res.gn_args[#res.gn_args + 1] = expr
-                    if isOverridden then res.override_gn_args[#res.override_gn_args + 1] = expr end
                 end
 
                 if def.env then
@@ -638,14 +579,20 @@ function M.describe_manifest(fspec, portName)
                 return tostring(x)
             end
             local defStr = d.default == nil and "-" or fmtScalar(d.default)
-            local map = d.define and ("-D" .. d.define)
-                        or (d.meson and ("-D" .. d.meson))
-                        or (d.enable and ("--enable-" .. d.enable))
-                        or (d.with and ("--with-" .. d.with))
-                        or (d.var and (d.var .. "=..."))
-                        or (d.gn and ("gn:" .. d.gn))
-                        or (d.flag and tostring(d.flag))
-                        or ""
+            local map = ""
+            local okBr, brMod = pcall(require, "gcpkg.build_rules")
+            if okBr and brMod and type(brMod.loaded_plugins) == "function" then
+                for _, item in ipairs(brMod.loaded_plugins()) do
+                    if type(item.mod.describe_option) == "function" then
+                        local okD, desc = pcall(item.mod.describe_option, d)
+                        if okD and type(desc) == "string" and desc ~= "" then
+                            map = desc
+                            break
+                        end
+                    end
+                end
+            end
+            if map == "" and d.flag then map = tostring(d.flag) end
             local extra = ""
             if type(d.values) == "table" and #d.values > 0 then
                 extra = extra .. " [" .. table.concat(util.map(d.values, fmtScalar), "|") .. "]"
@@ -833,36 +780,17 @@ function M.apply_args(baseArgs, opt)
     return out
 end
 
--- Deduplicate autoconf-style `--enable-X`/`--disable-X` and `--with-X`/`--without-X`
--- (and `--key=val`) flags so the LAST occurrence wins cleanly.
+-- Dispatch flag deduplication to registered `build_rules` plugins.
 function M.dedup_configure_args(args)
-    local function key_of(a)
-        a = tostring(a)
-        local feat = a:match("^%-%-enable%-([^=]+)") or a:match("^%-%-disable%-([^=]+)")
-        if feat then return "feat:" .. feat end
-        local with = a:match("^%-%-with%-([^=]+)") or a:match("^%-%-without%-([^=]+)")
-        if with then return "with:" .. with end
-        local opt = a:match("^%-%-([%w_%-]+)=")
-        if opt and opt ~= "extra-cflags" and opt ~= "extra-ldflags" then
-            return "opt:" .. opt
-        end
-        return nil
-    end
-    local seen, rev = {}, {}
-    for i = #args, 1, -1 do
-        local k = key_of(args[i])
-        if k then
-            if not seen[k] then
-                seen[k] = true
-                rev[#rev + 1] = tostring(args[i])
+    local out = util.deepcopy(args or {})
+    local okBr, brMod = pcall(require, "gcpkg.build_rules")
+    if okBr and brMod and type(brMod.loaded_plugins) == "function" then
+        for _, item in ipairs(brMod.loaded_plugins()) do
+            if type(item.mod.dedup_args) == "function" then
+                local okD, res = pcall(item.mod.dedup_args, out)
+                if okD and type(res) == "table" then out = res end
             end
-        else
-            rev[#rev + 1] = tostring(args[i])
         end
-    end
-    local out = {}
-    for i = #rev, 1, -1 do
-        out[#out + 1] = rev[i]
     end
     return out
 end

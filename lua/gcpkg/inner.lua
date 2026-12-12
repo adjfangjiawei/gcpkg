@@ -1,28 +1,27 @@
 -- Pure microkernel inner build-system driver for projects managed by gcpkg.
 --
--- Zero build-system or foreign package-manager commands are hardcoded here:
--- `inner.run()` dynamically dispatches to whichever `core-ports/systems/<name>`
--- or `core-ports/channels/<name>` plugin implements `run_inner` (or `all`).
-
+-- Contains ZERO hardcoded build-system aliases, foreign package-manager names,
+-- or compilation-database filenames. All alias resolution and execution are
+-- dispatched dynamically through `build_rules`, `channels`, and `compdb`.
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local detect = require("gcpkg.detect")
 local log = require("gcpkg.log")
 local buildRules = require("gcpkg.build_rules")
 local channels = require("gcpkg.channels")
+local compdbMod = require("gcpkg.compdb")
 
 local M = {}
 
 local function trim(s) return (tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", "")) end
 
-local SYSTEM_ALIASES = {
-    makefile = "make",
-    canon = "conan",
-}
-
-local function normalizeSystem(s)
+local function normalizeSystem(s, roots)
     local k = trim(s):lower()
-    return SYSTEM_ALIASES[k] or k
+    local br = buildRules.resolve_alias(k, roots)
+    if br ~= k or buildRules.spec_for(br, roots) then return br end
+    local ch = channels.resolve_alias(k, roots)
+    if ch ~= k or channels.spec_for(ch, roots) then return ch end
+    return k
 end
 
 local function systems(v)
@@ -76,7 +75,7 @@ local function tokens(ctx, opts)
         ["@build@"] = build, ["@prefix@"] = prefix, ["@inject@"] = files.dir,
         ["@jobs@"] = tostring(ctx.jobs or gcpkg.sys.nproc()),
         ["@deps@"] = files.deps, ["@env@"] = files.env,
-        ["@pkgconfig@"] = files.pkgconfig, ["@compdb@"] = files.compdb,
+        ["@compdb@"] = files.compdb,
         ["@cc@"] = env.CC or (ctx.compiler or {}).wrapper_cc or "cc",
         ["@cxx@"] = env.CXX or (ctx.compiler or {}).wrapper_cxx or "c++",
     }
@@ -93,7 +92,6 @@ local function expand(argv, ctx, opts)
     local t = tokens(ctx, opts)
     local out = {}
     for _, a in ipairs(argv) do
-        -- Single-pass deterministic token substitution (prevents order-dependent re-expansion).
         local s = tostring(a):gsub("@[%w_]+@", function(tok)
             local v = t[tok]
             return v ~= nil and tostring(v) or tok
@@ -113,21 +111,15 @@ local function exec(ctx, argv, opts, extra)
     })
 end
 
-local function compdbCandidates(ctx, opts)
+local function collectCompdb(ctx, opts, out)
     local files = ctx.inject.files
     local build = util.abs(opts.build_dir or ctx.build_dir or files.build_dir)
-    return {
-        files.compdb,
-        util.join(build, "compile_commands.json"),
-        util.join(ctx.project_dir, "compile_commands.json"),
-        util.join(files.dir, "compile_commands.json"),
-    }
-end
-
-local function collectCompdb(ctx, opts, out)
+    local candidates = compdbMod.candidate_files
+        and compdbMod.candidate_files(ctx.project_dir, build, files)
+        or { files.compdb }
     local seen = {}
-    for _, p in ipairs(compdbCandidates(ctx, opts)) do
-        if fs.isfile(p) and not seen[p] then
+    for _, p in ipairs(candidates) do
+        if p and fs.isfile(p) and not seen[p] then
             seen[p] = true
             out[#out + 1] = p
         end
@@ -149,8 +141,8 @@ local innerHelpers = {
 }
 
 local function runPlugin(ctx, system, opts, compdb)
-    local canon = normalizeSystem(system)
     local roots = ctx.cfg and ctx.cfg.ports or ctx.ports
+    local canon = normalizeSystem(system, roots)
     local st = ctx.cfg and ctx.cfg.store or ctx.store
 
     if buildRules.spec_for(canon, roots) then
@@ -202,16 +194,16 @@ function M.run(ctx, opts)
         runCustom(ctx, opts, opts.cmd, compdb)
         return { compdb_files = util.uniq(compdb) }
     end
+    local roots = ctx.cfg and ctx.cfg.ports or ctx.ports
     local list = M.systems_for(ctx.project_dir, opts)
     local commands = opts.commands or {}
     for _, rawSystem in ipairs(list) do
-        local system = normalizeSystem(rawSystem)
+        local system = normalizeSystem(rawSystem, roots)
         log.step("inner system " .. rawSystem .. " for " .. (ctx.name or util.basename(ctx.project_dir)))
         local custom = commands.all or commands[rawSystem] or commands[system]
         if custom then
             runCustom(ctx, opts, custom, compdb)
         elseif system == "auto" then
-            local roots = ctx.cfg and ctx.cfg.ports or ctx.ports
             local detected = detect.build_systems(ctx.project_dir, roots)
             local subCommands = util.deepcopy(commands)
             subCommands.auto = nil

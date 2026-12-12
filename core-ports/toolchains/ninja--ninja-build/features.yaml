@@ -34,9 +34,9 @@ options:
 features:
   cmake:
     default: true
-    description: "Build Ninja from source via CMake + Unix Makefiles (bootstrap-safe, no Ninja cycle)"
+    description: "Build Ninja from source via cmake--kitware[binary] + Unix Makefiles (acyclic bootstrap, no systems/cmake cycle)"
     args: ["-DBUILD_TESTING=OFF"]
-    requires: ["systems/cmake[rules_only]", "toolchains/cmake--kitware[binary]"]
+    requires: ["toolchains/cmake--kitware[binary]", "systems/make"]
     conflicts: ["system", "apt", "dnf", "brew", "pacman"]
   system:
     default: false

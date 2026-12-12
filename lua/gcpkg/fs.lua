@@ -135,7 +135,7 @@ function M.rm(p)
     if sys.rm then
         return sys.rm(p) and 0 or 1
     end
-    return sys.exec({ cmd = { "rm", "-rf", p }, quiet = true })
+    error("gcpkg.fs.rm: runtime does not expose sys.rm")
 end
 
 function M.symlink(target, link)

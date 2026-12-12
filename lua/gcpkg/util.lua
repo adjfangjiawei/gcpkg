@@ -1,11 +1,25 @@
 local U = {}
 
-function U.isabs(p)
-    return tostring(p):sub(1, 1) == "/"
+local function plat()
+    local ok, p = pcall(require, "gcpkg.platform")
+    return (ok and p) and p.current() or nil
 end
 
--- Path join with '.' / '..' resolution. Pure string math: no chdir needed.
+function U.isabs(p)
+    local pl = plat()
+    if pl and type(pl.is_abs) == "function" then
+        return pl.is_abs(p)
+    end
+    local s = tostring(p or "")
+    return s:sub(1, 1) == "/" or s:match("^%a:[/\\]") ~= nil
+end
+
+-- Path join with '.' / '..' resolution, delegated to active platform plugin.
 function U.join(...)
+    local pl = plat()
+    if pl and type(pl.join) == "function" then
+        return pl.join(...)
+    end
     local n = select("#", ...)
     local parts = {}
     local isAbs = false
@@ -15,7 +29,7 @@ function U.join(...)
         if v ~= "" then
             if not sawNonEmpty then
                 sawNonEmpty = true
-                isAbs = U.isabs(v)
+                isAbs = v:sub(1, 1) == "/"
             end
             for seg in v:gmatch("[^/]+") do
                 if seg == ".." then
@@ -45,10 +59,18 @@ function U.abs(p, base)
 end
 
 function U.basename(p)
-    return tostring(p):match("([^/]+)/?$") or ""
+    local pl = plat()
+    if pl and type(pl.basename) == "function" then
+        return pl.basename(p)
+    end
+    return tostring(p or ""):match("([^/\\]+)[/\\]?$") or ""
 end
 
 function U.dirname(p)
+    local pl = plat()
+    if pl and type(pl.dirname) == "function" then
+        return pl.dirname(p)
+    end
     local s = tostring(p or ""):gsub("/+", "/"):gsub("/$", "")
     if s == "" then
         return U.isabs(p) and "/" or "."
@@ -221,8 +243,7 @@ function U.deepcopy(v)
     return out
 end
 
--- Minimal shell-word splitter, used for legacy "command": strings in
--- externally produced compile_commands.json files (CMake, Bear, ...).
+-- Minimal shell-word splitter for quoted command-line strings.
 function U.shellsplit(s)
     local out, cur, quote = {}, "", nil
     local i = 1

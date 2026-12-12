@@ -1,0 +1,10 @@
+schema: 1
+name: channels/ssh
+version: "1.0.0"
+license: Apache-2.0
+homepage: https://www.openssh.com
+description: "SSH remote store transfer capability provider plugin (push/pull relocated store archives)"
+abi_surface: tool
+compat_ring: 0
+default_features: []
+features: {}

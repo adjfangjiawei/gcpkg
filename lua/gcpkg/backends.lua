@@ -1,16 +1,13 @@
--- Meta-package-manager microkernel layer.
+-- Meta-package-manager microkernel backend dispatcher.
 --
--- Keeps the kernel strictly minimal: ONLY the 5 bootstrap source/escape-hatch
--- primitives live here (`native`, `url`, `git`, `local`, `call`).
---
--- ALL OS install channels (`apt`, `dnf`, `winget`, `brew`, `scoop`, `choco`,
--- `pacman`, `apk`, `zypper`, `nix`, `macports`, `pkg`, `flatpak`, `snap`, ...)
--- and ALL foreign ecosystems (`pkgconfig`, `vcpkg`, `conan`, `github`, `system`,
--- ...) are versioned channel ports under `core-ports/channels/<name>/` declared in
--- `<core-ports>/channels/install-channels.yaml` and loaded dynamically via `gcpkg.channels`.
+-- Keeps the kernel strictly minimal: ONLY the abstract bootstrap source/escape-hatch
+-- primitives (`native`, `url`, `vcs`/`git`, `local`, `call`, `os_channel`) live here,
+-- delegating all concrete downloaders, archive extractors, VCS tools, and install
+-- channels to `gcpkg.providers` and `gcpkg.channels`.
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local channels = require("gcpkg.channels")
+local providers = require("gcpkg.providers")
 local M = { adapters = {} }
 
 function M.register(name, adapter)
@@ -28,8 +25,6 @@ local function manifest(o)
 end
 M.manifest = manifest
 
--- Helper: build any ad-hoc source package inside the gcpkg store via auto-detected
--- build system, honoring all project options and generating full compdb.
 function M.install_inline(name, version, source, cfg)
     local port = require("gcpkg.port")
     local recipe = require("gcpkg.recipe")
@@ -56,11 +51,12 @@ M.register("native", {
     end,
 })
 
--- 2. git:<url>[@<ref>]
-M.register("git", {
+-- 2. vcs / git:<url>[@<ref>] (delegates to registered `vcs` capability provider)
+local vcsAdapter = {
     probe = function()
-        local has = require("gcpkg.exec").have("git")
-        return has, has and "auto-build any Git repository" or "git not found"
+        local p = providers.select("vcs")
+        return p ~= nil, p and ("auto-build any VCS repository via provider '" .. tostring(p.name) .. "'")
+                           or "no VCS provider available"
     end,
     resolve = function(spec, cfg)
         local lastSlash = spec:match("^.*()/") or 0
@@ -70,31 +66,30 @@ M.register("git", {
             url = spec:sub(1, at - 1)
             ref = spec:sub(at + 1)
         end
-        local name = util.basename(url):gsub("%.git$", "")
-        if name == "" then name = "gitpkg" end
-        local source = { git = url }
+        local name = util.basename(url):gsub("%.%w+$", "")
+        if name == "" then name = "vcspkg" end
+        local source = { vcs = url }
         if ref and ref ~= "" then
             local c = ref:match("^commit:(.+)$")
             if c then source.commit = c else source.ref = ref end
         end
         return M.install_inline(name, ref or "head", source, cfg)
     end,
-})
+}
+M.register("vcs", vcsAdapter)
+M.register("git", vcsAdapter)
 
--- 3. url:<archive-url>
+-- 3. url:<archive-url> (delegates to registered `downloader` & `extractor` providers)
 M.register("url", {
     probe = function()
-        local caps = (gcpkg.sys and gcpkg.sys.builtin_capabilities) and gcpkg.sys.builtin_capabilities() or {}
-        if caps.http then
-            return true, "auto-build any tarball/zip URL (builtin libcurl)"
-        end
-        local has = require("gcpkg.exec").have("curl")
-        return has, has and "auto-build any tarball/zip URL" or "curl not found"
+        local dl = providers.select("downloader")
+        return dl ~= nil, dl and ("auto-build any archive URL via provider '" .. tostring(dl.name) .. "'")
+                             or "no downloader provider available"
     end,
     resolve = function(spec, cfg)
         local clean = spec:gsub("%?.*$", "")
         local base = util.basename(clean)
-        local name = base:gsub("%.tar%.[%w]+$", ""):gsub("%.tgz$", ""):gsub("%.zip$", "")
+        local name = providers.strip_archive_ext(base)
         local pkgName, pkgVer = name:match("^([%w_%-]+)%-(%d[%w%.%-_]*)$")
         pkgName = pkgName or (name ~= "" and name or "urlpkg")
         pkgVer = pkgVer or "custom"
@@ -152,8 +147,8 @@ M.register("call", {
     end,
 })
 
--- Auto-select best OS channel port from `install-channels.yaml` (`syspkg:<pkg>`).
-M.register("syspkg", {
+-- 6. Auto-select best OS channel port from `install-channels.yaml`
+local osChannelAdapter = {
     probe = function(roots)
         local ch = channels.detect_os_channel(roots)
         return ch ~= nil, ch and ("auto -> channels/" .. ch) or "no supported OS install channel available"
@@ -162,38 +157,33 @@ M.register("syspkg", {
         local roots = cfg and cfg.ports
         local ch = channels.detect_os_channel(roots)
         if not ch then
-            error("syspkg: no supported OS install channel found on this host")
+            error("os channel: no supported OS install channel found on this host")
         end
         return channels.resolve(ch, pkg, cfg)
     end,
-})
+}
+M.register("os", osChannelAdapter)
+M.register("syspkg", osChannelAdapter)
 
--- Resolve "<adapter-or-channel>:<name>" (or a bare name = native port).
 function M.resolve(spec, cfg)
     local adapterName, name = tostring(spec):match("^([%w_-]+):(.+)$")
     if not adapterName then
         adapterName, name = "native", tostring(spec)
     end
     local adapter = M.adapters[adapterName]
-    if adapter then
-        return adapter.resolve(name, cfg)
-    end
+    if adapter then return adapter.resolve(name, cfg) end
     local roots = cfg and cfg.ports
     if channels.spec_for(adapterName, roots) then
         return channels.resolve(adapterName, name, cfg)
     end
     local avail = util.keys(M.adapters)
-    for _, ch in ipairs(channels.ordered_channels(roots)) do
-        avail[#avail + 1] = ch.name
-    end
+    for _, ch in ipairs(channels.ordered_channels(roots)) do avail[#avail + 1] = ch.name end
     table.sort(avail)
     error("no backend/channel '" .. adapterName .. "'. Available: " .. table.concat(util.uniq(avail), ", "))
 end
 
--- Probe all bootstrap primitives + all versioned channel ports from `install-channels.yaml`.
 function M.probe_all(roots)
-    local out = {}
-    local seen = {}
+    local out, seen = {}, {}
     for _, name in ipairs(util.keys(M.adapters)) do
         seen[name] = true
         local adapter = M.adapters[name]

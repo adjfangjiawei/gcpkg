@@ -1,15 +1,31 @@
 -- Node.js / npm build adapter. Installs JavaScript/TypeScript packages or
--- CLI tools into <prefix> using the self-contained `nodejs` gcpkg tool port,
--- keeping npm's cache inside the build directory so nothing touches $HOME.
+-- CLI tools into <prefix> using `toolchains/nodejs`, keeping npm's cache
+-- inside the build directory so nothing touches $HOME.
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local M = {}
 
+local function copy_tree(src, dst)
+    fs.mkdirs(dst)
+    for _, name in ipairs(fs.listdir(src) or {}) do
+        if name ~= ".git" and name ~= ".npm-cache" then
+            local s = util.join(src, name)
+            local d = util.join(dst, name)
+            if fs.isdir(s) then
+                copy_tree(s, d)
+            elseif fs.isfile(s) then
+                fs.copy(s, d)
+            end
+        end
+    end
+end
+
 function M.all(o)
+    o = o or {}
     local exec = o.exec or gcpkg.exec
     local npm = o.npm or "npm"
-    local src = o.src
-    local prefix = o.prefix
+    local src = assert(o.src, "npm.all: missing src")
+    local prefix = assert(o.prefix, "npm.all: missing prefix")
     local cacheDir = util.join(o.build_dir or src, ".npm-cache")
     fs.mkdirs(prefix)
     fs.mkdirs(cacheDir)
@@ -24,8 +40,7 @@ function M.all(o)
 
     if o.mode == "copy" then
         local pkgDir = util.join(prefix, "lib", "node_modules", o.package_name or o.name or "pkg")
-        fs.mkdirs(pkgDir)
-        exec({ "cp", "-a", src .. "/.", pkgDir .. "/" }, { cwd = src, log = o.log, env = env })
+        copy_tree(src, pkgDir)
     else
         local cmd = { npm, "install", "--global", "--prefix", prefix }
         for _, a in ipairs(o.args or {}) do
@@ -35,10 +50,11 @@ function M.all(o)
         exec(cmd, { cwd = src, log = o.log, env = env })
     end
 
+    local bindir = util.join(prefix, "bin")
     return {
         includes = {},
-        libdirs = { util.join(prefix, "lib", "node_modules") },
-        binaries = { util.join(prefix, "bin") },
+        libdirs = {},
+        binaries = fs.isdir(bindir) and { bindir } or {},
     }
 end
 

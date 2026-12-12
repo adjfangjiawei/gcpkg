@@ -1,40 +1,109 @@
 -- Install channel plugin: vcpkg
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
+local execMod = require("gcpkg.exec")
 
 local M = { name = "vcpkg", kind = "foreign" }
 
+local function nonempty_env(k)
+    local v = gcpkg.sys.getenv(k)
+    if type(v) == "string" and v ~= "" then return v end
+    return nil
+end
+
+local function default_triplet()
+    local osName = gcpkg.sys.os()
+    local arch = gcpkg.sys.arch()
+    local a = (arch == "arm64" or arch == "aarch64") and "arm64" or "x64"
+    if osName == "windows" then return a .. "-windows" end
+    if osName == "macos" or osName == "darwin" then return a .. "-osx" end
+    return a .. "-linux"
+end
+
+local function parse_flags(flags, includes, libdirs, libs, defines, others)
+    local tokens = util.shellsplit(flags or "")
+    local i = 1
+    while i <= #tokens do
+        local f = tokens[i]
+        if f == "-I" and tokens[i + 1] then
+            includes[#includes + 1] = tokens[i + 1]; i = i + 2
+        elseif f:sub(1, 2) == "-I" and #f > 2 then
+            includes[#includes + 1] = f:sub(3); i = i + 1
+        elseif f == "-D" and tokens[i + 1] then
+            defines[#defines + 1] = tokens[i + 1]; i = i + 2
+        elseif f:sub(1, 2) == "-D" and #f > 2 then
+            defines[#defines + 1] = f:sub(3); i = i + 1
+        elseif f == "-L" and tokens[i + 1] then
+            libdirs[#libdirs + 1] = tokens[i + 1]; i = i + 2
+        elseif f:sub(1, 2) == "-L" and #f > 2 then
+            libdirs[#libdirs + 1] = f:sub(3); i = i + 1
+        elseif f == "-l" and tokens[i + 1] then
+            libs[#libs + 1] = tokens[i + 1]; i = i + 2
+        elseif f:sub(1, 2) == "-l" and #f > 2 then
+            libs[#libs + 1] = f:sub(3); i = i + 1
+        else
+            others[#others + 1] = f; i = i + 1
+        end
+    end
+end
+
 function M.probe()
-    local root = gcpkg.sys.getenv("VCPKG_ROOT")
-    return root ~= nil and fs.isdir(root), root or "VCPKG_ROOT is unset"
+    local root = nonempty_env("VCPKG_ROOT")
+    if not root then return false, "VCPKG_ROOT is unset" end
+    if not fs.isdir(root) then return false, "VCPKG_ROOT directory does not exist: " .. root end
+    return true, root
 end
 
 function M.resolve(name, cfg)
-    local root = gcpkg.sys.getenv("VCPKG_ROOT")
-    local triplet = gcpkg.sys.getenv("VCPKG_DEFAULT_TRIPLET") or "x64-linux"
+    if type(name) ~= "string" or util.trim(name) == "" or name:match("^%-") or name:match("[%c%s]") then
+        error("vcpkg channel: invalid package name: " .. tostring(name))
+    end
+    local root = nonempty_env("VCPKG_ROOT")
     if not root then
         error("vcpkg channel requires VCPKG_ROOT")
     end
-    local base = util.join(root, "installed", triplet)
+    local pkgName, explicitTriplet = name:match("^([^:]+):(.+)$")
+    pkgName = pkgName or name
+    local triplet = explicitTriplet or nonempty_env("VCPKG_DEFAULT_TRIPLET") or default_triplet()
+    local base = util.join(root:gsub("\\", "/"), "installed", triplet)
     if not fs.isdir(base) then
         error("vcpkg installed tree not found: " .. base)
     end
-    local includes = { util.join(base, "include") }
-    local libdirs = { util.join(base, "lib"), util.join(base, "debug", "lib") }
+    local includes = fs.isdir(util.join(base, "include")) and { util.join(base, "include") } or {}
+    local libdirs = fs.isdir(util.join(base, "lib")) and { util.join(base, "lib") } or {}
+    local binaries = fs.isdir(util.join(base, "bin")) and { util.join(base, "bin") } or {}
     local libs, defines, others = {}, {}, {}
-    local pcDir = util.join(base, "lib", "pkgconfig")
-    if gcpkg.have("pkg-config") and fs.isdir(pcDir) then
-        local flags, code = gcpkg.capture(
-            { "pkg-config", "--cflags", "--libs", name },
-            { env = { PKG_CONFIG_LIBDIR = pcDir, PKG_CONFIG_PATH = pcDir } }
+
+    local pcDirs = {}
+    for _, rel in ipairs({ util.join(base, "lib", "pkgconfig"), util.join(base, "share", "pkgconfig") }) do
+        if fs.isdir(rel) then pcDirs[#pcDirs + 1] = rel end
+    end
+    local foundPkg = false
+    if execMod.have("pkg-config") and #pcDirs > 0 then
+        local sep = (gcpkg.sys.os() == "windows") and ";" or ":"
+        local pcStr = table.concat(pcDirs, sep)
+        local env = util.merge(cfg and cfg.env or {}, { PKG_CONFIG_LIBDIR = pcStr, PKG_CONFIG_PATH = pcStr })
+        local flags, code = execMod.capture(
+            { "pkg-config", "--cflags", "--libs", "--", pkgName },
+            { env = env, toolchain = false }
         )
         if code == 0 and flags and flags ~= "" then
-            for _, f in ipairs(util.split(flags)) do
-                if f:sub(1, 2) == "-I" then includes[#includes + 1] = f:sub(3)
-                elseif f:sub(1, 2) == "-D" then defines[#defines + 1] = f:sub(3)
-                elseif f:sub(1, 2) == "-L" then libdirs[#libdirs + 1] = f:sub(3)
-                elseif f:sub(1, 2) == "-l" then libs[#libs + 1] = f:sub(3)
-                else others[#others + 1] = f end
+            foundPkg = true
+            parse_flags(flags, includes, libdirs, libs, defines, others)
+        end
+    end
+    if not foundPkg then
+        -- Verify the package actually exists in the vcpkg installed tree.
+        local shareDir = util.join(base, "share", pkgName)
+        if not fs.isdir(shareDir) then
+            local infoDir = util.join(root:gsub("\\", "/"), "installed", "vcpkg", "info")
+            local matched = false
+            local prefixPat = "^" .. pkgName:gsub("([%^%$%(%)%%%.%[%]%*%+%-%?])", "%%%1") .. "_"
+            for _, f in ipairs(fs.listdir(infoDir) or {}) do
+                if f:match(prefixPat) then matched = true; break end
+            end
+            if not matched then
+                error("vcpkg package '" .. pkgName .. "' not found under " .. base)
             end
         end
     end
@@ -42,15 +111,19 @@ function M.resolve(name, cfg)
         schema = 1,
         external = true,
         name = "vcpkg:" .. name,
-        key = "vcpkg-" .. name,
+        key = "vcpkg-" .. name:gsub("[^%w%._%-]", "_"),
         version = triplet,
         prefix = base,
+        scope = "system",
+        system_effects = { "vcpkg:" .. name },
+        relocation = { strategy = "reinstall", needs_patchelf = false, needs_prefix_rewrite = false, elf_count = 0 },
         includes = util.uniq(includes),
         libdirs = util.uniq(libdirs),
         libs = util.uniq(libs),
         defines = util.uniq(defines),
-        link_flags = util.uniq(others),
-        binaries = {}, deps = {}, features = {}, provides = {},
+        link_flags = others,
+        binaries = util.uniq(binaries),
+        deps = {}, features = {}, provides = {},
     }
 end
 

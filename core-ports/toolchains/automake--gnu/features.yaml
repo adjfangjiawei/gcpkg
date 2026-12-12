@@ -11,7 +11,7 @@ url_template: "https://ftp.gnu.org/gnu/automake/automake-{version}.tar.xz"
 source:
   strip: 1
   url: "https://ftp.gnu.org/gnu/automake/automake-1.17.tar.xz"
-dependencies: ["toolchains/autoconf--gnu", "systems/autotools"]
+dependencies: ["toolchains/autoconf--gnu"]
 
 features:
   default:

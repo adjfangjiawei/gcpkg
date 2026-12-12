@@ -86,10 +86,12 @@ function M.declare(spec)
             local marker = util.join(ctx.src, ".gcpkg-sdk-root")
             root = fs.isfile(marker) and fs.read(marker) or nil
         end
-        if not root or not fs.isdir(root) then
+        if type(root) == "string" then
+            root = root:gsub("^%s+", ""):gsub("%s+$", "")
+        end
+        if not root or root == "" or not fs.isdir(root) then
             error("external SDK " .. tostring(ctx.name or p.name or spec.name) .. " not found; " .. hint(sdk))
         end
-        root = tostring(root):gsub("%s+$", "")
         local function paths(list)
             local out = {}
             for _, rel in ipairs(list or {}) do
@@ -112,6 +114,10 @@ function M.declare(spec)
         }
     end
     return p
+end
+
+function M.all()
+    error("systems/external is a vendor SDK adapter; define ports via `require(\"gcpkg.build.external\").declare({ sdk = ... })`")
 end
 
 return M

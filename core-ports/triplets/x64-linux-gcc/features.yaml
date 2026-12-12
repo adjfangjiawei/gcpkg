@@ -12,5 +12,8 @@ target:
   os: linux
   compiler: gcc
   triple: x86_64-linux-gnu
+abi:
+  libc: glibc
+  backend: gcc
 dependencies: []
 features: {}

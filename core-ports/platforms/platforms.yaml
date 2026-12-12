@@ -1,0 +1,21 @@
+schema: 1
+# Declarative OS platform plugin registry (`core-ports/platforms/platforms.yaml`).
+#
+# Each platform plugin owns OS-specific path formatting, environment conventions,
+# host OS probing, native binary format inspection, and OS system-proxy discovery.
+# The microkernel (`lua/gcpkg/`) contains ZERO hardcoded OS path formats,
+# platform names, shell wrappers, or binary format parsers.
+
+platforms:
+  linux:
+    port: platforms/linux
+    aliases: [linux]
+  macos:
+    port: platforms/macos
+    aliases: [darwin, macos, osx, apple]
+  windows:
+    port: platforms/windows
+    aliases: [windows, win32, win64, win, mingw, mingw32, mingw64, w64, msvc]
+  freebsd:
+    port: platforms/freebsd
+    aliases: [freebsd]

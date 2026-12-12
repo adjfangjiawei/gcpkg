@@ -11,7 +11,10 @@ gcpkg.fs = require("gcpkg.fs")
 gcpkg.log = require("gcpkg.log")
 local toolchain = require("gcpkg.toolchain")
 gcpkg.toolchain = toolchain
--- sys.compiler is the single compiler knob; the C++ fallback never picks gcc.
+gcpkg.platform = require("gcpkg.platform")
+gcpkg.providers = require("gcpkg.providers")
+gcpkg.plugins = require("gcpkg.plugins")
+-- sys.compiler is the single compiler knob driven by registered toolchain plugins.
 gcpkg.sys.compiler = toolchain.compiler
 local exec = require("gcpkg.exec")
 gcpkg.exec = exec.run

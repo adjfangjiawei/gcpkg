@@ -345,12 +345,12 @@ function M.submodule(root, action, opts)
     error("unknown submodule action: " .. tostring(action))
 end
 
-local function compilerValue(kind, fallback)
+local function compilerValue(kind)
     local ok, v = pcall(gcpkg.sys.compiler, kind)
     if not ok or not v or v == "" or v:find("gcpkg-intercept") or
        v:find("/cc$") or v:find("/c%+%+$") then
         local ok2, real = pcall(toolchain.compiler_for_files, kind)
-        return (ok2 and real) or (kind == "cxx" and "clang++" or "clang")
+        return (ok2 and real) or toolchain.default_compiler(kind)
     end
     return v
 end
@@ -386,7 +386,7 @@ local function addExistingDir(out, path)
 end
 
 local function projectExports(r, dir, prefix, buildDir)
-    local includes, libdirs, binaries, libs, pkgdirs = {}, {}, {}, {}, {}
+    local includes, libdirs, binaries, libs = {}, {}, {}, {}
     addExistingDir(includes, util.join(prefix, "include"))
     addExistingDir(includes, util.join(buildDir, "include"))
     for _, p in ipairs({ util.join(prefix, "lib"), util.join(prefix, "lib64"),
@@ -401,19 +401,13 @@ local function projectExports(r, dir, prefix, buildDir)
     end
     addExistingDir(binaries, util.join(prefix, "bin"))
     addExistingDir(binaries, util.join(buildDir, "bin"))
-    for _, p in ipairs({ util.join(prefix, "lib", "pkgconfig"),
-                         util.join(prefix, "lib64", "pkgconfig"),
-                         util.join(prefix, "share", "pkgconfig") }) do
-        addExistingDir(pkgdirs, p)
-    end
     for _, e in ipairs(r.exports or {}) do
         local p = util.abs(e, prefix)
         if fs.isdir(p) then
             local base = util.basename(p)
             if base == "include" then includes[#includes + 1] = p
             elseif base == "lib" or base == "lib64" then libdirs[#libdirs + 1] = p
-            elseif base == "bin" then binaries[#binaries + 1] = p
-            elseif base == "pkgconfig" then pkgdirs[#pkgdirs + 1] = p end
+            elseif base == "bin" then binaries[#binaries + 1] = p end
         elseif fs.isfile(p) then
             if util.ext(p) == "h" or util.ext(p) == "hpp" then
                 includes[#includes + 1] = util.dirname(p)
@@ -427,7 +421,7 @@ local function projectExports(r, dir, prefix, buildDir)
         name = r.name, path = dir,
         prefix = prefix, includes = util.uniq(includes), libdirs = util.uniq(libdirs),
         binaries = util.uniq(binaries), libs = util.uniq(libs),
-        defines = {}, link_flags = {}, pkgconfig_dirs = util.uniq(pkgdirs),
+        defines = {}, link_flags = {},
     }
 end
 
@@ -476,8 +470,8 @@ local function makeContext(root, r, dir, injection, buildDir, prefix, jsonl, log
     local injectBase = util.merge(proxy.env(), injection.env)
     local interceptEnv = util.merge(injectBase, toolchain.env(injectBase), {
         CC = ccLink, CXX = cxxLink,
-        GCPKG_CC_REAL = compilerValue("cc", "cc"),
-        GCPKG_CXX_REAL = compilerValue("cxx", "c++"),
+        GCPKG_CC_REAL = compilerValue("cc"),
+        GCPKG_CXX_REAL = compilerValue("cxx"),
         GCPKG_INTERCEPT_LOG = jsonl,
         GCPKG_INTERCEPT_TAG = "workspace:" .. r.name,
     })
@@ -492,7 +486,7 @@ local function makeContext(root, r, dir, injection, buildDir, prefix, jsonl, log
         link_flags = injection.flags.link_flags, dependencies = ordered,
         features = cfg.requests or {}, arch = toolchain.target_arch(),
         os = toolchain.target_os(),
-        compiler = { cc = compilerValue("cc", "cc"), cxx = compilerValue("cxx", "c++"),
+        compiler = { cc = compilerValue("cc"), cxx = compilerValue("cxx"),
                      wrapper_cc = ccLink, wrapper_cxx = cxxLink },
     }
     ctx.exec = function(cmd, o)
@@ -588,7 +582,7 @@ function M.build(root, cfg, opts)
             local prefix = r.install_prefix and util.abs(r.install_prefix, root) or
                            util.join(g, "prefix", r.name)
             local outDir = util.join(g, "inject", r.name)
-            local compdbPath = util.join(buildDir, "compile_commands.json")
+            local compdbPath = compdb.default_output_path(buildDir)
             local systems = desiredSystems(opts, r)
             local injection = inject.generate(ordered, {
                 out_dir = outDir, project_dir = dir, workspace_root = root,
@@ -620,7 +614,6 @@ function M.build(root, cfg, opts)
                 local buildStart = gcpkg.sys.now and gcpkg.sys.now() or nil
                 local result = inner.run(ctx, {
                     systems = systems, commands = r.commands,
-                    conan_cmd = r.conan_cmd, canon_cmd = r.canon_cmd,
                     cmd = opts.cmd,
                     build_dir = buildDir, install_prefix = prefix,
                 })
@@ -644,13 +637,14 @@ function M.build(root, cfg, opts)
     end
     local finalEntriesCount = #allEntries
     if not opts.inject_only then
-        local entries = compdb.write(allEntries, util.join(root, "compile_commands.json"))
+        local outDb = compdb.default_output_path(root)
+        local entries = compdb.write(allEntries, outDb)
         finalEntriesCount = #entries
-        fs.write(util.join(g, "compdb", "compile_commands.json"),
+        fs.write(compdb.default_output_path(util.join(g, "compdb")),
                  json.encode(entries, true) .. "\n")
-        compdb.write_clangd(root, util.uniq(allIncludes),
+        compdb.write_ide_config(root, util.uniq(allIncludes),
             util.map(util.uniq(allDefines), function(d) return "-D" .. d end))
-        log.step("unified compile database: " .. util.join(root, "compile_commands.json") ..
+        log.step("unified compile database: " .. outDb ..
                  " (" .. compdb.summary(entries) .. ")")
     end
     writeLock(root, c.data, c.order, function(e, r)

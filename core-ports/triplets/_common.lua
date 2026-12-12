@@ -20,7 +20,7 @@ local HEADER_TMPL = [==[
   printf("header:%s=0\n");
 #endif
 #else
-  printf("header:%s=1\n");
+  printf("header:%s=0\n");
 #endif
 ]==]
 
@@ -95,7 +95,12 @@ local PROLOG = [==[
 #include <locale.h>
 #include <inttypes.h>
 #include <fcntl.h>
+#if defined(__has_include)
+#if __has_include(<unistd.h>)
 #include <unistd.h>
+#define GCPKG_HAS_UNISTD 1
+#endif
+#endif
 #if defined(__has_include)
 #if __has_include(<sys/stat.h>)
 #include <sys/stat.h>
@@ -163,7 +168,11 @@ int main(void) {
 #elif defined(__arm__) || defined(_M_ARM)
   printf("arch=arm\n");
 #elif defined(__riscv)
-  printf("arch=riscv\n");
+#if defined(__riscv_xlen) && __riscv_xlen == 64
+  printf("arch=riscv64\n");
+#else
+  printf("arch=riscv32\n");
+#endif
 #elif defined(__powerpc64__)
   printf("arch=ppc64\n");
 #else
@@ -190,9 +199,11 @@ int main(void) {
   printf("compiler_id=unknown\n");
 #endif
 #ifdef GCPKG_HAS_DLFCN
-  for (i = 0; gcpkg_funcs[i]; i++)
-    printf("func:%s=%d\n", gcpkg_funcs[i],
-           dlsym(RTLD_DEFAULT, gcpkg_funcs[i]) != NULL ? 1 : 0);
+  if (dlsym(RTLD_DEFAULT, "printf") != NULL) {
+    for (i = 0; gcpkg_funcs[i]; i++)
+      printf("func:%s=%d\n", gcpkg_funcs[i],
+             dlsym(RTLD_DEFAULT, gcpkg_funcs[i]) != NULL ? 1 : 0);
+  }
 #endif
 #if defined(__linux__)
   {
@@ -233,8 +244,13 @@ int main(void) {
 #else
   printf("func:alloca_works=0\n");
 #endif
+#ifdef GCPKG_HAS_UNISTD
   printf("file:/dev/zero=%d\n", access("/dev/zero", R_OK) == 0 ? 1 : 0);
   printf("file:/dev/null=%d\n", access("/dev/null", R_OK) == 0 ? 1 : 0);
+#else
+  printf("file:/dev/zero=0\n");
+  printf("file:/dev/null=0\n");
+#endif
 #ifdef FIEMAP_EXTENT_SHARED
   printf("defined:FIEMAP_EXTENT_SHARED_linux_fiemap_h=1\n");
 #else
@@ -250,7 +266,7 @@ int main(void) {
 #else
   printf("defined:BLKGETZONESZ_linux_blkzoned_h=0\n");
 #endif
-#if defined(__USE_UNIX98) || defined(__USE_XOPEN2K8) || defined(__USE_GNU)
+#if defined(PTHREAD_MUTEX_RECURSIVE) || defined(__USE_UNIX98) || defined(__USE_XOPEN2K8) || defined(__USE_GNU)
   printf("defined:PTHREAD_MUTEX_RECURSIVE=1\n");
 #else
   printf("defined:PTHREAD_MUTEX_RECURSIVE=0\n");
@@ -381,9 +397,6 @@ function M.probe_source(pr)
     for _, h in ipairs(pr.headers or {}) do
         out[#out + 1] = string.format(HEADER_TMPL, h, h, h, h)
     end
-    for _, m in ipairs(pr.members or {}) do
-        out[#out + 1] = string.format(MEMBER_TMPL, m[4], m[1], m[3], m[2], m[3], m[1], m[3])
-    end
     for _, t in ipairs(pr.struct_types or {}) do
         out[#out + 1] = string.format(STRUCT_TYPE_TMPL, t, t)
     end
@@ -467,20 +480,17 @@ local function probeFlags()
     return out
 end
 
-local function probeCxxStandard(spec, pflags)
-    local cxx = probeCxxCompiler(spec)
+local function probeCxxStandard(cxx, pflags, cxxAbiFlags, probeDir)
+    local emptyCpp = util.join(probeDir, "empty.cpp")
+    if not fs.isfile(emptyCpp) then fs.write(emptyCpp, "\n") end
     local cmd = { cxx }
     for _, fl in ipairs(pflags or {}) do cmd[#cmd + 1] = fl end
-    local tc = require("gcpkg.toolchain")
-    local okA, afl = pcall(tc.cxx_abi_flags)
-    if okA and type(afl) == "table" then
-        for _, fl in ipairs(afl) do cmd[#cmd + 1] = fl end
-    end
+    for _, fl in ipairs(cxxAbiFlags or {}) do cmd[#cmd + 1] = fl end
     cmd[#cmd + 1] = "-dM"
     cmd[#cmd + 1] = "-E"
     cmd[#cmd + 1] = "-x"
     cmd[#cmd + 1] = "c++"
-    cmd[#cmd + 1] = "/dev/null"
+    cmd[#cmd + 1] = emptyCpp
     local out, code = probeCapture(cmd, {})
     if code ~= 0 or type(out) ~= "string" then return 0 end
     return tonumber(out:match("__cplusplus%s+(%d+)")) or 0
@@ -493,8 +503,8 @@ local function probeLibraryArch(cc, pflags)
     local out, code = probeCapture(cmd, {})
     if code ~= 0 or type(out) ~= "string" then return nil end
     local pick
-    for dir in out:gmatch("[^\n:]+") do
-        dir = dir:gsub("^%s+", ""):gsub("%s+$", "")
+    for dir in out:gmatch("[^\r\n:]+") do
+        dir = dir:gsub("^%s+", ""):gsub("%s+$", ""):gsub("^=", "")
         local a = dir:match("/([%w_]+%-linux%-gnu[%w_%-%.]*)$") or
                   dir:match("/([%w_]+%-linux%-musl[%w_%-%.]*)$") or
                   dir:match("/([%w_]+%-linux%-android[%w_%-%.]*)$")
@@ -511,7 +521,7 @@ end
 local function parseProbe(text)
     local f = { sizes = {}, headers = {}, functions = {}, defined = {},
                 members = {}, files = {}, decls = {}, filesystems = {} }
-    for line in tostring(text):gmatch("[^\n]+") do
+    for line in tostring(text):gmatch("[^\r\n]+") do
         local k, v = line:match("^([^=]+)=(.*)$")
         if k then
             if k == "byte_order" or k == "pointer_size" or k == "arch"
@@ -553,13 +563,15 @@ end
 local function probeStaticCross(cc, pflags, probeDir, pr)
     local f = { sizes = {}, headers = {}, functions = {}, defined = {},
                 members = {}, files = {}, decls = {}, filesystems = {} }
+    local emptyC = util.join(probeDir, "empty.c")
+    if not fs.isfile(emptyC) then fs.write(emptyC, "\n") end
     local cmd = { cc }
     for _, fl in ipairs(pflags or {}) do cmd[#cmd + 1] = fl end
     cmd[#cmd + 1] = "-dM"
     cmd[#cmd + 1] = "-E"
     cmd[#cmd + 1] = "-x"
     cmd[#cmd + 1] = "c"
-    cmd[#cmd + 1] = "/dev/null"
+    cmd[#cmd + 1] = emptyC
     local dm, code = probeCapture(cmd, {})
     if code ~= 0 or dm == "" then return nil end
     local defs = {}
@@ -575,7 +587,7 @@ local function probeStaticCross(cc, pflags, probeDir, pr)
     elseif defs["__aarch64__"] or defs["_M_ARM64"] then f.arch = "aarch64"
     elseif defs["__i386__"] or defs["_M_IX86"] then f.arch = "x86"
     elseif defs["__arm__"] or defs["_M_ARM"] then f.arch = "arm"
-    elseif defs["__riscv"] then f.arch = "riscv"
+    elseif defs["__riscv"] then f.arch = (defs["__riscv_xlen"] == "64") and "riscv64" or "riscv32"
     elseif defs["__powerpc64__"] then f.arch = "ppc64"
     else f.arch = "unknown" end
 
@@ -620,7 +632,12 @@ local function probeStaticCross(cc, pflags, probeDir, pr)
     }
     for t, sz in pairs(sizeMap) do if sz then f.sizes[t] = sz end end
 
-    local ppLines = { "#define _GNU_SOURCE", "#include <math.h>", "#include <limits.h>", "#include <stdint.h>" }
+    local ppLines = {
+        "#define _GNU_SOURCE",
+        "#if defined(__has_include) && __has_include(<math.h>)", "#include <math.h>", "#endif",
+        "#if defined(__has_include) && __has_include(<limits.h>)", "#include <limits.h>", "#endif",
+        "#if defined(__has_include) && __has_include(<stdint.h>)", "#include <stdint.h>", "#endif",
+    }
     for idx, h in ipairs(pr.headers or {}) do
         ppLines[#ppLines + 1] = string.format("#if defined(__has_include) && __has_include(<%s>)\nGCPKG_HDR_%d=1\n#else\nGCPKG_HDR_%d=0\n#endif", h, idx, idx)
     end
@@ -726,15 +743,37 @@ function M.build_preset(name, spec)
         if fam == "gcc" then
             p.cc = "gcc"
             p.cxx = p.cxx or "g++"
+            p.abi_backend = p.abi_backend or "gcc"
+            p.ld = p.ld or "ld"
         end
     end
 
+    local function normArch(a)
+        a = tostring(a or ""):lower()
+        if a == "arm64" then return "aarch64" end
+        if a == "amd64" then return "x86_64" end
+        return a
+    end
     local hostOs = normOs(gcpkg.sys.os())
-    local hostArch = tostring(gcpkg.sys.arch() or "")
+    local hostArch = normArch(gcpkg.sys.arch())
     local tgtOs = tgt.os and normOs(tgt.os) or hostOs
-    local tgtArch = tgt.arch and tostring(tgt.arch) or hostArch
+    local tgtArch = tgt.arch and normArch(tgt.arch) or hostArch
     if tgt.triple and tgt.triple ~= "" then
-        if tgtOs ~= hostOs or tgtArch ~= hostArch or tgt.triple:find("musl", 1, true) then
+        local okTc, tcMod = pcall(require, "gcpkg.toolchain")
+        local hostTriple = (okTc and tcMod and tcMod.host_triple) and tcMod.host_triple() or ""
+        local hostLibc = nil
+        if hostOs == "linux" then
+            local okHf, hfMod = pcall(require, "gcpkg.host_facts")
+            if okHf and hfMod and hfMod.collect then
+                local okC, hf = pcall(hfMod.collect, { skip_gpu = true })
+                if okC and type(hf) == "table" then hostLibc = hf.libc end
+            end
+        end
+        local libcDiffers = (hostOs == "linux" and tgtOs == "linux") and (
+            (hostLibc == "musl" and tgt.triple:find("gnu", 1, true) ~= nil) or
+            (hostLibc ~= "musl" and tgt.triple:find("musl", 1, true) ~= nil)
+        )
+        if tgtOs ~= hostOs or tgtArch ~= hostArch or libcDiffers or (hostTriple ~= "" and tgt.triple ~= hostTriple) then
             p.target = tgt.triple
         end
     elseif tgtOs ~= hostOs or tgtArch ~= hostArch then
@@ -764,26 +803,58 @@ function M.probe_triplet(name, spec, pr, opts)
     local tc = require("gcpkg.toolchain")
     local abiMod = require("gcpkg.abi")
     local hfMod = require("gcpkg.host_facts")
-    local cc = probeCompiler(spec)
-    local cxx = probeCxxCompiler(spec)
-    local pflags = probeFlags()
-    local isCross = tc.is_cross()
-    local tcFp = tc.fingerprint("cxx")
+
+    -- When probing a triplet different from the active toolchain preset (e.g.
+    -- `gcpkg triplet show arm64-linux-clang` on an x64 host), derive compiler,
+    -- flags, and isCross from `spec` instead of the active host toolchain.
+    local activePresetName = tc.state and tc.state.triplet_preset and tc.state.triplet_preset.name
+    local useSpecPreset = (name ~= "native") and (name ~= activePresetName)
+    local cc, cxx, pflags, isCross, cxxAbiFlags
+    if useSpecPreset then
+        local preset = M.build_preset(name, spec or {})
+        cc = preset.cc or probeCompiler(spec or {})
+        cxx = preset.cxx or probeCxxCompiler(spec or {})
+        pflags = {}
+        local ccFam = tc.family and tc.family(cc) or "clang"
+        if preset.target and ccFam ~= "gcc" then
+            pflags[#pflags + 1] = "--target=" .. preset.target
+        end
+        if preset.sysroot then
+            pflags[#pflags + 1] = "--sysroot=" .. preset.sysroot
+        end
+        isCross = (preset.target ~= nil and preset.target ~= "" and preset.target ~= tc.host_triple())
+        cxxAbiFlags = {}
+        if preset.cxx_stdlib == "libc++" and ccFam == "clang" then
+            cxxAbiFlags[#cxxAbiFlags + 1] = "-stdlib=libc++"
+        end
+    else
+        cc = probeCompiler(spec or {})
+        cxx = probeCxxCompiler(spec or {})
+        pflags = probeFlags()
+        isCross = tc.is_cross()
+        local okA, afl = pcall(tc.cxx_abi_flags)
+        cxxAbiFlags = (okA and type(afl) == "table") and afl or {}
+    end
+    local tcFp = useSpecPreset and ("preset:" .. name) or tc.fingerprint("cxx")
 
     local probeDir = util.join(util.join(require("gcpkg.paths").state_root(), "probe"), key(name))
     fs.mkdirs(probeDir)
     local probeSrc = M.probe_source(pr)
     local abiProf = tc.abi_profile()
     local hf = hfMod.collect({ skip_gpu = true })
+    local okLd, ldVal = pcall(tc.linker)
     local sigPayload = table.concat({
-        tostring(cc), tostring(cxx), tostring(tc.linker() or ""),
+        tostring(cc), tostring(cxx), tostring((okLd and ldVal) or ""),
         table.concat(pflags, " "),
+        table.concat(cxxAbiFlags, " "),
         tostring(tcFp or ""), tostring(abiMod.short_tag(abiProf) or ""),
         tostring(hf.kernel_version or ""),
         tostring(hf.libc or ""), tostring(hf.libc_version or ""),
         tostring(isCross),
         tostring(probeSrc),
-        tostring(#(pr.decls or {})),
+        json.encode(pr.decls or {}),
+        json.encode(pr.members or {}),
+        json.encode(pr.cxx_header_aliases or {}),
     }, "|")
     local probeSig = sha256Str(sigPayload)
 
@@ -801,7 +872,8 @@ function M.probe_triplet(name, spec, pr, opts)
         end
         if not f then
             local src = util.join(probeDir, "platform.c")
-            local exe = util.join(probeDir, "platform")
+            local exeExt = (normOs(gcpkg.sys.os()) == "windows") and ".exe" or ""
+            local exe = util.join(probeDir, "platform" .. exeExt)
             fs.write(src, probeSrc)
             local function buildNativeCmd(extra)
                 local c = { cc }
@@ -816,48 +888,79 @@ function M.probe_triplet(name, spec, pr, opts)
             local ok = pcall(probeExec, buildNativeCmd({ "-Wl,--no-as-needed", "-ldl", "-lm", "-lpthread" }), { quiet = true })
             if not ok then ok = pcall(probeExec, buildNativeCmd({ "-ldl", "-lm", "-lpthread" }), { quiet = true }) end
             if not ok then ok = pcall(probeExec, buildNativeCmd({ "-lm", "-lpthread" }), { quiet = true }) end
+            if not ok then ok = pcall(probeExec, buildNativeCmd({}), { quiet = true }) end
             if ok then
                 local out, rc = probeCapture({ exe }, {})
                 if rc == 0 and type(out) == "string" and out ~= "" then
                     f = parseProbe(out)
                 end
             end
-            if not f then f = probeStaticCross(cc, pflags, probeDir, pr) end
+            if not f then
+                local okLog, logMod = pcall(require, "gcpkg.log")
+                if okLog and logMod and logMod.warn then
+                    logMod.warn("triplet '" .. name .. "': native probe binary failed; falling back to static preprocessor probe")
+                end
+                f = probeStaticCross(cc, pflags, probeDir, pr)
+            end
             if not f then
                 error("gcpkg triplet '" .. name .. "' probe produced no output (compiler " .. tostring(cc) .. ")")
             end
         end
 
+        -- Probe optional struct members & declarations via parallel -fsyntax-only tasks
+        -- (avoids monolithic platform.c compile failures on macOS/Windows missing optional fields).
         local decls = pr.decls or {}
-        if #decls > 0 then
+        local members = pr.members or {}
+        local tasks, taskMeta = {}, {}
+        for _, m in ipairs(members) do
+            local mkey = tostring(m[1]) .. " " .. tostring(m[3])
+            local msrc = util.join(probeDir, "member-" .. key(mkey) .. ".c")
+            fs.write(msrc, table.concat({
+                "#define _GNU_SOURCE",
+                "#include <" .. tostring(m[4]) .. ">",
+                "int main(void) { return (int)(sizeof(((" .. tostring(m[2]) .. " *)0)->" .. tostring(m[3]) .. ") > 0); }",
+            }, "\n") .. "\n")
+            local mcmd = { cc }
+            for _, fl in ipairs(pflags) do mcmd[#mcmd + 1] = fl end
+            mcmd[#mcmd + 1] = "-fsyntax-only"
+            mcmd[#mcmd + 1] = msrc
+            tasks[#tasks + 1] = { cmd = mcmd, env = probeEnv(), quiet = true }
+            taskMeta[#taskMeta + 1] = { kind = "member", key = mkey }
+        end
+        for _, d in ipairs(decls) do
+            local lines = {}
+            for _, h in ipairs(d[2] or {}) do lines[#lines + 1] = "#include <" .. h .. ">" end
+            lines[#lines + 1] = "int main(void) { (void)(" .. tostring(d[3] or "") .. "); return 0; }"
+            local dsrc = util.join(probeDir, "decl-" .. d[1] .. ".c")
+            fs.write(dsrc, table.concat(lines, "\n") .. "\n")
+            local dcmd = { cc }
+            for _, fl in ipairs(pflags) do dcmd[#dcmd + 1] = fl end
+            for _, fl in ipairs(d[4] or {}) do dcmd[#dcmd + 1] = fl end
+            dcmd[#dcmd + 1] = "-Werror=implicit-function-declaration"
+            dcmd[#dcmd + 1] = "-fsyntax-only"
+            dcmd[#dcmd + 1] = dsrc
+            tasks[#tasks + 1] = { cmd = dcmd, env = probeEnv(), quiet = true }
+            taskMeta[#taskMeta + 1] = { kind = "decl", name = d[1] }
+        end
+        if #tasks > 0 then
             f.decls = f.decls or {}
-            local declTasks = {}
-            for i, d in ipairs(decls) do
-                local lines = {}
-                for _, h in ipairs(d[2] or {}) do lines[#lines + 1] = "#include <" .. h .. ">" end
-                lines[#lines + 1] = "int main(void) { (void)(" .. tostring(d[3] or "") .. "); return 0; }"
-                local dsrc = util.join(probeDir, "decl-" .. d[1] .. ".c")
-                fs.write(dsrc, table.concat(lines, "\n") .. "\n")
-                local dcmd = { cc }
-                for _, fl in ipairs(pflags) do dcmd[#dcmd + 1] = fl end
-                for _, fl in ipairs(d[4] or {}) do dcmd[#dcmd + 1] = fl end
-                dcmd[#dcmd + 1] = "-Werror=implicit-function-declaration"
-                dcmd[#dcmd + 1] = "-fsyntax-only"
-                dcmd[#dcmd + 1] = dsrc
-                declTasks[i] = { cmd = dcmd, env = probeEnv(), quiet = true }
-            end
+            f.members = f.members or {}
             local results
-            if gcpkg.sys.parallel_exec and #declTasks > 1 then
-                results = gcpkg.sys.parallel_exec(declTasks, { jobs = math.min(#declTasks, 8) })
+            if gcpkg.sys.parallel_exec and #tasks > 1 then
+                results = gcpkg.sys.parallel_exec(tasks, { jobs = math.min(#tasks, 8) })
             else
                 results = {}
-                for i, t in ipairs(declTasks) do results[i] = { code = gcpkg.sys.exec(t) } end
+                for i, t in ipairs(tasks) do results[i] = { code = gcpkg.sys.exec(t) } end
             end
-            for i, d in ipairs(decls) do
-                local declared = results[i] and results[i].code == 0
-                f.decls[d[1]] = declared and 1 or 0
-                if not declared then f.functions[d[1]] = 0
-                elseif f.functions[d[1]] == nil then f.functions[d[1]] = 1 end
+            for i, meta in ipairs(taskMeta) do
+                local okTask = results[i] and results[i].code == 0
+                if meta.kind == "member" then
+                    f.members[meta.key] = okTask and 1 or 0
+                else
+                    f.decls[meta.name] = okTask and 1 or 0
+                    if not okTask then f.functions[meta.name] = 0
+                    elseif f.functions[meta.name] == nil then f.functions[meta.name] = 1 end
+                end
             end
         end
 
@@ -866,11 +969,11 @@ function M.probe_triplet(name, spec, pr, opts)
             return v ~= "" and v ~= "0"
         end
         for cxxH, cH in pairs(pr.cxx_header_aliases or {}) do
-            if present(f.headers[cH]) then f.headers[cxxH] = "1"
-            elseif present(f.headers[cxxH]) then f.headers[cH] = "1" end
+            if present(f.headers[cH]) then f.headers[cxxH] = 1
+            elseif present(f.headers[cxxH]) then f.headers[cH] = 1 end
         end
         f.library_arch = probeLibraryArch(cc, pflags)
-        f.cxx_standard = probeCxxStandard(spec, pflags)
+        f.cxx_standard = probeCxxStandard(cxx, pflags, cxxAbiFlags, probeDir)
         f.cxx17_capable = f.cxx_standard >= 201703
         f.cxx20_capable = f.cxx_standard >= 202002
         if tostring(f.kernel_release or "") ~= "" then
@@ -901,7 +1004,10 @@ function M.cmake_fact_lines(f)
         emit("func", n, v)
         emit("symbol", n, v)
     end
-    for n, v in pairs(f.sizes or {}) do emit("type", n, v) end
+    for n, v in pairs(f.sizes or {}) do
+        emit("type", n, v)
+        if n == "lconv" then emit("type", "struct lconv", v) end
+    end
     for n, v in pairs(f.members or {}) do
         emit("member", n, v)
         if not n:match("^struct%s") then emit("member", "struct " .. n, v) end
@@ -985,15 +1091,17 @@ function M.autotools_args(f, pr, opts)
         end
     end
     local tc = require("gcpkg.toolchain")
-    local ccWrap = first(opts.cc, getenv("CC"), getenv("GCPKG_CC_REAL"), tostring(f.compiler or "clang"))
-    local cxxWrap = first(opts.cxx, getenv("CXX"), getenv("GCPKG_CXX_REAL"), "clang++")
+    local ccWrap = first(opts.cc, getenv("CC"), getenv("GCPKG_CC_REAL"), tostring(f.compiler or tc.compiler_for_files("cc")))
+    local cxxWrap = first(opts.cxx, getenv("CXX"), getenv("GCPKG_CXX_REAL"), tc.compiler_for_files("cxx"))
     local cppWrap = first(opts.cpp, getenv("CPP"), ccWrap .. " -E")
     local gnu = (f.compiler_id == "clang" or f.compiler_id == "gcc") and "yes" or "no"
     local objext = (f.compiler_id == "msvc") and "obj" or "o"
     local exeext = (f.os == "windows") and ".exe" or ""
     local function canonical_gnu_triple(t)
         if t and t:match("^[^%-]+%-linux%-") then
-            return t:gsub("^([^%-]+)%-linux%-", "%1-pc-linux-", 1)
+            local archPart = t:match("^([^%-]+)%-linux%-")
+            local vendor = (archPart == "x86_64" or (archPart and archPart:match("^i[3-6]86$"))) and "pc" or "unknown"
+            return t:gsub("^([^%-]+)%-linux%-", "%1-" .. vendor .. "-linux-", 1)
         end
         return t
     end
@@ -1018,7 +1126,6 @@ function M.autotools_args(f, pr, opts)
     a[#a + 1] = "ac_cv_c_inline=inline"
     if factTrue((f.headers or {})["stdlib.h"]) then a[#a + 1] = "ac_cv_header_stdc=yes" end
     if factTrue((f.headers or {})["time.h"]) then a[#a + 1] = "ac_cv_header_time=yes" end
-    if factTrue((f.headers or {})["dlfcn.h"]) then a[#a + 1] = "ac_cv_header_dlfcn_h=yes" end
     if factTrue((f.functions or {})["dlsym"]) then
         a[#a + 1] = "ac_cv_search_dlsym=" .. ((f.os == "linux") and "-ldl" or "none required")
     end
@@ -1035,7 +1142,7 @@ function M.autotools_args(f, pr, opts)
     local resolvedLd = (pcall(tc.linker) and tc.linker()) or "ld"
     local function bt(n) return tc.bintool and tc.bintool(n) or n end
     local tools = {
-        { "ac_cv_path_install", "INSTALL", installCmd },
+        { "ac_cv_path_install", nil, installCmd },
         { "ac_cv_path_mkdir", "MKDIR", "mkdir" },
         { "ac_cv_path_GREP", "GREP", "grep" },
         { "ac_cv_path_EGREP", "EGREP", "grep -E" },
@@ -1048,12 +1155,14 @@ function M.autotools_args(f, pr, opts)
         { "ac_cv_prog_NM", "NM", bt("nm") },
         { "ac_cv_prog_LD", "LD", resolvedLd },
         { "ac_cv_prog_OBJDUMP", "OBJDUMP", bt("objdump") },
-        { "ac_cv_prog_AS", "AS", "as" },
-        { "ac_cv_prog_DLLTOOL", "DLLTOOL", "no" },
-        { "ac_cv_prog_WINDRES", "WINDRES", "no" },
+        { "ac_cv_prog_AS", "AS", bt("as") },
     }
+    if f.os ~= "windows" then
+        tools[#tools + 1] = { "ac_cv_prog_DLLTOOL", "DLLTOOL", "no" }
+        tools[#tools + 1] = { "ac_cv_prog_WINDRES", "WINDRES", "no" }
+    end
     for _, t in ipairs(tools) do
-        a[#a + 1] = t[1] .. "=" .. first(getenv(t[2]), t[3])
+        a[#a + 1] = t[1] .. "=" .. (t[2] and first(getenv(t[2]), t[3]) or t[3])
     end
     a[#a + 1] = "ac_cv_prog_make_make_set=yes"
     if f.os ~= "darwin" and f.os ~= "macos" then
@@ -1075,7 +1184,7 @@ function M.autotools_args(f, pr, opts)
         if factTrue((f.functions or {})["setpgrp"]) then a[#a + 1] = "ac_cv_func_setpgrp_void=yes" end
     end
     table.sort(a)
-    return a
+    return util.uniq(a)
 end
 
 -- Helper called by `core-ports/triplets/<name>/triplet.lua` to define a triplet plugin
@@ -1101,16 +1210,19 @@ function M.define(portDir, overrides)
     if plugin.target.os then plugin.target.os = normOs(plugin.target.os) end
 
     plugin.preset = overrides.preset or function(spec)
-        return M.build_preset(name, spec or plugin)
+        local eff = (type(spec) == "table" and spec.name) or name
+        return M.build_preset(eff, spec or plugin)
     end
     plugin.probe = overrides.probe or function(spec, opts)
-        return M.probe_triplet(name, spec or plugin, pr, opts)
+        local eff = (type(spec) == "table" and spec.name) or name
+        return M.probe_triplet(eff, spec or plugin, pr, opts)
     end
     plugin.cmake_fact_lines = overrides.cmake_fact_lines or function(f)
         return M.cmake_fact_lines(f)
     end
     plugin.cmake_defines = overrides.cmake_defines or function(f)
-        return M.cmake_defines(name, f)
+        local eff = (type(f) == "table" and f.triplet) or name
+        return M.cmake_defines(eff, f)
     end
     plugin.autotools_args = overrides.autotools_args or function(f, opts)
         return M.autotools_args(f, pr, opts)
@@ -1121,7 +1233,32 @@ function M.define(portDir, overrides)
     plugin.apply_overrides = M.apply_overrides
     plugin.write_facts = M.write_facts
     plugin.scalar = M.scalar
+    plugin.sanitize_host_path = M.sanitize_host_path
     return plugin
+end
+
+-- Host-OS PATH sanitization (e.g. stripping WSL `/mnt/<drive>/` Windows host
+-- entries that cause 9p stalls and `.exe` collisions while preserving the
+-- active gcpkg store root when it resides on a mounted drive).
+function M.sanitize_host_path(rawPath, keepRoot)
+    if gcpkg.sys.os() ~= "linux" then return rawPath end
+    rawPath = tostring(rawPath or "")
+    if not rawPath:find("/mnt/", 1, true) then return rawPath end
+    local keep = keepRoot and tostring(keepRoot):gsub("/+$", "") or nil
+    local keepPfx = keep and (keep .. "/") or nil
+    local kept, dropped = {}, 0
+    for seg in rawPath:gmatch("[^:]+") do
+        local inKeep = keep and ((seg == keep) or (seg:sub(1, #keepPfx) == keepPfx))
+        if not inKeep and (seg:match("^/mnt/[a-zA-Z]/") or seg:match("^/mnt/[a-zA-Z]$")) then
+            dropped = dropped + 1
+        else
+            kept[#kept + 1] = seg
+        end
+    end
+    if dropped > 0 and #kept > 0 then
+        return table.concat(kept, ":")
+    end
+    return rawPath
 end
 
 -- Build procedure helper for `core-ports/triplets/<name>/build.lua` (mirrors `channels/_common.lua`).
@@ -1129,12 +1266,22 @@ function M.triplet_port()
     return {
         build = function(ctx)
             local name = util.basename(ctx.port_dir)
-            local dst = util.join(ctx.prefix, "share", "gcpkg-triplets", name)
+            local shareRoot = util.join(ctx.prefix, "share", "gcpkg-triplets")
+            local dst = util.join(shareRoot, name)
             fs.mkdirs(dst)
+            local tripletLua = util.join(ctx.port_dir, "triplet.lua")
+            assert(fs.isfile(tripletLua), "gcpkg: triplets/" .. name .. ": missing triplet.lua at " .. tripletLua)
             for _, fn in ipairs({ "triplet.lua", "features.yaml" }) do
                 local src = util.join(ctx.port_dir, fn)
                 if fs.isfile(src) then
                     fs.copy(src, util.join(dst, fn))
+                end
+            end
+            local parentDir = util.dirname(ctx.port_dir)
+            for _, sharedFn in ipairs({ "_common.lua", "probes.yaml" }) do
+                local src = util.join(parentDir, sharedFn)
+                if fs.isfile(src) then
+                    fs.copy(src, util.join(shareRoot, sharedFn))
                 end
             end
             return { includes = {}, libdirs = {}, libs = {}, binaries = {}, defines = {}, link_flags = {} }

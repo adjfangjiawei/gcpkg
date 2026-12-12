@@ -11,13 +11,34 @@ local json = require("gcpkg.json")
 local paths = require("gcpkg.paths")
 local M = {}
 
-local TOOLCHAIN_KEYS = {
+local CORE_TOOLCHAIN_KEYS = {
     "cc", "cxx", "ld", "linker", "target", "triple", "sysroot",
-    "cross_prefix", "llvm_home",
+    "cross_prefix", "driver",
     "libc", "libc_version", "cxx_stdlib", "cxx11_abi",
-    "isa", "gpu_arch", "numa", "abi_backend",
+    "isa", "abi_backend",
 }
-local PATH_KEYS = { llvm_home = true, sysroot = true }
+local CORE_PATH_KEYS = { sysroot = true }
+
+local function all_toolchain_keys()
+    local list, seen = {}, {}
+    local pathKeys = util.deepcopy(CORE_PATH_KEYS)
+    for _, k in ipairs(CORE_TOOLCHAIN_KEYS) do
+        seen[k] = true
+        list[#list + 1] = k
+    end
+    local okTc, tc = pcall(require, "gcpkg.toolchain")
+    if okTc and tc and type(tc.config_keys) == "function" then
+        local drvKeys, drvPathKeys = tc.config_keys()
+        for _, k in ipairs(util.keys(drvKeys or {})) do
+            if not seen[k] then seen[k] = true; list[#list + 1] = k end
+        end
+        for k, v in pairs(drvPathKeys or {}) do
+            if v then pathKeys[k] = true end
+        end
+    end
+    return list, pathKeys
+end
+
 local function contains(list, value)
     for _, v in ipairs(list) do if v == value then return true end end
     return false
@@ -82,15 +103,16 @@ end
 -- flat keys are accepted for compatibility. Nested blocks win over flat keys.
 function M.toolchain_block(y)
     y = type(y) == "table" and y or {}
+    local keys = all_toolchain_keys()
     local out = {}
-    for _, key in ipairs(TOOLCHAIN_KEYS) do
+    for _, key in ipairs(keys) do
         if type(y[key]) == "string" and y[key] ~= "" then out[key] = y[key] end
     end
     for _, block in ipairs({ y.compiler, y.toolchain }) do
         if type(block) == "table" then
-            for _, key in ipairs(TOOLCHAIN_KEYS) do
-                if type(block[key]) == "string" and block[key] ~= "" then
-                    out[key] = block[key]
+            for k, v in pairs(block) do
+                if type(v) == "string" and v ~= "" then
+                    out[tostring(k)] = v
                 end
             end
         end
@@ -159,7 +181,7 @@ function M.unset_store()
     fs.write(target, table.concat(lines, "\n") .. "\n")
 end
 
-local function without_toolchain_block(lines)
+local function without_toolchain_block(lines, keys)
     local out, skipping = {}, false
     for _, line in ipairs(lines or {}) do
         if skipping then
@@ -167,16 +189,14 @@ local function without_toolchain_block(lines)
                 -- drop the old block's indented keys / blank lines
             else
                 skipping = false
-                -- Re-evaluate this unindented line below (might be another block or flat key).
             end
         end
         if not skipping then
-            -- Anchor at column 0 so nested `triplets.<name>.compiler:` blocks survive.
             if line:match("^compiler%s*:") or line:match("^toolchain%s*:") then
                 skipping = true
             else
                 local top = line:match("^([%w_]+)%s*:")
-                if not (top and util.contains(TOOLCHAIN_KEYS, top)) then
+                if not (top and util.contains(keys, top)) then
                     out[#out + 1] = line
                 end
             end
@@ -185,29 +205,38 @@ local function without_toolchain_block(lines)
     return out
 end
 
--- Persist one compiler/cross/LLVM/ABI key without destroying `store:` or
--- `triplets:` blocks. `value == nil` removes the key.
+-- Persist one toolchain/ABI key without destroying `store:` or `triplets:` blocks.
 function M.set_toolchain_value(key, value)
-    assert(contains(TOOLCHAIN_KEYS, key), "unknown toolchain key: " .. tostring(key))
+    local keys, pathKeys = all_toolchain_keys()
+    assert(type(key) == "string" and key:match("^[%w_%-]+$"), "invalid toolchain key: " .. tostring(key))
     assert(M.path(), "gcpkg: store boundary not configured")
     local t = M.read_toolchain()
     if value == nil then
         t[key] = nil
     else
         local s = tostring(value)
-        if PATH_KEYS[key] or ((key == "cc" or key == "cxx" or key == "ld" or key == "linker") and
+        if pathKeys[key] or ((key == "cc" or key == "cxx" or key == "ld" or key == "linker") and
            (s:sub(1, 1) == "/" or s:sub(1, 2) == "~/" or s:sub(1, 2) == "./" or s:sub(1, 3) == "../")) then
             s = expand(s)
         end
-        if key == "llvm_home" and not fs.isdir(s) then
-            error("LLVM home does not exist: " .. s)
+        local okTc, tc = pcall(require, "gcpkg.toolchain")
+        if okTc and tc and type(tc.validate_config) == "function" then
+            tc.validate_config(key, s)
         end
         t[key] = s
     end
-    local lines = without_toolchain_block(fs.lines(M.path()))
-    local body = {}
-    for _, k in ipairs(TOOLCHAIN_KEYS) do
-        if t[k] then body[#body + 1] = "  " .. k .. ": " .. json.encode(tostring(t[k])) end
+    local lines = without_toolchain_block(fs.lines(M.path()), keys)
+    local body, emitted = {}, {}
+    for _, k in ipairs(keys) do
+        if t[k] then
+            emitted[k] = true
+            body[#body + 1] = "  " .. k .. ": " .. json.encode(tostring(t[k]))
+        end
+    end
+    for _, k in ipairs(util.keys(t)) do
+        if not emitted[k] and t[k] then
+            body[#body + 1] = "  " .. k .. ": " .. json.encode(tostring(t[k]))
+        end
     end
     local text = table.concat(lines, "\n")
     if text ~= "" then text = text .. "\n" end

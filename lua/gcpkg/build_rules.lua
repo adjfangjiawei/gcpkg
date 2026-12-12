@@ -1,10 +1,9 @@
 -- gcpkg.build_rules -- pure microkernel build-system plugin loader.
 --
--- The microkernel contains ZERO hardcoded build systems (not even cc/make/
--- autotools/external). Every build system lives as a versioned port declared
--- in `<ports-root>/build-systems.yaml`; entries marked `bootstrap: true`
--- serve as cold-start roots (defaulting to `system` toolchain mode) so a fresh
--- store can bootstrap with zero circular dependencies.
+-- The microkernel contains ZERO hardcoded build systems. Every build system
+-- lives as a versioned port declared in `<ports-root>/systems/build-systems.yaml`;
+-- entries marked `bootstrap: true` serve as cold-start roots so a fresh store
+-- can bootstrap with zero circular dependencies.
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local yaml = require("gcpkg.yaml")
@@ -53,6 +52,7 @@ function M.registry(roots)
                                     rule = tostring(v.rule or k),
                                     bootstrap = v.bootstrap == true,
                                     priority = tonumber(v.priority) or 100,
+                                    aliases = type(v.aliases) == "table" and v.aliases or {},
                                     markers = type(v.markers) == "table" and v.markers or {},
                                 }
                             elseif type(v) == "string" then
@@ -88,22 +88,57 @@ function M.ordered_plugins(roots)
     return list
 end
 
+function M.loaded_plugins(roots)
+    local out = {}
+    for _, entry in ipairs(M.ordered_plugins(roots)) do
+        local ok, mod = pcall(M.load, entry.name, { direct = true, roots = roots })
+        if ok and type(mod) == "table" then
+            out[#out + 1] = { entry = entry, mod = mod }
+        end
+    end
+    return out
+end
+
 function M.is_builtin(kind, roots)
     local entry = M.spec_for(kind, roots)
     return entry ~= nil and entry.bootstrap == true
 end
 
-function M.spec_for(kind, roots)
-    local k = tostring(kind or "")
+function M.resolve_alias(kind, roots)
+    local k = tostring(kind or ""):lower()
+    if k == "" then return k end
     local reg = M.registry(roots)
-    return reg[k]
+    if reg[k] then return k end
+    for canon, entry in pairs(reg) do
+        for _, a in ipairs(entry.aliases or {}) do
+            if tostring(a):lower() == k then return canon end
+        end
+    end
+    return k
+end
+
+function M.resolve_helper(helperName, roots)
+    for _, entry in ipairs(M.ordered_plugins(roots)) do
+        local ok, mod = pcall(M.load, entry.name, { direct = true, roots = roots })
+        if ok and type(mod) == "table" and type(mod.helpers) == "table" and type(mod.helpers[helperName]) == "function" then
+            return mod.helpers[helperName]
+        end
+    end
+    return nil
+end
+
+function M.spec_for(kind, roots)
+    local canon = M.resolve_alias(kind, roots)
+    local reg = M.registry(roots)
+    return reg[canon]
 end
 
 -- Load a build-system adapter module by kind from its port declared in `build-systems.yaml`.
 function M.load(kind, opts)
     opts = opts or {}
-    local k = tostring(kind or "")
-    local reg, effRoots = M.registry(opts.roots or (opts.cfg and opts.cfg.ports))
+    local roots = opts.roots or (opts.cfg and opts.cfg.ports)
+    local k = M.resolve_alias(kind, roots)
+    local reg, effRoots = M.registry(roots)
     local entry = (opts.port and { port = opts.port, rule = opts.rule or k, bootstrap = false }) or reg[k]
     if not entry then
         error("gcpkg: unknown build system '" .. k .. "' (not declared in build-systems.yaml)")
@@ -221,18 +256,25 @@ function M.auto_all(o)
         local libdir = util.join(o.prefix, "lib")
         fs.mkdirs(incdir)
         fs.mkdirs(libdir)
-        local exec = o.exec or gcpkg.exec
+        local function copyTree(srcPath, dstPath)
+            if fs.isdir(srcPath) then
+                fs.mkdirs(dstPath)
+                for _, child in ipairs(fs.listdir(srcPath) or {}) do
+                    copyTree(util.join(srcPath, child), util.join(dstPath, child))
+                end
+            elseif fs.isfile(srcPath) then
+                fs.copy(srcPath, dstPath)
+            end
+        end
         local srcInc = util.join(o.src, "include")
         if fs.isdir(srcInc) then
             for _, entry in ipairs(fs.listdir(srcInc) or {}) do
-                exec({ "cp", "-a", util.join(srcInc, entry), incdir },
-                     { cwd = o.src, log = o.log, env = o.env })
+                copyTree(util.join(srcInc, entry), util.join(incdir, entry))
             end
         else
             for _, entry in ipairs(fs.listdir(o.src) or {}) do
                 if entry:match("%.h$") or entry:match("%.hpp$") or entry:match("%.hh$") or entry:match("%.hxx$") then
-                    exec({ "cp", "-a", util.join(o.src, entry), incdir },
-                         { cwd = o.src, log = o.log, env = o.env })
+                    fs.copy(util.join(o.src, entry), util.join(incdir, entry))
                 end
             end
         end

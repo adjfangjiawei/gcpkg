@@ -12,5 +12,7 @@ target:
   os: linux
   compiler: clang
   triple: x86_64-linux-gnu
+abi:
+  libc: glibc
 dependencies: []
 features: {}

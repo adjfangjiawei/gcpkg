@@ -1229,9 +1229,13 @@ function M.toolchain_lines(opts)
             "endif()",
         }
     end
+    local cmakeSysMap = {
+        linux = "Linux", windows = "Windows", android = "Android", darwin = "Darwin",
+        emscripten = "Emscripten", freebsd = "FreeBSD",
+    }
     local lines = {
         "set(GCPKG_TARGET_TRIPLE \"" .. cmakeQuote(info.triple) .. "\")",
-        "set(CMAKE_SYSTEM_NAME \"" .. cmakeQuote(info.cmake_system) .. "\")",
+        "set(CMAKE_SYSTEM_NAME \"" .. cmakeQuote(cmakeSysMap[info.system] or info.system_title or info.system) .. "\")",
         "set(CMAKE_SYSTEM_PROCESSOR \"" .. cmakeQuote(info.cpu) .. "\")",
     }
     if info.system == "android" then
@@ -1308,6 +1312,78 @@ function M.toolchain_env(e)
     if toolchain.is_cross() then
         e.GCPKG_CMAKE_CROSS_FILE = M.toolchain_toolchain_path()
     end
+end
+
+function M.cross_describe()
+    if toolchain.is_cross() then
+        return M.toolchain_toolchain_path()
+    end
+    return nil
+end
+
+M.helpers = {
+    cmake_prefix = function(ctx)
+        local out = {}
+        for _, m in ipairs(ctx.dependencies or {}) do
+            if m.prefix then out[#out + 1] = m.prefix end
+        end
+        return table.concat(util.uniq(out), ";")
+    end,
+    all_cmake_prefix = function(ctx)
+        local out = {}
+        for _, m in ipairs(ctx.all_dependencies or {}) do
+            if m.prefix then out[#out + 1] = m.prefix end
+        end
+        return table.concat(util.uniq(out), ";")
+    end,
+}
+
+function M.dependency_env(ordered, env)
+    local prefixes = {}
+    for _, m in ipairs(ordered or {}) do
+        if m.prefix then prefixes[#prefixes + 1] = m.prefix end
+    end
+    prefixes = util.uniq(prefixes)
+    if #prefixes > 0 then
+        local sep = ";"
+        local cur = env.CMAKE_PREFIX_PATH or gcpkg.sys.getenv("CMAKE_PREFIX_PATH") or ""
+        env.CMAKE_PREFIX_PATH = table.concat(prefixes, sep) .. (cur ~= "" and (sep .. cur) or "")
+    end
+end
+
+function M.detect_version(srcDir)
+    local cm = fs.read(util.join(srcDir, "CMakeLists.txt"))
+    if cm then
+        return cm:match("project%s*%([^%)]-VERSION%s+([%d%.]+)")
+            or cm:match("CMAKE_PROJECT_VERSION%s+([%d%.]+)")
+    end
+    return nil
+end
+
+function M.relocatable_patterns()
+    return {
+        subdirs = { "lib/cmake", "lib64/cmake", "share/cmake" },
+        extensions = { "%.cmake$" },
+    }
+end
+
+function M.translate_option(def, val, isOverridden, res)
+    if not def.define then return false end
+    local k = tostring(def.define)
+    local v
+    if type(val) == "boolean" then
+        v = val and tostring(def.on_value or "ON") or tostring(def.off_value or "OFF")
+    else
+        v = tostring(val)
+    end
+    res.defines[k] = v
+    if isOverridden then res.override_defines[k] = v end
+    return true
+end
+
+function M.describe_option(def)
+    if def.define then return "-D" .. tostring(def.define) end
+    return nil
 end
 
 return M

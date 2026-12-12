@@ -4,29 +4,26 @@
 -- externally as a cache entry or as an environment variable.
 local exec = require("gcpkg.exec")
 local M = {}
-local cached
+local cachedByPath = {}
 
 function M.reset()
-    cached = nil
+    cachedByPath = {}
 end
 
 function M.major(env)
-    if env ~= nil then
-        local ok, out, code = pcall(exec.capture, { "cmake", "--version" }, { env = env })
-        if ok and code == 0 then
-            return tonumber((out or ""):match("cmake version (%d+)") or "") or 0
-        end
-        return 0
+    local pathKey = (type(env) == "table" and type(env.PATH) == "string") and env.PATH or (gcpkg.sys.getenv("PATH") or "")
+    if cachedByPath[pathKey] ~= nil then
+        return cachedByPath[pathKey]
     end
-    if cached == nil then
-        local ok, out, code = pcall(exec.capture, { "cmake", "--version" })
-        if ok and code == 0 then
-            cached = tonumber((out or ""):match("cmake version (%d+)") or "") or 0
-        else
-            cached = 0
-        end
+    local capOpts = { toolchain = false }
+    if type(env) == "table" then capOpts.env = env end
+    local ok, out, code = pcall(exec.capture, { "cmake", "--version" }, capOpts)
+    local maj = 0
+    if ok and code == 0 then
+        maj = tonumber((out or ""):match("cmake version (%d+)") or "") or 0
     end
-    return cached
+    cachedByPath[pathKey] = maj
+    return maj
 end
 
 function M.policy_version(env)

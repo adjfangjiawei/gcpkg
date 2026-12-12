@@ -1,30 +1,17 @@
--- gcpkg.channels -- microkernel install-channel plugin loader.
+-- gcpkg.channels -- pure microkernel install-channel plugin loader.
 --
--- Keeps `lua/gcpkg/` minimal: ZERO OS package manager list (`apt`, `dnf`,
--- `winget`, `brew`, `scoop`, `choco`, `pacman`, `apk`, `zypper`, `nix`,
--- `macports`, `pkg`, `flatpak`, `snap`, ...) and ZERO foreign ecosystem list
--- (`pkgconfig`, `vcpkg`, `conan`, `github`, `system`, ...) are hardcoded in
--- the kernel. Every install channel is a versioned port declared in
--- `<core-ports>/channels/install-channels.yaml` (and extensible in a project's
--- `gcpkg-ports/channels/install-channels.yaml`).
+-- Contains ZERO hardcoded install-channel lists or package-manager names.
+-- Every install channel is a versioned plugin port declared in
+-- `<ports-root>/channels/install-channels.yaml`.
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local yaml = require("gcpkg.yaml")
 
 local M = { _reg_cache = {}, _mod_cache = {} }
 
---- Detect host platform category: "windows" | "macos" | "linux" | "freebsd" | "unix".
-function M.detect_platform()
-    local sysOs = gcpkg.sys and gcpkg.sys.os and gcpkg.sys.os() or nil
-    if sysOs == "windows" then return "windows" end
-    if sysOs == "darwin" then return "macos" end
-    if sysOs == "linux" then return "linux" end
-    if sysOs == "freebsd" then return "freebsd" end
-    local sep = (type(package) == "table" and type(package.config) == "string") and package.config:sub(1, 1) or "/"
-    if sep == "\\" or (gcpkg.sys.getenv("OS") or ""):lower():find("windows", 1, true) then
-        return "windows"
-    end
-    return "unix"
+--- Detect active host platform id via `gcpkg.platform` plugin registry.
+function M.detect_platform(roots)
+    return require("gcpkg.platform").id(roots)
 end
 
 local function effective_roots(roots)
@@ -75,6 +62,9 @@ function M.registry(roots)
                                     name = tostring(k),
                                     port = tostring(v.port),
                                     kind = tostring(v.kind or "foreign"),
+                                    role = v.role and tostring(v.role) or nil,
+                                    aliases = type(v.aliases) == "table" and v.aliases or {},
+                                    markers = type(v.markers) == "table" and v.markers or {},
                                     platforms = type(v.platforms) == "table" and v.platforms or {},
                                     priority = tonumber(v.priority) or 100,
                                 }
@@ -116,9 +106,48 @@ function M.ordered_channels(roots, filter)
     return list
 end
 
+function M.resolve_alias(name, roots)
+    local k = tostring(name or ""):lower()
+    if k == "" then return k end
+    local reg = M.registry(roots)
+    if reg[k] then return k end
+    for canon, entry in pairs(reg) do
+        for _, a in ipairs(entry.aliases or {}) do
+            if tostring(a):lower() == k then return canon end
+        end
+    end
+    return k
+end
+
+function M.ordered_plugins(roots)
+    return M.ordered_channels(roots)
+end
+
+function M.loaded_plugins(roots)
+    local out = {}
+    for _, entry in ipairs(M.ordered_channels(roots)) do
+        local ok, mod = pcall(M.load, entry.name, { direct = true, roots = roots })
+        if ok and type(mod) == "table" then
+            out[#out + 1] = { entry = entry, mod = mod }
+        end
+    end
+    return out
+end
+
+function M.resolve_helper(helperName, roots)
+    for _, entry in ipairs(M.ordered_channels(roots)) do
+        local ok, mod = pcall(M.load, entry.name, { direct = true, roots = roots })
+        if ok and type(mod) == "table" and type(mod.helpers) == "table" and type(mod.helpers[helperName]) == "function" then
+            return mod.helpers[helperName]
+        end
+    end
+    return nil
+end
+
 function M.spec_for(name, roots)
     local reg = M.registry(roots)
-    return reg[tostring(name or "")]
+    local canon = M.resolve_alias(name, roots)
+    return reg[canon]
 end
 
 --- Load a channel plugin module from its versioned channel port.
@@ -127,8 +156,9 @@ end
 --- For read-only probing (`gcpkg backends`), pass `direct = true` to avoid side effects.
 function M.load(name, opts)
     opts = opts or {}
-    local k = tostring(name or "")
-    local reg, effRoots = M.registry(opts.roots or (opts.cfg and opts.cfg.ports))
+    local roots = opts.roots or (opts.cfg and opts.cfg.ports)
+    local k = M.resolve_alias(name, roots)
+    local reg, effRoots = M.registry(roots)
     local entry = (opts.port and { name = k, port = opts.port }) or reg[k]
     if not entry then
         error("gcpkg: unknown install channel '" .. k .. "' (not declared in install-channels.yaml)")
@@ -236,7 +266,7 @@ function M.selected_os_feature(enabledFeatures, roots)
 end
 
 --- Install a package via an OS install channel (`channelName` or `"auto"`).
---- `pkgSpec` may be a string or a table `{ apt = "...", brew = "...", winget = "...", default = "..." }`.
+--- `pkgSpec` may be a string or a table mapping channel names (or `default`) to package names.
 function M.install_pkg(channelName, pkgSpec, opts)
     opts = opts or {}
     local roots = opts.roots

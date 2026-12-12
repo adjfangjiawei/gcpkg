@@ -2,7 +2,7 @@
 -- binary, and OS package manager modes (apt/dnf/pacman/apk/brew/winget/choco/scoop/pkg).
 -- Compatible upstream range: GNU tar 1.34..1.35+.
 local recipe = require("gcpkg.recipe")
-local syspkg = require("gcpkg.syspkg")
+local channels = require("gcpkg.channels")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
@@ -59,7 +59,7 @@ return recipe.define {
             for _, cand in ipairs({ "/usr/bin/tar", "/bin/tar", "/opt/homebrew/bin/gtar", "/usr/local/bin/gtar" }) do
                 if fs.isfile(cand) then hostTar = cand; break end
             end
-            local res = syspkg.install(sysMgr, TAR_SYSPKGS, {
+            local res = channels.install_pkg(sysMgr, TAR_SYSPKGS, {
                 exec = ctx.exec,
                 log = ctx.log,
                 env = ctx.env,

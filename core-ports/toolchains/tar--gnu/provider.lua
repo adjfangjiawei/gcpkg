@@ -1,0 +1,70 @@
+-- External `tar` archive extractor provider (`core-ports/toolchains/tar--gnu/provider.lua`).
+local fs = require("gcpkg.fs")
+local util = require("gcpkg.util")
+local exec = require("gcpkg.exec")
+local tools = require("gcpkg.tools")
+
+local M = {
+    name = "tar",
+    priority = 100,
+    extensions = { ".tar.gz", ".tar.xz", ".tar.bz2", ".tar.zst", ".tgz", ".txz", ".tbz2", ".tar" },
+}
+
+local function env_truthy(name)
+    local v = gcpkg.sys and gcpkg.sys.getenv and gcpkg.sys.getenv(name)
+    return v ~= nil and v ~= "" and v ~= "0" and v ~= "false"
+end
+
+function M.effective_priority(opts)
+    local _, src = tools.resolve("tar", opts and opts.store_root)
+    if env_truthy("GCPKG_USE_EXTERNAL_TAR") then return 120 end
+    if src and src ~= "host" then return 100 end
+    return 50
+end
+
+function M.available(opts)
+    local bin, src = tools.resolve("tar", opts and opts.store_root)
+    if src and src ~= "host" then return true end
+    return exec.have(bin)
+end
+
+function M.can_extract(archive)
+    local p = tostring(archive or ""):lower()
+    for _, ext in ipairs(M.extensions) do
+        if util.endswith(p, ext) then return true end
+    end
+    return false
+end
+
+function M.extract(archive, dest, strip, opts)
+    opts = opts or {}
+    local toolEnv = tools.env(opts.store_root)
+    local tarBin, tarSrc = tools.resolve("tar", opts.store_root)
+    if opts.log then
+        fs.append(opts.log, string.format("[gcpkg:tool] extract source=%s path=%s format=tar\n", tarSrc, tarBin))
+    end
+    local verOut, verCode = exec.capture({ tarBin, "--version" }, { env = toolEnv, toolchain = false })
+    local isGnuTar = (verCode == 0 and tostring(verOut):find("GNU tar", 1, true) ~= nil)
+    local tarArgs = {
+        tarBin, "-xf", archive, "-C", dest,
+        "--strip-components=" .. tostring(strip == nil and 1 or math.floor(tonumber(strip) or 0)),
+        "-m", "--no-same-owner", "--no-same-permissions",
+    }
+    if isGnuTar then
+        tarArgs[#tarArgs + 1] = "--no-acls"
+        tarArgs[#tarArgs + 1] = "--no-selinux"
+        tarArgs[#tarArgs + 1] = "--no-xattrs"
+        tarArgs[#tarArgs + 1] = "--checkpoint=4000"
+        tarArgs[#tarArgs + 1] = "--checkpoint-action=echo=  expanding source tree: %T"
+    end
+    if opts.extract_paths and #opts.extract_paths > 0 then
+        if isGnuTar then tarArgs[#tarArgs + 1] = "--wildcards" end
+        for _, pat in ipairs(opts.extract_paths) do
+            tarArgs[#tarArgs + 1] = pat
+        end
+    end
+    exec.run(tarArgs, { log = opts.log, env = toolEnv, toolchain = false })
+    return true
+end
+
+return M

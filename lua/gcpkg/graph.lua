@@ -64,6 +64,7 @@ end
 
 -- Worker initializer invoked once per isolated C++ Lua VM before batches run.
 function M._init_worker(shared)
+    _G.GCPKG_WORKER_VM = true
     require("gcpkg.build_rules").install_loader()
     gcpkg.util = util
     gcpkg.path = util.join
@@ -72,6 +73,9 @@ function M._init_worker(shared)
     gcpkg.yaml = yaml
     gcpkg.json = require("gcpkg.json")
     gcpkg.recipe = require("gcpkg.recipe")
+    gcpkg.platform = require("gcpkg.platform")
+    gcpkg.providers = require("gcpkg.providers")
+    gcpkg.plugins = require("gcpkg.plugins")
     local port = require("gcpkg.port")
     if type(shared) == "table" and type(shared.roots) == "table" then
         port.set_roots(shared.roots)
@@ -370,7 +374,7 @@ end
 -- which gcpkg will build them.
 function M.order(name, ports, requests, allOpts, roots)
     local aliases = roots and M.aliases(roots) or {}
-    local order, seenVisit, emitted, stack, stackList = {}, {}, {}, {}, {}
+    local order, seenVisit, emitted, stack, stackList, activeCount = {}, {}, {}, {}, {}, {}
     local function visit(rawN, req)
         local n, inline = parse_inline_req(rawN, aliases, ports)
         local effReq = merged_requests(req, n, inline)
@@ -382,6 +386,7 @@ function M.order(name, ports, requests, allOpts, roots)
             error("dependency cycle: " .. table.concat(stackList, " -> ") .. " -> " .. visitKey)
         end
         stack[visitKey] = true
+        activeCount[n] = (activeCount[n] or 0) + 1
         stackList[#stackList + 1] = visitKey
         local entry = ports[n]
         if entry and entry.spec then
@@ -394,8 +399,9 @@ function M.order(name, ports, requests, allOpts, roots)
         end
         stackList[#stackList] = nil
         stack[visitKey] = nil
+        activeCount[n] = (activeCount[n] or 1) - 1
         seenVisit[visitKey] = true
-        if not emitted[n] then
+        if activeCount[n] == 0 and not emitted[n] then
             emitted[n] = true
             order[#order + 1] = n
         end

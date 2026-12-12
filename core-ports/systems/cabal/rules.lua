@@ -2,13 +2,15 @@
 -- and wires Clang/LLD (`-optl-fuse-ld=lld`) when building on ELF targets.
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
+local toolchain = require("gcpkg.toolchain")
 local M = {}
 
 function M.all(o)
+    o = o or {}
     local exec = o.exec or gcpkg.exec
     local cabal = o.cabal or "cabal"
-    local src = o.src
-    local prefix = o.prefix
+    local src = assert(o.src, "cabal.all: missing src")
+    local prefix = assert(o.prefix, "cabal.all: missing prefix")
     local buildDir = o.build_dir or util.join(src, "dist-newstyle")
     local cabalDir = util.join(buildDir, ".cabal")
     local bindir = util.join(prefix, "bin")
@@ -28,8 +30,9 @@ function M.all(o)
         "--install-method=copy",
         "--overwrite-policy=always",
     }
+    local tgtOs = toolchain.target_os and toolchain.target_os() or gcpkg.sys.os()
     local lld = env.GCPKG_LINKER
-    if type(lld) == "string" and lld:lower():find("lld", 1, true) and fs.isfile(lld) then
+    if (tgtOs == "linux" or tgtOs == "freebsd") and type(lld) == "string" and lld:lower():find("lld", 1, true) then
         cmd[#cmd + 1] = "--ghc-option=-optl-fuse-ld=" .. lld
     end
     for _, a in ipairs(o.args or {}) do

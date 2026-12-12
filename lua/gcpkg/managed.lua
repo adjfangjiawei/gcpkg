@@ -31,27 +31,26 @@ local LOCK_FILE = "workspace.lock"
 local REPOS_DIR = "repos"
 
 local DEFAULT_TEMPLATE = [[
-# gcpkg managed workspace.  Every child repository is maintained by gcpkg:
+# gcpkg managed workspace. Every child repository is maintained by gcpkg:
 # clone, fetch, checkout, submodule sync, pinning and build order are automatic.
 workspace: my-workspace
 
 # Optional: catalog dependencies shared by every child repository.
-# packages: [zlib@1.3.1]
+# packages: []
 
 repos:
   # - name: core
-  #   url: https://github.com/example/core.git
+  #   url: https://example.com/org/core.git
   #   ref: main
   #   submodules: recursive
-  #   systems: [cmake]
+  #   systems: [auto]
   #   depends: []
   #   packages: []
   # - name: app
   #   path: ../app                 # local checkout (no git maintenance)
   #   depends: [core]
-  #   systems: [conan, cmake]      # inner package manager, then CMake
-  #   commands:
-  #     conan: ["conan", "install", ".", "--output-folder=@build@"]
+  #   systems: [auto]
+  #   commands: {}
 ]]
 
 local BUILTIN_SYSTEMS = {
@@ -175,7 +174,6 @@ local function systems_value(v)
     local out = {}
     for _, s in ipairs(list(v)) do
         s = trim(s):lower()
-        if s == "make" then s = "makefile" end
         if not is_valid_system(s) then
             error("invalid inner system name '" .. s .. "' (see `gcpkg systems`)")
         end
@@ -212,14 +210,6 @@ function M.encode(data)
         out[#out + 1] = "    systems: " .. json.encode(systems)
         if r.install_prefix then out[#out + 1] = "    install_prefix: " .. quote(r.install_prefix) end
         if r.build_dir then out[#out + 1] = "    build_dir: " .. quote(r.build_dir) end
-        local conan = command_value(r.conan_cmd)
-        if #conan > 0 then
-            out[#out + 1] = "    conan_cmd: " .. json.encode(conan)
-        end
-        local canon = command_value(r.canon_cmd)
-        if #canon > 0 then
-            out[#out + 1] = "    canon_cmd: " .. json.encode(canon)
-        end
         command_lines(r, out)
         local packages = list(r.packages)
         local depends = list(r.depends)
@@ -263,8 +253,6 @@ local function normalize_repo(r, fallback_name, seen)
         systems = systems_value(r.systems or r.system or "auto"),
         install_prefix = trim(r.install_prefix or r.prefix) ~= "" and trim(r.install_prefix or r.prefix) or nil,
         build_dir = trim(r.build_dir or r.build) ~= "" and trim(r.build_dir or r.build) or nil,
-        conan_cmd = command_value(r.conan_cmd or r.conan_command),
-        canon_cmd = command_value(r.canon_cmd or r.canon_command),
         commands = command_value(r.commands or {}),
         packages = list(r.packages or r.dependencies),
         depends = list(r.depends or r.depends_on or r.needs),
@@ -342,8 +330,6 @@ function M.add(root, spec)
         commit = trim(spec.commit) ~= "" and trim(spec.commit) or nil,
         submodules = trim(spec.submodules),
         systems = list(spec.system or spec.systems),
-        conan_cmd = command_value(spec.conan_cmd),
-        canon_cmd = command_value(spec.canon_cmd),
         commands = command_value(spec.commands or {}),
         depends = list(spec.depends), packages = list(spec.packages),
         exports = list(spec.exports),

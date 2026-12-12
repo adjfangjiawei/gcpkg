@@ -1,28 +1,28 @@
 -- Python packaging adapter (setup.py / pip), driven exactly like every other
 -- build system: exec through gcpkg so proxy env, compiler interception and the
--- build log all apply. Pure-Python packages produce no compile commands;
--- C extensions built by setuptools pick up CC/CXX from ctx.env and therefore
--- do land in the compile database.
---
--- Everything installs into <prefix>/lib/python3/site-packages. That path is
--- already collected by port.dependency_env() into PYTHONPATH for downstream
--- ports, and by project.lua for project builds.
+-- build log all apply.
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local M = {}
 
 function M.all(o)
+    o = o or {}
     local exec = o.exec or gcpkg.exec
     local python = o.python or "python3"
-    local site = util.join(o.prefix, "lib", "python3", "site-packages")
-    local jobs = tonumber(o.jobs) or (gcpkg and gcpkg.nproc and gcpkg.nproc()) or 8
+    local src = assert(o.src, "python.all: missing src")
+    local prefix = assert(o.prefix, "python.all: missing prefix")
+    local site = util.join(prefix, "lib", "python3", "site-packages")
+    local jobs = tonumber(o.jobs) or (gcpkg and gcpkg.sys and gcpkg.sys.nproc and gcpkg.sys.nproc()) or 8
     if jobs < 1 then jobs = 1 end
     local jobsStr = tostring(math.tointeger(math.floor(jobs)) or 8)
 
-    -- Keep all pip/xdg/temp caches strictly inside the gcpkg store (never /root/.cache).
-    local storeRoot = os.getenv("GCPKG_STORE")
+    local pathsMod = require("gcpkg.paths")
+    local okStore, storeRoot = pcall(pathsMod.store_root)
+    if not okStore or not storeRoot or storeRoot == "" then
+        storeRoot = gcpkg.sys.getenv("GCPKG_STORE")
+    end
     if not storeRoot or storeRoot == "" then
-        storeRoot = util.dirname(util.dirname(o.prefix))
+        storeRoot = util.dirname(util.dirname(prefix))
     end
     local cacheRoot = util.join(storeRoot, "cache")
     local pipCache = util.join(cacheRoot, "pip")
@@ -56,17 +56,21 @@ function M.all(o)
         })
     end
     local function run(args, cwd)
-        exec(args, { cwd = cwd or o.src, log = o.log, env = env })
+        exec(args, { cwd = cwd or src, log = o.log, env = env })
     end
-    run({ "mkdir", "-p", site })
+    fs.mkdirs(site)
 
-    if o.mode == "pip" then
-        -- --target is used instead of --prefix: pip's --prefix still nests
-        -- packages under lib/pythonX.Y/site-packages, which would break the
-        -- stable PYTHONPATH contract above.
-        -- PEP 517 build isolation pulls setuptools/wheel into a temporary
-        -- env (a freshly built CPython only bundles pip). Set
-        -- no_isolation=true when the interpreter already has them.
+    local mode = o.mode
+    if not mode or mode == "" then
+        if fs.isfile(util.join(src, "pyproject.toml")) or not fs.isfile(util.join(src, "setup.py")) then
+            mode = "pip"
+        else
+            mode = "setup"
+        end
+    end
+
+    local binaries = {}
+    if mode == "pip" then
         local cmd = { python, "-m", "pip", "install", "--no-deps" }
         if o.no_isolation then cmd[#cmd + 1] = "--no-build-isolation" end
         cmd[#cmd + 1] = "--target"; cmd[#cmd + 1] = site; cmd[#cmd + 1] = "."
@@ -74,21 +78,21 @@ function M.all(o)
             cmd[#cmd + 1] = tostring(a)
         end
         run(cmd)
-        -- Promote console scripts placed in <site>/bin by pip --target into
-        -- <prefix>/bin so ports declaring exports.binaries = { "@PREFIX@/bin" }
-        -- actually expose their CLI entrypoints on PATH.
         local siteBin = util.join(site, "bin")
         if fs.isdir(siteBin) then
-            local prefixBin = util.join(o.prefix, "bin")
+            local prefixBin = util.join(prefix, "bin")
             fs.mkdirs(prefixBin)
             for _, name in ipairs(fs.listdir(siteBin) or {}) do
                 local srcBin = util.join(siteBin, name)
                 local dstBin = util.join(prefixBin, name)
                 if fs.isfile(srcBin) then
-                    run({ "cp", "-af", srcBin, dstBin })
-                    run({ "chmod", "+x", dstBin })
+                    fs.copy(srcBin, dstBin)
+                    if fs.chmod and gcpkg.sys.os() ~= "windows" then
+                        fs.chmod(dstBin, 493)
+                    end
                 end
             end
+            binaries[#binaries + 1] = prefixBin
         end
     else
         local build = { python, "setup.py", "build" }
@@ -97,21 +101,23 @@ function M.all(o)
         end
         run(build)
         run({ python, "setup.py", "install",
-              "--prefix=" .. o.prefix,
+              "--prefix=" .. prefix,
               "--install-lib=" .. site,
               "--single-version-externally-managed",
-              "--record=" .. util.join(o.prefix, "install-record.txt") })
+              "--record=" .. util.join(prefix, "install-record.txt") })
+        local prefixBin = util.join(prefix, "bin")
+        if fs.isdir(prefixBin) then binaries[#binaries + 1] = prefixBin end
     end
-    return { pythonpath = { site }, libdirs = {}, includes = {} }
+    return { pythonpath = { site }, libdirs = {}, includes = {}, binaries = binaries }
 end
 
--- Recipe plugin entrypoint: invoked generically by the gcpkg microkernel (`recipe.lua`).
 function M.run_recipe(spec, ctx, h)
     local opt = ctx.options or {}
+    local mopts = ctx.manifest_options or {}
     local cfg = spec.python or {}
     local srcDir = opt.source_subdir and util.join(ctx.src, opt.source_subdir)
                    or (cfg.source and util.join(ctx.src, cfg.source) or ctx.src)
-    local rawArgs = util.concat(util.deepcopy(cfg.args or {}), h.feature_args)
+    local rawArgs = util.concat(mopts.args or {}, util.deepcopy(cfg.args or {}), h.feature_args or {}, mopts.override_args or {})
     local args = h.options.apply_args(rawArgs, opt)
     return M.all {
         src = srcDir, build_dir = ctx.build_dir, version = ctx.version,
@@ -120,6 +126,22 @@ function M.run_recipe(spec, ctx, h)
         env = ctx.env, mode = cfg.mode, python = cfg.python, args = args,
         no_isolation = cfg.no_isolation,
     }
+end
+
+function M.dependency_env(ordered, env, h)
+    local dirs = {}
+    for _, m in ipairs(ordered or {}) do
+        if type(m.pythonpath) == "table" then
+            for _, d in ipairs(m.pythonpath) do dirs[#dirs + 1] = d end
+        end
+        if m.prefix then
+            local site = util.join(m.prefix, "lib", "python3", "site-packages")
+            if fs.isdir(site) then dirs[#dirs + 1] = site end
+        end
+    end
+    if #dirs > 0 then
+        env.PYTHONPATH = h.prepend_path(env.PYTHONPATH or gcpkg.sys.getenv("PYTHONPATH"), dirs)
+    end
 end
 
 return M

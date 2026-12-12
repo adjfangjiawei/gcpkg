@@ -22,7 +22,7 @@ M.META_KEYS = {
     url_template = true, strict_versions = true,
     options = true, packages = true, overrides = true,
     abi_surface = true, compat_ring = true, driver_binding = true,
-    stdlib_support = true, compiler_policy = true, requires_gcc = true,
+    stdlib_support = true, compiler_policy = true,
     supported_compilers = true, channels = true,
     extract_paths = true, aliases = true, tags = true, abi = true,
     target = true, compiler = true, facts = true,

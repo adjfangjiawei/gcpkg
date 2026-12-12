@@ -1,37 +1,37 @@
--- Build-system and inner-package-manager detection. Ports can call
--- detect.build_system() or override it explicitly. Conan is the supported
--- inner package manager; `canon` is a compatibility alias.
+-- Pure microkernel build-system and inner-package-manager detector.
 --
--- are detected separately from build systems.  A managed project may use BOTH:
--- detect.build_systems() returns the package manager first, then the build
--- system, so gcpkg can run Conan and then CMake/Meson/GN/Makefile with the
--- same injected environment.
+-- Contains ZERO hardcoded build-system or package-manager names/markers.
+-- All marker rules are declared in `<ports-root>/systems/build-systems.yaml`
+-- and `<ports-root>/channels/install-channels.yaml`.
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local M = {}
 
-local PACKAGE_MANAGERS = {
-    { "conan", { "conanfile.py", "conanfile.txt", "conan.lock", "conanfile" } },
-    -- Legacy `canon` markers remain compatible with existing workspaces.
-    { "canon", { "canonfile", "Canonfile", "canon.toml", "canon.json",
-                 "canon.yaml", "canon.lock" } },
-}
-
 local function hasAny(src, markers)
-    for _, marker in ipairs(markers) do
-        if fs.isfile(util.join(src, marker)) then return true end
+    local dirEntries = nil
+    for _, marker in ipairs(markers or {}) do
+        if marker:sub(1, 2) == "*." then
+            local suffix = marker:sub(2)
+            if not dirEntries then dirEntries = fs.listdir(src) or {} end
+            for _, name in ipairs(dirEntries) do
+                if util.endswith(name, suffix) and fs.isfile(util.join(src, name)) then
+                    return true
+                end
+            end
+        elseif fs.isfile(util.join(src, marker)) then
+            return true
+        end
     end
     return false
 end
 
-function M.package_managers(src)
+function M.package_managers(src, roots)
+    local channels = require("gcpkg.channels")
     local out = {}
-    for _, rule in ipairs(PACKAGE_MANAGERS) do
-        if hasAny(src, rule[2]) then
-            -- If real Conan markers are present, do not add the legacy alias
-            -- too: both map to the same driver.
-            if rule[1] ~= "canon" or #out == 0 then
-                out[#out + 1] = rule[1]
+    for _, plugin in ipairs(channels.ordered_channels(roots)) do
+        if plugin.role == "package_manager" and plugin.markers and #plugin.markers > 0 then
+            if hasAny(src, plugin.markers) then
+                out[#out + 1] = plugin.name
             end
         end
     end
@@ -39,7 +39,6 @@ function M.package_managers(src)
 end
 
 function M.build_system(src, roots)
-    -- Pure data-driven detection via `<ports-root>/systems/build-systems.yaml` plugins.
     local buildRules = require("gcpkg.build_rules")
     for _, plugin in ipairs(buildRules.ordered_plugins(roots)) do
         if plugin.markers and #plugin.markers > 0 and hasAny(src, plugin.markers) then
@@ -49,22 +48,19 @@ function M.build_system(src, roots)
     return nil
 end
 
--- Ordered inner systems for a project that has no explicit `systems:` list.
 function M.build_systems(src, roots)
-    local out = M.package_managers(src)
+    local out = M.package_managers(src, roots)
     local kind = M.build_system(src, roots)
     if kind then out[#out + 1] = kind end
     return out
 end
 
-local SKIP_LANG_DIRS = { [".git"] = true, [".gcpkg"] = true, build = true, node_modules = true }
+local SKIP_LANG_DIRS = { [".git"] = true, [".gcpkg"] = true, build = true }
 
 function M.language(src)
     local counts = { c = 0, cpp = 0 }
     local function walk(dir, depth)
-        if depth > 2 then
-            return
-        end
+        if depth > 2 then return end
         for _, entry in ipairs(fs.listdir(dir) or {}) do
             if not SKIP_LANG_DIRS[entry] then
                 local p = util.join(dir, entry)

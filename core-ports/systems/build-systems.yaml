@@ -56,7 +56,7 @@ build_systems:
     port: systems/cabal
     rule: cabal
     priority: 90
-    markers: ["cabal.project"]
+    markers: ["cabal.project", "*.cabal"]
   dune:
     port: systems/dune
     rule: dune
@@ -76,18 +76,19 @@ build_systems:
     port: systems/asdf
     rule: asdf
     priority: 130
-    markers: ["asd"]
+    markers: ["*.asd"]
   autotools:
     port: systems/autotools
     rule: autotools
     bootstrap: true
     priority: 200
-    markers: ["configure", "configure.ac", "autogen.sh"]
+    markers: ["configure", "configure.ac", "configure.in", "autogen.sh"]
   make:
     port: systems/make
     rule: make
     bootstrap: true
     priority: 210
+    aliases: [makefile]
     markers: ["Makefile", "makefile", "GNUmakefile"]
   ninja:
     port: systems/ninja

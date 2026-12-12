@@ -326,7 +326,7 @@ function M.toolchain_lines()
         "c_link_args = [" .. table.concat(linkList, ", ") .. "]",
         "cpp_link_args = [" .. table.concat(linkList, ", ") .. "]",
         "[host_machine]",
-        "system = " .. mesonQuote(info.meson_system),
+        "system = " .. mesonQuote(info.system),
         "cpu_family = " .. mesonQuote(info.cpu_family),
         "cpu = " .. mesonQuote(info.cpu),
         "endian = " .. mesonQuote(info.endian),
@@ -352,6 +352,43 @@ function M.toolchain_env(e)
     if toolchain.is_cross() then
         e.GCPKG_MESON_CROSS_FILE = M.toolchain_cross_path()
     end
+end
+
+function M.cross_describe()
+    if toolchain.is_cross() then
+        return M.toolchain_cross_path()
+    end
+    return nil
+end
+
+function M.detect_version(srcDir)
+    local mb = fs.read(util.join(srcDir, "meson.build"))
+    if mb then
+        return mb:match("version%s*:%s*'([%d%.]+)'")
+            or mb:match('version%s*:%s*"([%d%.]+)"')
+    end
+    return nil
+end
+
+function M.translate_option(def, val, isOverridden, res)
+    if not def.meson then return false end
+    local k = tostring(def.meson)
+    local v
+    if type(val) == "boolean" then
+        v = val and tostring(def.on_value or "true") or tostring(def.off_value or "false")
+    else
+        v = tostring(val)
+    end
+    res.meson_options = res.meson_options or {}
+    res.override_meson_options = res.override_meson_options or {}
+    res.meson_options[k] = v
+    if isOverridden then res.override_meson_options[k] = v end
+    return true
+end
+
+function M.describe_option(def)
+    if def.meson then return "-D" .. tostring(def.meson) .. "=..." end
+    return nil
 end
 
 return M

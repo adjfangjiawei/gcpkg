@@ -48,15 +48,11 @@ local function load(project_dir)
             systems = y.systems or y.system,
             commands = y.commands or {},
             cmd = y.cmd,
-            conan_cmd = y.conan_cmd or y.canon_cmd,
-            canon_cmd = y.canon_cmd,
         }
         auto.build = function(ctx)
             return inner.run(ctx, {
                 systems = ctx.cfg and (ctx.cfg.systems or ctx.cfg.system) or auto.systems,
                 commands = auto.commands,
-                conan_cmd = auto.conan_cmd,
-                canon_cmd = auto.canon_cmd,
                 cmd = (ctx.cfg and ctx.cfg.cmd) or auto.cmd,
                 build_dir = ctx.build_dir,
                 install_prefix = ctx.install_prefix,
@@ -186,7 +182,7 @@ function M.build(projectDir, cfg, opts)
         out_dir = util.join(gdir, "inject"), project_dir = projectDir,
         workspace_root = projectDir, project_name = spec.name or y.project or util.basename(projectDir),
         build_dir = buildDir, install_prefix = installPrefix,
-        compdb = util.join(buildDir, "compile_commands.json"),
+        compdb = compdb.default_output_path(buildDir),
         systems = cfg.systems or cfg.system or spec.systems or y.systems or y.system,
         projects = spec.projects or y.projects or {},
         roots = roots,
@@ -223,23 +219,12 @@ function M.build(projectDir, cfg, opts)
         GCPKG_INTERCEPT_LOG = jsonl,
         GCPKG_INTERCEPT_TAG = "project:" .. (spec.name or "project"),
     })
-    if gcpkg.sys.os() == "linux" then
+    local okTr, tripletMod = pcall(require, "gcpkg.triplet")
+    if okTr and tripletMod and type(tripletMod.sanitize_host_path) == "function" then
         local rawPath = interceptEnv.PATH or gcpkg.sys.getenv("PATH") or ""
-        if rawPath:find("/mnt/", 1, true) then
-            local storeRoot = (cfg.store and cfg.store.root or ""):gsub("/+$", "")
-            local storePrefix = storeRoot ~= "" and (storeRoot .. "/") or nil
-            local kept, dropped = {}, 0
-            for seg in rawPath:gmatch("[^:]+") do
-                local inStore = storePrefix and ((seg == storeRoot) or (seg:sub(1, #storePrefix) == storePrefix))
-                if not inStore and (seg:match("^/mnt/[a-zA-Z]/") or seg:match("^/mnt/[a-zA-Z]$")) then
-                    dropped = dropped + 1
-                else
-                    kept[#kept + 1] = seg
-                end
-            end
-            if dropped > 0 and #kept > 0 then
-                interceptEnv.PATH = table.concat(kept, ":")
-            end
+        local cleanPath = tripletMod.sanitize_host_path(rawPath, cfg.store and cfg.store.root)
+        if cleanPath and cleanPath ~= "" and cleanPath ~= rawPath then
+            interceptEnv.PATH = cleanPath
         end
     end
 
@@ -322,8 +307,6 @@ function M.build(projectDir, cfg, opts)
             extras = inner.run(ctx, {
                 systems = explicitSys,
                 commands = y.commands or {},
-                conan_cmd = y.conan_cmd or y.canon_cmd,
-                canon_cmd = y.canon_cmd,
                 cmd = explicitCmd,
                 build_dir = ctx.build_dir,
                 install_prefix = ctx.install_prefix,
@@ -362,15 +345,15 @@ function M.build(projectDir, cfg, opts)
             entries = util.concat(entries, compdb.read(m.compdb, "json"))
         end
     end
-    local outPath = util.join(projectDir, "compile_commands.json")
+    local outPath = compdb.default_output_path(projectDir)
     entries = compdb.write(entries, outPath)
-    compdb.write_clangd(projectDir, ctx.includes,
+    compdb.write_ide_config(projectDir, ctx.includes,
         util.map(ctx.defines, function(d) return "-D" .. d end))
-    fs.write(util.join(gdir, "compdb", "compile_commands.json"),
+    fs.write(compdb.default_output_path(util.join(gdir, "compdb")),
              require("gcpkg.json").encode(entries, true) .. "\n")
 
     log.step("compile database: " .. outPath .. " (" .. compdb.summary(entries) .. ")")
-    log.info("  clangd can now navigate project + dependency sources")
+    log.info("  IDE/LSP can now navigate project + dependency sources")
     -- Per-project resolution record: which versions/scopes/ABI slots were actually used.
     workspace.write_lock(projectDir, y, projectCfg, ordered, spec)
     return { compile_commands = outPath, entries = #entries, dependencies = ordered, abi = activeAbi }

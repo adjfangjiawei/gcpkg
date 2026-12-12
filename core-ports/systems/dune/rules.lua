@@ -5,10 +5,11 @@ local fs = require("gcpkg.fs")
 local M = {}
 
 function M.all(o)
+    o = o or {}
     local exec = o.exec or gcpkg.exec
     local dune = o.dune or "dune"
-    local src = o.src
-    local prefix = o.prefix
+    local src = assert(o.src, "dune.all: missing src")
+    local prefix = assert(o.prefix, "dune.all: missing prefix")
     local buildDir = o.build_dir or util.join(src, "_build")
     local isDebug = o.build_type and tostring(o.build_type):lower() == "debug"
     fs.mkdirs(buildDir)
@@ -19,6 +20,10 @@ function M.all(o)
         "--build-dir=" .. buildDir,
         "--profile=" .. (isDebug and "dev" or "release"),
     }
+    if o.jobs and tonumber(o.jobs) then
+        buildCmd[#buildCmd + 1] = "-j"
+        buildCmd[#buildCmd + 1] = tostring(math.tointeger(math.floor(tonumber(o.jobs))) or 1)
+    end
     for _, a in ipairs(o.args or {}) do
         buildCmd[#buildCmd + 1] = tostring(a)
     end
@@ -49,6 +54,7 @@ function M.run_recipe(spec, ctx, h)
     return M.all {
         src = srcDir, build_dir = ctx.build_dir,
         prefix = ctx.prefix, exec = ctx.exec, log = ctx.log,
+        jobs = opt.jobs or cfg.jobs or ctx.jobs,
         env = ctx.env, args = args, build_type = h.build_type, dune = cfg.dune,
     }
 end

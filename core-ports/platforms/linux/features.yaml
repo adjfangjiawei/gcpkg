@@ -1,0 +1,10 @@
+schema: 1
+name: platforms/linux
+version: "1.0.0"
+license: Apache-2.0
+homepage: https://www.kernel.org
+description: "Linux OS platform plugin (POSIX paths, WSL path sanitizer, procfs/uname/libc host probe, ELF64 binary inspector, POSIX env proxy)"
+abi_surface: tool
+compat_ring: 0
+default_features: []
+features: {}

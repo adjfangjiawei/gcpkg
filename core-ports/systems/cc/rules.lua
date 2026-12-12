@@ -43,6 +43,7 @@ local function quote_cmd(cmd)
 end
 
 function M.compile(o)
+    o = o or {}
     local exec = o.exec or gcpkg.exec
     local record = o.record or function() end
     local cwd = util.abs(o.cwd or fs.cwd())
@@ -103,7 +104,7 @@ function M.compile(o)
         end
         return objects
     end
-    if #jobsList >= 4 and maxJobs > 1 then
+    if #jobsList >= 4 and maxJobs > 1 and gcpkg.sys.os() ~= "windows" then
         if gcpkg.have("ninja") then
             local lines = {
                 "rule cc",
@@ -139,9 +140,11 @@ function M.compile(o)
 end
 
 function M.link(o)
+    o = o or {}
     local exec = o.exec or gcpkg.exec
     local cwd = util.abs(o.cwd or fs.cwd())
     local compiler = o.compiler or gcpkg.sys.compiler(o.cxx and "cxx" or "cc")
+    local tgtOs = toolchain.target_os and toolchain.target_os() or gcpkg.sys.os()
     local cmd = { compiler }
     for _, f in ipairs(toolchain.flags()) do cmd[#cmd + 1] = f end
     if o.cxx then
@@ -152,8 +155,11 @@ function M.link(o)
         end
     end
     local hasFuseLd = false
-    for _, f in ipairs(o.flags or {}) do
-        if tostring(f):find("-fuse-ld=", 1, true) then hasFuseLd = true; break end
+    for _, list in ipairs({ o.flags or {}, o.link_flags or {} }) do
+        for _, f in ipairs(list) do
+            if tostring(f):find("-fuse-ld=", 1, true) then hasFuseLd = true; break end
+        end
+        if hasFuseLd then break end
     end
     if not hasFuseLd then
         for _, f in ipairs(toolchain.linker_flags()) do cmd[#cmd + 1] = f end
@@ -165,13 +171,20 @@ function M.link(o)
     cmd[#cmd + 1] = util.abs(o.output, cwd)
     for _, d in ipairs(o.libdirs or {}) do
         cmd[#cmd + 1] = "-L" .. d
-        cmd[#cmd + 1] = "-Wl,-rpath," .. d
+        if tgtOs ~= "windows" then
+            cmd[#cmd + 1] = "-Wl,-rpath," .. d
+        end
     end
     for _, f in ipairs(o.flags or {}) do
         cmd[#cmd + 1] = tostring(f)
     end
     for _, lib in ipairs(o.libs or {}) do
-        cmd[#cmd + 1] = "-l" .. lib
+        local s = tostring(lib)
+        if s:sub(1, 1) == "-" or s:sub(1, 1) == "/" or s:match("%.a$") or s:match("%.so") or s:match("%.dylib$") or s:match("%.lib$") then
+            cmd[#cmd + 1] = s
+        else
+            cmd[#cmd + 1] = "-l" .. s
+        end
     end
     for _, lf in ipairs(o.link_flags or {}) do
         cmd[#cmd + 1] = tostring(lf)
@@ -182,10 +195,21 @@ function M.link(o)
 end
 
 function M.executable(o)
+    o = o or {}
     o.sources = o.sources or {}
     o.outdir = o.outdir or util.join(o.build_dir or fs.cwd(), "obj")
     local objects = M.compile(o)
     return M.link(util.merge(o, { objects = objects }))
+end
+
+function M.all(o)
+    o = o or {}
+    if o.output then
+        local bin = M.executable(o)
+        return { binaries = { util.dirname(bin) } }
+    end
+    M.compile(o)
+    return {}
 end
 
 return M

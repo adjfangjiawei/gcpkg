@@ -1,8 +1,8 @@
 -- GN adapter. GN is a meta-build system: `gn gen` emits Ninja files, and
 -- ninja does the compiling. This module is just a Lua module; ports get it
 -- through recipe.gn (or `ctx.build_rule("gn")` for custom hooks).
--- GN itself is untouched and comes from the `gn` SOURCE TOOL PORT, while
--- ninja comes from the `ninja` tool port; dependency_env() puts both on PATH.
+-- GN itself is untouched and comes from `toolchains/gn--timniederhausen`, while
+-- ninja comes from `toolchains/ninja--ninja-build`; dependency_env() puts both on PATH.
 --
 -- GN writes out/compile_commands.json when --export-compile-commands is used.
 -- That native compdb is returned through compdb_files and merged by port.lua
@@ -12,8 +12,9 @@ local fs = require("gcpkg.fs")
 local M = {}
 
 function M.gen(o)
+    o = o or {}
     local exec = o.exec or gcpkg.exec
-    local src = o.src
+    local src = assert(o.src, "gn.gen: missing src")
     local out = util.abs(o.build_dir or util.join(src, "out"), src)
     fs.mkdirs(out)
     local cmd = { o.gn or "gn", "gen", out, "--export-compile-commands" }
@@ -31,6 +32,7 @@ function M.gen(o)
 end
 
 function M.build(o)
+    o = o or {}
     local exec = o.exec or gcpkg.exec
     local out = util.abs(o.build_dir or util.join(o.src, "out"), o.src)
     local cmd = { o.ninja or "ninja", "-C", out,
@@ -43,6 +45,7 @@ function M.build(o)
 end
 
 function M.all(o)
+    o = o or {}
     local out = M.gen(o)
     local b = util.merge(o, { build_dir = out })
     M.build(b)
@@ -78,10 +81,11 @@ end
 
 -- Inner project/workspace build entrypoint: invoked generically by `inner.lua`.
 function M.run_inner(ctx, opts, compdb, h)
-    local files = ctx.inject.files
+    opts = opts or {}
+    local files = (ctx and ctx.inject and ctx.inject.files) or {}
     local args
     local buildGn = fs.read(util.join(ctx.project_dir, "BUILD.gn")) or ""
-    if buildGn:find("gcpkg_include_dirs", 1, true) ~= nil then
+    if buildGn:find("gcpkg_", 1, true) ~= nil and files.gn_args then
         args = fs.read(files.gn_args) or ""
     end
     local result = M.all {
@@ -164,6 +168,28 @@ function M.inject_write(ictx)
         ". " .. h.shquote(files.env) .. "\nexec gn gen --export-compile-commands --root=" ..
         h.shquote(files.project_dir) .. " \"$@\"\n")
     return { executables = { files.gn_wrapper } }
+end
+
+function M.translate_option(def, val, isOverridden, res)
+    if not def.gn then return false end
+    local expr
+    if type(val) == "boolean" then
+        expr = tostring(def.gn) .. "=" .. (val and "true" or "false")
+    elseif type(val) == "number" then
+        expr = tostring(def.gn) .. "=" .. tostring(val)
+    else
+        expr = tostring(def.gn) .. '="' .. tostring(val) .. '"'
+    end
+    res.gn_args = res.gn_args or {}
+    res.override_gn_args = res.override_gn_args or {}
+    res.gn_args[#res.gn_args + 1] = expr
+    if isOverridden then res.override_gn_args[#res.override_gn_args + 1] = expr end
+    return true
+end
+
+function M.describe_option(def)
+    if def.gn then return "gn:" .. tostring(def.gn) end
+    return nil
 end
 
 return M
