@@ -1,5 +1,21 @@
 schema: 1
 port: boringssl--google
+url_template: "https://codeload.github.com/google/boringssl/tar.gz/refs/tags/{version}"
+
 features:
-  pki: { default: true, description: Include X.509 PKI verifier, requires: ["boringssl--google/pki"] }
-  decrepit: { default: false, description: Include legacy decrepit shims, requires: ["boringssl--google/decrepit"] }
+  crypto:
+    default: true
+    description: "Include atomic boringssl--google/crypto (libcrypto + canonical openssl/*.h headers)"
+    requires: ["boringssl--google/crypto"]
+  ssl:
+    default: true
+    description: "Include atomic boringssl--google/ssl (libssl TLS 1.2/1.3 library)"
+    requires: ["boringssl--google/ssl"]
+  pki:
+    default: true
+    description: "Include atomic boringssl--google/pki (X.509 certificate verifier)"
+    requires: ["boringssl--google/pki"]
+  decrepit:
+    default: true
+    description: "Include atomic boringssl--google/decrepit (legacy compatibility shims)"
+    requires: ["boringssl--google/decrepit"]

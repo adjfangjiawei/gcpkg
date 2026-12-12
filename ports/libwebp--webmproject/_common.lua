@@ -848,13 +848,10 @@ function M.umbrella_port()
         description = "libwebp umbrella composing atomic sharpyuv, core, demux, and mux with relocatable WebPConfig.cmake",
         abi_surface = "c",
         version_range = M.MIN_VERSION .. ".." .. M.MAX_VERSION,
-        dependencies = {
-            "libwebp--webmproject/sharpyuv",
-            "libwebp--webmproject/core",
-        },
+        dependencies = {},
         build = function(ctx)
             local ver = ctx.version or M.DEFAULT_VERSION
-            local deps = collect_webp_deps(ctx.dependencies)
+            local deps = collect_webp_deps(ctx.all_dependencies)
             local order = { sharpyuv = 1, core = 2, demux = 3, mux = 4 }
             table.sort(deps, function(a, b)
                 return (order[a.mod] or 99) < (order[b.mod] or 99)

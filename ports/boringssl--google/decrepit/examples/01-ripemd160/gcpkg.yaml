@@ -1,0 +1,4 @@
+name: boringssl-decrepit-demo
+version: 0.1.0
+dependencies:
+  - boringssl--google/decrepit

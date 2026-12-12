@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.16)
+project(boringssl_decrepit_demo LANGUAGES C)
+set(CMAKE_C_STANDARD 11)
+find_package(BoringSSL_decrepit CONFIG REQUIRED)
+add_executable(boringssl_decrepit_demo src/main.c)
+target_link_libraries(boringssl_decrepit_demo PRIVATE BoringSSL::decrepit)

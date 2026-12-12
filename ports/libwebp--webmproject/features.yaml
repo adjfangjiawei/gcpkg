@@ -2,11 +2,19 @@ schema: 1
 port: libwebp--webmproject
 url_template: "https://codeload.github.com/webmproject/libwebp/tar.gz/refs/tags/v{version}"
 features:
+  sharpyuv:
+    default: true
+    description: "Include atomic libwebp--webmproject/sharpyuv (libsharpyuv)"
+    requires: ["libwebp--webmproject/sharpyuv"]
+  core:
+    default: true
+    description: "Include atomic libwebp--webmproject/core (libwebp + canonical webp/*.h headers)"
+    requires: ["libwebp--webmproject/core"]
   demux:
     default: true
-    description: "Include atomic libwebp--webmproject/demux"
+    description: "Include atomic libwebp--webmproject/demux (libwebpdemux)"
     requires: ["libwebp--webmproject/demux"]
   mux:
     default: true
-    description: "Include atomic libwebp--webmproject/mux"
+    description: "Include atomic libwebp--webmproject/mux (libwebpmux)"
     requires: ["libwebp--webmproject/mux"]

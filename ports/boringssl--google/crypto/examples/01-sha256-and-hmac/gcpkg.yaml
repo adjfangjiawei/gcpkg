@@ -1,1 +1,4 @@
-project: boringssl-crypto-sha256
+name: boringssl-crypto-demo
+version: 0.1.0
+dependencies:
+  - boringssl--google/crypto

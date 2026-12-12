@@ -1,10 +1,67 @@
 schema: 1
 port: boringssl--google/ssl
 url_template: "https://codeload.github.com/google/boringssl/tar.gz/refs/tags/{version}"
+
 options:
-  build_testing: { type: bool, default: false, define: BUILD_TESTING, description: "Build BoringSSL tests" }
-  openssl_no_asm: { type: bool, default: false, define: OPENSSL_NO_ASM, description: "Disable assembly optimizations" }
-  install_enabled: { type: bool, default: true, define: INSTALL_ENABLED, description: "Enable install target" }
+  openssl_no_asm:
+    type: bool
+    default: false
+    define: OPENSSL_NO_ASM
+    description: "Disable assembly implementations"
+  openssl_small:
+    type: bool
+    default: false
+    define: OPENSSL_SMALL
+    description: "Reduce binary size at the expense of performance"
+
 features:
-  static: { default: true, description: Build static libssl.a, args: ["-DBUILD_SHARED_LIBS=OFF"], conflicts: ["shared"] }
-  shared: { default: false, description: Build shared libssl.so, args: ["-DBUILD_SHARED_LIBS=ON"], conflicts: ["static"] }
+  static:
+    default: true
+    description: "Build static libssl.a"
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: "Build shared libssl.so.0 with BORINGSSL_SHARED_LIBRARY and $ORIGIN RPATH"
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]
+  cmake:
+    default: true
+    description: "Build via CMake + Ninja (default)"
+    args: []
+    conflicts: ["cc", "system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  cc:
+    default: false
+    description: "Build directly via gcpkg.build.cc (Clang + LLD, zero CMake configure)"
+    args: []
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via auto-detected OS install channel port (scope=system)"
+    args: []
+    conflicts: ["cmake", "cc", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install Debian/Ubuntu libssl-dev via channels/apt (scope=system)"
+    args: []
+    conflicts: ["cmake", "cc", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install Fedora/RHEL openssl-devel via channels/dnf (scope=system)"
+    args: []
+    conflicts: ["cmake", "cc", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install Homebrew boringssl via channels/brew (scope=system)"
+    args: []
+    conflicts: ["cmake", "cc", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install Arch/MSYS2 boringssl via channels/pacman (scope=system)"
+    args: []
+    conflicts: ["cmake", "cc", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Import boringssl from VCPKG_ROOT via channels/vcpkg (scope=system)"
+    args: []
+    conflicts: ["cmake", "cc", "system", "apt", "dnf", "brew", "pacman"]

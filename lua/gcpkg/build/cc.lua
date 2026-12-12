@@ -20,6 +20,28 @@ local function flags(o)
     return out
 end
 
+local function sh_quote(s)
+    s = tostring(s)
+    if s:match("^[%w%._/%-%+=:,@]+$") then return s end
+    return "'" .. s:gsub("'", "'\\''") .. "'"
+end
+
+local function ninja_escape_path(s)
+    return tostring(s):gsub("%$", "$$"):gsub(":", "$:"):gsub(" ", "$ ")
+end
+
+local function ninja_escape_cmd(s)
+    return tostring(s):gsub("%$", "$$")
+end
+
+local function quote_cmd(cmd)
+    local parts = {}
+    for i, a in ipairs(cmd) do
+        parts[i] = sh_quote(a)
+    end
+    return table.concat(parts, " ")
+end
+
 function M.compile(o)
     local exec = o.exec or gcpkg.exec
     local record = o.record or function() end
@@ -29,9 +51,20 @@ function M.compile(o)
     local compiler = o.compiler or gcpkg.sys.compiler(o.cxx and "cxx" or "cc")
     local tail = flags(o)
     local objects = {}
-    for _, src in ipairs(o.sources or {}) do
+    local jobsList = {}
+    local seenStem = {}
+
+    for idx, src in ipairs(o.sources or {}) do
         local absSrc = util.abs(src, cwd)
-        local obj = util.join(outdir, util.stem(absSrc) .. ".o")
+        local stem = util.stem(absSrc)
+        local objName
+        if not seenStem[stem] then
+            seenStem[stem] = true
+            objName = stem .. ".o"
+        else
+            objName = string.format("%s_%d.o", stem, idx)
+        end
+        local obj = util.join(outdir, objName)
         local cmd = { compiler }
         for _, f in ipairs(toolchain.flags()) do cmd[#cmd + 1] = f end
         if o.cxx then
@@ -50,8 +83,42 @@ function M.compile(o)
         end
         record({ directory = cwd, file = absSrc, arguments = cmd, output = obj,
                  tag = o.tag or "project" })
-        exec(cmd, { cwd = cwd, log = o.log })
         objects[#objects + 1] = obj
+        jobsList[#jobsList + 1] = { src = absSrc, obj = obj, cmd = cmd }
+    end
+
+    local maxJobs = tonumber(o.jobs) or (gcpkg.sys.nproc and gcpkg.sys.nproc()) or 1
+    if #jobsList >= 4 and maxJobs > 1 then
+        if gcpkg.have("ninja") then
+            local lines = {
+                "rule cc",
+                "  command = $cmd",
+                "  description = CC $out",
+                "",
+            }
+            for _, j in ipairs(jobsList) do
+                lines[#lines + 1] = "build " .. ninja_escape_path(j.obj) .. ": cc " .. ninja_escape_path(j.src)
+                lines[#lines + 1] = "  cmd = " .. ninja_escape_cmd(quote_cmd(j.cmd))
+            end
+            local ninjaFile = util.join(outdir, "_cc_build.ninja")
+            fs.write(ninjaFile, table.concat(lines, "\n") .. "\n")
+            exec({ "ninja", "-f", ninjaFile, "-j", tostring(maxJobs) }, { cwd = cwd, log = o.log })
+            return objects
+        elseif gcpkg.sys.os() ~= "windows" and gcpkg.have("xargs") then
+            local nulItems = {}
+            for _, j in ipairs(jobsList) do
+                nulItems[#nulItems + 1] = quote_cmd(j.cmd)
+            end
+            local nulFile = util.join(outdir, "_cc_jobs.nul")
+            fs.write(nulFile, table.concat(nulItems, "\0") .. "\0")
+            exec({ "sh", "-c", "xargs -0 -P " .. tostring(maxJobs) .. " -n 1 sh -c 'eval \"$1\"' _ < " .. sh_quote(nulFile) },
+                 { cwd = cwd, log = o.log })
+            return objects
+        end
+    end
+
+    for _, j in ipairs(jobsList) do
+        exec(j.cmd, { cwd = cwd, log = o.log })
     end
     return objects
 end

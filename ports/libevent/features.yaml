@@ -2,6 +2,10 @@ schema: 1
 port: libevent
 url_template: "https://github.com/libevent/libevent/releases/download/release-{version}-stable/libevent-{version}-stable.tar.gz"
 features:
+  core:
+    default: true
+    description: "Include atomic libevent/core (event loop, timers, evbuffer, canonical headers)"
+    requires: ["libevent/core"]
   extra:
     default: true
     description: "Include atomic libevent/extra (HTTP, DNS, RPC, tagging)"

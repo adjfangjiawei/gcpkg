@@ -1031,15 +1031,13 @@ function M.umbrella_port()
         description = "libevent umbrella composing atomic core, extra, pthreads, and openssl with relocatable LibeventConfig.cmake",
         abi_surface = "c",
         version_range = M.MIN_VERSION .. ".." .. M.MAX_VERSION,
-        dependencies = {
-            "libevent/core",
-        },
+        dependencies = {},
         build = function(ctx)
             local ver = ctx.version or M.DEFAULT_VERSION
             local cmakeDir = util.join(ctx.prefix, "lib", "cmake", "libevent")
             fs.mkdirs(cmakeDir)
 
-            local deps = collect_ev_deps(ctx.dependencies)
+            local deps = collect_ev_deps(ctx.all_dependencies)
             local order = { core = 1, extra = 2, pthreads = 3, openssl = 4 }
             table.sort(deps, function(a, b)
                 return (order[a.mod] or 99) < (order[b.mod] or 99)

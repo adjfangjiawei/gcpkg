@@ -2,6 +2,14 @@ schema: 1
 port: abseil
 url_template: "https://codeload.github.com/abseil/abseil-cpp/tar.gz/refs/tags/{version}"
 features:
+  headers:
+    default: true
+    description: "Include atomic abseil/headers (canonical absl/ headers + pinned options.h)"
+    requires: ["abseil/headers"]
+  base:
+    default: true
+    description: "Include atomic abseil/base"
+    requires: ["abseil/base"]
   meta:
     default: true
     description: "Include atomic abseil/meta"

@@ -719,17 +719,13 @@ function M.umbrella_port()
         description = "MbedTLS umbrella composing atomic mbedcrypto, mbedx509, and mbedtls with relocatable MbedTLSConfig.cmake",
         abi_surface = "c",
         version_range = M.MIN_VERSION .. ".." .. M.MAX_VERSION,
-        dependencies = {
-            "mbedtls--mbed-tls/crypto",
-            "mbedtls--mbed-tls/x509",
-            "mbedtls--mbed-tls/tls",
-        },
+        dependencies = {},
         build = function(ctx)
             local ver = ctx.version or M.DEFAULT_VERSION
             local cmakeDir = util.join(ctx.prefix, "lib", "cmake", "MbedTLS")
             fs.mkdirs(cmakeDir)
 
-            local deps = collect_mbed_deps(ctx.dependencies)
+            local deps = collect_mbed_deps(ctx.all_dependencies)
             local order = { crypto = 1, x509 = 2, tls = 3 }
             table.sort(deps, function(a, b)
                 return (order[a.mod] or 99) < (order[b.mod] or 99)

@@ -20,7 +20,7 @@ return recipe.define {
     abi_surface = "cxx",
     stdlib_support = { "libstdc++", "libc++" },
     version_range = "20230802.0..20269999.0",
-    dependencies = { "abseil/headers", "abseil/base" },
+    dependencies = {},
     build = function(ctx)
         local cmakeDir = util.join(ctx.prefix, "lib", "cmake", "absl")
         fs.mkdirs(cmakeDir)

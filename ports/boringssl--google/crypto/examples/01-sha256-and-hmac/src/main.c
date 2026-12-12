@@ -12,7 +12,7 @@ int main(void) {
     unsigned char mac[EVP_MAX_MD_SIZE];
     assert(HMAC(EVP_sha256(), "key", 3, (const unsigned char *)msg, strlen(msg), mac, &maclen) != NULL);
     assert(maclen == 32);
-    printf("BoringSSL SHA256=%02x%02x%02x%02x HMAC=%02x%02x%02x%02x\n",
+    printf("boringssl-crypto OK sha256=%02x%02x%02x%02x hmac=%02x%02x%02x%02x\n",
            digest[0], digest[1], digest[2], digest[3], mac[0], mac[1], mac[2], mac[3]);
     return 0;
 }

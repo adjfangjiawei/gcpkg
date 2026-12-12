@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.16)
+project(boringssl_crypto_demo LANGUAGES C)
+set(CMAKE_C_STANDARD 11)
+find_package(BoringSSL_crypto CONFIG REQUIRED)
+add_executable(boringssl_crypto_demo src/main.c)
+target_link_libraries(boringssl_crypto_demo PRIVATE BoringSSL::crypto)

@@ -2,11 +2,15 @@ schema: 1
 port: mbedtls--mbed-tls
 url_template: "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-{version}/mbedtls-{version}.tar.bz2"
 features:
+  crypto:
+    default: true
+    description: "Include atomic mbedtls--mbed-tls/crypto (libmbedcrypto + canonical headers)"
+    requires: ["mbedtls--mbed-tls/crypto"]
   x509:
     default: true
-    description: "Include atomic mbedtls--mbed-tls/x509 component"
+    description: "Include atomic mbedtls--mbed-tls/x509 (libmbedx509)"
     requires: ["mbedtls--mbed-tls/x509"]
   tls:
     default: true
-    description: "Include atomic mbedtls--mbed-tls/tls component"
+    description: "Include atomic mbedtls--mbed-tls/tls (libmbedtls)"
     requires: ["mbedtls--mbed-tls/tls"]

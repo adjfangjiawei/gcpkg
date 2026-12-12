@@ -1,0 +1,4 @@
+name: boringssl-umbrella-demo
+version: 0.1.0
+dependencies:
+  - boringssl--google
