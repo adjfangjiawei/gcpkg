@@ -1,1 +1,5 @@
-project: libseccomp-cli-check
+name: libseccomp-cli-cli_check
+version: 0.1.0
+dependencies:
+  - libseccomp--seccomp/cli
+project: "libseccomp-cli-check"

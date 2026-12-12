@@ -4,16 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "brotli--google/dec",
-    version = "1.1.0",
-    license = "MIT",
-    homepage = "https://github.com/google/brotli",
-    description = "Brotli atomic decoder library ONLY (depends only on brotli-common — no encoder bloat)",
-    source = {
-        url = "https://codeload.github.com/google/brotli/tar.gz/refs/tags/v1.1.0",
-        strip = 1,
-    },
-    dependencies = { "brotli--google/common" },
     pre_build = function(ctx)
         local extraInc, extraLink = "", ""
         local com = ctx.dep("brotli-common")

@@ -1,4 +1,8 @@
-project: civetweb-no-cpp
+name: civetweb-02-no-cpp-c-only
+version: 0.1.0
+dependencies:
+  - civetweb
+project: "civetweb-no-cpp"
 features:
   civetweb:
-    enable: [no-cpp]
+    enable: ["no-cpp"]

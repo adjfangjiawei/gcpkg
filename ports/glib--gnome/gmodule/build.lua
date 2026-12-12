@@ -3,11 +3,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 return recipe.meson {
-    name = "glib--gnome/gmodule", version = "2.90.1", license = "LGPL-2.1-or-later",
-    homepage = "https://docs.gtk.org/glib/",
-    description = "GLib atomic portable dynamic module loader library (libgmodule-2.0)",
-    source = { url = "https://download.gnome.org/sources/glib/2.90/glib-2.90.1.tar.xz", strip = 1 },
-    dependencies = { "glib--gnome/core" },
     meson = { args = {} },
     post_install = function(ctx)
         for _, other in ipairs({ "glib-2.0", "gobject-2.0", "gio-2.0", "gthread-2.0" }) do

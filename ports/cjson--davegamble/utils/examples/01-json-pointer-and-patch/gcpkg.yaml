@@ -1,1 +1,5 @@
-project: cjson-utils-patch
+name: cjson-utils-01-json-pointer-and-patch
+version: 0.1.0
+dependencies:
+  - cjson--davegamble/utils
+project: "cjson-utils-patch"

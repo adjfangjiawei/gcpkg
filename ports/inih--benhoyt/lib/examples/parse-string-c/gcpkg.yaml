@@ -1,1 +1,5 @@
-project: libinih-parse
+name: inih-lib-parse-string-c
+version: 0.1.0
+dependencies:
+  - inih--benhoyt/lib
+project: "libinih-parse"

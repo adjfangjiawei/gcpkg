@@ -1,55 +1,69 @@
 schema: 1
 port: bullet--bulletphysics/inversedynamics
+version: "3.25"
+version_range: "3.0.0..8.99.99"
+license: "Zlib"
+homepage: "https://pybullet.org"
+description: "Bullet3 atomic BulletInverseDynamics multi-body inverse dynamics library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/bulletphysics/bullet3/tar.gz/refs/tags/{version}"
+source:
+  url: "https://codeload.github.com/bulletphysics/bullet3/tar.gz/refs/tags/3.25"
+  strip: 1
+dependencies: ["bullet--bulletphysics/3common", "bullet--bulletphysics/linearmath", "suites/cmake"]
+
 options:
   install_libs:
-    type: bool
+    type: "bool"
     default: true
-    define: INSTALL_LIBS
+    define: "INSTALL_LIBS"
     description: "Install Bullet libraries and headers"
   build_bullet2_demos:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_BULLET2_DEMOS
+    define: "BUILD_BULLET2_DEMOS"
     description: "Build Bullet2 demos"
   build_cpu_demos:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_CPU_DEMOS
+    define: "BUILD_CPU_DEMOS"
     description: "Build CPU demos"
   build_opengl3_demos:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_OPENGL3_DEMOS
+    define: "BUILD_OPENGL3_DEMOS"
     description: "Build OpenGL3 demos"
   build_extras:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_EXTRAS
+    define: "BUILD_EXTRAS"
     description: "Build Bullet extras"
   build_unit_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_UNIT_TESTS
+    define: "BUILD_UNIT_TESTS"
     description: "Build Bullet unit tests"
   build_bullet3:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_BULLET3
+    define: "BUILD_BULLET3"
     description: "Build Bullet3 GPU pipeline"
   use_double_precision:
-    type: bool
+    type: "bool"
     default: false
-    define: USE_DOUBLE_PRECISION
+    define: "USE_DOUBLE_PRECISION"
     description: "Use double precision btScalar"
+
 features:
   static:
     default: true
-    description: Build static libBulletInverseDynamics.a
+    description: "Build static libBulletInverseDynamics.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libBulletInverseDynamics.so
+    description: "Build shared libBulletInverseDynamics.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

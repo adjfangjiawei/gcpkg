@@ -3,17 +3,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return {
-    name = "libdeflate--ebiggers/cli",
-    version = "1.26",
-    license = "MIT",
-    homepage = "https://github.com/ebiggers/libdeflate",
-    description = "Fast gzip/gunzip CLI tool linking atomic libdeflate",
-    source = {
-        url = "https://codeload.github.com/ebiggers/libdeflate/tar.gz/refs/tags/v1.26",
-        sha256 = "bba03fffc5538576213675ce6968fcff6ce2e67d82e4d5febea2d05f9f13cf85",
-        strip = 1,
-    },
-    dependencies = { "libdeflate--ebiggers" },
     build = function(ctx)
         local dep = assert(ctx.dep("libdeflate"), "gcpkg: libdeflate-cli requires libdeflate")
         local cc = ctx.env.CC or "cc"

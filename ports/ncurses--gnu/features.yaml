@@ -1,5 +1,37 @@
 schema: 1
 port: ncurses--gnu
+version: "6.5"
+version_range: "6.0.0..11.99.99"
+license: "MIT"
+homepage: "https://invisible-island.net/ncurses/"
+description: "Modular ncurses umbrella composing atomic tinfo, ncurses, panel, menu, and form libraries"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://ftp.gnu.org/gnu/ncurses/ncurses-{version}.tar.gz"
+dependencies: []
+
 features:
-  full: { default: true, description: "Include all atomic components of ncurses-suite" }
+  tinfo:
+    default: true
+    description: "Include ncurses--gnu/tinfo"
+    requires: ["ncurses--gnu/tinfo"]
+  core:
+    default: true
+    description: "Include ncurses--gnu/core"
+    requires: ["ncurses--gnu/core"]
+  panel:
+    default: true
+    description: "Include ncurses--gnu/panel"
+    requires: ["ncurses--gnu/panel"]
+  menu:
+    default: true
+    description: "Include ncurses--gnu/menu"
+    requires: ["ncurses--gnu/menu"]
+  form:
+    default: true
+    description: "Include ncurses--gnu/form"
+    requires: ["ncurses--gnu/form"]
+  full:
+    default: true
+    description: "Include all atomic components of ncurses-suite"

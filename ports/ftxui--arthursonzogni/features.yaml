@@ -1,52 +1,72 @@
 schema: 1
 port: ftxui--arthursonzogni
-
+version: "5.0.0"
+version_range: "5.0.0..10.99.99"
+license: "MIT"
+homepage: "https://arthursonzogni.github.io/FTXUI/"
+description: "C++ functional terminal UI umbrella composing atomic ftxui-screen, ftxui-dom, and ftxui-component"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/ArthurSonzogni/FTXUI/tar.gz/refs/tags/{version}"
-# Functional terminal UI; three static libraries, tests/examples/docs off.
+dependencies: []
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   ftxui_build_docs:
-    type: bool
+    type: "bool"
     default: false
-    define: FTXUI_BUILD_DOCS
+    define: "FTXUI_BUILD_DOCS"
     description: "CMake define -DFTXUI_BUILD_DOCS"
   ftxui_build_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: FTXUI_BUILD_EXAMPLES
+    define: "FTXUI_BUILD_EXAMPLES"
     description: "CMake define -DFTXUI_BUILD_EXAMPLES"
   ftxui_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: FTXUI_BUILD_TESTS
+    define: "FTXUI_BUILD_TESTS"
     description: "CMake define -DFTXUI_BUILD_TESTS"
   ftxui_enable_install:
-    type: bool
+    type: "bool"
     default: true
-    define: FTXUI_ENABLE_INSTALL
+    define: "FTXUI_ENABLE_INSTALL"
     description: "CMake define -DFTXUI_ENABLE_INSTALL"
   ftxui_quiet:
-    type: bool
+    type: "bool"
     default: true
-    define: FTXUI_QUIET
+    define: "FTXUI_QUIET"
     description: "CMake define -DFTXUI_QUIET"
 
 features:
+  screen:
+    default: true
+    description: "Include ftxui--arthursonzogni/screen"
+    requires: ["ftxui--arthursonzogni/screen"]
+  dom:
+    default: true
+    description: "Include ftxui--arthursonzogni/dom"
+    requires: ["ftxui--arthursonzogni/dom"]
+  component:
+    default: true
+    description: "Include ftxui--arthursonzogni/component"
+    requires: ["ftxui--arthursonzogni/component"]
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

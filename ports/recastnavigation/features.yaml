@@ -1,7 +1,15 @@
 schema: 1
 port: recastnavigation
+version: "1.6.0"
+version_range: "1.0.0..6.99.99"
+license: "Zlib"
+homepage: "https://recastnav.com"
+description: "Umbrella bundle aggregating atomic Recast, Detour, DetourCrowd, DetourTileCache, and DebugUtils components"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+dependencies: []
 
-options: {}
 features:
   recast:
     default: true

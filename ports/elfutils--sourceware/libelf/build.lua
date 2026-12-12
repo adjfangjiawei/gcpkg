@@ -3,11 +3,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 return recipe.autotools {
-    name = "elfutils--sourceware/libelf", version = "0.192", license = "LGPL-3.0-or-later",
-    homepage = "https://sourceware.org/elfutils/",
-    description = "elfutils atomic libelf ELF object file reader/writer library",
-    source = { url = "https://sourceware.org/elfutils/ftp/0.192/elfutils-0.192.tar.bz2", strip = 1 },
-    dependencies = { "zlib--madler" },
     autotools = { args = {} },
     post_install = function(ctx)
         for _, other in ipairs({ "dw", "asm" }) do

@@ -1,1 +1,5 @@
-project: libuuid-gen
+name: util-linux-libuuid-generate_and_parse
+version: 0.1.0
+dependencies:
+  - util-linux/libuuid
+project: "libuuid-gen"

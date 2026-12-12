@@ -1,5 +1,17 @@
 schema: 1
 port: lm-sensors--kernel/cli
+version: "3.6.0"
+version_range: "3.0.0..8.99.99"
+license: "GPL-2.0"
+homepage: "https://hwmon.wiki.kernel.org/lm_sensors"
+description: "Hardware monitoring CLI tool (sensors) linking atomic libsensors"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/lm-sensors/lm-sensors/tar.gz/refs/tags/V{version}"
-options: {}
+source:
+  sha256: "0591f9fa0339f0d15e75326d0365871c2d4e2ed8aa1ff759b3a55d3734b7d197"
+  url: "https://codeload.github.com/lm-sensors/lm-sensors/tar.gz/refs/tags/V3-6-0"
+  strip: 1
+dependencies: ["lm-sensors--kernel/lib"]
+
 features: {}

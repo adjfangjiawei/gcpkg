@@ -1,1 +1,5 @@
-project: gsl-umbrella
+name: gsl-umbrella-lib-and-cli
+version: 0.1.0
+dependencies:
+  - gsl--gnu
+project: "gsl-umbrella"

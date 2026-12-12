@@ -1,1 +1,5 @@
-project: lzfse-cli-check
+name: lzfse-cli-cli_check
+version: 0.1.0
+dependencies:
+  - lzfse/cli
+project: "lzfse-cli-check"

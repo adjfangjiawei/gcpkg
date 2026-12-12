@@ -1,8 +1,35 @@
 schema: 1
 port: libnl--thom311/genl
+version: "3.11.0"
+version_range: "3.0.0..8.99.99"
+license: "LGPL-2.1-only"
+homepage: "https://github.com/thom311/libnl"
+description: "libnl atomic Generic Netlink library (libnl-genl-3)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://github.com/thom311/libnl/releases/download/libnl3_11_0/libnl-{version}.tar.gz"
+source:
+  strip: 1
+  url: "https://github.com/thom311/libnl/releases/download/libnl3_11_0/libnl-3.11.0.tar.gz"
+dependencies: ["libnl--thom311/core", "suites/autotools"]
+
 options:
-  cli: { type: bool, default: false, on_args: ["--enable-cli"], off_args: ["--disable-cli"], description: "Build libnl CLI tools" }
+  cli:
+    type: "bool"
+    default: false
+    on_args: ["--enable-cli"]
+    off_args: ["--disable-cli"]
+    description: "Build libnl CLI tools"
+
 features:
-  static: { default: true, description: Build static libnl-genl-3.a, args: ["--enable-static", "--disable-shared"], conflicts: ["shared"] }
-  shared: { default: false, description: Build shared libnl-genl-3.so, args: ["--disable-static", "--enable-shared"], conflicts: ["static"] }
+  static:
+    default: true
+    description: "Build static libnl-genl-3.a"
+    args: ["--enable-static", "--disable-shared"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: "Build shared libnl-genl-3.so"
+    args: ["--disable-static", "--enable-shared"]
+    conflicts: ["static"]

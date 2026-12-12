@@ -1,1 +1,5 @@
-project: flatbuffers-umbrella
+name: flatbuffers-umbrella-flex-and-flatc
+version: 0.1.0
+dependencies:
+  - flatbuffers--google
+project: "flatbuffers-umbrella"

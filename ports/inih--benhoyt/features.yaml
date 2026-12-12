@@ -1,17 +1,26 @@
 schema: 1
 port: inih--benhoyt
+version: "r58"
+version_range: "r58..9999.99.99"
+license: "BSD-3-Clause"
+homepage: "https://github.com/benhoyt/inih"
+description: "Simple .INI file parser suite (meta umbrella over libinih + inih-cpp)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/benhoyt/inih/tar.gz/refs/tags/{version}"
+dependencies: ["inih--benhoyt/lib"]
 
 features:
   cpp:
     default: true
-    description: Include C++ INIReader wrapper library (inih-cpp)
+    description: "Include C++ INIReader wrapper library (inih-cpp)"
     dependencies: ["inih-cpp"]
   static:
     default: true
-    description: Prefer static linkage
+    description: "Prefer static linkage"
     conflicts: ["shared"]
   shared:
     default: false
-    description: Prefer shared linkage
+    description: "Prefer shared linkage"
     conflicts: ["static"]

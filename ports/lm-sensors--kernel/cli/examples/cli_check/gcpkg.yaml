@@ -1,1 +1,5 @@
-project: sensors-cli-check
+name: lm-sensors-cli-cli_check
+version: 0.1.0
+dependencies:
+  - lm-sensors--kernel/cli
+project: "sensors-cli-check"

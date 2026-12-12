@@ -1,1 +1,5 @@
-project: libcmark-html
+name: cmark-lib-01-markdown-to-html
+version: 0.1.0
+dependencies:
+  - cmark--commonmark/lib
+project: "libcmark-html"

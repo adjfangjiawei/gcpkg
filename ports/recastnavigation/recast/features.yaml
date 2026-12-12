@@ -1,21 +1,34 @@
 schema: 1
 port: recastnavigation/recast
-
+version: "1.6.0"
+version_range: "1.0.0..6.99.99"
+license: "Zlib"
+homepage: "https://recastnav.com"
+description: "Recast navmesh voxelization and polygon generation (atomic component)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/recastnavigation/recastnavigation/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/recastnavigation/recastnavigation/tar.gz/refs/tags/v1.6.0"
+  strip: 1
+dependencies: []
+
 options:
   polyref64:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "-DDT_POLYREF64=1"
     description: "Use 64-bit Detour polygon references"
+
 features:
   static:
     default: true
-    description: Build static libRecast.a
+    description: "Build static libRecast.a"
     args: []
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libRecast.so
+    description: "Build shared libRecast.so"
     args: []
     conflicts: ["static"]

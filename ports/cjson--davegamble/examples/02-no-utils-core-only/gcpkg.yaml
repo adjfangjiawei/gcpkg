@@ -1,4 +1,8 @@
-project: cjson-no-utils
+name: cjson-02-no-utils-core-only
+version: 0.1.0
+dependencies:
+  - cjson--davegamble
+project: "cjson-no-utils"
 features:
   cjson:
-    enable: [no-utils]
+    enable: ["no-utils"]

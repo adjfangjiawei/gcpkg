@@ -1,26 +1,39 @@
 schema: 1
 port: qhull/lib
-
+version: "8.0.2"
+version_range: "8.0.0..13.99.99"
+license: "Qhull"
+homepage: "http://www.qhull.org"
+description: "Atomic Qhull C computational geometry library (libqhullstatic_r / libqhullstatic / libqhull_r)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/qhull/qhull/tar.gz/refs/tags/v{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/qhull/qhull/tar.gz/refs/tags/v8.0.2"
+dependencies: ["suites/cmake"]
+
 options:
   build_static_libs:
-    type: bool
+    type: "bool"
     default: true
-    define: BUILD_STATIC_LIBS
+    define: "BUILD_STATIC_LIBS"
     description: "Build static Qhull C libraries (qhullstatic_r, qhullstatic)"
   build_shared_libs:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_SHARED_LIBS
+    define: "BUILD_SHARED_LIBS"
     description: "Build shared Qhull reentrant C library (qhull_r)"
+
 features:
   static:
     default: true
-    description: Build static C libraries
+    description: "Build static C libraries"
     args: ["-DBUILD_STATIC_LIBS=ON", "-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared C library (libqhull_r.so)
+    description: "Build shared C library (libqhull_r.so)"
     args: ["-DBUILD_SHARED_LIBS=ON", "-DBUILD_STATIC_LIBS=OFF"]
     conflicts: ["static"]

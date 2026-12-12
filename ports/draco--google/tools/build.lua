@@ -3,16 +3,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return {
-    name = "draco--google/tools",
-    version = "1.5.7",
-    license = "Apache-2.0",
-    homepage = "https://google.github.io/draco/",
-    description = "Atomic Draco CLI utilities (draco_encoder, draco_decoder) linked against libdraco",
-    source = {
-        url = "https://codeload.github.com/google/draco/tar.gz/refs/tags/1.5.7",
-        strip = 1,
-    },
-    dependencies = { "draco--google/lib" },
     build = function(ctx)
         local libdraco = assert(ctx.dep("draco--google/lib"), "gcpkg: draco-tools requires libdraco")
         local inc = util.join(libdraco.prefix, "include")

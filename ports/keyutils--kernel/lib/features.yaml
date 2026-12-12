@@ -1,13 +1,26 @@
 schema: 1
 port: keyutils--kernel/lib
+version: "1.6.3"
+version_range: "1.0.0..6.99.99"
+license: "LGPL-2.1-or-later"
+homepage: "https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git"
+description: "Atomic Linux kernel keyring C library (libkeyutils + keyutils.h)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git/snapshot/keyutils-{version}.tar.gz"
+source:
+  sha256: "a61d5706136ae4c05bd48f86186bcfdbd88dd8bd5107e3e195c924cfc1b39bb4"
+  url: "https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git/snapshot/keyutils-1.6.3.tar.gz"
+  strip: 1
+dependencies: []
 
 features:
   static:
     default: true
-    description: Build static libkeyutils.a
+    description: "Build static libkeyutils.a"
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libkeyutils.so
+    description: "Build shared libkeyutils.so"
     conflicts: ["static"]

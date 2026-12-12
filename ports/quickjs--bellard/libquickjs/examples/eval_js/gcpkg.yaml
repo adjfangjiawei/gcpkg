@@ -1,4 +1,4 @@
 name: libquickjs-eval_js
 version: 0.1.0
 dependencies:
-  - libquickjs
+  - quickjs--bellard/libquickjs

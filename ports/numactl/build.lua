@@ -3,17 +3,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return {
-    name = "numactl",
-    version = "2.0.19",
-    license = "GPL-2.0",
-    homepage = "https://github.com/numactl/numactl",
-    description = "Atomic NUMA CLI utilities (numactl, numastat, numademo, memhog, migratepages, migspeed) linking libnuma",
-    source = {
-        url = "https://github.com/numactl/numactl/releases/download/v2.0.19/numactl-2.0.19.tar.gz",
-        sha256 = "f2672a0381cb59196e9c246bf8bcc43d5568bc457700a697f1a1df762b9af884",
-        strip = 1,
-    },
-    dependencies = { "numactl/libnuma" },
     build = function(ctx)
         local dep = assert(ctx.dep("numactl/libnuma"), "gcpkg: numactl requires libnuma")
         local cc = ctx.env.CC or "cc"

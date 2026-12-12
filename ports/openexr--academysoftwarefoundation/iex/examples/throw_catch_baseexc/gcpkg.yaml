@@ -1,1 +1,5 @@
-project: openexr-iex-exc
+name: openexr-iex-throw_catch_baseexc
+version: 0.1.0
+dependencies:
+  - openexr--academysoftwarefoundation/iex
+project: "openexr-iex-exc"

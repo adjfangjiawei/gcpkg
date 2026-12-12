@@ -3,17 +3,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return {
-    name = "giflib/lib",
-    version = "5.2.2",
-    license = "MIT",
-    homepage = "https://sourceforge.net/projects/giflib/",
-    description = "Atomic GIF image encoding and decoding C library (libgif)",
-    source = {
-        url = "https://sourceforge.net/projects/giflib/files/giflib-5.2.2.tar.gz/download",
-        sha256 = "be7ffbd057cadebe2aa144542fd90c6838c6a083b5e8a9048b8ee3b66b29d5fb",
-        strip = 1,
-    },
-    dependencies = {},
     build = function(ctx)
         local j = tostring(ctx.jobs or 4)
         local cc = "CC=" .. ctx.env.CC

@@ -1,17 +1,26 @@
 schema: 1
 port: file--astron
+version: "5.46"
+version_range: "5.0.0..10.99.99"
+license: "BSD-2-Clause"
+homepage: "https://www.darwinsys.com/file/"
+description: "File type identification suite (meta umbrella over libmagic + file-cli)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://astron.com/pub/file/file-{version}.tar.gz"
+dependencies: ["file--astron/libmagic"]
 
 features:
   cli:
     default: true
-    description: Include file(1) command-line utility
+    description: "Include file(1) command-line utility"
     dependencies: ["file-cli"]
   static:
     default: true
-    description: Prefer static libmagic linkage
+    description: "Prefer static libmagic linkage"
     conflicts: ["shared"]
   shared:
     default: false
-    description: Prefer shared libmagic linkage
+    description: "Prefer shared libmagic linkage"
     conflicts: ["static"]

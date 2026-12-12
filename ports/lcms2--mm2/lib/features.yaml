@@ -1,42 +1,55 @@
 schema: 1
 port: lcms2--mm2/lib
-
+version: "2.16"
+version_range: "2.0.0..7.99.99"
+license: "MIT"
+homepage: "https://www.littlecms.com"
+description: "Little CMS color management C library (atomic core)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://github.com/mm2/Little-CMS/releases/download/lcms{version}/lcms2-{version}.tar.gz"
+source:
+  strip: 1
+  url: "https://github.com/mm2/Little-CMS/releases/download/lcms2.16/lcms2-2.16.tar.gz"
+  sha256: "d873d34ad8b9b4cea010631f1a6228d2087475e4dc5e763eb81acc23d9d45a51"
+dependencies: ["suites/meson"]
+
 options:
   default_library:
-    type: enum
+    type: "enum"
     default: "static"
     values: ["static", "shared", "both"]
     meson: "default_library"
     description: "Build static, shared, or both libraries (-Ddefault_library)"
   utils:
-    type: bool
+    type: "bool"
     default: false
     meson: "utils"
     description: "Build CLI utilities (split into lcms2-tools port)"
   samples:
-    type: bool
+    type: "bool"
     default: false
     meson: "samples"
     description: "Build sample programs"
   fastfloat:
-    type: bool
+    type: "bool"
     default: false
     meson: "fastfloat"
     description: "Build the fast_float performance plugin (GPL-3.0)"
   threaded:
-    type: bool
+    type: "bool"
     default: false
     meson: "threaded"
     description: "Build the multi-threaded plugin (GPL-3.0)"
   jpeg:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["disabled", "enabled", "auto"]
     meson: "jpeg"
     description: "Enable JPEG support in utilities"
   tiff:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["disabled", "enabled", "auto"]
     meson: "tiff"
@@ -45,11 +58,11 @@ options:
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-Ddefault_library=static"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-Ddefault_library=shared"]
     conflicts: ["static"]

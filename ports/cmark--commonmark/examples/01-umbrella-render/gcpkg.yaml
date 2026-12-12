@@ -1,1 +1,5 @@
-project: cmark-umbrella
+name: cmark-01-umbrella-render
+version: 0.1.0
+dependencies:
+  - cmark--commonmark
+project: "cmark-umbrella"

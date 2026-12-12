@@ -1,5 +1,5 @@
-schema: 1
 name: libzopfli-deflate_compress
 version: 0.1.0
 dependencies:
-  zopfli--google/libzopfli: {}
+  - zopfli--google/libzopfli
+schema: 1

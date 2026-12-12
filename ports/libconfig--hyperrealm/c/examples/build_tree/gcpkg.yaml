@@ -1,1 +1,5 @@
-project: libconfig-c-build
+name: libconfig-c-build_tree
+version: 0.1.0
+dependencies:
+  - libconfig--hyperrealm/c
+project: "libconfig-c-build"

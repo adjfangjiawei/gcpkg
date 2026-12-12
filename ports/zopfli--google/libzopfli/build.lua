@@ -2,17 +2,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
-    name = "zopfli--google/libzopfli",
-    version = "1.0.3",
-    license = "Apache-2.0",
-    homepage = "https://github.com/google/zopfli",
-    description = "Atomic pure-C Zopfli DEFLATE/gzip/zlib compression library",
-    source = {
-        url = "https://codeload.github.com/google/zopfli/tar.gz/refs/tags/zopfli-1.0.3",
-        sha256 = "e955a7739f71af37ef3349c4fa141c648e8775bceb2195be07e86f8e638814bd",
-        strip = 1,
-    },
-    dependencies = {},
     pre_build = function(ctx)
         local cm = [[
 cmake_minimum_required(VERSION 3.10)

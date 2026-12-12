@@ -1,10 +1,44 @@
 schema: 1
 port: googletest--google/gmock
+version: "1.18.0"
+version_range: "1.0.0..6.99.99"
+license: "BSD-3-Clause"
+homepage: "https://google.github.io/googletest/"
+description: "Atomic GoogleMock mocking framework library (depends on gtest)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/google/googletest/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/google/googletest/tar.gz/refs/tags/v1.18.0"
+  strip: 1
+dependencies: ["googletest--google/gtest", "suites/cmake"]
+
 options:
-  build_gmock: { type: bool, default: true, define: BUILD_GMOCK, description: "Build GMock library" }
-  install_gtest: { type: bool, default: true, define: INSTALL_GTEST, description: "Install GMock" }
-  gmock_build_tests: { type: bool, default: false, define: gmock_build_tests, description: "Build gmock self-tests" }
+  build_gmock:
+    type: "bool"
+    default: true
+    define: "BUILD_GMOCK"
+    description: "Build GMock library"
+  install_gtest:
+    type: "bool"
+    default: true
+    define: "INSTALL_GTEST"
+    description: "Install GMock"
+  gmock_build_tests:
+    type: "bool"
+    default: false
+    define: "gmock_build_tests"
+    description: "Build gmock self-tests"
+
 features:
-  static: { default: true, description: Build static libgmock.a, args: ["-DBUILD_SHARED_LIBS=OFF"], conflicts: ["shared"] }
-  shared: { default: false, description: Build shared libgmock.so, args: ["-DBUILD_SHARED_LIBS=ON"], conflicts: ["static"] }
+  static:
+    default: true
+    description: "Build static libgmock.a"
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: "Build shared libgmock.so"
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

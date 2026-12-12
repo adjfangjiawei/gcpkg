@@ -1,1 +1,5 @@
-project: libargon2-context
+name: argon2-lib-03-low-level-context
+version: 0.1.0
+dependencies:
+  - argon2--p-h-c/lib
+project: "libargon2-context"

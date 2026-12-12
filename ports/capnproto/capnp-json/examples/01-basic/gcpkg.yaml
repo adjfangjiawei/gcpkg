@@ -1,0 +1,4 @@
+name: capnproto-capnp-json-01-basic
+version: 0.1.0
+dependencies:
+  - capnproto/capnp-json

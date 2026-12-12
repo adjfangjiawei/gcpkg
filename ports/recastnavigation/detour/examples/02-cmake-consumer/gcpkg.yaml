@@ -1,3 +1,5 @@
-project: detour-cmake
+name: recastnavigation-detour-02-cmake-consumer
+version: 0.1.0
 dependencies:
-  - detour
+  - recastnavigation/detour
+project: "detour-cmake"

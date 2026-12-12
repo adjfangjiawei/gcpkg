@@ -1,3 +1,5 @@
-project: catch2-core-cmake
+name: catch2-core-02-cmake-consumer
+version: 0.1.0
 dependencies:
-  - catch2-core
+  - catch2--catchorg/core
+project: "catch2-core-cmake"

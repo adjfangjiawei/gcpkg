@@ -1,27 +1,39 @@
 schema: 1
 port: vulkan--khronosgroup/headers
-
+version: "1.4.363.0"
+version_range: "1.0.0..6.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/KhronosGroup/Vulkan-Headers"
+description: "Khronos Vulkan API headers and registry"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/KhronosGroup/Vulkan-Headers/tar.gz/refs/tags/vulkan-sdk-{version}"
-# Khronos Vulkan-Headers: header/registry-only CMake install, feeds the loader.
+source:
+  url: "https://codeload.github.com/KhronosGroup/Vulkan-Headers/tar.gz/refs/tags/vulkan-sdk-1.4.363.0"
+  sha256: "4a078be12bef21cfebc09d878b77a63cff9d68f899254a0b00d0e37ef73e7f7e"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "Build upstream CMake test suite"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

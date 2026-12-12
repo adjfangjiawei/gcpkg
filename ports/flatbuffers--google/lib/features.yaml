@@ -1,36 +1,48 @@
 schema: 1
 port: flatbuffers--google/lib
+version: "26.12.11"
+version_range: "26.0.0..31.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/google/flatbuffers"
+description: "Atomic FlatBuffers C++ runtime, JSON parser, and reflection library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/google/flatbuffers/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/google/flatbuffers/tar.gz/refs/tags/v26.12.11"
+  strip: 1
+dependencies: ["suites/cmake"]
 
 options:
   flatbuffers_build_flatlib:
-    type: bool
+    type: "bool"
     default: true
-    define: FLATBUFFERS_BUILD_FLATLIB
+    define: "FLATBUFFERS_BUILD_FLATLIB"
     description: "Build static libflatbuffers.a"
   flatbuffers_build_sharedlib:
-    type: bool
+    type: "bool"
     default: false
-    define: FLATBUFFERS_BUILD_SHAREDLIB
+    define: "FLATBUFFERS_BUILD_SHAREDLIB"
     description: "Build shared libflatbuffers.so"
   flatbuffers_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: FLATBUFFERS_BUILD_TESTS
+    define: "FLATBUFFERS_BUILD_TESTS"
     description: "Build FlatBuffers test suite"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DFLATBUFFERS_BUILD_TESTS=OFF"]
   static:
     default: true
-    description: Build static libflatbuffers.a
+    description: "Build static libflatbuffers.a"
     args: ["-DFLATBUFFERS_BUILD_FLATLIB=ON", "-DFLATBUFFERS_BUILD_SHAREDLIB=OFF", "-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libflatbuffers.so
+    description: "Build shared libflatbuffers.so"
     args: ["-DFLATBUFFERS_BUILD_FLATLIB=OFF", "-DFLATBUFFERS_BUILD_SHAREDLIB=ON", "-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

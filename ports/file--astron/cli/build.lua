@@ -3,17 +3,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return {
-    name = "file--astron/cli",
-    version = "5.46",
-    license = "BSD-2-Clause",
-    homepage = "https://www.darwinsys.com/file/",
-    description = "Atomic file(1) command-line utility linked against libmagic",
-    source = {
-        url = "https://astron.com/pub/file/file-5.46.tar.gz",
-        sha256 = "c9cc77c7c560c543135edc555af609d5619dbef011997e988ce40a3d75d86088",
-        strip = 1,
-    },
-    dependencies = { "file--astron/libmagic" },
     build = function(ctx)
         local libmagic = assert(ctx.dep("libmagic"), "gcpkg: file-cli requires libmagic")
         local inc = util.join(libmagic.prefix, "include")

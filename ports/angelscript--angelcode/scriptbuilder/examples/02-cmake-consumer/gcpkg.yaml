@@ -1,3 +1,5 @@
-project: as-builder-cmake
+name: angelscript-scriptbuilder-02-cmake-consumer
+version: 0.1.0
 dependencies:
-  - angelscript-scriptbuilder
+  - angelscript--angelcode/scriptbuilder
+project: "as-builder-cmake"

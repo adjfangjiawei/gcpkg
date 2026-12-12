@@ -1,1 +1,5 @@
-project: clipper2-core-intersect
+name: clipper2-core-01-polygon-intersection
+version: 0.1.0
+dependencies:
+  - clipper2--angusjohnson/core
+project: "clipper2-core-intersect"

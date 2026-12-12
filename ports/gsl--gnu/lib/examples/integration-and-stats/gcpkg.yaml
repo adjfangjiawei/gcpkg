@@ -1,1 +1,5 @@
-project: libgsl-stats
+name: gsl-lib-integration-and-stats
+version: 0.1.0
+dependencies:
+  - gsl--gnu/lib
+project: "libgsl-stats"

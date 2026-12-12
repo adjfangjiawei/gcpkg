@@ -1,1 +1,5 @@
-project: draco-tools-cli
+name: draco-tools-cli-roundtrip
+version: 0.1.0
+dependencies:
+  - draco--google/tools
+project: "draco-tools-cli"

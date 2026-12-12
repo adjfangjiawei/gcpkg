@@ -1,8 +1,20 @@
 schema: 1
 port: imgui--ocornut
+version: "1.91.8"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://github.com/ocornut/imgui"
+description: "Umbrella bundle for Dear ImGui core + optional platform/renderer backends"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+dependencies: []
 
-options: {}
 features:
+  core:
+    default: true
+    description: "Include imgui--ocornut/core"
+    requires: ["imgui--ocornut/core"]
   opengl3:
     default: false
     description: "Include OpenGL 3 backend"

@@ -1,116 +1,128 @@
 schema: 1
 port: sdl2--libsdl-org
+version: "2.32.2"
+version_range: "2.0.0..7.99.99"
+license: "Zlib"
+homepage: "https://www.libsdl.org"
+description: "Simple DirectMedia Layer 2 cross-platform multimedia library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://github.com/libsdl-org/SDL/releases/download/release-{version}/SDL2-{version}.tar.gz"
+source:
+  strip: 1
+  url: "https://github.com/libsdl-org/SDL/releases/download/release-2.32.2/SDL2-2.32.2.tar.gz"
+dependencies: ["suites/cmake"]
 
 options:
   sdl_audio:
-    type: bool
+    type: "bool"
     default: true
-    define: SDL_AUDIO
+    define: "SDL_AUDIO"
     description: "Enable SDL2 audio subsystem"
   sdl_video:
-    type: bool
+    type: "bool"
     default: true
-    define: SDL_VIDEO
+    define: "SDL_VIDEO"
     description: "Enable SDL2 video subsystem"
   sdl_render:
-    type: bool
+    type: "bool"
     default: true
-    define: SDL_RENDER
+    define: "SDL_RENDER"
     description: "Enable SDL2 2D renderer subsystem"
   sdl_joystick:
-    type: bool
+    type: "bool"
     default: true
-    define: SDL_JOYSTICK
+    define: "SDL_JOYSTICK"
     description: "Enable SDL2 joystick subsystem"
   sdl_haptic:
-    type: bool
+    type: "bool"
     default: true
-    define: SDL_HAPTIC
+    define: "SDL_HAPTIC"
     description: "Enable SDL2 haptic subsystem"
   sdl_hidapi:
-    type: bool
+    type: "bool"
     default: true
-    define: SDL_HIDAPI
+    define: "SDL_HIDAPI"
     description: "Enable SDL2 HIDAPI controller drivers"
   sdl_x11:
-    type: bool
+    type: "bool"
     default: true
-    define: SDL_X11
+    define: "SDL_X11"
     description: "Enable X11 video driver"
   sdl_wayland:
-    type: bool
+    type: "bool"
     default: true
-    define: SDL_WAYLAND
+    define: "SDL_WAYLAND"
     description: "Enable Wayland video driver"
   sdl_vulkan:
-    type: bool
+    type: "bool"
     default: true
-    define: SDL_VULKAN
+    define: "SDL_VULKAN"
     description: "Enable Vulkan support"
   sdl_opengl:
-    type: bool
+    type: "bool"
     default: true
-    define: SDL_OPENGL
+    define: "SDL_OPENGL"
     description: "Enable OpenGL support"
   sdl_opengles:
-    type: bool
+    type: "bool"
     default: true
-    define: SDL_OPENGLES
+    define: "SDL_OPENGLES"
     description: "Enable OpenGL ES support"
   sdl_alsa:
-    type: bool
+    type: "bool"
     default: false
-    define: SDL_ALSA
+    define: "SDL_ALSA"
     description: "Enable ALSA audio driver"
   sdl_pulseaudio:
-    type: bool
+    type: "bool"
     default: false
-    define: SDL_PULSEAUDIO
+    define: "SDL_PULSEAUDIO"
     description: "Enable PulseAudio audio driver"
   sdl_pipewire:
-    type: bool
+    type: "bool"
     default: false
-    define: SDL_PIPEWIRE
+    define: "SDL_PIPEWIRE"
     description: "Enable PipeWire audio driver"
   sdl_test:
-    type: bool
+    type: "bool"
     default: false
-    define: SDL_TEST
+    define: "SDL_TEST"
     description: "Build SDL2_test helper library"
   sdl_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: SDL_TESTS
+    define: "SDL_TESTS"
     description: "Build SDL2 test suite"
   sdl_ccache:
-    type: bool
+    type: "bool"
     default: false
-    define: SDL_CCACHE
+    define: "SDL_CCACHE"
     description: "Use ccache compiler launcher (disabled by default for store isolation)"
   sdl_shared:
-    type: bool
+    type: "bool"
     default: false
-    define: SDL_SHARED
+    define: "SDL_SHARED"
     description: "Build shared libSDL2.so"
   sdl_static:
-    type: bool
+    type: "bool"
     default: true
-    define: SDL_STATIC
+    define: "SDL_STATIC"
     description: "Build static libSDL2.a"
 
 features:
   no-tests:
     default: false
-    description: Skip SDL2 tests
+    description: "Skip SDL2 tests"
     args: ["-DSDL_TESTS=OFF"]
   static:
     default: true
-    description: Build static libSDL2.a
+    description: "Build static libSDL2.a"
     args: ["-DSDL_STATIC=ON", "-DSDL_SHARED=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libSDL2.so
+    description: "Build shared libSDL2.so"
     args: ["-DSDL_SHARED=ON", "-DSDL_STATIC=OFF"]
     conflicts: ["static"]

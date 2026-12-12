@@ -3,17 +3,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return {
-    name = "inih--benhoyt/cpp",
-    version = "r58",
-    license = "BSD-3-Clause",
-    homepage = "https://github.com/benhoyt/inih",
-    description = "Atomic C++ INIReader wrapper library (libINIReader + INIReader.h, depends on libinih)",
-    source = {
-        url = "https://codeload.github.com/benhoyt/inih/tar.gz/refs/tags/r58",
-        sha256 = "e79216260d5dffe809bda840be48ab0eec7737b2bb9f02d2275c1b46344ea7b7",
-        strip = 1,
-    },
-    dependencies = { "inih--benhoyt/lib" },
     build = function(ctx)
         local libinih = assert(ctx.dep("inih--benhoyt/lib"), "gcpkg: inih-cpp requires libinih")
         local inc = util.join(libinih.prefix, "include")

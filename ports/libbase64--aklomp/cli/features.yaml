@@ -1,6 +1,16 @@
 schema: 1
 port: libbase64--aklomp/cli
-
+version: "0.6.0"
+version_range: "0.0.0..5.99.99"
+license: "BSD-2-Clause"
+homepage: "https://github.com/aklomp/base64"
+description: "SIMD-accelerated base64 CLI tool linking atomic libbase64"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/aklomp/base64/tar.gz/refs/tags/v{version}"
-options: {}
+source:
+  url: "https://codeload.github.com/aklomp/base64/tar.gz/refs/tags/v0.6.0"
+  strip: 1
+dependencies: ["libbase64--aklomp"]
+
 features: {}

@@ -3,17 +3,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return {
-    name = "libcap--kernel/cli",
-    version = "2.76",
-    license = "BSD-3-Clause",
-    homepage = "https://sites.google.com/site/fullycapable",
-    description = "Linux capabilities CLI utilities (capsh, getcap, getpcaps, setcap) linking libcap",
-    source = {
-        url = "https://mirrors.edge.kernel.org/pub/linux/libs/security/linux-privs/libcap2/libcap-2.76.tar.xz",
-        sha256 = "629da4ab29900d0f7fcc36227073743119925fd711c99a1689bbf5c9b40c8e6f",
-        strip = 1,
-    },
-    dependencies = { "libcap--kernel" },
     build = function(ctx)
         local dep = assert(ctx.dep("libcap"), "gcpkg: libcap-cli requires libcap")
         local cc = ctx.env.CC or "cc"

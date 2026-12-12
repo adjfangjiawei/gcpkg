@@ -1,5 +1,5 @@
-schema: 1
 name: capnproto-kj-async-basic
 version: 0.1.0
 dependencies:
-  capnproto/kj-async: {}
+  - capnproto/kj-async
+schema: 1

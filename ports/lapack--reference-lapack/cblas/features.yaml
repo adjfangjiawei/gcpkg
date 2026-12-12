@@ -1,9 +1,17 @@
 schema: 1
 port: lapack--reference-lapack/cblas
+version: "3.12.1"
+version_range: "3.0.0..8.99.99"
+license: "BSD-3-Clause"
+homepage: "https://netlib.org/blas/"
+description: "CBLAS C interface to BLAS (from Reference-LAPACK)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+dependencies: ["lapack--reference-lapack"]
 
-options: {}
 features:
   default:
     default: true
-    description: CBLAS C interface component
+    description: "CBLAS C interface component"
     args: []

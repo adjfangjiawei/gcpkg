@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(imgui_sdl2_basic LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(imgui-sdl2 CONFIG REQUIRED)
+add_executable(imgui_sdl2_basic main.cpp)
+target_link_libraries(imgui_sdl2_basic PRIVATE imgui-sdl2::imgui-sdl2)

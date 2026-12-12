@@ -1,54 +1,65 @@
 schema: 1
 port: libnvme--linux-nvme
-
+version: "1.16.2"
+version_range: "1.0.0..6.99.99"
+license: "LGPL-2.1"
+homepage: "https://github.com/linux-nvme/libnvme"
+description: "NVMe ioctl/drive-info library (kernel nvme interface)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/linux-nvme/libnvme/tar.gz/refs/tags/v{version}"
-# NVMe ioctl library; depends on the existing liburing port (io_uring path).
-# Feature switches for this port.
+source:
+  sha256: "1d850d5a871559abf641d6e6b63bb86047e4cb26f3ad144597c2c64b3cff7231"
+  strip: 1
+  url: "https://codeload.github.com/linux-nvme/libnvme/tar.gz/refs/tags/v1.16.2"
+dependencies: ["liburing--axboe", "suites/meson"]
+
 options:
   default_library:
-    type: enum
+    type: "enum"
     default: "static"
     values: ["static", "shared", "both"]
     meson: "default_library"
     description: "Build static, shared, or both libraries (-Ddefault_library)"
   docs:
-    type: enum
+    type: "enum"
     default: "false"
     values: ["false", "man", "html", "rst", "all"]
     meson: "docs"
     description: "Build libnvme documentation"
   json_c:
-    type: enum
+    type: "enum"
     default: "auto"
     values: ["enabled", "disabled", "auto"]
     meson: "json-c"
     description: "Enable JSON configuration support via json-c"
   keyutils:
-    type: enum
+    type: "enum"
     default: "auto"
     values: ["enabled", "disabled", "auto"]
     meson: "keyutils"
     description: "Enable Linux keyring support via keyutils"
   libdbus:
-    type: enum
+    type: "enum"
     default: "auto"
     values: ["enabled", "disabled", "auto"]
     meson: "libdbus"
     description: "Enable D-Bus discovery support"
   openssl:
-    type: enum
+    type: "enum"
     default: "auto"
     values: ["enabled", "disabled", "auto"]
     meson: "openssl"
     description: "Enable TLS/PSK support via OpenSSL"
   python:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "python"
     description: "Build Python bindings"
   tests:
-    type: bool
+    type: "bool"
     default: false
     meson: "tests"
     description: "Build unit tests"
@@ -56,14 +67,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-Ddefault_library=static"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-Ddefault_library=shared"]
     conflicts: ["static"]

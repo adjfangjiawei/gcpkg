@@ -1,10 +1,21 @@
 schema: 1
 port: imgui--ocornut/sdl2
-
+version: "1.93.1"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://github.com/ocornut/imgui"
+description: "Dear ImGui SDL2 platform backend (atomic component)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/ocornut/imgui/tar.gz/refs/tags/v{version}"
-options: {}
+source:
+  strip: 1
+  url: "https://codeload.github.com/ocornut/imgui/tar.gz/refs/tags/v1.93.1"
+dependencies: ["imgui--ocornut/core", "sdl2--libsdl-org"]
+
 features:
   default:
     default: true
-    description: Install imgui-sdl2 atomic component header
+    description: "Install imgui-sdl2 atomic component header"
     args: []

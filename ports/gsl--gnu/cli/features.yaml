@@ -1,8 +1,20 @@
 schema: 1
 port: gsl--gnu/cli
+version: "2.8"
+version_range: "2.0.0..7.99.99"
+license: "GPL-3.0-or-later"
+homepage: "https://www.gnu.org/software/gsl/"
+description: "Atomic GSL CLI utilities (gsl-histogram, gsl-randist) linked against libgsl"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://ftp.gnu.org/gnu/gsl/gsl-{version}.tar.gz"
+source:
+  url: "https://ftp.gnu.org/gnu/gsl/gsl-2.8.tar.gz"
+  sha256: "6a99eeed15632c6354895b1dd542ed5a855c0f15d9ad1326c6fe2b2c9e423190"
+  strip: 1
+dependencies: ["gsl--gnu/lib"]
 
 features:
   default:
     default: true
-    description: Build gsl-histogram and gsl-randist CLI tools linked against libgsl
+    description: "Build gsl-histogram and gsl-randist CLI tools linked against libgsl"

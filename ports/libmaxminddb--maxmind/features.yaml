@@ -1,33 +1,43 @@
 schema: 1
 port: libmaxminddb--maxmind
-
+version: "1.14.1"
+version_range: "1.0.0..6.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/maxmind/libmaxminddb"
+description: "MaxMind DB (GeoIP) reader"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/maxmind/libmaxminddb/tar.gz/refs/tags/{version}"
-# MaxMind DB / GeoIP reader.
-# Feature switches for this port.
+source:
+  url: "https://codeload.github.com/maxmind/libmaxminddb/tar.gz/refs/tags/1.14.1"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 options:
   build_binaries:
-    type: bool
+    type: "bool"
     default: false
-    define: MAXMINDDB_BUILD_BINARIES
+    define: "MAXMINDDB_BUILD_BINARIES"
     description: "Build mmdblookup CLI tool (split into mmdblookup port)"
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

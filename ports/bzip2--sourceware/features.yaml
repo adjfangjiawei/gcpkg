@@ -1,22 +1,35 @@
 schema: 1
 port: bzip2--sourceware
+version: "1.0.8"
+version_range: "1.0.0..6.99.99"
+license: "bzip2-1.0.6"
+homepage: "https://sourceware.org/bzip2/"
+description: "bzip2 / libbz2 lossless compression library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://sourceware.org/pub/bzip2/bzip2-{version}.tar.gz"
+source:
+  strip: 1
+  url: "https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz"
+  sha256: "ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269"
+dependencies: []
 
 options:
   tests:
-    type: bool
+    type: "bool"
     default: true
-    description: Run bundled bzip2 compression self-test suite during build
+    description: "Run bundled bzip2 compression self-test suite during build"
 
 features:
   no-tests:
     default: false
-    description: Skip building and running the bundled test suite
+    description: "Skip building and running the bundled test suite"
   static:
     default: true
-    description: Build libbz2.a
+    description: "Build libbz2.a"
     conflicts: ["shared"]
   shared:
     default: false
-    description: Also build and install libbz2.so via Makefile-libbz2_so
+    description: "Also build and install libbz2.so via Makefile-libbz2_so"
     conflicts: ["static"]

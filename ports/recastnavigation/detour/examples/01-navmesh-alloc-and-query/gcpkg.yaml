@@ -1,1 +1,5 @@
-project: detour-navmesh
+name: recastnavigation-detour-01-navmesh-alloc-and-query
+version: 0.1.0
+dependencies:
+  - recastnavigation/detour
+project: "detour-navmesh"

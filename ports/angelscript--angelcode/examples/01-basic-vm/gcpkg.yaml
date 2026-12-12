@@ -1,1 +1,5 @@
-project: angelscript-basic-vm
+name: angelscript-01-basic-vm
+version: 0.1.0
+dependencies:
+  - angelscript--angelcode
+project: "angelscript-basic-vm"

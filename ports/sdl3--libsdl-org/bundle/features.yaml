@@ -1,6 +1,29 @@
 schema: 1
 port: sdl3--libsdl-org/bundle
+version: "3.2.0"
+version_range: "3.0.0..8.99.99"
+license: "Zlib"
+homepage: "https://libsdl.org"
+description: "Modular SDL3 umbrella composing sdl3 core + sdl3-image, sdl3-ttf, and sdl3-net"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+dependencies: []
+
 features:
-  image: { default: true, description: Include sdl3-image, requires: ["sdl3--libsdl-org/image"] }
-  ttf: { default: true, description: Include sdl3-ttf, requires: ["sdl3--libsdl-org/ttf"] }
-  net: { default: false, description: Include sdl3-net, requires: ["sdl3--libsdl-org/net"] }
+  sdl3-libsdl-org:
+    default: true
+    description: "Include sdl3--libsdl-org"
+    requires: ["sdl3--libsdl-org"]
+  image:
+    default: true
+    description: "Include sdl3-image"
+    requires: ["sdl3--libsdl-org/image"]
+  ttf:
+    default: true
+    description: "Include sdl3-ttf"
+    requires: ["sdl3--libsdl-org/ttf"]
+  net:
+    default: false
+    description: "Include sdl3-net"
+    requires: ["sdl3--libsdl-org/net"]

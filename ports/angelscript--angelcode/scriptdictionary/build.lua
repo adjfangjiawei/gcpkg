@@ -4,16 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "angelscript--angelcode/scriptdictionary",
-    version = "2.37.0",
-    license = "Zlib",
-    homepage = "https://www.angelcode.com/angelscript/",
-    description = "AngelScript dictionary key-value map add-on library",
-    source = {
-        url = "https://www.angelcode.com/angelscript/sdk/files/angelscript_2.37.0.zip",
-        strip = 1,
-    },
-    dependencies = { "angelscript--angelcode", "angelscript--angelcode/scriptarray" },
     pre_build = function(ctx)
         local as = assert(ctx.dep("angelscript"), "gcpkg: angelscript-scriptdictionary requires angelscript")
         local extraIncs = { as.prefix .. "/include" }

@@ -6,16 +6,6 @@ local util = require("gcpkg.util")
 local atomic = require("gcpkg.atomic")
 
 return recipe.cmake {
-    name = "soci/sqlite3",
-    version = "4.0.3",
-    license = "BSL-1.0",
-    homepage = "https://soci.sourceforge.net",
-    description = "SOCI SQLite3 database backend (libsoci_sqlite3)",
-    source = {
-        url = "https://codeload.github.com/SOCI/soci/tar.gz/refs/tags/v4.0.3",
-        strip = 1,
-    },
-    dependencies = { "soci/core", "sqlite3--sqlite" },
     pre_build = function(ctx)
         local vinfo = atomic.detect_version(ctx.src, ctx.version)
         atomic.check_version_range("soci-sqlite3", vinfo.version, "4.0.0", "5.0.0")

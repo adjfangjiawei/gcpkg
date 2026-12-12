@@ -1,4 +1,8 @@
-project: argon2-no-cli
+name: argon2-02-no-cli-library-only
+version: 0.1.0
+dependencies:
+  - argon2--p-h-c
+project: "argon2-no-cli"
 features:
   argon2:
-    enable: [no-cli]
+    enable: ["no-cli"]

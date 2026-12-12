@@ -1,1 +1,5 @@
-project: gtest-umbrella
+name: googletest-gtest-umbrella-default-main
+version: 0.1.0
+dependencies:
+  - googletest--google/gtest
+project: "gtest-umbrella"

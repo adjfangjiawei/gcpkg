@@ -1,5 +1,5 @@
-schema: 1
 name: libzopflipng-png_options
 version: 0.1.0
 dependencies:
-  zopfli--google/libzopflipng: {}
+  - zopfli--google/libzopflipng
+schema: 1

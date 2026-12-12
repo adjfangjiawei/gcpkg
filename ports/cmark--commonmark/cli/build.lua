@@ -4,16 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "cmark--commonmark/cli",
-    version = "0.31.1",
-    license = "BSD-2-Clause",
-    homepage = "https://github.com/commonmark/cmark",
-    description = "Atomic CommonMark cmark command-line converter (links libcmark)",
-    source = {
-        url = "https://codeload.github.com/commonmark/cmark/tar.gz/refs/tags/0.31.1",
-        strip = 1,
-    },
-    dependencies = { "cmark--commonmark/lib" },
     pre_build = function(ctx)
         local lib = assert(ctx.dep("cmark--commonmark/lib"), "missing libcmark")
         local cmake = string.format([[

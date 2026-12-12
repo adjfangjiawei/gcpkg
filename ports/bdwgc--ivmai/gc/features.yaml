@@ -1,15 +1,25 @@
 schema: 1
 port: bdwgc--ivmai/gc
+version: "8.2.12"
+version_range: "8.0.0..13.99.99"
+license: "MIT"
+homepage: "https://github.com/ivmai/bdwgc"
+description: "Boehm-Demers-Weiser conservative garbage collector (libgc)"
+abi_surface: c
+compat_ring: 0
+source:
+  url: "https://codeload.github.com/ivmai/bdwgc/tar.gz/refs/tags/v8.2.12"
+  strip: 1
+dependencies: ["suites/cmake"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

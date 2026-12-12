@@ -3,17 +3,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return {
-    name = "lcms2--mm2/tools",
-    version = "2.16",
-    license = "MIT",
-    homepage = "https://www.littlecms.com",
-    description = "Little CMS CLI utilities (linkicc, psicc, transicc) linked against liblcms2",
-    source = {
-        url = "https://github.com/mm2/Little-CMS/releases/download/lcms2.16/lcms2-2.16.tar.gz",
-        sha256 = "d873d34ad8b9b4cea010631f1a6228d2087475e4dc5e763eb81acc23d9d45a51",
-        strip = 1,
-    },
-    dependencies = { "lcms2--mm2/lib" },
     build = function(ctx)
         local dep = assert(ctx.dep("lcms2--mm2/lib"), "gcpkg: lcms2-tools requires liblcms2")
         local cc = ctx.env.CC or "cc"

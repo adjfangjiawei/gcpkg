@@ -1,1 +1,5 @@
-project: civetweb-cpp-handler
+name: civetweb-cpp-01-civet-server-handler
+version: 0.1.0
+dependencies:
+  - civetweb/cpp
+project: "civetweb-cpp-handler"

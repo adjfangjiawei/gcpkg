@@ -1,1 +1,5 @@
-project: libsensors-init
+name: lm-sensors-lib-version_and_init
+version: 0.1.0
+dependencies:
+  - lm-sensors--kernel/lib
+project: "libsensors-init"

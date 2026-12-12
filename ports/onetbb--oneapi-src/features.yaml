@@ -1,5 +1,25 @@
 schema: 1
 port: onetbb--oneapi-src
+version: "2022.0.0"
+version_range: "2022.0.0..2027.99.99"
+license: "Apache-2.0"
+homepage: "https://oneapi-src.github.io/oneTBB/"
+description: "Modular oneTBB umbrella composing atomic tbb-core and tbb-malloc"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/oneapi-src/oneTBB/tar.gz/refs/tags/v{version}"
+dependencies: []
+
 features:
-  full: { default: true, description: "Include all atomic components of onetbb-suite" }
+  core:
+    default: true
+    description: "Include onetbb--oneapi-src/core"
+    requires: ["onetbb--oneapi-src/core"]
+  malloc:
+    default: true
+    description: "Include onetbb--oneapi-src/malloc"
+    requires: ["onetbb--oneapi-src/malloc"]
+  full:
+    default: true
+    description: "Include all atomic components of onetbb-suite"

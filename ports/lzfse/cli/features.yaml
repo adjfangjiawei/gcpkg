@@ -1,5 +1,17 @@
 schema: 1
 port: lzfse/cli
+version: "1.0"
+version_range: "1.0.0..6.99.99"
+license: "BSD-3-Clause"
+homepage: "https://github.com/lzfse/lzfse"
+description: "Apple LZFSE compression CLI utility linking atomic liblzfse"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/lzfse/lzfse/tar.gz/refs/tags/lzfse-{version}"
-options: {}
+source:
+  strip: 1
+  sha256: "cf85f373f09e9177c0b21dbfbb427efaedc02d035d2aade65eb58a3cbf9ad267"
+  url: "https://codeload.github.com/lzfse/lzfse/tar.gz/refs/tags/lzfse-1.0"
+dependencies: ["lzfse/lib"]
+
 features: {}

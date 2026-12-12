@@ -1,1 +1,5 @@
-project: clipper2-umbrella
+name: clipper2-01-umbrella-inflate-paths
+version: 0.1.0
+dependencies:
+  - clipper2--angusjohnson
+project: "clipper2-umbrella"

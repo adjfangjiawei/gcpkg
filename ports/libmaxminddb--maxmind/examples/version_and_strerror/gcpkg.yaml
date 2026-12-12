@@ -1,1 +1,5 @@
-project: libmaxminddb-ver
+name: libmaxminddb-version_and_strerror
+version: 0.1.0
+dependencies:
+  - libmaxminddb--maxmind
+project: "libmaxminddb-ver"

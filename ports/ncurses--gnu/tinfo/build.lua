@@ -3,11 +3,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 return recipe.autotools {
-    name = "ncurses--gnu/tinfo", version = "6.5", license = "MIT",
-    homepage = "https://invisible-island.net/ncurses/",
-    description = "ncurses atomic terminfo capability database library (libtinfo)",
-    source = { url = "https://ftp.gnu.org/gnu/ncurses/ncurses-6.5.tar.gz", strip = 1 },
-    dependencies = {  },
     autotools = { args = {} },
     post_install = function(ctx)
         local libdir = util.join(ctx.prefix, "lib")

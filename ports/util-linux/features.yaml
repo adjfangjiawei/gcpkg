@@ -1,5 +1,37 @@
 schema: 1
 port: util-linux
+version: "2.40.2"
+version_range: "2.0.0..7.99.99"
+license: "BSD-3-Clause"
+homepage: "https://github.com/util-linux/util-linux"
+description: "Modular util-linux umbrella composing atomic libuuid, libblkid, libmount, libsmartcols, and libfdisk"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://mirrors.edge.kernel.org/pub/linux/utils/util-linux/v{version}/util-linux-{version}.tar.xz"
+dependencies: []
+
 features:
-  full: { default: true, description: "Include all atomic components of util-linux-suite" }
+  libuuid:
+    default: true
+    description: "Include util-linux/libuuid"
+    requires: ["util-linux/libuuid"]
+  libblkid:
+    default: true
+    description: "Include util-linux/libblkid"
+    requires: ["util-linux/libblkid"]
+  libmount:
+    default: true
+    description: "Include util-linux/libmount"
+    requires: ["util-linux/libmount"]
+  libsmartcols:
+    default: true
+    description: "Include util-linux/libsmartcols"
+    requires: ["util-linux/libsmartcols"]
+  libfdisk:
+    default: true
+    description: "Include util-linux/libfdisk"
+    requires: ["util-linux/libfdisk"]
+  full:
+    default: true
+    description: "Include all atomic components of util-linux-suite"

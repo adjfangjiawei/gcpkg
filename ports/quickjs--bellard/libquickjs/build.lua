@@ -4,16 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.make {
-    name = "quickjs--bellard/libquickjs",
-    version = "2025-04-26",
-    license = "MIT",
-    homepage = "https://bellard.org/quickjs/",
-    description = "Atomic QuickJS ES2023 JavaScript engine C library (libquickjs.a + headers)",
-    source = {
-        url = "https://bellard.org/quickjs/quickjs-2025-04-26.tar.xz",
-        strip = 1,
-    },
-    dependencies = {},
     pre_build = function(ctx)
         local mf = util.join(ctx.src, "Makefile")
         local txt = fs.read(mf)

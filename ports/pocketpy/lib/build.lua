@@ -4,16 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "pocketpy/lib",
-    version = "2.2.0",
-    license = "MIT",
-    homepage = "https://pocketpy.dev",
-    description = "Atomic C11 embeddable Python 3.x interpreter library (libpocketpy only, no CLI)",
-    source = {
-        url = "https://codeload.github.com/pocketpy/pocketpy/tar.gz/refs/tags/v2.2.0",
-        strip = 1,
-    },
-    dependencies = {},
     cmake = { defines = {} },
     pre_build = function(ctx)
         -- Upstream CMakeLists.txt defines no install() rules; append clean install targets.

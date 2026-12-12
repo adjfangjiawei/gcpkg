@@ -1,15 +1,27 @@
 schema: 1
 port: civetweb/cpp
+version: "v1.16"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://github.com/civetweb/civetweb"
+description: "Atomic CivetWeb C++ wrapper library (CivetServer.h, links civetweb-c)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/civetweb/civetweb/tar.gz/refs/tags/{version}"
-options: {}
+source:
+  strip: 1
+  url: "https://codeload.github.com/civetweb/civetweb/tar.gz/refs/tags/v1.16"
+dependencies: ["civetweb/c", "suites/cmake"]
+
 features:
   static:
     default: true
-    description: Build static libcivetweb-cpp.a
+    description: "Build static libcivetweb-cpp.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libcivetweb-cpp.so
+    description: "Build shared libcivetweb-cpp.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

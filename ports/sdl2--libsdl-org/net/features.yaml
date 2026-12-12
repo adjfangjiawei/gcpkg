@@ -1,21 +1,34 @@
 schema: 1
 port: sdl2--libsdl-org/net
-
+version: "2.2.0"
+version_range: "2.0.0..2.99.99"
+license: "Zlib"
+homepage: "https://github.com/libsdl-org/SDL_net"
+description: "Portable TCP/UDP networking library for SDL2"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/libsdl-org/SDL_net/tar.gz/refs/tags/release-{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/libsdl-org/SDL_net/tar.gz/refs/tags/release-2.2.0"
+dependencies: ["sdl2--libsdl-org", "suites/cmake"]
+
 options:
   sdl2net_samples:
-    type: bool
+    type: "bool"
     default: false
-    define: SDL2NET_SAMPLES
-    description: "Build SDL2_net sample programs" 
+    define: "SDL2NET_SAMPLES"
+    description: "Build SDL2_net sample programs"
+
 features:
   static:
     default: true
-    description: Build static libSDL2_net.a
+    description: "Build static libSDL2_net.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libSDL2_net.so
+    description: "Build shared libSDL2_net.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

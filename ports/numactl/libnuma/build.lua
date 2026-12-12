@@ -5,17 +5,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.autotools {
-    name = "numactl/libnuma",
-    version = "2.0.19",
-    description = "NUMA policy C library (libnuma; CLI utilities in numactl port)",
-    license = "LGPL-2.1",
-    homepage = "https://github.com/numactl/numactl",
-    source = {
-        url = "https://github.com/numactl/numactl/releases/download/v2.0.19/numactl-2.0.19.tar.gz",
-        sha256 = "f2672a0381cb59196e9c246bf8bcc43d5568bc457700a697f1a1df762b9af884",
-        strip = 1,
-    },
-    dependencies = {},
     autotools = {
         args = {},
     },

@@ -1,15 +1,27 @@
 schema: 1
 port: angelscript--angelcode/scriptstdstring
+version: "2.37.0"
+version_range: "2.0.0..7.99.99"
+license: "Zlib"
+homepage: "https://www.angelcode.com/angelscript/"
+description: "AngelScript std::string add-on library (string type & utilities)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://www.angelcode.com/angelscript/sdk/files/angelscript_{version}.zip"
-options: {}
+source:
+  url: "https://www.angelcode.com/angelscript/sdk/files/angelscript_2.37.0.zip"
+  strip: 1
+dependencies: ["angelscript--angelcode", "suites/cmake"]
+
 features:
   static:
     default: true
-    description: Build static angelscript_scriptstdstring library
+    description: "Build static angelscript_scriptstdstring library"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared angelscript_scriptstdstring library
+    description: "Build shared angelscript_scriptstdstring library"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

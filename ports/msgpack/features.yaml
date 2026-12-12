@@ -1,6 +1,13 @@
 schema: 1
 port: msgpack
+version: "6.1.0"
+version_range: "6.0.0..11.99.99"
+license: "BSL-1.0"
+homepage: "https://github.com/msgpack/msgpack-c"
+description: "MessagePack serialization umbrella alias (composes atomic msgpack-c)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+dependencies: ["msgpack/c"]
 
-# Umbrella meta-port composing atomic msgpack-c.
-options: {}
 features: {}

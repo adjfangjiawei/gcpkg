@@ -1,3 +1,5 @@
-project: as-math-cmake
+name: angelscript-scriptmath-02-cmake-consumer
+version: 0.1.0
 dependencies:
-  - angelscript-scriptmath
+  - angelscript--angelcode/scriptmath
+project: "as-math-cmake"

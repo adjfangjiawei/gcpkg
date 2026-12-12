@@ -3,17 +3,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return {
-    name = "gsl--gnu/cli",
-    version = "2.8",
-    license = "GPL-3.0-or-later",
-    homepage = "https://www.gnu.org/software/gsl/",
-    description = "Atomic GSL CLI utilities (gsl-histogram, gsl-randist) linked against libgsl",
-    source = {
-        url = "https://ftp.gnu.org/gnu/gsl/gsl-2.8.tar.gz",
-        sha256 = "6a99eeed15632c6354895b1dd542ed5a855c0f15d9ad1326c6fe2b2c9e423190",
-        strip = 1,
-    },
-    dependencies = { "gsl--gnu/lib" },
     build = function(ctx)
         local libgsl = assert(ctx.dep("gsl--gnu/lib"), "gcpkg: gsl-cli requires libgsl")
         local inc = util.join(libgsl.prefix, "include")

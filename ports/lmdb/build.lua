@@ -1,12 +1,3 @@
--- lmdb 0.9.31 -- umbrella meta-port composing atomic liblmdb + lmdb-tools.
+-- Pure umbrella composition for lmdb (all static metadata & members live in features.yaml).
 local recipe = require("gcpkg.recipe")
-
-return recipe.meta {
-    name = "lmdb",
-    version = "0.9.31",
-    license = "OLDAP-2.8",
-    homepage = "https://github.com/LMDB/lmdb",
-    description = "Memory-mapped transactional key/value store (umbrella: liblmdb + lmdb-tools)",
-    dependencies = { "lmdb/lib", "lmdb/tools" },
-    exports = { includes = {}, libdirs = {}, libs = {}, binaries = {} },
-}
+return recipe.meta {}

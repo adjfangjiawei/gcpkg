@@ -1,1 +1,5 @@
-project: flatc-compile-schema
+name: flatbuffers-flatc-compile-schema
+version: 0.1.0
+dependencies:
+  - flatbuffers--google/flatc
+project: "flatc-compile-schema"

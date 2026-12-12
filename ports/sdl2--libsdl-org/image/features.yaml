@@ -1,36 +1,49 @@
 schema: 1
 port: sdl2--libsdl-org/image
-
+version: "2.8.8"
+version_range: "2.0.0..2.99.99"
+license: "Zlib"
+homepage: "https://github.com/libsdl-org/SDL_image"
+description: "Image loading library for SDL2 (PNG, JPEG, WebP, BMP, TGA, GIF)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/libsdl-org/SDL_image/tar.gz/refs/tags/release-{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/libsdl-org/SDL_image/tar.gz/refs/tags/release-2.8.8"
+dependencies: ["sdl2--libsdl-org", "libpng--pnggroup", "libjpeg-turbo", "libwebp--webmproject", "suites/cmake"]
+
 options:
   sdl2image_samples:
-    type: bool
+    type: "bool"
     default: false
-    define: SDL2IMAGE_SAMPLES
+    define: "SDL2IMAGE_SAMPLES"
     description: "Build SDL2_image samples"
   sdl2image_vendored:
-    type: bool
+    type: "bool"
     default: false
-    define: SDL2IMAGE_VENDORED
+    define: "SDL2IMAGE_VENDORED"
     description: "Use vendored codec copies instead of gcpkg ports"
   sdl2image_avif:
-    type: bool
+    type: "bool"
     default: false
-    define: SDL2IMAGE_AVIF
+    define: "SDL2IMAGE_AVIF"
     description: "Enable AVIF image support"
   sdl2image_jxl:
-    type: bool
+    type: "bool"
     default: false
-    define: SDL2IMAGE_JXL
-    description: "Enable JPEG XL image support" 
+    define: "SDL2IMAGE_JXL"
+    description: "Enable JPEG XL image support"
+
 features:
   static:
     default: true
-    description: Build static libSDL2_image.a
+    description: "Build static libSDL2_image.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libSDL2_image.so
+    description: "Build shared libSDL2_image.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

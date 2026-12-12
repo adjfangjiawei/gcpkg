@@ -1,6 +1,18 @@
 schema: 1
 port: lcms2--mm2/tools
-
+version: "2.16"
+version_range: "2.0.0..7.99.99"
+license: "MIT"
+homepage: "https://www.littlecms.com"
+description: "Little CMS CLI utilities (linkicc, psicc, transicc) linked against liblcms2"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://github.com/mm2/Little-CMS/releases/download/lcms{version}/lcms2-{version}.tar.gz"
-options: {}
+source:
+  sha256: "d873d34ad8b9b4cea010631f1a6228d2087475e4dc5e763eb81acc23d9d45a51"
+  strip: 1
+  url: "https://github.com/mm2/Little-CMS/releases/download/lcms2.16/lcms2-2.16.tar.gz"
+dependencies: ["lcms2--mm2/lib"]
+
 features: {}

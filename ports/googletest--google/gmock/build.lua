@@ -3,11 +3,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 return recipe.cmake {
-    name = "googletest--google/gmock", version = "1.15.2", license = "BSD-3-Clause",
-    homepage = "https://google.github.io/googletest/",
-    description = "Atomic GoogleMock mocking framework library (depends on gtest)",
-    source = { url = "https://codeload.github.com/google/googletest/tar.gz/refs/tags/v1.15.2", strip = 1 },
-    dependencies = { "googletest--google/gtest" },
     cmake = { generator = "Ninja", defines = {} },
     post_install = function(ctx)
         for _, l in ipairs({ "libgtest.a", "libgtest_main.a", "libgtest.so", "libgtest_main.so" }) do

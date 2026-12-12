@@ -3,16 +3,6 @@ local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 
 return {
-    name = "imgui--ocornut/core",
-    version = "1.91.8",
-    license = "MIT",
-    homepage = "https://github.com/ocornut/imgui",
-    description = "Core Dear ImGui C++ library without platform or graphics backends",
-    source = {
-        url = "https://codeload.github.com/ocornut/imgui/tar.gz/refs/tags/v1.91.8",
-        strip = 1,
-    },
-    dependencies = {},
     build = function(ctx)
         local incdir = util.join(ctx.prefix, "include", "imgui")
         local libdir = util.join(ctx.prefix, "lib")

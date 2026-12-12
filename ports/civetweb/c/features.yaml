@@ -1,30 +1,52 @@
 schema: 1
 port: civetweb/c
+version: "v1.16"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://github.com/civetweb/civetweb"
+description: "Atomic CivetWeb pure-C embedded HTTP/WebSocket server library (no C++ wrapper)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/civetweb/civetweb/tar.gz/refs/tags/{version}"
+source:
+  url: "https://codeload.github.com/civetweb/civetweb/tar.gz/refs/tags/v1.16"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 options:
   enable_websockets:
-    type: bool
+    type: "bool"
     default: true
-    define: CIVETWEB_ENABLE_WEBSOCKETS
+    define: "CIVETWEB_ENABLE_WEBSOCKETS"
     description: "Enable WebSocket support"
   enable_ipv6:
-    type: bool
+    type: "bool"
     default: true
-    define: CIVETWEB_ENABLE_IPV6
+    define: "CIVETWEB_ENABLE_IPV6"
     description: "Enable IPv6 support"
   enable_ssl:
-    type: bool
+    type: "bool"
     default: false
-    define: CIVETWEB_ENABLE_SSL
+    define: "CIVETWEB_ENABLE_SSL"
     description: "Enable TLS/SSL support"
+
 features:
   static:
     default: true
-    description: Build static libcivetweb.a (C only)
-    args: ["-DBUILD_SHARED_LIBS=OFF", "-DCIVETWEB_ENABLE_CXX=OFF", "-DCIVETWEB_BUILD_TESTING=OFF", "-DCIVETWEB_ENABLE_SERVER_EXECUTABLE=OFF"]
+    description: "Build static libcivetweb.a (C only)"
+    args:
+      - "-DBUILD_SHARED_LIBS=OFF"
+      - "-DCIVETWEB_ENABLE_CXX=OFF"
+      - "-DCIVETWEB_BUILD_TESTING=OFF"
+      - "-DCIVETWEB_ENABLE_SERVER_EXECUTABLE=OFF"
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libcivetweb.so (C only)
-    args: ["-DBUILD_SHARED_LIBS=ON", "-DCIVETWEB_ENABLE_CXX=OFF", "-DCIVETWEB_BUILD_TESTING=OFF", "-DCIVETWEB_ENABLE_SERVER_EXECUTABLE=OFF"]
+    description: "Build shared libcivetweb.so (C only)"
+    args:
+      - "-DBUILD_SHARED_LIBS=ON"
+      - "-DCIVETWEB_ENABLE_CXX=OFF"
+      - "-DCIVETWEB_BUILD_TESTING=OFF"
+      - "-DCIVETWEB_ENABLE_SERVER_EXECUTABLE=OFF"
     conflicts: ["static"]

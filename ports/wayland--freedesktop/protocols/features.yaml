@@ -1,12 +1,23 @@
 schema: 1
 port: wayland--freedesktop/protocols
-
+version: "1.45"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://gitlab.freedesktop.org/wayland/wayland-protocols"
+description: "Wayland protocol XML specifications (data-only port)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://gitlab.freedesktop.org/wayland/wayland-protocols/-/archive/{version}/wayland-protocols-{version}.tar.gz"
-# ONE feature description per library. Enabled features inject
-# build arguments without editing build.lua.
+source:
+  url: "https://gitlab.freedesktop.org/wayland/wayland-protocols/-/archive/1.45/wayland-protocols-1.45.tar.gz"
+  strip: 1
+  sha256: "460dad72a6c84b2a7d80745bee43d96ba117f4e3dfc4d7c45f83f66469ea27df"
+dependencies: ["wayland--freedesktop", "suites/meson"]
+
 options:
   tests:
-    type: bool
+    type: "bool"
     default: false
     meson: "tests"
     description: "Build the tests"
@@ -14,15 +25,15 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-Dtests=false"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-Ddefault_library=static"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-Ddefault_library=shared"]
     conflicts: ["static"]

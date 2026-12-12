@@ -1,15 +1,27 @@
 schema: 1
 port: ftxui--arthursonzogni/screen
+version: "7.0.3"
+version_range: "7.0.0..12.99.99"
+license: "MIT"
+homepage: "https://arthursonzogni.github.io/FTXUI/"
+description: "FTXUI atomic terminal screen buffer and Unicode cell rendering library (zero deps)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/ArthurSonzogni/FTXUI/tar.gz/refs/tags/v{version}"
-options: {}
+source:
+  strip: 1
+  url: "https://codeload.github.com/ArthurSonzogni/FTXUI/tar.gz/refs/tags/v7.0.3"
+dependencies: ["suites/cmake"]
+
 features:
   static:
     default: true
-    description: Build static libftxui-screen.a
+    description: "Build static libftxui-screen.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libftxui-screen.so
+    description: "Build shared libftxui-screen.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

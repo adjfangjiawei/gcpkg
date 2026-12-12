@@ -1,3 +1,5 @@
-project: bullet3common-cmake
+name: bullet-3common-02-cmake-consumer
+version: 0.1.0
 dependencies:
-  - bullet-3common
+  - bullet--bulletphysics/3common
+project: "bullet3common-cmake"

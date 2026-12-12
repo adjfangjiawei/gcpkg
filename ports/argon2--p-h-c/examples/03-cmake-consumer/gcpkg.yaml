@@ -1,3 +1,5 @@
-project: argon2-cmake
+name: argon2-03-cmake-consumer
+version: 0.1.0
 dependencies:
-  - argon2
+  - argon2--p-h-c
+project: "argon2-cmake"

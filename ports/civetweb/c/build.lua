@@ -4,16 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "civetweb/c",
-    version = "v1.16",
-    license = "MIT",
-    homepage = "https://github.com/civetweb/civetweb",
-    description = "Atomic CivetWeb pure-C embedded HTTP/WebSocket server library (no C++ wrapper)",
-    source = {
-        url = "https://codeload.github.com/civetweb/civetweb/tar.gz/refs/tags/v1.16",
-        strip = 1,
-    },
-    dependencies = {},
     cmake = { generator = "Ninja", defines = {} },
     post_install = function(ctx)
         local libdir = util.join(ctx.prefix, "lib")

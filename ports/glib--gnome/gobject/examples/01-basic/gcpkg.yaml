@@ -1,0 +1,4 @@
+name: glib-gobject-01-basic
+version: 0.1.0
+dependencies:
+  - glib--gnome/gobject

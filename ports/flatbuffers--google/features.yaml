@@ -1,17 +1,26 @@
 schema: 1
 port: flatbuffers--google
+version: "24.3.25"
+version_range: "24.0.0..29.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/google/flatbuffers"
+description: "Memory-efficient serialization suite (meta umbrella over libflatbuffers + flatc)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/google/flatbuffers/tar.gz/refs/tags/v{version}"
+dependencies: ["flatbuffers--google/lib"]
 
 features:
   flatc:
     default: true
-    description: Include the flatc schema compiler CLI
+    description: "Include the flatc schema compiler CLI"
     dependencies: ["flatc"]
   static:
     default: true
-    description: Prefer static libflatbuffers linkage
+    description: "Prefer static libflatbuffers linkage"
     conflicts: ["shared"]
   shared:
     default: false
-    description: Prefer shared libflatbuffers linkage
+    description: "Prefer shared libflatbuffers linkage"
     conflicts: ["static"]

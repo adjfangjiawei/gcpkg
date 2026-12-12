@@ -1,8 +1,20 @@
 schema: 1
 port: i2c-tools--kernel/cli
+version: "4.4"
+version_range: "4.0.0..9.99.99"
+license: "GPL-2.0-or-later"
+homepage: "https://i2c.wiki.kernel.org"
+description: "Atomic I2C bus CLI utilities (i2cdetect, i2cdump, i2cget, i2cset, i2ctransfer) linked against libi2c"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://mirrors.edge.kernel.org/pub/software/utils/i2c-tools/i2c-tools-{version}.tar.xz"
+source:
+  sha256: "8b15f0a880ab87280c40cfd7235cfff28134bf14d5646c07518b1ff6642a2473"
+  url: "https://mirrors.edge.kernel.org/pub/software/utils/i2c-tools/i2c-tools-4.4.tar.xz"
+  strip: 1
+dependencies: ["i2c-tools--kernel/lib"]
 
 features:
   default:
     default: true
-    description: Build I2C CLI tools linked against libi2c
+    description: "Build I2C CLI tools linked against libi2c"

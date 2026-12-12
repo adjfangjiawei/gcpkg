@@ -3,17 +3,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return {
-    name = "lmdb/tools",
-    version = "0.9.31",
-    license = "OLDAP-2.8",
-    homepage = "https://github.com/LMDB/lmdb",
-    description = "Atomic LMDB CLI tools (mdb_copy, mdb_dump, mdb_load, mdb_stat) linking liblmdb",
-    source = {
-        url = "https://codeload.github.com/LMDB/lmdb/tar.gz/refs/tags/LMDB_0.9.31",
-        sha256 = "dd70a8c67807b3b8532b3e987b0a4e998962ecc28643e1af5ec77696b081c9b0",
-        strip = 1,
-    },
-    dependencies = { "lmdb/lib" },
     build = function(ctx)
         local dep = assert(ctx.dep("lmdb/lib"), "gcpkg: lmdb-tools requires liblmdb")
         local d = util.join(ctx.src, "libraries", "liblmdb")

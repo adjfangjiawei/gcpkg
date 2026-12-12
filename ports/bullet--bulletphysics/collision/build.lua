@@ -5,16 +5,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "bullet--bulletphysics/collision",
-    version = "3.25",
-    license = "Zlib",
-    homepage = "https://pybullet.org",
-    description = "Bullet3 atomic BulletCollision broadphase/narrowphase collision detection library",
-    source = {
-        url = "https://codeload.github.com/bulletphysics/bullet3/tar.gz/refs/tags/3.25",
-        strip = 1,
-    },
-    dependencies = { "bullet--bulletphysics/linearmath" },
     pre_build = function(ctx)
         local lm = assert(ctx.dep("bullet--bulletphysics/linearmath"), "linearmath dep missing")
         local cm = table.concat({

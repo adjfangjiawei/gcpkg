@@ -1,1 +1,5 @@
-project: gtest-core-param
+name: googletest-gtest-core-value-parameterized
+version: 0.1.0
+dependencies:
+  - googletest--google/gtest/core
+project: "gtest-core-param"

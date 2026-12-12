@@ -3,17 +3,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 
 return recipe.autotools {
-    name = "file--astron/libmagic",
-    version = "5.46",
-    license = "BSD-2-Clause",
-    homepage = "https://www.darwinsys.com/file/",
-    description = "Atomic libmagic file-type identification library and magic.mgc database",
-    source = {
-        url = "https://astron.com/pub/file/file-5.46.tar.gz",
-        sha256 = "c9cc77c7c560c543135edc555af609d5619dbef011997e988ce40a3d75d86088",
-        strip = 1,
-    },
-    dependencies = {},
     autotools = {
         args = {},
     },

@@ -1,5 +1,29 @@
 schema: 1
 port: libnl--thom311
+version: "3.11.0"
+version_range: "3.0.0..8.99.99"
+license: "LGPL-2.1-only"
+homepage: "https://github.com/thom311/libnl"
+description: "Modular libnl umbrella composing atomic libnl-core, libnl-genl, and libnl-route"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 2
 url_template: "https://github.com/thom311/libnl/releases/download/libnl{version_underscore}/libnl-{version}.tar.gz"
+dependencies: []
+
 features:
-  full: { default: true, description: "Include all atomic components of libnl-suite" }
+  core:
+    default: true
+    description: "Include libnl--thom311/core"
+    requires: ["libnl--thom311/core"]
+  genl:
+    default: true
+    description: "Include libnl--thom311/genl"
+    requires: ["libnl--thom311/genl"]
+  route:
+    default: true
+    description: "Include libnl--thom311/route"
+    requires: ["libnl--thom311/route"]
+  full:
+    default: true
+    description: "Include all atomic components of libnl-suite"

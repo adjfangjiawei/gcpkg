@@ -1,61 +1,82 @@
 schema: 1
 port: bullet--bulletphysics
+version: "3.25"
+version_range: "3.0.0..8.99.99"
+license: "Zlib"
+homepage: "https://pybullet.org"
+description: "Bullet 3D Physics SDK umbrella composing atomic bullet-linearmath, bullet-collision, bullet-dynamics (+ optional softbody/inversedynamics/3common)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/bulletphysics/bullet3/tar.gz/refs/tags/{version}"
+dependencies: []
 
 options:
   use_double_precision:
-    type: bool
+    type: "bool"
     default: false
-    define: USE_DOUBLE_PRECISION
+    define: "USE_DOUBLE_PRECISION"
     description: "Use 64-bit double precision scalars"
   build_bullet2_demos:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_BULLET2_DEMOS
+    define: "BUILD_BULLET2_DEMOS"
     description: "Build Bullet 2 example browser and demos"
   build_cpu_demos:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_CPU_DEMOS
+    define: "BUILD_CPU_DEMOS"
     description: "Build CPU demos"
   build_opengl3_demos:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_OPENGL3_DEMOS
+    define: "BUILD_OPENGL3_DEMOS"
     description: "Build OpenGL3 demos"
   build_unit_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_UNIT_TESTS
+    define: "BUILD_UNIT_TESTS"
     description: "Build Bullet unit tests"
   build_extras:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_EXTRAS
+    define: "BUILD_EXTRAS"
     description: "Build Bullet extras libraries"
   install_libs:
-    type: bool
+    type: "bool"
     default: true
-    define: INSTALL_LIBS
+    define: "INSTALL_LIBS"
     description: "Install Bullet libraries and headers"
   bullet2_multithreading:
-    type: bool
+    type: "bool"
     default: true
-    define: BULLET2_MULTITHREADING
+    define: "BULLET2_MULTITHREADING"
     description: "Enable Bullet 2 multithreaded solver"
 
 features:
+  linearmath:
+    default: true
+    description: "Include bullet--bulletphysics/linearmath"
+    requires: ["bullet--bulletphysics/linearmath"]
+  collision:
+    default: true
+    description: "Include bullet--bulletphysics/collision"
+    requires: ["bullet--bulletphysics/collision"]
+  dynamics:
+    default: true
+    description: "Include bullet--bulletphysics/dynamics"
+    requires: ["bullet--bulletphysics/dynamics"]
   no-tests:
     default: false
-    description: Skip unit tests
+    description: "Skip unit tests"
     args: ["-DBUILD_UNIT_TESTS=OFF"]
   static:
     default: true
-    description: Build static Bullet libraries
+    description: "Build static Bullet libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared Bullet libraries
+    description: "Build shared Bullet libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

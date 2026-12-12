@@ -3,17 +3,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return {
-    name = "libattr--savannah/cli",
-    version = "2.5.2",
-    license = "GPL-2.0",
-    homepage = "https://savannah.nongnu.org/projects/attr",
-    description = "Extended attribute CLI tools (attr, getfattr, setfattr) linking libattr",
-    source = {
-        url = "https://download.savannah.nongnu.org/releases/attr/attr-2.5.2.tar.gz",
-        sha256 = "39bf67452fa41d0948c2197601053f48b3d78a029389734332a6309a680c6c87",
-        strip = 1,
-    },
-    dependencies = { "libattr--savannah" },
     build = function(ctx)
         local dep = assert(ctx.dep("libattr"), "gcpkg: attr-cli requires libattr")
         local cc = ctx.env.CC or "cc"

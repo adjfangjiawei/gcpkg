@@ -4,16 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "ftxui--arthursonzogni/dom",
-    version = "5.0.0",
-    license = "MIT",
-    homepage = "https://arthursonzogni.github.io/FTXUI/",
-    description = "FTXUI atomic declarative terminal DOM layout library (depends on ftxui-screen)",
-    source = {
-        url = "https://codeload.github.com/ArthurSonzogni/FTXUI/tar.gz/refs/tags/v5.0.0",
-        strip = 1,
-    },
-    dependencies = { "ftxui--arthursonzogni/screen" },
     pre_build = function(ctx)
         local depIncs, depLibs = "", ""
         for _, dname in ipairs({ "ftxui-screen" }) do

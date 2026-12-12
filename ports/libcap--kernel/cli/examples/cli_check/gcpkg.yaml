@@ -1,1 +1,5 @@
-project: libcap-cli-check
+name: libcap-cli-cli_check
+version: 0.1.0
+dependencies:
+  - libcap--kernel/cli
+project: "libcap-cli-check"

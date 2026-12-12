@@ -1,4 +1,30 @@
 schema: 1
 port: openexr--academysoftwarefoundation
+version: "3.3.2"
+version_range: "3.0.0..8.99.99"
+license: "BSD-3-Clause"
+homepage: "https://openexr.com"
+description: "Modular OpenEXR umbrella composing atomic openexr-iex, openexr-ilmthread, openexr-core, and imath"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/AcademySoftwareFoundation/openexr/tar.gz/refs/tags/v{version}"
-features: {}
+dependencies: []
+
+features:
+  imath-academysoftwarefoundation:
+    default: true
+    description: "Include imath--academysoftwarefoundation"
+    requires: ["imath--academysoftwarefoundation"]
+  iex:
+    default: true
+    description: "Include openexr--academysoftwarefoundation/iex"
+    requires: ["openexr--academysoftwarefoundation/iex"]
+  ilmthread:
+    default: true
+    description: "Include openexr--academysoftwarefoundation/ilmthread"
+    requires: ["openexr--academysoftwarefoundation/ilmthread"]
+  core:
+    default: true
+    description: "Include openexr--academysoftwarefoundation/core"
+    requires: ["openexr--academysoftwarefoundation/core"]

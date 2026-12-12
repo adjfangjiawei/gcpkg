@@ -1,12 +1,59 @@
 schema: 1
 port: glib--gnome/core
+version: "2.90.1"
+version_range: "2.0.0..7.99.99"
+license: "LGPL-2.1-or-later"
+homepage: "https://docs.gtk.org/glib/"
+description: "GLib atomic core data structures, main loop, and threading library (libglib-2.0)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://download.gnome.org/sources/glib/2.90/glib-{version}.tar.xz"
+source:
+  strip: 1
+  url: "https://download.gnome.org/sources/glib/2.90/glib-2.90.1.tar.xz"
+dependencies: ["meson--mesonbuild", "libffi", "pcre2--pcre2project", "zlib--madler"]
+
 options:
-  tests: { type: bool, default: false, flag_on: "-Dtests=true", flag_off: "-Dtests=false", description: "Build GLib tests" }
-  nls: { type: enum, default: "disabled", values: ["disabled", "enabled", "auto"], flag: "-Dnls={value}", description: "NLS support" }
-  selinux: { type: enum, default: "disabled", values: ["disabled", "enabled", "auto"], flag: "-Dselinux={value}", description: "SELinux support" }
-  libmount: { type: enum, default: "disabled", values: ["disabled", "enabled", "auto"], flag: "-Dlibmount={value}", description: "libmount support" }
-  introspection: { type: enum, default: "disabled", values: ["disabled", "enabled", "auto"], flag: "-Dintrospection={value}", description: "GObject introspection" }
+  tests:
+    type: "bool"
+    default: false
+    flag_on: "-Dtests=true"
+    flag_off: "-Dtests=false"
+    description: "Build GLib tests"
+  nls:
+    type: "enum"
+    default: "disabled"
+    values: ["disabled", "enabled", "auto"]
+    flag: "-Dnls={value}"
+    description: "NLS support"
+  selinux:
+    type: "enum"
+    default: "disabled"
+    values: ["disabled", "enabled", "auto"]
+    flag: "-Dselinux={value}"
+    description: "SELinux support"
+  libmount:
+    type: "enum"
+    default: "disabled"
+    values: ["disabled", "enabled", "auto"]
+    flag: "-Dlibmount={value}"
+    description: "libmount support"
+  introspection:
+    type: "enum"
+    default: "disabled"
+    values: ["disabled", "enabled", "auto"]
+    flag: "-Dintrospection={value}"
+    description: "GObject introspection"
+
 features:
-  static: { default: true, description: Build static libglib-2.0.a, args: ["-Ddefault_library=static"], conflicts: ["shared"] }
-  shared: { default: false, description: Build shared libglib-2.0.so, args: ["-Ddefault_library=shared"], conflicts: ["static"] }
+  static:
+    default: true
+    description: "Build static libglib-2.0.a"
+    args: ["-Ddefault_library=static"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: "Build shared libglib-2.0.so"
+    args: ["-Ddefault_library=shared"]
+    conflicts: ["static"]

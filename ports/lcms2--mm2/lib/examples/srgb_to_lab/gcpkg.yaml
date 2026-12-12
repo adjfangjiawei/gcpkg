@@ -1,1 +1,5 @@
-project: liblcms2-srgb-lab
+name: lcms2-lib-srgb_to_lab
+version: 0.1.0
+dependencies:
+  - lcms2--mm2/lib
+project: "liblcms2-srgb-lab"

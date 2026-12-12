@@ -1,8 +1,21 @@
 schema: 1
 port: giflib/tools
+version: "5.2.2"
+version_range: "5.0.0..10.99.99"
+license: "MIT"
+homepage: "https://sourceforge.net/projects/giflib/"
+description: "Atomic giflib CLI tools (gif2rgb, gifbuild, gifclrmp, giffix, giftext, giftool) linked against libgif"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://sourceforge.net/projects/giflib/files/giflib-{version}.tar.gz/download"
+source:
+  url: "https://sourceforge.net/projects/giflib/files/giflib-5.2.2.tar.gz/download"
+  strip: 1
+  sha256: "be7ffbd057cadebe2aa144542fd90c6838c6a083b5e8a9048b8ee3b66b29d5fb"
+dependencies: ["giflib/lib"]
 
 features:
   default:
     default: true
-    description: Build giflib CLI utilities linked against libgif
+    description: "Build giflib CLI utilities linked against libgif"

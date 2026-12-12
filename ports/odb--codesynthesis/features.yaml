@@ -1,9 +1,17 @@
 schema: 1
 port: odb--codesynthesis
+version: "2.5.0"
+version_range: "2.0.0..7.99.99"
+license: "GPL-2.0-only"
+homepage: "https://www.codesynthesis.com/products/odb/"
+description: "CodeSynthesis ODB C++ Object-Relational Mapping (ORM) umbrella"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+dependencies: ["odb--codesynthesis/libodb"]
 
-options: {}
 features:
   default:
     default: true
-    description: Install default umbrella components
+    description: "Install default umbrella components"
     args: []

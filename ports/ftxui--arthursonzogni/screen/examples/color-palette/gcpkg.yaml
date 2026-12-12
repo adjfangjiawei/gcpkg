@@ -1,1 +1,5 @@
-project: ftxui-screen-colors
+name: ftxui-screen-color-palette
+version: 0.1.0
+dependencies:
+  - ftxui--arthursonzogni/screen
+project: "ftxui-screen-colors"

@@ -1,1 +1,5 @@
-project: bullet3common-vec
+name: bullet-3common-01-vectors-and-aligned-array
+version: 0.1.0
+dependencies:
+  - bullet--bulletphysics/3common
+project: "bullet3common-vec"

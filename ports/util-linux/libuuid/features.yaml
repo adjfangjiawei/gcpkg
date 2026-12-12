@@ -1,32 +1,46 @@
 schema: 1
 port: util-linux/libuuid
+version: "2.40.2"
+version_range: "2.0.0..7.99.99"
+license: "BSD-3-Clause"
+homepage: "https://github.com/util-linux/util-linux"
+description: "util-linux atomic libuuid RFC 4122 UUID library ONLY"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://www.kernel.org/pub/linux/utils/util-linux/v2.40/util-linux-{version}.tar.xz"
+source:
+  strip: 1
+  url: "https://www.kernel.org/pub/linux/utils/util-linux/v2.40/util-linux-2.40.2.tar.xz"
+dependencies: ["suites/meson"]
+
 options:
   auto_features:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["disabled", "enabled", "auto"]
     meson: "auto_features"
     description: "Disable unrelated util-linux features by default"
   build_libuuid:
-    type: enum
+    type: "enum"
     default: "enabled"
     values: ["enabled", "disabled", "auto"]
     meson: "build-libuuid"
     description: "Build libuuid library"
   program_tests:
-    type: bool
+    type: "bool"
     default: false
     meson: "program-tests"
     description: "Build util-linux test programs"
+
 features:
   static:
     default: true
-    description: Build static libuuid.a
+    description: "Build static libuuid.a"
     args: ["-Ddefault_library=static"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libuuid.so
+    description: "Build shared libuuid.so"
     args: ["-Ddefault_library=shared"]
     conflicts: ["static"]

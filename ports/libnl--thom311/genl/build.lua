@@ -3,11 +3,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 return recipe.autotools {
-    name = "libnl--thom311/genl", version = "3.11.0", license = "LGPL-2.1-only",
-    homepage = "https://github.com/thom311/libnl",
-    description = "libnl atomic Generic Netlink library (libnl-genl-3)",
-    source = { url = "https://github.com/thom311/libnl/releases/download/libnl3_11_0/libnl-3.11.0.tar.gz", strip = 1 },
-    dependencies = { "libnl--thom311/core" },
     autotools = { args = {} },
     post_install = function(ctx)
         for _, other in ipairs({ "nl-3", "nl-route-3", "nl-nf-3", "nl-idiag-3", "nl-xfrm-3" }) do

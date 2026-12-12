@@ -1,5 +1,9 @@
-project: as-suite-selective
+name: angelscript-suite-02-selective-features
+version: 0.1.0
+dependencies:
+  - angelscript--angelcode/suite
+project: "as-suite-selective"
 features:
   angelscript-suite:
-    enable: [stdstring, math]
-    disable: [array, builder, dictionary, helper]
+    enable: ["stdstring", "math"]
+    disable: ["array", "builder", "dictionary", "helper"]

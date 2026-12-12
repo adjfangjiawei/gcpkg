@@ -1,8 +1,19 @@
 schema: 1
 port: argon2--p-h-c/cli
+version: "20190702"
+version_range: "20190702..9999.99.99"
+license: "CC0-1.0 OR Apache-2.0"
+homepage: "https://github.com/P-H-C/phc-winner-argon2"
+description: "Atomic Argon2 command-line password hashing utility (links libargon2)"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/P-H-C/phc-winner-argon2/tar.gz/refs/tags/{version}"
-options: {}
+source:
+  url: "https://codeload.github.com/P-H-C/phc-winner-argon2/tar.gz/refs/tags/20190702"
+  strip: 1
+dependencies: ["argon2--p-h-c/lib", "suites/cmake"]
+
 features:
   default:
     default: true
-    description: Build argon2 CLI executable linked against libargon2
+    description: "Build argon2 CLI executable linked against libargon2"

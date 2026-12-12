@@ -3,11 +3,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 return recipe.autotools {
-    name = "util-linux/libblkid", version = "2.40.2", license = "BSD-3-Clause",
-    homepage = "https://github.com/util-linux/util-linux",
-    description = "util-linux atomic libblkid block device probing library",
-    source = { url = "https://www.kernel.org/pub/linux/utils/util-linux/v2.40/util-linux-2.40.2.tar.xz", strip = 1 },
-    dependencies = { "util-linux/libuuid" },
     autotools = { args = {} },
     post_install = function(ctx)
         for _, other in ipairs({ "uuid", "mount", "smartcols", "fdisk" }) do

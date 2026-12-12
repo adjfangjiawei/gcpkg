@@ -1,18 +1,20 @@
 schema: 1
 port: lisp/racket
 version: "9.3"
+version_range: "9.0.0..14.99.99"
 license: "Apache-2.0 OR MIT"
 homepage: "https://racket-lang.org"
 description: "Racket general-purpose language-oriented Lisp/Scheme platform"
-abi_surface: tool
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 source:
   url: "https://codeload.github.com/racket/racket/tar.gz/refs/tags/v9.3"
   strip: 1
-dependencies: ["zlib--madler", "libffi"]
+dependencies: ["zlib--madler", "libffi", "suites/autotools"]
 
-options: {}
 features:
   default:
     default: true
-    description: Racket CS build from source
+    description: "Racket CS build from source"
     args: []

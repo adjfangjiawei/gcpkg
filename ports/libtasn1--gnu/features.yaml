@@ -1,17 +1,28 @@
 schema: 1
 port: libtasn1--gnu
-
+version: "4.20.0"
+version_range: "4.0.0..9.99.99"
+license: "LGPL-2.1"
+homepage: "https://www.gnu.org/software/libtasn1/"
+description: "GNU ASN.1 parser library (CLI tools in libtasn1-cli)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://ftp.gnu.org/gnu/libtasn1/libtasn1-{version}.tar.gz"
-# ASN.1 parser used by GnuTLS.
-# Feature switches for this port.
+source:
+  sha256: "92e0e3bd4c02d4aeee76036b2ddd83f0c732ba4cda5cb71d583272b23587a76c"
+  url: "https://ftp.gnu.org/gnu/libtasn1/libtasn1-4.20.0.tar.gz"
+  strip: 1
+dependencies: ["suites/autotools"]
+
 options:
   nls:
-    type: bool
+    type: "bool"
     default: false
     enable: "nls"
     description: "Enable Native Language Support (--enable-nls)"
   silent_rules:
-    type: bool
+    type: "bool"
     default: true
     enable: "silent-rules"
     description: "Use less verbose build output"
@@ -19,14 +30,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

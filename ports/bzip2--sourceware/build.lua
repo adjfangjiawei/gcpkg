@@ -6,18 +6,6 @@ local fs = require("gcpkg.fs")
 local make = require("gcpkg.build.make")
 
 return {
-    name = "bzip2--sourceware",
-    version = "1.0.8",
-    description = "bzip2 / libbz2 lossless compression library",
-    license = "bzip2-1.0.6",
-    homepage = "https://sourceware.org/bzip2/",
-    source = {
-        url = "https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz",
-        sha256 = "ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269",
-        strip = 1,
-    },
-    dependencies = {},
-
     build = function(ctx)
         local opt = ctx.options or {}
         local mo = ctx.manifest_options or {}

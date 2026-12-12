@@ -1,46 +1,58 @@
 schema: 1
 port: msgpack/c
+version: "6.1.0"
+version_range: "6.0.0..11.99.99"
+license: "BSL-1.0"
+homepage: "https://msgpack.org"
+description: "MessagePack efficient binary serialization library for C"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://github.com/msgpack/msgpack-c/releases/download/c-{version}/msgpack-c-{version}.tar.gz"
+source:
+  url: "https://github.com/msgpack/msgpack-c/releases/download/c-6.1.0/msgpack-c-6.1.0.tar.gz"
+  strip: 1
+dependencies: ["suites/cmake"]
 
 options:
   msgpack_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: MSGPACK_BUILD_TESTS
+    define: "MSGPACK_BUILD_TESTS"
     description: "Build msgpack-c unit tests"
   msgpack_build_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: MSGPACK_BUILD_EXAMPLES
+    define: "MSGPACK_BUILD_EXAMPLES"
     description: "Build msgpack-c examples"
   msgpack_build_docs:
-    type: bool
+    type: "bool"
     default: false
-    define: MSGPACK_BUILD_DOCS
+    define: "MSGPACK_BUILD_DOCS"
     description: "Build Doxygen documentation"
   msgpack_enable_shared:
-    type: bool
+    type: "bool"
     default: false
-    define: MSGPACK_ENABLE_SHARED
+    define: "MSGPACK_ENABLE_SHARED"
     description: "Build shared libmsgpack-c.so"
   msgpack_enable_static:
-    type: bool
+    type: "bool"
     default: true
-    define: MSGPACK_ENABLE_STATIC
+    define: "MSGPACK_ENABLE_STATIC"
     description: "Build static libmsgpack-c.a"
 
 features:
   no-tests:
     default: false
-    description: Skip unit tests
+    description: "Skip unit tests"
     args: ["-DMSGPACK_BUILD_TESTS=OFF"]
   static:
     default: true
-    description: Build static libmsgpack-c.a
+    description: "Build static libmsgpack-c.a"
     args: ["-DMSGPACK_ENABLE_STATIC=ON", "-DMSGPACK_ENABLE_SHARED=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libmsgpack-c.so
+    description: "Build shared libmsgpack-c.so"
     args: ["-DMSGPACK_ENABLE_SHARED=ON", "-DMSGPACK_ENABLE_STATIC=OFF"]
     conflicts: ["static"]

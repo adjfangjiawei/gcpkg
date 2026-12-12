@@ -1,1 +1,5 @@
-project: libseccomp-filter
+name: libseccomp-filter_init_rule
+version: 0.1.0
+dependencies:
+  - libseccomp--seccomp
+project: "libseccomp-filter"

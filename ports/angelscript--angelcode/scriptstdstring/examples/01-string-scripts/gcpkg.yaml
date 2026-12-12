@@ -1,1 +1,5 @@
-project: as-stdstring-demo
+name: angelscript-scriptstdstring-01-string-scripts
+version: 0.1.0
+dependencies:
+  - angelscript--angelcode/scriptstdstring
+project: "as-stdstring-demo"

@@ -3,11 +3,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 return recipe.cmake {
-    name = "capnproto/kj-async", version = "1.1.0", license = "MIT",
-    homepage = "https://capnproto.org/",
-    description = "Cap'n Proto atomic KJ promise/coroutine async event-loop library",
-    source = { url = "https://codeload.github.com/capnproto/capnproto/tar.gz/refs/tags/v1.1.0", strip = 1 },
-    dependencies = { "capnproto/kj-core" },
     cmake = { generator = "Ninja", defines = { HAS_CXX14 = "1" } },
     post_install = function(ctx)
         for _, other in ipairs({ "kj", "kj-http", "kj-gzip", "kj-tls", "kj-test", "capnp", "capnp-rpc", "capnp-json", "capnp-websocket", "capnpc" }) do

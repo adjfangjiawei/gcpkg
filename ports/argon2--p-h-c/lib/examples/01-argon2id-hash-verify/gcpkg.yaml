@@ -1,1 +1,5 @@
-project: libargon2-id-verify
+name: argon2-lib-01-argon2id-hash-verify
+version: 0.1.0
+dependencies:
+  - argon2--p-h-c/lib
+project: "libargon2-id-verify"

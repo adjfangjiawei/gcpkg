@@ -1,17 +1,26 @@
 schema: 1
 port: giflib
+version: "5.2.2"
+version_range: "5.0.0..10.99.99"
+license: "MIT"
+homepage: "https://sourceforge.net/projects/giflib/"
+description: "GIF image encoding/decoding suite (meta umbrella over libgif + giflib-tools)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://sourceforge.net/projects/giflib/files/giflib-{version}.tar.gz/download"
+dependencies: ["giflib/lib"]
 
 features:
   tools:
     default: true
-    description: Include gif2rgb, gifbuild, gifclrmp, giffix, giftext, giftool CLI utilities
+    description: "Include gif2rgb, gifbuild, gifclrmp, giffix, giftext, giftool CLI utilities"
     dependencies: ["giflib-tools"]
   static:
     default: true
-    description: Prefer static libgif linkage
+    description: "Prefer static libgif linkage"
     conflicts: ["shared"]
   shared:
     default: false
-    description: Prefer shared libgif linkage
+    description: "Prefer shared libgif linkage"
     conflicts: ["static"]

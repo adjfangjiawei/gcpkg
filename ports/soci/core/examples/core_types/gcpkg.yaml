@@ -1,5 +1,5 @@
-schema: 1
 name: soci-core-core_types
 version: 0.1.0
 dependencies:
-  soci/core: {}
+  - soci/core
+schema: 1

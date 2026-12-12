@@ -1,1 +1,5 @@
-project: flatc-version
+name: flatbuffers-flatc-version-check
+version: 0.1.0
+dependencies:
+  - flatbuffers--google/flatc
+project: "flatc-version"

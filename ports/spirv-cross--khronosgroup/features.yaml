@@ -1,9 +1,42 @@
 schema: 1
 port: spirv-cross--khronosgroup
+version: "vulkan-sdk-1.3.296.0"
+version_range: "vulkan-sdk-1.3.296.0..9999.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/KhronosGroup/SPIRV-Cross"
+description: "Modular SPIRV-Cross umbrella composing atomic core, glsl, hlsl, msl, cpp, reflect, and c API libraries"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/KhronosGroup/SPIRV-Cross/tar.gz/refs/tags/vulkan-sdk-{version}.0"
+dependencies: []
+
 features:
-  hlsl: { default: true, description: Include HLSL backend, requires: ["spirv-cross--khronosgroup/hlsl"] }
-  msl: { default: true, description: Include Metal backend, requires: ["spirv-cross--khronosgroup/msl"] }
-  cpp: { default: false, description: Include C++ backend, requires: ["spirv-cross--khronosgroup/cpp"] }
-  reflect: { default: false, description: Include JSON reflection backend, requires: ["spirv-cross--khronosgroup/reflect"] }
-  c-api: { default: false, description: Include C API library, requires: ["spirv-cross--khronosgroup/c"] }
+  core:
+    default: true
+    description: "Include spirv-cross--khronosgroup/core"
+    requires: ["spirv-cross--khronosgroup/core"]
+  glsl:
+    default: true
+    description: "Include spirv-cross--khronosgroup/glsl"
+    requires: ["spirv-cross--khronosgroup/glsl"]
+  hlsl:
+    default: true
+    description: "Include HLSL backend"
+    requires: ["spirv-cross--khronosgroup/hlsl"]
+  msl:
+    default: true
+    description: "Include Metal backend"
+    requires: ["spirv-cross--khronosgroup/msl"]
+  cpp:
+    default: false
+    description: "Include C++ backend"
+    requires: ["spirv-cross--khronosgroup/cpp"]
+  reflect:
+    default: false
+    description: "Include JSON reflection backend"
+    requires: ["spirv-cross--khronosgroup/reflect"]
+  c-api:
+    default: false
+    description: "Include C API library"
+    requires: ["spirv-cross--khronosgroup/c"]

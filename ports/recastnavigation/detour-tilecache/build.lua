@@ -3,16 +3,6 @@ local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 
 return {
-    name = "recastnavigation/detour-tilecache",
-    version = "1.6.0",
-    license = "Zlib",
-    homepage = "https://recastnav.com",
-    description = "DetourTileCache dynamic obstacle and streaming navmesh tiles (atomic component)",
-    source = {
-        url = "https://codeload.github.com/recastnavigation/recastnavigation/tar.gz/refs/tags/v1.6.0",
-        strip = 1,
-    },
-    dependencies = { "recastnavigation/detour" },
     build = function(ctx)
         local incdir = util.join(ctx.prefix, "include")
         local libdir = util.join(ctx.prefix, "lib")

@@ -3,13 +3,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return {
-    name = "googletest--google/gtest/main",
-    version = "1.15.2",
-    license = "BSD-3-Clause",
-    homepage = "https://google.github.io/googletest/",
-    description = "Atomic GoogleTest gtest_main entry-point library (depends on gtest-core)",
-    source = { url = "https://codeload.github.com/google/googletest/tar.gz/refs/tags/v1.15.2", strip = 1 },
-    dependencies = { "googletest--google/gtest/core" },
     build = function(ctx)
         local core = assert(ctx.dep("googletest--google/gtest/core"), "gcpkg: gtest-main requires gtest-core")
         local inc = util.join(core.prefix, "include")

@@ -4,17 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "openexr--academysoftwarefoundation/iex",
-    version = "3.3.2",
-    license = "BSD-3-Clause",
-    homepage = "https://openexr.com",
-    description = "Atomic OpenEXR Iex C++ exception-handling library (decoupled from full OpenEXR)",
-    source = {
-        url = "https://codeload.github.com/AcademySoftwareFoundation/openexr/tar.gz/refs/tags/v3.3.2",
-        strip = 1,
-        extract_paths = { "*/src/lib/Iex/*", "*/cmake/IexConfig.h.in" },
-    },
-    dependencies = {},
     pre_build = function(ctx)
         local ver = ctx.version or "3.3.2"
         local maj, min, pat = ver:match("^(%d+)%.(%d+)%.(%d+)")

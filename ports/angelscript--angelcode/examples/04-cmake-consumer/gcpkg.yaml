@@ -1,3 +1,5 @@
-project: angelscript-cmake
+name: angelscript-04-cmake-consumer
+version: 0.1.0
 dependencies:
-  - angelscript
+  - angelscript--angelcode
+project: "angelscript-cmake"

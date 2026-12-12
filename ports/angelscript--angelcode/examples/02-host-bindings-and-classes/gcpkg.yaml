@@ -1,1 +1,5 @@
-project: angelscript-host-bindings
+name: angelscript-02-host-bindings-and-classes
+version: 0.1.0
+dependencies:
+  - angelscript--angelcode
+project: "angelscript-host-bindings"

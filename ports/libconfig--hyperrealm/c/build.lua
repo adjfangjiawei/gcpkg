@@ -5,17 +5,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "libconfig--hyperrealm/c",
-    version = "1.7.3",
-    license = "LGPL-2.1",
-    homepage = "https://hyperrealm.github.io/libconfig/",
-    description = "Structured configuration file parser (atomic C library)",
-    source = {
-        url = "https://codeload.github.com/hyperrealm/libconfig/tar.gz/refs/tags/v1.7.3",
-        sha256 = "68757e37c567fd026330c8a8449aa5f9cac08a642f213f2687186b903bd7e94e",
-        strip = 1,
-    },
-    dependencies = {},
     cmake = {
         defines = {},
         args = {},

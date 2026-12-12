@@ -1,4 +1,6 @@
-project: as-dict-cmake
+name: angelscript-scriptdictionary-02-cmake-consumer
+version: 0.1.0
 dependencies:
-  - angelscript-scriptdictionary
+  - angelscript--angelcode/scriptdictionary
   - angelscript-scriptstdstring
+project: "as-dict-cmake"

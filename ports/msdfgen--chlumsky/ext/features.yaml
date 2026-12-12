@@ -1,12 +1,54 @@
 schema: 1
 port: msdfgen--chlumsky/ext
+version: "1.13.1"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://github.com/Chlumsky/msdfgen"
+description: "Atomic msdfgen-ext FreeType font & PNG/SVG loader library (depends on msdfgen-core, freetype, libpng)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/Chlumsky/msdfgen/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/Chlumsky/msdfgen/tar.gz/refs/tags/v1.13.1"
+  strip: 1
+dependencies: ["msdfgen--chlumsky/core", "freetype", "libpng--pnggroup", "tinyxml2--leethomason", "suites/cmake"]
+
 options:
-  msdfgen_core_only: { type: bool, default: false, define: MSDFGEN_CORE_ONLY, description: "Build extensions" }
-  msdfgen_build_standalone: { type: bool, default: false, define: MSDFGEN_BUILD_STANDALONE, description: "Build CLI executable" }
-  msdfgen_use_vcpkg: { type: bool, default: false, define: MSDFGEN_USE_VCPKG, description: "Disable vcpkg" }
-  msdfgen_use_skia: { type: bool, default: false, define: MSDFGEN_USE_SKIA, description: "Use Skia" }
-  msdfgen_install: { type: bool, default: true, define: MSDFGEN_INSTALL, description: "Install headers and library" }
+  msdfgen_core_only:
+    type: "bool"
+    default: false
+    define: "MSDFGEN_CORE_ONLY"
+    description: "Build extensions"
+  msdfgen_build_standalone:
+    type: "bool"
+    default: false
+    define: "MSDFGEN_BUILD_STANDALONE"
+    description: "Build CLI executable"
+  msdfgen_use_vcpkg:
+    type: "bool"
+    default: false
+    define: "MSDFGEN_USE_VCPKG"
+    description: "Disable vcpkg"
+  msdfgen_use_skia:
+    type: "bool"
+    default: false
+    define: "MSDFGEN_USE_SKIA"
+    description: "Use Skia"
+  msdfgen_install:
+    type: "bool"
+    default: true
+    define: "MSDFGEN_INSTALL"
+    description: "Install headers and library"
+
 features:
-  static: { default: true, description: Build static libmsdfgen-ext.a, args: ["-DBUILD_SHARED_LIBS=OFF"], conflicts: ["shared"] }
-  shared: { default: false, description: Build shared libmsdfgen-ext.so, args: ["-DBUILD_SHARED_LIBS=ON"], conflicts: ["static"] }
+  static:
+    default: true
+    description: "Build static libmsdfgen-ext.a"
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: "Build shared libmsdfgen-ext.so"
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

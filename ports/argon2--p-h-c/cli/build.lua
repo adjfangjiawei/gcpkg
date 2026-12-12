@@ -4,16 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "argon2--p-h-c/cli",
-    version = "20190702",
-    license = "CC0-1.0 OR Apache-2.0",
-    homepage = "https://github.com/P-H-C/phc-winner-argon2",
-    description = "Atomic Argon2 command-line password hashing utility (links libargon2)",
-    source = {
-        url = "https://codeload.github.com/P-H-C/phc-winner-argon2/tar.gz/refs/tags/20190702",
-        strip = 1,
-    },
-    dependencies = { "argon2--p-h-c/lib" },
     pre_build = function(ctx)
         local lib = assert(ctx.dep("argon2--p-h-c/lib"), "gcpkg: argon2-cli requires libargon2")
         local cmake = string.format([[

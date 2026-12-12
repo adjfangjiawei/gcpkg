@@ -1,8 +1,20 @@
 schema: 1
 port: sdl2--libsdl-org/bundle
+version: "2.30.11"
+version_range: "2.0.0..7.99.99"
+license: "Zlib"
+homepage: "https://www.libsdl.org"
+description: "Umbrella bundle for SDL2 + atomic SDL2_image, SDL2_ttf, SDL2_mixer, and SDL2_net components"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+dependencies: []
 
-options: {}
 features:
+  sdl2-libsdl-org:
+    default: true
+    description: "Include sdl2--libsdl-org"
+    requires: ["sdl2--libsdl-org"]
   image:
     default: true
     description: "Include SDL2_image codec library"

@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(imgui_glfw_basic LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(imgui-glfw CONFIG REQUIRED)
+add_executable(imgui_glfw_basic main.cpp)
+target_link_libraries(imgui_glfw_basic PRIVATE imgui-glfw::imgui-glfw)

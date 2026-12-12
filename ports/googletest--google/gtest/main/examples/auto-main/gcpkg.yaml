@@ -1,1 +1,5 @@
-project: gtest-main-auto
+name: googletest-gtest-main-auto-main
+version: 0.1.0
+dependencies:
+  - googletest--google/gtest/main
+project: "gtest-main-auto"

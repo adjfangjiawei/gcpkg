@@ -1,3 +1,5 @@
-project: civetweb-c-cmake
+name: civetweb-c-02-cmake-consumer
+version: 0.1.0
 dependencies:
-  - civetweb-c
+  - civetweb/c
+project: "civetweb-c-cmake"

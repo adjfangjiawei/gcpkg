@@ -1,1 +1,5 @@
-project: libbase64-stream
+name: libbase64-stream_codec
+version: 0.1.0
+dependencies:
+  - libbase64--aklomp
+project: "libbase64-stream"

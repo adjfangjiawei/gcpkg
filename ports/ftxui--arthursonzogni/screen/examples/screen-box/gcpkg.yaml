@@ -1,1 +1,5 @@
-project: ftxui-screen-box
+name: ftxui-screen-screen-box
+version: 0.1.0
+dependencies:
+  - ftxui--arthursonzogni/screen
+project: "ftxui-screen-box"

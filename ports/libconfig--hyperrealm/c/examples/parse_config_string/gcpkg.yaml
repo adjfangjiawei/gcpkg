@@ -1,1 +1,5 @@
-project: libconfig-c-parse
+name: libconfig-c-parse_config_string
+version: 0.1.0
+dependencies:
+  - libconfig--hyperrealm/c
+project: "libconfig-c-parse"

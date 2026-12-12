@@ -3,17 +3,6 @@ local recipe = require("gcpkg.recipe")
 local atomic = require("gcpkg.atomic")
 
 return recipe.cmake {
-    name = "zopfli--google/libzopflipng",
-    version = "1.0.3",
-    license = "Apache-2.0",
-    homepage = "https://github.com/google/zopfli",
-    description = "Atomic ZopfliPNG image recompression library linked against store libzopfli",
-    source = {
-        url = "https://codeload.github.com/google/zopfli/tar.gz/refs/tags/zopfli-1.0.3",
-        sha256 = "e955a7739f71af37ef3349c4fa141c648e8775bceb2195be07e86f8e638814bd",
-        strip = 1,
-    },
-    dependencies = { "zopfli--google/libzopfli" },
     pre_build = function(ctx)
         local dep = atomic.find_dep(ctx, "zopfli--google/libzopfli")
         local zopfli_lib = dep.prefix .. "/lib"

@@ -1,1 +1,5 @@
-project: bullet-linearmath-xform
+name: bullet-linearmath-01-transforms-and-quaternions
+version: 0.1.0
+dependencies:
+  - bullet--bulletphysics/linearmath
+project: "bullet-linearmath-xform"

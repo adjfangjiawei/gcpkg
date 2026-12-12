@@ -1,6 +1,9 @@
-project: libargon2-shared-cmake
+name: argon2-lib-04-shared-and-cmake
+version: 0.1.0
 dependencies:
+  - argon2--p-h-c/lib
   - libargon2
+project: "libargon2-shared-cmake"
 features:
   libargon2:
-    enable: [shared]
+    enable: ["shared"]

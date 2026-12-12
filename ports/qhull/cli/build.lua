@@ -15,16 +15,6 @@ local APPS = {
 }
 
 return {
-    name = "qhull/cli",
-    version = "2020.2",
-    license = "Qhull",
-    homepage = "http://www.qhull.org",
-    description = "Qhull CLI tools (qconvex, qdelaunay, qhalf, qhull, qvoronoi, rbox) linking atomic libqhull",
-    source = {
-        url = "https://codeload.github.com/qhull/qhull/tar.gz/refs/tags/v8.0.2",
-        strip = 1,
-    },
-    dependencies = { "qhull/lib" },
     build = function(ctx)
         atomic.check_version_range("qhull-cli", ctx.version, "2020.0", "2020.99")
         local bindir = util.join(ctx.prefix, "bin")

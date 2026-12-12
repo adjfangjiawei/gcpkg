@@ -1,6 +1,21 @@
 schema: 1
 port: libconfig--hyperrealm
+version: "1.7.3"
+version_range: "1.0.0..6.99.99"
+license: "LGPL-2.1"
+homepage: "https://hyperrealm.github.io/libconfig/"
+description: "Structured configuration file parser (meta-port: libconfig-c + libconfig-cpp)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+dependencies: []
 
-# Umbrella meta-port composing atomic libconfig-c + libconfig-cpp.
-options: {}
-features: {}
+features:
+  c:
+    default: true
+    description: "Include libconfig--hyperrealm/c"
+    requires: ["libconfig--hyperrealm/c"]
+  cpp:
+    default: true
+    description: "Include libconfig--hyperrealm/cpp"
+    requires: ["libconfig--hyperrealm/cpp"]

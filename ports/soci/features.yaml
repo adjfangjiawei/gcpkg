@@ -1,5 +1,25 @@
 schema: 1
 port: soci
+version: "4.0.3"
+version_range: "4.0.0..9.99.99"
+license: "BSL-1.0"
+homepage: "https://soci.sourceforge.net"
+description: "SOCI C++ database access umbrella (soci-core + soci-empty + soci-sqlite3)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+dependencies: []
 
-options: {}
-features: {}
+features:
+  core:
+    default: true
+    description: "Include soci/core"
+    requires: ["soci/core"]
+  empty:
+    default: true
+    description: "Include soci/empty"
+    requires: ["soci/empty"]
+  sqlite3:
+    default: true
+    description: "Include soci/sqlite3"
+    requires: ["soci/sqlite3"]

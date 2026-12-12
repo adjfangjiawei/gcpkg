@@ -1,8 +1,19 @@
 schema: 1
 port: brotli--google/cli
+version: "1.2.1"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://github.com/google/brotli"
+description: "Atomic Brotli command-line compression utility (links brotli-common, brotli-dec, brotli-enc)"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/google/brotli/tar.gz/refs/tags/v{version}"
-options: {}
+source:
+  strip: 1
+  url: "https://codeload.github.com/google/brotli/tar.gz/refs/tags/v1.2.1"
+dependencies: ["brotli--google/common", "brotli--google/dec", "brotli--google/enc", "suites/cmake"]
+
 features:
   default:
     default: true
-    description: Build brotli CLI executable linking atomic brotli libraries
+    description: "Build brotli CLI executable linking atomic brotli libraries"

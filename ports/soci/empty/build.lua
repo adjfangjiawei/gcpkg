@@ -6,16 +6,6 @@ local util = require("gcpkg.util")
 local atomic = require("gcpkg.atomic")
 
 return recipe.cmake {
-    name = "soci/empty",
-    version = "4.0.3",
-    license = "BSL-1.0",
-    homepage = "https://soci.sourceforge.net",
-    description = "SOCI empty reference database backend (libsoci_empty)",
-    source = {
-        url = "https://codeload.github.com/SOCI/soci/tar.gz/refs/tags/v4.0.3",
-        strip = 1,
-    },
-    dependencies = { "soci/core" },
     pre_build = function(ctx)
         local vinfo = atomic.detect_version(ctx.src, ctx.version)
         atomic.check_version_range("soci-empty", vinfo.version, "4.0.0", "5.0.0")

@@ -1,1 +1,5 @@
-project: draco-umbrella-demo
+name: draco-umbrella-lib-and-cli
+version: 0.1.0
+dependencies:
+  - draco--google
+project: "draco-umbrella-demo"

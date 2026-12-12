@@ -1,0 +1,4 @@
+name: capnproto-kj-core-01-basic
+version: 0.1.0
+dependencies:
+  - capnproto/kj-core

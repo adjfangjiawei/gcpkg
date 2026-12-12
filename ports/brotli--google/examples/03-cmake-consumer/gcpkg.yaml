@@ -1,3 +1,5 @@
-project: brotli-cmake
+name: brotli-03-cmake-consumer
+version: 0.1.0
 dependencies:
-  - brotli
+  - brotli--google
+project: "brotli-cmake"

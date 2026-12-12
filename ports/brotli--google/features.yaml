@@ -1,14 +1,35 @@
 schema: 1
 port: brotli--google
+version: "1.1.0"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://github.com/google/brotli"
+description: "Umbrella meta port composing atomic Brotli libraries (common/dec/enc) and optional CLI (zero rebuild)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/google/brotli/tar.gz/refs/tags/v{version}"
-options: {}
+dependencies: []
+
 features:
+  common:
+    default: true
+    description: "Include brotli--google/common"
+    requires: ["brotli--google/common"]
+  dec:
+    default: true
+    description: "Include brotli--google/dec"
+    requires: ["brotli--google/dec"]
+  enc:
+    default: true
+    description: "Include brotli--google/enc"
+    requires: ["brotli--google/enc"]
   cli:
     default: true
-    description: Include atomic brotli-cli command-line tool
+    description: "Include atomic brotli-cli command-line tool"
     requires: ["brotli--google/cli"]
     conflicts: ["no-cli"]
   no-cli:
     default: false
-    description: Libraries only (omit brotli-cli)
+    description: "Libraries only (omit brotli-cli)"
     conflicts: ["cli"]

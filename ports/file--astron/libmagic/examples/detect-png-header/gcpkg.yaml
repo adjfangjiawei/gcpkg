@@ -1,1 +1,5 @@
-project: libmagic-png
+name: file-libmagic-detect-png-header
+version: 0.1.0
+dependencies:
+  - file--astron/libmagic
+project: "libmagic-png"

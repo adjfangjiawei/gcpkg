@@ -1,1 +1,5 @@
-project: attr-cli-check
+name: libattr-cli-cli_tools_check
+version: 0.1.0
+dependencies:
+  - libattr--savannah/cli
+project: "attr-cli-check"

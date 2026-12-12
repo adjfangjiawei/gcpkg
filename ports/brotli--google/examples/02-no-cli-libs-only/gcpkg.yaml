@@ -1,4 +1,8 @@
-project: brotli-no-cli
+name: brotli-02-no-cli-libs-only
+version: 0.1.0
+dependencies:
+  - brotli--google
+project: "brotli-no-cli"
 features:
   brotli:
-    enable: [no-cli]
+    enable: ["no-cli"]

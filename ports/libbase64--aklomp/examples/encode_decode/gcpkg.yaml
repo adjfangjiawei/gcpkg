@@ -1,1 +1,5 @@
-project: libbase64-roundtrip
+name: libbase64-encode_decode
+version: 0.1.0
+dependencies:
+  - libbase64--aklomp
+project: "libbase64-roundtrip"

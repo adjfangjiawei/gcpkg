@@ -1,1 +1,5 @@
-project: msdfgen-core-sdf
+name: msdfgen-core-shape_sdf_render
+version: 0.1.0
+dependencies:
+  - msdfgen--chlumsky/core
+project: "msdfgen-core-sdf"

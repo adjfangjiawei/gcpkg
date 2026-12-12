@@ -3,17 +3,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return {
-    name = "keyutils--kernel/cli",
-    version = "1.6.3",
-    license = "GPL-2.0-or-later",
-    homepage = "https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git",
-    description = "Atomic Linux kernel keyring CLI tools (keyctl, request-key) linked against libkeyutils",
-    source = {
-        url = "https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git/snapshot/keyutils-1.6.3.tar.gz",
-        sha256 = "a61d5706136ae4c05bd48f86186bcfdbd88dd8bd5107e3e195c924cfc1b39bb4",
-        strip = 1,
-    },
-    dependencies = { "keyutils--kernel/lib" },
     build = function(ctx)
         local lib = assert(ctx.dep("keyutils--kernel/lib"), "gcpkg: keyutils-cli requires libkeyutils")
         local inc = util.join(lib.prefix, "include")

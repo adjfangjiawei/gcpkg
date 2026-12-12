@@ -1,20 +1,33 @@
 schema: 1
 port: giflib/lib
+version: "5.2.2"
+version_range: "5.0.0..10.99.99"
+license: "MIT"
+homepage: "https://sourceforge.net/projects/giflib/"
+description: "Atomic GIF image encoding and decoding C library (libgif)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://sourceforge.net/projects/giflib/files/giflib-{version}.tar.gz/download"
+source:
+  sha256: "be7ffbd057cadebe2aa144542fd90c6838c6a083b5e8a9048b8ee3b66b29d5fb"
+  url: "https://sourceforge.net/projects/giflib/files/giflib-5.2.2.tar.gz/download"
+  strip: 1
+dependencies: []
 
 options:
   cflags:
-    type: string
+    type: "string"
     default: ""
-    var: OFLAGS
-    description: Override giflib optimization flags (OFLAGS)
+    var: "OFLAGS"
+    description: "Override giflib optimization flags (OFLAGS)"
 
 features:
   static:
     default: true
-    description: Build static libgif.a
+    description: "Build static libgif.a"
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libgif.so
+    description: "Build shared libgif.so"
     conflicts: ["static"]

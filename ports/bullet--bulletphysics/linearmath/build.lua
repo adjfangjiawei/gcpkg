@@ -4,16 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "bullet--bulletphysics/linearmath",
-    version = "3.25",
-    license = "Zlib",
-    homepage = "https://pybullet.org",
-    description = "Bullet3 atomic LinearMath library (btVector3, btQuaternion, btMatrix3x3, btTransform, zero deps)",
-    source = {
-        url = "https://codeload.github.com/bulletphysics/bullet3/tar.gz/refs/tags/3.25",
-        strip = 1,
-    },
-    dependencies = {  },
     pre_build = function(ctx)
         -- Patch src/CMakeLists.txt to build ONLY LinearMath (skipping unrelated physics modules)
         local p = util.join(ctx.src, "src", "CMakeLists.txt")

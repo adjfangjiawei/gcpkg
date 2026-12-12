@@ -1,9 +1,21 @@
 schema: 1
 port: qhull/cpp
-
+version: "8.0.2"
+version_range: "8.0.0..13.99.99"
+license: "Qhull"
+homepage: "http://www.qhull.org"
+description: "Atomic Qhull C++ wrapper static library (libqhullcpp, depends on libqhull)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/qhull/qhull/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/qhull/qhull/tar.gz/refs/tags/v8.0.2"
+  strip: 1
+dependencies: ["qhull/lib"]
+
 features:
   static:
     default: true
-    description: Build static libqhullcpp.a (upstream requires static for C++ wrapper)
+    description: "Build static libqhullcpp.a (upstream requires static for C++ wrapper)"
     args: []

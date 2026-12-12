@@ -3,17 +3,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return {
-    name = "giflib/tools",
-    version = "5.2.2",
-    license = "MIT",
-    homepage = "https://sourceforge.net/projects/giflib/",
-    description = "Atomic giflib CLI tools (gif2rgb, gifbuild, gifclrmp, giffix, giftext, giftool) linked against libgif",
-    source = {
-        url = "https://sourceforge.net/projects/giflib/files/giflib-5.2.2.tar.gz/download",
-        sha256 = "be7ffbd057cadebe2aa144542fd90c6838c6a083b5e8a9048b8ee3b66b29d5fb",
-        strip = 1,
-    },
-    dependencies = { "giflib/lib" },
     build = function(ctx)
         local libgif = assert(ctx.dep("giflib/lib"), "gcpkg: giflib-tools requires libgif")
         local inc = util.join(libgif.prefix, "include")

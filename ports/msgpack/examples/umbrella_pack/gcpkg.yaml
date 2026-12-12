@@ -1,1 +1,5 @@
-project: msgpack-umbrella
+name: msgpack-umbrella_pack
+version: 0.1.0
+dependencies:
+  - msgpack
+project: "msgpack-umbrella"

@@ -1,1 +1,5 @@
-project: libbase64-cli-check
+name: libbase64-cli-cli_check
+version: 0.1.0
+dependencies:
+  - libbase64--aklomp/cli
+project: "libbase64-cli-check"

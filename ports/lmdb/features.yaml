@@ -1,5 +1,21 @@
 schema: 1
 port: lmdb
-# Umbrella meta-port composing atomic liblmdb + lmdb-tools.
-options: {}
-features: {}
+version: "0.9.31"
+version_range: "0.0.0..5.99.99"
+license: "OLDAP-2.8"
+homepage: "https://github.com/LMDB/lmdb"
+description: "Memory-mapped transactional key/value store (umbrella: liblmdb + lmdb-tools)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+dependencies: []
+
+features:
+  lib:
+    default: true
+    description: "Include lmdb/lib"
+    requires: ["lmdb/lib"]
+  tools:
+    default: true
+    description: "Include lmdb/tools"
+    requires: ["lmdb/tools"]

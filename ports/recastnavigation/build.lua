@@ -1,11 +1,3 @@
--- recastnavigation 1.6.0 -- umbrella meta-port aggregating atomic component ports.
+-- Pure umbrella composition for recastnavigation (all static metadata & members live in features.yaml).
 local recipe = require("gcpkg.recipe")
-
-return recipe.meta {
-    name = "recastnavigation",
-    version = "1.6.0",
-    license = "Zlib",
-    homepage = "https://recastnav.com",
-    description = "Umbrella bundle aggregating atomic Recast, Detour, DetourCrowd, DetourTileCache, and DebugUtils components",
-    dependencies = {  },
-}
+return recipe.meta {}

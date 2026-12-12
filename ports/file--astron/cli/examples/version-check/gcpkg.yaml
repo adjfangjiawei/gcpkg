@@ -1,1 +1,5 @@
-project: file-cli-version
+name: file-cli-version-check
+version: 0.1.0
+dependencies:
+  - file--astron/cli
+project: "file-cli-version"

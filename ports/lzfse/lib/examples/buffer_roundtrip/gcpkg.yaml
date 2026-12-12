@@ -1,1 +1,5 @@
-project: liblzfse-roundtrip
+name: lzfse-lib-buffer_roundtrip
+version: 0.1.0
+dependencies:
+  - lzfse/lib
+project: "liblzfse-roundtrip"

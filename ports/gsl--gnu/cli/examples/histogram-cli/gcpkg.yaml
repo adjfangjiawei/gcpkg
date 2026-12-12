@@ -1,1 +1,5 @@
-project: gsl-cli-hist
+name: gsl-cli-histogram-cli
+version: 0.1.0
+dependencies:
+  - gsl--gnu/cli
+project: "gsl-cli-hist"

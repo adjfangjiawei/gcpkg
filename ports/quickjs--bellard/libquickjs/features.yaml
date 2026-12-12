@@ -1,20 +1,33 @@
 schema: 1
 port: quickjs--bellard/libquickjs
-
+version: "2025-04-26"
+version_range: "2025-04-26..9999.99.99"
+license: "MIT"
+homepage: "https://bellard.org/quickjs/"
+description: "Atomic QuickJS ES2023 JavaScript engine C library (libquickjs.a + headers)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://bellard.org/quickjs/quickjs-{version}.tar.xz"
+source:
+  url: "https://bellard.org/quickjs/quickjs-2025-04-26.tar.xz"
+  strip: 1
+dependencies: []
+
 options:
   config_lto:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "CONFIG_LTO=y"
     description: "Enable Link-Time Optimization"
   config_bignum:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "CONFIG_BIGNUM=y"
     description: "Enable BigInt/BigFloat/BigDecimal extensions"
+
 features:
   static:
     default: true
-    description: Build static libquickjs.a
+    description: "Build static libquickjs.a"
     args: []

@@ -1,17 +1,26 @@
 schema: 1
 port: draco--google
+version: "1.5.7"
+version_range: "1.0.0..6.99.99"
+license: "Apache-2.0"
+homepage: "https://google.github.io/draco/"
+description: "Google Draco 3D mesh/point-cloud compression suite (meta umbrella over libdraco + draco-tools)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/google/draco/tar.gz/refs/tags/{version}"
+dependencies: ["draco--google/lib"]
 
 features:
   tools:
     default: true
-    description: Include draco_encoder and draco_decoder CLI utilities
+    description: "Include draco_encoder and draco_decoder CLI utilities"
     dependencies: ["draco-tools"]
   static:
     default: true
-    description: Prefer static libdraco linkage
+    description: "Prefer static libdraco linkage"
     conflicts: ["shared"]
   shared:
     default: false
-    description: Prefer shared libdraco linkage
+    description: "Prefer shared libdraco linkage"
     conflicts: ["static"]

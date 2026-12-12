@@ -1,15 +1,27 @@
 schema: 1
 port: cjson--davegamble/utils
+version: "1.7.19"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://github.com/DaveGamble/cJSON"
+description: "Atomic cJSON_Utils C library (RFC 6901 Pointer, RFC 6902 Patch, RFC 7396 Merge Patch)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/DaveGamble/cJSON/tar.gz/refs/tags/v{version}"
-options: {}
+source:
+  strip: 1
+  url: "https://codeload.github.com/DaveGamble/cJSON/tar.gz/refs/tags/v1.7.19"
+dependencies: ["cjson--davegamble/core", "suites/cmake"]
+
 features:
   static:
     default: true
-    description: Build static libcjson_utils.a
+    description: "Build static libcjson_utils.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libcjson_utils.so
+    description: "Build shared libcjson_utils.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

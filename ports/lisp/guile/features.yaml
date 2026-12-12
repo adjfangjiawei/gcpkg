@@ -1,24 +1,26 @@
 schema: 1
 port: lisp/guile
 version: "3.0.10"
+version_range: "3.0.0..8.99.99"
 license: "LGPL-3.0-or-later"
 homepage: "https://www.gnu.org/software/guile/"
 description: "GNU Guile Scheme implementation and embeddable C extension library"
-abi_surface: c
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 source:
   url: "https://ftp.gnu.org/gnu/guile/guile-3.0.10.tar.xz"
   strip: 1
-dependencies: ["gmp--gmplib", "bdwgc--ivmai/gc", "libffi", "libunistring--gnu"]
+dependencies: ["gmp--gmplib", "bdwgc--ivmai/gc", "libffi", "libunistring--gnu", "suites/autotools"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

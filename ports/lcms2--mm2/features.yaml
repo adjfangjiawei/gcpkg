@@ -1,6 +1,21 @@
 schema: 1
 port: lcms2--mm2
+version: "2.16"
+version_range: "2.0.0..7.99.99"
+license: "MIT"
+homepage: "https://www.littlecms.com"
+description: "Little CMS color management engine (meta-port: liblcms2 + lcms2-tools)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+dependencies: []
 
-# Umbrella meta-port composing atomic liblcms2 + lcms2-tools.
-options: {}
-features: {}
+features:
+  lib:
+    default: true
+    description: "Include lcms2--mm2/lib"
+    requires: ["lcms2--mm2/lib"]
+  tools:
+    default: true
+    description: "Include lcms2--mm2/tools"
+    requires: ["lcms2--mm2/tools"]

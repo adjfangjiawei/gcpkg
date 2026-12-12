@@ -2,16 +2,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
-    name = "soci/core",
-    version = "4.0.3",
-    license = "BSL-1.0",
-    homepage = "https://soci.sourceforge.net",
-    description = "SOCI core C++ database access library (backend-agnostic core)",
-    source = {
-        url = "https://codeload.github.com/SOCI/soci/tar.gz/refs/tags/v4.0.3",
-        strip = 1,
-    },
-    dependencies = {},
     cmake = {
         defines = {
             SOCI_TESTS = "OFF",

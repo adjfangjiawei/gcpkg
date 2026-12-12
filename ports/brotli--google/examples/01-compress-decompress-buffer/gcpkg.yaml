@@ -1,1 +1,5 @@
-project: brotli-buffer-roundtrip
+name: brotli-01-compress-decompress-buffer
+version: 0.1.0
+dependencies:
+  - brotli--google
+project: "brotli-buffer-roundtrip"

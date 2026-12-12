@@ -4,16 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "cjson--davegamble/utils",
-    version = "1.7.18",
-    license = "MIT",
-    homepage = "https://github.com/DaveGamble/cJSON",
-    description = "Atomic cJSON_Utils C library (RFC 6901 Pointer, RFC 6902 Patch, RFC 7396 Merge Patch)",
-    source = {
-        url = "https://codeload.github.com/DaveGamble/cJSON/tar.gz/refs/tags/v1.7.18",
-        strip = 1,
-    },
-    dependencies = { "cjson--davegamble/core" },
     pre_build = function(ctx)
         local core = assert(ctx.dep("cjson--davegamble/core"), "missing cjson-core")
         local cmake = string.format([[

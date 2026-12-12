@@ -6,16 +6,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "bullet--bulletphysics/inversedynamics",
-    version = "3.25",
-    license = "Zlib",
-    homepage = "https://pybullet.org",
-    description = "Bullet3 atomic BulletInverseDynamics multi-body inverse dynamics library",
-    source = {
-        url = "https://codeload.github.com/bulletphysics/bullet3/tar.gz/refs/tags/3.25",
-        strip = 1,
-    },
-    dependencies = { "bullet--bulletphysics/3common", "bullet--bulletphysics/linearmath" },
     pre_build = function(ctx)
         local lm = assert(ctx.dep("bullet--bulletphysics/linearmath"), "linearmath dep missing")
         local b3c = assert(ctx.dep("bullet--bulletphysics/3common"), "3common dep missing")

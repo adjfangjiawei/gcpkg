@@ -1,31 +1,44 @@
 schema: 1
 port: sdl2--libsdl-org/mixer
-
+version: "2.8.1"
+version_range: "2.0.0..2.99.99"
+license: "Zlib"
+homepage: "https://github.com/libsdl-org/SDL_mixer"
+description: "Multi-channel audio mixer library for SDL2"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/libsdl-org/SDL_mixer/tar.gz/refs/tags/release-{version}"
+source:
+  url: "https://codeload.github.com/libsdl-org/SDL_mixer/tar.gz/refs/tags/release-2.8.1"
+  strip: 1
+dependencies: ["sdl2--libsdl-org", "libogg--xiph", "libvorbis--xiph", "flac--xiph", "suites/cmake"]
+
 options:
   sdl2mixer_samples:
-    type: bool
+    type: "bool"
     default: false
-    define: SDL2MIXER_SAMPLES
+    define: "SDL2MIXER_SAMPLES"
     description: "Build SDL2_mixer sample player"
   sdl2mixer_vendored:
-    type: bool
+    type: "bool"
     default: false
-    define: SDL2MIXER_VENDORED
+    define: "SDL2MIXER_VENDORED"
     description: "Use vendored audio codecs"
   sdl2mixer_midi_fluidsynth:
-    type: bool
+    type: "bool"
     default: false
-    define: SDL2MIXER_MIDI_FLUIDSYNTH
-    description: "Enable FluidSynth MIDI playback" 
+    define: "SDL2MIXER_MIDI_FLUIDSYNTH"
+    description: "Enable FluidSynth MIDI playback"
+
 features:
   static:
     default: true
-    description: Build static libSDL2_mixer.a
+    description: "Build static libSDL2_mixer.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libSDL2_mixer.so
+    description: "Build shared libSDL2_mixer.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

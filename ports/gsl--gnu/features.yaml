@@ -1,17 +1,26 @@
 schema: 1
 port: gsl--gnu
+version: "2.8"
+version_range: "2.0.0..7.99.99"
+license: "GPL-3.0-or-later"
+homepage: "https://www.gnu.org/software/gsl/"
+description: "GNU Scientific Library suite (meta umbrella over libgsl + gsl-cli)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://ftp.gnu.org/gnu/gsl/gsl-{version}.tar.gz"
+dependencies: ["gsl--gnu/lib"]
 
 features:
   cli:
     default: true
-    description: Include gsl-histogram and gsl-randist CLI tools
+    description: "Include gsl-histogram and gsl-randist CLI tools"
     dependencies: ["gsl-cli"]
   static:
     default: true
-    description: Prefer static libgsl linkage
+    description: "Prefer static libgsl linkage"
     conflicts: ["shared"]
   shared:
     default: false
-    description: Prefer shared libgsl linkage
+    description: "Prefer shared libgsl linkage"
     conflicts: ["static"]

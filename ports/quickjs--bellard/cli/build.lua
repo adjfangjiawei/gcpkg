@@ -6,16 +6,6 @@ local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "quickjs--bellard/cli",
-    version = "2025-04-26",
-    license = "MIT",
-    homepage = "https://bellard.org/quickjs/",
-    description = "QuickJS CLI interpreter (qjs) and bytecode-to-C compiler (qjsc) linking atomic libquickjs",
-    source = {
-        url = "https://bellard.org/quickjs/quickjs-2025-04-26.tar.xz",
-        strip = 1,
-    },
-    dependencies = { "quickjs--bellard/libquickjs" },
     build = function(ctx)
         local bindir = util.join(ctx.prefix, "bin")
         fs.mkdirs(bindir)

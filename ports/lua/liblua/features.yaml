@@ -1,17 +1,32 @@
 schema: 1
 port: lua/liblua
+version: "5.4.7"
+version_range: "5.0.0..10.99.99"
+license: "MIT"
+homepage: "https://www.lua.org"
+description: "Embeddable Lua 5.4 C runtime library (atomic core)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://www.lua.org/ftp/lua-{version}.tar.gz"
+source:
+  strip: 1
+  sha256: "9fbf5e28ef86c69858f6d3d34eccc32e911c1a28b4120ff3e84aaa70cfbf1e30"
+  url: "https://www.lua.org/ftp/lua-5.4.7.tar.gz"
+dependencies: []
+
 options:
   platform:
-    type: string
+    type: "string"
     default: "linux"
-    description: Upstream Lua platform target
+    description: "Upstream Lua platform target"
+
 features:
   static:
     default: true
-    description: Build static liblua.a
+    description: "Build static liblua.a"
     conflicts: ["shared"]
   shared:
     default: false
-    description: Shared linkage marker
+    description: "Shared linkage marker"
     conflicts: ["static"]

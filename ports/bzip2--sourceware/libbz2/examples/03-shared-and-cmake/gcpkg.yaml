@@ -1,6 +1,8 @@
-project: libbz2-shared-cmake
+name: bzip2-libbz2-03-shared-and-cmake
+version: 0.1.0
 dependencies:
-  - libbz2
+  - bzip2--sourceware/libbz2
+project: "libbz2-shared-cmake"
 features:
   libbz2:
-    enable: [shared]
+    enable: ["shared"]

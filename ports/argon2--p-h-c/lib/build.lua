@@ -4,16 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "argon2--p-h-c/lib",
-    version = "20190702",
-    license = "CC0-1.0 OR Apache-2.0",
-    homepage = "https://github.com/P-H-C/phc-winner-argon2",
-    description = "Atomic reference C library for Argon2 (Argon2d, Argon2i, Argon2id) password hashing",
-    source = {
-        url = "https://codeload.github.com/P-H-C/phc-winner-argon2/tar.gz/refs/tags/20190702",
-        strip = 1,
-    },
-    dependencies = {},
     pre_build = function(ctx)
         fs.write(util.join(ctx.src, "CMakeLists.txt"), [[
 cmake_minimum_required(VERSION 3.16)

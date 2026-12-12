@@ -6,16 +6,6 @@ local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "qhull/cpp",
-    version = "2020.2",
-    license = "Qhull",
-    homepage = "http://www.qhull.org",
-    description = "Atomic Qhull C++ wrapper static library (libqhullcpp, depends on libqhull)",
-    source = {
-        url = "https://codeload.github.com/qhull/qhull/tar.gz/refs/tags/v8.0.2",
-        strip = 1,
-    },
-    dependencies = { "qhull/lib" },
     build = function(ctx)
         atomic.check_version_range("libqhull-cpp", ctx.version, "2020.0", "2020.99")
         local v = atomic.detect_version(ctx.src, "8.0.2", {

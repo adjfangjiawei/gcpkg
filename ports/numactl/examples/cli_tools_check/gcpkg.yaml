@@ -1,1 +1,5 @@
-project: numactl-cli-check
+name: numactl-cli_tools_check
+version: 0.1.0
+dependencies:
+  - numactl
+project: "numactl-cli-check"

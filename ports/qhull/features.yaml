@@ -1,22 +1,35 @@
 schema: 1
 port: qhull
+version: "2020.2"
+version_range: "2020.0.0..2025.99.99"
+license: "Qhull"
+homepage: "http://www.qhull.org"
+description: "Umbrella bundle for Qhull (libqhull C library, libqhull-cpp C++ wrapper, qhull-cli tools)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+dependencies: []
 
 features:
+  lib:
+    default: true
+    description: "Include qhull/lib"
+    requires: ["qhull/lib"]
   cpp:
     default: true
-    description: Include Qhull C++ interface library (libqhull-cpp)
+    description: "Include Qhull C++ interface library (libqhull-cpp)"
     requires: ["qhull/cpp"]
   cli:
     default: true
-    description: Include Qhull CLI applications (qconvex, qdelaunay, qhalf, qhull, qvoronoi, rbox)
+    description: "Include Qhull CLI applications (qconvex, qdelaunay, qhalf, qhull, qvoronoi, rbox)"
     requires: ["qhull/cli"]
   static:
     default: true
-    description: Select static Qhull libraries
+    description: "Select static Qhull libraries"
     args: []
     conflicts: ["shared"]
   shared:
     default: false
-    description: Select shared Qhull C library
+    description: "Select shared Qhull C library"
     args: []
     conflicts: ["static"]

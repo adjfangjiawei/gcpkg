@@ -6,17 +6,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.autotools {
-    name = "libattr--savannah",
-    version = "2.5.2",
-    license = "LGPL-2.1/GPL-2.0",
-    homepage = "https://savannah.nongnu.org/projects/attr",
-    description = "Extended attribute userspace library",
-    source = {
-        url = "https://download.savannah.nongnu.org/releases/attr/attr-2.5.2.tar.gz",
-        sha256 = "39bf67452fa41d0948c2197601053f48b3d78a029389734332a6309a680c6c87",
-        strip = 1,
-    },
-    dependencies = {},
     autotools = {
         args = {},
     },

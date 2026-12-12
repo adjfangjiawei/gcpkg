@@ -1,1 +1,5 @@
-project: imgui-headless
+name: imgui-core-headless-frame
+version: 0.1.0
+dependencies:
+  - imgui--ocornut/core
+project: "imgui-headless"

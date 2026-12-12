@@ -1,15 +1,37 @@
 schema: 1
 port: clipper2--angusjohnson/core
+version: "2.0.1"
+version_range: "2.0.0..7.99.99"
+license: "BSL-1.0"
+homepage: "https://github.com/AngusJohnson/Clipper2"
+description: "Atomic Clipper2 2D polygon clipping and offsetting library (without Z variant)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/AngusJohnson/Clipper2/tar.gz/refs/tags/Clipper2_{version}"
-options: {}
+source:
+  url: "https://codeload.github.com/AngusJohnson/Clipper2/tar.gz/refs/tags/Clipper2_2.0.1"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 features:
   static:
     default: true
-    description: Build static libClipper2.a (2D only)
-    args: ["-DBUILD_SHARED_LIBS=OFF", "-DCLIPPER2_USINGZ=OFF", "-DCLIPPER2_EXAMPLES=OFF", "-DCLIPPER2_TESTS=OFF", "-DCLIPPER2_UTILS=OFF"]
+    description: "Build static libClipper2.a (2D only)"
+    args:
+      - "-DBUILD_SHARED_LIBS=OFF"
+      - "-DCLIPPER2_USINGZ=OFF"
+      - "-DCLIPPER2_EXAMPLES=OFF"
+      - "-DCLIPPER2_TESTS=OFF"
+      - "-DCLIPPER2_UTILS=OFF"
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libClipper2.so (2D only)
-    args: ["-DBUILD_SHARED_LIBS=ON", "-DCLIPPER2_USINGZ=OFF", "-DCLIPPER2_EXAMPLES=OFF", "-DCLIPPER2_TESTS=OFF", "-DCLIPPER2_UTILS=OFF"]
+    description: "Build shared libClipper2.so (2D only)"
+    args:
+      - "-DBUILD_SHARED_LIBS=ON"
+      - "-DCLIPPER2_USINGZ=OFF"
+      - "-DCLIPPER2_EXAMPLES=OFF"
+      - "-DCLIPPER2_TESTS=OFF"
+      - "-DCLIPPER2_UTILS=OFF"
     conflicts: ["static"]

@@ -1,41 +1,53 @@
 schema: 1
 port: draco--google/lib
+version: "1.5.9"
+version_range: "1.0.0..6.99.99"
+license: "Apache-2.0"
+homepage: "https://google.github.io/draco/"
+description: "Atomic Draco 3D geometric mesh and point-cloud compression library (libdraco)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/google/draco/tar.gz/refs/tags/{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/google/draco/tar.gz/refs/tags/1.5.9"
+dependencies: ["suites/cmake"]
 
 options:
   draco_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: DRACO_TESTS
+    define: "DRACO_TESTS"
     description: "Build Draco unit tests"
   draco_point_cloud_compression:
-    type: bool
+    type: "bool"
     default: true
-    define: DRACO_POINT_CLOUD_COMPRESSION
+    define: "DRACO_POINT_CLOUD_COMPRESSION"
     description: "Enable point cloud compression"
   draco_mesh_compression:
-    type: bool
+    type: "bool"
     default: true
-    define: DRACO_MESH_COMPRESSION
+    define: "DRACO_MESH_COMPRESSION"
     description: "Enable 3D mesh compression"
   draco_transcoder_supported:
-    type: bool
+    type: "bool"
     default: false
-    define: DRACO_TRANSCODER_SUPPORTED
+    define: "DRACO_TRANSCODER_SUPPORTED"
     description: "Enable glTF/texture transcoding support"
 
 features:
   no-tests:
     default: false
-    description: Skip Draco tests
+    description: "Skip Draco tests"
     args: ["-DDRACO_TESTS=OFF"]
   static:
     default: true
-    description: Build static libdraco.a
+    description: "Build static libdraco.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libdraco.so
+    description: "Build shared libdraco.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

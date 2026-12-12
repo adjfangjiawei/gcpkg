@@ -1,1 +1,5 @@
-project: lua-cli-check
+name: lua-cli-cli_check
+version: 0.1.0
+dependencies:
+  - lua/cli
+project: "lua-cli-check"

@@ -5,20 +5,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
-    name = "vulkan--khronosgroup",
-    version = "1.4.363.0",
-    description = "Khronos Vulkan ICD loader",
-    license = "Apache-2.0",
-    homepage = "https://github.com/KhronosGroup/Vulkan-Loader",
-    source = {
-        url = "https://codeload.github.com/KhronosGroup/Vulkan-Loader/tar.gz/refs/tags/vulkan-sdk-1.4.363.0",
-        sha256 = "941eff558fc74f248745fb7df367640cf89a8457f216dae498a74ae14b6ba6f7",
-        strip = 1,
-    },
-    dependencies = {
-        "vulkan--khronosgroup/headers",
-        "cmake--kitware",
-      },
     cmake = {
         defines = {},
         args = {},

@@ -3,17 +3,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return {
-    name = "libtasn1--gnu/cli",
-    version = "4.20.0",
-    license = "GPL-3.0-or-later",
-    homepage = "https://www.gnu.org/software/libtasn1/",
-    description = "Atomic GNU libtasn1 CLI tools (asn1Parser, asn1Coding, asn1Decoding) linking libtasn1",
-    source = {
-        url = "https://ftp.gnu.org/gnu/libtasn1/libtasn1-4.20.0.tar.gz",
-        sha256 = "92e0e3bd4c02d4aeee76036b2ddd83f0c732ba4cda5cb71d583272b23587a76c",
-        strip = 1,
-    },
-    dependencies = { "libtasn1--gnu" },
     build = function(ctx)
         local dep = assert(ctx.dep("libtasn1"), "gcpkg: libtasn1-cli requires libtasn1")
         local cc = ctx.env.CC or "cc"

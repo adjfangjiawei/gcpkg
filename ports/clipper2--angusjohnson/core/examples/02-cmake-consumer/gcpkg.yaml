@@ -1,3 +1,5 @@
-project: clipper2-core-cmake
+name: clipper2-core-02-cmake-consumer
+version: 0.1.0
 dependencies:
-  - clipper2-core
+  - clipper2--angusjohnson/core
+project: "clipper2-core-cmake"

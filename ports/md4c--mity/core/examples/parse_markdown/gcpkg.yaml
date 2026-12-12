@@ -1,1 +1,5 @@
-project: md4c-core-parse
+name: md4c-core-parse_markdown
+version: 0.1.0
+dependencies:
+  - md4c--mity/core
+project: "md4c-core-parse"

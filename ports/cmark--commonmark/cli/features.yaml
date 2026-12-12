@@ -1,8 +1,19 @@
 schema: 1
 port: cmark--commonmark/cli
+version: "0.31.2"
+version_range: "0.0.0..5.99.99"
+license: "BSD-2-Clause"
+homepage: "https://github.com/commonmark/cmark"
+description: "Atomic CommonMark cmark command-line converter (links libcmark)"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/commonmark/cmark/tar.gz/refs/tags/{version}"
-options: {}
+source:
+  url: "https://codeload.github.com/commonmark/cmark/tar.gz/refs/tags/0.31.2"
+  strip: 1
+dependencies: ["cmark--commonmark/lib", "suites/cmake"]
+
 features:
   default:
     default: true
-    description: Build cmark CLI executable linked against libcmark
+    description: "Build cmark CLI executable linked against libcmark"

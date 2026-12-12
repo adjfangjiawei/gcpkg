@@ -1,11 +1,3 @@
--- lapack--reference-lapack/cblas 3.12.1 -- CBLAS C interface subport.
+-- Pure umbrella composition for lapack--reference-lapack/cblas (all static metadata & members live in features.yaml).
 local recipe = require("gcpkg.recipe")
-
-return recipe.meta {
-    name = "lapack--reference-lapack/cblas",
-    version = "3.12.1",
-    license = "BSD-3-Clause",
-    homepage = "https://netlib.org/blas/",
-    description = "CBLAS C interface to BLAS (from Reference-LAPACK)",
-    dependencies = { "lapack--reference-lapack" },
-}
+return recipe.meta {}

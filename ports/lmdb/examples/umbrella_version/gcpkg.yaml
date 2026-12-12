@@ -1,1 +1,5 @@
-project: lmdb-umbrella
+name: lmdb-umbrella_version
+version: 0.1.0
+dependencies:
+  - lmdb
+project: "lmdb-umbrella"

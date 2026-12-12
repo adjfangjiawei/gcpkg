@@ -4,17 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "bzip2--sourceware/cli",
-    version = "1.0.8",
-    license = "bzip2-1.0.6",
-    homepage = "https://sourceware.org/bzip2/",
-    description = "Atomic bzip2, bunzip2, bzcat, and bzip2recover CLI utilities (links libbz2)",
-    source = {
-        url = "https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz",
-        sha256 = "ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269",
-        strip = 1,
-    },
-    dependencies = { "bzip2--sourceware/libbz2" },
     pre_build = function(ctx)
         local lib = assert(ctx.dep("libbz2"), "missing libbz2")
         local cmake = string.format([[

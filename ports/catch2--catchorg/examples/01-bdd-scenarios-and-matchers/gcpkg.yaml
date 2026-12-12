@@ -1,1 +1,5 @@
-project: catch2-bdd
+name: catch2-01-bdd-scenarios-and-matchers
+version: 0.1.0
+dependencies:
+  - catch2--catchorg
+project: "catch2-bdd"

@@ -3,16 +3,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 
 return recipe.cmake {
-    name = "draco--google/lib",
-    version = "1.5.7",
-    license = "Apache-2.0",
-    homepage = "https://google.github.io/draco/",
-    description = "Atomic Draco 3D geometric mesh and point-cloud compression library (libdraco)",
-    source = {
-        url = "https://codeload.github.com/google/draco/tar.gz/refs/tags/1.5.7",
-        strip = 1,
-    },
-    dependencies = {},
     cmake = { defines = {} },
     pre_build = function(ctx)
         -- Disable CLI executable targets so libdraco builds only the library.

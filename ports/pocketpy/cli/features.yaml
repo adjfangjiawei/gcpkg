@@ -1,9 +1,20 @@
 schema: 1
 port: pocketpy/cli
-
+version: "2.2.1"
+version_range: "2.0.0..7.99.99"
+license: "MIT"
+homepage: "https://pocketpy.dev"
+description: "PocketPy standalone CLI interpreter binary (links atomic libpocketpy)"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/pocketpy/pocketpy/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/pocketpy/pocketpy/tar.gz/refs/tags/v2.2.1"
+  strip: 1
+dependencies: ["pocketpy/lib"]
+
 features:
   default:
     default: true
-    description: Build pocketpy CLI interpreter linking libpocketpy
+    description: "Build pocketpy CLI interpreter linking libpocketpy"
     args: []

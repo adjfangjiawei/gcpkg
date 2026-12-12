@@ -1,4 +1,8 @@
-project: catch2-no-main
+name: catch2-02-no-main-feature
+version: 0.1.0
+dependencies:
+  - catch2--catchorg
+project: "catch2-no-main"
 features:
   catch2:
-    enable: [no-main]
+    enable: ["no-main"]

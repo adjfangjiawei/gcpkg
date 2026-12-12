@@ -1,15 +1,27 @@
 schema: 1
 port: brotli--google/enc
+version: "1.2.1"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://github.com/google/brotli"
+description: "Brotli atomic encoder library ONLY (depends only on brotli-common — no decoder bloat)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/google/brotli/tar.gz/refs/tags/v{version}"
-options: {}
+source:
+  strip: 1
+  url: "https://codeload.github.com/google/brotli/tar.gz/refs/tags/v1.2.1"
+dependencies: ["brotli--google/common", "suites/cmake"]
+
 features:
   static:
     default: true
-    description: Build static libbrotlienc.a
+    description: "Build static libbrotlienc.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libbrotlienc.so
+    description: "Build shared libbrotlienc.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

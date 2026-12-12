@@ -3,17 +3,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return {
-    name = "lua/cli",
-    version = "5.4.7",
-    description = "Lua 5.4 interpreter (lua) and bytecode compiler (luac) linking atomic liblua",
-    license = "MIT",
-    homepage = "https://www.lua.org",
-    source = {
-        url = "https://www.lua.org/ftp/lua-5.4.7.tar.gz",
-        sha256 = "9fbf5e28ef86c69858f6d3d34eccc32e911c1a28b4120ff3e84aaa70cfbf1e30",
-        strip = 1,
-    },
-    dependencies = { "lua/liblua" },
     build = function(ctx)
         local dep = assert(ctx.dep("liblua"), "gcpkg: lua-cli requires liblua")
         local srcdir = util.join(ctx.src, "src")

@@ -3,16 +3,6 @@ local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 
 return {
-    name = "recastnavigation/recast",
-    version = "1.6.0",
-    license = "Zlib",
-    homepage = "https://recastnav.com",
-    description = "Recast navmesh voxelization and polygon generation (atomic component)",
-    source = {
-        url = "https://codeload.github.com/recastnavigation/recastnavigation/tar.gz/refs/tags/v1.6.0",
-        strip = 1,
-    },
-    dependencies = {  },
     build = function(ctx)
         local incdir = util.join(ctx.prefix, "include")
         local libdir = util.join(ctx.prefix, "lib")

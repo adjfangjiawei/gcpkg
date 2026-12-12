@@ -1,1 +1,5 @@
-project: lmdb-tools-check
+name: lmdb-tools-cli_tools_check
+version: 0.1.0
+dependencies:
+  - lmdb/tools
+project: "lmdb-tools-check"

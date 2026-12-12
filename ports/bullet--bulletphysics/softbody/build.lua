@@ -4,16 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "bullet--bulletphysics/softbody",
-    version = "3.25",
-    license = "Zlib",
-    homepage = "https://pybullet.org",
-    description = "Bullet3 atomic BulletSoftBody cloth, rope, and deformable body library",
-    source = {
-        url = "https://codeload.github.com/bulletphysics/bullet3/tar.gz/refs/tags/3.25",
-        strip = 1,
-    },
-    dependencies = { "bullet--bulletphysics/dynamics", "bullet--bulletphysics/collision", "bullet--bulletphysics/linearmath" },
     pre_build = function(ctx)
         -- Patch src/CMakeLists.txt to build ONLY LinearMath BulletCollision BulletDynamics BulletSoftBody (skipping unrelated physics modules)
         local p = util.join(ctx.src, "src", "CMakeLists.txt")

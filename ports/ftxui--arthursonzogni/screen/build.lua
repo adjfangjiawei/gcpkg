@@ -4,19 +4,9 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "ftxui--arthursonzogni/screen",
-    version = "5.0.0",
-    license = "MIT",
-    homepage = "https://arthursonzogni.github.io/FTXUI/",
-    description = "FTXUI atomic terminal screen buffer and Unicode cell rendering library (zero deps)",
-    source = {
-        url = "https://codeload.github.com/ArthurSonzogni/FTXUI/tar.gz/refs/tags/v5.0.0",
-        strip = 1,
-    },
-    dependencies = {  },
     pre_build = function(ctx)
         local depIncs, depLibs = "", ""
-        for _, dname in ipairs({  }) do
+        for _, dname in ipairs({}) do
             local d = ctx.dep(dname)
             if d then
                 depIncs = depIncs .. '  "$<BUILD_INTERFACE:' .. d.prefix .. '/include>"\n'

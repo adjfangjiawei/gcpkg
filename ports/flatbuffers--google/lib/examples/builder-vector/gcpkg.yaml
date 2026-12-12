@@ -1,1 +1,5 @@
-project: libflatbuffers-builder
+name: flatbuffers-lib-builder-vector
+version: 0.1.0
+dependencies:
+  - flatbuffers--google/lib
+project: "libflatbuffers-builder"

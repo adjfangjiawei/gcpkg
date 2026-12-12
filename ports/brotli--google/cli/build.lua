@@ -4,16 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "brotli--google/cli",
-    version = "1.1.0",
-    license = "MIT",
-    homepage = "https://github.com/google/brotli",
-    description = "Atomic Brotli command-line compression utility (links brotli-common, brotli-dec, brotli-enc)",
-    source = {
-        url = "https://codeload.github.com/google/brotli/tar.gz/refs/tags/v1.1.0",
-        strip = 1,
-    },
-    dependencies = { "brotli--google/common", "brotli--google/dec", "brotli--google/enc" },
     pre_build = function(ctx)
         local c = assert(ctx.dep("brotli-common"), "missing brotli-common")
         local d = assert(ctx.dep("brotli-dec"), "missing brotli-dec")

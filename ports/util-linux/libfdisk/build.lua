@@ -3,11 +3,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 return recipe.autotools {
-    name = "util-linux/libfdisk", version = "2.40.2", license = "BSD-3-Clause",
-    homepage = "https://github.com/util-linux/util-linux",
-    description = "util-linux atomic libfdisk GPT/MBR partition table library",
-    source = { url = "https://www.kernel.org/pub/linux/utils/util-linux/v2.40/util-linux-2.40.2.tar.xz", strip = 1 },
-    dependencies = { "util-linux/libuuid", "util-linux/libblkid" },
     autotools = { args = {} },
     post_install = function(ctx)
         for _, other in ipairs({ "uuid", "blkid", "mount", "smartcols" }) do

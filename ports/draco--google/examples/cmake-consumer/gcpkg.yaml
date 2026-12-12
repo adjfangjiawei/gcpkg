@@ -1,3 +1,5 @@
-project: draco-cmake
+name: draco-cmake-consumer
+version: 0.1.0
 dependencies:
-  - draco
+  - draco--google
+project: "draco-cmake"

@@ -1,1 +1,5 @@
-project: keyutils-cli-ver
+name: keyutils-cli-cli-version
+version: 0.1.0
+dependencies:
+  - keyutils--kernel/cli
+project: "keyutils-cli-ver"

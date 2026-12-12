@@ -1,5 +1,33 @@
 schema: 1
 port: glib--gnome
+version: "2.90.1"
+version_range: "2.0.0..7.99.99"
+license: "LGPL-2.1-or-later"
+homepage: "https://docs.gtk.org/glib/"
+description: "Modular GLib umbrella composing atomic glib-core, gmodule, gobject, and gio"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://download.gnome.org/sources/glib/{major_minor}/glib-{version}.tar.xz"
+dependencies: []
+
 features:
-  full: { default: true, description: Include all atomic GLib components }
+  core:
+    default: true
+    description: "Include glib--gnome/core"
+    requires: ["glib--gnome/core"]
+  gmodule:
+    default: true
+    description: "Include glib--gnome/gmodule"
+    requires: ["glib--gnome/gmodule"]
+  gobject:
+    default: true
+    description: "Include glib--gnome/gobject"
+    requires: ["glib--gnome/gobject"]
+  gio:
+    default: true
+    description: "Include glib--gnome/gio"
+    requires: ["glib--gnome/gio"]
+  full:
+    default: true
+    description: "Include all atomic GLib components"

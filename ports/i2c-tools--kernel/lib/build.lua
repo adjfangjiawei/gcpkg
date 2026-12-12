@@ -3,17 +3,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return {
-    name = "i2c-tools--kernel/lib",
-    version = "4.4",
-    license = "LGPL-2.1-or-later",
-    homepage = "https://i2c.wiki.kernel.org",
-    description = "Atomic Linux I2C SMBus C library (libi2c + i2c/smbus.h)",
-    source = {
-        url = "https://mirrors.edge.kernel.org/pub/software/utils/i2c-tools/i2c-tools-4.4.tar.xz",
-        sha256 = "8b15f0a880ab87280c40cfd7235cfff28134bf14d5646c07518b1ff6642a2473",
-        strip = 1,
-    },
-    dependencies = {},
     build = function(ctx)
         local cc = ctx.env.CC or "cc"
         local ar = ctx.env.AR or "ar"

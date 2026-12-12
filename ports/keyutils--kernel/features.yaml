@@ -1,17 +1,26 @@
 schema: 1
 port: keyutils--kernel
+version: "1.6.3"
+version_range: "1.0.0..6.99.99"
+license: "GPL-2.0/LGPL-2.1"
+homepage: "https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git"
+description: "Linux kernel keyring suite (meta umbrella over libkeyutils + keyutils-cli)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git/snapshot/keyutils-{version}.tar.gz"
+dependencies: ["keyutils--kernel/lib"]
 
 features:
   cli:
     default: true
-    description: Include keyctl and request-key CLI utilities
+    description: "Include keyctl and request-key CLI utilities"
     dependencies: ["keyutils-cli"]
   static:
     default: true
-    description: Prefer static libkeyutils linkage
+    description: "Prefer static libkeyutils linkage"
     conflicts: ["shared"]
   shared:
     default: false
-    description: Prefer shared libkeyutils linkage
+    description: "Prefer shared libkeyutils linkage"
     conflicts: ["static"]

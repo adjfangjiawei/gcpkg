@@ -1,25 +1,43 @@
 schema: 1
 port: md4c--mity
-
+version: "0.5.2"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://github.com/mity/md4c"
+description: "CommonMark Markdown parser umbrella composing atomic md4c-core and md4c-html"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/mity/md4c/tar.gz/refs/tags/release-{version}"
+dependencies: []
+
 options:
   build_md2html_executable:
-    type: bool
+    type: "bool"
     default: true
-    define: BUILD_MD2HTML_EXECUTABLE
+    define: "BUILD_MD2HTML_EXECUTABLE"
     description: "Build md2html CLI tool"
+
 features:
+  core:
+    default: true
+    description: "Include md4c--mity/core"
+    requires: ["md4c--mity/core"]
+  html:
+    default: true
+    description: "Include md4c--mity/html"
+    requires: ["md4c--mity/html"]
   no-tests:
     default: false
-    description: Disable upstream test suite
+    description: "Disable upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

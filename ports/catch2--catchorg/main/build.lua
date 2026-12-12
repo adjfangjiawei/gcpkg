@@ -4,16 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "catch2--catchorg/main",
-    version = "3.7.1",
-    license = "BSL-1.0",
-    homepage = "https://github.com/catchorg/Catch2",
-    description = "Atomic Catch2 v3 default main() entry library (libCatch2Main, links catch2-core)",
-    source = {
-        url = "https://codeload.github.com/catchorg/Catch2/tar.gz/refs/tags/v3.7.1",
-        strip = 1,
-    },
-    dependencies = { "catch2--catchorg/core" },
     pre_build = function(ctx)
         local core = assert(ctx.dep("catch2--catchorg/core"), "missing catch2-core")
         local cmake = string.format([[

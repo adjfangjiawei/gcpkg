@@ -1,31 +1,44 @@
 schema: 1
 port: sdl2--libsdl-org/ttf
-
+version: "2.24.0"
+version_range: "2.0.0..2.99.99"
+license: "Zlib"
+homepage: "https://github.com/libsdl-org/SDL_ttf"
+description: "TrueType font rendering library for SDL2"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/libsdl-org/SDL_ttf/tar.gz/refs/tags/release-{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/libsdl-org/SDL_ttf/tar.gz/refs/tags/release-2.24.0"
+dependencies: ["sdl2--libsdl-org", "freetype", "suites/cmake"]
+
 options:
   sdl2ttf_samples:
-    type: bool
+    type: "bool"
     default: false
-    define: SDL2TTF_SAMPLES
+    define: "SDL2TTF_SAMPLES"
     description: "Build SDL2_ttf samples"
   sdl2ttf_vendored:
-    type: bool
+    type: "bool"
     default: false
-    define: SDL2TTF_VENDORED
+    define: "SDL2TTF_VENDORED"
     description: "Use vendored FreeType/HarfBuzz"
   sdl2ttf_harfbuzz:
-    type: bool
+    type: "bool"
     default: false
-    define: SDL2TTF_HARFBUZZ
-    description: "Enable HarfBuzz text shaping" 
+    define: "SDL2TTF_HARFBUZZ"
+    description: "Enable HarfBuzz text shaping"
+
 features:
   static:
     default: true
-    description: Build static libSDL2_ttf.a
+    description: "Build static libSDL2_ttf.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libSDL2_ttf.so
+    description: "Build shared libSDL2_ttf.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

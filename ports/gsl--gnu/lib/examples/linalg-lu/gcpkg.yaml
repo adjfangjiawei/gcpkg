@@ -1,1 +1,5 @@
-project: libgsl-lu
+name: gsl-lib-linalg-lu
+version: 0.1.0
+dependencies:
+  - gsl--gnu/lib
+project: "libgsl-lu"

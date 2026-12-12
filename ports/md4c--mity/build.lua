@@ -1,10 +1,3 @@
--- md4c 0.5.2 -- zero-conflict umbrella composing atomic md4c-core and md4c-html.
+-- Pure umbrella composition for md4c--mity (all static metadata & members live in features.yaml).
 local recipe = require("gcpkg.recipe")
-return recipe.meta {
-    name = "md4c--mity",
-    version = "0.5.2",
-    license = "MIT",
-    homepage = "https://github.com/mity/md4c",
-    description = "CommonMark Markdown parser umbrella composing atomic md4c-core and md4c-html",
-    dependencies = { "md4c--mity/core", "md4c--mity/html" },
-}
+return recipe.meta {}

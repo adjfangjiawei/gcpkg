@@ -3,11 +3,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 return recipe.meson {
-    name = "wayland--freedesktop/cursor", version = "1.23.1", license = "MIT",
-    homepage = "https://wayland.freedesktop.org/",
-    description = "Wayland atomic cursor theme loader library (libwayland-cursor)",
-    source = { url = "https://gitlab.freedesktop.org/wayland/wayland/-/releases/1.23.1/downloads/wayland-1.23.1.tar.xz", strip = 1 },
-    dependencies = { "wayland--freedesktop/client" },
     meson = { args = {} },
     post_install = function(ctx)
         for _, other in ipairs({ "wayland-client", "wayland-server", "wayland-egl" }) do

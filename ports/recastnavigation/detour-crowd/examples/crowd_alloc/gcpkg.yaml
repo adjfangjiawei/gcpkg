@@ -1,5 +1,5 @@
-schema: 1
 name: detour-crowd-recastnavigation-crowd_alloc
 version: 0.1.0
 dependencies:
-  recastnavigation/detour-crowd: {}
+  - recastnavigation/detour-crowd
+schema: 1

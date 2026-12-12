@@ -1,0 +1,10 @@
+import("//.gcpkg/inject/gcpkg-gn.gni")
+
+executable("util_linux_libsmartcols_format_table") {
+  sources = [ "main.c" ]
+  include_dirs = gcpkg_include_dirs
+  lib_dirs = gcpkg_lib_dirs
+  libs = gcpkg_libs
+  defines = gcpkg_defines
+  ldflags = gcpkg_ldflags
+}

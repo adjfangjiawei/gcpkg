@@ -1,0 +1,4 @@
+name: md4c-html-01-basic
+version: 0.1.0
+dependencies:
+  - md4c--mity/html

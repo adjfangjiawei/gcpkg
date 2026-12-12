@@ -1,16 +1,74 @@
 schema: 1
 port: spirv-cross--khronosgroup/c
+version: "vulkan-sdk-1.3.296.0"
+version_range: "vulkan-sdk-1.3.296.0..9999.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/KhronosGroup/SPIRV-Cross"
+description: "SPIRV-Cross atomic C API wrapper library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/KhronosGroup/SPIRV-Cross/tar.gz/refs/tags/{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/KhronosGroup/SPIRV-Cross/tar.gz/refs/tags/vulkan-sdk-1.3.296.0"
+dependencies: ["spirv-cross--khronosgroup/glsl", "spirv-cross--khronosgroup/hlsl", "spirv-cross--khronosgroup/msl", "spirv-cross--khronosgroup/cpp", "spirv-cross--khronosgroup/reflect", "suites/cmake"]
+
 options:
-  spirv_cross_cli: { type: bool, default: false, define: SPIRV_CROSS_CLI, description: "Build CLI tool" }
-  spirv_cross_enable_tests: { type: bool, default: false, define: SPIRV_CROSS_ENABLE_TESTS, description: "Build tests" }
-  spirv_cross_enable_glsl: { type: bool, default: true, define: SPIRV_CROSS_ENABLE_GLSL, description: "Enable SPIRV_CROSS_ENABLE_GLSL" }
-  spirv_cross_enable_hlsl: { type: bool, default: true, define: SPIRV_CROSS_ENABLE_HLSL, description: "Enable SPIRV_CROSS_ENABLE_HLSL" }
-  spirv_cross_enable_msl: { type: bool, default: true, define: SPIRV_CROSS_ENABLE_MSL, description: "Enable SPIRV_CROSS_ENABLE_MSL" }
-  spirv_cross_enable_cpp: { type: bool, default: true, define: SPIRV_CROSS_ENABLE_CPP, description: "Enable SPIRV_CROSS_ENABLE_CPP" }
-  spirv_cross_enable_reflect: { type: bool, default: true, define: SPIRV_CROSS_ENABLE_REFLECT, description: "Enable SPIRV_CROSS_ENABLE_REFLECT" }
-  spirv_cross_enable_c_api: { type: bool, default: true, define: SPIRV_CROSS_ENABLE_C_API, description: "Enable SPIRV_CROSS_ENABLE_C_API" }
-  spirv_cross_enable_util: { type: bool, default: false, define: SPIRV_CROSS_ENABLE_UTIL, description: "Enable SPIRV_CROSS_ENABLE_UTIL" }
+  spirv_cross_cli:
+    type: "bool"
+    default: false
+    define: "SPIRV_CROSS_CLI"
+    description: "Build CLI tool"
+  spirv_cross_enable_tests:
+    type: "bool"
+    default: false
+    define: "SPIRV_CROSS_ENABLE_TESTS"
+    description: "Build tests"
+  spirv_cross_enable_glsl:
+    type: "bool"
+    default: true
+    define: "SPIRV_CROSS_ENABLE_GLSL"
+    description: "Enable SPIRV_CROSS_ENABLE_GLSL"
+  spirv_cross_enable_hlsl:
+    type: "bool"
+    default: true
+    define: "SPIRV_CROSS_ENABLE_HLSL"
+    description: "Enable SPIRV_CROSS_ENABLE_HLSL"
+  spirv_cross_enable_msl:
+    type: "bool"
+    default: true
+    define: "SPIRV_CROSS_ENABLE_MSL"
+    description: "Enable SPIRV_CROSS_ENABLE_MSL"
+  spirv_cross_enable_cpp:
+    type: "bool"
+    default: true
+    define: "SPIRV_CROSS_ENABLE_CPP"
+    description: "Enable SPIRV_CROSS_ENABLE_CPP"
+  spirv_cross_enable_reflect:
+    type: "bool"
+    default: true
+    define: "SPIRV_CROSS_ENABLE_REFLECT"
+    description: "Enable SPIRV_CROSS_ENABLE_REFLECT"
+  spirv_cross_enable_c_api:
+    type: "bool"
+    default: true
+    define: "SPIRV_CROSS_ENABLE_C_API"
+    description: "Enable SPIRV_CROSS_ENABLE_C_API"
+  spirv_cross_enable_util:
+    type: "bool"
+    default: false
+    define: "SPIRV_CROSS_ENABLE_UTIL"
+    description: "Enable SPIRV_CROSS_ENABLE_UTIL"
+
 features:
-  static: { default: true, description: Build static libspirv-cross-c.a, args: ["-DBUILD_SHARED_LIBS=OFF"], conflicts: ["shared"] }
-  shared: { default: false, description: Build shared libspirv-cross-c.so, args: ["-DBUILD_SHARED_LIBS=ON"], conflicts: ["static"] }
+  static:
+    default: true
+    description: "Build static libspirv-cross-c.a"
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: "Build shared libspirv-cross-c.so"
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

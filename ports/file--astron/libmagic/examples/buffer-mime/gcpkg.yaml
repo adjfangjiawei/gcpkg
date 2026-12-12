@@ -1,1 +1,5 @@
-project: libmagic-buffer-mime
+name: file-libmagic-buffer-mime
+version: 0.1.0
+dependencies:
+  - file--astron/libmagic
+project: "libmagic-buffer-mime"

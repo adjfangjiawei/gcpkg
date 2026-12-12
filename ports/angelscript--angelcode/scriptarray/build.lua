@@ -4,16 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "angelscript--angelcode/scriptarray",
-    version = "2.37.0",
-    license = "Zlib",
-    homepage = "https://www.angelcode.com/angelscript/",
-    description = "AngelScript array<T> template container add-on library",
-    source = {
-        url = "https://www.angelcode.com/angelscript/sdk/files/angelscript_2.37.0.zip",
-        strip = 1,
-    },
-    dependencies = { "angelscript--angelcode" },
     pre_build = function(ctx)
         local as = assert(ctx.dep("angelscript"), "gcpkg: angelscript-scriptarray requires angelscript")
         local extraIncs = { as.prefix .. "/include" }

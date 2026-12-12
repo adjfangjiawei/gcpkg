@@ -1,1 +1,5 @@
-project: libcap-text
+name: libcap-cap_text_parse
+version: 0.1.0
+dependencies:
+  - libcap--kernel
+project: "libcap-text"

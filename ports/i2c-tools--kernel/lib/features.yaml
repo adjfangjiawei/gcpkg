@@ -1,13 +1,26 @@
 schema: 1
 port: i2c-tools--kernel/lib
+version: "4.4"
+version_range: "4.0.0..9.99.99"
+license: "LGPL-2.1-or-later"
+homepage: "https://i2c.wiki.kernel.org"
+description: "Atomic Linux I2C SMBus C library (libi2c + i2c/smbus.h)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://mirrors.edge.kernel.org/pub/software/utils/i2c-tools/i2c-tools-{version}.tar.xz"
+source:
+  strip: 1
+  url: "https://mirrors.edge.kernel.org/pub/software/utils/i2c-tools/i2c-tools-4.4.tar.xz"
+  sha256: "8b15f0a880ab87280c40cfd7235cfff28134bf14d5646c07518b1ff6642a2473"
+dependencies: []
 
 features:
   static:
     default: true
-    description: Build static libi2c.a
+    description: "Build static libi2c.a"
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libi2c.so
+    description: "Build shared libi2c.so"
     conflicts: ["static"]

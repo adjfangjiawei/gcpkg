@@ -1,14 +1,27 @@
 schema: 1
 port: clipper2--angusjohnson
+version: "1.5.2"
+version_range: "1.0.0..6.99.99"
+license: "BSL-1.0"
+homepage: "https://github.com/AngusJohnson/Clipper2"
+description: "Umbrella meta port composing atomic clipper2-core (2D) + optional clipper2-z (2.5D)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/AngusJohnson/Clipper2/tar.gz/refs/tags/Clipper2_{version}"
-options: {}
+dependencies: []
+
 features:
+  core:
+    default: true
+    description: "Include clipper2--angusjohnson/core"
+    requires: ["clipper2--angusjohnson/core"]
   z:
     default: true
-    description: Include atomic clipper2-z library (USINGZ)
+    description: "Include atomic clipper2-z library (USINGZ)"
     requires: ["clipper2--angusjohnson/z"]
     conflicts: ["no-z"]
   no-z:
     default: false
-    description: 2D clipper2-core only
+    description: "2D clipper2-core only"
     conflicts: ["z"]

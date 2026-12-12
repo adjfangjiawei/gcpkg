@@ -1,3 +1,6 @@
-project: libcmark-cmake
+name: cmark-lib-02-ast-walk-and-cmake
+version: 0.1.0
 dependencies:
+  - cmark--commonmark/lib
   - libcmark
+project: "libcmark-cmake"

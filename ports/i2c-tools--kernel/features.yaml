@@ -1,17 +1,26 @@
 schema: 1
 port: i2c-tools--kernel
+version: "4.4"
+version_range: "4.0.0..9.99.99"
+license: "GPL-2.0"
+homepage: "https://i2c.wiki.kernel.org"
+description: "I2C bus tools and libi2c suite (meta umbrella over libi2c + i2c-tools-cli)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://mirrors.edge.kernel.org/pub/software/utils/i2c-tools/i2c-tools-{version}.tar.xz"
+dependencies: ["i2c-tools--kernel/lib"]
 
 features:
   cli:
     default: true
-    description: Include i2cdetect, i2cdump, i2cget, i2cset, i2ctransfer CLI utilities
+    description: "Include i2cdetect, i2cdump, i2cget, i2cset, i2ctransfer CLI utilities"
     dependencies: ["i2c-tools-cli"]
   static:
     default: true
-    description: Prefer static libi2c linkage
+    description: "Prefer static libi2c linkage"
     conflicts: ["shared"]
   shared:
     default: false
-    description: Prefer shared libi2c linkage
+    description: "Prefer shared libi2c linkage"
     conflicts: ["static"]

@@ -1,6 +1,17 @@
 schema: 1
 port: libseccomp--seccomp/cli
-
+version: "2.6.0"
+version_range: "2.0.0..7.99.99"
+license: "LGPL-2.1"
+homepage: "https://github.com/seccomp/libseccomp"
+description: "Atomic libseccomp CLI tool (scmp_sys_resolver) linking libseccomp"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://github.com/seccomp/libseccomp/releases/download/v{version}/libseccomp-{version}.tar.gz"
-options: {}
+source:
+  url: "https://github.com/seccomp/libseccomp/releases/download/v2.6.0/libseccomp-2.6.0.tar.gz"
+  sha256: "83b6085232d1588c379dc9b9cae47bb37407cf262e6e74993c61ba72d2a784dc"
+  strip: 1
+dependencies: ["libseccomp--seccomp"]
+
 features: {}

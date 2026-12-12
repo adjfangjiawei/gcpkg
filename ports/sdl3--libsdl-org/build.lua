@@ -7,13 +7,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "sdl3--libsdl-org",
-    version = "3.4.20",
-    license = "Zlib",
-    homepage = "https://www.libsdl.org/",
-    description = "SDL3 static library with source-built Wayland/ALSA/udev/dbus ports, no X11/EGL/Vulkan",
-    source = { url = "https://codeload.github.com/libsdl-org/SDL/tar.gz/refs/tags/release-3.4.20", sha256 = "5cb56d4223a41283f3c2baf6f1263fba171692409ae405a50417a7c8e7e28deb", strip = 1 },
-    dependencies = { "alsa-lib--alsa-project", "eudev--gentoo", "libdecor--freedesktop", "libxkbcommon--xkbcommon", "wayland--freedesktop", "wayland--freedesktop/protocols", "dbus--freedesktop" },
     pre_build = function(ctx)
         helpers.restrict_pkgconfig(ctx)
         local checks = util.join(ctx.src, "cmake", "sdlchecks.cmake")

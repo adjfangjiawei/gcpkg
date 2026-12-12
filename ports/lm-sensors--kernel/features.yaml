@@ -1,5 +1,21 @@
 schema: 1
 port: lm-sensors--kernel
-# Umbrella meta-port composing atomic libsensors + sensors-cli.
-options: {}
-features: {}
+version: "3.6.0"
+version_range: "3.0.0..8.99.99"
+license: "GPL-2.0/LGPL-2.1"
+homepage: "https://hwmon.wiki.kernel.org/lm_sensors"
+description: "Hardware monitoring umbrella meta-port (libsensors + sensors-cli)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+dependencies: []
+
+features:
+  lib:
+    default: true
+    description: "Include lm-sensors--kernel/lib"
+    requires: ["lm-sensors--kernel/lib"]
+  cli:
+    default: true
+    description: "Include lm-sensors--kernel/cli"
+    requires: ["lm-sensors--kernel/cli"]

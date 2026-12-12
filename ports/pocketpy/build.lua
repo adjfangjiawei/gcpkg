@@ -1,11 +1,3 @@
--- pocketpy 2.2.0 -- zero-rebuild umbrella meta-port aggregating libpocketpy + pocketpy-cli.
+-- Pure umbrella composition for pocketpy (all static metadata & members live in features.yaml).
 local recipe = require("gcpkg.recipe")
-
-return recipe.meta {
-    name = "pocketpy",
-    version = "2.2.0",
-    license = "MIT",
-    homepage = "https://pocketpy.dev",
-    description = "Umbrella bundle for PocketPy (libpocketpy C11 library + pocketpy-cli interpreter)",
-    dependencies = { "pocketpy/lib" },
-}
+return recipe.meta {}

@@ -1,1 +1,5 @@
-project: lcms2-tools-check
+name: lcms2-tools-cli_tools_check
+version: 0.1.0
+dependencies:
+  - lcms2--mm2/tools
+project: "lcms2-tools-check"

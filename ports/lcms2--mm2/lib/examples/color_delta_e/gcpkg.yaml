@@ -1,1 +1,5 @@
-project: liblcms2-delta-e
+name: lcms2-lib-color_delta_e
+version: 0.1.0
+dependencies:
+  - lcms2--mm2/lib
+project: "liblcms2-delta-e"

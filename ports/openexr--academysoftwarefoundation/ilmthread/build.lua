@@ -4,17 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "openexr--academysoftwarefoundation/ilmthread",
-    version = "3.3.2",
-    license = "BSD-3-Clause",
-    homepage = "https://openexr.com",
-    description = "Atomic OpenEXR IlmThread thread-pool and synchronization library (depends only on openexr-iex)",
-    source = {
-        url = "https://codeload.github.com/AcademySoftwareFoundation/openexr/tar.gz/refs/tags/v3.3.2",
-        strip = 1,
-        extract_paths = { "*/src/lib/IlmThread/*" },
-    },
-    dependencies = { "openexr--academysoftwarefoundation/iex" },
     pre_build = function(ctx)
         local iex = assert(ctx.dep("openexr--academysoftwarefoundation/iex"), "gcpkg: openexr-ilmthread requires openexr-iex")
         local ver = ctx.version or "3.3.2"

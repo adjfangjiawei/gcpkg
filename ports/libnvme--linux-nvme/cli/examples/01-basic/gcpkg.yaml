@@ -1,0 +1,4 @@
+name: libnvme-cli-01-basic
+version: 0.1.0
+dependencies:
+  - libnvme--linux-nvme/cli

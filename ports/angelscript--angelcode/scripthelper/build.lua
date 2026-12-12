@@ -4,16 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "angelscript--angelcode/scripthelper",
-    version = "2.37.0",
-    license = "Zlib",
-    homepage = "https://www.angelcode.com/angelscript/",
-    description = "AngelScript script helper utilities (ExecuteString, exception/config helpers)",
-    source = {
-        url = "https://www.angelcode.com/angelscript/sdk/files/angelscript_2.37.0.zip",
-        strip = 1,
-    },
-    dependencies = { "angelscript--angelcode" },
     pre_build = function(ctx)
         local as = assert(ctx.dep("angelscript"), "gcpkg: angelscript-scripthelper requires angelscript")
         local extraIncs = { as.prefix .. "/include" }

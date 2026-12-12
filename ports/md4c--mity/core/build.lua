@@ -3,13 +3,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 return recipe.cmake {
-    name = "md4c--mity/core",
-    version = "0.5.2",
-    license = "MIT",
-    homepage = "https://github.com/mity/md4c",
-    description = "Atomic MD4C core CommonMark SAX Markdown parser (zero deps, no HTML renderer)",
-    source = { url = "https://codeload.github.com/mity/md4c/tar.gz/refs/tags/release-0.5.2", strip = 1 },
-    dependencies = {},
     pre_build = function(ctx)
         fs.write(util.join(ctx.src, "CMakeLists.txt"), [[
 cmake_minimum_required(VERSION 3.16)

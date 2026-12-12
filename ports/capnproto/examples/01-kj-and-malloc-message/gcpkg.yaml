@@ -1,1 +1,5 @@
-project: capnproto-message
+name: capnproto-01-kj-and-malloc-message
+version: 0.1.0
+dependencies:
+  - capnproto
+project: "capnproto-message"

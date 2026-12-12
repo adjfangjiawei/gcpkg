@@ -1,1 +1,5 @@
-project: as-builder-demo
+name: angelscript-scriptbuilder-01-builder-preprocessor
+version: 0.1.0
+dependencies:
+  - angelscript--angelcode/scriptbuilder
+project: "as-builder-demo"

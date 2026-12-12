@@ -1,12 +1,33 @@
 schema: 1
 port: zopfli--google
+version: "1.0.3"
+version_range: "1.0.0..6.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/google/zopfli"
+description: "Zopfli DEFLATE/gzip/zlib & PNG compression umbrella (libzopfli + libzopflipng + zopfli-cli)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+dependencies: []
 
 features:
+  libzopfli:
+    default: true
+    description: "Include zopfli--google/libzopfli"
+    requires: ["zopfli--google/libzopfli"]
+  libzopflipng:
+    default: true
+    description: "Include zopfli--google/libzopflipng"
+    requires: ["zopfli--google/libzopflipng"]
+  cli:
+    default: true
+    description: "Include zopfli--google/cli"
+    requires: ["zopfli--google/cli"]
   static:
     default: true
-    description: Aggregate static Zopfli libraries and CLI tools
+    description: "Aggregate static Zopfli libraries and CLI tools"
     conflicts: ["shared"]
   shared:
     default: false
-    description: Aggregate shared Zopfli libraries and CLI tools
+    description: "Aggregate shared Zopfli libraries and CLI tools"
     conflicts: ["static"]

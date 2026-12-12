@@ -3,11 +3,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 return recipe.meson {
-    name = "wayland--freedesktop/scanner", version = "1.23.1", license = "MIT",
-    homepage = "https://wayland.freedesktop.org/",
-    description = "Wayland atomic XML protocol C code generator tool (zero libffi/runtime deps)",
-    source = { url = "https://gitlab.freedesktop.org/wayland/wayland/-/releases/1.23.1/downloads/wayland-1.23.1.tar.xz", strip = 1 },
-    dependencies = { "expat--libexpat" },
     meson = { args = {} },
     post_install = function(ctx)
         for _, other in ipairs({ "wayland-client", "wayland-server", "wayland-cursor", "wayland-egl" }) do
@@ -17,5 +12,5 @@ return recipe.meson {
             fs.rm(util.join(ctx.prefix, "lib", "pkgconfig", other .. ".pc"))
         end
     end,
-    exports = { includes = { "@PREFIX@/include" }, libdirs = { "@LIBDIR@" }, libs = {  }, binaries = { "@PREFIX@/bin" } },
+    exports = { includes = { "@PREFIX@/include" }, libdirs = { "@LIBDIR@" }, libs = {}, binaries = { "@PREFIX@/bin" } },
 }

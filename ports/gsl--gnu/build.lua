@@ -1,11 +1,3 @@
--- gsl 2.8 -- zero-rebuild umbrella port aggregating atomic libgsl + gsl-cli.
+-- Pure umbrella composition for gsl--gnu (all static metadata & members live in features.yaml).
 local recipe = require("gcpkg.recipe")
-
-return recipe.meta {
-    name = "gsl--gnu",
-    version = "2.8",
-    license = "GPL-3.0-or-later",
-    homepage = "https://www.gnu.org/software/gsl/",
-    description = "GNU Scientific Library suite (meta umbrella over libgsl + gsl-cli)",
-    dependencies = { "gsl--gnu/lib" },
-}
+return recipe.meta {}

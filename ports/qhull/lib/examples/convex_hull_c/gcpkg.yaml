@@ -1,4 +1,5 @@
 name: libqhull-convex_hull_c
 version: 0.1.0
 dependencies:
+  - qhull/lib
   - libqhull

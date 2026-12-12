@@ -1,15 +1,26 @@
 schema: 1
 port: flatbuffers--google/flatc
+version: "26.12.11"
+version_range: "26.0.0..31.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/google/flatbuffers"
+description: "Atomic FlatBuffers schema compiler (flatc CLI)"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/google/flatbuffers/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/google/flatbuffers/tar.gz/refs/tags/v26.12.11"
+  strip: 1
+dependencies: ["suites/cmake"]
 
 options:
   flatbuffers_build_flathash:
-    type: bool
+    type: "bool"
     default: false
-    define: FLATBUFFERS_BUILD_FLATHASH
+    define: "FLATBUFFERS_BUILD_FLATHASH"
     description: "Also build the flathash utility executable"
 
 features:
   default:
     default: true
-    description: Build the flatc FlatBuffers schema compiler binary
+    description: "Build the flatc FlatBuffers schema compiler binary"

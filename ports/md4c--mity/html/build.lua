@@ -3,13 +3,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 return recipe.cmake {
-    name = "md4c--mity/html",
-    version = "0.5.2",
-    license = "MIT",
-    homepage = "https://github.com/mity/md4c",
-    description = "Atomic MD4C Markdown-to-HTML renderer library (depends on md4c-core)",
-    source = { url = "https://codeload.github.com/mity/md4c/tar.gz/refs/tags/release-0.5.2", strip = 1 },
-    dependencies = { "md4c--mity/core" },
     pre_build = function(ctx)
         local core = assert(ctx.dep("md4c--mity/core"))
         local coreLib = util.join(core.prefix, "lib", "libmd4c.a")

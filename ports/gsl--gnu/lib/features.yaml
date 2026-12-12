@@ -1,15 +1,28 @@
 schema: 1
 port: gsl--gnu/lib
+version: "2.8"
+version_range: "2.0.0..7.99.99"
+license: "GPL-3.0-or-later"
+homepage: "https://www.gnu.org/software/gsl/"
+description: "Atomic GNU Scientific Library (libgsl + libgslcblas, without CLI utilities)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://ftp.gnu.org/gnu/gsl/gsl-{version}.tar.gz"
+source:
+  sha256: "6a99eeed15632c6354895b1dd542ed5a855c0f15d9ad1326c6fe2b2c9e423190"
+  url: "https://ftp.gnu.org/gnu/gsl/gsl-2.8.tar.gz"
+  strip: 1
+dependencies: ["suites/autotools"]
 
 options:
   nls:
-    type: bool
+    type: "bool"
     default: false
     enable: "nls"
     description: "Enable Native Language Support (--enable-nls)"
   silent_rules:
-    type: bool
+    type: "bool"
     default: true
     enable: "silent-rules"
     description: "Use less verbose build output"
@@ -17,14 +30,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libgsl.a and libgslcblas.a
+    description: "Build static libgsl.a and libgslcblas.a"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libgsl.so and libgslcblas.so
+    description: "Build shared libgsl.so and libgslcblas.so"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

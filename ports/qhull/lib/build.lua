@@ -107,16 +107,6 @@ endforeach()
 end
 
 return recipe.cmake {
-    name = "qhull/lib",
-    version = "2020.2",
-    license = "Qhull",
-    homepage = "http://www.qhull.org",
-    description = "Atomic Qhull C computational geometry library (libqhullstatic_r / libqhullstatic / libqhull_r)",
-    source = {
-        url = "https://codeload.github.com/qhull/qhull/tar.gz/refs/tags/v8.0.2",
-        strip = 1,
-    },
-    dependencies = {},
     cmake = { defines = {} },
     pre_build = function(ctx)
         atomic.check_version_range("libqhull", ctx.version, "2020.0", "2020.99")

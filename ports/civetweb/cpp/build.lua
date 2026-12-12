@@ -4,16 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "civetweb/cpp",
-    version = "v1.16",
-    license = "MIT",
-    homepage = "https://github.com/civetweb/civetweb",
-    description = "Atomic CivetWeb C++ wrapper library (CivetServer.h, links civetweb-c)",
-    source = {
-        url = "https://codeload.github.com/civetweb/civetweb/tar.gz/refs/tags/v1.16",
-        strip = 1,
-    },
-    dependencies = { "civetweb/c" },
     pre_build = function(ctx)
         local c = assert(ctx.dep("civetweb/c"), "missing civetweb-c")
         local cmake = string.format([[

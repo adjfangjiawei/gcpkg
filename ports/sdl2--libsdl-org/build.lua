@@ -4,16 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "sdl2--libsdl-org",
-    version = "2.32.2",
-    license = "Zlib",
-    homepage = "https://www.libsdl.org",
-    description = "Simple DirectMedia Layer 2 cross-platform multimedia library",
-    source = {
-        url = "https://github.com/libsdl-org/SDL/releases/download/release-2.32.2/SDL2-2.32.2.tar.gz",
-        strip = 1,
-    },
-    dependencies = {},
     cmake = { defines = {} },
     pre_build = function(ctx)
         -- Modern X11/Xlib.h already defines XGenericEventCookie whenever GenericEvent is present.

@@ -1,0 +1,4 @@
+name: sdl3-ttf-01-basic
+version: 0.1.0
+dependencies:
+  - sdl3--libsdl-org/ttf

@@ -1,15 +1,27 @@
 schema: 1
 port: ftxui--arthursonzogni/dom
+version: "7.0.3"
+version_range: "7.0.0..12.99.99"
+license: "MIT"
+homepage: "https://arthursonzogni.github.io/FTXUI/"
+description: "FTXUI atomic declarative terminal DOM layout library (depends on ftxui-screen)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/ArthurSonzogni/FTXUI/tar.gz/refs/tags/v{version}"
-options: {}
+source:
+  strip: 1
+  url: "https://codeload.github.com/ArthurSonzogni/FTXUI/tar.gz/refs/tags/v7.0.3"
+dependencies: ["ftxui--arthursonzogni/screen", "suites/cmake"]
+
 features:
   static:
     default: true
-    description: Build static libftxui-dom.a
+    description: "Build static libftxui-dom.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libftxui-dom.so
+    description: "Build shared libftxui-dom.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

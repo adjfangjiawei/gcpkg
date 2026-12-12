@@ -1,1 +1,5 @@
-project: argon2-umbrella-demo
+name: argon2-01-lib-and-cli-umbrella
+version: 0.1.0
+dependencies:
+  - argon2--p-h-c
+project: "argon2-umbrella-demo"

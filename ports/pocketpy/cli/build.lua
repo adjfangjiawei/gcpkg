@@ -6,16 +6,6 @@ local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "pocketpy/cli",
-    version = "2.2.0",
-    license = "MIT",
-    homepage = "https://pocketpy.dev",
-    description = "PocketPy standalone CLI interpreter binary (links atomic libpocketpy)",
-    source = {
-        url = "https://codeload.github.com/pocketpy/pocketpy/tar.gz/refs/tags/v2.2.0",
-        strip = 1,
-    },
-    dependencies = { "pocketpy/lib" },
     build = function(ctx)
         atomic.check_version_range("pocketpy-cli", ctx.version, "2.0.0", "2.99.99")
         local bindir = util.join(ctx.prefix, "bin")

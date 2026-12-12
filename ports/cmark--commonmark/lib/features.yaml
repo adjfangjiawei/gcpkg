@@ -1,15 +1,27 @@
 schema: 1
 port: cmark--commonmark/lib
+version: "0.31.2"
+version_range: "0.0.0..5.99.99"
+license: "BSD-2-Clause"
+homepage: "https://github.com/commonmark/cmark"
+description: "Atomic CommonMark C Markdown parser/renderer library (no CLI binary)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/commonmark/cmark/tar.gz/refs/tags/{version}"
-options: {}
+source:
+  url: "https://codeload.github.com/commonmark/cmark/tar.gz/refs/tags/0.31.2"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 features:
   static:
     default: true
-    description: Build static libcmark.a
+    description: "Build static libcmark.a"
     args: ["-DCMARK_STATIC=ON", "-DCMARK_SHARED=OFF", "-DCMARK_TESTS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libcmark.so
+    description: "Build shared libcmark.so"
     args: ["-DCMARK_STATIC=OFF", "-DCMARK_SHARED=ON", "-DCMARK_TESTS=OFF"]
     conflicts: ["static"]

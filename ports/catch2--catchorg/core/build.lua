@@ -4,16 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "catch2--catchorg/core",
-    version = "3.7.1",
-    license = "BSL-1.0",
-    homepage = "https://github.com/catchorg/Catch2",
-    description = "Atomic Catch2 v3 core test framework library (libCatch2, bring your own main)",
-    source = {
-        url = "https://codeload.github.com/catchorg/Catch2/tar.gz/refs/tags/v3.7.1",
-        strip = 1,
-    },
-    dependencies = {},
     cmake = { generator = "Ninja", defines = {} },
     post_install = function(ctx)
         local libdir = util.join(ctx.prefix, "lib")

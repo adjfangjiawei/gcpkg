@@ -1,1 +1,5 @@
-project: libargon2-raw-modes
+name: argon2-lib-02-argon2i-argon2d-raw
+version: 0.1.0
+dependencies:
+  - argon2--p-h-c/lib
+project: "libargon2-raw-modes"

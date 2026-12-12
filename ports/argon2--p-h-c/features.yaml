@@ -1,14 +1,27 @@
 schema: 1
 port: argon2--p-h-c
+version: "20190702"
+version_range: "20190702..9999.99.99"
+license: "CC0-1.0 OR Apache-2.0"
+homepage: "https://github.com/P-H-C/phc-winner-argon2"
+description: "Umbrella meta port composing atomic libargon2 library + argon2-cli utility (zero rebuild)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/P-H-C/phc-winner-argon2/tar.gz/refs/tags/{version}"
-options: {}
+dependencies: []
+
 features:
+  lib:
+    default: true
+    description: "Include argon2--p-h-c/lib"
+    requires: ["argon2--p-h-c/lib"]
   cli:
     default: true
-    description: Include atomic argon2-cli command-line tool
+    description: "Include atomic argon2-cli command-line tool"
     requires: ["argon2--p-h-c/cli"]
     conflicts: ["no-cli"]
   no-cli:
     default: false
-    description: Library only (omit argon2-cli)
+    description: "Library only (omit argon2-cli)"
     conflicts: ["cli"]

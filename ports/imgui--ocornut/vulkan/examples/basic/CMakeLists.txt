@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(imgui_vulkan_basic LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(imgui-vulkan CONFIG REQUIRED)
+add_executable(imgui_vulkan_basic main.cpp)
+target_link_libraries(imgui_vulkan_basic PRIVATE imgui-vulkan::imgui-vulkan)

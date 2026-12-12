@@ -3,16 +3,6 @@ local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 
 return {
-    name = "recastnavigation/detour",
-    version = "1.6.0",
-    license = "Zlib",
-    homepage = "https://recastnav.com",
-    description = "Detour runtime navigation mesh query and pathfinding (atomic component)",
-    source = {
-        url = "https://codeload.github.com/recastnavigation/recastnavigation/tar.gz/refs/tags/v1.6.0",
-        strip = 1,
-    },
-    dependencies = {  },
     build = function(ctx)
         local incdir = util.join(ctx.prefix, "include")
         local libdir = util.join(ctx.prefix, "lib")

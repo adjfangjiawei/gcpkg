@@ -1,15 +1,28 @@
 schema: 1
 port: openexr--academysoftwarefoundation/iex
+version: "3.5.5"
+version_range: "3.0.0..8.99.99"
+license: "BSD-3-Clause"
+homepage: "https://openexr.com"
+description: "Atomic OpenEXR Iex C++ exception-handling library (decoupled from full OpenEXR)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/AcademySoftwareFoundation/openexr/tar.gz/refs/tags/v{version}"
-options: {}
+source:
+  extract_paths: ["*/src/lib/Iex/*", "*/cmake/IexConfig.h.in"]
+  strip: 1
+  url: "https://codeload.github.com/AcademySoftwareFoundation/openexr/tar.gz/refs/tags/v3.5.5"
+dependencies: ["suites/cmake"]
+
 features:
   static:
     default: true
-    description: Build static libIex.a
+    description: "Build static libIex.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libIex.so
+    description: "Build shared libIex.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

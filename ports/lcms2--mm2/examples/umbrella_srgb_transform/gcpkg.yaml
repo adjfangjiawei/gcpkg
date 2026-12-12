@@ -1,3 +1,5 @@
-project: lcms2-umbrella
+name: lcms2-umbrella_srgb_transform
+version: 0.1.0
 dependencies:
-  - lcms2
+  - lcms2--mm2
+project: "lcms2-umbrella"

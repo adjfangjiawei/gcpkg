@@ -1,0 +1,4 @@
+name: msdfgen-ext-01-basic
+version: 0.1.0
+dependencies:
+  - msdfgen--chlumsky/ext

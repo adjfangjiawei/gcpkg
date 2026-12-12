@@ -1,1 +1,5 @@
-project: cjson-umbrella
+name: cjson-01-umbrella-merge-patch
+version: 0.1.0
+dependencies:
+  - cjson--davegamble
+project: "cjson-umbrella"

@@ -1,10 +1,47 @@
 schema: 1
 port: wayland--freedesktop/server
+version: "1.23.1"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://wayland.freedesktop.org/"
+description: "Wayland atomic compositor server protocol library (libwayland-server)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://gitlab.freedesktop.org/wayland/wayland/-/releases/{version}/downloads/wayland-{version}.tar.xz"
+source:
+  url: "https://gitlab.freedesktop.org/wayland/wayland/-/releases/1.23.1/downloads/wayland-1.23.1.tar.xz"
+  strip: 1
+dependencies: ["wayland--freedesktop/scanner", "libffi", "expat--libexpat", "suites/meson"]
+
 options:
-  documentation: { type: bool, default: false, on_args: ["-Ddocumentation=true"], off_args: ["-Ddocumentation=false"], description: "Build docs" }
-  tests: { type: bool, default: false, on_args: ["-Dtests=true"], off_args: ["-Dtests=false"], description: "Build tests" }
-  dtd_validation: { type: bool, default: false, on_args: ["-Ddtd_validation=true"], off_args: ["-Ddtd_validation=false"], description: "Enable DTD validation" }
+  documentation:
+    type: "bool"
+    default: false
+    on_args: ["-Ddocumentation=true"]
+    off_args: ["-Ddocumentation=false"]
+    description: "Build docs"
+  tests:
+    type: "bool"
+    default: false
+    on_args: ["-Dtests=true"]
+    off_args: ["-Dtests=false"]
+    description: "Build tests"
+  dtd_validation:
+    type: "bool"
+    default: false
+    on_args: ["-Ddtd_validation=true"]
+    off_args: ["-Ddtd_validation=false"]
+    description: "Enable DTD validation"
+
 features:
-  static: { default: true, description: Build static library, args: ["-Ddefault_library=static"], conflicts: ["shared"] }
-  shared: { default: false, description: Build shared library, args: ["-Ddefault_library=shared"], conflicts: ["static"] }
+  static:
+    default: true
+    description: "Build static library"
+    args: ["-Ddefault_library=static"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: "Build shared library"
+    args: ["-Ddefault_library=shared"]
+    conflicts: ["static"]

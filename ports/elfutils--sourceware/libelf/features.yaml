@@ -1,10 +1,47 @@
 schema: 1
 port: elfutils--sourceware/libelf
+version: "0.192"
+version_range: "0.0.0..5.99.99"
+license: "LGPL-3.0-or-later"
+homepage: "https://sourceware.org/elfutils/"
+description: "elfutils atomic libelf ELF object file reader/writer library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://sourceware.org/elfutils/ftp/{version}/elfutils-{version}.tar.bz2"
+source:
+  url: "https://sourceware.org/elfutils/ftp/0.192/elfutils-0.192.tar.bz2"
+  strip: 1
+dependencies: ["zlib--madler", "suites/autotools"]
+
 options:
-  debuginfod: { type: bool, default: false, on_args: ["--enable-debuginfod"], off_args: ["--disable-debuginfod"], description: "Build debuginfod" }
-  libdebuginfod: { type: bool, default: false, on_args: ["--enable-libdebuginfod"], off_args: ["--disable-libdebuginfod"], description: "Build libdebuginfod" }
-  nls: { type: bool, default: false, on_args: ["--enable-nls"], off_args: ["--disable-nls"], description: "Enable NLS" }
+  debuginfod:
+    type: "bool"
+    default: false
+    on_args: ["--enable-debuginfod"]
+    off_args: ["--disable-debuginfod"]
+    description: "Build debuginfod"
+  libdebuginfod:
+    type: "bool"
+    default: false
+    on_args: ["--enable-libdebuginfod"]
+    off_args: ["--disable-libdebuginfod"]
+    description: "Build libdebuginfod"
+  nls:
+    type: "bool"
+    default: false
+    on_args: ["--enable-nls"]
+    off_args: ["--disable-nls"]
+    description: "Enable NLS"
+
 features:
-  static: { default: true, description: Build static libelf.a, args: ["--enable-static", "--disable-shared"], conflicts: ["shared"] }
-  shared: { default: false, description: Build shared libelf.so, args: ["--disable-static", "--enable-shared"], conflicts: ["static"] }
+  static:
+    default: true
+    description: "Build static libelf.a"
+    args: ["--enable-static", "--disable-shared"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: "Build shared libelf.so"
+    args: ["--disable-static", "--enable-shared"]
+    conflicts: ["static"]

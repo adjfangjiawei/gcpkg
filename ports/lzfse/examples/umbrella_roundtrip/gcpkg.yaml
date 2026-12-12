@@ -1,1 +1,5 @@
-project: lzfse-umbrella
+name: lzfse-umbrella_roundtrip
+version: 0.1.0
+dependencies:
+  - lzfse
+project: "lzfse-umbrella"

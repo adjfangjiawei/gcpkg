@@ -1,5 +1,17 @@
 schema: 1
 port: lua/cli
+version: "5.4.7"
+version_range: "5.0.0..10.99.99"
+license: "MIT"
+homepage: "https://www.lua.org"
+description: "Lua 5.4 interpreter (lua) and bytecode compiler (luac) linking atomic liblua"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://www.lua.org/ftp/lua-{version}.tar.gz"
-options: {}
+source:
+  url: "https://www.lua.org/ftp/lua-5.4.7.tar.gz"
+  sha256: "9fbf5e28ef86c69858f6d3d34eccc32e911c1a28b4120ff3e84aaa70cfbf1e30"
+  strip: 1
+dependencies: ["lua/liblua"]
+
 features: {}

@@ -1,8 +1,3 @@
--- ncurses 6.5 -- umbrella composing atomic ncurses-suite libraries.
+-- Pure umbrella composition for ncurses--gnu (all static metadata & members live in features.yaml).
 local recipe = require("gcpkg.recipe")
-return recipe.meta {
-    name = "ncurses--gnu", version = "6.5", license = "MIT",
-    homepage = "https://invisible-island.net/ncurses/",
-    description = "Modular ncurses umbrella composing atomic tinfo, ncurses, panel, menu, and form libraries",
-    dependencies = { "ncurses--gnu/tinfo", "ncurses--gnu/core", "ncurses--gnu/panel", "ncurses--gnu/menu", "ncurses--gnu/form" },
-}
+return recipe.meta {}

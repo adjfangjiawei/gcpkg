@@ -6,16 +6,6 @@ local util = require("gcpkg.util")
 local atomic = require("gcpkg.atomic")
 
 return recipe.cmake {
-    name = "soxr/lsr",
-    version = "0.1.3",
-    license = "LGPL-2.1",
-    homepage = "https://sourceforge.net/projects/soxr/",
-    description = "SoX Resampler libsamplerate-compatible wrapper library (libsoxr-lsr)",
-    source = {
-        url = "https://downloads.sourceforge.net/project/soxr/soxr-0.1.3-Source.tar.xz",
-        strip = 1,
-    },
-    dependencies = { "soxr/lib" },
     pre_build = function(ctx)
         local vinfo = atomic.detect_version(ctx.src, ctx.version)
         atomic.check_version_range("libsoxr-lsr", vinfo.version, "0.1.0", "0.2.0")

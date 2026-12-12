@@ -1,17 +1,27 @@
 schema: 1
 port: soxr/lsr
+version: "0.1.3"
+version_range: "0.0.0..5.99.99"
+license: "LGPL-2.1"
+homepage: "https://sourceforge.net/projects/soxr/"
+description: "SoX Resampler libsamplerate-compatible wrapper library (libsoxr-lsr)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://downloads.sourceforge.net/project/soxr/soxr-{version}-Source.tar.xz"
-
-options: {}
+source:
+  strip: 1
+  url: "https://downloads.sourceforge.net/project/soxr/soxr-0.1.3-Source.tar.xz"
+dependencies: ["soxr/lib", "suites/cmake"]
 
 features:
   static:
     default: true
-    description: Build static libsoxr-lsr.a
+    description: "Build static libsoxr-lsr.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libsoxr-lsr.so
+    description: "Build shared libsoxr-lsr.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

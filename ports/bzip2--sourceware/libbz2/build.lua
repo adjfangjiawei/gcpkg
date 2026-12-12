@@ -4,17 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "bzip2--sourceware/libbz2",
-    version = "1.0.8",
-    license = "bzip2-1.0.6",
-    homepage = "https://sourceware.org/bzip2/",
-    description = "Atomic libbz2 lossless block-sorting compression C library (no CLI binaries)",
-    source = {
-        url = "https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz",
-        sha256 = "ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269",
-        strip = 1,
-    },
-    dependencies = {},
     pre_build = function(ctx)
         fs.write(util.join(ctx.src, "CMakeLists.txt"), [[
 cmake_minimum_required(VERSION 3.16)

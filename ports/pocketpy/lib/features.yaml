@@ -1,56 +1,69 @@
 schema: 1
 port: pocketpy/lib
-
+version: "2.2.1"
+version_range: "2.0.0..7.99.99"
+license: "MIT"
+homepage: "https://pocketpy.dev"
+description: "Atomic C11 embeddable Python 3.x interpreter library (libpocketpy only, no CLI)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/pocketpy/pocketpy/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/pocketpy/pocketpy/tar.gz/refs/tags/v2.2.1"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 options:
   pk_build_shared_lib:
-    type: bool
+    type: "bool"
     default: false
-    define: PK_BUILD_SHARED_LIB
+    define: "PK_BUILD_SHARED_LIB"
     description: "Build shared libpocketpy"
   pk_build_static_lib:
-    type: bool
+    type: "bool"
     default: true
-    define: PK_BUILD_STATIC_LIB
+    define: "PK_BUILD_STATIC_LIB"
     description: "Build static libpocketpy"
   pk_enable_os:
-    type: bool
+    type: "bool"
     default: true
-    define: PK_ENABLE_OS
+    define: "PK_ENABLE_OS"
     description: "Enable os/sys/io modules"
   pk_enable_threads:
-    type: bool
+    type: "bool"
     default: false
-    define: PK_ENABLE_THREADS
+    define: "PK_ENABLE_THREADS"
     description: "Enable threading support"
   pk_enable_dll:
-    type: bool
+    type: "bool"
     default: true
-    define: PK_ENABLE_DLL
+    define: "PK_ENABLE_DLL"
     description: "Enable dynamic library loading"
   pk_enable_determinism:
-    type: bool
+    type: "bool"
     default: true
-    define: PK_ENABLE_DETERMINISM
+    define: "PK_ENABLE_DETERMINISM"
     description: "Disable floating-point contraction for determinism"
   pk_enable_watchdog:
-    type: bool
+    type: "bool"
     default: false
-    define: PK_ENABLE_WATCHDOG
+    define: "PK_ENABLE_WATCHDOG"
     description: "Enable execution watchdog timer"
   pk_build_with_unity:
-    type: bool
+    type: "bool"
     default: true
-    define: PK_BUILD_WITH_UNITY
+    define: "PK_BUILD_WITH_UNITY"
     description: "Enable CMake unity build"
+
 features:
   static:
     default: true
-    description: Build static libpocketpy.a
+    description: "Build static libpocketpy.a"
     args: ["-DPK_BUILD_STATIC_LIB=ON", "-DPK_BUILD_SHARED_LIB=OFF", "-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libpocketpy.so
+    description: "Build shared libpocketpy.so"
     args: ["-DPK_BUILD_SHARED_LIB=ON", "-DPK_BUILD_STATIC_LIB=OFF", "-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

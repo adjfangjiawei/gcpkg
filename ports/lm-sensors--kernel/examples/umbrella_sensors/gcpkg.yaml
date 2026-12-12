@@ -1,1 +1,5 @@
-project: lm-sensors-umbrella
+name: lm-sensors-umbrella_sensors
+version: 0.1.0
+dependencies:
+  - lm-sensors--kernel
+project: "lm-sensors-umbrella"

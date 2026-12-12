@@ -1,1 +1,5 @@
-project: libi2c-smbus
+name: i2c-tools-lib-smbus-api
+version: 0.1.0
+dependencies:
+  - i2c-tools--kernel/lib
+project: "libi2c-smbus"

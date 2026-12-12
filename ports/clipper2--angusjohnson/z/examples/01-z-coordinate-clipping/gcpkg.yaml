@@ -1,1 +1,5 @@
-project: clipper2-z-demo
+name: clipper2-z-01-z-coordinate-clipping
+version: 0.1.0
+dependencies:
+  - clipper2--angusjohnson/z
+project: "clipper2-z-demo"

@@ -1,1 +1,5 @@
-project: catch2-core-custom-main
+name: catch2-core-01-custom-main-session
+version: 0.1.0
+dependencies:
+  - catch2--catchorg/core
+project: "catch2-core-custom-main"

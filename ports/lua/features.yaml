@@ -1,5 +1,21 @@
 schema: 1
 port: lua
-# Umbrella meta-port composing atomic liblua + lua-cli.
-options: {}
-features: {}
+version: "5.4.7"
+version_range: "5.0.0..10.99.99"
+license: "MIT"
+homepage: "https://www.lua.org"
+description: "Lua 5.4 umbrella meta-port (liblua + lua-cli)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+dependencies: []
+
+features:
+  liblua:
+    default: true
+    description: "Include lua/liblua"
+    requires: ["lua/liblua"]
+  cli:
+    default: true
+    description: "Include lua/cli"
+    requires: ["lua/cli"]
