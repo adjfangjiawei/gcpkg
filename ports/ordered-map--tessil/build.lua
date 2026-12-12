@@ -1,25 +1,15 @@
--- ordered-map 1.2.0 -- gcpkg port definition.
--- Header-only insertion-order preserving hash map and set.
-
+-- Pure build procedure for ordered-map--tessil (all static metadata lives in features.yaml).
 local recipe = require("gcpkg.recipe")
 
 return recipe.header {
     header = {
-        headers = {
-            { src = "include/tsl", dst = "tsl" },
-          },
+        headers = { { src = "include/tsl", dst = "tsl" } },
         include = "tsl/ordered_map.h",
-        flags = {
-            "-std=c++17",
-          },
-        license_files = {
-            "LICENSE",
-          },
+        cxx = true,
+        cmake_package = "tsl-ordered-map",
+        cmake_target = "tsl::ordered_map",
+        pc_name = "tsl-ordered-map",
+        license_files = { "LICENSE" },
     },
-    exports = {
-      includes = { "@PREFIX@/include" },
-      libdirs = { "@LIBDIR@" },
-      libs = {},
-      binaries = {},
-    },
+    exports = { includes = { "@PREFIX@/include" }, libdirs = { "@LIBDIR@" }, libs = {}, binaries = {} },
 }

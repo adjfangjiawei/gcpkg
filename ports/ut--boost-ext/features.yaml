@@ -1,11 +1,11 @@
 schema: 1
 port: ut--boost-ext
 version: "2.3.1"
-version_range: "2.0.0..7.99.99"
+version_range: "2.0.0..3.99.99"
 license: "BSL-1.0"
 homepage: "https://github.com/boost-ext/ut"
-description: "Boost-ext UT header-only C++20 unit testing framework"
-abi_surface: cxx
+description: "Single-header C++20 micro unit-testing framework (boost::ut)"
+abi_surface: header
 stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
 url_template: "https://codeload.github.com/boost-ext/ut/tar.gz/refs/tags/v{version}"
@@ -13,6 +13,7 @@ source:
   url: "https://codeload.github.com/boost-ext/ut/tar.gz/refs/tags/v2.3.1"
   sha256: "e51bf1873705819730c3f9d2d397268d1c26128565478e2e65b7d0abb45ea9b1"
   strip: 1
+  extract_paths: ["*/include/boost/ut.hpp", "*/LICENSE.md"]
 dependencies: []
 channels:
   vcpkg: "boost-ut"
@@ -20,20 +21,17 @@ channels:
 options:
   cxx_standard:
     type: "enum"
-    default: "17"
-    values: ["11", "14", "17", "20", "23"]
-    description: "Recommended C++ standard for consuming headers"
+    default: "20"
+    values: ["20", "23"]
+    description: "C++ standard for header probe compilation (requires C++20+)"
 
 features:
-  no-tests:
-    default: false
-    description: "Skip the upstream test suite"
   header-only:
     default: true
-    description: "Install headers and compile a probe translation unit"
+    description: "Install ut headers into gcpkg store and compile probe translation unit"
     conflicts: ["vcpkg"]
   vcpkg:
     default: false
-    description: "Install via channels/vcpkg (boost-ut) (scope=system)"
+    description: "Import boost-ut via channels/vcpkg (scope=system)"
     requires: ["channels/vcpkg"]
     conflicts: ["header-only"]

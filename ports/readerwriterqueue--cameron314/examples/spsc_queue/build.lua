@@ -13,7 +13,7 @@ return {
     build = function(ctx)
         local bin = cc.executable {
             cxx = true,
-            sources = { "main.cpp" },
+            sources = { "src/main.cpp" },
             output = ctx.build_dir .. "/readerwriterqueue_spsc_queue",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,

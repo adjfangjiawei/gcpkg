@@ -2,4 +2,3 @@ name: entt-signal-dispatcher
 version: 0.1.0
 dependencies:
   - entt--skypjack
-project: "entt-dispatcher"

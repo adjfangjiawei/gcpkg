@@ -1,39 +1,36 @@
 schema: 1
 port: readerwriterqueue--cameron314
 version: "1.0.7"
-version_range: "1.0.0..6.99.99"
+version_range: "1.0.0..2.99.99"
 license: "BSD-2-Clause"
 homepage: "https://github.com/cameron314/readerwriterqueue"
-description: "Header-only single-producer single-consumer C++ queue"
-abi_surface: cxx
+description: "Header-only fast lock-free single-producer single-consumer (SPSC) queue for C++"
+abi_surface: header
 stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
 url_template: "https://codeload.github.com/cameron314/readerwriterqueue/tar.gz/refs/tags/v{version}"
 source:
   url: "https://codeload.github.com/cameron314/readerwriterqueue/tar.gz/refs/tags/v1.0.7"
   strip: 1
+  extract_paths: ["*/atomicops.h", "*/readerwriterqueue.h", "*/readerwritercircularbuffer.h", "*/LICENSE.md"]
 dependencies: []
+channels:
+  vcpkg: "readerwriterqueue"
 
 options:
-  compile_tests:
-    type: "bool"
-    default: true
-    description: "Compile upstream unit-test TUs during installation for validation and compdb"
   cxx_standard:
     type: "enum"
-    default: "c++11"
-    values: ["c++11", "c++14", "c++17", "c++20", "c++23"]
-    description: "C++ standard used when compiling verification TUs"
+    default: "17"
+    values: ["11", "14", "17", "20", "23"]
+    description: "C++ standard for header probe compilation"
 
 features:
-  no-tests:
-    default: false
-    description: "Skip compiling verification test TUs"
-  static:
+  header-only:
     default: true
-    description: "Header-only library"
-    conflicts: ["shared"]
-  shared:
+    description: "Install readerwriterqueue headers into gcpkg store and compile probe translation unit"
+    conflicts: ["vcpkg"]
+  vcpkg:
     default: false
-    description: "Header-only library"
-    conflicts: ["static"]
+    description: "Import readerwriterqueue via channels/vcpkg (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["header-only"]

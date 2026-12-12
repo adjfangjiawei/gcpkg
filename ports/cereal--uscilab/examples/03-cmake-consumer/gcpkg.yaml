@@ -1,5 +1,0 @@
-name: cereal-03-cmake-consumer
-version: 0.1.0
-dependencies:
-  - cereal--uscilab
-project: "cereal-cmake"

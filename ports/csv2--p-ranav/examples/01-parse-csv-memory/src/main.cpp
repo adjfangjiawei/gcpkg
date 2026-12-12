@@ -2,6 +2,7 @@
 #include <csv2/reader.hpp>
 #include <iostream>
 #include <string>
+
 int main() {
     csv2::Reader<csv2::delimiter<','>, csv2::quote_character<'"'>, csv2::first_row_is_header<true>> csv;
     const std::string data = "name,score\nalice,95\nbob,88\n";

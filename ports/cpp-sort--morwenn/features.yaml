@@ -1,53 +1,36 @@
 schema: 1
 port: cpp-sort--morwenn
-version: "1.17.3"
-version_range: "1.0.0..6.99.99"
+version: "2.2.0"
+version_range: "2.0.0..3.99.99"
 license: "MIT"
 homepage: "https://github.com/Morwenn/cpp-sort"
-description: "Header-only C++ sorting algorithms"
-abi_surface: cxx
+description: "Header-only C++17 sorting algorithms, sorters, and adapters library (cppsort)"
+abi_surface: header
 stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
-url_template: "https://codeload.github.com/Morwenn/cpp-sort/tar.gz/refs/tags/{version}"
+url_template: "https://codeload.github.com/Morwenn/cpp-sort/tar.gz/refs/tags/v{version}"
 source:
+  url: "https://codeload.github.com/Morwenn/cpp-sort/tar.gz/refs/tags/v2.2.0"
   strip: 1
-  url: "https://codeload.github.com/Morwenn/cpp-sort/tar.gz/refs/tags/1.17.3"
-dependencies: ["suites/cmake"]
+  extract_paths: ["*/include/cpp-sort/*", "*/LICENSE.txt"]
+dependencies: []
+channels:
+  vcpkg: "cpp-sort"
 
 options:
-  build_testing:
-    type: "bool"
-    default: false
-    define: "BUILD_TESTING"
-    description: "CMake define -DBUILD_TESTING"
-  cppsort_build_examples:
-    type: "bool"
-    default: false
-    define: "CPPSORT_BUILD_EXAMPLES"
-    description: "CMake define -DCPPSORT_BUILD_EXAMPLES"
-  cppsort_build_testing:
-    type: "bool"
-    default: false
-    define: "CPPSORT_BUILD_TESTING"
-    description: "CMake define -DCPPSORT_BUILD_TESTING"
-  cppsort_use_libassert:
-    type: "bool"
-    default: false
-    define: "CPPSORT_USE_LIBASSERT"
-    description: "CMake define -DCPPSORT_USE_LIBASSERT"
+  cxx_standard:
+    type: "enum"
+    default: "17"
+    values: ["17", "20", "23"]
+    description: "C++ standard for header probe compilation"
 
 features:
-  no-tests:
-    default: false
-    description: "Skip the upstream test suite"
-    args: ["-DBUILD_TESTING=OFF"]
-  static:
+  header-only:
     default: true
-    description: "Build static libraries"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
-  shared:
+    description: "Install cpp-sort headers into gcpkg store and compile probe translation unit"
+    conflicts: ["vcpkg"]
+  vcpkg:
     default: false
-    description: "Build shared libraries"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: "Import cpp-sort via channels/vcpkg (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["header-only"]

@@ -1,11 +1,11 @@
 schema: 1
 port: csv2--p-ranav
 version: "0.2"
-version_range: "0.0.0..5.99.99"
+version_range: "0.1..1.99"
 license: "MIT"
 homepage: "https://github.com/p-ranav/csv2"
-description: "Fast CSV parser and writer for modern C++"
-abi_surface: cxx
+description: "Header-only fast C++11/17 CSV reader and writer using memory-mapped IO"
+abi_surface: header
 stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
 url_template: "https://codeload.github.com/p-ranav/csv2/tar.gz/refs/tags/v{version}"
@@ -13,104 +13,25 @@ source:
   url: "https://codeload.github.com/p-ranav/csv2/tar.gz/refs/tags/v0.2"
   sha256: "30e9ac5e83520475a274ec04494ad24d602a15bb75839610b51432e50a98048d"
   strip: 1
-dependencies: ["suites/cmake"]
+  extract_paths: ["*/include/csv2/*", "*/LICENSE", "*/LICENSE.mio"]
+dependencies: []
+channels:
+  vcpkg: "csv2"
 
 options:
-  csv2_build_tests:
-    type: "bool"
-    default: false
-    define: "CSV2_BUILD_TESTS"
-    description: "CMake define -DCSV2_BUILD_TESTS"
-  csv2_demo:
-    type: "bool"
-    default: false
-    define: "CSV2_DEMO"
-    description: "CMake define -DCSV2_DEMO"
-  csv2_samples:
-    type: "bool"
-    default: false
-    define: "CSV2_SAMPLES"
-    description: "CMake define -DCSV2_SAMPLES"
+  cxx_standard:
+    type: "enum"
+    default: "17"
+    values: ["11", "14", "17", "20", "23"]
+    description: "C++ standard for header probe compilation"
 
 features:
-  headers:
+  header-only:
     default: true
-    description: "Install include/csv2/{mio,parameters,reader,writer}.hpp"
-    args: []
-  no-headers:
+    description: "Install csv2 headers into gcpkg store and compile probe translation unit"
+    conflicts: ["vcpkg"]
+  vcpkg:
     default: false
-    description: "Opt out of the public header install"
-    conflicts: ["headers"]
-    args: []
-  tests:
-    default: true
-    description: "Build and run the upstream doctest suite (CSV2_BUILD_TESTS=ON, vendored doctest.hpp, reads test/inputs/*.csv) and require 'Status: SUCCESS'"
-    args: ["-DCSV2_BUILD_TESTS=ON"]
-  no-tests:
-    default: false
-    description: "Opt out of the tests capability (same switch as above, reversed)"
-    conflicts: ["tests"]
-    args: ["-DCSV2_BUILD_TESTS=OFF"]
-  samples:
-    default: true
-    description: "Forward CSV2_SAMPLES=ON (dead option upstream at this tag: no samples/ directory exists; the port records the accepted cache value)"
-    args: ["-DCSV2_SAMPLES=ON"]
-  no-samples:
-    default: false
-    description: "Opt out of the samples capability (same switch as above, reversed)"
-    conflicts: ["samples"]
-    args: ["-DCSV2_SAMPLES=OFF"]
-  demo:
-    default: true
-    description: "Forward CSV2_DEMO=ON (dead option upstream at this tag: no demo/ target exists; the port records the accepted cache value)"
-    args: ["-DCSV2_DEMO=ON"]
-  no-demo:
-    default: false
-    description: "Opt out of the demo capability (same switch as above, reversed)"
-    conflicts: ["demo"]
-    args: ["-DCSV2_DEMO=OFF"]
-  pkgconfig:
-    default: true
-    description: "Install the csv2.pc that upstream's CMakeLists generates"
-    args: []
-  no-pkgconfig:
-    default: false
-    description: "Opt out of the pkg-config metadata"
-    conflicts: ["pkgconfig"]
-    args: []
-  cmake-package:
-    default: true
-    description: "Install the upstream CONFIG package for find_package(csv2 CONFIG)"
-    args: []
-  no-cmake-package:
-    default: false
-    description: "Opt out of the CONFIG package"
-    conflicts: ["cmake-package"]
-    args: []
-  sanity:
-    default: true
-    description: "Compile, link and run a consumer against the INSTALLED headers (reader + writer round trip)"
-    args: []
-  no-sanity:
-    default: false
-    description: "Opt out of the installed-tree consumer check"
-    conflicts: ["sanity"]
-    args: []
-  docs:
-    default: true
-    description: "Install README.md into share/doc/csv2"
-    args: []
-  no-docs:
-    default: false
-    description: "Opt out of the documentation install"
-    conflicts: ["docs"]
-    args: []
-  license:
-    default: true
-    description: "Install LICENSE and the bundled LICENSE.mio (mio memory-mapped IO)"
-    args: []
-  no-license:
-    default: false
-    description: "Opt out of the license install"
-    conflicts: ["license"]
-    args: []
+    description: "Import csv2 via channels/vcpkg (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["header-only"]

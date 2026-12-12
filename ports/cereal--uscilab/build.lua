@@ -1,21 +1,15 @@
--- cereal 1.3.2 -- gcpkg port definition.
--- Header-only C++ serialization; just upstream install rules.
-
+-- Pure build procedure for cereal--uscilab (all static metadata lives in features.yaml).
 local recipe = require("gcpkg.recipe")
 
-return recipe.cmake {
-    cmake = {
-        defines = { CMAKE_BUILD_TYPE = "Release", CMAKE_INSTALL_LIBDIR = "lib" },
-        args = {},
+return recipe.header {
+    header = {
+        headers = { { src = "include/cereal", dst = "cereal" } },
+        include = "cereal/cereal.hpp",
+        cxx = true,
+        cmake_package = "cereal",
+        cmake_target = "cereal::cereal",
+        pc_name = "cereal",
+        license_files = { "LICENSE" },
     },
-    exports = {
-      includes = {
-        "@PREFIX@/include",
-      },
-      libdirs = {
-        "@LIBDIR@",
-      },
-      libs = {},
-      binaries = {},
-    },
+    exports = { includes = { "@PREFIX@/include" }, libdirs = { "@LIBDIR@" }, libs = {}, binaries = {} },
 }

@@ -7,9 +7,9 @@ OUT := .gcpkg/build/pegtl_peg_grammar
 
 all: $(OUT)
 
-$(OUT): main.cpp
+$(OUT): src/main.cpp
 	@mkdir -p .gcpkg/build
-	$(CXX) -std=c++17 -O2 $(CPPFLAGS) $(CXXFLAGS) main.cpp $(LDFLAGS) $(LDLIBS) -o $(OUT)
+	$(CXX) -std=c++17 -O2 $(CPPFLAGS) $(CXXFLAGS) src/main.cpp $(LDFLAGS) $(LDLIBS) -o $(OUT)
 
 clean:
 	rm -f $(OUT)

@@ -7,9 +7,9 @@ OUT := .gcpkg/build/ut_boost_ut_suite
 
 all: $(OUT)
 
-$(OUT): main.cpp
+$(OUT): src/main.cpp
 	@mkdir -p .gcpkg/build
-	$(CXX) -std=c++20 -O2 $(CPPFLAGS) $(CXXFLAGS) main.cpp $(LDFLAGS) $(LDLIBS) -o $(OUT)
+	$(CXX) -std=c++20 -O2 $(CPPFLAGS) $(CXXFLAGS) src/main.cpp $(LDFLAGS) $(LDLIBS) -o $(OUT)
 
 clean:
 	rm -f $(OUT)

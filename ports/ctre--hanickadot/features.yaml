@@ -1,43 +1,47 @@
 schema: 1
 port: ctre--hanickadot
 version: "3.11.0"
-version_range: "3.0.0..8.99.99"
+version_range: "3.0.0..4.99.99"
 license: "Apache-2.0"
 homepage: "https://github.com/hanickadot/compile-time-regular-expressions"
-description: "Compile-Time Regular Expressions in C++17/20"
-abi_surface: cxx
+description: "Header-only Compile-Time Regular Expressions library for C++17/20"
+abi_surface: header
 stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
 url_template: "https://codeload.github.com/hanickadot/compile-time-regular-expressions/tar.gz/refs/tags/v{version}"
 source:
-  strip: 1
   url: "https://codeload.github.com/hanickadot/compile-time-regular-expressions/tar.gz/refs/tags/v3.11.0"
-dependencies: ["suites/cmake"]
+  strip: 1
+  extract_paths: ["*/include/*", "*/LICENSE"]
+dependencies: []
+channels:
+  brew: "ctre"
+  vcpkg: "ctre"
 
 options:
-  ctre_build_tests:
-    type: "bool"
-    default: false
-    define: "CTRE_BUILD_TESTS"
-    description: "Build CTRE tests"
-  ctre_build_package:
-    type: "bool"
-    default: false
-    define: "CTRE_BUILD_PACKAGE"
-    description: "Build CTRE package"
+  cxx_standard:
+    type: "enum"
+    default: "20"
+    values: ["17", "20", "23"]
+    description: "C++ standard for header probe compilation (C++20 recommended for string-literal NTTPs)"
 
 features:
-  no-tests:
-    default: false
-    description: "Disable upstream test suite"
-    args: ["-DCTRE_BUILD_TESTS=OFF"]
-  static:
+  header-only:
     default: true
-    description: "Build static libraries"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
-  shared:
+    description: "Install ctre headers into gcpkg store and compile probe translation unit"
+    conflicts: ["system", "brew", "vcpkg"]
+  system:
     default: false
-    description: "Build shared libraries"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: "Install via auto-detected OS channel (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["header-only", "brew", "vcpkg"]
+  brew:
+    default: false
+    description: "Install Homebrew ctre via channels/brew (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["header-only", "system", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Import ctre via channels/vcpkg (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["header-only", "system", "brew"]

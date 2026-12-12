@@ -1,58 +1,64 @@
 schema: 1
 port: date--howardhinnant
 version: "3.0.6"
-version_range: "3.0.0..8.99.99"
+version_range: "3.0.0..4.99.99"
 license: "MIT"
 homepage: "https://github.com/HowardHinnant/date"
-description: "Header-only C++ date and time-zone library"
-abi_surface: cxx
+description: "Header-only C++11/17 calendar date and formatting library (Howard Hinnant's date.h)"
+abi_surface: header
 stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
 url_template: "https://codeload.github.com/HowardHinnant/date/tar.gz/refs/tags/v{version}"
 source:
-  strip: 1
   url: "https://codeload.github.com/HowardHinnant/date/tar.gz/refs/tags/v3.0.6"
-dependencies: ["suites/cmake"]
+  strip: 1
+  extract_paths: ["*/include/date/*", "*/LICENSE.txt"]
+dependencies: []
+channels:
+  apt: "libhowardhinnant-date-dev"
+  dnf: "date-devel"
+  brew: "howard-hinnant-date"
+  vcpkg: "date"
 
 options:
-  build_testing:
+  cxx_standard:
+    type: "enum"
+    default: "17"
+    values: ["11", "14", "17", "20", "23"]
+    description: "C++ standard for header probe compilation"
+  only_c_locale:
     type: "bool"
     default: false
-    define: "BUILD_TESTING"
-    description: "CMake define -DBUILD_TESTING"
-  build_tz_lib:
-    type: "bool"
-    default: false
-    define: "BUILD_TZ_LIB"
-    description: "CMake define -DBUILD_TZ_LIB"
-  enable_date_install:
-    type: "bool"
-    default: true
-    define: "ENABLE_DATE_INSTALL"
-    description: "CMake define -DENABLE_DATE_INSTALL"
-  enable_date_testing:
-    type: "bool"
-    default: false
-    define: "ENABLE_DATE_TESTING"
-    description: "CMake define -DENABLE_DATE_TESTING"
-  use_system_tz_db:
-    type: "bool"
-    default: true
-    define: "USE_SYSTEM_TZ_DB"
-    description: "CMake define -DUSE_SYSTEM_TZ_DB"
+    defines_cpp: ["ONLY_C_LOCALE=1"]
+    description: "Restrict date parsing/formatting to the C locale (ONLY_C_LOCALE=1)"
 
 features:
-  no-tests:
-    default: false
-    description: "Skip the upstream test suite"
-    args: ["-DBUILD_TESTING=OFF"]
-  static:
+  header-only:
     default: true
-    description: "Build static libraries"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
-  shared:
+    description: "Install date headers into gcpkg store and compile probe translation unit"
+    conflicts: ["system", "apt", "dnf", "brew", "vcpkg"]
+  system:
     default: false
-    description: "Build shared libraries"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: "Install via auto-detected OS channel (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["header-only", "apt", "dnf", "brew", "vcpkg"]
+  apt:
+    default: false
+    description: "Install Debian/Ubuntu libhowardhinnant-date-dev via channels/apt (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["header-only", "system", "dnf", "brew", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install Fedora/RHEL date-devel via channels/dnf (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["header-only", "system", "apt", "brew", "vcpkg"]
+  brew:
+    default: false
+    description: "Install Homebrew howard-hinnant-date via channels/brew (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["header-only", "system", "apt", "dnf", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Import date via channels/vcpkg (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["header-only", "system", "apt", "dnf", "brew"]

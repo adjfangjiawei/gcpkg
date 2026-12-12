@@ -1,4 +1,5 @@
 #include <entt/entt.hpp>
+#include <cassert>
 #include <iostream>
 
 struct DamageEvent { int amount; };
@@ -14,7 +15,7 @@ int main() {
     disp.trigger(DamageEvent{15});
     disp.enqueue<DamageEvent>(27);
     disp.update();
-    if (l.total != 42) return 1;
-    std::cout << "entt dispatcher OK: total=" << l.total << "\n";
+    assert(l.total == 42);
+    std::cout << "entt dispatcher verified: total=" << l.total << "\n";
     return 0;
 }

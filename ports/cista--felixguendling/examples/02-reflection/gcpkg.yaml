@@ -1,0 +1,4 @@
+name: cista-02-reflection
+version: 0.1.0
+dependencies:
+  - cista--felixguendling

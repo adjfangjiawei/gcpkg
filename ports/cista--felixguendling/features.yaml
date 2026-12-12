@@ -1,104 +1,42 @@
 schema: 1
 port: cista--felixguendling
 version: "0.16"
-version_range: "0.0.0..5.99.99"
+version_range: "0.12..1.99"
 license: "MIT"
 homepage: "https://github.com/felixguendling/cista"
-description: "C++17 zero-copy serialization and reflection library"
-abi_surface: cxx
+description: "Header-only C++17 zero-copy binary serialization and reflection library"
+abi_surface: header
 stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
 url_template: "https://codeload.github.com/felixguendling/cista/tar.gz/refs/tags/v{version}"
 source:
-  sha256: "55832c0e723568bd3abdfd70e7ba4dca777dfaada63f4da74f325f868f95694e"
   url: "https://codeload.github.com/felixguendling/cista/tar.gz/refs/tags/v0.16"
+  sha256: "55832c0e723568bd3abdfd70e7ba4dca777dfaada63f4da74f325f868f95694e"
   strip: 1
-dependencies: ["suites/cmake"]
+  extract_paths: ["*/include/cista/*", "*/LICENSE"]
+dependencies: []
+channels:
+  vcpkg: "cista"
 
 options:
-  cista_coverage:
+  cxx_standard:
+    type: "enum"
+    default: "17"
+    values: ["17", "20", "23"]
+    description: "C++ standard for header probe compilation"
+  zero_out:
     type: "bool"
     default: false
-    define: "CISTA_COVERAGE"
-    description: "CMake define -DCISTA_COVERAGE"
-  cista_fmt:
-    type: "bool"
-    default: false
-    define: "CISTA_FMT"
-    description: "CMake define -DCISTA_FMT"
-  cista_generate_to_tuple:
-    type: "bool"
-    default: false
-    define: "CISTA_GENERATE_TO_TUPLE"
-    description: "CMake define -DCISTA_GENERATE_TO_TUPLE"
-  cista_hash:
-    type: "string"
-    default: "FNV1A"
-    define: "CISTA_HASH"
-    description: "CMake define -DCISTA_HASH"
-  cista_use_mimalloc:
-    type: "bool"
-    default: false
-    define: "CISTA_USE_MIMALLOC"
-    description: "CMake define -DCISTA_USE_MIMALLOC"
-  cista_zero_out:
-    type: "bool"
-    default: false
-    define: "CISTA_ZERO_OUT"
-    description: "CMake define -DCISTA_ZERO_OUT"
+    defines_cpp: ["CISTA_ZERO_OUT"]
+    description: "Zero out padding bytes during serialization (CISTA_ZERO_OUT)"
 
 features:
-  tests:
+  header-only:
     default: true
-    description: "Build and run both of upstream's doctest binaries (EXCLUDE_FROM_ALL upstream): cista-test over the 50 test/*.cc TUs against the modular headers, and cista-test-single-header over the same TUs against the amalgamated cista.h from tools/uniter. Require doctest's 'Status: SUCCESS' and the full case count from each, and register both runs with CTest. tools/uniter/uniter.cc is patched in pre_build so that an include it cannot expand (fmt/ranges.h, named inside a guarded __has_include block) is kept verbatim instead of being dropped"
-    args: []
-  no-tests:
+    description: "Install cista headers into gcpkg store and compile probe translation unit"
+    conflicts: ["vcpkg"]
+  vcpkg:
     default: false
-    description: "Opt out of the upstream test binaries"
-    conflicts: ["tests"]
-    args: ["-DBUILD_TESTING=OFF"]
-  pkgconfig:
-    default: true
-    description: "Write lib/pkgconfig/cista.pc for the installed tree (upstream installs none)"
-    args: []
-  no-pkgconfig:
-    default: false
-    description: "Opt out of the pkg-config file"
-    conflicts: ["pkgconfig"]
-    args: []
-  cmake-package:
-    default: true
-    description: "Assert upstream's CONFIG package is installed (lib/cmake/cista: cistaConfig.cmake, cistaConfigVersion.cmake, cistaTargets.cmake, namespace cista::)"
-    args: []
-  no-cmake-package:
-    default: false
-    description: "Opt out of the CONFIG package check"
-    conflicts: ["cmake-package"]
-    args: []
-  sanity:
-    default: true
-    description: "Compile, link and run a consumer against the INSTALLED headers: serialize a vector<struct> and deserialize it back, plus a to_tuple check"
-    args: []
-  no-sanity:
-    default: false
-    description: "Opt out of the installed-tree consumer check"
-    conflicts: ["sanity"]
-    args: []
-  docs:
-    default: true
-    description: "Install README.md into share/doc/cista"
-    args: []
-  no-docs:
-    default: false
-    description: "Opt out of the documentation install"
-    conflicts: ["docs"]
-    args: []
-  license:
-    default: true
-    description: "Install LICENSE into share/doc/cista"
-    args: []
-  no-license:
-    default: false
-    description: "Opt out of the license install"
-    conflicts: ["license"]
-    args: []
+    description: "Import cista via channels/vcpkg (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["header-only"]

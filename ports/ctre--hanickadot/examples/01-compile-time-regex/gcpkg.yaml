@@ -2,4 +2,3 @@ name: ctre-01-compile-time-regex
 version: 0.1.0
 dependencies:
   - ctre--hanickadot
-project: "ctre-regex"

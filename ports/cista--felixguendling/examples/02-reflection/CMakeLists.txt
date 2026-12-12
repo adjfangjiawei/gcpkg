@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(cista_02_reflection LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(cista CONFIG REQUIRED)
+add_executable(cista_02_reflection src/main.cpp)
+target_link_libraries(cista_02_reflection PRIVATE cista::cista)

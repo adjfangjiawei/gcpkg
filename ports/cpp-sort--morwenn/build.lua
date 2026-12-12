@@ -1,21 +1,15 @@
--- cpp-sort 1.17.0 -- gcpkg port definition.
--- Header-only C++ sorting algorithms.
-
+-- Pure build procedure for cpp-sort--morwenn (all static metadata lives in features.yaml).
 local recipe = require("gcpkg.recipe")
 
-return recipe.cmake {
-    cmake = {
-        defines = { CMAKE_BUILD_TYPE = "Release", CMAKE_INSTALL_LIBDIR = "lib" },
-        args = {},
+return recipe.header {
+    header = {
+        headers = { { src = "include/cpp-sort", dst = "cpp-sort" } },
+        include = "cpp-sort/sorters.h",
+        cxx = true,
+        cmake_package = "cpp-sort",
+        cmake_target = "cpp-sort::cpp-sort",
+        pc_name = "cpp-sort",
+        license_files = { "LICENSE.txt" },
     },
-    exports = {
-      includes = {
-        "@PREFIX@/include",
-      },
-      libdirs = {
-        "@LIBDIR@",
-      },
-      libs = {},
-      binaries = {},
-    },
+    exports = { includes = { "@PREFIX@/include" }, libdirs = { "@LIBDIR@" }, libs = {}, binaries = {} },
 }

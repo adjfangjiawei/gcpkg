@@ -1,5 +1,0 @@
-name: csv2-02-cmake-consumer
-version: 0.1.0
-dependencies:
-  - csv2--p-ranav
-project: "csv2-cmake"

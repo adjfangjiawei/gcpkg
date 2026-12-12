@@ -21,7 +21,7 @@ return {
             libs = ctx.libs,
             link_flags = ctx.link_flags,
             defines = ctx.defines,
-            flags = { "-std=c++17", "-O2" },
+            flags = { "-std=c++20", "-O2" },
             cwd = ctx.project_dir,
             compiler = ctx.compiler and ctx.compiler.cxx or nil,
             record = ctx.record,

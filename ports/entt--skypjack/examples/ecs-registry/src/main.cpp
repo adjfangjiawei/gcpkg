@@ -1,4 +1,5 @@
 #include <entt/entt.hpp>
+#include <cassert>
 #include <iostream>
 
 struct Position { float x, y; };
@@ -18,7 +19,7 @@ int main() {
         pos.y += vel.dy;
         ++moved;
     });
-    if (moved != 5) return 1;
-    std::cout << "entt ECS view OK: moved=" << moved << "\n";
+    assert(moved == 5);
+    std::cout << "entt ECS view verified: moved=" << moved << "\n";
     return 0;
 }

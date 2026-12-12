@@ -29,7 +29,7 @@ int main() {
     { cereal::BinaryOutputArchive boa(bs); boa(src); }
     Record dst2{};
     { cereal::BinaryInputArchive bia(bs); bia(dst2); }
-    assert(dst2.name == "gcpkg");
-    std::cout << "cereal JSON+Binary roundtrip OK: " << ss.str();
+    assert(dst2.name == "gcpkg" && dst2.scores[2] == 30);
+    std::cout << "cereal JSON+Binary roundtrip verified (" << dst2.scores.size() << " scores)\n";
     return 0;
 }

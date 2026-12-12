@@ -13,6 +13,6 @@ int main() {
     std::map<std::string, int> out;
     { cereal::XMLInputArchive ia(ss); ia(out); }
     assert(out["a"] == 1 && out["b"] == 2);
-    std::cout << "cereal XML roundtrip OK (entries=" << out.size() << ")\n";
+    std::cout << "cereal XML roundtrip verified (entries=" << out.size() << ")\n";
     return 0;
 }

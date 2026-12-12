@@ -1,5 +1,0 @@
-name: concurrentqueue-02-cmake-consumer
-version: 0.1.0
-dependencies:
-  - concurrentqueue--cameron314
-project: "concurrentqueue-cmake"

@@ -1,6 +1,8 @@
 #include <CLI/CLI.hpp>
 #include <cassert>
 #include <iostream>
+#include <string>
+
 int main() {
     CLI::App app{"Demo CLI11"};
     int port = 80;

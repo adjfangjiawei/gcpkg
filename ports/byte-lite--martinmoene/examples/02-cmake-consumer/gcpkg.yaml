@@ -1,5 +1,0 @@
-name: byte-lite-02-cmake-consumer
-version: 0.1.0
-dependencies:
-  - byte-lite--martinmoene
-project: "byte-lite-cmake"

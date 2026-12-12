@@ -1,5 +1,0 @@
-name: date-02-cmake-consumer
-version: 0.1.0
-dependencies:
-  - date--howardhinnant
-project: "date-cmake"

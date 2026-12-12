@@ -1,18 +1,19 @@
 schema: 1
 port: sparse-map--tessil
 version: "0.7.0"
-version_range: "0.0.0..5.99.99"
+version_range: "0.5.0..1.99.99"
 license: "MIT"
 homepage: "https://github.com/Tessil/sparse-map"
-description: "Header-only sparse hash map and set"
-abi_surface: cxx
+description: "Header-only C++ memory-efficient sparse hash map and set (tsl::sparse_map)"
+abi_surface: header
 stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
 url_template: "https://codeload.github.com/Tessil/sparse-map/tar.gz/refs/tags/v{version}"
 source:
+  url: "https://codeload.github.com/Tessil/sparse-map/tar.gz/refs/tags/v0.7.0"
   sha256: "b603a24f596f95a06ec1d437f4cb928c2647cf9bc73b751ac6fb82deb7863d98"
   strip: 1
-  url: "https://codeload.github.com/Tessil/sparse-map/tar.gz/refs/tags/v0.7.0"
+  extract_paths: ["*/include/tsl/*", "*/LICENSE"]
 dependencies: []
 channels:
   vcpkg: "tsl-sparse-map"
@@ -22,18 +23,15 @@ options:
     type: "enum"
     default: "17"
     values: ["11", "14", "17", "20", "23"]
-    description: "Recommended C++ standard for consuming headers"
+    description: "C++ standard for header probe compilation"
 
 features:
-  no-tests:
-    default: false
-    description: "Skip the upstream test suite"
   header-only:
     default: true
-    description: "Install headers and compile a probe translation unit"
+    description: "Install sparse-map headers into gcpkg store and compile probe translation unit"
     conflicts: ["vcpkg"]
   vcpkg:
     default: false
-    description: "Install via channels/vcpkg (tsl-sparse-map) (scope=system)"
+    description: "Import tsl-sparse-map via channels/vcpkg (scope=system)"
     requires: ["channels/vcpkg"]
     conflicts: ["header-only"]

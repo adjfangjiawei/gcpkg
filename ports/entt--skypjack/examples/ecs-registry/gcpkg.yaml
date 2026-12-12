@@ -2,4 +2,3 @@ name: entt-ecs-registry
 version: 0.1.0
 dependencies:
   - entt--skypjack
-project: "entt-ecs"

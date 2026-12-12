@@ -2,4 +2,3 @@ name: expected-lite-basic-expected
 version: 0.1.0
 dependencies:
   - expected-lite--martinmoene
-project: "expected-lite-basic"

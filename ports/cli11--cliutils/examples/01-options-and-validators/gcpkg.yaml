@@ -2,4 +2,3 @@ name: cli11-01-options-and-validators
 version: 0.1.0
 dependencies:
   - cli11--cliutils
-project: "cli11-options"

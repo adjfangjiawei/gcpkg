@@ -2,4 +2,3 @@ name: ut-boost_ut_suite
 version: 0.1.0
 dependencies:
   - ut--boost-ext
-schema: 1

@@ -1,17 +1,18 @@
 schema: 1
 port: doctest
 version: "2.5.3"
-version_range: "2.0.0..7.99.99"
+version_range: "2.4.0..3.99.99"
 license: "MIT"
 homepage: "https://github.com/doctest/doctest"
-description: "Fast header-only C++ test framework"
-abi_surface: cxx
+description: "Fastest feature-rich C++11/14/17/20/23 single-header testing framework"
+abi_surface: header
 stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
 url_template: "https://codeload.github.com/doctest/doctest/tar.gz/refs/tags/v{version}"
 source:
   url: "https://codeload.github.com/doctest/doctest/tar.gz/refs/tags/v2.5.3"
   strip: 1
+  extract_paths: ["*/doctest/doctest.h", "*/LICENSE.txt"]
 dependencies: []
 channels:
   apt: "doctest-dev"
@@ -21,69 +22,54 @@ channels:
   vcpkg: "doctest"
 
 options:
-  build_testing:
+  cxx_standard:
+    type: "enum"
+    default: "17"
+    values: ["11", "14", "17", "20", "23"]
+    description: "C++ standard for header probe compilation"
+  no_exceptions:
     type: "bool"
     default: false
-    define: "BUILD_TESTING"
-    description: "CMake define -DBUILD_TESTING"
-  doctest_with_main_in_static_lib:
+    defines_cpp: ["DOCTEST_CONFIG_NO_EXCEPTIONS"]
+    description: "Compile doctest consumers without C++ exceptions (DOCTEST_CONFIG_NO_EXCEPTIONS)"
+  disable:
     type: "bool"
     default: false
-    define: "DOCTEST_WITH_MAIN_IN_STATIC_LIB"
-    description: "CMake define -DDOCTEST_WITH_MAIN_IN_STATIC_LIB"
-  doctest_with_tests:
-    type: "bool"
-    default: false
-    define: "DOCTEST_WITH_TESTS"
-    description: "CMake define -DDOCTEST_WITH_TESTS"
+    defines_cpp: ["DOCTEST_CONFIG_DISABLE"]
+    description: "Strip all doctest macros from consumer binaries (DOCTEST_CONFIG_DISABLE)"
 
 features:
-  no-tests:
+  header-only:
     default: true
-    description: "Skip the upstream test suite"
-    args: ["-DBUILD_TESTING=OFF"]
-  static:
-    default: true
-    description: "Build static libraries"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
-  shared:
-    default: false
-    description: "Build shared libraries"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
-  cmake:
-    default: true
-    description: "Build from source via CMake + Ninja (default)"
-    requires: ["suites/cmake"]
+    description: "Install doctest headers into gcpkg store and compile probe translation unit"
     conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
   system:
     default: false
-    description: "Install via channels/system (scope=system)"
+    description: "Install via auto-detected OS channel (scope=system)"
     requires: ["channels/system"]
-    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+    conflicts: ["header-only", "apt", "dnf", "brew", "pacman", "vcpkg"]
   apt:
     default: false
-    description: "Install via channels/apt (doctest-dev) (scope=system)"
+    description: "Install Debian/Ubuntu doctest-dev via channels/apt (scope=system)"
     requires: ["channels/apt"]
-    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+    conflicts: ["header-only", "system", "dnf", "brew", "pacman", "vcpkg"]
   dnf:
     default: false
-    description: "Install via channels/dnf (doctest-devel) (scope=system)"
+    description: "Install Fedora/RHEL doctest-devel via channels/dnf (scope=system)"
     requires: ["channels/dnf"]
-    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+    conflicts: ["header-only", "system", "apt", "brew", "pacman", "vcpkg"]
   brew:
     default: false
-    description: "Install via channels/brew (doctest) (scope=system)"
+    description: "Install Homebrew doctest via channels/brew (scope=system)"
     requires: ["channels/brew"]
-    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+    conflicts: ["header-only", "system", "apt", "dnf", "pacman", "vcpkg"]
   pacman:
     default: false
-    description: "Install via channels/pacman (doctest) (scope=system)"
+    description: "Install Arch doctest via channels/pacman (scope=system)"
     requires: ["channels/pacman"]
-    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+    conflicts: ["header-only", "system", "apt", "dnf", "brew", "vcpkg"]
   vcpkg:
     default: false
-    description: "Install via channels/vcpkg (doctest) (scope=system)"
+    description: "Import doctest via channels/vcpkg (scope=system)"
     requires: ["channels/vcpkg"]
-    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]
+    conflicts: ["header-only", "system", "apt", "dnf", "brew", "pacman"]
