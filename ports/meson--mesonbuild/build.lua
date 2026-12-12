@@ -11,18 +11,8 @@ local function shQuote(s)
     return "'" .. s:gsub("'", "'\\''") .. "'"
 end
 
+-- Pure build procedure (all static metadata lives in features.yaml).
 return {
-    name = "meson--mesonbuild",
-    version = "1.12.1",
-    description = "Meson 1.12.1 build system, installed from upstream source as a tool port; uses source-built CPython and Ninja",
-    license = "Apache-2.0",
-    homepage = "https://mesonbuild.com",
-    source = {
-        url = "https://codeload.github.com/mesonbuild/meson/tar.gz/refs/tags/1.12.1",
-        sha256 = "64731a3a08ae94837e480f866cb1a2be9b12b9010899317f1db097ce5281a52a",
-        strip = 1,
-    },
-    dependencies = { "ninja--ninja-build" },
     build = function(ctx)
         local opt = ctx.options or {}
         local py = opt.python and opt.python ~= "" and opt.python or nil

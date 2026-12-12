@@ -31,13 +31,6 @@ local channels = require("gcpkg.channels")
 
 local M = {}
 
-M.DEFAULT_VERSION = "0.20250114.0"
-M.MIN_VERSION = "0.20240000.0"
-M.MAX_VERSION = "0.20999999.0"
-M.SOURCE_URL = "https://codeload.github.com/google/boringssl/tar.gz/refs/tags/0.20250114.0"
-M.HOMEPAGE = "https://boringssl.googlesource.com/boringssl"
-M.LICENSE = "ISC"
-
 M.CHANNEL_PACKAGES = {
     apt = "libssl-dev",
     dnf = "openssl-devel",
@@ -45,6 +38,13 @@ M.CHANNEL_PACKAGES = {
     pacman = "boringssl",
     vcpkg = "boringssl",
 }
+
+local function check_ver_range(ctx, ver)
+    local lo, hi = tostring(ctx.version_range or ""):match("^(.-)%.%.(.+)$")
+    if lo and hi and lo ~= "" and hi ~= "" then
+        atomic.check_version_range(ctx.name, ver, lo, hi)
+    end
+end
 
 local function cmake_escape(p)
     return tostring(p):gsub("\\", "/")
@@ -136,11 +136,12 @@ local function copy_tree(srcDir, dstDir, skipSubdir)
 end
 
 -- Zero-CMake direct Clang+LLD build mode (`[cc]` feature).
-local function build_via_cc(ctx, opts, portName)
+local function build_via_cc(ctx, opts)
     local mod = opts.mod
     local libName = opts.lib_name
-    local ver = ctx.version or M.DEFAULT_VERSION
-    atomic.check_version_range(portName, ver, M.MIN_VERSION, M.MAX_VERSION)
+    local portName = ctx.name
+    local ver = assert(ctx.version, portName .. ": missing version in features.yaml")
+    check_ver_range(ctx, ver)
 
     local defs = (ctx.options and ctx.options.defines) or {}
     local noAsm = tostring(defs.OPENSSL_NO_ASM or ""):upper()
@@ -318,7 +319,7 @@ local function build_via_cc(ctx, opts, portName)
     atomic.write_pkgconfig({
         prefix = ctx.prefix,
         name = "boringssl_" .. mod,
-        description = opts.description .. " (gcpkg cc build)",
+        description = (ctx.description or ("BoringSSL " .. mod)) .. " (gcpkg cc build)",
         version = ver,
         requires = pcReqs,
         libs = pcLibs,
@@ -401,52 +402,18 @@ endif()
 end
 
 -- Atomic BoringSSL subport factory (`crypto`, `ssl`, `pki`, `decrepit`).
+-- All static metadata (port, version, version_range, license, homepage,
+-- description, abi_surface, stdlib_support, source, dependencies) lives in
+-- each subport's sibling `features.yaml`.
 function M.module_port(opts)
     local mod = assert(opts.mod, "boringssl module_port requires mod")
     local libName = assert(opts.lib_name, "boringssl module_port requires lib_name")
-    local portName = "boringssl--google/" .. mod
-    local isCxxAbi = (mod ~= "crypto")
-
-    local extractPaths = {
-        "*/gen/sources.cmake",
-        "*/include/*",
-    }
-    if mod == "crypto" then
-        extractPaths[#extractPaths + 1] = "*/crypto/*"
-        extractPaths[#extractPaths + 1] = "*/gen/bcm/*"
-        extractPaths[#extractPaths + 1] = "*/third_party/fiat/*"
-    elseif mod == "ssl" then
-        extractPaths[#extractPaths + 1] = "*/ssl/*.cc"
-        extractPaths[#extractPaths + 1] = "*/ssl/*.h"
-        extractPaths[#extractPaths + 1] = "*/crypto/*.h"
-    elseif mod == "pki" then
-        extractPaths[#extractPaths + 1] = "*/pki/*.cc"
-        extractPaths[#extractPaths + 1] = "*/pki/*.h"
-        extractPaths[#extractPaths + 1] = "*/crypto/*.h"
-    elseif mod == "decrepit" then
-        extractPaths[#extractPaths + 1] = "*/decrepit/*"
-        extractPaths[#extractPaths + 1] = "*/crypto/*.h"
-        extractPaths[#extractPaths + 1] = "*/ssl/*.h"
-    end
 
     local portDef = recipe.cmake {
-        name = portName,
-        version = M.DEFAULT_VERSION,
-        license = M.LICENSE,
-        homepage = M.HOMEPAGE,
-        description = opts.description,
-        abi_surface = isCxxAbi and "cxx" or "c",
-        stdlib_support = isCxxAbi and { "libstdc++", "libc++" } or nil,
-        version_range = M.MIN_VERSION .. ".." .. M.MAX_VERSION,
-        source = {
-            url = M.SOURCE_URL,
-            strip = 1,
-            extract_paths = extractPaths,
-        },
-        dependencies = opts.dependencies or {},
         pre_build = function(ctx)
-            local ver = ctx.version or M.DEFAULT_VERSION
-            atomic.check_version_range(portName, ver, M.MIN_VERSION, M.MAX_VERSION)
+            local portName = ctx.name
+            local ver = assert(ctx.version, portName .. ": missing version in features.yaml")
+            check_ver_range(ctx, ver)
             local directDeps = collect_bssl_deps(ctx.dependencies)
             local allDeps = collect_bssl_deps(ctx.all_dependencies)
 
@@ -679,7 +646,7 @@ install(FILES "${CMAKE_BINARY_DIR}/boringssl_%s.pc"
                 mod,
                 mod, mod,
                 pcCflagsBase,
-                mod, mod, opts.description, M.HOMEPAGE, pcReqLine, libName, pcLibsExtra,
+                mod, mod, ctx.description or ("BoringSSL " .. mod), ctx.homepage or "", pcReqLine, libName, pcLibsExtra,
                 mod
             )
             fs.write(util.join(ctx.src, "CMakeLists.txt"), cm)
@@ -716,7 +683,7 @@ install(FILES "${CMAKE_BINARY_DIR}/boringssl_%s.pc"
             return install_via_channel(ctx, mod, libName, "vcpkg")
         end
         if on["cc"] then
-            return build_via_cc(ctx, opts, portName)
+            return build_via_cc(ctx, opts)
         end
         return cmakeBuild(ctx)
     end
@@ -725,19 +692,11 @@ end
 
 -- Zero-rebuild umbrella port: installs relocatable `BoringSSLConfig.cmake`
 -- and OpenSSL-compatible `OpenSSLConfig.cmake`.
+-- All static metadata comes from `ports/boringssl--google/features.yaml`.
 function M.umbrella_port()
     return {
-        name = "boringssl--google",
-        version = M.DEFAULT_VERSION,
-        license = M.LICENSE,
-        homepage = M.HOMEPAGE,
-        description = "Chromium BoringSSL umbrella composing atomic crypto, ssl, pki, and decrepit",
-        abi_surface = "cxx",
-        stdlib_support = { "libstdc++", "libc++" },
-        version_range = M.MIN_VERSION .. ".." .. M.MAX_VERSION,
-        dependencies = {},
         build = function(ctx)
-            local ver = ctx.version or M.DEFAULT_VERSION
+            local ver = assert(ctx.version, ctx.name .. ": missing version in features.yaml")
             local deps = collect_bssl_deps(ctx.all_dependencies)
             local order = { crypto = 1, ssl = 2, pki = 3, decrepit = 4 }
             table.sort(deps, function(a, b)

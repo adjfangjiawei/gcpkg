@@ -5,13 +5,6 @@ local util = require("gcpkg.util")
 local net = require("gcpkg.net")
 
 return recipe.define {
-    name = "ocaml/opam",
-    version = "2.6.1",
-    license = "LGPL-2.1-only WITH OCaml-LGPL-linking-exception",
-    homepage = "https://opam.ocaml.org",
-    description = "opam OCaml package manager CLI",
-    abi_surface = "tool",
-    dependencies = { "ocaml/compiler" },
     build = function(ctx)
         local ver = ctx.version or "2.6.1"
         local arch = (ctx.arch == "aarch64" or ctx.arch == "arm64") and "arm64" or "x86_64"

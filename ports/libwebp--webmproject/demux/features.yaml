@@ -1,6 +1,24 @@
 schema: 1
 port: libwebp--webmproject/demux
+version: "1.5.0"
+version_range: "1.3.0..1.99.99"
+license: BSD-3-Clause
+homepage: "https://developers.google.com/speed/webp"
+description: "libwebp atomic WebP container and animation demuxer library"
+abi_surface: c
 url_template: "https://codeload.github.com/webmproject/libwebp/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/webmproject/libwebp/tar.gz/refs/tags/v1.5.0"
+  strip: 1
+  extract_paths:
+    - "*/configure.ac"
+    - "*/cmake/config.h.in"
+    - "*/src/webp/*.h"
+    - "*/src/demux/*"
+    - "*/src/dec/*.h"
+    - "*/src/dsp/*.h"
+    - "*/src/utils/*.h"
+dependencies: ["libwebp--webmproject/core"]
 
 features:
   static:
@@ -18,6 +36,7 @@ features:
     description: "Build via CMake + Ninja (default)"
     args: []
     conflicts: ["cc", "system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+    requires: ["suites/cmake"]
   cc:
     default: false
     description: "Build directly via gcpkg.build.cc (Clang + LLD, zero CMake configure)"
@@ -28,28 +47,34 @@ features:
     description: "Install via auto-detected OS install channel port (scope=system)"
     args: []
     conflicts: ["cmake", "cc", "apt", "dnf", "brew", "pacman", "vcpkg"]
+    requires: ["channels/system"]
   apt:
     default: false
     description: "Install Debian/Ubuntu libwebp-dev via channels/apt (scope=system)"
     args: []
     conflicts: ["cmake", "cc", "system", "dnf", "brew", "pacman", "vcpkg"]
+    requires: ["channels/apt"]
   dnf:
     default: false
     description: "Install Fedora/RHEL libwebp-devel via channels/dnf (scope=system)"
     args: []
     conflicts: ["cmake", "cc", "system", "apt", "brew", "pacman", "vcpkg"]
+    requires: ["channels/dnf"]
   brew:
     default: false
     description: "Install Homebrew webp via channels/brew (scope=system)"
     args: []
     conflicts: ["cmake", "cc", "system", "apt", "dnf", "pacman", "vcpkg"]
+    requires: ["channels/brew"]
   pacman:
     default: false
     description: "Install Arch/MSYS2 libwebp via channels/pacman (scope=system)"
     args: []
     conflicts: ["cmake", "cc", "system", "apt", "dnf", "brew", "vcpkg"]
+    requires: ["channels/pacman"]
   vcpkg:
     default: false
     description: "Import libwebp from VCPKG_ROOT via channels/vcpkg (scope=system)"
     args: []
     conflicts: ["cmake", "cc", "system", "apt", "dnf", "brew", "pacman"]
+    requires: ["channels/vcpkg"]

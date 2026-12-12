@@ -1,3 +1,9 @@
 schema: 1
 port: gn--timniederhausen/build-rules
+version: "1.0.0"
+license: "BSD-3-Clause"
+homepage: "https://gn.googlesource.com/gn"
+description: "GN + Ninja build-system adapter rules (args.gn, --export-compile-commands)"
+abi_surface: tool
+dependencies: []
 features: {}

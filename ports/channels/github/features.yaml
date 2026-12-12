@@ -1,7 +1,9 @@
 schema: 1
 port: channels/github
-features:
-  default:
-    default: true
-    description: "Install github channel plugin"
-    args: []
+version: "1.0.0"
+license: 0BSD
+homepage: "https://github.com/"
+description: "GitHub direct source/release auto-build channel plugin (github:owner/repo@ref)"
+abi_surface: tool
+dependencies: []
+features: {}

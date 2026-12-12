@@ -1,6 +1,27 @@
 schema: 1
 port: libevent/extra
+version: "2.1.12"
+version_range: "2.1.8..2.2.99"
+license: BSD-3-Clause
+homepage: "https://libevent.org/"
+description: "libevent atomic HTTP, DNS, RPC, and event tagging library"
+abi_surface: c
 url_template: "https://github.com/libevent/libevent/releases/download/release-{version}-stable/libevent-{version}-stable.tar.gz"
+source:
+  url: "https://github.com/libevent/libevent/releases/download/release-2.1.12-stable/libevent-2.1.12-stable.tar.gz"
+  strip: 1
+  extract_paths:
+    - "*/CMakeLists.txt"
+    - "*/cmake/VersionViaGit.cmake"
+    - "*/evconfig-private.h.cmake"
+    - "*/compat/*"
+    - "*/include/*"
+    - "*/*.h"
+    - "*/event_tagging.c"
+    - "*/http.c"
+    - "*/evdns.c"
+    - "*/evrpc.c"
+dependencies: ["libevent/core"]
 
 features:
   static:
@@ -18,6 +39,7 @@ features:
     description: "Build via CMake + Ninja (default)"
     args: []
     conflicts: ["cc", "system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+    requires: ["suites/cmake"]
   cc:
     default: false
     description: "Build directly via gcpkg.build.cc (Clang + LLD, zero CMake configure)"
@@ -28,28 +50,34 @@ features:
     description: "Install via auto-detected OS install channel port (scope=system)"
     args: []
     conflicts: ["cmake", "cc", "apt", "dnf", "brew", "pacman", "vcpkg"]
+    requires: ["channels/system"]
   apt:
     default: false
     description: "Install Debian/Ubuntu libevent-dev via channels/apt (scope=system)"
     args: []
     conflicts: ["cmake", "cc", "system", "dnf", "brew", "pacman", "vcpkg"]
+    requires: ["channels/apt"]
   dnf:
     default: false
     description: "Install Fedora/RHEL libevent-devel via channels/dnf (scope=system)"
     args: []
     conflicts: ["cmake", "cc", "system", "apt", "brew", "pacman", "vcpkg"]
+    requires: ["channels/dnf"]
   brew:
     default: false
     description: "Install Homebrew libevent via channels/brew (scope=system)"
     args: []
     conflicts: ["cmake", "cc", "system", "apt", "dnf", "pacman", "vcpkg"]
+    requires: ["channels/brew"]
   pacman:
     default: false
     description: "Install Arch/MSYS2 libevent via channels/pacman (scope=system)"
     args: []
     conflicts: ["cmake", "cc", "system", "apt", "dnf", "brew", "vcpkg"]
+    requires: ["channels/pacman"]
   vcpkg:
     default: false
     description: "Import libevent from VCPKG_ROOT via channels/vcpkg (scope=system)"
     args: []
     conflicts: ["cmake", "cc", "system", "apt", "dnf", "brew", "pacman"]
+    requires: ["channels/vcpkg"]

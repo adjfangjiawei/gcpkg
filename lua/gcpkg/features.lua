@@ -13,7 +13,10 @@ local M = {}
 -- so without this filter `describe()` would print them as off-by-default
 -- features and an explicit request could try to "enable" them.
 M.META_KEYS = {
-    schema = true, port = true, versions = true, dependencies = true,
+    schema = true, port = true, name = true, version = true, version_range = true,
+    license = true, homepage = true, description = true, source = true,
+    scope = true, relocation_policy = true, system_libs = true,
+    versions = true, dependencies = true,
     project = true, ports = true, inherit_global = true,
     proxy = true, no_proxy = true,
     url_template = true, strict_versions = true,
@@ -22,6 +25,46 @@ M.META_KEYS = {
     stdlib_support = true, compiler_policy = true, requires_gcc = true,
     supported_compilers = true,
 }
+
+-- Hydrate a port's `build.lua` table with authoritative static metadata from
+-- its sibling `features.yaml`. `features.yaml` is the single source of truth
+-- for declarative metadata (`port`, `version`, `license`, `homepage`,
+-- `description`, `abi_surface`, `stdlib_support`, `dependencies`, `source`, ...),
+-- keeping `build.lua` purely focused on build behavior.
+function M.hydrate_spec(spec, fspec, fallbackName)
+    if type(spec) ~= "table" then return spec end
+    if type(fspec) == "table" then
+        if fspec.port ~= nil then spec.name = tostring(fspec.port)
+        elseif fspec.name ~= nil then spec.name = tostring(fspec.name) end
+        if fspec.version ~= nil then spec.version = tostring(fspec.version) end
+        if fspec.version_range ~= nil then spec.version_range = tostring(fspec.version_range) end
+        if fspec.license ~= nil then spec.license = tostring(fspec.license) end
+        if fspec.homepage ~= nil then spec.homepage = tostring(fspec.homepage) end
+        if fspec.description ~= nil then spec.description = tostring(fspec.description) end
+        if fspec.abi_surface ~= nil then spec.abi_surface = tostring(fspec.abi_surface) end
+        if fspec.compat_ring ~= nil then spec.compat_ring = fspec.compat_ring end
+        if fspec.driver_binding ~= nil then spec.driver_binding = tostring(fspec.driver_binding) end
+        if fspec.compiler_policy ~= nil then spec.compiler_policy = tostring(fspec.compiler_policy) end
+        if fspec.scope ~= nil then spec.scope = tostring(fspec.scope) end
+        if fspec.relocation_policy ~= nil then spec.relocation_policy = tostring(fspec.relocation_policy) end
+        if type(fspec.stdlib_support) == "table" then spec.stdlib_support = util.deepcopy(fspec.stdlib_support) end
+        if type(fspec.system_libs) == "table" then spec.system_libs = util.deepcopy(fspec.system_libs) end
+        if type(fspec.source) == "table" then
+            spec.source = util.merge(util.deepcopy(fspec.source), spec.source or {})
+        end
+        if type(fspec.dependencies) == "table" then
+            spec.dependencies = util.uniq(util.concat(fspec.dependencies, spec.dependencies or {}))
+        end
+        spec._meta = fspec
+    end
+    if not spec.name and fallbackName then
+        spec.name = fallbackName
+    end
+    if not spec.dependencies then
+        spec.dependencies = {}
+    end
+    return spec
+end
 
 -- "openssl:shared", "-openssl:shared" (disable), "shared" (global)
 function M.parse_spec(spec)

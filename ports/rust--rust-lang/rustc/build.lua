@@ -21,17 +21,6 @@ local function build(ctx)
 end
 
 return recipe.define {
-    name = "rust--rust-lang/rustc",
-    version = "1.85.0",
-    license = "Apache-2.0 OR MIT",
-    homepage = "https://www.rust-lang.org",
-    description = "Atomic Rust compiler (rustc + rust-std) standalone component",
-    source = {
-        url = "https://static.rust-lang.org/dist/rust-1.85.0-x86_64-unknown-linux-gnu.tar.xz",
-        sha256 = "6f8b323ed2a34ccf0031631b85d79e1133da662094566bc910432da9bd3a5b42",
-        strip = 1,
-    },
-    dependencies = {  },
     build = build,
     exports = { binaries = { "@PREFIX@/bin" } },
 }

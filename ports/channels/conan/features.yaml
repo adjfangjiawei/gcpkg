@@ -1,7 +1,9 @@
 schema: 1
 port: channels/conan
-features:
-  default:
-    default: true
-    description: "Install conan channel plugin"
-    args: []
+version: "1.0.0"
+license: 0BSD
+homepage: "https://conan.io/"
+description: "Conan C/C++ package manager query/install channel plugin"
+abi_surface: tool
+dependencies: []
+features: {}

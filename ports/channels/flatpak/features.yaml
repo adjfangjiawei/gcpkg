@@ -1,7 +1,9 @@
 schema: 1
 port: channels/flatpak
-features:
-  default:
-    default: true
-    description: "Install flatpak channel plugin"
-    args: []
+version: "1.0.0"
+license: 0BSD
+homepage: "https://flatpak.org/"
+description: "Linux Flatpak desktop application install channel plugin"
+abi_surface: tool
+dependencies: []
+features: {}

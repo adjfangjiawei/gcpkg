@@ -2,28 +2,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
-    name = "llvm/targetparser",
-    version = "19.1.7",
-    license = "Apache-2.0 WITH LLVM-exception",
-    homepage = "https://llvm.org",
-    description = "LLVM TargetParser library (Triple, Host CPU detection, SubtargetFeature, architecture tables)",
-    source = {
-        url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7/llvm-19.1.7.src.tar.xz",
-        strip = 1,
-        extract_paths = {
-            "*/lib/TargetParser/*",
-            "*/include/llvm/TargetParser/*",
-            "*/include/llvm/BinaryFormat/*",
-            "*/include/llvm/Target/*.td",
-            "*/include/llvm/IR/*.td",
-            "*/include/llvm/CodeGen/*.td",
-            "*/include/llvm/TableGen/*.td",
-            "*/lib/Target/ARM/*.td",
-            "*/lib/Target/AArch64/*.td",
-            "*/lib/Target/RISCV/*.td",
-        },
-    },
-    dependencies = { "llvm/build-rules", "llvm/support", "llvm/tablegen" },
     pre_build = function(ctx)
         local fs = require("gcpkg.fs")
         local util = require("gcpkg.util")

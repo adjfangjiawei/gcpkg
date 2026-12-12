@@ -1,7 +1,16 @@
 schema: 1
 port: ccache
-
+version: "4.10.2"
+license: GPL-3.0-or-later
+homepage: "https://ccache.dev"
+description: "Fast C/C++ compiler cache tool port"
+abi_surface: tool
 url_template: "https://github.com/ccache/ccache/releases/download/v{version}/ccache-{version}.tar.xz"
+source:
+  url: "https://github.com/ccache/ccache/releases/download/v4.10.2/ccache-4.10.2.tar.xz"
+  strip: 1
+dependencies: ["zstd--facebook", "xxhash--cyan4973", "fmt--fmtlib", "suites/cmake"]
+
 options:
   enable_testing:
     type: bool

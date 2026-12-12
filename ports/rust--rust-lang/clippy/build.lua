@@ -21,18 +21,6 @@ local function build(ctx)
 end
 
 return recipe.define {
-    name = "rust--rust-lang/clippy",
-    version = "1.85.0",
-    license = "Apache-2.0 OR MIT",
-    homepage = "https://www.rust-lang.org",
-    description = "Atomic Clippy Rust linter standalone component",
-    abi_surface = "tool",
-    source = {
-        url = "https://static.rust-lang.org/dist/clippy-1.85.0-x86_64-unknown-linux-gnu.tar.xz",
-        sha256 = "0dc3ca1708a6c9eed05d0802364377572b79ff079815b7bcbe8e3991f77c4117",
-        strip = 1,
-    },
-    dependencies = { "rust--rust-lang/rustc" },
     build = build,
     exports = { binaries = { "@PREFIX@/bin" } },
 }

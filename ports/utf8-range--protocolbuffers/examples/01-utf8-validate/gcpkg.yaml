@@ -1,0 +1,4 @@
+name: utf8-range-demo
+version: 0.1.0
+dependencies:
+  - utf8-range--protocolbuffers

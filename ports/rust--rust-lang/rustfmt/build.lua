@@ -21,18 +21,6 @@ local function build(ctx)
 end
 
 return recipe.define {
-    name = "rust--rust-lang/rustfmt",
-    version = "1.85.0",
-    license = "Apache-2.0 OR MIT",
-    homepage = "https://www.rust-lang.org",
-    description = "Atomic rustfmt code formatter standalone component",
-    abi_surface = "tool",
-    source = {
-        url = "https://static.rust-lang.org/dist/rustfmt-1.85.0-x86_64-unknown-linux-gnu.tar.xz",
-        sha256 = "99e3bc5f77720bac977a84444428b9162b242031d2cf6949bdb66ead0d3bc5f5",
-        strip = 1,
-    },
-    dependencies = { "rust--rust-lang/rustc" },
     build = build,
     exports = { binaries = { "@PREFIX@/bin" } },
 }

@@ -49,23 +49,24 @@ function M.declare(spec)
         version = spec.version,
         description = spec.description,
         license = spec.license,
-        homepage = spec.homepage or sdk.url,
+        homepage = spec.homepage,
         scope = spec.scope or "system",
         system_effects = spec.system_effects or { "host-sdk:" .. tostring(sdk.env) },
         sdk = sdk,
-        dependencies = spec.dependencies or {},
+        dependencies = spec.dependencies,
     }
 
     -- Called by net.prepare() only during `gcpkg install`.
     p.source = function(o)
+        local pname = p.name or spec.name or "external-sdk"
         local root = resolve(sdk)
         if not root or not fs.isdir(root) then
             error(string.format("external SDK %s not found (%s); %s",
-                spec.name, tostring(root), hint(sdk)))
+                pname, tostring(root), hint(sdk)))
         end
         for _, probe in ipairs(sdk.probe or {}) do
             if not fs.isfile(util.join(root, probe)) then
-                gcpkg.log.warn("  " .. spec.name .. ": expected " .. probe ..
+                gcpkg.log.warn("  " .. pname .. ": expected " .. probe ..
                     " under " .. root .. " (SDK layout differs; continuing)")
             end
         end
@@ -86,7 +87,7 @@ function M.declare(spec)
             root = fs.isfile(marker) and fs.read(marker) or nil
         end
         if not root or not fs.isdir(root) then
-            error("external SDK " .. spec.name .. " not found; " .. hint(sdk))
+            error("external SDK " .. tostring(ctx.name or p.name or spec.name) .. " not found; " .. hint(sdk))
         end
         root = tostring(root):gsub("%s+$", "")
         local function paths(list)

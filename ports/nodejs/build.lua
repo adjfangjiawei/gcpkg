@@ -19,16 +19,6 @@ local function build(ctx)
 end
 
 return recipe.define {
-    name = "nodejs",
-    version = "22.14.0",
-    license = "MIT",
-    homepage = "https://nodejs.org",
-    description = "Official standalone Node.js runtime and npm package manager",
-    source = {
-        url = "https://nodejs.org/dist/v22.14.0/node-v22.14.0-linux-x64.tar.xz",
-        strip = 1,
-    },
-    dependencies = {},
     build = build,
     exports = {
         includes = { "@PREFIX@/include" },

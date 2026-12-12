@@ -1,7 +1,16 @@
 schema: 1
 port: openssl
-
+version: "3.4.1"
+license: Apache-2.0
+homepage: "https://www.openssl.org"
+description: "OpenSSL TLS/crypto library (static + shared + CLI + zlib support)"
+abi_surface: c
 url_template: "https://github.com/openssl/openssl/releases/download/openssl-{version}/openssl-{version}.tar.gz"
+source:
+  url: "https://github.com/openssl/openssl/releases/download/openssl-3.4.1/openssl-3.4.1.tar.gz"
+  sha256: "002a2d6b30b58bf4bea46c43bdd96365aaf8daa6c428782aa4feee06da197df3"
+  strip: 1
+dependencies: []
 # New-standard (R20) re-audit of the curl L0 dependency chain.
 # Old draft: `no-shared`/`no-tests`/`no-docs` default ON, `shared`/`zlib`
 # default OFF, with a hand-written `perl Configure + make + install_sw`
@@ -170,6 +179,7 @@ features:
   cmake-package:
     default: true
     description: Verify an external CMake consumer using CMake's own FindOpenSSL module (no homemade CONFIG)
+    requires: ["suites/cmake"]
     args: []
   no-cmake-package:
     default: false

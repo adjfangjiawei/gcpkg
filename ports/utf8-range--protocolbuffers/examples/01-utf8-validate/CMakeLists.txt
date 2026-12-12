@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(utf8_range_demo LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(utf8_range CONFIG REQUIRED)
+add_executable(utf8_range_demo src/main.cpp)
+target_link_libraries(utf8_range_demo PRIVATE utf8_range::utf8_validity utf8_range::utf8_range)

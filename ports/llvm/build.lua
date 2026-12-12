@@ -5,12 +5,6 @@ local external = require("gcpkg.build.external")
 local toolchain = require("gcpkg.toolchain")
 
 local spec = external.declare {
-    name = "llvm",
-    version = "system",
-    description = "LLVM/Clang toolchain & libraries (unified binary/source port; select via features binary|source)",
-    license = "Apache-2.0 WITH LLVM-exception",
-    homepage = "https://llvm.org",
-    dependencies = {},
     sdk = {
         env = "GCPKG_LLVM_HOME",
         alt_env = { "LLVM_HOME", "LLVM_ROOT" },

@@ -22,11 +22,6 @@ local triplet = require("gcpkg.triplet")
 
 local M = {}
 
-M.DEFAULT_VERSION = "20240722.0"
-M.MIN_VERSION = "20230802.0"
-M.MAX_VERSION = "20269999.0"
-M.SOURCE_URL = "https://codeload.github.com/abseil/abseil-cpp/tar.gz/refs/tags/20240722.0"
-
 M.CHANNEL_PACKAGES = {
     apt      = "libabsl-dev",
     dnf      = "abseil-cpp-devel",
@@ -49,22 +44,31 @@ local function cmake_escape(p)
     return tostring(p or ""):gsub("\\", "/")
 end
 
+local function check_ver_range(ctx, ver)
+    local lo, hi = tostring(ctx.version_range or ""):match("^(.-)%.%.(.+)$")
+    if lo and hi and lo ~= "" and hi ~= "" then
+        atomic.check_version_range(ctx.name, ver, lo, hi)
+    end
+end
+
 -- Idempotently preserve upstream's root CMakeLists.txt before generating a lean
 -- atomic entrypoint, and dynamically extract VERSION + ABSL_SOVERSION.
-local function read_upstream_meta(ctx, portName)
+local function read_upstream_meta(ctx)
+    local portName = ctx.name
     local rootCm = util.join(ctx.src, "CMakeLists.txt")
     local origCm = util.join(ctx.src, "CMakeLists.upstream.txt")
     if not fs.isfile(origCm) and fs.isfile(rootCm) then
         fs.write(origCm, fs.read(rootCm) or "")
     end
     local txt = fs.read(origCm) or fs.read(rootCm) or ""
+    local ver = assert(ctx.version, portName .. ": missing version in features.yaml")
     local projVer = txt:match("project%s*%([^%)]-VERSION%s+([%d%.]+)")
-        or tostring(ctx.version or M.DEFAULT_VERSION):match("^(%d+)")
+        or tostring(ver):match("^(%d+)")
         or "20240722"
     local sover = txt:match('set%s*%(%s*ABSL_SOVERSION%s+"([^"]+)"%s*%)')
         or txt:match("set%s*%(%s*ABSL_SOVERSION%s+([^%s%)]+)%s*%)")
         or (projVer:sub(3, 6) .. ".0.0")
-    atomic.check_version_range(portName, ctx.version or M.DEFAULT_VERSION, M.MIN_VERSION, M.MAX_VERSION)
+    check_ver_range(ctx, ver)
     return projVer, sover
 end
 
@@ -169,29 +173,11 @@ end
 -- Installs the single canonical `include/absl/` tree with upstream-exact
 -- `absl/base/options.h` C++17/20 ABI pinning, `absl_headers.pc`, and
 -- `absl_headersConfig.cmake` exporting `absl::headers`. Zero C++ compilation.
+-- All static metadata lives exclusively in `ports/abseil/headers/features.yaml`.
 function M.headers_port()
     return recipe.cmake {
-        name = "abseil/headers",
-        version = M.DEFAULT_VERSION,
-        license = "Apache-2.0",
-        homepage = "https://abseil.io",
-        description = "Abseil canonical public headers with pinned options.h ABI and absl::headers CMake/pkg-config target",
-        abi_surface = "header",
-        stdlib_support = { "libstdc++", "libc++" },
-        version_range = M.MIN_VERSION .. ".." .. M.MAX_VERSION,
-        source = {
-            url = M.SOURCE_URL,
-            strip = 1,
-            extract_paths = {
-                "*/CMakeLists.txt",
-                "*/CMake/*",
-                "*/absl/*.h",
-                "*/absl/*.inc",
-            },
-        },
-        dependencies = {},
         pre_build = function(ctx)
-            local projVer = read_upstream_meta(ctx, "abseil/headers")
+            local projVer = read_upstream_meta(ctx)
             local cm = string.format([=[
 cmake_minimum_required(VERSION 3.16)
 project(absl_headers LANGUAGES CXX VERSION %s)
@@ -430,8 +416,9 @@ end
 -- Zero-CMake direct gcpkg build mode (`[cc]` feature): parses upstream
 -- `absl/<subdir>/CMakeLists.txt` dynamically, compiles with Clang + LLD,
 -- emits libabsl_*.a / libabsl_*.so.<sover> + Config.cmake + Targets.cmake + .pc.
-local function build_via_cc(ctx, mod, subdir, filterMode, portName)
-    local projVer, sover = read_upstream_meta(ctx, portName)
+local function build_via_cc(ctx, mod, subdir, filterMode)
+    local portName = ctx.name
+    local projVer, sover = read_upstream_meta(ctx)
     local subDirPath = util.join(ctx.src, "absl", subdir)
     local subCm = util.join(subDirPath, "CMakeLists.txt")
     assert(fs.isfile(subCm), "gcpkg: " .. portName .. "[cc]: missing upstream " .. subCm)
@@ -639,35 +626,18 @@ endif()
 end
 
 -- Atomic module port factory for all 22 Abseil modules (16 compiled + 6 header-only).
+-- All static metadata (port, version, version_range, license, homepage,
+-- description, abi_surface, stdlib_support, source, dependencies) lives in
+-- each subport's sibling `features.yaml`.
 function M.module_port(opts)
     local mod = assert(opts.mod, "abseil module_port requires mod")
     local subdir = opts.subdir or mod
     local filterMode = opts.target_filter or "all"
-    local portName = "abseil/" .. mod
-    local isHeaderOnly = opts.header_only == true
 
     local portDef = recipe.cmake {
-        name = portName,
-        version = M.DEFAULT_VERSION,
-        license = "Apache-2.0",
-        homepage = "https://abseil.io",
-        description = opts.description,
-        abi_surface = isHeaderOnly and "header" or "cxx",
-        stdlib_support = { "libstdc++", "libc++" },
-        version_range = M.MIN_VERSION .. ".." .. M.MAX_VERSION,
-        source = {
-            url = M.SOURCE_URL,
-            strip = 1,
-            extract_paths = {
-                "*/CMakeLists.txt",
-                "*/CMake/*",
-                "*/absl/copts/*",
-                "*/absl/" .. subdir .. "/*",
-            },
-        },
-        dependencies = opts.dependencies or { "abseil/headers" },
         pre_build = function(ctx)
-            local projVer, sover = read_upstream_meta(ctx, portName)
+            local portName = ctx.name
+            local projVer, sover = read_upstream_meta(ctx)
             local subCm = util.join(ctx.src, "absl", subdir, "CMakeLists.txt")
             assert(fs.isfile(subCm), "gcpkg: " .. portName .. ": missing upstream " .. subCm)
 
@@ -953,7 +923,7 @@ install(FILES "${_GCPKG_LIBS_LEDGER}"
             return install_via_channel(ctx, mod, "vcpkg")
         end
         if on["cc"] then
-            return build_via_cc(ctx, mod, subdir, filterMode, portName)
+            return build_via_cc(ctx, mod, subdir, filterMode)
         end
         return cmakeBuild(ctx)
     end

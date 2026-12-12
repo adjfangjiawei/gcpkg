@@ -119,6 +119,22 @@ function M.load(kind, opts)
 
     local portMod = require("gcpkg.port")
     local st = opts.store or (opts.cfg and opts.cfg.store) or (opts.ctx and opts.ctx.store)
+
+    -- Strict explicit-dependency enforcement for ports:
+    -- A port MUST explicitly declare its build-system rule port (directly, e.g.
+    -- `cmake--kitware/build-rules`, or via a suite such as `suites/cmake`) in
+    -- `features.yaml` `requires:` / `dependencies:` or `build.lua` `dependencies`.
+    -- Implicitly invoking CMake/Meson/GN/... without declaring it is forbidden.
+    if opts.ctx and opts.ctx.port_dir then
+        local declared = (type(opts.ctx.dep) == "function" and opts.ctx.dep(entry.port))
+        if not declared then
+            error(string.format(
+                "E_UNDECLARED_BUILD_TOOL: port '%s' attempted to use build system '%s' without explicitly declaring '%s' in features.yaml (e.g. `requires: [\"suites/%s\"]` or `requires: [\"%s\"]`) or build.lua `dependencies`",
+                tostring(opts.ctx.name or opts.ctx.port_dir), k, entry.port, k, entry.port
+            ), 0)
+        end
+    end
+
     local cacheKey = entry.port .. "|" .. entry.rule .. "|" .. (st and st.root or "direct")
     if M._mod_cache[cacheKey] then
         return M._mod_cache[cacheKey]

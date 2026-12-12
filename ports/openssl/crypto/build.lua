@@ -3,11 +3,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 return recipe.make {
-    name = "openssl/crypto", version = "3.4.1", license = "Apache-2.0",
-    homepage = "https://www.openssl.org",
-    description = "OpenSSL atomic libcrypto cryptography library ONLY (no libssl TLS stack)",
-    source = { url = "https://github.com/openssl/openssl/releases/download/openssl-3.4.1/openssl-3.4.1.tar.gz", strip = 1 },
-    dependencies = { "zlib--madler" },
     pre_build = function(ctx)
         local cmd = { "perl", "Configure", ctx.os:lower() .. "-" .. ctx.arch }
         local args = {

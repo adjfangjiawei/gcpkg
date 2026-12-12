@@ -5,13 +5,6 @@ local util = require("gcpkg.util")
 local net = require("gcpkg.net")
 
 return recipe.define {
-    name = "haskell/ghc",
-    version = "9.12.2",
-    license = "BSD-3-Clause",
-    homepage = "https://www.haskell.org/ghc/",
-    description = "Glasgow Haskell Compiler (GHC) standalone toolchain",
-    abi_surface = "tool",
-    dependencies = {},
     build = function(ctx)
         local ver = ctx.version or "9.12.2"
         local arch = (ctx.arch == "aarch64" or ctx.arch == "arm64") and "aarch64" or "x86_64"

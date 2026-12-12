@@ -1,5 +1,11 @@
 schema: 1
 port: ocaml/opam
+version: "2.6.1"
+license: "LGPL-2.1-only WITH OCaml-LGPL-linking-exception"
+homepage: "https://opam.ocaml.org"
+description: "opam OCaml package manager CLI"
+abi_surface: tool
+dependencies: ["ocaml/compiler"]
 
 options: {}
 features:

@@ -1,5 +1,11 @@
 schema: 1
 port: llvm
+version: "system"
+license: "Apache-2.0 WITH LLVM-exception"
+homepage: "https://llvm.org"
+description: "LLVM/Clang toolchain & libraries (unified binary/source port; select via features binary|source)"
+abi_surface: tool
+dependencies: []
 
 options:
   sdk_home:

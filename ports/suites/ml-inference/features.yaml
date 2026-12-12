@@ -1,5 +1,10 @@
 schema: 1
 port: suites/ml-inference
+version: "1.0.0"
+license: "MIT"
+homepage: "https://github.com/ggml-org/llama.cpp"
+description: "Modular umbrella bundle for on-device ML/AI inference and vector search (hnswlib, nanoflann, eigen, openblas, ncnn, llama-cpp, whisper-cpp)"
+dependencies: []
 
 options: {}
 features:

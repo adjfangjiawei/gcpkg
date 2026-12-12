@@ -1,9 +1,9 @@
 schema: 1
 port: ocaml/build-rules
-
-options: {}
-features:
-  default:
-    default: true
-    description: OCaml Dune build-system plugin rules
-    args: []
+version: "1.0.0"
+license: "MIT"
+homepage: "https://dune.build"
+description: "OCaml Dune build-system adapter rules (isolated _build dir, release profile, prefix install)"
+abi_surface: tool
+dependencies: []
+features: {}

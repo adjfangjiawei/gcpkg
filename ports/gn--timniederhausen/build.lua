@@ -1,18 +1,8 @@
+-- Pure build procedure for gn--timniederhausen (all static metadata in features.yaml).
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 
 return {
-    name = "gn--timniederhausen",
-    version = "2026.02-3dff66e",
-    license = "BSD-3-Clause",
-    homepage = "https://gn.googlesource.com/gn",
-    description = "GN meta-build tool built from pinned GitHub mirror; depends on ninja",
-    source = {
-        url = "https://codeload.github.com/timniederhausen/gn/tar.gz/3dff66ec91e3e0f39ab1b00cf7abcc6b097bae35",
-        sha256 = "5b2cf47f8801840cd287234decd4c7e075f9cd0821ed8407a06dea5044a71f57",
-        strip = 1,
-    },
-    dependencies = { "ninja--ninja-build" },
     build = function(ctx)
         -- build/gen.py normally calls `git describe` and CIPD-installs Clang.
         -- The pinned codeload archive has no .git metadata, so skip the

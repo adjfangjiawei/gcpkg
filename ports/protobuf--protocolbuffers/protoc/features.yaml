@@ -1,10 +1,90 @@
 schema: 1
 port: protobuf--protocolbuffers/protoc
+version: "29.3"
+version_range: "27.0..39.99"
+license: BSD-3-Clause
+homepage: "https://protobuf.dev/"
+description: "Protobuf atomic libprotoc compiler library and protoc schema compiler CLI"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://codeload.github.com/protocolbuffers/protobuf/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/protocolbuffers/protobuf/tar.gz/refs/tags/v29.3"
+  strip: 1
+  extract_paths:
+    - "*/CMakeLists.txt"
+    - "*/src/file_lists.cmake"
+    - "*/src/google/*"
+    - "*/src/libprotoc.map"
+    - "*/upb/*"
+    - "*/upb_generator/*"
+    - "*/cmake/protobuf-configure-target.cmake"
+    - "*/cmake/abseil-cpp.cmake"
+    - "*/cmake/protobuf-generate.cmake"
+dependencies: ["protobuf--protocolbuffers/full", "abseil"]
+
 options:
-  protobuf_build_tests: { type: bool, default: false, define: protobuf_BUILD_TESTS, description: "Build Protobuf tests" }
-  protobuf_absl_provider: { type: enum, default: "package", values: ["package", "module"], define: protobuf_ABSL_PROVIDER, description: "Use gcpkg abseil package" }
-  protobuf_build_protoc_binaries: { type: bool, default: true, define: protobuf_BUILD_PROTOC_BINARIES, description: "Build protoc compiler binary" }
+  disable_rtti:
+    type: bool
+    default: false
+    define: protobuf_DISABLE_RTTI
+    description: "Build libprotoc/protoc without C++ RTTI (-DGOOGLE_PROTOBUF_NO_RTTI=1)"
+
 features:
-  static: { default: true, description: Build static libprotoc.a, args: ["-DBUILD_SHARED_LIBS=OFF"], conflicts: ["shared"] }
-  shared: { default: false, description: Build shared libprotoc.so, args: ["-DBUILD_SHARED_LIBS=ON"], conflicts: ["static"] }
+  static:
+    default: true
+    description: "Build static libprotoc.a and protoc CLI binary"
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: "Build shared libprotoc.so and protoc CLI binary with $ORIGIN RPATH"
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]
+  cmake:
+    default: true
+    description: "Build via CMake + Ninja (default)"
+    args: []
+    conflicts: ["cc", "system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+    requires: ["suites/cmake"]
+  cc:
+    default: false
+    description: "Build directly via parallel gcpkg.build.cc (Clang + LLD, zero CMake configure)"
+    args: []
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via auto-detected OS install channel port (scope=system)"
+    args: []
+    conflicts: ["cmake", "cc", "apt", "dnf", "brew", "pacman", "vcpkg"]
+    requires: ["channels/system"]
+  apt:
+    default: false
+    description: "Install Debian/Ubuntu protobuf-compiler via channels/apt (scope=system)"
+    args: []
+    conflicts: ["cmake", "cc", "system", "dnf", "brew", "pacman", "vcpkg"]
+    requires: ["channels/apt"]
+  dnf:
+    default: false
+    description: "Install Fedora/RHEL protobuf-compiler via channels/dnf (scope=system)"
+    args: []
+    conflicts: ["cmake", "cc", "system", "apt", "brew", "pacman", "vcpkg"]
+    requires: ["channels/dnf"]
+  brew:
+    default: false
+    description: "Install Homebrew protobuf via channels/brew (scope=system)"
+    args: []
+    conflicts: ["cmake", "cc", "system", "apt", "dnf", "pacman", "vcpkg"]
+    requires: ["channels/brew"]
+  pacman:
+    default: false
+    description: "Install Arch/MSYS2 protobuf via channels/pacman (scope=system)"
+    args: []
+    conflicts: ["cmake", "cc", "system", "apt", "dnf", "brew", "vcpkg"]
+    requires: ["channels/pacman"]
+  vcpkg:
+    default: false
+    description: "Import protobuf from VCPKG_ROOT via channels/vcpkg (scope=system)"
+    args: []
+    conflicts: ["cmake", "cc", "system", "apt", "dnf", "brew", "pacman"]
+    requires: ["channels/vcpkg"]

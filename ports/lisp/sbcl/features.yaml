@@ -1,5 +1,11 @@
 schema: 1
 port: lisp/sbcl
+version: "2.6.11"
+license: "BSD-2-Clause"
+homepage: "https://www.sbcl.org"
+description: "Steel Bank Common Lisp (SBCL) high-performance Common Lisp compiler"
+abi_surface: tool
+dependencies: []
 
 options: {}
 features:

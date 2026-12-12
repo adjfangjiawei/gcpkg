@@ -1,7 +1,9 @@
 schema: 1
 port: channels/dnf
-features:
-  default:
-    default: true
-    description: "Install dnf channel plugin"
-    args: []
+version: "1.0.0"
+license: 0BSD
+homepage: "https://github.com/rpm-software-management/dnf"
+description: "Fedora/RHEL/Rocky DNF install channel plugin"
+abi_surface: tool
+dependencies: []
+features: {}

@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(protobuf_umbrella_demo LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(protobuf CONFIG REQUIRED)
+add_executable(protobuf_umbrella_demo src/main.cpp)
+target_link_libraries(protobuf_umbrella_demo PRIVATE protobuf::libprotoc protobuf::libprotobuf)

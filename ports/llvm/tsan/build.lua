@@ -2,17 +2,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
-    name = "llvm/tsan",
-    version = "19.1.7",
-    license = "Apache-2.0 WITH LLVM-exception",
-    homepage = "https://compiler-rt.llvm.org",
-    description = "LLVM compiler-rt ThreadSanitizer (TSan) runtime library",
-
-    source = {
-        url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7/compiler-rt-19.1.7.src.tar.xz",
-        strip = 1,
-    },
-    dependencies = { "llvm" },
     cmake = {
         defines = {
             COMPILER_RT_BUILD_BUILTINS = "OFF",

@@ -1,5 +1,11 @@
 schema: 1
 port: suites/py-dev
+version: "1.0.0"
+license: "MIT"
+homepage: "https://docs.astral.sh/uv/"
+description: "Python developer tooling umbrella bundle (uv, ruff, pytest, black, mypy, isort, flake8, coverage)"
+abi_surface: tool
+dependencies: []
 
 options: {}
 features:

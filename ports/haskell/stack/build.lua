@@ -5,13 +5,6 @@ local util = require("gcpkg.util")
 local net = require("gcpkg.net")
 
 return recipe.define {
-    name = "haskell/stack",
-    version = "3.11.1",
-    license = "BSD-3-Clause",
-    homepage = "https://docs.haskellstack.org",
-    description = "Haskell Tool Stack cross-platform build and dependency tool",
-    abi_surface = "tool",
-    dependencies = {},
     build = function(ctx)
         local ver = ctx.version or "3.11.1"
         local arch = (ctx.arch == "aarch64" or ctx.arch == "arm64") and "aarch64" or "x86_64"

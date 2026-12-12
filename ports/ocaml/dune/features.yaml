@@ -1,5 +1,14 @@
 schema: 1
 port: ocaml/dune
+version: "3.25.0"
+license: "MIT"
+homepage: "https://dune.build"
+description: "Dune fast, composable build system for OCaml"
+abi_surface: tool
+source:
+  url: "https://codeload.github.com/ocaml/dune/tar.gz/refs/tags/3.25.0"
+  strip: 1
+dependencies: ["ocaml/compiler"]
 
 options: {}
 features:

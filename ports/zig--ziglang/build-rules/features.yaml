@@ -1,3 +1,9 @@
 schema: 1
 port: zig--ziglang/build-rules
+version: "1.0.0"
+license: "MIT"
+homepage: "https://ziglang.org"
+description: "Zig build-system adapter rules (isolated ZIG_GLOBAL_CACHE_DIR, optimize modes)"
+abi_surface: tool
+dependencies: []
 features: {}

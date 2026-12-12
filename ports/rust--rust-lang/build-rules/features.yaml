@@ -1,3 +1,9 @@
 schema: 1
 port: rust--rust-lang/build-rules
+version: "1.0.0"
+license: "Apache-2.0 OR MIT"
+homepage: "https://www.rust-lang.org"
+description: "Cargo/Rust build-system adapter rules (isolated CARGO_HOME/target, staticlib/bin)"
+abi_surface: tool
+dependencies: []
 features: {}

@@ -1,5 +1,11 @@
 schema: 1
 port: rust--rust-lang
+version: "stable"
+license: "Apache-2.0 OR MIT"
+homepage: "https://www.rust-lang.org"
+description: "Rust toolchain (unified host-binary / standalone-binary port; select via features binary|standalone)"
+abi_surface: tool
+dependencies: []
 
 options:
   sdk_home:

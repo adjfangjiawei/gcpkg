@@ -1,10 +1,4 @@
--- abseil/numeric -- atomic Abseil numeric component port (lean single-module CMake build).
--- Supported upstream range: Abseil LTS 20230802.0 .. 20269999.0.
+-- abseil/numeric -- pure build procedure (all static metadata lives in features.yaml).
 local util = require("gcpkg.util")
 local absl = gcpkg.sys.loadchunk(util.join(util.dirname(GCPKG_PORT_DIR), "_common.lua"))
-
-return absl.module_port {
-    mod = "numeric",
-    description = "Abseil atomic numeric library (int128, bits)",
-    dependencies = { "abseil/headers", "abseil/base" },
-}
+return absl.module_port { mod = "numeric" }

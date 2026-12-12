@@ -1,7 +1,9 @@
 schema: 1
 port: channels/zypper
-features:
-  default:
-    default: true
-    description: "Install zypper channel plugin"
-    args: []
+version: "1.0.0"
+license: 0BSD
+homepage: "https://github.com/openSUSE/zypper"
+description: "openSUSE Zypper install channel plugin"
+abi_surface: tool
+dependencies: []
+features: {}

@@ -1,7 +1,9 @@
 schema: 1
 port: channels/pacman
-features:
-  default:
-    default: true
-    description: "Install pacman channel plugin"
-    args: []
+version: "1.0.0"
+license: 0BSD
+homepage: "https://archlinux.org/pacman/"
+description: "Arch Linux / MSYS2 Pacman install channel plugin"
+abi_surface: tool
+dependencies: []
+features: {}

@@ -33,13 +33,6 @@ local channels = require("gcpkg.channels")
 
 local M = {}
 
-M.DEFAULT_VERSION = "1.5.0"
-M.MIN_VERSION = "1.3.0"
-M.MAX_VERSION = "1.99.99"
-M.SOURCE_URL = "https://codeload.github.com/webmproject/libwebp/tar.gz/refs/tags/v1.5.0"
-M.HOMEPAGE = "https://developers.google.com/speed/webp"
-M.LICENSE = "BSD-3-Clause"
-
 M.CHANNEL_PACKAGES = {
     apt = "libwebp-dev",
     dnf = "libwebp-devel",
@@ -49,6 +42,13 @@ M.CHANNEL_PACKAGES = {
     zypper = "libwebp-devel",
     vcpkg = "libwebp",
 }
+
+local function check_ver_range(ctx, ver)
+    local lo, hi = tostring(ctx.version_range or ""):match("^(.-)%.%.(.+)$")
+    if lo and hi and lo ~= "" and hi ~= "" then
+        atomic.check_version_range(ctx.name, ver, lo, hi)
+    end
+end
 
 local function cmake_escape(p)
     return tostring(p):gsub("\\", "/")
@@ -84,12 +84,11 @@ local function parse_makefile_am_c(folder, relPrefix, matchPat)
 end
 
 -- Read upstream version from configure.ac and validate range.
-local function read_upstream_version(ctx, portName)
+local function read_upstream_version(ctx)
     local cfgAc = fs.read(util.join(ctx.src, "configure.ac")) or ""
     local ver = cfgAc:match("AC_INIT%s*%([^,]+,%s*%[([%d%.]+)%]")
-        or ctx.version
-        or M.DEFAULT_VERSION
-    atomic.check_version_range(portName, ver, M.MIN_VERSION, M.MAX_VERSION)
+        or assert(ctx.version, ctx.name .. ": missing version in features.yaml")
+    check_ver_range(ctx, ver)
     return ver
 end
 
@@ -286,11 +285,12 @@ local function module_lt_version(ctx, mod)
 end
 
 -- Zero-CMake direct Clang+LLD build mode (`[cc]` feature).
-local function build_via_cc(ctx, opts, portName)
+local function build_via_cc(ctx, opts)
     local mod = opts.mod
     local libName = opts.lib_name
     local cmakeTarget = opts.cmake_target
-    local ver = read_upstream_version(ctx, portName)
+    local portName = ctx.name
+    local ver = read_upstream_version(ctx)
     local soVersion, soSover = module_lt_version(ctx, mod)
     local bopts = resolve_build_opts(ctx)
     local on = ctx.features and ctx.features.enabled or {}
@@ -447,7 +447,7 @@ local function build_via_cc(ctx, opts, portName)
     atomic.write_pkgconfig({
         prefix = ctx.prefix,
         name = "lib" .. libName,
-        description = opts.description .. " (gcpkg cc build)",
+        description = (ctx.description or ("libwebp " .. mod)) .. " (gcpkg cc build)",
         version = ver,
         requires = pcReqs,
         libs = ccPcLibs,
@@ -518,56 +518,15 @@ endif()
 end
 
 -- Atomic libwebp subport factory (`sharpyuv`, `core`, `demux`, `mux`).
+-- All static metadata comes from each subport's sibling `features.yaml`.
 function M.module_port(opts)
     local mod = assert(opts.mod, "libwebp module_port requires mod")
     local libName = assert(opts.lib_name, "libwebp module_port requires lib_name")
     local cmakeTarget = assert(opts.cmake_target, "libwebp module_port requires cmake_target")
-    local portName = "libwebp--webmproject/" .. mod
-
-    local extractPaths = {
-        "*/configure.ac",
-        "*/cmake/config.h.in",
-        "*/src/webp/*.h",
-    }
-    if mod == "sharpyuv" then
-        extractPaths[#extractPaths + 1] = "*/sharpyuv/*"
-        extractPaths[#extractPaths + 1] = "*/src/dsp/cpu.c"
-        extractPaths[#extractPaths + 1] = "*/src/dsp/cpu.h"
-    elseif mod == "core" then
-        extractPaths[#extractPaths + 1] = "*/src/Makefile.am"
-        extractPaths[#extractPaths + 1] = "*/src/dec/*"
-        extractPaths[#extractPaths + 1] = "*/src/dsp/*"
-        extractPaths[#extractPaths + 1] = "*/src/enc/*"
-        extractPaths[#extractPaths + 1] = "*/src/utils/*"
-    elseif mod == "demux" then
-        extractPaths[#extractPaths + 1] = "*/src/demux/*"
-        extractPaths[#extractPaths + 1] = "*/src/dec/*.h"
-        extractPaths[#extractPaths + 1] = "*/src/dsp/*.h"
-        extractPaths[#extractPaths + 1] = "*/src/utils/*.h"
-    elseif mod == "mux" then
-        extractPaths[#extractPaths + 1] = "*/src/mux/*"
-        extractPaths[#extractPaths + 1] = "*/src/dec/*.h"
-        extractPaths[#extractPaths + 1] = "*/src/dsp/*.h"
-        extractPaths[#extractPaths + 1] = "*/src/enc/*.h"
-        extractPaths[#extractPaths + 1] = "*/src/utils/*.h"
-    end
 
     local portDef = recipe.cmake {
-        name = portName,
-        version = M.DEFAULT_VERSION,
-        license = M.LICENSE,
-        homepage = M.HOMEPAGE,
-        description = opts.description,
-        abi_surface = "c",
-        version_range = M.MIN_VERSION .. ".." .. M.MAX_VERSION,
-        source = {
-            url = M.SOURCE_URL,
-            strip = 1,
-            extract_paths = extractPaths,
-        },
-        dependencies = opts.dependencies or {},
         pre_build = function(ctx)
-            local ver = read_upstream_version(ctx, portName)
+            local ver = read_upstream_version(ctx)
             local soVersion, soSover = module_lt_version(ctx, mod)
             local bopts = resolve_build_opts(ctx)
             local directDeps = collect_webp_deps(ctx.dependencies)
@@ -797,7 +756,7 @@ install(FILES "${CMAKE_BINARY_DIR}/lib%s.pc"
                 mod, mod,
                 mod,
                 mod, mod,
-                libName, libName, opts.description, M.HOMEPAGE, pcReqLine, libName, pcExtraLibs, pcPrivLine, pcCflagsLine,
+                libName, libName, ctx.description or ("libwebp " .. mod), ctx.homepage or "", pcReqLine, libName, pcExtraLibs, pcPrivLine, pcCflagsLine,
                 libName
             )
             fs.write(util.join(ctx.src, "CMakeLists.txt"), cm)
@@ -830,7 +789,7 @@ install(FILES "${CMAKE_BINARY_DIR}/lib%s.pc"
             return install_via_channel(ctx, mod, libName, "vcpkg")
         end
         if on["cc"] then
-            return build_via_cc(ctx, opts, portName)
+            return build_via_cc(ctx, opts)
         end
         return cmakeBuild(ctx)
     end
@@ -839,18 +798,11 @@ end
 
 -- Zero-rebuild umbrella port: installs relocatable `WebPConfig.cmake` in both
 -- `share/WebP/cmake/` (upstream location) and `lib/cmake/WebP/`.
+-- All static metadata comes from `ports/libwebp--webmproject/features.yaml`.
 function M.umbrella_port()
     return {
-        name = "libwebp--webmproject",
-        version = M.DEFAULT_VERSION,
-        license = M.LICENSE,
-        homepage = M.HOMEPAGE,
-        description = "libwebp umbrella composing atomic sharpyuv, core, demux, and mux with relocatable WebPConfig.cmake",
-        abi_surface = "c",
-        version_range = M.MIN_VERSION .. ".." .. M.MAX_VERSION,
-        dependencies = {},
         build = function(ctx)
-            local ver = ctx.version or M.DEFAULT_VERSION
+            local ver = assert(ctx.version, ctx.name .. ": missing version in features.yaml")
             local deps = collect_webp_deps(ctx.all_dependencies)
             local order = { sharpyuv = 1, core = 2, demux = 3, mux = 4 }
             table.sort(deps, function(a, b)

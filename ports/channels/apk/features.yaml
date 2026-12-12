@@ -1,7 +1,9 @@
 schema: 1
 port: channels/apk
-features:
-  default:
-    default: true
-    description: "Install apk channel plugin"
-    args: []
+version: "1.0.0"
+license: 0BSD
+homepage: "https://gitlab.alpinelinux.org/alpine/apk-tools"
+description: "Alpine Linux APK install channel plugin"
+abi_surface: tool
+dependencies: []
+features: {}

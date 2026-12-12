@@ -21,18 +21,6 @@ local function build(ctx)
 end
 
 return recipe.define {
-    name = "rust--rust-lang/cargo",
-    version = "1.85.0",
-    license = "Apache-2.0 OR MIT",
-    homepage = "https://www.rust-lang.org",
-    description = "Atomic Cargo package manager standalone component",
-    abi_surface = "tool",
-    source = {
-        url = "https://static.rust-lang.org/dist/cargo-1.85.0-x86_64-unknown-linux-gnu.tar.xz",
-        sha256 = "0aff33b57b0e0b102d762a2b53042846c1ca346cff4b7bd96b5c03c9e8e51d81",
-        strip = 1,
-    },
-    dependencies = { "rust--rust-lang/rustc" },
     build = build,
     exports = { binaries = { "@PREFIX@/bin" } },
 }

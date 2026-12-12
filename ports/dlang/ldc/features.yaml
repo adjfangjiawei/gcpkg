@@ -1,5 +1,11 @@
 schema: 1
 port: dlang/ldc
+version: "1.43.0"
+license: "BSD-3-Clause"
+homepage: "https://github.com/ldc-developers/ldc"
+description: "LDC LLVM-based D compiler (ldc2 + dub + Phobos runtime)"
+abi_surface: tool
+dependencies: []
 
 options: {}
 features:

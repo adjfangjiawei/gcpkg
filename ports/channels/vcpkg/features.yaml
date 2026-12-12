@@ -1,7 +1,9 @@
 schema: 1
 port: channels/vcpkg
-features:
-  default:
-    default: true
-    description: "Install vcpkg channel plugin"
-    args: []
+version: "1.0.0"
+license: 0BSD
+homepage: "https://vcpkg.io/"
+description: "vcpkg installed-tree import channel plugin"
+abi_surface: tool
+dependencies: []
+features: {}

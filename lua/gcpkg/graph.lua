@@ -64,11 +64,21 @@ function M.ports(roots)
     local out = {}
     local function walk(dir, rel)
         if rel ~= "" and not out[rel] and fs.isfile(util.join(dir, "build.lua")) then
+            local fspec = {}
+            local fp = util.join(dir, "features.yaml")
+            if fs.isfile(fp) then
+                local okF, parsed = pcall(yaml.parse_file, fp)
+                if okF and type(parsed) == "table" then fspec = parsed end
+            end
             local prevDir = _G.GCPKG_PORT_DIR
+            local prevMeta = _G.GCPKG_PORT_META
             _G.GCPKG_PORT_DIR = dir
+            _G.GCPKG_PORT_META = fspec
             local ok, spec = pcall(gcpkg.sys.loadchunk, util.join(dir, "build.lua"))
             _G.GCPKG_PORT_DIR = prevDir
+            _G.GCPKG_PORT_META = prevMeta
             if ok and type(spec) == "table" then
+                features.hydrate_spec(spec, fspec, rel)
                 out[rel] = { dir = dir, spec = spec }
             else
                 out[rel] = { dir = dir, error = tostring(spec) }
@@ -108,6 +118,11 @@ function M.deps(entry, requests, name, allOpts)
         if entry and fs.isfile(util.join(entry.dir, "features.yaml")) then
             local ok, fspec = pcall(yaml.parse_file, util.join(entry.dir, "features.yaml"))
             if ok and type(fspec) == "table" then
+                if type(fspec.dependencies) == "table" then
+                    for _, d in ipairs(fspec.dependencies) do
+                        out[#out + 1] = d
+                    end
+                end
                 local localReq = util.deepcopy(requests or {})
                 if portOpts.features then
                     optionsMod.apply_features_to_requests(localReq, portName, portOpts.features)

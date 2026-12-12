@@ -1,5 +1,11 @@
 schema: 1
 port: fortran/fpm
+version: "0.14.0"
+license: "MIT"
+homepage: "https://fpm.fortran-lang.org"
+description: "Fortran Package Manager (fpm) build system and package manager CLI"
+abi_surface: tool
+dependencies: []
 
 options: {}
 features:

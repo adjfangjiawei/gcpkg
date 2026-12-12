@@ -1,6 +1,19 @@
 schema: 1
 port: llvm/lineeditor
+version: "19.1.7"
+license: "Apache-2.0 WITH LLVM-exception"
+homepage: "https://llvm.org"
+description: "LLVM LineEditor interactive REPL line-editing library"
+abi_surface: cxx
+stdlib_support: [libstdc++, libc++]
 url_template: "https://github.com/llvm/llvm-project/releases/download/llvmorg-{version}/llvm-{version}.src.tar.xz"
+source:
+  url: "https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7/llvm-19.1.7.src.tar.xz"
+  strip: 1
+  extract_paths:
+    - "*/lib/LineEditor/*"
+    - "*/include/llvm/LineEditor/*"
+dependencies: ["llvm/build-rules", "llvm/support", "suites/cmake"]
 
 options:
   llvm_enable_rtti:

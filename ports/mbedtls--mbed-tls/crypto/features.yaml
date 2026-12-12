@@ -1,6 +1,22 @@
 schema: 1
 port: mbedtls--mbed-tls/crypto
+version: "3.6.2"
+version_range: "3.4.0..3.99.99"
+license: Apache-2.0
+homepage: "https://www.trustedfirmware.org/projects/mbed-tls/"
+description: "MbedTLS atomic PSA and low-level cryptography library (no X.509/TLS)"
+abi_surface: c
 url_template: "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-{version}/mbedtls-{version}.tar.bz2"
+source:
+  url: "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.2/mbedtls-3.6.2.tar.bz2"
+  strip: 1
+  extract_paths:
+    - "*/CMakeLists.txt"
+    - "*/include/*"
+    - "*/library/*"
+    - "*/3rdparty/*"
+    - "*/pkgconfig/*"
+dependencies: []
 
 options:
   link_with_pthread:
@@ -40,6 +56,7 @@ features:
     description: "Build via CMake + Ninja (default)"
     args: []
     conflicts: ["cc", "system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+    requires: ["suites/cmake"]
   cc:
     default: false
     description: "Build directly via gcpkg.build.cc (Clang + LLD, zero CMake configure)"
@@ -50,28 +67,34 @@ features:
     description: "Install via auto-detected OS install channel port (scope=system)"
     args: []
     conflicts: ["cmake", "cc", "apt", "dnf", "brew", "pacman", "vcpkg"]
+    requires: ["channels/system"]
   apt:
     default: false
     description: "Install Debian/Ubuntu libmbedtls-dev via channels/apt (scope=system)"
     args: []
     conflicts: ["cmake", "cc", "system", "dnf", "brew", "pacman", "vcpkg"]
+    requires: ["channels/apt"]
   dnf:
     default: false
     description: "Install Fedora/RHEL mbedtls-devel via channels/dnf (scope=system)"
     args: []
     conflicts: ["cmake", "cc", "system", "apt", "brew", "pacman", "vcpkg"]
+    requires: ["channels/dnf"]
   brew:
     default: false
     description: "Install Homebrew mbedtls via channels/brew (scope=system)"
     args: []
     conflicts: ["cmake", "cc", "system", "apt", "dnf", "pacman", "vcpkg"]
+    requires: ["channels/brew"]
   pacman:
     default: false
     description: "Install Arch/MSYS2 mbedtls via channels/pacman (scope=system)"
     args: []
     conflicts: ["cmake", "cc", "system", "apt", "dnf", "brew", "vcpkg"]
+    requires: ["channels/pacman"]
   vcpkg:
     default: false
     description: "Import MbedTLS from VCPKG_ROOT via channels/vcpkg (scope=system)"
     args: []
     conflicts: ["cmake", "cc", "system", "apt", "dnf", "brew", "pacman"]
+    requires: ["channels/vcpkg"]

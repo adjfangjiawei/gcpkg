@@ -1,5 +1,15 @@
 schema: 1
 port: pkgconf/cli
+version: "2.3.0"
+license: ISC
+homepage: "https://gitea.treehouse.systems/ariadne/pkgconf"
+description: "pkgconf and pkg-config CLI tools linking atomic libpkgconf"
+abi_surface: tool
 url_template: "https://distfiles.ariadne.space/pkgconf/pkgconf-{version}.tar.xz"
+source:
+  url: "https://distfiles.ariadne.space/pkgconf/pkgconf-2.3.0.tar.xz"
+  strip: 1
+dependencies: ["pkgconf/libpkgconf"]
+
 options: {}
 features: {}

@@ -1,11 +1,3 @@
--- lexer-parser-suite 1.0.0 -- umbrella meta-port aggregating atomic component ports.
+-- Pure build procedure for suites/lexer-parser (all static metadata lives in features.yaml).
 local recipe = require("gcpkg.recipe")
-
-return recipe.meta {
-    name = "suites/lexer-parser",
-    version = "1.0.0",
-    license = "GPL-3.0-or-later",
-    homepage = "https://www.gnu.org/software/bison/",
-    description = "Self-contained parser and lexer generator suite (m4, flex, bison, re2c, gperf)",
-    dependencies = {  },
-}
+return recipe.meta {}

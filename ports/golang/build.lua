@@ -19,16 +19,6 @@ local function build(ctx)
 end
 
 return recipe.define {
-    name = "golang",
-    version = "1.24.1",
-    license = "BSD-3-Clause",
-    homepage = "https://go.dev",
-    description = "Official standalone Go programming language toolchain (go, gofmt)",
-    source = {
-        url = "https://go.dev/dl/go1.24.1.linux-amd64.tar.gz",
-        strip = 1,
-    },
-    dependencies = {},
     build = build,
     exports = { binaries = { "@PREFIX@/bin" } },
 }

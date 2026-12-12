@@ -12,15 +12,6 @@ local function cmake_escape(p)
 end
 
 return recipe.define {
-    name = "abseil",
-    version = "20240722.0",
-    license = "Apache-2.0",
-    homepage = "https://abseil.io",
-    description = "Modular Abseil umbrella composing all atomic abseil/* ports with unified find_package(absl) support",
-    abi_surface = "cxx",
-    stdlib_support = { "libstdc++", "libc++" },
-    version_range = "20230802.0..20269999.0",
-    dependencies = {},
     build = function(ctx)
         local cmakeDir = util.join(ctx.prefix, "lib", "cmake", "absl")
         fs.mkdirs(cmakeDir)

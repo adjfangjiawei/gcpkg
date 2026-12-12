@@ -5,13 +5,6 @@ local util = require("gcpkg.util")
 local net = require("gcpkg.net")
 
 return recipe.define {
-    name = "dlang/ldc",
-    version = "1.43.0",
-    license = "BSD-3-Clause",
-    homepage = "https://github.com/ldc-developers/ldc",
-    description = "LDC LLVM-based D compiler (ldc2 + dub + Phobos runtime)",
-    abi_surface = "tool",
-    dependencies = {},
     build = function(ctx)
         local ver = ctx.version or "1.43.0"
         local arch = (ctx.arch == "aarch64" or ctx.arch == "arm64") and "aarch64" or "x86_64"

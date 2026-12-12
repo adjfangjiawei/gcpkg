@@ -31,18 +31,6 @@ freely, subject to the following restrictions:
 ]==]
 
 return recipe.cmake {
-    name = "zlib--madler",
-    version = "1.3.1",
-    description = "General-purpose DEFLATE compression library (shared + static)",
-    license = "Zlib",
-    homepage = "https://zlib.net",
-    source = {
-        url = "https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz",
-        sha256 = "9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23",
-        strip = 1,
-    },
-    -- L0: no gcpkg dependencies. Dynamic requires live in features.yaml.
-    dependencies = {},
     cmake = {
         defines = {},
     },
@@ -103,28 +91,45 @@ return recipe.cmake {
             fs.write(util.join(docdir, "LICENSE"), ZLIB_LICENSE)
         end
 
-        -- CONFIG package so a dependent CMake project can find_package(zlib).
+        -- CONFIG package so dependent CMake projects can find_package(ZLIB CONFIG) or find_package(zlib CONFIG).
         if on["cmake-package"] then
-            fs.mkdirs(cmakedir)
-            fs.write(util.join(cmakedir, "zlibConfig.cmake"), [==[
-get_filename_component(_ZLIB_PREFIX "${CMAKE_CURRENT_LIST_DIR}" PATH)
-get_filename_component(_ZLIB_PREFIX "${_ZLIB_PREFIX}" PATH)
-get_filename_component(_ZLIB_PREFIX "${_ZLIB_PREFIX}" PATH)
-if(NOT TARGET zlib)
-    add_library(zlib SHARED IMPORTED)
-    if(EXISTS "${_ZLIB_PREFIX}/lib/libz.so")
-        set(_ZLIB_IMPORTED "${_ZLIB_PREFIX}/lib/libz.so")
-    else()
-        set(_ZLIB_IMPORTED "${_ZLIB_PREFIX}/lib64/libz.so")
-    endif()
-    set_target_properties(zlib PROPERTIES
-        IMPORTED_LOCATION "${_ZLIB_IMPORTED}"
-        INTERFACE_INCLUDE_DIRECTORIES "${_ZLIB_PREFIX}/include")
+            local cfgContent = [==[
+get_property(_gcpkg_zlib_loaded GLOBAL PROPERTY _GCPKG_ZLIB_LOADED)
+if(NOT _gcpkg_zlib_loaded)
+  set_property(GLOBAL PROPERTY _GCPKG_ZLIB_LOADED TRUE)
+  get_filename_component(_ZLIB_PREFIX "${CMAKE_CURRENT_LIST_DIR}" PATH)
+  get_filename_component(_ZLIB_PREFIX "${_ZLIB_PREFIX}" PATH)
+  get_filename_component(_ZLIB_PREFIX "${_ZLIB_PREFIX}" PATH)
+  if(EXISTS "${_ZLIB_PREFIX}/lib/libz.a")
+    set(_ZLIB_LIB "${_ZLIB_PREFIX}/lib/libz.a")
+    set(_ZLIB_KIND STATIC)
+  elseif(EXISTS "${_ZLIB_PREFIX}/lib/libz.so")
+    set(_ZLIB_LIB "${_ZLIB_PREFIX}/lib/libz.so")
+    set(_ZLIB_KIND SHARED)
+  elseif(EXISTS "${_ZLIB_PREFIX}/lib64/libz.a")
+    set(_ZLIB_LIB "${_ZLIB_PREFIX}/lib64/libz.a")
+    set(_ZLIB_KIND STATIC)
+  else()
+    set(_ZLIB_LIB "${_ZLIB_PREFIX}/lib64/libz.so")
+    set(_ZLIB_KIND SHARED)
+  endif()
+  if(NOT TARGET ZLIB::ZLIB)
+    add_library(ZLIB::ZLIB ${_ZLIB_KIND} IMPORTED)
+    set_target_properties(ZLIB::ZLIB PROPERTIES
+      IMPORTED_LOCATION "${_ZLIB_LIB}"
+      INTERFACE_INCLUDE_DIRECTORIES "${_ZLIB_PREFIX}/include")
+  endif()
+  if(NOT TARGET zlib)
+    add_library(zlib INTERFACE IMPORTED)
+    set_target_properties(zlib PROPERTIES INTERFACE_LINK_LIBRARIES "ZLIB::ZLIB")
+  endif()
+  set(ZLIB_INCLUDE_DIRS "${_ZLIB_PREFIX}/include")
+  set(ZLIB_LIBRARIES ZLIB::ZLIB)
+  set(ZLIB_FOUND TRUE)
+  set(zlib_FOUND TRUE)
 endif()
-set(zlib_FOUND TRUE)
-]==])
-            fs.write(util.join(cmakedir, "zlibConfigVersion.cmake"),
-                'set(PACKAGE_VERSION "' .. tostring(ctx.version or "1.3.1") .. '")\n' .. [==[
+]==]
+            local verContent = 'set(PACKAGE_VERSION "' .. tostring(ctx.version or "1.3.1") .. '")\n' .. [==[
 if(PACKAGE_FIND_VERSION VERSION_GREATER PACKAGE_VERSION)
     set(PACKAGE_VERSION_COMPATIBLE FALSE)
 else()
@@ -133,7 +138,14 @@ else()
         set(PACKAGE_VERSION_EXACT TRUE)
     endif()
 endif()
-]==])
+]==]
+            fs.mkdirs(cmakedir)
+            fs.write(util.join(cmakedir, "zlibConfig.cmake"), cfgContent)
+            fs.write(util.join(cmakedir, "zlibConfigVersion.cmake"), verContent)
+            local capCmakeDir = util.join(libdir, "cmake", "ZLIB")
+            fs.mkdirs(capCmakeDir)
+            fs.write(util.join(capCmakeDir, "ZLIBConfig.cmake"), cfgContent)
+            fs.write(util.join(capCmakeDir, "ZLIBConfigVersion.cmake"), verContent)
         end
 
         -- tests: run the actual registered ctest targets from the build tree.

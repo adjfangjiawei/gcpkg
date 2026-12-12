@@ -10,23 +10,19 @@ local util = require("gcpkg.util")
 
 local M = {}
 
-function M.channel_port(opts)
-    local name = assert(opts.name, "channel_port requires name")
+-- Pure-process factory for versioned install-channel ports.
+-- All static metadata (port, version, license, homepage, description,
+-- abi_surface, dependencies) lives exclusively in sibling `features.yaml`.
+function M.channel_port()
     return recipe.define {
-        name = "channels/" .. name,
-        version = opts.version or "1.0.0",
-        license = "0BSD",
-        homepage = opts.homepage or "https://github.com/adjfangjiawei/gcpkg",
-        description = opts.description or ("gcpkg install channel plugin: " .. name),
-        abi_surface = "tool",
         scope = "store",
-        dependencies = {},
         build = function(ctx)
+            local chName = util.basename(ctx.port_dir)
             local srcFile = util.join(ctx.port_dir, "channel.lua")
-            assert(fs.isfile(srcFile), "gcpkg: channels/" .. name .. ": missing channel.lua at " .. srcFile)
+            assert(fs.isfile(srcFile), "gcpkg: channels/" .. chName .. ": missing channel.lua at " .. srcFile)
             local dstDir = util.join(ctx.prefix, "share", "gcpkg-channels")
             fs.mkdirs(dstDir)
-            fs.write(util.join(dstDir, name .. ".lua"), fs.read(srcFile))
+            fs.write(util.join(dstDir, chName .. ".lua"), fs.read(srcFile))
             return {
                 includes = {},
                 libdirs = {},

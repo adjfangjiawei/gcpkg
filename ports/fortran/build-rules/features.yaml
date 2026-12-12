@@ -1,9 +1,9 @@
 schema: 1
 port: fortran/build-rules
-
-options: {}
-features:
-  default:
-    default: true
-    description: Fortran fpm build-system plugin rules
-    args: []
+version: "1.0.0"
+license: "MIT"
+homepage: "https://fpm.fortran-lang.org"
+description: "Fortran Package Manager (fpm) build-system adapter rules (flang / gfortran)"
+abi_surface: tool
+dependencies: []
+features: {}

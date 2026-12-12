@@ -1,8 +1,24 @@
 schema: 1
 port: suites/js-dev
+version: "1.0.0"
+license: "MIT"
+homepage: "https://nodejs.org"
+description: "Self-contained JavaScript/TypeScript toolchain suite (nodejs, prettier, typescript, esbuild, biome)"
+abi_surface: tool
+dependencies: []
 
 options: {}
 features:
+  nodejs:
+    default: true
+    description: "Node.js JavaScript runtime & npm (nodejs)"
+    requires: ["nodejs"]
+    args: []
+  build_rules:
+    default: true
+    description: "Node/npm build-system adapter rules (nodejs/build-rules)"
+    requires: ["nodejs/build-rules"]
+    args: []
   prettier:
     default: true
     description: "Prettier code formatter"

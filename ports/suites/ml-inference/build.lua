@@ -1,11 +1,3 @@
--- ml-inference-suite 1.0.0 -- umbrella meta-port aggregating atomic component ports.
+-- Pure build procedure for suites/ml-inference (all static metadata lives in features.yaml).
 local recipe = require("gcpkg.recipe")
-
-return recipe.meta {
-    name = "suites/ml-inference",
-    version = "1.0.0",
-    license = "MIT",
-    homepage = "https://github.com/ggml-org/llama.cpp",
-    description = "Modular umbrella bundle for on-device ML/AI inference and vector search (hnswlib, nanoflann, eigen, openblas, ncnn, llama-cpp, whisper-cpp)",
-    dependencies = {  },
-}
+return recipe.meta {}

@@ -1,20 +1,10 @@
--- pkgconf-cli 2.3.0 -- atomic pkgconf / pkg-config CLI executable linking libpkgconf.
+-- Pure build procedure for pkgconf/cli (all static metadata in features.yaml).
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return {
-    name = "pkgconf/cli",
-    version = "2.3.0",
-    license = "ISC",
-    homepage = "https://gitea.treehouse.systems/ariadne/pkgconf",
-    description = "pkgconf and pkg-config CLI tools linking atomic libpkgconf",
-    source = {
-        url = "https://distfiles.ariadne.space/pkgconf/pkgconf-2.3.0.tar.xz",
-        strip = 1,
-    },
-    dependencies = { "pkgconf/libpkgconf" },
     build = function(ctx)
-        local dep = assert(ctx.dep("libpkgconf"), "gcpkg: pkgconf-cli requires libpkgconf")
+        local dep = assert(ctx.dep("libpkgconf"), "gcpkg: pkgconf/cli requires pkgconf/libpkgconf")
         local cc = ctx.env.CC or "cc"
         local bindir = util.join(ctx.prefix, "bin")
         local cfgdir = util.join(ctx.src, "_gcpkg_cfg", "libpkgconf")
@@ -22,7 +12,7 @@ return {
         fs.mkdirs(cfgdir)
         fs.write(util.join(cfgdir, "config.h"), string.format([[
 #define PACKAGE_NAME "pkgconf"
-#define PACKAGE_VERSION "2.3.0"
+#define PACKAGE_VERSION "%s"
 #define PACKAGE_BUGREPORT "https://todo.sr.ht/~kaniini/pkgconf"
 #define SYSTEM_LIBDIR "%s/lib"
 #define SYSTEM_INCLUDEDIR "%s/include"
@@ -34,7 +24,8 @@ return {
 #define HAVE_STRDUP 1
 #define HAVE_STRNCASECMP 1
 #define HAVE_STRCASECMP 1
-]], ctx.prefix, ctx.prefix, ctx.prefix, ctx.prefix, ctx.prefix, ctx.prefix))
+]], ctx.version, ctx.prefix, ctx.prefix, ctx.prefix, ctx.prefix, ctx.prefix, ctx.prefix))
+        local depKey = util.basename(dep.prefix)
         local libdir = util.join(dep.prefix, "lib")
         local inc = util.join(dep.prefix, "include", "pkgconf")
         local clidir = util.join(ctx.src, "cli")
@@ -47,7 +38,8 @@ return {
             util.join(clidir, "getopt_long.c"),
             util.join(clidir, "renderer-msvc.c"),
             "-L" .. libdir,
-            "-Wl,-rpath," .. libdir,
+            "-Wl,-rpath,$ORIGIN/../lib",
+            "-Wl,-rpath,$ORIGIN/../../" .. depKey .. "/lib",
             "-lpkgconf",
             "-o", util.join(bindir, "pkgconf"),
         }, { cwd = ctx.src, log = ctx.log })

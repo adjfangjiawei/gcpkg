@@ -12,11 +12,7 @@
 local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
-local cmake = require("gcpkg.build_rules").load("cmake")
-
-local VERSION = "3.4.1"
-local SOURCE_URL = "https://github.com/openssl/openssl/releases/download/openssl-3.4.1/openssl-3.4.1.tar.gz"
-local SOURCE_SHA = "002a2d6b30b58bf4bea46c43bdd96365aaf8daa6c428782aa4feee06da197df3"
+local build_rules = require("gcpkg.build_rules")
 
 local function configure(ctx)
     local on = ctx.features.enabled
@@ -92,19 +88,6 @@ local function configure(ctx)
 end
 
 return recipe.make {
-    name = "openssl",
-    version = VERSION,
-    description = "OpenSSL TLS/crypto library (static + shared + CLI + zlib support)",
-    license = "Apache-2.0",
-    homepage = "https://www.openssl.org",
-    source = {
-        url = SOURCE_URL,
-        sha256 = SOURCE_SHA,
-        strip = 1,
-    },
-    -- L0: no static gcpkg dependencies. `zlib` comes dynamically from
-    -- features.yaml's `zlib.requires`.
-    dependencies = {},
     make = {
         -- Generated Makefile lives in ctx.src (in-tree OpenSSL build).
         -- recipe.define supplies vars.CC / vars.CXX from the interceptor
@@ -325,7 +308,7 @@ return recipe.make {
             local c = util.join(vdir, "sanity.c")
             local exe = util.join(vdir, "sanity")
             local out = util.join(vdir, "sanity.out")
-            local verStr = tostring(ctx.version or VERSION)
+            local verStr = tostring(ctx.version or "3.4.1")
             fs.write(c, table.concat({
                 "#include <stdio.h>",
                 "#include <string.h>",
@@ -364,7 +347,7 @@ return recipe.make {
             local bin = util.join(vdir, "build")
             fs.mkdirs(src)
             fs.mkdirs(bin)
-            local verStr = tostring(ctx.version or VERSION)
+            local verStr = tostring(ctx.version or "3.4.1")
             fs.write(util.join(src, "CMakeLists.txt"), table.concat({
                 "cmake_minimum_required(VERSION 3.16)",
                 "project(openssl_consumer C)",
@@ -386,6 +369,7 @@ return recipe.make {
             }, "\n"))
             -- Framework driver supplies compiler, short-circuit, policy floor,
             -- registry isolation and pkg-config; the consumer only names roots.
+            local cmake = build_rules.load("cmake", { roots = ctx.ports, ctx = ctx })
             cmake.driver {
                 src = src, build_dir = bin, jobs = ctx.jobs,
                 defines = {

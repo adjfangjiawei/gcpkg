@@ -2,23 +2,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
-    name = "llvm/tablegen",
-    version = "19.1.7",
-    license = "Apache-2.0 WITH LLVM-exception",
-    homepage = "https://llvm.org",
-    description = "LLVM TableGen domain-specific record/code-generation parser library",
-    source = {
-        url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7/llvm-19.1.7.src.tar.xz",
-        strip = 1,
-        extract_paths = {
-            "*/lib/TableGen/*",
-            "*/include/llvm/TableGen/*",
-            "*/utils/TableGen/TableGen.cpp",
-            "*/utils/TableGen/ARMTargetDefEmitter.cpp",
-            "*/utils/TableGen/RISCVTargetDefEmitter.cpp",
-        },
-    },
-    dependencies = { "llvm/build-rules", "llvm/support" },
     pre_build = function(ctx)
         local fs = require("gcpkg.fs")
         local util = require("gcpkg.util")

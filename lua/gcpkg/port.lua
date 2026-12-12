@@ -133,16 +133,21 @@ function M.resolve_name(name, roots)
 end
 
 function M.load(dir)
+    local fspec = M.features_file(dir) or {}
     local prevDir = _G.GCPKG_PORT_DIR
+    local prevMeta = _G.GCPKG_PORT_META
     _G.GCPKG_PORT_DIR = dir
+    _G.GCPKG_PORT_META = fspec
     local ok, spec = pcall(gcpkg.sys.loadchunk, util.join(dir, "build.lua"))
     _G.GCPKG_PORT_DIR = prevDir
+    _G.GCPKG_PORT_META = prevMeta
     if not ok then
         error(spec, 0)
     end
     if type(spec) ~= "table" then
         error(dir .. "/build.lua must return a table")
     end
+    features.hydrate_spec(spec, fspec)
     return spec
 end
 
@@ -290,17 +295,21 @@ function M.dependency_env(ordered, opts)
     end
     local includes, libdirs, defines, prefixes = {}, {}, {}, {}
     local directLibdirs, directPrefixes, pkgdirs, bins = {}, {}, {}, {}
+    local runtimeKeys = opts.runtime_keys
     for _, m in ipairs(ordered) do
-        includes = util.concat(includes, m.includes or {})
-        libdirs = util.concat(libdirs, m.libdirs or {})
-        defines = util.concat(defines, m.defines or {})
         bins = util.concat(bins, m.binaries or {})
-        if m.prefix then
-            prefixes[#prefixes + 1] = m.prefix
-        end
-        if not directKeys or (m.key and directKeys[m.key]) then
-            directLibdirs = util.concat(directLibdirs, m.libdirs or {})
-            if m.prefix then directPrefixes[#directPrefixes + 1] = m.prefix end
+        local isRuntime = (not runtimeKeys) or (m.key and runtimeKeys[m.key])
+        if isRuntime then
+            includes = util.concat(includes, m.includes or {})
+            libdirs = util.concat(libdirs, m.libdirs or {})
+            defines = util.concat(defines, m.defines or {})
+            if m.prefix then
+                prefixes[#prefixes + 1] = m.prefix
+            end
+            if not directKeys or (m.key and directKeys[m.key]) then
+                directLibdirs = util.concat(directLibdirs, m.libdirs or {})
+                if m.prefix then directPrefixes[#directPrefixes + 1] = m.prefix end
+            end
         end
     end
     local cpp, ld = {}, {}
@@ -705,12 +714,40 @@ function M.install(spec_name, cfg)
         return cfg._resolved[memoKey]
     end
 
-    -- 1. dependencies (declared in build.lua + enabled features + manifest options + project overrides)
+    -- Determine port ABI surface (`c` | `cxx` | `header` | `tool`) up front so
+    -- build-time tool dependencies (`abi_surface == "tool"`, e.g. `suites/cmake`,
+    -- `cmake--kitware/build-rules`, `channels/*`) stay strictly separated from
+    -- runtime link dependencies (`manifest.deps` vs `manifest.build_deps`).
+    local hostFactsMod = require("gcpkg.host_facts")
+    local hostFacts = hostFactsMod.collect({ skip_gpu = true })
+    local abiSurface = spec.abi_surface or (type(fspec) == "table" and fspec.abi_surface) or nil
+    if not abiSurface then
+        if spec._recipe_kind == "header" or spec._is_meta then
+            abiSurface = "header"
+        elseif type(spec.exports) == "table" then
+            local hasLibs = type(spec.exports.libs) == "table" and #spec.exports.libs > 0
+            local hasBins = type(spec.exports.binaries) == "table" and #spec.exports.binaries > 0
+            local hasIncs = type(spec.exports.includes) == "table" and #spec.exports.includes > 0
+            if hasBins and not hasLibs and not hasIncs then
+                abiSurface = "tool"
+            elseif hasIncs and not hasLibs and not hasBins then
+                abiSurface = "header"
+            else
+                abiSurface = "cxx"
+            end
+        else
+            abiSurface = "cxx"
+        end
+    end
+    abiSurface = abiMod.normalize_surface(abiSurface)
+
+    -- 1. dependencies (declared in build.lua + features.yaml dependencies + enabled features + manifest options + project overrides)
     local deps
     if portOpts.dependencies ~= nil then
         deps = util.deepcopy(portOpts.dependencies)
     else
-        deps = util.concat(spec.dependencies or {}, f.requires, mopts.requires)
+        local yamlDeps = (type(fspec) == "table" and type(fspec.dependencies) == "table") and fspec.dependencies or {}
+        deps = util.uniq(util.concat(spec.dependencies or {}, yamlDeps, f.requires, mopts.requires))
     end
     if portOpts.add_dependencies then
         local have = {}
@@ -739,18 +776,27 @@ function M.install(spec_name, cfg)
         explicit_version = nil,
         dep_providers_override = portOpts.dep_providers,
     })
-    local manifests, depKeys = {}, {}
+    local manifests, runtimeManifests, depKeys, buildDepKeys = {}, {}, {}, {}
     for _, dep in ipairs(deps) do
         local manifest = M.install_or_backend(dep, subCfg)
         manifests[#manifests + 1] = manifest
-        if manifest.key then
-            depKeys[#depKeys + 1] = manifest.key
+        local isBuildToolDep = (abiSurface ~= "tool" and manifest.abi_surface == "tool")
+        if isBuildToolDep then
+            if manifest.key then buildDepKeys[#buildDepKeys + 1] = manifest.key end
+        else
+            runtimeManifests[#runtimeManifests + 1] = manifest
+            if manifest.key then depKeys[#depKeys + 1] = manifest.key end
         end
     end
     local ordered = M.transitive(manifests, st)
+    local runtimeOrdered = M.transitive(runtimeManifests, st)
+    local runtimeKeys = {}
+    for _, m in ipairs(runtimeOrdered) do
+        if m.key then runtimeKeys[m.key] = true end
+    end
     local depIncludes, depLibdirs, depLibs, depDefines, depLinkFlags = {}, {}, {}, {}, {}
     local depVariantTag = {}
-    for _, m in ipairs(ordered) do
+    for _, m in ipairs(runtimeOrdered) do
         depIncludes = util.concat(depIncludes, m.includes or {})
         depLibdirs = util.concat(depLibdirs, m.libdirs or {})
         depLibs = util.concat(depLibs, m.libs or {})
@@ -763,40 +809,15 @@ function M.install(spec_name, cfg)
     end
     table.sort(depVariantTag)
 
-    -- Determine port ABI surface (`c` | `cxx` | `header` | `tool`) and effective ABI tag
-    -- so multiple ABIs (libc++ vs libstdc++, glibc vs musl, AVX2 vs baseline) and
-    -- custom project configs coexist side-by-side in the same store without clobbering.
-    local hostFactsMod = require("gcpkg.host_facts")
-    local hostFacts = hostFactsMod.collect({ skip_gpu = true })
-    local abiSurface = spec.abi_surface or (type(fspec) == "table" and fspec.abi_surface) or nil
-    if not abiSurface then
-        if spec._recipe_kind == "header" or spec._is_meta then
-            abiSurface = "header"
-        elseif type(spec.exports) == "table" then
-            local hasLibs = type(spec.exports.libs) == "table" and #spec.exports.libs > 0
-            local hasBins = type(spec.exports.binaries) == "table" and #spec.exports.binaries > 0
-            local hasIncs = type(spec.exports.includes) == "table" and #spec.exports.includes > 0
-            if hasBins and not hasLibs and not hasIncs then
-                abiSurface = "tool"
-            elseif hasIncs and not hasLibs and not hasBins then
-                abiSurface = "header"
-            else
-                abiSurface = "cxx"
-            end
-        else
-            abiSurface = "cxx"
-        end
-    end
-    abiSurface = abiMod.normalize_surface(abiSurface)
     local activeAbi = toolchain.abi_profile(hostFacts)
     local portCompilerFamily = (compilerPolicy == "gcc-only") and "gcc" or toolchain.active_compiler_family()
 
     -- Gate 1 inside port builds: reject incompatible dependency graphs (including
     -- `E_COMPILER_STATIC_MIX` when a gcc-only `[static]` port is linked alongside
     -- a Clang static port or inside a Clang port) BEFORE compiling this port.
-    if #ordered > 0 and abiSurface ~= "tool" then
+    if #runtimeOrdered > 0 and abiSurface ~= "tool" then
         local compatMod = require("gcpkg.compat")
-        local depCheck = compatMod.check_graph(ordered, activeAbi, hostFacts, {
+        local depCheck = compatMod.check_graph(runtimeOrdered, activeAbi, hostFacts, {
             consumer_name = portName,
             consumer_compiler = portCompilerFamily,
             is_meta_consumer = (spec._is_meta == true),
@@ -998,7 +1019,7 @@ function M.install(spec_name, cfg)
         for _, m in ipairs(manifests) do
             addDirect(m)
         end
-        local baseEnv = util.merge(M.dependency_env(ordered, { include_flags = false, direct_keys = directKeys }), f.env, mopts.env, proxy.env())
+        local baseEnv = util.merge(M.dependency_env(ordered, { include_flags = false, direct_keys = directKeys, runtime_keys = runtimeKeys }), f.env, mopts.env, proxy.env())
         local env = util.merge(baseEnv, toolchain.env(baseEnv, { compiler_family = portCompilerFamily }), mopts.override_env, portOpts.env or {}, {
             CC = ccLink,
             CXX = cxxLink,
@@ -1053,9 +1074,16 @@ function M.install(spec_name, cfg)
         end
 
         -- 4. build hook context
-        local ctx = {
+        local ctx
+        ctx = {
             name = portName,
             version = version,
+            version_range = spec.version_range,
+            license = spec.license,
+            homepage = spec.homepage,
+            description = spec.description,
+            abi_surface = abiSurface,
+            meta = fspec,
             key = key,
             port_dir = dir,
             src = src,
@@ -1073,8 +1101,9 @@ function M.install(spec_name, cfg)
             manifest_options = mopts,
             opt = mopts.values,
             env = env,
-            dependencies = manifests,
-            all_dependencies = ordered,
+            dependencies = runtimeManifests,
+            all_dependencies = runtimeOrdered,
+            build_dependencies = ordered,
             includes = util.uniq(depIncludes),
             libdirs = util.uniq(depLibdirs),
             libs = util.uniq(depLibs),
@@ -1128,7 +1157,7 @@ function M.install(spec_name, cfg)
             -- versioned `ports/<tool>/build-rules/` tool port declared in build-systems.yaml).
             build_rule = function(kind, extraOpts)
                 local buildRules = require("gcpkg.build_rules")
-                return buildRules.load(kind, util.merge({ store = st, roots = cfg.ports }, extraOpts or {}))
+                return buildRules.load(kind, util.merge({ store = st, roots = cfg.ports, ctx = ctx }, extraOpts or {}))
             end,
             -- Load a Lua build-rule helper installed by a build-rules dependency
             -- port (`<dep.prefix>/share/gcpkg-rules/<ruleName>.lua`). Keeps all
@@ -1303,6 +1332,7 @@ function M.install(spec_name, cfg)
             compdb_jsonl = jsonl,
             compdb_entries = #entries,
             deps = depKeys,
+            build_deps = buildDepKeys,
             fingerprint = fingerprint,
         }
         -- Gate 2 post-build ELF / archive ABI closure verification

@@ -1,20 +1,16 @@
--- ninja 1.12.1 -- gcpkg port definition.
--- Ninja build tool, built from source with its stock CMake project.
-
+-- Pure build procedure for ninja--ninja-build (all static metadata in features.yaml).
 local recipe = require("gcpkg.recipe")
+local util = require("gcpkg.util")
+local channels = require("gcpkg.channels")
 
-return recipe.cmake {
-    name = "ninja--ninja-build",
-    version = "1.12.1",
-    license = "Apache-2.0",
-    homepage = "https://ninja-build.org",
-    description = "Ninja build tool built from source as a tool port",
-    source = {
-        url = "https://codeload.github.com/ninja-build/ninja/tar.gz/refs/tags/v1.12.1",
-        sha256 = "821bdff48a3f683bc4bb3b6f0b5fe7b2d647cf65d52aeb63328c91a6c6df285a",
-        strip = 1,
-    },
-    dependencies = {},
+local CHANNEL_PACKAGES = {
+    apt = "ninja-build",
+    dnf = "ninja-build",
+    brew = "ninja",
+    pacman = "ninja",
+}
+
+local portDef = recipe.cmake {
     cmake = {
         defines = { CMAKE_INSTALL_LIBDIR = "lib" },
         args = {},
@@ -24,3 +20,24 @@ return recipe.cmake {
         binaries = { "@PREFIX@/bin" },
     },
 }
+
+local cmakeBuild = portDef.build
+portDef.build = function(ctx)
+    local on = ctx.features and ctx.features.enabled or {}
+    local osCh = channels.selected_os_feature(on, ctx.ports)
+    if osCh then
+        local res = channels.install_pkg(osCh, CHANNEL_PACKAGES, {
+            store = ctx.store, roots = ctx.ports, ctx = ctx,
+            exec = ctx.exec, log = ctx.log, env = ctx.env,
+        })
+        return {
+            scope = "system",
+            system_effects = res.system_effects or { tostring(osCh) .. ":ninja" },
+            includes = {}, libdirs = {}, libs = {},
+            binaries = { util.join(res.prefix or "/usr", "bin") },
+        }
+    end
+    return cmakeBuild(ctx)
+end
+
+return portDef

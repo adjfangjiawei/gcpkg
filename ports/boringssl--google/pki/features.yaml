@@ -1,6 +1,23 @@
 schema: 1
 port: boringssl--google/pki
+version: "0.20250114.0"
+version_range: "0.20240000.0..0.20999999.0"
+license: ISC
+homepage: "https://boringssl.googlesource.com/boringssl"
+description: "Chromium BoringSSL atomic libpki X.509 certificate path verification library"
+abi_surface: cxx
+stdlib_support: [libstdc++, libc++]
 url_template: "https://codeload.github.com/google/boringssl/tar.gz/refs/tags/{version}"
+source:
+  url: "https://codeload.github.com/google/boringssl/tar.gz/refs/tags/0.20250114.0"
+  strip: 1
+  extract_paths:
+    - "*/gen/sources.cmake"
+    - "*/include/*"
+    - "*/pki/*.cc"
+    - "*/pki/*.h"
+    - "*/crypto/*.h"
+dependencies: ["boringssl--google/crypto"]
 
 options:
   openssl_small:
@@ -25,6 +42,7 @@ features:
     description: "Build via CMake + Ninja (default)"
     args: []
     conflicts: ["cc", "system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+    requires: ["suites/cmake"]
   cc:
     default: false
     description: "Build directly via gcpkg.build.cc (Clang + LLD, zero CMake configure)"
@@ -35,28 +53,34 @@ features:
     description: "Install via auto-detected OS install channel port (scope=system)"
     args: []
     conflicts: ["cmake", "cc", "apt", "dnf", "brew", "pacman", "vcpkg"]
+    requires: ["channels/system"]
   apt:
     default: false
     description: "Install Debian/Ubuntu libssl-dev via channels/apt (scope=system)"
     args: []
     conflicts: ["cmake", "cc", "system", "dnf", "brew", "pacman", "vcpkg"]
+    requires: ["channels/apt"]
   dnf:
     default: false
     description: "Install Fedora/RHEL openssl-devel via channels/dnf (scope=system)"
     args: []
     conflicts: ["cmake", "cc", "system", "apt", "brew", "pacman", "vcpkg"]
+    requires: ["channels/dnf"]
   brew:
     default: false
     description: "Install Homebrew boringssl via channels/brew (scope=system)"
     args: []
     conflicts: ["cmake", "cc", "system", "apt", "dnf", "pacman", "vcpkg"]
+    requires: ["channels/brew"]
   pacman:
     default: false
     description: "Install Arch/MSYS2 boringssl via channels/pacman (scope=system)"
     args: []
     conflicts: ["cmake", "cc", "system", "apt", "dnf", "brew", "vcpkg"]
+    requires: ["channels/pacman"]
   vcpkg:
     default: false
     description: "Import boringssl from VCPKG_ROOT via channels/vcpkg (scope=system)"
     args: []
     conflicts: ["cmake", "cc", "system", "apt", "dnf", "brew", "pacman"]
+    requires: ["channels/vcpkg"]

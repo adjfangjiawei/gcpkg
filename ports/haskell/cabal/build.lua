@@ -5,13 +5,6 @@ local util = require("gcpkg.util")
 local net = require("gcpkg.net")
 
 return recipe.define {
-    name = "haskell/cabal",
-    version = "3.18.2.0",
-    license = "BSD-3-Clause",
-    homepage = "https://www.haskell.org/cabal/",
-    description = "Cabal command-line interface (cabal-install) for Haskell",
-    abi_surface = "tool",
-    dependencies = { "haskell/ghc" },
     build = function(ctx)
         local ver = ctx.version or "3.18.2.0"
         local arch = (ctx.arch == "aarch64" or ctx.arch == "arm64") and "aarch64" or "x86_64"

@@ -1,7 +1,13 @@
 schema: 1
 port: cmake--kitware
-
+version: "3.31.6"
+license: BSD-3-Clause
+homepage: "https://cmake.org"
+description: "CMake build system (unified binary/source/channel tool port)"
+abi_surface: tool
 url_template: "https://cmake.org/files/v{major_minor}/cmake-{version}.tar.gz"
+dependencies: []
+
 options:
   system_libs:
     type: bool
@@ -19,17 +25,34 @@ options:
 features:
   binary:
     default: true
-    description: Install official prebuilt Kitware CMake binary release (fast, no bootstrap)
-    conflicts: ["source"]
+    description: "Install official prebuilt Kitware CMake binary release (fast, no bootstrap)"
+    conflicts: ["source", "system", "apt", "dnf", "brew", "pacman"]
   source:
     default: false
-    description: Build CMake from upstream source via ./bootstrap + make
-    conflicts: ["binary"]
-  static:
-    default: true
-    description: Static build mode marker
-    conflicts: ["shared"]
-  shared:
+    description: "Build CMake from upstream source via ./bootstrap + make"
+    conflicts: ["binary", "system", "apt", "dnf", "brew", "pacman"]
+  system:
     default: false
-    description: Shared build mode marker
-    conflicts: ["static"]
+    description: "Install via auto-detected OS install channel port (scope=system)"
+    conflicts: ["binary", "source", "apt", "dnf", "brew", "pacman"]
+    requires: ["channels/system"]
+  apt:
+    default: false
+    description: "Install Debian/Ubuntu cmake via channels/apt (scope=system)"
+    conflicts: ["binary", "source", "system", "dnf", "brew", "pacman"]
+    requires: ["channels/apt"]
+  dnf:
+    default: false
+    description: "Install Fedora/RHEL cmake via channels/dnf (scope=system)"
+    conflicts: ["binary", "source", "system", "apt", "brew", "pacman"]
+    requires: ["channels/dnf"]
+  brew:
+    default: false
+    description: "Install Homebrew cmake via channels/brew (scope=system)"
+    conflicts: ["binary", "source", "system", "apt", "dnf", "pacman"]
+    requires: ["channels/brew"]
+  pacman:
+    default: false
+    description: "Install Arch/MSYS2 cmake via channels/pacman (scope=system)"
+    conflicts: ["binary", "source", "system", "apt", "dnf", "brew"]
+    requires: ["channels/pacman"]

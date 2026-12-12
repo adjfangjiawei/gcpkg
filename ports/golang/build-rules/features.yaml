@@ -1,3 +1,9 @@
 schema: 1
 port: golang/build-rules
+version: "1.0.0"
+license: "BSD-3-Clause"
+homepage: "https://go.dev"
+description: "Go build-system adapter rules (isolated GOCACHE/GOMODCACHE, bin/c-archive/c-shared)"
+abi_surface: tool
+dependencies: []
 features: {}

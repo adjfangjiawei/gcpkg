@@ -72,17 +72,6 @@ pub fn main() void {
 end
 
 return recipe.define {
-    name = "zig--ziglang",
-    version = "0.11.0",
-    license = "MIT",
-    homepage = "https://ziglang.org",
-    description = "Zig 0.11.0 toolchain tool port for ZURI",
-    source = {
-        url = "https://ziglang.org/download/0.11.0/zig-linux-x86_64-0.11.0.tar.xz",
-        sha256 = "2d00e789fec4f71790a6e7bf83ff91d564943c5ee843c5fd966efc474b423047",
-        strip = 1,
-    },
-    dependencies = {},
     build = build,
     exports = {
         includes = {},

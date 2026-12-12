@@ -1,9 +1,22 @@
 schema: 1
 port: fortran
+version: "19.1.7"
+license: "Apache-2.0 WITH LLVM-exception"
+homepage: "https://fortran-lang.org"
+description: "Modern Fortran toolchain umbrella (LLVM Flang compiler, fpm package manager, and fpm build-rules)"
+abi_surface: tool
+dependencies: []
 
-options: {}
 features:
-  default:
+  flang:
     default: true
-    description: Fortran toolchain umbrella
-    args: []
+    description: "LLVM Flang Fortran compiler (llvm/flang)"
+    requires: ["llvm/flang"]
+  fpm:
+    default: true
+    description: "Fortran Package Manager CLI (fortran/fpm)"
+    requires: ["fortran/fpm"]
+  build_rules:
+    default: true
+    description: "fpm build-system adapter rules (fortran/build-rules)"
+    requires: ["fortran/build-rules"]

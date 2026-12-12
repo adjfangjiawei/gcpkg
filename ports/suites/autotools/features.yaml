@@ -1,5 +1,11 @@
 schema: 1
 port: suites/autotools
+version: "1.0.0"
+license: "GPL-3.0-or-later"
+homepage: "https://www.gnu.org/software/autoconf/"
+description: "Self-contained GNU Autotools build suite (m4, autoconf, automake, libtool, pkgconf, gmake)"
+abi_surface: tool
+dependencies: []
 
 options: {}
 features:

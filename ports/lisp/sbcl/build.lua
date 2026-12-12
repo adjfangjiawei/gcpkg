@@ -5,13 +5,6 @@ local util = require("gcpkg.util")
 local net = require("gcpkg.net")
 
 return recipe.define {
-    name = "lisp/sbcl",
-    version = "2.6.11",
-    license = "BSD-2-Clause",
-    homepage = "https://www.sbcl.org",
-    description = "Steel Bank Common Lisp (SBCL) high-performance Common Lisp compiler",
-    abi_surface = "tool",
-    dependencies = {},
     build = function(ctx)
         local ver = ctx.version or "2.6.11"
         local arch = (ctx.arch == "aarch64" or ctx.arch == "arm64") and "arm64" or "x86-64"

@@ -1,3 +1,9 @@
 schema: 1
 port: meson--mesonbuild/build-rules
+version: "1.0.0"
+license: Apache-2.0
+homepage: "https://mesonbuild.com"
+description: "Meson build-system adapter rules (native/cross files, WSL mtime shim, compdb)"
+abi_surface: tool
+dependencies: []
 features: {}

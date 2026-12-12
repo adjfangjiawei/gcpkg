@@ -1,5 +1,19 @@
 schema: 1
 port: pkgconf
-# Umbrella meta-port composing atomic libpkgconf + pkgconf-cli.
+version: "2.3.0"
+license: ISC
+homepage: "https://gitea.treehouse.systems/ariadne/pkgconf"
+description: "Self-contained package compiler and linker metadata toolkit (umbrella: libpkgconf + cli)"
+abi_surface: tool
+dependencies: []
+
 options: {}
-features: {}
+features:
+  libpkgconf:
+    default: true
+    description: "Include atomic pkgconf/libpkgconf C library"
+    requires: ["pkgconf/libpkgconf"]
+  cli:
+    default: true
+    description: "Include atomic pkgconf/cli (pkgconf & pkg-config executables)"
+    requires: ["pkgconf/cli"]

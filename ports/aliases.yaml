@@ -1463,6 +1463,8 @@ aliases:
   usockets: usockets--unetworking
   usrsctp: usrsctp--sctplab
   ut: ut--boost-ext
+  utf8-range: utf8-range--protocolbuffers
+  utf8_range: utf8-range--protocolbuffers
   utf8proc: utf8proc--juliastrings
   utfcpp: utfcpp--nemtrif
   uthash: uthash--troydhanson

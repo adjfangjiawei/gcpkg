@@ -36,13 +36,6 @@ local channels = require("gcpkg.channels")
 
 local M = {}
 
-M.DEFAULT_VERSION = "2.1.12"
-M.MIN_VERSION = "2.1.8"
-M.MAX_VERSION = "2.2.99"
-M.SOURCE_URL = "https://github.com/libevent/libevent/releases/download/release-2.1.12-stable/libevent-2.1.12-stable.tar.gz"
-M.HOMEPAGE = "https://libevent.org/"
-M.LICENSE = "BSD-3-Clause"
-
 M.CHANNEL_PACKAGES = {
     apt = "libevent-dev",
     dnf = "libevent-devel",
@@ -52,6 +45,13 @@ M.CHANNEL_PACKAGES = {
     zypper = "libevent-devel",
     vcpkg = "libevent",
 }
+
+local function check_ver_range(ctx, ver)
+    local lo, hi = tostring(ctx.version_range or ""):match("^(.-)%.%.(.+)$")
+    if lo and hi and lo ~= "" and hi ~= "" then
+        atomic.check_version_range(ctx.name, ver, lo, hi)
+    end
+end
 
 local function cmake_escape(p)
     return tostring(p):gsub("\\", "/")
@@ -69,9 +69,9 @@ local function read_upstream_meta(ctx, portName)
     local stage = vgit:match('EVENT_GIT___VERSION_STAGE%s+"([^"]+)"') or "stable"
     local ver = string.format("%s.%s.%s", maj, min, pat)
     if not ver:match("^%d+%.%d+%.%d+$") then
-        ver = ctx.version or M.DEFAULT_VERSION
+        ver = assert(ctx.version, portName .. ": missing version in features.yaml")
     end
-    atomic.check_version_range(portName, ver, M.MIN_VERSION, M.MAX_VERSION)
+    check_ver_range(ctx, ver)
 
     local numericVer = cm:match("set%(%s*EVENT_NUMERIC_VERSION%s+(0x%x+)%s*%)") or "0x02010c00"
     local abiCur = tonumber(cm:match("set%(%s*EVENT_ABI_LIBVERSION_CURRENT%s+(%d+)%s*%)")) or 7
@@ -417,9 +417,10 @@ local function core_sources_for_platform(meta, vars)
 end
 
 -- Zero-CMake direct Clang+LLD build mode (`[cc]` feature).
-local function build_via_cc(ctx, opts, portName)
+local function build_via_cc(ctx, opts)
     local mod = opts.mod
     local libName = opts.lib_name
+    local portName = ctx.name
     local meta = read_upstream_meta(ctx, portName)
     local vars = build_config_vars(ctx, meta)
     local on = ctx.features and ctx.features.enabled or {}
@@ -584,7 +585,7 @@ local function build_via_cc(ctx, opts, portName)
     atomic.write_pkgconfig({
         prefix = ctx.prefix,
         name = "lib" .. libName,
-        description = opts.description .. " (gcpkg cc build)",
+        description = (ctx.description or ("libevent " .. mod)) .. " (gcpkg cc build)",
         version = meta.version,
         requires = pcReqs,
         libs = { libName },
@@ -658,48 +659,14 @@ endif()
 end
 
 -- Atomic libevent subport factory (`core`, `extra`, `pthreads`, `openssl`).
+-- All static metadata comes from each subport's sibling `features.yaml`.
 function M.module_port(opts)
     local mod = assert(opts.mod, "libevent module_port requires mod")
     local libName = assert(opts.lib_name, "libevent module_port requires lib_name")
-    local portName = "libevent/" .. mod
-
-    local extractPaths = {
-        "*/CMakeLists.txt",
-        "*/cmake/VersionViaGit.cmake",
-        "*/evconfig-private.h.cmake",
-        "*/compat/*",
-        "*/include/*",
-        "*/*.h",
-    }
-    if mod == "core" then
-        extractPaths[#extractPaths + 1] = "*/event-config.h.cmake"
-        extractPaths[#extractPaths + 1] = "*/*.c"
-    elseif mod == "extra" then
-        extractPaths[#extractPaths + 1] = "*/event_tagging.c"
-        extractPaths[#extractPaths + 1] = "*/http.c"
-        extractPaths[#extractPaths + 1] = "*/evdns.c"
-        extractPaths[#extractPaths + 1] = "*/evrpc.c"
-    elseif mod == "pthreads" then
-        extractPaths[#extractPaths + 1] = "*/evthread_pthread.c"
-    elseif mod == "openssl" then
-        extractPaths[#extractPaths + 1] = "*/bufferevent_openssl.c"
-    end
 
     local portDef = recipe.cmake {
-        name = portName,
-        version = M.DEFAULT_VERSION,
-        license = M.LICENSE,
-        homepage = M.HOMEPAGE,
-        description = opts.description,
-        abi_surface = "c",
-        version_range = M.MIN_VERSION .. ".." .. M.MAX_VERSION,
-        source = {
-            url = M.SOURCE_URL,
-            strip = 1,
-            extract_paths = extractPaths,
-        },
-        dependencies = opts.dependencies or {},
         pre_build = function(ctx)
+            local portName = ctx.name
             local meta = read_upstream_meta(ctx, portName)
             local vars = build_config_vars(ctx, meta)
             if mod == "core" then
@@ -979,7 +946,7 @@ install(FILES "${CMAKE_BINARY_DIR}/lib%s.pc"
                 mod, mod,
                 mod,
                 mod, mod,
-                libName, libName, opts.description, M.HOMEPAGE, pcReqLine, libName, pcPrivLine, pcCflagsLine,
+                libName, libName, ctx.description or ("libevent " .. mod), ctx.homepage or "", pcReqLine, libName, pcPrivLine, pcCflagsLine,
                 libName
             )
             fs.write(util.join(ctx.src, "CMakeLists.txt"), cm)
@@ -1012,7 +979,7 @@ install(FILES "${CMAKE_BINARY_DIR}/lib%s.pc"
             return install_via_channel(ctx, mod, libName, "vcpkg")
         end
         if on["cc"] then
-            return build_via_cc(ctx, opts, portName)
+            return build_via_cc(ctx, opts)
         end
         return cmakeBuild(ctx)
     end
@@ -1022,18 +989,11 @@ end
 -- Zero-rebuild umbrella port: installs relocatable `LibeventConfig.cmake`
 -- supporting `find_package(Libevent CONFIG REQUIRED [COMPONENTS ...])` and
 -- `libevent::core` / `libevent::extra` / `libevent::pthreads` / `libevent::openssl`.
+-- All static metadata comes from `ports/libevent/features.yaml`.
 function M.umbrella_port()
     return {
-        name = "libevent",
-        version = M.DEFAULT_VERSION,
-        license = M.LICENSE,
-        homepage = M.HOMEPAGE,
-        description = "libevent umbrella composing atomic core, extra, pthreads, and openssl with relocatable LibeventConfig.cmake",
-        abi_surface = "c",
-        version_range = M.MIN_VERSION .. ".." .. M.MAX_VERSION,
-        dependencies = {},
         build = function(ctx)
-            local ver = ctx.version or M.DEFAULT_VERSION
+            local ver = assert(ctx.version, ctx.name .. ": missing version in features.yaml")
             local cmakeDir = util.join(ctx.prefix, "lib", "cmake", "libevent")
             fs.mkdirs(cmakeDir)
 

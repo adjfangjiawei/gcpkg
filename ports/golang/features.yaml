@@ -1,7 +1,16 @@
 schema: 1
 port: golang
-
+version: "1.24.1"
+license: "BSD-3-Clause"
+homepage: "https://go.dev"
+description: "Official standalone Go programming language toolchain (go, gofmt)"
+abi_surface: tool
 url_template: "https://go.dev/dl/go{version}.linux-amd64.tar.gz"
+source:
+  url: "https://go.dev/dl/go1.24.1.linux-amd64.tar.gz"
+  strip: 1
+dependencies: []
+
 options:
   go_arch:
     type: enum

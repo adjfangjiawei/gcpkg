@@ -1,5 +1,11 @@
 schema: 1
 port: llvm/flang
+version: "19.1.7"
+license: "Apache-2.0 WITH LLVM-exception"
+homepage: "https://flang.llvm.org"
+description: "LLVM Flang modern Fortran compiler frontend (Clang/LLD native)"
+abi_surface: tool
+dependencies: ["llvm"]
 
 options: {}
 features:

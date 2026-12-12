@@ -1,40 +1,74 @@
 schema: 1
 port: llvm/libs
+version: "19.1.7"
+license: "Apache-2.0 WITH LLVM-exception"
+homepage: "https://llvm.org"
+description: "Umbrella meta-port aggregating atomic LLVM component libraries (Demangle, Support, TargetParser, BinaryFormat, Bitstream, Remarks, Option, TableGen, DebugInfo, MC, Object, Symbolize)"
+abi_surface: cxx
+dependencies: []
 
 features:
-  targetparser:
+  demangle:
     default: true
-    description: Include atomic llvm-targetparser
+    description: "LLVMDemangle library (llvm/demangle)"
+    requires: ["llvm/demangle"]
+  support:
+    default: true
+    description: "LLVMSupport & ADT library (llvm/support)"
+    requires: ["llvm/support"]
+  targetparser:
+    default: false
+    description: "LLVMTargetParser library (llvm/targetparser)"
     requires: ["llvm/targetparser"]
   binaryformat:
-    default: true
-    description: Include atomic llvm-binaryformat
+    default: false
+    description: "LLVMBinaryFormat library (llvm/binaryformat)"
     requires: ["llvm/binaryformat"]
   bitstream:
-    default: true
-    description: Include atomic llvm-bitstream
+    default: false
+    description: "LLVMBitstreamReader library (llvm/bitstream)"
     requires: ["llvm/bitstream"]
   remarks:
-    default: true
-    description: Include atomic llvm-remarks
+    default: false
+    description: "LLVMRemarks library (llvm/remarks)"
     requires: ["llvm/remarks"]
   option:
-    default: true
-    description: Include atomic llvm-option
-    requires: ["llvm/option"]
-  lineeditor:
     default: false
-    description: Include atomic llvm-lineeditor
-    requires: ["llvm/lineeditor"]
+    description: "LLVMOption library (llvm/option)"
+    requires: ["llvm/option"]
   tablegen:
     default: false
-    description: Include atomic llvm-tablegen
+    description: "LLVMTableGen library (llvm/tablegen)"
     requires: ["llvm/tablegen"]
-  debuginfo:
+  debuginfomsf:
     default: false
-    description: Include atomic llvm-debuginfomsf + llvm-debuginfocodeview + llvm-debuginfodwarf + llvm-symbolize
-    requires: ["llvm/debuginfomsf", "llvm/debuginfocodeview", "llvm/debuginfodwarf", "llvm/symbolize"]
+    description: "LLVMDebugInfoMSF library (llvm/debuginfomsf)"
+    requires: ["llvm/debuginfomsf"]
+  debuginfocodeview:
+    default: false
+    description: "LLVMDebugInfoCodeView library (llvm/debuginfocodeview)"
+    requires: ["llvm/debuginfocodeview"]
+  debuginfodwarf:
+    default: false
+    description: "LLVMDebugInfoDWARF library (llvm/debuginfodwarf)"
+    requires: ["llvm/debuginfodwarf"]
+  mc:
+    default: false
+    description: "LLVMMC library (llvm/mc)"
+    requires: ["llvm/mc"]
   object:
     default: false
-    description: Include atomic llvm-textapi + llvm-mc + llvm-object
-    requires: ["llvm/textapi", "llvm/mc", "llvm/object"]
+    description: "LLVMObject library (llvm/object)"
+    requires: ["llvm/object"]
+  symbolize:
+    default: false
+    description: "LLVMSymbolize library (llvm/symbolize)"
+    requires: ["llvm/symbolize"]
+  lineeditor:
+    default: false
+    description: "LLVMLineEditor library (llvm/lineeditor)"
+    requires: ["llvm/lineeditor"]
+  textapi:
+    default: false
+    description: "LLVMTextAPI library (llvm/textapi)"
+    requires: ["llvm/textapi"]

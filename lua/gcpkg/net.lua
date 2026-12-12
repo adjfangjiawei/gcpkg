@@ -253,7 +253,7 @@ function M.extract(archive, dest, strip, opts)
     -- Priority: (1) gcpkg store-managed tar/unzip port -> (2) builtin C++ bootstrap libarchive -> (3) host fallback.
     local builtinDone = false
     if storeToolSrc == "host" and caps.archive and gcpkg.sys.builtin_extract and not os.getenv("GCPKG_USE_EXTERNAL_TAR") then
-        local stripCount = strip == nil and 1 or tonumber(strip) or 0
+        local stripCount = strip == nil and 1 or math.floor(tonumber(strip) or 0)
         if opts.log then
             fs.append(opts.log, string.format(
                 "[gcpkg:tool] extract source=builtin:libarchive path=%s archive=%s dest=%s strip=%d\n",
@@ -274,7 +274,7 @@ function M.extract(archive, dest, strip, opts)
                 "[gcpkg:tool] extract source=%s path=%s format=zip\n", storeToolSrc, storeToolBin))
         end
         local unzipBin = storeToolBin
-        local stripCount = strip == nil and 1 or tonumber(strip) or 0
+        local stripCount = strip == nil and 1 or math.floor(tonumber(strip) or 0)
         if stripCount > 0 then
             local tmp = dest .. ".zip-extract"
             fs.rm(tmp)
@@ -309,7 +309,7 @@ function M.extract(archive, dest, strip, opts)
         end
         local tarArgs = {
             tarBin, "-xf", archive, "-C", dest,
-            "--strip-components=" .. tostring(strip or 1),
+            "--strip-components=" .. tostring(strip == nil and 1 or math.floor(tonumber(strip) or 0)),
             "-m", "--no-same-owner", "--no-same-permissions",
             "--no-acls", "--no-selinux", "--no-xattrs",
             -- %T prints transferred tar-stream bytes and rate to the log.

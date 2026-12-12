@@ -1,7 +1,9 @@
 schema: 1
 port: channels/scoop
-features:
-  default:
-    default: true
-    description: "Install scoop channel plugin"
-    args: []
+version: "1.0.0"
+license: 0BSD
+homepage: "https://scoop.sh/"
+description: "Windows Scoop install channel plugin"
+abi_surface: tool
+dependencies: []
+features: {}

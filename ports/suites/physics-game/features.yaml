@@ -1,5 +1,10 @@
 schema: 1
 port: suites/physics-game
+version: "1.0.0"
+license: "MIT"
+homepage: "https://box2d.org"
+description: "Modular umbrella bundle for game physics, ECS, math, and navmesh (box2d, bullet3, joltphysics, recastnavigation, entt, flecs, glm)"
+dependencies: []
 
 options: {}
 features:

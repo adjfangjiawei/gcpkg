@@ -30,13 +30,6 @@ local channels = require("gcpkg.channels")
 
 local M = {}
 
-M.DEFAULT_VERSION = "3.6.2"
-M.MIN_VERSION = "3.4.0"
-M.MAX_VERSION = "3.99.99"
-M.SOURCE_URL = "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.2/mbedtls-3.6.2.tar.bz2"
-M.HOMEPAGE = "https://www.trustedfirmware.org/projects/mbed-tls/"
-M.LICENSE = "Apache-2.0"
-
 M.CHANNEL_PACKAGES = {
     apt = "libmbedtls-dev",
     dnf = "mbedtls-devel",
@@ -46,6 +39,13 @@ M.CHANNEL_PACKAGES = {
     zypper = "mbedtls-devel",
     vcpkg = "mbedtls",
 }
+
+local function check_ver_range(ctx, ver)
+    local lo, hi = tostring(ctx.version_range or ""):match("^(.-)%.%.(.+)$")
+    if lo and hi and lo ~= "" and hi ~= "" then
+        atomic.check_version_range(ctx.name, ver, lo, hi)
+    end
+end
 
 local function cmake_escape(p)
     return tostring(p):gsub("\\", "/")
@@ -59,9 +59,8 @@ local function read_upstream_meta(ctx, portName)
 
     local ver = rootCm:match('project%s*%(%s*"Mbed TLS"[^%)]*VERSION%s+([%d%.]+)')
         or rootCm:match("VERSION%s+(%d+%.%d+%.%d+)")
-        or ctx.version
-        or M.DEFAULT_VERSION
-    atomic.check_version_range(portName, ver, M.MIN_VERSION, M.MAX_VERSION)
+        or assert(ctx.version, portName .. ": missing version in features.yaml")
+    check_ver_range(ctx, ver)
 
     local function parse_src_list(varName)
         local block = libCm:match("set%s*%(%s*" .. varName .. "%s+(.-)%)")
@@ -181,9 +180,10 @@ local function copy_headers_dir(srcDir, dstDir)
 end
 
 -- Zero-CMake direct Clang+LLD build mode (`[cc]` feature).
-local function build_via_cc(ctx, opts, portName)
+local function build_via_cc(ctx, opts)
     local mod = opts.mod
     local libName = opts.lib_name
+    local portName = ctx.name
     local meta = read_upstream_meta(ctx, portName)
     local projVer = meta.version
     local sover = meta.sover[mod]
@@ -335,7 +335,7 @@ endif()]], tgtName, tgtName, kind, tgtName, fileName, extra, linkProp)
     atomic.write_pkgconfig({
         prefix = ctx.prefix,
         name = libName,
-        description = opts.description .. " (gcpkg cc build)",
+        description = (ctx.description or ("MbedTLS " .. mod)) .. " (gcpkg cc build)",
         version = projVer,
         requires = pcReqs,
         libs = exportedLibs,
@@ -387,38 +387,14 @@ endif()
 end
 
 -- Atomic MbedTLS subport factory (`crypto`, `x509`, `tls`).
+-- All static metadata comes from each subport's sibling `features.yaml`.
 function M.module_port(opts)
     local mod = assert(opts.mod, "mbedtls module_port requires mod")
     local libName = assert(opts.lib_name, "mbedtls module_port requires lib_name")
-    local portName = "mbedtls--mbed-tls/" .. mod
-
-    local extractPaths = mod == "crypto" and {
-        "*/CMakeLists.txt",
-        "*/include/*",
-        "*/library/*",
-        "*/3rdparty/*",
-        "*/pkgconfig/*",
-    } or {
-        "*/CMakeLists.txt",
-        "*/library/*",
-        "*/pkgconfig/*",
-    }
 
     local portDef = recipe.cmake {
-        name = portName,
-        version = M.DEFAULT_VERSION,
-        license = M.LICENSE,
-        homepage = M.HOMEPAGE,
-        description = opts.description,
-        abi_surface = "c",
-        version_range = M.MIN_VERSION .. ".." .. M.MAX_VERSION,
-        source = {
-            url = M.SOURCE_URL,
-            strip = 1,
-            extract_paths = extractPaths,
-        },
-        dependencies = opts.dependencies or {},
         pre_build = function(ctx)
+            local portName = ctx.name
             local meta = read_upstream_meta(ctx, portName)
             local projVer = meta.version
             local sover = meta.sover[mod]
@@ -669,7 +645,7 @@ install(FILES "${CMAKE_BINARY_DIR}/%s.pc"
                 mod, mod,
                 mod,
                 mod, mod,
-                libName, libName, opts.description, M.HOMEPAGE, pcRequiresLine, pcLibsLine, pcCflagsLine,
+                libName, libName, ctx.description or ("MbedTLS " .. mod), ctx.homepage or "", pcRequiresLine, pcLibsLine, pcCflagsLine,
                 libName
             )
             fs.write(util.join(ctx.src, "CMakeLists.txt"), cm)
@@ -701,7 +677,7 @@ install(FILES "${CMAKE_BINARY_DIR}/%s.pc"
             return install_via_channel(ctx, mod, libName, "vcpkg")
         end
         if on["cc"] then
-            return build_via_cc(ctx, opts, portName)
+            return build_via_cc(ctx, opts)
         end
         return cmakeBuild(ctx)
     end
@@ -710,18 +686,11 @@ end
 
 -- Zero-rebuild umbrella port: installs relocatable `MbedTLSConfig.cmake`
 -- delegating to installed atomic `MbedTLS_crypto`, `MbedTLS_x509`, `MbedTLS_tls`.
+-- All static metadata comes from `ports/mbedtls--mbed-tls/features.yaml`.
 function M.umbrella_port()
     return {
-        name = "mbedtls--mbed-tls",
-        version = M.DEFAULT_VERSION,
-        license = M.LICENSE,
-        homepage = M.HOMEPAGE,
-        description = "MbedTLS umbrella composing atomic mbedcrypto, mbedx509, and mbedtls with relocatable MbedTLSConfig.cmake",
-        abi_surface = "c",
-        version_range = M.MIN_VERSION .. ".." .. M.MAX_VERSION,
-        dependencies = {},
         build = function(ctx)
-            local ver = ctx.version or M.DEFAULT_VERSION
+            local ver = assert(ctx.version, ctx.name .. ": missing version in features.yaml")
             local cmakeDir = util.join(ctx.prefix, "lib", "cmake", "MbedTLS")
             fs.mkdirs(cmakeDir)
 

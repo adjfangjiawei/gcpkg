@@ -1,9 +1,26 @@
 schema: 1
 port: lisp
+version: "2.5.1"
+license: "BSD-2-Clause"
+homepage: "https://www.sbcl.org"
+description: "Common Lisp toolchain umbrella (SBCL compiler, ASDF build-rules, optional Guile/Racket)"
+abi_surface: tool
+dependencies: []
 
-options: {}
 features:
-  default:
+  sbcl:
     default: true
-    description: Common Lisp toolchain umbrella
-    args: []
+    description: "Steel Bank Common Lisp compiler (lisp/sbcl)"
+    requires: ["lisp/sbcl"]
+  build_rules:
+    default: true
+    description: "ASDF build-system adapter rules (lisp/build-rules)"
+    requires: ["lisp/build-rules"]
+  guile:
+    default: false
+    description: "GNU Guile Scheme interpreter (lisp/guile)"
+    requires: ["lisp/guile"]
+  racket:
+    default: false
+    description: "Racket Lisp/Scheme platform (lisp/racket)"
+    requires: ["lisp/racket"]

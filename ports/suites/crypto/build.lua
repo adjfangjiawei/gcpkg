@@ -1,11 +1,3 @@
--- crypto-suite 1.0.0 -- umbrella meta-port aggregating atomic component ports.
+-- Pure build procedure for suites/crypto (all static metadata lives in features.yaml).
 local recipe = require("gcpkg.recipe")
-
-return recipe.meta {
-    name = "suites/crypto",
-    version = "1.0.0",
-    license = "Apache-2.0",
-    homepage = "https://www.openssl.org",
-    description = "Modular umbrella bundle for C/C++ cryptography libraries (openssl, mbedtls, libsodium, blake3, monocypher, argon2, liboqs)",
-    dependencies = {  },
-}
+return recipe.meta {}

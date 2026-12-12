@@ -1,8 +1,24 @@
 schema: 1
 port: suites/rust-dev
+version: "1.0.0"
+license: "Apache-2.0 OR MIT"
+homepage: "https://www.rust-lang.org"
+description: "Self-contained Rust development suite (rust-toolchain + optional CLI tools)"
+abi_surface: tool
+dependencies: []
 
 options: {}
 features:
+  rust:
+    default: true
+    description: "Rust compiler & Cargo toolchain (rust--rust-lang[standalone])"
+    requires: ["rust--rust-lang[standalone]"]
+    args: []
+  build_rules:
+    default: true
+    description: "Cargo/Rust build-system adapter rules (rust--rust-lang/build-rules)"
+    requires: ["rust--rust-lang/build-rules"]
+    args: []
   just:
     default: true
     description: "just command runner"

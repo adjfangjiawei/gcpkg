@@ -1,9 +1,9 @@
 schema: 1
 port: lisp/build-rules
-
-options: {}
-features:
-  default:
-    default: true
-    description: Common Lisp ASDF build-system plugin rules
-    args: []
+version: "1.0.0"
+license: "MIT"
+homepage: "https://asdf.common-lisp.dev"
+description: "Common Lisp ASDF build-system adapter rules (SBCL/ECL isolated FASL cache & system install)"
+abi_surface: tool
+dependencies: []
+features: {}

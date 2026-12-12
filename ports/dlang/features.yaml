@@ -1,9 +1,22 @@
 schema: 1
 port: dlang
+version: "1.40.0"
+license: "BSD-3-Clause"
+homepage: "https://dlang.org"
+description: "D Language toolchain umbrella (LDC2 LLVM compiler, DUB package manager, and dub build-rules)"
+abi_surface: tool
+dependencies: []
 
-options: {}
 features:
-  default:
+  ldc:
     default: true
-    description: D Language umbrella
-    args: []
+    description: "LDC2 LLVM-based D compiler (dlang/ldc)"
+    requires: ["dlang/ldc"]
+  dub:
+    default: true
+    description: "DUB D package and build manager (dlang/dub)"
+    requires: ["dlang/dub"]
+  build_rules:
+    default: true
+    description: "DUB build-system adapter rules (dlang/build-rules)"
+    requires: ["dlang/build-rules"]

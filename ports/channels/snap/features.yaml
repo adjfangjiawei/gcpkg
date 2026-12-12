@@ -1,7 +1,9 @@
 schema: 1
 port: channels/snap
-features:
-  default:
-    default: true
-    description: "Install snap channel plugin"
-    args: []
+version: "1.0.0"
+license: 0BSD
+homepage: "https://snapcraft.io/"
+description: "Linux Snap package install channel plugin"
+abi_surface: tool
+dependencies: []
+features: {}

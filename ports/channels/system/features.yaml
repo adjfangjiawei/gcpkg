@@ -1,7 +1,9 @@
 schema: 1
 port: channels/system
-features:
-  default:
-    default: true
-    description: "Install system channel plugin"
-    args: []
+version: "1.0.0"
+license: 0BSD
+homepage: "https://github.com/adjfangjiawei/gcpkg"
+description: "Raw host system prefix (/usr or GCPKG_SYSTEM_PREFIX) channel plugin"
+abi_surface: tool
+dependencies: []
+features: {}

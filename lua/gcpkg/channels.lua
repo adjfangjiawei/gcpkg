@@ -131,6 +131,21 @@ function M.load(name, opts)
 
     local portMod = require("gcpkg.port")
     local st = (opts.direct ~= true) and (opts.store or (opts.cfg and opts.cfg.store) or (opts.ctx and opts.ctx.store)) or nil
+
+    -- Strict explicit-dependency enforcement for ports:
+    -- A port invoking an install channel must explicitly declare `channels/<name>`
+    -- (or `channels/system` when auto-dispatching via the `system` feature).
+    if opts.direct ~= true and opts.ctx and opts.ctx.port_dir then
+        local declared = type(opts.ctx.dep) == "function"
+            and (opts.ctx.dep(entry.port) or opts.ctx.dep("channels/system"))
+        if not declared then
+            error(string.format(
+                "E_UNDECLARED_CHANNEL: port '%s' attempted to use install channel '%s' without explicitly declaring '%s' in features.yaml `requires:` or build.lua `dependencies`",
+                tostring(opts.ctx.name or opts.ctx.port_dir), k, entry.port
+            ), 0)
+        end
+    end
+
     local cacheKey = entry.port .. "|" .. k .. "|" .. (st and st.root or "direct")
     if M._mod_cache[cacheKey] then
         return M._mod_cache[cacheKey]

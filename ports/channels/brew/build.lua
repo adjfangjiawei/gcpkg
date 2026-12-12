@@ -1,10 +1,4 @@
--- channels/brew -- versioned microkernel install-channel port.
+-- channels/brew -- pure build procedure (all static metadata in features.yaml).
 local util = require("gcpkg.util")
 local common = gcpkg.sys.loadchunk(util.join(util.dirname(GCPKG_PORT_DIR), "_common.lua"))
-
-return common.channel_port {
-    name = "brew",
-    version = "1.0.0",
-    homepage = "https://brew.sh/",
-    description = "Homebrew (macOS / Linuxbrew) install channel plugin",
-}
+return common.channel_port()

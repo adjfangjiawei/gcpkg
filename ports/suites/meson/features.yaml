@@ -1,9 +1,26 @@
 schema: 1
 port: suites/meson
+version: "1.0.0"
+license: Apache-2.0
+homepage: "https://mesonbuild.com"
+description: "Self-contained Meson + build-rules + Ninja + pkgconf build toolchain suite"
+abi_surface: tool
+dependencies: []
 
-options: {}
 features:
-  default:
+  meson:
     default: true
-    description: Install all atomic components in this umbrella bundle
-    args: []
+    description: "Include Meson build tool (meson--mesonbuild[system_python])"
+    requires: ["meson--mesonbuild[system_python]"]
+  build_rules:
+    default: true
+    description: "Include versioned Meson build-system adapter rules (meson--mesonbuild/build-rules)"
+    requires: ["meson--mesonbuild/build-rules"]
+  ninja:
+    default: true
+    description: "Include Ninja build executor (ninja--ninja-build)"
+    requires: ["ninja--ninja-build"]
+  pkgconf:
+    default: true
+    description: "Include pkg-config metadata tool (pkgconf)"
+    requires: ["pkgconf"]

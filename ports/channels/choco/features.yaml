@@ -1,7 +1,9 @@
 schema: 1
 port: channels/choco
-features:
-  default:
-    default: true
-    description: "Install choco channel plugin"
-    args: []
+version: "1.0.0"
+license: 0BSD
+homepage: "https://chocolatey.org/"
+description: "Windows Chocolatey install channel plugin"
+abi_surface: tool
+dependencies: []
+features: {}

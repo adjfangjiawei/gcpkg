@@ -1,9 +1,26 @@
 schema: 1
 port: ocaml
+version: "5.3.0"
+license: "LGPL-2.1-only"
+homepage: "https://ocaml.org"
+description: "OCaml toolchain umbrella (OCaml compiler, Dune build system, dune build-rules, optional opam)"
+abi_surface: tool
+dependencies: []
 
-options: {}
 features:
-  default:
+  compiler:
     default: true
-    description: OCaml toolchain umbrella
-    args: []
+    description: "OCaml native/bytecode compiler (ocaml/compiler)"
+    requires: ["ocaml/compiler"]
+  dune:
+    default: true
+    description: "Dune composable OCaml build system (ocaml/dune)"
+    requires: ["ocaml/dune"]
+  build_rules:
+    default: true
+    description: "Dune build-system adapter rules (ocaml/build-rules)"
+    requires: ["ocaml/build-rules"]
+  opam:
+    default: false
+    description: "OCaml package manager CLI (ocaml/opam)"
+    requires: ["ocaml/opam"]
