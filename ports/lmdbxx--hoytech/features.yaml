@@ -12,7 +12,8 @@ url_template: "https://codeload.github.com/hoytech/lmdbxx/tar.gz/refs/tags/{vers
 source:
   url: "https://codeload.github.com/hoytech/lmdbxx/tar.gz/refs/tags/1.0.3"
   strip: 1
-dependencies: ["lmdb/lib"]
+  extract_paths: ["*/lmdb++.h", "*/UNLICENSE"]
+dependencies: []
 channels:
   vcpkg: "lmdbxx"
 
@@ -27,6 +28,7 @@ features:
   header-only:
     default: true
     description: "Install lmdb++.h into gcpkg store and compile probe translation unit against lmdb/lib"
+    requires: ["lmdb/lib"]
     conflicts: ["vcpkg"]
   vcpkg:
     default: false

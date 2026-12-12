@@ -13,6 +13,7 @@ source:
   url: "https://codeload.github.com/stephenberry/glaze/tar.gz/refs/tags/v9.1.0"
   sha256: "55f8a675397c505f9bee6c160e1c26b0085868f185d04d7a7727531fdbff4bd4"
   strip: 1
+  extract_paths: ["*/include/glaze/*", "*/LICENSE"]
 dependencies: []
 channels:
   vcpkg: "glaze"

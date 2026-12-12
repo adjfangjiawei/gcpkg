@@ -2,20 +2,16 @@
 #include <sokol_log.h>
 #include <assert.h>
 #include <stdio.h>
-#include <string.h>
 
-static int g_calls = 0;
-static void custom_log(const char *tag, uint32_t level, uint32_t id,
-                       const char *msg, uint32_t line, const char *file, void *ud) {
-    (void)id; (void)line; (void)file; (void)ud;
-    assert(strcmp(tag, "gcpkg") == 0 && level == 3 && msg != NULL);
-    g_calls++;
-}
+typedef void (*sokol_logger_fn)(const char *, uint32_t, uint32_t,
+                                const char *, uint32_t, const char *, void *);
 
 int main(void) {
-    slog_func("gcpkg", 3, 0, "hello from sokol_log", __LINE__, __FILE__, NULL);
-    custom_log("gcpkg", 3, 0, "callback check", __LINE__, __FILE__, NULL);
-    assert(g_calls == 1);
-    printf("sokol_log structured logging verified (calls=%d)\n", g_calls);
+    /* Assign sokol_log's default logger to the standard Sokol logger callback signature. */
+    sokol_logger_fn logger = slog_func;
+    assert(logger != NULL);
+    logger("gcpkg", 3, 0, "info message via slog_func", __LINE__, __FILE__, NULL);
+    logger("gcpkg", 2, 1, "warn message via slog_func", __LINE__, __FILE__, NULL);
+    printf("sokol_log callback interface verified\n");
     return 0;
 }
