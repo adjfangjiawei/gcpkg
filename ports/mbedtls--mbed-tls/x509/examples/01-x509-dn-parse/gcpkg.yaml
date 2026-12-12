@@ -1,0 +1,3 @@
+project: mbedtls-x509-demo
+dependencies:
+  - mbedtls--mbed-tls/x509

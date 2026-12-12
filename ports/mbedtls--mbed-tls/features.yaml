@@ -1,5 +1,12 @@
 schema: 1
 port: mbedtls--mbed-tls
-url_template: "https://codeload.github.com/Mbed-TLS/mbedtls/tar.gz/refs/tags/v{version}"
+url_template: "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-{version}/mbedtls-{version}.tar.bz2"
 features:
-  full: { default: true, description: "Include all atomic components of mbedtls-suite" }
+  x509:
+    default: true
+    description: "Include atomic mbedtls--mbed-tls/x509 component"
+    deps: ["mbedtls--mbed-tls/x509"]
+  tls:
+    default: true
+    description: "Include atomic mbedtls--mbed-tls/tls component"
+    deps: ["mbedtls--mbed-tls/tls"]

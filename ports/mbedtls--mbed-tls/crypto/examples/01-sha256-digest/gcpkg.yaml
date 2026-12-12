@@ -1,0 +1,3 @@
+project: mbedtls-crypto-demo
+dependencies:
+  - mbedtls--mbed-tls/crypto

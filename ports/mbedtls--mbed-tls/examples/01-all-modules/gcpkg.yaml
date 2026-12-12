@@ -1,0 +1,3 @@
+project: mbedtls-all-modules-demo
+dependencies:
+  - mbedtls--mbed-tls
