@@ -1,1 +1,5 @@
-project: freetype-init
+name: freetype-version-and-matrix
+version: 0.1.0
+dependencies:
+  - freetype
+project: "freetype-init"

@@ -76,26 +76,8 @@ local function kernel_facts()
 end
 
 return recipe.autotools {
-    name = "btrfs-progs--kdave",
-    version = "6.19.1",
-    license = "GPL-2.0",
-    homepage = "https://btrfs.readthedocs.io",
-    description = "Btrfs filesystem userspace tools and libbtrfsutil",
-    source = {
-        url = "https://codeload.github.com/kdave/btrfs-progs/tar.gz/refs/tags/v6.19.1",
-        sha256 = "3213ab1c1f92a75ff181a08009bbb66a4899e168fdb57ca92a5f3045835e169c",
-        strip = 1,
-    },
     -- Feature dependencies are declared in features.yaml (`requires:`), so the
     -- bottom-up install order pulls them in; nothing is hardcoded here.
-    dependencies = {
-        "util-linux",
-        "zlib--madler",
-        "zstd--facebook",
-        "lz4",
-        -- LZO compression (upstream default) links the source-built liblzo2.
-        "lzo--oberhumer",
-    },
     autotools = {
         args = function(ctx)
             local a = {}

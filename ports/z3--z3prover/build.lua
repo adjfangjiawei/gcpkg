@@ -2,16 +2,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
-    name = "z3--z3prover",
-    version = "4.14.1",
-    license = "MIT",
-    homepage = "https://github.com/Z3Prover/z3",
-    description = "Microsoft Z3 Theorem Prover and SMT Solver",
-    source = {
-        url = "https://codeload.github.com/Z3Prover/z3/tar.gz/refs/tags/z3-4.14.1",
-        strip = 1,
-    },
-    dependencies = {},
     pre_build = function(ctx)
         -- target_arch_detect.cmake relies on try_run compile-error output, which is
         -- bypassed under no-try-compile; fall back to CMAKE_SYSTEM_PROCESSOR.

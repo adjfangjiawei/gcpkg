@@ -1,1 +1,5 @@
-project: gawk-math
+name: gawk-math-builtins
+version: 0.1.0
+dependencies:
+  - gawk--gnu
+project: "gawk-math"

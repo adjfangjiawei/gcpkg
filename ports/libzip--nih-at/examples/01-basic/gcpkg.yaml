@@ -1,0 +1,4 @@
+name: libzip-01-basic
+version: 0.1.0
+dependencies:
+  - libzip--nih-at

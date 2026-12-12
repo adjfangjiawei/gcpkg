@@ -8,8 +8,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
-local cmake = require("gcpkg.build_rules").load("cmake")
-
 local function libdir_of(ctx)
     if fs.isdir(util.join(ctx.prefix, "lib64")) then
         return util.join(ctx.prefix, "lib64")
@@ -49,7 +47,7 @@ return recipe.define {
                 WITH_EXAMPLE = (on["examples"] and not shared) and "ON" or "OFF",
                 USE_BOOST_REGEX = on["boost-regex"] and "ON" or "OFF",
             }
-            cmake.all {
+            ctx.build_rule("cmake").all {
                 src = ctx.src,
                 build_dir = ctx.build_dir .. "/" .. tag,
                 prefix = ctx.prefix,

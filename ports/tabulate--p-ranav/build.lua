@@ -18,17 +18,6 @@ local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
 
 return recipe.cmake {
-    name = "tabulate--p-ranav",
-    version = "v2.2",
-    license = "MIT",
-    homepage = "https://github.com/p-ranav/tabulate",
-    description = "Header-only C++ table formatting library",
-    source = {
-        url = "https://codeload.github.com/p-ranav/tabulate/tar.gz/refs/tags/v2.2",
-        sha256 = "3c12853cbf103adf659c4821351a302351d139513f1c43528095da41e8a37044",
-        strip = 1,
-    },
-    dependencies = {},
     cmake = {
         -- Declared OFF here so the feature flags (appended last) really drive
         -- the build instead of being decoration.

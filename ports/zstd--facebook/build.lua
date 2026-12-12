@@ -11,18 +11,7 @@ local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
 
 return recipe.cmake {
-    name = "zstd--facebook",
-    version = "1.5.7",
-    description = "Zstandard fast compression library (static + shared + CLI)",
-    license = "BSD-3-Clause OR GPL-2.0",
-    homepage = "https://github.com/facebook/zstd",
-    source = {
-        url = "https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz",
-        sha256 = "eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3",
-        strip = 1,
-    },
     -- L0: no gcpkg dependencies. Dynamic requires live in features.yaml.
-    dependencies = {},
     cmake = {
         source = "build/cmake",
         defines = { CMAKE_BUILD_TYPE = "Release", CMAKE_HAVE_LIBC_PTHREAD = "1", CMAKE_THREAD_LIBS_INIT = "-pthread", CMAKE_USE_PTHREADS_INIT = "1" },

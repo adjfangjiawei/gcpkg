@@ -1,3 +1,5 @@
-project: argh-cmake
+name: argh-03-cmake-consumer
+version: 0.1.0
 dependencies:
-  - argh
+  - argh--adishavit
+project: "argh-cmake"

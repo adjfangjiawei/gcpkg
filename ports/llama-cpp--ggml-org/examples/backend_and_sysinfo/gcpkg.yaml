@@ -1,1 +1,5 @@
-project: llama-cpp-sysinfo
+name: llama-cpp-backend_and_sysinfo
+version: 0.1.0
+dependencies:
+  - llama-cpp--ggml-org
+project: "llama-cpp-sysinfo"

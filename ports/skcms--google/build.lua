@@ -3,16 +3,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 return recipe.cmake {
-    name = "skcms--google",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://skia.googlesource.com/skcms",
-    description = "Skia/Chromium standalone ICC color profile parser and SIMD pixel transformer (zero deps)",
-    source = {
-        url = "https://skia.googlesource.com/skcms/+archive/refs/heads/main.tar.gz",
-        strip = 0,
-    },
-    dependencies = {},
     pre_build = function(ctx)
         fs.write(util.join(ctx.src, "CMakeLists.txt"), [[
 cmake_minimum_required(VERSION 3.16)

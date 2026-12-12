@@ -1,34 +1,43 @@
 schema: 1
 port: apr--apache
-
+version: "1.7.5"
+version_range: "1.0.0..6.99.99"
+license: "Apache-2.0"
+homepage: "https://apr.apache.org"
+description: "Apache Portable Runtime library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://archive.apache.org/dist/apr/apr-{version}.tar.gz"
-# R20: every capability this triplet supports is ON by default, and each one
-# carries its positive name plus a no-* twin.  `requires` is the dependency
-# gate: turning a feature off removes BOTH its build switch and its
-# source-built dependency from the bottom-up install order.
+source:
+  sha256: "3375fa365d67bcf945e52b52cba07abea57ef530f40b281ffbe977a9251361db"
+  url: "https://archive.apache.org/dist/apr/apr-1.7.5.tar.gz"
+  strip: 1
+dependencies: ["suites/autotools"]
+
 options:
   dso:
-    type: bool
+    type: "bool"
     default: true
     enable: "dso"
     description: "Enable dynamic shared object loading"
   ipv6:
-    type: bool
+    type: "bool"
     default: true
     enable: "ipv6"
     description: "Enable IPv6 socket support"
   nonportable_atomics:
-    type: bool
+    type: "bool"
     default: true
     enable: "nonportable-atomics"
     description: "Use faster platform-specific atomic operations"
   pool_debug:
-    type: bool
+    type: "bool"
     default: false
     enable: "pool-debug"
     description: "Enable APR memory pool debugging"
   threads:
-    type: bool
+    type: "bool"
     default: true
     enable: "threads"
     description: "Enable POSIX threading support"
@@ -36,29 +45,29 @@ options:
 features:
   tests:
     default: true
-    description: Run the upstream `make check` suite (testall) as install evidence
+    description: "Run the upstream `make check` suite (testall) as install evidence"
     args: []
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     conflicts: ["tests"]
   uuid:
     default: true
-    description: OS UUID support from the source-built util-linux libuuid (never host libuuid)
+    description: "OS UUID support from the source-built util-linux libuuid (never host libuuid)"
     requires: ["util-linux"]
     args: []
   no-uuid:
     default: false
-    description: Build apr's own UUID backend instead of the source-built libuuid
+    description: "Build apr's own UUID backend instead of the source-built libuuid"
     args: []
     conflicts: ["uuid"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

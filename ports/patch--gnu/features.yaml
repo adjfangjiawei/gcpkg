@@ -1,10 +1,20 @@
 schema: 1
 port: patch--gnu
-
+version: "2.7.6"
+version_range: "2.0.0..7.99.99"
+license: "GPL-3.0-or-later"
+homepage: "https://savannah.gnu.org/projects/patch/"
+description: "GNU Patch utility for applying diff files to source trees"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://ftp.gnu.org/gnu/patch/patch-{version}.tar.xz"
-options: {}
+source:
+  strip: 1
+  url: "https://ftp.gnu.org/gnu/patch/patch-2.7.6.tar.xz"
+dependencies: ["suites/autotools"]
+
 features:
   default:
     default: true
-    description: Build patch tool binary
+    description: "Build patch tool binary"
     args: []

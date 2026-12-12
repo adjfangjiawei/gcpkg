@@ -1,56 +1,109 @@
 schema: 1
 port: box2d--erincatto
+version: "3.2.0"
+version_range: "3.0.0..8.99.99"
+license: "MIT"
+homepage: "https://box2d.org"
+description: "2D physics engine for games"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/erincatto/box2d/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/erincatto/box2d/tar.gz/refs/tags/v3.2.0"
+  strip: 1
+dependencies: []
+channels:
+  apt: "libbox2d-dev"
+  dnf: "box2d-devel"
+  brew: "box2d"
+  pacman: "box2d"
+  vcpkg: "box2d"
 
 options:
   box2d_unit_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: BOX2D_UNIT_TESTS
+    define: "BOX2D_UNIT_TESTS"
     description: "Build Box2D unit tests"
   box2d_samples:
-    type: bool
+    type: "bool"
     default: false
-    define: BOX2D_SAMPLES
+    define: "BOX2D_SAMPLES"
     description: "Build Box2D interactive samples"
   box2d_benchmarks:
-    type: bool
+    type: "bool"
     default: false
-    define: BOX2D_BENCHMARKS
+    define: "BOX2D_BENCHMARKS"
     description: "Build Box2D benchmarks"
   box2d_docs:
-    type: bool
+    type: "bool"
     default: false
-    define: BOX2D_DOCS
+    define: "BOX2D_DOCS"
     description: "Build Box2D documentation"
   box2d_enable_simd:
-    type: bool
+    type: "bool"
     default: true
-    define: BOX2D_ENABLE_SIMD
+    define: "BOX2D_ENABLE_SIMD"
     description: "Enable SIMD math optimizations"
   box2d_avx2:
-    type: bool
+    type: "bool"
     default: false
-    define: BOX2D_AVX2
+    define: "BOX2D_AVX2"
     description: "Enable AVX2 SIMD instructions"
   box2d_validate:
-    type: bool
+    type: "bool"
     default: false
-    define: BOX2D_VALIDATE
+    define: "BOX2D_VALIDATE"
     description: "Enable expensive internal validation checks"
 
 features:
   no-tests:
     default: false
-    description: Skip unit tests
+    description: "Skip unit tests"
     args: ["-DBOX2D_UNIT_TESTS=OFF"]
   static:
     default: true
-    description: Build static libbox2d.a
+    description: "Build static libbox2d.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libbox2d.so
+    description: "Build shared libbox2d.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libbox2d-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (box2d-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (box2d) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (box2d) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (box2d) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]

@@ -1,15 +1,26 @@
 schema: 1
 port: onnx--onnx
+version: "1.23.2"
+version_range: "1.0.0..6.99.99"
+license: "Apache-2.0"
+homepage: "https://onnx.ai"
+description: "Open Neural Network Exchange (ONNX) C++ IR and model library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+source:
+  url: "https://codeload.github.com/onnx/onnx/tar.gz/refs/tags/v1.23.2"
+  strip: 1
+dependencies: ["protobuf--protocolbuffers", "suites/cmake"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

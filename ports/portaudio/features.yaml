@@ -1,73 +1,84 @@
 schema: 1
 port: portaudio
-
+version: "19.7.0"
+version_range: "19.0.0..24.99.99"
+license: "MIT"
+homepage: "https://www.portaudio.com"
+description: "Cross-platform audio I/O library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/PortAudio/portaudio/tar.gz/refs/tags/v{version}"
-# Portable audio I/O; `alsa` feature pulls the alsa-lib port.
-# Feature switches for this port.
+source:
+  strip: 1
+  sha256: "5af29ba58bbdbb7bbcefaaecc77ec8fc413f0db6f4c4e286c40c3e1b83174fa0"
+  url: "https://codeload.github.com/PortAudio/portaudio/tar.gz/refs/tags/v19.7.0"
+dependencies: ["suites/cmake"]
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   pa_build_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: PA_BUILD_EXAMPLES
+    define: "PA_BUILD_EXAMPLES"
     description: "CMake define -DPA_BUILD_EXAMPLES"
   pa_build_shared:
-    type: bool
+    type: "bool"
     default: false
-    define: PA_BUILD_SHARED
+    define: "PA_BUILD_SHARED"
     description: "CMake define -DPA_BUILD_SHARED"
   pa_build_static:
-    type: bool
+    type: "bool"
     default: true
-    define: PA_BUILD_STATIC
+    define: "PA_BUILD_STATIC"
     description: "CMake define -DPA_BUILD_STATIC"
   pa_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: PA_BUILD_TESTS
+    define: "PA_BUILD_TESTS"
     description: "CMake define -DPA_BUILD_TESTS"
   pa_enable_debug_output:
-    type: bool
+    type: "bool"
     default: false
-    define: PA_ENABLE_DEBUG_OUTPUT
+    define: "PA_ENABLE_DEBUG_OUTPUT"
     description: "CMake define -DPA_ENABLE_DEBUG_OUTPUT"
   pa_libname_add_suffix:
-    type: bool
+    type: "bool"
     default: false
-    define: PA_LIBNAME_ADD_SUFFIX
+    define: "PA_LIBNAME_ADD_SUFFIX"
     description: "CMake define -DPA_LIBNAME_ADD_SUFFIX"
   pa_use_alsa:
-    type: bool
+    type: "bool"
     default: false
-    define: PA_USE_ALSA
+    define: "PA_USE_ALSA"
     description: "CMake define -DPA_USE_ALSA"
   pa_use_jack:
-    type: bool
+    type: "bool"
     default: false
-    define: PA_USE_JACK
+    define: "PA_USE_JACK"
     description: "CMake define -DPA_USE_JACK"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
   alsa:
     default: true
-    description: Pull in alsa-lib for this optional capability
-    requires: [alsa-lib--alsa-project]
+    description: "Pull in alsa-lib for this optional capability"
+    requires: ["alsa-lib--alsa-project"]
     args: ["-DPA_USE_ALSA=ON"]

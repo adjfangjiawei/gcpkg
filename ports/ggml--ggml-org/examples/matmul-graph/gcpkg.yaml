@@ -1,1 +1,5 @@
-project: ggml-matmul
+name: ggml-matmul-graph
+version: 0.1.0
+dependencies:
+  - ggml--ggml-org
+project: "ggml-matmul"

@@ -1,29 +1,39 @@
 schema: 1
 port: liburing--axboe
-
+version: "2.15"
+version_range: "2.0.0..7.99.99"
+license: "MIT"
+homepage: "https://github.com/axboe/liburing"
+description: "Linux io_uring helper library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://github.com/axboe/liburing/archive/refs/tags/liburing-{version}.tar.gz"
-# ONE feature description per library. Enabled features inject
-# build arguments without editing build.lua.
+source:
+  strip: 1
+  url: "https://github.com/axboe/liburing/archive/refs/tags/liburing-2.15.tar.gz"
+dependencies: []
+
 options:
   use_libc:
-    type: bool
+    type: "bool"
     default: false
     on_args: ["--use-libc"]
-    description: Build liburing using standard libc instead of nolibc
+    description: "Build liburing using standard libc instead of nolibc"
   cxx:
-    type: bool
+    type: "bool"
     default: true
-    description: Enable C++ compatibility checks during configure
+    description: "Enable C++ compatibility checks during configure"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     conflicts: ["static"]

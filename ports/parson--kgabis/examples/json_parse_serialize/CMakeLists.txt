@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(parson_json_parse_serialize LANGUAGES C)
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+find_package(parson CONFIG REQUIRED)
+add_executable(parson_json_parse_serialize main.c)
+target_link_libraries(parson_json_parse_serialize PRIVATE parson::parson)

@@ -1,21 +1,32 @@
 schema: 1
 port: libresmgr--debian
-
+version: "1.0"
+version_range: "1.0.0..6.99.99"
+license: "GPL-2.0"
+homepage: "https://archive.debian.org/debian/pool/main/r/resmgr/"
+description: "Resource manager client library (rsm_open_device)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://archive.debian.org/debian/pool/main/r/resmgr/resmgr_{version}.orig.tar.gz"
-# Only the client library is built; the upstream daemon/PAM pieces would
-# require system service directories and are not an alsa-lib feature.
+source:
+  url: "https://archive.debian.org/debian/pool/main/r/resmgr/resmgr_1.0.orig.tar.gz"
+  sha256: "908a684a04cac015c89f79f8bca4c03bcf5209e54fc2e6492560dd13ce6bbf6d"
+  strip: 1
+dependencies: []
+
 options:
   cflags:
-    type: string
+    type: "string"
     default: "-D_GNU_SOURCE -O2 -Wall"
-    var: CFLAGS
-    description: Compiler flags passed to libresmgr Makefile
+    var: "CFLAGS"
+    description: "Compiler flags passed to libresmgr Makefile"
 
 features:
   shared:
     default: true
-    description: Build the shared libresmgr client library
+    description: "Build the shared libresmgr client library"
   static:
     default: false
-    description: Static shape (upstream Makefile builds shared by default)
+    description: "Static shape (upstream Makefile builds shared by default)"
     conflicts: ["shared"]

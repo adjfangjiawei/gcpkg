@@ -1,38 +1,48 @@
 schema: 1
 port: libeconf--opensuse
-
+version: "0.8.8"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://github.com/openSUSE/libeconf"
+description: "Configuration file parser for /etc and /usr"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/openSUSE/libeconf/tar.gz/refs/tags/v{version}"
-# openSUSE /etc config file parser; CMake.
-# Feature switches for this port.
+source:
+  strip: 1
+  url: "https://codeload.github.com/openSUSE/libeconf/tar.gz/refs/tags/v0.8.8"
+dependencies: ["suites/cmake"]
+
 options:
   build_documentation:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_DOCUMENTATION
+    define: "BUILD_DOCUMENTATION"
     description: "Build and install Doxygen HTML documentation (-DBUILD_DOCUMENTATION)"
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   enable_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_TESTS
+    define: "ENABLE_TESTS"
     description: "CMake define -DENABLE_TESTS"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

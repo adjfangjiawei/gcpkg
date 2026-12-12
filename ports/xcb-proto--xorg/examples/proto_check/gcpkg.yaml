@@ -1,5 +1,5 @@
-schema: 1
 name: xcb-proto-proto_check
 version: 0.1.0
 dependencies:
-  xcb-proto--xorg: {}
+  - xcb-proto--xorg
+schema: 1

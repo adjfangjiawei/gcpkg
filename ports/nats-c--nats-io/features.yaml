@@ -1,40 +1,53 @@
 schema: 1
 port: nats-c--nats-io
-
+version: "3.15.0"
+version_range: "3.0.0..8.99.99"
+license: "Apache-2.0"
+homepage: "https://nats.io"
+description: "Official C client library for NATS messaging system"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/nats-io/nats.c/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/nats-io/nats.c/tar.gz/refs/tags/v3.15.0"
+  strip: 1
+dependencies: ["openssl", "suites/cmake"]
+
 options:
   nats_build_with_tls:
-    type: bool
+    type: "bool"
     default: true
-    define: NATS_BUILD_WITH_TLS
+    define: "NATS_BUILD_WITH_TLS"
     description: "Enable OpenSSL TLS support"
   nats_build_streaming:
-    type: bool
+    type: "bool"
     default: false
-    define: NATS_BUILD_STREAMING
+    define: "NATS_BUILD_STREAMING"
     description: "Enable legacy NATS Streaming"
   nats_build_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: NATS_BUILD_EXAMPLES
+    define: "NATS_BUILD_EXAMPLES"
     description: "Build example programs"
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "Build unit tests"
+
 features:
   no-tests:
     default: false
-    description: Disable upstream test suite
+    description: "Disable upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

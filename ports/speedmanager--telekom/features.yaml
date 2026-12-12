@@ -1,10 +1,14 @@
 schema: 1
 port: speedmanager--telekom
 version: "1.0"
+version_range: "1.0.0..6.99.99"
 license: "Proprietary"
 homepage: "https://www.telekom.de"
 description: "SpeedManager network bandwidth monitor and connection manager application"
 abi_surface: tool
+compat_ring: 0
+scope: "system"
+relocation_policy: "reinstall"
 dependencies: []
 
 options:

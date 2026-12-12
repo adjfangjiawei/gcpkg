@@ -1,1 +1,5 @@
-project: gmp-factorial
+name: gmp-bigint-factorial
+version: 0.1.0
+dependencies:
+  - gmp--gmplib
+project: "gmp-factorial"

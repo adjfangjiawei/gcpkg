@@ -1,1 +1,5 @@
-project: backward-resolver
+name: backward-cpp-02-trace-resolver
+version: 0.1.0
+dependencies:
+  - backward-cpp--bombela
+project: "backward-resolver"

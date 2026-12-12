@@ -1,1 +1,5 @@
-project: lexbor-html-parse
+name: lexbor-html_parse_dom
+version: 0.1.0
+dependencies:
+  - lexbor
+project: "lexbor-html-parse"

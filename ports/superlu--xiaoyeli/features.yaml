@@ -1,15 +1,25 @@
 schema: 1
 port: superlu--xiaoyeli
+version: "7.0.1"
+version_range: "7.0.0..12.99.99"
+license: "BSD-3-Clause"
+homepage: "https://portal.nersc.gov/project/sparse/superlu/"
+description: "SuperLU general-purpose C library for direct solution of large sparse nonsymmetric linear systems"
+abi_surface: c
+compat_ring: 0
+source:
+  url: "https://codeload.github.com/xiaoyeli/superlu/tar.gz/refs/tags/v7.0.1"
+  strip: 1
+dependencies: ["openblas--openmathlib", "suites/cmake"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

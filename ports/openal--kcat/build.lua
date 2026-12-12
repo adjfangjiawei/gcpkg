@@ -6,13 +6,6 @@ local helpers = require("gcpkg.port_helpers")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "openal--kcat",
-    version = "1.25.2",
-    license = "LGPL-2.0-or-later",
-    homepage = "https://openal-soft.org/",
-    description = "OpenAL Soft static library with source-built SDL3/ALSA backends and Wave/Null",
-    source = { url = "https://codeload.github.com/kcat/openal-soft/tar.gz/refs/tags/1.25.2", sha256 = "fb27e5839aa11f0e5b9d33756965291fad5d6909ab928ea1f796f4a1a6877894", strip = 1 },
-    dependencies = { "sdl3--libsdl-org", "alsa-lib--alsa-project" },
     pre_build = function(ctx) helpers.restrict_pkgconfig(ctx) end,
     cmake = {
         generator = "Ninja",

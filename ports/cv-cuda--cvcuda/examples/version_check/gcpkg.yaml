@@ -1,5 +1,5 @@
-schema: 1
 name: cv-cuda-cvcuda-version_check
 version: 0.1.0
 dependencies:
-  cv-cuda--cvcuda: {}
+  - cv-cuda--cvcuda
+schema: 1

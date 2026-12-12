@@ -1,1 +1,5 @@
-project: libevdev-names
+name: libevdev-evdev_code_names
+version: 0.1.0
+dependencies:
+  - libevdev--freedesktop
+project: "libevdev-names"

@@ -1,47 +1,58 @@
 schema: 1
 port: lame
-
+version: "3.100"
+version_range: "3.0.0..8.99.99"
+license: "LGPL-2.0-or-later"
+homepage: "https://lame.sourceforge.io/"
+description: "LAME 3.100 static MP3 encoder source port for FFmpeg"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://downloads.sourceforge.net/project/lame/lame/{version}/lame-{version}.tar.gz"
-# LAME 3.100 static MP3 encoder source port for FFmpeg
-# License files are installed under share/doc/lame.
+source:
+  sha256: "ddfe36cab873794038ae2c1210557ad34857a4b6bdc515785d1da9e175b1da1e"
+  url: "https://downloads.sourceforge.net/project/lame/lame/3.100/lame-3.100.tar.gz"
+  strip: 1
+dependencies: ["suites/autotools"]
+
 options:
   analyzer_hooks:
-    type: bool
+    type: "bool"
     default: false
     enable: "analyzer-hooks"
     description: "Enable MP3 frame analyzer hooks"
   debug:
-    type: bool
+    type: "bool"
     default: false
     enable: "debug"
     description: "Enable debugging code"
   decoder:
-    type: bool
+    type: "bool"
     default: false
     enable: "decoder"
     description: "Include mpg123 MP3 decoding library"
   dependency_tracking:
-    type: bool
+    type: "bool"
     default: false
     enable: "dependency-tracking"
     description: "Configure switch --enable-dependency-tracking / --disable-dependency-tracking"
   frontend:
-    type: bool
+    type: "bool"
     default: false
     enable: "frontend"
     description: "Build the lame CLI encoder executable"
   gtktest:
-    type: bool
+    type: "bool"
     default: false
     enable: "gtktest"
     description: "Run GTK test during configure"
   nasm:
-    type: bool
+    type: "bool"
     default: false
     enable: "nasm"
     description: "Enable NASM x86 assembly optimizations"
   rpath:
-    type: bool
+    type: "bool"
     default: false
     enable: "rpath"
     description: "Configure switch --enable-rpath / --disable-rpath"
@@ -49,14 +60,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

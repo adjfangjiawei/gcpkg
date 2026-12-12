@@ -1,5 +1,5 @@
-schema: 1
 name: stb-vorbis-header_probe
 version: 0.1.0
 dependencies:
-  stb--nothings/vorbis: {}
+  - stb--nothings/vorbis
+schema: 1

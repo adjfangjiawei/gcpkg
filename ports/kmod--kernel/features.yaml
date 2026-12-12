@@ -1,56 +1,67 @@
 schema: 1
 port: kmod--kernel
-
+version: "34.2"
+version_range: "34.0.0..39.99.99"
+license: "LGPL-2.1"
+homepage: "https://git.kernel.org/pub/scm/utils/kernel/kmod/kmod.git"
+description: "Linux kernel module handling library and tools"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://mirrors.edge.kernel.org/pub/linux/utils/kernel/kmod/kmod-{version}.tar.xz"
-# ONE feature description per library. Enabled features inject
-# build arguments without editing build.lua.
+source:
+  sha256: "5a5d5073070cc7e0c7a7a3c6ec2a0e1780850c8b47b3e3892226b93ffcb9cb54"
+  url: "https://mirrors.edge.kernel.org/pub/linux/utils/kernel/kmod/kmod-34.2.tar.xz"
+  strip: 1
+dependencies: ["suites/meson"]
+
 options:
   build_tests:
-    type: bool
+    type: "bool"
     default: false
     meson: "build-tests"
     description: "Meson option -Dbuild-tests"
   default_library:
-    type: enum
+    type: "enum"
     default: "static"
     values: ["static", "shared", "both"]
     meson: "default_library"
     description: "Build static, shared, or both libraries (-Ddefault_library)"
   docs:
-    type: bool
+    type: "bool"
     default: false
     meson: "docs"
     description: "Meson option -Ddocs"
   manpages:
-    type: bool
+    type: "bool"
     default: false
     meson: "manpages"
     description: "Meson option -Dmanpages"
   openssl:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "openssl"
     description: "Meson option -Dopenssl"
   tools:
-    type: bool
+    type: "bool"
     default: false
     meson: "tools"
     description: "Meson option -Dtools"
   xz:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "xz"
     description: "Meson option -Dxz"
   zlib:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "zlib"
     description: "Meson option -Dzlib"
   zstd:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "zstd"
@@ -59,14 +70,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-Ddefault_library=static"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-Ddefault_library=shared"]
     conflicts: ["static"]

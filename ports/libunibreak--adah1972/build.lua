@@ -5,17 +5,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 
 return recipe.autotools {
-    name = "libunibreak--adah1972",
-    version = "5.1",
-    license = "Zlib",
-    homepage = "https://github.com/adah1972/libunibreak",
-    description = "Unicode line/word breaking (UAX 14/29)",
-    source = {
-        url = "https://codeload.github.com/adah1972/libunibreak/tar.gz/refs/tags/libunibreak_5_1",
-        sha256 = "d59878d82c84a60b592940a8e1a264f0a9714f0a9a8868b099846f780d9dc167",
-        strip = 1,
-    },
-    dependencies = {},
     autotools = {
         args = {},
     },

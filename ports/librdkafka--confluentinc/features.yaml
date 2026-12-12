@@ -1,47 +1,57 @@
 schema: 1
 port: librdkafka--confluentinc
-
+version: "2.16.0"
+version_range: "2.0.0..7.99.99"
+license: "BSD-2-Clause"
+homepage: "https://github.com/confluentinc/librdkafka"
+description: "Apache Kafka C/C++ client"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/confluentinc/librdkafka/tar.gz/refs/tags/v{version}"
-# Kafka C client on zlib; `ssl` feature adds openssl.
-# Feature switches for this port.
+source:
+  url: "https://codeload.github.com/confluentinc/librdkafka/tar.gz/refs/tags/v2.16.0"
+  strip: 1
+dependencies: ["zlib--madler", "suites/autotools"]
+
 options:
   curl:
-    type: bool
+    type: "bool"
     default: false
     enable: "curl"
     description: "Enable OAUTHBEARER OIDC via libcurl"
   gssapi:
-    type: bool
+    type: "bool"
     default: false
     enable: "gssapi"
     description: "Enable Kerberos/GSSAPI authentication"
   lz4_ext:
-    type: bool
+    type: "bool"
     default: true
     enable: "lz4-ext"
     description: "Use external liblz4 instead of bundled"
   regex_ext:
-    type: bool
+    type: "bool"
     default: false
     enable: "regex-ext"
     description: "Use external regex library"
   sasl:
-    type: bool
+    type: "bool"
     default: false
     enable: "sasl"
     description: "Enable Cyrus SASL authentication"
   ssl:
-    type: bool
+    type: "bool"
     default: true
     enable: "ssl"
     description: "Enable TLS/SSL support via OpenSSL"
   zlib:
-    type: bool
+    type: "bool"
     default: true
     enable: "zlib"
     description: "Enable gzip compression via zlib"
   zstd:
-    type: bool
+    type: "bool"
     default: true
     enable: "zstd"
     description: "Enable Zstandard compression"
@@ -49,18 +59,18 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]
   ssl:
     default: true
-    description: Pull in openssl for this optional capability
-    requires: [openssl]
+    description: "Pull in openssl for this optional capability"
+    requires: ["openssl"]

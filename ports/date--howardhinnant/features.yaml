@@ -1,47 +1,58 @@
 schema: 1
 port: date--howardhinnant
-
+version: "3.0.6"
+version_range: "3.0.0..8.99.99"
+license: "MIT"
+homepage: "https://github.com/HowardHinnant/date"
+description: "Header-only C++ date and time-zone library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/HowardHinnant/date/tar.gz/refs/tags/v{version}"
-# Header-only C++ date/time library; tz library off.
+source:
+  strip: 1
+  url: "https://codeload.github.com/HowardHinnant/date/tar.gz/refs/tags/v3.0.6"
+dependencies: ["suites/cmake"]
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   build_tz_lib:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TZ_LIB
+    define: "BUILD_TZ_LIB"
     description: "CMake define -DBUILD_TZ_LIB"
   enable_date_install:
-    type: bool
+    type: "bool"
     default: true
-    define: ENABLE_DATE_INSTALL
+    define: "ENABLE_DATE_INSTALL"
     description: "CMake define -DENABLE_DATE_INSTALL"
   enable_date_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_DATE_TESTING
+    define: "ENABLE_DATE_TESTING"
     description: "CMake define -DENABLE_DATE_TESTING"
   use_system_tz_db:
-    type: bool
+    type: "bool"
     default: true
-    define: USE_SYSTEM_TZ_DB
+    define: "USE_SYSTEM_TZ_DB"
     description: "CMake define -DUSE_SYSTEM_TZ_DB"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

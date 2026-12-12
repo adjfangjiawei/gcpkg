@@ -1,1 +1,5 @@
-project: maddy-md
+name: maddy-markdown_to_html
+version: 0.1.0
+dependencies:
+  - maddy--progsource
+project: "maddy-md"

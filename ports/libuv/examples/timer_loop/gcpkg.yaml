@@ -1,1 +1,5 @@
-project: libuv-timer
+name: libuv-timer_loop
+version: 0.1.0
+dependencies:
+  - libuv
+project: "libuv-timer"

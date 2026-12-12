@@ -1,0 +1,4 @@
+name: libdecor-01-basic
+version: 0.1.0
+dependencies:
+  - libdecor--freedesktop

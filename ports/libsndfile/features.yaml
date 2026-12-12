@@ -1,38 +1,90 @@
 schema: 1
 port: libsndfile
-
+version: "1.2.2"
+version_range: "1.0.0..6.99.99"
+license: "LGPL-2.1"
+homepage: "https://github.com/libsndfile/libsndfile"
+description: "Audio file I/O on Ogg/Vorbis/Opus/FLAC"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/libsndfile/libsndfile/tar.gz/refs/tags/{version}"
-# Widest new chain: libogg + libvorbis + opus + flac -> libsndfile.
-# Feature switches for this port.
+source:
+  url: "https://codeload.github.com/libsndfile/libsndfile/tar.gz/refs/tags/1.2.2"
+  sha256: "ffe12ef8add3eaca876f04087734e6e8e029350082f3251f565fa9da55b52121"
+  strip: 1
+dependencies: ["libogg--xiph", "libvorbis--xiph", "opus--xiph", "flac--xiph"]
+channels:
+  apt: "libsndfile1-dev"
+  dnf: "libsndfile-devel"
+  brew: "libsndfile"
+  pacman: "libsndfile"
+  vcpkg: "libsndfile"
+
 options:
   build_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_EXAMPLES
+    define: "BUILD_EXAMPLES"
     description: "CMake define -DBUILD_EXAMPLES"
   build_programs:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_PROGRAMS
+    define: "BUILD_PROGRAMS"
     description: "CMake define -DBUILD_PROGRAMS"
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libsndfile1-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (libsndfile-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (libsndfile) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (libsndfile) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (libsndfile) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]

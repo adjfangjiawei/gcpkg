@@ -1,10 +1,13 @@
 schema: 1
 port: pkgconf/libpkgconf
 version: "2.3.0"
-license: ISC
+version_range: "2.0.0..7.99.99"
+license: "ISC"
 homepage: "https://gitea.treehouse.systems/ariadne/pkgconf"
 description: "Self-contained package compiler and linker metadata C library (atomic libpkgconf)"
-abi_surface: c
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://distfiles.ariadne.space/pkgconf/pkgconf-{version}.tar.xz"
 source:
   url: "https://distfiles.ariadne.space/pkgconf/pkgconf-2.3.0.tar.xz"
@@ -13,7 +16,7 @@ dependencies: []
 
 options:
   tests:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["disabled", "enabled", "auto"]
     meson: "tests"

@@ -1,47 +1,99 @@
 schema: 1
 port: simdutf
-
+version: "9.5.1"
+version_range: "9.0.0..14.99.99"
+license: "MIT"
+homepage: "https://github.com/simdutf/simdutf"
+description: "SIMD Unicode validation and transcoding"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/simdutf/simdutf/tar.gz/refs/tags/v{version}"
-# SIMD Unicode validation/transcoding.
+source:
+  url: "https://codeload.github.com/simdutf/simdutf/tar.gz/refs/tags/v9.5.1"
+  strip: 1
+dependencies: []
+channels:
+  apt: "libsimdutf-dev"
+  dnf: "simdutf-devel"
+  brew: "simdutf"
+  pacman: "simdutf"
+  vcpkg: "simdutf"
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   simdutf_benchmarks:
-    type: bool
+    type: "bool"
     default: false
-    define: SIMDUTF_BENCHMARKS
+    define: "SIMDUTF_BENCHMARKS"
     description: "CMake define -DSIMDUTF_BENCHMARKS"
   simdutf_fuzzers:
-    type: bool
+    type: "bool"
     default: false
-    define: SIMDUTF_FUZZERS
+    define: "SIMDUTF_FUZZERS"
     description: "CMake define -DSIMDUTF_FUZZERS"
   simdutf_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: SIMDUTF_TESTS
+    define: "SIMDUTF_TESTS"
     description: "CMake define -DSIMDUTF_TESTS"
   simdutf_tools:
-    type: bool
+    type: "bool"
     default: false
-    define: SIMDUTF_TOOLS
+    define: "SIMDUTF_TOOLS"
     description: "CMake define -DSIMDUTF_TOOLS"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libsimdutf-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (simdutf-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (simdutf) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (simdutf) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (simdutf) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]

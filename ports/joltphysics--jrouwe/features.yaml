@@ -1,55 +1,68 @@
 schema: 1
 port: joltphysics--jrouwe
-
+version: "5.7.0"
+version_range: "5.0.0..10.99.99"
+license: "MIT"
+homepage: "https://github.com/jrouwe/JoltPhysics"
+description: "Multi-core friendly 3D rigid body physics and collision detection library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/jrouwe/JoltPhysics/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/jrouwe/JoltPhysics/tar.gz/refs/tags/v5.7.0"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 options:
   target_unit_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: TARGET_UNIT_TESTS
+    define: "TARGET_UNIT_TESTS"
     description: "Build Jolt unit tests"
   target_hello_world:
-    type: bool
+    type: "bool"
     default: false
-    define: TARGET_HELLO_WORLD
+    define: "TARGET_HELLO_WORLD"
     description: "Build HelloWorld sample"
   target_performance_test:
-    type: bool
+    type: "bool"
     default: false
-    define: TARGET_PERFORMANCE_TEST
+    define: "TARGET_PERFORMANCE_TEST"
     description: "Build performance test"
   target_samples:
-    type: bool
+    type: "bool"
     default: false
-    define: TARGET_SAMPLES
+    define: "TARGET_SAMPLES"
     description: "Build interactive samples"
   target_viewer:
-    type: bool
+    type: "bool"
     default: false
-    define: TARGET_VIEWER
+    define: "TARGET_VIEWER"
     description: "Build JoltViewer"
   double_precision:
-    type: bool
+    type: "bool"
     default: false
-    define: DOUBLE_PRECISION
+    define: "DOUBLE_PRECISION"
     description: "Compile with double precision coordinates"
   debug_renderer_in_debug_and_release:
-    type: bool
+    type: "bool"
     default: false
-    define: DEBUG_RENDERER_IN_DEBUG_AND_RELEASE
+    define: "DEBUG_RENDERER_IN_DEBUG_AND_RELEASE"
     description: "Enable debug renderer in Release builds"
+
 features:
   no-tests:
     default: false
-    description: Disable upstream test suite
+    description: "Disable upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

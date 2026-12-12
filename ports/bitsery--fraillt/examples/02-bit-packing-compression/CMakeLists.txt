@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(bitsery_02_bit_packing_compression LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(bitsery CONFIG REQUIRED)
+add_executable(bitsery_02_bit_packing_compression src/main.cpp)
+target_link_libraries(bitsery_02_bit_packing_compression PRIVATE bitsery::bitsery)

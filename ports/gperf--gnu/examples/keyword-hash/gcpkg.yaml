@@ -1,1 +1,5 @@
-project: gperf-keyword
+name: gperf-keyword-hash
+version: 0.1.0
+dependencies:
+  - gperf--gnu
+project: "gperf-keyword"

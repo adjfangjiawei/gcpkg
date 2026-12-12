@@ -1,50 +1,63 @@
 schema: 1
 port: rtaudio--thestk
-
+version: "6.0.1"
+version_range: "6.0.0..11.99.99"
+license: "MIT"
+homepage: "https://www.music.mcgill.ca/~gary/rtaudio/"
+description: "Cross-platform C++ classes providing a common API for realtime audio I/O"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/thestk/rtaudio/tar.gz/refs/tags/{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/thestk/rtaudio/tar.gz/refs/tags/6.0.1"
+dependencies: ["suites/cmake"]
+
 options:
   rtaudio_build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: RTAUDIO_BUILD_TESTING
+    define: "RTAUDIO_BUILD_TESTING"
     description: "Build RtAudio tests"
   rtaudio_api_alsa:
-    type: bool
+    type: "bool"
     default: false
-    define: RTAUDIO_API_ALSA
+    define: "RTAUDIO_API_ALSA"
     description: "Build ALSA audio backend"
   rtaudio_api_pulse:
-    type: bool
+    type: "bool"
     default: false
-    define: RTAUDIO_API_PULSE
+    define: "RTAUDIO_API_PULSE"
     description: "Build PulseAudio backend"
   rtaudio_api_jack:
-    type: bool
+    type: "bool"
     default: false
-    define: RTAUDIO_API_JACK
+    define: "RTAUDIO_API_JACK"
     description: "Build JACK backend"
   rtaudio_api_oss:
-    type: bool
+    type: "bool"
     default: false
-    define: RTAUDIO_API_OSS
+    define: "RTAUDIO_API_OSS"
     description: "Build OSS backend"
   rtaudio_api_dummy:
-    type: bool
+    type: "bool"
     default: true
-    define: RTAUDIO_API_DUMMY
+    define: "RTAUDIO_API_DUMMY"
     description: "Build dummy backend"
+
 features:
   no-tests:
     default: false
-    description: Disable upstream test suite
+    description: "Disable upstream test suite"
     args: ["-DRTAUDIO_BUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

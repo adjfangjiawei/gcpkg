@@ -1,1 +1,5 @@
-project: lyra-cli
+name: lyra-cli_parse
+version: 0.1.0
+dependencies:
+  - lyra--bfgroup
+project: "lyra-cli"

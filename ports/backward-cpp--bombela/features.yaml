@@ -1,19 +1,46 @@
 schema: 1
 port: backward-cpp--bombela
 version: "1.6"
+version_range: "1.0.0..6.99.99"
 license: "MIT"
 homepage: "https://github.com/bombela/backward-cpp"
 description: "Beautiful stack trace pretty printer for C++"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/bombela/backward-cpp/tar.gz/refs/tags/v{version}"
 source:
   url: "https://codeload.github.com/bombela/backward-cpp/tar.gz/refs/tags/v1.6"
   strip: 1
 dependencies: []
+channels:
+  apt: "libbackward-cpp-dev"
+  dnf: "backward-cpp-devel"
+  vcpkg: "backward-cpp"
 
 features:
   default:
     default: true
     description: "Install public headers"
     args: []
+    conflicts: ["system", "apt", "dnf", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["default", "apt", "dnf", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libbackward-cpp-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["default", "system", "dnf", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (backward-cpp-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["default", "system", "apt", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (backward-cpp) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["default", "system", "apt", "dnf"]

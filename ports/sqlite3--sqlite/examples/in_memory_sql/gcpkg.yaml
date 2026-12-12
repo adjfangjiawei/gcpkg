@@ -1,5 +1,5 @@
-schema: 1
 name: sqlite3-in_memory_sql
 version: 0.1.0
 dependencies:
-  sqlite3--sqlite: {}
+  - sqlite3--sqlite
+schema: 1

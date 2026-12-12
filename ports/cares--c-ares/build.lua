@@ -14,18 +14,7 @@ local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
 
 return recipe.cmake {
-    name = "cares--c-ares",
-    version = "1.34.5",
-    description = "c-ares asynchronous DNS resolver library (static + shared + CLI)",
-    license = "MIT",
-    homepage = "https://c-ares.org",
-    source = {
-        url = "https://github.com/c-ares/c-ares/releases/download/v1.34.5/c-ares-1.34.5.tar.gz",
-        sha256 = "7d935790e9af081c25c495fd13c2cfcda4792983418e96358ef6e7320ee06346",
-        strip = 1,
-    },
     -- Static deps: none. `tests` gets googletest through features.yaml requires.
-    dependencies = {},
     cmake = {
         defines = { CMAKE_BUILD_TYPE = "Release", HAVE_SYS_TYPES_H = "1", HAVE_SYS_RANDOM_H = "1", HAVE_SYS_SOCKET_H = "1", HAVE_SYS_SELECT_H = "1", HAVE_SYS_STAT_H = "1", HAVE_SYS_TIME_H = "1", HAVE_SYS_UIO_H = "1", HAVE_SYS_IOCTL_H = "1", HAVE_SYS_PARAM_H = "1", HAVE_SYS_EPOLL_H = "1", HAVE_ARPA_INET_H = "1", HAVE_ARPA_NAMESER_H = "1", HAVE_ARPA_NAMESER_COMPAT_H = "1", HAVE_ASSERT_H = "1", HAVE_ERRNO_H = "1", HAVE_FCNTL_H = "1", HAVE_INTTYPES_H = "1", HAVE_LIMITS_H = "1", HAVE_MALLOC_H = "1", HAVE_MEMORY_H = "1", HAVE_NETDB_H = "1", HAVE_NETINET_IN_H = "1", HAVE_NETINET_TCP_H = "1", HAVE_NET_IF_H = "1", HAVE_IFADDRS_H = "1", HAVE_SIGNAL_H = "1", HAVE_STDBOOL_H = "1", HAVE_STDINT_H = "1", HAVE_STDLIB_H = "1", HAVE_STRINGS_H = "1", HAVE_STRING_H = "1", HAVE_TIME_H = "1", HAVE_POLL_H = "1", HAVE_DLFCN_H = "1", HAVE_UNISTD_H = "1", HAVE_PTHREAD_H = "1", HAVE_LONGLONG = "1", HAVE_STRUCT_ADDRINFO = "1", HAVE_STRUCT_IN6_ADDR = "1", HAVE_STRUCT_SOCKADDR_IN6 = "1", HAVE_STRUCT_SOCKADDR_STORAGE = "1", HAVE_STRUCT_TIMEVAL = "1", HAVE_STRUCT_SOCKADDR_IN6_SIN6_SCOPE_ID = "1", HAVE_SOCKLEN_T = "1", HAVE_SSIZE_T = "1", HAVE_AF_INET6 = "1", HAVE_PF_INET6 = "1", HAVE_O_NONBLOCK = "1", HAVE_FIONBIO = "1", HAVE_MSG_NOSIGNAL = "1", HAVE_FREEADDRINFO = "1", HAVE_GETHOSTNAME = "1", HAVE_GETNAMEINFO = "1", HAVE_GETSERVBYPORT_R = "1", HAVE_GETSERVBYNAME_R = "1", HAVE_IF_INDEXTONAME = "1", HAVE_IF_NAMETOINDEX = "1", HAVE_CONNECT = "1", HAVE_RECV = "1", HAVE_RECVFROM = "1", HAVE_SEND = "1", HAVE_SENDTO = "1", HAVE_SETSOCKOPT = "1", HAVE_WRITEV = "1", HAVE_CLOCK_GETTIME_MONOTONIC = "1", HAVE_INET_NTOP = "1", HAVE_INET_PTON = "1", HAVE_IOCTL = "1", HAVE_FCNTL = "1", HAVE_STRCASECMP = "1", HAVE_STRNCASECMP = "1", HAVE_STRNLEN = "1", HAVE_MEMMEM = "1", HAVE_GETTIMEOFDAY = "1", HAVE_STAT = "1", HAVE_SOCKET = "1", HAVE_STRDUP = "1", HAVE_GETIFADDRS = "1", HAVE_PIPE = "1", HAVE_PIPE2 = "1", HAVE_POLL = "1", HAVE_EPOLL = "1", HAVE_GETADDRINFO = "1", HAVE_GETRANDOM = "1", HAVE_GETENV = "1" },
     },

@@ -1,88 +1,98 @@
 schema: 1
 port: alsa-lib--alsa-project
-
+version: "1.2.9"
+version_range: "1.0.0..6.99.99"
+license: "LGPL-2.1"
+homepage: "https://www.alsa-project.org"
+description: "ALSA userspace library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 2
 url_template: "https://www.alsa-project.org/files/pub/lib/alsa-lib-{version}.tar.bz2"
-# R20: every capability supported on the active triplet is ON by default.
-# `requires` is the feature gate: disabling a feature removes BOTH its build
-# switch and its source-built dependency from the bottom-up install order.
+source:
+  url: "https://www.alsa-project.org/files/pub/lib/alsa-lib-1.2.9.tar.bz2"
+  sha256: "dc9c643fdc4ccfd0572cc685858dd41e08afb583f30460b317e4188275f615b2"
+  strip: 1
+dependencies: ["suites/autotools"]
+
 options:
   aload:
-    type: bool
+    type: "bool"
     default: true
     enable: "aload"
     description: "Enable automatic module loading"
   ctl_plugins:
-    type: string
+    type: "string"
     default: "all"
     flag: "--with-ctl-plugins={value}"
     description: "Comma-separated list of control plugins (or 'all')"
   debug:
-    type: bool
+    type: "bool"
     default: true
     with: "debug"
     description: "Include ALSA debug support"
   hwdep:
-    type: bool
+    type: "bool"
     default: true
     enable: "hwdep"
     description: "Build ALSA hardware-dependent API"
   libdl:
-    type: bool
+    type: "bool"
     default: true
     with: "libdl"
     description: "Use libdl for dynamic plugin loading"
   librt:
-    type: bool
+    type: "bool"
     default: true
     with: "librt"
     description: "Use librt monotonic clock"
   mixer:
-    type: bool
+    type: "bool"
     default: true
     enable: "mixer"
     description: "Build ALSA mixer API"
   old_symbols:
-    type: bool
+    type: "bool"
     default: true
     enable: "old-symbols"
     description: "Keep backwards-compatible versioned symbols"
   pcm:
-    type: bool
+    type: "bool"
     default: true
     enable: "pcm"
     description: "Build ALSA PCM audio API"
   pcm_plugins:
-    type: string
+    type: "string"
     default: "all"
     flag: "--with-pcm-plugins={value}"
     description: "Comma-separated list of PCM plugins (or 'all')"
   pthread:
-    type: bool
+    type: "bool"
     default: true
     with: "pthread"
     description: "Enable pthread thread safety"
   rawmidi:
-    type: bool
+    type: "bool"
     default: true
     enable: "rawmidi"
     description: "Build ALSA RawMIDI API"
   seq:
-    type: bool
+    type: "bool"
     default: true
     enable: "seq"
     description: "Build ALSA sequencer API"
   topology:
-    type: bool
+    type: "bool"
     default: true
     enable: "topology"
     description: "Build ALSA topology API"
   ucm:
-    type: bool
+    type: "bool"
     default: true
     enable: "ucm"
     description: "Build ALSA Use Case Manager API"
   versioned:
-    type: bool
+    type: "bool"
     default: true
     with: "versioned"
     description: "Use versioned ELF symbols"
@@ -90,103 +100,97 @@ options:
 features:
   wordexp:
     default: true
-    description: Use wordexp when expanding configs (libc; header fact from shared probe)
+    description: "Use wordexp when expanding configs (libc; header fact from shared probe)"
     args: ["--with-wordexp"]
   no-wordexp:
     default: false
-    description: Opt out of wordexp config expansion
+    description: "Opt out of wordexp config expansion"
     args: []
     conflicts: ["wordexp"]
-  # resmgr is NOT a feature of this port: gcpkg has no libresmgr port and
-  # nothing in the store builds it.  alsa-lib's resmgr shim is the retired
-  # 2009-era device-access daemon client (upstream itself ships it disabled on
-  # modern systems).  There is no source-built library to link, and linking a
-  # HOST libresmgr would pull in something gcpkg never built, so the port asks
-  # for --disable-resmgr explicitly instead of pretending the capability exists.
   no-resmgr-available:
     default: true
-    description: resmgr support is unavailable (no libresmgr port in gcpkg)
+    description: "resmgr support is unavailable (no libresmgr port in gcpkg)"
     args: ["--disable-resmgr"]
   python-bindings:
     default: true
-    description: Python mixer binding + Python components (source-built python port)
+    description: "Python mixer binding + Python components (source-built python port)"
     requires: ["python"]
     args: ["--enable-python", "--enable-mixer-pymods"]
   no-python-bindings:
     default: false
-    description: Opt out of Python components
+    description: "Opt out of Python components"
     args: []
     conflicts: ["python-bindings"]
   mixer-modules:
     default: true
-    description: Additional mixer modules (experimental but supported by this source)
+    description: "Additional mixer modules (experimental but supported by this source)"
     args: ["--enable-mixer-modules"]
   no-mixer-modules:
     default: false
-    description: Opt out of additional mixer modules
+    description: "Opt out of additional mixer modules"
     args: []
     conflicts: ["mixer-modules"]
   alisp:
     default: true
-    description: ALISP interpreter component
+    description: "ALISP interpreter component"
     args: ["--enable-alisp"]
   no-alisp:
     default: false
-    description: Opt out of ALISP
+    description: "Opt out of ALISP"
     args: []
     conflicts: ["alisp"]
   lockless-dmix:
     default: true
-    description: Lockless dmix default on x86/x86_64 (triplet-gated in build.lua)
+    description: "Lockless dmix default on x86/x86_64 (triplet-gated in build.lua)"
     args: []
   no-lockless-dmix:
     default: false
-    description: Opt out of lockless dmix default
+    description: "Opt out of lockless dmix default"
     args: []
     conflicts: ["lockless-dmix"]
   softfloat:
     default: true
-    description: Soft-float code path (patched configure keeps alisp and all PCM plugins)
+    description: "Soft-float code path (patched configure keeps alisp and all PCM plugins)"
     args: []
   no-softfloat:
     default: false
-    description: Opt out of the soft-float code path
+    description: "Opt out of the soft-float code path"
     args: []
     conflicts: ["softfloat"]
   symbolic-functions:
     default: true
-    description: -Bsymbolic-functions size/speed optimization
+    description: "-Bsymbolic-functions size/speed optimization"
     args: ["--enable-symbolic-functions"]
   no-symbolic-functions:
     default: false
-    description: Opt out of symbolic-functions optimization
+    description: "Opt out of symbolic-functions optimization"
     args: []
     conflicts: ["symbolic-functions"]
   debug-assert:
     default: true
-    description: Assert in the default error message handler
+    description: "Assert in the default error message handler"
     args: ["--enable-debug-assert"]
   no-debug-assert:
     default: false
-    description: Opt out of debug asserts
+    description: "Opt out of debug asserts"
     args: []
     conflicts: ["debug-assert"]
   thread-safety:
     default: true
-    description: Thread-safe API functions
+    description: "Thread-safe API functions"
     args: ["--enable-thread-safety"]
   no-thread-safety:
     default: false
-    description: Opt out of thread-safe API functions
+    description: "Opt out of thread-safe API functions"
     args: []
     conflicts: ["thread-safety"]
   shared:
     default: true
-    description: Build shared libraries (mutually exclusive with static)
+    description: "Build shared libraries (mutually exclusive with static)"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]
   static:
     default: false
-    description: Build static libraries (mutually exclusive with shared)
+    description: "Build static libraries (mutually exclusive with shared)"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]

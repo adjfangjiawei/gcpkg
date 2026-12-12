@@ -5,17 +5,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 
 return recipe.autotools {
-    name = "libaudit--linux-audit",
-    version = "3.1.5",
-    license = "LGPL-2.1/GPL-2.0",
-    homepage = "https://github.com/linux-audit/audit-userspace",
-    description = "Linux audit userspace library",
-    source = {
-        url = "https://codeload.github.com/linux-audit/audit-userspace/tar.gz/refs/tags/v3.1.5",
-        sha256 = "5b7b316baca9f5bd7fa860fecdc3915c919fd66f39950b33e203aefc43e0f4ef",
-        strip = 1,
-    },
-    dependencies = {},
     autotools = {
         args = {},
     },

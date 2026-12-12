@@ -1,1 +1,5 @@
-project: flecs-cpp-system
+name: flecs-cpp-world-system
+version: 0.1.0
+dependencies:
+  - flecs--sandermertens
+project: "flecs-cpp-system"

@@ -1,1 +1,5 @@
-project: turbojpeg-rt
+name: libjpeg-turbo-turbojpeg_roundtrip
+version: 0.1.0
+dependencies:
+  - libjpeg-turbo
+project: "turbojpeg-rt"

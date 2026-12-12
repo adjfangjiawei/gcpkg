@@ -1,3 +1,5 @@
-project: cityhash-cmake
+name: cityhash-02-cmake-consumer
+version: 0.1.0
 dependencies:
-  - cityhash
+  - cityhash--google
+project: "cityhash-cmake"

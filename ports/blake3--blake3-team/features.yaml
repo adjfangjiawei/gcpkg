@@ -1,52 +1,97 @@
 schema: 1
 port: blake3--blake3-team
-
+version: "1.8.9"
+version_range: "1.0.0..6.99.99"
+license: "CC0-1.0"
+homepage: "https://github.com/BLAKE3-team/BLAKE3"
+description: "BLAKE3 cryptographic hash (C implementation in c/)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/BLAKE3-team/BLAKE3/tar.gz/refs/tags/{version}"
-# BLAKE3 C build lives in the c/ subdir (cmake.source).
-# Feature switches for this port.
+source:
+  url: "https://codeload.github.com/BLAKE3-team/BLAKE3/tar.gz/refs/tags/1.8.9"
+  strip: 1
+dependencies: []
+channels:
+  apt: "libblake3-dev"
+  brew: "b3sum"
+  pacman: "blake3"
+  vcpkg: "blake3"
+
 options:
   blake3_fetch_tbb:
-    type: bool
+    type: "bool"
     default: false
-    define: BLAKE3_FETCH_TBB
+    define: "BLAKE3_FETCH_TBB"
     description: "CMake define -DBLAKE3_FETCH_TBB"
   blake3_have_glibcxx:
-    type: bool
+    type: "bool"
     default: true
-    define: BLAKE3_HAVE_GLIBCXX
+    define: "BLAKE3_HAVE_GLIBCXX"
     on_value: "TRUE"
     off_value: "FALSE"
     description: "CMake define -DBLAKE3_HAVE_GLIBCXX"
   blake3_have_libcpp:
-    type: bool
+    type: "bool"
     default: false
-    define: BLAKE3_HAVE_LIBCPP
+    define: "BLAKE3_HAVE_LIBCPP"
     on_value: "TRUE"
     off_value: "FALSE"
     description: "CMake define -DBLAKE3_HAVE_LIBCPP"
   blake3_use_tbb:
-    type: bool
+    type: "bool"
     default: false
-    define: BLAKE3_USE_TBB
+    define: "BLAKE3_USE_TBB"
     description: "CMake define -DBLAKE3_USE_TBB"
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libblake3-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (b3sum) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (blake3) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (blake3) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman"]

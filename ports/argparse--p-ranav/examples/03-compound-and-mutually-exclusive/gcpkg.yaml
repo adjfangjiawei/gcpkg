@@ -1,1 +1,5 @@
-project: argparse-groups
+name: argparse-03-compound-and-mutually-exclusive
+version: 0.1.0
+dependencies:
+  - argparse--p-ranav
+project: "argparse-groups"

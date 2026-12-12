@@ -1,1 +1,5 @@
-project: micro-ecc-sign
+name: micro-ecc-ecdh_and_ecdsa
+version: 0.1.0
+dependencies:
+  - micro-ecc--kmackay
+project: "micro-ecc-sign"

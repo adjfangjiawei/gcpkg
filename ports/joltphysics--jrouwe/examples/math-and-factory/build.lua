@@ -1,0 +1,35 @@
+-- Direct gcpkg build (cc.executable) for joltphysics-math-and-factory
+-- Also supports in this same directory:
+--   gcpkg build --system cmake
+--   gcpkg build --system meson
+--   gcpkg build --system gn
+--   gcpkg build --system makefile
+--   gcpkg build --cmd "sh build.sh"
+local cc = require("gcpkg.build.cc")
+
+return {
+    name = "joltphysics-math-and-factory",
+    dependencies = { "joltphysics--jrouwe" },
+    build = function(ctx)
+        local bin = cc.executable {
+            cxx = true,
+            sources = { "src/main.cpp" },
+            output = ctx.build_dir .. "/joltphysics_math_and_factory",
+            outdir = ctx.build_dir .. "/obj",
+            includes = ctx.includes,
+            libdirs = ctx.libdirs,
+            libs = ctx.libs,
+            link_flags = ctx.link_flags,
+            defines = ctx.defines,
+            flags = { "-std=c++17", "-O2" },
+            cwd = ctx.project_dir,
+            compiler = ctx.compiler and ctx.compiler.cxx or nil,
+            record = ctx.record,
+            exec = ctx.exec,
+            log = ctx.log,
+            tag = "joltphysics-math-and-factory",
+        }
+        gcpkg.log.step("built " .. bin)
+        return {}
+    end,
+}

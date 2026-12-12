@@ -6,20 +6,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "dcgm--nvidia",
-    version = "4.7.0",
-    description = "NVIDIA Data Center GPU Manager (DCGM) client SDK & stub library",
-    license = "Apache-2.0",
-    homepage = "https://github.com/NVIDIA/DCGM",
-    source = {
-        url = "https://codeload.github.com/NVIDIA/DCGM/tar.gz/refs/tags/v4.7.0",
-        sha256 = "9a25e64b0117a2492d4fb22eb700553c2cb662cc7660bf820ce95c25a3309fe0",
-        strip = 1,
-    },
-    dependencies = { "nvidia" },
-    abi_surface = "c",
-    compat_ring = 3,
-    driver_binding = "dlopen-stub",
     pre_build = function(ctx)
         local nv = assert(ctx.dep("nvidia"), "nvidia SDK dep missing")
         local nv_inc = (nv.includes and nv.includes[1]) or (nv.prefix .. "/include")

@@ -1,15 +1,25 @@
 schema: 1
 port: wireshark--wireshark
+version: "5.0.0"
+version_range: "5.0.0..10.99.99"
+license: "GPL-2.0-or-later"
+homepage: "https://www.wireshark.org"
+description: "Wireshark network protocol analyzer (tshark/wireshark & libwireshark)"
+abi_surface: tool
+compat_ring: 0
+source:
+  strip: 1
+  url: "https://codeload.github.com/wireshark/wireshark/tar.gz/refs/tags/v5.0.0"
+dependencies: ["glib--gnome/core", "libpcap--tcpdump", "zlib--madler", "libgcrypt--gnupg", "suites/cmake"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

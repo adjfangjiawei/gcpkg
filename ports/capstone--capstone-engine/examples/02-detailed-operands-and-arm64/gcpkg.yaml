@@ -1,1 +1,5 @@
-project: capstone-detail-arm64
+name: capstone-02-detailed-operands-and-arm64
+version: 0.1.0
+dependencies:
+  - capstone--capstone-engine
+project: "capstone-detail-arm64"

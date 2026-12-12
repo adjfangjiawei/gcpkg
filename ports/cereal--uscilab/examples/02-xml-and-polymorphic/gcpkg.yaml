@@ -1,1 +1,5 @@
-project: cereal-xml
+name: cereal-02-xml-and-polymorphic
+version: 0.1.0
+dependencies:
+  - cereal--uscilab
+project: "cereal-xml"

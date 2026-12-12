@@ -1,63 +1,114 @@
 schema: 1
 port: srt--haivision
-
+version: "1.5.7"
+version_range: "1.0.0..6.99.99"
+license: "MPL-2.0"
+homepage: "https://github.com/Haivision/srt"
+description: "Secure Reliable Transport (low-latency video)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/Haivision/srt/tar.gz/refs/tags/v{version}"
-# Secure Reliable Transport; encryption off by default, `tls` feature adds openssl.
-# Feature switches for this port.
+source:
+  url: "https://codeload.github.com/Haivision/srt/tar.gz/refs/tags/v1.5.7"
+  strip: 1
+dependencies: []
+channels:
+  apt: "libsrt-openssl-dev"
+  dnf: "srt-devel"
+  brew: "srt"
+  pacman: "srt"
+  vcpkg: "libsrt"
+
 options:
   enable_apps:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_APPS
+    define: "ENABLE_APPS"
     description: "CMake define -DENABLE_APPS"
   enable_cxx11:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_CXX11
+    define: "ENABLE_CXX11"
     description: "CMake define -DENABLE_CXX11"
   enable_encryption:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_ENCRYPTION
+    define: "ENABLE_ENCRYPTION"
     description: "CMake define -DENABLE_ENCRYPTION"
   enable_shared:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_SHARED
+    define: "ENABLE_SHARED"
     description: "CMake define -DENABLE_SHARED"
   enable_static:
-    type: bool
+    type: "bool"
     default: true
-    define: ENABLE_STATIC
+    define: "ENABLE_STATIC"
     description: "CMake define -DENABLE_STATIC"
   enable_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_TESTING
+    define: "ENABLE_TESTING"
     description: "CMake define -DENABLE_TESTING"
   enable_unittests:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_UNITTESTS
+    define: "ENABLE_UNITTESTS"
     description: "CMake define -DENABLE_UNITTESTS"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
   tls:
     default: true
-    description: Pull in openssl for this optional capability
-    requires: [openssl]
+    description: "Pull in openssl for this optional capability"
+    requires: ["openssl"]
     args: ["-DENABLE_ENCRYPTION=ON"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libsrt-openssl-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (srt-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (srt) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (srt) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (libsrt) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]

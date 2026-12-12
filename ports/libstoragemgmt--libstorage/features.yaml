@@ -1,17 +1,27 @@
 schema: 1
 port: libstoragemgmt--libstorage
-
+version: "1.12.0"
+version_range: "1.0.0..6.99.99"
+license: "LGPL-2.1"
+homepage: "https://github.com/libstorage/libstoragemgmt"
+description: "Storage array management library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/libstorage/libstoragemgmt/tar.gz/refs/tags/{version}"
-# Storage array management; autotools + autoreconf from tag archive.
-# Feature switches for this port.
+source:
+  strip: 1
+  url: "https://codeload.github.com/libstorage/libstoragemgmt/tar.gz/refs/tags/1.12.0"
+dependencies: ["glib--gnome", "libnvme--linux-nvme", "suites/autotools"]
+
 options:
   nls:
-    type: bool
+    type: "bool"
     default: false
     enable: "nls"
     description: "Enable Native Language Support (--enable-nls)"
   silent_rules:
-    type: bool
+    type: "bool"
     default: true
     enable: "silent-rules"
     description: "Use less verbose build output"
@@ -19,14 +29,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

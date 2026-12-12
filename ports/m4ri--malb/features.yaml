@@ -1,15 +1,25 @@
 schema: 1
 port: m4ri--malb
+version: "20240729"
+version_range: "20240729..9999.99.99"
+license: "GPL-2.0-or-later"
+homepage: "https://bitbucket.org/malb/m4ri"
+description: "M4RI library for fast arithmetic with dense matrices over F_2"
+abi_surface: c
+compat_ring: 0
+source:
+  strip: 1
+  url: "https://codeload.github.com/malb/m4ri/tar.gz/refs/tags/release-20240729"
+dependencies: ["suites/autotools"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

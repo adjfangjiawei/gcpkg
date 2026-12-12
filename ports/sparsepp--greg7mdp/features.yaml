@@ -1,17 +1,21 @@
 schema: 1
 port: sparsepp--greg7mdp
 version: "v0.95"
+version_range: "0.0.0..5.99.99"
 license: "BSD-3-Clause"
 homepage: "https://github.com/greg7mdp/sparsepp"
 description: "Fast header-only sparse hash map derived from Google sparsehash"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/greg7mdp/sparsepp/tar.gz/refs/tags/v{version}"
 source:
   url: "https://codeload.github.com/greg7mdp/sparsepp/tar.gz/refs/tags/v0.95"
   strip: 1
   sha256: "cde419e440ec6aecc2fe2c4612d702ce243de16c3c616485d2f719e96315150d"
 dependencies: []
+channels:
+  vcpkg: "sparsepp"
 
 options:
   cxx_standard:
@@ -57,3 +61,12 @@ features:
     default: false
     description: "Opt out of the license install"
     conflicts: ["license"]
+  header-only:
+    default: true
+    description: "Install from source into gcpkg store (default)"
+    conflicts: ["vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (sparsepp) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["header-only"]

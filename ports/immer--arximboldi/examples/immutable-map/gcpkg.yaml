@@ -1,1 +1,5 @@
-project: immer-map
+name: immer-immutable-map
+version: 0.1.0
+dependencies:
+  - immer--arximboldi
+project: "immer-map"

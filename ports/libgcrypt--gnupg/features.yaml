@@ -1,27 +1,38 @@
 schema: 1
 port: libgcrypt--gnupg
-
+version: "1.11.1"
+version_range: "1.0.0..6.99.99"
+license: "LGPL-2.1"
+homepage: "https://gnupg.org/software/libgcrypt/"
+description: "GNU cryptographic library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://gnupg.org/ftp/gcrypt/libgcrypt/libgcrypt-{version}.tar.bz2"
-# GNU crypto library; depends on libgpg-error.
-# Feature switches for this port.
+source:
+  sha256: "24e91c9123a46c54e8371f3a3a2502f1198f2893fbfbf59af95bc1c21499b00e"
+  url: "https://gnupg.org/ftp/gcrypt/libgcrypt/libgcrypt-1.11.1.tar.bz2"
+  strip: 1
+dependencies: ["libgpg-error--gnupg", "suites/autotools"]
+
 options:
   asm:
-    type: bool
+    type: "bool"
     default: true
     enable: "asm"
     description: "Enable architecture assembly optimizations"
   doc:
-    type: bool
+    type: "bool"
     default: false
     enable: "doc"
     description: "Build libgcrypt documentation"
   hmac_binary_check:
-    type: bool
+    type: "bool"
     default: false
     enable: "hmac-binary-check"
     description: "Enable FIPS HMAC binary integrity check"
   m_guard:
-    type: bool
+    type: "bool"
     default: false
     enable: "m-guard"
     description: "Enable memory guard debugging"
@@ -29,14 +40,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

@@ -1,1 +1,5 @@
-project: lame-vbr-id3
+name: lame-vbr_id3_tag
+version: 0.1.0
+dependencies:
+  - lame
+project: "lame-vbr-id3"

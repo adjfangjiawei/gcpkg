@@ -1,1 +1,5 @@
-project: concurrentqueue-mpmc
+name: concurrentqueue-01-mpmc-lockfree-queue
+version: 0.1.0
+dependencies:
+  - concurrentqueue--cameron314
+project: "concurrentqueue-mpmc"

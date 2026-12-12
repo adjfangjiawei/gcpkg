@@ -1,180 +1,222 @@
 schema: 1
 port: json-c
-
+version: "0.18"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://github.com/json-c/json-c"
+description: "JSON implementation in C"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://github.com/json-c/json-c/archive/refs/tags/json-c-{version}-20240915.tar.gz"
-# json-c 0.18: JSON in C.  Upstream's CMake install rules are the package
-# (include/json-c, the library, lib/cmake/json-c, json-c.pc) and upstream's own
-# shell-driven test suite is the verification.
+source:
+  url: "https://github.com/json-c/json-c/archive/refs/tags/json-c-0.18-20240915.tar.gz"
+  sha256: "3112c1f25d39eca661fe3fc663431e130cc6e2f900c081738317fba49d29e298"
+  strip: 1
+dependencies: []
+channels:
+  apt: "libjson-c-dev"
+  dnf: "json-c-devel"
+  brew: "json-c"
+  pacman: "json-c"
+  vcpkg: "json-c"
+
 options:
   build_apps:
-    type: bool
+    type: "bool"
     default: true
-    define: BUILD_APPS
+    define: "BUILD_APPS"
     description: "Default to building apps"
   build_static_libs:
-    type: bool
+    type: "bool"
     default: true
-    define: BUILD_STATIC_LIBS
+    define: "BUILD_STATIC_LIBS"
     description: "Default to building static libraries"
   disable_bsymbolic:
-    type: bool
+    type: "bool"
     default: false
-    define: DISABLE_BSYMBOLIC
+    define: "DISABLE_BSYMBOLIC"
     description: "Avoid linking with -Bsymbolic-function."
   disable_extra_libs:
-    type: bool
+    type: "bool"
     default: false
-    define: DISABLE_EXTRA_LIBS
+    define: "DISABLE_EXTRA_LIBS"
     description: "Avoid linking against extra libraries, such as libbsd."
   disable_json_patch:
-    type: bool
+    type: "bool"
     default: false
-    define: DISABLE_JSON_PATCH
+    define: "DISABLE_JSON_PATCH"
     description: "Disable JSON patch (RFC6902) support."
   disable_json_pointer:
-    type: bool
+    type: "bool"
     default: false
-    define: DISABLE_JSON_POINTER
+    define: "DISABLE_JSON_POINTER"
     description: "Disable JSON pointer (RFC6901) and JSON patch support."
   disable_thread_local_storage:
-    type: bool
+    type: "bool"
     default: false
-    define: DISABLE_THREAD_LOCAL_STORAGE
+    define: "DISABLE_THREAD_LOCAL_STORAGE"
     description: "Disable using Thread-Local Storage (HAVE___THREAD)."
   disable_werror:
-    type: bool
+    type: "bool"
     default: false
-    define: DISABLE_WERROR
+    define: "DISABLE_WERROR"
     description: "Avoid treating compiler warnings as fatal errors."
   enable_rdrand:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_RDRAND
+    define: "ENABLE_RDRAND"
     description: "Enable RDRAND Hardware RNG Hash Seed."
   enable_threading:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_THREADING
+    define: "ENABLE_THREADING"
     description: "Enable partial threading support."
   newlocale_needs_freelocale:
-    type: bool
+    type: "bool"
     default: false
-    define: NEWLOCALE_NEEDS_FREELOCALE
+    define: "NEWLOCALE_NEEDS_FREELOCALE"
     description: "Work around newlocale bugs in old FreeBSD by calling freelocale"
   override_get_random_seed:
-    type: bool
+    type: "bool"
     default: false
-    define: OVERRIDE_GET_RANDOM_SEED
+    define: "OVERRIDE_GET_RANDOM_SEED"
     description: "Override json_c_get_random_seed() with custom code."
 
 features:
   install:
     default: true
-    description: Install include/json-c, the library and the CMake/pkg-config metadata
+    description: "Install include/json-c, the library and the CMake/pkg-config metadata"
     requires: []
     args: []
   no-install:
     default: false
-    description: Opt out of installing anything
+    description: "Opt out of installing anything"
     args: []
     conflicts: ["install"]
   static:
     default: true
-    description: Build libjson-c.a (upstream defaults to building both shapes)
+    description: "Build libjson-c.a (upstream defaults to building both shapes)"
     requires: []
     args: ["-DBUILD_STATIC_LIBS=ON", "-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build libjson-c.so instead of the static archive
+    description: "Build libjson-c.so instead of the static archive"
     args: ["-DBUILD_SHARED_LIBS=ON", "-DBUILD_STATIC_LIBS=OFF"]
     conflicts: ["static"]
   apps:
     default: true
-    description: >-
-      Build upstream's json_parse tool and run it on a document (upstream ships no
-      install rule for it, so it is exercised in the build tree)
+    description: "Build upstream's json_parse tool and run it on a document (upstream ships no install rule for it, so it is exercised in the build tree)"
     requires: []
     args: ["-DBUILD_APPS=ON"]
   no-apps:
     default: false
-    description: Skip the json_parse tool
+    description: "Skip the json_parse tool"
     args: []
     conflicts: ["apps"]
   disable-werror:
     default: true
-    description: >-
-      Build with upstream's DISABLE_WERROR=ON, i.e. without -Werror (upstream
-      defaults to -Werror on).  A dependency must not fail because a newer
-      compiler warns about code the port does not own
+    description: "Build with upstream's DISABLE_WERROR=ON, i.e. without -Werror (upstream defaults to -Werror on).  A dependency must not fail because a newer compiler warns about code the port does not own"
     args: ["-DDISABLE_WERROR=ON"]
     conflicts: ["werror"]
   werror:
     default: false
-    description: Keep upstream's default -Werror in the build (DISABLE_WERROR=OFF)
+    description: "Keep upstream's default -Werror in the build (DISABLE_WERROR=OFF)"
     args: ["-DDISABLE_WERROR=OFF"]
     conflicts: ["disable-werror"]
   tests:
     default: true
-    description: >-
-      Build and run upstream's test programs: 25 CTest cases, each a /bin/sh driver
-      that diffs the binary's output against tests/<name>.expected*
+    description: "Build and run upstream's test programs: 25 CTest cases, each a /bin/sh driver that diffs the binary's output against tests/<name>.expected*"
     requires: []
     args: []
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
     conflicts: ["tests"]
   cmake-package:
     default: true
-    description: Assert upstream's lib/cmake/json-c package files
+    description: "Assert upstream's lib/cmake/json-c package files"
     requires: []
     args: []
   no-cmake-package:
     default: false
-    description: Skip the CMake package assertions
+    description: "Skip the CMake package assertions"
     args: []
     conflicts: ["cmake-package"]
   pkgconfig:
     default: true
-    description: Assert upstream's generated lib/pkgconfig/json-c.pc
+    description: "Assert upstream's generated lib/pkgconfig/json-c.pc"
     requires: []
     args: []
   no-pkgconfig:
     default: false
-    description: Skip the .pc assertion
+    description: "Skip the .pc assertion"
     args: []
     conflicts: ["pkgconfig"]
   sanity:
     default: true
-    description: >-
-      Compile and run a consumer TU: parse, navigate object/array/nested values,
-      mutate, serialise compact+pretty, re-parse, and the tokener error path
+    description: "Compile and run a consumer TU: parse, navigate object/array/nested values, mutate, serialise compact+pretty, re-parse, and the tokener error path"
     requires: []
     args: []
   no-sanity:
     default: false
-    description: Opt out of the consumer TU
+    description: "Opt out of the consumer TU"
     args: []
     conflicts: ["sanity"]
   docs:
     default: true
-    description: Install README/ChangeLog/NEWS/AUTHORS/STYLE.txt under share/doc/json-c
+    description: "Install README/ChangeLog/NEWS/AUTHORS/STYLE.txt under share/doc/json-c"
     requires: []
     args: []
   no-docs:
     default: false
-    description: Opt out of the documentation
+    description: "Opt out of the documentation"
     args: []
     conflicts: ["docs"]
   license:
     default: true
-    description: Install COPYING (MIT) under share/doc/json-c
+    description: "Install COPYING (MIT) under share/doc/json-c"
     requires: []
     args: []
   no-license:
     default: false
-    description: Opt out of the license file
+    description: "Opt out of the license file"
     args: []
     conflicts: ["license"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libjson-c-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (json-c-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (json-c) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (json-c) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (json-c) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]

@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(ut_boost_ut_suite LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(ut CONFIG REQUIRED)
+add_executable(ut_boost_ut_suite main.cpp)
+target_link_libraries(ut_boost_ut_suite PRIVATE ut::ut)

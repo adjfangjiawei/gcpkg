@@ -4,17 +4,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
-    name = "bzip3--kspalaiologos",
-    version = "1.4.0",
-    license = "LGPL-3.0-only",
-    homepage = "https://github.com/kspalaiologos/bzip3",
-    description = "High-ratio bzip3 compression library",
-    source = {
-        url = "https://codeload.github.com/kspalaiologos/bzip3/tar.gz/refs/tags/1.4.0",
-        sha256 = "d70334c19c7cce2cc6c823566b7d8968ff08a52043d518f55caebd2e407b2233",
-        strip = 1,
-    },
-    dependencies = {},
     cmake = {
         defines = { CMAKE_BUILD_TYPE = "Release", CMAKE_INSTALL_LIBDIR = "lib" },
         args = {},

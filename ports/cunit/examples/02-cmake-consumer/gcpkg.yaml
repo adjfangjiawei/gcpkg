@@ -1,3 +1,5 @@
-project: cunit-cmake
+name: cunit-02-cmake-consumer
+version: 0.1.0
 dependencies:
   - cunit
+project: "cunit-cmake"

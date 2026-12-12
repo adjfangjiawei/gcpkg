@@ -1,4 +1,4 @@
 name: qdldl-ldl_solve
 version: 0.1.0
 dependencies:
-  - qdldl
+  - qdldl--osqp

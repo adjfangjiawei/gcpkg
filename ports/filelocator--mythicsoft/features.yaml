@@ -1,10 +1,14 @@
 schema: 1
 port: filelocator--mythicsoft
 version: "2024"
+version_range: "2024..9999.99.99"
 license: "Proprietary"
 homepage: "https://www.mythicsoft.com/filelocatorlite/"
 description: "Mythicsoft FileLocator Lite/Pro fast full-text file search desktop utility"
 abi_surface: tool
+compat_ring: 0
+scope: "system"
+relocation_policy: "reinstall"
 dependencies: []
 
 options:

@@ -5,8 +5,6 @@
 local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
-local cmake = require("gcpkg.build_rules").load("cmake")
-
 local function add_path(ctx, key, path)
     local prev = ctx.env[key]
     if not prev or prev == "" then
@@ -99,7 +97,7 @@ local function build(ctx)
     add_path(ctx, "LD_LIBRARY_PATH", icu.prefix .. "/lib")
     add_path(ctx, "LD_LIBRARY_PATH", ctx.prefix .. "/lib")
 
-    local result = cmake.all {
+    local result = ctx.build_rule("cmake").all {
         src = ctx.src,
         build_dir = ctx.build_dir,
         prefix = ctx.prefix,

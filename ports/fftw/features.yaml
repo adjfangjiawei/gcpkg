@@ -1,61 +1,115 @@
 schema: 1
 port: fftw
+version: "3.3.10"
+version_range: "3.0.0..8.99.99"
+license: "GPL-2.0-or-later"
+homepage: "https://www.fftw.org"
+description: "Fastest Fourier Transform in the West"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://www.fftw.org/fftw-{version}.tar.gz"
+source:
+  url: "https://www.fftw.org/fftw-3.3.10.tar.gz"
+  strip: 1
+  sha256: "56c932549852cddcfafdab3820b0200c7742675be92179e59e6215b340e26467"
+dependencies: []
+channels:
+  apt: "libfftw3-dev"
+  dnf: "fftw-devel"
+  brew: "fftw"
+  pacman: "fftw"
+  vcpkg: "fftw3"
 
 options:
   build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTS
+    define: "BUILD_TESTS"
     description: "Build FFTW benchmark and test executables"
   enable_float:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_FLOAT
+    define: "ENABLE_FLOAT"
     description: "Build single-precision float library (libfftw3f)"
   enable_long_double:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_LONG_DOUBLE
+    define: "ENABLE_LONG_DOUBLE"
     description: "Build long-double precision library (libfftw3l)"
   enable_openmp:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_OPENMP
+    define: "ENABLE_OPENMP"
     description: "Enable OpenMP multi-threading support"
   enable_threads:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_THREADS
+    define: "ENABLE_THREADS"
     description: "Enable POSIX threads support (libfftw3_threads)"
   enable_sse2:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_SSE2
+    define: "ENABLE_SSE2"
     description: "Enable SSE2 SIMD codelets"
   enable_avx:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_AVX
+    define: "ENABLE_AVX"
     description: "Enable AVX SIMD codelets"
   enable_avx2:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_AVX2
+    define: "ENABLE_AVX2"
     description: "Enable AVX2 SIMD codelets"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTS=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libfftw3-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (fftw-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (fftw) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (fftw) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (fftw3) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]

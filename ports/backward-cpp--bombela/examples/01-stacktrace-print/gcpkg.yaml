@@ -1,1 +1,5 @@
-project: backward-stacktrace
+name: backward-cpp-01-stacktrace-print
+version: 0.1.0
+dependencies:
+  - backward-cpp--bombela
+project: "backward-stacktrace"

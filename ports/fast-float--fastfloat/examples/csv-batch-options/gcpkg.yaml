@@ -1,1 +1,5 @@
-project: fast-float-csv
+name: fast-float-csv-batch-options
+version: 0.1.0
+dependencies:
+  - fast-float--fastfloat
+project: "fast-float-csv"

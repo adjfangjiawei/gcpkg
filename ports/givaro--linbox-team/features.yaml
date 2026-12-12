@@ -1,15 +1,26 @@
 schema: 1
 port: givaro--linbox-team
+version: "4.2.2"
+version_range: "4.0.0..9.99.99"
+license: "CECILL-B"
+homepage: "https://github.com/linbox-team/givaro"
+description: "Givaro C++ library for arithmetic and algebraic computations (finite fields, polynomials)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+source:
+  strip: 1
+  url: "https://codeload.github.com/linbox-team/givaro/tar.gz/refs/tags/v4.2.2"
+dependencies: ["gmp--gmplib", "suites/autotools"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

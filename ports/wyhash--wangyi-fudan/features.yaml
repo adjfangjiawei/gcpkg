@@ -1,19 +1,29 @@
 schema: 1
 port: wyhash--wangyi-fudan
 version: "master"
+version_range: "master"
 license: "Unlicense"
 homepage: "https://github.com/wangyi-fudan/wyhash"
 description: "Extremely fast portable non-cryptographic hash function and PRNG in C/C++"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/wangyi-fudan/wyhash/tar.gz/refs/tags/{version}"
 source:
   url: "https://codeload.github.com/wangyi-fudan/wyhash/tar.gz/refs/heads/master"
   strip: 1
 dependencies: []
+channels:
+  vcpkg: "wyhash"
 
 features:
   default:
     default: true
     description: "Install public headers"
     args: []
+    conflicts: ["vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (wyhash) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["default"]

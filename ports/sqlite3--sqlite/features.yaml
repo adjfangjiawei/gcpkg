@@ -1,20 +1,31 @@
 schema: 1
 port: sqlite3--sqlite
+version: "3.46.1"
+version_range: "3.0.0..8.99.99"
+license: "Public-Domain"
+homepage: "https://www.sqlite.org"
+description: "SQLite amalgamation (SQL database engine)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+source:
+  url: "https://www.sqlite.org/2024/sqlite-autoconf-3460100.tar.gz"
+  sha256: "67d3fe6d268e6eaddcae3727fce58fcc8e9c53869bdd07a0c61e38ddf2965071"
+  strip: 1
+dependencies: ["suites/autotools"]
 
-# SQLite amalgamation; autotools configure + make.
-# Feature switches for this port.
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: []
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: []
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: []
     conflicts: ["static"]

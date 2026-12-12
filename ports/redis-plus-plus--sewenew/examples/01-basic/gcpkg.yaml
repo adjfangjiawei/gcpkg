@@ -1,0 +1,4 @@
+name: redis-plus-plus-01-basic
+version: 0.1.0
+dependencies:
+  - redis-plus-plus--sewenew

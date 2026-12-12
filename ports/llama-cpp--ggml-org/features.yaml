@@ -1,84 +1,96 @@
 schema: 1
 port: llama-cpp--ggml-org
+version: "b4790"
+version_range: "b4790..9999.99.99"
+license: "MIT"
+homepage: "https://github.com/ggml-org/llama.cpp"
+description: "LLM inference engine in C/C++ with CPU/CUDA/Vulkan/Metal backends"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/ggml-org/llama.cpp/tar.gz/refs/tags/{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/ggml-org/llama.cpp/tar.gz/refs/tags/b4790"
+dependencies: ["suites/cmake"]
 
 options:
   ggml_cuda:
-    type: bool
+    type: "bool"
     default: false
-    define: GGML_CUDA
+    define: "GGML_CUDA"
     requires: ["nvidia"]
     description: "Enable NVIDIA CUDA GPU backend"
   ggml_vulkan:
-    type: bool
+    type: "bool"
     default: false
-    define: GGML_VULKAN
+    define: "GGML_VULKAN"
     requires: ["vulkan--khronosgroup"]
     description: "Enable Vulkan GPU backend"
   ggml_openmp:
-    type: bool
+    type: "bool"
     default: true
-    define: GGML_OPENMP
+    define: "GGML_OPENMP"
     description: "Enable OpenMP multi-threading"
   ggml_native:
-    type: bool
+    type: "bool"
     default: false
-    define: GGML_NATIVE
+    define: "GGML_NATIVE"
     description: "Optimize for host CPU instructions (-march=native)"
   ggml_blas:
-    type: bool
+    type: "bool"
     default: false
-    define: GGML_BLAS
+    define: "GGML_BLAS"
     description: "Enable BLAS backend acceleration"
   ggml_avx2:
-    type: bool
+    type: "bool"
     default: false
-    define: GGML_AVX2
+    define: "GGML_AVX2"
     description: "Enable x86 AVX2 SIMD kernels"
   ggml_avx512:
-    type: bool
+    type: "bool"
     default: false
-    define: GGML_AVX512
+    define: "GGML_AVX512"
     description: "Enable x86 AVX-512 SIMD kernels"
   llama_curl:
-    type: bool
+    type: "bool"
     default: false
-    define: LLAMA_CURL
+    define: "LLAMA_CURL"
     requires: ["curl"]
     description: "Enable downloading HuggingFace models via libcurl"
   llama_build_common:
-    type: bool
+    type: "bool"
     default: true
-    define: LLAMA_BUILD_COMMON
+    define: "LLAMA_BUILD_COMMON"
     description: "Build common helper library"
   llama_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: LLAMA_BUILD_TESTS
+    define: "LLAMA_BUILD_TESTS"
     description: "Build llama.cpp test suite"
   llama_build_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: LLAMA_BUILD_EXAMPLES
+    define: "LLAMA_BUILD_EXAMPLES"
     description: "Build llama-cli / example programs"
   llama_build_server:
-    type: bool
+    type: "bool"
     default: false
-    define: LLAMA_BUILD_SERVER
+    define: "LLAMA_BUILD_SERVER"
     description: "Build llama-server OpenAI-compatible HTTP server"
 
 features:
   no-tests:
     default: false
-    description: Skip tests
+    description: "Skip tests"
     args: ["-DLLAMA_BUILD_TESTS=OFF"]
   static:
     default: true
-    description: Build static libllama.a
+    description: "Build static libllama.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libllama.so
+    description: "Build shared libllama.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

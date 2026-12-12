@@ -4,17 +4,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
-    name = "cpp-httplib--yhirose",
-    version = "0.20.1",
-    license = "MIT",
-    homepage = "https://github.com/yhirose/cpp-httplib",
-    description = "Header-only C++ HTTP/HTTPS client and server",
-    source = {
-        url = "https://codeload.github.com/yhirose/cpp-httplib/tar.gz/refs/tags/v0.20.1",
-        sha256 = "b74b1c2c150be2841eba80192f64d93e9a6711985b3ae8aaa1a9cec4863d1dd9",
-        strip = 1,
-    },
-    dependencies = {},
     cmake = {
         defines = {},
         args = {},

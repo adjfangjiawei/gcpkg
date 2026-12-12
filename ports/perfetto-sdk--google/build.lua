@@ -3,17 +3,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 return recipe.cmake {
-    name = "perfetto-sdk--google",
-    version = "49.0",
-    license = "Apache-2.0",
-    homepage = "https://perfetto.dev",
-    description = "Chromium/Android Perfetto high-performance C++ system & application tracing SDK",
-    source = {
-        url = "https://codeload.github.com/google/perfetto/tar.gz/refs/tags/v49.0",
-        strip = 1,
-        extract_paths = { "*/sdk/*" },
-    },
-    dependencies = {},
     pre_build = function(ctx)
         fs.write(util.join(ctx.src, "CMakeLists.txt"), [[
 cmake_minimum_required(VERSION 3.16)

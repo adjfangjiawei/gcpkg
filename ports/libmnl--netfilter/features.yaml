@@ -1,12 +1,23 @@
 schema: 1
 port: libmnl--netfilter
-
+version: "1.0.5"
+version_range: "1.0.0..6.99.99"
+license: "LGPL-2.1"
+homepage: "https://www.netfilter.org/projects/libmnl/"
+description: "Minimalistic netlink library (netfilter)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://www.netfilter.org/projects/libmnl/files/libmnl-{version}.tar.bz2"
-# ONE feature description per library. Enabled features inject
-# build arguments without editing build.lua.
+source:
+  url: "https://www.netfilter.org/projects/libmnl/files/libmnl-1.0.5.tar.bz2"
+  sha256: "274b9b919ef3152bfb3da3a13c950dd60d6e2bcd54230ffeca298d03b40d0525"
+  strip: 1
+dependencies: ["suites/autotools"]
+
 options:
   doxygen:
-    type: bool
+    type: "bool"
     default: false
     enable: "doxygen"
     description: "Configure switch --enable-doxygen / --disable-doxygen"
@@ -14,14 +25,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared"]
     conflicts: ["static"]

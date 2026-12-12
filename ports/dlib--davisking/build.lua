@@ -5,13 +5,6 @@ local recipe = require("gcpkg.recipe")
 local helpers = require("gcpkg.port_helpers")
 
 return recipe.cmake {
-    name = "dlib--davisking",
-    version = "20.0.1",
-    license = "BSL-1.0",
-    homepage = "http://dlib.net/",
-    description = "dlib static library using source-built JPEG/PNG/zlib ports, no GUI/CUDA/BLAS",
-    source = { url = "https://codeload.github.com/davisking/dlib/tar.gz/refs/tags/v20.0.1", sha256 = "dab5b4ec4b68bd7dc128a1fb7900723f89d2da107e44cd5def7d38fc57252a9d", strip = 1 },
-    dependencies = { "zlib--madler", "libjpeg-turbo", "libpng--pnggroup" },
     pre_build = function(ctx) helpers.restrict_pkgconfig(ctx) end,
     cmake = {
         generator = "Ninja",

@@ -1,37 +1,48 @@
 schema: 1
 port: ms-gsl--microsoft
-
+version: "5.0.1"
+version_range: "5.0.0..10.99.99"
+license: "MIT"
+homepage: "https://github.com/microsoft/GSL"
+description: "Microsoft C++ Core Guidelines Support Library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/microsoft/GSL/tar.gz/refs/tags/v{version}"
-# Microsoft Guidelines Support Library; extensionless headers under include/gsl.
+source:
+  url: "https://codeload.github.com/microsoft/GSL/tar.gz/refs/tags/v5.0.1"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   gsl_install:
-    type: bool
+    type: "bool"
     default: true
-    define: GSL_INSTALL
+    define: "GSL_INSTALL"
     description: "CMake define -DGSL_INSTALL"
   gsl_test:
-    type: bool
+    type: "bool"
     default: false
-    define: GSL_TEST
+    define: "GSL_TEST"
     description: "CMake define -DGSL_TEST"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

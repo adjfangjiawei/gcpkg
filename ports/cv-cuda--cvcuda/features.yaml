@@ -1,42 +1,55 @@
 schema: 1
 port: cv-cuda--cvcuda
-
+version: "0.19.0"
+version_range: "0.0.0..5.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/CVCUDA/CV-CUDA"
+description: "CV-CUDA GPU-accelerated computer vision operators"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 3
+driver_binding: "hard"
 url_template: "https://codeload.github.com/CVCUDA/CV-CUDA/tar.gz/refs/tags/v{version}"
-# CV-CUDA needs the local CUDA toolkit ('nvidia' SDK port).
+source:
+  strip: 1
+  url: "https://codeload.github.com/CVCUDA/CV-CUDA/tar.gz/refs/tags/v0.19.0"
+  sha256: "8659124529341bdffeb11d88c2ed189a68d5817dd3f77a35248824dd29bd2fed"
+dependencies: ["nvidia", "suites/cmake"]
+
 options:
   build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTS
+    define: "BUILD_TESTS"
     description: "CMake define -DBUILD_TESTS"
   build_python:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_PYTHON
+    define: "BUILD_PYTHON"
     description: "Build CV-CUDA Python bindings"
   build_python_wheel:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_PYTHON_WHEEL
+    define: "BUILD_PYTHON_WHEEL"
     description: "Package CV-CUDA Python bindings into a wheel"
   enable_compat_old_glibc:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_COMPAT_OLD_GLIBC
+    define: "ENABLE_COMPAT_OLD_GLIBC"
     description: "Link legacy glibc 2.17 compat stubs (requires git-lfs)"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

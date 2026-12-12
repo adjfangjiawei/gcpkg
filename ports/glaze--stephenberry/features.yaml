@@ -1,17 +1,21 @@
 schema: 1
 port: glaze--stephenberry
 version: "9.1.0"
+version_range: "9.0.0..14.99.99"
 license: "MIT"
 homepage: "https://github.com/stephenberry/glaze"
 description: "Header-only C++23 JSON and binary serialization library"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/stephenberry/glaze/tar.gz/refs/tags/v{version}"
 source:
   sha256: "55f8a675397c505f9bee6c160e1c26b0085868f185d04d7a7727531fdbff4bd4"
   strip: 1
   url: "https://codeload.github.com/stephenberry/glaze/tar.gz/refs/tags/v9.1.0"
 dependencies: []
+channels:
+  vcpkg: "glaze"
 
 options:
   exceptions:
@@ -27,3 +31,9 @@ features:
   header-only:
     default: true
     description: "Install headers and compile a probe translation unit"
+    conflicts: ["vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (glaze) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["header-only"]

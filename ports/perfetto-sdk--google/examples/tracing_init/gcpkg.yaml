@@ -1,1 +1,5 @@
-project: perfetto-sdk-init
+name: perfetto-sdk-tracing_init
+version: 0.1.0
+dependencies:
+  - perfetto-sdk--google
+project: "perfetto-sdk-init"

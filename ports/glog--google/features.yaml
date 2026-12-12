@@ -1,43 +1,95 @@
 schema: 1
 port: glog--google
-
+version: "0.7.1"
+version_range: "0.0.0..5.99.99"
+license: "BSD-3-Clause"
+homepage: "https://github.com/google/glog"
+description: "Google logging library built on gflags"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/google/glog/tar.gz/refs/tags/v{version}"
-# Google logging library on the external gflags port.
-# Feature switches for this port.
+source:
+  url: "https://codeload.github.com/google/glog/tar.gz/refs/tags/v0.7.1"
+  sha256: "00e4a87e87b7e7612f519a41e491f16623b12423620006f59f5688bfd8d13b08"
+  strip: 1
+dependencies: ["gflags"]
+channels:
+  apt: "libgoogle-glog-dev"
+  dnf: "glog-devel"
+  brew: "glog"
+  pacman: "google-glog"
+  vcpkg: "glog"
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   with_gflags:
-    type: bool
+    type: "bool"
     default: true
-    define: WITH_GFLAGS
+    define: "WITH_GFLAGS"
     description: "CMake define -DWITH_GFLAGS"
   with_gtest:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_GTEST
+    define: "WITH_GTEST"
     description: "CMake define -DWITH_GTEST"
   with_unwind:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_UNWIND
+    define: "WITH_UNWIND"
     description: "CMake define -DWITH_UNWIND"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libgoogle-glog-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (glog-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (glog) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (google-glog) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (glog) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]

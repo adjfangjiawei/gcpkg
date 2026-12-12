@@ -1,15 +1,26 @@
 schema: 1
 port: eclib--johncremona
+version: "20261210"
+version_range: "20261210..9999.99.99"
+license: "GPL-2.0-or-later"
+homepage: "https://github.com/JohnCremona/eclib"
+description: "John Cremona's eclib (libec) C++ library for elliptic curves over Q and modular symbols"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+source:
+  url: "https://codeload.github.com/JohnCremona/eclib/tar.gz/refs/tags/v20261210"
+  strip: 1
+dependencies: ["ntl--libntl", "flint--flintlib", "gmp--gmplib", "suites/autotools"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

@@ -33,17 +33,6 @@ local function run_program(ctx, exe, label, limit)
 end
 
 return recipe.cmake {
-    name = "indicators--p-ranav",
-    version = "v2.3",
-    license = "MIT",
-    homepage = "https://github.com/p-ranav/indicators",
-    description = "Header-only C++ progress bars and indicators",
-    source = {
-        url = "https://codeload.github.com/p-ranav/indicators/tar.gz/refs/tags/v2.3",
-        sha256 = "70da7a693ff7a6a283850ab6d62acf628eea17d386488af8918576d0760aef7b",
-        strip = 1,
-    },
-    dependencies = {},
     cmake = {
         -- Upstream defect: include/indicators/termcolor.hpp uses uint8_t at
         -- namespace scope without including <cstdint>, so it only compiles if

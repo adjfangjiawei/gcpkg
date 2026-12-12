@@ -1,67 +1,119 @@
 schema: 1
 port: openjpeg--uclouvain
-
+version: "2.5.4"
+version_range: "2.0.0..7.99.99"
+license: "BSD-2-Clause"
+homepage: "https://www.openjpeg.org"
+description: "JPEG 2000 codec library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/uclouvain/openjpeg/tar.gz/refs/tags/v{version}"
-# OpenJPEG JPEG-2000 codec; static library only.
+source:
+  strip: 1
+  url: "https://codeload.github.com/uclouvain/openjpeg/tar.gz/refs/tags/v2.5.4"
+dependencies: []
+channels:
+  apt: "libopenjp2-7-dev"
+  dnf: "openjpeg2-devel"
+  brew: "openjpeg"
+  pacman: "openjpeg2"
+  vcpkg: "openjpeg"
+
 options:
   build_codec:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_CODEC
+    define: "BUILD_CODEC"
     description: "CMake define -DBUILD_CODEC"
   build_doc:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_DOC
+    define: "BUILD_DOC"
     description: "CMake define -DBUILD_DOC"
   build_java:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_JAVA
+    define: "BUILD_JAVA"
     description: "CMake define -DBUILD_JAVA"
   build_jpip:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_JPIP
+    define: "BUILD_JPIP"
     description: "CMake define -DBUILD_JPIP"
   build_static_libs:
-    type: bool
+    type: "bool"
     default: true
-    define: BUILD_STATIC_LIBS
+    define: "BUILD_STATIC_LIBS"
     description: "CMake define -DBUILD_STATIC_LIBS"
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   build_thirdparty:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_THIRDPARTY
+    define: "BUILD_THIRDPARTY"
     description: "CMake define -DBUILD_THIRDPARTY"
   build_unit_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_UNIT_TESTS
+    define: "BUILD_UNIT_TESTS"
     description: "CMake define -DBUILD_UNIT_TESTS"
   build_viewer:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_VIEWER
+    define: "BUILD_VIEWER"
     description: "CMake define -DBUILD_VIEWER"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libopenjp2-7-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (openjpeg2-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (openjpeg) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (openjpeg2) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (openjpeg) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]

@@ -1,37 +1,53 @@
 schema: 1
 port: libfuse
-
+version: "3.18.3"
+version_range: "3.0.0..8.99.99"
+license: "LGPL-2.1"
+homepage: "https://github.com/libfuse/libfuse"
+description: "FUSE 3 userspace library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 2
 url_template: "https://codeload.github.com/libfuse/libfuse/tar.gz/refs/tags/fuse-{version}"
-# libfuse 3 uses Meson. No guessed -D options: meson setup runs with the upstream defaults plus gcpkg's prefix/sysconfdir confinement.
+source:
+  url: "https://codeload.github.com/libfuse/libfuse/tar.gz/refs/tags/fuse-3.18.3"
+  strip: 1
+  sha256: "a26f46edc8db4e2cbf1b46d36d3e18ea208871671e56434d9ceb8f7887a690d2"
+dependencies: []
+channels:
+  apt: "libfuse3-dev"
+  dnf: "fuse3-devel"
+  pacman: "fuse3"
+
 options:
   default_library:
-    type: enum
+    type: "enum"
     default: "static"
     values: ["static", "shared", "both"]
     meson: "default_library"
     description: "Build static, shared, or both libraries (-Ddefault_library)"
   disable_mtab:
-    type: bool
+    type: "bool"
     default: false
     meson: "disable-mtab"
     description: "Disable /etc/mtab updates"
   examples:
-    type: bool
+    type: "bool"
     default: false
     meson: "examples"
     description: "Build libfuse example filesystems"
   tests:
-    type: bool
+    type: "bool"
     default: false
     meson: "tests"
     description: "Build libfuse test suite"
   useroot:
-    type: bool
+    type: "bool"
     default: false
     meson: "useroot"
     description: "Install fusermount3 setuid root"
   utils:
-    type: bool
+    type: "bool"
     default: true
     meson: "utils"
     description: "Build fusermount3 and mount.fuse3 utilities"
@@ -39,14 +55,39 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-Ddefault_library=static"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-Ddefault_library=shared"]
     conflicts: ["static"]
+  meson:
+    default: true
+    description: "Build from source via Meson + Ninja (default)"
+    requires: ["suites/meson"]
+    conflicts: ["system", "apt", "dnf", "pacman"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["meson", "apt", "dnf", "pacman"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libfuse3-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["meson", "system", "dnf", "pacman"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (fuse3-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["meson", "system", "apt", "pacman"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (fuse3) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["meson", "system", "apt", "dnf"]

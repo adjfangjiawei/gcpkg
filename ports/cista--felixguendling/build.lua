@@ -25,9 +25,7 @@
 local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
-local cmake = require("gcpkg.build_rules").load("cmake")
-
-local VERSION = "0.16"
+local VERSION = (GCPKG_PORT_META and tostring(GCPKG_PORT_META.version)) or "0.16"
 
 -- Upstream's test targets are compiled with `-Weverything -Werror` on Clang;
 -- on a newer Clang that turns upstream's own suppression list into hard errors.
@@ -82,17 +80,6 @@ local function patch_uniter(ctx)
 end
 
 return recipe.cmake {
-    name = "cista--felixguendling",
-    version = VERSION,
-    license = "MIT",
-    homepage = "https://github.com/felixguendling/cista",
-    description = "C++17 zero-copy serialization and reflection library",
-    source = {
-        url = "https://codeload.github.com/felixguendling/cista/tar.gz/refs/tags/v0.16",
-        sha256 = "55832c0e723568bd3abdfd70e7ba4dca777dfaada63f4da74f325f868f95694e",
-        strip = 1,
-    },
-    dependencies = {},
     pre_build = function(ctx)
         warning_filter(ctx)
         patch_uniter(ctx)
@@ -200,7 +187,7 @@ return recipe.cmake {
             fs.write(util.join(driver, "CMakeLists.txt"),
                      table.concat(lines, "\n") .. "\n")
             local dbuild = util.join(driver, "build")
-            cmake.driver {
+            ctx.build_rule("cmake").driver {
                 src = driver, build_dir = dbuild,
                 exec = ctx.exec, log = ctx.log, env = ctx.env, jobs = ctx.jobs,
             }

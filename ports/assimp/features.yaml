@@ -1,61 +1,114 @@
 schema: 1
 port: assimp
+version: "6.0.6"
+version_range: "6.0.0..11.99.99"
+license: "BSD-3-Clause"
+homepage: "https://www.assimp.org"
+description: "Open Asset Import Library for 3D model formats"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/assimp/assimp/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/assimp/assimp/tar.gz/refs/tags/v6.0.6"
+  strip: 1
+dependencies: ["zlib--madler"]
+channels:
+  apt: "libassimp-dev"
+  dnf: "assimp-devel"
+  brew: "assimp"
+  pacman: "assimp"
+  vcpkg: "assimp"
 
 options:
   assimp_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: ASSIMP_BUILD_TESTS
+    define: "ASSIMP_BUILD_TESTS"
     description: "Build Assimp unit test suite"
   assimp_build_assimp_tools:
-    type: bool
+    type: "bool"
     default: false
-    define: ASSIMP_BUILD_ASSIMP_TOOLS
+    define: "ASSIMP_BUILD_ASSIMP_TOOLS"
     description: "Build assimp CLI tool"
   assimp_build_samples:
-    type: bool
+    type: "bool"
     default: false
-    define: ASSIMP_BUILD_SAMPLES
+    define: "ASSIMP_BUILD_SAMPLES"
     description: "Build Assimp sample applications"
   assimp_build_zlib:
-    type: bool
+    type: "bool"
     default: false
-    define: ASSIMP_BUILD_ZLIB
+    define: "ASSIMP_BUILD_ZLIB"
     description: "Build bundled zlib instead of using gcpkg zlib"
   assimp_no_export:
-    type: bool
+    type: "bool"
     default: false
-    define: ASSIMP_NO_EXPORT
+    define: "ASSIMP_NO_EXPORT"
     description: "Disable all 3D exporter formats to reduce binary size"
   assimp_double_precision:
-    type: bool
+    type: "bool"
     default: false
-    define: ASSIMP_DOUBLE_PRECISION
+    define: "ASSIMP_DOUBLE_PRECISION"
     description: "Use 64-bit double precision floats throughout Assimp"
   assimp_warnings_as_errors:
-    type: bool
+    type: "bool"
     default: false
-    define: ASSIMP_WARNINGS_AS_ERRORS
+    define: "ASSIMP_WARNINGS_AS_ERRORS"
     description: "Treat compiler warnings as errors"
   assimp_build_all_importers_by_default:
-    type: bool
+    type: "bool"
     default: true
-    define: ASSIMP_BUILD_ALL_IMPORTERS_BY_DEFAULT
+    define: "ASSIMP_BUILD_ALL_IMPORTERS_BY_DEFAULT"
     description: "Enable all supported 3D asset importers by default"
 
 features:
   no-tests:
     default: false
-    description: Skip Assimp tests
+    description: "Skip Assimp tests"
     args: ["-DASSIMP_BUILD_TESTS=OFF"]
   static:
     default: true
-    description: Build static libassimp.a
+    description: "Build static libassimp.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libassimp.so
+    description: "Build shared libassimp.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libassimp-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (assimp-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (assimp) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (assimp) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (assimp) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]

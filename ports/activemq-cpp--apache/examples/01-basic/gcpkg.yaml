@@ -1,0 +1,4 @@
+name: activemq-cpp-01-basic
+version: 0.1.0
+dependencies:
+  - activemq-cpp--apache

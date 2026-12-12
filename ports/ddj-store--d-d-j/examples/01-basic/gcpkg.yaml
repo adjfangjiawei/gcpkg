@@ -1,0 +1,4 @@
+name: ddj-store-01-basic
+version: 0.1.0
+dependencies:
+  - ddj-store--d-d-j

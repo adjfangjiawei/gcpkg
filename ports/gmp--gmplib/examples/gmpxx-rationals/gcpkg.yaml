@@ -1,1 +1,5 @@
-project: gmp-cxx
+name: gmp-gmpxx-rationals
+version: 0.1.0
+dependencies:
+  - gmp--gmplib
+project: "gmp-cxx"

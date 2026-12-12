@@ -1,22 +1,34 @@
 schema: 1
 port: flex--westes
-
+version: "2.6.4"
+version_range: "2.0.0..7.99.99"
+license: "BSD-2-Clause"
+homepage: "https://github.com/westes/flex"
+description: "Fast lexical analyzer generator (lex-compatible)"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://github.com/westes/flex/releases/download/v{version}/flex-{version}.tar.gz"
+source:
+  strip: 1
+  url: "https://github.com/westes/flex/releases/download/v2.6.4/flex-2.6.4.tar.gz"
+dependencies: ["m4--gnu", "suites/autotools"]
+
 options:
   nls:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "--enable-nls"
     flag_off: "--disable-nls"
     description: "Enable Native Language Support"
   libfl:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--enable-libfl"
     flag_off: "--disable-libfl"
-    description: "Build libfl runtime library" 
+    description: "Build libfl runtime library"
+
 features:
   default:
     default: true
-    description: Build flex binary
+    description: "Build flex binary"
     args: []

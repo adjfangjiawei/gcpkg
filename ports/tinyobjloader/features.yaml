@@ -1,37 +1,45 @@
 schema: 1
 port: tinyobjloader
-
+version: "v2.0.0rc13"
+version_range: "2.0.0..7.99.99"
+license: "MIT"
+homepage: "https://github.com/tinyobjloader/tinyobjloader"
+description: "Tiny but powerful single-file OBJ loader, with optional double precision build"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/tinyobjloader/tinyobjloader/tar.gz/refs/tags/{version}"
-# Upstream CMakeLists.txt options honoured here:
-#   BUILD_SHARED_LIBS / TINYOBJLOADER_USE_DOUBLE /
-#   TINYOBJLOADER_BUILD_TEST_LOADER / TINYOBJLOADER_BUILD_OBJ_STICHER
-# TINYOBJLOADER_WITH_PYTHON and TINYOBJLOADER_PREFER_LOCAL_PYTHON_INSTALLATION
-# stay OFF: they need pybind11 and a Python development installation.
+source:
+  url: "https://codeload.github.com/tinyobjloader/tinyobjloader/tar.gz/refs/tags/v2.0.0rc13"
+  strip: 1
+  sha256: "0feb92b838f8ce4aa6eb0ccc32dff30cb64a891e0ec3bde837fca49c78d44334"
+dependencies: ["suites/cmake"]
+
 options:
   tinyobjloader_build_obj_sticher:
-    type: bool
+    type: "bool"
     default: false
-    define: TINYOBJLOADER_BUILD_OBJ_STICHER
+    define: "TINYOBJLOADER_BUILD_OBJ_STICHER"
     description: "Build OBJ Sticher Application"
   tinyobjloader_build_test_loader:
-    type: bool
+    type: "bool"
     default: false
-    define: TINYOBJLOADER_BUILD_TEST_LOADER
+    define: "TINYOBJLOADER_BUILD_TEST_LOADER"
     description: "Build Example Loader Application"
   tinyobjloader_prefer_local_python_installation:
-    type: bool
+    type: "bool"
     default: false
-    define: TINYOBJLOADER_PREFER_LOCAL_PYTHON_INSTALLATION
+    define: "TINYOBJLOADER_PREFER_LOCAL_PYTHON_INSTALLATION"
     description: "Prefer locally-installed Python interpreter than system or conda/brew installed Python. Please specify your Python interpreter   with `Python3_EXECUTABLE` cmake option if you enable this option."
   tinyobjloader_use_double:
-    type: bool
+    type: "bool"
     default: false
-    define: TINYOBJLOADER_USE_DOUBLE
+    define: "TINYOBJLOADER_USE_DOUBLE"
     description: "Build library with double precision instead of single (float)"
   tinyobjloader_with_python:
-    type: bool
+    type: "bool"
     default: false
-    define: TINYOBJLOADER_WITH_PYTHON
+    define: "TINYOBJLOADER_WITH_PYTHON"
     description: "Build Python module(for developer). Use pyproject.toml/setup.py to build Python module for end-users"
 
 features:
@@ -61,7 +69,7 @@ features:
     args: ["-DTINYOBJLOADER_BUILD_TEST_LOADER=ON"]
   no-loader:
     default: false
-    description: Opt out of the loader example run
+    description: "Opt out of the loader example run"
     conflicts: ["loader"]
     args: ["-DTINYOBJLOADER_BUILD_TEST_LOADER=OFF"]
   obj-sticher:
@@ -70,7 +78,7 @@ features:
     args: ["-DTINYOBJLOADER_BUILD_OBJ_STICHER=ON"]
   no-obj-sticher:
     default: false
-    description: Opt out of the obj_sticher tool
+    description: "Opt out of the obj_sticher tool"
     conflicts: ["obj-sticher"]
     args: ["-DTINYOBJLOADER_BUILD_OBJ_STICHER=OFF"]
   tests:
@@ -79,7 +87,7 @@ features:
     args: []
   no-tests:
     default: false
-    description: Opt out of the upstream tester run
+    description: "Opt out of the upstream tester run"
     conflicts: ["tests"]
     args: ["-DBUILD_TESTING=OFF"]
   pkgconfig:
@@ -88,7 +96,7 @@ features:
     args: []
   no-pkgconfig:
     default: false
-    description: Opt out of the pkg-config check
+    description: "Opt out of the pkg-config check"
     conflicts: ["pkgconfig"]
     args: []
   cmake-package:
@@ -97,7 +105,7 @@ features:
     args: []
   no-cmake-package:
     default: false
-    description: Opt out of the CONFIG package check
+    description: "Opt out of the CONFIG package check"
     conflicts: ["cmake-package"]
     args: []
   sanity:
@@ -106,7 +114,7 @@ features:
     args: []
   no-sanity:
     default: false
-    description: Opt out of the installed-tree consumer check
+    description: "Opt out of the installed-tree consumer check"
     conflicts: ["sanity"]
     args: []
   docs:
@@ -115,7 +123,7 @@ features:
     args: []
   no-docs:
     default: false
-    description: Opt out of the documentation install
+    description: "Opt out of the documentation install"
     conflicts: ["docs"]
     args: []
   license:
@@ -124,6 +132,6 @@ features:
     args: []
   no-license:
     default: false
-    description: Opt out of the license install
+    description: "Opt out of the license install"
     conflicts: ["license"]
     args: []

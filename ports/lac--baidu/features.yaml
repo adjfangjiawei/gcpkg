@@ -1,15 +1,26 @@
 schema: 1
 port: lac--baidu
+version: "2.1.0"
+version_range: "2.0.0..7.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/baidu/lac"
+description: "Baidu LAC (Lexical Analysis of Chinese) C++ segmentation & NER library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+source:
+  url: "https://codeload.github.com/baidu/lac/tar.gz/refs/tags/v2.1.0"
+  strip: 1
+dependencies: ["suites/cmake"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

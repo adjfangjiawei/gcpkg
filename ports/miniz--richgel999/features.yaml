@@ -1,28 +1,38 @@
 schema: 1
 port: miniz--richgel999
-
+version: "3.1.2"
+version_range: "3.0.0..8.99.99"
+license: "MIT"
+homepage: "https://github.com/richgel999/miniz"
+description: "Single-file zlib/zip replacement"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/richgel999/miniz/tar.gz/refs/tags/{version}"
-# Single-file zlib/zip replacement.
-# Feature switches for this port.
+source:
+  url: "https://codeload.github.com/richgel999/miniz/tar.gz/refs/tags/3.1.2"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

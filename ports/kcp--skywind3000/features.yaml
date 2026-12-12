@@ -1,25 +1,38 @@
 schema: 1
 port: kcp--skywind3000
-
+version: "2.1.1"
+version_range: "2.0.0..7.99.99"
+license: "MIT"
+homepage: "https://github.com/skywind3000/kcp"
+description: "Fast and reliable ARQ protocol for low-latency UDP transport"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/skywind3000/kcp/tar.gz/refs/tags/{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/skywind3000/kcp/tar.gz/refs/tags/2.1.1"
+dependencies: ["suites/cmake"]
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "Build KCP unit tests"
+
 features:
   no-tests:
     default: false
-    description: Disable upstream test suite
+    description: "Disable upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

@@ -51,17 +51,6 @@ local function patch_gtest(ctx)
 end
 
 return recipe.cmake {
-    name = "parallel-hashmap--greg7mdp",
-    version = VERSION,
-    license = "Apache-2.0",
-    homepage = "https://github.com/greg7mdp/parallel-hashmap",
-    description = "A family of header-only hash maps and sets: flat, node, parallel and btree",
-    source = {
-        url = "https://codeload.github.com/greg7mdp/parallel-hashmap/tar.gz/refs/tags/v1.4.1",
-        sha256 = "949874f4207b8735422438b23b884fb1f4b926689bb5eebff38cc4d357d09cd2",
-        strip = 1,
-    },
-    dependencies = {},
     pre_build = function(ctx)
         patch_gtest(ctx)
     end,

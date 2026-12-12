@@ -1,32 +1,43 @@
 schema: 1
 port: iptables--netfilter
-
+version: "1.8.11"
+version_range: "1.0.0..6.99.99"
+license: "GPL-2.0"
+homepage: "https://www.netfilter.org/projects/iptables/"
+description: "iptables / nftables userspace packet filtering tools and libxtables"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://www.netfilter.org/projects/iptables/files/iptables-{version}.tar.xz"
-# ONE feature description per library. Enabled features inject
-# build arguments without editing build.lua.
+source:
+  sha256: "d87303d55ef8c92bcad4dd3f978b26d272013642b029425775f5bad1009fe7b2"
+  strip: 1
+  url: "https://www.netfilter.org/projects/iptables/files/iptables-1.8.11.tar.xz"
+dependencies: ["libmnl--netfilter", "libnftnl--netfilter", "suites/autotools"]
+
 options:
   bpf_compiler:
-    type: bool
+    type: "bool"
     default: false
     enable: "bpf-compiler"
     description: "Configure switch --enable-bpf-compiler / --disable-bpf-compiler"
   connlabel:
-    type: bool
+    type: "bool"
     default: false
     enable: "connlabel"
     description: "Configure switch --enable-connlabel / --disable-connlabel"
   devel:
-    type: bool
+    type: "bool"
     default: false
     enable: "devel"
     description: "Configure switch --enable-devel / --disable-devel"
   libipq:
-    type: bool
+    type: "bool"
     default: false
     enable: "libipq"
     description: "Configure switch --enable-libipq / --disable-libipq"
   nfsynproxy:
-    type: bool
+    type: "bool"
     default: false
     enable: "nfsynproxy"
     description: "Configure switch --enable-nfsynproxy / --disable-nfsynproxy"
@@ -34,14 +45,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared"]
     conflicts: ["static"]

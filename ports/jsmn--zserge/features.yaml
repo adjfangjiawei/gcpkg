@@ -1,19 +1,29 @@
 schema: 1
 port: jsmn--zserge
 version: "1.1.0"
+version_range: "1.0.0..6.99.99"
 license: "MIT"
 homepage: "https://github.com/zserge/jsmn"
 description: "World fastest minimalistic JSON parser in C (single header)"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/zserge/jsmn/tar.gz/refs/tags/v{version}"
 source:
   url: "https://codeload.github.com/zserge/jsmn/tar.gz/refs/tags/v1.1.0"
   strip: 1
 dependencies: []
+channels:
+  vcpkg: "jsmn"
 
 features:
   default:
     default: true
     description: "Install public headers"
     args: []
+    conflicts: ["vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (jsmn) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["default"]

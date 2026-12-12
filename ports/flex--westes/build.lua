@@ -4,17 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.autotools {
-    name = "flex--westes",
-    version = "2.6.4",
-    license = "BSD-2-Clause",
-    homepage = "https://github.com/westes/flex",
-    description = "Fast lexical analyzer generator (lex-compatible)",
-    abi_surface = "tool",
-    source = {
-        url = "https://github.com/westes/flex/releases/download/v2.6.4/flex-2.6.4.tar.gz",
-        strip = 1,
-    },
-    dependencies = { "m4--gnu" },
     pre_build = function(ctx)
         -- Avoid recursing into `tests` (where `tableopts.sh > tableopts.am`
         -- triggers missing `automake-1.15` on release tarballs) and `doc`.

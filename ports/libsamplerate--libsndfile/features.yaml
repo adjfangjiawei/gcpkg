@@ -1,33 +1,44 @@
 schema: 1
 port: libsamplerate--libsndfile
-
+version: "0.2.2"
+version_range: "0.0.0..5.99.99"
+license: "BSD-2-Clause"
+homepage: "https://github.com/libsndfile/libsamplerate"
+description: "Audio sample-rate converter"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/libsndfile/libsamplerate/tar.gz/refs/tags/{version}"
-# Secret Rabbit Code audio resampler.
-# Feature switches for this port.
+source:
+  url: "https://codeload.github.com/libsndfile/libsamplerate/tar.gz/refs/tags/0.2.2"
+  sha256: "16e881487f184250deb4fcb60432d7556ab12cb58caea71ef23960aec6c0405a"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   libsamplerate_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: LIBSAMPLERATE_EXAMPLES
+    define: "LIBSAMPLERATE_EXAMPLES"
     description: "CMake define -DLIBSAMPLERATE_EXAMPLES"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

@@ -1,1 +1,5 @@
-project: asio-strand-pool
+name: asio-03-thread-pool-strand
+version: 0.1.0
+dependencies:
+  - asio--chriskohlhoff
+project: "asio-strand-pool"

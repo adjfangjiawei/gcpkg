@@ -1,55 +1,107 @@
 schema: 1
 port: openblas--openmathlib
+version: "0.3.34"
+version_range: "0.0.0..5.99.99"
+license: "BSD-3-Clause"
+homepage: "https://www.openblas.net"
+description: "Optimized BLAS and LAPACK linear algebra library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/OpenMathLib/OpenBLAS/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/OpenMathLib/OpenBLAS/tar.gz/refs/tags/v0.3.34"
+  strip: 1
+dependencies: []
+channels:
+  apt: "libopenblas-dev"
+  dnf: "openblas-devel"
+  brew: "openblas"
+  pacman: "openblas"
+  vcpkg: "openblas"
 
 options:
   no_fortran:
-    type: bool
+    type: "bool"
     default: true
-    var: NO_FORTRAN
+    var: "NO_FORTRAN"
     on_value: "1"
     off_value: "0"
     description: "Disable Fortran compiler requirement (NO_FORTRAN=1)"
   no_lapack:
-    type: bool
+    type: "bool"
     default: true
-    var: NO_LAPACK
+    var: "NO_LAPACK"
     on_value: "1"
     off_value: "0"
     description: "Skip Fortran LAPACK routines (pure C/ASM BLAS)"
   use_thread:
-    type: bool
+    type: "bool"
     default: true
-    var: USE_THREAD
+    var: "USE_THREAD"
     on_value: "1"
     off_value: "0"
     description: "Enable multithreaded BLAS execution"
   use_openmp:
-    type: bool
+    type: "bool"
     default: false
-    var: USE_OPENMP
+    var: "USE_OPENMP"
     on_value: "1"
     off_value: "0"
     description: "Use OpenMP instead of pthreads"
   dynamic_arch:
-    type: bool
+    type: "bool"
     default: true
-    var: DYNAMIC_ARCH
+    var: "DYNAMIC_ARCH"
     on_value: "1"
     off_value: "0"
     description: "Compile kernels for multiple CPU architectures with runtime dispatch"
   num_threads:
-    type: int
+    type: "int"
     default: 64
-    var: NUM_THREADS
+    var: "NUM_THREADS"
     description: "Maximum number of worker threads supported"
 
 features:
   static:
     default: true
-    description: Build static libopenblas.a
+    description: "Build static libopenblas.a"
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libopenblas.so
+    description: "Build shared libopenblas.so"
     conflicts: ["static"]
+  source:
+    default: true
+    description: "Install from source into gcpkg store (default)"
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["source", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libopenblas-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["source", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (openblas-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["source", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (openblas) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["source", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (openblas) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["source", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (openblas) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["source", "system", "apt", "dnf", "brew", "pacman"]

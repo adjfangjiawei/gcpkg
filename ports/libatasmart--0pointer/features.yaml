@@ -1,17 +1,28 @@
 schema: 1
 port: libatasmart--0pointer
-
+version: "0.19"
+version_range: "0.0.0..5.99.99"
+license: "LGPL-2.1"
+homepage: "https://0pointer.de/blog/projects.html"
+description: "ATA SMART disk health library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://0pointer.de/public/libatasmart-{version}.tar.xz"
-# ATA SMART disk health library; ships ./configure.
-# Feature switches for this port.
+source:
+  sha256: "61f0ea345f63d28ab2ff0dc352c22271661b66bf09642db3a4049ac9dbdb0f8d"
+  strip: 1
+  url: "https://0pointer.de/public/libatasmart-0.19.tar.xz"
+dependencies: ["suites/autotools"]
+
 options:
   nls:
-    type: bool
+    type: "bool"
     default: false
     enable: "nls"
     description: "Enable Native Language Support (--enable-nls)"
   silent_rules:
-    type: bool
+    type: "bool"
     default: true
     enable: "silent-rules"
     description: "Use less verbose build output"
@@ -19,14 +30,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

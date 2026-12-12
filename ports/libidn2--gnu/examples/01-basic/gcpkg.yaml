@@ -1,0 +1,4 @@
+name: libidn2-01-basic
+version: 0.1.0
+dependencies:
+  - libidn2--gnu

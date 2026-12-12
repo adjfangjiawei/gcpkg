@@ -1,15 +1,25 @@
 schema: 1
 port: ecl--embeddable-common-lisp
+version: "24.5.10-8e454fb"
+version_range: "24.0.0..29.99.99"
+license: "LGPL-2.1-or-later"
+homepage: "https://ecl.common-lisp.dev"
+description: "Embeddable Common Lisp (ECL / libecl) embeddable Common Lisp implementation"
+abi_surface: c
+compat_ring: 0
+source:
+  strip: 1
+  url: "https://gitlab.com/embeddable-common-lisp/ecl/-/archive/8e454fbc28b9/ecl-8e454fbc28b9.tar.gz"
+dependencies: ["gmp--gmplib", "bdwgc--ivmai/gc", "suites/autotools"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

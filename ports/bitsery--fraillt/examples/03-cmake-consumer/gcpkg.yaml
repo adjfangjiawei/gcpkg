@@ -1,3 +1,5 @@
-project: bitsery-cmake
+name: bitsery-03-cmake-consumer
+version: 0.1.0
 dependencies:
-  - bitsery
+  - bitsery--fraillt
+project: "bitsery-cmake"

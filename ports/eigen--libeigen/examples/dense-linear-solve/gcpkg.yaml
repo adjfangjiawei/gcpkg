@@ -1,1 +1,5 @@
-project: eigen-dense
+name: eigen-dense-linear-solve
+version: 0.1.0
+dependencies:
+  - eigen--libeigen
+project: "eigen-dense"

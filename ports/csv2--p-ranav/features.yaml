@@ -1,29 +1,35 @@
 schema: 1
 port: csv2--p-ranav
-
+version: "0.2"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://github.com/p-ranav/csv2"
+description: "Fast CSV parser and writer for modern C++"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/p-ranav/csv2/tar.gz/refs/tags/v{version}"
-# Fast CSV parser/writer for modern C++.  Upstream CMakeLists.txt declares
-#   option(CSV2_BUILD_TESTS) option(CSV2_SAMPLES) option(CSV2_DEMO)
-# All three are exposed as features that default ON with an explicit opt-out
-# twin.  Note: CSV2_SAMPLES / CSV2_DEMO are DEAD options in this tag (no
-# samples/ or demo/ directory exists and the CMakeLists never uses them); the
-# port forwards them, records the cache value and says so instead of claiming to
-# build something that upstream does not ship.
+source:
+  url: "https://codeload.github.com/p-ranav/csv2/tar.gz/refs/tags/v0.2"
+  sha256: "30e9ac5e83520475a274ec04494ad24d602a15bb75839610b51432e50a98048d"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 options:
   csv2_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: CSV2_BUILD_TESTS
+    define: "CSV2_BUILD_TESTS"
     description: "CMake define -DCSV2_BUILD_TESTS"
   csv2_demo:
-    type: bool
+    type: "bool"
     default: false
-    define: CSV2_DEMO
+    define: "CSV2_DEMO"
     description: "CMake define -DCSV2_DEMO"
   csv2_samples:
-    type: bool
+    type: "bool"
     default: false
-    define: CSV2_SAMPLES
+    define: "CSV2_SAMPLES"
     description: "CMake define -DCSV2_SAMPLES"
 
 features:
@@ -33,7 +39,7 @@ features:
     args: []
   no-headers:
     default: false
-    description: Opt out of the public header install
+    description: "Opt out of the public header install"
     conflicts: ["headers"]
     args: []
   tests:
@@ -69,7 +75,7 @@ features:
     args: []
   no-pkgconfig:
     default: false
-    description: Opt out of the pkg-config metadata
+    description: "Opt out of the pkg-config metadata"
     conflicts: ["pkgconfig"]
     args: []
   cmake-package:
@@ -78,7 +84,7 @@ features:
     args: []
   no-cmake-package:
     default: false
-    description: Opt out of the CONFIG package
+    description: "Opt out of the CONFIG package"
     conflicts: ["cmake-package"]
     args: []
   sanity:
@@ -87,7 +93,7 @@ features:
     args: []
   no-sanity:
     default: false
-    description: Opt out of the installed-tree consumer check
+    description: "Opt out of the installed-tree consumer check"
     conflicts: ["sanity"]
     args: []
   docs:
@@ -96,7 +102,7 @@ features:
     args: []
   no-docs:
     default: false
-    description: Opt out of the documentation install
+    description: "Opt out of the documentation install"
     conflicts: ["docs"]
     args: []
   license:
@@ -105,6 +111,6 @@ features:
     args: []
   no-license:
     default: false
-    description: Opt out of the license install
+    description: "Opt out of the license install"
     conflicts: ["license"]
     args: []

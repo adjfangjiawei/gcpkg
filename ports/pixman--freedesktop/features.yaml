@@ -1,42 +1,53 @@
 schema: 1
 port: pixman--freedesktop
-
+version: "0.44.2"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://cairographics.org"
+description: "Low-level pixel manipulation library (Cairo/X.org)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://cairographics.org/releases/pixman-{version}.tar.gz"
-# ONE feature description per library. Enabled features inject
-# build arguments without editing build.lua.
+source:
+  strip: 1
+  url: "https://cairographics.org/releases/pixman-0.44.2.tar.gz"
+  sha256: "6349061ce1a338ab6952b92194d1b0377472244208d47ff25bef86fc71973466"
+dependencies: ["suites/meson"]
+
 options:
   default_library:
-    type: enum
+    type: "enum"
     default: "static"
     values: ["static", "shared", "both"]
     meson: "default_library"
     description: "Build static, shared, or both libraries (-Ddefault_library)"
   demos:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "demos"
     description: "Meson option -Ddemos"
   gtk:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "gtk"
     description: "Meson option -Dgtk"
   libpng:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "libpng"
     description: "Meson option -Dlibpng"
   openmp:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "openmp"
     description: "Meson option -Dopenmp"
   tests:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "tests"
@@ -45,15 +56,15 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-Dtests=disabled"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-Ddefault_library=static"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-Ddefault_library=shared"]
     conflicts: ["static"]

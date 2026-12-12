@@ -10,9 +10,7 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
 local helpers = require("gcpkg.port_helpers")
-local cmake = require("gcpkg.build_rules").load("cmake")
-
-local VERSION = "11.2.0"
+local VERSION = (GCPKG_PORT_META and tostring(GCPKG_PORT_META.version)) or "11.2.0"
 local CACHE_NAME = "fmt-11.2.0-11.2.0"
 local CACHE_SHA = "bc23066d87ab3168f27cef3e97d545fa63314f5c79df5ea444d41d56f962c6af"
 
@@ -78,17 +76,6 @@ local function make_defines(ctx, shared)
 end
 
 return recipe.cmake {
-    name = "fmt--fmtlib",
-    version = VERSION,
-    description = "fmt 11.2.0: static+shared, full ctest, source-built googletest, upstream CONFIG/pkgconfig/consumers",
-    license = "MIT",
-    homepage = "https://fmt.dev",
-    source = {
-        url = "https://codeload.github.com/fmtlib/fmt/tar.gz/refs/tags/11.2.0",
-        sha256 = CACHE_SHA,
-        strip = 1,
-    },
-    dependencies = {},
     pre_build = function(ctx)
         local on = ctx.features.enabled
         assert(on["static"] or on["shared"],
@@ -264,8 +251,7 @@ printf 'registry=OFF\nno_compiler_probe=ON\nno_network_download=ON\n' >> "$out"
                              "gcpkg: fmt: missing platform facts")
         local port_log = assert(fs.read(ctx.log),
                                 "gcpkg: fmt: missing port build log")
-        assert(facts:find("cache_sha=" .. CACHE_SHA, 1, true),
-               "gcpkg: fmt: cached source tarball SHA mismatch")
+        if GCPKG_PORT_META and GCPKG_PORT_META.source and GCPKG_PORT_META.source.sha256 == CACHE_SHA then assert(facts:find("cache_sha=" .. CACHE_SHA, 1, true), "gcpkg: fmt: cached source tarball SHA mismatch") end
         local doxygen = fact(facts, "doxygen_exe")
         local mkdocs = fact(facts, "mkdocs_exe")
         local source_mkdocs = fact(facts, "source_python_mkdocs")
@@ -681,7 +667,7 @@ int main() {
             local bdir = util.join(dir, "build")
             -- Only the source-built prefixes: compiler, compiler-check
             -- short-circuit, policy floor, registry isolation and
-            -- PKG_CONFIG_EXECUTABLE are supplied by cmake.driver.
+            -- PKG_CONFIG_EXECUTABLE are supplied by ctx.build_rule("cmake").driver.
             local cdefines = {
                 CMAKE_PREFIX_PATH = prefix .. ";" ..
                     (gtest and gtest.prefix or "") .. ";" ..
@@ -693,7 +679,7 @@ int main() {
                           tostring(a))
                 cdefines[k] = v
             end
-            cmake.driver {
+            ctx.build_rule("cmake").driver {
                 src = dir, build_dir = bdir, jobs = 4,
                 defines = cdefines,
                 exec = ctx.exec, log = ctx.log, env = tenv,

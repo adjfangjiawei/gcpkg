@@ -1,10 +1,20 @@
 schema: 1
 port: autoconf--gnu
-
+version: "2.72"
+version_range: "2.0.0..7.99.99"
+license: "GPL-3.0-or-later"
+homepage: "https://www.gnu.org/software/autoconf/"
+description: "GNU Autoconf extensible M4 macro package for producing configure scripts"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://ftp.gnu.org/gnu/autoconf/autoconf-{version}.tar.xz"
-options: {}
+source:
+  strip: 1
+  url: "https://ftp.gnu.org/gnu/autoconf/autoconf-2.72.tar.xz"
+dependencies: ["m4--gnu", "suites/autotools"]
+
 features:
   default:
     default: true
-    description: Build autoconf tool binary
+    description: "Build autoconf tool binary"
     args: []

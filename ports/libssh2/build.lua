@@ -13,20 +13,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
-local cmake = require("gcpkg.build_rules").load("cmake")
-
 return recipe.cmake {
-    name = "libssh2",
-    version = "1.11.1",
-    description = "SSH2 client library (OpenSSL backend + zlib compression + tests/examples)",
-    license = "BSD-3-Clause",
-    homepage = "https://www.libssh2.org",
-    source = {
-        url = "https://www.libssh2.org/download/libssh2-1.11.1.tar.gz",
-        sha256 = "d9ec76cbe34db98eec3539fe2c899d26b0c837cb3eb466a56b0f109cabf658f7",
-        strip = 1,
-    },
-    dependencies = {},
     pre_build = function(ctx)
         -- ONE install-task platform/service-fact measurement. No compiler
         -- probe, no docker pull/build, no network, no source patch. The file
@@ -386,7 +373,7 @@ printf 'cmake_find_use_system_package_registry=OFF\n' >> "$out"
             -- Consumer project through the framework driver: compiler,
             -- short-circuit, policy floor, registry isolation and
             -- PKG_CONFIG_EXECUTABLE are gcpkg's, not the port's.
-            cmake.driver {
+            ctx.build_rule("cmake").driver {
                 src = psrc, build_dir = pbin, jobs = ctx.jobs,
                 defines = { CMAKE_BUILD_RPATH = libdir .. ";" .. ollib .. ";" .. zliblib },
                 exec = ctx.exec, log = ctx.log, env = pcenv,
@@ -464,7 +451,7 @@ printf 'cmake_find_use_system_package_registry=OFF\n' >> "$out"
                 cdefines.ZLIB_INCLUDE_DIR = zinc
                 cdefines.ZLIB_LIBRARY = util.join(zliblib, "libz.so")
             end
-            cmake.driver {
+            ctx.build_rule("cmake").driver {
                 src = csrc, build_dir = cbin, jobs = ctx.jobs,
                 defines = cdefines,
                 exec = ctx.exec, log = ctx.log, env = pcenv,

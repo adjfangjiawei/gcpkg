@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(heatshrink_compress_decompress LANGUAGES C)
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+find_package(heatshrink CONFIG REQUIRED)
+add_executable(heatshrink_compress_decompress src/main.c)
+target_link_libraries(heatshrink_compress_decompress PRIVATE heatshrink::heatshrink)

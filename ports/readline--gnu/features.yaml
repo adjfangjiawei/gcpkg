@@ -1,22 +1,33 @@
 schema: 1
 port: readline--gnu
-
+version: "8.2.13"
+version_range: "8.0.0..13.99.99"
+license: "GPL-3.0"
+homepage: "https://www.gnu.org/software/readline/"
+description: "GNU readline line-editing library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://ftp.gnu.org/gnu/readline/readline-{version}.tar.gz"
-# GNU readline on top of ncurses.
-# Feature switches for this port.
+source:
+  url: "https://ftp.gnu.org/gnu/readline/readline-8.2.13.tar.gz"
+  strip: 1
+  sha256: "0e5be4d2937e8bd9b7cd60d46721ce79f88a33415dd68c2d738fb5924638f656"
+dependencies: ["ncurses--gnu", "suites/autotools"]
+
 options:
   curses:
-    type: bool
+    type: "bool"
     default: false
     with: "curses"
     description: "Link against ncurses/tinfo termcap library"
   install_examples:
-    type: bool
+    type: "bool"
     default: false
     enable: "install-examples"
     description: "Install example programs"
   multibyte:
-    type: bool
+    type: "bool"
     default: true
     enable: "multibyte"
     description: "Enable multibyte/UTF-8 character editing"
@@ -24,14 +35,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

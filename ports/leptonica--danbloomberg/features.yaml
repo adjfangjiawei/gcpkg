@@ -1,15 +1,25 @@
 schema: 1
 port: leptonica--danbloomberg
+version: "1.87.0"
+version_range: "1.0.0..6.99.99"
+license: "BSD-2-Clause"
+homepage: "https://github.com/DanBloomberg/leptonica"
+description: "Leptonica C image processing and image analysis library"
+abi_surface: c
+compat_ring: 0
+source:
+  strip: 1
+  url: "https://codeload.github.com/DanBloomberg/leptonica/tar.gz/refs/tags/1.87.0"
+dependencies: ["zlib--madler", "libpng--pnggroup", "libjpeg-turbo", "libtiff", "libwebp--webmproject", "suites/cmake"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

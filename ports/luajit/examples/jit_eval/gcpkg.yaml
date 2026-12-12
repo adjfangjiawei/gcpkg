@@ -1,1 +1,5 @@
-project: luajit-eval
+name: luajit-jit_eval
+version: 0.1.0
+dependencies:
+  - luajit
+project: "luajit-eval"

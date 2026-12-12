@@ -1,12 +1,23 @@
 schema: 1
 port: libxcb--xorg
-
+version: "1.17.0"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://xcb.freedesktop.org"
+description: "X C Binding (XCB) library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://www.x.org/archive/individual/lib/libxcb-{version}.tar.xz"
-# ONE feature description per library. Enabled features inject
-# build arguments without editing build.lua.
+source:
+  url: "https://www.x.org/archive/individual/lib/libxcb-1.17.0.tar.xz"
+  sha256: "599ebf9996710fea71622e6e184f3a8ad5b43d0e5fa8c4e407123c88a59a6d55"
+  strip: 1
+dependencies: ["xorgproto--xorg", "xcb-proto--xorg", "libXau--xorg", "libXdmcp--xorg", "suites/autotools"]
+
 options:
   docs:
-    type: bool
+    type: "bool"
     default: false
     enable: "docs"
     description: "Configure switch --enable-docs / --disable-docs"
@@ -14,14 +25,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

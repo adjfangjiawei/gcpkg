@@ -1,28 +1,35 @@
 schema: 1
 port: tabulate--p-ranav
-
+version: "v2.2"
+version_range: "2.0.0..7.99.99"
+license: "MIT"
+homepage: "https://github.com/p-ranav/tabulate"
+description: "Header-only C++ table formatting library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/p-ranav/tabulate/tar.gz/refs/tags/{version}"
-# Header-only C++ table formatter.  Upstream CMakeLists.txt declares
-#   option(tabulate_BUILD_TESTS), option(SAMPLES)  and the USE_CPP17 cache var.
-# All three are exposed as features that default ON, each with an explicit
-# opt-out twin; the test suite is the real upstream one (16 programs compiled
-# twice = 32 CTest entries) and the samples are really built (and the
-# deterministic ones really run).
+source:
+  sha256: "3c12853cbf103adf659c4821351a302351d139513f1c43528095da41e8a37044"
+  url: "https://codeload.github.com/p-ranav/tabulate/tar.gz/refs/tags/v2.2"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 options:
   samples:
-    type: bool
+    type: "bool"
     default: false
-    define: SAMPLES
+    define: "SAMPLES"
     description: "Build Samples"
   tabulate_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: tabulate_BUILD_TESTS
+    define: "tabulate_BUILD_TESTS"
     description: "Build Tests"
   use_cpp17:
-    type: bool
+    type: "bool"
     default: true
-    define: USE_CPP17
+    define: "USE_CPP17"
     description: "CMake define -DUSE_CPP17"
 
 features:
@@ -32,7 +39,7 @@ features:
     args: []
   no-headers:
     default: false
-    description: Opt out of the public header install
+    description: "Opt out of the public header install"
     conflicts: ["headers"]
     args: []
   tests:
@@ -64,38 +71,38 @@ features:
     args: ["-DUSE_CPP17=OFF"]
   pkgconfig:
     default: true
-    description: Install lib/pkgconfig/tabulate.pc for pkg-config consumers
+    description: "Install lib/pkgconfig/tabulate.pc for pkg-config consumers"
     args: []
   no-pkgconfig:
     default: false
-    description: Opt out of the pkg-config metadata
+    description: "Opt out of the pkg-config metadata"
     conflicts: ["pkgconfig"]
     args: []
   cmake-package:
     default: true
-    description: Install the upstream CONFIG package for find_package(tabulate CONFIG)
+    description: "Install the upstream CONFIG package for find_package(tabulate CONFIG)"
     args: []
   no-cmake-package:
     default: false
-    description: Opt out of the CONFIG package
+    description: "Opt out of the CONFIG package"
     conflicts: ["cmake-package"]
     args: []
   sanity:
     default: true
-    description: Compile, link and run a consumer against the INSTALLED headers
+    description: "Compile, link and run a consumer against the INSTALLED headers"
     args: []
   no-sanity:
     default: false
-    description: Opt out of the installed-tree consumer check
+    description: "Opt out of the installed-tree consumer check"
     conflicts: ["sanity"]
     args: []
   docs:
     default: true
-    description: Install README.md into share/doc/tabulate
+    description: "Install README.md into share/doc/tabulate"
     args: []
   no-docs:
     default: false
-    description: Opt out of the documentation install
+    description: "Opt out of the documentation install"
     conflicts: ["docs"]
     args: []
   license:
@@ -104,6 +111,6 @@ features:
     args: []
   no-license:
     default: false
-    description: Opt out of the license install
+    description: "Opt out of the license install"
     conflicts: ["license"]
     args: []

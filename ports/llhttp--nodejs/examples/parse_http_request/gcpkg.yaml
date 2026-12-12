@@ -1,1 +1,5 @@
-project: llhttp-request
+name: llhttp-parse_http_request
+version: 0.1.0
+dependencies:
+  - llhttp--nodejs
+project: "llhttp-request"

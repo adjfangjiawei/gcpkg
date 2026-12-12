@@ -1,1 +1,5 @@
-project: argparse-subcommands
+name: argparse-02-subcommands
+version: 0.1.0
+dependencies:
+  - argparse--p-ranav
+project: "argparse-subcommands"

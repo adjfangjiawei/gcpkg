@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(backward_cpp_01_stacktrace_print LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(backward-cpp CONFIG REQUIRED)
+add_executable(backward_cpp_01_stacktrace_print src/main.cpp)
+target_link_libraries(backward_cpp_01_stacktrace_print PRIVATE backward-cpp::backward-cpp)

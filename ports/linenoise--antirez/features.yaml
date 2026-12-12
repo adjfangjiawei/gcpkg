@@ -1,19 +1,29 @@
 schema: 1
 port: linenoise--antirez
 version: "master"
+version_range: "master"
 license: "BSD-2-Clause"
 homepage: "https://github.com/antirez/linenoise"
 description: "Minimal zero-config BSD-licensed readline replacement in C"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/antirez/linenoise/tar.gz/refs/tags/{version}"
 source:
   strip: 1
   url: "https://codeload.github.com/antirez/linenoise/tar.gz/refs/heads/master"
 dependencies: []
+channels:
+  vcpkg: "linenoise-ng"
 
 features:
   default:
     default: true
     description: "Install public headers"
     args: []
+    conflicts: ["vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (linenoise-ng) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["default"]

@@ -1,1 +1,5 @@
-project: expected-or-else
+name: expected-or-else-recovery
+version: 0.1.0
+dependencies:
+  - expected--tartanllama
+project: "expected-or-else"

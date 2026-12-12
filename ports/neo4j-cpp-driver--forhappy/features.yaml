@@ -1,15 +1,26 @@
 schema: 1
 port: neo4j-cpp-driver--forhappy
+version: "0.0.2024-1d5d949"
+version_range: "0.0.0..5.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/forhappy/neo4j-cpp-driver"
+description: "C++ Bolt driver for the Neo4j graph database"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+source:
+  strip: 1
+  url: "https://codeload.github.com/forhappy/neo4j-cpp-driver/tar.gz/1d5d94961557"
+dependencies: ["libneo4j-client--cleishm", "suites/cmake"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

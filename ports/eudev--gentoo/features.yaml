@@ -1,72 +1,82 @@
 schema: 1
 port: eudev--gentoo
-
+version: "3.3.2"
+version_range: "3.0.0..8.99.99"
+license: "LGPL-2.1-or-later"
+homepage: "https://github.com/gentoo/eudev"
+description: "eudev libudev static library, optional system features disabled"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 2
 url_template: "https://codeload.github.com/gentoo/eudev/tar.gz/refs/tags/v{version}"
-# eudev libudev static library, optional system features disabled
-# License files are installed under share/doc/eudev.
+source:
+  url: "https://codeload.github.com/gentoo/eudev/tar.gz/refs/tags/v3.3.2"
+  strip: 1
+dependencies: ["suites/autotools"]
+
 options:
   bashcompletiondir:
-    type: string
+    type: "string"
     default: "no"
     flag: "--with-bashcompletiondir={value}"
     description: "Configure option --with-bashcompletiondir=<value>"
   blkid:
-    type: bool
+    type: "bool"
     default: false
     enable: "blkid"
     description: "Configure switch --enable-blkid / --disable-blkid"
   dependency_tracking:
-    type: bool
+    type: "bool"
     default: false
     enable: "dependency-tracking"
     description: "Configure switch --enable-dependency-tracking / --disable-dependency-tracking"
   hwdb:
-    type: bool
+    type: "bool"
     default: false
     enable: "hwdb"
     description: "Configure switch --enable-hwdb / --disable-hwdb"
   kmod:
-    type: bool
+    type: "bool"
     default: false
     enable: "kmod"
     description: "Configure switch --enable-kmod / --disable-kmod"
   manpages:
-    type: bool
+    type: "bool"
     default: false
     enable: "manpages"
     description: "Configure switch --enable-manpages / --disable-manpages"
   mtd_probe:
-    type: bool
+    type: "bool"
     default: false
     enable: "mtd_probe"
     description: "Configure switch --enable-mtd_probe / --disable-mtd_probe"
   programs:
-    type: bool
+    type: "bool"
     default: false
     enable: "programs"
     description: "Configure switch --enable-programs / --disable-programs"
   rule_generator:
-    type: bool
+    type: "bool"
     default: false
     enable: "rule-generator"
     description: "Configure switch --enable-rule-generator / --disable-rule-generator"
   selinux:
-    type: bool
+    type: "bool"
     default: false
     enable: "selinux"
     description: "Configure switch --enable-selinux / --disable-selinux"
   systemd_hwdb:
-    type: bool
+    type: "bool"
     default: false
     enable: "systemd-hwdb"
     description: "Configure switch --enable-systemd-hwdb / --disable-systemd-hwdb"
   tpm2:
-    type: bool
+    type: "bool"
     default: false
     enable: "tpm2"
     description: "Configure switch --enable-tpm2 / --disable-tpm2"
   zshcompletiondir:
-    type: string
+    type: "string"
     default: "no"
     flag: "--with-zshcompletiondir={value}"
     description: "Configure option --with-zshcompletiondir=<value>"
@@ -74,14 +84,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

@@ -1,1 +1,5 @@
-project: dav1d-lifecycle
+name: dav1d-01-decoder-lifecycle
+version: 0.1.0
+dependencies:
+  - dav1d--videolan
+project: "dav1d-lifecycle"

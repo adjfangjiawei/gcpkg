@@ -1,1 +1,5 @@
-project: libconfuse-buf
+name: libconfuse-parse_buffer
+version: 0.1.0
+dependencies:
+  - libconfuse--martinh
+project: "libconfuse-buf"

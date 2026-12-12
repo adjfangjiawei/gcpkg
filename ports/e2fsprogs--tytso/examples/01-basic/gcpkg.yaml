@@ -1,0 +1,4 @@
+name: e2fsprogs-01-basic
+version: 0.1.0
+dependencies:
+  - e2fsprogs--tytso

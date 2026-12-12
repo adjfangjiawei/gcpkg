@@ -1,49 +1,101 @@
 schema: 1
 port: freetype
-
+version: "2.13.3"
+version_range: "2.0.0..7.99.99"
+license: "FTL/GPL-2.0"
+homepage: "https://freetype.org"
+description: "FreeType font rendering engine"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://download.savannah.gnu.org/releases/freetype/freetype-{version}.tar.xz"
-# Font renderer on zlib, bzip2, libpng and brotli (all existing ports).
-# Feature switches for this port.
+source:
+  url: "https://download.savannah.gnu.org/releases/freetype/freetype-2.13.3.tar.xz"
+  sha256: "0550350666d427c74daeb85d5ac7bb353acba5f76956395995311a9c6f063289"
+  strip: 1
+dependencies: []
+channels:
+  apt: "libfreetype-dev"
+  dnf: "freetype-devel"
+  brew: "freetype"
+  pacman: "freetype2"
+  vcpkg: "freetype"
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   ft_disable_harfbuzz:
-    type: bool
+    type: "bool"
     default: true
-    define: FT_DISABLE_HARFBUZZ
+    define: "FT_DISABLE_HARFBUZZ"
     description: "CMake define -DFT_DISABLE_HARFBUZZ"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
   zlib:
     default: false
-    description: Enable FreeType's zlib-compressed font support
-    requires: [zlib--madler]
+    description: "Enable FreeType's zlib-compressed font support"
+    requires: ["zlib--madler"]
   bzip2:
     default: false
-    description: Enable FreeType's BZip2-compressed font support
-    requires: [bzip2--sourceware]
+    description: "Enable FreeType's BZip2-compressed font support"
+    requires: ["bzip2--sourceware"]
   png:
     default: false
-    description: Enable FreeType's PNG-compressed bitmap support
-    requires: [libpng--pnggroup]
+    description: "Enable FreeType's PNG-compressed bitmap support"
+    requires: ["libpng--pnggroup"]
   brotli:
     default: false
-    description: Enable FreeType's Brotli-compressed font support
-    requires: [brotli--google]
+    description: "Enable FreeType's Brotli-compressed font support"
+    requires: ["brotli--google"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libfreetype-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (freetype-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (freetype) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (freetype2) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (freetype) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]

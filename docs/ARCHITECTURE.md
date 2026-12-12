@@ -47,12 +47,12 @@ C++ 本体刻意保持最小体积，仅负责：
 
 - `ports/<name>/build.lua` 描述构建逻辑：优先使用 `gcpkg.recipe` 声明式 recipe 或独立精简的原子 `CMakeLists.txt` / `gcpkg.build.cc`，通过 `require("gcpkg.atomic")` 复用版本号/SOVERSION 自动探测、版本范围分派（`version_dispatch`）、动态源码发现与依赖参数聚合。
 - **端口目录组织（库名优先 `<pkg>--<owner>` + 任意深度树 + 内层辅助规则端口）**：
-  - **三层正交分隔符**：词内连接使用单 `-`（`whisper-cpp`、`redpanda-data`）；库名与仓库持有者使用双 `--`（`sokol--floooh`、`redpanda--redpanda-data`、`zlib--madler`，官方同名生态如 `chromium`、`llvm`、`ffmpeg` 省略冗余后缀）；树形嵌套层级使用 `/`（`sokol--floooh/gfx`、`chromium/base/numerics`、`chromium/blink/css`、`llvm/support`）。目录路径即为规范 Port ID，按库名首字母自然浏览，同名 fork（如 `zlib--madler` / `zlib--cloudflare`）物理上相邻零冲突。
-  - **任意深度嵌套树与多层次内层辅助端口**：任意包含 `build.lua` 的目录即是一个 port（中间节点也可同时作为子树伞包并拥有子节点）。各层级的共享 Lua 构建辅助规则本身作为**一等版本化辅助端口**就近放置于对应子树内层（如生态级 `ports/chromium/build-rules/`、`ports/llvm/build-rules/`，以及子系统级 `ports/chromium/blink/idl-rules/`），安装后导出 `<prefix>/share/gcpkg-rules/<rule>.lua`；子包通过标准 `dependencies` + `ctx.load_rule("<rules-port>", "<rule>")` 加载，自动参与依赖图、锁定与缓存哈希。
+  - **三层正交分隔符**：词内连接使用单 `-`（`whisper-cpp`、`redpanda-data`）；库名与仓库持有者使用双 `--`（`sokol--floooh`、`redpanda--redpanda-data`、`zlib--madler`，官方同名生态如 `chromium`、`llvm-project`、`ffmpeg` 省略冗余后缀）；树形嵌套层级使用 `/`（`sokol--floooh/gfx`、`chromium/base/numerics`、`chromium/blink/css`、`llvm-project/clang/sema`）。目录路径即为规范 Port ID，按库名首字母自然浏览，同名 fork（如 `zlib--madler` / `zlib--cloudflare`）物理上相邻零冲突。
+  - **任意深度嵌套树与多层次内层辅助端口**：任意包含 `build.lua` 的目录即是一个 port（中间节点也可同时作为子树伞包并拥有子节点）。各层级的共享 Lua 构建辅助规则本身作为**一等版本化辅助端口**就近放置于对应子树内层（如生态级 `ports/chromium/build-rules/`、`ports/llvm-project/build-rules/`，以及子系统级 `ports/chromium/blink/idl-rules/`），安装后导出 `<prefix>/share/gcpkg-rules/<rule>.lua`；子包通过标准 `dependencies` + `ctx.load_rule("<rules-port>", "<rule>")` 加载，自动参与依赖图、锁定与缓存哈希。
   - **显式别名表（`ports/aliases.yaml`）**：仅对显式声明的经典短名（如 `zlib: zlib--madler`、`sokol: sokol--floooh`）做确定性映射，**绝不隐式猜测叶子名**；`ports/` 内部依赖、示例、`gcpkg.lock` 与 `manifest` 一律记录规范全路径 ID，Store 扁平键将 `/` 映射为 `__`（如 `sokol--floooh__gfx-1.0.0`）。
   - **`lua/gcpkg/` 引擎本体严格保持 100% 与具体 port 无关**，不存放任何特定库或生态的定制逻辑，也不存在扁平公共脚本杂物目录。
-- `ports/<name>/features.yaml` 声明本组件自身相关的构建开关（`options`）、特性组合（`features`）、条件依赖（`requires`）、互斥约束（`conflicts`）与版本覆盖（`versions`）。
-- 伞包通过 `recipe.meta` 零重编译聚合原子子包，透传全部头文件、库目录、链接库、宏与二进制目录。
+- `ports/<name>/features.yaml` 是全部静态元数据的唯一真源（`port`、`version`、`version_range`、`license`、`homepage`、`description`、`abi_surface`、`stdlib_support`、`compat_ring`、`source`、`dependencies`、`channels`、`options`、`features`、`versions`）；`build.lua` 只描述构建过程。
+- 伞包通过 `recipe.meta {}` 零重编译聚合原子子包（`dependencies: []`，全部子模块显式列于 `features.yaml`），透传全部头文件、库目录、链接库、宏与二进制目录。
 
 ## Store 布局与作用域
 

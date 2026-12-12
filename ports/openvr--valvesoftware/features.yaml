@@ -1,58 +1,68 @@
 schema: 1
 port: openvr--valvesoftware
-
+version: "2.18.4"
+version_range: "2.0.0..7.99.99"
+license: "BSD-3-Clause"
+homepage: "https://github.com/ValveSoftware/openvr"
+description: "Valve OpenVR SDK static library and headers built from source"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/ValveSoftware/openvr/tar.gz/refs/tags/v{version}"
-# Valve OpenVR SDK static library and headers built from source
-# License files are installed under share/doc/openvr.
+source:
+  url: "https://codeload.github.com/ValveSoftware/openvr/tar.gz/refs/tags/v2.18.4"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 options:
   build_framework:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_FRAMEWORK
+    define: "BUILD_FRAMEWORK"
     description: "Builds the library as an apple Framework"
   build_osx_i386:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_OSX_I386
+    define: "BUILD_OSX_I386"
     description: "Builds the shared or framework as a 32-bit binary, even on a 64-bit platform"
   build_shared:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_SHARED
+    define: "BUILD_SHARED"
     description: "Builds the library as shared library"
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   build_universal:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_UNIVERSAL
+    define: "BUILD_UNIVERSAL"
     description: "Builds the shared or framework as a universal (fat, 32- & 64-bit) binary"
   use_custom_libcxx:
-    type: bool
+    type: "bool"
     default: false
-    define: USE_CUSTOM_LIBCXX
+    define: "USE_CUSTOM_LIBCXX"
     description: "Uses a custom libc++"
   use_libcxx:
-    type: bool
+    type: "bool"
     default: false
-    define: USE_LIBCXX
+    define: "USE_LIBCXX"
     description: "Uses libc++ instead of libstdc++"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

@@ -1,1 +1,5 @@
-project: libnfnetlink-hdr
+name: libnfnetlink-nfnl_msg_header
+version: 0.1.0
+dependencies:
+  - libnfnetlink--netfilter
+project: "libnfnetlink-hdr"

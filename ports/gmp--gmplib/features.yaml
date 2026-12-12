@@ -1,32 +1,43 @@
 schema: 1
 port: gmp--gmplib
-
+version: "6.3.0"
+version_range: "6.0.0..11.99.99"
+license: "LGPL-3.0/GPL-2.0"
+homepage: "https://gmplib.org"
+description: "GNU multiple precision arithmetic library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://gmplib.org/download/gmp/gmp-{version}.tar.xz"
-# GNU MP; L0 foundation of the numeric/crypto chain.
-# Feature switches for this port.
+source:
+  url: "https://gmplib.org/download/gmp/gmp-6.3.0.tar.xz"
+  strip: 1
+  sha256: "a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898"
+dependencies: ["suites/autotools"]
+
 options:
   assembly:
-    type: bool
+    type: "bool"
     default: true
     enable: "assembly"
     description: "Enable architecture-specific assembly routines"
   assert:
-    type: bool
+    type: "bool"
     default: false
     enable: "assert"
     description: "Enable internal consistency assertions"
   cxx:
-    type: bool
+    type: "bool"
     default: true
     enable: "cxx"
     description: "Build C++ wrapper library (libgmpxx)"
   fat:
-    type: bool
+    type: "bool"
     default: false
     enable: "fat"
     description: "Build fat binary with runtime CPU dispatch"
   fft:
-    type: bool
+    type: "bool"
     default: true
     enable: "fft"
     description: "Enable FFT multiplication for very large numbers"
@@ -34,14 +45,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

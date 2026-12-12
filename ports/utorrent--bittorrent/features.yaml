@@ -1,10 +1,14 @@
 schema: 1
 port: utorrent--bittorrent
 version: "3.6"
+version_range: "3.0.0..8.99.99"
 license: "Proprietary"
 homepage: "https://www.utorrent.com"
 description: "uTorrent BitTorrent client desktop application"
 abi_surface: tool
+compat_ring: 0
+scope: "system"
+relocation_policy: "reinstall"
 dependencies: []
 
 options:

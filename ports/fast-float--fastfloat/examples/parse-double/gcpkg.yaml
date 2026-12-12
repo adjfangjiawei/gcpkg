@@ -1,1 +1,5 @@
-project: fast-float-parse
+name: fast-float-parse-double
+version: 0.1.0
+dependencies:
+  - fast-float--fastfloat
+project: "fast-float-parse"

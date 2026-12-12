@@ -1,15 +1,27 @@
 schema: 1
 port: nasm
-
+version: "2.16.03"
+version_range: "2.0.0..7.99.99"
+license: "BSD-2-Clause"
+homepage: "https://www.nasm.us"
+description: "Netwide Assembler (nasm/ndisasm), built from source as a tool port"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://www.nasm.us/pub/nasm/releasebuilds/{version}/nasm-{version}.tar.xz"
+source:
+  strip: 1
+  url: "https://www.nasm.us/pub/nasm/releasebuilds/2.16.03/nasm-2.16.03.tar.xz"
+  sha256: "1412a1c760bbd05db026b6c0d1657affd6631cd0a63cddb6f73cc6d4aa616148"
+dependencies: ["suites/autotools"]
+
 options:
   nls:
-    type: bool
+    type: "bool"
     default: false
     enable: "nls"
     description: "Enable Native Language Support (--enable-nls)"
   silent_rules:
-    type: bool
+    type: "bool"
     default: true
     enable: "silent-rules"
     description: "Use less verbose build output"
@@ -17,14 +29,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

@@ -1,1 +1,5 @@
-project: asmjit-builder-log
+name: asmjit-03-builder-disassembly
+version: 0.1.0
+dependencies:
+  - asmjit
+project: "asmjit-builder-log"

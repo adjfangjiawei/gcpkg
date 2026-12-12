@@ -1,1 +1,5 @@
-project: glfw-headless-win
+name: glfw-headless-window
+version: 0.1.0
+dependencies:
+  - glfw
+project: "glfw-headless-win"

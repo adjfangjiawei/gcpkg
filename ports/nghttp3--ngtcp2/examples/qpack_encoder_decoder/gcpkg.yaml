@@ -1,1 +1,5 @@
-project: nghttp3-qpack
+name: nghttp3-qpack_encoder_decoder
+version: 0.1.0
+dependencies:
+  - nghttp3--ngtcp2
+project: "nghttp3-qpack"

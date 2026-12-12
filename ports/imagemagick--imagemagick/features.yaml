@@ -1,15 +1,26 @@
 schema: 1
 port: imagemagick--imagemagick
+version: "7.1.2-37"
+version_range: "7.0.0..12.99.99"
+license: "ImageMagick"
+homepage: "https://imagemagick.org"
+description: "ImageMagick digital image manipulation suite and MagickCore/MagickWand/Magick++ libraries"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+source:
+  url: "https://codeload.github.com/ImageMagick/ImageMagick/tar.gz/refs/tags/7.1.2-37"
+  strip: 1
+dependencies: ["zlib--madler", "libpng--pnggroup", "libjpeg-turbo", "libtiff", "libwebp--webmproject", "freetype", "lcms2--mm2", "suites/autotools"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

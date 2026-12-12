@@ -1,25 +1,36 @@
 schema: 1
 port: libaio--pagure
-
+version: "0.3.113"
+version_range: "0.0.0..5.99.99"
+license: "LGPL-2.1"
+homepage: "https://pagure.io/libaio"
+description: "Linux native asynchronous I/O library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://deb.debian.org/debian/pool/main/liba/libaio/libaio_{version}.orig.tar.gz"
-# ONE feature description per library. Enabled features inject
-# build arguments without editing build.lua.
+source:
+  url: "https://deb.debian.org/debian/pool/main/liba/libaio/libaio_0.3.113.orig.tar.gz"
+  sha256: "2c44d1c5fd0d43752287c9ae1eb9c023f04ef848ea8d4aafa46e9aedb678200b"
+  strip: 1
+dependencies: []
+
 options:
   cflags:
-    type: string
+    type: "string"
     default: ""
-    var: CFLAGS
-    description: Override Makefile CFLAGS
+    var: "CFLAGS"
+    description: "Override Makefile CFLAGS"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     conflicts: ["static"]

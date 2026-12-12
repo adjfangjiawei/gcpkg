@@ -1,15 +1,27 @@
 schema: 1
 port: heavydb--heavyai
+version: "10.0.0"
+version_range: "10.0.0..15.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/heavyai/heavydb"
+description: "HeavyDB (formerly OmniSciDB / MapD) GPU-accelerated SQL analytics database"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 3
+driver_binding: "hard"
+source:
+  url: "https://codeload.github.com/heavyai/heavydb/tar.gz/refs/tags/v10.0.0"
+  strip: 1
+dependencies: ["nvidia", "boost--boostorg", "llvm", "openssl", "curl", "suites/cmake"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

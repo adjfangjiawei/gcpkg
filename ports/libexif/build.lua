@@ -5,17 +5,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 
 return recipe.autotools {
-    name = "libexif",
-    version = "0.6.24",
-    license = "LGPL-2.1",
-    homepage = "https://github.com/libexif/libexif",
-    description = "EXIF tag parsing library",
-    source = {
-        url = "https://codeload.github.com/libexif/libexif/tar.gz/refs/tags/libexif-0_6_24-release",
-        sha256 = "d3fb7c47829ec4d2def39aa38f4c35a0891763448a05dbf216a329a12bf198f9",
-        strip = 1,
-    },
-    dependencies = {},
     autotools = {
         args = {},
     },

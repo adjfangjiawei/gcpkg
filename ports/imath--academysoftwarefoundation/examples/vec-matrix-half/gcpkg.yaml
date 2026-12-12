@@ -1,1 +1,5 @@
-project: imath-vec-half
+name: imath-vec-matrix-half
+version: 0.1.0
+dependencies:
+  - imath--academysoftwarefoundation
+project: "imath-vec-half"

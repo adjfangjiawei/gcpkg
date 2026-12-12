@@ -2,16 +2,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.make {
-    name = "tree-sitter",
-    version = "0.25.2",
-    license = "MIT",
-    homepage = "https://tree-sitter.github.io",
-    description = "Incremental parsing system and C runtime library for programming tools",
-    source = {
-        url = "https://codeload.github.com/tree-sitter/tree-sitter/tar.gz/refs/tags/v0.25.2",
-        strip = 1,
-    },
-    dependencies = {},
     make = {
         vars = function(ctx)
             return {

@@ -1,64 +1,111 @@
 schema: 1
 port: raylib--raysan5
+version: "6.2"
+version_range: "6.0.0..11.99.99"
+license: "Zlib"
+homepage: "https://www.raylib.com"
+description: "Simple and easy-to-use library to enjoy videogames programming"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/raysan5/raylib/tar.gz/refs/tags/{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/raysan5/raylib/tar.gz/refs/tags/6.2"
+dependencies: []
+channels:
+  apt: "libraylib-dev"
+  brew: "raylib"
+  pacman: "raylib"
+  vcpkg: "raylib"
 
 options:
   build_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_EXAMPLES
+    define: "BUILD_EXAMPLES"
     description: "Build raylib examples"
   platform:
-    type: enum
+    type: "enum"
     default: "Desktop"
     values: ["Desktop", "Web", "Android", "Raspberry Pi", "DRM", "SDL"]
-    define: PLATFORM
+    define: "PLATFORM"
     description: "Target platform backend for raylib"
   opengl_version:
-    type: enum
+    type: "enum"
     default: "OFF"
     values: ["OFF", "4.3", "3.3", "2.1", "1.1", "ES 2.0", "ES 3.0"]
-    define: OPENGL_VERSION
+    define: "OPENGL_VERSION"
     description: "Force a specific OpenGL version (OFF = auto)"
   use_external_glfw:
-    type: enum
+    type: "enum"
     default: "OFF"
     values: ["OFF", "ON", "IF_POSSIBLE"]
-    define: USE_EXTERNAL_GLFW
+    define: "USE_EXTERNAL_GLFW"
     description: "Link raylib against system/port GLFW instead of bundled"
   support_fileformat_jpg:
-    type: bool
+    type: "bool"
     default: false
-    define: SUPPORT_FILEFORMAT_JPG
+    define: "SUPPORT_FILEFORMAT_JPG"
     description: "Enable JPEG image loading"
   use_wayland:
-    type: bool
+    type: "bool"
     default: false
-    define: USE_WAYLAND
+    define: "USE_WAYLAND"
     description: "Build raylib with Wayland display backend instead of X11"
   glfw_build_x11:
-    type: bool
+    type: "bool"
     default: true
-    define: GLFW_BUILD_X11
+    define: "GLFW_BUILD_X11"
     description: "Enable X11 support in bundled GLFW"
   glfw_build_wayland:
-    type: bool
+    type: "bool"
     default: false
-    define: GLFW_BUILD_WAYLAND
+    define: "GLFW_BUILD_WAYLAND"
     description: "Enable Wayland support in bundled GLFW"
 
 features:
   no-tests:
     default: false
-    description: Skip examples/tests
+    description: "Skip examples/tests"
     args: ["-DBUILD_EXAMPLES=OFF"]
   static:
     default: true
-    description: Build static libraylib.a
+    description: "Build static libraylib.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraylib.so
+    description: "Build shared libraylib.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libraylib-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (raylib) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (raylib) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (raylib) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman"]

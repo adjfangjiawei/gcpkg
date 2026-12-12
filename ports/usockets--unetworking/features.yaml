@@ -1,22 +1,35 @@
 schema: 1
 port: usockets--unetworking
-
+version: "0.8.8"
+version_range: "0.0.0..5.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/uNetworking/uSockets"
+description: "Miniscule cross-platform eventing, networking, and crypto library for async applications"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/uNetworking/uSockets/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/uNetworking/uSockets/tar.gz/refs/tags/v0.8.8"
+  strip: 1
+dependencies: []
+
 options:
   with_openssl:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "WITH_OPENSSL=1"
     flag_off: "WITH_OPENSSL=0"
     description: "Enable OpenSSL TLS support"
   with_libuv:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "WITH_LIBUV=1"
     flag_off: "WITH_LIBUV=0"
     description: "Use libuv event loop"
+
 features:
   static:
     default: true
-    description: Build static libusockets.a
+    description: "Build static libusockets.a"
     args: []

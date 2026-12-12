@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(stb_perlin_noise3d LANGUAGES C)
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+find_package(stb-perlin CONFIG REQUIRED)
+add_executable(stb_perlin_noise3d main.c)
+target_link_libraries(stb_perlin_noise3d PRIVATE stb-perlin::stb-perlin)

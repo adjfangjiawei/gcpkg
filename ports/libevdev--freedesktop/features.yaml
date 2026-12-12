@@ -1,30 +1,41 @@
 schema: 1
 port: libevdev--freedesktop
-
+version: "1.13.4"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://www.freedesktop.org/wiki/Software/libevdev/"
+description: "Linux evdev input event wrapper library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://www.freedesktop.org/software/libevdev/libevdev-{version}.tar.xz"
-# ONE feature description per library. Enabled features inject
-# build arguments without editing build.lua.
+source:
+  strip: 1
+  url: "https://www.freedesktop.org/software/libevdev/libevdev-1.13.4.tar.xz"
+  sha256: "f00ab8d42ad8b905296fab67e13b871f1a424839331516642100f82ad88127cd"
+dependencies: ["suites/meson"]
+
 options:
   default_library:
-    type: enum
+    type: "enum"
     default: "static"
     values: ["static", "shared", "both"]
     meson: "default_library"
     description: "Build static, shared, or both libraries (-Ddefault_library)"
   documentation:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "documentation"
     description: "Meson option -Ddocumentation"
   tests:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "tests"
     description: "Meson option -Dtests"
   tools:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "tools"
@@ -33,15 +44,15 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-Dtests=disabled"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-Ddefault_library=static"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-Ddefault_library=shared"]
     conflicts: ["static"]

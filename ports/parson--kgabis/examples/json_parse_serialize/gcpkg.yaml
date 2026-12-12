@@ -1,1 +1,5 @@
-project: parson-json
+name: parson-json_parse_serialize
+version: 0.1.0
+dependencies:
+  - parson--kgabis
+project: "parson-json"

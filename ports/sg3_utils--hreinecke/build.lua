@@ -5,17 +5,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 
 return recipe.autotools {
-    name = "sg3_utils--hreinecke",
-    version = "1.48",
-    license = "GPL-2.0/BSD-2-Clause",
-    homepage = "https://sg.danny.cz/sg/sg3_utils.html",
-    description = "SCSI generic command utilities and libsgutils2",
-    source = {
-        url = "https://codeload.github.com/hreinecke/sg3_utils/tar.gz/refs/tags/v1.48",
-        sha256 = "694feed4fd22996cc265126439a8b6113ede80cd397a7bc7b24ba309fb4d751a",
-        strip = 1,
-    },
-    dependencies = {},
     autotools = {
         args = {},
     },

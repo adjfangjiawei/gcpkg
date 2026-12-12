@@ -1,32 +1,43 @@
 schema: 1
 port: libsodium--jedisct1
-
+version: "1.0.20"
+version_range: "1.0.0..6.99.99"
+license: "ISC"
+homepage: "https://libsodium.org"
+description: "Modern, easy-to-use crypto library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://download.libsodium.org/libsodium/releases/libsodium-{version}.tar.gz"
-# Self-contained modern crypto (autotools).
-# Feature switches for this port.
+source:
+  strip: 1
+  url: "https://download.libsodium.org/libsodium/releases/libsodium-1.0.20.tar.gz"
+  sha256: "ebb65ef6ca439333c2bb41a0c1990587288da07f6c7fd07cb3a18cc18d30ce19"
+dependencies: ["suites/autotools"]
+
 options:
   asm:
-    type: bool
+    type: "bool"
     default: true
     enable: "asm"
     description: "Enable assembly implementations"
   minimal:
-    type: bool
+    type: "bool"
     default: false
     enable: "minimal"
     description: "Only compile the minimum set of modern APIs"
   opt:
-    type: bool
+    type: "bool"
     default: false
     enable: "opt"
     description: "Optimize for native build host CPU (-march=native)"
   pie:
-    type: bool
+    type: "bool"
     default: true
     enable: "pie"
     description: "Produce position-independent executables"
   ssp:
-    type: bool
+    type: "bool"
     default: true
     enable: "ssp"
     description: "Enable stack-smashing protection"
@@ -34,14 +45,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

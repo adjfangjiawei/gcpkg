@@ -1,1 +1,5 @@
-project: libtommath-powmod
+name: libtommath-bigint_powmod
+version: 0.1.0
+dependencies:
+  - libtommath--libtom
+project: "libtommath-powmod"

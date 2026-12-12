@@ -1,40 +1,53 @@
 schema: 1
 port: redis-plus-plus--sewenew
-
+version: "1.3.15"
+version_range: "1.0.0..6.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/sewenew/redis-plus-plus"
+description: "Modern C++ client for Redis built on top of hiredis"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/sewenew/redis-plus-plus/tar.gz/refs/tags/{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/sewenew/redis-plus-plus/tar.gz/refs/tags/1.3.15"
+dependencies: ["hiredis--redis", "suites/cmake"]
+
 options:
   redis_plus_plus_build_test:
-    type: bool
+    type: "bool"
     default: false
-    define: REDIS_PLUS_PLUS_BUILD_TEST
+    define: "REDIS_PLUS_PLUS_BUILD_TEST"
     description: "Build redis-plus-plus tests"
   redis_plus_plus_build_static:
-    type: bool
+    type: "bool"
     default: true
-    define: REDIS_PLUS_PLUS_BUILD_STATIC
+    define: "REDIS_PLUS_PLUS_BUILD_STATIC"
     description: "Build static libredis++"
   redis_plus_plus_build_shared:
-    type: bool
+    type: "bool"
     default: false
-    define: REDIS_PLUS_PLUS_BUILD_SHARED
+    define: "REDIS_PLUS_PLUS_BUILD_SHARED"
     description: "Build shared libredis++"
   redis_plus_plus_use_tls:
-    type: bool
+    type: "bool"
     default: false
-    define: REDIS_PLUS_PLUS_USE_TLS
+    define: "REDIS_PLUS_PLUS_USE_TLS"
     description: "Enable TLS support"
+
 features:
   no-tests:
     default: false
-    description: Disable upstream test suite
+    description: "Disable upstream test suite"
     args: ["-DREDIS_PLUS_PLUS_BUILD_TEST=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DREDIS_PLUS_PLUS_BUILD_STATIC=ON", "-DREDIS_PLUS_PLUS_BUILD_SHARED=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DREDIS_PLUS_PLUS_BUILD_SHARED=ON", "-DREDIS_PLUS_PLUS_BUILD_STATIC=OFF"]
     conflicts: ["static"]

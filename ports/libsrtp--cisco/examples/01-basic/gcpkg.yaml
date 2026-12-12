@@ -1,0 +1,4 @@
+name: libsrtp-01-basic
+version: 0.1.0
+dependencies:
+  - libsrtp--cisco

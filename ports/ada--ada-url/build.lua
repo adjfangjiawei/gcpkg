@@ -188,20 +188,9 @@ endif()
 ]==]
 
 return recipe.cmake {
-    name = "ada--ada-url",
-    version = "2.9.2",
-    license = "Apache-2.0",
-    homepage = "https://github.com/ada-url/ada",
-    description = "Fast WHATWG-compliant URL parser",
-    source = {
-        url = "https://codeload.github.com/ada-url/ada/tar.gz/refs/tags/v2.9.2",
-        sha256 = "f41575ad7eec833afd9f6a0d6101ee7dc2f947fdf19ae8f1b54a71d59f4ba5ec",
-        strip = 1,
-    },
     -- Feature dependencies are NOT hardcoded here: features.yaml `requires:`
     -- pulls googletest+simdjson (tests), fmt+cxxopts (tools), python
     -- (amalgamation) bottom-up only for enabled features.
-    dependencies = {},
     cmake = {
         defines = function(ctx)
             local d = {

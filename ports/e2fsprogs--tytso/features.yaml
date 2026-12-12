@@ -1,17 +1,28 @@
 schema: 1
 port: e2fsprogs--tytso
-
+version: "1.47.4"
+version_range: "1.0.0..6.99.99"
+license: "GPL-2.0/LGPL-2.0"
+homepage: "https://e2fsprogs.sourceforge.net"
+description: "ext2/3/4 tools, libext2fs, libcom_err"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/tytso/e2fsprogs/tar.gz/refs/tags/v{version}"
-# ext filesystem libraries, ships ./configure.
-# Feature switches for this port.
+source:
+  sha256: "9f82eaa7002673291629077b80ee005cadfcd49854907a22007fed70b0ef596e"
+  strip: 1
+  url: "https://codeload.github.com/tytso/e2fsprogs/tar.gz/refs/tags/v1.47.4"
+dependencies: ["util-linux", "suites/autotools"]
+
 options:
   nls:
-    type: bool
+    type: "bool"
     default: false
     enable: "nls"
     description: "Enable Native Language Support (--enable-nls)"
   silent_rules:
-    type: bool
+    type: "bool"
     default: true
     enable: "silent-rules"
     description: "Use less verbose build output"
@@ -19,14 +30,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

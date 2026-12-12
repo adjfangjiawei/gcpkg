@@ -3,16 +3,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 
 return recipe.make {
-    name = "usockets--unetworking",
-    version = "0.8.8",
-    license = "Apache-2.0",
-    homepage = "https://github.com/uNetworking/uSockets",
-    description = "Miniscule cross-platform eventing, networking, and crypto library for async applications",
-    source = {
-        url = "https://codeload.github.com/uNetworking/uSockets/tar.gz/refs/tags/v0.8.8",
-        strip = 1,
-    },
-    dependencies = {},
     make = {
         vars = function(ctx) return { PREFIX = ctx.prefix } end,
         targets = { "default" },

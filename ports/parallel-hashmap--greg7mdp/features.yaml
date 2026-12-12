@@ -1,24 +1,35 @@
 schema: 1
 port: parallel-hashmap--greg7mdp
-
+version: "v1.4.1"
+version_range: "1.0.0..6.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/greg7mdp/parallel-hashmap"
+description: "A family of header-only hash maps and sets: flat, node, parallel and btree"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/greg7mdp/parallel-hashmap/tar.gz/refs/tags/{version}"
-# Upstream CMakeLists.txt options honoured here: PHMAP_BUILD_TESTS,
-# PHMAP_BUILD_EXAMPLES and PHMAP_INSTALL.
+source:
+  url: "https://codeload.github.com/greg7mdp/parallel-hashmap/tar.gz/refs/tags/v1.4.1"
+  sha256: "949874f4207b8735422438b23b884fb1f4b926689bb5eebff38cc4d357d09cd2"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 options:
   phmap_build_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: PHMAP_BUILD_EXAMPLES
+    define: "PHMAP_BUILD_EXAMPLES"
     description: "Whether or not to build the examples"
   phmap_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: PHMAP_BUILD_TESTS
+    define: "PHMAP_BUILD_TESTS"
     description: "Whether or not to build the tests"
   phmap_install:
-    type: bool
+    type: "bool"
     default: false
-    define: PHMAP_INSTALL
+    define: "PHMAP_INSTALL"
     description: "Enable installation"
 
 features:
@@ -29,7 +40,7 @@ features:
     args: ["-DPHMAP_BUILD_TESTS=ON"]
   no-tests:
     default: false
-    description: Opt out of the GoogleTest suites (and of the googletest dependency)
+    description: "Opt out of the GoogleTest suites (and of the googletest dependency)"
     conflicts: ["tests"]
     args: ["-DPHMAP_BUILD_TESTS=OFF"]
   examples:
@@ -38,7 +49,7 @@ features:
     args: ["-DPHMAP_BUILD_EXAMPLES=ON"]
   no-examples:
     default: false
-    description: Opt out of the example programs
+    description: "Opt out of the example programs"
     conflicts: ["examples"]
     args: ["-DPHMAP_BUILD_EXAMPLES=OFF"]
   install:
@@ -47,7 +58,7 @@ features:
     args: ["-DPHMAP_INSTALL=ON"]
   no-install:
     default: false
-    description: Opt out of the install capability (same switch, reversed)
+    description: "Opt out of the install capability (same switch, reversed)"
     conflicts: ["install"]
     args: ["-DPHMAP_INSTALL=OFF"]
   pkgconfig:
@@ -56,7 +67,7 @@ features:
     args: []
   no-pkgconfig:
     default: false
-    description: Opt out of the pkg-config file
+    description: "Opt out of the pkg-config file"
     conflicts: ["pkgconfig"]
     args: []
   sanity:
@@ -65,7 +76,7 @@ features:
     args: []
   no-sanity:
     default: false
-    description: Opt out of the installed-tree consumer check
+    description: "Opt out of the installed-tree consumer check"
     conflicts: ["sanity"]
     args: []
   docs:
@@ -74,7 +85,7 @@ features:
     args: []
   no-docs:
     default: false
-    description: Opt out of the documentation install
+    description: "Opt out of the documentation install"
     conflicts: ["docs"]
     args: []
   license:
@@ -83,6 +94,6 @@ features:
     args: []
   no-license:
     default: false
-    description: Opt out of the license install
+    description: "Opt out of the license install"
     conflicts: ["license"]
     args: []

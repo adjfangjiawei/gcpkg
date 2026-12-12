@@ -1,15 +1,26 @@
 schema: 1
 port: drbox--liulei01
+version: "0.0.2019-b5c76e0"
+version_range: "0.0.0..5.99.99"
+license: "BSD-2-Clause"
+homepage: "https://github.com/liulei01/DRBox"
+description: "DRBox C++ deep learning rotated object detection framework"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+source:
+  strip: 1
+  url: "https://codeload.github.com/liulei01/DRBox/tar.gz/b5c76e033c55"
+dependencies: ["opencv", "boost--boostorg", "protobuf--protocolbuffers", "suites/cmake"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

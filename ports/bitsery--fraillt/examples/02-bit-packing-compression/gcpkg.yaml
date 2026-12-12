@@ -1,1 +1,5 @@
-project: bitsery-bitpack
+name: bitsery-02-bit-packing-compression
+version: 0.1.0
+dependencies:
+  - bitsery--fraillt
+project: "bitsery-bitpack"

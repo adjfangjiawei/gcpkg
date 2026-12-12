@@ -1,42 +1,95 @@
 schema: 1
 port: leveldb--google
-
+version: "1.23"
+version_range: "1.0.0..6.99.99"
+license: "BSD-3-Clause"
+homepage: "https://github.com/google/leveldb"
+description: "Fast key-value storage library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/google/leveldb/tar.gz/refs/tags/{version}"
-# LevelDB key-value store; tests and benchmarks off.
+source:
+  sha256: "9a37f8a6174f09bd622bc723b55881dc541cd50747cbd08831c2a82d620f6d76"
+  url: "https://codeload.github.com/google/leveldb/tar.gz/refs/tags/1.23"
+  strip: 1
+dependencies: []
+channels:
+  apt: "libleveldb-dev"
+  dnf: "leveldb-devel"
+  brew: "leveldb"
+  pacman: "leveldb"
+  vcpkg: "leveldb"
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   leveldb_build_benchmarks:
-    type: bool
+    type: "bool"
     default: false
-    define: LEVELDB_BUILD_BENCHMARKS
+    define: "LEVELDB_BUILD_BENCHMARKS"
     description: "CMake define -DLEVELDB_BUILD_BENCHMARKS"
   leveldb_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: LEVELDB_BUILD_TESTS
+    define: "LEVELDB_BUILD_TESTS"
     description: "CMake define -DLEVELDB_BUILD_TESTS"
   leveldb_install:
-    type: bool
+    type: "bool"
     default: true
-    define: LEVELDB_INSTALL
+    define: "LEVELDB_INSTALL"
     description: "CMake define -DLEVELDB_INSTALL"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libleveldb-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (leveldb-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (leveldb) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (leveldb) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (leveldb) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]

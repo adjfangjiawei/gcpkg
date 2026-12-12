@@ -73,17 +73,6 @@ local function run_upstream_tests(ctx, on)
 end
 
 return recipe.cmake {
-    name = "uni-algo",
-    version = VERSION,
-    license = "Public-Domain",
-    homepage = "https://github.com/uni-algo/uni-algo",
-    description = "Unicode algorithms for C++: case conversion, normalization, segmentation, properties, transliteration",
-    source = {
-        url = "https://codeload.github.com/uni-algo/uni-algo/tar.gz/refs/tags/v1.2.0",
-        sha256 = "f2a1539cd8635bc6088d05144a73ecfe7b4d74ee0361fabed6f87f9f19e74ca9",
-        strip = 1,
-    },
-    dependencies = {},
     cmake = {
         defines = { CMAKE_INSTALL_INCLUDEDIR = "include", CMAKE_INSTALL_LIBDIR = "lib" },
     },

@@ -1,152 +1,196 @@
 schema: 1
 port: nlohmann-json--nlohmann
-
+version: "3.12.0"
+version_range: "3.0.0..8.99.99"
+license: "MIT"
+homepage: "https://github.com/nlohmann/json"
+description: "JSON for Modern C++ (header-only)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/nlohmann/json/tar.gz/refs/tags/v{version}"
-# nlohmann-json 3.11.3: header-only.  "Install" is the include tree (multi- or
-# single-header layout) plus upstream's CMake package and .pc file, both of which
-# upstream writes under share/.  Verification is upstream's vendored doctest suite.
+source:
+  strip: 1
+  url: "https://codeload.github.com/nlohmann/json/tar.gz/refs/tags/v3.12.0"
+dependencies: []
+channels:
+  apt: "nlohmann-json3-dev"
+  dnf: "json-devel"
+  brew: "nlohmann-json"
+  pacman: "nlohmann-json"
+  vcpkg: "nlohmann-json"
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   json_buildtests:
-    type: bool
+    type: "bool"
     default: false
-    define: JSON_BuildTests
+    define: "JSON_BuildTests"
     description: "Build the unit tests when BUILD_TESTING is enabled."
   json_ci:
-    type: bool
+    type: "bool"
     default: false
-    define: JSON_CI
+    define: "JSON_CI"
     description: "Enable CI build targets."
   json_diagnostics:
-    type: bool
+    type: "bool"
     default: false
-    define: JSON_Diagnostics
+    define: "JSON_Diagnostics"
     description: "Use extended diagnostic messages."
   json_disableenumserialization:
-    type: bool
+    type: "bool"
     default: false
-    define: JSON_DisableEnumSerialization
+    define: "JSON_DisableEnumSerialization"
     description: "Disable default integer enum serialization."
   json_globaludls:
-    type: bool
+    type: "bool"
     default: true
-    define: JSON_GlobalUDLs
+    define: "JSON_GlobalUDLs"
     description: "Place use-defined string literals in the global namespace."
   json_implicitconversions:
-    type: bool
+    type: "bool"
     default: true
-    define: JSON_ImplicitConversions
+    define: "JSON_ImplicitConversions"
     description: "Enable implicit conversions."
   json_install:
-    type: bool
+    type: "bool"
     default: false
-    define: JSON_Install
+    define: "JSON_Install"
     description: "Install CMake targets during install step."
   json_legacydiscardedvaluecomparison:
-    type: bool
+    type: "bool"
     default: false
-    define: JSON_LegacyDiscardedValueComparison
+    define: "JSON_LegacyDiscardedValueComparison"
     description: "Enable legacy discarded value comparison."
   json_multipleheaders:
-    type: bool
+    type: "bool"
     default: true
-    define: JSON_MultipleHeaders
+    define: "JSON_MultipleHeaders"
     description: "Use non-amalgamated version of the library."
   json_systeminclude:
-    type: bool
+    type: "bool"
     default: false
-    define: JSON_SystemInclude
+    define: "JSON_SystemInclude"
     description: "Include as system headers (skip for clang-tidy)."
 
 features:
   install:
     default: true
-    description: Install the nlohmann/ include tree plus CMake and pkg-config metadata
+    description: "Install the nlohmann/ include tree plus CMake and pkg-config metadata"
     requires: []
     args: []
   no-install:
     default: false
-    description: Opt out of installing anything
+    description: "Opt out of installing anything"
     args: []
     conflicts: ["install"]
   multi-header:
     default: true
-    description: >-
-      Upstream's default layout: json.hpp + json_fwd.hpp + the five top-level
-      headers + detail/** (JSON_MultipleHeaders=ON)
+    description: "Upstream's default layout: json.hpp + json_fwd.hpp + the five top-level headers + detail/** (JSON_MultipleHeaders=ON)"
     requires: []
     args: []
     conflicts: ["single-header"]
   single-header:
     default: false
-    description: Install only the amalgamated json.hpp (JSON_MultipleHeaders=OFF)
+    description: "Install only the amalgamated json.hpp (JSON_MultipleHeaders=OFF)"
     args: []
     conflicts: ["multi-header"]
   tests:
     default: true
-    description: >-
-      Build and run upstream's doctest suite (tests/src/unit-*.cpp, one CTest case
-      per TU) with tests/thirdparty/doctest, pinned to C++17
+    description: "Build and run upstream's doctest suite (tests/src/unit-*.cpp, one CTest case per TU) with tests/thirdparty/doctest, pinned to C++17"
     requires: []
     args: []
   no-tests:
     default: false
-    description: Skip the upstream doctest suite
+    description: "Skip the upstream doctest suite"
     args: ["-DBUILD_TESTING=OFF"]
     conflicts: ["tests"]
   cmake-package:
     default: true
-    description: Assert upstream's share/cmake/nlohmann_json package files
+    description: "Assert upstream's share/cmake/nlohmann_json package files"
     requires: []
     args: []
   no-cmake-package:
     default: false
-    description: Skip the CMake package assertions
+    description: "Skip the CMake package assertions"
     args: []
     conflicts: ["cmake-package"]
   pkgconfig:
     default: true
-    description: Assert upstream's share/pkgconfig/nlohmann_json.pc
+    description: "Assert upstream's share/pkgconfig/nlohmann_json.pc"
     requires: []
     args: []
   no-pkgconfig:
     default: false
-    description: Skip the .pc assertion
+    description: "Skip the .pc assertion"
     args: []
     conflicts: ["pkgconfig"]
   sanity:
     default: true
-    description: >-
-      Compile and run a consumer TU against the installed headers: parse, typed
-      access, container (de)serialisation, ordered_json, parse_error, JSON Pointer
+    description: "Compile and run a consumer TU against the installed headers: parse, typed access, container (de)serialisation, ordered_json, parse_error, JSON Pointer"
     requires: []
     args: []
   no-sanity:
     default: false
-    description: Opt out of the consumer TU
+    description: "Opt out of the consumer TU"
     args: []
     conflicts: ["sanity"]
   docs:
     default: true
-    description: Install README.md, ChangeLog.md and AUTHORS.md under share/doc/nlohmann-json
+    description: "Install README.md, ChangeLog.md and AUTHORS.md under share/doc/nlohmann-json"
     requires: []
     args: []
   no-docs:
     default: false
-    description: Opt out of the documentation
+    description: "Opt out of the documentation"
     args: []
     conflicts: ["docs"]
   license:
     default: true
-    description: Install LICENSE.MIT
+    description: "Install LICENSE.MIT"
     requires: []
     args: []
   no-license:
     default: false
-    description: Opt out of the license file
+    description: "Opt out of the license file"
     args: []
     conflicts: ["license"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (nlohmann-json3-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (json-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (nlohmann-json) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (nlohmann-json) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (nlohmann-json) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]

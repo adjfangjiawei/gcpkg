@@ -1,1 +1,5 @@
-project: libunibreak-breaks
+name: libunibreak-line_and_word_breaks
+version: 0.1.0
+dependencies:
+  - libunibreak--adah1972
+project: "libunibreak-breaks"

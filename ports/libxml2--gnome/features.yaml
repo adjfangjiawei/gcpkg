@@ -1,58 +1,69 @@
 schema: 1
 port: libxml2--gnome
-
+version: "2.14.5"
+version_range: "2.0.0..7.99.99"
+license: "MIT"
+homepage: "https://gitlab.gnome.org/GNOME/libxml2"
+description: "GNOME XML parser and toolkit"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://download.gnome.org/sources/libxml2/{major_minor}/libxml2-{version}.tar.xz"
-# ONE feature description per library. Enabled features inject
-# build arguments without editing build.lua.
+source:
+  url: "https://download.gnome.org/sources/libxml2/2.14/libxml2-2.14.5.tar.xz"
+  strip: 1
+  sha256: "03d006f3537616833c16c53addcdc32a0eb20e55443cba4038307e3fa7d8d44b"
+dependencies: ["zlib--madler", "xz--tukaani-project", "suites/cmake"]
+
 options:
   libxml2_with_iconv:
-    type: bool
+    type: "bool"
     default: false
-    define: LIBXML2_WITH_ICONV
+    define: "LIBXML2_WITH_ICONV"
     description: "CMake define -DLIBXML2_WITH_ICONV"
   libxml2_with_icu:
-    type: bool
+    type: "bool"
     default: false
-    define: LIBXML2_WITH_ICU
+    define: "LIBXML2_WITH_ICU"
     description: "CMake define -DLIBXML2_WITH_ICU"
   libxml2_with_lzma:
-    type: bool
+    type: "bool"
     default: true
-    define: LIBXML2_WITH_LZMA
+    define: "LIBXML2_WITH_LZMA"
     description: "CMake define -DLIBXML2_WITH_LZMA"
   libxml2_with_programs:
-    type: bool
+    type: "bool"
     default: false
-    define: LIBXML2_WITH_PROGRAMS
+    define: "LIBXML2_WITH_PROGRAMS"
     description: "CMake define -DLIBXML2_WITH_PROGRAMS"
   libxml2_with_python:
-    type: bool
+    type: "bool"
     default: false
-    define: LIBXML2_WITH_PYTHON
+    define: "LIBXML2_WITH_PYTHON"
     description: "CMake define -DLIBXML2_WITH_PYTHON"
   libxml2_with_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: LIBXML2_WITH_TESTS
+    define: "LIBXML2_WITH_TESTS"
     description: "CMake define -DLIBXML2_WITH_TESTS"
   libxml2_with_zlib:
-    type: bool
+    type: "bool"
     default: true
-    define: LIBXML2_WITH_ZLIB
+    define: "LIBXML2_WITH_ZLIB"
     description: "CMake define -DLIBXML2_WITH_ZLIB"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DLIBXML2_WITH_TESTS=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

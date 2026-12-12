@@ -5,17 +5,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 
 return recipe.autotools {
-    name = "libusb",
-    version = "1.0.30",
-    license = "LGPL-2.1",
-    homepage = "https://libusb.info",
-    description = "Userspace USB device access library",
-    source = {
-        url = "https://codeload.github.com/libusb/libusb/tar.gz/refs/tags/v1.0.30",
-        sha256 = "2ae28adb0bb9558c86135c4e1c11b320b0805461e207a64a6e520a114094bf07",
-        strip = 1,
-    },
-    dependencies = {},
     autotools = {
         args = {},
     },

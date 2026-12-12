@@ -36,17 +36,6 @@ enable_testing()
 end
 
 return recipe.cmake {
-    name = "spirv-headers--khronosgroup",
-    version = "vulkan-sdk-1.4.363.0",
-    license = "MIT",
-    homepage = "https://github.com/KhronosGroup/SPIRV-Headers",
-    description = "Khronos SPIR-V header files (unified1 C/C++ headers and JSON grammars)",
-    source = {
-        url = "https://codeload.github.com/KhronosGroup/SPIRV-Headers/tar.gz/refs/tags/vulkan-sdk-1.4.363.0",
-        sha256 = "5b3a0d099f5c7649e29c0938476c462e71d66ad89a0bde42fa1ba3eb476956c9",
-        strip = 1,
-    },
-    dependencies = {},
     -- pre_build is plain Lua and runs before configure; both options are driven
     -- by feature args (appended last, so they win over these defaults).
     pre_build = function(ctx)

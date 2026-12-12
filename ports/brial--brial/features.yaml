@@ -1,15 +1,26 @@
 schema: 1
 port: brial--brial
+version: "1.2.15"
+version_range: "1.0.0..6.99.99"
+license: "GPL-2.0-or-later"
+homepage: "https://github.com/BRiAl/BRiAl"
+description: "BRiAl (Boolean Ring Algebra / PolyBoRi) C++ library for polynomials over Boolean rings"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+source:
+  url: "https://codeload.github.com/BRiAl/BRiAl/tar.gz/refs/tags/1.2.15"
+  strip: 1
+dependencies: ["boost--boostorg", "suites/autotools"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

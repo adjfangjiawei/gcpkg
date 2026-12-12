@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(jsoncons_cbor_roundtrip LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(jsoncons CONFIG REQUIRED)
+add_executable(jsoncons_cbor_roundtrip src/main.cpp)
+target_link_libraries(jsoncons_cbor_roundtrip PRIVATE jsoncons::jsoncons)

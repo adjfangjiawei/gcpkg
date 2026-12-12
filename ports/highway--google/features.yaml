@@ -1,11 +1,90 @@
 schema: 1
 port: highway--google
+version: "1.4.0"
+version_range: "1.0.0..6.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/google/highway"
+description: "Performance-portable, length-agnostic C++ SIMD library (used by Chromium, JPEG XL, Gemma)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/google/highway/tar.gz/refs/tags/{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/google/highway/tar.gz/refs/tags/1.4.0"
+dependencies: []
+channels:
+  apt: "libhwy-dev"
+  dnf: "highway-devel"
+  brew: "highway"
+  pacman: "highway"
+  vcpkg: "highway"
+
 options:
-  build_testing: { type: bool, default: false, define: BUILD_TESTING, description: "Build Highway tests" }
-  hwy_enable_examples: { type: bool, default: false, define: HWY_ENABLE_EXAMPLES, description: "Build Highway examples" }
-  hwy_enable_contrib: { type: bool, default: true, define: HWY_ENABLE_CONTRIB, description: "Build Highway contrib algorithms" }
-  hwy_enable_install: { type: bool, default: true, define: HWY_ENABLE_INSTALL, description: "Install Highway headers and libs" }
+  build_testing:
+    type: "bool"
+    default: false
+    define: "BUILD_TESTING"
+    description: "Build Highway tests"
+  hwy_enable_examples:
+    type: "bool"
+    default: false
+    define: "HWY_ENABLE_EXAMPLES"
+    description: "Build Highway examples"
+  hwy_enable_contrib:
+    type: "bool"
+    default: true
+    define: "HWY_ENABLE_CONTRIB"
+    description: "Build Highway contrib algorithms"
+  hwy_enable_install:
+    type: "bool"
+    default: true
+    define: "HWY_ENABLE_INSTALL"
+    description: "Install Highway headers and libs"
+
 features:
-  static: { default: true, description: Build static libhwy.a, args: ["-DBUILD_SHARED_LIBS=OFF"], conflicts: ["shared"] }
-  shared: { default: false, description: Build shared libhwy.so, args: ["-DBUILD_SHARED_LIBS=ON"], conflicts: ["static"] }
+  static:
+    default: true
+    description: "Build static libhwy.a"
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: "Build shared libhwy.so"
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libhwy-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (highway-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (highway) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (highway) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (highway) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]

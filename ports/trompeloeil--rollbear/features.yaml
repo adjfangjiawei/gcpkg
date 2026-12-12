@@ -1,30 +1,43 @@
 schema: 1
 port: trompeloeil--rollbear
-
+version: "49"
+version_range: "49..9999.99.99"
+license: "BSL-1.0"
+homepage: "https://github.com/rollbear/trompeloeil"
+description: "Header-only C++14 mocking framework"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/rollbear/trompeloeil/tar.gz/refs/tags/v{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/rollbear/trompeloeil/tar.gz/refs/tags/v49"
+dependencies: ["suites/cmake"]
+
 options:
   trompeloeil_install_targets:
-    type: bool
+    type: "bool"
     default: true
-    define: TROMPELOEIL_INSTALL_TARGETS
+    define: "TROMPELOEIL_INSTALL_TARGETS"
     description: "Install trompeloeil targets"
   trompeloeil_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: TROMPELOEIL_BUILD_TESTS
+    define: "TROMPELOEIL_BUILD_TESTS"
     description: "Build trompeloeil tests"
+
 features:
   no-tests:
     default: false
-    description: Disable upstream test suite
+    description: "Disable upstream test suite"
     args: ["-DTROMPELOEIL_BUILD_TESTS=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

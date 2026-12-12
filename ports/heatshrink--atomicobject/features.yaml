@@ -1,19 +1,29 @@
 schema: 1
 port: heatshrink--atomicobject
 version: "0.4.1"
+version_range: "0.0.0..5.99.99"
 license: "ISC"
 homepage: "https://github.com/atomicobject/heatshrink"
 description: "Data compression library for embedded/real-time systems using LZSS"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/atomicobject/heatshrink/tar.gz/refs/tags/v{version}"
 source:
   strip: 1
   url: "https://codeload.github.com/atomicobject/heatshrink/tar.gz/refs/tags/v0.4.1"
 dependencies: []
+channels:
+  vcpkg: "heatshrink"
 
 features:
   default:
     default: true
     description: "Install public headers"
     args: []
+    conflicts: ["vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (heatshrink) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["default"]

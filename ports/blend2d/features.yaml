@@ -1,39 +1,52 @@
 schema: 1
 port: blend2d
-
+version: "master"
+version_range: "master"
+license: "Zlib"
+homepage: "https://blend2d.com"
+description: "2D Vector Graphics Engine Powered by a JIT Compiler (AsmJit)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/blend2d/blend2d/tar.gz/refs/heads/{version}"
+source:
+  url: "https://codeload.github.com/blend2d/blend2d/tar.gz/refs/heads/master"
+  strip: 1
+dependencies: ["asmjit", "suites/cmake"]
+
 options:
   blend2d_static:
-    type: bool
+    type: "bool"
     default: true
-    define: BLEND2D_STATIC
+    define: "BLEND2D_STATIC"
     description: "Build static Blend2D library"
   blend2d_test:
-    type: bool
+    type: "bool"
     default: false
-    define: BLEND2D_TEST
+    define: "BLEND2D_TEST"
     description: "Build Blend2D unit tests"
   blend2d_no_jit:
-    type: bool
+    type: "bool"
     default: false
-    define: BLEND2D_NO_JIT
+    define: "BLEND2D_NO_JIT"
     description: "Disable JIT pipeline compilation"
+
 features:
   external-asmjit:
     default: true
-    description: Link against store-managed asmjit via find_package(asmjit) instead of bundled sources
+    description: "Link against store-managed asmjit via find_package(asmjit) instead of bundled sources"
     args: ["-DBLEND2D_EXTERNAL_ASMJIT=ON"]
   no-tests:
     default: true
-    description: Disable upstream test suite
+    description: "Disable upstream test suite"
     args: ["-DBLEND2D_TEST=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBLEND2D_STATIC=ON", "-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBLEND2D_STATIC=OFF", "-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

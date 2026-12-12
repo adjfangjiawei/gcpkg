@@ -1,22 +1,35 @@
 schema: 1
 port: mxml--michaelrsweet
-
+version: "4.0.3"
+version_range: "4.0.0..9.99.99"
+license: "Apache-2.0"
+homepage: "https://www.msweet.org/mxml/"
+description: "Tiny XML library for reading and writing XML files in C"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://github.com/michaelrsweet/mxml/releases/download/v{version}/mxml-{version}.tar.gz"
+source:
+  url: "https://github.com/michaelrsweet/mxml/releases/download/v4.0.3/mxml-4.0.3.tar.gz"
+  strip: 1
+dependencies: ["suites/autotools"]
+
 options:
   threads:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--enable-threads"
     flag_off: "--disable-threads"
     description: "Enable multi-threading support"
+
 features:
   static:
     default: true
-    description: Build static libmxml
+    description: "Build static libmxml"
     args: ["--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libmxml
+    description: "Build shared libmxml"
     args: ["--enable-shared"]
     conflicts: ["static"]

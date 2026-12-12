@@ -48,17 +48,6 @@ os.execv(args[0], args)
 end
 
 return recipe.cmake {
-    name = "glm--g-truc",
-    version = VERSION,
-    license = "MIT",
-    homepage = "https://github.com/g-truc/glm",
-    description = "OpenGL Mathematics (GLM): header-only C++ math library for graphics software",
-    source = {
-        url = "https://codeload.github.com/g-truc/glm/tar.gz/refs/tags/1.0.1",
-        sha256 = "9f3174561fd26904b23f0db5e560971cbf9b3cbda0b280f04d5c379d03bf234c",
-        strip = 1,
-    },
-    dependencies = {},
     pre_build = function(ctx)
         -- create the launcher before configure, so the define below can point
         -- at an existing file

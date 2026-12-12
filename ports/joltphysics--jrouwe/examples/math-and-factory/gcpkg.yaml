@@ -1,1 +1,5 @@
-project: joltphysics-init
+name: joltphysics-math-and-factory
+version: 0.1.0
+dependencies:
+  - joltphysics--jrouwe
+project: "joltphysics-init"

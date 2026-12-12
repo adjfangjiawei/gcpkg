@@ -1,3 +1,5 @@
-project: cereal-cmake
+name: cereal-03-cmake-consumer
+version: 0.1.0
 dependencies:
-  - cereal
+  - cereal--uscilab
+project: "cereal-cmake"

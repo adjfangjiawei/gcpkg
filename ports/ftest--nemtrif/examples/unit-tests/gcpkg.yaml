@@ -1,1 +1,5 @@
-project: ftest-unit
+name: ftest-unit-tests
+version: 0.1.0
+dependencies:
+  - ftest--nemtrif
+project: "ftest-unit"

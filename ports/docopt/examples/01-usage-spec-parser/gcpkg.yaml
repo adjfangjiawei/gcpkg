@@ -1,1 +1,5 @@
-project: docopt-usage
+name: docopt-01-usage-spec-parser
+version: 0.1.0
+dependencies:
+  - docopt
+project: "docopt-usage"

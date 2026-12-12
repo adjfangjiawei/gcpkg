@@ -1,32 +1,43 @@
 schema: 1
 port: libusb
-
+version: "1.0.30"
+version_range: "1.0.0..6.99.99"
+license: "LGPL-2.1"
+homepage: "https://libusb.info"
+description: "Userspace USB device access library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 2
 url_template: "https://codeload.github.com/libusb/libusb/tar.gz/refs/tags/v{version}"
-# Userspace USB access: GitHub tag archives ship configure.ac, so pre_build runs autoreconf.
-# Feature switches for this port.
+source:
+  strip: 1
+  url: "https://codeload.github.com/libusb/libusb/tar.gz/refs/tags/v1.0.30"
+  sha256: "2ae28adb0bb9558c86135c4e1c11b320b0805461e207a64a6e520a114094bf07"
+dependencies: ["suites/autotools"]
+
 options:
   debug_log:
-    type: bool
+    type: "bool"
     default: false
     enable: "debug-log"
     description: "Force verbose debug logging"
   examples_build:
-    type: bool
+    type: "bool"
     default: false
     enable: "examples-build"
     description: "Build libusb example programs"
   log:
-    type: bool
+    type: "bool"
     default: true
     enable: "log"
     description: "Enable runtime logging messages"
   tests_build:
-    type: bool
+    type: "bool"
     default: false
     enable: "tests-build"
     description: "Build libusb test programs"
   udev:
-    type: bool
+    type: "bool"
     default: false
     enable: "udev"
     description: "Use libudev for Linux USB device enumeration"
@@ -34,14 +45,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

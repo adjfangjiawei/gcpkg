@@ -1,1 +1,5 @@
-project: pcre-exec
+name: pcre-regex_exec
+version: 0.1.0
+dependencies:
+  - pcre
+project: "pcre-exec"

@@ -1,1 +1,5 @@
-project: leveldb-kv
+name: leveldb-kv_put_get_delete
+version: 0.1.0
+dependencies:
+  - leveldb--google
+project: "leveldb-kv"

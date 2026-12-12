@@ -1,17 +1,27 @@
 schema: 1
 port: libcap-ng--stevegrubb
-
+version: "1.0"
+version_range: "1.0.0..6.99.99"
+license: "LGPL-2.1"
+homepage: "https://github.com/stevegrubb/libcap-ng"
+description: "Alternate Linux capabilities library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://github.com/stevegrubb/libcap-ng/archive/refs/tags/v{version}.tar.gz"
-# ONE feature description per library. Enabled features inject
-# build arguments without editing build.lua.
+source:
+  strip: 1
+  url: "https://github.com/stevegrubb/libcap-ng/archive/refs/tags/v1.0.tar.gz"
+dependencies: ["suites/autotools"]
+
 options:
   python:
-    type: bool
+    type: "bool"
     default: false
     with: "python"
     description: "Configure switch --with-python / --without-python"
   python3:
-    type: bool
+    type: "bool"
     default: false
     with: "python3"
     description: "Configure switch --with-python3 / --without-python3"
@@ -19,14 +29,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared"]
     conflicts: ["static"]

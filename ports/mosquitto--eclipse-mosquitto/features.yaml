@@ -1,83 +1,93 @@
 schema: 1
 port: mosquitto--eclipse-mosquitto
-
+version: "2.1.4"
+version_range: "2.0.0..7.99.99"
+license: "EPL-2.0"
+homepage: "https://mosquitto.org"
+description: "MQTT client/broker library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/eclipse-mosquitto/mosquitto/tar.gz/refs/tags/v{version}"
-# MQTT client library; `tls` feature enables OpenSSL.
-# Feature switches for this port.
+source:
+  strip: 1
+  url: "https://codeload.github.com/eclipse-mosquitto/mosquitto/tar.gz/refs/tags/v2.1.4"
+dependencies: ["suites/cmake"]
+
 options:
   with_static_libraries:
-    type: bool
+    type: "bool"
     default: true
-    define: WITH_STATIC_LIBRARIES
+    define: "WITH_STATIC_LIBRARIES"
     description: "Build static libmosquitto libraries"
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   documentation:
-    type: bool
+    type: "bool"
     default: false
-    define: DOCUMENTATION
+    define: "DOCUMENTATION"
     description: "CMake define -DDOCUMENTATION"
   with_apps:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_APPS
+    define: "WITH_APPS"
     description: "CMake define -DWITH_APPS"
   with_broker:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_BROKER
+    define: "WITH_BROKER"
     description: "CMake define -DWITH_BROKER"
   with_cjson:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_CJSON
+    define: "WITH_CJSON"
     description: "CMake define -DWITH_CJSON"
   with_clients:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_CLIENTS
+    define: "WITH_CLIENTS"
     description: "CMake define -DWITH_CLIENTS"
   with_plugins:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_PLUGINS
+    define: "WITH_PLUGINS"
     description: "CMake define -DWITH_PLUGINS"
   with_srv:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_SRV
+    define: "WITH_SRV"
     description: "CMake define -DWITH_SRV"
   with_tls:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_TLS
+    define: "WITH_TLS"
     description: "CMake define -DWITH_TLS"
   with_tls_psk:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_TLS_PSK
+    define: "WITH_TLS_PSK"
     description: "CMake define -DWITH_TLS_PSK"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
   tls:
     default: true
-    description: Pull in openssl for this optional capability
-    requires: [openssl]
+    description: "Pull in openssl for this optional capability"
+    requires: ["openssl"]
     args: ["-DWITH_TLS=ON"]

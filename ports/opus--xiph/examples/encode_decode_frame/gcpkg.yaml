@@ -1,1 +1,5 @@
-project: opus-roundtrip
+name: opus-encode_decode_frame
+version: 0.1.0
+dependencies:
+  - opus--xiph
+project: "opus-roundtrip"

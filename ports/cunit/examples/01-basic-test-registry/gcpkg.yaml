@@ -1,1 +1,5 @@
-project: cunit-demo
+name: cunit-01-basic-test-registry
+version: 0.1.0
+dependencies:
+  - cunit
+project: "cunit-demo"

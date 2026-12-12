@@ -1,17 +1,28 @@
 schema: 1
 port: libXau--xorg
-
+version: "1.0.12"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://gitlab.freedesktop.org/xorg/lib/libXau"
+description: "X11 authorisation library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://www.x.org/archive/individual/lib/libXau-{version}.tar.xz"
-# ONE feature description per library. Enabled features inject
-# build arguments without editing build.lua.
+source:
+  url: "https://www.x.org/archive/individual/lib/libXau-1.0.12.tar.xz"
+  strip: 1
+  sha256: "74d0e4dfa3d39ad8939e99bda37f5967aba528211076828464d2777d477fc0fb"
+dependencies: ["xorgproto--xorg", "suites/autotools"]
+
 options:
   nls:
-    type: bool
+    type: "bool"
     default: false
     enable: "nls"
     description: "Enable Native Language Support (--enable-nls)"
   silent_rules:
-    type: bool
+    type: "bool"
     default: true
     enable: "silent-rules"
     description: "Use less verbose build output"
@@ -19,14 +30,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared"]
     conflicts: ["static"]

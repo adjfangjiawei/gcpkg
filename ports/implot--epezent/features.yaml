@@ -1,19 +1,29 @@
 schema: 1
 port: implot--epezent
 version: "1.1"
+version_range: "1.0.0..6.99.99"
 license: "MIT"
 homepage: "https://github.com/epezent/implot"
 description: "Immediate mode 2D plotting library for Dear ImGui"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/epezent/implot/tar.gz/refs/tags/v{version}"
 source:
   url: "https://codeload.github.com/epezent/implot/tar.gz/refs/tags/v1.1"
   strip: 1
 dependencies: ["imgui--ocornut"]
+channels:
+  vcpkg: "implot"
 
 features:
   default:
     default: true
     description: "Install public headers"
     args: []
+    conflicts: ["vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (implot) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["default"]

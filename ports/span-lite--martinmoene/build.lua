@@ -10,17 +10,6 @@ local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
 
 return recipe.cmake {
-    name = "span-lite--martinmoene",
-    version = "v0.11.0",
-    license = "BSL-1.0",
-    homepage = "https://github.com/martinmoene/span-lite",
-    description = "C++20 std::span backport for C++11/14/17",
-    source = {
-        url = "https://codeload.github.com/martinmoene/span-lite/tar.gz/refs/tags/v0.11.0",
-        sha256 = "ef4e028e18ff21044da4b4641ca1bc8a2e2d656e2028322876c0e1b9b6904f9d",
-        strip = 1,
-    },
-    dependencies = {},
     cmake = {
         -- Every switch is declared OFF here and turned ON by features.yaml,
         -- so the feature really drives the build instead of being decoration.

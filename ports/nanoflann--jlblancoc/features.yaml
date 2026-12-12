@@ -1,19 +1,52 @@
 schema: 1
 port: nanoflann--jlblancoc
 version: "1.10.0"
+version_range: "1.0.0..6.99.99"
 license: "BSD-3-Clause"
 homepage: "https://github.com/jlblancoc/nanoflann"
 description: "Header-only C++11 library for building KD-Trees for nearest-neighbor search"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/jlblancoc/nanoflann/tar.gz/refs/tags/v{version}"
 source:
   strip: 1
   url: "https://codeload.github.com/jlblancoc/nanoflann/tar.gz/refs/tags/v1.10.0"
 dependencies: []
+channels:
+  apt: "libnanoflann-dev"
+  dnf: "nanoflann-devel"
+  pacman: "nanoflann"
+  vcpkg: "nanoflann"
 
 features:
   default:
     default: true
     description: "Install public headers"
     args: []
+    conflicts: ["system", "apt", "dnf", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["default", "apt", "dnf", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libnanoflann-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["default", "system", "dnf", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (nanoflann-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["default", "system", "apt", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (nanoflann) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["default", "system", "apt", "dnf", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (nanoflann) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["default", "system", "apt", "dnf", "pacman"]

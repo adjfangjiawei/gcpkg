@@ -1,1 +1,5 @@
-project: jsoncpp-basic
+name: jsoncpp-parse-and-write
+version: 0.1.0
+dependencies:
+  - jsoncpp--open-source-parsers
+project: "jsoncpp-basic"

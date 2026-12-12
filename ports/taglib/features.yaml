@@ -1,47 +1,55 @@
 schema: 1
 port: taglib
-
+version: "2.0.2"
+version_range: "2.0.0..7.99.99"
+license: "LGPL-2.1-or-later OR MPL-1.1"
+homepage: "https://taglib.org"
+description: "Audio metadata library; `zlib` is a conditional dependency"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/taglib/taglib/tar.gz/refs/tags/v{version}"
-# Audio metadata library; a pinned utfcpp tarball fills the empty git submodule directory.
+dependencies: ["suites/cmake"]
+
 options:
   build_bindings:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_BINDINGS
+    define: "BUILD_BINDINGS"
     description: "CMake define -DBUILD_BINDINGS"
   build_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_EXAMPLES
+    define: "BUILD_EXAMPLES"
     description: "CMake define -DBUILD_EXAMPLES"
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   with_zlib:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_ZLIB
+    define: "WITH_ZLIB"
     description: "CMake define -DWITH_ZLIB"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
   zlib:
     default: true
-    description: Enable compressed ID3 frames through the gcpkg zlib port
+    description: "Enable compressed ID3 frames through the gcpkg zlib port"
     requires: ["zlib--madler"]
     args: ["-DWITH_ZLIB=ON"]

@@ -19,17 +19,6 @@ local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
 
 return recipe.cmake {
-    name = "csv2--p-ranav",
-    version = "0.2",
-    license = "MIT",
-    homepage = "https://github.com/p-ranav/csv2",
-    description = "Fast CSV parser and writer for modern C++",
-    source = {
-        url = "https://codeload.github.com/p-ranav/csv2/tar.gz/refs/tags/v0.2",
-        sha256 = "30e9ac5e83520475a274ec04494ad24d602a15bb75839610b51432e50a98048d",
-        strip = 1,
-    },
-    dependencies = {},
     cmake = {
         defines = { CMAKE_INSTALL_INCLUDEDIR = "include", CMAKE_INSTALL_LIBDIR = "lib" },
     },

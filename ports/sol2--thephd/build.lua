@@ -35,10 +35,9 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
-local cmake = require("gcpkg.build_rules").load("cmake")
 local helpers = require("gcpkg.port_helpers")
 
-local VERSION = "3.5.0"
+local VERSION = (GCPKG_PORT_META and tostring(GCPKG_PORT_META.version)) or "3.5.0"
 local SOURCE_SHA = "86c0f6d2836b184a250fc2907091c076bf53c9603dd291eaebade36cc342e13c"
 
 local PROBE = [==[
@@ -200,7 +199,7 @@ local function run_upstream_tests(ctx)
     -- building upstream's bundled copy.  Everything the port used to pin that is
     -- merely upstream's default (SOL2_DOCS/EXAMPLES/SINGLE/CI/ENABLE_INSTALL)
     -- is left alone.
-    cmake.driver {
+    ctx.build_rule("cmake").driver {
         src = ctx.src,
         build_dir = dbuild,
         defines = {
@@ -233,17 +232,6 @@ local function run_upstream_tests(ctx)
 end
 
 return recipe.cmake {
-    name = "sol2--thephd",
-    version = VERSION,
-    license = "MIT",
-    homepage = "https://github.com/ThePhD/sol2",
-    description = "A fast, header-only C++ <-> Lua binding (sol2)",
-    source = {
-        url = "https://codeload.github.com/ThePhD/sol2/tar.gz/refs/tags/v3.5.0",
-        sha256 = SOURCE_SHA,
-        strip = 1,
-    },
-    dependencies = {},
     pre_build = function(ctx)
         warning_filter(ctx)
         patch_root(ctx)

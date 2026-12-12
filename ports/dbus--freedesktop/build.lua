@@ -3,17 +3,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.meson {
-    name = "dbus--freedesktop",
-    version = "1.16.2",
-    description = "D-Bus message bus library",
-    license = "AFL-2.1/GPL-2.0",
-    homepage = "https://dbus.freedesktop.org",
-    source = {
-        url = "https://dbus.freedesktop.org/releases/dbus/dbus-1.16.2.tar.xz",
-        sha256 = "0ba2a1a4b16afe7bceb2c07e9ce99a8c2c3508e5dec290dbb643384bd6beb7e2",
-        strip = 1,
-    },
-    dependencies = { "expat--libexpat" },
     meson = {
         options = {},
         auto_features = "disabled",

@@ -1,15 +1,26 @@
 schema: 1
 port: tesseract--tesseract-ocr
+version: "5.5.5"
+version_range: "5.0.0..10.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/tesseract-ocr/tesseract"
+description: "Tesseract Open Source OCR Engine and C++ library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+source:
+  url: "https://codeload.github.com/tesseract-ocr/tesseract/tar.gz/refs/tags/5.5.5"
+  strip: 1
+dependencies: ["leptonica--danbloomberg", "libarchive", "curl", "suites/cmake"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

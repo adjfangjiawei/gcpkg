@@ -1,73 +1,84 @@
 schema: 1
 port: x265--videolan
-
+version: "3.4"
+version_range: "3.0.0..8.99.99"
+license: "GPL-2.0-or-later"
+homepage: "https://www.videolan.org/developers/x265.html"
+description: "x265 3.4 static HEVC encoder source port for FFmpeg"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/videolan/x265/tar.gz/refs/tags/{version}"
-# x265 3.4 static HEVC encoder source port for FFmpeg
-# License files are installed under share/doc/x265.
+source:
+  strip: 1
+  sha256: "544d147bf146f8994a7bf8521ed878c93067ea1c7c6e93ab602389be3117eaaf"
+  url: "https://codeload.github.com/videolan/x265/tar.gz/refs/tags/3.4"
+dependencies: ["suites/cmake"]
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   enable_assembly:
-    type: bool
+    type: "bool"
     default: true
-    define: ENABLE_ASSEMBLY
+    define: "ENABLE_ASSEMBLY"
     description: "CMake define -DENABLE_ASSEMBLY"
   enable_cli:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_CLI
+    define: "ENABLE_CLI"
     description: "CMake define -DENABLE_CLI"
   enable_libnuma:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_LIBNUMA
+    define: "ENABLE_LIBNUMA"
     description: "CMake define -DENABLE_LIBNUMA"
   enable_libvmaf:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_LIBVMAF
+    define: "ENABLE_LIBVMAF"
     description: "CMake define -DENABLE_LIBVMAF"
   enable_pic:
-    type: bool
+    type: "bool"
     default: true
-    define: ENABLE_PIC
+    define: "ENABLE_PIC"
     description: "CMake define -DENABLE_PIC"
   enable_shared:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_SHARED
+    define: "ENABLE_SHARED"
     description: "CMake define -DENABLE_SHARED"
   enable_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_TESTS
+    define: "ENABLE_TESTS"
     description: "CMake define -DENABLE_TESTS"
   export_c_api:
-    type: bool
+    type: "bool"
     default: true
-    define: EXPORT_C_API
+    define: "EXPORT_C_API"
     description: "CMake define -DEXPORT_C_API"
   high_bit_depth:
-    type: bool
+    type: "bool"
     default: false
-    define: HIGH_BIT_DEPTH
+    define: "HIGH_BIT_DEPTH"
     description: "CMake define -DHIGH_BIT_DEPTH"
 
 features:
   no-tests:
     default: true
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

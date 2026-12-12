@@ -1,0 +1,4 @@
+name: libnetfilter_conntrack-01-basic
+version: 0.1.0
+dependencies:
+  - libnetfilter_conntrack--netfilter

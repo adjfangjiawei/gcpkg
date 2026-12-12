@@ -1,1 +1,5 @@
-project: nlopt-quad
+name: nlopt-quadratic_min
+version: 0.1.0
+dependencies:
+  - nlopt--stevengj
+project: "nlopt-quad"

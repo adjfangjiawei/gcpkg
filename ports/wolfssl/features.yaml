@@ -1,77 +1,88 @@
 schema: 1
 port: wolfssl
-
+version: "5.7.6"
+version_range: "5.0.0..10.99.99"
+license: "GPL-2.0"
+homepage: "https://www.wolfssl.com"
+description: "Embedded TLS/SSL library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/wolfSSL/wolfssl/tar.gz/refs/tags/v{version}-stable"
-# Embedded TLS library; big tarball, autoreconf from configure.ac.
-# Feature switches for this port.
+source:
+  sha256: "52b1e439e30d1ed8162a16308a8525a862183b67aa30373b11166ecbab000d63"
+  strip: 1
+  url: "https://codeload.github.com/wolfSSL/wolfssl/tar.gz/refs/tags/v5.7.6-stable"
+dependencies: ["suites/autotools"]
+
 options:
   aesni:
-    type: bool
+    type: "bool"
     default: false
     enable: "aesni"
     description: "Enable Intel AES-NI hardware acceleration"
   alpn:
-    type: bool
+    type: "bool"
     default: true
     enable: "alpn"
     description: "Enable Application-Layer Protocol Negotiation (ALPN)"
   asm:
-    type: bool
+    type: "bool"
     default: true
     enable: "asm"
     description: "Enable inline assembly optimizations"
   crypttests:
-    type: bool
+    type: "bool"
     default: false
     enable: "crypttests"
     description: "Build wolfCrypt unit test suite"
   debug:
-    type: bool
+    type: "bool"
     default: false
     enable: "debug"
     description: "Enable debug logging and symbols"
   dtls:
-    type: bool
+    type: "bool"
     default: false
     enable: "dtls"
     description: "Enable DTLS protocol support"
   examples:
-    type: bool
+    type: "bool"
     default: false
     enable: "examples"
     description: "Build wolfSSL example clients/servers"
   ipv6:
-    type: bool
+    type: "bool"
     default: false
     enable: "ipv6"
     description: "Enable IPv6 test/socket support"
   opensslall:
-    type: bool
+    type: "bool"
     default: false
     enable: "opensslall"
     description: "Enable full OpenSSL compatibility layer"
   opensslextra:
-    type: bool
+    type: "bool"
     default: false
     enable: "opensslextra"
     description: "Enable OpenSSL compatibility API layer"
   quic:
-    type: bool
+    type: "bool"
     default: false
     enable: "quic"
     description: "Enable QUIC support"
   sni:
-    type: bool
+    type: "bool"
     default: true
     enable: "sni"
     description: "Enable Server Name Indication (SNI)"
   sp:
-    type: bool
+    type: "bool"
     default: false
     enable: "sp"
     description: "Enable Single Precision math"
   tls13:
-    type: bool
+    type: "bool"
     default: true
     enable: "tls13"
     description: "Enable TLS 1.3 protocol support"
@@ -79,14 +90,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

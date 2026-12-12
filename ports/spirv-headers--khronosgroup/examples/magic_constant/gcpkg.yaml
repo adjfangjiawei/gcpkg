@@ -1,5 +1,5 @@
-schema: 1
 name: spirv-headers-magic_constant
 version: 0.1.0
 dependencies:
-  spirv-headers--khronosgroup: {}
+  - spirv-headers--khronosgroup
+schema: 1

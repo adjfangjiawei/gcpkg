@@ -1,108 +1,160 @@
 schema: 1
 port: libjpeg-turbo
-
+version: "3.2.1"
+version_range: "3.0.0..8.99.99"
+license: "BSD-3-Clause/IJG"
+homepage: "https://libjpeg-turbo.org"
+description: "SIMD-accelerated JPEG codec"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/libjpeg-turbo/libjpeg-turbo/tar.gz/refs/tags/{version}"
-# SIMD JPEG codec; CMake build.
-# Feature switches for this port.
+source:
+  url: "https://codeload.github.com/libjpeg-turbo/libjpeg-turbo/tar.gz/refs/tags/3.2.1"
+  sha256: "6f5819c51649bce2571a23b1b0cd41eae2f57fc3f8908c7ec9e7047efb65ca13"
+  strip: 1
+dependencies: []
+channels:
+  apt: "libturbojpeg0-dev"
+  dnf: "libjpeg-turbo-devel"
+  brew: "jpeg-turbo"
+  pacman: "libjpeg-turbo"
+  vcpkg: "libjpeg-turbo"
+
 options:
   enable_shared:
-    type: bool
+    type: "bool"
     default: true
-    define: ENABLE_SHARED
+    define: "ENABLE_SHARED"
     description: "Build shared libraries"
   enable_static:
-    type: bool
+    type: "bool"
     default: true
-    define: ENABLE_STATIC
+    define: "ENABLE_STATIC"
     description: "Build static libraries"
   force_inline:
-    type: bool
+    type: "bool"
     default: true
-    define: FORCE_INLINE
+    define: "FORCE_INLINE"
     description: "Force function inlining"
   require_simd:
-    type: bool
+    type: "bool"
     default: false
-    define: REQUIRE_SIMD
+    define: "REQUIRE_SIMD"
     description: "Generate a fatal error if SIMD extensions are not available for this platform (default is to fall back to a non-SIMD build)"
   with_arith_dec:
-    type: bool
+    type: "bool"
     default: true
-    define: WITH_ARITH_DEC
+    define: "WITH_ARITH_DEC"
     description: "Include arithmetic decoding support when emulating the libjpeg v6b API/ABI"
   with_arith_enc:
-    type: bool
+    type: "bool"
     default: true
-    define: WITH_ARITH_ENC
+    define: "WITH_ARITH_ENC"
     description: "Include arithmetic encoding support when emulating the libjpeg v6b API/ABI"
   with_crt_dll:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_CRT_DLL
+    define: "WITH_CRT_DLL"
     description: "Link all ${CMAKE_PROJECT_NAME} libraries and executables with the C run-time DLL (msvcr*.dll) instead of the static C run-time library (libcmt*.lib.)  The default is to use the C run-time DLL only with the libraries and executables that need it."
   with_fuzz:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_FUZZ
+    define: "WITH_FUZZ"
     description: "Build fuzz targets"
   with_jpeg7:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_JPEG7
+    define: "WITH_JPEG7"
     description: "Emulate libjpeg v7 API/ABI (this makes ${CMAKE_PROJECT_NAME} backward-incompatible with libjpeg v6b)"
   with_jpeg8:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_JPEG8
+    define: "WITH_JPEG8"
     description: "Emulate libjpeg v8 API/ABI (this makes ${CMAKE_PROJECT_NAME} backward-incompatible with libjpeg v6b)"
   with_profile:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_PROFILE
+    define: "WITH_PROFILE"
     description: "Enable low-level JPEG algorithm performance profiling (useful for SIMD module development but not suitable for production)"
   with_simd:
-    type: bool
+    type: "bool"
     default: true
-    define: WITH_SIMD
+    define: "WITH_SIMD"
     description: "Include SIMD extensions, if available for this platform"
   with_system_spng:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_SYSTEM_SPNG
+    define: "WITH_SYSTEM_SPNG"
     description: "Build ${CMAKE_PROJECT_NAME} against the system-supplied libspng implementation rather than the implementation in the ${CMAKE_PROJECT_NAME} source tree (Experimental)"
   with_system_zlib:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_SYSTEM_ZLIB
+    define: "WITH_SYSTEM_ZLIB"
     description: "Build ${CMAKE_PROJECT_NAME} against the system-supplied zlib implementation rather than the implementation in the ${CMAKE_PROJECT_NAME} source tree"
   with_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_TESTS
+    define: "WITH_TESTS"
     description: "Enable regression tests, and build associated test programs (WARNING: Disable this at your own risk. If a build is not validated with the regression tests, then it is the responsibility of the builder to ensure, via other means, that the build produces mathematically correct results.)"
   with_tools:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_TOOLS
+    define: "WITH_TOOLS"
     description: "Build command-line tools (Disabling this disables WITH_TESTS)"
   with_turbojpeg:
-    type: bool
+    type: "bool"
     default: true
-    define: WITH_TURBOJPEG
+    define: "WITH_TURBOJPEG"
     description: "Include the TurboJPEG API library and associated command-line tools/test programs"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DWITH_TESTS=OFF", "-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DENABLE_STATIC=ON", "-DENABLE_SHARED=OFF", "-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DENABLE_SHARED=ON", "-DENABLE_STATIC=OFF", "-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libturbojpeg0-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (libjpeg-turbo-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (jpeg-turbo) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (libjpeg-turbo) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (libjpeg-turbo) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]

@@ -4,17 +4,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
-    name = "nng--nanomsg",
-    version = "v1.8.0",
-    license = "MIT",
-    homepage = "https://github.com/nanomsg/nng",
-    description = "Lightweight messaging and scalability protocols library",
-    source = {
-        url = "https://codeload.github.com/nanomsg/nng/tar.gz/refs/tags/v1.8.0",
-        sha256 = "cfacfdfa35c1618a28bb940e71f774a513dcb91292999696b4346ad8bfb5baff",
-        strip = 1,
-    },
-    dependencies = {},
     cmake = {
         defines = { CMAKE_BUILD_TYPE = "Release", CMAKE_INSTALL_LIBDIR = "lib" },
         args = {},

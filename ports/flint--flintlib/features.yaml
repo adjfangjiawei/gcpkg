@@ -1,15 +1,25 @@
 schema: 1
 port: flint--flintlib
+version: "3.6.0"
+version_range: "3.0.0..8.99.99"
+license: "LGPL-3.0-or-later"
+homepage: "https://flintlib.org"
+description: "FLINT (Fast Library for Number Theory) in C"
+abi_surface: c
+compat_ring: 0
+source:
+  url: "https://codeload.github.com/flintlib/flint/tar.gz/refs/tags/v3.6.0"
+  strip: 1
+dependencies: ["gmp--gmplib", "mpfr--gnu", "suites/cmake"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

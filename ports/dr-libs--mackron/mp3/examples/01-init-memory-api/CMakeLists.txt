@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(dr_libs_mp3_01_init_memory_api LANGUAGES C)
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+find_package(dr-libs-mp3 CONFIG REQUIRED)
+add_executable(dr_libs_mp3_01_init_memory_api src/main.c)
+target_link_libraries(dr_libs_mp3_01_init_memory_api PRIVATE dr-libs-mp3::dr-libs-mp3)

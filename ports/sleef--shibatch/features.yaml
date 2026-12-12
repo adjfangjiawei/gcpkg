@@ -1,40 +1,53 @@
 schema: 1
 port: sleef--shibatch
-
+version: "3.9.0"
+version_range: "3.0.0..8.99.99"
+license: "BSL-1.0"
+homepage: "https://sleef.org"
+description: "SIMD Library for Evaluating Elementary Functions (vectorized math library)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/shibatch/sleef/tar.gz/refs/tags/{version}"
+source:
+  url: "https://codeload.github.com/shibatch/sleef/tar.gz/refs/tags/3.9.0"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 options:
   sleef_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: SLEEF_BUILD_TESTS
+    define: "SLEEF_BUILD_TESTS"
     description: "Build SLEEF unit tests"
   sleef_build_dft:
-    type: bool
+    type: "bool"
     default: false
-    define: SLEEF_BUILD_DFT
+    define: "SLEEF_BUILD_DFT"
     description: "Build SLEEF DFT library"
   sleef_build_quad:
-    type: bool
+    type: "bool"
     default: false
-    define: SLEEF_BUILD_QUAD
+    define: "SLEEF_BUILD_QUAD"
     description: "Build SLEEF quad-precision library"
   sleef_build_libm:
-    type: bool
+    type: "bool"
     default: true
-    define: SLEEF_BUILD_LIBM
+    define: "SLEEF_BUILD_LIBM"
     description: "Build SLEEF vectorized libm"
+
 features:
   no-tests:
     default: false
-    description: Disable upstream test suite
+    description: "Disable upstream test suite"
     args: ["-DSLEEF_BUILD_TESTS=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

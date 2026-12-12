@@ -1,3 +1,5 @@
-project: cista-cmake
+name: cista-02-cmake-consumer
+version: 0.1.0
 dependencies:
-  - cista
+  - cista--felixguendling
+project: "cista-cmake"

@@ -1,38 +1,48 @@
 schema: 1
 port: libsecp256k1--bitcoin-core
-
+version: "0.8.0"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://github.com/bitcoin-core/secp256k1"
+description: "Optimised elliptic-curve crypto"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/bitcoin-core/secp256k1/tar.gz/refs/tags/v{version}"
-# Optimised secp256k1 elliptic-curve library.
-# Feature switches for this port.
+source:
+  strip: 1
+  url: "https://codeload.github.com/bitcoin-core/secp256k1/tar.gz/refs/tags/v0.8.0"
+dependencies: ["suites/cmake"]
+
 options:
   secp256k1_build_benchmark:
-    type: bool
+    type: "bool"
     default: false
-    define: SECP256K1_BUILD_BENCHMARK
+    define: "SECP256K1_BUILD_BENCHMARK"
     description: "CMake define -DSECP256K1_BUILD_BENCHMARK"
   secp256k1_build_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: SECP256K1_BUILD_EXAMPLES
+    define: "SECP256K1_BUILD_EXAMPLES"
     description: "CMake define -DSECP256K1_BUILD_EXAMPLES"
   secp256k1_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: SECP256K1_BUILD_TESTS
+    define: "SECP256K1_BUILD_TESTS"
     description: "CMake define -DSECP256K1_BUILD_TESTS"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

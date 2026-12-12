@@ -1,1 +1,5 @@
-project: date-calendar
+name: date-01-calendar-and-format
+version: 0.1.0
+dependencies:
+  - date--howardhinnant
+project: "date-calendar"

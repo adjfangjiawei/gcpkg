@@ -1,30 +1,43 @@
 schema: 1
 port: armadillo--conradsnicta
-
+version: "14.2.3"
+version_range: "14.0.0..19.99.99"
+license: "Apache-2.0"
+homepage: "https://arma.sourceforge.net"
+description: "Fast C++ library for linear algebra and scientific computing"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://downloads.sourceforge.net/project/arma/armadillo-{version}.tar.xz"
+source:
+  strip: 1
+  url: "https://downloads.sourceforge.net/project/arma/armadillo-14.2.3.tar.xz"
+dependencies: ["openblas--openmathlib", "suites/cmake"]
+
 options:
   build_smoke_test:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_SMOKE_TEST
+    define: "BUILD_SMOKE_TEST"
     description: "Build Armadillo smoke test"
   detect_hdf5:
-    type: bool
+    type: "bool"
     default: false
-    define: DETECT_HDF5
+    define: "DETECT_HDF5"
     description: "Detect HDF5 support"
+
 features:
   no-tests:
     default: false
-    description: Disable upstream test suite
+    description: "Disable upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DSTATIC_LIB=ON", "-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DSTATIC_LIB=OFF", "-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

@@ -1,1 +1,5 @@
-project: args-groups
+name: args-02-groups-and-validators
+version: 0.1.0
+dependencies:
+  - args--taywee
+project: "args-groups"

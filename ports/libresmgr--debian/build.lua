@@ -5,17 +5,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 
 return recipe.make {
-    name = "libresmgr--debian",
-    version = "1.0",
-    license = "GPL-2.0",
-    homepage = "https://archive.debian.org/debian/pool/main/r/resmgr/",
-    description = "Resource manager client library (rsm_open_device)",
-    source = {
-        url = "https://archive.debian.org/debian/pool/main/r/resmgr/resmgr_1.0.orig.tar.gz",
-        sha256 = "908a684a04cac015c89f79f8bca4c03bcf5209e54fc2e6492560dd13ce6bbf6d",
-        strip = 1,
-    },
-    dependencies = {},
     pre_build = function(ctx)
         -- 2002-era sources clash with modern glibc headers: `struct ucred`
         -- needs _GNU_SOURCE, and utils.h's `log`/`clog` function pointers

@@ -1,17 +1,28 @@
 schema: 1
 port: lvm2--lvmteam
-
+version: "2.03.43"
+version_range: "2.0.0..7.99.99"
+license: "GPL-2.0/LGPL-2.1"
+homepage: "https://sourceware.org/lvm2/"
+description: "device-mapper / LVM2 and libdevmapper"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/lvmteam/lvm2/tar.gz/refs/tags/v{version_underscore}"
-# device-mapper / LVM2; configure in tarball, depends on util-linux + libaio.
-# Feature switches for this port.
+source:
+  sha256: "e1732b3ffb885480f37addd65d2933c278f5182135b8b1305eba92851e13bc94"
+  url: "https://codeload.github.com/lvmteam/lvm2/tar.gz/refs/tags/v2_03_43"
+  strip: 1
+dependencies: ["util-linux", "libaio--pagure", "suites/autotools"]
+
 options:
   nls:
-    type: bool
+    type: "bool"
     default: false
     enable: "nls"
     description: "Enable Native Language Support (--enable-nls)"
   silent_rules:
-    type: bool
+    type: "bool"
     default: true
     enable: "silent-rules"
     description: "Use less verbose build output"
@@ -19,14 +30,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

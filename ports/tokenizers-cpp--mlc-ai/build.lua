@@ -15,8 +15,6 @@
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local net = require("gcpkg.net")
-local cmake = require("gcpkg.build_rules").load("cmake")
-
 local MAIN = {
     url = "https://codeload.github.com/mlc-ai/tokenizers-cpp/tar.gz/c586c52f93f7b060753bd2388eb96a105cb7374d",
     sha256 = "257acdeb860e977efc92a6266a53dd94b6d82401d195195df1168296b808ddfe",
@@ -70,8 +68,8 @@ return {
             configure_budget = opt.configure_budget,
         }
         -- Upstream has no install() rules, so configure+build only.
-        cmake.configure(o)
-        cmake.build(o)
+        ctx.build_rule("cmake").configure(o)
+        ctx.build_rule("cmake").build(o)
 
         local libdir = util.join(ctx.prefix, "lib")
         local incdir = util.join(ctx.prefix, "include")

@@ -1,12 +1,23 @@
 schema: 1
 port: cunit
-
+version: "2.1-3"
+version_range: "2.0.0..7.99.99"
+license: "LGPL-2.1"
+homepage: "https://cunit.sourceforge.io"
+description: "Lightweight unit testing framework for C"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://sourceforge.net/projects/cunit/files/CUnit/{version}/CUnit-{version}.tar.bz2/download"
-# Old automake Makefile hardcodes the author's path: autoreconf + ./configure regenerate it.
-# Feature switches for this port.
+source:
+  url: "https://sourceforge.net/projects/cunit/files/CUnit/2.1-3/CUnit-2.1-3.tar.bz2/download"
+  sha256: "f5b29137f845bb08b77ec60584fdb728b4e58f1023e6f249a464efa49a40f214"
+  strip: 1
+dependencies: ["suites/autotools"]
+
 options:
   nls:
-    type: bool
+    type: "bool"
     default: false
     enable: "nls"
     description: "Configure switch --enable-nls / --disable-nls"
@@ -14,14 +25,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

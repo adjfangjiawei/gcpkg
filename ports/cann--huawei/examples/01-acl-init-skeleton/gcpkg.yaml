@@ -1,1 +1,5 @@
-project: cann-acl-demo
+name: cann-01-acl-init-skeleton
+version: 0.1.0
+dependencies:
+  - cann--huawei
+project: "cann-acl-demo"

@@ -1,1 +1,5 @@
-project: ms-gsl-span
+name: ms-gsl-span_and_narrow
+version: 0.1.0
+dependencies:
+  - ms-gsl--microsoft
+project: "ms-gsl-span"

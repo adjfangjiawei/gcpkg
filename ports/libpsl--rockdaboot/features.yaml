@@ -1,26 +1,38 @@
 schema: 1
 port: libpsl--rockdaboot
-
+version: "0.21.5"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://github.com/rockdaboot/libpsl"
+description: "Public Suffix List C library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://github.com/rockdaboot/libpsl/releases/download/{version}/libpsl-{version}.tar.gz"
+source:
+  strip: 1
+  url: "https://github.com/rockdaboot/libpsl/releases/download/0.21.5/libpsl-0.21.5.tar.gz"
+dependencies: ["suites/meson"]
+
 options:
   builtin:
-    type: bool
+    type: "bool"
     default: true
     meson: "builtin"
     description: "Compile built-in Public Suffix List DAFSA table"
   runtime:
-    type: enum
+    type: "enum"
     default: "no"
     values: ["no", "libidn2", "libicu", "libidn"]
     meson: "runtime"
     description: "Runtime IDNA conversion library"
   tests:
-    type: bool
+    type: "bool"
     default: false
     meson: "tests"
     description: "Build libpsl test suite"
   default_library:
-    type: enum
+    type: "enum"
     default: "static"
     values: ["static", "shared", "both"]
     meson: "default_library"
@@ -29,11 +41,11 @@ options:
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-Ddefault_library=static"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-Ddefault_library=shared"]
     conflicts: ["static"]

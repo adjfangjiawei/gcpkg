@@ -1,1 +1,5 @@
-project: glfw-null-init
+name: glfw-version-and-null-init
+version: 0.1.0
+dependencies:
+  - glfw
+project: "glfw-null-init"

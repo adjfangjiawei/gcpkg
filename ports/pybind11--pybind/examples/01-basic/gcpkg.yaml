@@ -1,0 +1,4 @@
+name: pybind11-01-basic
+version: 0.1.0
+dependencies:
+  - pybind11--pybind

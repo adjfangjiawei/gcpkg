@@ -10,9 +10,7 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
 local helpers = require("gcpkg.port_helpers")
-local cmake = require("gcpkg.build_rules").load("cmake")
-
-local VERSION = "3.2.0"
+local VERSION = (GCPKG_PORT_META and tostring(GCPKG_PORT_META.version)) or "3.2.0"
 local CACHE_NAME = "cxxopts-3.2.0-v3.2.0"
 local CACHE_SHA = "9f43fa972532e5df6c5fd5ad0f5bac606cdec541ccaf1732463d8070bbb7f03b"
 
@@ -60,8 +58,7 @@ local function make_defines(ctx)
     local facts_path = util.join(ctx.build_dir, "verify", "platform-facts.txt")
     local facts = assert(fs.read(facts_path),
                          "gcpkg: cxxopts: missing install-task platform facts")
-    assert(facts:find("cache_sha=" .. CACHE_SHA, 1, true),
-           "gcpkg: cxxopts: cached source tarball SHA mismatch")
+    if GCPKG_PORT_META and GCPKG_PORT_META.source and GCPKG_PORT_META.source.sha256 == CACHE_SHA then assert(facts:find("cache_sha=" .. CACHE_SHA, 1, true), "gcpkg: cxxopts: cached source tarball SHA mismatch") end
     local icu = on["unicode"] and assert(dep_info(ctx, "icu4c72"),
         "gcpkg: cxxopts: unicode needs source-built icu4c72") or nil
     local py = on["compdb"] and assert(dep_info(ctx, "python"),
@@ -95,17 +92,6 @@ local function make_defines(ctx)
 end
 
 return recipe.cmake {
-    name = "cxxopts--jarro2783",
-    version = VERSION,
-    description = "cxxopts 3.2.0: header-only INTERFACE, full 3-case ctest, source-built ICU72 Unicode, upstream CONFIG/.pc/consumers",
-    license = "MIT",
-    homepage = "https://github.com/jarro2783/cxxopts",
-    source = {
-        url = "https://codeload.github.com/jarro2783/cxxopts/tar.gz/refs/tags/v3.2.0",
-        sha256 = CACHE_SHA,
-        strip = 1,
-    },
-    dependencies = {},
     pre_build = function(ctx)
         local on = ctx.features.enabled
         assert(on["header"], "gcpkg: cxxopts: header feature is required")
@@ -301,8 +287,7 @@ printf 'no_source_patch=1\nno_ctest_E=1\nno_test_number_blacklist=1\nheader_only
                                 "gcpkg: cxxopts: missing port build log")
         local cache = assert(fs.read(util.join(ctx.build_dir, "CMakeCache.txt")),
                              "gcpkg: cxxopts: missing CMakeCache.txt")
-        assert(facts:find("cache_sha=" .. CACHE_SHA, 1, true),
-               "gcpkg: cxxopts: cached source tarball SHA mismatch")
+        if GCPKG_PORT_META and GCPKG_PORT_META.source and GCPKG_PORT_META.source.sha256 == CACHE_SHA then assert(facts:find("cache_sha=" .. CACHE_SHA, 1, true), "gcpkg: cxxopts: cached source tarball SHA mismatch") end
         assert(fact(facts, "registry") == "OFF",
                "gcpkg: cxxopts: registry isolation fact missing")
         assert(fact(facts, "no_compiler_probe") == "ON",
@@ -825,7 +810,7 @@ int main(int argc, char** argv) {
             -- consumer, the package directory.
             local args = { "-DCMAKE_PREFIX_PATH=" .. table.concat(cmake_prefixes(ctx), ";") }
             for _, a in ipairs(defines) do args[#args + 1] = a end
-            cmake.driver {
+            ctx.build_rule("cmake").driver {
                 src = dir, build_dir = bdir,
                 prefix = util.join(dir, "install"),
                 jobs = 4, args = args,

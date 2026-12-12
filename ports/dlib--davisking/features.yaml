@@ -1,113 +1,164 @@
 schema: 1
 port: dlib--davisking
-
+version: "20.1"
+version_range: "20.0.0..25.99.99"
+license: "BSL-1.0"
+homepage: "http://dlib.net/"
+description: "dlib static library using source-built JPEG/PNG/zlib ports, no GUI/CUDA/BLAS"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/davisking/dlib/tar.gz/refs/tags/v{version}"
-# dlib static library using source-built JPEG/PNG/zlib ports, no GUI/CUDA/BLAS
-# License files are installed under share/doc/dlib.
+source:
+  strip: 1
+  url: "https://codeload.github.com/davisking/dlib/tar.gz/refs/tags/v20.1"
+dependencies: ["zlib--madler", "libjpeg-turbo", "libpng--pnggroup"]
+channels:
+  apt: "libdlib-dev"
+  dnf: "dlib-devel"
+  brew: "dlib"
+  pacman: "dlib"
+  vcpkg: "dlib"
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   dlib_enable_asserts:
-    type: bool
+    type: "bool"
     default: false
-    define: DLIB_ENABLE_ASSERTS
+    define: "DLIB_ENABLE_ASSERTS"
     description: "CMake define -DDLIB_ENABLE_ASSERTS"
   dlib_enable_stack_trace:
-    type: bool
+    type: "bool"
     default: false
-    define: DLIB_ENABLE_STACK_TRACE
+    define: "DLIB_ENABLE_STACK_TRACE"
     description: "CMake define -DDLIB_ENABLE_STACK_TRACE"
   dlib_gif_support:
-    type: bool
+    type: "bool"
     default: false
-    define: DLIB_GIF_SUPPORT
+    define: "DLIB_GIF_SUPPORT"
     description: "CMake define -DDLIB_GIF_SUPPORT"
   dlib_iso_cpp_only:
-    type: bool
+    type: "bool"
     default: false
-    define: DLIB_ISO_CPP_ONLY
+    define: "DLIB_ISO_CPP_ONLY"
     description: "CMake define -DDLIB_ISO_CPP_ONLY"
   dlib_jpeg_support:
-    type: bool
+    type: "bool"
     default: true
-    define: DLIB_JPEG_SUPPORT
+    define: "DLIB_JPEG_SUPPORT"
     description: "CMake define -DDLIB_JPEG_SUPPORT"
   dlib_jxl_support:
-    type: bool
+    type: "bool"
     default: false
-    define: DLIB_JXL_SUPPORT
+    define: "DLIB_JXL_SUPPORT"
     description: "CMake define -DDLIB_JXL_SUPPORT"
   dlib_link_with_sqlite3:
-    type: bool
+    type: "bool"
     default: false
-    define: DLIB_LINK_WITH_SQLITE3
+    define: "DLIB_LINK_WITH_SQLITE3"
     description: "CMake define -DDLIB_LINK_WITH_SQLITE3"
   dlib_no_gui_support:
-    type: bool
+    type: "bool"
     default: true
-    define: DLIB_NO_GUI_SUPPORT
+    define: "DLIB_NO_GUI_SUPPORT"
     description: "CMake define -DDLIB_NO_GUI_SUPPORT"
   dlib_png_support:
-    type: bool
+    type: "bool"
     default: true
-    define: DLIB_PNG_SUPPORT
+    define: "DLIB_PNG_SUPPORT"
     description: "CMake define -DDLIB_PNG_SUPPORT"
   dlib_use_blas:
-    type: bool
+    type: "bool"
     default: false
-    define: DLIB_USE_BLAS
+    define: "DLIB_USE_BLAS"
     description: "CMake define -DDLIB_USE_BLAS"
   dlib_use_cuda:
-    type: bool
+    type: "bool"
     default: false
-    define: DLIB_USE_CUDA
+    define: "DLIB_USE_CUDA"
     description: "CMake define -DDLIB_USE_CUDA"
   dlib_use_ffmpeg:
-    type: bool
+    type: "bool"
     default: false
-    define: DLIB_USE_FFMPEG
+    define: "DLIB_USE_FFMPEG"
     description: "CMake define -DDLIB_USE_FFMPEG"
   dlib_use_lapack:
-    type: bool
+    type: "bool"
     default: false
-    define: DLIB_USE_LAPACK
+    define: "DLIB_USE_LAPACK"
     description: "CMake define -DDLIB_USE_LAPACK"
   dlib_use_mkl_fft:
-    type: bool
+    type: "bool"
     default: false
-    define: DLIB_USE_MKL_FFT
+    define: "DLIB_USE_MKL_FFT"
     description: "CMake define -DDLIB_USE_MKL_FFT"
   dlib_use_mkl_sequential:
-    type: bool
+    type: "bool"
     default: false
-    define: DLIB_USE_MKL_SEQUENTIAL
+    define: "DLIB_USE_MKL_SEQUENTIAL"
     description: "CMake define -DDLIB_USE_MKL_SEQUENTIAL"
   dlib_use_mkl_with_tbb:
-    type: bool
+    type: "bool"
     default: false
-    define: DLIB_USE_MKL_WITH_TBB
+    define: "DLIB_USE_MKL_WITH_TBB"
     description: "CMake define -DDLIB_USE_MKL_WITH_TBB"
   dlib_webp_support:
-    type: bool
+    type: "bool"
     default: false
-    define: DLIB_WEBP_SUPPORT
+    define: "DLIB_WEBP_SUPPORT"
     description: "CMake define -DDLIB_WEBP_SUPPORT"
 
 features:
   no-tests:
     default: true
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libdlib-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (dlib-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (dlib) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (dlib) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (dlib) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]

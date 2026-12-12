@@ -1,1 +1,5 @@
-project: nfd-header-check
+name: nativefiledialog-extended-header_api_check
+version: 0.1.0
+dependencies:
+  - nativefiledialog-extended--btzy
+project: "nfd-header-check"

@@ -1,21 +1,19 @@
 schema: 1
 port: utfcpp--nemtrif
-
+version_range: "..9999.99.99"
+compat_ring: 0
 url_template: "https://codeload.github.com/nemtrif/utfcpp/tar.gz/refs/tags/v{version}"
-# UTF-8 with C++ — header-only.  Upstream's root CMakeLists.txt declares no
-# option() at all; the real switch surface used here is its tests/ CTest project
-# (six programs) plus the two install layouts it documents.  Every feature below
-# is ON by default and has an explicit opt-out twin, and every one of them
-# performs a real action.
+dependencies: ["suites/cmake"]
+
 options:
   tests:
-    type: bool
+    type: "bool"
     default: false
-    description: Run upstream verification/test suite during installation
+    description: "Run upstream verification/test suite during installation"
   sanity:
-    type: bool
+    type: "bool"
     default: true
-    description: Run consumer compile/link sanity probe after installation
+    description: "Run consumer compile/link sanity probe after installation"
 
 features:
   headers:
@@ -24,7 +22,7 @@ features:
     args: []
   no-headers:
     default: false
-    description: Opt out of the public header install
+    description: "Opt out of the public header install"
     conflicts: ["headers"]
     args: []
   utf8cpp-layout:
@@ -33,7 +31,7 @@ features:
     args: []
   no-utf8cpp-layout:
     default: false
-    description: Opt out of the secondary include/utf8cpp layout
+    description: "Opt out of the secondary include/utf8cpp layout"
     conflicts: ["utf8cpp-layout"]
     args: []
   tests:
@@ -43,7 +41,7 @@ features:
     args: []
   no-tests:
     default: false
-    description: Opt out of the upstream test suite
+    description: "Opt out of the upstream test suite"
     conflicts: ["tests"]
     args: []
   sanity:
@@ -52,7 +50,7 @@ features:
     args: []
   no-sanity:
     default: false
-    description: Opt out of the installed-tree consumer check
+    description: "Opt out of the installed-tree consumer check"
     conflicts: ["sanity"]
     args: []
   pkgconfig:
@@ -61,7 +59,7 @@ features:
     args: []
   no-pkgconfig:
     default: false
-    description: Opt out of the pkg-config metadata
+    description: "Opt out of the pkg-config metadata"
     conflicts: ["pkgconfig"]
     args: []
   cmake-package:
@@ -70,7 +68,7 @@ features:
     args: []
   no-cmake-package:
     default: false
-    description: Opt out of the CONFIG package
+    description: "Opt out of the CONFIG package"
     conflicts: ["cmake-package"]
     args: []
   docs:
@@ -79,7 +77,7 @@ features:
     args: []
   no-docs:
     default: false
-    description: Opt out of the documentation install
+    description: "Opt out of the documentation install"
     conflicts: ["docs"]
     args: []
   license:
@@ -88,6 +86,6 @@ features:
     args: []
   no-license:
     default: false
-    description: Opt out of the license install
+    description: "Opt out of the license install"
     conflicts: ["license"]
     args: []

@@ -1,41 +1,53 @@
 schema: 1
 port: crow--crowcpp
+version: "1.3.5"
+version_range: "1.0.0..6.99.99"
+license: "BSD-3-Clause"
+homepage: "https://crowcpp.org"
+description: "Fast and easy-to-use C++ microframework for HTTP and WebSockets"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/CrowCpp/Crow/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/CrowCpp/Crow/tar.gz/refs/tags/v1.3.5"
+  strip: 1
+dependencies: ["asio--chriskohlhoff", "suites/cmake"]
 
 options:
   crow_build_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: CROW_BUILD_EXAMPLES
+    define: "CROW_BUILD_EXAMPLES"
     description: "Build Crow example servers"
   crow_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: CROW_BUILD_TESTS
+    define: "CROW_BUILD_TESTS"
     description: "Build Crow unit tests"
   crow_enable_ssl:
-    type: bool
+    type: "bool"
     default: false
-    define: CROW_ENABLE_SSL
+    define: "CROW_ENABLE_SSL"
     requires: ["openssl"]
     description: "Enable HTTPS/SSL support via OpenSSL"
   crow_enable_compression:
-    type: bool
+    type: "bool"
     default: false
-    define: CROW_ENABLE_COMPRESSION
+    define: "CROW_ENABLE_COMPRESSION"
     requires: ["zlib--madler"]
     description: "Enable HTTP gzip/deflate compression via zlib"
   crow_amalgamate:
-    type: bool
+    type: "bool"
     default: false
-    define: CROW_AMALGAMATE
+    define: "CROW_AMALGAMATE"
     description: "Generate single-header crow_all.h"
 
 features:
   no-tests:
     default: false
-    description: Skip tests
+    description: "Skip tests"
     args: ["-DCROW_BUILD_TESTS=OFF"]
   header-only:
     default: true
-    description: Header-only C++ web framework
+    description: "Header-only C++ web framework"

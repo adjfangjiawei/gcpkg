@@ -5,17 +5,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 
 return recipe.autotools {
-    name = "libgpg-error--gnupg",
-    version = "1.55",
-    license = "LGPL-2.1",
-    homepage = "https://gnupg.org/software/libgpg-error/",
-    description = "GnuPG common error codes and portable helpers",
-    source = {
-        url = "https://gnupg.org/ftp/gcrypt/libgpg-error/libgpg-error-1.55.tar.bz2",
-        sha256 = "95b178148863f07d45df0cea67e880a79b9ef71f5d230baddc0071128516ef78",
-        strip = 1,
-    },
-    dependencies = {},
     autotools = {
         args = {},
     },

@@ -1,1 +1,5 @@
-project: leveldb-iter-snap
+name: leveldb-iterator_snapshot
+version: 0.1.0
+dependencies:
+  - leveldb--google
+project: "leveldb-iter-snap"

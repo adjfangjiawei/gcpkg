@@ -1,28 +1,39 @@
 schema: 1
 port: oniguruma--kkos
-
+version: "6.9.10"
+version_range: "6.0.0..11.99.99"
+license: "BSD-2-Clause"
+homepage: "https://github.com/kkos/oniguruma"
+description: "Regular expression library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/kkos/oniguruma/tar.gz/refs/tags/v{version}"
-# Regex engine; CMake build.
-# Feature switches for this port.
+source:
+  strip: 1
+  url: "https://codeload.github.com/kkos/oniguruma/tar.gz/refs/tags/v6.9.10"
+  sha256: "ad92309d0d13eebc27f6592e875f3efbfa3dda2bf6da5952e00f0a2120c921a8"
+dependencies: ["suites/cmake"]
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

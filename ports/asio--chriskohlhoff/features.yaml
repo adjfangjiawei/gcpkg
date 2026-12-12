@@ -1,17 +1,25 @@
 schema: 1
 port: asio--chriskohlhoff
 version: "asio-1-34-2"
+version_range: "asio-1-34-2..9999.99.99"
 license: "BSL-1.0"
 homepage: "https://github.com/chriskohlhoff/asio"
 description: "Standalone Asio asynchronous I/O C++ library"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/chriskohlhoff/asio/tar.gz/refs/tags/asio-{version_dash}"
 source:
   strip: 1
   url: "https://codeload.github.com/chriskohlhoff/asio/tar.gz/refs/tags/asio-1-34-2"
   sha256: "f3bac015305fbb700545bd2959fbc52d75a1ec2e05f9c7f695801273ceb78cf5"
 dependencies: []
+channels:
+  apt: "libasio-dev"
+  dnf: "asio-devel"
+  brew: "asio"
+  pacman: "asio"
+  vcpkg: "asio"
 
 options:
   standalone:
@@ -37,3 +45,34 @@ features:
   header-only:
     default: true
     description: "Install headers and compile a probe translation unit"
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["header-only", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libasio-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["header-only", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (asio-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["header-only", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (asio) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["header-only", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (asio) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["header-only", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (asio) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["header-only", "system", "apt", "dnf", "brew", "pacman"]

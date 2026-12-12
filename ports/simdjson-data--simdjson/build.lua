@@ -8,9 +8,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
-local cmake = require("gcpkg.build_rules").load("cmake")
-
-local VERSION = "a5b13ba"
+local VERSION = (GCPKG_PORT_META and tostring(GCPKG_PORT_META.version)) or "a5b13ba"
 local COMMIT = "a5b13babe65c1bba7186b41b43d4cbdc20a5c470"
 local CACHE_NAME = "simdjson-data-a5b13ba-" .. COMMIT
 local CACHE_SHA = "aa5c4e199d05730116f3c9664a1897a75fde30dd9236334800eb83b08c6aba70"
@@ -138,7 +136,7 @@ message(STATUS "gcpkg simdjson-data: 4 INTERFACE targets + 3 data dirs + 3 compi
             -- Independent consumer project through the framework driver: the
             -- compiler, compiler-check short-circuit, policy floor and
             -- package-registry isolation are gcpkg's.
-            cmake.driver {
+            ctx.build_rule("cmake").driver {
                 src = cdir, build_dir = util.join(cdir, "build"),
                 exec = ctx.exec, log = ctx.log, env = ctx.env,
             }

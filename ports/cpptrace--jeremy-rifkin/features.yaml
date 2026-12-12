@@ -1,40 +1,53 @@
 schema: 1
 port: cpptrace--jeremy-rifkin
-
+version: "1.0.4"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://github.com/jeremy-rifkin/cpptrace"
+description: "Simple, portable, and self-contained stacktrace library for C++11 and newer"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/jeremy-rifkin/cpptrace/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/jeremy-rifkin/cpptrace/tar.gz/refs/tags/v1.0.4"
+  strip: 1
+dependencies: ["zstd--facebook", "suites/cmake"]
+
 options:
   cpptrace_get_symbols_with_libdwarf:
-    type: bool
+    type: "bool"
     default: false
-    define: CPPTRACE_GET_SYMBOLS_WITH_LIBDWARF
+    define: "CPPTRACE_GET_SYMBOLS_WITH_LIBDWARF"
     description: "Use libdwarf for symbol resolution"
   cpptrace_get_symbols_with_addr2line:
-    type: bool
+    type: "bool"
     default: true
-    define: CPPTRACE_GET_SYMBOLS_WITH_ADDR2LINE
+    define: "CPPTRACE_GET_SYMBOLS_WITH_ADDR2LINE"
     description: "Use addr2line for symbol resolution"
   cpptrace_unwind_with_unwind:
-    type: bool
+    type: "bool"
     default: true
-    define: CPPTRACE_UNWIND_WITH_UNWIND
+    define: "CPPTRACE_UNWIND_WITH_UNWIND"
     description: "Use libgcc _Unwind_Backtrace"
   cpptrace_build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: CPPTRACE_BUILD_TESTING
+    define: "CPPTRACE_BUILD_TESTING"
     description: "Build cpptrace tests"
+
 features:
   no-tests:
     default: false
-    description: Disable upstream test suite
+    description: "Disable upstream test suite"
     args: ["-DCPPTRACE_BUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

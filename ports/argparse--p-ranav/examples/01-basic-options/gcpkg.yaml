@@ -1,1 +1,5 @@
-project: argparse-basic
+name: argparse-01-basic-options
+version: 0.1.0
+dependencies:
+  - argparse--p-ranav
+project: "argparse-basic"

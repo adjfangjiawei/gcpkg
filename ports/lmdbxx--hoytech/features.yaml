@@ -1,16 +1,20 @@
 schema: 1
 port: lmdbxx--hoytech
 version: "1.0.3"
+version_range: "1.0.0..6.99.99"
 license: "Unlicense"
 homepage: "https://github.com/hoytech/lmdbxx"
 description: "Modern C++17 wrapper for the LMDB embedded B+ tree database"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/hoytech/lmdbxx/tar.gz/refs/tags/{version}"
 source:
   strip: 1
   url: "https://codeload.github.com/hoytech/lmdbxx/tar.gz/refs/tags/1.0.3"
 dependencies: ["lmdb"]
+channels:
+  vcpkg: "lmdbxx"
 
 options:
   cxx_standard:
@@ -23,3 +27,9 @@ features:
   header-only:
     default: true
     description: "Header-only C++ wrapper for LMDB"
+    conflicts: ["vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (lmdbxx) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["header-only"]

@@ -1,1 +1,5 @@
-project: kcp-loopback
+name: kcp-loopback-arq
+version: 0.1.0
+dependencies:
+  - kcp--skywind3000
+project: "kcp-loopback"

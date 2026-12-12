@@ -132,17 +132,6 @@ local function run_upstream_tests(ctx)
 end
 
 return recipe.cmake {
-    name = "jsoncpp--open-source-parsers",
-    version = VERSION,
-    license = "MIT",
-    homepage = "https://github.com/open-source-parsers/jsoncpp",
-    description = "C++ JSON reader/writer",
-    source = {
-        url = "https://codeload.github.com/open-source-parsers/jsoncpp/tar.gz/refs/tags/1.9.6",
-        sha256 = SOURCE_SHA,
-        strip = 1,
-    },
-    dependencies = {},
     -- No source patch: upstream's fine-grained cxx_* features are all in the
     -- shim's feature table now, and cxx_std_* is translated to CXX_STANDARD, so
     -- jsoncpp's REQUIRED_FEATURES list works as written.

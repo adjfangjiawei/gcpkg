@@ -2,17 +2,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
-    name = "aws-sdk-cpp--aws",
-    version = "1.11.949",
-    license = "Apache-2.0",
-    homepage = "https://github.com/aws/aws-sdk-cpp",
-    description = "AWS SDK for C++ (core + modular service clients)",
-
-    source = {
-        url = "https://codeload.github.com/aws/aws-sdk-cpp/tar.gz/refs/tags/1.11.949",
-        strip = 1,
-    },
-    dependencies = { "curl", "openssl", "zlib--madler" },
     cmake = {
         defines = {
             BUILD_ONLY = "core;s3",

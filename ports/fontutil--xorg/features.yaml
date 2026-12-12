@@ -1,17 +1,28 @@
 schema: 1
 port: fontutil--xorg
-
+version: "1.4.2"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://www.x.org"
+description: "X.Org font utilities: fontutil.pc and font macros (data-only port)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://www.x.org/archive/individual/font/font-util-{version}.tar.xz"
-# ONE feature description per library. This port installs pkg-config data and
-# autoconf macros only; it has no compiler switches of its own.
+source:
+  sha256: "02e4f8afdcf03cc8372ca9c37aa104b1e36b47722dbc79531be08f0a4c622999"
+  url: "https://www.x.org/archive/individual/font/font-util-1.4.2.tar.xz"
+  strip: 1
+dependencies: ["suites/autotools"]
+
 options:
   nls:
-    type: bool
+    type: "bool"
     default: false
     enable: "nls"
     description: "Enable Native Language Support (--enable-nls)"
   silent_rules:
-    type: bool
+    type: "bool"
     default: true
     enable: "silent-rules"
     description: "Use less verbose build output"
@@ -19,14 +30,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Data-only port, always usable from static builds
+    description: "Data-only port, always usable from static builds"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Data-only port, always usable from shared builds
+    description: "Data-only port, always usable from shared builds"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

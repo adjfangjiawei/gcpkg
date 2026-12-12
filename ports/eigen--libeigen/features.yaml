@@ -1,42 +1,54 @@
 schema: 1
 port: eigen--libeigen
-
+version: "3.4.0"
+version_range: "3.0.0..8.99.99"
+license: "MPL-2.0"
+homepage: "https://eigen.tuxfamily.org"
+description: "Header-only C++ linear algebra template library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://gitlab.com/libeigen/eigen/-/archive/{version}/eigen-{version}.tar.gz"
-# Header-only linear algebra; headers land in include/eigen3.
+source:
+  url: "https://gitlab.com/libeigen/eigen/-/archive/3.4.0/eigen-3.4.0.tar.gz"
+  strip: 1
+  sha256: "8586084f71f9bde545ee7fa6d00288b264a2b7ac3607b974e54d13e7162c1c72"
+dependencies: ["suites/cmake"]
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   eigen_build_doc:
-    type: bool
+    type: "bool"
     default: false
-    define: EIGEN_BUILD_DOC
+    define: "EIGEN_BUILD_DOC"
     description: "CMake define -DEIGEN_BUILD_DOC"
   eigen_build_pkgconfig:
-    type: bool
+    type: "bool"
     default: true
-    define: EIGEN_BUILD_PKGCONFIG
+    define: "EIGEN_BUILD_PKGCONFIG"
     description: "CMake define -DEIGEN_BUILD_PKGCONFIG"
   eigen_build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: EIGEN_BUILD_TESTING
+    define: "EIGEN_BUILD_TESTING"
     description: "CMake define -DEIGEN_BUILD_TESTING"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

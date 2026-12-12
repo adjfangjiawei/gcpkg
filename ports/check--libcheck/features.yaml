@@ -1,38 +1,49 @@
 schema: 1
 port: check--libcheck
-
+version: "0.15.2"
+version_range: "0.0.0..5.99.99"
+license: "LGPL-2.1"
+homepage: "https://libcheck.github.io/check"
+description: "Unit testing framework for C"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/libcheck/check/tar.gz/refs/tags/{version}"
-# C unit-test framework; static libcheck only.
-# Feature switches for this port.
+source:
+  sha256: "998d355294bb94072f40584272cf4424571c396c631620ce463f6ea97aa67d2e"
+  strip: 1
+  url: "https://codeload.github.com/libcheck/check/tar.gz/refs/tags/0.15.2"
+dependencies: ["suites/cmake"]
+
 options:
   check_enable_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: CHECK_ENABLE_TESTS
+    define: "CHECK_ENABLE_TESTS"
     description: "Build Check unit tests"
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   enable_subunit:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_SUBUNIT
+    define: "ENABLE_SUBUNIT"
     description: "CMake define -DENABLE_SUBUNIT"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

@@ -1,0 +1,4 @@
+name: yaml-cpp-01-basic
+version: 0.1.0
+dependencies:
+  - yaml-cpp--jbeder

@@ -5,23 +5,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
-    name = "proxygen--facebook",
-    version = "2026.10.26.00",
-    description = "Facebook HTTP/2 / HTTP/3 server framework",
-    license = "BSD-3-Clause",
-    homepage = "https://github.com/facebook/proxygen",
-    source = {
-        url = "https://codeload.github.com/facebook/proxygen/tar.gz/refs/tags/v2026.10.26.00",
-        sha256 = "a528e50d3bf7139cdc30bbcd73224f720dc3422849441a8231151262a3be2281",
-        strip = 1,
-    },
-    dependencies = {
-        "folly--facebook",
-        "fizz--facebookincubator",
-        "wangle--facebook",
-        "mvfst--facebook",
-        "cmake--kitware",
-      },
     cmake = {
         defines = {},
         args = {},

@@ -1,28 +1,39 @@
 schema: 1
 port: utf8proc--juliastrings
-
+version: "2.12.0"
+version_range: "2.0.0..7.99.99"
+license: "MIT"
+homepage: "https://github.com/JuliaStrings/utf8proc"
+description: "Unicode normalization / UTF-8 C library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/JuliaStrings/utf8proc/tar.gz/refs/tags/v{version}"
-# Unicode normalization; CMake build.
-# Feature switches for this port.
+source:
+  strip: 1
+  url: "https://codeload.github.com/JuliaStrings/utf8proc/tar.gz/refs/tags/v2.12.0"
+  sha256: "f564011d38b2888d583d510b08e69ffa15aa117155db1b9b49ef1dfe1fa25111"
+dependencies: ["suites/cmake"]
+
 options:
   utf8proc_enable_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: UTF8PROC_ENABLE_TESTING
+    define: "UTF8PROC_ENABLE_TESTING"
     description: "CMake define -DUTF8PROC_ENABLE_TESTING"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

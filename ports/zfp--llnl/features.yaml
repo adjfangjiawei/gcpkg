@@ -1,47 +1,59 @@
 schema: 1
 port: zfp--llnl
+version: "1.0.1"
+version_range: "1.0.0..6.99.99"
+license: "BSD-3-Clause"
+homepage: "https://zfp.io"
+description: "Compressed floating-point and integer arrays for scientific computing"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/LLNL/zfp/tar.gz/refs/tags/{version}"
+source:
+  url: "https://codeload.github.com/LLNL/zfp/tar.gz/refs/tags/1.0.1"
+  strip: 1
+dependencies: ["suites/cmake"]
 
 options:
   zfp_with_openmp:
-    type: bool
+    type: "bool"
     default: false
-    define: ZFP_WITH_OPENMP
+    define: "ZFP_WITH_OPENMP"
     description: "Enable OpenMP parallel compression"
   zfp_with_cuda:
-    type: bool
+    type: "bool"
     default: false
-    define: ZFP_WITH_CUDA
+    define: "ZFP_WITH_CUDA"
     requires: ["nvidia"]
     description: "Enable CUDA GPU compression"
   build_utilities:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_UTILITIES
+    define: "BUILD_UTILITIES"
     description: "Build zfp CLI utility"
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "Build ZFP unit tests"
   build_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_EXAMPLES
+    define: "BUILD_EXAMPLES"
     description: "Build ZFP examples"
 
 features:
   no-tests:
     default: false
-    description: Skip tests
+    description: "Skip tests"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libzfp.a
+    description: "Build static libzfp.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libzfp.so
+    description: "Build shared libzfp.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

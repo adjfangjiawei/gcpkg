@@ -10,17 +10,6 @@ local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
 
 return recipe.cmake {
-    name = "variant-lite--martinmoene",
-    version = "v2.0.0",
-    license = "BSL-1.0",
-    homepage = "https://github.com/martinmoene/variant-lite",
-    description = "C++17 std::variant backport",
-    source = {
-        url = "https://codeload.github.com/martinmoene/variant-lite/tar.gz/refs/tags/v2.0.0",
-        sha256 = "70c1509e24d03abfd22d2e702ab398238e69658b7b2890ce1d7e9731d6b5a7cb",
-        strip = 1,
-    },
-    dependencies = {},
     cmake = {
         -- Every switch is declared OFF here and turned ON by features.yaml,
         -- so the feature really drives the build instead of being decoration.

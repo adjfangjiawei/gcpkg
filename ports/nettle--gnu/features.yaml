@@ -1,32 +1,43 @@
 schema: 1
 port: nettle--gnu
-
+version: "3.10"
+version_range: "3.0.0..8.99.99"
+license: "LGPL-2.1"
+homepage: "https://www.lysator.liu.se/~nisse/nettle/"
+description: "Nettle low-level cryptographic library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://ftp.gnu.org/gnu/nettle/nettle-{version}.tar.gz"
-# Low-level crypto built on gmp.
-# Feature switches for this port.
+source:
+  strip: 1
+  url: "https://ftp.gnu.org/gnu/nettle/nettle-3.10.tar.gz"
+  sha256: "b4c518adb174e484cb4acea54118f02380c7133771e7e9beb98a0787194ee47c"
+dependencies: ["gmp--gmplib", "suites/autotools"]
+
 options:
   assembler:
-    type: bool
+    type: "bool"
     default: true
     enable: "assembler"
     description: "Enable hand-written assembly routines"
   documentation:
-    type: bool
+    type: "bool"
     default: false
     enable: "documentation"
     description: "Build Nettle documentation"
   fat:
-    type: bool
+    type: "bool"
     default: false
     enable: "fat"
     description: "Enable runtime CPU SIMD dispatch"
   mini_gmp:
-    type: bool
+    type: "bool"
     default: false
     enable: "mini-gmp"
     description: "Use bundled mini-gmp instead of system GMP"
   public_key:
-    type: bool
+    type: "bool"
     default: true
     enable: "public-key"
     description: "Build libhogweed public-key crypto library (requires GMP)"
@@ -34,14 +45,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

@@ -1,16 +1,23 @@
 schema: 1
 port: expected--tartanllama
 version: "1.3.1"
+version_range: "1.0.0..6.99.99"
 license: "CC0-1.0"
 homepage: "https://github.com/TartanLlama/expected"
 description: "C++11/14/17 std::expected implementation with functional-style extensions"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/TartanLlama/expected/tar.gz/refs/tags/v{version}"
 source:
   strip: 1
   url: "https://codeload.github.com/TartanLlama/expected/tar.gz/refs/tags/v1.3.1"
 dependencies: []
+channels:
+  apt: "tl-expected-dev"
+  dnf: "tl-expected-devel"
+  pacman: "tl-expected"
+  vcpkg: "tl-expected"
 
 options:
   disable_exceptions:
@@ -23,3 +30,29 @@ features:
   header-only:
     default: true
     description: "Header-only C++ expected<T, E> library"
+    conflicts: ["system", "apt", "dnf", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["header-only", "apt", "dnf", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (tl-expected-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["header-only", "system", "dnf", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (tl-expected-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["header-only", "system", "apt", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (tl-expected) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["header-only", "system", "apt", "dnf", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (tl-expected) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["header-only", "system", "apt", "dnf", "pacman"]

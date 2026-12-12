@@ -1,35 +1,48 @@
 schema: 1
 port: mold--rui314
-
+version: "3.0.0"
+version_range: "3.0.0..8.99.99"
+license: "MIT"
+homepage: "https://github.com/rui314/mold"
+description: "A modern, ultra-fast ELF linker (drop-in replacement for ld/lld)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/rui314/mold/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/rui314/mold/tar.gz/refs/tags/v3.0.0"
+  strip: 1
+dependencies: ["zlib--madler", "zstd--facebook", "suites/cmake"]
+
 options:
   mold_use_mimalloc:
-    type: bool
+    type: "bool"
     default: false
-    define: MOLD_USE_MIMALLOC
+    define: "MOLD_USE_MIMALLOC"
     description: "Use mimalloc allocator"
   mold_use_system_tbb:
-    type: bool
+    type: "bool"
     default: false
-    define: MOLD_USE_SYSTEM_TBB
+    define: "MOLD_USE_SYSTEM_TBB"
     description: "Use system TBB"
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "Build mold tests"
+
 features:
   no-tests:
     default: false
-    description: Disable upstream test suite
+    description: "Disable upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

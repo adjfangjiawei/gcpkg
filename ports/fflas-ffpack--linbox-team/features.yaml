@@ -1,15 +1,26 @@
 schema: 1
 port: fflas-ffpack--linbox-team
+version: "2.5.0"
+version_range: "2.0.0..7.99.99"
+license: "LGPL-2.1-or-later"
+homepage: "https://github.com/linbox-team/fflas-ffpack"
+description: "FFLAS-FFPACK Finite Field Linear Algebra Subroutines and Package"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+source:
+  strip: 1
+  url: "https://codeload.github.com/linbox-team/fflas-ffpack/tar.gz/refs/tags/v2.5.0"
+dependencies: ["gmp--gmplib", "givaro--linbox-team", "openblas--openmathlib", "suites/autotools"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

@@ -1,1 +1,5 @@
-project: asio-tcp-echo
+name: asio-02-tcp-loopback-echo
+version: 0.1.0
+dependencies:
+  - asio--chriskohlhoff
+project: "asio-tcp-echo"

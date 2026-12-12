@@ -1,3 +1,5 @@
-project: capstone-cmake
+name: capstone-03-cmake-consumer
+version: 0.1.0
 dependencies:
-  - capstone
+  - capstone--capstone-engine
+project: "capstone-cmake"

@@ -1,0 +1,4 @@
+name: libssh2-01-basic
+version: 0.1.0
+dependencies:
+  - libssh2

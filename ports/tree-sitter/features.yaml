@@ -1,27 +1,79 @@
 schema: 1
 port: tree-sitter
+version: "0.27.2"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://tree-sitter.github.io"
+description: "Incremental parsing system and C runtime library for programming tools"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/tree-sitter/tree-sitter/tar.gz/refs/tags/v{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/tree-sitter/tree-sitter/tar.gz/refs/tags/v0.27.2"
+dependencies: []
+channels:
+  apt: "libtree-sitter-dev"
+  dnf: "tree-sitter-devel"
+  brew: "tree-sitter"
+  pacman: "tree-sitter"
+  vcpkg: "tree-sitter"
 
 options:
   amalgamated:
-    type: bool
+    type: "bool"
     default: false
-    var: AMALGAMATED
+    var: "AMALGAMATED"
     on_value: "1"
     off_value: "0"
     description: "Build tree-sitter from single amalgamated lib.c unit"
   cflags:
-    type: string
+    type: "string"
     default: ""
-    var: CFLAGS
+    var: "CFLAGS"
     description: "Extra C compiler flags for tree-sitter"
 
 features:
   static:
     default: true
-    description: Build static libtree-sitter.a
+    description: "Build static libtree-sitter.a"
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libtree-sitter.so
+    description: "Build shared libtree-sitter.so"
     conflicts: ["static"]
+  source:
+    default: true
+    description: "Install from source into gcpkg store (default)"
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["source", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libtree-sitter-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["source", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (tree-sitter-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["source", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (tree-sitter) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["source", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (tree-sitter) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["source", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (tree-sitter) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["source", "system", "apt", "dnf", "brew", "pacman"]

@@ -1,89 +1,100 @@
 schema: 1
 port: uriparser
-
+version: "634b678"
+version_range: "634b678..9999.99.99"
+license: "BSD-3-Clause"
+homepage: "https://github.com/uriparser/uriparser"
+description: "Strictly RFC 3986 compliant URI parsing library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/uriparser/uriparser/tar.gz/{version}fa858abf1d1ebc0634e96e9e29596e92a"
-# uriparser pinned at 634b678 (the exact commit ada 2.9.2 benchmarks use).
-# Requires: gates the source-built googletest dependency for the test suite.
+source:
+  sha256: "91356109d1ec6ae4a4380653905acebde44d40f60fba94095596195bc58799b0"
+  url: "https://codeload.github.com/uriparser/uriparser/tar.gz/634b678fa858abf1d1ebc0634e96e9e29596e92a"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 options:
   uriparser_build_char:
-    type: bool
+    type: "bool"
     default: true
-    define: URIPARSER_BUILD_CHAR
+    define: "URIPARSER_BUILD_CHAR"
     description: "Build code supporting data type 'char'"
   uriparser_build_docs:
-    type: bool
+    type: "bool"
     default: false
-    define: URIPARSER_BUILD_DOCS
+    define: "URIPARSER_BUILD_DOCS"
     description: "Build API documentation (requires Doxygen, Graphviz, and (optional) Qt's qhelpgenerator)"
   uriparser_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: URIPARSER_BUILD_TESTS
+    define: "URIPARSER_BUILD_TESTS"
     description: "Build test suite (requires GTest >=1.8.0)"
   uriparser_build_tools:
-    type: bool
+    type: "bool"
     default: true
-    define: URIPARSER_BUILD_TOOLS
+    define: "URIPARSER_BUILD_TOOLS"
     description: "Build tools (e.g. CLI \"uriparse\")"
   uriparser_build_wchar_t:
-    type: bool
+    type: "bool"
     default: true
-    define: URIPARSER_BUILD_WCHAR_T
+    define: "URIPARSER_BUILD_WCHAR_T"
     description: "Build code supporting data type 'wchar_t'"
   uriparser_enable_install:
-    type: bool
+    type: "bool"
     default: true
-    define: URIPARSER_ENABLE_INSTALL
+    define: "URIPARSER_ENABLE_INSTALL"
     description: "Enable installation of uriparser"
   uriparser_warnings_as_errors:
-    type: bool
+    type: "bool"
     default: false
-    define: URIPARSER_WARNINGS_AS_ERRORS
+    define: "URIPARSER_WARNINGS_AS_ERRORS"
     description: "Treat all compiler warnings as errors"
 
 features:
   char:
     default: true
-    description: Build the char* API
+    description: "Build the char* API"
     args: ["-DURIPARSER_BUILD_CHAR=ON"]
   wchar:
     default: true
-    description: Build the wchar_t* API
+    description: "Build the wchar_t* API"
     args: ["-DURIPARSER_BUILD_WCHAR_T=ON"]
   tools:
     default: true
-    description: Build the uriparse CLI
+    description: "Build the uriparse CLI"
     args: ["-DURIPARSER_BUILD_TOOLS=ON"]
   no-tools:
     default: false
-    description: Opt out of the uriparse CLI
+    description: "Opt out of the uriparse CLI"
     conflicts: ["tools"]
   tests:
     default: true
-    description: Build and run the upstream testrunner (source-built googletest)
+    description: "Build and run the upstream testrunner (source-built googletest)"
     requires: ["googletest--google"]
     args: ["-DURIPARSER_BUILD_TESTS=ON"]
     conflicts: ["no-tests"]
   no-tests:
     default: false
-    description: Opt out of the upstream test suite
+    description: "Opt out of the upstream test suite"
     conflicts: ["tests"]
   license:
     default: true
-    description: Install upstream COPYING (BSD-3-Clause) under share/doc/uriparser
+    description: "Install upstream COPYING (BSD-3-Clause) under share/doc/uriparser"
     args: []
   no-license:
     default: false
-    description: Opt out of the license file
+    description: "Opt out of the license file"
     args: []
     conflicts: ["license"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries (mutually exclusive build shape)
+    description: "Build shared libraries (mutually exclusive build shape)"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

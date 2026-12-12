@@ -1,1 +1,5 @@
-project: libyaml-parse
+name: libyaml-parse_yaml_doc
+version: 0.1.0
+dependencies:
+  - libyaml--yaml
+project: "libyaml-parse"

@@ -1,16 +1,20 @@
 schema: 1
 port: miniaudio--mackron
 version: "0.11.26"
+version_range: "0.0.0..5.99.99"
 license: "MIT-0 OR Unlicense"
 homepage: "https://miniaud.io"
 description: "Single-file audio playback, capture, decoding, and DSP library in C"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/mackron/miniaudio/tar.gz/refs/tags/{version}"
 source:
   url: "https://codeload.github.com/mackron/miniaudio/tar.gz/refs/tags/0.11.26"
   strip: 1
 dependencies: []
+channels:
+  vcpkg: "miniaudio"
 
 options:
   no_decoding:
@@ -38,3 +42,9 @@ features:
   header-only:
     default: true
     description: "Single-header C audio library"
+    conflicts: ["vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (miniaudio) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["header-only"]

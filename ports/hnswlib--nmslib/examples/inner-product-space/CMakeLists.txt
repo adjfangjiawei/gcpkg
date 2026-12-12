@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(hnswlib_inner_product_space LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(hnswlib CONFIG REQUIRED)
+add_executable(hnswlib_inner_product_space src/main.cpp)
+target_link_libraries(hnswlib_inner_product_space PRIVATE hnswlib::hnswlib)

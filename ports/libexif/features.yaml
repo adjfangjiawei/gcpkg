@@ -1,17 +1,28 @@
 schema: 1
 port: libexif
-
+version: "0.6.24"
+version_range: "0.0.0..5.99.99"
+license: "LGPL-2.1"
+homepage: "https://github.com/libexif/libexif"
+description: "EXIF tag parsing library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/libexif/libexif/tar.gz/refs/tags/libexif-{version_underscore}-release"
-# EXIF tag parser; GitHub tag ships only configure.ac.
-# Feature switches for this port.
+source:
+  url: "https://codeload.github.com/libexif/libexif/tar.gz/refs/tags/libexif-0_6_24-release"
+  strip: 1
+  sha256: "d3fb7c47829ec4d2def39aa38f4c35a0891763448a05dbf216a329a12bf198f9"
+dependencies: ["suites/autotools"]
+
 options:
   docs:
-    type: bool
+    type: "bool"
     default: false
     enable: "docs"
     description: "Configure switch --enable-docs / --disable-docs"
   nls:
-    type: bool
+    type: "bool"
     default: false
     enable: "nls"
     description: "Configure switch --enable-nls / --disable-nls"
@@ -19,14 +30,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

@@ -1,67 +1,78 @@
 schema: 1
 port: libpcap--tcpdump
-
+version: "1.10.5"
+version_range: "1.0.0..6.99.99"
+license: "BSD-3-Clause"
+homepage: "https://www.tcpdump.org"
+description: "Packet capture library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://www.tcpdump.org/release/libpcap-{version}.tar.xz"
-# ONE feature description per library. Enabled features inject
-# build arguments without editing build.lua.
+source:
+  url: "https://www.tcpdump.org/release/libpcap-1.10.5.tar.xz"
+  sha256: "84fa89ac6d303028c1c5b754abff77224f45eca0a94eb1a34ff0aa9ceece3925"
+  strip: 1
+dependencies: ["suites/autotools"]
+
 options:
   bluetooth:
-    type: bool
+    type: "bool"
     default: false
     enable: "bluetooth"
     description: "Enable Bluetooth capture"
   dag:
-    type: bool
+    type: "bool"
     default: false
     enable: "dag"
     description: "Configure switch --enable-dag / --disable-dag"
   dbus:
-    type: bool
+    type: "bool"
     default: false
     enable: "dbus"
     description: "Enable D-Bus packet capture"
   ipv6:
-    type: bool
+    type: "bool"
     default: true
     enable: "ipv6"
     description: "Enable IPv6 support"
   libnl:
-    type: bool
+    type: "bool"
     default: false
     with: "libnl"
     description: "Enable netlink support via libnl"
   netmap:
-    type: bool
+    type: "bool"
     default: false
     enable: "netmap"
     description: "Configure switch --enable-netmap / --disable-netmap"
   rdma:
-    type: bool
+    type: "bool"
     default: false
     enable: "rdma"
     description: "Enable RDMA/InfiniBand capture"
   remote:
-    type: bool
+    type: "bool"
     default: false
     enable: "remote"
     description: "Enable rpcap remote packet capture"
   septel:
-    type: bool
+    type: "bool"
     default: false
     enable: "septel"
     description: "Configure switch --enable-septel / --disable-septel"
   snf:
-    type: bool
+    type: "bool"
     default: false
     enable: "snf"
     description: "Configure switch --enable-snf / --disable-snf"
   tc:
-    type: bool
+    type: "bool"
     default: false
     enable: "tc"
     description: "Configure switch --enable-tc / --disable-tc"
   usb:
-    type: bool
+    type: "bool"
     default: false
     enable: "usb"
     description: "Enable Linux USB capture"
@@ -69,14 +80,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared"]
     conflicts: ["static"]

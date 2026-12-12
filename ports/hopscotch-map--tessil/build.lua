@@ -36,10 +36,9 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
-local cmake = require("gcpkg.build_rules").load("cmake")
 local helpers = require("gcpkg.port_helpers")
 
-local VERSION = "2.3.1"
+local VERSION = (GCPKG_PORT_META and tostring(GCPKG_PORT_META.version)) or "2.3.1"
 
 local HEADERS = {
     "tsl/hopscotch_map.h",
@@ -180,7 +179,7 @@ local function run_upstream_tests(ctx, incdir, boost_inc)
     -- cmake_minimum_required(3.8) and the no-probe table come from gcpkg.  The
     -- launcher is the port's own decision (it filters warnings out of upstream
     -- test output), so it is the one thing passed here.
-    cmake.driver {
+    ctx.build_rule("cmake").driver {
         src = testsdir, build_dir = dbuild,
         defines = { CMAKE_CXX_COMPILER_LAUNCHER = launcher },
         exec = ctx.exec, log = ctx.log, env = ctx.env, jobs = ctx.jobs,
@@ -232,17 +231,6 @@ local function run_upstream_tests(ctx, incdir, boost_inc)
 end
 
 return recipe.cmake {
-    name = "hopscotch-map--tessil",
-    version = VERSION,
-    license = "MIT",
-    homepage = "https://github.com/Tessil/hopscotch-map",
-    description = "C++ hash maps and sets using hopscotch hashing (tsl::hopscotch_map)",
-    source = {
-        url = "https://codeload.github.com/Tessil/hopscotch-map/tar.gz/refs/tags/v2.3.1",
-        sha256 = "53dab49005cd5dc859f2546d0d3eef058ec7fb3b74fc3b19f4965a9a151e9b20",
-        strip = 1,
-    },
-    dependencies = {},
     cmake = {
         defines = { CMAKE_INSTALL_INCLUDEDIR = "include", CMAKE_INSTALL_DATAROOTDIR = "share" },
     },

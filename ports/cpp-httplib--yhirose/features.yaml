@@ -1,77 +1,123 @@
 schema: 1
 port: cpp-httplib--yhirose
-
+version: "0.70.0"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://github.com/yhirose/cpp-httplib"
+description: "Header-only C++ HTTP/HTTPS client and server"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/yhirose/cpp-httplib/tar.gz/refs/tags/v{version}"
-# Header-only HTTP/HTTPS library; `tls` feature pulls openssl + zlib.
+source:
+  url: "https://codeload.github.com/yhirose/cpp-httplib/tar.gz/refs/tags/v0.70.0"
+  strip: 1
+dependencies: []
+channels:
+  apt: "libcpp-httplib-dev"
+  dnf: "cpp-httplib-devel"
+  brew: "cpp-httplib"
+  vcpkg: "cpp-httplib"
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   httplib_compile:
-    type: bool
+    type: "bool"
     default: false
-    define: HTTPLIB_COMPILE
+    define: "HTTPLIB_COMPILE"
     description: "CMake define -DHTTPLIB_COMPILE"
   httplib_install:
-    type: bool
+    type: "bool"
     default: true
-    define: HTTPLIB_INSTALL
+    define: "HTTPLIB_INSTALL"
     description: "CMake define -DHTTPLIB_INSTALL"
   httplib_require_brotli:
-    type: bool
+    type: "bool"
     default: false
-    define: HTTPLIB_REQUIRE_BROTLI
+    define: "HTTPLIB_REQUIRE_BROTLI"
     description: "CMake define -DHTTPLIB_REQUIRE_BROTLI"
   httplib_require_openssl:
-    type: bool
+    type: "bool"
     default: false
-    define: HTTPLIB_REQUIRE_OPENSSL
+    define: "HTTPLIB_REQUIRE_OPENSSL"
     description: "CMake define -DHTTPLIB_REQUIRE_OPENSSL"
   httplib_require_zlib:
-    type: bool
+    type: "bool"
     default: false
-    define: HTTPLIB_REQUIRE_ZLIB
+    define: "HTTPLIB_REQUIRE_ZLIB"
     description: "CMake define -DHTTPLIB_REQUIRE_ZLIB"
   httplib_use_brotli_if_available:
-    type: bool
+    type: "bool"
     default: false
-    define: HTTPLIB_USE_BROTLI_IF_AVAILABLE
+    define: "HTTPLIB_USE_BROTLI_IF_AVAILABLE"
     description: "CMake define -DHTTPLIB_USE_BROTLI_IF_AVAILABLE"
   httplib_use_openssl_if_available:
-    type: bool
+    type: "bool"
     default: false
-    define: HTTPLIB_USE_OPENSSL_IF_AVAILABLE
+    define: "HTTPLIB_USE_OPENSSL_IF_AVAILABLE"
     description: "CMake define -DHTTPLIB_USE_OPENSSL_IF_AVAILABLE"
   httplib_use_zlib_if_available:
-    type: bool
+    type: "bool"
     default: false
-    define: HTTPLIB_USE_ZLIB_IF_AVAILABLE
+    define: "HTTPLIB_USE_ZLIB_IF_AVAILABLE"
     description: "CMake define -DHTTPLIB_USE_ZLIB_IF_AVAILABLE"
   httplib_use_zstd_if_available:
-    type: bool
+    type: "bool"
     default: false
-    define: HTTPLIB_USE_ZSTD_IF_AVAILABLE
+    define: "HTTPLIB_USE_ZSTD_IF_AVAILABLE"
     description: "CMake define -DHTTPLIB_USE_ZSTD_IF_AVAILABLE"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
   tls:
     default: true
-    description: Enable openssl, zlib
-    requires: [openssl, zlib--madler]
+    description: "Enable openssl, zlib"
+    requires: ["openssl", "zlib--madler"]
     args: ["-DHTTPLIB_REQUIRE_OPENSSL=ON", "-DHTTPLIB_REQUIRE_ZLIB=ON"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libcpp-httplib-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (cpp-httplib-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (cpp-httplib) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (cpp-httplib) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew"]

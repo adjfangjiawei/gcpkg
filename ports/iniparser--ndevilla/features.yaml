@@ -1,45 +1,58 @@
 schema: 1
 port: iniparser--ndevilla
-
+version: "4.3.2"
+version_range: "4.0.0..9.99.99"
+license: "MIT"
+homepage: "https://gitlab.com/iniparser/iniparser"
+description: "Standalone C library offering parsing of INI files"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/ndevilla/iniparser/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/ndevilla/iniparser/tar.gz/refs/tags/v4.3.2"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 options:
   build_docs:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_DOCS
+    define: "BUILD_DOCS"
     description: "Build Doxygen documentation"
   build_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_EXAMPLES
+    define: "BUILD_EXAMPLES"
     description: "Build example programs"
   build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTS
+    define: "BUILD_TESTS"
     description: "Build unit tests"
   build_static_libs:
-    type: bool
+    type: "bool"
     default: true
-    define: BUILD_STATIC_LIBS
+    define: "BUILD_STATIC_LIBS"
     description: "Build static libiniparser"
   build_shared_libs:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_SHARED_LIBS
+    define: "BUILD_SHARED_LIBS"
     description: "Build shared libiniparser"
+
 features:
   no-tests:
     default: false
-    description: Disable upstream test suite
+    description: "Disable upstream test suite"
     args: ["-DBUILD_TESTS=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_STATIC_LIBS=ON", "-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON", "-DBUILD_STATIC_LIBS=OFF"]
     conflicts: ["static"]

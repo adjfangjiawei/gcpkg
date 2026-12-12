@@ -1,137 +1,182 @@
 schema: 1
 port: yaml-cpp--jbeder
-
+version: "0.8.0"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://github.com/jbeder/yaml-cpp"
+description: "YAML parser and emitter in C++"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/jbeder/yaml-cpp/tar.gz/refs/tags/{version}"
-# yaml-cpp 0.8.0: a compiled C++ library (libyaml-cpp) with upstream's CMake
-# install rules (headers, library, yaml-cpp-config.cmake, yaml-cpp.pc) and
-# upstream's GoogleTest suite run against the gcpkg googletest port.
+source:
+  url: "https://codeload.github.com/jbeder/yaml-cpp/tar.gz/refs/tags/0.8.0"
+  sha256: "fbe74bbdcee21d656715688706da3c8becfd946d92cd44705cc6098bb23b3a16"
+  strip: 1
+dependencies: []
+channels:
+  apt: "libyaml-cpp-dev"
+  dnf: "yaml-cpp-devel"
+  brew: "yaml-cpp"
+  pacman: "yaml-cpp"
+  vcpkg: "yaml-cpp"
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   yaml_build_shared_libs:
-    type: bool
+    type: "bool"
     default: false
-    define: YAML_BUILD_SHARED_LIBS
+    define: "YAML_BUILD_SHARED_LIBS"
     description: "Build yaml-cpp shared library"
   yaml_cpp_build_contrib:
-    type: bool
+    type: "bool"
     default: true
-    define: YAML_CPP_BUILD_CONTRIB
+    define: "YAML_CPP_BUILD_CONTRIB"
     description: "Enable yaml-cpp contrib in library"
   yaml_cpp_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: YAML_CPP_BUILD_TESTS
+    define: "YAML_CPP_BUILD_TESTS"
     description: "Enable yaml-cpp tests"
   yaml_cpp_build_tools:
-    type: bool
+    type: "bool"
     default: false
-    define: YAML_CPP_BUILD_TOOLS
+    define: "YAML_CPP_BUILD_TOOLS"
     description: "Enable parse tools"
   yaml_cpp_format_source:
-    type: bool
+    type: "bool"
     default: false
-    define: YAML_CPP_FORMAT_SOURCE
+    define: "YAML_CPP_FORMAT_SOURCE"
     description: "Format source"
   yaml_cpp_install:
-    type: bool
+    type: "bool"
     default: true
-    define: YAML_CPP_INSTALL
+    define: "YAML_CPP_INSTALL"
     description: "Enable generation of yaml-cpp install targets"
   yaml_msvc_shared_rt:
-    type: bool
+    type: "bool"
     default: true
-    define: YAML_MSVC_SHARED_RT
+    define: "YAML_MSVC_SHARED_RT"
     description: "MSVC: Build yaml-cpp with shared runtime libs (/MD)"
 
 features:
   install:
     default: true
-    description: Install the include/yaml-cpp tree, the library and the CMake/pkg-config metadata
+    description: "Install the include/yaml-cpp tree, the library and the CMake/pkg-config metadata"
     requires: []
     args: []
   no-install:
     default: false
-    description: Opt out of installing anything
+    description: "Opt out of installing anything"
     args: []
     conflicts: ["install"]
   static:
     default: true
-    description: Build libyaml-cpp.a (upstream default)
+    description: "Build libyaml-cpp.a (upstream default)"
     requires: []
     args: ["-DYAML_BUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build libyaml-cpp.so instead of the static archive
+    description: "Build libyaml-cpp.so instead of the static archive"
     args: ["-DYAML_BUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
   tests:
     default: true
-    description: >-
-      Build and run upstream's GoogleTest suite (one yaml-cpp-tests binary from
-      test/*.cpp, integration/, node/ and new-api/) in a second build directory,
-      with the vendored GoogleTest replaced by the gcpkg googletest port
+    description: "Build and run upstream's GoogleTest suite (one yaml-cpp-tests binary from test/*.cpp, integration/, node/ and new-api/) in a second build directory, with the vendored GoogleTest replaced by the gcpkg googletest port"
     requires: ["googletest--google"]
     args: []
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
     conflicts: ["tests"]
   cmake-package:
     default: true
-    description: Assert upstream's lib/cmake/yaml-cpp/yaml-cpp-config.cmake export
+    description: "Assert upstream's lib/cmake/yaml-cpp/yaml-cpp-config.cmake export"
     requires: []
     args: []
   no-cmake-package:
     default: false
-    description: Skip the CMake package assertions
+    description: "Skip the CMake package assertions"
     args: []
     conflicts: ["cmake-package"]
   pkgconfig:
     default: true
-    description: Assert upstream's generated lib/pkgconfig/yaml-cpp.pc
+    description: "Assert upstream's generated lib/pkgconfig/yaml-cpp.pc"
     requires: []
     args: []
   no-pkgconfig:
     default: false
-    description: Skip the .pc assertion
+    description: "Skip the .pc assertion"
     args: []
     conflicts: ["pkgconfig"]
   sanity:
     default: true
-    description: >-
-      Compile and run a consumer TU against the installed library: load a
-      document, typed access to nested maps/sequences, mutate + emit + re-parse,
-      and ParserException on a malformed document
+    description: "Compile and run a consumer TU against the installed library: load a document, typed access to nested maps/sequences, mutate + emit + re-parse, and ParserException on a malformed document"
     requires: []
     args: []
   no-sanity:
     default: false
-    description: Opt out of the consumer TU
+    description: "Opt out of the consumer TU"
     args: []
     conflicts: ["sanity"]
   docs:
     default: true
-    description: Install README.md and CONTRIBUTING.md under share/doc/yaml-cpp
+    description: "Install README.md and CONTRIBUTING.md under share/doc/yaml-cpp"
     requires: []
     args: []
   no-docs:
     default: false
-    description: Opt out of the documentation
+    description: "Opt out of the documentation"
     args: []
     conflicts: ["docs"]
   license:
     default: true
-    description: Install LICENSE (MIT)
+    description: "Install LICENSE (MIT)"
     requires: []
     args: []
   no-license:
     default: false
-    description: Opt out of the license file
+    description: "Opt out of the license file"
     args: []
     conflicts: ["license"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libyaml-cpp-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (yaml-cpp-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (yaml-cpp) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (yaml-cpp) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (yaml-cpp) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]

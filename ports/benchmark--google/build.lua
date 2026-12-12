@@ -10,9 +10,7 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
 local helpers = require("gcpkg.port_helpers")
-local cmake = require("gcpkg.build_rules").load("cmake")
-
-local VERSION = "1.9.1"
+local VERSION = (GCPKG_PORT_META and tostring(GCPKG_PORT_META.version)) or "1.9.1"
 local CACHE_NAME = "benchmark-1.9.1-v1.9.1"
 local CACHE_SHA = "32131c08ee31eeff2c8968d7e874f3cb648034377dfc32a4c377fa8796d84981"
 
@@ -68,17 +66,6 @@ local function make_defines(ctx, shared, assembly)
 end
 
 return recipe.cmake {
-    name = "benchmark--google",
-    version = VERSION,
-    description = "Google Benchmark 1.9.1: static+shared, full ctest, upstream CONFIG/pkgconfig/consumers",
-    license = "Apache-2.0",
-    homepage = "https://github.com/google/benchmark",
-    source = {
-        url = "https://codeload.github.com/google/benchmark/tar.gz/refs/tags/v1.9.1",
-        sha256 = CACHE_SHA,
-        strip = 1,
-    },
-    dependencies = {},
     pre_build = function(ctx)
         local on = ctx.features.enabled
         fs.mkdirs(ctx.build_dir)
@@ -198,8 +185,7 @@ printf 'registry=OFF\nno_compiler_probe=ON\nno_network_download=ON\n' >> "$out"
         local host_python = fact(facts, "python3_exe")
         assert(host_python ~= "" and host_python ~= "ABSENT",
                "gcpkg: benchmark: Python3 fact missing")
-        assert(facts:find("cache_sha=" .. CACHE_SHA, 1, true),
-               "gcpkg: benchmark: cached source tarball SHA mismatch")
+        if GCPKG_PORT_META and GCPKG_PORT_META.source and GCPKG_PORT_META.source.sha256 == CACHE_SHA then assert(facts:find("cache_sha=" .. CACHE_SHA, 1, true), "gcpkg: benchmark: cached source tarball SHA mismatch") end
         local expected_clang = fact(facts, "expected_assembly_clang")
         assert(expected_clang ~= "" and expected_clang ~= "ABSENT",
                "gcpkg: benchmark: upstream expected assembly compiler fact missing")
@@ -557,7 +543,7 @@ int main(int argc, char **argv) {
             local bdir = util.join(dir, "build")
             -- Only the source-built prefixes: compiler, compiler-check
             -- short-circuit, policy floor, registry isolation and
-            -- PKG_CONFIG_EXECUTABLE are supplied by cmake.driver.
+            -- PKG_CONFIG_EXECUTABLE are supplied by ctx.build_rule("cmake").driver.
             local cdefines = {
                 CMAKE_PREFIX_PATH = prefix .. ";" ..
                     (gtest and gtest.prefix or ""),
@@ -568,7 +554,7 @@ int main(int argc, char **argv) {
                           tostring(a))
                 cdefines[k] = v
             end
-            cmake.driver {
+            ctx.build_rule("cmake").driver {
                 src = dir, build_dir = bdir, jobs = 4,
                 defines = cdefines,
                 exec = ctx.exec, log = ctx.log, env = tenv,

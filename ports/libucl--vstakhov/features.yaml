@@ -1,35 +1,48 @@
 schema: 1
 port: libucl--vstakhov
-
+version: "0.10.0"
+version_range: "0.0.0..5.99.99"
+license: "BSD-2-Clause"
+homepage: "https://github.com/vstakhov/libucl"
+description: "Universal Configuration Library parser (JSON/nginx/UCL superset)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/vstakhov/libucl/tar.gz/refs/tags/{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/vstakhov/libucl/tar.gz/refs/tags/0.10.0"
+dependencies: ["suites/cmake"]
+
 options:
   enable_lua:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_LUA
+    define: "ENABLE_LUA"
     description: "Enable Lua bindings"
   enable_url_include:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_URL_INCLUDE
+    define: "ENABLE_URL_INCLUDE"
     description: "Enable URL include via libcurl"
   enable_url_sign:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_URL_SIGN
+    define: "ENABLE_URL_SIGN"
     description: "Enable signature verification"
+
 features:
   no-tests:
     default: false
-    description: Disable upstream test suite
+    description: "Disable upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

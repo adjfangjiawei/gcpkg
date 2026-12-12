@@ -1,22 +1,30 @@
 schema: 1
 port: uni-algo
-
+version: "v1.2.0"
+version_range: "1.0.0..6.99.99"
+license: "Public-Domain"
+homepage: "https://github.com/uni-algo/uni-algo"
+description: "Unicode algorithms for C++: case conversion, normalization, segmentation, properties, transliteration"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/uni-algo/uni-algo/tar.gz/refs/tags/{version}"
-# Upstream root CMakeLists.txt options:
-#   BUILD_SHARED_LIBS / UNI_ALGO_HEADER_ONLY / UNI_ALGO_INSTALL
-# and upstream's test/ directory is a separate CMake project driven by its own
-# switches (BUILD_UNI_ALGO, TEST_STANDALONE, ...), which the `tests` and
-# `standalone` features use.
+source:
+  strip: 1
+  url: "https://codeload.github.com/uni-algo/uni-algo/tar.gz/refs/tags/v1.2.0"
+  sha256: "f2a1539cd8635bc6088d05144a73ecfe7b4d74ee0361fabed6f87f9f19e74ca9"
+dependencies: ["suites/cmake"]
+
 options:
   uni_algo_header_only:
-    type: bool
+    type: "bool"
     default: false
-    define: UNI_ALGO_HEADER_ONLY
+    define: "UNI_ALGO_HEADER_ONLY"
     description: "Header-only"
   uni_algo_install:
-    type: bool
+    type: "bool"
     default: false
-    define: UNI_ALGO_INSTALL
+    define: "UNI_ALGO_INSTALL"
     description: "Generate install targets"
 
 features:
@@ -46,7 +54,7 @@ features:
     args: ["-DUNI_ALGO_INSTALL=ON"]
   no-install:
     default: false
-    description: Opt out of the install capability (same switch, reversed)
+    description: "Opt out of the install capability (same switch, reversed)"
     conflicts: ["install"]
     args: ["-DUNI_ALGO_INSTALL=OFF"]
   tests:
@@ -55,7 +63,7 @@ features:
     args: []
   no-tests:
     default: false
-    description: Opt out of the upstream test project
+    description: "Opt out of the upstream test project"
     conflicts: ["tests"]
     args: ["-DBUILD_TESTING=OFF"]
   standalone:
@@ -64,7 +72,7 @@ features:
     args: []
   no-standalone:
     default: false
-    description: Opt out of the standalone-header checks
+    description: "Opt out of the standalone-header checks"
     conflicts: ["standalone"]
     args: []
   pkgconfig:
@@ -73,7 +81,7 @@ features:
     args: []
   no-pkgconfig:
     default: false
-    description: Opt out of the generated pkg-config file
+    description: "Opt out of the generated pkg-config file"
     conflicts: ["pkgconfig"]
     args: []
   cmake-package:
@@ -82,7 +90,7 @@ features:
     args: []
   no-cmake-package:
     default: false
-    description: Opt out of the CONFIG package check
+    description: "Opt out of the CONFIG package check"
     conflicts: ["cmake-package"]
     args: []
   sanity:
@@ -91,7 +99,7 @@ features:
     args: []
   no-sanity:
     default: false
-    description: Opt out of the installed-tree consumer check
+    description: "Opt out of the installed-tree consumer check"
     conflicts: ["sanity"]
     args: []
   docs:
@@ -100,7 +108,7 @@ features:
     args: []
   no-docs:
     default: false
-    description: Opt out of the documentation install
+    description: "Opt out of the documentation install"
     conflicts: ["docs"]
     args: []
   license:
@@ -109,6 +117,6 @@ features:
     args: []
   no-license:
     default: false
-    description: Opt out of the license install
+    description: "Opt out of the license install"
     conflicts: ["license"]
     args: []

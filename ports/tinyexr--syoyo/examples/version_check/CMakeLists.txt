@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(tinyexr_version_check LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(tinyexr CONFIG REQUIRED)
+add_executable(tinyexr_version_check main.cpp)
+target_link_libraries(tinyexr_version_check PRIVATE tinyexr::tinyexr)

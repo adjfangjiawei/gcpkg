@@ -1,1 +1,5 @@
-project: libunistring-utf8
+name: libunistring-utf8_case_and_width
+version: 0.1.0
+dependencies:
+  - libunistring--gnu
+project: "libunistring-utf8"

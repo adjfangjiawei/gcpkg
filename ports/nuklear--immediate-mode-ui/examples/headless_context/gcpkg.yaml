@@ -1,1 +1,5 @@
-project: nuklear-ctx
+name: nuklear-headless_context
+version: 0.1.0
+dependencies:
+  - nuklear--immediate-mode-ui
+project: "nuklear-ctx"

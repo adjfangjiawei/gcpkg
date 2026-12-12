@@ -1,46 +1,87 @@
 schema: 1
 port: cpr--libcpr
+version: "1.15.1"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://docs.libcpr.org"
+description: "C++ Requests: Curl for People, a spiritual port of Python Requests"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/libcpr/cpr/tar.gz/refs/tags/{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/libcpr/cpr/tar.gz/refs/tags/1.15.1"
+dependencies: ["curl"]
+channels:
+  brew: "cpr"
+  pacman: "cpr"
+  vcpkg: "cpr"
 
 options:
   cpr_use_system_curl:
-    type: bool
+    type: "bool"
     default: true
-    define: CPR_USE_SYSTEM_CURL
+    define: "CPR_USE_SYSTEM_CURL"
     description: "Use gcpkg's curl port instead of downloading curl via FetchContent"
   cpr_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: CPR_BUILD_TESTS
+    define: "CPR_BUILD_TESTS"
     description: "Build cpr unit test suite"
   cpr_build_tests_ssl:
-    type: bool
+    type: "bool"
     default: false
-    define: CPR_BUILD_TESTS_SSL
+    define: "CPR_BUILD_TESTS_SSL"
     description: "Build cpr SSL unit tests"
   cpr_enable_ssl:
-    type: bool
+    type: "bool"
     default: true
-    define: CPR_ENABLE_SSL
+    define: "CPR_ENABLE_SSL"
     description: "Enable HTTPS/SSL support"
   cpr_enable_cppcheck:
-    type: bool
+    type: "bool"
     default: false
-    define: CPR_ENABLE_CPPCHECK
+    define: "CPR_ENABLE_CPPCHECK"
     description: "Run cppcheck static analyzer"
 
 features:
   no-tests:
     default: false
-    description: Skip cpr tests
+    description: "Skip cpr tests"
     args: ["-DCPR_BUILD_TESTS=OFF"]
   static:
     default: true
-    description: Build static libcpr.a
+    description: "Build static libcpr.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libcpr.so
+    description: "Build shared libcpr.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (cpr) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (cpr) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (cpr) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "brew", "pacman"]

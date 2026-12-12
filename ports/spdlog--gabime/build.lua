@@ -32,10 +32,9 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
-local cmake = require("gcpkg.build_rules").load("cmake")
 local helpers = require("gcpkg.port_helpers")
 
-local VERSION = "1.15.3"
+local VERSION = (GCPKG_PORT_META and tostring(GCPKG_PORT_META.version)) or "1.15.3"
 local SOURCE_SHA = "15a04e69c222eb6c01094b5c7ff8a249b36bb22788d72519646fb85feb267e67"
 
 local PROBE = [==[
@@ -120,7 +119,7 @@ local function run_upstream_tests(ctx)
     local jobs = tostring(ctx.jobs or 4)
     local dbuild = util.join(ctx.build_dir, "tests-build")
     local libdirs = dep_libdirs(ctx)
-    cmake.driver {
+    ctx.build_rule("cmake").driver {
         src = ctx.src, build_dir = dbuild, jobs = ctx.jobs,
         exec = ctx.exec, log = ctx.log, env = ctx.env,
         defines = {
@@ -191,17 +190,6 @@ local function run_upstream_tests(ctx)
 end
 
 return recipe.cmake {
-    name = "spdlog--gabime",
-    version = VERSION,
-    license = "MIT",
-    homepage = "https://github.com/gabime/spdlog",
-    description = "Fast C++ logging library",
-    source = {
-        url = "https://codeload.github.com/gabime/spdlog/tar.gz/refs/tags/v1.15.3",
-        sha256 = SOURCE_SHA,
-        strip = 1,
-    },
-    dependencies = {},
     cmake = {
         defines = function(ctx)
             local on = ctx.features.enabled

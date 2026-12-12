@@ -1,37 +1,48 @@
 schema: 1
 port: unordered-dense--martinus
-
+version: "5.4.0"
+version_range: "5.0.0..10.99.99"
+license: "MIT"
+homepage: "https://github.com/martinus/unordered_dense"
+description: "Fast header-only robin-hood hash map and set"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/martinus/unordered_dense/tar.gz/refs/tags/v{version}"
-# Header-only robin-hood hash map/set.
+source:
+  url: "https://codeload.github.com/martinus/unordered_dense/tar.gz/refs/tags/v5.4.0"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 options:
   ankerl_enable_example:
-    type: bool
+    type: "bool"
     default: false
-    define: ANKERL_ENABLE_EXAMPLE
+    define: "ANKERL_ENABLE_EXAMPLE"
     description: "CMake define -DANKERL_ENABLE_EXAMPLE"
   ankerl_enable_modules:
-    type: bool
+    type: "bool"
     default: false
-    define: ANKERL_ENABLE_MODULES
+    define: "ANKERL_ENABLE_MODULES"
     description: "CMake define -DANKERL_ENABLE_MODULES"
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

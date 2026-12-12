@@ -32,9 +32,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
-local cmake = require("gcpkg.build_rules").load("cmake")
-
-local VERSION = "3.11.3"
+local VERSION = (GCPKG_PORT_META and tostring(GCPKG_PORT_META.version)) or "3.11.3"
 local SOURCE_SHA = "0d8ef5af7f9794e3263480193c491549b2ba6cc74bb018906202ada498a79406"
 
 -- test TUs that need nlohmann/json_test_data (a separate repository, cloned by
@@ -166,7 +164,7 @@ local function run_upstream_tests(ctx)
     -- the adapter also enforces the configure budget.
     -- Passing JSON_TestDataDirectory disables upstream's build-time git clone
     -- in cmake/download_test_data.cmake (making download_test_data a no-op).
-    cmake.driver {
+    ctx.build_rule("cmake").driver {
         src = ctx.src, build_dir = dbuild, jobs = ctx.jobs,
         exec = ctx.exec, log = ctx.log, env = ctx.env,
         defines = {
@@ -222,17 +220,6 @@ local function run_upstream_tests(ctx)
 end
 
 return recipe.cmake {
-    name = "nlohmann-json--nlohmann",
-    version = VERSION,
-    license = "MIT",
-    homepage = "https://github.com/nlohmann/json",
-    description = "JSON for Modern C++ (header-only)",
-    source = {
-        url = "https://codeload.github.com/nlohmann/json/tar.gz/refs/tags/v3.11.3",
-        sha256 = SOURCE_SHA,
-        strip = 1,
-    },
-    dependencies = {},
     pre_build = function(ctx)
         patch_test_scope(ctx)
     end,

@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(wyhash_hash_string LANGUAGES C)
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+find_package(wyhash CONFIG REQUIRED)
+add_executable(wyhash_hash_string main.c)
+target_link_libraries(wyhash_hash_string PRIVATE wyhash::wyhash)

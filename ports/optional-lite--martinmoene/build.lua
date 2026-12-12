@@ -10,17 +10,6 @@ local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
 
 return recipe.cmake {
-    name = "optional-lite--martinmoene",
-    version = "v3.6.0",
-    license = "BSL-1.0",
-    homepage = "https://github.com/martinmoene/optional-lite",
-    description = "C++17 std::optional backport",
-    source = {
-        url = "https://codeload.github.com/martinmoene/optional-lite/tar.gz/refs/tags/v3.6.0",
-        sha256 = "2be17fcfc764809612282c3e728cabc42afe703b9dc333cc87c48d882fcfc2c2",
-        strip = 1,
-    },
-    dependencies = {},
     cmake = {
         -- Every switch is declared OFF here and turned ON by features.yaml,
         -- so the feature really drives the build instead of being decoration.

@@ -23,17 +23,6 @@ local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
 
 return recipe.cmake {
-    name = "inja--pantor",
-    version = "3.5.0",
-    license = "MIT",
-    homepage = "https://github.com/pantor/inja",
-    description = "Header-only C++ template engine (Jinja2-like)",
-    source = {
-        url = "https://codeload.github.com/pantor/inja/tar.gz/refs/tags/v3.5.0",
-        sha256 = "a5f0266673c59028eab6ceeddd8b862c70abfeb32fb7a5387c16bf46f3269ab2",
-        strip = 1,
-    },
-    dependencies = {},
     cmake = {
         defines = { CMAKE_INSTALL_INCLUDEDIR = "include", CMAKE_INSTALL_LIBDIR = "lib" },
     },

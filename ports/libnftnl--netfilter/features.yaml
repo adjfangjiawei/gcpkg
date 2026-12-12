@@ -1,12 +1,23 @@
 schema: 1
 port: libnftnl--netfilter
-
+version: "1.2.8"
+version_range: "1.0.0..6.99.99"
+license: "GPL-2.0"
+homepage: "https://www.netfilter.org/projects/libnftnl/"
+description: "Netfilter nf_tables netlink library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://www.netfilter.org/projects/libnftnl/files/libnftnl-{version}.tar.xz"
-# ONE feature description per library. Enabled features inject
-# build arguments without editing build.lua.
+source:
+  url: "https://www.netfilter.org/projects/libnftnl/files/libnftnl-1.2.8.tar.xz"
+  strip: 1
+  sha256: "37fea5d6b5c9b08de7920d298de3cdc942e7ae64b1a3e8b880b2d390ae67ad95"
+dependencies: ["libmnl--netfilter", "suites/autotools"]
+
 options:
   doxygen:
-    type: bool
+    type: "bool"
     default: false
     enable: "doxygen"
     description: "Configure switch --enable-doxygen / --disable-doxygen"
@@ -14,14 +25,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared"]
     conflicts: ["static"]

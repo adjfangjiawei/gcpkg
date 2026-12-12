@@ -1,1 +1,5 @@
-project: libzmq-inproc
+name: libzmq-inproc_pair
+version: 0.1.0
+dependencies:
+  - libzmq--zeromq
+project: "libzmq-inproc"

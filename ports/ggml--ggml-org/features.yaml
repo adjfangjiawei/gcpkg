@@ -1,45 +1,59 @@
 schema: 1
 port: ggml--ggml-org
+version: "1.2.0"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://github.com/ggml-org/ggml"
+description: "Atomic GGML tensor library for machine learning (CPU/CUDA/Vulkan/Metal backends)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/ggml-org/ggml/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/ggml-org/ggml/tar.gz/refs/tags/v1.2.0"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 options:
   ggml_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: GGML_BUILD_TESTS
+    define: "GGML_BUILD_TESTS"
     description: "Build GGML unit tests"
   ggml_build_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: GGML_BUILD_EXAMPLES
+    define: "GGML_BUILD_EXAMPLES"
     description: "Build GGML examples"
   ggml_openmp:
-    type: bool
+    type: "bool"
     default: false
-    define: GGML_OPENMP
+    define: "GGML_OPENMP"
     description: "Enable OpenMP threading"
   ggml_vulkan:
-    type: bool
+    type: "bool"
     default: false
-    define: GGML_VULKAN
+    define: "GGML_VULKAN"
     description: "Enable Vulkan GPU backend"
   ggml_cuda:
-    type: bool
+    type: "bool"
     default: false
-    define: GGML_CUDA
+    define: "GGML_CUDA"
     description: "Enable CUDA GPU backend"
   ggml_native:
-    type: bool
+    type: "bool"
     default: false
-    define: GGML_NATIVE
+    define: "GGML_NATIVE"
     description: "Enable native CPU microarchitecture tuning"
+
 features:
   static:
     default: true
-    description: Build static libggml.a
+    description: "Build static libggml.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libggml.so
+    description: "Build shared libggml.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

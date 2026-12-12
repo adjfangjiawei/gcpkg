@@ -1,27 +1,43 @@
 schema: 1
 port: fontconfig--freedesktop
-
+version: "2.16.0"
+version_range: "2.0.0..7.99.99"
+license: "MIT"
+homepage: "https://www.freedesktop.org/wiki/Software/fontconfig/"
+description: "Font configuration and customization library"
+abi_surface: c
+compat_ring: 0
 url_template: "https://www.freedesktop.org/software/fontconfig/release/fontconfig-{version}.tar.xz"
-# Font configuration on freetype + expat.
-# Feature switches for this port.
+source:
+  url: "https://www.freedesktop.org/software/fontconfig/release/fontconfig-2.16.0.tar.xz"
+  strip: 1
+  sha256: "6a33dc555cc9ba8b10caf7695878ef134eeb36d0af366041f639b1da9b6ed220"
+dependencies: ["freetype", "expat--libexpat"]
+channels:
+  apt: "libfontconfig1-dev"
+  dnf: "fontconfig-devel"
+  brew: "fontconfig"
+  pacman: "fontconfig"
+  vcpkg: "fontconfig"
+
 options:
   docs:
-    type: bool
+    type: "bool"
     default: false
     enable: "docs"
     description: "Build Fontconfig documentation"
   iconv:
-    type: bool
+    type: "bool"
     default: false
     enable: "iconv"
     description: "Use iconv for character set conversion"
   libxml2:
-    type: bool
+    type: "bool"
     default: false
     enable: "libxml2"
     description: "Use libxml2 instead of expat for XML parsing"
   nls:
-    type: bool
+    type: "bool"
     default: false
     enable: "nls"
     description: "Enable Native Language Support"
@@ -29,14 +45,49 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]
+  autotools:
+    default: true
+    description: "Build from source via Autotools (default)"
+    requires: ["suites/autotools"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["autotools", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libfontconfig1-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["autotools", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (fontconfig-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["autotools", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (fontconfig) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["autotools", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (fontconfig) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["autotools", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (fontconfig) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["autotools", "system", "apt", "dnf", "brew", "pacman"]

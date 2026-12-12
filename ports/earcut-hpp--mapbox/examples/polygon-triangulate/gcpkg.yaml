@@ -1,1 +1,5 @@
-project: earcut-polygon
+name: earcut-hpp-polygon-triangulate
+version: 0.1.0
+dependencies:
+  - earcut-hpp--mapbox
+project: "earcut-polygon"

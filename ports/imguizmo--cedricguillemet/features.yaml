@@ -1,19 +1,29 @@
 schema: 1
 port: imguizmo--cedricguillemet
 version: "1.83"
+version_range: "1.0.0..6.99.99"
 license: "MIT"
 homepage: "https://github.com/CedricGuillemet/ImGuizmo"
 description: "Immediate mode 3D gizmo for scene editing and other controls built on Dear ImGui"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/CedricGuillemet/ImGuizmo/tar.gz/refs/tags/{version}"
 source:
   strip: 1
   url: "https://codeload.github.com/CedricGuillemet/ImGuizmo/tar.gz/refs/tags/1.83"
 dependencies: ["imgui--ocornut"]
+channels:
+  vcpkg: "imguizmo"
 
 features:
   default:
     default: true
     description: "Install public headers"
     args: []
+    conflicts: ["vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (imguizmo) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["default"]

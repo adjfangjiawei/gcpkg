@@ -1,40 +1,51 @@
 schema: 1
 port: unity--throwtheswitch
-
+version: "2.7.0"
+version_range: "2.0.0..7.99.99"
+license: "MIT"
+homepage: "https://github.com/ThrowTheSwitch/Unity"
+description: "Embedded C unit test framework"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/ThrowTheSwitch/Unity/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/ThrowTheSwitch/Unity/tar.gz/refs/tags/v2.7.0"
+  strip: 1
 versions:
-  "2.6.1": {}
-  "2.6.0": {}
-# Unity C test framework; static library and headers.
+  2.6.1: "{}"
+  2.6.0: "{}"
+dependencies: ["suites/cmake"]
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   unity_extension_fixture:
-    type: bool
+    type: "bool"
     default: false
-    define: UNITY_EXTENSION_FIXTURE
+    define: "UNITY_EXTENSION_FIXTURE"
     description: "CMake define -DUNITY_EXTENSION_FIXTURE"
   unity_extension_memory:
-    type: bool
+    type: "bool"
     default: false
-    define: UNITY_EXTENSION_MEMORY
+    define: "UNITY_EXTENSION_MEMORY"
     description: "CMake define -DUNITY_EXTENSION_MEMORY"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

@@ -1,1 +1,5 @@
-project: openvr-check
+name: openvr-runtime_check
+version: 0.1.0
+dependencies:
+  - openvr--valvesoftware
+project: "openvr-check"

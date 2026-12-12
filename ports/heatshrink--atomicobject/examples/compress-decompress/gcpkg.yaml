@@ -1,1 +1,5 @@
-project: heatshrink-roundtrip
+name: heatshrink-compress-decompress
+version: 0.1.0
+dependencies:
+  - heatshrink--atomicobject
+project: "heatshrink-roundtrip"

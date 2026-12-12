@@ -1,12 +1,23 @@
 schema: 1
 port: libunibreak--adah1972
-
+version: "5.1"
+version_range: "5.0.0..10.99.99"
+license: "Zlib"
+homepage: "https://github.com/adah1972/libunibreak"
+description: "Unicode line/word breaking (UAX 14/29)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/adah1972/libunibreak/tar.gz/refs/tags/libunibreak_{version_underscore}"
-# Unicode line/word breaking; needs autoreconf.
-# Feature switches for this port.
+source:
+  sha256: "d59878d82c84a60b592940a8e1a264f0a9714f0a9a8868b099846f780d9dc167"
+  url: "https://codeload.github.com/adah1972/libunibreak/tar.gz/refs/tags/libunibreak_5_1"
+  strip: 1
+dependencies: ["suites/autotools"]
+
 options:
   docs:
-    type: bool
+    type: "bool"
     default: false
     enable: "docs"
     description: "Configure switch --enable-docs / --disable-docs"
@@ -14,14 +25,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

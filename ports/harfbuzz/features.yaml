@@ -1,199 +1,215 @@
 schema: 1
 port: harfbuzz
-
+version: "15.2.0"
+version_range: "15.0.0..20.99.99"
+license: "MIT"
+homepage: "https://harfbuzz.github.io"
+description: "OpenType text shaping engine"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/harfbuzz/harfbuzz/tar.gz/refs/tags/{version}"
-# Text shaping engine; static Meson build on source-built freetype + glib, no system utilities.
-# Feature switches for this port.
+source:
+  url: "https://codeload.github.com/harfbuzz/harfbuzz/tar.gz/refs/tags/15.2.0"
+  strip: 1
+dependencies: ["freetype", "glib--gnome"]
+channels:
+  apt: "libharfbuzz-dev"
+  dnf: "harfbuzz-devel"
+  brew: "harfbuzz"
+  pacman: "harfbuzz"
+  vcpkg: "harfbuzz"
+
 options:
   benchmark:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "benchmark"
     description: "Enable benchmark tests"
   cairo:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "cairo"
     description: "Use Cairo graphics library"
   chafa:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "chafa"
     description: "Use Chafa terminal graphics library"
   coretext:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "coretext"
     description: "Enable CoreText shaper and font backend on Apple platforms"
   default_library:
-    type: enum
+    type: "enum"
     default: "static"
     values: ["static", "shared", "both"]
     meson: "default_library"
     description: "Build static, shared, or both libraries (-Ddefault_library)"
   directwrite:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "directwrite"
     description: "Enable DirectWrite shaper and font backend on Windows"
   doc_tests:
-    type: bool
+    type: "bool"
     default: false
     meson: "doc_tests"
     description: "Run gtkdoc-check tests"
   docs:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "docs"
     description: "Generate documentation with gtk-doc"
   experimental_api:
-    type: bool
+    type: "bool"
     default: false
     meson: "experimental_api"
     description: "Enable experimental APIs"
   fontations:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "fontations"
     description: "Enable fontations font backend"
   freetype:
-    type: enum
+    type: "enum"
     default: "enabled"
     values: ["enabled", "disabled", "auto"]
     meson: "freetype"
     description: "Enable freetype font backend"
   gdi:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "gdi"
     description: "Enable GDI helpers and Uniscribe shaper backend on Windows"
   glib:
-    type: enum
+    type: "enum"
     default: "enabled"
     values: ["enabled", "disabled", "auto"]
     meson: "glib"
     description: "Enable GLib unicode functions"
   gobject:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "gobject"
     description: "Enable GObject bindings"
   gpu:
-    type: enum
+    type: "enum"
     default: "enabled"
     values: ["enabled", "disabled", "auto"]
     meson: "gpu"
     description: "Enable HarfBuzz GPU rasterization library"
   gpu_demo:
-    type: enum
+    type: "enum"
     default: "auto"
     values: ["enabled", "disabled", "auto"]
     meson: "gpu_demo"
     description: "Build hb-gpu demo tool (needs GLEW, GLFW, GL)"
   graphite:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "graphite"
     description: "Deprecated use graphite2 option instead"
   graphite2:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "graphite2"
     description: "Enable Graphite2 complementary shaper"
   harfrust:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "harfrust"
     description: "Enable HarfRust shaper backend"
   icu:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "icu"
     description: "Enable ICU library unicode functions"
   icu_builtin:
-    type: bool
+    type: "bool"
     default: false
     meson: "icu_builtin"
     description: "Do not use ICU library unicode functions; use built-in tables"
   introspection:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "introspection"
     description: "Generate gobject-introspection bindings (.gir/.typelib files)"
   kbts:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "kbts"
     description: "Enable kb_text_shape backend"
   png:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "png"
     description: "Use PNG library"
   ragel_subproject:
-    type: bool
+    type: "bool"
     default: false
     meson: "ragel_subproject"
     description: "Build Ragel subproject if no suitable version is found"
   raster:
-    type: enum
+    type: "enum"
     default: "enabled"
     values: ["enabled", "disabled", "auto"]
     meson: "raster"
     description: "Enable HarfBuzz glyph rasterization library"
   subset:
-    type: enum
+    type: "enum"
     default: "enabled"
     values: ["enabled", "disabled", "auto"]
     meson: "subset"
     description: "Enable HarfBuzz font subsetting and instancing library"
   tests:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "tests"
     description: "Enable or disable unit tests"
   utilities:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "utilities"
     description: "Build harfbuzz utils"
   vector:
-    type: enum
+    type: "enum"
     default: "enabled"
     values: ["enabled", "disabled", "auto"]
     meson: "vector"
     description: "Enable HarfBuzz glyph vector drawing library"
   wasm:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "wasm"
     description: "Enable WebAssembly shaper backend (experimental)"
   with_libstdcxx:
-    type: bool
+    type: "bool"
     default: false
     meson: "with_libstdcxx"
     description: "Allow linking with libstdc++"
   zlib:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "zlib"
@@ -202,14 +218,49 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-Ddefault_library=static"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-Ddefault_library=shared"]
     conflicts: ["static"]
+  meson:
+    default: true
+    description: "Build from source via Meson + Ninja (default)"
+    requires: ["suites/meson"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["meson", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libharfbuzz-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["meson", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (harfbuzz-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["meson", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (harfbuzz) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["meson", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (harfbuzz) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["meson", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (harfbuzz) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["meson", "system", "apt", "dnf", "brew", "pacman"]

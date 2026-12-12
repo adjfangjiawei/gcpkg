@@ -1,30 +1,42 @@
 schema: 1
 port: re2c--skvadrik
-
+version: "4.1"
+version_range: "4.0.0..9.99.99"
+license: "Public-Domain"
+homepage: "https://re2c.org"
+description: "Lexer generator producing fast deterministic finite automata in C/C++/Rust/Go/Zig"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://github.com/skvadrik/re2c/releases/download/{version}/re2c-{version}.tar.xz"
+source:
+  strip: 1
+  url: "https://github.com/skvadrik/re2c/releases/download/4.1/re2c-4.1.tar.xz"
+dependencies: ["suites/cmake"]
+
 options:
   re2c_build_re2go:
-    type: bool
+    type: "bool"
     default: true
-    define: RE2C_BUILD_RE2GO
+    define: "RE2C_BUILD_RE2GO"
     description: "Build re2go binary"
   re2c_build_re2rust:
-    type: bool
+    type: "bool"
     default: true
-    define: RE2C_BUILD_RE2RUST
+    define: "RE2C_BUILD_RE2RUST"
     description: "Build re2rust binary"
   re2c_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: RE2C_BUILD_TESTS
+    define: "RE2C_BUILD_TESTS"
     description: "Build re2c test suite"
   re2c_build_benchmarks:
-    type: bool
+    type: "bool"
     default: false
-    define: RE2C_BUILD_BENCHMARKS
+    define: "RE2C_BUILD_BENCHMARKS"
     description: "Build re2c benchmarks"
+
 features:
   no-tests:
     default: false
-    description: Disable tests
+    description: "Disable tests"
     args: ["-DRE2C_BUILD_TESTS=OFF"]

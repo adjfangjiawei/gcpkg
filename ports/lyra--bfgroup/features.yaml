@@ -1,16 +1,24 @@
 schema: 1
 port: lyra--bfgroup
-
+version: "1.8.0"
+version_range: "1.0.0..6.99.99"
+license: "BSL-1.0"
+homepage: "https://github.com/bfgroup/Lyra"
+description: "A simple to use, composing, header-only command line argument parser for C++11 and later"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/bfgroup/Lyra/tar.gz/refs/tags/{version}"
-# Upstream's CMakeLists.txt has no options at all (it is a minimal INTERFACE
-# target plus install rules), so there is no install switch to expose.  The
-# features below are the verification capabilities the port provides on top of
-# that, driven by upstream's own Meson (pkg-config) and B2 (test suite) inputs.
+source:
+  url: "https://codeload.github.com/bfgroup/Lyra/tar.gz/refs/tags/1.8.0"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "Build upstream CMake test suite"
 
 features:
@@ -20,7 +28,7 @@ features:
     args: []
   no-tests:
     default: false
-    description: Opt out of the upstream test suite
+    description: "Opt out of the upstream test suite"
     conflicts: ["tests"]
     args: ["-DBUILD_TESTING=OFF"]
   lib-use-test:
@@ -29,7 +37,7 @@ features:
     args: []
   no-lib-use-test:
     default: false
-    description: Opt out of the external find_package consumer project
+    description: "Opt out of the external find_package consumer project"
     conflicts: ["lib-use-test"]
     args: []
   pkgconfig:
@@ -38,7 +46,7 @@ features:
     args: []
   no-pkgconfig:
     default: false
-    description: Opt out of the pkg-config file
+    description: "Opt out of the pkg-config file"
     conflicts: ["pkgconfig"]
     args: []
   cmake-package:
@@ -47,7 +55,7 @@ features:
     args: []
   no-cmake-package:
     default: false
-    description: Opt out of the CONFIG package check
+    description: "Opt out of the CONFIG package check"
     conflicts: ["cmake-package"]
     args: []
   sanity:
@@ -56,7 +64,7 @@ features:
     args: []
   no-sanity:
     default: false
-    description: Opt out of the installed-tree consumer check
+    description: "Opt out of the installed-tree consumer check"
     conflicts: ["sanity"]
     args: []
   docs:
@@ -65,7 +73,7 @@ features:
     args: []
   no-docs:
     default: false
-    description: Opt out of the documentation install
+    description: "Opt out of the documentation install"
     conflicts: ["docs"]
     args: []
   license:
@@ -74,6 +82,6 @@ features:
     args: []
   no-license:
     default: false
-    description: Opt out of the license install
+    description: "Opt out of the license install"
     conflicts: ["license"]
     args: []

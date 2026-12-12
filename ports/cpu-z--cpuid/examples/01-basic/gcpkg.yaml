@@ -1,0 +1,4 @@
+name: cpu-z-01-basic
+version: 0.1.0
+dependencies:
+  - cpu-z--cpuid

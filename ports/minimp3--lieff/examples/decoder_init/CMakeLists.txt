@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(minimp3_decoder_init LANGUAGES C)
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+find_package(minimp3 CONFIG REQUIRED)
+add_executable(minimp3_decoder_init main.c)
+target_link_libraries(minimp3_decoder_init PRIVATE minimp3::minimp3)

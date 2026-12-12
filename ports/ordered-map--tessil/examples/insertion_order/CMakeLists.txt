@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(ordered_map_insertion_order LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(ordered-map CONFIG REQUIRED)
+add_executable(ordered_map_insertion_order main.cpp)
+target_link_libraries(ordered_map_insertion_order PRIVATE ordered-map::ordered-map)

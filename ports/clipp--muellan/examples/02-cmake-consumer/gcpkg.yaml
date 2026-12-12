@@ -1,3 +1,5 @@
-project: clipp-cmake
+name: clipp-02-cmake-consumer
+version: 0.1.0
 dependencies:
-  - clipp
+  - clipp--muellan
+project: "clipp-cmake"

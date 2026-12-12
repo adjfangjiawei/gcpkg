@@ -1,55 +1,109 @@
 schema: 1
 port: nlopt--stevengj
-
+version: "2.11.0"
+version_range: "2.0.0..7.99.99"
+license: "LGPL-2.1"
+homepage: "https://nlopt.readthedocs.io"
+description: "Free/open-source library for nonlinear optimization"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/stevengj/nlopt/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/stevengj/nlopt/tar.gz/refs/tags/v2.11.0"
+  strip: 1
+dependencies: []
+channels:
+  apt: "libnlopt-dev"
+  dnf: "nlopt-devel"
+  brew: "nlopt"
+  pacman: "nlopt"
+  vcpkg: "nlopt"
+
 options:
   nlopt_cxx:
-    type: bool
+    type: "bool"
     default: true
-    define: NLOPT_CXX
+    define: "NLOPT_CXX"
     description: "Enable C++ algorithms and API"
   nlopt_python:
-    type: bool
+    type: "bool"
     default: false
-    define: NLOPT_PYTHON
+    define: "NLOPT_PYTHON"
     description: "Build Python bindings"
   nlopt_octave:
-    type: bool
+    type: "bool"
     default: false
-    define: NLOPT_OCTAVE
+    define: "NLOPT_OCTAVE"
     description: "Build Octave bindings"
   nlopt_matlab:
-    type: bool
+    type: "bool"
     default: false
-    define: NLOPT_MATLAB
+    define: "NLOPT_MATLAB"
     description: "Build MATLAB bindings"
   nlopt_guile:
-    type: bool
+    type: "bool"
     default: false
-    define: NLOPT_GUILE
+    define: "NLOPT_GUILE"
     description: "Build Guile bindings"
   nlopt_swig:
-    type: bool
+    type: "bool"
     default: false
-    define: NLOPT_SWIG
+    define: "NLOPT_SWIG"
     description: "Use SWIG to build wrappers"
   nlopt_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: NLOPT_TESTS
+    define: "NLOPT_TESTS"
     description: "Build NLopt unit tests"
+
 features:
   no-tests:
     default: false
-    description: Disable upstream test suite
+    description: "Disable upstream test suite"
     args: ["-DNLOPT_TESTS=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libnlopt-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (nlopt-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (nlopt) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (nlopt) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (nlopt) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]

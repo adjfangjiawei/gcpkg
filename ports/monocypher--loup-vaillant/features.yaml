@@ -1,14 +1,25 @@
 schema: 1
 port: monocypher--loup-vaillant
-
+version: "4.0.2"
+version_range: "4.0.0..9.99.99"
+license: "BSD-2-Clause OR CC0-1.0"
+homepage: "https://monocypher.org"
+description: "Small, easy-to-use, auditable cryptographic library in C (ChaCha20, Poly1305, BLAKE2b, X25519, Ed25519)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://monocypher.org/download/monocypher-{version}.tar.gz"
-options: {}
+source:
+  url: "https://monocypher.org/download/monocypher-4.0.2.tar.gz"
+  strip: 1
+dependencies: []
+
 features:
   static:
     default: true
-    description: Build static libmonocypher.a
+    description: "Build static libmonocypher.a"
     args: []
   shared:
     default: false
-    description: Build shared libmonocypher.so
+    description: "Build shared libmonocypher.so"
     args: []

@@ -34,10 +34,9 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
-local cmake = require("gcpkg.build_rules").load("cmake")
 local helpers = require("gcpkg.port_helpers")
 
-local VERSION = "0.8.0"
+local VERSION = (GCPKG_PORT_META and tostring(GCPKG_PORT_META.version)) or "0.8.0"
 local SOURCE_SHA = "fbe74bbdcee21d656715688706da3c8becfd946d92cd44705cc6098bb23b3a16"
 
 local PROBE = [==[
@@ -166,7 +165,7 @@ local function run_upstream_tests(ctx)
     local jobs = tostring(ctx.jobs or 4)
     local dbuild = util.join(ctx.build_dir, "tests-build")
     local libdirs = dep_libdirs(ctx)
-    cmake.driver {
+    ctx.build_rule("cmake").driver {
         src = ctx.src, build_dir = dbuild, jobs = ctx.jobs,
         exec = ctx.exec, log = ctx.log, env = ctx.env,
         defines = {
@@ -214,17 +213,6 @@ local function run_upstream_tests(ctx)
 end
 
 return recipe.cmake {
-    name = "yaml-cpp--jbeder",
-    version = VERSION,
-    license = "MIT",
-    homepage = "https://github.com/jbeder/yaml-cpp",
-    description = "YAML parser and emitter in C++",
-    source = {
-        url = "https://codeload.github.com/jbeder/yaml-cpp/tar.gz/refs/tags/0.8.0",
-        sha256 = SOURCE_SHA,
-        strip = 1,
-    },
-    dependencies = {},
     pre_build = function(ctx)
         patch_tests(ctx)
     end,

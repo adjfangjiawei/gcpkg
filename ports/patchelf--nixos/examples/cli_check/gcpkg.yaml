@@ -1,1 +1,5 @@
-project: patchelf-cli-check
+name: patchelf-cli_check
+version: 0.1.0
+dependencies:
+  - patchelf--nixos
+project: "patchelf-cli-check"

@@ -1,15 +1,25 @@
 schema: 1
 port: vlc--videolan
+version: "3.0.24"
+version_range: "3.0.0..8.99.99"
+license: "GPL-2.0-or-later"
+homepage: "https://www.videolan.org/vlc/"
+description: "VLC cross-platform multimedia player and libvlc framework"
+abi_surface: tool
+compat_ring: 0
+source:
+  strip: 1
+  url: "https://codeload.github.com/videolan/vlc/tar.gz/refs/tags/3.0.24"
+dependencies: ["zlib--madler", "ffmpeg", "suites/autotools"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

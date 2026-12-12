@@ -1,25 +1,38 @@
 schema: 1
 port: upx
-
+version: "5.0.0"
+version_range: "5.0.0..10.99.99"
+license: "GPL-2.0-or-later"
+homepage: "https://upx.github.io"
+description: "Ultimate Packer for eXecutables (fast executable compressor)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://github.com/upx/upx/releases/download/v{version}/upx-{version}-src.tar.xz"
+source:
+  url: "https://github.com/upx/upx/releases/download/v5.0.0/upx-5.0.0-src.tar.xz"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 options:
   upx_config_disable_werror:
-    type: bool
+    type: "bool"
     default: true
-    define: UPX_CONFIG_DISABLE_WERROR
+    define: "UPX_CONFIG_DISABLE_WERROR"
     description: "Disable -Werror during build"
+
 features:
   no-tests:
     default: false
-    description: Disable upstream test suite
+    description: "Disable upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

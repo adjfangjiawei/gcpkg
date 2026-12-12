@@ -1,38 +1,49 @@
 schema: 1
 port: pcre
-
+version: "8.45"
+version_range: "8.0.0..13.99.99"
+license: "BSD-3-Clause"
+homepage: "https://www.pcre.org"
+description: "Legacy Perl-compatible regex library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://sourceforge.net/projects/pcre/files/pcre/{version}/pcre-{version}.tar.gz/download"
-# Legacy PCRE (complements the existing pcre2 port).
-# Feature switches for this port.
+source:
+  url: "https://sourceforge.net/projects/pcre/files/pcre/8.45/pcre-8.45.tar.gz/download"
+  sha256: "4e6ce03e0336e8b4a3d6c2b70b1c5e18590a5673a98186da90d4f33c23defc09"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 options:
   pcre_build_pcrecpp:
-    type: bool
+    type: "bool"
     default: false
-    define: PCRE_BUILD_PCRECPP
+    define: "PCRE_BUILD_PCRECPP"
     description: "CMake define -DPCRE_BUILD_PCRECPP"
   pcre_build_pcregrep:
-    type: bool
+    type: "bool"
     default: false
-    define: PCRE_BUILD_PCREGREP
+    define: "PCRE_BUILD_PCREGREP"
     description: "CMake define -DPCRE_BUILD_PCREGREP"
   pcre_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: PCRE_BUILD_TESTS
+    define: "PCRE_BUILD_TESTS"
     description: "CMake define -DPCRE_BUILD_TESTS"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

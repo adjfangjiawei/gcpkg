@@ -1,67 +1,77 @@
 schema: 1
 port: libzip--nih-at
-
+version: "1.12.1"
+version_range: "1.0.0..6.99.99"
+license: "BSD-3-Clause"
+homepage: "https://libzip.org"
+description: "ZIP archive reading/writing on zlib"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/nih-at/libzip/tar.gz/refs/tags/v{version}"
-# ZIP library on the existing zlib port; `openssl` feature adds openssl.
-# Feature switches for this port.
+source:
+  strip: 1
+  url: "https://codeload.github.com/nih-at/libzip/tar.gz/refs/tags/v1.12.1"
+dependencies: ["zlib--madler", "suites/cmake"]
+
 options:
   build_doc:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_DOC
+    define: "BUILD_DOC"
     description: "CMake define -DBUILD_DOC"
   build_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_EXAMPLES
+    define: "BUILD_EXAMPLES"
     description: "CMake define -DBUILD_EXAMPLES"
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   build_tools:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TOOLS
+    define: "BUILD_TOOLS"
     description: "CMake define -DBUILD_TOOLS"
   enable_commoncrypto:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_COMMONCRYPTO
+    define: "ENABLE_COMMONCRYPTO"
     description: "CMake define -DENABLE_COMMONCRYPTO"
   enable_gnutls:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_GNUTLS
+    define: "ENABLE_GNUTLS"
     description: "CMake define -DENABLE_GNUTLS"
   enable_mbedtls:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_MBEDTLS
+    define: "ENABLE_MBEDTLS"
     description: "CMake define -DENABLE_MBEDTLS"
   enable_openssl:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_OPENSSL
+    define: "ENABLE_OPENSSL"
     description: "CMake define -DENABLE_OPENSSL"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
   openssl:
     default: true
-    description: Pull in openssl for this optional capability
-    requires: [openssl]
+    description: "Pull in openssl for this optional capability"
+    requires: ["openssl"]

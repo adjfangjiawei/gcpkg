@@ -1,27 +1,39 @@
 schema: 1
 port: volk--zeux
+version: "1.4.304"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://github.com/zeux/volk"
+description: "Meta loader for Vulkan API"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/zeux/volk/tar.gz/refs/tags/vulkan-sdk-{version}.0"
+source:
+  strip: 1
+  url: "https://codeload.github.com/zeux/volk/tar.gz/refs/tags/vulkan-sdk-1.4.304.0"
+dependencies: ["vulkan--khronosgroup/headers", "suites/cmake"]
 
 options:
   volk_install:
-    type: bool
+    type: "bool"
     default: true
-    define: VOLK_INSTALL
+    define: "VOLK_INSTALL"
     description: "Generate installation targets for volk"
   volk_pull_in_vulkan:
-    type: bool
+    type: "bool"
     default: true
-    define: VOLK_PULL_IN_VULKAN
+    define: "VOLK_PULL_IN_VULKAN"
     description: "Automatically link Vulkan headers target"
 
 features:
   static:
     default: true
-    description: Build static libvolk.a
+    description: "Build static libvolk.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libvolk.so
+    description: "Build shared libvolk.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

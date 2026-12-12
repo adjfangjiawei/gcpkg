@@ -1,42 +1,53 @@
 schema: 1
 port: plog--sergiusthebest
-
+version: "1.1.11"
+version_range: "1.0.0..6.99.99"
+license: "MPL-2.0"
+homepage: "https://github.com/SergiusTheBest/plog"
+description: "Header-only C++ logging library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/SergiusTheBest/plog/tar.gz/refs/tags/{version}"
-# Header-only C++ logging library.
+source:
+  url: "https://codeload.github.com/SergiusTheBest/plog/tar.gz/refs/tags/1.1.11"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   plog_build_samples:
-    type: bool
+    type: "bool"
     default: false
-    define: PLOG_BUILD_SAMPLES
+    define: "PLOG_BUILD_SAMPLES"
     description: "CMake define -DPLOG_BUILD_SAMPLES"
   plog_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: PLOG_BUILD_TESTS
+    define: "PLOG_BUILD_TESTS"
     description: "CMake define -DPLOG_BUILD_TESTS"
   plog_install:
-    type: bool
+    type: "bool"
     default: true
-    define: PLOG_INSTALL
+    define: "PLOG_INSTALL"
     description: "CMake define -DPLOG_INSTALL"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

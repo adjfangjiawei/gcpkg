@@ -1,43 +1,53 @@
 schema: 1
 port: libffi
-
+version: "3.4.8"
+version_range: "3.0.0..8.99.99"
+license: "MIT"
+homepage: "https://github.com/libffi/libffi"
+description: "Foreign function interface library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://github.com/libffi/libffi/releases/download/v{version}/libffi-{version}.tar.gz"
-# Feature switches are DATA: they inject build flags without
-# editing build.lua, and are resolved from defaults + project
-# gcpkg.yaml + --feature CLI overrides.
+source:
+  strip: 1
+  sha256: "bc9842a18898bfacb0ed1252c4febcc7e78fa139fd27fdc7a3e30d9d9356119b"
+  url: "https://github.com/libffi/libffi/releases/download/v3.4.8/libffi-3.4.8.tar.gz"
+dependencies: ["suites/autotools"]
+
 options:
   builddir:
-    type: string
+    type: "string"
     default: "no"
     flag: "--enable-builddir={value}"
     description: "Configure option --enable-builddir=<value>"
   debug:
-    type: bool
+    type: "bool"
     default: false
     enable: "debug"
     description: "Enable debugging checks"
   docs:
-    type: bool
+    type: "bool"
     default: false
     enable: "docs"
     description: "Build libffi info documentation"
   exec_static_tramp:
-    type: bool
+    type: "bool"
     default: true
     enable: "exec-static-tramp"
     description: "Enable static executable trampolines"
   multi_os_directory:
-    type: bool
+    type: "bool"
     default: false
     enable: "multi-os-directory"
     description: "Install into multilib lib64/lib32 subdirs"
   raw_api:
-    type: bool
+    type: "bool"
     default: true
     enable: "raw-api"
     description: "Include raw FFI API"
   structs:
-    type: bool
+    type: "bool"
     default: true
     enable: "structs"
     description: "Include struct passing support"
@@ -45,11 +55,11 @@ options:
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--disable-shared", "--enable-static"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

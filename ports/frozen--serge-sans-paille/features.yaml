@@ -1,30 +1,43 @@
 schema: 1
 port: frozen--serge-sans-paille
-
+version: "1.2.0"
+version_range: "1.0.0..6.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/serge-sans-paille/frozen"
+description: "Header-only constexpr alternative to gperf for C++14 users"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/serge-sans-paille/frozen/tar.gz/refs/tags/{version}"
+source:
+  url: "https://codeload.github.com/serge-sans-paille/frozen/tar.gz/refs/tags/1.2.0"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 options:
   frozen_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: frozen.tests
+    define: "frozen.tests"
     description: "Build frozen unit tests"
   frozen_benchmark:
-    type: bool
+    type: "bool"
     default: false
-    define: frozen.benchmark
+    define: "frozen.benchmark"
     description: "Build frozen benchmarks"
+
 features:
   no-tests:
     default: false
-    description: Disable upstream test suite
+    description: "Disable upstream test suite"
     args: ["-Dfrozen.tests=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

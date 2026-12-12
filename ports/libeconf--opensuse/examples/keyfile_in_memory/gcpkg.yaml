@@ -1,1 +1,5 @@
-project: libeconf-keyfile
+name: libeconf-keyfile_in_memory
+version: 0.1.0
+dependencies:
+  - libeconf--opensuse
+project: "libeconf-keyfile"

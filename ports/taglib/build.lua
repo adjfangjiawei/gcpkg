@@ -9,12 +9,6 @@ local MAIN = { url = "https://codeload.github.com/taglib/taglib/tar.gz/refs/tags
 local UTFCPP = { url = "https://codeload.github.com/nemtrif/utfcpp/tar.gz/df857efc5bbc2aa84012d865f7d7e9cccdc08562", sha256 = "911ff4f13cc7bfece2b5f65e7468b962db19c9727f89d560b2617360af08f538" }
 
 return recipe.cmake {
-    name = "taglib",
-    version = "2.0.2",
-    license = "LGPL-2.1-or-later OR MPL-1.1",
-    homepage = "https://taglib.org",
-    description = "Audio metadata library; `zlib` is a conditional dependency",
-    dependencies = {},
     source = function(o)
         local cache = util.join(o.dir, ".cache")
         fs.mkdirs(cache)

@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(robin_hood_hashing_flat_map LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(robin-hood-hashing CONFIG REQUIRED)
+add_executable(robin_hood_hashing_flat_map main.cpp)
+target_link_libraries(robin_hood_hashing_flat_map PRIVATE robin-hood-hashing::robin-hood-hashing)

@@ -1,0 +1,35 @@
+-- Direct gcpkg build (cc.executable) for snitch-unit_test
+-- Also supports in this same directory:
+--   gcpkg build --system cmake
+--   gcpkg build --system meson
+--   gcpkg build --system gn
+--   gcpkg build --system makefile
+--   gcpkg build --cmd "sh build.sh"
+local cc = require("gcpkg.build.cc")
+
+return {
+    name = "snitch-unit_test",
+    dependencies = { "snitch--snitch-org" },
+    build = function(ctx)
+        local bin = cc.executable {
+            cxx = true,
+            sources = { "main.cpp" },
+            output = ctx.build_dir .. "/snitch_unit_test",
+            outdir = ctx.build_dir .. "/obj",
+            includes = ctx.includes,
+            libdirs = ctx.libdirs,
+            libs = ctx.libs,
+            link_flags = ctx.link_flags,
+            defines = ctx.defines,
+            flags = { "-std=c++20", "-O2" },
+            cwd = ctx.project_dir,
+            compiler = ctx.compiler and ctx.compiler.cxx or nil,
+            record = ctx.record,
+            exec = ctx.exec,
+            log = ctx.log,
+            tag = "snitch-unit_test",
+        }
+        gcpkg.log.step("built " .. bin)
+        return {}
+    end,
+}

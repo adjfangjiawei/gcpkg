@@ -259,8 +259,56 @@ function M.define(spec)
         relocation_policy = spec.relocation_policy,
         system_libs = spec.system_libs,
         version_range = spec.version_range,
+        channels = spec.channels,
         _recipe_kind = kind,
     }
+
+    -- Generic declarative install-channel dispatch (`channels:` in features.yaml).
+    -- Zero channel names are hardcoded here: OS & foreign channels are discovered
+    -- dynamically from `ports/install-channels.yaml` via `gcpkg.channels`.
+    local function try_channel_install(ctx)
+        local chMap = portTable.channels or (ctx.meta and ctx.meta.channels)
+        if type(chMap) ~= "table" or next(chMap) == nil then
+            return nil
+        end
+        local on = ctx.features and ctx.features.enabled or {}
+        local channels = require("gcpkg.channels")
+        local osCh = channels.selected_os_feature(on, ctx.ports)
+        local expSpec = type(spec.exports) == "function" and spec.exports(ctx) or (spec.exports or {})
+        local defaultLibs = type(expSpec.libs) == "table" and expSpec.libs or {}
+        if osCh then
+            local res = channels.install_pkg(osCh, chMap, {
+                store = ctx.store, roots = ctx.ports, ctx = ctx,
+                exec = ctx.exec, log = ctx.log, env = ctx.env,
+            })
+            local pfx = res.prefix or "/usr"
+            return {
+                scope = "system",
+                system_effects = res.system_effects or { tostring(osCh) .. ":" .. tostring(res.package or ctx.name or "pkg") },
+                includes = { util.join(pfx, "include") },
+                libdirs = { util.join(pfx, "lib") },
+                libs = defaultLibs,
+                binaries = {},
+            }
+        end
+        local reg = channels.registry(ctx.ports)
+        for chName, pkgName in pairs(chMap) do
+            if on[chName] == true and reg[chName] and reg[chName].kind == "foreign" then
+                local m = channels.resolve(chName, pkgName, {
+                    store = ctx.store, ports = ctx.ports, log = ctx.log, env = ctx.env, ctx = ctx,
+                })
+                return {
+                    scope = "system",
+                    system_effects = { tostring(chName) .. ":" .. tostring(pkgName) },
+                    includes = m.includes or {},
+                    libdirs = m.libdirs or {},
+                    libs = (m.libs and #m.libs > 0) and m.libs or defaultLibs,
+                    binaries = m.binaries or {},
+                }
+            end
+        end
+        return nil
+    end
 
     local generated = function(ctx)
         local featureArgs = ctx.feature_args()
@@ -290,7 +338,14 @@ function M.define(spec)
         return exports
     end
 
-    portTable.build = spec.build or generated
+    local innerBuild = spec.build or generated
+    portTable.build = function(ctx)
+        local chRes = try_channel_install(ctx)
+        if chRes then
+            return chRes
+        end
+        return innerBuild(ctx)
+    end
     return portTable
 end
 
@@ -337,7 +392,7 @@ function M.meta(spec)
         end
         local metaDir = util.join(ctx.prefix, "share", "gcpkg")
         fs.mkdirs(metaDir)
-        fs.write(util.join(metaDir, (spec.name or ctx.name or "bundle") .. ".components"),
+        fs.write(util.join(metaDir, (ctx.name or spec.name or "bundle"):gsub("/", "__") .. ".components"),
                  table.concat(util.uniq(members), "\n") .. "\n")
         local expSpec = type(spec.exports) == "function" and spec.exports(ctx) or (spec.exports or {})
         return {
@@ -387,8 +442,11 @@ function M.header(spec)
                          { cwd = ctx.src, log = ctx.log })
             end
         end
+        local portName = ctx.name or spec.name or "header"
+        local ver = ctx.version or spec.version or "0.0.0"
+        local slug = portName:gsub("%-%-[^/]+", ""):gsub("/", "-")
         for _, license in ipairs(h.license_files or {}) do
-            local doc = util.join(ctx.prefix, "share", "doc", spec.name or "header")
+            local doc = util.join(ctx.prefix, "share", "doc", slug)
             fs.mkdirs(doc)
             local lp = util.join(ctx.src, license)
             if fs.isfile(lp) or fs.isdir(lp) then
@@ -413,8 +471,49 @@ function M.header(spec)
                 cwd = ctx.build_dir, outdir = util.join(ctx.build_dir, "obj"),
                 compiler = cxx and ctx.compiler.wrapper_cxx or ctx.compiler.wrapper_cc,
                 exec = ctx.exec, record = ctx.record, log = ctx.log,
-                tag = spec.name or "header",
+                tag = portName,
             }
+        end
+        -- Auto-emit relocatable pkg-config (.pc) & CMake Config (<slug>::<slug>)
+        -- so every header-only port natively supports CMake/Meson/Shell consumers.
+        local pcFile = util.join(libdir, "pkgconfig", slug .. ".pc")
+        if not fs.isfile(pcFile) then
+            local atomic = require("gcpkg.atomic")
+            atomic.write_pkgconfig({
+                prefix = ctx.prefix,
+                name = slug,
+                description = ctx.description or ("Header-only library " .. slug),
+                version = tostring(ver):gsub("^[^%d]*", ""),
+                cflags = "-I${includedir}",
+            })
+        end
+        local cmakeDir = util.join(libdir, "cmake", slug)
+        local cmakeCfg = util.join(cmakeDir, slug .. "Config.cmake")
+        if not fs.isfile(cmakeCfg) then
+            fs.mkdirs(cmakeDir)
+            local guard = "_GCPKG_" .. slug:upper():gsub("[^A-Z0-9]", "_") .. "_LOADED"
+            fs.write(cmakeCfg, string.format([[
+get_property(_gcpkg_loaded GLOBAL PROPERTY %s)
+if(NOT _gcpkg_loaded)
+  set_property(GLOBAL PROPERTY %s TRUE)
+  get_filename_component(_IMPORT_PREFIX "${CMAKE_CURRENT_LIST_FILE}" PATH)
+  get_filename_component(_IMPORT_PREFIX "${_IMPORT_PREFIX}" PATH)
+  get_filename_component(_IMPORT_PREFIX "${_IMPORT_PREFIX}" PATH)
+  get_filename_component(_IMPORT_PREFIX "${_IMPORT_PREFIX}" PATH)
+  if(NOT TARGET %s::%s)
+    add_library(%s::%s INTERFACE IMPORTED)
+    set_target_properties(%s::%s PROPERTIES
+      INTERFACE_INCLUDE_DIRECTORIES "${_IMPORT_PREFIX}/include"
+    )
+  endif()
+endif()
+]], guard, guard, slug, slug, slug, slug, slug, slug))
+            local cleanVer = tostring(ver):match("(%d+%.%d+%.?%d*)") or "0.1.0"
+            fs.write(util.join(cmakeDir, slug .. "ConfigVersion.cmake"), string.format([[
+set(PACKAGE_VERSION "%s")
+set(PACKAGE_VERSION_COMPATIBLE TRUE)
+set(PACKAGE_VERSION_EXACT FALSE)
+]], cleanVer))
         end
         return {
             includes = { incdir }, libdirs = { libdir },

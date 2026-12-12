@@ -1,93 +1,94 @@
 schema: 1
 port: hopscotch-map--tessil
-
+version: "2.4.0"
+version_range: "2.0.0..7.99.99"
+license: "MIT"
+homepage: "https://github.com/Tessil/hopscotch-map"
+description: "C++ hash maps and sets using hopscotch hashing (tsl::hopscotch_map)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/Tessil/hopscotch-map/tar.gz/refs/tags/v{version}"
-# tsl::hopscotch_map 2.3.1.  Upstream's own CMake builds the header-only
-# library and its package config; the test project needs one patch (compiled
-# Boost.Test is not available here) which the port applies to a copy of
-# tests/ inside the build directory, never to the source tree.
+source:
+  strip: 1
+  url: "https://codeload.github.com/Tessil/hopscotch-map/tar.gz/refs/tags/v2.4.0"
+dependencies: ["suites/cmake"]
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "Build upstream CMake test suite"
 
 features:
   install:
     default: true
-    description: Install the tsl/ header tree and the CMake package config
+    description: "Install the tsl/ header tree and the CMake package config"
     requires: []
     args: []
   no-install:
     default: false
-    description: Opt out of installing anything
+    description: "Opt out of installing anything"
     args: []
     conflicts: ["install"]
   cmake-package:
     default: true
-    description: >-
-      Assert upstream's tsl-hopscotch-mapConfig.cmake / ConfigVersion /
-      Targets export in share/cmake/tsl-hopscotch-map
+    description: "Assert upstream's tsl-hopscotch-mapConfig.cmake / ConfigVersion / Targets export in share/cmake/tsl-hopscotch-map"
     requires: []
     args: []
   no-cmake-package:
     default: false
-    description: Skip the CMake package assertions
+    description: "Skip the CMake package assertions"
     args: []
     conflicts: ["cmake-package"]
   tests:
     default: true
-    description: >-
-      Build and run upstream's Boost.Test suite (141 test cases) from a patched
-      copy of tests/: header-only Boost.Test, -Werror filtered, links the
-      installed headers
+    description: "Build and run upstream's Boost.Test suite (141 test cases) from a patched copy of tests/: header-only Boost.Test, -Werror filtered, links the installed headers"
     requires: ["boost--boostorg"]
     args: []
   no-tests:
     default: false
-    description: Opt out of the upstream test suite
+    description: "Opt out of the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
     conflicts: ["tests"]
   pkgconfig:
     default: true
-    description: Install lib/pkgconfig/tsl-hopscotch-map.pc (upstream ships none)
+    description: "Install lib/pkgconfig/tsl-hopscotch-map.pc (upstream ships none)"
     requires: []
     args: []
   no-pkgconfig:
     default: false
-    description: Opt out of the .pc file
+    description: "Opt out of the .pc file"
     args: []
     conflicts: ["pkgconfig"]
   sanity:
     default: true
-    description: >-
-      Compile and run a real tsl::hopscotch_map / hopscotch_set consumer TU
-      against the installed header tree
+    description: "Compile and run a real tsl::hopscotch_map / hopscotch_set consumer TU against the installed header tree"
     requires: []
     args: []
   no-sanity:
     default: false
-    description: Opt out of the consumer TU
+    description: "Opt out of the consumer TU"
     args: []
     conflicts: ["sanity"]
   docs:
     default: true
-    description: Install README.md and doxygen.conf under share/doc/hopscotch-map
+    description: "Install README.md and doxygen.conf under share/doc/hopscotch-map"
     requires: []
     args: []
   no-docs:
     default: false
-    description: Opt out of the documentation
+    description: "Opt out of the documentation"
     args: []
     conflicts: ["docs"]
   license:
     default: true
-    description: Install LICENSE (MIT)
+    description: "Install LICENSE (MIT)"
     requires: []
     args: []
   no-license:
     default: false
-    description: Opt out of the license file
+    description: "Opt out of the license file"
     args: []
     conflicts: ["license"]

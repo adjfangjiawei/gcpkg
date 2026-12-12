@@ -1,1 +1,5 @@
-project: fftw-dft-1d
+name: fftw-dft-1d-roundtrip
+version: 0.1.0
+dependencies:
+  - fftw
+project: "fftw-dft-1d"

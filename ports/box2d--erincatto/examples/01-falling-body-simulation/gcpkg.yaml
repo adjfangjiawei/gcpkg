@@ -1,1 +1,5 @@
-project: box2d-falling
+name: box2d-01-falling-body-simulation
+version: 0.1.0
+dependencies:
+  - box2d--erincatto
+project: "box2d-falling"

@@ -1,27 +1,39 @@
 schema: 1
 port: nv-image-codec--nvidia
-
+version: "0.10.1"
+version_range: "0.0.0..5.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/NVIDIA/nvImageCodec"
+description: "NVIDIA nvImageCodec GPU/CPU image codecs"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 3
+driver_binding: "hard"
 url_template: "https://codeload.github.com/NVIDIA/nvImageCodec/tar.gz/refs/tags/v{version}"
-# nvImageCodec requires CUDA >= 12.1 and optionally CV-CUDA (its samples). Both are declared gcpkg ports.
+source:
+  strip: 1
+  url: "https://codeload.github.com/NVIDIA/nvImageCodec/tar.gz/refs/tags/v0.10.1"
+dependencies: ["nvidia", "cv-cuda--cvcuda", "suites/cmake"]
+
 options:
   build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTS
+    define: "BUILD_TESTS"
     description: "CMake define -DBUILD_TESTS"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

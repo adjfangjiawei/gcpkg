@@ -1,1 +1,5 @@
-project: libserialport-cfg
+name: libserialport-version_and_config
+version: 0.1.0
+dependencies:
+  - libserialport--sigrok
+project: "libserialport-cfg"

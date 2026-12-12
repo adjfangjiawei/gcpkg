@@ -5,17 +5,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 
 return recipe.autotools {
-    name = "libdaemon--0pointer",
-    version = "0.14",
-    license = "LGPL-2.1",
-    homepage = "https://0pointer.de/lennart/projects/libdaemon/",
-    description = "Unix daemon helper library",
-    source = {
-        url = "https://0pointer.de/lennart/projects/libdaemon/libdaemon-0.14.tar.gz",
-        sha256 = "fd23eb5f6f986dcc7e708307355ba3289abe03cc381fc47a80bca4a50aa6b834",
-        strip = 1,
-    },
-    dependencies = {},
     autotools = {
         args = {},
     },

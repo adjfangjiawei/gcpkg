@@ -3,18 +3,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.autotools {
-    name = "libXdmcp--xorg",
-    version = "1.1.5",
-    description = "X Display Manager Control Protocol library",
-    license = "MIT",
-    homepage = "https://gitlab.freedesktop.org/xorg/lib/libXdmcp",
-    abi_surface = "c",
-    source = {
-        url = "https://www.x.org/archive/individual/lib/libXdmcp-1.1.5.tar.xz",
-        sha256 = "d8a5222828c3adab70adf69a5583f1d32eb5ece04304f7f8392b6a353aa2228c",
-        strip = 1,
-    },
-    dependencies = { "xorgproto--xorg" },
     pre_build = function(ctx)
         -- glibc 2.36+ declares arc4random_buf in <stdlib.h> under _DEFAULT_SOURCE;
         -- C99 triplet facts report arc4random_buf=no, so pass HAVE_ARC4RANDOM_BUF=1

@@ -1,1 +1,5 @@
-project: frozen-set
+name: frozen-constexpr-set
+version: 0.1.0
+dependencies:
+  - frozen--serge-sans-paille
+project: "frozen-set"

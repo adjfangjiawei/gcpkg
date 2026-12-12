@@ -1,22 +1,22 @@
 schema: 1
 port: url-whatwg--rmisev
-
+version_range: "..9999.99.99"
+compat_ring: 0
 url_template: "https://codeload.github.com/rmisev/url_whatwg/tar.gz/{version}"
-# Pinned rmisev/url_whatwg 72bcabf: the upa::url implementation used by
-# ada 2.9.2 benchmarks.  Every capability supported by this source snapshot
-# is ON; the OFF switches need extra tool ports or are unsupported upstream.
+dependencies: ["suites/cmake"]
+
 options:
   cxx_standard:
-    type: enum
+    type: "enum"
     default: "17"
     values: ["11", "14", "17", "20"]
-    define: CMAKE_CXX_STANDARD
-    description: C++ standard for building url_whatwg
+    define: "CMAKE_CXX_STANDARD"
+    description: "C++ standard for building url_whatwg"
   tests:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
-    description: Build url_whatwg test suite
+    define: "BUILD_TESTING"
+    description: "Build url_whatwg test suite"
 
 features:
   install:

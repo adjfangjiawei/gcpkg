@@ -1,15 +1,26 @@
 schema: 1
 port: activemq-cpp--apache
+version: "3.9.5"
+version_range: "3.0.0..8.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/apache/activemq-cpp"
+description: "Apache ActiveMQ C++ CMS messaging client library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+source:
+  url: "https://codeload.github.com/apache/activemq-cpp/tar.gz/refs/tags/activemq-cpp-3.9.5"
+  strip: 1
+dependencies: ["apr--apache", "openssl", "zlib--madler", "suites/autotools"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

@@ -1,1 +1,5 @@
-project: patch-cli-check
+name: patch-cli_check
+version: 0.1.0
+dependencies:
+  - patch--gnu
+project: "patch-cli-check"

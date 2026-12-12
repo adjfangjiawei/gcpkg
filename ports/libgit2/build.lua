@@ -4,19 +4,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
-    name = "libgit2",
-    version = "1.9.1",
-    license = "GPL-2.0-with-linking-exception",
-    homepage = "https://libgit2.org",
-    description = "Portable Git core library; consumes the zlib port",
-    source = {
-        url = "https://codeload.github.com/libgit2/libgit2/tar.gz/refs/tags/v1.9.1",
-        sha256 = "14cab3014b2b7ad75970ff4548e83615f74d719afe00aa479b4a889c1e13fc00",
-        strip = 1,
-    },
-    dependencies = {
-        "zlib--madler",
-      },
     cmake = {
         defines = function(ctx)
             local d = ctx.dep("zlib")

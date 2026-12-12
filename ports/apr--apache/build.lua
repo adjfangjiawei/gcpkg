@@ -63,19 +63,8 @@ local function measure_uuid(ctx)
 end
 
 return recipe.autotools {
-    name = "apr--apache",
-    version = "1.7.5",
-    license = "Apache-2.0",
-    homepage = "https://apr.apache.org",
-    description = "Apache Portable Runtime library",
-    source = {
-        url = "https://archive.apache.org/dist/apr/apr-1.7.5.tar.gz",
-        sha256 = "3375fa365d67bcf945e52b52cba07abea57ef530f40b281ffbe977a9251361db",
-        strip = 1,
-    },
     -- Feature dependencies are declared in features.yaml (`requires:`), so the
     -- bottom-up install order pulls them in; nothing is hardcoded here.
-    dependencies = {},
     autotools = {
         args = function(ctx)
             local a = {}

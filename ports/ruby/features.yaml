@@ -1,28 +1,41 @@
 schema: 1
 port: ruby
-
+version: "3.4.2"
+version_range: "3.0.0..8.99.99"
+license: "BSD-2-Clause OR Ruby"
+homepage: "https://www.ruby-lang.org"
+description: "Self-contained Ruby programming language interpreter tool port"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://cache.ruby-lang.org/pub/ruby/{major_minor}/ruby-{version}.tar.xz"
+source:
+  url: "https://cache.ruby-lang.org/pub/ruby/3.4/ruby-3.4.2.tar.xz"
+  strip: 1
+dependencies: ["zlib--madler", "openssl", "libffi", "libyaml--yaml", "suites/autotools"]
+
 options:
   install_doc:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "--enable-install-doc"
     flag_off: "--disable-install-doc"
     description: "Install RDoc documentation"
   yjit:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "--enable-yjit"
     flag_off: "--disable-yjit"
     description: "Enable YJIT compiler"
+
 features:
   static:
     default: true
-    description: Build static libruby
+    description: "Build static libruby"
     args: ["--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libruby
+    description: "Build shared libruby"
     args: ["--enable-shared"]
     conflicts: ["static"]

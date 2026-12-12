@@ -14,17 +14,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
-    name = "lzo--oberhumer",
-    version = "2.10",
-    license = "GPL-2.0-or-later",
-    homepage = "https://www.oberhumer.com/opensource/lzo/",
-    description = "Portable lossless data compression library",
-    source = {
-        url = "https://www.oberhumer.com/opensource/lzo/download/lzo-2.10.tar.gz",
-        sha256 = "c0f892943208266f9b6543b3ae308fab6284c5c90e627931446fb49b4221a072",
-        strip = 1,
-    },
-    dependencies = {},
     cmake = {
         defines = { CMAKE_BUILD_TYPE = "Release", CMAKE_INSTALL_LIBDIR = "lib" },
         args = {},

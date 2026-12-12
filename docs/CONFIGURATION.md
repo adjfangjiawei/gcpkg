@@ -68,7 +68,7 @@ gcpkg llvm install 23 --dry-run
 gcpkg llvm use /usr/lib/llvm-23
 ```
 
-`llvm` 是外部二进制工具 port，不从源码编译；`tools/llvm-install.sh` 使用 `wget https://apt.llvm.org/llvm.sh`。Windows 静态策略同样为 clang、拒绝 `cl.exe`/MSVC；WSL 与 Linux 完全同一路径。完整说明见 [TOOLCHAIN.md](TOOLCHAIN.md)。
+`llvm`（短别名映射至 `ports/llvm-project`，默认 `23.1.7`）既支持快速探测宿主机/官方二进制工具链（`tools/llvm-install.sh` 使用 `wget https://apt.llvm.org/llvm.sh`），也支持按官方目录树原子源码构建 `llvm-project/*` 子组件。Windows 静态策略同样为 clang、拒绝 `cl.exe`/MSVC；WSL 与 Linux 完全同一路径。完整说明见 [TOOLCHAIN.md](TOOLCHAIN.md)。
 
 ## 代理
 

@@ -1,0 +1,5 @@
+project('concurrentqueue_01_mpmc_lockfree_queue', 'cpp', default_options: ['cpp_std=c++17'])
+deps = [
+  dependency('concurrentqueue', required: false),
+]
+executable('concurrentqueue_01_mpmc_lockfree_queue', ['src/main.cpp'], dependencies: deps, install: true)

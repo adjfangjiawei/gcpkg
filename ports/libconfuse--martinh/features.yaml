@@ -1,17 +1,28 @@
 schema: 1
 port: libconfuse--martinh
-
+version: "3.4"
+version_range: "3.0.0..8.99.99"
+license: "ISC"
+homepage: "https://github.com/martinh/libconfuse"
+description: "Configuration file parser library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/martinh/libconfuse/tar.gz/refs/tags/v{version}"
-# Config-file parser; tag archive needs autoreconf.
-# Feature switches for this port.
+source:
+  strip: 1
+  sha256: "be97bf64ab8052ef874e6c2cfabd2dacf7ad76575bb12c7c42df3fd23675d151"
+  url: "https://codeload.github.com/martinh/libconfuse/tar.gz/refs/tags/v3.4"
+dependencies: ["suites/autotools"]
+
 options:
   nls:
-    type: bool
+    type: "bool"
     default: false
     enable: "nls"
     description: "Enable Native Language Support (--enable-nls)"
   silent_rules:
-    type: bool
+    type: "bool"
     default: true
     enable: "silent-rules"
     description: "Use less verbose build output"
@@ -19,14 +30,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

@@ -1,38 +1,90 @@
 schema: 1
 port: re2--google
-
+version: "2024-07-02"
+version_range: "2024-07-02..9999.99.99"
+license: "BSD-3-Clause"
+homepage: "https://github.com/google/re2"
+description: "Fast regular-expression engine on abseil"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/google/re2/tar.gz/refs/tags/{version}"
-# RE2 regex engine on the external abseil port (find_package(absl)).
-# Feature switches for this port.
+source:
+  url: "https://codeload.github.com/google/re2/tar.gz/refs/tags/2024-07-02"
+  strip: 1
+  sha256: "eb2df807c781601c14a260a507a5bb4509be1ee626024cb45acbd57cb9d4032b"
+dependencies: ["abseil"]
+channels:
+  apt: "libre2-dev"
+  dnf: "re2-devel"
+  brew: "re2"
+  pacman: "re2"
+  vcpkg: "re2"
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   re2_build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: RE2_BUILD_TESTING
+    define: "RE2_BUILD_TESTING"
     description: "CMake define -DRE2_BUILD_TESTING"
   re2_use_icu:
-    type: bool
+    type: "bool"
     default: false
-    define: RE2_USE_ICU
+    define: "RE2_USE_ICU"
     description: "CMake define -DRE2_USE_ICU"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libre2-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (re2-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (re2) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (re2) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (re2) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]

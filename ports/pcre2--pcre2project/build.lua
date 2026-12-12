@@ -4,17 +4,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
-    name = "pcre2--pcre2project",
-    version = "10.45",
-    description = "Perl-compatible regular expressions v2",
-    license = "BSD-3-Clause",
-    homepage = "https://github.com/PCRE2Project/pcre2",
-    source = {
-        url = "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.45/pcre2-10.45.tar.gz",
-        sha256 = "0e138387df7835d7403b8351e2226c1377da804e0737db0e071b48f07c9d12ee",
-        strip = 1,
-    },
-    dependencies = {},
     cmake = {
         defines = {},
     },

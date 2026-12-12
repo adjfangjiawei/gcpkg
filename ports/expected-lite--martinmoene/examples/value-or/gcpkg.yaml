@@ -1,1 +1,5 @@
-project: expected-lite-value-or
+name: expected-lite-value-or
+version: 0.1.0
+dependencies:
+  - expected-lite--martinmoene
+project: "expected-lite-value-or"

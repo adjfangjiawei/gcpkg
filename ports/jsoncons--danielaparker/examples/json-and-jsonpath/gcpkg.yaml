@@ -1,1 +1,5 @@
-project: jsoncons-path
+name: jsoncons-json-and-jsonpath
+version: 0.1.0
+dependencies:
+  - jsoncons--danielaparker
+project: "jsoncons-path"

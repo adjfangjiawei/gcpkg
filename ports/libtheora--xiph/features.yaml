@@ -1,27 +1,38 @@
 schema: 1
 port: libtheora--xiph
-
+version: "1.1.1"
+version_range: "1.0.0..6.99.99"
+license: "BSD-3-Clause"
+homepage: "https://xiph.org/theora/"
+description: "Theora video codec on libogg"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://downloads.xiph.org/releases/theora/libtheora-{version}.tar.xz"
-# Official Xiph release tarball (ships configure); examples disabled.
-# Feature switches for this port.
+source:
+  sha256: "f36da409947aa2b3dcc6af0a8c2e3144bc19db2ed547d64e9171c59c66561c61"
+  strip: 1
+  url: "https://downloads.xiph.org/releases/theora/libtheora-1.1.1.tar.xz"
+dependencies: ["libogg--xiph", "suites/autotools"]
+
 options:
   examples:
-    type: bool
+    type: "bool"
     default: false
     enable: "examples"
     description: "Configure switch --enable-examples / --disable-examples"
   oggtest:
-    type: bool
+    type: "bool"
     default: false
     enable: "oggtest"
     description: "Configure switch --enable-oggtest / --disable-oggtest"
   sdltest:
-    type: bool
+    type: "bool"
     default: false
     enable: "sdltest"
     description: "Configure switch --enable-sdltest / --disable-sdltest"
   vorbistest:
-    type: bool
+    type: "bool"
     default: false
     enable: "vorbistest"
     description: "Configure switch --enable-vorbistest / --disable-vorbistest"
@@ -29,14 +40,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

@@ -1,1 +1,5 @@
-project: capstone-x86
+name: capstone-01-disassemble-x86-64
+version: 0.1.0
+dependencies:
+  - capstone--capstone-engine
+project: "capstone-x86"

@@ -1,1 +1,5 @@
-project: cereal-json-bin
+name: cereal-01-json-and-binary-archives
+version: 0.1.0
+dependencies:
+  - cereal--uscilab
+project: "cereal-json-bin"

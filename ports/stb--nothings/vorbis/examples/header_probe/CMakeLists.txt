@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(stb_vorbis_header_probe LANGUAGES C)
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+find_package(stb-vorbis CONFIG REQUIRED)
+add_executable(stb_vorbis_header_probe main.c)
+target_link_libraries(stb_vorbis_header_probe PRIVATE stb-vorbis::stb-vorbis)

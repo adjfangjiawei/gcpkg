@@ -1,1 +1,5 @@
-project: expat-ns
+name: expat-namespace-parser
+version: 0.1.0
+dependencies:
+  - expat--libexpat
+project: "expat-ns"

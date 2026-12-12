@@ -1,58 +1,69 @@
 schema: 1
 port: libcoap--obgm
-
+version: "4.3.5"
+version_range: "4.0.0..9.99.99"
+license: "BSD-2-Clause"
+homepage: "https://github.com/obgm/libcoap"
+description: "CoAP (RFC 7252) client/server library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/obgm/libcoap/tar.gz/refs/tags/v{version}"
-# CoAP RFC 7252; static libcoap-3, DTLS off by default.
-# Feature switches for this port.
+source:
+  url: "https://codeload.github.com/obgm/libcoap/tar.gz/refs/tags/v4.3.5"
+  sha256: "a417ed26ec6c95c041b42353b5b6fad1602e2bf42a6e26c09863450e227b7b5f"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   enable_docs:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_DOCS
+    define: "ENABLE_DOCS"
     description: "CMake define -DENABLE_DOCS"
   enable_dtls:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_DTLS
+    define: "ENABLE_DTLS"
     description: "CMake define -DENABLE_DTLS"
   enable_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_EXAMPLES
+    define: "ENABLE_EXAMPLES"
     description: "CMake define -DENABLE_EXAMPLES"
   enable_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_TESTS
+    define: "ENABLE_TESTS"
     description: "CMake define -DENABLE_TESTS"
   with_epoll:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_EPOLL
+    define: "WITH_EPOLL"
     description: "CMake define -DWITH_EPOLL"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
   tls:
     default: true
-    description: Pull in openssl for this optional capability
-    requires: [openssl]
+    description: "Pull in openssl for this optional capability"
+    requires: ["openssl"]
     args: ["-DENABLE_DTLS=openssl"]

@@ -1,27 +1,39 @@
 schema: 1
 port: dcgm--nvidia
-
+version: "4.7.0"
+version_range: "4.0.0..9.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/NVIDIA/DCGM"
+description: "NVIDIA Data Center GPU Manager (DCGM) client SDK & stub library"
+abi_surface: c
+compat_ring: 3
+driver_binding: "dlopen-stub"
 url_template: "https://codeload.github.com/NVIDIA/DCGM/tar.gz/refs/tags/v{version}"
-# NVIDIA DCGM open-core tree; needs the local CUDA driver/toolkit ('nvidia' SDK port) and vendor-only diagnostics components.
+source:
+  sha256: "9a25e64b0117a2492d4fb22eb700553c2cb662cc7660bf820ce95c25a3309fe0"
+  url: "https://codeload.github.com/NVIDIA/DCGM/tar.gz/refs/tags/v4.7.0"
+  strip: 1
+dependencies: ["nvidia", "suites/cmake"]
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

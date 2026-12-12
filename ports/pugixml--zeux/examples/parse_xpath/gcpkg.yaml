@@ -1,4 +1,4 @@
 name: pugixml-parse_xpath
 version: 0.1.0
 dependencies:
-  - pugixml
+  - pugixml--zeux

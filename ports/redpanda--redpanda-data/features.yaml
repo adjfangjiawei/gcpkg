@@ -1,27 +1,39 @@
 schema: 1
 port: redpanda--redpanda-data
-
+version: "26.2.2"
+version_range: "26.0.0..31.99.99"
+license: "BSL-1.1"
+homepage: "https://github.com/redpanda-data/redpanda"
+description: "Redpanda streaming data platform (C++/Seastar)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/redpanda-data/redpanda/tar.gz/refs/tags/v{version}"
-# C++/Seastar monorepo; declared with its CMake entry point. Full build additionally needs clang, Seastar deps and Rust toolchain on the host.
+source:
+  sha256: "3d81fe24166423cf8b1cfb8c248a43c29edfa19f6e1260f96a3fa5c62f8431d1"
+  url: "https://codeload.github.com/redpanda-data/redpanda/tar.gz/refs/tags/v26.2.2"
+  strip: 1
+dependencies: ["cmake--kitware"]
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

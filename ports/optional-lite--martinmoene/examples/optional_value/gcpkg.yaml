@@ -1,1 +1,5 @@
-project: optional-lite-ex
+name: optional-lite-optional_value
+version: 0.1.0
+dependencies:
+  - optional-lite--martinmoene
+project: "optional-lite-ex"

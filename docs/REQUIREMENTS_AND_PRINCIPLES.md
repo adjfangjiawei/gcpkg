@@ -17,7 +17,7 @@
    - 任何库、工具或应用 Port 在合理场景下应通过 `features.yaml` 支持多种构建方式与多种安装渠道的互斥切换，例如：`cmake` / `cc`（直接源码无 CMake 编译）/ `binary`（预编译二进制）/ `system`（自动探测宿主机 OS 渠道）/ `apt` / `dnf` / `brew` / `winget` / `scoop` / `choco` / `pacman` / `vcpkg` 等。
    - 凡经由 OS 渠道安装的包一律标记 `scope = "system"` 与 `relocation = { strategy = "reinstall" }`，确保跨机迁移时被明确识别为目标机重装项。
 4. **库名优先的任意深度树形注册表**：
-   - 规范 Port ID 即相对路径 `<pkg>--<owner>[/<subport>...]`（官方大生态省略 owner 后缀，如 `abseil/*`、`llvm/*`、`chromium/*`、`ffmpeg/*`），Store 扁平键采用 `/` → `__`。
+   - 规范 Port ID 即相对路径 `<pkg>--<owner>[/<subport>...]`（官方大生态省略 owner 后缀，如 `abseil/*`、`llvm-project/*`、`chromium/*`、`ffmpeg/*`），Store 扁平键采用 `/` → `__`。
    - 禁止扁平代理/重复伞包目录：所有伞包位于 `<family>/build.lua`，组件嵌套在 `<family>/<component>/build.lua`，短名一律在 `ports/aliases.yaml` 显式映射。
 5. **全局 Store 与测试目录隔离铁律**：
    - 本工作区全局 Store 固定为 `F:\SoftwareDevelop\gcpkg\gcpkgstore`（WSL 路径 `/mnt/f/SoftwareDevelop/gcpkg/gcpkgstore`），所有临时验收项目、示例拷贝构建与迁移重定位测试固定置于 `F:\SoftwareDevelop\gcpkg\gcpkgtest`，严禁污染 WSL 维护目录（`/root/.gcpkg`、`/root/.config/gcpkg`、`/root/.cache/gcpkg`、`/tmp/gcpkg*`）。
@@ -28,7 +28,7 @@
 
 > **绝对禁止的反模式**：在原子子包中运行原始大仓库的全流程顶层 `CMakeLists.txt` / `configure`（把整个大仓几十上百个库全部重复编译一遍，再在 `post_install` 里把 95% 的产物删掉）。
 
-所有大型多模块仓库（如 `abseil`、`poco`、`protobuf`、`qt`、`opencv`、`ffmpeg`、`llvm`、`boost`、`bullet`、`boringssl`、`chromium`、`sagemath`、`texlive`、`unreal-engine` 等）拆分为原子子包时，**必须遵守以下 5 条铁律**：
+所有大型多模块仓库（如 `abseil`、`poco`、`protobuf`、`qt`、`opencv`、`ffmpeg`、`llvm-project`、`boost`、`bullet`、`boringssl`、`chromium`、`sagemath`、`texlive`、`unreal-engine` 等）拆分为原子子包时，**必须遵守以下铁律**：
 
 1. **精简原子构建入口，零重复编译**：
    - 每个原子子包只配置、只编译**本模块自己的目标**，其依赖的同家族子包必须直接复用 `$GCPKG_STORE` 中已安装的产物（通过标准 `find_package(... CONFIG REQUIRED)` / `pkg-config` / IMPORTED 目标链接），严禁重复编译其他子包或用 `post_install` 暴力删除其他子包产物。
@@ -50,6 +50,7 @@
    - 通用版本探测、范围检查、动态文件收集、间接依赖标志聚合与 `.pc` 生成统一沉淀在 `lua/gcpkg/atomic.lua`，同家族子包共享 `_common.lua`，消除样板复制。
 5. **零重编译伞包 + 完整下游发现能力**：
    - 顶层伞包（如 `abseil`）绝不重新编译任何源码，仅组合已安装的原子子包，并在需要时生成极简聚合 `Config.cmake`（如 `abslConfig.cmake` 转发到已安装的各个 `absl_<mod>Config.cmake`），保证下游标准 `find_package(absl CONFIG REQUIRED)`（如 `re2`、`protobuf`、`grpc`）开箱即用。
+   - **零隐藏伞包依赖**：伞包 `dependencies` 一律保持为空 `[]`，全部子模块均显式列于伞包 `features.yaml` 中（如 `default: true` + `requires: [...]`），保证清晰、灵活、复用。
 6. **配置时间红线与 O(N) 依赖图记忆化**：
    - 必须实测并监控每一个原子目标的解压与配置耗时（禁止全量重复解压大压缩包、禁止在配置阶段触发主机探测、禁止 O(N²) 重复 `find_package` 或 O(2^D) 菱形依赖图递归）。
    - 使用 `source.extract_paths` 定向解压本模块所需源码，依赖图安装期通过 `cfg._resolved` 保证每个唯一节点仅访问一次。
@@ -59,9 +60,15 @@
      - `build.lua`（`gcpkg build` 直接原生编译）；
      - `CMakeLists.txt`（`gcpkg build --system=cmake`）；
      - `meson.build`（`gcpkg build --system=meson`）；
-     - `BUILD.gn` + `.gn` + `build/`（`gcpkg build --system=gn`）；
+     - `BUILD.gn` + `.gn` + `gn/`（`gcpkg build --system=gn`；**严禁**命名为 `build/`，避免 Windows 大小写不敏感 `.gitignore` 误忽略 `Build`）；
      - `Makefile`（`gcpkg build --system=makefile`）；
      - `build.sh`（`gcpkg build --cmd="sh build.sh"`，基于 `.gcpkg/inject/gcpkg-env.sh` + `pkg-config`）。
+8. **严格第三方依赖抽离、零隐式工具/渠道依赖、静态元数据归 `features.yaml` 与“谁的问题谁处理”**：
+   - 凡上游内嵌的独立第三方库（如 `utf8_range`、`abseil`、`zlib`、`gtest`）必须抽离为独立顶级 Port 并通过 `dependencies` 复用，严禁重复构建；
+   - 严禁未显式声明 `suites/cmake` / `suites/meson` / `suites/gn` / `suites/autotools` / `channels/*` 即隐式调用（内核以 `E_UNDECLARED_BUILD_TOOL` / `E_UNDECLARED_CHANNEL` 硬拦截；工具 Port 标 `abi_surface: tool` 归入 `manifest.build_deps`）；
+   - 全部静态元数据（`port`、`version`、`version_range`、`license`、`homepage`、`description`、`abi_surface`、`stdlib_support`、`compat_ring`、`source`、`dependencies`、`channels`）一律以 `features.yaml` 为唯一真源，`build.lua` 只写构建过程；
+   - 默认版本尽量采用上游最新稳定版（如 `llvm-project` 默认 `23.1.7`），遇构建问题再精准降级；
+   - 始终在真正责任方修复导出/构建缺陷（谁的问题谁处理），修改任一家族时通读并清理其全部内外层文件。
 
 ---
 
@@ -135,5 +142,5 @@
      - Schema-2 `gcpkg.lock` 与 `--frozen-lockfile`；
      - `E_LIBC_CONFLICT`、`E_CXX_STDLIB_CONFLICT`、`E_COMPILER_STATIC_MIX`、`E_ISA_INCOMPATIBLE`、`E_GLIBC_TOO_NEW`、`E_DRIVER_ABI_MISMATCH` 结构化诊断与修复建议。
 5. **全生态注册表规模**：
-   - 已收录 **1,460+ 个规范端口** 与 **1,550+ 条显式别名**，覆盖 C/C++ 基础库、CUDA/GPU/oneAPI、SageMath/CAS 与 LAPACK/SuiteSparse 科学计算、Rust/Go/Zig/Python/Node/Haskell/Lisp/OCaml/Dlang/Fortran 工具链、k8s/Docker DevOps 以及桌面/CLI 应用软件。
+   - 已收录 **1,590+ 个规范端口** 与 **1,600+ 条显式别名**，覆盖 C/C++ 基础库、`llvm-project`（23.1.7 官方原子目录树 130 端口）、`chromium`（226 原子端口）、CUDA/GPU/oneAPI、SageMath/CAS 与 LAPACK/SuiteSparse 科学计算、Rust/Go/Zig/Python/Node/Haskell/Lisp/OCaml/Dlang/Fortran 工具链、k8s/Docker DevOps 以及桌面/CLI 应用软件。
 

@@ -10,8 +10,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
-local cmake = require("gcpkg.build_rules").load("cmake")
-
 local function copy(ctx, src, dst)
     fs.mkdirs(util.dirname(dst))
     if fs.isfile(src) then
@@ -57,7 +55,7 @@ return recipe.define {
             -- Upstream's own test project, configured and built through the
             -- framework driver (compiler, short-circuit, policy floor, registry
             -- isolation, configure budget all supplied by gcpkg).
-            cmake.driver {
+            ctx.build_rule("cmake").driver {
                 src = util.join(ctx.src, "tests"), build_dir = bdir,
                 jobs = ctx.jobs, exec = ctx.exec, log = ctx.log, env = env,
             }

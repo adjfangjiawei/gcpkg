@@ -5,17 +5,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 
 return recipe.autotools {
-    name = "libsodium--jedisct1",
-    version = "1.0.20",
-    license = "ISC",
-    homepage = "https://libsodium.org",
-    description = "Modern, easy-to-use crypto library",
-    source = {
-        url = "https://download.libsodium.org/libsodium/releases/libsodium-1.0.20.tar.gz",
-        sha256 = "ebb65ef6ca439333c2bb41a0c1990587288da07f6c7fd07cb3a18cc18d30ce19",
-        strip = 1,
-    },
-    dependencies = {},
     autotools = {
         args = {},
     },

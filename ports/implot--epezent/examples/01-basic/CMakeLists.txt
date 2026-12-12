@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(implot_01_basic LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(implot CONFIG REQUIRED)
+add_executable(implot_01_basic src/main.cpp)
+target_link_libraries(implot_01_basic PRIVATE implot::implot)

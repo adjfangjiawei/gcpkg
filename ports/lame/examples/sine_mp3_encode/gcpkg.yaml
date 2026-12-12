@@ -1,1 +1,5 @@
-project: lame-sine-mp3
+name: lame-sine_mp3_encode
+version: 0.1.0
+dependencies:
+  - lame
+project: "lame-sine-mp3"

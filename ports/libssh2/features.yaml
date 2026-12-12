@@ -1,271 +1,301 @@
 schema: 1
 port: libssh2
-
+version: "1.11.1"
+version_range: "1.0.0..6.99.99"
+license: "BSD-3-Clause"
+homepage: "https://www.libssh2.org"
+description: "SSH2 client library (OpenSSL backend + zlib compression + tests/examples)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://www.libssh2.org/download/libssh2-{version}.tar.gz"
-# New-standard (R20) re-audit of the curl L0 dependency chain.
-# Old draft: `no-tests` default ON with BUILD_TESTING=OFF, BUILD_EXAMPLES=OFF,
-# BUILD_SHARED_LIBS=OFF, static dependencies={"openssl","zlib"} hardcoded in
-# build.lua. Every library-level upstream capability that can be built from
-# already-installed source ports now defaults ON:
-#   - static AND shared libssh2 (the old draft forced them to conflict);
-#   - BUILD_TESTING=ON and BUILD_EXAMPLES=ON;
-#   - OpenSSL crypto backend and zlib compression are POSITIVE dependencies
-#     with dynamic requires, pointing find_package at the source-port prefixes;
-#   - docs/license/pkgconfig/cmake-package/sanity verify real upstream files.
-# Service-dependent upstream test groups are NOT hidden behind a negative
-# feature: pre_build measures docker/sshd/man/port-4711 facts ONCE at install
-# start, keeps RUN_SSHD_TESTS ON (upstream test_sshd.test starts its own sshd),
-# and sets RUN_DOCKER_TESTS=OFF because there is no persistent OpenSSH server
-# at 4711 and docker pull/build during the build is forbidden. OPENSSH_NO_DOCKER=1
-# is set for ctest. If test_sshd still fails on a host, post_install records the
-# exact capability result and re-runs via the official RUN_SSHD_TESTS switch;
-# BUILD_TESTING is never turned off and no ctest -E filter or source patch is
-# used. dependencies = {} stays empty in build.lua.
+source:
+  sha256: "d9ec76cbe34db98eec3539fe2c899d26b0c837cb3eb466a56b0f109cabf658f7"
+  url: "https://www.libssh2.org/download/libssh2-1.11.1.tar.gz"
+  strip: 1
+dependencies: []
+channels:
+  apt: "libssh2-1-dev"
+  dnf: "libssh2-devel"
+  brew: "libssh2"
+  pacman: "libssh2"
+  vcpkg: "libssh2"
+
 options:
   build_examples:
-    type: bool
+    type: "bool"
     default: true
-    define: BUILD_EXAMPLES
+    define: "BUILD_EXAMPLES"
     description: "Build libssh2 examples"
   build_static_libs:
-    type: bool
+    type: "bool"
     default: true
-    define: BUILD_STATIC_LIBS
+    define: "BUILD_STATIC_LIBS"
     description: "Build static libraries"
   build_testing:
-    type: bool
+    type: "bool"
     default: true
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "Build libssh2 test suite"
   cmake_disable_find_package_zlib:
-    type: bool
+    type: "bool"
     default: true
-    define: CMAKE_DISABLE_FIND_PACKAGE_ZLIB
+    define: "CMAKE_DISABLE_FIND_PACKAGE_ZLIB"
     description: "CMake define -DCMAKE_DISABLE_FIND_PACKAGE_ZLIB"
   crypto_backend:
-    type: string
+    type: "string"
     default: "OpenSSL"
-    define: CRYPTO_BACKEND
+    define: "CRYPTO_BACKEND"
     description: "CMake define -DCRYPTO_BACKEND"
   enable_debug_logging:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_DEBUG_LOGGING
+    define: "ENABLE_DEBUG_LOGGING"
     description: "Log execution with debug trace"
   enable_ecdsa_wincng:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_ECDSA_WINCNG
+    define: "ENABLE_ECDSA_WINCNG"
     description: "Enable WinCNG ECDSA support (requires Windows 10 or later)"
   enable_werror:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_WERROR
+    define: "ENABLE_WERROR"
     description: "CMake define -DENABLE_WERROR"
   hide_symbols:
-    type: bool
+    type: "bool"
     default: true
-    define: HIDE_SYMBOLS
+    define: "HIDE_SYMBOLS"
     description: "Hide all libssh2 symbols that are not officially external"
   libssh2_no_deprecated:
-    type: bool
+    type: "bool"
     default: false
-    define: LIBSSH2_NO_DEPRECATED
+    define: "LIBSSH2_NO_DEPRECATED"
     description: "Build without deprecated APIs"
   lint:
-    type: bool
+    type: "bool"
     default: false
-    define: LINT
+    define: "LINT"
     description: "Check style while building"
   openssl_use_static_libs:
-    type: bool
+    type: "bool"
     default: false
-    define: OPENSSL_USE_STATIC_LIBS
+    define: "OPENSSL_USE_STATIC_LIBS"
     description: "CMake define -DOPENSSL_USE_STATIC_LIBS"
   ssl:
-    type: bool
+    type: "bool"
     default: true
-    define: SSL
+    define: "SSL"
     description: "CMake define -DSSL"
   tls:
-    type: bool
+    type: "bool"
     default: true
-    define: TLS
+    define: "TLS"
     description: "CMake define -DTLS"
   zlib_found:
-    type: string
+    type: "string"
     default: "0"
-    define: ZLIB_FOUND
+    define: "ZLIB_FOUND"
     description: "CMake define -DZLIB_FOUND"
 
 features:
   library:
     default: true
-    description: Build the libssh2 library and verify its installed artifacts
+    description: "Build the libssh2 library and verify its installed artifacts"
     args: []
   no-library:
     default: false
-    description: Opt out of the library artifact checks
+    description: "Opt out of the library artifact checks"
     conflicts: ["library"]
     args: []
   headers:
     default: true
-    description: Install public libssh2 headers
+    description: "Install public libssh2 headers"
     args: []
   no-headers:
     default: false
-    description: Opt out of the header checks
+    description: "Opt out of the header checks"
     conflicts: ["headers"]
     args: []
   static:
     default: true
-    description: Build and install static libssh2.a
+    description: "Build and install static libssh2.a"
     args: ["-DBUILD_STATIC_LIBS=ON"]
   no-static:
     default: false
-    description: Do not build static libssh2.a
+    description: "Do not build static libssh2.a"
     conflicts: ["static"]
     args: ["-DBUILD_STATIC_LIBS=OFF"]
   shared:
     default: true
-    description: Build and install shared libssh2.so
+    description: "Build and install shared libssh2.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
   no-shared:
     default: false
-    description: Do not build shared libssh2.so
+    description: "Do not build shared libssh2.so"
     conflicts: ["shared"]
     args: ["-DBUILD_SHARED_LIBS=OFF"]
   tests:
     default: true
-    description: Build and run the real upstream ctest suite; needs static library for upstream static test targets
+    description: "Build and run the real upstream ctest suite; needs static library for upstream static test targets"
     conflicts: ["no-static"]
     args: ["-DBUILD_TESTING=ON"]
   no-tests:
     default: false
-    description: Do not build/run the upstream ctest suite
+    description: "Do not build/run the upstream ctest suite"
     conflicts: ["tests"]
     args: ["-DBUILD_TESTING=OFF"]
   examples:
     default: true
-    description: Build all upstream example programs (no external service needed to compile/link)
+    description: "Build all upstream example programs (no external service needed to compile/link)"
     args: ["-DBUILD_EXAMPLES=ON"]
   no-examples:
     default: false
-    description: Do not build upstream examples
+    description: "Do not build upstream examples"
     conflicts: ["examples"]
     args: ["-DBUILD_EXAMPLES=OFF"]
   openssl:
     default: true
-    description: Use the separately installed OpenSSL 3.4.1 source port as the CRYPTO_BACKEND (never host OpenSSL)
+    description: "Use the separately installed OpenSSL 3.4.1 source port as the CRYPTO_BACKEND (never host OpenSSL)"
     requires: ["openssl"]
     args: []
   no-openssl:
     default: false
-    description: Opt out of the OpenSSL backend (not a buildable configuration for this port)
+    description: "Opt out of the OpenSSL backend (not a buildable configuration for this port)"
     conflicts: ["openssl"]
     args: []
   zlib:
     default: true
-    description: Enable upstream zlib compression using the separately installed zlib 1.3.1 source port
+    description: "Enable upstream zlib compression using the separately installed zlib 1.3.1 source port"
     requires: ["zlib--madler"]
     args: ["-DENABLE_ZLIB_COMPRESSION=ON"]
   no-zlib:
     default: false
-    description: Disable zlib compression and all zlib discovery
+    description: "Disable zlib compression and all zlib discovery"
     conflicts: ["zlib"]
     args: ["-DENABLE_ZLIB_COMPRESSION=OFF", "-DCMAKE_DISABLE_FIND_PACKAGE_ZLIB=ON"]
   debug-logging:
     default: true
-    description: Enable upstream LIBSSH2DEBUG trace capability
+    description: "Enable upstream LIBSSH2DEBUG trace capability"
     args: ["-DENABLE_DEBUG_LOGGING=ON"]
   no-debug-logging:
     default: false
-    description: Disable upstream debug logging
+    description: "Disable upstream debug logging"
     conflicts: ["debug-logging"]
     args: ["-DENABLE_DEBUG_LOGGING=OFF"]
   clear-memory:
     default: true
-    description: Keep upstream CLEAR_MEMORY enabled
+    description: "Keep upstream CLEAR_MEMORY enabled"
     args: ["-DCLEAR_MEMORY=ON"]
   no-clear-memory:
     default: false
-    description: Disable upstream memory clearing
+    description: "Disable upstream memory clearing"
     conflicts: ["clear-memory"]
     args: ["-DCLEAR_MEMORY=OFF"]
   hide-symbols:
     default: true
-    description: Keep upstream HIDE_SYMBOLS enabled
+    description: "Keep upstream HIDE_SYMBOLS enabled"
     args: ["-DHIDE_SYMBOLS=ON"]
   no-hide-symbols:
     default: false
-    description: Disable upstream symbol hiding
+    description: "Disable upstream symbol hiding"
     conflicts: ["hide-symbols"]
     args: ["-DHIDE_SYMBOLS=OFF"]
   picky-compiler:
     default: true
-    description: Keep upstream PICKY_COMPILER warnings enabled (ENABLE_WERROR stays OFF)
+    description: "Keep upstream PICKY_COMPILER warnings enabled (ENABLE_WERROR stays OFF)"
     args: ["-DPICKY_COMPILER=ON"]
   no-picky-compiler:
     default: false
-    description: Disable upstream picky compiler warnings
+    description: "Disable upstream picky compiler warnings"
     conflicts: ["picky-compiler"]
     args: ["-DPICKY_COMPILER=OFF"]
   deprecated-apis:
     default: true
-    description: Keep deprecated public APIs available (LIBSSH2_NO_DEPRECATED=OFF)
+    description: "Keep deprecated public APIs available (LIBSSH2_NO_DEPRECATED=OFF)"
     args: ["-DLIBSSH2_NO_DEPRECATED=OFF"]
   no-deprecated-apis:
     default: false
-    description: Remove deprecated public APIs
+    description: "Remove deprecated public APIs"
     conflicts: ["deprecated-apis"]
     args: ["-DLIBSSH2_NO_DEPRECATED=ON"]
   docs:
     default: true
-    description: Install the 186 upstream man3 pages and the upstream document files
+    description: "Install the 186 upstream man3 pages and the upstream document files"
     args: []
   no-docs:
     default: false
-    description: Opt out of the documentation checks
+    description: "Opt out of the documentation checks"
     conflicts: ["docs"]
     args: []
   license:
     default: true
-    description: Verify the upstream COPYING/NEWS/README/RELEASE-NOTES/AUTHORS/BINDINGS/HACKING install
+    description: "Verify the upstream COPYING/NEWS/README/RELEASE-NOTES/AUTHORS/BINDINGS/HACKING install"
     args: []
   no-license:
     default: false
-    description: Opt out of the license/document checks
+    description: "Opt out of the license/document checks"
     conflicts: ["license"]
     args: []
   pkgconfig:
     default: true
-    description: Verify libssh2.pc and run an independent CMake FindPkgConfig consumer
+    description: "Verify libssh2.pc and run an independent CMake FindPkgConfig consumer"
     args: []
   no-pkgconfig:
     default: false
-    description: Opt out of the pkg-config checks
+    description: "Opt out of the pkg-config checks"
     conflicts: ["pkgconfig"]
     args: []
   cmake-package:
     default: true
-    description: Verify the upstream libssh2-config.cmake CONFIG package and exported targets (no homemade config)
+    description: "Verify the upstream libssh2-config.cmake CONFIG package and exported targets (no homemade config)"
     args: []
   no-cmake-package:
     default: false
-    description: Opt out of the CONFIG package checks
+    description: "Opt out of the CONFIG package checks"
     conflicts: ["cmake-package"]
     args: []
   sanity:
     default: true
-    description: Compile and run a C consumer linked to installed libssh2, source-port OpenSSL and source-port zlib
+    description: "Compile and run a C consumer linked to installed libssh2, source-port OpenSSL and source-port zlib"
     args: []
   no-sanity:
     default: false
-    description: Opt out of the C consumer sanity run
+    description: "Opt out of the C consumer sanity run"
     conflicts: ["sanity"]
     args: []
-
-# Boundary note: CRYPTO_BACKEND is pinned to OpenSSL. Optional host backends
-# (WolfSSL/Libgcrypt/mbedTLS), LINT and ENABLE_WERROR stay OFF; CMake's user
-# package registry writes are disabled with CMAKE_EXPORT_NO_PACKAGE_REGISTRY.
-# This is not P2-all-features-final and not the 346-ports final audit.
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libssh2-1-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (libssh2-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (libssh2) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (libssh2) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (libssh2) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]

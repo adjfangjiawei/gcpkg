@@ -1,35 +1,48 @@
 schema: 1
 port: soundtouch
-
+version: "2.3.3"
+version_range: "2.0.0..7.99.99"
+license: "LGPL-2.1"
+homepage: "https://www.surina.net/soundtouch/"
+description: "Open-source audio processing library for changing tempo, pitch, and playback rate"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeberg.org/soundtouch/soundtouch/archive/{version}.tar.gz"
+source:
+  strip: 1
+  url: "https://codeberg.org/soundtouch/soundtouch/archive/2.3.3.tar.gz"
+dependencies: ["suites/cmake"]
+
 options:
   soundstretch:
-    type: bool
+    type: "bool"
     default: false
-    define: SOUNDSTRETCH
+    define: "SOUNDSTRETCH"
     description: "Build soundstretch CLI utility"
   soundtouch_dll:
-    type: bool
+    type: "bool"
     default: false
-    define: SOUNDTOUCH_DLL
+    define: "SOUNDTOUCH_DLL"
     description: "Build SoundTouchDLL C wrapper"
   openmp:
-    type: bool
+    type: "bool"
     default: false
-    define: OPENMP
+    define: "OPENMP"
     description: "Enable OpenMP parallel processing"
+
 features:
   no-tests:
     default: false
-    description: Disable upstream test suite
+    description: "Disable upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

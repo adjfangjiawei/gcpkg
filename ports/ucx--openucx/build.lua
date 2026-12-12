@@ -6,16 +6,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 
 return recipe.autotools {
-    name = "ucx--openucx",
-    version = "1.23.0",
-    description = "Unified Communication X (UCX)",
-    license = "BSD-3-Clause",
-    homepage = "https://openucx.org",
-    source = {
-        url = "https://codeload.github.com/openucx/ucx/tar.gz/refs/tags/v1.23.0",
-        strip = 1,
-    },
-    dependencies = {},
     autotools = {
         args = { "CFLAGS=-Wno-error" },
     },

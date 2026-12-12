@@ -1,5 +1,5 @@
-schema: 1
 name: sokol-gfx-desc_init
 version: 0.1.0
 dependencies:
-  sokol--floooh/gfx: {}
+  - sokol--floooh/gfx
+schema: 1

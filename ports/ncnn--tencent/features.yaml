@@ -1,55 +1,68 @@
 schema: 1
 port: ncnn--tencent
-
+version: "20261020"
+version_range: "20261020..9999.99.99"
+license: "BSD-3-Clause"
+homepage: "https://github.com/Tencent/ncnn"
+description: "High-performance neural network inference framework optimized for mobile and edge"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/Tencent/ncnn/tar.gz/refs/tags/{version}"
+source:
+  url: "https://codeload.github.com/Tencent/ncnn/tar.gz/refs/tags/20261020"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 options:
   ncnn_build_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: NCNN_BUILD_EXAMPLES
+    define: "NCNN_BUILD_EXAMPLES"
     description: "Build ncnn examples"
   ncnn_build_tools:
-    type: bool
+    type: "bool"
     default: false
-    define: NCNN_BUILD_TOOLS
+    define: "NCNN_BUILD_TOOLS"
     description: "Build ncnn model conversion tools"
   ncnn_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: NCNN_BUILD_TESTS
+    define: "NCNN_BUILD_TESTS"
     description: "Build ncnn unit tests"
   ncnn_build_benchmark:
-    type: bool
+    type: "bool"
     default: false
-    define: NCNN_BUILD_BENCHMARK
+    define: "NCNN_BUILD_BENCHMARK"
     description: "Build ncnn benchmark"
   ncnn_openmp:
-    type: bool
+    type: "bool"
     default: false
-    define: NCNN_OPENMP
+    define: "NCNN_OPENMP"
     description: "Enable OpenMP support"
   ncnn_vulkan:
-    type: bool
+    type: "bool"
     default: false
-    define: NCNN_VULKAN
+    define: "NCNN_VULKAN"
     description: "Enable Vulkan GPU compute backend"
   ncnn_shared_lib:
-    type: bool
+    type: "bool"
     default: false
-    define: NCNN_SHARED_LIB
+    define: "NCNN_SHARED_LIB"
     description: "Build shared libncnn"
+
 features:
   no-tests:
     default: false
-    description: Disable upstream test suite
+    description: "Disable upstream test suite"
     args: ["-DNCNN_BUILD_TESTS=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DNCNN_SHARED_LIB=OFF", "-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DNCNN_SHARED_LIB=ON", "-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

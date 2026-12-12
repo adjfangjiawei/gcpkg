@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(termcolor_colored_stream LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(termcolor CONFIG REQUIRED)
+add_executable(termcolor_colored_stream main.cpp)
+target_link_libraries(termcolor_colored_stream PRIVATE termcolor::termcolor)

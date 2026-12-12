@@ -1,1 +1,5 @@
-project: libpcap-bpf
+name: libpcap-bpf_compile_offline
+version: 0.1.0
+dependencies:
+  - libpcap--tcpdump
+project: "libpcap-bpf"

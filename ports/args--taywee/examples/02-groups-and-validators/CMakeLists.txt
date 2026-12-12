@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(args_02_groups_and_validators LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(args CONFIG REQUIRED)
+add_executable(args_02_groups_and_validators src/main.cpp)
+target_link_libraries(args_02_groups_and_validators PRIVATE args::args)

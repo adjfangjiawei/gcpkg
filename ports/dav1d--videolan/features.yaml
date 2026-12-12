@@ -1,41 +1,53 @@
 schema: 1
 port: dav1d--videolan
+version: "1.5.1"
+version_range: "1.0.0..6.99.99"
+license: "BSD-2-Clause"
+homepage: "https://code.videolan.org/videolan/dav1d"
+description: "Fast, cross-platform AV1 video decoder by VideoLAN"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://code.videolan.org/videolan/dav1d/-/archive/{version}/dav1d-{version}.tar.gz"
+source:
+  strip: 1
+  url: "https://code.videolan.org/videolan/dav1d/-/archive/1.5.1/dav1d-1.5.1.tar.gz"
+dependencies: ["suites/meson"]
 
 options:
   default_library:
-    type: enum
+    type: "enum"
     default: "static"
     values: ["static", "shared", "both"]
     meson: "default_library"
     description: "Build static, shared, or both libraries"
   enable_asm:
-    type: bool
+    type: "bool"
     default: true
     meson: "enable_asm"
     description: "Build hand-written SIMD assembly optimizations"
   enable_tools:
-    type: bool
+    type: "bool"
     default: false
     meson: "enable_tools"
     description: "Build dav1d CLI decoder tool"
   enable_examples:
-    type: bool
+    type: "bool"
     default: false
     meson: "enable_examples"
     description: "Build example programs"
   enable_tests:
-    type: bool
+    type: "bool"
     default: false
     meson: "enable_tests"
     description: "Build unit test suite"
   enable_docs:
-    type: bool
+    type: "bool"
     default: false
     meson: "enable_docs"
     description: "Build Doxygen documentation"
   bitdepths:
-    type: string
+    type: "string"
     default: "8,16"
     meson: "bitdepths"
     description: "Comma-separated AV1 bitdepths to support (e.g. '8', '16', or '8,16')"
@@ -43,15 +55,15 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip dav1d tests
+    description: "Skip dav1d tests"
     args: ["-Denable_tests=false"]
   static:
     default: true
-    description: Build static libdav1d.a
+    description: "Build static libdav1d.a"
     args: ["-Ddefault_library=static"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libdav1d.so
+    description: "Build shared libdav1d.so"
     args: ["-Ddefault_library=shared"]
     conflicts: ["static"]

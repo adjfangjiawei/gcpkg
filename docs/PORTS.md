@@ -1,6 +1,6 @@
 # Port 目录
 
-注册表当前提供 **1,300+ 个 port**，采用**库名优先的任意深度树形命名规范 `<pkg>--<owner>[/<subport>...]`**（例如 `sokol--floooh/gfx`、`redpanda--redpanda-data`、`zlib--madler`、`chromium/base/numerics`、`chromium/build-rules`、`llvm/build-rules`）。官方同名生态（`chromium`、`llvm`、`ffmpeg`、`openssl`、`curl` 等）省略冗余后缀；经典短名通过显式 `ports/aliases.yaml` 映射（绝不隐式猜测叶子名），lockfile 与 manifest 永久锁定规范全路径 ID。每个 port 由 `build.lua` 描述构建，由 `features.yaml` 描述特性与可选版本。
+注册表当前提供 **1,590+ 个 port**，采用**库名优先的任意深度树形命名规范 `<pkg>--<owner>[/<subport>...]`**（例如 `sokol--floooh/gfx`、`redpanda--redpanda-data`、`zlib--madler`、`chromium/base/numerics`、`chromium/build-rules`、`llvm-project/clang/sema`、`llvm-project/build-rules`）。官方同名生态（`chromium`、`llvm-project`、`ffmpeg`、`openssl`、`curl` 等）省略冗余后缀；经典短名通过显式 `ports/aliases.yaml` 映射（绝不隐式猜测叶子名），lockfile 与 manifest 永久锁定规范全路径 ID。每个 port 由 `features.yaml` 作为静态元数据、依赖、特性、渠道与版本的唯一真源，由 `build.lua` 纯粹描述构建过程，并配齐统一 6 构建系统 `examples/`。
 
 ```bash
 gcpkg ports --ports ./ports

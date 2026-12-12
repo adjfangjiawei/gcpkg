@@ -1,18 +1,29 @@
 schema: 1
 port: libtracefs--kernel
-
+version: "1.8.2"
+version_range: "1.0.0..6.99.99"
+license: "LGPL-2.1"
+homepage: "https://git.kernel.org/pub/scm/libs/libtrace/libtracefs.git"
+description: "tracefs filesystem wrapper (kernel tracing)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://git.kernel.org/pub/scm/libs/libtrace/libtracefs.git/snapshot/libtracefs-{version}.tar.gz"
-# tracefs wrapper; Meson, depends on libtraceevent, docs disabled.
-# Feature switches for this port.
+source:
+  strip: 1
+  url: "https://git.kernel.org/pub/scm/libs/libtrace/libtracefs.git/snapshot/libtracefs-1.8.2.tar.gz"
+  sha256: "255980e1da5648fbbc32777ed8457b485b2b96f3449674610b46d9c437271209"
+dependencies: ["libtraceevent--kernel", "suites/meson"]
+
 options:
   default_library:
-    type: enum
+    type: "enum"
     default: "static"
     values: ["static", "shared", "both"]
     meson: "default_library"
     description: "Build static, shared, or both libraries (-Ddefault_library)"
   doc:
-    type: bool
+    type: "bool"
     default: false
     meson: "doc"
     description: "Meson option -Ddoc"
@@ -20,14 +31,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-Ddefault_library=static"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-Ddefault_library=shared"]
     conflicts: ["static"]

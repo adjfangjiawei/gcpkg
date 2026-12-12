@@ -4,19 +4,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
-    name = "re2--google",
-    version = "2024-07-02",
-    license = "BSD-3-Clause",
-    homepage = "https://github.com/google/re2",
-    description = "Fast regular-expression engine on abseil",
-    source = {
-        url = "https://codeload.github.com/google/re2/tar.gz/refs/tags/2024-07-02",
-        sha256 = "eb2df807c781601c14a260a507a5bb4509be1ee626024cb45acbd57cb9d4032b",
-        strip = 1,
-    },
-    dependencies = {
-        "abseil",
-      },
     cmake = {
         defines = {},
         args = {},

@@ -1,0 +1,4 @@
+name: nv-image-codec-01-basic
+version: 0.1.0
+dependencies:
+  - nv-image-codec--nvidia

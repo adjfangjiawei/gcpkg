@@ -1,1 +1,5 @@
-project: nameof-ex
+name: nameof-symbol_names
+version: 0.1.0
+dependencies:
+  - nameof--neargye
+project: "nameof-ex"

@@ -1,17 +1,21 @@
 schema: 1
 port: jsoncons--danielaparker
 version: "1.10.0"
+version_range: "1.0.0..6.99.99"
 license: "BSL-1.0"
 homepage: "https://github.com/danielaparker/jsoncons"
 description: "Header-only JSON, JSON Pointer, JSON Patch and CBOR library"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/danielaparker/jsoncons/tar.gz/refs/tags/v{version}"
 source:
   strip: 1
   url: "https://codeload.github.com/danielaparker/jsoncons/tar.gz/refs/tags/v1.10.0"
   sha256: "c829350a2eece662beb378143e2ab1c1cbb07d703687bf168626665a8a7d8bc1"
 dependencies: []
+channels:
+  vcpkg: "jsoncons"
 
 options:
   cxx_standard:
@@ -27,3 +31,9 @@ features:
   header-only:
     default: true
     description: "Install headers and compile a probe translation unit"
+    conflicts: ["vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (jsoncons) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["header-only"]

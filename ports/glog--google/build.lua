@@ -4,19 +4,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
-    name = "glog--google",
-    version = "0.7.1",
-    license = "BSD-3-Clause",
-    homepage = "https://github.com/google/glog",
-    description = "Google logging library built on gflags",
-    source = {
-        url = "https://codeload.github.com/google/glog/tar.gz/refs/tags/v0.7.1",
-        sha256 = "00e4a87e87b7e7612f519a41e491f16623b12423620006f59f5688bfd8d13b08",
-        strip = 1,
-    },
-    dependencies = {
-        "gflags",
-      },
     cmake = {
         defines = {
             HAVE_LINK_H = "1",

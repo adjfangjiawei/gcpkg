@@ -1,1 +1,5 @@
-project: libjpeg-mem
+name: libjpeg-turbo-libjpeg_mem_roundtrip
+version: 0.1.0
+dependencies:
+  - libjpeg-turbo
+project: "libjpeg-mem"

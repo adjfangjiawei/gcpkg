@@ -1,5 +1,5 @@
-schema: 1
 name: re2c-lexer_tool
 version: 0.1.0
 dependencies:
-  re2c--skvadrik: {}
+  - re2c--skvadrik
+schema: 1

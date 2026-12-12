@@ -1,1 +1,5 @@
-project: duckdb-cpp-analytics
+name: duckdb-cpp-analytics
+version: 0.1.0
+dependencies:
+  - duckdb
+project: "duckdb-cpp-analytics"

@@ -1,51 +1,63 @@
 schema: 1
 port: liboqs--open-quantum-safe
+version: "0.17.0"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://openquantumsafe.org"
+description: "Open Quantum Safe C library for post-quantum cryptographic algorithms (ML-KEM, ML-DSA)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/open-quantum-safe/liboqs/tar.gz/refs/tags/{version}"
+source:
+  url: "https://codeload.github.com/open-quantum-safe/liboqs/tar.gz/refs/tags/0.17.0"
+  strip: 1
+dependencies: ["openssl", "suites/cmake"]
 
 options:
   oqs_use_openssl:
-    type: bool
+    type: "bool"
     default: true
-    define: OQS_USE_OPENSSL
+    define: "OQS_USE_OPENSSL"
     description: "Use OpenSSL for symmetric crypto (AES/SHA)"
   oqs_dist_build:
-    type: bool
+    type: "bool"
     default: true
-    define: OQS_DIST_BUILD
+    define: "OQS_DIST_BUILD"
     description: "Build portable distributable library with runtime CPU dispatch"
   oqs_build_only_lib:
-    type: bool
+    type: "bool"
     default: true
-    define: OQS_BUILD_ONLY_LIB
+    define: "OQS_BUILD_ONLY_LIB"
     description: "Build only liboqs without tests and benchmarks"
   oqs_enable_kem_ml_kem:
-    type: bool
+    type: "bool"
     default: true
-    define: OQS_ENABLE_KEM_ML_KEM
+    define: "OQS_ENABLE_KEM_ML_KEM"
     description: "Enable NIST FIPS 203 ML-KEM (Kyber) algorithms"
   oqs_enable_sig_ml_dsa:
-    type: bool
+    type: "bool"
     default: true
-    define: OQS_ENABLE_SIG_ML_DSA
+    define: "OQS_ENABLE_SIG_ML_DSA"
     description: "Enable NIST FIPS 204 ML-DSA (Dilithium) algorithms"
   oqs_enable_sig_sphincs:
-    type: bool
+    type: "bool"
     default: true
-    define: OQS_ENABLE_SIG_SPHINCS
+    define: "OQS_ENABLE_SIG_SPHINCS"
     description: "Enable NIST FIPS 205 SLH-DSA (SPHINCS+) algorithms"
 
 features:
   no-tests:
     default: false
-    description: Build only liboqs
+    description: "Build only liboqs"
     args: ["-DOQS_BUILD_ONLY_LIB=ON"]
   static:
     default: true
-    description: Build static liboqs.a
+    description: "Build static liboqs.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared liboqs.so
+    description: "Build shared liboqs.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

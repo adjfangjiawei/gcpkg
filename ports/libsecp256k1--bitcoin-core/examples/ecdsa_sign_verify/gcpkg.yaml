@@ -1,1 +1,5 @@
-project: libsecp256k1-ecdsa
+name: libsecp256k1-ecdsa_sign_verify
+version: 0.1.0
+dependencies:
+  - libsecp256k1--bitcoin-core
+project: "libsecp256k1-ecdsa"

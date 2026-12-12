@@ -1,47 +1,59 @@
 schema: 1
 port: nng--nanomsg
-
+version: "v1.8.0"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://github.com/nanomsg/nng"
+description: "Lightweight messaging and scalability protocols library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/nanomsg/nng/tar.gz/refs/tags/{version}"
-# NNG messaging library; static build without TLS or tools.
+source:
+  url: "https://codeload.github.com/nanomsg/nng/tar.gz/refs/tags/v1.8.0"
+  strip: 1
+  sha256: "cfacfdfa35c1618a28bb940e71f774a513dcb91292999696b4346ad8bfb5baff"
+dependencies: ["suites/cmake"]
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   nng_enable_nngcat:
-    type: bool
+    type: "bool"
     default: false
-    define: NNG_ENABLE_NNGCAT
+    define: "NNG_ENABLE_NNGCAT"
     description: "CMake define -DNNG_ENABLE_NNGCAT"
   nng_enable_tls:
-    type: bool
+    type: "bool"
     default: false
-    define: NNG_ENABLE_TLS
+    define: "NNG_ENABLE_TLS"
     description: "CMake define -DNNG_ENABLE_TLS"
   nng_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: NNG_TESTS
+    define: "NNG_TESTS"
     description: "CMake define -DNNG_TESTS"
   nng_tools:
-    type: bool
+    type: "bool"
     default: false
-    define: NNG_TOOLS
+    define: "NNG_TOOLS"
     description: "CMake define -DNNG_TOOLS"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

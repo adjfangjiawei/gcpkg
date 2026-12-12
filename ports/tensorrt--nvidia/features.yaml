@@ -1,12 +1,15 @@
 schema: 1
 port: tensorrt--nvidia
 version: "11.5"
+version_range: "11.0.0..16.99.99"
 license: "Proprietary"
 homepage: "https://developer.nvidia.com/tensorrt"
 description: "NVIDIA TensorRT high-performance deep learning inference SDK"
 abi_surface: tool
 compat_ring: 3
 driver_binding: "hard"
+scope: "system"
+relocation_policy: "reinstall"
 dependencies: ["nvidia"]
 
 options:

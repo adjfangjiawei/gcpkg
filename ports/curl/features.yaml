@@ -1,587 +1,622 @@
 schema: 1
 port: curl
-
+version: "8.13.0"
+version_range: "8.0.0..13.99.99"
+license: "curl"
+homepage: "https://curl.se"
+description: "libcurl with OpenSSL, zlib, Brotli, Zstd, c-ares, nghttp2 and libssh2 source ports"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://curl.se/download/curl-{version}.tar.gz"
-# R20 new-standard re-audit, final port of the curl L0/L1 source chain.
-# Old draft: six negative/partial features ON (no-tests, static, http2, ares,
-# ssh, compression), shared OFF, static/shared conflict; build.lua hardcoded
-# dependencies={"openssl","zlib","brotli","zstd","cares","nghttp2","libssh2"}
-# and forced BUILD_CURL_EXE=OFF, BUILD_TESTING=OFF, BUILD_SHARED_LIBS=OFF,
-# BUILD_STATIC_LIBS=ON. This port instead uses POSITIVE capabilities ON by
-# default and an EMPTY dependencies table. Each external library feature has
-# a dynamic requires edge to one of the seven already-installed source ports;
-# the build graph is produced from features.resolve, not from build.lua.
-#
-# Capability boundary (not a negative feature and not P2-all-features-final):
-# libpsl/libidn2/gssapi/libssh/librtmp/ldap, HTTP/3 stacks, wolfssh, libuv and
-# gsasl have no independent source ports in this chain. Their official CMake
-# options stay OFF, CURL_DISABLE_LDAP/LDAPS=ON, and CMake is pinned so it cannot
-# discover host packages. The threaded resolver is upstream-OFF when c-ares is
-# ON. No independent CA-bundle source port exists either, so CURL_CA_BUNDLE /
-# CURL_CA_PATH are explicitly 'none' and OpenSSL config auto-load is disabled;
-# no /etc/ssl host search is performed at configure time. This is not the
-# 346-port final audit and Ada/CPM comparison switches stay OFF.
+source:
+  sha256: "c261a4db579b289a7501565497658bbd52d3138fdbaccf1490fa918129ab45bc"
+  url: "https://curl.se/download/curl-8.13.0.tar.gz"
+  strip: 1
+dependencies: []
+channels:
+  apt: "libcurl4-openssl-dev"
+  dnf: "libcurl-devel"
+  brew: "curl"
+  pacman: "curl"
+  vcpkg: "curl"
+
 options:
   apxs:
-    type: string
+    type: "string"
     default: ""
-    define: APXS
+    define: "APXS"
     description: "CMake define -DAPXS"
   build_curl_exe:
-    type: bool
+    type: "bool"
     default: true
-    define: BUILD_CURL_EXE
+    define: "BUILD_CURL_EXE"
     description: "Build curl command-line tool"
   build_static_curl:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_STATIC_CURL
+    define: "BUILD_STATIC_CURL"
     description: "CMake define -DBUILD_STATIC_CURL"
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "Build curl test suite"
   caddy:
-    type: string
+    type: "string"
     default: ""
-    define: CADDY
+    define: "CADDY"
     description: "CMake define -DCADDY"
   cares_cflags:
-    type: string
+    type: "string"
     default: "-I"
-    define: CARES_CFLAGS
+    define: "CARES_CFLAGS"
     description: "CMake define -DCARES_CFLAGS"
   clang_tidy:
-    type: string
+    type: "string"
     default: ""
-    define: CLANG_TIDY
+    define: "CLANG_TIDY"
     description: "CMake define -DCLANG_TIDY"
   cmake_disable_find_package_gss:
-    type: bool
+    type: "bool"
     default: true
-    define: CMAKE_DISABLE_FIND_PACKAGE_GSS
+    define: "CMAKE_DISABLE_FIND_PACKAGE_GSS"
     description: "CMake define -DCMAKE_DISABLE_FIND_PACKAGE_GSS"
   cmake_disable_find_package_ldap:
-    type: bool
+    type: "bool"
     default: true
-    define: CMAKE_DISABLE_FIND_PACKAGE_LDAP
+    define: "CMAKE_DISABLE_FIND_PACKAGE_LDAP"
     description: "CMake define -DCMAKE_DISABLE_FIND_PACKAGE_LDAP"
   cmake_disable_find_package_msh3:
-    type: bool
+    type: "bool"
     default: true
-    define: CMAKE_DISABLE_FIND_PACKAGE_MSH3
+    define: "CMAKE_DISABLE_FIND_PACKAGE_MSH3"
     description: "CMake define -DCMAKE_DISABLE_FIND_PACKAGE_MSH3"
   cmake_disable_find_package_nghttp3:
-    type: bool
+    type: "bool"
     default: true
-    define: CMAKE_DISABLE_FIND_PACKAGE_NGHTTP3
+    define: "CMAKE_DISABLE_FIND_PACKAGE_NGHTTP3"
     description: "CMake define -DCMAKE_DISABLE_FIND_PACKAGE_NGHTTP3"
   cmake_disable_find_package_ngtcp2:
-    type: bool
+    type: "bool"
     default: true
-    define: CMAKE_DISABLE_FIND_PACKAGE_NGTCP2
+    define: "CMAKE_DISABLE_FIND_PACKAGE_NGTCP2"
     description: "CMake define -DCMAKE_DISABLE_FIND_PACKAGE_NGTCP2"
   curl_brotli:
-    type: bool
+    type: "bool"
     default: true
-    define: CURL_BROTLI
+    define: "CURL_BROTLI"
     description: "Enable Brotli content encoding"
   curl_ca_bundle:
-    type: string
+    type: "string"
     default: "none"
-    define: CURL_CA_BUNDLE
+    define: "CURL_CA_BUNDLE"
     description: "CMake define -DCURL_CA_BUNDLE"
   curl_ca_embed:
-    type: string
+    type: "string"
     default: ""
-    define: CURL_CA_EMBED
+    define: "CURL_CA_EMBED"
     description: "CMake define -DCURL_CA_EMBED"
   curl_ca_fallback:
-    type: bool
+    type: "bool"
     default: false
-    define: CURL_CA_FALLBACK
+    define: "CURL_CA_FALLBACK"
     description: "CMake define -DCURL_CA_FALLBACK"
   curl_clang_tidy:
-    type: bool
+    type: "bool"
     default: false
-    define: CURL_CLANG_TIDY
+    define: "CURL_CLANG_TIDY"
     description: "CMake define -DCURL_CLANG_TIDY"
   curl_disable_install:
-    type: bool
+    type: "bool"
     default: false
-    define: CURL_DISABLE_INSTALL
+    define: "CURL_DISABLE_INSTALL"
     description: "CMake define -DCURL_DISABLE_INSTALL"
   curl_disable_ldap:
-    type: bool
+    type: "bool"
     default: true
-    define: CURL_DISABLE_LDAP
+    define: "CURL_DISABLE_LDAP"
     description: "CMake define -DCURL_DISABLE_LDAP"
   curl_disable_ldaps:
-    type: bool
+    type: "bool"
     default: true
-    define: CURL_DISABLE_LDAPS
+    define: "CURL_DISABLE_LDAPS"
     description: "CMake define -DCURL_DISABLE_LDAPS"
   curl_disable_openssl_auto_load_config:
-    type: bool
+    type: "bool"
     default: true
-    define: CURL_DISABLE_OPENSSL_AUTO_LOAD_CONFIG
+    define: "CURL_DISABLE_OPENSSL_AUTO_LOAD_CONFIG"
     description: "CMake define -DCURL_DISABLE_OPENSSL_AUTO_LOAD_CONFIG"
   curl_lto:
-    type: bool
+    type: "bool"
     default: false
-    define: CURL_LTO
+    define: "CURL_LTO"
     description: "CMake define -DCURL_LTO"
   curl_prefill:
-    type: bool
+    type: "bool"
     default: true
-    define: CURL_PREFILL
+    define: "CURL_PREFILL"
     description: "CMake define -DCURL_PREFILL"
   curl_test_bundles:
-    type: bool
+    type: "bool"
     default: false
-    define: CURL_TEST_BUNDLES
+    define: "CURL_TEST_BUNDLES"
     description: "CMake define -DCURL_TEST_BUNDLES"
   curl_use_bearssl:
-    type: bool
+    type: "bool"
     default: false
-    define: CURL_USE_BEARSSL
+    define: "CURL_USE_BEARSSL"
     description: "CMake define -DCURL_USE_BEARSSL"
   curl_use_gnutls:
-    type: bool
+    type: "bool"
     default: false
-    define: CURL_USE_GNUTLS
+    define: "CURL_USE_GNUTLS"
     description: "Enable GnuTLS TLS backend"
   curl_use_gsasl:
-    type: bool
+    type: "bool"
     default: false
-    define: CURL_USE_GSASL
+    define: "CURL_USE_GSASL"
     description: "CMake define -DCURL_USE_GSASL"
   curl_use_gssapi:
-    type: bool
+    type: "bool"
     default: false
-    define: CURL_USE_GSSAPI
+    define: "CURL_USE_GSSAPI"
     description: "CMake define -DCURL_USE_GSSAPI"
   curl_use_libpsl:
-    type: bool
+    type: "bool"
     default: false
-    define: CURL_USE_LIBPSL
+    define: "CURL_USE_LIBPSL"
     description: "CMake define -DCURL_USE_LIBPSL"
   curl_use_libssh:
-    type: bool
+    type: "bool"
     default: false
-    define: CURL_USE_LIBSSH
+    define: "CURL_USE_LIBSSH"
     description: "CMake define -DCURL_USE_LIBSSH"
   curl_use_libssh2:
-    type: bool
+    type: "bool"
     default: true
-    define: CURL_USE_LIBSSH2
+    define: "CURL_USE_LIBSSH2"
     description: "Enable SFTP/SCP via libssh2"
   curl_use_libuv:
-    type: bool
+    type: "bool"
     default: false
-    define: CURL_USE_LIBUV
+    define: "CURL_USE_LIBUV"
     description: "CMake define -DCURL_USE_LIBUV"
   curl_use_mbedtls:
-    type: bool
+    type: "bool"
     default: false
-    define: CURL_USE_MBEDTLS
+    define: "CURL_USE_MBEDTLS"
     description: "Enable MbedTLS TLS backend"
   curl_use_openssl:
-    type: bool
+    type: "bool"
     default: true
-    define: CURL_USE_OPENSSL
+    define: "CURL_USE_OPENSSL"
     description: "Enable OpenSSL TLS backend"
   curl_use_rustls:
-    type: bool
+    type: "bool"
     default: false
-    define: CURL_USE_RUSTLS
+    define: "CURL_USE_RUSTLS"
     description: "CMake define -DCURL_USE_RUSTLS"
   curl_use_schannel:
-    type: bool
+    type: "bool"
     default: false
-    define: CURL_USE_SCHANNEL
+    define: "CURL_USE_SCHANNEL"
     description: "CMake define -DCURL_USE_SCHANNEL"
   curl_use_sectransp:
-    type: bool
+    type: "bool"
     default: false
-    define: CURL_USE_SECTRANSP
+    define: "CURL_USE_SECTRANSP"
     description: "CMake define -DCURL_USE_SECTRANSP"
   curl_use_wolfssh:
-    type: bool
+    type: "bool"
     default: false
-    define: CURL_USE_WOLFSSH
+    define: "CURL_USE_WOLFSSH"
     description: "CMake define -DCURL_USE_WOLFSSH"
   curl_use_wolfssl:
-    type: bool
+    type: "bool"
     default: false
-    define: CURL_USE_WOLFSSL
+    define: "CURL_USE_WOLFSSL"
     description: "Enable wolfSSL TLS backend"
   curl_werror:
-    type: bool
+    type: "bool"
     default: false
-    define: CURL_WERROR
+    define: "CURL_WERROR"
     description: "CMake define -DCURL_WERROR"
   curl_zlib:
-    type: bool
+    type: "bool"
     default: true
-    define: CURL_ZLIB
+    define: "CURL_ZLIB"
     description: "Enable gzip/deflate via zlib"
   curl_zstd:
-    type: bool
+    type: "bool"
     default: true
-    define: CURL_ZSTD
+    define: "CURL_ZSTD"
     description: "Enable Zstandard content encoding"
   enable_ares:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_ARES
+    define: "ENABLE_ARES"
     description: "Enable asynchronous DNS via c-ares"
   enable_curldebug:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_CURLDEBUG
+    define: "ENABLE_CURLDEBUG"
     description: "CMake define -DENABLE_CURLDEBUG"
   enable_debug:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_DEBUG
+    define: "ENABLE_DEBUG"
     description: "CMake define -DENABLE_DEBUG"
   enable_ipv6:
-    type: bool
+    type: "bool"
     default: true
-    define: ENABLE_IPV6
+    define: "ENABLE_IPV6"
     description: "Enable IPv6 support"
   enable_threaded_resolver:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_THREADED_RESOLVER
+    define: "ENABLE_THREADED_RESOLVER"
     description: "CMake define -DENABLE_THREADED_RESOLVER"
   enable_websockets:
-    type: bool
+    type: "bool"
     default: true
-    define: ENABLE_WEBSOCKETS
+    define: "ENABLE_WEBSOCKETS"
     description: "Enable WebSockets protocol support"
   http_only:
-    type: bool
+    type: "bool"
     default: false
-    define: HTTP_ONLY
+    define: "HTTP_ONLY"
     description: "Disable all protocols except HTTP/HTTPS"
   httpd:
-    type: string
+    type: "string"
     default: ""
-    define: HTTPD
+    define: "HTTPD"
     description: "CMake define -DHTTPD"
   httpd_nghttpx:
-    type: string
+    type: "string"
     default: ""
-    define: HTTPD_NGHTTPX
+    define: "HTTPD_NGHTTPX"
     description: "CMake define -DHTTPD_NGHTTPX"
   ssh:
-    type: bool
+    type: "bool"
     default: true
-    define: SSH
+    define: "SSH"
     description: "CMake define -DSSH"
   ssl:
-    type: bool
+    type: "bool"
     default: true
-    define: SSL
+    define: "SSL"
     description: "CMake define -DSSL"
   test_nghttpx:
-    type: string
+    type: "string"
     default: ""
-    define: TEST_NGHTTPX
+    define: "TEST_NGHTTPX"
     description: "CMake define -DTEST_NGHTTPX"
   tls:
-    type: bool
+    type: "bool"
     default: true
-    define: TLS
+    define: "TLS"
     description: "CMake define -DTLS"
   use_ech:
-    type: bool
+    type: "bool"
     default: false
-    define: USE_ECH
+    define: "USE_ECH"
     description: "CMake define -DUSE_ECH"
   use_httpsrr:
-    type: bool
+    type: "bool"
     default: false
-    define: USE_HTTPSRR
+    define: "USE_HTTPSRR"
     description: "CMake define -DUSE_HTTPSRR"
   use_libidn2:
-    type: bool
+    type: "bool"
     default: false
-    define: USE_LIBIDN2
+    define: "USE_LIBIDN2"
     description: "CMake define -DUSE_LIBIDN2"
   use_librtmp:
-    type: bool
+    type: "bool"
     default: false
-    define: USE_LIBRTMP
+    define: "USE_LIBRTMP"
     description: "CMake define -DUSE_LIBRTMP"
   use_msh3:
-    type: bool
+    type: "bool"
     default: false
-    define: USE_MSH3
+    define: "USE_MSH3"
     description: "CMake define -DUSE_MSH3"
   use_nghttp2:
-    type: bool
+    type: "bool"
     default: true
-    define: USE_NGHTTP2
+    define: "USE_NGHTTP2"
     description: "Enable HTTP/2 via nghttp2"
   use_nghttp3:
-    type: bool
+    type: "bool"
     default: false
-    define: USE_NGHTTP3
+    define: "USE_NGHTTP3"
     description: "Enable HTTP/3 via nghttp3"
   use_ngtcp2:
-    type: bool
+    type: "bool"
     default: false
-    define: USE_NGTCP2
+    define: "USE_NGTCP2"
     description: "CMake define -DUSE_NGTCP2"
   use_openssl_quic:
-    type: bool
+    type: "bool"
     default: false
-    define: USE_OPENSSL_QUIC
+    define: "USE_OPENSSL_QUIC"
     description: "CMake define -DUSE_OPENSSL_QUIC"
   use_quiche:
-    type: bool
+    type: "bool"
     default: false
-    define: USE_QUICHE
+    define: "USE_QUICHE"
     description: "CMake define -DUSE_QUICHE"
   use_ssls_export:
-    type: bool
+    type: "bool"
     default: false
-    define: USE_SSLS_EXPORT
+    define: "USE_SSLS_EXPORT"
     description: "CMake define -DUSE_SSLS_EXPORT"
   vsftpd:
-    type: string
+    type: "string"
     default: ""
-    define: VSFTPD
+    define: "VSFTPD"
     description: "CMake define -DVSFTPD"
 
 features:
   library:
     default: true
-    description: Build libcurl and verify installed library artifacts
+    description: "Build libcurl and verify installed library artifacts"
     args: []
   no-library:
     default: false
-    description: Opt out of library artifact checks
+    description: "Opt out of library artifact checks"
     conflicts: ["library"]
     args: []
   headers:
     default: true
-    description: Install and verify the upstream public curl headers
+    description: "Install and verify the upstream public curl headers"
     args: []
   no-headers:
     default: false
-    description: Opt out of public header checks
+    description: "Opt out of public header checks"
     conflicts: ["headers"]
     args: []
   static:
     default: true
-    description: Build and install static libcurl.a
+    description: "Build and install static libcurl.a"
     args: ["-DBUILD_STATIC_LIBS=ON"]
   no-static:
     default: false
-    description: Do not build static libcurl.a
+    description: "Do not build static libcurl.a"
     conflicts: ["static"]
     args: ["-DBUILD_STATIC_LIBS=OFF"]
   shared:
     default: true
-    description: Build and install shared libcurl.so
+    description: "Build and install shared libcurl.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
   no-shared:
     default: false
-    description: Do not build shared libcurl.so
+    description: "Do not build shared libcurl.so"
     conflicts: ["shared"]
     args: ["-DBUILD_SHARED_LIBS=OFF"]
   cli:
     default: true
-    description: Build and run the upstream curl command-line tool
+    description: "Build and run the upstream curl command-line tool"
     args: ["-DBUILD_CURL_EXE=ON"]
   no-cli:
     default: false
-    description: Do not build the upstream curl command-line tool
+    description: "Do not build the upstream curl command-line tool"
     conflicts: ["cli"]
     args: ["-DBUILD_CURL_EXE=OFF"]
   tests:
     default: true
-    description: Build upstream test dependencies and run the real runtests.pl test-quiet suite
+    description: "Build upstream test dependencies and run the real runtests.pl test-quiet suite"
     conflicts: ["no-cli"]
     args: ["-DBUILD_TESTING=ON"]
   no-tests:
     default: false
-    description: Do not build or run the upstream runtests.pl suite
+    description: "Do not build or run the upstream runtests.pl suite"
     conflicts: ["tests"]
     args: ["-DBUILD_TESTING=OFF"]
   examples:
     default: true
-    description: Build every upstream docs/examples check_PROGRAMS binary via curl-examples
+    description: "Build every upstream docs/examples check_PROGRAMS binary via curl-examples"
     args: ["-DBUILD_EXAMPLES=ON"]
   no-examples:
     default: false
-    description: Do not build upstream examples
+    description: "Do not build upstream examples"
     conflicts: ["examples"]
     args: ["-DBUILD_EXAMPLES=OFF"]
   docs:
     default: true
-    description: Generate and install all upstream man pages with Perl
+    description: "Generate and install all upstream man pages with Perl"
     args: ["-DBUILD_LIBCURL_DOCS=ON", "-DBUILD_MISC_DOCS=ON", "-DENABLE_CURL_MANUAL=ON"]
   no-docs:
     default: false
-    description: Do not generate upstream man pages
+    description: "Do not generate upstream man pages"
     conflicts: ["docs"]
     args: ["-DBUILD_LIBCURL_DOCS=OFF", "-DBUILD_MISC_DOCS=OFF", "-DENABLE_CURL_MANUAL=OFF"]
   license:
     default: true
-    description: Install and verify the upstream license and document files
+    description: "Install and verify the upstream license and document files"
     args: []
   no-license:
     default: false
-    description: Opt out of license/document checks
+    description: "Opt out of license/document checks"
     conflicts: ["license"]
     args: []
   openssl:
     default: true
-    description: Use the separately installed OpenSSL 3.4.1 source port as the TLS backend
+    description: "Use the separately installed OpenSSL 3.4.1 source port as the TLS backend"
     requires: ["openssl"]
     args: ["-DCURL_USE_OPENSSL=ON"]
   no-openssl:
     default: false
-    description: Opt out of the OpenSSL TLS backend (not a buildable configuration for this port)
+    description: "Opt out of the OpenSSL TLS backend (not a buildable configuration for this port)"
     conflicts: ["openssl"]
     args: ["-DCURL_USE_OPENSSL=OFF"]
   zlib:
     default: true
-    description: Enable upstream zlib compression using the zlib 1.3.1 source port
+    description: "Enable upstream zlib compression using the zlib 1.3.1 source port"
     requires: ["zlib--madler"]
     args: ["-DCURL_ZLIB=ON"]
   no-zlib:
     default: false
-    description: Disable zlib compression and its source-port discovery
+    description: "Disable zlib compression and its source-port discovery"
     conflicts: ["zlib"]
     args: ["-DCURL_ZLIB=OFF"]
   brotli:
     default: true
-    description: Enable upstream Brotli content decoding using the brotli 1.1.0 source port
+    description: "Enable upstream Brotli content decoding using the brotli 1.1.0 source port"
     requires: ["brotli--google"]
     args: ["-DCURL_BROTLI=ON"]
   no-brotli:
     default: false
-    description: Disable Brotli decoding and its source-port discovery
+    description: "Disable Brotli decoding and its source-port discovery"
     conflicts: ["brotli"]
     args: ["-DCURL_BROTLI=OFF"]
   zstd:
     default: true
-    description: Enable upstream Zstandard content decoding using the zstd 1.5.7 source port
+    description: "Enable upstream Zstandard content decoding using the zstd 1.5.7 source port"
     requires: ["zstd--facebook"]
     args: ["-DCURL_ZSTD=ON"]
   no-zstd:
     default: false
-    description: Disable Zstandard decoding and its source-port discovery
+    description: "Disable Zstandard decoding and its source-port discovery"
     conflicts: ["zstd"]
     args: ["-DCURL_ZSTD=OFF"]
   cares:
     default: true
-    description: Enable asynchronous DNS using the c-ares 1.34.5 source port
+    description: "Enable asynchronous DNS using the c-ares 1.34.5 source port"
     requires: ["cares--c-ares"]
     args: ["-DENABLE_ARES=ON"]
   no-cares:
     default: false
-    description: Disable asynchronous c-ares DNS and its source-port discovery
+    description: "Disable asynchronous c-ares DNS and its source-port discovery"
     conflicts: ["cares"]
     args: ["-DENABLE_ARES=OFF"]
   http2:
     default: true
-    description: Enable HTTP/2 using the nghttp2 1.65.0 source port
+    description: "Enable HTTP/2 using the nghttp2 1.65.0 source port"
     requires: ["nghttp2"]
     args: ["-DUSE_NGHTTP2=ON"]
   no-http2:
     default: false
-    description: Disable HTTP/2 and its source-port discovery
+    description: "Disable HTTP/2 and its source-port discovery"
     conflicts: ["http2"]
     args: ["-DUSE_NGHTTP2=OFF"]
   ssh:
     default: true
-    description: Enable SCP/SFTP using the libssh2 1.11.1 source port
+    description: "Enable SCP/SFTP using the libssh2 1.11.1 source port"
     requires: ["libssh2"]
     args: ["-DCURL_USE_LIBSSH2=ON"]
   no-ssh:
     default: false
-    description: Disable SCP/SFTP and its source-port discovery
+    description: "Disable SCP/SFTP and its source-port discovery"
     conflicts: ["ssh"]
     args: ["-DCURL_USE_LIBSSH2=OFF"]
   ipv6:
     default: true
-    description: Keep upstream IPv6 support enabled
+    description: "Keep upstream IPv6 support enabled"
     args: ["-DENABLE_IPV6=ON"]
   no-ipv6:
     default: false
-    description: Disable upstream IPv6 support
+    description: "Disable upstream IPv6 support"
     conflicts: ["ipv6"]
     args: ["-DENABLE_IPV6=OFF"]
   unix-sockets:
     default: true
-    description: Keep upstream Unix domain socket support enabled
+    description: "Keep upstream Unix domain socket support enabled"
     args: ["-DENABLE_UNIX_SOCKETS=ON"]
   no-unix-sockets:
     default: false
-    description: Disable upstream Unix domain socket support
+    description: "Disable upstream Unix domain socket support"
     conflicts: ["unix-sockets"]
     args: ["-DENABLE_UNIX_SOCKETS=OFF"]
   tls-srp:
     default: true
-    description: Keep TLS-SRP enabled through source-port OpenSSL
+    description: "Keep TLS-SRP enabled through source-port OpenSSL"
     args: ["-DCURL_DISABLE_SRP=OFF"]
   no-tls-srp:
     default: false
-    description: Disable TLS-SRP support
+    description: "Disable TLS-SRP support"
     conflicts: ["tls-srp"]
     args: ["-DCURL_DISABLE_SRP=ON"]
   picky-compiler:
     default: true
-    description: Keep upstream PICKY_COMPILER warnings enabled (CURL_WERROR stays OFF)
+    description: "Keep upstream PICKY_COMPILER warnings enabled (CURL_WERROR stays OFF)"
     args: ["-DPICKY_COMPILER=ON"]
   no-picky-compiler:
     default: false
-    description: Disable upstream picky compiler warnings
+    description: "Disable upstream picky compiler warnings"
     conflicts: ["picky-compiler"]
     args: ["-DPICKY_COMPILER=OFF"]
   pkgconfig:
     default: true
-    description: Enable pinned pkg-config discovery, libcurl.pc and an independent FindPkgConfig consumer
+    description: "Enable pinned pkg-config discovery, libcurl.pc and an independent FindPkgConfig consumer"
     args: ["-DCURL_USE_PKGCONFIG=ON"]
   no-pkgconfig:
     default: false
-    description: Disable pkg-config discovery and libcurl.pc checks
+    description: "Disable pkg-config discovery and libcurl.pc checks"
     conflicts: ["pkgconfig"]
     args: ["-DCURL_USE_PKGCONFIG=OFF"]
   cmake-package:
     default: true
-    description: Install and verify the upstream CURLConfig.cmake package and exported targets
+    description: "Install and verify the upstream CURLConfig.cmake package and exported targets"
     args: ["-DCURL_ENABLE_EXPORT_TARGET=ON"]
   no-cmake-package:
     default: false
-    description: Opt out of upstream CMake package checks
+    description: "Opt out of upstream CMake package checks"
     conflicts: ["cmake-package"]
     args: ["-DCURL_ENABLE_EXPORT_TARGET=OFF"]
   consumers:
     default: true
-    description: Configure, build and run independent FindPkgConfig, upstream CONFIG and FindCURL consumers
+    description: "Configure, build and run independent FindPkgConfig, upstream CONFIG and FindCURL consumers"
     conflicts: ["no-pkgconfig", "no-cmake-package"]
     args: []
   no-consumers:
     default: false
-    description: Opt out of independent consumer runs
+    description: "Opt out of independent consumer runs"
     conflicts: ["consumers"]
     args: []
   sanity:
     default: true
-    description: Compile and run a C sanity consumer linked to installed curl and all seven source-port libraries
+    description: "Compile and run a C sanity consumer linked to installed curl and all seven source-port libraries"
     conflicts: ["no-library", "no-headers"]
     args: []
   no-sanity:
     default: false
-    description: Opt out of the C sanity consumer
+    description: "Opt out of the C sanity consumer"
     conflicts: ["sanity"]
     args: []
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libcurl4-openssl-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (libcurl-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (curl) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (curl) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (curl) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]

@@ -1,3 +1,5 @@
-project: ftest-cmake
+name: ftest-cmake-consumer
+version: 0.1.0
 dependencies:
-  - ftest
+  - ftest--nemtrif
+project: "ftest-cmake"

@@ -1,5 +1,5 @@
-schema: 1
 name: armadillo-conradsnicta-linear_solve
 version: 0.1.0
 dependencies:
-  armadillo--conradsnicta: {}
+  - armadillo--conradsnicta
+schema: 1

@@ -1,1 +1,5 @@
-project: asio-steady-timer
+name: asio-01-steady-timer
+version: 0.1.0
+dependencies:
+  - asio--chriskohlhoff
+project: "asio-steady-timer"

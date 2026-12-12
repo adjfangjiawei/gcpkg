@@ -1,55 +1,60 @@
 schema: 1
 port: inja--pantor
-
+version: "3.5.0"
+version_range: "3.0.0..8.99.99"
+license: "MIT"
+homepage: "https://github.com/pantor/inja"
+description: "Header-only C++ template engine (Jinja2-like)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/pantor/inja/tar.gz/refs/tags/v{version}"
-# Header-only Jinja2-like template engine.  Upstream CMakeLists.txt declares
-#   BUILD_TESTING, COVERALLS, INJA_BUILD_TESTS, INJA_ENABLE_CLANG_TIDY,
-#   INJA_EXPORT, INJA_INSTALL, INJA_INSTALL_SINGLE_HEADER, INJA_USE_EMBEDDED_JSON
-# Every one of them is exposed below.  The capabilities that would only ever be a
-# no-op (clang-tidy, coveralls) are modelled as opt-in alternatives of the
-# default `plain-build` capability, because turning them on pulls in external
-# tooling rather than a library feature; everything else defaults ON with an
-# explicit opt-out twin.
+source:
+  strip: 1
+  sha256: "a5f0266673c59028eab6ceeddd8b862c70abfeb32fb7a5387c16bf46f3269ab2"
+  url: "https://codeload.github.com/pantor/inja/tar.gz/refs/tags/v3.5.0"
+dependencies: ["suites/cmake"]
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "Build unit tests"
   coveralls:
-    type: bool
+    type: "bool"
     default: false
-    define: COVERALLS
+    define: "COVERALLS"
     description: "Generate coveralls data"
   inja_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: INJA_BUILD_TESTS
+    define: "INJA_BUILD_TESTS"
     description: "Build unit tests when BUILD_TESTING is enabled."
   inja_enable_clang_tidy:
-    type: bool
+    type: "bool"
     default: false
-    define: INJA_ENABLE_CLANG_TIDY
+    define: "INJA_ENABLE_CLANG_TIDY"
     description: "Enable clang-tidy"
   inja_export:
-    type: bool
+    type: "bool"
     default: false
-    define: INJA_EXPORT
+    define: "INJA_EXPORT"
     description: "Export the current build tree to the package registry"
   inja_install:
-    type: bool
+    type: "bool"
     default: false
-    define: INJA_INSTALL
+    define: "INJA_INSTALL"
     description: "Generate install targets for inja"
   inja_install_single_header:
-    type: bool
+    type: "bool"
     default: false
-    define: INJA_INSTALL_SINGLE_HEADER
+    define: "INJA_INSTALL_SINGLE_HEADER"
     description: "Install the single header instead"
   inja_use_embedded_json:
-    type: bool
+    type: "bool"
     default: false
-    define: INJA_USE_EMBEDDED_JSON
+    define: "INJA_USE_EMBEDDED_JSON"
     description: "Use the shipped json header if not available on the system"
 
 features:
@@ -99,7 +104,7 @@ features:
     args: ["-DINJA_ENABLE_CLANG_TIDY=OFF", "-DCOVERALLS=OFF"]
   no-plain-build:
     default: false
-    description: Opt out of the plain-build capability
+    description: "Opt out of the plain-build capability"
     conflicts: ["plain-build"]
     args: []
   static-analysis:
@@ -127,7 +132,7 @@ features:
     args: []
   no-pkgconfig:
     default: false
-    description: Opt out of the pkg-config metadata
+    description: "Opt out of the pkg-config metadata"
     conflicts: ["pkgconfig"]
     args: []
   cmake-package:
@@ -136,7 +141,7 @@ features:
     args: []
   no-cmake-package:
     default: false
-    description: Opt out of the CONFIG package check
+    description: "Opt out of the CONFIG package check"
     conflicts: ["cmake-package"]
     args: []
   sanity:
@@ -145,7 +150,7 @@ features:
     args: []
   no-sanity:
     default: false
-    description: Opt out of the installed-tree consumer check
+    description: "Opt out of the installed-tree consumer check"
     conflicts: ["sanity"]
     args: []
   docs:
@@ -154,7 +159,7 @@ features:
     args: []
   no-docs:
     default: false
-    description: Opt out of the documentation install
+    description: "Opt out of the documentation install"
     conflicts: ["docs"]
     args: []
   license:
@@ -163,6 +168,6 @@ features:
     args: []
   no-license:
     default: false
-    description: Opt out of the license install
+    description: "Opt out of the license install"
     conflicts: ["license"]
     args: []

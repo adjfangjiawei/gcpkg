@@ -1,43 +1,94 @@
 schema: 1
 port: opus--xiph
-
+version: "1.6.1"
+version_range: "1.0.0..6.99.99"
+license: "BSD-3-Clause"
+homepage: "https://opus-codec.org"
+description: "Opus audio codec"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/xiph/opus/tar.gz/refs/tags/v{version}"
-# Opus audio codec; CMake build (tarball also has autotools/meson).
-# Feature switches for this port.
+source:
+  url: "https://codeload.github.com/xiph/opus/tar.gz/refs/tags/v1.6.1"
+  strip: 1
+dependencies: []
+channels:
+  apt: "libopus-dev"
+  dnf: "opus-devel"
+  brew: "opus"
+  pacman: "opus"
+  vcpkg: "opus"
+
 options:
   opus_build_shared_library:
-    type: bool
+    type: "bool"
     default: false
-    define: OPUS_BUILD_SHARED_LIBRARY
+    define: "OPUS_BUILD_SHARED_LIBRARY"
     description: "Build shared Opus library"
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   opus_build_programs:
-    type: bool
+    type: "bool"
     default: false
-    define: OPUS_BUILD_PROGRAMS
+    define: "OPUS_BUILD_PROGRAMS"
     description: "CMake define -DOPUS_BUILD_PROGRAMS"
   opus_build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: OPUS_BUILD_TESTING
+    define: "OPUS_BUILD_TESTING"
     description: "CMake define -DOPUS_BUILD_TESTING"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libopus-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (opus-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (opus) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (opus) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (opus) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]

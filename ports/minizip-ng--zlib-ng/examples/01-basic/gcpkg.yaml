@@ -1,0 +1,4 @@
+name: minizip-ng-01-basic
+version: 0.1.0
+dependencies:
+  - minizip-ng--zlib-ng

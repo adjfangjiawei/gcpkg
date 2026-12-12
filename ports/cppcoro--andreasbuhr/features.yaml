@@ -1,15 +1,26 @@
 schema: 1
 port: cppcoro--andreasbuhr
+version: "0.0.2024-8642e98"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://github.com/andreasbuhr/cppcoro"
+description: "C++20 coroutine abstractions library (maintained CMake fork of lewissbaker/cppcoro)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+source:
+  url: "https://codeload.github.com/andreasbuhr/cppcoro/tar.gz/8642e98596a9"
+  strip: 1
+dependencies: ["suites/cmake"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

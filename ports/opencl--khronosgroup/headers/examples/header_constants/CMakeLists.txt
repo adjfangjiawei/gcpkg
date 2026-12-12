@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(opencl_headers_header_constants LANGUAGES C)
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+find_package(opencl-headers CONFIG REQUIRED)
+add_executable(opencl_headers_header_constants main.c)
+target_link_libraries(opencl_headers_header_constants PRIVATE opencl-headers::opencl-headers)

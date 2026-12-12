@@ -1,1 +1,5 @@
-project: ordered-map-ex
+name: ordered-map-insertion_order
+version: 0.1.0
+dependencies:
+  - ordered-map--tessil
+project: "ordered-map-ex"

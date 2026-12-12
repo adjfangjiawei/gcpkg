@@ -1,1 +1,5 @@
-project: cblosc-array
+name: c-blosc-01-typed-array-compression
+version: 0.1.0
+dependencies:
+  - c-blosc--blosc
+project: "cblosc-array"

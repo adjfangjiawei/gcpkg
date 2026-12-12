@@ -5,17 +5,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 
 return recipe.autotools {
-    name = "libnfnetlink--netfilter",
-    version = "1.0.2",
-    license = "GPL-2.0",
-    homepage = "https://www.netfilter.org/projects/libnfnetlink/",
-    description = "Netfilter netlink userspace library",
-    source = {
-        url = "https://www.netfilter.org/projects/libnfnetlink/files/libnfnetlink-1.0.2.tar.bz2",
-        sha256 = "b064c7c3d426efb4786e60a8e6859b82ee2f2c5e49ffeea640cfe4fe33cbc376",
-        strip = 1,
-    },
-    dependencies = {},
     autotools = {
         args = {},
     },

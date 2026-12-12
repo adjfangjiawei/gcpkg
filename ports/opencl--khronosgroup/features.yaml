@@ -1,17 +1,24 @@
 schema: 1
 port: opencl--khronosgroup
 version: "2026.05.29"
+version_range: "2026.0.0..2031.99.99"
 license: "Apache-2.0"
 homepage: "https://github.com/KhronosGroup/OpenCL-ICD-Loader"
 description: "Khronos OpenCL ICD loader linked against source-built OpenCL headers"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 2
 url_template: "https://codeload.github.com/KhronosGroup/OpenCL-ICD-Loader/tar.gz/refs/tags/v{version}"
 source:
   url: "https://codeload.github.com/KhronosGroup/OpenCL-ICD-Loader/tar.gz/refs/tags/v2026.05.29"
   strip: 1
   sha256: "48fd0c5181db7cd046f4f731d5955694892e10998d49d09ee0d997e7e04fd939"
-dependencies: ["opencl--khronosgroup/headers", "suites/cmake"]
+dependencies: ["opencl--khronosgroup/headers"]
+channels:
+  apt: "ocl-icd-opencl-dev"
+  dnf: "ocl-icd-devel"
+  pacman: "ocl-icd"
+  vcpkg: "opencl"
 
 options:
   build_testing:
@@ -60,3 +67,37 @@ features:
     description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
+  source:
+    default: true
+    description: "Install from source into gcpkg store (default)"
+    conflicts: ["system", "apt", "dnf", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (ocl-icd-opencl-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (ocl-icd-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (ocl-icd) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (opencl) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "pacman", "vcpkg"]

@@ -1,1 +1,5 @@
-project: pcre2-match
+name: pcre2-match_8bit
+version: 0.1.0
+dependencies:
+  - pcre2--pcre2project
+project: "pcre2-match"

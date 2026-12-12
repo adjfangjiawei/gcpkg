@@ -1,17 +1,27 @@
 schema: 1
 port: libacl--savannah
-
+version: "2.3.2"
+version_range: "2.0.0..7.99.99"
+license: "LGPL-2.1/GPL-2.0"
+homepage: "https://savannah.nongnu.org/projects/acl"
+description: "POSIX access control list library"
+abi_surface: c
+compat_ring: 0
 url_template: "https://download.savannah.nongnu.org/releases/acl/acl-{version}.tar.gz"
-# POSIX ACL library, depends on libattr.
-# Feature switches for this port.
+source:
+  url: "https://download.savannah.nongnu.org/releases/acl/acl-2.3.2.tar.gz"
+  strip: 1
+  sha256: "5f2bdbad629707aa7d85c623f994aa8a1d2dec55a73de5205bac0bf6058a2f7c"
+dependencies: ["libattr--savannah", "suites/autotools"]
+
 options:
   nls:
-    type: bool
+    type: "bool"
     default: false
     enable: "nls"
     description: "Enable Native Language Support (--enable-nls)"
   silent_rules:
-    type: bool
+    type: "bool"
     default: true
     enable: "silent-rules"
     description: "Use less verbose build output"
@@ -19,14 +29,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

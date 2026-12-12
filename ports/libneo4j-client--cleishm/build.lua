@@ -2,17 +2,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.autotools {
-    name = "libneo4j-client--cleishm",
-    version = "2.2.0",
-    license = "Apache-2.0",
-    homepage = "https://github.com/cleishm/libneo4j-client",
-    description = "C client library for the Neo4j graph database (Bolt protocol)",
-    abi_surface = "c",
-    source = {
-        url = "https://codeload.github.com/cleishm/libneo4j-client/tar.gz/refs/tags/v2.2.0",
-        strip = 1,
-    },
-    dependencies = { "openssl" },
     pre_configure = function(ctx)
         local fs = require("gcpkg.fs")
         if not fs.isfile(ctx.src .. "/configure") then

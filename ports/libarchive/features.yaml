@@ -1,150 +1,210 @@
 schema: 1
 port: libarchive
+version: "3.7.9"
+version_range: "3.0.0..8.99.99"
+license: "BSD-2-Clause"
+homepage: "https://www.libarchive.org"
+description: "Multi-format archive and compression library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://github.com/libarchive/libarchive/releases/download/v{version}/libarchive-{version}.tar.gz"
+source:
+  sha256: "aa90732c5a6bdda52fda2ad468ac98d75be981c15dde263d7b5cf6af66fd009f"
+  url: "https://github.com/libarchive/libarchive/releases/download/v3.7.9/libarchive-3.7.9.tar.gz"
+  strip: 1
+dependencies: ["zlib--madler", "bzip2--sourceware", "xz--tukaani-project", "zstd--facebook", "lz4", "openssl", "expat--libexpat", "pcre2--pcre2project"]
+channels:
+  apt: "libarchive-dev"
+  dnf: "libarchive-devel"
+  brew: "libarchive"
+  pacman: "libarchive"
+  vcpkg: "libarchive"
+
 options:
   enable_acl:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_ACL
+    define: "ENABLE_ACL"
     description: "CMake define -DENABLE_ACL"
   enable_bzip2:
-    type: bool
+    type: "bool"
     default: true
-    define: ENABLE_BZip2
+    define: "ENABLE_BZip2"
     description: "Enable bzip2 compression"
   enable_cat:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_CAT
+    define: "ENABLE_CAT"
     description: "Build bsdcat executable"
   enable_cng:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_CNG
+    define: "ENABLE_CNG"
     description: "CMake define -DENABLE_CNG"
   enable_cpio:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_CPIO
+    define: "ENABLE_CPIO"
     description: "Build bsdcpio executable"
   enable_expat:
-    type: bool
+    type: "bool"
     default: true
-    define: ENABLE_EXPAT
+    define: "ENABLE_EXPAT"
     description: "Enable XAR XML support via expat"
   enable_iconv:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_ICONV
+    define: "ENABLE_ICONV"
     description: "CMake define -DENABLE_ICONV"
   enable_install:
-    type: bool
+    type: "bool"
     default: true
-    define: ENABLE_INSTALL
+    define: "ENABLE_INSTALL"
     description: "CMake define -DENABLE_INSTALL"
   enable_libb2:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_LIBB2
+    define: "ENABLE_LIBB2"
     description: "CMake define -DENABLE_LIBB2"
   enable_libxml2:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_LIBXML2
+    define: "ENABLE_LIBXML2"
     description: "CMake define -DENABLE_LIBXML2"
   enable_lz4:
-    type: bool
+    type: "bool"
     default: true
-    define: ENABLE_LZ4
+    define: "ENABLE_LZ4"
     description: "Enable LZ4 compression"
   enable_lzma:
-    type: bool
+    type: "bool"
     default: true
-    define: ENABLE_LZMA
+    define: "ENABLE_LZMA"
     description: "Enable xz/LZMA compression"
   enable_lzo:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_LZO
+    define: "ENABLE_LZO"
     description: "CMake define -DENABLE_LZO"
   enable_mbedtls:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_MBEDTLS
+    define: "ENABLE_MBEDTLS"
     description: "CMake define -DENABLE_MBEDTLS"
   enable_nettle:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_NETTLE
+    define: "ENABLE_NETTLE"
     description: "CMake define -DENABLE_NETTLE"
   enable_openssl:
-    type: bool
+    type: "bool"
     default: true
-    define: ENABLE_OPENSSL
+    define: "ENABLE_OPENSSL"
     description: "Enable OpenSSL crypto routines"
   enable_pcre2posix:
-    type: bool
+    type: "bool"
     default: true
-    define: ENABLE_PCRE2POSIX
+    define: "ENABLE_PCRE2POSIX"
     description: "Enable regex via PCRE2"
   enable_pcreposix:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_PCREPOSIX
+    define: "ENABLE_PCREPOSIX"
     description: "CMake define -DENABLE_PCREPOSIX"
   enable_tar:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_TAR
+    define: "ENABLE_TAR"
     description: "Build bsdtar executable"
   enable_test:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_TEST
+    define: "ENABLE_TEST"
     description: "Build libarchive test suite"
   enable_unzip:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_UNZIP
+    define: "ENABLE_UNZIP"
     description: "CMake define -DENABLE_UNZIP"
   enable_werror:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_WERROR
+    define: "ENABLE_WERROR"
     description: "CMake define -DENABLE_WERROR"
   enable_xattr:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_XATTR
+    define: "ENABLE_XATTR"
     description: "CMake define -DENABLE_XATTR"
   enable_zlib:
-    type: bool
+    type: "bool"
     default: true
-    define: ENABLE_ZLIB
+    define: "ENABLE_ZLIB"
     description: "Enable gzip/deflate via zlib"
   enable_zstd:
-    type: bool
+    type: "bool"
     default: true
-    define: ENABLE_ZSTD
+    define: "ENABLE_ZSTD"
     description: "Enable Zstandard compression"
 
 features:
   no-tests:
     default: false
-    description: Do not build the upstream test suite
+    description: "Do not build the upstream test suite"
     args: ["-DENABLE_TEST=OFF"]
   static:
     default: true
-    description: Build libarchive.a
+    description: "Build libarchive.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build libarchive.so
+    description: "Build libarchive.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
   full-codecs:
     default: true
-    description: Enable all L0 codec/crypto backends
-    args: ["-DENABLE_ZLIB=ON", "-DENABLE_BZip2=ON", "-DENABLE_LZMA=ON",
-           "-DENABLE_ZSTD=ON", "-DENABLE_LZ4=ON", "-DENABLE_OPENSSL=ON"]
+    description: "Enable all L0 codec/crypto backends"
+    args:
+      - "-DENABLE_ZLIB=ON"
+      - "-DENABLE_BZip2=ON"
+      - "-DENABLE_LZMA=ON"
+      - "-DENABLE_ZSTD=ON"
+      - "-DENABLE_LZ4=ON"
+      - "-DENABLE_OPENSSL=ON"
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libarchive-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (libarchive-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (libarchive) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (libarchive) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (libarchive) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]

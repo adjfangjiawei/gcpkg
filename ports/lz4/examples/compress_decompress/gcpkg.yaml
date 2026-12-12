@@ -1,1 +1,5 @@
-project: lz4-roundtrip
+name: lz4-compress_decompress
+version: 0.1.0
+dependencies:
+  - lz4
+project: "lz4-roundtrip"

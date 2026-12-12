@@ -1,54 +1,65 @@
 schema: 1
 port: libgpiod--brgl
-
+version: "2.3.2"
+version_range: "2.0.0..7.99.99"
+license: "LGPL-2.1"
+homepage: "https://git.kernel.org/pub/scm/libs/libgpiod/libgpiod.git"
+description: "GPIO character device library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/brgl/libgpiod/tar.gz/refs/tags/v{version}"
-# GPIO character-device library; Meson build.
-# Feature switches for this port.
+source:
+  sha256: "ca9bf015b809bd2b368557fa6401527f4be139fa4b23028b4214bf364139cafd"
+  url: "https://codeload.github.com/brgl/libgpiod/tar.gz/refs/tags/v2.3.2"
+  strip: 1
+dependencies: ["suites/meson"]
+
 options:
   bindings_cxx:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["disabled", "enabled", "auto"]
     meson: "bindings-cxx"
     description: "Build C++ bindings (libgpiodcxx)"
   bindings_glib:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["disabled", "enabled", "auto"]
     meson: "bindings-glib"
     description: "Build GLib bindings"
   bindings_python:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["disabled", "enabled", "auto"]
     meson: "bindings-python"
     description: "Build Python3 bindings"
   dbus:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["disabled", "enabled", "auto"]
     meson: "dbus"
     description: "Build gpio-manager D-Bus daemon"
   default_library:
-    type: enum
+    type: "enum"
     default: "static"
     values: ["static", "shared", "both"]
     meson: "default_library"
     description: "Build static, shared, or both libraries (-Ddefault_library)"
   examples:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["disabled", "enabled", "auto"]
     meson: "examples"
     description: "Build example programs"
   tests:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["disabled", "enabled", "auto"]
     meson: "tests"
     description: "Build libgpiod test suite"
   tools:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["disabled", "enabled", "auto"]
     meson: "tools"
@@ -57,14 +68,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-Ddefault_library=static"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-Ddefault_library=shared"]
     conflicts: ["static"]

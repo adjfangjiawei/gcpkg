@@ -1,1 +1,5 @@
-project: gmake-demo
+name: gmake-run-makefile
+version: 0.1.0
+dependencies:
+  - gmake--gnu
+project: "gmake-demo"

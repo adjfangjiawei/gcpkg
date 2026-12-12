@@ -1,67 +1,120 @@
 schema: 1
 port: ceres-solver
+version: "2.2.0"
+version_range: "2.0.0..7.99.99"
+license: "BSD-3-Clause"
+homepage: "http://ceres-solver.org"
+description: "Large-scale non-linear least squares optimization library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/ceres-solver/ceres-solver/tar.gz/refs/tags/{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/ceres-solver/ceres-solver/tar.gz/refs/tags/2.2.0"
+dependencies: ["eigen--libeigen"]
+channels:
+  apt: "libceres-dev"
+  dnf: "ceres-solver-devel"
+  brew: "ceres-solver"
+  pacman: "ceres-solver"
+  vcpkg: "ceres"
 
 options:
   miniglog:
-    type: bool
+    type: "bool"
     default: true
-    define: MINIGLOG
+    define: "MINIGLOG"
     description: "Use Ceres built-in minimal glog replacement instead of external glog"
   use_cuda:
-    type: bool
+    type: "bool"
     default: false
-    define: USE_CUDA
+    define: "USE_CUDA"
     requires: ["nvidia"]
     description: "Enable NVIDIA CUDA dense/sparse solver support"
   eigensparse:
-    type: bool
+    type: "bool"
     default: true
-    define: EIGENSPARSE
+    define: "EIGENSPARSE"
     description: "Enable Eigen sparse linear algebra backend"
   suitesparse:
-    type: bool
+    type: "bool"
     default: false
-    define: SUITESPARSE
+    define: "SUITESPARSE"
     description: "Enable SuiteSparse sparse linear algebra backend"
   lapack:
-    type: bool
+    type: "bool"
     default: false
-    define: LAPACK
+    define: "LAPACK"
     description: "Enable LAPACK dense linear algebra backend"
   schur_specializations:
-    type: bool
+    type: "bool"
     default: true
-    define: SCHUR_SPECIALIZATIONS
+    define: "SCHUR_SPECIALIZATIONS"
     description: "Enable template specializations for fixed-size Schur eliminators"
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "Build Ceres unit tests"
   build_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_EXAMPLES
+    define: "BUILD_EXAMPLES"
     description: "Build Ceres examples"
   build_benchmarks:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_BENCHMARKS
+    define: "BUILD_BENCHMARKS"
     description: "Build Ceres benchmarks"
 
 features:
   no-tests:
     default: false
-    description: Skip unit tests
+    description: "Skip unit tests"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libceres.a
+    description: "Build static libceres.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libceres.so
+    description: "Build shared libceres.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libceres-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (ceres-solver-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (ceres-solver) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (ceres-solver) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (ceres) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]

@@ -1,1 +1,5 @@
-project: magic-enum-ex
+name: magic-enum-enum_reflection
+version: 0.1.0
+dependencies:
+  - magic-enum--neargye
+project: "magic-enum-ex"

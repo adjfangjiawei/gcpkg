@@ -1,26 +1,34 @@
 schema: 1
 port: nameof--neargye
-
+version: "0.12.0"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://github.com/Neargye/nameof"
+description: "Header-only C++17 library to obtain the name of a variable, type, function, macro and enum"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/Neargye/nameof/tar.gz/refs/tags/v{version}"
-# Upstream CMakeLists.txt declares three options, all defaulting to
-# PROJECT_IS_TOP_LEVEL.  Two map straight onto a feature/no-feature pair.
-# `NAMEOF_OPT_BUILD_EXAMPLES` cannot be used (see `examples` below), so the
-# examples feature drives the upstream example sources itself.
+source:
+  url: "https://codeload.github.com/Neargye/nameof/tar.gz/refs/tags/v0.12.0"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 options:
   nameof_opt_build_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: NAMEOF_OPT_BUILD_EXAMPLES
+    define: "NAMEOF_OPT_BUILD_EXAMPLES"
     description: "Build nameof examples"
   nameof_opt_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: NAMEOF_OPT_BUILD_TESTS
+    define: "NAMEOF_OPT_BUILD_TESTS"
     description: "Build and perform nameof tests"
   nameof_opt_install:
-    type: bool
+    type: "bool"
     default: false
-    define: NAMEOF_OPT_INSTALL
+    define: "NAMEOF_OPT_INSTALL"
     description: "Generate and install nameof target"
 
 features:
@@ -30,7 +38,7 @@ features:
     args: ["-DNAMEOF_OPT_INSTALL=ON"]
   no-install:
     default: false
-    description: Opt out of the install capability (same switch, reversed)
+    description: "Opt out of the install capability (same switch, reversed)"
     conflicts: ["install"]
     args: ["-DNAMEOF_OPT_INSTALL=OFF"]
   tests:
@@ -39,7 +47,7 @@ features:
     args: ["-DNAMEOF_OPT_BUILD_TESTS=ON"]
   no-tests:
     default: false
-    description: Opt out of the tests capability (same switch, reversed)
+    description: "Opt out of the tests capability (same switch, reversed)"
     conflicts: ["tests"]
     args: ["-DNAMEOF_OPT_BUILD_TESTS=OFF"]
   examples:
@@ -48,7 +56,7 @@ features:
     args: []
   no-examples:
     default: false
-    description: Opt out of the example programs
+    description: "Opt out of the example programs"
     conflicts: ["examples"]
     args: []
   pkgconfig:
@@ -57,7 +65,7 @@ features:
     args: []
   no-pkgconfig:
     default: false
-    description: Opt out of the pkg-config check
+    description: "Opt out of the pkg-config check"
     conflicts: ["pkgconfig"]
     args: []
   cmake-package:
@@ -66,7 +74,7 @@ features:
     args: []
   no-cmake-package:
     default: false
-    description: Opt out of the CONFIG package check
+    description: "Opt out of the CONFIG package check"
     conflicts: ["cmake-package"]
     args: []
   sanity:
@@ -75,7 +83,7 @@ features:
     args: []
   no-sanity:
     default: false
-    description: Opt out of the installed-tree consumer check
+    description: "Opt out of the installed-tree consumer check"
     conflicts: ["sanity"]
     args: []
   docs:
@@ -84,7 +92,7 @@ features:
     args: []
   no-docs:
     default: false
-    description: Opt out of the documentation install
+    description: "Opt out of the documentation install"
     conflicts: ["docs"]
     args: []
   license:
@@ -93,6 +101,6 @@ features:
     args: []
   no-license:
     default: false
-    description: Opt out of the license install
+    description: "Opt out of the license install"
     conflicts: ["license"]
     args: []

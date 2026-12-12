@@ -51,17 +51,6 @@ local function build_example(ctx, name, expected)
 end
 
 return recipe.cmake {
-    name = "nameof--neargye",
-    version = "0.11.0",
-    license = "MIT",
-    homepage = "https://github.com/Neargye/nameof",
-    description = "Header-only C++17 library to obtain the name of a variable, type, function, macro and enum",
-    source = {
-        url = "https://codeload.github.com/Neargye/nameof/tar.gz/refs/tags/v0.11.0",
-        sha256 = "df6b6c30dfd7dd41995af4fc30d341b318d048465aceebbf861fc441fa6b051d",
-        strip = 1,
-    },
-    dependencies = {},
     cmake = {
         defines = { CMAKE_INSTALL_INCLUDEDIR = "include", CMAKE_INSTALL_LIBDIR = "lib" },
     },

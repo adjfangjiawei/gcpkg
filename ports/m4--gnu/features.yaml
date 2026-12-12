@@ -1,16 +1,28 @@
 schema: 1
 port: m4--gnu
-
+version: "1.4.19"
+version_range: "1.0.0..6.99.99"
+license: "GPL-3.0-or-later"
+homepage: "https://www.gnu.org/software/m4/"
+description: "GNU implementation of the traditional Unix macro processor"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://ftp.gnu.org/gnu/m4/m4-{version}.tar.xz"
+source:
+  strip: 1
+  url: "https://ftp.gnu.org/gnu/m4/m4-1.4.19.tar.xz"
+dependencies: ["suites/autotools"]
+
 options:
   changeword:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "--enable-changeword"
     flag_off: "--disable-changeword"
-    description: "Enable experimental changeword builtin" 
+    description: "Enable experimental changeword builtin"
+
 features:
   default:
     default: true
-    description: Build m4 binary
+    description: "Build m4 binary"
     args: []

@@ -1,1 +1,5 @@
-project: nlohmann-json-ex
+name: nlohmann-json-parse_and_dump
+version: 0.1.0
+dependencies:
+  - nlohmann-json--nlohmann
+project: "nlohmann-json-ex"

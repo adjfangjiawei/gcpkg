@@ -2,17 +2,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.autotools {
-    name = "fflas-ffpack--linbox-team",
-    version = "2.5.0",
-    license = "LGPL-2.1-or-later",
-    homepage = "https://github.com/linbox-team/fflas-ffpack",
-    description = "FFLAS-FFPACK Finite Field Linear Algebra Subroutines and Package",
-
-    source = {
-        url = "https://codeload.github.com/linbox-team/fflas-ffpack/tar.gz/refs/tags/v2.5.0",
-        strip = 1,
-    },
-    dependencies = { "gmp--gmplib", "givaro--linbox-team", "openblas--openmathlib" },
     pre_configure = function(ctx)
         local fs = require("gcpkg.fs")
         if not fs.isfile(ctx.src .. "/configure") then

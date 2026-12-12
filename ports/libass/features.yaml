@@ -1,82 +1,99 @@
 schema: 1
 port: libass
-
+version: "0.17.5"
+version_range: "0.0.0..5.99.99"
+license: "ISC"
+homepage: "https://github.com/libass/libass"
+description: "libass static subtitle renderer on source-built font/shaping ports"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/libass/libass/tar.gz/refs/tags/{version}"
-# libass static subtitle renderer on source-built font/shaping ports
-# License files are installed under share/doc/libass.
+source:
+  sha256: "fa286fc9ee1ba3b932703a3df7b8474d01dc8abe29ec69b6fa68781dc4bf7acc"
+  strip: 1
+  url: "https://codeload.github.com/libass/libass/tar.gz/refs/tags/0.17.5"
+dependencies: ["meson--mesonbuild", "freetype", "fribidi", "harfbuzz", "fontconfig--freedesktop", "expat--libexpat", "bzip2--sourceware", "brotli--google", "libpng--pnggroup", "zlib--madler"]
+channels:
+  apt: "libass-dev"
+  dnf: "libass-devel"
+  brew: "libass"
+  pacman: "libass"
+  vcpkg: "libass"
+
 options:
   asm:
-    type: enum
+    type: "enum"
     default: "enabled"
     values: ["enabled", "disabled", "auto"]
     meson: "asm"
     description: "Meson option -Dasm"
   checkasm:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "checkasm"
     description: "Meson option -Dcheckasm"
   compare:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "compare"
     description: "Meson option -Dcompare"
   coretext:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "coretext"
     description: "Meson option -Dcoretext"
   default_library:
-    type: enum
+    type: "enum"
     default: "static"
     values: ["static", "shared", "both"]
     meson: "default_library"
     description: "Build static, shared, or both libraries (-Ddefault_library)"
   directwrite:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "directwrite"
     description: "Meson option -Ddirectwrite"
   fontconfig:
-    type: enum
+    type: "enum"
     default: "enabled"
     values: ["enabled", "disabled", "auto"]
     meson: "fontconfig"
     description: "Meson option -Dfontconfig"
   fuzz:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "fuzz"
     description: "Meson option -Dfuzz"
   large_tiles:
-    type: bool
+    type: "bool"
     default: false
     meson: "large-tiles"
     description: "Meson option -Dlarge-tiles"
   libunibreak:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "libunibreak"
     description: "Meson option -Dlibunibreak"
   profile:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "profile"
     description: "Meson option -Dprofile"
   require_system_font_provider:
-    type: bool
+    type: "bool"
     default: false
     meson: "require-system-font-provider"
     description: "Meson option -Drequire-system-font-provider"
   test:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "test"
@@ -85,14 +102,48 @@ options:
 features:
   no-tests:
     default: true
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-Ddefault_library=static"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-Ddefault_library=shared"]
     conflicts: ["static"]
+  source:
+    default: true
+    description: "Install from source into gcpkg store (default)"
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["source", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libass-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["source", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (libass-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["source", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (libass) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["source", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (libass) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["source", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (libass) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["source", "system", "apt", "dnf", "brew", "pacman"]

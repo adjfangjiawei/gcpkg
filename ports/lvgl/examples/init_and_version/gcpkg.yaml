@@ -1,1 +1,5 @@
-project: lvgl-init
+name: lvgl-init_and_version
+version: 0.1.0
+dependencies:
+  - lvgl
+project: "lvgl-init"

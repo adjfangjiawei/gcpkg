@@ -1,1 +1,5 @@
-project: dr-wav-memory-roundtrip
+name: dr-libs-wav-memory-roundtrip
+version: 0.1.0
+dependencies:
+  - dr-libs--mackron/wav
+project: "dr-wav-memory-roundtrip"

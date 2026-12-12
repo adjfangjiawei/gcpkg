@@ -1,1 +1,5 @@
-project: libresmgr-link
+name: libresmgr-resmgr_api_link
+version: 0.1.0
+dependencies:
+  - libresmgr--debian
+project: "libresmgr-link"

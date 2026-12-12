@@ -1,10 +1,15 @@
 schema: 1
 port: nvidia
 version: "12.8"
+version_range: "12.0.0..17.99.99"
 license: "Proprietary"
 homepage: "https://developer.nvidia.com/cuda-toolkit"
 description: "NVIDIA CUDA Toolkit / driver platform"
 abi_surface: cxx
+compat_ring: 3
+driver_binding: "hard"
+scope: "system"
+relocation_policy: "reinstall"
 dependencies: []
 
 options:

@@ -1,3 +1,5 @@
-project: eigen-cmake
+name: eigen-cmake-consumer
+version: 0.1.0
 dependencies:
-  - eigen
+  - eigen--libeigen
+project: "eigen-cmake"

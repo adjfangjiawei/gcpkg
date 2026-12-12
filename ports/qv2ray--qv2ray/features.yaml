@@ -1,15 +1,25 @@
 schema: 1
 port: qv2ray--qv2ray
+version: "2.7.0"
+version_range: "2.0.0..7.99.99"
+license: "GPL-3.0-only"
+homepage: "https://github.com/Qv2ray/Qv2ray"
+description: "Qv2ray cross-platform Qt GUI client for V2Ray/Xray"
+abi_surface: tool
+compat_ring: 0
+source:
+  url: "https://codeload.github.com/Qv2ray/Qv2ray/tar.gz/refs/tags/v2.7.0"
+  strip: 1
+dependencies: ["qt/base", "openssl", "suites/cmake"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

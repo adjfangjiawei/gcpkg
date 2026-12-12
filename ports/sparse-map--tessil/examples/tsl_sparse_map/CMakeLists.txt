@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(sparse_map_tsl_sparse_map LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(sparse-map CONFIG REQUIRED)
+add_executable(sparse_map_tsl_sparse_map main.cpp)
+target_link_libraries(sparse_map_tsl_sparse_map PRIVATE sparse-map::sparse-map)

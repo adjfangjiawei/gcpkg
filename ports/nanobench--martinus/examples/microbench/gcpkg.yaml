@@ -1,1 +1,5 @@
-project: nanobench-ex
+name: nanobench-microbench
+version: 0.1.0
+dependencies:
+  - nanobench--martinus
+project: "nanobench-ex"

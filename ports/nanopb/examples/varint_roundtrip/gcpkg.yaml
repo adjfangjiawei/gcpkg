@@ -1,1 +1,5 @@
-project: nanopb-varint
+name: nanopb-varint_roundtrip
+version: 0.1.0
+dependencies:
+  - nanopb
+project: "nanopb-varint"

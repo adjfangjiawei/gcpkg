@@ -1,16 +1,28 @@
 schema: 1
 port: swig
-
+version: "4.3.0"
+version_range: "4.0.0..9.99.99"
+license: "GPL-3.0-or-later"
+homepage: "https://www.swig.org"
+description: "Connects C/C++ libraries to Python, Lua, Go, Java, Ruby, and other languages"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://downloads.sourceforge.net/project/swig/swig/swig-{version}/swig-{version}.tar.gz"
+source:
+  url: "https://downloads.sourceforge.net/project/swig/swig/swig-4.3.0/swig-4.3.0.tar.gz"
+  strip: 1
+dependencies: ["pcre2--pcre2project", "suites/autotools"]
+
 options:
   pcre:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--with-pcre"
     flag_off: "--without-pcre"
-    description: "Enable PCRE2 regular expression support" 
+    description: "Enable PCRE2 regular expression support"
+
 features:
   default:
     default: true
-    description: Build swig binary
+    description: "Build swig binary"
     args: []

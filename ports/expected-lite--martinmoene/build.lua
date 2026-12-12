@@ -10,17 +10,6 @@ local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
 
 return recipe.cmake {
-    name = "expected-lite--martinmoene",
-    version = "v0.8.0",
-    license = "BSL-1.0",
-    homepage = "https://github.com/martinmoene/expected-lite",
-    description = "C++23 std::expected backport",
-    source = {
-        url = "https://codeload.github.com/martinmoene/expected-lite/tar.gz/refs/tags/v0.8.0",
-        sha256 = "27649f30bd9d4fe7b193ab3eb6f78c64d0f585c24c085f340b4722b3d0b5e701",
-        strip = 1,
-    },
-    dependencies = {},
     cmake = {
         -- Every switch is declared OFF here and turned ON by features.yaml,
         -- so the feature really drives the build instead of being decoration.

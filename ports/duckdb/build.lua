@@ -3,16 +3,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 
 return recipe.cmake {
-    name = "duckdb",
-    version = "1.2.1",
-    license = "MIT",
-    homepage = "https://duckdb.org",
-    description = "In-process analytical SQL database management system (OLAP)",
-    source = {
-        url = "https://codeload.github.com/duckdb/duckdb/tar.gz/refs/tags/v1.2.1",
-        strip = 1,
-    },
-    dependencies = {},
     cmake = {
         defines = {
             OVERRIDE_GIT_DESCRIBE = "v1.2.1-0-g0123456789",

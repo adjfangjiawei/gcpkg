@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(stb_truetype_font_count LANGUAGES C)
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+find_package(stb-truetype CONFIG REQUIRED)
+add_executable(stb_truetype_font_count main.c)
+target_link_libraries(stb_truetype_font_count PRIVATE stb-truetype::stb-truetype)

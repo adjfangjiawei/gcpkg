@@ -1,1 +1,5 @@
-project: cista-offset
+name: cista-01-zero-copy-offset-serialization
+version: 0.1.0
+dependencies:
+  - cista--felixguendling
+project: "cista-offset"

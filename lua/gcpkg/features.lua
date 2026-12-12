@@ -23,7 +23,7 @@ M.META_KEYS = {
     options = true, packages = true, overrides = true,
     abi_surface = true, compat_ring = true, driver_binding = true,
     stdlib_support = true, compiler_policy = true, requires_gcc = true,
-    supported_compilers = true,
+    supported_compilers = true, channels = true,
 }
 
 -- Hydrate a port's `build.lua` table with authoritative static metadata from
@@ -49,6 +49,7 @@ function M.hydrate_spec(spec, fspec, fallbackName)
         if fspec.relocation_policy ~= nil then spec.relocation_policy = tostring(fspec.relocation_policy) end
         if type(fspec.stdlib_support) == "table" then spec.stdlib_support = util.deepcopy(fspec.stdlib_support) end
         if type(fspec.system_libs) == "table" then spec.system_libs = util.deepcopy(fspec.system_libs) end
+        if type(fspec.channels) == "table" then spec.channels = util.deepcopy(fspec.channels) end
         if type(fspec.source) == "table" then
             spec.source = util.merge(util.deepcopy(fspec.source), spec.source or {})
         end

@@ -1,16 +1,28 @@
 schema: 1
 port: gperf--gnu
-
+version: "3.1"
+version_range: "3.0.0..8.99.99"
+license: "GPL-3.0-or-later"
+homepage: "https://www.gnu.org/software/gperf/"
+description: "GNU perfect hash function generator"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://ftp.gnu.org/pub/gnu/gperf/gperf-{version}.tar.gz"
+source:
+  strip: 1
+  url: "https://ftp.gnu.org/pub/gnu/gperf/gperf-3.1.tar.gz"
+dependencies: ["suites/autotools"]
+
 options:
   cxx_std:
-    type: enum
+    type: "enum"
     default: "c++14"
     values: ["c++98", "c++11", "c++14", "c++17"]
     flag: "CXXFLAGS=-std={value}"
     description: "C++ standard used to compile gperf (3.1 uses C++14 register keyword)"
+
 features:
   default:
     default: true
-    description: Build gperf binary
+    description: "Build gperf binary"
     args: []

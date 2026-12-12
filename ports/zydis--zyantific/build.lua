@@ -2,16 +2,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
-    name = "zydis--zyantific",
-    version = "4.1.1",
-    license = "MIT",
-    homepage = "https://zydis.re",
-    description = "Fast and lightweight x86/x86-64 disassembler and code generation library",
-    source = {
-        url = "https://codeload.github.com/zyantific/zydis/tar.gz/refs/tags/v4.1.1",
-        strip = 1,
-    },
-    dependencies = { "zycore--zyantific" },
     pre_build = function(ctx)
         local fs = require("gcpkg.fs")
         local p = ctx.src .. "/CMakeLists.txt"

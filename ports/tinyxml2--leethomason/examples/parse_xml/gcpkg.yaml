@@ -1,5 +1,5 @@
-schema: 1
 name: tinyxml2-parse_xml
 version: 0.1.0
 dependencies:
-  tinyxml2--leethomason: {}
+  - tinyxml2--leethomason
+schema: 1

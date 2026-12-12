@@ -1,1 +1,5 @@
-project: linenoise-history
+name: linenoise-history_api
+version: 0.1.0
+dependencies:
+  - linenoise--antirez
+project: "linenoise-history"

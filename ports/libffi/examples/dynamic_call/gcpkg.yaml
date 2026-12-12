@@ -1,1 +1,5 @@
-project: libffi-call
+name: libffi-dynamic_call
+version: 0.1.0
+dependencies:
+  - libffi
+project: "libffi-call"

@@ -1,43 +1,53 @@
 schema: 1
 port: libiio--analogdevicesinc
-
+version: "1.0.0"
+version_range: "1.0.0..6.99.99"
+license: "LGPL-2.1"
+homepage: "https://analogdevicesinc.github.io/libiio/"
+description: "Industrial I/O (IIO) kernel interface library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/analogdevicesinc/libiio/tar.gz/refs/tags/v{version}"
-# Industrial I/O kernel interface; CMake, depends on libusb + libxml2. Avahi DNS-SD and libaio are disabled.
-# Feature switches for this port.
+source:
+  url: "https://codeload.github.com/analogdevicesinc/libiio/tar.gz/refs/tags/v1.0.0"
+  strip: 1
+dependencies: ["libusb", "libxml2--gnome", "suites/cmake"]
+
 options:
   have_dns_sd:
-    type: bool
+    type: "bool"
     default: false
-    define: HAVE_DNS_SD
+    define: "HAVE_DNS_SD"
     description: "Enable Avahi / Bonjour DNS-SD discovery"
   install_udev_rule:
-    type: bool
+    type: "bool"
     default: false
-    define: INSTALL_UDEV_RULE
+    define: "INSTALL_UDEV_RULE"
     description: "CMake define -DINSTALL_UDEV_RULE"
   with_aio:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_AIO
+    define: "WITH_AIO"
     description: "CMake define -DWITH_AIO"
   with_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_TESTS
+    define: "WITH_TESTS"
     description: "CMake define -DWITH_TESTS"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

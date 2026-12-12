@@ -1,38 +1,90 @@
 schema: 1
 port: libtiff
-
+version: "4.7.0"
+version_range: "4.0.0..9.99.99"
+license: "libtiff"
+homepage: "https://libtiff.gitlab.io/libtiff/"
+description: "TIFF image format library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://download.osgeo.org/libtiff/tiff-{version}.tar.gz"
-# TIFF on zlib + xz + zstd + libjpeg-turbo (existing and new ports).
-# Feature switches for this port.
+source:
+  url: "https://download.osgeo.org/libtiff/tiff-4.7.0.tar.gz"
+  sha256: "67160e3457365ab96c5b3286a0903aa6e78bdc44c4bc737d2e486bcecb6ba976"
+  strip: 1
+dependencies: ["zlib--madler", "xz--tukaani-project", "zstd--facebook", "libjpeg-turbo"]
+channels:
+  apt: "libtiff-dev"
+  dnf: "libtiff-devel"
+  brew: "libtiff"
+  pacman: "libtiff"
+  vcpkg: "tiff"
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   tests:
-    type: bool
+    type: "bool"
     default: false
-    define: tests
+    define: "tests"
     description: "CMake define -Dtests"
   tools:
-    type: bool
+    type: "bool"
     default: false
-    define: tools
+    define: "tools"
     description: "CMake define -Dtools"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libtiff-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (libtiff-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (libtiff) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (libtiff) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (tiff) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]

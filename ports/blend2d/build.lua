@@ -2,16 +2,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
-    name = "blend2d",
-    version = "master",
-    license = "Zlib",
-    homepage = "https://blend2d.com",
-    description = "2D Vector Graphics Engine Powered by a JIT Compiler (AsmJit)",
-    source = {
-        url = "https://codeload.github.com/blend2d/blend2d/tar.gz/refs/heads/master",
-        strip = 1,
-    },
-    dependencies = { "asmjit" },
     cmake = {
         defines = function()
             local arch = gcpkg.sys.arch()

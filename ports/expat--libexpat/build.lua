@@ -4,17 +4,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
-    name = "expat--libexpat",
-    version = "2.7.1",
-    description = "XML parser library",
-    license = "MIT",
-    homepage = "https://libexpat.github.io",
-    source = {
-        url = "https://github.com/libexpat/libexpat/releases/download/R_2_7_1/expat-2.7.1.tar.gz",
-        sha256 = "0cce2e6e69b327fc607b8ff264f4b66bdf71ead55a87ffd5f3143f535f15cfa2",
-        strip = 1,
-    },
-    dependencies = {},
     cmake = {
         defines = {},
     },

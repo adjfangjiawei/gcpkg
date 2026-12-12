@@ -1,10 +1,14 @@
 schema: 1
 port: neatdm--neatdownloadmanager
 version: "1.4"
+version_range: "1.0.0..6.99.99"
 license: "Proprietary"
 homepage: "https://www.neatdownloadmanager.com"
 description: "Neat Download Manager lightweight multi-connection HTTP/HTTPS download accelerator"
 abi_surface: tool
+compat_ring: 0
+scope: "system"
+relocation_policy: "reinstall"
 dependencies: []
 
 options:

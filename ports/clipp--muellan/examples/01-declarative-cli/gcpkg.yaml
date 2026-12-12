@@ -1,1 +1,5 @@
-project: clipp-demo
+name: clipp-01-declarative-cli
+version: 0.1.0
+dependencies:
+  - clipp--muellan
+project: "clipp-demo"

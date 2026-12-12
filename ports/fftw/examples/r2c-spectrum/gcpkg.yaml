@@ -1,1 +1,5 @@
-project: fftw-r2c
+name: fftw-r2c-spectrum
+version: 0.1.0
+dependencies:
+  - fftw
+project: "fftw-r2c"

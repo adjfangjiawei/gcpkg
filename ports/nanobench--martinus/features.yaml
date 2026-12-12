@@ -1,16 +1,20 @@
 schema: 1
 port: nanobench--martinus
 version: "4.6.0"
+version_range: "4.0.0..9.99.99"
 license: "MIT"
 homepage: "https://nanobench.ankerl.com"
 description: "Simple, fast, accurate single-header microbenchmarking functionality for C++11/14/17/20"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/martinus/nanobench/tar.gz/refs/tags/v{version}"
 source:
   url: "https://codeload.github.com/martinus/nanobench/tar.gz/refs/tags/v4.6.0"
   strip: 1
 dependencies: []
+channels:
+  vcpkg: "nanobench"
 
 options:
   cxx_standard:
@@ -23,3 +27,9 @@ features:
   header-only:
     default: true
     description: "Single-header C++ microbenchmarking library"
+    conflicts: ["vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (nanobench) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["header-only"]

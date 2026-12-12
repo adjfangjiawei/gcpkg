@@ -1,0 +1,4 @@
+name: mariadb-connector-c-01-basic
+version: 0.1.0
+dependencies:
+  - mariadb-connector-c--mariadb-corporation

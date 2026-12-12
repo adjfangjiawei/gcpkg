@@ -15,17 +15,6 @@ local function patch_plain(path, old, new)
 end
 
 return recipe.cmake {
-    name = "uriparser",
-    version = "634b678",
-    license = "BSD-3-Clause",
-    homepage = "https://github.com/uriparser/uriparser",
-    description = "Strictly RFC 3986 compliant URI parsing library",
-    source = {
-        url = "https://codeload.github.com/uriparser/uriparser/tar.gz/634b678fa858abf1d1ebc0634e96e9e29596e92a",
-        sha256 = "91356109d1ec6ae4a4380653905acebde44d40f60fba94095596195bc58799b0",
-        strip = 1,
-    },
-    dependencies = {},
     cmake = {
         defines = function(ctx)
             local d = {

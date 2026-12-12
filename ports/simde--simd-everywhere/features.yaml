@@ -1,26 +1,35 @@
 schema: 1
 port: simde--simd-everywhere
-
+version: "0.8.2"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://github.com/simd-everywhere/simde"
+description: "Portable SIMD implementations (SSE/AVX/AVX-512, NEON/SVE, WASM SIMD, MSA)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/simd-everywhere/simde/tar.gz/refs/tags/v{version}"
-# simde 0.8.2: header-only SIMD emulation, meson-only upstream build.  The
-# package is the include/simde tree (no .pc, no CMake config exist upstream),
-# verified by upstream's own meson test suite and by consumer TUs compiled
-# against the installed headers.
+source:
+  url: "https://github.com/simd-everywhere/simde/archive/refs/tags/v0.8.2.tar.gz"
+  strip: 1
+  sha256: "ed2a3268658f2f2a9b5367628a85ccd4cf9516460ed8604eed369653d49b25fb"
+dependencies: ["suites/meson"]
+
 options:
   default_library:
-    type: enum
+    type: "enum"
     default: "static"
     values: ["static", "shared", "both"]
     meson: "default_library"
     description: "Build static, shared, or both libraries (-Ddefault_library)"
   sleef:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "sleef"
     description: "Enable SLEEF integration"
   tests:
-    type: bool
+    type: "bool"
     default: false
     meson: "tests"
     description: "Enable dependencies required for testing"
@@ -28,70 +37,61 @@ options:
 features:
   install:
     default: true
-    description: Install upstream's include/simde header tree
+    description: "Install upstream's include/simde header tree"
     requires: []
     args: []
   no-install:
     default: false
-    description: Opt out of installing anything
+    description: "Opt out of installing anything"
     args: []
     conflicts: ["install"]
   tests:
     default: false
-    description: >-
-      Build and run upstream's meson test suite (-Dtests=true): eight groups
-      (common, x86, x86/avx512, arm/neon, arm/sve, wasm/simd128,
-      wasm/relaxed-simd, mips/msa), each family in C and C++ and on both the
-      emulated (SIMDE_NO_NATIVE) and the native code path
+    description: "Build and run upstream's meson test suite (-Dtests=true): eight groups (common, x86, x86/avx512, arm/neon, arm/sve, wasm/simd128, wasm/relaxed-simd, mips/msa), each family in C and C++ and on both the emulated (SIMDE_NO_NATIVE) and the native code path"
     requires: []
     args: ["-Dtests=true"]
   no-tests:
     default: true
-    description: Configure with -Dtests=false and skip the suite
+    description: "Configure with -Dtests=false and skip the suite"
     args: ["-Dtests=false"]
     conflicts: ["tests"]
   sanity:
     default: true
-    description: >-
-      Compile and run consumer TUs against the installed headers: one C TU on
-      the native code path and one C++ TU with -DSIMDE_NO_NATIVE, each using
-      SSE2, AVX2, NEON, WASM SIMD128 and MSA intrinsics
+    description: "Compile and run consumer TUs against the installed headers: one C TU on the native code path and one C++ TU with -DSIMDE_NO_NATIVE, each using SSE2, AVX2, NEON, WASM SIMD128 and MSA intrinsics"
     requires: []
     args: []
   no-sanity:
     default: false
-    description: Opt out of the consumer TUs
+    description: "Opt out of the consumer TUs"
     args: []
     conflicts: ["sanity"]
   pkgconfig:
     default: true
-    description: >-
-      Assert upstream's generated lib/pkgconfig/simde.pc (header-only: Cflags
-      only, no Libs) matches the installed tree
+    description: "Assert upstream's generated lib/pkgconfig/simde.pc (header-only: Cflags only, no Libs) matches the installed tree"
     requires: []
     args: []
   no-pkgconfig:
     default: false
-    description: Skip the simde.pc assertion
+    description: "Skip the simde.pc assertion"
     args: []
     conflicts: ["pkgconfig"]
   docs:
     default: true
-    description: Install README.md and CONTRIBUTING.md under share/doc/simde
+    description: "Install README.md and CONTRIBUTING.md under share/doc/simde"
     requires: []
     args: []
   no-docs:
     default: false
-    description: Opt out of the documentation
+    description: "Opt out of the documentation"
     args: []
     conflicts: ["docs"]
   license:
     default: true
-    description: Install COPYING (MIT)
+    description: "Install COPYING (MIT)"
     requires: []
     args: []
   no-license:
     default: false
-    description: Opt out of the license file
+    description: "Opt out of the license file"
     args: []
     conflicts: ["license"]

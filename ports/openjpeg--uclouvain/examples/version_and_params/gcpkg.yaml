@@ -1,1 +1,5 @@
-project: openjpeg-params
+name: openjpeg-version_and_params
+version: 0.1.0
+dependencies:
+  - openjpeg--uclouvain
+project: "openjpeg-params"

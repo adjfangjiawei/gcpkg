@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(clipp_01_declarative_cli LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(clipp CONFIG REQUIRED)
+add_executable(clipp_01_declarative_cli src/main.cpp)
+target_link_libraries(clipp_01_declarative_cli PRIVATE clipp::clipp)

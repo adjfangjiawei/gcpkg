@@ -10,17 +10,6 @@ local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
 
 return recipe.cmake {
-    name = "byte-lite--martinmoene",
-    version = "v0.3.0",
-    license = "BSL-1.0",
-    homepage = "https://github.com/martinmoene/byte-lite",
-    description = "C++17 std::byte backport",
-    source = {
-        url = "https://codeload.github.com/martinmoene/byte-lite/tar.gz/refs/tags/v0.3.0",
-        sha256 = "1a19e237b12bb098297232b0a74ec08c18ac07ac5ac6e659c1d5d8a4ed0e4813",
-        strip = 1,
-    },
-    dependencies = {},
     cmake = {
         -- Every switch is declared OFF here and turned ON by features.yaml,
         -- so the feature really drives the build instead of being decoration.
@@ -134,7 +123,7 @@ Cflags: -I${includedir}
         -- are allowed to die, every other example must exit 0.
         if on["examples"] then
             local exdir = util.join(ctx.build_dir, "example")
-            local demos = {  }
+            local demos = {}
             local ran, ok_ran, notes, wrong = 0, 0, {}, {}
             local env = ctx.env or {}
             env.LD_LIBRARY_PATH = util.join(ctx.prefix, "lib") ..

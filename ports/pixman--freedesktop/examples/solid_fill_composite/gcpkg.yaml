@@ -1,1 +1,5 @@
-project: pixman-fill
+name: pixman-solid_fill_composite
+version: 0.1.0
+dependencies:
+  - pixman--freedesktop
+project: "pixman-fill"

@@ -1,46 +1,57 @@
 schema: 1
 port: ucx--openucx
-
+version: "1.23.0"
+version_range: "1.0.0..6.99.99"
+license: "BSD-3-Clause"
+homepage: "https://openucx.org"
+description: "Unified Communication X (UCX)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/openucx/ucx/tar.gz/refs/tags/v{version}"
-# Autotools; CUDA/ROCm support is optional and comes from the 'nvidia' SDK port when enabled.
+source:
+  url: "https://codeload.github.com/openucx/ucx/tar.gz/refs/tags/v1.23.0"
+  strip: 1
+dependencies: ["suites/autotools"]
+
 options:
   cma:
-    type: bool
+    type: "bool"
     default: true
     enable: "cma"
     description: "Enable Cross Memory Attach transport"
   debug:
-    type: bool
+    type: "bool"
     default: false
     enable: "debug"
     description: "Enable UCX debug assertions and logging"
   examples:
-    type: bool
+    type: "bool"
     default: false
     enable: "examples"
     description: "Build UCX examples"
   gtest:
-    type: bool
+    type: "bool"
     default: false
     enable: "gtest"
     description: "Build GoogleTest unit tests"
   logging:
-    type: bool
+    type: "bool"
     default: true
     enable: "logging"
     description: "Enable runtime logging"
   mt:
-    type: bool
+    type: "bool"
     default: true
     enable: "mt"
     description: "Enable thread-safe multi-threaded UCX"
   numa:
-    type: bool
+    type: "bool"
     default: false
     enable: "numa"
     description: "Enable NUMA awareness"
   optimizations:
-    type: bool
+    type: "bool"
     default: true
     enable: "optimizations"
     description: "Enable compiler optimizations"
@@ -48,14 +59,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

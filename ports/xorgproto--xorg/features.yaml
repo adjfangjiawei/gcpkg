@@ -1,12 +1,23 @@
 schema: 1
 port: xorgproto--xorg
-
+version: "2024.1"
+version_range: "2024.0.0..2029.99.99"
+license: "MIT"
+homepage: "https://gitlab.freedesktop.org/xorg/proto/xorgproto"
+description: "X11 protocol headers and pkg-config files (headers-only port)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://www.x.org/archive/individual/proto/xorgproto-{version}.tar.xz"
-# ONE feature description per library. Enabled features inject
-# build arguments without editing build.lua.
+source:
+  sha256: "372225fd40815b8423547f5d890c5debc72e88b91088fbfb13158c20495ccb59"
+  strip: 1
+  url: "https://www.x.org/archive/individual/proto/xorgproto-2024.1.tar.xz"
+dependencies: ["suites/meson"]
+
 options:
   legacy:
-    type: bool
+    type: "bool"
     default: true
     meson: "legacy"
     description: "Meson option -Dlegacy"
@@ -14,14 +25,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-Ddefault_library=static"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-Ddefault_library=shared"]
     conflicts: ["static"]

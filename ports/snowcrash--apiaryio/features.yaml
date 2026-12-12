@@ -1,15 +1,26 @@
 schema: 1
 port: snowcrash--apiaryio
+version: "1.0.10"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://github.com/apiaryio/snowcrash"
+description: "API Blueprint C++ parser and CLI tool"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+source:
+  url: "https://codeload.github.com/apiaryio/snowcrash/tar.gz/refs/tags/v1.0.10"
+  strip: 1
+dependencies: ["suites/autotools"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(argh_02_modes_and_typed_defaults LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(argh CONFIG REQUIRED)
+add_executable(argh_02_modes_and_typed_defaults src/main.cpp)
+target_link_libraries(argh_02_modes_and_typed_defaults PRIVATE argh::argh)

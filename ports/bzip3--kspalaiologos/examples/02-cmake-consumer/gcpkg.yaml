@@ -1,3 +1,5 @@
-project: bzip3-cmake
+name: bzip3-02-cmake-consumer
+version: 0.1.0
 dependencies:
-  - bzip3
+  - bzip3--kspalaiologos
+project: "bzip3-cmake"

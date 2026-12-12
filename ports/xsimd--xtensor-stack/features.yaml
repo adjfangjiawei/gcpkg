@@ -1,42 +1,53 @@
 schema: 1
 port: xsimd--xtensor-stack
-
+version: "14.3.0"
+version_range: "14.0.0..19.99.99"
+license: "BSD-3-Clause"
+homepage: "https://github.com/xtensor-stack/xsimd"
+description: "Header-only C++ SIMD wrappers"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/xtensor-stack/xsimd/tar.gz/refs/tags/{version}"
-# Header-only C++ SIMD wrappers.
+source:
+  strip: 1
+  url: "https://codeload.github.com/xtensor-stack/xsimd/tar.gz/refs/tags/14.3.0"
+dependencies: ["suites/cmake"]
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   xsimd_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: XSIMD_BUILD_TESTS
+    define: "XSIMD_BUILD_TESTS"
     description: "CMake define -DXSIMD_BUILD_TESTS"
   xsimd_install:
-    type: bool
+    type: "bool"
     default: true
-    define: XSIMD_INSTALL
+    define: "XSIMD_INSTALL"
     description: "CMake define -DXSIMD_INSTALL"
   xsimd_refactoring:
-    type: bool
+    type: "bool"
     default: false
-    define: XSIMD_REFACTORING
+    define: "XSIMD_REFACTORING"
     description: "CMake define -DXSIMD_REFACTORING"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

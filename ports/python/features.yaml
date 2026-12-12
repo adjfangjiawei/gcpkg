@@ -1,72 +1,74 @@
 schema: 1
 port: python
 version: "3.12.8"
+version_range: "3.0.0..8.99.99"
 license: "PSF-2.0"
 homepage: "https://www.python.org"
 description: "CPython interpreter and libpython, built from source as a tool port"
-abi_surface: tool
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://www.python.org/ftp/python/{version}/Python-{version}.tgz"
 source:
   url: "https://www.python.org/ftp/python/3.12.8/Python-3.12.8.tgz"
   sha256: "5978435c479a376648cb02854df3b892ace9ed7d32b1fead652712bee9d03a45"
   strip: 1
-dependencies: []
+dependencies: ["suites/autotools"]
 
 options:
   test_modules:
-    type: bool
+    type: "bool"
     default: false
     enable: "test-modules"
-    description: Build CPython test extension modules
+    description: "Build CPython test extension modules"
   optimizations:
-    type: bool
+    type: "bool"
     default: false
     enable: "optimizations"
-    description: Enable PGO profile-guided optimizations (slower build, faster interpreter)
+    description: "Enable PGO profile-guided optimizations (slower build, faster interpreter)"
   lto:
-    type: bool
+    type: "bool"
     default: false
     with: "lto"
-    description: Enable link-time optimization (LTO)
+    description: "Enable link-time optimization (LTO)"
   pydebug:
-    type: bool
+    type: "bool"
     default: false
     with: "pydebug"
-    description: Build CPython in debug mode with extra runtime assertions
+    description: "Build CPython in debug mode with extra runtime assertions"
   ipv6:
-    type: bool
+    type: "bool"
     default: true
     enable: "ipv6"
-    description: Enable IPv6 socket support
+    description: "Enable IPv6 socket support"
   ensurepip:
-    type: enum
+    type: "enum"
     default: "upgrade"
     values: ["upgrade", "install", "no"]
     flag: "--with-ensurepip={value}"
-    description: Install bundled pip via ensurepip during make install
+    description: "Install bundled pip via ensurepip during make install"
   loadable_sqlite_extensions:
-    type: bool
+    type: "bool"
     default: false
     enable: "loadable-sqlite-extensions"
-    description: Enable loadable SQLite extensions in sqlite3 module
+    description: "Enable loadable SQLite extensions in sqlite3 module"
 
 features:
   no-tests:
     default: true
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: []
   pic:
     default: true
-    description: Build position-independent objects so libpython can be linked into loadable modules
-    env:
-      - "CFLAGS=-fPIC"
+    description: "Build position-independent objects so libpython can be linked into loadable modules"
+    env: ["CFLAGS=-fPIC"]
   shared:
     default: true
-    description: Build shared libpython (needed by source-built loadable Python bindings)
+    description: "Build shared libpython (needed by source-built loadable Python bindings)"
     args: ["--enable-shared"]
     conflicts: ["static"]
   static:
     default: false
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--disable-shared"]
     conflicts: ["shared"]

@@ -1,10 +1,14 @@
 schema: 1
 port: unreal-engine--epicgames
 version: "5.5"
+version_range: "5.0.0..10.99.99"
 license: "Proprietary"
 homepage: "https://www.unrealengine.com"
 description: "Epic Games Unreal Engine 5 SDK & UnrealBuildTool (future mega-ecosystem governance item)"
 abi_surface: tool
+compat_ring: 0
+scope: "system"
+relocation_policy: "reinstall"
 dependencies: []
 
 options:

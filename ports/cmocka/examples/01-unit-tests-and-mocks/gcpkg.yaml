@@ -1,1 +1,5 @@
-project: cmocka-demo
+name: cmocka-01-unit-tests-and-mocks
+version: 0.1.0
+dependencies:
+  - cmocka
+project: "cmocka-demo"

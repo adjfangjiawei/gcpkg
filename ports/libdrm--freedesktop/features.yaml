@@ -1,111 +1,122 @@
 schema: 1
 port: libdrm--freedesktop
-
+version: "2.4.124"
+version_range: "2.0.0..7.99.99"
+license: "MIT"
+homepage: "https://dri.freedesktop.org"
+description: "Direct Rendering Manager user-space library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://dri.freedesktop.org/libdrm/libdrm-{version}.tar.xz"
-# ONE feature description per library. Enabled features inject
-# build arguments without editing build.lua.
+source:
+  sha256: "ac36293f61ca4aafaf4b16a2a7afff312aa4f5c37c9fbd797de9e3c0863ca379"
+  url: "https://dri.freedesktop.org/libdrm/libdrm-2.4.124.tar.xz"
+  strip: 1
+dependencies: ["libpciaccess--xorg", "suites/meson"]
+
 options:
   amdgpu:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "amdgpu"
     description: "Meson option -Damdgpu"
   cairo_tests:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "cairo-tests"
     description: "Meson option -Dcairo-tests"
   default_library:
-    type: enum
+    type: "enum"
     default: "static"
     values: ["static", "shared", "both"]
     meson: "default_library"
     description: "Build static, shared, or both libraries (-Ddefault_library)"
   etnaviv:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "etnaviv"
     description: "Meson option -Detnaviv"
   exynos:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "exynos"
     description: "Meson option -Dexynos"
   freedreno:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "freedreno"
     description: "Meson option -Dfreedreno"
   install_test_programs:
-    type: bool
+    type: "bool"
     default: false
     meson: "install-test-programs"
     description: "Meson option -Dinstall-test-programs"
   intel:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "intel"
     description: "Meson option -Dintel"
   man_pages:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "man-pages"
     description: "Meson option -Dman-pages"
   nouveau:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "nouveau"
     description: "Meson option -Dnouveau"
   omap:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "omap"
     description: "Meson option -Domap"
   radeon:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "radeon"
     description: "Meson option -Dradeon"
   tegra:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "tegra"
     description: "Meson option -Dtegra"
   tests:
-    type: bool
+    type: "bool"
     default: false
     meson: "tests"
     description: "Meson option -Dtests"
   udev:
-    type: bool
+    type: "bool"
     default: false
     meson: "udev"
     description: "Meson option -Dudev"
   valgrind:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "valgrind"
     description: "Meson option -Dvalgrind"
   vc4:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "vc4"
     description: "Meson option -Dvc4"
   vmwgfx:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "vmwgfx"
@@ -114,15 +125,15 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-Dtests=false"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-Ddefault_library=static"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-Ddefault_library=shared"]
     conflicts: ["static"]

@@ -1,11 +1,13 @@
 schema: 1
 port: sokol--floooh/audio
 version: "master"
+version_range: "master"
 license: "Zlib"
 homepage: "https://github.com/floooh/sokol"
 description: "Cross-platform minimal audio streaming header (atomic component of sokol)"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/floooh/sokol/tar.gz/refs/tags/{version}"
 source:
   strip: 1

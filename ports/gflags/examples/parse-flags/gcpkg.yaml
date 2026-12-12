@@ -1,1 +1,5 @@
-project: gflags-parse
+name: gflags-parse-flags
+version: 0.1.0
+dependencies:
+  - gflags
+project: "gflags-parse"

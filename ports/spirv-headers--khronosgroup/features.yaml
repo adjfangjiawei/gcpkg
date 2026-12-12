@@ -1,11 +1,19 @@
 schema: 1
 port: spirv-headers--khronosgroup
+version: "vulkan-sdk-1.4.363.0"
+version_range: "vulkan-sdk-1.4.363.0..9999.99.99"
+license: "MIT"
+homepage: "https://github.com/KhronosGroup/SPIRV-Headers"
+description: "Khronos SPIR-V header files (unified1 C/C++ headers and JSON grammars)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+source:
+  sha256: "5b3a0d099f5c7649e29c0938476c462e71d66ad89a0bde42fa1ba3eb476956c9"
+  url: "https://codeload.github.com/KhronosGroup/SPIRV-Headers/tar.gz/refs/tags/vulkan-sdk-1.4.363.0"
+  strip: 1
+dependencies: ["suites/cmake"]
 
-# Khronos SPIR-V headers.  Upstream CMakeLists.txt declares exactly two
-# options; both default ON (upstream defaults them to PROJECT_IS_TOP_LEVEL) and
-# each has an explicit opt-out twin.  `install` is what makes the headers, the
-# CONFIG package and the generated SPIRV-Headers.pc appear, so the pkgconfig and
-# cmake-package checks are tied to it.
 features:
   install:
     default: true
@@ -31,7 +39,7 @@ features:
     args: []
   no-pkgconfig:
     default: false
-    description: Opt out of the pkg-config check
+    description: "Opt out of the pkg-config check"
     conflicts: ["pkgconfig"]
     args: []
   cmake-package:
@@ -40,7 +48,7 @@ features:
     args: []
   no-cmake-package:
     default: false
-    description: Opt out of the CONFIG package check
+    description: "Opt out of the CONFIG package check"
     conflicts: ["cmake-package"]
     args: []
   sanity:
@@ -49,7 +57,7 @@ features:
     args: []
   no-sanity:
     default: false
-    description: Opt out of the installed-tree consumer check
+    description: "Opt out of the installed-tree consumer check"
     conflicts: ["sanity"]
     args: []
   docs:
@@ -58,7 +66,7 @@ features:
     args: []
   no-docs:
     default: false
-    description: Opt out of the documentation install
+    description: "Opt out of the documentation install"
     conflicts: ["docs"]
     args: []
   license:
@@ -67,6 +75,6 @@ features:
     args: []
   no-license:
     default: false
-    description: Opt out of the license install
+    description: "Opt out of the license install"
     conflicts: ["license"]
     args: []

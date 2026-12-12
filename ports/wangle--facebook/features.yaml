@@ -1,32 +1,43 @@
 schema: 1
 port: wangle--facebook
-
+version: "2026.12.07.00"
+version_range: "2026.0.0..2031.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/facebook/wangle"
+description: "Facebook C++ networking framework"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/facebook/wangle/tar.gz/refs/tags/v{version}"
-# Depends on folly + fizz from the same release line.
+source:
+  url: "https://codeload.github.com/facebook/wangle/tar.gz/refs/tags/v2026.12.07.00"
+  strip: 1
+dependencies: ["folly--facebook", "fizz--facebookincubator", "cmake--kitware"]
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTS
+    define: "BUILD_TESTS"
     description: "CMake define -DBUILD_TESTS"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

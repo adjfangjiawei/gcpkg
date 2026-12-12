@@ -1,42 +1,53 @@
 schema: 1
 port: cpp-sort--morwenn
-
+version: "1.17.3"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://github.com/Morwenn/cpp-sort"
+description: "Header-only C++ sorting algorithms"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/Morwenn/cpp-sort/tar.gz/refs/tags/{version}"
-# Header-only C++ sorting algorithms.
+source:
+  strip: 1
+  url: "https://codeload.github.com/Morwenn/cpp-sort/tar.gz/refs/tags/1.17.3"
+dependencies: ["suites/cmake"]
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   cppsort_build_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: CPPSORT_BUILD_EXAMPLES
+    define: "CPPSORT_BUILD_EXAMPLES"
     description: "CMake define -DCPPSORT_BUILD_EXAMPLES"
   cppsort_build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: CPPSORT_BUILD_TESTING
+    define: "CPPSORT_BUILD_TESTING"
     description: "CMake define -DCPPSORT_BUILD_TESTING"
   cppsort_use_libassert:
-    type: bool
+    type: "bool"
     default: false
-    define: CPPSORT_USE_LIBASSERT
+    define: "CPPSORT_USE_LIBASSERT"
     description: "CMake define -DCPPSORT_USE_LIBASSERT"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

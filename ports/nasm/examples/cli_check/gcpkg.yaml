@@ -1,1 +1,5 @@
-project: nasm-cli-check
+name: nasm-cli_check
+version: 0.1.0
+dependencies:
+  - nasm
+project: "nasm-cli-check"

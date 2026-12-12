@@ -1,28 +1,40 @@
 schema: 1
 port: jq--jqlang
-
+version: "1.7.1"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://jqlang.github.io/jq/"
+description: "Lightweight and flexible command-line JSON processor and C library"
+abi_surface: c
+compat_ring: 0
 url_template: "https://github.com/jqlang/jq/releases/download/jq-{version}/jq-{version}.tar.gz"
+source:
+  strip: 1
+  url: "https://github.com/jqlang/jq/releases/download/jq-1.7.1/jq-1.7.1.tar.gz"
+dependencies: ["oniguruma--kkos", "suites/autotools"]
+
 options:
   docs:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "--enable-docs"
     flag_off: "--disable-docs"
     description: "Build jq manpages and documentation"
   maintainer_mode:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "--enable-maintainer-mode"
     flag_off: "--disable-maintainer-mode"
     description: "Enable autotools maintainer mode"
+
 features:
   static:
     default: true
-    description: Build static libjq
+    description: "Build static libjq"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libjq
+    description: "Build shared libjq"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

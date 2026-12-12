@@ -1,1 +1,5 @@
-project: ggml-relu
+name: ggml-elementwise-relu
+version: 0.1.0
+dependencies:
+  - ggml--ggml-org
+project: "ggml-relu"

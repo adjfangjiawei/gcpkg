@@ -16,18 +16,7 @@ local helpers = require("gcpkg.port_helpers")
 local fs = require("gcpkg.fs")
 
 return recipe.autotools {
-    name = "alsa-lib--alsa-project",
-    version = "1.2.9",
-    description = "ALSA userspace library",
-    license = "LGPL-2.1",
-    homepage = "https://www.alsa-project.org",
-    source = {
-        url = "https://www.alsa-project.org/files/pub/lib/alsa-lib-1.2.9.tar.bz2",
-        sha256 = "dc9c643fdc4ccfd0572cc685858dd41e08afb583f30460b317e4188275f615b2",
-        strip = 1,
-    },
     -- Feature deps are NOT hardcoded: see features.yaml requires.
-    dependencies = {},
     autotools = {
         -- AC_CHECK_LIB(resmgr, rsm_open_device): gcpkg has no libresmgr port, and
         -- the answer is DERIVED, not asserted -- see `resmgr` in features.yaml.

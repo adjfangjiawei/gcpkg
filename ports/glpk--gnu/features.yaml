@@ -1,15 +1,25 @@
 schema: 1
 port: glpk--gnu
+version: "5.0"
+version_range: "5.0.0..10.99.99"
+license: "GPL-3.0-or-later"
+homepage: "https://www.gnu.org/software/glpk/"
+description: "GNU Linear Programming Kit (LP/MIP solver library and glpsol CLI)"
+abi_surface: c
+compat_ring: 0
+source:
+  url: "https://ftp.gnu.org/gnu/glpk/glpk-5.0.tar.gz"
+  strip: 1
+dependencies: ["gmp--gmplib", "suites/autotools"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

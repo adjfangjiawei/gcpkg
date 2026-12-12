@@ -1,1 +1,5 @@
-project: paho-mqtt-ver
+name: paho-mqtt-c-version_info
+version: 0.1.0
+dependencies:
+  - paho-mqtt-c--eclipse-paho
+project: "paho-mqtt-ver"

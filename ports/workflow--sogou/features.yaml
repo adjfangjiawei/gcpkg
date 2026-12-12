@@ -1,15 +1,26 @@
 schema: 1
 port: workflow--sogou
+version: "1.1.1"
+version_range: "1.0.0..6.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/sogou/workflow"
+description: "Sogou C++ Parallel Computing and Asynchronous Networking Engine"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+source:
+  strip: 1
+  url: "https://codeload.github.com/sogou/workflow/tar.gz/refs/tags/v1.1.1"
+dependencies: ["openssl", "zlib--madler", "suites/cmake"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

@@ -1,1 +1,5 @@
-project: jsoncons-cbor
+name: jsoncons-cbor-roundtrip
+version: 0.1.0
+dependencies:
+  - jsoncons--danielaparker
+project: "jsoncons-cbor"

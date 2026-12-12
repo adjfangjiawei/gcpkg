@@ -1,1 +1,5 @@
-project: opencl-headers-ex
+name: opencl-headers-header_constants
+version: 0.1.0
+dependencies:
+  - opencl--khronosgroup/headers
+project: "opencl-headers-ex"

@@ -1,15 +1,26 @@
 schema: 1
 port: ftpclient-cpp--embeddedmz
+version: "2.0.0"
+version_range: "2.0.0..7.99.99"
+license: "MIT"
+homepage: "https://github.com/embeddedmz/ftpclient-cpp"
+description: "C++ wrapper around libcurl for FTP/FTPS file transfers"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+source:
+  strip: 1
+  url: "https://codeload.github.com/embeddedmz/ftpclient-cpp/tar.gz/refs/tags/v2.0.0"
+dependencies: ["curl", "suites/cmake"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

@@ -1,39 +1,90 @@
 schema: 1
 port: lz4
-
+version: "1.10.0"
+version_range: "1.0.0..6.99.99"
+license: "BSD-2-Clause"
+homepage: "https://github.com/lz4/lz4"
+description: "Extremely fast compression library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://github.com/lz4/lz4/releases/download/v{version}/lz4-{version}.tar.gz"
-# Feature switches are DATA: they inject build flags without
-# editing build.lua, and are resolved from defaults + project
-# gcpkg.yaml + --feature CLI overrides.
+source:
+  url: "https://github.com/lz4/lz4/releases/download/v1.10.0/lz4-1.10.0.tar.gz"
+  strip: 1
+  sha256: "537512904744b35e232912055ccf8ec66d768639ff3abe5788d90d792ec5f48b"
+dependencies: []
+channels:
+  apt: "liblz4-dev"
+  dnf: "lz4-devel"
+  brew: "lz4"
+  pacman: "lz4"
+  vcpkg: "lz4"
+
 options:
   lz4_build_cli:
-    type: bool
+    type: "bool"
     default: false
-    define: LZ4_BUILD_CLI
+    define: "LZ4_BUILD_CLI"
     description: "Build lz4 CLI program"
   lz4_build_legacy_lz4c:
-    type: bool
+    type: "bool"
     default: false
-    define: LZ4_BUILD_LEGACY_LZ4C
+    define: "LZ4_BUILD_LEGACY_LZ4C"
     description: "Build legacy lz4c program"
   lz4_position_independent_lib:
-    type: bool
+    type: "bool"
     default: true
-    define: LZ4_POSITION_INDEPENDENT_LIB
+    define: "LZ4_POSITION_INDEPENDENT_LIB"
     description: "Use position independent code for static library (if applicable)"
 
 features:
   no-tests:
     default: false
-    description: Do not build the upstream test suite
+    description: "Do not build the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (liblz4-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (lz4-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (lz4) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (lz4) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (lz4) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]

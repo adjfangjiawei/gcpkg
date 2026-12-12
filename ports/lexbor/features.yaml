@@ -1,40 +1,53 @@
 schema: 1
 port: lexbor
-
+version: "3.0.1"
+version_range: "3.0.0..8.99.99"
+license: "Apache-2.0"
+homepage: "https://lexbor.com"
+description: "Fast, zero-dependency HTML5, CSS, URL, and DOM browser engine C library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/lexbor/lexbor/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/lexbor/lexbor/tar.gz/refs/tags/v3.0.1"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 options:
   lexbor_build_shared:
-    type: bool
+    type: "bool"
     default: false
-    define: LEXBOR_BUILD_SHARED
+    define: "LEXBOR_BUILD_SHARED"
     description: "Build shared liblexbor"
   lexbor_build_static:
-    type: bool
+    type: "bool"
     default: true
-    define: LEXBOR_BUILD_STATIC
+    define: "LEXBOR_BUILD_STATIC"
     description: "Build static liblexbor"
   lexbor_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: LEXBOR_BUILD_TESTS
+    define: "LEXBOR_BUILD_TESTS"
     description: "Build Lexbor tests"
   lexbor_build_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: LEXBOR_BUILD_EXAMPLES
+    define: "LEXBOR_BUILD_EXAMPLES"
     description: "Build Lexbor examples"
+
 features:
   no-tests:
     default: false
-    description: Disable upstream test suite
+    description: "Disable upstream test suite"
     args: ["-DLEXBOR_BUILD_TESTS=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DLEXBOR_BUILD_STATIC=ON", "-DLEXBOR_BUILD_SHARED=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DLEXBOR_BUILD_SHARED=ON", "-DLEXBOR_BUILD_STATIC=OFF"]
     conflicts: ["static"]

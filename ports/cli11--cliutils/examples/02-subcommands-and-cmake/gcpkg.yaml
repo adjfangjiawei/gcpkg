@@ -1,3 +1,5 @@
-project: cli11-cmake
+name: cli11-02-subcommands-and-cmake
+version: 0.1.0
 dependencies:
-  - cli11
+  - cli11--cliutils
+project: "cli11-cmake"

@@ -33,10 +33,9 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
-local cmake = require("gcpkg.build_rules").load("cmake")
 local helpers = require("gcpkg.port_helpers")
 
-local VERSION = "1.1.0"
+local VERSION = (GCPKG_PORT_META and tostring(GCPKG_PORT_META.version)) or "1.1.0"
 local SOURCE_SHA = "bf7ced29704a1e696fbccf2a2b4ea068e7774fa37f6d7dd4039d0787f8bed98e"
 
 local PROBE = [==[
@@ -225,7 +224,7 @@ local function run_upstream_tests(ctx)
     -- Only upstream options (plus the test build's own C++ standard and RPATH)
     -- are named here; compiler, short-circuit, policy floor and package-registry
     -- isolation come from gcpkg's CMake adapter, which also enforces the budget.
-    cmake.driver {
+    ctx.build_rule("cmake").driver {
         src = ctx.src, build_dir = dbuild, jobs = ctx.jobs,
         targets = { "unittest" },
         exec = ctx.exec, log = ctx.log, env = ctx.env,
@@ -286,17 +285,6 @@ local function run_upstream_tests(ctx)
 end
 
 return recipe.cmake {
-    name = "rapidjson--tencent",
-    version = VERSION,
-    license = "MIT",
-    homepage = "https://github.com/Tencent/rapidjson",
-    description = "Fast JSON parser/generator for C++ with SAX and DOM APIs (header-only)",
-    source = {
-        url = "https://codeload.github.com/Tencent/rapidjson/tar.gz/refs/tags/v1.1.0",
-        sha256 = SOURCE_SHA,
-        strip = 1,
-    },
-    dependencies = {},
     pre_build = function(ctx)
         patch_dead_assignment(ctx)
         patch_gtest_wiring(ctx)

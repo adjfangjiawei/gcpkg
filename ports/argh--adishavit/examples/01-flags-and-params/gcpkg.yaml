@@ -1,1 +1,5 @@
-project: argh-flags-params
+name: argh-01-flags-and-params
+version: 0.1.0
+dependencies:
+  - argh--adishavit
+project: "argh-flags-params"

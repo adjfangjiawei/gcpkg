@@ -1,1 +1,5 @@
-project: libtraceevent-tep
+name: libtraceevent-tep_alloc_and_parse
+version: 0.1.0
+dependencies:
+  - libtraceevent--kernel
+project: "libtraceevent-tep"

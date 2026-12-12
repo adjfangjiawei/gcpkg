@@ -1,5 +1,5 @@
-schema: 1
 name: skcms-srgb_transform
 version: 0.1.0
 dependencies:
-  skcms--google: {}
+  - skcms--google
+schema: 1

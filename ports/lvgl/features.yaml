@@ -1,46 +1,58 @@
 schema: 1
 port: lvgl
+version: "9.6.0"
+version_range: "9.0.0..14.99.99"
+license: "MIT"
+homepage: "https://lvgl.io"
+description: "Light and Versatile Graphics Library for embedded GUIs"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/lvgl/lvgl/tar.gz/refs/tags/v{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/lvgl/lvgl/tar.gz/refs/tags/v9.6.0"
+dependencies: ["suites/cmake"]
 
 options:
   lv_conf_skip:
-    type: bool
+    type: "bool"
     default: true
-    define: LV_CONF_SKIP
+    define: "LV_CONF_SKIP"
     description: "Use built-in LVGL default config without external lv_conf.h (-DLV_CONF_SKIP)"
   lv_conf_build_disable_examples:
-    type: bool
+    type: "bool"
     default: true
-    define: LV_CONF_BUILD_DISABLE_EXAMPLES
+    define: "LV_CONF_BUILD_DISABLE_EXAMPLES"
     description: "Disable building LVGL examples (-DLV_CONF_BUILD_DISABLE_EXAMPLES)"
   lv_conf_build_disable_demos:
-    type: bool
+    type: "bool"
     default: true
-    define: LV_CONF_BUILD_DISABLE_DEMOS
+    define: "LV_CONF_BUILD_DISABLE_DEMOS"
     description: "Disable building LVGL demos (-DLV_CONF_BUILD_DISABLE_DEMOS)"
   lv_conf_build_disable_thorvg_internal:
-    type: bool
+    type: "bool"
     default: true
-    define: LV_CONF_BUILD_DISABLE_THORVG_INTERNAL
+    define: "LV_CONF_BUILD_DISABLE_THORVG_INTERNAL"
     description: "Disable internal ThorVG library (-DLV_CONF_BUILD_DISABLE_THORVG_INTERNAL)"
   lv_use_draw_sw:
-    type: bool
+    type: "bool"
     default: true
-    define: CONFIG_LV_USE_DRAW_SW
+    define: "CONFIG_LV_USE_DRAW_SW"
     description: "Enable software renderer"
 
 features:
   no-tests:
     default: false
-    description: Skip LVGL examples and tests
+    description: "Skip LVGL examples and tests"
     args: ["-DCONFIG_LV_BUILD_EXAMPLES=OFF", "-DCONFIG_LV_BUILD_DEMOS=OFF"]
   static:
     default: true
-    description: Build static liblvgl.a
+    description: "Build static liblvgl.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared liblvgl.so
+    description: "Build shared liblvgl.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

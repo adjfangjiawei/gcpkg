@@ -1,1 +1,5 @@
-project: enet-packet
+name: enet-init-and-packet
+version: 0.1.0
+dependencies:
+  - enet--lsalzman
+project: "enet-packet"

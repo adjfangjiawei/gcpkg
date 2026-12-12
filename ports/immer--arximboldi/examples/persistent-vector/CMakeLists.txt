@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(immer_persistent_vector LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(immer CONFIG REQUIRED)
+add_executable(immer_persistent_vector src/main.cpp)
+target_link_libraries(immer_persistent_vector PRIVATE immer::immer)

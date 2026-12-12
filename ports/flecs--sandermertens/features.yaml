@@ -1,46 +1,58 @@
 schema: 1
 port: flecs--sandermertens
+version: "4.2.0"
+version_range: "4.0.0..9.99.99"
+license: "MIT"
+homepage: "https://www.flecs.dev"
+description: "Fast Entity Component System (ECS) for C and C++"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/SanderMertens/flecs/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/SanderMertens/flecs/tar.gz/refs/tags/v4.2.0"
+  strip: 1
+dependencies: ["suites/cmake"]
 
 options:
   flecs_static:
-    type: bool
+    type: "bool"
     default: true
-    define: FLECS_STATIC
+    define: "FLECS_STATIC"
     description: "Build static libflecs_static.a"
   flecs_shared:
-    type: bool
+    type: "bool"
     default: false
-    define: FLECS_SHARED
+    define: "FLECS_SHARED"
     description: "Build shared libflecs.so"
   flecs_pic:
-    type: bool
+    type: "bool"
     default: true
-    define: FLECS_PIC
+    define: "FLECS_PIC"
     description: "Compile with position-independent code"
   flecs_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: FLECS_TESTS
+    define: "FLECS_TESTS"
     description: "Build Flecs test suite"
   flecs_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: FLECS_EXAMPLES
+    define: "FLECS_EXAMPLES"
     description: "Build Flecs examples"
 
 features:
   no-tests:
     default: false
-    description: Skip tests
+    description: "Skip tests"
     args: ["-DFLECS_TESTS=OFF"]
   static:
     default: true
-    description: Build static Flecs library
+    description: "Build static Flecs library"
     args: ["-DFLECS_STATIC=ON", "-DFLECS_SHARED=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared Flecs library
+    description: "Build shared Flecs library"
     args: ["-DFLECS_SHARED=ON", "-DFLECS_STATIC=OFF"]
     conflicts: ["static"]

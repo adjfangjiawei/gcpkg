@@ -1,10 +1,15 @@
 schema: 1
 port: cann--huawei
 version: "9.0.0"
+version_range: "9.0.0..14.99.99"
 license: "Proprietary"
 homepage: "https://www.hiascend.com/cann"
 description: "Huawei CANN Ascend toolkit (AscendCL / ops)"
 abi_surface: cxx
+compat_ring: 3
+driver_binding: "hard"
+scope: "system"
+relocation_policy: "reinstall"
 dependencies: []
 
 options:

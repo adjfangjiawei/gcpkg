@@ -1,1 +1,5 @@
-project: libatomic-ops-counter
+name: libatomic-ops-atomic_counter
+version: 0.1.0
+dependencies:
+  - libatomic-ops--ivmai
+project: "libatomic-ops-counter"

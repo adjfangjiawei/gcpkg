@@ -1,57 +1,109 @@
 schema: 1
 port: libgit2
-
+version: "1.9.7"
+version_range: "1.0.0..6.99.99"
+license: "GPL-2.0-with-linking-exception"
+homepage: "https://libgit2.org"
+description: "Portable Git core library; consumes the zlib port"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/libgit2/libgit2/tar.gz/refs/tags/v{version}"
-# libgit2; real bottom-up zlib dependency, no bundled zlib.
+source:
+  url: "https://codeload.github.com/libgit2/libgit2/tar.gz/refs/tags/v1.9.7"
+  strip: 1
+dependencies: ["zlib--madler"]
+channels:
+  apt: "libgit2-dev"
+  dnf: "libgit2-devel"
+  brew: "libgit2"
+  pacman: "libgit2"
+  vcpkg: "libgit2"
+
 options:
   build_cli:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_CLI
+    define: "BUILD_CLI"
     description: "CMake define -DBUILD_CLI"
   build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTS
+    define: "BUILD_TESTS"
     description: "CMake define -DBUILD_TESTS"
   use_bundled_zlib:
-    type: bool
+    type: "bool"
     default: false
-    define: USE_BUNDLED_ZLIB
+    define: "USE_BUNDLED_ZLIB"
     description: "CMake define -DUSE_BUNDLED_ZLIB"
   use_https:
-    type: bool
+    type: "bool"
     default: false
-    define: USE_HTTPS
+    define: "USE_HTTPS"
     description: "CMake define -DUSE_HTTPS"
   use_iconv:
-    type: bool
+    type: "bool"
     default: false
-    define: USE_ICONV
+    define: "USE_ICONV"
     description: "CMake define -DUSE_ICONV"
   use_ntlmclient:
-    type: bool
+    type: "bool"
     default: false
-    define: USE_NTLMCLIENT
+    define: "USE_NTLMCLIENT"
     description: "CMake define -DUSE_NTLMCLIENT"
   use_ssh:
-    type: bool
+    type: "bool"
     default: false
-    define: USE_SSH
+    define: "USE_SSH"
     description: "CMake define -DUSE_SSH"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libgit2-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (libgit2-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (libgit2) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (libgit2) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (libgit2) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]

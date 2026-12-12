@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(stb_image_write_png_to_memory LANGUAGES C)
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+find_package(stb-image-write CONFIG REQUIRED)
+add_executable(stb_image_write_png_to_memory main.c)
+target_link_libraries(stb_image_write_png_to_memory PRIVATE stb-image-write::stb-image-write)

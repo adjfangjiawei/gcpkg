@@ -2,17 +2,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
-    name = "libphonenumber--google",
-    version = "9.0.45",
-    license = "Apache-2.0",
-    homepage = "https://github.com/google/libphonenumber",
-    description = "Google international phone number parsing, formatting, and validation C++ library",
-
-    source = {
-        url = "https://codeload.github.com/google/libphonenumber/tar.gz/refs/tags/v9.0.45",
-        strip = 1,
-    },
-    dependencies = { "protobuf--protocolbuffers", "icu4c--unicode-org", "abseil", "boost--boostorg" },
     cmake = {
         source = "cpp",
         defines = {

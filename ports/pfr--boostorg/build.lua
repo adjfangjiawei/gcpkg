@@ -37,10 +37,9 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
-local cmake = require("gcpkg.build_rules").load("cmake")
 local helpers = require("gcpkg.port_helpers")
 
-local VERSION = "1.92.0"
+local VERSION = (GCPKG_PORT_META and tostring(GCPKG_PORT_META.version)) or "1.92.0"
 local CACHE_NAME = "pfr-1.92.0-boost-1.92.0"
 local SOURCE_SHA = "8209971b8a799dfb367ddb16f32343715c11579859dbc635c249aa8aeab7b66a"
 
@@ -229,7 +228,7 @@ local function run_upstream_tests(ctx, incdir, dep_includes)
     -- Configured through gcpkg's cmake adapter: the no-probe result table, the
     -- forced compiler checks, the policy argument and the compiler are the
     -- framework's business, and the configure step is timed against its budget.
-    cmake.driver {
+    ctx.build_rule("cmake").driver {
         src = driver, build_dir = dbuild,
         exec = ctx.exec, log = ctx.log, env = ctx.env, jobs = ctx.jobs,
     }

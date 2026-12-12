@@ -1,1 +1,5 @@
-project: libaio-probe
+name: libaio-io_context_probe
+version: 0.1.0
+dependencies:
+  - libaio--pagure
+project: "libaio-probe"

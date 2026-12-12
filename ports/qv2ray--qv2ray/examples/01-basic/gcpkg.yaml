@@ -1,0 +1,4 @@
+name: qv2ray-01-basic
+version: 0.1.0
+dependencies:
+  - qv2ray--qv2ray

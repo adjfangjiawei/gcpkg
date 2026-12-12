@@ -1,15 +1,26 @@
 schema: 1
 port: zlmediakit--zlmediakit
+version: "0.0.2026-51d62c1"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://github.com/ZLMediaKit/ZLMediaKit"
+description: "High-performance C++11 RTSP/RTMP/HLS/HTTP-FLV/WebRTC media streaming framework"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+source:
+  url: "https://codeload.github.com/ZLMediaKit/ZLMediaKit/tar.gz/51d62c1a34fa"
+  strip: 1
+dependencies: ["openssl", "zlib--madler", "suites/cmake"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

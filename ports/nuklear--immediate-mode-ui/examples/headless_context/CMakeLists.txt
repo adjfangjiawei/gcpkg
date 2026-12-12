@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(nuklear_headless_context LANGUAGES C)
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+find_package(nuklear CONFIG REQUIRED)
+add_executable(nuklear_headless_context main.c)
+target_link_libraries(nuklear_headless_context PRIVATE nuklear::nuklear)

@@ -1,5 +1,5 @@
-schema: 1
 name: systemd-sd_id128_demo
 version: 0.1.0
 dependencies:
-  systemd: {}
+  - systemd
+schema: 1

@@ -25,9 +25,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
-local cmake = require("gcpkg.build_rules").load("cmake")
-
-local VERSION = "1.7.0"
+local VERSION = (GCPKG_PORT_META and tostring(GCPKG_PORT_META.version)) or "1.7.0"
 
 -- Read one whitespace-free item per line from a file produced by `ls`.
 local function read_list(path)
@@ -112,7 +110,7 @@ local function run_upstream_tests(ctx)
     local dbuild = util.join(driver, "build")
     -- Through the adapter: no hand-written cmake line, no -DCMAKE_CXX_COMPILER,
     -- and the configure step is timed against the framework's budget.
-    cmake.driver {
+    ctx.build_rule("cmake").driver {
         src = driver, build_dir = dbuild,
         exec = ctx.exec, log = ctx.log, env = ctx.env, jobs = ctx.jobs,
     }
@@ -143,7 +141,7 @@ local function run_lib_use_test(ctx)
     -- pointed at the installed tree (CMAKE_PREFIX_PATH); the policy argument for
     -- upstream's cmake_minimum_required(3.0), the forced compiler check and the
     -- compiler itself are supplied by gcpkg.
-    cmake.driver {
+    ctx.build_rule("cmake").driver {
         src = src, build_dir = build,
         defines = { CMAKE_PREFIX_PATH = tostring(ctx.prefix) },
         prefix = ctx.prefix,
@@ -160,17 +158,6 @@ local function run_lib_use_test(ctx)
 end
 
 return recipe.cmake {
-    name = "lyra--bfgroup",
-    version = VERSION,
-    license = "BSL-1.0",
-    homepage = "https://github.com/bfgroup/Lyra",
-    description = "A simple to use, composing, header-only command line argument parser for C++11 and later",
-    source = {
-        url = "https://codeload.github.com/bfgroup/Lyra/tar.gz/refs/tags/1.7.0",
-        sha256 = "d26b9e9dc1e08f88feaebc68965a6e5b25c7cd88617ce910d47cc83efb1e07d9",
-        strip = 1,
-    },
-    dependencies = {},
     cmake = {
         defines = { CMAKE_INSTALL_INCLUDEDIR = "include", CMAKE_INSTALL_LIBDIR = "lib" },
     },

@@ -19,8 +19,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
-local cmake = require("gcpkg.build_rules").load("cmake")
-
 local function copy(ctx, src, dst)
     fs.mkdirs(util.dirname(dst))
     if fs.isfile(src) then
@@ -99,7 +97,7 @@ return recipe.define {
             -- CMAKE_PROJECT_INCLUDE itself, i.e. it restated framework policy.
             local bdir = util.join(ctx.build_dir, "tests")
             local env = ctx.env or {}
-            cmake.driver {
+            ctx.build_rule("cmake").driver {
                 src = util.join(ctx.src, "tests"), build_dir = bdir,
                 exec = ctx.exec, log = ctx.log, env = env,
                 jobs = ctx.jobs or 8,

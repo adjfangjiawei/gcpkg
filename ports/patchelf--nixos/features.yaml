@@ -1,16 +1,28 @@
 schema: 1
 port: patchelf--nixos
-
+version: "0.18.0"
+version_range: "0.0.0..5.99.99"
+license: "GPL-3.0-or-later"
+homepage: "https://github.com/NixOS/patchelf"
+description: "Utility to modify dynamic linker and RPATH of ELF executables and libraries"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://github.com/NixOS/patchelf/releases/download/{version}/patchelf-{version}.tar.gz"
+source:
+  url: "https://github.com/NixOS/patchelf/releases/download/0.18.0/patchelf-0.18.0.tar.gz"
+  strip: 1
+dependencies: ["suites/autotools"]
+
 options:
   asan:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "--with-asan"
     flag_off: "--without-asan"
     description: "Build with AddressSanitizer"
+
 features:
   default:
     default: true
-    description: Build patchelf binary
+    description: "Build patchelf binary"
     args: []

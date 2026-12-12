@@ -1,0 +1,4 @@
+name: drbox-01-basic
+version: 0.1.0
+dependencies:
+  - drbox--liulei01

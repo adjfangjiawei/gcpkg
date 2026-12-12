@@ -1,1 +1,5 @@
-project: openblas-dgemm
+name: openblas-cblas_dgemm
+version: 0.1.0
+dependencies:
+  - openblas--openmathlib
+project: "openblas-dgemm"

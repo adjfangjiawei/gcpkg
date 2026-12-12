@@ -1,30 +1,43 @@
 schema: 1
 port: nanobind--wjakob
-
+version: "3.1.0"
+version_range: "3.0.0..8.99.99"
+license: "BSD-3-Clause"
+homepage: "https://nanobind.readthedocs.io"
+description: "Tiny and efficient C++/Python binding library (successor to pybind11)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/wjakob/nanobind/tar.gz/refs/tags/v{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/wjakob/nanobind/tar.gz/refs/tags/v3.1.0"
+dependencies: ["robin-map--tessil", "suites/cmake"]
+
 options:
   nb_use_submodule_deps:
-    type: bool
+    type: "bool"
     default: false
-    define: NB_USE_SUBMODULE_DEPS
+    define: "NB_USE_SUBMODULE_DEPS"
     description: "Use bundled git submodule robin-map instead of gcpkg robin-map port"
   nb_test:
-    type: bool
+    type: "bool"
     default: false
-    define: NB_TEST
+    define: "NB_TEST"
     description: "Build nanobind unit tests"
+
 features:
   no-tests:
     default: false
-    description: Disable upstream test suite
+    description: "Disable upstream test suite"
     args: ["-DNB_TEST=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

@@ -1,3 +1,6 @@
-project: dr-wav-cmake
+name: dr-libs-wav-cmake-consumer
+version: 0.1.0
 dependencies:
+  - dr-libs--mackron/wav
   - dr-wav
+project: "dr-wav-cmake"

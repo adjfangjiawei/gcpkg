@@ -1,1 +1,5 @@
-project: hnswlib-knn
+name: hnswlib-knn-l2-search
+version: 0.1.0
+dependencies:
+  - hnswlib--nmslib
+project: "hnswlib-knn"

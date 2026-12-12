@@ -1,17 +1,28 @@
 schema: 1
 port: libev--schmorp
-
+version: "4.33"
+version_range: "4.0.0..9.99.99"
+license: "BSD-2-Clause"
+homepage: "http://software.schmorp.de/pkg/libev.html"
+description: "High-performance event loop"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://dist.schmorp.de/libev/Attic/libev-{version}.tar.gz"
-# libev event loop; ships a generated configure.
-# Feature switches for this port.
+source:
+  url: "https://dist.schmorp.de/libev/Attic/libev-4.33.tar.gz"
+  strip: 1
+  sha256: "507eb7b8d1015fbec5b935f34ebed15bf346bed04a11ab82b8eee848c4205aea"
+dependencies: ["suites/autotools"]
+
 options:
   nls:
-    type: bool
+    type: "bool"
     default: false
     enable: "nls"
     description: "Enable Native Language Support (--enable-nls)"
   silent_rules:
-    type: bool
+    type: "bool"
     default: true
     enable: "silent-rules"
     description: "Use less verbose build output"
@@ -19,14 +30,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

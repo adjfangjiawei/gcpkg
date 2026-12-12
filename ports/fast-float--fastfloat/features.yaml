@@ -1,30 +1,78 @@
 schema: 1
 port: fast-float--fastfloat
-
+version: "9.0.0"
+version_range: "9.0.0..14.99.99"
+license: "Apache-2.0 OR MIT"
+homepage: "https://github.com/fastfloat/fast_float"
+description: "Fast and exact implementation of C++ from_chars for float/double"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/fastfloat/fast_float/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/fastfloat/fast_float/tar.gz/refs/tags/v9.0.0"
+  strip: 1
+dependencies: []
+channels:
+  apt: "libfast-float-dev"
+  dnf: "fast_float-devel"
+  pacman: "fast_float"
+  vcpkg: "fast-float"
+
 options:
   fastfloat_test:
-    type: bool
+    type: "bool"
     default: false
-    define: FASTFLOAT_TEST
+    define: "FASTFLOAT_TEST"
     description: "Build fast_float unit tests"
   fastfloat_install:
-    type: bool
+    type: "bool"
     default: true
-    define: FASTFLOAT_INSTALL
+    define: "FASTFLOAT_INSTALL"
     description: "Install fast_float headers and CMake config"
+
 features:
   no-tests:
     default: false
-    description: Disable upstream test suite
+    description: "Disable upstream test suite"
     args: ["-DFASTFLOAT_TEST=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libfast-float-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (fast_float-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (fast_float) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (fast-float) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman"]

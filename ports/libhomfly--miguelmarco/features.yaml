@@ -1,15 +1,25 @@
 schema: 1
 port: libhomfly--miguelmarco
+version: "1.05"
+version_range: "1.0.0..6.99.99"
+license: "Unlicense"
+homepage: "https://github.com/miguelmarco/libhomfly"
+description: "C library to compute the HOMFLY knot polynomial of a link"
+abi_surface: c
+compat_ring: 0
+source:
+  url: "https://codeload.github.com/miguelmarco/libhomfly/tar.gz/refs/tags/1.05"
+  strip: 1
+dependencies: ["bdwgc--ivmai/gc", "suites/autotools"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

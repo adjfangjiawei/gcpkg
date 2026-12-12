@@ -1,32 +1,42 @@
 schema: 1
 port: libaudit--linux-audit
-
+version: "4.2.2"
+version_range: "4.0.0..9.99.99"
+license: "LGPL-2.1/GPL-2.0"
+homepage: "https://github.com/linux-audit/audit-userspace"
+description: "Linux audit userspace library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/linux-audit/audit-userspace/tar.gz/refs/tags/v{version}"
-# Linux audit userspace; tag archive needs autoreconf.
-# Feature switches for this port.
+source:
+  strip: 1
+  url: "https://codeload.github.com/linux-audit/audit-userspace/tar.gz/refs/tags/v4.2.2"
+dependencies: ["suites/autotools"]
+
 options:
   nls:
-    type: bool
+    type: "bool"
     default: false
     enable: "nls"
     description: "Enable Native Language Support (--enable-nls)"
   silent_rules:
-    type: bool
+    type: "bool"
     default: true
     enable: "silent-rules"
     description: "Use less verbose build output"
   zos_remote:
-    type: bool
+    type: "bool"
     default: false
     enable: "zos-remote"
     description: "Enable z/OS remote plugin (requires OpenLDAP)"
   python3:
-    type: bool
+    type: "bool"
     default: false
     with: "python3"
     description: "Build Python 3 bindings (--with-python3)"
   golang:
-    type: bool
+    type: "bool"
     default: false
     with: "golang"
     description: "Build Go language bindings (--with-golang)"
@@ -34,14 +44,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

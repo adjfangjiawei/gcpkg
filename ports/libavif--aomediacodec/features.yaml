@@ -1,53 +1,65 @@
 schema: 1
 port: libavif--aomediacodec
+version: "1.4.2"
+version_range: "1.0.0..6.99.99"
+license: "BSD-2-Clause"
+homepage: "https://github.com/AOMediaCodec/libavif"
+description: "Friendly, portable C implementation of the AV1 Image File Format (AVIF)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/AOMediaCodec/libavif/tar.gz/refs/tags/v{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/AOMediaCodec/libavif/tar.gz/refs/tags/v1.4.2"
+dependencies: ["dav1d--videolan", "suites/cmake"]
 
 options:
   avif_codec_dav1d:
-    type: enum
+    type: "enum"
     default: "SYSTEM"
     values: ["OFF", "LOCAL", "SYSTEM"]
-    define: AVIF_CODEC_DAV1D
+    define: "AVIF_CODEC_DAV1D"
     description: "Use dav1d AV1 decoder"
   avif_codec_aom:
-    type: enum
+    type: "enum"
     default: "OFF"
     values: ["OFF", "LOCAL", "SYSTEM"]
-    define: AVIF_CODEC_AOM
+    define: "AVIF_CODEC_AOM"
     description: "Use libaom AV1 encoder/decoder"
   avif_build_apps:
-    type: bool
+    type: "bool"
     default: false
-    define: AVIF_BUILD_APPS
+    define: "AVIF_BUILD_APPS"
     description: "Build avifenc and avifdec CLI applications"
   avif_build_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: AVIF_BUILD_EXAMPLES
+    define: "AVIF_BUILD_EXAMPLES"
     description: "Build example programs"
   avif_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: AVIF_BUILD_TESTS
+    define: "AVIF_BUILD_TESTS"
     description: "Build unit test suite"
   avif_enable_werror:
-    type: bool
+    type: "bool"
     default: false
-    define: AVIF_ENABLE_WERROR
+    define: "AVIF_ENABLE_WERROR"
     description: "Treat warnings as errors"
 
 features:
   no-tests:
     default: false
-    description: Skip tests
+    description: "Skip tests"
     args: ["-DAVIF_BUILD_TESTS=OFF"]
   static:
     default: true
-    description: Build static libavif.a
+    description: "Build static libavif.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libavif.so
+    description: "Build shared libavif.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

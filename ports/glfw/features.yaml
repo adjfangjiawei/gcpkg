@@ -1,51 +1,104 @@
 schema: 1
 port: glfw
+version: "3.5.1"
+version_range: "3.0.0..8.99.99"
+license: "Zlib"
+homepage: "https://www.glfw.org"
+description: "Multi-platform library for OpenGL, OpenGL ES, Vulkan, window and input"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/glfw/glfw/tar.gz/refs/tags/{version}"
+source:
+  url: "https://codeload.github.com/glfw/glfw/tar.gz/refs/tags/3.5.1"
+  strip: 1
+dependencies: []
+channels:
+  apt: "libglfw3-dev"
+  dnf: "glfw-devel"
+  brew: "glfw"
+  pacman: "glfw"
+  vcpkg: "glfw3"
 
 options:
   glfw_build_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: GLFW_BUILD_EXAMPLES
+    define: "GLFW_BUILD_EXAMPLES"
     description: "Build the GLFW example programs"
   glfw_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: GLFW_BUILD_TESTS
+    define: "GLFW_BUILD_TESTS"
     description: "Build the GLFW test programs"
   glfw_build_docs:
-    type: bool
+    type: "bool"
     default: false
-    define: GLFW_BUILD_DOCS
+    define: "GLFW_BUILD_DOCS"
     description: "Build the GLFW documentation"
   glfw_build_x11:
-    type: bool
+    type: "bool"
     default: true
-    define: GLFW_BUILD_X11
+    define: "GLFW_BUILD_X11"
     description: "Build support for X11"
   glfw_build_wayland:
-    type: bool
+    type: "bool"
     default: true
-    define: GLFW_BUILD_WAYLAND
+    define: "GLFW_BUILD_WAYLAND"
     description: "Build support for Wayland"
   glfw_install:
-    type: bool
+    type: "bool"
     default: true
-    define: GLFW_INSTALL
+    define: "GLFW_INSTALL"
     description: "Generate installation target"
 
 features:
   no-tests:
     default: false
-    description: Skip GLFW test programs
+    description: "Skip GLFW test programs"
     args: ["-DGLFW_BUILD_TESTS=OFF"]
   static:
     default: true
-    description: Build static libglfw3.a
+    description: "Build static libglfw3.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libglfw.so
+    description: "Build shared libglfw.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libglfw3-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (glfw-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (glfw) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (glfw) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (glfw3) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]

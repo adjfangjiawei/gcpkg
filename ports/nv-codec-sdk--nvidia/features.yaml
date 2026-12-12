@@ -1,10 +1,15 @@
 schema: 1
 port: nv-codec-sdk--nvidia
 version: "12.2"
+version_range: "12.0.0..17.99.99"
 license: "Proprietary"
 homepage: "https://developer.nvidia.com/video-codec-sdk"
 description: "NVIDIA Video Codec SDK (NVENC/NVDEC headers + driver stubs)"
 abi_surface: cxx
+compat_ring: 3
+driver_binding: "hard"
+scope: "system"
+relocation_policy: "reinstall"
 dependencies: ["nvidia"]
 
 options:

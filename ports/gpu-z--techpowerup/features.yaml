@@ -1,10 +1,14 @@
 schema: 1
 port: gpu-z--techpowerup
 version: "2.64"
+version_range: "2.0.0..7.99.99"
 license: "Proprietary"
 homepage: "https://www.techpowerup.com/gpuz/"
 description: "TechPowerUp GPU-Z graphics card & GPU telemetry utility"
 abi_surface: tool
+compat_ring: 0
+scope: "system"
+relocation_policy: "reinstall"
 dependencies: []
 
 options:

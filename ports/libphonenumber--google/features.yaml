@@ -1,15 +1,26 @@
 schema: 1
 port: libphonenumber--google
+version: "9.0.45"
+version_range: "9.0.0..14.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/google/libphonenumber"
+description: "Google international phone number parsing, formatting, and validation C++ library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+source:
+  strip: 1
+  url: "https://codeload.github.com/google/libphonenumber/tar.gz/refs/tags/v9.0.45"
+dependencies: ["protobuf--protocolbuffers", "icu4c--unicode-org", "abseil", "boost--boostorg", "suites/cmake"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

@@ -1,3 +1,5 @@
-project: ctre-cmake
+name: ctre-02-cmake-consumer
+version: 0.1.0
 dependencies:
-  - ctre
+  - ctre--hanickadot
+project: "ctre-cmake"

@@ -1,1 +1,5 @@
-project: bzip3-block
+name: bzip3-01-block-compress-decompress
+version: 0.1.0
+dependencies:
+  - bzip3--kspalaiologos
+project: "bzip3-block"

@@ -1,259 +1,302 @@
 schema: 1
 port: spdlog--gabime
-
+version: "1.17.0"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://github.com/gabime/spdlog"
+description: "Fast C++ logging library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/gabime/spdlog/tar.gz/refs/tags/v{version}"
-# spdlog 1.15.3: a compiled C++ logging library.  Upstream's CMake install rules
-# (headers, library, spdlogConfig.cmake, spdlog.pc) are the package; upstream's
-# Catch2 v3 suite is the verification, run through catch_discover_tests.
+source:
+  strip: 1
+  url: "https://codeload.github.com/gabime/spdlog/tar.gz/refs/tags/v1.17.0"
+dependencies: []
+channels:
+  apt: "libspdlog-dev"
+  dnf: "spdlog-devel"
+  brew: "spdlog"
+  pacman: "spdlog"
+  vcpkg: "spdlog"
+
 options:
   spdlog_build_all:
-    type: bool
+    type: "bool"
     default: false
-    define: SPDLOG_BUILD_ALL
+    define: "SPDLOG_BUILD_ALL"
     description: "Build all artifacts"
   spdlog_build_bench:
-    type: bool
+    type: "bool"
     default: false
-    define: SPDLOG_BUILD_BENCH
+    define: "SPDLOG_BUILD_BENCH"
     description: "Build benchmarks (Requires https://github.com/google/benchmark.git to be installed)"
   spdlog_build_example:
-    type: bool
+    type: "bool"
     default: false
-    define: SPDLOG_BUILD_EXAMPLE
+    define: "SPDLOG_BUILD_EXAMPLE"
     description: "Build example"
   spdlog_build_example_ho:
-    type: bool
+    type: "bool"
     default: false
-    define: SPDLOG_BUILD_EXAMPLE_HO
+    define: "SPDLOG_BUILD_EXAMPLE_HO"
     description: "Build header only example"
   spdlog_build_pic:
-    type: bool
+    type: "bool"
     default: true
-    define: SPDLOG_BUILD_PIC
+    define: "SPDLOG_BUILD_PIC"
     description: "Build position independent code (-fPIC)"
   spdlog_build_shared:
-    type: bool
+    type: "bool"
     default: false
-    define: SPDLOG_BUILD_SHARED
+    define: "SPDLOG_BUILD_SHARED"
     description: "Build shared library"
   spdlog_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: SPDLOG_BUILD_TESTS
+    define: "SPDLOG_BUILD_TESTS"
     description: "Build tests"
   spdlog_build_tests_ho:
-    type: bool
+    type: "bool"
     default: false
-    define: SPDLOG_BUILD_TESTS_HO
+    define: "SPDLOG_BUILD_TESTS_HO"
     description: "Build tests using the header only version"
   spdlog_build_warnings:
-    type: bool
+    type: "bool"
     default: false
-    define: SPDLOG_BUILD_WARNINGS
+    define: "SPDLOG_BUILD_WARNINGS"
     description: "Enable compiler warnings"
   spdlog_clock_coarse:
-    type: bool
+    type: "bool"
     default: false
-    define: SPDLOG_CLOCK_COARSE
+    define: "SPDLOG_CLOCK_COARSE"
     description: "Use CLOCK_REALTIME_COARSE instead of the regular clock,"
   spdlog_disable_default_logger:
-    type: bool
+    type: "bool"
     default: false
-    define: SPDLOG_DISABLE_DEFAULT_LOGGER
+    define: "SPDLOG_DISABLE_DEFAULT_LOGGER"
     description: "Disable default logger creation"
   spdlog_enable_pch:
-    type: bool
+    type: "bool"
     default: false
-    define: SPDLOG_ENABLE_PCH
+    define: "SPDLOG_ENABLE_PCH"
     description: "Build static or shared library using precompiled header to speed up compilation time"
   spdlog_fmt_external:
-    type: bool
+    type: "bool"
     default: false
-    define: SPDLOG_FMT_EXTERNAL
+    define: "SPDLOG_FMT_EXTERNAL"
     description: "Use external fmt library instead of bundled"
   spdlog_fmt_external_ho:
-    type: bool
+    type: "bool"
     default: false
-    define: SPDLOG_FMT_EXTERNAL_HO
+    define: "SPDLOG_FMT_EXTERNAL_HO"
     description: "Use external fmt header-only library instead of bundled"
   spdlog_fwrite_unlocked:
-    type: bool
+    type: "bool"
     default: true
-    define: SPDLOG_FWRITE_UNLOCKED
+    define: "SPDLOG_FWRITE_UNLOCKED"
     description: "Use the unlocked variant of fwrite. Leave this on unless your libc doesn't have it"
   spdlog_install:
-    type: bool
+    type: "bool"
     default: false
-    define: SPDLOG_INSTALL
+    define: "SPDLOG_INSTALL"
     description: "Generate the install target"
   spdlog_msvc_utf8:
-    type: bool
+    type: "bool"
     default: true
-    define: SPDLOG_MSVC_UTF8
+    define: "SPDLOG_MSVC_UTF8"
     description: "Enable/disable msvc /utf-8 flag required by fmt lib"
   spdlog_no_atomic_levels:
-    type: bool
+    type: "bool"
     default: false
-    define: SPDLOG_NO_ATOMIC_LEVELS
+    define: "SPDLOG_NO_ATOMIC_LEVELS"
     description: "prevent spdlog from using of std::atomic log levels (use only if your code never modifies log levels concurrently"
   spdlog_no_exceptions:
-    type: bool
+    type: "bool"
     default: false
-    define: SPDLOG_NO_EXCEPTIONS
+    define: "SPDLOG_NO_EXCEPTIONS"
     description: "Compile with -fno-exceptions. Call abort() on any spdlog exceptions"
   spdlog_no_thread_id:
-    type: bool
+    type: "bool"
     default: false
-    define: SPDLOG_NO_THREAD_ID
+    define: "SPDLOG_NO_THREAD_ID"
     description: "prevent spdlog from querying the thread id on each log call if thread id is not needed"
   spdlog_no_tls:
-    type: bool
+    type: "bool"
     default: false
-    define: SPDLOG_NO_TLS
+    define: "SPDLOG_NO_TLS"
     description: "prevent spdlog from using thread local storage"
   spdlog_prevent_child_fd:
-    type: bool
+    type: "bool"
     default: false
-    define: SPDLOG_PREVENT_CHILD_FD
+    define: "SPDLOG_PREVENT_CHILD_FD"
     description: "Prevent from child processes to inherit log file descriptors"
   spdlog_sanitize_address:
-    type: bool
+    type: "bool"
     default: false
-    define: SPDLOG_SANITIZE_ADDRESS
+    define: "SPDLOG_SANITIZE_ADDRESS"
     description: "Enable address sanitizer in tests"
   spdlog_sanitize_thread:
-    type: bool
+    type: "bool"
     default: false
-    define: SPDLOG_SANITIZE_THREAD
+    define: "SPDLOG_SANITIZE_THREAD"
     description: "Enable thread sanitizer in tests"
   spdlog_system_includes:
-    type: bool
+    type: "bool"
     default: false
-    define: SPDLOG_SYSTEM_INCLUDES
+    define: "SPDLOG_SYSTEM_INCLUDES"
     description: "Include as system headers (skip for clang-tidy)."
   spdlog_tidy:
-    type: bool
+    type: "bool"
     default: false
-    define: SPDLOG_TIDY
+    define: "SPDLOG_TIDY"
     description: "run clang-tidy"
   spdlog_use_std_format:
-    type: bool
+    type: "bool"
     default: false
-    define: SPDLOG_USE_STD_FORMAT
+    define: "SPDLOG_USE_STD_FORMAT"
     description: "Use std::format instead of fmt library."
   spdlog_wchar_console:
-    type: bool
+    type: "bool"
     default: false
-    define: SPDLOG_WCHAR_CONSOLE
+    define: "SPDLOG_WCHAR_CONSOLE"
     description: "Support wchar output to console"
   spdlog_wchar_filenames:
-    type: bool
+    type: "bool"
     default: false
-    define: SPDLOG_WCHAR_FILENAMES
+    define: "SPDLOG_WCHAR_FILENAMES"
     description: "Support wchar filenames"
   spdlog_wchar_support:
-    type: bool
+    type: "bool"
     default: false
-    define: SPDLOG_WCHAR_SUPPORT
+    define: "SPDLOG_WCHAR_SUPPORT"
     description: "Support wchar api"
 
 features:
   install:
     default: true
-    description: Install include/spdlog, the library and the CMake/pkg-config metadata
+    description: "Install include/spdlog, the library and the CMake/pkg-config metadata"
     requires: []
     args: []
   no-install:
     default: false
-    description: Opt out of installing anything
+    description: "Opt out of installing anything"
     args: []
     conflicts: ["install"]
   static:
     default: true
-    description: Build libspdlog.a (upstream default)
+    description: "Build libspdlog.a (upstream default)"
     requires: []
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build libspdlog.so instead of the static archive
+    description: "Build libspdlog.so instead of the static archive"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
   fmt-external:
     default: true
-    description: >-
-      Use the gcpkg fmt port (SPDLOG_FMT_EXTERNAL=ON) instead of the fmt copy
-      bundled in the spdlog tarball
+    description: "Use the gcpkg fmt port (SPDLOG_FMT_EXTERNAL=ON) instead of the fmt copy bundled in the spdlog tarball"
     requires: ["fmt--fmtlib"]
     args: []
     conflicts: ["bundled-fmt"]
   bundled-fmt:
     default: false
-    description: Use spdlog's bundled fmt (upstream default) and install it under include/spdlog/fmt
+    description: "Use spdlog's bundled fmt (upstream default) and install it under include/spdlog/fmt"
     args: []
     conflicts: ["fmt-external"]
   tests:
     default: true
-    description: >-
-      Build and run upstream's Catch2 suite (tests/*.cpp -> spdlog-utests) in a
-      second build directory, with Catch2 3.7.1 from the gcpkg catch2 port
+    description: "Build and run upstream's Catch2 suite (tests/*.cpp -> spdlog-utests) in a second build directory, with Catch2 3.7.1 from the gcpkg catch2 port"
     requires: ["catch2--catchorg"]
     args: []
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
     conflicts: ["tests"]
   cmake-package:
     default: true
-    description: Assert upstream's lib/cmake/spdlog/spdlogConfig.cmake export
+    description: "Assert upstream's lib/cmake/spdlog/spdlogConfig.cmake export"
     requires: []
     args: []
   no-cmake-package:
     default: false
-    description: Skip the CMake package assertions
+    description: "Skip the CMake package assertions"
     args: []
     conflicts: ["cmake-package"]
   pkgconfig:
     default: true
-    description: Assert upstream's generated lib/pkgconfig/spdlog.pc
+    description: "Assert upstream's generated lib/pkgconfig/spdlog.pc"
     requires: []
     args: []
   no-pkgconfig:
     default: false
-    description: Skip the .pc assertion
+    description: "Skip the .pc assertion"
     args: []
     conflicts: ["pkgconfig"]
   sanity:
     default: true
-    description: >-
-      Compile and run a consumer TU against the installed library: ostream sink
-      with fmt-style formatting, level filtering, registry lookup and a file
-      sink round trip
+    description: "Compile and run a consumer TU against the installed library: ostream sink with fmt-style formatting, level filtering, registry lookup and a file sink round trip"
     requires: []
     args: []
   no-sanity:
     default: false
-    description: Opt out of the consumer TU
+    description: "Opt out of the consumer TU"
     args: []
     conflicts: ["sanity"]
   docs:
     default: true
-    description: Install README.md under share/doc/spdlog
+    description: "Install README.md under share/doc/spdlog"
     requires: []
     args: []
   no-docs:
     default: false
-    description: Opt out of the documentation
+    description: "Opt out of the documentation"
     args: []
     conflicts: ["docs"]
   license:
     default: true
-    description: Install LICENSE (MIT)
+    description: "Install LICENSE (MIT)"
     requires: []
     args: []
   no-license:
     default: false
-    description: Opt out of the license file
+    description: "Opt out of the license file"
     args: []
     conflicts: ["license"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libspdlog-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (spdlog-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (spdlog) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (spdlog) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (spdlog) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]

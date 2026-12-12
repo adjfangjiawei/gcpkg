@@ -1,1 +1,5 @@
-project: check-suite
+name: check-01-unit-suite-runner
+version: 0.1.0
+dependencies:
+  - check--libcheck
+project: "check-suite"

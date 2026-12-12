@@ -1,15 +1,26 @@
 schema: 1
 port: i18n-cpp--zauguin
+version: "0.0.2024-1d8dd3e"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://github.com/zauguin/i18n-cpp"
+description: "Lightweight C++ internationalization (i18n) library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+source:
+  strip: 1
+  url: "https://codeload.github.com/zauguin/i18n-cpp/tar.gz/1d8dd3e53bc0"
+dependencies: ["suites/cmake"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

@@ -5,17 +5,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 
 return recipe.autotools {
-    name = "wolfssl",
-    version = "5.7.6",
-    license = "GPL-2.0",
-    homepage = "https://www.wolfssl.com",
-    description = "Embedded TLS/SSL library",
-    source = {
-        url = "https://codeload.github.com/wolfSSL/wolfssl/tar.gz/refs/tags/v5.7.6-stable",
-        sha256 = "52b1e439e30d1ed8162a16308a8525a862183b67aa30373b11166ecbab000d63",
-        strip = 1,
-    },
-    dependencies = {},
     autotools = {
         args = {},
     },

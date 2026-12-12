@@ -7,13 +7,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.cmake {
-    name = "x265--videolan",
-    version = "3.4",
-    license = "GPL-2.0-or-later",
-    homepage = "https://www.videolan.org/developers/x265.html",
-    description = "x265 3.4 static HEVC encoder source port for FFmpeg",
-    source = { url = "https://codeload.github.com/videolan/x265/tar.gz/refs/tags/3.4", sha256 = "544d147bf146f8994a7bf8521ed878c93067ea1c7c6e93ab602389be3117eaaf", strip = 1 },
-    dependencies = {},
     pre_build = function(ctx)
         local cmake_lists = util.join(ctx.src, "source", "CMakeLists.txt")
         assert(fs.isfile(cmake_lists), "x265 source/CMakeLists.txt is missing")

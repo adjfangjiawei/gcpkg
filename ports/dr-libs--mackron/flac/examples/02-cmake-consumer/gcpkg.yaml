@@ -1,3 +1,6 @@
-project: dr-flac-cmake
+name: dr-libs-flac-02-cmake-consumer
+version: 0.1.0
 dependencies:
+  - dr-libs--mackron/flac
   - dr-flac
+project: "dr-flac-cmake"

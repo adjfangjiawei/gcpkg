@@ -1,12 +1,23 @@
 schema: 1
 port: libX11--xorg
-
+version: "1.8.12"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://gitlab.freedesktop.org/xorg/lib/libX11"
+description: "Xlib: core X11 client library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://www.x.org/archive/individual/lib/libX11-{version}.tar.xz"
-# ONE feature description per library. Enabled features inject
-# build arguments without editing build.lua.
+source:
+  url: "https://www.x.org/archive/individual/lib/libX11-1.8.12.tar.xz"
+  strip: 1
+  sha256: "fa026f9bb0124f4d6c808f9aef4057aad65e7b35d8ff43951cef0abe06bb9a9a"
+dependencies: ["xorgproto--xorg", "libxcb--xorg", "suites/autotools"]
+
 options:
   specs:
-    type: bool
+    type: "bool"
     default: false
     enable: "specs"
     description: "Configure switch --enable-specs / --disable-specs"
@@ -14,14 +25,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared"]
     conflicts: ["static"]

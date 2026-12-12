@@ -1,27 +1,61 @@
 schema: 1
 port: concurrentqueue--cameron314
-
+version: "1.0.5"
+version_range: "1.0.0..6.99.99"
+license: "BSD-2-Clause"
+homepage: "https://github.com/cameron314/concurrentqueue"
+description: "Header-only lock-free concurrent queue"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/cameron314/concurrentqueue/tar.gz/refs/tags/v{version}"
-# Header-only lock-free queue; installs under include/concurrentqueue.
+source:
+  strip: 1
+  url: "https://codeload.github.com/cameron314/concurrentqueue/tar.gz/refs/tags/v1.0.5"
+dependencies: []
+channels:
+  apt: "libconcurrentqueue-dev"
+  vcpkg: "concurrentqueue"
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libconcurrentqueue-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (concurrentqueue) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt"]

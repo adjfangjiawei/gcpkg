@@ -9,21 +9,8 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
-local cmake = require("gcpkg.build_rules").load("cmake")
-
 return recipe.cmake {
-    name = "nghttp2",
-    version = "1.65.0",
-    description = "HTTP/2 C library (static + shared + upstream unit tests)",
-    license = "MIT",
-    homepage = "https://nghttp2.org",
-    source = {
-        url = "https://github.com/nghttp2/nghttp2/releases/download/v1.65.0/nghttp2-1.65.0.tar.gz",
-        sha256 = "8ca4f2a77ba7aac20aca3e3517a2c96cfcf7c6b064ab7d4a0809e7e4e9eb9914",
-        strip = 1,
-    },
     -- Static deps: none. `zlib` gets its dependency through features.yaml.
-    dependencies = {},
     cmake = {
         -- Platform facts are measured once when the install task starts (the
         -- framework's shared no-probe table plus the explicit Linux/glibc
@@ -241,7 +228,7 @@ printf 'uname_s=%s\nuname_m=%s\nlong_bit=%s\nfs_type=%s\nwsl=%s\n' \
             -- Consumer project through the framework driver: compiler,
             -- compiler-check short-circuit, policy floor, package-registry
             -- isolation and PKG_CONFIG_EXECUTABLE are gcpkg's.
-            cmake.driver {
+            ctx.build_rule("cmake").driver {
                 src = psrc, build_dir = pbin, jobs = ctx.jobs,
                 defines = { CMAKE_BUILD_RPATH = libdir },
                 exec = ctx.exec, log = ctx.log, env = penv,
@@ -314,7 +301,7 @@ printf 'uname_s=%s\nuname_m=%s\nlong_bit=%s\nfs_type=%s\nwsl=%s\n' \
             }, "\n"))
             local ld = libdir .. ":" .. ((ctx.env or {}).LD_LIBRARY_PATH or "")
             local eenv = { LD_LIBRARY_PATH = ld }
-            cmake.driver {
+            ctx.build_rule("cmake").driver {
                 src = esrc, build_dir = ebin, jobs = ctx.jobs,
                 defines = { CMAKE_BUILD_RPATH = libdir },
                 exec = ctx.exec, log = ctx.log, env = eenv,

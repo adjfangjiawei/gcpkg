@@ -1,68 +1,80 @@
 schema: 1
 port: libzmq--zeromq
+version: "4.3.5"
+version_range: "4.0.0..9.99.99"
+license: "MPL-2.0"
+homepage: "https://zeromq.org"
+description: "ZeroMQ lightweight high-performance asynchronous messaging library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://github.com/zeromq/libzmq/releases/download/v{version}/zeromq-{version}.tar.gz"
+source:
+  url: "https://github.com/zeromq/libzmq/releases/download/v4.3.5/zeromq-4.3.5.tar.gz"
+  strip: 1
+dependencies: ["suites/cmake"]
 
 options:
   build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTS
+    define: "BUILD_TESTS"
     description: "Build libzmq test suite"
   build_static:
-    type: bool
+    type: "bool"
     default: true
-    define: BUILD_STATIC
+    define: "BUILD_STATIC"
     description: "Build static libzmq.a"
   build_shared:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_SHARED
+    define: "BUILD_SHARED"
     description: "Build shared libzmq.so"
   with_libsodium:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_LIBSODIUM
+    define: "WITH_LIBSODIUM"
     requires: ["libsodium--jedisct1"]
     description: "Enable CURVE encryption via libsodium"
   with_tls:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_TLS
+    define: "WITH_TLS"
     requires: ["gnutls--gnupg"]
     description: "Enable WSS TLS transport"
   enable_drafts:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_DRAFTS
+    define: "ENABLE_DRAFTS"
     description: "Build draft unstable APIs (CLIENT/SERVER/RADIO/DISH)"
   enable_curve:
-    type: bool
+    type: "bool"
     default: true
-    define: ENABLE_CURVE
+    define: "ENABLE_CURVE"
     description: "Enable CURVE security mechanism"
   enable_ws:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_WS
+    define: "ENABLE_WS"
     description: "Enable WebSocket transport"
   with_docs:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_DOCS
+    define: "WITH_DOCS"
     description: "Build ZeroMQ man pages"
 
 features:
   no-tests:
     default: false
-    description: Skip libzmq tests
+    description: "Skip libzmq tests"
     args: ["-DBUILD_TESTS=OFF"]
   static:
     default: true
-    description: Build static libzmq.a
+    description: "Build static libzmq.a"
     args: ["-DBUILD_STATIC=ON", "-DBUILD_SHARED=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libzmq.so
+    description: "Build shared libzmq.so"
     args: ["-DBUILD_SHARED=ON", "-DBUILD_STATIC=OFF"]
     conflicts: ["static"]

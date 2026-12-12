@@ -1,4 +1,4 @@
 name: qoi-encode_decode
 version: 0.1.0
 dependencies:
-  - qoi
+  - qoi--phoboslab

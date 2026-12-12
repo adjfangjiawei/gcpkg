@@ -1,1 +1,5 @@
-project: doctest-basic
+name: doctest-01-test-cases-and-subcases
+version: 0.1.0
+dependencies:
+  - doctest
+project: "doctest-basic"

@@ -1,131 +1,176 @@
 schema: 1
 port: rapidjson--tencent
-
+version: "1.1.0"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://github.com/Tencent/rapidjson"
+description: "Fast JSON parser/generator for C++ with SAX and DOM APIs (header-only)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/Tencent/rapidjson/tar.gz/refs/tags/v{version}"
-# rapidjson 1.1.0: header-only, SAX + DOM JSON with a schema validator.  Install
-# is upstream's include tree plus its CMake package, .pc file and the doc/examples
-# directory; verification is upstream's 25-TU GoogleTest suite.
+source:
+  strip: 1
+  sha256: "bf7ced29704a1e696fbccf2a2b4ea068e7774fa37f6d7dd4039d0787f8bed98e"
+  url: "https://codeload.github.com/Tencent/rapidjson/tar.gz/refs/tags/v1.1.0"
+dependencies: []
+channels:
+  apt: "rapidjson-dev"
+  dnf: "rapidjson-devel"
+  brew: "rapidjson"
+  pacman: "rapidjson"
+  vcpkg: "rapidjson"
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   rapidjson_build_asan:
-    type: bool
+    type: "bool"
     default: false
-    define: RAPIDJSON_BUILD_ASAN
+    define: "RAPIDJSON_BUILD_ASAN"
     description: "Build rapidjson with address sanitizer (gcc/clang)"
   rapidjson_build_cxx11:
-    type: bool
+    type: "bool"
     default: true
-    define: RAPIDJSON_BUILD_CXX11
+    define: "RAPIDJSON_BUILD_CXX11"
     description: "Build rapidjson with C++11 (gcc/clang)"
   rapidjson_build_doc:
-    type: bool
+    type: "bool"
     default: false
-    define: RAPIDJSON_BUILD_DOC
+    define: "RAPIDJSON_BUILD_DOC"
     description: "Build rapidjson documentation."
   rapidjson_build_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: RAPIDJSON_BUILD_EXAMPLES
+    define: "RAPIDJSON_BUILD_EXAMPLES"
     description: "Build rapidjson examples."
   rapidjson_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: RAPIDJSON_BUILD_TESTS
+    define: "RAPIDJSON_BUILD_TESTS"
     description: "Build rapidjson perftests and unittests."
   rapidjson_build_thirdparty_gtest:
-    type: bool
+    type: "bool"
     default: false
-    define: RAPIDJSON_BUILD_THIRDPARTY_GTEST
+    define: "RAPIDJSON_BUILD_THIRDPARTY_GTEST"
     description: "Use gtest installation in `thirdparty/gtest` by default if available"
   rapidjson_build_ubsan:
-    type: bool
+    type: "bool"
     default: false
-    define: RAPIDJSON_BUILD_UBSAN
+    define: "RAPIDJSON_BUILD_UBSAN"
     description: "Build rapidjson with undefined behavior sanitizer (gcc/clang)"
   rapidjson_has_stdstring:
-    type: bool
+    type: "bool"
     default: false
-    define: RAPIDJSON_HAS_STDSTRING
+    define: "RAPIDJSON_HAS_STDSTRING"
     description: "CMake option RAPIDJSON_HAS_STDSTRING"
 
 features:
   install:
     default: true
-    description: Install include/rapidjson plus CMake and pkg-config metadata
+    description: "Install include/rapidjson plus CMake and pkg-config metadata"
     requires: []
     args: []
   no-install:
     default: false
-    description: Opt out of installing anything
+    description: "Opt out of installing anything"
     args: []
     conflicts: ["install"]
   tests:
     default: true
-    description: >-
-      Build and run upstream's GoogleTest suite (test/unittest, one CTest case)
-      against the gcpkg googletest port
+    description: "Build and run upstream's GoogleTest suite (test/unittest, one CTest case) against the gcpkg googletest port"
     requires: ["googletest--google"]
     args: []
   no-tests:
     default: false
-    description: Skip the upstream GoogleTest suite
+    description: "Skip the upstream GoogleTest suite"
     args: ["-DBUILD_TESTING=OFF"]
     conflicts: ["tests"]
   cmake-package:
     default: true
-    description: Assert upstream's lib/cmake/RapidJSON package files
+    description: "Assert upstream's lib/cmake/RapidJSON package files"
     requires: []
     args: []
   no-cmake-package:
     default: false
-    description: Skip the CMake package assertions
+    description: "Skip the CMake package assertions"
     args: []
     conflicts: ["cmake-package"]
   pkgconfig:
     default: true
-    description: Assert upstream's generated lib/pkgconfig/RapidJSON.pc
+    description: "Assert upstream's generated lib/pkgconfig/RapidJSON.pc"
     requires: []
     args: []
   no-pkgconfig:
     default: false
-    description: Skip the .pc assertion
+    description: "Skip the .pc assertion"
     args: []
     conflicts: ["pkgconfig"]
   sanity:
     default: true
-    description: >-
-      Compile and run a consumer TU against the installed headers: DOM parse,
-      mutate + Writer + re-parse, JSON Pointer lookup, parse-error reporting
+    description: "Compile and run a consumer TU against the installed headers: DOM parse, mutate + Writer + re-parse, JSON Pointer lookup, parse-error reporting"
     requires: []
     args: []
   no-sanity:
     default: false
-    description: Opt out of the consumer TU
+    description: "Opt out of the consumer TU"
     args: []
     conflicts: ["sanity"]
   docs:
     default: true
-    description: >-
-      Keep upstream's documentation install (share/doc/RapidJSON/readme.md and the
-      example sources) and build the examples in the install pass
+    description: "Keep upstream's documentation install (share/doc/RapidJSON/readme.md and the example sources) and build the examples in the install pass"
     requires: []
     args: []
   no-docs:
     default: false
-    description: Opt out of the documentation and the examples
+    description: "Opt out of the documentation and the examples"
     args: []
     conflicts: ["docs"]
   license:
     default: true
-    description: Install license.txt (MIT) under share/doc/RapidJSON
+    description: "Install license.txt (MIT) under share/doc/RapidJSON"
     requires: []
     args: []
   no-license:
     default: false
-    description: Opt out of the license file
+    description: "Opt out of the license file"
     args: []
     conflicts: ["license"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (rapidjson-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (rapidjson-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (rapidjson) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (rapidjson) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (rapidjson) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]

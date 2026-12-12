@@ -16,31 +16,68 @@ gcpkg graph mylib --ports ./ports
 gcpkg install mylib --ports ./ports
 ```
 
-## build.lua
+## features.yaml（静态元数据唯一真源）
 
-`build.lua` 返回一个 Lua 表。标准字段如下：
+所有静态元数据（`port`、`version`、`version_range`、`license`、`homepage`、`description`、`abi_surface`、`stdlib_support`、`compat_ring`、`source`、`dependencies`、`channels`、`options`、`features`）一律声明在 `features.yaml` 中，由内核自动水合到 `spec` 与 `ctx`；**严禁在 `build.lua` 中硬编码静态描述信息**，且必须显式声明所需构建工具依赖（如 `suites/cmake`、`suites/meson`、`suites/gn`、`suites/autotools`）与安装渠道（`channels/*`）：
+
+```yaml
+schema: 1
+port: mylib--org
+version: "1.2.3"
+version_range: "1.0.0..1.99.99"
+license: "MIT"
+homepage: "https://example.com/mylib"
+description: "Short description"
+abi_surface: c
+url_template: "https://example.com/mylib-{version}.tar.gz"
+source:
+  url: "https://example.com/mylib-1.2.3.tar.gz"
+  sha256: "64-hex-character-sha256"
+  strip: 1
+dependencies: ["zlib--madler"]
+channels:
+  apt: "libmylib-dev"
+  dnf: "mylib-devel"
+  brew: "mylib"
+  pacman: "mylib"
+  vcpkg: "mylib"
+
+features:
+  static:
+    default: true
+    description: "Build static library"
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: "Build shared library"
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]
+  cmake:
+    default: true
+    description: "Build via CMake + Ninja"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via auto-detected OS channel (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+```
+
+## build.lua（纯构建过程）
+
+`build.lua` 只描述构建逻辑与导出表，静态元数据由内核从 `features.yaml` 自动水合：
 
 ```lua
 local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
-    name = "mylib",
-    version = "1.2.3",
-    license = "MIT",
-    homepage = "https://example.com/mylib",
-    description = "Short description",
-    source = {
-        url = "https://example.com/mylib-1.2.3.tar.gz",
-        sha256 = "64-hex-character-sha256",
-        strip = 1,
-    },
-    dependencies = { "zlib" },
     cmake = {
         defines = {
             BUILD_TESTING = "OFF",
             CMAKE_BUILD_TYPE = "Release",
             CMAKE_INSTALL_LIBDIR = "lib",
-            BUILD_SHARED_LIBS = "OFF",
         },
         args = {},
     },
@@ -53,7 +90,7 @@ return recipe.cmake {
 }
 ```
 
-`source.sha256` 应固定为上游归档的真实校验值。`@PREFIX@` 展开为本次安装 prefix；`@LIBDIR@` 展开为 `lib` 或 `lib64`。`exports` 中的函数会在构建后按 `ctx` 求值。
+`@PREFIX@` 展开为本次安装 prefix；`@LIBDIR@` 展开为 `lib` 或 `lib64`。`exports` 中的函数会在构建后按 `ctx` 求值。对于 `recipe.header` 纯头文件库，内核会自动生成可重定位的 `lib/pkgconfig/<slug>.pc` 与 `lib/cmake/<slug>/<slug>Config.cmake` 导出，支持 CMake / Meson / GN / Makefile / Shell 全构建系统消费。
 
 ## 声明式 recipe
 
@@ -70,7 +107,11 @@ return recipe.cmake {
 | `recipe.cargo` | Rust crate | `cargo.args` |
 | `recipe.header` | 纯头文件库 | `header.headers`、`header.include`、`header.flags` |
 
-`recipe.header` 会把指定头文件复制到 `<prefix>/include`，把 `license_files` 复制到 `<prefix>/share/doc/<name>`，并编译一个生成的 probe translation unit，使编译数据库包含该库的真实编译命令。`prelude` 可加入需要先包含的标准头，`cxx = false` 可切换为 C probe。
+`recipe.header` 会把指定头文件复制到 `<prefix>/include`，把 `license_files` 复制到 `<prefix>/share/doc/<name>`，自动生成可重定位的 `.pc` 与 `*Config.cmake` 导出（如未自建），并编译一个生成的 probe translation unit，使编译数据库包含该库的真实编译命令。`prelude` 可加入需要先包含的标准头，`cxx = false` 可切换为 C probe。
+
+## examples/（统一 6 构建系统示例）
+
+每个库及其原子子包都应提供 `examples/` 目录，只依赖该最小原子包本身，并在同一示例目录内提供 `gcpkg.yaml`、`src/main.*`、`build.lua`、`CMakeLists.txt`、`meson.build`、`BUILD.gn` + `.gn` + `gn/`（切勿命名为 `build/`）、`Makefile` 与 `build.sh`。
 
 GN 构建通过 `recipe.gn` / `gcpkg.build.gn` 接入；`gn gen --export-compile-commands` 与 `ninja` 产生的原生 compdb 会合并到统一数据库。
 
@@ -96,30 +137,9 @@ end
 
 `ctx` 提供 `src`、`build_dir`、`prefix`、`exec`、`log`、`env`、`jobs`、`compiler`、`record`、`feature_args()`、`all_dependencies` 等字段。`ctx.compiler.cc/cxx` 是实际选中的 clang；`ctx.env` 已包含 target/sysroot flags 与 `GCPKG_COMPILER_FLAGS`，拦截层会把这些 flags 注入真实编译器 argv 并写进 compdb。自定义 `build(ctx)` 仍需返回 `includes`、`libdirs`、`libs`、`binaries` 与可选 `compdb_files`。
 
-## features.yaml
+## 特性与多版本（features.yaml）
 
-```yaml
-schema: 1
-port: mylib
-
-features:
-  zlib:
-    default: false
-    description: Enable zlib compression
-    args: ["-DWITH_ZLIB=ON"]
-    requires: ["zlib"]
-  shared:
-    default: false
-    description: Build shared libraries
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
-  static:
-    default: true
-    description: Build static libraries
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-```
-
-`args` 会追加到 recipe 的构建参数。`requires` 可引入条件依赖；`conflicts` 阻止互斥特性；`provides`、`defines`、`env` 可按需使用。
+`args` 会追加到 recipe 的构建参数。`requires` 可引入条件依赖（如 `suites/cmake`、`channels/apt`）；`conflicts` 阻止互斥特性；`provides`、`defines`、`env` 可按需使用。伞包（`recipe.meta {}`）的 `dependencies` 保持为空 `[]`，全部子模块显式列在 `features:` 中。
 
 多版本 port 在 `features.yaml` 中声明 `versions:`，每个版本给出独立 `source.url` 与 `source.sha256`，也可以覆盖 `dependencies`。`gcpkg versions PORT` 列出可用版本，`PORT@VERSION` 选择指定版本。
 

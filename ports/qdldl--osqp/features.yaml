@@ -1,47 +1,59 @@
 schema: 1
 port: qdldl--osqp
+version: "0.1.9"
+version_range: "0.0.0..5.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/osqp/qdldl"
+description: "Free LDL factorisation routine for quasi-definite linear systems"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/osqp/qdldl/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/osqp/qdldl/tar.gz/refs/tags/v0.1.9"
+  strip: 1
+dependencies: ["suites/cmake"]
 
 options:
   qdldl_float:
-    type: bool
+    type: "bool"
     default: false
-    define: QDLDL_FLOAT
+    define: "QDLDL_FLOAT"
     description: "Use single-precision floats instead of doubles"
   qdldl_long:
-    type: bool
+    type: "bool"
     default: true
-    define: QDLDL_LONG
+    define: "QDLDL_LONG"
     description: "Use 64-bit integers for indexing"
   qdldl_unitests:
-    type: bool
+    type: "bool"
     default: false
-    define: QDLDL_UNITTESTS
+    define: "QDLDL_UNITTESTS"
     description: "Build QDLDL unit tests"
   qdldl_build_static_lib:
-    type: bool
+    type: "bool"
     default: true
-    define: QDLDL_BUILD_STATIC_LIB
+    define: "QDLDL_BUILD_STATIC_LIB"
     description: "Build static libqdldl"
   qdldl_build_shared_lib:
-    type: bool
+    type: "bool"
     default: false
-    define: QDLDL_BUILD_SHARED_LIB
+    define: "QDLDL_BUILD_SHARED_LIB"
     description: "Build shared libqdldl"
   qdldl_build_demo_exe:
-    type: bool
+    type: "bool"
     default: false
-    define: QDLDL_BUILD_DEMO_EXE
+    define: "QDLDL_BUILD_DEMO_EXE"
     description: "Build QDLDL demo executable"
 
 features:
   static:
     default: true
-    description: Build static libqdldl
+    description: "Build static libqdldl"
     args: ["-DQDLDL_BUILD_STATIC_LIB=ON", "-DQDLDL_BUILD_SHARED_LIB=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libqdldl
+    description: "Build shared libqdldl"
     args: ["-DQDLDL_BUILD_STATIC_LIB=OFF", "-DQDLDL_BUILD_SHARED_LIB=ON"]
     conflicts: ["static"]

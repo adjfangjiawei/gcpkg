@@ -1,19 +1,29 @@
 schema: 1
 port: qoi--phoboslab
 version: "master"
+version_range: "master"
 license: "MIT"
 homepage: "https://qoiformat.org"
 description: "The Quite OK Image Format for fast, lossless image compression"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/phoboslab/qoi/tar.gz/refs/tags/{version}"
 source:
   url: "https://codeload.github.com/phoboslab/qoi/tar.gz/refs/heads/master"
   strip: 1
 dependencies: []
+channels:
+  vcpkg: "qoi"
 
 features:
   default:
     default: true
     description: "Install public headers"
     args: []
+    conflicts: ["vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (qoi) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["default"]

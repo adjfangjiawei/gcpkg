@@ -1,35 +1,48 @@
 schema: 1
 port: rtmidi--thestk
-
+version: "6.1.0"
+version_range: "6.0.0..11.99.99"
+license: "MIT"
+homepage: "https://www.music.mcgill.ca/~gary/rtmidi/"
+description: "Cross-platform C++ classes providing a common API for realtime MIDI I/O"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/thestk/rtmidi/tar.gz/refs/tags/{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/thestk/rtmidi/tar.gz/refs/tags/6.1.0"
+dependencies: ["suites/cmake"]
+
 options:
   rtmidi_build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: RTMIDI_BUILD_TESTING
+    define: "RTMIDI_BUILD_TESTING"
     description: "Build RtMidi tests"
   rtmidi_api_alsa:
-    type: bool
+    type: "bool"
     default: false
-    define: RTMIDI_API_ALSA
+    define: "RTMIDI_API_ALSA"
     description: "Build ALSA MIDI backend"
   rtmidi_api_jack:
-    type: bool
+    type: "bool"
     default: false
-    define: RTMIDI_API_JACK
+    define: "RTMIDI_API_JACK"
     description: "Build JACK MIDI backend"
+
 features:
   no-tests:
     default: false
-    description: Disable upstream test suite
+    description: "Disable upstream test suite"
     args: ["-DRTMIDI_BUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

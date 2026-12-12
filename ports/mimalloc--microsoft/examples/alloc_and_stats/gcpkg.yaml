@@ -1,1 +1,5 @@
-project: mimalloc-basic
+name: mimalloc-alloc_and_stats
+version: 0.1.0
+dependencies:
+  - mimalloc--microsoft
+project: "mimalloc-basic"

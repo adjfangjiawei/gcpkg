@@ -1,5 +1,5 @@
-schema: 1
 name: autoconf-gnu-cli_check
 version: 0.1.0
 dependencies:
-  autoconf--gnu: {}
+  - autoconf--gnu
+schema: 1

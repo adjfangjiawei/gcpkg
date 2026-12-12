@@ -1,94 +1,147 @@
 schema: 1
 port: rocksdb--facebook
+version: "11.14.0"
+version_range: "11.0.0..16.99.99"
+license: "GPL-2.0 OR Apache-2.0"
+homepage: "https://rocksdb.org"
+description: "Embeddable persistent key-value store for fast storage"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/facebook/rocksdb/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/facebook/rocksdb/tar.gz/refs/tags/v11.14.0"
+  strip: 1
+dependencies: ["zlib--madler", "zstd--facebook", "lz4", "snappy--google"]
+channels:
+  apt: "librocksdb-dev"
+  dnf: "rocksdb-devel"
+  brew: "rocksdb"
+  pacman: "rocksdb"
+  vcpkg: "rocksdb"
 
 options:
   with_zlib:
-    type: bool
+    type: "bool"
     default: true
-    define: WITH_ZLIB
+    define: "WITH_ZLIB"
     description: "Enable zlib compression"
   with_zstd:
-    type: bool
+    type: "bool"
     default: true
-    define: WITH_ZSTD
+    define: "WITH_ZSTD"
     description: "Enable Zstandard compression"
   with_lz4:
-    type: bool
+    type: "bool"
     default: true
-    define: WITH_LZ4
+    define: "WITH_LZ4"
     description: "Enable LZ4 compression"
   with_snappy:
-    type: bool
+    type: "bool"
     default: true
-    define: WITH_SNAPPY
+    define: "WITH_SNAPPY"
     description: "Enable Snappy compression"
   with_bz2:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_BZ2
+    define: "WITH_BZ2"
     requires: ["bzip2--sourceware"]
     description: "Enable bzip2 compression"
   with_jemalloc:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_JEMALLOC
+    define: "WITH_JEMALLOC"
     requires: ["jemalloc"]
     description: "Use jemalloc memory allocator"
   with_gflags:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_GFLAGS
+    define: "WITH_GFLAGS"
     requires: ["gflags"]
     description: "Enable gflags support"
   with_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_TESTS
+    define: "WITH_TESTS"
     description: "Build RocksDB unit tests"
   with_benchmark_tools:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_BENCHMARK_TOOLS
+    define: "WITH_BENCHMARK_TOOLS"
     description: "Build db_bench benchmark tools"
   with_tools:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_TOOLS
+    define: "WITH_TOOLS"
     description: "Build ldb/sst_dump CLI tools"
   rocksdb_build_shared:
-    type: bool
+    type: "bool"
     default: false
-    define: ROCKSDB_BUILD_SHARED
+    define: "ROCKSDB_BUILD_SHARED"
     description: "Build shared librocksdb.so"
   portable:
-    type: bool
+    type: "bool"
     default: true
-    define: PORTABLE
+    define: "PORTABLE"
     description: "Build portable binary without -march=native"
   fail_on_warnings:
-    type: bool
+    type: "bool"
     default: false
-    define: FAIL_ON_WARNINGS
+    define: "FAIL_ON_WARNINGS"
     description: "Treat compiler warnings as errors"
   use_rtti:
-    type: bool
+    type: "bool"
     default: true
-    define: USE_RTTI
+    define: "USE_RTTI"
     description: "Enable C++ RTTI"
 
 features:
   no-tests:
     default: false
-    description: Skip RocksDB tests
+    description: "Skip RocksDB tests"
     args: ["-DWITH_TESTS=OFF", "-DWITH_BENCHMARK_TOOLS=OFF"]
   static:
     default: true
-    description: Build static librocksdb.a
+    description: "Build static librocksdb.a"
     args: ["-DROCKSDB_BUILD_SHARED=OFF", "-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared librocksdb.so
+    description: "Build shared librocksdb.so"
     args: ["-DROCKSDB_BUILD_SHARED=ON", "-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (librocksdb-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (rocksdb-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (rocksdb) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (rocksdb) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (rocksdb) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]

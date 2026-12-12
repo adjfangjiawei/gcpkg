@@ -1,0 +1,4 @@
+name: linbox-01-basic
+version: 0.1.0
+dependencies:
+  - linbox--linbox-team

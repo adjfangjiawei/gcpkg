@@ -1,56 +1,68 @@
 schema: 1
 port: libheif--strukturag
+version: "1.19.7"
+version_range: "1.0.0..6.99.99"
+license: "LGPL-3.0"
+homepage: "https://github.com/strukturag/libheif"
+description: "HEIF and AVIF image file format decoder and encoder"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://github.com/strukturag/libheif/releases/download/v{version}/libheif-{version}.tar.gz"
+source:
+  strip: 1
+  url: "https://github.com/strukturag/libheif/releases/download/v1.19.7/libheif-1.19.7.tar.gz"
+dependencies: ["x265--videolan", "dav1d--videolan", "suites/cmake"]
 
 options:
   with_x265:
-    type: bool
+    type: "bool"
     default: true
-    define: WITH_X265
+    define: "WITH_X265"
     description: "Enable HEVC encoding via x265"
   with_dav1d:
-    type: bool
+    type: "bool"
     default: true
-    define: WITH_DAV1D
+    define: "WITH_DAV1D"
     description: "Enable AV1 decoding via dav1d"
   with_libde265:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_LIBDE265
+    define: "WITH_LIBDE265"
     description: "Enable HEVC decoding via libde265"
   with_aom_decoder:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_AOM_DECODER
+    define: "WITH_AOM_DECODER"
     description: "Enable AV1 decoding via libaom"
   with_aom_encoder:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_AOM_ENCODER
+    define: "WITH_AOM_ENCODER"
     description: "Enable AV1 encoding via libaom"
   with_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: WITH_EXAMPLES
+    define: "WITH_EXAMPLES"
     description: "Build heif-enc/heif-dec example tools"
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "Build unit test suite"
 
 features:
   no-tests:
     default: false
-    description: Skip tests
+    description: "Skip tests"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libheif.a
+    description: "Build static libheif.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libheif.so
+    description: "Build shared libheif.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

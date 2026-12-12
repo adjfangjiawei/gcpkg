@@ -1,19 +1,29 @@
 schema: 1
 port: tinyexr--syoyo
 version: "3.5.0"
+version_range: "3.0.0..8.99.99"
 license: "BSD-3-Clause"
 homepage: "https://github.com/syoyo/tinyexr"
 description: "Tiny OpenEXR image loader/saver library in C++"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/syoyo/tinyexr/tar.gz/refs/tags/v{version}"
 source:
   strip: 1
   url: "https://codeload.github.com/syoyo/tinyexr/tar.gz/refs/tags/v3.5.0"
 dependencies: []
+channels:
+  vcpkg: "tinyexr"
 
 features:
   default:
     default: true
     description: "Install public headers"
     args: []
+    conflicts: ["vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (tinyexr) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["default"]

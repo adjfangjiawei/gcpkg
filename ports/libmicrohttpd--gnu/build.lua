@@ -5,20 +5,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 
 return recipe.autotools {
-    name = "libmicrohttpd--gnu",
-    version = "1.0.1",
-    license = "LGPL-2.1",
-    homepage = "https://www.gnu.org/software/libmicrohttpd/",
-    description = "GNU embeddable HTTP server library",
-    source = {
-        url = "https://ftp.gnu.org/gnu/libmicrohttpd/libmicrohttpd-1.0.1.tar.gz",
-        sha256 = "a89e09fc9b4de34dde19f4fcb4faaa1ce10299b9908db1132bbfa1de47882b94",
-        strip = 1,
-    },
-    dependencies = {
-        "gnutls--gnupg",
-        "libgcrypt--gnupg",
-      },
     autotools = {
         args = {},
     },

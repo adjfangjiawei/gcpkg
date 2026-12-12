@@ -1,3 +1,5 @@
-project: doctest-cmake
+name: doctest-02-cmake-consumer
+version: 0.1.0
 dependencies:
   - doctest
+project: "doctest-cmake"

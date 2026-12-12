@@ -1,15 +1,25 @@
 schema: 1
 port: xournalpp--xournalpp
+version: "1.3.8"
+version_range: "1.0.0..6.99.99"
+license: "GPL-2.0-or-later"
+homepage: "https://xournalpp.github.io"
+description: "Xournal++ handwriting notetaking and PDF annotation desktop application"
+abi_surface: tool
+compat_ring: 0
+source:
+  strip: 1
+  url: "https://codeload.github.com/xournalpp/xournalpp/tar.gz/refs/tags/v1.3.8"
+dependencies: ["glib--gnome/core", "zlib--madler", "libxml2--gnome", "suites/cmake"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

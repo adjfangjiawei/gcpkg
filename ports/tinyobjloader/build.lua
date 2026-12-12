@@ -21,9 +21,7 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
-local cmake = require("gcpkg.build_rules").load("cmake")
-
-local VERSION = "v2.0.0rc13"
+local VERSION = (GCPKG_PORT_META and tostring(GCPKG_PORT_META.version)) or "v2.0.0rc13"
 local UPSTREAM_VERSION = "2.0.0-rc.13"
 
 local function libname(on)
@@ -31,17 +29,6 @@ local function libname(on)
 end
 
 return recipe.cmake {
-    name = "tinyobjloader",
-    version = VERSION,
-    license = "MIT",
-    homepage = "https://github.com/tinyobjloader/tinyobjloader",
-    description = "Tiny but powerful single-file OBJ loader, with optional double precision build",
-    source = {
-        url = "https://codeload.github.com/tinyobjloader/tinyobjloader/tar.gz/refs/tags/v2.0.0rc13",
-        sha256 = "0feb92b838f8ce4aa6eb0ccc32dff30cb64a891e0ec3bde837fca49c78d44334",
-        strip = 1,
-    },
-    dependencies = {},
     cmake = {
         defines = { CMAKE_INSTALL_INCLUDEDIR = "include", CMAKE_INSTALL_LIBDIR = "lib", CMAKE_INSTALL_BINDIR = "bin" },
     },
@@ -184,7 +171,7 @@ return recipe.cmake {
             }, "\n"))
             local dbuild = util.join(driver, "build")
             -- through the adapter, not a hand-written cmake line
-            cmake.driver {
+            ctx.build_rule("cmake").driver {
                 src = driver, build_dir = dbuild,
                 exec = ctx.exec, log = ctx.log, env = ctx.env, jobs = ctx.jobs,
             }

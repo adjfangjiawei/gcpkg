@@ -1,1 +1,5 @@
-project: jansson-pack
+name: jansson-pack-and-unpack
+version: 0.1.0
+dependencies:
+  - jansson--akheron
+project: "jansson-pack"

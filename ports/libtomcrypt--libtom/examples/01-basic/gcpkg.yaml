@@ -1,0 +1,4 @@
+name: libtomcrypt-01-basic
+version: 0.1.0
+dependencies:
+  - libtomcrypt--libtom

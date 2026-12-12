@@ -1,1 +1,5 @@
-project: libev-timer
+name: libev-timer_loop
+version: 0.1.0
+dependencies:
+  - libev--schmorp
+project: "libev-timer"

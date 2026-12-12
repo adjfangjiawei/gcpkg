@@ -1,1 +1,5 @@
-project: pegtl-grammar
+name: pegtl-peg_grammar
+version: 0.1.0
+dependencies:
+  - pegtl--taocpp
+project: "pegtl-grammar"

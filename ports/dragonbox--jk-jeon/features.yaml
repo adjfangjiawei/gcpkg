@@ -1,25 +1,38 @@
 schema: 1
 port: dragonbox--jk-jeon
-
+version: "1.1.3"
+version_range: "1.0.0..6.99.99"
+license: "Apache-2.0 OR BSL-1.0"
+homepage: "https://github.com/jk-jeon/dragonbox"
+description: "Reference implementation of Dragonbox float-to-string conversion algorithm"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/jk-jeon/dragonbox/tar.gz/refs/tags/{version}"
+source:
+  url: "https://codeload.github.com/jk-jeon/dragonbox/tar.gz/refs/tags/1.1.3"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 options:
   dragonbox_install_to_chars:
-    type: bool
+    type: "bool"
     default: true
-    define: DRAGONBOX_INSTALL_TO_CHARS
+    define: "DRAGONBOX_INSTALL_TO_CHARS"
     description: "Install dragonbox_to_chars library"
+
 features:
   no-tests:
     default: false
-    description: Disable upstream test suite
+    description: "Disable upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

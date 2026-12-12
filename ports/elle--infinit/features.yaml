@@ -1,15 +1,26 @@
 schema: 1
 port: elle--infinit
+version: "0.2.0"
+version_range: "0.0.0..5.99.99"
+license: "LGPL-3.0-only"
+homepage: "https://github.com/infinit/elle"
+description: "Elle coroutine-based asynchronous C++ development framework"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+source:
+  url: "https://codeload.github.com/infinit/elle/tar.gz/refs/tags/0.2.0"
+  strip: 1
+dependencies: ["boost--boostorg", "openssl", "zlib--madler", "suites/cmake"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

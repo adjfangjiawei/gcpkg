@@ -5,19 +5,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 
 return recipe.autotools {
-    name = "libparted--gnu",
-    version = "3.6",
-    license = "GPL-3.0",
-    homepage = "https://www.gnu.org/software/parted/",
-    description = "Partition table query/edit library (libparted)",
-    source = {
-        url = "https://ftp.gnu.org/gnu/parted/parted-3.6.tar.xz",
-        sha256 = "3b43dbe33cca0f9a18601ebab56b7852b128ec1a3df3a9b30ccde5e73359e612",
-        strip = 1,
-    },
-    dependencies = {
-        "util-linux",
-      },
     autotools = {
         args = {},
     },

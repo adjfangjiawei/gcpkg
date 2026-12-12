@@ -1,17 +1,21 @@
 schema: 1
 port: ordered-map--tessil
 version: "1.2.0"
+version_range: "1.0.0..6.99.99"
 license: "MIT"
 homepage: "https://github.com/Tessil/ordered-map"
 description: "Header-only insertion-order preserving hash map and set"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/Tessil/ordered-map/tar.gz/refs/tags/v{version}"
 source:
   url: "https://codeload.github.com/Tessil/ordered-map/tar.gz/refs/tags/v1.2.0"
   strip: 1
   sha256: "3053e2d62db8a158c5941b75dacf397e1c695cd99dda4db78a32af76f4523423"
 dependencies: []
+channels:
+  vcpkg: "tsl-ordered-map"
 
 options:
   cxx_standard:
@@ -27,3 +31,9 @@ features:
   header-only:
     default: true
     description: "Install headers and compile a probe translation unit"
+    conflicts: ["vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (tsl-ordered-map) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["header-only"]

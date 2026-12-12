@@ -1,1 +1,5 @@
-project: csv2-parse
+name: csv2-01-parse-csv-memory
+version: 0.1.0
+dependencies:
+  - csv2--p-ranav
+project: "csv2-parse"

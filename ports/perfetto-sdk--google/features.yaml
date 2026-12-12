@@ -1,7 +1,28 @@
 schema: 1
 port: perfetto-sdk--google
+version: "59.2"
+version_range: "59.0.0..64.99.99"
+license: "Apache-2.0"
+homepage: "https://perfetto.dev"
+description: "Chromium/Android Perfetto high-performance C++ system & application tracing SDK"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/google/perfetto/tar.gz/refs/tags/v{version}"
-options: {}
+source:
+  strip: 1
+  url: "https://codeload.github.com/google/perfetto/tar.gz/refs/tags/v59.2"
+  extract_paths: ["*/sdk/*"]
+dependencies: ["suites/cmake"]
+
 features:
-  static: { default: true, description: Build static libperfetto.a, args: ["-DBUILD_SHARED_LIBS=OFF"], conflicts: ["shared"] }
-  shared: { default: false, description: Build shared libperfetto.so, args: ["-DBUILD_SHARED_LIBS=ON"], conflicts: ["static"] }
+  static:
+    default: true
+    description: "Build static libperfetto.a"
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: "Build shared libperfetto.so"
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]

@@ -1,1 +1,5 @@
-project: dr-flac-demo
+name: dr-libs-flac-01-open-memory-api
+version: 0.1.0
+dependencies:
+  - dr-libs--mackron/flac
+project: "dr-flac-demo"

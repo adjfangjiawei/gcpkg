@@ -1,1 +1,5 @@
-project: cityhash-demo
+name: cityhash-01-hash64-and-hash128
+version: 0.1.0
+dependencies:
+  - cityhash--google
+project: "cityhash-demo"

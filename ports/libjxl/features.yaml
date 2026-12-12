@@ -1,71 +1,83 @@
 schema: 1
 port: libjxl
+version: "0.13.0"
+version_range: "0.0.0..5.99.99"
+license: "BSD-3-Clause"
+homepage: "https://github.com/libjxl/libjxl"
+description: "JPEG XL image format reference implementation"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/libjxl/libjxl/tar.gz/refs/tags/v{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/libjxl/libjxl/tar.gz/refs/tags/v0.13.0"
+dependencies: ["brotli--google", "highway--google", "lcms2--mm2", "suites/cmake"]
 
 options:
   jpegxl_enable_tools:
-    type: bool
+    type: "bool"
     default: false
-    define: JPEGXL_ENABLE_TOOLS
+    define: "JPEGXL_ENABLE_TOOLS"
     description: "Build cjxl/djxl CLI tools"
   jpegxl_enable_benchmarks:
-    type: bool
+    type: "bool"
     default: false
-    define: JPEGXL_ENABLE_BENCHMARK
+    define: "JPEGXL_ENABLE_BENCHMARK"
     description: "Build benchmark tools"
   jpegxl_enable_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: JPEGXL_ENABLE_EXAMPLES
+    define: "JPEGXL_ENABLE_EXAMPLES"
     description: "Build example programs"
   jpegxl_enable_manpages:
-    type: bool
+    type: "bool"
     default: false
-    define: JPEGXL_ENABLE_MANPAGES
+    define: "JPEGXL_ENABLE_MANPAGES"
     description: "Build man pages"
   jpegxl_enable_plugins:
-    type: bool
+    type: "bool"
     default: false
-    define: JPEGXL_ENABLE_PLUGINS
+    define: "JPEGXL_ENABLE_PLUGINS"
     description: "Build third-party viewer plugins"
   jpegxl_enable_skcms:
-    type: bool
+    type: "bool"
     default: false
-    define: JPEGXL_ENABLE_SKCMS
+    define: "JPEGXL_ENABLE_SKCMS"
     description: "Use skcms instead of lcms2 for color management"
   jpegxl_force_system_brotli:
-    type: bool
+    type: "bool"
     default: true
-    define: JPEGXL_FORCE_SYSTEM_BROTLI
+    define: "JPEGXL_FORCE_SYSTEM_BROTLI"
     description: "Use gcpkg brotli port"
   jpegxl_force_system_hwy:
-    type: bool
+    type: "bool"
     default: true
-    define: JPEGXL_FORCE_SYSTEM_HWY
+    define: "JPEGXL_FORCE_SYSTEM_HWY"
     description: "Use gcpkg highway port"
   jpegxl_force_system_lcms2:
-    type: bool
+    type: "bool"
     default: true
-    define: JPEGXL_FORCE_SYSTEM_LCMS2
+    define: "JPEGXL_FORCE_SYSTEM_LCMS2"
     description: "Use gcpkg lcms2 port"
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "Build libjxl unit tests"
 
 features:
   no-tests:
     default: false
-    description: Skip tests
+    description: "Skip tests"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libjxl.a
+    description: "Build static libjxl.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libjxl.so
+    description: "Build shared libjxl.so"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

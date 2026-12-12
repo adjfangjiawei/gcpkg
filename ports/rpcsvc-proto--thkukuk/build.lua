@@ -5,17 +5,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 
 return recipe.autotools {
-    name = "rpcsvc-proto--thkukuk",
-    version = "1.4.4",
-    license = "BSD-3-Clause",
-    homepage = "https://github.com/thkukuk/rpcsvc-proto",
-    description = "RPC protocol headers (rpcgen data)",
-    source = {
-        url = "https://codeload.github.com/thkukuk/rpcsvc-proto/tar.gz/refs/tags/v1.4.4",
-        sha256 = "7988641deae8463303b6273d7af98ece09111c385d4c9134a142a5fad3cdfef8",
-        strip = 1,
-    },
-    dependencies = {},
     autotools = {
         args = {},
     },

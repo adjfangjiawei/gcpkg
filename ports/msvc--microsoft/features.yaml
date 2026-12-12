@@ -1,10 +1,14 @@
 schema: 1
 port: msvc--microsoft
 version: "14.42"
+version_range: "14.0.0..19.99.99"
 license: "Proprietary"
 homepage: "https://visualstudio.microsoft.com/visual-cpp-build-tools/"
 description: "Microsoft Visual C++ (MSVC) Build Tools & CRT (native Windows or xwin sysroot)"
 abi_surface: tool
+compat_ring: 2
+scope: "system"
+relocation_policy: "reinstall"
 dependencies: []
 
 options:

@@ -1,17 +1,28 @@
 schema: 1
 port: libnetfilter_conntrack--netfilter
-
+version: "1.0.9"
+version_range: "1.0.0..6.99.99"
+license: "GPL-2.0"
+homepage: "https://www.netfilter.org/projects/libnetfilter_conntrack/"
+description: "Netfilter connection tracking library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://www.netfilter.org/projects/libnetfilter_conntrack/files/libnetfilter_conntrack-{version}.tar.bz2"
-# Conntrack library on libnfnetlink + the existing libmnl port.
-# Feature switches for this port.
+source:
+  strip: 1
+  url: "https://www.netfilter.org/projects/libnetfilter_conntrack/files/libnetfilter_conntrack-1.0.9.tar.bz2"
+  sha256: "67bd9df49fe34e8b82144f6dfb93b320f384a8ea59727e92ff8d18b5f4b579a8"
+dependencies: ["libnfnetlink--netfilter", "libmnl--netfilter", "suites/autotools"]
+
 options:
   nls:
-    type: bool
+    type: "bool"
     default: false
     enable: "nls"
     description: "Enable Native Language Support (--enable-nls)"
   silent_rules:
-    type: bool
+    type: "bool"
     default: true
     enable: "silent-rules"
     description: "Use less verbose build output"
@@ -19,14 +30,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

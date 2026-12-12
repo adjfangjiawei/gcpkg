@@ -1,1 +1,5 @@
-project: lexbor-attrs
+name: lexbor-element_attributes
+version: 0.1.0
+dependencies:
+  - lexbor
+project: "lexbor-attrs"

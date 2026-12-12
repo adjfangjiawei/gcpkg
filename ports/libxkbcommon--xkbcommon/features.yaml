@@ -1,48 +1,59 @@
 schema: 1
 port: libxkbcommon--xkbcommon
-
+version: "1.7.0"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://xkbcommon.org"
+description: "Keyboard handling library (Wayland/X11 keymaps)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://xkbcommon.org/download/libxkbcommon-{version}.tar.xz"
-# ONE feature description per library. Enabled features inject
-# build arguments without editing build.lua.
+source:
+  strip: 1
+  url: "https://xkbcommon.org/download/libxkbcommon-1.7.0.tar.xz"
+  sha256: "65782f0a10a4b455af9c6baab7040e2f537520caa2ec2092805cdfd36863b247"
+dependencies: ["suites/meson"]
+
 options:
   default_library:
-    type: enum
+    type: "enum"
     default: "static"
     values: ["static", "shared", "both"]
     meson: "default_library"
     description: "Build static, shared, or both libraries (-Ddefault_library)"
   enable_bash_completion:
-    type: bool
+    type: "bool"
     default: true
     meson: "enable-bash-completion"
     description: "Enable installing bash completion scripts"
   enable_cool_uris:
-    type: bool
+    type: "bool"
     default: false
     meson: "enable-cool-uris"
     description: "Enable creating redirections to maintain stable documentation pages"
   enable_docs:
-    type: bool
+    type: "bool"
     default: false
     meson: "enable-docs"
     description: "Enable building the documentation"
   enable_tools:
-    type: bool
+    type: "bool"
     default: false
     meson: "enable-tools"
     description: "Enable building tools"
   enable_wayland:
-    type: bool
+    type: "bool"
     default: false
     meson: "enable-wayland"
     description: "Enable support for Wayland utility programs (requires enable-tools)"
   enable_x11:
-    type: bool
+    type: "bool"
     default: false
     meson: "enable-x11"
     description: "Enable building the xkbcommon-x11 library"
   enable_xkbregistry:
-    type: bool
+    type: "bool"
     default: false
     meson: "enable-xkbregistry"
     description: "Enable building libxkbregistry"
@@ -50,14 +61,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-Ddefault_library=static"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-Ddefault_library=shared"]
     conflicts: ["static"]

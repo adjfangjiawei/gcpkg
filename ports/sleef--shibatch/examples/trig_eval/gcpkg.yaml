@@ -1,5 +1,5 @@
-schema: 1
 name: sleef-trig_eval
 version: 0.1.0
 dependencies:
-  sleef--shibatch: {}
+  - sleef--shibatch
+schema: 1

@@ -1,10 +1,14 @@
 schema: 1
 port: winsdk--microsoft
 version: "10.0.26100"
+version_range: "10.0.0..15.99.99"
 license: "Proprietary"
 homepage: "https://developer.microsoft.com/en-us/windows/downloads/windows-sdk/"
 description: "Microsoft Windows SDK headers, libraries, and tools (native Windows or xwin sysroot)"
 abi_surface: tool
+compat_ring: 2
+scope: "system"
+relocation_policy: "reinstall"
 dependencies: []
 
 options:

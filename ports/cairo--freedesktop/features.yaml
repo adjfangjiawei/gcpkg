@@ -1,59 +1,71 @@
 schema: 1
 port: cairo--freedesktop
+version: "1.18.2"
+version_range: "1.0.0..6.99.99"
+license: "LGPL-2.1 OR MPL-1.1"
+homepage: "https://www.cairographics.org"
+description: "2D vector graphics library with support for multiple output devices"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://www.cairographics.org/releases/cairo-{version}.tar.xz"
+source:
+  url: "https://www.cairographics.org/releases/cairo-1.18.2.tar.xz"
+  strip: 1
+dependencies: ["zlib--madler", "libpng--pnggroup", "freetype", "fontconfig--freedesktop", "pixman--freedesktop", "suites/meson"]
 
 options:
   default_library:
-    type: enum
+    type: "enum"
     default: "static"
     values: ["static", "shared", "both"]
     meson: "default_library"
     description: "Build static, shared, or both libraries"
   freetype:
-    type: enum
+    type: "enum"
     default: "enabled"
     values: ["enabled", "disabled", "auto"]
     meson: "freetype"
     description: "Enable FreeType font backend"
   fontconfig:
-    type: enum
+    type: "enum"
     default: "enabled"
     values: ["enabled", "disabled", "auto"]
     meson: "fontconfig"
     description: "Enable Fontconfig support"
   png:
-    type: enum
+    type: "enum"
     default: "enabled"
     values: ["enabled", "disabled", "auto"]
     meson: "png"
     description: "Enable PNG surface backend"
   zlib:
-    type: enum
+    type: "enum"
     default: "enabled"
     values: ["enabled", "disabled", "auto"]
     meson: "zlib"
     description: "Enable zlib compression for PDF/PS/script surfaces"
   glib:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "glib"
     requires: ["glib--gnome"]
     description: "Build cairo-gobject integration library"
   xcb:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "xcb"
     description: "Enable XCB surface backend"
   xlib:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "xlib"
     description: "Enable Xlib surface backend"
   tests:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "tests"
@@ -62,15 +74,15 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip Cairo tests
+    description: "Skip Cairo tests"
     args: ["-Dtests=disabled"]
   static:
     default: true
-    description: Build static libcairo.a
+    description: "Build static libcairo.a"
     args: ["-Ddefault_library=static"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libcairo.so
+    description: "Build shared libcairo.so"
     args: ["-Ddefault_library=shared"]
     conflicts: ["static"]

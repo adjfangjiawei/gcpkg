@@ -1,3 +1,5 @@
-project: box2d-cmake
+name: box2d-03-cmake-consumer
+version: 0.1.0
 dependencies:
-  - box2d
+  - box2d--erincatto
+project: "box2d-cmake"

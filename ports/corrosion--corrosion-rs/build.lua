@@ -5,8 +5,6 @@
 local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
-local cmake = require("gcpkg.build_rules").load("cmake")
-
 local function cargo_env(ctx)
     local rust = assert(ctx.dep("rust[standalone]"),
                        "gcpkg: corrosion: missing rust-toolchain dependency")
@@ -212,7 +210,7 @@ int main() {
         -- Rust toolchain lives; the compiler, the compiler-check short-circuit,
         -- the policy floor and the package-registry isolation come from gcpkg's
         -- CMake adapter (which also enforces the configure budget).
-        local consumerBuild = cmake.driver {
+        local consumerBuild = ctx.build_rule("cmake").driver {
             src = cons, build_dir = consBuild,
             jobs = ctx.jobs, exec = ctx.exec, log = ctx.log, env = ctx.env,
             defines = {

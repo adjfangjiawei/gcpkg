@@ -1,11 +1,13 @@
 schema: 1
 port: sagemath--sagemath
 version: "10.10"
+version_range: "10.0.0..15.99.99"
 license: "GPL-3.0-or-later"
 homepage: "https://www.sagemath.org"
 description: "SageMath open-source mathematics C/C++ CAS core ecosystem umbrella"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 dependencies: []
 
 features:

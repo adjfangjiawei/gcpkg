@@ -2,17 +2,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
-    name = "suitesparse--drtimothyaldendavis",
-    version = "7.14.1",
-    license = "BSD-3-Clause",
-    homepage = "https://people.engr.tamu.edu/davis/suitesparse.html",
-    description = "SuiteSparse comprehensive C/C++ sparse matrix algorithms library suite",
-    abi_surface = "c",
-    source = {
-        url = "https://codeload.github.com/DrTimothyAldenDavis/SuiteSparse/tar.gz/refs/tags/v7.14.1",
-        strip = 1,
-    },
-    dependencies = { "openblas--openmathlib", "gmp--gmplib", "mpfr--gnu" },
     cmake = {
         defines = {
             BUILD_SHARED_LIBS = "OFF",

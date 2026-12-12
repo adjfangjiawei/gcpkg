@@ -1,19 +1,29 @@
 schema: 1
 port: uwebsockets--unetworking
 version: "20.81.0"
+version_range: "20.0.0..25.99.99"
 license: "Apache-2.0"
 homepage: "https://github.com/uNetworking/uWebSockets"
 description: "Simple, secure, and standards-compliant high-performance C++ HTTP/WebSocket library"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/uNetworking/uWebSockets/tar.gz/refs/tags/v{version}"
 source:
   strip: 1
   url: "https://codeload.github.com/uNetworking/uWebSockets/tar.gz/refs/tags/v20.81.0"
 dependencies: ["zlib--madler"]
+channels:
+  vcpkg: "uwebsockets"
 
 features:
   default:
     default: true
     description: "Install public headers"
     args: []
+    conflicts: ["vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (uwebsockets) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["default"]

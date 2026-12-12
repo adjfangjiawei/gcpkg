@@ -210,17 +210,6 @@ local function build_probe(ctx, incdir, vdir, name, cxx, no_native)
 end
 
 return recipe.meson {
-    name = "simde--simd-everywhere",
-    version = VERSION,
-    license = "MIT",
-    homepage = "https://github.com/simd-everywhere/simde",
-    description = "Portable SIMD implementations (SSE/AVX/AVX-512, NEON/SVE, WASM SIMD, MSA)",
-    source = {
-        url = "https://github.com/simd-everywhere/simde/archive/refs/tags/v0.8.2.tar.gz",
-        sha256 = SOURCE_SHA,
-        strip = 1,
-    },
-    dependencies = {},
     meson = {
         -- -O0: see the header comment; the tests assert values, not codegen.
         buildtype = "debug",

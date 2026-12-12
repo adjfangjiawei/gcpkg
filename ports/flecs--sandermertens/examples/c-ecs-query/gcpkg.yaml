@@ -1,1 +1,5 @@
-project: flecs-c-ecs
+name: flecs-c-ecs-query
+version: 0.1.0
+dependencies:
+  - flecs--sandermertens
+project: "flecs-c-ecs"

@@ -8,17 +8,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 
 return recipe.cmake {
-    name = "any-lite--martinmoene",
-    version = "v0.4.0",
-    license = "BSL-1.0",
-    homepage = "https://github.com/martinmoene/any-lite",
-    description = "C++17 std::any backport",
-    source = {
-        url = "https://codeload.github.com/martinmoene/any-lite/tar.gz/refs/tags/v0.4.0",
-        sha256 = "889549098291a1313d2fc8cd12dcdab13214d05cdce7ed5fe2dc724cdd7b3125",
-        strip = 1,
-    },
-    dependencies = {},
     cmake = {
         -- Defaults OFF; features.yaml appends -D...=ON last and
         -- cmake.lua's dedup_defines keeps the last -DNAME=VALUE.

@@ -1,35 +1,46 @@
 schema: 1
 port: libgudev--gnome
-
+version: "238"
+version_range: "238..9999.99.99"
+license: "LGPL-2.1"
+homepage: "https://gitlab.gnome.org/GNOME/libgudev"
+description: "udev device enumeration for GLib"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://download.gnome.org/sources/libgudev/{version}/libgudev-{version}.tar.xz"
-# udev device enumeration on GLib; Meson build.
-# Feature switches for this port.
+source:
+  url: "https://codeload.github.com/GNOME/libgudev/tar.gz/refs/tags/238"
+  sha256: "443c702c6339775f413f45d13309b2c641a94530bb27981142a2605eedb0aafd"
+  strip: 1
+dependencies: ["glib--gnome", "suites/meson"]
+
 options:
   default_library:
-    type: enum
+    type: "enum"
     default: "static"
     values: ["static", "shared", "both"]
     meson: "default_library"
     description: "Build static, shared, or both libraries (-Ddefault_library)"
   gtk_doc:
-    type: bool
+    type: "bool"
     default: false
     meson: "gtk_doc"
     description: "Build GTK-Doc API reference"
   introspection:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "introspection"
     description: "Build GObject Introspection typelib"
   tests:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "tests"
     description: "Build libgudev test suite"
   vapi:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "vapi"
@@ -38,14 +49,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-Ddefault_library=static"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-Ddefault_library=shared"]
     conflicts: ["static"]

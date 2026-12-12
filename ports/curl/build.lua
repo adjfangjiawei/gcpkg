@@ -13,8 +13,6 @@ local triplet = require("gcpkg.triplet")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
-local cmake = require("gcpkg.build_rules").load("cmake")
-
 local DEP_FEATURES = {
     { feature = "openssl", port = "openssl", version = "3.4.1" },
     { feature = "zlib", port = "zlib", version = "1.3.1" },
@@ -105,17 +103,6 @@ local function fact(text, name)
 end
 
 return recipe.cmake {
-    name = "curl",
-    version = "8.13.0",
-    description = "libcurl with OpenSSL, zlib, Brotli, Zstd, c-ares, nghttp2 and libssh2 source ports",
-    license = "curl",
-    homepage = "https://curl.se",
-    source = {
-        url = "https://curl.se/download/curl-8.13.0.tar.gz",
-        sha256 = "c261a4db579b289a7501565497658bbd52d3138fdbaccf1490fa918129ab45bc",
-        strip = 1,
-    },
-    dependencies = {},
     pre_build = function(ctx)
         local on = ctx.features.enabled
         local opt = ctx.options or {}
@@ -320,7 +307,7 @@ printf 'prefill=ON reason=official_upstream_unix_cache_plus_shared_triplet_facts
                 CMAKE_INSTALL_RPATH = f("rpath_pinned"),
                 CMAKE_BUILD_RPATH = f("rpath_pinned"),
                 -- Package-registry isolation and PKG_CONFIG_EXECUTABLE are
-                -- framework policy, injected by gcpkg.build.cmake.configure.
+                -- framework policy, injected by gcpkg.build.ctx.build_rule("cmake").configure.
                 PERL_EXECUTABLE = perl,
                 -- find_program variables are not compiler probes, but R20
                 -- forbids build-time discovery. An empty string is DEFINED and
@@ -892,7 +879,7 @@ int main(void) {
 ]==]
             fs.write(util.join(src, "main.c"), (main_tpl:gsub("@TAG@", tag)))
             -- Framework-owned keys (registry isolation, PKG_CONFIG_EXECUTABLE,
-            -- policy floor, compiler) are supplied by cmake.driver; the consumer
+            -- policy floor, compiler) are supplied by ctx.build_rule("cmake").driver; the consumer
             -- only names where the source-built packages are.
             local args = {
                 CMAKE_PREFIX_PATH = f("cmake_prefix_pinned") .. ";" .. prefix,
@@ -912,7 +899,7 @@ int main(void) {
                 CURL_LIBRARY = assert(curl_so, "gcpkg: curl: shared libcurl needed by consumers"),
             }
             for k, v in pairs(extra_args or {}) do args[k] = v end
-            cmake.driver {
+            ctx.build_rule("cmake").driver {
                 src = src, build_dir = bin, jobs = jobs,
                 defines = args, exec = ctx.exec, log = ctx.log, env = tenv,
             }

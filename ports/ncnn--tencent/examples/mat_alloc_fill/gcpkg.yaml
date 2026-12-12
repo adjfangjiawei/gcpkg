@@ -1,1 +1,5 @@
-project: ncnn-mat
+name: ncnn-mat_alloc_fill
+version: 0.1.0
+dependencies:
+  - ncnn--tencent
+project: "ncnn-mat"

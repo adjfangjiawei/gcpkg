@@ -1,15 +1,26 @@
 schema: 1
 port: xapiand--kronuz
+version: "0.40.0"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://github.com/Kronuz/Xapiand"
+description: "Modern highly available distributed RESTful search and storage engine in C++"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+source:
+  url: "https://codeload.github.com/Kronuz/Xapiand/tar.gz/refs/tags/v0.40.0"
+  strip: 1
+dependencies: ["zlib--madler", "lz4", "zstd--facebook", "openssl", "suites/cmake"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

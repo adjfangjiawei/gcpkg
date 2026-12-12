@@ -1,1 +1,5 @@
-project: eigen-sparse
+name: eigen-sparse-cg
+version: 0.1.0
+dependencies:
+  - eigen--libeigen
+project: "eigen-sparse"

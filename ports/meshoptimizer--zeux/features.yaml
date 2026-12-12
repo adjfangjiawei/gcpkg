@@ -1,47 +1,59 @@
 schema: 1
 port: meshoptimizer--zeux
-
+version: "v0.22"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://github.com/zeux/meshoptimizer"
+description: "Mesh optimization and simplification library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/zeux/meshoptimizer/tar.gz/refs/tags/{version}"
-# Mesh optimization; static library and public header only.
+source:
+  sha256: "e296cf0685b6421f84bd8a44d0a3cca82a219500f11c793dfbb6087ec86bb1a3"
+  url: "https://codeload.github.com/zeux/meshoptimizer/tar.gz/refs/tags/v0.22"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   meshopt_build_demo:
-    type: bool
+    type: "bool"
     default: false
-    define: MESHOPT_BUILD_DEMO
+    define: "MESHOPT_BUILD_DEMO"
     description: "CMake define -DMESHOPT_BUILD_DEMO"
   meshopt_build_gltfpack:
-    type: bool
+    type: "bool"
     default: false
-    define: MESHOPT_BUILD_GLTFPACK
+    define: "MESHOPT_BUILD_GLTFPACK"
     description: "CMake define -DMESHOPT_BUILD_GLTFPACK"
   meshopt_build_shared_libs:
-    type: bool
+    type: "bool"
     default: false
-    define: MESHOPT_BUILD_SHARED_LIBS
+    define: "MESHOPT_BUILD_SHARED_LIBS"
     description: "CMake define -DMESHOPT_BUILD_SHARED_LIBS"
   meshopt_werror:
-    type: bool
+    type: "bool"
     default: false
-    define: MESHOPT_WERROR
+    define: "MESHOPT_WERROR"
     description: "CMake define -DMESHOPT_WERROR"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

@@ -5,20 +5,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 
 return recipe.autotools {
-    name = "libunwind",
-    version = "1.8.3",
-    license = "MIT",
-    homepage = "https://github.com/libunwind/libunwind",
-    description = "Stack unwinding library",
-    source = {
-        url = "https://codeload.github.com/libunwind/libunwind/tar.gz/refs/tags/v1.8.3",
-        sha256 = "21b26bc75cd37b548d7952f2794cde711efa6c6151c4147cc3c52cfedbf11df4",
-        strip = 1,
-    },
-    dependencies = {
-        "zlib--madler",
-        "xz--tukaani-project",
-      },
     autotools = {
         args = {},
     },

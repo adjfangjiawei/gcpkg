@@ -1,62 +1,72 @@
 schema: 1
 port: libwebsockets--warmcat
-
+version: "5.1.0"
+version_range: "5.0.0..10.99.99"
+license: "MIT"
+homepage: "https://libwebsockets.org"
+description: "Lightweight C websockets/http library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/warmcat/libwebsockets/tar.gz/refs/tags/v{version}"
-# Websockets/HTTP on zlib; `tls` feature adds openssl.
-# Feature switches for this port.
+source:
+  strip: 1
+  url: "https://codeload.github.com/warmcat/libwebsockets/tar.gz/refs/tags/v5.1.0"
+dependencies: ["zlib--madler", "suites/cmake"]
+
 options:
   lws_with_minimal_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: LWS_WITH_MINIMAL_EXAMPLES
+    define: "LWS_WITH_MINIMAL_EXAMPLES"
     description: "CMake define -DLWS_WITH_MINIMAL_EXAMPLES"
   lws_with_shared:
-    type: bool
+    type: "bool"
     default: false
-    define: LWS_WITH_SHARED
+    define: "LWS_WITH_SHARED"
     description: "CMake define -DLWS_WITH_SHARED"
   lws_with_ssl:
-    type: bool
+    type: "bool"
     default: false
-    define: LWS_WITH_SSL
+    define: "LWS_WITH_SSL"
     description: "CMake define -DLWS_WITH_SSL"
   lws_with_static:
-    type: bool
+    type: "bool"
     default: true
-    define: LWS_WITH_STATIC
+    define: "LWS_WITH_STATIC"
     description: "CMake define -DLWS_WITH_STATIC"
   lws_without_test_client:
-    type: bool
+    type: "bool"
     default: true
-    define: LWS_WITHOUT_TEST_CLIENT
+    define: "LWS_WITHOUT_TEST_CLIENT"
     description: "CMake define -DLWS_WITHOUT_TEST_CLIENT"
   lws_without_test_server:
-    type: bool
+    type: "bool"
     default: true
-    define: LWS_WITHOUT_TEST_SERVER
+    define: "LWS_WITHOUT_TEST_SERVER"
     description: "CMake define -DLWS_WITHOUT_TEST_SERVER"
   lws_without_testapps:
-    type: bool
+    type: "bool"
     default: true
-    define: LWS_WITHOUT_TESTAPPS
+    define: "LWS_WITHOUT_TESTAPPS"
     description: "CMake define -DLWS_WITHOUT_TESTAPPS"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
   tls:
     default: true
-    description: Pull in openssl for this optional capability
-    requires: [openssl]
+    description: "Pull in openssl for this optional capability"
+    requires: ["openssl"]

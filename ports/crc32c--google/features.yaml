@@ -1,40 +1,88 @@
 schema: 1
 port: crc32c--google
-
+version: "1.1.2"
+version_range: "1.0.0..6.99.99"
+license: "BSD-3-Clause"
+homepage: "https://github.com/google/crc32c"
+description: "CRC32C implementation with support for CPU-specific acceleration instructions"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/google/crc32c/tar.gz/refs/tags/{version}"
+source:
+  url: "https://codeload.github.com/google/crc32c/tar.gz/refs/tags/1.1.2"
+  strip: 1
+dependencies: []
+channels:
+  apt: "libcrc32c-dev"
+  dnf: "crc32c-devel"
+  brew: "crc32c"
+  vcpkg: "crc32c"
+
 options:
   crc32c_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: CRC32C_BUILD_TESTS
+    define: "CRC32C_BUILD_TESTS"
     description: "Build CRC32C unit tests"
   crc32c_build_benchmarks:
-    type: bool
+    type: "bool"
     default: false
-    define: CRC32C_BUILD_BENCHMARKS
+    define: "CRC32C_BUILD_BENCHMARKS"
     description: "Build CRC32C benchmarks"
   crc32c_use_glog:
-    type: bool
+    type: "bool"
     default: false
-    define: CRC32C_USE_GLOG
+    define: "CRC32C_USE_GLOG"
     description: "Use Google Logging"
   crc32c_install:
-    type: bool
+    type: "bool"
     default: true
-    define: CRC32C_INSTALL
+    define: "CRC32C_INSTALL"
     description: "Install CRC32C targets"
+
 features:
   no-tests:
     default: false
-    description: Disable upstream test suite
+    description: "Disable upstream test suite"
     args: ["-DCRC32C_BUILD_TESTS=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libcrc32c-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (crc32c-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (crc32c) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (crc32c) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew"]

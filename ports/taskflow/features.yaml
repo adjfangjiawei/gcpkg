@@ -1,47 +1,58 @@
 schema: 1
 port: taskflow
-
+version: "4.1.0"
+version_range: "4.0.0..9.99.99"
+license: "MIT"
+homepage: "https://github.com/taskflow/taskflow"
+description: "Header-only C++ parallel task programming library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/taskflow/taskflow/tar.gz/refs/tags/v{version}"
-# Header-only C++ task-graph parallelism library.
+source:
+  url: "https://codeload.github.com/taskflow/taskflow/tar.gz/refs/tags/v4.1.0"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 options:
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   tf_build_benchmarks:
-    type: bool
+    type: "bool"
     default: false
-    define: TF_BUILD_BENCHMARKS
+    define: "TF_BUILD_BENCHMARKS"
     description: "CMake define -DTF_BUILD_BENCHMARKS"
   tf_build_examples:
-    type: bool
+    type: "bool"
     default: false
-    define: TF_BUILD_EXAMPLES
+    define: "TF_BUILD_EXAMPLES"
     description: "CMake define -DTF_BUILD_EXAMPLES"
   tf_build_profiler:
-    type: bool
+    type: "bool"
     default: false
-    define: TF_BUILD_PROFILER
+    define: "TF_BUILD_PROFILER"
     description: "CMake define -DTF_BUILD_PROFILER"
   tf_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: TF_BUILD_TESTS
+    define: "TF_BUILD_TESTS"
     description: "CMake define -DTF_BUILD_TESTS"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

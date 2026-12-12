@@ -1,30 +1,43 @@
 schema: 1
 port: llhttp--nodejs
-
+version: "9.5.0"
+version_range: "9.0.0..14.99.99"
+license: "MIT"
+homepage: "https://llhttp.org"
+description: "Node.js HTTP/1.x parser library in C"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/nodejs/llhttp/tar.gz/refs/tags/release/v{version}"
+source:
+  url: "https://codeload.github.com/nodejs/llhttp/tar.gz/refs/tags/release/v9.5.0"
+  strip: 1
+dependencies: ["suites/cmake"]
+
 options:
   build_static_libs:
-    type: bool
+    type: "bool"
     default: true
-    define: BUILD_STATIC_LIBS
+    define: "BUILD_STATIC_LIBS"
     description: "Build static libllhttp"
   build_shared_libs:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_SHARED_LIBS
+    define: "BUILD_SHARED_LIBS"
     description: "Build shared libllhttp"
+
 features:
   no-tests:
     default: false
-    description: Disable upstream test suite
+    description: "Disable upstream test suite"
     args: ["-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_STATIC_LIBS=ON", "-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON", "-DBUILD_STATIC_LIBS=OFF"]
     conflicts: ["static"]

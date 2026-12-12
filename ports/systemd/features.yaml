@@ -1,64 +1,74 @@
 schema: 1
 port: systemd
-
+version: "262.2"
+version_range: "262.0.0..267.99.99"
+license: "LGPL-2.1/GPL-2.0"
+homepage: "https://systemd.io"
+description: "systemd: libsystemd/libudev and the system/service manager"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 2
 url_template: "https://github.com/systemd/systemd/archive/refs/tags/v{version}.tar.gz"
-# ONE feature description per library. Enabled features inject
-# build arguments without editing build.lua.
+source:
+  url: "https://github.com/systemd/systemd/archive/refs/tags/v262.2.tar.gz"
+  strip: 1
+dependencies: ["suites/meson"]
+
 options:
   default_library:
-    type: enum
+    type: "enum"
     default: "static"
     values: ["static", "shared", "both"]
     meson: "default_library"
     description: "Build static, shared, or both libraries (-Ddefault_library)"
   hwdb:
-    type: bool
+    type: "bool"
     default: false
     meson: "hwdb"
     description: "Meson option -Dhwdb"
   link_udev_shared:
-    type: bool
+    type: "bool"
     default: false
     meson: "link-udev-shared"
     description: "Meson option -Dlink-udev-shared"
   man:
-    type: enum
+    type: "enum"
     default: "disabled"
     values: ["enabled", "disabled", "auto"]
     meson: "man"
     description: "Meson option -Dman"
   mode:
-    type: string
+    type: "string"
     default: "developer"
     meson: "mode"
     description: "Meson option -Dmode"
   split_bin:
-    type: bool
+    type: "bool"
     default: false
     meson: "split-bin"
     description: "Meson option -Dsplit-bin"
   split_usr:
-    type: bool
+    type: "bool"
     default: false
     meson: "split-usr"
     description: "Meson option -Dsplit-usr"
   static_libsystemd:
-    type: bool
+    type: "bool"
     default: false
     meson: "static-libsystemd"
     description: "Meson option -Dstatic-libsystemd"
   static_libudev:
-    type: bool
+    type: "bool"
     default: false
     meson: "static-libudev"
     description: "Meson option -Dstatic-libudev"
   tests:
-    type: bool
+    type: "bool"
     default: false
     meson: "tests"
     description: "Meson option -Dtests"
   translations:
-    type: bool
+    type: "bool"
     default: false
     meson: "translations"
     description: "Meson option -Dtranslations"
@@ -66,14 +76,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-Ddefault_library=static"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-Ddefault_library=shared"]
     conflicts: ["static"]

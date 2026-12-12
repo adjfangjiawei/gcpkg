@@ -1,1 +1,5 @@
-project: libpsl-lookup
+name: libpsl-public_suffix_lookup
+version: 0.1.0
+dependencies:
+  - libpsl--rockdaboot
+project: "libpsl-lookup"

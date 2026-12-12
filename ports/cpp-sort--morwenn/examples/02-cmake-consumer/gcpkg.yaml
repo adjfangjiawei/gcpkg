@@ -1,3 +1,5 @@
-project: cppsort-cmake
+name: cpp-sort-02-cmake-consumer
+version: 0.1.0
 dependencies:
-  - cpp-sort
+  - cpp-sort--morwenn
+project: "cppsort-cmake"

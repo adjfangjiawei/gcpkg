@@ -5,19 +5,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 
 return recipe.autotools {
-    name = "nettle--gnu",
-    version = "3.10",
-    license = "LGPL-2.1",
-    homepage = "https://www.lysator.liu.se/~nisse/nettle/",
-    description = "Nettle low-level cryptographic library",
-    source = {
-        url = "https://ftp.gnu.org/gnu/nettle/nettle-3.10.tar.gz",
-        sha256 = "b4c518adb174e484cb4acea54118f02380c7133771e7e9beb98a0787194ee47c",
-        strip = 1,
-    },
-    dependencies = {
-        "gmp--gmplib",
-      },
     autotools = {
         args = {},
     },

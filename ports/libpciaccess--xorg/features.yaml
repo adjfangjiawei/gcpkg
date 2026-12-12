@@ -1,18 +1,29 @@
 schema: 1
 port: libpciaccess--xorg
-
+version: "0.18.1"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://gitlab.freedesktop.org/xorg/lib/libpciaccess"
+description: "Generic PCI access library (X.org)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://www.x.org/archive/individual/lib/libpciaccess-{version}.tar.xz"
-# ONE feature description per library. Enabled features inject
-# build arguments without editing build.lua.
+source:
+  strip: 1
+  sha256: "4af43444b38adb5545d0ed1c2ce46d9608cc47b31c2387fc5181656765a6fa76"
+  url: "https://www.x.org/archive/individual/lib/libpciaccess-0.18.1.tar.xz"
+dependencies: ["zlib--madler", "suites/meson"]
+
 options:
   default_library:
-    type: enum
+    type: "enum"
     default: "static"
     values: ["static", "shared", "both"]
     meson: "default_library"
     description: "Build static, shared, or both libraries (-Ddefault_library)"
   zlib:
-    type: enum
+    type: "enum"
     default: "enabled"
     values: ["enabled", "disabled", "auto"]
     meson: "zlib"
@@ -21,14 +32,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-Ddefault_library=static"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-Ddefault_library=shared"]
     conflicts: ["static"]

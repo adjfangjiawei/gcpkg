@@ -1,3 +1,6 @@
-project: dr-mp3-cmake
+name: dr-libs-mp3-02-cmake-consumer
+version: 0.1.0
 dependencies:
+  - dr-libs--mackron/mp3
   - dr-mp3
+project: "dr-mp3-cmake"

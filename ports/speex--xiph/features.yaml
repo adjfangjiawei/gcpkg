@@ -1,25 +1,37 @@
 schema: 1
 port: speex--xiph
+version: "1.2.1"
+version_range: "1.0.0..6.99.99"
+license: "BSD-3-Clause"
+homepage: "https://www.speex.org"
+description: "Patent-free speech audio compression format and library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://downloads.xiph.org/releases/speex/speex-{version}.tar.gz"
+source:
+  url: "https://downloads.xiph.org/releases/speex/speex-1.2.1.tar.gz"
+  strip: 1
+dependencies: ["suites/autotools"]
 
 options:
   binaries:
-    type: bool
+    type: "bool"
     default: false
     enable: "binaries"
     description: "Build speexenc and speexdec CLI tools"
   fixed_point:
-    type: bool
+    type: "bool"
     default: false
     enable: "fixed-point"
     description: "Compile without floating-point arithmetic (fixed-point DSP)"
   sse:
-    type: bool
+    type: "bool"
     default: true
     enable: "sse"
     description: "Enable SSE SIMD optimizations"
   valgrind:
-    type: bool
+    type: "bool"
     default: false
     enable: "valgrind"
     description: "Enable Valgrind extra checks"
@@ -27,11 +39,11 @@ options:
 features:
   static:
     default: true
-    description: Build static libspeex.a
+    description: "Build static libspeex.a"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libspeex.so
+    description: "Build shared libspeex.so"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(expected_or_else_recovery LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(expected CONFIG REQUIRED)
+add_executable(expected_or_else_recovery src/main.cpp)
+target_link_libraries(expected_or_else_recovery PRIVATE expected::expected)

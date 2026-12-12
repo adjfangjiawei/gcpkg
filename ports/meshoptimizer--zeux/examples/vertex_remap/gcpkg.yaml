@@ -1,1 +1,5 @@
-project: meshoptimizer-remap
+name: meshoptimizer-vertex_remap
+version: 0.1.0
+dependencies:
+  - meshoptimizer--zeux
+project: "meshoptimizer-remap"

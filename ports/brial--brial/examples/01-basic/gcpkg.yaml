@@ -1,0 +1,4 @@
+name: brial-01-basic
+version: 0.1.0
+dependencies:
+  - brial--brial

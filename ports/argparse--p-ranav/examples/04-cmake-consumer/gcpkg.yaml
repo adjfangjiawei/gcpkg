@@ -1,3 +1,5 @@
-project: argparse-cmake
+name: argparse-04-cmake-consumer
+version: 0.1.0
 dependencies:
-  - argparse
+  - argparse--p-ranav
+project: "argparse-cmake"

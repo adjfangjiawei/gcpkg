@@ -1,1 +1,5 @@
-project: fribidi-utf8
+name: fribidi-utf8-charset
+version: 0.1.0
+dependencies:
+  - fribidi
+project: "fribidi-utf8"

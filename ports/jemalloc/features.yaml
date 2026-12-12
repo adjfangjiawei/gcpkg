@@ -1,51 +1,63 @@
 schema: 1
 port: jemalloc
-
+version: "5.3.0"
+version_range: "5.0.0..10.99.99"
+license: "BSD-2-Clause"
+homepage: "https://github.com/jemalloc/jemalloc"
+description: "Scalable concurrent malloc implementation"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://github.com/jemalloc/jemalloc/releases/download/{version}/jemalloc-{version}.tar.bz2"
-# jemalloc; ships a generated configure.
+source:
+  url: "https://github.com/jemalloc/jemalloc/releases/download/5.3.0/jemalloc-5.3.0.tar.bz2"
+  sha256: "2db82d1e7119df3e71b7640219b6dfe84789bc0537983c3b7ac4f7189aecfeaa"
+  strip: 1
+dependencies: ["suites/autotools"]
+
 options:
   cxx:
-    type: bool
+    type: "bool"
     default: true
     enable: "cxx"
     description: "Enable C++ operator new/delete integration"
   debug:
-    type: bool
+    type: "bool"
     default: false
     enable: "debug"
     description: "Enable assertions and diagnostic checks"
   doc:
-    type: bool
+    type: "bool"
     default: false
     enable: "doc"
     description: "Build jemalloc documentation"
   examples:
-    type: bool
+    type: "bool"
     default: false
     enable: "examples"
     description: "Build jemalloc examples"
   fill:
-    type: bool
+    type: "bool"
     default: true
     enable: "fill"
     description: "Enable junk/zero memory filling support"
   prof:
-    type: bool
+    type: "bool"
     default: false
     enable: "prof"
     description: "Enable heap profiling support"
   prof_libunwind:
-    type: bool
+    type: "bool"
     default: false
     enable: "prof-libunwind"
     description: "Use libunwind for heap profiling backtraces"
   stats:
-    type: bool
+    type: "bool"
     default: true
     enable: "stats"
     description: "Enable statistics gathering and malloc_stats_print"
   xmalloc:
-    type: bool
+    type: "bool"
     default: false
     enable: "xmalloc"
     description: "Enable xmalloc abort-on-OOM option"
@@ -53,14 +65,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

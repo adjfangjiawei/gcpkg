@@ -1,1 +1,5 @@
-project: libsamplerate-sine
+name: libsamplerate-resample_sine
+version: 0.1.0
+dependencies:
+  - libsamplerate--libsndfile
+project: "libsamplerate-sine"

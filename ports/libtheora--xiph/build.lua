@@ -5,19 +5,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 
 return recipe.autotools {
-    name = "libtheora--xiph",
-    version = "1.1.1",
-    license = "BSD-3-Clause",
-    homepage = "https://xiph.org/theora/",
-    description = "Theora video codec on libogg",
-    source = {
-        url = "https://downloads.xiph.org/releases/theora/libtheora-1.1.1.tar.xz",
-        sha256 = "f36da409947aa2b3dcc6af0a8c2e3144bc19db2ed547d64e9171c59c66561c61",
-        strip = 1,
-    },
-    dependencies = {
-        "libogg--xiph",
-      },
     autotools = {
         args = {},
     },

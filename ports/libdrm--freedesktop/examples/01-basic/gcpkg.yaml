@@ -1,0 +1,4 @@
+name: libdrm-01-basic
+version: 0.1.0
+dependencies:
+  - libdrm--freedesktop

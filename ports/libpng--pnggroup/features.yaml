@@ -1,63 +1,74 @@
 schema: 1
 port: libpng--pnggroup
-
+version: "1.6.59"
+version_range: "1.0.0..6.99.99"
+license: "libpng-2.0"
+homepage: "https://www.libpng.org/pub/png/libpng.html"
+description: "PNG image format library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/pnggroup/libpng/tar.gz/refs/tags/v{version}"
-# PNG library on the existing zlib port; headers also under include/libpng16.
-# Feature switches for this port.
+source:
+  url: "https://codeload.github.com/pnggroup/libpng/tar.gz/refs/tags/v1.6.59"
+  sha256: "2540302a1844ad2b2b501977abecfa850f265f97b78f065a712ab4074a89f5b5"
+  strip: 1
+dependencies: ["zlib--madler", "suites/cmake"]
+
 options:
   png_build_zlib:
-    type: bool
+    type: "bool"
     default: false
-    define: PNG_BUILD_ZLIB
+    define: "PNG_BUILD_ZLIB"
     description: "[Deprecated; please use ZLIB_ROOT]"
   png_executables:
-    type: bool
+    type: "bool"
     default: true
-    define: PNG_EXECUTABLES
+    define: "PNG_EXECUTABLES"
     description: "[Deprecated; please use PNG_TOOLS]"
   png_framework:
-    type: bool
+    type: "bool"
     default: false
-    define: PNG_FRAMEWORK
+    define: "PNG_FRAMEWORK"
     description: "Build libpng as a framework bundle (not available on this platform)"
   png_hardware_optimizations:
-    type: bool
+    type: "bool"
     default: true
-    define: PNG_HARDWARE_OPTIMIZATIONS
+    define: "PNG_HARDWARE_OPTIMIZATIONS"
     description: "Enable hardware optimizations"
   png_shared:
-    type: bool
+    type: "bool"
     default: true
-    define: PNG_SHARED
+    define: "PNG_SHARED"
     description: "Build libpng as a shared library"
   png_static:
-    type: bool
+    type: "bool"
     default: true
-    define: PNG_STATIC
+    define: "PNG_STATIC"
     description: "Build libpng as a static library"
   png_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: PNG_TESTS
+    define: "PNG_TESTS"
     description: "Build the libpng tests"
   png_tools:
-    type: bool
+    type: "bool"
     default: false
-    define: PNG_TOOLS
+    define: "PNG_TOOLS"
     description: "Build the libpng tools"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
     args: ["-DPNG_TESTS=OFF", "-DBUILD_TESTING=OFF"]
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DPNG_STATIC=ON", "-DPNG_SHARED=OFF", "-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DPNG_SHARED=ON", "-DPNG_STATIC=OFF", "-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

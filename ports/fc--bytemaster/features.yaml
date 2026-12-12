@@ -1,15 +1,26 @@
 schema: 1
 port: fc--bytemaster
+version: "0.0.2024-6ac0085"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://github.com/bytemaster/fc"
+description: "Fast Compiling C++ utility, crypto, reflection, and async library (bytemaster/fc)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+source:
+  url: "https://codeload.github.com/bytemaster/fc/tar.gz/6ac0085e4046"
+  strip: 1
+dependencies: ["boost--boostorg", "openssl", "zlib--madler", "suites/cmake"]
 
-options: {}
 features:
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]

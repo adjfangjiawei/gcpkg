@@ -1,17 +1,28 @@
 schema: 1
 port: popt--rpm-software-management
-
+version: "1.19"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://github.com/rpm-software-management/popt"
+description: "Command line option parsing library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://github.com/rpm-software-management/popt/archive/refs/tags/popt-{version}-release.tar.gz"
-# ONE feature description per library. Enabled features inject
-# build arguments without editing build.lua.
+source:
+  url: "https://github.com/rpm-software-management/popt/archive/refs/tags/popt-1.19-release.tar.gz"
+  strip: 1
+  sha256: "6eb40d650526cb9fe63eb4415bcecdf9cf306f7556e77eff689abc5a44670060"
+dependencies: ["suites/autotools"]
+
 options:
   nls:
-    type: bool
+    type: "bool"
     default: false
     enable: "nls"
     description: "Enable Native Language Support (--enable-nls)"
   silent_rules:
-    type: bool
+    type: "bool"
     default: true
     enable: "silent-rules"
     description: "Use less verbose build output"
@@ -19,14 +30,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared"]
     conflicts: ["static"]

@@ -1,17 +1,28 @@
 schema: 1
 port: libidn--gnu
-
+version: "1.42"
+version_range: "1.0.0..6.99.99"
+license: "LGPL-2.1"
+homepage: "https://www.gnu.org/software/libidn"
+description: "Internationalized domain-name (IDNA) library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://ftp.gnu.org/gnu/libidn/libidn-{version}.tar.gz"
-# IDNA2003 stringprep library; GNU autotools.
-# Feature switches for this port.
+source:
+  strip: 1
+  sha256: "d6c199dcd806e4fe279360cb4b08349a0d39560ed548ffd1ccadda8cdecb4723"
+  url: "https://ftp.gnu.org/gnu/libidn/libidn-1.42.tar.gz"
+dependencies: ["suites/autotools"]
+
 options:
   doc:
-    type: bool
+    type: "bool"
     default: false
     enable: "doc"
     description: "Configure switch --enable-doc / --disable-doc"
   nls:
-    type: bool
+    type: "bool"
     default: false
     enable: "nls"
     description: "Configure switch --enable-nls / --disable-nls"
@@ -19,14 +30,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

@@ -1,1 +1,5 @@
-project: libcbor-map
+name: libcbor-map_encode_decode
+version: 0.1.0
+dependencies:
+  - libcbor--pjk
+project: "libcbor-map"

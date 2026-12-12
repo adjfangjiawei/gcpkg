@@ -236,17 +236,6 @@ local function run_upstream_tests(ctx)
 end
 
 return recipe.cmake {
-    name = "tomlplusplus--marzer",
-    version = VERSION,
-    license = "MIT",
-    homepage = "https://github.com/marzer/tomlplusplus",
-    description = "Header-only TOML parser and serializer for C++17",
-    source = {
-        url = "https://codeload.github.com/marzer/tomlplusplus/tar.gz/refs/tags/v3.4.0",
-        sha256 = SOURCE_SHA,
-        strip = 1,
-    },
-    dependencies = {},
     cmake = {
         defines = { CMAKE_BUILD_TYPE = "Release", CMAKE_INSTALL_INCLUDEDIR = "include", CMAKE_INSTALL_LIBDIR = "lib", CMAKE_INSTALL_DATADIR = "share", CMAKE_INSTALL_DATAROOTDIR = "share" },
     },

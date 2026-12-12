@@ -1,16 +1,23 @@
 schema: 1
 port: pegtl--taocpp
 version: "4.0.2"
+version_range: "4.0.0..9.99.99"
 license: "BSL-1.0"
 homepage: "https://github.com/taocpp/PEGTL"
 description: "Parsing Expression Grammar Template Library (C++17 header-only)"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/taocpp/PEGTL/tar.gz/refs/tags/{version}"
 source:
   strip: 1
   url: "https://codeload.github.com/taocpp/PEGTL/tar.gz/refs/tags/4.0.2"
 dependencies: []
+channels:
+  apt: "tao-pegtl-dev"
+  dnf: "pegtl-devel"
+  pacman: "pegtl"
+  vcpkg: "pegtl"
 
 options:
   pegtl_build_tests:
@@ -39,3 +46,32 @@ features:
     description: "Build shared libraries"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
+  header-only:
+    default: true
+    description: "Install from source into gcpkg store (default)"
+    conflicts: ["system", "apt", "dnf", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["header-only", "apt", "dnf", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (tao-pegtl-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["header-only", "system", "dnf", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (pegtl-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["header-only", "system", "apt", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (pegtl) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["header-only", "system", "apt", "dnf", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (pegtl) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["header-only", "system", "apt", "dnf", "pacman"]

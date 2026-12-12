@@ -1,1 +1,5 @@
-project: blake3-oneshot
+name: blake3-01-oneshot-hash
+version: 0.1.0
+dependencies:
+  - blake3--blake3-team
+project: "blake3-oneshot"

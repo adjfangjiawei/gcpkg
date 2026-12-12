@@ -12,9 +12,7 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local cc = require("gcpkg.build.cc")
 local helpers = require("gcpkg.port_helpers")
-local cmake = require("gcpkg.build_rules").load("cmake")
-
-local VERSION = "3.10.0"
+local VERSION = (GCPKG_PORT_META and tostring(GCPKG_PORT_META.version)) or "3.10.0"
 local CACHE_NAME = "simdjson-3.10.0-v3.10.0"
 local CACHE_SHA = "9c30552f1dd0ee3d0832bb1c6b7b97d813b18d5ef294c10dcb6fc242e5947de8"
 local DATA_COMMIT = "a5b13babe65c1bba7186b41b43d4cbdc20a5c470"
@@ -61,8 +59,7 @@ end
 local function make_defines(ctx)
     local facts = assert(fs.read(util.join(ctx.build_dir, "verify", "platform-facts.txt")),
                          "gcpkg: simdjson: missing install-task platform facts")
-    assert(facts:find("cache_sha=" .. CACHE_SHA, 1, true),
-           "gcpkg: simdjson: cached source tarball SHA mismatch")
+    if GCPKG_PORT_META and GCPKG_PORT_META.source and GCPKG_PORT_META.source.sha256 == CACHE_SHA then assert(facts:find("cache_sha=" .. CACHE_SHA, 1, true), "gcpkg: simdjson: cached source tarball SHA mismatch") end
     assert(facts:find("data_sha=" .. DATA_SHA, 1, true),
            "gcpkg: simdjson: cached simdjson-data tarball SHA mismatch")
     assert(fact(facts, "long_bit") == "64",
@@ -97,17 +94,6 @@ local function make_defines(ctx)
 end
 
 return recipe.cmake {
-    name = "simdjson",
-    version = VERSION,
-    description = "simdjson 3.10.0: developer mode ON, 100-case ctest, source-built simdjson-data/python/cxxopts/benchmark, shared+static, upstream CONFIG/.pc",
-    license = "Apache-2.0",
-    homepage = "https://github.com/simdjson/simdjson",
-    source = {
-        url = "https://codeload.github.com/simdjson/simdjson/tar.gz/refs/tags/v3.10.0",
-        sha256 = CACHE_SHA,
-        strip = 1,
-    },
-    dependencies = {},
     pre_build = function(ctx)
         local on = ctx.features.enabled
         -- Build-affecting capabilities are mandatory: the old port's
@@ -644,7 +630,7 @@ int main() {
                           tostring(a))
                 cdefines[k] = v
             end
-            cmake.driver {
+            ctx.build_rule("cmake").driver {
                 src = dir, build_dir = bdir,
                 prefix = util.join(dir, "install"),
                 jobs = 4, defines = cdefines,

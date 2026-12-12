@@ -1,19 +1,72 @@
 schema: 1
 port: cppzmq--zeromq
+version: "4.11.0"
+version_range: "4.0.0..9.99.99"
+license: "MIT"
+homepage: "https://github.com/zeromq/cppzmq"
+description: "Header-only C++ binding for libzmq"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/zeromq/cppzmq/tar.gz/refs/tags/v{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/zeromq/cppzmq/tar.gz/refs/tags/v4.11.0"
+dependencies: ["libzmq--zeromq"]
+channels:
+  apt: "cppzmq-dev"
+  dnf: "cppzmq-devel"
+  brew: "cppzmq"
+  pacman: "cppzmq"
+  vcpkg: "cppzmq"
 
 options:
   cppzmq_build_tests:
-    type: bool
+    type: "bool"
     default: false
-    define: CPPZMQ_BUILD_TESTS
+    define: "CPPZMQ_BUILD_TESTS"
     description: "Build cppzmq unit tests"
 
 features:
   no-tests:
     default: false
-    description: Skip cppzmq tests
+    description: "Skip cppzmq tests"
     args: ["-DCPPZMQ_BUILD_TESTS=OFF"]
   header-only:
     default: true
-    description: Header-only C++ bindings for libzmq
+    description: "Header-only C++ bindings for libzmq"
+  cmake:
+    default: true
+    description: "Build from source via CMake + Ninja (default)"
+    requires: ["suites/cmake"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (cppzmq-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (cppzmq-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install via channels/brew (cppzmq) (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (cppzmq) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (cppzmq) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]

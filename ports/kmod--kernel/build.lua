@@ -3,17 +3,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.meson {
-    name = "kmod--kernel",
-    version = "34.2",
-    description = "Linux kernel module handling library and tools",
-    license = "LGPL-2.1",
-    homepage = "https://git.kernel.org/pub/scm/utils/kernel/kmod/kmod.git",
-    source = {
-        url = "https://mirrors.edge.kernel.org/pub/linux/utils/kernel/kmod/kmod-34.2.tar.xz",
-        sha256 = "5a5d5073070cc7e0c7a7a3c6ec2a0e1780850c8b47b3e3892226b93ffcb9cb54",
-        strip = 1,
-    },
-    dependencies = {},
     meson = {
         options = function(ctx)
             return {

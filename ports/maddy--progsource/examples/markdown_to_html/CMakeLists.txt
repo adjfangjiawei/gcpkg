@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(maddy_markdown_to_html LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(maddy CONFIG REQUIRED)
+add_executable(maddy_markdown_to_html main.cpp)
+target_link_libraries(maddy_markdown_to_html PRIVATE maddy::maddy)

@@ -1,17 +1,24 @@
 schema: 1
 port: immer--arximboldi
 version: "0.9.1"
+version_range: "0.0.0..5.99.99"
 license: "BSL-1.0"
 homepage: "https://github.com/arximboldi/immer"
 description: "Header-only immutable and persistent data structures"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/arximboldi/immer/tar.gz/refs/tags/v{version}"
 source:
   strip: 1
   url: "https://codeload.github.com/arximboldi/immer/tar.gz/refs/tags/v0.9.1"
   sha256: "b18b92ba60ec3186dc36ef671d3c2ae542cbb63eb6dc0e258476c6111a67c971"
 dependencies: []
+channels:
+  apt: "libimmer-dev"
+  dnf: "immer-devel"
+  pacman: "immer"
+  vcpkg: "immer"
 
 options:
   cxx_standard:
@@ -27,3 +34,29 @@ features:
   header-only:
     default: true
     description: "Install headers and compile a probe translation unit"
+    conflicts: ["system", "apt", "dnf", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via channels/system (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["header-only", "apt", "dnf", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install via channels/apt (libimmer-dev) (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["header-only", "system", "dnf", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install via channels/dnf (immer-devel) (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["header-only", "system", "apt", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install via channels/pacman (immer) (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["header-only", "system", "apt", "dnf", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Install via channels/vcpkg (immer) (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["header-only", "system", "apt", "dnf", "pacman"]

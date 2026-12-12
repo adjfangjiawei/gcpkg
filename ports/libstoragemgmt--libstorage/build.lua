@@ -5,20 +5,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 
 return recipe.autotools {
-    name = "libstoragemgmt--libstorage",
-    version = "1.11.0",
-    license = "LGPL-2.1",
-    homepage = "https://github.com/libstorage/libstoragemgmt",
-    description = "Storage array management library",
-    source = {
-        url = "https://codeload.github.com/libstorage/libstoragemgmt/tar.gz/refs/tags/1.11.0",
-        sha256 = "9abd55b76b99bafac5448eb1b57166d2ec633ff76c929db1473c85efb900dbab",
-        strip = 1,
-    },
-    dependencies = {
-        "glib--gnome",
-        "libnvme--linux-nvme",
-      },
     autotools = {
         args = {},
     },

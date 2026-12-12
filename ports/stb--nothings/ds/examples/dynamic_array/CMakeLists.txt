@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(stb_ds_dynamic_array LANGUAGES C)
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+find_package(stb-ds CONFIG REQUIRED)
+add_executable(stb_ds_dynamic_array main.c)
+target_link_libraries(stb_ds_dynamic_array PRIVATE stb-ds::stb-ds)

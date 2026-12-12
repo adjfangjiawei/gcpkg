@@ -1,18 +1,20 @@
 schema: 1
 port: ocaml/compiler
 version: "5.5.2"
+version_range: "5.0.0..10.99.99"
 license: "LGPL-2.1-only WITH OCaml-LGPL-linking-exception"
 homepage: "https://ocaml.org"
 description: "OCaml functional/imperative/OO language compiler and runtime"
-abi_surface: tool
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 source:
   url: "https://codeload.github.com/ocaml/ocaml/tar.gz/refs/tags/5.5.2"
   strip: 1
-dependencies: ["zstd--facebook"]
+dependencies: ["zstd--facebook", "suites/autotools"]
 
-options: {}
 features:
   default:
     default: true
-    description: OCaml 5.x native compiler build
+    description: "OCaml 5.x native compiler build"
     args: []

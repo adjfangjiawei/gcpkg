@@ -1,27 +1,38 @@
 schema: 1
 port: mpfr--gnu
-
+version: "4.2.2"
+version_range: "4.0.0..9.99.99"
+license: "LGPL-3.0"
+homepage: "https://www.mpfr.org"
+description: "GNU MPFR multiple-precision floating point"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://ftp.gnu.org/gnu/mpfr/mpfr-{version}.tar.xz"
-# Needs gmp (dependency env supplies -I/-L/-lgmp).
-# Feature switches for this port.
+source:
+  url: "https://ftp.gnu.org/gnu/mpfr/mpfr-4.2.2.tar.xz"
+  strip: 1
+  sha256: "b67ba0383ef7e8a8563734e2e889ef5ec3c3b898a01d00fa0a6869ad81c6ce01"
+dependencies: ["gmp--gmplib", "suites/autotools"]
+
 options:
   assert:
-    type: bool
+    type: "bool"
     default: false
     enable: "assert"
     description: "Enable internal assertions"
   decimal_float:
-    type: bool
+    type: "bool"
     default: false
     enable: "decimal-float"
     description: "Enable decimal floating-point support"
   float128:
-    type: bool
+    type: "bool"
     default: false
     enable: "float128"
     description: "Enable _Float128 / __float128 support"
   thread_safe:
-    type: bool
+    type: "bool"
     default: true
     enable: "thread-safe"
     description: "Build thread-safe libmpfr using TLS"
@@ -29,14 +40,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]

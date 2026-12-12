@@ -1,0 +1,4 @@
+name: srt-01-basic
+version: 0.1.0
+dependencies:
+  - srt--haivision

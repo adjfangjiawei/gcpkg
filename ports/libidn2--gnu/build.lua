@@ -5,19 +5,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 
 return recipe.autotools {
-    name = "libidn2--gnu",
-    version = "2.3.8",
-    license = "LGPL-2.1",
-    homepage = "https://www.gnu.org/software/libidn/",
-    description = "GNU internationalized domain name library (IDNA2008)",
-    source = {
-        url = "https://ftp.gnu.org/gnu/libidn/libidn2-2.3.8.tar.gz",
-        sha256 = "f557911bf6171621e1f72ff35f5b1825bb35b52ed45325dcdee931e5d3c0787a",
-        strip = 1,
-    },
-    dependencies = {
-        "libunistring--gnu",
-      },
     autotools = {
         args = {},
     },

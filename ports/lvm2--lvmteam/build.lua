@@ -5,20 +5,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 
 return recipe.autotools {
-    name = "lvm2--lvmteam",
-    version = "2.03.43",
-    license = "GPL-2.0/LGPL-2.1",
-    homepage = "https://sourceware.org/lvm2/",
-    description = "device-mapper / LVM2 and libdevmapper",
-    source = {
-        url = "https://codeload.github.com/lvmteam/lvm2/tar.gz/refs/tags/v2_03_43",
-        sha256 = "e1732b3ffb885480f37addd65d2933c278f5182135b8b1305eba92851e13bc94",
-        strip = 1,
-    },
-    dependencies = {
-        "util-linux",
-        "libaio--pagure",
-      },
     autotools = {
         args = {},
     },

@@ -1,5 +1,5 @@
-schema: 1
 name: upx-upx_version
 version: 0.1.0
 dependencies:
-  upx: {}
+  - upx
+schema: 1

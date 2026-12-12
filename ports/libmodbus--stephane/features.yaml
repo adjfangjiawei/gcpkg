@@ -1,17 +1,27 @@
 schema: 1
 port: libmodbus--stephane
-
+version: "3.2.0"
+version_range: "3.0.0..8.99.99"
+license: "LGPL-2.1"
+homepage: "https://libmodbus.org"
+description: "Modbus protocol library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/stephane/libmodbus/tar.gz/refs/tags/v{version}"
-# Modbus library; GitHub tag needs autoreconf first.
-# Feature switches for this port.
+source:
+  url: "https://codeload.github.com/stephane/libmodbus/tar.gz/refs/tags/v3.2.0"
+  strip: 1
+dependencies: ["suites/autotools"]
+
 options:
   nls:
-    type: bool
+    type: "bool"
     default: false
     enable: "nls"
     description: "Enable Native Language Support (--enable-nls)"
   silent_rules:
-    type: bool
+    type: "bool"
     default: true
     enable: "silent-rules"
     description: "Use less verbose build output"
@@ -19,14 +29,14 @@ options:
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]
