@@ -1,0 +1,4 @@
+name: qoi-cli-01-convert-png-qoi
+version: 0.1.0
+dependencies:
+  - qoi--phoboslab/cli

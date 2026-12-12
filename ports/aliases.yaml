@@ -1267,6 +1267,8 @@ aliases:
   qhull-cli: qhull/cli
   qhull-cli--qhull: qhull/cli
   qoi: qoi--phoboslab
+  qoi-headers: qoi--phoboslab/headers
+  qoiconv: qoi--phoboslab/cli
   qt-5compat: qt/5compat
   qt-base: qt/base
   qt-charts: qt/charts

@@ -1,0 +1,4 @@
+name: qoi-headers-01-encode-decode
+version: 0.1.0
+dependencies:
+  - qoi--phoboslab/headers

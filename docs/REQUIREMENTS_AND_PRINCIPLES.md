@@ -1,6 +1,6 @@
-# gcpkg 核心工程要求与不可违背的架构原则（永久存根）
+# gcpkg 架构原则与工程规范
 
-> **本文档是 `gcpkg` 仓库的永久工程宪法**，集中记录所有经过确认的核心架构要求、原子化 Port 编写规范、ABI/兼容/迁移红线与远程构建范式。任何新增 Port、重构或内核改动均须严格遵守，**严禁在后续迭代中遗忘或退化**。
+> 本文档定义 `gcpkg` 的核心架构边界、原子化 Port 设计规范、编译器与 ABI 兼容治理模型、4 级迁移机制、远程构建范式及生态路线图，面向所有开发者与 Port 贡献者。
 
 ---
 
@@ -19,8 +19,8 @@
 4. **库名优先的任意深度树形注册表**：
    - 规范 Port ID 即相对路径 `<pkg>--<owner>[/<subport>...]`（官方大生态省略 owner 后缀，如 `abseil/*`、`llvm-project/*`、`chromium/*`、`ffmpeg/*`），Store 扁平键采用 `/` → `__`。
    - 禁止扁平代理/重复伞包目录：所有伞包位于 `<family>/build.lua`，组件嵌套在 `<family>/<component>/build.lua`，短名一律在 `ports/aliases.yaml` 显式映射。
-5. **全局 Store 与测试目录隔离铁律**：
-   - 本工作区全局 Store 固定为 `F:\SoftwareDevelop\gcpkg\gcpkgstore`（WSL 路径 `/mnt/f/SoftwareDevelop/gcpkg/gcpkgstore`），所有临时验收项目、示例拷贝构建与迁移重定位测试固定置于 `F:\SoftwareDevelop\gcpkg\gcpkgtest`，严禁污染 WSL 维护目录（`/root/.gcpkg`、`/root/.config/gcpkg`、`/root/.cache/gcpkg`、`/tmp/gcpkg*`）。
+5. **Store 与项目工作区隔离**：
+   - 所有已安装产物、源码缓存、构建日志与临时构建目录均严格收敛在 `$GCPKG_STORE`（可通过 `--store` / `GCPKG_STORE` / `config.yaml` 配置）与项目 `.gcpkg/` 目录内，绝不写入宿主系统目录或隐藏污染用户主目录。
 
 ---
 
@@ -30,7 +30,8 @@
 
 所有大型多模块仓库（如 `abseil`、`poco`、`protobuf`、`qt`、`opencv`、`ffmpeg`、`llvm-project`、`boost`、`bullet`、`boringssl`、`chromium`、`sagemath`、`texlive`、`unreal-engine` 等）拆分为原子子包时，**必须遵守以下铁律**：
 
-1. **精简原子构建入口，零重复编译**：
+1. **追求最小可复用单元（Target-Level Atomicity）与零重复编译**：
+   - 拆分大型仓库或带 CLI/多目标的库时，优先拆到**最小可复用目标单元**（不仅限于粗粒度目录级），避免消费者因只需单个小库或头文件而被迫拉入无关目标或 CLI 工具依赖；高层目录伞包与根伞包一律零重编译组合下层原子单元。
    - 每个原子子包只配置、只编译**本模块自己的目标**，其依赖的同家族子包必须直接复用 `$GCPKG_STORE` 中已安装的产物（通过标准 `find_package(... CONFIG REQUIRED)` / `pkg-config` / IMPORTED 目标链接），严禁重复编译其他子包或用 `post_install` 暴力删除其他子包产物。
 2. **精简只去冗余，绝不丢失官方构建配置的有价值功能**：
    - 可以丢弃无关模块、冗余依赖探测、单元测试/示例/文档/CPack 包装。
@@ -115,16 +116,22 @@
 
 ---
 
-## 6. 治理节奏与未来大型生态计划
+## 6. 生态扩展与原子化演进路线
 
-1. **严格两遍审计**：Pass 1（安装验证 + 原子化与入口治理 + 规范 `examples/`）完成后，再统一执行 Pass 2（全量构建运行每一个 Port 的所有 example + 真实端口 `libc++` / `zig` / `musl` 矩阵验证）。
-2. **大型生态原子化治理清单**：Chromium、SageMath、TeX Live、Unreal Engine（含 UBT/UHT 规则插件、核心模块拆分与第三方库去重）。
+1. **极致最小单元原子化深化**：
+   - 持续将目录级多目标家族向目标级最小可复用单元演进（如 `abseil` 在现有 24 端口基础上进一步细拆 `base`/`strings`/`debugging`/`flags`/`log` 内含的多个独立编译目标，原目录保留为零重编目录级伞包）；
+   - 全面消除历史遗留的 `post_install` 产物裁剪脚本，统一迁移至精简原子构建入口。
+2. **大型生态全树原子化路线图**：
+   - **`llvm-project`（23.1.7+）**：对齐官方 Monorepo 树形目录结构（`llvm` / `clang` / `clang-tools-extra` / `lld` / `compiler-rt` / `libunwind` / `libcxxabi` / `libcxx` / `flang` / `mlir` / `lldb` / `polly` / `bolt` / `openmp` / `libc`）的细粒度组件复用；
+   - **Chromium**（`depot_tools` + 原子化组件与 GN 规则）、**SageMath**（数学计算全栈原子化）、**TeX Live**（排版引擎与工具链原子化）、**Unreal Engine**（UBT/UHT 构建规则插件、核心模块拆分与第三方库去重）。
+3. **多语言生态与真实示例覆盖**：
+   - 完善 C/C++、Rust、Go、Zig、Python、Node.js、Haskell、OCaml、Common Lisp、Dlang、Fortran 及科学计算（LAPACK/SuiteSparse）工具链与库生态，所有 Port 均配备贴合其语言与用途的真实可执行示例。
 
 ---
 
-## 7. 当前已落地系统能力清单（现状基线）
+## 7. 当前已落地系统能力清单
 
-为方便团队、贡献者与 AI Agent 快速对齐当前可用能力，以下为截至当前主干已实现并经过验证的核心能力：
+以下为当前主干已实现的核心架构与系统能力：
 
 1. **微内核与可扩展构建系统 + 安装渠道插件（零内核硬编码）**：
    - 构建系统内核 `lua/gcpkg/build/` 仅保留 5 个最小自举原语（`cc`、`make`、`autotools`、`external`、`auto`）；[ports/build-systems.yaml](../ports/build-systems.yaml) 已声明并实装 **13 套** 版本化构建规则插件（`cmake`、`gn`、`meson`、`cargo`、`zig`、`go`、`npm`、`python`、`cabal`、`dune`、`dub`、`fpm`、`asdf`）。

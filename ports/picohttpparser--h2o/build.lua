@@ -1,7 +1,8 @@
 -- Pure build procedure for picohttpparser--h2o (all static metadata & channels live in features.yaml).
 -- Upstream has no CMakeLists.txt; supports [cc] (default, zero configure), [cmake], [static]/[shared],
--- and declarative OS/foreign channels via recipe.define.
+-- full user ctx.options overrides, and declarative OS/foreign channels via recipe.define.
 local recipe = require("gcpkg.recipe")
+local optionsMod = require("gcpkg.options")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local atomic = require("gcpkg.atomic")
@@ -91,6 +92,7 @@ endif()
 end
 
 local function build_via_cc(ctx, isShared, verStr)
+    local opt = ctx.options or {}
     local libDir = util.join(ctx.prefix, "lib")
     local incDir = util.join(ctx.prefix, "include")
     fs.mkdirs(libDir)
@@ -99,11 +101,17 @@ local function build_via_cc(ctx, isShared, verStr)
     local ccBin = (ctx.compiler and ctx.compiler.cc) or (ctx.env and ctx.env.CC) or "clang"
     local arBin = gcpkg.have("llvm-ar") and "llvm-ar" or "ar"
     local soMajor = verStr:match("^(%d+)") or "1"
-    local cflags = util.concat(opt_flags_for(ctx.build_type and ctx.build_type()), { "-fPIC", "-std=c11" })
+    local baseFlags = util.concat(opt_flags_for(ctx.build_type and ctx.build_type()), { "-std=c11" })
+    if opt.pic ~= false then baseFlags[#baseFlags + 1] = "-fPIC" end
+    if opt.cflags and tostring(opt.cflags) ~= "" then
+        for tok in tostring(opt.cflags):gmatch("%S+") do baseFlags[#baseFlags + 1] = tok end
+    end
+    local cflags = optionsMod.apply_args(baseFlags, opt)
 
     local objs = cc.compile {
         sources = { util.join(ctx.src, "picohttpparser.c") },
         includes = { ctx.src },
+        defines = ctx.defines or {},
         flags = cflags,
         cxx = false,
         outdir = util.join(ctx.build_dir, "cc_objs"),
@@ -150,7 +158,8 @@ return recipe.define {
     },
     build = function(ctx)
         local on = ctx.features and ctx.features.enabled or {}
-        local isShared = on["shared"] == true
+        local opt = ctx.options or {}
+        local isShared = on["shared"] == true or ctx.linkage() == "shared"
         local verStr = norm_ver(ctx.version)
         atomic.check_version_range(ctx.name, verStr, "1.0.0", "2.99.99")
         local compdbFiles = {}
@@ -189,19 +198,24 @@ install(TARGETS picohttpparser
 install(FILES picohttpparser.h DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
 ]=], verStr, soMajor))
             local cmake = ctx.build_rule("cmake")
+            local defines = util.merge({
+                BUILD_SHARED_LIBS = isShared and "ON" or "OFF",
+                CMAKE_POSITION_INDEPENDENT_CODE = (opt.pic == false) and "OFF" or "ON",
+            }, opt.defines or {})
+            for _, k in ipairs(opt.remove_defines or {}) do defines[tostring(k)] = nil end
             local r = cmake.all {
                 name = ctx.name,
                 src = ctx.src,
                 build_dir = ctx.build_dir,
                 prefix = ctx.prefix,
-                generator = "Ninja",
+                generator = opt.generator or "Ninja",
                 build_type = (ctx.build_type and ctx.build_type()) or "Release",
-                defines = {
-                    BUILD_SHARED_LIBS = isShared and "ON" or "OFF",
-                },
+                defines = defines,
+                args = optionsMod.apply_args(ctx.feature_args(), opt),
+                build_args = opt.build_args or {},
                 exec = ctx.exec,
                 log = ctx.log,
-                jobs = ctx.jobs,
+                jobs = opt.jobs or ctx.jobs,
                 env = ctx.env,
             }
             compdbFiles = (r and r.compdb_files) or {}

@@ -1,21 +1,4 @@
--- Pure build procedure for qoi--phoboslab (all static metadata lives in features.yaml).
+-- Zero-rebuild umbrella for qoi--phoboslab (composes atomic qoi--phoboslab/headers and optional qoi--phoboslab/cli).
 local recipe = require("gcpkg.recipe")
 
-return recipe.header {
-    header = {
-        headers = { { src = "qoi.h", dst = "qoi.h" } },
-        include = "qoi.h",
-        cxx = false,
-        flags = { "-std=c11" },
-        cmake_package = "qoi",
-        cmake_target = "qoi::qoi",
-        pc_name = "qoi",
-        license_files = { "LICENSE" },
-    },
-    exports = {
-        includes = { "@PREFIX@/include" },
-        libdirs = { "@LIBDIR@" },
-        libs = {},
-        binaries = {},
-    },
-}
+return recipe.meta {}

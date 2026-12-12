@@ -1,0 +1,20 @@
+schema: 1
+port: qoi--phoboslab/cli
+version: "master"
+version_range: "master"
+license: "MIT"
+homepage: "https://github.com/phoboslab/qoi"
+description: "qoiconv command-line converter between PNG and QOI image formats"
+abi_surface: tool
+compat_ring: 0
+url_template: "https://codeload.github.com/phoboslab/qoi/tar.gz/refs/heads/{version}"
+source:
+  url: "https://codeload.github.com/phoboslab/qoi/tar.gz/refs/heads/master"
+  strip: 1
+  extract_paths: ["*/qoiconv.c", "*/LICENSE"]
+dependencies: ["qoi--phoboslab/headers", "stb--nothings/image", "stb--nothings/image-write"]
+
+features:
+  cc:
+    default: true
+    description: "Build qoiconv directly via gcpkg.build.cc (Clang + LLD, zero configure overhead)"
