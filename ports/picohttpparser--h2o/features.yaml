@@ -1,29 +1,42 @@
 schema: 1
 port: picohttpparser--h2o
-version: "master"
-version_range: "master"
+version: "1.5"
+version_range: "1.0..2.99"
 license: "MIT"
 homepage: "https://github.com/h2o/picohttpparser"
-description: "Tiny, primitive, fast HTTP/1.x request/response parser in C"
-abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
+description: "Tiny, ultra-fast HTTP/1.x request/response parser compiled as libpicohttpparser (supports [cc], [cmake], [static], [shared])"
+abi_surface: c
 compat_ring: 0
-url_template: "https://codeload.github.com/h2o/picohttpparser/tar.gz/refs/tags/{version}"
+url_template: "https://codeload.github.com/h2o/picohttpparser/tar.gz/refs/tags/v{version}"
 source:
-  url: "https://codeload.github.com/h2o/picohttpparser/tar.gz/refs/heads/master"
+  url: "https://codeload.github.com/h2o/picohttpparser/tar.gz/refs/tags/v1.5"
   strip: 1
 dependencies: []
 channels:
   vcpkg: "picohttpparser"
 
 features:
-  default:
+  static:
     default: true
-    description: "Install public headers"
-    args: []
-    conflicts: ["vcpkg"]
+    description: "Build static libpicohttpparser.a"
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: "Build shared libpicohttpparser.so with SOVERSION and $ORIGIN RPATH"
+    args: ["-DBUILD_SHARED_LIBS=ON"]
+    conflicts: ["static"]
+  cc:
+    default: true
+    description: "Build directly via gcpkg.build.cc (Clang + LLD, zero CMake overhead)"
+    conflicts: ["cmake", "vcpkg"]
+  cmake:
+    default: false
+    description: "Build via CMake + Ninja"
+    requires: ["suites/cmake"]
+    conflicts: ["cc", "vcpkg"]
   vcpkg:
     default: false
-    description: "Install via channels/vcpkg (picohttpparser) (scope=system)"
+    description: "Import picohttpparser via channels/vcpkg (scope=system)"
     requires: ["channels/vcpkg"]
-    conflicts: ["default"]
+    conflicts: ["cc", "cmake"]

@@ -1,15 +1,20 @@
--- wyhash master -- header-only C/C++ library port.
+-- Pure build procedure for wyhash--wangyi-fudan (all static metadata lives in features.yaml).
 local recipe = require("gcpkg.recipe")
 
 return recipe.header {
     header = {
-        headers = { { src = "wyhash.h" } },
+        headers = { { src = "wyhash.h", dst = "wyhash.h" } },
         include = "wyhash.h",
         cxx = false,
+        flags = { "-std=c11" },
+        cmake_package = "wyhash",
+        cmake_target = "wyhash::wyhash",
+        pc_name = "wyhash",
+        license_files = { "LICENSE" },
     },
     exports = {
         includes = { "@PREFIX@/include" },
-        libdirs = {},
+        libdirs = { "@LIBDIR@" },
         libs = {},
         binaries = {},
     },

@@ -1,25 +1,20 @@
--- bitsery 5.2.5 -- gcpkg port definition.
--- Header-only binary serialization; whole bitsery/ tree installed.
-
+-- Pure build procedure for bitsery--fraillt (all static metadata lives in features.yaml).
 local recipe = require("gcpkg.recipe")
 
 return recipe.header {
     header = {
-        headers = {
-            { src = "include/bitsery", dst = "bitsery" },
-          },
+        headers = { { src = "include/bitsery", dst = "bitsery" } },
         include = "bitsery/bitsery.h",
-        flags = {
-            "-std=c++17",
-          },
-        license_files = {
-            "LICENSE",
-          },
+        cxx = true,
+        cmake_package = "Bitsery",
+        cmake_target = "Bitsery::bitsery",
+        pc_name = "bitsery",
+        license_files = { "LICENSE" },
     },
     exports = {
-      includes = { "@PREFIX@/include" },
-      libdirs = { "@LIBDIR@" },
-      libs = {},
-      binaries = {},
+        includes = { "@PREFIX@/include" },
+        libdirs = { "@LIBDIR@" },
+        libs = {},
+        binaries = {},
     },
 }

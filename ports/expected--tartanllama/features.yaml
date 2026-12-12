@@ -1,17 +1,16 @@
 schema: 1
 port: expected--tartanllama
 version: "1.3.1"
-version_range: "1.0.0..6.99.99"
+version_range: "1.0.0..2.99.99"
 license: "CC0-1.0"
 homepage: "https://github.com/TartanLlama/expected"
-description: "C++11/14/17 std::expected implementation with functional-style extensions"
-abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
+description: "C++11/14/17 std::expected implementation with functional-style extensions (tl::expected)"
+abi_surface: header
 compat_ring: 0
 url_template: "https://codeload.github.com/TartanLlama/expected/tar.gz/refs/tags/v{version}"
 source:
-  strip: 1
   url: "https://codeload.github.com/TartanLlama/expected/tar.gz/refs/tags/v1.3.1"
+  strip: 1
 dependencies: []
 channels:
   apt: "tl-expected-dev"
@@ -20,6 +19,11 @@ channels:
   vcpkg: "tl-expected"
 
 options:
+  cxx_standard:
+    type: "enum"
+    default: "17"
+    values: ["11", "14", "17", "20", "23"]
+    description: "C++ standard for header probe compilation"
   disable_exceptions:
     type: "bool"
     default: false
@@ -29,30 +33,30 @@ options:
 features:
   header-only:
     default: true
-    description: "Header-only C++ expected<T, E> library"
+    description: "Install tl/expected.hpp into gcpkg store and compile probe translation unit"
     conflicts: ["system", "apt", "dnf", "pacman", "vcpkg"]
   system:
     default: false
-    description: "Install via channels/system (scope=system)"
+    description: "Install via auto-detected OS channel (scope=system)"
     requires: ["channels/system"]
     conflicts: ["header-only", "apt", "dnf", "pacman", "vcpkg"]
   apt:
     default: false
-    description: "Install via channels/apt (tl-expected-dev) (scope=system)"
+    description: "Install Debian/Ubuntu tl-expected-dev via channels/apt (scope=system)"
     requires: ["channels/apt"]
     conflicts: ["header-only", "system", "dnf", "pacman", "vcpkg"]
   dnf:
     default: false
-    description: "Install via channels/dnf (tl-expected-devel) (scope=system)"
+    description: "Install Fedora/RHEL tl-expected-devel via channels/dnf (scope=system)"
     requires: ["channels/dnf"]
     conflicts: ["header-only", "system", "apt", "pacman", "vcpkg"]
   pacman:
     default: false
-    description: "Install via channels/pacman (tl-expected) (scope=system)"
+    description: "Install Arch tl-expected via channels/pacman (scope=system)"
     requires: ["channels/pacman"]
     conflicts: ["header-only", "system", "apt", "dnf", "vcpkg"]
   vcpkg:
     default: false
-    description: "Install via channels/vcpkg (tl-expected) (scope=system)"
+    description: "Import tl-expected via channels/vcpkg (scope=system)"
     requires: ["channels/vcpkg"]
     conflicts: ["header-only", "system", "apt", "dnf", "pacman"]

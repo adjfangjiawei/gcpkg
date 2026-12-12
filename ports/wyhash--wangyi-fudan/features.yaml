@@ -4,11 +4,10 @@ version: "master"
 version_range: "master"
 license: "Unlicense"
 homepage: "https://github.com/wangyi-fudan/wyhash"
-description: "Extremely fast portable non-cryptographic hash function and PRNG in C/C++"
-abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
+description: "Fast portable non-cryptographic hash function and PRNG (single-header C)"
+abi_surface: header
 compat_ring: 0
-url_template: "https://codeload.github.com/wangyi-fudan/wyhash/tar.gz/refs/tags/{version}"
+url_template: "https://codeload.github.com/wangyi-fudan/wyhash/tar.gz/refs/heads/{version}"
 source:
   url: "https://codeload.github.com/wangyi-fudan/wyhash/tar.gz/refs/heads/master"
   strip: 1
@@ -17,13 +16,12 @@ channels:
   vcpkg: "wyhash"
 
 features:
-  default:
+  header-only:
     default: true
-    description: "Install public headers"
-    args: []
+    description: "Install wyhash.h into gcpkg store and compile C11 probe translation unit"
     conflicts: ["vcpkg"]
   vcpkg:
     default: false
-    description: "Install via channels/vcpkg (wyhash) (scope=system)"
+    description: "Import wyhash via channels/vcpkg (scope=system)"
     requires: ["channels/vcpkg"]
-    conflicts: ["default"]
+    conflicts: ["header-only"]

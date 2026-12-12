@@ -1,12 +1,11 @@
 schema: 1
 port: earcut-hpp--mapbox
 version: "3.2.4"
-version_range: "3.0.0..8.99.99"
+version_range: "2.0.0..4.99.99"
 license: "ISC"
 homepage: "https://github.com/mapbox/earcut.hpp"
-description: "Fast header-only C++ polygon triangulation library"
-abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
+description: "Fast header-only C++ polygon triangulation library (mapbox::earcut)"
+abi_surface: header
 compat_ring: 0
 url_template: "https://codeload.github.com/mapbox/earcut.hpp/tar.gz/refs/tags/v{version}"
 source:
@@ -16,14 +15,20 @@ dependencies: []
 channels:
   vcpkg: "earcut-hpp"
 
+options:
+  cxx_standard:
+    type: "enum"
+    default: "17"
+    values: ["11", "14", "17", "20", "23"]
+    description: "C++ standard for header probe compilation"
+
 features:
-  default:
+  header-only:
     default: true
-    description: "Install public headers"
-    args: []
+    description: "Install mapbox/earcut.hpp into gcpkg store and compile probe translation unit"
     conflicts: ["vcpkg"]
   vcpkg:
     default: false
-    description: "Install via channels/vcpkg (earcut-hpp) (scope=system)"
+    description: "Import earcut-hpp via channels/vcpkg (scope=system)"
     requires: ["channels/vcpkg"]
-    conflicts: ["default"]
+    conflicts: ["header-only"]

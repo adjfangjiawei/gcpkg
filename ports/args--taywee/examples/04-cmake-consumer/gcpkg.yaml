@@ -1,5 +1,0 @@
-name: args-04-cmake-consumer
-version: 0.1.0
-dependencies:
-  - args--taywee
-project: "args-cmake"

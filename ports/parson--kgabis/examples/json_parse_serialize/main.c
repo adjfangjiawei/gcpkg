@@ -1,5 +1,4 @@
 #include <parson.h>
-#include <parson.c>
 #include <stdio.h>
 #include <string.h>
 

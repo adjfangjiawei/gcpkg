@@ -3,12 +3,11 @@ port: qoi--phoboslab
 version: "master"
 version_range: "master"
 license: "MIT"
-homepage: "https://qoiformat.org"
-description: "The Quite OK Image Format for fast, lossless image compression"
-abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
+homepage: "https://github.com/phoboslab/qoi"
+description: "The Quite OK Image Format (QOI) single-header lossless C image codec"
+abi_surface: header
 compat_ring: 0
-url_template: "https://codeload.github.com/phoboslab/qoi/tar.gz/refs/tags/{version}"
+url_template: "https://codeload.github.com/phoboslab/qoi/tar.gz/refs/heads/{version}"
 source:
   url: "https://codeload.github.com/phoboslab/qoi/tar.gz/refs/heads/master"
   strip: 1
@@ -17,13 +16,12 @@ channels:
   vcpkg: "qoi"
 
 features:
-  default:
+  header-only:
     default: true
-    description: "Install public headers"
-    args: []
+    description: "Install qoi.h into gcpkg store and compile C11 probe translation unit"
     conflicts: ["vcpkg"]
   vcpkg:
     default: false
-    description: "Install via channels/vcpkg (qoi) (scope=system)"
+    description: "Import qoi via channels/vcpkg (scope=system)"
     requires: ["channels/vcpkg"]
-    conflicts: ["default"]
+    conflicts: ["header-only"]

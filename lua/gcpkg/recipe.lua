@@ -445,6 +445,13 @@ function M.header(spec)
         local portName = ctx.name or spec.name or "header"
         local ver = ctx.version or spec.version or "0.0.0"
         local slug = portName:gsub("%-%-[^/]+", ""):gsub("/", "-")
+        local atomic = require("gcpkg.atomic")
+        if ctx.version_range then
+            local lo, hi = tostring(ctx.version_range):match("^(%d+%.[^%.]+%.?[^%.]*)%.%.(%d+%.[^%.]+%.?[^%.]*)$")
+            if lo and hi and tostring(ver):match("^v?%d+") then
+                atomic.check_version_range(portName, tostring(ver):gsub("^v", ""), lo, hi)
+            end
+        end
         for _, license in ipairs(h.license_files or {}) do
             local doc = util.join(ctx.prefix, "share", "doc", slug)
             fs.mkdirs(doc)
@@ -464,7 +471,9 @@ function M.header(spec)
             lines[#lines + 1] = "int main(void) { return 0; }"
             fs.write(probe, table.concat(lines, "\n") .. "\n")
             local cc = require("gcpkg.build.cc")
-            local flags = optionsMod.apply_args(h.flags or (cxx and { "-std=c++17" } or {}), opt)
+            local stdOpt = ctx.option and ctx.option("cxx_standard", nil) or nil
+            local defaultFlags = cxx and { "-std=c++" .. tostring(stdOpt or "17") } or { "-std=c11" }
+            local flags = optionsMod.apply_args(h.flags or defaultFlags, opt)
             cc.compile {
                 sources = { probe }, includes = { incdir },
                 flags = flags,
@@ -474,24 +483,49 @@ function M.header(spec)
                 tag = portName,
             }
         end
-        -- Auto-emit relocatable pkg-config (.pc) & CMake Config (<slug>::<slug>)
+        -- Auto-emit relocatable pkg-config (.pc) & CMake Config (<pkg>::<tgt>)
         -- so every header-only port natively supports CMake/Meson/Shell consumers.
-        local pcFile = util.join(libdir, "pkgconfig", slug .. ".pc")
+        local pcName = h.pc_name or slug
+        local cleanVer = tostring(ver):match("(%d+%.%d+%.?%d*)") or "0.1.0"
+        local pcFile = util.join(libdir, "pkgconfig", pcName .. ".pc")
         if not fs.isfile(pcFile) then
-            local atomic = require("gcpkg.atomic")
             atomic.write_pkgconfig({
                 prefix = ctx.prefix,
-                name = slug,
+                name = pcName,
                 description = ctx.description or ("Header-only library " .. slug),
-                version = tostring(ver):gsub("^[^%d]*", ""),
+                version = cleanVer,
                 cflags = "-I${includedir}",
             })
         end
-        local cmakeDir = util.join(libdir, "cmake", slug)
-        local cmakeCfg = util.join(cmakeDir, slug .. "Config.cmake")
-        if not fs.isfile(cmakeCfg) then
+        if pcName ~= slug then
+            local aliasPc = util.join(libdir, "pkgconfig", slug .. ".pc")
+            if not fs.isfile(aliasPc) then
+                atomic.write_pkgconfig({
+                    prefix = ctx.prefix,
+                    name = slug,
+                    description = ctx.description or ("Header-only library " .. slug),
+                    version = cleanVer,
+                    cflags = "-I${includedir}",
+                })
+            end
+        end
+        local function writeHeaderCmake(pkgName, targetName, aliasTarget)
+            local cmakeDir = util.join(libdir, "cmake", pkgName)
+            local cmakeCfg = util.join(cmakeDir, pkgName .. "Config.cmake")
+            if fs.isfile(cmakeCfg) then return end
             fs.mkdirs(cmakeDir)
-            local guard = "_GCPKG_" .. slug:upper():gsub("[^A-Z0-9]", "_") .. "_LOADED"
+            local guard = "_GCPKG_" .. pkgName:upper():gsub("[^A-Z0-9]", "_") .. "_LOADED"
+            local aliasBlock = ""
+            if aliasTarget and aliasTarget ~= targetName then
+                aliasBlock = string.format([[
+  if(NOT TARGET %s)
+    add_library(%s INTERFACE IMPORTED)
+    set_target_properties(%s PROPERTIES
+      INTERFACE_INCLUDE_DIRECTORIES "${_IMPORT_PREFIX}/include"
+    )
+  endif()
+]], aliasTarget, aliasTarget, aliasTarget)
+            end
             fs.write(cmakeCfg, string.format([[
 get_property(_gcpkg_loaded GLOBAL PROPERTY %s)
 if(NOT _gcpkg_loaded)
@@ -500,20 +534,25 @@ if(NOT _gcpkg_loaded)
   get_filename_component(_IMPORT_PREFIX "${_IMPORT_PREFIX}" PATH)
   get_filename_component(_IMPORT_PREFIX "${_IMPORT_PREFIX}" PATH)
   get_filename_component(_IMPORT_PREFIX "${_IMPORT_PREFIX}" PATH)
-  if(NOT TARGET %s::%s)
-    add_library(%s::%s INTERFACE IMPORTED)
-    set_target_properties(%s::%s PROPERTIES
+  if(NOT TARGET %s)
+    add_library(%s INTERFACE IMPORTED)
+    set_target_properties(%s PROPERTIES
       INTERFACE_INCLUDE_DIRECTORIES "${_IMPORT_PREFIX}/include"
     )
   endif()
-endif()
-]], guard, guard, slug, slug, slug, slug, slug, slug))
-            local cleanVer = tostring(ver):match("(%d+%.%d+%.?%d*)") or "0.1.0"
-            fs.write(util.join(cmakeDir, slug .. "ConfigVersion.cmake"), string.format([[
+%sendif()
+]], guard, guard, targetName, targetName, targetName, aliasBlock))
+            fs.write(util.join(cmakeDir, pkgName .. "ConfigVersion.cmake"), string.format([[
 set(PACKAGE_VERSION "%s")
 set(PACKAGE_VERSION_COMPATIBLE TRUE)
 set(PACKAGE_VERSION_EXACT FALSE)
 ]], cleanVer))
+        end
+        local cmPkg = h.cmake_package or slug
+        local cmTgt = h.cmake_target or (cmPkg .. "::" .. cmPkg)
+        writeHeaderCmake(cmPkg, cmTgt, slug .. "::" .. slug)
+        if cmPkg ~= slug then
+            writeHeaderCmake(slug, slug .. "::" .. slug, cmTgt)
         end
         return {
             includes = { incdir }, libdirs = { libdir },
