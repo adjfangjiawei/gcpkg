@@ -1,11 +1,5 @@
--- chromium-components-autofill -- fine-grained atomic Chromium component (//components/autofill:autofill).
+-- Pure build procedure for chromium/components/autofill (//components/autofill:autofill; all static metadata lives in features.yaml).
 return {
-    name = "chromium/components/autofill",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium atomic components/autofill: Autofill form detection, addresses, and credit-card filling",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/base/json", "chromium/sql" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

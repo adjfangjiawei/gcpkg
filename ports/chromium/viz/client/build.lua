@@ -1,11 +1,5 @@
--- chromium-viz-client -- fine-grained atomic Chromium component (//components/viz/client:client).
+-- Pure build procedure for chromium/viz/client (//components/viz/client:client; all static metadata lives in features.yaml).
 return {
-    name = "chromium/viz/client",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium viz atomic ClientLayerTreeFrameSink & SharedBitmapManager",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/viz/common", "chromium/gpu/ipc-client" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

@@ -1,8 +1,3 @@
--- chromium-net -- umbrella meta-port composing atomic chromium-net-* Chromium components.
+-- Pure umbrella composition for chromium/net (zero hidden deps; all metadata & members live in features.yaml).
 local recipe = require("gcpkg.recipe")
-return recipe.meta {
-    name = "chromium/net", version = "main", license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium net networking stack umbrella (15 atomic components)",
-    dependencies = { "chromium/net/base" },
-}
+return recipe.meta {}

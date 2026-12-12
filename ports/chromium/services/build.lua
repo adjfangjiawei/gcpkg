@@ -1,8 +1,3 @@
--- chromium-services -- umbrella meta-port composing atomic chromium-services-* Chromium components.
+-- Pure umbrella composition for chromium/services (zero hidden deps; all metadata & members live in features.yaml).
 local recipe = require("gcpkg.recipe")
-return recipe.meta {
-    name = "chromium/services", version = "main", license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium Mojo microservices umbrella (16 atomic services)",
-    dependencies = { "chromium/services/network" },
-}
+return recipe.meta {}

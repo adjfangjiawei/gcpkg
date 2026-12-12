@@ -1,11 +1,5 @@
--- chromium-sandbox-policy -- fine-grained atomic Chromium component (//sandbox/policy:policy).
+-- Pure build procedure for chromium/sandbox/policy (//sandbox/policy:policy; all static metadata lives in features.yaml).
 return {
-    name = "chromium/sandbox/policy",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium atomic process sandbox policy definitions",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/sandbox/linux" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

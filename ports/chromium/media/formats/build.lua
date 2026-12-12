@@ -1,11 +1,5 @@
--- chromium-media-formats -- fine-grained atomic Chromium component (//media/formats:formats).
+-- Pure build procedure for chromium/media/formats (//media/formats:formats; all static metadata lives in features.yaml).
 return {
-    name = "chromium/media/formats",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium media atomic MP4/WebM/MPEG-TS/H264/HEVC/AV1 bitstream parsers",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/media/base" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

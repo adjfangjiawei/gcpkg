@@ -1,15 +1,9 @@
--- chromium-src -- shared Chromium source tree provider for all atomic chromium-* component ports.
+-- Pure build procedure for chromium/src (all static metadata lives in features.yaml).
 -- Reuses GCPKG_CHROMIUM_SRC if already checked out locally, or fetches via depot-tools `fetch --nohooks chromium`.
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return {
-    name = "chromium/src",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Shared Chromium source tree provider (GCPKG_CHROMIUM_SRC or depot-tools fetch) for atomic chromium-* ports",
-    dependencies = { "chromium/depot-tools" },
     build = function(ctx)
         local envSrc = gcpkg.sys.getenv("GCPKG_CHROMIUM_SRC") or ""
         if envSrc ~= "" and fs.isdir(envSrc) then

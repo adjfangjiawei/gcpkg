@@ -1,11 +1,5 @@
--- chromium-net-cert -- fine-grained atomic Chromium component (//net:net).
+-- Pure build procedure for chromium/net/cert (//net:net; all static metadata lives in features.yaml).
 return {
-    name = "chromium/net/cert",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium net atomic X.509 certificate verification, CT, OCSP, CRLSet",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/net/base", "boringssl--google/pki" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

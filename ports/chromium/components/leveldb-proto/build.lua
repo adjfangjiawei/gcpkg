@@ -1,11 +1,5 @@
--- chromium-components-leveldb-proto -- fine-grained atomic Chromium component (//components/leveldb_proto:leveldb_proto).
+-- Pure build procedure for chromium/components/leveldb-proto (//components/leveldb_proto:leveldb_proto; all static metadata lives in features.yaml).
 return {
-    name = "chromium/components/leveldb-proto",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium atomic components/leveldb_proto: Typed protobuf persistence over LevelDB",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "leveldb--google", "protobuf--protocolbuffers/lite" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

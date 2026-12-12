@@ -1,12 +1,50 @@
 schema: 1
 port: chromium/cc
+version: "main"
+license: "BSD-3-Clause"
+homepage: "https://www.chromium.org"
+description: "Chromium CC compositor umbrella (10 atomic components)"
+abi_surface: cxx
+dependencies: []
+
 features:
-  paint: { default: true, description: "Include atomic chromium-cc-paint", requires: ["chromium/cc/paint"] }
-  animation: { default: true, description: "Include atomic chromium-cc-animation", requires: ["chromium/cc/animation"] }
-  layers: { default: true, description: "Include atomic chromium-cc-layers", requires: ["chromium/cc/layers"] }
-  tiles: { default: true, description: "Include atomic chromium-cc-tiles", requires: ["chromium/cc/tiles"] }
-  raster: { default: true, description: "Include atomic chromium-cc-raster", requires: ["chromium/cc/raster"] }
-  scheduler: { default: true, description: "Include atomic chromium-cc-scheduler", requires: ["chromium/cc/scheduler"] }
-  trees: { default: true, description: "Include atomic chromium-cc-trees", requires: ["chromium/cc/trees"] }
-  metrics: { default: true, description: "Include atomic chromium-cc-metrics", requires: ["chromium/cc/metrics"] }
-  mojo-embedder: { default: true, description: "Include atomic chromium-cc-mojo-embedder", requires: ["chromium/cc/mojo-embedder"] }
+  base:
+    default: true
+    description: "Include chromium/cc/base"
+    requires: ["chromium/cc/base"]
+  paint:
+    default: true
+    description: "Include atomic chromium-cc-paint"
+    requires: ["chromium/cc/paint"]
+  animation:
+    default: true
+    description: "Include atomic chromium-cc-animation"
+    requires: ["chromium/cc/animation"]
+  layers:
+    default: true
+    description: "Include atomic chromium-cc-layers"
+    requires: ["chromium/cc/layers"]
+  tiles:
+    default: true
+    description: "Include atomic chromium-cc-tiles"
+    requires: ["chromium/cc/tiles"]
+  raster:
+    default: true
+    description: "Include atomic chromium-cc-raster"
+    requires: ["chromium/cc/raster"]
+  scheduler:
+    default: true
+    description: "Include atomic chromium-cc-scheduler"
+    requires: ["chromium/cc/scheduler"]
+  trees:
+    default: true
+    description: "Include atomic chromium-cc-trees"
+    requires: ["chromium/cc/trees"]
+  metrics:
+    default: true
+    description: "Include atomic chromium-cc-metrics"
+    requires: ["chromium/cc/metrics"]
+  mojo-embedder:
+    default: true
+    description: "Include atomic chromium-cc-mojo-embedder"
+    requires: ["chromium/cc/mojo-embedder"]

@@ -1,8 +1,30 @@
 schema: 1
 port: chromium/ui/views
+version: "main"
+license: "BSD-3-Clause"
+homepage: "https://www.chromium.org"
+description: "Chromium ui/views atomic desktop widget/layout/control toolkit"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+dependencies: ["chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/ui/aura", "chromium/ui/base", "chromium/ui/native-theme"]
+
 options:
-  is_debug: { type: bool, default: false, define: is_debug, description: "GN is_debug build flag" }
-  use_thin_lto: { type: bool, default: false, define: use_thin_lto, description: "Enable ThinLTO" }
+  is_debug:
+    type: "bool"
+    default: false
+    define: "is_debug"
+    description: "GN is_debug build flag"
+  use_thin_lto:
+    type: "bool"
+    default: false
+    define: "use_thin_lto"
+    description: "Enable ThinLTO"
 features:
-  static: { default: true, description: Static chromium-ui-views library, conflicts: ["shared"] }
-  shared: { default: false, description: Component shared library, conflicts: ["static"] }
+  static:
+    default: true
+    description: "Static chromium-ui-views library"
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: "Component shared library"
+    conflicts: ["static"]

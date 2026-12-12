@@ -1,11 +1,5 @@
--- chromium-services-network -- fine-grained atomic Chromium component (//services/network:network).
+-- Pure build procedure for chromium/services/network (//services/network:network; all static metadata lives in features.yaml).
 return {
-    name = "chromium/services/network",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium atomic services/network: Sandboxed Chromium Network Service (HTTP/3, DNS, Cookies, CORS)",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/net/url-request", "chromium/net/quic", "chromium/mojo/bindings" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

@@ -1,8 +1,3 @@
--- chromium-blink -- umbrella meta-port composing atomic chromium-blink-* Chromium components.
+-- Pure umbrella composition for chromium/blink (zero hidden deps; all metadata & members live in features.yaml).
 local recipe = require("gcpkg.recipe")
-return recipe.meta {
-    name = "chromium/blink", version = "main", license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium Blink web rendering engine umbrella (20 atomic components)",
-    dependencies = { "chromium/blink/wtf" },
-}
+return recipe.meta {}

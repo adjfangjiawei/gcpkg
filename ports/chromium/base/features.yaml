@@ -1,20 +1,82 @@
 schema: 1
 port: chromium/base
+version: "main"
+license: "BSD-3-Clause"
+homepage: "https://www.chromium.org"
+description: "Chromium base foundational C++ library umbrella (18 atomic sub-components)"
+abi_surface: cxx
+dependencies: []
+
 features:
-  partition-alloc: { default: true, description: "Include atomic chromium-base-partition-alloc", requires: ["chromium/base/partition-alloc"] }
-  containers: { default: true, description: "Include atomic chromium-base-containers", requires: ["chromium/base/containers"] }
-  strings: { default: true, description: "Include atomic chromium-base-strings", requires: ["chromium/base/strings"] }
-  memory: { default: true, description: "Include atomic chromium-base-memory", requires: ["chromium/base/memory"] }
-  time: { default: true, description: "Include atomic chromium-base-time", requires: ["chromium/base/time"] }
-  logging: { default: true, description: "Include atomic chromium-base-logging", requires: ["chromium/base/logging"] }
-  synchronization: { default: true, description: "Include atomic chromium-base-synchronization", requires: ["chromium/base/synchronization"] }
-  files: { default: true, description: "Include atomic chromium-base-files", requires: ["chromium/base/files"] }
-  threading: { default: true, description: "Include atomic chromium-base-threading", requires: ["chromium/base/threading"] }
-  task: { default: true, description: "Include atomic chromium-base-task", requires: ["chromium/base/task"] }
-  json: { default: true, description: "Include atomic chromium-base-json", requires: ["chromium/base/json"] }
-  metrics: { default: true, description: "Include atomic chromium-base-metrics", requires: ["chromium/base/metrics"] }
-  debug: { default: true, description: "Include atomic chromium-base-debug", requires: ["chromium/base/debug"] }
-  pickle: { default: true, description: "Include atomic chromium-base-pickle", requires: ["chromium/base/pickle"] }
-  posix: { default: true, description: "Include atomic chromium-base-posix", requires: ["chromium/base/posix"] }
-  process: { default: true, description: "Include atomic chromium-base-process", requires: ["chromium/base/process"] }
-  i18n: { default: true, description: "Include atomic chromium-base-i18n", requires: ["chromium/base/i18n"] }
+  numerics:
+    default: true
+    description: "Include chromium/base/numerics"
+    requires: ["chromium/base/numerics"]
+  partition-alloc:
+    default: true
+    description: "Include atomic chromium-base-partition-alloc"
+    requires: ["chromium/base/partition-alloc"]
+  containers:
+    default: true
+    description: "Include atomic chromium-base-containers"
+    requires: ["chromium/base/containers"]
+  strings:
+    default: true
+    description: "Include atomic chromium-base-strings"
+    requires: ["chromium/base/strings"]
+  memory:
+    default: true
+    description: "Include atomic chromium-base-memory"
+    requires: ["chromium/base/memory"]
+  time:
+    default: true
+    description: "Include atomic chromium-base-time"
+    requires: ["chromium/base/time"]
+  logging:
+    default: true
+    description: "Include atomic chromium-base-logging"
+    requires: ["chromium/base/logging"]
+  synchronization:
+    default: true
+    description: "Include atomic chromium-base-synchronization"
+    requires: ["chromium/base/synchronization"]
+  files:
+    default: true
+    description: "Include atomic chromium-base-files"
+    requires: ["chromium/base/files"]
+  threading:
+    default: true
+    description: "Include atomic chromium-base-threading"
+    requires: ["chromium/base/threading"]
+  task:
+    default: true
+    description: "Include atomic chromium-base-task"
+    requires: ["chromium/base/task"]
+  json:
+    default: true
+    description: "Include atomic chromium-base-json"
+    requires: ["chromium/base/json"]
+  metrics:
+    default: true
+    description: "Include atomic chromium-base-metrics"
+    requires: ["chromium/base/metrics"]
+  debug:
+    default: true
+    description: "Include atomic chromium-base-debug"
+    requires: ["chromium/base/debug"]
+  pickle:
+    default: true
+    description: "Include atomic chromium-base-pickle"
+    requires: ["chromium/base/pickle"]
+  posix:
+    default: true
+    description: "Include atomic chromium-base-posix"
+    requires: ["chromium/base/posix"]
+  process:
+    default: true
+    description: "Include atomic chromium-base-process"
+    requires: ["chromium/base/process"]
+  i18n:
+    default: true
+    description: "Include atomic chromium-base-i18n"
+    requires: ["chromium/base/i18n"]

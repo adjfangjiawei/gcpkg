@@ -1,11 +1,5 @@
--- chromium-cc-metrics -- fine-grained atomic Chromium component (//cc/metrics:metrics).
+-- Pure build procedure for chromium/cc/metrics (//cc/metrics:metrics; all static metadata lives in features.yaml).
 return {
-    name = "chromium/cc/metrics",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium cc atomic frame smoothness, jank, and latency metrics",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/cc/base", "chromium/base/metrics" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

@@ -1,11 +1,5 @@
--- chromium-storage-browser -- fine-grained atomic Chromium component (//storage/browser:browser).
+-- Pure build procedure for chromium/storage/browser (//storage/browser:browser; all static metadata lives in features.yaml).
 return {
-    name = "chromium/storage/browser",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium atomic Blob, Quota, CacheStorage, and FileSystem browser backend",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/storage/common", "chromium/sql", "leveldb--google" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

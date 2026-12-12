@@ -1,8 +1,30 @@
 schema: 1
 port: chromium/content/browser
+version: "main"
+license: "BSD-3-Clause"
+homepage: "https://www.chromium.org"
+description: "Chromium content atomic Browser process (Navigation, SiteIsolation, WebContents)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+dependencies: ["chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/content/public", "chromium/services/network", "chromium/storage/browser", "chromium/ui/aura", "chromium/sandbox/policy"]
+
 options:
-  is_debug: { type: bool, default: false, define: is_debug, description: "GN is_debug build flag" }
-  use_thin_lto: { type: bool, default: false, define: use_thin_lto, description: "Enable ThinLTO" }
+  is_debug:
+    type: "bool"
+    default: false
+    define: "is_debug"
+    description: "GN is_debug build flag"
+  use_thin_lto:
+    type: "bool"
+    default: false
+    define: "use_thin_lto"
+    description: "Enable ThinLTO"
 features:
-  static: { default: true, description: Static chromium-content-browser library, conflicts: ["shared"] }
-  shared: { default: false, description: Component shared library, conflicts: ["static"] }
+  static:
+    default: true
+    description: "Static chromium-content-browser library"
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: "Component shared library"
+    conflicts: ["static"]

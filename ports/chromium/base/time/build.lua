@@ -1,11 +1,5 @@
--- chromium-base-time -- fine-grained atomic Chromium component (//base:base).
+-- Pure build procedure for chromium/base/time (//base:base; all static metadata lives in features.yaml).
 return {
-    name = "chromium/base/time",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium base atomic Time, TimeTicks, TimeDelta clocks",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/base/numerics" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

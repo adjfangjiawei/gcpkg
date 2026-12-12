@@ -1,11 +1,5 @@
--- chromium-blink-webrtc -- fine-grained atomic Chromium component (//third_party/blink/renderer/modules/peerconnection:peerconnection).
+-- Pure build procedure for chromium/blink/webrtc (//third_party/blink/renderer/modules/peerconnection:peerconnection; all static metadata lives in features.yaml).
 return {
-    name = "chromium/blink/webrtc",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Blink atomic RTCPeerConnection / MediaStream WebRTC JS module",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/blink/frame", "webrtc/pc" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

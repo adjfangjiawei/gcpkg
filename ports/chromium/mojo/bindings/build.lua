@@ -1,11 +1,5 @@
--- chromium-mojo-bindings -- fine-grained atomic Chromium component (//mojo/public/cpp/bindings:bindings).
+-- Pure build procedure for chromium/mojo/bindings (//mojo/public/cpp/bindings:bindings; all static metadata lives in features.yaml).
 return {
-    name = "chromium/mojo/bindings",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium atomic Mojo C++ Remote/Receiver/PendingRemote IPC bindings",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/mojo/system" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

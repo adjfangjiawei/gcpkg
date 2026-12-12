@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(crashpad_demo LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(Crashpad CONFIG REQUIRED)
+add_executable(crashpad_demo src/main.cpp)
+target_link_libraries(crashpad_demo PRIVATE Crashpad::crashpad)

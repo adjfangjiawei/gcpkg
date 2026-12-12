@@ -1,5 +1,11 @@
 schema: 1
 port: chromium/build-rules
+version: "1.0.0"
+license: 0BSD
+homepage: "https://www.chromium.org"
+description: "Reusable gcpkg Lua build rules for atomic Chromium/ANGLE GN component ports"
+abi_surface: tool
+dependencies: ["suites/gn"]
 
 options: {}
 features: {}

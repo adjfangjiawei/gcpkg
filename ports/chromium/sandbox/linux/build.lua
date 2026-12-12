@@ -1,11 +1,5 @@
--- chromium-sandbox-linux -- fine-grained atomic Chromium component (//sandbox/linux:sandbox).
+-- Pure build procedure for chromium/sandbox/linux (//sandbox/linux:sandbox; all static metadata lives in features.yaml).
 return {
-    name = "chromium/sandbox/linux",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium atomic Linux seccomp-bpf, namespace, and suid sandbox",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/base/posix" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

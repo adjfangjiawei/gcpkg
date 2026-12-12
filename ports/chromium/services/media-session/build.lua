@@ -1,11 +1,5 @@
--- chromium-services-media-session -- fine-grained atomic Chromium component (//services/media_session:media_session).
+-- Pure build procedure for chromium/services/media-session (//services/media_session:media_session; all static metadata lives in features.yaml).
 return {
-    name = "chromium/services/media-session",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium atomic services/media_session: OS media-key & Now-Playing metadata service",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/mojo/bindings" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

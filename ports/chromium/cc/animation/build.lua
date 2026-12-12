@@ -1,11 +1,5 @@
--- chromium-cc-animation -- fine-grained atomic Chromium component (//cc/animation:animation).
+-- Pure build procedure for chromium/cc/animation (//cc/animation:animation; all static metadata lives in features.yaml).
 return {
-    name = "chromium/cc/animation",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium cc atomic compositor-thread CSS/scroll keyframe animations",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/cc/base" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

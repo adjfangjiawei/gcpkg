@@ -1,32 +1,86 @@
 schema: 1
 port: chromium/libyuv
+version: "1899"
+version_range: "1800..9999"
+license: BSD-3-Clause
+homepage: "https://chromium.googlesource.com/libyuv/libyuv/"
+description: "YUV color-space conversion, scaling, and rotation SIMD library (CLI in chromium/libyuv/cli)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 url_template: "https://chromium.googlesource.com/libyuv/libyuv"
+source:
+  git: "https://chromium.googlesource.com/libyuv/libyuv"
+  ref: "main"
+dependencies: []
 
 options:
-  test:
-    type: bool
-    default: false
-    define: TEST
-    description: "Build libyuv unit tests"
   with_jpeg:
     type: bool
     default: false
-    define: WITH_JPEG
+    define: LIBYUV_WITH_JPEG
     requires: ["libjpeg-turbo"]
-    description: "Enable MJPEG decoding via libjpeg"
+    description: "Enable MJPEG decoding via libjpeg-turbo"
 
 features:
-  no-tests:
-    default: false
-    description: Skip unit tests
-    args: ["-DTEST=OFF"]
   static:
     default: true
-    description: Build static libyuv.a
+    description: "Build static libyuv.a"
     args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libyuv.so
+    description: "Build shared libyuv.so with $ORIGIN RPATH"
     args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
+  jpeg:
+    default: false
+    description: "Enable MJPEG support via libjpeg-turbo"
+    args: ["-DLIBYUV_WITH_JPEG=ON"]
+    requires: ["libjpeg-turbo"]
+  cmake:
+    default: true
+    description: "Build via CMake + Ninja (default)"
+    args: []
+    conflicts: ["cc", "system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+    requires: ["suites/cmake"]
+  cc:
+    default: false
+    description: "Build directly via gcpkg.build.cc (Clang + LLD, zero CMake configure)"
+    args: []
+    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via auto-detected OS install channel port (scope=system)"
+    args: []
+    conflicts: ["cmake", "cc", "apt", "dnf", "brew", "pacman", "vcpkg"]
+    requires: ["channels/system"]
+  apt:
+    default: false
+    description: "Install Debian/Ubuntu libyuv-dev via channels/apt (scope=system)"
+    args: []
+    conflicts: ["cmake", "cc", "system", "dnf", "brew", "pacman", "vcpkg"]
+    requires: ["channels/apt"]
+  dnf:
+    default: false
+    description: "Install Fedora/RHEL libyuv-devel via channels/dnf (scope=system)"
+    args: []
+    conflicts: ["cmake", "cc", "system", "apt", "brew", "pacman", "vcpkg"]
+    requires: ["channels/dnf"]
+  brew:
+    default: false
+    description: "Install Homebrew libyuv via channels/brew (scope=system)"
+    args: []
+    conflicts: ["cmake", "cc", "system", "apt", "dnf", "pacman", "vcpkg"]
+    requires: ["channels/brew"]
+  pacman:
+    default: false
+    description: "Install Arch/MSYS2 libyuv via channels/pacman (scope=system)"
+    args: []
+    conflicts: ["cmake", "cc", "system", "apt", "dnf", "brew", "vcpkg"]
+    requires: ["channels/pacman"]
+  vcpkg:
+    default: false
+    description: "Import libyuv from VCPKG_ROOT via channels/vcpkg (scope=system)"
+    args: []
+    conflicts: ["cmake", "cc", "system", "apt", "dnf", "brew", "pacman"]
+    requires: ["channels/vcpkg"]

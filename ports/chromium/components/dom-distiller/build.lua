@@ -1,11 +1,5 @@
--- chromium-components-dom-distiller -- fine-grained atomic Chromium component (//components/dom_distiller:dom_distiller).
+-- Pure build procedure for chromium/components/dom-distiller (//components/dom_distiller:dom_distiller; all static metadata lives in features.yaml).
 return {
-    name = "chromium/components/dom-distiller",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium atomic components/dom_distiller: Reader-mode article extraction engine",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/base/json", "chromium/url" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

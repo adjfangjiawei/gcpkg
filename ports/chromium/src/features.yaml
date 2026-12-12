@@ -1,11 +1,19 @@
 schema: 1
 port: chromium/src
+version: "main"
+license: BSD-3-Clause
+homepage: "https://www.chromium.org"
+description: "Shared Chromium source tree provider (GCPKG_CHROMIUM_SRC or depot-tools fetch) for atomic chromium-* ports"
+abi_surface: tool
+dependencies: ["chromium/depot-tools"]
+
 options:
   no_history:
     type: bool
     default: true
     description: "Fetch shallow Chromium checkout (--no-history)"
+
 features:
   default:
     default: true
-    description: Provide shared Chromium source tree
+    description: "Provide shared Chromium source tree"

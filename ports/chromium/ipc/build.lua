@@ -1,11 +1,5 @@
--- chromium-ipc -- fine-grained atomic Chromium component (//ipc:ipc).
+-- Pure build procedure for chromium/ipc (//ipc:ipc; all static metadata lives in features.yaml).
 return {
-    name = "chromium/ipc",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium atomic legacy IPC channel & param traits",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/base/pickle", "chromium/mojo/bindings" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

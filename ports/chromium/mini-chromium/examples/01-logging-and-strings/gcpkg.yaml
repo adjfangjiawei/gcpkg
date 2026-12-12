@@ -1,0 +1,4 @@
+name: mini-chromium-demo
+version: 0.1.0
+dependencies:
+  - chromium/mini-chromium

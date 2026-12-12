@@ -1,11 +1,5 @@
--- chromium-gpu-ipc-common -- fine-grained atomic Chromium component (//gpu/ipc/common:common).
+-- Pure build procedure for chromium/gpu/ipc-common (//gpu/ipc/common:common; all static metadata lives in features.yaml).
 return {
-    name = "chromium/gpu/ipc-common",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium gpu atomic GpuChannel & SharedImage Mojo structs",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/gpu/cmdbuf-common", "chromium/mojo/bindings" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

@@ -1,11 +1,5 @@
--- chromium-components-password-manager -- fine-grained atomic Chromium component (//components/password_manager:password_manager).
+-- Pure build procedure for chromium/components/password-manager (//components/password_manager:password_manager; all static metadata lives in features.yaml).
 return {
-    name = "chromium/components/password-manager",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium atomic components/password_manager: Password vault, generation, and leak detection",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/sql", "chromium/components/os-crypt" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

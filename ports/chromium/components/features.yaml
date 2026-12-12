@@ -1,58 +1,234 @@
 schema: 1
 port: chromium/components
+version: "main"
+license: "BSD-3-Clause"
+homepage: "https://www.chromium.org"
+description: "Chromium shared browser components umbrella (56 atomic components)"
+abi_surface: cxx
+dependencies: []
+
 features:
-  autofill: { default: true, description: "Include atomic chromium-components-autofill", requires: ["chromium/components/autofill"] }
-  bookmarks: { default: true, description: "Include atomic chromium-components-bookmarks", requires: ["chromium/components/bookmarks"] }
-  browsing-data: { default: true, description: "Include atomic chromium-components-browsing-data", requires: ["chromium/components/browsing-data"] }
-  captive-portal: { default: true, description: "Include atomic chromium-components-captive-portal", requires: ["chromium/components/captive-portal"] }
-  certificate-transparency: { default: true, description: "Include atomic chromium-components-certificate-transparency", requires: ["chromium/components/certificate-transparency"] }
-  component-updater: { default: true, description: "Include atomic chromium-components-component-updater", requires: ["chromium/components/component-updater"] }
-  content-settings: { default: true, description: "Include atomic chromium-components-content-settings", requires: ["chromium/components/content-settings"] }
-  cookie-config: { default: true, description: "Include atomic chromium-components-cookie-config", requires: ["chromium/components/cookie-config"] }
-  crash: { default: true, description: "Include atomic chromium-components-crash", requires: ["chromium/components/crash"] }
-  crx-file: { default: true, description: "Include atomic chromium-components-crx-file", requires: ["chromium/components/crx-file"] }
-  discardable-memory: { default: true, description: "Include atomic chromium-components-discardable-memory", requires: ["chromium/components/discardable-memory"] }
-  dom-distiller: { default: true, description: "Include atomic chromium-components-dom-distiller", requires: ["chromium/components/dom-distiller"] }
-  download: { default: true, description: "Include atomic chromium-components-download", requires: ["chromium/components/download"] }
-  favicon: { default: true, description: "Include atomic chromium-components-favicon", requires: ["chromium/components/favicon"] }
-  feature-engagement: { default: true, description: "Include atomic chromium-components-feature-engagement", requires: ["chromium/components/feature-engagement"] }
-  filename-generation: { default: true, description: "Include atomic chromium-components-filename-generation", requires: ["chromium/components/filename-generation"] }
-  gcm-driver: { default: true, description: "Include atomic chromium-components-gcm-driver", requires: ["chromium/components/gcm-driver"] }
-  history: { default: true, description: "Include atomic chromium-components-history", requires: ["chromium/components/history"] }
-  infobars: { default: true, description: "Include atomic chromium-components-infobars", requires: ["chromium/components/infobars"] }
-  keyed-service: { default: true, description: "Include atomic chromium-components-keyed-service", requires: ["chromium/components/keyed-service"] }
-  language: { default: true, description: "Include atomic chromium-components-language", requires: ["chromium/components/language"] }
-  leveldb-proto: { default: true, description: "Include atomic chromium-components-leveldb-proto", requires: ["chromium/components/leveldb-proto"] }
-  metrics: { default: true, description: "Include atomic chromium-components-metrics", requires: ["chromium/components/metrics"] }
-  network-session-configurator: { default: true, description: "Include atomic chromium-components-network-session-configurator", requires: ["chromium/components/network-session-configurator"] }
-  network-time: { default: true, description: "Include atomic chromium-components-network-time", requires: ["chromium/components/network-time"] }
-  omnibox: { default: true, description: "Include atomic chromium-components-omnibox", requires: ["chromium/components/omnibox"] }
-  optimization-guide: { default: true, description: "Include atomic chromium-components-optimization-guide", requires: ["chromium/components/optimization-guide"] }
-  os-crypt: { default: true, description: "Include atomic chromium-components-os-crypt", requires: ["chromium/components/os-crypt"] }
-  page-load-metrics: { default: true, description: "Include atomic chromium-components-page-load-metrics", requires: ["chromium/components/page-load-metrics"] }
-  password-manager: { default: true, description: "Include atomic chromium-components-password-manager", requires: ["chromium/components/password-manager"] }
-  payments: { default: true, description: "Include atomic chromium-components-payments", requires: ["chromium/components/payments"] }
-  permissions: { default: true, description: "Include atomic chromium-components-permissions", requires: ["chromium/components/permissions"] }
-  policy: { default: true, description: "Include atomic chromium-components-policy", requires: ["chromium/components/policy"] }
-  printing: { default: true, description: "Include atomic chromium-components-printing", requires: ["chromium/components/printing"] }
-  proxy-config: { default: true, description: "Include atomic chromium-components-proxy-config", requires: ["chromium/components/proxy-config"] }
-  safe-browsing: { default: true, description: "Include atomic chromium-components-safe-browsing", requires: ["chromium/components/safe-browsing"] }
-  search-engines: { default: true, description: "Include atomic chromium-components-search-engines", requires: ["chromium/components/search-engines"] }
-  security-state: { default: true, description: "Include atomic chromium-components-security-state", requires: ["chromium/components/security-state"] }
-  sessions: { default: true, description: "Include atomic chromium-components-sessions", requires: ["chromium/components/sessions"] }
-  signin: { default: true, description: "Include atomic chromium-components-signin", requires: ["chromium/components/signin"] }
-  spellcheck: { default: true, description: "Include atomic chromium-components-spellcheck", requires: ["chromium/components/spellcheck"] }
-  ssl-errors: { default: true, description: "Include atomic chromium-components-ssl-errors", requires: ["chromium/components/ssl-errors"] }
-  storage-monitor: { default: true, description: "Include atomic chromium-components-storage-monitor", requires: ["chromium/components/storage-monitor"] }
-  sync: { default: true, description: "Include atomic chromium-components-sync", requires: ["chromium/components/sync"] }
-  tracing: { default: true, description: "Include atomic chromium-components-tracing", requires: ["chromium/components/tracing"] }
-  translate: { default: true, description: "Include atomic chromium-components-translate", requires: ["chromium/components/translate"] }
-  ukm: { default: true, description: "Include atomic chromium-components-ukm", requires: ["chromium/components/ukm"] }
-  update-client: { default: true, description: "Include atomic chromium-components-update-client", requires: ["chromium/components/update-client"] }
-  url-formatter: { default: true, description: "Include atomic chromium-components-url-formatter", requires: ["chromium/components/url-formatter"] }
-  url-matcher: { default: true, description: "Include atomic chromium-components-url-matcher", requires: ["chromium/components/url-matcher"] }
-  user-prefs: { default: true, description: "Include atomic chromium-components-user-prefs", requires: ["chromium/components/user-prefs"] }
-  variations: { default: true, description: "Include atomic chromium-components-variations", requires: ["chromium/components/variations"] }
-  version-info: { default: true, description: "Include atomic chromium-components-version-info", requires: ["chromium/components/version-info"] }
-  webdata: { default: true, description: "Include atomic chromium-components-webdata", requires: ["chromium/components/webdata"] }
-  zoom: { default: true, description: "Include atomic chromium-components-zoom", requires: ["chromium/components/zoom"] }
+  prefs:
+    default: true
+    description: "Include chromium/components/prefs"
+    requires: ["chromium/components/prefs"]
+  autofill:
+    default: true
+    description: "Include atomic chromium-components-autofill"
+    requires: ["chromium/components/autofill"]
+  bookmarks:
+    default: true
+    description: "Include atomic chromium-components-bookmarks"
+    requires: ["chromium/components/bookmarks"]
+  browsing-data:
+    default: true
+    description: "Include atomic chromium-components-browsing-data"
+    requires: ["chromium/components/browsing-data"]
+  captive-portal:
+    default: true
+    description: "Include atomic chromium-components-captive-portal"
+    requires: ["chromium/components/captive-portal"]
+  certificate-transparency:
+    default: true
+    description: "Include atomic chromium-components-certificate-transparency"
+    requires: ["chromium/components/certificate-transparency"]
+  component-updater:
+    default: true
+    description: "Include atomic chromium-components-component-updater"
+    requires: ["chromium/components/component-updater"]
+  content-settings:
+    default: true
+    description: "Include atomic chromium-components-content-settings"
+    requires: ["chromium/components/content-settings"]
+  cookie-config:
+    default: true
+    description: "Include atomic chromium-components-cookie-config"
+    requires: ["chromium/components/cookie-config"]
+  crash:
+    default: true
+    description: "Include atomic chromium-components-crash"
+    requires: ["chromium/components/crash"]
+  crx-file:
+    default: true
+    description: "Include atomic chromium-components-crx-file"
+    requires: ["chromium/components/crx-file"]
+  discardable-memory:
+    default: true
+    description: "Include atomic chromium-components-discardable-memory"
+    requires: ["chromium/components/discardable-memory"]
+  dom-distiller:
+    default: true
+    description: "Include atomic chromium-components-dom-distiller"
+    requires: ["chromium/components/dom-distiller"]
+  download:
+    default: true
+    description: "Include atomic chromium-components-download"
+    requires: ["chromium/components/download"]
+  favicon:
+    default: true
+    description: "Include atomic chromium-components-favicon"
+    requires: ["chromium/components/favicon"]
+  feature-engagement:
+    default: true
+    description: "Include atomic chromium-components-feature-engagement"
+    requires: ["chromium/components/feature-engagement"]
+  filename-generation:
+    default: true
+    description: "Include atomic chromium-components-filename-generation"
+    requires: ["chromium/components/filename-generation"]
+  gcm-driver:
+    default: true
+    description: "Include atomic chromium-components-gcm-driver"
+    requires: ["chromium/components/gcm-driver"]
+  history:
+    default: true
+    description: "Include atomic chromium-components-history"
+    requires: ["chromium/components/history"]
+  infobars:
+    default: true
+    description: "Include atomic chromium-components-infobars"
+    requires: ["chromium/components/infobars"]
+  keyed-service:
+    default: true
+    description: "Include atomic chromium-components-keyed-service"
+    requires: ["chromium/components/keyed-service"]
+  language:
+    default: true
+    description: "Include atomic chromium-components-language"
+    requires: ["chromium/components/language"]
+  leveldb-proto:
+    default: true
+    description: "Include atomic chromium-components-leveldb-proto"
+    requires: ["chromium/components/leveldb-proto"]
+  metrics:
+    default: true
+    description: "Include atomic chromium-components-metrics"
+    requires: ["chromium/components/metrics"]
+  network-session-configurator:
+    default: true
+    description: "Include atomic chromium-components-network-session-configurator"
+    requires: ["chromium/components/network-session-configurator"]
+  network-time:
+    default: true
+    description: "Include atomic chromium-components-network-time"
+    requires: ["chromium/components/network-time"]
+  omnibox:
+    default: true
+    description: "Include atomic chromium-components-omnibox"
+    requires: ["chromium/components/omnibox"]
+  optimization-guide:
+    default: true
+    description: "Include atomic chromium-components-optimization-guide"
+    requires: ["chromium/components/optimization-guide"]
+  os-crypt:
+    default: true
+    description: "Include atomic chromium-components-os-crypt"
+    requires: ["chromium/components/os-crypt"]
+  page-load-metrics:
+    default: true
+    description: "Include atomic chromium-components-page-load-metrics"
+    requires: ["chromium/components/page-load-metrics"]
+  password-manager:
+    default: true
+    description: "Include atomic chromium-components-password-manager"
+    requires: ["chromium/components/password-manager"]
+  payments:
+    default: true
+    description: "Include atomic chromium-components-payments"
+    requires: ["chromium/components/payments"]
+  permissions:
+    default: true
+    description: "Include atomic chromium-components-permissions"
+    requires: ["chromium/components/permissions"]
+  policy:
+    default: true
+    description: "Include atomic chromium-components-policy"
+    requires: ["chromium/components/policy"]
+  printing:
+    default: true
+    description: "Include atomic chromium-components-printing"
+    requires: ["chromium/components/printing"]
+  proxy-config:
+    default: true
+    description: "Include atomic chromium-components-proxy-config"
+    requires: ["chromium/components/proxy-config"]
+  safe-browsing:
+    default: true
+    description: "Include atomic chromium-components-safe-browsing"
+    requires: ["chromium/components/safe-browsing"]
+  search-engines:
+    default: true
+    description: "Include atomic chromium-components-search-engines"
+    requires: ["chromium/components/search-engines"]
+  security-state:
+    default: true
+    description: "Include atomic chromium-components-security-state"
+    requires: ["chromium/components/security-state"]
+  sessions:
+    default: true
+    description: "Include atomic chromium-components-sessions"
+    requires: ["chromium/components/sessions"]
+  signin:
+    default: true
+    description: "Include atomic chromium-components-signin"
+    requires: ["chromium/components/signin"]
+  spellcheck:
+    default: true
+    description: "Include atomic chromium-components-spellcheck"
+    requires: ["chromium/components/spellcheck"]
+  ssl-errors:
+    default: true
+    description: "Include atomic chromium-components-ssl-errors"
+    requires: ["chromium/components/ssl-errors"]
+  storage-monitor:
+    default: true
+    description: "Include atomic chromium-components-storage-monitor"
+    requires: ["chromium/components/storage-monitor"]
+  sync:
+    default: true
+    description: "Include atomic chromium-components-sync"
+    requires: ["chromium/components/sync"]
+  tracing:
+    default: true
+    description: "Include atomic chromium-components-tracing"
+    requires: ["chromium/components/tracing"]
+  translate:
+    default: true
+    description: "Include atomic chromium-components-translate"
+    requires: ["chromium/components/translate"]
+  ukm:
+    default: true
+    description: "Include atomic chromium-components-ukm"
+    requires: ["chromium/components/ukm"]
+  update-client:
+    default: true
+    description: "Include atomic chromium-components-update-client"
+    requires: ["chromium/components/update-client"]
+  url-formatter:
+    default: true
+    description: "Include atomic chromium-components-url-formatter"
+    requires: ["chromium/components/url-formatter"]
+  url-matcher:
+    default: true
+    description: "Include atomic chromium-components-url-matcher"
+    requires: ["chromium/components/url-matcher"]
+  user-prefs:
+    default: true
+    description: "Include atomic chromium-components-user-prefs"
+    requires: ["chromium/components/user-prefs"]
+  variations:
+    default: true
+    description: "Include atomic chromium-components-variations"
+    requires: ["chromium/components/variations"]
+  version-info:
+    default: true
+    description: "Include atomic chromium-components-version-info"
+    requires: ["chromium/components/version-info"]
+  webdata:
+    default: true
+    description: "Include atomic chromium-components-webdata"
+    requires: ["chromium/components/webdata"]
+  zoom:
+    default: true
+    description: "Include atomic chromium-components-zoom"
+    requires: ["chromium/components/zoom"]

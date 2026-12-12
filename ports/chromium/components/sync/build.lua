@@ -1,11 +1,5 @@
--- chromium-components-sync -- fine-grained atomic Chromium component (//components/sync:sync).
+-- Pure build procedure for chromium/components/sync (//components/sync:sync; all static metadata lives in features.yaml).
 return {
-    name = "chromium/components/sync",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium atomic components/sync: End-to-end encrypted cross-device Sync engine",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/components/leveldb-proto", "chromium/crypto" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

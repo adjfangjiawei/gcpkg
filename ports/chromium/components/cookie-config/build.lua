@@ -1,11 +1,5 @@
--- chromium-components-cookie-config -- fine-grained atomic Chromium component (//components/cookie_config:cookie_config).
+-- Pure build procedure for chromium/components/cookie-config (//components/cookie_config:cookie_config; all static metadata lives in features.yaml).
 return {
-    name = "chromium/components/cookie-config",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium atomic components/cookie_config: OS-encrypted cookie database store config",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/net/cookies" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

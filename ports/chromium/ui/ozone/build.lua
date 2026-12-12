@@ -1,11 +1,5 @@
--- chromium-ui-ozone -- fine-grained atomic Chromium component (//ui/ozone:ozone).
+-- Pure build procedure for chromium/ui/ozone (//ui/ozone:ozone; all static metadata lives in features.yaml).
 return {
-    name = "chromium/ui/ozone",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium ui/ozone atomic Wayland/X11/DRM/Headless platform abstraction",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/ui/events", "chromium/ui/display", "chromium/ui/gl", "wayland--freedesktop/client" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

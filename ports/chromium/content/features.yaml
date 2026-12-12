@@ -1,10 +1,42 @@
 schema: 1
 port: chromium/content
+version: "main"
+license: "BSD-3-Clause"
+homepage: "https://www.chromium.org"
+description: "Chromium Content multi-process web platform umbrella (8 atomic components)"
+abi_surface: cxx
+dependencies: []
+
 features:
-  public: { default: true, description: "Include atomic chromium-content-public", requires: ["chromium/content/public"] }
-  child: { default: true, description: "Include atomic chromium-content-child", requires: ["chromium/content/child"] }
-  utility: { default: true, description: "Include atomic chromium-content-utility", requires: ["chromium/content/utility"] }
-  gpu: { default: true, description: "Include atomic chromium-content-gpu", requires: ["chromium/content/gpu"] }
-  renderer: { default: true, description: "Include atomic chromium-content-renderer", requires: ["chromium/content/renderer"] }
-  browser: { default: true, description: "Include atomic chromium-content-browser", requires: ["chromium/content/browser"] }
-  app: { default: true, description: "Include atomic chromium-content-app", requires: ["chromium/content/app"] }
+  common:
+    default: true
+    description: "Include chromium/content/common"
+    requires: ["chromium/content/common"]
+  public:
+    default: true
+    description: "Include atomic chromium-content-public"
+    requires: ["chromium/content/public"]
+  child:
+    default: true
+    description: "Include atomic chromium-content-child"
+    requires: ["chromium/content/child"]
+  utility:
+    default: true
+    description: "Include atomic chromium-content-utility"
+    requires: ["chromium/content/utility"]
+  gpu:
+    default: true
+    description: "Include atomic chromium-content-gpu"
+    requires: ["chromium/content/gpu"]
+  renderer:
+    default: true
+    description: "Include atomic chromium-content-renderer"
+    requires: ["chromium/content/renderer"]
+  browser:
+    default: true
+    description: "Include atomic chromium-content-browser"
+    requires: ["chromium/content/browser"]
+  app:
+    default: true
+    description: "Include atomic chromium-content-app"
+    requires: ["chromium/content/app"]

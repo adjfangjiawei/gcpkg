@@ -1,4 +1,13 @@
 schema: 1
 port: chromium/depot-tools/autoninja
+version: "main"
+license: "BSD-3-Clause"
+homepage: "https://chromium.googlesource.com/chromium/tools/depot_tools"
+description: "Chromium autoninja smart parallel Ninja/Siso launcher"
+abi_surface: tool
+dependencies: ["chromium/depot-tools"]
+
 features:
-  default: { default: true, description: "Provide depot-tools-autoninja from depot-tools" }
+  default:
+    default: true
+    description: "Provide depot-tools-autoninja from depot-tools"

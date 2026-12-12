@@ -1,17 +1,70 @@
 schema: 1
 port: chromium/net
+version: "main"
+license: "BSD-3-Clause"
+homepage: "https://www.chromium.org"
+description: "Chromium net networking stack umbrella (15 atomic components)"
+abi_surface: cxx
+dependencies: []
+
 features:
-  cert: { default: true, description: "Include atomic chromium-net-cert", requires: ["chromium/net/cert"] }
-  cookies: { default: true, description: "Include atomic chromium-net-cookies", requires: ["chromium/net/cookies"] }
-  dns: { default: true, description: "Include atomic chromium-net-dns", requires: ["chromium/net/dns"] }
-  filter: { default: true, description: "Include atomic chromium-net-filter", requires: ["chromium/net/filter"] }
-  socket: { default: true, description: "Include atomic chromium-net-socket", requires: ["chromium/net/socket"] }
-  ssl: { default: true, description: "Include atomic chromium-net-ssl", requires: ["chromium/net/ssl"] }
-  http: { default: true, description: "Include atomic chromium-net-http", requires: ["chromium/net/http"] }
-  spdy: { default: true, description: "Include atomic chromium-net-spdy", requires: ["chromium/net/spdy"] }
-  quic: { default: true, description: "Include atomic chromium-net-quic", requires: ["chromium/net/quic"] }
-  proxy-resolution: { default: true, description: "Include atomic chromium-net-proxy-resolution", requires: ["chromium/net/proxy-resolution"] }
-  url-request: { default: true, description: "Include atomic chromium-net-url-request", requires: ["chromium/net/url-request"] }
-  websockets: { default: true, description: "Include atomic chromium-net-websockets", requires: ["chromium/net/websockets"] }
-  nqe: { default: true, description: "Include atomic chromium-net-nqe", requires: ["chromium/net/nqe"] }
-  disk-cache: { default: true, description: "Include atomic chromium-net-disk-cache", requires: ["chromium/net/disk-cache"] }
+  base:
+    default: true
+    description: "Include chromium/net/base"
+    requires: ["chromium/net/base"]
+  cert:
+    default: true
+    description: "Include atomic chromium-net-cert"
+    requires: ["chromium/net/cert"]
+  cookies:
+    default: true
+    description: "Include atomic chromium-net-cookies"
+    requires: ["chromium/net/cookies"]
+  dns:
+    default: true
+    description: "Include atomic chromium-net-dns"
+    requires: ["chromium/net/dns"]
+  filter:
+    default: true
+    description: "Include atomic chromium-net-filter"
+    requires: ["chromium/net/filter"]
+  socket:
+    default: true
+    description: "Include atomic chromium-net-socket"
+    requires: ["chromium/net/socket"]
+  ssl:
+    default: true
+    description: "Include atomic chromium-net-ssl"
+    requires: ["chromium/net/ssl"]
+  http:
+    default: true
+    description: "Include atomic chromium-net-http"
+    requires: ["chromium/net/http"]
+  spdy:
+    default: true
+    description: "Include atomic chromium-net-spdy"
+    requires: ["chromium/net/spdy"]
+  quic:
+    default: true
+    description: "Include atomic chromium-net-quic"
+    requires: ["chromium/net/quic"]
+  proxy-resolution:
+    default: true
+    description: "Include atomic chromium-net-proxy-resolution"
+    requires: ["chromium/net/proxy-resolution"]
+  url-request:
+    default: true
+    description: "Include atomic chromium-net-url-request"
+    requires: ["chromium/net/url-request"]
+  websockets:
+    default: true
+    description: "Include atomic chromium-net-websockets"
+    requires: ["chromium/net/websockets"]
+  nqe:
+    default: true
+    description: "Include atomic chromium-net-nqe"
+    requires: ["chromium/net/nqe"]
+  disk-cache:
+    default: true
+    description: "Include atomic chromium-net-disk-cache"
+    requires: ["chromium/net/disk-cache"]

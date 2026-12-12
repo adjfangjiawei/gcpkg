@@ -73,7 +73,7 @@ end
 -- }
 function M.prepare(ctx, spec)
     local src = ctx.src
-    local ver = ctx.version or "19.1.7"
+    local ver = ctx.version or "23.1.7"
     local major, minor, patch = ver:match("^(%d+)%.(%d+)%.(%d+)")
     major = major or "19"
     minor = minor or "1"

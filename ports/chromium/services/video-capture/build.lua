@@ -1,11 +1,5 @@
--- chromium-services-video-capture -- fine-grained atomic Chromium component (//services/video_capture:video_capture).
+-- Pure build procedure for chromium/services/video-capture (//services/video_capture:video_capture; all static metadata lives in features.yaml).
 return {
-    name = "chromium/services/video-capture",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium atomic services/video_capture: Out-of-process camera video-capture service",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/media/capture", "chromium/mojo/bindings" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

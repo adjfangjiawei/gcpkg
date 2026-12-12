@@ -1,11 +1,5 @@
--- chromium-gpu-cmdbuf-common -- fine-grained atomic Chromium component (//gpu/command_buffer/common:common).
+-- Pure build procedure for chromium/gpu/cmdbuf-common (//gpu/command_buffer/common:common; all static metadata lives in features.yaml).
 return {
-    name = "chromium/gpu/cmdbuf-common",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium gpu atomic Mailbox, SyncToken, SharedImageUsage, ring buffer",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/base/memory" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

@@ -1,11 +1,5 @@
--- chromium-components-safe-browsing -- fine-grained atomic Chromium component (//components/safe_browsing:safe_browsing).
+-- Pure build procedure for chromium/components/safe-browsing (//components/safe_browsing:safe_browsing; all static metadata lives in features.yaml).
 return {
-    name = "chromium/components/safe-browsing",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium atomic components/safe_browsing: Phishing & malware hash-prefix URL protection",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/url", "protobuf--protocolbuffers/lite" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

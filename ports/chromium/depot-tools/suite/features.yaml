@@ -1,11 +1,38 @@
 schema: 1
 port: chromium/depot-tools/suite
+version: "main"
+license: "BSD-3-Clause"
+homepage: "https://chromium.googlesource.com/chromium/tools/depot_tools"
+description: "Complete Chromium developer toolchain umbrella (depot-tools, gn, ninja, cmake, pkgconf, ccache)"
+abi_surface: tool
+dependencies: []
+
 features:
+  depot-tools:
+    default: true
+    description: "Include chromium/depot-tools"
+    requires: ["chromium/depot-tools"]
+  gn:
+    default: true
+    description: "Include gn--timniederhausen"
+    requires: ["gn--timniederhausen"]
+  ninja:
+    default: true
+    description: "Include ninja--ninja-build"
+    requires: ["ninja--ninja-build"]
+  cmake:
+    default: true
+    description: "Include cmake--kitware[binary]"
+    requires: ["cmake--kitware[binary]"]
+  pkgconf:
+    default: true
+    description: "Include pkgconf"
+    requires: ["pkgconf"]
   ccache:
     default: false
-    description: Include ccache compiler cache
+    description: "Include ccache compiler cache"
     requires: ["ccache"]
   sccache:
     default: false
-    description: Include sccache compiler cache
+    description: "Include sccache compiler cache"
     requires: ["sccache--mozilla"]

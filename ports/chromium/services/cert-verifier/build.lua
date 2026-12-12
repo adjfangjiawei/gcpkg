@@ -1,11 +1,5 @@
--- chromium-services-cert-verifier -- fine-grained atomic Chromium component (//services/cert_verifier:cert_verifier).
+-- Pure build procedure for chromium/services/cert-verifier (//services/cert_verifier:cert_verifier; all static metadata lives in features.yaml).
 return {
-    name = "chromium/services/cert-verifier",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium atomic services/cert_verifier: Out-of-process X.509 certificate verifier service",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/net/cert", "chromium/mojo/bindings" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

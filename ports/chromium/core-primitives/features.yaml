@@ -1,10 +1,42 @@
 schema: 1
 port: chromium/core-primitives
+version: "main"
+license: "BSD-3-Clause"
+homepage: "https://www.chromium.org"
+description: "Chromium core foundational subsystems (url, crypto, ipc, sql, sandbox, storage)"
+abi_surface: cxx
+dependencies: []
+
 features:
-  chromium-crypto: { default: true, description: "Include atomic chromium-crypto", requires: ["chromium/crypto"] }
-  chromium-ipc: { default: true, description: "Include atomic chromium-ipc", requires: ["chromium/ipc"] }
-  chromium-sql: { default: true, description: "Include atomic chromium-sql", requires: ["chromium/sql"] }
-  chromium-sandbox-linux: { default: true, description: "Include atomic chromium-sandbox-linux", requires: ["chromium/sandbox/linux"] }
-  chromium-sandbox-policy: { default: true, description: "Include atomic chromium-sandbox-policy", requires: ["chromium/sandbox/policy"] }
-  chromium-storage-common: { default: true, description: "Include atomic chromium-storage-common", requires: ["chromium/storage/common"] }
-  chromium-storage-browser: { default: true, description: "Include atomic chromium-storage-browser", requires: ["chromium/storage/browser"] }
+  chromium-url:
+    default: true
+    description: "Include chromium/url"
+    requires: ["chromium/url"]
+  chromium-crypto:
+    default: true
+    description: "Include atomic chromium-crypto"
+    requires: ["chromium/crypto"]
+  chromium-ipc:
+    default: true
+    description: "Include atomic chromium-ipc"
+    requires: ["chromium/ipc"]
+  chromium-sql:
+    default: true
+    description: "Include atomic chromium-sql"
+    requires: ["chromium/sql"]
+  chromium-sandbox-linux:
+    default: true
+    description: "Include atomic chromium-sandbox-linux"
+    requires: ["chromium/sandbox/linux"]
+  chromium-sandbox-policy:
+    default: true
+    description: "Include atomic chromium-sandbox-policy"
+    requires: ["chromium/sandbox/policy"]
+  chromium-storage-common:
+    default: true
+    description: "Include atomic chromium-storage-common"
+    requires: ["chromium/storage/common"]
+  chromium-storage-browser:
+    default: true
+    description: "Include atomic chromium-storage-browser"
+    requires: ["chromium/storage/browser"]

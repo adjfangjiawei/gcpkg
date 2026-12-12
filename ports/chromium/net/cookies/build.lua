@@ -1,11 +1,5 @@
--- chromium-net-cookies -- fine-grained atomic Chromium component (//net:net).
+-- Pure build procedure for chromium/net/cookies (//net:net; all static metadata lives in features.yaml).
 return {
-    name = "chromium/net/cookies",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium net atomic SameSite/CHIPS cookie store and canonicalizer",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/net/base" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

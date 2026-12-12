@@ -1,5 +1,15 @@
 schema: 1
 port: chromium/libyuv/cli
+version: "1899"
+version_range: "1800..9999"
+license: BSD-3-Clause
+homepage: "https://chromium.googlesource.com/libyuv/libyuv/"
+description: "Atomic libyuv CLI conversion tool (yuvconvert) linking chromium/libyuv"
+abi_surface: tool
+source:
+  git: "https://chromium.googlesource.com/libyuv/libyuv"
+  ref: "main"
+dependencies: ["chromium/libyuv"]
 
 options: {}
 features: {}

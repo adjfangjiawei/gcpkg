@@ -1,22 +1,90 @@
 schema: 1
 port: chromium/blink
+version: "main"
+license: "BSD-3-Clause"
+homepage: "https://www.chromium.org"
+description: "Chromium Blink web rendering engine umbrella (20 atomic components)"
+abi_surface: cxx
+dependencies: []
+
 features:
-  heap: { default: true, description: "Include atomic chromium-blink-heap", requires: ["chromium/blink/heap"] }
-  graphics: { default: true, description: "Include atomic chromium-blink-graphics", requires: ["chromium/blink/graphics"] }
-  fonts: { default: true, description: "Include atomic chromium-blink-fonts", requires: ["chromium/blink/fonts"] }
-  network: { default: true, description: "Include atomic chromium-blink-network", requires: ["chromium/blink/network"] }
-  media: { default: true, description: "Include atomic chromium-blink-media", requires: ["chromium/blink/media"] }
-  dom: { default: true, description: "Include atomic chromium-blink-dom", requires: ["chromium/blink/dom"] }
-  css: { default: true, description: "Include atomic chromium-blink-css", requires: ["chromium/blink/css"] }
-  layout: { default: true, description: "Include atomic chromium-blink-layout", requires: ["chromium/blink/layout"] }
-  paint: { default: true, description: "Include atomic chromium-blink-paint", requires: ["chromium/blink/paint"] }
-  html: { default: true, description: "Include atomic chromium-blink-html", requires: ["chromium/blink/html"] }
-  svg: { default: true, description: "Include atomic chromium-blink-svg", requires: ["chromium/blink/svg"] }
-  editing: { default: true, description: "Include atomic chromium-blink-editing", requires: ["chromium/blink/editing"] }
-  frame: { default: true, description: "Include atomic chromium-blink-frame", requires: ["chromium/blink/frame"] }
-  fetch: { default: true, description: "Include atomic chromium-blink-fetch", requires: ["chromium/blink/fetch"] }
-  webgl: { default: true, description: "Include atomic chromium-blink-webgl", requires: ["chromium/blink/webgl"] }
-  webgpu: { default: true, description: "Include atomic chromium-blink-webgpu", requires: ["chromium/blink/webgpu"] }
-  webaudio: { default: true, description: "Include atomic chromium-blink-webaudio", requires: ["chromium/blink/webaudio"] }
-  webrtc: { default: true, description: "Include atomic chromium-blink-webrtc", requires: ["chromium/blink/webrtc"] }
-  indexeddb: { default: true, description: "Include atomic chromium-blink-indexeddb", requires: ["chromium/blink/indexeddb"] }
+  wtf:
+    default: true
+    description: "Include chromium/blink/wtf"
+    requires: ["chromium/blink/wtf"]
+  heap:
+    default: true
+    description: "Include atomic chromium-blink-heap"
+    requires: ["chromium/blink/heap"]
+  graphics:
+    default: true
+    description: "Include atomic chromium-blink-graphics"
+    requires: ["chromium/blink/graphics"]
+  fonts:
+    default: true
+    description: "Include atomic chromium-blink-fonts"
+    requires: ["chromium/blink/fonts"]
+  network:
+    default: true
+    description: "Include atomic chromium-blink-network"
+    requires: ["chromium/blink/network"]
+  media:
+    default: true
+    description: "Include atomic chromium-blink-media"
+    requires: ["chromium/blink/media"]
+  dom:
+    default: true
+    description: "Include atomic chromium-blink-dom"
+    requires: ["chromium/blink/dom"]
+  css:
+    default: true
+    description: "Include atomic chromium-blink-css"
+    requires: ["chromium/blink/css"]
+  layout:
+    default: true
+    description: "Include atomic chromium-blink-layout"
+    requires: ["chromium/blink/layout"]
+  paint:
+    default: true
+    description: "Include atomic chromium-blink-paint"
+    requires: ["chromium/blink/paint"]
+  html:
+    default: true
+    description: "Include atomic chromium-blink-html"
+    requires: ["chromium/blink/html"]
+  svg:
+    default: true
+    description: "Include atomic chromium-blink-svg"
+    requires: ["chromium/blink/svg"]
+  editing:
+    default: true
+    description: "Include atomic chromium-blink-editing"
+    requires: ["chromium/blink/editing"]
+  frame:
+    default: true
+    description: "Include atomic chromium-blink-frame"
+    requires: ["chromium/blink/frame"]
+  fetch:
+    default: true
+    description: "Include atomic chromium-blink-fetch"
+    requires: ["chromium/blink/fetch"]
+  webgl:
+    default: true
+    description: "Include atomic chromium-blink-webgl"
+    requires: ["chromium/blink/webgl"]
+  webgpu:
+    default: true
+    description: "Include atomic chromium-blink-webgpu"
+    requires: ["chromium/blink/webgpu"]
+  webaudio:
+    default: true
+    description: "Include atomic chromium-blink-webaudio"
+    requires: ["chromium/blink/webaudio"]
+  webrtc:
+    default: true
+    description: "Include atomic chromium-blink-webrtc"
+    requires: ["chromium/blink/webrtc"]
+  indexeddb:
+    default: true
+    description: "Include atomic chromium-blink-indexeddb"
+    requires: ["chromium/blink/indexeddb"]

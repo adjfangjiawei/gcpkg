@@ -1,11 +1,5 @@
--- chromium-net-quic -- fine-grained atomic Chromium component (//net:net).
+-- Pure build procedure for chromium/net/quic (//net:net; all static metadata lives in features.yaml).
 return {
-    name = "chromium/net/quic",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium net atomic QUIC / HTTP/3 client session & 0-RTT engine",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/net/http", "quiche--google/quic" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

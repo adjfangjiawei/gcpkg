@@ -1,11 +1,5 @@
--- chromium-components-filename-generation -- fine-grained atomic Chromium component (//components/filename_generation:filename_generation).
+-- Pure build procedure for chromium/components/filename-generation (//components/filename_generation:filename_generation; all static metadata lives in features.yaml).
 return {
-    name = "chromium/components/filename-generation",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium atomic components/filename_generation: Safe cross-platform download filename sanitizer",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/base/files", "chromium/url" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

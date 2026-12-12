@@ -1,11 +1,5 @@
--- chromium-components-ssl-errors -- fine-grained atomic Chromium component (//components/ssl_errors:ssl_errors).
+-- Pure build procedure for chromium/components/ssl-errors (//components/ssl_errors:ssl_errors; all static metadata lives in features.yaml).
 return {
-    name = "chromium/components/ssl-errors",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium atomic components/ssl_errors: TLS certificate error classification & interstitials",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/net/cert" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

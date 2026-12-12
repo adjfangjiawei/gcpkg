@@ -1,11 +1,5 @@
--- chromium-components-policy -- fine-grained atomic Chromium component (//components/policy:policy).
+-- Pure build procedure for chromium/components/policy (//components/policy:policy; all static metadata lives in features.yaml).
 return {
-    name = "chromium/components/policy",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium atomic components/policy: Enterprise GPO/MDM/JSON browser policy engine",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/base/json", "chromium/components/prefs" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

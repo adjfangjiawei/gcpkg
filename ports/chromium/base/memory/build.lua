@@ -1,11 +1,5 @@
--- chromium-base-memory -- fine-grained atomic Chromium component (//base:base).
+-- Pure build procedure for chromium/base/memory (//base:base; all static metadata lives in features.yaml).
 return {
-    name = "chromium/base/memory",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium base atomic raw_ptr (MiraclePtr), scoped_refptr, WeakPtr",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/base/partition-alloc" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

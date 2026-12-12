@@ -1,11 +1,5 @@
--- chromium-components-feature-engagement -- fine-grained atomic Chromium component (//components/feature_engagement:feature_engagement).
+-- Pure build procedure for chromium/components/feature-engagement (//components/feature_engagement:feature_engagement; all static metadata lives in features.yaml).
 return {
-    name = "chromium/components/feature-engagement",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium atomic components/feature_engagement: In-product feature discovery & rate tracker",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/base/metrics" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

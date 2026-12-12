@@ -1,0 +1,4 @@
+name: crashpad-demo
+version: 0.1.0
+dependencies:
+  - chromium/crashpad

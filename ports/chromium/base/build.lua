@@ -1,8 +1,3 @@
--- chromium-base -- umbrella meta-port composing atomic chromium-base-* Chromium components.
+-- Pure umbrella composition for chromium/base (zero hidden deps; all metadata & members live in features.yaml).
 local recipe = require("gcpkg.recipe")
-return recipe.meta {
-    name = "chromium/base", version = "main", license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium base foundational C++ library umbrella (18 atomic sub-components)",
-    dependencies = { "chromium/base/numerics" },
-}
+return recipe.meta {}

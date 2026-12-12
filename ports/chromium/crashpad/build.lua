@@ -1,25 +1,31 @@
--- crashpad main-f3769d9 -- gcpkg port definition.
+-- Pure build procedure for chromium/crashpad (all static metadata lives in features.yaml).
 -- GN-native Crashpad; pinned mini_chromium and Linux-syscall-support tarballs fill empty submodules.
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local net = require("gcpkg.net")
+local atomic = require("gcpkg.atomic")
 local recipe = require("gcpkg.recipe")
 
-local MAIN = { url = "https://codeload.github.com/chromium/crashpad/tar.gz/f3769d9630dc028cec188263f860ea80bb0e24c9", sha256 = "511aa0c2a332b170dbff2529a90886d6a2562c5ea3d46094466967e4aac16e5d" }
+local MAIN = {
+    url = "https://codeload.github.com/chromium/crashpad/tar.gz/f3769d9630dc028cec188263f860ea80bb0e24c9",
+    sha256 = "511aa0c2a332b170dbff2529a90886d6a2562c5ea3d46094466967e4aac16e5d",
+}
 local EXTRA = {
-    { name = "mini_chromium", dir = "third_party/mini_chromium/mini_chromium",
-      url = "https://codeload.github.com/chromium/mini_chromium/tar.gz/c029983310e7b806aa4c75463d3a013c9558abde", sha256 = "90b0d212876ffefbcc1b692bcf99afef2423ec5e8182ba3b9e497e90152791f7" },
-    { name = "lss", dir = "third_party/lss/lss",
-      url = "https://codeload.github.com/lnarea/chromium-lss/tar.gz/ed31caa60f20a4f6569883b2d752ef7522de51e0", sha256 = "d9e6defd20c4215925d2821ee7adf2002af51569aee09fd6cf37d96bddf0136a" },
+    {
+        name = "mini_chromium",
+        dir = "third_party/mini_chromium/mini_chromium",
+        url = "https://codeload.github.com/chromium/mini_chromium/tar.gz/c029983310e7b806aa4c75463d3a013c9558abde",
+        sha256 = "90b0d212876ffefbcc1b692bcf99afef2423ec5e8182ba3b9e497e90152791f7",
+    },
+    {
+        name = "lss",
+        dir = "third_party/lss/lss",
+        url = "https://codeload.github.com/lnarea/chromium-lss/tar.gz/ed31caa60f20a4f6569883b2d752ef7522de51e0",
+        sha256 = "d9e6defd20c4215925d2821ee7adf2002af51569aee09fd6cf37d96bddf0136a",
+    },
 }
 
 return recipe.gn {
-    name = "chromium/crashpad",
-    version = "main-f3769d9",
-    license = "Apache-2.0",
-    homepage = "https://chromium.googlesource.com/crashpad/crashpad",
-    description = "Real GN-native crash reporting library; pinned mini_chromium and LSS sources",
-    dependencies = { "gn--timniederhausen" },
     source = function(o)
         local cache = util.join(o.dir, ".cache")
         fs.mkdirs(cache)
@@ -38,8 +44,8 @@ return recipe.gn {
     end,
     gn = {
         args = function(ctx)
-            local tool = ctx.dep("gn")
-            if not tool or not tool.prefix then error("crashpad needs the gn tool port") end
+            local tool = atomic.find_dep(ctx, "gn--timniederhausen") or ctx.dep("gn")
+            if not tool or not tool.prefix then error("crashpad needs the gn--timniederhausen tool port") end
             local shim = util.join(tool.prefix, "libexec", "gcpkg-gn-clang")
             local bt = ctx.build_type and ctx.build_type() or "Release"
             local isDebug = tostring(bt):lower() == "debug"
@@ -65,8 +71,6 @@ return recipe.gn {
         }) do
             ctx.exec({ "cp", "-a", util.join(objs, x[1], x[2]), libdir }, { log = ctx.log })
         end
-        -- No upstream install() rules: copy the public header trees and the
-        -- generated buildflag header directory verbatim into the prefix.
         for _, d in ipairs({ "client", "util", "compat" }) do
             ctx.exec({ "cp", "-a", util.join(ctx.src, d), incdir }, { log = ctx.log })
         end
@@ -76,12 +80,49 @@ return recipe.gn {
         ctx.exec({ "cp", "-a", util.join(ctx.src, "third_party/lss"),
                    util.join(incdir, "third_party/lss") }, { log = ctx.log })
         ctx.exec({ "cp", "-a", util.join(ctx.build_dir, "gen"), incdir }, { log = ctx.log })
+
+        -- Emit relocatable pkg-config and CMake Config exports.
+        atomic.write_pkgconfig({
+            prefix = ctx.prefix,
+            name = "crashpad",
+            description = ctx.description or "Chromium Crashpad crash reporting library",
+            version = "0.1.0",
+            libs = { "client", "common", "util", "compat", "base" },
+            libs_private = { "-lpthread", "-ldl" },
+            cflags = "-I${includedir} -I${includedir}/mini_chromium -I${includedir}/gen -I${includedir}/third_party",
+        })
+
+        local cmakeDir = util.join(libdir, "cmake", "Crashpad")
+        fs.mkdirs(cmakeDir)
+        fs.write(util.join(cmakeDir, "CrashpadConfig.cmake"), [[
+get_property(_gcpkg_loaded GLOBAL PROPERTY _GCPKG_CRASHPAD_LOADED)
+if(NOT _gcpkg_loaded)
+  set_property(GLOBAL PROPERTY _GCPKG_CRASHPAD_LOADED TRUE)
+  get_filename_component(_IMPORT_PREFIX "${CMAKE_CURRENT_LIST_FILE}" PATH)
+  get_filename_component(_IMPORT_PREFIX "${_IMPORT_PREFIX}" PATH)
+  get_filename_component(_IMPORT_PREFIX "${_IMPORT_PREFIX}" PATH)
+  get_filename_component(_IMPORT_PREFIX "${_IMPORT_PREFIX}" PATH)
+  if(NOT TARGET Crashpad::crashpad)
+    add_library(Crashpad::crashpad INTERFACE IMPORTED)
+    set_target_properties(Crashpad::crashpad PROPERTIES
+      INTERFACE_INCLUDE_DIRECTORIES "${_IMPORT_PREFIX}/include;${_IMPORT_PREFIX}/include/mini_chromium;${_IMPORT_PREFIX}/include/gen;${_IMPORT_PREFIX}/include/third_party"
+      INTERFACE_LINK_LIBRARIES "${_IMPORT_PREFIX}/lib/libclient.a;${_IMPORT_PREFIX}/lib/libcommon.a;${_IMPORT_PREFIX}/lib/libutil.a;${_IMPORT_PREFIX}/lib/libcompat.a;${_IMPORT_PREFIX}/lib/libbase.a;pthread;dl"
+    )
+  endif()
+endif()
+]])
+        fs.write(util.join(cmakeDir, "CrashpadConfigVersion.cmake"), [[
+set(PACKAGE_VERSION "0.1.0")
+set(PACKAGE_VERSION_COMPATIBLE TRUE)
+set(PACKAGE_VERSION_EXACT FALSE)
+]])
     end,
     exports = {
         includes = { "@PREFIX@/include", "@PREFIX@/include/mini_chromium",
                      "@PREFIX@/include/gen", "@PREFIX@/include/third_party" },
         libdirs = { "@LIBDIR@" },
         libs = { "client", "common", "util", "compat", "base" },
+        link_flags = { "-lpthread", "-ldl" },
         binaries = {},
     },
 }

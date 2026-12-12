@@ -1,11 +1,5 @@
--- chromium-services-data-decoder -- fine-grained atomic Chromium component (//services/data_decoder:data_decoder).
+-- Pure build procedure for chromium/services/data-decoder (//services/data_decoder:data_decoder; all static metadata lives in features.yaml).
 return {
-    name = "chromium/services/data-decoder",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium atomic services/data_decoder: Sandboxed JSON/XML/CBOR/Image/Gzip safe decoder service",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/ui/gfx/codec", "chromium/mojo/bindings" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

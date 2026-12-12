@@ -1,6 +1,6 @@
 schema: 1
 port: llvm-project/llvm/debuginfo
-version: "19.1.7"
+version: "23.1.7"
 version_range: "18.0.0..23.99.99"
 license: "Apache-2.0 WITH LLVM-exception"
 homepage: "https://llvm.org"

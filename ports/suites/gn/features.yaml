@@ -1,0 +1,26 @@
+schema: 1
+port: suites/gn
+version: "1.0.0"
+license: BSD-3-Clause
+homepage: "https://gn.googlesource.com/gn"
+description: "Self-contained GN + build-rules + Ninja build toolchain suite"
+abi_surface: tool
+dependencies: []
+
+options: {}
+features:
+  gn:
+    default: true
+    description: "Include GN meta-build tool (gn--timniederhausen)"
+    requires: ["gn--timniederhausen"]
+    args: []
+  build_rules:
+    default: true
+    description: "Include GN build-system adapter rules (gn--timniederhausen/build-rules)"
+    requires: ["gn--timniederhausen/build-rules"]
+    args: []
+  ninja:
+    default: true
+    description: "Include Ninja parallel build executor (ninja--ninja-build)"
+    requires: ["ninja--ninja-build"]
+    args: []

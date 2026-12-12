@@ -1,11 +1,5 @@
--- chromium-components-keyed-service -- fine-grained atomic Chromium component (//components/keyed_service:keyed_service).
+-- Pure build procedure for chromium/components/keyed-service (//components/keyed_service:keyed_service; all static metadata lives in features.yaml).
 return {
-    name = "chromium/components/keyed-service",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium atomic components/keyed_service: Profile-scoped KeyedService dependency factory",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/base/memory" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

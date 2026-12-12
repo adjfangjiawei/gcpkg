@@ -1,11 +1,5 @@
--- chromium-blink-fetch -- fine-grained atomic Chromium component (//third_party/blink/renderer/core/fetch:fetch).
+-- Pure build procedure for chromium/blink/fetch (//third_party/blink/renderer/core/fetch:fetch; all static metadata lives in features.yaml).
 return {
-    name = "chromium/blink/fetch",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Blink atomic Fetch API, Request, Response, and ReadableStream",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/blink/network", "chromium/blink/frame" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

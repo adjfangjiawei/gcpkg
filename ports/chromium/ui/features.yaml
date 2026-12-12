@@ -1,18 +1,74 @@
 schema: 1
 port: chromium/ui
+version: "main"
+license: "BSD-3-Clause"
+homepage: "https://www.chromium.org"
+description: "Chromium UI/GFX/Events/Ozone/Views umbrella (16 atomic components)"
+abi_surface: cxx
+dependencies: []
+
 features:
-  chromium-gfx-range: { default: true, description: "Include atomic chromium-gfx-range", requires: ["chromium/ui/gfx/range"] }
-  chromium-gfx-color-space: { default: true, description: "Include atomic chromium-gfx-color-space", requires: ["chromium/ui/gfx/color-space"] }
-  chromium-gfx-codec: { default: true, description: "Include atomic chromium-gfx-codec", requires: ["chromium/ui/gfx/codec"] }
-  chromium-gfx-animation: { default: true, description: "Include atomic chromium-gfx-animation", requires: ["chromium/ui/gfx/animation"] }
-  chromium-gfx-font: { default: true, description: "Include atomic chromium-gfx-font", requires: ["chromium/ui/gfx/font"] }
-  events: { default: true, description: "Include atomic chromium-ui-events", requires: ["chromium/ui/events"] }
-  display: { default: true, description: "Include atomic chromium-ui-display", requires: ["chromium/ui/display"] }
-  gl: { default: true, description: "Include atomic chromium-ui-gl", requires: ["chromium/ui/gl"] }
-  ozone: { default: true, description: "Include atomic chromium-ui-ozone", requires: ["chromium/ui/ozone"] }
-  base: { default: true, description: "Include atomic chromium-ui-base", requires: ["chromium/ui/base"] }
-  accessibility: { default: true, description: "Include atomic chromium-ui-accessibility", requires: ["chromium/ui/accessibility"] }
-  compositor: { default: true, description: "Include atomic chromium-ui-compositor", requires: ["chromium/ui/compositor"] }
-  aura: { default: true, description: "Include atomic chromium-ui-aura", requires: ["chromium/ui/aura"] }
-  native-theme: { default: true, description: "Include atomic chromium-ui-native-theme", requires: ["chromium/ui/native-theme"] }
-  views: { default: true, description: "Include atomic chromium-ui-views", requires: ["chromium/ui/views"] }
+  gfx-geometry:
+    default: true
+    description: "Include chromium/ui/gfx/geometry"
+    requires: ["chromium/ui/gfx/geometry"]
+  chromium-gfx-range:
+    default: true
+    description: "Include atomic chromium-gfx-range"
+    requires: ["chromium/ui/gfx/range"]
+  chromium-gfx-color-space:
+    default: true
+    description: "Include atomic chromium-gfx-color-space"
+    requires: ["chromium/ui/gfx/color-space"]
+  chromium-gfx-codec:
+    default: true
+    description: "Include atomic chromium-gfx-codec"
+    requires: ["chromium/ui/gfx/codec"]
+  chromium-gfx-animation:
+    default: true
+    description: "Include atomic chromium-gfx-animation"
+    requires: ["chromium/ui/gfx/animation"]
+  chromium-gfx-font:
+    default: true
+    description: "Include atomic chromium-gfx-font"
+    requires: ["chromium/ui/gfx/font"]
+  events:
+    default: true
+    description: "Include atomic chromium-ui-events"
+    requires: ["chromium/ui/events"]
+  display:
+    default: true
+    description: "Include atomic chromium-ui-display"
+    requires: ["chromium/ui/display"]
+  gl:
+    default: true
+    description: "Include atomic chromium-ui-gl"
+    requires: ["chromium/ui/gl"]
+  ozone:
+    default: true
+    description: "Include atomic chromium-ui-ozone"
+    requires: ["chromium/ui/ozone"]
+  base:
+    default: true
+    description: "Include atomic chromium-ui-base"
+    requires: ["chromium/ui/base"]
+  accessibility:
+    default: true
+    description: "Include atomic chromium-ui-accessibility"
+    requires: ["chromium/ui/accessibility"]
+  compositor:
+    default: true
+    description: "Include atomic chromium-ui-compositor"
+    requires: ["chromium/ui/compositor"]
+  aura:
+    default: true
+    description: "Include atomic chromium-ui-aura"
+    requires: ["chromium/ui/aura"]
+  native-theme:
+    default: true
+    description: "Include atomic chromium-ui-native-theme"
+    requires: ["chromium/ui/native-theme"]
+  views:
+    default: true
+    description: "Include atomic chromium-ui-views"
+    requires: ["chromium/ui/views"]

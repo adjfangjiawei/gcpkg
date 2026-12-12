@@ -1,11 +1,5 @@
--- chromium-base-json -- fine-grained atomic Chromium component (//base:base).
+-- Pure build procedure for chromium/base/json (//base:base; all static metadata lives in features.yaml).
 return {
-    name = "chromium/base/json",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium base atomic JSONReader, JSONWriter, base::Value",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/base/strings", "chromium/base/containers" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

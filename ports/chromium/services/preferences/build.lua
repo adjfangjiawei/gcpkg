@@ -1,11 +1,5 @@
--- chromium-services-preferences -- fine-grained atomic Chromium component (//services/preferences:preferences).
+-- Pure build procedure for chromium/services/preferences (//services/preferences:preferences; all static metadata lives in features.yaml).
 return {
-    name = "chromium/services/preferences",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium atomic services/preferences: Cross-process PrefService Mojo broker",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/components/prefs", "chromium/mojo/bindings" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {

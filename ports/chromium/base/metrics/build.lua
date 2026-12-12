@@ -1,11 +1,5 @@
--- chromium-base-metrics -- fine-grained atomic Chromium component (//base:base).
+-- Pure build procedure for chromium/base/metrics (//base:base; all static metadata lives in features.yaml).
 return {
-    name = "chromium/base/metrics",
-    version = "main",
-    license = "BSD-3-Clause",
-    homepage = "https://www.chromium.org",
-    description = "Chromium base atomic Histogram, UserMetrics, StatisticsRecorder",
-    dependencies = { "chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/base/synchronization", "chromium/base/time" },
     build = function(ctx)
         local chromium = ctx.load_rule("chromium/build-rules", "chromium")
         return chromium.build_gn_component(ctx, {
