@@ -1,0 +1,3 @@
+project: libevent-pthreads-demo
+dependencies:
+  - libevent/pthreads

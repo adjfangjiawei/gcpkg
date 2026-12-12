@@ -1,5 +1,16 @@
 schema: 1
 port: libevent
-url_template: "https://codeload.github.com/libevent/libevent/tar.gz/refs/tags/release-{version}-stable"
+url_template: "https://github.com/libevent/libevent/releases/download/release-{version}-stable/libevent-{version}-stable.tar.gz"
 features:
-  full: { default: true, description: "Include all atomic components of libevent-suite" }
+  extra:
+    default: true
+    description: "Include atomic libevent/extra (HTTP, DNS, RPC, tagging)"
+    requires: ["libevent/extra"]
+  pthreads:
+    default: true
+    description: "Include atomic libevent/pthreads (POSIX thread locking)"
+    requires: ["libevent/pthreads"]
+  openssl:
+    default: true
+    description: "Include atomic libevent/openssl (OpenSSL TLS bufferevent)"
+    requires: ["libevent/openssl"]

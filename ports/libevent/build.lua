@@ -1,8 +1,5 @@
--- libevent 2.1.12 -- umbrella composing atomic libevent-suite components.
-local recipe = require("gcpkg.recipe")
-return recipe.meta {
-    name = "libevent", version = "2.1.12", license = "BSD-3-Clause",
-    homepage = "https://libevent.org/",
-    description = "Modular libevent umbrella composing atomic core, extra, pthreads, and openssl libraries",
-    dependencies = { "libevent/core", "libevent/extra", "libevent/pthreads", "libevent/openssl" },
-}
+-- libevent -- zero-rebuild umbrella composing atomic core, extra, pthreads, and openssl.
+-- Supported upstream range: libevent 2.1.8 .. 2.2.99 (default 2.1.12).
+local util = require("gcpkg.util")
+local ev = gcpkg.sys.loadchunk(util.join(GCPKG_PORT_DIR, "_common.lua"))
+return ev.umbrella_port()

@@ -1,0 +1,3 @@
+project: libevent-extra-demo
+dependencies:
+  - libevent/extra

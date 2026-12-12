@@ -1,0 +1,3 @@
+project: libevent-all-modules-demo
+dependencies:
+  - libevent

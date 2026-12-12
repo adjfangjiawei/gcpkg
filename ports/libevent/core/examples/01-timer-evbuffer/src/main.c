@@ -24,7 +24,7 @@ int main(void) {
     evbuffer_add_printf(buf, "hello %s\n", "libevent");
     size_t n = 0;
     char *line = evbuffer_readln(buf, &n, EVBUFFER_EOL_LF);
-    printf("libevent %s fired=%d line=%s\n", event_get_version(), fired, line ? line : "?");
+    printf("libevent_core %s fired=%d line=%s\n", event_get_version(), fired, line ? line : "?");
     int ok = (fired == 1 && line && strcmp(line, "hello libevent") == 0);
     free(line);
     evbuffer_free(buf);
