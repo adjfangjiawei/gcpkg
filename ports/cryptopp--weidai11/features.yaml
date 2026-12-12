@@ -1,9 +1,20 @@
 schema: 1
 port: cryptopp--weidai11
+version: "8.9.0"
+version_range: "8.0.0..13.99.99"
+license: "BSL-1.0"
+homepage: "https://www.cryptopp.com"
+description: "Crypto++ free C++ class library of cryptographic schemes"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
+source:
+  strip: 1
+  url: "https://codeload.github.com/weidai11/cryptopp/tar.gz/refs/tags/CRYPTOPP_8_9_0"
+dependencies: []
 
-options: {}
 features:
   default:
     default: true
-    description: Default build configuration
+    description: "Default build configuration"
     args: []

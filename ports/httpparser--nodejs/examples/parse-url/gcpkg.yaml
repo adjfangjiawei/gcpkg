@@ -1,1 +1,5 @@
-project: httpparser-url
+name: httpparser-parse-url
+version: 0.1.0
+dependencies:
+  - httpparser--nodejs
+project: "httpparser-url"

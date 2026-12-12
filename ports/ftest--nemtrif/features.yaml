@@ -1,8 +1,18 @@
 schema: 1
 port: ftest--nemtrif
+version: "ae47011"
 version_range: "..9999.99.99"
+license: "BSL-1.0"
+homepage: "https://github.com/nemtrif/ftest"
+description: "FTest, a portable single-header C++98 testing framework"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
 url_template: "https://codeload.github.com/nemtrif/ftest/tar.gz/{version}"
+source:
+  url: "https://codeload.github.com/nemtrif/ftest/tar.gz/ae470119f0842b9d65b8bd2e5f0b6115259ffac0"
+  strip: 1
+  sha256: "c2dcc85b5f3ff151a12093ed20519e12cd748bf974d20e4c4cd2778de69219f3"
 dependencies: ["suites/cmake"]
 
 options:

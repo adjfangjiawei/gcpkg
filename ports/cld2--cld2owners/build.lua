@@ -4,16 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.define {
-    name = "cld2--cld2owners",
-    version = "0.0.2015-b56fa78",
-    license = "Apache-2.0",
-    homepage = "https://github.com/CLD2Owners/cld2",
-    description = "Google Compact Language Detector 2 (CLD2) C++ library",
-    source = {
-        url = "https://codeload.github.com/CLD2Owners/cld2/tar.gz/b56fa78a2fe4",
-        strip = 1,
-    },
-    dependencies = {},
     build = function(ctx)
         local srcs = {
             "internal/cldutil.cc", "internal/cldutil_shared.cc",

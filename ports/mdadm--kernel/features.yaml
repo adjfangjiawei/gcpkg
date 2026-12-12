@@ -1,44 +1,57 @@
 schema: 1
 port: mdadm--kernel
+version: "4.4"
+version_range: "4.0.0..9.99.99"
+license: "GPL-2.0"
+homepage: "https://git.kernel.org/pub/scm/utils/mdadm/mdadm.git"
+description: "MD RAID management/query tools"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://git.kernel.org/pub/scm/utils/mdadm/mdadm.git/snapshot/mdadm-{version}.tar.gz"
+source:
+  strip: 1
+  sha256: "680fed532857088e0cd87c56c00033ae35eae0a3f9cb7e1523b345ba8717fb93"
+  url: "https://git.kernel.org/pub/scm/utils/mdadm/mdadm.git/snapshot/mdadm-4.4.tar.gz"
+dependencies: []
 
 options:
   cxflags:
-    type: string
+    type: "string"
     default: "-O2 -DNO_LIBUDEV"
-    var: CXFLAGS
-    description: Extra C compiler flags for mdadm
+    var: "CXFLAGS"
+    description: "Extra C compiler flags for mdadm"
   cwflags:
-    type: string
+    type: "string"
     default: "-Wall -Wstrict-prototypes -Wextra -Wno-unused-parameter -fPIE"
-    var: CWFLAGS
-    description: Warning flags for mdadm
+    var: "CWFLAGS"
+    description: "Warning flags for mdadm"
   map_dir:
-    type: string
+    type: "string"
     default: ""
-    var: MAP_DIR
-    description: Override mdadm map file directory
+    var: "MAP_DIR"
+    description: "Override mdadm map file directory"
   corosync:
-    type: bool
+    type: "bool"
     default: false
-    var: COROSYNC
+    var: "COROSYNC"
     on_value: ""
     off_value: "-DNO_COROSYNC"
-    description: Enable Corosync cluster RAID support
+    description: "Enable Corosync cluster RAID support"
   dlm:
-    type: bool
+    type: "bool"
     default: false
-    var: DLM
+    var: "DLM"
     on_value: ""
     off_value: "-DNO_DLM"
-    description: Enable DLM cluster locking support
+    description: "Enable DLM cluster locking support"
 
 features:
   static:
     default: true
-    description: Build mdadm tools
+    description: "Build mdadm tools"
     conflicts: ["shared"]
   shared:
     default: false
-    description: Shared linkage marker (CLI tool port)
+    description: "Shared linkage marker (CLI tool port)"
     conflicts: ["static"]

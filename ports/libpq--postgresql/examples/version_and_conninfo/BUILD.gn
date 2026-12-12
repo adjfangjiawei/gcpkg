@@ -1,0 +1,10 @@
+import("//.gcpkg/inject/gcpkg-gn.gni")
+
+executable("libpq_version_and_conninfo") {
+  sources = [ "main.c" ]
+  include_dirs = gcpkg_include_dirs
+  lib_dirs = gcpkg_lib_dirs
+  libs = gcpkg_libs
+  defines = gcpkg_defines
+  ldflags = gcpkg_ldflags
+}

@@ -4,18 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.define {
-    name = "gpu-no-sql--benjamintrapani",
-    version = "0.0.2019-daa6d21",
-    license = "MIT",
-    homepage = "https://github.com/BenjaminTrapani/gpu-no-sql",
-    description = "GPU-based NoSQL database with CUDA-accelerated parallel queries",
-    compat_ring = 3,
-    driver_binding = "hard",
-    source = {
-        url = "https://codeload.github.com/BenjaminTrapani/gpu-no-sql/tar.gz/daa6d215c6f1",
-        strip = 1,
-    },
-    dependencies = { "nvidia" },
     build = function(ctx)
         local bindir = util.join(ctx.prefix, "bin")
         local incdir = util.join(ctx.prefix, "include")

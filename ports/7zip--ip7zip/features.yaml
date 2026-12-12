@@ -1,9 +1,19 @@
 schema: 1
 port: 7zip--ip7zip
+version: "26.06.1"
+version_range: "26.0.0..31.99.99"
+license: "LGPL-2.1-or-later"
+homepage: "https://www.7-zip.org"
+description: "7-Zip high-compression file archiver (7zz CLI)"
+abi_surface: tool
+compat_ring: 0
+source:
+  strip: 1
+  url: "https://codeload.github.com/ip7zip/7zip/tar.gz/refs/tags/26.06.1"
+dependencies: []
 
-options: {}
 features:
   default:
     default: true
-    description: Default build configuration
+    description: "Default build configuration"
     args: []

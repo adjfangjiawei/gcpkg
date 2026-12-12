@@ -27,17 +27,6 @@ local function copy(ctx, src, dst)
 end
 
 return recipe.define {
-    name = "utfcpp--nemtrif",
-    version = "v4.0.6",
-    license = "BSL-1.0",
-    homepage = "https://github.com/nemtrif/utfcpp",
-    description = "UTF-8 with C++ header-only library",
-    source = {
-        url = "https://codeload.github.com/nemtrif/utfcpp/tar.gz/refs/tags/v4.0.6",
-        sha256 = "6920a6a5d6a04b9a89b2a89af7132f8acefd46e0c2a7b190350539e9213816c0",
-        strip = 1,
-    },
-    dependencies = {},
     build = function(ctx)
         local on = ctx.features.enabled
         local incdir = util.join(ctx.prefix, "include")

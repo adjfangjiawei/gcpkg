@@ -20,16 +20,6 @@ local function build(ctx)
 end
 
 return recipe.define {
-    name = "bun--oven-sh",
-    version = "1.2.4",
-    license = "MIT",
-    homepage = "https://bun.sh",
-    description = "Fast all-in-one JavaScript/TypeScript runtime, bundler, and package manager",
-    source = {
-        url = "https://github.com/oven-sh/bun/releases/download/bun-v1.2.4/bun-linux-x64.zip",
-        strip = 1,
-    },
-    dependencies = {},
     build = build,
     exports = { binaries = { "@PREFIX@/bin" } },
 }

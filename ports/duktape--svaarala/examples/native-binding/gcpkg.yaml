@@ -1,1 +1,5 @@
-project: duktape-native-binding
+name: duktape-native-binding
+version: 0.1.0
+dependencies:
+  - duktape--svaarala
+project: "duktape-native-binding"

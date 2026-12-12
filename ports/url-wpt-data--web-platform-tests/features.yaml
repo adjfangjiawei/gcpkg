@@ -1,47 +1,55 @@
 schema: 1
 port: url-wpt-data--web-platform-tests
-
+version: "373be7b"
+version_range: "373be7b..9999.99.99"
+license: "BSD-3-Clause"
+homepage: "https://github.com/web-platform-tests/wpt"
+description: "Pinned WPT URL resources for the url-whatwg test suite"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/web-platform-tests/wpt/tar.gz/{version}"
-# Pinned web-platform-tests URL resources required by the old
-# rmisev/url_whatwg 72bcabf WPT test executable.  Data-only source port: the
-# archive is pinned by commit and SHA, and every capability is enabled by
-# default.  No build-time network and no dependency on host test data.
+source:
+  sha256: "42b4b7a3a10cc17b294b3e9a16e4ba299080493d2e6cce5ae8694cfed42562d3"
+  strip: 1
+  url: "https://codeload.github.com/web-platform-tests/wpt/tar.gz/373be7b4252952bc90d515be07b2dbd9ff60540a"
+dependencies: []
+
 options:
   tests:
-    type: bool
+    type: "bool"
     default: false
-    description: Run upstream verification/test suite during installation
+    description: "Run upstream verification/test suite during installation"
   sanity:
-    type: bool
+    type: "bool"
     default: true
-    description: Run consumer compile/link sanity probe after installation
+    description: "Run consumer compile/link sanity probe after installation"
 
 features:
   data:
     default: true
-    description: Install the five pinned WPT URL JSON resources
+    description: "Install the five pinned WPT URL JSON resources"
     args: []
   license:
     default: true
-    description: Install the upstream WPT LICENSE.md
+    description: "Install the upstream WPT LICENSE.md"
     args: []
   sanity:
     default: true
-    description: Compile a real C++ sanity translation unit for the installed data
+    description: "Compile a real C++ sanity translation unit for the installed data"
     args: []
-
   no-data:
     default: false
-    description: Opt out of the WPT URL JSON resources
+    description: "Opt out of the WPT URL JSON resources"
     conflicts: ["data"]
     args: []
   no-license:
     default: false
-    description: Opt out of the upstream license text
+    description: "Opt out of the upstream license text"
     conflicts: ["license"]
     args: []
   no-sanity:
     default: false
-    description: Opt out of the sanity translation unit
+    description: "Opt out of the sanity translation unit"
     conflicts: ["sanity"]
     args: []

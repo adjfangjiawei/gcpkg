@@ -4,17 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.define {
-    name = "hsperf--apangin",
-    version = "1.0",
-    license = "Apache-2.0",
-    homepage = "https://github.com/apangin/hsperf",
-    description = "Zero-overhead C utility and library to read HotSpot JVM hsperfdata counters",
-    abi_surface = "c",
-    source = {
-        url = "https://codeload.github.com/apangin/hsperf/tar.gz/refs/tags/v1.0",
-        strip = 1,
-    },
-    dependencies = {},
     build = function(ctx)
         local bindir = util.join(ctx.prefix, "bin")
         local incdir = util.join(ctx.prefix, "include")

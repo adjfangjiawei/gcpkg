@@ -1,20 +1,32 @@
 schema: 1
 port: act--nektos
-
+version: "0.2.99"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://nektosact.com"
+description: "Run your GitHub Actions workflows locally"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/nektos/act/tar.gz/refs/tags/v{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/nektos/act/tar.gz/refs/tags/v0.2.99"
+dependencies: ["golang"]
+
 options:
   race:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "-race"
     description: "Enable Go data race detector"
   strip_symbols:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "-ldflags=-s -w"
     description: "Strip DWARF and symbol table for smaller binaries"
+
 features:
   default:
     default: true
-    description: Build act with gcpkg golang toolchain
+    description: "Build act with gcpkg golang toolchain"
     args: []

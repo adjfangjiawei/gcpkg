@@ -15,17 +15,6 @@ local function copy(ctx, src, dst)
 end
 
 return recipe.define {
-    name = "urlparser--netmindms",
-    version = "69c09ed",
-    license = "MIT",
-    homepage = "https://github.com/netmindms/urlparser",
-    description = "Small C++ URL parser used as an ada benchmark competitor",
-    source = {
-        url = "https://codeload.github.com/netmindms/urlparser/tar.gz/69c09ed6ab022223e749f54e9158f0eedfcc8d28",
-        sha256 = "1d2735a9247730429be5e84dff6453987f6da9a84b98436e0cd3560c6780fbe5",
-        strip = 1,
-    },
-    dependencies = {},
     build = function(ctx)
         local on = ctx.features.enabled
         local incdir = ctx.prefix .. "/include"

@@ -10,16 +10,6 @@ local function build(ctx)
 end
 
 return recipe.define {
-    name = "zmath--zig-gamedev",
-    version = "0.1.0",
-    license = "MIT",
-    homepage = "https://github.com/zig-gamedev/zmath",
-    description = "SIMD math library for game developers in Zig",
-    source = {
-        url = "https://codeload.github.com/zig-gamedev/zmath/tar.gz/refs/heads/main",
-        strip = 1,
-    },
-    dependencies = { "zig--ziglang" },
     build = build,
     exports = {},
 }

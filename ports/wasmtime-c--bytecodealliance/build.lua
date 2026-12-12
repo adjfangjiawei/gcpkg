@@ -16,16 +16,6 @@ local function build(ctx)
 end
 
 return recipe.define {
-    name = "wasmtime-c--bytecodealliance",
-    version = "30.0.2",
-    license = "Apache-2.0",
-    homepage = "https://wasmtime.dev",
-    description = "Fast and secure WebAssembly runtime C/C++ embedding API (libwasmtime)",
-    source = {
-        url = "https://github.com/bytecodealliance/wasmtime/releases/download/v30.0.2/wasmtime-v30.0.2-x86_64-linux-c-api.tar.xz",
-        strip = 1,
-    },
-    dependencies = {},
     build = build,
     exports = {
         includes = { "@PREFIX@/include" },

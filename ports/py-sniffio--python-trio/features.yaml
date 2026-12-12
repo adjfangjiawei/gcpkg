@@ -1,16 +1,28 @@
 schema: 1
 port: py-sniffio--python-trio
-
+version: "1.3.1"
+version_range: "1.0.0..6.99.99"
+license: "MIT OR Apache-2.0"
+homepage: "https://github.com/python-trio/sniffio"
+description: "Sniff out which async library your Python code is running under"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/python-trio/sniffio/tar.gz/refs/tags/v{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/python-trio/sniffio/tar.gz/refs/tags/v1.3.1"
+dependencies: ["python", "python/build-rules"]
+
 options:
   compile_bytecode:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--compile"
     flag_off: "--no-compile"
     description: "Compile Python source files to bytecode"
+
 features:
   default:
     default: true
-    description: Install py-sniffio into store site-packages
+    description: "Install py-sniffio into store site-packages"
     args: []

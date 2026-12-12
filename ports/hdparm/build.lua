@@ -3,17 +3,6 @@
 
 
 return {
-    name = "hdparm",
-    version = "9.65",
-    license = "BSD-2-Clause",
-    homepage = "https://sourceforge.net/projects/hdparm/",
-    description = "ATA/SATA disk parameter query tool",
-    source = {
-        url = "https://downloads.sourceforge.net/project/hdparm/hdparm/hdparm-9.65.tar.gz",
-        sha256 = "d14929f910d060932e717e9382425d47c2e7144235a53713d55a94f7de535a4b",
-        strip = 1,
-    },
-    dependencies = {},
     build = function(ctx)
         local util = require("gcpkg.util")
         local j = tostring(ctx.jobs or 4)

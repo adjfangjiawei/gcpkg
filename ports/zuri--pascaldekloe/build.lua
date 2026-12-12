@@ -112,17 +112,6 @@ local function build(ctx)
 end
 
 return recipe.define {
-    name = "zuri--pascaldekloe",
-    version = "b2fddbf",
-    license = "CC0-1.0",
-    homepage = "https://github.com/pascaldekloe/zuri",
-    description = "ZURI strict URI library (Zig/C ABI) used by ada benchmarks",
-    source = {
-        url = "https://codeload.github.com/pascaldekloe/zuri/tar.gz/b2fddbfc4c5d5036233c3610e74ecb872d2f0477",
-        sha256 = "f51453a295a502c8d1b7b064f3a00611aaa4e3c4f2d9d4f832a4a019a3e10217",
-        strip = 1,
-    },
-    dependencies = {},
     build = build,
     exports = {
         includes = { "@PREFIX@/include" },

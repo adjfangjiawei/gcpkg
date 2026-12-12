@@ -4,17 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.define {
-    name = "crystaldiskinfo--hiyohiyo",
-    version = "9.5.0-cabe686",
-    license = "MIT",
-    homepage = "https://crystalmark.info/en/software/crystaldiskinfo/",
-    description = "CrystalDiskInfo HDD/SSD SMART health monitoring utility for Windows",
-    abi_surface = "tool",
-    source = {
-        url = "https://codeload.github.com/hiyohiyo/CrystalDiskInfo/tar.gz/cabe686f0b09",
-        strip = 1,
-    },
-    dependencies = {},
     build = function(ctx)
         local osName = (ctx.os or "linux"):lower()
         local bindir = util.join(ctx.prefix, "bin")

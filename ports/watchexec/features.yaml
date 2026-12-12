@@ -1,15 +1,27 @@
 schema: 1
 port: watchexec
-
+version: "2.9.1"
+version_range: "2.0.0..7.99.99"
+license: "Apache-2.0"
+homepage: "https://watchexec.github.io"
+description: "Executes commands in response to file modifications"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/watchexec/watchexec/tar.gz/refs/tags/v{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/watchexec/watchexec/tar.gz/refs/tags/v2.9.1"
+dependencies: ["rust--rust-lang[standalone]", "rust--rust-lang/build-rules"]
+
 options:
   locked:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--locked"
     description: "Require Cargo.lock to remain up to date"
+
 features:
   default:
     default: true
-    description: Build watchexec with gcpkg rust-toolchain
+    description: "Build watchexec with gcpkg rust-toolchain"
     args: []

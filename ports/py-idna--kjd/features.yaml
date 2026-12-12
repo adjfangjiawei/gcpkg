@@ -1,21 +1,33 @@
 schema: 1
 port: py-idna--kjd
-
+version: "3.22"
+version_range: "3.0.0..8.99.99"
+license: "BSD-3-Clause"
+homepage: "https://github.com/kjd/idna"
+description: "Internationalized Domain Names in Applications (IDNA) for Python"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/kjd/idna/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/kjd/idna/tar.gz/refs/tags/v3.22"
+  strip: 1
+dependencies: ["python", "python/build-rules"]
+
 options:
   verbose:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "-v"
     description: "Enable verbose pip installation logs"
   compile_bytecode:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--compile"
     flag_off: "--no-compile"
     description: "Compile Python source files to bytecode"
+
 features:
   default:
     default: true
-    description: Install py-idna into store site-packages
+    description: "Install py-idna into store site-packages"
     args: []

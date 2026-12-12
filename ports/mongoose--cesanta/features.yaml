@@ -1,58 +1,70 @@
 schema: 1
 port: mongoose--cesanta
+version: "7.24"
+version_range: "7.0.0..12.99.99"
+license: "GPL-2.0-only OR commercial"
+homepage: "https://mongoose.ws"
+description: "Single-file embedded networking library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/cesanta/mongoose/tar.gz/refs/tags/{version}"
+source:
+  url: "https://codeload.github.com/cesanta/mongoose/tar.gz/refs/tags/7.24"
+  strip: 1
+dependencies: []
 
 options:
   tls:
-    type: enum
+    type: "enum"
     default: "none"
     values: ["none", "builtin", "openssl", "mbedtls", "custom"]
-    description: TLS backend (MG_TLS_NONE, MG_TLS_BUILTIN, MG_TLS_OPENSSL, MG_TLS_MBEDTLS, MG_TLS_CUSTOM)
+    description: "TLS backend (MG_TLS_NONE, MG_TLS_BUILTIN, MG_TLS_OPENSSL, MG_TLS_MBEDTLS, MG_TLS_CUSTOM)"
   ipv6:
-    type: bool
+    type: "bool"
     default: false
     on_args: ["-DMG_ENABLE_IPV6=1"]
     off_args: ["-DMG_ENABLE_IPV6=0"]
-    description: Enable IPv6 networking support
+    description: "Enable IPv6 networking support"
   ssi:
-    type: bool
+    type: "bool"
     default: false
     on_args: ["-DMG_ENABLE_SSI=1"]
     off_args: ["-DMG_ENABLE_SSI=0"]
-    description: Enable Server Side Includes (SSI)
+    description: "Enable Server Side Includes (SSI)"
   packed_fs:
-    type: bool
+    type: "bool"
     default: false
     on_args: ["-DMG_ENABLE_PACKED_FS=1"]
-    description: Enable embedded packed filesystem support
+    description: "Enable embedded packed filesystem support"
   posix_fs:
-    type: bool
+    type: "bool"
     default: true
     on_args: ["-DMG_ENABLE_POSIX_FS=1"]
     off_args: ["-DMG_ENABLE_POSIX_FS=0"]
-    description: Enable POSIX filesystem support
+    description: "Enable POSIX filesystem support"
   lines:
-    type: bool
+    type: "bool"
     default: false
     on_args: ["-DMG_ENABLE_LINES=1"]
-    description: Enable source file/line metadata in logs
+    description: "Enable source file/line metadata in logs"
 
 features:
   static:
     default: true
-    description: Build static libmongoose.a
+    description: "Build static libmongoose.a"
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libmongoose.so
+    description: "Build shared libmongoose.so"
     conflicts: ["static"]
   openssl:
     default: false
-    description: Enable OpenSSL TLS backend
+    description: "Enable OpenSSL TLS backend"
     requires: ["openssl"]
     args: ["-DMG_TLS=MG_TLS_OPENSSL"]
   mbedtls:
     default: false
-    description: Enable MbedTLS TLS backend
+    description: "Enable MbedTLS TLS backend"
     requires: ["mbedtls--mbed-tls"]
     args: ["-DMG_TLS=MG_TLS_MBEDTLS"]

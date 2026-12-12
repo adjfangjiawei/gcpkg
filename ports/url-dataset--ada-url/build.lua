@@ -7,17 +7,6 @@ local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 
 return recipe.define {
-    name = "url-dataset--ada-url",
-    version = "9749b92",
-    license = "MIT OR Apache-2.0",
-    homepage = "https://github.com/ada-url/url-dataset",
-    description = "WHATWG URL benchmark corpus (out.txt)",
-    source = {
-        url = "https://codeload.github.com/ada-url/url-dataset/tar.gz/9749b92c13e970e70409948fa862461191504ccc",
-        sha256 = "200b56fe786424886c116aa7895888f1af4906462097ab025370bba7baf93261",
-        strip = 1,
-    },
-    dependencies = {},
     build = function(ctx)
         local dir = ctx.prefix .. "/share/url-dataset"
         fs.mkdirs(dir)

@@ -4,19 +4,6 @@
 local fs = require("gcpkg.fs")
 
 return {
-    name = "libvpx--webmproject",
-    version = "1.15.0",
-    license = "BSD-3-Clause",
-    homepage = "https://www.webmproject.org",
-    description = "VP8/VP9 video codec (SIMD via the nasm tool port)",
-    source = {
-        url = "https://codeload.github.com/webmproject/libvpx/tar.gz/refs/tags/v1.15.0",
-        sha256 = "e935eded7d81631a538bfae703fd1e293aad1c7fd3407ba00440c95105d2011e",
-        strip = 1,
-    },
-    dependencies = {
-        "nasm",
-      },
     build = function(ctx)
         local util = require("gcpkg.util")
         local optionsMod = require("gcpkg.options")

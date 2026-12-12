@@ -1,0 +1,4 @@
+name: 7zip-01-basic
+version: 0.1.0
+dependencies:
+  - 7zip--ip7zip

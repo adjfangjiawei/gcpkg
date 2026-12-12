@@ -1,16 +1,28 @@
 schema: 1
 port: py-h11--python-hyper
-
+version: "0.16.0"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://github.com/python-hyper/h11"
+description: "Pure-Python, bring-your-own-I/O implementation of HTTP/1.1"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/python-hyper/h11/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/python-hyper/h11/tar.gz/refs/tags/v0.16.0"
+  strip: 1
+dependencies: ["python", "python/build-rules"]
+
 options:
   compile_bytecode:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--compile"
     flag_off: "--no-compile"
     description: "Compile Python source files to bytecode"
+
 features:
   default:
     default: true
-    description: Install py-h11 into store site-packages
+    description: "Install py-h11 into store site-packages"
     args: []

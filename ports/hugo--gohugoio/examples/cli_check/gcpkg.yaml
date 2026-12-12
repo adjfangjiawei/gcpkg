@@ -1,5 +1,5 @@
-schema: 1
 name: hugo-gohugoio-cli_check
 version: 0.1.0
 dependencies:
-  hugo--gohugoio: {}
+  - hugo--gohugoio
+schema: 1

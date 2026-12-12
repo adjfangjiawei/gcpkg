@@ -5,13 +5,6 @@ local util = require("gcpkg.util")
 local net = require("gcpkg.net")
 
 return recipe.define {
-    name = "infer--facebook",
-    version = "1.3.0",
-    license = "MIT",
-    homepage = "https://fbinfer.com",
-    description = "Facebook Infer static analyzer for C, C++, Objective-C, and Java",
-    abi_surface = "tool",
-    dependencies = {},
     build = function(ctx)
         local ver = ctx.version or "1.3.0"
         local osName = (ctx.os or "linux"):lower()

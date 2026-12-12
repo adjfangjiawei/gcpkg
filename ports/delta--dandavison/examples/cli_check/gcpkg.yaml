@@ -1,5 +1,5 @@
-schema: 1
 name: delta-dandavison-cli_check
 version: 0.1.0
 dependencies:
-  delta--dandavison: {}
+  - delta--dandavison
+schema: 1

@@ -4,17 +4,6 @@ local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 
 return {
-    name = "readerwriterqueue--cameron314",
-    version = "1.0.6",
-    license = "BSD-2-Clause",
-    homepage = "https://github.com/cameron314/readerwriterqueue",
-    description = "Header-only single-producer single-consumer C++ queue",
-    source = {
-        url = "https://codeload.github.com/cameron314/readerwriterqueue/tar.gz/refs/tags/v1.0.6",
-        sha256 = "fc68f55bbd49a8b646462695e1777fb8f2c0b4f342d5e6574135211312ba56c1",
-        strip = 1,
-    },
-    dependencies = {},
     build = function(ctx)
         local incdir = util.join(ctx.prefix, "include")
         local libdir = util.join(ctx.prefix, "lib")

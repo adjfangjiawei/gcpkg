@@ -1,21 +1,33 @@
 schema: 1
 port: py-rich--textualize
-
+version: "15.0.0"
+version_range: "15.0.0..20.99.99"
+license: "MIT"
+homepage: "https://rich.readthedocs.io"
+description: "Rich text, tables, progress bars, and syntax highlighting in the terminal"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/Textualize/rich/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/Textualize/rich/tar.gz/refs/tags/v15.0.0"
+  strip: 1
+dependencies: ["python", "python/build-rules"]
+
 options:
   verbose:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "-v"
     description: "Enable verbose pip installation logs"
   compile_bytecode:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--compile"
     flag_off: "--no-compile"
     description: "Compile Python source files to bytecode"
+
 features:
   default:
     default: true
-    description: Install py-rich into store site-packages
+    description: "Install py-rich into store site-packages"
     args: []

@@ -1,0 +1,4 @@
+name: py-markdown-it-py-01-basic
+version: 0.1.0
+dependencies:
+  - py-markdown-it-py--executablebooks

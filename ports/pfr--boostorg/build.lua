@@ -420,16 +420,5 @@ local function build(ctx)
 end
 
 return recipe.define {
-    name = "pfr--boostorg",
-    version = VERSION,
-    license = "BSL-1.0",
-    homepage = "https://www.boost.org/libs/pfr/",
-    description = "C++14 user-defined reflection for aggregates (Boost.PFR)",
-    source = {
-        url = "https://github.com/boostorg/pfr/archive/refs/tags/boost-1.92.0.tar.gz",
-        sha256 = SOURCE_SHA,
-        strip = 1,
-    },
-    dependencies = {},
     build = build,
 }

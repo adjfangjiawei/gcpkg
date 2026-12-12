@@ -1,45 +1,58 @@
 schema: 1
 port: pciutils
+version: "3.15.0"
+version_range: "3.0.0..8.99.99"
+license: "GPL-2.0"
+homepage: "https://mj.ucw.cz/sw/pciutils/"
+description: "PCI device enumeration (lspci) and libpci"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 2
 url_template: "https://codeload.github.com/pciutils/pciutils/tar.gz/refs/tags/v{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/pciutils/pciutils/tar.gz/refs/tags/v3.15.0"
+  sha256: "06f467642057599acf396bc17340452fac3308f1e08be19e0c32587e42d7017b"
+dependencies: ["zlib--madler"]
 
 options:
   zlib:
-    type: bool
+    type: "bool"
     default: true
-    var: ZLIB
+    var: "ZLIB"
     on_value: "yes"
     off_value: "no"
-    description: Enable compressed pci.ids.gz support via zlib
+    description: "Enable compressed pci.ids.gz support via zlib"
   dns:
-    type: bool
+    type: "bool"
     default: true
-    var: DNS
+    var: "DNS"
     on_value: "yes"
     off_value: "no"
-    description: Enable DNS lookup of unknown PCI IDs
+    description: "Enable DNS lookup of unknown PCI IDs"
   hwdb:
-    type: bool
+    type: "bool"
     default: false
-    var: HWDB
+    var: "HWDB"
     on_value: "yes"
     off_value: "no"
-    description: Enable udev hwdb lookup
+    description: "Enable udev hwdb lookup"
   libkmod:
-    type: bool
+    type: "bool"
     default: false
-    var: LIBKMOD
+    var: "LIBKMOD"
     on_value: "yes"
     off_value: "no"
-    description: Enable kernel module resolution via libkmod
+    description: "Enable kernel module resolution via libkmod"
 
 features:
   static:
     default: true
-    description: Build static libpci.a
+    description: "Build static libpci.a"
     args: ["SHARED=no"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libpci.so
+    description: "Build shared libpci.so"
     args: ["SHARED=yes"]
     conflicts: ["static"]

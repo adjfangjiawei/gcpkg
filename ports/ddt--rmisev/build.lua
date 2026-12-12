@@ -16,17 +16,6 @@ local function copy(ctx, src, dst)
 end
 
 return recipe.define {
-    name = "ddt--rmisev",
-    version = "9c93e80",
-    license = "BSD-2-Clause",
-    homepage = "https://github.com/rmisev/ddt",
-    description = "DataDrivenTest header-only C++ test helper (pinned 9c93e80)",
-    source = {
-        url = "https://codeload.github.com/rmisev/ddt/tar.gz/9c93e8025c4cb33774bbc2c0b9d14af046c98472",
-        sha256 = "a15ed5e74a6688b8cf09f13ac6ce3549a84b269223841a7a3ff96be715f7bae4",
-        strip = 1,
-    },
-    dependencies = {},
     build = function(ctx)
         local on = ctx.features.enabled
         local incdir = ctx.prefix .. "/include"

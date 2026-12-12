@@ -1,1 +1,5 @@
-project: librtsp-sdp
+name: librtsp-sdp_and_header_parse
+version: 0.1.0
+dependencies:
+  - librtsp--ireader
+project: "librtsp-sdp"

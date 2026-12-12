@@ -1,57 +1,66 @@
 schema: 1
 port: rust-crates-vendor--gcpkg
-
+version: "1.0.0"
+version_range: "1.0.0..6.99.99"
+license: "upstream crate licenses"
+homepage: "https://crates.io"
+description: "SHA-verified offline Cargo vendor bundle for corrosion and servo-url"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://gcpkg.local/offline/rust-crates-vendor-{version}.tar.gz"
-# SHA-verified offline Cargo source bundle for corrosion-generator and the
-# Ada 2.9.2 servo-url competitor.  It is a data port: no dependency on host
-# Rust and no configure-time network.  The sanity/test features consume the
-# source/tool port `rust-toolchain` through dynamic `requires`.
+source:
+  strip: 1
+  sha256: "5f66d643d4e5f25cd76a19db2ec42021d85e45bdc477a4ec38afc687480516e8"
+  url: "https://gcpkg.local/offline/rust-crates-vendor-1.0.0.tar.gz"
+dependencies: []
+
 options:
   tests:
-    type: bool
+    type: "bool"
     default: false
-    description: Run upstream verification/test suite during installation
+    description: "Run upstream verification/test suite during installation"
   sanity:
-    type: bool
+    type: "bool"
     default: true
-    description: Run consumer compile/link sanity probe after installation
+    description: "Run consumer compile/link sanity probe after installation"
 
 features:
   vendor:
     default: true
-    description: Install all 53 SHA-verified crates with Cargo directory-source checksums
+    description: "Install all 53 SHA-verified crates with Cargo directory-source checksums"
     args: []
   no-vendor:
     default: false
-    description: Opt out of the vendored crate sources
+    description: "Opt out of the vendored crate sources"
     conflicts: ["vendor"]
     args: []
   license:
     default: true
-    description: Install LICENSES.md and MANIFEST.sha256
+    description: "Install LICENSES.md and MANIFEST.sha256"
     args: []
   no-license:
     default: false
-    description: Opt out of the license and manifest documentation
+    description: "Opt out of the license and manifest documentation"
     conflicts: ["license"]
     args: []
   tests:
     default: true
-    description: Run cargo test --offline on a real Rust consumer of vendored serde/serde_json/itoa/libc
+    description: "Run cargo test --offline on a real Rust consumer of vendored serde/serde_json/itoa/libc"
     requires: ["rust[standalone]"]
     args: []
   no-tests:
     default: false
-    description: Opt out of the offline Rust test
+    description: "Opt out of the offline Rust test"
     conflicts: ["tests"]
     args: []
   sanity:
     default: true
-    description: Compile and run a real offline Rust TU against the vendored crates
+    description: "Compile and run a real offline Rust TU against the vendored crates"
     requires: ["rust[standalone]"]
     args: []
   no-sanity:
     default: false
-    description: Opt out of the offline Rust sanity run
+    description: "Opt out of the offline Rust sanity run"
     conflicts: ["sanity"]
     args: []

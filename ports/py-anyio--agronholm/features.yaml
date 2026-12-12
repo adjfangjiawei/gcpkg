@@ -1,16 +1,28 @@
 schema: 1
 port: py-anyio--agronholm
-
+version: "4.16.0"
+version_range: "4.0.0..9.99.99"
+license: "MIT"
+homepage: "https://anyio.readthedocs.io"
+description: "High-level asynchronous concurrency and networking framework for Python"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/agronholm/anyio/tar.gz/refs/tags/{version}"
+source:
+  url: "https://codeload.github.com/agronholm/anyio/tar.gz/refs/tags/4.16.0"
+  strip: 1
+dependencies: ["py-idna--kjd", "py-sniffio--python-trio", "python", "python/build-rules"]
+
 options:
   compile_bytecode:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--compile"
     flag_off: "--no-compile"
     description: "Compile Python source files to bytecode"
+
 features:
   default:
     default: true
-    description: Install py-anyio into store site-packages
+    description: "Install py-anyio into store site-packages"
     args: []

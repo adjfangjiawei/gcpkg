@@ -20,16 +20,6 @@ local function build(ctx)
 end
 
 return recipe.define {
-    name = "uv--astral-sh",
-    version = "0.6.5",
-    license = "Apache-2.0 OR MIT",
-    homepage = "https://docs.astral.sh/uv/",
-    description = "Extremely fast standalone Python package and project manager",
-    source = {
-        url = "https://github.com/astral-sh/uv/releases/download/0.6.5/uv-x86_64-unknown-linux-gnu.tar.gz",
-        strip = 1,
-    },
-    dependencies = {},
     build = build,
     exports = { binaries = { "@PREFIX@/bin" } },
 }

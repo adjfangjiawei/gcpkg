@@ -1,6 +1,17 @@
 schema: 1
 port: ireader-sdk--ireader
-
+version: "master"
+version_range: "master"
+license: "MIT"
+homepage: "https://github.com/ireader/sdk"
+description: "ireader cross-platform C/C++ SDK headers and digest/base64 utilities"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/ireader/sdk/tar.gz/refs/heads/{version}"
-options: {}
+source:
+  url: "https://codeload.github.com/ireader/sdk/tar.gz/refs/heads/master"
+  strip: 1
+dependencies: []
+
 features: {}

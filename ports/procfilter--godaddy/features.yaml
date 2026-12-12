@@ -1,9 +1,19 @@
 schema: 1
 port: procfilter--godaddy
+version: "1.0.0-beta.5"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://github.com/godaddy/procfilter"
+description: "GoDaddy ProcFilter Windows process filtering framework with YARA integration"
+abi_surface: tool
+compat_ring: 0
+source:
+  strip: 1
+  url: "https://codeload.github.com/godaddy/procfilter/tar.gz/refs/tags/v1.0.0-beta.5"
+dependencies: []
 
-options: {}
 features:
   default:
     default: true
-    description: Default build configuration
+    description: "Default build configuration"
     args: []

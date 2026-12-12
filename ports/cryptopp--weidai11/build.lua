@@ -4,16 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.define {
-    name = "cryptopp--weidai11",
-    version = "8.9.0",
-    license = "BSL-1.0",
-    homepage = "https://www.cryptopp.com",
-    description = "Crypto++ free C++ class library of cryptographic schemes",
-    source = {
-        url = "https://codeload.github.com/weidai11/cryptopp/tar.gz/refs/tags/CRYPTOPP_8_9_0",
-        strip = 1,
-    },
-    dependencies = {},
     build = function(ctx)
         local env = util.merge(ctx.env or {}, {
             CXX = ctx.cxx or "clang++",

@@ -66,7 +66,6 @@ local PROBE = [==[
 #include <type_traits>
 
 namespace app {
-
 enum class color { red = 1, green = 2, blue = 4 };
 BOOST_DESCRIBE_ENUM(color, red, green, blue)
 
@@ -499,16 +498,5 @@ local function build(ctx)
 end
 
 return recipe.define {
-    name = "describe--boostorg",
-    version = VERSION,
-    license = "BSL-1.0",
-    homepage = "https://www.boost.org/libs/describe/",
-    description = "C++14 reflection on enums and aggregates (Boost.Describe)",
-    source = {
-        url = "https://github.com/boostorg/describe/archive/refs/tags/boost-1.92.0.tar.gz",
-        sha256 = SOURCE_SHA,
-        strip = 1,
-    },
-    dependencies = {},
     build = build,
 }

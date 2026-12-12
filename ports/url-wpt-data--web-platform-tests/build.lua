@@ -17,17 +17,6 @@ local FILES = {
 }
 
 return recipe.define {
-    name = "url-wpt-data--web-platform-tests",
-    version = "373be7b",
-    license = "BSD-3-Clause",
-    homepage = "https://github.com/web-platform-tests/wpt",
-    description = "Pinned WPT URL resources for the url-whatwg test suite",
-    source = {
-        url = "https://codeload.github.com/web-platform-tests/wpt/tar.gz/373be7b4252952bc90d515be07b2dbd9ff60540a",
-        sha256 = "42b4b7a3a10cc17b294b3e9a16e4ba299080493d2e6cce5ae8694cfed42562d3",
-        strip = 1,
-    },
-    dependencies = {},
     build = function(ctx)
         local on = ctx.features.enabled
         local datadir = ctx.prefix .. "/share/url-wpt-data/wpt"

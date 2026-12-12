@@ -1,15 +1,27 @@
 schema: 1
 port: gum--charmbracelet
-
+version: "2.0.2"
+version_range: "2.0.0..7.99.99"
+license: "MIT"
+homepage: "https://github.com/charmbracelet/gum"
+description: "Tool for glamorous shell scripts"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/charmbracelet/gum/tar.gz/refs/tags/v{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/charmbracelet/gum/tar.gz/refs/tags/v2.0.2"
+dependencies: ["golang"]
+
 options:
   strip_symbols:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "-ldflags=-s -w"
     description: "Strip DWARF and symbol table"
+
 features:
   default:
     default: true
-    description: Build gum with gcpkg golang toolchain
+    description: "Build gum with gcpkg golang toolchain"
     args: []

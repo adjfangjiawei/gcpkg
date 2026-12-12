@@ -125,17 +125,6 @@ local function build(ctx)
 end
 
 return recipe.define {
-    name = "url-whatwg--rmisev",
-    version = "72bcabf",
-    license = "BSD-2-Clause",
-    homepage = "https://github.com/rmisev/url_whatwg",
-    description = "WHATWG URL parser (upa::url) used by ada benchmarks",
-    source = {
-        url = "https://codeload.github.com/rmisev/url_whatwg/tar.gz/72bcabf9e138f1e90dc80507a991c2c68270145d",
-        sha256 = "f4352ddbca70dfa4b8070b517529313dd9c707a03964befb6ddae1476a94de1c",
-        strip = 1,
-    },
-    dependencies = {},
     build = build,
     exports = {
         includes = { "@PREFIX@/include" },

@@ -16,17 +16,6 @@ local function copy(ctx, src, dst)
 end
 
 return recipe.define {
-    name = "picojson--kazuho",
-    version = "111c9be",
-    license = "BSD-2-Clause",
-    homepage = "https://github.com/kazuho/picojson",
-    description = "PicoJSON header-only C++ JSON parser/serializer (pinned 111c9be)",
-    source = {
-        url = "https://codeload.github.com/kazuho/picojson/tar.gz/111c9be5188f7350c2eac9ddaedd8cca3d7bf394",
-        sha256 = "671f89832a17e9e71398f80c0a326afa2ebe81f4c26d5a9992e1fcd0888ae151",
-        strip = 1,
-    },
-    dependencies = { "curl" },
     build = function(ctx)
         local on = ctx.features.enabled
         local incdir = ctx.prefix .. "/include"

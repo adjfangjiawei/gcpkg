@@ -1,15 +1,27 @@
 schema: 1
 port: croc--schollz
-
+version: "11.7.2"
+version_range: "11.0.0..16.99.99"
+license: "MIT"
+homepage: "https://github.com/schollz/croc"
+description: "Easily and securely send files and folders between any two computers"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/schollz/croc/tar.gz/refs/tags/v{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/schollz/croc/tar.gz/refs/tags/v11.7.2"
+dependencies: ["golang"]
+
 options:
   strip_symbols:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "-ldflags=-s -w"
     description: "Strip DWARF and symbol table"
+
 features:
   default:
     default: true
-    description: Build croc with gcpkg golang toolchain
+    description: "Build croc with gcpkg golang toolchain"
     args: []

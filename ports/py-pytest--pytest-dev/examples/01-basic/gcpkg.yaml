@@ -1,0 +1,4 @@
+name: py-pytest-01-basic
+version: 0.1.0
+dependencies:
+  - py-pytest--pytest-dev

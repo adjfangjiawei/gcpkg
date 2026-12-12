@@ -3,17 +3,6 @@ local recipe = require("gcpkg.recipe")
 local util = require("gcpkg.util")
 
 return recipe.define {
-    name = "pari--pari",
-    version = "2.19.1",
-    license = "GPL-2.0-or-later",
-    homepage = "https://pari.math.u-bordeaux.fr",
-    description = "PARI/GP fast computer algebra system for number theory (libpari + gp CLI)",
-    abi_surface = "c",
-    source = {
-        url = "https://pari.math.u-bordeaux.fr/pub/pari/unix/pari-2.19.1.tar.gz",
-        strip = 1,
-    },
-    dependencies = { "gmp--gmplib" },
     build = function(ctx)
         local gmp = ctx.dep("gmp--gmplib")
         ctx.exec({

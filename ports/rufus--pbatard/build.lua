@@ -4,17 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.define {
-    name = "rufus--pbatard",
-    version = "4.16",
-    license = "GPL-3.0-or-later",
-    homepage = "https://rufus.ie",
-    description = "Rufus reliable bootable USB flash drive creation utility for Windows",
-    abi_surface = "tool",
-    source = {
-        url = "https://codeload.github.com/pbatard/rufus/tar.gz/refs/tags/v4.16",
-        strip = 1,
-    },
-    dependencies = {},
     build = function(ctx)
         local osName = (ctx.os or "linux"):lower()
         local bindir = util.join(ctx.prefix, "bin")

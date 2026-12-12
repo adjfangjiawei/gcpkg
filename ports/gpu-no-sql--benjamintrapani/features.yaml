@@ -1,9 +1,21 @@
 schema: 1
 port: gpu-no-sql--benjamintrapani
+version: "0.0.2019-daa6d21"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://github.com/BenjaminTrapani/gpu-no-sql"
+description: "GPU-based NoSQL database with CUDA-accelerated parallel queries"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 3
+driver_binding: "hard"
+source:
+  url: "https://codeload.github.com/BenjaminTrapani/gpu-no-sql/tar.gz/daa6d215c6f1"
+  strip: 1
+dependencies: ["nvidia"]
 
-options: {}
 features:
   default:
     default: true
-    description: Default build configuration
+    description: "Default build configuration"
     args: []

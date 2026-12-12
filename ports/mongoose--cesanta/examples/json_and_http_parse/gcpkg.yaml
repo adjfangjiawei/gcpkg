@@ -1,1 +1,5 @@
-project: mongoose-json
+name: mongoose-json_and_http_parse
+version: 0.1.0
+dependencies:
+  - mongoose--cesanta
+project: "mongoose-json"

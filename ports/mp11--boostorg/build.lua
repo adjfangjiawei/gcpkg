@@ -411,16 +411,5 @@ local function build(ctx)
 end
 
 return recipe.define {
-    name = "mp11--boostorg",
-    version = VERSION,
-    license = "BSL-1.0",
-    homepage = "https://www.boost.org/libs/mp11/",
-    description = "C++11 metaprogramming library (Boost.Mp11)",
-    source = {
-        url = "https://github.com/boostorg/mp11/archive/refs/tags/boost-1.92.0.tar.gz",
-        sha256 = SOURCE_SHA,
-        strip = 1,
-    },
-    dependencies = {},
     build = build,
 }

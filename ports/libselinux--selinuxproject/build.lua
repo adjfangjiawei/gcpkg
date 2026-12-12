@@ -3,20 +3,6 @@
 
 
 return {
-    name = "libselinux--selinuxproject",
-    version = "3.8",
-    license = "LGPL-2.1",
-    homepage = "https://github.com/SELinuxProject/selinux",
-    description = "SELinux userspace library",
-    source = {
-        url = "https://github.com/SELinuxProject/selinux/releases/download/3.8/libselinux-3.8.tar.gz",
-        sha256 = "0c3756bca047c9270281d7c4dcdecd000b72e38a183c930661eba9690839b541",
-        strip = 1,
-    },
-    dependencies = {
-        "pcre2--pcre2project",
-        "libseccomp--seccomp",
-      },
     build = function(ctx)
         local util = require("gcpkg.util")
         local j = tostring(ctx.jobs or 4)

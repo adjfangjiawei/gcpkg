@@ -120,17 +120,6 @@ local function build(ctx)
 end
 
 return recipe.define {
-    name = "rust-crates-vendor--gcpkg",
-    version = "1.0.0",
-    license = "upstream crate licenses",
-    homepage = "https://crates.io",
-    description = "SHA-verified offline Cargo vendor bundle for corrosion and servo-url",
-    source = {
-        url = "https://gcpkg.local/offline/rust-crates-vendor-1.0.0.tar.gz",
-        sha256 = "5f66d643d4e5f25cd76a19db2ec42021d85e45bdc477a4ec38afc687480516e8",
-        strip = 1,
-    },
-    dependencies = {},
     build = build,
     exports = {
         includes = {},

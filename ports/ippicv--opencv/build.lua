@@ -4,17 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.define {
-    name = "ippicv--opencv",
-    version = "2021.12.0",
-    license = "Proprietary",
-    homepage = "https://github.com/opencv/opencv_3rdparty",
-    description = "Intel Integrated Performance Primitives for OpenCV (IPPICV)",
-    abi_surface = "c",
-    source = {
-        url = "https://raw.githubusercontent.com/opencv/opencv_3rdparty/7f55c0c26be418d494615afca152de8562e99f71/ippicv/ippicv_2021.12.0_lnx_intel64_20240425_general.tgz",
-        strip = 1,
-    },
-    dependencies = {},
     build = function(ctx)
         local incdir = util.join(ctx.prefix, "include")
         local libdir = util.join(ctx.prefix, "lib")

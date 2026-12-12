@@ -1,10 +1,21 @@
 schema: 1
 port: zmath--zig-gamedev
-
+version: "0.1.0"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://github.com/zig-gamedev/zmath"
+description: "SIMD math library for game developers in Zig"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/zig-gamedev/zmath/tar.gz/refs/tags/v{version}"
-options: {}
+source:
+  url: "https://codeload.github.com/zig-gamedev/zmath/tar.gz/refs/heads/main"
+  strip: 1
+dependencies: ["zig--ziglang"]
+
 features:
   default:
     default: true
-    description: Install zmath Zig package
+    description: "Install zmath Zig package"
     args: []

@@ -1,16 +1,28 @@
 schema: 1
 port: py-httpcore--encode
-
+version: "1.0.9"
+version_range: "1.0.0..6.99.99"
+license: "BSD-3-Clause"
+homepage: "https://www.encode.io/httpcore/"
+description: "Minimal low-level HTTP client for Python"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/encode/httpcore/tar.gz/refs/tags/{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/encode/httpcore/tar.gz/refs/tags/1.0.9"
+dependencies: ["py-certifi--certifi", "py-h11--python-hyper", "python", "python/build-rules"]
+
 options:
   compile_bytecode:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--compile"
     flag_off: "--no-compile"
     description: "Compile Python source files to bytecode"
+
 features:
   default:
     default: true
-    description: Install py-httpcore into store site-packages
+    description: "Install py-httpcore into store site-packages"
     args: []

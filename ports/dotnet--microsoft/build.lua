@@ -5,13 +5,6 @@ local util = require("gcpkg.util")
 local net = require("gcpkg.net")
 
 return recipe.define {
-    name = "dotnet--microsoft",
-    version = "9.0.321",
-    license = "MIT",
-    homepage = "https://dotnet.microsoft.com",
-    description = "Microsoft .NET SDK and runtime (dotnet CLI)",
-    abi_surface = "tool",
-    dependencies = {},
     build = function(ctx)
         local ver = ctx.version or "9.0.321"
         local arch = (ctx.arch == "aarch64" or ctx.arch == "arm64") and "arm64" or "x64"

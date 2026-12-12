@@ -1,5 +1,5 @@
-schema: 1
 name: url-wpt-data-wpt_check
 version: 0.1.0
 dependencies:
-  url-wpt-data--web-platform-tests: {}
+  - url-wpt-data--web-platform-tests
+schema: 1

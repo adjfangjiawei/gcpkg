@@ -29,12 +29,6 @@ local SUBMODULES = {
 }
 
 return {
-    name = "tokenizers-cpp--mlc-ai",
-    version = "main-c586c52",
-    license = "Apache-2.0",
-    homepage = "https://github.com/mlc-ai/tokenizers-cpp",
-    description = "HuggingFace tokenizers: Rust core with C and C++ bindings (upstream main c586c52)",
-    dependencies = { "rust--rust-lang" },
     source = function(o)
         local cache = util.join(o.dir, ".cache")
         fs.mkdirs(cache)

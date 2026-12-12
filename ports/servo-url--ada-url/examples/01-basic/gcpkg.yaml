@@ -1,0 +1,4 @@
+name: servo-url-01-basic
+version: 0.1.0
+dependencies:
+  - servo-url--ada-url

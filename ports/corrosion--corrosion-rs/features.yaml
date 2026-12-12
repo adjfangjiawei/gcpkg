@@ -1,8 +1,16 @@
 schema: 1
 port: corrosion--corrosion-rs
+version: "0.6.1"
 version_range: "..9999.99.99"
+license: "MIT"
+homepage: "https://github.com/corrosion-rs/corrosion"
+description: "Corrosion CMake/Rust bridge source port for Ada benchmarks"
+abi_surface: tool
 compat_ring: 0
 url_template: "https://codeload.github.com/corrosion-rs/corrosion/tar.gz/refs/tags/v{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/corrosion-rs/corrosion/tar.gz/refs/tags/v0.6.1"
 dependencies: ["suites/cmake"]
 
 options:

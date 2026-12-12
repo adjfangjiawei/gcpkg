@@ -1,9 +1,19 @@
 schema: 1
 port: pari--pari
+version: "2.19.1"
+version_range: "2.0.0..7.99.99"
+license: "GPL-2.0-or-later"
+homepage: "https://pari.math.u-bordeaux.fr"
+description: "PARI/GP fast computer algebra system for number theory (libpari + gp CLI)"
+abi_surface: c
+compat_ring: 0
+source:
+  strip: 1
+  url: "https://pari.math.u-bordeaux.fr/pub/pari/unix/pari-2.19.1.tar.gz"
+dependencies: ["gmp--gmplib"]
 
-options: {}
 features:
   default:
     default: true
-    description: PARI/GP static library and gp calculator
+    description: "PARI/GP static library and gp calculator"
     args: []

@@ -4,18 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.define {
-    name = "cuda-text-search--n00rsy",
-    version = "0.0.2019-8b78db3",
-    license = "MIT",
-    homepage = "https://github.com/n00rsy/CUDA-text-search",
-    description = "GPU-accelerated parallel text search experiment in CUDA C++",
-    compat_ring = 3,
-    driver_binding = "hard",
-    source = {
-        url = "https://codeload.github.com/n00rsy/CUDA-text-search/tar.gz/8b78db377e38",
-        strip = 1,
-    },
-    dependencies = { "nvidia" },
     build = function(ctx)
         local bindir = util.join(ctx.prefix, "bin")
         local incdir = util.join(ctx.prefix, "include")

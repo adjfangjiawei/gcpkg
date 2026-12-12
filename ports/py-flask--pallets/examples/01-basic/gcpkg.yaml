@@ -1,0 +1,4 @@
+name: py-flask-01-basic
+version: 0.1.0
+dependencies:
+  - py-flask--pallets

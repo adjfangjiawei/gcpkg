@@ -15,17 +15,6 @@ local function copy(ctx, src, dst)
 end
 
 return recipe.define {
-    name = "httpparser--nodejs",
-    version = "2.9.4",
-    license = "MIT",
-    homepage = "https://github.com/nodejs/http-parser",
-    description = "HTTP request/response parser in C",
-    source = {
-        url = "https://codeload.github.com/nodejs/http-parser/tar.gz/refs/tags/v2.9.4",
-        sha256 = "467b9e30fd0979ee301065e70f637d525c28193449e1b13fbcb1b1fab3ad224f",
-        strip = 1,
-    },
-    dependencies = {},
     build = function(ctx)
         local on = ctx.features.enabled
         local incdir = ctx.prefix .. "/include"

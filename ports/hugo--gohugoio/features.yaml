@@ -1,20 +1,32 @@
 schema: 1
 port: hugo--gohugoio
-
+version: "0.172.1"
+version_range: "0.0.0..5.99.99"
+license: "Apache-2.0"
+homepage: "https://gohugo.io"
+description: "Fast and flexible static site generator"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/gohugoio/hugo/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/gohugoio/hugo/tar.gz/refs/tags/v0.172.1"
+  strip: 1
+dependencies: ["golang"]
+
 options:
   race:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "-race"
     description: "Enable Go data race detector"
   strip_symbols:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "-ldflags=-s -w"
     description: "Strip DWARF and symbol table for smaller binaries"
+
 features:
   default:
     default: true
-    description: Build hugo with gcpkg golang toolchain
+    description: "Build hugo with gcpkg golang toolchain"
     args: []

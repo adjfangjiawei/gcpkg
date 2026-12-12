@@ -1,45 +1,53 @@
 schema: 1
 port: tar--gnu
-
+version: "1.35"
+version_range: "..9999.99.99"
+license: "GPL-3.0-or-later"
+homepage: "https://www.gnu.org/software/tar/"
+description: "GNU tar archiver (unified cross-platform source / binary / system[apt|brew|winget|...] tool port)"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://ftp.gnu.org/gnu/tar/tar-{version}.tar.xz"
+dependencies: []
+
 features:
   source:
     default: true
-    description: Build GNU tar deterministically from upstream source (scope=store)
+    description: "Build GNU tar deterministically from upstream source (scope=store)"
     args: []
     conflicts: ["binary", "system", "apt", "brew", "winget", "choco", "scoop"]
   binary:
     default: false
-    description: Install standalone tar binary into store (scope=store)
+    description: "Install standalone tar binary into store (scope=store)"
     args: []
     conflicts: ["source", "system", "apt", "brew", "winget", "choco", "scoop"]
   system:
     default: false
-    description: Auto-detect host OS package manager (apt/dnf/pacman/apk/brew/winget/choco/scoop/pkg; scope=system)
+    description: "Auto-detect host OS package manager (apt/dnf/pacman/apk/brew/winget/choco/scoop/pkg; scope=system)"
     args: []
     conflicts: ["source", "binary", "apt", "brew", "winget", "choco", "scoop"]
   apt:
     default: false
-    description: Use/install Debian/Ubuntu apt tar package (scope=system)
+    description: "Use/install Debian/Ubuntu apt tar package (scope=system)"
     args: []
     conflicts: ["source", "binary", "system", "brew", "winget", "choco", "scoop"]
   brew:
     default: false
-    description: Use/install macOS Homebrew gnu-tar package (scope=system)
+    description: "Use/install macOS Homebrew gnu-tar package (scope=system)"
     args: []
     conflicts: ["source", "binary", "system", "apt", "winget", "choco", "scoop"]
   winget:
     default: false
-    description: Use/install Windows winget GnuWin32.Tar package (scope=system)
+    description: "Use/install Windows winget GnuWin32.Tar package (scope=system)"
     args: []
     conflicts: ["source", "binary", "system", "apt", "brew", "choco", "scoop"]
   choco:
     default: false
-    description: Use/install Windows Chocolatey tar package (scope=system)
+    description: "Use/install Windows Chocolatey tar package (scope=system)"
     args: []
     conflicts: ["source", "binary", "system", "apt", "brew", "winget", "scoop"]
   scoop:
     default: false
-    description: Use/install Windows Scoop tar package (scope=system)
+    description: "Use/install Windows Scoop tar package (scope=system)"
     args: []
     conflicts: ["source", "binary", "system", "apt", "brew", "winget", "choco"]

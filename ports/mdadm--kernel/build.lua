@@ -3,17 +3,6 @@
 
 
 return {
-    name = "mdadm--kernel",
-    version = "4.4",
-    license = "GPL-2.0",
-    homepage = "https://git.kernel.org/pub/scm/utils/mdadm/mdadm.git",
-    description = "MD RAID management/query tools",
-    source = {
-        url = "https://git.kernel.org/pub/scm/utils/mdadm/mdadm.git/snapshot/mdadm-4.4.tar.gz",
-        sha256 = "680fed532857088e0cd87c56c00033ae35eae0a3f9cb7e1523b345ba8717fb93",
-        strip = 1,
-    },
-    dependencies = {},
     build = function(ctx)
         local util = require("gcpkg.util")
         local j = tostring(ctx.jobs or 4)

@@ -430,16 +430,5 @@ local function build_port(ctx)
 end
 
 return recipe.define {
-    name = "icu4c72--unicode-org",
-    version = "72.1",
-    license = "Unicode-3.0",
-    homepage = "https://icu.unicode.org",
-    description = "ICU4C Unicode/i18n libraries, tools, tests and CMake package",
-    source = {
-        url = "https://github.com/unicode-org/icu/releases/download/release-72-1/icu4c-72_1-src.tgz",
-        sha256 = "a2d2d38217092a7ed56635e34467f92f976b370e20182ad325edea6681a71d68",
-        strip = 2,
-    },
-    dependencies = {},
     build = build_port,
 }

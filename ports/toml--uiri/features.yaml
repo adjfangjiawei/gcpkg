@@ -1,31 +1,43 @@
 schema: 1
 port: toml--uiri
-
+version: "0.10.2"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://github.com/uiri/toml"
+description: "Python TOML parser, installed via PEP 517 pip into the gcpkg prefix"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://files.pythonhosted.org/packages/source/t/toml/toml-{version}.tar.gz"
+source:
+  url: "https://files.pythonhosted.org/packages/source/t/toml/toml-0.10.2.tar.gz"
+  sha256: "b3bda1d108d5dd99f4a20d24d9c348e91c4db7ab1b749200bded2f839ccbe68f"
+  strip: 1
+dependencies: ["python", "python/build-rules"]
+
 options:
   no_deps:
-    type: bool
+    type: "bool"
     default: true
     on_args: ["--no-deps"]
-    description: Do not install transitive pip dependencies
+    description: "Do not install transitive pip dependencies"
   no_build_isolation:
-    type: bool
+    type: "bool"
     default: true
     on_args: ["--no-build-isolation"]
-    description: Disable pip build isolation for offline builds
+    description: "Disable pip build isolation for offline builds"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     conflicts: ["static"]
   pip:
     default: true
-    description: Use pip install --target instead of setup.py install
+    description: "Use pip install --target instead of setup.py install"

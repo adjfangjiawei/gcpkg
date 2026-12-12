@@ -1,15 +1,27 @@
 schema: 1
 port: miniserve--svenstaro
-
+version: "0.35.0"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://github.com/svenstaro/miniserve"
+description: "CLI tool to quickly serve files and directories over HTTP"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/svenstaro/miniserve/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/svenstaro/miniserve/tar.gz/refs/tags/v0.35.0"
+  strip: 1
+dependencies: ["rust--rust-lang[standalone]", "rust--rust-lang/build-rules"]
+
 options:
   locked:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--locked"
     description: "Require Cargo.lock to remain up to date"
+
 features:
   default:
     default: true
-    description: Build miniserve with gcpkg rust-toolchain
+    description: "Build miniserve with gcpkg rust-toolchain"
     args: []

@@ -1,16 +1,28 @@
 schema: 1
 port: py-tqdm--tqdm
-
+version: "4.70.1"
+version_range: "4.0.0..9.99.99"
+license: "MPL-2.0 OR MIT"
+homepage: "https://tqdm.github.io"
+description: "Fast, extensible progress bar for Python and CLI"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/tqdm/tqdm/tar.gz/refs/tags/v{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/tqdm/tqdm/tar.gz/refs/tags/v4.70.1"
+dependencies: ["python", "python/build-rules"]
+
 options:
   compile_bytecode:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--compile"
     flag_off: "--no-compile"
     description: "Compile Python source files to bytecode"
+
 features:
   default:
     default: true
-    description: Install py-tqdm into store site-packages
+    description: "Install py-tqdm into store site-packages"
     args: []

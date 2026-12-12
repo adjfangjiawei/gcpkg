@@ -1,21 +1,33 @@
 schema: 1
 port: py-requests--psf
-
+version: "2.34.2"
+version_range: "2.0.0..7.99.99"
+license: "Apache-2.0"
+homepage: "https://requests.readthedocs.io"
+description: "Elegant and simple HTTP library for Python"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/psf/requests/tar.gz/refs/tags/v{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/psf/requests/tar.gz/refs/tags/v2.34.2"
+dependencies: ["py-urllib3--urllib3", "py-certifi--certifi", "py-idna--kjd", "py-charset-normalizer--jawah", "python", "python/build-rules"]
+
 options:
   verbose:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "-v"
     description: "Enable verbose pip installation logs"
   compile_bytecode:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--compile"
     flag_off: "--no-compile"
     description: "Compile Python source files to bytecode"
+
 features:
   default:
     default: true
-    description: Install py-requests into store site-packages
+    description: "Install py-requests into store site-packages"
     args: []

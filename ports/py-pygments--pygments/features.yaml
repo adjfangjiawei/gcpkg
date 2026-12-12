@@ -1,16 +1,28 @@
 schema: 1
 port: py-pygments--pygments
-
+version: "2.21.0"
+version_range: "2.0.0..7.99.99"
+license: "BSD-2-Clause"
+homepage: "https://pygments.org"
+description: "Generic syntax highlighter for Python"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/pygments/pygments/tar.gz/refs/tags/{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/pygments/pygments/tar.gz/refs/tags/2.21.0"
+dependencies: ["python", "python/build-rules"]
+
 options:
   compile_bytecode:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--compile"
     flag_off: "--no-compile"
     description: "Compile Python source files to bytecode"
+
 features:
   default:
     default: true
-    description: Install py-pygments into store site-packages
+    description: "Install py-pygments into store site-packages"
     args: []

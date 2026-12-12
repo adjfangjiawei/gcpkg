@@ -1,31 +1,44 @@
 schema: 1
 port: libbpf
+version: "1.8.0"
+version_range: "1.0.0..6.99.99"
+license: "LGPL-2.1/BSD-2-Clause"
+homepage: "https://libbpf.readthedocs.io"
+description: "eBPF CO-RE loader library from the kernel tree"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/libbpf/libbpf/tar.gz/refs/tags/v{version}"
+source:
+  sha256: "b7a1e685f90f6a63ead0dd85d053694b222975da8d09c1a966041cff6f0055ff"
+  strip: 1
+  url: "https://codeload.github.com/libbpf/libbpf/tar.gz/refs/tags/v1.8.0"
+dependencies: ["elfutils--sourceware", "zlib--madler"]
 
 options:
   static_only:
-    type: bool
+    type: "bool"
     default: false
-    var: BUILD_STATIC_ONLY
+    var: "BUILD_STATIC_ONLY"
     on_value: "y"
     off_value: "n"
-    description: Build only static libbpf.a (skip libbpf.so)
+    description: "Build only static libbpf.a (skip libbpf.so)"
   verbose:
-    type: bool
+    type: "bool"
     default: false
-    var: V
+    var: "V"
     on_value: "1"
     off_value: "0"
-    description: Verbose compiler output during make
+    description: "Verbose compiler output during make"
 
 features:
   static:
     default: true
-    description: Build static libbpf.a only
+    description: "Build static libbpf.a only"
     args: ["BUILD_STATIC_ONLY=y"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libbpf.so and static libbpf.a
+    description: "Build shared libbpf.so and static libbpf.a"
     args: ["BUILD_STATIC_ONLY=n"]
     conflicts: ["static"]

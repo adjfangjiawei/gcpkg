@@ -1,8 +1,17 @@
 schema: 1
 port: pfr--boostorg
+version: "1.93.0"
 version_range: "..9999.99.99"
+license: "BSL-1.0"
+homepage: "https://www.boost.org/libs/pfr/"
+description: "C++14 user-defined reflection for aggregates (Boost.PFR)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
 url_template: "https://github.com/boostorg/pfr/archive/refs/tags/boost-{version}.tar.gz"
+source:
+  strip: 1
+  url: "https://github.com/boostorg/pfr/archive/refs/tags/boost-1.93.0.tar.gz"
 dependencies: ["suites/cmake"]
 
 options:

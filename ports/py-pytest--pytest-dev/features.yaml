@@ -1,21 +1,33 @@
 schema: 1
 port: py-pytest--pytest-dev
-
+version: "9.2.0"
+version_range: "9.0.0..14.99.99"
+license: "MIT"
+homepage: "https://docs.pytest.org"
+description: "Full-featured Python testing framework"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/pytest-dev/pytest/tar.gz/refs/tags/{version}"
+source:
+  url: "https://codeload.github.com/pytest-dev/pytest/tar.gz/refs/tags/9.2.0"
+  strip: 1
+dependencies: ["py-pluggy--pytest-dev", "py-iniconfig--pytest-dev", "py-packaging--pypa", "python", "python/build-rules"]
+
 options:
   verbose:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "-v"
     description: "Enable verbose pip installation logs"
   compile_bytecode:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--compile"
     flag_off: "--no-compile"
     description: "Compile Python source files to bytecode"
+
 features:
   default:
     default: true
-    description: Install py-pytest into store site-packages
+    description: "Install py-pytest into store site-packages"
     args: []

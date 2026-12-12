@@ -1,5 +1,5 @@
-schema: 1
 name: readerwriterqueue-spsc_queue
 version: 0.1.0
 dependencies:
-  readerwriterqueue--cameron314: {}
+  - readerwriterqueue--cameron314
+schema: 1

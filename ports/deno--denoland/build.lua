@@ -20,16 +20,6 @@ local function build(ctx)
 end
 
 return recipe.define {
-    name = "deno--denoland",
-    version = "2.2.3",
-    license = "MIT",
-    homepage = "https://deno.com",
-    description = "Secure standalone JavaScript, TypeScript, and WebAssembly runtime",
-    source = {
-        url = "https://github.com/denoland/deno/releases/download/v2.2.3/deno-x86_64-unknown-linux-gnu.zip",
-        strip = 0,
-    },
-    dependencies = {},
     build = build,
     exports = { binaries = { "@PREFIX@/bin" } },
 }

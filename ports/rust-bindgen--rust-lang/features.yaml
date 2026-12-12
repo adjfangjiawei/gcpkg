@@ -1,25 +1,37 @@
 schema: 1
 port: rust-bindgen--rust-lang
-
+version: "0.73.2"
+version_range: "0.0.0..5.99.99"
+license: "BSD-3-Clause"
+homepage: "https://rust-lang.github.io/rust-bindgen/"
+description: "Automatically generates Rust FFI bindings to C and C++ libraries"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/rust-lang/rust-bindgen/tar.gz/refs/tags/v{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/rust-lang/rust-bindgen/tar.gz/refs/tags/v0.73.2"
+dependencies: ["rust--rust-lang[standalone]", "rust--rust-lang/build-rules"]
+
 options:
   locked:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--locked"
     description: "Require Cargo.lock to remain up to date"
   all_features:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "--all-features"
     description: "Activate all available Cargo features"
   no_default_features:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "--no-default-features"
     description: "Do not activate the default Cargo feature"
+
 features:
   default:
     default: true
-    description: Build rust-bindgen with gcpkg rust-toolchain
+    description: "Build rust-bindgen with gcpkg rust-toolchain"
     args: []

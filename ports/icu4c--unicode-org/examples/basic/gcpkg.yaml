@@ -1,5 +1,5 @@
-schema: 1
 name: icu4c-unicode-org-basic
 version: 0.1.0
 dependencies:
-  icu4c--unicode-org: {}
+  - icu4c--unicode-org
+schema: 1

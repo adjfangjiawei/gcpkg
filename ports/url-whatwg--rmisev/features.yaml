@@ -1,8 +1,18 @@
 schema: 1
 port: url-whatwg--rmisev
+version: "72bcabf"
 version_range: "..9999.99.99"
+license: "BSD-2-Clause"
+homepage: "https://github.com/rmisev/url_whatwg"
+description: "WHATWG URL parser (upa::url) used by ada benchmarks"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
 url_template: "https://codeload.github.com/rmisev/url_whatwg/tar.gz/{version}"
+source:
+  sha256: "f4352ddbca70dfa4b8070b517529313dd9c707a03964befb6ddae1476a94de1c"
+  url: "https://codeload.github.com/rmisev/url_whatwg/tar.gz/72bcabf9e138f1e90dc80507a991c2c68270145d"
+  strip: 1
 dependencies: ["suites/cmake"]
 
 options:

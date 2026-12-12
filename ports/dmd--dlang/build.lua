@@ -5,13 +5,6 @@ local util = require("gcpkg.util")
 local net = require("gcpkg.net")
 
 return recipe.define {
-    name = "dmd--dlang",
-    version = "2.114.0",
-    license = "BSL-1.0",
-    homepage = "https://dlang.org",
-    description = "Official D Programming Language Reference Compiler (DMD) and Phobos",
-    abi_surface = "tool",
-    dependencies = {},
     build = function(ctx)
         local ver = ctx.version or "2.114.0"
         local url = string.format("https://downloads.dlang.org/releases/2.x/%s/dmd.%s.linux.tar.xz", ver, ver)

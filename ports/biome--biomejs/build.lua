@@ -20,16 +20,6 @@ local function build(ctx)
 end
 
 return recipe.define {
-    name = "biome--biomejs",
-    version = "1.9.4",
-    license = "MIT OR Apache-2.0",
-    homepage = "https://biomejs.dev",
-    description = "Fast standalone formatter and linter for JavaScript, TypeScript, JSON, and CSS",
-    source = {
-        url = "https://github.com/biomejs/biome/releases/download/cli%2Fv1.9.4/biome-linux-x64",
-        strip = 0,
-    },
-    dependencies = {},
     build = build,
     exports = { binaries = { "@PREFIX@/bin" } },
 }

@@ -1,128 +1,134 @@
 schema: 1
 port: urlparser--netmindms
-
+version: "69c09ed"
+version_range: "69c09ed..9999.99.99"
+license: "MIT"
+homepage: "https://github.com/netmindms/urlparser"
+description: "Small C++ URL parser used as an ada benchmark competitor"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/netmindms/urlparser/tar.gz/{version}"
-# netmindms/urlparser (pinned 69c09ed) -- R20 new-standard re-audit.
-# The tarball has no build system at all: one header, one implementation TU
-# and one self-contained example.  Every capability it can offer is an
-# independent feature and defaults ON; the no-* twins are explicit opt-outs
-# that conflict with their twin.  The port never downloads anything (it has
-# no dependencies) and never probes the host: gcpkg's compiler wrapper builds
-# the two translation units directly.
+source:
+  sha256: "1d2735a9247730429be5e84dff6453987f6da9a84b98436e0cd3560c6780fbe5"
+  strip: 1
+  url: "https://codeload.github.com/netmindms/urlparser/tar.gz/69c09ed6ab022223e749f54e9158f0eedfcc8d28"
+dependencies: []
+
 options:
   tests:
-    type: bool
+    type: "bool"
     default: false
-    description: Run upstream verification/test suite during installation
+    description: "Run upstream verification/test suite during installation"
   sanity:
-    type: bool
+    type: "bool"
     default: true
-    description: Run consumer compile/link sanity probe after installation
+    description: "Run consumer compile/link sanity probe after installation"
 
 features:
   library:
     default: true
-    description: Build and install the parser library (static + shared)
+    description: "Build and install the parser library (static + shared)"
     args: []
   no-library:
     default: false
-    description: Opt out of building the library
+    description: "Opt out of building the library"
     conflicts: ["library"]
     args: []
   static:
     default: true
-    description: Build liburlparser.a from src/EdUrlParser.cpp
+    description: "Build liburlparser.a from src/EdUrlParser.cpp"
   no-static:
     default: false
-    description: Do not build the static archive
+    description: "Do not build the static archive"
     conflicts: ["static"]
     args: []
   shared:
     default: true
-    description: Build liburlparser.so with a soname
+    description: "Build liburlparser.so with a soname"
   no-shared:
     default: false
-    description: Do not build the shared object
+    description: "Do not build the shared object"
     conflicts: ["shared"]
     args: []
   headers:
     default: true
-    description: Install EdUrlParser.h into <prefix>/include
+    description: "Install EdUrlParser.h into <prefix>/include"
     args: []
   no-headers:
     default: false
-    description: Opt out of the public header install
+    description: "Opt out of the public header install"
     conflicts: ["headers"]
     args: []
   tests:
     default: true
-    description: Execute the upstream src/exam.cpp program and assert every parsed URL part (upstream ships no unit-test suite)
+    description: "Execute the upstream src/exam.cpp program and assert every parsed URL part (upstream ships no unit-test suite)"
     args: []
   no-tests:
     default: false
-    description: Opt out of the upstream program run
+    description: "Opt out of the upstream program run"
     conflicts: ["tests"]
     args: []
   example:
     default: true
-    description: Build AND run the upstream src/exam.cpp example as a real test
+    description: "Build AND run the upstream src/exam.cpp example as a real test"
     args: []
   no-example:
     default: false
-    description: Opt out of the example program
+    description: "Opt out of the example program"
     conflicts: ["example"]
     args: []
   sources:
     default: true
-    description: Install the src/ tree under share/urlparser/src for source consumers
+    description: "Install the src/ tree under share/urlparser/src for source consumers"
     args: []
   no-sources:
     default: false
-    description: Opt out of the exported source tree
+    description: "Opt out of the exported source tree"
     conflicts: ["sources"]
     args: []
   pkgconfig:
     default: true
-    description: Generate and install lib/pkgconfig/urlparser.pc
+    description: "Generate and install lib/pkgconfig/urlparser.pc"
     args: []
   no-pkgconfig:
     default: false
-    description: Opt out of the pkg-config metadata
+    description: "Opt out of the pkg-config metadata"
     conflicts: ["pkgconfig"]
     args: []
   cmake-package:
     default: true
-    description: Install a CONFIG package for find_package(urlparser CONFIG)
+    description: "Install a CONFIG package for find_package(urlparser CONFIG)"
     args: []
   no-cmake-package:
     default: false
-    description: Opt out of the CMake CONFIG package
+    description: "Opt out of the CMake CONFIG package"
     conflicts: ["cmake-package"]
     args: []
   docs:
     default: true
-    description: Install README.md into share/doc/urlparser
+    description: "Install README.md into share/doc/urlparser"
     args: []
   no-docs:
     default: false
-    description: Opt out of the documentation install
+    description: "Opt out of the documentation install"
     conflicts: ["docs"]
     args: []
   license:
     default: true
-    description: Install LICENSE.md into share/doc/urlparser
+    description: "Install LICENSE.md into share/doc/urlparser"
     args: []
   no-license:
     default: false
-    description: Opt out of the license install
+    description: "Opt out of the license install"
     conflicts: ["license"]
     args: []
   sanity:
     default: true
-    description: Compile and RUN a real C++ consumer that asserts every parsed URL part
+    description: "Compile and RUN a real C++ consumer that asserts every parsed URL part"
     args: []
   no-sanity:
     default: false
-    description: Opt out of the consumer sanity run
+    description: "Opt out of the consumer sanity run"
     conflicts: ["sanity"]
     args: []

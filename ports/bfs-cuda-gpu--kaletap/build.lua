@@ -4,18 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.define {
-    name = "bfs-cuda-gpu--kaletap",
-    version = "0.0.2020-a63a441",
-    license = "MIT",
-    homepage = "https://github.com/kaletap/bfs-cuda-gpu",
-    description = "Parallel Breadth-First Search (BFS) graph traversal algorithm on CUDA GPU",
-    compat_ring = 3,
-    driver_binding = "hard",
-    source = {
-        url = "https://codeload.github.com/kaletap/bfs-cuda-gpu/tar.gz/a63a441087c0",
-        strip = 1,
-    },
-    dependencies = { "nvidia" },
     build = function(ctx)
         local bindir = util.join(ctx.prefix, "bin")
         local incdir = util.join(ctx.prefix, "include")

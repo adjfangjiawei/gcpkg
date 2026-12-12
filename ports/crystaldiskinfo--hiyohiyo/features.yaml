@@ -1,9 +1,19 @@
 schema: 1
 port: crystaldiskinfo--hiyohiyo
+version: "9.5.0-cabe686"
+version_range: "9.0.0..14.99.99"
+license: "MIT"
+homepage: "https://crystalmark.info/en/software/crystaldiskinfo/"
+description: "CrystalDiskInfo HDD/SSD SMART health monitoring utility for Windows"
+abi_surface: tool
+compat_ring: 0
+source:
+  strip: 1
+  url: "https://codeload.github.com/hiyohiyo/CrystalDiskInfo/tar.gz/cabe686f0b09"
+dependencies: []
 
-options: {}
 features:
   default:
     default: true
-    description: Default build configuration
+    description: "Default build configuration"
     args: []

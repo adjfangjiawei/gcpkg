@@ -1,16 +1,28 @@
 schema: 1
 port: py-isort--pycqa
-
+version: "9.0.2"
+version_range: "9.0.0..14.99.99"
+license: "MIT"
+homepage: "https://pycqa.github.io/isort/"
+description: "Python utility/library to sort imports alphabetically"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/PyCQA/isort/tar.gz/refs/tags/{version}"
+source:
+  url: "https://codeload.github.com/PyCQA/isort/tar.gz/refs/tags/9.0.2"
+  strip: 1
+dependencies: ["python", "python/build-rules"]
+
 options:
   compile_bytecode:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--compile"
     flag_off: "--no-compile"
     description: "Compile Python source files to bytecode"
+
 features:
   default:
     default: true
-    description: Install py-isort into store site-packages
+    description: "Install py-isort into store site-packages"
     args: []

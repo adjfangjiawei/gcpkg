@@ -1,28 +1,41 @@
 schema: 1
 port: live555
+version: "2021.11.14"
+version_range: "2021.0.0..2026.99.99"
+license: "LGPL-2.1"
+homepage: "http://www.live555.com"
+description: "live555 RTSP/RTP streaming libraries"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://download.videolan.org/pub/contrib/live555/live.{version}.tar.gz"
+source:
+  sha256: "d529de55077edddf23d3bfd6878c17c0b0d6e515aba84be4276fdec51d4fc898"
+  strip: 1
+  url: "https://download.videolan.org/pub/contrib/live555/live555_2021.11.14.orig.tar.gz"
+dependencies: []
 
 options:
   config:
-    type: string
+    type: "string"
     default: ""
     description: "Upstream genMakefiles config profile (empty = auto from static/shared: linux or linux-with-shared-libraries)"
   openssl:
-    type: bool
+    type: "bool"
     default: false
     requires: ["openssl"]
-    description: Enable TLS/SRTP support with OpenSSL (when false, passes -DNO_OPENSSL=1)
+    description: "Enable TLS/SRTP support with OpenSSL (when false, passes -DNO_OPENSSL=1)"
   pic:
-    type: bool
+    type: "bool"
     default: true
-    description: Build with -fPIC
+    description: "Build with -fPIC"
 
 features:
   static:
     default: true
-    description: Build static Live555 libraries
+    description: "Build static Live555 libraries"
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared Live555 libraries
+    description: "Build shared Live555 libraries"
     conflicts: ["static"]

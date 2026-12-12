@@ -4,17 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.define {
-    name = "7zip--ip7zip",
-    version = "26.06.1",
-    license = "LGPL-2.1-or-later",
-    homepage = "https://www.7-zip.org",
-    description = "7-Zip high-compression file archiver (7zz CLI)",
-    abi_surface = "tool",
-    source = {
-        url = "https://codeload.github.com/ip7zip/7zip/tar.gz/refs/tags/26.06.1",
-        strip = 1,
-    },
-    dependencies = {},
     build = function(ctx)
         local bundleDir = util.join(ctx.src, "CPP", "7zip", "Bundles", "Alone2")
         local mk = "makefile.gcc"

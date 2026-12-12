@@ -4,17 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.define {
-    name = "virtualdub2--shekh",
-    version = "17",
-    license = "GPL-2.0-or-later",
-    homepage = "https://github.com/shekh/VirtualDub2",
-    description = "VirtualDub2 streamlined video capture and linear processing utility for Windows",
-    abi_surface = "tool",
-    source = {
-        url = "https://codeload.github.com/shekh/VirtualDub2/tar.gz/refs/tags/v17",
-        strip = 1,
-    },
-    dependencies = {},
     build = function(ctx)
         local osName = (ctx.os or "linux"):lower()
         local bindir = util.join(ctx.prefix, "bin")

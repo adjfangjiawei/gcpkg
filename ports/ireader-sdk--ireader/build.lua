@@ -3,16 +3,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return {
-    name = "ireader-sdk--ireader",
-    version = "master",
-    license = "MIT",
-    homepage = "https://github.com/ireader/sdk",
-    description = "ireader cross-platform C/C++ SDK headers and digest/base64 utilities",
-    source = {
-        url = "https://codeload.github.com/ireader/sdk/tar.gz/refs/heads/master",
-        strip = 1,
-    },
-    dependencies = {},
     build = function(ctx)
         local incdir = util.join(ctx.prefix, "include")
         local libdir = util.join(ctx.prefix, "lib")

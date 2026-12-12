@@ -5,13 +5,6 @@ local helpers = require("gcpkg.port_helpers")
 local util = require("gcpkg.util")
 
 return {
-    name = "x264--videolan",
-    version = "snapshot-0480cb05",
-    license = "GPL-2.0-or-later",
-    homepage = "https://www.videolan.org/developers/x264.html",
-    description = "x264 static encoder pinned to latest upstream snapshot, source-built for FFmpeg",
-    source = { url = "https://code.videolan.org/videolan/x264/-/archive/0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee/x264-0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee.tar.gz", sha256 = "d0967a1348c85dfde363bb52610403be898171493100561efa0dd05d5fd1ae50", strip = 1 },
-    dependencies = {},
     build = function(ctx)
         local optionsMod = require("gcpkg.options")
         local opt = ctx.options or {}

@@ -31,16 +31,6 @@ local function build(ctx)
 end
 
 return recipe.define {
-    name = "duktape--svaarala",
-    version = "2.7.0",
-    license = "MIT",
-    homepage = "https://duktape.org",
-    description = "Embeddable JavaScript engine with a focus on portability and compact footprint",
-    source = {
-        url = "https://duktape.org/duktape-2.7.0.tar.xz",
-        strip = 1,
-    },
-    dependencies = {},
     build = build,
     exports = {
         includes = { "@PREFIX@/include" },

@@ -1,25 +1,37 @@
 schema: 1
 port: cbindgen--mozilla
-
+version: "0.29.4"
+version_range: "0.0.0..5.99.99"
+license: "MPL-2.0"
+homepage: "https://github.com/mozilla/cbindgen"
+description: "Generate C/C++11 headers for Rust libraries exposing a public C API"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/mozilla/cbindgen/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/mozilla/cbindgen/tar.gz/refs/tags/v0.29.4"
+  strip: 1
+dependencies: ["rust--rust-lang[standalone]", "rust--rust-lang/build-rules"]
+
 options:
   locked:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--locked"
     description: "Require Cargo.lock to remain up to date"
   all_features:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "--all-features"
     description: "Activate all available Cargo features"
   no_default_features:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "--no-default-features"
     description: "Do not activate the default Cargo feature"
+
 features:
   default:
     default: true
-    description: Build cbindgen with gcpkg rust-toolchain
+    description: "Build cbindgen with gcpkg rust-toolchain"
     args: []

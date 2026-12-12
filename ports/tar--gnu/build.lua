@@ -34,11 +34,6 @@ local function selected_syspkg_mode(on)
 end
 
 return recipe.define {
-    name = "tar--gnu",
-    version = "1.35",
-    license = "GPL-3.0-or-later",
-    homepage = "https://www.gnu.org/software/tar/",
-    description = "GNU tar archiver (unified cross-platform source / binary / system[apt|brew|winget|...] tool port)",
     source = function(o)
         local on = o.features and o.features.enabled or {}
         if on["binary"] or selected_syspkg_mode(on) then
@@ -53,7 +48,6 @@ return recipe.define {
             strip = 1,
         }, o.dir, { cache_dir = cacheDir, log = o.log })
     end,
-    dependencies = {},
     build = function(ctx)
         local on = ctx.features and ctx.features.enabled or {}
         local bindir = util.join(ctx.prefix, "bin")

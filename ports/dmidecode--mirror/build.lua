@@ -3,17 +3,6 @@
 
 
 return {
-    name = "dmidecode--mirror",
-    version = "3.6",
-    license = "GPL-2.0",
-    homepage = "https://github.com/mirror/dmidecode",
-    description = "SMBIOS/DMI hardware & disk information query",
-    source = {
-        url = "https://codeload.github.com/mirror/dmidecode/tar.gz/refs/tags/dmidecode-3-6",
-        sha256 = "153fecbe1b21c308f0e825daed091fe1f90a302ff155ce79b2d895073ae07cbd",
-        strip = 1,
-    },
-    dependencies = {},
     build = function(ctx)
         local util = require("gcpkg.util")
         local j = tostring(ctx.jobs or 4)

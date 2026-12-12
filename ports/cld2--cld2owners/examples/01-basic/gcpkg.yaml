@@ -1,0 +1,4 @@
+name: cld2-01-basic
+version: 0.1.0
+dependencies:
+  - cld2--cld2owners

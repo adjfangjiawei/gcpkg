@@ -1,16 +1,28 @@
 schema: 1
 port: py-coverage--nedbat
-
+version: "7.18.0"
+version_range: "7.0.0..12.99.99"
+license: "Apache-2.0"
+homepage: "https://coverage.readthedocs.io"
+description: "Code coverage measurement for Python"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/nedbat/coveragepy/tar.gz/refs/tags/{version}"
+source:
+  url: "https://codeload.github.com/nedbat/coveragepy/tar.gz/refs/tags/7.18.0"
+  strip: 1
+dependencies: ["python", "python/build-rules"]
+
 options:
   compile_bytecode:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--compile"
     flag_off: "--no-compile"
     description: "Compile Python source files to bytecode"
+
 features:
   default:
     default: true
-    description: Install py-coverage into store site-packages
+    description: "Install py-coverage into store site-packages"
     args: []

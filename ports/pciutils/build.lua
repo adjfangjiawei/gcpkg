@@ -3,19 +3,6 @@
 
 
 return {
-    name = "pciutils",
-    version = "3.15.0",
-    license = "GPL-2.0",
-    homepage = "https://mj.ucw.cz/sw/pciutils/",
-    description = "PCI device enumeration (lspci) and libpci",
-    source = {
-        url = "https://codeload.github.com/pciutils/pciutils/tar.gz/refs/tags/v3.15.0",
-        sha256 = "06f467642057599acf396bc17340452fac3308f1e08be19e0c32587e42d7017b",
-        strip = 1,
-    },
-    dependencies = {
-        "zlib--madler",
-      },
     build = function(ctx)
         local util = require("gcpkg.util")
         local j = tostring(ctx.jobs or 4)

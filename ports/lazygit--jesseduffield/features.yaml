@@ -1,20 +1,32 @@
 schema: 1
 port: lazygit--jesseduffield
-
+version: "0.67.0"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://github.com/jesseduffield/lazygit"
+description: "Simple terminal UI for git commands"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/jesseduffield/lazygit/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/jesseduffield/lazygit/tar.gz/refs/tags/v0.67.0"
+  strip: 1
+dependencies: ["golang"]
+
 options:
   race:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "-race"
     description: "Enable Go data race detector"
   strip_symbols:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "-ldflags=-s -w"
     description: "Strip DWARF and symbol table for smaller binaries"
+
 features:
   default:
     default: true
-    description: Build lazygit with gcpkg golang toolchain
+    description: "Build lazygit with gcpkg golang toolchain"
     args: []

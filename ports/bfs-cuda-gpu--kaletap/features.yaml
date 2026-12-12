@@ -1,9 +1,21 @@
 schema: 1
 port: bfs-cuda-gpu--kaletap
+version: "0.0.2020-a63a441"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://github.com/kaletap/bfs-cuda-gpu"
+description: "Parallel Breadth-First Search (BFS) graph traversal algorithm on CUDA GPU"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 3
+driver_binding: "hard"
+source:
+  url: "https://codeload.github.com/kaletap/bfs-cuda-gpu/tar.gz/a63a441087c0"
+  strip: 1
+dependencies: ["nvidia"]
 
-options: {}
 features:
   default:
     default: true
-    description: Default build configuration
+    description: "Default build configuration"
     args: []

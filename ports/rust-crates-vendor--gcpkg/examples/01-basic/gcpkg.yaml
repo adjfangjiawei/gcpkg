@@ -1,0 +1,4 @@
+name: rust-crates-vendor-01-basic
+version: 0.1.0
+dependencies:
+  - rust-crates-vendor--gcpkg

@@ -1,16 +1,28 @@
 schema: 1
 port: py-blinker--pallets-eco
-
+version: "1.9.0"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://blinker.readthedocs.io"
+description: "Fast, simple object-to-object and broadcast signaling for Python"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/pallets-eco/blinker/tar.gz/refs/tags/{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/pallets-eco/blinker/tar.gz/refs/tags/1.9.0"
+dependencies: ["python", "python/build-rules"]
+
 options:
   compile_bytecode:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--compile"
     flag_off: "--no-compile"
     description: "Compile Python source files to bytecode"
+
 features:
   default:
     default: true
-    description: Install py-blinker into store site-packages
+    description: "Install py-blinker into store site-packages"
     args: []

@@ -1,9 +1,19 @@
 schema: 1
 port: trafficmonitor--zhongyang219
+version: "1.86"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://github.com/zhongyang219/TrafficMonitor"
+description: "TrafficMonitor Windows taskbar network speed, CPU, and RAM monitor"
+abi_surface: tool
+compat_ring: 0
+source:
+  url: "https://codeload.github.com/zhongyang219/TrafficMonitor/tar.gz/refs/tags/V1.86"
+  strip: 1
+dependencies: []
 
-options: {}
 features:
   default:
     default: true
-    description: Default build configuration
+    description: "Default build configuration"
     args: []

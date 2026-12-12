@@ -20,16 +20,6 @@ local function build(ctx)
 end
 
 return recipe.define {
-    name = "ruff--astral-sh",
-    version = "0.9.9",
-    license = "MIT",
-    homepage = "https://docs.astral.sh/ruff/",
-    description = "Extremely fast standalone Python linter and formatter",
-    source = {
-        url = "https://github.com/astral-sh/ruff/releases/download/0.9.9/ruff-x86_64-unknown-linux-gnu.tar.gz",
-        strip = 1,
-    },
-    dependencies = {},
     build = build,
     exports = { binaries = { "@PREFIX@/bin" } },
 }

@@ -1,9 +1,16 @@
 schema: 1
 port: dmd--dlang
+version: "2.114.0"
+version_range: "2.0.0..7.99.99"
+license: "BSL-1.0"
+homepage: "https://dlang.org"
+description: "Official D Programming Language Reference Compiler (DMD) and Phobos"
+abi_surface: tool
+compat_ring: 0
+dependencies: []
 
-options: {}
 features:
   default:
     default: true
-    description: Default build configuration
+    description: "Default build configuration"
     args: []

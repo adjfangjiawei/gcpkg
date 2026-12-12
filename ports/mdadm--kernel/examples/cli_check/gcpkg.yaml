@@ -1,1 +1,5 @@
-project: mdadm-cli-check
+name: mdadm-cli_check
+version: 0.1.0
+dependencies:
+  - mdadm--kernel
+project: "mdadm-cli-check"

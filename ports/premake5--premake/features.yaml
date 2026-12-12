@@ -1,10 +1,20 @@
 schema: 1
 port: premake5--premake
-
+version: "5.0.0-beta4"
+version_range: "5.0.0..10.99.99"
+license: "BSD-3-Clause"
+homepage: "https://premake.github.io"
+description: "Powerfully simple build configuration generator powered by Lua"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://github.com/premake/premake-core/releases/download/v{version}/premake-{version}-linux.tar.gz"
-options: {}
+source:
+  url: "https://github.com/premake/premake-core/releases/download/v5.0.0-beta4/premake-5.0.0-beta4-linux.tar.gz"
+  strip: 0
+dependencies: []
+
 features:
   default:
     default: true
-    description: Install premake5 binary
+    description: "Install premake5 binary"
     args: []

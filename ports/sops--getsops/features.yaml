@@ -1,20 +1,32 @@
 schema: 1
 port: sops--getsops
-
+version: "3.13.3"
+version_range: "3.0.0..8.99.99"
+license: "MPL-2.0"
+homepage: "https://getsops.io"
+description: "Simple and flexible tool for managing encrypted secrets in YAML/JSON/ENV/INI"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/getsops/sops/tar.gz/refs/tags/v{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/getsops/sops/tar.gz/refs/tags/v3.13.3"
+dependencies: ["golang"]
+
 options:
   race:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "-race"
     description: "Enable Go data race detector"
   strip_symbols:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "-ldflags=-s -w"
     description: "Strip DWARF and symbol table for smaller binaries"
+
 features:
   default:
     default: true
-    description: Build sops with gcpkg golang toolchain
+    description: "Build sops with gcpkg golang toolchain"
     args: []

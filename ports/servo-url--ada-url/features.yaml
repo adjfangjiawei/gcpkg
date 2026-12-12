@@ -1,85 +1,93 @@
 schema: 1
 port: servo-url--ada-url
-
+version: "0.1.0"
+version_range: "0.0.0..5.99.99"
+license: "Apache-2.0 OR MIT"
+homepage: "https://github.com/ada-url/ada"
+description: "Ada 2.9.2 benchmark servo-url Rust/C ABI competitor"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://gcpkg.local/offline/servo-url-{version}.tar.gz"
-# Ada 2.9.2 benchmarks/competitors/servo-url Rust cdylib, packaged from the
-# pinned ada source tree.  It is built with the source/tool port
-# `rust-toolchain` and the offline `rust-crates-vendor` data port through
-# dynamic `requires`.  The C ABI header and CMake imported target make it
-# usable from Ada's C++ benchmark without a configure-time Cargo download.
+source:
+  url: "https://gcpkg.local/offline/servo-url-0.1.0.tar.gz"
+  strip: 1
+  sha256: "3d75f2cfd959c036b2a5565390dd6a6c877cc5b81d8c55a1471468dedf3ed124"
+dependencies: []
+
 options:
   tests:
-    type: bool
+    type: "bool"
     default: false
-    description: Run upstream verification/test suite during installation
+    description: "Run upstream verification/test suite during installation"
   sanity:
-    type: bool
+    type: "bool"
     default: true
-    description: Run consumer compile/link sanity probe after installation
+    description: "Run consumer compile/link sanity probe after installation"
 
 features:
   library:
     default: true
-    description: Build and install libservo_url.so from Cargo with --offline --locked
+    description: "Build and install libservo_url.so from Cargo with --offline --locked"
     requires: ["rust[standalone]", "rust-crates-vendor"]
     args: []
   no-library:
     default: false
-    description: Opt out of the Rust cdylib
+    description: "Opt out of the Rust cdylib"
     conflicts: ["library"]
     args: []
   headers:
     default: true
-    description: Install the C ABI header servo_url.h
+    description: "Install the C ABI header servo_url.h"
     args: []
   no-headers:
     default: false
-    description: Opt out of servo_url.h
+    description: "Opt out of servo_url.h"
     conflicts: ["headers"]
     args: []
   cmake-package:
     default: true
-    description: Install servo-urlConfig.cmake/Version with the servo-url imported target
+    description: "Install servo-urlConfig.cmake/Version with the servo-url imported target"
     args: []
   no-cmake-package:
     default: false
-    description: Opt out of the CMake CONFIG package
+    description: "Opt out of the CMake CONFIG package"
     conflicts: ["cmake-package"]
     args: []
   license:
     default: true
-    description: Install the Ada 2.9.2 LICENSE-APACHE and LICENSE-MIT files
+    description: "Install the Ada 2.9.2 LICENSE-APACHE and LICENSE-MIT files"
     args: []
   no-license:
     default: false
-    description: Opt out of the license files
+    description: "Opt out of the license files"
     conflicts: ["license"]
     args: []
   tests:
     default: true
-    description: Run cargo test --offline --locked on the servo-url cdylib
+    description: "Run cargo test --offline --locked on the servo-url cdylib"
     requires: ["rust[standalone]", "rust-crates-vendor"]
     args: []
   no-tests:
     default: false
-    description: Opt out of the Cargo test
+    description: "Opt out of the Cargo test"
     conflicts: ["tests"]
     args: []
   examples:
     default: true
-    description: Build a real C++ demo linked against libservo_url.so through servo_url.h
+    description: "Build a real C++ demo linked against libservo_url.so through servo_url.h"
     args: []
   no-examples:
     default: false
-    description: Opt out of the C++ demo
+    description: "Opt out of the C++ demo"
     conflicts: ["examples"]
     args: []
   sanity:
     default: true
-    description: Run the C++ demo and assert parse_url/parse_url_to_href round-trip behavior
+    description: "Run the C++ demo and assert parse_url/parse_url_to_href round-trip behavior"
     args: []
   no-sanity:
     default: false
-    description: Opt out of the C++ sanity run
+    description: "Opt out of the C++ sanity run"
     conflicts: ["sanity"]
     args: []

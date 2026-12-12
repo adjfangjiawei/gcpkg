@@ -1,5 +1,5 @@
-schema: 1
 name: caddy-caddyserver-cli_check
 version: 0.1.0
 dependencies:
-  caddy--caddyserver: {}
+  - caddy--caddyserver
+schema: 1

@@ -1,20 +1,33 @@
 schema: 1
 port: hdparm
+version: "9.65"
+version_range: "9.0.0..14.99.99"
+license: "BSD-2-Clause"
+homepage: "https://sourceforge.net/projects/hdparm/"
+description: "ATA/SATA disk parameter query tool"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://downloads.sourceforge.net/project/hdparm/hdparm/hdparm-{version}.tar.gz"
+source:
+  sha256: "d14929f910d060932e717e9382425d47c2e7144235a53713d55a94f7de535a4b"
+  strip: 1
+  url: "https://downloads.sourceforge.net/project/hdparm/hdparm/hdparm-9.65.tar.gz"
+dependencies: []
 
 options:
   strip:
-    type: string
+    type: "string"
     default: ""
-    var: STRIP
-    description: Override strip tool (set to 'true' to keep debug symbols)
+    var: "STRIP"
+    description: "Override strip tool (set to 'true' to keep debug symbols)"
 
 features:
   static:
     default: true
-    description: Build hdparm executable
+    description: "Build hdparm executable"
     conflicts: ["shared"]
   shared:
     default: false
-    description: Shared linkage marker (CLI tool port)
+    description: "Shared linkage marker (CLI tool port)"
     conflicts: ["static"]

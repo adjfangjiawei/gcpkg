@@ -1,1 +1,5 @@
-project: ddt-demo
+name: ddt-01-data-driven-tests
+version: 0.1.0
+dependencies:
+  - ddt--rmisev
+project: "ddt-demo"

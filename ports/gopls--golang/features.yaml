@@ -1,15 +1,27 @@
 schema: 1
 port: gopls--golang
-
+version: "0.25.0"
+version_range: "0.0.0..5.99.99"
+license: "BSD-3-Clause"
+homepage: "https://pkg.go.dev/golang.org/x/tools/gopls"
+description: "Official Go language server (LSP)"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/golang/tools/tar.gz/refs/tags/gopls/v{version}"
+source:
+  url: "https://codeload.github.com/golang/tools/tar.gz/refs/tags/gopls/v0.25.0"
+  strip: 1
+dependencies: ["golang"]
+
 options:
   strip_symbols:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "-ldflags=-s -w"
     description: "Strip DWARF and symbol table"
+
 features:
   default:
     default: true
-    description: Build gopls with gcpkg golang toolchain
+    description: "Build gopls with gcpkg golang toolchain"
     args: []

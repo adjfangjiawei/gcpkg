@@ -1,0 +1,4 @@
+name: rufus-01-basic
+version: 0.1.0
+dependencies:
+  - rufus--pbatard

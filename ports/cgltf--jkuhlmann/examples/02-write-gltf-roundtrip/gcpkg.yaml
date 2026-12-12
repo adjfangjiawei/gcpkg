@@ -1,1 +1,5 @@
-project: cgltf-write
+name: cgltf-02-write-gltf-roundtrip
+version: 0.1.0
+dependencies:
+  - cgltf--jkuhlmann
+project: "cgltf-write"

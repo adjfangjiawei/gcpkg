@@ -3,17 +3,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return {
-    name = "librtsp--ireader",
-    version = "1.0.0",
-    description = "librtsp RTSP/SDP client and server (ireader/media-server)",
-    license = "MIT",
-    homepage = "https://github.com/ireader/media-server",
-    source = {
-        url = "https://codeload.github.com/ireader/media-server/tar.gz/refs/tags/v1.0.0",
-        sha256 = "91c099160dc6e94ea1c4532058f1bedcec5058cb072de00264a2596e9c1c403e",
-        strip = 1,
-    },
-    dependencies = { "ireader-sdk--ireader" },
     build = function(ctx)
         local sdk = assert(ctx.dep("ireader-sdk"), "gcpkg: librtsp requires ireader-sdk")
         local d = util.join(ctx.src, "librtsp")

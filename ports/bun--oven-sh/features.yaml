@@ -1,15 +1,25 @@
 schema: 1
 port: bun--oven-sh
-
+version: "1.2.4"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://bun.sh"
+description: "Fast all-in-one JavaScript/TypeScript runtime, bundler, and package manager"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://github.com/oven-sh/bun/releases/download/bun-v{version}/bun-linux-x64.zip"
-options: {}
+source:
+  url: "https://github.com/oven-sh/bun/releases/download/bun-v1.2.4/bun-linux-x64.zip"
+  strip: 1
+dependencies: []
+
 features:
   sanity:
     default: true
-    description: Verify bun --version after install
+    description: "Verify bun --version after install"
     args: []
   no-sanity:
     default: false
-    description: Skip smoke check
+    description: "Skip smoke check"
     conflicts: ["sanity"]
     args: []

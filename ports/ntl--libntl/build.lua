@@ -3,16 +3,6 @@ local recipe = require("gcpkg.recipe")
 local util = require("gcpkg.util")
 
 return recipe.define {
-    name = "ntl--libntl",
-    version = "11.6.0",
-    license = "LGPL-2.1-or-later",
-    homepage = "https://libntl.org",
-    description = "Victor Shoup's Number Theory Library (NTL) for C++",
-    source = {
-        url = "https://codeload.github.com/libntl/ntl/tar.gz/refs/tags/v11.6.0",
-        strip = 1,
-    },
-    dependencies = { "gmp--gmplib" },
     build = function(ctx)
         local gmp = ctx.dep("gmp--gmplib")
         local srcDir = util.join(ctx.src, "src")

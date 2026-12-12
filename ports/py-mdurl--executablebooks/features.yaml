@@ -1,16 +1,28 @@
 schema: 1
 port: py-mdurl--executablebooks
-
+version: "0.1.2"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://github.com/executablebooks/mdurl"
+description: "Markdown URL utilities for Python"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/executablebooks/mdurl/tar.gz/refs/tags/{version}"
+source:
+  url: "https://codeload.github.com/executablebooks/mdurl/tar.gz/refs/tags/0.1.2"
+  strip: 1
+dependencies: ["python", "python/build-rules"]
+
 options:
   compile_bytecode:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--compile"
     flag_off: "--no-compile"
     description: "Compile Python source files to bytecode"
+
 features:
   default:
     default: true
-    description: Install py-mdurl into store site-packages
+    description: "Install py-mdurl into store site-packages"
     args: []

@@ -4,17 +4,6 @@ local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 
 return {
-    name = "mongoose--cesanta",
-    version = "7.15",
-    license = "GPL-2.0-only OR commercial",
-    homepage = "https://mongoose.ws",
-    description = "Single-file embedded networking library",
-    source = {
-        url = "https://codeload.github.com/cesanta/mongoose/tar.gz/refs/tags/7.15",
-        sha256 = "efcb5aa89b85d40373dcff3241316ddc0f2f130ad7f05c9c964f8cc1e2078a0b",
-        strip = 1,
-    },
-    dependencies = {},
     build = function(ctx)
         local incdir = util.join(ctx.prefix, "include")
         local libdir = util.join(ctx.prefix, "lib")

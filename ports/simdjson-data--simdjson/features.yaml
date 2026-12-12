@@ -1,8 +1,18 @@
 schema: 1
 port: simdjson-data--simdjson
+version: "a5b13ba"
 version_range: "..9999.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/simdjson/simdjson-data"
+description: "simdjson developer-mode JSON test/benchmark corpora (pinned a5b13babe65c1bba7186b41b43d4cbdc20a5c470)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
 url_template: "https://codeload.github.com/simdjson/simdjson-data/tar.gz/{version}"
+source:
+  url: "https://codeload.github.com/simdjson/simdjson-data/tar.gz/a5b13babe65c1bba7186b41b43d4cbdc20a5c470"
+  strip: 1
+  sha256: "aa5c4e199d05730116f3c9664a1897a75fde30dd9236334800eb83b08c6aba70"
 dependencies: ["suites/cmake"]
 
 options:

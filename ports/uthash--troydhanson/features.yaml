@@ -1,22 +1,34 @@
 schema: 1
 port: uthash--troydhanson
+version: "2.4.0"
+version_range: "2.0.0..7.99.99"
+license: "BSD-1-Clause"
+homepage: "https://github.com/troydhanson/uthash"
+description: "Header-only hash table and intrusive containers for C"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/troydhanson/uthash/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/troydhanson/uthash/tar.gz/refs/tags/v2.4.0"
+  strip: 1
+dependencies: []
 
 options:
   compile_tests:
-    type: bool
+    type: "bool"
     default: true
-    description: Compile upstream test TU during installation for validation and compdb
+    description: "Compile upstream test TU during installation for validation and compdb"
 
 features:
   no-tests:
     default: false
-    description: Skip compiling verification test TU
+    description: "Skip compiling verification test TU"
   static:
     default: true
-    description: Header-only library
+    description: "Header-only library"
     conflicts: ["shared"]
   shared:
     default: false
-    description: Header-only library
+    description: "Header-only library"
     conflicts: ["static"]

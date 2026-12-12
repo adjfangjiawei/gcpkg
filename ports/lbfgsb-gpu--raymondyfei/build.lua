@@ -4,18 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.define {
-    name = "lbfgsb-gpu--raymondyfei",
-    version = "0.0.2019-a677708",
-    license = "BSD-3-Clause",
-    homepage = "https://github.com/raymondyfei/lbfgsb-gpu",
-    description = "GPU-accelerated L-BFGS-B bound-constrained numerical optimization library in CUDA",
-    compat_ring = 3,
-    driver_binding = "hard",
-    source = {
-        url = "https://codeload.github.com/raymondyfei/lbfgsb-gpu/tar.gz/a6777081c545",
-        strip = 1,
-    },
-    dependencies = { "nvidia" },
     build = function(ctx)
         local bindir = util.join(ctx.prefix, "bin")
         local incdir = util.join(ctx.prefix, "include")

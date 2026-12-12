@@ -16,17 +16,6 @@ local function libdir_of(ctx)
 end
 
 return recipe.define {
-    name = "docopt",
-    version = "0.6.3",
-    license = "MIT OR BSL-1.0",
-    homepage = "https://github.com/docopt/docopt.cpp",
-    description = "C++11 docopt command-line parser library",
-    source = {
-        url = "https://codeload.github.com/docopt/docopt.cpp/tar.gz/refs/tags/v0.6.3",
-        sha256 = "28af5a0c482c6d508d22b14d588a3b0bd9ff97135f99c2814a5aa3cbff1d6632",
-        strip = 1,
-    },
-    dependencies = {},
     build = function(ctx)
         local on = ctx.features.enabled
         assert(on["library"], "gcpkg: docopt: the library passes are required")

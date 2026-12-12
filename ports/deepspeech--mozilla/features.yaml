@@ -1,9 +1,21 @@
 schema: 1
 port: deepspeech--mozilla
+version: "0.9.3"
+version_range: "0.0.0..5.99.99"
+license: "MPL-2.0"
+homepage: "https://github.com/mozilla/DeepSpeech"
+description: "Mozilla DeepSpeech offline on-device speech-to-text C++ engine"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 3
+driver_binding: "hard"
+source:
+  url: "https://codeload.github.com/mozilla/DeepSpeech/tar.gz/refs/tags/v0.9.3"
+  strip: 1
+dependencies: ["nvidia"]
 
-options: {}
 features:
   default:
     default: true
-    description: Default build configuration
+    description: "Default build configuration"
     args: []

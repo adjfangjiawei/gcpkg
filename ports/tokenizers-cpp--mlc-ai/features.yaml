@@ -1,9 +1,15 @@
 schema: 1
 port: tokenizers-cpp--mlc-ai
+version: "main-c586c52"
 version_range: "..9999.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/mlc-ai/tokenizers-cpp"
+description: "HuggingFace tokenizers: Rust core with C and C++ bindings (upstream main c586c52)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
 compat_ring: 0
 url_template: "https://github.com/mlc-ai/tokenizers-cpp.git"
-dependencies: ["suites/cmake"]
+dependencies: ["rust--rust-lang"]
 
 options:
   sentencepiece:

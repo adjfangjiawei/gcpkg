@@ -1,25 +1,37 @@
 schema: 1
 port: bat--sharkdp
-
+version: "0.27.0"
+version_range: "0.0.0..5.99.99"
+license: "Apache-2.0 OR MIT"
+homepage: "https://github.com/sharkdp/bat"
+description: "Cat clone with syntax highlighting and Git integration"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/sharkdp/bat/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/sharkdp/bat/tar.gz/refs/tags/v0.27.0"
+  strip: 1
+dependencies: ["rust--rust-lang[standalone]", "rust--rust-lang/build-rules"]
+
 options:
   locked:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--locked"
     description: "Require Cargo.lock to remain up to date"
   all_features:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "--all-features"
     description: "Activate all available Cargo features"
   no_default_features:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "--no-default-features"
     description: "Do not activate the default Cargo feature"
+
 features:
   default:
     default: true
-    description: Build bat with gcpkg rust-toolchain
+    description: "Build bat with gcpkg rust-toolchain"
     args: []

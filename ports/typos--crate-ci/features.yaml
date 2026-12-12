@@ -1,25 +1,37 @@
 schema: 1
 port: typos--crate-ci
-
+version: "1.53.0"
+version_range: "1.0.0..6.99.99"
+license: "Apache-2.0 OR MIT"
+homepage: "https://github.com/crate-ci/typos"
+description: "Source code spell checker with low false positives"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/crate-ci/typos/tar.gz/refs/tags/v{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/crate-ci/typos/tar.gz/refs/tags/v1.53.0"
+dependencies: ["rust--rust-lang[standalone]", "rust--rust-lang/build-rules"]
+
 options:
   locked:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--locked"
     description: "Require Cargo.lock to remain up to date"
   all_features:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "--all-features"
     description: "Activate all available Cargo features"
   no_default_features:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "--no-default-features"
     description: "Do not activate the default Cargo feature"
+
 features:
   default:
     default: true
-    description: Build typos with gcpkg rust-toolchain
+    description: "Build typos with gcpkg rust-toolchain"
     args: []

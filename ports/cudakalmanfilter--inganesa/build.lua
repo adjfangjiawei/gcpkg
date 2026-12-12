@@ -4,18 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.define {
-    name = "cudakalmanfilter--inganesa",
-    version = "0.0.2019-9662ff2",
-    license = "MIT",
-    homepage = "https://github.com/inganesa/CUDAkalmanFilter",
-    description = "GPU-accelerated Kalman Filter algorithms using CUDA",
-    compat_ring = 3,
-    driver_binding = "hard",
-    source = {
-        url = "https://codeload.github.com/inganesa/CUDAkalmanFilter/tar.gz/9662ff2ad5a8",
-        strip = 1,
-    },
-    dependencies = { "nvidia" },
     build = function(ctx)
         local bindir = util.join(ctx.prefix, "bin")
         local incdir = util.join(ctx.prefix, "include")

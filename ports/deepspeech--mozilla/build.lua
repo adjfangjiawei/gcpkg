@@ -4,18 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.define {
-    name = "deepspeech--mozilla",
-    version = "0.9.3",
-    license = "MPL-2.0",
-    homepage = "https://github.com/mozilla/DeepSpeech",
-    description = "Mozilla DeepSpeech offline on-device speech-to-text C++ engine",
-    compat_ring = 3,
-    driver_binding = "hard",
-    source = {
-        url = "https://codeload.github.com/mozilla/DeepSpeech/tar.gz/refs/tags/v0.9.3",
-        strip = 1,
-    },
-    dependencies = { "nvidia" },
     build = function(ctx)
         local bindir = util.join(ctx.prefix, "bin")
         local incdir = util.join(ctx.prefix, "include")

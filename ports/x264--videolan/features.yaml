@@ -1,108 +1,121 @@
 schema: 1
 port: x264--videolan
+version: "snapshot-0480cb05"
+version_range: "snapshot-0480cb05..9999.99.99"
+license: "GPL-2.0-or-later"
+homepage: "https://www.videolan.org/developers/x264.html"
+description: "x264 static encoder pinned to latest upstream snapshot, source-built for FFmpeg"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://code.videolan.org/videolan/x264/-/archive/{version}/x264-{version}.tar.gz"
+source:
+  url: "https://code.videolan.org/videolan/x264/-/archive/0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee/x264-0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee.tar.gz"
+  sha256: "d0967a1348c85dfde363bb52610403be898171493100561efa0dd05d5fd1ae50"
+  strip: 1
+dependencies: []
 
 options:
   cli:
-    type: bool
+    type: "bool"
     default: false
     enable: "cli"
-    description: Build the x264 command-line encoder executable
+    description: "Build the x264 command-line encoder executable"
   pic:
-    type: bool
+    type: "bool"
     default: true
     enable: "pic"
-    description: Build position-independent code
+    description: "Build position-independent code"
   asm:
-    type: bool
+    type: "bool"
     default: true
     enable: "asm"
-    description: Enable platform-specific assembly optimizations
+    description: "Enable platform-specific assembly optimizations"
   thread:
-    type: bool
+    type: "bool"
     default: true
     enable: "thread"
-    description: Enable multithreaded encoding
+    description: "Enable multithreaded encoding"
   interlaced:
-    type: bool
+    type: "bool"
     default: true
     enable: "interlaced"
-    description: Enable interlaced encoding support
+    description: "Enable interlaced encoding support"
   bit_depth:
-    type: enum
+    type: "enum"
     default: "all"
     values: ["8", "10", "all"]
     flag: "--bit-depth={value}"
-    description: Output bit depth (8, 10, or all)
+    description: "Output bit depth (8, 10, or all)"
   chroma_format:
-    type: enum
+    type: "enum"
     default: "all"
     values: ["400", "420", "422", "444", "all"]
     flag: "--chroma-format={value}"
-    description: Supported output chroma format
+    description: "Supported output chroma format"
   opencl:
-    type: bool
+    type: "bool"
     default: false
     enable: "opencl"
-    description: Enable OpenCL lookahead acceleration
+    description: "Enable OpenCL lookahead acceleration"
   avs:
-    type: bool
+    type: "bool"
     default: false
     enable: "avs"
-    description: Enable AviSynth input support
+    description: "Enable AviSynth input support"
   swscale:
-    type: bool
+    type: "bool"
     default: false
     enable: "swscale"
-    description: Enable libswscale resize filter support
+    description: "Enable libswscale resize filter support"
   lavf:
-    type: bool
+    type: "bool"
     default: false
     enable: "lavf"
-    description: Enable libavformat input support
+    description: "Enable libavformat input support"
   ffms:
-    type: bool
+    type: "bool"
     default: false
     enable: "ffms"
-    description: Enable FFMS2 input support
+    description: "Enable FFMS2 input support"
   gpac:
-    type: bool
+    type: "bool"
     default: false
     enable: "gpac"
-    description: Enable GPAC MP4 output support
+    description: "Enable GPAC MP4 output support"
   lsmash:
-    type: bool
+    type: "bool"
     default: false
     enable: "lsmash"
-    description: Enable L-SMASH MP4 output support
+    description: "Enable L-SMASH MP4 output support"
   bashcompletion:
-    type: bool
+    type: "bool"
     default: false
     enable: "bashcompletion"
-    description: Install bash completion scripts
+    description: "Install bash completion scripts"
   gpl:
-    type: bool
+    type: "bool"
     default: true
     enable: "gpl"
-    description: Enable GPL-only features
+    description: "Enable GPL-only features"
   lto:
-    type: bool
+    type: "bool"
     default: false
     enable: "lto"
-    description: Enable link-time optimization
+    description: "Enable link-time optimization"
 
 features:
   static:
     default: true
-    description: Build static libx264.a
+    description: "Build static libx264.a"
     args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libx264.so
+    description: "Build shared libx264.so"
     args: ["--enable-shared", "--disable-static"]
     conflicts: ["static"]
   cli:
     default: false
-    description: Build the x264 CLI binary
+    description: "Build the x264 CLI binary"
     args: ["--enable-cli"]

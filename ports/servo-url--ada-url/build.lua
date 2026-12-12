@@ -194,17 +194,6 @@ int main() {
 end
 
 return recipe.define {
-    name = "servo-url--ada-url",
-    version = "0.1.0",
-    license = "Apache-2.0 OR MIT",
-    homepage = "https://github.com/ada-url/ada",
-    description = "Ada 2.9.2 benchmark servo-url Rust/C ABI competitor",
-    source = {
-        url = "https://gcpkg.local/offline/servo-url-0.1.0.tar.gz",
-        sha256 = "3d75f2cfd959c036b2a5565390dd6a6c877cc5b81d8c55a1471468dedf3ed124",
-        strip = 1,
-    },
-    dependencies = {},
     build = build,
     exports = {
         includes = { "@PREFIX@/include" },

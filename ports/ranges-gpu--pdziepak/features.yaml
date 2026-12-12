@@ -1,9 +1,20 @@
 schema: 1
 port: ranges-gpu--pdziepak
+version: "0.0.2020-a04c5f3"
+version_range: "0.0.0..5.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/pdziepak/ranges-gpu"
+description: "Experimental C++ ranges library for CUDA GPU execution"
+abi_surface: header-only
+compat_ring: 3
+driver_binding: "hard"
+source:
+  url: "https://codeload.github.com/pdziepak/ranges-gpu/tar.gz/a04c5f3992f3"
+  strip: 1
+dependencies: ["nvidia"]
 
-options: {}
 features:
   header-only:
     default: true
-    description: Header-only C/C++ library
+    description: "Header-only C/C++ library"
     args: []

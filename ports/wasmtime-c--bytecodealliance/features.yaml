@@ -1,14 +1,25 @@
 schema: 1
 port: wasmtime-c--bytecodealliance
-
+version: "30.0.2"
+version_range: "30.0.0..35.99.99"
+license: "Apache-2.0"
+homepage: "https://wasmtime.dev"
+description: "Fast and secure WebAssembly runtime C/C++ embedding API (libwasmtime)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://github.com/bytecodealliance/wasmtime/releases/download/v{version}/wasmtime-v{version}-x86_64-linux-c-api.tar.xz"
-options: {}
+source:
+  strip: 1
+  url: "https://github.com/bytecodealliance/wasmtime/releases/download/v30.0.2/wasmtime-v30.0.2-x86_64-linux-c-api.tar.xz"
+dependencies: []
+
 features:
   static:
     default: true
-    description: Use static libwasmtime.a
+    description: "Use static libwasmtime.a"
     args: []
   shared:
     default: false
-    description: Use shared libwasmtime.so
+    description: "Use shared libwasmtime.so"
     args: []

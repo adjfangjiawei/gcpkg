@@ -1,1 +1,5 @@
-project: cgltf-parse
+name: cgltf-01-parse-gltf-memory
+version: 0.1.0
+dependencies:
+  - cgltf--jkuhlmann
+project: "cgltf-parse"

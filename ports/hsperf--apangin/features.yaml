@@ -1,9 +1,19 @@
 schema: 1
 port: hsperf--apangin
+version: "1.0"
+version_range: "1.0.0..6.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/apangin/hsperf"
+description: "Zero-overhead C utility and library to read HotSpot JVM hsperfdata counters"
+abi_surface: c
+compat_ring: 0
+source:
+  url: "https://codeload.github.com/apangin/hsperf/tar.gz/refs/tags/v1.0"
+  strip: 1
+dependencies: []
 
-options: {}
 features:
   default:
     default: true
-    description: Default build configuration
+    description: "Default build configuration"
     args: []

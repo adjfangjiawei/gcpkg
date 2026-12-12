@@ -1,20 +1,29 @@
 schema: 1
 port: pprint--p-ranav
-
+version: "v0.9.1"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://github.com/p-ranav/pprint"
+description: "Header-only C++ pretty printer"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/p-ranav/pprint/tar.gz/refs/tags/v{version}"
-# Header-only C++ pretty printer.  Upstream has no build system options at all
-# (its test/CMakeLists.txt declares no option() and registers no CTest entry),
-# so the switches below are gcpkg capabilities: each one performs a real action
-# and is paired with its explicit opt-out.
+source:
+  sha256: "b9cc0d42f7be4abbb50b2e3b6a89589c5399201a3dc1fd7cfa72d412afdb2f86"
+  strip: 1
+  url: "https://codeload.github.com/p-ranav/pprint/tar.gz/refs/tags/v0.9.1"
+dependencies: []
+
 options:
   tests:
-    type: bool
+    type: "bool"
     default: false
-    description: Run upstream verification/test suite during installation
+    description: "Run upstream verification/test suite during installation"
   sanity:
-    type: bool
+    type: "bool"
     default: true
-    description: Run consumer compile/link sanity probe after installation
+    description: "Run consumer compile/link sanity probe after installation"
 
 features:
   headers:
@@ -23,7 +32,7 @@ features:
     args: []
   no-headers:
     default: false
-    description: Opt out of the public header install
+    description: "Opt out of the public header install"
     conflicts: ["headers"]
     args: []
   tests:
@@ -32,7 +41,7 @@ features:
     args: []
   no-tests:
     default: false
-    description: Opt out of the upstream test suite
+    description: "Opt out of the upstream test suite"
     conflicts: ["tests"]
     args: []
   sanity:
@@ -41,7 +50,7 @@ features:
     args: []
   no-sanity:
     default: false
-    description: Opt out of the installed-tree consumer check
+    description: "Opt out of the installed-tree consumer check"
     conflicts: ["sanity"]
     args: []
   pkgconfig:
@@ -50,7 +59,7 @@ features:
     args: []
   no-pkgconfig:
     default: false
-    description: Opt out of the pkg-config metadata
+    description: "Opt out of the pkg-config metadata"
     conflicts: ["pkgconfig"]
     args: []
   cmake-package:
@@ -59,7 +68,7 @@ features:
     args: []
   no-cmake-package:
     default: false
-    description: Opt out of the CONFIG package
+    description: "Opt out of the CONFIG package"
     conflicts: ["cmake-package"]
     args: []
   docs:
@@ -68,7 +77,7 @@ features:
     args: []
   no-docs:
     default: false
-    description: Opt out of the documentation install
+    description: "Opt out of the documentation install"
     conflicts: ["docs"]
     args: []
   license:
@@ -77,6 +86,6 @@ features:
     args: []
   no-license:
     default: false
-    description: Opt out of the license install
+    description: "Opt out of the license install"
     conflicts: ["license"]
     args: []

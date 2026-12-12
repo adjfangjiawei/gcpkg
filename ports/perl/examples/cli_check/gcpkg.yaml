@@ -1,1 +1,5 @@
-project: perl-cli-check
+name: perl-cli_check
+version: 0.1.0
+dependencies:
+  - perl
+project: "perl-cli-check"

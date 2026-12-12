@@ -1,9 +1,19 @@
 schema: 1
 port: planet--xiexiexx
+version: "0.0.2024-4b41f28"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://github.com/xiexiexx/Planet"
+description: "C++ algorithms and data structures reference library (Planet)"
+abi_surface: header-only
+compat_ring: 0
+source:
+  url: "https://codeload.github.com/xiexiexx/Planet/tar.gz/4b41f287e229"
+  strip: 1
+dependencies: []
 
-options: {}
 features:
   header-only:
     default: true
-    description: Header-only C/C++ library
+    description: "Header-only C/C++ library"
     args: []

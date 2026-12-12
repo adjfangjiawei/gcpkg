@@ -14,17 +14,6 @@ local CACHE_NAME = "simdjson-data-a5b13ba-" .. COMMIT
 local CACHE_SHA = "aa5c4e199d05730116f3c9664a1897a75fde30dd9236334800eb83b08c6aba70"
 
 return recipe.define {
-    name = "simdjson-data--simdjson",
-    version = VERSION,
-    license = "Apache-2.0",
-    homepage = "https://github.com/simdjson/simdjson-data",
-    description = "simdjson developer-mode JSON test/benchmark corpora (pinned " .. COMMIT .. ")",
-    source = {
-        url = "https://codeload.github.com/simdjson/simdjson-data/tar.gz/" .. COMMIT,
-        sha256 = CACHE_SHA,
-        strip = 1,
-    },
-    dependencies = {},
     build = function(ctx)
         local on = ctx.features.enabled
         assert(on["data"], "gcpkg: simdjson-data: data feature is required")

@@ -1,15 +1,27 @@
 schema: 1
 port: prettier
-
+version: "3.5.3"
+version_range: "3.0.0..8.99.99"
+license: "MIT"
+homepage: "https://prettier.io"
+description: "Opinionated code formatter for JS/TS/CSS/HTML/JSON/YAML/Markdown"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://registry.npmjs.org/prettier/-/prettier-{version}.tgz"
+source:
+  url: "https://registry.npmjs.org/prettier/-/prettier-3.5.3.tgz"
+  strip: 1
+dependencies: ["nodejs"]
+
 options:
   offline:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "--offline"
     description: "Run npm install in offline mode"
+
 features:
   default:
     default: true
-    description: Install prettier via gcpkg nodejs toolchain
+    description: "Install prettier via gcpkg nodejs toolchain"
     args: []

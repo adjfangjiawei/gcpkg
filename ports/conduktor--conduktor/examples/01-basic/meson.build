@@ -1,0 +1,5 @@
+project('conduktor_01_basic', 'cpp', default_options: ['cpp_std=c++17'])
+deps = [
+  dependency('conduktor', required: false),
+]
+executable('conduktor_01_basic', ['src/main.cpp'], dependencies: deps, install: true)

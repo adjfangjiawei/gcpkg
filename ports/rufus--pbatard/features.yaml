@@ -1,9 +1,19 @@
 schema: 1
 port: rufus--pbatard
+version: "4.16"
+version_range: "4.0.0..9.99.99"
+license: "GPL-3.0-or-later"
+homepage: "https://rufus.ie"
+description: "Rufus reliable bootable USB flash drive creation utility for Windows"
+abi_surface: tool
+compat_ring: 0
+source:
+  strip: 1
+  url: "https://codeload.github.com/pbatard/rufus/tar.gz/refs/tags/v4.16"
+dependencies: []
 
-options: {}
 features:
   default:
     default: true
-    description: Default build configuration
+    description: "Default build configuration"
     args: []

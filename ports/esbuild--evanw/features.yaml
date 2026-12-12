@@ -1,20 +1,32 @@
 schema: 1
 port: esbuild--evanw
-
+version: "0.28.2"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://esbuild.github.io"
+description: "Extremely fast JavaScript and TypeScript bundler and minifier"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/evanw/esbuild/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/evanw/esbuild/tar.gz/refs/tags/v0.28.2"
+  strip: 1
+dependencies: ["golang"]
+
 options:
   race:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "-race"
     description: "Enable Go data race detector"
   strip_symbols:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "-ldflags=-s -w"
     description: "Strip DWARF and symbol table for smaller binaries"
+
 features:
   default:
     default: true
-    description: Build esbuild with gcpkg golang toolchain
+    description: "Build esbuild with gcpkg golang toolchain"
     args: []

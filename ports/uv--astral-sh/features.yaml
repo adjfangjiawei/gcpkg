@@ -1,15 +1,25 @@
 schema: 1
 port: uv--astral-sh
-
+version: "0.6.5"
+version_range: "0.0.0..5.99.99"
+license: "Apache-2.0 OR MIT"
+homepage: "https://docs.astral.sh/uv/"
+description: "Extremely fast standalone Python package and project manager"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://github.com/astral-sh/uv/releases/download/{version}/uv-x86_64-unknown-linux-gnu.tar.gz"
-options: {}
+source:
+  url: "https://github.com/astral-sh/uv/releases/download/0.6.5/uv-x86_64-unknown-linux-gnu.tar.gz"
+  strip: 1
+dependencies: []
+
 features:
   sanity:
     default: true
-    description: Verify uv --version after install
+    description: "Verify uv --version after install"
     args: []
   no-sanity:
     default: false
-    description: Skip smoke check
+    description: "Skip smoke check"
     conflicts: ["sanity"]
     args: []

@@ -2,16 +2,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.cargo {
-    name = "just--casey",
-    version = "1.39.0",
-    license = "CC0-1.0",
-    homepage = "https://just.systems",
-    description = "Handy command runner for saving and running project-specific commands",
-    source = {
-        url = "https://codeload.github.com/casey/just/tar.gz/refs/tags/1.39.0",
-        strip = 1,
-    },
-    dependencies = { "rust--rust-lang[standalone]" },
     cargo = { args = {} },
     exports = {
         libdirs = { "@LIBDIR@" },

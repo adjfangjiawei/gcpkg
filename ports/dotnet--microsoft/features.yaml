@@ -1,9 +1,16 @@
 schema: 1
 port: dotnet--microsoft
+version: "9.0.321"
+version_range: "9.0.0..14.99.99"
+license: "MIT"
+homepage: "https://dotnet.microsoft.com"
+description: "Microsoft .NET SDK and runtime (dotnet CLI)"
+abi_surface: tool
+compat_ring: 0
+dependencies: []
 
-options: {}
 features:
   default:
     default: true
-    description: Default build configuration
+    description: "Default build configuration"
     args: []

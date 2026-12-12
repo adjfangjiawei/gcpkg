@@ -1,16 +1,28 @@
 schema: 1
 port: py-attrs--python-attrs
-
+version: "26.1.0"
+version_range: "26.0.0..31.99.99"
+license: "MIT"
+homepage: "https://www.attrs.org"
+description: "Classes without boilerplate for Python"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/python-attrs/attrs/tar.gz/refs/tags/{version}"
+source:
+  url: "https://codeload.github.com/python-attrs/attrs/tar.gz/refs/tags/26.1.0"
+  strip: 1
+dependencies: ["python", "python/build-rules"]
+
 options:
   compile_bytecode:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--compile"
     flag_off: "--no-compile"
     description: "Compile Python source files to bytecode"
+
 features:
   default:
     default: true
-    description: Install py-attrs into store site-packages
+    description: "Install py-attrs into store site-packages"
     args: []

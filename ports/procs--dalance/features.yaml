@@ -1,15 +1,27 @@
 schema: 1
 port: procs--dalance
-
+version: "0.14.12"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://github.com/dalance/procs"
+description: "Modern replacement for ps written in Rust"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/dalance/procs/tar.gz/refs/tags/v{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/dalance/procs/tar.gz/refs/tags/v0.14.12"
+dependencies: ["rust--rust-lang[standalone]", "rust--rust-lang/build-rules"]
+
 options:
   locked:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--locked"
     description: "Require Cargo.lock to remain up to date"
+
 features:
   default:
     default: true
-    description: Build procs with gcpkg rust-toolchain
+    description: "Build procs with gcpkg rust-toolchain"
     args: []

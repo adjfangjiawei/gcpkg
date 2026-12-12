@@ -16,17 +16,6 @@ local function copy(ctx, src, dst)
 end
 
 return recipe.define {
-    name = "json-writer--rmisev",
-    version = "6fa1122",
-    license = "MIT",
-    homepage = "https://github.com/rmisev/json_writer",
-    description = "json_writer header-only C++ JSON writer (pinned 6fa1122)",
-    source = {
-        url = "https://codeload.github.com/rmisev/json_writer/tar.gz/6fa11221d22bfd46b3a8ce143452d4918e5706e3",
-        sha256 = "76bebf99bc7878c0968e1b2d4f76cb42e55c5d1db3b35dc6bb0ea4948c40cdab",
-        strip = 1,
-    },
-    dependencies = {},
     build = function(ctx)
         local on = ctx.features.enabled
         local incdir = ctx.prefix .. "/include"

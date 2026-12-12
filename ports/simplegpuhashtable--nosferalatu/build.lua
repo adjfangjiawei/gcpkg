@@ -4,18 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.define {
-    name = "simplegpuhashtable--nosferalatu",
-    version = "0.0.2021-d3f5b74",
-    license = "Unlicense",
-    homepage = "https://github.com/nosferalatu/SimpleGPUHashTable",
-    description = "Lock-free linear-probing GPU hash table implemented in CUDA",
-    compat_ring = 3,
-    driver_binding = "hard",
-    source = {
-        url = "https://codeload.github.com/nosferalatu/SimpleGPUHashTable/tar.gz/d3f5b74f3176",
-        strip = 1,
-    },
-    dependencies = { "nvidia" },
     build = function(ctx)
         local bindir = util.join(ctx.prefix, "bin")
         local incdir = util.join(ctx.prefix, "include")

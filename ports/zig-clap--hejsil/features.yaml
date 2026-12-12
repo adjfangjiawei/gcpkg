@@ -1,16 +1,29 @@
 schema: 1
 port: zig-clap--hejsil
-
+version: "0.13.0"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://github.com/Hejsil/zig-clap"
+description: "Simple and easy-to-use command line argument parser library for Zig"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/Hejsil/zig-clap/tar.gz/refs/tags/{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/Hejsil/zig-clap/tar.gz/refs/tags/0.13.0"
+dependencies: ["zig--ziglang"]
+
 options:
   optimize:
-    type: enum
+    type: "enum"
     default: "ReleaseFast"
     values: ["Debug", "ReleaseSafe", "ReleaseFast", "ReleaseSmall"]
     flag: "-Doptimize={value}"
     description: "Zig optimization mode"
+
 features:
   default:
     default: true
-    description: Build zig-clap with gcpkg zig toolchain
+    description: "Build zig-clap with gcpkg zig toolchain"
     args: []

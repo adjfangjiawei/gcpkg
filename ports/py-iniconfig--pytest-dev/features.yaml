@@ -1,21 +1,33 @@
 schema: 1
 port: py-iniconfig--pytest-dev
-
+version: "2.3.1"
+version_range: "2.0.0..7.99.99"
+license: "MIT"
+homepage: "https://github.com/pytest-dev/iniconfig"
+description: "Brain-dead simple config-ini parsing for Python"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/pytest-dev/iniconfig/tar.gz/refs/tags/v{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/pytest-dev/iniconfig/tar.gz/refs/tags/v2.3.1"
+dependencies: ["python", "python/build-rules"]
+
 options:
   verbose:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "-v"
     description: "Enable verbose pip installation logs"
   compile_bytecode:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--compile"
     flag_off: "--no-compile"
     description: "Compile Python source files to bytecode"
+
 features:
   default:
     default: true
-    description: Install py-iniconfig into store site-packages
+    description: "Install py-iniconfig into store site-packages"
     args: []

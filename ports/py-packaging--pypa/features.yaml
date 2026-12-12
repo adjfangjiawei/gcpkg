@@ -1,21 +1,33 @@
 schema: 1
 port: py-packaging--pypa
-
+version: "26.4"
+version_range: "26.0.0..31.99.99"
+license: "Apache-2.0 OR BSD-2-Clause"
+homepage: "https://packaging.pypa.io"
+description: "Core utilities for Python packages (versions, specifiers, tags)"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/pypa/packaging/tar.gz/refs/tags/{version}"
+source:
+  url: "https://codeload.github.com/pypa/packaging/tar.gz/refs/tags/26.4"
+  strip: 1
+dependencies: ["python", "python/build-rules"]
+
 options:
   verbose:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "-v"
     description: "Enable verbose pip installation logs"
   compile_bytecode:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--compile"
     flag_off: "--no-compile"
     description: "Compile Python source files to bytecode"
+
 features:
   default:
     default: true
-    description: Install py-packaging into store site-packages
+    description: "Install py-packaging into store site-packages"
     args: []

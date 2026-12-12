@@ -1,36 +1,46 @@
 schema: 1
 port: url-dataset--ada-url
-
+version: "9749b92"
+version_range: "9749b92..9999.99.99"
+license: "MIT OR Apache-2.0"
+homepage: "https://github.com/ada-url/url-dataset"
+description: "WHATWG URL benchmark corpus (out.txt)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/ada-url/url-dataset/tar.gz/{version}"
-# WHATWG URL benchmark dataset pinned by ada 2.9.2's benchmarks/CMakeLists.txt.
-# Data-only port: no library to compile; one sanity TU records a real compile
-# command so the port has a compdb entry like any other gcpkg port.
+source:
+  sha256: "200b56fe786424886c116aa7895888f1af4906462097ab025370bba7baf93261"
+  url: "https://codeload.github.com/ada-url/url-dataset/tar.gz/9749b92c13e970e70409948fa862461191504ccc"
+  strip: 1
+dependencies: []
+
 options:
   tests:
-    type: bool
+    type: "bool"
     default: false
-    description: Run upstream verification/test suite during installation
+    description: "Run upstream verification/test suite during installation"
   sanity:
-    type: bool
+    type: "bool"
     default: true
-    description: Run consumer compile/link sanity probe after installation
+    description: "Run consumer compile/link sanity probe after installation"
 
 features:
   data:
     default: true
-    description: Install out.txt (WHATWG URL corpus) and README
+    description: "Install out.txt (WHATWG URL corpus) and README"
     args: []
   no-data:
     default: false
-    description: Opt out of the URL corpus
+    description: "Opt out of the URL corpus"
     args: []
     conflicts: ["data"]
   license:
     default: true
-    description: Install the MIT and Apache license texts
+    description: "Install the MIT and Apache license texts"
     args: []
   no-license:
     default: false
-    description: Opt out of the license texts
+    description: "Opt out of the license texts"
     args: []
     conflicts: ["license"]

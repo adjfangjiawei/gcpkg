@@ -1,25 +1,37 @@
 schema: 1
 port: fd--sharkdp
-
+version: "10.5.2"
+version_range: "10.0.0..15.99.99"
+license: "Apache-2.0 OR MIT"
+homepage: "https://github.com/sharkdp/fd"
+description: "Simple, fast, and user-friendly alternative to find"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/sharkdp/fd/tar.gz/refs/tags/v{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/sharkdp/fd/tar.gz/refs/tags/v10.5.2"
+dependencies: ["rust--rust-lang[standalone]", "rust--rust-lang/build-rules"]
+
 options:
   locked:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--locked"
     description: "Require Cargo.lock to remain up to date"
   all_features:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "--all-features"
     description: "Activate all available Cargo features"
   no_default_features:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "--no-default-features"
     description: "Do not activate the default Cargo feature"
+
 features:
   default:
     default: true
-    description: Build fd with gcpkg rust-toolchain
+    description: "Build fd with gcpkg rust-toolchain"
     args: []

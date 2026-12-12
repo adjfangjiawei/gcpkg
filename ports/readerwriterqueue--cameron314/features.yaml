@@ -1,27 +1,39 @@
 schema: 1
 port: readerwriterqueue--cameron314
+version: "1.0.7"
+version_range: "1.0.0..6.99.99"
+license: "BSD-2-Clause"
+homepage: "https://github.com/cameron314/readerwriterqueue"
+description: "Header-only single-producer single-consumer C++ queue"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/cameron314/readerwriterqueue/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/cameron314/readerwriterqueue/tar.gz/refs/tags/v1.0.7"
+  strip: 1
+dependencies: []
 
 options:
   compile_tests:
-    type: bool
+    type: "bool"
     default: true
-    description: Compile upstream unit-test TUs during installation for validation and compdb
+    description: "Compile upstream unit-test TUs during installation for validation and compdb"
   cxx_standard:
-    type: enum
+    type: "enum"
     default: "c++11"
     values: ["c++11", "c++14", "c++17", "c++20", "c++23"]
-    description: C++ standard used when compiling verification TUs
+    description: "C++ standard used when compiling verification TUs"
 
 features:
   no-tests:
     default: false
-    description: Skip compiling verification test TUs
+    description: "Skip compiling verification test TUs"
   static:
     default: true
-    description: Header-only library
+    description: "Header-only library"
     conflicts: ["shared"]
   shared:
     default: false
-    description: Header-only library
+    description: "Header-only library"
     conflicts: ["static"]

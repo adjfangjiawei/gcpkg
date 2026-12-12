@@ -1,9 +1,21 @@
 schema: 1
 port: cuda-text-search--n00rsy
+version: "0.0.2019-8b78db3"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://github.com/n00rsy/CUDA-text-search"
+description: "GPU-accelerated parallel text search experiment in CUDA C++"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 3
+driver_binding: "hard"
+source:
+  strip: 1
+  url: "https://codeload.github.com/n00rsy/CUDA-text-search/tar.gz/8b78db377e38"
+dependencies: ["nvidia"]
 
-options: {}
 features:
   default:
     default: true
-    description: Default build configuration
+    description: "Default build configuration"
     args: []

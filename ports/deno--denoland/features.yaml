@@ -1,15 +1,25 @@
 schema: 1
 port: deno--denoland
-
+version: "2.2.3"
+version_range: "2.0.0..7.99.99"
+license: "MIT"
+homepage: "https://deno.com"
+description: "Secure standalone JavaScript, TypeScript, and WebAssembly runtime"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://github.com/denoland/deno/releases/download/v{version}/deno-x86_64-unknown-linux-gnu.zip"
-options: {}
+source:
+  strip: 0
+  url: "https://github.com/denoland/deno/releases/download/v2.2.3/deno-x86_64-unknown-linux-gnu.zip"
+dependencies: []
+
 features:
   sanity:
     default: true
-    description: Verify deno --version after install
+    description: "Verify deno --version after install"
     args: []
   no-sanity:
     default: false
-    description: Skip smoke check
+    description: "Skip smoke check"
     conflicts: ["sanity"]
     args: []

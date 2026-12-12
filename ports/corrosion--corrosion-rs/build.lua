@@ -252,17 +252,6 @@ int main() {
 end
 
 return recipe.define {
-    name = "corrosion--corrosion-rs",
-    version = "0.4.4",
-    license = "MIT",
-    homepage = "https://github.com/corrosion-rs/corrosion",
-    description = "Corrosion CMake/Rust bridge source port for Ada benchmarks",
-    source = {
-        url = "https://codeload.github.com/corrosion-rs/corrosion/tar.gz/refs/tags/v0.4.4",
-        sha256 = "bf3981d0e066f2c877949ec59d9ed6cb193ae4ff615b73f20c64a5de68fc06ab",
-        strip = 1,
-    },
-    dependencies = {},
     build = build,
     exports = {
         binaries = { "@PREFIX@/libexec" },

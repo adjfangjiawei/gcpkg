@@ -1,30 +1,42 @@
 schema: 1
 port: ripgrep--burntsushi
-
+version: "16.0.0"
+version_range: "16.0.0..21.99.99"
+license: "MIT OR Unlicense"
+homepage: "https://github.com/BurntSushi/ripgrep"
+description: "Line-oriented recursive regex search tool (rg)"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/BurntSushi/ripgrep/tar.gz/refs/tags/{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/BurntSushi/ripgrep/tar.gz/refs/tags/16.0.0"
+dependencies: ["rust--rust-lang[standalone]", "rust--rust-lang/build-rules"]
+
 options:
   locked:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--locked"
     description: "Require Cargo.lock to remain up to date"
   all_features:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "--all-features"
     description: "Activate all available Cargo features"
   no_default_features:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "--no-default-features"
     description: "Do not activate the default Cargo feature"
   pcre2:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "--features=pcre2"
     description: "Enable PCRE2 regex engine support"
+
 features:
   default:
     default: true
-    description: Build ripgrep with gcpkg rust-toolchain
+    description: "Build ripgrep with gcpkg rust-toolchain"
     args: []

@@ -37,17 +37,6 @@ local function copy(ctx, src, dst)
 end
 
 return recipe.define {
-    name = "cgltf--jkuhlmann",
-    version = "v1.15",
-    license = "MIT",
-    homepage = "https://github.com/jkuhlmann/cgltf",
-    description = "Single-file glTF 2.0 loader and writer",
-    source = {
-        url = "https://codeload.github.com/jkuhlmann/cgltf/tar.gz/refs/tags/v1.15",
-        sha256 = "84e352092e5cd6aab7f66de62ddb66beb5e6f18d412ca9d12950d7a55bfef25a",
-        strip = 1,
-    },
-    dependencies = {},
     build = function(ctx)
         local on = ctx.features.enabled
         local incdir = util.join(ctx.prefix, "include")

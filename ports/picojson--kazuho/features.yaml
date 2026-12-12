@@ -1,102 +1,110 @@
 schema: 1
 port: picojson--kazuho
-
+version: "111c9be"
+version_range: "111c9be..9999.99.99"
+license: "BSD-2-Clause"
+homepage: "https://github.com/kazuho/picojson"
+description: "PicoJSON header-only C++ JSON parser/serializer (pinned 111c9be)"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/kazuho/picojson/tar.gz/{version}"
-# picojson 111c9be -- R20 new-standard header-only source port.
-# The upstream tarball has no build system: gcpkg installs the headers and
-# then verifies every default-ON capability for real (Build and RUN the real upstream test.cc suite (picotest) in both the default and PICOJSON_USE_INT64 configurations).
-# No dependency is downloaded and no host header is probed: the port has no
-# gcpkg dependencies and every TU is compiled by gcpkg's compiler wrapper.
+source:
+  strip: 1
+  url: "https://codeload.github.com/kazuho/picojson/tar.gz/111c9be5188f7350c2eac9ddaedd8cca3d7bf394"
+  sha256: "671f89832a17e9e71398f80c0a326afa2ebe81f4c26d5a9992e1fcd0888ae151"
+dependencies: ["curl"]
+
 options:
   tests:
-    type: bool
+    type: "bool"
     default: false
-    description: Run upstream verification/test suite during installation
+    description: "Run upstream verification/test suite during installation"
   sanity:
-    type: bool
+    type: "bool"
     default: true
-    description: Run consumer compile/link sanity probe after installation
+    description: "Run consumer compile/link sanity probe after installation"
 
 features:
   headers:
     default: true
-    description: Install picojson.h (upstream layout include/picojson.h plus the historical include/picojson/picojson.h) into <prefix>/include
+    description: "Install picojson.h (upstream layout include/picojson.h plus the historical include/picojson/picojson.h) into <prefix>/include"
     args: []
   no-headers:
     default: false
-    description: Opt out of the public header install
+    description: "Opt out of the public header install"
     conflicts: ["headers"]
     args: []
   tests:
     default: true
-    description: Build and RUN the real upstream test.cc suite (picotest) in both the default and PICOJSON_USE_INT64 configurations
+    description: "Build and RUN the real upstream test.cc suite (picotest) in both the default and PICOJSON_USE_INT64 configurations"
     args: []
   no-tests:
     default: false
-    description: Opt out of the upstream test run
+    description: "Opt out of the upstream test run"
     conflicts: ["tests"]
     args: []
   examples:
     default: true
-    description: Build AND run the upstream example programs
+    description: "Build AND run the upstream example programs"
     args: []
   no-examples:
     default: false
-    description: Opt out of the example programs
+    description: "Opt out of the example programs"
     conflicts: ["examples"]
     args: []
   example-curl:
     default: true
-    description: Compile the upstream libcurl-based example against the source-built curl port (not executed, it does live HTTP)
-    requires: [curl]
+    description: "Compile the upstream libcurl-based example against the source-built curl port (not executed, it does live HTTP)"
+    requires: ["curl"]
     args: []
   no-example-curl:
     default: false
-    description: Opt out of the libcurl example
-    conflicts: [example-curl]
+    description: "Opt out of the libcurl example"
+    conflicts: ["example-curl"]
     args: []
   pkgconfig:
     default: true
-    description: Install lib/pkgconfig/picojson.pc for pkg-config consumers
+    description: "Install lib/pkgconfig/picojson.pc for pkg-config consumers"
     args: []
   no-pkgconfig:
     default: false
-    description: Opt out of the pkg-config metadata
+    description: "Opt out of the pkg-config metadata"
     conflicts: ["pkgconfig"]
     args: []
   cmake-package:
     default: true
-    description: Install a CONFIG package for find_package(picojson CONFIG)
+    description: "Install a CONFIG package for find_package(picojson CONFIG)"
     args: []
   no-cmake-package:
     default: false
-    description: Opt out of the CMake CONFIG package
+    description: "Opt out of the CMake CONFIG package"
     conflicts: ["cmake-package"]
     args: []
   docs:
     default: true
-    description: Install the upstream documentation into share/doc/picojson
+    description: "Install the upstream documentation into share/doc/picojson"
     args: []
   no-docs:
     default: false
-    description: Opt out of the documentation install
+    description: "Opt out of the documentation install"
     conflicts: ["docs"]
     args: []
   license:
     default: true
-    description: Install the upstream license text into share/doc/picojson
+    description: "Install the upstream license text into share/doc/picojson"
     args: []
   no-license:
     default: false
-    description: Opt out of the license install
+    description: "Opt out of the license install"
     conflicts: ["license"]
     args: []
   sanity:
     default: true
-    description: Compile and RUN a real consumer that exercises the public API
+    description: "Compile and RUN a real consumer that exercises the public API"
     args: []
   no-sanity:
     default: false
-    description: Opt out of the consumer sanity run
+    description: "Opt out of the consumer sanity run"
     conflicts: ["sanity"]
     args: []

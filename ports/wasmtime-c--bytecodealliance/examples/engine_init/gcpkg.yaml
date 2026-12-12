@@ -1,5 +1,5 @@
-schema: 1
 name: wasmtime-c-engine_init
 version: 0.1.0
 dependencies:
-  wasmtime-c--bytecodealliance: {}
+  - wasmtime-c--bytecodealliance
+schema: 1

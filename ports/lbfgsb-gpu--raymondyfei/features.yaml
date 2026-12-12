@@ -1,9 +1,21 @@
 schema: 1
 port: lbfgsb-gpu--raymondyfei
+version: "0.0.2019-a677708"
+version_range: "0.0.0..5.99.99"
+license: "BSD-3-Clause"
+homepage: "https://github.com/raymondyfei/lbfgsb-gpu"
+description: "GPU-accelerated L-BFGS-B bound-constrained numerical optimization library in CUDA"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 3
+driver_binding: "hard"
+source:
+  strip: 1
+  url: "https://codeload.github.com/raymondyfei/lbfgsb-gpu/tar.gz/a6777081c545"
+dependencies: ["nvidia"]
 
-options: {}
 features:
   default:
     default: true
-    description: Default build configuration
+    description: "Default build configuration"
     args: []

@@ -1,33 +1,44 @@
 schema: 1
 port: ryu--dtolnay
-
+version: "1.0.23"
+version_range: "1.0.0..6.99.99"
+license: "Apache-2.0 OR BSL-1.0"
+homepage: "https://github.com/dtolnay/ryu"
+description: "Fast floating-point to string conversion crate (Rust)"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/dtolnay/ryu/tar.gz/refs/tags/{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/dtolnay/ryu/tar.gz/refs/tags/1.0.23"
+dependencies: ["rust--rust-lang", "rust--rust-lang/build-rules"]
+
 options:
   features:
-    type: string
+    type: "string"
     default: ""
     flag: "--features={value}"
-    description: Comma-separated Cargo crate features (e.g. 'small,no-panic')
+    description: "Comma-separated Cargo crate features (e.g. 'small,no-panic')"
   no_default_features:
-    type: bool
+    type: "bool"
     default: false
     on_args: ["--no-default-features"]
-    description: Disable default Cargo crate features
+    description: "Disable default Cargo crate features"
   all_features:
-    type: bool
+    type: "bool"
     default: false
     on_args: ["--all-features"]
-    description: Enable all Cargo crate features
+    description: "Enable all Cargo crate features"
 
 features:
   no-tests:
     default: false
-    description: Skip the upstream test suite
+    description: "Skip the upstream test suite"
   static:
     default: true
-    description: Build static libraries
+    description: "Build static libraries"
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
+    description: "Build shared libraries"
     conflicts: ["static"]

@@ -4,17 +4,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return recipe.define {
-    name = "trafficmonitor--zhongyang219",
-    version = "1.86",
-    license = "MIT",
-    homepage = "https://github.com/zhongyang219/TrafficMonitor",
-    description = "TrafficMonitor Windows taskbar network speed, CPU, and RAM monitor",
-    abi_surface = "tool",
-    source = {
-        url = "https://codeload.github.com/zhongyang219/TrafficMonitor/tar.gz/refs/tags/V1.86",
-        strip = 1,
-    },
-    dependencies = {},
     build = function(ctx)
         local osName = (ctx.os or "linux"):lower()
         local bindir = util.join(ctx.prefix, "bin")

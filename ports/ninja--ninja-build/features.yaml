@@ -1,10 +1,12 @@
 schema: 1
 port: ninja--ninja-build
 version: "1.12.1"
-license: Apache-2.0
+version_range: "1.0.0..6.99.99"
+license: "Apache-2.0"
 homepage: "https://ninja-build.org"
 description: "Ninja parallel build executor built from source as a tool port"
 abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/ninja-build/ninja/tar.gz/refs/tags/v{version}"
 source:
   url: "https://codeload.github.com/ninja-build/ninja/tar.gz/refs/tags/v1.12.1"
@@ -14,19 +16,19 @@ dependencies: []
 
 options:
   ninja_build_binary:
-    type: bool
+    type: "bool"
     default: true
-    define: NINJA_BUILD_BINARY
+    define: "NINJA_BUILD_BINARY"
     description: "Build the ninja executable binary"
   build_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: BUILD_TESTING
+    define: "BUILD_TESTING"
     description: "CMake define -DBUILD_TESTING"
   ninja_force_pselect:
-    type: bool
+    type: "bool"
     default: false
-    define: NINJA_FORCE_PSELECT
+    define: "NINJA_FORCE_PSELECT"
     description: "Use pselect() even on platforms that provide ppoll()"
 
 features:

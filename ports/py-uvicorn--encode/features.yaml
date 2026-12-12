@@ -1,16 +1,28 @@
 schema: 1
 port: py-uvicorn--encode
-
+version: "0.56.0"
+version_range: "0.0.0..5.99.99"
+license: "BSD-3-Clause"
+homepage: "https://www.uvicorn.org"
+description: "Lightning-fast ASGI server implementation for Python"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/encode/uvicorn/tar.gz/refs/tags/{version}"
+source:
+  url: "https://codeload.github.com/encode/uvicorn/tar.gz/refs/tags/0.56.0"
+  strip: 1
+dependencies: ["py-click--pallets", "py-h11--python-hyper", "python", "python/build-rules"]
+
 options:
   compile_bytecode:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--compile"
     flag_off: "--no-compile"
     description: "Compile Python source files to bytecode"
+
 features:
   default:
     default: true
-    description: Install py-uvicorn into store site-packages
+    description: "Install py-uvicorn into store site-packages"
     args: []

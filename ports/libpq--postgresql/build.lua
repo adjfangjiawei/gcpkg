@@ -3,16 +3,6 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return {
-    name = "libpq--postgresql",
-    version = "17.2",
-    license = "PostgreSQL",
-    homepage = "https://www.postgresql.org/",
-    description = "PostgreSQL atomic client C library (libpq)",
-    source = {
-        url = "https://ftp.postgresql.org/pub/source/v17.2/postgresql-17.2.tar.bz2",
-        strip = 1,
-    },
-    dependencies = {},
     build = function(ctx)
         local triplet = require("gcpkg.triplet")
         local link = ctx.linkage and ctx.linkage() or "static"

@@ -1,9 +1,19 @@
 schema: 1
 port: iguana--qicosmos
+version: "1.2.0"
+version_range: "1.0.0..6.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/qicosmos/iguana"
+description: "Universal header-only C++17 reflection and JSON/XML/YAML/PB serialization engine"
+abi_surface: header-only
+compat_ring: 0
+source:
+  strip: 1
+  url: "https://codeload.github.com/qicosmos/iguana/tar.gz/refs/tags/1.2.0"
+dependencies: []
 
-options: {}
 features:
   header-only:
     default: true
-    description: Header-only C/C++ library
+    description: "Header-only C/C++ library"
     args: []

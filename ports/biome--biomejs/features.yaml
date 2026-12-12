@@ -1,15 +1,25 @@
 schema: 1
 port: biome--biomejs
-
+version: "1.9.4"
+version_range: "1.0.0..6.99.99"
+license: "MIT OR Apache-2.0"
+homepage: "https://biomejs.dev"
+description: "Fast standalone formatter and linter for JavaScript, TypeScript, JSON, and CSS"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://github.com/biomejs/biome/releases/download/cli%2Fv{version}/biome-linux-x64"
-options: {}
+source:
+  strip: 0
+  url: "https://github.com/biomejs/biome/releases/download/cli%2Fv1.9.4/biome-linux-x64"
+dependencies: []
+
 features:
   sanity:
     default: true
-    description: Verify biome --version after install
+    description: "Verify biome --version after install"
     args: []
   no-sanity:
     default: false
-    description: Skip smoke check
+    description: "Skip smoke check"
     conflicts: ["sanity"]
     args: []

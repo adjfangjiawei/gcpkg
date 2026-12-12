@@ -1,15 +1,27 @@
 schema: 1
 port: gh--cli
-
+version: "2.107.0"
+version_range: "2.0.0..7.99.99"
+license: "MIT"
+homepage: "https://cli.github.com"
+description: "Official GitHub command-line tool"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/cli/cli/tar.gz/refs/tags/v{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/cli/cli/tar.gz/refs/tags/v2.107.0"
+dependencies: ["golang"]
+
 options:
   strip_symbols:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "-ldflags=-s -w"
     description: "Strip DWARF and symbol table"
+
 features:
   default:
     default: true
-    description: Build gh with gcpkg golang toolchain
+    description: "Build gh with gcpkg golang toolchain"
     args: []

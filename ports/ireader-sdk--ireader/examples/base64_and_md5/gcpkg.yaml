@@ -1,1 +1,5 @@
-project: ireader-sdk-util
+name: ireader-sdk-base64_and_md5
+version: 0.1.0
+dependencies:
+  - ireader-sdk--ireader
+project: "ireader-sdk-util"

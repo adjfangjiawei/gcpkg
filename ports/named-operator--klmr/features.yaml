@@ -1,9 +1,19 @@
 schema: 1
 port: named-operator--klmr
+version: "0.0.2020-1966eb7"
+version_range: "0.0.0..5.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/klmr/named-operator"
+description: "Header-only C++ named infix operators library"
+abi_surface: header-only
+compat_ring: 0
+source:
+  url: "https://codeload.github.com/klmr/named-operator/tar.gz/1966eb783d37"
+  strip: 1
+dependencies: []
 
-options: {}
 features:
   header-only:
     default: true
-    description: Header-only C/C++ library
+    description: "Header-only C/C++ library"
     args: []

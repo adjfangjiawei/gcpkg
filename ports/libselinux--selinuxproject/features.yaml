@@ -1,50 +1,63 @@
 schema: 1
 port: libselinux--selinuxproject
+version: "3.8"
+version_range: "3.0.0..8.99.99"
+license: "LGPL-2.1"
+homepage: "https://github.com/SELinuxProject/selinux"
+description: "SELinux userspace library"
+abi_surface: cxx
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://github.com/SELinuxProject/selinux/releases/download/{version}/libselinux-{version}.tar.gz"
+source:
+  url: "https://github.com/SELinuxProject/selinux/releases/download/3.8/libselinux-3.8.tar.gz"
+  sha256: "0c3756bca047c9270281d7c4dcdecd000b72e38a183c930661eba9690839b541"
+  strip: 1
+dependencies: ["pcre2--pcre2project", "libseccomp--seccomp"]
 
 options:
   use_pcre2:
-    type: bool
+    type: "bool"
     default: true
-    var: USE_PCRE2
+    var: "USE_PCRE2"
     on_value: "y"
     off_value: "n"
-    description: Use PCRE2 regular expression engine
+    description: "Use PCRE2 regular expression engine"
   disable_avc:
-    type: bool
+    type: "bool"
     default: false
-    var: DISABLE_AVC
+    var: "DISABLE_AVC"
     on_value: "y"
     off_value: "n"
-    description: Disable userspace Access Vector Cache (AVC)
+    description: "Disable userspace Access Vector Cache (AVC)"
   disable_bool:
-    type: bool
+    type: "bool"
     default: false
-    var: DISABLE_BOOL
+    var: "DISABLE_BOOL"
     on_value: "y"
     off_value: "n"
-    description: Disable SELinux boolean support
+    description: "Disable SELinux boolean support"
   disable_rpm:
-    type: bool
+    type: "bool"
     default: false
-    var: DISABLE_RPM
+    var: "DISABLE_RPM"
     on_value: "y"
     off_value: "n"
-    description: Disable RPM compatibility functions
+    description: "Disable RPM compatibility functions"
   disable_setrans:
-    type: bool
+    type: "bool"
     default: false
-    var: DISABLE_SETRANS
+    var: "DISABLE_SETRANS"
     on_value: "y"
     off_value: "n"
-    description: Disable setrans label translation
+    description: "Disable setrans label translation"
 
 features:
   static:
     default: true
-    description: Build static libselinux.a
+    description: "Build static libselinux.a"
     conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libselinux.so
+    description: "Build shared libselinux.so"
     conflicts: ["static"]

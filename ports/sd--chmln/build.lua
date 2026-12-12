@@ -2,16 +2,6 @@
 local recipe = require("gcpkg.recipe")
 
 return recipe.cargo {
-    name = "sd--chmln",
-    version = "1.0.0",
-    license = "MIT",
-    homepage = "https://github.com/chmln/sd",
-    description = "Intuitive find and replace CLI (modern sed alternative)",
-    source = {
-        url = "https://codeload.github.com/chmln/sd/tar.gz/refs/tags/v1.0.0",
-        strip = 1,
-    },
-    dependencies = { "rust--rust-lang[standalone]" },
     cargo = { args = {} },
     exports = {
         libdirs = { "@LIBDIR@" },

@@ -1,21 +1,33 @@
 schema: 1
 port: py-wheel--pypa
-
+version: "0.48.0"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://wheel.readthedocs.io"
+description: "Built-package format for Python"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/pypa/wheel/tar.gz/refs/tags/{version}"
+source:
+  url: "https://codeload.github.com/pypa/wheel/tar.gz/refs/tags/0.48.0"
+  strip: 1
+dependencies: ["python", "python/build-rules"]
+
 options:
   verbose:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "-v"
     description: "Enable verbose pip installation logs"
   compile_bytecode:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--compile"
     flag_off: "--no-compile"
     description: "Compile Python source files to bytecode"
+
 features:
   default:
     default: true
-    description: Install py-wheel into store site-packages
+    description: "Install py-wheel into store site-packages"
     args: []

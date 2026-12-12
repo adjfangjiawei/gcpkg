@@ -1,25 +1,37 @@
 schema: 1
 port: delta--dandavison
-
+version: "0.23.0"
+version_range: "0.0.0..5.99.99"
+license: "MIT"
+homepage: "https://dandavison.github.io/delta/"
+description: "Syntax-highlighting pager for git, diff, and grep output"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/dandavison/delta/tar.gz/refs/tags/{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/dandavison/delta/tar.gz/refs/tags/0.23.0"
+dependencies: ["rust--rust-lang[standalone]", "rust--rust-lang/build-rules"]
+
 options:
   locked:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--locked"
     description: "Require Cargo.lock to remain up to date"
   all_features:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "--all-features"
     description: "Activate all available Cargo features"
   no_default_features:
-    type: bool
+    type: "bool"
     default: false
     flag_on: "--no-default-features"
     description: "Do not activate the default Cargo feature"
+
 features:
   default:
     default: true
-    description: Build delta with gcpkg rust-toolchain
+    description: "Build delta with gcpkg rust-toolchain"
     args: []

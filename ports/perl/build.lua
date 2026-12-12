@@ -21,16 +21,6 @@ local function build(ctx)
 end
 
 return recipe.define {
-    name = "perl",
-    version = "5.40.1",
-    license = "Artistic-1.0-Perl OR GPL-1.0-or-later",
-    homepage = "https://www.perl.org",
-    description = "Self-contained Perl 5 interpreter tool port built from source",
-    source = {
-        url = "https://www.cpan.org/src/5.0/perl-5.40.1.tar.gz",
-        strip = 1,
-    },
-    dependencies = {},
     build = build,
     exports = { libdirs = { "@LIBDIR@" }, binaries = { "@PREFIX@/bin" } },
 }

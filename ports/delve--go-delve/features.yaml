@@ -1,15 +1,27 @@
 schema: 1
 port: delve--go-delve
-
+version: "1.27.2"
+version_range: "1.0.0..6.99.99"
+license: "MIT"
+homepage: "https://github.com/go-delve/delve"
+description: "Debugger for the Go programming language (dlv)"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/go-delve/delve/tar.gz/refs/tags/v{version}"
+source:
+  strip: 1
+  url: "https://codeload.github.com/go-delve/delve/tar.gz/refs/tags/v1.27.2"
+dependencies: ["golang"]
+
 options:
   strip_symbols:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "-ldflags=-s -w"
     description: "Strip DWARF and symbol table"
+
 features:
   default:
     default: true
-    description: Build delve with gcpkg golang toolchain
+    description: "Build delve with gcpkg golang toolchain"
     args: []

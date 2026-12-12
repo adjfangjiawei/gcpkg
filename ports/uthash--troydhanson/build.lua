@@ -4,17 +4,6 @@ local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 
 return {
-    name = "uthash--troydhanson",
-    version = "2.3.0",
-    license = "BSD-1-Clause",
-    homepage = "https://github.com/troydhanson/uthash",
-    description = "Header-only hash table and intrusive containers for C",
-    source = {
-        url = "https://codeload.github.com/troydhanson/uthash/tar.gz/refs/tags/v2.3.0",
-        sha256 = "e10382ab75518bad8319eb922ad04f907cb20cccb451a3aa980c9d005e661acc",
-        strip = 1,
-    },
-    dependencies = {},
     build = function(ctx)
         local incdir = util.join(ctx.prefix, "include")
         local libdir = util.join(ctx.prefix, "lib")

@@ -18,17 +18,6 @@ local function copy(ctx, src, dst)
 end
 
 return recipe.define {
-    name = "ftest--nemtrif",
-    version = "ae47011",
-    license = "BSL-1.0",
-    homepage = "https://github.com/nemtrif/ftest",
-    description = "FTest, a portable single-header C++98 testing framework",
-    source = {
-        url = "https://codeload.github.com/nemtrif/ftest/tar.gz/ae470119f0842b9d65b8bd2e5f0b6115259ffac0",
-        sha256 = "c2dcc85b5f3ff151a12093ed20519e12cd748bf974d20e4c4cd2778de69219f3",
-        strip = 1,
-    },
-    dependencies = {},
     build = function(ctx)
         local on = ctx.features.enabled
         local incdir = util.join(ctx.prefix, "include")

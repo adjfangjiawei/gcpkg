@@ -3,20 +3,6 @@
 
 
 return {
-    name = "libbpf",
-    version = "1.8.0",
-    license = "LGPL-2.1/BSD-2-Clause",
-    homepage = "https://libbpf.readthedocs.io",
-    description = "eBPF CO-RE loader library from the kernel tree",
-    source = {
-        url = "https://codeload.github.com/libbpf/libbpf/tar.gz/refs/tags/v1.8.0",
-        sha256 = "b7a1e685f90f6a63ead0dd85d053694b222975da8d09c1a966041cff6f0055ff",
-        strip = 1,
-    },
-    dependencies = {
-        "elfutils--sourceware",
-        "zlib--madler",
-      },
     build = function(ctx)
         local util = require("gcpkg.util")
         local d = util.join(ctx.src, "src")

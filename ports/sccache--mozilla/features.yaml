@@ -1,15 +1,27 @@
 schema: 1
 port: sccache--mozilla
-
+version: "0.21.0"
+version_range: "0.0.0..5.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/mozilla/sccache"
+description: "Ccache-like compiler caching tool supporting C, C++, Rust, and cloud backends"
+abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/mozilla/sccache/tar.gz/refs/tags/v{version}"
+source:
+  url: "https://codeload.github.com/mozilla/sccache/tar.gz/refs/tags/v0.21.0"
+  strip: 1
+dependencies: ["rust--rust-lang[standalone]", "rust--rust-lang/build-rules"]
+
 options:
   locked:
-    type: bool
+    type: "bool"
     default: true
     flag_on: "--locked"
     description: "Require Cargo.lock to remain up to date"
+
 features:
   default:
     default: true
-    description: Build sccache with gcpkg rust-toolchain
+    description: "Build sccache with gcpkg rust-toolchain"
     args: []

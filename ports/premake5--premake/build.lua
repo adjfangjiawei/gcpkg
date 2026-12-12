@@ -11,16 +11,6 @@ local function build(ctx)
 end
 
 return recipe.define {
-    name = "premake5--premake",
-    version = "5.0.0-beta4",
-    license = "BSD-3-Clause",
-    homepage = "https://premake.github.io",
-    description = "Powerfully simple build configuration generator powered by Lua",
-    source = {
-        url = "https://github.com/premake/premake-core/releases/download/v5.0.0-beta4/premake-5.0.0-beta4-linux.tar.gz",
-        strip = 0,
-    },
-    dependencies = {},
     build = build,
     exports = { binaries = { "@PREFIX@/bin" } },
 }
