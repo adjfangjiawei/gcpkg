@@ -868,9 +868,18 @@ function M.install(spec_name, cfg)
     if dir and fs.isfile(util.join(dir, "rules.lua")) then
         buildHash = buildHash .. ":" .. (net.sha256_cached(util.join(dir, "rules.lua")) or "")
     end
-    local siblingCommon = dir and util.join(util.dirname(dir), "_common.lua") or nil
-    if siblingCommon and fs.isfile(siblingCommon) then
-        buildHash = buildHash .. ":" .. (net.sha256_cached(siblingCommon) or "")
+    -- A nested port can load _common.lua from any enclosing family, and an
+    -- umbrella can load its own. Include those helpers in its cache identity.
+    if dir then
+        local _, depth = portName:gsub("/", "")
+        local current = dir
+        for _ = 0, depth do
+            local helper = util.join(current, "_common.lua")
+            if fs.isfile(helper) then
+                buildHash = buildHash .. ":" .. (net.sha256_cached(helper) or "")
+            end
+            current = util.dirname(current)
+        end
     end
     local featureHash = dir and (net.sha256_cached(util.join(dir, "features.yaml")) or "") or ""
     local srcId = "custom"

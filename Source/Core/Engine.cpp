@@ -231,17 +231,20 @@ int l_mkdir(lua_State* L) {
 }
 
 int l_isdir(lua_State* L) {
-    lua_pushboolean(L, fs::is_directory(luaL_checkstring(L, 1)) ? 1 : 0);
+    std::error_code ec;
+    lua_pushboolean(L, (!ec && fs::is_directory(luaL_checkstring(L, 1), ec) && !ec) ? 1 : 0);
     return 1;
 }
 
 int l_isfile(lua_State* L) {
-    lua_pushboolean(L, fs::is_regular_file(luaL_checkstring(L, 1)) ? 1 : 0);
+    std::error_code ec;
+    lua_pushboolean(L, (!ec && fs::is_regular_file(luaL_checkstring(L, 1), ec) && !ec) ? 1 : 0);
     return 1;
 }
 
 int l_exists(lua_State* L) {
-    lua_pushboolean(L, fs::exists(luaL_checkstring(L, 1)) ? 1 : 0);
+    std::error_code ec;
+    lua_pushboolean(L, (!ec && fs::exists(luaL_checkstring(L, 1), ec) && !ec) ? 1 : 0);
     return 1;
 }
 

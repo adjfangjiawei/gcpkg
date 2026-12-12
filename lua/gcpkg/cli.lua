@@ -367,12 +367,12 @@ local function parse(args)
             o.sha = a:match("^--sha=(.*)$")
         elseif a == "--sha" then
             o.sha = nextval()
-        elseif a:match("^%-%-pkg=") then
+        elseif a:match("^%-%-pkgs?=") then
             o.pkgs = o.pkgs or {}
-            for _, tok in ipairs(util.split(a:match("^%-%-pkg=(.*)$"), ",")) do
+            for _, tok in ipairs(util.split(a:match("^%-%-pkgs?=(.*)$"), ",")) do
                 if tok ~= "" then o.pkgs[#o.pkgs + 1] = tok end
             end
-        elseif a == "--pkg" then
+        elseif a == "--pkg" or a == "--pkgs" then
             o.pkgs = o.pkgs or {}
             for _, tok in ipairs(util.split(nextval(), ",")) do
                 if tok ~= "" then o.pkgs[#o.pkgs + 1] = tok end

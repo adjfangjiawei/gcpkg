@@ -35,7 +35,10 @@ local function cmakeQuote(s)
     return tostring(s):gsub("\\", "\\\\"):gsub('"', '\\"')
 end
 local function jsonList(list)
-    return json.encode(list or {})
+    if type(list) ~= "table" or #list == 0 then
+        return "[]"
+    end
+    return json.encode(list)
 end
 -- Meson machine files use Python-style single quoted strings; JSON-style
 -- double quotes are rejected by meson's machine-file parser.
@@ -146,13 +149,21 @@ local function collect(ordered, opts)
     add(f.prefixes, opts.extra_prefixes)
     add(f.pkgconfig_dirs, opts.extra_pkgconfig_dirs)
     for _, p in ipairs(util.uniq(f.prefixes)) do
-        add(f.pkgconfig_dirs, {
-            util.join(p, "lib", "pkgconfig"), util.join(p, "lib64", "pkgconfig"),
+        for _, cand in ipairs({
+            util.join(p, "lib", "pkgconfig"),
+            util.join(p, "lib64", "pkgconfig"),
             util.join(p, "share", "pkgconfig"),
-        })
+        }) do
+            if fs.isdir(cand) then
+                f.pkgconfig_dirs[#f.pkgconfig_dirs + 1] = cand
+            end
+        end
     end
     for _, d in ipairs(util.uniq(f.libdirs)) do
-        add(f.pkgconfig_dirs, { util.join(d, "pkgconfig") })
+        local cand = util.join(d, "pkgconfig")
+        if fs.isdir(cand) then
+            f.pkgconfig_dirs[#f.pkgconfig_dirs + 1] = cand
+        end
     end
     for k, v in pairs(f) do
         if k ~= "dependencies" and k ~= "projects" then f[k] = util.uniq(v) end
@@ -610,7 +621,9 @@ local function environment(f, files, ordered)
     set("PKG_CONFIG_PATH", appendVar("PKG_CONFIG_PATH", colon(f.pkgconfig_dirs), ":"))
     set("ACLOCAL_PATH", appendVar("ACLOCAL_PATH", colon(util.map(f.prefixes, function(p) return util.join(p, "share", "aclocal") end)), ":"))
     set("CMAKE_PREFIX_PATH", appendVar("CMAKE_PREFIX_PATH", semicolon(f.prefixes), ";"))
-    set("CMAKE_FIND_ROOT_PATH", appendVar("CMAKE_FIND_ROOT_PATH", semicolon(f.prefixes), ";"))
+    if toolchain.is_cross() then
+        set("CMAKE_FIND_ROOT_PATH", appendVar("CMAKE_FIND_ROOT_PATH", semicolon(f.prefixes), ";"))
+    end
     set("CMAKE_INSTALL_PREFIX", files.install_prefix)
     set("CMAKE_EXPORT_COMPILE_COMMANDS", "ON")
     local policyBase = {

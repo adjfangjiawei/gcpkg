@@ -562,13 +562,14 @@ if(NOT TARGET %s)
   )
 endif()]], tgt, tgt, tgt, libBase, table.concat(util.uniq(ifaceDeps), ";"))
             end
-            atomic.write_pkgconfig(ctx.prefix, {
+            atomic.write_pkgconfig({
+                prefix = ctx.prefix,
                 name = libBase,
                 description = "Abseil " .. item.name .. " library (gcpkg cc build)",
                 version = projVer,
                 requires = util.uniq(pcRequires),
-                libs = "-L${libdir} -l" .. libBase,
-                libs_private = "-lpthread",
+                libs = { libBase },
+                libs_private = { "-lpthread" },
                 cflags = "-I${includedir}",
             })
         else
@@ -580,7 +581,8 @@ if(NOT TARGET %s)
     INTERFACE_LINK_LIBRARIES "%s"
   )
 endif()]], tgt, tgt, tgt, table.concat(util.uniq(ifaceDeps), ";"))
-            atomic.write_pkgconfig(ctx.prefix, {
+            atomic.write_pkgconfig({
+                prefix = ctx.prefix,
                 name = libBase,
                 description = "Abseil " .. item.name .. " header-only target (gcpkg cc build)",
                 version = projVer,
