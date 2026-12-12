@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for protobuf-lite-demo
+-- Direct gcpkg build (cc.executable) for protobuf-lite-01-arena-coded-stream
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,13 +8,13 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "protobuf-lite-demo",
+    name = "protobuf-lite-01-arena-coded-stream",
     dependencies = { "protobuf--protocolbuffers/lite" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = true,
             sources = { "src/main.cpp" },
-            output = ctx.build_dir .. "/protobuf_lite_demo",
+            output = ctx.build_dir .. "/protobuf_lite_01_arena_coded_stream",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
@@ -27,7 +27,7 @@ return {
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "protobuf-lite-demo",
+            tag = "protobuf-lite-01-arena-coded-stream",
         }
         gcpkg.log.step("built " .. bin)
         return {}

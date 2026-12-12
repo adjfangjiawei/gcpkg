@@ -1,3 +1,5 @@
-project: libevent-extra-demo
+name: libevent-extra-01-http-uri-parse
+version: 0.1.0
 dependencies:
   - libevent/extra
+project: "libevent-extra-demo"

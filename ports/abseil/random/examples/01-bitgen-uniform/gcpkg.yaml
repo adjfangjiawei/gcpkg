@@ -1,3 +1,5 @@
-project: abseil-random-demo
+name: abseil-random-01-bitgen-uniform
+version: 0.1.0
 dependencies:
   - abseil/random
+project: "abseil-random-demo"

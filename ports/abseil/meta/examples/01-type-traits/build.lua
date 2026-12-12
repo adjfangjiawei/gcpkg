@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for abseil-meta-demo
+-- Direct gcpkg build (cc.executable) for abseil-meta-01-type-traits
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,13 +8,13 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "abseil-meta-demo",
+    name = "abseil-meta-01-type-traits",
     dependencies = { "abseil/meta" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = true,
             sources = { "src/main.cpp" },
-            output = ctx.build_dir .. "/abseil_meta_demo",
+            output = ctx.build_dir .. "/abseil_meta_01_type_traits",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
@@ -27,7 +27,7 @@ return {
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "abseil-meta-demo",
+            tag = "abseil-meta-01-type-traits",
         }
         gcpkg.log.step("built " .. bin)
         return {}

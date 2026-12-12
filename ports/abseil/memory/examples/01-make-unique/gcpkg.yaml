@@ -1,3 +1,5 @@
-project: abseil-memory-demo
+name: abseil-memory-01-make-unique
+version: 0.1.0
 dependencies:
   - abseil/memory
+project: "abseil-memory-demo"

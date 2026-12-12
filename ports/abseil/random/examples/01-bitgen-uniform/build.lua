@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for abseil-random-demo
+-- Direct gcpkg build (cc.executable) for abseil-random-01-bitgen-uniform
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,13 +8,13 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "abseil-random-demo",
+    name = "abseil-random-01-bitgen-uniform",
     dependencies = { "abseil/random" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = true,
             sources = { "src/main.cpp" },
-            output = ctx.build_dir .. "/abseil_random_demo",
+            output = ctx.build_dir .. "/abseil_random_01_bitgen_uniform",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
@@ -27,7 +27,7 @@ return {
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "abseil-random-demo",
+            tag = "abseil-random-01-bitgen-uniform",
         }
         gcpkg.log.step("built " .. bin)
         return {}

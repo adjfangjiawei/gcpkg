@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for libyuv-demo
+-- Direct gcpkg build (cc.executable) for chromium-libyuv-01-i420-to-argb
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,13 +8,13 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "libyuv-demo",
+    name = "chromium-libyuv-01-i420-to-argb",
     dependencies = { "chromium/libyuv" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = true,
             sources = { "src/main.cpp" },
-            output = ctx.build_dir .. "/libyuv_demo",
+            output = ctx.build_dir .. "/chromium_libyuv_01_i420_to_argb",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
@@ -27,7 +27,7 @@ return {
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "libyuv-demo",
+            tag = "chromium-libyuv-01-i420-to-argb",
         }
         gcpkg.log.step("built " .. bin)
         return {}

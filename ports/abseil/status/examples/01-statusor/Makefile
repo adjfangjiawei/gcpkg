@@ -3,7 +3,7 @@ CPPFLAGS ?=
 CXXFLAGS ?=
 LDFLAGS ?=
 LDLIBS ?=
-OUT := .gcpkg/build/abseil_status_demo
+OUT := .gcpkg/build/abseil_status_01_statusor
 
 all: $(OUT)
 

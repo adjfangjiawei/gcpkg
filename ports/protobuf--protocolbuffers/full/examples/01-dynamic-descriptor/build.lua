@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for protobuf-full-demo
+-- Direct gcpkg build (cc.executable) for protobuf-full-01-dynamic-descriptor
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,13 +8,13 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "protobuf-full-demo",
+    name = "protobuf-full-01-dynamic-descriptor",
     dependencies = { "protobuf--protocolbuffers/full" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = true,
             sources = { "src/main.cpp" },
-            output = ctx.build_dir .. "/protobuf_full_demo",
+            output = ctx.build_dir .. "/protobuf_full_01_dynamic_descriptor",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
@@ -27,7 +27,7 @@ return {
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "protobuf-full-demo",
+            tag = "protobuf-full-01-dynamic-descriptor",
         }
         gcpkg.log.step("built " .. bin)
         return {}

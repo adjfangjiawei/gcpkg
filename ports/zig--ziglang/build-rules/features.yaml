@@ -1,6 +1,8 @@
 schema: 1
 port: zig--ziglang/build-rules
 version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+compat_ring: 0
 license: "MIT"
 homepage: "https://ziglang.org"
 description: "Zig build-system adapter rules (isolated ZIG_GLOBAL_CACHE_DIR, optimize modes)"

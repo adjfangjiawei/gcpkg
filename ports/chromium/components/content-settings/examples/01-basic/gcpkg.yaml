@@ -1,0 +1,4 @@
+name: chromium-components-content-settings-01-basic
+version: 0.1.0
+dependencies:
+  - chromium/components/content-settings

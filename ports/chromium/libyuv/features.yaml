@@ -2,11 +2,12 @@ schema: 1
 port: chromium/libyuv
 version: "1899"
 version_range: "1800..9999"
-license: BSD-3-Clause
+license: "BSD-3-Clause"
 homepage: "https://chromium.googlesource.com/libyuv/libyuv/"
 description: "YUV color-space conversion, scaling, and rotation SIMD library (CLI in chromium/libyuv/cli)"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://chromium.googlesource.com/libyuv/libyuv"
 source:
   git: "https://chromium.googlesource.com/libyuv/libyuv"
@@ -15,9 +16,9 @@ dependencies: []
 
 options:
   with_jpeg:
-    type: bool
+    type: "bool"
     default: false
-    define: LIBYUV_WITH_JPEG
+    define: "LIBYUV_WITH_JPEG"
     requires: ["libjpeg-turbo"]
     description: "Enable MJPEG decoding via libjpeg-turbo"
 

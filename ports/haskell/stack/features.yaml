@@ -1,15 +1,18 @@
 schema: 1
 port: haskell/stack
 version: "3.11.1"
+version_range: "3.0.0..8.99.99"
 license: "BSD-3-Clause"
 homepage: "https://docs.haskellstack.org"
 description: "Haskell Tool Stack cross-platform build and dependency tool"
 abi_surface: tool
+compat_ring: 0
 dependencies: []
 
 options: {}
+
 features:
   default:
     default: true
-    description: Official Haskell Stack prebuilt CLI
+    description: "Official Haskell Stack prebuilt CLI"
     args: []

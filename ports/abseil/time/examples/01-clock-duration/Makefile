@@ -3,7 +3,7 @@ CPPFLAGS ?=
 CXXFLAGS ?=
 LDFLAGS ?=
 LDLIBS ?=
-OUT := .gcpkg/build/abseil_time_demo
+OUT := .gcpkg/build/abseil_time_01_clock_duration
 
 all: $(OUT)
 

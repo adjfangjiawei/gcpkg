@@ -1,10 +1,12 @@
 schema: 1
 port: chromium/net
 version: "main"
+version_range: "main"
 license: "BSD-3-Clause"
 homepage: "https://www.chromium.org"
 description: "Chromium net networking stack umbrella (15 atomic components)"
 abi_surface: cxx
+compat_ring: 0
 dependencies: []
 
 features:

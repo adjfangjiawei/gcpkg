@@ -1,6 +1,8 @@
 schema: 1
 port: suites/crypto
 version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+compat_ring: 0
 license: "Apache-2.0"
 homepage: "https://www.openssl.org"
 description: "Modular umbrella bundle for C/C++ cryptography libraries (openssl, mbedtls, libsodium, blake3, monocypher, argon2, liboqs)"

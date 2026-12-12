@@ -3,7 +3,7 @@ CPPFLAGS ?=
 CXXFLAGS ?=
 LDFLAGS ?=
 LDLIBS ?=
-OUT := .gcpkg/build/crashpad_demo
+OUT := .gcpkg/build/chromium_crashpad_01_crash_db
 
 all: $(OUT)
 

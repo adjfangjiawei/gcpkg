@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for mbedtls-all-modules-demo
+-- Direct gcpkg build (cc.executable) for mbedtls-01-all-modules
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,26 +8,26 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "mbedtls-all-modules-demo",
+    name = "mbedtls-01-all-modules",
     dependencies = { "mbedtls--mbed-tls" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = false,
             sources = { "src/main.c" },
-            output = ctx.build_dir .. "/mbedtls_all_modules_demo",
+            output = ctx.build_dir .. "/mbedtls_01_all_modules",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
             libs = ctx.libs,
             link_flags = ctx.link_flags,
             defines = ctx.defines,
-            flags = { "-std=c99", "-O2" },
+            flags = { "-std=c11", "-O2" },
             cwd = ctx.project_dir,
             compiler = ctx.compiler and ctx.compiler.cc or nil,
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "mbedtls-all-modules-demo",
+            tag = "mbedtls-01-all-modules",
         }
         gcpkg.log.step("built " .. bin)
         return {}

@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for abseil-strings-demo
+-- Direct gcpkg build (cc.executable) for abseil-strings-01-strings-format
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,13 +8,13 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "abseil-strings-demo",
+    name = "abseil-strings-01-strings-format",
     dependencies = { "abseil/strings" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = true,
             sources = { "src/main.cpp" },
-            output = ctx.build_dir .. "/abseil_strings_demo",
+            output = ctx.build_dir .. "/abseil_strings_01_strings_format",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
@@ -27,7 +27,7 @@ return {
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "abseil-strings-demo",
+            tag = "abseil-strings-01-strings-format",
         }
         gcpkg.log.step("built " .. bin)
         return {}

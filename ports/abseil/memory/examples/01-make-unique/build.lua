@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for abseil-memory-demo
+-- Direct gcpkg build (cc.executable) for abseil-memory-01-make-unique
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,13 +8,13 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "abseil-memory-demo",
+    name = "abseil-memory-01-make-unique",
     dependencies = { "abseil/memory" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = true,
             sources = { "src/main.cpp" },
-            output = ctx.build_dir .. "/abseil_memory_demo",
+            output = ctx.build_dir .. "/abseil_memory_01_make_unique",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
@@ -27,7 +27,7 @@ return {
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "abseil-memory-demo",
+            tag = "abseil-memory-01-make-unique",
         }
         gcpkg.log.step("built " .. bin)
         return {}

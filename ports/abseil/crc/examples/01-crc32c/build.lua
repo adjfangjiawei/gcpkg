@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for abseil-crc-demo
+-- Direct gcpkg build (cc.executable) for abseil-crc-01-crc32c
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,13 +8,13 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "abseil-crc-demo",
+    name = "abseil-crc-01-crc32c",
     dependencies = { "abseil/crc" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = true,
             sources = { "src/main.cpp" },
-            output = ctx.build_dir .. "/abseil_crc_demo",
+            output = ctx.build_dir .. "/abseil_crc_01_crc32c",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
@@ -27,7 +27,7 @@ return {
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "abseil-crc-demo",
+            tag = "abseil-crc-01-crc32c",
         }
         gcpkg.log.step("built " .. bin)
         return {}

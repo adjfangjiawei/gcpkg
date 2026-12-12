@@ -1,3 +1,5 @@
-project: abseil-strings-demo
+name: abseil-strings-01-strings-format
+version: 0.1.0
 dependencies:
   - abseil/strings
+project: "abseil-strings-demo"

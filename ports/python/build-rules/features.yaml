@@ -1,6 +1,8 @@
 schema: 1
 port: python/build-rules
 version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+compat_ring: 0
 license: "PSF-2.0"
 homepage: "https://www.python.org"
 description: "Python build-system adapter rules (isolated pip/PEP-517 wheel/site-packages build)"

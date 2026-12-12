@@ -1,10 +1,12 @@
 schema: 1
 port: nodejs
 version: "22.14.0"
+version_range: "22.0.0..27.99.99"
 license: "MIT"
 homepage: "https://nodejs.org"
 description: "Official standalone Node.js runtime and npm package manager"
 abi_surface: tool
+compat_ring: 0
 url_template: "https://nodejs.org/dist/v{version}/node-v{version}-linux-x64.tar.xz"
 source:
   url: "https://nodejs.org/dist/v22.14.0/node-v22.14.0-linux-x64.tar.xz"
@@ -13,17 +15,18 @@ dependencies: []
 
 options:
   node_arch:
-    type: enum
+    type: "enum"
     default: "x64"
     values: ["x64", "arm64"]
     description: "Target architecture for Node.js standalone distribution"
+
 features:
   sanity:
     default: true
-    description: Run node --version smoke check after install
+    description: "Run node --version smoke check after install"
     args: []
   no-sanity:
     default: false
-    description: Skip post-install smoke check
+    description: "Skip post-install smoke check"
     conflicts: ["sanity"]
     args: []

@@ -3,7 +3,7 @@ CPPFLAGS ?=
 CXXFLAGS ?=
 LDFLAGS ?=
 LDLIBS ?=
-OUT := .gcpkg/build/libyuv_demo
+OUT := .gcpkg/build/chromium_libyuv_01_i420_to_argb
 
 all: $(OUT)
 

@@ -1,10 +1,12 @@
 schema: 1
 port: haskell
 version: "9.12.2"
+version_range: "9.0.0..14.99.99"
 license: "BSD-3-Clause"
 homepage: "https://www.haskell.org"
 description: "Haskell toolchain umbrella (GHC compiler, Cabal CLI, and cabal build-rules)"
 abi_surface: tool
+compat_ring: 0
 dependencies: []
 
 features:

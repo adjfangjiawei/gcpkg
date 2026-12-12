@@ -1,6 +1,8 @@
 schema: 1
 port: suites/json
 version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+compat_ring: 0
 license: "MIT"
 homepage: "https://json.org"
 description: "Modular umbrella bundle for C/C++ JSON libraries (nlohmann-json, yyjson, simdjson, rapidjson, cjson, json-c, jsmn, parson)"

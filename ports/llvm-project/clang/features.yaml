@@ -6,7 +6,8 @@ license: "Apache-2.0 WITH LLVM-exception"
 homepage: "https://clang.llvm.org"
 description: "Clang subproject umbrella composing atomic Basic, Lex, AST, Sema, Parse, Driver, Frontend, CodeGen, Tooling, Format, Index, StaticAnalyzer, libclang, and tools"
 abi_surface: cxx
-stdlib_support: [libstdc++, libc++]
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 dependencies: []
 
 features:

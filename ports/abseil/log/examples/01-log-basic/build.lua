@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for abseil-log-demo
+-- Direct gcpkg build (cc.executable) for abseil-log-01-log-basic
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,13 +8,13 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "abseil-log-demo",
+    name = "abseil-log-01-log-basic",
     dependencies = { "abseil/log" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = true,
             sources = { "src/main.cpp" },
-            output = ctx.build_dir .. "/abseil_log_demo",
+            output = ctx.build_dir .. "/abseil_log_01_log_basic",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
@@ -27,7 +27,7 @@ return {
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "abseil-log-demo",
+            tag = "abseil-log-01-log-basic",
         }
         gcpkg.log.step("built " .. bin)
         return {}

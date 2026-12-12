@@ -1,10 +1,12 @@
 schema: 1
 port: dlang
 version: "1.40.0"
+version_range: "1.0.0..6.99.99"
 license: "BSD-3-Clause"
 homepage: "https://dlang.org"
 description: "D Language toolchain umbrella (LDC2 LLVM compiler, DUB package manager, and dub build-rules)"
 abi_surface: tool
+compat_ring: 0
 dependencies: []
 
 features:

@@ -3,7 +3,7 @@ CPPFLAGS ?=
 CXXFLAGS ?=
 LDFLAGS ?=
 LDLIBS ?=
-OUT := .gcpkg/build/mini_chromium_demo
+OUT := .gcpkg/build/chromium_mini_chromium_01_logging_and_strings
 
 all: $(OUT)
 

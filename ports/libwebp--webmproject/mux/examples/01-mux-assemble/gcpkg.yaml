@@ -1,3 +1,5 @@
-project: libwebp-mux-demo
+name: libwebp-mux-01-mux-assemble
+version: 0.1.0
 dependencies:
   - libwebp--webmproject/mux
+project: "libwebp-mux-demo"

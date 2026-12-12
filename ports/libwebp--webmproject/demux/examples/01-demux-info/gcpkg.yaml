@@ -1,3 +1,5 @@
-project: libwebp-demux-demo
+name: libwebp-demux-01-demux-info
+version: 0.1.0
 dependencies:
   - libwebp--webmproject/demux
+project: "libwebp-demux-demo"

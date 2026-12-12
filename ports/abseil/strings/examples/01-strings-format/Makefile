@@ -3,7 +3,7 @@ CPPFLAGS ?=
 CXXFLAGS ?=
 LDFLAGS ?=
 LDLIBS ?=
-OUT := .gcpkg/build/abseil_strings_demo
+OUT := .gcpkg/build/abseil_strings_01_strings_format
 
 all: $(OUT)
 

@@ -1,0 +1,4 @@
+name: chromium-blink-css-01-basic
+version: 0.1.0
+dependencies:
+  - chromium/blink/css

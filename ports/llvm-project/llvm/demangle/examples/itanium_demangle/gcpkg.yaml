@@ -1,1 +1,5 @@
-project: llvm-demangle-ex
+name: llvm-project-llvm-demangle-itanium_demangle
+version: 0.1.0
+dependencies:
+  - llvm-project/llvm/demangle
+project: "llvm-demangle-ex"

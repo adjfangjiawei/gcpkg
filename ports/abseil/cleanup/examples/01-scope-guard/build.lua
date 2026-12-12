@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for abseil-cleanup-demo
+-- Direct gcpkg build (cc.executable) for abseil-cleanup-01-scope-guard
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,13 +8,13 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "abseil-cleanup-demo",
+    name = "abseil-cleanup-01-scope-guard",
     dependencies = { "abseil/cleanup" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = true,
             sources = { "src/main.cpp" },
-            output = ctx.build_dir .. "/abseil_cleanup_demo",
+            output = ctx.build_dir .. "/abseil_cleanup_01_scope_guard",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
@@ -27,7 +27,7 @@ return {
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "abseil-cleanup-demo",
+            tag = "abseil-cleanup-01-scope-guard",
         }
         gcpkg.log.step("built " .. bin)
         return {}

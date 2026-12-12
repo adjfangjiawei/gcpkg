@@ -1,6 +1,6 @@
 import("//.gcpkg/inject/gcpkg-gn.gni")
 
-executable("mbedtls_x509_demo") {
+executable("mbedtls_x509_01_x509_dn_parse") {
   sources = [ "src/main.c" ]
   include_dirs = gcpkg_include_dirs
   lib_dirs = gcpkg_lib_dirs

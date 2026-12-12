@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for abseil-time-demo
+-- Direct gcpkg build (cc.executable) for abseil-time-01-clock-duration
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,13 +8,13 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "abseil-time-demo",
+    name = "abseil-time-01-clock-duration",
     dependencies = { "abseil/time" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = true,
             sources = { "src/main.cpp" },
-            output = ctx.build_dir .. "/abseil_time_demo",
+            output = ctx.build_dir .. "/abseil_time_01_clock_duration",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
@@ -27,7 +27,7 @@ return {
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "abseil-time-demo",
+            tag = "abseil-time-01-clock-duration",
         }
         gcpkg.log.step("built " .. bin)
         return {}

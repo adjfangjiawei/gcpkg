@@ -1,0 +1,4 @@
+name: chromium-content-common-01-basic
+version: 0.1.0
+dependencies:
+  - chromium/content/common

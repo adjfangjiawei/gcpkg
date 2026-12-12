@@ -1,0 +1,4 @@
+name: llvm-project-flang-runtime-01-basic
+version: 0.1.0
+dependencies:
+  - llvm-project/flang/runtime

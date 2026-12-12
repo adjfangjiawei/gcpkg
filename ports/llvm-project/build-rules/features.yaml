@@ -1,6 +1,8 @@
 schema: 1
 port: llvm-project/build-rules
 version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+compat_ring: 0
 license: "Apache-2.0 WITH LLVM-exception"
 homepage: "https://llvm.org"
 description: "Modular LLVM-project CMake component builder rules for atomic subports"

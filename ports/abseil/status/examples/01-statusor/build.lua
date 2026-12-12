@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for abseil-status-demo
+-- Direct gcpkg build (cc.executable) for abseil-status-01-statusor
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,13 +8,13 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "abseil-status-demo",
+    name = "abseil-status-01-statusor",
     dependencies = { "abseil/status" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = true,
             sources = { "src/main.cpp" },
-            output = ctx.build_dir .. "/abseil_status_demo",
+            output = ctx.build_dir .. "/abseil_status_01_statusor",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
@@ -27,7 +27,7 @@ return {
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "abseil-status-demo",
+            tag = "abseil-status-01-statusor",
         }
         gcpkg.log.step("built " .. bin)
         return {}

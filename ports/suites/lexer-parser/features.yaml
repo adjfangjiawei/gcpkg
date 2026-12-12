@@ -1,6 +1,8 @@
 schema: 1
 port: suites/lexer-parser
 version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+compat_ring: 0
 license: "GPL-3.0-or-later"
 homepage: "https://www.gnu.org/software/bison/"
 description: "Self-contained parser and lexer generator suite (m4, flex, bison, re2c, gperf)"

@@ -2,11 +2,12 @@ schema: 1
 port: protobuf--protocolbuffers/full
 version: "29.3"
 version_range: "27.0..39.99"
-license: BSD-3-Clause
+license: "BSD-3-Clause"
 homepage: "https://protobuf.dev/"
 description: "Protobuf atomic full runtime library (reflection, descriptors, JSON, well-known types)"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/protocolbuffers/protobuf/tar.gz/refs/tags/v{version}"
 source:
   url: "https://codeload.github.com/protocolbuffers/protobuf/tar.gz/refs/tags/v29.3"
@@ -22,9 +23,9 @@ dependencies: ["utf8-range--protocolbuffers", "abseil"]
 
 options:
   disable_rtti:
-    type: bool
+    type: "bool"
     default: false
-    define: protobuf_DISABLE_RTTI
+    define: "protobuf_DISABLE_RTTI"
     description: "Build protobuf without C++ RTTI (-DGOOGLE_PROTOBUF_NO_RTTI=1)"
 
 features:

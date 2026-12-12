@@ -1,6 +1,8 @@
 schema: 1
 port: nodejs/build-rules
 version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+compat_ring: 0
 license: "MIT"
 homepage: "https://nodejs.org"
 description: "npm/Node.js build-system adapter rules (isolated npm_config_cache, prefix install)"

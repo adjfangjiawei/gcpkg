@@ -1,1 +1,5 @@
-project: mini-chromium-base
+name: chromium-mini-chromium-base_strings_and_logging
+version: 0.1.0
+dependencies:
+  - chromium/mini-chromium
+project: "mini-chromium-base"

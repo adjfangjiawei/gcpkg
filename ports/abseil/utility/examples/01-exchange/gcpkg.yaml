@@ -1,3 +1,5 @@
-project: abseil-utility-demo
+name: abseil-utility-01-exchange
+version: 0.1.0
 dependencies:
   - abseil/utility
+project: "abseil-utility-demo"

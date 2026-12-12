@@ -6,14 +6,13 @@ license: "Apache-2.0 WITH LLVM-exception"
 homepage: "https://llvm.org"
 description: "LLVM address-to-source-location symbolizer library (llvm/lib/DebugInfo/Symbolize)"
 abi_surface: cxx
-stdlib_support: [libstdc++, libc++]
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://github.com/llvm/llvm-project/releases/download/llvmorg-{version}/llvm-{version}.src.tar.xz"
 source:
   url: "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.7/llvm-23.1.7.src.tar.xz"
   strip: 1
-  extract_paths:
-    - "*/lib/DebugInfo/Symbolize/*"
-    - "*/include/llvm/DebugInfo/Symbolize/*"
+  extract_paths: ["*/lib/DebugInfo/Symbolize/*", "*/include/llvm/DebugInfo/Symbolize/*"]
 dependencies: ["llvm-project/build-rules", "llvm-project/llvm/debuginfo/dwarf", "llvm-project/llvm/debuginfo/pdb", "llvm-project/llvm/object", "llvm-project/llvm/demangle", "llvm-project/llvm/support", "suites/cmake"]
 
 features:

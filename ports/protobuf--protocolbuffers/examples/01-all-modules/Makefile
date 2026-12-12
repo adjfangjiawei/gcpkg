@@ -3,7 +3,7 @@ CPPFLAGS ?=
 CXXFLAGS ?=
 LDFLAGS ?=
 LDLIBS ?=
-OUT := .gcpkg/build/protobuf_umbrella_demo
+OUT := .gcpkg/build/protobuf_01_all_modules
 
 all: $(OUT)
 

@@ -3,13 +3,13 @@ CPPFLAGS ?=
 CFLAGS ?=
 LDFLAGS ?=
 LDLIBS ?=
-OUT := .gcpkg/build/boringssl_ssl_demo
+OUT := .gcpkg/build/boringssl_ssl_01_tls_ctx
 
 all: $(OUT)
 
 $(OUT): src/main.c
 	@mkdir -p .gcpkg/build
-	$(CC) -O2 $(CPPFLAGS) $(CFLAGS) src/main.c $(LDFLAGS) $(LDLIBS) -o $(OUT)
+	$(CC) -std=c11 -O2 $(CPPFLAGS) $(CFLAGS) src/main.c $(LDFLAGS) $(LDLIBS) -o $(OUT)
 
 clean:
 	rm -f $(OUT)

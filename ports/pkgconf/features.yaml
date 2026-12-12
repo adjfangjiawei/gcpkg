@@ -1,13 +1,16 @@
 schema: 1
 port: pkgconf
 version: "2.3.0"
-license: ISC
+version_range: "2.0.0..7.99.99"
+license: "ISC"
 homepage: "https://gitea.treehouse.systems/ariadne/pkgconf"
 description: "Self-contained package compiler and linker metadata toolkit (umbrella: libpkgconf + cli)"
 abi_surface: tool
+compat_ring: 0
 dependencies: []
 
 options: {}
+
 features:
   libpkgconf:
     default: true

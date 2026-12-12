@@ -1,10 +1,12 @@
 schema: 1
 port: rust--rust-lang/cargo
 version: "1.85.0"
+version_range: "1.0.0..6.99.99"
 license: "Apache-2.0 OR MIT"
 homepage: "https://www.rust-lang.org"
 description: "Atomic Cargo package manager standalone component"
 abi_surface: tool
+compat_ring: 0
 url_template: "https://static.rust-lang.org/dist/rust-{version}-x86_64-unknown-linux-gnu.tar.xz"
 source:
   url: "https://static.rust-lang.org/dist/cargo-1.85.0-x86_64-unknown-linux-gnu.tar.xz"
@@ -13,8 +15,9 @@ source:
 dependencies: ["rust--rust-lang/rustc"]
 
 options: {}
+
 features:
   default:
     default: true
-    description: Install atomic cargo-bin component
+    description: "Install atomic cargo-bin component"
     args: []

@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for utf8-range-demo
+-- Direct gcpkg build (cc.executable) for utf8-range-01-utf8-validate
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,13 +8,13 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "utf8-range-demo",
+    name = "utf8-range-01-utf8-validate",
     dependencies = { "utf8-range--protocolbuffers" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = true,
             sources = { "src/main.cpp" },
-            output = ctx.build_dir .. "/utf8_range_demo",
+            output = ctx.build_dir .. "/utf8_range_01_utf8_validate",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
@@ -27,7 +27,7 @@ return {
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "utf8-range-demo",
+            tag = "utf8-range-01-utf8-validate",
         }
         gcpkg.log.step("built " .. bin)
         return {}

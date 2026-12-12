@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for protobuf-protoc-demo
+-- Direct gcpkg build (cc.executable) for protobuf-protoc-01-protoc-parser
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,13 +8,13 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "protobuf-protoc-demo",
+    name = "protobuf-protoc-01-protoc-parser",
     dependencies = { "protobuf--protocolbuffers/protoc" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = true,
             sources = { "src/main.cpp" },
-            output = ctx.build_dir .. "/protobuf_protoc_demo",
+            output = ctx.build_dir .. "/protobuf_protoc_01_protoc_parser",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
@@ -27,7 +27,7 @@ return {
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "protobuf-protoc-demo",
+            tag = "protobuf-protoc-01-protoc-parser",
         }
         gcpkg.log.step("built " .. bin)
         return {}

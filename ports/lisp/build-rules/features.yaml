@@ -1,6 +1,8 @@
 schema: 1
 port: lisp/build-rules
 version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+compat_ring: 0
 license: "MIT"
 homepage: "https://asdf.common-lisp.dev"
 description: "Common Lisp ASDF build-system adapter rules (SBCL/ECL isolated FASL cache & system install)"

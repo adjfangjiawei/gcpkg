@@ -3,7 +3,7 @@ CPPFLAGS ?=
 CXXFLAGS ?=
 LDFLAGS ?=
 LDLIBS ?=
-OUT := .gcpkg/build/protobuf_lite_demo
+OUT := .gcpkg/build/protobuf_lite_01_arena_coded_stream
 
 all: $(OUT)
 

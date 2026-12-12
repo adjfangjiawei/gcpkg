@@ -3,7 +3,7 @@ CPPFLAGS ?=
 CXXFLAGS ?=
 LDFLAGS ?=
 LDLIBS ?=
-OUT := .gcpkg/build/abseil_random_demo
+OUT := .gcpkg/build/abseil_random_01_bitgen_uniform
 
 all: $(OUT)
 

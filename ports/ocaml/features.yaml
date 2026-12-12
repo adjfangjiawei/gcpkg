@@ -1,10 +1,12 @@
 schema: 1
 port: ocaml
 version: "5.3.0"
+version_range: "5.0.0..10.99.99"
 license: "LGPL-2.1-only"
 homepage: "https://ocaml.org"
 description: "OCaml toolchain umbrella (OCaml compiler, Dune build system, dune build-rules, optional opam)"
 abi_surface: tool
+compat_ring: 0
 dependencies: []
 
 features:

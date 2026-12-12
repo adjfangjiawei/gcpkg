@@ -1,6 +1,8 @@
 schema: 1
 port: channels/zypper
 version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+compat_ring: 0
 license: 0BSD
 homepage: "https://github.com/openSUSE/zypper"
 description: "openSUSE Zypper install channel plugin"

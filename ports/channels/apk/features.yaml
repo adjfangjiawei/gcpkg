@@ -1,6 +1,8 @@
 schema: 1
 port: channels/apk
 version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+compat_ring: 0
 license: 0BSD
 homepage: "https://gitlab.alpinelinux.org/alpine/apk-tools"
 description: "Alpine Linux APK install channel plugin"

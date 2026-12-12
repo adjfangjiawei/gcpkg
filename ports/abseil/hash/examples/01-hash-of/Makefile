@@ -3,7 +3,7 @@ CPPFLAGS ?=
 CXXFLAGS ?=
 LDFLAGS ?=
 LDLIBS ?=
-OUT := .gcpkg/build/abseil_hash_demo
+OUT := .gcpkg/build/abseil_hash_01_hash_of
 
 all: $(OUT)
 

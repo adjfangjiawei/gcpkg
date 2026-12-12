@@ -6,7 +6,8 @@ license: "Apache-2.0 WITH LLVM-exception"
 homepage: "https://llvm.org"
 description: "LLVM Target backends umbrella composing atomic X86, AArch64, ARM, RISCV, WebAssembly, and NVPTX backends"
 abi_surface: cxx
-stdlib_support: [libstdc++, libc++]
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 dependencies: []
 
 features:

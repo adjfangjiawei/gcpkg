@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for crashpad-demo
+-- Direct gcpkg build (cc.executable) for chromium-crashpad-01-crash-db
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,13 +8,13 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "crashpad-demo",
+    name = "chromium-crashpad-01-crash-db",
     dependencies = { "chromium/crashpad" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = true,
             sources = { "src/main.cpp" },
-            output = ctx.build_dir .. "/crashpad_demo",
+            output = ctx.build_dir .. "/chromium_crashpad_01_crash_db",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
@@ -27,7 +27,7 @@ return {
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "crashpad-demo",
+            tag = "chromium-crashpad-01-crash-db",
         }
         gcpkg.log.step("built " .. bin)
         return {}

@@ -6,6 +6,7 @@ license: "Apache-2.0 WITH LLVM-exception"
 homepage: "https://llvm.org"
 description: "compiler-rt subproject umbrella composing atomic builtins, sanitizer-common, asan, tsan, ubsan, msan, profile, and xray"
 abi_surface: c
+compat_ring: 0
 dependencies: []
 
 features:

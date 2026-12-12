@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for libevent-pthreads-demo
+-- Direct gcpkg build (cc.executable) for libevent-pthreads-01-use-pthreads
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,26 +8,26 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "libevent-pthreads-demo",
+    name = "libevent-pthreads-01-use-pthreads",
     dependencies = { "libevent/pthreads" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = false,
             sources = { "src/main.c" },
-            output = ctx.build_dir .. "/libevent_pthreads_demo",
+            output = ctx.build_dir .. "/libevent_pthreads_01_use_pthreads",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
             libs = ctx.libs,
             link_flags = ctx.link_flags,
             defines = ctx.defines,
-            flags = { "-O2" },
+            flags = { "-std=c11", "-O2" },
             cwd = ctx.project_dir,
             compiler = ctx.compiler and ctx.compiler.cc or nil,
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "libevent-pthreads-demo",
+            tag = "libevent-pthreads-01-use-pthreads",
         }
         gcpkg.log.step("built " .. bin)
         return {}

@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for abseil-hash-demo
+-- Direct gcpkg build (cc.executable) for abseil-hash-01-hash-of
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,13 +8,13 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "abseil-hash-demo",
+    name = "abseil-hash-01-hash-of",
     dependencies = { "abseil/hash" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = true,
             sources = { "src/main.cpp" },
-            output = ctx.build_dir .. "/abseil_hash_demo",
+            output = ctx.build_dir .. "/abseil_hash_01_hash_of",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
@@ -27,7 +27,7 @@ return {
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "abseil-hash-demo",
+            tag = "abseil-hash-01-hash-of",
         }
         gcpkg.log.step("built " .. bin)
         return {}

@@ -1,10 +1,12 @@
 schema: 1
 port: openssl/ssl
 version: "3.4.1"
+version_range: "3.0.0..8.99.99"
 license: "Apache-2.0"
 homepage: "https://www.openssl.org"
 description: "OpenSSL atomic libssl TLS/QUIC/DTLS protocol library (depends on openssl-crypto)"
 abi_surface: c
+compat_ring: 0
 url_template: "https://github.com/openssl/openssl/releases/download/openssl-{version}/openssl-{version}.tar.gz"
 source:
   url: "https://github.com/openssl/openssl/releases/download/openssl-3.4.1/openssl-3.4.1.tar.gz"
@@ -12,11 +14,41 @@ source:
 dependencies: ["openssl/crypto"]
 
 options:
-  shared: { type: bool, default: false, on_args: ["enable-shared"], off_args: ["no-shared"], description: "Build shared library" }
-  asm: { type: bool, default: true, off_args: ["no-asm"], description: "Enable assembly optimizations" }
-  apps: { type: bool, default: false, off_args: ["no-apps"], description: "Build CLI apps" }
-  tests: { type: bool, default: false, off_args: ["no-tests"], description: "Build unit tests" }
-  docs: { type: bool, default: false, off_args: ["no-docs"], description: "Build documentation" }
+  shared:
+    type: "bool"
+    default: false
+    on_args: ["enable-shared"]
+    off_args: ["no-shared"]
+    description: "Build shared library"
+  asm:
+    type: "bool"
+    default: true
+    off_args: ["no-asm"]
+    description: "Enable assembly optimizations"
+  apps:
+    type: "bool"
+    default: false
+    off_args: ["no-apps"]
+    description: "Build CLI apps"
+  tests:
+    type: "bool"
+    default: false
+    off_args: ["no-tests"]
+    description: "Build unit tests"
+  docs:
+    type: "bool"
+    default: false
+    off_args: ["no-docs"]
+    description: "Build documentation"
+
 features:
-  static: { default: true, description: Build static libssl.a, args: ["no-shared"], conflicts: ["shared"] }
-  shared: { default: false, description: Build shared libssl.so, args: ["enable-shared"], conflicts: ["static"] }
+  static:
+    default: true
+    description: "Build static libssl.a"
+    args: ["no-shared"]
+    conflicts: ["shared"]
+  shared:
+    default: false
+    description: "Build shared libssl.so"
+    args: ["enable-shared"]
+    conflicts: ["static"]

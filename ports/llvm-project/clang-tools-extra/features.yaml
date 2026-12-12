@@ -6,6 +6,7 @@ license: "Apache-2.0 WITH LLVM-exception"
 homepage: "https://clang.llvm.org"
 description: "clang-tools-extra subproject umbrella composing atomic clangd, clang-tidy, and standalone refactoring tools"
 abi_surface: tool
+compat_ring: 0
 dependencies: []
 
 features:

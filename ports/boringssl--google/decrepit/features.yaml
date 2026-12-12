@@ -2,28 +2,24 @@ schema: 1
 port: boringssl--google/decrepit
 version: "0.20250114.0"
 version_range: "0.20240000.0..0.20999999.0"
-license: ISC
+license: "ISC"
 homepage: "https://boringssl.googlesource.com/boringssl"
 description: "Chromium BoringSSL atomic libdecrepit legacy OpenSSL compatibility shims"
 abi_surface: cxx
-stdlib_support: [libstdc++, libc++]
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/google/boringssl/tar.gz/refs/tags/{version}"
 source:
   url: "https://codeload.github.com/google/boringssl/tar.gz/refs/tags/0.20250114.0"
   strip: 1
-  extract_paths:
-    - "*/gen/sources.cmake"
-    - "*/include/*"
-    - "*/decrepit/*"
-    - "*/crypto/*.h"
-    - "*/ssl/*.h"
+  extract_paths: ["*/gen/sources.cmake", "*/include/*", "*/decrepit/*", "*/crypto/*.h", "*/ssl/*.h"]
 dependencies: ["boringssl--google/ssl", "boringssl--google/crypto"]
 
 options:
   openssl_small:
-    type: bool
+    type: "bool"
     default: false
-    define: OPENSSL_SMALL
+    define: "OPENSSL_SMALL"
     description: "Reduce binary size at the expense of performance"
 
 features:

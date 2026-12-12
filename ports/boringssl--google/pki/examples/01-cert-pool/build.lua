@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for boringssl-pki-demo
+-- Direct gcpkg build (cc.executable) for boringssl-pki-01-cert-pool
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,13 +8,13 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "boringssl-pki-demo",
+    name = "boringssl-pki-01-cert-pool",
     dependencies = { "boringssl--google/pki" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = true,
             sources = { "src/main.cpp" },
-            output = ctx.build_dir .. "/boringssl_pki_demo",
+            output = ctx.build_dir .. "/boringssl_pki_01_cert_pool",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
@@ -27,7 +27,7 @@ return {
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "boringssl-pki-demo",
+            tag = "boringssl-pki-01-cert-pool",
         }
         gcpkg.log.step("built " .. bin)
         return {}

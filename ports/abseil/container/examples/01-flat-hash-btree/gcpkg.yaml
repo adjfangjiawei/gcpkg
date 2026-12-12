@@ -1,3 +1,5 @@
-project: abseil-container-demo
+name: abseil-container-01-flat-hash-btree
+version: 0.1.0
 dependencies:
   - abseil/container
+project: "abseil-container-demo"

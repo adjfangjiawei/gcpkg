@@ -6,7 +6,8 @@ license: "Apache-2.0 WITH LLVM-exception"
 homepage: "https://mlir.llvm.org"
 description: "MLIR subproject umbrella composing atomic IR, Parser, Dialect, Pass, Conversion, and tools"
 abi_surface: cxx
-stdlib_support: [libstdc++, libc++]
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 dependencies: []
 
 features:

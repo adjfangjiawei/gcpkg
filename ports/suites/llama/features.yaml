@@ -1,6 +1,8 @@
 schema: 1
 port: suites/llama
 version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+compat_ring: 0
 license: "MIT"
 homepage: "https://github.com/ggml-org"
 description: "GGML inference ecosystem umbrella (ggml tensor core + llama-cpp + whisper-cpp)"

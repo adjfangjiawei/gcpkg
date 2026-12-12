@@ -6,15 +6,13 @@ license: "Apache-2.0 WITH LLVM-exception"
 homepage: "https://clang.llvm.org"
 description: "clangd support library (threading, tracing, JSON-RPC transport, cancellation) (clang-tools-extra/clangd/support)"
 abi_surface: cxx
-stdlib_support: [libstdc++, libc++]
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://github.com/llvm/llvm-project/releases/download/llvmorg-{version}/llvm-project-{version}.src.tar.xz"
 source:
   url: "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.7/llvm-project-23.1.7.src.tar.xz"
   strip: 1
-  extract_paths:
-    - "*/clang-tools-extra/*"
-    - "*/clang/*"
-    - "*/cmake/*"
+  extract_paths: ["*/clang-tools-extra/*", "*/clang/*", "*/cmake/*"]
 dependencies: ["llvm-project/llvm/support", "suites/cmake"]
 
 features:

@@ -2,11 +2,12 @@ schema: 1
 port: abseil
 version: "20240722.0"
 version_range: "20230802.0..20269999.0"
-license: Apache-2.0
+license: "Apache-2.0"
 homepage: "https://abseil.io"
 description: "Modular Abseil umbrella composing all atomic abseil/* ports with unified find_package(absl) support"
 abi_surface: cxx
-stdlib_support: [libstdc++, libc++]
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/abseil/abseil-cpp/tar.gz/refs/tags/{version}"
 dependencies: []
 

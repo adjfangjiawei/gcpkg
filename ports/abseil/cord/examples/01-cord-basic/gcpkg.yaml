@@ -1,3 +1,5 @@
-project: abseil-cord-demo
+name: abseil-cord-01-cord-basic
+version: 0.1.0
 dependencies:
   - abseil/cord
+project: "abseil-cord-demo"

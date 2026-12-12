@@ -1,1 +1,5 @@
-project: pkgconf-umbrella
+name: pkgconf-umbrella_client
+version: 0.1.0
+dependencies:
+  - pkgconf
+project: "pkgconf-umbrella"

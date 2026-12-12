@@ -6,7 +6,8 @@ license: "Apache-2.0 WITH LLVM-exception"
 homepage: "https://llvm.org"
 description: "LLVM core subproject umbrella mirroring llvm-project/llvm/ atomic libraries and tools"
 abi_surface: cxx
-stdlib_support: [libstdc++, libc++]
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 dependencies: []
 
 features:

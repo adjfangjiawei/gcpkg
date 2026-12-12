@@ -1,3 +1,5 @@
-project: mbedtls-x509-demo
+name: mbedtls-x509-01-x509-dn-parse
+version: 0.1.0
 dependencies:
   - mbedtls--mbed-tls/x509
+project: "mbedtls-x509-demo"

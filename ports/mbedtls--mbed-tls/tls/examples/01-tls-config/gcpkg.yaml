@@ -1,3 +1,5 @@
-project: mbedtls-tls-demo
+name: mbedtls-tls-01-tls-config
+version: 0.1.0
 dependencies:
   - mbedtls--mbed-tls/tls
+project: "mbedtls-tls-demo"

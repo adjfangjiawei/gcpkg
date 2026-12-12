@@ -1,10 +1,12 @@
 schema: 1
 port: ccache
 version: "4.10.2"
-license: GPL-3.0-or-later
+version_range: "4.0.0..9.99.99"
+license: "GPL-3.0-or-later"
 homepage: "https://ccache.dev"
 description: "Fast C/C++ compiler cache tool port"
 abi_surface: tool
+compat_ring: 0
 url_template: "https://github.com/ccache/ccache/releases/download/v{version}/ccache-{version}.tar.xz"
 source:
   url: "https://github.com/ccache/ccache/releases/download/v4.10.2/ccache-4.10.2.tar.xz"
@@ -13,33 +15,34 @@ dependencies: ["zstd--facebook", "xxhash--cyan4973", "fmt--fmtlib", "suites/cmak
 
 options:
   enable_testing:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_TESTING
+    define: "ENABLE_TESTING"
     description: "Build ccache unit tests"
   enable_documentation:
-    type: bool
+    type: "bool"
     default: false
-    define: ENABLE_DOCUMENTATION
+    define: "ENABLE_DOCUMENTATION"
     description: "Build ccache man pages and documentation"
   redis_storage_backend:
-    type: bool
+    type: "bool"
     default: false
-    define: REDIS_STORAGE_BACKEND
+    define: "REDIS_STORAGE_BACKEND"
     description: "Enable Redis storage backend"
   http_storage_backend:
-    type: bool
+    type: "bool"
     default: false
-    define: HTTP_STORAGE_BACKEND
+    define: "HTTP_STORAGE_BACKEND"
     description: "Enable HTTP storage backend"
   deps:
-    type: enum
+    type: "enum"
     default: "LOCAL"
     values: ["LOCAL", "DOWNLOAD", "AUTO"]
-    define: DEPS
+    define: "DEPS"
     description: "Dependency resolution mode"
+
 features:
   no-tests:
     default: false
-    description: Disable test suite
+    description: "Disable test suite"
     args: ["-DENABLE_TESTING=OFF"]

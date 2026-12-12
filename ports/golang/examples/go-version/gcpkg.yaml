@@ -1,1 +1,5 @@
-project: golang-version
+name: golang-go-version
+version: 0.1.0
+dependencies:
+  - golang
+project: "golang-version"

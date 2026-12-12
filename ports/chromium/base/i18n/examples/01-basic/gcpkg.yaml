@@ -1,0 +1,4 @@
+name: chromium-base-i18n-01-basic
+version: 0.1.0
+dependencies:
+  - chromium/base/i18n

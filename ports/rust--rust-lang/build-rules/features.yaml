@@ -1,6 +1,8 @@
 schema: 1
 port: rust--rust-lang/build-rules
 version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+compat_ring: 0
 license: "Apache-2.0 OR MIT"
 homepage: "https://www.rust-lang.org"
 description: "Cargo/Rust build-system adapter rules (isolated CARGO_HOME/target, staticlib/bin)"

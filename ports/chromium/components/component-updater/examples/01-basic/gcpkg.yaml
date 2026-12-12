@@ -1,0 +1,4 @@
+name: chromium-components-component-updater-01-basic
+version: 0.1.0
+dependencies:
+  - chromium/components/component-updater

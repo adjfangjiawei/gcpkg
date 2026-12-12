@@ -6,6 +6,7 @@ license: "Apache-2.0 WITH LLVM-exception"
 homepage: "https://llvm.org"
 description: "LLVM CLI tools umbrella composing atomic llvm-tblgen, llvm-ar, and llvm-objdump"
 abi_surface: tool
+compat_ring: 0
 dependencies: []
 
 features:

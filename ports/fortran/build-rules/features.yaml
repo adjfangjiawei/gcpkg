@@ -1,6 +1,8 @@
 schema: 1
 port: fortran/build-rules
 version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+compat_ring: 0
 license: "MIT"
 homepage: "https://fpm.fortran-lang.org"
 description: "Fortran Package Manager (fpm) build-system adapter rules (flang / gfortran)"

@@ -6,6 +6,7 @@ license: "Apache-2.0 WITH LLVM-exception"
 homepage: "https://flang.llvm.org"
 description: "LLVM Flang Fortran subproject umbrella composing atomic runtime, frontend, and CLI"
 abi_surface: tool
+compat_ring: 0
 dependencies: []
 
 features:

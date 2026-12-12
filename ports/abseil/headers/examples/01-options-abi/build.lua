@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for abseil-headers-demo
+-- Direct gcpkg build (cc.executable) for abseil-headers-01-options-abi
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,13 +8,13 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "abseil-headers-demo",
+    name = "abseil-headers-01-options-abi",
     dependencies = { "abseil/headers" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = true,
             sources = { "src/main.cpp" },
-            output = ctx.build_dir .. "/abseil_headers_demo",
+            output = ctx.build_dir .. "/abseil_headers_01_options_abi",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
@@ -27,7 +27,7 @@ return {
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "abseil-headers-demo",
+            tag = "abseil-headers-01-options-abi",
         }
         gcpkg.log.step("built " .. bin)
         return {}

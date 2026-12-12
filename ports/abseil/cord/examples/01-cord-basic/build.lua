@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for abseil-cord-demo
+-- Direct gcpkg build (cc.executable) for abseil-cord-01-cord-basic
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,13 +8,13 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "abseil-cord-demo",
+    name = "abseil-cord-01-cord-basic",
     dependencies = { "abseil/cord" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = true,
             sources = { "src/main.cpp" },
-            output = ctx.build_dir .. "/abseil_cord_demo",
+            output = ctx.build_dir .. "/abseil_cord_01_cord_basic",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
@@ -27,7 +27,7 @@ return {
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "abseil-cord-demo",
+            tag = "abseil-cord-01-cord-basic",
         }
         gcpkg.log.step("built " .. bin)
         return {}

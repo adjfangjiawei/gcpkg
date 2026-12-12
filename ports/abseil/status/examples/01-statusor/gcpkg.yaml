@@ -1,3 +1,5 @@
-project: abseil-status-demo
+name: abseil-status-01-statusor
+version: 0.1.0
 dependencies:
   - abseil/status
+project: "abseil-status-demo"

@@ -2,11 +2,12 @@ schema: 1
 port: boringssl--google
 version: "0.20250114.0"
 version_range: "0.20240000.0..0.20999999.0"
-license: ISC
+license: "ISC"
 homepage: "https://boringssl.googlesource.com/boringssl"
 description: "Chromium BoringSSL umbrella composing atomic crypto, ssl, pki, and decrepit"
 abi_surface: cxx
-stdlib_support: [libstdc++, libc++]
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/google/boringssl/tar.gz/refs/tags/{version}"
 dependencies: []
 

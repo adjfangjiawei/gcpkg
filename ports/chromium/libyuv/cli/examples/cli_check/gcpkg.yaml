@@ -1,1 +1,5 @@
-project: libyuv-cli-check
+name: chromium-libyuv-cli-cli_check
+version: 0.1.0
+dependencies:
+  - chromium/libyuv/cli
+project: "libyuv-cli-check"

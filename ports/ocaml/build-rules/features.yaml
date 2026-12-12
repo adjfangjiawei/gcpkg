@@ -1,6 +1,8 @@
 schema: 1
 port: ocaml/build-rules
 version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+compat_ring: 0
 license: "MIT"
 homepage: "https://dune.build"
 description: "OCaml Dune build-system adapter rules (isolated _build dir, release profile, prefix install)"

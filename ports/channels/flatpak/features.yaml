@@ -1,6 +1,8 @@
 schema: 1
 port: channels/flatpak
 version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+compat_ring: 0
 license: 0BSD
 homepage: "https://flatpak.org/"
 description: "Linux Flatpak desktop application install channel plugin"

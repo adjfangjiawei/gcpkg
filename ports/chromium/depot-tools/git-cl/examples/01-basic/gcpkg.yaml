@@ -1,0 +1,4 @@
+name: chromium-depot-tools-git-cl-01-basic
+version: 0.1.0
+dependencies:
+  - chromium/depot-tools/git-cl

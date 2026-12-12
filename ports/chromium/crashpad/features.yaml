@@ -2,24 +2,25 @@ schema: 1
 port: chromium/crashpad
 version: "main-f3769d9"
 version_range: "main"
-license: Apache-2.0
+license: "Apache-2.0"
 homepage: "https://chromium.googlesource.com/crashpad/crashpad"
 description: "Real GN-native crash reporting library; pinned mini_chromium and LSS sources"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/chromium/crashpad/tar.gz/{version}"
 dependencies: ["suites/gn"]
 
 options:
   is_debug:
-    type: bool
+    type: "bool"
     default: false
-    gn: is_debug
+    gn: "is_debug"
     description: "Enable GN debug build with assertions and debug symbols"
   use_boringssl:
-    type: bool
+    type: "bool"
     default: false
-    gn: crashpad_use_boringssl_for_http_transport_socket
+    gn: "crashpad_use_boringssl_for_http_transport_socket"
     requires: ["boringssl--google"]
     description: "Use BoringSSL for HTTP transport sockets when available"
 

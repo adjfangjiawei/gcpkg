@@ -1,3 +1,5 @@
-project: libevent-all-modules-demo
+name: libevent-01-all-modules
+version: 0.1.0
 dependencies:
   - libevent
+project: "libevent-all-modules-demo"

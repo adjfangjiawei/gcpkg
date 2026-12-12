@@ -1,1 +1,5 @@
-project: libyuv-argb-i420
+name: chromium-libyuv-argb_to_i420
+version: 0.1.0
+dependencies:
+  - chromium/libyuv
+project: "libyuv-argb-i420"

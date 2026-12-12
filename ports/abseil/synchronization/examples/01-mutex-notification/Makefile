@@ -3,7 +3,7 @@ CPPFLAGS ?=
 CXXFLAGS ?=
 LDFLAGS ?=
 LDLIBS ?=
-OUT := .gcpkg/build/abseil_synchronization_demo
+OUT := .gcpkg/build/abseil_synchronization_01_mutex_notification
 
 all: $(OUT)
 

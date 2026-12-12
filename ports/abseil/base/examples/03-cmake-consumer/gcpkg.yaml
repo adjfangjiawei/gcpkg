@@ -1,3 +1,6 @@
-project: absl-base-cmake
+name: abseil-base-03-cmake-consumer
+version: 0.1.0
 dependencies:
+  - abseil/base
   - absl-base
+project: "absl-base-cmake"

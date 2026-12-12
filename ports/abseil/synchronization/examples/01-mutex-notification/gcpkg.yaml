@@ -1,3 +1,5 @@
-project: abseil-synchronization-demo
+name: abseil-synchronization-01-mutex-notification
+version: 0.1.0
 dependencies:
   - abseil/synchronization
+project: "abseil-synchronization-demo"

@@ -1,11 +1,13 @@
 schema: 1
 port: chromium/gpu/config
 version: "main"
+version_range: "main"
 license: "BSD-3-Clause"
 homepage: "https://www.chromium.org"
 description: "Chromium gpu atomic GPUInfo, blocklist, driver bug workarounds"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 dependencies: ["chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/base/json"]
 
 options:
@@ -19,6 +21,7 @@ options:
     default: false
     define: "use_thin_lto"
     description: "Enable ThinLTO"
+
 features:
   static:
     default: true

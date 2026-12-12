@@ -3,7 +3,7 @@ CPPFLAGS ?=
 CXXFLAGS ?=
 LDFLAGS ?=
 LDLIBS ?=
-OUT := .gcpkg/build/protobuf_protoc_demo
+OUT := .gcpkg/build/protobuf_protoc_01_protoc_parser
 
 all: $(OUT)
 

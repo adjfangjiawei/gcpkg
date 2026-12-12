@@ -1,0 +1,4 @@
+name: chromium-components-storage-monitor-01-basic
+version: 0.1.0
+dependencies:
+  - chromium/components/storage-monitor

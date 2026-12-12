@@ -2,6 +2,11 @@
 set -eu
 . ./.gcpkg/inject/gcpkg-env.sh
 mkdir -p .gcpkg/build
-PC_FLAGS="$(pkg-config --cflags --libs boringssl_decrepit boringssl_pki boringssl_ssl boringssl_crypto)"
-# shellcheck disable=SC2086
-${CXX:-clang++} -std=c++17 -O2 src/main.cpp $PC_FLAGS -fuse-ld=lld -o .gcpkg/build/boringssl_umbrella_demo
+if command -v pkg-config >/dev/null 2>&1 && pkg-config --exists boringssl; then
+  PC_FLAGS="$(pkg-config --cflags --libs boringssl)"
+  # shellcheck disable=SC2086
+  ${CXX:-clang++} -std=c++17 -O2 src/main.cpp $PC_FLAGS -fuse-ld=lld -o .gcpkg/build/boringssl_01_all_modules
+else
+  # shellcheck disable=SC2086
+  ${CXX:-clang++} -std=c++17 -O2 ${GCPKG_CPPFLAGS:-} src/main.cpp ${GCPKG_LDFLAGS:-} ${GCPKG_LDLIBS:-} -fuse-ld=lld -o .gcpkg/build/boringssl_01_all_modules
+fi

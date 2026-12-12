@@ -2,17 +2,17 @@ schema: 1
 port: utf8-range--protocolbuffers
 version: "29.3"
 version_range: "27.0..39.99"
-license: MIT
+license: "MIT"
 homepage: "https://github.com/protocolbuffers/protobuf/tree/main/third_party/utf8_range"
 description: "SIMD-accelerated UTF-8 validation library (utf8_range & utf8_validity)"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/protocolbuffers/protobuf/tar.gz/refs/tags/v{version}"
 source:
   url: "https://codeload.github.com/protocolbuffers/protobuf/tar.gz/refs/tags/v29.3"
   strip: 1
-  extract_paths:
-    - "*/third_party/utf8_range/*"
+  extract_paths: ["*/third_party/utf8_range/*"]
 dependencies: ["abseil/strings"]
 
 features:

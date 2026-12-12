@@ -1,0 +1,4 @@
+name: chromium-components-policy-01-basic
+version: 0.1.0
+dependencies:
+  - chromium/components/policy

@@ -1,0 +1,4 @@
+name: chromium-mojo-system-01-basic
+version: 0.1.0
+dependencies:
+  - chromium/mojo/system

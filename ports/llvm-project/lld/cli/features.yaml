@@ -6,13 +6,12 @@ license: "Apache-2.0 WITH LLVM-exception"
 homepage: "https://lld.llvm.org"
 description: "LLD unified linker executable (lld, ld.lld, lld-link, ld64.lld, wasm-ld) (lld/tools/lld)"
 abi_surface: tool
+compat_ring: 0
 url_template: "https://github.com/llvm/llvm-project/releases/download/llvmorg-{version}/llvm-project-{version}.src.tar.xz"
 source:
   url: "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.7/llvm-project-23.1.7.src.tar.xz"
   strip: 1
-  extract_paths:
-    - "*/lld/*"
-    - "*/cmake/*"
+  extract_paths: ["*/lld/*", "*/cmake/*"]
 dependencies: ["llvm-project/lld/elf", "llvm-project/lld/coff", "llvm-project/lld/macho", "llvm-project/lld/wasm", "suites/cmake"]
 
 features: {}

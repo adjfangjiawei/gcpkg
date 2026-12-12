@@ -1,3 +1,5 @@
-project: abseil-crc-demo
+name: abseil-crc-01-crc32c
+version: 0.1.0
 dependencies:
   - abseil/crc
+project: "abseil-crc-demo"

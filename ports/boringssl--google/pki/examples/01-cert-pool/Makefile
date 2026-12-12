@@ -3,7 +3,7 @@ CPPFLAGS ?=
 CXXFLAGS ?=
 LDFLAGS ?=
 LDLIBS ?=
-OUT := .gcpkg/build/boringssl_pki_demo
+OUT := .gcpkg/build/boringssl_pki_01_cert_pool
 
 all: $(OUT)
 

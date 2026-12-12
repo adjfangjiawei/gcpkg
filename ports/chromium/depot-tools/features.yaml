@@ -1,10 +1,12 @@
 schema: 1
 port: chromium/depot-tools
 version: "main"
-license: BSD-3-Clause
+version_range: "main"
+license: "BSD-3-Clause"
 homepage: "https://commondatastorage.googleapis.com/chrome-infra-docs/flat/depot_tools/docs/html/depot_tools.html"
 description: "Chromium depot_tools toolchain (gclient, fetch, autoninja, siso, cipd, vpython3, git-cl, roll-dep)"
 abi_surface: tool
+compat_ring: 0
 url_template: "https://chromium.googlesource.com/chromium/tools/depot_tools/+archive/refs/heads/{version}.tar.gz"
 source:
   url: "https://chromium.googlesource.com/chromium/tools/depot_tools/+archive/refs/heads/main.tar.gz"
@@ -13,7 +15,7 @@ dependencies: ["suites/gn"]
 
 options:
   auto_update:
-    type: bool
+    type: "bool"
     default: false
     description: "Allow depot_tools to self-update on invocation (DEPOT_TOOLS_UPDATE=0 when false for hermetic builds)"
 

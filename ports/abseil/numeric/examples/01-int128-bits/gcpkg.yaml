@@ -1,3 +1,5 @@
-project: abseil-numeric-demo
+name: abseil-numeric-01-int128-bits
+version: 0.1.0
 dependencies:
   - abseil/numeric
+project: "abseil-numeric-demo"

@@ -1,6 +1,6 @@
 import("//.gcpkg/inject/gcpkg-gn.gni")
 
-executable("libevent_extra_demo") {
+executable("libevent_extra_01_http_uri_parse") {
   sources = [ "src/main.c" ]
   include_dirs = gcpkg_include_dirs
   lib_dirs = gcpkg_lib_dirs

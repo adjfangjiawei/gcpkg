@@ -1,6 +1,8 @@
 schema: 1
 port: suites/compression
 version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+compat_ring: 0
 license: "Zlib"
 homepage: "https://zlib.net"
 description: "Modular umbrella bundle for C/C++ compression codecs (zlib, bzip2, xz, lz4, zstd, brotli, snappy, lzo, libdeflate, miniz)"

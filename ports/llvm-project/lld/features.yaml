@@ -6,6 +6,7 @@ license: "Apache-2.0 WITH LLVM-exception"
 homepage: "https://lld.llvm.org"
 description: "LLD subproject umbrella composing atomic Common, ELF, COFF, MachO, Wasm linkers and CLI"
 abi_surface: tool
+compat_ring: 0
 dependencies: []
 
 features:

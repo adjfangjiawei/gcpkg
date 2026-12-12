@@ -1,10 +1,12 @@
 schema: 1
 port: gn--timniederhausen
 version: "2026.02-3dff66e"
-license: BSD-3-Clause
+version_range: "2026.0.0..2031.99.99"
+license: "BSD-3-Clause"
 homepage: "https://gn.googlesource.com/gn"
 description: "GN meta-build tool built from pinned GitHub mirror; depends on ninja"
 abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/timniederhausen/gn/tar.gz/{version}"
 source:
   url: "https://codeload.github.com/timniederhausen/gn/tar.gz/3dff66ec91e3e0f39ab1b00cf7abcc6b097bae35"
@@ -14,29 +16,29 @@ dependencies: ["ninja--ninja-build"]
 
 options:
   debug:
-    type: bool
+    type: "bool"
     default: false
     on_args: ["--debug"]
-    description: Build GN with debug symbols and assertions
+    description: "Build GN with debug symbols and assertions"
   no_last_commit_position:
-    type: bool
+    type: "bool"
     default: true
     on_args: ["--no-last-commit-position"]
-    description: Skip git commit position detection when building from tarball
+    description: "Skip git commit position detection when building from tarball"
   no_strip:
-    type: bool
+    type: "bool"
     default: false
     on_args: ["--no-strip"]
-    description: Do not strip the gn binary
+    description: "Do not strip the gn binary"
   no_static_libstdc:
-    type: bool
+    type: "bool"
     default: false
     on_args: ["--no-static-libstdc++"]
-    description: Link dynamically against libstdc++
+    description: "Link dynamically against libstdc++"
   use_lto:
-    type: bool
+    type: "bool"
     default: false
     on_args: ["--use-lto"]
-    description: Enable link-time optimization
+    description: "Enable link-time optimization"
 
 features: {}

@@ -1,6 +1,6 @@
 import("//.gcpkg/inject/gcpkg-gn.gni")
 
-executable("libevent_openssl_demo") {
+executable("libevent_openssl_01_ssl_bufferevent") {
   sources = [ "src/main.c" ]
   include_dirs = gcpkg_include_dirs
   lib_dirs = gcpkg_lib_dirs

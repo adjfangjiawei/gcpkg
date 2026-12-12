@@ -3,13 +3,13 @@ CPPFLAGS ?=
 CFLAGS ?=
 LDFLAGS ?=
 LDLIBS ?=
-OUT := .gcpkg/build/mbedtls_all_modules_demo
+OUT := .gcpkg/build/mbedtls_01_all_modules
 
 all: $(OUT)
 
 $(OUT): src/main.c
 	@mkdir -p .gcpkg/build
-	$(CC) -std=c99 -O2 $(CPPFLAGS) $(CFLAGS) src/main.c $(LDFLAGS) $(LDLIBS) -o $(OUT)
+	$(CC) -std=c11 -O2 $(CPPFLAGS) $(CFLAGS) src/main.c $(LDFLAGS) $(LDLIBS) -o $(OUT)
 
 clean:
 	rm -f $(OUT)

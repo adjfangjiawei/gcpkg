@@ -2,32 +2,28 @@ schema: 1
 port: boringssl--google/crypto
 version: "0.20250114.0"
 version_range: "0.20240000.0..0.20999999.0"
-license: ISC
+license: "ISC"
 homepage: "https://boringssl.googlesource.com/boringssl"
 description: "Chromium BoringSSL atomic libcrypto cryptography library (zero deps, pure C ABI)"
 abi_surface: c
+compat_ring: 0
 url_template: "https://codeload.github.com/google/boringssl/tar.gz/refs/tags/{version}"
 source:
   url: "https://codeload.github.com/google/boringssl/tar.gz/refs/tags/0.20250114.0"
   strip: 1
-  extract_paths:
-    - "*/gen/sources.cmake"
-    - "*/include/*"
-    - "*/crypto/*"
-    - "*/gen/bcm/*"
-    - "*/third_party/fiat/*"
+  extract_paths: ["*/gen/sources.cmake", "*/include/*", "*/crypto/*", "*/gen/bcm/*", "*/third_party/fiat/*"]
 dependencies: []
 
 options:
   openssl_no_asm:
-    type: bool
+    type: "bool"
     default: false
-    define: OPENSSL_NO_ASM
+    define: "OPENSSL_NO_ASM"
     description: "Disable hand-written assembly implementations (pure portable C/C++ fallback)"
   openssl_small:
-    type: bool
+    type: "bool"
     default: false
-    define: OPENSSL_SMALL
+    define: "OPENSSL_SMALL"
     description: "Reduce binary size at the expense of cryptographic throughput"
 
 features:

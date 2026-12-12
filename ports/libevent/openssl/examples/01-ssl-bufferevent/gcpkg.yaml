@@ -1,3 +1,5 @@
-project: libevent-openssl-demo
+name: libevent-openssl-01-ssl-bufferevent
+version: 0.1.0
 dependencies:
   - libevent/openssl
+project: "libevent-openssl-demo"

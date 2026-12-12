@@ -1,6 +1,8 @@
 schema: 1
 port: channels/system
 version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+compat_ring: 0
 license: 0BSD
 homepage: "https://github.com/adjfangjiawei/gcpkg"
 description: "Raw host system prefix (/usr or GCPKG_SYSTEM_PREFIX) channel plugin"

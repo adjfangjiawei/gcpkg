@@ -1,10 +1,12 @@
 schema: 1
 port: zig--ziglang
 version: "0.11.0"
+version_range: "0.0.0..5.99.99"
 license: "MIT"
 homepage: "https://ziglang.org"
 description: "Zig 0.11.0 toolchain tool port for ZURI"
 abi_surface: tool
+compat_ring: 0
 url_template: "https://ziglang.org/download/{version}/zig-linux-x86_64-{version}.tar.xz"
 source:
   url: "https://ziglang.org/download/0.11.0/zig-linux-x86_64-0.11.0.tar.xz"
@@ -12,53 +14,50 @@ source:
   strip: 1
 dependencies: []
 
-# Official Zig 0.11.0 prebuilt toolchain, installed fully inside the store.
-# This is a tool port (not a C/C++ library): its bin/ is exported so the
-# source-built `zuri` Zig library can call `zig` without any host toolchain.
 options:
   tests:
-    type: bool
+    type: "bool"
     default: false
-    description: Run upstream verification/test suite during installation
+    description: "Run upstream verification/test suite during installation"
   sanity:
-    type: bool
+    type: "bool"
     default: true
-    description: Run consumer compile/link sanity probe after installation
+    description: "Run consumer compile/link sanity probe after installation"
 
 features:
   toolchain:
     default: true
-    description: Install the official Zig 0.11.0 executable, lib and support files
+    description: "Install the official Zig 0.11.0 executable, lib and support files"
     args: []
   no-toolchain:
     default: false
-    description: Opt out of the toolchain files
+    description: "Opt out of the toolchain files"
     conflicts: ["toolchain"]
     args: []
   docs:
     default: true
-    description: Install doc/langref.html into share/doc/zig
+    description: "Install doc/langref.html into share/doc/zig"
     args: []
   no-docs:
     default: false
-    description: Opt out of the language reference
+    description: "Opt out of the language reference"
     conflicts: ["docs"]
     args: []
   license:
     default: true
-    description: Install LICENSE and README.md
+    description: "Install LICENSE and README.md"
     args: []
   no-license:
     default: false
-    description: Opt out of the license files
+    description: "Opt out of the license files"
     conflicts: ["license"]
     args: []
   sanity:
     default: true
-    description: Run zig version and compile/run a real hello.zig translation unit
+    description: "Run zig version and compile/run a real hello.zig translation unit"
     args: []
   no-sanity:
     default: false
-    description: Opt out of the Zig sanity check
+    description: "Opt out of the Zig sanity check"
     conflicts: ["sanity"]
     args: []

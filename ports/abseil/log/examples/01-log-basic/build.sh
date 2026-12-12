@@ -2,6 +2,11 @@
 set -eu
 . ./.gcpkg/inject/gcpkg-env.sh
 mkdir -p .gcpkg/build
-PC_FLAGS="$(pkg-config --cflags --libs absl_log absl_log_initialize)"
-# shellcheck disable=SC2086
-${CXX:-clang++} -std=c++17 -O2 src/main.cpp $PC_FLAGS -fuse-ld=lld -o .gcpkg/build/abseil_log_demo
+if command -v pkg-config >/dev/null 2>&1 && pkg-config --exists abseil-log; then
+  PC_FLAGS="$(pkg-config --cflags --libs abseil-log)"
+  # shellcheck disable=SC2086
+  ${CXX:-clang++} -std=c++17 -O2 src/main.cpp $PC_FLAGS -fuse-ld=lld -o .gcpkg/build/abseil_log_01_log_basic
+else
+  # shellcheck disable=SC2086
+  ${CXX:-clang++} -std=c++17 -O2 ${GCPKG_CPPFLAGS:-} src/main.cpp ${GCPKG_LDFLAGS:-} ${GCPKG_LDLIBS:-} -fuse-ld=lld -o .gcpkg/build/abseil_log_01_log_basic
+fi

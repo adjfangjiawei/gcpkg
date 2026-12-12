@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for protobuf-umbrella-demo
+-- Direct gcpkg build (cc.executable) for protobuf-01-all-modules
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,13 +8,13 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "protobuf-umbrella-demo",
+    name = "protobuf-01-all-modules",
     dependencies = { "protobuf--protocolbuffers" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = true,
             sources = { "src/main.cpp" },
-            output = ctx.build_dir .. "/protobuf_umbrella_demo",
+            output = ctx.build_dir .. "/protobuf_01_all_modules",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
@@ -27,7 +27,7 @@ return {
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "protobuf-umbrella-demo",
+            tag = "protobuf-01-all-modules",
         }
         gcpkg.log.step("built " .. bin)
         return {}

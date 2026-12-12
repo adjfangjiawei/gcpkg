@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for abseil-synchronization-demo
+-- Direct gcpkg build (cc.executable) for abseil-synchronization-01-mutex-notification
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,13 +8,13 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "abseil-synchronization-demo",
+    name = "abseil-synchronization-01-mutex-notification",
     dependencies = { "abseil/synchronization" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = true,
             sources = { "src/main.cpp" },
-            output = ctx.build_dir .. "/abseil_synchronization_demo",
+            output = ctx.build_dir .. "/abseil_synchronization_01_mutex_notification",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
@@ -27,7 +27,7 @@ return {
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "abseil-synchronization-demo",
+            tag = "abseil-synchronization-01-mutex-notification",
         }
         gcpkg.log.step("built " .. bin)
         return {}

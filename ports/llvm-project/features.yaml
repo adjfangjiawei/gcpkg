@@ -6,11 +6,14 @@ license: "Apache-2.0 WITH LLVM-exception"
 homepage: "https://llvm.org"
 description: "LLVM Project monorepo umbrella mirroring upstream directory tree (binary host toolchain or atomic source subprojects)"
 abi_surface: tool
+compat_ring: 0
+scope: "system"
+relocation_policy: "reinstall"
 dependencies: []
 
 options:
   sdk_home:
-    type: string
+    type: "string"
     default: ""
     description: "Override LLVM/Clang host binary toolchain directory (overrides GCPKG_LLVM_HOME)"
 

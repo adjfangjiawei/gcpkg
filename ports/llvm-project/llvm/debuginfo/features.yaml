@@ -6,7 +6,8 @@ license: "Apache-2.0 WITH LLVM-exception"
 homepage: "https://llvm.org"
 description: "LLVM DebugInfo umbrella composing atomic MSF, CodeView, DWARF, PDB, BTF, and Symbolize"
 abi_surface: cxx
-stdlib_support: [libstdc++, libc++]
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 dependencies: []
 
 features:

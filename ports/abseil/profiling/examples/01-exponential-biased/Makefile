@@ -3,7 +3,7 @@ CPPFLAGS ?=
 CXXFLAGS ?=
 LDFLAGS ?=
 LDLIBS ?=
-OUT := .gcpkg/build/abseil_profiling_demo
+OUT := .gcpkg/build/abseil_profiling_01_exponential_biased
 
 all: $(OUT)
 

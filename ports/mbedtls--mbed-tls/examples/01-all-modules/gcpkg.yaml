@@ -1,3 +1,5 @@
-project: mbedtls-all-modules-demo
+name: mbedtls-01-all-modules
+version: 0.1.0
 dependencies:
   - mbedtls--mbed-tls
+project: "mbedtls-all-modules-demo"

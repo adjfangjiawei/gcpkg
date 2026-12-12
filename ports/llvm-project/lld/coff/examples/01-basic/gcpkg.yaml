@@ -1,0 +1,4 @@
+name: llvm-project-lld-coff-01-basic
+version: 0.1.0
+dependencies:
+  - llvm-project/lld/coff

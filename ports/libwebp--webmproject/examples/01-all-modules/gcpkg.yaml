@@ -1,3 +1,5 @@
-project: libwebp-all-modules-demo
+name: libwebp-01-all-modules
+version: 0.1.0
 dependencies:
   - libwebp--webmproject
+project: "libwebp-all-modules-demo"

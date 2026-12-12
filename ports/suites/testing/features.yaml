@@ -1,6 +1,8 @@
 schema: 1
 port: suites/testing
 version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+compat_ring: 0
 license: "MIT"
 homepage: "https://github.com/catchorg/Catch2"
 description: "Modular umbrella bundle for C/C++ unit testing, mocking, and microbenchmarking"

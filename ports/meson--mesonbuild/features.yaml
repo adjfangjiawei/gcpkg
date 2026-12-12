@@ -1,10 +1,12 @@
 schema: 1
 port: meson--mesonbuild
 version: "1.12.1"
-license: Apache-2.0
+version_range: "1.0.0..6.99.99"
+license: "Apache-2.0"
 homepage: "https://mesonbuild.com"
 description: "Meson build system tool port (self-contained Python sources + Ninja)"
 abi_surface: tool
+compat_ring: 0
 url_template: "https://codeload.github.com/mesonbuild/meson/tar.gz/refs/tags/{version}"
 source:
   url: "https://codeload.github.com/mesonbuild/meson/tar.gz/refs/tags/1.12.1"
@@ -14,17 +16,17 @@ dependencies: ["ninja--ninja-build"]
 
 options:
   python:
-    type: string
+    type: "string"
     default: ""
-    description: Override Python interpreter path used by the meson wrapper
+    description: "Override Python interpreter path used by the meson wrapper"
 
 features:
   source_python:
     default: true
-    description: Use source-built gcpkg python port (self-contained)
+    description: "Use source-built gcpkg python port (self-contained)"
     requires: ["python"]
     conflicts: ["system_python"]
   system_python:
     default: false
-    description: Lightweight mode using host python3 (fast install, coexists with meson[source_python])
+    description: "Lightweight mode using host python3 (fast install, coexists with meson[source_python])"
     conflicts: ["source_python"]

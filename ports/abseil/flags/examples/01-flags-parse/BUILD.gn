@@ -1,6 +1,6 @@
 import("//.gcpkg/inject/gcpkg-gn.gni")
 
-executable("abseil_flags_demo") {
+executable("abseil_flags_01_flags_parse") {
   sources = [ "src/main.cpp" ]
   include_dirs = gcpkg_include_dirs
   lib_dirs = gcpkg_lib_dirs

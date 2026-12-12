@@ -3,7 +3,7 @@ CPPFLAGS ?=
 CXXFLAGS ?=
 LDFLAGS ?=
 LDLIBS ?=
-OUT := .gcpkg/build/protobuf_full_demo
+OUT := .gcpkg/build/protobuf_full_01_dynamic_descriptor
 
 all: $(OUT)
 

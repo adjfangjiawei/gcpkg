@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for abseil-functional-demo
+-- Direct gcpkg build (cc.executable) for abseil-functional-01-function-ref
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,13 +8,13 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "abseil-functional-demo",
+    name = "abseil-functional-01-function-ref",
     dependencies = { "abseil/functional" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = true,
             sources = { "src/main.cpp" },
-            output = ctx.build_dir .. "/abseil_functional_demo",
+            output = ctx.build_dir .. "/abseil_functional_01_function_ref",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
@@ -27,7 +27,7 @@ return {
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "abseil-functional-demo",
+            tag = "abseil-functional-01-function-ref",
         }
         gcpkg.log.step("built " .. bin)
         return {}

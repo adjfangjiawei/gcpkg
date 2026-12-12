@@ -1,0 +1,4 @@
+name: chromium-components-url-formatter-01-basic
+version: 0.1.0
+dependencies:
+  - chromium/components/url-formatter

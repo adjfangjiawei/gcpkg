@@ -1,3 +1,5 @@
-project: abseil-all-modules
+name: abseil-01-all-modules
+version: 0.1.0
 dependencies:
   - abseil
+project: "abseil-all-modules"

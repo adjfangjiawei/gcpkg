@@ -3,7 +3,7 @@ CPPFLAGS ?=
 CXXFLAGS ?=
 LDFLAGS ?=
 LDLIBS ?=
-OUT := .gcpkg/build/abseil_algorithm_demo
+OUT := .gcpkg/build/abseil_algorithm_01_container_algo
 
 all: $(OUT)
 

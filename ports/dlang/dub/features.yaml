@@ -1,15 +1,18 @@
 schema: 1
 port: dlang/dub
 version: "1.43.0"
+version_range: "1.0.0..6.99.99"
 license: "MIT"
 homepage: "https://dub.pm"
 description: "D Language package and build manager (provided by LDC2 toolchain)"
 abi_surface: tool
+compat_ring: 0
 dependencies: ["dlang/ldc"]
 
 options: {}
+
 features:
   default:
     default: true
-    description: DUB package manager via LDC2 toolchain
+    description: "DUB package manager via LDC2 toolchain"
     args: []

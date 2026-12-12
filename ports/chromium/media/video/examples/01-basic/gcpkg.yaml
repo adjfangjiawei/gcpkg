@@ -1,0 +1,4 @@
+name: chromium-media-video-01-basic
+version: 0.1.0
+dependencies:
+  - chromium/media/video

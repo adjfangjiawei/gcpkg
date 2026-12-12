@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for abseil-debugging-demo
+-- Direct gcpkg build (cc.executable) for abseil-debugging-01-stacktrace
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,13 +8,13 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "abseil-debugging-demo",
+    name = "abseil-debugging-01-stacktrace",
     dependencies = { "abseil/debugging" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = true,
             sources = { "src/main.cpp" },
-            output = ctx.build_dir .. "/abseil_debugging_demo",
+            output = ctx.build_dir .. "/abseil_debugging_01_stacktrace",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
@@ -27,7 +27,7 @@ return {
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "abseil-debugging-demo",
+            tag = "abseil-debugging-01-stacktrace",
         }
         gcpkg.log.step("built " .. bin)
         return {}

@@ -3,7 +3,7 @@ CPPFLAGS ?=
 CXXFLAGS ?=
 LDFLAGS ?=
 LDLIBS ?=
-OUT := .gcpkg/build/abseil_cleanup_demo
+OUT := .gcpkg/build/abseil_cleanup_01_scope_guard
 
 all: $(OUT)
 

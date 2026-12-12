@@ -1,0 +1,4 @@
+name: chromium-base-task-01-basic
+version: 0.1.0
+dependencies:
+  - chromium/base/task

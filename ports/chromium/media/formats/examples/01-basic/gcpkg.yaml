@@ -1,0 +1,4 @@
+name: chromium-media-formats-01-basic
+version: 0.1.0
+dependencies:
+  - chromium/media/formats

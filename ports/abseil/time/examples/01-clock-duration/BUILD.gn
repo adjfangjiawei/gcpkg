@@ -1,6 +1,6 @@
 import("//.gcpkg/inject/gcpkg-gn.gni")
 
-executable("abseil_time_demo") {
+executable("abseil_time_01_clock_duration") {
   sources = [ "src/main.cpp" ]
   include_dirs = gcpkg_include_dirs
   lib_dirs = gcpkg_lib_dirs

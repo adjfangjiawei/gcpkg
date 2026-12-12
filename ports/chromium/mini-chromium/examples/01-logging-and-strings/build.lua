@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for mini-chromium-demo
+-- Direct gcpkg build (cc.executable) for chromium-mini-chromium-01-logging-and-strings
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,13 +8,13 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "mini-chromium-demo",
+    name = "chromium-mini-chromium-01-logging-and-strings",
     dependencies = { "chromium/mini-chromium" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = true,
             sources = { "src/main.cpp" },
-            output = ctx.build_dir .. "/mini_chromium_demo",
+            output = ctx.build_dir .. "/chromium_mini_chromium_01_logging_and_strings",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
@@ -27,7 +27,7 @@ return {
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "mini-chromium-demo",
+            tag = "chromium-mini-chromium-01-logging-and-strings",
         }
         gcpkg.log.step("built " .. bin)
         return {}

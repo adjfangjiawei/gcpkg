@@ -1,0 +1,4 @@
+name: llvm-project-llvm-debuginfo-codeview-01-basic
+version: 0.1.0
+dependencies:
+  - llvm-project/llvm/debuginfo/codeview

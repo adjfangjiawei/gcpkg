@@ -1,1 +1,5 @@
-project: absl-base-casts-call-once
+name: abseil-base-02-casts-macros-call-once
+version: 0.1.0
+dependencies:
+  - abseil/base
+project: "absl-base-casts-call-once"

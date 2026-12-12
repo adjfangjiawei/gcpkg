@@ -1,6 +1,8 @@
-project: abseil-subset-features
+name: abseil-02-subset-features
+version: 0.1.0
 dependencies:
   - abseil
+project: "abseil-subset-features"
 features:
   abseil:
-    disable: [log, flags, random]
+    disable: ["log", "flags", "random"]

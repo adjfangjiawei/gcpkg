@@ -1,6 +1,8 @@
 schema: 1
 port: dlang/build-rules
 version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+compat_ring: 0
 license: "MIT"
 homepage: "https://dub.pm"
 description: "D Language DUB build-system adapter rules (prefers LDC2+LLD or DMD, isolated DUB_HOME)"

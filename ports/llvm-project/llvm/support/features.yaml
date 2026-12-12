@@ -6,7 +6,8 @@ license: "Apache-2.0 WITH LLVM-exception"
 homepage: "https://llvm.org"
 description: "LLVM Support & ADT foundational C++ library (llvm/lib/Support)"
 abi_surface: cxx
-stdlib_support: [libstdc++, libc++]
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://github.com/llvm/llvm-project/releases/download/llvmorg-{version}/llvm-{version}.src.tar.xz"
 source:
   url: "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.7/llvm-23.1.7.src.tar.xz"

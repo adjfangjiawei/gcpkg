@@ -3,7 +3,7 @@ CPPFLAGS ?=
 CXXFLAGS ?=
 LDFLAGS ?=
 LDLIBS ?=
-OUT := .gcpkg/build/utf8_range_demo
+OUT := .gcpkg/build/utf8_range_01_utf8_validate
 
 all: $(OUT)
 

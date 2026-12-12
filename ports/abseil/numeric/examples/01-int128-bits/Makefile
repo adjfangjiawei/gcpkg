@@ -3,7 +3,7 @@ CPPFLAGS ?=
 CXXFLAGS ?=
 LDFLAGS ?=
 LDLIBS ?=
-OUT := .gcpkg/build/abseil_numeric_demo
+OUT := .gcpkg/build/abseil_numeric_01_int128_bits
 
 all: $(OUT)
 

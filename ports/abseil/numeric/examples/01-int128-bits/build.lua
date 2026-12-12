@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for abseil-numeric-demo
+-- Direct gcpkg build (cc.executable) for abseil-numeric-01-int128-bits
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,13 +8,13 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "abseil-numeric-demo",
+    name = "abseil-numeric-01-int128-bits",
     dependencies = { "abseil/numeric" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = true,
             sources = { "src/main.cpp" },
-            output = ctx.build_dir .. "/abseil_numeric_demo",
+            output = ctx.build_dir .. "/abseil_numeric_01_int128_bits",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
@@ -27,7 +27,7 @@ return {
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "abseil-numeric-demo",
+            tag = "abseil-numeric-01-int128-bits",
         }
         gcpkg.log.step("built " .. bin)
         return {}

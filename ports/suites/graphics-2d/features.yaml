@@ -1,6 +1,8 @@
 schema: 1
 port: suites/graphics-2d
 version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+compat_ring: 0
 license: "MIT"
 homepage: "https://freetype.org"
 description: "Modular umbrella bundle for 2D vector/text rendering (freetype, harfbuzz, cairo, lunasvg, thorvg, msdfgen, blend2d)"

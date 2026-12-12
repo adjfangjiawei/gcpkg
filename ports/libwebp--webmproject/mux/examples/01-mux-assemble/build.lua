@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for libwebp-mux-demo
+-- Direct gcpkg build (cc.executable) for libwebp-mux-01-mux-assemble
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,26 +8,26 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "libwebp-mux-demo",
+    name = "libwebp-mux-01-mux-assemble",
     dependencies = { "libwebp--webmproject/mux" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = false,
             sources = { "src/main.c" },
-            output = ctx.build_dir .. "/libwebp_mux_demo",
+            output = ctx.build_dir .. "/libwebp_mux_01_mux_assemble",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
             libs = ctx.libs,
             link_flags = ctx.link_flags,
             defines = ctx.defines,
-            flags = { "-O2" },
+            flags = { "-std=c11", "-O2" },
             cwd = ctx.project_dir,
             compiler = ctx.compiler and ctx.compiler.cc or nil,
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "libwebp-mux-demo",
+            tag = "libwebp-mux-01-mux-assemble",
         }
         gcpkg.log.step("built " .. bin)
         return {}

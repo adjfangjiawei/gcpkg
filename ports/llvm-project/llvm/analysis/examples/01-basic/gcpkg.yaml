@@ -1,0 +1,4 @@
+name: llvm-project-llvm-analysis-01-basic
+version: 0.1.0
+dependencies:
+  - llvm-project/llvm/analysis

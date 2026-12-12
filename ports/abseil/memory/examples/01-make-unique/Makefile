@@ -3,7 +3,7 @@ CPPFLAGS ?=
 CXXFLAGS ?=
 LDFLAGS ?=
 LDLIBS ?=
-OUT := .gcpkg/build/abseil_memory_demo
+OUT := .gcpkg/build/abseil_memory_01_make_unique
 
 all: $(OUT)
 

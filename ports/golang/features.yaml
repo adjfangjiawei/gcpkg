@@ -1,10 +1,12 @@
 schema: 1
 port: golang
 version: "1.24.1"
+version_range: "1.0.0..6.99.99"
 license: "BSD-3-Clause"
 homepage: "https://go.dev"
 description: "Official standalone Go programming language toolchain (go, gofmt)"
 abi_surface: tool
+compat_ring: 0
 url_template: "https://go.dev/dl/go{version}.linux-amd64.tar.gz"
 source:
   url: "https://go.dev/dl/go1.24.1.linux-amd64.tar.gz"
@@ -13,17 +15,18 @@ dependencies: []
 
 options:
   go_arch:
-    type: enum
+    type: "enum"
     default: "amd64"
     values: ["amd64", "arm64"]
     description: "Target architecture for standalone Go toolchain"
+
 features:
   sanity:
     default: true
-    description: Run go version smoke check after install
+    description: "Run go version smoke check after install"
     args: []
   no-sanity:
     default: false
-    description: Skip post-install smoke check
+    description: "Skip post-install smoke check"
     conflicts: ["sanity"]
     args: []

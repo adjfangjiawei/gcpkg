@@ -2,37 +2,34 @@ schema: 1
 port: abseil/flags
 version: "20240722.0"
 version_range: "20230802.0..20269999.0"
-license: Apache-2.0
+license: "Apache-2.0"
 homepage: "https://abseil.io"
 description: "Abseil atomic command-line flags library (ABSL_FLAG, ParseCommandLine)"
 abi_surface: cxx
-stdlib_support: [libstdc++, libc++]
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://codeload.github.com/abseil/abseil-cpp/tar.gz/refs/tags/{version}"
 source:
   url: "https://codeload.github.com/abseil/abseil-cpp/tar.gz/refs/tags/20240722.0"
   strip: 1
-  extract_paths:
-    - "*/CMakeLists.txt"
-    - "*/CMake/*"
-    - "*/absl/copts/*"
-    - "*/absl/flags/*"
+  extract_paths: ["*/CMakeLists.txt", "*/CMake/*", "*/absl/copts/*", "*/absl/flags/*"]
 dependencies: ["abseil/headers", "abseil/algorithm", "abseil/base", "abseil/container", "abseil/meta", "abseil/numeric", "abseil/strings", "abseil/synchronization", "abseil/types", "abseil/utility"]
 
 options:
   absl_enable_install:
-    type: bool
+    type: "bool"
     default: true
-    define: ABSL_ENABLE_INSTALL
+    define: "ABSL_ENABLE_INSTALL"
     description: "Generate install rules, CMake exports, and pkg-config files"
   absl_propagate_cxx_std:
-    type: bool
+    type: "bool"
     default: true
-    define: ABSL_PROPAGATE_CXX_STD
+    define: "ABSL_PROPAGATE_CXX_STD"
     description: "Propagate C++ standard compile features to downstream targets"
   absl_use_system_includes:
-    type: bool
+    type: "bool"
     default: false
-    define: ABSL_USE_SYSTEM_INCLUDES
+    define: "ABSL_USE_SYSTEM_INCLUDES"
     description: "Mark Abseil headers as SYSTEM includes"
 
 features:

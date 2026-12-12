@@ -1,6 +1,6 @@
 import("//.gcpkg/inject/gcpkg-gn.gni")
 
-executable("boringssl_crypto_demo") {
+executable("boringssl_crypto_01_sha256_and_hmac") {
   sources = [ "src/main.c" ]
   include_dirs = gcpkg_include_dirs
   lib_dirs = gcpkg_lib_dirs

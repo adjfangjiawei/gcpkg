@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for libevent-extra-demo
+-- Direct gcpkg build (cc.executable) for libevent-extra-01-http-uri-parse
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,26 +8,26 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "libevent-extra-demo",
+    name = "libevent-extra-01-http-uri-parse",
     dependencies = { "libevent/extra" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = false,
             sources = { "src/main.c" },
-            output = ctx.build_dir .. "/libevent_extra_demo",
+            output = ctx.build_dir .. "/libevent_extra_01_http_uri_parse",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
             libs = ctx.libs,
             link_flags = ctx.link_flags,
             defines = ctx.defines,
-            flags = { "-O2" },
+            flags = { "-std=c11", "-O2" },
             cwd = ctx.project_dir,
             compiler = ctx.compiler and ctx.compiler.cc or nil,
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "libevent-extra-demo",
+            tag = "libevent-extra-01-http-uri-parse",
         }
         gcpkg.log.step("built " .. bin)
         return {}

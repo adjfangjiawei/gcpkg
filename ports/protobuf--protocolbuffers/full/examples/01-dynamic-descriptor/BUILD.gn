@@ -1,6 +1,6 @@
 import("//.gcpkg/inject/gcpkg-gn.gni")
 
-executable("protobuf_full_demo") {
+executable("protobuf_full_01_dynamic_descriptor") {
   sources = [ "src/main.cpp" ]
   include_dirs = gcpkg_include_dirs
   lib_dirs = gcpkg_lib_dirs

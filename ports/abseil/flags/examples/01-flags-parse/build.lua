@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for abseil-flags-demo
+-- Direct gcpkg build (cc.executable) for abseil-flags-01-flags-parse
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,13 +8,13 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "abseil-flags-demo",
+    name = "abseil-flags-01-flags-parse",
     dependencies = { "abseil/flags" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = true,
             sources = { "src/main.cpp" },
-            output = ctx.build_dir .. "/abseil_flags_demo",
+            output = ctx.build_dir .. "/abseil_flags_01_flags_parse",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
@@ -27,7 +27,7 @@ return {
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "abseil-flags-demo",
+            tag = "abseil-flags-01-flags-parse",
         }
         gcpkg.log.step("built " .. bin)
         return {}

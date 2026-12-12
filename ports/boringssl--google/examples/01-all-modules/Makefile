@@ -3,7 +3,7 @@ CPPFLAGS ?=
 CXXFLAGS ?=
 LDFLAGS ?=
 LDLIBS ?=
-OUT := .gcpkg/build/boringssl_umbrella_demo
+OUT := .gcpkg/build/boringssl_01_all_modules
 
 all: $(OUT)
 

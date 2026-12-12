@@ -2,11 +2,12 @@ schema: 1
 port: chromium/mini-chromium
 version: "main"
 version_range: "main"
-license: BSD-3-Clause
+license: "BSD-3-Clause"
 homepage: "https://chromium.googlesource.com/chromium/mini_chromium"
 description: "Chromium standalone mini_chromium base library (logging, files, strings, numerics, threads)"
 abi_surface: cxx
 stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://chromium.googlesource.com/chromium/mini_chromium/+archive/refs/heads/{version}.tar.gz"
 source:
   url: "https://chromium.googlesource.com/chromium/mini_chromium/+archive/refs/heads/main.tar.gz"
@@ -14,6 +15,7 @@ source:
 dependencies: []
 
 options: {}
+
 features:
   static:
     default: true

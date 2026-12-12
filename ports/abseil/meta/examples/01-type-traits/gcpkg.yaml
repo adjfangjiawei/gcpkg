@@ -1,3 +1,5 @@
-project: abseil-meta-demo
+name: abseil-meta-01-type-traits
+version: 0.1.0
 dependencies:
   - abseil/meta
+project: "abseil-meta-demo"

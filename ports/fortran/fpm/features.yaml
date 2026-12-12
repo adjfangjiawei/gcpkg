@@ -1,15 +1,18 @@
 schema: 1
 port: fortran/fpm
 version: "0.14.0"
+version_range: "0.0.0..5.99.99"
 license: "MIT"
 homepage: "https://fpm.fortran-lang.org"
 description: "Fortran Package Manager (fpm) build system and package manager CLI"
 abi_surface: tool
+compat_ring: 0
 dependencies: []
 
 options: {}
+
 features:
   default:
     default: true
-    description: Official fpm prebuilt Linux CLI
+    description: "Official fpm prebuilt Linux CLI"
     args: []

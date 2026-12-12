@@ -1,1 +1,5 @@
-project: pkgconf-cli-check
+name: pkgconf-cli-cli_check
+version: 0.1.0
+dependencies:
+  - pkgconf/cli
+project: "pkgconf-cli-check"

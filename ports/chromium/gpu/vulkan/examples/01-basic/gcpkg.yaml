@@ -1,0 +1,4 @@
+name: chromium-gpu-vulkan-01-basic
+version: 0.1.0
+dependencies:
+  - chromium/gpu/vulkan

@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for abseil-algorithm-demo
+-- Direct gcpkg build (cc.executable) for abseil-algorithm-01-container-algo
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,13 +8,13 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "abseil-algorithm-demo",
+    name = "abseil-algorithm-01-container-algo",
     dependencies = { "abseil/algorithm" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = true,
             sources = { "src/main.cpp" },
-            output = ctx.build_dir .. "/abseil_algorithm_demo",
+            output = ctx.build_dir .. "/abseil_algorithm_01_container_algo",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
@@ -27,7 +27,7 @@ return {
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "abseil-algorithm-demo",
+            tag = "abseil-algorithm-01-container-algo",
         }
         gcpkg.log.step("built " .. bin)
         return {}

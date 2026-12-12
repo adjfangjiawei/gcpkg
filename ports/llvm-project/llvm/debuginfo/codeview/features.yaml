@@ -6,14 +6,13 @@ license: "Apache-2.0 WITH LLVM-exception"
 homepage: "https://llvm.org"
 description: "LLVM DebugInfo CodeView debug format library (llvm/lib/DebugInfo/CodeView)"
 abi_surface: cxx
-stdlib_support: [libstdc++, libc++]
+stdlib_support: ["libstdc++", "libc++"]
+compat_ring: 0
 url_template: "https://github.com/llvm/llvm-project/releases/download/llvmorg-{version}/llvm-{version}.src.tar.xz"
 source:
   url: "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.7/llvm-23.1.7.src.tar.xz"
   strip: 1
-  extract_paths:
-    - "*/lib/DebugInfo/CodeView/*"
-    - "*/include/llvm/DebugInfo/CodeView/*"
+  extract_paths: ["*/lib/DebugInfo/CodeView/*", "*/include/llvm/DebugInfo/CodeView/*"]
 dependencies: ["llvm-project/build-rules", "llvm-project/llvm/support", "llvm-project/llvm/debuginfo/msf", "suites/cmake"]
 
 features:

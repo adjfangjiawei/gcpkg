@@ -1,0 +1,4 @@
+name: chromium-ui-views-01-basic
+version: 0.1.0
+dependencies:
+  - chromium/ui/views

@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for abseil-subset-features
+-- Direct gcpkg build (cc.executable) for abseil-02-subset-features
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,13 +8,13 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "abseil-subset-features",
+    name = "abseil-02-subset-features",
     dependencies = { "abseil" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = true,
             sources = { "src/main.cpp" },
-            output = ctx.build_dir .. "/abseil_subset_features",
+            output = ctx.build_dir .. "/abseil_02_subset_features",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
@@ -27,7 +27,7 @@ return {
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "abseil-subset-features",
+            tag = "abseil-02-subset-features",
         }
         gcpkg.log.step("built " .. bin)
         return {}

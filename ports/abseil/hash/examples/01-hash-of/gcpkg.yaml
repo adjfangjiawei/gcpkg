@@ -1,3 +1,5 @@
-project: abseil-hash-demo
+name: abseil-hash-01-hash-of
+version: 0.1.0
 dependencies:
   - abseil/hash
+project: "abseil-hash-demo"

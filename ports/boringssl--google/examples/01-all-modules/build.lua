@@ -1,4 +1,4 @@
--- Direct gcpkg build (cc.executable) for boringssl-umbrella-demo
+-- Direct gcpkg build (cc.executable) for boringssl-01-all-modules
 -- Also supports in this same directory:
 --   gcpkg build --system cmake
 --   gcpkg build --system meson
@@ -8,13 +8,13 @@
 local cc = require("gcpkg.build.cc")
 
 return {
-    name = "boringssl-umbrella-demo",
+    name = "boringssl-01-all-modules",
     dependencies = { "boringssl--google" },
     build = function(ctx)
         local bin = cc.executable {
             cxx = true,
             sources = { "src/main.cpp" },
-            output = ctx.build_dir .. "/boringssl_umbrella_demo",
+            output = ctx.build_dir .. "/boringssl_01_all_modules",
             outdir = ctx.build_dir .. "/obj",
             includes = ctx.includes,
             libdirs = ctx.libdirs,
@@ -27,7 +27,7 @@ return {
             record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "boringssl-umbrella-demo",
+            tag = "boringssl-01-all-modules",
         }
         gcpkg.log.step("built " .. bin)
         return {}

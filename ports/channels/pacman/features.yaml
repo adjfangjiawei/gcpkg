@@ -1,6 +1,8 @@
 schema: 1
 port: channels/pacman
 version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+compat_ring: 0
 license: 0BSD
 homepage: "https://archlinux.org/pacman/"
 description: "Arch Linux / MSYS2 Pacman install channel plugin"

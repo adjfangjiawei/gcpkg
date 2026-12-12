@@ -1,6 +1,8 @@
 schema: 1
 port: suites/js-dev
 version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+compat_ring: 0
 license: "MIT"
 homepage: "https://nodejs.org"
 description: "Self-contained JavaScript/TypeScript toolchain suite (nodejs, prettier, typescript, esbuild, biome)"
