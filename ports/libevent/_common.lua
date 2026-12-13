@@ -26,15 +26,29 @@
 --      channel ports (`[system]`, `[apt]`, `[dnf]`, `[brew]`, `[pacman]`,
 --      `[vcpkg]`).
 
-local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
-local atomic = require("gcpkg.atomic")
-local triplet = require("gcpkg.triplet")
-local cc = require("gcpkg.build.cc")
-local channels = require("gcpkg.channels")
 
 local M = {}
+
+local function _lazy_recipe(ctx) return ctx.use("plugins/recipe") end
+local function _lazy_atomic(ctx) return ctx.use("plugins/recipe").atomic end
+local function _lazy_tc(ctx) return ctx.use("plugins/toolchain/c-toolchain") end
+local function _lazy_cc(ctx) return ctx.use("plugins/systems/cc") end
+local function _lazy_profile(ctx)
+    if ctx and ctx.has and ctx.has("plugins/toolchain/c-toolchain") then
+        return ctx.use("plugins/toolchain/c-toolchain").target_profile(ctx.target_facts)
+    end
+    return (ctx and ctx.target_facts) or {}
+end
+local function _handle_channel_mode(ctx)
+    if ctx and ctx.mode_def and type(ctx.mode_def.channel) == "table" and ctx.mode_def.channel.provider then
+        local ch = ctx.use(ctx.mode_def.channel.provider)
+        local fn = ch.install or ch.install_pkg
+        return fn(ctx, ctx.mode_def.channel, { version_range = ctx.doc and ctx.doc.version_range })
+    end
+    return nil
+end
 
 M.CHANNEL_PACKAGES = {
     apt = "libevent-dev",
@@ -49,7 +63,7 @@ M.CHANNEL_PACKAGES = {
 local function check_ver_range(ctx, ver)
     local lo, hi = tostring(ctx.version_range or ""):match("^(.-)%.%.(.+)$")
     if lo and hi and lo ~= "" and hi ~= "" then
-        atomic.check_version_range(ctx.name, ver, lo, hi)
+        _lazy_atomic(ctx).check_version_range(ctx.name, ver, lo, hi)
     end
 end
 
@@ -222,7 +236,7 @@ end
 
 -- Build the complete platform facts table for event-config.h from gcpkg.triplet.
 local function build_config_vars(ctx, meta)
-    local tf = triplet.facts()
+    local tf = _lazy_profile(ctx)
     local hdr = tf.headers or {}
     local fn = tf.functions or {}
     local sym = tf.defined or {}
@@ -537,11 +551,11 @@ local function build_via_cc(ctx, opts)
     end
 
     local ccBin = (ctx.compiler and ctx.compiler.cc) or (ctx.env and ctx.env.CC) or "clang"
-    local arBin = gcpkg.have("llvm-ar") and "llvm-ar" or "ar"
+    local arBin = (_lazy_tc(ctx).bintool("ar")) or "ar"
     local objDir = util.join(ctx.build_dir, "cc_" .. mod)
     fs.mkdirs(objDir)
 
-    local objs = cc.compile {
+    local objs = _lazy_cc(ctx).compile {
         sources = srcs,
         includes = incDirs,
         flags = cflags,
@@ -567,7 +581,7 @@ local function build_via_cc(ctx, opts)
         if sslDep and sslDep.prefix then
             rpathArgs[#rpathArgs + 1] = "-Wl,-rpath,$ORIGIN/../../" .. util.basename(sslDep.prefix) .. "/lib"
         end
-        local lcmd = { ccBin, "-shared", "-fuse-ld=lld", "-Wl,-soname," .. soname, "-o", util.join(libDir, outFile) }
+        local lcmd = util.concat({ ccBin, "-shared" }, _lazy_tc(ctx).linker_flags(), { "-Wl,-soname," .. soname, "-o", util.join(libDir, outFile) })
         for _, rp in ipairs(rpathArgs) do lcmd[#lcmd + 1] = rp end
         for _, o in ipairs(objs) do lcmd[#lcmd + 1] = o end
         for _, ld in ipairs(linkLibDirs) do lcmd[#lcmd + 1] = "-L" .. ld end
@@ -614,7 +628,7 @@ endif()
     local cfgLines = {}
     for _, d in ipairs(directDeps) do
         cfgLines[#cfgLines + 1] = string.format(
-            '  get_property(_dep_loaded GLOBAL PROPERTY _GCPKG_LIBEVENT_%s_LOADED)\n  if(NOT _dep_loaded)\n    find_package(%s CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../../../%s/lib/cmake/%s" "%s" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)\n  endif()',
+            '  get_property(_dep_loaded GLOBAL PROPERTY _GCPKG_LIBEVENT_%s_LOADED)\n  if(NOT _dep_loaded)\n    find_package(%s CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../../../%s/lib/cmake/%s" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)\n  endif()',
             d.mod, d.pkg, d.key, d.pkg, cmake_escape(d.cfg_dir)
         )
     end
@@ -687,7 +701,7 @@ function M.module_port(opts)
                     d.mod, d.pkg, dirEsc
                 )
                 cfgDepLines[#cfgDepLines + 1] = string.format(
-                    '  get_property(_dep_loaded GLOBAL PROPERTY _GCPKG_LIBEVENT_%s_LOADED)\n  if(NOT _dep_loaded)\n    find_package(%s CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../../../%s/lib/cmake/%s" "%s" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)\n  endif()',
+                    '  get_property(_dep_loaded GLOBAL PROPERTY _GCPKG_LIBEVENT_%s_LOADED)\n  if(NOT _dep_loaded)\n    find_package(%s CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../../../%s/lib/cmake/%s" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)\n  endif()',
                     d.mod, d.pkg, d.key, d.pkg, dirEsc
                 )
             end
@@ -916,7 +930,7 @@ install(FILES "${CMAKE_BINARY_DIR}/Libevent_%sConfigVersion.cmake"
 )
 
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/lib%s.pc" CONTENT
-"prefix=${CMAKE_INSTALL_PREFIX}\nexec_prefix=\${prefix}\nlibdir=${CMAKE_INSTALL_FULL_LIBDIR}\nincludedir=${CMAKE_INSTALL_FULL_INCLUDEDIR}\n\nName: lib%s\nDescription: %s\nURL: %s\nVersion: ${PROJECT_VERSION}\n%sLibs: -L\${libdir} -l%s\n%s%s\n")
+"prefix=\${pcfiledir}/../..\nexec_prefix=\${prefix}\nlibdir=\${prefix}/lib\nincludedir=\${prefix}/include\n\nName: lib%s\nDescription: %s\nURL: %s\nVersion: ${PROJECT_VERSION}\n%sLibs: -L\${libdir} -l%s\n%s%s\n")
 install(FILES "${CMAKE_BINARY_DIR}/lib%s.pc"
   DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig"
 )
@@ -1016,7 +1030,7 @@ function M.umbrella_port()
                     pcReqs[#pcReqs + 1] = "libevent_" .. d.mod
                 end
                 findLines[#findLines + 1] = string.format(
-                    '  get_property(_dep_loaded GLOBAL PROPERTY _GCPKG_LIBEVENT_%s_LOADED)\n  if(NOT _dep_loaded)\n    find_package(%s CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../../../%s/lib/cmake/%s" "%s" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)\n  endif()',
+                    '  get_property(_dep_loaded GLOBAL PROPERTY _GCPKG_LIBEVENT_%s_LOADED)\n  if(NOT _dep_loaded)\n    find_package(%s CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../../../%s/lib/cmake/%s" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)\n  endif()',
                     d.mod, d.pkg, d.key, d.pkg, cmake_escape(d.cfg_dir)
                 )
             end

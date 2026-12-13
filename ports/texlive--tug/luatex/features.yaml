@@ -1,69 +1,91 @@
-schema: 1
-port: texlive--tug/luatex
-version: "20250308"
-version_range: "20230313..20279999"
-license: "GPL-2.0-or-later"
-homepage: "https://www.luatex.org/"
-description: "TeX Live atomic LuaTeX / LuaHBTeX programmable engine linking store-managed kpathsea, gmp, mpfr, cairo, pixman, zlib, libpng"
+schema: 2
+port: ports/texlive--tug/luatex
+version: '20250308'
+version_range: 20230313..20279999
+license: GPL-2.0-or-later
+homepage: https://www.luatex.org/
+description: TeX Live atomic LuaTeX / LuaHBTeX programmable engine linking store-managed kpathsea, gmp, mpfr, cairo, pixman,
+  zlib, libpng
 abi_surface: tool
-compat_ring: 0
-source:
-  url: "https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/texlive-20250308-source.tar.xz"
-  strip: 1
-  extract_paths:
-    - "*/configure"
-    - "*/configure.ac"
-    - "*/Makefile.in"
-    - "*/build-aux/*"
-    - "*/m4/*"
-    - "*/texk/web2c/*"
-    - "*/libs/lua53/*"
-    - "*/libs/luajit/*"
-    - "*/libs/pplib/*"
-dependencies:
-  - "texlive--tug/kpathsea"
-  - "gmp--gmplib"
-  - "mpfr--gnu"
-  - "cairo--freedesktop"
-  - "pixman--freedesktop"
-  - "harfbuzz"
-  - "libpng--pnggroup"
-  - "zlib--madler"
-
-channels:
-  apt: "texlive-luatex"
-  dnf: "texlive-luatex"
-  pacman: "texlive-luatex"
-  brew: "texlive"
-
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/texlive-20250308-source.tar.xz
+      strip: 1
+      extract_paths:
+      - '*/configure'
+      - '*/configure.ac'
+      - '*/Makefile.in'
+      - '*/build-aux/*'
+      - '*/m4/*'
+      - '*/texk/web2c/*'
+      - '*/libs/lua53/*'
+      - '*/libs/luajit/*'
+      - '*/libs/pplib/*'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    runtime_dependencies:
+    - ports/texlive--tug/kpathsea
+    - ports/gmp--gmplib
+    - ports/mpfr--gnu
+    - ports/cairo--freedesktop
+    - ports/pixman--freedesktop
+    - ports/harfbuzz
+    - ports/libpng--pnggroup
+    - ports/zlib--madler
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/apt
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/apt
+      package: texlive-luatex
+    when:
+      os: linux
+  dnf:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/dnf
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/dnf
+      package: texlive-luatex
+    when:
+      os: linux
+  pacman:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/pacman
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/pacman
+      package: texlive-luatex
+    when:
+      os: linux
+  brew:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/brew
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/brew
+      package: texlive
+    when:
+      os: macos
 features:
   autotools:
     default: true
-    description: "Build atomic LuaTeX + LuaHBTeX engine via GNU Autotools (--disable-all-pkgs --enable-luatex --enable-luahbtex)"
-    requires: ["systems/autotools"]
-    conflicts: ["system", "apt", "dnf", "pacman", "brew"]
-  system:
-    default: false
-    description: "Install LuaTeX via auto-detected OS channel (scope=system)"
-    requires: ["channels/system"]
-    conflicts: ["autotools", "apt", "dnf", "pacman", "brew"]
-  apt:
-    default: false
-    description: "Install texlive-luatex via channels/apt (scope=system)"
-    requires: ["channels/apt"]
-    conflicts: ["autotools", "system", "dnf", "pacman", "brew"]
-  dnf:
-    default: false
-    description: "Install texlive-luatex via channels/dnf (scope=system)"
-    requires: ["channels/dnf"]
-    conflicts: ["autotools", "system", "apt", "pacman", "brew"]
-  pacman:
-    default: false
-    description: "Install texlive-luatex via channels/pacman (scope=system)"
-    requires: ["channels/pacman"]
-    conflicts: ["autotools", "system", "apt", "dnf", "brew"]
-  brew:
-    default: false
-    description: "Install Homebrew texlive via channels/brew (scope=system)"
-    requires: ["channels/brew"]
-    conflicts: ["autotools", "system", "apt", "dnf", "pacman"]
+    description: Build atomic LuaTeX + LuaHBTeX engine via GNU Autotools (--disable-all-pkgs --enable-luatex --enable-luahbtex)
+    build_requires:
+    - plugins/systems/autotools

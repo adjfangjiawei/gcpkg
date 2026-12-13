@@ -1,0 +1,30 @@
+schema: 2
+port: plugins/acquire/libarchive
+version: "1.0.0"
+description: "Native libarchive multi-format extractor plugin (decoupled from ports/libarchive/lib mode/version/pin)"
+provides:
+  - "@container:tar"
+  - "@container:zip"
+  - "@container:7z"
+  - "@compress:gz"
+  - "@compress:bz2"
+  - "@compress:xz"
+  - "@compress:zst"
+default_provider: false
+stage0_fallback: "plugins/acquire/gnu-tar"
+stage0_dep_overrides:
+  "ports/tar--gnu": { mode: "external" }
+cache_impact: transport
+permissions:
+  isolation: subprocess
+plugin:
+  entry: "plugin.lua"
+build_dependencies:
+  - "plugins/systems/cc[bootstrap]"
+  - "ports/libarchive/lib"
+runtime_dependencies:
+  - "ports/libarchive/lib"
+  - "@os"
+  - "@arch"
+  - "@libc"
+  - "@stdlib"

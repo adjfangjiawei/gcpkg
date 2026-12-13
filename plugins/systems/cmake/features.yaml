@@ -1,0 +1,49 @@
+schema: 2
+port: plugins/systems/cmake
+version: "2.0.0"
+version_range: "2.0.0..99.99.99"
+license: "BSD-3-Clause"
+homepage: "https://cmake.org"
+description: "CMake build-system plugin (hermetic CMake>=4 policy, -D dedup, cross toolchain, [rules_only] bootstrap)"
+abi_surface: tool
+provides:
+  - { cap: "@build-system", traits: ["cmake"] }
+  - { cap: "@build-system:cmake" }
+plugin:
+  entry: "share/gcpkg/plugin.lua"
+permissions:
+  exec: true
+default_mode: builtin
+
+modes:
+  builtin:
+    build_dependencies: []
+    runtime_dependencies:
+      - "plugins/toolchain/c-toolchain"
+
+features:
+  cmake:
+    default: true
+    description: "Bundle ports/cmake--kitware"
+    runtime_requires: ["ports/cmake--kitware"]
+    conflicts: ["rules_only"]
+  ninja:
+    default: true
+    description: "Bundle ports/ninja--ninja-build parallel generator"
+    runtime_requires: ["ports/ninja--ninja-build"]
+    conflicts: ["rules_only"]
+  pkgconfig:
+    default: true
+    description: "Bundle plugins/toolchain/pkgconfig"
+    runtime_requires: ["plugins/toolchain/pkgconfig"]
+    conflicts: ["rules_only"]
+  rules_only:
+    default: false
+    description: "Install only CMake Lua rules without bundling cmake/ninja/pkgconfig (Stage-0 bootstrap safe)"
+    conflicts: ["cmake", "ninja", "pkgconfig"]
+
+build_system:
+  name: cmake
+  priority: 10
+  markers:
+    - CMakeLists.txt

@@ -1,0 +1,37 @@
+schema: 2
+port: sys-ports/gettext--gnu
+version: '0.26'
+version_range: 0.0.0..5.99.99
+license: GPL-3.0-or-later
+homepage: https://www.gnu.org/software/gettext/
+description: GNU gettext internationalization and localization tools and libintl runtime
+abi_surface: c
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      url: https://ftp.gnu.org/pub/gnu/gettext/gettext-0.26.tar.xz
+    build_dependencies:
+    - plugins/systems/autotools
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies:
+    - ports/libxml2--gnome
+features:
+  static:
+    default: true
+    description: Build static libraries
+    args:
+    - --enable-static
+    - --disable-shared
+    conflicts:
+    - shared
+  shared:
+    default: false
+    description: Build shared libraries
+    args:
+    - --enable-shared
+    - --disable-static
+    conflicts:
+    - static

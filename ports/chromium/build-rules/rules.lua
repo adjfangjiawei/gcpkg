@@ -13,7 +13,7 @@ local atomic = require("gcpkg.atomic")
 local M = {}
 
 function M.chromium_root(ctx)
-    local envRoot = gcpkg.sys.getenv("GCPKG_CHROMIUM_SRC") or ""
+    local envRoot = (ctx and ctx.env and ctx.env.GCPKG_CHROMIUM_SRC) or ""
     if envRoot ~= "" and fs.isdir(envRoot) then
         return envRoot
     end
@@ -101,7 +101,7 @@ function M.build_gn_component(ctx, spec)
             util.join(objRoot, (spec.header_dirs and spec.header_dirs[1] or ""), "lib" .. lname .. ".a"),
         }) do
             if fs.isfile(cand) then
-                ctx.exec({ "cp", "-a", cand, libDst .. "/" }, { log = ctx.log })
+                fs.copy(cand, util.join(libDst, util.basename(cand)))
                 installedLibs[#installedLibs + 1] = lname
             end
         end
@@ -113,9 +113,13 @@ function M.build_gn_component(ctx, spec)
         if fs.isdir(srcH) then
             local dstH = util.join(incDst, hdir)
             fs.mkdirs(dstH)
-            ctx.exec({ "sh", "-c",
-                "cd '" .. srcH .. "' && find . -maxdepth 4 \\( -name '*.h' -o -name '*.hpp' -o -name '*.inc' \\) -exec cp --parents -a {} '" .. dstH .. "/' \\;" },
-                { log = ctx.log, check = false })
+            for _, rel in ipairs(fs.walk_files(srcH) or {}) do
+                if rel:match("%.h$") or rel:match("%.hpp$") or rel:match("%.inc$") then
+                    local dst = util.join(dstH, rel)
+                    fs.mkdirs(util.dirname(dst))
+                    fs.copy(util.join(srcH, rel), dst)
+                end
+            end
         end
     end
 

@@ -1,0 +1,74 @@
+schema: 2
+port: ports/coreutils--gnu/sha256sum
+version: "9.6"
+version_range: "8.30.0..11.99.99"
+license: "GPL-3.0-or-later"
+homepage: "https://www.gnu.org/software/coreutils/"
+description: "Atomic GNU sha256sum CLI digest utility (builds/binds ONLY sha256sum)"
+abi_surface: tool
+exports_link_artifacts: false
+default_mode: external
+modes:
+  external:
+    when: { posix: true }
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      binaries: ["sha256sum"]
+      version_cmd: ["sha256sum", "--version"]
+      version_pattern: "coreutils%) ([%d%.]+)"
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "coreutils"
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/dnf"
+      package: "coreutils"
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/brew"
+      package: "coreutils"
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pacman"
+      package: "coreutils"
+  source:
+    when: { posix: true }
+    source:
+      url: "https://ftp.gnu.org/gnu/coreutils/coreutils-9.6.tar.xz"
+      strip: 1
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "@compress:xz"
+      - "plugins/systems/autotools[minimal]"
+      - "plugins/recipe"
+    runtime_dependencies: []
+features: {}

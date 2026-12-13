@@ -1,21 +1,28 @@
-schema: 1
-port: lua
-version: "5.4.7"
-version_range: "5.0.0..10.99.99"
-license: "MIT"
-homepage: "https://www.lua.org"
-description: "Lua 5.4 umbrella meta-port (liblua + lua-cli)"
+schema: 2
+port: ports/lua
+version: 5.4.7
+version_range: 5.0.0..10.99.99
+license: MIT
+homepage: https://www.lua.org
+description: Lua 5.4 umbrella meta-port (liblua + lua-cli)
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-dependencies: []
-
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   liblua:
     default: true
-    description: "Include lua/liblua"
-    requires: ["lua/liblua"]
+    description: Include lua/liblua
+    runtime_requires:
+    - ports/lua/liblua
   cli:
     default: true
-    description: "Include lua/cli"
-    requires: ["lua/cli"]
+    description: Include lua/cli
+    runtime_requires:
+    - ports/lua/cli

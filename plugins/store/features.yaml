@@ -1,0 +1,33 @@
+schema: 2
+port: plugins/store
+version: "1.0.0"
+description: "Store transport protocol facade — strictly depends on selected protocols ([local], [ssh], [adb], [websocket], [cas])"
+provides:
+  - "@store"
+cache_impact: transport
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "plugins/store/local"
+features:
+  local:
+    default: true
+    runtime_requires:
+      - "plugins/store/local"
+  ssh:
+    default: false
+    runtime_requires:
+      - "plugins/store/ssh"
+  adb:
+    default: false
+    runtime_requires:
+      - "plugins/store/adb"
+  websocket:
+    default: false
+    runtime_requires:
+      - "plugins/store/websocket"
+  cas:
+    default: false
+    runtime_requires:
+      - "plugins/store/cas"

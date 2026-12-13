@@ -1,26 +1,31 @@
-schema: 1
-port: flatbuffers--google/flatc
-version: "26.12.11"
-version_range: "26.0.0..31.99.99"
-license: "Apache-2.0"
-homepage: "https://github.com/google/flatbuffers"
-description: "Atomic FlatBuffers schema compiler (flatc CLI)"
+schema: 2
+port: ports/flatbuffers--google/flatc
+version: 26.12.11
+version_range: 26.0.0..31.99.99
+license: Apache-2.0
+homepage: https://github.com/google/flatbuffers
+description: Atomic FlatBuffers schema compiler (flatc CLI)
+url_template: https://codeload.github.com/google/flatbuffers/tar.gz/refs/tags/v{version}
 abi_surface: tool
-compat_ring: 0
-url_template: "https://codeload.github.com/google/flatbuffers/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/google/flatbuffers/tar.gz/refs/tags/v26.12.11"
-  strip: 1
-dependencies: ["systems/cmake"]
-
+exports_link_artifacts: false
 options:
   flatbuffers_build_flathash:
-    type: "bool"
+    type: bool
     default: false
-    define: "FLATBUFFERS_BUILD_FLATHASH"
-    description: "Also build the flathash utility executable"
-
+    define: FLATBUFFERS_BUILD_FLATHASH
+    description: Also build the flathash utility executable
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/google/flatbuffers/tar.gz/refs/tags/v26.12.11
+      strip: 1
+    build_dependencies:
+    - plugins/systems/cmake
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   default:
     default: true
-    description: "Build the flatc FlatBuffers schema compiler binary"
+    description: Build the flatc FlatBuffers schema compiler binary

@@ -1,0 +1,15 @@
+os: "macos"
+kernel: "darwin"
+userland: "darwin"
+posix: true
+binfmt: "macho"
+default_libc: "darwin-libsystem"
+default_stdlib: "libc++"
+shared_ext: ".dylib"
+static_ext: ".a"
+exe_ext: ""
+path_sep: ":"
+rpath_style: "loader_path"
+default_interp: "/usr/lib/dyld"
+default_page_size: 16384
+cmake_system: "Darwin"

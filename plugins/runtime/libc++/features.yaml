@@ -1,0 +1,18 @@
+schema: 2
+port: plugins/runtime/libc++
+version: "1.0.0"
+description: "LLVM libc++ C++ Runtime ABI axis plugin — supports macOS/FreeBSD/Android & Linux coexistence alongside libstdc++"
+provides:
+  - "@stdlib"
+  - "@stdlib:libc++"
+cache_impact: build
+permissions:
+  fs_read:
+    - "/usr/lib"
+    - "/usr/lib64"
+    - "/lib"
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "@os"

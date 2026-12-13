@@ -7,25 +7,27 @@
 --   * Static platform/OS/channel/component metadata lives in `platform_macros.yaml`.
 --   * Configures in <30ms using `gcpkg.triplet.facts()` + pure-Lua upstream
 --     `check_deps` solver over ONLY the current component's `all*.c` & Makefile.
+--   * Strictly uses lazy `ctx.use(...)` inside `build(ctx)` (ZERO top-level eager `require`
+--     of source-only plugins, so `mode=apt`/`dnf`/`brew`/`pacman` need ZERO compiler/make!).
 --   * Emits upstream SOVERSION + symbol version script + pure `$ORIGIN` DT_RUNPATH
---     for `[shared]`, relocatable `.pc` files, and `ffmpeg_<comp>Config.cmake`.
---   * Supports OS install channels (`system`/`apt`/`dnf`/`brew`/`pacman`/`vcpkg`)
---     via `gcpkg.channels`.
+--     for `[shared]`, relocatable `.pc` files, and `ffmpeg_<comp>Config.cmake` with `IMPORTED_SONAME`.
 
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local yaml = require("gcpkg.yaml")
-local atomic = require("gcpkg.atomic")
-local triplet = require("gcpkg.triplet")
-local channels = require("gcpkg.channels")
-local helpers = require("gcpkg.port_helpers")
 
 local M = {}
 
 local FAMILY_DIR = util.dirname(GCPKG_PORT_DIR)
-local MACROS = yaml.parse_file(util.join(FAMILY_DIR, "platform_macros.yaml"))
-assert(type(MACROS) == "table" and type(MACROS.components) == "table",
-    "ffmpeg/_common.lua: failed to load platform_macros.yaml")
+local MACROS = nil
+local function load_macros(ctxFs)
+    if MACROS then return MACROS end
+    local f = ctxFs or fs
+    MACROS = yaml.parse(f.read(util.join(FAMILY_DIR, "platform_macros.yaml")) or "")
+    assert(type(MACROS) == "table" and type(MACROS.components) == "table",
+        "ffmpeg/_common.lua: failed to load platform_macros.yaml")
+    return MACROS
+end
 
 local ALL_LIBS = { "avutil", "swresample", "swscale", "avcodec", "avformat", "avfilter", "avdevice" }
 
@@ -327,15 +329,16 @@ local function run_check_deps(state, rules, targets)
     end
 end
 
--- Build triplet-driven ARCH_* / HAVE_* / CONFIG_* state without spawning any probes.
-local function build_platform_state(ctx, comp, isShared, parsed)
-    local facts = triplet.facts() or {}
+-- Build target-profile-driven ARCH_* / HAVE_* / CONFIG_* state without spawning any probes.
+local function build_platform_state(ctx, comp, isShared, parsed, prof)
+    local facts = prof or (ctx.target_facts or {})
     local osName = tostring(facts.os or "linux"):lower()
+    if osName == "macos" then osName = "darwin" end
     local archName = tostring(facts.arch or "x86_64"):lower()
     local libcName = tostring(facts.libc or "glibc"):lower()
     local endian = tostring(facts.endian or "little"):lower()
     local opts = ctx.options or {}
-    local on = (ctx.features and ctx.features.enabled) or {}
+    local on = (ctx.features and ctx.features.enabled) or ctx.features or {}
 
     local state = {}
 
@@ -519,11 +522,11 @@ end
 
 -- Generate config.h, config_components.h, avconfig.h (avutil only), ffversion.h,
 -- *_list.c, lib<comp>.version, lib<comp>.ver, ffbuild/config.mak, and atomic.mk.
-local function generate_atomic_build_files(ctx, comp, isShared, libVer, ffVer)
+local function generate_atomic_build_files(ctx, comp, isShared, libVer, ffVer, tc, prof)
     local compMeta = MACROS.components[comp]
     local parsed = parse_configure_rules(ctx.src)
     local state, ffArch, allArchKeys, allHaveKeys, allExtLibs =
-        build_platform_state(ctx, comp, isShared, parsed)
+        build_platform_state(ctx, comp, isShared, parsed, prof)
 
     local items = scan_component_items(ctx.src, comp)
     local compKeys = {}
@@ -596,8 +599,9 @@ local function generate_atomic_build_files(ctx, comp, isShared, libVer, ffVer)
     allHaveKeys = util.uniq(allHaveKeys)
     compKeys = util.uniq(compKeys)
 
-    local facts = triplet.facts() or {}
+    local facts = prof or (ctx.target_facts or {})
     local osName = tostring(facts.os or "linux"):lower()
+    if osName == "macos" then osName = "darwin" end
     local slibSuf = (osName == "darwin") and ".dylib" or ((osName == "windows") and ".dll" or ".so")
     local externPrefix = (osName == "darwin") and "_" or ""
 
@@ -701,7 +705,8 @@ local function generate_atomic_build_files(ctx, comp, isShared, libVer, ffVer)
 
     -- 5. Collect dependency include/lib/rpath/link flags strictly from gcpkg-managed deps
     local depIncFlags, depLibFlags, depLibs, rpathParts = {}, {}, {}, { "$ORIGIN" }
-    for _, m in ipairs(ctx.all_dependencies or {}) do
+    local depList = (type(ctx.deps) == "function" and ctx.deps()) or ctx.all_dependencies or {}
+    for _, m in ipairs(depList) do
         if type(m) == "table" then
             for _, inc in ipairs(m.includes or {}) do
                 depIncFlags[#depIncFlags + 1] = "-I" .. inc
@@ -712,7 +717,8 @@ local function generate_atomic_build_files(ctx, comp, isShared, libVer, ffVer)
             if m.key then
                 rpathParts[#rpathParts + 1] = "$ORIGIN/../../" .. m.key .. "/lib"
             end
-            if m.name and (m.name:match("^ffmpeg/") or m.name == "x264--videolan" or m.name == "zlib--madler" or m.name == "soxr--chirlu") then
+            local leaf = tostring(m.name or ""):match("([^/]+)$") or ""
+            if m.name and (m.name:find("ffmpeg/", 1, true) or leaf == "x264--videolan" or leaf == "zlib--madler" or leaf == "soxr--chirlu") then
                 for _, l in ipairs(m.libs or {}) do
                     depLibs[#depLibs + 1] = "-l" .. l
                 end
@@ -747,10 +753,10 @@ local function generate_atomic_build_files(ctx, comp, isShared, libVer, ffVer)
 
     -- 7. Write ffbuild/config.mak (pure Lua, zero ./configure!)
     fs.mkdirs(util.join(ctx.build_dir, "ffbuild"))
-    local cc = (ctx.compiler and (ctx.compiler.wrapper_cc or ctx.compiler.cc)) or "clang"
-    local cxx = (ctx.compiler and (ctx.compiler.wrapper_cxx or ctx.compiler.cxx)) or "clang++"
-    local ar = (ctx.compiler and ctx.compiler.ar) or "ar"
-    local ranlib = (ctx.compiler and ctx.compiler.ranlib) or "ranlib"
+    local cc = (ctx.env and ctx.env.CC) or (tc and tc.compiler("cc")) or "clang"
+    local cxx = (ctx.env and ctx.env.CXX) or (tc and tc.compiler("cxx")) or "clang++"
+    local ar = (ctx.env and ctx.env.AR) or (tc and tc.bintool("ar")) or "ar"
+    local ranlib = (ctx.env and ctx.env.RANLIB) or (tc and tc.bintool("ranlib")) or "ranlib"
 
     local cflags = {
         "-O2", "-std=c17", "-D_ISOC11_SOURCE", "-D_FILE_OFFSET_BITS=64",
@@ -772,8 +778,7 @@ local function generate_atomic_build_files(ctx, comp, isShared, libVer, ffVer)
         shflags = "-shared -Wl,-soname,$(SLIBNAME_WITH_MAJOR) -Wl,-Bsymbolic -Wl,--version-script,$(SUBDIR)lib$(NAME).ver"
     end
 
-    local okTc, tcMod = pcall(require, "gcpkg.toolchain")
-    local ldFlagsList = (okTc and tcMod and tcMod.linker_flags) and (tcMod.linker_flags() or {}) or {}
+    local ldFlagsList = (tc and tc.linker_flags and tc.linker_flags()) or {}
     local ldFlagsStr = table.concat(ldFlagsList, " ")
     local ldsoFlags = (ldFlagsStr ~= "" and (ldFlagsStr .. " ") or "") .. "-Wl,--as-needed -Wl,-z,noexecstack"
 
@@ -941,10 +946,11 @@ local function generate_atomic_build_files(ctx, comp, isShared, libVer, ffVer)
 end
 
 -- Emit relocatable lib/pkgconfig/lib<comp>.pc AND lib/cmake/ffmpeg_<comp>/ffmpeg_<comp>Config.cmake
-local function install_pkg_metadata(ctx, comp, isShared, libVer, extraLibs)
+local function install_pkg_metadata(ctx, comp, isShared, libVer, extraLibs, prof)
     local compMeta = MACROS.components[comp]
-    local facts = triplet.facts() or {}
+    local facts = prof or (ctx.target_facts or {})
     local osName = tostring(facts.os or "linux"):lower()
+    if osName == "macos" then osName = "darwin" end
     local slibSuf = (osName == "darwin") and ".dylib" or ".so"
 
     -- 1. Relocatable pkg-config file
@@ -954,10 +960,12 @@ local function install_pkg_metadata(ctx, comp, isShared, libVer, extraLibs)
     for _, d in ipairs(compMeta.deps or {}) do
         reqs[#reqs + 1] = "lib" .. d
     end
-    for _, m in ipairs(ctx.all_dependencies or {}) do
-        if m.name == "x264--videolan" then reqs[#reqs + 1] = "x264"
-        elseif m.name == "zlib--madler" then reqs[#reqs + 1] = "zlib"
-        elseif m.name == "soxr--chirlu" then reqs[#reqs + 1] = "soxr"
+    local depList = (type(ctx.deps) == "function" and ctx.deps()) or ctx.all_dependencies or {}
+    for _, m in ipairs(depList) do
+        local leaf = tostring(m.name or ""):match("([^/]+)$") or ""
+        if leaf == "x264--videolan" then reqs[#reqs + 1] = "x264"
+        elseif leaf == "zlib--madler" then reqs[#reqs + 1] = "zlib"
+        elseif leaf == "soxr--chirlu" then reqs[#reqs + 1] = "soxr"
         end
     end
     local reqLine = table.concat(util.uniq(reqs), ", ")
@@ -988,9 +996,9 @@ local function install_pkg_metadata(ctx, comp, isShared, libVer, extraLibs)
 
     local depFindLines, depTargets = {}, {}
     local seenDep = {}
-    for _, dep in ipairs(ctx.all_dependencies or {}) do
-        if type(dep) == "table" and type(dep.name) == "string" and dep.name:sub(1, 7) == "ffmpeg/" then
-            local dm = dep.name:sub(8)
+    for _, dep in ipairs(depList) do
+        local dm = type(dep) == "table" and type(dep.name) == "string" and dep.name:match("ffmpeg/([^/]+)$") or nil
+        if dm then
             -- Only emit DIRECT FFmpeg component dependencies (O(N) diamond guard!)
             local isDirect = false
             for _, d in ipairs(compMeta.deps or {}) do
@@ -1009,8 +1017,11 @@ local function install_pkg_metadata(ctx, comp, isShared, libVer, extraLibs)
     end
 
     local libFile = isShared
-        and ("lib" .. comp .. slibSuf .. "." .. tostring(libVer.full))
+        and ((osName == "darwin") and ("lib" .. comp .. "." .. tostring(libVer.major) .. ".dylib") or ("lib" .. comp .. slibSuf .. "." .. tostring(libVer.full)))
         or ("lib" .. comp .. ".a")
+    local sonameFile = (osName == "darwin")
+        and ("lib" .. comp .. "." .. tostring(libVer.major) .. ".dylib")
+        or ("lib" .. comp .. slibSuf .. "." .. tostring(libVer.major))
     local libType = isShared and "SHARED" or "STATIC"
     local linkEntries = util.concat(depTargets, { "Threads::Threads" })
     if osName == "linux" then
@@ -1018,6 +1029,7 @@ local function install_pkg_metadata(ctx, comp, isShared, libVer, extraLibs)
         linkEntries[#linkEntries + 1] = "dl"
     end
 
+    local sonameLine = isShared and ('      IMPORTED_SONAME "' .. sonameFile .. '"') or nil
     local cfgLines = {
         "# Relocatable gcpkg CMake package for atomic ffmpeg/" .. comp,
         "get_property(_gcpkg_loaded GLOBAL PROPERTY _GCPKG_FFMPEG_" .. comp .. "_LOADED)",
@@ -1033,12 +1045,13 @@ local function install_pkg_metadata(ctx, comp, isShared, libVer, extraLibs)
         "    add_library(ffmpeg::" .. comp .. " " .. libType .. " IMPORTED)",
         "    set_target_properties(ffmpeg::" .. comp .. " PROPERTIES",
         '      IMPORTED_LOCATION "${_FFMPEG_PREFIX}/lib/' .. libFile .. '"',
-        '      INTERFACE_INCLUDE_DIRECTORIES "${_FFMPEG_PREFIX}/include"',
-        '      INTERFACE_LINK_LIBRARIES "' .. table.concat(linkEntries, ";") .. '"',
-        "    )",
-        "  endif()",
-        "endif()",
     }
+    if sonameLine then cfgLines[#cfgLines + 1] = sonameLine end
+    cfgLines[#cfgLines + 1] = '      INTERFACE_INCLUDE_DIRECTORIES "${_FFMPEG_PREFIX}/include"'
+    cfgLines[#cfgLines + 1] = '      INTERFACE_LINK_LIBRARIES "' .. table.concat(linkEntries, ";") .. '"'
+    cfgLines[#cfgLines + 1] = "    )"
+    cfgLines[#cfgLines + 1] = "  endif()"
+    cfgLines[#cfgLines + 1] = "endif()"
     fs.write(util.join(cmakeDir, pkg .. "Config.cmake"), table.concat(cfgLines, "\n") .. "\n")
 
     fs.write(util.join(cmakeDir, pkg .. "ConfigVersion.cmake"), string.format([[
@@ -1054,49 +1067,60 @@ endif()
 ]], libVer.full))
 end
 
-local function install_via_channel(ctx, comp, chName)
-    local compMeta = MACROS.components[comp]
-    local chPkgs = compMeta.channels or {}
-    local pkgs = chPkgs[chName]
-    local res = channels.install(chName, {
-        ctx = ctx,
-        packages = pkgs or { "ffmpeg" },
-        spec = { port = ctx.name, version = ctx.version },
-    })
-    res.scope = "system"
-    return res
-end
-
 function M.component(comp)
-    assert(MACROS.components[comp], "ffmpeg/_common.lua: unknown FFmpeg component '" .. tostring(comp) .. "'")
-
     return {
         build = function(ctx)
-            local lo, hi = tostring(ctx.version_range or ""):match("^(.-)%.%.(.+)$")
+            load_macros(ctx.fs)
+            assert(MACROS.components[comp], "ffmpeg/_common.lua: unknown FFmpeg component '" .. tostring(comp) .. "'")
+
+            -- Non-source OS channel mode (`apt`/`dnf`/`brew`/`pacman`/`vcpkg`): ZERO compiler/make/recipe deps!
+            if ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.provider then
+                local ch = ctx.use(ctx.mode_def.channel.provider)
+                local installFn = ch.install or ch.install_pkg
+                return installFn(ctx, ctx.mode_def.channel, { version_range = ctx.doc and ctx.doc.version_range })
+            end
+
+            local recipe = ctx.use("plugins/recipe")
+            local atomic = recipe.atomic
+            local tc = ctx.use("plugins/toolchain/c-toolchain")
+            local acq = ctx.use("plugins/acquire/source-acquire")
+            local prof = tc.target_profile(ctx.target_facts)
+
+            local lo, hi = tostring((ctx.doc and ctx.doc.version_range) or ctx.version_range or ""):match("^(.-)%.%.(.+)$")
             if lo and hi and lo ~= "" and hi ~= "" then
                 atomic.check_version_range(ctx.name, ctx.version, lo, hi)
             end
 
-            local on = (ctx.features and ctx.features.enabled) or {}
-            local osCh = channels.selected_os_feature(on, ctx.ports)
-            if osCh then return install_via_channel(ctx, comp, osCh) end
-            if on["vcpkg"] then return install_via_channel(ctx, comp, "vcpkg") end
+            if not ctx.src or not ctx.fs.isdir(ctx.src) then
+                local srcSpec = (ctx.mode_def and ctx.mode_def.source)
+                    or (ctx.meta and ctx.meta.modes and ctx.meta.modes.source and ctx.meta.modes.source.source)
+                assert(srcSpec, "ffmpeg/" .. comp .. ": missing modes.source.source")
+                ctx.src = acq.prepare(srcSpec, ctx.src_dir or ctx.build_dir, {
+                    scope = { has = function(_, c) return ctx.has(c) end, use = function(_, c) return ctx.use(c) end },
+                    cache_dir = ctx.cache_dir,
+                    port_dir = ctx.port_dir,
+                    log = ctx.log,
+                })
+            end
 
-            helpers.restrict_pkgconfig(ctx)
+            ctx.env = util.merge(ctx.env or {}, tc.build_env(ctx))
+            local on = (ctx.features and ctx.features.enabled) or ctx.features or {}
             local isShared = (ctx.linkage and ctx.linkage() == "shared") or (on["shared"] == true)
             local libVer = detect_lib_version(ctx.src, comp)
             local ffVer = detect_ffmpeg_version(ctx.src, ctx.version)
 
-            local atomicMk, _, extraLibs = generate_atomic_build_files(ctx, comp, isShared, libVer, ffVer)
+            local atomicMk, _, extraLibs = generate_atomic_build_files(ctx, comp, isShared, libVer, ffVer, tc, prof)
+            local makeBin = (ctx.tools and ctx.tools.make) or "make"
             local j = tostring(ctx.jobs or 4)
-            ctx.exec({ "make", "-f", atomicMk, "-j" .. j, "all" },
+            ctx.exec({ makeBin, "-f", atomicMk, "-j" .. j, "all" },
                 { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
-            ctx.exec({ "make", "-f", atomicMk, "install" },
+            ctx.exec({ makeBin, "-f", atomicMk, "install" },
                 { cwd = ctx.build_dir, log = ctx.log, env = ctx.env })
 
-            install_pkg_metadata(ctx, comp, isShared, libVer, extraLibs)
+            install_pkg_metadata(ctx, comp, isShared, libVer, extraLibs, prof)
 
             return {
+                linkage = isShared and "shared" or "static",
                 includes = { util.join(ctx.prefix, "include") },
                 libdirs = { util.join(ctx.prefix, "lib") },
                 libs = { comp },

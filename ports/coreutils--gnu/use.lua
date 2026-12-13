@@ -1,0 +1,17 @@
+-- Active `use.lua` for `ports/coreutils--gnu`: exposes sha256sum & core fileutils tools.
+local util = require("gcpkg.util")
+return {
+    activate = function(ctx, env, m)
+        if not m or not m.prefix then return end
+        local sep = util.path_sep()
+        local binDir = util.join(m.prefix, "bin")
+        env.PATH = (env.PATH and env.PATH ~= "") and (env.PATH .. sep .. binDir) or binDir
+        if ctx and type(ctx.tools) == "table" then
+            for _, t in ipairs({ "sha256sum", "sha512sum", "install", "realpath", "nproc" }) do
+                if not m.bin_map or m.bin_map[t] then
+                    ctx.tools[t] = util.join(binDir, t)
+                end
+            end
+        end
+    end,
+}

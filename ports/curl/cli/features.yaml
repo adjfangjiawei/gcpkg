@@ -1,0 +1,89 @@
+schema: 2
+port: ports/curl/cli
+version: "8.13.0"
+version_range: "7.68.0..13.99.99"
+license: "curl"
+homepage: "https://curl.se"
+description: "Atomic curl command-line transfer tool (links installed ports/curl/libcurl with ZERO library rebuild)"
+abi_surface: tool
+exports_link_artifacts: false
+default_mode: external
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      binaries: ["curl"]
+      version_cmd: ["curl", "--version"]
+      version_pattern: "curl ([%d%.]+)"
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "curl"
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/dnf"
+      package: "curl"
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/brew"
+      package: "curl"
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pacman"
+      package: "curl"
+  source:
+    source:
+      url: "https://curl.se/download/curl-8.13.0.tar.gz"
+      sha256: "c261a4db579b289a7501565497658bbd52d3138fdbaccf1490fa918129ab45bc"
+      strip: 1
+      extract_paths:
+        - "*/src/*"
+        - "*/lib/*.h"
+        - "*/lib/base64.c"
+        - "*/lib/curl_multibyte.c"
+        - "*/lib/dynbuf.c"
+        - "*/lib/nonblock.c"
+        - "*/lib/strparse.c"
+        - "*/lib/strcase.c"
+        - "*/lib/timediff.c"
+        - "*/lib/timeval.c"
+        - "*/lib/version_win32.c"
+        - "*/lib/warnless.c"
+        - "*/include/*"
+        - "*/COPYING"
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    runtime_dependencies:
+      - "ports/curl/libcurl"
+features: {}

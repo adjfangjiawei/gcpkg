@@ -1,19 +1,74 @@
-schema: 1
-port: brotli--google/dec
-version: "1.2.1"
+schema: 2
+port: ports/brotli--google/dec
+version: "1.1.0"
 version_range: "1.0.0..6.99.99"
 license: "MIT"
 homepage: "https://github.com/google/brotli"
-description: "Brotli atomic decoder library ONLY (depends only on brotli-common — no encoder bloat)"
-abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
+description: "Brotli atomic decoder C library ONLY (links ports/brotli--google/common)"
 url_template: "https://codeload.github.com/google/brotli/tar.gz/refs/tags/v{version}"
-source:
-  strip: 1
-  url: "https://codeload.github.com/google/brotli/tar.gz/refs/tags/v1.2.1"
-dependencies: ["brotli--google/common", "systems/cmake"]
-
+abi_surface: c
+default_mode: source
+modes:
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "libbrotli-dev"
+      provides_features: ["static", "shared"]
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/dnf"
+      package: "brotli-devel"
+      provides_features: ["static", "shared"]
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/brew"
+      package: "brotli"
+      provides_features: ["static", "shared"]
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pacman"
+      package: "brotli"
+      provides_features: ["static", "shared"]
+  source:
+    source:
+      url: "https://codeload.github.com/google/brotli/tar.gz/refs/tags/v1.1.0"
+      sha256: "e720a6ca29428b803f4ad165371771f5398faba397edf6778837a18599ea13ff"
+      strip: 1
+      extract_paths:
+        - "*/c/dec/*"
+        - "*/c/common/*.h"
+        - "*/c/include/brotli/*"
+        - "*/LICENSE"
+    build_dependencies:
+      - "plugins/systems/cmake"
+      - "plugins/acquire/http-tar"
+      - "plugins/recipe"
+    runtime_dependencies:
+      - "ports/brotli--google/common"
 features:
   static:
     default: true

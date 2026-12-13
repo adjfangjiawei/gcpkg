@@ -1,0 +1,44 @@
+schema: 2
+port: ports/bubblewrap
+version: "0.11.0"
+version_range: "0.4.0..1.99.99"
+license: "LGPL-2.0-or-later"
+homepage: "https://github.com/containers/bubblewrap"
+description: "Unprivileged Linux user-namespace sandboxing tool (bwrap)"
+exports_link_artifacts: false
+when: { kernel: "linux" }
+default_mode: external
+modes:
+  external:
+    when: { kernel: "linux" }
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      binaries: ["bwrap"]
+      version_cmd: ["bwrap", "--version"]
+      version_pattern: "bubblewrap ([%d%.]+)"
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "bubblewrap"
+  source:
+    when: { kernel: "linux" }
+    source:
+      url: "https://github.com/containers/bubblewrap/releases/download/v0.11.0/bubblewrap-0.11.0.tar.xz"
+      strip: 1
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/meson"
+      - "plugins/recipe"
+    runtime_dependencies:
+      - "sys-ports/libcap--kernel"
+features: {}

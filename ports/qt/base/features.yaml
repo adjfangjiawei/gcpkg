@@ -1,57 +1,74 @@
-schema: 1
-port: qt/base
-version: "6.8.2"
-version_range: "6.0.0..11.99.99"
-license: "LGPL-3.0/GPL-2.0/GPL-3.0"
-homepage: "https://www.qt.io/"
-description: "Qt 6 Base umbrella composing atomic qt-core, qt-xml, qt-concurrent, qt-network, qt-sql, qt-test, qt-gui, qt-widgets, qt-opengl, qt-printsupport"
+schema: 2
+port: ports/qt/base
+version: 6.8.2
+version_range: 6.0.0..11.99.99
+license: LGPL-3.0/GPL-2.0/GPL-3.0
+homepage: https://www.qt.io/
+description: Qt 6 Base umbrella composing atomic qt-core, qt-xml, qt-concurrent, qt-network, qt-sql, qt-test, qt-gui, qt-widgets,
+  qt-opengl, qt-printsupport
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-dependencies: []
-
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   core:
     default: true
-    description: "Include qt/core"
-    requires: ["qt/core"]
+    description: Include qt/core
+    runtime_requires:
+    - ports/qt/core
   xml:
     default: true
-    description: "Include atomic qt-xml"
-    requires: ["qt/xml"]
+    description: Include atomic qt-xml
+    runtime_requires:
+    - ports/qt/xml
   concurrent:
     default: true
-    description: "Include atomic qt-concurrent"
-    requires: ["qt/concurrent"]
+    description: Include atomic qt-concurrent
+    runtime_requires:
+    - ports/qt/concurrent
   network:
     default: true
-    description: "Include atomic qt-network"
-    requires: ["qt/network"]
+    description: Include atomic qt-network
+    runtime_requires:
+    - ports/qt/network
   sql:
     default: false
-    description: "Include atomic qt-sql"
-    requires: ["qt/sql"]
+    description: Include atomic qt-sql
+    runtime_requires:
+    - ports/qt/sql
   test:
     default: false
-    description: "Include atomic qt-test"
-    requires: ["qt/test"]
+    description: Include atomic qt-test
+    runtime_requires:
+    - qt/test
   dbus:
     default: false
-    description: "Include atomic qt-dbus"
-    requires: ["qt/dbus"]
+    description: Include atomic qt-dbus
+    runtime_requires:
+    - ports/qt/dbus
   gui:
     default: false
-    description: "Include atomic qt-gui"
-    requires: ["qt/gui"]
+    description: Include atomic qt-gui
+    runtime_requires:
+    - ports/qt/gui
   widgets:
     default: false
-    description: "Include atomic qt-widgets"
-    requires: ["qt/widgets"]
+    description: Include atomic qt-widgets
+    runtime_requires:
+    - ports/qt/widgets
   opengl:
     default: false
-    description: "Include atomic qt-opengl"
-    requires: ["qt/opengl"]
+    description: Include atomic qt-opengl
+    runtime_requires:
+    - ports/qt/opengl
   printsupport:
     default: false
-    description: "Include atomic qt-printsupport"
-    requires: ["qt/printsupport"]
+    description: Include atomic qt-printsupport
+    runtime_requires:
+    - ports/qt/printsupport

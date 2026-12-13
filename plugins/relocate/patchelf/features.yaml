@@ -1,0 +1,19 @@
+schema: 2
+port: plugins/relocate/patchelf
+version: "1.0.0"
+description: "Pure local ELF binary relocator (RPATH/RUNPATH & PT_INTERP) backed strictly by ports/patchelf--nixos + plugins/binfmt/elf"
+provides:
+  - "@relocate:binary"
+when:
+  binfmt: "elf"
+default_provider: true
+cache_impact: build
+permissions:
+  exec: true
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "ports/patchelf--nixos"
+  - "plugins/relocate/text"
+  - "plugins/binfmt/elf"

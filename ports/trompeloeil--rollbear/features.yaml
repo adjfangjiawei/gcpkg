@@ -1,43 +1,54 @@
-schema: 1
-port: trompeloeil--rollbear
-version: "49"
-version_range: "49..9999.99.99"
-license: "BSL-1.0"
-homepage: "https://github.com/rollbear/trompeloeil"
-description: "Header-only C++14 mocking framework"
+schema: 2
+port: ports/trompeloeil--rollbear
+version: '49'
+version_range: 49..9999.99.99
+license: BSL-1.0
+homepage: https://github.com/rollbear/trompeloeil
+description: Header-only C++14 mocking framework
+url_template: https://codeload.github.com/rollbear/trompeloeil/tar.gz/refs/tags/v{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/rollbear/trompeloeil/tar.gz/refs/tags/v{version}"
-source:
-  strip: 1
-  url: "https://codeload.github.com/rollbear/trompeloeil/tar.gz/refs/tags/v49"
-dependencies: ["systems/cmake"]
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   trompeloeil_install_targets:
-    type: "bool"
+    type: bool
     default: true
-    define: "TROMPELOEIL_INSTALL_TARGETS"
-    description: "Install trompeloeil targets"
+    define: TROMPELOEIL_INSTALL_TARGETS
+    description: Install trompeloeil targets
   trompeloeil_build_tests:
-    type: "bool"
+    type: bool
     default: false
-    define: "TROMPELOEIL_BUILD_TESTS"
-    description: "Build trompeloeil tests"
-
+    define: TROMPELOEIL_BUILD_TESTS
+    description: Build trompeloeil tests
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      url: https://codeload.github.com/rollbear/trompeloeil/tar.gz/refs/tags/v49
+    build_dependencies:
+    - plugins/systems/cmake
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   no-tests:
     default: false
-    description: "Disable upstream test suite"
-    args: ["-DTROMPELOEIL_BUILD_TESTS=OFF"]
+    description: Disable upstream test suite
+    args:
+    - -DTROMPELOEIL_BUILD_TESTS=OFF
   static:
     default: true
-    description: "Build static libraries"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
+    description: Build static libraries
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libraries"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Build shared libraries
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static

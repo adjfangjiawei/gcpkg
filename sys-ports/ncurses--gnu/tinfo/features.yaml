@@ -1,0 +1,27 @@
+schema: 2
+port: sys-ports/ncurses--gnu/tinfo
+version: "6.5"
+version_range: "6.0.0..6.99.99"
+license: "MIT"
+homepage: "https://invisible-island.net/ncurses/"
+description: "ncurses atomic terminfo capability library (libtinfo — direct cc, zero Autotools)"
+url_template: "https://ftp.gnu.org/gnu/ncurses/ncurses-{version}.tar.gz"
+abi_surface: c
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://ftp.gnu.org/gnu/ncurses/ncurses-6.5.tar.gz"
+      strip: 1
+      extract_paths: ["*/include/*", "*/ncurses/tinfo/*", "*/ncurses/tty/*", "*/ncurses/curses.priv.h"]
+    build_dependencies:
+      - "plugins/systems/cc"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/acquire/http-tar"
+      - "plugins/acquire/source-acquire"
+      - "plugins/recipe"
+    runtime_dependencies:
+      - "sys-ports/ncurses--gnu/config"
+features:
+  static: { default: true, conflicts: [shared], description: "Build static libtinfo.a" }
+  shared: { default: false, conflicts: [static], description: "Build shared libtinfo.so" }

@@ -1,0 +1,33 @@
+-- Android SDK Platform-Tools (`ports/android-platform-tools`) (Boundary #68).
+local util = require("gcpkg.util")
+return {
+    build = function(ctx)
+        if ctx.mode == "external" then
+            local ext = ctx.use("plugins/channels/external")
+            return ext.bind_external(ctx, ctx.mode_def and ctx.mode_def.probe or {})
+        elseif ctx.mode == "apt" then
+            local ch = ctx.use("plugins/channels/apt")
+            return ch.install(ctx, ctx.mode_def and ctx.mode_def.channel or {})
+        end
+        local acq = ctx.use("plugins/acquire/source-acquire")
+        local binDir = util.join(ctx.prefix, "bin")
+        ctx.fs.mkdirs(binDir)
+        local extracted = acq.prepare(ctx.mode_def.source, ctx.src_dir, {
+            scope = { has = function(_, c) return ctx.has(c) end, use = function(_, c) return ctx.use(c) end },
+            cache_dir = ctx.cache_dir,
+            port_dir = ctx.port_dir,
+            log = ctx.log,
+        })
+        local binMap = {}
+        for _, name in ipairs({ "adb", "fastboot", "mke2fs", "make_f2fs", "sload_f2fs" }) do
+            local src = util.join(extracted, name)
+            if ctx.fs.isfile(src) then
+                local dst = util.join(binDir, name)
+                ctx.fs.copy(src, dst)
+                pcall(ctx.fs.chmod, dst, 493)
+                binMap[name] = dst
+            end
+        end
+        return { binaries = { binDir }, bin_map = binMap }
+    end,
+}

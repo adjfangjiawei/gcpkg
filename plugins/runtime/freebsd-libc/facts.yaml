@@ -1,0 +1,5 @@
+runtime: "freebsd-libc"
+kind: "libc"
+symbol_prefix: "FBSD_"
+sonames: ["libc.so.7", "libthr.so.3", "libm.so.5"]
+default_interp: "/libexec/ld-elf.so.1"

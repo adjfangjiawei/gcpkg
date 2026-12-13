@@ -1,27 +1,36 @@
-schema: 1
-port: cjson--davegamble
-version: "1.7.18"
-version_range: "1.0.0..6.99.99"
-license: "MIT"
-homepage: "https://github.com/DaveGamble/cJSON"
-description: "Umbrella meta port composing atomic cjson-core + optional cjson-utils (zero rebuild)"
+schema: 2
+port: ports/cjson--davegamble
+version: 1.7.18
+version_range: 1.0.0..6.99.99
+license: MIT
+homepage: https://github.com/DaveGamble/cJSON
+description: Umbrella meta port composing atomic cjson-core + optional cjson-utils (zero rebuild)
+url_template: https://codeload.github.com/DaveGamble/cJSON/tar.gz/refs/tags/v{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/DaveGamble/cJSON/tar.gz/refs/tags/v{version}"
-dependencies: []
-
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   core:
     default: true
-    description: "Include cjson--davegamble/core"
-    requires: ["cjson--davegamble/core"]
+    description: Include cjson--davegamble/core
+    runtime_requires:
+    - ports/cjson--davegamble/core
   utils:
     default: true
-    description: "Include atomic cjson-utils (JSON Pointer/Patch/Merge)"
-    requires: ["cjson--davegamble/utils"]
-    conflicts: ["no-utils"]
+    description: Include atomic cjson-utils (JSON Pointer/Patch/Merge)
+    conflicts:
+    - no-utils
+    runtime_requires:
+    - ports/cjson--davegamble/utils
   no-utils:
     default: false
-    description: "Core parser/printer only (omit cjson-utils)"
-    conflicts: ["utils"]
+    description: Core parser/printer only (omit cjson-utils)
+    conflicts:
+    - utils

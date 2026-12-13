@@ -1,54 +1,66 @@
-schema: 1
-port: xz--tukaani-project
+schema: 2
+port: ports/xz--tukaani-project
 version: "5.8.1"
 version_range: "5.0.0..10.99.99"
 license: "0BSD"
 homepage: "https://tukaani.org/xz/"
-description: "XZ / liblzma compression library"
-abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://github.com/tukaani-project/xz/releases/download/v{version}/xz-{version}.tar.gz"
-source:
-  sha256: "507825b599356c10dca1cd720c9d0d0c9d5400b9de300af00e4d1ea150795543"
-  url: "https://github.com/tukaani-project/xz/releases/download/v5.8.1/xz-5.8.1.tar.gz"
-  strip: 1
-dependencies: ["systems/cmake"]
-
-options:
-  xz_nls:
-    type: "bool"
-    default: false
-    define: "XZ_NLS"
-    description: "CMake define -DXZ_NLS"
-  xz_tool_lzmadec:
-    type: "bool"
-    default: false
-    define: "XZ_TOOL_LZMADEC"
-    description: "CMake define -DXZ_TOOL_LZMADEC"
-  xz_tool_lzmainfo:
-    type: "bool"
-    default: false
-    define: "XZ_TOOL_LZMAINFO"
-    description: "CMake define -DXZ_TOOL_LZMAINFO"
-  xz_tool_xzdec:
-    type: "bool"
-    default: false
-    define: "XZ_TOOL_XZDEC"
-    description: "CMake define -DXZ_TOOL_XZDEC"
-
+description: "Pure umbrella meta port composing atomic liblzma and optional xz CLI (zero rebuild)"
+abi_surface: c
+default_mode: source
+modes:
+  source:
+    build_dependencies: ["plugins/recipe"]
+    runtime_dependencies: []
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "liblzma-dev"
+      provides_features: ["liblzma", "static", "shared"]
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/dnf"
+      package: "xz-devel"
+      provides_features: ["liblzma", "static", "shared"]
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/brew"
+      package: "xz"
+      provides_features: ["liblzma", "cli", "static", "shared"]
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pacman"
+      package: "xz"
+      provides_features: ["liblzma", "cli", "static", "shared"]
 features:
-  no-tests:
-    default: false
-    description: "Do not build the upstream test suite"
-    args: ["-DBUILD_TESTING=OFF"]
-  static:
+  liblzma:
     default: true
-    description: "Build static libraries"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
-  shared:
+    description: "Include atomic liblzma C compression library"
+    runtime_requires: ["ports/xz--tukaani-project/liblzma"]
+  cli:
     default: false
-    description: "Build shared libraries"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: "Include atomic xz/unxz/xzcat CLI utilities"
+    runtime_requires: ["ports/xz--tukaani-project/cli"]

@@ -1,0 +1,20 @@
+schema: 2
+port: plugins/channels/pacman
+version: "1.0.0"
+description: "Arch Linux / MSYS2 Pacman channel plugin — idempotent pacman -Q check-first & Package-Scoped Shadow Projection"
+provides:
+  - "@os-pkg-mgr"
+  - "@channel:pacman"
+when:
+  os: ["linux", "windows"]
+cache_impact: build
+permissions:
+  fs_read: "*"
+  exec: true
+  host_mutate: true
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "sys-ports/pacman-cli"
+  - "plugins/channels/external"

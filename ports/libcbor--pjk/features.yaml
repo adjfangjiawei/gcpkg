@@ -1,43 +1,54 @@
-schema: 1
-port: libcbor--pjk
-version: "0.15.1"
-version_range: "0.0.0..5.99.99"
-license: "MIT"
-homepage: "https://github.com/PJK/libcbor"
-description: "CBOR (RFC 7049) serialization library"
+schema: 2
+port: ports/libcbor--pjk
+version: 0.15.1
+version_range: 0.0.0..5.99.99
+license: MIT
+homepage: https://github.com/PJK/libcbor
+description: CBOR (RFC 7049) serialization library
+url_template: https://codeload.github.com/PJK/libcbor/tar.gz/refs/tags/v{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/PJK/libcbor/tar.gz/refs/tags/v{version}"
-source:
-  strip: 1
-  url: "https://codeload.github.com/PJK/libcbor/tar.gz/refs/tags/v0.15.1"
-dependencies: ["systems/cmake"]
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   sanitize:
-    type: "bool"
+    type: bool
     default: false
-    define: "SANITIZE"
-    description: "CMake define -DSANITIZE"
+    define: SANITIZE
+    description: CMake define -DSANITIZE
   with_tests:
-    type: "bool"
+    type: bool
     default: false
-    define: "WITH_TESTS"
-    description: "CMake define -DWITH_TESTS"
-
+    define: WITH_TESTS
+    description: CMake define -DWITH_TESTS
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      url: https://codeload.github.com/PJK/libcbor/tar.gz/refs/tags/v0.15.1
+    build_dependencies:
+    - plugins/systems/cmake
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   no-tests:
     default: false
-    description: "Skip the upstream test suite"
-    args: ["-DBUILD_TESTING=OFF"]
+    description: Skip the upstream test suite
+    args:
+    - -DBUILD_TESTING=OFF
   static:
     default: true
-    description: "Build static libraries"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
+    description: Build static libraries
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libraries"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Build shared libraries
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static

@@ -1,21 +1,29 @@
-schema: 1
-port: simplegpuhashtable--nosferalatu
-version: "0.0.2021-d3f5b74"
-version_range: "0.0.0..5.99.99"
-license: "Unlicense"
-homepage: "https://github.com/nosferalatu/SimpleGPUHashTable"
-description: "Lock-free linear-probing GPU hash table implemented in CUDA"
+schema: 2
+port: ports/simplegpuhashtable--nosferalatu
+version: 0.0.2021-d3f5b74
+version_range: 0.0.0..5.99.99
+license: Unlicense
+homepage: https://github.com/nosferalatu/SimpleGPUHashTable
+description: Lock-free linear-probing GPU hash table implemented in CUDA
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 3
-driver_binding: "hard"
-source:
-  url: "https://codeload.github.com/nosferalatu/SimpleGPUHashTable/tar.gz/d3f5b74f3176"
-  strip: 1
-dependencies: ["nvidia"]
-
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/nosferalatu/SimpleGPUHashTable/tar.gz/d3f5b74f3176
+      strip: 1
+    build_dependencies:
+    - ports/cuda-toolkit--nvidia
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies:
+    - ports/cuda-toolkit--nvidia/cudart
+    - sys-ports/nvidia-driver[probe]
 features:
   default:
     default: true
-    description: "Default build configuration"
+    description: Default build configuration
     args: []

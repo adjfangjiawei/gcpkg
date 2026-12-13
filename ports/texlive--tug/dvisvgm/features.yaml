@@ -1,62 +1,83 @@
-schema: 1
-port: texlive--tug/dvisvgm
-version: "20250308"
-version_range: "20230313..20279999"
-license: "GPL-3.0-or-later"
-homepage: "https://dvisvgm.de/"
-description: "TeX Live atomic dvisvgm converter turning DVI, EPS, and PDF into crisp SVG graphics"
+schema: 2
+port: ports/texlive--tug/dvisvgm
+version: '20250308'
+version_range: 20230313..20279999
+license: GPL-3.0-or-later
+homepage: https://dvisvgm.de/
+description: TeX Live atomic dvisvgm converter turning DVI, EPS, and PDF into crisp SVG graphics
 abi_surface: tool
-compat_ring: 0
-source:
-  url: "https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/texlive-20250308-source.tar.xz"
-  strip: 1
-  extract_paths:
-    - "*/configure"
-    - "*/configure.ac"
-    - "*/Makefile.in"
-    - "*/build-aux/*"
-    - "*/m4/*"
-    - "*/texk/dvisvgm/*"
-dependencies:
-  - "texlive--tug/kpathsea"
-  - "freetype"
-  - "zlib--madler"
-  - "brotli--google"
-
-channels:
-  apt: "texlive-binaries"
-  dnf: "texlive-dvisvgm"
-  pacman: "texlive-bin"
-  brew: "texlive"
-
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/texlive-20250308-source.tar.xz
+      strip: 1
+      extract_paths:
+      - '*/configure'
+      - '*/configure.ac'
+      - '*/Makefile.in'
+      - '*/build-aux/*'
+      - '*/m4/*'
+      - '*/texk/dvisvgm/*'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    runtime_dependencies:
+    - ports/texlive--tug/kpathsea
+    - ports/freetype
+    - ports/zlib--madler
+    - ports/brotli--google
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/apt
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/apt
+      package: texlive-binaries
+    when:
+      os: linux
+  dnf:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/dnf
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/dnf
+      package: texlive-dvisvgm
+    when:
+      os: linux
+  pacman:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/pacman
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/pacman
+      package: texlive-bin
+    when:
+      os: linux
+  brew:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/brew
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/brew
+      package: texlive
+    when:
+      os: macos
 features:
   autotools:
     default: true
-    description: "Build atomic dvisvgm via GNU Autotools (--disable-all-pkgs --enable-dvisvgm)"
-    requires: ["systems/autotools"]
-    conflicts: ["system", "apt", "dnf", "pacman", "brew"]
-  system:
-    default: false
-    description: "Install dvisvgm via auto-detected OS channel (scope=system)"
-    requires: ["channels/system"]
-    conflicts: ["autotools", "apt", "dnf", "pacman", "brew"]
-  apt:
-    default: false
-    description: "Install texlive-binaries via channels/apt (scope=system)"
-    requires: ["channels/apt"]
-    conflicts: ["autotools", "system", "dnf", "pacman", "brew"]
-  dnf:
-    default: false
-    description: "Install texlive-dvisvgm via channels/dnf (scope=system)"
-    requires: ["channels/dnf"]
-    conflicts: ["autotools", "system", "apt", "pacman", "brew"]
-  pacman:
-    default: false
-    description: "Install texlive-bin via channels/pacman (scope=system)"
-    requires: ["channels/pacman"]
-    conflicts: ["autotools", "system", "apt", "dnf", "brew"]
-  brew:
-    default: false
-    description: "Install Homebrew texlive via channels/brew (scope=system)"
-    requires: ["channels/brew"]
-    conflicts: ["autotools", "system", "apt", "dnf", "pacman"]
+    description: Build atomic dvisvgm via GNU Autotools (--disable-all-pkgs --enable-dvisvgm)
+    build_requires:
+    - plugins/systems/autotools

@@ -1,6 +1,6 @@
 -- Pure build procedure for texlive--tug/xetex (static metadata in features.yaml).
 local util = require("gcpkg.util")
-local common = gcpkg.sys.loadchunk(util.join(_G.GCPKG_PORT_DIR, "..", "_common.lua"))
+local common = load_local("../_common.lua")
 
 return common.define_component {
     component = "xetex",

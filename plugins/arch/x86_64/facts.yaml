@@ -1,0 +1,23 @@
+arch: "x86_64"
+family: "x86"
+bits: 64
+endian: "little"
+abi: "sysv64"
+llvm_arch: "x86_64"
+gnu_arch: "x86_64"
+cmake_processor: "x86_64"
+default_level: "x86-64-v1"
+isa_ranks:
+  baseline: 1
+  x86-64: 1
+  x86-64-v1: 1
+  x86-64-v2: 2
+  x86-64-v3: 3
+  x86-64-v4: 4
+  native: 99
+level_flags:
+  x86-64-v2: ["sse4_2", "popcnt", "cx16", "ssse3", "sse4_1"]
+  x86-64-v3: ["avx", "avx2", "fma", "bmi1", "bmi2", "f16c", "movbe"]
+  x86-64-v4: ["avx512f", "avx512bw", "avx512cd", "avx512dq", "avx512vl"]
+detect_order: ["x86-64-v4", "x86-64-v3", "x86-64-v2"]
+highlights: ["sse4_2", "avx", "avx2", "fma", "bmi2", "avx512f"]

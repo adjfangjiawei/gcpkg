@@ -1,0 +1,20 @@
+schema: 2
+port: plugins/acquire/curl-http
+version: "1.0.0"
+description: "HTTP/HTTPS downloader plugin backed by ports/curl/cli (decoupled from backing port mode/version/pin, 0600 .curlrc)"
+provides:
+  - "@http"
+stage0: true
+default_provider: true
+stage0_dep_overrides:
+  "ports/curl/cli": { mode: "external" }
+cache_impact: transport
+permissions:
+  exec: true
+  net: true
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "ports/curl/cli"
+  - "plugins/acquire/proxy"

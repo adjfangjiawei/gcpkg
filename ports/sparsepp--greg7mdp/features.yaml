@@ -1,36 +1,50 @@
-schema: 1
-port: sparsepp--greg7mdp
-version: "1.23"
-version_range: "1.0..2.99"
-license: "BSD-3-Clause"
-homepage: "https://github.com/greg7mdp/sparsepp"
-description: "Header-only fast and memory-efficient sparse hash map/set derived from Google sparsehash"
+schema: 2
+port: ports/sparsepp--greg7mdp
+version: '1.23'
+version_range: 1.0..2.99
+license: BSD-3-Clause
+homepage: https://github.com/greg7mdp/sparsepp
+description: Header-only fast and memory-efficient sparse hash map/set derived from Google sparsehash
+url_template: https://codeload.github.com/greg7mdp/sparsepp/tar.gz/refs/tags/{version}
 abi_surface: header
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/greg7mdp/sparsepp/tar.gz/refs/tags/{version}"
-source:
-  url: "https://codeload.github.com/greg7mdp/sparsepp/tar.gz/refs/tags/1.23"
-  strip: 1
-  extract_paths: ["*/sparsepp/*", "*/LICENSE"]
-dependencies: []
-channels:
-  vcpkg: "sparsepp"
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   cxx_standard:
-    type: "enum"
-    default: "17"
-    values: ["11", "14", "17", "20", "23"]
-    description: "C++ standard for header probe compilation"
-
+    type: enum
+    default: '17'
+    values:
+    - '11'
+    - '14'
+    - '17'
+    - '20'
+    - '23'
+    description: C++ standard for header probe compilation
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/greg7mdp/sparsepp/tar.gz/refs/tags/1.23
+      strip: 1
+      extract_paths:
+      - '*/sparsepp/*'
+      - '*/LICENSE'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: sparsepp
 features:
   header-only:
     default: true
-    description: "Install sparsepp headers into gcpkg store and compile probe translation unit"
-    conflicts: ["vcpkg"]
-  vcpkg:
-    default: false
-    description: "Import sparsepp via channels/vcpkg (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["header-only"]
+    description: Install sparsepp headers into gcpkg store and compile probe translation unit

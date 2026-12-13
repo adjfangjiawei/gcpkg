@@ -1,64 +1,92 @@
-schema: 1
-port: date--howardhinnant
-version: "3.0.6"
-version_range: "3.0.0..4.99.99"
-license: "MIT"
-homepage: "https://github.com/HowardHinnant/date"
-description: "Header-only C++11/17 calendar date and formatting library (Howard Hinnant's date.h)"
+schema: 2
+port: ports/date--howardhinnant
+version: 3.0.6
+version_range: 3.0.0..4.99.99
+license: MIT
+homepage: https://github.com/HowardHinnant/date
+description: Header-only C++11/17 calendar date and formatting library (Howard Hinnant's date.h)
+url_template: https://codeload.github.com/HowardHinnant/date/tar.gz/refs/tags/v{version}
 abi_surface: header
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/HowardHinnant/date/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/HowardHinnant/date/tar.gz/refs/tags/v3.0.6"
-  strip: 1
-  extract_paths: ["*/include/date/*", "*/LICENSE.txt"]
-dependencies: []
-channels:
-  apt: "libhowardhinnant-date-dev"
-  dnf: "date-devel"
-  brew: "howard-hinnant-date"
-  vcpkg: "date"
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   cxx_standard:
-    type: "enum"
-    default: "17"
-    values: ["11", "14", "17", "20", "23"]
-    description: "C++ standard for header probe compilation"
+    type: enum
+    default: '17'
+    values:
+    - '11'
+    - '14'
+    - '17'
+    - '20'
+    - '23'
+    description: C++ standard for header probe compilation
   only_c_locale:
-    type: "bool"
+    type: bool
     default: false
-    defines_cpp: ["ONLY_C_LOCALE=1"]
-    description: "Restrict date parsing/formatting to the C locale (ONLY_C_LOCALE=1)"
-
+    defines_cpp:
+    - ONLY_C_LOCALE=1
+    description: Restrict date parsing/formatting to the C locale (ONLY_C_LOCALE=1)
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/HowardHinnant/date/tar.gz/refs/tags/v3.0.6
+      strip: 1
+      extract_paths:
+      - '*/include/date/*'
+      - '*/LICENSE.txt'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/apt
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/apt
+      package: libhowardhinnant-date-dev
+    when:
+      os: linux
+  dnf:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/dnf
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/dnf
+      package: date-devel
+    when:
+      os: linux
+  brew:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/brew
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/brew
+      package: howard-hinnant-date
+    when:
+      os: macos
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: date
 features:
   header-only:
     default: true
-    description: "Install date headers into gcpkg store and compile probe translation unit"
-    conflicts: ["system", "apt", "dnf", "brew", "vcpkg"]
-  system:
-    default: false
-    description: "Install via auto-detected OS channel (scope=system)"
-    requires: ["channels/system"]
-    conflicts: ["header-only", "apt", "dnf", "brew", "vcpkg"]
-  apt:
-    default: false
-    description: "Install Debian/Ubuntu libhowardhinnant-date-dev via channels/apt (scope=system)"
-    requires: ["channels/apt"]
-    conflicts: ["header-only", "system", "dnf", "brew", "vcpkg"]
-  dnf:
-    default: false
-    description: "Install Fedora/RHEL date-devel via channels/dnf (scope=system)"
-    requires: ["channels/dnf"]
-    conflicts: ["header-only", "system", "apt", "brew", "vcpkg"]
-  brew:
-    default: false
-    description: "Install Homebrew howard-hinnant-date via channels/brew (scope=system)"
-    requires: ["channels/brew"]
-    conflicts: ["header-only", "system", "apt", "dnf", "vcpkg"]
-  vcpkg:
-    default: false
-    description: "Import date via channels/vcpkg (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["header-only", "system", "apt", "dnf", "brew"]
+    description: Install date headers into gcpkg store and compile probe translation unit

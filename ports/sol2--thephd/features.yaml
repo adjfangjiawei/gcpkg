@@ -1,147 +1,165 @@
-schema: 1
-port: sol2--thephd
-version: "3.5.0"
-version_range: "3.0.0..8.99.99"
-license: "MIT"
-homepage: "https://github.com/ThePhD/sol2"
-description: "A fast, header-only C++ <-> Lua binding (sol2)"
+schema: 2
+port: ports/sol2--thephd
+version: 3.5.0
+version_range: 3.0.0..8.99.99
+license: MIT
+homepage: https://github.com/ThePhD/sol2
+description: A fast, header-only C++ <-> Lua binding (sol2)
+url_template: https://codeload.github.com/ThePhD/sol2/tar.gz/refs/tags/v{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/ThePhD/sol2/tar.gz/refs/tags/v{version}"
-source:
-  strip: 1
-  sha256: "86c0f6d2836b184a250fc2907091c076bf53c9603dd291eaebade36cc342e13c"
-  url: "https://codeload.github.com/ThePhD/sol2/tar.gz/refs/tags/v3.5.0"
-dependencies: ["systems/cmake"]
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   sol2_build_lua:
-    type: "bool"
+    type: bool
     default: false
-    define: "SOL2_BUILD_LUA"
-    on_value: "TRUE"
-    off_value: "FALSE"
-    description: "CMake define -DSOL2_BUILD_LUA"
+    define: SOL2_BUILD_LUA
+    on_value: 'TRUE'
+    off_value: 'FALSE'
+    description: CMake define -DSOL2_BUILD_LUA
   sol2_ci:
-    type: "bool"
+    type: bool
     default: false
-    define: "SOL2_CI"
-    description: "Whether or not we are in continguous integration mode"
+    define: SOL2_CI
+    description: Whether or not we are in continguous integration mode
   sol2_docs:
-    type: "bool"
+    type: bool
     default: false
-    define: "SOL2_DOCS"
-    description: "Enable build of documentation"
+    define: SOL2_DOCS
+    description: Enable build of documentation
   sol2_dynamic_loading_examples:
-    type: "bool"
+    type: bool
     default: false
-    define: "SOL2_DYNAMIC_LOADING_EXAMPLES"
-    description: "Enable build of interop examples"
+    define: SOL2_DYNAMIC_LOADING_EXAMPLES
+    description: Enable build of interop examples
   sol2_enable_install:
-    type: "bool"
+    type: bool
     default: true
-    define: "SOL2_ENABLE_INSTALL"
-    description: "Enable installation of Sol2"
+    define: SOL2_ENABLE_INSTALL
+    description: Enable installation of Sol2
   sol2_examples:
-    type: "bool"
+    type: bool
     default: false
-    define: "SOL2_EXAMPLES"
-    description: "Enable build of examples"
+    define: SOL2_EXAMPLES
+    description: Enable build of examples
   sol2_interop_examples:
-    type: "bool"
+    type: bool
     default: false
-    define: "SOL2_INTEROP_EXAMPLES"
-    description: "Enable build of interop examples"
+    define: SOL2_INTEROP_EXAMPLES
+    description: Enable build of interop examples
   sol2_lua_version:
-    type: "string"
-    default: "5.4"
-    define: "SOL2_LUA_VERSION"
-    description: "CMake define -DSOL2_LUA_VERSION"
+    type: string
+    default: '5.4'
+    define: SOL2_LUA_VERSION
+    description: CMake define -DSOL2_LUA_VERSION
   sol2_single:
-    type: "bool"
+    type: bool
     default: false
-    define: "SOL2_SINGLE"
-    description: "Enable generation and build of single header files"
+    define: SOL2_SINGLE
+    description: Enable generation and build of single header files
   sol2_system_include:
-    type: "bool"
+    type: bool
     default: true
-    define: "SOL2_SYSTEM_INCLUDE"
-    description: "Whether or not sol2 should be considered a system include. This helps suppress errors for when the sol2 author is a big derp and doesn't fix every single warning, ever."
+    define: SOL2_SYSTEM_INCLUDE
+    description: Whether or not sol2 should be considered a system include. This helps suppress errors for when the sol2 author
+      is a big derp and doesn't fix every single warning, ever.
   sol2_tests:
-    type: "bool"
+    type: bool
     default: false
-    define: "SOL2_TESTS"
-    description: "Enable build of tests"
-
+    define: SOL2_TESTS
+    description: Enable build of tests
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      sha256: 86c0f6d2836b184a250fc2907091c076bf53c9603dd291eaebade36cc342e13c
+      url: https://codeload.github.com/ThePhD/sol2/tar.gz/refs/tags/v3.5.0
+    build_dependencies:
+    - plugins/systems/cmake
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    - plugins/systems/cc
+    runtime_dependencies: []
 features:
   install:
     default: true
-    description: "Install the include/sol header tree, the CMake config and sol2.pc"
-    requires: ["lua"]
+    description: Install the include/sol header tree, the CMake config and sol2.pc
     args: []
+    runtime_requires:
+    - ports/lua
   no-install:
     default: false
-    description: "Opt out of installing anything"
+    description: Opt out of installing anything
     args: []
-    conflicts: ["install"]
+    conflicts:
+    - install
   tests:
     default: true
-    description: "Build and run upstream's Catch2 suite (tests/ with ten areas, one program per area/variant) in a second build directory with SOL2_ENABLE_INSTALL=OFF"
-    requires: ["lua", "catch2--catchorg"]
+    description: Build and run upstream's Catch2 suite (tests/ with ten areas, one program per area/variant) in a second build
+      directory with SOL2_ENABLE_INSTALL=OFF
     args: []
+    runtime_requires:
+    - ports/lua
+    - ports/catch2--catchorg
   no-tests:
     default: false
-    description: "Opt out of the upstream test suite"
-    args: ["-DBUILD_TESTING=OFF"]
-    conflicts: ["tests"]
+    description: Opt out of the upstream test suite
+    args:
+    - -DBUILD_TESTING=OFF
+    conflicts:
+    - tests
   cmake-package:
     default: true
-    description: "Assert upstream's share/cmake/sol2/sol2-config.cmake export"
-    requires: []
+    description: Assert upstream's share/cmake/sol2/sol2-config.cmake export
     args: []
   no-cmake-package:
     default: false
-    description: "Skip the CMake package assertions"
+    description: Skip the CMake package assertions
     args: []
-    conflicts: ["cmake-package"]
+    conflicts:
+    - cmake-package
   pkgconfig:
     default: true
-    description: "Assert upstream's generated share/pkgconfig/sol2.pc"
-    requires: []
+    description: Assert upstream's generated share/pkgconfig/sol2.pc
     args: []
   no-pkgconfig:
     default: false
-    description: "Skip the .pc assertion"
+    description: Skip the .pc assertion
     args: []
-    conflicts: ["pkgconfig"]
+    conflicts:
+    - pkgconfig
   sanity:
     default: true
-    description: "Compile and run a real sol2 consumer TU against the installed headers and the gcpkg Lua: state/script round trip, C++ lambda called from Lua, a C++ usertype constructed from Lua, and safe_script error handling"
-    requires: ["lua"]
+    description: 'Compile and run a real sol2 consumer TU against the installed headers and the gcpkg Lua: state/script round
+      trip, C++ lambda called from Lua, a C++ usertype constructed from Lua, and safe_script error handling'
     args: []
+    runtime_requires:
+    - ports/lua
   no-sanity:
     default: false
-    description: "Opt out of the consumer TU"
+    description: Opt out of the consumer TU
     args: []
-    conflicts: ["sanity"]
+    conflicts:
+    - sanity
   docs:
     default: true
-    description: "Install README.md and CONTRIBUTING.md under share/doc/sol2"
-    requires: []
+    description: Install README.md and CONTRIBUTING.md under share/doc/sol2
     args: []
   no-docs:
     default: false
-    description: "Opt out of the documentation"
+    description: Opt out of the documentation
     args: []
-    conflicts: ["docs"]
+    conflicts:
+    - docs
   license:
     default: true
-    description: "Install LICENSE.txt (MIT)"
-    requires: []
+    description: Install LICENSE.txt (MIT)
     args: []
   no-license:
     default: false
-    description: "Opt out of the license file"
+    description: Opt out of the license file
     args: []
-    conflicts: ["license"]
+    conflicts:
+    - license

@@ -1,0 +1,12 @@
+schema: 2
+port: plugins/binfmt/pe
+version: "1.0.0"
+description: "Pure Lua 5.4 PE32/PE32+ (Windows COFF) binary format parser and auditor"
+provides:
+  - "@binfmt"
+  - "@binfmt:pe"
+cache_impact: build
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies: []

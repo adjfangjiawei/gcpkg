@@ -1,25 +1,32 @@
-schema: 1
-port: libpq--postgresql
-version: "17.2"
-version_range: "17.0.0..22.99.99"
-license: "PostgreSQL"
-homepage: "https://www.postgresql.org/"
-description: "PostgreSQL atomic client C library (libpq)"
+schema: 2
+port: ports/libpq--postgresql
+version: '17.2'
+version_range: 17.0.0..22.99.99
+license: PostgreSQL
+homepage: https://www.postgresql.org/
+description: PostgreSQL atomic client C library (libpq)
+url_template: https://ftp.postgresql.org/pub/source/v{version}/postgresql-{version}.tar.bz2
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://ftp.postgresql.org/pub/source/v{version}/postgresql-{version}.tar.bz2"
-source:
-  url: "https://ftp.postgresql.org/pub/source/v17.2/postgresql-17.2.tar.bz2"
-  strip: 1
-dependencies: []
-
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://ftp.postgresql.org/pub/source/v17.2/postgresql-17.2.tar.bz2
+      strip: 1
+    build_dependencies:
+    - plugins/acquire/http-tar
+    runtime_dependencies: []
 features:
   static:
     default: true
-    description: "Build static libpq.a"
-    conflicts: ["shared"]
+    description: Build static libpq.a
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libpq.so"
-    conflicts: ["static"]
+    description: Build shared libpq.so
+    conflicts:
+    - static

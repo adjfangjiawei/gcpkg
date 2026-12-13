@@ -1,0 +1,16 @@
+arch: "riscv64"
+family: "riscv"
+bits: 64
+endian: "little"
+abi: "lp64d"
+llvm_arch: "riscv64"
+gnu_arch: "riscv64"
+cmake_processor: "riscv64"
+default_level: "rv64gc"
+isa_ranks:
+  baseline: 1
+  rv64gc: 1
+  rva20u64: 2
+  rva22u64: 3
+  rva23u64: 4
+  native: 99

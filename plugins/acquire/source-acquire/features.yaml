@@ -1,0 +1,15 @@
+schema: 2
+port: plugins/acquire/source-acquire
+version: "1.0.0"
+description: "Source acquisition facade — magic-byte format detection, content-dedup cache, HTTP/VCS/archive/patch orchestration"
+provides:
+  - "@source-acquire"
+cache_impact: transport
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "@http"
+  - "@container:tar"
+  - "@hash"
+  - "plugins/acquire/proxy"

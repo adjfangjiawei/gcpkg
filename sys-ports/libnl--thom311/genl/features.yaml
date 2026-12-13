@@ -1,0 +1,27 @@
+schema: 2
+port: sys-ports/libnl--thom311/genl
+version: "3.11.0"
+version_range: "3.0.0..8.99.99"
+license: "LGPL-2.1-only"
+homepage: "https://github.com/thom311/libnl"
+description: "libnl atomic Generic Netlink library (libnl-genl-3 — 6 .c files via cc)"
+url_template: "https://github.com/thom311/libnl/releases/download/libnl3_11_0/libnl-{version}.tar.gz"
+abi_surface: c
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://github.com/thom311/libnl/releases/download/libnl3_11_0/libnl-3.11.0.tar.gz"
+      strip: 1
+      extract_paths: ["*/lib/genl/*", "*/include/netlink/genl/*", "*/include/netlink-private/*"]
+    build_dependencies:
+      - "plugins/systems/cc"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/acquire/http-tar"
+      - "plugins/acquire/source-acquire"
+      - "plugins/recipe"
+    runtime_dependencies:
+      - "sys-ports/libnl--thom311/core"
+features:
+  static: { default: true, conflicts: [shared], description: "Build static libnl-genl-3.a" }
+  shared: { default: false, conflicts: [static], description: "Build shared libnl-genl-3.so" }

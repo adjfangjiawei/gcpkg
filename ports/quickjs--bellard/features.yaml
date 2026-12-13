@@ -1,25 +1,32 @@
-schema: 1
-port: quickjs--bellard
-version: "2025-04-26"
-version_range: "2025-04-26..9999.99.99"
-license: "MIT"
-homepage: "https://bellard.org/quickjs/"
-description: "Umbrella bundle for QuickJS ES2023 engine (libquickjs C library + qjs/qjsc CLI)"
+schema: 2
+port: ports/quickjs--bellard
+version: '2025-04-26'
+version_range: 2025-04-26..9999.99.99
+license: MIT
+homepage: https://bellard.org/quickjs/
+description: Umbrella bundle for QuickJS ES2023 engine (libquickjs C library + qjs/qjsc CLI)
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-dependencies: []
-
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   libquickjs:
     default: true
-    description: "Include quickjs--bellard/libquickjs"
-    requires: ["quickjs--bellard/libquickjs"]
+    description: Include quickjs--bellard/libquickjs
+    runtime_requires:
+    - ports/quickjs--bellard/libquickjs
   cli:
     default: true
-    description: "Include qjs and qjsc CLI binaries"
-    requires: ["quickjs--bellard/cli"]
+    description: Include qjs and qjsc CLI binaries
+    runtime_requires:
+    - ports/quickjs--bellard/cli
   static:
     default: true
-    description: "Select static libquickjs.a"
+    description: Select static libquickjs.a
     args: []

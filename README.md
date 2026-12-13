@@ -1,119 +1,272 @@
 # gcpkg
 
-`gcpkg` 是一个面向 C/C++ 与多语言生态的**纯微内核原子化元包管理器与通用插件运行时**：上层统一管理项目、工作区、多版本依赖、编译期/运行期依赖分离、跨 Store 迁移、IDE 编译数据库以及可执行服务/任务插件编排（`gcpkg run`）；下层通过完全可插拔的 `core-ports/` 将 CMake、Meson、GN、Autotools、Makefile、Python、Cargo、Go、Zig、npm、Conan 及各平台 OS 包管理器接入同一个确定性 Store。
+`gcpkg` 是一个面向 C/C++、多语言工具链与通用可执行服务编排的**微内核原子化元包管理器与插件运行时**。
 
-## 核心特性
-
-- **纯微内核 + 7 类 `core-ports/` 插件层**：`lua/` 仅保留 **17 个**零领域硬编码的微内核模块（零硬编码工具链、构建系统、安装渠道、平台路径、代理格式、下载/解压器或具体 ABI 列表）；全部平台适配（`platforms/`）、核心引擎插件（`plugins/`）、安装渠道（`channels/`）、构建系统（`systems/`）、目标平台三元组（`triplets/`）、基础工具链（`toolchains/`）与系统级库（`system-lib/`）均作为自描述端口统一维护在 `core-ports/` 下，支持零内核改动自由替换与扩展。
-- **通用插件宿主与可执行 Port 运行时（`gcpkg run`）**：支持编译期原生动态库插件（`.so`/`.dylib`/`.dll`，`gcpkg_vtable` / `lua_capi` 双 ABI 模式 + Lua 侧显式导出白名单 + Store 插件索引 + 加载前全轴 ABI 校验），以及长期运行 `service` / 前台 `task` 可执行端口；严格实行**先安装后运行**（`E_NOT_INSTALLED`）与**编译期/运行期依赖分离**（`build_dependencies` vs `runtime_dependencies`），支持跨多个本地或 `ssh://` 远程 Store 一键编排运行（`--keep-alive`、`--duration=SEC`）。
-- **库名优先的任意深度树形注册表（1,630+ ports）**：采用 `<pkg>--<owner>[/<subport>...]` 规范命名（如 `abseil/strings`、`ffmpeg/avcodec`、`sokol--floooh/gfx`、`zlib--madler`），大型仓库按最小可复用目标单元拆分为真正零重复编译、零冗余配置的原子子包（以 `ports/abseil/` 与零 `./configure` 的 `ports/ffmpeg/` 为标杆），由零重编译伞包聚合，并通过显式 `ports/aliases.yaml` 兼容经典短名。
-- **多版本与源码/二进制共存**：同一库的多个版本、源码编译模式与二进制模式（如 `llvm-project`、`rust`、`tar`、`cmake` 等）以独立变体 key 在同一 Store 中共存，支持默认 provider 设定与显式版本依赖。
-- **声明式选项与零硬编码**：全部静态元数据（版本、源码、依赖、选项、特性、渠道）以 `features.yaml` 为唯一真源，`build.lua` 只描述构建或运行过程；项目 `gcpkg.yaml` 或命令行 `-o` 可随时覆盖，不同选项组合自动隔离缓存。
-- **多 `--ports` 目录与严格作用域/迁移治理**：支持多次指定 `--ports DIR1 --ports DIR2`（或 `--ports DIR1:DIR2`、`--add-ports` / `-P`）挂载外部或项目私有端口仓库；每个已安装包在 manifest 中明确记录 `scope`（`store` 或 `system`）、四环耦合级别（Ring 0..3）与 4 级迁移决策（`reuse-direct` / `rewrite-prefix` / `patchelf` / `rebuild`），支持 `gcpkg migrate-info`、`gcpkg relocate` 与 `gcpkg migrate`。
-- **C++ 多 VM 并发与统一编译数据库**：C++ 核心支持多线程扫描与多 Lua VM 并行调度（`parallel_map` / `parallel_dag`）；自动合并拦截层、CMake/Meson/GN/Ninja 原生 compdb 与依赖 manifest compdb，生成项目根 `compile_commands.json`，配合 clangd 实现跨依赖源码精准跳转。
+它的核心设计非常简单直接：
+- **极简微内核**：C++20 核心仅链接 `Lua 5.4` 与 `yaml-cpp`（无 `libcurl`/`libarchive`/`OpenSSL` 依赖），提供进程与字节流管道、文件系统与 OS 锁、原生模块加载、YAML/JSON/SHA-256 与多 VM 并发调度；Lua 微内核负责四元组依赖图规划、端口安装/卸载生命周期、多轴 ABI 代数、依赖作用域隔离与可执行端口编排。
+- **三个正交端口根目录与可插拔远程注册表**：
+  - `plugins/`：全部可扩展能力插件（二进制格式解析、OS/架构/运行时/硬件画像、下载/解压/VCS、工具链驱动、构建系统、OS 包管理器渠道、远程 Store 协议、HTTP 远程 Port 注册表与应用商城服务端、重定位与迁移、工作区项目管理、沙箱、IO/IPC 等）。
+  - `sys-ports/`：OS、内核与硬件驱动边界系统库（`glibc`、`nvidia-driver`、`util-linux`、`ncurses--gnu`、`wayland--freedesktop`、`libnl--thom311`、`elfutils--sourceware` 及各平台包管理器 CLI 薄封装等）。
+  - `ports/`：全部上游软件本体（编译器 `llvm-project`/`gcc--gnu`/`zig--ziglang`、构建工具 `cmake`/`ninja`/`gmake`/`pkgconf`、网络与基础工具 `openssh`/`git`/`curl`、可重定位数据端口 `ca-certificates`/`tzdata`/`noto-fonts`/`fontconfig-data`/`icu-data` 以及 1,500+ 基础与应用库）。
+  - 支持通过 `@port-registry:<scheme>` 将任意 HTTP/HTTPS 服务挂载为远程 Port 源或自托管应用商城。
+- **未安装绝不生效 & 依赖了才能使用**：空 Store 启动时活跃插件数为 `0`。所有远程协议（`ssh://`/`ws://`/`adb://`）、远程 Port 注册表（`http://`/`https://`）、构建系统、渠道与领域命令均按需安装进 Store 才生效；任何端口在构建或运行时，只能访问自身声明依赖闭包内精确锁定的插件与工具，执行环境默认隔离（`clean_env = true`），不静默穿透宿主机 `/usr/bin` 或 `/usr/include`。
+- **一等安装模式、模糊搜索与五道门安全卸载**：通过 `schema: 2` 将 `modes:`（`source` / `binary` / `external` / `apt` / `dnf` / `brew` / `pacman` / `conan` 等）与 `features:` 正交分离；内置多词元容错模糊搜索（`gcpkg search`）与全目录洁净卸载/GC（默认仅清理 Store 投影绝不误删宿主机系统包，显式 `--purge-host` 经五重安全门禁保护）。
+- **Store 自包含可执行插件运行时（`gcpkg run`）**：支持编译期/运行期原生 `.so`/`.dylib`/`.dll` 插件（`gcpkg_vtable` / `gcpkg_rpc_v1` / `lua_capi` 三种 ABI 模式，支持 `in_process` / `subprocess` / `sandboxed` 隔离）与本地/远端多 Port 编排，内建全生命周期多路日志捕获与交互式输入焦点切换（`Ctrl+]`）。
 
 ---
 
-## 最小系统依赖与编译安装
+## 编译与安装
 
-### 运行预编译二进制
-- 操作系统基础 C/C++ 运行库与 POSIX Shell（`/bin/sh` + 基本文件命令）。
-- 构建应用级 C/C++ 库时，仅需宿主机 C 运行库/系统头文件与 C/C++ 编译器（推荐 Clang，也可通过 `llvm` port 获取）；**无需宿主机预装 `tar`、`unzip`、`curl`、`sha256sum`、`cmake`、`ninja`、`meson`、`pkgconf` 等工具**，全部可由 `gcpkg` 通过可插拔工具/自举提供者在 Store 内管理。完整边界见 [docs/BOOTSTRAP_AND_MIGRATION.md](docs/BOOTSTRAP_AND_MIGRATION.md)。
+### 编译依赖
 
-### 从源码编译 `gcpkg`
-
-所需依赖：C++20 编译器、CMake >= 3.28、Ninja/Make、`pkg-config`、`lua5.4`、`yaml-cpp`，以及内置自举提供者所需的 `libarchive`、`libcurl`、`libcrypto`（OpenSSL）。
+仅需：C++20 编译器、CMake >= 3.28、Ninja 或 Make、`pkg-config`、`lua5.4`、`yaml-cpp`。
 
 ```bash
-# Debian / Ubuntu 可直接运行辅助脚本准备编译依赖
-bash ./setup-gcpkg-toolchain.sh
+# Debian / Ubuntu 安装最小编译依赖
+sudo apt-get update
+sudo apt-get install -y clang lld cmake ninja-build pkg-config liblua5.4-dev libyaml-cpp-dev
 
+# 编译 gcpkg（ELF 宿主机默认通过 -DGCPKG_USE_LLD=ON 自动优先使用 ld.lld，可设为 OFF 关闭）
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
-./build/bin/gcpkg doctor
+
+# 可选：安装到指定前缀（同时安装 bin/gcpkg 与 share/gcpkg/{include/PluginABI.h,lua,plugins,sys-ports,ports}）
+cmake --install build --prefix /usr/local
+```
+
+验证编译结果：
+
+```bash
+./build/bin/gcpkg --version
+./build/bin/gcpkg help
+./build/bin/gcpkg _host-probe
+```
+
+> 在 Windows 上同样支持原生 CMake + C++20 编译（使用 Win32 `CreateProcessW`、Job Object 与 `LockFileEx`），所有路径列表自动使用 `;` 分隔符。
+
+---
+
+## 5 分钟快速上手
+
+### 1. 配置默认 Store
+
+Store 保存下载缓存、源码树、构建目录、安装 prefix、manifest、插件索引与构建日志。建议显式设置一个专用目录：
+
+```bash
+gcpkg store set /path/to/gcpkg-store
+gcpkg store show
+```
+
+之后所有命令默认读写该 Store，也可在任意命令中通过 `--store /other/store` 或环境变量 `GCPKG_STORE` 临时覆盖。
+
+### 2. 浏览与查询端口注册表
+
+通过 `--ports` 同时挂载三个根目录（Linux/macOS 用 `:` 分隔，Windows 用 `;` 分隔，也可多次传 `--ports`）：
+
+```bash
+PORTS="./plugins:./sys-ports:./ports"
+
+# 模糊搜索端口（支持拼写容错、多词元匹配、按根目录或已安装过滤与 JSON 输出）
+gcpkg search zlb --ports "$PORTS"
+gcpkg search "ffmpeg avc" --ports "$PORTS"
+gcpkg search @store:ssh --root plugins --ports "$PORTS"
+gcpkg search --installed zlib
+
+# 列出所有可用端口（也可附带模糊过滤词）
+gcpkg ports --ports "$PORTS"
+
+# 查看某个端口的元数据、安装模式、特性与版本范围
+gcpkg info ports/ffmpeg/avcodec --ports "$PORTS"
+gcpkg features ports/curl --ports "$PORTS"
+gcpkg versions ports/zlib--madler --ports "$PORTS"
+
+# 静态预览四元组依赖图（零脚本执行，空 Store 即可运行）
+gcpkg graph ports/zlib--madler --ports "$PORTS"
+gcpkg graph ports/ffmpeg/avformat --ports "$PORTS"
+
+# 全仓静态体检（schema: 2、依赖完整性、行为脚本、原子化门禁）
+gcpkg check --ports "$PORTS"
+```
+
+### 3. 从空 Store 安装第一个库
+
+直接安装任意端口，`gcpkg` 会自动按拓扑序完成无环自举并安装其全部依赖：
+
+```bash
+# 源码编译安装 zlib 与 pkgconf
+gcpkg install --ports "$PORTS" ports/zlib--madler
+gcpkg install --ports "$PORTS" ports/pkgconf
+
+# 安装特定特性或指定版本
+gcpkg install --ports "$PORTS" 'ports/ffmpeg/avcodec[shared,x264]' -j 8
+gcpkg install --ports "$PORTS" 'ports/zlib--madler@1.3.1'
+
+# 使用指定安装模式（如只读绑定宿主机工具 external，或使用 apt 渠道）
+gcpkg install --ports "$PORTS" --mode=external ports/llvm-project
+gcpkg install --ports "$PORTS" --mode=apt --allow-host-install ports/zlib--madler
+
+# 查看当前 Store 已安装包与活跃插件（支持模糊过滤）
+gcpkg list
+gcpkg list zlib
+
+# 洁净卸载（默认仅清理 Store 内部产物，绝不误删宿主机系统包；支持预览、级联与孤儿回收）
+gcpkg uninstall --dry-run ports/zlib--madler
+gcpkg uninstall ports/zlib--madler --cascade --autoremove
+
+# 如需连带清理确实由 gcpkg 经 OS 包管理器新装的宿主包，显式传 --purge-host（先 --dry-run 审计三栏清单）
+gcpkg uninstall --purge-host --dry-run ports/zlib--madler
+
+# 校验 Store 完整性 / 清理孤立缓存与过期租约
+gcpkg verify
+gcpkg gc --dry-run
+gcpkg gc --clean-build --registry-cache
+```
+
+### 4. 按需安装领域工作流插件
+
+空 Store 仅内置微内核原语命令；需要项目管理、工具链诊断、远程 Store、代理或跨机迁移时，按需安装对应插件即可立即解锁对应子命令（随时可通过 `gcpkg help` 查看当前 Store 已解锁的插件命令）：
+
+```bash
+# 解锁项目管理与多仓库工作区命令（new / init / add / remove / set / build / inject / workspace / sync / status / tree）
+gcpkg install --ports "$PORTS" plugins/workspace
+
+# 解锁工具链与编译数据库命令（toolchain / triplet / compdb / doctor）
+gcpkg install --ports "$PORTS" plugins/toolchain/c-toolchain
+
+# 解锁远程 Store 传输协议（如 ssh://、ws://、adb://）
+gcpkg install --ports "$PORTS" 'plugins/store[ssh]'
+
+# 解锁本地重定位与跨机 ABI 迁移命令（relocate / migrate / migrate-info）
+gcpkg install --ports "$PORTS" plugins/migrate
+
+# 解锁代理配置与连通性检测命令（proxy）
+gcpkg install --ports "$PORTS" plugins/acquire/proxy
+
+# 解锁远程 HTTP Port 注册表与应用商城客户端命令（registry）
+gcpkg install --ports "$PORTS" plugins/registry/http
 ```
 
 ---
 
-## 配置全局 Store
+## 常用工作流命令速查
 
-Store 保存下载缓存、源码树、构建目录、安装 prefix、manifest、原生插件索引、编译数据库与构建日志。建议显式配置一个专用目录：
-
-```bash
-./build/bin/gcpkg store set /path/to/gcpkgstore
-./build/bin/gcpkg store show
-./build/bin/gcpkg doctor
-```
-
-Store 路径优先级（由高到低）：`--store` > `GCPKG_STORE` > `GCPKG_HOME` > 用户级 `config.yaml` > 默认 `~/.gcpkg`。详见 [docs/CONFIGURATION.md](docs/CONFIGURATION.md)。
-
----
-
-## 常用命令参考
+### 项目开发与依赖注入（需安装 `plugins/workspace`）
 
 ```bash
-# 注册表查询、校验与多 port 安装（支持多次 --ports 或 -P 叠加外部仓库）
-gcpkg ports --ports ./ports
-gcpkg search compression --ports ./ports
-gcpkg info ffmpeg/avcodec --ports ./ports
-gcpkg versions fmt --ports ./ports
-gcpkg graph ffmpeg/avformat --ports ./ports
-gcpkg check --ports ./my-ports --ports ./ports
-gcpkg install ffmpeg/avutil ffmpeg/avcodec[x264] --ports ./ports -j 8
-gcpkg install zlib@1.2.13 --ports ./ports
-gcpkg install fmt@10.2.1 -o fmt:shared=true --ports ./ports
-gcpkg features ffmpeg/avcodec --ports ./ports
-
-# 可执行插件运行与多 Store 服务编排（先安装后运行；支持 --keep-alive / --duration=SEC）
-gcpkg install --store ./s_srv --ports ./my-ports --ports ./ports my-service
-gcpkg install --store ./s_cli --ports ./my-ports --ports ./ports my-client
-gcpkg run --ports ./my-ports --ports ./ports \
-  --store ./s_srv my-service \
-  --store ./s_cli my-client
-gcpkg run --duration=10 --ports ./my-ports --store ./s_srv my-service
-
-# 项目工作流
+# 创建并配置项目
 gcpkg new apps/demo --name=demo
-gcpkg add zlib@1.2.13 fmt@10.2.1 -C apps/demo
+gcpkg add ports/zlib--madler ports/fmt--fmtlib -C apps/demo
 gcpkg add github:ocornut/imgui@v1.91.5 -C apps/demo
-gcpkg set opencv:shared=true -C apps/demo
-gcpkg add --local mylib -C apps/demo
-gcpkg install -C apps/demo
-gcpkg build apps/demo --ports ./ports
-gcpkg compdb apps/demo
-gcpkg list -C apps/demo
+gcpkg set ports/fmt--fmtlib:shared=true -C apps/demo
 
-# 多仓库工作区与依赖注入
+# 安装依赖、注入构建系统配置、构建并生成 compile_commands.json
+gcpkg install -C apps/demo --ports "$PORTS"
+gcpkg inject apps/demo --system=cmake --ports "$PORTS"
+gcpkg build apps/demo --ports "$PORTS"
+gcpkg compdb apps/demo
+```
+
+### 多仓库工作区（需安装 `plugins/workspace`）
+
+```bash
 gcpkg workspace new ws --name=my-workspace
 gcpkg workspace add -C ws --name=app --url=https://example.com/app.git --system=conan,cmake
 gcpkg workspace sync -C ws
-gcpkg workspace build -C ws --ports ./ports
-gcpkg inject apps/demo --install --system=cmake
+gcpkg workspace build -C ws --ports "$PORTS"
+gcpkg workspace status -C ws
+```
 
-# Store 作用域审计、跨机 SSH 迁移与直接远程安装
+### 可执行插件与多 Store 服务编排（内置微内核命令）
+
+```bash
+# 1. 先安装到各自目标 Store（编译期依赖留在构建端，运行期仅保留 runtime_dependencies）
+gcpkg install --store ./s_srv --ports "$PORTS:./my-ports" my-service
+gcpkg install --store ./s_cli --ports "$PORTS:./my-ports" my-client
+
+# 2. 纯 Store 自包含运行（无需 --ports！支持 --as 实例别名、-o/--opt 局部选项、多路日志落盘与输入焦点控制）
+gcpkg run \
+  --log-dir ./run-logs --focus cli1 \
+  --store ./s_srv my-service --as srv1 -o port=9001 \
+  --store ./s_cli my-client  --as cli1 -o host=127.0.0.1 -o port=9001 -- --count 5
+
+# 交互终端运行多个本地/远端端口时，可通过 Ctrl+] 实时查看状态与切换输入焦点：
+#   Ctrl+] l (列出端口与等待输入徽标) | Ctrl+] f <alias> / 1..9 / Tab (切换焦点)
+#   Ctrl+] b (释放焦点) | Ctrl+] e (向焦点发送 EOF) | Ctrl+] m <alias> (静音日志) | Ctrl+] q (优雅停机)
+
+# 仅启动长驻 service 时自动保持运行直到 Ctrl+C 优雅回收整棵进程组
+gcpkg run --store ./s_srv my-service --as srv1 -o port=9001
+```
+
+### HTTP 远程 Port 注册表与自托管应用商城（`gcpkg-registry-v1`）
+
+```bash
+# 1. 服务端：使用自包含原生 C++ HTTP 服务插件托管任意端口目录（零宿主 Python/Node 穿透）
+gcpkg install --ports "$PORTS" plugins/registry/http-server
+gcpkg run plugins/registry/http-server -o host=127.0.0.1 -o port=8080 -o root=./my-app-ports
+
+# 2. 客户端：安装 @port-registry:http 插件后，零本地源码树即可搜索、查看并安装远程应用
+gcpkg install --ports "$PORTS" plugins/registry/http
+gcpkg registry add my-store http://127.0.0.1:8080/v1
+gcpkg search my-app
+gcpkg info my-app --json
+gcpkg install my-app
+gcpkg run my-app
+
+# 也可通过 --ports 直接临时挂载远程 HTTP 注册表（POSIX 下自动识别 URI 不会按 : 切碎）
+gcpkg --ports http://127.0.0.1:8080/v1 search my-app
+```
+
+### 跨机迁移、重定位与远程 Store（需安装 `plugins/store[ssh]` 与 `plugins/migrate`）
+
+```bash
+# 审计包的重定位级别与依赖闭包
 gcpkg migrate-info
-gcpkg migrate-info tar
+gcpkg migrate-info ports/pkgconf/cli
+
+# 本地 Store 搬家重定位（先 --dry-run 预览）
 gcpkg relocate /old/store /new/store --dry-run
 gcpkg relocate /old/store /new/store
-gcpkg migrate /local/store ssh://user@host:22/opt/store --pkg=qhull-cli --with-gcpkg
-gcpkg install quickjs-cli --store ssh://user@host:22/opt/store --ports ./ports
 
-# 代理、后端、构建系统与外部 SDK
+# 跨机部署纯运行期闭包到远端 SSH Store（两阶段原子提交，0 编译器推送）
+gcpkg migrate /local/store ssh://user@host:22/opt/store --pkg=my-service --with-gcpkg
+
+# 直接向远程 Store 安装或运行
+gcpkg install --store ssh://user@host:22/opt/store --ports "$PORTS" ports/zlib--madler
+gcpkg run --store ssh://user@host:22/opt/store my-service
+```
+
+### 工具链、正交目标画像与能力提供者替换
+
+```bash
+# 查看工具链与系统状态（需安装 plugins/toolchain/c-toolchain）
+gcpkg toolchain
+gcpkg doctor
+
+# 正交目标画像交叉编译（os × arch × libc × stdlib × hw）
+gcpkg install --ports "$PORTS" \
+  --target="os=linux,arch=aarch64,libc=glibc,stdlib=libstdc++" \
+  ports/zlib--madler
+
+# 自由替换底层能力提供者（如用自定义插件或 GNU tar / curl-http 替换默认实现）
+gcpkg install --ports "$PORTS" \
+  --provider @http=plugins/acquire/curl-http \
+  --provider @container:tar=plugins/acquire/gnu-tar \
+  ports/zlib--madler
+
+# 持久化保存默认 provider 或锁定顶层 CLI 插件版本
+gcpkg config provider @http plugins/acquire/curl-http
+gcpkg store use plugins/workspace@1.0.0
+gcpkg store pin plugins/workspace plugins__workspace-1.0.0-<hash>
+```
+
+### 离线与代理（需安装 `plugins/acquire/proxy`）
+
+```bash
 gcpkg proxy http://proxy.example:3128 -g
 gcpkg proxy --check
 gcpkg proxy --unset -g
-gcpkg install curl --no-proxy
-gcpkg systems
-gcpkg channels
-gcpkg externals
-
-# 工具链、Triplet 与交叉编译
-gcpkg toolchain
-gcpkg triplet list
-gcpkg build apps/demo --target=aarch64-linux-gnu --sysroot=/srv/sysroot
+gcpkg install --ports "$PORTS" --offline ports/zlib--madler
 ```
-
-`--ports` 支持重复传参（`--ports DIR1 --ports DIR2`）、冒号分隔（`--ports DIR1:DIR2`）及追加参数 `--add-ports` / `-P`；项目私有 port 置于 `<project>/gcpkg-ports/`，用户级 port 置于 `$GCPKG_HOME/ports/`。
 
 ---
 
@@ -121,41 +274,41 @@ gcpkg build apps/demo --target=aarch64-linux-gnu --sysroot=/srv/sysroot
 
 | 文档 | 内容 |
 | --- | --- |
-| [docs/REQUIREMENTS_AND_PRINCIPLES.md](docs/REQUIREMENTS_AND_PRINCIPLES.md) | **核心工程宪法（永久存根）**：纯微内核边界、原子化构建入口铁律、版本韧性、Clang-first、ABI/迁移与远程范式要求 |
-| [docs/PLUGINS_AND_RUNTIME.md](docs/PLUGINS_AND_RUNTIME.md) | **插件运行时与 `gcpkg run`**：编译期原生 `.so` 插件、可执行 `service`/`task` 编排、编译期/运行期依赖分离与跨机 Store 分发 |
-| [docs/ABI_AND_MIGRATION.md](docs/ABI_AND_MIGRATION.md) | 动态 ABI 轴、双端环境画像、四环耦合模型、4 级迁移状态机、`libc++`/`libstdc++`/Zig/musl 与冲突门禁 |
-| [docs/BOOTSTRAP_AND_MIGRATION.md](docs/BOOTSTRAP_AND_MIGRATION.md) | 最小宿主机自举依赖、可插拔工具解析优先级、日志溯源、`store`/`system` 作用域与跨机重定位 |
-| [docs/REMOTE_AND_EMBEDDED.md](docs/REMOTE_AND_EMBEDDED.md) | 远程多范式通信（`ssh-stdio`/`ssh-exec`/`tcp-rpc`）、构建位置策略、远端运行时部署与嵌入式治理设计 |
-| [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | Store、多 `--ports` 搜索路径、代理、环境变量与配置优先级 |
-| [docs/TOOLCHAIN.md](docs/TOOLCHAIN.md) | Clang + LLD 默认策略、`toolchains/llvm-project`、Triplet 插件、交叉编译与编译器标志优先级 |
-| [docs/PORTS.md](docs/PORTS.md) | Port 目录规范、原子化标杆（Abseil / FFmpeg）、特性、版本覆盖与外部 SDK 说明 |
-| [docs/EXTENDING.md](docs/EXTENDING.md) | 编写原子 `build.lua` / `features.yaml`、编译期/运行期依赖、原生插件与可执行 port |
-| [docs/PROJECTS.md](docs/PROJECTS.md) | 项目创建、依赖声明、变体覆盖、作用域与锁文件 |
-| [docs/MANAGED_WORKSPACES.md](docs/MANAGED_WORKSPACES.md) | 多仓库工作区、Git 同步与拓扑构建 |
-| [docs/DEPENDENCY_INJECTION.md](docs/DEPENDENCY_INJECTION.md) | CMake toolchain/cache、Meson native、GN、Makefile、env 与 JSON 注入 |
-| [docs/CONAN.md](docs/CONAN.md) | 将 Conan 作为项目内层包管理器接入 |
-| [docs/BUILD_SYSTEMS.md](docs/BUILD_SYSTEMS.md) | 可插拔构建系统插件（`core-ports/systems/`）与编译数据库采集机制 |
-| [docs/PROXY.md](docs/PROXY.md) | 代理配置、凭据自动脱敏与绕过规则 |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | C++ 多 VM 运行时、17 文件纯 Lua 微内核、`core-ports/` 插件层与 Store 布局 |
-| [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | `doctor` 诊断、构建日志排查与常见问题 |
+| [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | Store 路径解析、多 `--ports` 挂载、配置文件、`@capability` 提供者替换、活跃槽位锁定与环境变量 |
+| [docs/PORTS.md](docs/PORTS.md) | 端口命名规范、`schema: 2` 完整字段（`modes:` / `features:` / `when:`）、原子化生态、数据端口与目录索引 |
+| [docs/PROJECTS.md](docs/PROJECTS.md) | `gcpkg.yaml` 项目清单、依赖声明、传递依赖覆盖、三层端口作用域与 `gcpkg.lock` 锁文件 |
+| [docs/MANAGED_WORKSPACES.md](docs/MANAGED_WORKSPACES.md) | 多仓库工作区创建、Git 同步、依赖拓扑构建与状态查看 |
+| [docs/BUILD_SYSTEMS.md](docs/BUILD_SYSTEMS.md) | 可插拔构建系统插件（CMake / Meson / GN / Autotools / Make / cc / Cargo / Go / Python / npm 等）、离线门禁与多系统串联 |
+| [docs/DEPENDENCY_INJECTION.md](docs/DEPENDENCY_INJECTION.md) | CMake、Meson、GN、Makefile、Env、JSON 与 Conan 依赖注入 |
+| [docs/CONAN.md](docs/CONAN.md) | 在项目中显式接入 Conan 渠道并与 CMake 等构建系统串联 |
+| [docs/PLUGINS_AND_RUNTIME.md](docs/PLUGINS_AND_RUNTIME.md) | 原生 `.so`/`.dylib`/`.dll` 插件编译与加载、`PluginABI`、隔离模式与 `gcpkg run` 多 Store 编排 |
+| [docs/EXTENDING.md](docs/EXTENDING.md) | 手把手编写库/工具/插件/可执行端口、接入新 OS/架构/硬件因子与权限沙箱声明 |
+| [docs/TOOLCHAIN.md](docs/TOOLCHAIN.md) | Clang/GCC/MSVC/Zig 解耦驱动、原子化 `ports/llvm-project`（23.1.7）、`compdb` 与交叉编译 |
+| [docs/ABI_AND_MIGRATION.md](docs/ABI_AND_MIGRATION.md) | 多轴 ABI 代数、正交目标画像、Gate 1/2 冲突门禁、`page_size` 与 4 级迁移状态机 |
+| [docs/BOOTSTRAP_AND_MIGRATION.md](docs/BOOTSTRAP_AND_MIGRATION.md) | 空 Store 冷启动自举路径、`provider_stack`、包级隔离投影、重定位与跨机部署 |
+| [docs/REMOTE_AND_EMBEDDED.md](docs/REMOTE_AND_EMBEDDED.md) | 远程 Store 通信（`ssh`/`ws`/`adb`/`cas`）、两阶段提交、嵌入式 Linux 与裸机 MCU 烧录/调试 |
+| [docs/PROXY.md](docs/PROXY.md) | 代理配置优先级、凭据零泄漏与自动脱敏、连通性预检 |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | C++20/Lua 微内核设计、三根目录结构、四元组 DAG、封印 `_ENV` 与 Store 目录布局 |
+| [docs/REQUIREMENTS_AND_PRINCIPLES.md](docs/REQUIREMENTS_AND_PRINCIPLES.md) | 核心工程宪法、架构红线、原子化构建铁律与安全沙箱规范 |
+| [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | 结构化错误码速查（`E_*`）、日志溯源与常见问题排查 |
 
 ---
 
 ## 仓库结构
 
 ```text
-Source/Core/              极简 C++20 运行时（Lua 5.4 多 VM 并发、YAML/JSON、原生 .so 插件加载、进程/自举 IO）
-Source/Intercept/         编译器调用拦截器（采集 compile_commands）
-lua/                      17 文件纯微内核（bus、abi、plugins、runner、features、graph、store、cli 等，零领域硬编码）
-core-ports/               7 类微内核核心插件端口根（platforms、plugins、channels、systems、triplets、toolchains、system-lib）
-ports/<name>/             应用与第三方库原子/伞包 port 定义（features.yaml + build.lua + examples/）
-examples/                 可直接构建的完整示例项目
-tests/                    回归自检脚本与离线测试套件
-docs/                     用户文档
+Source/Core/       C++20 微内核（Lua 5.4 VM/多 VM 调度、原生插件加载、进程/管道/资源配额、OS 锁、YAML/JSON/SHA-256）
+lua/               Lua 5.4 微内核（port、graph、bus、abi、features、sandbox、store、plugins、runner、cli、version 等）
+plugins/           纯扩展能力插件根（binfmt、os、arch、runtime、hw、profiles、acquire、vcs、toolchain、systems、channels、store、relocate、migrate、sandbox、io、ipc、flash、workspace 等）
+sys-ports/         OS / 内核 / 硬件 / 驱动边界系统库根（glibc、nvidia-driver、util-linux、ncurses、wayland、libnl、elfutils、*-cli 等）
+ports/             上游软件本体根（llvm-project、gcc、zig、cmake、ninja、pkgconf、openssh、git、curl、openssl、ffmpeg、abseil、数据端口与 1,500+ 库）
+examples/          可直接构建的完整示例项目
+tests/             回归自检与测试套件
+docs/              用户手册与架构文档
 ```
 
 ---
 
 ## 开源协议
 
-本项目采用 OSI 认证的最宽松开源协议 **[BSD Zero Clause License (0BSD)](LICENSE)**——允许任何个人与组织免费、无限制地使用、复制、修改、合并、发布、分发与商用，无署名或传染性限制。
+本项目采用 **[BSD Zero Clause License (0BSD)](LICENSE)**——允许任何个人与组织免费、无限制地使用、复制、修改、合并、发布、分发与商用，无署名或传染性限制。

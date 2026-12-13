@@ -1,21 +1,28 @@
-schema: 1
-port: soxr
-version: "0.1.3"
-version_range: "0.0.0..5.99.99"
-license: "LGPL-2.1"
-homepage: "https://sourceforge.net/projects/soxr/"
-description: "SoX Resampler umbrella (libsoxr + libsoxr-lsr)"
+schema: 2
+port: ports/soxr
+version: 0.1.3
+version_range: 0.0.0..5.99.99
+license: LGPL-2.1
+homepage: https://sourceforge.net/projects/soxr/
+description: SoX Resampler umbrella (libsoxr + libsoxr-lsr)
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-dependencies: []
-
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   lib:
     default: true
-    description: "Include soxr/lib"
-    requires: ["soxr/lib"]
+    description: Include soxr/lib
+    runtime_requires:
+    - ports/soxr/lib
   lsr:
     default: true
-    description: "Include soxr/lsr"
-    requires: ["soxr/lsr"]
+    description: Include soxr/lsr
+    runtime_requires:
+    - ports/soxr/lsr

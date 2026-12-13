@@ -1,0 +1,120 @@
+schema: 2
+port: ports/libarchive/lib
+version: "3.7.9"
+version_range: "3.4.0..8.99.99"
+license: "BSD-2-Clause"
+homepage: "https://www.libarchive.org"
+description: "Atomic libarchive C library (zero monolith configure, feature-scoped atomic codec deps)"
+abi_surface: c
+default_mode: source
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/pkgconfig"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pkgconfig"
+      package: "libarchive"
+      provides_features: ["static", "shared", "zlib", "bzip2", "lzma", "zstd", "lz4", "openssl", "expat"]
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "libarchive-dev"
+      provides_features: ["static", "shared", "zlib", "bzip2", "lzma", "zstd", "lz4", "openssl", "expat"]
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/dnf"
+      package: "libarchive-devel"
+      provides_features: ["static", "shared", "zlib", "bzip2", "lzma", "zstd", "lz4", "openssl", "expat"]
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/brew"
+      package: "libarchive"
+      provides_features: ["static", "shared", "zlib", "bzip2", "lzma", "zstd", "lz4", "openssl", "expat"]
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pacman"
+      package: "libarchive"
+      provides_features: ["static", "shared", "zlib", "bzip2", "lzma", "zstd", "lz4", "openssl", "expat"]
+  source:
+    source:
+      url: "https://github.com/libarchive/libarchive/releases/download/v3.7.9/libarchive-3.7.9.tar.gz"
+      sha256: "aa90732c5a6bdda52fda2ad468ac98d75be981c15dde263d7b5cf6af66fd009f"
+      strip: 1
+      extract_paths:
+        - "*/libarchive/*"
+        - "*/build/cmake/config.h.in"
+        - "*/COPYING"
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    runtime_dependencies: []
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static libarchive.a"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared libarchive.so / libarchive.dylib"
+  zlib:
+    default: true
+    description: "Enable gzip/deflate via ports/zlib--madler"
+    runtime_requires: ["ports/zlib--madler"]
+  bzip2:
+    default: true
+    description: "Enable bzip2 via ports/bzip2--sourceware/libbz2"
+    runtime_requires: ["ports/bzip2--sourceware/libbz2"]
+  lzma:
+    default: true
+    description: "Enable xz/lzma via ports/xz--tukaani-project/liblzma"
+    runtime_requires: ["ports/xz--tukaani-project/liblzma"]
+  zstd:
+    default: true
+    description: "Enable zstd via ports/zstd--facebook/libzstd"
+    runtime_requires: ["ports/zstd--facebook/libzstd"]
+  lz4:
+    default: true
+    description: "Enable lz4 via ports/lz4/liblz4"
+    runtime_requires: ["ports/lz4/liblz4"]
+  openssl:
+    default: true
+    description: "Enable crypto/zip encryption via ports/openssl/crypto"
+    runtime_requires: ["ports/openssl/crypto"]
+  expat:
+    default: true
+    description: "Enable xar/XML via ports/expat--libexpat/libexpat"
+    runtime_requires: ["ports/expat--libexpat/libexpat"]
+  pcre2:
+    default: false
+    description: "Enable regex matching via ports/pcre2--pcre2project/pcre2-8"
+    runtime_requires: ["ports/pcre2--pcre2project/pcre2-8"]

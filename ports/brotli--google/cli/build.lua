@@ -1,25 +1,42 @@
--- brotli-cli 1.1.0 -- atomic Brotli command-line utility linking brotli-common/dec/enc.
-local recipe = require("gcpkg.recipe")
-local fs = require("gcpkg.fs")
+-- Atomic `ports/brotli--google/cli`: links installed `common`/`dec`/`enc` with `$ORIGIN` RPATH.
 local util = require("gcpkg.util")
 
-return recipe.cmake {
-    pre_build = function(ctx)
-        local c = assert(ctx.dep("brotli-common"), "missing brotli-common")
-        local d = assert(ctx.dep("brotli-dec"), "missing brotli-dec")
-        local e = assert(ctx.dep("brotli-enc"), "missing brotli-enc")
-        local cmake = string.format([[
+return {
+    build = function(ctx)
+        local recipe = ctx.use("plugins/recipe")
+        local atomic = recipe.atomic
+        local c = assert(ctx.dep("ports/brotli--google/common"), "missing ports/brotli--google/common")
+        local d = assert(ctx.dep("ports/brotli--google/dec"), "missing ports/brotli--google/dec")
+        local e = assert(ctx.dep("ports/brotli--google/enc"), "missing ports/brotli--google/enc")
+        local targetOs = (ctx.target_facts and ctx.target_facts.os) or "linux"
+        local rpaths = table.concat(atomic.rpath_for_deps({ os = targetOs }, { e.key, d.key, c.key }), ";")
+
+        local spec = recipe.define {
+            kind = "cmake",
+            pre_build = function(cx)
+                cx.fs.write(util.join(cx.src, "CMakeLists.txt"), string.format([[
 cmake_minimum_required(VERSION 3.16)
 project(brotli_cli LANGUAGES C)
+set(CMAKE_INSTALL_RPATH "%s")
+set(CMAKE_INSTALL_RPATH_USE_LINK_PATH OFF)
+
 add_executable(brotli_bin c/tools/brotli.c)
 set_target_properties(brotli_bin PROPERTIES OUTPUT_NAME brotli)
-target_include_directories(brotli_bin PRIVATE "%s/include" "%s/include" "%s/include" "${CMAKE_CURRENT_SOURCE_DIR}/c/include")
+target_include_directories(brotli_bin PRIVATE
+  "%s/include" "%s/include" "%s/include"
+  "${CMAKE_CURRENT_SOURCE_DIR}/c/include"
+)
 target_link_directories(brotli_bin PRIVATE "%s/lib" "%s/lib" "%s/lib")
-target_link_libraries(brotli_bin PRIVATE -lbrotlienc -lbrotlidec -lbrotlicommon m)
+target_link_libraries(brotli_bin PRIVATE brotlienc brotlidec brotlicommon)
+if(NOT WIN32)
+  target_link_libraries(brotli_bin PRIVATE m)
+endif()
 install(TARGETS brotli_bin RUNTIME DESTINATION bin)
-]], c.prefix, d.prefix, e.prefix, e.prefix, d.prefix, c.prefix)
-        fs.write(util.join(ctx.src, "CMakeLists.txt"), cmake)
+]], rpaths, c.prefix, d.prefix, e.prefix, e.prefix, d.prefix, c.prefix))
+            end,
+            cmake = { generator = "Ninja" },
+            exports = { includes = {}, libdirs = {}, libs = {}, binaries = { "@PREFIX@/bin" } },
+        }
+        return spec.build(ctx)
     end,
-    cmake = { generator = "Ninja", defines = {} },
-    exports = { includes = {}, libdirs = {}, libs = {}, binaries = { "@PREFIX@/bin" } },
 }

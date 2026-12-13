@@ -1,27 +1,33 @@
-schema: 1
-port: gitui--gitui-org
-version: "0.28.1"
-version_range: "0.0.0..5.99.99"
-license: "MIT"
-homepage: "https://github.com/gitui-org/gitui"
-description: "Blazing fast terminal-UI for Git written in Rust"
+schema: 2
+port: ports/gitui--gitui-org
+version: 0.28.1
+version_range: 0.0.0..5.99.99
+license: MIT
+homepage: https://github.com/gitui-org/gitui
+description: Blazing fast terminal-UI for Git written in Rust
+url_template: https://codeload.github.com/gitui-org/gitui/tar.gz/refs/tags/v{version}
 abi_surface: tool
-compat_ring: 0
-url_template: "https://codeload.github.com/gitui-org/gitui/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/gitui-org/gitui/tar.gz/refs/tags/v0.28.1"
-  strip: 1
-dependencies: ["toolchains/rust--rust-lang[standalone]", "systems/cargo"]
-
+exports_link_artifacts: false
 options:
   locked:
-    type: "bool"
+    type: bool
     default: true
-    flag_on: "--locked"
-    description: "Require Cargo.lock to remain up to date"
-
+    flag_on: --locked
+    description: Require Cargo.lock to remain up to date
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/gitui-org/gitui/tar.gz/refs/tags/v0.28.1
+      strip: 1
+    build_dependencies:
+    - ports/rust--rust-lang[mode=standalone]
+    - plugins/systems/cargo
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   default:
     default: true
-    description: "Build gitui with gcpkg rust-toolchain"
+    description: Build gitui with gcpkg rust-toolchain
     args: []

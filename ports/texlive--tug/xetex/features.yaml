@@ -1,67 +1,88 @@
-schema: 1
-port: texlive--tug/xetex
-version: "20250308"
-version_range: "20230313..20279999"
-license: "MIT"
-homepage: "https://tug.org/xetex/"
-description: "TeX Live atomic XeTeX Unicode & OpenType typesetting engine linking store-managed freetype, harfbuzz, icu, fontconfig"
+schema: 2
+port: ports/texlive--tug/xetex
+version: '20250308'
+version_range: 20230313..20279999
+license: MIT
+homepage: https://tug.org/xetex/
+description: TeX Live atomic XeTeX Unicode & OpenType typesetting engine linking store-managed freetype, harfbuzz, icu, fontconfig
 abi_surface: tool
-compat_ring: 0
-source:
-  url: "https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/texlive-20250308-source.tar.xz"
-  strip: 1
-  extract_paths:
-    - "*/configure"
-    - "*/configure.ac"
-    - "*/Makefile.in"
-    - "*/build-aux/*"
-    - "*/m4/*"
-    - "*/texk/web2c/*"
-    - "*/libs/teckit/*"
-    - "*/libs/graphite2/*"
-dependencies:
-  - "texlive--tug/kpathsea"
-  - "freetype"
-  - "harfbuzz"
-  - "icu4c--unicode-org"
-  - "fontconfig--freedesktop"
-  - "libpng--pnggroup"
-  - "zlib--madler"
-
-channels:
-  apt: "texlive-xetex"
-  dnf: "texlive-xetex"
-  pacman: "texlive-xetex"
-  brew: "texlive"
-
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/texlive-20250308-source.tar.xz
+      strip: 1
+      extract_paths:
+      - '*/configure'
+      - '*/configure.ac'
+      - '*/Makefile.in'
+      - '*/build-aux/*'
+      - '*/m4/*'
+      - '*/texk/web2c/*'
+      - '*/libs/teckit/*'
+      - '*/libs/graphite2/*'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    runtime_dependencies:
+    - ports/texlive--tug/kpathsea
+    - ports/freetype
+    - ports/harfbuzz
+    - ports/icu4c--unicode-org
+    - ports/fontconfig--freedesktop
+    - ports/libpng--pnggroup
+    - ports/zlib--madler
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/apt
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/apt
+      package: texlive-xetex
+    when:
+      os: linux
+  dnf:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/dnf
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/dnf
+      package: texlive-xetex
+    when:
+      os: linux
+  pacman:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/pacman
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/pacman
+      package: texlive-xetex
+    when:
+      os: linux
+  brew:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/brew
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/brew
+      package: texlive
+    when:
+      os: macos
 features:
   autotools:
     default: true
-    description: "Build atomic XeTeX engine via GNU Autotools (--disable-all-pkgs --enable-xetex)"
-    requires: ["systems/autotools"]
-    conflicts: ["system", "apt", "dnf", "pacman", "brew"]
-  system:
-    default: false
-    description: "Install XeTeX via auto-detected OS channel (scope=system)"
-    requires: ["channels/system"]
-    conflicts: ["autotools", "apt", "dnf", "pacman", "brew"]
-  apt:
-    default: false
-    description: "Install texlive-xetex via channels/apt (scope=system)"
-    requires: ["channels/apt"]
-    conflicts: ["autotools", "system", "dnf", "pacman", "brew"]
-  dnf:
-    default: false
-    description: "Install texlive-xetex via channels/dnf (scope=system)"
-    requires: ["channels/dnf"]
-    conflicts: ["autotools", "system", "apt", "pacman", "brew"]
-  pacman:
-    default: false
-    description: "Install texlive-xetex via channels/pacman (scope=system)"
-    requires: ["channels/pacman"]
-    conflicts: ["autotools", "system", "apt", "dnf", "brew"]
-  brew:
-    default: false
-    description: "Install Homebrew texlive via channels/brew (scope=system)"
-    requires: ["channels/brew"]
-    conflicts: ["autotools", "system", "apt", "dnf", "pacman"]
+    description: Build atomic XeTeX engine via GNU Autotools (--disable-all-pkgs --enable-xetex)
+    build_requires:
+    - plugins/systems/autotools

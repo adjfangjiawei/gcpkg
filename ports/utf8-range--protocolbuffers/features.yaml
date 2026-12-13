@@ -1,75 +1,114 @@
-schema: 1
-port: utf8-range--protocolbuffers
-version: "29.3"
-version_range: "27.0..39.99"
-license: "MIT"
-homepage: "https://github.com/protocolbuffers/protobuf/tree/main/third_party/utf8_range"
-description: "SIMD-accelerated UTF-8 validation library (utf8_range & utf8_validity)"
+schema: 2
+port: ports/utf8-range--protocolbuffers
+version: '29.3'
+version_range: 27.0..39.99
+license: MIT
+homepage: https://github.com/protocolbuffers/protobuf/tree/main/third_party/utf8_range
+description: SIMD-accelerated UTF-8 validation library (utf8_range & utf8_validity)
+url_template: https://codeload.github.com/protocolbuffers/protobuf/tar.gz/refs/tags/v{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/protocolbuffers/protobuf/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/protocolbuffers/protobuf/tar.gz/refs/tags/v29.3"
-  strip: 1
-  extract_paths: ["*/third_party/utf8_range/*"]
-dependencies: ["abseil/strings"]
-
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/protocolbuffers/protobuf/tar.gz/refs/tags/v29.3
+      strip: 1
+      extract_paths:
+      - '*/third_party/utf8_range/*'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/systems/cmake
+    - plugins/recipe
+    - plugins/systems/cc
+    runtime_dependencies:
+    - ports/abseil/strings
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/apt
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/apt
+      package: utf8-range
+    when:
+      os: linux
+  dnf:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/dnf
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/dnf
+      package: utf8-range
+    when:
+      os: linux
+  brew:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/brew
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/brew
+      package: utf8-range
+    when:
+      os: macos
+  pacman:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/pacman
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/pacman
+      package: utf8-range
+    when:
+      os: linux
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: utf8-range
 features:
   static:
     default: true
-    description: "Build static libutf8_range.a and libutf8_validity.a"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
+    description: Build static libutf8_range.a and libutf8_validity.a
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libutf8_range.so and libutf8_validity.so with $ORIGIN RPATH"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Build shared libutf8_range.so and libutf8_validity.so with $ORIGIN RPATH
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static
   cmake:
     default: true
-    description: "Build via CMake + Ninja (default)"
+    description: Build via CMake + Ninja (default)
     args: []
-    conflicts: ["cc", "system", "apt", "dnf", "brew", "pacman", "vcpkg"]
-    requires: ["systems/cmake"]
+    conflicts:
+    - cc
+    build_requires:
+    - plugins/systems/cmake
   cc:
     default: false
-    description: "Build directly via gcpkg.build.cc (Clang + LLD, zero CMake configure)"
+    description: Build directly via gcpkg.build.cc (Clang + LLD, zero CMake configure)
     args: []
-    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  system:
-    default: false
-    description: "Install via auto-detected OS install channel port (scope=system)"
-    args: []
-    conflicts: ["cmake", "cc", "apt", "dnf", "brew", "pacman", "vcpkg"]
-    requires: ["channels/system"]
-  apt:
-    default: false
-    description: "Install Debian/Ubuntu libutf8-range-dev via channels/apt (scope=system)"
-    args: []
-    conflicts: ["cmake", "cc", "system", "dnf", "brew", "pacman", "vcpkg"]
-    requires: ["channels/apt"]
-  dnf:
-    default: false
-    description: "Install Fedora/RHEL utf8-range-devel via channels/dnf (scope=system)"
-    args: []
-    conflicts: ["cmake", "cc", "system", "apt", "brew", "pacman", "vcpkg"]
-    requires: ["channels/dnf"]
-  brew:
-    default: false
-    description: "Install Homebrew utf8_range via channels/brew (scope=system)"
-    args: []
-    conflicts: ["cmake", "cc", "system", "apt", "dnf", "pacman", "vcpkg"]
-    requires: ["channels/brew"]
-  pacman:
-    default: false
-    description: "Install Arch/MSYS2 utf8-range via channels/pacman (scope=system)"
-    args: []
-    conflicts: ["cmake", "cc", "system", "apt", "dnf", "brew", "vcpkg"]
-    requires: ["channels/pacman"]
-  vcpkg:
-    default: false
-    description: "Import utf8-range from VCPKG_ROOT via channels/vcpkg (scope=system)"
-    args: []
-    conflicts: ["cmake", "cc", "system", "apt", "dnf", "brew", "pacman"]
-    requires: ["channels/vcpkg"]
+    conflicts:
+    - cmake

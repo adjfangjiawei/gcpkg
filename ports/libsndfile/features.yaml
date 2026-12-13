@@ -1,90 +1,127 @@
-schema: 1
-port: libsndfile
-version: "1.2.2"
-version_range: "1.0.0..6.99.99"
-license: "LGPL-2.1"
-homepage: "https://github.com/libsndfile/libsndfile"
-description: "Audio file I/O on Ogg/Vorbis/Opus/FLAC"
+schema: 2
+port: ports/libsndfile
+version: 1.2.2
+version_range: 1.0.0..6.99.99
+license: LGPL-2.1
+homepage: https://github.com/libsndfile/libsndfile
+description: Audio file I/O on Ogg/Vorbis/Opus/FLAC
+url_template: https://codeload.github.com/libsndfile/libsndfile/tar.gz/refs/tags/{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/libsndfile/libsndfile/tar.gz/refs/tags/{version}"
-source:
-  url: "https://codeload.github.com/libsndfile/libsndfile/tar.gz/refs/tags/1.2.2"
-  sha256: "ffe12ef8add3eaca876f04087734e6e8e029350082f3251f565fa9da55b52121"
-  strip: 1
-dependencies: ["libogg--xiph", "libvorbis--xiph", "opus--xiph", "flac--xiph"]
-channels:
-  apt: "libsndfile1-dev"
-  dnf: "libsndfile-devel"
-  brew: "libsndfile"
-  pacman: "libsndfile"
-  vcpkg: "libsndfile"
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   build_examples:
-    type: "bool"
+    type: bool
     default: false
-    define: "BUILD_EXAMPLES"
-    description: "CMake define -DBUILD_EXAMPLES"
+    define: BUILD_EXAMPLES
+    description: CMake define -DBUILD_EXAMPLES
   build_programs:
-    type: "bool"
+    type: bool
     default: false
-    define: "BUILD_PROGRAMS"
-    description: "CMake define -DBUILD_PROGRAMS"
+    define: BUILD_PROGRAMS
+    description: CMake define -DBUILD_PROGRAMS
   build_testing:
-    type: "bool"
+    type: bool
     default: false
-    define: "BUILD_TESTING"
-    description: "CMake define -DBUILD_TESTING"
-
+    define: BUILD_TESTING
+    description: CMake define -DBUILD_TESTING
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/libsndfile/libsndfile/tar.gz/refs/tags/1.2.2
+      sha256: ffe12ef8add3eaca876f04087734e6e8e029350082f3251f565fa9da55b52121
+      strip: 1
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/systems/cmake
+    - plugins/recipe
+    runtime_dependencies:
+    - ports/libogg--xiph
+    - ports/libvorbis--xiph
+    - ports/opus--xiph
+    - ports/flac--xiph
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/apt
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/apt
+      package: libsndfile1-dev
+    when:
+      os: linux
+  dnf:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/dnf
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/dnf
+      package: libsndfile-devel
+    when:
+      os: linux
+  brew:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/brew
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/brew
+      package: libsndfile
+    when:
+      os: macos
+  pacman:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/pacman
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/pacman
+      package: libsndfile
+    when:
+      os: linux
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: libsndfile
 features:
   no-tests:
     default: false
-    description: "Skip the upstream test suite"
-    args: ["-DBUILD_TESTING=OFF"]
+    description: Skip the upstream test suite
+    args:
+    - -DBUILD_TESTING=OFF
   static:
     default: true
-    description: "Build static libraries"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
+    description: Build static libraries
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libraries"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Build shared libraries
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static
   cmake:
     default: true
-    description: "Build from source via CMake + Ninja (default)"
-    requires: ["systems/cmake"]
-    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  system:
-    default: false
-    description: "Install via channels/system (scope=system)"
-    requires: ["channels/system"]
-    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  apt:
-    default: false
-    description: "Install via channels/apt (libsndfile1-dev) (scope=system)"
-    requires: ["channels/apt"]
-    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
-  dnf:
-    default: false
-    description: "Install via channels/dnf (libsndfile-devel) (scope=system)"
-    requires: ["channels/dnf"]
-    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
-  brew:
-    default: false
-    description: "Install via channels/brew (libsndfile) (scope=system)"
-    requires: ["channels/brew"]
-    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
-  pacman:
-    default: false
-    description: "Install via channels/pacman (libsndfile) (scope=system)"
-    requires: ["channels/pacman"]
-    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
-  vcpkg:
-    default: false
-    description: "Install via channels/vcpkg (libsndfile) (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]
+    description: Build from source via CMake + Ninja (default)
+    build_requires:
+    - plugins/systems/cmake

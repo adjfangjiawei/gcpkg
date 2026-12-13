@@ -1,32 +1,43 @@
-schema: 1
-port: webrtc/video
-version: "main"
-version_range: "main"
-license: "BSD-3-Clause"
-homepage: "https://webrtc.org"
-description: "WebRTC atomic video capture, adaptation, and codec pipeline"
+schema: 2
+port: ports/webrtc/video
+version: main
+version_range: main
+license: BSD-3-Clause
+homepage: https://webrtc.org
+description: WebRTC atomic video capture, adaptation, and codec pipeline
+url_template: https://webrtc.googlesource.com/src/+archive/refs/heads/{version}.tar.gz
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://webrtc.googlesource.com/src/+archive/refs/heads/{version}.tar.gz"
-source:
-  strip: 1
-  url: "https://webrtc.googlesource.com/src/+archive/refs/heads/main.tar.gz"
-dependencies: ["chromium/build-rules", "chromium/depot-tools", "webrtc/api", "libvpx--webmproject", "chromium/libyuv"]
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   is_debug:
-    type: "bool"
+    type: bool
     default: false
-    define: "is_debug"
-    description: "GN is_debug build flag"
-
+    define: is_debug
+    description: GN is_debug build flag
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      url: https://webrtc.googlesource.com/src/+archive/refs/heads/main.tar.gz
+    build_dependencies:
+    - plugins/acquire/http-tar
+    runtime_dependencies:
+    - chromium/build-rules
+    - ports/chromium/depot-tools
+    - ports/webrtc/api
+    - ports/libvpx--webmproject
+    - ports/chromium/libyuv
 features:
   static:
     default: true
-    description: "Static webrtc-video component"
-    conflicts: ["shared"]
+    description: Static webrtc-video component
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Shared component build"
-    conflicts: ["static"]
+    description: Shared component build
+    conflicts:
+    - static

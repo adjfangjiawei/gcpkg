@@ -1,53 +1,64 @@
-schema: 1
-port: suites/py-dev
-version: "1.0.0"
-version_range: "1.0.0..99.99.99"
-compat_ring: 0
-license: "MIT"
-homepage: "https://docs.astral.sh/uv/"
-description: "Python developer tooling umbrella bundle (uv, ruff, pytest, black, mypy, isort, flake8, coverage)"
+schema: 2
+port: ports/suites/py-dev
+version: 1.0.0
+version_range: 1.0.0..99.99.99
+license: MIT
+homepage: https://docs.astral.sh/uv/
+description: Python developer tooling umbrella bundle (uv, ruff, pytest, black, mypy, isort, flake8, coverage)
 abi_surface: tool
-dependencies: []
-
-options: {}
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   uv:
     default: true
-    description: "uv fast Python manager"
-    requires: ["uv--astral-sh"]
+    description: uv fast Python manager
     args: []
+    runtime_requires:
+    - ports/uv--astral-sh
   ruff:
     default: true
-    description: "ruff fast Python linter/formatter"
-    requires: ["ruff--astral-sh"]
+    description: ruff fast Python linter/formatter
     args: []
+    runtime_requires:
+    - ports/ruff--astral-sh
   pytest:
     default: true
-    description: "pytest testing framework"
-    requires: ["py-pytest--pytest-dev"]
+    description: pytest testing framework
     args: []
+    runtime_requires:
+    - ports/py-pytest--pytest-dev
   black:
     default: false
-    description: "black code formatter"
-    requires: ["py-black--psf"]
+    description: black code formatter
     args: []
+    runtime_requires:
+    - ports/py-black--psf
   mypy:
     default: false
-    description: "mypy static type checker"
-    requires: ["py-mypy--python"]
+    description: mypy static type checker
     args: []
+    runtime_requires:
+    - ports/py-mypy--python
   isort:
     default: false
-    description: "isort import sorter"
-    requires: ["py-isort--pycqa"]
+    description: isort import sorter
     args: []
+    runtime_requires:
+    - ports/py-isort--pycqa
   flake8:
     default: false
-    description: "flake8 linter"
-    requires: ["py-flake8--pycqa"]
+    description: flake8 linter
     args: []
+    runtime_requires:
+    - ports/py-flake8--pycqa
   coverage:
     default: false
-    description: "coverage.py"
-    requires: ["py-coverage--nedbat"]
+    description: coverage.py
     args: []
+    runtime_requires:
+    - ports/py-coverage--nedbat

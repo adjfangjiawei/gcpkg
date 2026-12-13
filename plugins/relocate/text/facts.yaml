@@ -1,0 +1,22 @@
+text_subdirs:
+  - "lib/pkgconfig"
+  - "lib64/pkgconfig"
+  - "share/pkgconfig"
+  - "lib/cmake"
+  - "lib64/cmake"
+  - "share/cmake"
+text_extensions:
+  - "%.pc$"
+  - "%.cmake$"
+  - "%.la$"
+  - "%.ini$"
+  - "%.cfg$"
+bin_subdirs:
+  - "bin"
+  - "sbin"
+manifest_path_fields:
+  - "prefix"
+  - "compdb"
+  - "compdb_jsonl"
+  - "source_dir"
+  - "build_dir"

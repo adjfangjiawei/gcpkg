@@ -1,0 +1,16 @@
+schema: 2
+port: plugins/channels/external
+version: "1.0.0"
+description: "Stage-0 read-only external host binary/SDK binder & Package-Scoped Shadow Projector (zero /usr/bin or /usr/include leak!)"
+provides:
+  - "@channel:external"
+cache_impact: build
+permissions:
+  fs_read: "*"
+  env_read: true
+  exec: true
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "@os"

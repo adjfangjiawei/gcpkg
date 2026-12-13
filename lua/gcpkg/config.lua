@@ -1,44 +1,41 @@
--- gcpkg.config -- Pure microkernel configuration & store-root resolver.
+-- gcpkg.config -- 100% domain-agnostic configuration & store-root resolver.
 --
 -- Microkernel contract:
---   Contains ZERO hardcoded compiler/linker/libc/stdlib/ISA/ABI key names.
---   Persistent store configuration lives inside `<store>/.gcpkg/config.yaml`
---   (or `<program_root>/.gcpkg/config.yaml` for bootstrap `store:` resolution).
---   Domain plugins dynamically declare their config keys & validators via
---   `bus.register_hook("config_keys", ...)` and `bus.register_hook("config_validate", ...)`.
+--   ZERO hardcoded compiler/toolchain/linker/OS/ABI key names.
+--   Stores generic key/section maps (`store`, `ports`, `providers`, `profiles`,
+--   plus opaque plugin sections) inside `<store>/.gcpkg/config.yaml` (or
+--   `<program_root>/.gcpkg/config.yaml` for bootstrap `store:` lookup).
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local yaml = require("gcpkg.yaml")
 local json = require("gcpkg.json")
 local paths = require("gcpkg.paths")
-local bus = require("gcpkg.bus")
+local sys = gcpkg.sys
 local M = {}
 
 local function getenv(key)
-    return gcpkg.sys.getenv(key) or ""
+    return sys.getenv(key) or ""
 end
 
 local function home_dir()
     local h = getenv("HOME")
     if h ~= "" then return h end
+    local up = getenv("USERPROFILE")
+    if up ~= "" then return up end
     return fs.cwd()
 end
 
 function M.home()
+    local explicit = getenv("GCPKG_HOME")
+    if explicit ~= "" then return util.abs(explicit) end
     return util.join(home_dir(), ".gcpkg")
-end
-
-local function legacy_config_home()
-    local xdg = getenv("XDG_CONFIG_HOME")
-    if xdg ~= "" then return util.join(xdg, "gcpkg") end
-    return util.join(home_dir(), ".config", "gcpkg")
 end
 
 local function expand(path)
     path = tostring(path or "")
     if path == "~" then
         path = home_dir()
-    elseif path:sub(1, 2) == "~/" then
+    elseif path:sub(1, 2) == "~/" or path:sub(1, 2) == "~\\" then
         path = util.join(home_dir(), path:sub(3))
     end
     return util.abs(path)
@@ -60,64 +57,45 @@ function M.path()
     return M.bootstrap_path()
 end
 
-local function read_with_source()
+function M.read()
     local p = M.path()
-    if p and fs.isfile(p) then return yaml.parse_file(p) or {}, p end
+    if p and fs.isfile(p) then
+        return yaml.parse_file(p) or {}, p
+    end
     local bp = M.bootstrap_path()
-    if bp and bp ~= p and fs.isfile(bp) then return yaml.parse_file(bp) or {}, bp end
-    local legacy = util.join(legacy_config_home(), "config.yaml")
-    if fs.isfile(legacy) then return yaml.parse_file(legacy) or {}, legacy end
+    if bp and bp ~= p and fs.isfile(bp) then
+        return yaml.parse_file(bp) or {}, bp
+    end
     return {}, nil
 end
 
-function M.read()
-    local doc = read_with_source()
-    return doc
+local function write_doc(target, doc)
+    fs.mkdirs(util.dirname(target))
+    -- JSON is valid YAML 1.2 and round-trips deterministically with zero quoting bugs.
+    fs.write(target, json.encode(doc, true) .. "\n")
 end
 
--- Collect plugin-declared config keys dynamically (ZERO domain keys in kernel).
-local function registered_keys()
-    local list, seen, pathKeys = {}, {}, {}
-    for _, item in ipairs(bus.collect("config_keys") or {}) do
-        if type(item) == "table" then
-            for _, k in ipairs(item.keys or {}) do
-                local ks = tostring(k)
-                if not seen[ks] then seen[ks] = true; list[#list + 1] = ks end
-            end
-            for k, v in pairs(item.path_keys or {}) do
-                if v then pathKeys[tostring(k)] = true end
-            end
-        end
+function M.get(section, key, st)
+    local doc = st and M.read_for_store(st) or M.read()
+    if key == nil then
+        return doc[section]
     end
-    return list, pathKeys
+    local blk = doc[section]
+    return type(blk) == "table" and blk[key] or nil
 end
 
-function M.section_block(y, sectionNames)
-    y = type(y) == "table" and y or {}
-    local keys = registered_keys()
-    local out = {}
-    for _, key in ipairs(keys) do
-        if type(y[key]) == "string" and y[key] ~= "" then out[key] = y[key] end
+function M.set(section, key, value, st)
+    local target = (type(st) == "table" and st.state) and util.join(st.state, "config.yaml")
+                   or assert(M.path(), "gcpkg.config: store boundary not configured")
+    local doc = fs.isfile(target) and (yaml.parse_file(target) or {}) or {}
+    if key == nil then
+        doc[section] = value
+    else
+        if type(doc[section]) ~= "table" then doc[section] = {} end
+        doc[section][key] = value
     end
-    for _, sname in ipairs(sectionNames or { "compiler", "toolchain" }) do
-        local block = y[sname]
-        if type(block) == "table" then
-            for k, v in pairs(block) do
-                if type(v) == "string" and v ~= "" then
-                    out[tostring(k)] = v
-                end
-            end
-        end
-    end
-    return out
-end
-
-function M.toolchain_block(y)
-    return M.section_block(y, { "compiler", "toolchain" })
-end
-
-function M.read_toolchain()
-    return M.toolchain_block(M.read() or {})
+    write_doc(target, doc)
+    return value
 end
 
 function M.store()
@@ -128,166 +106,187 @@ function M.store()
             return doc.store, bp
         end
     end
-    local doc, src = read_with_source()
-    local value = doc.store
-    if type(value) == "string" and value ~= "" then
-        return value, src
+    local doc, src = M.read()
+    if type(doc.store) == "string" and doc.store ~= "" then
+        return doc.store, src
     end
     return nil, nil
 end
 
-local function without_store(lines)
-    local out = {}
-    for _, line in ipairs(lines or {}) do
-        if not line:match("^store%s*:") then out[#out + 1] = line end
-    end
-    return out
-end
-
 function M.set_store(path)
-    if path == nil or path == "" then error("store set needs a directory") end
-    local target = M.bootstrap_path() or M.path()
-    assert(target, "gcpkg: store boundary not configured")
+    if not path or path == "" then error("store set needs a directory") end
+    local target = assert(M.bootstrap_path() or M.path(), "gcpkg.config: store boundary not configured")
+    local doc = fs.isfile(target) and (yaml.parse_file(target) or {}) or {}
     local absolute = expand(path)
-    local lines = without_store(fs.lines(target))
-    lines[#lines + 1] = "store: " .. json.encode(absolute)
-    fs.write(target, table.concat(lines, "\n") .. "\n")
+    doc.store = absolute
+    write_doc(target, doc)
     return absolute
 end
 
 function M.unset_store()
-    local target = M.bootstrap_path() or M.path()
-    assert(target, "gcpkg: store boundary not configured")
-    local lines = without_store(fs.lines(target))
-    fs.write(target, table.concat(lines, "\n") .. "\n")
+    local target = assert(M.bootstrap_path() or M.path(), "gcpkg.config: store boundary not configured")
+    local doc = fs.isfile(target) and (yaml.parse_file(target) or {}) or {}
+    doc.store = nil
+    write_doc(target, doc)
 end
 
-local function without_section_block(lines, keys)
-    local out, skipping = {}, false
-    for _, line in ipairs(lines or {}) do
-        if skipping then
-            if not (line:match("^%s*$") or line:match("^%s+")) then
-                skipping = false
-            end
+function M.read_for_store(st)
+    if type(st) == "table" and st.state then
+        local p = util.join(st.state, "config.yaml")
+        if fs.isfile(p) then
+            return yaml.parse_file(p) or {}, p
         end
-        if not skipping then
-            if line:match("^compiler%s*:") or line:match("^toolchain%s*:") then
-                skipping = true
-            else
-                local top = line:match("^([%w_]+)%s*:")
-                if not (top and util.contains(keys, top)) then
-                    out[#out + 1] = line
-                end
-            end
+        return {}, p
+    end
+    return M.read()
+end
+
+-- Generic `@capability` provider map (`{ ["@http"] = "plugins/acquire/curl-http", ... }`).
+-- Accepts optional `st` so multi-store workflows (`--control-store` + `--store`) NEVER
+-- cross-contaminate via global `paths.state_root()`.
+function M.read_providers(st)
+    local doc = st and M.read_for_store(st) or M.read()
+    local out = {}
+    if type(doc.providers) == "table" then
+        for k, v in pairs(doc.providers) do
+            if v ~= nil then out[tostring(k)] = tostring(v) end
         end
     end
     return out
 end
 
-function M.set_toolchain_value(key, value)
-    local keys, pathKeys = registered_keys()
-    assert(type(key) == "string" and key:match("^[%w_%-]+$"), "invalid config key: " .. tostring(key))
-    assert(M.path(), "gcpkg: store boundary not configured")
-    local t = M.read_toolchain()
-    if value == nil then
-        t[key] = nil
+function M.set_provider(capOrPort, providerPort, st)
+    local target = (type(st) == "table" and st.state) and util.join(st.state, "config.yaml")
+                   or assert(M.path(), "gcpkg.config: store boundary not configured")
+    local doc = fs.isfile(target) and (yaml.parse_file(target) or {}) or {}
+    if type(doc.providers) ~= "table" then doc.providers = {} end
+    if providerPort == nil or providerPort == "" then
+        doc.providers[tostring(capOrPort)] = nil
     else
-        local s = tostring(value)
-        if pathKeys[key] and (s:sub(1, 1) == "/" or s:sub(1, 2) == "~/" or s:sub(1, 2) == "./" or s:sub(1, 3) == "../") then
-            s = expand(s)
-        end
-        bus.emit("config_validate", key, s)
-        t[key] = s
+        doc.providers[tostring(capOrPort)] = tostring(providerPort)
     end
-    local lines = without_section_block(fs.lines(M.path()), keys)
-    local body, emitted = {}, {}
-    for _, k in ipairs(keys) do
-        if t[k] then
-            emitted[k] = true
-            body[#body + 1] = "  " .. k .. ": " .. json.encode(tostring(t[k]))
-        end
-    end
-    for _, k in ipairs(util.keys(t)) do
-        if not emitted[k] and t[k] then
-            body[#body + 1] = "  " .. k .. ": " .. json.encode(tostring(t[k]))
-        end
-    end
-    local text = table.concat(lines, "\n")
-    if text ~= "" then text = text .. "\n" end
-    if #body > 0 then
-        text = text .. "compiler:\n" .. table.concat(body, "\n") .. "\n"
-    end
-    fs.write(M.path(), text)
-    return t[key]
+    write_doc(target, doc)
+    return doc.providers[tostring(capOrPort)]
 end
 
-function M.unset_toolchain_value(key)
-    return M.set_toolchain_value(key, nil)
+-- Store-scoped per-port (or `"*"` global) default installation mode policy
+-- (`modes:` in `<store>/.gcpkg/config.yaml`, e.g. `{ ["ports/7zip--ip7zip"] = "source" }`).
+function M.read_modes(st)
+    local doc = st and M.read_for_store(st) or M.read()
+    local out = {}
+    if type(doc.modes) == "table" then
+        for k, v in pairs(doc.modes) do
+            if v ~= nil and tostring(v) ~= "" then out[tostring(k)] = tostring(v) end
+        end
+    end
+    if type(doc.default_mode) == "string" and doc.default_mode ~= "" and not out["*"] then
+        out["*"] = doc.default_mode
+    end
+    return out
 end
 
-local function providers_path()
-    local ok, state = pcall(paths.state_root)
-    if ok and state then return util.join(state, "providers.json") end
-    local pr = paths.program_root()
-    if pr then return util.join(pr, ".gcpkg", "providers.json") end
+function M.set_mode(portOrStar, modeName, st)
+    local target = (type(st) == "table" and st.state) and util.join(st.state, "config.yaml")
+                   or assert(M.path(), "gcpkg.config: store boundary not configured")
+    local doc = fs.isfile(target) and (yaml.parse_file(target) or {}) or {}
+    if type(doc.modes) ~= "table" then doc.modes = {} end
+    if modeName == nil or modeName == "" then
+        doc.modes[tostring(portOrStar)] = nil
+    else
+        doc.modes[tostring(portOrStar)] = tostring(modeName)
+    end
+    write_doc(target, doc)
+    return doc.modes[tostring(portOrStar)]
+end
+
+-- Store-scoped exact installed artifact pins (`pins:` in `<store>/.gcpkg/config.yaml`,
+-- e.g. `{ ["ports/7zip--ip7zip"] = "ports__7zip--ip7zip-26.06.1-a1b2c3d4e5f6" }`).
+function M.read_pins(st)
+    local doc = st and M.read_for_store(st) or M.read()
+    local out = {}
+    if type(doc.pins) == "table" then
+        for k, v in pairs(doc.pins) do
+            if v ~= nil and tostring(v) ~= "" then out[tostring(k)] = tostring(v) end
+        end
+    end
+    return out
+end
+
+function M.set_pin(portId, manifestKey, st)
+    local target = (type(st) == "table" and st.state) and util.join(st.state, "config.yaml")
+                   or assert(M.path(), "gcpkg.config: store boundary not configured")
+    local doc = fs.isfile(target) and (yaml.parse_file(target) or {}) or {}
+    if type(doc.pins) ~= "table" then doc.pins = {} end
+    if manifestKey == nil or manifestKey == "" then
+        doc.pins[tostring(portId)] = nil
+    else
+        doc.pins[tostring(portId)] = tostring(manifestKey)
+    end
+    write_doc(target, doc)
+    return doc.pins[tostring(portId)]
+end
+
+function M.prune_dangling_pins(st, validManifests, dryRun)
+    local target = (type(st) == "table" and st.state) and util.join(st.state, "config.yaml") or nil
+    if not target or not fs.isfile(target) then return {} end
+    local doc = yaml.parse_file(target) or {}
+    if type(doc.pins) ~= "table" then return {} end
+    local pruned = {}
+    for portId, key in pairs(doc.pins) do
+        if not validManifests[key] then
+            pruned[#pruned + 1] = tostring(portId) .. "=" .. tostring(key)
+            if not dryRun then doc.pins[portId] = nil end
+        end
+    end
+    table.sort(pruned)
+    if #pruned > 0 and not dryRun then
+        write_doc(target, doc)
+    end
+    return pruned
+end
+
+-- Store-scoped per-port detail options (`options:` in `<store>/.gcpkg/config.yaml`,
+-- e.g. `{ ["ports/7zip--ip7zip"] = { ext_bin = "/opt/7z-26/7zz" } }`).
+function M.read_options(st)
+    local doc = st and M.read_for_store(st) or M.read()
+    if type(doc.options) ~= "table" then return {} end
+    return util.deepcopy(doc.options)
+end
+
+-- Named profile coordinate aliases (stored in user/store config, NEVER as YAML-only ports).
+function M.read_profile_alias(name, st)
+    local doc = st and M.read_for_store(st) or M.read()
+    if type(doc.profiles) == "table" and type(doc.profiles[name]) == "table" then
+        return util.deepcopy(doc.profiles[name])
+    end
     return nil
 end
 
-function M.read_providers()
-    local out = {}
-    local y = M.read() or {}
-    local okOpt, optionsMod = pcall(require, "gcpkg.options")
-    local function parse(k, v)
-        if okOpt and optionsMod and type(optionsMod.parse_provider) == "function" then
-            return optionsMod.parse_provider(k, v)
-        end
-        return type(v) == "table" and v or { name = tostring(v) }
-    end
-    if type(y.providers) == "table" then
-        for k, v in pairs(y.providers) do
-            if v ~= nil then out[tostring(k)] = parse(tostring(k), v) end
-        end
-    end
-    local p = providers_path()
-    if p and fs.isfile(p) then
-        local ok, data = pcall(json.decode, fs.read(p) or "{}")
-        if ok and type(data) == "table" then
-            for k, v in pairs(data) do
-                if v ~= nil then out[tostring(k)] = parse(tostring(k), v) end
-            end
-        end
-    end
-    return out
+-- Generic remote port registries list (`registries:` in `<store>/.gcpkg/config.yaml`, Boundary #80).
+-- Microkernel treats entries as opaque URI strings or `{ name, url/uri, scope_prefixes, ... }` tables.
+function M.read_registries(st)
+    local doc = st and M.read_for_store(st) or M.read()
+    if type(doc.registries) ~= "table" then return {} end
+    return util.deepcopy(doc.registries)
 end
 
-function M.set_provider(portName, specStr)
-    local p = assert(providers_path(), "gcpkg: store boundary not configured")
-    local raw = {}
-    if fs.isfile(p) then
-        local ok, data = pcall(json.decode, fs.read(p) or "{}")
-        if ok and type(data) == "table" then raw = data end
-    end
-    if specStr == nil or specStr == "" then
-        raw[tostring(portName)] = nil
-    else
-        raw[tostring(portName)] = tostring(specStr)
-    end
-    fs.mkdirs(util.dirname(p))
-    fs.write(p, json.encode(raw) .. "\n")
-    return raw[tostring(portName)]
+function M.set_registries(list)
+    local target = assert(M.path(), "gcpkg.config: store boundary not configured")
+    local doc = M.read()
+    doc.registries = util.deepcopy(list or {})
+    write_doc(target, doc)
+    return doc.registries
 end
 
 function M.resolve(explicit)
-    if explicit and explicit ~= "" then return util.abs(explicit), "--store" end
+    if explicit and explicit ~= "" then return expand(explicit), "--store" end
     local envStore = getenv("GCPKG_STORE")
-    if envStore ~= "" then return util.abs(envStore), "GCPKG_STORE" end
-    local legacyHome = getenv("GCPKG_HOME")
-    if legacyHome ~= "" then return util.abs(legacyHome), "GCPKG_HOME" end
+    if envStore ~= "" then return expand(envStore), "GCPKG_STORE" end
     local configured, cfgSrc = M.store()
-    if configured then return util.abs(configured), cfgSrc or M.path() or "config.yaml" end
+    if configured then return expand(configured), cfgSrc or M.path() or "config.yaml" end
     local pr = paths.program_root()
     if pr then return util.join(pr, "store"), "default" end
-    error("gcpkg: cannot locate the program directory for a default store; pass --store=DIR")
+    error("gcpkg: cannot locate default store; pass --store=DIR")
 end
 
 return M

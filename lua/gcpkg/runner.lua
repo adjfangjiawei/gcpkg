@@ -1,618 +1,1223 @@
--- gcpkg.runner -- Pure microkernel multi-store & cross-machine executable port runner.
+-- gcpkg.runner -- 100% Store-Self-Contained Executable Port & Multi-Store Pipeline Runner.
 --
--- Supports:
---   gcpkg run --store <S1> <port1> <port2> --store <S2> <port3> <port4>
---
--- Contract:
---   1. Strict `install`-before-`run`: every port and its `runtime_deps` MUST be
---      installed in its target `--store` beforehand (`gcpkg install --store <S> <port>`).
---      Pass `--install` explicitly to opt in to installing before running.
---   2. Strict compile-time vs runtime separation: `build_deps` are NOT required
---      and NOT loaded into runtime `LD_LIBRARY_PATH` / `ctx.dep(...)`.
---   3. Pre-registered native plugin chaining: `ctx.plugin(portOrPluginName)`
---      loads already-installed `.so` plugins from the store with ABI verification
---      and ZERO recompilation.
---   4. Long-running services (`run_mode: service`): started sequentially so
---      downstream/upstream endpoints chain cleanly via `GCPKG_RUN_SERVICES`,
---      supporting `--keep-alive` and `--duration=SEC`.
---   5. Unified cross-machine stores: remote store URIs are parsed & dispatched
---      purely through registered `remote_transfer` services (zero protocol
---      hardcoding in the microkernel).
+-- Microkernel purity invariants:
+--   - ZERO `--ports` dependency at run time: loads `<prefix>/share/gcpkg/run.lua` and
+--     each runtime dependency's `<dep.prefix>/share/gcpkg/use.lua` directly from Store!
+--   - Runtime closure contains ONLY `runtime_deps` (ZERO `build_deps` / compilers / CMake!).
+--   - ZERO hardcoded business env vars (`SSL_CERT_FILE`, `FONTCONFIG_FILE`, `HOME`, etc.)
+--     and ZERO passive YAML `exports_env:` magic! Every dependency actively configures the
+--     runtime environment via its own `use.lua` `activate(ctx, env)` hook (Red Line 5 & #73/#76).
+--   - Boundary #81: Continuous multi-port local & remote log capture (zero 64KB pipe deadlock),
+--     nonce-protected control frames (`GCPKG_CTRL_V1`), log rotation, single-owner stdin focus
+--     routing with non-blocking `stdin_write_queue`, `input_wait_queue`, focus exit handoff,
+--     `kind="secret"` zero-log-write, and interactive `Ctrl+]` focus switching.
+--   - Remote stores (`--store ssh://...` / `ws://...` / `adb://...`) delegate strictly via
+--     installed `@store:<scheme>` provider (`E_STORE_PROTOCOL_NOT_INSTALLED` if missing).
+--   - Writes active GC lease files (`<store>/.gcpkg/leases/<instance_id>.json`) for duration of run.
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
-local json = require("gcpkg.json")
 local paths = require("gcpkg.paths")
-local config = require("gcpkg.config")
-local storeMod = require("gcpkg.store")
-local features = require("gcpkg.features")
-local plugins = require("gcpkg.plugins")
+local json = require("gcpkg.json")
+local store = require("gcpkg.store")
+local port = require("gcpkg.port")
 local bus = require("gcpkg.bus")
+local abi = require("gcpkg.abi")
+local sandbox = require("gcpkg.sandbox")
+local exec = require("gcpkg.exec")
 local log = require("gcpkg.log")
-
+local sys = gcpkg.sys
 local M = {}
 
-local function flag_val(arg, prefix)
-    if util.startswith(arg, prefix) then return arg:sub(#prefix + 1) end
+local MAX_PARTIAL_LINE = 65536
+local MAX_STDIN_QUEUE = 1024 * 1024
+
+local function resolve_run_entry(manifest)
+    local cands = {}
+    if type(manifest.run_entry) == "string" and manifest.run_entry ~= "" then
+        cands[#cands + 1] = util.isabs(manifest.run_entry) and manifest.run_entry
+                            or util.join(manifest.prefix or "", manifest.run_entry)
+    end
+    cands[#cands + 1] = util.join(manifest.prefix or "", "share", "gcpkg", "run.lua")
+    cands[#cands + 1] = util.join(manifest.prefix or "", "run.lua")
+    for _, p in ipairs(cands) do
+        if fs.isfile(p) then return p end
+    end
     return nil
 end
 
-local function add_option(optionsTbl, spec)
-    local okOpt, optMod = pcall(require, "gcpkg.options")
-    if okOpt and optMod and type(optMod.add_cli) == "function" then
-        optMod.add_cli(optionsTbl, spec)
-        return
+local function resolve_use_entry(manifest)
+    local cands = {}
+    if type(manifest.use_entry) == "string" and manifest.use_entry ~= "" then
+        cands[#cands + 1] = util.isabs(manifest.use_entry) and manifest.use_entry
+                            or util.join(manifest.prefix or "", manifest.use_entry)
     end
-    local portName, rest = tostring(spec):match("^([^:]+):(.+)$")
-    if not portName then portName, rest = "*", tostring(spec) end
-    local k, v = rest:match("^([^=]+)=(.*)$")
-    if k then
-        optionsTbl[portName] = optionsTbl[portName] or {}
-        optionsTbl[portName][k] = v
+    cands[#cands + 1] = util.join(manifest.prefix or "", "share", "gcpkg", "use.lua")
+    cands[#cands + 1] = util.join(manifest.prefix or "", "use.lua")
+    for _, p in ipairs(cands) do
+        if fs.isfile(p) then return p end
     end
+    return nil
 end
 
--- Parse a store specification via registered `remote_transfer` providers so
--- remote store URIs are never corrupted by `util.abs()`.
-function M.parse_store_spec(raw)
-    local s = tostring(raw or "")
-    for _, entry in ipairs(bus.service_entries("remote_transfer")) do
-        local prov = entry.impl
-        if type(prov) == "table" and type(prov.parse_target) == "function" then
-            local ok, parsed = pcall(prov.parse_target, s)
-            if ok and type(parsed) == "table" and parsed.kind and parsed.kind ~= "local" then
-                parsed._provider = prov
-                return parsed
-            end
-        end
-    end
-    return { kind = "local", path = util.abs(s), raw = s }
-end
-
-local function add_ports_arg(list, raw)
-    for _, tok in ipairs(util.split(tostring(raw or ""), ":")) do
-        if tok ~= "" then list[#list + 1] = tok end
-    end
-end
-
--- Parse `gcpkg run --store S1 p1 p2 --store S2 p3 p4 [flags...]` into ordered
--- `{ groups = { { store = ..., remote = ..., ports = { ... } }, ... }, opts = ... }`.
-function M.parse_run_args(args)
-    local groups = {}
-    local curGroup = nil
-    local opts = {
-        requests = {}, options = {}, jobs = gcpkg.sys.nproc(),
-        no_cache = false, verbose = false, ready_timeout_ms = 20000,
-        auto_install = false, keep_alive = false, duration = nil,
-        ports_list = {}, extra_ports = {},
-        pass_flags = {},
-    }
-    local function ensure_group(storePath)
-        if storePath ~= nil then
-            local target = M.parse_store_spec(storePath)
-            if target.kind ~= "local" then
-                curGroup = { store = target.raw, remote = target, ports = {} }
-            else
-                curGroup = { store = target.path, remote = nil, ports = {} }
-            end
-            groups[#groups + 1] = curGroup
-        elseif not curGroup then
-            local defStore = config.resolve(nil)
-            local target = M.parse_store_spec(defStore)
-            if target.kind ~= "local" then
-                curGroup = { store = target.raw, remote = target, ports = {} }
-            else
-                curGroup = { store = target.path, remote = nil, ports = {} }
-            end
-            groups[#groups + 1] = curGroup
-        end
-        return curGroup
-    end
-
-    local i = 1
-    local skippedCmd = false
-    while i <= #args do
-        local a = args[i]
-        local function nextval()
-            i = i + 1
-            if not args[i] then error("gcpkg run: missing value for " .. a) end
-            return args[i]
-        end
-        if not skippedCmd and a == "run" then
-            skippedCmd = true
-        elseif a == "--store" then
-            ensure_group(nextval())
-        elseif flag_val(a, "--store=") then
-            ensure_group(flag_val(a, "--store="))
-        elseif a == "--ports" then
-            local v = nextval()
-            add_ports_arg(opts.ports_list, v)
-            opts.pass_flags[#opts.pass_flags + 1] = "--ports=" .. v
-        elseif flag_val(a, "--ports=") then
-            local v = flag_val(a, "--ports=")
-            add_ports_arg(opts.ports_list, v)
-            opts.pass_flags[#opts.pass_flags + 1] = a
-        elseif a == "--add-ports" or a == "-P" then
-            local v = nextval()
-            add_ports_arg(opts.extra_ports, v)
-            opts.pass_flags[#opts.pass_flags + 1] = "--add-ports=" .. v
-        elseif flag_val(a, "--add-ports=") then
-            local v = flag_val(a, "--add-ports=")
-            add_ports_arg(opts.extra_ports, v)
-            opts.pass_flags[#opts.pass_flags + 1] = a
-        elseif a == "--share" then
-            opts.share = nextval()
-            opts.pass_flags[#opts.pass_flags + 1] = "--share=" .. opts.share
-        elseif flag_val(a, "--share=") then
-            opts.share = flag_val(a, "--share=")
-            opts.pass_flags[#opts.pass_flags + 1] = a
-        elseif a == "--verbose" or a == "-v" then
-            opts.verbose = true
-            opts.pass_flags[#opts.pass_flags + 1] = "--verbose"
-        elseif a == "--no-cache" then
-            opts.no_cache = true
-            opts.pass_flags[#opts.pass_flags + 1] = "--no-cache"
-        elseif a == "--install" then
-            opts.auto_install = true
-            opts.pass_flags[#opts.pass_flags + 1] = "--install"
-        elseif a == "--keep-alive" then
-            opts.keep_alive = true
-        elseif a == "--duration" then
-            opts.duration = tonumber(nextval())
-        elseif flag_val(a, "--duration=") then
-            opts.duration = tonumber(flag_val(a, "--duration="))
-        elseif a == "-f" or a == "--feature" then
-            local v = nextval()
-            features.add_request(opts.requests, v)
-            opts.pass_flags[#opts.pass_flags + 1] = "--feature=" .. v
-        elseif flag_val(a, "--feature=") then
-            features.add_request(opts.requests, flag_val(a, "--feature="))
-            opts.pass_flags[#opts.pass_flags + 1] = a
-        elseif a == "-o" or a == "--option" then
-            local v = nextval()
-            add_option(opts.options, v)
-            opts.pass_flags[#opts.pass_flags + 1] = "--option=" .. v
-        elseif flag_val(a, "--option=") then
-            add_option(opts.options, flag_val(a, "--option="))
-            opts.pass_flags[#opts.pass_flags + 1] = a
-        elseif flag_val(a, "--ready-timeout=") then
-            opts.ready_timeout_ms = tonumber(flag_val(a, "--ready-timeout=")) or opts.ready_timeout_ms
-        elseif a == "-j" or a == "--jobs" then
-            opts.jobs = tonumber(nextval()) or opts.jobs
-        elseif flag_val(a, "--jobs=") then
-            opts.jobs = tonumber(flag_val(a, "--jobs=")) or opts.jobs
-        elseif a:sub(1, 1) == "-" then
-            opts.pass_flags[#opts.pass_flags + 1] = a
-        else
-            local g = ensure_group(nil)
-            g.ports[#g.ports + 1] = a
-        end
-        i = i + 1
-    end
-    return groups, opts
-end
-
-local function resolve_roots(opts)
-    local port = require("gcpkg.port")
-    local raw
-    if type(opts.ports_list) == "table" and #opts.ports_list > 0 then
-        raw = util.deepcopy(opts.ports_list)
-    elseif type(opts.ports) == "string" and opts.ports ~= "" then
-        raw = util.split(opts.ports, ":")
+-------------------------------------------------------------------------------
+-- Control Frame Protocol (Boundary #81, backward compatible with GCPKG_READY_JSON)
+-------------------------------------------------------------------------------
+local function emit_ctrl(nonce, kind, payload)
+    local enc = json.encode(payload or {})
+    if nonce and nonce ~= "" then
+        sys.stdout_write("GCPKG_CTRL_V1 " .. nonce .. " " .. kind .. " " .. enc .. "\n")
+    elseif kind == "READY" then
+        sys.stdout_write("GCPKG_READY_JSON " .. enc .. "\n")
     else
-        raw = port.default_roots()
+        sys.stdout_write("GCPKG_" .. kind .. " " .. enc .. "\n")
     end
-    if type(opts.extra_ports) == "table" and #opts.extra_ports > 0 then
-        raw = util.concat(opts.extra_ports, raw)
-    end
-    local roots = port.expand_roots(util.map(raw, function(r) return util.abs(r) end))
-    port.set_roots(roots)
-    return roots
 end
 
-local function inspect_executable_port(portSpec, roots)
-    local port = require("gcpkg.port")
-    local rawName = tostring(portSpec):match("^([^@%[]+)") or tostring(portSpec)
-    local dir, canon = port.find(rawName, roots)
-    if not dir then
-        error("gcpkg run: executable port '" .. rawName .. "' not found")
+local function parse_ctrl_line(line, expectedNonce)
+    -- 1. Nonce-protected v1 frame: `GCPKG_CTRL_V1 <nonce> <KIND> <json>`
+    local n, kind, j = line:match("^GCPKG_CTRL_V1%s+(%S+)%s+(%S+)%s+(.+)$")
+    if n and kind and j then
+        if expectedNonce and expectedNonce ~= "" and n ~= expectedNonce then
+            return nil, nil
+        end
+        local ok, tbl = pcall(json.decode, j)
+        if ok and type(tbl) == "table" then
+            return kind, tbl
+        end
+        return nil, nil
     end
-    local fspec = port.features_file(dir) or {}
-    local spec = port.load(dir)
-    local isExec = (fspec.executable == true) or (spec.executable == true) or (type(spec.run) == "function")
-    if not isExec or type(spec.run) ~= "function" then
-        error("gcpkg run: port '" .. canon .. "' is not an executable port (missing `executable: true` or `run(ctx)` in build.lua)")
+    -- 2. Strict anti-spoofing gate: when a coordinator nonce is active, NEVER accept
+    --    un-nonced legacy control frames (prevents untrusted child stdout from hijacking focus!).
+    if expectedNonce and expectedNonce ~= "" then
+        return nil, nil
     end
-    local mode = tostring(fspec.run_mode or spec.run_mode or "task"):lower()
-    if mode ~= "service" and mode ~= "task" then
-        error("gcpkg run: port '" .. canon .. "' has invalid run_mode='" .. mode .. "' (expected 'service' or 'task')")
+    local rj = line:match("^GCPKG_READY_JSON[:%s]+(.+)$")
+    if rj then
+        local ok, tbl = pcall(json.decode, rj)
+        if ok and type(tbl) == "table" then return "READY", tbl end
     end
-    return {
-        spec_arg = portSpec,
-        name = canon,
-        dir = dir,
-        fspec = fspec,
-        spec = spec,
-        run_mode = mode,
-    }
+    local wj = line:match("^GCPKG_INPUT_WAIT[:%s]+(.+)$")
+    if wj then
+        local ok, tbl = pcall(json.decode, wj)
+        if ok and type(tbl) == "table" then return "INPUT_WAIT", tbl end
+    end
+    local dj = line:match("^GCPKG_INPUT_DONE[:%s]*(.*)$")
+    if dj ~= nil then
+        local ok, tbl = pcall(json.decode, (dj ~= "" and dj or "{}"))
+        if ok and type(tbl) == "table" then return "INPUT_DONE", tbl end
+    end
+    return nil, nil
 end
 
--- Verify that `portSpec` AND every transitive `runtime_dep` are installed in `st`.
--- Compile-time `build_deps` are intentionally NOT required at runtime!
-local function resolve_installed_for_run(st, portSpec, roots, autoInstall, cfg)
-    local port = require("gcpkg.port")
-    local manifest = port.find_installed(st, portSpec, roots)
+-------------------------------------------------------------------------------
+-- Execute a single installed executable port in a local store (`_run-one`)
+-------------------------------------------------------------------------------
+function M.run_one(st, portSpec, opts)
+    opts = opts or {}
+    local hostProf = sys.os() .. "-" .. sys.arch()
+    local curHostId = store.host_id()
+    local matches = port.find_all_installed(st, portSpec)
+    local manifest = nil
+    if #matches == 1 then
+        manifest = matches[1]
+    elseif #matches > 1 then
+        -- Narrow multi-triplet Store matches to the current host profile before delegating
+        -- to `port.find_installed` (which checks `store-active.yaml` or raises `E_AMBIGUOUS_VERSION`).
+        local hostMatches = {}
+        for _, m in ipairs(matches) do
+            if not m.profile_id or m.profile_id == "" or m.profile_id == "host" or m.profile_id == hostProf then
+                if m.scope ~= "system" or not m.host_id or m.host_id == "" or m.host_id == curHostId then
+                    hostMatches[#hostMatches + 1] = m
+                end
+            end
+        end
+        if #hostMatches == 1 then
+            manifest = hostMatches[1]
+        else
+            manifest = port.find_installed(st, portSpec)
+        end
+    end
     if not manifest then
-        if autoInstall == true then
-            manifest = port.install_or_backend(portSpec, cfg)
-        else
-            error("E_NOT_INSTALLED: port '" .. tostring(portSpec) .. "' is not installed in store '" ..
-                  st.root .. "' (run: gcpkg install --store '" .. st.root .. "' '" .. tostring(portSpec) .. "')", 0)
-        end
+        error("E_PORT_NOT_INSTALLED: executable port '" .. tostring(portSpec)
+              .. "' is not installed in store " .. st.root)
     end
-    -- Check transitive runtime_deps exist in `st` (never require build_deps).
-    local visited = {}
-    local function verify_runtime(m)
-        if not m or not m.key or visited[m.key] then return end
-        visited[m.key] = true
-        local rdeps = (type(m.runtime_deps) == "table") and m.runtime_deps or (m.deps or {})
-        for _, depKey in ipairs(rdeps) do
-            local dm = storeMod.read_manifest(st, depKey)
-            if not dm then
-                error("E_RUNTIME_DEP_MISSING: runtime dependency '" .. tostring(depKey) .. "' of '" ..
-                      tostring(m.name or m.key) .. "' is missing in store '" .. st.root ..
-                      "' (run: gcpkg install --store '" .. st.root .. "' '" .. tostring(portSpec) .. "')", 0)
-            end
-            verify_runtime(dm)
-        end
+    if manifest.scope == "system" and manifest.host_id and manifest.host_id ~= "" and manifest.host_id ~= curHostId then
+        error("E_SYSTEM_PACKAGE_DRIFT: system-scoped port '" .. tostring(manifest.name)
+              .. "' (" .. tostring(manifest.key) .. ") was bound on host '" .. tostring(manifest.host_id)
+              .. "' and cannot run on current host '" .. curHostId .. "'")
     end
-    verify_runtime(manifest)
-    return manifest
-end
-
--- Execute a single executable port inside its own isolated store process (`gcpkg _run-one`).
-function M.cli_run_one(args)
-    local storePath = nil
-    local readyFile = nil
-    local portSpec = nil
-    local opts = {
-        requests = {}, options = {}, jobs = gcpkg.sys.nproc(),
-        no_cache = false, auto_install = false,
-        ports_list = {}, extra_ports = {},
-    }
-    local i = 1
-    while i <= #args do
-        local a = args[i]
-        local function nextval() i = i + 1; return args[i] end
-        if a == "_run-one" then
-        elseif a == "--store" then storePath = nextval()
-        elseif flag_val(a, "--store=") then storePath = flag_val(a, "--store=")
-        elseif a == "--ready-file" then readyFile = nextval()
-        elseif flag_val(a, "--ready-file=") then readyFile = flag_val(a, "--ready-file=")
-        elseif a == "--ports" then add_ports_arg(opts.ports_list, nextval())
-        elseif flag_val(a, "--ports=") then add_ports_arg(opts.ports_list, flag_val(a, "--ports="))
-        elseif a == "--add-ports" or a == "-P" then add_ports_arg(opts.extra_ports, nextval())
-        elseif flag_val(a, "--add-ports=") then add_ports_arg(opts.extra_ports, flag_val(a, "--add-ports="))
-        elseif a == "--share" then opts.share = nextval()
-        elseif flag_val(a, "--share=") then opts.share = flag_val(a, "--share=")
-        elseif a == "--verbose" or a == "-v" then opts.verbose = true
-        elseif a == "--no-cache" then opts.no_cache = true
-        elseif a == "--install" then opts.auto_install = true
-        elseif flag_val(a, "--feature=") then features.add_request(opts.requests, flag_val(a, "--feature="))
-        elseif flag_val(a, "--option=") then add_option(opts.options, flag_val(a, "--option="))
-        elseif a:sub(1, 1) ~= "-" and not portSpec then portSpec = a
-        end
-        i = i + 1
+    local runPath = resolve_run_entry(manifest)
+    if not runPath then
+        error("E_PORT_NOT_EXECUTABLE: installed port '" .. tostring(manifest.name)
+              .. "' (" .. tostring(manifest.key) .. ") has no share/gcpkg/run.lua")
     end
 
-    if opts.verbose then gcpkg.sys.set_verbose(true) end
-    local effStore = util.abs(storePath or config.resolve(nil))
-    paths.configure(effStore)
-    if readyFile and readyFile ~= "" then
-        paths.allow_root(util.dirname(util.abs(readyFile)))
+    -- Verify runtime_deps closure integrity (`E_BROKEN_PLUGIN_DEPENDENCY`).
+    local allManifests = store.all_manifests(st)
+    local okClosure, errClosure = bus.verify_runtime_closure(allManifests, manifest.key)
+    if not okClosure then
+        error("E_BROKEN_PLUGIN_DEPENDENCY: cannot run '" .. tostring(manifest.name) .. "': " .. tostring(errClosure))
     end
 
-    local roots = resolve_roots(opts)
-    local st = storeMod.new(effStore)
-    bus.emit("cli_prepare", opts, { store = st, roots = roots })
+    -- Runtime-ONLY closure (`manifest.key` + transitive `runtime_deps`; ZERO `build_deps`!).
+    local runtimeClosure = bus.expand_closure(allManifests, { manifest.key })
 
-    assert(portSpec and portSpec ~= "", "_run-one: missing port name")
-    local info = inspect_executable_port(portSpec, roots)
-    local port = require("gcpkg.port")
-    local cfg = {
-        store = st, ports = roots, requests = opts.requests, options = opts.options,
-        jobs = opts.jobs, no_cache = opts.no_cache, share = opts.share or gcpkg.sys.share(),
-    }
-    local manifest = resolve_installed_for_run(st, portSpec, roots, opts.auto_install, cfg)
-    local runtimeEnv, runtimeClosure = port.runtime_env({ manifest }, st)
+    -- Allocate per-instance isolated working directory & write GC lease.
+    local instanceId = store.sanitize_key(opts.alias or manifest.name) .. "-"
+                       .. tostring(os.time()) .. "-" .. tostring(math.random(100000, 999999))
+    local instanceDir = util.join(st.instances, instanceId)
+    fs.mkdirs(instanceDir)
+    store.write_lease(st, instanceId, {
+        id = instanceId,
+        port = manifest.name,
+        keys = runtimeClosure,
+        started_at = os.time(),
+    })
 
-    -- Resolve effective option values (features.yaml defaults + CLI `-o`).
-    local optVals = {}
-    local okOpt, optionsMod = pcall(require, "gcpkg.options")
-    if okOpt and optionsMod then
-        local portOpts = optionsMod.for_port(opts.options, info.name)
-        local mopts = optionsMod.resolve_manifest(info.fspec, info.name, portOpts)
-        for k, v in pairs(mopts.values or {}) do optVals[k] = v end
-        for k, v in pairs(portOpts.custom or {}) do optVals[k] = v end
-    end
+    local ctrlNonce = sys.getenv("GCPKG_CTRL_NONCE") or ""
+    local stdinBuf = ""
+    local stdinEof = false
 
-    local servicesMeta = {}
-    local rawSvc = gcpkg.sys.getenv("GCPKG_RUN_SERVICES")
-    if type(rawSvc) == "string" and rawSvc ~= "" then
-        local okJ, decoded = pcall(json.decode, rawSvc)
-        if okJ and type(decoded) == "table" then servicesMeta = decoded end
-    end
+    local okExec, result = pcall(function()
+        local runScope = bus.create_scope(st, runtimeClosure, {
+            all_manifests = allManifests,
+            read_roots = { manifest.prefix, instanceDir },
+            write_roots = { instanceDir, st.logs },
+            permissions = manifest.permissions or {},
+        })
 
-    local ctx = {
-        name = info.name,
-        version = manifest.version,
-        run_mode = info.run_mode,
-        port_dir = info.dir,
-        prefix = manifest.prefix,
-        store = st,
-        manifest = manifest,
-        runtime_deps = runtimeClosure,
-        runtime_env = runtimeEnv,
-        options = optVals,
-        option = function(k, def)
-            if optVals[k] ~= nil then return optVals[k] end
-            return def
-        end,
-        services = servicesMeta,
-        service = function(svcName)
-            for _, s in ipairs(servicesMeta) do
-                if type(s) == "table" and (s.service == svcName or s.port_name == svcName) then
-                    return s
-                end
-            end
-            return nil
-        end,
-        dep = function(depName)
-            local canonDep = port.resolve_name(depName, roots)
-            for _, m in ipairs(runtimeClosure) do
-                if m.name == depName or m.name == canonDep or m.key == depName then
-                    return m
-                end
-            end
-            return nil
-        end,
-        plugin = function(nameOrPort, popts)
-            local canon = port.resolve_name(nameOrPort, roots)
-            if plugins.find_in_store(canon, st) then
-                return plugins.use(canon, st, popts)
-            end
-            return plugins.use(nameOrPort, st, popts)
-        end,
-        ready = function(payload)
-            local body = type(payload) == "table" and util.deepcopy(payload) or { ready = true }
-            body.port_name = info.name
-            body.store = effStore
-            local encoded = json.encode(body)
-            if readyFile and readyFile ~= "" then
-                fs.write(readyFile, encoded)
-            end
-            if gcpkg.sys.getenv("GCPKG_READY_STDOUT") == "1" then
-                io.stdout:write("GCPKG_READY_JSON:" .. encoded .. "\n")
-                io.stdout:flush()
-            end
-        end,
-        load_plugin = function(spec)
-            return plugins.load(spec)
-        end,
-        exec = gcpkg.exec,
-        capture = gcpkg.capture,
-        log = log,
-    }
-
-    local rc = info.spec.run(ctx)
-    if type(rc) == "number" then return rc end
-    return 0
-end
-
-local function now_sec()
-    if gcpkg.sys.now then return gcpkg.sys.now() end
-    return os.time()
-end
-
--- Orchestrate multi-store & cross-machine executable port execution:
---   gcpkg run --store S1 port1 port2 --store S2 port3 port4
-function M.cli_run(args)
-    local groups, opts = M.parse_run_args(args)
-    if opts.verbose then gcpkg.sys.set_verbose(true) end
-
-    local totalPorts = 0
-    for _, g in ipairs(groups) do totalPorts = totalPorts + #g.ports end
-    if totalPorts == 0 then
-        error("gcpkg run: specify at least one executable port (e.g. `gcpkg run --store S1 p1 --store S2 p2`)")
-    end
-
-    -- Configure primary boundary on the first local store (or default store if all remote).
-    local primaryLocalStore = nil
-    for _, g in ipairs(groups) do
-        if not g.remote then
-            primaryLocalStore = g.store
-            break
-        end
-    end
-    if not primaryLocalStore then
-        primaryLocalStore = util.abs(config.resolve(nil))
-    end
-    paths.configure(primaryLocalStore)
-    local localStores = {}
-    for _, g in ipairs(groups) do
-        if not g.remote then
-            paths.allow_root(g.store)
-            localStores[g.store] = storeMod.new(g.store)
-        end
-    end
-    local roots = resolve_roots(opts)
-    local port = require("gcpkg.port")
-
-    -- Classify all requested ports across all stores into `services` and `tasks`,
-    -- and perform strict `install`-before-`run` pre-flight check on every local port!
-    local services, tasks = {}, {}
-    for gIdx, g in ipairs(groups) do
-        for pIdx, pSpec in ipairs(g.ports) do
-            local meta = inspect_executable_port(pSpec, roots)
-            local rtEnv = {}
-            if not g.remote then
-                local st = localStores[g.store]
-                local cfg = {
-                    store = st, ports = roots, requests = opts.requests, options = opts.options,
-                    jobs = opts.jobs, no_cache = opts.no_cache, share = opts.share or gcpkg.sys.share(),
-                }
-                local manifest = resolve_installed_for_run(st, pSpec, roots, opts.auto_install, cfg)
-                rtEnv = port.runtime_env({ manifest }, st)
-            end
-            local item = {
-                group_index = gIdx,
-                port_index = pIdx,
-                store = g.store,
-                remote = g.remote,
-                spec_arg = pSpec,
-                name = meta.name,
-                run_mode = meta.run_mode,
-                runtime_env = rtEnv,
-            }
-            if meta.run_mode == "service" then
-                services[#services + 1] = item
-            else
-                tasks[#tasks + 1] = item
+        -- Multi-machine / multi-triplet ABI compatibility gate before executing portable artifacts.
+        if #(runScope:abi_axes() or {}) > 0 then
+            local hostFacts = abi.probe_host(runScope, {})
+            local cmp = abi.compare_host(runScope, manifest, hostFacts, {})
+            if not cmp.compatible then
+                error("E_ABI_INCOMPATIBLE: cannot run '" .. tostring(manifest.name)
+                      .. "' (" .. tostring(manifest.key) .. ") on this host:\n  "
+                      .. table.concat(cmp.errors or {}, "\n  "))
             end
         end
-    end
 
-    local exe = assert(gcpkg.exe and gcpkg.exe ~= "" and gcpkg.exe, "gcpkg run: gcpkg.exe path unavailable")
-    local runId = tostring(os.time()) .. "-" .. tostring(math.random(10000, 99999))
-    local readyDir = util.join(primaryLocalStore, ".gcpkg", "run-" .. runId)
-    fs.mkdirs(readyDir)
+        -- Minimal clean runtime env; each runtime dep's `use.lua` actively enriches `runtimeEnv`.
+        local runtimeEnv = {
+            PATH = runScope:path_env(),
+        }
 
-    local spawned = {}
-    local readyInfos = {}
+        local fsProxy = runScope:fs()
+        local secretFn = sandbox.make_secret_fn(manifest.permissions)
 
-    local function build_child_cmd(item, readyFile, extraEnv)
-        local storeArg = item.remote and item.remote.path or item.store
-        local childArgs = { "_run-one", "--store=" .. storeArg }
-        if readyFile and not item.remote then
-            childArgs[#childArgs + 1] = "--ready-file=" .. readyFile
-        end
-        for _, fl in ipairs(opts.pass_flags) do childArgs[#childArgs + 1] = fl end
-        childArgs[#childArgs + 1] = item.spec_arg
-        if item.remote then
-            local prov = item.remote._provider
-            assert(prov and type(prov.build_remote_run_cmd) == "function",
-                "gcpkg run: remote transfer provider '" .. tostring(item.remote.scheme) ..
-                "' does not implement build_remote_run_cmd()")
-            return prov.build_remote_run_cmd(item.remote, childArgs, { env = extraEnv or {} })
-        end
-        return util.concat({ exe }, childArgs)
-    end
-
-    local function cleanup()
-        for idx = #spawned, 1, -1 do
-            local s = spawned[idx]
-            if s.pid and s.pid > 0 then
-                pcall(gcpkg.sys.stop_pid, s.pid, 2000)
-            end
-        end
-        pcall(fs.rm, readyDir)
-    end
-
-    local function wait_services_until_done()
-        local stopAt = (opts.duration and opts.duration > 0) and (now_sec() + opts.duration) or nil
-        if stopAt then
-            log.step(string.format("services running (will stop cleanly after %.1fs)...", opts.duration))
-        else
-            log.step("services running in long-running mode (press Ctrl+C to stop)...")
-        end
-        while true do
-            if stopAt and now_sec() >= stopAt then
-                log.step("duration elapsed; stopping services cleanly")
-                break
-            end
-            local anyRunning = false
-            for _, s in ipairs(spawned) do
-                local running = gcpkg.sys.poll_pid(s.pid)
-                if running then anyRunning = true end
-            end
-            if not anyRunning then break end
-            gcpkg.sys.sleep_ms(50)
-        end
-    end
-
-    local okRun, exitCodeOrErr = pcall(function()
-        -- 1. Launch `service` ports sequentially in CLI order so each service receives
-        --    previously started services' live endpoints in `GCPKG_RUN_SERVICES`!
-        for idx, svc in ipairs(services) do
-            local rf = util.join(readyDir, "svc-" .. tostring(idx) .. ".ready.json")
-            local svcEnv = util.merge(svc.runtime_env or {}, {
-                GCPKG_RUN_SERVICES = json.encode(readyInfos),
+        local function wait_input_fn(wopts)
+            wopts = type(wopts) == "table" and wopts or { prompt = tostring(wopts or "") }
+            emit_ctrl(ctrlNonce, "INPUT_WAIT", {
+                prompt = tostring(wopts.prompt or ""),
+                kind = tostring(wopts.kind or "line"),
+                timeout_ms = wopts.timeout_ms and tonumber(wopts.timeout_ms) or nil,
             })
-            if svc.remote then
-                svcEnv.GCPKG_READY_STDOUT = "1"
-            end
-            log.step(string.format("starting service %s (store=%s)", svc.name, svc.store))
-            local pid = gcpkg.sys.spawn_bg({
-                cmd = build_child_cmd(svc, rf, svcEnv),
-                env = svc.remote and {} or svcEnv,
-            })
-            local rec = { item = svc, pid = pid, ready_file = rf }
-            spawned[#spawned + 1] = rec
+        end
 
-            -- Wait for this service to become ready before launching downstream/upstream stages.
-            if not svc.remote then
-                local deadline = now_sec() + (opts.ready_timeout_ms / 1000.0)
-                while not fs.isfile(rf) do
-                    local running, rc = gcpkg.sys.poll_pid(pid)
-                    if not running then
-                        error("service port '" .. svc.name .. "' exited before becoming ready (exit " .. tostring(rc) .. ")")
+        local function input_done_fn()
+            emit_ctrl(ctrlNonce, "INPUT_DONE", {})
+        end
+
+        local function read_input_line_fn(ropts)
+            if ropts ~= nil then
+                wait_input_fn(ropts)
+            end
+            local timeoutMs = (type(ropts) == "table" and tonumber(ropts.timeout_ms)) or nil
+            local deadline = timeoutMs and (sys.now_ms() + timeoutMs) or nil
+            local lineOut = nil
+            while not sys.interrupted() do
+                local nl = stdinBuf:find("\n", 1, true)
+                if nl then
+                    lineOut = stdinBuf:sub(1, nl - 1):gsub("\r$", "")
+                    stdinBuf = stdinBuf:sub(nl + 1)
+                    break
+                end
+                if stdinEof then
+                    if #stdinBuf > 0 then
+                        lineOut = stdinBuf:gsub("\r$", "")
+                        stdinBuf = ""
                     end
-                    if now_sec() >= deadline then
-                        error("timed out waiting for service port '" .. svc.name .. "' to become ready")
-                    end
-                    gcpkg.sys.sleep_ms(20)
+                    break
                 end
-                local raw = fs.read(rf) or "{}"
-                local okJ, info = pcall(json.decode, raw)
-                readyInfos[#readyInfos + 1] = (okJ and type(info) == "table") and info
-                    or { port_name = svc.name, service = svc.name, store = svc.store }
-            else
-                readyInfos[#readyInfos + 1] = { port_name = svc.name, service = svc.name, store = svc.store, remote = true }
+                if deadline and sys.now_ms() >= deadline then
+                    break
+                end
+                local chunk, eof = sys.stdin_read(4096)
+                if chunk and #chunk > 0 then
+                    stdinBuf = stdinBuf .. chunk
+                elseif eof then
+                    stdinEof = true
+                else
+                    local waitSlice = 50
+                    if deadline then
+                        local rem = deadline - sys.now_ms()
+                        if rem <= 0 then break end
+                        if rem < waitSlice then waitSlice = rem end
+                    end
+                    sys.poll_channels({}, waitSlice, true)
+                end
             end
-            log.step(string.format("service ready: %s (pid=%d, store=%s)", svc.name, pid, svc.store))
+            if ropts ~= nil then
+                input_done_fn()
+            end
+            return lineOut
         end
 
-        -- 2. If ONLY services were requested (no tasks), run as long-running services.
-        if #tasks == 0 then
-            wait_services_until_done()
-            return 0
-        end
+        local ctx = {
+            name = manifest.name,
+            alias = opts.alias or manifest.name,
+            key = manifest.key,
+            version = manifest.version,
+            prefix = manifest.prefix,
+            instance_dir = instanceDir,
+            store = { root = st.root, logs = st.logs },
+            args = util.deepcopy(opts.args or {}),
+            options = util.deepcopy(opts.options or {}),
+            env = runtimeEnv,
+            peers = util.deepcopy(opts.peers or {}),
+            peer = function(aliasOrName)
+                local pmap = opts.peers or {}
+                if pmap[aliasOrName] then return pmap[aliasOrName] end
+                for _, info in pairs(pmap) do
+                    if type(info) == "table" and info._port == aliasOrName then return info end
+                end
+                return nil
+            end,
+            peers_of = function(portName)
+                local out = {}
+                for k, info in pairs(opts.peers or {}) do
+                    if k == portName or (type(info) == "table" and info._port == portName) then
+                        out[#out + 1] = info
+                    end
+                end
+                return out
+            end,
+            manifest = util.deepcopy(manifest),
+            permissions = util.deepcopy(manifest.permissions or {}),
+            fs = fsProxy,
+            secret = secretFn,
+            option = function(k, default)
+                local o = opts.options or {}
+                if o[k] ~= nil then return o[k] end
+                local mopts = manifest.options or {}
+                if mopts[k] ~= nil then return mopts[k] end
+                return default
+            end,
+            dep = function(idOrCap) return runScope:dep(idOrCap) end,
+            deps = function() return runScope:deps() end,
+            has = function(idOrCap) return runScope:has(idOrCap) end,
+            use = function(idOrCap) return runScope:use(idOrCap) end,
+            use_all = function(cap) return runScope:use_all(cap) end,
+            service = function(cat, name) return runScope:service(cat, name) end,
+            select_service = function(cat, sopts) return runScope:select_service(cat, sopts) end,
+            plugin = function(portId)
+                local target = portId or manifest.key
+                return runScope:plugin(target)
+            end,
+            should_stop = function() return sys.interrupted() end,
+            sleep_ms = function(ms) sys.sleep_ms(tonumber(ms) or 10) end,
+            now_ms = function() return sys.now_ms() end,
+            ready = function(info) emit_ctrl(ctrlNonce, "READY", info) end,
+            wait_input = wait_input_fn,
+            input_done = input_done_fn,
+            read_input_line = read_input_line_fn,
+            stdout_write = function(s) sys.stdout_write(tostring(s or "")) end,
+            stderr_write = function(s) sys.stderr_write(tostring(s or "")) end,
+            exec = function(cmd, eopts)
+                eopts = util.merge({ clean_env = true }, eopts or {})
+                eopts.env = util.merge(runtimeEnv, eopts.env or {})
+                return runScope:exec(cmd, eopts)
+            end,
+            capture = function(cmd, eopts)
+                eopts = util.merge({ clean_env = true }, eopts or {})
+                eopts.env = util.merge(runtimeEnv, eopts.env or {})
+                return runScope:capture(cmd, eopts)
+            end,
+            spawn_channel = function(cmd, eopts)
+                eopts = util.merge({ clean_env = true }, eopts or {})
+                eopts.env = util.merge(runtimeEnv, eopts.env or {})
+                return runScope:spawn_channel(cmd, eopts)
+            end,
+            channel_read = exec.channel_read,
+            channel_write = exec.channel_write,
+            channel_close = exec.channel_close,
+            poll_channels = exec.poll_channels,
+            poll_pid = exec.poll_pid,
+            stop_pid = exec.stop_pid,
+        }
 
-        -- 3. Execute each foreground `task` port in its own store with live service metadata.
-        local svcEnvJson = json.encode(readyInfos)
-        local finalRc = 0
-        for _, t in ipairs(tasks) do
-            local taskEnv = util.merge(t.runtime_env or {}, { GCPKG_RUN_SERVICES = svcEnvJson })
-            log.step(string.format("running task %s (store=%s)", t.name, t.store))
-            local rc = gcpkg.sys.exec({
-                cmd = build_child_cmd(t, nil, taskEnv),
-                env = t.remote and {} or taskEnv,
-            })
-            if rc ~= 0 then
-                finalRc = rc
-                error("task port '" .. t.name .. "' failed with exit code " .. tostring(rc))
+        -- Invoke every runtime dependency's active `use.lua` `activate(ctx, env)` in topo order.
+        for _, dk in ipairs(runtimeClosure) do
+            local dm = allManifests[dk]
+            local usePath = dm and resolve_use_entry(dm) or nil
+            if usePath then
+                local useMod = sandbox.load_file(usePath, {
+                    port_dir = util.dirname(usePath),
+                    extra_code_roots = { dm.prefix },
+                    scope = runScope,
+                    permissions = dm.permissions or {},
+                })
+                if type(useMod) == "table" and type(useMod.activate) == "function" then
+                    useMod.activate(ctx, runtimeEnv, util.deepcopy(dm))
+                elseif type(useMod) == "function" then
+                    useMod(ctx, runtimeEnv, util.deepcopy(dm))
+                end
             end
         end
 
-        -- 4. If `--keep-alive` was requested, keep services running after tasks complete!
-        if opts.keep_alive and #spawned > 0 then
-            wait_services_until_done()
+        -- Execute `<prefix>/share/gcpkg/run.lua` inside a fresh sealed `_ENV`!
+        local runMod = sandbox.load_file(runPath, {
+            port_dir = util.dirname(runPath),
+            extra_code_roots = { manifest.prefix },
+            scope = runScope,
+            permissions = manifest.permissions or {},
+        })
+        if type(runMod) == "function" then
+            return runMod(ctx)
+        elseif type(runMod) == "table" and type(runMod.run) == "function" then
+            return runMod.run(ctx)
+        elseif type(runMod) == "table" and type(runMod.main) == "function" then
+            return runMod.main(ctx)
+        else
+            error("run.lua of '" .. tostring(manifest.name) .. "' must export run(ctx) or return a function")
         end
-        return finalRc
     end)
 
-    cleanup()
-    if not okRun then error(exitCodeOrErr, 0) end
-    return exitCodeOrErr or 0
+    store.remove_lease(st, instanceId)
+    if not opts.keep_instance_dir and fs.isdir(instanceDir) then
+        fs.rm(instanceDir)
+    end
+    if not okExec then error(result, 0) end
+    return result
+end
+
+-------------------------------------------------------------------------------
+-- Multi-Store Group Parser:
+--   `gcpkg run [--focus A] [--log-dir D] [--log-prefix=auto|always|never]
+--              [--no-log-files] [--log-max-mb N] [--escape K|--no-escape]
+--              [--direct-stdio] --store S1 p1 [--as a1] [-o k=v] --store S2 p2`
+-------------------------------------------------------------------------------
+local function parse_escape_byte(spec)
+    if not spec or spec == "" or spec == "none" then return nil end
+    local s = tostring(spec):lower()
+    if s == "ctrl+]" or s == "^]" then return string.char(0x1d) end
+    if s:match("^%^([a-z])$") then
+        local c = s:match("^%^([a-z])$")
+        return string.char(c:byte(1) - string.byte("a") + 1)
+    end
+    if s:match("^ctrl%+([a-z])$") then
+        local c = s:match("^ctrl%+([a-z])$")
+        return string.char(c:byte(1) - string.byte("a") + 1)
+    end
+    if #spec == 1 then return spec end
+    return string.char(0x1d)
+end
+
+function M.parse_run_args(argv, defaultStore)
+    local groups = {}
+    local runOpts = {
+        focus = nil,
+        auto_focus = true,
+        log_prefix = "auto",   -- auto | always | never
+        log_dir = nil,
+        no_log_files = false,
+        log_max_mb = 64,
+        escape_byte = string.char(0x1d), -- Ctrl+]
+        no_escape = false,
+        direct_stdio = false,
+    }
+    local curGroup = nil
+    local curTask = nil
+    local i = 1
+
+    local function ensure_group(storeSpec)
+        curGroup = {
+            store = storeSpec or defaultStore,
+            tasks = {},
+            options = {},
+            features = {},
+        }
+        groups[#groups + 1] = curGroup
+        curTask = nil
+    end
+
+    while i <= #argv do
+        local a = argv[i]
+        if a == "--store" then
+            i = i + 1; ensure_group(argv[i])
+        elseif util.startswith(a, "--store=") then
+            ensure_group(a:sub(9))
+        elseif a == "--focus" then
+            i = i + 1; runOpts.focus = argv[i]
+        elseif util.startswith(a, "--focus=") then
+            runOpts.focus = a:sub(9)
+        elseif a == "--auto-focus" then
+            runOpts.auto_focus = true
+        elseif a == "--no-auto-focus" then
+            runOpts.auto_focus = false
+        elseif a == "--log-prefix" then
+            i = i + 1; runOpts.log_prefix = argv[i] or "auto"
+        elseif util.startswith(a, "--log-prefix=") then
+            runOpts.log_prefix = a:sub(14)
+        elseif a == "--log-dir" then
+            i = i + 1; runOpts.log_dir = argv[i]
+        elseif util.startswith(a, "--log-dir=") then
+            runOpts.log_dir = a:sub(11)
+        elseif a == "--no-log-files" then
+            runOpts.no_log_files = true
+        elseif a == "--log-max-mb" then
+            i = i + 1; runOpts.log_max_mb = tonumber(argv[i]) or 64
+        elseif util.startswith(a, "--log-max-mb=") then
+            runOpts.log_max_mb = tonumber(a:sub(14)) or 64
+        elseif a == "--escape" then
+            i = i + 1; runOpts.escape_byte = parse_escape_byte(argv[i])
+        elseif util.startswith(a, "--escape=") then
+            runOpts.escape_byte = parse_escape_byte(a:sub(10))
+        elseif a == "--no-escape" then
+            runOpts.no_escape = true
+        elseif a == "--direct-stdio" then
+            runOpts.direct_stdio = true
+        elseif a == "--as" then
+            i = i + 1
+            if curTask then curTask.alias = argv[i] end
+        elseif util.startswith(a, "--as=") then
+            if curTask then curTask.alias = a:sub(6) end
+        elseif a == "-o" or a == "--opt" then
+            i = i + 1
+            local kv = argv[i] or ""
+            local k, v = kv:match("^([^=]+)=(.*)$")
+            if k then
+                if curTask then curTask.options[k] = v
+                else
+                    if not curGroup then ensure_group(defaultStore) end
+                    curGroup.options[k] = v
+                end
+            end
+        elseif util.startswith(a, "-o=") or util.startswith(a, "--opt=") then
+            local kv = a:gsub("^%-+o[pt]*=", "")
+            local k, v = kv:match("^([^=]+)=(.*)$")
+            if k then
+                if curTask then curTask.options[k] = v
+                else
+                    if not curGroup then ensure_group(defaultStore) end
+                    curGroup.options[k] = v
+                end
+            end
+        elseif a == "--" then
+            if curTask then
+                for j = i + 1, #argv do curTask.args[#curTask.args + 1] = argv[j] end
+            end
+            break
+        elseif not util.startswith(a, "-") then
+            if not curGroup then ensure_group(defaultStore) end
+            curTask = {
+                port = a,
+                alias = nil,
+                options = util.deepcopy(curGroup.options),
+                args = {},
+            }
+            curGroup.tasks[#curGroup.tasks + 1] = curTask
+        else
+            if curTask then
+                curTask.args[#curTask.args + 1] = a
+            end
+        end
+        i = i + 1
+    end
+
+    return groups, runOpts
+end
+
+-------------------------------------------------------------------------------
+-- Unified Multi-Port (Local + Remote) Log Multiplexer & Input Focus Router
+-------------------------------------------------------------------------------
+local function append_log_capped(path, text, maxBytes)
+    if not path or not text or #text == 0 then return end
+    if maxBytes and maxBytes > 0 and fs.isfile(path) and fs.size(path) >= maxBytes then
+        local bak = path .. ".1"
+        if fs.isfile(bak) then fs.rm(bak) end
+        fs.rename(path, bak)
+    end
+    fs.append(path, text)
+end
+
+local function make_local_channel(h)
+    return {
+        chan_id = type(h) == "table" and h.id or h,
+        raw_handle = h,
+        read = function(stream) return exec.channel_read(h, stream, 65536) end,
+        write = function(data) return exec.channel_write(h, data) end,
+        close_stdin = function() exec.channel_close(h, 0) end,
+        poll_status = function() return exec.poll_pid(h) end,
+        stop = function() return exec.stop_pid(h, 2000) end,
+    }
+end
+
+local function wrap_remote_channel(rh)
+    if type(rh.read) == "function" and type(rh.poll_status) == "function" then
+        return rh
+    end
+    -- Compatibility adapter for remote providers returning `{ handle = ... }` or `{ remote_stop = ... }`.
+    if rh.handle then
+        return make_local_channel(rh.handle)
+    end
+    local stopped = false
+    return {
+        chan_id = nil,
+        read = function() return nil, true end,
+        write = function() return false, 0 end,
+        close_stdin = function() end,
+        poll_status = function() return not stopped, 0 end,
+        stop = function()
+            stopped = true
+            if type(rh.remote_stop) == "function" then pcall(rh.remote_stop) end
+            return 0
+        end,
+    }
+end
+
+function M.run_groups(controlStore, groups, runOpts)
+    runOpts = runOpts or {}
+    local totalTasks = 0
+    local hasRemote = false
+    for _, g in ipairs(groups) do
+        totalTasks = totalTasks + #g.tasks
+        if store.is_remote(g.store) then hasRemote = true end
+    end
+    if totalTasks == 0 then
+        error("gcpkg run: specify at least one installed executable port")
+    end
+
+    -- Boundary #81: Direct in-process stdio pass-through ONLY when explicitly requested
+    -- on a single local port with `--direct-stdio --no-log-files --no-escape`.
+    if #groups == 1 and #groups[1].tasks == 1 and not hasRemote
+       and runOpts.direct_stdio and runOpts.no_log_files and runOpts.no_escape then
+        local g = groups[1]
+        local parsed = store.parse_spec(g.store)
+        local targetSt = store.new(parsed.path)
+        local t = g.tasks[1]
+        return M.run_one(targetSt, t.port, {
+            alias = t.alias,
+            options = t.options,
+            args = t.args,
+        })
+    end
+
+    -- Prepare run log directory (`<controlStore>/logs/run-<run_id>/` or `--log-dir`).
+    local logDir = nil
+    local logMaxBytes = (tonumber(runOpts.log_max_mb) or 64) * 1024 * 1024
+    if not runOpts.no_log_files then
+        if runOpts.log_dir and runOpts.log_dir ~= "" then
+            logDir = util.abs(runOpts.log_dir)
+            paths.allow_root(logDir)
+        elseif controlStore and controlStore.logs then
+            local runId = tostring(os.time()) .. "-" .. tostring(sys.pid and sys.pid() or math.random(1000, 9999))
+            logDir = util.join(controlStore.logs, "run-" .. runId)
+        end
+        if logDir then fs.mkdirs(logDir) end
+    end
+    local combinedLogPath = logDir and util.join(logDir, "combined.log") or nil
+
+    local usePrefix = (runOpts.log_prefix == "always")
+                      or (runOpts.log_prefix ~= "never" and (totalTasks > 1 or hasRemote))
+    local ctrlNonce = util.short_hash(
+        tostring(os.time()) .. ":" .. tostring(sys.now_ms()) .. ":" .. tostring(math.random(1, 1000000000)), 16)
+    local isTty = exec.stdin_isatty()
+    local escapeEnabled = isTty and not runOpts.no_escape and runOpts.escape_byte ~= nil
+    local escapeByte = runOpts.escape_byte or string.char(0x1d)
+
+    local exe = sys.exe()
+    local procs = {}      -- ordered list of proc records
+    local procByAlias = {}
+    local peers = {}
+    local focusedAlias = nil
+    local inputWaitQueue = {} -- ordered { { alias, prompt, kind } }
+    local parentStdinEof = false
+    local ttyLineBuf = ""
+    local userQuit = false
+
+    local function remove_from_wait_queue(alias)
+        for idx = #inputWaitQueue, 1, -1 do
+            if inputWaitQueue[idx].alias == alias then
+                table.remove(inputWaitQueue, idx)
+            end
+        end
+    end
+
+    local function upsert_wait_queue(alias, prompt, kind)
+        for _, item in ipairs(inputWaitQueue) do
+            if item.alias == alias then
+                item.prompt = prompt
+                item.kind = kind
+                return
+            end
+        end
+        inputWaitQueue[#inputWaitQueue + 1] = { alias = alias, prompt = prompt, kind = kind }
+    end
+
+    local function is_waiting_input(alias)
+        for _, item in ipairs(inputWaitQueue) do
+            if item.alias == alias then return item end
+        end
+        return nil
+    end
+
+    local function set_focus(alias, reason)
+        if alias == nil then
+            focusedAlias = nil
+            sys.stderr_write("[gcpkg:input] focus released (observe-only mode)\n")
+            return
+        end
+        local p = procByAlias[alias]
+        if not p or not p.alive or p.stdin_closed then
+            sys.stderr_write("[gcpkg:input] cannot focus '" .. tostring(alias) .. "' (not running or stdin closed)\n")
+            return
+        end
+        focusedAlias = alias
+        local extra = (reason and reason ~= "") and (" — " .. reason) or ""
+        sys.stderr_write("[gcpkg:input] focus -> " .. p.display_alias .. " (" .. p.store_label .. ")" .. extra .. "\n")
+    end
+
+    local function handoff_focus_after_exit(exitedAlias)
+        remove_from_wait_queue(exitedAlias)
+        if focusedAlias ~= exitedAlias then return end
+        focusedAlias = nil
+        -- Priority 1: next live port waiting in `input_wait_queue`
+        while #inputWaitQueue > 0 do
+            local nxt = table.remove(inputWaitQueue, 1)
+            local np = procByAlias[nxt.alias]
+            if np and np.alive and not np.stdin_closed then
+                set_focus(np.alias, "previous focused port exited; waiting: " .. tostring(nxt.prompt or ""))
+                return
+            end
+        end
+        -- Priority 2: next live input-capable port if `--auto-focus`
+        if runOpts.auto_focus then
+            for _, p in ipairs(procs) do
+                if p.alive and not p.stdin_closed and p.stdin_mode ~= "none" then
+                    set_focus(p.alias, "previous focused port exited")
+                    return
+                end
+            end
+        end
+    end
+
+    local function enqueue_stdin(p, data)
+        if not p or not p.alive or p.stdin_closed or not data or #data == 0 then return end
+        if #p.stdin_queue + #data > MAX_STDIN_QUEUE then
+            sys.stderr_write("[gcpkg:input] warning: '" .. p.display_alias .. "' stdin buffer full (>1 MiB); dropping input\n")
+            return
+        end
+        p.stdin_queue = p.stdin_queue .. data
+    end
+
+    local function flush_stdin_queues()
+        for _, p in ipairs(procs) do
+            if p.alive and not p.stdin_closed and #p.stdin_queue > 0 then
+                local okW, written = p.chan.write(p.stdin_queue)
+                if not okW then
+                    p.stdin_closed = true
+                    p.stdin_queue = ""
+                elseif written and written > 0 then
+                    p.stdin_queue = p.stdin_queue:sub(written + 1)
+                end
+            end
+        end
+    end
+
+    local combinedLogBuf = {}
+
+    local function flush_log_buffers()
+        if not logDir then return end
+        for _, p in ipairs(procs) do
+            if p.out_log_buf and #p.out_log_buf > 0 then
+                append_log_capped(p.out_log, table.concat(p.out_log_buf), logMaxBytes)
+                p.out_log_buf = {}
+            end
+            if p.err_log_buf and #p.err_log_buf > 0 then
+                append_log_capped(p.err_log, table.concat(p.err_log_buf), logMaxBytes)
+                p.err_log_buf = {}
+            end
+        end
+        if #combinedLogBuf > 0 then
+            append_log_capped(combinedLogPath, table.concat(combinedLogBuf), logMaxBytes)
+            combinedLogBuf = {}
+        end
+    end
+
+    local function emit_log_line(p, stream, rawLine)
+        local clean = sandbox.redact_secrets(rawLine)
+        local tag = (stream == 2) and (p.display_alias .. "|err") or p.display_alias
+        if logDir then
+            if stream == 2 then
+                p.err_log_buf = p.err_log_buf or {}
+                p.err_log_buf[#p.err_log_buf + 1] = clean .. "\n"
+            else
+                p.out_log_buf = p.out_log_buf or {}
+                p.out_log_buf[#p.out_log_buf + 1] = clean .. "\n"
+            end
+            combinedLogBuf[#combinedLogBuf + 1] = "[" .. tag .. "] " .. clean .. "\n"
+        end
+        if not p.muted then
+            local outLine = usePrefix and ("[" .. tag .. "] " .. clean .. "\n") or (clean .. "\n")
+            if stream == 2 then
+                sys.stderr_write(outLine)
+            else
+                sys.stdout_write(outLine)
+            end
+        end
+    end
+
+    local function handle_ctrl_frame(p, kind, info)
+        if kind == "READY" then
+            info._port = p.port_name
+            peers[p.alias] = info
+            p.ready = true
+        elseif kind == "INPUT_WAIT" then
+            local prompt = tostring(info.prompt or "")
+            local inputKind = tostring(info.kind or "line")
+            p.waiting_kind = inputKind
+            if focusedAlias == p.alias then
+                if prompt ~= "" then
+                    sys.stderr_write("[gcpkg:input] " .. p.display_alias .. ": " .. prompt .. "\n")
+                end
+            elseif focusedAlias == nil and runOpts.auto_focus then
+                set_focus(p.alias, prompt)
+            else
+                upsert_wait_queue(p.alias, prompt, inputKind)
+                local hint = escapeEnabled and (" — enter Ctrl+] f " .. p.alias .. " to switch focus") or ""
+                sys.stderr_write("[gcpkg:input] '" .. p.display_alias .. "' (" .. p.store_label
+                                 .. ") is waiting for input"
+                                 .. (prompt ~= "" and (" (" .. prompt .. ")") or "") .. hint .. "\n")
+            end
+        elseif kind == "INPUT_DONE" then
+            p.waiting_kind = nil
+            remove_from_wait_queue(p.alias)
+        end
+    end
+
+    local function process_stream_buf(p, stream, forceFlush)
+        local buf = (stream == 2) and p.err_buf or p.out_buf
+        while true do
+            local nl = buf:find("\n", 1, true)
+            if not nl then break end
+            local line = buf:sub(1, nl - 1):gsub("\r$", "")
+            buf = buf:sub(nl + 1)
+            if stream == 1 then
+                local kind, info = parse_ctrl_line(line, ctrlNonce)
+                if kind then
+                    handle_ctrl_frame(p, kind, info)
+                else
+                    emit_log_line(p, 1, line)
+                end
+            else
+                emit_log_line(p, 2, line)
+            end
+        end
+        if forceFlush or #buf >= MAX_PARTIAL_LINE then
+            if #buf > 0 then
+                emit_log_line(p, stream, buf:gsub("\r$", ""))
+                buf = ""
+            end
+        end
+        if stream == 2 then p.err_buf = buf else p.out_buf = buf end
+    end
+
+    local function drain_proc(p, maxReads)
+        local limit = maxReads or 1000000
+        if not p.out_eof then
+            local n = 0
+            while n < limit do
+                n = n + 1
+                local chunk, eof = p.chan.read(1)
+                if chunk and #chunk > 0 then
+                    p.out_buf = p.out_buf .. chunk
+                    process_stream_buf(p, 1, false)
+                elseif eof then
+                    p.out_eof = true
+                    process_stream_buf(p, 1, true)
+                    break
+                else
+                    break
+                end
+            end
+        end
+        if not p.err_eof then
+            local n = 0
+            while n < limit do
+                n = n + 1
+                local chunk, eof = p.chan.read(2)
+                if chunk and #chunk > 0 then
+                    p.err_buf = p.err_buf .. chunk
+                    process_stream_buf(p, 2, false)
+                elseif eof then
+                    p.err_eof = true
+                    process_stream_buf(p, 2, true)
+                    break
+                else
+                    break
+                end
+            end
+        end
+    end
+
+    local function drain_all(maxReads)
+        for _, p in ipairs(procs) do drain_proc(p, maxReads) end
+        flush_log_buffers()
+    end
+
+    local function handle_escape_command(cmdStr)
+        local c = util.trim(cmdStr)
+        if c == "" or c == "l" or c == "list" then
+            sys.stderr_write("[gcpkg:ports]\n")
+            for idx, p in ipairs(procs) do
+                local mark = (focusedAlias == p.alias) and "*" or " "
+                local w = is_waiting_input(p.alias)
+                local badges = {}
+                if not p.alive then badges[#badges + 1] = "EXITED(" .. tostring(p.exit_code or 0) .. ")" end
+                if w then badges[#badges + 1] = "WAITING INPUT" .. (w.prompt ~= "" and (": " .. w.prompt) or "") end
+                if p.muted then badges[#badges + 1] = "MUTED" end
+                if p.stdin_mode == "none" then badges[#badges + 1] = "NO-STDIN" end
+                local bStr = (#badges > 0) and (" [" .. table.concat(badges, ", ") .. "]") or ""
+                sys.stderr_write(string.format("  %s %d. %-24s (%s)%s\n", mark, idx, p.display_alias, p.store_label, bStr))
+            end
+        elseif c == "b" then
+            set_focus(nil)
+        elseif c == "e" then
+            if focusedAlias and procByAlias[focusedAlias] then
+                local fp = procByAlias[focusedAlias]
+                fp.chan.close_stdin()
+                fp.stdin_closed = true
+                sys.stderr_write("[gcpkg:input] sent EOF to '" .. fp.display_alias .. "'\n")
+            end
+        elseif c == "q" or c == "quit" then
+            sys.stderr_write("[gcpkg:input] stopping all ports...\n")
+            userQuit = true
+        elseif c == "\t" or c == "tab" then
+            if #inputWaitQueue > 0 then
+                set_focus(inputWaitQueue[1].alias, inputWaitQueue[1].prompt)
+                return
+            end
+            local cands = {}
+            local curIdx = 0
+            for _, p in ipairs(procs) do
+                if p.alive and not p.stdin_closed and p.stdin_mode ~= "none" then
+                    cands[#cands + 1] = p.alias
+                    if p.alias == focusedAlias then curIdx = #cands end
+                end
+            end
+            if #cands > 0 then
+                set_focus(cands[(curIdx % #cands) + 1])
+            end
+        elseif c:match("^[1-9]$") then
+            local p = procs[tonumber(c)]
+            if p then set_focus(p.alias) end
+        elseif c:match("^f%s+(.+)$") then
+            local target = util.trim(c:match("^f%s+(.+)$"))
+            set_focus(target)
+        elseif c == "m" or c:match("^m%s+(.+)$") then
+            local target = util.trim(c:match("^m%s+(.+)$") or focusedAlias or "")
+            local p = procByAlias[target]
+            if p then
+                p.muted = not p.muted
+                sys.stderr_write("[gcpkg:log] '" .. p.display_alias .. "' " .. (p.muted and "muted" or "unmuted") .. "\n")
+            end
+        else
+            sys.stderr_write("[gcpkg:input] commands: l (list), f <alias> / 1..9 / Tab (focus), b (blur), e (EOF), m [alias] (mute), q (quit)\n")
+        end
+    end
+
+    local function consume_parent_stdin()
+        if parentStdinEof then return end
+        local chunk, eof = exec.stdin_read(65536)
+        if chunk and #chunk > 0 then
+            if not escapeEnabled then
+                local fp = focusedAlias and procByAlias[focusedAlias] or nil
+                if fp then enqueue_stdin(fp, chunk) end
+            else
+                ttyLineBuf = ttyLineBuf .. chunk
+                while true do
+                    local nl = ttyLineBuf:find("\n", 1, true)
+                    if not nl then break end
+                    local rawLine = ttyLineBuf:sub(1, nl)
+                    ttyLineBuf = ttyLineBuf:sub(nl + 1)
+                    if rawLine:sub(1, 1) == escapeByte then
+                        handle_escape_command(rawLine:sub(2):gsub("[\r\n]+$", ""))
+                    else
+                        local fp = focusedAlias and procByAlias[focusedAlias] or nil
+                        if fp then
+                            -- Secret inputs (`waiting_kind == "secret"`) go ONLY to target stdin, NEVER to any log file!
+                            enqueue_stdin(fp, rawLine)
+                        end
+                    end
+                end
+            end
+        elseif eof then
+            parentStdinEof = true
+            if #ttyLineBuf > 0 then
+                local fp = focusedAlias and procByAlias[focusedAlias] or nil
+                if fp and ttyLineBuf:sub(1, 1) ~= escapeByte then
+                    enqueue_stdin(fp, ttyLineBuf)
+                end
+                ttyLineBuf = ""
+            end
+            flush_stdin_queues()
+            if focusedAlias and procByAlias[focusedAlias] then
+                local fp = procByAlias[focusedAlias]
+                if not fp.stdin_closed and #fp.stdin_queue == 0 then
+                    fp.chan.close_stdin()
+                    fp.stdin_closed = true
+                end
+            end
+        end
+    end
+
+    local function collect_poll_ids()
+        local ids = {}
+        for _, p in ipairs(procs) do
+            if p.chan.chan_id and (not p.out_eof or not p.err_eof) then
+                ids[#ids + 1] = p.chan.chan_id
+            end
+        end
+        return ids
+    end
+
+    local function stop_all()
+        for idx = #procs, 1, -1 do
+            local p = procs[idx]
+            if p.chan then
+                pcall(p.chan.stop)
+                drain_proc(p)
+                p.alive = false
+            end
+        end
+        flush_log_buffers()
+    end
+
+    local okAll, runErr = pcall(function()
+        -- Ensure unique aliases across all groups.
+        local aliasCount = {}
+        local function unique_alias(base)
+            local n = (aliasCount[base] or 0) + 1
+            aliasCount[base] = n
+            return n == 1 and base or (base .. "#" .. tostring(n))
+        end
+
+        for _, g in ipairs(groups) do
+            local parsed = store.parse_spec(g.store)
+            if parsed.kind == "remote" then
+                local prov = store.resolve_remote_provider(controlStore, parsed)
+                if type(prov.run_group) ~= "function" then
+                    error("E_STORE_PROTOCOL_NOT_INSTALLED: remote provider for '" .. parsed.scheme
+                          .. "://' does not implement run_group()")
+                end
+                local hostLabel = tostring(parsed.authority_and_path or parsed.uri):match("^([^/]+)") or parsed.scheme
+                local handles = prov.run_group(parsed, g.tasks, {
+                    peers = peers,
+                    ctrl_nonce = ctrlNonce,
+                })
+                for _, rh in ipairs(handles or {}) do
+                    local alias = unique_alias(rh.alias or rh.port or "remote")
+                    local isService = (rh.is_service == true or rh.run_mode == "service")
+                    local stdinMode = rh.stdin_mode or (isService and "none" or "line")
+                    local safeA = store.sanitize_key(alias)
+                    local proc = {
+                        alias = alias,
+                        display_alias = hostLabel .. ":" .. alias,
+                        port_name = rh.port or alias,
+                        store_label = parsed.uri or g.store,
+                        is_service = isService,
+                        stdin_mode = stdinMode,
+                        stdin_closed = (stdinMode == "none"),
+                        stdin_queue = "",
+                        chan = wrap_remote_channel(rh),
+                        alive = true,
+                        exit_code = nil,
+                        ready = (rh.ready_info ~= nil),
+                        muted = false,
+                        out_buf = "",
+                        err_buf = "",
+                        out_eof = false,
+                        err_eof = false,
+                        out_log = logDir and util.join(logDir, safeA .. ".out.log") or nil,
+                        err_log = logDir and util.join(logDir, safeA .. ".err.log") or nil,
+                    }
+                    if stdinMode == "none" then proc.chan.close_stdin() end
+                    if rh.ready_info then
+                        rh.ready_info._port = proc.port_name
+                        peers[alias] = rh.ready_info
+                    end
+                    procs[#procs + 1] = proc
+                    procByAlias[alias] = proc
+                end
+            else
+                local targetSt = store.new(parsed.path)
+                for _, t in ipairs(g.tasks) do
+                    local m = port.find_installed(targetSt, t.port)
+                    if not m then
+                        error("E_PORT_NOT_INSTALLED: '" .. tostring(t.port) .. "' not installed in " .. targetSt.root)
+                    end
+                    local alias = unique_alias(t.alias or m.name)
+                    local cmd = {
+                        exe, "_run-one",
+                        "--store", targetSt.root,
+                        "--port", m.key,
+                        "--alias", alias,
+                        "--options-json", json.encode(t.options or {}),
+                        "--peers-json", json.encode(peers),
+                    }
+                    if #(t.args or {}) > 0 then
+                        cmd[#cmd + 1] = "--"
+                        for _, a in ipairs(t.args) do cmd[#cmd + 1] = a end
+                    end
+                    -- Boundary #54: pre-compute runtime_deps libdirs BEFORE `execve`!
+                    local preEnv = { GCPKG_CTRL_NONCE = ctrlNonce }
+                    local allM = store.all_manifests(targetSt)
+                    local rtKeys = bus.expand_closure(allM, { m.key })
+                    local libDirs = {}
+                    for _, rk in ipairs(rtKeys) do
+                        local rm = allM[rk]
+                        if rm and rm.prefix and fs.isdir(util.join(rm.prefix, "lib")) then
+                            libDirs[#libDirs + 1] = util.join(rm.prefix, "lib")
+                        end
+                    end
+                    if #libDirs > 0 then
+                        if util.path_sep() == ":" then
+                            preEnv.LD_LIBRARY_PATH = table.concat(util.uniq(libDirs), ":")
+                        else
+                            preEnv.PATH = table.concat(util.uniq(libDirs), ";")
+                        end
+                    end
+                    local isService = (m.run_mode == "service")
+                    local stdinMode = m.stdin_mode or (isService and "none" or "line")
+                    local h = exec.spawn_channel(cmd, {
+                        env = preEnv,
+                        clean_env = false,
+                        pipe_stdin = true,
+                        pipe_stdout = true,
+                        pipe_stderr = true,
+                    })
+                    local safeA = store.sanitize_key(alias)
+                    local proc = {
+                        alias = alias,
+                        display_alias = alias,
+                        port_name = m.name,
+                        store_label = "local",
+                        is_service = isService,
+                        stdin_mode = stdinMode,
+                        stdin_closed = (stdinMode == "none"),
+                        stdin_queue = "",
+                        chan = make_local_channel(h),
+                        manifest = m,
+                        alive = true,
+                        exit_code = nil,
+                        ready = not isService,
+                        muted = false,
+                        out_buf = "",
+                        err_buf = "",
+                        out_eof = false,
+                        err_eof = false,
+                        out_log = logDir and util.join(logDir, safeA .. ".out.log") or nil,
+                        err_log = logDir and util.join(logDir, safeA .. ".err.log") or nil,
+                    }
+                    if stdinMode == "none" then proc.chan.close_stdin() end
+                    procs[#procs + 1] = proc
+                    procByAlias[alias] = proc
+
+                    -- Wait for service READY while continuously draining ALL already-running services!
+                    if isService then
+                        while not proc.ready and not sys.interrupted() and not userQuit do
+                            drain_all()
+                            if proc.ready then break end
+                            local running, code = proc.chan.poll_status()
+                            if not running then
+                                drain_proc(proc)
+                                proc.alive = false
+                                proc.exit_code = code
+                                if not proc.ready then
+                                    error("service '" .. alias .. "' exited before signaling ready (exit " .. tostring(code) .. ")")
+                                end
+                                break
+                            end
+                            exec.poll_channels(collect_poll_ids(), 30, false)
+                        end
+                    end
+                end
+            end
+        end
+
+        -- Select initial single-owner stdin focus (`--focus` > unique task > first input-capable port).
+        if runOpts.focus and procByAlias[runOpts.focus] then
+            focusedAlias = runOpts.focus
+        else
+            local inputTasks, inputAny = {}, {}
+            for _, p in ipairs(procs) do
+                if p.alive and not p.stdin_closed and p.stdin_mode ~= "none" then
+                    inputAny[#inputAny + 1] = p.alias
+                    if not p.is_service then inputTasks[#inputTasks + 1] = p.alias end
+                end
+            end
+            if #inputTasks == 1 then
+                focusedAlias = inputTasks[1]
+            elseif #inputAny > 0 then
+                focusedAlias = inputAny[1]
+            end
+        end
+
+        local hasTask = false
+        for _, p in ipairs(procs) do
+            if not p.is_service then hasTask = true end
+        end
+
+        -- Main unified event loop: continuously drain ALL stdout/stderr, route stdin, monitor exits.
+        while not sys.interrupted() and not userQuit do
+            local wantStdinTop = (not parentStdinEof) and (escapeEnabled or focusedAlias ~= nil)
+            if wantStdinTop then
+                consume_parent_stdin()
+            end
+            flush_stdin_queues()
+            drain_all(8)
+            flush_stdin_queues()
+
+            local remainingTasks = 0
+            local remainingAlive = 0
+            for _, p in ipairs(procs) do
+                if p.alive then
+                    local running, code = p.chan.poll_status()
+                    if not running then
+                        drain_proc(p)
+                        flush_log_buffers()
+                        p.alive = false
+                        p.exit_code = code
+                        handoff_focus_after_exit(p.alias)
+                        if code ~= 0 then
+                            error((p.is_service and "service" or "task") .. " '" .. tostring(p.display_alias)
+                                  .. "' exited with code " .. tostring(code))
+                        end
+                    else
+                        remainingAlive = remainingAlive + 1
+                        if not p.is_service then remainingTasks = remainingTasks + 1 end
+                    end
+                end
+            end
+
+            if hasTask and remainingTasks == 0 then break end
+            if not hasTask and remainingAlive == 0 then break end
+
+            local wantStdin = (not parentStdinEof) and (escapeEnabled or focusedAlias ~= nil)
+            local _, stdinReady = exec.poll_channels(collect_poll_ids(), 40, wantStdin)
+            if stdinReady then
+                consume_parent_stdin()
+                flush_stdin_queues()
+            end
+        end
+
+        drain_all()
+    end)
+
+    stop_all()
+    if not okAll then error(runErr, 0) end
+    return 0
 end
 
 return M

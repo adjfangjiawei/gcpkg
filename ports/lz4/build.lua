@@ -1,16 +1,10 @@
--- lz4 1.10.0 -- Extremely fast compression library
--- Layer L0: no gcpkg dependencies. This is ordinary Lua; the
--- declarative recipe only removes boilerplate. Edit freely.
-local recipe = require("gcpkg.recipe")
-
-return recipe.cmake {
-    cmake = {
-        source = "build/cmake",
-        defines = {},
-    },
-    exports = {
-        includes = { "@PREFIX@/include" },
-        libdirs = { "@LIBDIR@" },
-        libs = { "lz4" },
-    },
+-- Pure zero-rebuild umbrella composition for `ports/lz4`.
+return {
+    build = function(ctx)
+        if ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.provider then
+            local ch = ctx.use(ctx.mode_def.channel.provider)
+            return ch.install(ctx, ctx.mode_def.channel, { version_range = ctx.doc and ctx.doc.version_range })
+        end
+        return ctx.use("plugins/recipe").meta({}).build(ctx)
+    end,
 }

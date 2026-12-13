@@ -1,0 +1,20 @@
+schema: 2
+port: sys-ports/vcpkg-cli
+version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+license: "MIT"
+description: "Host vcpkg CLI boundary for plugins/channels/vcpkg foreign imports"
+abi_surface: tool
+default_mode: external
+
+modes:
+  external:
+    scope: system
+    portable: false
+    runtime_contract: host_provided
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      binaries: ["vcpkg"]
+      env: ["VCPKG_ROOT"]
+      version_cmd: ["vcpkg", "version"]

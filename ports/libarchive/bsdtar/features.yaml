@@ -1,0 +1,80 @@
+schema: 2
+port: ports/libarchive/bsdtar
+version: "3.7.9"
+version_range: "3.4.0..8.99.99"
+license: "BSD-2-Clause"
+homepage: "https://www.libarchive.org"
+description: "Atomic bsdtar CLI (links installed ports/libarchive/lib with ZERO library rebuild)"
+abi_surface: tool
+exports_link_artifacts: false
+default_mode: source
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      binaries: ["bsdtar"]
+      version_cmd: ["bsdtar", "--version"]
+      version_pattern: "bsdtar ([%d%.]+)"
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "libarchive-tools"
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/dnf"
+      package: "bsdtar"
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/brew"
+      package: "libarchive"
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pacman"
+      package: "libarchive"
+  source:
+    source:
+      url: "https://github.com/libarchive/libarchive/releases/download/v3.7.9/libarchive-3.7.9.tar.gz"
+      sha256: "aa90732c5a6bdda52fda2ad468ac98d75be981c15dde263d7b5cf6af66fd009f"
+      strip: 1
+      extract_paths:
+        - "*/tar/*"
+        - "*/libarchive_fe/*"
+        - "*/libarchive/*.h"
+        - "*/build/cmake/config.h.in"
+        - "*/COPYING"
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    runtime_dependencies:
+      - "ports/libarchive/lib"
+features: {}

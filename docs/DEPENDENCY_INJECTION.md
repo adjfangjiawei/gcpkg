@@ -1,71 +1,110 @@
-# 依赖注入
+# 依赖注入（Dependency Injection）
 
-`gcpkg inject` 与 `workspace build` 会把同一份依赖信息写成各构建系统原生格式。生成目录默认是 `<project>/.gcpkg/inject/`，可通过 `--out=DIR` 覆盖。
+`gcpkg inject` 与 `gcpkg build` / `gcpkg workspace build` 将当前项目（及工作区上游仓库）的全部已安装依赖，统一渲染为各种构建系统原生可读的配置文件。默认输出至 `<project>/.gcpkg/inject/`，不会污染项目源码树。
 
 ```bash
-gcpkg inject apps/demo --install --system=cmake
-gcpkg workspace inject core -C ws
-gcpkg build apps/demo --system=conan,cmake
+PORTS="./plugins:./sys-ports:./ports"
+
+# 为项目生成指定构建系统的注入文件
+gcpkg inject apps/demo --system=cmake --ports "$PORTS"
+gcpkg inject apps/demo --system=meson --ports "$PORTS"
+gcpkg inject apps/demo --system=conan,cmake --ports "$PORTS"
 ```
 
-## 生成文件
+> 注入阶段只激活当前 Store 中已安装的对应构建系统或渠道插件；命令行传入 `--system=<X>` 或 `gcpkg.yaml` 声明 `systems: [<X>]` 时，会先确保对应的 `plugins/systems/<X>`（或 `plugins/channels/conan`）已安装至 Store。
 
-| 文件 | 适用工具 | 内容 |
+---
+
+## 1. 生成的注入文件一览
+
+| 文件 | 适用工具 | 内容与用途 |
 | --- | --- | --- |
-| `gcpkg-toolchain.cmake` | CMake | toolchain、prefix、用户原 toolchain 的 chain-load |
-| `gcpkg-cache.cmake` | CMake | cache 变量与 `CMAKE_EXPORT_COMPILE_COMMANDS` |
-| `gcpkg-meson.ini` | Meson | native file 中的编译 / 链接参数与 `cmake_prefix_path` |
-| `gcpkg-cross.ini` | Meson（交叉） | `[binaries]`、cross flags、`[host_machine]`；以 `--cross-file` 使用 |
-| `gcpkg-gn.gni` / `gcpkg-gn-args.gn` | GN | 可声明的 `gcpkg_*` args |
-| `gcpkg-flags.mk` | GNU make | 原始 GNU make 变量，供 `-include` 使用 |
-| `gcpkg-env.sh` | 所有工具 | `GCPKG_*`、`CONAN_*` / 兼容 `CANON_*`、编译与链接 flags |
-| `gcpkg-conan-env.sh` / `gcpkg-conan.sh` | Conan | env 与 `CONAN_CMD` wrapper |
-| `gcpkg-canon-env.sh` / `gcpkg-canon.sh` | `canon` 兼容别名 | env 与 `CANON_CMD` wrapper |
-| `gcpkg-conan.json` | Conan | `inner_package_manager: "conan"` 的完整依赖清单 |
-| `gcpkg-canon.json` | `canon` 兼容别名 | 兼容格式的同一份清单 |
-| `gcpkg-deps.json` | 任何工具 | 通用 manifest |
-| `pkgconfig/` | pkg-config | 聚合各 prefix 的 `.pc` 符号链接 |
+| `gcpkg-toolchain.cmake` | CMake | 工具链、依赖 `CMAKE_PREFIX_PATH`、已有用户 toolchain 的 chain-load（`GCPKG_CHAINLOAD_TOOLCHAIN_FILE`） |
+| `gcpkg-cache.cmake` | CMake | 初始缓存变量（含 `CMAKE_EXPORT_COMPILE_COMMANDS=ON`、`CMAKE_PREFIX_PATH`、`CMAKE_C/CXX_STANDARD_LIBRARIES`） |
+| `gcpkg-meson.ini` | Meson | Native file：编译/链接参数、`cmake_prefix_path` 与 `pkg_config_path` |
+| `gcpkg-cross.ini` | Meson（交叉编译） | `[binaries]`、交叉标志与 `[host_machine]`，通过 `--cross-file` 传入 |
+| `gcpkg-gn.gni` / `gcpkg-gn-args.gn` | GN | 暴露 `gcpkg_include_dirs`、`gcpkg_lib_dirs`、`gcpkg_libs`、`gcpkg_defines` 等 GN 变量 |
+| `gcpkg-flags.mk` | GNU Make | 原生 Make 变量（`GCPKG_CPPFLAGS`/`CFLAGS`/`CXXFLAGS`/`LDFLAGS`/`LDLIBS`），供 `-include` 引入 |
+| `gcpkg-env.sh` | 通用 Shell / 任意工具 | 导出 `GCPKG_*` 路径与编译/链接标志 |
+| `gcpkg-conan-env.sh` / `gcpkg-conan.sh` / `gcpkg-conan.json` | Conan（安装 `plugins/channels/conan` 时生成） | `CONAN_*` 环境变量、`CONAN_CMD` 封装脚本与完整 JSON 依赖清单 |
+| `gcpkg-deps.json` | 任意脚本/IDE/自定义工具 | 通用结构化 JSON 依赖清单（含每个依赖的 `key`、`prefix`、`includes`、`libdirs`、`libs`、`defines`） |
+| `pkgconfig/` | pkg-config / pkgconf | 汇总所有已安装依赖的 `.pc` 相对路径链接 |
 
-## 环境变量
+---
 
-```text
-GCPKG_ROOT / GCPKG_PROJECT_DIR / GCPKG_INJECT_DIR / GCPKG_BUILD_DIR
-GCPKG_INSTALL_PREFIX / GCPKG_TARGET_TRIPLET / GCPKG_COMPILE_COMMANDS
-GCPKG_PREFIX_PATH / GCPKG_CMAKE_PREFIX_PATH / GCPKG_INCLUDE_PATH
-GCPKG_LIBRARY_PATH / GCPKG_BINARY_PATH / GCPKG_PKG_CONFIG_PATH
-GCPKG_CMAKE_TOOLCHAIN_FILE / GCPKG_CMAKE_CACHE_FILE
-GCPKG_MESON_NATIVE_FILE / GCPKG_MESON_CROSS_FILE / GCPKG_GN_GNI / GCPKG_GN_ARGS_FILE / GCPKG_MAKE_FLAGS_FILE
-GCPKG_CMAKE_CROSS_FILE / GCPKG_CROSS_PREFIX / GCPKG_SYSROOT / GCPKG_COMPILER_FLAGS / GCPKG_LLVM_HOME
-GCPKG_DEPS_JSON / GCPKG_CONAN_JSON / GCPKG_CANON_JSON / GCPKG_ENV_FILE
-GCPKG_CPPFLAGS / GCPKG_CFLAGS / GCPKG_CXXFLAGS / GCPKG_LDFLAGS / GCPKG_LDLIBS
+## 2. 注入环境变量参考
 
-CONAN_ROOT / CONAN_PROJECT_DIR / CANON_INSTALL_PREFIX / CANON_DEPS_JSON
-CONAN_CMAKE_TOOLCHAIN_FILE / CANON_MESON_NATIVE_FILE / CONAN_GN_GNI / CANON_MAKE_FLAGS_FILE
-CONAN_PREFIX_PATH / CANON_INCLUDE_PATH / CONAN_LIBRARY_PATH / CANON_LINK_LIBRARIES
+`gcpkg-env.sh` 与内层构建子进程环境自动导出以下标准变量：
+
+| 分类 | 变量名 |
+| --- | --- |
+| 项目与目录 | `GCPKG_ROOT`、`GCPKG_PROJECT_DIR`、`GCPKG_INJECT_DIR`、`GCPKG_BUILD_DIR`、`GCPKG_INSTALL_PREFIX`、`GCPKG_COMPILE_COMMANDS` |
+| 目标画像与交叉编译 | `GCPKG_TARGET_PROFILE`、`GCPKG_SYSROOT`、`GCPKG_COMPILER_FLAGS` |
+| 搜索路径 | `GCPKG_PREFIX_PATH`、`GCPKG_CMAKE_PREFIX_PATH`、`GCPKG_INCLUDE_PATH`、`GCPKG_LIBRARY_PATH`、`GCPKG_BINARY_PATH`、`GCPKG_PKG_CONFIG_PATH` |
+| 注入文件路径 | `GCPKG_CMAKE_TOOLCHAIN_FILE`、`GCPKG_CMAKE_CACHE_FILE`、`GCPKG_MESON_NATIVE_FILE`、`GCPKG_MESON_CROSS_FILE`、`GCPKG_GN_GNI`、`GCPKG_GN_ARGS_FILE`、`GCPKG_MAKE_FLAGS_FILE`、`GCPKG_DEPS_JSON`、`GCPKG_ENV_FILE` |
+| 编译与链接标志 | `GCPKG_CPPFLAGS`、`GCPKG_CFLAGS`、`GCPKG_CXXFLAGS`、`GCPKG_LDFLAGS`、`GCPKG_LDLIBS` |
+| 逐依赖/逐项目前缀 | `GCPKG_DEP_PREFIX_<NAME>`、`GCPKG_PROJECT_PREFIX_<NAME>` |
+
+安装并启用 `plugins/channels/conan` 时，由 Conan 插件额外导出对应的 `CONAN_*` 变量（详见 [CONAN.md](CONAN.md)）。
+
+---
+
+## 3. 在各构建系统中使用注入文件
+
+### CMake
+
+```bash
+cmake -S . -B build -G Ninja -C .gcpkg/inject/gcpkg-cache.cmake
+cmake --build build -j
 ```
 
-每个依赖还提供 `GCPKG_DEP_PREFIX_<NAME>`；每个上游项目提供 `GCPKG_PROJECT_PREFIX_<NAME>` 及对应的 Conan / `canon` 别名。`CPPFLAGS` 等变量保留调用者原值并追加 gcpkg flags；`CC` / `CXX` 不被覆盖，以便编译拦截层继续采集 compdb。
+- 已安装依赖的纯相对 `*Config.cmake` 通过 `CMAKE_PREFIX_PATH` 自动被 `find_package(<Pkg> CONFIG REQUIRED)` 发现；
+- 若项目原本带有自定义 `-DCMAKE_TOOLCHAIN_FILE=...`，会自动通过 `GCPKG_CHAINLOAD_TOOLCHAIN_FILE` 链式加载而不覆盖；
+- 静态库按拓扑顺序写入，确保无未定义符号。
 
-## 各内层系统
+### Meson
 
-- **CMake**：使用 `-C gcpkg-cache.cmake` 注入 toolchain 与 prefix；链接库写入 `CMAKE_C_STANDARD_LIBRARIES` / `CMAKE_CXX_STANDARD_LIBRARIES`，保持静态库顺序。已有 toolchain 会转为 `GCPKG_CHAINLOAD_TOOLCHAIN_FILE`。
-- **Meson**：`--native-file=gcpkg-meson.ini` 提供编译 / 链接参数和 `cmake_prefix_path`，原生 compdb 直接合并；交叉时追加 `--cross-file=gcpkg-cross.ini`。
-- **GN**：`CPATH`、`LIBRARY_PATH`、`PKG_CONFIG_PATH` 让硬编码编译器的 toolchain 找到依赖；`.gni` 与 args 文件供声明 `gcpkg_*` args 的项目使用。
-- **Makefile**：命令行变量覆盖 `CC/CXX/CPPFLAGS/LDFLAGS/LDLIBS/PREFIX`；`make install` 装入 `GCPKG_INSTALL_PREFIX`。
-- **Conan**：通过 `CONAN_*`、`gcpkg-conan.json`、`CONAN_CMD` 或 `commands.conan` 接入，不解析 Conan 输出，不改写 `conanfile.py` / `conanfile.txt`。详见 [CONAN.md](CONAN.md)。
-- **Ninja**：使用 `ninja -C <src> -j N`，并尝试 `ninja -t compdb` 导出原生 compdb。
+```bash
+meson setup build --native-file .gcpkg/inject/gcpkg-meson.ini
+# 交叉编译时额外附加：
+meson setup build --native-file .gcpkg/inject/gcpkg-meson.ini --cross-file .gcpkg/inject/gcpkg-cross.ini
+ninja -C build
+```
 
-## 跨项目依赖
+### GN + Ninja
 
-`workspace build` 按拓扑序维护 `projects` 列表。每个项目构建后的 `prefix/include|lib|lib64|bin` 会被扫描，连同静态库名一起注入后续项目的 CMake prefix、Meson native file、GN `.gni`、Makefile flags 与 `LDLIBS`。静态库按「依赖者在前、被依赖者在后」排序。
+在 `BUILD.gn` 中直接引入 `.gcpkg/inject/gcpkg-gn.gni`，或在构建目录加载 `gcpkg-gn-args.gn`：
 
-## 统一 compdb
+```bash
+gn gen build --args="$(cat .gcpkg/inject/gcpkg-gn-args.gn)" --export-compile-commands
+ninja -C build
+```
 
-`GCPKG_COMPILE_COMMANDS` 与 Conan / `canon` 别名指向内层构建目录的 `compile_commands.json`。gcpkg 合并：
+> **Windows 提示**：GN 项目存放工具链规则的目录应命名为 `gn/`，避免命名为 `build/`（Windows 大小写不敏感环境中易与 `.gitignore` 中的 `build/` 规则冲突）。
 
-1. `gcpkg-intercept` 的 JSONL；
-2. CMake / Meson / GN / Ninja 原生 compdb；
-3. 每个已安装 port 的 manifest compdb；
-4. 托管工作区中先前仓库的 compdb。
+### GNU Make
 
-单项目模式写 `<project>/compile_commands.json`；工作区模式写工作区根总库，并在 `.gcpkg/compdb/<repo>.json` 保留分库。
+在 `Makefile` 中引入或命令行加载：
+
+```makefile
+-include .gcpkg/inject/gcpkg-flags.mk
+CPPFLAGS += $(GCPKG_CPPFLAGS)
+LDFLAGS  += $(GCPKG_LDFLAGS)
+LDLIBS   += $(GCPKG_LDLIBS)
+```
+
+### 自定义脚本 / 任意语言工具
+
+直接 `source .gcpkg/inject/gcpkg-env.sh` 或读取 `.gcpkg/inject/gcpkg-deps.json` 获取每个依赖的精确 `prefix`、`includes`、`libdirs`、`libs` 与 `binaries`。
+
+---
+
+## 4. 统一编译数据库（`compile_commands.json`）
+
+`gcpkg build` 自动按优先级合并以下 4 类编译记录并归一化源文件路径：
+1. `plugins/toolchain/compdb` 采集的编译拦截 JSONL；
+2. CMake / Meson / GN / Ninja 原生导出的 `compile_commands.json`；
+3. 各已安装依赖在 manifest 中记录的 `compdb_files`；
+4. 托管工作区中上游仓库的 compdb。
+
+单项目模式输出至 `<project>/compile_commands.json` 与 `.clangd`；工作区模式输出至工作区根目录，同时在 `.gcpkg/compdb/<repo>.json` 保留各仓库副本。

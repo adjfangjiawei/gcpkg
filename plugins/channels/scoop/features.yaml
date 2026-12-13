@@ -1,0 +1,20 @@
+schema: 2
+port: plugins/channels/scoop
+version: "1.0.0"
+description: "Windows Scoop channel plugin — idempotent scoop prefix check & package-scoped projection"
+provides:
+  - "@os-pkg-mgr"
+  - "@channel:scoop"
+when:
+  os: "windows"
+cache_impact: build
+permissions:
+  fs_read: "*"
+  exec: true
+  host_mutate: true
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "sys-ports/scoop-cli"
+  - "plugins/channels/external"

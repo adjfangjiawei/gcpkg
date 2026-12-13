@@ -1,45 +1,40 @@
+-- gcpkg.util -- Pure generic helpers (ZERO platform/domain bus coupling).
+-- Internal path representation uses `/` uniformly (supported natively on POSIX & Win32).
 local U = {}
 
-local _cachedPlat = nil
-
-local function plat()
-    if _cachedPlat then return _cachedPlat end
-    local ok, bus = pcall(require, "gcpkg.bus")
-    if ok and bus and not bus._activating then
-        local p = bus.select_service("platform")
-        if p then _cachedPlat = p end
-        return p
+function U.path_sep()
+    if gcpkg and gcpkg.sys and type(gcpkg.sys.path_sep) == "function" then
+        return gcpkg.sys.path_sep()
     end
-    return nil
+    return ":"
 end
 
 function U.isabs(p)
-    local pl = plat()
-    if pl and type(pl.is_abs) == "function" then
-        return pl.is_abs(p)
-    end
     local s = tostring(p or "")
     return s:sub(1, 1) == "/" or s:match("^%a:[/\\]") ~= nil
 end
 
--- Path join with '.' / '..' resolution, delegated to active platform plugin.
 function U.join(...)
-    local pl = plat()
-    if pl and type(pl.join) == "function" then
-        return pl.join(...)
-    end
     local n = select("#", ...)
     local parts = {}
     local isAbs = false
+    local drivePrefix = nil
     local sawNonEmpty = false
     for i = 1, n do
-        local v = tostring(select(i, ...) or "")
-        if v ~= "" then
+        local raw = tostring(select(i, ...) or ""):gsub("\\", "/")
+        if raw ~= "" then
             if not sawNonEmpty then
                 sawNonEmpty = true
-                isAbs = v:sub(1, 1) == "/"
+                local drv, rest = raw:match("^(%a:)(.*)$")
+                if drv then
+                    drivePrefix = drv
+                    isAbs = rest:sub(1, 1) == "/"
+                    raw = rest
+                else
+                    isAbs = raw:sub(1, 1) == "/"
+                end
             end
-            for seg in v:gmatch("[^/]+") do
+            for seg in raw:gmatch("[^/]+") do
                 if seg == ".." then
                     if #parts > 0 and parts[#parts] ~= ".." then
                         table.remove(parts)
@@ -52,8 +47,8 @@ function U.join(...)
             end
         end
     end
-    local prefix = isAbs and "/" or ""
-    if not isAbs and #parts == 0 and sawNonEmpty then
+    local prefix = (drivePrefix or "") .. (isAbs and "/" or "")
+    if not isAbs and not drivePrefix and #parts == 0 and sawNonEmpty then
         return "."
     end
     return prefix .. table.concat(parts, "/")
@@ -67,25 +62,24 @@ function U.abs(p, base)
 end
 
 function U.basename(p)
-    local pl = plat()
-    if pl and type(pl.basename) == "function" then
-        return pl.basename(p)
-    end
-    return tostring(p or ""):match("([^/\\]+)[/\\]?$") or ""
+    local s = tostring(p or ""):gsub("\\", "/"):gsub("/+$", "")
+    return s:match("([^/]+)$") or ""
 end
 
 function U.dirname(p)
-    local pl = plat()
-    if pl and type(pl.dirname) == "function" then
-        return pl.dirname(p)
-    end
-    local s = tostring(p or ""):gsub("/+", "/"):gsub("/$", "")
+    local s = tostring(p or ""):gsub("\\", "/"):gsub("/+", "/"):gsub("/$", "")
     if s == "" then
         return U.isabs(p) and "/" or "."
+    end
+    if s:match("^%a:$") then
+        return s .. "/"
     end
     local d = s:match("^(.*)/[^/]+$")
     if not d or d == "" then
         return U.isabs(p) and "/" or "."
+    end
+    if d:match("^%a:$") then
+        return d .. "/"
     end
     return d
 end
@@ -97,19 +91,15 @@ end
 function U.stem(p)
     local b = U.basename(p)
     local e = U.ext(b)
-    if e == "" then
-        return b
-    end
+    if e == "" then return b end
     return b:sub(1, #b - #e - 1)
 end
 
 function U.split(s, sep)
-    s = tostring(s)
+    s = tostring(s or "")
     local out = {}
     if not sep or sep == "%s+" then
-        for piece in s:gmatch("%S+") do
-            out[#out + 1] = piece
-        end
+        for piece in s:gmatch("%S+") do out[#out + 1] = piece end
     else
         local start = 1
         while true do
@@ -125,57 +115,105 @@ function U.split(s, sep)
     return out
 end
 
+-- Return true if `s` is a URI (`scheme://...`), never misclassifying Windows `C:\...` drive paths.
+function U.is_uri(s)
+    s = tostring(s or "")
+    if s:match("^[A-Za-z]:[/\\]") then return false end
+    return s:match("^[a-z][a-z0-9+%.%-]+://") ~= nil
+end
+
+function U.uri_scheme(s)
+    if not U.is_uri(s) then return nil end
+    return tostring(s):match("^([a-z][a-z0-9+%.%-]+)://")
+end
+
+-- Split a PATH / --ports style list safely on both POSIX (`:`) and Windows (`;`),
+-- without splitting `scheme://host:port/path` URIs on POSIX `:` (Boundaries #27 & #80).
+function U.split_path_list(s)
+    s = tostring(s or "")
+    if s == "" then return {} end
+    local sep = U.path_sep()
+    if sep ~= ":" then
+        local out = {}
+        for _, part in ipairs(U.split(s, sep)) do
+            if part ~= "" then out[#out + 1] = part end
+        end
+        return out
+    end
+    local out = {}
+    local cur = ""
+    local inUri = false
+    local inAuth = false
+    local i = 1
+    local len = #s
+    while i <= len do
+        if not inUri and s:sub(i, i + 2) == "://" and cur:match("^[a-z][a-z0-9+%.%-]+$") then
+            cur = cur .. "://"
+            inUri = true
+            inAuth = true
+            i = i + 3
+        else
+            local ch = s:sub(i, i)
+            if inUri and inAuth and ch == "/" then
+                inAuth = false
+                cur = cur .. ch
+                i = i + 1
+            elseif ch == ":" and not (inUri and inAuth) then
+                if cur ~= "" then out[#out + 1] = cur end
+                cur = ""
+                inUri = false
+                inAuth = false
+                i = i + 1
+            else
+                cur = cur .. ch
+                i = i + 1
+            end
+        end
+    end
+    if cur ~= "" then out[#out + 1] = cur end
+    return out
+end
+
 function U.lines(s)
     local out = {}
-    for line in tostring(s):gmatch("[^\r\n]+") do
+    for line in tostring(s or ""):gmatch("[^\r\n]+") do
         out[#out + 1] = line
     end
     return out
 end
 
 function U.trim(s)
-    local out = tostring(s):gsub("^%s+", ""):gsub("%s+$", "")
-    return out
+    return (tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
 function U.startswith(s, p)
-    return tostring(s):sub(1, #p) == p
+    return tostring(s or ""):sub(1, #p) == p
 end
 
 function U.endswith(s, p)
     p = tostring(p or "")
-    if p == "" then
-        return true
-    end
-    return tostring(s):sub(-#p) == p
+    if p == "" then return true end
+    return tostring(s or ""):sub(-#p) == p
 end
 
 function U.contains(list, value)
-    if type(list) ~= "table" then
-        return false
-    end
+    if type(list) ~= "table" then return false end
     for _, v in ipairs(list) do
-        if v == value then
-            return true
-        end
+        if v == value then return true end
     end
     return false
 end
 
 function U.map(list, fn)
     local out = {}
-    for i, v in ipairs(list or {}) do
-        out[i] = fn(v, i)
-    end
+    for i, v in ipairs(list or {}) do out[i] = fn(v, i) end
     return out
 end
 
 function U.filter(list, fn)
     local out = {}
     for _, v in ipairs(list or {}) do
-        if fn(v) then
-            out[#out + 1] = v
-        end
+        if fn(v) then out[#out + 1] = v end
     end
     return out
 end
@@ -192,20 +230,14 @@ end
 
 function U.keys(t)
     local out = {}
-    for k in pairs(t or {}) do
-        out[#out + 1] = k
-    end
-    table.sort(out, function(a, b)
-        return tostring(a) < tostring(b)
-    end)
+    for k in pairs(t or {}) do out[#out + 1] = k end
+    table.sort(out, function(a, b) return tostring(a) < tostring(b) end)
     return out
 end
 
 function U.sorted_list(t)
     local out = {}
-    for _, v in pairs(t or {}) do
-        out[#out + 1] = tostring(v)
-    end
+    for _, v in pairs(t or {}) do out[#out + 1] = tostring(v) end
     table.sort(out)
     return out
 end
@@ -221,40 +253,39 @@ function U.uniq(list)
     return out
 end
 
--- Shallow map merge; later tables win.
 function U.merge(...)
     local out = {}
     for i = 1, select("#", ...) do
-        for k, v in pairs(select(i, ...) or {}) do
-            out[k] = v
-        end
+        for k, v in pairs(select(i, ...) or {}) do out[k] = v end
     end
     return out
 end
 
 function U.reverse(list)
     local out = {}
-    for i = #list, 1, -1 do
-        out[#out + 1] = list[i]
-    end
+    for i = #(list or {}), 1, -1 do out[#out + 1] = list[i] end
     return out
 end
 
 function U.deepcopy(v)
-    if type(v) ~= "table" then
-        return v
-    end
+    if type(v) ~= "table" then return v end
     local out = {}
-    for k, x in pairs(v) do
-        out[U.deepcopy(k)] = U.deepcopy(x)
-    end
+    for k, x in pairs(v) do out[U.deepcopy(k)] = U.deepcopy(x) end
     return out
 end
 
--- Minimal shell-word splitter for quoted command-line strings.
+function U.sha256(s)
+    return gcpkg.sys.sha256_str(tostring(s or ""))
+end
+
+function U.short_hash(s, n)
+    return U.sha256(s):sub(1, n or 12)
+end
+
 function U.shellsplit(s)
     local out, cur, quote = {}, "", nil
     local i = 1
+    s = tostring(s or "")
     while i <= #s do
         local ch = s:sub(i, i)
         if quote then
@@ -269,10 +300,7 @@ function U.shellsplit(s)
         elseif ch == '"' or ch == "'" then
             quote = ch
         elseif ch:match("%s") then
-            if cur ~= "" then
-                out[#out + 1] = cur
-                cur = ""
-            end
+            if cur ~= "" then out[#out + 1] = cur; cur = "" end
         elseif ch == "\\" and i < #s then
             i = i + 1
             cur = cur .. s:sub(i, i)
@@ -281,9 +309,7 @@ function U.shellsplit(s)
         end
         i = i + 1
     end
-    if cur ~= "" then
-        out[#out + 1] = cur
-    end
+    if cur ~= "" then out[#out + 1] = cur end
     return out
 end
 

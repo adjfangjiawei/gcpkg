@@ -1,0 +1,117 @@
+schema: 2
+port: ports/llvm-project
+version: "23.1.7"
+version_range: "18.0.0..23.99.99"
+license: "Apache-2.0 WITH LLVM-exception"
+homepage: "https://llvm.org"
+description: "LLVM Project monorepo umbrella (Stage-0 external/binary/apt toolchain or Stage-2 modular atomic source subprojects)"
+exports_link_artifacts: false
+default_mode: external
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      env: ["GCPKG_LLVM_HOME", "LLVM_HOME", "LLVM_ROOT"]
+      root_candidates:
+        - "/usr/lib/llvm-23"
+        - "/usr/lib/llvm-22"
+        - "/usr/lib/llvm-21"
+        - "/usr/lib/llvm-20"
+        - "/usr/lib/llvm-19"
+        - "/usr/lib/llvm-18"
+        - "/opt/homebrew/opt/llvm"
+        - "/usr/local/opt/llvm"
+        - "C:/Program Files/LLVM"
+      binaries: ["clang", "clang++"]
+      optional_binaries_list: ["llvm-ar", "llvm-ranlib", "llvm-nm", "llvm-strip", "llvm-objcopy", "llvm-objdump", "ld.lld", "lld", "clang-cl", "lld-link"]
+      version_cmd: ["clang", "--version"]
+      version_pattern: "version ([%d%.]+)"
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "clang"
+  binary:
+    when: { os: "linux", arch: "x86_64", libc: "glibc" }
+    source:
+      url: "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.7/LLVM-23.1.7-Linux-X64.tar.xz"
+      sha256: "18d3b71c62d87d2593e10fb8043b2c7484f3467fd2628c0055ff4629bfe48d78"
+      strip: 1
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/acquire/source-acquire"
+    runtime_dependencies: []
+  source:
+    build_dependencies: []
+    runtime_dependencies:
+      - "ports/llvm-project/llvm"
+features:
+  llvm:
+    default: false
+    description: "Include atomic llvm-project/llvm core libraries and tools"
+    runtime_requires: ["ports/llvm-project/llvm"]
+  clang:
+    default: false
+    description: "Include atomic llvm-project/clang frontend libraries and compiler"
+    runtime_requires: ["ports/llvm-project/clang"]
+  clang_tools_extra:
+    default: false
+    description: "Include atomic llvm-project/clang-tools-extra (clangd, clang-tidy, ...)"
+    runtime_requires: ["ports/llvm-project/clang-tools-extra"]
+  lld:
+    default: false
+    description: "Include atomic llvm-project/lld linker (ELF, COFF, MachO, Wasm)"
+    runtime_requires: ["ports/llvm-project/lld"]
+  flang:
+    default: false
+    description: "Include atomic llvm-project/flang Fortran compiler & runtime"
+    runtime_requires: ["ports/llvm-project/flang"]
+  mlir:
+    default: false
+    description: "Include atomic llvm-project/mlir compiler infrastructure"
+    runtime_requires: ["ports/llvm-project/mlir"]
+  lldb:
+    default: false
+    description: "Include atomic llvm-project/lldb debugger"
+    runtime_requires: ["ports/llvm-project/lldb"]
+  polly:
+    default: false
+    description: "Include llvm-project/polly polyhedral optimizer"
+    runtime_requires: ["ports/llvm-project/polly"]
+  bolt:
+    default: false
+    description: "Include llvm-project/bolt post-link binary optimizer"
+    runtime_requires: ["ports/llvm-project/bolt"]
+  libunwind:
+    default: false
+    description: "Include llvm-project/libunwind unwinder runtime"
+    runtime_requires: ["ports/llvm-project/libunwind"]
+  libcxxabi:
+    default: false
+    description: "Include llvm-project/libcxxabi C++ ABI runtime"
+    runtime_requires: ["ports/llvm-project/libcxxabi"]
+  libcxx:
+    default: false
+    description: "Include llvm-project/libcxx C++ standard library"
+    runtime_requires: ["ports/llvm-project/libcxx"]
+  compiler_rt:
+    default: false
+    description: "Include llvm-project/compiler-rt runtime libraries"
+    runtime_requires: ["ports/llvm-project/compiler-rt"]
+  openmp:
+    default: false
+    description: "Include llvm-project/openmp runtime library"
+    runtime_requires: ["ports/llvm-project/openmp"]
+  libc:
+    default: false
+    description: "Include llvm-project/libc C library"
+    runtime_requires: ["ports/llvm-project/libc"]

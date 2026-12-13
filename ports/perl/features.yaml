@@ -1,0 +1,50 @@
+schema: 2
+port: ports/perl
+version: "5.40.1"
+version_range: "5.28.0..5.99.99"
+license: "Artistic-1.0-Perl OR GPL-1.0-or-later"
+homepage: "https://www.perl.org"
+description: "Perl 5 interpreter (external / OS channel / source build)"
+exports_link_artifacts: false
+default_mode: external
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      binaries: ["perl"]
+      version_cmd: ["perl", "-e", "print $^V"]
+      version_pattern: "v?([%d%.]+)"
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "perl"
+  source:
+    source:
+      url: "https://www.cpan.org/src/5.0/perl-5.40.1.tar.gz"
+      strip: 1
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/acquire/source-acquire"
+      - "plugins/toolchain/c-toolchain[bootstrap]"
+      - "ports/gmake--gnu"
+      - "ports/posix-tools"
+    runtime_dependencies: []
+features:
+  shared:
+    default: false
+    conflicts: ["static"]
+    args: ["-Duseshrplib"]
+  static:
+    default: true
+    conflicts: ["shared"]
+    args: ["-Uuseshrplib"]

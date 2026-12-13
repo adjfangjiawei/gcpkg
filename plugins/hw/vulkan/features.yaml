@@ -1,0 +1,18 @@
+schema: 2
+port: plugins/hw/vulkan
+version: "1.0.0"
+description: "Vulkan ICD & Loader hardware ABI axis plugin — pure Lua ICD JSON & libvulkan SONAME auditing"
+provides:
+  - "@hw:vulkan"
+cache_impact: build
+permissions:
+  fs_read:
+    - "/usr/share/vulkan/icd.d"
+    - "/etc/vulkan/icd.d"
+    - "/usr/lib"
+    - "/usr/lib64"
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "@os"

@@ -1,0 +1,20 @@
+schema: 2
+port: plugins/channels/choco
+version: "1.0.0"
+description: "Windows Chocolatey channel plugin — idempotent choco list check & host-mutation guard"
+provides:
+  - "@os-pkg-mgr"
+  - "@channel:choco"
+when:
+  os: "windows"
+cache_impact: build
+permissions:
+  fs_read: "*"
+  exec: true
+  host_mutate: true
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "sys-ports/choco-cli"
+  - "plugins/channels/external"

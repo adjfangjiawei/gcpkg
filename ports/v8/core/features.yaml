@@ -1,32 +1,48 @@
-schema: 1
-port: v8/core
-version: "16.1.148"
-version_range: "16.0.0..21.99.99"
-license: "BSD-3-Clause"
-homepage: "https://v8.dev"
-description: "V8 atomic JavaScript/ECMAScript runtime engine"
+schema: 2
+port: ports/v8/core
+version: 16.1.148
+version_range: 16.0.0..21.99.99
+license: BSD-3-Clause
+homepage: https://v8.dev
+description: V8 atomic JavaScript/ECMAScript runtime engine
+url_template: https://codeload.github.com/v8/v8/tar.gz/refs/tags/{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/v8/v8/tar.gz/refs/tags/{version}"
-source:
-  strip: 1
-  url: "https://codeload.github.com/v8/v8/tar.gz/refs/tags/16.1.148"
-dependencies: ["chromium/build-rules", "toolchains/gn--timniederhausen", "toolchains/ninja--ninja-build", "v8/libbase", "v8/libplatform", "v8/cppgc", "v8/compiler", "v8/inspector", "icu4c--unicode-org", "zlib--madler"]
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   is_debug:
-    type: "bool"
+    type: bool
     default: false
-    define: "is_debug"
-    description: "GN is_debug build flag"
-
+    define: is_debug
+    description: GN is_debug build flag
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      url: https://codeload.github.com/v8/v8/tar.gz/refs/tags/16.1.148
+    build_dependencies:
+    - ports/gn--timniederhausen
+    - ports/ninja--ninja-build
+    - plugins/acquire/http-tar
+    runtime_dependencies:
+    - chromium/build-rules
+    - ports/v8/libbase
+    - ports/v8/libplatform
+    - ports/v8/cppgc
+    - ports/v8/compiler
+    - ports/v8/inspector
+    - ports/icu4c--unicode-org
+    - ports/zlib--madler
 features:
   static:
     default: true
-    description: "Static v8-core component"
-    conflicts: ["shared"]
+    description: Static v8-core component
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Shared component build"
-    conflicts: ["static"]
+    description: Shared component build
+    conflicts:
+    - static

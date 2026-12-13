@@ -1,0 +1,56 @@
+schema: 2
+port: plugins/systems/meson
+version: "2.0.0"
+version_range: "2.0.0..99.99.99"
+license: "Apache-2.0"
+homepage: "https://mesonbuild.com"
+description: "Meson build-system plugin (hermetic ports/meson--mesonbuild, per-build WSL clock-skew shim, cross files)"
+abi_surface: tool
+provides:
+  - { cap: "@build-system", traits: ["meson"] }
+  - { cap: "@build-system:meson" }
+plugin:
+  entry: "share/gcpkg/plugin.lua"
+permissions:
+  exec: true
+default_mode: builtin
+
+modes:
+  builtin:
+    build_dependencies: []
+    runtime_dependencies:
+      - "plugins/toolchain/c-toolchain"
+
+features:
+  meson:
+    default: true
+    description: "Bundle ports/meson--mesonbuild (which declares explicit ports/python dependency)"
+    runtime_requires: ["ports/meson--mesonbuild"]
+    conflicts: ["rules_only"]
+  ninja:
+    default: true
+    description: "Bundle ports/ninja--ninja-build"
+    runtime_requires: ["ports/ninja--ninja-build"]
+    conflicts: ["rules_only"]
+  pkgconfig:
+    default: true
+    description: "Bundle plugins/toolchain/pkgconfig"
+    runtime_requires: ["plugins/toolchain/pkgconfig"]
+    conflicts: ["rules_only"]
+  rules_only:
+    default: false
+    description: "Install only Meson Lua rules without bundling meson/ninja/pkgconfig"
+    conflicts: ["meson", "ninja", "pkgconfig"]
+
+build_system:
+  name: meson
+  priority: 30
+  markers: ["meson.build"]
+  default_libdir: lib
+  default_buildtype: debugoptimized
+  default_wrap_mode: nodownload
+  build_type_map:
+    debug: debug
+    release: release
+    relwithdebinfo: debugoptimized
+    minsizerel: minsize

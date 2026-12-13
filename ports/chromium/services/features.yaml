@@ -1,76 +1,95 @@
-schema: 1
-port: chromium/services
-version: "main"
-version_range: "main"
-license: "BSD-3-Clause"
-homepage: "https://www.chromium.org"
-description: "Chromium Mojo microservices umbrella (16 atomic services)"
+schema: 2
+port: ports/chromium/services
+version: main
+version_range: main
+license: BSD-3-Clause
+homepage: https://www.chromium.org
+description: Chromium Mojo microservices umbrella (16 atomic services)
 abi_surface: cxx
-compat_ring: 0
-dependencies: []
-
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   network:
     default: true
-    description: "Include chromium/services/network"
-    requires: ["chromium/services/network"]
+    description: Include chromium/services/network
+    runtime_requires:
+    - ports/chromium/services/network
   audio:
     default: true
-    description: "Include atomic chromium-services-audio"
-    requires: ["chromium/services/audio"]
+    description: Include atomic chromium-services-audio
+    runtime_requires:
+    - ports/chromium/services/audio
   cert-verifier:
     default: true
-    description: "Include atomic chromium-services-cert-verifier"
-    requires: ["chromium/services/cert-verifier"]
+    description: Include atomic chromium-services-cert-verifier
+    runtime_requires:
+    - ports/chromium/services/cert-verifier
   data-decoder:
     default: true
-    description: "Include atomic chromium-services-data-decoder"
-    requires: ["chromium/services/data-decoder"]
+    description: Include atomic chromium-services-data-decoder
+    runtime_requires:
+    - ports/chromium/services/data-decoder
   device:
     default: true
-    description: "Include atomic chromium-services-device"
-    requires: ["chromium/services/device"]
+    description: Include atomic chromium-services-device
+    runtime_requires:
+    - ports/chromium/services/device
   media-session:
     default: true
-    description: "Include atomic chromium-services-media-session"
-    requires: ["chromium/services/media-session"]
+    description: Include atomic chromium-services-media-session
+    runtime_requires:
+    - ports/chromium/services/media-session
   metrics:
     default: true
-    description: "Include atomic chromium-services-metrics"
-    requires: ["chromium/services/metrics"]
+    description: Include atomic chromium-services-metrics
+    runtime_requires:
+    - ports/chromium/services/metrics
   on-device-model:
     default: true
-    description: "Include atomic chromium-services-on-device-model"
-    requires: ["chromium/services/on-device-model"]
+    description: Include atomic chromium-services-on-device-model
+    runtime_requires:
+    - ports/chromium/services/on-device-model
   preferences:
     default: true
-    description: "Include atomic chromium-services-preferences"
-    requires: ["chromium/services/preferences"]
+    description: Include atomic chromium-services-preferences
+    runtime_requires:
+    - ports/chromium/services/preferences
   proxy-resolver:
     default: true
-    description: "Include atomic chromium-services-proxy-resolver"
-    requires: ["chromium/services/proxy-resolver"]
+    description: Include atomic chromium-services-proxy-resolver
+    runtime_requires:
+    - ports/chromium/services/proxy-resolver
   resource-coordinator:
     default: true
-    description: "Include atomic chromium-services-resource-coordinator"
-    requires: ["chromium/services/resource-coordinator"]
+    description: Include atomic chromium-services-resource-coordinator
+    runtime_requires:
+    - ports/chromium/services/resource-coordinator
   shape-detection:
     default: true
-    description: "Include atomic chromium-services-shape-detection"
-    requires: ["chromium/services/shape-detection"]
+    description: Include atomic chromium-services-shape-detection
+    runtime_requires:
+    - ports/chromium/services/shape-detection
   tracing:
     default: true
-    description: "Include atomic chromium-services-tracing"
-    requires: ["chromium/services/tracing"]
+    description: Include atomic chromium-services-tracing
+    runtime_requires:
+    - ports/chromium/services/tracing
   video-capture:
     default: true
-    description: "Include atomic chromium-services-video-capture"
-    requires: ["chromium/services/video-capture"]
+    description: Include atomic chromium-services-video-capture
+    runtime_requires:
+    - ports/chromium/services/video-capture
   viz:
     default: true
-    description: "Include atomic chromium-services-viz"
-    requires: ["chromium/services/viz"]
+    description: Include atomic chromium-services-viz
+    runtime_requires:
+    - ports/chromium/services/viz
   webnn:
     default: true
-    description: "Include atomic chromium-services-webnn"
-    requires: ["chromium/services/webnn"]
+    description: Include atomic chromium-services-webnn
+    runtime_requires:
+    - ports/chromium/services/webnn

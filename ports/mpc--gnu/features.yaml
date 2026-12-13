@@ -1,43 +1,57 @@
-schema: 1
-port: mpc--gnu
-version: "1.3.1"
-version_range: "1.0.0..6.99.99"
-license: "LGPL-3.0"
-homepage: "https://www.multiprecision.org/mpc/"
-description: "GNU MPC complex arithmetic library"
+schema: 2
+port: ports/mpc--gnu
+version: 1.3.1
+version_range: 1.0.0..6.99.99
+license: LGPL-3.0
+homepage: https://www.multiprecision.org/mpc/
+description: GNU MPC complex arithmetic library
+url_template: https://ftp.gnu.org/gnu/mpc/mpc-{version}.tar.gz
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://ftp.gnu.org/gnu/mpc/mpc-{version}.tar.gz"
-source:
-  sha256: "ab642492f5cf882b74aa0cb730cd410a81edcdbec895183ce930e706c1c759b8"
-  strip: 1
-  url: "https://ftp.gnu.org/gnu/mpc/mpc-1.3.1.tar.gz"
-dependencies: ["gmp--gmplib", "mpfr--gnu", "systems/autotools"]
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   nls:
-    type: "bool"
+    type: bool
     default: false
-    enable: "nls"
-    description: "Enable Native Language Support (--enable-nls)"
+    enable: nls
+    description: Enable Native Language Support (--enable-nls)
   silent_rules:
-    type: "bool"
+    type: bool
     default: true
-    enable: "silent-rules"
-    description: "Use less verbose build output"
-
+    enable: silent-rules
+    description: Use less verbose build output
+default_mode: source
+modes:
+  source:
+    source:
+      sha256: ab642492f5cf882b74aa0cb730cd410a81edcdbec895183ce930e706c1c759b8
+      strip: 1
+      url: https://ftp.gnu.org/gnu/mpc/mpc-1.3.1.tar.gz
+    build_dependencies:
+    - plugins/systems/autotools
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies:
+    - ports/gmp--gmplib
+    - ports/mpfr--gnu
 features:
   no-tests:
     default: false
-    description: "Skip the upstream test suite"
+    description: Skip the upstream test suite
   static:
     default: true
-    description: "Build static libraries"
-    args: ["--enable-static", "--disable-shared"]
-    conflicts: ["shared"]
+    description: Build static libraries
+    args:
+    - --enable-static
+    - --disable-shared
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libraries"
-    args: ["--enable-shared", "--disable-static"]
-    conflicts: ["static"]
+    description: Build shared libraries
+    args:
+    - --enable-shared
+    - --disable-static
+    conflicts:
+    - static

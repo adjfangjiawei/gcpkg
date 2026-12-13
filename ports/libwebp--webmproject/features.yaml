@@ -1,29 +1,35 @@
-schema: 1
-port: libwebp--webmproject
-version: "1.5.0"
-version_range: "1.3.0..1.99.99"
-license: "BSD-3-Clause"
-homepage: "https://developers.google.com/speed/webp"
-description: "libwebp umbrella composing atomic sharpyuv, core, demux, and mux with relocatable WebPConfig.cmake"
+schema: 2
+port: ports/libwebp--webmproject
+version: 1.5.0
+version_range: 1.3.0..1.99.99
+license: BSD-3-Clause
+homepage: https://developers.google.com/speed/webp
+description: libwebp umbrella composing atomic sharpyuv, core, demux, and mux with relocatable WebPConfig.cmake
+url_template: https://codeload.github.com/webmproject/libwebp/tar.gz/refs/tags/v{version}
 abi_surface: c
-compat_ring: 0
-url_template: "https://codeload.github.com/webmproject/libwebp/tar.gz/refs/tags/v{version}"
-dependencies: []
-
+default_mode: source
+modes:
+  source:
+    build_dependencies: []
+    runtime_dependencies: []
 features:
   sharpyuv:
     default: true
-    description: "Include atomic libwebp--webmproject/sharpyuv (libsharpyuv)"
-    requires: ["libwebp--webmproject/sharpyuv"]
+    description: Include atomic libwebp--webmproject/sharpyuv (libsharpyuv)
+    runtime_requires:
+    - ports/libwebp--webmproject/sharpyuv
   core:
     default: true
-    description: "Include atomic libwebp--webmproject/core (libwebp + canonical webp/*.h headers)"
-    requires: ["libwebp--webmproject/core"]
+    description: Include atomic libwebp--webmproject/core (libwebp + canonical webp/*.h headers)
+    runtime_requires:
+    - ports/libwebp--webmproject/core
   demux:
     default: true
-    description: "Include atomic libwebp--webmproject/demux (libwebpdemux)"
-    requires: ["libwebp--webmproject/demux"]
+    description: Include atomic libwebp--webmproject/demux (libwebpdemux)
+    runtime_requires:
+    - ports/libwebp--webmproject/demux
   mux:
     default: true
-    description: "Include atomic libwebp--webmproject/mux (libwebpmux)"
-    requires: ["libwebp--webmproject/mux"]
+    description: Include atomic libwebp--webmproject/mux (libwebpmux)
+    runtime_requires:
+    - ports/libwebp--webmproject/mux

@@ -1,0 +1,10 @@
+unreachable_exit_codes:
+  "5": "could not resolve proxy host"
+  "6": "could not resolve host"
+  "7": "connection refused / failed to connect"
+  "28": "connection timed out"
+  "56": "network receive error / proxy closed connection"
+  "97": "proxy handshake failed"
+allowed_protocols: "=http,https"
+retry_attempts: 5
+connect_timeout: 20

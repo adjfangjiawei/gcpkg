@@ -1,0 +1,17 @@
+schema: 2
+port: plugins/profiles/compose
+version: "1.0.0"
+description: "Orthogonal target profile composer (os x arch x libc x stdlib x hw) + single -dM -E cross-compiler verification"
+provides:
+  - "@profile"
+cache_impact: build
+permissions:
+  exec: true
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "@os"
+  - "@arch"
+  - "@libc"
+  - "@stdlib"

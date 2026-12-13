@@ -1,0 +1,121 @@
+schema: 2
+port: ports/curl/libcurl
+version: "8.13.0"
+version_range: "8.0.0..13.99.99"
+license: "curl"
+homepage: "https://curl.se"
+description: "Atomic libcurl multi-protocol URL transfer C library (zero CLI rebuild)"
+abi_surface: c
+default_mode: source
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/pkgconfig"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pkgconfig"
+      package: "libcurl"
+      provides_features: ["static", "shared", "openssl", "zlib", "zstd", "brotli", "http2", "ssh", "ipv6"]
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "libcurl4-openssl-dev"
+      provides_features: ["static", "shared", "openssl", "zlib", "http2", "ipv6"]
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/dnf"
+      package: "libcurl-devel"
+      provides_features: ["static", "shared", "openssl", "zlib", "http2", "ipv6"]
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/brew"
+      package: "curl"
+      provides_features: ["static", "shared", "openssl", "zlib", "zstd", "brotli", "http2", "ssh", "ipv6"]
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pacman"
+      package: "curl"
+      provides_features: ["static", "shared", "openssl", "zlib", "zstd", "brotli", "http2", "ssh", "ipv6"]
+  source:
+    source:
+      url: "https://curl.se/download/curl-8.13.0.tar.gz"
+      sha256: "c261a4db579b289a7501565497658bbd52d3138fdbaccf1490fa918129ab45bc"
+      strip: 1
+      extract_paths:
+        - "*/CMakeLists.txt"
+        - "*/CMake/*"
+        - "*/include/*"
+        - "*/lib/*"
+        - "*/packages/*"
+        - "*/COPYING"
+        - "*/libcurl.pc.in"
+        - "*/curl-config.in"
+        - "*/scripts/mk-ca-bundle.pl"
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    runtime_dependencies: []
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static libcurl.a"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared libcurl.so / libcurl.dylib"
+  openssl:
+    default: true
+    description: "Enable TLS via atomic ports/openssl/ssl"
+    runtime_requires: ["ports/openssl/ssl"]
+  zlib:
+    default: true
+    description: "Enable gzip/deflate via ports/zlib--madler"
+    runtime_requires: ["ports/zlib--madler"]
+  zstd:
+    default: true
+    description: "Enable zstd content encoding via ports/zstd--facebook/libzstd"
+    runtime_requires: ["ports/zstd--facebook/libzstd"]
+  brotli:
+    default: false
+    description: "Enable Brotli content encoding via ports/brotli--google/dec"
+    runtime_requires: ["ports/brotli--google/dec"]
+  http2:
+    default: false
+    description: "Enable HTTP/2 via ports/nghttp2/libnghttp2"
+    runtime_requires: ["ports/nghttp2/libnghttp2"]
+  ssh:
+    default: false
+    description: "Enable SCP/SFTP via ports/libssh2"
+    runtime_requires: ["ports/libssh2"]
+  ipv6:
+    default: true
+    description: "Enable IPv6 support"

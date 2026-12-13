@@ -3,8 +3,8 @@ local recipe = require("gcpkg.recipe")
 
 return recipe.cmake {
     cmake = {
-        defines = function()
-            local arch = gcpkg.sys.arch()
+        defines = function(ctx)
+            local arch = (ctx and ctx.target_facts and ctx.target_facts.arch) or "x86_64"
             return {
                 CMAKE_CXX_STANDARD = "20",
                 BLEND2D_TARGET_ARCH_X86_64 = (arch == "x86_64" or arch == "amd64") and "1" or "0",

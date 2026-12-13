@@ -1,22 +1,26 @@
-schema: 1
-port: dr-libs--mackron/mp3
-version: "master"
-version_range: "master"
-license: "MIT-0 OR Unlicense"
-homepage: "https://github.com/mackron/dr_libs"
-description: "Single-header MP3 audio decoder in C (dr_mp3.h)"
+schema: 2
+port: ports/dr-libs--mackron/mp3
+version: master
+version_range: master
+license: MIT-0 OR Unlicense
+homepage: https://github.com/mackron/dr_libs
+description: Single-header MP3 audio decoder in C (dr_mp3.h)
+url_template: https://codeload.github.com/mackron/dr_libs/tar.gz/refs/heads/{version}
 abi_surface: header
-compat_ring: 0
-url_template: "https://codeload.github.com/mackron/dr_libs/tar.gz/refs/heads/{version}"
-source:
-  url: "https://codeload.github.com/mackron/dr_libs/tar.gz/refs/heads/master"
-  strip: 1
-  extract_paths:
-    - "*/dr_mp3.h"
-    - "*/LICENSE"
-dependencies: []
-
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/mackron/dr_libs/tar.gz/refs/heads/master
+      strip: 1
+      extract_paths:
+      - '*/dr_mp3.h'
+      - '*/LICENSE'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   header-only:
     default: true
-    description: "Install dr_mp3.h into gcpkg store and compile C11 probe translation unit"
+    description: Install dr_mp3.h into gcpkg store and compile C11 probe translation unit

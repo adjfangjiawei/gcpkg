@@ -1,0 +1,14 @@
+schema: 2
+port: plugins/store/cas
+version: "1.0.0"
+description: "Content-Addressable chunked delta Store sync protocol (@store:cas) with deduplication & resume"
+provides:
+  - "@store:cas"
+default_provider: true
+cache_impact: transport
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "@hash"
+  - "@os"

@@ -1,0 +1,5 @@
+ref_prefixes: ["origin/", "refs/remotes/origin/", "refs/tags/", ""]
+fallback_refs: ["origin/HEAD", "FETCH_HEAD", "HEAD"]
+default_author_name: "gcpkg"
+default_author_email: "gcpkg@localhost"
+default_commit_message: "gcpkg: update managed workspace"

@@ -1,202 +1,258 @@
-schema: 1
-port: simdjson
-version: "5.4.1"
-version_range: "5.0.0..10.99.99"
-license: "Apache-2.0"
-homepage: "https://github.com/simdjson/simdjson"
-description: "simdjson 3.10.0: developer mode ON, 100-case ctest, source-built simdjson-data/python/cxxopts/benchmark, shared+static, upstream CONFIG/.pc"
+schema: 2
+port: ports/simdjson
+version: 5.4.1
+version_range: 5.0.0..10.99.99
+license: Apache-2.0
+homepage: https://github.com/simdjson/simdjson
+description: 'simdjson 3.10.0: developer mode ON, 100-case ctest, source-built simdjson-data/python/cxxopts/benchmark, shared+static,
+  upstream CONFIG/.pc'
+url_template: https://codeload.github.com/simdjson/simdjson/tar.gz/refs/tags/v{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/simdjson/simdjson/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/simdjson/simdjson/tar.gz/refs/tags/v5.4.1"
-  strip: 1
-dependencies: []
-channels:
-  apt: "libsimdjson-dev"
-  dnf: "simdjson-devel"
-  brew: "simdjson"
-  pacman: "simdjson"
-  vcpkg: "simdjson"
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   simdjson_build_static_lib:
-    type: "bool"
+    type: bool
     default: false
-    define: "SIMDJSON_BUILD_STATIC_LIB"
-    description: "Build simdjson_static library along with simdjson"
+    define: SIMDJSON_BUILD_STATIC_LIB
+    description: Build simdjson_static library along with simdjson
   simdjson_developer_mode:
-    type: "bool"
+    type: bool
     default: false
-    define: "SIMDJSON_DEVELOPER_MODE"
-    description: "Enable targets for developing simdjson"
+    define: SIMDJSON_DEVELOPER_MODE
+    description: Enable targets for developing simdjson
   simdjson_disable_deprecated_api:
-    type: "bool"
+    type: bool
     default: false
-    define: "SIMDJSON_DISABLE_DEPRECATED_API"
-    description: "Disables deprecated APIs"
+    define: SIMDJSON_DISABLE_DEPRECATED_API
+    description: Disables deprecated APIs
   simdjson_enable_threads:
-    type: "bool"
+    type: bool
     default: true
-    define: "SIMDJSON_ENABLE_THREADS"
-    description: "Link with thread support"
+    define: SIMDJSON_ENABLE_THREADS
+    description: Link with thread support
   simdjson_prefer_lsx:
-    type: "bool"
+    type: bool
     default: true
-    define: "SIMDJSON_PREFER_LSX"
-    description: "Prefer LoongArch SX"
-
+    define: SIMDJSON_PREFER_LSX
+    description: Prefer LoongArch SX
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/simdjson/simdjson/tar.gz/refs/tags/v5.4.1
+      strip: 1
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/systems/cmake
+    - plugins/recipe
+    - plugins/systems/cc
+    runtime_dependencies: []
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/apt
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/apt
+      package: libsimdjson-dev
+    when:
+      os: linux
+  dnf:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/dnf
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/dnf
+      package: simdjson-devel
+    when:
+      os: linux
+  brew:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/brew
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/brew
+      package: simdjson
+    when:
+      os: macos
+  pacman:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/pacman
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/pacman
+      package: simdjson
+    when:
+      os: linux
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: simdjson
 features:
   shared:
     default: true
-    description: "Build and install the upstream shared libsimdjson.so with SOVERSION and verify a CONFIG shared consumer"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
+    description: Build and install the upstream shared libsimdjson.so with SOVERSION and verify a CONFIG shared consumer
+    args:
+    - -DBUILD_SHARED_LIBS=ON
   static:
     default: true
-    description: "Build and install the upstream companion libsimdjson_static.a and verify a CONFIG static consumer"
-    args: ["-DSIMDJSON_BUILD_STATIC_LIB=ON"]
+    description: Build and install the upstream companion libsimdjson_static.a and verify a CONFIG static consumer
+    args:
+    - -DSIMDJSON_BUILD_STATIC_LIB=ON
   threads:
     default: true
-    description: "Enable upstream thread support and the SIMDJSON_THREADS_ENABLED public define"
-    args: ["-DSIMDJSON_ENABLE_THREADS=ON"]
+    description: Enable upstream thread support and the SIMDJSON_THREADS_ENABLED public define
+    args:
+    - -DSIMDJSON_ENABLE_THREADS=ON
   developer-mode:
     default: true
-    description: "Enable SIMDJSON_DEVELOPER_MODE so all upstream tests, examples, tools, singleheader, benchmarks and fuzzers exist"
-    args: ["-DSIMDJSON_DEVELOPER_MODE=ON"]
-    requires: ["simdjson-data--simdjson"]
+    description: Enable SIMDJSON_DEVELOPER_MODE so all upstream tests, examples, tools, singleheader, benchmarks and fuzzers
+      exist
+    args:
+    - -DSIMDJSON_DEVELOPER_MODE=ON
+    runtime_requires:
+    - ports/simdjson-data--simdjson
   offline:
     default: true
-    description: "Use upstream's supported no-download switch so import.cmake never reaches file(DOWNLOAD)"
-    args: ["-DSIMDJSON_ALLOW_DOWNLOADS=OFF"]
+    description: Use upstream's supported no-download switch so import.cmake never reaches file(DOWNLOAD)
+    args:
+    - -DSIMDJSON_ALLOW_DOWNLOADS=OFF
   tests:
     default: true
-    description: "Register and run the complete upstream ctest suite with no exclusions or test-number blacklist"
-    args: ["-DSIMDJSON_BASH=ON"]
+    description: Register and run the complete upstream ctest suite with no exclusions or test-number blacklist
+    args:
+    - -DSIMDJSON_BASH=ON
   tools:
     default: true
-    description: "Build and run json2json, jsonstats, jsonpointer and minify via the source-built cxxopts target"
+    description: Build and run json2json, jsonstats, jsonpointer and minify via the source-built cxxopts target
     args: []
-    requires: ["cxxopts--jarro2783"]
+    runtime_requires:
+    - ports/cxxopts--jarro2783
   benchmarks:
     default: true
-    description: "Build the upstream benchmark tree including the three Google-Benchmark targets via source-built benchmark"
+    description: Build the upstream benchmark tree including the three Google-Benchmark targets via source-built benchmark
     args: []
-    requires: ["benchmark--google"]
+    runtime_requires:
+    - ports/benchmark--google
   fuzz:
     default: true
-    description: "Build all 13 upstream fuzzers with the upstream LINKMAIN reproducer mode"
-    args: ["-DSIMDJSON_ENABLE_FUZZING=ON", "-DSIMDJSON_FUZZ_LINKMAIN=ON"]
+    description: Build all 13 upstream fuzzers with the upstream LINKMAIN reproducer mode
+    args:
+    - -DSIMDJSON_ENABLE_FUZZING=ON
+    - -DSIMDJSON_FUZZ_LINKMAIN=ON
   singleheader:
     default: true
-    description: "Generate simdjson.cpp/simdjson.h with amalgamate.py through source-built Python and install the upstream single header"
+    description: Generate simdjson.cpp/simdjson.h with amalgamate.py through source-built Python and install the upstream
+      single header
     args: []
-    requires: ["toolchains/python"]
+    build_requires:
+    - ports/python
   examples:
     default: true
-    description: "Build and run the upstream quickstart compile examples (C++17/C++14/C++11, exceptions and no-exceptions)"
+    description: Build and run the upstream quickstart compile examples (C++17/C++14/C++11, exceptions and no-exceptions)
     args: []
   clang23-compat:
     default: true
-    description: "Downgrade only Clang 23's deprecated literal-operator diagnostic from -Werror to a warning"
-    args: ["-DCMAKE_CXX_FLAGS=-Wno-error=deprecated-literal-operator"]
+    description: Downgrade only Clang 23's deprecated literal-operator diagnostic from -Werror to a warning
+    args:
+    - -DCMAKE_CXX_FLAGS=-Wno-error=deprecated-literal-operator
   pkgconfig:
     default: true
-    description: "Install and verify the upstream simdjson.pc and an independent FindPkgConfig consumer"
+    description: Install and verify the upstream simdjson.pc and an independent FindPkgConfig consumer
     args: []
   no-pkgconfig:
     default: false
-    description: "Opt out of pkg-config verification"
+    description: Opt out of pkg-config verification
     args: []
-    conflicts: ["pkgconfig", "consumers"]
+    conflicts:
+    - pkgconfig
+    - consumers
   cmake-package:
     default: true
-    description: "Install and verify the upstream CONFIG/targets package with both exported targets"
+    description: Install and verify the upstream CONFIG/targets package with both exported targets
     args: []
   no-cmake-package:
     default: false
-    description: "Opt out of CMake CONFIG verification"
+    description: Opt out of CMake CONFIG verification
     args: []
-    conflicts: ["cmake-package", "consumers"]
+    conflicts:
+    - cmake-package
+    - consumers
   consumers:
     default: true
-    description: "Configure, build and run independent CONFIG-shared, CONFIG-static and FindPkgConfig CMake consumers"
+    description: Configure, build and run independent CONFIG-shared, CONFIG-static and FindPkgConfig CMake consumers
     args: []
-    conflicts: ["no-pkgconfig", "no-cmake-package", "no-consumers"]
+    conflicts:
+    - no-pkgconfig
+    - no-cmake-package
+    - no-consumers
   no-consumers:
     default: false
-    description: "Opt out of the independent CMake consumers"
+    description: Opt out of the independent CMake consumers
     args: []
-    conflicts: ["consumers"]
+    conflicts:
+    - consumers
   compdb:
     default: true
-    description: "Analyse the official compile_commands.json with source-built Python"
+    description: Analyse the official compile_commands.json with source-built Python
     args: []
   no-compdb:
     default: false
-    description: "Opt out of compile_commands analysis"
+    description: Opt out of compile_commands analysis
     args: []
-    conflicts: ["compdb"]
+    conflicts:
+    - compdb
   sanity:
     default: true
-    description: "Compile and run direct shared and static C++ sanity binaries"
+    description: Compile and run direct shared and static C++ sanity binaries
     args: []
   no-sanity:
     default: false
-    description: "Opt out of the direct C++ sanity binaries"
+    description: Opt out of the direct C++ sanity binaries
     args: []
-    conflicts: ["sanity"]
+    conflicts:
+    - sanity
   docs:
     default: true
-    description: "Install the upstream README and contributor source documentation"
+    description: Install the upstream README and contributor source documentation
     args: []
   no-docs:
     default: false
-    description: "Opt out of upstream source documentation"
+    description: Opt out of upstream source documentation
     args: []
-    conflicts: ["docs"]
+    conflicts:
+    - docs
   license:
     default: true
-    description: "Install the upstream LICENSE (Apache-2.0) under share/doc/simdjson"
-    requires: []
+    description: Install the upstream LICENSE (Apache-2.0) under share/doc/simdjson
     args: []
   no-license:
     default: false
-    description: "Opt out of the license file"
+    description: Opt out of the license file
     args: []
-    conflicts: ["license"]
+    conflicts:
+    - license
   cmake:
     default: true
-    description: "Build from source via CMake + Ninja (default)"
-    requires: ["systems/cmake"]
-    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  system:
-    default: false
-    description: "Install via channels/system (scope=system)"
-    requires: ["channels/system"]
-    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  apt:
-    default: false
-    description: "Install via channels/apt (libsimdjson-dev) (scope=system)"
-    requires: ["channels/apt"]
-    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
-  dnf:
-    default: false
-    description: "Install via channels/dnf (simdjson-devel) (scope=system)"
-    requires: ["channels/dnf"]
-    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
-  brew:
-    default: false
-    description: "Install via channels/brew (simdjson) (scope=system)"
-    requires: ["channels/brew"]
-    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
-  pacman:
-    default: false
-    description: "Install via channels/pacman (simdjson) (scope=system)"
-    requires: ["channels/pacman"]
-    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
-  vcpkg:
-    default: false
-    description: "Install via channels/vcpkg (simdjson) (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]
+    description: Build from source via CMake + Ninja (default)
+    build_requires:
+    - plugins/systems/cmake

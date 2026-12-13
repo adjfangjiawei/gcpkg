@@ -1,53 +1,64 @@
-schema: 1
-port: suites/go-dev
-version: "1.0.0"
-version_range: "1.0.0..99.99.99"
-compat_ring: 0
-license: "BSD-3-Clause"
-homepage: "https://go.dev"
-description: "Self-contained Go development suite (golang + shfmt, yq, fzf, esbuild, delve, gopls)"
+schema: 2
+port: ports/suites/go-dev
+version: 1.0.0
+version_range: 1.0.0..99.99.99
+license: BSD-3-Clause
+homepage: https://go.dev
+description: Self-contained Go development suite (golang + shfmt, yq, fzf, esbuild, delve, gopls)
 abi_surface: tool
-dependencies: []
-
-options: {}
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   golang:
     default: true
-    description: "Go compiler toolchain (golang)"
-    requires: ["toolchains/golang"]
+    description: Go compiler toolchain (golang)
     args: []
+    build_requires:
+    - ports/golang
   build_rules:
     default: true
-    description: "Go build-system adapter rules (systems/go)"
-    requires: ["systems/go"]
+    description: Go build-system adapter rules (systems/go)
     args: []
+    build_requires:
+    - plugins/systems/go
   shfmt:
     default: true
-    description: "Shell formatter"
-    requires: ["shfmt--mvdan"]
+    description: Shell formatter
     args: []
+    runtime_requires:
+    - ports/shfmt--mvdan
   yq:
     default: true
-    description: "YAML/JSON processor"
-    requires: ["yq--mikefarah"]
+    description: YAML/JSON processor
     args: []
+    runtime_requires:
+    - ports/yq--mikefarah
   fzf:
     default: false
-    description: "Fuzzy finder"
-    requires: ["fzf--junegunn"]
+    description: Fuzzy finder
     args: []
+    runtime_requires:
+    - ports/fzf--junegunn
   esbuild:
     default: false
-    description: "Fast JS/TS bundler"
-    requires: ["esbuild--evanw"]
+    description: Fast JS/TS bundler
     args: []
+    runtime_requires:
+    - ports/esbuild--evanw
   delve:
     default: false
-    description: "Go debugger (dlv)"
-    requires: ["delve--go-delve"]
+    description: Go debugger (dlv)
     args: []
+    runtime_requires:
+    - ports/delve--go-delve
   gopls:
     default: false
-    description: "Go LSP server"
-    requires: ["gopls--golang"]
+    description: Go LSP server
     args: []
+    runtime_requires:
+    - ports/gopls--golang

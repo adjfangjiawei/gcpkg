@@ -1,0 +1,16 @@
+-- Active `use.lua` for `ports/haskell`: exposes ghc & cabal binary paths.
+local util = require("gcpkg.util")
+return {
+    activate = function(ctx, env, m)
+        if not m or not m.prefix then return end
+        if m.binaries and #m.binaries > 0 then
+            local sep = util.path_sep()
+            local binDir = util.join(m.prefix, "bin")
+            env.PATH = (env.PATH and env.PATH ~= "") and (binDir .. sep .. env.PATH) or binDir
+            if ctx and type(ctx.tools) == "table" then
+                ctx.tools.ghc = util.join(binDir, "ghc")
+                ctx.tools.cabal = util.join(binDir, "cabal")
+            end
+        end
+    end,
+}

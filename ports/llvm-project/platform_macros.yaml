@@ -1,0 +1,263 @@
+schema: 2
+# Layered trait-inherited platform macros, component registry, TableGen rules,
+# and OS channel mappings for atomic `ports/llvm-project/` (Section 7 & Boundary #67).
+# Consumed by `ports/llvm-project/_common.lua` and `llvm/config` + `clang/config`.
+
+release:
+  version: "23.1.7"
+  major: 23
+  minor: 1
+  patch: 7
+  version_range: "18.0.0..23.99.99"
+  url: "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.7/llvm-project-23.1.7.src.tar.xz"
+  sha256: "dad1251bcc0b96000c6dc68097b571b7de9794cb77c30c0adbd35d297de6923c"
+
+llvm_targets:
+  - X86
+  - AArch64
+  - ARM
+  - RISCV
+  - PowerPC
+  - WebAssembly
+  - NVPTX
+
+# Layered C/C++ preprocessor macros merged via `atomic.resolve_platform_macros(table, prof)`:
+# Order: base -> posix -> kernel:<k> -> os:<os> -> libc:<c> -> bits:<n> -> endian:<e> -> family:<f> -> arch:<a>
+llvm_macros:
+  base:
+    LLVM_VERSION_MAJOR: 23
+    LLVM_VERSION_MINOR: 1
+    LLVM_VERSION_PATCH: 7
+    LLVM_VERSION_STRING: '"23.1.7"'
+    PACKAGE_NAME: '"LLVM"'
+    PACKAGE_STRING: '"LLVM 23.1.7"'
+    PACKAGE_VERSION: '"23.1.7"'
+    PACKAGE_BUGREPORT: '"https://github.com/llvm/llvm-project/issues/"'
+    BUG_REPORT_URL: '"https://github.com/llvm/llvm-project/issues/"'
+    LLVM_ENABLE_THREADS: 1
+    LLVM_ENABLE_PLUGINS: 1
+    LLVM_ENABLE_ABI_BREAKING_CHECKS: 0
+    LLVM_ENABLE_REVERSE_ITERATION: 0
+    LLVM_FORCE_ENABLE_STATS: 0
+    LLVM_HAS_ATOMICS: 1
+    HAVE_ERRNO_H: 1
+    HAVE_FCNTL_H: 1
+    HAVE_SIGNAL_H: 1
+    HAVE_SYS_STAT_H: 1
+    HAVE_SYS_TYPES_H: 1
+    HAVE_STRERROR: 1
+    HAVE_STRERROR_R: 1
+    HAVE_DECL_STRERROR_S: 0
+    HAVE_ISATTY: 1
+    LLVM_ENABLE_ZLIB: 1
+    LLVM_ENABLE_ZSTD: 1
+    LLVM_ENABLE_CURL: 0
+    LLVM_ENABLE_HTTPLIB: 0
+    LLVM_ENABLE_LIBXML2: 0
+    LLVM_ENABLE_TERMINFO: 0
+    LLVM_ENABLE_LIBEDIT: 0
+    LLVM_ENABLE_LIBPFM: 0
+    LLVM_ENABLE_FFI: 0
+    LLVM_ENABLE_DIA_SDK: 0
+    LLVM_USE_INTEL_JITEVENTS: 0
+    LLVM_USE_OPROFILE: 0
+    LLVM_USE_PERF: 0
+    RETSIGTYPE: "void"
+  posix:
+    LLVM_ON_UNIX: 1
+    HAVE_DLFCN_H: 1
+    HAVE_DLOPEN: 1
+    HAVE_DLADDR: 1
+    HAVE_PTHREAD_H: 1
+    HAVE_PTHREAD_GETSPECIFIC: 1
+    HAVE_PTHREAD_RWLOCK_INIT: 1
+    HAVE_PTHREAD_MUTEX_LOCK: 1
+    HAVE_PTHREAD_SETNAME_NP: 1
+    HAVE_PTHREAD_GETNAME_NP: 1
+    HAVE_UNISTD_H: 1
+    HAVE_SYS_MMAN_H: 1
+    HAVE_SYS_PARAM_H: 1
+    HAVE_SYS_RESOURCE_H: 1
+    HAVE_SYS_TIME_H: 1
+    HAVE_SYS_IOCTL_H: 1
+    HAVE_TERMIOS_H: 1
+    HAVE_LINK_H: 1
+    HAVE_POSIX_SPAWN: 1
+    HAVE_GETPAGESIZE: 1
+    HAVE_GETRLIMIT: 1
+    HAVE_GETRUSAGE: 1
+    HAVE_SETRLIMIT: 1
+    HAVE_SYSCONF: 1
+    HAVE_FUTIMENS: 1
+    HAVE_FUTIMES: 1
+    HAVE_SIGALTSTACK: 1
+    HAVE_MALLINFO: 0
+    HAVE_MALLINFO2: 0
+    HAVE_SBRK: 1
+    HAVE_SETENV: 1
+    HAVE_UNSETENV: 1
+    HAVE_SYSEXITS_H: 1
+    LTDL_SHLIB_EXT: '".so"'
+    LLVM_PLUGIN_EXT: '".so"'
+    SHLIBEXT: '".so"'
+  kernel:
+    linux:
+      HAVE_LINUX_MAGIC_H: 1
+      HAVE_SYS_STATVFS_H: 1
+      HAVE_PROC_PID_RUSAGE: 0
+      HAVE_POSIX_FALLOCATE: 1
+      HAVE_FUTIMENS: 1
+      HAVE_PROC_SELF_EXE: 1
+    xnu:
+      HAVE_MACH_MACH_H: 1
+      HAVE_MALLOC_MALLOC_H: 1
+      HAVE_LINK_H: 0
+      HAVE_DECL_ARC4RANDOM: 1
+      LTDL_SHLIB_EXT: '".dylib"'
+      LLVM_PLUGIN_EXT: '".dylib"'
+      SHLIBEXT: '".dylib"'
+    freebsd:
+      HAVE_SYS_STATVFS_H: 1
+      HAVE_DECL_ARC4RANDOM: 1
+    nt:
+      LLVM_ON_UNIX: 0
+      HAVE_WINDOWS_H: 1
+      HAVE_DECL_STRERROR_S: 1
+      LTDL_SHLIB_EXT: '".dll"'
+      LLVM_PLUGIN_EXT: '".dll"'
+      SHLIBEXT: '".dll"'
+  libc:
+    glibc:
+      HAVE_BACKTRACE: 1
+      HAVE_EXECINFO_H: 1
+      HAVE_MALLINFO2: 1
+      HAVE_MALLOC_H: 1
+      HAVE_FE_ALL_EXCEPT: 1
+      HAVE_DECL_FE_GETENV: 1
+    musl:
+      HAVE_BACKTRACE: 0
+      HAVE_EXECINFO_H: 0
+      HAVE_MALLINFO2: 0
+      HAVE_MALLOC_H: 1
+    bionic:
+      HAVE_BACKTRACE: 0
+      HAVE_EXECINFO_H: 0
+      HAVE_MALLINFO2: 0
+      HAVE_POSIX_SPAWN: 0
+  arch:
+    x86_64:
+      LLVM_NATIVE_ARCH: "X86"
+      LLVM_NATIVE_TARGET: "LLVMInitializeX86Target"
+      LLVM_NATIVE_TARGETINFO: "LLVMInitializeX86TargetInfo"
+      LLVM_NATIVE_TARGETMC: "LLVMInitializeX86TargetMC"
+      LLVM_NATIVE_ASMPRINTER: "LLVMInitializeX86AsmPrinter"
+      LLVM_NATIVE_ASMPARSER: "LLVMInitializeX86AsmParser"
+      LLVM_NATIVE_DISASSEMBLER: "LLVMInitializeX86Disassembler"
+      LLVM_DEFAULT_TARGET_TRIPLE: '"x86_64-unknown-linux-gnu"'
+      LLVM_HOST_TRIPLE: '"x86_64-unknown-linux-gnu"'
+    aarch64:
+      LLVM_NATIVE_ARCH: "AArch64"
+      LLVM_NATIVE_TARGET: "LLVMInitializeAArch64Target"
+      LLVM_NATIVE_TARGETINFO: "LLVMInitializeAArch64TargetInfo"
+      LLVM_NATIVE_TARGETMC: "LLVMInitializeAArch64TargetMC"
+      LLVM_NATIVE_ASMPRINTER: "LLVMInitializeAArch64AsmPrinter"
+      LLVM_NATIVE_ASMPARSER: "LLVMInitializeAArch64AsmParser"
+      LLVM_NATIVE_DISASSEMBLER: "LLVMInitializeAArch64Disassembler"
+      LLVM_DEFAULT_TARGET_TRIPLE: '"aarch64-unknown-linux-gnu"'
+      LLVM_HOST_TRIPLE: '"aarch64-unknown-linux-gnu"'
+    riscv64:
+      LLVM_NATIVE_ARCH: "RISCV"
+      LLVM_NATIVE_TARGET: "LLVMInitializeRISCVTarget"
+      LLVM_NATIVE_TARGETINFO: "LLVMInitializeRISCVTargetInfo"
+      LLVM_NATIVE_TARGETMC: "LLVMInitializeRISCVTargetMC"
+      LLVM_NATIVE_ASMPRINTER: "LLVMInitializeRISCVAsmPrinter"
+      LLVM_NATIVE_ASMPARSER: "LLVMInitializeRISCVAsmParser"
+      LLVM_NATIVE_DISASSEMBLER: "LLVMInitializeRISCVDisassembler"
+      LLVM_DEFAULT_TARGET_TRIPLE: '"riscv64-unknown-linux-gnu"'
+      LLVM_HOST_TRIPLE: '"riscv64-unknown-linux-gnu"'
+    ppc64le:
+      LLVM_NATIVE_ARCH: "PowerPC"
+      LLVM_NATIVE_TARGET: "LLVMInitializePowerPCTarget"
+      LLVM_NATIVE_TARGETINFO: "LLVMInitializePowerPCTargetInfo"
+      LLVM_NATIVE_TARGETMC: "LLVMInitializePowerPCTargetMC"
+      LLVM_NATIVE_ASMPRINTER: "LLVMInitializePowerPCAsmPrinter"
+      LLVM_NATIVE_ASMPARSER: "LLVMInitializePowerPCAsmParser"
+      LLVM_NATIVE_DISASSEMBLER: "LLVMInitializePowerPCDisassembler"
+      LLVM_DEFAULT_TARGET_TRIPLE: '"powerpc64le-unknown-linux-gnu"'
+      LLVM_HOST_TRIPLE: '"powerpc64le-unknown-linux-gnu"'
+
+clang_macros:
+  base:
+    CLANG_VERSION_MAJOR: 23
+    CLANG_VERSION_MINOR: 1
+    CLANG_VERSION_PATCHLEVEL: 7
+    CLANG_VERSION_STRING: '"23.1.7"'
+    CLANG_DEFAULT_LINKER: '"lld"'
+    CLANG_DEFAULT_STD_C: '""'
+    CLANG_DEFAULT_STD_CXX: '""'
+    CLANG_DEFAULT_CXX_STDLIB: '""'
+    CLANG_DEFAULT_RTLIB: '""'
+    CLANG_DEFAULT_UNWINDLIB: '""'
+    CLANG_DEFAULT_OBJCOPY: '"llvm-objcopy"'
+    CLANG_OPENMP_NVPTX_DEFAULT_ARCH: '"sm_52"'
+    CLANG_HAS_LTO: 1
+    CLANG_ENABLE_ARCMT: 1
+    CLANG_ENABLE_OBJC_REWRITER: 1
+    CLANG_ENABLE_STATIC_ANALYZER: 1
+    CLANG_SPAWN_CC1: 0
+    CLANG_RESOURCE_DIR: '""'
+    C_INCLUDE_DIRS: '""'
+    DEFAULT_SYSROOT: '""'
+    GCC_INSTALL_PREFIX: '""'
+    BACKEND_PACKAGE_STRING: '"LLVM 23.1.7"'
+
+# TableGen rules invoked strictly for components needing generated `.inc` headers
+tablegen_rules:
+  llvm/ir:
+    tool: "ports/llvm-project/llvm/tools/llvm-tblgen"
+    include_dirs: ["llvm/include"]
+    outputs:
+      - { td: "llvm/include/llvm/IR/Attributes.td", out: "llvm/IR/Attributes.inc", flags: ["-gen-attrs"] }
+      - { td: "llvm/include/llvm/IR/Intrinsics.td", out: "llvm/IR/IntrinsicEnums.inc", flags: ["-gen-intrinsic-enums"] }
+      - { td: "llvm/include/llvm/IR/Intrinsics.td", out: "llvm/IR/IntrinsicImpl.inc", flags: ["-gen-intrinsic-impl"] }
+      - { td: "llvm/include/llvm/IR/RuntimeLibcalls.td", out: "llvm/IR/RuntimeLibcalls.inc", flags: ["-gen-runtime-libcalls"] }
+  llvm/option:
+    tool: "ports/llvm-project/llvm/tools/llvm-tblgen"
+    include_dirs: ["llvm/include"]
+    outputs: []
+  llvm/codegen:
+    tool: "ports/llvm-project/llvm/tools/llvm-tblgen"
+    include_dirs: ["llvm/include"]
+    outputs:
+      - { td: "llvm/include/llvm/CodeGen/VTS.td", out: "llvm/CodeGen/GenVT.inc", flags: ["-gen-vt"] }
+  clang/basic:
+    tool: "ports/llvm-project/clang/tools/clang-tblgen"
+    include_dirs: ["clang/include", "llvm/include"]
+    outputs:
+      - { td: "clang/include/clang/Basic/Diagnostic.td", out: "clang/Basic/DiagnosticCommonKinds.inc", flags: ["-gen-clang-diags-defs", "-clang-component=Common"] }
+      - { td: "clang/include/clang/Basic/Diagnostic.td", out: "clang/Basic/DiagnosticLexKinds.inc", flags: ["-gen-clang-diags-defs", "-clang-component=Lex"] }
+      - { td: "clang/include/clang/Basic/Diagnostic.td", out: "clang/Basic/DiagnosticParseKinds.inc", flags: ["-gen-clang-diags-defs", "-clang-component=Parse"] }
+      - { td: "clang/include/clang/Basic/Diagnostic.td", out: "clang/Basic/DiagnosticSemaKinds.inc", flags: ["-gen-clang-diags-defs", "-clang-component=Sema"] }
+      - { td: "clang/include/clang/Basic/Diagnostic.td", out: "clang/Basic/DiagnosticGroups.inc", flags: ["-gen-clang-diag-groups"] }
+      - { td: "clang/include/clang/Basic/Attr.td", out: "clang/Basic/AttrList.inc", flags: ["-gen-clang-attr-list"] }
+      - { td: "clang/include/clang/Basic/Attr.td", out: "clang/Basic/AttrSubMatchRulesList.inc", flags: ["-gen-clang-attr-subject-match-rule-list"] }
+  lld/elf:
+    tool: "ports/llvm-project/llvm/tools/llvm-tblgen"
+    include_dirs: ["lld/ELF", "llvm/include"]
+    outputs:
+      - { td: "lld/ELF/Options.td", out: "Options.inc", flags: ["-gen-opt-parser-defs"] }
+  lld/coff:
+    tool: "ports/llvm-project/llvm/tools/llvm-tblgen"
+    include_dirs: ["lld/COFF", "llvm/include"]
+    outputs:
+      - { td: "lld/COFF/Options.td", out: "Options.inc", flags: ["-gen-opt-parser-defs"] }
+  lld/macho:
+    tool: "ports/llvm-project/llvm/tools/llvm-tblgen"
+    include_dirs: ["lld/MachO", "llvm/include"]
+    outputs:
+      - { td: "lld/MachO/Options.td", out: "Options.inc", flags: ["-gen-opt-parser-defs"] }
+  lld/wasm:
+    tool: "ports/llvm-project/llvm/tools/llvm-tblgen"
+    include_dirs: ["lld/wasm", "llvm/include"]
+    outputs:
+      - { td: "lld/wasm/Options.td", out: "Options.inc", flags: ["-gen-opt-parser-defs"] }

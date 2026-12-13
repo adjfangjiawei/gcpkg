@@ -1,38 +1,46 @@
-schema: 1
-port: suites/lexer-parser
-version: "1.0.0"
-version_range: "1.0.0..99.99.99"
-compat_ring: 0
-license: "GPL-3.0-or-later"
-homepage: "https://www.gnu.org/software/bison/"
-description: "Self-contained parser and lexer generator suite (m4, flex, bison, re2c, gperf)"
+schema: 2
+port: ports/suites/lexer-parser
+version: 1.0.0
+version_range: 1.0.0..99.99.99
+license: GPL-3.0-or-later
+homepage: https://www.gnu.org/software/bison/
+description: Self-contained parser and lexer generator suite (m4, flex, bison, re2c, gperf)
 abi_surface: tool
-dependencies: []
-
-options: {}
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   m4:
     default: true
-    description: "GNU M4"
-    requires: ["toolchains/m4--gnu"]
+    description: GNU M4
     args: []
+    build_requires:
+    - ports/m4--gnu
   flex:
     default: true
-    description: "Flex lexer generator"
-    requires: ["toolchains/flex--westes"]
+    description: Flex lexer generator
     args: []
+    build_requires:
+    - ports/flex--westes
   bison:
     default: true
-    description: "GNU Bison parser generator"
-    requires: ["toolchains/bison--gnu"]
+    description: GNU Bison parser generator
     args: []
+    build_requires:
+    - ports/bison--gnu
   re2c:
     default: true
-    description: "re2c DFA lexer generator"
-    requires: ["toolchains/re2c--skvadrik"]
+    description: re2c DFA lexer generator
     args: []
+    runtime_requires:
+    - ports/re2c--skvadrik
   gperf:
     default: true
-    description: "GNU gperf perfect hash generator"
-    requires: ["toolchains/gperf--gnu"]
+    description: GNU gperf perfect hash generator
     args: []
+    runtime_requires:
+    - ports/gperf--gnu

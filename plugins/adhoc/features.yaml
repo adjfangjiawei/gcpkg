@@ -1,0 +1,28 @@
+schema: 2
+port: plugins/adhoc
+version: "2.0.0"
+version_range: "2.0.0..99.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/adjfangjiawei/gcpkg"
+description: "Tier-3 ad-hoc inline source builder for github:, url:, git:, and local: specs (sits above plugins/recipe, zero upward cycles)"
+abi_surface: tool
+provides:
+  - { cap: "@adhoc" }
+plugin:
+  entry: "share/gcpkg/plugin.lua"
+permissions:
+  exec: true
+default_mode: builtin
+
+modes:
+  builtin:
+    build_dependencies: []
+    runtime_dependencies:
+      - "plugins/recipe"
+      - "plugins/acquire/source-acquire"
+
+features:
+  git:
+    default: false
+    description: "Enable git: and head github: cloning via plugins/vcs/git"
+    runtime_requires: ["plugins/vcs/git"]

@@ -1,0 +1,49 @@
+schema: 2
+port: ports/llvm-project/polly
+version: 23.1.7
+version_range: 18.0.0..23.99.99
+license: Apache-2.0 WITH LLVM-exception
+homepage: https://polly.llvm.org
+description: LLVM Polly polyhedral loop & data-locality optimizer (polly/)
+url_template: https://github.com/llvm/llvm-project/releases/download/llvmorg-{version}/llvm-project-{version}.src.tar.xz
+abi_surface: cxx
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.7/llvm-project-23.1.7.src.tar.xz
+      sha256: "dad1251bcc0b96000c6dc68097b571b7de9794cb77c30c0adbd35d297de6923c"
+      strip: 1
+      extract_paths:
+      - '*/polly/lib/Support/*'
+      - '*/polly/lib/Analysis/*'
+      - '*/polly/include/polly/*'
+      - '*/polly/include/*'
+    build_dependencies:
+    - plugins/systems/cmake
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    - plugins/toolchain/c-toolchain
+    - plugins/acquire/source-acquire
+    runtime_dependencies:
+    - ports/llvm-project/llvm/config
+    - ports/llvm-project/llvm/passes
+    - ports/llvm-project/llvm/analysis
+features:
+  static:
+    default: true
+    description: Build static library for llvm-project/polly
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
+  shared:
+    default: false
+    description: Build shared library for llvm-project/polly with $ORIGIN RPATH
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static

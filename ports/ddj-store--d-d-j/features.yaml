@@ -1,27 +1,40 @@
-schema: 1
-port: ddj-store--d-d-j
-version: "0.0.2019-d7d1b56"
-version_range: "0.0.0..5.99.99"
-license: "MIT"
-homepage: "https://github.com/d-d-j/ddj_store"
-description: "Distributed time-series database on CUDA GPU cluster (ddj_store)"
+schema: 2
+port: ports/ddj-store--d-d-j
+version: 0.0.2019-d7d1b56
+version_range: 0.0.0..5.99.99
+license: MIT
+homepage: https://github.com/d-d-j/ddj_store
+description: Distributed time-series database on CUDA GPU cluster (ddj_store)
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 3
-driver_binding: "hard"
-source:
-  strip: 1
-  url: "https://codeload.github.com/d-d-j/ddj_store/tar.gz/d7d1b56c0067"
-dependencies: ["nvidia", "systems/cmake"]
-
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      url: https://codeload.github.com/d-d-j/ddj_store/tar.gz/d7d1b56c0067
+    build_dependencies:
+    - ports/cuda-toolkit--nvidia
+    - plugins/systems/cmake
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies:
+    - ports/cuda-toolkit--nvidia/cudart
+    - sys-ports/nvidia-driver[probe]
 features:
   static:
     default: true
-    description: "Build static libraries"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
+    description: Build static libraries
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libraries"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Build shared libraries
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static

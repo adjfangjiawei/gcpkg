@@ -1,0 +1,17 @@
+schema: 2
+port: plugins/arch/armv7
+version: "1.0.0"
+description: "CPU architecture factor plugin for ARMv7 32-bit (eabihf/softfp float-ABI distinction, VFPv3-D16/NEON probing)"
+provides:
+  - "@arch"
+  - "@arch:armv7"
+when:
+  arch: "armv7"
+cache_impact: build
+permissions:
+  fs_read:
+    - "/proc/cpuinfo"
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies: []

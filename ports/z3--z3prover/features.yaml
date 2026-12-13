@@ -1,99 +1,134 @@
-schema: 1
-port: z3--z3prover
-version: "5.5.0"
-version_range: "5.0.0..10.99.99"
-license: "MIT"
-homepage: "https://github.com/Z3Prover/z3"
-description: "Microsoft Z3 Theorem Prover and SMT Solver"
+schema: 2
+port: ports/z3--z3prover
+version: 5.5.0
+version_range: 5.0.0..10.99.99
+license: MIT
+homepage: https://github.com/Z3Prover/z3
+description: Microsoft Z3 Theorem Prover and SMT Solver
+url_template: https://codeload.github.com/Z3Prover/z3/tar.gz/refs/tags/z3-{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/Z3Prover/z3/tar.gz/refs/tags/z3-{version}"
-source:
-  strip: 1
-  url: "https://codeload.github.com/Z3Prover/z3/tar.gz/refs/tags/z3-5.5.0"
-dependencies: []
-channels:
-  apt: "libz3-dev"
-  dnf: "z3-devel"
-  brew: "z3"
-  pacman: "z3"
-  vcpkg: "z3"
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   z3_build_libz3_shared:
-    type: "bool"
+    type: bool
     default: false
-    define: "Z3_BUILD_LIBZ3_SHARED"
-    description: "Build shared libz3"
+    define: Z3_BUILD_LIBZ3_SHARED
+    description: Build shared libz3
   z3_build_executable:
-    type: "bool"
+    type: bool
     default: true
-    define: "Z3_BUILD_EXECUTABLE"
-    description: "Build z3 CLI binary"
+    define: Z3_BUILD_EXECUTABLE
+    description: Build z3 CLI binary
   z3_build_test_executables:
-    type: "bool"
+    type: bool
     default: false
-    define: "Z3_BUILD_TEST_EXECUTABLES"
-    description: "Build Z3 test executables"
+    define: Z3_BUILD_TEST_EXECUTABLES
+    description: Build Z3 test executables
   z3_enable_example_targets:
-    type: "bool"
+    type: bool
     default: false
-    define: "Z3_ENABLE_EXAMPLE_TARGETS"
-    description: "Build Z3 example targets"
+    define: Z3_ENABLE_EXAMPLE_TARGETS
+    description: Build Z3 example targets
   z3_build_python_bindings:
-    type: "bool"
+    type: bool
     default: false
-    define: "Z3_BUILD_PYTHON_BINDINGS"
-    description: "Build Z3 Python bindings"
-
+    define: Z3_BUILD_PYTHON_BINDINGS
+    description: Build Z3 Python bindings
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      url: https://codeload.github.com/Z3Prover/z3/tar.gz/refs/tags/z3-5.5.0
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/systems/cmake
+    - plugins/recipe
+    runtime_dependencies: []
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/apt
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/apt
+      package: libz3-dev
+    when:
+      os: linux
+  dnf:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/dnf
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/dnf
+      package: z3-devel
+    when:
+      os: linux
+  brew:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/brew
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/brew
+      package: z3
+    when:
+      os: macos
+  pacman:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/pacman
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/pacman
+      package: z3
+    when:
+      os: linux
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: z3
 features:
   no-tests:
     default: false
-    description: "Disable upstream test suite"
-    args: ["-DZ3_BUILD_TEST_EXECUTABLES=OFF"]
+    description: Disable upstream test suite
+    args:
+    - -DZ3_BUILD_TEST_EXECUTABLES=OFF
   static:
     default: true
-    description: "Build static libraries"
-    args: ["-DZ3_BUILD_LIBZ3_SHARED=OFF", "-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
+    description: Build static libraries
+    args:
+    - -DZ3_BUILD_LIBZ3_SHARED=OFF
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libraries"
-    args: ["-DZ3_BUILD_LIBZ3_SHARED=ON", "-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Build shared libraries
+    args:
+    - -DZ3_BUILD_LIBZ3_SHARED=ON
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static
   cmake:
     default: true
-    description: "Build from source via CMake + Ninja (default)"
-    requires: ["systems/cmake"]
-    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  system:
-    default: false
-    description: "Install via channels/system (scope=system)"
-    requires: ["channels/system"]
-    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  apt:
-    default: false
-    description: "Install via channels/apt (libz3-dev) (scope=system)"
-    requires: ["channels/apt"]
-    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
-  dnf:
-    default: false
-    description: "Install via channels/dnf (z3-devel) (scope=system)"
-    requires: ["channels/dnf"]
-    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
-  brew:
-    default: false
-    description: "Install via channels/brew (z3) (scope=system)"
-    requires: ["channels/brew"]
-    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
-  pacman:
-    default: false
-    description: "Install via channels/pacman (z3) (scope=system)"
-    requires: ["channels/pacman"]
-    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
-  vcpkg:
-    default: false
-    description: "Install via channels/vcpkg (z3) (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]
+    description: Build from source via CMake + Ninja (default)
+    build_requires:
+    - plugins/systems/cmake

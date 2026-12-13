@@ -1,45 +1,57 @@
-schema: 1
-port: minimp3--lieff
-version: "master"
-version_range: "master"
-license: "CC0-1.0"
-homepage: "https://github.com/lieff/minimp3"
-description: "Minimalistic, fast, single-header MP3 decoder in C (minimp3.h & minimp3_ex.h)"
+schema: 2
+port: ports/minimp3--lieff
+version: master
+version_range: master
+license: CC0-1.0
+homepage: https://github.com/lieff/minimp3
+description: Minimalistic, fast, single-header MP3 decoder in C (minimp3.h & minimp3_ex.h)
+url_template: https://codeload.github.com/lieff/minimp3/tar.gz/refs/heads/{version}
 abi_surface: header
-compat_ring: 0
-url_template: "https://codeload.github.com/lieff/minimp3/tar.gz/refs/heads/{version}"
-source:
-  url: "https://codeload.github.com/lieff/minimp3/tar.gz/refs/heads/master"
-  strip: 1
-  extract_paths: ["*/minimp3.h", "*/minimp3_ex.h", "*/LICENSE", "*/README.md"]
-dependencies: []
-channels:
-  vcpkg: "minimp3"
-
 options:
   only_mp3:
-    type: "bool"
+    type: bool
     default: false
-    defines_cpp: ["MINIMP3_ONLY_MP3"]
-    description: "Decode MPEG Layer III (MP3) only for smaller code size (MINIMP3_ONLY_MP3)"
+    defines_cpp:
+    - MINIMP3_ONLY_MP3
+    description: Decode MPEG Layer III (MP3) only for smaller code size (MINIMP3_ONLY_MP3)
   float_output:
-    type: "bool"
+    type: bool
     default: false
-    defines_cpp: ["MINIMP3_FLOAT_OUTPUT"]
-    description: "Output 32-bit float PCM samples instead of int16_t (MINIMP3_FLOAT_OUTPUT)"
+    defines_cpp:
+    - MINIMP3_FLOAT_OUTPUT
+    description: Output 32-bit float PCM samples instead of int16_t (MINIMP3_FLOAT_OUTPUT)
   no_simd:
-    type: "bool"
+    type: bool
     default: false
-    defines_cpp: ["MINIMP3_NO_SIMD"]
-    description: "Disable architecture-specific SIMD paths (MINIMP3_NO_SIMD)"
-
+    defines_cpp:
+    - MINIMP3_NO_SIMD
+    description: Disable architecture-specific SIMD paths (MINIMP3_NO_SIMD)
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/lieff/minimp3/tar.gz/refs/heads/master
+      strip: 1
+      extract_paths:
+      - '*/minimp3.h'
+      - '*/minimp3_ex.h'
+      - '*/LICENSE'
+      - '*/README.md'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: minimp3
 features:
   header-only:
     default: true
-    description: "Install minimp3.h and minimp3_ex.h into gcpkg store and compile C11 probe translation unit"
-    conflicts: ["vcpkg"]
-  vcpkg:
-    default: false
-    description: "Import minimp3 via channels/vcpkg (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["header-only"]
+    description: Install minimp3.h and minimp3_ex.h into gcpkg store and compile C11 probe translation unit

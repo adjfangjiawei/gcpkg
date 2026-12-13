@@ -1,125 +1,157 @@
-schema: 1
-port: tomlplusplus--marzer
-version: "3.5.1"
-version_range: "3.0.0..8.99.99"
-license: "MIT"
-homepage: "https://github.com/marzer/tomlplusplus"
-description: "Header-only TOML parser and serializer for C++17"
+schema: 2
+port: ports/tomlplusplus--marzer
+version: 3.5.1
+version_range: 3.0.0..8.99.99
+license: MIT
+homepage: https://github.com/marzer/tomlplusplus
+description: Header-only TOML parser and serializer for C++17
+url_template: https://codeload.github.com/marzer/tomlplusplus/tar.gz/refs/tags/v{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/marzer/tomlplusplus/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/marzer/tomlplusplus/tar.gz/refs/tags/v3.5.1"
-  strip: 1
-dependencies: []
-channels:
-  apt: "libtomlplusplus-dev"
-  dnf: "tomlplusplus-devel"
-  brew: "tomlplusplus"
-  pacman: "tomlplusplus"
-  vcpkg: "tomlplusplus"
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   build_examples:
-    type: "bool"
+    type: bool
     default: false
-    define: "BUILD_EXAMPLES"
-    description: "Build examples tree."
-
+    define: BUILD_EXAMPLES
+    description: Build examples tree.
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/marzer/tomlplusplus/tar.gz/refs/tags/v3.5.1
+      strip: 1
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/systems/cmake
+    - plugins/recipe
+    - plugins/systems/cc
+    runtime_dependencies: []
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/apt
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/apt
+      package: libtomlplusplus-dev
+    when:
+      os: linux
+  dnf:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/dnf
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/dnf
+      package: tomlplusplus-devel
+    when:
+      os: linux
+  brew:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/brew
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/brew
+      package: tomlplusplus
+    when:
+      os: macos
+  pacman:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/pacman
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/pacman
+      package: tomlplusplus
+    when:
+      os: linux
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: tomlplusplus
 features:
   install:
     default: true
-    description: "Install the include/toml++ tree and upstream's CMake package"
-    requires: []
+    description: Install the include/toml++ tree and upstream's CMake package
     args: []
   no-install:
     default: false
-    description: "Opt out of installing anything"
+    description: Opt out of installing anything
     args: []
-    conflicts: ["install"]
+    conflicts:
+    - install
   tests:
     default: true
-    description: "Build and run upstream's meson test suite (30 test TUs -> one tomlplusplus_tests binary, registered nine times, once per upstream locale: C, en_US, ja_JP, it_IT, tr_TR, fi_FI, fr_FR, zh_CN, de_DE)"
-    requires: []
+    description: 'Build and run upstream''s meson test suite (30 test TUs -> one tomlplusplus_tests binary, registered nine
+      times, once per upstream locale: C, en_US, ja_JP, it_IT, tr_TR, fi_FI, fr_FR, zh_CN, de_DE)'
     args: []
   no-tests:
     default: false
-    description: "Skip the upstream test suite"
-    args: ["-DBUILD_TESTING=OFF"]
-    conflicts: ["tests"]
+    description: Skip the upstream test suite
+    args:
+    - -DBUILD_TESTING=OFF
+    conflicts:
+    - tests
   cmake-package:
     default: true
-    description: "Assert upstream's lib/cmake/tomlplusplus/tomlplusplusConfig.cmake export"
-    requires: []
+    description: Assert upstream's lib/cmake/tomlplusplus/tomlplusplusConfig.cmake export
     args: []
   no-cmake-package:
     default: false
-    description: "Skip the CMake package assertions"
+    description: Skip the CMake package assertions
     args: []
-    conflicts: ["cmake-package"]
+    conflicts:
+    - cmake-package
   sanity:
     default: true
-    description: "Compile and run a consumer TU against the installed headers: parse scalars/arrays/nested tables/array-of-tables, mutate + serialize + re-parse, and toml::parse_error on a malformed document"
-    requires: []
+    description: 'Compile and run a consumer TU against the installed headers: parse scalars/arrays/nested tables/array-of-tables,
+      mutate + serialize + re-parse, and toml::parse_error on a malformed document'
     args: []
   no-sanity:
     default: false
-    description: "Opt out of the consumer TU"
+    description: Opt out of the consumer TU
     args: []
-    conflicts: ["sanity"]
+    conflicts:
+    - sanity
   docs:
     default: true
-    description: "Install README.md, CHANGELOG.md and CONTRIBUTING.md under share/doc/tomlplusplus"
-    requires: []
+    description: Install README.md, CHANGELOG.md and CONTRIBUTING.md under share/doc/tomlplusplus
     args: []
   no-docs:
     default: false
-    description: "Opt out of the documentation"
+    description: Opt out of the documentation
     args: []
-    conflicts: ["docs"]
+    conflicts:
+    - docs
   license:
     default: true
-    description: "Install LICENSE (MIT)"
-    requires: []
+    description: Install LICENSE (MIT)
     args: []
   no-license:
     default: false
-    description: "Opt out of the license file"
+    description: Opt out of the license file
     args: []
-    conflicts: ["license"]
+    conflicts:
+    - license
   cmake:
     default: true
-    description: "Build from source via CMake + Ninja (default)"
-    requires: ["systems/cmake"]
-    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  system:
-    default: false
-    description: "Install via channels/system (scope=system)"
-    requires: ["channels/system"]
-    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  apt:
-    default: false
-    description: "Install via channels/apt (libtomlplusplus-dev) (scope=system)"
-    requires: ["channels/apt"]
-    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
-  dnf:
-    default: false
-    description: "Install via channels/dnf (tomlplusplus-devel) (scope=system)"
-    requires: ["channels/dnf"]
-    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
-  brew:
-    default: false
-    description: "Install via channels/brew (tomlplusplus) (scope=system)"
-    requires: ["channels/brew"]
-    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
-  pacman:
-    default: false
-    description: "Install via channels/pacman (tomlplusplus) (scope=system)"
-    requires: ["channels/pacman"]
-    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
-  vcpkg:
-    default: false
-    description: "Install via channels/vcpkg (tomlplusplus) (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]
+    description: Build from source via CMake + Ninja (default)
+    build_requires:
+    - plugins/systems/cmake

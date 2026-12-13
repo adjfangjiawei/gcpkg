@@ -1,16 +1,21 @@
-schema: 1
-port: libdeflate--ebiggers/cli
-version: "1.27"
-version_range: "1.0.0..6.99.99"
-license: "MIT"
-homepage: "https://github.com/ebiggers/libdeflate"
-description: "Fast gzip/gunzip CLI tool linking atomic libdeflate"
+schema: 2
+port: ports/libdeflate--ebiggers/cli
+version: '1.27'
+version_range: 1.0.0..6.99.99
+license: MIT
+homepage: https://github.com/ebiggers/libdeflate
+description: Fast gzip/gunzip CLI tool linking atomic libdeflate
+url_template: https://codeload.github.com/ebiggers/libdeflate/tar.gz/refs/tags/v{version}
 abi_surface: tool
-compat_ring: 0
-url_template: "https://codeload.github.com/ebiggers/libdeflate/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/ebiggers/libdeflate/tar.gz/refs/tags/v1.27"
-  strip: 1
-dependencies: ["libdeflate--ebiggers"]
-
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/ebiggers/libdeflate/tar.gz/refs/tags/v1.27
+      strip: 1
+    build_dependencies:
+    - plugins/acquire/http-tar
+    runtime_dependencies:
+    - ports/libdeflate--ebiggers
 features: {}

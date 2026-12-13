@@ -1,166 +1,241 @@
-# 编写 port
+# 扩展与编写指南（Extending gcpkg）
 
-每个库占一个目录，只包含两个文件：
+本指南手把手演示如何编写标准 `schema: 2` 库端口、工具端口、能力插件（`plugins/*`）以及接入全新的操作系统、CPU 架构或硬件加速器——所有扩展均**零改动微内核代码**。
+
+---
+
+## 1. 编写一个标准 C/C++ 库端口（`ports/<name>/`）
+
+每个库端口包含至少三个核心文件（或由脚手架 `gcpkg port <name>` 生成）：
 
 ```text
-ports/<name>/build.lua
-ports/<name>/features.yaml
+ports/mylib--org/
+├── features.yaml        # 静态元数据、modes: 与 features: 唯一真源
+├── build.lua            # 构建与安装过程（严禁顶层无条件 require 条件插件！）
+├── use.lua              # 主动描述下游如何消费本端口
+└── examples/            # 真实调用库 API 的 6 构建系统示例（可选但强烈推荐）
 ```
 
-可以从模板开始：
-
-```bash
-gcpkg port new mylib
-gcpkg check --ports ./ports
-gcpkg graph mylib --ports ./ports
-gcpkg install mylib --ports ./ports
-```
-
-## features.yaml（静态元数据唯一真源）
-
-所有静态元数据（`port`、`version`、`version_range`、`license`、`homepage`、`description`、`abi_surface`、`stdlib_support`、`compat_ring`、`driver_binding`、`source`、`dependencies`、`build_dependencies`、`runtime_dependencies`、`executable`、`run_mode`、`channels`、`options`、`features`）一律声明在 `features.yaml` 中，由内核自动水合到 `spec` 与 `ctx`；**严禁在 `build.lua` 中硬编码静态描述信息**，且必须显式声明所需构建系统（如 `systems/cmake`、`systems/meson`、`systems/gn`、`systems/make`、`systems/autotools`）与安装渠道（`channels/*`）：
+### 1.1 `features.yaml`
 
 ```yaml
-schema: 1
-port: mylib--org
+schema: 2
+port: ports/mylib--org
 version: "1.2.3"
 version_range: "1.0.0..1.99.99"
 license: "MIT"
 homepage: "https://example.com/mylib"
-description: "Short description"
+description: "Example C library"
 abi_surface: c
 url_template: "https://example.com/mylib-{version}.tar.gz"
-source:
-  url: "https://example.com/mylib-1.2.3.tar.gz"
-  sha256: "64-hex-character-sha256"
-  strip: 1
-dependencies: ["zlib--madler"]
-channels:
-  apt: "libmylib-dev"
-  dnf: "mylib-devel"
-  brew: "mylib"
-  pacman: "mylib"
-  vcpkg: "mylib"
+default_mode: source
+
+modes:
+  source:
+    source:
+      url: "https://example.com/mylib-1.2.3.tar.gz"
+      sha256: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      strip: 1
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    runtime_dependencies:
+      - "ports/zlib--madler"
+
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "libmylib-dev"
+      provides_features: ["static", "shared"]
 
 features:
   static:
     default: true
-    description: "Build static library"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
     conflicts: ["shared"]
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
   shared:
     default: false
-    description: "Build shared library"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
     conflicts: ["static"]
-  cmake:
-    default: true
-    description: "Build via CMake + Ninja"
-    requires: ["systems/cmake"]
-    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  system:
-    default: false
-    description: "Install via auto-detected OS channel (scope=system)"
-    requires: ["channels/system"]
-    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+    args: ["-DBUILD_SHARED_LIBS=ON"]
 ```
 
-## build.lua（纯构建过程）
+### 1.2 `build.lua`
 
-`build.lua` 只描述构建逻辑与导出表，静态元数据由内核从 `features.yaml` 自动水合：
+> **关键规范**：所有端口/插件脚本在封印的 `_ENV` 中执行（无 `gcpkg.sys`、无全局 `load`），加载同目录或家族辅助脚本使用 `load_local("_common.lua")`，在 `build(ctx)` 激活分支内通过 `ctx.use("plugins/...")` 按需获取依赖插件。
 
 ```lua
-local recipe = require("gcpkg.recipe")
+return {
+    build = function(ctx)
+        if ctx.mode == "apt" then
+            local apt = ctx.use("plugins/channels/apt")
+            return apt.install_pkg(ctx, ctx.mode_def.channel, {
+                version_range = ctx.doc and ctx.doc.version_range,
+            })
+        end
 
-return recipe.cmake {
-    cmake = {
-        defines = {
-            BUILD_TESTING = "OFF",
-            CMAKE_BUILD_TYPE = "Release",
-            CMAKE_INSTALL_LIBDIR = "lib",
-        },
-        args = {},
-    },
-    exports = {
-        includes = { "@PREFIX@/include" },
-        libdirs = { "@LIBDIR@" },
-        libs = { "mylib" },
-        binaries = {},
-    },
+        local recipe = ctx.use("plugins/recipe")
+        local spec = recipe.cmake({
+            cmake = {
+                defines = {
+                    BUILD_TESTING = "OFF",
+                    CMAKE_INSTALL_LIBDIR = "lib",
+                },
+            },
+            exports = {
+                includes = { "@PREFIX@/include" },
+                libdirs = { "@LIBDIR@" },
+                libs = { "mylib" },
+            },
+        })
+        return spec.build(ctx)
+    end,
 }
 ```
 
-`@PREFIX@` 展开为本次安装 prefix；`@LIBDIR@` 展开为 `lib` 或 `lib64`。`exports` 中的函数会在构建后按 `ctx` 求值。对于 `recipe.header` 纯头文件库，内核会自动生成可重定位的 `lib/pkgconfig/<slug>.pc` 与 `lib/cmake/<slug>/<slug>Config.cmake` 导出，支持 CMake / Meson / GN / Makefile / Shell 全构建系统消费。
-
-## 声明式 recipe
-
-`gcpkg.recipe` 提供以下构建类型：
-
-| 函数 / kind | 适用上游 | 主要配置 |
-| --- | --- | --- |
-| `recipe.cmake` | CMake | `cmake.defines`、`cmake.args`、`cmake.generator`、`cmake.jobs` |
-| `recipe.meson` | Meson | `meson.options`、`meson.args`、`meson.libdir` |
-| `recipe.autotools` | Autotools | `autotools.args`、`autotools.install_target` |
-| `recipe.make` | 手写 Makefile | `make.vars`、`make.targets`、`make.install_target` |
-| `recipe.gn` | GN + Ninja | `gn.args`、`gn.targets`、`gn.gn`、`gn.ninja` |
-| `recipe.python` | setup.py / pip | `python.args`、`python.mode` |
-| `recipe.cargo` | Rust crate | `cargo.args` |
-| `recipe.header` | 纯头文件库 | `header.headers`、`header.include`、`header.flags` |
-
-`recipe.header` 会把指定头文件复制到 `<prefix>/include`，把 `license_files` 复制到 `<prefix>/share/doc/<name>`，自动生成可重定位的 `.pc` 与 `*Config.cmake` 导出（如未自建），并编译一个生成的 probe translation unit，使编译数据库包含该库的真实编译命令。`prelude` 可加入需要先包含的标准头，`cxx = false` 可切换为 C probe。
-
-## examples/（统一 6 构建系统示例）
-
-每个库及其原子子包都应提供 `examples/` 目录，只依赖该最小原子包本身，并在同一示例目录内提供 `gcpkg.yaml`、`src/main.*`、`build.lua`、`CMakeLists.txt`、`meson.build`、`BUILD.gn` + `.gn` + `gn/`（切勿命名为 `build/`）、`Makefile` 与 `build.sh`。
-
-GN 构建通过 `recipe.gn` / `gcpkg.build.gn` 接入；`gn gen --export-compile-commands` 与 `ninja` 产生的原生 compdb 会合并到统一数据库。
-
-## 自定义步骤
+### 1.3 `use.lua`
 
 ```lua
-port.pre_build = function(ctx)
-    ctx.exec({ "autoreconf", "-fi" }, { cwd = ctx.src, log = ctx.log })
-end
+local util = require("gcpkg.util")
 
-port.post_install = function(ctx)
-    local fs = require("gcpkg.fs")
-    local util = require("gcpkg.util")
-    local doc = util.join(ctx.prefix, "share", "doc", "mylib")
-    fs.mkdirs(doc)
-    ctx.exec({ "cp", "-a", util.join(ctx.src, "LICENSE"), doc }, { log = ctx.log })
-end
-
-port.build = function(ctx)
-    -- 完全自定义构建；返回 exports 表
-end
+return {
+    activate = function(_, env, manifest)
+        if manifest and manifest.prefix then
+            env.MYLIB_PREFIX = manifest.prefix
+        end
+    end,
+}
 ```
 
-`ctx` 提供 `src`、`build_dir`、`prefix`、`exec`、`log`、`env`、`jobs`、`compiler`、`record`、`feature_args()`、`all_dependencies` 等字段。`ctx.compiler.cc/cxx` 是实际选中的 clang；`ctx.env` 已包含 target/sysroot flags 与 `GCPKG_COMPILER_FLAGS`，拦截层会把这些 flags 注入真实编译器 argv 并写进 compdb。自定义 `build(ctx)` 仍需返回 `includes`、`libdirs`、`libs`、`binaries` 与可选 `compdb_files`。
-
-## 编译期/运行期依赖分离与可执行插件 Port
-
-- **依赖分离**：在 `features.yaml` 中可使用 `build_dependencies` / `build_requires`（仅编译期可见，不进入运行期 `LD_LIBRARY_PATH` 与运行期迁移闭包）和 `runtime_dependencies` / `runtime_requires`（仅运行期与迁移期有效）；传统 `dependencies` / `requires` 同时用于编译期与运行期。
-- **可执行 Port 与原生 `.so` 插件**：声明 `executable: true` 与 `run_mode: service | task`，在 `build.lua` 中实现 `run = function(ctx) ... end`（通过 `ctx.plugin("<port>")` 零重编译调用已注册的原生 `.so` 插件、`ctx.ready({...})` 发布服务端点、`ctx.service("<svc>")` 发现上游服务）。完整编写与 `gcpkg run` 编排指南见 [PLUGINS_AND_RUNTIME.md](PLUGINS_AND_RUNTIME.md)。
-- **大仓原子化标杆**：参考 `ports/abseil/_common.lua`（CMake 原子子包 + 聚合 `abslConfig.cmake`）与 `ports/ffmpeg/_common.lua` + `platform_macros.yaml`（纯 Lua `check_deps` + 单组件 `atomic.mk`，零 `./configure` 与根 `Makefile`）。
-
-## 特性与多版本（features.yaml）
-
-`args` 会追加到 recipe 的构建参数。`requires` / `build_requires` / `runtime_requires` 可引入条件依赖（如 `systems/cmake`、`channels/apt`、`nv-codec-headers--ffmpeg`）；`conflicts` 阻止互斥特性；`provides`、`defines`、`env` 可按需使用。伞包（`recipe.meta {}` 或零重编聚合 `Config.cmake`）的 `dependencies` 保持为空 `[]`，全部子模块显式列在 `features:` 中。
-
-多版本 port 在 `features.yaml` 中声明 `versions:`，每个版本给出独立 `source.url` 与 `source.sha256`，也可以覆盖 `dependencies`。`gcpkg versions PORT` 列出可用版本，`PORT@VERSION` 选择指定版本。
-
-## 外部 SDK 与系统组件
-
-需要登录或专有 SDK 的库可以写成 `gcpkg.build.external` 声明式 port，用环境变量指向本机已安装的 SDK。`gcpkg externals` 会列出这些 port 与所需变量。系统 `-dev` 包通过 `pkgconfig` backend 接入，不下载源码。
-
-## 维护清单
-
-仓库的 `tools/*-catalog.tsv` 保存了批量 port 的来源、版本、校验值、URL 与描述；`tools/gen-*-ports.py` 从清单生成标准两文件 port。新增单个库时直接写两个文件即可；批量新增时保持清单与生成脚本一致，并用以下命令检查：
+### 1.4 校验与试装
 
 ```bash
-gcpkg check --ports ./ports
-gcpkg graph mylib --ports ./ports
-gcpkg install mylib --ports ./ports --no-cache
+PORTS="./plugins:./sys-ports:./ports"
+gcpkg check --ports "$PORTS"
+gcpkg graph ports/mylib--org --ports "$PORTS"
+gcpkg install --ports "$PORTS" ports/mylib--org
 ```
 
-port 文件只描述上游来源和构建选项，不写本机专用路径，不修改上游源码。
+---
+
+## 2. 编写大型多模块原子家族
+
+拆解大型上游仓库（如 LLVM、FFmpeg、OpenSSL、Abseil、GLib、util-linux、ncurses）时，严格遵守以下模式：
+1. **外置静态平台宏**：将平台宏与组件规则表写入家族根目录 `platform_macros.yaml`，按分层特征继承（`base → posix → kernel → os → libc → bits → endian → family → arch`）经 `atomic.resolve_platform_macros(table, prof)` 自动合并；
+2. **家族构建引擎 `_common.lua`**：同族子包统一通过 `load_local("../_common.lua")` 引入（`_common.lua` 自动纳入构建指纹）；
+3. **定向解压与轻量单组件构建**：在每个子包 `modes.source.source.extract_paths` 仅解压本组件所需源码与头文件，使用 `plugins/systems/cc` 或生成的极简单组件 `CMakeLists.txt` 构建；**严禁运行上游顶层巨型配置脚本，严禁在 `post_install` 删除兄弟库/`bin/`/`.pc`**（`gcpkg check` 通过 `E_ATOMIC_MONOLITH_CONFIGURE` 与 `E_ATOMIC_PRUNE_FORBIDDEN` 硬拦截）；
+4. **纯相对可重定位导出**：使用 `recipe.atomic.write_cmake_config(...)`（带全局防重入守卫、`IMPORTED_SONAME` 与纯相对 `PATHS "${CMAKE_CURRENT_LIST_DIR}/../../../../<dep-key>/..."`）与 `recipe.atomic.write_pc(...)`（`prefix=${pcfiledir}/../..`），共享库统一设 `VERSION`/`SOVERSION` 与 `$ORIGIN` / `@loader_path` RPATH；
+5. **6 构建系统真实 API 示例**：在 `examples/01-basic/` 中提供真实调用核心 API 并断言结果的 `gcpkg.yaml`、`src/main.*`、`build.lua`、`CMakeLists.txt`、`meson.build`、`BUILD.gn` + `.gn` + `gn/`（切勿命名 `build/`）、`Makefile` 与 `build.sh`。
+
+---
+
+## 3. 编写能力插件（`plugins/<category>/<name>/`）
+
+任何能力（新下载器、新解压器、新 VCS、新构建系统、新 Store 协议、新 CLI 命令、新 OS/架构/硬件 ABI 轴）均为标准端口，包含 `features.yaml` + `build.lua` + `plugin.lua`。
+
+### `features.yaml`
+
+```yaml
+schema: 2
+port: plugins/acquire/my-http
+version: "1.0.0"
+provides:
+  - "@http"
+cache_impact: transport
+default_mode: default
+permissions:
+  net: true
+  exec: true
+plugin:
+  entry: "share/gcpkg/plugin.lua"
+modes:
+  default:
+    build_dependencies: []
+    runtime_dependencies:
+      - "plugins/acquire/proxy"
+      - "ports/curl"
+features: {}
+```
+
+### `build.lua`
+
+```lua
+return {
+    build = function(ctx)
+        return ctx.install_plugin_files({ "plugin.lua" })
+    end,
+}
+```
+
+### `plugin.lua`（无全局副作用的纯作用域工厂）
+
+```lua
+return {
+    init = function(scope, manifest)
+        local proxy = scope:use("plugins/acquire/proxy")
+        local curlDep = scope:dep("ports/curl")
+        local curlBin = curlDep.bin_map and curlDep.bin_map.curl
+
+        local api = {
+            download = function(url, dstPath, opts)
+                local pEnv = proxy.env_for(url, opts)
+                scope:exec({ curlBin, "-fsSL", "-o", dstPath, url }, {
+                    env = pEnv,
+                    clean_env = true,
+                    log = opts and opts.log,
+                })
+                return dstPath
+            end,
+        }
+
+        return {
+            api = api,
+            services = { http = { my_http = { name = "my-http", impl = api, priority = 20 } } },
+        }
+    end,
+}
+```
+
+使用自定义插件无缝替换全局 `@http` 提供者：
+
+```bash
+gcpkg install --ports ./my-plugins:./plugins:./sys-ports:./ports \
+  --provider @http=plugins/acquire/my-http \
+  ports/zlib--madler
+```
+
+---
+
+## 4. 接入全新 OS、CPU 架构或硬件加速器（0 行改动核心）
+
+目标画像采用正交因子分解（`binfmt × os × arch × libc × stdlib × hw`），新增任意平台或硬件只需添加 1 个自包含插件目录：
+
+- **新增 OS**（如 `plugins/os/haiku/`）：声明 `provides: ["@os"]` 与 `runtime_dependencies: ["plugins/binfmt/elf"]`，自带 `facts.yaml`（`os`/`kernel`/`posix`/`shared_ext`/`llvm_triple_template`）与 `plugin.lua`（实现 `rpath_flags`、`verify_macros` 与 `abi_axes` 的 `probe_host`/`inspect_artifact`/`slot_key_part`/`compare_host`/`needs_relocate`）；
+- **新增 CPU 架构**（如 `plugins/arch/sparc64/`）：声明 `provides: ["@arch"]`，自带 `facts.yaml`（`family`/`bits`/`endian`/`isa_ranks`/`llvm_arch`）与 `plugin.lua`（实现 `compiler_flags(isa)`、`verify_macros` 与 `abi_axes`）；
+- **新增硬件/加速器**（如 `plugins/hw/ascend/`）：声明 `provides: ["@hw:ascend"]`，自带 `facts.yaml` 与 `plugin.lua`（实现设备驱动探测与专用 ABI 轴）。
+
+启用方式：通过 `--target="os=freebsd,arch=ppc64le,libc=freebsd-libc,stdlib=libc++"` 或 `--target="...,hw=ascend"` 直接组合，自动参与四元组 DAG、输入寻址 `slot_key` 与全轴 ABI 校验。
+
+---
+
+## 5. `build(ctx)` 与 `scope` 核心沙箱接口速查
+
+| 接口 | 说明 |
+| --- | --- |
+| `ctx.dep(portIdOrCap)` | 获取声明依赖闭包内已安装 manifest（含 `prefix`、`bin_map`、`binaries`、`includes`、`libdirs`、`libs`、`key`、`abi`） |
+| `ctx.use(portIdOrCap)` | 获取声明依赖闭包内已安装插件的 `api` 表（未声明报 `E_UNDECLARED_PLUGIN_DEPENDENCY`） |
+| `ctx.has(portIdOrCap)` | 判断某插件或 `@capability` 是否在当前依赖闭包内 |
+| `ctx.service(cat, name)` | 在当前作用域内检索服务 |
+| `ctx.plugin(portId)` | 校验全轴 ABI 后加载依赖闭包内已安装的原生 `.so` 插件 |
+| `ctx.fs` | 经读写边界与 symlink 逃逸检查的权限代理文件系统 |
+| `ctx.exec(argv, opts)` / `ctx.capture(argv, opts)` | 强制 `clean_env = true` 且 `PATH` 仅包含已安装依赖 `binaries` 的进程执行原语（支持 `limits = { memory_mb, cpu_seconds, max_fds, max_pids }`） |
+| `ctx.secret(name)` | 读取 `permissions.secrets` 授权密钥并自动脱敏 |
+| `ctx.install_plugin_files(list)` | 微内核纯文件安装原语，将插件脚本/YAML 安装到 `<prefix>/share/gcpkg/` |
+| `load_local(relPath)` | 在当前封印 `_ENV` 内加载同端口或同家族目录的辅助 Lua 脚本 |

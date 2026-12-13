@@ -1,19 +1,24 @@
-schema: 1
-port: virtualdub2--shekh
-version: "17"
-version_range: "17..9999.99.99"
-license: "GPL-2.0-or-later"
-homepage: "https://github.com/shekh/VirtualDub2"
-description: "VirtualDub2 streamlined video capture and linear processing utility for Windows"
+schema: 2
+port: ports/virtualdub2--shekh
+version: '17'
+version_range: 17..9999.99.99
+license: GPL-2.0-or-later
+homepage: https://github.com/shekh/VirtualDub2
+description: VirtualDub2 streamlined video capture and linear processing utility for Windows
 abi_surface: tool
-compat_ring: 0
-source:
-  strip: 1
-  url: "https://codeload.github.com/shekh/VirtualDub2/tar.gz/refs/tags/v17"
-dependencies: []
-
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      url: https://codeload.github.com/shekh/VirtualDub2/tar.gz/refs/tags/v17
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   default:
     default: true
-    description: "Default build configuration"
+    description: Default build configuration
     args: []

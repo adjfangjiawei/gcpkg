@@ -1,31 +1,40 @@
-schema: 1
-port: pocketpy
-version: "2.2.0"
-version_range: "2.0.0..7.99.99"
-license: "MIT"
-homepage: "https://pocketpy.dev"
-description: "Umbrella bundle for PocketPy (libpocketpy C11 library + pocketpy-cli interpreter)"
+schema: 2
+port: ports/pocketpy
+version: 2.2.0
+version_range: 2.0.0..7.99.99
+license: MIT
+homepage: https://pocketpy.dev
+description: Umbrella bundle for PocketPy (libpocketpy C11 library + pocketpy-cli interpreter)
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-dependencies: []
-
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   lib:
     default: true
-    description: "Include pocketpy/lib"
-    requires: ["pocketpy/lib"]
+    description: Include pocketpy/lib
+    runtime_requires:
+    - ports/pocketpy/lib
   cli:
     default: true
-    description: "Include pocketpy CLI interpreter binary"
-    requires: ["pocketpy/cli"]
+    description: Include pocketpy CLI interpreter binary
+    runtime_requires:
+    - ports/pocketpy/cli
   static:
     default: true
-    description: "Select static libpocketpy (default)"
+    description: Select static libpocketpy (default)
     args: []
-    conflicts: ["shared"]
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Select shared libpocketpy"
+    description: Select shared libpocketpy
     args: []
-    conflicts: ["static"]
+    conflicts:
+    - static

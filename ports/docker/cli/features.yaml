@@ -1,26 +1,32 @@
-schema: 1
-port: docker/cli
-version: "29.10.2"
-version_range: "29.0.0..34.99.99"
-license: "Apache-2.0"
-homepage: "https://github.com/docker/cli"
-description: "Official Docker command-line interface (docker)"
+schema: 2
+port: ports/docker/cli
+version: 29.10.2
+version_range: 29.0.0..34.99.99
+license: Apache-2.0
+homepage: https://github.com/docker/cli
+description: Official Docker command-line interface (docker)
 abi_surface: tool
-compat_ring: 0
-source:
-  strip: 1
-  url: "https://codeload.github.com/docker/cli/tar.gz/refs/tags/v29.10.2"
-dependencies: ["toolchains/golang"]
-
+exports_link_artifacts: false
 options:
   strip_symbols:
-    type: "bool"
+    type: bool
     default: true
-    flag_on: "-ldflags=-s -w"
-    description: "Strip DWARF and symbol table"
-
+    flag_on: -ldflags=-s -w
+    description: Strip DWARF and symbol table
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      url: https://codeload.github.com/docker/cli/tar.gz/refs/tags/v29.10.2
+    build_dependencies:
+    - ports/golang
+    - plugins/acquire/http-tar
+    - plugins/systems/go
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   default:
     default: true
-    description: "Build with gcpkg golang toolchain"
+    description: Build with gcpkg golang toolchain
     args: []

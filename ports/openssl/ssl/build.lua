@@ -1,30 +1,18 @@
--- openssl-ssl 3.4.1 -- atomic OpenSSL libssl component port.
-local recipe = require("gcpkg.recipe")
-local fs = require("gcpkg.fs")
-local util = require("gcpkg.util")
-return recipe.make {
-    pre_build = function(ctx)
-        local cmd = { "perl", "Configure", ctx.os:lower() .. "-" .. ctx.arch }
-        local args = {
-            "--prefix=" .. ctx.prefix,
-            "--openssldir=" .. util.join(ctx.prefix, "ssl"),
-            "--libdir=lib",
-            "CC=" .. ctx.env.CC,
-            "CXX=" .. ctx.env.CXX,
-        }
-        cmd = util.concat(cmd, ctx.all_args(args))
-        ctx.exec(cmd, { cwd = ctx.src, log = ctx.log, env = ctx.env })
-    end,
-    make = { pass_args = false, targets = { "build_libs" }, install_target = "install_dev" },
-    post_install = function(ctx)
-        for _, other in ipairs({ "crypto" }) do
-            for _, f in ipairs(fs.listdir(util.join(ctx.prefix, "lib")) or {}) do
-                if f:match("^lib" .. other .. "[%.]") then
-                    fs.rm(util.join(ctx.prefix, "lib", f))
-                end
-            end
-            fs.rm(util.join(ctx.prefix, "lib", "pkgconfig", "lib" .. other .. ".pc"))
-        end
-    end,
-    exports = { includes = { "@PREFIX@/include" }, libdirs = { "@LIBDIR@" }, libs = { "ssl" }, link_flags = { "-lpthread", "-ldl" }, binaries = {} },
+-- Atomic `ports/openssl/ssl` (Boundary #48 — lightweight CMake, links atomic ports/openssl/crypto).
+local common = load_local("../_common.lua")
+return common.component {
+    lib_name = "ssl",
+    pc_name = "libssl",
+    cmake_package = "OpenSSLSSL",
+    cmake_target = "OpenSSL::SSL",
+    src_dirs = { "ssl" },
+    install_headers = {
+        { src = "include/openssl/ssl.h", dst = "openssl/ssl.h" },
+        { src = "include/openssl/ssl2.h", dst = "openssl/ssl2.h" },
+        { src = "include/openssl/ssl3.h", dst = "openssl/ssl3.h" },
+        { src = "include/openssl/tls1.h", dst = "openssl/tls1.h" },
+        { src = "include/openssl/dtls1.h", dst = "openssl/dtls1.h" },
+        { src = "include/openssl/srtp.h", dst = "openssl/srtp.h" },
+        { src = "include/openssl/quic.h", dst = "openssl/quic.h" },
+    },
 }

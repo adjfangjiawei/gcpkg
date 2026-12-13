@@ -1,20 +1,26 @@
-schema: 1
-port: quickjs--bellard/cli
-version: "2025-04-26"
-version_range: "2025-04-26..9999.99.99"
-license: "MIT"
-homepage: "https://bellard.org/quickjs/"
-description: "QuickJS CLI interpreter (qjs) and bytecode-to-C compiler (qjsc) linking atomic libquickjs"
+schema: 2
+port: ports/quickjs--bellard/cli
+version: '2025-04-26'
+version_range: 2025-04-26..9999.99.99
+license: MIT
+homepage: https://bellard.org/quickjs/
+description: QuickJS CLI interpreter (qjs) and bytecode-to-C compiler (qjsc) linking atomic libquickjs
+url_template: https://bellard.org/quickjs/quickjs-{version}.tar.xz
 abi_surface: tool
-compat_ring: 0
-url_template: "https://bellard.org/quickjs/quickjs-{version}.tar.xz"
-source:
-  url: "https://bellard.org/quickjs/quickjs-2025-04-26.tar.xz"
-  strip: 1
-dependencies: ["quickjs--bellard/libquickjs"]
-
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://bellard.org/quickjs/quickjs-2025-04-26.tar.xz
+      strip: 1
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/systems/cc
+    runtime_dependencies:
+    - ports/quickjs--bellard/libquickjs
 features:
   default:
     default: true
-    description: "Build qjs and qjsc CLI binaries linking libquickjs"
+    description: Build qjs and qjsc CLI binaries linking libquickjs
     args: []

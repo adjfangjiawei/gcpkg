@@ -1,22 +1,21 @@
-// gcpkg C++ runtime.
+// gcpkg C++20 Microkernel Runtime.
 //
-// Design: this binary is a fast, thread-safe C++ microkernel embedding Lua 5.4
-// in a sandboxed environment. It exposes high-speed native OS, crypto, JSON,
-// YAML, filesystem, and multi-VM concurrency primitives (`gcpkg.sys.*`) and
-// hands control to `lua/main.lua`. All package-manager policy -- ports,
-// features, build systems, triplets, install channels -- stays data/Lua driven.
+// Strictly 7 irreducible OS/VM primitive groups (seL4 minimality):
+//   1. Sandboxed Lua 5.4 VM, sealed _ENV chunk loader, generic multi-VM scheduler
+//   2. Native shared-library loader (RTLD_NOW|RTLD_LOCAL / LoadLibrary) + append-only ABI
+//   3. Filesystem + OS advisory file locks (flock / LockFileEx)
+//   4. Generic argv process & non-blocking byte-stream pipes + process groups
+//   5. Time & atomic SIGINT/SIGTERM signal state
+//   6. Raw host bootstrap facts (uname, path_sep, nproc, exe, cwd)
+//   7. Pure data codecs (YAML/JSON) & zero-dependency SHA-256
+//
+// ZERO business libraries or concepts (NO libcurl, NO libarchive, NO OpenSSL,
+// NO compiler interceptor, NO PTY, NO OS/Arch ABI tables).
 #include <lua.hpp>
 #include <yaml-cpp/yaml.h>
 
-#include <sys/stat.h>
-#include <unistd.h>
-#if defined(_WIN32)
-#include <windows.h>
-#else
-#include <dlfcn.h>
-#endif
-
 #include <algorithm>
+#include <atomic>
 #include <cctype>
 #include <cerrno>
 #include <chrono>
@@ -26,7 +25,6 @@
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
-#include <fstream>
 #include <iostream>
 #include <limits>
 #include <mutex>
@@ -35,11 +33,29 @@
 #include <unordered_map>
 #include <vector>
 
-#include "BuiltinIO.h"
+#if defined(_WIN32)
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <sys/stat.h>
+#include <windows.h>
+#else
+#include <dlfcn.h>
+#include <sys/stat.h>
+#include <sys/utsname.h>
+#include <unistd.h>
+#if defined(__APPLE__)
+#include <mach-o/dyld.h>
+#elif defined(__FreeBSD__)
+#include <sys/sysctl.h>
+#endif
+#endif
+
 #include "FastJson.h"
 #include "PluginABI.h"
 #include "Process.h"
 #include "Scheduler.h"
+#include "Sha256.h"
 
 namespace fs = std::filesystem;
 
@@ -50,6 +66,64 @@ namespace {
 char kEnvKey = 0;
 char kLoadedKey = 0;
 std::mutex g_logMutex;
+
+void handleSignal(int) {
+    setInterrupted(true);
+}
+
+#if defined(_WIN32)
+std::wstring utf8ToWide(const char* s) {
+    if (!s || !*s) return L"";
+    int n = MultiByteToWideChar(CP_UTF8, 0, s, -1, nullptr, 0);
+    if (n <= 1) return L"";
+    std::wstring w(static_cast<std::size_t>(n - 1), L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, s, -1, w.data(), n - 1);
+    return w;
+}
+
+fs::path fsPathFromUtf8(const char* s) {
+    if (!s || !*s) return fs::path();
+    std::wstring w = utf8ToWide(s);
+    return w.empty() ? fs::path(s) : fs::path(w);
+}
+
+fs::path fsPathFromUtf8(const std::string& s) {
+    return fsPathFromUtf8(s.c_str());
+}
+
+std::FILE* openUtf8File(const char* path, const char* mode) {
+    std::wstring wp = utf8ToWide(path);
+    std::wstring wm = utf8ToWide(mode);
+    if (!wp.empty() && !wm.empty()) return _wfopen(wp.c_str(), wm.c_str());
+    return std::fopen(path, mode);
+}
+#else
+fs::path fsPathFromUtf8(const char* s) {
+    return fs::path(s ? s : "");
+}
+
+fs::path fsPathFromUtf8(const std::string& s) {
+    return fs::path(s);
+}
+
+std::FILE* openUtf8File(const char* path, const char* mode) {
+    return std::fopen(path, mode);
+}
+#endif
+
+bool readAllUtf8File(const char* path, std::string& out) {
+    out.clear();
+    std::FILE* fp = openUtf8File(path, "rb");
+    if (!fp) return false;
+    char buf[8192];
+    std::size_t n = 0;
+    while ((n = std::fread(buf, 1, sizeof(buf), fp)) > 0) {
+        out.append(buf, n);
+    }
+    bool err = (std::ferror(fp) != 0);
+    std::fclose(fp);
+    return !err;
+}
 
 using LuaFn = int (*)(lua_State*);
 
@@ -96,6 +170,15 @@ bool optBool(lua_State* L, int idx, const char* key, bool def = false) {
     return out;
 }
 
+int64_t optInt64(lua_State* L, int idx, const char* key, int64_t def = 0) {
+    lua_getfield(L, idx, key);
+    int64_t out = def;
+    if (lua_isinteger(L, -1)) out = static_cast<int64_t>(lua_tointeger(L, -1));
+    else if (lua_isnumber(L, -1)) out = static_cast<int64_t>(lua_tonumber(L, -1));
+    lua_pop(L, 1);
+    return out;
+}
+
 bool parseExec(lua_State* L, bool capture, ExecOptions& o, std::string& err) {
     int idx = lua_absindex(L, 1);
     if (!lua_istable(L, idx)) {
@@ -103,6 +186,11 @@ bool parseExec(lua_State* L, bool capture, ExecOptions& o, std::string& err) {
         return false;
     }
     o.capture = capture;
+    o.merge_stderr = optBool(L, idx, "merge_stderr", false);
+    o.clean_env = optBool(L, idx, "clean_env", false);
+    o.pipe_stdin = optBool(L, idx, "pipe_stdin", false);
+    o.pipe_stdout = optBool(L, idx, "pipe_stdout", false);
+    o.pipe_stderr = optBool(L, idx, "pipe_stderr", false);
 
     lua_getfield(L, idx, "cmd");
     if (lua_istable(L, -1)) {
@@ -130,7 +218,6 @@ bool parseExec(lua_State* L, bool capture, ExecOptions& o, std::string& err) {
     if (lua_istable(L, -1)) {
         lua_pushnil(L);
         while (lua_next(L, -2) != 0) {
-            // Never call luaL_checkstring on key in-place (UB for lua_next on numeric keys).
             if (lua_type(L, -2) == LUA_TSTRING && lua_isstring(L, -1)) {
                 o.env[lua_tostring(L, -2)] = lua_tostring(L, -1);
             }
@@ -138,10 +225,19 @@ bool parseExec(lua_State* L, bool capture, ExecOptions& o, std::string& err) {
         }
     }
     lua_pop(L, 1);
+
+    lua_getfield(L, idx, "limits");
+    if (lua_istable(L, -1)) {
+        o.limits.memory_mb = optInt64(L, -1, "memory_mb", 0);
+        o.limits.cpu_seconds = optInt64(L, -1, "cpu_seconds", 0);
+        o.limits.max_fds = optInt64(L, -1, "max_fds", 0);
+        o.limits.max_pids = optInt64(L, -1, "max_pids", 0);
+    }
+    lua_pop(L, 1);
     return true;
 }
 
-// ---------------------------------------------------------------- sys.exec --
+// ---------------------------------------------------------------- process ---
 
 int l_exec(lua_State* L) {
     RuntimeConfig* c = configOf(L);
@@ -160,18 +256,14 @@ int l_exec(lua_State* L) {
         } else {
             if (c->verbose.load(std::memory_order_relaxed)) {
                 std::string line = "[gcpkg:cmd]";
-                for (const auto& a : o.argv) {
-                    line += " " + a;
-                }
+                for (const auto& a : o.argv) line += " " + a;
                 std::lock_guard<std::mutex> lock(g_logMutex);
                 std::cout << line << std::endl;
             }
             exitCode = execute(o).code;
         }
     }
-    if (hasErr) {
-        return luaL_error(L, "%s", errBuf);
-    }
+    if (hasErr) return luaL_error(L, "%s", errBuf);
     lua_pushinteger(L, exitCode);
     return 1;
 }
@@ -189,18 +281,17 @@ int l_capture(lua_State* L) {
             ExecResult r = execute(o);
             lua_pushinteger(L, r.code);
             lua_pushlstring(L, r.out.data(), r.out.size());
+            lua_pushlstring(L, r.err.data(), r.err.size());
         }
     }
-    if (hasErr) {
-        return luaL_error(L, "%s", errBuf);
-    }
-    return 2;
+    if (hasErr) return luaL_error(L, "%s", errBuf);
+    return 3;
 }
 
 int l_spawn_bg(lua_State* L) {
     char errBuf[256] = {0};
     bool hasErr = false;
-    int64_t pid = -1;
+    int64_t id = -1;
     {
         ExecOptions o;
         std::string err;
@@ -208,21 +299,159 @@ int l_spawn_bg(lua_State* L) {
             std::snprintf(errBuf, sizeof(errBuf), "%s", err.c_str());
             hasErr = true;
         } else {
-            pid = spawnBackground(o);
+            id = spawnBackground(o);
         }
     }
-    if (hasErr) {
-        return luaL_error(L, "%s", errBuf);
+    if (hasErr) return luaL_error(L, "%s", errBuf);
+    lua_pushinteger(L, static_cast<lua_Integer>(id));
+    return 1;
+}
+
+int l_spawn_channel(lua_State* L) {
+    char errBuf[256] = {0};
+    bool hasErr = false;
+    ChannelHandle h;
+    {
+        ExecOptions o;
+        std::string err;
+        if (!parseExec(L, false, o, err)) {
+            std::snprintf(errBuf, sizeof(errBuf), "%s", err.c_str());
+            hasErr = true;
+        } else {
+            h = spawnChannel(o);
+        }
     }
-    lua_pushinteger(L, static_cast<lua_Integer>(pid));
+    if (hasErr) return luaL_error(L, "%s", errBuf);
+    if (h.id <= 0) {
+        lua_pushnil(L);
+        return 1;
+    }
+    lua_createtable(L, 0, 5);
+    lua_pushinteger(L, static_cast<lua_Integer>(h.id));
+    lua_setfield(L, -2, "id");
+    lua_pushinteger(L, static_cast<lua_Integer>(h.pid));
+    lua_setfield(L, -2, "pid");
+    lua_pushboolean(L, h.has_stdin ? 1 : 0);
+    lua_setfield(L, -2, "has_stdin");
+    lua_pushboolean(L, h.has_stdout ? 1 : 0);
+    lua_setfield(L, -2, "has_stdout");
+    lua_pushboolean(L, h.has_stderr ? 1 : 0);
+    lua_setfield(L, -2, "has_stderr");
+    return 1;
+}
+
+int l_channel_read(lua_State* L) {
+    int64_t id = static_cast<int64_t>(luaL_checkinteger(L, 1));
+    int stream = static_cast<int>(luaL_optinteger(L, 2, 1));
+    lua_Integer rawMax = luaL_optinteger(L, 3, 65536);
+    if (rawMax < 1) rawMax = 1;
+    if (rawMax > 16 * 1024 * 1024) rawMax = 16 * 1024 * 1024;
+    std::size_t maxBytes = static_cast<std::size_t>(rawMax);
+    std::string buf;
+    int status = readChannel(id, stream, buf, maxBytes);
+    if (status < 0) {
+        lua_pushnil(L);
+        lua_pushboolean(L, 1);  // eof = true
+        return 2;
+    }
+    lua_pushlstring(L, buf.data(), buf.size());
+    lua_pushboolean(L, 0);  // eof = false
+    return 2;
+}
+
+int l_channel_write(lua_State* L) {
+    int64_t id = static_cast<int64_t>(luaL_checkinteger(L, 1));
+    std::size_t len = 0;
+    const char* data = luaL_checklstring(L, 2, &len);
+    std::size_t written = 0;
+    bool ok = writeChannel(id, data, len, written);
+    lua_pushboolean(L, ok ? 1 : 0);
+    lua_pushinteger(L, static_cast<lua_Integer>(written));
+    return 2;
+}
+
+int l_channel_close(lua_State* L) {
+    int64_t id = static_cast<int64_t>(luaL_checkinteger(L, 1));
+    int stream = static_cast<int>(luaL_optinteger(L, 2, 0));
+    closeChannelStream(id, stream);
+    return 0;
+}
+
+int l_poll_channels(lua_State* L) {
+    luaL_checktype(L, 1, LUA_TTABLE);
+    int timeoutMs = static_cast<int>(luaL_optinteger(L, 2, 50));
+    bool includeStdin = lua_toboolean(L, 3) != 0;
+    std::vector<int64_t> ids;
+    lua_Integer n = static_cast<lua_Integer>(lua_rawlen(L, 1));
+    ids.reserve(static_cast<std::size_t>(n));
+    for (lua_Integer i = 1; i <= n; ++i) {
+        lua_rawgeti(L, 1, i);
+        if (lua_isinteger(L, -1)) ids.push_back(static_cast<int64_t>(lua_tointeger(L, -1)));
+        lua_pop(L, 1);
+    }
+    bool stdinReady = false;
+    auto ready = pollChannels(ids, timeoutMs, includeStdin, &stdinReady);
+    lua_createtable(L, static_cast<int>(ready.size()), 0);
+    for (std::size_t i = 0; i < ready.size(); ++i) {
+        lua_pushinteger(L, static_cast<lua_Integer>(ready[i]));
+        lua_rawseti(L, -2, static_cast<lua_Integer>(i + 1));
+    }
+    lua_pushboolean(L, stdinReady ? 1 : 0);
+    return 2;
+}
+
+int l_stdin_isatty(lua_State* L) {
+    lua_pushboolean(L, stdinIsTty() ? 1 : 0);
+    return 1;
+}
+
+int l_stdin_read(lua_State* L) {
+    lua_Integer rawMax = luaL_optinteger(L, 1, 65536);
+    if (rawMax < 1) rawMax = 1;
+    if (rawMax > 16 * 1024 * 1024) rawMax = 16 * 1024 * 1024;
+    std::string buf;
+    int status = readStdin(buf, static_cast<std::size_t>(rawMax));
+    if (status < 0) {
+        lua_pushnil(L);
+        lua_pushboolean(L, 1);  // eof = true
+        return 2;
+    }
+    lua_pushlstring(L, buf.data(), buf.size());
+    lua_pushboolean(L, 0);  // eof = false
+    return 2;
+}
+
+int l_stdout_write(lua_State* L) {
+    std::size_t len = 0;
+    const char* data = luaL_checklstring(L, 1, &len);
+    std::lock_guard<std::mutex> lock(g_logMutex);
+    if (len > 0) std::fwrite(data, 1, len, stdout);
+    std::fflush(stdout);
+    lua_pushboolean(L, 1);
+    return 1;
+}
+
+int l_stderr_write(lua_State* L) {
+    std::size_t len = 0;
+    const char* data = luaL_checklstring(L, 1, &len);
+    std::lock_guard<std::mutex> lock(g_logMutex);
+    if (len > 0) std::fwrite(data, 1, len, stderr);
+    std::fflush(stderr);
+    lua_pushboolean(L, 1);
+    return 1;
+}
+
+int l_pid_alive(lua_State* L) {
+    int64_t pid = static_cast<int64_t>(luaL_checkinteger(L, 1));
+    lua_pushboolean(L, isPidAlive(pid) ? 1 : 0);
     return 1;
 }
 
 int l_poll_pid(lua_State* L) {
-    int64_t pid = static_cast<int64_t>(luaL_checkinteger(L, 1));
+    int64_t id = static_cast<int64_t>(luaL_checkinteger(L, 1));
     bool running = false;
     int code = 0;
-    pollProcess(pid, running, code);
+    pollProcess(id, running, code);
     lua_pushboolean(L, running ? 1 : 0);
     if (running) lua_pushnil(L);
     else lua_pushinteger(L, code);
@@ -230,22 +459,43 @@ int l_poll_pid(lua_State* L) {
 }
 
 int l_stop_pid(lua_State* L) {
-    int64_t pid = static_cast<int64_t>(luaL_checkinteger(L, 1));
+    int64_t id = static_cast<int64_t>(luaL_checkinteger(L, 1));
     int timeoutMs = static_cast<int>(luaL_optinteger(L, 2, 2000));
-    int code = stopProcess(pid, timeoutMs);
-    lua_pushinteger(L, code);
+    lua_pushinteger(L, stopProcess(id, timeoutMs));
     return 1;
 }
 
 int l_sleep_ms(lua_State* L) {
     int ms = static_cast<int>(luaL_optinteger(L, 1, 10));
-    if (ms > 0) {
-        std::this_thread::sleep_for(std::chrono::milliseconds(ms));
-    }
+    if (ms > 0) std::this_thread::sleep_for(std::chrono::milliseconds(ms));
     return 0;
 }
 
-// ---------------------------------------------------------------- filesystem --
+int l_interrupted(lua_State* L) {
+    lua_pushboolean(L, isInterrupted() ? 1 : 0);
+    return 1;
+}
+
+int l_lock_file(lua_State* L) {
+    std::string path = luaL_checkstring(L, 1);
+    bool exclusive = lua_isnoneornil(L, 2) ? true : (lua_toboolean(L, 2) != 0);
+    bool blocking = lua_isnoneornil(L, 3) ? true : (lua_toboolean(L, 3) != 0);
+    int64_t id = lockFile(path, exclusive, blocking);
+    if (id <= 0) {
+        lua_pushnil(L);
+        return 1;
+    }
+    lua_pushinteger(L, static_cast<lua_Integer>(id));
+    return 1;
+}
+
+int l_unlock_file(lua_State* L) {
+    int64_t id = static_cast<int64_t>(luaL_checkinteger(L, 1));
+    unlockFile(id);
+    return 0;
+}
+
+// ---------------------------------------------------------------- filesystem -
 
 int l_now(lua_State* L) {
     using namespace std::chrono;
@@ -254,16 +504,34 @@ int l_now(lua_State* L) {
     return 1;
 }
 
+int l_now_ms(lua_State* L) {
+    using namespace std::chrono;
+    auto ms = duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
+    lua_pushinteger(L, static_cast<lua_Integer>(ms));
+    return 1;
+}
+
 int l_size(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
     std::error_code ec;
-    auto n = fs::file_size(path, ec);
+    auto n = fs::file_size(fsPathFromUtf8(path), ec);
     lua_pushinteger(L, ec ? 0 : static_cast<lua_Integer>(n));
     return 1;
 }
 
 int l_mtime(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
+#if defined(_WIN32)
+    struct _stat64 st {};
+    std::wstring wp = utf8ToWide(path);
+    int rc = wp.empty() ? ::_stat64(path, &st) : ::_wstat64(wp.c_str(), &st);
+    if (rc != 0) {
+        lua_pushinteger(L, 0);
+        return 1;
+    }
+    lua_pushinteger(L, static_cast<lua_Integer>(st.st_mtime));
+    return 1;
+#else
     struct stat st {};
     if (::stat(path, &st) != 0) {
         lua_pushinteger(L, 0);
@@ -271,21 +539,27 @@ int l_mtime(lua_State* L) {
     }
     lua_pushinteger(L, static_cast<lua_Integer>(st.st_mtime));
     return 1;
+#endif
 }
 
 int l_read(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
-    std::FILE* fp = std::fopen(path, "rb");
+    std::FILE* fp = openUtf8File(path, "rb");
     if (!fp) {
         lua_pushnil(L);
         lua_pushfstring(L, "cannot read %s", path);
         return 2;
     }
     std::string data;
+#if defined(_WIN32)
+    struct _stat64 st {};
+    if (::_fstat64(::_fileno(fp), &st) == 0 && (st.st_mode & _S_IFREG) &&
+        st.st_size > 0 && st.st_size <= (512LL * 1024 * 1024)) {
+#else
     struct stat st {};
-    // Note: pseudo-regular files such as /proc/cpuinfo report S_ISREG with st_size == 0;
-    // only take the pre-sized fast path when st_size > 0, otherwise stream in chunks.
-    if (::fstat(::fileno(fp), &st) == 0 && S_ISREG(st.st_mode) && st.st_size > 0) {
+    if (::fstat(::fileno(fp), &st) == 0 && S_ISREG(st.st_mode) &&
+        st.st_size > 0 && st.st_size <= (512LL * 1024 * 1024)) {
+#endif
         data.resize(static_cast<std::size_t>(st.st_size));
         std::size_t total = 0;
         while (total < data.size()) {
@@ -295,7 +569,6 @@ int l_read(lua_State* L) {
         }
         data.resize(total);
     } else {
-        // Non-regular or 0-sized pseudo-files (e.g. /proc/*, /sys/*, pipes): stream in chunks.
         char buf[8192];
         std::size_t n = 0;
         while ((n = std::fread(buf, 1, sizeof(buf), fp)) > 0) {
@@ -312,7 +585,7 @@ int l_read_head(lua_State* L) {
     lua_Integer maxBytes = luaL_optinteger(L, 2, 64);
     if (maxBytes < 0) maxBytes = 0;
     if (maxBytes > 1048576) maxBytes = 1048576;
-    std::FILE* fp = std::fopen(path, "rb");
+    std::FILE* fp = openUtf8File(path, "rb");
     if (!fp) {
         lua_pushnil(L);
         return 1;
@@ -328,15 +601,11 @@ int l_write(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
     std::size_t len = 0;
     const char* data = luaL_checklstring(L, 2, &len);
-    std::FILE* fp = std::fopen(path, "wb");
-    if (!fp) {
-        return luaL_error(L, "cannot write %s: %s", path, std::strerror(errno));
-    }
+    std::FILE* fp = openUtf8File(path, "wb");
+    if (!fp) return luaL_error(L, "cannot write %s: %s", path, std::strerror(errno));
     bool ok = (len == 0) || (std::fwrite(data, 1, len, fp) == len);
     if (std::fclose(fp) != 0) ok = false;
-    if (!ok) {
-        return luaL_error(L, "write failed for %s: %s", path, std::strerror(errno));
-    }
+    if (!ok) return luaL_error(L, "write failed for %s: %s", path, std::strerror(errno));
     lua_pushboolean(L, 1);
     return 1;
 }
@@ -345,31 +614,25 @@ int l_append(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
     std::size_t len = 0;
     const char* data = luaL_checklstring(L, 2, &len);
-    std::FILE* fp = std::fopen(path, "ab");
-    if (!fp) {
-        return luaL_error(L, "cannot append to %s: %s", path, std::strerror(errno));
-    }
+    std::FILE* fp = openUtf8File(path, "ab");
+    if (!fp) return luaL_error(L, "cannot append to %s: %s", path, std::strerror(errno));
     bool ok = (len == 0) || (std::fwrite(data, 1, len, fp) == len);
     if (std::fclose(fp) != 0) ok = false;
-    if (!ok) {
-        return luaL_error(L, "append failed for %s: %s", path, std::strerror(errno));
-    }
+    if (!ok) return luaL_error(L, "append failed for %s: %s", path, std::strerror(errno));
     lua_pushboolean(L, 1);
     return 1;
 }
 
 int l_mkdir(lua_State* L) {
-    const char* path = luaL_checkstring(L, 1);
     std::error_code ec;
-    fs::create_directories(path, ec);
+    fs::create_directories(fsPathFromUtf8(luaL_checkstring(L, 1)), ec);
     lua_pushboolean(L, ec ? 0 : 1);
     return 1;
 }
 
 int l_rm(lua_State* L) {
-    const char* path = luaL_checkstring(L, 1);
     std::error_code ec;
-    fs::remove_all(path, ec);
+    fs::remove_all(fsPathFromUtf8(luaL_checkstring(L, 1)), ec);
     lua_pushboolean(L, ec ? 0 : 1);
     return 1;
 }
@@ -378,48 +641,58 @@ int l_copy(lua_State* L) {
     const char* src = luaL_checkstring(L, 1);
     const char* dst = luaL_checkstring(L, 2);
     std::error_code ec;
-    fs::path dstPath(dst);
-    if (dstPath.has_parent_path()) {
-        fs::create_directories(dstPath.parent_path(), ec);
-    }
-    bool ok = fs::copy_file(src, dstPath, fs::copy_options::overwrite_existing, ec) && !ec;
+    fs::path dstPath = fsPathFromUtf8(dst);
+    if (dstPath.has_parent_path()) fs::create_directories(dstPath.parent_path(), ec);
+    bool ok = fs::copy_file(fsPathFromUtf8(src), dstPath, fs::copy_options::overwrite_existing, ec) && !ec;
     lua_pushboolean(L, ok ? 1 : 0);
     return 1;
 }
 
 int l_rename(lua_State* L) {
-    const char* src = luaL_checkstring(L, 1);
-    const char* dst = luaL_checkstring(L, 2);
     std::error_code ec;
-    fs::rename(src, dst, ec);
+    fs::rename(fsPathFromUtf8(luaL_checkstring(L, 1)), fsPathFromUtf8(luaL_checkstring(L, 2)), ec);
     lua_pushboolean(L, ec ? 0 : 1);
     return 1;
 }
 
 int l_chmod(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
-    mode_t mode = static_cast<mode_t>(luaL_checkinteger(L, 2));
-    lua_pushboolean(L, ::chmod(path, mode) == 0 ? 1 : 0);
+    lua_Integer mode = luaL_checkinteger(L, 2);
+#if defined(_WIN32)
+    (void)path;
+    (void)mode;
+    lua_pushboolean(L, 1);
     return 1;
+#else
+    lua_pushboolean(L, ::chmod(path, static_cast<mode_t>(mode)) == 0 ? 1 : 0);
+    return 1;
+#endif
 }
 
 int l_isdir(lua_State* L) {
     std::error_code ec;
-    bool r = fs::is_directory(luaL_checkstring(L, 1), ec);
+    bool r = fs::is_directory(fsPathFromUtf8(luaL_checkstring(L, 1)), ec);
     lua_pushboolean(L, (!ec && r) ? 1 : 0);
     return 1;
 }
 
 int l_isfile(lua_State* L) {
     std::error_code ec;
-    bool r = fs::is_regular_file(luaL_checkstring(L, 1), ec);
+    bool r = fs::is_regular_file(fsPathFromUtf8(luaL_checkstring(L, 1)), ec);
     lua_pushboolean(L, (!ec && r) ? 1 : 0);
     return 1;
 }
 
 int l_exists(lua_State* L) {
     std::error_code ec;
-    bool r = fs::exists(luaL_checkstring(L, 1), ec);
+    bool r = fs::exists(fsPathFromUtf8(luaL_checkstring(L, 1)), ec);
+    lua_pushboolean(L, (!ec && r) ? 1 : 0);
+    return 1;
+}
+
+int l_is_symlink(lua_State* L) {
+    std::error_code ec;
+    bool r = fs::is_symlink(fsPathFromUtf8(luaL_checkstring(L, 1)), ec);
     lua_pushboolean(L, (!ec && r) ? 1 : 0);
     return 1;
 }
@@ -429,9 +702,10 @@ int l_listdir(lua_State* L) {
     lua_newtable(L);
     std::error_code ec;
     lua_Integer i = 1;
-    for (const auto& entry : fs::directory_iterator(path, ec)) {
+    for (const auto& entry : fs::directory_iterator(fsPathFromUtf8(path), ec)) {
         if (ec) break;
-        std::string name = entry.path().filename().string();
+        auto u8 = entry.path().filename().u8string();
+        std::string name(reinterpret_cast<const char*>(u8.data()), u8.size());
         lua_pushlstring(L, name.data(), name.size());
         lua_rawseti(L, -2, i++);
     }
@@ -442,8 +716,8 @@ int l_walk_files(lua_State* L) {
     const char* root = luaL_checkstring(L, 1);
     std::vector<std::string> files;
     std::error_code ec;
-    if (fs::is_directory(root, ec) && !ec) {
-        fs::path rootPath(root);
+    fs::path rootPath = fsPathFromUtf8(root);
+    if (fs::is_directory(rootPath, ec) && !ec) {
         auto it = fs::recursive_directory_iterator(
             rootPath, fs::directory_options::skip_permission_denied, ec);
         for (; !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
@@ -451,7 +725,8 @@ int l_walk_files(lua_State* L) {
             if (it->is_regular_file(fec) && !fec) {
                 fs::path rel = fs::relative(it->path(), rootPath, fec);
                 if (!fec) {
-                    files.push_back(rel.generic_string());
+                    auto u8 = rel.generic_u8string();
+                    files.emplace_back(reinterpret_cast<const char*>(u8.data()), u8.size());
                 }
             }
         }
@@ -468,7 +743,11 @@ int l_walk_files(lua_State* L) {
 int l_cwd(lua_State* L) {
     std::error_code ec;
     fs::path p = fs::current_path(ec);
-    std::string s = ec ? "." : p.string();
+    std::string s = ".";
+    if (!ec) {
+        auto u8 = p.generic_u8string();
+        s.assign(reinterpret_cast<const char*>(u8.data()), u8.size());
+    }
     lua_pushlstring(L, s.data(), s.size());
     return 1;
 }
@@ -476,8 +755,12 @@ int l_cwd(lua_State* L) {
 int l_realpath(lua_State* L) {
     std::string p = luaL_checkstring(L, 1);
     std::error_code ec;
-    fs::path r = fs::weakly_canonical(p, ec);
-    std::string out = ec ? p : r.string();
+    fs::path r = fs::weakly_canonical(fsPathFromUtf8(p), ec);
+    std::string out = p;
+    if (!ec) {
+        auto u8 = r.generic_u8string();
+        out.assign(reinterpret_cast<const char*>(u8.data()), u8.size());
+    }
     lua_pushlstring(L, out.data(), out.size());
     return 1;
 }
@@ -486,9 +769,28 @@ int l_symlink(lua_State* L) {
     std::string target = luaL_checkstring(L, 1);
     std::string link = luaL_checkstring(L, 2);
     std::error_code ec;
-    fs::remove(link, ec);
+    fs::path targetP = fsPathFromUtf8(target);
+    fs::path linkP = fsPathFromUtf8(link);
+    fs::remove(linkP, ec);
     ec.clear();
-    fs::create_symlink(target, link, ec);
+    fs::create_symlink(targetP, linkP, ec);
+#if defined(_WIN32)
+    // Non-admin Windows fallback: hard-link or copy regular file when symlink fails.
+    if (ec) {
+        fs::path resolvedTarget = targetP.is_absolute()
+            ? targetP
+            : (linkP.parent_path() / targetP);
+        std::error_code fec;
+        if (fs::is_regular_file(resolvedTarget, fec) && !fec) {
+            ec.clear();
+            fs::create_hard_link(resolvedTarget, linkP, ec);
+            if (ec) {
+                ec.clear();
+                fs::copy_file(resolvedTarget, linkP, fs::copy_options::overwrite_existing, ec);
+            }
+        }
+    }
+#endif
     lua_pushboolean(L, ec ? 0 : 1);
     return 1;
 }
@@ -496,11 +798,28 @@ int l_symlink(lua_State* L) {
 int l_getenv(lua_State* L) {
     const char* name = luaL_checkstring(L, 1);
     const char* value = std::getenv(name);
-    if (value) {
-        lua_pushstring(L, value);
-    } else {
+    if (value) lua_pushstring(L, value);
+    else lua_pushnil(L);
+    return 1;
+}
+
+int l_sha256_str(lua_State* L) {
+    std::size_t len = 0;
+    const char* data = luaL_checklstring(L, 1, &len);
+    std::string hex = Sha256::hashString(data, len);
+    lua_pushlstring(L, hex.data(), hex.size());
+    return 1;
+}
+
+int l_sha256_file(lua_State* L) {
+    std::string path = luaL_checkstring(L, 1);
+    std::string hex;
+    if (!Sha256::hashFile(path, hex)) {
         lua_pushnil(L);
+        lua_pushfstring(L, "cannot hash %s", path.c_str());
+        return 2;
     }
+    lua_pushlstring(L, hex.data(), hex.size());
     return 1;
 }
 
@@ -511,7 +830,6 @@ bool parseStrictInteger(const std::string& s, lua_Integer& out) {
     std::size_t i = 0;
     if (s[0] == '-' || s[0] == '+') i = 1;
     if (i >= s.size()) return false;
-    // Preserve leading-zero strings like "0123" as strings (except single "0").
     if (s[i] == '0' && i + 1 < s.size()) return false;
     for (; i < s.size(); ++i) {
         if (s[i] < '0' || s[i] > '9') return false;
@@ -538,10 +856,7 @@ bool parseStrictFloat(const std::string& s, double& out) {
     for (; i < s.size(); ++i) {
         char c = s[i];
         if (c >= '0' && c <= '9') continue;
-        if (c == '.' && !hasDot && !hasExp) {
-            hasDot = true;
-            continue;
-        }
+        if (c == '.' && !hasDot && !hasExp) { hasDot = true; continue; }
         if ((c == 'e' || c == 'E') && !hasExp) {
             hasExp = true;
             if (i + 1 < s.size() && (s[i + 1] == '+' || s[i + 1] == '-')) ++i;
@@ -560,10 +875,7 @@ bool parseStrictFloat(const std::string& s, double& out) {
 }
 
 bool pushYaml(lua_State* L, const YAML::Node& node, bool inSequence, std::string& err) {
-    if (!lua_checkstack(L, 8)) {
-        err = "yaml_parse stack overflow";
-        return false;
-    }
+    if (!lua_checkstack(L, 8)) { err = "yaml_parse stack overflow"; return false; }
     if (!node || node.IsNull()) {
         if (inSequence) lua_pushboolean(L, 0);
         else lua_pushnil(L);
@@ -572,10 +884,7 @@ bool pushYaml(lua_State* L, const YAML::Node& node, bool inSequence, std::string
     if (node.IsSequence()) {
         lua_createtable(L, static_cast<int>(node.size()), 0);
         for (std::size_t i = 0; i < node.size(); ++i) {
-            if (!pushYaml(L, node[i], true, err)) {
-                lua_pop(L, 1);
-                return false;
-            }
+            if (!pushYaml(L, node[i], true, err)) { lua_pop(L, 1); return false; }
             lua_rawseti(L, -2, static_cast<lua_Integer>(i + 1));
         }
         return true;
@@ -586,17 +895,13 @@ bool pushYaml(lua_State* L, const YAML::Node& node, bool inSequence, std::string
             if (!it->first.IsScalar()) continue;
             std::string key = it->first.Scalar();
             lua_pushlstring(L, key.data(), key.size());
-            if (!pushYaml(L, it->second, false, err)) {
-                lua_pop(L, 2);
-                return false;
-            }
+            if (!pushYaml(L, it->second, false, err)) { lua_pop(L, 2); return false; }
             lua_rawset(L, -3);
         }
         return true;
     }
     std::string s = node.Scalar();
     if (node.Tag() == "!") {
-        // Quoted scalar in yaml-cpp has tag "!" (or "!!str"); preserve as exact string.
         lua_pushlstring(L, s.data(), s.size());
         return true;
     }
@@ -610,13 +915,9 @@ bool pushYaml(lua_State* L, const YAML::Node& node, bool inSequence, std::string
     } else if (node.Tag() != "!!str") {
         lua_Integer iv = 0;
         double dv = 0;
-        if (parseStrictInteger(s, iv)) {
-            lua_pushinteger(L, iv);
-        } else if (parseStrictFloat(s, dv)) {
-            lua_pushnumber(L, dv);
-        } else {
-            lua_pushlstring(L, s.data(), s.size());
-        }
+        if (parseStrictInteger(s, iv)) lua_pushinteger(L, iv);
+        else if (parseStrictFloat(s, dv)) lua_pushnumber(L, dv);
+        else lua_pushlstring(L, s.data(), s.size());
     } else {
         lua_pushlstring(L, s.data(), s.size());
     }
@@ -633,16 +934,12 @@ int l_yaml_parse(lua_State* L) {
             YAML::Node root = YAML::Load(std::string(text, len));
             std::string err;
             ok = pushYaml(L, root, false, err);
-            if (!ok) {
-                std::snprintf(errBuf, sizeof(errBuf), "YAML parse error: %s", err.c_str());
-            }
+            if (!ok) std::snprintf(errBuf, sizeof(errBuf), "YAML parse error: %s", err.c_str());
         } catch (const YAML::Exception& e) {
             std::snprintf(errBuf, sizeof(errBuf), "YAML parse error: %s", e.what());
         }
     }
-    if (!ok) {
-        return luaL_error(L, "%s", errBuf);
-    }
+    if (!ok) return luaL_error(L, "%s", errBuf);
     return 1;
 }
 
@@ -652,32 +949,49 @@ int l_yaml_parse_file(lua_State* L) {
     bool ok = false;
     {
         try {
-            YAML::Node root = YAML::LoadFile(path);
-            std::string err;
-            ok = pushYaml(L, root, false, err);
-            if (!ok) {
-                std::snprintf(errBuf, sizeof(errBuf), "YAML parse error (%s): %s", path, err.c_str());
+            std::string content;
+            if (!readAllUtf8File(path, content)) {
+                std::snprintf(errBuf, sizeof(errBuf), "YAML parse error (%s): cannot read file", path);
+            } else {
+                YAML::Node root = YAML::Load(content);
+                std::string err;
+                ok = pushYaml(L, root, false, err);
+                if (!ok) std::snprintf(errBuf, sizeof(errBuf), "YAML parse error (%s): %s", path, err.c_str());
             }
         } catch (const YAML::Exception& e) {
             std::snprintf(errBuf, sizeof(errBuf), "YAML parse error (%s): %s", path, e.what());
         }
     }
-    if (!ok) {
-        return luaL_error(L, "%s", errBuf);
-    }
+    if (!ok) return luaL_error(L, "%s", errBuf);
     return 1;
 }
 
-// ---------------------------------------------------------------- misc ------
+// ---------------------------------------------------------------- host facts -
 
+// Minimal compile-time bootstrap hints ONLY (authoritative OS/Arch/ABI identity
+// is always resolved dynamically by installed plugins/os/* & plugins/arch/* via `uname()`).
 int l_arch(lua_State* L) {
 #if defined(__x86_64__) || defined(_M_X64)
     lua_pushliteral(L, "x86_64");
 #elif defined(__aarch64__) || defined(_M_ARM64)
     lua_pushliteral(L, "aarch64");
-#elif defined(__arm__)
+#elif defined(__powerpc64__) || defined(__ppc64__)
+#if defined(__BYTE_ORDER__) && (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__)
+    lua_pushliteral(L, "ppc64le");
+#else
+    lua_pushliteral(L, "ppc64");
+#endif
+#elif defined(__riscv) && (__riscv_xlen == 64)
+    lua_pushliteral(L, "riscv64");
+#elif defined(__riscv) && (__riscv_xlen == 32)
+    lua_pushliteral(L, "riscv32");
+#elif defined(__loongarch64)
+    lua_pushliteral(L, "loongarch64");
+#elif defined(__s390x__)
+    lua_pushliteral(L, "s390x");
+#elif defined(__arm__) || defined(_M_ARM)
     lua_pushliteral(L, "arm");
-#elif defined(__i386__)
+#elif defined(__i386__) || defined(_M_IX86)
     lua_pushliteral(L, "i386");
 #else
     lua_pushliteral(L, "unknown");
@@ -686,12 +1000,74 @@ int l_arch(lua_State* L) {
 }
 
 int l_os(lua_State* L) {
-#if defined(__APPLE__)
-    lua_pushliteral(L, "darwin");
+#if defined(__ANDROID__)
+    lua_pushliteral(L, "android");
+#elif defined(__APPLE__)
+    lua_pushliteral(L, "macos");
 #elif defined(_WIN32)
     lua_pushliteral(L, "windows");
-#else
+#elif defined(__FreeBSD__)
+    lua_pushliteral(L, "freebsd");
+#elif defined(__OpenBSD__)
+    lua_pushliteral(L, "openbsd");
+#elif defined(__NetBSD__)
+    lua_pushliteral(L, "netbsd");
+#elif defined(__linux__)
     lua_pushliteral(L, "linux");
+#else
+    lua_pushliteral(L, "unknown");
+#endif
+    return 1;
+}
+
+int l_uname(lua_State* L) {
+    lua_createtable(L, 0, 5);
+#if defined(_WIN32)
+    lua_pushliteral(L, "Windows");
+    lua_setfield(L, -2, "sysname");
+    SYSTEM_INFO si{};
+    GetNativeSystemInfo(&si);
+    const char* mach = "unknown";
+    switch (si.wProcessorArchitecture) {
+        case PROCESSOR_ARCHITECTURE_AMD64: mach = "x86_64"; break;
+        case PROCESSOR_ARCHITECTURE_ARM64: mach = "aarch64"; break;
+        case PROCESSOR_ARCHITECTURE_INTEL: mach = "i386"; break;
+        case PROCESSOR_ARCHITECTURE_ARM: mach = "arm"; break;
+    }
+    lua_pushstring(L, mach);
+    lua_setfield(L, -2, "machine");
+    lua_pushinteger(L, static_cast<lua_Integer>(si.dwPageSize));
+    lua_setfield(L, -2, "page_size");
+    lua_pushliteral(L, "");
+    lua_setfield(L, -2, "release");
+    lua_pushliteral(L, "");
+    lua_setfield(L, -2, "version");
+#else
+    struct utsname u {};
+    if (::uname(&u) == 0) {
+        lua_pushstring(L, u.sysname);
+        lua_setfield(L, -2, "sysname");
+        lua_pushstring(L, u.release);
+        lua_setfield(L, -2, "release");
+        lua_pushstring(L, u.version);
+        lua_setfield(L, -2, "version");
+        lua_pushstring(L, u.machine);
+        lua_setfield(L, -2, "machine");
+    }
+    long ps = ::sysconf(_SC_PAGESIZE);
+    if (ps > 0) {
+        lua_pushinteger(L, static_cast<lua_Integer>(ps));
+        lua_setfield(L, -2, "page_size");
+    }
+#endif
+    return 1;
+}
+
+int l_path_sep(lua_State* L) {
+#if defined(_WIN32)
+    lua_pushliteral(L, ";");
+#else
+    lua_pushliteral(L, ":");
 #endif
     return 1;
 }
@@ -702,22 +1078,12 @@ int l_nproc(lua_State* L) {
     return 1;
 }
 
-int l_compiler(lua_State* L) {
-    // Pure microkernel: C++ engine NEVER hardcodes concrete compiler names.
-    // Concrete compiler selection lives in toolchain plugin ports (`main.lua` binds `sys.compiler`).
-    bool cxx = lua_isstring(L, 1) && std::string(lua_tostring(L, 1)) == "cxx";
-    const char* explicitEnv = std::getenv(cxx ? "GCPKG_CXX" : "GCPKG_CC");
-    if (explicitEnv && *explicitEnv) {
-        lua_pushstring(L, explicitEnv);
-        return 1;
-    }
-    const char* envName = cxx ? "CXX" : "CC";
-    const char* v = std::getenv(envName);
-    if (v && *v) {
-        lua_pushstring(L, v);
-        return 1;
-    }
-    lua_pushnil(L);
+int l_pid(lua_State* L) {
+#if defined(_WIN32)
+    lua_pushinteger(L, static_cast<lua_Integer>(GetCurrentProcessId()));
+#else
+    lua_pushinteger(L, static_cast<lua_Integer>(::getpid()));
+#endif
     return 1;
 }
 
@@ -769,43 +1135,39 @@ int l_exe(lua_State* L) {
     return 1;
 }
 
-int l_wrapper_bin(lua_State* L) {
-    RuntimeConfig* c = configOf(L);
-    std::vector<std::string> candidates;
-    if (const char* env = std::getenv("GCPKG_INTERCEPT_BIN")) {
-        candidates.emplace_back(env);
-    }
-    candidates.push_back(c->exeDir + "/gcpkg-intercept");
-    candidates.push_back(std::string(GCPKG_BINARY_ROOT) + "/bin/gcpkg-intercept");
-    std::error_code ec;
-    for (const auto& p : candidates) {
-        ec.clear();
-        if (fs::is_regular_file(p, ec) && !ec) {
-            lua_pushlstring(L, p.data(), p.size());
-            return 1;
-        }
-    }
-    lua_pushlstring(L, candidates.front().data(), candidates.front().size());
-    return 1;
-}
-
 // ---------------------------------------------------------------- loaders ---
 
-bool callChunk(lua_State* L, const std::string& path) {
+bool callChunkWithEnv(lua_State* L, const std::string& path, int envIdx) {
+    envIdx = lua_absindex(L, envIdx);
+#if defined(_WIN32)
+    std::string content;
+    if (!readAllUtf8File(path.c_str(), content)) {
+        lua_pushfstring(L, "cannot open %s", path.c_str());
+        return false;
+    }
+    std::string chunkName = "@" + path;
+    if (luaL_loadbufferx(L, content.data(), content.size(), chunkName.c_str(), "bt") != LUA_OK) {
+        return false;
+    }
+#else
     if (luaL_loadfile(L, path.c_str()) != LUA_OK) {
         return false;
     }
-    pushEnv(L);
+#endif
+    lua_pushvalue(L, envIdx);
     const char* up = lua_setupvalue(L, -2, 1);
     if (!up || std::strcmp(up, "_ENV") != 0) {
         lua_pop(L, 1);
-        lua_pushfstring(L, "chunk '%s' has no _ENV upvalue", path.c_str());
-        return false;
     }
-    if (lua_pcall(L, 0, 1, 0) != LUA_OK) {
-        return false;
-    }
-    return true;
+    return lua_pcall(L, 0, 1, 0) == LUA_OK;
+}
+
+bool callChunk(lua_State* L, const std::string& path) {
+    pushEnv(L);
+    int envIdx = lua_absindex(L, -1);
+    bool ok = callChunkWithEnv(L, path, envIdx);
+    lua_remove(L, envIdx);
+    return ok;
 }
 
 int l_require(lua_State* L) {
@@ -826,20 +1188,19 @@ int l_require(lua_State* L) {
         std::string name(nameCStr);
         std::string rel = name;
         std::replace(rel.begin(), rel.end(), '.', '/');
-
         auto roots = c->snapshotRoots();
         std::vector<std::string> tried;
-        std::error_code ec;
         bool loaded = false;
         for (const auto& root : roots) {
-            for (const char* suffix : {".lua", "/init.lua"}) {
-                std::string path = root + "/" + rel + suffix;
-                tried.push_back(path);
-                ec.clear();
-                if (!fs::is_regular_file(path, ec) || ec) {
-                    continue;
-                }
-                if (!callChunk(L, path)) {
+            std::string candidates[2] = {
+                root + "/" + rel + ".lua",
+                root + "/" + rel + "/init.lua",
+            };
+            for (const auto& cand : candidates) {
+                tried.push_back(cand);
+                std::error_code ec;
+                if (!fs::is_regular_file(fsPathFromUtf8(cand), ec) || ec) continue;
+                if (!callChunk(L, cand)) {
                     chunkFailed = true;
                     break;
                 }
@@ -858,16 +1219,12 @@ int l_require(lua_State* L) {
         }
         if (!loaded && !chunkFailed) {
             std::string msg = "module '" + name + "' not found. Searched:\n  ";
-            for (const auto& p : tried) {
-                msg += p + "\n  ";
-            }
+            for (const auto& p : tried) msg += p + "\n  ";
             lua_pushlstring(L, msg.data(), msg.size());
             notFound = true;
         }
     }
-    if (chunkFailed || notFound) {
-        return lua_error(L);
-    }
+    if (chunkFailed || notFound) return lua_error(L);
     return 1;
 }
 
@@ -878,11 +1235,25 @@ int l_loadchunk(lua_State* L) {
         std::string path(pathCStr);
         ok = callChunk(L, path);
     }
-    if (!ok) {
-        return lua_error(L);
-    }
+    if (!ok) return lua_error(L);
     return 1;
 }
+
+// Sealed sandbox chunk loader: runs `path` with an explicit caller-supplied `_ENV` table
+// (which does NOT contain `gcpkg.sys`!). Used by `lua/gcpkg/sandbox.lua` for ALL ports/plugins.
+int l_loadchunk_env(lua_State* L) {
+    const char* pathCStr = luaL_checkstring(L, 1);
+    luaL_checktype(L, 2, LUA_TTABLE);
+    bool ok = false;
+    {
+        std::string path(pathCStr);
+        ok = callChunkWithEnv(L, path, 2);
+    }
+    if (!ok) return lua_error(L);
+    return 1;
+}
+
+// ---------------------------------------------------------------- plugins ---
 
 std::mutex g_pluginMutex;
 std::unordered_map<std::string, void*> g_pluginHandles;
@@ -911,11 +1282,29 @@ int64_t api_checkinteger(lua_State* L, int arg) { return static_cast<int64_t>(lu
 double api_checknumber(lua_State* L, int arg) { return static_cast<double>(luaL_checknumber(L, arg)); }
 int api_raise_error(lua_State* L, const char* msg) { return luaL_error(L, "%s", msg ? msg : "plugin error"); }
 
+// v1.1 appended callbacks
+int api_is_interrupted(void) { return isInterrupted() ? 1 : 0; }
+void api_log(const char* level, const char* msg) {
+    FILE* out = (level && std::strcmp(level, "error") == 0) ? stderr : stdout;
+    std::lock_guard<std::mutex> lock(g_logMutex);
+    std::fprintf(out, "[gcpkg:%s] %s\n", level ? level : "info", msg ? msg : "");
+    std::fflush(out);
+}
+int api_pcall(lua_State* L, int nargs, int nresults) { return lua_pcall(L, nargs, nresults, 0); }
+int api_next(lua_State* L, int idx) { return lua_next(L, idx); }
+size_t api_rawlen(lua_State* L, int idx) { return static_cast<size_t>(lua_rawlen(L, idx)); }
+void* api_newuserdata(lua_State* L, size_t sz) { return lua_newuserdatauv(L, sz, 0); }
+void* api_touserdata(lua_State* L, int idx) { return lua_touserdata(L, idx); }
+void api_pushlightuserdata(lua_State* L, void* p) { lua_pushlightuserdata(L, p); }
+int api_newmetatable(lua_State* L, const char* tname) { return luaL_newmetatable(L, tname); }
+void api_setmetatable(lua_State* L, int idx) { lua_setmetatable(L, idx); }
+int api_upvalueindex(int i) { return lua_upvalueindex(i); }
+
 const gcpkg_plugin_api_t g_pluginApi = {
-    GCPKG_PLUGIN_ABI_VERSION,
+    GCPKG_PLUGIN_ABI_MAJOR,
     static_cast<uint32_t>(sizeof(gcpkg_plugin_api_t)),
     static_cast<int32_t>(LUA_VERSION_NUM),
-    0,
+    GCPKG_PLUGIN_ABI_MINOR,
     api_gettop, api_settop, api_type,
     api_pushnil, api_pushboolean, api_pushinteger, api_pushnumber,
     api_pushlstring, api_pushstring, api_pushcclosure,
@@ -923,20 +1312,111 @@ const gcpkg_plugin_api_t g_pluginApi = {
     api_toboolean, api_tointeger, api_tonumber, api_tolstring,
     api_checklstring, api_checkinteger, api_checknumber,
     api_raise_error,
+    api_is_interrupted, api_log, api_pcall, api_next, api_rawlen,
+    api_newuserdata, api_touserdata, api_pushlightuserdata,
+    api_newmetatable, api_setmetatable, api_upvalueindex,
 };
 
+void* rpc_alloc(size_t bytes) { return std::malloc(bytes); }
+void rpc_free(void* ptr) { std::free(ptr); }
+
+const gcpkg_rpc_host_t g_rpcHost = {
+    1u,
+    static_cast<uint32_t>(sizeof(gcpkg_rpc_host_t)),
+    api_is_interrupted,
+    api_log,
+    rpc_alloc,
+    rpc_free,
+};
+
+int l_rpc_dispatch(lua_State* L) {
+    auto fn = reinterpret_cast<gcpkg_rpc_invoke_fn>(lua_touserdata(L, lua_upvalueindex(1)));
+    const char* method = luaL_checkstring(L, 1);
+    std::size_t metaLen = 0, payloadLen = 0;
+    const char* metaStr = luaL_optlstring(L, 2, "{}", &metaLen);
+    const char* payloadStr = luaL_optlstring(L, 3, "", &payloadLen);
+    gcpkg_rpc_response_t resp{};
+    struct RpcRespGuard {
+        gcpkg_rpc_response_t* r;
+        ~RpcRespGuard() {
+            if (r->meta_json) { std::free(r->meta_json); r->meta_json = nullptr; }
+            if (r->payload) { std::free(r->payload); r->payload = nullptr; }
+        }
+    } guard{&resp};
+    int rc = fn(&g_rpcHost, method, {metaStr, metaLen}, {payloadStr, payloadLen}, &resp);
+    lua_pushinteger(L, rc != 0 ? rc : resp.status);
+    if (resp.meta_json && resp.meta_len > 0) {
+        lua_pushlstring(L, resp.meta_json, resp.meta_len);
+    } else {
+        lua_pushliteral(L, "{}");
+    }
+    if (resp.payload && resp.payload_len > 0) {
+        lua_pushlstring(L, resp.payload, resp.payload_len);
+    } else {
+        lua_pushliteral(L, "");
+    }
+    return 3;
+}
+
+int l_rpc_shutdown(lua_State* L) {
+    using ShutdownFn = void (*)(void);
+    auto fn = reinterpret_cast<ShutdownFn>(lua_touserdata(L, lua_upvalueindex(1)));
+    if (fn) fn();
+    return 0;
+}
+
+int l_rpc_health(lua_State* L) {
+    using HealthFn = int (*)(void);
+    auto fn = reinterpret_cast<HealthFn>(lua_touserdata(L, lua_upvalueindex(1)));
+    lua_pushinteger(L, fn ? fn() : 0);
+    return 1;
+}
+
 int l_plugin_abi(lua_State* L) {
+    RuntimeConfig* c = configOf(L);
     lua_newtable(L);
-    lua_pushinteger(L, GCPKG_PLUGIN_ABI_VERSION);
+    lua_pushinteger(L, GCPKG_PLUGIN_ABI_MAJOR);
     lua_setfield(L, -2, "abi_version");
+    lua_pushinteger(L, GCPKG_PLUGIN_ABI_MAJOR);
+    lua_setfield(L, -2, "abi_major");
+    lua_pushinteger(L, GCPKG_PLUGIN_ABI_MINOR);
+    lua_setfield(L, -2, "abi_minor");
+    lua_pushinteger(L, static_cast<lua_Integer>(sizeof(gcpkg_plugin_api_t)));
+    lua_setfield(L, -2, "struct_size");
     lua_pushinteger(L, LUA_VERSION_NUM);
     lua_setfield(L, -2, "lua_version_num");
     lua_pushliteral(L, LUA_RELEASE);
     lua_setfield(L, -2, "lua_release");
-#ifdef GCPKG_PLUGIN_INCLUDE_DIR
-    lua_pushliteral(L, GCPKG_PLUGIN_INCLUDE_DIR);
-    lua_setfield(L, -2, "plugin_include_dir");
+#if defined(_WIN32)
+    lua_pushliteral(L, ".dll");
+#elif defined(__APPLE__)
+    lua_pushliteral(L, ".dylib");
+#else
+    lua_pushliteral(L, ".so");
 #endif
+    lua_setfield(L, -2, "ext");
+    // Prefer relocatable share-relative header path before build-host fallback!
+    std::string pluginIncDir;
+    if (c && !c->share.empty()) {
+        std::error_code ec;
+        fs::path sharePath = fsPathFromUtf8(c->share);
+        fs::path installedInc = sharePath / "include";
+        fs::path sourceInc = sharePath / "Source" / "Core";
+        if (fs::is_regular_file(installedInc / "PluginABI.h", ec) && !ec) {
+            auto u8 = installedInc.generic_u8string();
+            pluginIncDir.assign(reinterpret_cast<const char*>(u8.data()), u8.size());
+        } else if (fs::is_regular_file(sourceInc / "PluginABI.h", ec) && !ec) {
+            auto u8 = sourceInc.generic_u8string();
+            pluginIncDir.assign(reinterpret_cast<const char*>(u8.data()), u8.size());
+        }
+    }
+#ifdef GCPKG_PLUGIN_INCLUDE_DIR
+    if (pluginIncDir.empty()) pluginIncDir = GCPKG_PLUGIN_INCLUDE_DIR;
+#endif
+    if (!pluginIncDir.empty()) {
+        lua_pushlstring(L, pluginIncDir.data(), pluginIncDir.size());
+        lua_setfield(L, -2, "plugin_include_dir");
+    }
     lua_newtable(L);
 #ifdef GCPKG_LUA_INCLUDE_DIRS
     {
@@ -968,17 +1448,22 @@ int l_load_plugin(lua_State* L) {
     }
     bool useVtable = (std::strcmp(abiMode, "gcpkg_vtable") == 0);
     bool useLuaCapi = (std::strcmp(abiMode, "lua_capi") == 0);
-    if (!useVtable && !useLuaCapi) {
-        return luaL_error(L, "gcpkg.sys.load_plugin: unsupported abi_mode '%s' (expected 'gcpkg_vtable' or 'lua_capi')", abiMode);
+    bool useRpcV1 = (std::strcmp(abiMode, "gcpkg_rpc_v1") == 0);
+    if (!useVtable && !useLuaCapi && !useRpcV1) {
+        return luaL_error(L, "gcpkg.sys.load_plugin: unsupported abi_mode '%s'", abiMode);
     }
     void* rawFn = nullptr;
+    void* shutdownFn = nullptr;
+    void* healthFn = nullptr;
     std::string errMsg;
     {
         std::error_code ec;
-        fs::path p(rawPath);
+        fs::path p = fsPathFromUtf8(rawPath);
         fs::path can = fs::weakly_canonical(p, ec);
-        std::string pathStr = ec ? p.string() : can.string();
-        if (!fs::is_regular_file(pathStr, ec) || ec) {
+        fs::path eff = ec ? p : can;
+        auto u8 = eff.u8string();
+        std::string pathStr(reinterpret_cast<const char*>(u8.data()), u8.size());
+        if (!fs::is_regular_file(eff, ec) || ec) {
             errMsg = "native plugin not found: " + pathStr;
         } else {
             void* handle = nullptr;
@@ -989,10 +1474,9 @@ int l_load_plugin(lua_State* L) {
                     handle = it->second;
                 } else {
 #if defined(_WIN32)
-                    handle = static_cast<void*>(LoadLibraryA(pathStr.c_str()));
-                    if (!handle) {
-                        errMsg = "LoadLibrary failed for native plugin: " + pathStr;
-                    }
+                    std::wstring wp = utf8ToWide(pathStr.c_str());
+                    handle = static_cast<void*>(wp.empty() ? LoadLibraryA(pathStr.c_str()) : LoadLibraryW(wp.c_str()));
+                    if (!handle) errMsg = "LoadLibrary failed for native plugin: " + pathStr;
 #else
                     handle = dlopen(pathStr.c_str(), RTLD_NOW | RTLD_LOCAL);
                     if (!handle) {
@@ -1000,46 +1484,65 @@ int l_load_plugin(lua_State* L) {
                         errMsg = std::string("dlopen failed for native plugin '") + pathStr + "': " + (de ? de : "unknown");
                     }
 #endif
-                    if (handle) {
-                        g_pluginHandles[pathStr] = handle;
-                    }
+                    if (handle) g_pluginHandles[pathStr] = handle;
                 }
             }
             if (handle) {
+                auto lookupSym = [&](const std::string& sym) -> void* {
 #if defined(_WIN32)
-                rawFn = reinterpret_cast<void*>(GetProcAddress(static_cast<HMODULE>(handle), reqSym));
+                    return reinterpret_cast<void*>(GetProcAddress(static_cast<HMODULE>(handle), sym.c_str()));
 #else
-                rawFn = dlsym(handle, reqSym);
+                    return dlsym(handle, sym.c_str());
 #endif
+                };
+                rawFn = lookupSym(reqSym);
                 if (!rawFn) {
                     errMsg = std::string("native plugin '") + pathStr + "' does not export symbol '" + reqSym + "'";
+                } else if (useRpcV1) {
+                    shutdownFn = lookupSym(std::string(reqSym) + "_shutdown");
+                    healthFn = lookupSym(std::string(reqSym) + "_health");
                 }
             }
         }
     }
-    if (!rawFn) {
-        return luaL_error(L, "%s", errMsg.c_str());
-    }
+    if (!rawFn) return luaL_error(L, "%s", errMsg.c_str());
     if (useVtable) {
         auto vfn = reinterpret_cast<gcpkg_plugin_vtable_entry_t>(rawFn);
         int nret = vfn(&g_pluginApi, L);
         return nret > 0 ? nret : 0;
+    }
+    if (useRpcV1) {
+        lua_createtable(L, 0, 3);
+        lua_pushlightuserdata(L, rawFn);
+        lua_pushcclosure(L, l_rpc_dispatch, 1);
+        lua_setfield(L, -2, "invoke");
+        if (shutdownFn) {
+            lua_pushlightuserdata(L, shutdownFn);
+            lua_pushcclosure(L, l_rpc_shutdown, 1);
+            lua_setfield(L, -2, "shutdown");
+        }
+        if (healthFn) {
+            lua_pushlightuserdata(L, healthFn);
+            lua_pushcclosure(L, l_rpc_health, 1);
+            lua_setfield(L, -2, "health");
+        }
+        return 1;
     }
     lua_pushcfunction(L, reinterpret_cast<lua_CFunction>(rawFn));
     lua_call(L, 0, 1);
     return 1;
 }
 
-void createEnv(lua_State* L, RuntimeConfig* c) {
+void createEnv(lua_State* L, RuntimeConfig* c, bool isWorker) {
     lua_newtable(L);
     int e = lua_absindex(L, -1);
 
     const char* allowed[] = {"assert",  "error",         "ipairs", "pairs",
-                            "next",    "select",        "tonumber", "tostring",
-                            "type",    "pcall",         "xpcall", "setmetatable",
-                            "getmetatable", "rawget",    "rawset", "rawequal",
-                            "rawlen",  "table",         "string", "math",
-                            "utf8",    "print",         "warn"};
+                             "next",    "select",        "tonumber", "tostring",
+                             "type",    "pcall",         "xpcall", "setmetatable",
+                             "getmetatable", "rawget",   "rawset", "rawequal",
+                             "rawlen",  "table",         "string", "math",
+                             "utf8",    "print",         "warn"};
     for (const char* name : allowed) {
         lua_getglobal(L, name);
         lua_setfield(L, e, name);
@@ -1064,17 +1567,40 @@ void createEnv(lua_State* L, RuntimeConfig* c) {
     reg(L, c, "require", l_require);
     lua_pop(L, 1);
 
+    if (isWorker) {
+        lua_pushboolean(L, 1);
+        lua_setfield(L, e, "GCPKG_WORKER_VM");
+    }
+
     lua_newtable(L);
     int g = lua_absindex(L, -1);
 
+    // Microkernel-private `gcpkg.sys` (7 irreducible primitive groups; sealed away
+    // from all port/plugin scripts via `loadchunk_env` in `lua/gcpkg/sandbox.lua`).
     lua_newtable(L);
+    // 1. Process & byte-stream pipe channels + locks + signals
     reg(L, c, "exec", l_exec);
     reg(L, c, "capture", l_capture);
     reg(L, c, "spawn_bg", l_spawn_bg);
+    reg(L, c, "spawn_channel", l_spawn_channel);
+    reg(L, c, "channel_read", l_channel_read);
+    reg(L, c, "channel_write", l_channel_write);
+    reg(L, c, "channel_close", l_channel_close);
+    reg(L, c, "poll_channels", l_poll_channels);
+    reg(L, c, "stdin_isatty", l_stdin_isatty);
+    reg(L, c, "stdin_read", l_stdin_read);
+    reg(L, c, "stdout_write", l_stdout_write);
+    reg(L, c, "stderr_write", l_stderr_write);
     reg(L, c, "poll_pid", l_poll_pid);
+    reg(L, c, "pid_alive", l_pid_alive);
     reg(L, c, "stop_pid", l_stop_pid);
     reg(L, c, "sleep_ms", l_sleep_ms);
+    reg(L, c, "interrupted", l_interrupted);
+    reg(L, c, "lock_file", l_lock_file);
+    reg(L, c, "unlock_file", l_unlock_file);
+    // 2. Filesystem & time
     reg(L, c, "now", l_now);
+    reg(L, c, "now_ms", l_now_ms);
     reg(L, c, "size", l_size);
     reg(L, c, "mtime", l_mtime);
     reg(L, c, "read", l_read);
@@ -1089,20 +1615,27 @@ void createEnv(lua_State* L, RuntimeConfig* c) {
     reg(L, c, "isdir", l_isdir);
     reg(L, c, "isfile", l_isfile);
     reg(L, c, "exists", l_exists);
+    reg(L, c, "is_symlink", l_is_symlink);
     reg(L, c, "listdir", l_listdir);
     reg(L, c, "walk_files", l_walk_files);
     reg(L, c, "cwd", l_cwd);
     reg(L, c, "realpath", l_realpath);
     reg(L, c, "symlink", l_symlink);
     reg(L, c, "getenv", l_getenv);
+    // 3. Pure data codecs & zero-dep internal SHA-256
     reg(L, c, "yaml_parse", l_yaml_parse);
     reg(L, c, "yaml_parse_file", l_yaml_parse_file);
     reg(L, c, "json_encode", l_json_encode);
     reg(L, c, "json_decode", l_json_decode);
+    reg(L, c, "sha256_str", l_sha256_str);
+    reg(L, c, "sha256_file", l_sha256_file);
+    // 4. Raw host bootstrap facts
     reg(L, c, "arch", l_arch);
     reg(L, c, "os", l_os);
+    reg(L, c, "uname", l_uname);
+    reg(L, c, "path_sep", l_path_sep);
     reg(L, c, "nproc", l_nproc);
-    reg(L, c, "compiler", l_compiler);
+    reg(L, c, "pid", l_pid);
     reg(L, c, "log", l_log);
     reg(L, c, "set_verbose", l_set_verbose);
     reg(L, c, "roots", l_roots);
@@ -1110,17 +1643,13 @@ void createEnv(lua_State* L, RuntimeConfig* c) {
     reg(L, c, "share", l_share);
     reg(L, c, "lua_root", l_lua_root);
     reg(L, c, "exe", l_exe);
-    reg(L, c, "wrapper_bin", l_wrapper_bin);
+    // 5. Sealed chunk & native module loaders
     reg(L, c, "loadchunk", l_loadchunk);
+    reg(L, c, "loadchunk_env", l_loadchunk_env);
     reg(L, c, "load_plugin", l_load_plugin);
     reg(L, c, "plugin_abi", l_plugin_abi);
-    reg(L, c, "builtin_extract", l_builtin_extract);
-    reg(L, c, "builtin_download", l_builtin_download);
-    reg(L, c, "builtin_sha256", l_builtin_sha256);
-    reg(L, c, "sha256_str", l_builtin_sha256_str);
-    reg(L, c, "builtin_capabilities", l_builtin_capabilities);
+    // 6. Generic multi-VM concurrency & fast tree scan
     reg(L, c, "parallel_exec", l_parallel_exec);
-    reg(L, c, "parallel_download", l_parallel_download);
     reg(L, c, "parallel_map", l_parallel_map);
     reg(L, c, "parallel_dag", l_parallel_dag);
     reg(L, c, "scan_ports", l_scan_ports);
@@ -1137,7 +1666,7 @@ void createEnv(lua_State* L, RuntimeConfig* c) {
     lua_setfield(L, g, "exe");
     lua_pushlstring(L, c->share.data(), c->share.size());
     lua_setfield(L, g, "share");
-    lua_pushliteral(L, "0.2.0");
+    lua_pushliteral(L, "0.3.0");
     lua_setfield(L, g, "version");
 
     lua_setfield(L, e, "gcpkg");
@@ -1150,22 +1679,76 @@ void createEnv(lua_State* L, RuntimeConfig* c) {
     lua_rawset(L, LUA_REGISTRYINDEX);
 }
 
+std::string resolveSelfExe(int argc, char** argv) {
+    std::string exe = (argc > 0 && argv[0]) ? argv[0] : "gcpkg";
+#if defined(_WIN32)
+    wchar_t wbuf[4096];
+    DWORD n = GetModuleFileNameW(nullptr, wbuf, 4096);
+    if (n > 0 && n < 4096) {
+        int u8 = WideCharToMultiByte(CP_UTF8, 0, wbuf, static_cast<int>(n), nullptr, 0, nullptr, nullptr);
+        if (u8 > 0) {
+            std::string s(static_cast<std::size_t>(u8), '\0');
+            WideCharToMultiByte(CP_UTF8, 0, wbuf, static_cast<int>(n), s.data(), u8, nullptr, nullptr);
+            exe = s;
+        }
+    }
+#elif defined(__APPLE__)
+    uint32_t sz = 0;
+    _NSGetExecutablePath(nullptr, &sz);
+    if (sz > 0) {
+        std::string buf(sz, '\0');
+        if (_NSGetExecutablePath(buf.data(), &sz) == 0) {
+            exe = buf.c_str();
+        }
+    }
+#elif defined(__FreeBSD__)
+    int mib[4] = {CTL_KERN, KERN_PROC, KERN_PROC_PATHNAME, -1};
+    char buf[4096];
+    size_t sz = sizeof(buf);
+    if (::sysctl(mib, 4, buf, &sz, nullptr, 0) == 0 && sz > 0) {
+        exe = buf;
+    }
+#elif defined(__linux__) || defined(__ANDROID__)
+    char buf[4096];
+    ssize_t n = ::readlink("/proc/self/exe", buf, sizeof(buf) - 1);
+    if (n > 0) {
+        buf[n] = '\0';
+        exe = buf;
+    }
+#endif
+    std::error_code ec;
+    fs::path canExe = fs::weakly_canonical(fsPathFromUtf8(exe), ec);
+    if (ec) return exe;
+    auto u8 = canExe.generic_u8string();
+    return std::string(reinterpret_cast<const char*>(u8.data()), u8.size());
+}
+
 std::string findShare(const std::string& exe) {
     std::vector<std::string> candidates;
     if (const char* env = std::getenv("GCPKG_SHARE")) {
         candidates.emplace_back(env);
     }
-    fs::path exeDir = fs::path(exe).parent_path();
-    candidates.push_back((exeDir / ".." / "share" / "gcpkg").lexically_normal().string());
-    candidates.push_back((exeDir / ".." / "..").lexically_normal().string());
+    fs::path exeDir = fsPathFromUtf8(exe).parent_path();
+    {
+        auto u8a = (exeDir / ".." / "share" / "gcpkg").lexically_normal().generic_u8string();
+        candidates.emplace_back(reinterpret_cast<const char*>(u8a.data()), u8a.size());
+        auto u8b = (exeDir / ".." / "..").lexically_normal().generic_u8string();
+        candidates.emplace_back(reinterpret_cast<const char*>(u8b.data()), u8b.size());
+    }
     candidates.push_back(GCPKG_SOURCE_ROOT);
     std::error_code ec;
-    candidates.push_back(fs::current_path(ec).string());
+    {
+        auto u8c = fs::current_path(ec).generic_u8string();
+        candidates.emplace_back(reinterpret_cast<const char*>(u8c.data()), u8c.size());
+    }
     for (const auto& p : candidates) {
         ec.clear();
-        if (fs::is_regular_file(fs::path(p) / "lua" / "main.lua", ec) && !ec) {
-            fs::path can = fs::weakly_canonical(p, ec);
-            return ec ? p : can.string();
+        fs::path fp = fsPathFromUtf8(p);
+        if (fs::is_regular_file(fp / "lua" / "main.lua", ec) && !ec) {
+            fs::path can = fs::weakly_canonical(fp, ec);
+            if (ec) return p;
+            auto u8 = can.generic_u8string();
+            return std::string(reinterpret_cast<const char*>(u8.data()), u8.size());
         }
     }
     return candidates.back();
@@ -1175,24 +1758,21 @@ std::vector<std::string> initialRoots(const std::string& share) {
     std::vector<std::string> roots;
     if (const char* env = std::getenv("GCPKG_LUA_PATH")) {
         std::string s(env);
+#if defined(_WIN32)
+        const char sep = ';';
+#else
+        const char sep = ':';
+#endif
         std::size_t start = 0;
         while (start <= s.size()) {
-            std::size_t pos = s.find(':', start);
+            std::size_t pos = s.find(sep, start);
             std::string part = s.substr(start, pos == std::string::npos ? std::string::npos : pos - start);
-            if (!part.empty()) {
-                roots.push_back(part);
-            }
+            if (!part.empty()) roots.push_back(part);
             if (pos == std::string::npos) break;
             start = pos + 1;
         }
     }
     roots.push_back(share + "/lua");
-    std::error_code ec;
-    std::string cwd = fs::current_path(ec).string();
-    if (!cwd.empty()) {
-        roots.push_back(cwd + "/lua");
-        roots.push_back(cwd + "/.gcpkg/lua");
-    }
     return roots;
 }
 
@@ -1210,25 +1790,23 @@ bool envTruthy(const char* name) {
 
 }  // namespace
 
-lua_State* createSandboxedState(RuntimeConfig* cfg) {
+lua_State* createSandboxedState(RuntimeConfig* cfg, bool isWorker) {
     lua_State* L = luaL_newstate();
     if (!L) return nullptr;
     luaL_openlibs(L);
-    createEnv(L, cfg);
-    lua_pop(L, 1);  // pop sandbox E
+    createEnv(L, cfg, isWorker);
+    lua_pop(L, 1);
     return L;
 }
 
 bool callSandboxedModuleFn(lua_State* L, const std::string& moduleName,
                            const std::string& fnName, int nargs) {
-    // Stack on entry: [..., arg1, ..., argN]
     int firstArg = lua_gettop(L) - nargs + 1;
     pushEnv(L);
     lua_getfield(L, -1, "require");
-    lua_remove(L, -2);  // remove env
+    lua_remove(L, -2);
     lua_pushlstring(L, moduleName.data(), moduleName.size());
     if (lua_pcall(L, 1, 1, 0) != LUA_OK) {
-        // Leave error message on top after removing original args.
         lua_insert(L, firstArg);
         lua_settop(L, firstArg);
         return false;
@@ -1241,7 +1819,7 @@ bool callSandboxedModuleFn(lua_State* L, const std::string& moduleName,
         return false;
     }
     lua_getfield(L, -1, fnName.c_str());
-    lua_remove(L, -2);  // remove module table
+    lua_remove(L, -2);
     if (!lua_isfunction(L, -1)) {
         lua_pop(L, 1);
         lua_pushfstring(L, "module '%s' has no function '%s'", moduleName.c_str(), fnName.c_str());
@@ -1249,7 +1827,7 @@ bool callSandboxedModuleFn(lua_State* L, const std::string& moduleName,
         lua_settop(L, firstArg);
         return false;
     }
-    lua_insert(L, firstArg);  // move fn below arg1..argN
+    lua_insert(L, firstArg);
     return lua_pcall(L, nargs, 1, 0) == LUA_OK;
 }
 
@@ -1259,24 +1837,26 @@ int gcpkg_main(int argc, char** argv) {
 #if defined(SIGPIPE)
     std::signal(SIGPIPE, SIG_IGN);
 #endif
-    std::string exe = (argc > 0 && argv[0]) ? argv[0] : "gcpkg";
-#if defined(__linux__)
-    {
-        char buf[4096];
-        ssize_t n = ::readlink("/proc/self/exe", buf, sizeof(buf) - 1);
-        if (n > 0) {
-            buf[n] = '\0';
-            exe = buf;
-        }
-    }
+#if defined(_WIN32)
+    std::signal(SIGINT, gcpkg::handleSignal);
+    std::signal(SIGTERM, gcpkg::handleSignal);
+#else
+    struct sigaction sa {};
+    sa.sa_handler = gcpkg::handleSignal;
+    sigemptyset(&sa.sa_mask);
+    sa.sa_flags = 0;  // Deliberately omit SA_RESTART so blocking waitpid/poll wake immediately on Ctrl+C
+    ::sigaction(SIGINT, &sa, nullptr);
+    ::sigaction(SIGTERM, &sa, nullptr);
 #endif
-    std::error_code ec;
-    fs::path canExe = fs::weakly_canonical(exe, ec);
-    if (!ec) exe = canExe.string();
+
+    std::string exe = gcpkg::resolveSelfExe(argc, argv);
 
     gcpkg::RuntimeConfig c;
     c.exe = exe;
-    c.exeDir = fs::path(exe).parent_path().string();
+    {
+        auto u8 = gcpkg::fsPathFromUtf8(exe).parent_path().generic_u8string();
+        c.exeDir.assign(reinterpret_cast<const char*>(u8.data()), u8.size());
+    }
     c.share = gcpkg::findShare(exe);
     c.roots = gcpkg::initialRoots(c.share);
     c.verbose.store(gcpkg::envTruthy("GCPKG_VERBOSE"), std::memory_order_relaxed);
@@ -1284,15 +1864,15 @@ int gcpkg_main(int argc, char** argv) {
         c.args.emplace_back(argv[i]);
     }
 
-    lua_State* L = gcpkg::createSandboxedState(&c);
+    lua_State* L = gcpkg::createSandboxedState(&c, /*isWorker=*/false);
     if (!L) {
         std::fprintf(stderr, "gcpkg: cannot create Lua state\n");
         return 2;
     }
 
     std::string mainPath = c.share + "/lua/main.lua";
-    ec.clear();
-    if (!fs::is_regular_file(mainPath, ec) || ec) {
+    std::error_code ec;
+    if (!fs::is_regular_file(gcpkg::fsPathFromUtf8(mainPath), ec) || ec) {
         std::fprintf(stderr, "gcpkg: Lua engine not found at %s (set GCPKG_SHARE)\n", mainPath.c_str());
         lua_close(L);
         return 2;
@@ -1313,13 +1893,14 @@ int gcpkg_main(int argc, char** argv) {
         lua_pushlstring(L, c.args[i].data(), c.args[i].size());
         lua_rawseti(L, -2, static_cast<lua_Integer>(i + 1));
     }
-    int rc = 0;
     if (lua_pcall(L, 1, 1, 0) != LUA_OK) {
         gcpkg::printLuaError(L);
-        rc = 1;
-    } else {
-        rc = lua_isinteger(L, -1) ? static_cast<int>(lua_tointeger(L, -1)) : 0;
+        lua_close(L);
+        return 1;
     }
+    int code = 0;
+    if (lua_isinteger(L, -1)) code = static_cast<int>(lua_tointeger(L, -1));
+    else if (lua_isboolean(L, -1)) code = lua_toboolean(L, -1) ? 0 : 1;
     lua_close(L);
-    return rc;
+    return code;
 }

@@ -1,38 +1,48 @@
-schema: 1
-port: recastnavigation
-version: "1.6.0"
-version_range: "1.0.0..6.99.99"
-license: "Zlib"
-homepage: "https://recastnav.com"
-description: "Umbrella bundle aggregating atomic Recast, Detour, DetourCrowd, DetourTileCache, and DebugUtils components"
+schema: 2
+port: ports/recastnavigation
+version: 1.6.0
+version_range: 1.0.0..6.99.99
+license: Zlib
+homepage: https://recastnav.com
+description: Umbrella bundle aggregating atomic Recast, Detour, DetourCrowd, DetourTileCache, and DebugUtils components
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-dependencies: []
-
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   recast:
     default: true
-    description: "Include Recast navmesh builder"
-    requires: ["recastnavigation/recast"]
+    description: Include Recast navmesh builder
     args: []
+    runtime_requires:
+    - ports/recastnavigation/recast
   detour:
     default: true
-    description: "Include Detour pathfinding runtime"
-    requires: ["recastnavigation/detour"]
+    description: Include Detour pathfinding runtime
     args: []
+    runtime_requires:
+    - ports/recastnavigation/detour
   crowd:
     default: true
-    description: "Include DetourCrowd agent steering"
-    requires: ["recastnavigation/detour-crowd"]
+    description: Include DetourCrowd agent steering
     args: []
+    runtime_requires:
+    - ports/recastnavigation/detour-crowd
   tilecache:
     default: true
-    description: "Include DetourTileCache dynamic obstacles"
-    requires: ["recastnavigation/detour-tilecache"]
+    description: Include DetourTileCache dynamic obstacles
     args: []
+    runtime_requires:
+    - ports/recastnavigation/detour-tilecache
   debugutils:
     default: true
-    description: "Include DebugUtils visualization helpers"
-    requires: ["recastnavigation/debugutils"]
+    description: Include DebugUtils visualization helpers
     args: []
+    runtime_requires:
+    - ports/recastnavigation/debugutils

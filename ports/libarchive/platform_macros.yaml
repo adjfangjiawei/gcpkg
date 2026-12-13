@@ -1,0 +1,235 @@
+# Hierarchical platform feature macros for atomic `ports/libarchive/*` (rendered into `build/cmake/config.h.in`).
+common:
+  VERSION: "3.7.9"
+  LIBARCHIVE_VERSION_STRING: "3.7.9"
+  LIBARCHIVE_VERSION_NUMBER: "3007009"
+  BSDTAR_VERSION_STRING: "3.7.9"
+  BSDCPIO_VERSION_STRING: "3.7.9"
+  BSDCAT_VERSION_STRING: "3.7.9"
+  BSDUNZIP_VERSION_STRING: "3.7.9"
+  HAVE_INT16_T: true
+  HAVE_INT32_T: true
+  HAVE_INT64_T: true
+  HAVE_INTMAX_T: true
+  HAVE_UINT8_T: true
+  HAVE_UINT16_T: true
+  HAVE_UINT32_T: true
+  HAVE_UINT64_T: true
+  HAVE_UINTMAX_T: true
+  SIZEOF_SHORT_CODE: "#define SIZEOF_SHORT 2"
+  SIZEOF_INT_CODE: "#define SIZEOF_INT 4"
+  SIZEOF_LONG_CODE: "#define SIZEOF_LONG 8"
+  SIZEOF_LONG_LONG_CODE: "#define SIZEOF_LONG_LONG 8"
+  SIZEOF_UNSIGNED_SHORT_CODE: "#define SIZEOF_UNSIGNED_SHORT 2"
+  SIZEOF_UNSIGNED_CODE: "#define SIZEOF_UNSIGNED 4"
+  SIZEOF_UNSIGNED_LONG_CODE: "#define SIZEOF_UNSIGNED_LONG 8"
+  SIZEOF_UNSIGNED_LONG_LONG_CODE: "#define SIZEOF_UNSIGNED_LONG_LONG 8"
+  SIZEOF_WCHAR_T: 4
+  STDC_HEADERS: true
+  HAVE_CTYPE_H: true
+  HAVE_ERRNO_H: true
+  HAVE_FCNTL_H: true
+  HAVE_INTTYPES_H: true
+  HAVE_LIMITS_H: true
+  HAVE_LOCALE_H: true
+  HAVE_MEMORY_H: true
+  HAVE_SIGNAL_H: true
+  HAVE_STDARG_H: true
+  HAVE_STDINT_H: true
+  HAVE_STDLIB_H: true
+  HAVE_STRING_H: true
+  HAVE_SYS_STAT_H: true
+  HAVE_SYS_TYPES_H: true
+  HAVE_TIME_H: true
+  HAVE_WCHAR_H: true
+  HAVE_WCTYPE_H: true
+  HAVE_DECL_INT32_MAX: true
+  HAVE_DECL_INT32_MIN: true
+  HAVE_DECL_INT64_MAX: true
+  HAVE_DECL_INT64_MIN: true
+  HAVE_DECL_INTMAX_MAX: true
+  HAVE_DECL_INTMAX_MIN: true
+  HAVE_DECL_SIZE_MAX: true
+  HAVE_DECL_SSIZE_MAX: true
+  HAVE_DECL_UINT32_MAX: true
+  HAVE_DECL_UINT64_MAX: true
+  HAVE_DECL_UINTMAX_MAX: true
+  HAVE_DECL_STRERROR_R: true
+  HAVE_MBRTOWC: true
+  HAVE_MEMMOVE: true
+  HAVE_MEMSET: true
+  HAVE_SETLOCALE: true
+  HAVE_STRCHR: true
+  HAVE_STRDUP: true
+  HAVE_STRERROR: true
+  HAVE_STRRCHR: true
+  HAVE_TZSET: true
+  HAVE_VPRINTF: true
+  HAVE_WCRTOMB: true
+  HAVE_WCSCMP: true
+  HAVE_WCSCPY: true
+  HAVE_WCSLEN: true
+  HAVE_WCTOMB: true
+  HAVE_WMEMCMP: true
+  HAVE_WMEMCPY: true
+  HAVE_WMEMMOVE: true
+  HAVE_EILSEQ: true
+  HAVE_EFTYPE: false
+  ICONV_CONST: ""
+  const: false
+  gid_t: false
+  id_t: false
+  intptr_t: false
+  mode_t: false
+  off_t: false
+  pid_t: false
+  size_t: false
+  ssize_t: false
+  uid_t: false
+  uintptr_t: false
+  _FILE_OFFSET_BITS: 64
+  _LARGEFILE_SOURCE: true
+  _LARGE_FILES: false
+  SAFE_TO_DEFINE_EXTENSIONS: true
+  TIME_WITH_SYS_TIME: true
+  NTDDI_VERSION: false
+  WINVER: false
+  _WIN32_WINNT: false
+
+posix:
+  HAVE_DIRENT_H: true
+  HAVE_DLFCN_H: true
+  HAVE_GRP_H: true
+  HAVE_LANGINFO_H: true
+  HAVE_PATHS_H: true
+  HAVE_POLL_H: true
+  HAVE_PTHREAD_H: true
+  HAVE_PWD_H: true
+  HAVE_REGEX_H: true
+  HAVE_SPAWN_H: true
+  HAVE_STRINGS_H: true
+  HAVE_SYS_IOCTL_H: true
+  HAVE_SYS_PARAM_H: true
+  HAVE_SYS_POLL_H: true
+  HAVE_SYS_SELECT_H: true
+  HAVE_SYS_STATVFS_H: true
+  HAVE_SYS_TIME_H: true
+  HAVE_SYS_UTSNAME_H: true
+  HAVE_SYS_WAIT_H: true
+  HAVE_UNISTD_H: true
+  HAVE_UTIME_H: true
+  HAVE_CHOWN: true
+  HAVE_CHROOT: true
+  HAVE_CTIME_R: true
+  HAVE_FCHDIR: true
+  HAVE_FCHMOD: true
+  HAVE_FCHOWN: true
+  HAVE_FCNTL: true
+  HAVE_FDOPENDIR: true
+  HAVE_FORK: true
+  HAVE_FSEEKO: true
+  HAVE_FSTAT: true
+  HAVE_FSTATAT: true
+  HAVE_FSTATVFS: true
+  HAVE_FTRUNCATE: true
+  HAVE_FUTIMENS: true
+  HAVE_FUTIMES: true
+  HAVE_GETEUID: true
+  HAVE_GETGRGID_R: true
+  HAVE_GETGRNAM_R: true
+  HAVE_GETLINE: true
+  HAVE_GETPID: true
+  HAVE_GETPWNAM_R: true
+  HAVE_GETPWUID_R: true
+  HAVE_GMTIME_R: true
+  HAVE_LCHMOD: true
+  HAVE_LCHOWN: true
+  HAVE_LINK: true
+  HAVE_LINKAT: true
+  HAVE_LOCALTIME_R: true
+  HAVE_LSTAT: true
+  HAVE_LUTIMES: true
+  HAVE_MKFIFO: true
+  HAVE_MKNOD: true
+  HAVE_MKSTEMP: true
+  HAVE_NL_LANGINFO: true
+  HAVE_OPENAT: true
+  HAVE_PIPE: true
+  HAVE_POLL: true
+  HAVE_POSIX_SPAWNP: true
+  HAVE_READLINK: true
+  HAVE_READLINKAT: true
+  HAVE_SELECT: true
+  HAVE_SETENV: true
+  HAVE_SIGACTION: true
+  HAVE_STATVFS: true
+  HAVE_STRERROR_R: true
+  HAVE_STRFTIME: true
+  HAVE_STRNCPY_S: false
+  HAVE_STRNLEN: true
+  HAVE_SYMLINK: true
+  HAVE_TIMEGM: true
+  HAVE_UNLINKAT: true
+  HAVE_UNSETENV: true
+  HAVE_UTIME: true
+  HAVE_UTIMENSAT: true
+  HAVE_UTIMES: true
+  HAVE_VFORK: true
+  HAVE_STRUCT_STAT_ST_BLKSIZE: true
+  HAVE_STRUCT_TM_TM_GMTOFF: true
+  HAVE_WORKING_EXT2_IOC_GETFLAGS: false
+
+linux:
+  MAJOR_IN_SYSMACROS: true
+  STRERROR_R_CHAR_P: true
+  HAVE_LINUX_FS_H: true
+  HAVE_LINUX_FIEMAP_H: true
+  HAVE_LINUX_MAGIC_H: true
+  HAVE_LINUX_TYPES_H: true
+  HAVE_SYS_MOUNT_H: true
+  HAVE_SYS_STATFS_H: true
+  HAVE_SYS_SYSMACROS_H: true
+  HAVE_SYS_VFS_H: true
+  HAVE_FSTATFS: true
+  HAVE_STATFS: true
+  HAVE_STRUCT_STATFS: true
+  HAVE_STRUCT_STAT_ST_MTIM_TV_NSEC: true
+  HAVE_FUTIMESAT: true
+  HAVE_LCHMOD: false
+  HAVE_ARC4RANDOM_BUF: false
+
+macos:
+  HAVE_COPYFILE_H: true
+  HAVE_SYS_MOUNT_H: true
+  HAVE_SYS_SYSMACROS_H: false
+  HAVE_FCHFLAGS: true
+  HAVE_LCHFLAGS: true
+  HAVE_ARC4RANDOM_BUF: true
+  HAVE_STRUCT_STAT_ST_BIRTHTIME: true
+  HAVE_STRUCT_STAT_ST_BIRTHTIMESPEC_TV_NSEC: true
+  HAVE_STRUCT_STAT_ST_FLAGS: true
+  HAVE_STRUCT_STAT_ST_MTIMESPEC_TV_NSEC: true
+
+freebsd:
+  HAVE_SYS_MOUNT_H: true
+  HAVE_FCHFLAGS: true
+  HAVE_LCHFLAGS: true
+  HAVE_ARC4RANDOM_BUF: true
+  HAVE_STRUCT_STAT_ST_MTIMESPEC_TV_NSEC: true
+  HAVE_STRUCT_STAT_ST_FLAGS: true
+
+windows:
+  SIZEOF_LONG_CODE: "#define SIZEOF_LONG 4"
+  SIZEOF_UNSIGNED_LONG_CODE: "#define SIZEOF_UNSIGNED_LONG 4"
+  SIZEOF_WCHAR_T: 2
+  HAVE_WINDOWS_H: true
+  HAVE_BCRYPT_H: true
+  HAVE_IO_H: true
+  HAVE_DIRECT_H: true
+  HAVE_PROCESS_H: true
+  HAVE__MKGMTIME: true
+  HAVE_GMTIME_S: true
+  HAVE_LOCALTIME_S: true
+  NTDDI_VERSION: "0x06010000"
+  WINVER: "0x0601"
+  _WIN32_WINNT: "0x0601"

@@ -1,0 +1,33 @@
+schema: 2
+port: ports/zstd--facebook/cli
+version: "1.5.7"
+version_range: "1.5.0..2.99.99"
+license: "BSD-3-Clause OR GPL-2.0"
+homepage: "https://github.com/facebook/zstd"
+description: "Atomic zstd CLI utility (links installed ports/zstd--facebook/libzstd)"
+url_template: "https://github.com/facebook/zstd/releases/download/v{version}/zstd-{version}.tar.gz"
+abi_surface: tool
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz"
+      sha256: "eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3"
+      strip: 1
+      extract_paths:
+        - "*/programs/*"
+        - "*/lib/*.h"
+        - "*/lib/common/*"
+        - "*/lib/dictBuilder/*"
+        - "*/LICENSE"
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cmake"
+      - "plugins/recipe"
+    runtime_dependencies:
+      - "ports/zstd--facebook/libzstd"
+features:
+  default:
+    default: true
+    description: "Build zstd CLI executable"

@@ -1,0 +1,36 @@
+schema: 2
+port: ports/pcre2--pcre2project/pcre2-16
+version: "10.45"
+version_range: "10.0.0..15.99.99"
+license: "BSD-3-Clause"
+homepage: "https://github.com/PCRE2Project/pcre2"
+description: "Atomic 16-bit PCRE2 regular expression C library (libpcre2-16)"
+url_template: "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-{version}/pcre2-{version}.tar.gz"
+abi_surface: c
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.45/pcre2-10.45.tar.gz"
+      sha256: "0e138387df7835d7403b8351e2226c1377da804e0737db0e071b48f07c9d12ee"
+      strip: 1
+      extract_paths:
+        - "*/CMakeLists.txt"
+        - "*/cmake/*"
+        - "*/src/*"
+        - "*/configure.ac"
+        - "*/LICENCE.md"
+    build_dependencies:
+      - "plugins/systems/cmake"
+      - "plugins/acquire/http-tar"
+      - "plugins/recipe"
+    runtime_dependencies: []
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+  shared:
+    default: false
+    conflicts: ["static"]
+  jit:
+    default: true

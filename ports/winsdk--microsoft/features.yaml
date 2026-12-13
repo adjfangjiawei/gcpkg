@@ -1,0 +1,24 @@
+schema: 2
+port: ports/winsdk--microsoft
+version: "10.0.26100"
+version_range: "10.0.0..15.99.99"
+license: "Proprietary"
+homepage: "https://developer.microsoft.com/en-us/windows/downloads/windows-sdk/"
+description: "Microsoft Windows SDK headers, import libraries, and rc/mt tools"
+exports_link_artifacts: false
+default_mode: external
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      env: ["GCPKG_WINSDK_HOME", "WindowsSdkDir"]
+      binaries: ["rc"]
+      optional_binaries: true
+      optional_binaries_list: ["mt", "signtool", "midl"]
+      includes: ["Include"]
+      libdirs: ["Lib"]
+features: {}

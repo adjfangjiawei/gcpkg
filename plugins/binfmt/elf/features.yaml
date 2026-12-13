@@ -1,0 +1,12 @@
+schema: 2
+port: plugins/binfmt/elf
+version: "1.0.0"
+description: "Pure Lua 5.4 ELF32/ELF64 (LE/BE) binary format parser and auditor"
+provides:
+  - "@binfmt"
+  - "@binfmt:elf"
+cache_impact: build
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies: []

@@ -1,0 +1,38 @@
+schema: 2
+port: plugins/systems/ninja
+version: "2.0.0"
+version_range: "2.0.0..99.99.99"
+license: "Apache-2.0"
+homepage: "https://ninja-build.org"
+description: "Ninja direct build-system plugin (build.ninja execution & -t compdb export)"
+abi_surface: tool
+provides:
+  - { cap: "@build-system", traits: ["ninja"] }
+  - { cap: "@build-system:ninja" }
+plugin:
+  entry: "share/gcpkg/plugin.lua"
+permissions:
+  exec: true
+default_mode: builtin
+
+modes:
+  builtin:
+    build_dependencies: []
+    runtime_dependencies:
+      - "plugins/toolchain/c-toolchain"
+
+features:
+  ninja:
+    default: true
+    description: "Bundle ports/ninja--ninja-build"
+    runtime_requires: ["ports/ninja--ninja-build"]
+    conflicts: ["rules_only"]
+  rules_only:
+    default: false
+    description: "Install only Ninja Lua rules without bundling ports/ninja--ninja-build"
+    conflicts: ["ninja"]
+
+build_system:
+  name: ninja
+  priority: 215
+  markers: ["build.ninja"]

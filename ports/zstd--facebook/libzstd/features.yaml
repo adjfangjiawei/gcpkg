@@ -1,0 +1,91 @@
+schema: 2
+port: ports/zstd--facebook/libzstd
+version: "1.5.7"
+version_range: "1.5.0..2.99.99"
+license: "BSD-3-Clause OR GPL-2.0"
+homepage: "https://github.com/facebook/zstd"
+description: "Atomic libzstd Zstandard compression C library (no CLI programs or tests)"
+url_template: "https://github.com/facebook/zstd/releases/download/v{version}/zstd-{version}.tar.gz"
+abi_surface: c
+default_mode: source
+modes:
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "libzstd-dev"
+      provides_features: ["static", "shared", "multithread", "legacy"]
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/dnf"
+      package: "libzstd-devel"
+      provides_features: ["static", "shared", "multithread", "legacy"]
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/brew"
+      package: "zstd"
+      provides_features: ["static", "shared", "multithread", "legacy"]
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pacman"
+      package: "zstd"
+      provides_features: ["static", "shared", "multithread", "legacy"]
+  source:
+    source:
+      url: "https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz"
+      sha256: "eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3"
+      strip: 1
+      extract_paths:
+        - "*/lib/*"
+        - "*/build/cmake/CMakeLists.txt"
+        - "*/build/cmake/zstdConfig.cmake.in"
+        - "*/build/cmake/CMakeModules/*"
+        - "*/LICENSE"
+        - "*/COPYING"
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cmake"
+      - "plugins/recipe"
+    runtime_dependencies: []
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static libzstd.a"
+    args: ["-DZSTD_BUILD_STATIC=ON", "-DZSTD_BUILD_SHARED=OFF", "-DBUILD_SHARED_LIBS=OFF"]
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared libzstd.so / .dylib"
+    args: ["-DZSTD_BUILD_STATIC=OFF", "-DZSTD_BUILD_SHARED=ON", "-DBUILD_SHARED_LIBS=ON"]
+  multithread:
+    default: true
+    description: "Enable multithreaded compression"
+    args: ["-DZSTD_MULTITHREAD_SUPPORT=ON"]
+  legacy:
+    default: true
+    description: "Enable legacy zstd format support"
+    args: ["-DZSTD_LEGACY_SUPPORT=ON"]

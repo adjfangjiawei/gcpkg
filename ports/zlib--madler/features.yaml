@@ -1,147 +1,91 @@
-schema: 1
-port: zlib--madler
+schema: 2
+port: ports/zlib--madler
 version: "1.3.1"
-version_range: "1.0.0..6.99.99"
-license: "Zlib"
-homepage: "https://zlib.net"
-description: "General-purpose DEFLATE compression library (shared + static)"
-abi_surface: c
-compat_ring: 0
-url_template: "https://github.com/madler/zlib/releases/download/v{version}/zlib-{version}.tar.gz"
-source:
-  url: "https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz"
-  sha256: "9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23"
-  strip: 1
 versions:
-  1.3.1:
+  "1.3.1":
     source:
       url: "https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz"
       sha256: "9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23"
-  1.2.13:
+      strip: 1
+  "1.2.13":
     source:
       url: "https://github.com/madler/zlib/releases/download/v1.2.13/zlib-1.2.13.tar.gz"
       sha256: "b3a24de97a8fdbc835b9833169501030b8977031bcb54b3b3ac13740f846ab30"
-  1.2.12:
+      strip: 1
+version_range: "1.2.11..2.99.99"
+license: "Zlib"
+homepage: "https://zlib.net"
+description: "General-purpose DEFLATE compression C library (static + shared, multi-version catalog)"
+abi_surface: c
+default_mode: source
+modes:
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "zlib1g-dev"
+      provides_features: ["static", "shared"]
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/dnf"
+      package: "zlib-devel"
+      provides_features: ["static", "shared"]
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/brew"
+      package: "zlib"
+      provides_features: ["static", "shared"]
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pacman"
+      package: "zlib"
+      provides_features: ["static", "shared"]
+  source:
     source:
-      url: "https://zlib.net/fossils/zlib-1.2.12.tar.gz"
-      sha256: "91844808532e5ce316b3c010929493c0244f3d37593afd6de04f71821d5136d9"
-  1.2.11:
-    source:
-      url: "https://zlib.net/fossils/zlib-1.2.11.tar.gz"
-      sha256: "c3e5e9fdd5004dcb542feda5ee5f0ff0744628baf8ed2dd5d66f8ca1197cb1a1"
-dependencies: ["systems/cmake"]
-
-options:
-  zlib_build_examples:
-    type: "bool"
-    default: true
-    define: "ZLIB_BUILD_EXAMPLES"
-    description: "Enable Zlib Examples"
-  zlib_build_minizip:
-    type: "bool"
-    default: false
-    define: "ZLIB_BUILD_MINIZIP"
-    description: "Build minizip library and tools"
-  zlib_build_shared:
-    type: "bool"
-    default: true
-    define: "ZLIB_BUILD_SHARED"
-    description: "Build shared libz.so"
-  zlib_build_static:
-    type: "bool"
-    default: true
-    define: "ZLIB_BUILD_STATIC"
-    description: "Build static libz.a"
-  zlib_build_testing:
-    type: "bool"
-    default: false
-    define: "ZLIB_BUILD_TESTING"
-    description: "Build zlib test programs"
-  zlib_install:
-    type: "bool"
-    default: true
-    define: "ZLIB_INSTALL"
-    description: "Install zlib headers and libraries"
-
+      url: "https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz"
+      sha256: "9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23"
+      strip: 1
+      extract_paths:
+        - "*/*.c"
+        - "*/*.h"
+        - "*/LICENSE"
+        - "*/README"
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cmake"
+      - "plugins/recipe"
+    runtime_dependencies: []
 features:
-  library:
+  static:
     default: true
-    description: "Build and install both upstream libz.so (shared) and libz.a (static)"
-    args: []
-  no-library:
+    conflicts: ["shared"]
+    description: "Build static libz.a"
+    args: ["-DBUILD_SHARED_LIBS=OFF"]
+  shared:
     default: false
-    description: "Opt out of the library post-install checks"
-    conflicts: ["library"]
-    args: []
-  headers:
-    default: true
-    description: "Install public headers zlib.h and zconf.h"
-    args: []
-  no-headers:
-    default: false
-    description: "Opt out of the header checks"
-    conflicts: ["headers"]
-    args: []
-  examples:
-    default: true
-    description: "Build upstream example/minigzip programs and register the ctest targets"
-    args: ["-DZLIB_BUILD_EXAMPLES=ON"]
-  no-examples:
-    default: false
-    description: "Do not build the example programs"
-    args: ["-DZLIB_BUILD_EXAMPLES=OFF"]
-    conflicts: ["examples"]
-  tests:
-    default: true
-    description: "Run zlib's real ctest suite (example/example64) from the build tree"
-    args: []
-  no-tests:
-    default: false
-    description: "Opt out of the ctest run"
-    conflicts: ["tests"]
-    args: ["-DBUILD_TESTING=OFF"]
-  docs:
-    default: true
-    description: "Install README/FAQ/INDEX/ChangeLog and the zlib.3 man page"
-    args: []
-  no-docs:
-    default: false
-    description: "Opt out of the documentation install"
-    conflicts: ["docs"]
-    args: []
-  license:
-    default: true
-    description: "Install the zlib license text into share/doc/zlib"
-    args: []
-  no-license:
-    default: false
-    description: "Opt out of the license install"
-    conflicts: ["license"]
-    args: []
-  pkgconfig:
-    default: true
-    description: "Install zlib.pc pkg-config metadata"
-    args: []
-  no-pkgconfig:
-    default: false
-    description: "Opt out of the pkg-config check"
-    conflicts: ["pkgconfig"]
-    args: []
-  cmake-package:
-    default: true
-    description: "Provide a zlib CONFIG package (ZLIBConfig.cmake) for find_package(zlib CONFIG)"
-    args: []
-  no-cmake-package:
-    default: false
-    description: "Opt out of the CONFIG package"
-    conflicts: ["cmake-package"]
-    args: []
-  sanity:
-    default: true
-    description: "Compile and run a real C consumer (compress/uncompress round-trip) linked to libz"
-    args: []
-  no-sanity:
-    default: false
-    description: "Opt out of the C consumer sanity run"
-    conflicts: ["sanity"]
-    args: []
+    conflicts: ["static"]
+    description: "Build shared libz.so / .dylib"
+    args: ["-DBUILD_SHARED_LIBS=ON"]

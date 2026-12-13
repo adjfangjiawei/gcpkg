@@ -1,44 +1,55 @@
-schema: 1
-port: libsamplerate--libsndfile
-version: "0.2.2"
-version_range: "0.0.0..5.99.99"
-license: "BSD-2-Clause"
-homepage: "https://github.com/libsndfile/libsamplerate"
-description: "Audio sample-rate converter"
+schema: 2
+port: ports/libsamplerate--libsndfile
+version: 0.2.2
+version_range: 0.0.0..5.99.99
+license: BSD-2-Clause
+homepage: https://github.com/libsndfile/libsamplerate
+description: Audio sample-rate converter
+url_template: https://codeload.github.com/libsndfile/libsamplerate/tar.gz/refs/tags/{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/libsndfile/libsamplerate/tar.gz/refs/tags/{version}"
-source:
-  url: "https://codeload.github.com/libsndfile/libsamplerate/tar.gz/refs/tags/0.2.2"
-  sha256: "16e881487f184250deb4fcb60432d7556ab12cb58caea71ef23960aec6c0405a"
-  strip: 1
-dependencies: ["systems/cmake"]
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   build_testing:
-    type: "bool"
+    type: bool
     default: false
-    define: "BUILD_TESTING"
-    description: "CMake define -DBUILD_TESTING"
+    define: BUILD_TESTING
+    description: CMake define -DBUILD_TESTING
   libsamplerate_examples:
-    type: "bool"
+    type: bool
     default: false
-    define: "LIBSAMPLERATE_EXAMPLES"
-    description: "CMake define -DLIBSAMPLERATE_EXAMPLES"
-
+    define: LIBSAMPLERATE_EXAMPLES
+    description: CMake define -DLIBSAMPLERATE_EXAMPLES
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/libsndfile/libsamplerate/tar.gz/refs/tags/0.2.2
+      sha256: 16e881487f184250deb4fcb60432d7556ab12cb58caea71ef23960aec6c0405a
+      strip: 1
+    build_dependencies:
+    - plugins/systems/cmake
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   no-tests:
     default: false
-    description: "Skip the upstream test suite"
-    args: ["-DBUILD_TESTING=OFF"]
+    description: Skip the upstream test suite
+    args:
+    - -DBUILD_TESTING=OFF
   static:
     default: true
-    description: "Build static libraries"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
+    description: Build static libraries
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libraries"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Build shared libraries
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static

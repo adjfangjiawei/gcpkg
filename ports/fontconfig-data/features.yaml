@@ -1,0 +1,14 @@
+schema: 2
+port: ports/fontconfig-data
+version: "1.0.0"
+version_range: "1.0.0..2.99.99"
+license: "MIT"
+homepage: "https://www.freedesktop.org/wiki/Software/fontconfig/"
+description: "Hermetic per-instance Fontconfig configuration synthesizer (aggregates ctx.font_dirs into ctx.instance_dir/fonts.conf)"
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    build_dependencies: []
+    runtime_dependencies: ["ports/noto-fonts"]
+features: {}

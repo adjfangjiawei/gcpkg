@@ -1,0 +1,33 @@
+schema: 2
+port: ports/golang
+version: "1.24.1"
+version_range: "1.20.0..2.99.99"
+license: "BSD-3-Clause"
+homepage: "https://go.dev"
+description: "Go programming language toolchain (go, gofmt)"
+exports_link_artifacts: false
+default_mode: external
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      env: ["GOROOT"]
+      root_candidates: ["/usr/local/go"]
+      binaries: ["go"]
+      optional_binaries_list: ["gofmt"]
+      version_cmd: ["go", "version"]
+      version_pattern: "go([%d%.]+)"
+  binary:
+    when: { os: "linux", arch: "x86_64" }
+    source:
+      url: "https://go.dev/dl/go1.24.1.linux-amd64.tar.gz"
+      strip: 1
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/acquire/source-acquire"
+    runtime_dependencies: []
+features: {}

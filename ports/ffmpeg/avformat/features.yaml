@@ -1,100 +1,142 @@
-schema: 1
-port: ffmpeg/avformat
-version: "7.1.1"
-version_range: "7.0.0..12.99.99"
-license: "LGPL-2.1-or-later"
-homepage: "https://ffmpeg.org"
-description: "FFmpeg atomic libavformat multimedia container muxer and demuxer library"
+schema: 2
+port: ports/ffmpeg/avformat
+version: 7.1.1
+version_range: 7.0.0..12.99.99
+license: LGPL-2.1-or-later
+homepage: https://ffmpeg.org
+description: FFmpeg atomic libavformat multimedia container muxer and demuxer library
+url_template: https://ffmpeg.org/releases/ffmpeg-{version}.tar.xz
 abi_surface: c
-compat_ring: 0
-url_template: "https://ffmpeg.org/releases/ffmpeg-{version}.tar.xz"
-source:
-  strip: 1
-  url: "https://ffmpeg.org/releases/ffmpeg-7.1.1.tar.xz"
-  extract_paths:
-    - "*/VERSION"
-    - "*/RELEASE"
-    - "*/configure"
-    - "*/ffbuild/*"
-    - "*/compat/*"
-    - "*/libavutil/*.h"
-    - "*/libavutil/*/*.h"
-    - "*/libavutil/log2_tab.c"
-    - "*/libavutil/file_open.c"
-    - "*/libavutil/riscv/cpu_common.c"
-    - "*/libavcodec/*.h"
-    - "*/libavcodec/*/*.h"
-    - "*/libavcodec/rangecoder.c"
-    - "*/libavcodec/golomb.c"
-    - "*/libavcodec/ffjni.c"
-    - "*/libavcodec/jpegxl_parse.c"
-    - "*/libavformat/*"
-dependencies: ["ffmpeg/avutil", "ffmpeg/avcodec"]
-
 options:
   asm:
-    type: "bool"
+    type: bool
     default: false
-    description: "Enable inline assembly optimizations"
+    description: Enable inline assembly optimizations
   pic:
-    type: "bool"
+    type: bool
     default: true
-    description: "Build position-independent code"
+    description: Build position-independent code
   gpl:
-    type: "bool"
+    type: bool
     default: false
-    description: "Enable GPL muxers/demuxers"
+    description: Enable GPL muxers/demuxers
   network:
-    type: "bool"
+    type: bool
     default: false
-    description: "Enable network protocols"
-
+    description: Enable network protocols
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      url: https://ffmpeg.org/releases/ffmpeg-7.1.1.tar.xz
+      extract_paths:
+      - '*/VERSION'
+      - '*/RELEASE'
+      - '*/configure'
+      - '*/ffbuild/*'
+      - '*/compat/*'
+      - '*/libavutil/*.h'
+      - '*/libavutil/*/*.h'
+      - '*/libavutil/log2_tab.c'
+      - '*/libavutil/file_open.c'
+      - '*/libavutil/riscv/cpu_common.c'
+      - '*/libavcodec/*.h'
+      - '*/libavcodec/*/*.h'
+      - '*/libavcodec/rangecoder.c'
+      - '*/libavcodec/golomb.c'
+      - '*/libavcodec/ffjni.c'
+      - '*/libavcodec/jpegxl_parse.c'
+      - '*/libavformat/*'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/acquire/source-acquire
+    - plugins/toolchain/c-toolchain
+    - ports/gmake--gnu
+    - ports/posix-tools
+    - plugins/recipe
+    runtime_dependencies:
+    - ports/ffmpeg/avutil
+    - ports/ffmpeg/avcodec
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/apt
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/apt
+      package: libavformat-dev
+    when:
+      os: linux
+  dnf:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/dnf
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/dnf
+      package: ffmpeg-free-devel
+    when:
+      os: linux
+  brew:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/brew
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/brew
+      package: ffmpeg
+    when:
+      os: macos
+  pacman:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/pacman
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/pacman
+      package: ffmpeg
+    when:
+      os: linux
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: ffmpeg
 features:
   static:
     default: true
-    description: "Build static libavformat.a"
-    conflicts: ["shared"]
+    description: Build static libavformat.a
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libavformat.so (with upstream SOVERSION and $ORIGIN RPATH)"
-    requires: ["ffmpeg/avutil[shared]", "ffmpeg/avcodec[shared]"]
-    conflicts: ["static"]
+    description: Build shared libavformat.so (with upstream SOVERSION and $ORIGIN RPATH)
+    conflicts:
+    - static
+    runtime_requires:
+    - ports/ffmpeg/avutil[shared]
+    - ports/ffmpeg/avcodec[shared]
   make:
     default: true
-    description: "Build atomic libavformat via systems/make (zero monolithic configure)"
-    requires: ["systems/make"]
-    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+    description: Build atomic libavformat via systems/make (zero monolithic configure)
+    build_requires:
+    - plugins/systems/make
   zlib:
     default: false
-    description: "Enable zlib container decompression via gcpkg-managed zlib--madler"
-    requires: ["zlib--madler"]
-  system:
-    default: false
-    description: "Install via auto-detected OS install channel port (scope=system)"
-    requires: ["channels/system"]
-    conflicts: ["make", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  apt:
-    default: false
-    description: "Install Debian/Ubuntu libavformat-dev via channels/apt (scope=system)"
-    requires: ["channels/apt"]
-    conflicts: ["make", "system", "dnf", "brew", "pacman", "vcpkg"]
-  dnf:
-    default: false
-    description: "Install Fedora/RHEL ffmpeg-free-devel via channels/dnf (scope=system)"
-    requires: ["channels/dnf"]
-    conflicts: ["make", "system", "apt", "brew", "pacman", "vcpkg"]
-  brew:
-    default: false
-    description: "Install Homebrew ffmpeg via channels/brew (scope=system)"
-    requires: ["channels/brew"]
-    conflicts: ["make", "system", "apt", "dnf", "pacman", "vcpkg"]
-  pacman:
-    default: false
-    description: "Install Arch/MSYS2 ffmpeg via channels/pacman (scope=system)"
-    requires: ["channels/pacman"]
-    conflicts: ["make", "system", "apt", "dnf", "brew", "vcpkg"]
-  vcpkg:
-    default: false
-    description: "Import FFmpeg from VCPKG_ROOT via channels/vcpkg (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["make", "system", "apt", "dnf", "brew", "pacman"]
+    description: Enable zlib container decompression via gcpkg-managed zlib--madler
+    runtime_requires:
+    - ports/zlib--madler

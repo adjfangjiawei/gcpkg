@@ -1,0 +1,17 @@
+schema: 2
+port: plugins/arch/riscv64
+version: "1.0.0"
+description: "CPU architecture factor plugin for RISC-V 64-bit (lp64d ABI, rv64gc/rva20/rva22/rva23 + Vector V probing)"
+provides:
+  - "@arch"
+  - "@arch:riscv64"
+when:
+  arch: "riscv64"
+cache_impact: build
+permissions:
+  fs_read:
+    - "/proc/cpuinfo"
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies: []

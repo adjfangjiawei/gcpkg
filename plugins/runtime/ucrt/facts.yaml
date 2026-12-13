@@ -1,0 +1,5 @@
+runtime: "ucrt"
+kind: "libc"
+dll_patterns:
+  - "^ucrtbase"
+  - "^api%-ms%-win%-crt%-"

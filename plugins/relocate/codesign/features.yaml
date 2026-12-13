@@ -1,0 +1,19 @@
+schema: 2
+port: plugins/relocate/codesign
+version: "1.0.0"
+description: "macOS Mach-O binary relocator & mandatory Apple Silicon ad-hoc codesign plugin (Boundary #62)"
+provides:
+  - "@relocate:binary"
+when:
+  os: "macos"
+default_provider: true
+cache_impact: build
+permissions:
+  exec: true
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "sys-ports/codesign-cli"
+  - "plugins/relocate/text"
+  - "plugins/binfmt/macho"

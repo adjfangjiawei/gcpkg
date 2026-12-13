@@ -1,0 +1,4 @@
+runtime: "bionic"
+kind: "libc"
+sonames: ["libc.so", "libm.so", "libdl.so", "liblog.so"]
+loaders: ["/system/bin/linker64", "/system/bin/linker"]

@@ -1,27 +1,42 @@
-schema: 1
-port: cmark--commonmark/lib
-version: "0.31.2"
-version_range: "0.0.0..5.99.99"
-license: "BSD-2-Clause"
-homepage: "https://github.com/commonmark/cmark"
-description: "Atomic CommonMark C Markdown parser/renderer library (no CLI binary)"
+schema: 2
+port: ports/cmark--commonmark/lib
+version: 0.31.2
+version_range: 0.0.0..5.99.99
+license: BSD-2-Clause
+homepage: https://github.com/commonmark/cmark
+description: Atomic CommonMark C Markdown parser/renderer library (no CLI binary)
+url_template: https://codeload.github.com/commonmark/cmark/tar.gz/refs/tags/{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/commonmark/cmark/tar.gz/refs/tags/{version}"
-source:
-  url: "https://codeload.github.com/commonmark/cmark/tar.gz/refs/tags/0.31.2"
-  strip: 1
-dependencies: ["systems/cmake"]
-
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/commonmark/cmark/tar.gz/refs/tags/0.31.2
+      strip: 1
+    build_dependencies:
+    - plugins/systems/cmake
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   static:
     default: true
-    description: "Build static libcmark.a"
-    args: ["-DCMARK_STATIC=ON", "-DCMARK_SHARED=OFF", "-DCMARK_TESTS=OFF"]
-    conflicts: ["shared"]
+    description: Build static libcmark.a
+    args:
+    - -DCMARK_STATIC=ON
+    - -DCMARK_SHARED=OFF
+    - -DCMARK_TESTS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libcmark.so"
-    args: ["-DCMARK_STATIC=OFF", "-DCMARK_SHARED=ON", "-DCMARK_TESTS=OFF"]
-    conflicts: ["static"]
+    description: Build shared libcmark.so
+    args:
+    - -DCMARK_STATIC=OFF
+    - -DCMARK_SHARED=ON
+    - -DCMARK_TESTS=OFF
+    conflicts:
+    - static

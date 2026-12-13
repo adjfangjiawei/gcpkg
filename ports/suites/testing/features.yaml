@@ -1,52 +1,62 @@
-schema: 1
-port: suites/testing
-version: "1.0.0"
-version_range: "1.0.0..99.99.99"
-compat_ring: 0
-license: "MIT"
-homepage: "https://github.com/catchorg/Catch2"
-description: "Modular umbrella bundle for C/C++ unit testing, mocking, and microbenchmarking"
-dependencies: []
-
-options: {}
+schema: 2
+port: ports/suites/testing
+version: 1.0.0
+version_range: 1.0.0..99.99.99
+license: MIT
+homepage: https://github.com/catchorg/Catch2
+description: Modular umbrella bundle for C/C++ unit testing, mocking, and microbenchmarking
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   doctest:
     default: true
-    description: "doctest fast single-header C++ test framework"
-    requires: ["doctest"]
+    description: doctest fast single-header C++ test framework
     args: []
+    runtime_requires:
+    - ports/doctest
   unity-test:
     default: true
-    description: "Unity C unit test framework"
-    requires: ["unity--throwtheswitch"]
+    description: Unity C unit test framework
     args: []
+    runtime_requires:
+    - ports/unity--throwtheswitch
   nanobench:
     default: true
-    description: "nanobench microbenchmarking"
-    requires: ["nanobench--martinus"]
+    description: nanobench microbenchmarking
     args: []
+    runtime_requires:
+    - ports/nanobench--martinus
   trompeloeil:
     default: true
-    description: "Trompeloeil C++14 mocking framework"
-    requires: ["trompeloeil--rollbear"]
+    description: Trompeloeil C++14 mocking framework
     args: []
+    runtime_requires:
+    - ports/trompeloeil--rollbear
   catch2:
     default: false
-    description: "Catch2 C++ test framework"
-    requires: ["catch2--catchorg"]
+    description: Catch2 C++ test framework
     args: []
+    runtime_requires:
+    - ports/catch2--catchorg
   snitch:
     default: false
-    description: "snitch C++20 test framework"
-    requires: ["snitch--snitch-org"]
+    description: snitch C++20 test framework
     args: []
+    runtime_requires:
+    - ports/snitch--snitch-org
   googletest:
     default: false
-    description: "GoogleTest/GoogleMock"
-    requires: ["googletest--google"]
+    description: GoogleTest/GoogleMock
     args: []
+    runtime_requires:
+    - ports/googletest--google
   benchmark:
     default: false
-    description: "Google Benchmark"
-    requires: ["benchmark--google"]
+    description: Google Benchmark
     args: []
+    runtime_requires:
+    - ports/benchmark--google

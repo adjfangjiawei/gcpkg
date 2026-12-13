@@ -1,52 +1,65 @@
-schema: 1
-port: chromium/cc
-version: "main"
-version_range: "main"
-license: "BSD-3-Clause"
-homepage: "https://www.chromium.org"
-description: "Chromium CC compositor umbrella (10 atomic components)"
+schema: 2
+port: ports/chromium/cc
+version: main
+version_range: main
+license: BSD-3-Clause
+homepage: https://www.chromium.org
+description: Chromium CC compositor umbrella (10 atomic components)
 abi_surface: cxx
-compat_ring: 0
-dependencies: []
-
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   base:
     default: true
-    description: "Include chromium/cc/base"
-    requires: ["chromium/cc/base"]
+    description: Include chromium/cc/base
+    runtime_requires:
+    - ports/chromium/cc/base
   paint:
     default: true
-    description: "Include atomic chromium-cc-paint"
-    requires: ["chromium/cc/paint"]
+    description: Include atomic chromium-cc-paint
+    runtime_requires:
+    - ports/chromium/cc/paint
   animation:
     default: true
-    description: "Include atomic chromium-cc-animation"
-    requires: ["chromium/cc/animation"]
+    description: Include atomic chromium-cc-animation
+    runtime_requires:
+    - ports/chromium/cc/animation
   layers:
     default: true
-    description: "Include atomic chromium-cc-layers"
-    requires: ["chromium/cc/layers"]
+    description: Include atomic chromium-cc-layers
+    runtime_requires:
+    - ports/chromium/cc/layers
   tiles:
     default: true
-    description: "Include atomic chromium-cc-tiles"
-    requires: ["chromium/cc/tiles"]
+    description: Include atomic chromium-cc-tiles
+    runtime_requires:
+    - ports/chromium/cc/tiles
   raster:
     default: true
-    description: "Include atomic chromium-cc-raster"
-    requires: ["chromium/cc/raster"]
+    description: Include atomic chromium-cc-raster
+    runtime_requires:
+    - ports/chromium/cc/raster
   scheduler:
     default: true
-    description: "Include atomic chromium-cc-scheduler"
-    requires: ["chromium/cc/scheduler"]
+    description: Include atomic chromium-cc-scheduler
+    runtime_requires:
+    - ports/chromium/cc/scheduler
   trees:
     default: true
-    description: "Include atomic chromium-cc-trees"
-    requires: ["chromium/cc/trees"]
+    description: Include atomic chromium-cc-trees
+    runtime_requires:
+    - ports/chromium/cc/trees
   metrics:
     default: true
-    description: "Include atomic chromium-cc-metrics"
-    requires: ["chromium/cc/metrics"]
+    description: Include atomic chromium-cc-metrics
+    runtime_requires:
+    - ports/chromium/cc/metrics
   mojo-embedder:
     default: true
-    description: "Include atomic chromium-cc-mojo-embedder"
-    requires: ["chromium/cc/mojo-embedder"]
+    description: Include atomic chromium-cc-mojo-embedder
+    runtime_requires:
+    - ports/chromium/cc/mojo-embedder

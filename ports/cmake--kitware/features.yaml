@@ -1,0 +1,90 @@
+schema: 2
+port: ports/cmake--kitware
+version: "3.31.6"
+version_range: "3.15.0..4.99.99"
+license: "BSD-3-Clause"
+homepage: "https://cmake.org"
+description: "CMake cross-platform build system generator (external / binary / OS channel / source)"
+exports_link_artifacts: false
+default_mode: external
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      binaries: ["cmake"]
+      optional_binaries_list: ["ctest", "cpack"]
+      version_cmd: ["cmake", "--version"]
+      version_pattern: "cmake version ([%d%.]+)"
+  binary:
+    when: { os: "linux", arch: "x86_64", libc: "glibc" }
+    source:
+      url: "https://github.com/Kitware/CMake/releases/download/v3.31.6/cmake-3.31.6-linux-x86_64.tar.gz"
+      strip: 1
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/acquire/source-acquire"
+    runtime_dependencies: []
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "cmake"
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/dnf"
+      package: "cmake"
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/brew"
+      package: "cmake"
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pacman"
+      package: "cmake"
+  source:
+    source:
+      url: "https://cmake.org/files/v3.31/cmake-3.31.6.tar.gz"
+      strip: 1
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/acquire/source-acquire"
+      - "plugins/toolchain/c-toolchain[bootstrap]"
+      - "ports/gmake--gnu"
+      - "ports/posix-tools"
+    runtime_dependencies: []
+features:
+  system_libs:
+    default: false
+    description: "Use external libraries instead of bundled CMake third-party libraries (source mode)"
+    args: ["--system-libs"]
+  qt_gui:
+    default: false
+    description: "Build the CMake Qt GUI (source mode)"
+    args: ["--qt-gui"]

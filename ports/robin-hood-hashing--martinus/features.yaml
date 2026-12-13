@@ -1,48 +1,63 @@
-schema: 1
-port: robin-hood-hashing--martinus
-version: "3.11.5"
-version_range: "3.0.0..4.99.99"
-license: "MIT"
-homepage: "https://github.com/martinus/robin-hood-hashing"
-description: "Header-only fast and memory-efficient C++ unordered flat/node hash map and set"
+schema: 2
+port: ports/robin-hood-hashing--martinus
+version: 3.11.5
+version_range: 3.0.0..4.99.99
+license: MIT
+homepage: https://github.com/martinus/robin-hood-hashing
+description: Header-only fast and memory-efficient C++ unordered flat/node hash map and set
+url_template: https://codeload.github.com/martinus/robin-hood-hashing/tar.gz/refs/tags/{version}
 abi_surface: header
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/martinus/robin-hood-hashing/tar.gz/refs/tags/{version}"
-source:
-  url: "https://codeload.github.com/martinus/robin-hood-hashing/tar.gz/refs/tags/3.11.5"
-  sha256: "3693e44dda569e9a8b87ce8263f7477b23af448a3c3600c8ab9004fe79c20ad0"
-  strip: 1
-  extract_paths: ["*/src/include/robin_hood.h", "*/LICENSE"]
-dependencies: []
-channels:
-  apt: "robin-hood-hashing-dev"
-  vcpkg: "robin-hood-hashing"
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   cxx_standard:
-    type: "enum"
-    default: "17"
-    values: ["11", "14", "17", "20", "23"]
-    description: "C++ standard for header probe compilation"
-
+    type: enum
+    default: '17'
+    values:
+    - '11'
+    - '14'
+    - '17'
+    - '20'
+    - '23'
+    description: C++ standard for header probe compilation
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/martinus/robin-hood-hashing/tar.gz/refs/tags/3.11.5
+      sha256: 3693e44dda569e9a8b87ce8263f7477b23af448a3c3600c8ab9004fe79c20ad0
+      strip: 1
+      extract_paths:
+      - '*/src/include/robin_hood.h'
+      - '*/LICENSE'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/apt
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/apt
+      package: robin-hood-hashing-dev
+    when:
+      os: linux
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: robin-hood-hashing
 features:
   header-only:
     default: true
-    description: "Install robin-hood-hashing headers into gcpkg store and compile probe translation unit"
-    conflicts: ["system", "apt", "vcpkg"]
-  system:
-    default: false
-    description: "Install via auto-detected OS channel (scope=system)"
-    requires: ["channels/system"]
-    conflicts: ["header-only", "apt", "vcpkg"]
-  apt:
-    default: false
-    description: "Install Debian/Ubuntu robin-hood-hashing-dev via channels/apt (scope=system)"
-    requires: ["channels/apt"]
-    conflicts: ["header-only", "system", "vcpkg"]
-  vcpkg:
-    default: false
-    description: "Import robin-hood-hashing via channels/vcpkg (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["header-only", "system", "apt"]
+    description: Install robin-hood-hashing headers into gcpkg store and compile probe translation unit

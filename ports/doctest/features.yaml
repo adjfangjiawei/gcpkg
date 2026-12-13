@@ -1,75 +1,110 @@
-schema: 1
-port: doctest
-version: "2.5.3"
-version_range: "2.4.0..3.99.99"
-license: "MIT"
-homepage: "https://github.com/doctest/doctest"
-description: "Fastest feature-rich C++11/14/17/20/23 single-header testing framework"
+schema: 2
+port: ports/doctest
+version: 2.5.3
+version_range: 2.4.0..3.99.99
+license: MIT
+homepage: https://github.com/doctest/doctest
+description: Fastest feature-rich C++11/14/17/20/23 single-header testing framework
+url_template: https://codeload.github.com/doctest/doctest/tar.gz/refs/tags/v{version}
 abi_surface: header
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/doctest/doctest/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/doctest/doctest/tar.gz/refs/tags/v2.5.3"
-  strip: 1
-  extract_paths: ["*/doctest/doctest.h", "*/LICENSE.txt"]
-dependencies: []
-channels:
-  apt: "doctest-dev"
-  dnf: "doctest-devel"
-  brew: "doctest"
-  pacman: "doctest"
-  vcpkg: "doctest"
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   cxx_standard:
-    type: "enum"
-    default: "17"
-    values: ["11", "14", "17", "20", "23"]
-    description: "C++ standard for header probe compilation"
+    type: enum
+    default: '17'
+    values:
+    - '11'
+    - '14'
+    - '17'
+    - '20'
+    - '23'
+    description: C++ standard for header probe compilation
   no_exceptions:
-    type: "bool"
+    type: bool
     default: false
-    defines_cpp: ["DOCTEST_CONFIG_NO_EXCEPTIONS"]
-    description: "Compile doctest consumers without C++ exceptions (DOCTEST_CONFIG_NO_EXCEPTIONS)"
+    defines_cpp:
+    - DOCTEST_CONFIG_NO_EXCEPTIONS
+    description: Compile doctest consumers without C++ exceptions (DOCTEST_CONFIG_NO_EXCEPTIONS)
   disable:
-    type: "bool"
+    type: bool
     default: false
-    defines_cpp: ["DOCTEST_CONFIG_DISABLE"]
-    description: "Strip all doctest macros from consumer binaries (DOCTEST_CONFIG_DISABLE)"
-
+    defines_cpp:
+    - DOCTEST_CONFIG_DISABLE
+    description: Strip all doctest macros from consumer binaries (DOCTEST_CONFIG_DISABLE)
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/doctest/doctest/tar.gz/refs/tags/v2.5.3
+      strip: 1
+      extract_paths:
+      - '*/doctest/doctest.h'
+      - '*/LICENSE.txt'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/apt
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/apt
+      package: doctest-dev
+    when:
+      os: linux
+  dnf:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/dnf
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/dnf
+      package: doctest-devel
+    when:
+      os: linux
+  brew:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/brew
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/brew
+      package: doctest
+    when:
+      os: macos
+  pacman:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/pacman
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/pacman
+      package: doctest
+    when:
+      os: linux
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: doctest
 features:
   header-only:
     default: true
-    description: "Install doctest headers into gcpkg store and compile probe translation unit"
-    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  system:
-    default: false
-    description: "Install via auto-detected OS channel (scope=system)"
-    requires: ["channels/system"]
-    conflicts: ["header-only", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  apt:
-    default: false
-    description: "Install Debian/Ubuntu doctest-dev via channels/apt (scope=system)"
-    requires: ["channels/apt"]
-    conflicts: ["header-only", "system", "dnf", "brew", "pacman", "vcpkg"]
-  dnf:
-    default: false
-    description: "Install Fedora/RHEL doctest-devel via channels/dnf (scope=system)"
-    requires: ["channels/dnf"]
-    conflicts: ["header-only", "system", "apt", "brew", "pacman", "vcpkg"]
-  brew:
-    default: false
-    description: "Install Homebrew doctest via channels/brew (scope=system)"
-    requires: ["channels/brew"]
-    conflicts: ["header-only", "system", "apt", "dnf", "pacman", "vcpkg"]
-  pacman:
-    default: false
-    description: "Install Arch doctest via channels/pacman (scope=system)"
-    requires: ["channels/pacman"]
-    conflicts: ["header-only", "system", "apt", "dnf", "brew", "vcpkg"]
-  vcpkg:
-    default: false
-    description: "Import doctest via channels/vcpkg (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["header-only", "system", "apt", "dnf", "brew", "pacman"]
+    description: Install doctest headers into gcpkg store and compile probe translation unit

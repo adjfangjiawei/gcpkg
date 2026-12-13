@@ -1,51 +1,68 @@
-schema: 1
-port: libpsl--rockdaboot
-version: "0.21.5"
-version_range: "0.0.0..5.99.99"
-license: "MIT"
-homepage: "https://github.com/rockdaboot/libpsl"
-description: "Public Suffix List C library"
+schema: 2
+port: ports/libpsl--rockdaboot
+version: 0.21.5
+version_range: 0.0.0..5.99.99
+license: MIT
+homepage: https://github.com/rockdaboot/libpsl
+description: Public Suffix List C library
+url_template: https://github.com/rockdaboot/libpsl/releases/download/{version}/libpsl-{version}.tar.gz
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://github.com/rockdaboot/libpsl/releases/download/{version}/libpsl-{version}.tar.gz"
-source:
-  strip: 1
-  url: "https://github.com/rockdaboot/libpsl/releases/download/0.21.5/libpsl-0.21.5.tar.gz"
-dependencies: ["systems/meson"]
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   builtin:
-    type: "bool"
+    type: bool
     default: true
-    meson: "builtin"
-    description: "Compile built-in Public Suffix List DAFSA table"
+    meson: builtin
+    description: Compile built-in Public Suffix List DAFSA table
   runtime:
-    type: "enum"
-    default: "no"
-    values: ["no", "libidn2", "libicu", "libidn"]
-    meson: "runtime"
-    description: "Runtime IDNA conversion library"
+    type: enum
+    default: 'no'
+    values:
+    - 'no'
+    - libidn2
+    - libicu
+    - libidn
+    meson: runtime
+    description: Runtime IDNA conversion library
   tests:
-    type: "bool"
+    type: bool
     default: false
-    meson: "tests"
-    description: "Build libpsl test suite"
+    meson: tests
+    description: Build libpsl test suite
   default_library:
-    type: "enum"
-    default: "static"
-    values: ["static", "shared", "both"]
-    meson: "default_library"
-    description: "Library linkage (-Ddefault_library)"
-
+    type: enum
+    default: static
+    values:
+    - static
+    - shared
+    - both
+    meson: default_library
+    description: Library linkage (-Ddefault_library)
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      url: https://github.com/rockdaboot/libpsl/releases/download/0.21.5/libpsl-0.21.5.tar.gz
+    build_dependencies:
+    - plugins/systems/meson
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   static:
     default: true
-    description: "Build static libraries"
-    args: ["-Ddefault_library=static"]
-    conflicts: ["shared"]
+    description: Build static libraries
+    args:
+    - -Ddefault_library=static
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libraries"
-    args: ["-Ddefault_library=shared"]
-    conflicts: ["static"]
+    description: Build shared libraries
+    args:
+    - -Ddefault_library=shared
+    conflicts:
+    - static

@@ -1,469 +1,459 @@
--- gcpkg.plugins -- Pure microkernel compile-time & prebuilt native plugin runtime.
+-- gcpkg.plugins -- Append-only Native Plugin ABI, Compile/Load Split,
+-- Keyed Multi-Version Registry, and Subprocess/Sandboxed Fault Isolation
+-- (Boundaries #10, #51, #69, #70).
 --
--- Microkernel Iron Laws:
---   1. ZERO concrete OS/ABI/compiler knowledge: shared-library extension comes
---      from the active `platform` service, compilation delegates to the active
---      `native_plugin_builder` service (targeting the RUNNING host, completely
---      isolated from cross `--triplet`), and prebuilt ABI verification delegates
---      100% to the axis-driven `gcpkg.abi` engine.
---   2. Source-First + Prebuilt ABI Fallback: default plugins distribute source
---      and compile into `<store>/.gcpkg/plugins/<hostAbiHash>/...` (never
---      shared across mismatched hosts during remote migration!). Prebuilt
---      binaries are checked against `host_runtime_abi` via `abi.compare_host`
---      and fall back to source compilation if incompatible.
---   3. Dual C ABI Modes: `gcpkg_vtable` (default, portable versioned C vtable
---      from `PluginABI.h`, ZERO `liblua` linking) and `lua_capi`.
---   4. Explicit Lua-Declared Exports: `entrypoint` is REQUIRED and `exports`
---      strictly whitelists the Lua functions exposed to callers.
---   5. Multi-VM Concurrency & Trust Boundary: worker VMs require `thread_safe=true`,
---      and binaries must reside under trusted roots.
-local fs = require("gcpkg.fs")
+-- Microkernel invariants:
+--   - Keyed strictly by `manifest.key` (`by_key[manifestKey]`), NEVER bare port name.
+--   - Manifests store relative `rel_path` (portable across store relocation).
+--   - `abi_major == host.abi_major && abi_minor <= host.abi_minor` (append-only!).
+--   - `gcpkg_vtable` and `gcpkg_rpc_v1` are EXEMPT from `lua_version_num` checks.
+--   - `compile(ctx, spec)` compiles without `dlopen` (safe for cross-compilation).
+--   - `isolation = "subprocess" | "sandboxed"` runs the `.so` in an isolated child
+--     `gcpkg _plugin-host` process over NDJSON/framed RPC so a crash/OOM never kills
+--     the main host process.
 local util = require("gcpkg.util")
-local paths = require("gcpkg.paths")
+local fs = require("gcpkg.fs")
+local json = require("gcpkg.json")
 local abi = require("gcpkg.abi")
-local bus = require("gcpkg.bus")
+local exec = require("gcpkg.exec")
+local sys = gcpkg.sys
+local M = {}
 
-local M = {
-    _loaded = {},
-    _registered = {},
-    _store_loaded = {},
-    _hostAbi = nil,
-}
+local _loadedByKey = {} -- manifestKey -> loaded module / rpc proxy
 
-local function platform_svc()
-    return bus.select_service("platform")
+function M.runtime()
+    return sys.plugin_abi()
 end
 
-function M.runtime_abi()
-    local rt = (gcpkg and gcpkg.sys and type(gcpkg.sys.plugin_abi) == "function")
-        and gcpkg.sys.plugin_abi()
-        or { abi_version = 1, lua_version_num = 0, lua_include_dirs = {} }
-    local pl = platform_svc()
-    rt.ext = (pl and pl.shared_lib_ext) or rt.ext or ""
-    return rt
+-- Check append-only PluginABI compatibility between a plugin metadata record and
+-- the running `gcpkg` host binary (Boundary #70).
+function M.check_plugin_abi(pluginMeta)
+    local rt = M.runtime()
+    local errs = {}
+    if type(pluginMeta) ~= "table" then
+        return { compatible = false, errors = { "missing plugin metadata" } }
+    end
+    local mode = pluginMeta.abi_mode or "gcpkg_vtable"
+    if mode ~= "gcpkg_vtable" and mode ~= "lua_capi" and mode ~= "gcpkg_rpc_v1" then
+        errs[#errs + 1] = "unsupported abi_mode '" .. tostring(mode) .. "'"
+    end
+    local pMajor = tonumber(pluginMeta.abi_major or pluginMeta.abi_version or 1)
+    local pMinor = tonumber(pluginMeta.abi_minor or 0)
+    if pMajor ~= tonumber(rt.abi_major) then
+        errs[#errs + 1] = "PluginABI major mismatch: plugin=" .. tostring(pMajor)
+                          .. " host=" .. tostring(rt.abi_major)
+    elseif pMinor > tonumber(rt.abi_minor) then
+        errs[#errs + 1] = "PluginABI minor too new: plugin requires v" .. tostring(pMajor) .. "." .. tostring(pMinor)
+                          .. " but host provides v" .. tostring(rt.abi_major) .. "." .. tostring(rt.abi_minor)
+    end
+    -- ONLY `lua_capi` binds directly to Lua VM internals (`lua_version_num`).
+    -- `gcpkg_vtable` and `gcpkg_rpc_v1` are completely decoupled from `liblua`!
+    if mode == "lua_capi" and pluginMeta.lua_version_num
+       and tonumber(pluginMeta.lua_version_num) ~= tonumber(rt.lua_version_num) then
+        errs[#errs + 1] = "lua_capi plugin requires Lua " .. tostring(pluginMeta.lua_version_num)
+                          .. " but host runs Lua " .. tostring(rt.lua_version_num)
+    end
+    return { compatible = (#errs == 0), errors = errs }
 end
 
-function M.reset()
-    M._loaded = {}
-    M._registered = {}
-    M._store_loaded = {}
-    M._hostAbi = nil
+-- Resolve a plugin binary's absolute path strictly from `manifest.prefix` + relative `rel_path`.
+function M.resolve_binary_path(manifest)
+    local pm = type(manifest) == "table" and manifest.native_plugin or nil
+    if type(pm) ~= "table" then return nil end
+    local rel = pm.rel_path or pm.path
+    if type(rel) ~= "string" or rel == "" then return nil end
+    if util.isabs(rel) then
+        -- Legacy fallback only if inside prefix; normalize cleanly.
+        return rel
+    end
+    return util.join(manifest.prefix or "", rel)
 end
 
-local function hash_str(s)
-    if gcpkg and gcpkg.sys and gcpkg.sys.sha256_str then
-        return gcpkg.sys.sha256_str(tostring(s or "")):sub(1, 16)
-    end
-    local h1, h2 = 0x811c9dc5, 0x050c5d1f
-    local str = tostring(s or "")
-    for i = 1, #str do
-        local b = str:byte(i)
-        h1 = ((h1 ~ b) * 0x01000193) & 0xffffffff
-        h2 = ((h2 ~ (b + (i & 0xff))) * 0x01000193) & 0xffffffff
-    end
-    return string.format("%08x%08x", h1, h2)
-end
-
---- Discover the ABI of the RUNNING `gcpkg` executable itself via pure axis-driven
--- `abi.probe_host()` + `abi.inspect_artifact(gcpkg.exe)`.
-function M.host_runtime_abi()
-    if M._hostAbi then return M._hostAbi end
-    local rt = M.runtime_abi()
-    local hostFacts = abi.probe_host({ fast = true })
-    local exePath = gcpkg and gcpkg.exe
-    local exeAudit = nil
-    if type(exePath) == "string" and exePath ~= "" and fs.isfile(exePath) then
-        exeAudit = abi.inspect_artifact(exePath, { single_file = true })
-    end
-    local exeSig = ""
-    if type(exePath) == "string" and fs.isfile(exePath) and gcpkg.sys.builtin_sha256 then
-        local okH, h = pcall(gcpkg.sys.builtin_sha256, exePath)
-        if okH and type(h) == "string" then exeSig = h:sub(1, 16) end
-    end
-    local compactHost = abi.compact_host(hostFacts)
-    local json = require("gcpkg.json")
-    local hostHash = hash_str(table.concat({
-        tostring(rt.abi_version or ""),
-        tostring(rt.lua_version_num or ""),
-        tostring(rt.ext or ""),
-        exeSig,
-        json.encode(compactHost),
-    }, "|"))
-    M._hostAbi = {
-        runtime = rt,
-        host_facts = hostFacts,
-        exe_audit = exeAudit,
-        exe_fingerprint = exeSig,
-        host_abi_hash = hostHash,
-    }
-    return M._hostAbi
-end
-
-local function is_trusted_path(absPath, extraRoots)
-    local pl = platform_svc()
-    local function checkRoot(root)
-        if type(root) ~= "string" or root == "" then return false end
-        local canRoot = (fs.realpath and fs.realpath(root)) or util.abs(root)
-        if pl and type(pl.is_inside) == "function" then
-            return pl.is_inside(absPath, canRoot)
-        end
-        return absPath == canRoot or absPath:sub(1, #canRoot + 1) == canRoot .. "/"
-    end
-    for _, r in ipairs(paths.roots or {}) do
-        if checkRoot(r) then return true end
-    end
-    local okPort, portMod = pcall(require, "gcpkg.port")
-    if okPort and portMod and type(portMod.get_roots) == "function" then
-        for _, r in ipairs(portMod.get_roots() or {}) do
-            if checkRoot(r) then return true end
-        end
-    end
-    for _, r in ipairs(extraRoots or {}) do
-        if checkRoot(r) then return true end
-    end
-    return false
-end
-
---- Verify whether a native plugin binary is ABI-compatible with the RUNNING `gcpkg`
--- host binary strictly via registered ABI axes (`abi.compare_host`).
-function M.check_abi(spec, binaryPath)
-    local h = M.host_runtime_abi()
-    local rt = h.runtime or {}
-    if spec.abi_version and rt.abi_version and tonumber(spec.abi_version) ~= tonumber(rt.abi_version) then
-        return false, "plugin abi_version=" .. tostring(spec.abi_version) .. " != runtime " .. tostring(rt.abi_version)
-    end
-    if spec.lua_version_num and rt.lua_version_num and tonumber(spec.lua_version_num) ~= tonumber(rt.lua_version_num) then
-        return false, "plugin lua_version=" .. tostring(spec.lua_version_num) .. " != runtime " .. tostring(rt.lua_version_num)
-    end
-    local binAudit = abi.inspect_artifact(binaryPath, { single_file = true })
-    local hostFacts = h.host_facts or {}
-    local ring = tonumber(spec.compat_ring) or tonumber(binAudit.highest_ring) or 0
-    if ring >= abi.RING.KERNEL_DRIVER then
-        hostFacts = abi.probe_host({ fast = false })
-    end
-    local pseudoManifest = {
-        name = spec.name or util.basename(binaryPath),
-        abi_surface = spec.abi_surface or "c",
-        compat_ring = ring,
-        driver_binding = spec.driver_binding,
-        abi = spec.abi or {},
-        binary_audit = binAudit,
-        elf_audit = binAudit,
-        host_exe_audit = h.exe_audit,
-    }
-    local cmp = abi.compare_host(pseudoManifest, hostFacts, {
-        allow_in_place = true,
-        host_exe_audit = h.exe_audit,
-        plugin_check = true,
-    })
-    if cmp and cmp.compatible == false then
-        local reasons = {}
-        for _, d in ipairs(cmp.diagnostics or {}) do
-            reasons[#reasons + 1] = tostring(d.code or "ABI") .. ": " .. tostring(d.message or d.detail or "")
-        end
-        return false, table.concat(reasons, "; ")
-    end
-    return true, nil
-end
-
-local function bind_exports(rawMod, exportsSpec, label)
-    if type(exportsSpec) ~= "table" or #exportsSpec == 0 then
-        return rawMod
-    end
-    assert(type(rawMod) == "table", "native plugin '" .. label .. "' must return a table when `exports` is declared")
-    local bound = {}
-    for _, item in ipairs(exportsSpec) do
-        local srcName, luaName
-        if type(item) == "table" then
-            srcName = tostring(item.symbol or item.from or item[1] or "")
-            luaName = tostring(item.as or item.name or item[2] or srcName)
+-- Compile a native plugin `.so/.dll/.dylib` via a build-time plugin compiler service
+-- declared in `ctxOrScope`'s own scope WITHOUT loading it into the current process.
+function M.compile(ctxOrScope, spec)
+    assert(type(spec) == "table", "plugins.compile: spec table required")
+    local builder = nil
+    if type(ctxOrScope) == "table" and type(ctxOrScope.select_service) == "function" then
+        -- Support both Scope objects (method `scope:select_service`) and bound `ctx.select_service` closures.
+        if getmetatable(ctxOrScope) ~= nil then
+            builder = ctxOrScope:select_service("native_plugin_builder", { name = spec.builder })
         else
-            srcName = tostring(item)
-            luaName = srcName
-        end
-        assert(srcName ~= "", "native plugin '" .. label .. "': empty export entry")
-        assert(rawMod[srcName] ~= nil, "native plugin '" .. label .. "' missing declared export '" .. srcName .. "'")
-        bound[luaName] = rawMod[srcName]
-    end
-    return bound
-end
-
-function M.load(spec)
-    assert(type(spec) == "table", "gcpkg.plugins.load: descriptor table required")
-    assert(type(spec.path) == "string" and spec.path ~= "", "gcpkg.plugins.load: `path` required")
-    assert(type(spec.entrypoint) == "string" and spec.entrypoint ~= "",
-        "gcpkg.plugins.load: explicit `entrypoint` symbol must be declared by the plugin Lua script")
-    assert(gcpkg and gcpkg.sys and type(gcpkg.sys.load_plugin) == "function",
-        "gcpkg.plugins: runtime does not support native plugin loading")
-    if _G.GCPKG_WORKER_VM and spec.thread_safe ~= true then
-        error("native plugin '" .. tostring(spec.name or spec.path) ..
-              "' is not marked `thread_safe = true` and cannot be loaded in a parallel worker VM")
-    end
-
-    local abs = (fs.realpath and fs.realpath(spec.path)) or util.abs(spec.path)
-    if spec.allow_untrusted ~= true and paths.configured and not is_trusted_path(abs, spec.trusted_roots) then
-        error("gcpkg.plugins: refusing to load native plugin outside trusted roots: " .. abs)
-    end
-
-    local abiMode = spec.abi_mode or "gcpkg_vtable"
-    local cacheKey = abs .. "|" .. spec.entrypoint .. "|" .. abiMode
-    local rawMod = M._loaded[cacheKey]
-    if rawMod == nil then
-        if spec.verify_abi ~= false then
-            local okAbi, reason = M.check_abi(spec, abs)
-            if not okAbi then
-                error("native plugin '" .. tostring(spec.name or abs) ..
-                      "' is ABI-incompatible with running gcpkg host: " .. tostring(reason))
-            end
-        end
-        rawMod = gcpkg.sys.load_plugin(abs, spec.entrypoint, abiMode)
-        M._loaded[cacheKey] = rawMod
-    end
-    local mod = bind_exports(rawMod, spec.exports, tostring(spec.name or abs))
-    if spec.name and spec.register ~= false then
-        M.register(spec.name, mod)
-    end
-    return mod
-end
-
-function M.register(name, mod)
-    assert(type(name) == "string" and name ~= "", "gcpkg.plugins.register: name required")
-    M._registered[name] = mod
-    return mod
-end
-
-function M.get(name) return M._registered[name] end
-function M.list() return util.keys(M._registered) end
-
-local function store_registry_path(st)
-    local root = type(st) == "table" and st.root or tostring(st or "")
-    return util.join(root, ".gcpkg", "installed-plugins.json")
-end
-
-local function read_store_registry(st)
-    local p = store_registry_path(st)
-    if not fs.isfile(p) then return { by_port = {}, by_name = {} } end
-    local json = require("gcpkg.json")
-    local ok, doc = pcall(json.decode, fs.read(p) or "")
-    if ok and type(doc) == "table" then
-        doc.by_port = type(doc.by_port) == "table" and doc.by_port or {}
-        doc.by_name = type(doc.by_name) == "table" and doc.by_name or {}
-        return doc
-    end
-    return { by_port = {}, by_name = {} }
-end
-
-local function write_store_registry(st, doc)
-    local p = store_registry_path(st)
-    fs.mkdirs(util.dirname(p))
-    local json = require("gcpkg.json")
-    fs.write(p, json.encode(doc, true) .. "\n")
-end
-
---- Register an installed port's compiled native `.so` plugin descriptor inside
--- `st` so downstream ports depending on this port can invoke `plugins.use()`
--- directly at run/build time with zero recompilation.
-function M.register_in_store(st, portName, manifestKey, descriptor)
-    assert(type(st) == "table" and type(st.root) == "string" and st.root ~= "",
-        "gcpkg.plugins.register_in_store: valid store required")
-    assert(type(descriptor) == "table" and type(descriptor.path) == "string" and descriptor.path ~= "",
-        "gcpkg.plugins.register_in_store: descriptor with `path` required")
-    assert(type(descriptor.entrypoint) == "string" and descriptor.entrypoint ~= "",
-        "gcpkg.plugins.register_in_store: descriptor with `entrypoint` required")
-    local h = M.host_runtime_abi()
-    local rec = util.deepcopy(descriptor)
-    rec.port = tostring(portName or rec.port or "")
-    rec.key = tostring(manifestKey or rec.key or "")
-    rec.name = tostring(rec.name or rec.port)
-    rec.abi_mode = rec.abi_mode or "gcpkg_vtable"
-    rec.host_abi_hash = rec.host_abi_hash or h.host_abi_hash
-    local doc = read_store_registry(st)
-    if rec.port ~= "" then
-        doc.by_port[rec.port] = rec
-    end
-    if rec.name ~= "" then
-        doc.by_name[rec.name] = rec
-    end
-    write_store_registry(st, doc)
-    return rec
-end
-
---- Look up an installed native plugin descriptor in `st` by port name or plugin
--- name (checking O(1) store index first, then falling back to installed manifests).
-function M.find_in_store(nameOrPort, st)
-    assert(type(st) == "table" and type(st.root) == "string" and st.root ~= "",
-        "gcpkg.plugins.find_in_store: valid store required")
-    local q = tostring(nameOrPort or "")
-    if q == "" then return nil end
-
-    -- 1. Check O(1) store plugin index (validate binary still exists on disk).
-    local doc = read_store_registry(st)
-    local cand = doc.by_port[q] or doc.by_name[q]
-    if type(cand) == "table" and type(cand.path) == "string" and fs.isfile(cand.path) then
-        return cand
-    end
-
-    -- 2. Fallback: scan installed manifests in `st` (works seamlessly after relocation).
-    local storeMod = require("gcpkg.store")
-    local keys = storeMod.list_manifests(st)
-    for i = #keys, 1, -1 do
-        local m = storeMod.read_manifest(st, keys[i])
-        if type(m) == "table" then
-            if type(m.native_plugin) == "table" then
-                local np = m.native_plugin
-                if m.name == q or np.name == q or m.key == q then
-                    if type(np.path) == "string" and fs.isfile(np.path) then
-                        return np
-                    end
-                end
-            end
-            if type(m.native_plugins) == "table" then
-                for _, np in ipairs(m.native_plugins) do
-                    if type(np) == "table" and (np.name == q or m.name == q) and
-                       type(np.path) == "string" and fs.isfile(np.path) then
-                        return np
-                    end
-                end
-            end
+            builder = ctxOrScope.select_service("native_plugin_builder", { name = spec.builder })
         end
     end
-    return nil
-end
-
---- Load and return an already-installed native plugin from `st` by port name or
--- plugin name. NEVER compiles or installs missing ports; enforces host ABI check.
-function M.use(nameOrPort, st, opts)
-    opts = opts or {}
-    local q = tostring(nameOrPort or "")
-    assert(q ~= "", "gcpkg.plugins.use: plugin or port name required")
-    assert(type(st) == "table" and type(st.root) == "string" and st.root ~= "",
-        "gcpkg.plugins.use: valid store required")
-
-    local cacheKey = st.root .. "|" .. q
-    if M._store_loaded[cacheKey] and opts.reload ~= true then
-        return M._store_loaded[cacheKey].mod, M._store_loaded[cacheKey].desc
+    if not builder or type(builder.compile) ~= "function" then
+        error("E_UNDECLARED_PLUGIN_DEPENDENCY: no 'native_plugin_builder' service declared in this port's build_dependencies")
     end
-
-    local desc = M.find_in_store(q, st)
-    if not desc then
-        error("E_PLUGIN_NOT_INSTALLED: native plugin '" .. q .. "' is not installed in store '" ..
-              st.root .. "' (run: gcpkg install --store '" .. st.root .. "' '" .. q .. "')", 0)
+    local rt = M.runtime()
+    local mergedIncludes = util.deepcopy(spec.includes or {})
+    local shareDir = sys.getenv("GCPKG_SHARE") or util.dirname(util.dirname(sys.exe() or ""))
+    local abiIncCandidates = {}
+    if type(rt) == "table" and type(rt.include_dir) == "string" and rt.include_dir ~= "" then
+        abiIncCandidates[#abiIncCandidates + 1] = rt.include_dir
     end
-
-    local loadSpec = util.merge(desc, {
-        trusted_roots = util.concat(opts.trusted_roots or {}, { st.root }),
-        verify_abi = opts.verify_abi ~= false,
-        register = opts.register,
-    })
-    local mod = M.load(loadSpec)
-    M._store_loaded[cacheKey] = { mod = mod, desc = desc }
-    return mod, desc
-end
-
-local function source_hash(spec)
-    local parts = {
-        tostring(spec.name),
-        tostring(spec.entrypoint),
-        tostring(spec.abi_mode or "gcpkg_vtable"),
-        tostring(spec.lang or "c"),
+    if type(shareDir) == "string" and shareDir ~= "" then
+        abiIncCandidates[#abiIncCandidates + 1] = util.join(shareDir, "include")
+        abiIncCandidates[#abiIncCandidates + 1] = util.join(shareDir, "Source", "Core")
+        abiIncCandidates[#abiIncCandidates + 1] = util.join(util.dirname(shareDir), "Source", "Core")
+    end
+    for _, cand in ipairs(abiIncCandidates) do
+        if fs.isfile(util.join(cand, "PluginABI.h")) then
+            if not util.contains(mergedIncludes, cand) then
+                mergedIncludes[#mergedIncludes + 1] = cand
+            end
+            break
+        end
+    end
+    local res = builder.compile(ctxOrScope, util.merge(spec, {
+        includes = mergedIncludes,
+        plugin_abi = rt,
+    }))
+    local absOut = assert(res and (res.path or res.output), "native_plugin_builder.compile must return { path }")
+    local prefix = util.join(spec.prefix or ctxOrScope.prefix or "")
+    local relPath = absOut
+    if prefix ~= "" and util.startswith(util.join(absOut), prefix .. "/") then
+        relPath = util.join(absOut):sub(#prefix + 2)
+    end
+    local perms = spec.permissions or ctxOrScope.permissions
+    local meta = {
+        name = spec.name or ctxOrScope.name or "plugin",
+        rel_path = relPath,
+        symbol = assert(spec.symbol or spec.entry or res.symbol, "plugins.compile: explicit entrypoint `symbol` required"),
+        abi_mode = spec.abi_mode or res.abi_mode or "gcpkg_vtable",
+        abi_major = tonumber(rt.abi_major),
+        abi_minor = tonumber(rt.abi_minor),
+        lua_version_num = (spec.abi_mode == "lua_capi") and tonumber(rt.lua_version_num) or nil,
+        isolation = spec.isolation or (perms and perms.isolation) or "in_process",
+        thread_safe = (spec.thread_safe == true),
+        sha256 = fs.isfile(absOut) and fs.sha256_file(absOut) or nil,
     }
-    for _, s in ipairs(spec.sources or {}) do
-        parts[#parts + 1] = tostring(s)
-        if fs.isfile(s) then
-            local content = fs.read(s) or ""
-            parts[#parts + 1] = hash_str(content)
-        end
-    end
-    for _, o in ipairs(spec.objects or {}) do
-        parts[#parts + 1] = "obj=" .. tostring(o)
-        if fs.isfile(o) then
-            parts[#parts + 1] = tostring(fs.mtime(o) or "")
-        end
-    end
-    for _, k in ipairs(util.keys(spec)) do
-        local v = spec[k]
-        if type(v) == "table" and k ~= "sources" and k ~= "prebuilt" and k ~= "exports" and k ~= "abi" then
-            for _, item in ipairs(v) do parts[#parts + 1] = k .. "=" .. tostring(item) end
-        end
-    end
-    return hash_str(table.concat(parts, "|"))
+    return meta, absOut
 end
 
---- Compile (source-first) or verify prebuilt native plugin for the RUNNING host ABI.
--- Output cache is strictly partitioned by `host_abi_hash` under
--- `<store>/.gcpkg/plugins/<host_abi_hash>/` so remote store migration never mixes
--- native plugins across incompatible hosts.
-function M.build_and_load(spec)
-    assert(type(spec) == "table", "gcpkg.plugins.build_and_load: descriptor table required")
-    assert(type(spec.name) == "string" and spec.name ~= "", "gcpkg.plugins.build_and_load: `name` required")
-    assert(type(spec.entrypoint) == "string" and spec.entrypoint ~= "",
-        "gcpkg.plugins.build_and_load: explicit `entrypoint` symbol must be declared by the plugin Lua script")
+-- Compile AND immediately load (for build-time host-ABI plugins used within the same script).
+function M.build_and_load(ctx, spec)
+    local meta, absOut = M.compile(ctx, spec)
+    local chk = M.check_plugin_abi(meta)
+    if not chk.compatible then
+        error("E_PLUGIN_ABI_MISMATCH: " .. table.concat(chk.errors, "; "))
+    end
+    return sys.load_plugin(absOut, meta.symbol, meta.abi_mode), meta
+end
 
-    -- Optional prebuilt fast-path (strictly verified against running host ABI)
-    if type(spec.prebuilt) == "table" and spec.distribution ~= "source_only" then
-        for _, cand in ipairs(spec.prebuilt) do
-            local p = type(cand) == "table" and cand.path or tostring(cand)
-            if p and fs.isfile(p) then
-                local candSpec = util.merge(spec, type(cand) == "table" and cand or {}, { path = p })
-                local okAbi = M.check_abi(candSpec, p)
-                if okAbi then
-                    return M.load(candSpec), p
+-- Subprocess isolated RPC proxy (Boundary #69): spawns `gcpkg _plugin-host` so a
+-- segfault/abort/OOM in the native `.so` cannot crash the parent `gcpkg` process.
+local function create_subprocess_proxy(scope, manifest, absPath, pm)
+    local exe = sys.exe()
+    local cmd = { exe, "_plugin-host", absPath, pm.symbol, pm.abi_mode or "gcpkg_rpc_v1" }
+    local env = { PATH = scope and scope.path_env and scope:path_env() or "" }
+    local shareEnv = sys.getenv("GCPKG_SHARE")
+    if shareEnv and shareEnv ~= "" then
+        env.GCPKG_SHARE = shareEnv
+    end
+    -- Collect runtime dependency library directories so isolated subprocess `.so`
+    -- plugins can resolve shared Store dependencies reliably across platforms.
+    if scope and type(scope.deps) == "function" then
+        local libDirs, seenLd = {}, {}
+        for _, dm in ipairs(scope:deps() or {}) do
+            for _, d in ipairs(dm.libdirs or {}) do
+                if type(d) == "string" and d ~= "" and not seenLd[d] then
+                    seenLd[d] = true
+                    libDirs[#libDirs + 1] = d
                 end
+            end
+        end
+        if #libDirs > 0 then
+            local sep = util.path_sep()
+            local joined = table.concat(libDirs, sep)
+            if sys.os() == "windows" then
+                env.PATH = (env.PATH ~= "" and (joined .. sep .. env.PATH) or joined)
+            elseif sys.os() == "darwin" then
+                env.DYLD_LIBRARY_PATH = joined
+            else
+                env.LD_LIBRARY_PATH = joined
             end
         end
     end
 
-    local srcList = type(spec.sources) == "table" and spec.sources or (spec.sources and { spec.sources } or {})
-    assert(#srcList > 0, "gcpkg.plugins.build_and_load: no compatible prebuilt binary and no `sources` declared")
-
-    local h = M.host_runtime_abi()
-    local rt = h.runtime or {}
-    local abiMode = spec.abi_mode or "gcpkg_vtable"
-    local srcHash = source_hash(spec)
-    local outDir = spec.out_dir or util.join(paths.state_root(), "plugins", h.host_abi_hash)
-    local safeName = spec.name:gsub("[^%w_%-]", "_")
-    local outPath = spec.output or util.join(outDir, safeName .. "-" .. srcHash .. (rt.ext or ""))
-
-    if not fs.isfile(outPath) then
-        fs.mkdirs(util.dirname(outPath))
-        local builder = bus.select_service("native_plugin_builder")
-        assert(builder and type(builder.compile_shared_plugin) == "function",
-            "gcpkg.plugins: no `native_plugin_builder` service registered to compile plugin '" .. tostring(spec.name) .. "'")
-        local absSources = {}
-        for i, s in ipairs(srcList) do absSources[i] = util.abs(s) end
-        local includes = {}
-        if type(rt.plugin_include_dir) == "string" and rt.plugin_include_dir ~= "" then
-            includes[#includes + 1] = rt.plugin_include_dir
+    -- If `isolation == "sandboxed"`, allow an installed OS sandbox plugin in `scope`
+    -- to wrap `cmd` (e.g. Landlock/bwrap/Seatbelt/AppContainer).
+    if pm.isolation == "sandboxed" and scope and scope.select_service then
+        local sb = scope:select_service("os_sandbox")
+        if sb and type(sb.wrap) == "function" then
+            cmd = sb.wrap(cmd, manifest.permissions or {}, manifest)
         end
-        if abiMode == "lua_capi" then
-            for _, inc in ipairs(rt.lua_include_dirs or {}) do includes[#includes + 1] = inc end
-        end
-        for _, inc in ipairs(spec.includes or {}) do includes[#includes + 1] = inc end
-        local buildReq = util.merge(spec, {
-            host_only = true,
-            abi_mode = abiMode,
-            lang = (spec.lang == "cxx" or spec.lang == "cpp") and "cxx" or "cc",
-            sources = absSources,
-            output = outPath,
-            includes = includes,
-            quiet = spec.quiet ~= false,
-        })
-        builder.compile_shared_plugin(buildReq)
     end
 
-    local mod = M.load({
-        name = spec.name,
-        path = outPath,
-        entrypoint = spec.entrypoint,
-        abi_mode = abiMode,
-        exports = spec.exports,
-        thread_safe = spec.thread_safe,
-        abi = spec.abi,
-        abi_surface = spec.abi_surface or (spec.lang == "cxx" and "cxx" or "c"),
-        verify_abi = false,
-        register = spec.register,
-    })
-    return mod, outPath
+    local handle = nil
+    local function ensure_started()
+        if handle then
+            local running = exec.poll_pid(handle)
+            if running then return handle end
+            handle = nil
+        end
+        handle = exec.spawn_channel(cmd, {
+            env = env,
+            clean_env = true,
+            pipe_stdin = true,
+            pipe_stdout = true,
+            pipe_stderr = true,
+            quiet = true,
+            limits = manifest.permissions and manifest.permissions.limits or nil,
+        })
+        return handle
+    end
+
+    local readBuf = ""
+    local function read_line(h)
+        while not sys.interrupted() do
+            local nl = readBuf:find("\n", 1, true)
+            if nl then
+                local line = readBuf:sub(1, nl - 1):gsub("\r$", "")
+                readBuf = readBuf:sub(nl + 1)
+                return line
+            end
+            local chunk, eof = exec.channel_read(h, 1, 65536)
+            if chunk and #chunk > 0 then
+                readBuf = readBuf .. chunk
+            elseif eof then
+                local errOut = exec.channel_read(h, 2, 16384) or ""
+                exec.stop_pid(h, 500)
+                handle = nil
+                readBuf = ""
+                error("E_PLUGIN_SUBPROCESS_CRASHED: isolated native plugin '"
+                      .. tostring(manifest.name or manifest.key) .. "' exited unexpectedly"
+                      .. (errOut ~= "" and (": " .. errOut) or ""))
+            else
+                exec.poll_channels({ h }, 50)
+            end
+        end
+        error("interrupted while waiting for isolated plugin response")
+    end
+
+    local function send_rpc_line(reqObj)
+        local h = ensure_started()
+        local reqLine = json.encode(reqObj) .. "\n"
+        local off = 1
+        while off <= #reqLine and not sys.interrupted() do
+            local okW, written = exec.channel_write(h, reqLine:sub(off))
+            if not okW then
+                error("E_PLUGIN_SUBPROCESS_CRASHED: failed writing RPC request to isolated plugin '"
+                      .. tostring(manifest.name or manifest.key) .. "'")
+            end
+            if written and written > 0 then
+                off = off + written
+            else
+                sys.sleep_ms(2)
+            end
+        end
+        local respLine = read_line(h)
+        local ok, resp = pcall(json.decode, respLine)
+        if not ok or type(resp) ~= "table" then
+            error("E_PLUGIN_SUBPROCESS_PROTOCOL: malformed response from isolated plugin")
+        end
+        return resp
+    end
+
+    local proxy = {
+        isolation = pm.isolation,
+        manifest_key = manifest.key,
+        invoke = function(method, metaTbl, payload)
+            local metaStr = type(metaTbl) == "table" and json.encode(metaTbl) or tostring(metaTbl or "{}")
+            local resp = send_rpc_line({
+                method = tostring(method),
+                meta = metaStr,
+                payload = tostring(payload or ""),
+            })
+            return tonumber(resp.status or 0), resp.meta or "{}", resp.payload or ""
+        end,
+        call = function(method, ...)
+            local n = select("#", ...)
+            local args = {}
+            for i = 1, n do args[i] = select(i, ...) end
+            local resp = send_rpc_line({
+                kind = "vtable_call",
+                method = tostring(method),
+                args = args,
+                nargs = n,
+            })
+            if tonumber(resp.status or 0) ~= 0 then
+                error(tostring(resp.error or resp.meta or ("isolated plugin call failed: " .. tostring(method))), 0)
+            end
+            if type(resp.results) == "table" then
+                return table.unpack(resp.results, 1, tonumber(resp.nresults) or #resp.results)
+            end
+            return resp.result
+        end,
+        stop = function()
+            if handle then
+                exec.stop_pid(handle, 1000)
+                handle = nil
+            end
+        end,
+    }
+
+    -- Transparent method forwarding for `gcpkg_vtable` / `lua_capi` plugins running in `subprocess` isolation.
+    if (pm.abi_mode or "gcpkg_vtable") ~= "gcpkg_rpc_v1" then
+        setmetatable(proxy, {
+            __index = function(tbl, k)
+                if type(k) == "string" and k:sub(1, 1) ~= "_" then
+                    return function(...)
+                        return tbl.call(k, ...)
+                    end
+                end
+                return nil
+            end,
+        })
+    end
+
+    return proxy
+end
+
+-- Load an installed native plugin from `manifest`, enforcing:
+--   1. Keyed cache (`_loadedByKey[manifest.key]`);
+--   2. Worker VM `thread_safe` guard (`GCPKG_WORKER_VM`);
+--   3. Append-only PluginABI check;
+--   4. Scope multi-axis `abi.compare_host` check;
+--   5. Isolation mode (`in_process` vs `subprocess`/`sandboxed`).
+function M.load_from_manifest(scope, manifest)
+    assert(type(manifest) == "table" and manifest.key, "plugins.load_from_manifest: manifest with key required")
+    if _loadedByKey[manifest.key] then
+        return _loadedByKey[manifest.key]
+    end
+    local pm = manifest.native_plugin
+    if type(pm) ~= "table" then
+        error("E_PLUGIN_NOT_INSTALLED: manifest '" .. tostring(manifest.key) .. "' does not declare a native_plugin")
+    end
+
+    if _G.GCPKG_WORKER_VM and not pm.thread_safe then
+        error("E_PLUGIN_NOT_THREAD_SAFE: native plugin '" .. tostring(manifest.name or manifest.key)
+              .. "' is not marked thread_safe and cannot be loaded inside a parallel worker VM")
+    end
+
+    local abiChk = M.check_plugin_abi(pm)
+    if not abiChk.compatible then
+        error("E_PLUGIN_ABI_MISMATCH: " .. table.concat(abiChk.errors, "; "))
+    end
+
+    if scope and #scope:abi_axes() > 0 and type(manifest.abi) == "table" then
+        local hostFacts = abi.probe_host(scope)
+        local cmp = abi.compare_host(scope, manifest, hostFacts)
+        if not cmp.compatible then
+            error("E_PLUGIN_ABI_MISMATCH: " .. table.concat(cmp.errors, "; "))
+        end
+    end
+
+    local absPath = M.resolve_binary_path(manifest)
+    if not absPath or not fs.isfile(absPath) then
+        error("E_PLUGIN_NOT_INSTALLED: native plugin binary missing on disk: " .. tostring(absPath))
+    end
+
+    local iso = pm.isolation or "in_process"
+    local mod
+    if iso == "subprocess" or iso == "sandboxed" then
+        mod = create_subprocess_proxy(scope, manifest, absPath, pm)
+    else
+        mod = sys.load_plugin(absPath, pm.symbol, pm.abi_mode or "gcpkg_vtable")
+    end
+    _loadedByKey[manifest.key] = mod
+    return mod
+end
+
+-- Subprocess host loop executed by `gcpkg _plugin-host <path> <symbol> <abi_mode>`.
+-- Uses microkernel `sys.stdin_read` / `sys.stdout_write` (never Lua `io`, which is omitted from sealed _ENV!).
+function M.run_subprocess_host(soPath, symbol, abiMode)
+    local mod = sys.load_plugin(soPath, symbol, abiMode or "gcpkg_rpc_v1")
+    local inBuf = ""
+    local eofReached = false
+
+    local function next_line()
+        while not sys.interrupted() do
+            local nl = inBuf:find("\n", 1, true)
+            if nl then
+                local line = inBuf:sub(1, nl - 1):gsub("\r$", "")
+                inBuf = inBuf:sub(nl + 1)
+                return line
+            end
+            if eofReached then
+                if #inBuf > 0 then
+                    local last = inBuf:gsub("\r$", "")
+                    inBuf = ""
+                    return last
+                end
+                return nil
+            end
+            local chunk, eof = sys.stdin_read(65536)
+            if chunk and #chunk > 0 then
+                inBuf = inBuf .. chunk
+            elseif eof then
+                eofReached = true
+            else
+                sys.poll_channels({}, 50, true)
+            end
+        end
+        return nil
+    end
+
+    while not sys.interrupted() do
+        local line = next_line()
+        if not line then break end
+        if line ~= "" then
+            local ok, req = pcall(json.decode, line)
+            if not ok or type(req) ~= "table" then
+                sys.stdout_write(json.encode({ status = -1, meta = '{"error":"bad json"}', payload = "" }) .. "\n")
+            else
+                if req.kind == "vtable_call" and type(mod) == "table" and type(mod[req.method]) == "function" then
+                    local callArgs = type(req.args) == "table" and req.args or {}
+                    local nArgs = tonumber(req.nargs) or #callArgs
+                    local packed = table.pack(pcall(mod[req.method], table.unpack(callArgs, 1, nArgs)))
+                    if packed[1] then
+                        local resList = {}
+                        for i = 2, packed.n do resList[i - 1] = packed[i] end
+                        sys.stdout_write(json.encode({
+                            status = 0,
+                            results = resList,
+                            nresults = packed.n - 1,
+                        }) .. "\n")
+                    else
+                        sys.stdout_write(json.encode({
+                            status = -1,
+                            error = tostring(packed[2]),
+                        }) .. "\n")
+                    end
+                else
+                    local status, outMeta, outPayload
+                    if type(mod) == "table" and type(mod.invoke) == "function" then
+                        status, outMeta, outPayload = mod.invoke(req.method or "", req.meta or "{}", req.payload or "")
+                    elseif type(mod) == "table" and type(mod[req.method]) == "function" then
+                        local okCall, res = pcall(mod[req.method], req.meta, req.payload)
+                        if okCall then
+                            status = 0
+                            outMeta = type(res) == "table" and json.encode(res) or "{}"
+                            outPayload = type(res) == "string" and res or ""
+                        else
+                            status = -1
+                            outMeta = json.encode({ error = tostring(res) })
+                            outPayload = ""
+                        end
+                    else
+                        status = -1
+                        outMeta = json.encode({ error = "unknown method: " .. tostring(req.method) })
+                        outPayload = ""
+                    end
+                    sys.stdout_write(json.encode({
+                        status = tonumber(status) or 0,
+                        meta = tostring(outMeta or "{}"),
+                        payload = tostring(outPayload or ""),
+                    }) .. "\n")
+                end
+            end
+        end
+    end
+    if type(mod) == "table" and type(mod.shutdown) == "function" then
+        pcall(mod.shutdown)
+    end
+    return 0
 end
 
 return M

@@ -1,0 +1,21 @@
+schema: 2
+port: plugins/channels/apt
+version: "1.0.0"
+description: "Debian/Ubuntu APT channel plugin — idempotent dpkg-query check-first, Package-Scoped Shadow Projection & drift detection"
+provides:
+  - "@os-pkg-mgr"
+  - "@channel:apt"
+when:
+  os: "linux"
+default_provider: true
+cache_impact: build
+permissions:
+  fs_read: "*"
+  exec: true
+  host_mutate: true
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "sys-ports/apt-cli"
+  - "plugins/channels/external"

@@ -1,94 +1,129 @@
-schema: 1
-port: fribidi
-version: "1.0.18"
-version_range: "1.0.0..6.99.99"
-license: "LGPL-2.1"
-homepage: "https://github.com/fribidi/fribidi"
-description: "Unicode bidirectional algorithm"
+schema: 2
+port: ports/fribidi
+version: 1.0.18
+version_range: 1.0.0..6.99.99
+license: LGPL-2.1
+homepage: https://github.com/fribidi/fribidi
+description: Unicode bidirectional algorithm
+url_template: https://codeload.github.com/fribidi/fribidi/tar.gz/refs/tags/v{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/fribidi/fribidi/tar.gz/refs/tags/v{version}"
-source:
-  strip: 1
-  url: "https://codeload.github.com/fribidi/fribidi/tar.gz/refs/tags/v1.0.18"
-dependencies: []
-channels:
-  apt: "libfribidi-dev"
-  dnf: "fribidi-devel"
-  brew: "fribidi"
-  pacman: "fribidi"
-  vcpkg: "fribidi"
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   bin:
-    type: "bool"
+    type: bool
     default: false
-    meson: "bin"
-    description: "Meson option -Dbin"
+    meson: bin
+    description: Meson option -Dbin
   default_library:
-    type: "enum"
-    default: "static"
-    values: ["static", "shared", "both"]
-    meson: "default_library"
-    description: "Build static, shared, or both libraries (-Ddefault_library)"
+    type: enum
+    default: static
+    values:
+    - static
+    - shared
+    - both
+    meson: default_library
+    description: Build static, shared, or both libraries (-Ddefault_library)
   docs:
-    type: "bool"
+    type: bool
     default: false
-    meson: "docs"
-    description: "Meson option -Ddocs"
+    meson: docs
+    description: Meson option -Ddocs
   tests:
-    type: "bool"
+    type: bool
     default: false
-    meson: "tests"
-    description: "Meson option -Dtests"
-
+    meson: tests
+    description: Meson option -Dtests
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      url: https://codeload.github.com/fribidi/fribidi/tar.gz/refs/tags/v1.0.18
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/systems/meson
+    - plugins/recipe
+    runtime_dependencies: []
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/apt
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/apt
+      package: libfribidi-dev
+    when:
+      os: linux
+  dnf:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/dnf
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/dnf
+      package: fribidi-devel
+    when:
+      os: linux
+  brew:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/brew
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/brew
+      package: fribidi
+    when:
+      os: macos
+  pacman:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/pacman
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/pacman
+      package: fribidi
+    when:
+      os: linux
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: fribidi
 features:
   no-tests:
     default: false
-    description: "Skip the upstream test suite"
+    description: Skip the upstream test suite
   static:
     default: true
-    description: "Build static libraries"
-    args: ["-Ddefault_library=static"]
-    conflicts: ["shared"]
+    description: Build static libraries
+    args:
+    - -Ddefault_library=static
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libraries"
-    args: ["-Ddefault_library=shared"]
-    conflicts: ["static"]
+    description: Build shared libraries
+    args:
+    - -Ddefault_library=shared
+    conflicts:
+    - static
   meson:
     default: true
-    description: "Build from source via Meson + Ninja (default)"
-    requires: ["systems/meson"]
-    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  system:
-    default: false
-    description: "Install via channels/system (scope=system)"
-    requires: ["channels/system"]
-    conflicts: ["meson", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  apt:
-    default: false
-    description: "Install via channels/apt (libfribidi-dev) (scope=system)"
-    requires: ["channels/apt"]
-    conflicts: ["meson", "system", "dnf", "brew", "pacman", "vcpkg"]
-  dnf:
-    default: false
-    description: "Install via channels/dnf (fribidi-devel) (scope=system)"
-    requires: ["channels/dnf"]
-    conflicts: ["meson", "system", "apt", "brew", "pacman", "vcpkg"]
-  brew:
-    default: false
-    description: "Install via channels/brew (fribidi) (scope=system)"
-    requires: ["channels/brew"]
-    conflicts: ["meson", "system", "apt", "dnf", "pacman", "vcpkg"]
-  pacman:
-    default: false
-    description: "Install via channels/pacman (fribidi) (scope=system)"
-    requires: ["channels/pacman"]
-    conflicts: ["meson", "system", "apt", "dnf", "brew", "vcpkg"]
-  vcpkg:
-    default: false
-    description: "Install via channels/vcpkg (fribidi) (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["meson", "system", "apt", "dnf", "brew", "pacman"]
+    description: Build from source via Meson + Ninja (default)
+    build_requires:
+    - plugins/systems/meson

@@ -1,0 +1,80 @@
+# Static project & port scaffolding templates for `plugins/workspace` (Red Line 4).
+dep_start: "# --- gcpkg managed dependencies ---"
+dep_end: "# --- end gcpkg managed dependencies ---"
+local_ports_dir: "gcpkg-ports"
+
+project_gcpkg_lua: |
+  -- Project build description for %s
+  return {
+      name = "%s",
+      version = "0.1.0",
+      dependencies = {},
+  }
+
+project_main_c: |
+  #include <stdio.h>
+
+  int main(void) {
+      printf("hello from %s\n");
+      return 0;
+  }
+
+project_gitignore: |
+  .gcpkg/
+  build/
+  compile_commands.json
+
+port_features_yaml: |
+  schema: 2
+  port: %s
+  version: "0.1.0"
+  version_range: "0.1.0..99.99.99"
+  license: "MIT"
+  description: "%s library port"
+  default_mode: source
+
+  modes:
+    source:
+      source:
+        url: "https://example.invalid/%s-0.1.0.tar.gz"
+        sha256: ""
+        strip: 1
+      build_dependencies:
+        - "plugins/acquire/http-tar"
+        - "plugins/systems/cmake"
+        - "plugins/recipe"
+      runtime_dependencies: []
+
+  features:
+    static:
+      default: true
+      conflicts: ["shared"]
+      args: ["-DBUILD_SHARED_LIBS=OFF"]
+    shared:
+      default: false
+      conflicts: ["static"]
+      args: ["-DBUILD_SHARED_LIBS=ON"]
+
+port_build_lua: |
+  return {
+      build = function(ctx)
+          local recipe = ctx.use("plugins/recipe")
+          local spec = recipe.cmake({
+              name = "%s",
+              exports = { libs = { "%s" } },
+          })
+          return spec.build(ctx)
+      end,
+  }
+
+port_use_lua: |
+  return {
+      activate = function(ctx, env, m)
+          if m.prefix then
+              local inc = m.prefix .. "/include"
+              local lib = m.prefix .. "/lib"
+              env.CPATH = (env.CPATH and env.CPATH ~= "") and (inc .. ":" .. env.CPATH) or inc
+              env.LIBRARY_PATH = (env.LIBRARY_PATH and env.LIBRARY_PATH ~= "") and (lib .. ":" .. env.LIBRARY_PATH) or lib
+          end
+      end,
+  }

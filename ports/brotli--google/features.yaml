@@ -1,35 +1,74 @@
-schema: 1
-port: brotli--google
+schema: 2
+port: ports/brotli--google
 version: "1.1.0"
 version_range: "1.0.0..6.99.99"
 license: "MIT"
 homepage: "https://github.com/google/brotli"
-description: "Umbrella meta port composing atomic Brotli libraries (common/dec/enc) and optional CLI (zero rebuild)"
-abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/google/brotli/tar.gz/refs/tags/v{version}"
-dependencies: []
-
+description: "Pure umbrella meta port composing atomic Brotli libraries (common/dec/enc) and optional CLI (zero rebuild)"
+abi_surface: c
+default_mode: source
+modes:
+  source:
+    build_dependencies: ["plugins/recipe"]
+    runtime_dependencies: []
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "libbrotli-dev"
+      provides_features: ["common", "dec", "enc", "static", "shared"]
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/dnf"
+      package: "brotli-devel"
+      provides_features: ["common", "dec", "enc", "static", "shared"]
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/brew"
+      package: "brotli"
+      provides_features: ["common", "dec", "enc", "cli", "static", "shared"]
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pacman"
+      package: "brotli"
+      provides_features: ["common", "dec", "enc", "cli", "static", "shared"]
 features:
   common:
     default: true
-    description: "Include brotli--google/common"
-    requires: ["brotli--google/common"]
+    description: "Include atomic ports/brotli--google/common"
+    runtime_requires: ["ports/brotli--google/common"]
   dec:
     default: true
-    description: "Include brotli--google/dec"
-    requires: ["brotli--google/dec"]
+    description: "Include atomic ports/brotli--google/dec"
+    runtime_requires: ["ports/brotli--google/dec"]
   enc:
     default: true
-    description: "Include brotli--google/enc"
-    requires: ["brotli--google/enc"]
+    description: "Include atomic ports/brotli--google/enc"
+    runtime_requires: ["ports/brotli--google/enc"]
   cli:
-    default: true
-    description: "Include atomic brotli-cli command-line tool"
-    requires: ["brotli--google/cli"]
-    conflicts: ["no-cli"]
-  no-cli:
     default: false
-    description: "Libraries only (omit brotli-cli)"
-    conflicts: ["cli"]
+    description: "Include atomic ports/brotli--google/cli"
+    runtime_requires: ["ports/brotli--google/cli"]

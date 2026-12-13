@@ -1,0 +1,21 @@
+schema: 2
+port: plugins/channels/brew
+version: "1.0.0"
+description: "Homebrew (macOS / Linuxbrew) channel plugin — idempotent brew list check & Cellar package-scoped projection"
+provides:
+  - "@os-pkg-mgr"
+  - "@channel:brew"
+when:
+  os: "macos"
+default_provider: true
+cache_impact: build
+permissions:
+  fs_read: "*"
+  exec: true
+  host_mutate: true
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "sys-ports/brew-cli"
+  - "plugins/channels/external"

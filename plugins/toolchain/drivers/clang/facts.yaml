@@ -1,0 +1,21 @@
+name: "clang"
+abi_family: "clang"
+default_linkage: "static"
+stdlib_support: ["libstdc++", "libc++", "msvc-stl"]
+build_type_flags:
+  release: ["-O2", "-DNDEBUG"]
+  debug: ["-O0", "-g"]
+  relwithdebinfo: ["-O2", "-g", "-DNDEBUG"]
+  minsizerel: ["-Os", "-DNDEBUG"]
+pic_flag: "-fPIC"
+bintool_map:
+  ar: "llvm-ar"
+  ranlib: "llvm-ranlib"
+  nm: "llvm-nm"
+  strip: "llvm-strip"
+  objcopy: "llvm-objcopy"
+  objdump: "llvm-objdump"
+  readelf: "llvm-readelf"
+  strings: "llvm-strings"
+  rc: "llvm-rc"
+elf_comment_signatures: ["clang version"]

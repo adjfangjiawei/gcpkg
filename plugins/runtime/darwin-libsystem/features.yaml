@@ -1,0 +1,16 @@
+schema: 2
+port: plugins/runtime/darwin-libsystem
+version: "1.0.0"
+description: "macOS Darwin libSystem ABI axis plugin — audits /usr/lib/libSystem.B.dylib & dyld linkage"
+provides:
+  - "@libc"
+  - "@libc:darwin-libsystem"
+when:
+  os: "macos"
+default_provider: true
+cache_impact: build
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "plugins/binfmt/macho"

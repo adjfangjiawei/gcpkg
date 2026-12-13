@@ -1,90 +1,124 @@
-schema: 1
-port: re2--google
-version: "2024-07-02"
-version_range: "2024-07-02..9999.99.99"
-license: "BSD-3-Clause"
-homepage: "https://github.com/google/re2"
-description: "Fast regular-expression engine on abseil"
+schema: 2
+port: ports/re2--google
+version: '2024-07-02'
+version_range: 2024-07-02..9999.99.99
+license: BSD-3-Clause
+homepage: https://github.com/google/re2
+description: Fast regular-expression engine on abseil
+url_template: https://codeload.github.com/google/re2/tar.gz/refs/tags/{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/google/re2/tar.gz/refs/tags/{version}"
-source:
-  url: "https://codeload.github.com/google/re2/tar.gz/refs/tags/2024-07-02"
-  strip: 1
-  sha256: "eb2df807c781601c14a260a507a5bb4509be1ee626024cb45acbd57cb9d4032b"
-dependencies: ["abseil"]
-channels:
-  apt: "libre2-dev"
-  dnf: "re2-devel"
-  brew: "re2"
-  pacman: "re2"
-  vcpkg: "re2"
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   build_testing:
-    type: "bool"
+    type: bool
     default: false
-    define: "BUILD_TESTING"
-    description: "CMake define -DBUILD_TESTING"
+    define: BUILD_TESTING
+    description: CMake define -DBUILD_TESTING
   re2_build_testing:
-    type: "bool"
+    type: bool
     default: false
-    define: "RE2_BUILD_TESTING"
-    description: "CMake define -DRE2_BUILD_TESTING"
+    define: RE2_BUILD_TESTING
+    description: CMake define -DRE2_BUILD_TESTING
   re2_use_icu:
-    type: "bool"
+    type: bool
     default: false
-    define: "RE2_USE_ICU"
-    description: "CMake define -DRE2_USE_ICU"
-
+    define: RE2_USE_ICU
+    description: CMake define -DRE2_USE_ICU
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/google/re2/tar.gz/refs/tags/2024-07-02
+      strip: 1
+      sha256: eb2df807c781601c14a260a507a5bb4509be1ee626024cb45acbd57cb9d4032b
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/systems/cmake
+    - plugins/recipe
+    runtime_dependencies:
+    - ports/abseil
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/apt
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/apt
+      package: libre2-dev
+    when:
+      os: linux
+  dnf:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/dnf
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/dnf
+      package: re2-devel
+    when:
+      os: linux
+  brew:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/brew
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/brew
+      package: re2
+    when:
+      os: macos
+  pacman:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/pacman
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/pacman
+      package: re2
+    when:
+      os: linux
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: re2
 features:
   no-tests:
     default: false
-    description: "Skip the upstream test suite"
-    args: ["-DBUILD_TESTING=OFF"]
+    description: Skip the upstream test suite
+    args:
+    - -DBUILD_TESTING=OFF
   static:
     default: true
-    description: "Build static libraries"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
+    description: Build static libraries
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libraries"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Build shared libraries
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static
   cmake:
     default: true
-    description: "Build from source via CMake + Ninja (default)"
-    requires: ["systems/cmake"]
-    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  system:
-    default: false
-    description: "Install via channels/system (scope=system)"
-    requires: ["channels/system"]
-    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  apt:
-    default: false
-    description: "Install via channels/apt (libre2-dev) (scope=system)"
-    requires: ["channels/apt"]
-    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
-  dnf:
-    default: false
-    description: "Install via channels/dnf (re2-devel) (scope=system)"
-    requires: ["channels/dnf"]
-    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
-  brew:
-    default: false
-    description: "Install via channels/brew (re2) (scope=system)"
-    requires: ["channels/brew"]
-    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
-  pacman:
-    default: false
-    description: "Install via channels/pacman (re2) (scope=system)"
-    requires: ["channels/pacman"]
-    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
-  vcpkg:
-    default: false
-    description: "Install via channels/vcpkg (re2) (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]
+    description: Build from source via CMake + Ninja (default)
+    build_requires:
+    - plugins/systems/cmake

@@ -1,85 +1,100 @@
-schema: 1
-port: pfr--boostorg
-version: "1.93.0"
-version_range: "..9999.99.99"
-license: "BSL-1.0"
-homepage: "https://www.boost.org/libs/pfr/"
-description: "C++14 user-defined reflection for aggregates (Boost.PFR)"
+schema: 2
+port: ports/pfr--boostorg
+version: 1.93.0
+version_range: ..9999.99.99
+license: BSL-1.0
+homepage: https://www.boost.org/libs/pfr/
+description: C++14 user-defined reflection for aggregates (Boost.PFR)
+url_template: https://github.com/boostorg/pfr/archive/refs/tags/boost-{version}.tar.gz
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://github.com/boostorg/pfr/archive/refs/tags/boost-{version}.tar.gz"
-source:
-  strip: 1
-  url: "https://github.com/boostorg/pfr/archive/refs/tags/boost-1.93.0.tar.gz"
-dependencies: ["systems/cmake"]
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   tests:
-    type: "bool"
+    type: bool
     default: false
-    description: "Run upstream verification/test suite during installation"
+    description: Run upstream verification/test suite during installation
   sanity:
-    type: "bool"
+    type: bool
     default: true
-    description: "Run consumer compile/link sanity probe after installation"
-
+    description: Run consumer compile/link sanity probe after installation
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      url: https://github.com/boostorg/pfr/archive/refs/tags/boost-1.93.0.tar.gz
+    build_dependencies:
+    - plugins/systems/cmake
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    - plugins/systems/cc
+    runtime_dependencies: []
 features:
   headers:
     default: true
-    description: "Install the upstream boost/pfr header tree"
-    requires: []
+    description: Install the upstream boost/pfr header tree
     args: []
   no-headers:
     default: false
-    description: "Opt out of the header tree"
+    description: Opt out of the header tree
     args: []
-    conflicts: ["headers"]
+    conflicts:
+    - headers
   tests:
     default: true
-    description: "Run upstream's test suite: 39 test/core/run programs, 8 test/core_name/run programs (C++20), test/config/print_config.cpp, and 26 compile-fail targets registered with CTest WILL_FAIL"
-    requires: ["boost--boostorg"]
+    description: 'Run upstream''s test suite: 39 test/core/run programs, 8 test/core_name/run programs (C++20), test/config/print_config.cpp,
+      and 26 compile-fail targets registered with CTest WILL_FAIL'
     args: []
+    runtime_requires:
+    - ports/boost--boostorg
   no-tests:
     default: false
-    description: "Opt out of the upstream test suite"
+    description: Opt out of the upstream test suite
     args: []
-    conflicts: ["tests"]
+    conflicts:
+    - tests
   pkgconfig:
     default: true
-    description: "Install lib/pkgconfig/pfr.pc (upstream ships none)"
-    requires: []
+    description: Install lib/pkgconfig/pfr.pc (upstream ships none)
     args: []
   no-pkgconfig:
     default: false
-    description: "Opt out of the .pc file"
+    description: Opt out of the .pc file
     args: []
-    conflicts: ["pkgconfig"]
+    conflicts:
+    - pkgconfig
   sanity:
     default: true
-    description: "Compile and run a real Boost.PFR consumer TU against the installed header tree (tuple_size, get, for_each_field, structure_tie, io)"
-    requires: ["boost--boostorg"]
+    description: Compile and run a real Boost.PFR consumer TU against the installed header tree (tuple_size, get, for_each_field,
+      structure_tie, io)
     args: []
+    runtime_requires:
+    - ports/boost--boostorg
   no-sanity:
     default: false
-    description: "Opt out of the consumer TU"
+    description: Opt out of the consumer TU
     args: []
-    conflicts: ["sanity"]
+    conflicts:
+    - sanity
   docs:
     default: true
-    description: "Install README.md, doc/ and index.html under share/doc/pfr"
+    description: Install README.md, doc/ and index.html under share/doc/pfr
     args: []
   no-docs:
     default: false
-    description: "Opt out of the documentation"
+    description: Opt out of the documentation
     args: []
-    conflicts: ["docs"]
+    conflicts:
+    - docs
   license:
     default: true
-    description: "Install LICENSE_1_0.txt (BSL-1.0)"
+    description: Install LICENSE_1_0.txt (BSL-1.0)
     args: []
   no-license:
     default: false
-    description: "Opt out of the license file"
+    description: Opt out of the license file
     args: []
-    conflicts: ["license"]
+    conflicts:
+    - license

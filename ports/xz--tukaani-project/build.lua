@@ -1,21 +1,10 @@
--- xz 5.8.1 -- XZ / liblzma compression library
--- Layer L0: no gcpkg dependencies. This is ordinary Lua; the
--- declarative recipe only removes boilerplate. Edit freely.
-local recipe = require("gcpkg.recipe")
-
-return recipe.cmake {
-    cmake = {
-        defines = {
-            -- Pre-seed POSIX sysconf probes when CMake try_compile is disabled.
-            TUKLIB_CPUCORES_SYSCONF = "1",
-            TUKLIB_PHYSMEM_SYSCONF = "1",
-        },
-    },
-    exports = {
-        includes = { "@PREFIX@/include" },
-        libdirs = { "@LIBDIR@" },
-        libs = { "lzma" },
-        link_flags = { "-lpthread" },
-        binaries = { "@PREFIX@/bin" },
-    },
+-- Pure zero-rebuild umbrella composition for `ports/xz--tukaani-project`.
+return {
+    build = function(ctx)
+        if ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.provider then
+            local ch = ctx.use(ctx.mode_def.channel.provider)
+            return ch.install(ctx, ctx.mode_def.channel, { version_range = ctx.doc and ctx.doc.version_range })
+        end
+        return ctx.use("plugins/recipe").meta({}).build(ctx)
+    end,
 }

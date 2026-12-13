@@ -1,45 +1,55 @@
-schema: 1
-port: tinygltf--syoyo
-version: "3.1.0"
-version_range: "3.0.0..8.99.99"
-license: "MIT"
-homepage: "https://github.com/syoyo/tinygltf"
-description: "Header-only C++11 glTF 2.0 loader and serializer"
+schema: 2
+port: ports/tinygltf--syoyo
+version: 3.1.0
+version_range: 3.0.0..8.99.99
+license: MIT
+homepage: https://github.com/syoyo/tinygltf
+description: Header-only C++11 glTF 2.0 loader and serializer
+url_template: https://codeload.github.com/syoyo/tinygltf/tar.gz/refs/tags/v{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/syoyo/tinygltf/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/syoyo/tinygltf/tar.gz/refs/tags/v3.1.0"
-  strip: 1
-dependencies: []
-channels:
-  vcpkg: "tinygltf"
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   no_stb_image:
-    type: "bool"
+    type: bool
     default: false
-    defines_cpp: ["TINYGLTF_NO_STB_IMAGE"]
-    description: "Disable built-in stb_image decoding in consumers"
+    defines_cpp:
+    - TINYGLTF_NO_STB_IMAGE
+    description: Disable built-in stb_image decoding in consumers
   no_stb_image_write:
-    type: "bool"
+    type: bool
     default: false
-    defines_cpp: ["TINYGLTF_NO_STB_IMAGE_WRITE"]
-    description: "Disable built-in stb_image_write encoding in consumers"
+    defines_cpp:
+    - TINYGLTF_NO_STB_IMAGE_WRITE
+    description: Disable built-in stb_image_write encoding in consumers
   no_external_image:
-    type: "bool"
+    type: bool
     default: false
-    defines_cpp: ["TINYGLTF_NO_EXTERNAL_IMAGE"]
-    description: "Disable loading external image files"
-
+    defines_cpp:
+    - TINYGLTF_NO_EXTERNAL_IMAGE
+    description: Disable loading external image files
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/syoyo/tinygltf/tar.gz/refs/tags/v3.1.0
+      strip: 1
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: tinygltf
 features:
   header-only:
     default: true
-    description: "Header-only glTF 2.0 library"
-    conflicts: ["vcpkg"]
-  vcpkg:
-    default: false
-    description: "Install via channels/vcpkg (tinygltf) (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["header-only"]
+    description: Header-only glTF 2.0 library

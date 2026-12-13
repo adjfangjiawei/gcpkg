@@ -1,62 +1,75 @@
-schema: 1
-port: suites/compression
-version: "1.0.0"
-version_range: "1.0.0..99.99.99"
-compat_ring: 0
-license: "Zlib"
-homepage: "https://zlib.net"
-description: "Modular umbrella bundle for C/C++ compression codecs (zlib, bzip2, xz, lz4, zstd, brotli, snappy, lzo, libdeflate, miniz)"
-dependencies: []
-
-options: {}
+schema: 2
+port: ports/suites/compression
+version: 1.0.0
+version_range: 1.0.0..99.99.99
+license: Zlib
+homepage: https://zlib.net
+description: Modular umbrella bundle for C/C++ compression codecs (zlib, bzip2, xz, lz4, zstd, brotli, snappy, lzo, libdeflate,
+  miniz)
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   zlib:
     default: true
-    description: "zlib DEFLATE"
-    requires: ["zlib--madler"]
+    description: zlib DEFLATE
     args: []
+    runtime_requires:
+    - ports/zlib--madler
   zstd:
     default: true
-    description: "Zstandard"
-    requires: ["zstd--facebook"]
+    description: Zstandard
     args: []
+    runtime_requires:
+    - ports/zstd--facebook
   lz4:
     default: true
-    description: "LZ4 ultra-fast compression"
-    requires: ["lz4"]
+    description: LZ4 ultra-fast compression
     args: []
+    runtime_requires:
+    - ports/lz4
   bzip2:
     default: true
-    description: "bzip2 compression"
-    requires: ["bzip2--sourceware"]
+    description: bzip2 compression
     args: []
+    runtime_requires:
+    - ports/bzip2--sourceware
   brotli:
     default: true
-    description: "Brotli compression"
-    requires: ["brotli--google"]
+    description: Brotli compression
     args: []
+    runtime_requires:
+    - ports/brotli--google
   snappy:
     default: false
-    description: "Google Snappy"
-    requires: ["snappy--google"]
+    description: Google Snappy
     args: []
+    runtime_requires:
+    - ports/snappy--google
   xz:
     default: false
-    description: "XZ / LZMA"
-    requires: ["xz--tukaani-project"]
+    description: XZ / LZMA
     args: []
+    runtime_requires:
+    - ports/xz--tukaani-project
   lzo:
     default: false
-    description: "LZO real-time compression"
-    requires: ["lzo--oberhumer"]
+    description: LZO real-time compression
     args: []
+    runtime_requires:
+    - ports/lzo--oberhumer
   libdeflate:
     default: false
-    description: "libdeflate fast DEFLATE"
-    requires: ["libdeflate--ebiggers"]
+    description: libdeflate fast DEFLATE
     args: []
+    runtime_requires:
+    - ports/libdeflate--ebiggers
   miniz:
     default: false
-    description: "miniz single-file DEFLATE"
-    requires: ["miniz--richgel999"]
+    description: miniz single-file DEFLATE
     args: []
+    runtime_requires:
+    - ports/miniz--richgel999

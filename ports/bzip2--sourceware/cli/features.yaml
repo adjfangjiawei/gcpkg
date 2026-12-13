@@ -1,19 +1,31 @@
-schema: 1
-port: bzip2--sourceware/cli
+schema: 2
+port: ports/bzip2--sourceware/cli
 version: "1.0.8"
 version_range: "1.0.0..6.99.99"
 license: "bzip2-1.0.6"
 homepage: "https://sourceware.org/bzip2/"
 description: "Atomic bzip2, bunzip2, bzcat, and bzip2recover CLI utilities (links libbz2)"
-abi_surface: tool
-compat_ring: 0
 url_template: "https://sourceware.org/pub/bzip2/bzip2-{version}.tar.gz"
-source:
-  url: "https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz"
-  sha256: "ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269"
-  strip: 1
-dependencies: ["bzip2--sourceware/libbz2", "systems/cmake"]
-
+abi_surface: tool
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz"
+      sha256: "ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269"
+      strip: 1
+      extract_paths:
+        - "*/bzip2.c"
+        - "*/bzip2recover.c"
+        - "*/bzlib.h"
+        - "*/LICENSE"
+    build_dependencies:
+      - "plugins/systems/cmake"
+      - "plugins/acquire/http-tar"
+      - "plugins/recipe"
+    runtime_dependencies:
+      - "ports/bzip2--sourceware/libbz2"
 features:
   default:
     default: true

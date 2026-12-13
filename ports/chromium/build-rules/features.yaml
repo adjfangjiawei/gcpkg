@@ -1,13 +1,14 @@
-schema: 1
-port: chromium/build-rules
+schema: 2
+port: ports/chromium/build-rules
 version: "1.0.0"
 version_range: "1.0.0..99.99.99"
-compat_ring: 0
-license: 0BSD
+license: "0BSD"
 homepage: "https://www.chromium.org"
 description: "Reusable gcpkg Lua build rules for atomic Chromium/ANGLE GN component ports"
-abi_surface: tool
-dependencies: ["systems/gn"]
-
-options: {}
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    build_dependencies: ["plugins/systems/gn"]
+    runtime_dependencies: []
 features: {}

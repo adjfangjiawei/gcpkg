@@ -1,78 +1,107 @@
-schema: 1
-port: asio--chriskohlhoff
-version: "asio-1-34-2"
-version_range: "asio-1-34-2..9999.99.99"
-license: "BSL-1.0"
-homepage: "https://github.com/chriskohlhoff/asio"
-description: "Standalone Asio asynchronous I/O C++ library"
+schema: 2
+port: ports/asio--chriskohlhoff
+version: asio-1-34-2
+version_range: asio-1-34-2..9999.99.99
+license: BSL-1.0
+homepage: https://github.com/chriskohlhoff/asio
+description: Standalone Asio asynchronous I/O C++ library
+url_template: https://codeload.github.com/chriskohlhoff/asio/tar.gz/refs/tags/asio-{version_dash}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/chriskohlhoff/asio/tar.gz/refs/tags/asio-{version_dash}"
-source:
-  strip: 1
-  url: "https://codeload.github.com/chriskohlhoff/asio/tar.gz/refs/tags/asio-1-34-2"
-  sha256: "f3bac015305fbb700545bd2959fbc52d75a1ec2e05f9c7f695801273ceb78cf5"
-dependencies: []
-channels:
-  apt: "libasio-dev"
-  dnf: "asio-devel"
-  brew: "asio"
-  pacman: "asio"
-  vcpkg: "asio"
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   standalone:
-    type: "bool"
+    type: bool
     default: true
-    defines_cpp: ["ASIO_STANDALONE=1"]
-    description: "Export ASIO_STANDALONE=1 to consumers (no Boost dependency)"
+    defines_cpp:
+    - ASIO_STANDALONE=1
+    description: Export ASIO_STANDALONE=1 to consumers (no Boost dependency)
   no_deprecated:
-    type: "bool"
+    type: bool
     default: false
-    defines_cpp: ["ASIO_NO_DEPRECATED=1"]
-    description: "Disable deprecated Asio interfaces in consumers"
+    defines_cpp:
+    - ASIO_NO_DEPRECATED=1
+    description: Disable deprecated Asio interfaces in consumers
   separate_compilation:
-    type: "bool"
+    type: bool
     default: false
-    defines_cpp: ["ASIO_SEPARATE_COMPILATION=1"]
-    description: "Enable Asio separate compilation mode"
-
+    defines_cpp:
+    - ASIO_SEPARATE_COMPILATION=1
+    description: Enable Asio separate compilation mode
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      url: https://codeload.github.com/chriskohlhoff/asio/tar.gz/refs/tags/asio-1-34-2
+      sha256: f3bac015305fbb700545bd2959fbc52d75a1ec2e05f9c7f695801273ceb78cf5
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/apt
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/apt
+      package: libasio-dev
+    when:
+      os: linux
+  dnf:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/dnf
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/dnf
+      package: asio-devel
+    when:
+      os: linux
+  brew:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/brew
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/brew
+      package: asio
+    when:
+      os: macos
+  pacman:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/pacman
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/pacman
+      package: asio
+    when:
+      os: linux
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: asio
 features:
   no-tests:
     default: false
-    description: "Skip the upstream test suite"
+    description: Skip the upstream test suite
   header-only:
     default: true
-    description: "Install headers and compile a probe translation unit"
-    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  system:
-    default: false
-    description: "Install via channels/system (scope=system)"
-    requires: ["channels/system"]
-    conflicts: ["header-only", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  apt:
-    default: false
-    description: "Install via channels/apt (libasio-dev) (scope=system)"
-    requires: ["channels/apt"]
-    conflicts: ["header-only", "system", "dnf", "brew", "pacman", "vcpkg"]
-  dnf:
-    default: false
-    description: "Install via channels/dnf (asio-devel) (scope=system)"
-    requires: ["channels/dnf"]
-    conflicts: ["header-only", "system", "apt", "brew", "pacman", "vcpkg"]
-  brew:
-    default: false
-    description: "Install via channels/brew (asio) (scope=system)"
-    requires: ["channels/brew"]
-    conflicts: ["header-only", "system", "apt", "dnf", "pacman", "vcpkg"]
-  pacman:
-    default: false
-    description: "Install via channels/pacman (asio) (scope=system)"
-    requires: ["channels/pacman"]
-    conflicts: ["header-only", "system", "apt", "dnf", "brew", "vcpkg"]
-  vcpkg:
-    default: false
-    description: "Install via channels/vcpkg (asio) (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["header-only", "system", "apt", "dnf", "brew", "pacman"]
+    description: Install headers and compile a probe translation unit

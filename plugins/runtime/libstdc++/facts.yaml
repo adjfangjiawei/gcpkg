@@ -1,0 +1,14 @@
+runtime: "libstdc++"
+kind: "stdlib"
+soname: "libstdc++.so.6"
+symbol_prefix: "GLIBCXX_"
+abi_symbol_prefix: "CXXABI_"
+cxx_flags: ["-stdlib=libstdc++"]
+search_paths:
+  - "/usr/lib/x86_64-linux-gnu/libstdc++.so.6"
+  - "/usr/lib/aarch64-linux-gnu/libstdc++.so.6"
+  - "/usr/lib/powerpc64le-linux-gnu/libstdc++.so.6"
+  - "/usr/lib/riscv64-linux-gnu/libstdc++.so.6"
+  - "/usr/lib64/libstdc++.so.6"
+  - "/usr/lib/libstdc++.so.6"
+  - "/lib64/libstdc++.so.6"

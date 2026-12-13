@@ -1,21 +1,28 @@
-schema: 1
-port: lmdb
-version: "0.9.31"
-version_range: "0.0.0..5.99.99"
-license: "OLDAP-2.8"
-homepage: "https://github.com/LMDB/lmdb"
-description: "Memory-mapped transactional key/value store (umbrella: liblmdb + lmdb-tools)"
+schema: 2
+port: ports/lmdb
+version: 0.9.31
+version_range: 0.0.0..5.99.99
+license: OLDAP-2.8
+homepage: https://github.com/LMDB/lmdb
+description: 'Memory-mapped transactional key/value store (umbrella: liblmdb + lmdb-tools)'
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-dependencies: []
-
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   lib:
     default: true
-    description: "Include lmdb/lib"
-    requires: ["lmdb/lib"]
+    description: Include lmdb/lib
+    runtime_requires:
+    - ports/lmdb/lib
   tools:
     default: true
-    description: "Include lmdb/tools"
-    requires: ["lmdb/tools"]
+    description: Include lmdb/tools
+    runtime_requires:
+    - ports/lmdb/tools

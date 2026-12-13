@@ -1,25 +1,39 @@
-schema: 1
-port: wireshark--wireshark
-version: "5.0.0"
-version_range: "5.0.0..10.99.99"
-license: "GPL-2.0-or-later"
-homepage: "https://www.wireshark.org"
-description: "Wireshark network protocol analyzer (tshark/wireshark & libwireshark)"
+schema: 2
+port: ports/wireshark--wireshark
+version: 5.0.0
+version_range: 5.0.0..10.99.99
+license: GPL-2.0-or-later
+homepage: https://www.wireshark.org
+description: Wireshark network protocol analyzer (tshark/wireshark & libwireshark)
 abi_surface: tool
-compat_ring: 0
-source:
-  strip: 1
-  url: "https://codeload.github.com/wireshark/wireshark/tar.gz/refs/tags/v5.0.0"
-dependencies: ["glib--gnome/core", "libpcap--tcpdump", "zlib--madler", "libgcrypt--gnupg", "systems/cmake"]
-
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      url: https://codeload.github.com/wireshark/wireshark/tar.gz/refs/tags/v5.0.0
+    build_dependencies:
+    - plugins/systems/cmake
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies:
+    - ports/glib--gnome/core
+    - ports/libpcap--tcpdump
+    - ports/zlib--madler
+    - ports/libgcrypt--gnupg
 features:
   static:
     default: true
-    description: "Build static libraries"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
+    description: Build static libraries
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libraries"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Build shared libraries
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static

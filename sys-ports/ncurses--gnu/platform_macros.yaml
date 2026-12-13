@@ -1,0 +1,57 @@
+schema: 2
+# Layered platform macros for atomic `sys-ports/ncurses--gnu/*` (Boundary #48).
+release:
+  version: "6.5"
+  version_range: "6.0.0..6.99.99"
+  url: "https://ftp.gnu.org/gnu/ncurses/ncurses-6.5.tar.gz"
+
+macros:
+  base:
+    NCURSES_MAJOR_VERSION: 6
+    NCURSES_MINOR_VERSION: 5
+    NCURSES_PATCH_VERSION: 20240427
+    NCURSES_EXT_COLORS: 1
+    NCURSES_EXT_FUNCS: 1
+    NCURSES_SP_FUNCS: 1
+    NCURSES_WIDECHAR: 1
+    USE_DATABASE: 1
+    USE_TERMCAP: 1
+    PURE_TERMINFO: 0
+    HAVE_STDINT_H: 1
+    HAVE_INTTYPES_H: 1
+    HAVE_STDLIB_H: 1
+    HAVE_STRING_H: 1
+    HAVE_LOCALE_H: 1
+    HAVE_LIMITS_H: 1
+    HAVE_FCNTL_H: 1
+    HAVE_SIGNAL_H: 1
+    HAVE_SYS_STAT_H: 1
+    HAVE_SYS_TYPES_H: 1
+    HAVE_VSNPRINTF: 1
+    HAVE_SNPRINTF: 1
+    HAVE_STRDUP: 1
+    HAVE_STRSTR: 1
+    TERMINFO: '"/usr/share/terminfo"'
+    TERMINFO_DIRS: '"/usr/share/terminfo:/lib/terminfo:/etc/terminfo"'
+  posix:
+    HAVE_UNISTD_H: 1
+    HAVE_TERMIOS_H: 1
+    HAVE_SYS_IOCTL_H: 1
+    HAVE_SYS_TIME_H: 1
+    HAVE_SYS_SELECT_H: 1
+    HAVE_POLL_H: 1
+    HAVE_POLL: 1
+    HAVE_SELECT: 1
+    HAVE_GETTIMEOFDAY: 1
+    HAVE_NANOSLEEP: 1
+    HAVE_SIGACTION: 1
+    HAVE_TCGETATTR: 1
+    HAVE_SETVBUF: 1
+    HAVE_GETCWD: 1
+    HAVE_MKSTEMP: 1
+    HAVE_ISATTY: 1
+    HAVE_LINK: 1
+    HAVE_REMOVE: 1
+    HAVE_UNLINK: 1
+    HAVE_WCTYPE_H: 1
+    HAVE_WCHAR_H: 1

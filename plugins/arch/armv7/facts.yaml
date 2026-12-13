@@ -1,0 +1,14 @@
+arch: "armv7"
+family: "arm"
+bits: 32
+endian: "little"
+abi: "eabihf"
+llvm_arch: "armv7"
+gnu_arch: "arm"
+cmake_processor: "armv7l"
+default_level: "armv7-a"
+isa_ranks:
+  baseline: 1
+  armv7-a: 1
+  armv7ve: 2
+  native: 99

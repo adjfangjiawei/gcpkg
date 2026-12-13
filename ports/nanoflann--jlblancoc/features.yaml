@@ -1,59 +1,86 @@
-schema: 1
-port: nanoflann--jlblancoc
-version: "1.10.0"
-version_range: "1.4.0..2.99.99"
-license: "BSD-3-Clause"
-homepage: "https://github.com/jlblancoc/nanoflann"
-description: "Header-only C++ library for building KD-Trees for fast nearest-neighbor search"
+schema: 2
+port: ports/nanoflann--jlblancoc
+version: 1.10.0
+version_range: 1.4.0..2.99.99
+license: BSD-3-Clause
+homepage: https://github.com/jlblancoc/nanoflann
+description: Header-only C++ library for building KD-Trees for fast nearest-neighbor search
+url_template: https://codeload.github.com/jlblancoc/nanoflann/tar.gz/refs/tags/v{version}
 abi_surface: header
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/jlblancoc/nanoflann/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/jlblancoc/nanoflann/tar.gz/refs/tags/v1.10.0"
-  strip: 1
-  extract_paths: ["*/include/nanoflann.hpp", "*/COPYING"]
-dependencies: []
-channels:
-  apt: "libnanoflann-dev"
-  dnf: "nanoflann-devel"
-  pacman: "nanoflann"
-  vcpkg: "nanoflann"
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   cxx_standard:
-    type: "enum"
-    default: "17"
-    values: ["11", "14", "17", "20", "23"]
-    description: "C++ standard for header probe compilation"
-
+    type: enum
+    default: '17'
+    values:
+    - '11'
+    - '14'
+    - '17'
+    - '20'
+    - '23'
+    description: C++ standard for header probe compilation
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/jlblancoc/nanoflann/tar.gz/refs/tags/v1.10.0
+      strip: 1
+      extract_paths:
+      - '*/include/nanoflann.hpp'
+      - '*/COPYING'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/apt
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/apt
+      package: libnanoflann-dev
+    when:
+      os: linux
+  dnf:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/dnf
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/dnf
+      package: nanoflann-devel
+    when:
+      os: linux
+  pacman:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/pacman
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/pacman
+      package: nanoflann
+    when:
+      os: linux
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: nanoflann
 features:
   header-only:
     default: true
-    description: "Install nanoflann.hpp into gcpkg store and compile probe translation unit"
-    conflicts: ["system", "apt", "dnf", "pacman", "vcpkg"]
-  system:
-    default: false
-    description: "Install via auto-detected OS channel (scope=system)"
-    requires: ["channels/system"]
-    conflicts: ["header-only", "apt", "dnf", "pacman", "vcpkg"]
-  apt:
-    default: false
-    description: "Install Debian/Ubuntu libnanoflann-dev via channels/apt (scope=system)"
-    requires: ["channels/apt"]
-    conflicts: ["header-only", "system", "dnf", "pacman", "vcpkg"]
-  dnf:
-    default: false
-    description: "Install Fedora/RHEL nanoflann-devel via channels/dnf (scope=system)"
-    requires: ["channels/dnf"]
-    conflicts: ["header-only", "system", "apt", "pacman", "vcpkg"]
-  pacman:
-    default: false
-    description: "Install Arch nanoflann via channels/pacman (scope=system)"
-    requires: ["channels/pacman"]
-    conflicts: ["header-only", "system", "apt", "dnf", "vcpkg"]
-  vcpkg:
-    default: false
-    description: "Import nanoflann via channels/vcpkg (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["header-only", "system", "apt", "dnf", "pacman"]
+    description: Install nanoflann.hpp into gcpkg store and compile probe translation unit

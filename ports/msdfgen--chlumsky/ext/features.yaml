@@ -1,54 +1,68 @@
-schema: 1
-port: msdfgen--chlumsky/ext
-version: "1.13.1"
-version_range: "1.0.0..6.99.99"
-license: "MIT"
-homepage: "https://github.com/Chlumsky/msdfgen"
-description: "Atomic msdfgen-ext FreeType font & PNG/SVG loader library (depends on msdfgen-core, freetype, libpng)"
+schema: 2
+port: ports/msdfgen--chlumsky/ext
+version: 1.13.1
+version_range: 1.0.0..6.99.99
+license: MIT
+homepage: https://github.com/Chlumsky/msdfgen
+description: Atomic msdfgen-ext FreeType font & PNG/SVG loader library (depends on msdfgen-core, freetype, libpng)
+url_template: https://codeload.github.com/Chlumsky/msdfgen/tar.gz/refs/tags/v{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/Chlumsky/msdfgen/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/Chlumsky/msdfgen/tar.gz/refs/tags/v1.13.1"
-  strip: 1
-dependencies: ["msdfgen--chlumsky/core", "freetype", "libpng--pnggroup", "tinyxml2--leethomason", "systems/cmake"]
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   msdfgen_core_only:
-    type: "bool"
+    type: bool
     default: false
-    define: "MSDFGEN_CORE_ONLY"
-    description: "Build extensions"
+    define: MSDFGEN_CORE_ONLY
+    description: Build extensions
   msdfgen_build_standalone:
-    type: "bool"
+    type: bool
     default: false
-    define: "MSDFGEN_BUILD_STANDALONE"
-    description: "Build CLI executable"
+    define: MSDFGEN_BUILD_STANDALONE
+    description: Build CLI executable
   msdfgen_use_vcpkg:
-    type: "bool"
+    type: bool
     default: false
-    define: "MSDFGEN_USE_VCPKG"
-    description: "Disable vcpkg"
+    define: MSDFGEN_USE_VCPKG
+    description: Disable vcpkg
   msdfgen_use_skia:
-    type: "bool"
+    type: bool
     default: false
-    define: "MSDFGEN_USE_SKIA"
-    description: "Use Skia"
+    define: MSDFGEN_USE_SKIA
+    description: Use Skia
   msdfgen_install:
-    type: "bool"
+    type: bool
     default: true
-    define: "MSDFGEN_INSTALL"
-    description: "Install headers and library"
-
+    define: MSDFGEN_INSTALL
+    description: Install headers and library
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/Chlumsky/msdfgen/tar.gz/refs/tags/v1.13.1
+      strip: 1
+    build_dependencies:
+    - plugins/systems/cmake
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies:
+    - ports/msdfgen--chlumsky/core
+    - ports/freetype
+    - ports/libpng--pnggroup
+    - ports/tinyxml2--leethomason
 features:
   static:
     default: true
-    description: "Build static libmsdfgen-ext.a"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
+    description: Build static libmsdfgen-ext.a
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libmsdfgen-ext.so"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Build shared libmsdfgen-ext.so
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static

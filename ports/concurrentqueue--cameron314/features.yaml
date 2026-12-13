@@ -1,47 +1,64 @@
-schema: 1
-port: concurrentqueue--cameron314
-version: "1.0.5"
-version_range: "1.0.0..2.99.99"
-license: "BSD-2-Clause"
-homepage: "https://github.com/cameron314/concurrentqueue"
-description: "Header-only industrial-strength lock-free MPMC concurrent queue (moodycamel::ConcurrentQueue)"
+schema: 2
+port: ports/concurrentqueue--cameron314
+version: 1.0.5
+version_range: 1.0.0..2.99.99
+license: BSD-2-Clause
+homepage: https://github.com/cameron314/concurrentqueue
+description: Header-only industrial-strength lock-free MPMC concurrent queue (moodycamel::ConcurrentQueue)
+url_template: https://codeload.github.com/cameron314/concurrentqueue/tar.gz/refs/tags/v{version}
 abi_surface: header
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/cameron314/concurrentqueue/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/cameron314/concurrentqueue/tar.gz/refs/tags/v1.0.5"
-  strip: 1
-  extract_paths: ["*/concurrentqueue.h", "*/blockingconcurrentqueue.h", "*/lightweightsemaphore.h", "*/LICENSE.md"]
-dependencies: []
-channels:
-  apt: "libconcurrentqueue-dev"
-  vcpkg: "concurrentqueue"
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   cxx_standard:
-    type: "enum"
-    default: "17"
-    values: ["11", "14", "17", "20", "23"]
-    description: "C++ standard for header probe compilation"
-
+    type: enum
+    default: '17'
+    values:
+    - '11'
+    - '14'
+    - '17'
+    - '20'
+    - '23'
+    description: C++ standard for header probe compilation
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/cameron314/concurrentqueue/tar.gz/refs/tags/v1.0.5
+      strip: 1
+      extract_paths:
+      - '*/concurrentqueue.h'
+      - '*/blockingconcurrentqueue.h'
+      - '*/lightweightsemaphore.h'
+      - '*/LICENSE.md'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/apt
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/apt
+      package: libconcurrentqueue-dev
+    when:
+      os: linux
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: concurrentqueue
 features:
   header-only:
     default: true
-    description: "Install concurrentqueue headers into gcpkg store and compile probe translation unit"
-    conflicts: ["system", "apt", "vcpkg"]
-  system:
-    default: false
-    description: "Install via auto-detected OS channel (scope=system)"
-    requires: ["channels/system"]
-    conflicts: ["header-only", "apt", "vcpkg"]
-  apt:
-    default: false
-    description: "Install Debian/Ubuntu libconcurrentqueue-dev via channels/apt (scope=system)"
-    requires: ["channels/apt"]
-    conflicts: ["header-only", "system", "vcpkg"]
-  vcpkg:
-    default: false
-    description: "Import concurrentqueue via channels/vcpkg (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["header-only", "system", "apt"]
+    description: Install concurrentqueue headers into gcpkg store and compile probe translation unit

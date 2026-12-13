@@ -1,0 +1,15 @@
+os: "freebsd"
+kernel: "freebsd"
+userland: "bsd"
+posix: true
+binfmt: "elf"
+default_libc: "freebsd-libc"
+default_stdlib: "libc++"
+shared_ext: ".so"
+static_ext: ".a"
+exe_ext: ""
+path_sep: ":"
+rpath_style: "origin_elf"
+default_interp: "/libexec/ld-elf.so.1"
+default_page_size: 4096
+cmake_system: "FreeBSD"

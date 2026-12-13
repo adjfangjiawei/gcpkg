@@ -1,96 +1,131 @@
-schema: 1
-port: mbedtls--mbed-tls/x509
-version: "3.6.2"
-version_range: "3.4.0..3.99.99"
-license: "Apache-2.0"
-homepage: "https://www.trustedfirmware.org/projects/mbed-tls/"
-description: "MbedTLS atomic X.509 certificate, CRL, CSR, and PKCS#7 library"
+schema: 2
+port: ports/mbedtls--mbed-tls/x509
+version: 3.6.2
+version_range: 3.4.0..3.99.99
+license: Apache-2.0
+homepage: https://www.trustedfirmware.org/projects/mbed-tls/
+description: MbedTLS atomic X.509 certificate, CRL, CSR, and PKCS#7 library
+url_template: https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-{version}/mbedtls-{version}.tar.bz2
 abi_surface: c
-compat_ring: 0
-url_template: "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-{version}/mbedtls-{version}.tar.bz2"
-source:
-  url: "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.2/mbedtls-3.6.2.tar.bz2"
-  strip: 1
-  extract_paths: ["*/CMakeLists.txt", "*/library/*", "*/pkgconfig/*"]
-dependencies: ["mbedtls--mbed-tls/crypto"]
-
 options:
   link_with_pthread:
-    type: "bool"
+    type: bool
     default: false
-    define: "LINK_WITH_PTHREAD"
-    description: "Explicitly link MbedTLS library against pthread"
+    define: LINK_WITH_PTHREAD
+    description: Explicitly link MbedTLS library against pthread
   fatal_warnings:
-    type: "bool"
+    type: bool
     default: false
-    define: "MBEDTLS_FATAL_WARNINGS"
-    description: "Treat compiler warnings as errors (-Werror)"
+    define: MBEDTLS_FATAL_WARNINGS
+    description: Treat compiler warnings as errors (-Werror)
   mbedtls_config_file:
-    type: "string"
-    default: ""
-    define: "MBEDTLS_CONFIG_FILE"
-    description: "Custom MbedTLS config header path overriding default mbedtls_config.h"
+    type: string
+    default: ''
+    define: MBEDTLS_CONFIG_FILE
+    description: Custom MbedTLS config header path overriding default mbedtls_config.h
   mbedtls_user_config_file:
-    type: "string"
-    default: ""
-    define: "MBEDTLS_USER_CONFIG_FILE"
-    description: "Additional MbedTLS user config header appended to default config"
-
+    type: string
+    default: ''
+    define: MBEDTLS_USER_CONFIG_FILE
+    description: Additional MbedTLS user config header appended to default config
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.2/mbedtls-3.6.2.tar.bz2
+      strip: 1
+      extract_paths:
+      - '*/CMakeLists.txt'
+      - '*/library/*'
+      - '*/pkgconfig/*'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    runtime_dependencies:
+    - ports/mbedtls--mbed-tls/crypto
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/apt
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/apt
+      package: x509
+    when:
+      os: linux
+  dnf:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/dnf
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/dnf
+      package: x509
+    when:
+      os: linux
+  brew:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/brew
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/brew
+      package: x509
+    when:
+      os: macos
+  pacman:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/pacman
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/pacman
+      package: x509
+    when:
+      os: linux
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: x509
 features:
   static:
     default: true
-    description: "Build static libmbedx509.a"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
+    description: Build static libmbedx509.a
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libmbedx509.so with upstream SOVERSION and $ORIGIN RPATH"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Build shared libmbedx509.so with upstream SOVERSION and $ORIGIN RPATH
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static
   cmake:
     default: true
-    description: "Build via CMake + Ninja (default)"
+    description: Build via CMake + Ninja (default)
     args: []
-    conflicts: ["cc", "system", "apt", "dnf", "brew", "pacman", "vcpkg"]
-    requires: ["systems/cmake"]
+    conflicts:
+    - cc
+    build_requires:
+    - plugins/systems/cmake
   cc:
     default: false
-    description: "Build directly via gcpkg.build.cc (Clang + LLD, zero CMake configure)"
+    description: Build directly via gcpkg.build.cc (Clang + LLD, zero CMake configure)
     args: []
-    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  system:
-    default: false
-    description: "Install via auto-detected OS install channel port (scope=system)"
-    args: []
-    conflicts: ["cmake", "cc", "apt", "dnf", "brew", "pacman", "vcpkg"]
-    requires: ["channels/system"]
-  apt:
-    default: false
-    description: "Install Debian/Ubuntu libmbedtls-dev via channels/apt (scope=system)"
-    args: []
-    conflicts: ["cmake", "cc", "system", "dnf", "brew", "pacman", "vcpkg"]
-    requires: ["channels/apt"]
-  dnf:
-    default: false
-    description: "Install Fedora/RHEL mbedtls-devel via channels/dnf (scope=system)"
-    args: []
-    conflicts: ["cmake", "cc", "system", "apt", "brew", "pacman", "vcpkg"]
-    requires: ["channels/dnf"]
-  brew:
-    default: false
-    description: "Install Homebrew mbedtls via channels/brew (scope=system)"
-    args: []
-    conflicts: ["cmake", "cc", "system", "apt", "dnf", "pacman", "vcpkg"]
-    requires: ["channels/brew"]
-  pacman:
-    default: false
-    description: "Install Arch/MSYS2 mbedtls via channels/pacman (scope=system)"
-    args: []
-    conflicts: ["cmake", "cc", "system", "apt", "dnf", "brew", "vcpkg"]
-    requires: ["channels/pacman"]
-  vcpkg:
-    default: false
-    description: "Import MbedTLS from VCPKG_ROOT via channels/vcpkg (scope=system)"
-    args: []
-    conflicts: ["cmake", "cc", "system", "apt", "dnf", "brew", "pacman"]
-    requires: ["channels/vcpkg"]
+    conflicts:
+    - cmake

@@ -1,0 +1,52 @@
+schema: 2
+port: plugins/systems/autotools
+version: "2.0.0"
+version_range: "2.0.0..99.99.99"
+license: "Apache-2.0"
+homepage: "https://www.gnu.org/software/autoconf/"
+description: "GNU Autotools configure+make build-system plugin ([minimal] uses posix-tools+make; [gnu] adds m4/autoconf/automake/libtool)"
+abi_surface: tool
+provides:
+  - { cap: "@build-system", traits: ["autotools"] }
+  - { cap: "@build-system:autotools" }
+plugin:
+  entry: "share/gcpkg/plugin.lua"
+permissions:
+  exec: true
+default_mode: builtin
+
+modes:
+  builtin:
+    build_dependencies: []
+    runtime_dependencies:
+      - "plugins/systems/make"
+      - "ports/posix-tools"
+      - "plugins/toolchain/c-toolchain"
+
+features:
+  minimal:
+    default: true
+    description: "Run pre-generated ./configure + make using ports/posix-tools and plugins/systems/make"
+    conflicts: ["gnu"]
+  gnu:
+    default: false
+    description: "Include GNU m4, autoconf, automake, libtool, and pkgconfig for autoreconf/autogen"
+    runtime_requires:
+      - "ports/m4--gnu"
+      - "ports/autoconf--gnu"
+      - "ports/automake--gnu"
+      - "ports/libtool--gnu"
+      - "plugins/toolchain/pkgconfig"
+    conflicts: ["minimal"]
+
+build_system:
+  name: autotools
+  priority: 200
+  markers: ["configure", "configure.ac", "configure.in", "autogen.sh"]
+  linkage_flags:
+    shared: ["--enable-shared", "--disable-static"]
+    static: ["--disable-shared", "--enable-static"]
+    both: ["--enable-shared", "--enable-static"]
+  relocatable_patterns:
+    subdirs: []
+    extensions: ["%.la$"]

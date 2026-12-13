@@ -1,42 +1,55 @@
-schema: 1
-port: cista--felixguendling
-version: "0.16"
-version_range: "0.12..1.99"
-license: "MIT"
-homepage: "https://github.com/felixguendling/cista"
-description: "Header-only C++17 zero-copy binary serialization and reflection library"
+schema: 2
+port: ports/cista--felixguendling
+version: '0.16'
+version_range: 0.12..1.99
+license: MIT
+homepage: https://github.com/felixguendling/cista
+description: Header-only C++17 zero-copy binary serialization and reflection library
+url_template: https://codeload.github.com/felixguendling/cista/tar.gz/refs/tags/v{version}
 abi_surface: header
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/felixguendling/cista/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/felixguendling/cista/tar.gz/refs/tags/v0.16"
-  sha256: "55832c0e723568bd3abdfd70e7ba4dca777dfaada63f4da74f325f868f95694e"
-  strip: 1
-  extract_paths: ["*/include/cista/*", "*/LICENSE"]
-dependencies: []
-channels:
-  vcpkg: "cista"
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   cxx_standard:
-    type: "enum"
-    default: "17"
-    values: ["17", "20", "23"]
-    description: "C++ standard for header probe compilation"
+    type: enum
+    default: '17'
+    values:
+    - '17'
+    - '20'
+    - '23'
+    description: C++ standard for header probe compilation
   zero_out:
-    type: "bool"
+    type: bool
     default: false
-    defines_cpp: ["CISTA_ZERO_OUT"]
-    description: "Zero out padding bytes during serialization (CISTA_ZERO_OUT)"
-
+    defines_cpp:
+    - CISTA_ZERO_OUT
+    description: Zero out padding bytes during serialization (CISTA_ZERO_OUT)
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/felixguendling/cista/tar.gz/refs/tags/v0.16
+      sha256: 55832c0e723568bd3abdfd70e7ba4dca777dfaada63f4da74f325f868f95694e
+      strip: 1
+      extract_paths:
+      - '*/include/cista/*'
+      - '*/LICENSE'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: cista
 features:
   header-only:
     default: true
-    description: "Install cista headers into gcpkg store and compile probe translation unit"
-    conflicts: ["vcpkg"]
-  vcpkg:
-    default: false
-    description: "Import cista via channels/vcpkg (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["header-only"]
+    description: Install cista headers into gcpkg store and compile probe translation unit

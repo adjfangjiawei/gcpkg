@@ -1,0 +1,22 @@
+schema: 2
+port: plugins/acquire/gnu-tar
+version: "1.0.0"
+description: "GNU tar container extractor plugin backed by ports/tar--gnu (decoupled from backing port mode/version/pin)"
+provides:
+  - "@container:tar"
+  - "@compress:gz"
+  - "@compress:bz2"
+  - "@compress:xz"
+  - "@compress:zst"
+stage0: true
+default_provider: true
+stage0_dep_overrides:
+  "ports/tar--gnu": { mode: "external" }
+cache_impact: transport
+permissions:
+  exec: true
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "ports/tar--gnu"

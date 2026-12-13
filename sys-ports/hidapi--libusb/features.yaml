@@ -1,0 +1,110 @@
+schema: 2
+port: sys-ports/hidapi--libusb
+version: 0.16.0
+version_range: 0.0.0..5.99.99
+license: BSD-3-Clause/HIDAPI
+homepage: https://github.com/libusb/hidapi
+description: HID device access library
+url_template: https://codeload.github.com/libusb/hidapi/tar.gz/refs/tags/hidapi-{version}
+abi_surface: c
+options:
+  build_testing:
+    type: bool
+    default: false
+    define: BUILD_TESTING
+    description: Build upstream CMake test suite
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/libusb/hidapi/tar.gz/refs/tags/hidapi-0.16.0
+      strip: 1
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/systems/cmake
+    - plugins/recipe
+    runtime_dependencies:
+    - sys-ports/libusb
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/apt
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/apt
+      package: libhidapi-dev
+    when:
+      os: linux
+  dnf:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/dnf
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/dnf
+      package: hidapi-devel
+    when:
+      os: linux
+  brew:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/brew
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/brew
+      package: hidapi
+    when:
+      os: macos
+  pacman:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/pacman
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/pacman
+      package: hidapi
+    when:
+      os: linux
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: hidapi
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+    args:
+    - -DBUILD_TESTING=OFF
+  static:
+    default: true
+    description: Build static libraries
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
+  shared:
+    default: false
+    description: Build shared libraries
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static
+  cmake:
+    default: true
+    description: Build from source via CMake + Ninja (default)
+    build_requires:
+    - plugins/systems/cmake

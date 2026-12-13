@@ -1,44 +1,55 @@
-schema: 1
-port: chromium/content
-version: "main"
-version_range: "main"
-license: "BSD-3-Clause"
-homepage: "https://www.chromium.org"
-description: "Chromium Content multi-process web platform umbrella (8 atomic components)"
+schema: 2
+port: ports/chromium/content
+version: main
+version_range: main
+license: BSD-3-Clause
+homepage: https://www.chromium.org
+description: Chromium Content multi-process web platform umbrella (8 atomic components)
 abi_surface: cxx
-compat_ring: 0
-dependencies: []
-
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   common:
     default: true
-    description: "Include chromium/content/common"
-    requires: ["chromium/content/common"]
+    description: Include chromium/content/common
+    runtime_requires:
+    - ports/chromium/content/common
   public:
     default: true
-    description: "Include atomic chromium-content-public"
-    requires: ["chromium/content/public"]
+    description: Include atomic chromium-content-public
+    runtime_requires:
+    - ports/chromium/content/public
   child:
     default: true
-    description: "Include atomic chromium-content-child"
-    requires: ["chromium/content/child"]
+    description: Include atomic chromium-content-child
+    runtime_requires:
+    - ports/chromium/content/child
   utility:
     default: true
-    description: "Include atomic chromium-content-utility"
-    requires: ["chromium/content/utility"]
+    description: Include atomic chromium-content-utility
+    runtime_requires:
+    - ports/chromium/content/utility
   gpu:
     default: true
-    description: "Include atomic chromium-content-gpu"
-    requires: ["chromium/content/gpu"]
+    description: Include atomic chromium-content-gpu
+    runtime_requires:
+    - ports/chromium/content/gpu
   renderer:
     default: true
-    description: "Include atomic chromium-content-renderer"
-    requires: ["chromium/content/renderer"]
+    description: Include atomic chromium-content-renderer
+    runtime_requires:
+    - ports/chromium/content/renderer
   browser:
     default: true
-    description: "Include atomic chromium-content-browser"
-    requires: ["chromium/content/browser"]
+    description: Include atomic chromium-content-browser
+    runtime_requires:
+    - ports/chromium/content/browser
   app:
     default: true
-    description: "Include atomic chromium-content-app"
-    requires: ["chromium/content/app"]
+    description: Include atomic chromium-content-app
+    runtime_requires:
+    - ports/chromium/content/app

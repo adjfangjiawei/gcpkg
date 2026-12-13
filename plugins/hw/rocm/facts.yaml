@@ -1,0 +1,16 @@
+hw: "rocm"
+ring: 3
+kfd_nodes_dir: "/sys/class/kfd/kfd/topology/nodes"
+rocm_version_files:
+  - "/opt/rocm/.info/version"
+  - "/opt/rocm/.info/version-dev"
+hsa_lib_paths:
+  - "/opt/rocm/lib/libhsa-runtime64.so.1"
+  - "/usr/lib/x86_64-linux-gnu/libhsa-runtime64.so.1"
+  - "/usr/lib64/libhsa-runtime64.so.1"
+soname_patterns:
+  - "^libamdhip64%.so"
+  - "^libhsa%-runtime"
+  - "^librocblas%.so"
+  - "^libMIOpen%.so"
+  - "^libhiprtc%.so"

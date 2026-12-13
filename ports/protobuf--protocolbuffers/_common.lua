@@ -23,14 +23,29 @@
 --      (parallel multi-core Clang+LLD), `[static]`/`[shared]`, and pluggable
 --      install channels (`[system]`, `[apt]`, `[dnf]`, `[brew]`, `[pacman]`, `[vcpkg]`).
 
-local recipe = require("gcpkg.recipe")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
-local atomic = require("gcpkg.atomic")
-local cc = require("gcpkg.build.cc")
-local channels = require("gcpkg.channels")
 
 local M = {}
+
+local function _lazy_recipe(ctx) return ctx.use("plugins/recipe") end
+local function _lazy_atomic(ctx) return ctx.use("plugins/recipe").atomic end
+local function _lazy_tc(ctx) return ctx.use("plugins/toolchain/c-toolchain") end
+local function _lazy_cc(ctx) return ctx.use("plugins/systems/cc") end
+local function _lazy_profile(ctx)
+    if ctx and ctx.has and ctx.has("plugins/toolchain/c-toolchain") then
+        return ctx.use("plugins/toolchain/c-toolchain").target_profile(ctx.target_facts)
+    end
+    return (ctx and ctx.target_facts) or {}
+end
+local function _handle_channel_mode(ctx)
+    if ctx and ctx.mode_def and type(ctx.mode_def.channel) == "table" and ctx.mode_def.channel.provider then
+        local ch = ctx.use(ctx.mode_def.channel.provider)
+        local fn = ch.install or ch.install_pkg
+        return fn(ctx, ctx.mode_def.channel, { version_range = ctx.doc and ctx.doc.version_range })
+    end
+    return nil
+end
 
 M.CHANNEL_PACKAGES = {
     apt = "libprotobuf-dev protobuf-compiler",
@@ -61,7 +76,7 @@ local function detect_protobuf_version(ctx)
     local ver = ctx.version
     local lo, hi = tostring(ctx.version_range or ""):match("^([^%.]+%.[^%.]+)%.%.(.+)$")
     if lo and hi then
-        atomic.check_version_range(ctx.name, ver, lo, hi)
+        _lazy_atomic(ctx).check_version_range(ctx.name, ver, lo, hi)
     end
     local cmPath = util.join(ctx.src, "CMakeLists.txt")
     local txt = fs.isfile(cmPath) and fs.read(cmPath) or ""
@@ -261,9 +276,9 @@ local function build_via_cc(ctx, opts)
     end
 
     local cxxBin = (ctx.compiler and ctx.compiler.cxx) or (ctx.env and ctx.env.CXX) or "clang++"
-    local arBin = gcpkg.have("llvm-ar") and "llvm-ar" or "ar"
+    local arBin = (_lazy_tc(ctx).bintool("ar")) or "ar"
 
-    local objs = cc.compile {
+    local objs = _lazy_cc(ctx).compile {
         sources = srcs,
         includes = incDirs,
         flags = cflags,
@@ -296,7 +311,7 @@ local function build_via_cc(ctx, opts)
     if isShared then
         outFile = "lib" .. libName .. ".so." .. soVer
         soname = outFile
-        local lcmd = { cxxBin, "-shared", "-fuse-ld=lld", "-Wl,-soname," .. soname, "-o", util.join(libDir, outFile) }
+        local lcmd = util.concat({ cxxBin, "-shared" }, _lazy_tc(ctx).linker_flags(), { "-Wl,-soname," .. soname, "-o", util.join(libDir, outFile) })
         local mapPath = util.join(ctx.src, mapFile)
         if ctx.os == "linux" and fs.isfile(mapPath) then
             lcmd[#lcmd + 1] = "-Wl,--version-script=" .. mapPath
@@ -317,7 +332,7 @@ local function build_via_cc(ctx, opts)
     end
 
     if mod == "protoc" then
-        local mainObj = cc.compile {
+        local mainObj = _lazy_cc(ctx).compile {
             sources = { util.join(ctx.src, "src", "google", "protobuf", "compiler", "main.cc") },
             includes = incDirs,
             flags = cflags,
@@ -330,7 +345,7 @@ local function build_via_cc(ctx, opts)
             log = ctx.log,
             tag = portName .. ":bin",
         }
-        local bcmd = { cxxBin, "-fuse-ld=lld", "-o", util.join(binDir, "protoc") }
+        local bcmd = util.concat({ cxxBin }, _lazy_tc(ctx).linker_flags(), { "-o", util.join(binDir, "protoc") })
         for _, rp in ipairs(binRpathArgs) do bcmd[#bcmd + 1] = rp end
         bcmd[#bcmd + 1] = mainObj[1]
         bcmd[#bcmd + 1] = "-L" .. libDir
@@ -407,14 +422,14 @@ endif()
     local abslKey = util.basename(abslDep.prefix)
     local abslCfg = cmake_escape(util.join(abslDep.prefix, "lib", "cmake", "absl"))
     cfgFindLines[#cfgFindLines + 1] = string.format(
-        '  get_property(_absl_loaded GLOBAL PROPERTY _GCPKG_ABSL_UMBRELLA_LOADED)\n  if(NOT _absl_loaded)\n    find_package(absl CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../../../%s/lib/cmake/absl" "%s" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)\n  endif()',
+        '  get_property(_absl_loaded GLOBAL PROPERTY _GCPKG_ABSL_UMBRELLA_LOADED)\n  if(NOT _absl_loaded)\n    find_package(absl CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../../../%s/lib/cmake/absl" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)\n  endif()',
         abslKey, abslCfg
     )
     if utf8Dep and (mod == "lite" or mod == "full") then
         local uk = util.basename(utf8Dep.prefix)
         local ucfg = cmake_escape(util.join(utf8Dep.prefix, "lib", "cmake", "utf8_range"))
         cfgFindLines[#cfgFindLines + 1] = string.format(
-            '  get_property(_u8_loaded GLOBAL PROPERTY _GCPKG_UTF8_RANGE_LOADED)\n  if(NOT _u8_loaded)\n    find_package(utf8_range CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../../../%s/lib/cmake/utf8_range" "%s" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)\n  endif()',
+            '  get_property(_u8_loaded GLOBAL PROPERTY _GCPKG_UTF8_RANGE_LOADED)\n  if(NOT _u8_loaded)\n    find_package(utf8_range CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../../../%s/lib/cmake/utf8_range" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)\n  endif()',
             uk, ucfg
         )
     end
@@ -422,7 +437,7 @@ endif()
         local zk = util.basename(zlibDep.prefix)
         local zcfg = cmake_escape(util.join(zlibDep.prefix, "lib", "cmake", "ZLIB"))
         cfgFindLines[#cfgFindLines + 1] = string.format(
-            '  get_property(_zlib_loaded GLOBAL PROPERTY _GCPKG_ZLIB_LOADED)\n  if(NOT _zlib_loaded)\n    find_package(ZLIB CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../../../%s/lib/cmake/ZLIB" "%s" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)\n  endif()',
+            '  get_property(_zlib_loaded GLOBAL PROPERTY _GCPKG_ZLIB_LOADED)\n  if(NOT _zlib_loaded)\n    find_package(ZLIB CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../../../%s/lib/cmake/ZLIB" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)\n  endif()',
             zk, zcfg
         )
     end
@@ -430,7 +445,7 @@ endif()
         local fk = util.basename(fullDep.prefix)
         local fcfg = cmake_escape(util.join(fullDep.prefix, "lib", "cmake", "Protobuf_full"))
         cfgFindLines[#cfgFindLines + 1] = string.format(
-            '  get_property(_pf_loaded GLOBAL PROPERTY _GCPKG_PROTOBUF_full_LOADED)\n  if(NOT _pf_loaded)\n    find_package(Protobuf_full CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../../../%s/lib/cmake/Protobuf_full" "%s" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)\n  endif()',
+            '  get_property(_pf_loaded GLOBAL PROPERTY _GCPKG_PROTOBUF_full_LOADED)\n  if(NOT _pf_loaded)\n    find_package(Protobuf_full CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../../../%s/lib/cmake/Protobuf_full" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)\n  endif()',
             fk, fcfg
         )
     end
@@ -511,7 +526,7 @@ function M.module_port(opts)
                 string.format('find_package(absl CONFIG REQUIRED PATHS "%s" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)', abslCfg),
             }
             local cfgFindDepsCM = {
-                string.format('  get_property(_absl_loaded GLOBAL PROPERTY _GCPKG_ABSL_UMBRELLA_LOADED)\n  if(NOT _absl_loaded)\n    find_package(absl CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../../../%s/lib/cmake/absl" "%s" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)\n  endif()', abslKey, abslCfg),
+                string.format('  get_property(_absl_loaded GLOBAL PROPERTY _GCPKG_ABSL_UMBRELLA_LOADED)\n  if(NOT _absl_loaded)\n    find_package(absl CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../../../%s/lib/cmake/absl" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)\n  endif()', abslKey, abslCfg),
             }
 
             if utf8Dep and (mod == "lite" or mod == "full") then
@@ -521,7 +536,7 @@ function M.module_port(opts)
                     'find_package(utf8_range CONFIG REQUIRED PATHS "%s" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)', ucfg
                 )
                 cfgFindDepsCM[#cfgFindDepsCM + 1] = string.format(
-                    '  get_property(_u8_loaded GLOBAL PROPERTY _GCPKG_UTF8_RANGE_LOADED)\n  if(NOT _u8_loaded)\n    find_package(utf8_range CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../../../%s/lib/cmake/utf8_range" "%s" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)\n  endif()', uk, ucfg
+                    '  get_property(_u8_loaded GLOBAL PROPERTY _GCPKG_UTF8_RANGE_LOADED)\n  if(NOT _u8_loaded)\n    find_package(utf8_range CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../../../%s/lib/cmake/utf8_range" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)\n  endif()', uk, ucfg
                 )
             end
 
@@ -534,7 +549,7 @@ function M.module_port(opts)
                 )
                 zlibCM = "set(HAVE_ZLIB 1)\nset(ZLIB_LIBRARIES ZLIB::ZLIB)"
                 cfgFindDepsCM[#cfgFindDepsCM + 1] = string.format(
-                    '  get_property(_zlib_loaded GLOBAL PROPERTY _GCPKG_ZLIB_LOADED)\n  if(NOT _zlib_loaded)\n    find_package(ZLIB CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../../../%s/lib/cmake/ZLIB" "%s" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)\n  endif()',
+                    '  get_property(_zlib_loaded GLOBAL PROPERTY _GCPKG_ZLIB_LOADED)\n  if(NOT _zlib_loaded)\n    find_package(ZLIB CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../../../%s/lib/cmake/ZLIB" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)\n  endif()',
                     zk, zcfg
                 )
             end
@@ -546,7 +561,7 @@ function M.module_port(opts)
                     'find_package(Protobuf_full CONFIG REQUIRED PATHS "%s" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)', fcfg
                 )
                 cfgFindDepsCM[#cfgFindDepsCM + 1] = string.format(
-                    '  get_property(_pf_loaded GLOBAL PROPERTY _GCPKG_PROTOBUF_full_LOADED)\n  if(NOT _pf_loaded)\n    find_package(Protobuf_full CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../../../%s/lib/cmake/Protobuf_full" "%s" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)\n  endif()', fk, fcfg
+                    '  get_property(_pf_loaded GLOBAL PROPERTY _GCPKG_PROTOBUF_full_LOADED)\n  if(NOT _pf_loaded)\n    find_package(Protobuf_full CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../../../%s/lib/cmake/Protobuf_full" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)\n  endif()', fk, fcfg
                 )
             end
 
@@ -785,7 +800,7 @@ if(BUILD_SHARED_LIBS)
   set(_pc_cf "${_pc_cf} -DPROTOBUF_USE_DLLS")
 endif()
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/%s.pc" CONTENT
-"prefix=${CMAKE_INSTALL_PREFIX}\nexec_prefix=\${prefix}\nlibdir=${CMAKE_INSTALL_FULL_LIBDIR}\nincludedir=${CMAKE_INSTALL_FULL_INCLUDEDIR}\n\nName: %s\nDescription: %s\nVersion: ${protobuf_VERSION}\nRequires: %s\nLibs: -L\${libdir} -l%s -lpthread\nCflags: ${_pc_cf}\n%s")
+"prefix=\${pcfiledir}/../..\nexec_prefix=\${prefix}\nlibdir=\${prefix}/lib\nincludedir=\${prefix}/include\n\nName: %s\nDescription: %s\nVersion: ${protobuf_VERSION}\nRequires: %s\nLibs: -L\${libdir} -l%s -lpthread\nCflags: ${_pc_cf}\n%s")
 install(FILES "${CMAKE_BINARY_DIR}/%s.pc"
   DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig"
 )
@@ -829,9 +844,8 @@ install(FILES "${CMAKE_BINARY_DIR}/%s.pc"
     local cmakeBuild = portDef.build
     portDef.build = function(ctx)
         local on = ctx.features and ctx.features.enabled or {}
-        local osCh = channels.selected_os_feature(on, ctx.ports)
-        if osCh then return install_via_channel(ctx, mod, libName, osCh) end
-        if on["vcpkg"] then return install_via_channel(ctx, mod, libName, "vcpkg") end
+        local chRes = _handle_channel_mode(ctx)
+            if chRes then return chRes end
         if on["cc"] then return build_via_cc(ctx, opts) end
         return cmakeBuild(ctx)
     end
@@ -857,7 +871,7 @@ function M.umbrella_port()
                 if d.mod == "full" then fullKey = d.key end
                 if d.mod == "protoc" then protocPrefix = d.prefix end
                 findLines[#findLines + 1] = string.format(
-                    '  get_property(_dep_loaded GLOBAL PROPERTY _GCPKG_PROTOBUF_%s_LOADED)\n  if(NOT _dep_loaded)\n    find_package(%s CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../../../%s/lib/cmake/%s" "%s" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)\n  endif()',
+                    '  get_property(_dep_loaded GLOBAL PROPERTY _GCPKG_PROTOBUF_%s_LOADED)\n  if(NOT _dep_loaded)\n    find_package(%s CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../../../%s/lib/cmake/%s" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)\n  endif()',
                     d.mod, d.pkg, d.key, d.pkg, cmake_escape(d.cfg_dir)
                 )
             end

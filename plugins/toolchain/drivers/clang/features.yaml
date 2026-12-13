@@ -1,0 +1,17 @@
+schema: 2
+port: plugins/toolchain/drivers/clang
+version: "1.0.0"
+description: "Clang / LLVM + LLD C/C++ compiler driver plugin (pure adapter depending strictly on ports/llvm-project)"
+provides:
+  - "@c-driver"
+  - "@c-driver:clang"
+default_provider: true
+cache_impact: build
+permissions:
+  exec: true
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "@profile"
+  - "ports/llvm-project"

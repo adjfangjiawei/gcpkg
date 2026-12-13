@@ -1,21 +1,29 @@
-schema: 1
-port: imgui--ocornut/vulkan
-version: "1.93.1"
-version_range: "1.0.0..6.99.99"
-license: "MIT"
-homepage: "https://github.com/ocornut/imgui"
-description: "Dear ImGui Vulkan renderer backend (atomic component)"
+schema: 2
+port: ports/imgui--ocornut/vulkan
+version: 1.93.1
+version_range: 1.0.0..6.99.99
+license: MIT
+homepage: https://github.com/ocornut/imgui
+description: Dear ImGui Vulkan renderer backend (atomic component)
+url_template: https://codeload.github.com/ocornut/imgui/tar.gz/refs/tags/v{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/ocornut/imgui/tar.gz/refs/tags/v{version}"
-source:
-  strip: 1
-  url: "https://codeload.github.com/ocornut/imgui/tar.gz/refs/tags/v1.93.1"
-dependencies: ["imgui--ocornut/core", "vulkan--khronosgroup/headers"]
-
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      url: https://codeload.github.com/ocornut/imgui/tar.gz/refs/tags/v1.93.1
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies:
+    - ports/imgui--ocornut/core
+    - ports/vulkan--khronosgroup/headers
 features:
   default:
     default: true
-    description: "Install imgui-vulkan atomic component header"
+    description: Install imgui-vulkan atomic component header
     args: []

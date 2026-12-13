@@ -1,0 +1,17 @@
+schema: 2
+port: plugins/vcs/git
+version: "1.0.0"
+description: "Git VCS plugin backed strictly by ports/git--git with GIT_CONFIG proxy isolation & submodule governance"
+provides:
+  - "@vcs:git"
+default_provider: true
+cache_impact: transport
+permissions:
+  exec: true
+  net: true
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "ports/git--git"
+  - "plugins/acquire/proxy"

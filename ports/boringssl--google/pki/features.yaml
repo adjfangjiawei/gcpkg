@@ -1,82 +1,121 @@
-schema: 1
-port: boringssl--google/pki
-version: "0.20250114.0"
-version_range: "0.20240000.0..0.20999999.0"
-license: "ISC"
-homepage: "https://boringssl.googlesource.com/boringssl"
-description: "Chromium BoringSSL atomic libpki X.509 certificate path verification library"
+schema: 2
+port: ports/boringssl--google/pki
+version: 0.20250114.0
+version_range: 0.20240000.0..0.20999999.0
+license: ISC
+homepage: https://boringssl.googlesource.com/boringssl
+description: Chromium BoringSSL atomic libpki X.509 certificate path verification library
+url_template: https://codeload.github.com/google/boringssl/tar.gz/refs/tags/{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/google/boringssl/tar.gz/refs/tags/{version}"
-source:
-  url: "https://codeload.github.com/google/boringssl/tar.gz/refs/tags/0.20250114.0"
-  strip: 1
-  extract_paths: ["*/gen/sources.cmake", "*/include/*", "*/pki/*.cc", "*/pki/*.h", "*/crypto/*.h"]
-dependencies: ["boringssl--google/crypto"]
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   openssl_small:
-    type: "bool"
+    type: bool
     default: false
-    define: "OPENSSL_SMALL"
-    description: "Reduce binary size at the expense of performance"
-
+    define: OPENSSL_SMALL
+    description: Reduce binary size at the expense of performance
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/google/boringssl/tar.gz/refs/tags/0.20250114.0
+      strip: 1
+      extract_paths:
+      - '*/gen/sources.cmake'
+      - '*/include/*'
+      - '*/pki/*.cc'
+      - '*/pki/*.h'
+      - '*/crypto/*.h'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    runtime_dependencies:
+    - ports/boringssl--google/crypto
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/apt
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/apt
+      package: pki
+    when:
+      os: linux
+  dnf:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/dnf
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/dnf
+      package: pki
+    when:
+      os: linux
+  brew:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/brew
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/brew
+      package: pki
+    when:
+      os: macos
+  pacman:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/pacman
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/pacman
+      package: pki
+    when:
+      os: linux
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: pki
 features:
   static:
     default: true
-    description: "Build static libpki.a"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
+    description: Build static libpki.a
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libpki.so.0 with BORINGSSL_SHARED_LIBRARY and $ORIGIN RPATH"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Build shared libpki.so.0 with BORINGSSL_SHARED_LIBRARY and $ORIGIN RPATH
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static
   cmake:
     default: true
-    description: "Build via CMake + Ninja (default)"
+    description: Build via CMake + Ninja (default)
     args: []
-    conflicts: ["cc", "system", "apt", "dnf", "brew", "pacman", "vcpkg"]
-    requires: ["systems/cmake"]
+    conflicts:
+    - cc
+    build_requires:
+    - plugins/systems/cmake
   cc:
     default: false
-    description: "Build directly via gcpkg.build.cc (Clang + LLD, zero CMake configure)"
+    description: Build directly via gcpkg.build.cc (Clang + LLD, zero CMake configure)
     args: []
-    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  system:
-    default: false
-    description: "Install via auto-detected OS install channel port (scope=system)"
-    args: []
-    conflicts: ["cmake", "cc", "apt", "dnf", "brew", "pacman", "vcpkg"]
-    requires: ["channels/system"]
-  apt:
-    default: false
-    description: "Install Debian/Ubuntu libssl-dev via channels/apt (scope=system)"
-    args: []
-    conflicts: ["cmake", "cc", "system", "dnf", "brew", "pacman", "vcpkg"]
-    requires: ["channels/apt"]
-  dnf:
-    default: false
-    description: "Install Fedora/RHEL openssl-devel via channels/dnf (scope=system)"
-    args: []
-    conflicts: ["cmake", "cc", "system", "apt", "brew", "pacman", "vcpkg"]
-    requires: ["channels/dnf"]
-  brew:
-    default: false
-    description: "Install Homebrew boringssl via channels/brew (scope=system)"
-    args: []
-    conflicts: ["cmake", "cc", "system", "apt", "dnf", "pacman", "vcpkg"]
-    requires: ["channels/brew"]
-  pacman:
-    default: false
-    description: "Install Arch/MSYS2 boringssl via channels/pacman (scope=system)"
-    args: []
-    conflicts: ["cmake", "cc", "system", "apt", "dnf", "brew", "vcpkg"]
-    requires: ["channels/pacman"]
-  vcpkg:
-    default: false
-    description: "Import boringssl from VCPKG_ROOT via channels/vcpkg (scope=system)"
-    args: []
-    conflicts: ["cmake", "cc", "system", "apt", "dnf", "brew", "pacman"]
-    requires: ["channels/vcpkg"]
+    conflicts:
+    - cmake

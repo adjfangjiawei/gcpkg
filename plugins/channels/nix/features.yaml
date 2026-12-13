@@ -1,0 +1,16 @@
+schema: 2
+port: plugins/channels/nix
+version: "1.0.0"
+description: "Nix store package channel plugin — pure nix build --no-link --print-out-paths projection"
+provides:
+  - "@channel:nix"
+cache_impact: build
+permissions:
+  fs_read: "*"
+  exec: true
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "sys-ports/nix-cli"
+  - "plugins/channels/external"

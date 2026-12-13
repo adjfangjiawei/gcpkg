@@ -1,0 +1,14 @@
+schema: 2
+port: plugins/store/local
+version: "1.0.0"
+description: "Local filesystem Store transport plugin (@store:local, @store:file)"
+provides:
+  - "@store:local"
+  - "@store:file"
+default_provider: true
+cache_impact: transport
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "@os"

@@ -1,20 +1,30 @@
-schema: 1
-port: lodepng--lvandeve/cli
-version: "master"
-version_range: "master"
-license: "Zlib"
-homepage: "https://lodev.org/lodepng/"
-description: "pngdetail command-line PNG chunk, header, and color-profile inspector"
+schema: 2
+port: ports/lodepng--lvandeve/cli
+version: master
+version_range: master
+license: Zlib
+homepage: https://lodev.org/lodepng/
+description: pngdetail command-line PNG chunk, header, and color-profile inspector
+url_template: https://codeload.github.com/lvandeve/lodepng/tar.gz/refs/heads/{version}
 abi_surface: tool
-compat_ring: 0
-url_template: "https://codeload.github.com/lvandeve/lodepng/tar.gz/refs/heads/{version}"
-source:
-  url: "https://codeload.github.com/lvandeve/lodepng/tar.gz/refs/heads/master"
-  strip: 1
-  extract_paths: ["*/pngdetail.cpp", "*/LICENSE"]
-dependencies: ["lodepng--lvandeve/core", "lodepng--lvandeve/util"]
-
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/lvandeve/lodepng/tar.gz/refs/heads/master
+      strip: 1
+      extract_paths:
+      - '*/pngdetail.cpp'
+      - '*/LICENSE'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    - plugins/systems/cc
+    runtime_dependencies:
+    - ports/lodepng--lvandeve/core
+    - ports/lodepng--lvandeve/util
 features:
   cc:
     default: true
-    description: "Build pngdetail CLI directly via gcpkg.build.cc linking lodepng/core and lodepng/util"
+    description: Build pngdetail CLI directly via gcpkg.build.cc linking lodepng/core and lodepng/util

@@ -1,0 +1,18 @@
+-- Active `use.lua` for `ports/curl/cli`: exposes `curl` CLI on PATH and `ctx.tools.curl`.
+local util = require("gcpkg.util")
+return {
+    activate = function(ctx, env, m)
+        if not m or not m.prefix then return end
+        local sep = util.path_sep()
+        local binDir = (type(m.binaries) == "table" and m.binaries[1]) or util.join(m.prefix, "bin")
+        env.PATH = (env.PATH and env.PATH ~= "") and (binDir .. sep .. env.PATH) or binDir
+        if ctx and type(ctx.tools) == "table" then
+            if type(m.bin_map) == "table" and m.bin_map.curl then
+                ctx.tools.curl = m.bin_map.curl
+            else
+                local ext = (sep == ";") and ".exe" or ""
+                ctx.tools.curl = util.join(binDir, "curl" .. ext)
+            end
+        end
+    end,
+}

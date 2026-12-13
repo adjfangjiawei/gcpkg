@@ -1,33 +1,44 @@
-schema: 1
-port: chromium/services/network
-version: "main"
-version_range: "main"
-license: "BSD-3-Clause"
-homepage: "https://www.chromium.org"
-description: "Chromium atomic services/network: Sandboxed Chromium Network Service (HTTP/3, DNS, Cookies, CORS)"
+schema: 2
+port: ports/chromium/services/network
+version: main
+version_range: main
+license: BSD-3-Clause
+homepage: https://www.chromium.org
+description: 'Chromium atomic services/network: Sandboxed Chromium Network Service (HTTP/3, DNS, Cookies, CORS)'
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-dependencies: ["chromium/build-rules", "chromium/src", "chromium/depot-tools", "chromium/net/url-request", "chromium/net/quic", "chromium/mojo/bindings"]
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   is_debug:
-    type: "bool"
+    type: bool
     default: false
-    define: "is_debug"
-    description: "GN is_debug build flag"
+    define: is_debug
+    description: GN is_debug build flag
   use_thin_lto:
-    type: "bool"
+    type: bool
     default: false
-    define: "use_thin_lto"
-    description: "Enable ThinLTO"
-
+    define: use_thin_lto
+    description: Enable ThinLTO
+default_mode: source
+modes:
+  source:
+    build_dependencies: []
+    runtime_dependencies:
+    - chromium/build-rules
+    - ports/chromium/src
+    - ports/chromium/depot-tools
+    - ports/chromium/net/url-request
+    - ports/chromium/net/quic
+    - ports/chromium/mojo/bindings
 features:
   static:
     default: true
-    description: "Static chromium-services-network library"
-    conflicts: ["shared"]
+    description: Static chromium-services-network library
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Component shared library"
-    conflicts: ["static"]
+    description: Component shared library
+    conflicts:
+    - static

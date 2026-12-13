@@ -1,26 +1,38 @@
-schema: 1
-port: oneapi/dnn
-version: "3.14.2"
-version_range: "3.0.0..8.99.99"
-license: "Apache-2.0"
-homepage: "https://github.com/oneapi-src/oneDNN"
-description: "oneAPI Deep Neural Network Library (oneDNN)"
+schema: 2
+port: ports/oneapi/dnn
+version: 3.14.2
+version_range: 3.0.0..8.99.99
+license: Apache-2.0
+homepage: https://github.com/oneapi-src/oneDNN
+description: oneAPI Deep Neural Network Library (oneDNN)
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-source:
-  url: "https://codeload.github.com/oneapi-src/oneDNN/tar.gz/refs/tags/v3.14.2"
-  strip: 1
-dependencies: ["onetbb--oneapi-src", "systems/cmake"]
-
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/oneapi-src/oneDNN/tar.gz/refs/tags/v3.14.2
+      strip: 1
+    build_dependencies:
+    - plugins/systems/cmake
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies:
+    - ports/onetbb--oneapi-src
 features:
   static:
     default: true
-    description: "Build static libraries"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
+    description: Build static libraries
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libraries"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Build shared libraries
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static

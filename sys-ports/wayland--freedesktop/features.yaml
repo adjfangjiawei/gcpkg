@@ -1,0 +1,42 @@
+schema: 2
+port: sys-ports/wayland--freedesktop
+version: 1.23.1
+version_range: 1.0.0..6.99.99
+license: MIT
+homepage: https://wayland.freedesktop.org/
+description: Modular Wayland umbrella composing atomic wayland-scanner, wayland-client, wayland-server, and wayland-cursor
+url_template: https://gitlab.freedesktop.org/wayland/wayland/-/archive/{version}/wayland-{version}.tar.gz
+abi_surface: cxx
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
+features:
+  scanner:
+    default: true
+    description: Include wayland--freedesktop/scanner
+    build_requires:
+    - sys-ports/wayland--freedesktop/scanner
+  client:
+    default: true
+    description: Include wayland--freedesktop/client
+    runtime_requires:
+    - sys-ports/wayland--freedesktop/client
+  server:
+    default: true
+    description: Include wayland--freedesktop/server
+    runtime_requires:
+    - sys-ports/wayland--freedesktop/server
+  cursor:
+    default: true
+    description: Include wayland--freedesktop/cursor
+    runtime_requires:
+    - sys-ports/wayland--freedesktop/cursor
+  full:
+    default: true
+    description: Include all atomic Wayland components

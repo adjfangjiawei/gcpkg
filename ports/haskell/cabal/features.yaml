@@ -1,0 +1,21 @@
+schema: 2
+port: ports/haskell/cabal
+version: 3.18.2.0
+version_range: 3.0.0..8.99.99
+license: BSD-3-Clause
+homepage: https://www.haskell.org/cabal/
+description: Cabal command-line interface (cabal-install) for Haskell
+abi_surface: tool
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies:
+    - ports/haskell/ghc
+features:
+  default:
+    default: true
+    description: Official cabal-install prebuilt CLI
+    args: []

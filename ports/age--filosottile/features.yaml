@@ -1,32 +1,38 @@
-schema: 1
-port: age--filosottile
-version: "1.4.0"
-version_range: "1.0.0..6.99.99"
-license: "BSD-3-Clause"
-homepage: "https://age-encryption.org"
-description: "Simple, modern, and secure file encryption tool and library"
+schema: 2
+port: ports/age--filosottile
+version: 1.4.0
+version_range: 1.0.0..6.99.99
+license: BSD-3-Clause
+homepage: https://age-encryption.org
+description: Simple, modern, and secure file encryption tool and library
+url_template: https://codeload.github.com/FiloSottile/age/tar.gz/refs/tags/v{version}
 abi_surface: tool
-compat_ring: 0
-url_template: "https://codeload.github.com/FiloSottile/age/tar.gz/refs/tags/v{version}"
-source:
-  strip: 1
-  url: "https://codeload.github.com/FiloSottile/age/tar.gz/refs/tags/v1.4.0"
-dependencies: ["toolchains/golang"]
-
+exports_link_artifacts: false
 options:
   race:
-    type: "bool"
+    type: bool
     default: false
-    flag_on: "-race"
-    description: "Enable Go data race detector"
+    flag_on: -race
+    description: Enable Go data race detector
   strip_symbols:
-    type: "bool"
+    type: bool
     default: true
-    flag_on: "-ldflags=-s -w"
-    description: "Strip DWARF and symbol table for smaller binaries"
-
+    flag_on: -ldflags=-s -w
+    description: Strip DWARF and symbol table for smaller binaries
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      url: https://codeload.github.com/FiloSottile/age/tar.gz/refs/tags/v1.4.0
+    build_dependencies:
+    - ports/golang
+    - plugins/acquire/http-tar
+    - plugins/systems/go
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   default:
     default: true
-    description: "Build age with gcpkg golang toolchain"
+    description: Build age with gcpkg golang toolchain
     args: []

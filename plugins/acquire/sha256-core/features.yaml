@@ -1,0 +1,13 @@
+schema: 2
+port: plugins/acquire/sha256-core
+version: "1.0.0"
+description: "Zero-dependency SHA-256 file verifier backed by microkernel internal SHA-256 primitive"
+provides:
+  - "@hash"
+  - "@hash:sha256"
+default_provider: true
+cache_impact: transport
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies: []

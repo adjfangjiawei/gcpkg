@@ -1,36 +1,52 @@
-schema: 1
-port: readerwriterqueue--cameron314
-version: "1.0.7"
-version_range: "1.0.0..2.99.99"
-license: "BSD-2-Clause"
-homepage: "https://github.com/cameron314/readerwriterqueue"
-description: "Header-only fast lock-free single-producer single-consumer (SPSC) queue for C++"
+schema: 2
+port: ports/readerwriterqueue--cameron314
+version: 1.0.7
+version_range: 1.0.0..2.99.99
+license: BSD-2-Clause
+homepage: https://github.com/cameron314/readerwriterqueue
+description: Header-only fast lock-free single-producer single-consumer (SPSC) queue for C++
+url_template: https://codeload.github.com/cameron314/readerwriterqueue/tar.gz/refs/tags/v{version}
 abi_surface: header
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/cameron314/readerwriterqueue/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/cameron314/readerwriterqueue/tar.gz/refs/tags/v1.0.7"
-  strip: 1
-  extract_paths: ["*/atomicops.h", "*/readerwriterqueue.h", "*/readerwritercircularbuffer.h", "*/LICENSE.md"]
-dependencies: []
-channels:
-  vcpkg: "readerwriterqueue"
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   cxx_standard:
-    type: "enum"
-    default: "17"
-    values: ["11", "14", "17", "20", "23"]
-    description: "C++ standard for header probe compilation"
-
+    type: enum
+    default: '17'
+    values:
+    - '11'
+    - '14'
+    - '17'
+    - '20'
+    - '23'
+    description: C++ standard for header probe compilation
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/cameron314/readerwriterqueue/tar.gz/refs/tags/v1.0.7
+      strip: 1
+      extract_paths:
+      - '*/atomicops.h'
+      - '*/readerwriterqueue.h'
+      - '*/readerwritercircularbuffer.h'
+      - '*/LICENSE.md'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: readerwriterqueue
 features:
   header-only:
     default: true
-    description: "Install readerwriterqueue headers into gcpkg store and compile probe translation unit"
-    conflicts: ["vcpkg"]
-  vcpkg:
-    default: false
-    description: "Import readerwriterqueue via channels/vcpkg (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["header-only"]
+    description: Install readerwriterqueue headers into gcpkg store and compile probe translation unit

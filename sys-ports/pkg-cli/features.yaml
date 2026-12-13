@@ -1,0 +1,21 @@
+schema: 2
+port: sys-ports/pkg-cli
+version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+license: "BSD-2-Clause"
+description: "FreeBSD pkg(8) host CLI boundary (thin isolated wrapper)"
+abi_surface: tool
+when:
+  os: "freebsd"
+default_mode: external
+
+modes:
+  external:
+    scope: system
+    portable: false
+    runtime_contract: host_provided
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      binaries: ["pkg"]
+      version_cmd: ["pkg", "--version"]

@@ -1,25 +1,33 @@
-schema: 1
-port: libconfig--hyperrealm/cpp
-version: "1.8.3"
-version_range: "1.0.0..6.99.99"
-license: "LGPL-2.1"
-homepage: "https://hyperrealm.github.io/libconfig/"
-description: "Structured configuration file parser (atomic C++ wrapper linking libconfig-c)"
+schema: 2
+port: ports/libconfig--hyperrealm/cpp
+version: 1.8.3
+version_range: 1.0.0..6.99.99
+license: LGPL-2.1
+homepage: https://hyperrealm.github.io/libconfig/
+description: Structured configuration file parser (atomic C++ wrapper linking libconfig-c)
+url_template: https://codeload.github.com/hyperrealm/libconfig/tar.gz/refs/tags/v{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/hyperrealm/libconfig/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/hyperrealm/libconfig/tar.gz/refs/tags/v1.8.3"
-  strip: 1
-dependencies: ["libconfig--hyperrealm/c"]
-
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/hyperrealm/libconfig/tar.gz/refs/tags/v1.8.3
+      strip: 1
+    build_dependencies:
+    - plugins/acquire/http-tar
+    runtime_dependencies:
+    - ports/libconfig--hyperrealm/c
 features:
   static:
     default: true
-    description: "Build static library"
-    conflicts: ["shared"]
+    description: Build static library
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared library"
-    conflicts: ["static"]
+    description: Build shared library
+    conflicts:
+    - static

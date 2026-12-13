@@ -1,53 +1,65 @@
-schema: 1
-port: nats-c--nats-io
-version: "3.15.0"
-version_range: "3.0.0..8.99.99"
-license: "Apache-2.0"
-homepage: "https://nats.io"
-description: "Official C client library for NATS messaging system"
+schema: 2
+port: ports/nats-c--nats-io
+version: 3.15.0
+version_range: 3.0.0..8.99.99
+license: Apache-2.0
+homepage: https://nats.io
+description: Official C client library for NATS messaging system
+url_template: https://codeload.github.com/nats-io/nats.c/tar.gz/refs/tags/v{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/nats-io/nats.c/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/nats-io/nats.c/tar.gz/refs/tags/v3.15.0"
-  strip: 1
-dependencies: ["openssl", "systems/cmake"]
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   nats_build_with_tls:
-    type: "bool"
+    type: bool
     default: true
-    define: "NATS_BUILD_WITH_TLS"
-    description: "Enable OpenSSL TLS support"
+    define: NATS_BUILD_WITH_TLS
+    description: Enable OpenSSL TLS support
   nats_build_streaming:
-    type: "bool"
+    type: bool
     default: false
-    define: "NATS_BUILD_STREAMING"
-    description: "Enable legacy NATS Streaming"
+    define: NATS_BUILD_STREAMING
+    description: Enable legacy NATS Streaming
   nats_build_examples:
-    type: "bool"
+    type: bool
     default: false
-    define: "NATS_BUILD_EXAMPLES"
-    description: "Build example programs"
+    define: NATS_BUILD_EXAMPLES
+    description: Build example programs
   build_testing:
-    type: "bool"
+    type: bool
     default: false
-    define: "BUILD_TESTING"
-    description: "Build unit tests"
-
+    define: BUILD_TESTING
+    description: Build unit tests
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/nats-io/nats.c/tar.gz/refs/tags/v3.15.0
+      strip: 1
+    build_dependencies:
+    - plugins/systems/cmake
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies:
+    - ports/openssl
 features:
   no-tests:
     default: false
-    description: "Disable upstream test suite"
-    args: ["-DBUILD_TESTING=OFF"]
+    description: Disable upstream test suite
+    args:
+    - -DBUILD_TESTING=OFF
   static:
     default: true
-    description: "Build static libraries"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
+    description: Build static libraries
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libraries"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Build shared libraries
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static

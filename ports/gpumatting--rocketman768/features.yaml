@@ -1,27 +1,41 @@
-schema: 1
-port: gpumatting--rocketman768
-version: "0.0.2019-b005eb4"
-version_range: "0.0.0..5.99.99"
-license: "MIT"
-homepage: "https://github.com/rocketman768/gpumatting"
-description: "GPU-accelerated alpha matting algorithms in CUDA C++"
+schema: 2
+port: ports/gpumatting--rocketman768
+version: 0.0.2019-b005eb4
+version_range: 0.0.0..5.99.99
+license: MIT
+homepage: https://github.com/rocketman768/gpumatting
+description: GPU-accelerated alpha matting algorithms in CUDA C++
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 3
-driver_binding: "hard"
-source:
-  strip: 1
-  url: "https://codeload.github.com/rocketman768/gpumatting/tar.gz/b005eb41c99e"
-dependencies: ["nvidia", "opencv", "systems/cmake"]
-
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      url: https://codeload.github.com/rocketman768/gpumatting/tar.gz/b005eb41c99e
+    build_dependencies:
+    - ports/cuda-toolkit--nvidia
+    - plugins/systems/cmake
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies:
+    - ports/cuda-toolkit--nvidia/cudart
+    - sys-ports/nvidia-driver[probe]
+    - ports/opencv
 features:
   static:
     default: true
-    description: "Build static libraries"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
+    description: Build static libraries
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libraries"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Build shared libraries
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static

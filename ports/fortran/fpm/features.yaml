@@ -1,0 +1,20 @@
+schema: 2
+port: ports/fortran/fpm
+version: 0.14.0
+version_range: 0.0.0..5.99.99
+license: MIT
+homepage: https://fpm.fortran-lang.org
+description: Fortran Package Manager (fpm) build system and package manager CLI
+abi_surface: tool
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
+features:
+  default:
+    default: true
+    description: Official fpm prebuilt Linux CLI
+    args: []

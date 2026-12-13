@@ -1,66 +1,81 @@
-schema: 1
-port: ixwebsocket--machinezone
-version: "13.0.0"
-version_range: "13.0.0..18.99.99"
-license: "BSD-3-Clause"
-homepage: "https://machinezone.github.io/IXWebSocket/"
-description: "C++ library for WebSocket client and server and HTTP client"
+schema: 2
+port: ports/ixwebsocket--machinezone
+version: 13.0.0
+version_range: 13.0.0..18.99.99
+license: BSD-3-Clause
+homepage: https://machinezone.github.io/IXWebSocket/
+description: C++ library for WebSocket client and server and HTTP client
+url_template: https://codeload.github.com/machinezone/IXWebSocket/tar.gz/refs/tags/v{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/machinezone/IXWebSocket/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/machinezone/IXWebSocket/tar.gz/refs/tags/v13.0.0"
-  strip: 1
-dependencies: ["zlib--madler", "systems/cmake"]
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   use_tls:
-    type: "bool"
+    type: bool
     default: false
-    define: "USE_TLS"
-    requires: ["openssl"]
-    description: "Enable TLS/WSS support"
+    define: USE_TLS
+    requires:
+    - openssl
+    description: Enable TLS/WSS support
   use_open_ssl:
-    type: "bool"
+    type: bool
     default: false
-    define: "USE_OPEN_SSL"
-    requires: ["openssl"]
-    description: "Use OpenSSL as the TLS backend"
+    define: USE_OPEN_SSL
+    requires:
+    - openssl
+    description: Use OpenSSL as the TLS backend
   use_mbed_tls:
-    type: "bool"
+    type: bool
     default: false
-    define: "USE_MBED_TLS"
-    requires: ["mbedtls--mbed-tls"]
-    description: "Use MbedTLS as the TLS backend"
+    define: USE_MBED_TLS
+    requires:
+    - mbedtls--mbed-tls
+    description: Use MbedTLS as the TLS backend
   use_zlib:
-    type: "bool"
+    type: bool
     default: true
-    define: "USE_ZLIB"
-    description: "Enable permessage-deflate compression via zlib"
+    define: USE_ZLIB
+    description: Enable permessage-deflate compression via zlib
   use_ws:
-    type: "bool"
+    type: bool
     default: false
-    define: "USE_WS"
-    description: "Build ws CLI tool"
+    define: USE_WS
+    description: Build ws CLI tool
   use_test:
-    type: "bool"
+    type: bool
     default: false
-    define: "USE_TEST"
-    description: "Build IXWebSocket unit tests"
-
+    define: USE_TEST
+    description: Build IXWebSocket unit tests
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/machinezone/IXWebSocket/tar.gz/refs/tags/v13.0.0
+      strip: 1
+    build_dependencies:
+    - plugins/systems/cmake
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies:
+    - ports/zlib--madler
 features:
   no-tests:
     default: false
-    description: "Skip unit tests"
-    args: ["-DUSE_TEST=OFF"]
+    description: Skip unit tests
+    args:
+    - -DUSE_TEST=OFF
   static:
     default: true
-    description: "Build static libixwebsocket.a"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
+    description: Build static libixwebsocket.a
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libixwebsocket.so"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Build shared libixwebsocket.so
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static

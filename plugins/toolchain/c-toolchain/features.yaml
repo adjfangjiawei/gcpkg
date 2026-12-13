@@ -1,0 +1,26 @@
+schema: 2
+port: plugins/toolchain/c-toolchain
+version: "1.0.0"
+description: "C/C++ Toolchain Coordinator — scoped @c-driver + @profile + compdb + pkgconfig + Gate 1/2 static-mix checks & CLI"
+provides:
+  - "@c-toolchain"
+cache_impact: build
+permissions:
+  exec: true
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "@profile"
+  - "@c-driver"
+  - "plugins/toolchain/compdb"
+features:
+  pkgconfig:
+    default: true
+    description: "Include Store pkgconf (.pc generator & isolated wrapper)"
+    runtime_requires: ["plugins/toolchain/pkgconfig"]
+    conflicts: ["bootstrap"]
+  bootstrap:
+    default: false
+    description: "Bootstrap-safe C/C++ toolchain without pkgconf (breaks ports/pkgconf source build cycle)"
+    conflicts: ["pkgconfig"]

@@ -1,0 +1,21 @@
+schema: 2
+port: plugins/channels/apk
+version: "1.0.0"
+description: "Alpine Linux APK channel plugin — idempotent apk info check-first & Package-Scoped Shadow Projection"
+provides:
+  - "@os-pkg-mgr"
+  - "@channel:apk"
+when:
+  os: "linux"
+  libc: "musl"
+cache_impact: build
+permissions:
+  fs_read: "*"
+  exec: true
+  host_mutate: true
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "sys-ports/apk-cli"
+  - "plugins/channels/external"

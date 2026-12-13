@@ -1,0 +1,16 @@
+schema: 2
+port: plugins/runtime/msvc-stl
+version: "1.0.0"
+description: "Windows MSVC STL C++ Runtime ABI axis plugin — audits msvcp140.dll / vcruntime140.dll & /MD vs /MT linkage"
+provides:
+  - "@stdlib"
+  - "@stdlib:msvc-stl"
+when:
+  os: "windows"
+default_provider: true
+cache_impact: build
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "plugins/binfmt/pe"

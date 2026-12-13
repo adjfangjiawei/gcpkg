@@ -1,32 +1,38 @@
-schema: 1
-port: esbuild--evanw
-version: "0.28.2"
-version_range: "0.0.0..5.99.99"
-license: "MIT"
-homepage: "https://esbuild.github.io"
-description: "Extremely fast JavaScript and TypeScript bundler and minifier"
+schema: 2
+port: ports/esbuild--evanw
+version: 0.28.2
+version_range: 0.0.0..5.99.99
+license: MIT
+homepage: https://esbuild.github.io
+description: Extremely fast JavaScript and TypeScript bundler and minifier
+url_template: https://codeload.github.com/evanw/esbuild/tar.gz/refs/tags/v{version}
 abi_surface: tool
-compat_ring: 0
-url_template: "https://codeload.github.com/evanw/esbuild/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/evanw/esbuild/tar.gz/refs/tags/v0.28.2"
-  strip: 1
-dependencies: ["toolchains/golang"]
-
+exports_link_artifacts: false
 options:
   race:
-    type: "bool"
+    type: bool
     default: false
-    flag_on: "-race"
-    description: "Enable Go data race detector"
+    flag_on: -race
+    description: Enable Go data race detector
   strip_symbols:
-    type: "bool"
+    type: bool
     default: true
-    flag_on: "-ldflags=-s -w"
-    description: "Strip DWARF and symbol table for smaller binaries"
-
+    flag_on: -ldflags=-s -w
+    description: Strip DWARF and symbol table for smaller binaries
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/evanw/esbuild/tar.gz/refs/tags/v0.28.2
+      strip: 1
+    build_dependencies:
+    - ports/golang
+    - plugins/acquire/http-tar
+    - plugins/systems/go
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   default:
     default: true
-    description: "Build esbuild with gcpkg golang toolchain"
+    description: Build esbuild with gcpkg golang toolchain
     args: []

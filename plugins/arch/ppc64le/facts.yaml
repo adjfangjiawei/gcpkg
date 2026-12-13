@@ -1,0 +1,16 @@
+arch: "ppc64le"
+family: "powerpc"
+bits: 64
+endian: "little"
+abi: "elfv2"
+llvm_arch: "powerpc64le"
+gnu_arch: "powerpc64le"
+cmake_processor: "ppc64le"
+default_level: "power8"
+preferred_page_size: 65536
+isa_ranks:
+  baseline: 1
+  power8: 1
+  power9: 2
+  power10: 3
+  native: 99

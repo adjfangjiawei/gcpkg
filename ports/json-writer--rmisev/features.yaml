@@ -1,91 +1,105 @@
-schema: 1
-port: json-writer--rmisev
-version: "6fa1122"
-version_range: "6fa1122..9999.99.99"
-license: "MIT"
-homepage: "https://github.com/rmisev/json_writer"
-description: "json_writer header-only C++ JSON writer (pinned 6fa1122)"
+schema: 2
+port: ports/json-writer--rmisev
+version: 6fa1122
+version_range: 6fa1122..9999.99.99
+license: MIT
+homepage: https://github.com/rmisev/json_writer
+description: json_writer header-only C++ JSON writer (pinned 6fa1122)
+url_template: https://codeload.github.com/rmisev/json_writer/tar.gz/{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/rmisev/json_writer/tar.gz/{version}"
-source:
-  strip: 1
-  url: "https://codeload.github.com/rmisev/json_writer/tar.gz/6fa11221d22bfd46b3a8ce143452d4918e5706e3"
-  sha256: "76bebf99bc7878c0968e1b2d4f76cb42e55c5d1db3b35dc6bb0ea4948c40cdab"
-dependencies: []
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   tests:
-    type: "bool"
+    type: bool
     default: false
-    description: "Run upstream verification/test suite during installation"
+    description: Run upstream verification/test suite during installation
   sanity:
-    type: "bool"
+    type: bool
     default: true
-    description: "Run consumer compile/link sanity probe after installation"
-
+    description: Run consumer compile/link sanity probe after installation
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      url: https://codeload.github.com/rmisev/json_writer/tar.gz/6fa11221d22bfd46b3a8ce143452d4918e5706e3
+      sha256: 76bebf99bc7878c0968e1b2d4f76cb42e55c5d1db3b35dc6bb0ea4948c40cdab
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    - plugins/systems/cc
+    runtime_dependencies: []
 features:
   headers:
     default: true
-    description: "Install json_writer.h (include/json_writer.h and include/json_writer/json_writer.h) into <prefix>/include"
+    description: Install json_writer.h (include/json_writer.h and include/json_writer/json_writer.h) into <prefix>/include
     args: []
   no-headers:
     default: false
-    description: "Opt out of the public header install"
-    conflicts: ["headers"]
+    description: Opt out of the public header install
     args: []
+    conflicts:
+    - headers
   tests:
     default: true
-    description: "Build and RUN the documented nested writer scenario and validate its real JSON output (upstream ships no unit-test suite)"
+    description: Build and RUN the documented nested writer scenario and validate its real JSON output (upstream ships no
+      unit-test suite)
     args: []
   no-tests:
     default: false
-    description: "Opt out of the upstream test run"
-    conflicts: ["tests"]
+    description: Opt out of the upstream test run
     args: []
+    conflicts:
+    - tests
   pkgconfig:
     default: true
-    description: "Install lib/pkgconfig/json-writer.pc for pkg-config consumers"
+    description: Install lib/pkgconfig/json-writer.pc for pkg-config consumers
     args: []
   no-pkgconfig:
     default: false
-    description: "Opt out of the pkg-config metadata"
-    conflicts: ["pkgconfig"]
+    description: Opt out of the pkg-config metadata
     args: []
+    conflicts:
+    - pkgconfig
   cmake-package:
     default: true
-    description: "Install a CONFIG package for find_package(json-writer CONFIG)"
+    description: Install a CONFIG package for find_package(json-writer CONFIG)
     args: []
   no-cmake-package:
     default: false
-    description: "Opt out of the CMake CONFIG package"
-    conflicts: ["cmake-package"]
+    description: Opt out of the CMake CONFIG package
     args: []
+    conflicts:
+    - cmake-package
   docs:
     default: true
-    description: "Install the upstream documentation into share/doc/json-writer"
+    description: Install the upstream documentation into share/doc/json-writer
     args: []
   no-docs:
     default: false
-    description: "Opt out of the documentation install"
-    conflicts: ["docs"]
+    description: Opt out of the documentation install
     args: []
+    conflicts:
+    - docs
   license:
     default: true
-    description: "Install the upstream license text into share/doc/json-writer"
+    description: Install the upstream license text into share/doc/json-writer
     args: []
   no-license:
     default: false
-    description: "Opt out of the license install"
-    conflicts: ["license"]
+    description: Opt out of the license install
     args: []
+    conflicts:
+    - license
   sanity:
     default: true
-    description: "Compile and RUN a real consumer that exercises the public API"
+    description: Compile and RUN a real consumer that exercises the public API
     args: []
   no-sanity:
     default: false
-    description: "Opt out of the consumer sanity run"
-    conflicts: ["sanity"]
+    description: Opt out of the consumer sanity run
     args: []
+    conflicts:
+    - sanity

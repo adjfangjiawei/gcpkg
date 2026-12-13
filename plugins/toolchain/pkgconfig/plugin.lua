@@ -1,0 +1,118 @@
+-- Store Package `.pc` Generator & Isolated `pkgconf` Wrapper (Boundaries #2, #39, #47, #49).
+-- Strictly separated from `plugins/channels/pkgconfig` (foreign host importer).
+-- ALWAYS emits pure relocatable `prefix=${pcfiledir}/../..` `.pc` files and places
+-- per-build `gcpkg-pkg-config` wrappers strictly in `ctx.build_dir/.gcpkg-bin/` (NEVER `<store>/bin/`!).
+local util = require("gcpkg.util")
+
+local function shquote(s)
+    return "'" .. tostring(s or ""):gsub("'", "'\\''") .. "'"
+end
+
+return {
+    init = function(scope, _)
+        local fs = scope:fs()
+        local pcDep = scope:dep("ports/pkgconf")
+        local isWin = (util.path_sep() == ";")
+
+        local function pkgconf_bin()
+            if pcDep and type(pcDep.bin_map) == "table" then
+                if pcDep.bin_map.pkgconf then return pcDep.bin_map.pkgconf end
+                if pcDep.bin_map["pkg-config"] then return pcDep.bin_map["pkg-config"] end
+            end
+            if pcDep and pcDep.prefix then
+                for _, name in ipairs(isWin and { "pkgconf.exe", "pkg-config.exe" } or { "pkgconf", "pkg-config" }) do
+                    local cand = util.join(pcDep.prefix, "bin", name)
+                    if fs.isfile(cand) then return cand end
+                end
+            end
+            error("E_HOST_TOOL_FORBIDDEN: pkgconf missing from installed ports/pkgconf")
+        end
+
+        local function discover_dirs(manifests)
+            local dirs = {}
+            for _, m in ipairs(manifests or {}) do
+                if m and m.prefix then
+                    for _, sub in ipairs({ "lib/pkgconfig", "lib64/pkgconfig", "share/pkgconfig" }) do
+                        local d = util.join(m.prefix, sub)
+                        if fs.isdir(d) then dirs[#dirs + 1] = d end
+                    end
+                end
+            end
+            return util.uniq(dirs)
+        end
+
+        -- Pure relocatable `.pc` emitter (Boundary #49: `prefix=${pcfiledir}/../..`!).
+        local function write_pc(opts)
+            local pcDir = util.join(opts.prefix, "lib", "pkgconfig")
+            fs.mkdirs(pcDir)
+            local lines = {
+                "prefix=${pcfiledir}/../..",
+                "exec_prefix=${prefix}",
+                "libdir=${exec_prefix}/lib",
+                "includedir=${prefix}/include",
+                "",
+                "Name: " .. tostring(opts.name),
+                "Description: " .. tostring(opts.description or opts.name),
+                "Version: " .. tostring(opts.version or "0.0.0"),
+            }
+            if type(opts.requires) == "table" and #opts.requires > 0 then
+                lines[#lines + 1] = "Requires: " .. table.concat(opts.requires, " ")
+            end
+            if type(opts.requires_private) == "table" and #opts.requires_private > 0 then
+                lines[#lines + 1] = "Requires.private: " .. table.concat(opts.requires_private, " ")
+            end
+            local libsPart = {}
+            if type(opts.libs) == "table" and #opts.libs > 0 then
+                if not opts.no_self_libdir then libsPart[#libsPart + 1] = "-L${libdir}" end
+                for _, l in ipairs(opts.libs) do
+                    local s = tostring(l)
+                    libsPart[#libsPart + 1] = s:sub(1, 1) == "-" and s or ("-l" .. s)
+                end
+            end
+            lines[#lines + 1] = "Libs: " .. table.concat(libsPart, " ")
+            if type(opts.libs_private) == "table" and #opts.libs_private > 0 then
+                lines[#lines + 1] = "Libs.private: " .. table.concat(opts.libs_private, " ")
+            end
+            local cflags = opts.cflags or "-I${includedir}"
+            lines[#lines + 1] = "Cflags: " .. tostring(cflags)
+            local outPath = util.join(pcDir, tostring(opts.pc_name or opts.name) .. ".pc")
+            fs.write(outPath, table.concat(lines, "\n") .. "\n")
+            return outPath
+        end
+
+        -- Boundary #39: Per-build isolated pkg-config wrapper inside `buildDir/.gcpkg-bin/`.
+        local function prepare_env(buildDir, depManifests)
+            local real = pkgconf_bin()
+            local sep = util.path_sep()
+            local dirs = discover_dirs(depManifests)
+            local dirStr = table.concat(dirs, sep)
+            local binDir = util.join(buildDir, ".gcpkg-bin")
+            fs.mkdirs(binDir)
+            local wrapper = util.join(binDir, isWin and "gcpkg-pkg-config.cmd" or "gcpkg-pkg-config")
+            if isWin then
+                fs.write(wrapper, "@echo off\r\n\"" .. real:gsub("/", "\\") .. "\" %*\r\n")
+            else
+                fs.write(wrapper, "#!/bin/sh\nexec " .. shquote(real) .. " \"$@\"\n")
+                pcall(fs.chmod, wrapper, 493)
+            end
+            return {
+                PKG_CONFIG = wrapper,
+                PKG_CONFIG_LIBDIR = dirStr,
+                PKG_CONFIG_PATH = dirStr,
+                PKG_CONFIG_ALLOW_SYSTEM_CFLAGS = "1",
+                PKG_CONFIG_ALLOW_SYSTEM_LIBS = "1",
+            }, wrapper, dirs
+        end
+
+        local api = {
+            pkgconf_bin = pkgconf_bin,
+            discover_dirs = discover_dirs,
+            write_pc = write_pc,
+            prepare_env = prepare_env,
+        }
+        return {
+            api = api,
+            services = { pkgconfig = { store = { name = "store", impl = api, priority = 10 } } },
+        }
+    end,
+}

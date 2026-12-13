@@ -1,48 +1,61 @@
-schema: 1
-port: sokol--floooh
-version: "master"
-version_range: "master"
-license: "Zlib"
-homepage: "https://github.com/floooh/sokol"
-description: "Modular sokol umbrella composing atomic sokol--floooh/* single-header C libraries (zero rebuild)"
+schema: 2
+port: ports/sokol--floooh
+version: master
+version_range: master
+license: Zlib
+homepage: https://github.com/floooh/sokol
+description: Modular sokol umbrella composing atomic sokol--floooh/* single-header C libraries (zero rebuild)
+url_template: https://codeload.github.com/floooh/sokol/tar.gz/refs/heads/{version}
 abi_surface: header
-compat_ring: 0
-url_template: "https://codeload.github.com/floooh/sokol/tar.gz/refs/heads/{version}"
-dependencies: []
-channels:
-  vcpkg: "sokol"
-
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: sokol
 features:
   gfx:
     default: true
-    description: "Include sokol--floooh/gfx (sokol_gfx.h)"
-    requires: ["sokol--floooh/gfx"]
+    description: Include sokol--floooh/gfx (sokol_gfx.h)
+    runtime_requires:
+    - ports/sokol--floooh/gfx
   app:
     default: true
-    description: "Include sokol--floooh/app (sokol_app.h)"
-    requires: ["sokol--floooh/app"]
+    description: Include sokol--floooh/app (sokol_app.h)
+    runtime_requires:
+    - ports/sokol--floooh/app
   audio:
     default: true
-    description: "Include sokol--floooh/audio (sokol_audio.h)"
-    requires: ["sokol--floooh/audio"]
+    description: Include sokol--floooh/audio (sokol_audio.h)
+    runtime_requires:
+    - ports/sokol--floooh/audio
   time:
     default: true
-    description: "Include sokol--floooh/time (sokol_time.h)"
-    requires: ["sokol--floooh/time"]
+    description: Include sokol--floooh/time (sokol_time.h)
+    runtime_requires:
+    - ports/sokol--floooh/time
   args:
     default: true
-    description: "Include sokol--floooh/args (sokol_args.h)"
-    requires: ["sokol--floooh/args"]
+    description: Include sokol--floooh/args (sokol_args.h)
+    runtime_requires:
+    - ports/sokol--floooh/args
   fetch:
     default: true
-    description: "Include sokol--floooh/fetch (sokol_fetch.h)"
-    requires: ["sokol--floooh/fetch"]
+    description: Include sokol--floooh/fetch (sokol_fetch.h)
+    runtime_requires:
+    - ports/sokol--floooh/fetch
   log:
     default: true
-    description: "Include sokol--floooh/log (sokol_log.h)"
-    requires: ["sokol--floooh/log"]
-  vcpkg:
-    default: false
-    description: "Import sokol via channels/vcpkg (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["gfx", "app", "audio", "time", "args", "fetch", "log"]
+    description: Include sokol--floooh/log (sokol_log.h)
+    runtime_requires:
+    - ports/sokol--floooh/log

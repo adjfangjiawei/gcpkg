@@ -5,7 +5,7 @@ local util = require("gcpkg.util")
 
 return {
     build = function(ctx)
-        local envSrc = gcpkg.sys.getenv("GCPKG_CHROMIUM_SRC") or ""
+        local envSrc = (ctx.env and ctx.env.GCPKG_CHROMIUM_SRC) or ""
         if envSrc ~= "" and fs.isdir(envSrc) then
             fs.mkdirs(ctx.prefix)
             fs.symlink(envSrc, util.join(ctx.prefix, "src"))

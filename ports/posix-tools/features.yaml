@@ -1,0 +1,24 @@
+schema: 2
+port: ports/posix-tools
+version: "1.0.0"
+version_range: "1.0.0..2.99.99"
+license: "MIT"
+homepage: "https://pubs.opengroup.org/onlinepubs/9699919799/"
+description: "Minimal explicitly declared POSIX build-shell & fileutils command set (NEVER exports bare /usr/bin)"
+exports_link_artifacts: false
+default_mode: external
+modes:
+  external:
+    when: { posix: true }
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+  source:
+    when: { posix: true }
+    build_dependencies: []
+    runtime_dependencies:
+      - "ports/bash--gnu"
+      - "ports/coreutils--gnu"
+features: {}

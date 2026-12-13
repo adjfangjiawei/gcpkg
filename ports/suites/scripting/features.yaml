@@ -1,47 +1,57 @@
-schema: 1
-port: suites/scripting
-version: "1.0.0"
-version_range: "1.0.0..99.99.99"
-compat_ring: 0
-license: "MIT"
-homepage: "https://www.lua.org"
-description: "Modular umbrella bundle for embeddable scripting engines (lua, luajit, quickjs, duktape, pocketpy, angelscript, sol2)"
-dependencies: []
-
-options: {}
+schema: 2
+port: ports/suites/scripting
+version: 1.0.0
+version_range: 1.0.0..99.99.99
+license: MIT
+homepage: https://www.lua.org
+description: Modular umbrella bundle for embeddable scripting engines (lua, luajit, quickjs, duktape, pocketpy, angelscript,
+  sol2)
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   lua:
     default: true
-    description: "Lua 5.4 scripting engine"
-    requires: ["lua"]
+    description: Lua 5.4 scripting engine
     args: []
+    runtime_requires:
+    - ports/lua
   duktape:
     default: true
-    description: "Duktape embeddable JS engine"
-    requires: ["duktape--svaarala"]
+    description: Duktape embeddable JS engine
     args: []
+    runtime_requires:
+    - ports/duktape--svaarala
   quickjs:
     default: false
-    description: "QuickJS ES2023 engine"
-    requires: ["quickjs--bellard"]
+    description: QuickJS ES2023 engine
     args: []
+    runtime_requires:
+    - ports/quickjs--bellard
   luajit:
     default: false
-    description: "LuaJIT 2.1 compiler"
-    requires: ["luajit"]
+    description: LuaJIT 2.1 compiler
     args: []
+    runtime_requires:
+    - ports/luajit
   pocketpy:
     default: false
-    description: "PocketPy C11 Python engine"
-    requires: ["pocketpy"]
+    description: PocketPy C11 Python engine
     args: []
+    runtime_requires:
+    - ports/pocketpy
   angelscript:
     default: false
-    description: "AngelScript C++-like scripting"
-    requires: ["angelscript--angelcode"]
+    description: AngelScript C++-like scripting
     args: []
+    runtime_requires:
+    - ports/angelscript--angelcode
   sol2:
     default: false
-    description: "sol2 C++/Lua binding library"
-    requires: ["sol2--thephd"]
+    description: sol2 C++/Lua binding library
     args: []
+    runtime_requires:
+    - ports/sol2--thephd

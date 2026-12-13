@@ -12,15 +12,29 @@
 --     order are discovered dynamically from upstream CMakeLists.txt at build time.
 --   * Dual-stdlib ready (`libstdc++` and `libc++`) with Clang + LLD first-class.
 
-local recipe = require("gcpkg.recipe")
-local atomic = require("gcpkg.atomic")
-local channels = require("gcpkg.channels")
-local cc = require("gcpkg.build.cc")
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
-local triplet = require("gcpkg.triplet")
 
 local M = {}
+
+local function _lazy_recipe(ctx) return ctx.use("plugins/recipe") end
+local function _lazy_atomic(ctx) return ctx.use("plugins/recipe").atomic end
+local function _lazy_tc(ctx) return ctx.use("plugins/toolchain/c-toolchain") end
+local function _lazy_cc(ctx) return ctx.use("plugins/systems/cc") end
+local function _lazy_profile(ctx)
+    if ctx and ctx.has and ctx.has("plugins/toolchain/c-toolchain") then
+        return ctx.use("plugins/toolchain/c-toolchain").target_profile(ctx.target_facts)
+    end
+    return (ctx and ctx.target_facts) or {}
+end
+local function _handle_channel_mode(ctx)
+    if ctx and ctx.mode_def and type(ctx.mode_def.channel) == "table" and ctx.mode_def.channel.provider then
+        local ch = ctx.use(ctx.mode_def.channel.provider)
+        local fn = ch.install or ch.install_pkg
+        return fn(ctx, ctx.mode_def.channel, { version_range = ctx.doc and ctx.doc.version_range })
+    end
+    return nil
+end
 
 M.CHANNEL_PACKAGES = {
     apt      = "libabsl-dev",
@@ -36,7 +50,7 @@ M.CHANNEL_PACKAGES = {
 }
 
 local function tri_flag(v)
-    local s = triplet.scalar(v)
+    local s = tostring(v)
     return (s ~= "" and s ~= "0") and "TRUE" or "FALSE"
 end
 
@@ -47,7 +61,7 @@ end
 local function check_ver_range(ctx, ver)
     local lo, hi = tostring(ctx.version_range or ""):match("^(.-)%.%.(.+)$")
     if lo and hi and lo ~= "" and hi ~= "" then
-        atomic.check_version_range(ctx.name, ver, lo, hi)
+        _lazy_atomic(ctx).check_version_range(ctx.name, ver, lo, hi)
     end
 end
 
@@ -298,7 +312,7 @@ install(FILES "${CMAKE_BINARY_DIR}/options-pinned.h"
 
 # Standard pkg-config file so all module .pc files inherit the canonical include dir.
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/lib/pkgconfig/absl_headers.pc" CONTENT
-"prefix=${CMAKE_INSTALL_PREFIX}\nexec_prefix=\${prefix}\nincludedir=${CMAKE_INSTALL_FULL_INCLUDEDIR}\n\nName: absl_headers\nDescription: Abseil canonical headers\nURL: https://abseil.io/\nVersion: ${PROJECT_VERSION}\nCflags: -I\${includedir}\n")
+"prefix=\${pcfiledir}/../..\nexec_prefix=\${prefix}\nincludedir=\${prefix}/include\n\nName: absl_headers\nDescription: Abseil canonical headers\nURL: https://abseil.io/\nVersion: ${PROJECT_VERSION}\nCflags: -I\${includedir}\n")
 install(FILES "${CMAKE_BINARY_DIR}/lib/pkgconfig/absl_headers.pc"
   DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig"
 )
@@ -308,7 +322,7 @@ install(FILES "${CMAKE_BINARY_DIR}/lib/pkgconfig/absl_headers.pc"
         cmake = {
             generator = "Ninja",
             defines = function()
-                local f = triplet.facts()
+                local f = _lazy_profile(ctx)
                 return {
                     ABSL_INTERNAL_AT_LEAST_CXX17 = tri_flag(f.cxx17_capable),
                     ABSL_INTERNAL_AT_LEAST_CXX20 = tri_flag(f.cxx20_capable),
@@ -498,7 +512,7 @@ local function build_via_cc(ctx, mod, subdir, filterMode)
                 end
                 local soVerFile = util.join(libDir, "lib" .. libBase .. ".so." .. sover)
                 local soLink = util.join(libDir, "lib" .. libBase .. ".so")
-                local lcmd = { cxxBin, "-shared", "-fuse-ld=lld", "-Wl,-soname,lib" .. libBase .. ".so." .. sover, "-o", soVerFile }
+                local lcmd = util.concat({ cxxBin, "-shared" }, _lazy_tc(ctx).linker_flags(), { "-Wl,-soname,lib" .. libBase .. ".so." .. sover, "-o", soVerFile })
                 for _, rp in ipairs(rpathArgs) do lcmd[#lcmd + 1] = rp end
                 for _, o in ipairs(objs) do lcmd[#lcmd + 1] = o end
                 lcmd[#lcmd + 1] = "-L" .. libDir
@@ -521,7 +535,7 @@ if(NOT TARGET %s)
   )
 endif()]], tgt, tgt, tgt, libBase, sover, libBase, sover, table.concat(util.uniq(ifaceDeps), ";"))
             else
-                local objs = cc.compile {
+                local objs = _lazy_cc(ctx).compile {
                     sources = item.srcs,
                     includes = { headersInc, ctx.src },
                     flags = cxxflags,
@@ -535,7 +549,7 @@ endif()]], tgt, tgt, tgt, libBase, sover, libBase, sover, table.concat(util.uniq
                     tag = portName .. ":" .. item.name,
                 }
                 local archivePath = util.join(libDir, "lib" .. libBase .. ".a")
-                local arBin = gcpkg.have("llvm-ar") and "llvm-ar" or "ar"
+                local arBin = (_lazy_tc(ctx).bintool("ar")) or "ar"
                 local arCmd = { arBin, "rcs", archivePath }
                 for _, o in ipairs(objs) do arCmd[#arCmd + 1] = o end
                 ctx.exec(arCmd, { cwd = ctx.src, log = ctx.log })
@@ -590,7 +604,7 @@ endif()]], tgt, tgt, tgt, table.concat(util.uniq(ifaceDeps), ";"))
     local cfgDepLines = {}
     for _, d in ipairs(directDeps) do
         cfgDepLines[#cfgDepLines + 1] = string.format(
-            '  get_property(_dep_loaded GLOBAL PROPERTY _GCPKG_ABSL_%s_LOADED)\n  if(NOT _dep_loaded)\n    find_package(%s CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../../../%s/lib/cmake/%s" "%s" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)\n  endif()',
+            '  get_property(_dep_loaded GLOBAL PROPERTY _GCPKG_ABSL_%s_LOADED)\n  if(NOT _dep_loaded)\n    find_package(%s CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../../../%s/lib/cmake/%s" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)\n  endif()',
             d.mod, d.pkg, d.key, d.pkg, cmake_escape(d.cfg_dir)
         )
     end
@@ -657,7 +671,7 @@ function M.module_port(opts)
                     d.mod, d.pkg, dirEsc
                 )
                 cfgDepLines[#cfgDepLines + 1] = string.format(
-                    '  get_property(_dep_loaded GLOBAL PROPERTY _GCPKG_ABSL_%s_LOADED)\n  if(NOT _dep_loaded)\n    find_package(%s CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../../../%s/lib/cmake/%s" "%s" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)\n  endif()',
+                    '  get_property(_dep_loaded GLOBAL PROPERTY _GCPKG_ABSL_%s_LOADED)\n  if(NOT _dep_loaded)\n    find_package(%s CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../../../%s/lib/cmake/%s" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)\n  endif()',
                     d.mod, d.pkg, d.key, d.pkg, dirEsc
                 )
             end
@@ -883,7 +897,7 @@ install(FILES "${_GCPKG_LIBS_LEDGER}"
         cmake = {
             generator = "Ninja",
             defines = function()
-                local f = triplet.facts()
+                local f = _lazy_profile(ctx)
                 return {
                     ABSL_INTERNAL_AT_LEAST_CXX17 = tri_flag(f.cxx17_capable),
                     ABSL_INTERNAL_AT_LEAST_CXX20 = tri_flag(f.cxx20_capable),

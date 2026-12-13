@@ -1,32 +1,18 @@
--- gcpkg.exec -- Pure microkernel process runner.
+-- gcpkg.exec -- Pure microkernel process & byte-stream channel runner.
 --
--- Contains ZERO compiler/toolchain/OS assumptions: path resolution delegates
--- to the active `platform` service on `gcpkg.bus`, and optional environment
--- augmentation delegates to plugins registered on the `exec_env` bus hook.
+-- Microkernel contract:
+--   - ZERO hardcoded platform/compiler/tool knowledge.
+--   - Supports `clean_env = true` (zero host environ leak; empty PATH = 0 dirs).
+--   - Captures stdout AND stderr separately (never discards stderr).
+--   - Redacts URL credentials & registered secrets from all logs and errors.
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
-local bus = require("gcpkg.bus")
+local sandbox = require("gcpkg.sandbox")
+local sys = gcpkg.sys
 local M = {}
 
-local function platform_svc()
-    return bus.select_service("platform")
-end
-
-local function augment_env(env, opts)
-    local out = util.deepcopy(env or {})
-    if opts and opts.raw_env == true then return out end
-    for _, extra in ipairs(bus.collect("exec_env", out, opts) or {}) do
-        if type(extra) == "table" then
-            for k, v in pairs(extra) do
-                if out[k] == nil then out[k] = v end
-            end
-        end
-    end
-    return out
-end
-
 function M.redact(s)
-    return (tostring(s):gsub("([%w][%w+%.%-]*://)[^/%s]+@", "%1***@"))
+    return sandbox.redact_secrets(s)
 end
 
 local function normalize(cmd)
@@ -36,91 +22,132 @@ local function normalize(cmd)
     return out
 end
 
-local function resolve_tool_path(prog, env)
+local function resolve_in_path(prog, pathEnv)
     if not prog or prog == "" then return "" end
-    local pl = platform_svc()
-    if pl and type(pl.has_path_sep) == "function" and pl.has_path_sep(prog) then
+    if prog:find("/", 1, true) or prog:find("\\", 1, true) then
         return prog
     end
-    if not pl and (prog:find("/", 1, true) or prog:find("\\", 1, true)) then
-        return prog
+    if not pathEnv or pathEnv == "" then
+        return ""
     end
-    local pathEnv = (type(env) == "table" and env.PATH) or gcpkg.sys.getenv("PATH") or ""
-    local sepPat = (pl and pl.list_sep_pattern) or "[^:]+"
-    local suffixes = (pl and pl.exe_suffixes) or {}
-    for dir in pathEnv:gmatch(sepPat) do
-        if dir ~= "" then
-            local cand = util.join(dir, prog)
+    local isWin = (util.path_sep() == ";")
+    local suffixes = isWin and { "", ".exe", ".cmd", ".bat" } or { "" }
+    for _, dir in ipairs(util.split_path_list(pathEnv)) do
+        for _, ext in ipairs(suffixes) do
+            local cand = util.join(dir, prog .. ext)
             if fs.isfile(cand) then return cand end
-            for _, ext in ipairs(suffixes) do
-                local c2 = cand .. ext
-                if fs.isfile(c2) then return c2 end
-            end
         end
     end
-    return prog
+    return ""
 end
 
 function M.run(cmd, opts)
     opts = opts or {}
     cmd = normalize(cmd)
     if #cmd == 0 then error("exec: empty command") end
-    local effEnv = augment_env(opts.env, opts)
+    local effEnv = util.deepcopy(opts.env or {})
+    local cleanEnv = (opts.clean_env == true)
+    local searchPath = effEnv.PATH or (not cleanEnv and sys.getenv("PATH") or "")
+    local resolved = resolve_in_path(cmd[1], searchPath)
+    if cleanEnv and resolved == "" then
+        error("E_HOST_TOOL_FORBIDDEN: executable '" .. tostring(cmd[1])
+              .. "' is not provided by any declared dependency in PATH")
+    end
     if opts.log then
-        local toolPath = resolve_tool_path(cmd[1], effEnv)
+        local toolPath = resolved ~= "" and resolved or cmd[1]
         local cwdStr = opts.cwd and (" cwd=" .. tostring(opts.cwd)) or ""
         fs.append(opts.log, "[gcpkg:exec] tool=" .. toolPath .. cwdStr .. "\n")
         fs.append(opts.log, "+ " .. M.redact(table.concat(cmd, " ")) .. "\n")
     end
-    local code = gcpkg.sys.exec({
+    local code = sys.exec({
         cmd = cmd,
         cwd = opts.cwd,
         env = effEnv,
         log = opts.log,
         quiet = opts.quiet,
+        clean_env = cleanEnv,
+        limits = opts.limits,
     })
     if code ~= 0 and opts.check ~= false then
         local extra = opts.log and ("\n  see log: " .. opts.log) or ""
-        error("command failed (exit " .. code .. "): " .. M.redact(table.concat(cmd, " ")) .. extra)
+        error("command failed (exit " .. tostring(code) .. "): " .. M.redact(table.concat(cmd, " ")) .. extra)
     end
     return code
 end
 
 function M.capture(cmd, opts)
     opts = opts or {}
-    local code, out = gcpkg.sys.capture({
-        cmd = normalize(cmd),
+    cmd = normalize(cmd)
+    if #cmd == 0 then error("capture: empty command") end
+    local effEnv = util.deepcopy(opts.env or {})
+    local cleanEnv = (opts.clean_env == true)
+    local searchPath = effEnv.PATH or (not cleanEnv and sys.getenv("PATH") or "")
+    if cleanEnv and resolve_in_path(cmd[1], searchPath) == "" then
+        error("E_HOST_TOOL_FORBIDDEN: executable '" .. tostring(cmd[1])
+              .. "' is not provided by any declared dependency in PATH")
+    end
+    local code, out, err = sys.capture({
+        cmd = cmd,
         cwd = opts.cwd,
-        env = augment_env(opts.env, opts),
+        env = effEnv,
+        clean_env = cleanEnv,
+        merge_stderr = opts.merge_stderr == true,
+        limits = opts.limits,
     })
-    return out or "", code
+    return out or "", code, err or ""
 end
 
-function M.have(program, env)
+-- Check if executable exists strictly within the supplied `env.PATH` (when `clean_env`
+-- is true, NEVER inspects host PATH!).
+function M.have(program, env, opts)
     if type(program) ~= "string" or program == "" then return false end
-    local pl = platform_svc()
-    if pl and type(pl.has_path_sep) == "function" and pl.has_path_sep(program) then
-        return fs.isfile(program)
-    end
-    if not pl and (program:find("/", 1, true) or program:find("\\", 1, true)) then
-        return fs.isfile(program)
-    end
-    local pathEnv = (type(env) == "table" and env.PATH) or gcpkg.sys.getenv("PATH") or ""
-    if pathEnv == "" and pl and pl.default_search_path then
-        pathEnv = pl.default_search_path
-    end
-    local sepPat = (pl and pl.list_sep_pattern) or "[^:]+"
-    local suffixes = (pl and pl.exe_suffixes) or {}
-    for dir in pathEnv:gmatch(sepPat) do
-        if dir ~= "" then
-            local base = util.join(dir, program)
-            if fs.isfile(base) then return true end
-            for _, ext in ipairs(suffixes) do
-                if fs.isfile(base .. ext) then return true end
-            end
-        end
-    end
-    return false
+    local cleanEnv = (opts and opts.clean_env == true)
+    local pathEnv = (type(env) == "table" and env.PATH) or (not cleanEnv and sys.getenv("PATH") or "")
+    local r = resolve_in_path(program, pathEnv)
+    return r ~= "" and fs.isfile(r)
 end
+
+-- Generic non-blocking byte-stream process channels.
+function M.spawn_channel(cmd, opts)
+    opts = opts or {}
+    cmd = normalize(cmd)
+    if #cmd == 0 then error("spawn_channel: empty command") end
+    local effEnv = util.deepcopy(opts.env or {})
+    local cleanEnv = (opts.clean_env == true)
+    local searchPath = effEnv.PATH or (not cleanEnv and sys.getenv("PATH") or "")
+    if cleanEnv and resolve_in_path(cmd[1], searchPath) == "" then
+        error("E_HOST_TOOL_FORBIDDEN: executable '" .. tostring(cmd[1])
+              .. "' is not provided by any declared dependency in PATH")
+    end
+    return sys.spawn_channel({
+        cmd = cmd,
+        cwd = opts.cwd,
+        env = effEnv,
+        log = opts.log,
+        quiet = opts.quiet,
+        clean_env = cleanEnv,
+        pipe_stdin = opts.pipe_stdin == true,
+        pipe_stdout = opts.pipe_stdout == true,
+        pipe_stderr = opts.pipe_stderr == true,
+        limits = opts.limits,
+    })
+end
+
+local function chan_id(h)
+    return type(h) == "table" and h.id or h
+end
+
+function M.channel_read(h, stream, maxBytes) return sys.channel_read(chan_id(h), stream or 1, maxBytes or 65536) end
+function M.channel_write(h, data) return sys.channel_write(chan_id(h), data) end
+function M.channel_close(h, stream) return sys.channel_close(chan_id(h), stream or 0) end
+function M.poll_channels(handles, timeoutMs, includeStdin)
+    local ids = {}
+    for i, h in ipairs(handles or {}) do ids[i] = chan_id(h) end
+    return sys.poll_channels(ids, timeoutMs or 50, includeStdin == true)
+end
+function M.stdin_isatty() return sys.stdin_isatty and sys.stdin_isatty() or false end
+function M.stdin_read(maxBytes) return sys.stdin_read(maxBytes or 65536) end
+function M.poll_pid(h) return sys.poll_pid(chan_id(h)) end
+function M.stop_pid(h, timeoutMs) return sys.stop_pid(chan_id(h), timeoutMs or 2000) end
 
 return M

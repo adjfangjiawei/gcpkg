@@ -1,27 +1,33 @@
-schema: 1
-port: restic
-version: "0.20.0"
-version_range: "0.0.0..5.99.99"
-license: "BSD-2-Clause"
-homepage: "https://restic.net"
-description: "Fast, secure, efficient backup program"
+schema: 2
+port: ports/restic
+version: 0.20.0
+version_range: 0.0.0..5.99.99
+license: BSD-2-Clause
+homepage: https://restic.net
+description: Fast, secure, efficient backup program
+url_template: https://codeload.github.com/restic/restic/tar.gz/refs/tags/v{version}
 abi_surface: tool
-compat_ring: 0
-url_template: "https://codeload.github.com/restic/restic/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/restic/restic/tar.gz/refs/tags/v0.20.0"
-  strip: 1
-dependencies: ["toolchains/golang"]
-
+exports_link_artifacts: false
 options:
   strip_symbols:
-    type: "bool"
+    type: bool
     default: true
-    flag_on: "-ldflags=-s -w"
-    description: "Strip DWARF and symbol table"
-
+    flag_on: -ldflags=-s -w
+    description: Strip DWARF and symbol table
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/restic/restic/tar.gz/refs/tags/v0.20.0
+      strip: 1
+    build_dependencies:
+    - ports/golang
+    - plugins/acquire/http-tar
+    - plugins/systems/go
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   default:
     default: true
-    description: "Build restic with gcpkg golang toolchain"
+    description: Build restic with gcpkg golang toolchain
     args: []

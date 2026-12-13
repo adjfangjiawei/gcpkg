@@ -1,0 +1,14 @@
+arch: "wasm32"
+family: "wasm"
+bits: 32
+endian: "little"
+abi: "wasm32"
+llvm_arch: "wasm32"
+gnu_arch: "wasm32"
+cmake_processor: "wasm32"
+default_level: "mvp"
+isa_ranks:
+  baseline: 1
+  mvp: 1
+  bulk-memory: 2
+  simd128: 3

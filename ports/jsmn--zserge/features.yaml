@@ -1,39 +1,46 @@
-schema: 1
-port: jsmn--zserge
-version: "1.1.0"
-version_range: "1.0.0..2.99.99"
-license: "MIT"
-homepage: "https://github.com/zserge/jsmn"
-description: "Minimalistic single-header C JSON tokenizer (zero dynamic allocation)"
+schema: 2
+port: ports/jsmn--zserge
+version: 1.1.0
+version_range: 1.0.0..2.99.99
+license: MIT
+homepage: https://github.com/zserge/jsmn
+description: Minimalistic single-header C JSON tokenizer (zero dynamic allocation)
+url_template: https://codeload.github.com/zserge/jsmn/tar.gz/refs/tags/v{version}
 abi_surface: header
-compat_ring: 0
-url_template: "https://codeload.github.com/zserge/jsmn/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/zserge/jsmn/tar.gz/refs/tags/v1.1.0"
-  strip: 1
-dependencies: []
-channels:
-  vcpkg: "jsmn"
-
 options:
   strict:
-    type: "bool"
+    type: bool
     default: false
-    defines_cpp: ["JSMN_STRICT"]
-    description: "Enable strict JSON validation (JSMN_STRICT)"
+    defines_cpp:
+    - JSMN_STRICT
+    description: Enable strict JSON validation (JSMN_STRICT)
   parent_links:
-    type: "bool"
+    type: bool
     default: false
-    defines_cpp: ["JSMN_PARENT_LINKS"]
-    description: "Add parent token indices for O(1) tree navigation (JSMN_PARENT_LINKS)"
-
+    defines_cpp:
+    - JSMN_PARENT_LINKS
+    description: Add parent token indices for O(1) tree navigation (JSMN_PARENT_LINKS)
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/zserge/jsmn/tar.gz/refs/tags/v1.1.0
+      strip: 1
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: jsmn
 features:
   header-only:
     default: true
-    description: "Install jsmn.h into gcpkg store and compile C11 probe translation unit"
-    conflicts: ["vcpkg"]
-  vcpkg:
-    default: false
-    description: "Import jsmn via channels/vcpkg (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["header-only"]
+    description: Install jsmn.h into gcpkg store and compile C11 probe translation unit

@@ -1,43 +1,57 @@
-schema: 1
-port: xfsprogs--kernel
-version: "6.12.0"
-version_range: "6.0.0..11.99.99"
-license: "GPL-2.0/LGPL-2.1"
-homepage: "https://xfs.wiki.kernel.org"
-description: "XFS filesystem tools and libxfs"
+schema: 2
+port: ports/xfsprogs--kernel
+version: 6.12.0
+version_range: 6.0.0..11.99.99
+license: GPL-2.0/LGPL-2.1
+homepage: https://xfs.wiki.kernel.org
+description: XFS filesystem tools and libxfs
+url_template: https://mirrors.edge.kernel.org/pub/linux/utils/fs/xfs/xfsprogs/xfsprogs-{version}.tar.xz
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://mirrors.edge.kernel.org/pub/linux/utils/fs/xfs/xfsprogs/xfsprogs-{version}.tar.xz"
-source:
-  url: "https://mirrors.edge.kernel.org/pub/linux/utils/fs/xfs/xfsprogs/xfsprogs-6.12.0.tar.xz"
-  sha256: "0832407247db791cc70def96e7e254bd6edf043dc84a80a62f3ccd6e3dffd329"
-  strip: 1
-dependencies: ["system-lib/util-linux", "system-lib/libattr--savannah", "systems/autotools"]
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   nls:
-    type: "bool"
+    type: bool
     default: false
-    enable: "nls"
-    description: "Enable Native Language Support (--enable-nls)"
+    enable: nls
+    description: Enable Native Language Support (--enable-nls)
   silent_rules:
-    type: "bool"
+    type: bool
     default: true
-    enable: "silent-rules"
-    description: "Use less verbose build output"
-
+    enable: silent-rules
+    description: Use less verbose build output
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://mirrors.edge.kernel.org/pub/linux/utils/fs/xfs/xfsprogs/xfsprogs-6.12.0.tar.xz
+      sha256: 0832407247db791cc70def96e7e254bd6edf043dc84a80a62f3ccd6e3dffd329
+      strip: 1
+    build_dependencies:
+    - plugins/systems/autotools
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies:
+    - sys-ports/util-linux
+    - sys-ports/libattr--savannah
 features:
   no-tests:
     default: false
-    description: "Skip the upstream test suite"
+    description: Skip the upstream test suite
   static:
     default: true
-    description: "Build static libraries"
-    args: ["--enable-static", "--disable-shared"]
-    conflicts: ["shared"]
+    description: Build static libraries
+    args:
+    - --enable-static
+    - --disable-shared
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libraries"
-    args: ["--enable-shared", "--disable-static"]
-    conflicts: ["static"]
+    description: Build shared libraries
+    args:
+    - --enable-shared
+    - --disable-static
+    conflicts:
+    - static

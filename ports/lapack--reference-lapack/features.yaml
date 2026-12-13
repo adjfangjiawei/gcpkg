@@ -1,26 +1,36 @@
-schema: 1
-port: lapack--reference-lapack
-version: "3.12.1"
-version_range: "3.0.0..8.99.99"
-license: "BSD-3-Clause"
-homepage: "https://netlib.org/lapack/"
-description: "Reference LAPACK, BLAS, CBLAS, and LAPACKE dense linear algebra libraries"
+schema: 2
+port: ports/lapack--reference-lapack
+version: 3.12.1
+version_range: 3.0.0..8.99.99
+license: BSD-3-Clause
+homepage: https://netlib.org/lapack/
+description: Reference LAPACK, BLAS, CBLAS, and LAPACKE dense linear algebra libraries
 abi_surface: c
-compat_ring: 0
-compiler_policy: "gcc-only"
-source:
-  strip: 1
-  url: "https://codeload.github.com/Reference-LAPACK/lapack/tar.gz/refs/tags/v3.12.1"
-dependencies: ["toolchains/gcc--gnu/gfortran", "systems/cmake"]
-
+compiler_policy: gcc-only
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      url: https://codeload.github.com/Reference-LAPACK/lapack/tar.gz/refs/tags/v3.12.1
+    build_dependencies:
+    - plugins/systems/cmake
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies:
+    - ports/gcc--gnu/gfortran
 features:
   static:
     default: false
-    description: "Build static libraries"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
+    description: Build static libraries
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: true
-    description: "Build shared libraries"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Build shared libraries
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static

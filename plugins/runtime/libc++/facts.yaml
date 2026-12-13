@@ -1,0 +1,14 @@
+runtime: "libc++"
+kind: "stdlib"
+coexists_when_present: true
+cxx_flags: ["-stdlib=libc++"]
+sonames:
+  - "libc++.so.1"
+  - "libc++_shared.so"
+  - "/usr/lib/libc++.1.dylib"
+search_paths:
+  - "/usr/lib/x86_64-linux-gnu/libc++.so.1"
+  - "/usr/lib/aarch64-linux-gnu/libc++.so.1"
+  - "/usr/lib64/libc++.so.1"
+  - "/usr/lib/libc++.so.1"
+  - "/usr/lib/libc++.1.dylib"

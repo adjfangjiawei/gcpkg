@@ -1,92 +1,115 @@
-schema: 1
-port: chromium/blink
-version: "main"
-version_range: "main"
-license: "BSD-3-Clause"
-homepage: "https://www.chromium.org"
-description: "Chromium Blink web rendering engine umbrella (20 atomic components)"
+schema: 2
+port: ports/chromium/blink
+version: main
+version_range: main
+license: BSD-3-Clause
+homepage: https://www.chromium.org
+description: Chromium Blink web rendering engine umbrella (20 atomic components)
 abi_surface: cxx
-compat_ring: 0
-dependencies: []
-
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   wtf:
     default: true
-    description: "Include chromium/blink/wtf"
-    requires: ["chromium/blink/wtf"]
+    description: Include chromium/blink/wtf
+    runtime_requires:
+    - ports/chromium/blink/wtf
   heap:
     default: true
-    description: "Include atomic chromium-blink-heap"
-    requires: ["chromium/blink/heap"]
+    description: Include atomic chromium-blink-heap
+    runtime_requires:
+    - ports/chromium/blink/heap
   graphics:
     default: true
-    description: "Include atomic chromium-blink-graphics"
-    requires: ["chromium/blink/graphics"]
+    description: Include atomic chromium-blink-graphics
+    runtime_requires:
+    - ports/chromium/blink/graphics
   fonts:
     default: true
-    description: "Include atomic chromium-blink-fonts"
-    requires: ["chromium/blink/fonts"]
+    description: Include atomic chromium-blink-fonts
+    runtime_requires:
+    - ports/chromium/blink/fonts
   network:
     default: true
-    description: "Include atomic chromium-blink-network"
-    requires: ["chromium/blink/network"]
+    description: Include atomic chromium-blink-network
+    runtime_requires:
+    - ports/chromium/blink/network
   media:
     default: true
-    description: "Include atomic chromium-blink-media"
-    requires: ["chromium/blink/media"]
+    description: Include atomic chromium-blink-media
+    runtime_requires:
+    - ports/chromium/blink/media
   dom:
     default: true
-    description: "Include atomic chromium-blink-dom"
-    requires: ["chromium/blink/dom"]
+    description: Include atomic chromium-blink-dom
+    runtime_requires:
+    - ports/chromium/blink/dom
   css:
     default: true
-    description: "Include atomic chromium-blink-css"
-    requires: ["chromium/blink/css"]
+    description: Include atomic chromium-blink-css
+    runtime_requires:
+    - ports/chromium/blink/css
   layout:
     default: true
-    description: "Include atomic chromium-blink-layout"
-    requires: ["chromium/blink/layout"]
+    description: Include atomic chromium-blink-layout
+    runtime_requires:
+    - ports/chromium/blink/layout
   paint:
     default: true
-    description: "Include atomic chromium-blink-paint"
-    requires: ["chromium/blink/paint"]
+    description: Include atomic chromium-blink-paint
+    runtime_requires:
+    - ports/chromium/blink/paint
   html:
     default: true
-    description: "Include atomic chromium-blink-html"
-    requires: ["chromium/blink/html"]
+    description: Include atomic chromium-blink-html
+    runtime_requires:
+    - ports/chromium/blink/html
   svg:
     default: true
-    description: "Include atomic chromium-blink-svg"
-    requires: ["chromium/blink/svg"]
+    description: Include atomic chromium-blink-svg
+    runtime_requires:
+    - ports/chromium/blink/svg
   editing:
     default: true
-    description: "Include atomic chromium-blink-editing"
-    requires: ["chromium/blink/editing"]
+    description: Include atomic chromium-blink-editing
+    runtime_requires:
+    - ports/chromium/blink/editing
   frame:
     default: true
-    description: "Include atomic chromium-blink-frame"
-    requires: ["chromium/blink/frame"]
+    description: Include atomic chromium-blink-frame
+    runtime_requires:
+    - ports/chromium/blink/frame
   fetch:
     default: true
-    description: "Include atomic chromium-blink-fetch"
-    requires: ["chromium/blink/fetch"]
+    description: Include atomic chromium-blink-fetch
+    runtime_requires:
+    - ports/chromium/blink/fetch
   webgl:
     default: true
-    description: "Include atomic chromium-blink-webgl"
-    requires: ["chromium/blink/webgl"]
+    description: Include atomic chromium-blink-webgl
+    runtime_requires:
+    - ports/chromium/blink/webgl
   webgpu:
     default: true
-    description: "Include atomic chromium-blink-webgpu"
-    requires: ["chromium/blink/webgpu"]
+    description: Include atomic chromium-blink-webgpu
+    runtime_requires:
+    - ports/chromium/blink/webgpu
   webaudio:
     default: true
-    description: "Include atomic chromium-blink-webaudio"
-    requires: ["chromium/blink/webaudio"]
+    description: Include atomic chromium-blink-webaudio
+    runtime_requires:
+    - ports/chromium/blink/webaudio
   webrtc:
     default: true
-    description: "Include atomic chromium-blink-webrtc"
-    requires: ["chromium/blink/webrtc"]
+    description: Include atomic chromium-blink-webrtc
+    runtime_requires:
+    - ports/chromium/blink/webrtc
   indexeddb:
     default: true
-    description: "Include atomic chromium-blink-indexeddb"
-    requires: ["chromium/blink/indexeddb"]
+    description: Include atomic chromium-blink-indexeddb
+    runtime_requires:
+    - ports/chromium/blink/indexeddb

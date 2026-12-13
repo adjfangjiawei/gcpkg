@@ -1,108 +1,140 @@
-schema: 1
-port: flac--xiph
-version: "1.5.0"
-version_range: "1.0.0..6.99.99"
-license: "BSD-3-Clause"
-homepage: "https://xiph.org/flac/"
-description: "Free Lossless Audio Codec on libogg"
+schema: 2
+port: ports/flac--xiph
+version: 1.5.0
+version_range: 1.0.0..6.99.99
+license: BSD-3-Clause
+homepage: https://xiph.org/flac/
+description: Free Lossless Audio Codec on libogg
+url_template: https://codeload.github.com/xiph/flac/tar.gz/refs/tags/{version}
 abi_surface: c
-compat_ring: 0
-url_template: "https://codeload.github.com/xiph/flac/tar.gz/refs/tags/{version}"
-source:
-  url: "https://codeload.github.com/xiph/flac/tar.gz/refs/tags/1.5.0"
-  strip: 1
-dependencies: ["libogg--xiph"]
-channels:
-  apt: "libflac-dev"
-  dnf: "flac-devel"
-  brew: "flac"
-  pacman: "flac"
-  vcpkg: "libflac"
-
 options:
   build_cxxlibs:
-    type: "bool"
+    type: bool
     default: false
-    define: "BUILD_CXXLIBS"
-    description: "Build libFLAC++ C++ bindings"
+    define: BUILD_CXXLIBS
+    description: Build libFLAC++ C++ bindings
   build_docs:
-    type: "bool"
+    type: bool
     default: false
-    define: "BUILD_DOCS"
-    description: "Build FLAC Doxygen API documentation"
+    define: BUILD_DOCS
+    description: Build FLAC Doxygen API documentation
   build_examples:
-    type: "bool"
+    type: bool
     default: false
-    define: "BUILD_EXAMPLES"
-    description: "CMake define -DBUILD_EXAMPLES"
+    define: BUILD_EXAMPLES
+    description: CMake define -DBUILD_EXAMPLES
   build_programs:
-    type: "bool"
+    type: bool
     default: false
-    define: "BUILD_PROGRAMS"
-    description: "CMake define -DBUILD_PROGRAMS"
+    define: BUILD_PROGRAMS
+    description: CMake define -DBUILD_PROGRAMS
   build_testing:
-    type: "bool"
+    type: bool
     default: false
-    define: "BUILD_TESTING"
-    description: "CMake define -DBUILD_TESTING"
+    define: BUILD_TESTING
+    description: CMake define -DBUILD_TESTING
   install_manpages:
-    type: "bool"
+    type: bool
     default: false
-    define: "INSTALL_MANPAGES"
-    description: "CMake define -DINSTALL_MANPAGES"
+    define: INSTALL_MANPAGES
+    description: CMake define -DINSTALL_MANPAGES
   with_ogg:
-    type: "bool"
+    type: bool
     default: true
-    define: "WITH_OGG"
-    description: "CMake define -DWITH_OGG"
-
+    define: WITH_OGG
+    description: CMake define -DWITH_OGG
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/xiph/flac/tar.gz/refs/tags/1.5.0
+      strip: 1
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/systems/cmake
+    - plugins/recipe
+    runtime_dependencies:
+    - ports/libogg--xiph
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/apt
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/apt
+      package: libflac-dev
+    when:
+      os: linux
+  dnf:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/dnf
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/dnf
+      package: flac-devel
+    when:
+      os: linux
+  brew:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/brew
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/brew
+      package: flac
+    when:
+      os: macos
+  pacman:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/pacman
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/pacman
+      package: flac
+    when:
+      os: linux
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: libflac
 features:
   no-tests:
     default: false
-    description: "Skip the upstream test suite"
-    args: ["-DBUILD_TESTING=OFF"]
+    description: Skip the upstream test suite
+    args:
+    - -DBUILD_TESTING=OFF
   static:
     default: true
-    description: "Build static libraries"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
+    description: Build static libraries
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libraries"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Build shared libraries
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static
   cmake:
     default: true
-    description: "Build from source via CMake + Ninja (default)"
-    requires: ["systems/cmake"]
-    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  system:
-    default: false
-    description: "Install via channels/system (scope=system)"
-    requires: ["channels/system"]
-    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  apt:
-    default: false
-    description: "Install via channels/apt (libflac-dev) (scope=system)"
-    requires: ["channels/apt"]
-    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
-  dnf:
-    default: false
-    description: "Install via channels/dnf (flac-devel) (scope=system)"
-    requires: ["channels/dnf"]
-    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
-  brew:
-    default: false
-    description: "Install via channels/brew (flac) (scope=system)"
-    requires: ["channels/brew"]
-    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
-  pacman:
-    default: false
-    description: "Install via channels/pacman (flac) (scope=system)"
-    requires: ["channels/pacman"]
-    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
-  vcpkg:
-    default: false
-    description: "Install via channels/vcpkg (libflac) (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]
+    description: Build from source via CMake + Ninja (default)
+    build_requires:
+    - plugins/systems/cmake

@@ -1,27 +1,33 @@
-schema: 1
-port: glow--charmbracelet
-version: "3.1.0"
-version_range: "3.0.0..8.99.99"
-license: "MIT"
-homepage: "https://github.com/charmbracelet/glow"
-description: "Render markdown on the CLI with pizzazz"
+schema: 2
+port: ports/glow--charmbracelet
+version: 3.1.0
+version_range: 3.0.0..8.99.99
+license: MIT
+homepage: https://github.com/charmbracelet/glow
+description: Render markdown on the CLI with pizzazz
+url_template: https://codeload.github.com/charmbracelet/glow/tar.gz/refs/tags/v{version}
 abi_surface: tool
-compat_ring: 0
-url_template: "https://codeload.github.com/charmbracelet/glow/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/charmbracelet/glow/tar.gz/refs/tags/v3.1.0"
-  strip: 1
-dependencies: ["toolchains/golang"]
-
+exports_link_artifacts: false
 options:
   strip_symbols:
-    type: "bool"
+    type: bool
     default: true
-    flag_on: "-ldflags=-s -w"
-    description: "Strip DWARF and symbol table"
-
+    flag_on: -ldflags=-s -w
+    description: Strip DWARF and symbol table
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/charmbracelet/glow/tar.gz/refs/tags/v3.1.0
+      strip: 1
+    build_dependencies:
+    - ports/golang
+    - plugins/acquire/http-tar
+    - plugins/systems/go
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   default:
     default: true
-    description: "Build glow with gcpkg golang toolchain"
+    description: Build glow with gcpkg golang toolchain
     args: []

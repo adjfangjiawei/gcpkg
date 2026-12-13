@@ -1,27 +1,41 @@
-schema: 1
-port: angelscript--angelcode/scriptmath
-version: "2.37.0"
-version_range: "2.0.0..7.99.99"
-license: "Zlib"
-homepage: "https://www.angelcode.com/angelscript/"
-description: "AngelScript math & complex number add-on library"
+schema: 2
+port: ports/angelscript--angelcode/scriptmath
+version: 2.37.0
+version_range: 2.0.0..7.99.99
+license: Zlib
+homepage: https://www.angelcode.com/angelscript/
+description: AngelScript math & complex number add-on library
+url_template: https://www.angelcode.com/angelscript/sdk/files/angelscript_{version}.zip
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://www.angelcode.com/angelscript/sdk/files/angelscript_{version}.zip"
-source:
-  url: "https://www.angelcode.com/angelscript/sdk/files/angelscript_2.37.0.zip"
-  strip: 1
-dependencies: ["angelscript--angelcode", "systems/cmake"]
-
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://www.angelcode.com/angelscript/sdk/files/angelscript_2.37.0.zip
+      strip: 1
+    build_dependencies:
+    - plugins/systems/cmake
+    - '@http'
+    - '@container:zip'
+    - plugins/acquire/source-acquire
+    - plugins/recipe
+    runtime_dependencies:
+    - ports/angelscript--angelcode
 features:
   static:
     default: true
-    description: "Build static angelscript_scriptmath library"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
+    description: Build static angelscript_scriptmath library
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared angelscript_scriptmath library"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Build shared angelscript_scriptmath library
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static

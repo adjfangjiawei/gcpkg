@@ -1,0 +1,19 @@
+schema: 2
+port: sys-ports/pkg-config-cli
+version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+license: "GPL-2.0"
+description: "Host pkg-config CLI boundary for plugins/channels/pkgconfig foreign host imports (distinct from ports/pkgconf)"
+abi_surface: tool
+default_mode: external
+
+modes:
+  external:
+    scope: system
+    portable: false
+    runtime_contract: host_provided
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      binaries: ["pkg-config"]
+      version_cmd: ["pkg-config", "--version"]

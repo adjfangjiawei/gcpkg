@@ -1,0 +1,21 @@
+runtime: "glibc"
+kind: "libc"
+version_floor: true
+supports_ring3_drivers: true
+symbol_prefix: "GLIBC_"
+sonames: ["libc.so.6", "libm.so.6", "libdl.so.2", "librt.so.1", "libpthread.so.0"]
+host_interps:
+  x86_64: ["/lib64/ld-linux-x86-64.so.2", "/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2"]
+  aarch64: ["/lib/ld-linux-aarch64.so.1", "/lib64/ld-linux-aarch64.so.1", "/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1"]
+  riscv64: ["/lib/ld-linux-riscv64-lp64d.so.1", "/lib/riscv64-linux-gnu/ld-linux-riscv64-lp64d.so.1"]
+  ppc64le: ["/lib64/ld64.so.2", "/lib/powerpc64le-linux-gnu/ld64.so.2"]
+  loongarch64: ["/lib64/ld-linux-loongarch-lp64d.so.1"]
+libc_paths:
+  - "/lib/x86_64-linux-gnu/libc.so.6"
+  - "/lib/aarch64-linux-gnu/libc.so.6"
+  - "/lib/powerpc64le-linux-gnu/libc.so.6"
+  - "/lib/riscv64-linux-gnu/libc.so.6"
+  - "/lib64/libc.so.6"
+  - "/usr/lib64/libc.so.6"
+  - "/usr/lib/libc.so.6"
+  - "/lib/libc.so.6"

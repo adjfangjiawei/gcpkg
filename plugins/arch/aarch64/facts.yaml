@@ -1,0 +1,22 @@
+arch: "aarch64"
+family: "arm"
+bits: 64
+endian: "little"
+abi: "aapcs64"
+llvm_arch: "aarch64"
+gnu_arch: "aarch64"
+cmake_processor: "aarch64"
+default_level: "armv8-a"
+isa_ranks:
+  baseline: 1
+  armv8-a: 1
+  armv8.2-a: 2
+  armv8.4-a: 3
+  armv9-a: 4
+  native: 99
+level_flags:
+  armv8.2-a: ["asimddp"]
+  armv8.4-a: ["asimddp", "flagm", "ilrcpc"]
+  armv9-a: ["sve2"]
+detect_order: ["armv9-a", "armv8.4-a", "armv8.2-a"]
+highlights: ["asimd", "asimddp", "crc32", "aes", "sha2", "i8mm", "bf16", "sve", "sve2"]

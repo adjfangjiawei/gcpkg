@@ -1,0 +1,5 @@
+runtime: "msvc-stl"
+kind: "stdlib"
+dll_patterns:
+  - "^msvcp140"
+  - "^vcruntime140"

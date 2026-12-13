@@ -1,0 +1,10 @@
+name: "msvc"
+abi_family: "msvc"
+default_linkage: "static"
+forced_stdlib: "msvc-stl"
+stdlib_support: ["msvc-stl"]
+build_type_flags:
+  release: ["/O2", "/DNDEBUG"]
+  debug: ["/Od", "/Zi"]
+  relwithdebinfo: ["/O2", "/Zi", "/DNDEBUG"]
+  minsizerel: ["/O1", "/DNDEBUG"]

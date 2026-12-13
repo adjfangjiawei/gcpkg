@@ -1,0 +1,32 @@
+schema: 2
+port: ports/fortran
+version: "20.1.5"
+version_range: "18.0.0..24.99.99"
+license: "Apache-2.0 WITH LLVM-exception"
+homepage: "https://fortran-lang.org"
+description: "Modern Fortran toolchain umbrella (Flang/gfortran compiler + fpm CLI — zero cycle with plugins/systems/fpm)"
+exports_link_artifacts: false
+default_mode: external
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      binaries: ["gfortran"]
+      optional_binaries: true
+      optional_binaries_list: ["flang", "fpm"]
+      version_cmd: ["gfortran", "--version"]
+      version_pattern: "([%d]+%.[%d]+%.[%d]+)"
+  source:
+    build_dependencies: []
+    runtime_dependencies: []
+features:
+  flang:
+    default: true
+    runtime_requires: ["ports/llvm-project/flang"]
+  fpm:
+    default: true
+    runtime_requires: ["ports/fortran/fpm"]

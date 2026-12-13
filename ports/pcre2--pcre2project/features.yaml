@@ -1,97 +1,74 @@
-schema: 1
-port: pcre2--pcre2project
+schema: 2
+port: ports/pcre2--pcre2project
 version: "10.45"
 version_range: "10.0.0..15.99.99"
 license: "BSD-3-Clause"
 homepage: "https://github.com/PCRE2Project/pcre2"
-description: "Perl-compatible regular expressions v2"
-abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-{version}/pcre2-{version}.tar.gz"
-source:
-  url: "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.45/pcre2-10.45.tar.gz"
-  sha256: "0e138387df7835d7403b8351e2226c1377da804e0737db0e071b48f07c9d12ee"
-  strip: 1
-dependencies: ["systems/cmake"]
-
-options:
-  build_static_libs:
-    type: "bool"
-    default: true
-    define: "BUILD_STATIC_LIBS"
-    description: "Build static libraries"
-  pcre2_build_pcre2_8:
-    type: "bool"
-    default: true
-    define: "PCRE2_BUILD_PCRE2_8"
-    description: "Build 8-bit PCRE2 library (libpcre2-8)"
-  pcre2_build_pcre2_16:
-    type: "bool"
-    default: false
-    define: "PCRE2_BUILD_PCRE2_16"
-    description: "Build 16-bit PCRE2 library (libpcre2-16)"
-  pcre2_build_pcre2_32:
-    type: "bool"
-    default: false
-    define: "PCRE2_BUILD_PCRE2_32"
-    description: "Build 32-bit PCRE2 library (libpcre2-32)"
-  pcre2_support_jit:
-    type: "bool"
-    default: true
-    define: "PCRE2_SUPPORT_JIT"
-    description: "Enable JIT regular expression compilation"
-  pcre2_support_unicode:
-    type: "bool"
-    default: true
-    define: "PCRE2_SUPPORT_UNICODE"
-    description: "Enable Unicode/UTF property support"
-  pcre2_build_pcre2grep:
-    type: "bool"
-    default: false
-    define: "PCRE2_BUILD_PCRE2GREP"
-    description: "Build pcre2grep CLI utility"
-  pcre2_build_tests:
-    type: "bool"
-    default: false
-    define: "PCRE2_BUILD_TESTS"
-    description: "Build PCRE2 test suite"
-  pcre2_support_libreadline:
-    type: "bool"
-    default: false
-    define: "PCRE2_SUPPORT_LIBREADLINE"
-    requires: ["system-lib/readline--gnu"]
-    description: "Link pcre2test with readline"
-  pcre2_support_libbz2:
-    type: "bool"
-    default: false
-    define: "PCRE2_SUPPORT_LIBBZ2"
-    requires: ["bzip2--sourceware"]
-    description: "Enable bzip2 support in pcre2grep"
-  pcre2_support_libz:
-    type: "bool"
-    default: false
-    define: "PCRE2_SUPPORT_LIBZ"
-    requires: ["zlib--madler"]
-    description: "Enable zlib support in pcre2grep"
-  pcre2_show_report:
-    type: "bool"
-    default: false
-    define: "PCRE2_SHOW_REPORT"
-    description: "Show final configuration summary during CMake configure"
-
+description: "Pure umbrella meta port composing atomic PCRE2 libraries (8/16/32-bit) and optional pcre2grep (zero rebuild)"
+abi_surface: c
+default_mode: source
+modes:
+  source:
+    build_dependencies: ["plugins/recipe"]
+    runtime_dependencies: []
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "libpcre2-dev"
+      provides_features: ["pcre2-8", "pcre2-16", "pcre2-32", "static", "shared"]
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/dnf"
+      package: "pcre2-devel"
+      provides_features: ["pcre2-8", "pcre2-16", "pcre2-32", "static", "shared"]
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/brew"
+      package: "pcre2"
+      provides_features: ["pcre2-8", "pcre2-16", "pcre2-32", "pcre2grep", "static", "shared"]
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pacman"
+      package: "pcre2"
+      provides_features: ["pcre2-8", "pcre2-16", "pcre2-32", "pcre2grep", "static", "shared"]
 features:
-  no-tests:
-    default: false
-    description: "Do not build the upstream test suite"
-    args: ["-DPCRE2_BUILD_TESTS=OFF"]
-  static:
+  pcre2-8:
     default: true
-    description: "Build static libraries"
-    args: ["-DBUILD_STATIC_LIBS=ON", "-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
-  shared:
+    description: "Include atomic 8-bit PCRE2 C library"
+    runtime_requires: ["ports/pcre2--pcre2project/pcre2-8"]
+  pcre2-16:
     default: false
-    description: "Build shared libraries"
-    args: ["-DBUILD_STATIC_LIBS=OFF", "-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: "Include atomic 16-bit PCRE2 C library"
+    runtime_requires: ["ports/pcre2--pcre2project/pcre2-16"]
+  pcre2-32:
+    default: false
+    description: "Include atomic 32-bit PCRE2 C library"
+    runtime_requires: ["ports/pcre2--pcre2project/pcre2-32"]
+  pcre2grep:
+    default: false
+    description: "Include atomic pcre2grep CLI utility"
+    runtime_requires: ["ports/pcre2--pcre2project/pcre2grep"]

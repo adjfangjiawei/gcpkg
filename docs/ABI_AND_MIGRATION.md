@@ -1,138 +1,63 @@
-# gcpkg ABI, Compatibility, Multi-Variant Coexistence & Migration Architecture
+# ABI 治理、正交目标画像与迁移状态机（ABI & Migration）
 
-> **Four North-Star Guarantees**: **Compatibility** · **Determinism** · **Selectability** · **Clarity**
-
-`gcpkg` is a microkernel package and workspace manager. Instead of blindly running
-`patchelf` across machines or overwriting shared store slots when two projects need
-different ABIs or options, `gcpkg` models **compatibility as a typed partial order**
-over explicit environment facts, dependency coupling rings, and input-addressed store slots.
+`gcpkg` 将二进制兼容性建模为一组可插拔的**类型化偏序 ABI 轴**。微内核（`lua/gcpkg/abi.lua`）只负责按确定性顺序调度当前依赖作用域内已注册的 ABI 轴并聚合诊断结果；具体的二进制格式、操作系统、架构、运行时与硬件兼容性规则全部由独立因子插件提供。
 
 ---
 
-## 1. Dual Environment Profiles (`HostProfile` vs `ArtifactProfile`)
+## 1. 正交目标画像（`binfmt × os × arch × runtime × hw`）
 
-Every build and every migration compares two structured JSON profiles:
+目标环境由五个完全正交的插件维度按需组合，复杂度呈线性增长（`O(Σ N_i)`），接入任意新 OS、CPU 架构或加速器无需修改核心或现有插件：
 
-### 1.1 `HostProfile` (dynamic axis-driven collection via `lua/gcpkg/abi.lua` & plugin ports)
-`lua/gcpkg/abi.lua` stays completely domain-agnostic and delegates concrete environment dimensions to plugin ports registered via `abi.register_axis(name, spec)` (such as `core-ports/plugins/c-toolchain/` and `ports/nvidia/plugin.lua`):
-- **OS & Kernel**: `os`, `arch`, `kernel_version`, `page_size` (e.g. `4096`, `16384`, `65536`)
-- **libc**: `libc` (`glibc` | `musl` | `ucrt` | `darwin`), `libc_version` (numeric tuple, e.g. `2.39`), `interp` (e.g. `/lib64/ld-linux-x86-64.so.2` or `/lib/ld-musl-x86_64.so.1`)
-- **C++ Runtime**: host `libstdc++` max `GLIBCXX_3.4.xx` / `CXXABI_1.3.xx`, availability of `libc++`
-- **CPU ISA**: `cpu_level` (`x86-64-v1`..`x86-64-v4`, `armv8.0`..`armv9.0`) + exact feature flag set (`avx`, `avx2`, `fma`, `avx512f`, `sve`, …)
-- **NUMA & System Runtime**: `numa_nodes`, `has_libnuma`, `libnuma_soname`
-- **GPU / Proprietary Drivers (slow axis, auto-activated for Ring-3 artifacts)**: `nvidia` (`driver_version`, `driver_max_cuda`, `gpu_sms`, `has_libcuda` registered by `ports/nvidia/plugin.lua`), plus any custom hardware/NPU/ROCm axis registered by third-party ports.
+| 维度 | 插件目录 | 典型因子与能力 |
+| --- | --- | --- |
+| **二进制格式** | `plugins/binfmt/` | `elf`（32/64 位大端+小端，Linux/FreeBSD/Android 共享）、`macho`、`pe`、`wasm` —— 全部用纯 Lua 5.4 `string.unpack` 实现，零 `readelf`/`nm`/`ldd` 外部进程 |
+| **操作系统** | `plugins/os/` | `linux`、`windows`、`macos`、`freebsd`、`android` —— 审计内核版本、ELF OSABI、Android API 级别（API >= 24 `DT_RUNPATH`、API >= 35 16K 页对齐）、macOS 最低版本与 Apple Silicon 签名、页大小（4K/16K/64K） |
+| **CPU 架构** | `plugins/arch/` | `x86_64`、`aarch64`、`riscv64`、`ppc64le`、`ppc64`、`loongarch64`、`armv7`、`wasm32` —— 维护架构 ISA 偏序（如 `x86-64-v1..v4`、`power8..power10`），防止低 ISA 机器触发 `SIGILL` |
+| **C/C++ 运行时** | `plugins/runtime/` | `glibc`、`musl`、`bionic`、`ucrt`、`msvcrt`、`freebsd-libc`、`darwin-libsystem`、`libstdc++`、`libc++`、`msvc-stl` —— 校验 `GLIBC_*`/`GLIBCXX_*` 向上单调兼容、禁止 `glibc`↔`musl` 与 `libstdc++`↔`libc++` 混链 |
+| **硬件与加速器** | `plugins/hw/` | `cuda`、`rocm`、`vulkan`、`metal` —— 按需挂载 GPU/加速器驱动版本与 SM/架构兼容性检查 |
 
-### 1.2 `ArtifactProfile` (recorded in every `manifest.json` after install)
-- `abi`: effective `{ os, arch, libc, libc_target_version, cxx_stdlib, cxx11_abi, cpu_level, cpu_flags, isa_mode, gpu_sm, numa, backend }`
-- `abi_surface`: `"c"` | `"cxx"` | `"header"` | `"tool"`
-- `compat_ring`: `0` (store-hermetic) | `1` (base libc) | `2` (system hardware lib) | `3` (kernel/driver/proprietary), paired with `driver_binding: "hard" | "dlopen-stub"`
-- `build_deps` / `runtime_deps` & `native_plugin`: compile-only deps stay excluded from runtime migrations; `native_plugin.path` is automatically rewritten during `relocate`/`migrate`
-- `elf_audit` / `binary_audit`: real binary scan from platform plugin (e.g. `core-ports/platforms/linux/elf.lua`), recording `elf_count`, `static_only`, `interps`, `needed`, `rpaths`, `has_old_store_rpath`, `max_glibc`, `max_glibcxx`, `max_cxxabi`, `isa_levels`, `has_nv_fatbin`, `cxx_runtimes_linked`
+组合器 `plugins/profiles/compose` 在构图期按 `--target` 坐标调用各因子插件自身的 `plugin.lua` 方法生成目标画像，并将所有激活轴的 `slot_key_part(...)` 规范哈希进输入寻址 `slot_key`——因此 `linux-x86_64-glibc-libstdc++`、`linux-x86_64-glibc-libc++`、`android-aarch64-bionic-libc++-api29`、`linux-ppc64le-pg65536` 在同一 Store 中天然隔离、永久共存。
 
 ---
 
-## 2. Four-Ring Dependency Coupling Model
+## 2. 双端环境画像（`HostProfile` vs `ArtifactProfile`）
 
-| Ring | Name | Examples | Portability & Migration Rule |
-|---|---|---|---|
-| **Ring 0** | Store-Hermetic | `libz.a`, `libssl.so`, headers, pure-store libs | Portable across compatible ABI; prefer `$ORIGIN` RPATH |
-| **Ring 1** | Base OS / libc | `libc.so.6`, `libm.so.6`, `libpthread.so.0`, `ld-musl-*.so.1` | `glibc`: **upward-only** (`artifact.max_glibc <= target.glibc`); `musl` ↔ `glibc`: **hard incompatible** |
-| **Ring 2** | System / Hardware Runtime | `libnuma.so.1`, `libibverbs.so.1`, `libasound.so.2`, `libdrm.so.2` | Requires matching SONAME & host capability; missing/mismatch -> **rebuild** |
-| **Ring 3** | Kernel / Driver / Proprietary | `libcuda.so.1`, `libcudart.so.*`, `libnvidia-ml.so.1`, `libdcgm.so.*`, `libamdhip64.so` | Never naively `patchelf` across driver/GPU mismatch; check driver max CUDA + GPU SM SASS/PTX; mismatch -> **mandatory rebuild** (`dlopen-stub` ports explicitly mark `driver_binding = "dlopen-stub"`) |
+每次安装、原生插件加载与跨机迁移都会比对两份结构化画像：
+- **`HostProfile`**：由作用域内已激活的各轴插件动态采集（Linux 直接读 `/proc/sys/kernel/osrelease`、`/etc/os-release`、`uname()`，macOS 直接读 `SystemVersion.plist`，绝不调宿主机 `uname`/`getconf`/`ldd`）。
+- **`ArtifactProfile`**：安装完成后写入 `<store>/manifest/<key>.json` 的 `abi` 字段，记录各轴审计出的真实二进制事实（ELF/Mach-O/PE 架构、最大 `PT_LOAD p_align`、`DT_NEEDED`、`DT_RUNPATH`/`LC_RPATH`、`PT_INTERP`、最大 `GLIBC_*`/`GLIBCXX_*` 符号版本、`.comment` 编译器来源、Apple Silicon `LC_CODE_SIGNATURE`、硬件驱动要求等）。
 
 ---
 
-## 3. Four-Tier Migration Decision Lattice (`abi.compare_host`)
+## 3. 四级迁移决策状态机（`abi.compare_host`）
 
-Replacing one-size-fits-all `patchelf`, `gcpkg migrate` / `gcpkg relocate` (and `gcpkg.plugins.check_abi` before `dlopen`ing native `.so` plugins) evaluates every package through a strict 4-tier lattice. Whenever any package or native plugin in scope has `compat_ring >= 3`, slow hardware/driver axes are automatically probed before making the decision:
+`gcpkg relocate`、`gcpkg migrate` 以及 `ctx.plugin(...)` 加载原生 `.so` 前，都会执行全轴偏序比对并给出精确决策：
 
-1. **`reuse-direct` (Level 0 — zero binary modification)**
-   - All ABI / libc / C++ stdlib / CPU ISA / NUMA / Ring 2–3 invariants hold, AND no ELF embeds `old_store` in `RPATH`/`RUNPATH`, AND `PT_INTERP` matches target (or ELF is static), AND no text files contain `old_store`.
-   - **`patchelf` is NOT invoked** — preserves binary hashes, Go pclntab, and signatures.
-2. **`rewrite-prefix` (Level 1 — text metadata only)**
-   - All binary invariants hold and ELFs need zero patching; only `.pc`, `.cmake`, `.la`, or shebang scripts contain `old_store`.
-3. **`patchelf` (Level 2 — surgical ELF path fix ONLY after ABI proof)**
-   - Every ABI/version/ISA/driver check passed, AND at least one dynamic ELF has `old_store` in `RPATH`/`RUNPATH` or needs `PT_INTERP` updated.
-   - Static ELFs and `$ORIGIN`-only ELFs are **never** touched.
-4. **`rebuild` (Level 3 — mandatory source recompilation)**
-   - Triggered with explicit structured reasons whenever ANY hard invariant fails:
-     - `E_OS_ARCH_MISMATCH`: OS or CPU architecture differs
-     - `E_LIBC_MISMATCH`: `glibc` ↔ `musl` boundary crossed
-     - `E_GLIBC_VERSION_TOO_NEW`: `artifact.max_glibc > target.libc_version` (numeric tuple compare)
-     - `E_CXX_STDLIB_MISMATCH`: `libc++` ↔ `libstdc++` or `cxx11_abi` mismatch on a `cxx` surface
-     - `E_GLIBCXX_TOO_NEW`: `artifact.max_glibcxx > target.max_glibcxx`
-     - `E_ISA_INCOMPATIBLE`: `artifact.cpu_level > target.cpu_level` or missing required ISA flag (prevents silent `SIGILL`)
-     - `E_PAGE_SIZE_MISMATCH`: page-size sensitive binary across incompatible kernel page sizes
-     - `E_NUMA_INCOMPATIBLE`: hard `libnuma` dependency on a target lacking matching `libnuma`
-     - `E_DRIVER_ABI_MISMATCH` / `E_CUDA_SM_MISMATCH`: Ring 3 kernel/driver/CUDA mismatch
+| 级别 | 决策 | 触发条件与动作 |
+| --- | --- | --- |
+| **Level 0** | **`reuse-direct`** | 全部已注册 ABI 轴通过，且无二进制嵌入旧 Store 绝对路径、`PT_INTERP` 一致、无文本文件含旧前缀。**零修改直接复用**，保持文件哈希与代码签名完全不变。 |
+| **Level 1** | **`rewrite-prefix`** | 全部二进制无需改动（已使用纯 `$ORIGIN` / `@loader_path` RPATH），仅 `.pc`/`.cmake`/`.la`/脚本/manifest 含旧前缀。仅由 `plugins/relocate/text` 执行目标平台路径风格文本重写。 |
+| **Level 2** | **`patchelf` / `codesign`** | 全部 ABI 轴通过，仅需修正动态库 `RPATH`/`RUNPATH`/`PT_INTERP` 或补齐 macOS arm64 签名。由 `plugins/relocate/patchelf`（或 macOS `codesign-cli`）外科手术式修补，绝不触碰静态 ELF 与纯 `$ORIGIN` 二进制。 |
+| **Level 3** | **`rebuild`** | 任一硬 ABI 不变量不满足，拒绝盲目重定位并输出结构化诊断码与修复建议（如 `E_OS_ABI_MISMATCH`、`E_ARCH_MISMATCH`、`E_ISA_INCOMPATIBLE`、`E_LIBC_MISMATCH`、`E_GLIBC_VERSION_TOO_NEW`、`E_STDLIB_MISMATCH`、`E_PAGE_SIZE_MISMATCH`、`E_ANDROID_API_TOO_NEW`、`E_MACOS_MIN_VERSION`、`E_MACOS_UNSIGNED_ARM64`、`E_CUDA_DRIVER_TOO_OLD`）。 |
 
 ---
 
-## 4. `libc` (`glibc` / `musl` / `zig`) & `C++ stdlib` (`libc++` / `libstdc++`)
+## 4. `libc++` 与 `libstdc++` 双标准库共存
 
-### 4.1 `libc` Governance & Zig Hermetic Cross-libc
-- Projects declare their desired ABI cleanly in `gcpkg.yaml`:
-  ```yaml
-  abi:
-    libc: glibc          # glibc | musl
-    libc_version: "2.28" # optional glibc floor (realized via `zig cc -target ...-gnu.2.28`)
-    cxx_stdlib: libc++   # libstdc++ | libc++
-    cxx11_abi: 1         # 1 (default) | 0 (legacy libstdc++ ABI)
-    isa: x86-64-v2       # baseline | x86-64-v2 | x86-64-v3 | x86-64-v4 | native
-    backend: clang       # clang (default) | zig
-  ```
-- **Zig backend (`backend: zig` or explicit `libc_version` floor)**: drives `zig cc` / `zig c++` with `-target <arch>-linux-gnu.<ver>` or `-target <arch>-linux-musl`, enabling deterministic glibc-2.17/2.28 or static-musl builds on any modern host without legacy containers.
-- **Hard Boundary**: `glibc` and `musl` CANNOT coexist inside the same link closure (`E_LIBC_CONFLICT`), while build-time tools (`abi_surface: "tool"`) cross only a process boundary and stay cleanly isolated.
-
-### 4.2 Dual-End C++ Standard Library Support (`libc++` + `libstdc++`)
-- `-stdlib=libc++` / `-stdlib=libstdc++` is injected strictly into `CXXFLAGS` and C++ link steps — **never** into `CFLAGS`.
-- `abi_surface` governs propagation and deduplication:
-  - **`c`**: pure C exports with zero C++ stdlib linkage -> **shared across `libc++` and `libstdc++` projects** (zero redundant rebuilds!).
-  - **`cxx`**: C++ exports -> **strictly bound** to `(cxx_stdlib, cxx11_abi)`; every C++ edge in a link closure must match (`E_CXX_STDLIB_CONFLICT`).
-  - **`header`**: header-only (inherits consumer's C++ stdlib at compile time).
-  - **`tool`**: standalone executable (process boundary, isolated from consumer ABI).
-- Ports whose upstream hardcodes `-lstdc++` or assumes GCC internals carry minimal port-local patches so they build cleanly under **both** `libc++` and `libstdc++`, or explicitly declare `stdlib_support: ["libstdc++"]` so conflicts fail fast before compilation.
+- C++ 标准库标志（如 `-stdlib=libc++`）由 `plugins/runtime/libc++` 严格注入 C++ 编译与链接步骤，绝不污染纯 C 编译。
+- **`abi_surface` 精准去重**：
+  - `abi_surface: c`（纯 C 接口库，如 `zlib`、`curl`、`pkgconf`）：不绑定 C++ stdlib，在 `libstdc++` 与 `libc++` 项目间共享同一 Store 槽位，零重复编译；
+  - `abi_surface: cxx`（C++ 接口库，如 `abseil`、`fmt`、`llvm/*`）：严格绑定 `stdlib` 轴，同一链接闭包内禁止混链 `libstdc++` 与 `libc++`（`E_STDLIB_MISMATCH`）；
+  - `exports_link_artifacts: false`（工具/CLI/可执行节点）：跨进程边界隔离，不参与消费方链接闭包约束。
 
 ---
 
-## 5. Multi-Version / Multi-Config Coexistence & Hash Locking
+## 5. 两道冲突门禁与 Clang-First / `gcc-only` 治理
 
-### 5.1 Collision-Free Store Slots
-In the shared global store (`$GCPKG_STORE`), slot keys follow:
-- **Default host ABI + default options**: `<flat_id>-<version>` (clean and cache-compatible with standard builds).
-- **Any non-default ABI, feature set, version, patch, option, or variant dep**:
-  `<flat_id>-<version>-<abi_short>-<hash12>`
-  where `<abi_short>` encodes effective ABI axes (omitting `cxx_stdlib` for `abi_surface: "c"` ports so C libraries deduplicate cleanly across `libc++`/`libstdc++`!), and `<hash12>` hashes all build-affecting inputs + direct dependency slot keys.
+1. **Gate 1 — 构建前图级检查**：在下载和编译前静态检测单链接闭包内的版本冲突（`E_DIAMOND_VERSION_CONFLICT`）、互斥特性冲突（`E_DIAMOND_FEATURE_CONFLICT`）、`libc`/`stdlib` 混用、ISA 越级与跨编译器静态混链（`E_COMPILER_STATIC_MIX`）。
+2. **Gate 2 — 构建后二进制审计**：使用纯 Lua `plugins/binfmt/*` 解析真实产出文件，检查 `.comment` 编译器来源、`DT_NEEDED`、`GLIBC_*`/`GLIBCXX_*` 与段页对齐（`E_PAGE_SIZE_MISMATCH`），拦截构建脚本静默混链宿主机库的行为。
 
-### 5.2 Per-Project `gcpkg.lock` (Schema 2)
-Each project maintains its own `gcpkg.yaml` and `gcpkg.lock`. Multiple projects sharing one
-`$GCPKG_STORE` independently resolve and lock their exact DAG:
-- `abi_profile`: project's normalized ABI tuple
-- `host_profile`: summary of the build host facts
-- `resolved[]`: per-package `{ name, version, key (exact store slot), abi_surface, compat_ring, abi, features, options, source, deps (exact dep slot keys), fingerprint, artifact_sha256 }`
-- `--frozen-lockfile`: verifies that current resolution matches `gcpkg.lock` identically before building.
+### Clang-First 与 `gcc-only` 规则
 
----
-
-## 6. Two-Gate Conflict Detection & Actionable Diagnostics
-
-1. **Gate 1 — Pre-Build Graph Solver (`compat.check_graph`)**: detects `E_LIBC_CONFLICT`, `E_CXX_STDLIB_CONFLICT`, `E_DIAMOND_VERSION_CONFLICT`, `E_ISA_INCOMPATIBLE`, `E_GLIBC_TOO_NEW`, `E_STDLIB_UNSUPPORTED`, `E_DRIVER_ABI_MISMATCH` before downloading or compiling a single file.
-2. **Gate 2 — Post-Build ELF Closure Verifier (`compat.verify_artifact`)**: inspects actual installed ELFs and static archives (`llvm-readelf` / `llvm-nm` / Lua ELF64 reader) to catch rogue upstream build scripts that silently linked host `libc.so.6` during a `musl` build or `libstdc++.so.6` during a `libc++` build.
-
-Every diagnostic emits: **Error Code**, **Offending Package**, **Exact Dependency Path**, **Root Cause**, and **Concrete Fix Hints**.
-
----
-
-## 7. Clang-First Policy & GCC-Only Cross-Compiler ABI Governance
-
-`gcpkg` treats **Clang + lld** as its first-class default toolchain across all ports and projects, while cleanly supporting upstream libraries that strictly require **GCC** (e.g., GNU Fortran, GCC-only extensions/builtins, or legacy GNU-only inline assembly):
-
-0. **Patch-for-Clang-First Policy (Non-Negotiable)**: Any library that *can* be built statically with Clang via a clean upstream patch (fixing GCC-only flags, warning-as-error, or minor C/C++ idioms) **MUST be patched to support Clang static builds** instead of being marked `gcc-only`. `compiler_policy = "gcc-only"` is strictly a last-resort escape hatch for genuinely unpatchable GCC-only codebases.
-1. **Declarative Policy**: Ports that genuinely cannot compile with Clang declare `compiler_policy = "gcc-only"` (or `requires_gcc = true` / `supported_compilers = { "gcc" }`) in `build.lua` or `features.yaml`.
-2. **Automatic Shared-Library Default (`.so`)**: Any `gcc-only` port automatically defaults to **`shared` (`.so`)** linkage instead of `static` (`.a`). The `.so` encapsulates GCC's own runtime dependencies (`libgcc_s.so.1`, `libgfortran.so`, `libquadmath.so`, `libgomp.so`, etc.) behind a clean ELF dynamic symbol boundary, allowing Clang executables and Clang static libraries to link cleanly against it (including `libc++` consumers when `abi_surface = "c"`).
-3. **Hard Guard Against Mixed-Compiler Static Linking (`E_COMPILER_STATIC_MIX`)**:
-   - Mixing a GCC-only `.a` static archive with Clang `.a` static archives (or linking a GCC-only `.a` directly into a Clang project or port) risks incompatible LTO bitcode (GIMPLE vs LLVM IR), mismatched compiler builtins (`libgcc` vs `compiler-rt`), OpenMP runtime clashes (`libgomp` vs `libomp`), and C++ ABI/EH-frame issues.
-   - **Gate 1 (`compat.check_graph`)** runs before compilation/linking in **both projects (`project.lua`) and ports (`port.lua`)**. If a `gcc-only` port is explicitly forced to `[static]` and combined with any Clang static library (or a Clang consumer), `gcpkg` fails immediately with `E_COMPILER_STATIC_MIX`, naming the offending GCC-only static port, the conflicting Clang static libraries/consumer, the exact dependency path, and concrete fix hints (keep `[shared]` default or unify on GCC).
-   - **Gate 2 (`elf.lua` + `compat.verify_artifact`)** inspects `.comment` sections (`readelf -p .comment`) on installed ELFs and `.a` archives to detect real binary compiler provenance (`gcc` vs `clang`) and catch silent static fallbacks (`W_GCC_ONLY_EXPECTED_SHARED`) or mixed-compiler objects inside a single archive (`E_COMPILER_STATIC_MIX`).
-   - A `gcc-only` port with `abi_surface = "cxx"` implicitly restricts `stdlib_support = { "libstdc++" }` and is rejected under `abi.cxx_stdlib: libc++` (`E_STDLIB_UNSUPPORTED`) even when built as `.so`.
-
+- 凡能通过干净补丁支持 Clang 静态构建的库，均采用 Clang 构建；
+- 仅对真正无法用 Clang 编译的库（如 GNU Fortran 或强依赖 GCC 专有扩展）标记 `compiler_policy: gcc-only` 并节点级覆写 `@c-driver` 为 `plugins/toolchain/drivers/gcc`；
+- `gcc-only` 端口默认产出共享库（`.so`），将 GCC 运行时封装在清晰动态符号边界内，供 Clang 消费方安全链接；若强行将 `gcc-only` 改为 `[static]` 并与 Clang 静态库混链，Gate 1/2 立即以 `E_COMPILER_STATIC_MIX` 拦截。

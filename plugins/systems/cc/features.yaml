@@ -1,0 +1,38 @@
+schema: 2
+port: plugins/systems/cc
+version: "2.0.0"
+version_range: "2.0.0..99.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/adjfangjiawei/gcpkg"
+description: "Direct C/C++ compile, archive, shared-lib, and link build-system plugin (zero cmake/ninja/make dependency)"
+abi_surface: tool
+provides:
+  - { cap: "@build-system", traits: ["cc"] }
+  - { cap: "@build-system:cc" }
+plugin:
+  entry: "share/gcpkg/plugin.lua"
+permissions:
+  exec: true
+default_mode: builtin
+
+modes:
+  builtin:
+    build_dependencies: []
+    runtime_dependencies: []
+
+features:
+  default:
+    default: true
+    description: "Standard C/C++ toolchain coordinator (includes pkgconf)"
+    runtime_requires: ["plugins/toolchain/c-toolchain"]
+    conflicts: ["bootstrap"]
+  bootstrap:
+    default: false
+    description: "Bootstrap-safe C/C++ direct compile without pkgconf (for building ports/pkgconf from source)"
+    runtime_requires: ["plugins/toolchain/c-toolchain[bootstrap]"]
+    conflicts: ["default"]
+
+build_system:
+  name: cc
+  priority: 5
+  bootstrap: true

@@ -1,0 +1,25 @@
+schema: 2
+port: plugins/acquire/libcurl
+version: "1.0.0"
+description: "Native libcurl HTTP/HTTPS downloader plugin (decoupled from ports/curl/libcurl mode/version/pin)"
+provides:
+  - "@http"
+default_provider: false
+stage0_fallback: "plugins/acquire/curl-http"
+stage0_dep_overrides:
+  "ports/curl/cli": { mode: "external" }
+cache_impact: transport
+permissions:
+  net: true
+  isolation: subprocess
+plugin:
+  entry: "plugin.lua"
+build_dependencies:
+  - "plugins/systems/cc[bootstrap]"
+  - "ports/curl/libcurl"
+runtime_dependencies:
+  - "ports/curl/libcurl"
+  - "plugins/acquire/proxy"
+  - "@os"
+  - "@arch"
+  - "@libc"

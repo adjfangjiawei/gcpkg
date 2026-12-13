@@ -1,0 +1,19 @@
+schema: 2
+port: plugins/channels/vcpkg
+version: "1.0.0"
+description: "vcpkg external installed-tree importer channel backed strictly by sys-ports/vcpkg-cli"
+provides:
+  - "@channel:vcpkg"
+cache_impact: build
+permissions:
+  fs_read: "*"
+  env_read:
+    - "VCPKG_ROOT"
+    - "VCPKG_DEFAULT_TRIPLET"
+  exec: true
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "sys-ports/vcpkg-cli"
+  - "plugins/channels/external"

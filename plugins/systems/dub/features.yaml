@@ -1,0 +1,27 @@
+schema: 2
+port: plugins/systems/dub
+version: "2.0.0"
+version_range: "2.0.0..99.99.99"
+license: "MIT"
+homepage: "https://dub.pm"
+description: "D language DUB build-system plugin (hermetic --skip-registry=all default, explicit ports/dlang)"
+abi_surface: tool
+provides:
+  - { cap: "@build-system", traits: ["dub"] }
+  - { cap: "@build-system:dub" }
+plugin:
+  entry: "share/gcpkg/plugin.lua"
+permissions:
+  exec: true
+default_mode: builtin
+
+modes:
+  builtin:
+    build_dependencies: []
+    runtime_dependencies:
+      - "ports/dlang"
+
+build_system:
+  name: dub
+  priority: 110
+  markers: ["dub.json", "dub.sdl"]

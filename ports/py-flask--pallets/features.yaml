@@ -1,28 +1,39 @@
-schema: 1
-port: py-flask--pallets
-version: "3.1.3"
-version_range: "3.0.0..8.99.99"
-license: "BSD-3-Clause"
-homepage: "https://flask.palletsprojects.com"
-description: "Lightweight WSGI web application framework for Python"
+schema: 2
+port: ports/py-flask--pallets
+version: 3.1.3
+version_range: 3.0.0..8.99.99
+license: BSD-3-Clause
+homepage: https://flask.palletsprojects.com
+description: Lightweight WSGI web application framework for Python
+url_template: https://codeload.github.com/pallets/flask/tar.gz/refs/tags/{version}
 abi_surface: tool
-compat_ring: 0
-url_template: "https://codeload.github.com/pallets/flask/tar.gz/refs/tags/{version}"
-source:
-  url: "https://codeload.github.com/pallets/flask/tar.gz/refs/tags/3.1.3"
-  strip: 1
-dependencies: ["py-werkzeug--pallets", "py-jinja2--pallets", "py-itsdangerous--pallets", "py-click--pallets", "py-blinker--pallets-eco", "toolchains/python", "systems/python"]
-
+exports_link_artifacts: false
 options:
   compile_bytecode:
-    type: "bool"
+    type: bool
     default: true
-    flag_on: "--compile"
-    flag_off: "--no-compile"
-    description: "Compile Python source files to bytecode"
-
+    flag_on: --compile
+    flag_off: --no-compile
+    description: Compile Python source files to bytecode
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/pallets/flask/tar.gz/refs/tags/3.1.3
+      strip: 1
+    build_dependencies:
+    - ports/python
+    - plugins/systems/python
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies:
+    - ports/py-werkzeug--pallets
+    - ports/py-jinja2--pallets
+    - ports/py-itsdangerous--pallets
+    - ports/py-click--pallets
+    - ports/py-blinker--pallets-eco
 features:
   default:
     default: true
-    description: "Install py-flask into store site-packages"
+    description: Install py-flask into store site-packages
     args: []

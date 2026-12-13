@@ -1,47 +1,66 @@
--- R20 hard write boundary.
+-- gcpkg.paths -- Fail-closed write boundary with symlink-escape protection (Boundary #57).
 --
--- gcpkg may only CREATE files inside the package store or the directory
--- that holds the gcpkg BINARY (dirname(gcpkg.exe)).  Every implicit state
--- config, user config, toolchain state, proxy yaml) lives under the store.
--- There are NO exceptions: not even directories named by the user on the
--- command line.  The check is fail-closed: a write before the boundary is
--- configured, or a write outside these two roots, raises an error instead
--- of creating a file.
+-- Writes are permitted ONLY inside the configured store root, the program root,
+-- or explicitly allowed project/workspace roots. For nonexistent target paths,
+-- `norm()` walks upward to the nearest existing ancestor and calls `realpath()`
+-- BEFORE re-appending remaining segments so a symlinked parent directory can
+-- NEVER escape the write boundary.
 local util = require("gcpkg.util")
+local sys = gcpkg.sys
 
-local M = { roots = {}, configured = false }
+local M = { roots = {}, base_roots = nil, configured = false }
 
-local function norm(p)
+local function canonicalize(p)
     local abs = util.abs(util.join(tostring(p or "")))
-    if gcpkg and gcpkg.sys and type(gcpkg.sys.realpath) == "function" then
-        local ok, can = pcall(gcpkg.sys.realpath, abs)
-        if ok and type(can) == "string" and can ~= "" then
-            return can
-        end
+    if not sys or type(sys.realpath) ~= "function" then
+        return abs
     end
-    return abs
+    -- Walk up to the nearest existing ancestor so symlinked ancestors are always resolved.
+    local cur = abs
+    local tail = {}
+    while true do
+        if sys.exists and sys.exists(cur) then
+            local ok, can = pcall(sys.realpath, cur)
+            local base = (ok and type(can) == "string" and can ~= "") and can or cur
+            if #tail == 0 then
+                return util.join(base)
+            end
+            local rev = {}
+            for i = #tail, 1, -1 do rev[#rev + 1] = tail[i] end
+            return util.join(base, table.concat(rev, "/"))
+        end
+        local parent = util.dirname(cur)
+        if parent == cur or parent == "" then
+            return abs
+        end
+        local base = util.basename(cur)
+        if base ~= "" then tail[#tail + 1] = base end
+        cur = parent
+    end
+end
+
+M.norm = canonicalize
+
+-- Canonicalize ONLY the parent directory of `p`, preserving the final path component
+-- without following a final-component symlink (Boundary #79: safe symlink unlink/replace).
+function M.norm_parent(p)
+    local abs = util.abs(util.join(tostring(p or "")))
+    local parent = util.dirname(abs)
+    local base = util.basename(abs)
+    if parent == abs or parent == "" or base == "" then
+        return canonicalize(abs)
+    end
+    return util.join(canonicalize(parent), base)
 end
 
 local function program_root()
-    -- C++ registers gcpkg.exe as the absolute, canonicalized binary path.
-    -- Its directory is the ONLY second writable root.
     local e = gcpkg and gcpkg.exe
     if type(e) == "string" and e ~= "" and util.isabs(e) then
-        return norm(util.dirname(e))
-    end
-    -- Fallback for standalone Lua tooling (no embedded engine).
-    for entry in tostring(package.path or ""):gmatch("([^;]+)") do
-        local normE = entry:gsub("\\", "/")
-        local d = normE:match("^(.*)/lua/%?/init%.lua$")
-               or normE:match("^(.*)/lua/%?%.lua$")
-        if d and d ~= "" then
-            return norm(d)
-        end
+        return canonicalize(util.dirname(e))
     end
     return nil
 end
 
--- Directory that holds the gcpkg program/lua modules (writable root #2).
 function M.program_root()
     return program_root()
 end
@@ -50,13 +69,12 @@ function M.store_root()
     return M.roots[1] or error("gcpkg.paths: store root is not configured")
 end
 
--- All implicit state lives in <store>/.gcpkg, never in $HOME.
 function M.state_root()
     return util.join(M.store_root(), ".gcpkg")
 end
 
 function M.configure(store_root)
-    local list = { norm(store_root) }
+    local list = { canonicalize(store_root) }
     local pr = program_root()
     if pr then list[#list + 1] = pr end
     local seen, out = {}, {}
@@ -72,28 +90,18 @@ function M.configure(store_root)
     return M.roots
 end
 
--- Allow an explicit user-targeted project/workspace directory as writable
--- during project/workspace CLI commands (`new`, `add`, `build`, `inject`, ...).
--- Port builds still run under `store_only()` so ports can never write outside
--- the store / program directory.
 function M.allow_root(dir)
-    if not M.configured or not dir or tostring(dir) == "" then
-        return
-    end
-    local r = norm(dir)
+    if not M.configured or not dir or tostring(dir) == "" then return end
+    local r = canonicalize(dir)
     for _, existing in ipairs(M.roots) do
         if existing == r then return end
     end
     M.roots[#M.roots + 1] = r
 end
 
--- Run `fn` with writes strictly confined to the store + program directory.
 function M.store_only(fn)
-    if not M.configured or not M.base_roots then
-        return fn()
-    end
+    if not M.configured or not M.base_roots then return fn() end
     local saved = M.roots
-    -- Shallow copy so any allow_root() inside fn() cannot mutate M.base_roots.
     M.roots = { table.unpack(M.base_roots) }
     local res = table.pack(pcall(fn))
     M.roots = saved
@@ -101,28 +109,67 @@ function M.store_only(fn)
     return table.unpack(res, 2, res.n)
 end
 
-local function inside(path, root)
-    local okB, bus = pcall(require, "gcpkg.bus")
-    local pl = (okB and bus and not bus._activating) and bus.select_service("platform") or nil
-    if pl and type(pl.is_inside) == "function" then
-        return pl.is_inside(path, root) == true
+local function is_windows_host()
+    return sys and sys.path_sep and sys.path_sep() == ";"
+end
+
+function M.is_inside(path, root)
+    local p = canonicalize(path)
+    local r = canonicalize(root)
+    if is_windows_host() then
+        p = p:lower()
+        r = r:lower()
     end
-    local sep = (pl and pl.sep) or "/"
-    if root == sep then return path:sub(1, #sep) == sep end
-    return path == root or path:sub(1, #root + #sep) == root .. sep
+    if r == "/" or r:match("^%a:/$") then
+        return p:sub(1, #r) == r
+    end
+    return p == r or p:sub(1, #r + 1) == r .. "/"
 end
 
 function M.assert_write(path)
     if not M.configured then
-        error("gcpkg: write attempted before the store boundary was configured: "
-              .. tostring(path))
+        error("gcpkg: write attempted before the store boundary was configured: " .. tostring(path))
     end
-    local p = norm(path)
+    local p = canonicalize(path)
     for _, r in ipairs(M.roots) do
-        if inside(p, r) then return true end
+        if M.is_inside(p, r) then return true end
     end
-    error("gcpkg: refusing to write outside the store / program directory: "
+    error("E_SANDBOX_VIOLATION: refusing to write outside allowed roots: "
           .. p .. " (allowed: " .. table.concat(M.roots, ", ") .. ")")
+end
+
+-- Safe check for unlinking/replacing `path` (Boundary #79): verifies the canonical parent
+-- directory is inside allowed roots WITHOUT following a final-component symlink, so
+-- removing `<store>/pkg/<key>/include/foo.h -> /usr/include/foo.h` unlinks ONLY the
+-- symlink itself while still blocking any symlinked ancestor escape!
+function M.assert_unlink_safe(path)
+    if not M.configured then
+        error("gcpkg: unlink attempted before the store boundary was configured: " .. tostring(path))
+    end
+    local p = M.norm_parent(path)
+    for _, r in ipairs(M.roots) do
+        if M.is_inside(p, r) then return true end
+    end
+    error("E_SANDBOX_VIOLATION: refusing to unlink outside allowed roots: "
+          .. p .. " (allowed: " .. table.concat(M.roots, ", ") .. ")")
+end
+
+function M.assert_symlink_safe(target, link, opts)
+    M.assert_unlink_safe(link)
+    if opts and opts.allow_external_target == true then
+        return true
+    end
+    local resolvedTarget
+    if util.isabs(target) then
+        resolvedTarget = canonicalize(target)
+    else
+        resolvedTarget = canonicalize(util.join(util.dirname(link), target))
+    end
+    for _, r in ipairs(M.roots) do
+        if M.is_inside(resolvedTarget, r) then return true end
+    end
+    error("E_SANDBOX_VIOLATION: refusing symlink escaping allowed roots: "
+          .. tostring(link) .. " -> " .. tostring(target))
 end
 
 return M

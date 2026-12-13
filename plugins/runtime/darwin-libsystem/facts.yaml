@@ -1,0 +1,4 @@
+runtime: "darwin-libsystem"
+kind: "libc"
+sonames: ["/usr/lib/libSystem.B.dylib"]
+default_interp: "/usr/lib/dyld"

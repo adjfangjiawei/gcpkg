@@ -1,47 +1,57 @@
-schema: 1
-port: suites/physics-game
-version: "1.0.0"
-version_range: "1.0.0..99.99.99"
-compat_ring: 0
-license: "MIT"
-homepage: "https://box2d.org"
-description: "Modular umbrella bundle for game physics, ECS, math, and navmesh (box2d, bullet3, joltphysics, recastnavigation, entt, flecs, glm)"
-dependencies: []
-
-options: {}
+schema: 2
+port: ports/suites/physics-game
+version: 1.0.0
+version_range: 1.0.0..99.99.99
+license: MIT
+homepage: https://box2d.org
+description: Modular umbrella bundle for game physics, ECS, math, and navmesh (box2d, bullet3, joltphysics, recastnavigation,
+  entt, flecs, glm)
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   entt:
     default: true
-    description: "EnTT C++ ECS framework"
-    requires: ["entt--skypjack"]
+    description: EnTT C++ ECS framework
     args: []
+    runtime_requires:
+    - ports/entt--skypjack
   flecs:
     default: true
-    description: "Flecs C/C++ ECS framework"
-    requires: ["flecs--sandermertens"]
+    description: Flecs C/C++ ECS framework
     args: []
+    runtime_requires:
+    - ports/flecs--sandermertens
   glm:
     default: true
-    description: "OpenGL Mathematics (GLM)"
-    requires: ["glm--g-truc"]
+    description: OpenGL Mathematics (GLM)
     args: []
+    runtime_requires:
+    - ports/glm--g-truc
   box2d:
     default: true
-    description: "Box2D 2D physics engine"
-    requires: ["box2d--erincatto"]
+    description: Box2D 2D physics engine
     args: []
+    runtime_requires:
+    - ports/box2d--erincatto
   recastnavigation:
     default: true
-    description: "Recast & Detour navmesh suite"
-    requires: ["recastnavigation"]
+    description: Recast & Detour navmesh suite
     args: []
+    runtime_requires:
+    - ports/recastnavigation
   bullet3:
     default: false
-    description: "Bullet 3D physics engine"
-    requires: ["bullet--bulletphysics"]
+    description: Bullet 3D physics engine
     args: []
+    runtime_requires:
+    - ports/bullet--bulletphysics
   joltphysics:
     default: false
-    description: "Jolt 3D physics engine"
-    requires: ["joltphysics--jrouwe"]
+    description: Jolt 3D physics engine
     args: []
+    runtime_requires:
+    - ports/joltphysics--jrouwe

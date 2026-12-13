@@ -1,111 +1,154 @@
-schema: 1
-port: raylib--raysan5
-version: "6.2"
-version_range: "6.0.0..11.99.99"
-license: "Zlib"
-homepage: "https://www.raylib.com"
-description: "Simple and easy-to-use library to enjoy videogames programming"
+schema: 2
+port: ports/raylib--raysan5
+version: '6.2'
+version_range: 6.0.0..11.99.99
+license: Zlib
+homepage: https://www.raylib.com
+description: Simple and easy-to-use library to enjoy videogames programming
+url_template: https://codeload.github.com/raysan5/raylib/tar.gz/refs/tags/{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/raysan5/raylib/tar.gz/refs/tags/{version}"
-source:
-  strip: 1
-  url: "https://codeload.github.com/raysan5/raylib/tar.gz/refs/tags/6.2"
-dependencies: []
-channels:
-  apt: "libraylib-dev"
-  brew: "raylib"
-  pacman: "raylib"
-  vcpkg: "raylib"
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   build_examples:
-    type: "bool"
+    type: bool
     default: false
-    define: "BUILD_EXAMPLES"
-    description: "Build raylib examples"
+    define: BUILD_EXAMPLES
+    description: Build raylib examples
   platform:
-    type: "enum"
-    default: "Desktop"
-    values: ["Desktop", "Web", "Android", "Raspberry Pi", "DRM", "SDL"]
-    define: "PLATFORM"
-    description: "Target platform backend for raylib"
+    type: enum
+    default: Desktop
+    values:
+    - Desktop
+    - Web
+    - Android
+    - Raspberry Pi
+    - DRM
+    - SDL
+    define: PLATFORM
+    description: Target platform backend for raylib
   opengl_version:
-    type: "enum"
-    default: "OFF"
-    values: ["OFF", "4.3", "3.3", "2.1", "1.1", "ES 2.0", "ES 3.0"]
-    define: "OPENGL_VERSION"
-    description: "Force a specific OpenGL version (OFF = auto)"
+    type: enum
+    default: 'OFF'
+    values:
+    - 'OFF'
+    - '4.3'
+    - '3.3'
+    - '2.1'
+    - '1.1'
+    - ES 2.0
+    - ES 3.0
+    define: OPENGL_VERSION
+    description: Force a specific OpenGL version (OFF = auto)
   use_external_glfw:
-    type: "enum"
-    default: "OFF"
-    values: ["OFF", "ON", "IF_POSSIBLE"]
-    define: "USE_EXTERNAL_GLFW"
-    description: "Link raylib against system/port GLFW instead of bundled"
+    type: enum
+    default: 'OFF'
+    values:
+    - 'OFF'
+    - 'ON'
+    - IF_POSSIBLE
+    define: USE_EXTERNAL_GLFW
+    description: Link raylib against system/port GLFW instead of bundled
   support_fileformat_jpg:
-    type: "bool"
+    type: bool
     default: false
-    define: "SUPPORT_FILEFORMAT_JPG"
-    description: "Enable JPEG image loading"
+    define: SUPPORT_FILEFORMAT_JPG
+    description: Enable JPEG image loading
   use_wayland:
-    type: "bool"
+    type: bool
     default: false
-    define: "USE_WAYLAND"
-    description: "Build raylib with Wayland display backend instead of X11"
+    define: USE_WAYLAND
+    description: Build raylib with Wayland display backend instead of X11
   glfw_build_x11:
-    type: "bool"
+    type: bool
     default: true
-    define: "GLFW_BUILD_X11"
-    description: "Enable X11 support in bundled GLFW"
+    define: GLFW_BUILD_X11
+    description: Enable X11 support in bundled GLFW
   glfw_build_wayland:
-    type: "bool"
+    type: bool
     default: false
-    define: "GLFW_BUILD_WAYLAND"
-    description: "Enable Wayland support in bundled GLFW"
-
+    define: GLFW_BUILD_WAYLAND
+    description: Enable Wayland support in bundled GLFW
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      url: https://codeload.github.com/raysan5/raylib/tar.gz/refs/tags/6.2
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/systems/cmake
+    - plugins/recipe
+    runtime_dependencies: []
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/apt
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/apt
+      package: libraylib-dev
+    when:
+      os: linux
+  brew:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/brew
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/brew
+      package: raylib
+    when:
+      os: macos
+  pacman:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/pacman
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/pacman
+      package: raylib
+    when:
+      os: linux
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: raylib
 features:
   no-tests:
     default: false
-    description: "Skip examples/tests"
-    args: ["-DBUILD_EXAMPLES=OFF"]
+    description: Skip examples/tests
+    args:
+    - -DBUILD_EXAMPLES=OFF
   static:
     default: true
-    description: "Build static libraylib.a"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
+    description: Build static libraylib.a
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libraylib.so"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Build shared libraylib.so
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static
   cmake:
     default: true
-    description: "Build from source via CMake + Ninja (default)"
-    requires: ["systems/cmake"]
-    conflicts: ["system", "apt", "brew", "pacman", "vcpkg"]
-  system:
-    default: false
-    description: "Install via channels/system (scope=system)"
-    requires: ["channels/system"]
-    conflicts: ["cmake", "apt", "brew", "pacman", "vcpkg"]
-  apt:
-    default: false
-    description: "Install via channels/apt (libraylib-dev) (scope=system)"
-    requires: ["channels/apt"]
-    conflicts: ["cmake", "system", "brew", "pacman", "vcpkg"]
-  brew:
-    default: false
-    description: "Install via channels/brew (raylib) (scope=system)"
-    requires: ["channels/brew"]
-    conflicts: ["cmake", "system", "apt", "pacman", "vcpkg"]
-  pacman:
-    default: false
-    description: "Install via channels/pacman (raylib) (scope=system)"
-    requires: ["channels/pacman"]
-    conflicts: ["cmake", "system", "apt", "brew", "vcpkg"]
-  vcpkg:
-    default: false
-    description: "Install via channels/vcpkg (raylib) (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["cmake", "system", "apt", "brew", "pacman"]
+    description: Build from source via CMake + Ninja (default)
+    build_requires:
+    - plugins/systems/cmake

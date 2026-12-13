@@ -1,202 +1,232 @@
-schema: 1
-port: glm--g-truc
-version: "1.0.3"
-version_range: "1.0.0..6.99.99"
-license: "MIT"
-homepage: "https://github.com/g-truc/glm"
-description: "OpenGL Mathematics (GLM): header-only C++ math library for graphics software"
+schema: 2
+port: ports/glm--g-truc
+version: 1.0.3
+version_range: 1.0.0..6.99.99
+license: MIT
+homepage: https://github.com/g-truc/glm
+description: 'OpenGL Mathematics (GLM): header-only C++ math library for graphics software'
+url_template: https://codeload.github.com/g-truc/glm/tar.gz/refs/tags/{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/g-truc/glm/tar.gz/refs/tags/{version}"
-source:
-  url: "https://codeload.github.com/g-truc/glm/tar.gz/refs/tags/1.0.3"
-  strip: 1
-dependencies: ["systems/cmake"]
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   glm_build_install:
-    type: "bool"
+    type: bool
     default: false
-    define: "GLM_BUILD_INSTALL"
-    description: "Generate the install target"
+    define: GLM_BUILD_INSTALL
+    description: Generate the install target
   glm_build_tests:
-    type: "bool"
+    type: bool
     default: false
-    define: "GLM_BUILD_TESTS"
-    description: "Build the test programs"
+    define: GLM_BUILD_TESTS
+    description: Build the test programs
   glm_disable_auto_detection:
-    type: "bool"
+    type: bool
     default: false
-    define: "GLM_DISABLE_AUTO_DETECTION"
-    description: "Disable platform, compiler, arch and C++ language detection"
+    define: GLM_DISABLE_AUTO_DETECTION
+    description: Disable platform, compiler, arch and C++ language detection
   glm_enable_cxx_11:
-    type: "bool"
+    type: bool
     default: false
-    define: "GLM_ENABLE_CXX_11"
-    description: "Enable C++ 11"
+    define: GLM_ENABLE_CXX_11
+    description: Enable C++ 11
   glm_enable_cxx_14:
-    type: "bool"
+    type: bool
     default: false
-    define: "GLM_ENABLE_CXX_14"
-    description: "Enable C++ 14"
+    define: GLM_ENABLE_CXX_14
+    description: Enable C++ 14
   glm_enable_cxx_17:
-    type: "bool"
+    type: bool
     default: true
-    define: "GLM_ENABLE_CXX_17"
-    description: "Enable C++ 17"
+    define: GLM_ENABLE_CXX_17
+    description: Enable C++ 17
   glm_enable_cxx_20:
-    type: "bool"
+    type: bool
     default: false
-    define: "GLM_ENABLE_CXX_20"
-    description: "Enable C++ 20"
+    define: GLM_ENABLE_CXX_20
+    description: Enable C++ 20
   glm_enable_cxx_98:
-    type: "bool"
+    type: bool
     default: false
-    define: "GLM_ENABLE_CXX_98"
-    description: "Enable C++ 98"
+    define: GLM_ENABLE_CXX_98
+    description: Enable C++ 98
   glm_enable_fast_math:
-    type: "bool"
+    type: bool
     default: false
-    define: "GLM_ENABLE_FAST_MATH"
-    description: "Enable fast math optimizations"
+    define: GLM_ENABLE_FAST_MATH
+    description: Enable fast math optimizations
   glm_enable_lang_extensions:
-    type: "bool"
+    type: bool
     default: false
-    define: "GLM_ENABLE_LANG_EXTENSIONS"
-    description: "Enable language extensions"
+    define: GLM_ENABLE_LANG_EXTENSIONS
+    description: Enable language extensions
   glm_enable_simd_avx:
-    type: "bool"
+    type: bool
     default: false
-    define: "GLM_ENABLE_SIMD_AVX"
-    description: "Enable AVX optimizations"
+    define: GLM_ENABLE_SIMD_AVX
+    description: Enable AVX optimizations
   glm_enable_simd_avx2:
-    type: "bool"
+    type: bool
     default: false
-    define: "GLM_ENABLE_SIMD_AVX2"
-    description: "Enable AVX2 optimizations"
+    define: GLM_ENABLE_SIMD_AVX2
+    description: Enable AVX2 optimizations
   glm_enable_simd_sse2:
-    type: "bool"
+    type: bool
     default: false
-    define: "GLM_ENABLE_SIMD_SSE2"
-    description: "Enable SSE2 optimizations"
+    define: GLM_ENABLE_SIMD_SSE2
+    description: Enable SSE2 optimizations
   glm_enable_simd_sse3:
-    type: "bool"
+    type: bool
     default: false
-    define: "GLM_ENABLE_SIMD_SSE3"
-    description: "Enable SSE3 optimizations"
+    define: GLM_ENABLE_SIMD_SSE3
+    description: Enable SSE3 optimizations
   glm_enable_simd_sse4_1:
-    type: "bool"
+    type: bool
     default: false
-    define: "GLM_ENABLE_SIMD_SSE4_1"
-    description: "Enable SSE 4.1 optimizations"
+    define: GLM_ENABLE_SIMD_SSE4_1
+    description: Enable SSE 4.1 optimizations
   glm_enable_simd_sse4_2:
-    type: "bool"
+    type: bool
     default: false
-    define: "GLM_ENABLE_SIMD_SSE4_2"
-    description: "Enable SSE 4.2 optimizations"
+    define: GLM_ENABLE_SIMD_SSE4_2
+    description: Enable SSE 4.2 optimizations
   glm_enable_simd_ssse3:
-    type: "bool"
+    type: bool
     default: false
-    define: "GLM_ENABLE_SIMD_SSSE3"
-    description: "Enable SSSE3 optimizations"
+    define: GLM_ENABLE_SIMD_SSSE3
+    description: Enable SSSE3 optimizations
   glm_force_pure:
-    type: "bool"
+    type: bool
     default: false
-    define: "GLM_FORCE_PURE"
-    description: "Force 'pure' instructions"
+    define: GLM_FORCE_PURE
+    description: Force 'pure' instructions
   glm_perf_test_enable:
-    type: "bool"
+    type: bool
     default: false
-    define: "GLM_PERF_TEST_ENABLE"
-    description: "CMake define -DGLM_PERF_TEST_ENABLE"
+    define: GLM_PERF_TEST_ENABLE
+    description: CMake define -DGLM_PERF_TEST_ENABLE
   glm_quiet:
-    type: "bool"
+    type: bool
     default: true
-    define: "GLM_QUIET"
-    description: "CMake define -DGLM_QUIET"
-
+    define: GLM_QUIET
+    description: CMake define -DGLM_QUIET
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/g-truc/glm/tar.gz/refs/tags/1.0.3
+      strip: 1
+    build_dependencies:
+    - plugins/systems/cmake
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    - plugins/systems/cc
+    runtime_dependencies: []
 features:
   compiled:
     default: true
-    description: "Build the compiled library (GLM_BUILD_LIBRARY=ON, target glm::glm); either/or with header-only"
-    conflicts: ["header-only"]
-    args: ["-DGLM_BUILD_LIBRARY=ON"]
+    description: Build the compiled library (GLM_BUILD_LIBRARY=ON, target glm::glm); either/or with header-only
+    args:
+    - -DGLM_BUILD_LIBRARY=ON
+    conflicts:
+    - header-only
   header-only:
     default: false
-    description: "Header-only mode (GLM_BUILD_LIBRARY=OFF): glm::glm is an INTERFACE target over glm::glm-header-only; either/or with compiled"
-    conflicts: ["compiled", "shared"]
-    args: ["-DGLM_BUILD_LIBRARY=OFF"]
+    description: 'Header-only mode (GLM_BUILD_LIBRARY=OFF): glm::glm is an INTERFACE target over glm::glm-header-only; either/or
+      with compiled'
+    args:
+    - -DGLM_BUILD_LIBRARY=OFF
+    conflicts:
+    - compiled
+    - shared
   static:
     default: true
-    description: "Compile a static library (BUILD_SHARED_LIBS=OFF); either/or with shared"
-    conflicts: ["shared"]
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    description: Compile a static library (BUILD_SHARED_LIBS=OFF); either/or with shared
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Compile a shared library (BUILD_SHARED_LIBS=ON); needs the compiled feature"
-    conflicts: ["static"]
-    args: ["-DBUILD_SHARED_LIBS=ON"]
+    description: Compile a shared library (BUILD_SHARED_LIBS=ON); needs the compiled feature
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static
   tests:
     default: true
-    description: "Build and run upstream's unit tests (GLM_BUILD_TESTS=ON, GLM_TEST_ENABLE=ON): one program per test file under test/{bug,core,ext,gtc,gtx}, registered with CTest via include(CTest)"
-    args: ["-DGLM_BUILD_TESTS=ON", "-DGLM_TEST_ENABLE=ON"]
+    description: 'Build and run upstream''s unit tests (GLM_BUILD_TESTS=ON, GLM_TEST_ENABLE=ON): one program per test file
+      under test/{bug,core,ext,gtc,gtx}, registered with CTest via include(CTest)'
+    args:
+    - -DGLM_BUILD_TESTS=ON
+    - -DGLM_TEST_ENABLE=ON
   no-tests:
     default: false
-    description: "Opt out of the test programs"
-    conflicts: ["tests"]
-    args: ["-DGLM_BUILD_TESTS=OFF"]
+    description: Opt out of the test programs
+    args:
+    - -DGLM_BUILD_TESTS=OFF
+    conflicts:
+    - tests
   install:
     default: true
-    description: "Install the header tree plus upstream's CONFIG package (share/glm/glmConfig.cmake, namespace glm::) (GLM_BUILD_INSTALL=ON)"
-    args: ["-DGLM_BUILD_INSTALL=ON"]
+    description: Install the header tree plus upstream's CONFIG package (share/glm/glmConfig.cmake, namespace glm::) (GLM_BUILD_INSTALL=ON)
+    args:
+    - -DGLM_BUILD_INSTALL=ON
   no-install:
     default: false
-    description: "Opt out of the install capability (same switch, reversed)"
-    conflicts: ["install"]
-    args: ["-DGLM_BUILD_INSTALL=OFF"]
+    description: Opt out of the install capability (same switch, reversed)
+    args:
+    - -DGLM_BUILD_INSTALL=OFF
+    conflicts:
+    - install
   pkgconfig:
     default: true
-    description: "Write lib/pkgconfig/glm.pc for the installed tree (upstream ships none); in compiled mode it carries -lglm"
+    description: Write lib/pkgconfig/glm.pc for the installed tree (upstream ships none); in compiled mode it carries -lglm
     args: []
   no-pkgconfig:
     default: false
-    description: "Opt out of the generated pkg-config file"
-    conflicts: ["pkgconfig"]
+    description: Opt out of the generated pkg-config file
     args: []
+    conflicts:
+    - pkgconfig
   cmake-package:
     default: true
-    description: "Assert upstream's glmConfig.cmake and glmConfigVersion.cmake are installed"
+    description: Assert upstream's glmConfig.cmake and glmConfigVersion.cmake are installed
     args: []
   no-cmake-package:
     default: false
-    description: "Opt out of the CONFIG package check"
-    conflicts: ["cmake-package"]
+    description: Opt out of the CONFIG package check
     args: []
+    conflicts:
+    - cmake-package
   sanity:
     default: true
-    description: "Compile, link and run a consumer against the INSTALLED headers (cross, mat4*vec4, quaternion rotation)"
+    description: Compile, link and run a consumer against the INSTALLED headers (cross, mat4*vec4, quaternion rotation)
     args: []
   no-sanity:
     default: false
-    description: "Opt out of the installed-tree consumer check"
-    conflicts: ["sanity"]
+    description: Opt out of the installed-tree consumer check
     args: []
+    conflicts:
+    - sanity
   docs:
     default: true
-    description: "Install readme.md, manual.md and the upstream doc/ folder into share/doc/glm"
+    description: Install readme.md, manual.md and the upstream doc/ folder into share/doc/glm
     args: []
   no-docs:
     default: false
-    description: "Opt out of the documentation install"
-    conflicts: ["docs"]
+    description: Opt out of the documentation install
     args: []
+    conflicts:
+    - docs
   license:
     default: true
-    description: "Install upstream's copying.txt (and a LICENSE copy of it) into share/doc/glm"
+    description: Install upstream's copying.txt (and a LICENSE copy of it) into share/doc/glm
     args: []
   no-license:
     default: false
-    description: "Opt out of the license install"
-    conflicts: ["license"]
+    description: Opt out of the license install
     args: []
+    conflicts:
+    - license

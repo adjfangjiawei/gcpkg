@@ -1,47 +1,57 @@
-schema: 1
-port: suites/crypto
-version: "1.0.0"
-version_range: "1.0.0..99.99.99"
-compat_ring: 0
-license: "Apache-2.0"
-homepage: "https://www.openssl.org"
-description: "Modular umbrella bundle for C/C++ cryptography libraries (openssl, mbedtls, libsodium, blake3, monocypher, argon2, liboqs)"
-dependencies: []
-
-options: {}
+schema: 2
+port: ports/suites/crypto
+version: 1.0.0
+version_range: 1.0.0..99.99.99
+license: Apache-2.0
+homepage: https://www.openssl.org
+description: Modular umbrella bundle for C/C++ cryptography libraries (openssl, mbedtls, libsodium, blake3, monocypher, argon2,
+  liboqs)
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   monocypher:
     default: true
-    description: "Monocypher auditable C crypto"
-    requires: ["monocypher--loup-vaillant"]
+    description: Monocypher auditable C crypto
     args: []
+    runtime_requires:
+    - ports/monocypher--loup-vaillant
   blake3:
     default: true
-    description: "BLAKE3 cryptographic hash"
-    requires: ["blake3--blake3-team"]
+    description: BLAKE3 cryptographic hash
     args: []
+    runtime_requires:
+    - ports/blake3--blake3-team
   argon2:
     default: true
-    description: "Argon2 password hashing"
-    requires: ["argon2--p-h-c"]
+    description: Argon2 password hashing
     args: []
+    runtime_requires:
+    - ports/argon2--p-h-c
   openssl:
     default: false
-    description: "OpenSSL TLS/crypto"
-    requires: ["openssl"]
+    description: OpenSSL TLS/crypto
     args: []
+    runtime_requires:
+    - ports/openssl
   mbedtls:
     default: false
-    description: "Mbed TLS"
-    requires: ["mbedtls--mbed-tls"]
+    description: Mbed TLS
     args: []
+    runtime_requires:
+    - ports/mbedtls--mbed-tls
   libsodium:
     default: false
-    description: "libsodium modern crypto"
-    requires: ["libsodium--jedisct1"]
+    description: libsodium modern crypto
     args: []
+    runtime_requires:
+    - ports/libsodium--jedisct1
   liboqs:
     default: false
-    description: "Open Quantum Safe post-quantum crypto"
-    requires: ["liboqs--open-quantum-safe"]
+    description: Open Quantum Safe post-quantum crypto
     args: []
+    runtime_requires:
+    - ports/liboqs--open-quantum-safe

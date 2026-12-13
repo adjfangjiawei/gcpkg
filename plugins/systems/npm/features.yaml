@@ -1,0 +1,27 @@
+schema: 2
+port: plugins/systems/npm
+version: "2.0.0"
+version_range: "2.0.0..99.99.99"
+license: "MIT"
+homepage: "https://nodejs.org"
+description: "npm/Node.js build-system plugin (hermetic --offline default, isolated npm_config_cache, explicit ports/nodejs)"
+abi_surface: tool
+provides:
+  - { cap: "@build-system", traits: ["npm"] }
+  - { cap: "@build-system:npm" }
+plugin:
+  entry: "share/gcpkg/plugin.lua"
+permissions:
+  exec: true
+default_mode: builtin
+
+modes:
+  builtin:
+    build_dependencies: []
+    runtime_dependencies:
+      - "ports/nodejs"
+
+build_system:
+  name: npm
+  priority: 70
+  markers: ["package.json"]

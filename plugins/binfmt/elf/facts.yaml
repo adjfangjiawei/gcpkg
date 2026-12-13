@@ -1,0 +1,27 @@
+machines:
+  "3": "i386"
+  "20": "ppc32"
+  "21": "ppc64"
+  "40": "armv7"
+  "62": "x86_64"
+  "183": "aarch64"
+  "243": "riscv64"
+  "258": "loongarch64"
+  "22": "s390x"
+dynamic_tags:
+  DT_NULL: 0
+  DT_NEEDED: 1
+  DT_SONAME: 14
+  DT_RPATH: 15
+  DT_RUNPATH: 29
+  DT_ANDROID_REL: 1610612751
+  DT_ANDROID_RELA: 1610612753
+program_headers:
+  PT_INTERP: 3
+  PT_DYNAMIC: 2
+  PT_LOAD: 1
+  PT_NOTE: 4
+section_types:
+  SHT_STRTAB: 3
+  SHT_DYNAMIC: 6
+  SHT_GNU_VERNEED: 1879048190

@@ -1,50 +1,61 @@
-schema: 1
-port: nuklear--immediate-mode-ui
-version: "4.13.2"
-version_range: "4.0.0..5.99.99"
-license: "MIT OR Public-Domain"
-homepage: "https://github.com/Immediate-Mode-UI/Nuklear"
-description: "Single-header ANSI C immediate-mode cross-platform GUI library (nuklear.h)"
+schema: 2
+port: ports/nuklear--immediate-mode-ui
+version: 4.13.2
+version_range: 4.0.0..5.99.99
+license: MIT OR Public-Domain
+homepage: https://github.com/Immediate-Mode-UI/Nuklear
+description: Single-header ANSI C immediate-mode cross-platform GUI library (nuklear.h)
+url_template: https://codeload.github.com/Immediate-Mode-UI/Nuklear/tar.gz/refs/tags/{version}
 abi_surface: header
-compat_ring: 0
-url_template: "https://codeload.github.com/Immediate-Mode-UI/Nuklear/tar.gz/refs/tags/{version}"
-source:
-  url: "https://codeload.github.com/Immediate-Mode-UI/Nuklear/tar.gz/refs/tags/4.13.2"
-  strip: 1
-  extract_paths: ["*/nuklear.h", "*/LICENSE"]
-dependencies: []
-channels:
-  vcpkg: "nuklear"
-
 options:
   include_fixed_types:
-    type: "bool"
+    type: bool
     default: true
-    defines_cpp: ["NK_INCLUDE_FIXED_TYPES"]
-    description: "Define NK_INCLUDE_FIXED_TYPES in consumers"
+    defines_cpp:
+    - NK_INCLUDE_FIXED_TYPES
+    description: Define NK_INCLUDE_FIXED_TYPES in consumers
   include_default_allocator:
-    type: "bool"
+    type: bool
     default: true
-    defines_cpp: ["NK_INCLUDE_DEFAULT_ALLOCATOR"]
-    description: "Define NK_INCLUDE_DEFAULT_ALLOCATOR in consumers"
+    defines_cpp:
+    - NK_INCLUDE_DEFAULT_ALLOCATOR
+    description: Define NK_INCLUDE_DEFAULT_ALLOCATOR in consumers
   include_font_baking:
-    type: "bool"
+    type: bool
     default: true
-    defines_cpp: ["NK_INCLUDE_FONT_BAKING"]
-    description: "Define NK_INCLUDE_FONT_BAKING in consumers"
+    defines_cpp:
+    - NK_INCLUDE_FONT_BAKING
+    description: Define NK_INCLUDE_FONT_BAKING in consumers
   include_default_font:
-    type: "bool"
+    type: bool
     default: true
-    defines_cpp: ["NK_INCLUDE_DEFAULT_FONT"]
-    description: "Define NK_INCLUDE_DEFAULT_FONT in consumers"
-
+    defines_cpp:
+    - NK_INCLUDE_DEFAULT_FONT
+    description: Define NK_INCLUDE_DEFAULT_FONT in consumers
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/Immediate-Mode-UI/Nuklear/tar.gz/refs/tags/4.13.2
+      strip: 1
+      extract_paths:
+      - '*/nuklear.h'
+      - '*/LICENSE'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: nuklear
 features:
   header-only:
     default: true
-    description: "Install nuklear.h into gcpkg store and compile C11 probe translation unit"
-    conflicts: ["vcpkg"]
-  vcpkg:
-    default: false
-    description: "Import nuklear via channels/vcpkg (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["header-only"]
+    description: Install nuklear.h into gcpkg store and compile C11 probe translation unit

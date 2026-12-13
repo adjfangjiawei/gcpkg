@@ -1,260 +1,62 @@
-schema: 1
-port: nghttp2
+schema: 2
+port: ports/nghttp2
 version: "1.65.0"
 version_range: "1.0.0..6.99.99"
 license: "MIT"
 homepage: "https://nghttp2.org"
-description: "HTTP/2 C library (static + shared + upstream unit tests)"
-abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://github.com/nghttp2/nghttp2/releases/download/v{version}/nghttp2-{version}.tar.gz"
-source:
-  strip: 1
-  url: "https://github.com/nghttp2/nghttp2/releases/download/v1.65.0/nghttp2-1.65.0.tar.gz"
-  sha256: "8ca4f2a77ba7aac20aca3e3517a2c96cfcf7c6b064ab7d4a0809e7e4e9eb9914"
-dependencies: []
-channels:
-  apt: "libnghttp2-dev"
-  dnf: "libnghttp2-devel"
-  brew: "libnghttp2"
-  pacman: "libnghttp2"
-  vcpkg: "nghttp2"
-
-options:
-  cmake_disable_find_package_zlib:
-    type: "bool"
-    default: true
-    define: "CMAKE_DISABLE_FIND_PACKAGE_ZLIB"
-    description: "CMake define -DCMAKE_DISABLE_FIND_PACKAGE_ZLIB"
-  enable_app:
-    type: "bool"
-    default: false
-    define: "ENABLE_APP"
-    description: "CMake define -DENABLE_APP"
-  enable_debug:
-    type: "bool"
-    default: false
-    define: "ENABLE_DEBUG"
-    description: "CMake define -DENABLE_DEBUG"
-  enable_examples:
-    type: "bool"
-    default: false
-    define: "ENABLE_EXAMPLES"
-    description: "CMake define -DENABLE_EXAMPLES"
-  enable_hpack_tools:
-    type: "bool"
-    default: false
-    define: "ENABLE_HPACK_TOOLS"
-    description: "CMake define -DENABLE_HPACK_TOOLS"
-  enable_http3:
-    type: "bool"
-    default: false
-    define: "ENABLE_HTTP3"
-    description: "CMake define -DENABLE_HTTP3"
-  enable_lib_only:
-    type: "bool"
-    default: false
-    define: "ENABLE_LIB_ONLY"
-    description: "CMake define -DENABLE_LIB_ONLY"
-  enable_static_crt:
-    type: "bool"
-    default: false
-    define: "ENABLE_STATIC_CRT"
-    description: "CMake define -DENABLE_STATIC_CRT"
-  enable_werror:
-    type: "bool"
-    default: false
-    define: "ENABLE_WERROR"
-    description: "CMake define -DENABLE_WERROR"
-  ssl:
-    type: "bool"
-    default: true
-    define: "SSL"
-    description: "CMake define -DSSL"
-  with_jemalloc:
-    type: "bool"
-    default: false
-    define: "WITH_JEMALLOC"
-    description: "CMake define -DWITH_JEMALLOC"
-  with_libbpf:
-    type: "bool"
-    default: false
-    define: "WITH_LIBBPF"
-    description: "CMake define -DWITH_LIBBPF"
-  with_libxml2:
-    type: "bool"
-    default: false
-    define: "WITH_LIBXML2"
-    description: "CMake define -DWITH_LIBXML2"
-  with_mruby:
-    type: "bool"
-    default: false
-    define: "WITH_MRUBY"
-    description: "CMake define -DWITH_MRUBY"
-  with_neverbleed:
-    type: "bool"
-    default: false
-    define: "WITH_NEVERBLEED"
-    description: "CMake define -DWITH_NEVERBLEED"
-  with_wolfssl:
-    type: "bool"
-    default: false
-    define: "WITH_WOLFSSL"
-    description: "CMake define -DWITH_WOLFSSL"
-
-features:
-  library:
-    default: true
-    description: "Build the nghttp2 library and verify its installed artifacts"
-    args: []
-  no-library:
-    default: false
-    description: "Opt out of the library artifact checks"
-    conflicts: ["library"]
-    args: []
-  headers:
-    default: true
-    description: "Install public nghttp2 headers"
-    args: []
-  no-headers:
-    default: false
-    description: "Opt out of the header checks"
-    conflicts: ["headers"]
-    args: []
-  static:
-    default: true
-    description: "Build and install static libnghttp2.a"
-    args: ["-DBUILD_STATIC_LIBS=ON"]
-  no-static:
-    default: false
-    description: "Do not build static libnghttp2.a"
-    conflicts: ["static"]
-    args: ["-DBUILD_STATIC_LIBS=OFF"]
-  shared:
-    default: true
-    description: "Build and install shared libnghttp2.so"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-  no-shared:
-    default: false
-    description: "Do not build shared libnghttp2.so"
-    conflicts: ["shared"]
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-  tests:
-    default: true
-    description: "Build and run the upstream ctest suite through the check target (main + failmalloc); needs static library"
-    conflicts: ["no-static"]
-    args: ["-DBUILD_TESTING=ON"]
-  no-tests:
-    default: false
-    description: "Do not build/run the upstream ctest suite"
-    conflicts: ["tests"]
-    args: ["-DBUILD_TESTING=OFF"]
-  failmalloc:
-    default: true
-    description: "Build the upstream failmalloc unit test (ENABLE_FAILMALLOC)"
-    args: ["-DENABLE_FAILMALLOC=ON"]
-  no-failmalloc:
-    default: false
-    description: "Do not build the upstream failmalloc unit test"
-    conflicts: ["failmalloc"]
-    args: ["-DENABLE_FAILMALLOC=OFF"]
-  threads:
-    default: true
-    description: "Keep upstream threading enabled with an explicit standard-future platform fact"
-    args: ["-DENABLE_THREADS=ON"]
-  no-threads:
-    default: false
-    description: "Disable upstream threading"
-    conflicts: ["threads"]
-    args: ["-DENABLE_THREADS=OFF"]
-  docs:
-    default: true
-    description: "Install the four upstream man pages and README.rst"
-    args: ["-DENABLE_DOC=ON"]
-  no-docs:
-    default: false
-    description: "Do not install upstream documentation"
-    conflicts: ["docs"]
-    args: ["-DENABLE_DOC=OFF"]
-  license:
-    default: true
-    description: "Install the upstream COPYING license"
-    args: []
-  no-license:
-    default: false
-    description: "Opt out of the license install"
-    conflicts: ["license"]
-    args: []
-  pkgconfig:
-    default: true
-    description: "Verify libnghttp2.pc and run a FindPkgConfig consumer"
-    args: []
-  no-pkgconfig:
-    default: false
-    description: "Opt out of the pkg-config checks"
-    conflicts: ["pkgconfig"]
-    args: []
-  cmake-exports:
-    default: true
-    description: "Verify upstream install(EXPORT) targets; upstream 1.65.0 ships no Config.cmake, so none is fabricated"
-    args: []
-  no-cmake-exports:
-    default: false
-    description: "Opt out of the exported-target consumer"
-    conflicts: ["cmake-exports"]
-    args: []
-  sanity:
-    default: true
-    description: "Compile and run a C consumer linked to installed libnghttp2 and source-port zlib"
-    args: []
-  no-sanity:
-    default: false
-    description: "Opt out of the C consumer sanity run"
-    conflicts: ["sanity"]
-    args: []
-  zlib:
-    default: true
-    description: "Use the separately installed zlib source port (never the host libz)"
-    requires: ["zlib--madler"]
-    args: []
-  no-zlib:
-    default: false
-    description: "Do not search for or link the zlib source port"
-    conflicts: ["zlib"]
-    args: ["-DCMAKE_DISABLE_FIND_PACKAGE_ZLIB=ON"]
-  cmake:
-    default: true
-    description: "Build from source via CMake + Ninja (default)"
-    requires: ["systems/cmake"]
-    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  system:
-    default: false
-    description: "Install via channels/system (scope=system)"
-    requires: ["channels/system"]
-    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
+description: "Pure umbrella meta port composing atomic libnghttp2 (zero rebuild)"
+abi_surface: c
+default_mode: source
+modes:
+  source:
+    build_dependencies: ["plugins/recipe"]
+    runtime_dependencies: []
   apt:
-    default: false
-    description: "Install via channels/apt (libnghttp2-dev) (scope=system)"
-    requires: ["channels/apt"]
-    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "libnghttp2-dev"
+      provides_features: ["libnghttp2", "static", "shared"]
   dnf:
-    default: false
-    description: "Install via channels/dnf (libnghttp2-devel) (scope=system)"
-    requires: ["channels/dnf"]
-    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/dnf"
+      package: "libnghttp2-devel"
+      provides_features: ["libnghttp2", "static", "shared"]
   brew:
-    default: false
-    description: "Install via channels/brew (libnghttp2) (scope=system)"
-    requires: ["channels/brew"]
-    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/brew"
+      package: "libnghttp2"
+      provides_features: ["libnghttp2", "static", "shared"]
   pacman:
-    default: false
-    description: "Install via channels/pacman (libnghttp2) (scope=system)"
-    requires: ["channels/pacman"]
-    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
-  vcpkg:
-    default: false
-    description: "Install via channels/vcpkg (nghttp2) (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pacman"
+      package: "libnghttp2"
+      provides_features: ["libnghttp2", "static", "shared"]
+features:
+  libnghttp2:
+    default: true
+    description: "Include atomic libnghttp2 HTTP/2 C library"
+    runtime_requires: ["ports/nghttp2/libnghttp2"]

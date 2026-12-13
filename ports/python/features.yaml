@@ -1,0 +1,63 @@
+schema: 2
+port: ports/python
+version: "3.12.8"
+version_range: "3.8.0..3.99.99"
+license: "PSF-2.0"
+homepage: "https://www.python.org"
+description: "CPython interpreter and libpython (Stage-0 external / OS channel / self-contained source build)"
+abi_surface: c
+default_mode: external
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      binaries: ["python3"]
+      optional_binaries_list: ["python", "pip3"]
+      version_cmd: ["python3", "--version"]
+      version_pattern: "Python ([%d%.]+)"
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "python3-dev"
+  source:
+    source:
+      url: "https://www.python.org/ftp/python/3.12.8/Python-3.12.8.tgz"
+      sha256: "5978435c479a376648cb02854df3b892ace9ed7d32b1fead652712bee9d03a45"
+      strip: 1
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/autotools[minimal]"
+      - "plugins/recipe"
+    runtime_dependencies:
+      - "ports/zlib--madler"
+      - "ports/openssl"
+      - "sys-ports/libffi"
+features:
+  shared:
+    default: true
+    conflicts: ["static"]
+    description: "Build shared libpython (needed by loadable Python extensions)"
+    args: ["--enable-shared"]
+  static:
+    default: false
+    conflicts: ["shared"]
+    description: "Build static libpython.a"
+    args: ["--disable-shared"]
+  optimizations:
+    default: false
+    description: "Enable PGO optimizations"
+    args: ["--enable-optimizations"]
+  lto:
+    default: false
+    description: "Enable LTO"
+    args: ["--with-lto"]

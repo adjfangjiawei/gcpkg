@@ -1,0 +1,44 @@
+schema: 2
+port: ports/android-platform-tools
+version: "35.0.2"
+version_range: "30.0.0..40.99.99"
+license: "Apache-2.0"
+homepage: "https://developer.android.com/tools/releases/platform-tools"
+description: "Android SDK Platform-Tools CLI (adb, fastboot) for Android device store & deployment"
+exports_link_artifacts: false
+default_mode: external
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      env: ["ANDROID_HOME", "ANDROID_SDK_ROOT"]
+      bin_subdir: "platform-tools"
+      binaries: ["adb"]
+      optional_binaries_list: ["fastboot", "dmtracedump", "etc1tool", "hprof-conv", "sqlite3"]
+      version_cmd: ["adb", "version"]
+      version_pattern: "Version ([%d%.]+)"
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "adb"
+  binary:
+    when: { os: "linux", arch: "x86_64" }
+    source:
+      url: "https://dl.google.com/android/repository/platform-tools-latest-linux.zip"
+      strip: 1
+    build_dependencies:
+      - "@http"
+      - "@container:zip"
+      - "plugins/acquire/source-acquire"
+    runtime_dependencies: []
+features: {}

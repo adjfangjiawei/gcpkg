@@ -1,43 +1,54 @@
-schema: 1
-port: frozen--serge-sans-paille
-version: "1.2.0"
-version_range: "1.0.0..6.99.99"
-license: "Apache-2.0"
-homepage: "https://github.com/serge-sans-paille/frozen"
-description: "Header-only constexpr alternative to gperf for C++14 users"
+schema: 2
+port: ports/frozen--serge-sans-paille
+version: 1.2.0
+version_range: 1.0.0..6.99.99
+license: Apache-2.0
+homepage: https://github.com/serge-sans-paille/frozen
+description: Header-only constexpr alternative to gperf for C++14 users
+url_template: https://codeload.github.com/serge-sans-paille/frozen/tar.gz/refs/tags/{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/serge-sans-paille/frozen/tar.gz/refs/tags/{version}"
-source:
-  url: "https://codeload.github.com/serge-sans-paille/frozen/tar.gz/refs/tags/1.2.0"
-  strip: 1
-dependencies: ["systems/cmake"]
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   frozen_tests:
-    type: "bool"
+    type: bool
     default: false
-    define: "frozen.tests"
-    description: "Build frozen unit tests"
+    define: frozen.tests
+    description: Build frozen unit tests
   frozen_benchmark:
-    type: "bool"
+    type: bool
     default: false
-    define: "frozen.benchmark"
-    description: "Build frozen benchmarks"
-
+    define: frozen.benchmark
+    description: Build frozen benchmarks
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/serge-sans-paille/frozen/tar.gz/refs/tags/1.2.0
+      strip: 1
+    build_dependencies:
+    - plugins/systems/cmake
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   no-tests:
     default: false
-    description: "Disable upstream test suite"
-    args: ["-Dfrozen.tests=OFF"]
+    description: Disable upstream test suite
+    args:
+    - -Dfrozen.tests=OFF
   static:
     default: true
-    description: "Build static libraries"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
+    description: Build static libraries
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libraries"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Build shared libraries
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static

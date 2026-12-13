@@ -1,59 +1,71 @@
-schema: 1
-port: zfp--llnl
-version: "1.0.1"
-version_range: "1.0.0..6.99.99"
-license: "BSD-3-Clause"
-homepage: "https://zfp.io"
-description: "Compressed floating-point and integer arrays for scientific computing"
+schema: 2
+port: ports/zfp--llnl
+version: 1.0.1
+version_range: 1.0.0..6.99.99
+license: BSD-3-Clause
+homepage: https://zfp.io
+description: Compressed floating-point and integer arrays for scientific computing
+url_template: https://codeload.github.com/LLNL/zfp/tar.gz/refs/tags/{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/LLNL/zfp/tar.gz/refs/tags/{version}"
-source:
-  url: "https://codeload.github.com/LLNL/zfp/tar.gz/refs/tags/1.0.1"
-  strip: 1
-dependencies: ["systems/cmake"]
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   zfp_with_openmp:
-    type: "bool"
+    type: bool
     default: false
-    define: "ZFP_WITH_OPENMP"
-    description: "Enable OpenMP parallel compression"
+    define: ZFP_WITH_OPENMP
+    description: Enable OpenMP parallel compression
   zfp_with_cuda:
-    type: "bool"
+    type: bool
     default: false
-    define: "ZFP_WITH_CUDA"
-    requires: ["nvidia"]
-    description: "Enable CUDA GPU compression"
+    define: ZFP_WITH_CUDA
+    requires:
+    - nvidia
+    description: Enable CUDA GPU compression
   build_utilities:
-    type: "bool"
+    type: bool
     default: false
-    define: "BUILD_UTILITIES"
-    description: "Build zfp CLI utility"
+    define: BUILD_UTILITIES
+    description: Build zfp CLI utility
   build_testing:
-    type: "bool"
+    type: bool
     default: false
-    define: "BUILD_TESTING"
-    description: "Build ZFP unit tests"
+    define: BUILD_TESTING
+    description: Build ZFP unit tests
   build_examples:
-    type: "bool"
+    type: bool
     default: false
-    define: "BUILD_EXAMPLES"
-    description: "Build ZFP examples"
-
+    define: BUILD_EXAMPLES
+    description: Build ZFP examples
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/LLNL/zfp/tar.gz/refs/tags/1.0.1
+      strip: 1
+    build_dependencies:
+    - plugins/systems/cmake
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   no-tests:
     default: false
-    description: "Skip tests"
-    args: ["-DBUILD_TESTING=OFF"]
+    description: Skip tests
+    args:
+    - -DBUILD_TESTING=OFF
   static:
     default: true
-    description: "Build static libzfp.a"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
+    description: Build static libzfp.a
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libzfp.so"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Build shared libzfp.so
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static

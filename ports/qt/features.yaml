@@ -1,125 +1,159 @@
-schema: 1
-port: qt
-version: "6.8.2"
-version_range: "6.0.0..11.99.99"
-license: "LGPL-3.0/GPL-2.0/GPL-3.0"
-homepage: "https://www.qt.io/"
-description: "Qt 6 modular umbrella composing atomic qt-core, qt-xml, qt-concurrent, qt-network, qt-sql, qt-gui, qt-widgets, and 17 official Qt 6 add-on ports"
+schema: 2
+port: ports/qt
+version: 6.8.2
+version_range: 6.0.0..11.99.99
+license: LGPL-3.0/GPL-2.0/GPL-3.0
+homepage: https://www.qt.io/
+description: Qt 6 modular umbrella composing atomic qt-core, qt-xml, qt-concurrent, qt-network, qt-sql, qt-gui, qt-widgets,
+  and 17 official Qt 6 add-on ports
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-dependencies: []
-
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   core:
     default: true
-    description: "Include qt/core"
-    requires: ["qt/core"]
+    description: Include qt/core
+    runtime_requires:
+    - ports/qt/core
   xml:
     default: true
-    description: "Include atomic qt-xml"
-    requires: ["qt/xml"]
+    description: Include atomic qt-xml
+    runtime_requires:
+    - ports/qt/xml
   concurrent:
     default: true
-    description: "Include atomic qt-concurrent"
-    requires: ["qt/concurrent"]
+    description: Include atomic qt-concurrent
+    runtime_requires:
+    - ports/qt/concurrent
   network:
     default: false
-    description: "Include atomic qt-network"
-    requires: ["qt/network"]
+    description: Include atomic qt-network
+    runtime_requires:
+    - ports/qt/network
   sql:
     default: false
-    description: "Include atomic qt-sql"
-    requires: ["qt/sql"]
+    description: Include atomic qt-sql
+    runtime_requires:
+    - ports/qt/sql
   test:
     default: false
-    description: "Include atomic qt-test"
-    requires: ["qt/test"]
+    description: Include atomic qt-test
+    runtime_requires:
+    - qt/test
   dbus:
     default: false
-    description: "Include atomic qt-dbus"
-    requires: ["qt/dbus"]
+    description: Include atomic qt-dbus
+    runtime_requires:
+    - ports/qt/dbus
   gui:
     default: false
-    description: "Include atomic qt-gui"
-    requires: ["qt/gui"]
+    description: Include atomic qt-gui
+    runtime_requires:
+    - ports/qt/gui
   widgets:
     default: false
-    description: "Include atomic qt-widgets"
-    requires: ["qt/widgets"]
+    description: Include atomic qt-widgets
+    runtime_requires:
+    - ports/qt/widgets
   opengl:
     default: false
-    description: "Include atomic qt-opengl"
-    requires: ["qt/opengl"]
+    description: Include atomic qt-opengl
+    runtime_requires:
+    - ports/qt/opengl
   printsupport:
     default: false
-    description: "Include atomic qt-printsupport"
-    requires: ["qt/printsupport"]
+    description: Include atomic qt-printsupport
+    runtime_requires:
+    - ports/qt/printsupport
   svg:
     default: false
-    description: "Include atomic qt-svg"
-    requires: ["qt/svg"]
+    description: Include atomic qt-svg
+    runtime_requires:
+    - ports/qt/svg
   shadertools:
     default: false
-    description: "Include atomic qt-shadertools"
-    requires: ["qt/shadertools"]
+    description: Include atomic qt-shadertools
+    runtime_requires:
+    - ports/qt/shadertools
   declarative:
     default: false
-    description: "Include atomic qt-declarative (QML + Quick)"
-    requires: ["qt/declarative"]
+    description: Include atomic qt-declarative (QML + Quick)
+    runtime_requires:
+    - ports/qt/declarative
   websockets:
     default: false
-    description: "Include atomic qt-websockets"
-    requires: ["qt/websockets"]
+    description: Include atomic qt-websockets
+    runtime_requires:
+    - ports/qt/websockets
   httpserver:
     default: false
-    description: "Include atomic qt-httpserver"
-    requires: ["qt/httpserver"]
+    description: Include atomic qt-httpserver
+    runtime_requires:
+    - ports/qt/httpserver
   imageformats:
     default: false
-    description: "Include atomic qt-imageformats"
-    requires: ["qt/imageformats"]
+    description: Include atomic qt-imageformats
+    runtime_requires:
+    - ports/qt/imageformats
   multimedia:
     default: false
-    description: "Include atomic qt-multimedia"
-    requires: ["qt/multimedia"]
+    description: Include atomic qt-multimedia
+    runtime_requires:
+    - ports/qt/multimedia
   serialport:
     default: false
-    description: "Include atomic qt-serialport"
-    requires: ["qt/serialport"]
+    description: Include atomic qt-serialport
+    runtime_requires:
+    - ports/qt/serialport
   charts:
     default: false
-    description: "Include atomic qt-charts"
-    requires: ["qt/charts"]
+    description: Include atomic qt-charts
+    runtime_requires:
+    - ports/qt/charts
   5compat:
     default: false
-    description: "Include atomic qt-5compat"
-    requires: ["qt/5compat"]
+    description: Include atomic qt-5compat
+    runtime_requires:
+    - ports/qt/5compat
   networkauth:
     default: false
-    description: "Include atomic qt-networkauth"
-    requires: ["qt/networkauth"]
+    description: Include atomic qt-networkauth
+    runtime_requires:
+    - ports/qt/networkauth
   scxml:
     default: false
-    description: "Include atomic qt-scxml"
-    requires: ["qt/scxml"]
+    description: Include atomic qt-scxml
+    runtime_requires:
+    - ports/qt/scxml
   remoteobjects:
     default: false
-    description: "Include atomic qt-remoteobjects"
-    requires: ["qt/remoteobjects"]
+    description: Include atomic qt-remoteobjects
+    runtime_requires:
+    - ports/qt/remoteobjects
   positioning:
     default: false
-    description: "Include atomic qt-positioning"
-    requires: ["qt/positioning"]
+    description: Include atomic qt-positioning
+    runtime_requires:
+    - ports/qt/positioning
   sensors:
     default: false
-    description: "Include atomic qt-sensors"
-    requires: ["qt/sensors"]
+    description: Include atomic qt-sensors
+    runtime_requires:
+    - ports/qt/sensors
   webchannel:
     default: false
-    description: "Include atomic qt-webchannel"
-    requires: ["qt/webchannel"]
+    description: Include atomic qt-webchannel
+    runtime_requires:
+    - ports/qt/webchannel
   tools:
     default: false
-    description: "Include atomic qt-tools"
-    requires: ["qt/tools"]
+    description: Include atomic qt-tools
+    runtime_requires:
+    - ports/qt/tools

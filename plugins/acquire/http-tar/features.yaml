@@ -1,0 +1,16 @@
+schema: 2
+port: plugins/acquire/http-tar
+version: "1.0.0"
+description: "Convenience source-acquisition aggregator bundling source-acquire + @http + @container:tar + @compress:gz + @hash"
+provides:
+  - "@http-tar"
+cache_impact: transport
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "plugins/acquire/source-acquire"
+  - "@http"
+  - "@container:tar"
+  - "@compress:gz"
+  - "@hash"

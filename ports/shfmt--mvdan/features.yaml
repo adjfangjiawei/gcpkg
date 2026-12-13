@@ -1,32 +1,38 @@
-schema: 1
-port: shfmt--mvdan
-version: "3.15.0"
-version_range: "3.0.0..8.99.99"
-license: "BSD-3-Clause"
-homepage: "https://github.com/mvdan/sh"
-description: "Shell parser, formatter, and interpreter (POSIX/Bash/mksh)"
+schema: 2
+port: ports/shfmt--mvdan
+version: 3.15.0
+version_range: 3.0.0..8.99.99
+license: BSD-3-Clause
+homepage: https://github.com/mvdan/sh
+description: Shell parser, formatter, and interpreter (POSIX/Bash/mksh)
+url_template: https://codeload.github.com/mvdan/sh/tar.gz/refs/tags/v{version}
 abi_surface: tool
-compat_ring: 0
-url_template: "https://codeload.github.com/mvdan/sh/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/mvdan/sh/tar.gz/refs/tags/v3.15.0"
-  strip: 1
-dependencies: ["toolchains/golang"]
-
+exports_link_artifacts: false
 options:
   race:
-    type: "bool"
+    type: bool
     default: false
-    flag_on: "-race"
-    description: "Enable Go data race detector"
+    flag_on: -race
+    description: Enable Go data race detector
   strip_symbols:
-    type: "bool"
+    type: bool
     default: true
-    flag_on: "-ldflags=-s -w"
-    description: "Strip DWARF and symbol table for smaller binaries"
-
+    flag_on: -ldflags=-s -w
+    description: Strip DWARF and symbol table for smaller binaries
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/mvdan/sh/tar.gz/refs/tags/v3.15.0
+      strip: 1
+    build_dependencies:
+    - ports/golang
+    - plugins/acquire/http-tar
+    - plugins/systems/go
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   default:
     default: true
-    description: "Build shfmt with gcpkg golang toolchain"
+    description: Build shfmt with gcpkg golang toolchain
     args: []

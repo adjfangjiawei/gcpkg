@@ -1,40 +1,51 @@
-schema: 1
-port: chromium/depot-tools/suite
-version: "main"
-version_range: "main"
-license: "BSD-3-Clause"
-homepage: "https://chromium.googlesource.com/chromium/tools/depot_tools"
-description: "Complete Chromium developer toolchain umbrella (depot-tools, gn, ninja, cmake, pkgconf, ccache)"
+schema: 2
+port: ports/chromium/depot-tools/suite
+version: main
+version_range: main
+license: BSD-3-Clause
+homepage: https://chromium.googlesource.com/chromium/tools/depot_tools
+description: Complete Chromium developer toolchain umbrella (depot-tools, gn, ninja, cmake, pkgconf, ccache)
 abi_surface: tool
-compat_ring: 0
-dependencies: []
-
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   depot-tools:
     default: true
-    description: "Include chromium/depot-tools"
-    requires: ["chromium/depot-tools"]
+    description: Include chromium/depot-tools
+    runtime_requires:
+    - ports/chromium/depot-tools
   gn:
     default: true
-    description: "Include gn--timniederhausen"
-    requires: ["toolchains/gn--timniederhausen"]
+    description: Include gn--timniederhausen
+    build_requires:
+    - ports/gn--timniederhausen
   ninja:
     default: true
-    description: "Include ninja--ninja-build"
-    requires: ["toolchains/ninja--ninja-build"]
+    description: Include ninja--ninja-build
+    build_requires:
+    - ports/ninja--ninja-build
   cmake:
     default: true
-    description: "Include cmake--kitware[binary]"
-    requires: ["toolchains/cmake--kitware[binary]"]
+    description: Include cmake--kitware[binary]
+    build_requires:
+    - ports/cmake--kitware[mode=binary]
   pkgconf:
     default: true
-    description: "Include pkgconf"
-    requires: ["toolchains/pkgconf"]
+    description: Include pkgconf
+    build_requires:
+    - ports/pkgconf
   ccache:
     default: false
-    description: "Include ccache compiler cache"
-    requires: ["toolchains/ccache"]
+    description: Include ccache compiler cache
+    build_requires:
+    - ports/ccache
   sccache:
     default: false
-    description: "Include sccache compiler cache"
-    requires: ["toolchains/sccache--mozilla"]
+    description: Include sccache compiler cache
+    build_requires:
+    - ports/sccache--mozilla

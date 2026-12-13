@@ -1,6 +1,5 @@
 #include "Scheduler.h"
 
-#include "BuiltinIO.h"
 #include "LuaValue.h"
 #include "Process.h"
 
@@ -17,12 +16,43 @@
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
+#if defined(_WIN32)
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 
 namespace fs = std::filesystem;
 
 namespace gcpkg {
 
 namespace {
+
+#if defined(_WIN32)
+fs::path schedFsPath(const std::string& s) {
+    if (s.empty()) return fs::path();
+    int n = MultiByteToWideChar(CP_UTF8, 0, s.c_str(), static_cast<int>(s.size()), nullptr, 0);
+    if (n <= 0) return fs::path(s);
+    std::wstring w(static_cast<std::size_t>(n), L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, s.c_str(), static_cast<int>(s.size()), w.data(), n);
+    return fs::path(w);
+}
+#else
+fs::path schedFsPath(const std::string& s) {
+    return fs::path(s);
+}
+#endif
+
+std::string pathToUtf8(const fs::path& p) {
+    auto u8 = p.generic_u8string();
+    return std::string(reinterpret_cast<const char*>(u8.data()), u8.size());
+}
+
+std::string filenameToUtf8(const fs::path& p) {
+    auto u8 = p.filename().u8string();
+    return std::string(reinterpret_cast<const char*>(u8.data()), u8.size());
+}
 
 RuntimeConfig* runtimeConfigOf(lua_State* L) {
     return static_cast<RuntimeConfig*>(lua_touserdata(L, lua_upvalueindex(1)));
@@ -65,10 +95,22 @@ int optFieldInt(lua_State* L, int idx, const char* key, int def = 0) {
     return out;
 }
 
+int64_t optFieldInt64(lua_State* L, int idx, const char* key, int64_t def = 0) {
+    if (!lua_istable(L, idx)) return def;
+    lua_getfield(L, idx, key);
+    int64_t out = def;
+    if (lua_isinteger(L, -1)) out = static_cast<int64_t>(lua_tointeger(L, -1));
+    else if (lua_isnumber(L, -1)) out = static_cast<int64_t>(lua_tonumber(L, -1));
+    lua_pop(L, 1);
+    return out;
+}
+
 ExecOptions parseExecTask(lua_State* L, int idx) {
     idx = lua_absindex(L, idx);
     ExecOptions o;
     o.capture = optFieldBool(L, idx, "capture", false);
+    o.merge_stderr = optFieldBool(L, idx, "merge_stderr", false);
+    o.clean_env = optFieldBool(L, idx, "clean_env", false);
     o.quiet = optFieldBool(L, idx, "quiet", false);
     o.cwd = optFieldStr(L, idx, "cwd");
     o.log = optFieldStr(L, idx, "log");
@@ -99,6 +141,15 @@ ExecOptions parseExecTask(lua_State* L, int idx) {
         }
     }
     lua_pop(L, 1);
+
+    lua_getfield(L, idx, "limits");
+    if (lua_istable(L, -1)) {
+        o.limits.memory_mb = optFieldInt64(L, -1, "memory_mb", 0);
+        o.limits.cpu_seconds = optFieldInt64(L, -1, "cpu_seconds", 0);
+        o.limits.max_fds = optFieldInt64(L, -1, "max_fds", 0);
+        o.limits.max_pids = optFieldInt64(L, -1, "max_pids", 0);
+    }
+    lua_pop(L, 1);
     return o;
 }
 
@@ -110,27 +161,40 @@ bool isNonPortSubdir(const std::string& name) {
 struct ScannedPort {
     std::string id;
     std::string dir;
+    std::string root;
+    bool hasBuild = false;
     bool hasFeatures = false;
     bool hasPlugin = false;
+    bool hasUse = false;
+    bool hasRun = false;
 };
 
-void walkPortDir(const fs::path& dir, const std::string& rel,
-                 std::vector<ScannedPort>& out) {
+void walkPortDir(const fs::path& dir, const std::string& rel, const std::string& rootStr,
+                 std::vector<ScannedPort>& out, int depth = 0) {
+    if (depth > 16) return;  // guard against pathological nesting or symlink cycles
     std::error_code ec;
     if (!rel.empty()) {
-        fs::path buildLua = dir / "build.lua";
-        if (fs::is_regular_file(buildLua, ec) && !ec) {
-            bool hasFeat = fs::is_regular_file(dir / "features.yaml", ec) && !ec;
+        bool hasBuild = fs::is_regular_file(dir / "build.lua", ec) && !ec;
+        ec.clear();
+        bool hasFeat = fs::is_regular_file(dir / "features.yaml", ec) && !ec;
+        ec.clear();
+        if (hasBuild || hasFeat) {
             bool hasPlug = fs::is_regular_file(dir / "plugin.lua", ec) && !ec;
-            out.push_back(ScannedPort{rel, dir.string(), hasFeat, hasPlug});
+            ec.clear();
+            bool hasUse = fs::is_regular_file(dir / "use.lua", ec) && !ec;
+            ec.clear();
+            bool hasRun = fs::is_regular_file(dir / "run.lua", ec) && !ec;
+            out.push_back(ScannedPort{rel, pathToUtf8(dir), rootStr,
+                                      hasBuild, hasFeat, hasPlug, hasUse, hasRun});
         }
     }
     std::vector<std::string> childNames;
     for (const auto& entry : fs::directory_iterator(dir, ec)) {
         if (ec) break;
-        std::string name = entry.path().filename().string();
+        std::string name = filenameToUtf8(entry.path());
         if (name.empty() || name[0] == '.' || name[0] == '_') continue;
         std::error_code dec;
+        if (entry.is_symlink(dec) && !dec) continue;  // never follow dir symlinks into cycles
         if (!entry.is_directory(dec) || dec) continue;
         if (isNonPortSubdir(name)) {
             if (!fs::is_regular_file(entry.path() / "build.lua", dec) || dec) {
@@ -142,7 +206,7 @@ void walkPortDir(const fs::path& dir, const std::string& rel,
     std::sort(childNames.begin(), childNames.end());
     for (const auto& name : childNames) {
         std::string childRel = rel.empty() ? name : (rel + "/" + name);
-        walkPortDir(dir / name, childRel, out);
+        walkPortDir(dir / schedFsPath(name), childRel, rootStr, out, depth + 1);
     }
 }
 
@@ -184,10 +248,11 @@ int l_parallel_exec(lua_State* L) {
 
                 auto workerFn = [&]() {
                     while (true) {
+                        if (isInterrupted()) break;
                         if (failFast && stop.load(std::memory_order_acquire)) break;
                         std::size_t idx = nextIdx.fetch_add(1, std::memory_order_relaxed);
                         if (idx >= tasks.size()) break;
-                        if (failFast && stop.load(std::memory_order_acquire)) break;
+                        if (isInterrupted() || (failFast && stop.load(std::memory_order_acquire))) break;
                         results[idx] = execute(tasks[idx]);
                         executed[idx] = 1;
                         if (failFast && results[idx].code != 0) {
@@ -210,100 +275,15 @@ int l_parallel_exec(lua_State* L) {
 
             lua_createtable(L, static_cast<int>(results.size()), 0);
             for (std::size_t i = 0; i < results.size(); ++i) {
-                lua_createtable(L, 0, 3);
+                lua_createtable(L, 0, 4);
                 lua_pushinteger(L, executed[i] ? results[i].code : -1);
                 lua_setfield(L, -2, "code");
                 lua_pushlstring(L, results[i].out.data(), results[i].out.size());
                 lua_setfield(L, -2, "out");
+                lua_pushlstring(L, results[i].err.data(), results[i].err.size());
+                lua_setfield(L, -2, "err");
                 lua_pushboolean(L, executed[i] ? 1 : 0);
                 lua_setfield(L, -2, "ran");
-                lua_rawseti(L, -2, static_cast<lua_Integer>(i + 1));
-            }
-        }
-    }
-    if (hasErr) {
-        return luaL_error(L, "%s", errBuf);
-    }
-    return 1;
-}
-
-// ---------------------------------------------------------------- parallel_download
-
-int l_parallel_download(lua_State* L) {
-    luaL_checktype(L, 1, LUA_TTABLE);
-    lua_Integer n = static_cast<lua_Integer>(lua_rawlen(L, 1));
-    int reqJobs = optFieldInt(L, 2, "jobs", 8);
-
-    char errBuf[256] = {0};
-    bool hasErr = false;
-    {
-        struct DlTask {
-            std::string url;
-            std::string dest;
-            DownloadOptions opts;
-        };
-        std::vector<DlTask> tasks;
-        tasks.reserve(static_cast<std::size_t>(n));
-        for (lua_Integer i = 1; i <= n; ++i) {
-            lua_rawgeti(L, 1, i);
-            if (!lua_istable(L, -1)) {
-                lua_pop(L, 1);
-                std::snprintf(errBuf, sizeof(errBuf),
-                              "parallel_download: task #%d must be a table", static_cast<int>(i));
-                hasErr = true;
-                break;
-            }
-            DlTask t;
-            t.url = optFieldStr(L, -1, "url");
-            t.dest = optFieldStr(L, -1, "dest");
-            t.opts.proxy = optFieldStr(L, -1, "proxy");
-            t.opts.noproxy = optFieldStr(L, -1, "noproxy");
-            t.opts.connectTimeout = optFieldInt(L, -1, "connect_timeout", 20);
-            t.opts.retries = optFieldInt(L, -1, "retries", 5);
-            t.opts.expectedSha256 = optFieldStr(L, -1, "sha256");
-            tasks.push_back(std::move(t));
-            lua_pop(L, 1);
-        }
-
-        if (!hasErr) {
-            std::vector<DownloadResult> results(tasks.size());
-            if (!tasks.empty()) {
-                int workers = defaultJobs(reqJobs, static_cast<int>(tasks.size()));
-                std::atomic<std::size_t> nextIdx{0};
-
-                auto workerFn = [&]() {
-                    while (true) {
-                        std::size_t idx = nextIdx.fetch_add(1, std::memory_order_relaxed);
-                        if (idx >= tasks.size()) break;
-                        results[idx] = downloadFile(tasks[idx].url, tasks[idx].dest, tasks[idx].opts);
-                    }
-                };
-
-                if (workers == 1) {
-                    workerFn();
-                } else {
-                    std::vector<std::thread> threads;
-                    threads.reserve(static_cast<std::size_t>(workers));
-                    for (int w = 0; w < workers; ++w) threads.emplace_back(workerFn);
-                    for (auto& t : threads) t.join();
-                }
-            }
-
-            lua_createtable(L, static_cast<int>(results.size()), 0);
-            for (std::size_t i = 0; i < results.size(); ++i) {
-                lua_createtable(L, 0, 4);
-                lua_pushboolean(L, results[i].ok ? 1 : 0);
-                lua_setfield(L, -2, "ok");
-                lua_pushinteger(L, results[i].httpCode);
-                lua_setfield(L, -2, "code");
-                if (!results[i].error.empty()) {
-                    lua_pushlstring(L, results[i].error.data(), results[i].error.size());
-                    lua_setfield(L, -2, "err");
-                }
-                if (!results[i].sha256.empty()) {
-                    lua_pushlstring(L, results[i].sha256.data(), results[i].sha256.size());
-                    lua_setfield(L, -2, "sha256");
-                }
                 lua_rawseti(L, -2, static_cast<lua_Integer>(i + 1));
             }
         }
@@ -353,7 +333,7 @@ int l_parallel_map(lua_State* L) {
         std::atomic<std::size_t> nextIdx{0};
 
         auto workerFn = [&]() {
-            lua_State* WL = createSandboxedState(cfg);
+            lua_State* WL = createSandboxedState(cfg, /*isWorker=*/true);
             if (!WL) {
                 while (true) {
                     std::size_t idx = nextIdx.fetch_add(1, std::memory_order_relaxed);
@@ -382,6 +362,11 @@ int l_parallel_map(lua_State* L) {
             while (true) {
                 std::size_t idx = nextIdx.fetch_add(1, std::memory_order_relaxed);
                 if (idx >= items.size()) break;
+                if (isInterrupted()) {
+                    results[idx].ok = false;
+                    results[idx].err = "interrupted by signal";
+                    continue;
+                }
                 int topBefore = lua_gettop(WL);
                 items[idx].pushToLua(WL);
                 sharedCtx.pushToLua(WL);
@@ -580,7 +565,7 @@ int l_parallel_dag(lua_State* L) {
                 };
 
                 auto workerFn = [&]() {
-                    lua_State* WL = createSandboxedState(cfg);
+                    lua_State* WL = createSandboxedState(cfg, /*isWorker=*/true);
                     bool initOk = (WL != nullptr);
                     std::string initErr;
                     if (initOk && !initMod.empty() && !initFn.empty()) {
@@ -608,8 +593,10 @@ int l_parallel_dag(lua_State* L) {
                             idx = ready.front();
                             ready.pop();
                             if (nodes[idx].done) continue;
-                            if (aborted) {
-                                markSkippedRecursive(markSkippedRecursive, idx, "aborted (fail_fast)");
+                            if (aborted || isInterrupted()) {
+                                aborted = true;
+                                markSkippedRecursive(markSkippedRecursive, idx,
+                                    isInterrupted() ? "interrupted by signal" : "aborted (fail_fast)");
                                 cv.notify_all();
                                 continue;
                             }
@@ -755,19 +742,23 @@ int l_scan_ports(lua_State* L) {
 
     struct TopItem {
         std::size_t rootIdx;
+        std::string rootStr;
         fs::path path;
         std::string name;
     };
     std::vector<TopItem> topItems;
     for (std::size_t r = 0; r < roots.size(); ++r) {
         std::error_code ec;
-        if (!fs::is_directory(roots[r], ec) || ec) continue;
+        fs::path rootPath = schedFsPath(roots[r]);
+        if (!fs::is_directory(rootPath, ec) || ec) continue;
+        std::string rootNorm = pathToUtf8(rootPath);
         std::vector<std::string> names;
-        for (const auto& entry : fs::directory_iterator(roots[r], ec)) {
+        for (const auto& entry : fs::directory_iterator(rootPath, ec)) {
             if (ec) break;
-            std::string name = entry.path().filename().string();
+            std::string name = filenameToUtf8(entry.path());
             if (name.empty() || name[0] == '.' || name[0] == '_') continue;
             std::error_code dec;
+            if (entry.is_symlink(dec) && !dec) continue;
             if (!entry.is_directory(dec) || dec) continue;
             if (isNonPortSubdir(name)) {
                 if (!fs::is_regular_file(entry.path() / "build.lua", dec) || dec) {
@@ -778,14 +769,13 @@ int l_scan_ports(lua_State* L) {
         }
         std::sort(names.begin(), names.end());
         for (auto& name : names) {
-            topItems.push_back(TopItem{r, fs::path(roots[r]) / name, std::move(name)});
+            topItems.push_back(TopItem{r, rootNorm, rootPath / schedFsPath(name), std::move(name)});
         }
     }
 
     std::vector<std::vector<ScannedPort>> perItem(topItems.size());
     if (!topItems.empty()) {
         int workers = defaultJobs(reqJobs, static_cast<int>(topItems.size()));
-        // On WSL/9p or SSDs, scanning up to 16 top-level dirs concurrently hides stat() latency.
         if (reqJobs <= 0 && workers < 16) {
             workers = std::min(16, static_cast<int>(topItems.size()));
         }
@@ -794,7 +784,7 @@ int l_scan_ports(lua_State* L) {
             while (true) {
                 std::size_t idx = nextIdx.fetch_add(1, std::memory_order_relaxed);
                 if (idx >= topItems.size()) break;
-                walkPortDir(topItems[idx].path, topItems[idx].name, perItem[idx]);
+                walkPortDir(topItems[idx].path, topItems[idx].name, topItems[idx].rootStr, perItem[idx]);
             }
         };
         if (workers == 1) {
@@ -807,29 +797,34 @@ int l_scan_ports(lua_State* L) {
         }
     }
 
-    // Merge preserving first-root-wins order.
-    std::unordered_set<std::string> seen;
+    // Merge preserving (root, id) uniqueness and first-root-wins order when caller wants flat list.
     std::vector<ScannedPort> flat;
     flat.reserve(2048);
     for (auto& bucket : perItem) {
         for (auto& p : bucket) {
-            if (seen.insert(p.id).second) {
-                flat.push_back(std::move(p));
-            }
+            flat.push_back(std::move(p));
         }
     }
 
     lua_createtable(L, static_cast<int>(flat.size()), 0);
     for (std::size_t i = 0; i < flat.size(); ++i) {
-        lua_createtable(L, 0, 4);
+        lua_createtable(L, 0, 8);
         lua_pushlstring(L, flat[i].id.data(), flat[i].id.size());
         lua_setfield(L, -2, "id");
         lua_pushlstring(L, flat[i].dir.data(), flat[i].dir.size());
         lua_setfield(L, -2, "dir");
+        lua_pushlstring(L, flat[i].root.data(), flat[i].root.size());
+        lua_setfield(L, -2, "root");
+        lua_pushboolean(L, flat[i].hasBuild ? 1 : 0);
+        lua_setfield(L, -2, "has_build");
         lua_pushboolean(L, flat[i].hasFeatures ? 1 : 0);
         lua_setfield(L, -2, "has_features");
         lua_pushboolean(L, flat[i].hasPlugin ? 1 : 0);
         lua_setfield(L, -2, "has_plugin");
+        lua_pushboolean(L, flat[i].hasUse ? 1 : 0);
+        lua_setfield(L, -2, "has_use");
+        lua_pushboolean(L, flat[i].hasRun ? 1 : 0);
+        lua_setfield(L, -2, "has_run");
         lua_rawseti(L, -2, static_cast<lua_Integer>(i + 1));
     }
     return 1;

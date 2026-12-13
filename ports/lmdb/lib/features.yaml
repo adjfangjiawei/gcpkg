@@ -1,25 +1,32 @@
-schema: 1
-port: lmdb/lib
-version: "1.0.2"
-version_range: "1.0.0..6.99.99"
-license: "OLDAP-2.8"
-homepage: "https://github.com/LMDB/lmdb"
-description: "Memory-mapped transactional key/value store (atomic C library)"
+schema: 2
+port: ports/lmdb/lib
+version: 1.0.2
+version_range: 1.0.0..6.99.99
+license: OLDAP-2.8
+homepage: https://github.com/LMDB/lmdb
+description: Memory-mapped transactional key/value store (atomic C library)
+url_template: https://codeload.github.com/LMDB/lmdb/tar.gz/refs/tags/LMDB_{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/LMDB/lmdb/tar.gz/refs/tags/LMDB_{version}"
-source:
-  url: "https://codeload.github.com/LMDB/lmdb/tar.gz/refs/tags/LMDB_1.0.2"
-  strip: 1
-dependencies: []
-
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/LMDB/lmdb/tar.gz/refs/tags/LMDB_1.0.2
+      strip: 1
+    build_dependencies:
+    - plugins/acquire/http-tar
+    runtime_dependencies: []
 features:
   static:
     default: true
-    description: "Build static liblmdb.a"
-    conflicts: ["shared"]
+    description: Build static liblmdb.a
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared liblmdb.so"
-    conflicts: ["static"]
+    description: Build shared liblmdb.so
+    conflicts:
+    - static

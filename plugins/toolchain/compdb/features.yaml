@@ -1,0 +1,14 @@
+schema: 2
+port: plugins/toolchain/compdb
+version: "1.0.0"
+description: "Compilation database (compile_commands.json) normalizer, .clangd IDE config & hardened gcpkg-intercept wrapper"
+provides:
+  - "@compdb"
+cache_impact: build
+permissions:
+  exec: true
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "@os"

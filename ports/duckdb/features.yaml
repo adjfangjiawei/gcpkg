@@ -1,92 +1,113 @@
-schema: 1
-port: duckdb
-version: "2.0.1"
-version_range: "2.0.0..7.99.99"
-license: "MIT"
-homepage: "https://duckdb.org"
-description: "In-process analytical SQL database management system (OLAP)"
+schema: 2
+port: ports/duckdb
+version: 2.0.1
+version_range: 2.0.0..7.99.99
+license: MIT
+homepage: https://duckdb.org
+description: In-process analytical SQL database management system (OLAP)
+url_template: https://codeload.github.com/duckdb/duckdb/tar.gz/refs/tags/v{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/duckdb/duckdb/tar.gz/refs/tags/v{version}"
-source:
-  strip: 1
-  url: "https://codeload.github.com/duckdb/duckdb/tar.gz/refs/tags/v2.0.1"
-dependencies: []
-channels:
-  brew: "duckdb"
-  pacman: "duckdb"
-  vcpkg: "duckdb"
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   build_unit_tests:
-    type: "bool"
+    type: bool
     default: false
-    define: "BUILD_UNITTESTS"
-    description: "Build DuckDB C++ unit tests"
+    define: BUILD_UNITTESTS
+    description: Build DuckDB C++ unit tests
   build_shell:
-    type: "bool"
+    type: bool
     default: true
-    define: "BUILD_SHELL"
-    description: "Build the duckdb CLI shell executable"
+    define: BUILD_SHELL
+    description: Build the duckdb CLI shell executable
   build_extensions:
-    type: "string"
-    default: "parquet;json"
-    define: "BUILD_EXTENSIONS"
-    description: "Semicolon-separated list of built-in DuckDB extensions (e.g. parquet;json;icu;httpfs)"
+    type: string
+    default: parquet;json
+    define: BUILD_EXTENSIONS
+    description: Semicolon-separated list of built-in DuckDB extensions (e.g. parquet;json;icu;httpfs)
   enable_extension_autoloading:
-    type: "bool"
+    type: bool
     default: true
-    define: "ENABLE_EXTENSION_AUTOLOADING"
-    description: "Allow autoloading extensions on demand"
+    define: ENABLE_EXTENSION_AUTOLOADING
+    description: Allow autoloading extensions on demand
   enable_extension_autoinstall:
-    type: "bool"
+    type: bool
     default: false
-    define: "ENABLE_EXTENSION_AUTOINSTALL"
-    description: "Allow downloading extensions at runtime"
+    define: ENABLE_EXTENSION_AUTOINSTALL
+    description: Allow downloading extensions at runtime
   disable_threads:
-    type: "bool"
+    type: bool
     default: false
-    define: "DISABLE_THREADS"
-    description: "Disable multi-threaded query execution"
-
+    define: DISABLE_THREADS
+    description: Disable multi-threaded query execution
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      url: https://codeload.github.com/duckdb/duckdb/tar.gz/refs/tags/v2.0.1
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/systems/cmake
+    - plugins/recipe
+    runtime_dependencies: []
+  brew:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/brew
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/brew
+      package: duckdb
+    when:
+      os: macos
+  pacman:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/pacman
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/pacman
+      package: duckdb
+    when:
+      os: linux
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: duckdb
 features:
   no-tests:
     default: false
-    description: "Skip unit tests"
-    args: ["-DBUILD_UNITTESTS=OFF"]
+    description: Skip unit tests
+    args:
+    - -DBUILD_UNITTESTS=OFF
   static:
     default: true
-    description: "Build static DuckDB libraries"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
+    description: Build static DuckDB libraries
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libduckdb.so"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Build shared libduckdb.so
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static
   cmake:
     default: true
-    description: "Build from source via CMake + Ninja (default)"
-    requires: ["systems/cmake"]
-    conflicts: ["system", "brew", "pacman", "vcpkg"]
-  system:
-    default: false
-    description: "Install via channels/system (scope=system)"
-    requires: ["channels/system"]
-    conflicts: ["cmake", "brew", "pacman", "vcpkg"]
-  brew:
-    default: false
-    description: "Install via channels/brew (duckdb) (scope=system)"
-    requires: ["channels/brew"]
-    conflicts: ["cmake", "system", "pacman", "vcpkg"]
-  pacman:
-    default: false
-    description: "Install via channels/pacman (duckdb) (scope=system)"
-    requires: ["channels/pacman"]
-    conflicts: ["cmake", "system", "brew", "vcpkg"]
-  vcpkg:
-    default: false
-    description: "Install via channels/vcpkg (duckdb) (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["cmake", "system", "brew", "pacman"]
+    description: Build from source via CMake + Ninja (default)
+    build_requires:
+    - plugins/systems/cmake

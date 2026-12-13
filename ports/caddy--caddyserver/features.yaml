@@ -1,32 +1,38 @@
-schema: 1
-port: caddy--caddyserver
-version: "2.11.9"
-version_range: "2.0.0..7.99.99"
-license: "Apache-2.0"
-homepage: "https://caddyserver.com"
-description: "Fast, extensible HTTPS web server and reverse proxy"
+schema: 2
+port: ports/caddy--caddyserver
+version: 2.11.9
+version_range: 2.0.0..7.99.99
+license: Apache-2.0
+homepage: https://caddyserver.com
+description: Fast, extensible HTTPS web server and reverse proxy
+url_template: https://codeload.github.com/caddyserver/caddy/tar.gz/refs/tags/v{version}
 abi_surface: tool
-compat_ring: 0
-url_template: "https://codeload.github.com/caddyserver/caddy/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/caddyserver/caddy/tar.gz/refs/tags/v2.11.9"
-  strip: 1
-dependencies: ["toolchains/golang"]
-
+exports_link_artifacts: false
 options:
   race:
-    type: "bool"
+    type: bool
     default: false
-    flag_on: "-race"
-    description: "Enable Go data race detector"
+    flag_on: -race
+    description: Enable Go data race detector
   strip_symbols:
-    type: "bool"
+    type: bool
     default: true
-    flag_on: "-ldflags=-s -w"
-    description: "Strip DWARF and symbol table for smaller binaries"
-
+    flag_on: -ldflags=-s -w
+    description: Strip DWARF and symbol table for smaller binaries
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/caddyserver/caddy/tar.gz/refs/tags/v2.11.9
+      strip: 1
+    build_dependencies:
+    - ports/golang
+    - plugins/acquire/http-tar
+    - plugins/systems/go
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   default:
     default: true
-    description: "Build caddy with gcpkg golang toolchain"
+    description: Build caddy with gcpkg golang toolchain
     args: []

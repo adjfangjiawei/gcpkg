@@ -4,7 +4,6 @@ add_executable(gcpkg
     main.cpp
     Engine.cpp
     Process.cpp
-    BuiltinIO.cpp
     FastJson.cpp
     LuaValue.cpp
     Scheduler.cpp
@@ -12,18 +11,6 @@ add_executable(gcpkg
 
 target_link_libraries(gcpkg PRIVATE PkgConfig::LUA PkgConfig::YAMLCPP Threads::Threads ${CMAKE_DL_LIBS})
 set_target_properties(gcpkg PROPERTIES ENABLE_EXPORTS ON)
-if (TARGET PkgConfig::LIBARCHIVE)
-    target_link_libraries(gcpkg PRIVATE PkgConfig::LIBARCHIVE)
-    target_compile_definitions(gcpkg PRIVATE GCPKG_HAVE_LIBARCHIVE=1)
-endif()
-if (TARGET PkgConfig::LIBCURL)
-    target_link_libraries(gcpkg PRIVATE PkgConfig::LIBCURL)
-    target_compile_definitions(gcpkg PRIVATE GCPKG_HAVE_LIBCURL=1)
-endif()
-if (TARGET PkgConfig::LIBCRYPTO)
-    target_link_libraries(gcpkg PRIVATE PkgConfig::LIBCRYPTO)
-    target_compile_definitions(gcpkg PRIVATE GCPKG_HAVE_OPENSSL=1)
-endif()
 
 string(JOIN ";" GCPKG_LUA_INC_STR ${LUA_INCLUDE_DIRS})
 target_compile_definitions(gcpkg PRIVATE

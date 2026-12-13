@@ -1,79 +1,108 @@
-schema: 1
-port: tree-sitter
-version: "0.27.2"
-version_range: "0.0.0..5.99.99"
-license: "MIT"
-homepage: "https://tree-sitter.github.io"
-description: "Incremental parsing system and C runtime library for programming tools"
+schema: 2
+port: ports/tree-sitter
+version: 0.27.2
+version_range: 0.0.0..5.99.99
+license: MIT
+homepage: https://tree-sitter.github.io
+description: Incremental parsing system and C runtime library for programming tools
+url_template: https://codeload.github.com/tree-sitter/tree-sitter/tar.gz/refs/tags/v{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/tree-sitter/tree-sitter/tar.gz/refs/tags/v{version}"
-source:
-  strip: 1
-  url: "https://codeload.github.com/tree-sitter/tree-sitter/tar.gz/refs/tags/v0.27.2"
-dependencies: []
-channels:
-  apt: "libtree-sitter-dev"
-  dnf: "tree-sitter-devel"
-  brew: "tree-sitter"
-  pacman: "tree-sitter"
-  vcpkg: "tree-sitter"
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   amalgamated:
-    type: "bool"
+    type: bool
     default: false
-    var: "AMALGAMATED"
-    on_value: "1"
-    off_value: "0"
-    description: "Build tree-sitter from single amalgamated lib.c unit"
+    var: AMALGAMATED
+    on_value: '1'
+    off_value: '0'
+    description: Build tree-sitter from single amalgamated lib.c unit
   cflags:
-    type: "string"
-    default: ""
-    var: "CFLAGS"
-    description: "Extra C compiler flags for tree-sitter"
-
+    type: string
+    default: ''
+    var: CFLAGS
+    description: Extra C compiler flags for tree-sitter
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      url: https://codeload.github.com/tree-sitter/tree-sitter/tar.gz/refs/tags/v0.27.2
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/systems/make
+    - plugins/recipe
+    runtime_dependencies: []
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/apt
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/apt
+      package: libtree-sitter-dev
+    when:
+      os: linux
+  dnf:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/dnf
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/dnf
+      package: tree-sitter-devel
+    when:
+      os: linux
+  brew:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/brew
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/brew
+      package: tree-sitter
+    when:
+      os: macos
+  pacman:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/pacman
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/pacman
+      package: tree-sitter
+    when:
+      os: linux
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: tree-sitter
 features:
   static:
     default: true
-    description: "Build static libtree-sitter.a"
-    conflicts: ["shared"]
+    description: Build static libtree-sitter.a
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libtree-sitter.so"
-    conflicts: ["static"]
+    description: Build shared libtree-sitter.so
+    conflicts:
+    - static
   source:
     default: true
-    description: "Install from source into gcpkg store (default)"
-    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  system:
-    default: false
-    description: "Install via channels/system (scope=system)"
-    requires: ["channels/system"]
-    conflicts: ["source", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  apt:
-    default: false
-    description: "Install via channels/apt (libtree-sitter-dev) (scope=system)"
-    requires: ["channels/apt"]
-    conflicts: ["source", "system", "dnf", "brew", "pacman", "vcpkg"]
-  dnf:
-    default: false
-    description: "Install via channels/dnf (tree-sitter-devel) (scope=system)"
-    requires: ["channels/dnf"]
-    conflicts: ["source", "system", "apt", "brew", "pacman", "vcpkg"]
-  brew:
-    default: false
-    description: "Install via channels/brew (tree-sitter) (scope=system)"
-    requires: ["channels/brew"]
-    conflicts: ["source", "system", "apt", "dnf", "pacman", "vcpkg"]
-  pacman:
-    default: false
-    description: "Install via channels/pacman (tree-sitter) (scope=system)"
-    requires: ["channels/pacman"]
-    conflicts: ["source", "system", "apt", "dnf", "brew", "vcpkg"]
-  vcpkg:
-    default: false
-    description: "Install via channels/vcpkg (tree-sitter) (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["source", "system", "apt", "dnf", "brew", "pacman"]
+    description: Install from source into gcpkg store (default)

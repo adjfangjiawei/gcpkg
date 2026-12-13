@@ -1,30 +1,10 @@
--- openssl-crypto 3.4.1 -- atomic OpenSSL libcrypto component port.
-local recipe = require("gcpkg.recipe")
-local fs = require("gcpkg.fs")
-local util = require("gcpkg.util")
-return recipe.make {
-    pre_build = function(ctx)
-        local cmd = { "perl", "Configure", ctx.os:lower() .. "-" .. ctx.arch }
-        local args = {
-            "--prefix=" .. ctx.prefix,
-            "--openssldir=" .. util.join(ctx.prefix, "ssl"),
-            "--libdir=lib",
-            "CC=" .. ctx.env.CC,
-            "CXX=" .. ctx.env.CXX,
-        }
-        cmd = util.concat(cmd, ctx.all_args(args))
-        ctx.exec(cmd, { cwd = ctx.src, log = ctx.log, env = ctx.env })
-    end,
-    make = { pass_args = false, targets = { "build_libs" }, install_target = "install_dev" },
-    post_install = function(ctx)
-        for _, other in ipairs({ "ssl" }) do
-            for _, f in ipairs(fs.listdir(util.join(ctx.prefix, "lib")) or {}) do
-                if f:match("^lib" .. other .. "[%.]") then
-                    fs.rm(util.join(ctx.prefix, "lib", f))
-                end
-            end
-            fs.rm(util.join(ctx.prefix, "lib", "pkgconfig", "lib" .. other .. ".pc"))
-        end
-    end,
-    exports = { includes = { "@PREFIX@/include" }, libdirs = { "@LIBDIR@" }, libs = { "crypto" }, link_flags = { "-lpthread", "-ldl" }, binaries = {} },
+-- Atomic `ports/openssl/crypto` (Boundary #48 — lightweight CMake, zero perl Configure/pruning).
+local common = load_local("../_common.lua")
+return common.component {
+    lib_name = "crypto",
+    pc_name = "libcrypto",
+    cmake_package = "OpenSSLCrypto",
+    cmake_target = "OpenSSL::Crypto",
+    src_dirs = { "crypto", "providers/common", "providers/implementations" },
+    install_headers = { { src = "include/openssl", dst = "openssl" } },
 }

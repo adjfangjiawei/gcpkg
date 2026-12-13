@@ -1,17 +1,15 @@
--- gobject 2.90.1 -- atomic GLib libgobject-2.0 component port.
-local recipe = require("gcpkg.recipe")
-local fs = require("gcpkg.fs")
-local util = require("gcpkg.util")
-return recipe.meson {
-    meson = { args = {} },
-    post_install = function(ctx)
-        for _, other in ipairs({ "glib-2.0", "gmodule-2.0", "gio-2.0", "gthread-2.0" }) do
-            for _, f in ipairs(fs.listdir(util.join(ctx.prefix, "lib")) or {}) do
-                if f:match("^lib" .. other:gsub("%-", "%%-"):gsub("%.", "%%.") .. "[%.]") then
-                    fs.rm(util.join(ctx.prefix, "lib", f))
-                end
-            end
-        end
-    end,
-    exports = { includes = { "@PREFIX@/include", "@PREFIX@/include/glib-2.0", "@LIBDIR@/glib-2.0/include" }, libdirs = { "@LIBDIR@" }, libs = { "gobject-2.0" }, binaries = {} },
+-- Atomic `ports/glib--gnome/gobject` (Boundary #48 — links atomic core + libffi, zero Meson/pruning).
+local common = load_local("../_common.lua")
+return common.library {
+    lib_name = "gobject-2.0",
+    pc_name = "gobject-2.0",
+    cmake_package = "GLibGObject",
+    cmake_target = "GLib::gobject",
+    log_domain = "GLib-GObject",
+    defines = { "GOBJECT_COMPILATION" },
+    src_dirs = { "gobject" },
+    install_headers = {
+        { src = "gobject/glib-object.h", dst = "glib-object.h" },
+        { src = "gobject", dst = "gobject" },
+    },
 }

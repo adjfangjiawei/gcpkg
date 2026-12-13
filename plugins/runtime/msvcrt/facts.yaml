@@ -1,0 +1,3 @@
+runtime: "msvcrt"
+kind: "libc"
+dll_name: "msvcrt.dll"

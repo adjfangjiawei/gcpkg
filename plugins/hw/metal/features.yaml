@@ -1,0 +1,17 @@
+schema: 2
+port: plugins/hw/metal
+version: "1.0.0"
+description: "Apple Metal GPU hardware ABI axis plugin — audits Mach-O Metal.framework linkage & macOS minimum version"
+provides:
+  - "@hw:metal"
+when:
+  os: "macos"
+cache_impact: build
+permissions:
+  fs_read:
+    - "/System/Library/Frameworks"
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "plugins/os/macos"

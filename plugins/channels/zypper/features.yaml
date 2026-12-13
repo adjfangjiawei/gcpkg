@@ -1,0 +1,20 @@
+schema: 2
+port: plugins/channels/zypper
+version: "1.0.0"
+description: "openSUSE / SLES Zypper channel plugin — idempotent rpm -q check-first & Package-Scoped Shadow Projection"
+provides:
+  - "@os-pkg-mgr"
+  - "@channel:zypper"
+when:
+  os: "linux"
+cache_impact: build
+permissions:
+  fs_read: "*"
+  exec: true
+  host_mutate: true
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "sys-ports/zypper-cli"
+  - "plugins/channels/external"

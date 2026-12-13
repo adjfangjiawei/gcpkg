@@ -1,0 +1,19 @@
+schema: 2
+port: plugins/runtime/musl
+version: "1.0.0"
+description: "musl libc ABI axis plugin — detects ld-musl-*.so.1 interpreter, version, and rejects glibc/Ring-3 mixing"
+provides:
+  - "@libc"
+  - "@libc:musl"
+when:
+  os: "linux"
+cache_impact: build
+permissions:
+  fs_read:
+    - "/lib"
+    - "/usr/lib"
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "plugins/binfmt/elf"

@@ -1,0 +1,21 @@
+schema: 2
+port: sys-ports/choco-cli
+version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+license: "Apache-2.0"
+description: "Windows Chocolatey host CLI boundary"
+abi_surface: tool
+when:
+  os: "windows"
+default_mode: external
+
+modes:
+  external:
+    scope: system
+    portable: false
+    runtime_contract: host_provided
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      binaries: ["choco"]
+      version_cmd: ["choco", "--version"]

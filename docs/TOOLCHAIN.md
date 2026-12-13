@@ -1,108 +1,113 @@
-# 编译器、LLVM 与交叉编译
+# 工具链、原子化 LLVM 与交叉编译（Toolchain）
 
-`gcpkg` 的编译器选择、版本化 clang 探查、LLVM 接入、交叉目标与构建系统接线由插件 `core-ports/plugins/c-toolchain/toolchain.lua` 与对应工具链驱动（`core-ports/toolchains/{llvm-project,gcc--gnu}/driver.lua`）管理，微内核 `lua/` 中零硬编码具体编译器或链接器。构建时只有一份生效配置会贯通 `gcpkg.sys.compiler`、`GCPKG_CC_REAL/GCPKG_CXX_REAL`、拦截 wrapper、`CC/CXX`、CMake/Meson/Autotools/Makefile、fingerprint 与 `compile_commands.json`。
-
-## 默认策略
-
-- **默认 clang + lld，不是 gcc/MSVC/GNU ld**：自动探查 `clang`、`clang++`、`clang-N`、`clang++-N`、`clang-cl[-N]`、`clang-cpp[-N]`（含 Windows 静态分析的 `.exe`），优先选版本号最高且 C/C++ 成对的版本，例如 `clang-23` + `clang++-23` 或 `clang-cl-23` + `clang-cpp-23`；`clang++` > `clang-cpp` > `clang-cl` 的 C++ 驱动优先级是确定的。
-- **默认第一优先级链接器为 `lld`**：按「Store 内 `lld`/`llvm` port -> 已选 Clang 同目录 / LLVM root 内的 `ld.lld` -> `PATH` 中的 `ld.lld[-N]`」顺序自动解析并注入 `-fuse-ld=lld`（仅在链接阶段下发至 `LDFLAGS`、`CMAKE_*_LINKER_FLAGS_INIT`、Meson `*_link_args` 与 `cc.link`），仅当系统中不存在 `lld` 时才回退默认 `ld`；可通过 `--ld=` / `--linker=`、`GCPKG_LD` 或 `compiler.ld` 显式覆盖（如 `bfd`/`mold`）。
-- 也会扫描 `GCPKG_LLVM_HOME`/`LLVM_HOME` 和 `/usr/lib/llvm-*/bin`、`/opt/llvm-*/bin`，因此 apt.llvm.org 只安装带版本号的编译器也能被发现。
-- 找不到 clang 时构建会**报错并给出安装/选择方法**，不会悄悄回退 `cc`/`c++`/`gcc`/`g++`；只有显式 `GCPKG_ALLOW_GCC_FALLBACK=1` 才允许 gcc 作为最后手段。
-- 环境里的 `CC=cc`、`CC=gcc`、`CC=cl.exe` 等发行版/Visual Studio 默认值会被忽略；显式 `--cc`、`GCPKG_CC`、项目/用户配置仍然可以选择任意编译器。
-- **Windows 只需要静态策略正确**：`gcpkg.sys.os()` 返回 `windows` 时默认仍是 clang，拒绝 `cl.exe`/MSVC；不做原生 Win32 运行时移植。**WSL 与 Linux 完全同一条运行路径**，没有 WSL 特例。
-
-查看当前选择：
+`gcpkg` 将**编译器软件本体**与**工具链驱动适配器**彻底解耦，并采用 **Clang + LLD 优先** 的跨平台工具链策略（Linux、macOS、FreeBSD、Android 与原生 Windows 全平台一致）。
 
 ```bash
+# 安装 C/C++ 工具链协调插件，解锁 toolchain / triplet / compdb / doctor 命令
+gcpkg install --ports ./plugins:./sys-ports:./ports plugins/toolchain/c-toolchain
 gcpkg toolchain
 gcpkg doctor
 ```
 
-`toolchain` 显示 cc/cxx、来源、host/target triple、sysroot、交叉前缀、编译 flags、LLVM root，以及生成的 CMake toolchain / Meson cross file 路径；`doctor` 也会显示同一份工具链信息。
+---
 
-## 配置优先级
+## 1. 软件本体与驱动插件的分层结构
 
-从高到低：
+| 角色 | 目录 | 代表端口 | 职责 |
+| --- | --- | --- | --- |
+| **编译器软件本体** | `ports/` | `ports/llvm-project`（默认 `23.1.7`）、`ports/gcc--gnu`、`ports/zig--ziglang`、`ports/msvc--microsoft`、`ports/winsdk--microsoft`、`ports/cuda-toolkit--nvidia` | 提供真实编译器、链接器与二进制工具（支持 `mode=external`/`binary`/`apt`/`source`） |
+| **编译器驱动插件** | `plugins/toolchain/drivers/` | `clang`、`gcc`、`msvc`、`zig` | 单向依赖对应软件端口，通过 `ctx.dep(...)` 获取精确可执行路径与链接器标志，对外提供 `@c-driver` 能力 |
+| **工具链协调器** | `plugins/toolchain/c-toolchain` | `c-toolchain`（及 `[bootstrap]`） | 组合 `@profile` + `@c-driver` + `compdb` + `pkgconfig`，注入统一构建环境并执行 Gate 1/2 冲突门禁 |
+| **编译数据库拦截器** | `plugins/toolchain/compdb` | `compdb` | 采集、合并与归一化跨依赖 `compile_commands.json` 与 `.clangd`，严格隔离 Target/Host 拦截器 |
+| **Store `.pc` 封装** | `plugins/toolchain/pkgconfig` | `pkgconfig` | 显式依赖 `ports/pkgconf`，专责 Store 内部 `.pc` 生成与 `PKG_CONFIG_PATH` 隔离（wrapper 写入构建私有目录） |
 
-| 优先级 | 来源 | 示例 |
-| --- | --- | --- |
-| 1 | CLI | `--cc=/usr/bin/clang-23 --cxx=/usr/bin/clang++-23 --ld=lld` |
-| 2 | 项目 | `<project>/gcpkg.yaml` 或 `workspace.yaml` 的 `compiler:` / `toolchain:` 块 |
-| 3 | 用户 | `$GCPKG_CONFIG` / `$XDG_CONFIG_HOME/gcpkg/config.yaml` 的 `compiler:` 块 |
-| 4 | 环境变量 | `GCPKG_CC`、`GCPKG_CXX`、`GCPKG_LD`、`GCPKG_TARGET`、`GCPKG_SYSROOT`、`GCPKG_CROSS_PREFIX`、`GCPKG_LLVM_HOME`；`CC/CXX` 仅在非默认值时生效 |
-| 5 | 自动探查 | PATH / LLVM root 中版本最高的 clang 对 |
+---
 
-用户配置示例：
+## 2. 默认策略与配置优先级
 
-```yaml
-store: "/home/me/.cache/gcpkg-store"
-compiler:
-  cc: "/usr/lib/llvm-23/bin/clang-23"
-  cxx: "/usr/lib/llvm-23/bin/clang++-23"
-  llvm_home: "/usr/lib/llvm-23"
-  target: "aarch64-linux-gnu"
-  sysroot: "/srv/aarch64/sysroot"
-  cross_prefix: "aarch64-linux-gnu-"
-```
+### 默认策略
 
-项目 `gcpkg.yaml` / `workspace.yaml` 可以使用同名 `compiler:` 或 `toolchain:` 块覆盖用户配置。`--target` 与 `--triple` 是别名；`--cross-prefix` 未给出时默认是 `<target>-`。
+- **Clang + LLD 优先**：默认 `@c-driver` 为 `plugins/toolchain/drivers/clang`，优先使用与 Clang 同目录的 `ld.lld`（生成 `-fuse-ld=lld`），且只向链接阶段下发链接器标志（不传入 `-c` 编译阶段）。
+- **保持多调用符号链接名**：通过 `plugins/channels/external` 绑定宿主机 LLVM 时，保留 `clang++`、`ld.lld`、`llvm-ranlib` 等多调用符号链接的原始叶名（不破坏 `argv[0]` 驱动模式识别）。
+- **拒绝隐式降级**：找不到 Clang 时直接报错并提示安装或配置方式，不静默回退到宿主机 `cc`/`gcc`/`cl.exe`。
+- **支持多驱动共存与切换**：可通过 `--provider @c-driver=plugins/toolchain/drivers/gcc` 或 `zig` 切换编译器；针对极少数必须使用 GCC 的上游库，在端口 `features.yaml` 中声明 `compiler_policy: gcc-only` 与节点级 `provider_overrides: { "@c-driver": "plugins/toolchain/drivers/gcc" }`，并默认构建 `.so` 共享库，与 Clang 端口安全并发共存（详见 [ABI_AND_MIGRATION.md](ABI_AND_MIGRATION.md)）。
 
-## LLVM Project port（`core-ports/toolchains/llvm-project/`）
+### 工具链选择优先级（由高到低）
 
-`core-ports/toolchains/llvm-project/` 按官方 `llvm/llvm-project` monorepo 目录树拆分为 130 个原子端口（默认版本 **`23.1.7`**，涵盖 `llvm/`、`clang/`、`clang-tools-extra/`、`lld/`、`flang/`、`mlir/`、`lldb/`、`libcxx/`、`compiler-rt/` 等），短别名 `llvm` 映射到 `toolchains/llvm-project`。顶层伞包同样支持快速探测宿主机/二进制 LLVM（`GCPKG_LLVM_HOME` / `LLVM_HOME` / `LLVM_ROOT` 或 `/usr/lib/llvm-N`）导出 `bin/`、`include/`、`lib/`。
+1. 命令行参数：`--provider @c-driver=...`、`--target=...`
+2. 项目配置：`<project>/gcpkg.yaml` / `workspace.yaml` 中的 `providers:` 与 `options:`
+3. Store / 用户配置：`config.yaml` 中的 `providers:` 与 `profiles:`
+4. 环境变量：`GCPKG_LLVM_HOME` / `LLVM_HOME` / `LLVM_ROOT`（供 `ports/llvm-project[mode=external]` 优先探测）
+5. `ports/llvm-project` 默认候选目录（按版本从高到低依次查找 `/usr/lib/llvm-23`、`/usr/lib/llvm-22`、`/usr/lib/llvm-21`、`/usr/lib/llvm-20`、`/opt/homebrew/opt/llvm`、`C:/Program Files/LLVM`）
 
-```bash
-# 查看已安装 LLVM root 与官方安装命令（WSL/Linux 一致）
-gcpkg llvm show
+---
 
-# 只打印接线，不执行（测试/CI 可验证）
-gcpkg llvm install 23 --dry-run
+## 3. `ports/llvm-project`（默认版本 `23.1.7`，131 个原子端口）
 
-# Linux/WSL：使用官方二进制安装脚本，不是源码编译
-# wget https://apt.llvm.org/llvm.sh && chmod +x llvm.sh && sudo ./llvm.sh 23
-gcpkg llvm install 23
-
-# 选择已安装的二进制树（写入用户 config.yaml）
-gcpkg llvm use /usr/lib/llvm-23
-gcpkg llvm unset
-
-# 安装外部 port，导出 clang/llvm-ar 等给依赖
-gcpkg install llvm --ports ./ports
-```
-
-`gcpkg externals` 会静态列出 `llvm` 与 `GCPKG_LLVM_HOME`；`tools/llvm-install.sh` 只调用 `wget https://apt.llvm.org/llvm.sh` 和官方脚本。原生 Windows 的静态提示是安装 LLVM 二进制并用 `gcpkg llvm use <dir>`，没有额外运行时分支。
-
-## 交叉编译
+### 快速获取 Clang/LLD 工具链（Stage-0）
 
 ```bash
-gcpkg build apps/demo \
-  --target=aarch64-linux-gnu \
-  --sysroot=/srv/aarch64/sysroot \
-  --cross-prefix=aarch64-linux-gnu- \
-  --cc=/usr/lib/llvm-23/bin/clang-23 \
-  --cxx=/usr/lib/llvm-23/bin/clang++-23
+PORTS="./plugins:./sys-ports:./ports"
+
+# 方式 1：只读绑定本机已安装的 LLVM（默认 mode=external，零修改宿主机）
+export GCPKG_LLVM_HOME=/usr/lib/llvm-23
+gcpkg install --ports "$PORTS" ports/llvm-project
+
+# 方式 2：零 root 直接下载官方 Linux-X64 预编译包（带官方 SHA-256 校验）
+gcpkg install --ports "$PORTS" --mode=binary ports/llvm-project
+
+# 方式 3：通过 OS 包管理器安装（需显式授权修改宿主机）
+gcpkg install --ports "$PORTS" --mode=apt --allow-host-install ports/llvm-project
 ```
 
-发生的事：
+### 按需原子源码构建任意 LLVM/Clang/LLD 组件（Stage-2）
 
-1. `--target` / `--triple` 解析 arch、system、CPU family；`--sysroot` 校验目录存在。
-2. `toolchain.env()` 下发 `--target=...`、`--sysroot=...` 到 `CFLAGS/CXXFLAGS/LDFLAGS` 与 `GCPKG_COMPILER_FLAGS`；`gcpkg-intercept` 把这些 flags 插入真实编译器 argv（并去重），因此拦截 JSONL、manifest compdb、项目 `compile_commands.json` 与 clangd 都保留目标信息。平台事实探针必须能在宿主机运行；设置 `GCPKG_TRIPLET_PROBE_CC/CXX` 指向宿主 Clang，目标编译器仍使用 `--cc/--cxx`。
-3. `GCPKG_CC_REAL/GCPKG_CXX_REAL` 指向实际 clang；`CC/CXX` 仍指向拦截 wrapper；手写 Makefile 的默认编译器也改成 clang。
-4. CMake adapter 生成 `-DCMAKE_TOOLCHAIN_FILE=<store>/toolchain-<triple>.cmake`，设置 `CMAKE_SYSTEM_NAME/PROCESSOR`、编译器、`*_COMPILER_TARGET`、`CMAKE_SYSROOT` 与 `CMAKE_FIND_ROOT_PATH`；端口/项目自带 toolchain 会 chain-load，不会丢掉依赖注入。在 gcpkg 构建环境里优先使用 `CC/CXX` 拦截 wrapper（`GCPKG_*_REAL` 指向真实 clang），使 CMake 编译器探测也进入 intercept JSONL；注入的 `gcpkg-toolchain.cmake` 只追加 sysroot 到 `CMAKE_FIND_ROOT_PATH`，不覆盖依赖 prefix 或 `*_FLAGS_INIT`。
-5. Meson adapter 生成 `--cross-file=<store>/meson-<triple>.ini`，含 `[binaries]`、`c_args/cpp_args`、`[host_machine]`；内层项目使用注入的 `gcpkg-cross.ini`。
-6. Autotools adapter 传 `--host=<target>` / `--build=<host>`；`PKG_CONFIG_SYSROOT_DIR`、`PKG_CONFIG_LIBDIR` 与 `GCPKG_CROSS_PREFIX` 同步下发。
-7. port fingerprint 包含编译器路径、target、sysroot、前缀、LLVM root 与 flags；换编译器或换目标会重新构建，不会复用旧缓存。
+`ports/llvm-project/` 按上游 monorepo 目录拆分为完整原子树，任意子包均不执行上游根级巨型 `CMakeLists.txt`：
 
-`gcpkg inject` 生成的 `gcpkg-toolchain.cmake` 也会追加交叉设置，`gcpkg-env.sh` 导出 `GCPKG_MESON_CROSS_FILE`、`GCPKG_COMPILER_FLAGS`、`GCPKG_CROSS_PREFIX`、`GCPKG_SYSROOT` 等变量；wrapper 的 `--cross-file` 只在交叉时启用。
+- **L0 配置头端口（零 C++ 编译）**：`ports/llvm-project/llvm/config` 与 `ports/llvm-project/clang/config`，基于分层 `platform_macros.yaml` 生成 `llvm/Config/{config.h,llvm-config.h,abi-breaking.h,Targets.def,...}` 与 `clang/Config/config.h`；
+- **基础库与 TableGen**：`llvm/demangle` → `llvm/support`（链接 `ports/zlib--madler` + `ports/zstd--facebook` 与便携 BLAKE3）→ `llvm/targetparser` / `llvm/tablegen` → `llvm/tools/llvm-tblgen`（运行于 `@host`）；
+- **核心与前端组件**：`llvm/ir`、`clang/tools/clang-tblgen`（`@host`）、`clang/basic`、`clang/lex`、`lld/cli`、`mlir/*`、`compiler-rt/*`、`libcxx` 等，均仅定向解压本组件目录并按单组件轻量 CMake 独立构建，输出纯相对 `*Config.cmake`、`${pcfiledir}/../..` `.pc` 与 `$ORIGIN` RPATH。
 
-## 故障排查
-
-```text
-no clang compiler found for cc (looked for clang[-N] / clang++[-N] ...)
+```bash
+# 仅构建所需的最小 LLVM 组件（无需编译整套 LLVM）
+gcpkg install --ports "$PORTS" ports/llvm-project/llvm/demangle
+gcpkg install --ports "$PORTS" ports/llvm-project/llvm/support
+gcpkg install --ports "$PORTS" ports/llvm-project/llvm/ir
 ```
 
-按提示安装官方 LLVM 二进制、`gcpkg llvm use DIR`、设置 `--cc/--cxx` 或 `compiler.cc/cxx`。如果确实要 gcc，必须显式 `GCPKG_ALLOW_GCC_FALLBACK=1`；默认绝不会选 gcc/MSVC。更多见 [TROUBLESHOOTING.md](TROUBLESHOOTING.md)。
+---
 
-## 验证
+## 4. 正交目标画像与交叉编译
 
-`tests/compiler-toolchain.sh` 与 `tests/fixtures/lua-unit-compiler.lua` 覆盖：版本化 clang 对（`clang-23`/`clang++-23` 与 `clang-cl-99`/`clang-cpp-99`）、gcc/MSVC 默认值被拒绝、Windows 静态分支与 WSL==Linux、CLI > project > user > env（含非默认 `CC/CXX` 与配置持久化）、target/sysroot/CMake toolchain/Meson cross file/Autotools args、注入 CMake 交叉设置不覆盖依赖 flags、LLVM port 与 `llvm-install.sh` 接线、真实 clang 编译命令 + compdb + 构建耗时。
+使用 `--target` 指定由 `plugins/{os,arch,runtime,hw}` 因子插件动态组合的目标画像（或在 `config.yaml` 中使用自定义 `profiles:` 别名）：
+
+```bash
+PORTS="./plugins:./sys-ports:./ports"
+
+# 在 x86_64 Linux 宿主机交叉构建 aarch64 glibc 目标库
+gcpkg install --ports "$PORTS" \
+  --target="os=linux,arch=aarch64,libc=glibc,stdlib=libstdc++" \
+  ports/zlib--madler
+
+# 交叉构建 FreeBSD PowerPC64LE + libc++ 目标库
+gcpkg install --ports "$PORTS" \
+  --target="os=freebsd,arch=ppc64le,libc=freebsd-libc,stdlib=libc++" \
+  ports/zlib--madler
+
+# 交叉构建 Android API 29 ARM64 + Bionic + libc++
+gcpkg install --ports "$PORTS" \
+  --target="os=android,arch=aarch64,libc=bionic,stdlib=libc++,api=29" \
+  ports/zlib--madler
+
+# 使用 Zig 驱动指定低版本 glibc 下限（在现代宿主机产出兼容旧 glibc 2.28 的二进制）
+gcpkg install --ports "$PORTS" \
+  --provider @c-driver=plugins/toolchain/drivers/zig \
+  --target="os=linux,arch=x86_64,libc=glibc,stdlib=libstdc++" \
+  ports/zlib--madler
+```
+
+交叉编译时的关键行为：
+1. **构建期/运行期自动分轨**：四元组 DAG 自动将 `build_dependencies`（编译器、CMake、Ninja、`llvm-tblgen`/`clang-tblgen`、`protoc`、编译期 `.so` 插件）绑定到构建宿主 `host_profile`，将 `runtime_dependencies` 绑定到 `target_profile`；
+2. **零目标二进制执行验证**：`plugins/profiles/compose` 通过向交叉编译器执行单次 `-dM -E` 预处理，由各因子插件静态核验目标宏（如区分 `__ANDROID__` 与 `__linux__`、`__FreeBSD__`、`__powerpc64__` 端序），绝不在宿主机运行目标架构二进制；
+3. **Zig 隔离 shim**：`plugins/toolchain/drivers/zig` 生成的封装脚本严格位于当次构建私有目录 `ctx.build_dir/.gcpkg-shims/`，多并发构建零竞态；
+4. **原生 Win32 支持**：Windows 与 POSIX 共享同一套 `Source/Core/Process.cpp` 与 `plugins/os/windows` / `plugins/binfmt/pe` 实现。

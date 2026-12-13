@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.20)
+project(clang_lex_example LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(clangLex CONFIG REQUIRED)
+add_executable(clang_lex_example src/main.cpp)
+target_link_libraries(clang_lex_example PRIVATE Clang::Lex)

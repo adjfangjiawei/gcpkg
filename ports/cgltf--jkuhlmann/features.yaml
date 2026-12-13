@@ -1,87 +1,101 @@
-schema: 1
-port: cgltf--jkuhlmann
-version: "v1.15"
-version_range: "1.0.0..6.99.99"
-license: "MIT"
-homepage: "https://github.com/jkuhlmann/cgltf"
-description: "Single-file glTF 2.0 loader and writer"
+schema: 2
+port: ports/cgltf--jkuhlmann
+version: v1.15
+version_range: 1.0.0..6.99.99
+license: MIT
+homepage: https://github.com/jkuhlmann/cgltf
+description: Single-file glTF 2.0 loader and writer
+url_template: https://codeload.github.com/jkuhlmann/cgltf/tar.gz/refs/tags/v{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/jkuhlmann/cgltf/tar.gz/refs/tags/v{version}"
-source:
-  sha256: "84e352092e5cd6aab7f66de62ddb66beb5e6f18d412ca9d12950d7a55bfef25a"
-  url: "https://codeload.github.com/jkuhlmann/cgltf/tar.gz/refs/tags/v1.15"
-  strip: 1
-dependencies: []
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   tests:
-    type: "bool"
+    type: bool
     default: false
-    description: "Compile and run cgltf upstream tests during build"
-
+    description: Compile and run cgltf upstream tests during build
+default_mode: source
+modes:
+  source:
+    source:
+      sha256: 84e352092e5cd6aab7f66de62ddb66beb5e6f18d412ca9d12950d7a55bfef25a
+      url: https://codeload.github.com/jkuhlmann/cgltf/tar.gz/refs/tags/v1.15
+      strip: 1
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    - plugins/systems/cc
+    runtime_dependencies: []
 features:
   headers:
     default: true
-    description: "Install cgltf.h and cgltf_write.h into <prefix>/include"
+    description: Install cgltf.h and cgltf_write.h into <prefix>/include
     args: []
   no-headers:
     default: false
-    description: "Opt out of the public header install"
-    conflicts: ["headers"]
+    description: Opt out of the public header install
     args: []
+    conflicts:
+    - headers
   tests:
     default: true
-    description: "Compile and run the five upstream test programs (test_math, test_strings, test_conversion, test_write, test_write_glb) against a minimal glTF 2.0 document"
+    description: Compile and run the five upstream test programs (test_math, test_strings, test_conversion, test_write, test_write_glb)
+      against a minimal glTF 2.0 document
     args: []
   no-tests:
     default: false
-    description: "Opt out of the upstream test programs"
-    conflicts: ["tests"]
+    description: Opt out of the upstream test programs
     args: []
+    conflicts:
+    - tests
   sanity:
     default: true
-    description: "Compile, link and run a C99 consumer against the INSTALLED cgltf.h (cgltf_parse round trip)"
+    description: Compile, link and run a C99 consumer against the INSTALLED cgltf.h (cgltf_parse round trip)
     args: []
   no-sanity:
     default: false
-    description: "Opt out of the installed-tree consumer check"
-    conflicts: ["sanity"]
+    description: Opt out of the installed-tree consumer check
     args: []
+    conflicts:
+    - sanity
   pkgconfig:
     default: true
-    description: "Install lib/pkgconfig/cgltf.pc"
+    description: Install lib/pkgconfig/cgltf.pc
     args: []
   no-pkgconfig:
     default: false
-    description: "Opt out of the pkg-config metadata"
-    conflicts: ["pkgconfig"]
+    description: Opt out of the pkg-config metadata
     args: []
+    conflicts:
+    - pkgconfig
   cmake-package:
     default: true
-    description: "Install a CONFIG package (find_package(cgltf CONFIG) -> cgltf::cgltf)"
+    description: Install a CONFIG package (find_package(cgltf CONFIG) -> cgltf::cgltf)
     args: []
   no-cmake-package:
     default: false
-    description: "Opt out of the CONFIG package"
-    conflicts: ["cmake-package"]
+    description: Opt out of the CONFIG package
     args: []
+    conflicts:
+    - cmake-package
   docs:
     default: true
-    description: "Install README.md into share/doc/cgltf"
+    description: Install README.md into share/doc/cgltf
     args: []
   no-docs:
     default: false
-    description: "Opt out of the documentation install"
-    conflicts: ["docs"]
+    description: Opt out of the documentation install
     args: []
+    conflicts:
+    - docs
   license:
     default: true
-    description: "Install the upstream LICENSE into share/doc/cgltf"
+    description: Install the upstream LICENSE into share/doc/cgltf
     args: []
   no-license:
     default: false
-    description: "Opt out of the license install"
-    conflicts: ["license"]
+    description: Opt out of the license install
     args: []
+    conflicts:
+    - license

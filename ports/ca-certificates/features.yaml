@@ -1,0 +1,26 @@
+schema: 2
+port: ports/ca-certificates
+version: "2025-02-25"
+version_range: "2020.0.0..2099.99.99"
+license: "MPL-2.0"
+homepage: "https://curl.se/docs/caextract.html"
+description: "Relocatable TLS root CA certificate bundle (active use.lua sets SSL_CERT_FILE / CURL_CA_BUNDLE)"
+exports_link_artifacts: false
+permissions:
+  fs_read: "*"
+default_mode: external
+modes:
+  external:
+    portable: true
+    mutates_host: false
+    build_dependencies: []
+    runtime_dependencies: []
+  binary:
+    source:
+      url: "https://curl.se/ca/cacert.pem"
+      raw: true
+    build_dependencies:
+      - "@http"
+      - "plugins/acquire/source-acquire"
+    runtime_dependencies: []
+features: {}

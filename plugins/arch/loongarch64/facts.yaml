@@ -1,0 +1,19 @@
+arch: "loongarch64"
+family: "loongarch"
+bits: 64
+endian: "little"
+abi: "lp64d"
+llvm_arch: "loongarch64"
+gnu_arch: "loongarch64"
+cmake_processor: "loongarch64"
+default_level: "la464"
+preferred_page_size: 16384
+isa_ranks:
+  baseline: 1
+  la464: 1
+  la664: 2
+  native: 99
+level_flags:
+  la464: ["lsx"]
+  la664: ["lsx", "lasx"]
+detect_order: ["la664", "la464"]

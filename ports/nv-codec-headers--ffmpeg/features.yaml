@@ -1,20 +1,22 @@
-schema: 1
-port: nv-codec-headers--ffmpeg
-version: "12.2.72.0"
-version_range: "11.0.0.0..15.99.99.99"
-license: "MIT"
-homepage: "https://github.com/FFmpeg/nv-codec-headers"
-description: "FFmpeg open-source headers for NVIDIA Video Codec SDK (NVDEC/NVENC/CUVID dynamic loader)"
+schema: 2
+port: ports/nv-codec-headers--ffmpeg
+version: 12.2.72.0
+version_range: 11.0.0.0..15.99.99.99
+license: MIT
+homepage: https://github.com/FFmpeg/nv-codec-headers
+description: FFmpeg open-source headers for NVIDIA Video Codec SDK (NVDEC/NVENC/CUVID dynamic loader)
+url_template: https://github.com/FFmpeg/nv-codec-headers/releases/download/n{version}/nv-codec-headers-{version}.tar.gz
 abi_surface: header
-compat_ring: 0
-scope: store
-url_template: "https://github.com/FFmpeg/nv-codec-headers/releases/download/n{version}/nv-codec-headers-{version}.tar.gz"
-source:
-  url: "https://github.com/FFmpeg/nv-codec-headers/releases/download/n12.2.72.0/nv-codec-headers-12.2.72.0.tar.gz"
-  strip: 1
-dependencies: []
-
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://github.com/FFmpeg/nv-codec-headers/releases/download/n12.2.72.0/nv-codec-headers-12.2.72.0.tar.gz
+      strip: 1
+    build_dependencies:
+    - plugins/acquire/http-tar
+    runtime_dependencies: []
 features:
   header-only:
     default: true
-    description: "Install ffnvcodec headers and pkg-config file into gcpkg store"
+    description: Install ffnvcodec headers and pkg-config file into gcpkg store

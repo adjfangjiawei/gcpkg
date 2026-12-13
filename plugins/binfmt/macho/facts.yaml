@@ -1,0 +1,15 @@
+cputypes:
+  "7": "i386"
+  "16777223": "x86_64"
+  "12": "armv7"
+  "16777228": "aarch64"
+  "18": "ppc32"
+  "16777234": "ppc64"
+load_commands:
+  LC_LOAD_DYLIB: 12
+  LC_ID_DYLIB: 13
+  LC_LOAD_WEAK_DYLIB: 2147483672
+  LC_RPATH: 2147483676
+  LC_CODE_SIGNATURE: 29
+  LC_VERSION_MIN_MACOSX: 36
+  LC_BUILD_VERSION: 50

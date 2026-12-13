@@ -1,39 +1,53 @@
-schema: 1
-port: nv-image-codec--nvidia
-version: "0.10.1"
-version_range: "0.0.0..5.99.99"
-license: "Apache-2.0"
-homepage: "https://github.com/NVIDIA/nvImageCodec"
-description: "NVIDIA nvImageCodec GPU/CPU image codecs"
+schema: 2
+port: ports/nv-image-codec--nvidia
+version: 0.10.1
+version_range: 0.0.0..5.99.99
+license: Apache-2.0
+homepage: https://github.com/NVIDIA/nvImageCodec
+description: NVIDIA nvImageCodec GPU/CPU image codecs
+url_template: https://codeload.github.com/NVIDIA/nvImageCodec/tar.gz/refs/tags/v{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 3
-driver_binding: "hard"
-url_template: "https://codeload.github.com/NVIDIA/nvImageCodec/tar.gz/refs/tags/v{version}"
-source:
-  strip: 1
-  url: "https://codeload.github.com/NVIDIA/nvImageCodec/tar.gz/refs/tags/v0.10.1"
-dependencies: ["nvidia", "cv-cuda--cvcuda", "systems/cmake"]
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   build_tests:
-    type: "bool"
+    type: bool
     default: false
-    define: "BUILD_TESTS"
-    description: "CMake define -DBUILD_TESTS"
-
+    define: BUILD_TESTS
+    description: CMake define -DBUILD_TESTS
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      url: https://codeload.github.com/NVIDIA/nvImageCodec/tar.gz/refs/tags/v0.10.1
+    build_dependencies:
+    - ports/cuda-toolkit--nvidia
+    - plugins/systems/cmake
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies:
+    - ports/cuda-toolkit--nvidia/cudart
+    - sys-ports/nvidia-driver[probe]
+    - ports/cv-cuda--cvcuda
 features:
   no-tests:
     default: false
-    description: "Skip the upstream test suite"
-    args: ["-DBUILD_TESTING=OFF"]
+    description: Skip the upstream test suite
+    args:
+    - -DBUILD_TESTING=OFF
   static:
     default: true
-    description: "Build static libraries"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
+    description: Build static libraries
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libraries"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Build shared libraries
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static

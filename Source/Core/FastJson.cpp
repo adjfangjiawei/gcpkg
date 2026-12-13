@@ -321,7 +321,11 @@ private:
                                 // Not a valid low surrogate pair: rewind so the following escape is parsed normally.
                                 err_.clear();
                                 pos_ = savedPos;
+                                cp = 0xFFFD;
                             }
+                        } else if (cp >= 0xD800 && cp <= 0xDFFF) {
+                            // Lone surrogate is invalid UTF-8; emit U+FFFD replacement character.
+                            cp = 0xFFFD;
                         }
                         appendUtf8(out, cp);
                         break;
@@ -376,8 +380,9 @@ private:
             }
         }
         char* end = nullptr;
+        errno = 0;
         double dv = std::strtod(numStr.c_str(), &end);
-        if (!end || *end != '\0') return fail("invalid number");
+        if (!end || *end != '\0' || !std::isfinite(dv)) return fail("invalid or out-of-range number");
         lua_pushnumber(L_, dv);
         return true;
     }

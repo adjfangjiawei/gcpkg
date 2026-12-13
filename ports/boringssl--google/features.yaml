@@ -1,30 +1,38 @@
-schema: 1
-port: boringssl--google
-version: "0.20250114.0"
-version_range: "0.20240000.0..0.20999999.0"
-license: "ISC"
-homepage: "https://boringssl.googlesource.com/boringssl"
-description: "Chromium BoringSSL umbrella composing atomic crypto, ssl, pki, and decrepit"
+schema: 2
+port: ports/boringssl--google
+version: 0.20250114.0
+version_range: 0.20240000.0..0.20999999.0
+license: ISC
+homepage: https://boringssl.googlesource.com/boringssl
+description: Chromium BoringSSL umbrella composing atomic crypto, ssl, pki, and decrepit
+url_template: https://codeload.github.com/google/boringssl/tar.gz/refs/tags/{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/google/boringssl/tar.gz/refs/tags/{version}"
-dependencies: []
-
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    build_dependencies: []
+    runtime_dependencies: []
 features:
   crypto:
     default: true
-    description: "Include atomic boringssl--google/crypto (libcrypto + canonical openssl/*.h headers)"
-    requires: ["boringssl--google/crypto"]
+    description: Include atomic boringssl--google/crypto (libcrypto + canonical openssl/*.h headers)
+    runtime_requires:
+    - ports/boringssl--google/crypto
   ssl:
     default: true
-    description: "Include atomic boringssl--google/ssl (libssl TLS 1.2/1.3 library)"
-    requires: ["boringssl--google/ssl"]
+    description: Include atomic boringssl--google/ssl (libssl TLS 1.2/1.3 library)
+    runtime_requires:
+    - ports/boringssl--google/ssl
   pki:
     default: true
-    description: "Include atomic boringssl--google/pki (X.509 certificate verifier)"
-    requires: ["boringssl--google/pki"]
+    description: Include atomic boringssl--google/pki (X.509 certificate verifier)
+    runtime_requires:
+    - ports/boringssl--google/pki
   decrepit:
     default: true
-    description: "Include atomic boringssl--google/decrepit (legacy compatibility shims)"
-    requires: ["boringssl--google/decrepit"]
+    description: Include atomic boringssl--google/decrepit (legacy compatibility shims)
+    runtime_requires:
+    - ports/boringssl--google/decrepit

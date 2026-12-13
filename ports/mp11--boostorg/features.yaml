@@ -1,85 +1,99 @@
-schema: 1
-port: mp11--boostorg
-version: "1.93.0"
-version_range: "1.0.0..6.99.99"
-license: "BSL-1.0"
-homepage: "https://www.boost.org/libs/mp11/"
-description: "C++11 metaprogramming library (Boost.Mp11)"
+schema: 2
+port: ports/mp11--boostorg
+version: 1.93.0
+version_range: 1.0.0..6.99.99
+license: BSL-1.0
+homepage: https://www.boost.org/libs/mp11/
+description: C++11 metaprogramming library (Boost.Mp11)
+url_template: https://github.com/boostorg/mp11/archive/refs/tags/boost-{version}.tar.gz
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://github.com/boostorg/mp11/archive/refs/tags/boost-{version}.tar.gz"
-source:
-  strip: 1
-  url: "https://github.com/boostorg/mp11/archive/refs/tags/boost-1.93.0.tar.gz"
-dependencies: []
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   tests:
-    type: "bool"
+    type: bool
     default: false
-    description: "Run upstream verification/test suite during installation"
+    description: Run upstream verification/test suite during installation
   sanity:
-    type: "bool"
+    type: bool
     default: true
-    description: "Run consumer compile/link sanity probe after installation"
-
+    description: Run consumer compile/link sanity probe after installation
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      url: https://github.com/boostorg/mp11/archive/refs/tags/boost-1.93.0.tar.gz
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    - plugins/systems/cc
+    runtime_dependencies: []
 features:
   headers:
     default: true
-    description: "Install the upstream boost/mp11 header tree"
-    requires: []
+    description: Install the upstream boost/mp11 header tree
     args: []
   no-headers:
     default: false
-    description: "Opt out of the header tree"
+    description: Opt out of the header tree
     args: []
-    conflicts: ["headers"]
+    conflicts:
+    - headers
   tests:
     default: true
-    description: "Run upstream's whole test/Jamfile suite (234 targets: 227 run targets and 7 compile-only ones) through a generated CMake project and CTest"
-    requires: ["boost--boostorg"]
+    description: 'Run upstream''s whole test/Jamfile suite (234 targets: 227 run targets and 7 compile-only ones) through
+      a generated CMake project and CTest'
     args: []
+    runtime_requires:
+    - ports/boost--boostorg
   no-tests:
     default: false
-    description: "Opt out of the upstream test suite"
+    description: Opt out of the upstream test suite
     args: []
-    conflicts: ["tests"]
+    conflicts:
+    - tests
   pkgconfig:
     default: true
-    description: "Install lib/pkgconfig/mp11.pc (upstream ships none)"
-    requires: []
+    description: Install lib/pkgconfig/mp11.pc (upstream ships none)
     args: []
   no-pkgconfig:
     default: false
-    description: "Opt out of the .pc file"
+    description: Opt out of the .pc file
     args: []
-    conflicts: ["pkgconfig"]
+    conflicts:
+    - pkgconfig
   sanity:
     default: true
-    description: "Compile and run a real Boost.Mp11 consumer TU against the installed header tree (compile-time algorithm checks plus mp_for_each / mp_from_sequence / mp_with_index at runtime)"
-    requires: ["boost--boostorg"]
+    description: Compile and run a real Boost.Mp11 consumer TU against the installed header tree (compile-time algorithm checks
+      plus mp_for_each / mp_from_sequence / mp_with_index at runtime)
     args: []
+    runtime_requires:
+    - ports/boost--boostorg
   no-sanity:
     default: false
-    description: "Opt out of the consumer TU"
+    description: Opt out of the consumer TU
     args: []
-    conflicts: ["sanity"]
+    conflicts:
+    - sanity
   docs:
     default: true
-    description: "Install README.md, doc/ and index.html under share/doc/mp11"
+    description: Install README.md, doc/ and index.html under share/doc/mp11
     args: []
   no-docs:
     default: false
-    description: "Opt out of the documentation"
+    description: Opt out of the documentation
     args: []
-    conflicts: ["docs"]
+    conflicts:
+    - docs
   license:
     default: true
-    description: "Install the Boost Software License text (BSL-1.0)"
+    description: Install the Boost Software License text (BSL-1.0)
     args: []
   no-license:
     default: false
-    description: "Opt out of the license file"
+    description: Opt out of the license file
     args: []
-    conflicts: ["license"]
+    conflicts:
+    - license

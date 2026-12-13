@@ -1,39 +1,49 @@
-schema: 1
-port: onetbb--oneapi-src/core
-version: "2023.2.0"
-version_range: "2023.0.0..2028.99.99"
-license: "Apache-2.0"
-homepage: "https://oneapi-src.github.io/oneTBB/"
-description: "oneTBB atomic parallel algorithms, task_arena, and concurrent containers library"
+schema: 2
+port: ports/onetbb--oneapi-src/core
+version: 2023.2.0
+version_range: 2023.0.0..2028.99.99
+license: Apache-2.0
+homepage: https://oneapi-src.github.io/oneTBB/
+description: oneTBB atomic parallel algorithms, task_arena, and concurrent containers library
+url_template: https://codeload.github.com/oneapi-src/oneTBB/tar.gz/refs/tags/v{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/oneapi-src/oneTBB/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/oneapi-src/oneTBB/tar.gz/refs/tags/v2023.2.0"
-  strip: 1
-dependencies: ["systems/cmake"]
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   tbb_test:
-    type: "bool"
+    type: bool
     default: false
-    define: "TBB_TEST"
-    description: "Build oneTBB tests"
+    define: TBB_TEST
+    description: Build oneTBB tests
   tbb_strict:
-    type: "bool"
+    type: bool
     default: false
-    define: "TBB_STRICT"
-    description: "Treat warnings as errors"
-
+    define: TBB_STRICT
+    description: Treat warnings as errors
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/oneapi-src/oneTBB/tar.gz/refs/tags/v2023.2.0
+      strip: 1
+    build_dependencies:
+    - plugins/systems/cmake
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   static:
     default: true
-    description: "Build static libtbb.a"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
+    description: Build static libtbb.a
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libtbb.so"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Build shared libtbb.so
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static

@@ -1,65 +1,98 @@
-schema: 1
-port: robin-map--tessil
-version: "1.4.1"
-version_range: "1.0.0..2.99.99"
-license: "MIT"
-homepage: "https://github.com/Tessil/robin-map"
-description: "Header-only C++ fast hash map and set using robin hood hashing (tsl::robin_map)"
+schema: 2
+port: ports/robin-map--tessil
+version: 1.4.1
+version_range: 1.0.0..2.99.99
+license: MIT
+homepage: https://github.com/Tessil/robin-map
+description: Header-only C++ fast hash map and set using robin hood hashing (tsl::robin_map)
+url_template: https://codeload.github.com/Tessil/robin-map/tar.gz/refs/tags/v{version}
 abi_surface: header
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/Tessil/robin-map/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/Tessil/robin-map/tar.gz/refs/tags/v1.4.1"
-  strip: 1
-  extract_paths: ["*/include/tsl/*", "*/LICENSE"]
-dependencies: []
-channels:
-  apt: "libtsl-robin-map-dev"
-  dnf: "tsl-robin-map-devel"
-  brew: "robin-map"
-  pacman: "robin-map"
-  vcpkg: "tsl-robin-map"
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   cxx_standard:
-    type: "enum"
-    default: "17"
-    values: ["11", "14", "17", "20", "23"]
-    description: "C++ standard for header probe compilation"
-
+    type: enum
+    default: '17'
+    values:
+    - '11'
+    - '14'
+    - '17'
+    - '20'
+    - '23'
+    description: C++ standard for header probe compilation
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/Tessil/robin-map/tar.gz/refs/tags/v1.4.1
+      strip: 1
+      extract_paths:
+      - '*/include/tsl/*'
+      - '*/LICENSE'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/apt
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/apt
+      package: libtsl-robin-map-dev
+    when:
+      os: linux
+  dnf:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/dnf
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/dnf
+      package: tsl-robin-map-devel
+    when:
+      os: linux
+  brew:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/brew
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/brew
+      package: robin-map
+    when:
+      os: macos
+  pacman:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/pacman
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/pacman
+      package: robin-map
+    when:
+      os: linux
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: tsl-robin-map
 features:
   header-only:
     default: true
-    description: "Install robin-map headers into gcpkg store and compile probe translation unit"
-    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  system:
-    default: false
-    description: "Install via auto-detected OS channel (scope=system)"
-    requires: ["channels/system"]
-    conflicts: ["header-only", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  apt:
-    default: false
-    description: "Install Debian/Ubuntu libtsl-robin-map-dev via channels/apt (scope=system)"
-    requires: ["channels/apt"]
-    conflicts: ["header-only", "system", "dnf", "brew", "pacman", "vcpkg"]
-  dnf:
-    default: false
-    description: "Install Fedora/RHEL tsl-robin-map-devel via channels/dnf (scope=system)"
-    requires: ["channels/dnf"]
-    conflicts: ["header-only", "system", "apt", "brew", "pacman", "vcpkg"]
-  brew:
-    default: false
-    description: "Install Homebrew robin-map via channels/brew (scope=system)"
-    requires: ["channels/brew"]
-    conflicts: ["header-only", "system", "apt", "dnf", "pacman", "vcpkg"]
-  pacman:
-    default: false
-    description: "Install Arch robin-map via channels/pacman (scope=system)"
-    requires: ["channels/pacman"]
-    conflicts: ["header-only", "system", "apt", "dnf", "brew", "vcpkg"]
-  vcpkg:
-    default: false
-    description: "Import tsl-robin-map via channels/vcpkg (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["header-only", "system", "apt", "dnf", "brew", "pacman"]
+    description: Install robin-map headers into gcpkg store and compile probe translation unit

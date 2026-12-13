@@ -1,26 +1,32 @@
-schema: 1
-port: docker/compose
-version: "5.8.1"
-version_range: "5.0.0..10.99.99"
-license: "Apache-2.0"
-homepage: "https://github.com/docker/compose"
-description: "Docker Compose multi-container orchestration CLI plugin"
+schema: 2
+port: ports/docker/compose
+version: 5.8.1
+version_range: 5.0.0..10.99.99
+license: Apache-2.0
+homepage: https://github.com/docker/compose
+description: Docker Compose multi-container orchestration CLI plugin
 abi_surface: tool
-compat_ring: 0
-source:
-  strip: 1
-  url: "https://codeload.github.com/docker/compose/tar.gz/refs/tags/v5.8.1"
-dependencies: ["toolchains/golang"]
-
+exports_link_artifacts: false
 options:
   strip_symbols:
-    type: "bool"
+    type: bool
     default: true
-    flag_on: "-ldflags=-s -w"
-    description: "Strip DWARF and symbol table"
-
+    flag_on: -ldflags=-s -w
+    description: Strip DWARF and symbol table
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      url: https://codeload.github.com/docker/compose/tar.gz/refs/tags/v5.8.1
+    build_dependencies:
+    - ports/golang
+    - plugins/acquire/http-tar
+    - plugins/systems/go
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   default:
     default: true
-    description: "Build with gcpkg golang toolchain"
+    description: Build with gcpkg golang toolchain
     args: []

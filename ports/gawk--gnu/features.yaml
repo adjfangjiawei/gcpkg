@@ -1,20 +1,26 @@
-schema: 1
-port: gawk--gnu
-version: "5.3.1"
-version_range: "5.0.0..10.99.99"
-license: "GPL-3.0-or-later"
-homepage: "https://www.gnu.org/software/gawk/"
-description: "GNU AWK pattern scanning and text processing language"
+schema: 2
+port: ports/gawk--gnu
+version: 5.3.1
+version_range: 5.0.0..10.99.99
+license: GPL-3.0-or-later
+homepage: https://www.gnu.org/software/gawk/
+description: GNU AWK pattern scanning and text processing language
+url_template: https://ftp.gnu.org/gnu/gawk/gawk-{version}.tar.xz
 abi_surface: tool
-compat_ring: 0
-url_template: "https://ftp.gnu.org/gnu/gawk/gawk-{version}.tar.xz"
-source:
-  url: "https://ftp.gnu.org/gnu/gawk/gawk-5.3.1.tar.xz"
-  strip: 1
-dependencies: ["systems/autotools"]
-
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://ftp.gnu.org/gnu/gawk/gawk-5.3.1.tar.xz
+      strip: 1
+    build_dependencies:
+    - plugins/systems/autotools
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   default:
     default: true
-    description: "Build gawk tool binary"
+    description: Build gawk tool binary
     args: []

@@ -1,48 +1,59 @@
-schema: 1
-port: nanopb
-version: "0.4.93"
-version_range: "0.0.0..5.99.99"
-license: "Zlib"
-homepage: "https://jpa.kapsi.fi/nanopb/"
-description: "Protocol Buffers with small code size for embedded C systems"
+schema: 2
+port: ports/nanopb
+version: 0.4.93
+version_range: 0.0.0..5.99.99
+license: Zlib
+homepage: https://jpa.kapsi.fi/nanopb/
+description: Protocol Buffers with small code size for embedded C systems
+url_template: https://codeload.github.com/nanopb/nanopb/tar.gz/refs/tags/{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/nanopb/nanopb/tar.gz/refs/tags/{version}"
-source:
-  url: "https://codeload.github.com/nanopb/nanopb/tar.gz/refs/tags/0.4.93"
-  strip: 1
-dependencies: ["systems/cmake"]
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   nanopb_build_runtime:
-    type: "bool"
+    type: bool
     default: true
-    define: "nanopb_BUILD_RUNTIME"
-    description: "Build nanopb C runtime library"
+    define: nanopb_BUILD_RUNTIME
+    description: Build nanopb C runtime library
   nanopb_build_generator:
-    type: "bool"
+    type: bool
     default: false
-    define: "nanopb_BUILD_GENERATOR"
-    description: "Build Python protoc generator"
+    define: nanopb_BUILD_GENERATOR
+    description: Build Python protoc generator
   nanopb_msvc_static_runtime:
-    type: "bool"
+    type: bool
     default: false
-    define: "nanopb_MSVC_STATIC_RUNTIME"
-    description: "Use static MSVC runtime"
-
+    define: nanopb_MSVC_STATIC_RUNTIME
+    description: Use static MSVC runtime
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/nanopb/nanopb/tar.gz/refs/tags/0.4.93
+      strip: 1
+    build_dependencies:
+    - plugins/systems/cmake
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   no-tests:
     default: false
-    description: "Disable upstream test suite"
-    args: ["-DBUILD_TESTING=OFF"]
+    description: Disable upstream test suite
+    args:
+    - -DBUILD_TESTING=OFF
   static:
     default: true
-    description: "Build static libraries"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
+    description: Build static libraries
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libraries"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Build shared libraries
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static

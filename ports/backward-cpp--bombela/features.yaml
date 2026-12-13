@@ -1,53 +1,74 @@
-schema: 1
-port: backward-cpp--bombela
-version: "1.6"
-version_range: "1.0..2.99"
-license: "MIT"
-homepage: "https://github.com/bombela/backward-cpp"
-description: "Header-only C++ stack trace capture and pretty-printer (backward.hpp)"
+schema: 2
+port: ports/backward-cpp--bombela
+version: '1.6'
+version_range: 1.0..2.99
+license: MIT
+homepage: https://github.com/bombela/backward-cpp
+description: Header-only C++ stack trace capture and pretty-printer (backward.hpp)
+url_template: https://codeload.github.com/bombela/backward-cpp/tar.gz/refs/tags/v{version}
 abi_surface: header
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/bombela/backward-cpp/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/bombela/backward-cpp/tar.gz/refs/tags/v1.6"
-  strip: 1
-  extract_paths: ["*/backward.hpp", "*/LICENSE.txt"]
-dependencies: []
-channels:
-  apt: "libbackward-cpp-dev"
-  dnf: "backward-cpp-devel"
-  vcpkg: "backward-cpp"
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   cxx_standard:
-    type: "enum"
-    default: "17"
-    values: ["11", "14", "17", "20", "23"]
-    description: "C++ standard for header probe compilation"
-
+    type: enum
+    default: '17'
+    values:
+    - '11'
+    - '14'
+    - '17'
+    - '20'
+    - '23'
+    description: C++ standard for header probe compilation
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/bombela/backward-cpp/tar.gz/refs/tags/v1.6
+      strip: 1
+      extract_paths:
+      - '*/backward.hpp'
+      - '*/LICENSE.txt'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/apt
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/apt
+      package: libbackward-cpp-dev
+    when:
+      os: linux
+  dnf:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/dnf
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/dnf
+      package: backward-cpp-devel
+    when:
+      os: linux
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: backward-cpp
 features:
   header-only:
     default: true
-    description: "Install backward.hpp into gcpkg store and compile probe translation unit"
-    conflicts: ["system", "apt", "dnf", "vcpkg"]
-  system:
-    default: false
-    description: "Install via auto-detected OS channel (scope=system)"
-    requires: ["channels/system"]
-    conflicts: ["header-only", "apt", "dnf", "vcpkg"]
-  apt:
-    default: false
-    description: "Install Debian/Ubuntu libbackward-cpp-dev via channels/apt (scope=system)"
-    requires: ["channels/apt"]
-    conflicts: ["header-only", "system", "dnf", "vcpkg"]
-  dnf:
-    default: false
-    description: "Install Fedora/RHEL backward-cpp-devel via channels/dnf (scope=system)"
-    requires: ["channels/dnf"]
-    conflicts: ["header-only", "system", "apt", "vcpkg"]
-  vcpkg:
-    default: false
-    description: "Import backward-cpp via channels/vcpkg (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["header-only", "system", "apt", "dnf"]
+    description: Install backward.hpp into gcpkg store and compile probe translation unit

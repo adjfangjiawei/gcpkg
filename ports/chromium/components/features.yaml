@@ -1,236 +1,295 @@
-schema: 1
-port: chromium/components
-version: "main"
-version_range: "main"
-license: "BSD-3-Clause"
-homepage: "https://www.chromium.org"
-description: "Chromium shared browser components umbrella (56 atomic components)"
+schema: 2
+port: ports/chromium/components
+version: main
+version_range: main
+license: BSD-3-Clause
+homepage: https://www.chromium.org
+description: Chromium shared browser components umbrella (56 atomic components)
 abi_surface: cxx
-compat_ring: 0
-dependencies: []
-
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   prefs:
     default: true
-    description: "Include chromium/components/prefs"
-    requires: ["chromium/components/prefs"]
+    description: Include chromium/components/prefs
+    runtime_requires:
+    - ports/chromium/components/prefs
   autofill:
     default: true
-    description: "Include atomic chromium-components-autofill"
-    requires: ["chromium/components/autofill"]
+    description: Include atomic chromium-components-autofill
+    runtime_requires:
+    - ports/chromium/components/autofill
   bookmarks:
     default: true
-    description: "Include atomic chromium-components-bookmarks"
-    requires: ["chromium/components/bookmarks"]
+    description: Include atomic chromium-components-bookmarks
+    runtime_requires:
+    - ports/chromium/components/bookmarks
   browsing-data:
     default: true
-    description: "Include atomic chromium-components-browsing-data"
-    requires: ["chromium/components/browsing-data"]
+    description: Include atomic chromium-components-browsing-data
+    runtime_requires:
+    - ports/chromium/components/browsing-data
   captive-portal:
     default: true
-    description: "Include atomic chromium-components-captive-portal"
-    requires: ["chromium/components/captive-portal"]
+    description: Include atomic chromium-components-captive-portal
+    runtime_requires:
+    - ports/chromium/components/captive-portal
   certificate-transparency:
     default: true
-    description: "Include atomic chromium-components-certificate-transparency"
-    requires: ["chromium/components/certificate-transparency"]
+    description: Include atomic chromium-components-certificate-transparency
+    runtime_requires:
+    - ports/chromium/components/certificate-transparency
   component-updater:
     default: true
-    description: "Include atomic chromium-components-component-updater"
-    requires: ["chromium/components/component-updater"]
+    description: Include atomic chromium-components-component-updater
+    runtime_requires:
+    - ports/chromium/components/component-updater
   content-settings:
     default: true
-    description: "Include atomic chromium-components-content-settings"
-    requires: ["chromium/components/content-settings"]
+    description: Include atomic chromium-components-content-settings
+    runtime_requires:
+    - ports/chromium/components/content-settings
   cookie-config:
     default: true
-    description: "Include atomic chromium-components-cookie-config"
-    requires: ["chromium/components/cookie-config"]
+    description: Include atomic chromium-components-cookie-config
+    runtime_requires:
+    - ports/chromium/components/cookie-config
   crash:
     default: true
-    description: "Include atomic chromium-components-crash"
-    requires: ["chromium/components/crash"]
+    description: Include atomic chromium-components-crash
+    runtime_requires:
+    - ports/chromium/components/crash
   crx-file:
     default: true
-    description: "Include atomic chromium-components-crx-file"
-    requires: ["chromium/components/crx-file"]
+    description: Include atomic chromium-components-crx-file
+    runtime_requires:
+    - ports/chromium/components/crx-file
   discardable-memory:
     default: true
-    description: "Include atomic chromium-components-discardable-memory"
-    requires: ["chromium/components/discardable-memory"]
+    description: Include atomic chromium-components-discardable-memory
+    runtime_requires:
+    - ports/chromium/components/discardable-memory
   dom-distiller:
     default: true
-    description: "Include atomic chromium-components-dom-distiller"
-    requires: ["chromium/components/dom-distiller"]
+    description: Include atomic chromium-components-dom-distiller
+    runtime_requires:
+    - ports/chromium/components/dom-distiller
   download:
     default: true
-    description: "Include atomic chromium-components-download"
-    requires: ["chromium/components/download"]
+    description: Include atomic chromium-components-download
+    runtime_requires:
+    - ports/chromium/components/download
   favicon:
     default: true
-    description: "Include atomic chromium-components-favicon"
-    requires: ["chromium/components/favicon"]
+    description: Include atomic chromium-components-favicon
+    runtime_requires:
+    - ports/chromium/components/favicon
   feature-engagement:
     default: true
-    description: "Include atomic chromium-components-feature-engagement"
-    requires: ["chromium/components/feature-engagement"]
+    description: Include atomic chromium-components-feature-engagement
+    runtime_requires:
+    - ports/chromium/components/feature-engagement
   filename-generation:
     default: true
-    description: "Include atomic chromium-components-filename-generation"
-    requires: ["chromium/components/filename-generation"]
+    description: Include atomic chromium-components-filename-generation
+    runtime_requires:
+    - ports/chromium/components/filename-generation
   gcm-driver:
     default: true
-    description: "Include atomic chromium-components-gcm-driver"
-    requires: ["chromium/components/gcm-driver"]
+    description: Include atomic chromium-components-gcm-driver
+    runtime_requires:
+    - ports/chromium/components/gcm-driver
   history:
     default: true
-    description: "Include atomic chromium-components-history"
-    requires: ["chromium/components/history"]
+    description: Include atomic chromium-components-history
+    runtime_requires:
+    - ports/chromium/components/history
   infobars:
     default: true
-    description: "Include atomic chromium-components-infobars"
-    requires: ["chromium/components/infobars"]
+    description: Include atomic chromium-components-infobars
+    runtime_requires:
+    - ports/chromium/components/infobars
   keyed-service:
     default: true
-    description: "Include atomic chromium-components-keyed-service"
-    requires: ["chromium/components/keyed-service"]
+    description: Include atomic chromium-components-keyed-service
+    runtime_requires:
+    - ports/chromium/components/keyed-service
   language:
     default: true
-    description: "Include atomic chromium-components-language"
-    requires: ["chromium/components/language"]
+    description: Include atomic chromium-components-language
+    runtime_requires:
+    - ports/chromium/components/language
   leveldb-proto:
     default: true
-    description: "Include atomic chromium-components-leveldb-proto"
-    requires: ["chromium/components/leveldb-proto"]
+    description: Include atomic chromium-components-leveldb-proto
+    runtime_requires:
+    - ports/chromium/components/leveldb-proto
   metrics:
     default: true
-    description: "Include atomic chromium-components-metrics"
-    requires: ["chromium/components/metrics"]
+    description: Include atomic chromium-components-metrics
+    runtime_requires:
+    - ports/chromium/components/metrics
   network-session-configurator:
     default: true
-    description: "Include atomic chromium-components-network-session-configurator"
-    requires: ["chromium/components/network-session-configurator"]
+    description: Include atomic chromium-components-network-session-configurator
+    runtime_requires:
+    - ports/chromium/components/network-session-configurator
   network-time:
     default: true
-    description: "Include atomic chromium-components-network-time"
-    requires: ["chromium/components/network-time"]
+    description: Include atomic chromium-components-network-time
+    runtime_requires:
+    - ports/chromium/components/network-time
   omnibox:
     default: true
-    description: "Include atomic chromium-components-omnibox"
-    requires: ["chromium/components/omnibox"]
+    description: Include atomic chromium-components-omnibox
+    runtime_requires:
+    - ports/chromium/components/omnibox
   optimization-guide:
     default: true
-    description: "Include atomic chromium-components-optimization-guide"
-    requires: ["chromium/components/optimization-guide"]
+    description: Include atomic chromium-components-optimization-guide
+    runtime_requires:
+    - ports/chromium/components/optimization-guide
   os-crypt:
     default: true
-    description: "Include atomic chromium-components-os-crypt"
-    requires: ["chromium/components/os-crypt"]
+    description: Include atomic chromium-components-os-crypt
+    runtime_requires:
+    - ports/chromium/components/os-crypt
   page-load-metrics:
     default: true
-    description: "Include atomic chromium-components-page-load-metrics"
-    requires: ["chromium/components/page-load-metrics"]
+    description: Include atomic chromium-components-page-load-metrics
+    runtime_requires:
+    - ports/chromium/components/page-load-metrics
   password-manager:
     default: true
-    description: "Include atomic chromium-components-password-manager"
-    requires: ["chromium/components/password-manager"]
+    description: Include atomic chromium-components-password-manager
+    runtime_requires:
+    - ports/chromium/components/password-manager
   payments:
     default: true
-    description: "Include atomic chromium-components-payments"
-    requires: ["chromium/components/payments"]
+    description: Include atomic chromium-components-payments
+    runtime_requires:
+    - ports/chromium/components/payments
   permissions:
     default: true
-    description: "Include atomic chromium-components-permissions"
-    requires: ["chromium/components/permissions"]
+    description: Include atomic chromium-components-permissions
+    runtime_requires:
+    - ports/chromium/components/permissions
   policy:
     default: true
-    description: "Include atomic chromium-components-policy"
-    requires: ["chromium/components/policy"]
+    description: Include atomic chromium-components-policy
+    runtime_requires:
+    - ports/chromium/components/policy
   printing:
     default: true
-    description: "Include atomic chromium-components-printing"
-    requires: ["chromium/components/printing"]
+    description: Include atomic chromium-components-printing
+    runtime_requires:
+    - ports/chromium/components/printing
   proxy-config:
     default: true
-    description: "Include atomic chromium-components-proxy-config"
-    requires: ["chromium/components/proxy-config"]
+    description: Include atomic chromium-components-proxy-config
+    runtime_requires:
+    - ports/chromium/components/proxy-config
   safe-browsing:
     default: true
-    description: "Include atomic chromium-components-safe-browsing"
-    requires: ["chromium/components/safe-browsing"]
+    description: Include atomic chromium-components-safe-browsing
+    runtime_requires:
+    - ports/chromium/components/safe-browsing
   search-engines:
     default: true
-    description: "Include atomic chromium-components-search-engines"
-    requires: ["chromium/components/search-engines"]
+    description: Include atomic chromium-components-search-engines
+    runtime_requires:
+    - ports/chromium/components/search-engines
   security-state:
     default: true
-    description: "Include atomic chromium-components-security-state"
-    requires: ["chromium/components/security-state"]
+    description: Include atomic chromium-components-security-state
+    runtime_requires:
+    - ports/chromium/components/security-state
   sessions:
     default: true
-    description: "Include atomic chromium-components-sessions"
-    requires: ["chromium/components/sessions"]
+    description: Include atomic chromium-components-sessions
+    runtime_requires:
+    - ports/chromium/components/sessions
   signin:
     default: true
-    description: "Include atomic chromium-components-signin"
-    requires: ["chromium/components/signin"]
+    description: Include atomic chromium-components-signin
+    runtime_requires:
+    - ports/chromium/components/signin
   spellcheck:
     default: true
-    description: "Include atomic chromium-components-spellcheck"
-    requires: ["chromium/components/spellcheck"]
+    description: Include atomic chromium-components-spellcheck
+    runtime_requires:
+    - ports/chromium/components/spellcheck
   ssl-errors:
     default: true
-    description: "Include atomic chromium-components-ssl-errors"
-    requires: ["chromium/components/ssl-errors"]
+    description: Include atomic chromium-components-ssl-errors
+    runtime_requires:
+    - ports/chromium/components/ssl-errors
   storage-monitor:
     default: true
-    description: "Include atomic chromium-components-storage-monitor"
-    requires: ["chromium/components/storage-monitor"]
+    description: Include atomic chromium-components-storage-monitor
+    runtime_requires:
+    - ports/chromium/components/storage-monitor
   sync:
     default: true
-    description: "Include atomic chromium-components-sync"
-    requires: ["chromium/components/sync"]
+    description: Include atomic chromium-components-sync
+    runtime_requires:
+    - ports/chromium/components/sync
   tracing:
     default: true
-    description: "Include atomic chromium-components-tracing"
-    requires: ["chromium/components/tracing"]
+    description: Include atomic chromium-components-tracing
+    runtime_requires:
+    - ports/chromium/components/tracing
   translate:
     default: true
-    description: "Include atomic chromium-components-translate"
-    requires: ["chromium/components/translate"]
+    description: Include atomic chromium-components-translate
+    runtime_requires:
+    - ports/chromium/components/translate
   ukm:
     default: true
-    description: "Include atomic chromium-components-ukm"
-    requires: ["chromium/components/ukm"]
+    description: Include atomic chromium-components-ukm
+    runtime_requires:
+    - ports/chromium/components/ukm
   update-client:
     default: true
-    description: "Include atomic chromium-components-update-client"
-    requires: ["chromium/components/update-client"]
+    description: Include atomic chromium-components-update-client
+    runtime_requires:
+    - ports/chromium/components/update-client
   url-formatter:
     default: true
-    description: "Include atomic chromium-components-url-formatter"
-    requires: ["chromium/components/url-formatter"]
+    description: Include atomic chromium-components-url-formatter
+    runtime_requires:
+    - ports/chromium/components/url-formatter
   url-matcher:
     default: true
-    description: "Include atomic chromium-components-url-matcher"
-    requires: ["chromium/components/url-matcher"]
+    description: Include atomic chromium-components-url-matcher
+    runtime_requires:
+    - ports/chromium/components/url-matcher
   user-prefs:
     default: true
-    description: "Include atomic chromium-components-user-prefs"
-    requires: ["chromium/components/user-prefs"]
+    description: Include atomic chromium-components-user-prefs
+    runtime_requires:
+    - ports/chromium/components/user-prefs
   variations:
     default: true
-    description: "Include atomic chromium-components-variations"
-    requires: ["chromium/components/variations"]
+    description: Include atomic chromium-components-variations
+    runtime_requires:
+    - ports/chromium/components/variations
   version-info:
     default: true
-    description: "Include atomic chromium-components-version-info"
-    requires: ["chromium/components/version-info"]
+    description: Include atomic chromium-components-version-info
+    runtime_requires:
+    - ports/chromium/components/version-info
   webdata:
     default: true
-    description: "Include atomic chromium-components-webdata"
-    requires: ["chromium/components/webdata"]
+    description: Include atomic chromium-components-webdata
+    runtime_requires:
+    - ports/chromium/components/webdata
   zoom:
     default: true
-    description: "Include atomic chromium-components-zoom"
-    requires: ["chromium/components/zoom"]
+    description: Include atomic chromium-components-zoom
+    runtime_requires:
+    - ports/chromium/components/zoom

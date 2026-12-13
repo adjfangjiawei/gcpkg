@@ -1,95 +1,128 @@
-schema: 1
-port: cmocka
-version: "1.1.7"
-version_range: "1.0.0..6.99.99"
-license: "Apache-2.0"
-homepage: "https://cmocka.org"
-description: "C unit testing framework with mock support"
+schema: 2
+port: ports/cmocka
+version: 1.1.7
+version_range: 1.0.0..6.99.99
+license: Apache-2.0
+homepage: https://cmocka.org
+description: C unit testing framework with mock support
+url_template: https://cmocka.org/files/{major_minor}/cmocka-{version}.tar.xz
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://cmocka.org/files/{major_minor}/cmocka-{version}.tar.xz"
-source:
-  strip: 1
-  url: "https://cmocka.org/files/1.1/cmocka-1.1.7.tar.xz"
-  sha256: "810570eb0b8d64804331f82b29ff47c790ce9cd6b163e98d47a4807047ecad82"
-dependencies: []
-channels:
-  apt: "libcmocka-dev"
-  dnf: "libcmocka-devel"
-  brew: "cmocka"
-  pacman: "cmocka"
-  vcpkg: "cmocka"
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   build_testing:
-    type: "bool"
+    type: bool
     default: false
-    define: "BUILD_TESTING"
-    description: "CMake define -DBUILD_TESTING"
+    define: BUILD_TESTING
+    description: CMake define -DBUILD_TESTING
   picky_developer:
-    type: "bool"
+    type: bool
     default: false
-    define: "PICKY_DEVELOPER"
-    description: "CMake define -DPICKY_DEVELOPER"
+    define: PICKY_DEVELOPER
+    description: CMake define -DPICKY_DEVELOPER
   unit_testing:
-    type: "bool"
+    type: bool
     default: false
-    define: "UNIT_TESTING"
-    description: "CMake define -DUNIT_TESTING"
+    define: UNIT_TESTING
+    description: CMake define -DUNIT_TESTING
   with_examples:
-    type: "bool"
+    type: bool
     default: false
-    define: "WITH_EXAMPLES"
-    description: "CMake define -DWITH_EXAMPLES"
-
+    define: WITH_EXAMPLES
+    description: CMake define -DWITH_EXAMPLES
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      url: https://cmocka.org/files/1.1/cmocka-1.1.7.tar.xz
+      sha256: 810570eb0b8d64804331f82b29ff47c790ce9cd6b163e98d47a4807047ecad82
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/systems/cmake
+    - plugins/recipe
+    runtime_dependencies: []
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/apt
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/apt
+      package: libcmocka-dev
+    when:
+      os: linux
+  dnf:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/dnf
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/dnf
+      package: libcmocka-devel
+    when:
+      os: linux
+  brew:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/brew
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/brew
+      package: cmocka
+    when:
+      os: macos
+  pacman:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/pacman
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/pacman
+      package: cmocka
+    when:
+      os: linux
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: cmocka
 features:
   no-tests:
     default: false
-    description: "Skip the upstream test suite"
-    args: ["-DBUILD_TESTING=OFF"]
+    description: Skip the upstream test suite
+    args:
+    - -DBUILD_TESTING=OFF
   static:
     default: true
-    description: "Build static libraries"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
+    description: Build static libraries
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libraries"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Build shared libraries
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static
   cmake:
     default: true
-    description: "Build from source via CMake + Ninja (default)"
-    requires: ["systems/cmake"]
-    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  system:
-    default: false
-    description: "Install via channels/system (scope=system)"
-    requires: ["channels/system"]
-    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  apt:
-    default: false
-    description: "Install via channels/apt (libcmocka-dev) (scope=system)"
-    requires: ["channels/apt"]
-    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
-  dnf:
-    default: false
-    description: "Install via channels/dnf (libcmocka-devel) (scope=system)"
-    requires: ["channels/dnf"]
-    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
-  brew:
-    default: false
-    description: "Install via channels/brew (cmocka) (scope=system)"
-    requires: ["channels/brew"]
-    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
-  pacman:
-    default: false
-    description: "Install via channels/pacman (cmocka) (scope=system)"
-    requires: ["channels/pacman"]
-    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
-  vcpkg:
-    default: false
-    description: "Install via channels/vcpkg (cmocka) (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]
+    description: Build from source via CMake + Ninja (default)
+    build_requires:
+    - plugins/systems/cmake

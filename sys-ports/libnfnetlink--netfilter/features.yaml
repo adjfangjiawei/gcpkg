@@ -1,0 +1,55 @@
+schema: 2
+port: sys-ports/libnfnetlink--netfilter
+version: 1.0.2
+version_range: 1.0.0..6.99.99
+license: GPL-2.0
+homepage: https://www.netfilter.org/projects/libnfnetlink/
+description: Netfilter netlink userspace library
+url_template: https://www.netfilter.org/projects/libnfnetlink/files/libnfnetlink-{version}.tar.bz2
+abi_surface: cxx
+stdlib_support:
+- libstdc++
+- libc++
+options:
+  nls:
+    type: bool
+    default: false
+    enable: nls
+    description: Enable Native Language Support (--enable-nls)
+  silent_rules:
+    type: bool
+    default: true
+    enable: silent-rules
+    description: Use less verbose build output
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      sha256: b064c7c3d426efb4786e60a8e6859b82ee2f2c5e49ffeea640cfe4fe33cbc376
+      url: https://www.netfilter.org/projects/libnfnetlink/files/libnfnetlink-1.0.2.tar.bz2
+    build_dependencies:
+    - plugins/systems/autotools
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
+features:
+  no-tests:
+    default: false
+    description: Skip the upstream test suite
+  static:
+    default: true
+    description: Build static libraries
+    args:
+    - --enable-static
+    - --disable-shared
+    conflicts:
+    - shared
+  shared:
+    default: false
+    description: Build shared libraries
+    args:
+    - --enable-shared
+    - --disable-static
+    conflicts:
+    - static

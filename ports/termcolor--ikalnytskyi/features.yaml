@@ -1,37 +1,51 @@
-schema: 1
-port: termcolor--ikalnytskyi
-version: "2.1.0"
-version_range: "2.0.0..3.99.99"
-license: "MIT"
-homepage: "https://github.com/ikalnytskyi/termcolor"
-description: "Header-only C++ library for printing colored messages to the terminal"
+schema: 2
+port: ports/termcolor--ikalnytskyi
+version: 2.1.0
+version_range: 2.0.0..3.99.99
+license: MIT
+homepage: https://github.com/ikalnytskyi/termcolor
+description: Header-only C++ library for printing colored messages to the terminal
+url_template: https://codeload.github.com/ikalnytskyi/termcolor/tar.gz/refs/tags/v{version}
 abi_surface: header
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/ikalnytskyi/termcolor/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/ikalnytskyi/termcolor/tar.gz/refs/tags/v2.1.0"
-  sha256: "435994c32557674469404cb1527c283fdcf45746f7df75fd2996bb200d6a759f"
-  strip: 1
-  extract_paths: ["*/include/termcolor/*", "*/LICENSE"]
-dependencies: []
-channels:
-  vcpkg: "termcolor"
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   cxx_standard:
-    type: "enum"
-    default: "17"
-    values: ["11", "14", "17", "20", "23"]
-    description: "C++ standard for header probe compilation"
-
+    type: enum
+    default: '17'
+    values:
+    - '11'
+    - '14'
+    - '17'
+    - '20'
+    - '23'
+    description: C++ standard for header probe compilation
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/ikalnytskyi/termcolor/tar.gz/refs/tags/v2.1.0
+      sha256: 435994c32557674469404cb1527c283fdcf45746f7df75fd2996bb200d6a759f
+      strip: 1
+      extract_paths:
+      - '*/include/termcolor/*'
+      - '*/LICENSE'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: termcolor
 features:
   header-only:
     default: true
-    description: "Install termcolor/ headers into gcpkg store and compile probe translation unit"
-    conflicts: ["vcpkg"]
-  vcpkg:
-    default: false
-    description: "Import termcolor via channels/vcpkg (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["header-only"]
+    description: Install termcolor/ headers into gcpkg store and compile probe translation unit

@@ -1,61 +1,83 @@
-schema: 1
-port: libdecor--freedesktop
-version: "0.2.5"
-version_range: "0.0.0..5.99.99"
-license: "MIT"
-homepage: "https://gitlab.freedesktop.org/libdecor/libdecor"
-description: "libdecor static Wayland decoration library on source-built Wayland ports"
+schema: 2
+port: ports/libdecor--freedesktop
+version: 0.2.5
+version_range: 0.0.0..5.99.99
+license: MIT
+homepage: https://gitlab.freedesktop.org/libdecor/libdecor
+description: libdecor static Wayland decoration library on source-built Wayland ports
+url_template: https://gitlab.freedesktop.org/libdecor/libdecor/-/archive/{version}/libdecor-{version}.tar.gz
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://gitlab.freedesktop.org/libdecor/libdecor/-/archive/{version}/libdecor-{version}.tar.gz"
-source:
-  url: "https://gitlab.freedesktop.org/libdecor/libdecor/-/archive/0.2.5/libdecor-0.2.5.tar.gz"
-  strip: 1
-  sha256: "39c109a9a7eae943ba34d18a282c447d5729f9c486c8bc05ea305e4acd341522"
-dependencies: ["toolchains/meson--mesonbuild", "system-lib/wayland--freedesktop", "system-lib/wayland--freedesktop/protocols"]
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   dbus:
-    type: "enum"
-    default: "disabled"
-    values: ["enabled", "disabled", "auto"]
-    meson: "dbus"
-    description: "use D-Bus to fetch cursor settings"
+    type: enum
+    default: disabled
+    values:
+    - enabled
+    - disabled
+    - auto
+    meson: dbus
+    description: use D-Bus to fetch cursor settings
   default_library:
-    type: "enum"
-    default: "static"
-    values: ["static", "shared", "both"]
-    meson: "default_library"
-    description: "Build static, shared, or both libraries (-Ddefault_library)"
+    type: enum
+    default: static
+    values:
+    - static
+    - shared
+    - both
+    meson: default_library
+    description: Build static, shared, or both libraries (-Ddefault_library)
   demo:
-    type: "bool"
+    type: bool
     default: false
-    meson: "demo"
-    description: "build cairo and EGL client examples"
+    meson: demo
+    description: build cairo and EGL client examples
   gtk:
-    type: "enum"
-    default: "disabled"
-    values: ["enabled", "disabled", "auto"]
-    meson: "gtk"
-    description: "build GTK plugin"
+    type: enum
+    default: disabled
+    values:
+    - enabled
+    - disabled
+    - auto
+    meson: gtk
+    description: build GTK plugin
   install_demo:
-    type: "bool"
+    type: bool
     default: false
-    meson: "install_demo"
-    description: "install demo programs"
-
+    meson: install_demo
+    description: install demo programs
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://gitlab.freedesktop.org/libdecor/libdecor/-/archive/0.2.5/libdecor-0.2.5.tar.gz
+      strip: 1
+      sha256: 39c109a9a7eae943ba34d18a282c447d5729f9c486c8bc05ea305e4acd341522
+    build_dependencies:
+    - ports/meson--mesonbuild
+    - plugins/acquire/http-tar
+    - plugins/systems/meson
+    - plugins/recipe
+    runtime_dependencies:
+    - sys-ports/wayland--freedesktop
+    - sys-ports/wayland--freedesktop/protocols
 features:
   no-tests:
     default: false
-    description: "Skip the upstream test suite"
+    description: Skip the upstream test suite
   static:
     default: true
-    description: "Build static libraries"
-    args: ["-Ddefault_library=static"]
-    conflicts: ["shared"]
+    description: Build static libraries
+    args:
+    - -Ddefault_library=static
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libraries"
-    args: ["-Ddefault_library=shared"]
-    conflicts: ["static"]
+    description: Build shared libraries
+    args:
+    - -Ddefault_library=shared
+    conflicts:
+    - static

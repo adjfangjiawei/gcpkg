@@ -1,58 +1,70 @@
-schema: 1
-port: file--astron/libmagic
-version: "5.46"
-version_range: "5.0.0..10.99.99"
-license: "BSD-2-Clause"
-homepage: "https://www.darwinsys.com/file/"
-description: "Atomic libmagic file-type identification library and magic.mgc database"
+schema: 2
+port: ports/file--astron/libmagic
+version: '5.46'
+version_range: 5.0.0..10.99.99
+license: BSD-2-Clause
+homepage: https://www.darwinsys.com/file/
+description: Atomic libmagic file-type identification library and magic.mgc database
+url_template: https://astron.com/pub/file/file-{version}.tar.gz
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://astron.com/pub/file/file-{version}.tar.gz"
-source:
-  sha256: "c9cc77c7c560c543135edc555af609d5619dbef011997e988ce40a3d75d86088"
-  url: "https://astron.com/pub/file/file-5.46.tar.gz"
-  strip: 1
-dependencies: ["systems/autotools"]
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   bzlib:
-    type: "bool"
+    type: bool
     default: false
-    enable: "bzlib"
-    description: "Enable bzip2 compressed file inspection"
+    enable: bzlib
+    description: Enable bzip2 compressed file inspection
   seccomp:
-    type: "bool"
+    type: bool
     default: false
-    enable: "libseccomp"
-    description: "Enable seccomp sandboxing"
+    enable: libseccomp
+    description: Enable seccomp sandboxing
   xzlib:
-    type: "bool"
+    type: bool
     default: false
-    enable: "xzlib"
-    description: "Enable xz/lzma compressed file inspection"
+    enable: xzlib
+    description: Enable xz/lzma compressed file inspection
   zlib:
-    type: "bool"
+    type: bool
     default: false
-    enable: "zlib"
-    description: "Enable gzip/zlib compressed file inspection"
+    enable: zlib
+    description: Enable gzip/zlib compressed file inspection
   zstdlib:
-    type: "bool"
+    type: bool
     default: false
-    enable: "zstdlib"
-    description: "Enable zstd compressed file inspection"
-
+    enable: zstdlib
+    description: Enable zstd compressed file inspection
+default_mode: source
+modes:
+  source:
+    source:
+      sha256: c9cc77c7c560c543135edc555af609d5619dbef011997e988ce40a3d75d86088
+      url: https://astron.com/pub/file/file-5.46.tar.gz
+      strip: 1
+    build_dependencies:
+    - plugins/systems/autotools
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   no-tests:
     default: false
-    description: "Skip the upstream test suite"
+    description: Skip the upstream test suite
   static:
     default: true
-    description: "Build static libmagic.a"
-    args: ["--enable-static", "--disable-shared"]
-    conflicts: ["shared"]
+    description: Build static libmagic.a
+    args:
+    - --enable-static
+    - --disable-shared
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libmagic.so"
-    args: ["--enable-shared", "--disable-static"]
-    conflicts: ["static"]
+    description: Build shared libmagic.so
+    args:
+    - --enable-shared
+    - --disable-static
+    conflicts:
+    - static

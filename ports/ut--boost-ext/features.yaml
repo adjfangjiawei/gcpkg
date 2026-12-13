@@ -1,37 +1,48 @@
-schema: 1
-port: ut--boost-ext
-version: "2.3.1"
-version_range: "2.0.0..3.99.99"
-license: "BSL-1.0"
-homepage: "https://github.com/boost-ext/ut"
-description: "Single-header C++20 micro unit-testing framework (boost::ut)"
+schema: 2
+port: ports/ut--boost-ext
+version: 2.3.1
+version_range: 2.0.0..3.99.99
+license: BSL-1.0
+homepage: https://github.com/boost-ext/ut
+description: Single-header C++20 micro unit-testing framework (boost::ut)
+url_template: https://codeload.github.com/boost-ext/ut/tar.gz/refs/tags/v{version}
 abi_surface: header
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/boost-ext/ut/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/boost-ext/ut/tar.gz/refs/tags/v2.3.1"
-  sha256: "e51bf1873705819730c3f9d2d397268d1c26128565478e2e65b7d0abb45ea9b1"
-  strip: 1
-  extract_paths: ["*/include/boost/ut.hpp", "*/LICENSE.md"]
-dependencies: []
-channels:
-  vcpkg: "boost-ut"
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   cxx_standard:
-    type: "enum"
-    default: "20"
-    values: ["20", "23"]
-    description: "C++ standard for header probe compilation (requires C++20+)"
-
+    type: enum
+    default: '20'
+    values:
+    - '20'
+    - '23'
+    description: C++ standard for header probe compilation (requires C++20+)
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/boost-ext/ut/tar.gz/refs/tags/v2.3.1
+      sha256: e51bf1873705819730c3f9d2d397268d1c26128565478e2e65b7d0abb45ea9b1
+      strip: 1
+      extract_paths:
+      - '*/include/boost/ut.hpp'
+      - '*/LICENSE.md'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: boost-ut
 features:
   header-only:
     default: true
-    description: "Install ut headers into gcpkg store and compile probe translation unit"
-    conflicts: ["vcpkg"]
-  vcpkg:
-    default: false
-    description: "Import boost-ut via channels/vcpkg (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["header-only"]
+    description: Install ut headers into gcpkg store and compile probe translation unit

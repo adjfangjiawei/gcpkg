@@ -1,65 +1,95 @@
-schema: 1
-port: texlive--tug/kpathsea
-version: "20250308"
-version_range: "20230313..20279999"
-license: "LGPL-2.1-or-later"
-homepage: "https://tug.org/kpathsea/"
-description: "TeX Live atomic Kpathsea path-searching C library (libkpathsea) and kpsewhich CLI"
+schema: 2
+port: ports/texlive--tug/kpathsea
+version: '20250308'
+version_range: 20230313..20279999
+license: LGPL-2.1-or-later
+homepage: https://tug.org/kpathsea/
+description: TeX Live atomic Kpathsea path-searching C library (libkpathsea) and kpsewhich CLI
 abi_surface: c
-compat_ring: 0
-source:
-  url: "https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/texlive-20250308-source.tar.xz"
-  strip: 1
-  extract_paths:
-    - "*/texk/kpathsea/*"
-    - "*/build-aux/*"
-    - "*/m4/*"
-dependencies: []
-
-channels:
-  apt: "libkpathsea-dev"
-  dnf: "texlive-kpathsea-devel"
-  pacman: "texlive-bin"
-  brew: "texlive"
-
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/texlive-20250308-source.tar.xz
+      strip: 1
+      extract_paths:
+      - '*/texk/kpathsea/*'
+      - '*/build-aux/*'
+      - '*/m4/*'
+    build_dependencies:
+    - plugins/systems/cc
+    - plugins/toolchain/c-toolchain
+    - plugins/acquire/http-tar
+    - plugins/acquire/source-acquire
+    - plugins/recipe
+    runtime_dependencies: []
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/apt
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/apt
+      package: libkpathsea-dev
+    when:
+      os: linux
+  dnf:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/dnf
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/dnf
+      package: texlive-kpathsea-devel
+    when:
+      os: linux
+  pacman:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/pacman
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/pacman
+      package: texlive-bin
+    when:
+      os: linux
+  brew:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/brew
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/brew
+      package: texlive
+    when:
+      os: macos
 features:
   static:
     default: true
-    description: "Build static libkpathsea.a"
-    args: ["--enable-static", "--disable-shared"]
-    conflicts: ["shared"]
+    description: Build static libkpathsea.a
+    args:
+    - --enable-static
+    - --disable-shared
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libkpathsea.so"
-    args: ["--enable-shared", "--disable-static"]
-    conflicts: ["static"]
+    description: Build shared libkpathsea.so
+    args:
+    - --enable-shared
+    - --disable-static
+    conflicts:
+    - static
   autotools:
     default: true
-    description: "Build standalone texk/kpathsea via GNU Autotools"
-    requires: ["systems/autotools"]
-    conflicts: ["system", "apt", "dnf", "pacman", "brew"]
-  system:
-    default: false
-    description: "Install libkpathsea via auto-detected OS channel (scope=system)"
-    requires: ["channels/system"]
-    conflicts: ["autotools", "apt", "dnf", "pacman", "brew"]
-  apt:
-    default: false
-    description: "Install libkpathsea-dev via channels/apt (scope=system)"
-    requires: ["channels/apt"]
-    conflicts: ["autotools", "system", "dnf", "pacman", "brew"]
-  dnf:
-    default: false
-    description: "Install texlive-kpathsea-devel via channels/dnf (scope=system)"
-    requires: ["channels/dnf"]
-    conflicts: ["autotools", "system", "apt", "pacman", "brew"]
-  pacman:
-    default: false
-    description: "Install texlive-bin via channels/pacman (scope=system)"
-    requires: ["channels/pacman"]
-    conflicts: ["autotools", "system", "apt", "dnf", "brew"]
-  brew:
-    default: false
-    description: "Install Homebrew texlive via channels/brew (scope=system)"
-    requires: ["channels/brew"]
-    conflicts: ["autotools", "system", "apt", "dnf", "pacman"]
+    description: Build standalone texk/kpathsea via GNU Autotools
+    build_requires:
+    - plugins/systems/autotools

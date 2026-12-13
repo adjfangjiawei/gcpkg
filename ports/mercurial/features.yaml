@@ -1,0 +1,41 @@
+schema: 2
+port: ports/mercurial
+version: "6.9.2"
+version_range: "5.0.0..8.99.99"
+license: "GPL-2.0-or-later"
+homepage: "https://www.mercurial-scm.org/"
+description: "Mercurial distributed SCM CLI (hg)"
+exports_link_artifacts: false
+default_mode: external
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      binaries: ["hg"]
+      version_cmd: ["hg", "--version"]
+      version_pattern: "version ([%d%.]+)"
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "mercurial"
+  source:
+    source:
+      url: "https://www.mercurial-scm.org/release/mercurial-6.9.2.tar.gz"
+      strip: 1
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/python"
+      - "plugins/recipe"
+    runtime_dependencies:
+      - "ports/python"
+features: {}

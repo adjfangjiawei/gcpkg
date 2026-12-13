@@ -1,23 +1,29 @@
-schema: 1
-port: suites/llama
-version: "1.0.0"
-version_range: "1.0.0..99.99.99"
-compat_ring: 0
-license: "MIT"
-homepage: "https://github.com/ggml-org"
-description: "GGML inference ecosystem umbrella (ggml tensor core + llama-cpp + whisper-cpp)"
-dependencies: []
-
+schema: 2
+port: ports/suites/llama
+version: 1.0.0
+version_range: 1.0.0..99.99.99
+license: MIT
+homepage: https://github.com/ggml-org
+description: GGML inference ecosystem umbrella (ggml tensor core + llama-cpp + whisper-cpp)
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   ggml:
     default: true
     description: Include ggml tensor core runtime
-    requires: ["ggml--ggml-org"]
+    runtime_requires:
+    - ports/ggml--ggml-org
   llama:
     default: true
     description: Include llama-cpp LLM engine
-    requires: ["llama-cpp--ggml-org"]
+    runtime_requires:
+    - ports/llama-cpp--ggml-org
   whisper:
     default: false
     description: Include whisper-cpp ASR engine
-    requires: ["whisper-cpp--ggml-org"]
+    runtime_requires:
+    - ports/whisper-cpp--ggml-org

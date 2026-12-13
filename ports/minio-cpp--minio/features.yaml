@@ -1,26 +1,42 @@
-schema: 1
-port: minio-cpp--minio
-version: "1.0.1"
-version_range: "1.0.0..6.99.99"
-license: "Apache-2.0"
-homepage: "https://github.com/minio/minio-cpp"
-description: "Official MinIO S3-compatible object storage C++ client SDK"
+schema: 2
+port: ports/minio-cpp--minio
+version: 1.0.1
+version_range: 1.0.0..6.99.99
+license: Apache-2.0
+homepage: https://github.com/minio/minio-cpp
+description: Official MinIO S3-compatible object storage C++ client SDK
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-source:
-  strip: 1
-  url: "https://codeload.github.com/minio/minio-cpp/tar.gz/refs/tags/v1.0.1"
-dependencies: ["curl", "openssl", "pugixml--zeux", "nlohmann-json--nlohmann", "zlib--madler", "systems/cmake"]
-
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      url: https://codeload.github.com/minio/minio-cpp/tar.gz/refs/tags/v1.0.1
+    build_dependencies:
+    - plugins/systems/cmake
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies:
+    - ports/curl
+    - ports/openssl
+    - ports/pugixml--zeux
+    - ports/nlohmann-json--nlohmann
+    - ports/zlib--madler
 features:
   static:
     default: true
-    description: "Build static libraries"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
+    description: Build static libraries
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libraries"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Build shared libraries
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static

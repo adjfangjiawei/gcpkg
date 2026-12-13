@@ -1,0 +1,81 @@
+-- Fedora / RHEL / Rocky DNF Channel Plugin (Boundaries #41-#45).
+local util = require("gcpkg.util")
+local version = require("gcpkg.version")
+
+return {
+    init = function(scope, _)
+        local fs = scope:fs()
+        local ext = scope:use("plugins/channels/external")
+        local cli = scope:dep("sys-ports/dnf-cli")
+
+        local function tool(name)
+            if cli and type(cli.bin_map) == "table" and cli.bin_map[name] then return cli.bin_map[name] end
+            if cli and cli.prefix then
+                local cand = util.join(cli.prefix, "bin", name)
+                if fs.isfile(cand) then return cand end
+            end
+            error("E_HOST_TOOL_FORBIDDEN: '" .. name .. "' missing from installed sys-ports/dnf-cli")
+        end
+
+        local function query_installed(pkg)
+            local out, code = scope:capture({ tool("rpm"), "-q", "--qf", "%{VERSION}\n", "--", pkg }, { clean_env = true })
+            if code ~= 0 or not out then return false, nil end
+            return true, util.trim(out)
+        end
+
+        local function install_pkg(ctx, pkgSpec, opts)
+            opts = opts or {}
+            local pkg = type(pkgSpec) == "table" and (pkgSpec.package or pkgSpec.dnf) or tostring(pkgSpec or "")
+            if pkg == "" or pkg:sub(1, 1) == "-" then error("channels/dnf: invalid package name: " .. tostring(pkg)) end
+
+            local installed, ver = query_installed(pkg)
+            if not installed then
+                if not (ctx and ctx.allow_host_install == true) and not opts.allow_host_install then
+                    error("E_HOST_MUTATION_FORBIDDEN: RPM package '" .. pkg
+                          .. "' not installed; pass --allow-host-install or run: sudo dnf install -y " .. pkg)
+                end
+                local rc = scope:exec({ tool("dnf"), "install", "-y", "--", pkg }, {
+                    log = ctx and ctx.log, check = false, clean_env = true,
+                })
+                if rc ~= 0 then
+                    error("E_PRIVILEGE_REQUIRED: dnf install failed (exit " .. tostring(rc) .. ") for '" .. pkg .. "'")
+                end
+                installed, ver = query_installed(pkg)
+                if not installed then error("channels/dnf: package '" .. pkg .. "' missing after dnf install") end
+            end
+
+            local verRange = opts.version_range or (ctx and ctx.doc and ctx.doc.version_range)
+            if verRange and ver and ver ~= "" and not version.in_range(ver, verRange) then
+                error("E_CHANNEL_VERSION_MISMATCH: dnf package '" .. pkg .. "' version " .. ver .. " violates " .. tostring(verRange))
+            end
+
+            local filesOut, fCode = scope:capture({ tool("rpm"), "-ql", "--", pkg }, { clean_env = true })
+            if fCode ~= 0 then error("channels/dnf: rpm -ql failed for '" .. pkg .. "'") end
+            local projected = ext.project_package_files(ctx, util.lines(filesOut or ""), opts)
+            projected.actual_version = ver
+            projected.channel = { provider = "plugins/channels/dnf", package = pkg, raw_version = ver }
+            projected.system_effects = { "dnf:" .. pkg }
+            return projected
+        end
+
+        local function liveness_check(m)
+            if not (m and type(m.channel) == "table" and m.channel.provider == "plugins/channels/dnf") then return nil end
+            local ok, ver = query_installed(m.channel.package)
+            if not ok then return { ok = false, reason = "dnf package '" .. tostring(m.channel.package) .. "' removed" } end
+            if m.channel.raw_version and ver ~= m.channel.raw_version then
+                return { ok = false, reason = "dnf package '" .. tostring(m.channel.package) .. "' version drifted" }
+            end
+            return { ok = true }
+        end
+
+        local api = { name = "dnf", query = query_installed, install = install_pkg }
+        return {
+            api = api,
+            hooks = { liveness_check = { fn = liveness_check, priority = 10 } },
+            services = {
+                os_pkg_mgr = { dnf = { name = "dnf", impl = api, priority = 20 } },
+                channel = { dnf = { name = "dnf", impl = api, priority = 20 } },
+            },
+        }
+    end,
+}

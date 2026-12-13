@@ -1,80 +1,66 @@
-schema: 1
-port: expat--libexpat
+schema: 2
+port: ports/expat--libexpat
 version: "2.7.1"
 version_range: "2.0.0..7.99.99"
 license: "MIT"
 homepage: "https://libexpat.github.io"
-description: "XML parser library"
-abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://github.com/libexpat/libexpat/releases/download/R_{version_underscore}/expat-{version}.tar.gz"
-source:
-  url: "https://github.com/libexpat/libexpat/releases/download/R_2_7_1/expat-2.7.1.tar.gz"
-  sha256: "0cce2e6e69b327fc607b8ff264f4b66bdf71ead55a87ffd5f3143f535f15cfa2"
-  strip: 1
-dependencies: ["systems/cmake"]
-
-options:
-  expat_build_tools:
-    type: "bool"
-    default: false
-    define: "EXPAT_BUILD_TOOLS"
-    description: "Build the xmlwf CLI tool"
-  expat_build_examples:
-    type: "bool"
-    default: false
-    define: "EXPAT_BUILD_EXAMPLES"
-    description: "Build Expat example programs"
-  expat_build_docs:
-    type: "bool"
-    default: false
-    define: "EXPAT_BUILD_DOCS"
-    description: "Build Expat documentation"
-  expat_build_fuzzers:
-    type: "bool"
-    default: false
-    define: "EXPAT_BUILD_FUZZERS"
-    description: "Build Expat fuzzing targets"
-  expat_build_tests:
-    type: "bool"
-    default: false
-    define: "EXPAT_BUILD_TESTS"
-    description: "Build Expat unit test suite"
-  expat_char_type:
-    type: "enum"
-    default: "char"
-    values: ["char", "ushort", "wchar_t"]
-    define: "EXPAT_CHAR_TYPE"
-    description: "Character type used by Expat API"
-  expat_ns:
-    type: "bool"
-    default: true
-    define: "EXPAT_NS"
-    description: "Enable XML namespace support"
-  expat_dtd:
-    type: "bool"
-    default: true
-    define: "EXPAT_DTD"
-    description: "Enable DTD parsing support"
-  expat_ge:
-    type: "bool"
-    default: true
-    define: "EXPAT_GE"
-    description: "Enable general entity support"
-
+description: "Pure umbrella meta port composing atomic libexpat and optional xmlwf CLI (zero rebuild)"
+abi_surface: c
+default_mode: source
+modes:
+  source:
+    build_dependencies: ["plugins/recipe"]
+    runtime_dependencies: []
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "libexpat1-dev"
+      provides_features: ["libexpat", "static", "shared"]
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/dnf"
+      package: "expat-devel"
+      provides_features: ["libexpat", "static", "shared"]
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/brew"
+      package: "expat"
+      provides_features: ["libexpat", "xmlwf", "static", "shared"]
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pacman"
+      package: "expat"
+      provides_features: ["libexpat", "xmlwf", "static", "shared"]
 features:
-  no-tests:
-    default: false
-    description: "Do not build the upstream test suite"
-    args: ["-DEXPAT_BUILD_TESTS=OFF"]
-  static:
+  libexpat:
     default: true
-    description: "Build static libraries"
-    args: ["-DEXPAT_SHARED_LIBS=OFF", "-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
-  shared:
+    description: "Include atomic libexpat XML parser C library"
+    runtime_requires: ["ports/expat--libexpat/libexpat"]
+  xmlwf:
     default: false
-    description: "Build shared libraries"
-    args: ["-DEXPAT_SHARED_LIBS=ON", "-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: "Include atomic xmlwf CLI utility"
+    runtime_requires: ["ports/expat--libexpat/xmlwf"]

@@ -1,33 +1,39 @@
-schema: 1
-port: py-wheel--pypa
-version: "0.48.0"
-version_range: "0.0.0..5.99.99"
-license: "MIT"
-homepage: "https://wheel.readthedocs.io"
-description: "Built-package format for Python"
+schema: 2
+port: ports/py-wheel--pypa
+version: 0.48.0
+version_range: 0.0.0..5.99.99
+license: MIT
+homepage: https://wheel.readthedocs.io
+description: Built-package format for Python
+url_template: https://codeload.github.com/pypa/wheel/tar.gz/refs/tags/{version}
 abi_surface: tool
-compat_ring: 0
-url_template: "https://codeload.github.com/pypa/wheel/tar.gz/refs/tags/{version}"
-source:
-  url: "https://codeload.github.com/pypa/wheel/tar.gz/refs/tags/0.48.0"
-  strip: 1
-dependencies: ["toolchains/python", "systems/python"]
-
+exports_link_artifacts: false
 options:
   verbose:
-    type: "bool"
+    type: bool
     default: false
-    flag_on: "-v"
-    description: "Enable verbose pip installation logs"
+    flag_on: -v
+    description: Enable verbose pip installation logs
   compile_bytecode:
-    type: "bool"
+    type: bool
     default: true
-    flag_on: "--compile"
-    flag_off: "--no-compile"
-    description: "Compile Python source files to bytecode"
-
+    flag_on: --compile
+    flag_off: --no-compile
+    description: Compile Python source files to bytecode
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/pypa/wheel/tar.gz/refs/tags/0.48.0
+      strip: 1
+    build_dependencies:
+    - ports/python
+    - plugins/systems/python
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   default:
     default: true
-    description: "Install py-wheel into store site-packages"
+    description: Install py-wheel into store site-packages
     args: []

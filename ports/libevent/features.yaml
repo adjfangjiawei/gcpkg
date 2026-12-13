@@ -1,29 +1,35 @@
-schema: 1
-port: libevent
-version: "2.1.12"
-version_range: "2.1.8..2.2.99"
-license: "BSD-3-Clause"
-homepage: "https://libevent.org/"
-description: "libevent umbrella composing atomic core, extra, pthreads, and openssl with relocatable LibeventConfig.cmake"
+schema: 2
+port: ports/libevent
+version: 2.1.12
+version_range: 2.1.8..2.2.99
+license: BSD-3-Clause
+homepage: https://libevent.org/
+description: libevent umbrella composing atomic core, extra, pthreads, and openssl with relocatable LibeventConfig.cmake
+url_template: https://github.com/libevent/libevent/releases/download/release-{version}-stable/libevent-{version}-stable.tar.gz
 abi_surface: c
-compat_ring: 0
-url_template: "https://github.com/libevent/libevent/releases/download/release-{version}-stable/libevent-{version}-stable.tar.gz"
-dependencies: []
-
+default_mode: source
+modes:
+  source:
+    build_dependencies: []
+    runtime_dependencies: []
 features:
   core:
     default: true
-    description: "Include atomic libevent/core (event loop, timers, evbuffer, canonical headers)"
-    requires: ["libevent/core"]
+    description: Include atomic libevent/core (event loop, timers, evbuffer, canonical headers)
+    runtime_requires:
+    - ports/libevent/core
   extra:
     default: true
-    description: "Include atomic libevent/extra (HTTP, DNS, RPC, tagging)"
-    requires: ["libevent/extra"]
+    description: Include atomic libevent/extra (HTTP, DNS, RPC, tagging)
+    runtime_requires:
+    - ports/libevent/extra
   pthreads:
     default: true
-    description: "Include atomic libevent/pthreads (POSIX thread locking)"
-    requires: ["libevent/pthreads"]
+    description: Include atomic libevent/pthreads (POSIX thread locking)
+    runtime_requires:
+    - ports/libevent/pthreads
   openssl:
     default: true
-    description: "Include atomic libevent/openssl (OpenSSL TLS bufferevent)"
-    requires: ["libevent/openssl"]
+    description: Include atomic libevent/openssl (OpenSSL TLS bufferevent)
+    runtime_requires:
+    - ports/libevent/openssl

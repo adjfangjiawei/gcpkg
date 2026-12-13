@@ -1,57 +1,69 @@
-schema: 1
-port: suites/image-codecs
-version: "1.0.0"
-version_range: "1.0.0..99.99.99"
-compat_ring: 0
-license: "Zlib"
-homepage: "https://libpng.org"
-description: "Modular umbrella bundle for image codecs (libpng, libjpeg-turbo, libwebp, libtiff, qoi, lodepng, stb-image, stb-image-write, openexr)"
-dependencies: []
-
-options: {}
+schema: 2
+port: ports/suites/image-codecs
+version: 1.0.0
+version_range: 1.0.0..99.99.99
+license: Zlib
+homepage: https://libpng.org
+description: Modular umbrella bundle for image codecs (libpng, libjpeg-turbo, libwebp, libtiff, qoi, lodepng, stb-image, stb-image-write,
+  openexr)
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   png:
     default: true
-    description: "libpng PNG codec"
-    requires: ["libpng--pnggroup"]
+    description: libpng PNG codec
     args: []
+    runtime_requires:
+    - ports/libpng--pnggroup
   jpeg:
     default: true
-    description: "libjpeg-turbo SIMD JPEG codec"
-    requires: ["libjpeg-turbo"]
+    description: libjpeg-turbo SIMD JPEG codec
     args: []
+    runtime_requires:
+    - ports/libjpeg-turbo
   qoi:
     default: true
-    description: "QOI lossless image format"
-    requires: ["qoi--phoboslab"]
+    description: QOI lossless image format
     args: []
+    runtime_requires:
+    - ports/qoi--phoboslab
   lodepng:
     default: true
-    description: "lodepng zero-dep PNG codec"
-    requires: ["lodepng--lvandeve"]
+    description: lodepng zero-dep PNG codec
     args: []
+    runtime_requires:
+    - ports/lodepng--lvandeve
   stb-image:
     default: true
-    description: "stb_image decoder"
-    requires: ["stb--nothings/image"]
+    description: stb_image decoder
     args: []
+    runtime_requires:
+    - ports/stb--nothings/image
   stb-image-write:
     default: true
-    description: "stb_image_write encoder"
-    requires: ["stb--nothings/image-write"]
+    description: stb_image_write encoder
     args: []
+    runtime_requires:
+    - ports/stb--nothings/image-write
   webp:
     default: false
-    description: "Google WebP codec"
-    requires: ["libwebp--webmproject"]
+    description: Google WebP codec
     args: []
+    runtime_requires:
+    - ports/libwebp--webmproject
   tiff:
     default: false
-    description: "libtiff TIFF codec"
-    requires: ["libtiff"]
+    description: libtiff TIFF codec
     args: []
+    runtime_requires:
+    - ports/libtiff
   openexr:
     default: false
-    description: "OpenEXR HDR image format"
-    requires: ["openexr--academysoftwarefoundation"]
+    description: OpenEXR HDR image format
     args: []
+    runtime_requires:
+    - ports/openexr--academysoftwarefoundation

@@ -1,0 +1,33 @@
+schema: 2
+port: ports/pkgconf
+version: "2.3.0"
+version_range: "2.0.0..7.99.99"
+license: "ISC"
+homepage: "https://gitea.treehouse.systems/ariadne/pkgconf"
+description: "Package compiler and linker metadata toolkit (Stage-0 external or atomic cc[bootstrap] libpkgconf + cli)"
+exports_link_artifacts: false
+default_mode: source
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      binaries: ["pkgconf"]
+      optional_binaries_list: ["pkg-config"]
+      version_cmd: ["pkgconf", "--version"]
+      version_pattern: "([%d%.]+)"
+  source:
+    build_dependencies: []
+    runtime_dependencies: []
+features:
+  libpkgconf:
+    default: true
+    description: "Include atomic pkgconf/libpkgconf C library"
+    runtime_requires: ["ports/pkgconf/libpkgconf"]
+  cli:
+    default: true
+    description: "Include atomic pkgconf/cli (pkgconf & pkg-config executables)"
+    runtime_requires: ["ports/pkgconf/cli"]

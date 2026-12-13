@@ -1,35 +1,67 @@
-schema: 1
-port: bzip2--sourceware
+schema: 2
+port: ports/bzip2--sourceware
 version: "1.0.8"
 version_range: "1.0.0..6.99.99"
 license: "bzip2-1.0.6"
 homepage: "https://sourceware.org/bzip2/"
-description: "bzip2 / libbz2 lossless compression library"
-abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://sourceware.org/pub/bzip2/bzip2-{version}.tar.gz"
-source:
-  strip: 1
-  url: "https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz"
-  sha256: "ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269"
-dependencies: []
-
-options:
-  tests:
-    type: "bool"
-    default: true
-    description: "Run bundled bzip2 compression self-test suite during build"
-
+description: "Pure umbrella meta port composing atomic libbz2 and optional bzip2 CLI (zero rebuild)"
+abi_surface: c
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+      - "plugins/recipe"
+    runtime_dependencies: []
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "libbz2-dev"
+      provides_features: ["libbz2", "static", "shared"]
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/dnf"
+      package: "bzip2-devel"
+      provides_features: ["libbz2", "static", "shared"]
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/brew"
+      package: "bzip2"
+      provides_features: ["libbz2", "cli", "static", "shared"]
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pacman"
+      package: "bzip2"
+      provides_features: ["libbz2", "cli", "static", "shared"]
 features:
-  no-tests:
-    default: false
-    description: "Skip building and running the bundled test suite"
-  static:
+  libbz2:
     default: true
-    description: "Build libbz2.a"
-    conflicts: ["shared"]
-  shared:
+    description: "Include atomic libbz2 C compression library"
+    runtime_requires: ["ports/bzip2--sourceware/libbz2"]
+  cli:
     default: false
-    description: "Also build and install libbz2.so via Makefile-libbz2_so"
-    conflicts: ["static"]
+    description: "Include atomic bzip2/bunzip2/bzcat/bzip2recover CLI utilities"
+    runtime_requires: ["ports/bzip2--sourceware/cli"]

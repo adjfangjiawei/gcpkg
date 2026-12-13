@@ -1,25 +1,31 @@
-schema: 1
-port: ruff--astral-sh
-version: "0.9.9"
-version_range: "0.0.0..5.99.99"
-license: "MIT"
-homepage: "https://docs.astral.sh/ruff/"
-description: "Extremely fast standalone Python linter and formatter"
+schema: 2
+port: ports/ruff--astral-sh
+version: 0.9.9
+version_range: 0.0.0..5.99.99
+license: MIT
+homepage: https://docs.astral.sh/ruff/
+description: Extremely fast standalone Python linter and formatter
+url_template: https://github.com/astral-sh/ruff/releases/download/{version}/ruff-x86_64-unknown-linux-gnu.tar.gz
 abi_surface: tool
-compat_ring: 0
-url_template: "https://github.com/astral-sh/ruff/releases/download/{version}/ruff-x86_64-unknown-linux-gnu.tar.gz"
-source:
-  url: "https://github.com/astral-sh/ruff/releases/download/0.9.9/ruff-x86_64-unknown-linux-gnu.tar.gz"
-  strip: 1
-dependencies: []
-
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://github.com/astral-sh/ruff/releases/download/0.9.9/ruff-x86_64-unknown-linux-gnu.tar.gz
+      strip: 1
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   sanity:
     default: true
-    description: "Verify ruff --version after install"
+    description: Verify ruff --version after install
     args: []
   no-sanity:
     default: false
-    description: "Skip smoke check"
-    conflicts: ["sanity"]
+    description: Skip smoke check
     args: []
+    conflicts:
+    - sanity

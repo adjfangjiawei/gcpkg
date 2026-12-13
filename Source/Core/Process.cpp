@@ -1,31 +1,381 @@
 #include "Process.h"
 
-#include <fcntl.h>
-#include <sys/stat.h>
-#include <sys/wait.h>
-#include <unistd.h>
-
+#include <algorithm>
+#include <atomic>
 #include <cerrno>
 #include <chrono>
 #include <csignal>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <mutex>
 #include <thread>
 #include <unordered_map>
 
+#if defined(_WIN32)
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#else
+#include <fcntl.h>
+#include <poll.h>
+#include <sys/file.h>
+#include <sys/resource.h>
+#include <sys/stat.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#if defined(__linux__)
+#include <sys/prctl.h>
+#endif
 extern char** environ;
+#endif
+
+namespace fs = std::filesystem;
 
 namespace gcpkg {
 
 namespace {
 
 std::mutex g_envMutex;
+std::mutex g_chanMutex;
+std::mutex g_lockMutex;
+std::atomic<int64_t> g_nextHandleId{1};
+std::atomic<int64_t> g_nextLockId{1};
+std::atomic<bool> g_interruptedFlag{false};
 
-void closeFd(int fd) {
+#if defined(_WIN32)
+
+struct WinChannel {
+    int64_t id = -1;
+    DWORD pid = 0;
+    HANDLE hProc = nullptr;
+    HANDLE hJob = nullptr;
+    HANDLE hStdinW = nullptr;
+    HANDLE hStdoutR = nullptr;
+    HANDLE hStderrR = nullptr;
+    bool exited = false;
+    int exitCode = 0;
+};
+
+std::unordered_map<int64_t, WinChannel> g_channels;
+std::unordered_map<int64_t, HANDLE> g_locks;
+
+std::wstring toWide(const std::string& s) {
+    if (s.empty()) return L"";
+    int n = MultiByteToWideChar(CP_UTF8, 0, s.c_str(), static_cast<int>(s.size()), nullptr, 0);
+    if (n <= 0) return L"";
+    std::wstring w(static_cast<std::size_t>(n), L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, s.c_str(), static_cast<int>(s.size()), w.data(), n);
+    return w;
+}
+
+std::wstring quoteWinArg(const std::string& arg) {
+    std::wstring w = toWide(arg);
+    if (w.empty()) return L"\"\"";
+    bool needQuote = false;
+    for (wchar_t c : w) {
+        if (c == L' ' || c == L'\t' || c == L'"' || c == L'\n') {
+            needQuote = true;
+            break;
+        }
+    }
+    if (!needQuote) return w;
+    std::wstring out = L"\"";
+    std::size_t bs = 0;
+    for (wchar_t c : w) {
+        if (c == L'\\') {
+            bs++;
+        } else if (c == L'"') {
+            out.append(bs * 2 + 1, L'\\');
+            out.push_back(L'"');
+            bs = 0;
+        } else {
+            if (bs > 0) {
+                out.append(bs, L'\\');
+                bs = 0;
+            }
+            out.push_back(c);
+        }
+    }
+    if (bs > 0) out.append(bs * 2, L'\\');
+    out.push_back(L'"');
+    return out;
+}
+
+std::wstring buildWinEnvBlock(const std::map<std::string, std::string>& overrides, bool cleanEnv,
+                              std::string& outPath) {
+    std::map<std::string, std::string> merged;
+    if (!cleanEnv) {
+        std::lock_guard<std::mutex> lock(g_envMutex);
+        LPWCH envStrs = GetEnvironmentStringsW();
+        if (envStrs) {
+            for (const wchar_t* p = envStrs; *p != L'\0'; ) {
+                std::size_t len = std::wcslen(p);
+                int utf8Len = WideCharToMultiByte(CP_UTF8, 0, p, static_cast<int>(len), nullptr, 0, nullptr, nullptr);
+                if (utf8Len > 0) {
+                    std::string s(static_cast<std::size_t>(utf8Len), '\0');
+                    WideCharToMultiByte(CP_UTF8, 0, p, static_cast<int>(len), s.data(), utf8Len, nullptr, nullptr);
+                    std::size_t eq = s.find('=');
+                    if (eq != std::string::npos && eq > 0) {
+                        merged[s.substr(0, eq)] = s.substr(eq + 1);
+                    }
+                }
+                p += len + 1;
+            }
+            FreeEnvironmentStringsW(envStrs);
+        }
+    }
+    for (const auto& [k, v] : overrides) {
+        merged[k] = v;
+    }
+    outPath.clear();
+    for (const auto& [k, v] : merged) {
+        if (_stricmp(k.c_str(), "PATH") == 0) {
+            outPath = v;
+            break;
+        }
+    }
+    std::wstring block;
+    for (const auto& [k, v] : merged) {
+        block += toWide(k);
+        block.push_back(L'=');
+        block += toWide(v);
+        block.push_back(L'\0');
+    }
+    block.push_back(L'\0');
+    return block;
+}
+
+std::string resolveWinProgram(const std::string& prog, const std::string& pathEnv, bool cleanEnv) {
+    if (prog.empty()) return "";
+    if (prog.find('/') != std::string::npos || prog.find('\\') != std::string::npos) {
+        return prog;
+    }
+    if (pathEnv.empty()) {
+        return cleanEnv ? "" : prog;
+    }
+    static const char* kExts[] = {"", ".exe", ".cmd", ".bat"};
+    std::size_t start = 0;
+    while (start <= pathEnv.size()) {
+        std::size_t pos = pathEnv.find(';', start);
+        std::string dir = pathEnv.substr(start, pos == std::string::npos ? std::string::npos : pos - start);
+        if (!dir.empty()) {
+            for (const char* ext : kExts) {
+                fs::path cand = fs::path(toWide(dir)) / toWide(prog + ext);
+                std::error_code ec;
+                if (fs::is_regular_file(cand, ec) && !ec) {
+                    auto u8 = cand.generic_u8string();
+                    return std::string(reinterpret_cast<const char*>(u8.data()), u8.size());
+                }
+            }
+        }
+        if (pos == std::string::npos) break;
+        start = pos + 1;
+    }
+    return cleanEnv ? "" : prog;
+}
+
+bool spawnWinProcess(const ExecOptions& o, bool asChannel, WinChannel& outCh) {
+    if (o.argv.empty()) return false;
+    std::string pathEnv;
+    std::wstring envBlock = buildWinEnvBlock(o.env, o.clean_env, pathEnv);
+    std::string resolved = resolveWinProgram(o.argv[0], pathEnv, o.clean_env);
+    if (resolved.empty()) return false;
+
+    std::wstring cmdline = quoteWinArg(resolved);
+    for (std::size_t i = 1; i < o.argv.size(); ++i) {
+        cmdline.push_back(L' ');
+        cmdline += quoteWinArg(o.argv[i]);
+    }
+    std::wstring cwdW = o.cwd.empty() ? L"" : toWide(o.cwd);
+
+    SECURITY_ATTRIBUTES sa{};
+    sa.nLength = sizeof(sa);
+    sa.bInheritHandle = TRUE;
+
+    HANDLE hInR = nullptr, hInW = nullptr;
+    HANDLE hOutR = nullptr, hOutW = nullptr;
+    HANDLE hErrR = nullptr, hErrW = nullptr;
+    HANDLE hLog = INVALID_HANDLE_VALUE;
+    HANDLE hNull = INVALID_HANDLE_VALUE;
+
+    auto cleanupAll = [&]() {
+        if (hInR) CloseHandle(hInR);
+        if (hInW) CloseHandle(hInW);
+        if (hOutR) CloseHandle(hOutR);
+        if (hOutW) CloseHandle(hOutW);
+        if (hErrR) CloseHandle(hErrR);
+        if (hErrW) CloseHandle(hErrW);
+        if (hLog != INVALID_HANDLE_VALUE) CloseHandle(hLog);
+        if (hNull != INVALID_HANDLE_VALUE) CloseHandle(hNull);
+    };
+
+    STARTUPINFOW si{};
+    si.cb = sizeof(si);
+    bool inheritHandles = false;
+
+    if (asChannel || o.capture) {
+        if (asChannel && o.pipe_stdin) {
+            if (!CreatePipe(&hInR, &hInW, &sa, 0)) { cleanupAll(); return false; }
+            SetHandleInformation(hInW, HANDLE_FLAG_INHERIT, 0);
+        }
+        if ((asChannel && o.pipe_stdout) || o.capture) {
+            if (!CreatePipe(&hOutR, &hOutW, &sa, 0)) { cleanupAll(); return false; }
+            SetHandleInformation(hOutR, HANDLE_FLAG_INHERIT, 0);
+        }
+        if ((asChannel && o.pipe_stderr) || (o.capture && !o.merge_stderr)) {
+            if (!CreatePipe(&hErrR, &hErrW, &sa, 0)) { cleanupAll(); return false; }
+            SetHandleInformation(hErrR, HANDLE_FLAG_INHERIT, 0);
+        }
+        si.dwFlags |= STARTF_USESTDHANDLES;
+        si.hStdInput = hInR ? hInR : GetStdHandle(STD_INPUT_HANDLE);
+        si.hStdOutput = hOutW ? hOutW : GetStdHandle(STD_OUTPUT_HANDLE);
+        si.hStdError = o.merge_stderr ? si.hStdOutput : (hErrW ? hErrW : GetStdHandle(STD_ERROR_HANDLE));
+        inheritHandles = true;
+    } else if (!o.log.empty()) {
+        std::wstring logW = toWide(o.log);
+        hLog = CreateFileW(logW.c_str(), FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE,
+                           &sa, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (hLog == INVALID_HANDLE_VALUE) { cleanupAll(); return false; }
+        si.dwFlags |= STARTF_USESTDHANDLES;
+        si.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
+        si.hStdOutput = hLog;
+        si.hStdError = hLog;
+        inheritHandles = true;
+    } else if (o.quiet) {
+        hNull = CreateFileW(L"NUL", GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
+                            &sa, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (hNull != INVALID_HANDLE_VALUE) {
+            si.dwFlags |= STARTF_USESTDHANDLES;
+            si.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
+            si.hStdOutput = hNull;
+            si.hStdError = hNull;
+            inheritHandles = true;
+        }
+    }
+
+    PROCESS_INFORMATION pi{};
+    DWORD flags = CREATE_UNICODE_ENVIRONMENT | CREATE_NEW_PROCESS_GROUP | CREATE_SUSPENDED;
+    BOOL ok = CreateProcessW(
+        nullptr, cmdline.data(), nullptr, nullptr, inheritHandles ? TRUE : FALSE,
+        flags, envBlock.data(), cwdW.empty() ? nullptr : cwdW.c_str(), &si, &pi);
+
+    if (hInR) CloseHandle(hInR);
+    if (hOutW) CloseHandle(hOutW);
+    if (hErrW) CloseHandle(hErrW);
+    if (hLog != INVALID_HANDLE_VALUE) CloseHandle(hLog);
+    if (hNull != INVALID_HANDLE_VALUE) CloseHandle(hNull);
+
+    if (!ok) {
+        if (hInW) CloseHandle(hInW);
+        if (hOutR) CloseHandle(hOutR);
+        if (hErrR) CloseHandle(hErrR);
+        return false;
+    }
+
+    HANDLE hJob = CreateJobObjectW(nullptr, nullptr);
+    if (hJob) {
+        JOBOBJECT_EXTENDED_LIMIT_INFORMATION jeli{};
+        jeli.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+        if (o.limits.memory_mb > 0) {
+            jeli.BasicLimitInformation.LimitFlags |= JOB_OBJECT_LIMIT_PROCESS_MEMORY;
+            jeli.ProcessMemoryLimit = static_cast<SIZE_T>(o.limits.memory_mb) * 1024u * 1024u;
+        }
+        if (o.limits.max_pids > 0) {
+            jeli.BasicLimitInformation.LimitFlags |= JOB_OBJECT_LIMIT_ACTIVE_PROCESS;
+            jeli.BasicLimitInformation.ActiveProcessLimit = static_cast<DWORD>(o.limits.max_pids);
+        }
+        if (o.limits.cpu_seconds > 0) {
+            jeli.BasicLimitInformation.LimitFlags |= JOB_OBJECT_LIMIT_PROCESS_TIME;
+            // 100-nanosecond intervals
+            jeli.BasicLimitInformation.PerProcessUserTimeLimit.QuadPart =
+                static_cast<LONGLONG>(o.limits.cpu_seconds) * 10000000LL;
+        }
+        SetInformationJobObject(hJob, JobObjectExtendedLimitInformation, &jeli, sizeof(jeli));
+        AssignProcessToJobObject(hJob, pi.hProcess);
+    }
+    ResumeThread(pi.hThread);
+    CloseHandle(pi.hThread);
+
+    outCh.pid = pi.dwProcessId;
+    outCh.hProc = pi.hProcess;
+    outCh.hJob = hJob;
+    outCh.hStdinW = hInW;
+    outCh.hStdoutR = hOutR;
+    outCh.hStderrR = hErrR;
+    return true;
+}
+
+void closeWinChannelHandles(WinChannel& ch) {
+    if (ch.hStdinW) { CloseHandle(ch.hStdinW); ch.hStdinW = nullptr; }
+    if (ch.hStdoutR) { CloseHandle(ch.hStdoutR); ch.hStdoutR = nullptr; }
+    if (ch.hStderrR) { CloseHandle(ch.hStderrR); ch.hStderrR = nullptr; }
+    if (ch.hJob) { CloseHandle(ch.hJob); ch.hJob = nullptr; }
+    if (ch.hProc) { CloseHandle(ch.hProc); ch.hProc = nullptr; }
+}
+
+// Lazy background stdin reader for Windows: uniformly supports Windows Console,
+// Named Pipes, MSYS2 PTYs, and Redirected Files without PeekNamedPipe/Console mismatch.
+struct WinStdinState {
+    std::mutex mu;
+    std::string buf;
+    bool eof = false;
+    bool started = false;
+};
+
+WinStdinState& winStdin() {
+    static WinStdinState st;
+    return st;
+}
+
+void ensureWinStdinStarted() {
+    auto& st = winStdin();
+    std::lock_guard<std::mutex> lock(st.mu);
+    if (st.started) return;
+    st.started = true;
+    std::thread([&st]() {
+        HANDLE hIn = GetStdHandle(STD_INPUT_HANDLE);
+        if (!hIn || hIn == INVALID_HANDLE_VALUE) {
+            std::lock_guard<std::mutex> lk(st.mu);
+            st.eof = true;
+            return;
+        }
+        char tmp[4096];
+        while (true) {
+            DWORD got = 0;
+            BOOL ok = ReadFile(hIn, tmp, sizeof(tmp), &got, nullptr);
+            std::lock_guard<std::mutex> lk(st.mu);
+            if (!ok || got == 0) {
+                st.eof = true;
+                return;
+            }
+            st.buf.append(tmp, got);
+        }
+    }).detach();
+}
+
+#else  // POSIX
+
+struct PosixChannel {
+    int64_t id = -1;
+    pid_t pid = -1;
+    pid_t pgid = -1;
+    int stdinFd = -1;
+    int stdoutFd = -1;
+    int stderrFd = -1;
+    bool exited = false;
+    int exitCode = 0;
+};
+
+std::unordered_map<int64_t, PosixChannel> g_channels;
+std::unordered_map<int64_t, int> g_locks;
+
+void closeFd(int& fd) {
     if (fd >= 0) {
         ::close(fd);
+        fd = -1;
     }
 }
 
@@ -55,11 +405,31 @@ bool retryDup2(int oldfd, int newfd) {
     return true;
 }
 
-// Snapshot process environ under lock and overlay `overrides` BEFORE fork().
+bool createCloexecPipe(int pipefd[2]) {
+#if defined(__linux__)
+    return ::pipe2(pipefd, O_CLOEXEC) == 0;
+#else
+    if (::pipe(pipefd) != 0) return false;
+    ::fcntl(pipefd[0], F_SETFD, FD_CLOEXEC);
+    ::fcntl(pipefd[1], F_SETFD, FD_CLOEXEC);
+    return true;
+#endif
+}
+
+void setNonBlocking(int fd) {
+    if (fd < 0) return;
+    int flags = ::fcntl(fd, F_GETFL, 0);
+    if (flags >= 0) {
+        ::fcntl(fd, F_SETFL, flags | O_NONBLOCK);
+    }
+}
+
+// Build child environment BEFORE fork(). When `cleanEnv == true`, NEVER inherits host environ
+// and NEVER falls back to `/usr/bin` when PATH is absent or empty!
 std::vector<std::string> buildMergedEnv(const std::map<std::string, std::string>& overrides,
-                                        std::string& outPath) {
+                                        bool cleanEnv, std::string& outPath) {
     std::unordered_map<std::string, std::string> merged;
-    {
+    if (!cleanEnv) {
         std::lock_guard<std::mutex> lock(g_envMutex);
         if (environ) {
             for (char** ep = environ; *ep != nullptr; ++ep) {
@@ -78,6 +448,8 @@ std::vector<std::string> buildMergedEnv(const std::map<std::string, std::string>
     auto pit = merged.find("PATH");
     if (pit != merged.end()) {
         outPath = pit->second;
+    } else if (cleanEnv) {
+        outPath.clear();  // strictly 0 search dirs
     } else {
         outPath = "/usr/local/bin:/usr/bin:/bin";
     }
@@ -101,56 +473,85 @@ bool isExecutableFile(const std::string& p) {
     return ::access(p.c_str(), X_OK) == 0;
 }
 
-// Resolve `prog` against `pathEnv` BEFORE fork() so child can call async-signal-safe execve().
+// Resolve `prog` against `pathEnv` BEFORE fork(). Empty `pathEnv` => strictly 0 search dirs
+// (never searches `.`, never falls back to `/usr/bin`).
 std::string resolveProgram(const std::string& prog, const std::string& pathEnv,
-                           const std::string& cwd) {
+                           const std::string& cwd, bool cleanEnv) {
     if (prog.empty()) return "";
     if (prog.find('/') != std::string::npos) {
-        if (prog[0] != '/' && !cwd.empty()) {
-            // Relative to child cwd; let execve resolve after chdir.
-            return prog;
-        }
         return prog;
+    }
+    if (pathEnv.empty()) {
+        return cleanEnv ? "" : prog;
     }
     std::size_t start = 0;
     while (start <= pathEnv.size()) {
         std::size_t pos = pathEnv.find(':', start);
         std::string dir = pathEnv.substr(
             start, pos == std::string::npos ? std::string::npos : pos - start);
-        if (dir.empty()) dir = ".";
-        if (dir == "." && !cwd.empty()) {
-            std::string checkPath = cwd;
-            if (checkPath.back() != '/') checkPath.push_back('/');
-            checkPath += prog;
-            if (isExecutableFile(checkPath)) {
-                return "./" + prog;
-            }
-        } else {
-            std::string cand = dir;
-            if (cand.back() != '/') cand.push_back('/');
-            cand += prog;
-            if (isExecutableFile(cand)) {
-                return cand;
+        if (!dir.empty()) {
+            if (dir == "." && !cwd.empty()) {
+                std::string checkPath = cwd;
+                if (checkPath.back() != '/') checkPath.push_back('/');
+                checkPath += prog;
+                if (isExecutableFile(checkPath)) {
+                    return "./" + prog;
+                }
+            } else {
+                std::string cand = dir;
+                if (cand.back() != '/') cand.push_back('/');
+                cand += prog;
+                if (isExecutableFile(cand)) {
+                    return cand;
+                }
             }
         }
         if (pos == std::string::npos) break;
         start = pos + 1;
     }
-    return prog;  // let execve fail with ENOENT
+    return cleanEnv ? "" : prog;
 }
 
-bool createCloexecPipe(int pipefd[2]) {
-#if defined(__linux__)
-    return ::pipe2(pipefd, O_CLOEXEC) == 0;
-#else
-    if (::pipe(pipefd) != 0) return false;
-    ::fcntl(pipefd[0], F_SETFD, FD_CLOEXEC);
-    ::fcntl(pipefd[1], F_SETFD, FD_CLOEXEC);
-    return true;
+int decodeWaitStatus(int status) {
+    if (WIFEXITED(status)) return WEXITSTATUS(status);
+    if (WIFSIGNALED(status)) return 128 + WTERMSIG(status);
+    return 124;
+}
+
+void applyPosixLimits(const ProcessLimits& lim) {
+    auto setLim = [](int res, uint64_t val) {
+        struct rlimit rl {};
+        if (::getrlimit(res, &rl) == 0) {
+            rlim_t target = static_cast<rlim_t>(val);
+            if (rl.rlim_max != RLIM_INFINITY && target > rl.rlim_max) {
+                target = rl.rlim_max;
+            }
+            rl.rlim_cur = target;
+            rl.rlim_max = target;
+            ::setrlimit(res, &rl);
+        }
+    };
+    if (lim.memory_mb > 0) {
+        setLim(RLIMIT_AS, static_cast<uint64_t>(lim.memory_mb) * 1024ULL * 1024ULL);
+    }
+    if (lim.cpu_seconds > 0) {
+        setLim(RLIMIT_CPU, static_cast<uint64_t>(lim.cpu_seconds));
+    }
+    if (lim.max_fds > 0) {
+        setLim(RLIMIT_NOFILE, static_cast<uint64_t>(lim.max_fds));
+    }
+#ifdef RLIMIT_NPROC
+    if (lim.max_pids > 0) {
+        setLim(RLIMIT_NPROC, static_cast<uint64_t>(lim.max_pids));
+    }
 #endif
 }
 
+#endif
+
 }  // namespace
+
+// ---------------------------------------------------------------- execute ----
 
 ExecResult execute(const ExecOptions& o) {
     ExecResult result;
@@ -159,129 +560,60 @@ ExecResult execute(const ExecOptions& o) {
         return result;
     }
 
-    // Prepare ALL heap allocations (envp, argv, resolved program, error prefix)
-    // strictly BEFORE fork() so multi-threaded callers never deadlock in child.
-    std::string pathEnv;
-    std::vector<std::string> envStrings = buildMergedEnv(o.env, pathEnv);
-    std::vector<char*> envp;
-    envp.reserve(envStrings.size() + 1);
-    for (auto& s : envStrings) {
-        envp.push_back(const_cast<char*>(s.c_str()));
-    }
-    envp.push_back(nullptr);
-
-    std::string resolvedProg = resolveProgram(o.argv[0], pathEnv, o.cwd);
-
-    std::vector<char*> av;
-    av.reserve(o.argv.size() + 1);
-    for (const auto& arg : o.argv) {
-        av.push_back(const_cast<char*>(arg.c_str()));
-    }
-    av.push_back(nullptr);
-
-    const char* cwdStr = o.cwd.empty() ? nullptr : o.cwd.c_str();
-    const char* logStr = o.log.empty() ? nullptr : o.log.c_str();
-    const char* progStr = resolvedProg.c_str();
-
-    std::string chdirErr = "gcpkg: chdir failed: " + o.cwd + "\n";
-    std::string logErr = "gcpkg: cannot open log file: " + o.log + "\n";
-    std::string execErr = "gcpkg: cannot execute '" + o.argv[0] + "'\n";
-
-    int pipefd[2] = {-1, -1};
-    if (o.capture && !createCloexecPipe(pipefd)) {
-        result.code = 125;
+#if defined(_WIN32)
+    WinChannel ch;
+    if (!spawnWinProcess(o, false, ch)) {
+        result.code = 127;
         return result;
     }
-
-    pid_t pid = ::fork();
-    if (pid < 0) {
-        closeFd(pipefd[0]);
-        closeFd(pipefd[1]);
-        result.code = 125;
-        return result;
-    }
-
-    if (pid == 0) {
-        // Strictly async-signal-safe code only!
-        if (pipefd[0] >= 0) ::close(pipefd[0]);
-
-        if (cwdStr && ::chdir(cwdStr) != 0) {
-            writeAllStderr(chdirErr.c_str());
-            _exit(126);
-        }
-
-        if (o.capture) {
-            retryDup2(pipefd[1], STDOUT_FILENO);
-            if (pipefd[1] != STDOUT_FILENO && pipefd[1] != STDERR_FILENO) ::close(pipefd[1]);
-            int devnull = ::open("/dev/null", O_WRONLY);
-            if (devnull >= 0) {
-                retryDup2(devnull, STDERR_FILENO);
-                if (devnull != STDOUT_FILENO && devnull != STDERR_FILENO) ::close(devnull);
-            }
-        } else if (logStr) {
-            int fd = ::open(logStr, O_WRONLY | O_CREAT | O_APPEND, 0644);
-            if (fd < 0) {
-                writeAllStderr(logErr.c_str());
-                _exit(126);
-            }
-            retryDup2(fd, STDOUT_FILENO);
-            retryDup2(fd, STDERR_FILENO);
-            if (fd != STDOUT_FILENO && fd != STDERR_FILENO) ::close(fd);
-        } else if (o.quiet) {
-            int devnull = ::open("/dev/null", O_WRONLY);
-            if (devnull >= 0) {
-                retryDup2(devnull, STDOUT_FILENO);
-                retryDup2(devnull, STDERR_FILENO);
-                if (devnull != STDOUT_FILENO && devnull != STDERR_FILENO) ::close(devnull);
-            }
-        }
-
-        ::execve(progStr, av.data(), envp.data());
-        writeAllStderr(execErr.c_str());
-        _exit(127);
-    }
-
-    closeFd(pipefd[1]);
     if (o.capture) {
-        char buffer[8192];
-        ssize_t n;
-        while ((n = ::read(pipefd[0], buffer, sizeof(buffer))) != 0) {
-            if (n > 0) {
-                result.out.append(buffer, static_cast<std::size_t>(n));
-            } else if (errno != EINTR) {
-                break;
+        std::thread errThread;
+        if (ch.hStderrR) {
+            errThread = std::thread([&]() {
+                char buf[8192];
+                DWORD got = 0;
+                while (ReadFile(ch.hStderrR, buf, sizeof(buf), &got, nullptr) && got > 0) {
+                    result.err.append(buf, got);
+                }
+            });
+        }
+        if (ch.hStdoutR) {
+            char buf[8192];
+            DWORD got = 0;
+            while (ReadFile(ch.hStdoutR, buf, sizeof(buf), &got, nullptr) && got > 0) {
+                result.out.append(buf, got);
             }
         }
-        closeFd(pipefd[0]);
+        if (errThread.joinable()) errThread.join();
     }
-
-    int status = 0;
-    pid_t w = -1;
-    while ((w = ::waitpid(pid, &status, 0)) < 0 && errno == EINTR) {
+    while (WaitForSingleObject(ch.hProc, 50) == WAIT_TIMEOUT) {
+        if (isInterrupted()) {
+            if (ch.hJob) TerminateJobObject(ch.hJob, 130);
+            else TerminateProcess(ch.hProc, 130);
+            WaitForSingleObject(ch.hProc, 2000);
+            break;
+        }
     }
-    if (w < 0) {
-        result.code = 124;
-    } else if (WIFEXITED(status)) {
-        result.code = WEXITSTATUS(status);
-    } else if (WIFSIGNALED(status)) {
-        result.code = 128 + WTERMSIG(status);
-    } else {
-        result.code = 124;
+    DWORD exitCode = 124;
+    if (GetExitCodeProcess(ch.hProc, &exitCode)) {
+        result.code = static_cast<int>(exitCode);
     }
+    closeWinChannelHandles(ch);
     return result;
-}
-
-int64_t spawnBackground(const ExecOptions& o) {
-    if (o.argv.empty()) return -1;
+#else
     std::string pathEnv;
-    std::vector<std::string> envStrings = buildMergedEnv(o.env, pathEnv);
-
+    std::vector<std::string> envStrings = buildMergedEnv(o.env, o.clean_env, pathEnv);
     std::vector<char*> envp;
     envp.reserve(envStrings.size() + 1);
-    for (const auto& s : envStrings) envp.push_back(const_cast<char*>(s.c_str()));
+    for (auto& s : envStrings) envp.push_back(const_cast<char*>(s.c_str()));
     envp.push_back(nullptr);
 
-    std::string resolvedProg = resolveProgram(o.argv[0], pathEnv, o.cwd);
+    std::string resolvedProg = resolveProgram(o.argv[0], pathEnv, o.cwd, o.clean_env);
+    if (resolvedProg.empty()) {
+        result.code = 127;
+        result.err = "gcpkg: executable '" + o.argv[0] + "' not found in clean_env PATH\n";
+        return result;
+    }
     std::vector<char*> av;
     av.reserve(o.argv.size() + 1);
     for (const auto& arg : o.argv) av.push_back(const_cast<char*>(arg.c_str()));
@@ -295,14 +627,59 @@ int64_t spawnBackground(const ExecOptions& o) {
     std::string logErr = "gcpkg: cannot open log file: " + o.log + "\n";
     std::string execErr = "gcpkg: cannot execute '" + o.argv[0] + "'\n";
 
+    int outPipe[2] = {-1, -1};
+    int errPipe[2] = {-1, -1};
+    if (o.capture) {
+        if (!createCloexecPipe(outPipe)) {
+            result.code = 125;
+            return result;
+        }
+        if (!o.merge_stderr && !createCloexecPipe(errPipe)) {
+            closeFd(outPipe[0]);
+            closeFd(outPipe[1]);
+            result.code = 125;
+            return result;
+        }
+    }
+
+    pid_t parentPid = ::getpid();
     pid_t pid = ::fork();
-    if (pid < 0) return -1;
+    if (pid < 0) {
+        closeFd(outPipe[0]); closeFd(outPipe[1]);
+        closeFd(errPipe[0]); closeFd(errPipe[1]);
+        result.code = 125;
+        return result;
+    }
+
     if (pid == 0) {
+        // Restore default signal dispositions so children never inherit SIG_IGN for SIGPIPE.
+        std::signal(SIGPIPE, SIG_DFL);
+        std::signal(SIGINT, SIG_DFL);
+        std::signal(SIGTERM, SIG_DFL);
+        ::setpgid(0, 0);
+#if defined(__linux__)
+        ::prctl(PR_SET_PDEATHSIG, SIGTERM);
+        if (::getppid() != parentPid) _exit(128 + SIGTERM);
+#endif
+        applyPosixLimits(o.limits);
+        if (outPipe[0] >= 0) ::close(outPipe[0]);
+        if (errPipe[0] >= 0) ::close(errPipe[0]);
+
         if (cwdStr && ::chdir(cwdStr) != 0) {
             writeAllStderr(chdirErr.c_str());
             _exit(126);
         }
-        if (logStr) {
+
+        if (o.capture) {
+            retryDup2(outPipe[1], STDOUT_FILENO);
+            if (o.merge_stderr) {
+                retryDup2(outPipe[1], STDERR_FILENO);
+            } else {
+                retryDup2(errPipe[1], STDERR_FILENO);
+            }
+            if (outPipe[1] > STDERR_FILENO) ::close(outPipe[1]);
+            if (errPipe[1] > STDERR_FILENO) ::close(errPipe[1]);
+        } else if (logStr) {
             int fd = ::open(logStr, O_WRONLY | O_CREAT | O_APPEND, 0644);
             if (fd < 0) {
                 writeAllStderr(logErr.c_str());
@@ -310,28 +687,610 @@ int64_t spawnBackground(const ExecOptions& o) {
             }
             retryDup2(fd, STDOUT_FILENO);
             retryDup2(fd, STDERR_FILENO);
-            if (fd != STDOUT_FILENO && fd != STDERR_FILENO) ::close(fd);
+            if (fd > STDERR_FILENO) ::close(fd);
         } else if (o.quiet) {
             int devnull = ::open("/dev/null", O_WRONLY);
             if (devnull >= 0) {
                 retryDup2(devnull, STDOUT_FILENO);
                 retryDup2(devnull, STDERR_FILENO);
-                if (devnull != STDOUT_FILENO && devnull != STDERR_FILENO) ::close(devnull);
+                if (devnull > STDERR_FILENO) ::close(devnull);
             }
         }
+
         ::execve(progStr, av.data(), envp.data());
         writeAllStderr(execErr.c_str());
         _exit(127);
     }
-    return static_cast<int64_t>(pid);
+
+    ::setpgid(pid, pid);
+    closeFd(outPipe[1]);
+    closeFd(errPipe[1]);
+
+    bool sentKill = false;
+    auto checkInterrupt = [&]() {
+        if (!sentKill && isInterrupted()) {
+            sentKill = true;
+            ::kill(-pid, SIGTERM);
+            ::kill(pid, SIGTERM);
+        }
+    };
+
+    if (o.capture) {
+        setNonBlocking(outPipe[0]);
+        if (errPipe[0] >= 0) setNonBlocking(errPipe[0]);
+        char buffer[8192];
+        while (outPipe[0] >= 0 || errPipe[0] >= 0) {
+            checkInterrupt();
+            struct pollfd pfds[2];
+            int nfds = 0;
+            int outIdx = -1, errIdx = -1;
+            if (outPipe[0] >= 0) {
+                outIdx = nfds;
+                pfds[nfds++] = {outPipe[0], POLLIN, 0};
+            }
+            if (errPipe[0] >= 0) {
+                errIdx = nfds;
+                pfds[nfds++] = {errPipe[0], POLLIN, 0};
+            }
+            int pr = ::poll(pfds, static_cast<nfds_t>(nfds), 100);
+            if (pr < 0) {
+                if (errno == EINTR) {
+                    checkInterrupt();
+                    continue;
+                }
+                break;
+            }
+            if (outIdx >= 0 && (pfds[outIdx].revents & (POLLIN | POLLHUP | POLLERR))) {
+                while (true) {
+                    ssize_t n = ::read(outPipe[0], buffer, sizeof(buffer));
+                    if (n > 0) {
+                        result.out.append(buffer, static_cast<std::size_t>(n));
+                    } else if (n == 0) {
+                        closeFd(outPipe[0]);
+                        break;
+                    } else if (errno == EAGAIN || errno == EWOULDBLOCK) {
+                        break;
+                    } else if (errno != EINTR) {
+                        closeFd(outPipe[0]);
+                        break;
+                    }
+                }
+            }
+            if (errIdx >= 0 && (pfds[errIdx].revents & (POLLIN | POLLHUP | POLLERR))) {
+                while (true) {
+                    ssize_t n = ::read(errPipe[0], buffer, sizeof(buffer));
+                    if (n > 0) {
+                        result.err.append(buffer, static_cast<std::size_t>(n));
+                    } else if (n == 0) {
+                        closeFd(errPipe[0]);
+                        break;
+                    } else if (errno == EAGAIN || errno == EWOULDBLOCK) {
+                        break;
+                    } else if (errno != EINTR) {
+                        closeFd(errPipe[0]);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    int status = 0;
+    pid_t w = -1;
+    int killWaitMs = 0;
+    int pollBackoffMs = 0;
+    while (true) {
+        checkInterrupt();
+        w = ::waitpid(pid, &status, WNOHANG);
+        if (w != 0) {
+            if (w < 0 && errno == EINTR) continue;
+            break;
+        }
+        if (sentKill) {
+            killWaitMs += 20;
+            if (killWaitMs >= 500) {
+                ::kill(-pid, SIGKILL);
+                ::kill(pid, SIGKILL);
+                while ((w = ::waitpid(pid, &status, 0)) < 0 && errno == EINTR) {}
+                break;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        } else {
+            // Adaptive backoff (0 -> 1 -> 2 -> 5 -> 10 -> 25 -> 50ms):
+            // sub-ms latency for fast tools, <0.001% CPU for long builds, and <50ms
+            // Ctrl+C reaping across ALL threads in parallel_exec with zero signal race.
+            if (pollBackoffMs == 0) {
+                std::this_thread::yield();
+                pollBackoffMs = 1;
+            } else {
+                std::this_thread::sleep_for(std::chrono::milliseconds(pollBackoffMs));
+                if (pollBackoffMs < 2) pollBackoffMs = 2;
+                else if (pollBackoffMs < 5) pollBackoffMs = 5;
+                else if (pollBackoffMs < 10) pollBackoffMs = 10;
+                else if (pollBackoffMs < 25) pollBackoffMs = 25;
+                else pollBackoffMs = 50;
+            }
+        }
+    }
+    result.code = (w < 0) ? 124 : decodeWaitStatus(status);
+    return result;
+#endif
 }
 
-bool pollProcess(int64_t pidVal, bool& running, int& exitCode) {
+// ---------------------------------------------------------------- channels ---
+
+ChannelHandle spawnChannel(const ExecOptions& o) {
+    ChannelHandle h;
+    if (o.argv.empty()) return h;
+
+#if defined(_WIN32)
+    WinChannel ch;
+    if (!spawnWinProcess(o, true, ch)) return h;
+    ch.id = g_nextHandleId.fetch_add(1, std::memory_order_relaxed);
+    h.id = ch.id;
+    h.pid = static_cast<int64_t>(ch.pid);
+    h.has_stdin = (ch.hStdinW != nullptr);
+    h.has_stdout = (ch.hStdoutR != nullptr);
+    h.has_stderr = (ch.hStderrR != nullptr);
+    std::lock_guard<std::mutex> lock(g_chanMutex);
+    g_channels[ch.id] = ch;
+    return h;
+#else
+    std::string pathEnv;
+    std::vector<std::string> envStrings = buildMergedEnv(o.env, o.clean_env, pathEnv);
+    std::vector<char*> envp;
+    envp.reserve(envStrings.size() + 1);
+    for (auto& s : envStrings) envp.push_back(const_cast<char*>(s.c_str()));
+    envp.push_back(nullptr);
+
+    std::string resolvedProg = resolveProgram(o.argv[0], pathEnv, o.cwd, o.clean_env);
+    if (resolvedProg.empty()) return h;
+    std::vector<char*> av;
+    av.reserve(o.argv.size() + 1);
+    for (const auto& arg : o.argv) av.push_back(const_cast<char*>(arg.c_str()));
+    av.push_back(nullptr);
+
+    const char* cwdStr = o.cwd.empty() ? nullptr : o.cwd.c_str();
+    const char* logStr = o.log.empty() ? nullptr : o.log.c_str();
+    const char* progStr = resolvedProg.c_str();
+
+    std::string chdirErr = "gcpkg: chdir failed: " + o.cwd + "\n";
+    std::string logErr = "gcpkg: cannot open log file: " + o.log + "\n";
+    std::string execErr = "gcpkg: cannot execute '" + o.argv[0] + "'\n";
+
+    int inPipe[2] = {-1, -1};
+    int outPipe[2] = {-1, -1};
+    int errPipe[2] = {-1, -1};
+    if (o.pipe_stdin && !createCloexecPipe(inPipe)) return h;
+    if (o.pipe_stdout && !createCloexecPipe(outPipe)) {
+        closeFd(inPipe[0]); closeFd(inPipe[1]);
+        return h;
+    }
+    if (o.pipe_stderr && !createCloexecPipe(errPipe)) {
+        closeFd(inPipe[0]); closeFd(inPipe[1]);
+        closeFd(outPipe[0]); closeFd(outPipe[1]);
+        return h;
+    }
+
+    pid_t parentPid = ::getpid();
+    pid_t pid = ::fork();
+    if (pid < 0) {
+        closeFd(inPipe[0]); closeFd(inPipe[1]);
+        closeFd(outPipe[0]); closeFd(outPipe[1]);
+        closeFd(errPipe[0]); closeFd(errPipe[1]);
+        return h;
+    }
+    if (pid == 0) {
+        // Restore default signal dispositions so children never inherit SIG_IGN for SIGPIPE.
+        std::signal(SIGPIPE, SIG_DFL);
+        std::signal(SIGINT, SIG_DFL);
+        std::signal(SIGTERM, SIG_DFL);
+        // Put child in its own process group so stopProcess reaps the whole tree.
+        ::setpgid(0, 0);
+#if defined(__linux__)
+        ::prctl(PR_SET_PDEATHSIG, SIGTERM);
+        if (::getppid() != parentPid) _exit(128 + SIGTERM);
+#endif
+        applyPosixLimits(o.limits);
+        if (inPipe[1] >= 0) ::close(inPipe[1]);
+        if (outPipe[0] >= 0) ::close(outPipe[0]);
+        if (errPipe[0] >= 0) ::close(errPipe[0]);
+
+        if (cwdStr && ::chdir(cwdStr) != 0) {
+            writeAllStderr(chdirErr.c_str());
+            _exit(126);
+        }
+
+        if (inPipe[0] >= 0) {
+            retryDup2(inPipe[0], STDIN_FILENO);
+            if (inPipe[0] > STDERR_FILENO) ::close(inPipe[0]);
+        }
+
+        if (outPipe[1] >= 0 || errPipe[1] >= 0) {
+            if (outPipe[1] >= 0) {
+                retryDup2(outPipe[1], STDOUT_FILENO);
+                if (outPipe[1] > STDERR_FILENO) ::close(outPipe[1]);
+            }
+            if (errPipe[1] >= 0) {
+                retryDup2(errPipe[1], STDERR_FILENO);
+                if (errPipe[1] > STDERR_FILENO) ::close(errPipe[1]);
+            } else if (logStr) {
+                int fd = ::open(logStr, O_WRONLY | O_CREAT | O_APPEND, 0644);
+                if (fd >= 0) {
+                    retryDup2(fd, STDERR_FILENO);
+                    if (fd > STDERR_FILENO) ::close(fd);
+                }
+            } else if (o.quiet) {
+                int devnull = ::open("/dev/null", O_WRONLY);
+                if (devnull >= 0) {
+                    retryDup2(devnull, STDERR_FILENO);
+                    if (devnull > STDERR_FILENO) ::close(devnull);
+                }
+            }
+        } else if (logStr) {
+            int fd = ::open(logStr, O_WRONLY | O_CREAT | O_APPEND, 0644);
+            if (fd < 0) {
+                writeAllStderr(logErr.c_str());
+                _exit(126);
+            }
+            retryDup2(fd, STDOUT_FILENO);
+            retryDup2(fd, STDERR_FILENO);
+            if (fd > STDERR_FILENO) ::close(fd);
+        } else if (o.quiet) {
+            int devnull = ::open("/dev/null", O_WRONLY);
+            if (devnull >= 0) {
+                retryDup2(devnull, STDOUT_FILENO);
+                retryDup2(devnull, STDERR_FILENO);
+                if (devnull > STDERR_FILENO) ::close(devnull);
+            }
+        }
+
+        ::execve(progStr, av.data(), envp.data());
+        writeAllStderr(execErr.c_str());
+        _exit(127);
+    }
+
+    // Best-effort setpgid on parent side too to close the race window.
+    ::setpgid(pid, pid);
+
+    closeFd(inPipe[0]);
+    closeFd(outPipe[1]);
+    closeFd(errPipe[1]);
+
+    setNonBlocking(inPipe[1]);
+    setNonBlocking(outPipe[0]);
+    setNonBlocking(errPipe[0]);
+
+    PosixChannel ch;
+    ch.id = g_nextHandleId.fetch_add(1, std::memory_order_relaxed);
+    ch.pid = pid;
+    ch.pgid = pid;
+    ch.stdinFd = inPipe[1];
+    ch.stdoutFd = outPipe[0];
+    ch.stderrFd = errPipe[0];
+
+    h.id = ch.id;
+    h.pid = static_cast<int64_t>(pid);
+    h.has_stdin = (ch.stdinFd >= 0);
+    h.has_stdout = (ch.stdoutFd >= 0);
+    h.has_stderr = (ch.stderrFd >= 0);
+
+    std::lock_guard<std::mutex> lock(g_chanMutex);
+    g_channels[ch.id] = ch;
+    return h;
+#endif
+}
+
+int64_t spawnBackground(const ExecOptions& o) {
+    ChannelHandle h = spawnChannel(o);
+    return h.id;
+}
+
+int readChannel(int64_t handleId, int stream, std::string& outBuf, std::size_t maxBytes) {
+    outBuf.clear();
+    if (maxBytes == 0) maxBytes = 65536;
+#if defined(_WIN32)
+    HANDLE pipe = nullptr;
+    {
+        std::lock_guard<std::mutex> lock(g_chanMutex);
+        auto it = g_channels.find(handleId);
+        if (it == g_channels.end()) return -1;
+        pipe = (stream == 2) ? it->second.hStderrR : it->second.hStdoutR;
+    }
+    if (!pipe) return -1;
+    DWORD avail = 0;
+    if (!PeekNamedPipe(pipe, nullptr, 0, nullptr, &avail, nullptr)) {
+        closeChannelStream(handleId, stream);
+        return -1;
+    }
+    if (avail == 0) return 0;
+    DWORD toRead = static_cast<DWORD>(std::min<std::size_t>(avail, maxBytes));
+    outBuf.resize(toRead);
+    DWORD got = 0;
+    if (!ReadFile(pipe, outBuf.data(), toRead, &got, nullptr) || got == 0) {
+        outBuf.clear();
+        closeChannelStream(handleId, stream);
+        return -1;
+    }
+    outBuf.resize(got);
+    return static_cast<int>(got);
+#else
+    int fd = -1;
+    {
+        std::lock_guard<std::mutex> lock(g_chanMutex);
+        auto it = g_channels.find(handleId);
+        if (it == g_channels.end()) return -1;
+        fd = (stream == 2) ? it->second.stderrFd : it->second.stdoutFd;
+    }
+    if (fd < 0) return -1;
+    outBuf.resize(maxBytes);
+    ssize_t n = ::read(fd, outBuf.data(), maxBytes);
+    if (n > 0) {
+        outBuf.resize(static_cast<std::size_t>(n));
+        return static_cast<int>(n);
+    }
+    outBuf.clear();
+    if (n == 0) {
+        closeChannelStream(handleId, stream);
+        return -1;
+    }
+    if (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR) {
+        return 0;
+    }
+    closeChannelStream(handleId, stream);
+    return -1;
+#endif
+}
+
+bool writeChannel(int64_t handleId, const char* data, std::size_t len, std::size_t& written) {
+    written = 0;
+    if (!data || len == 0) return true;
+#if defined(_WIN32)
+    HANDLE pipe = nullptr;
+    {
+        std::lock_guard<std::mutex> lock(g_chanMutex);
+        auto it = g_channels.find(handleId);
+        if (it == g_channels.end()) return false;
+        pipe = it->second.hStdinW;
+    }
+    if (!pipe) return false;
+    DWORD w = 0;
+    if (!WriteFile(pipe, data, static_cast<DWORD>(len), &w, nullptr)) {
+        return false;
+    }
+    written = static_cast<std::size_t>(w);
+    return true;
+#else
+    int fd = -1;
+    {
+        std::lock_guard<std::mutex> lock(g_chanMutex);
+        auto it = g_channels.find(handleId);
+        if (it == g_channels.end()) return false;
+        fd = it->second.stdinFd;
+    }
+    if (fd < 0) return false;
+    ssize_t n = ::write(fd, data, len);
+    if (n >= 0) {
+        written = static_cast<std::size_t>(n);
+        return true;
+    }
+    if (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR) {
+        written = 0;
+        return true;
+    }
+    return false;
+#endif
+}
+
+void closeChannelStream(int64_t handleId, int stream) {
+    std::lock_guard<std::mutex> lock(g_chanMutex);
+    auto it = g_channels.find(handleId);
+    if (it == g_channels.end()) return;
+#if defined(_WIN32)
+    if (stream == 0 && it->second.hStdinW) { CloseHandle(it->second.hStdinW); it->second.hStdinW = nullptr; }
+    if (stream == 1 && it->second.hStdoutR) { CloseHandle(it->second.hStdoutR); it->second.hStdoutR = nullptr; }
+    if (stream == 2 && it->second.hStderrR) { CloseHandle(it->second.hStderrR); it->second.hStderrR = nullptr; }
+#else
+    if (stream == 0) closeFd(it->second.stdinFd);
+    if (stream == 1) closeFd(it->second.stdoutFd);
+    if (stream == 2) closeFd(it->second.stderrFd);
+#endif
+}
+
+bool stdinIsTty() {
+#if defined(_WIN32)
+    HANDLE hIn = GetStdHandle(STD_INPUT_HANDLE);
+    if (!hIn || hIn == INVALID_HANDLE_VALUE) return false;
+    DWORD mode = 0;
+    return GetConsoleMode(hIn, &mode) != 0;
+#else
+    return ::isatty(STDIN_FILENO) != 0;
+#endif
+}
+
+int readStdin(std::string& outBuf, std::size_t maxBytes) {
+    outBuf.clear();
+    if (maxBytes == 0) maxBytes = 65536;
+#if defined(_WIN32)
+    ensureWinStdinStarted();
+    auto& st = winStdin();
+    std::lock_guard<std::mutex> lock(st.mu);
+    if (!st.buf.empty()) {
+        std::size_t n = std::min(st.buf.size(), maxBytes);
+        outBuf.assign(st.buf.data(), n);
+        st.buf.erase(0, n);
+        return static_cast<int>(n);
+    }
+    return st.eof ? -1 : 0;
+#else
+    // POSIX: poll(STDIN_FILENO, POLLIN, 0) + single read() without EVER mutating
+    // O_NONBLOCK on the shared terminal file description (prevents breaking parent shell!).
+    struct pollfd pfd { STDIN_FILENO, POLLIN, 0 };
+    int pr = ::poll(&pfd, 1, 0);
+    if (pr < 0) {
+        if (errno == EINTR) return 0;
+        return -1;
+    }
+    if (pr == 0) return 0;
+    if (pfd.revents & POLLNVAL) return -1;
+    if (pfd.revents & (POLLIN | POLLHUP | POLLERR)) {
+        outBuf.resize(maxBytes);
+        ssize_t n = ::read(STDIN_FILENO, outBuf.data(), maxBytes);
+        if (n > 0) {
+            outBuf.resize(static_cast<std::size_t>(n));
+            return static_cast<int>(n);
+        }
+        outBuf.clear();
+        if (n == 0) return -1;
+        if (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR) return 0;
+        return -1;
+    }
+    return 0;
+#endif
+}
+
+std::vector<int64_t> pollChannels(const std::vector<int64_t>& handleIds, int timeoutMs,
+                                  bool includeStdin, bool* outStdinReady) {
+    std::vector<int64_t> ready;
+    if (outStdinReady) *outStdinReady = false;
+    if (handleIds.empty() && !includeStdin) return ready;
+    if (timeoutMs < 0) timeoutMs = 0;
+#if defined(_WIN32)
+    if (includeStdin) ensureWinStdinStarted();
+    int elapsed = 0;
+    const int step = 10;
+    bool stdinHit = false;
+    while (true) {
+        {
+            std::lock_guard<std::mutex> lock(g_chanMutex);
+            for (int64_t id : handleIds) {
+                auto it = g_channels.find(id);
+                if (it == g_channels.end()) continue;
+                DWORD avail = 0;
+                bool hasData = false;
+                if (it->second.hStdoutR) {
+                    if (!PeekNamedPipe(it->second.hStdoutR, nullptr, 0, nullptr, &avail, nullptr) || avail > 0) {
+                        hasData = true;  // readable OR broken pipe (EOF)
+                    }
+                }
+                if (!hasData && it->second.hStderrR) {
+                    if (!PeekNamedPipe(it->second.hStderrR, nullptr, 0, nullptr, &avail, nullptr) || avail > 0) {
+                        hasData = true;  // readable OR broken pipe (EOF)
+                    }
+                }
+                if (hasData) ready.push_back(id);
+            }
+        }
+        if (includeStdin) {
+            auto& st = winStdin();
+            std::lock_guard<std::mutex> lk(st.mu);
+            if (!st.buf.empty() || st.eof) stdinHit = true;
+        }
+        if (!ready.empty() || stdinHit || elapsed >= timeoutMs) break;
+        int nap = std::min(step, timeoutMs - elapsed);
+        if (nap > 0) std::this_thread::sleep_for(std::chrono::milliseconds(nap));
+        elapsed += nap;
+    }
+    if (outStdinReady) *outStdinReady = stdinHit;
+    return ready;
+#else
+    std::vector<struct pollfd> pfds;
+    std::vector<int64_t> owners;
+    int stdinIdx = -1;
+    {
+        std::lock_guard<std::mutex> lock(g_chanMutex);
+        for (int64_t id : handleIds) {
+            auto it = g_channels.find(id);
+            if (it == g_channels.end()) continue;
+            if (it->second.stdoutFd >= 0) {
+                pfds.push_back({it->second.stdoutFd, POLLIN, 0});
+                owners.push_back(id);
+            }
+            if (it->second.stderrFd >= 0) {
+                pfds.push_back({it->second.stderrFd, POLLIN, 0});
+                owners.push_back(id);
+            }
+        }
+    }
+    if (includeStdin) {
+        stdinIdx = static_cast<int>(pfds.size());
+        pfds.push_back({STDIN_FILENO, POLLIN, 0});
+        owners.push_back(-1);
+    }
+    if (pfds.empty()) return ready;
+    int pr = ::poll(pfds.data(), static_cast<nfds_t>(pfds.size()), timeoutMs);
+    if (pr <= 0) return ready;
+    for (std::size_t i = 0; i < pfds.size(); ++i) {
+        if (static_cast<int>(i) == stdinIdx) {
+            if (pfds[i].revents & (POLLIN | POLLHUP | POLLERR | POLLNVAL)) {
+                if (outStdinReady) *outStdinReady = true;
+            }
+        } else if (pfds[i].revents & (POLLIN | POLLHUP | POLLERR)) {
+            int64_t id = owners[i];
+            if (std::find(ready.begin(), ready.end(), id) == ready.end()) {
+                ready.push_back(id);
+            }
+        }
+    }
+    return ready;
+#endif
+}
+
+bool isPidAlive(int64_t pid) {
+    if (pid <= 0) return false;
+#if defined(_WIN32)
+    HANDLE h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, static_cast<DWORD>(pid));
+    if (!h) return GetLastError() == ERROR_ACCESS_DENIED;
+    DWORD code = 0;
+    BOOL ok = GetExitCodeProcess(h, &code);
+    CloseHandle(h);
+    return ok && code == STILL_ACTIVE;
+#else
+    if (::kill(static_cast<pid_t>(pid), 0) == 0) return true;
+    return errno == EPERM;
+#endif
+}
+
+bool pollProcess(int64_t handleOrPid, bool& running, int& exitCode) {
     running = false;
     exitCode = 0;
-    if (pidVal <= 0) return false;
+    if (handleOrPid <= 0) return false;
+#if defined(_WIN32)
+    std::lock_guard<std::mutex> lock(g_chanMutex);
+    auto it = g_channels.find(handleOrPid);
+    if (it == g_channels.end()) return false;
+    if (it->second.exited) {
+        exitCode = it->second.exitCode;
+        return true;
+    }
+    DWORD wr = WaitForSingleObject(it->second.hProc, 0);
+    if (wr == WAIT_TIMEOUT) {
+        running = true;
+        return true;
+    }
+    DWORD ec = 124;
+    GetExitCodeProcess(it->second.hProc, &ec);
+    it->second.exited = true;
+    it->second.exitCode = static_cast<int>(ec);
+    exitCode = it->second.exitCode;
+    return true;
+#else
+    pid_t pid = -1;
+    {
+        std::lock_guard<std::mutex> lock(g_chanMutex);
+        auto it = g_channels.find(handleOrPid);
+        if (it != g_channels.end()) {
+            if (it->second.exited) {
+                exitCode = it->second.exitCode;
+                return true;
+            }
+            pid = it->second.pid;
+        } else {
+            pid = static_cast<pid_t>(handleOrPid);
+        }
+    }
     int status = 0;
-    pid_t w = ::waitpid(static_cast<pid_t>(pidVal), &status, WNOHANG);
+    pid_t w = ::waitpid(pid, &status, WNOHANG);
     if (w == 0) {
         running = true;
         return true;
@@ -340,38 +1299,197 @@ bool pollProcess(int64_t pidVal, bool& running, int& exitCode) {
         exitCode = -1;
         return false;
     }
-    if (WIFEXITED(status)) exitCode = WEXITSTATUS(status);
-    else if (WIFSIGNALED(status)) exitCode = 128 + WTERMSIG(status);
-    else exitCode = 124;
+    exitCode = decodeWaitStatus(status);
+    {
+        std::lock_guard<std::mutex> lock(g_chanMutex);
+        auto it = g_channels.find(handleOrPid);
+        if (it != g_channels.end()) {
+            it->second.exited = true;
+            it->second.exitCode = exitCode;
+        }
+    }
     return true;
+#endif
 }
 
-int stopProcess(int64_t pidVal, int timeoutMs) {
-    if (pidVal <= 0) return 0;
-    pid_t pid = static_cast<pid_t>(pidVal);
+int stopProcess(int64_t handleOrPid, int timeoutMs) {
+    if (handleOrPid <= 0) return 0;
     bool running = false;
     int code = 0;
-    if (pollProcess(pidVal, running, code) && !running) {
+    bool known = pollProcess(handleOrPid, running, code);
+    if (!known || !running) {
+        std::lock_guard<std::mutex> lock(g_chanMutex);
+        auto it = g_channels.find(handleOrPid);
+        if (it != g_channels.end()) {
+#if defined(_WIN32)
+            closeWinChannelHandles(it->second);
+#else
+            closeFd(it->second.stdinFd);
+            closeFd(it->second.stdoutFd);
+            closeFd(it->second.stderrFd);
+#endif
+            g_channels.erase(it);
+        }
         return code;
     }
+
+#if defined(_WIN32)
+    HANDLE hJob = nullptr;
+    HANDLE hProc = nullptr;
+    DWORD pid = 0;
+    {
+        std::lock_guard<std::mutex> lock(g_chanMutex);
+        auto it = g_channels.find(handleOrPid);
+        if (it == g_channels.end()) return 0;
+        hJob = it->second.hJob;
+        hProc = it->second.hProc;
+        pid = it->second.pid;
+    }
+    GenerateConsoleCtrlEvent(CTRL_BREAK_EVENT, pid);
+    if (WaitForSingleObject(hProc, static_cast<DWORD>(timeoutMs > 0 ? timeoutMs : 100)) == WAIT_TIMEOUT) {
+        if (hJob) TerminateJobObject(hJob, 137);
+        else TerminateProcess(hProc, 137);
+        WaitForSingleObject(hProc, 2000);
+    }
+    DWORD ec = 137;
+    GetExitCodeProcess(hProc, &ec);
+    {
+        std::lock_guard<std::mutex> lock(g_chanMutex);
+        auto it = g_channels.find(handleOrPid);
+        if (it != g_channels.end()) {
+            closeWinChannelHandles(it->second);
+            g_channels.erase(it);
+        }
+    }
+    return static_cast<int>(ec);
+#else
+    pid_t pid = -1;
+    pid_t pgid = -1;
+    {
+        std::lock_guard<std::mutex> lock(g_chanMutex);
+        auto it = g_channels.find(handleOrPid);
+        if (it != g_channels.end()) {
+            pid = it->second.pid;
+            pgid = it->second.pgid;
+        } else {
+            pid = static_cast<pid_t>(handleOrPid);
+            pgid = pid;
+        }
+    }
+    // Signal the entire process group first so descendant processes are cleanly reaped.
+    if (pgid > 0) ::kill(-pgid, SIGTERM);
     ::kill(pid, SIGTERM);
+
     int waited = 0;
     const int step = 20;
     while (waited < timeoutMs) {
         std::this_thread::sleep_for(std::chrono::milliseconds(step));
         waited += step;
-        if (pollProcess(pidVal, running, code) && !running) {
-            return code;
+        if (pollProcess(handleOrPid, running, code) && !running) {
+            break;
         }
     }
-    ::kill(pid, SIGKILL);
-    int status = 0;
-    pid_t w = -1;
-    while ((w = ::waitpid(pid, &status, 0)) < 0 && errno == EINTR) {}
-    if (w < 0) return 124;
-    if (WIFEXITED(status)) return WEXITSTATUS(status);
-    if (WIFSIGNALED(status)) return 128 + WTERMSIG(status);
-    return 124;
+    if (running) {
+        if (pgid > 0) ::kill(-pgid, SIGKILL);
+        ::kill(pid, SIGKILL);
+        int status = 0;
+        pid_t w = -1;
+        while ((w = ::waitpid(pid, &status, 0)) < 0 && errno == EINTR) {}
+        code = (w < 0) ? 124 : decodeWaitStatus(status);
+    }
+    {
+        std::lock_guard<std::mutex> lock(g_chanMutex);
+        auto it = g_channels.find(handleOrPid);
+        if (it != g_channels.end()) {
+            closeFd(it->second.stdinFd);
+            closeFd(it->second.stdoutFd);
+            closeFd(it->second.stderrFd);
+            g_channels.erase(it);
+        }
+    }
+    return code;
+#endif
+}
+
+// ---------------------------------------------------------------- file locks -
+
+int64_t lockFile(const std::string& path, bool exclusive, bool blocking) {
+    std::error_code ec;
+#if defined(_WIN32)
+    std::wstring w = toWide(path);
+    fs::path p(w);
+    if (p.has_parent_path()) {
+        fs::create_directories(p.parent_path(), ec);
+    }
+    HANDLE h = CreateFileW(w.c_str(), GENERIC_READ | GENERIC_WRITE,
+                           FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr,
+                           OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (h == INVALID_HANDLE_VALUE) return -1;
+    OVERLAPPED ov{};
+    DWORD flags = (exclusive ? LOCKFILE_EXCLUSIVE_LOCK : 0) |
+                  (blocking ? 0 : LOCKFILE_FAIL_IMMEDIATELY);
+    if (!LockFileEx(h, flags, 0, MAXDWORD, MAXDWORD, &ov)) {
+        CloseHandle(h);
+        return -1;
+    }
+    int64_t id = g_nextLockId.fetch_add(1, std::memory_order_relaxed);
+    std::lock_guard<std::mutex> lock(g_lockMutex);
+    g_locks[id] = h;
+    return id;
+#else
+    fs::path p(path);
+    if (p.has_parent_path()) {
+        fs::create_directories(p.parent_path(), ec);
+    }
+    int fd = ::open(path.c_str(), O_RDWR | O_CREAT | O_CLOEXEC, 0644);
+    if (fd < 0) return -1;
+    int op = (exclusive ? LOCK_EX : LOCK_SH) | (blocking ? 0 : LOCK_NB);
+    while (::flock(fd, op) != 0) {
+        if (errno == EINTR && blocking) continue;
+        ::close(fd);
+        return -1;
+    }
+    int64_t id = g_nextLockId.fetch_add(1, std::memory_order_relaxed);
+    std::lock_guard<std::mutex> lock(g_lockMutex);
+    g_locks[id] = fd;
+    return id;
+#endif
+}
+
+void unlockFile(int64_t lockId) {
+    if (lockId <= 0) return;
+#if defined(_WIN32)
+    HANDLE h = nullptr;
+    {
+        std::lock_guard<std::mutex> lock(g_lockMutex);
+        auto it = g_locks.find(lockId);
+        if (it == g_locks.end()) return;
+        h = it->second;
+        g_locks.erase(it);
+    }
+    OVERLAPPED ov{};
+    UnlockFileEx(h, 0, MAXDWORD, MAXDWORD, &ov);
+    CloseHandle(h);
+#else
+    int fd = -1;
+    {
+        std::lock_guard<std::mutex> lock(g_lockMutex);
+        auto it = g_locks.find(lockId);
+        if (it == g_locks.end()) return;
+        fd = it->second;
+        g_locks.erase(it);
+    }
+    ::flock(fd, LOCK_UN);
+    ::close(fd);
+#endif
+}
+
+bool isInterrupted() {
+    return g_interruptedFlag.load(std::memory_order_acquire);
+}
+
+void setInterrupted(bool v) {
+    g_interruptedFlag.store(v, std::memory_order_release);
 }
 
 }  // namespace gcpkg

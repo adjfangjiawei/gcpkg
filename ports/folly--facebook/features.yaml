@@ -1,43 +1,60 @@
-schema: 1
-port: folly--facebook
-version: "2026.12.07.00"
-version_range: "2026.0.0..2031.99.99"
-license: "Apache-2.0"
-homepage: "https://github.com/facebook/folly"
-description: "Facebook C++ foundation library"
+schema: 2
+port: ports/folly--facebook
+version: 2026.12.07.00
+version_range: 2026.0.0..2031.99.99
+license: Apache-2.0
+homepage: https://github.com/facebook/folly
+description: Facebook C++ foundation library
+url_template: https://codeload.github.com/facebook/folly/tar.gz/refs/tags/v{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/facebook/folly/tar.gz/refs/tags/v{version}"
-source:
-  strip: 1
-  url: "https://codeload.github.com/facebook/folly/tar.gz/refs/tags/v2026.12.07.00"
-dependencies: ["toolchains/cmake--kitware", "openssl", "zlib--madler", "zstd--facebook", "lz4", "bzip2--sourceware"]
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   build_testing:
-    type: "bool"
+    type: bool
     default: false
-    define: "BUILD_TESTING"
-    description: "CMake define -DBUILD_TESTING"
+    define: BUILD_TESTING
+    description: CMake define -DBUILD_TESTING
   build_tests:
-    type: "bool"
+    type: bool
     default: false
-    define: "BUILD_TESTS"
-    description: "CMake define -DBUILD_TESTS"
-
+    define: BUILD_TESTS
+    description: CMake define -DBUILD_TESTS
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      url: https://codeload.github.com/facebook/folly/tar.gz/refs/tags/v2026.12.07.00
+    build_dependencies:
+    - ports/cmake--kitware
+    - plugins/acquire/http-tar
+    - plugins/systems/cmake
+    - plugins/recipe
+    runtime_dependencies:
+    - ports/openssl
+    - ports/zlib--madler
+    - ports/zstd--facebook
+    - ports/lz4
+    - ports/bzip2--sourceware
 features:
   no-tests:
     default: false
-    description: "Skip the upstream test suite"
-    args: ["-DBUILD_TESTING=OFF"]
+    description: Skip the upstream test suite
+    args:
+    - -DBUILD_TESTING=OFF
   static:
     default: true
-    description: "Build static libraries"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
+    description: Build static libraries
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libraries"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Build shared libraries
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static

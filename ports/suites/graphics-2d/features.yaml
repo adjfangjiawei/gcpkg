@@ -1,47 +1,56 @@
-schema: 1
-port: suites/graphics-2d
-version: "1.0.0"
-version_range: "1.0.0..99.99.99"
-compat_ring: 0
-license: "MIT"
-homepage: "https://freetype.org"
-description: "Modular umbrella bundle for 2D vector/text rendering (freetype, harfbuzz, cairo, lunasvg, thorvg, msdfgen, blend2d)"
-dependencies: []
-
-options: {}
+schema: 2
+port: ports/suites/graphics-2d
+version: 1.0.0
+version_range: 1.0.0..99.99.99
+license: MIT
+homepage: https://freetype.org
+description: Modular umbrella bundle for 2D vector/text rendering (freetype, harfbuzz, cairo, lunasvg, thorvg, msdfgen, blend2d)
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   lunasvg:
     default: true
-    description: "LunaSVG standalone SVG renderer"
-    requires: ["lunasvg--sammycage"]
+    description: LunaSVG standalone SVG renderer
     args: []
+    runtime_requires:
+    - ports/lunasvg--sammycage
   thorvg:
     default: false
-    description: "ThorVG SVG/Lottie engine"
-    requires: ["thorvg"]
+    description: ThorVG SVG/Lottie engine
     args: []
+    runtime_requires:
+    - ports/thorvg
   freetype:
     default: false
-    description: "FreeType font rasterizer"
-    requires: ["freetype"]
+    description: FreeType font rasterizer
     args: []
+    runtime_requires:
+    - ports/freetype
   harfbuzz:
     default: false
-    description: "HarfBuzz text shaping"
-    requires: ["harfbuzz"]
+    description: HarfBuzz text shaping
     args: []
+    runtime_requires:
+    - ports/harfbuzz
   cairo:
     default: false
-    description: "Cairo 2D vector graphics"
-    requires: ["cairo--freedesktop"]
+    description: Cairo 2D vector graphics
     args: []
+    runtime_requires:
+    - ports/cairo--freedesktop
   msdfgen:
     default: false
-    description: "MSDFGen signed distance field generator"
-    requires: ["msdfgen--chlumsky"]
+    description: MSDFGen signed distance field generator
     args: []
+    runtime_requires:
+    - ports/msdfgen--chlumsky
   blend2d:
     default: false
-    description: "Blend2D JIT 2D vector engine"
-    requires: ["blend2d"]
+    description: Blend2D JIT 2D vector engine
     args: []
+    runtime_requires:
+    - ports/blend2d

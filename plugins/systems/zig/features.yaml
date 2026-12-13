@@ -1,0 +1,33 @@
+schema: 2
+port: plugins/systems/zig
+version: "2.0.0"
+version_range: "2.0.0..99.99.99"
+license: "MIT"
+homepage: "https://ziglang.org"
+description: "Zig build-system plugin (hermetic ZIG_GLOBAL_CACHE_DIR, orthogonal target mapping, explicit ports/zig--ziglang)"
+abi_surface: tool
+provides:
+  - { cap: "@build-system", traits: ["zig"] }
+  - { cap: "@build-system:zig" }
+plugin:
+  entry: "share/gcpkg/plugin.lua"
+permissions:
+  exec: true
+default_mode: builtin
+
+modes:
+  builtin:
+    build_dependencies: []
+    runtime_dependencies:
+      - "ports/zig--ziglang"
+      - "plugins/toolchain/c-toolchain"
+
+build_system:
+  name: zig
+  priority: 50
+  markers: ["build.zig"]
+  optimize_map:
+    debug: Debug
+    minsizerel: ReleaseSmall
+    relwithdebinfo: ReleaseSafe
+    release: ReleaseFast

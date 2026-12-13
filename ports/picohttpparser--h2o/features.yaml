@@ -1,51 +1,66 @@
-schema: 1
-port: picohttpparser--h2o
-version: "1.5"
-version_range: "1.0..2.99"
-license: "MIT"
-homepage: "https://github.com/h2o/picohttpparser"
-description: "Tiny, ultra-fast HTTP/1.x request/response parser compiled as libpicohttpparser (supports [cc], [cmake], [static], [shared])"
+schema: 2
+port: ports/picohttpparser--h2o
+version: '1.5'
+version_range: 1.0..2.99
+license: MIT
+homepage: https://github.com/h2o/picohttpparser
+description: Tiny, ultra-fast HTTP/1.x request/response parser compiled as libpicohttpparser (supports [cc], [cmake], [static],
+  [shared])
+url_template: https://codeload.github.com/h2o/picohttpparser/tar.gz/refs/tags/v{version}
 abi_surface: c
-compat_ring: 0
-url_template: "https://codeload.github.com/h2o/picohttpparser/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/h2o/picohttpparser/tar.gz/refs/tags/v1.5"
-  strip: 1
-dependencies: []
-channels:
-  dnf: "picohttpparser-devel"
-  vcpkg: "picohttpparser"
-
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/h2o/picohttpparser/tar.gz/refs/tags/v1.5
+      strip: 1
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    - plugins/systems/cc
+    runtime_dependencies: []
+  dnf:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/dnf
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/dnf
+      package: picohttpparser-devel
+    when:
+      os: linux
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: picohttpparser
 features:
   static:
     default: true
-    description: "Build static libpicohttpparser.a"
-    conflicts: ["shared"]
+    description: Build static libpicohttpparser.a
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libpicohttpparser.so with SOVERSION and $ORIGIN RPATH"
-    conflicts: ["static"]
+    description: Build shared libpicohttpparser.so with SOVERSION and $ORIGIN RPATH
+    conflicts:
+    - static
   cc:
     default: true
-    description: "Build directly via gcpkg.build.cc (Clang + LLD, zero configure overhead)"
-    conflicts: ["cmake", "system", "dnf", "vcpkg"]
+    description: Build directly via gcpkg.build.cc (Clang + LLD, zero configure overhead)
+    conflicts:
+    - cmake
   cmake:
     default: false
-    description: "Build via CMake + Ninja"
-    requires: ["systems/cmake"]
-    conflicts: ["cc", "system", "dnf", "vcpkg"]
-  system:
-    default: false
-    description: "Install via auto-detected OS install channel (scope=system)"
-    requires: ["channels/system"]
-    conflicts: ["cc", "cmake", "dnf", "vcpkg"]
-  dnf:
-    default: false
-    description: "Install Fedora/RHEL picohttpparser-devel via channels/dnf (scope=system)"
-    requires: ["channels/dnf"]
-    conflicts: ["cc", "cmake", "system", "vcpkg"]
-  vcpkg:
-    default: false
-    description: "Import picohttpparser via channels/vcpkg (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["cc", "cmake", "system", "dnf"]
+    description: Build via CMake + Ninja
+    conflicts:
+    - cc
+    build_requires:
+    - plugins/systems/cmake

@@ -1,58 +1,69 @@
-schema: 1
-port: oatpp
-version: "1.3.1"
-version_range: "1.0.0..6.99.99"
-license: "Apache-2.0"
-homepage: "https://oatpp.io"
-description: "Light and powerful zero-dependency C++ web framework"
+schema: 2
+port: ports/oatpp
+version: 1.3.1
+version_range: 1.0.0..6.99.99
+license: Apache-2.0
+homepage: https://oatpp.io
+description: Light and powerful zero-dependency C++ web framework
+url_template: https://codeload.github.com/oatpp/oatpp/tar.gz/refs/tags/{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/oatpp/oatpp/tar.gz/refs/tags/{version}"
-source:
-  url: "https://codeload.github.com/oatpp/oatpp/tar.gz/refs/tags/1.3.1"
-  strip: 1
-dependencies: ["systems/cmake"]
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   oatpp_build_tests:
-    type: "bool"
+    type: bool
     default: false
-    define: "OATPP_BUILD_TESTS"
-    description: "Build Oat++ unit test suite"
+    define: OATPP_BUILD_TESTS
+    description: Build Oat++ unit test suite
   oatpp_install:
-    type: "bool"
+    type: bool
     default: true
-    define: "OATPP_INSTALL"
-    description: "Generate install target"
+    define: OATPP_INSTALL
+    description: Generate install target
   oatpp_disable_env_object_counters:
-    type: "bool"
+    type: bool
     default: false
-    define: "OATPP_DISABLE_ENV_OBJECT_COUNTERS"
-    description: "Disable global object counting for maximum performance"
+    define: OATPP_DISABLE_ENV_OBJECT_COUNTERS
+    description: Disable global object counting for maximum performance
   oatpp_disable_pool_allocations:
-    type: "bool"
+    type: bool
     default: false
-    define: "OATPP_DISABLE_POOL_ALLOCATIONS"
-    description: "Disable internal memory pools (useful with ASan/Valgrind)"
+    define: OATPP_DISABLE_POOL_ALLOCATIONS
+    description: Disable internal memory pools (useful with ASan/Valgrind)
   oatpp_compat_build_no_thread_local:
-    type: "bool"
+    type: bool
     default: false
-    define: "OATPP_COMPAT_BUILD_NO_THREAD_LOCAL"
-    description: "Disable thread_local usage for compatibility"
-
+    define: OATPP_COMPAT_BUILD_NO_THREAD_LOCAL
+    description: Disable thread_local usage for compatibility
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/oatpp/oatpp/tar.gz/refs/tags/1.3.1
+      strip: 1
+    build_dependencies:
+    - plugins/systems/cmake
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   no-tests:
     default: false
-    description: "Skip Oat++ tests"
-    args: ["-DOATPP_BUILD_TESTS=OFF"]
+    description: Skip Oat++ tests
+    args:
+    - -DOATPP_BUILD_TESTS=OFF
   static:
     default: true
-    description: "Build static liboatpp.a"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
+    description: Build static liboatpp.a
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared liboatpp.so"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Build shared liboatpp.so
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static

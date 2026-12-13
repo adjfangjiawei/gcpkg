@@ -1,0 +1,32 @@
+schema: 2
+port: ports/zig--ziglang
+version: "0.13.0"
+version_range: "0.11.0..1.99.99"
+license: "MIT"
+homepage: "https://ziglang.org"
+description: "Zig compiler & C/C++ cross-compilation toolchain software port (strictly separated from plugins/toolchain/drivers/zig)"
+exports_link_artifacts: false
+default_mode: external
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      env: ["ZIG_HOME"]
+      binaries: ["zig"]
+      version_cmd: ["zig", "version"]
+      version_pattern: "([%d%.]+)"
+  binary:
+    when: { os: "linux", arch: "x86_64" }
+    source:
+      url: "https://ziglang.org/download/0.13.0/zig-linux-x86_64-0.13.0.tar.xz"
+      sha256: "d45312e61ebcc48032b77bc4cf7fd6915c11fa16e4aad116b66c9468211230ea"
+      strip: 1
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/acquire/source-acquire"
+    runtime_dependencies: []
+features: {}

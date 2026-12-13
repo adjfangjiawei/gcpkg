@@ -1,0 +1,4 @@
+host_zoneinfo_dirs:
+  - "/usr/share/zoneinfo"
+  - "/usr/lib/zoneinfo"
+  - "/var/db/timezone/zoneinfo"

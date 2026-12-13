@@ -1,16 +1,21 @@
-schema: 1
-port: libbase64--aklomp/cli
-version: "0.6.0"
-version_range: "0.0.0..5.99.99"
-license: "BSD-2-Clause"
-homepage: "https://github.com/aklomp/base64"
-description: "SIMD-accelerated base64 CLI tool linking atomic libbase64"
+schema: 2
+port: ports/libbase64--aklomp/cli
+version: 0.6.0
+version_range: 0.0.0..5.99.99
+license: BSD-2-Clause
+homepage: https://github.com/aklomp/base64
+description: SIMD-accelerated base64 CLI tool linking atomic libbase64
+url_template: https://codeload.github.com/aklomp/base64/tar.gz/refs/tags/v{version}
 abi_surface: tool
-compat_ring: 0
-url_template: "https://codeload.github.com/aklomp/base64/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/aklomp/base64/tar.gz/refs/tags/v0.6.0"
-  strip: 1
-dependencies: ["libbase64--aklomp"]
-
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/aklomp/base64/tar.gz/refs/tags/v0.6.0
+      strip: 1
+    build_dependencies:
+    - plugins/acquire/http-tar
+    runtime_dependencies:
+    - ports/libbase64--aklomp
 features: {}

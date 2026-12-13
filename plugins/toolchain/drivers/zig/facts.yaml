@@ -1,0 +1,17 @@
+name: "zig"
+abi_family: "clang"
+supports_libc_floor: true
+stdlib_support: ["libstdc++", "libc++"]
+arch_aliases:
+  amd64: "x86_64"
+  arm64: "aarch64"
+  ppc64le: "powerpc64le"
+  ppc64: "powerpc64"
+os_targets:
+  macos: "macos"
+  freebsd: "freebsd"
+  windows: "windows-gnu"
+build_type_flags:
+  release: ["-O2", "-DNDEBUG"]
+  debug: ["-O0", "-g"]
+pic_flag: "-fPIC"

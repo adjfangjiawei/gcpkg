@@ -1,48 +1,60 @@
-schema: 1
-port: fastgltf--spnda
-version: "1.0.2"
-version_range: "1.0.0..6.99.99"
-license: "MIT"
-homepage: "https://github.com/spnda/fastgltf"
-description: "Modern C++17 glTF 2.0 parser focused on speed and low memory overhead"
+schema: 2
+port: ports/fastgltf--spnda
+version: 1.0.2
+version_range: 1.0.0..6.99.99
+license: MIT
+homepage: https://github.com/spnda/fastgltf
+description: Modern C++17 glTF 2.0 parser focused on speed and low memory overhead
+url_template: https://codeload.github.com/spnda/fastgltf/tar.gz/refs/tags/v{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/spnda/fastgltf/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/spnda/fastgltf/tar.gz/refs/tags/v1.0.2"
-  strip: 1
-dependencies: ["simdjson", "systems/cmake"]
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   fastgltf_enable_tests:
-    type: "bool"
+    type: bool
     default: false
-    define: "FASTGLTF_ENABLE_TESTS"
-    description: "Build fastgltf tests"
+    define: FASTGLTF_ENABLE_TESTS
+    description: Build fastgltf tests
   fastgltf_enable_examples:
-    type: "bool"
+    type: bool
     default: false
-    define: "FASTGLTF_ENABLE_EXAMPLES"
-    description: "Build fastgltf examples"
+    define: FASTGLTF_ENABLE_EXAMPLES
+    description: Build fastgltf examples
   fastgltf_use_64bit_float:
-    type: "bool"
+    type: bool
     default: false
-    define: "FASTGLTF_USE_64BIT_FLOAT"
-    description: "Use double precision floats"
-
+    define: FASTGLTF_USE_64BIT_FLOAT
+    description: Use double precision floats
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/spnda/fastgltf/tar.gz/refs/tags/v1.0.2
+      strip: 1
+    build_dependencies:
+    - plugins/systems/cmake
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies:
+    - ports/simdjson
 features:
   no-tests:
     default: false
-    description: "Disable upstream test suite"
-    args: ["-DFASTGLTF_ENABLE_TESTS=OFF"]
+    description: Disable upstream test suite
+    args:
+    - -DFASTGLTF_ENABLE_TESTS=OFF
   static:
     default: true
-    description: "Build static libraries"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
-    conflicts: ["shared"]
+    description: Build static libraries
+    args:
+    - -DBUILD_SHARED_LIBS=OFF
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared libraries"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
-    conflicts: ["static"]
+    description: Build shared libraries
+    args:
+    - -DBUILD_SHARED_LIBS=ON
+    conflicts:
+    - static

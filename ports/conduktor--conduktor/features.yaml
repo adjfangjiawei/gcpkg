@@ -1,26 +1,32 @@
-schema: 1
-port: conduktor--conduktor
-version: "0.10.0"
-version_range: "0.0.0..5.99.99"
-license: "Apache-2.0"
-homepage: "https://www.conduktor.io"
-description: "Conduktor Kafka management CLI (conduktor ctl)"
+schema: 2
+port: ports/conduktor--conduktor
+version: 0.10.0
+version_range: 0.0.0..5.99.99
+license: Apache-2.0
+homepage: https://www.conduktor.io
+description: Conduktor Kafka management CLI (conduktor ctl)
 abi_surface: tool
-compat_ring: 0
-source:
-  url: "https://codeload.github.com/conduktor/ctl/tar.gz/refs/tags/v0.10.0"
-  strip: 1
-dependencies: ["toolchains/golang"]
-
+exports_link_artifacts: false
 options:
   strip_symbols:
-    type: "bool"
+    type: bool
     default: true
-    flag_on: "-ldflags=-s -w"
-    description: "Strip DWARF and symbol table"
-
+    flag_on: -ldflags=-s -w
+    description: Strip DWARF and symbol table
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/conduktor/ctl/tar.gz/refs/tags/v0.10.0
+      strip: 1
+    build_dependencies:
+    - ports/golang
+    - plugins/acquire/http-tar
+    - plugins/systems/go
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   default:
     default: true
-    description: "Build with gcpkg golang toolchain"
+    description: Build with gcpkg golang toolchain
     args: []

@@ -1,22 +1,26 @@
-schema: 1
-port: sokol--floooh/app
-version: "master"
-version_range: "master"
-license: "Zlib"
-homepage: "https://github.com/floooh/sokol"
-description: "Cross-platform window, input, and application lifecycle header (sokol_app.h)"
+schema: 2
+port: ports/sokol--floooh/app
+version: master
+version_range: master
+license: Zlib
+homepage: https://github.com/floooh/sokol
+description: Cross-platform window, input, and application lifecycle header (sokol_app.h)
+url_template: https://codeload.github.com/floooh/sokol/tar.gz/refs/heads/{version}
 abi_surface: header
-compat_ring: 0
-url_template: "https://codeload.github.com/floooh/sokol/tar.gz/refs/heads/{version}"
-source:
-  url: "https://codeload.github.com/floooh/sokol/tar.gz/refs/heads/master"
-  strip: 1
-  extract_paths:
-    - "*/sokol_app.h"
-    - "*/LICENSE"
-dependencies: []
-
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/floooh/sokol/tar.gz/refs/heads/master
+      strip: 1
+      extract_paths:
+      - '*/sokol_app.h'
+      - '*/LICENSE'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   header-only:
     default: true
-    description: "Install sokol_app.h into gcpkg store and compile C11 probe translation unit"
+    description: Install sokol_app.h into gcpkg store and compile C11 probe translation unit

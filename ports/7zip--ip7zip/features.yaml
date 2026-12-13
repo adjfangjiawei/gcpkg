@@ -1,19 +1,72 @@
-schema: 1
-port: 7zip--ip7zip
-version: "26.06.1"
-version_range: "26.0.0..31.99.99"
+schema: 2
+port: ports/7zip--ip7zip
+version: "24.09"
+version_range: "21.0.0..31.99.99"
 license: "LGPL-2.1-or-later"
 homepage: "https://www.7-zip.org"
-description: "7-Zip high-compression file archiver (7zz CLI)"
+description: "7-Zip high-compression file archiver (7zz / 7z CLI)"
 abi_surface: tool
-compat_ring: 0
-source:
-  strip: 1
-  url: "https://codeload.github.com/ip7zip/7zip/tar.gz/refs/tags/26.06.1"
-dependencies: []
-
-features:
-  default:
-    default: true
-    description: "Default build configuration"
-    args: []
+exports_link_artifacts: false
+default_mode: external
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      any_of_binaries: ["7zz", "7z", "7za"]
+      version_cmd: ["@first", "-h"]
+      version_pattern: "7%-Zip[^%d]*(%d+%.%d+)"
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "7zip"
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/dnf"
+      package: "7zip"
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/brew"
+      package: "sevenzip"
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pacman"
+      package: "7zip"
+  source:
+    source:
+      url: "https://codeload.github.com/ip7zip/7zip/tar.gz/refs/tags/24.09"
+      strip: 1
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/make"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    runtime_dependencies: []
+features: {}

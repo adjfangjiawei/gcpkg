@@ -1,0 +1,12 @@
+name: "gcc"
+abi_family: "gcc"
+default_linkage: "shared"
+forced_stdlib: "libstdc++"
+stdlib_support: ["libstdc++"]
+build_type_flags:
+  release: ["-O2", "-DNDEBUG"]
+  debug: ["-O0", "-g"]
+  relwithdebinfo: ["-O2", "-g", "-DNDEBUG"]
+  minsizerel: ["-Os", "-DNDEBUG"]
+pic_flag: "-fPIC"
+elf_comment_signatures: ["GCC: ("]

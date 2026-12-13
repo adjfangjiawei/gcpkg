@@ -1,0 +1,17 @@
+schema: 2
+port: plugins/arch/x86_64
+version: "1.0.0"
+description: "CPU architecture factor plugin for x86_64 (SysV64/Win64, x86-64-v1..v4 microarchitecture ISA probing)"
+provides:
+  - "@arch"
+  - "@arch:x86_64"
+when:
+  arch: "x86_64"
+cache_impact: build
+permissions:
+  fs_read:
+    - "/proc/cpuinfo"
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies: []

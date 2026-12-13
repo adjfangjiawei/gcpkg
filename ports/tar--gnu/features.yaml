@@ -1,0 +1,73 @@
+schema: 2
+port: ports/tar--gnu
+version: "1.35"
+version_range: "1.30.0..2.99.99"
+license: "GPL-3.0-or-later"
+homepage: "https://www.gnu.org/software/tar/"
+description: "GNU tar archiver pure software port (strictly separated from plugins/acquire/gnu-tar)"
+exports_link_artifacts: false
+default_mode: external
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      binaries: ["tar"]
+      optional_binaries_list: ["gtar", "gzip", "bzip2", "xz", "zstd"]
+      version_cmd: ["tar", "--version"]
+      version_pattern: "([%d]+%.[%d]+[%.%d]*)"
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "tar"
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/dnf"
+      package: "tar"
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/brew"
+      package: "gnu-tar"
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pacman"
+      package: "tar"
+  source:
+    source:
+      url: "https://ftp.gnu.org/gnu/tar/tar-1.35.tar.xz"
+      sha256: "4d62ff37342ec7aed748535323930c7cf94acf71c3591882b26a7ea50f3edc16"
+      strip: 1
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "@compress:xz"
+      - "plugins/systems/autotools[minimal]"
+      - "plugins/recipe"
+    runtime_dependencies: []
+features: {}

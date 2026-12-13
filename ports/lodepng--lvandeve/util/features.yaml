@@ -1,35 +1,51 @@
-schema: 1
-port: lodepng--lvandeve/util
-version: "master"
-version_range: "master"
-license: "Zlib"
-homepage: "https://lodev.org/lodepng/"
-description: "LodePNG auxiliary utilities (PNG chunk inspection, ICC profile & color conversion) compiled as liblodepng_util"
+schema: 2
+port: ports/lodepng--lvandeve/util
+version: master
+version_range: master
+license: Zlib
+homepage: https://lodev.org/lodepng/
+description: LodePNG auxiliary utilities (PNG chunk inspection, ICC profile & color conversion) compiled as liblodepng_util
+url_template: https://codeload.github.com/lvandeve/lodepng/tar.gz/refs/heads/{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/lvandeve/lodepng/tar.gz/refs/heads/{version}"
-source:
-  url: "https://codeload.github.com/lvandeve/lodepng/tar.gz/refs/heads/master"
-  strip: 1
-  extract_paths: ["*/lodepng_util.h", "*/lodepng_util.cpp", "*/LICENSE"]
-dependencies: ["lodepng--lvandeve/core"]
-
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/lvandeve/lodepng/tar.gz/refs/heads/master
+      strip: 1
+      extract_paths:
+      - '*/lodepng_util.h'
+      - '*/lodepng_util.cpp'
+      - '*/LICENSE'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    - plugins/systems/cc
+    runtime_dependencies:
+    - ports/lodepng--lvandeve/core
 features:
   static:
     default: true
-    description: "Build static liblodepng_util.a"
-    conflicts: ["shared"]
+    description: Build static liblodepng_util.a
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared liblodepng_util.so with SOVERSION and $ORIGIN RPATH"
-    conflicts: ["static"]
+    description: Build shared liblodepng_util.so with SOVERSION and $ORIGIN RPATH
+    conflicts:
+    - static
   cc:
     default: true
-    description: "Build directly via gcpkg.build.cc linking lodepng--lvandeve/core"
-    conflicts: ["cmake"]
+    description: Build directly via gcpkg.build.cc linking lodepng--lvandeve/core
+    conflicts:
+    - cmake
   cmake:
     default: false
-    description: "Build via CMake + Ninja linking lodepng--lvandeve/core"
-    requires: ["systems/cmake"]
-    conflicts: ["cc"]
+    description: Build via CMake + Ninja linking lodepng--lvandeve/core
+    conflicts:
+    - cc
+    build_requires:
+    - plugins/systems/cmake

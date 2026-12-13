@@ -1,4 +1,0 @@
-name: llvm-project-llvm-support-01-basic
-version: 0.1.0
-dependencies:
-  - toolchains/llvm-project/llvm/support

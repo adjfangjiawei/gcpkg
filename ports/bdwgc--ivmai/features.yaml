@@ -1,25 +1,32 @@
-schema: 1
-port: bdwgc--ivmai
-version: "8.2.12"
-version_range: "8.0.0..13.99.99"
-license: "MIT"
-homepage: "https://www.hboehm.info/gc/"
-description: "Boehm-Demers-Weiser conservative garbage collector & libcord umbrella"
+schema: 2
+port: ports/bdwgc--ivmai
+version: 8.2.12
+version_range: 8.0.0..13.99.99
+license: MIT
+homepage: https://www.hboehm.info/gc/
+description: Boehm-Demers-Weiser conservative garbage collector & libcord umbrella
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-dependencies: []
-
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   gc:
     default: true
-    description: "Include bdwgc--ivmai/gc"
-    requires: ["bdwgc--ivmai/gc"]
+    description: Include bdwgc--ivmai/gc
+    runtime_requires:
+    - ports/bdwgc--ivmai/gc
   cord:
     default: true
-    description: "Include bdwgc--ivmai/cord"
-    requires: ["bdwgc--ivmai/cord"]
+    description: Include bdwgc--ivmai/cord
+    runtime_requires:
+    - ports/bdwgc--ivmai/cord
   default:
     default: true
-    description: "Install default umbrella components"
+    description: Install default umbrella components
     args: []

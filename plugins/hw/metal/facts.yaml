@@ -1,0 +1,7 @@
+hw: "metal"
+ring: 3
+min_macos: "10.11"
+framework_patterns:
+  - "Metal%.framework"
+  - "MetalPerformanceShaders%.framework"
+  - "MetalKit%.framework"

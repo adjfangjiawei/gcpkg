@@ -1,0 +1,14 @@
+os: "windows"
+kernel: "windows"
+userland: "win32"
+posix: false
+binfmt: "pe"
+default_libc: "ucrt"
+default_stdlib: "msvc-stl"
+shared_ext: ".dll"
+static_ext: ".lib"
+exe_ext: ".exe"
+path_sep: ";"
+rpath_style: "none_dll_dir"
+default_page_size: 4096
+cmake_system: "Windows"

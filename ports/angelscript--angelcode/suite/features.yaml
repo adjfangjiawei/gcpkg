@@ -1,41 +1,53 @@
-schema: 1
-port: angelscript--angelcode/suite
-version: "2.37.0"
-version_range: "2.0.0..7.99.99"
-license: "Zlib"
-homepage: "https://www.angelcode.com/angelscript/"
-description: "Umbrella meta port composing AngelScript VM + official atomic add-ons (zero rebuild)"
+schema: 2
+port: ports/angelscript--angelcode/suite
+version: 2.37.0
+version_range: 2.0.0..7.99.99
+license: Zlib
+homepage: https://www.angelcode.com/angelscript/
+description: Umbrella meta port composing AngelScript VM + official atomic add-ons (zero rebuild)
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-dependencies: []
-
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   angelscript-angelcode:
     default: true
-    description: "Include angelscript--angelcode"
-    requires: ["angelscript--angelcode"]
+    description: Include angelscript--angelcode
+    runtime_requires:
+    - ports/angelscript--angelcode
   stdstring:
     default: true
-    description: "Include angelscript-scriptstdstring add-on"
-    requires: ["angelscript--angelcode/scriptstdstring"]
+    description: Include angelscript-scriptstdstring add-on
+    runtime_requires:
+    - ports/angelscript--angelcode/scriptstdstring
   array:
     default: true
-    description: "Include angelscript-scriptarray add-on"
-    requires: ["angelscript--angelcode/scriptarray"]
+    description: Include angelscript-scriptarray add-on
+    runtime_requires:
+    - ports/angelscript--angelcode/scriptarray
   builder:
     default: true
-    description: "Include angelscript-scriptbuilder add-on"
-    requires: ["angelscript--angelcode/scriptbuilder"]
+    description: Include angelscript-scriptbuilder add-on
+    runtime_requires:
+    - ports/angelscript--angelcode/scriptbuilder
   math:
     default: true
-    description: "Include angelscript-scriptmath add-on"
-    requires: ["angelscript--angelcode/scriptmath"]
+    description: Include angelscript-scriptmath add-on
+    runtime_requires:
+    - ports/angelscript--angelcode/scriptmath
   dictionary:
     default: true
-    description: "Include angelscript-scriptdictionary add-on"
-    requires: ["angelscript--angelcode/scriptdictionary"]
+    description: Include angelscript-scriptdictionary add-on
+    runtime_requires:
+    - ports/angelscript--angelcode/scriptdictionary
   helper:
     default: true
-    description: "Include angelscript-scripthelper add-on"
-    requires: ["angelscript--angelcode/scripthelper"]
+    description: Include angelscript-scripthelper add-on
+    runtime_requires:
+    - ports/angelscript--angelcode/scripthelper

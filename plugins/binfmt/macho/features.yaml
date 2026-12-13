@@ -1,0 +1,12 @@
+schema: 2
+port: plugins/binfmt/macho
+version: "1.0.0"
+description: "Pure Lua 5.4 Mach-O (32/64/Fat) binary format parser and auditor"
+provides:
+  - "@binfmt"
+  - "@binfmt:macho"
+cache_impact: build
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies: []

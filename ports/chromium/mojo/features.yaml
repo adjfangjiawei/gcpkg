@@ -1,36 +1,45 @@
-schema: 1
-port: chromium/mojo
-version: "main"
-version_range: "main"
-license: "BSD-3-Clause"
-homepage: "https://www.chromium.org"
-description: "Chromium Mojo cross-process IPC umbrella (6 atomic components)"
+schema: 2
+port: ports/chromium/mojo
+version: main
+version_range: main
+license: BSD-3-Clause
+homepage: https://www.chromium.org
+description: Chromium Mojo cross-process IPC umbrella (6 atomic components)
 abi_surface: cxx
-compat_ring: 0
-dependencies: []
-
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   core:
     default: true
-    description: "Include chromium/mojo/core"
-    requires: ["chromium/mojo/core"]
+    description: Include chromium/mojo/core
+    runtime_requires:
+    - ports/chromium/mojo/core
   system:
     default: true
-    description: "Include atomic chromium-mojo-system"
-    requires: ["chromium/mojo/system"]
+    description: Include atomic chromium-mojo-system
+    runtime_requires:
+    - ports/chromium/mojo/system
   base:
     default: true
-    description: "Include atomic chromium-mojo-base"
-    requires: ["chromium/mojo/base"]
+    description: Include atomic chromium-mojo-base
+    runtime_requires:
+    - ports/chromium/mojo/base
   bindings:
     default: true
-    description: "Include atomic chromium-mojo-bindings"
-    requires: ["chromium/mojo/bindings"]
+    description: Include atomic chromium-mojo-bindings
+    runtime_requires:
+    - ports/chromium/mojo/bindings
   platform:
     default: true
-    description: "Include atomic chromium-mojo-platform"
-    requires: ["chromium/mojo/platform"]
+    description: Include atomic chromium-mojo-platform
+    runtime_requires:
+    - ports/chromium/mojo/platform
   proxy:
     default: true
-    description: "Include atomic chromium-mojo-proxy"
-    requires: ["chromium/mojo/proxy"]
+    description: Include atomic chromium-mojo-proxy
+    runtime_requires:
+    - ports/chromium/mojo/proxy

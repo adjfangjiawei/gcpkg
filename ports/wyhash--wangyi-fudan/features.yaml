@@ -1,27 +1,33 @@
-schema: 1
-port: wyhash--wangyi-fudan
-version: "master"
-version_range: "master"
-license: "Unlicense"
-homepage: "https://github.com/wangyi-fudan/wyhash"
-description: "Fast portable non-cryptographic hash function and PRNG (single-header C)"
+schema: 2
+port: ports/wyhash--wangyi-fudan
+version: master
+version_range: master
+license: Unlicense
+homepage: https://github.com/wangyi-fudan/wyhash
+description: Fast portable non-cryptographic hash function and PRNG (single-header C)
+url_template: https://codeload.github.com/wangyi-fudan/wyhash/tar.gz/refs/heads/{version}
 abi_surface: header
-compat_ring: 0
-url_template: "https://codeload.github.com/wangyi-fudan/wyhash/tar.gz/refs/heads/{version}"
-source:
-  url: "https://codeload.github.com/wangyi-fudan/wyhash/tar.gz/refs/heads/master"
-  strip: 1
-dependencies: []
-channels:
-  vcpkg: "wyhash"
-
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/wangyi-fudan/wyhash/tar.gz/refs/heads/master
+      strip: 1
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: wyhash
 features:
   header-only:
     default: true
-    description: "Install wyhash.h into gcpkg store and compile C11 probe translation unit"
-    conflicts: ["vcpkg"]
-  vcpkg:
-    default: false
-    description: "Import wyhash via channels/vcpkg (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["header-only"]
+    description: Install wyhash.h into gcpkg store and compile C11 probe translation unit

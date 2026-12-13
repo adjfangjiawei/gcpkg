@@ -1,5 +1,0 @@
-name: nvidia-sdk_check
-version: 0.1.0
-dependencies:
-  - nvidia
-project: "nvidia-sdk-check"

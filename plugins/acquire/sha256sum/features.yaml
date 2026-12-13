@@ -1,0 +1,16 @@
+schema: 2
+port: plugins/acquire/sha256sum
+version: "1.0.0"
+description: "External/source sha256sum CLI hasher plugin backed by ports/coreutils--gnu/sha256sum (decoupled from backing port mode/version/pin)"
+provides:
+  - "@hash"
+default_provider: false
+stage0_fallback: "plugins/acquire/sha256-core"
+cache_impact: transport
+permissions:
+  exec: true
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "ports/coreutils--gnu/sha256sum"

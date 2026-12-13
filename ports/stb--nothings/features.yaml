@@ -1,73 +1,95 @@
-schema: 1
-port: stb--nothings
-version: "4e9b368"
-version_range: "4e9b368"
-license: "MIT OR Unlicense"
-homepage: "https://github.com/nothings/stb"
-description: "Modular stb umbrella composing atomic stb--nothings/* components (zero rebuild)"
+schema: 2
+port: ports/stb--nothings
+version: 4e9b368
+version_range: 4e9b368
+license: MIT OR Unlicense
+homepage: https://github.com/nothings/stb
+description: Modular stb umbrella composing atomic stb--nothings/* components (zero rebuild)
+url_template: https://codeload.github.com/nothings/stb/tar.gz/{version}
 abi_surface: c
-compat_ring: 0
-url_template: "https://codeload.github.com/nothings/stb/tar.gz/{version}"
-dependencies: []
-channels:
-  apt: "libstb-dev"
-  dnf: "stb-devel"
-  vcpkg: "stb"
-
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/apt
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/apt
+      package: libstb-dev
+    when:
+      os: linux
+  dnf:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/dnf
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/dnf
+      package: stb-devel
+    when:
+      os: linux
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: stb
 features:
   image:
     default: true
-    description: "Include stb--nothings/image (stb_image.h)"
-    requires: ["stb--nothings/image"]
+    description: Include stb--nothings/image (stb_image.h)
+    runtime_requires:
+    - ports/stb--nothings/image
   image-write:
     default: true
-    description: "Include stb--nothings/image-write (stb_image_write.h)"
-    requires: ["stb--nothings/image-write"]
+    description: Include stb--nothings/image-write (stb_image_write.h)
+    runtime_requires:
+    - ports/stb--nothings/image-write
   image-resize:
     default: true
-    description: "Include stb--nothings/image-resize (stb_image_resize2.h)"
-    requires: ["stb--nothings/image-resize"]
+    description: Include stb--nothings/image-resize (stb_image_resize2.h)
+    runtime_requires:
+    - ports/stb--nothings/image-resize
   truetype:
     default: true
-    description: "Include stb--nothings/truetype (stb_truetype.h)"
-    requires: ["stb--nothings/truetype"]
+    description: Include stb--nothings/truetype (stb_truetype.h)
+    runtime_requires:
+    - ports/stb--nothings/truetype
   rect-pack:
     default: true
-    description: "Include stb--nothings/rect-pack (stb_rect_pack.h)"
-    requires: ["stb--nothings/rect-pack"]
+    description: Include stb--nothings/rect-pack (stb_rect_pack.h)
+    runtime_requires:
+    - ports/stb--nothings/rect-pack
   sprintf:
     default: true
-    description: "Include stb--nothings/sprintf (stb_sprintf.h)"
-    requires: ["stb--nothings/sprintf"]
+    description: Include stb--nothings/sprintf (stb_sprintf.h)
+    runtime_requires:
+    - ports/stb--nothings/sprintf
   ds:
     default: true
-    description: "Include stb--nothings/ds (stb_ds.h)"
-    requires: ["stb--nothings/ds"]
+    description: Include stb--nothings/ds (stb_ds.h)
+    runtime_requires:
+    - ports/stb--nothings/ds
   perlin:
     default: true
-    description: "Include stb--nothings/perlin (stb_perlin.h)"
-    requires: ["stb--nothings/perlin"]
+    description: Include stb--nothings/perlin (stb_perlin.h)
+    runtime_requires:
+    - ports/stb--nothings/perlin
   vorbis:
     default: true
-    description: "Include stb--nothings/vorbis (compiled libstb_vorbis)"
-    requires: ["stb--nothings/vorbis"]
-  system:
-    default: false
-    description: "Install stb via auto-detected OS channel (scope=system)"
-    requires: ["channels/system"]
-    conflicts: ["image", "image-write", "image-resize", "truetype", "rect-pack", "sprintf", "ds", "perlin", "vorbis", "apt", "dnf", "vcpkg"]
-  apt:
-    default: false
-    description: "Install Debian/Ubuntu libstb-dev via channels/apt (scope=system)"
-    requires: ["channels/apt"]
-    conflicts: ["image", "image-write", "image-resize", "truetype", "rect-pack", "sprintf", "ds", "perlin", "vorbis", "system", "dnf", "vcpkg"]
-  dnf:
-    default: false
-    description: "Install Fedora/RHEL stb-devel via channels/dnf (scope=system)"
-    requires: ["channels/dnf"]
-    conflicts: ["image", "image-write", "image-resize", "truetype", "rect-pack", "sprintf", "ds", "perlin", "vorbis", "system", "apt", "vcpkg"]
-  vcpkg:
-    default: false
-    description: "Import stb via channels/vcpkg (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["image", "image-write", "image-resize", "truetype", "rect-pack", "sprintf", "ds", "perlin", "vorbis", "system", "apt", "dnf"]
+    description: Include stb--nothings/vorbis (compiled libstb_vorbis)
+    runtime_requires:
+    - ports/stb--nothings/vorbis

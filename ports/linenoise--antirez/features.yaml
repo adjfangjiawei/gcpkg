@@ -1,33 +1,44 @@
-schema: 1
-port: linenoise--antirez
-version: "master"
-version_range: "master"
-license: "BSD-2-Clause"
-homepage: "https://github.com/antirez/linenoise"
-description: "Minimal zero-config BSD-licensed readline replacement compiled as liblinenoise (supports [cc], [cmake], [static], [shared])"
+schema: 2
+port: ports/linenoise--antirez
+version: master
+version_range: master
+license: BSD-2-Clause
+homepage: https://github.com/antirez/linenoise
+description: Minimal zero-config BSD-licensed readline replacement compiled as liblinenoise (supports [cc], [cmake], [static],
+  [shared])
+url_template: https://codeload.github.com/antirez/linenoise/tar.gz/refs/heads/{version}
 abi_surface: c
-compat_ring: 0
-url_template: "https://codeload.github.com/antirez/linenoise/tar.gz/refs/heads/{version}"
-source:
-  url: "https://codeload.github.com/antirez/linenoise/tar.gz/refs/heads/master"
-  strip: 1
-dependencies: []
-
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/antirez/linenoise/tar.gz/refs/heads/master
+      strip: 1
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    - plugins/systems/cc
+    runtime_dependencies: []
 features:
   static:
     default: true
-    description: "Build static liblinenoise.a"
-    conflicts: ["shared"]
+    description: Build static liblinenoise.a
+    conflicts:
+    - shared
   shared:
     default: false
-    description: "Build shared liblinenoise.so with SOVERSION and $ORIGIN RPATH"
-    conflicts: ["static"]
+    description: Build shared liblinenoise.so with SOVERSION and $ORIGIN RPATH
+    conflicts:
+    - static
   cc:
     default: true
-    description: "Build directly via gcpkg.build.cc (Clang + LLD, zero configure overhead)"
-    conflicts: ["cmake"]
+    description: Build directly via gcpkg.build.cc (Clang + LLD, zero configure overhead)
+    conflicts:
+    - cmake
   cmake:
     default: false
-    description: "Build via CMake + Ninja"
-    requires: ["systems/cmake"]
-    conflicts: ["cc"]
+    description: Build via CMake + Ninja
+    conflicts:
+    - cc
+    build_requires:
+    - plugins/systems/cmake

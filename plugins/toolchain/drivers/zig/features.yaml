@@ -1,0 +1,16 @@
+schema: 2
+port: plugins/toolchain/drivers/zig
+version: "1.0.0"
+description: "Zig cc/c++ hermetic libc-floor compiler driver — per-build shims in ctx.build_dir/.gcpkg-shims/ (zero races!)"
+provides:
+  - "@c-driver"
+  - "@c-driver:zig"
+cache_impact: build
+permissions:
+  exec: true
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "@profile"
+  - "ports/zig--ziglang"

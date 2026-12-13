@@ -1,183 +1,249 @@
-schema: 1
-port: cxxopts--jarro2783
-version: "3.3.1"
-version_range: "3.0.0..8.99.99"
-license: "MIT"
-homepage: "https://github.com/jarro2783/cxxopts"
-description: "cxxopts 3.2.0: header-only INTERFACE, full 3-case ctest, source-built ICU72 Unicode, upstream CONFIG/.pc/consumers"
+schema: 2
+port: ports/cxxopts--jarro2783
+version: 3.3.1
+version_range: 3.0.0..8.99.99
+license: MIT
+homepage: https://github.com/jarro2783/cxxopts
+description: 'cxxopts 3.2.0: header-only INTERFACE, full 3-case ctest, source-built ICU72 Unicode, upstream CONFIG/.pc/consumers'
+url_template: https://codeload.github.com/jarro2783/cxxopts/tar.gz/refs/tags/v{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/jarro2783/cxxopts/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/jarro2783/cxxopts/tar.gz/refs/tags/v3.3.1"
-  strip: 1
-dependencies: []
-channels:
-  apt: "libcxxopts-dev"
-  dnf: "cxxopts-devel"
-  brew: "cxxopts"
-  pacman: "cxxopts"
-  vcpkg: "cxxopts"
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   build_testing:
-    type: "bool"
+    type: bool
     default: false
-    define: "BUILD_TESTING"
-    description: "Build upstream CMake test suite"
-
+    define: BUILD_TESTING
+    description: Build upstream CMake test suite
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/jarro2783/cxxopts/tar.gz/refs/tags/v3.3.1
+      strip: 1
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/systems/cmake
+    - plugins/recipe
+    - plugins/systems/cc
+    runtime_dependencies: []
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/apt
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/apt
+      package: libcxxopts-dev
+    when:
+      os: linux
+  dnf:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/dnf
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/dnf
+      package: cxxopts-devel
+    when:
+      os: linux
+  brew:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/brew
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/brew
+      package: cxxopts
+    when:
+      os: macos
+  pacman:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/pacman
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/pacman
+      package: cxxopts
+    when:
+      os: linux
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: cxxopts
 features:
   header:
     default: true
-    description: "Enable upstream install logic and verify the single public cxxopts.hpp header"
-    args: ["-DCXXOPTS_ENABLE_INSTALL=ON"]
+    description: Enable upstream install logic and verify the single public cxxopts.hpp header
+    args:
+    - -DCXXOPTS_ENABLE_INSTALL=ON
   tests:
     default: true
-    description: "Register and run all 3 upstream ctest cases and build the non-ctest fuzzer/link_test targets"
-    args: ["-DCXXOPTS_BUILD_TESTS=ON"]
-    conflicts: ["no-tests", "no-delayed-parsing"]
+    description: Register and run all 3 upstream ctest cases and build the non-ctest fuzzer/link_test targets
+    args:
+    - -DCXXOPTS_BUILD_TESTS=ON
+    conflicts:
+    - no-tests
+    - no-delayed-parsing
   no-tests:
     default: false
-    description: "Opt out of the upstream ctest suite and test-only targets"
-    args: ["-DCXXOPTS_BUILD_TESTS=OFF"]
-    conflicts: ["tests"]
+    description: Opt out of the upstream ctest suite and test-only targets
+    args:
+    - -DCXXOPTS_BUILD_TESTS=OFF
+    conflicts:
+    - tests
   examples:
     default: true
-    description: "Build and run the upstream example with --help"
-    args: ["-DCXXOPTS_BUILD_EXAMPLES=ON"]
+    description: Build and run the upstream example with --help
+    args:
+    - -DCXXOPTS_BUILD_EXAMPLES=ON
   no-examples:
     default: false
-    description: "Opt out of the upstream example target"
-    args: ["-DCXXOPTS_BUILD_EXAMPLES=OFF"]
-    conflicts: ["examples"]
+    description: Opt out of the upstream example target
+    args:
+    - -DCXXOPTS_BUILD_EXAMPLES=OFF
+    conflicts:
+    - examples
   warnings:
     default: true
-    description: "Enable the upstream -Wall -Werror -Wextra warning set"
-    args: ["-DCXXOPTS_ENABLE_WARNINGS=ON"]
+    description: Enable the upstream -Wall -Werror -Wextra warning set
+    args:
+    - -DCXXOPTS_ENABLE_WARNINGS=ON
   no-warnings:
     default: false
-    description: "Opt out of the upstream warning set"
-    args: ["-DCXXOPTS_ENABLE_WARNINGS=OFF"]
-    conflicts: ["warnings"]
+    description: Opt out of the upstream warning set
+    args:
+    - -DCXXOPTS_ENABLE_WARNINGS=OFF
+    conflicts:
+    - warnings
   unicode:
     default: true
-    description: "Enable Unicode help through source-built ICU4C 72.1 and verify the exported target"
-    requires: ["icu4c72--unicode-org"]
-    args: ["-DCXXOPTS_USE_UNICODE_HELP=ON"]
-    conflicts: ["no-unicode"]
+    description: Enable Unicode help through source-built ICU4C 72.1 and verify the exported target
+    args:
+    - -DCXXOPTS_USE_UNICODE_HELP=ON
+    conflicts:
+    - no-unicode
+    runtime_requires:
+    - ports/icu4c72--unicode-org
   no-unicode:
     default: false
-    description: "Opt out of Unicode help and the ICU source-port dependency"
-    args: ["-DCXXOPTS_USE_UNICODE_HELP=OFF"]
-    conflicts: ["unicode"]
+    description: Opt out of Unicode help and the ICU source-port dependency
+    args:
+    - -DCXXOPTS_USE_UNICODE_HELP=OFF
+    conflicts:
+    - unicode
   delayed-parsing:
     default: true
-    description: "Use C++17 with Clang -fdelayed-template-parsing for cxxopts 3.2.0 optional overload compatibility"
-    args: ["-DCXXOPTS_CXX_STANDARD=17", "-DCMAKE_CXX_FLAGS=-fdelayed-template-parsing"]
-    conflicts: ["no-delayed-parsing"]
+    description: Use C++17 with Clang -fdelayed-template-parsing for cxxopts 3.2.0 optional overload compatibility
+    args:
+    - -DCXXOPTS_CXX_STANDARD=17
+    - -DCMAKE_CXX_FLAGS=-fdelayed-template-parsing
+    conflicts:
+    - no-delayed-parsing
   no-delayed-parsing:
     default: false
-    description: "Select upstream C++11 instead; conflicts with the C++17 full test suite"
-    args: ["-DCXXOPTS_CXX_STANDARD=11", "-DCMAKE_CXX_FLAGS="]
-    conflicts: ["delayed-parsing", "tests"]
+    description: Select upstream C++11 instead; conflicts with the C++17 full test suite
+    args:
+    - -DCXXOPTS_CXX_STANDARD=11
+    - -DCMAKE_CXX_FLAGS=
+    conflicts:
+    - delayed-parsing
+    - tests
   docs:
     default: true
-    description: "Install upstream README, CHANGELOG and INSTALL source documentation"
+    description: Install upstream README, CHANGELOG and INSTALL source documentation
     args: []
   no-docs:
     default: false
-    description: "Opt out of upstream source documentation"
+    description: Opt out of upstream source documentation
     args: []
-    conflicts: ["docs"]
+    conflicts:
+    - docs
   license:
     default: true
-    description: "Install the upstream LICENSE into the documentation directory"
+    description: Install the upstream LICENSE into the documentation directory
     args: []
   no-license:
     default: false
-    description: "Opt out of installing LICENSE"
+    description: Opt out of installing LICENSE
     args: []
-    conflicts: ["license"]
+    conflicts:
+    - license
   pkgconfig:
     default: true
-    description: "Install and verify the upstream header-only cxxopts.pc pkg-config file"
+    description: Install and verify the upstream header-only cxxopts.pc pkg-config file
     args: []
   no-pkgconfig:
     default: false
-    description: "Opt out of pkg-config verification"
+    description: Opt out of pkg-config verification
     args: []
-    conflicts: ["pkgconfig", "consumers"]
+    conflicts:
+    - pkgconfig
+    - consumers
   cmake-package:
     default: true
-    description: "Install and verify the upstream cxxopts CMake CONFIG/targets package"
+    description: Install and verify the upstream cxxopts CMake CONFIG/targets package
     args: []
   no-cmake-package:
     default: false
-    description: "Opt out of CMake CONFIG verification"
+    description: Opt out of CMake CONFIG verification
     args: []
-    conflicts: ["cmake-package", "consumers"]
+    conflicts:
+    - cmake-package
+    - consumers
   compdb:
     default: true
-    description: "Analyse the official compile_commands.json with source-built Python"
-    requires: ["toolchains/python"]
+    description: Analyse the official compile_commands.json with source-built Python
     args: []
+    build_requires:
+    - ports/python
   no-compdb:
     default: false
-    description: "Opt out of compile_commands analysis"
+    description: Opt out of compile_commands analysis
     args: []
-    conflicts: ["compdb"]
+    conflicts:
+    - compdb
   consumers:
     default: true
-    description: "Configure, build and run independent CONFIG, CONFIG-Unicode and FindPkgConfig CMake consumers"
+    description: Configure, build and run independent CONFIG, CONFIG-Unicode and FindPkgConfig CMake consumers
     args: []
-    conflicts: ["no-consumers", "no-cmake-package", "no-pkgconfig"]
+    conflicts:
+    - no-consumers
+    - no-cmake-package
+    - no-pkgconfig
   no-consumers:
     default: false
-    description: "Opt out of independent CMake consumers"
+    description: Opt out of independent CMake consumers
     args: []
-    conflicts: ["consumers"]
+    conflicts:
+    - consumers
   sanity:
     default: true
-    description: "Compile and run direct header-only and Unicode C++ sanity binaries"
+    description: Compile and run direct header-only and Unicode C++ sanity binaries
     args: []
   no-sanity:
     default: false
-    description: "Opt out of direct C++ sanity binaries"
+    description: Opt out of direct C++ sanity binaries
     args: []
-    conflicts: ["sanity"]
+    conflicts:
+    - sanity
   cmake:
     default: true
-    description: "Build from source via CMake + Ninja (default)"
-    requires: ["systems/cmake"]
-    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  system:
-    default: false
-    description: "Install via channels/system (scope=system)"
-    requires: ["channels/system"]
-    conflicts: ["cmake", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  apt:
-    default: false
-    description: "Install via channels/apt (libcxxopts-dev) (scope=system)"
-    requires: ["channels/apt"]
-    conflicts: ["cmake", "system", "dnf", "brew", "pacman", "vcpkg"]
-  dnf:
-    default: false
-    description: "Install via channels/dnf (cxxopts-devel) (scope=system)"
-    requires: ["channels/dnf"]
-    conflicts: ["cmake", "system", "apt", "brew", "pacman", "vcpkg"]
-  brew:
-    default: false
-    description: "Install via channels/brew (cxxopts) (scope=system)"
-    requires: ["channels/brew"]
-    conflicts: ["cmake", "system", "apt", "dnf", "pacman", "vcpkg"]
-  pacman:
-    default: false
-    description: "Install via channels/pacman (cxxopts) (scope=system)"
-    requires: ["channels/pacman"]
-    conflicts: ["cmake", "system", "apt", "dnf", "brew", "vcpkg"]
-  vcpkg:
-    default: false
-    description: "Install via channels/vcpkg (cxxopts) (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["cmake", "system", "apt", "dnf", "brew", "pacman"]
+    description: Build from source via CMake + Ninja (default)
+    build_requires:
+    - plugins/systems/cmake

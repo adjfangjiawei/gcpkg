@@ -1,107 +1,137 @@
-# 项目工作流
+# 项目工作流（Projects）
 
-gcpkg 提供类似 pnpm 的项目命令：创建项目、添加依赖、选择版本、锁定解析结果、构建项目并生成统一编译数据库。
-
-## 创建与依赖
+项目管理命令由 `plugins/workspace` 提供。首次在空 Store 中使用前先安装该插件：
 
 ```bash
+gcpkg install --ports ./plugins:./sys-ports:./ports plugins/workspace
+```
+
+安装后即可使用 `new`、`init`、`add`、`remove`、`set`、`build`、`inject`、`port` 等项目命令。
+
+---
+
+## 1. 创建项目与管理依赖
+
+```bash
+# 创建新项目骨架（生成 gcpkg.yaml、src/ 与私有端口目录 gcpkg-ports/）
 gcpkg new apps/demo --name=demo
+
+# 或在已有目录初始化 gcpkg.yaml
 gcpkg init
-gcpkg add zlib@1.2.13 -C apps/demo
-gcpkg add jansson@2.14 libnvme -C apps/demo
-gcpkg add --local mylib -C apps/demo
-gcpkg add -g bzip2
-gcpkg remove zlib -C apps/demo
-gcpkg list -C apps/demo
-gcpkg versions zlib
-gcpkg install -C apps/demo
-gcpkg build apps/demo --ports ./ports
+
+# 添加、查看与移除依赖
+gcpkg add ports/zlib--madler@1.3.1 ports/fmt--fmtlib -C apps/demo
+gcpkg add github:ocornut/imgui@v1.91.5 -C apps/demo
+gcpkg remove ports/zlib--madler -C apps/demo
+
+# 持久化设置包构建选项
+gcpkg set ports/fmt--fmtlib:shared=true -C apps/demo
+
+# 在项目内创建新的私有 schema: 2 端口脚手架（features.yaml + build.lua + use.lua）
+gcpkg port mylib -C apps/demo
+
+# 安装依赖、构建项目并生成项目根 compile_commands.json 与 .clangd
+gcpkg build apps/demo --ports ./plugins:./sys-ports:./ports
 ```
 
-`gcpkg new` 生成 `gcpkg.lua`、`gcpkg.yaml`、`gcpkg.lock` 的骨架、源码目录和 `gcpkg-ports/`。`gcpkg add` 只修改托管依赖区块，保留文件其余内容。`gcpkg install` 不带参数时安装当前项目全部依赖；带 port 名时安装单个 port 到 store。
+---
 
-`-C DIR` 从其他目录操作项目；`-g` 写用户级依赖清单；`--local` 在项目中创建私有 port。
+## 2. 三层端口作用域与两层依赖清单
 
-## 两个作用域
+### 端口发现作用域（同名端口按优先级先命中者生效）
 
-port 定义与依赖清单分别有作用域：
+| 优先级 | 作用域 | 路径 | 可见范围 |
+| --- | --- | --- | --- |
+| 1 | 项目私有 | `<project>/gcpkg-ports/<port-id>/` | 仅当前项目 |
+| 2 | 用户级 | `$GCPKG_HOME/ports/<port-id>/` | 本机所有项目 |
+| 3 | 公共/外部根 | `--ports`、`GCPKG_PORTS` 与内置 `{plugins,sys-ports,ports}` | 所有项目 |
 
-| port 作用域 | 位置 | 可见性 |
-| --- | --- | --- |
-| project | `<project>/gcpkg-ports/<name>/` | 当前项目 |
-| user | `$GCPKG_HOME/ports/<name>/` | 本机所有项目 |
-| public | `--ports`、`GCPKG_PORTS`、引擎 `ports/` | 所有项目 |
+### 依赖清单作用域
 
-| 依赖清单 | 位置 | 生效条件 |
-| --- | --- | --- |
-| 项目特有 | `<project>/gcpkg.yaml` 的 `dependencies:` | 默认生效 |
-| 用户级 | `$GCPKG_HOME/gcpkg.yaml` 的 `dependencies:` | 项目写 `inherit_global: true` |
+| 清单位置 | 生效条件 |
+| --- | --- |
+| `<project>/gcpkg.yaml` 的 `dependencies:` | 默认始终生效 |
+| `$GCPKG_HOME/gcpkg.yaml` 的 `dependencies:` | 当项目 `gcpkg.yaml` 声明 `inherit_global: true` 时合并生效（项目声明优先） |
 
-同名依赖以项目声明优先。`gcpkg list` 会标出每个依赖实际命中的作用域。
+---
 
-## 版本（任意版本，仅需在项目中设置）
+## 3. 项目清单 `gcpkg.yaml` 完整示例
 
-```bash
-gcpkg versions fmt
-gcpkg add fmt@10.2.1 -C apps/demo
-gcpkg add zlib@1.2.13 -C apps/demo
-gcpkg build apps/demo
-```
-
-`PORT@VERSION` 会按以下优先级解析真实上游源码，并生成独立的 store key、prefix 和 manifest：
-
-1. 项目 `gcpkg.yaml` 中显式配置的 `url:` / `git:` / `dir:` / `ref:` / `commit:`；
-2. `ports/<name>/features.yaml` 中 `versions:` 声明的固定版本与 SHA256；
-3. `ports/<name>/build.lua` 的默认版本；
-4. 显式 `url_template` 或自动从 `build.lua` 默认 URL 推导版本模板（支持 `v` 前缀、下划线如 Boost `1_81_0`、短横线以及 GitHub `branch:<name>` / `commit:<sha>`）。
-
-不同项目可以锁定同一库的不同版本，也可以在项目 `options:` 中直接覆盖**传递依赖**的版本（例如依赖 `curl` 的同时指定 `options.openssl.version: "3.3.2"`）。如需严格只允许 `features.yaml` 显式列出的版本，可加 `--strict-versions` 或在 `gcpkg.yaml` 中设 `strict_versions: true`。
-
-## 项目级包选项覆盖（拒绝硬编码）
-
-任何包的可配置选项都可以在项目 `gcpkg.yaml` 的 `options:`（或内联在 `dependencies:` map 中）或通过 `gcpkg set` / `-o` 覆盖，无需修改 `ports/<name>/build.lua`：
+任何直接依赖或传递依赖的版本、模式、特性、编译宏、构建参数与依赖增删都可以在 `gcpkg.yaml` 中声明式覆盖，无需改动公共端口源码。不同选项组合会自动生成独立的输入寻址 Store Key，在同一 Store 中共存互不覆盖：
 
 ```yaml
+schema: 2
+name: demo
+inherit_global: false
+strict_versions: false
+frozen_lockfile: false
+
+# 声明项目内层构建系统（支持多系统按顺序串联）
+systems: ["cmake"]
+
+# 项目级 @capability 提供者覆盖（可选）
+providers:
+  "@http": "plugins/acquire/curl-http"
+
 dependencies:
-  - opencv@4.10.0
-  - ffmpeg@7.1
+  - ports/fmt--fmtlib@11.2.0
+  - ports/ffmpeg/avcodec[shared,x264]
+  - ports/curl
   - github:ocornut/imgui@v1.91.5
 
+# 对直接依赖或传递依赖进行精细覆盖
 options:
-  "*":                       # 项目级全局默认选项
+  "*":
     build_type: Release
     pic: true
-  opencv:
-    shared: true             # 或 static: true / linkage: both
-    defines:                 # 覆盖 CMake -D 定义（false 可移除默认定义）
-      BUILD_LIST: "core,imgproc,imgcodecs,dnn,videoio"
-      WITH_EIGEN: "ON"
-    add_dependencies: ["eigen"]
-    skip_post_install: false
-  ffmpeg:
-    args: ["--enable-network", "--enable-programs"]
-    remove_args: ["--disable-network", "--disable-programs"]
-    remove_dependencies: ["x265"]
-  openssl:
-    version: "3.3.2"         # 覆盖直接或传递依赖的版本
+  ports/fmt--fmtlib:
+    shared: true
+  ports/openssl/crypto:
+    version: "3.4.1"                 # 覆盖传递依赖版本
     env:
       CFLAGS: "-O3"
+  ports/opencv/core:
+    defines:
+      BUILD_LIST: "core,imgproc"     # 覆盖 CMake -D 定义
+    add_dependencies: ["ports/eigen"]
+  ports/ffmpeg/avcodec:
+    args: ["--enable-network"]
+    remove_args: ["--disable-network"]
 ```
 
-也可以通过命令行写入或临时覆盖：
+### 常用可覆盖选项
+
+| 分类 | 字段 |
+| --- | --- |
+| 身份与来源 | `version`、`mode`、`source`（`url`/`git`/`ref`/`tag`/`commit`/`branch`/`dir`/`sha256`/`strip`/`url_template`） |
+| 链接与构建类型 | `linkage`（`static`/`shared`/`both`）、`shared`/`static`、`build_type`、`pic`、`kind`、`generator`、`source_subdir` |
+| 参数与宏 | `defines` / `remove_defines`（CMake）、`options` / `remove_options`（Meson）、`args` / `build_args` / `remove_args`、`vars` / `targets` / `install_target`（Make） |
+| 环境与标志 | `env`、`cflags`、`cxxflags`、`cppflags`、`ldflags` |
+| 依赖与特性 | `features`、`dependencies`、`add_dependencies`、`remove_dependencies`、`dep_providers` |
+| 扩展与行为 | `patches`、`skip_post_install`、`exports` |
+
+也可通过命令行写入或临时覆盖：
 
 ```bash
-gcpkg set opencv:shared=true opencv:defines.BUILD_LIST=core,imgproc,dnn -C apps/demo
-gcpkg build apps/demo -o *:build_type=Debug -o zlib:shared=true
+gcpkg set ports/fmt--fmtlib:shared=true -C apps/demo
+gcpkg build apps/demo --ports ./plugins:./sys-ports:./ports -o '*:build_type=Debug'
 ```
 
-支持的可配置项包括：`version`、`source`（`url`/`git`/`ref`/`tag`/`commit`/`branch`/`dir`/`sha256`/`strip`/`submodules`/`url_template`）、`kind`（`auto`/`cmake`/`meson`/`autotools`/`make`/`gn`/`cargo`/`python`/`header`）、`shared`/`static`/`linkage`、`build_type`、`pic`、`defines`/`remove_defines`、`options`/`remove_options`（Meson）、`args`/`build_args`/`remove_args`、`vars`/`targets`/`install_target`（Make）、`generator`、`source_subdir`、`env`/`cflags`/`cxxflags`/`cppflags`/`ldflags`、`dependencies`/`add_dependencies`/`remove_dependencies`、`features`、`patches`、`pre_build_cmd`/`post_install_cmd`、`cmake_no_probe`、`configure_budget`、`skip_post_install`/`skip_tests`、`exports`。
+---
 
-不同选项组合会自动生成独立的变体 store key（`<name>-<version>-<hash>`），同一库同一版本的静态/动态或不同编译宏配置可在同一个 store 中共存，不会互相覆盖。
+## 4. 任意版本解析与零样板内联依赖
 
-## 零样板内联包与多来源后端
+### 版本解析顺序（`PORT@VERSION`）
 
-无需提前在 `ports/` 中编写 `build.lua`，项目可以直接消费任意 GitHub 仓库、Git 仓库、压缩包 URL 或本地目录，`gcpkg` 会自动探测构建系统（CMake / Meson / Autotools / Makefile / GN / Cargo / Python / 纯头文件）并自动发现导出的头文件、库与编译数据库：
+1. 项目 `gcpkg.yaml` 中显式配置的 `source`（`url`/`git`/`dir`）；
+2. 端口 `features.yaml` 中声明的固定版本与校验摘要；
+3. 端口 `url_template`（自动替换 `{version}` 及 `v`/下划线变体）。
+
+开启 `strict_versions: true` 或命令行传 `--strict-versions` 时，仅允许端口 `features.yaml` 显式声明的版本。
+
+### 零样板内联依赖（需安装 `plugins/adhoc`）
+
+无需编写本地端口目录，即可在 `dependencies:` 中直接引用外部源码：
 
 ```yaml
 dependencies:
@@ -109,26 +139,26 @@ dependencies:
   - git:https://github.com/org/repo.git@v2.0
   - url:https://example.com/libfoo-1.2.0.tar.gz
   - local:../vendor/mylib
-  - my-custom-lib
-
-options:
-  my-custom-lib:
-    version: "1.4.0"
-    git: "https://github.com/org/my-custom-lib.git"
-    ref: "v1.4.0"
-    kind: auto
-    defines:
-      MY_OPT: "ON"
 ```
 
-## 锁文件
+---
 
-`<project>/gcpkg.lock` 是 JSON，记录依赖规格、`inherit_global`、port roots、store 路径，以及实际解析出的 `key`、`variant`、`version`、`scope`、`port_dir`、`source`（含实际 URL 与 SHA256）、`options` 与 `compdb_entries`。`add` / `remove` / `set` 会把 resolved 清空并标记 `pending: true`；`install` / `build` 写回完整结果。锁文件适合提交到版本库，便于协作时复现同一组依赖与配置。
+## 5. 锁文件 `gcpkg.lock` 与前置校验（`--frozen`）
 
-## 项目构建文件
+每次 `gcpkg build` 完成后会在项目根目录生成 `<project>/gcpkg.lock`（JSON 格式），精确锁定：
+- 每个直接与传递依赖的四元组身份 `(port_id, version, mode, feature_hash, profile_id)`；
+- 最终解析出的 `slot_key`、构建期插件版本与 `provider_overrides`。
 
-`gcpkg.lua` 可定义 `build(ctx)`；`gcpkg.yaml` 可写 `dependencies`、`features`、`ports`、`system`、`commands` 等字段。只写 `gcpkg.yaml` 时，gcpkg 按声明的 `system` 驱动 CMake、GN、Meson、Conan、Makefile 等内层系统。需要显式构建逻辑时，`ctx.inject`、`ctx.inject_dir` 与 `ctx.inner()` 可访问注入文件和内层命令链。
+在 CI 或可复现发布环境中，可启用前置校验：
 
-## 编译数据库与代理
+```bash
+gcpkg build apps/demo --frozen --ports ./plugins:./sys-ports:./ports
+```
 
-`gcpkg build <project>` 安装依赖、构建项目，写出项目根 `compile_commands.json` 与 `.clangd`。`gcpkg compdb <project>` 只重建数据库。项目级代理配置与依赖清单共用一个 `gcpkg.yaml`，详见 [PROXY.md](PROXY.md)；工作区场景见 [MANAGED_WORKSPACES.md](MANAGED_WORKSPACES.md)。
+或在 `gcpkg.yaml` 中设置 `frozen_lockfile: true`。前置校验在**执行任何下载或编译之前**对照 `gcpkg.lock` 比对完整的四元组构图计划，任何版本、模式、特性或提供者漂移都会立即中断并报告差异。
+
+---
+
+## 6. 编译数据库（`compile_commands.json`）
+
+`gcpkg build <project>` 会自动汇总内层构建系统原生 compdb、编译拦截记录与依赖 manifest 中的 compdb，归一化文件路径后写出 `<project>/compile_commands.json` 与 `.clangd`，开箱支持 `clangd` 跨依赖源码精准跳转。详见 [DEPENDENCY_INJECTION.md](DEPENDENCY_INJECTION.md) 与 [TOOLCHAIN.md](TOOLCHAIN.md)。

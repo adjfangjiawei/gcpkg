@@ -1,29 +1,38 @@
-schema: 1
-port: implot--epezent
-version: "1.1"
-version_range: "1.0.0..6.99.99"
-license: "MIT"
-homepage: "https://github.com/epezent/implot"
-description: "Immediate mode 2D plotting library for Dear ImGui"
+schema: 2
+port: ports/implot--epezent
+version: '1.1'
+version_range: 1.0.0..6.99.99
+license: MIT
+homepage: https://github.com/epezent/implot
+description: Immediate mode 2D plotting library for Dear ImGui
+url_template: https://codeload.github.com/epezent/implot/tar.gz/refs/tags/v{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/epezent/implot/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/epezent/implot/tar.gz/refs/tags/v1.1"
-  strip: 1
-dependencies: ["imgui--ocornut"]
-channels:
-  vcpkg: "implot"
-
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/epezent/implot/tar.gz/refs/tags/v1.1
+      strip: 1
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies:
+    - ports/imgui--ocornut
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: implot
 features:
   default:
     default: true
-    description: "Install public headers"
+    description: Install public headers
     args: []
-    conflicts: ["vcpkg"]
-  vcpkg:
-    default: false
-    description: "Install via channels/vcpkg (implot) (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["default"]

@@ -34,19 +34,17 @@ struct RuntimeConfig {
     }
 };
 
-// Creates a fully initialized sandboxed Lua 5.4 state sharing `cfg`.
-// Used both for the main VM and for every concurrent worker VM.
-lua_State* createSandboxedState(RuntimeConfig* cfg);
+// Creates a fully initialized Lua 5.4 state sharing `cfg`.
+// `isWorker == true` sets `_G.GCPKG_WORKER_VM = true` inside the VM environment.
+lua_State* createSandboxedState(RuntimeConfig* cfg, bool isWorker = false);
 
-// Invokes `require(moduleName)[fnName](...)` inside a sandboxed VM.
-// Returns true on success (result left on top of stack), false on error
-// (error message left on top of stack).
+// Invokes `require(moduleName)[fnName](...)` inside a microkernel VM.
 bool callSandboxedModuleFn(lua_State* L, const std::string& moduleName,
                            const std::string& fnName, int nargs);
 
-// Concurrency & high-speed native C++ primitives registered on `gcpkg.sys`.
+// Generic concurrency & high-speed native C++ primitives registered on `gcpkg.sys`.
+// (NO business primitives like `parallel_download`!)
 int l_parallel_exec(lua_State* L);
-int l_parallel_download(lua_State* L);
 int l_parallel_map(lua_State* L);
 int l_parallel_dag(lua_State* L);
 int l_scan_ports(lua_State* L);

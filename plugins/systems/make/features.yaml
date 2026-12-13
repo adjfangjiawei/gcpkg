@@ -1,0 +1,40 @@
+schema: 2
+port: plugins/systems/make
+version: "2.0.0"
+version_range: "2.0.0..99.99.99"
+license: "Apache-2.0"
+homepage: "https://www.gnu.org/software/make/"
+description: "GNU Make build-system plugin (explicit ports/gmake--gnu + ports/posix-tools dependencies)"
+abi_surface: tool
+provides:
+  - { cap: "@build-system", traits: ["make"] }
+  - { cap: "@build-system:make" }
+plugin:
+  entry: "share/gcpkg/plugin.lua"
+permissions:
+  exec: true
+default_mode: builtin
+
+modes:
+  builtin:
+    build_dependencies: []
+    runtime_dependencies:
+      - "plugins/toolchain/c-toolchain"
+      - "ports/posix-tools"
+
+features:
+  gmake:
+    default: true
+    description: "Bundle ports/gmake--gnu"
+    runtime_requires: ["ports/gmake--gnu"]
+    conflicts: ["rules_only"]
+  rules_only:
+    default: false
+    description: "Install only Make Lua rules without bundling ports/gmake--gnu"
+    conflicts: ["gmake"]
+
+build_system:
+  name: make
+  priority: 210
+  aliases: ["makefile"]
+  markers: ["Makefile", "makefile", "GNUmakefile"]

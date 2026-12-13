@@ -1,0 +1,18 @@
+schema: 2
+port: ports/icu-data
+version: "76.1"
+version_range: "67.0.0..99.99.99"
+license: "Unicode-DFS-2016"
+homepage: "https://icu.unicode.org/"
+description: "Relocatable ICU Unicode/Locale data tables (active use.lua exports ICU_DATA)"
+exports_link_artifacts: false
+permissions:
+  fs_read: "*"
+default_mode: external
+modes:
+  external:
+    portable: true
+    mutates_host: false
+    build_dependencies: []
+    runtime_dependencies: []
+features: {}

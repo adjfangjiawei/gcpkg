@@ -1,0 +1,21 @@
+schema: 2
+port: plugins/channels/pkg
+version: "1.0.0"
+description: "FreeBSD pkg channel plugin — idempotent pkg query check-first & Package-Scoped Shadow Projection"
+provides:
+  - "@os-pkg-mgr"
+  - "@channel:pkg"
+when:
+  os: "freebsd"
+default_provider: true
+cache_impact: build
+permissions:
+  fs_read: "*"
+  exec: true
+  host_mutate: true
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "sys-ports/pkg-cli"
+  - "plugins/channels/external"

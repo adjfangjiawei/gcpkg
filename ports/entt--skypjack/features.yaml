@@ -1,65 +1,95 @@
-schema: 1
-port: entt--skypjack
-version: "4.0.0"
-version_range: "3.10.0..5.99.99"
-license: "MIT"
-homepage: "https://github.com/skypjack/entt"
-description: "Header-only fast and reliable Entity-Component System (ECS) and signal library for C++20"
+schema: 2
+port: ports/entt--skypjack
+version: 4.0.0
+version_range: 3.10.0..5.99.99
+license: MIT
+homepage: https://github.com/skypjack/entt
+description: Header-only fast and reliable Entity-Component System (ECS) and signal library for C++20
+url_template: https://codeload.github.com/skypjack/entt/tar.gz/refs/tags/v{version}
 abi_surface: header
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/skypjack/entt/tar.gz/refs/tags/v{version}"
-source:
-  url: "https://codeload.github.com/skypjack/entt/tar.gz/refs/tags/v4.0.0"
-  strip: 1
-  extract_paths: ["*/src/entt/*", "*/LICENSE"]
-dependencies: []
-channels:
-  apt: "libentt-dev"
-  dnf: "entt-devel"
-  brew: "entt"
-  pacman: "entt"
-  vcpkg: "entt"
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   cxx_standard:
-    type: "enum"
-    default: "20"
-    values: ["20", "23"]
-    description: "C++ standard for header probe compilation (requires C++20+)"
-
+    type: enum
+    default: '20'
+    values:
+    - '20'
+    - '23'
+    description: C++ standard for header probe compilation (requires C++20+)
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/skypjack/entt/tar.gz/refs/tags/v4.0.0
+      strip: 1
+      extract_paths:
+      - '*/src/entt/*'
+      - '*/LICENSE'
+    build_dependencies:
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    runtime_dependencies: []
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/apt
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/apt
+      package: libentt-dev
+    when:
+      os: linux
+  dnf:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/dnf
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/dnf
+      package: entt-devel
+    when:
+      os: linux
+  brew:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/brew
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/brew
+      package: entt
+    when:
+      os: macos
+  pacman:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/pacman
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/pacman
+      package: entt
+    when:
+      os: linux
+  vcpkg:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies:
+    - plugins/channels/vcpkg
+    runtime_dependencies: []
+    channel:
+      provider: plugins/channels/vcpkg
+      package: entt
 features:
   header-only:
     default: true
-    description: "Install entt headers into gcpkg store and compile probe translation unit"
-    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  system:
-    default: false
-    description: "Install via auto-detected OS channel (scope=system)"
-    requires: ["channels/system"]
-    conflicts: ["header-only", "apt", "dnf", "brew", "pacman", "vcpkg"]
-  apt:
-    default: false
-    description: "Install Debian/Ubuntu libentt-dev via channels/apt (scope=system)"
-    requires: ["channels/apt"]
-    conflicts: ["header-only", "system", "dnf", "brew", "pacman", "vcpkg"]
-  dnf:
-    default: false
-    description: "Install Fedora/RHEL entt-devel via channels/dnf (scope=system)"
-    requires: ["channels/dnf"]
-    conflicts: ["header-only", "system", "apt", "brew", "pacman", "vcpkg"]
-  brew:
-    default: false
-    description: "Install Homebrew entt via channels/brew (scope=system)"
-    requires: ["channels/brew"]
-    conflicts: ["header-only", "system", "apt", "dnf", "pacman", "vcpkg"]
-  pacman:
-    default: false
-    description: "Install Arch entt via channels/pacman (scope=system)"
-    requires: ["channels/pacman"]
-    conflicts: ["header-only", "system", "apt", "dnf", "brew", "vcpkg"]
-  vcpkg:
-    default: false
-    description: "Import entt via channels/vcpkg (scope=system)"
-    requires: ["channels/vcpkg"]
-    conflicts: ["header-only", "system", "apt", "dnf", "brew", "pacman"]
+    description: Install entt headers into gcpkg store and compile probe translation unit

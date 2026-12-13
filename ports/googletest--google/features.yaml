@@ -1,22 +1,29 @@
-schema: 1
-port: googletest--google
-version: "1.15.2"
-version_range: "1.0.0..6.99.99"
-license: "BSD-3-Clause"
-homepage: "https://google.github.io/googletest/"
-description: "Modular GoogleTest umbrella composing atomic gtest and gmock"
+schema: 2
+port: ports/googletest--google
+version: 1.15.2
+version_range: 1.0.0..6.99.99
+license: BSD-3-Clause
+homepage: https://google.github.io/googletest/
+description: Modular GoogleTest umbrella composing atomic gtest and gmock
+url_template: https://codeload.github.com/google/googletest/tar.gz/refs/tags/v{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/google/googletest/tar.gz/refs/tags/v{version}"
-dependencies: []
-
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   gtest:
     default: true
-    description: "Include googletest--google/gtest"
-    requires: ["googletest--google/gtest"]
+    description: Include googletest--google/gtest
+    runtime_requires:
+    - ports/googletest--google/gtest
   gmock:
     default: true
-    description: "Include GoogleMock"
-    requires: ["googletest--google/gmock"]
+    description: Include GoogleMock
+    runtime_requires:
+    - ports/googletest--google/gmock

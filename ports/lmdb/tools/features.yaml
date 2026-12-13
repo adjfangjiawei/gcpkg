@@ -1,17 +1,23 @@
-schema: 1
-port: lmdb/tools
-version: "1.0.2"
-version_range: "1.0.0..6.99.99"
-license: "OLDAP-2.8"
-homepage: "https://github.com/LMDB/lmdb"
-description: "Atomic LMDB CLI tools (mdb_copy, mdb_dump, mdb_load, mdb_stat) linking liblmdb"
+schema: 2
+port: ports/lmdb/tools
+version: 1.0.2
+version_range: 1.0.0..6.99.99
+license: OLDAP-2.8
+homepage: https://github.com/LMDB/lmdb
+description: Atomic LMDB CLI tools (mdb_copy, mdb_dump, mdb_load, mdb_stat) linking liblmdb
+url_template: https://codeload.github.com/LMDB/lmdb/tar.gz/refs/tags/LMDB_{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/LMDB/lmdb/tar.gz/refs/tags/LMDB_{version}"
-source:
-  strip: 1
-  url: "https://codeload.github.com/LMDB/lmdb/tar.gz/refs/tags/LMDB_1.0.2"
-dependencies: ["lmdb/lib"]
-
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    source:
+      strip: 1
+      url: https://codeload.github.com/LMDB/lmdb/tar.gz/refs/tags/LMDB_1.0.2
+    build_dependencies:
+    - plugins/acquire/http-tar
+    runtime_dependencies:
+    - ports/lmdb/lib
 features: {}

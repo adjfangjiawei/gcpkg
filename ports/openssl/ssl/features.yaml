@@ -1,54 +1,76 @@
-schema: 1
-port: openssl/ssl
+schema: 2
+port: ports/openssl/ssl
 version: "3.4.1"
-version_range: "3.0.0..8.99.99"
+version_range: "3.0.0..3.99.99"
 license: "Apache-2.0"
 homepage: "https://www.openssl.org"
-description: "OpenSSL atomic libssl TLS/QUIC/DTLS protocol library (depends on openssl-crypto)"
-abi_surface: c
-compat_ring: 0
+description: "OpenSSL atomic libssl TLS/DTLS/QUIC C library (~90 .c files, zero Perl, links ports/openssl/crypto)"
 url_template: "https://github.com/openssl/openssl/releases/download/openssl-{version}/openssl-{version}.tar.gz"
-source:
-  url: "https://github.com/openssl/openssl/releases/download/openssl-3.4.1/openssl-3.4.1.tar.gz"
-  strip: 1
-dependencies: ["openssl/crypto"]
-
-options:
-  shared:
-    type: "bool"
-    default: false
-    on_args: ["enable-shared"]
-    off_args: ["no-shared"]
-    description: "Build shared library"
-  asm:
-    type: "bool"
-    default: true
-    off_args: ["no-asm"]
-    description: "Enable assembly optimizations"
-  apps:
-    type: "bool"
-    default: false
-    off_args: ["no-apps"]
-    description: "Build CLI apps"
-  tests:
-    type: "bool"
-    default: false
-    off_args: ["no-tests"]
-    description: "Build unit tests"
-  docs:
-    type: "bool"
-    default: false
-    off_args: ["no-docs"]
-    description: "Build documentation"
-
+abi_surface: c
+default_mode: source
+modes:
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "libssl-dev"
+      provides_features: ["static", "shared"]
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/dnf"
+      package: "openssl-devel"
+      provides_features: ["static", "shared"]
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/brew"
+      package: "openssl@3"
+      provides_features: ["static", "shared"]
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pacman"
+      package: "openssl"
+      provides_features: ["static", "shared"]
+  source:
+    source:
+      url: "https://github.com/openssl/openssl/releases/download/openssl-3.4.1/openssl-3.4.1.tar.gz"
+      sha256: "002a2d6b30b58bf4bea46c43bdd96365aaf8daa6c428782aa4feee06da197df3"
+      strip: 1
+      extract_paths:
+        - "*/ssl/*"
+        - "*/crypto/packet.c"
+        - "*/include/*"
+    build_dependencies:
+      - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/acquire/http-tar"
+      - "plugins/acquire/source-acquire"
+      - "plugins/recipe"
+    runtime_dependencies:
+      - "ports/openssl/config"
+      - "ports/openssl/crypto"
 features:
-  static:
-    default: true
-    description: "Build static libssl.a"
-    args: ["no-shared"]
-    conflicts: ["shared"]
-  shared:
-    default: false
-    description: "Build shared libssl.so"
-    args: ["enable-shared"]
-    conflicts: ["static"]
+  static: { default: true, conflicts: [shared], description: "Build static libssl.a" }
+  shared: { default: false, conflicts: [static], description: "Build shared libssl.so" }

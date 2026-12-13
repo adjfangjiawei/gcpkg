@@ -1,0 +1,26 @@
+block_start: "# --- gcpkg managed proxy (use `gcpkg proxy`) ---"
+block_end: "# --- end gcpkg managed proxy ---"
+explicit_sources:
+  - "--no-proxy"
+  - "--proxy"
+  - "GCPKG_PROXY"
+  - "project gcpkg.yaml"
+  - "store config.yaml"
+  - "store gcpkg.yaml"
+default_ports:
+  http: 80
+  https: 443
+  socks4: 1080
+  socks4a: 1080
+  socks5: 1080
+  socks5h: 1080
+env_proxy_vars:
+  - "HTTPS_PROXY"
+  - "https_proxy"
+  - "HTTP_PROXY"
+  - "http_proxy"
+  - "ALL_PROXY"
+  - "all_proxy"
+env_no_proxy_vars:
+  - "NO_PROXY"
+  - "no_proxy"

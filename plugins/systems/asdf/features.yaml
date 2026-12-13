@@ -1,0 +1,27 @@
+schema: 2
+port: plugins/systems/asdf
+version: "2.0.0"
+version_range: "2.0.0..99.99.99"
+license: "MIT"
+homepage: "https://asdf.common-lisp.dev"
+description: "Common Lisp ASDF build-system plugin (SBCL/ECL isolated FASL cache & explicit ports/lisp)"
+abi_surface: tool
+provides:
+  - { cap: "@build-system", traits: ["asdf"] }
+  - { cap: "@build-system:asdf" }
+plugin:
+  entry: "share/gcpkg/plugin.lua"
+permissions:
+  exec: true
+default_mode: builtin
+
+modes:
+  builtin:
+    build_dependencies: []
+    runtime_dependencies:
+      - "ports/lisp"
+
+build_system:
+  name: asdf
+  priority: 120
+  markers: []

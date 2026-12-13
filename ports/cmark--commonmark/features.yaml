@@ -1,27 +1,36 @@
-schema: 1
-port: cmark--commonmark
-version: "0.31.1"
-version_range: "0.0.0..5.99.99"
-license: "BSD-2-Clause"
-homepage: "https://github.com/commonmark/cmark"
-description: "Umbrella meta port composing atomic libcmark library + optional cmark-cli (zero rebuild)"
+schema: 2
+port: ports/cmark--commonmark
+version: 0.31.1
+version_range: 0.0.0..5.99.99
+license: BSD-2-Clause
+homepage: https://github.com/commonmark/cmark
+description: Umbrella meta port composing atomic libcmark library + optional cmark-cli (zero rebuild)
+url_template: https://codeload.github.com/commonmark/cmark/tar.gz/refs/tags/{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/commonmark/cmark/tar.gz/refs/tags/{version}"
-dependencies: []
-
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   lib:
     default: true
-    description: "Include cmark--commonmark/lib"
-    requires: ["cmark--commonmark/lib"]
+    description: Include cmark--commonmark/lib
+    runtime_requires:
+    - ports/cmark--commonmark/lib
   cli:
     default: true
-    description: "Include atomic cmark-cli command-line converter"
-    requires: ["cmark--commonmark/cli"]
-    conflicts: ["no-cli"]
+    description: Include atomic cmark-cli command-line converter
+    conflicts:
+    - no-cli
+    runtime_requires:
+    - ports/cmark--commonmark/cli
   no-cli:
     default: false
-    description: "Library only (omit cmark-cli)"
-    conflicts: ["cli"]
+    description: Library only (omit cmark-cli)
+    conflicts:
+    - cli

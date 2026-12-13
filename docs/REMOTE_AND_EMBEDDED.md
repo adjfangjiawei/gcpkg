@@ -1,122 +1,104 @@
-# 远程开发、多范式传输与嵌入式烧录治理设计
+# 远程开发、多协议 Store 与嵌入式治理（Remote & Embedded）
 
-本文档定义 `gcpkg` 作为**面向 AI Agent 的无头 IDE（Headless IDE for Agents）**在异构开发场景下的统一远程与嵌入式治理架构，覆盖：
-
-1. **三类可配置远程通信范式**（全部支持，通过配置项切换）；
-2. **构建位置策略**（`auto` / `remote` / `local`）与**远端 `gcpkg` 运行时部署控制**；
-3. **嵌入式 Linux 与裸机/RTOS MCU 的交叉构建、烧录、串口监控与无头调试治理**。
-
-> **实施节奏**：当前阶段优先完成全量 port 注册表的底层治理（Step 1）；本文档作为统一设计基线，在核心治理完成后按模块落地实现。
+`gcpkg` 将远程 Store 传输、分布式编排与嵌入式烧录/监控/调试全部建模为正交可插拔插件，使本地单机、跨机 GPU 推理集群、嵌入式 Linux 板卡与裸机 MCU 共享一致的工作流。
 
 ---
 
-## 1. 远程通信范式（可配置多后端）
+## 1. 远程 Store 传输协议插件（`@store:<scheme>`）
 
-不同开发与企业网络环境对通信方式有截然不同的约束（跳板机/零开放端口 vs 极简容器 vs 内网高速构建集群）。`gcpkg` 抽象统一的 `gcpkg.transport` 逻辑协议层，**同时支持三种传输范式，并通过配置项 `remote.transport`（或命令行 `--transport=...`）切换**：
+使用任何远程 `--store <scheme>://...` 之前，须先在本地控制端 Store 中安装对应协议插件（未安装时立即报 `E_STORE_PROTOCOL_NOT_INSTALLED`）：
 
-| 范式标识 | 传输机制 | 适用场景 | 优缺点 |
+```bash
+PORTS="./plugins:./sys-ports:./ports"
+
+# 安装 SSH 协议（自动拉入显式依赖 ports/openssh--openssh 与 @container:tar）
+gcpkg install --ports "$PORTS" 'plugins/store[ssh]'
+
+# 按需安装其他协议插件
+gcpkg install --ports "$PORTS" 'plugins/store[websocket]'   # ws:// / wss://（依赖 ports/libwebsockets--warmcat）
+gcpkg install --ports "$PORTS" 'plugins/store[adb]'         # adb://（依赖 ports/android-platform-tools）
+gcpkg install --ports "$PORTS" 'plugins/store[cas]'         # 内容寻址分块增量同步与断点续传
+```
+
+### 支持的远程通信范式
+
+| 协议 / 范式 | URI 示例 | 底层机制与适用场景 |
+| --- | --- | --- |
+| **SSH（`ssh-stdio` / `ssh-exec`）** | `ssh://user@host[:port]/opt/store` | `ssh-stdio` 经单条 SSH 复用全双工 NDJSON JSON-RPC 2.0 + 分帧二进制流（零开放端口、复用 `~/.ssh/config` 与 `ssh-agent`）；`ssh-exec` 面向极简无常驻进程目标机 |
+| **WebSocket / TCP RPC** | `ws://host:port/store` / `wss://...` | 全双工低延迟 RPC，适合内网构建集群、多 Agent 并发连接与受控容器网 |
+| **ADB 设备直连** | `adb://<serial>/data/local/tmp/gcpkg-store` | 直连 Android 真机或带 ADB 的嵌入式板卡维护与运行包 |
+| **CAS 分块增量同步** | `plugins/store/cas` | 对大型产物（LLVM、Chromium、CUDA 运行库）按块 SHA-256 差量同步与断点续传，并支持对接只读 HTTP/S3/OCI 缓存 |
+
+---
+
+## 2. 远程安装、构建位置策略与两阶段原子提交
+
+当 `--store` 指向远程 URI 时，控制端、构建端与目标端三者的依赖完全隔离：
+
+| 场景 | 控制端 Store | 构建主机 | 远程目标 Store |
 | --- | --- | --- | --- |
-| **`ssh-stdio`（推荐默认）** | 通过标准 SSH 拉起远端 `gcpkg serve --stdio --store <dir>`（或附着远端 Unix Socket `<store>/run/gcpkgd.sock`），在单一全双工信道上运行 **NDJSON JSON-RPC 2.0 + 分帧二进制流** | 日常远程开发、强力远端构建机、多跳板机（`ProxyJump`）、Agent 实时交互 | 零防火墙端口、零额外鉴权（复用 `~/.ssh/config` 与 `ssh-agent`）；原生支持全双工结构化日志/工具溯源、任务取消、双向文件/compdb 同步及未来 `clangd` LSP 桥接 |
-| **`ssh-exec`** | 每次操作以一次性无状态 SSH 命令执行（`ssh host '...'` / `tar \| ssh`） | 极简目标机、无常驻进程权限、一次性离线同步与 CI 脚本 | 零远端守护进程、实现极简；无连接复用，不适合高频交互式取消或 LSP 复用 |
-| **`tcp-rpc`** | 远端运行轻量网络服务 `gcpkg serve --listen <host:port> --token <...>`，通过 TCP/HTTP2/WebSocket 提供全双工 JSON-RPC 与流式传输 | 受控内网构建农场、局域网多机协作、无 SSH 环境的容器集群或 Windows 构建节点 | 延迟最低、天然支持多 Agent 并发连接与持久任务队列；需管理端口开放与鉴权 Token/TLS |
+| **`--build-where=local`（本地/交叉编译后推送）** | `plugins/store[<scheme>]` + `plugins/migrate` | 使用 `build_dependencies@host` + 目标画像编译 `P` 与 `runtime_dependencies@target` | **仅接收 `runtime_dependencies` 与 `P` 的重定位产物**；目标机 **0 编译器、0 CMake、0 Ninja、0 `build_dependencies`** |
+| **`--build-where=remote`（远端原地编译）** | `plugins/store[<scheme>]`（同步最小端口定义与源码缓存） | 远端 `gcpkg` 安装 `build_dependencies` 并本地构建 | 远端落盘产物与 `runtime_dependencies` |
+| **`gcpkg run --store ssh://B/s P`** | `plugins/store[ssh]` | 无 | 仅运行远端 B 已安装的 `P` 与其 `runtime_dependencies` 闭包（零 `--ports` 路径透传） |
 
-无论底层选用哪种范式，上层语义完全一致：`probe`、`sync_runtime`、`sync_ports`、`install`、`build`、`cancel`、`compdb`、`migrate_info`、`flash`、`monitor`。
-
----
-
-## 2. 远程 Store 构建位置策略与运行时部署
-
-当 Store 或构建目标指向远端地址（如 `ssh://user@host[:port]/path` 或 `rpc://host:port/path`）时，构建位置与 `gcpkg` 本体同步策略完全可配置。
-
-### 2.1 构建位置策略（`remote.build_where` / `--build-where`）
-
-| 取值 | 行为 | 典型场景 |
-| --- | --- | --- |
-| **`auto`（默认）** | 经单次快速探测（OS/Arch、CPU 核数、编译器可用性、远端 `gcpkg` 状态、包作用域）自动决策 | 通用开发默认零心智负担 |
-| **`remote`** | 强制在远端主机原地编译与安装 | 本机为羸弱笔记本/Agent 沙箱，远端为多核强力服务器或目标架构主机 |
-| **`local`** | 强制在本机（或交叉编译）构建 -> 重写文本前缀 + `patchelf` -> 流式推送至远端 Store | 远端为无编译器、断网、资源受限的生产机/容器/嵌入式 Linux |
-
-**`auto` 默认决策规则：**
-1. **优先选择 `remote`**（前提：远端具备编译器或可自举 `llvm`）：
-   - 远端与本机 OS/Arch ABI 不一致；
-   - 本次安装包含 `scope = "system"` 的包（必须在目标宿主机原地执行）；
-   - 远端 CPU 核数 `>=` 本机核数，或远端已部署 `gcpkg` 运行时。
-2. **自动回退 `local`**（前提：本机可原生或交叉产出目标 ABI）：
-   - 远端无编译器（如极简 Docker / 生产机 / 无编译工具链的嵌入式 Linux）；
-   - 远端不可访问外部源码网络（进阶模式下亦支持：本机下载源码缓存推至远端 `<store>/cache/` 后由远端离线编译）。
-
-### 2.2 远端 `gcpkg` 本体与 Port 同步控制
-
-| 配置项 / 参数 | 可选值 | 说明 |
-| --- | --- | --- |
-| `--sync-gcpkg` / `remote.sync_gcpkg` | `auto`（默认）\| `always` \| `never` | 控制是否将自包含 `gcpkg` 运行时（`bin/gcpkg` + `lib/gcpkg/*.so` + `$ORIGIN/../lib/gcpkg` RPATH + `share/gcpkg/lua`）拷贝至远端；`auto` 仅在缺失或版本摘要不一致时增量同步 |
-| `--remote-gcpkg` / `remote.gcpkg_dir` | 绝对路径（默认 `<remote-store>`） | 指定远端部署 `gcpkg` 本体的独立目录（如 `/opt/gcpkg-runtime`），与包 Store 解耦 |
-| `--sync-ports` / `remote.sync_ports` | `minimal`（默认）\| `full` \| `never` | `minimal` 仅同步本次构建依赖闭包涉及的 port 定义；`full` 同步完整注册表 |
-
-### 2.3 配置示例（`config.yaml` / `gcpkg.yaml`）
+### 关键配置与参数
 
 ```yaml
+# config.yaml 或 gcpkg.yaml
 remote:
-  store: ssh://dev@build-server:22/srv/gcpkgstore
-  transport: ssh-stdio        # ssh-stdio | ssh-exec | tcp-rpc
-  build_where: auto           # auto | remote | local
-  sync_gcpkg: auto            # auto | always | never
-  gcpkg_dir: /opt/gcpkg-runtime
-  sync_ports: minimal         # minimal | full | never
-  ssh_key: ~/.ssh/id_ed25519
+  store: "ssh://dev@build-server:22/srv/gcpkg-store"
+  transport: "ssh-stdio"      # ssh-stdio | ssh-exec | tcp-rpc
+  build_where: "auto"         # auto | remote | local
+  sync_gcpkg: "auto"          # auto | always | never（同步前先执行 ABI 校验，不兼容报 E_REMOTE_GCPKG_ABI_MISMATCH）
+  gcpkg_dir: "/opt/gcpkg-runtime"
+  sync_ports: "minimal"       # minimal | full | never
+  ssh_key: "~/.ssh/id_ed25519"
 ```
+
+### 远程运行时可靠性保障与交互式日志/焦点穿透
+
+- **两阶段原子远端提交**：流式推送先落盘至 `<remote-store>/.gcpkg/incoming/<tx-id>/` 并完成完整性校验，校验通过后在远端 OS 锁保护下按“先原子移动 `pkg/` → 再原子移动 `manifest/`”提交；任意时刻断网不影响现网 Store。
+- **双流分离与 `GCPKG_CTRL_V1` 实时控制帧**：远端 SSH 执行默认使用 `ssh -T` 保持 `stdout`/`stderr` 严格双流分离与字节原样透传（仅 `stdin_mode: pty` 且已装 `plugins/io/pty` 时才启用 `ssh -tt`），协调器全生命周期持续排空全部远端输出并带 `[<host>:<alias>]` 前缀落盘，透传随机 `GCPKG_CTRL_NONCE` 解析 `READY`（含 `--advertise-host` 动态端口与可路由地址）、`INPUT_WAIT` 与 `INPUT_DONE`。
+- **远端插件输入焦点切换**：当远端机器上的可执行插件调用 `ctx.wait_input(...)` / `ctx.read_input_line(...)` 等待输入时，本地控制端实时高亮提示；按 `Ctrl+] f <alias>`（或 `Ctrl+] 1..9` / `Ctrl+] Tab`）即可将键盘输入经加密信道精准路由至该远端端口，按 `Ctrl+] e` 可发送远端 EOF，`kind = "secret"` 绝不落盘。详见 [PLUGINS_AND_RUNTIME.md](PLUGINS_AND_RUNTIME.md)。
+- **远端进程组回收与 TTL 心跳租约**：控制端退出、按 `Ctrl+C` 或网络断开时，远端监督进程自动回收整个进程组，防止 GPU 显存或后台浏览器进程泄漏。
+- **无 GPU 构建机向有 GPU 远端部署**：在无 GPU 的 CPU 机器 A 上编译依赖 `ports/nv-codec-headers--ffmpeg` 或 `ports/cuda-toolkit--nvidia` 的包（运行期插件使用 `plugins.compile`，不在 A 上 `dlopen`），部署到 GPU 机器 B 时跳过拷贝 `scope=system` 的 `sys-ports/nvidia-driver`，改为在 B 本机原地执行 `nvidia-driver[probe]` 校验真实驱动 ABI。
+- **远程 Port 注册表对称扩展**：与 `@store:<scheme>` 对称，可通过 `plugins/registry/http`（`@port-registry:http` / `@port-registry:https`）挂载远程 HTTP 端口注册表，详见 [PORTS.md](PORTS.md)。
 
 ---
 
-## 3. 嵌入式与无编译器目标设备治理
+## 3. 两层嵌入式与裸机 MCU 治理
 
-嵌入式设备与普通服务器有本质差异。`gcpkg` 按设备能力将嵌入式目标清晰划分为两层，避免强行套用同一种部署模型：
+### 3.1 第一层：嵌入式 Linux / SBC（Raspberry Pi、Jetson、RK3588、Android 等）
 
-### 3.1 第一层：嵌入式 Linux / SBC（有操作系统与文件系统，但通常无编译器）
+有操作系统与文件系统，但通常无本地编译器：
+1. 在宿主机或强力构建机交叉编译（如 `--target="os=linux,arch=aarch64,libc=glibc,stdlib=libstdc++"` 或 Android API 29 画像）；
+2. 通过 `plugins/store/ssh` 或 `plugins/store/adb` 推送纯 `runtime_dependencies` 闭包并在目标设备直接运行。
 
-典型设备：Raspberry Pi、Jetson、RK3588、OpenWrt、Buildroot/Yocto 设备、Android 设备。
+### 3.2 第二层：裸机 / RTOS MCU（STM32、ESP32、nRF52/53、RP2040/RP2350、RISC-V 等）
 
-- **构建范式**：在宿主机或强力构建机执行交叉编译（`--target=aarch64-linux-gnu --sysroot=...`），`build_where = local`（或委托给远程强力交叉编译服务器），完成前缀重写与 `patchelf`。
-- **部署传输后端**：
-  - 有网络（以太网 / Wi-Fi / USB Gadget RNDIS/ECM 虚拟网卡）：直接走 `ssh-stdio` 或 `ssh-exec`；
-  - USB 调试口（Android / 部分 Linux 板卡）：通过 Store 管理的 `adb` port 走 `adb push` / `adb shell`。
-
-### 3.2 第二层：裸机 / RTOS MCU（无操作系统、无文件系统、无编译器）
-
-典型设备：STM32、ESP32、nRF52/53、RP2040/RP2350、RISC-V MCU、i.MX RT（运行裸机或 FreeRTOS / Zephyr / RT-Thread）。
-
-此类设备上**不存在 Store 目录**，也不在设备上运行 `gcpkg`。治理边界分为四个标准阶段：
+设备无操作系统与 Store，全流程按四个正交阶段闭环，所有烧录、串口与调试能力均由独立插件提供：
 
 ```text
-[1. Host/Remote 交叉构建] -> [2. 烧录 Flash] -> [3. 串口/RTT 监控] -> [4. 无头调试]
-   store 内交叉工具链+HAL       可插拔烧录适配器      结构化日志回传 Agent    GDB/LLDB MI/DAP
+[1. 交叉构建] ──▶ [2. 烧录 Flash] ──▶ [3. 串口/RTT 监控] ──▶ [4. 无头调试]
+交叉工具链+HAL     plugins/flash/*      plugins/monitor/*     plugins/debug/*
 ```
 
-#### 阶段 1：确定性交叉构建与代码智能
-- 交叉编译器（`llvm` / `arm-none-eabi` / `riscv-none-elf`）、链接脚本与 MCU HAL/RTOS 库全部以原子 port 形式纳入 Store；
-- 构建产物为标准固件镜像（`.elf` / `.bin` / `.hex` / `.uf2`）+ 精确包含目标 `-target` / `--sysroot` / 宏定义的 `compile_commands.json`（供 Agent 侧 `clangd` 精准分析）。
+| 物理通道 / 协议 | 插件 / 底层工具端口 | 权限与作用域 |
+| --- | --- | --- |
+| **SWD / JTAG 调试探针** | `plugins/flash/probe-rs`、`plugins/flash/openocd` | 工具本身 `scope = "store"`；Linux `/etc/udev/rules.d/` 与 Windows WinUSB 规则为 `sys-ports/*`（`scope = "system"`） |
+| **USB Bootloader（DFU / UF2）** | `plugins/flash/dfu-util`、`plugins/flash/picotool` | 同上 |
+| **USB-UART 串口 Bootloader** | `plugins/flash/esptool` | 同上 |
+| **SPI/I2C 外部 Flash 编程器** | `plugins/flash/flashrom` | 同上 |
+| **串口 / RTT 监控与调试** | `plugins/monitor/{serial,rtt}`、`plugins/debug/{gdb-mi,lldb-dap}` | 输出结构化日志供无头脚本或 AI Agent 自动判定 |
 
-#### 阶段 2：烧录与硬件协议抽象（不膨胀 `gcpkg` 本体）
-`gcpkg` 的极简 C++ 内核**不内置**任何 USB/JTAG/SWD/I2C 底层驱动，而是定义声明式 `target.flash` 接口，由 **Store 内管理的标准工具 port** 提供具体物理协议适配：
-
-| 物理通道 / 协议 | 典型用途 | Store 管理的工具 Port | `scope` 说明 |
-| --- | --- | --- | --- |
-| **USB -> SWD / JTAG 调试探针** | STM32 / nRF / ARM / RISC-V 通用烧录、复位、单步调试与 RTT 日志 | `openocd`、`probe-rs`、`pyocd`、`stlink`（以及外部 SDK `jlink`） | 工具本身 `store`；宿主机 USB udev 规则标记 `system` |
-| **USB Bootloader（DFU / UF2 / Fastboot）** | 免调试器直接经 USB 烧录芯片内置 Bootloader | `dfu-util`（STM32 DFU）、`picotool`（RP2040 UF2）、`bossac`、`fastboot` | 同上 |
-| **USB-UART / 串口 Bootloader** | ESP32 / ESP8266 / AVR / STM32 串口下载 | `esptool`、`stm32flash`、`avrdude` | 同上 |
-| **板级外设总线（SPI / I2C / CAN）** | 注：I2C/SPI/CAN 通常是板内 MCU 与传感器/存储芯片间的通信总线，而非首选主机直连烧录口；但针对外部 SPI NOR/NAND Flash、BIOS 或 I2C EEPROM 编程器场景，可统一接入 | `flashrom`、`ch341prog`、`libftdi` | 同上 |
-
-> **系统权限边界治理**：USB 烧录器在 Linux 上依赖 `/etc/udev/rules.d/` 权限规则，Windows 上依赖 WinUSB/Zadig 驱动。这部分宿主机配置在 `gcpkg` 中严格归类为 **`scope = "system"`**，跨机迁移时由 `REINSTALL_SYSTEM_PORTS.txt` 明确提示重装，而工具链、SDK 与烧录工具本体保持 `scope = "store"` 可迁移。
-
-#### 阶段 3 & 4：面向 Agent 的闭环验证（`flash` -> `monitor` -> `debug`）
-在项目 `gcpkg.yaml` 中声明目标板卡与烧录/监控描述后，Agent 即可无头完成端到端硬件闭环：
+项目配置与 Remote HIL（远端硬件在环）示例：
 
 ```yaml
 targets:
   stm32f4-dev:
-    triple: thumbv7em-none-eabihf
+    profile: "os=none,arch=armv7,abi=eabihf"
     flash:
-      backend: probe-rs        # openocd | probe-rs | dfu-util | esptool | uf2 | flashrom | adb
+      backend: probe-rs        # probe-rs | openocd | dfu-util | esptool | picotool | flashrom
       chip: STM32F407VGTx
       protocol: swd
     monitor:
@@ -125,19 +107,4 @@ targets:
       baud: 115200
 ```
 
-```bash
-# 1. 交叉编译固件 + 生成 compile_commands.json
-gcpkg build --target-profile=stm32f4-dev
-
-# 2. 一键烧录并复位（也可通过远程带硬件板卡的 lab 服务器转发执行！）
-gcpkg flash --target-profile=stm32f4-dev
-
-# 3. 无头捕获串口/RTT 启动日志，供 Agent 自动判定通过或定位 HardFault
-gcpkg monitor --target-profile=stm32f4-dev --until="SELFTEST_OK" --timeout=15s
-
-# 4. 启动无头 GDB/LLDB 调试会话（支持通过 SSH 隧道连接到插着开发板的远端实验室主机）
-gcpkg debug --target-profile=stm32f4-dev
-```
-
-#### 远程硬件实验室（Remote HIL）组合能力
-由于 `transport` 与 `flash`/`monitor` 正交解耦，当开发板插在远端实验室主机 B 上、而 Agent 运行在云端或笔记本 A 上时，两者自然组合：**在强力构建机交叉编译 -> 通过 `ssh-stdio`/`tcp-rpc` 传输 `.elf` 到连接开发板的宿主 B -> 在 B 上调用 `probe-rs`/`openocd` 烧录并将 RTT/串口日志实时流回 Agent**。
+由于传输层（`plugins/store/{ssh,websocket}`）与烧录/监控插件完全正交，开发机或云端构建机可以交叉产出 `.elf` 后，经 SSH 转发至连接着实体开发板的远端实验室主机执行烧录，并将 RTT/串口日志实时流回本地。

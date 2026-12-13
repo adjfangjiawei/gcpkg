@@ -1,27 +1,36 @@
-schema: 1
-port: civetweb
-version: "v1.16"
-version_range: "1.0.0..6.99.99"
-license: "MIT"
-homepage: "https://github.com/civetweb/civetweb"
-description: "Umbrella meta port composing atomic civetweb-c + optional civetweb-cpp (zero rebuild)"
+schema: 2
+port: ports/civetweb
+version: v1.16
+version_range: 1.0.0..6.99.99
+license: MIT
+homepage: https://github.com/civetweb/civetweb
+description: Umbrella meta port composing atomic civetweb-c + optional civetweb-cpp (zero rebuild)
+url_template: https://codeload.github.com/civetweb/civetweb/tar.gz/refs/tags/{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/civetweb/civetweb/tar.gz/refs/tags/{version}"
-dependencies: []
-
+stdlib_support:
+- libstdc++
+- libc++
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+    - plugins/recipe
+    runtime_dependencies: []
 features:
   c:
     default: true
-    description: "Include civetweb/c"
-    requires: ["civetweb/c"]
+    description: Include civetweb/c
+    runtime_requires:
+    - ports/civetweb/c
   cpp:
     default: true
-    description: "Include atomic civetweb-cpp C++ wrapper"
-    requires: ["civetweb/cpp"]
-    conflicts: ["no-cpp"]
+    description: Include atomic civetweb-cpp C++ wrapper
+    conflicts:
+    - no-cpp
+    runtime_requires:
+    - ports/civetweb/cpp
   no-cpp:
     default: false
-    description: "Pure C server library only (omit civetweb-cpp)"
-    conflicts: ["cpp"]
+    description: Pure C server library only (omit civetweb-cpp)
+    conflicts:
+    - cpp

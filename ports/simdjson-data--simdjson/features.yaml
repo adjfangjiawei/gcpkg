@@ -1,64 +1,76 @@
-schema: 1
-port: simdjson-data--simdjson
-version: "a5b13ba"
-version_range: "..9999.99.99"
-license: "Apache-2.0"
-homepage: "https://github.com/simdjson/simdjson-data"
-description: "simdjson developer-mode JSON test/benchmark corpora (pinned a5b13babe65c1bba7186b41b43d4cbdc20a5c470)"
+schema: 2
+port: ports/simdjson-data--simdjson
+version: a5b13ba
+version_range: ..9999.99.99
+license: Apache-2.0
+homepage: https://github.com/simdjson/simdjson-data
+description: simdjson developer-mode JSON test/benchmark corpora (pinned a5b13babe65c1bba7186b41b43d4cbdc20a5c470)
+url_template: https://codeload.github.com/simdjson/simdjson-data/tar.gz/{version}
 abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
-compat_ring: 0
-url_template: "https://codeload.github.com/simdjson/simdjson-data/tar.gz/{version}"
-source:
-  url: "https://codeload.github.com/simdjson/simdjson-data/tar.gz/a5b13babe65c1bba7186b41b43d4cbdc20a5c470"
-  strip: 1
-  sha256: "aa5c4e199d05730116f3c9664a1897a75fde30dd9236334800eb83b08c6aba70"
-dependencies: ["systems/cmake"]
-
+stdlib_support:
+- libstdc++
+- libc++
 options:
   tests:
-    type: "bool"
+    type: bool
     default: false
-    description: "Run upstream verification/test suite during installation"
+    description: Run upstream verification/test suite during installation
   sanity:
-    type: "bool"
+    type: bool
     default: true
-    description: "Run consumer compile/link sanity probe after installation"
-
+    description: Run consumer compile/link sanity probe after installation
+default_mode: source
+modes:
+  source:
+    source:
+      url: https://codeload.github.com/simdjson/simdjson-data/tar.gz/a5b13babe65c1bba7186b41b43d4cbdc20a5c470
+      strip: 1
+      sha256: aa5c4e199d05730116f3c9664a1897a75fde30dd9236334800eb83b08c6aba70
+    build_dependencies:
+    - plugins/systems/cmake
+    - plugins/acquire/http-tar
+    - plugins/recipe
+    - plugins/systems/cc
+    runtime_dependencies: []
 features:
   data:
     default: true
-    description: "Install the complete pinned simdjson-data source tree, including CMakeLists and JSON corpora"
+    description: Install the complete pinned simdjson-data source tree, including CMakeLists and JSON corpora
     args: []
   no-data:
     default: false
-    description: "Opt out of installing the data tree"
+    description: Opt out of installing the data tree
     args: []
-    conflicts: ["data"]
+    conflicts:
+    - data
   cmake-data:
     default: true
-    description: "Configure an independent CMake consumer that add_subdirectory()s the installed tree and proves the four INTERFACE data targets"
+    description: Configure an independent CMake consumer that add_subdirectory()s the installed tree and proves the four INTERFACE
+      data targets
     args: []
   no-cmake-data:
     default: false
-    description: "Opt out of the independent data CMake consumer"
+    description: Opt out of the independent data CMake consumer
     args: []
-    conflicts: ["cmake-data"]
+    conflicts:
+    - cmake-data
   docs:
     default: true
-    description: "Install upstream README and license texts when present"
+    description: Install upstream README and license texts when present
     args: []
   no-docs:
     default: false
-    description: "Opt out of upstream documentation"
+    description: Opt out of upstream documentation
     args: []
-    conflicts: ["docs"]
+    conflicts:
+    - docs
   sanity:
     default: true
-    description: "Compile one real C++ translation unit so a data port still records a compile command"
+    description: Compile one real C++ translation unit so a data port still records a compile command
     args: []
   no-sanity:
     default: false
-    description: "Opt out of the C++ sanity translation unit"
+    description: Opt out of the C++ sanity translation unit
     args: []
-    conflicts: ["sanity"]
+    conflicts:
+    - sanity

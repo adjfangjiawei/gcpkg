@@ -1,0 +1,96 @@
+schema: 2
+# Layered platform macros and per-component atomic build metadata for `sys-ports/util-linux` (Boundary #48).
+release:
+  version: "2.40.2"
+  version_range: "2.38.0..2.99.99"
+  url: "https://www.kernel.org/pub/linux/utils/util-linux/v2.40/util-linux-2.40.2.tar.xz"
+
+macros:
+  base:
+    PACKAGE: '"util-linux"'
+    PACKAGE_NAME: '"util-linux"'
+    PACKAGE_VERSION: '"2.40.2"'
+    PACKAGE_STRING: '"util-linux 2.40.2"'
+    LIBUUID_VERSION: '"2.40.2"'
+    LIBBLKID_VERSION: '"2.40.2"'
+    LIBMOUNT_VERSION: '"2.40.2"'
+    LIBFDISK_VERSION: '"2.40.2"'
+    LIBSMARTCOLS_VERSION: '"2.40.2"'
+    HAVE_INTTYPES_H: 1
+    HAVE_STDINT_H: 1
+    HAVE_STDLIB_H: 1
+    HAVE_STRING_H: 1
+    HAVE_STRINGS_H: 1
+    HAVE_SYS_STAT_H: 1
+    HAVE_SYS_TYPES_H: 1
+    HAVE_FCNTL_H: 1
+    HAVE_ERRNO_H: 1
+    HAVE_LOCALE_H: 1
+    HAVE_STRNLEN: 1
+    HAVE_STRNDUP: 1
+    HAVE_MEMPCPY: 1
+    HAVE_QSORT_R: 1
+    _GNU_SOURCE: 1
+  posix:
+    HAVE_UNISTD_H: 1
+    HAVE_SYS_TIME_H: 1
+    HAVE_SYS_IOCTL_H: 1
+    HAVE_SYS_FILE_H: 1
+    HAVE_SYS_SOCKET_H: 1
+    HAVE_SYS_UN_H: 1
+    HAVE_SYS_RESOURCE_H: 1
+    HAVE_SYS_PARAM_H: 1
+    HAVE_SYS_MMAN_H: 1
+    HAVE_DIRENT_H: 1
+    HAVE_NANOSLEEP: 1
+    HAVE_USLEEP: 1
+    HAVE_FSYNC: 1
+    HAVE_GETRLIMIT: 1
+    HAVE_MKSTEMP: 1
+    HAVE_MKDTEMP: 1
+    HAVE_OPENAT: 1
+    HAVE_FSTATAT: 1
+    HAVE_UNLINKAT: 1
+    HAVE_DIRFD: 1
+    HAVE_POSIX_FADVISE: 1
+    HAVE_REALLOCARRAY: 1
+    HAVE_CLOCK_GETTIME: 1
+    HAVE_GETTIMEOFDAY: 1
+    HAVE_GETENV: 1
+    HAVE_SECURE_GETENV: 1
+    HAVE_TLS: 1
+  kernel:
+    linux:
+      HAVE_LINUX_BLKPG_H: 1
+      HAVE_LINUX_FD_H: 1
+      HAVE_LINUX_FS_H: 1
+      HAVE_LINUX_HDREG_H: 1
+      HAVE_LINUX_MAJOR_H: 1
+      HAVE_LINUX_VERSION_H: 1
+      HAVE_SYS_MOUNT_H: 1
+      HAVE_SYS_PRCTL_H: 1
+      HAVE_SYS_SYSMACROS_H: 1
+      HAVE_SYS_VFS_H: 1
+      HAVE_SYS_XATTR_H: 1
+      HAVE_SYS_RANDOM_H: 1
+      HAVE_GETRANDOM: 1
+      HAVE_PRCTL: 1
+      HAVE_LLSEEK: 1
+      HAVE_OPEN_TREE: 1
+      HAVE_MOVE_MOUNT: 1
+      HAVE_FSOPEN: 1
+      HAVE_FSCONFIG: 1
+      HAVE_FSMOUNT: 1
+      HAVE_MOUNT_SETATTR: 1
+      HAVE_STATX: 1
+      HAVE_SYS_SIGNALS_H: 0
+      USE_COLORS_BY_DEFAULT: 0
+  libc:
+    glibc:
+      HAVE_PROGRAM_INVOCATION_SHORT_NAME: 1
+      HAVE_ERR_H: 1
+      HAVE_DECL_CPU_ALLOC: 1
+    musl:
+      HAVE_PROGRAM_INVOCATION_SHORT_NAME: 1
+      HAVE_ERR_H: 1
+      HAVE_MEMPCPY: 1

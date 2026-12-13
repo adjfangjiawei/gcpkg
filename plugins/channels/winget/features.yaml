@@ -1,0 +1,21 @@
+schema: 2
+port: plugins/channels/winget
+version: "1.0.0"
+description: "Windows Package Manager (winget) channel plugin — idempotent winget list check & host-mutation guard"
+provides:
+  - "@os-pkg-mgr"
+  - "@channel:winget"
+when:
+  os: "windows"
+default_provider: true
+cache_impact: build
+permissions:
+  fs_read: "*"
+  exec: true
+  host_mutate: true
+plugin:
+  entry: "plugin.lua"
+build_dependencies: []
+runtime_dependencies:
+  - "sys-ports/winget-cli"
+  - "plugins/channels/external"
