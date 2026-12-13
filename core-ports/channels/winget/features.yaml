@@ -9,3 +9,14 @@ description: "Windows Package Manager (winget) install channel plugin"
 abi_surface: tool
 dependencies: []
 features: {}
+channel:
+  kind: os
+  platforms:
+  - windows
+  priority: 10
+  name: winget
+  bin: winget
+  platform_label: windows
+  prefix_env: [ProgramFiles]
+  default_prefix: "C:/Program Files"
+  install_cmd: [winget, install, --id, "{pkg}", --exact, --silent, --accept-package-agreements, --accept-source-agreements]

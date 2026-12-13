@@ -7,4 +7,36 @@ description: "FreeBSD OS platform plugin (POSIX paths, uname/getconf host probe,
 abi_surface: tool
 compat_ring: 0
 default_features: []
+platform:
+  id: freebsd
+  sep: "/"
+  list_sep: ":"
+  list_sep_pattern: "[^:]+"
+  case_insensitive: false
+  exe_suffixes: []
+  default_search_path: "/usr/local/bin:/usr/bin:/bin"
+  null_device: "/dev/null"
+  env_script_ext: ".sh"
+  os_title: FreeBSD
+  triple_suffix: "-unknown-freebsd"
+  shared_lib_ext: ".so"
+  aliases: [freebsd]
+  noop_candidates: ["/usr/bin/true"]
+  wrapper_shebang: "#!/bin/sh"
+  activate_shebang: "#!/bin/sh"
+  proxy_env_keys: [http_proxy, HTTP_PROXY, https_proxy, HTTPS_PROXY, all_proxy, ALL_PROXY]
+  no_proxy_env_keys: [no_proxy, NO_PROXY]
+  proxy_sources:
+    - { name: "HTTPS_PROXY/https_proxy", vars: [HTTPS_PROXY, https_proxy] }
+    - { name: "HTTP_PROXY/http_proxy", vars: [HTTP_PROXY, http_proxy] }
+    - { name: "ALL_PROXY/all_proxy", vars: [ALL_PROXY, all_proxy] }
+  no_proxy_vars: [NO_PROXY, no_proxy]
+probe_defaults:
+  os: freebsd
+  default_arch: x86_64
+  page_size: 4096
+  libc: freebsd-libc
+  interp: /libexec/ld-elf.so.1
+  cxx_stdlib: "libc++"
+  cpu_level: baseline
 features: {}

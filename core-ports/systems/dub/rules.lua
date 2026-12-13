@@ -3,22 +3,50 @@
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local toolchain = require("gcpkg.toolchain")
+local yaml = require("gcpkg.yaml")
+local _ruleDir = _G.GCPKG_RULE_DIR
+local _bsMeta = nil
+local function bs_meta()
+    if _bsMeta then return _bsMeta end
+    if _ruleDir then
+        local p = util.join(_ruleDir, "features.yaml")
+        if fs.isfile(p) then
+            local ok, parsed = pcall(yaml.parse, fs.read(p) or "")
+            if ok and type(parsed) == "table" and type(parsed.build_system) == "table" then
+                _bsMeta = parsed.build_system
+                return _bsMeta
+            end
+        end
+    end
+    _bsMeta = {}
+    return _bsMeta
+end
 local M = {}
+
+local function matches_any(name, pats)
+    for _, pat in ipairs(pats or {}) do
+        if name:match(pat) then return true end
+    end
+    return false
+end
 
 local function collect_artifacts(dir, libdir, bindir, depth, isWin)
     if depth > 2 or not fs.isdir(dir) then return end
+    local bm = bs_meta()
+    local excl = {}
+    for _, d in ipairs(bm.exclude_dirs or { ".git", ".dub", ".dub-build", ".dub-home" }) do excl[d] = true end
+    local libPats = bm.lib_patterns or { "%.a$", "%.so$", "%.so%.[%d%.]+$", "%.dylib$", "%.lib$" }
+    local winBinPats = bm.win_bin_patterns or { "%.exe$", "%.dll$" }
     for _, name in ipairs(fs.listdir(dir) or {}) do
-        if name ~= ".git" and name ~= ".dub" and name ~= ".dub-build" and name ~= ".dub-home" then
+        if not excl[name] then
             local p = util.join(dir, name)
             if fs.isdir(p) then
                 collect_artifacts(p, libdir, bindir, depth + 1, isWin)
             elseif fs.isfile(p) then
-                if name:match("%.a$") or name:match("%.so$") or name:match("%.so%.[%d%.]+$") or
-                   name:match("%.dylib$") or name:match("%.lib$") then
+                if matches_any(name, libPats) then
                     fs.copy(p, util.join(libdir, name))
-                elseif (isWin and (name:match("%.exe$") or name:match("%.dll$"))) or
+                elseif (isWin and matches_any(name, winBinPats)) or
                        (not isWin and not name:match("%.") and not name:match("^dub")) then
-                    -- Check ELF/Mach-O executable magic via fs.read_head so we never copy scripts/READMEs.
                     local head = fs.read_head and fs.read_head(p, 4) or nil
                     if isWin or (head and (head:sub(1, 4) == "\127ELF" or head:sub(1, 4) == "\207\250\237\254" or head:sub(1, 4) == "\206\250\237\254")) then
                         fs.copy(p, util.join(bindir, name))
@@ -48,7 +76,7 @@ function M.all(o)
         DUB_HOME = dubHome,
     })
     local isDebug = o.build_type and tostring(o.build_type):lower() == "debug"
-    local compiler = o.compiler or "ldc2"
+    local compiler = o.compiler or bs_meta().default_compiler or "ldc2"
     local cmd = {
         dub, "build",
         "--build=" .. (isDebug and "debug" or "release"),

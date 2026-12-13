@@ -1,22 +1,42 @@
 -- macOS (Darwin) host probe plugin (`core-ports/platforms/macos/probe.lua`).
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
-local abi = require("gcpkg.abi")
+local cxxRules = require("gcpkg.cxx_abi_rules")
+local yaml = require("gcpkg.yaml")
 
 local M = { name = "platform-macos", priority = 10, is_core_probe = true }
 
+local _portDir = _G.GCPKG_PORT_DIR
+local _pdef = nil
+local function pdef()
+    if _pdef then return _pdef end
+    if _portDir then
+        local p = util.join(_portDir, "features.yaml")
+        if fs.isfile(p) then
+            local ok, parsed = pcall(yaml.parse, fs.read(p) or "")
+            if ok and type(parsed) == "table" and type(parsed.probe_defaults) == "table" then
+                _pdef = parsed.probe_defaults
+                return _pdef
+            end
+        end
+    end
+    _pdef = {}
+    return _pdef
+end
+
 function M.probe(facts, helpers)
-    local rules = abi.rules(helpers and helpers.roots)
-    local osName = "darwin"
+    local pd = pdef()
+    local rules = cxxRules.rules()
+    local osName = pd.os or "darwin"
     local osDef = (rules.defaults_by_os or {})[osName] or {}
     facts.kernel_version = util.trim(helpers.capture_quiet({ "uname", "-r" }) or "")
-    facts.page_size = tonumber(util.trim(helpers.capture_quiet({ "getconf", "PAGESIZE" }) or "")) or 16384
-    facts.libc = osDef.libc or "libsystem"
+    facts.page_size = tonumber(util.trim(helpers.capture_quiet({ "getconf", "PAGESIZE" }) or "")) or tonumber(pd.page_size) or 16384
+    facts.libc = osDef.libc or pd.libc or "libsystem"
     facts.libc_version = util.trim(helpers.capture_quiet({ "sw_vers", "-productVersion" }) or "")
-    facts.interp = osDef.interp or "/usr/lib/dyld"
-    facts.cxx_stdlib = osDef.cxx_stdlib or "libc++"
-    facts.has_libcxx = fs.isfile("/usr/lib/libc++.1.dylib") or true
-    facts.cpu_level = "baseline"
+    facts.interp = osDef.interp or pd.interp or "/usr/lib/dyld"
+    facts.cxx_stdlib = osDef.cxx_stdlib or pd.cxx_stdlib or "libc++"
+    facts.has_libcxx = (pd.libcxx_path and fs.isfile(pd.libcxx_path)) or true
+    facts.cpu_level = pd.cpu_level or "baseline"
     facts.cpu_flags = {}
 end
 

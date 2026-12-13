@@ -9,3 +9,14 @@ description: "Linux Snap package install channel plugin"
 abi_surface: tool
 dependencies: []
 features: {}
+channel:
+  kind: os
+  platforms:
+  - linux
+  priority: 80
+  name: snap
+  bin: snap
+  platform_label: linux
+  default_prefix: /snap
+  bin_only: true
+  install_cmd: [snap, install, "--", "{pkg}"]

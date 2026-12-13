@@ -1,25 +1,27 @@
--- gcpkg.plugins -- Pure microkernel compile-time & prebuilt native plugin loader.
+-- gcpkg.plugins -- Pure microkernel compile-time & prebuilt native plugin runtime.
 --
--- ABI & Safety Contracts (ZERO OS/compiler/ABI hardcoding in kernel):
---   1. Host-vs-Target Isolation: native plugins run INSIDE the running `gcpkg`
---      process, so they ALWAYS target the host `gcpkg` binary's runtime ABI
---      (`host_runtime_abi`, discovered by auditing `gcpkg.exe` via `platform.binary()`
---      + `host_facts.collect()`), NEVER the active cross-compilation `--triplet`.
---   2. Source-First + Prebuilt ABI Fallback: default plugins ship as C/C++ source
---      and compile via the active toolchain driver plugin (`compile_shared_plugin`);
---      prebuilt binaries are verified via `gcpkg.abi.compare_host()` against
---      `host_runtime_abi` and fall back to source compilation if incompatible.
---   3. Dual C ABI Modes: `abi_mode = "gcpkg_vtable"` (default, portable versioned C
---      function-pointer table from `PluginABI.h`, zero `liblua` linking) and
---      `abi_mode = "lua_capi"` (standard `luaopen_*` C API).
---   4. Explicit Lua-Declared Exports: every plugin Lua descriptor MUST specify
---      `entrypoint` (and optionally an `exports` whitelist).
---   5. Multi-VM Concurrency & Trust Boundary: enforces `thread_safe` on worker
---      VMs and trusted-root validation before `dlopen`/`LoadLibrary`.
+-- Microkernel Iron Laws:
+--   1. ZERO concrete OS/ABI/compiler knowledge: shared-library extension comes
+--      from the active `platform` service, compilation delegates to the active
+--      `native_plugin_builder` service (targeting the RUNNING host, completely
+--      isolated from cross `--triplet`), and prebuilt ABI verification delegates
+--      100% to the axis-driven `gcpkg.abi` engine.
+--   2. Source-First + Prebuilt ABI Fallback: default plugins distribute source
+--      and compile into `<store>/.gcpkg/plugins/<hostAbiHash>/...` (never
+--      shared across mismatched hosts during remote migration!). Prebuilt
+--      binaries are checked against `host_runtime_abi` via `abi.compare_host`
+--      and fall back to source compilation if incompatible.
+--   3. Dual C ABI Modes: `gcpkg_vtable` (default, portable versioned C vtable
+--      from `PluginABI.h`, ZERO `liblua` linking) and `lua_capi`.
+--   4. Explicit Lua-Declared Exports: `entrypoint` is REQUIRED and `exports`
+--      strictly whitelists the Lua functions exposed to callers.
+--   5. Multi-VM Concurrency & Trust Boundary: worker VMs require `thread_safe=true`,
+--      and binaries must reside under trusted roots.
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local paths = require("gcpkg.paths")
-local platform = require("gcpkg.platform")
+local abi = require("gcpkg.abi")
+local bus = require("gcpkg.bus")
 
 local M = {
     _loaded = {},
@@ -27,11 +29,17 @@ local M = {
     _hostAbi = nil,
 }
 
+local function platform_svc()
+    return bus.select_service("platform")
+end
+
 function M.runtime_abi()
-    if gcpkg and gcpkg.sys and type(gcpkg.sys.plugin_abi) == "function" then
-        return gcpkg.sys.plugin_abi()
-    end
-    return { ext = "", abi_version = 1, lua_version_num = 0, lua_include_dirs = {} }
+    local rt = (gcpkg and gcpkg.sys and type(gcpkg.sys.plugin_abi) == "function")
+        and gcpkg.sys.plugin_abi()
+        or { abi_version = 1, lua_version_num = 0, lua_include_dirs = {} }
+    local pl = platform_svc()
+    rt.ext = (pl and pl.shared_lib_ext) or rt.ext or ""
+    return rt
 end
 
 function M.reset()
@@ -40,50 +48,62 @@ function M.reset()
     M._hostAbi = nil
 end
 
---- Discover the ABI of the running `gcpkg` executable itself via plugin-driven
--- `platform.binary()` + `host_facts.collect()` (zero OS/libc/ABI hardcoding).
+local function hash_str(s)
+    if gcpkg and gcpkg.sys and gcpkg.sys.sha256_str then
+        return gcpkg.sys.sha256_str(tostring(s or "")):sub(1, 16)
+    end
+    local h1, h2 = 0x811c9dc5, 0x050c5d1f
+    local str = tostring(s or "")
+    for i = 1, #str do
+        local b = str:byte(i)
+        h1 = ((h1 ~ b) * 0x01000193) & 0xffffffff
+        h2 = ((h2 ~ (b + (i & 0xff))) * 0x01000193) & 0xffffffff
+    end
+    return string.format("%08x%08x", h1, h2)
+end
+
+--- Discover the ABI of the RUNNING `gcpkg` executable itself via pure axis-driven
+-- `abi.probe_host()` + `abi.inspect_artifact(gcpkg.exe)`.
 function M.host_runtime_abi()
     if M._hostAbi then return M._hostAbi end
     local rt = M.runtime_abi()
-    local host = {}
-    local okHf, hfMod = pcall(require, "gcpkg.host_facts")
-    if okHf and hfMod then
-        local okC, hf = pcall(hfMod.collect, { skip_gpu = true })
-        if okC and type(hf) == "table" then host = util.deepcopy(hf) end
-    end
+    local hostFacts = abi.probe_host({ fast = true })
     local exePath = gcpkg and gcpkg.exe
-    local exeInfo = nil
+    local exeAudit = nil
     if type(exePath) == "string" and exePath ~= "" and fs.isfile(exePath) then
-        local binMod = platform.binary()
-        if binMod and type(binMod.inspect_file) == "function" then
-            local okI, info = pcall(binMod.inspect_file, exePath)
-            if okI and type(info) == "table" then exeInfo = info end
-        end
+        exeAudit = abi.inspect_artifact(exePath, { single_file = true })
     end
-    local exeFingerprint = ""
-    if type(exePath) == "string" and fs.isfile(exePath) then
-        local okN, netMod = pcall(require, "gcpkg.net")
-        if okN and netMod and type(netMod.sha256_cached) == "function" then
-            exeFingerprint = tostring(netMod.sha256_cached(exePath) or ""):sub(1, 16)
-        end
+    local exeSig = ""
+    if type(exePath) == "string" and fs.isfile(exePath) and gcpkg.sys.builtin_sha256 then
+        local okH, h = pcall(gcpkg.sys.builtin_sha256, exePath)
+        if okH and type(h) == "string" then exeSig = h:sub(1, 16) end
     end
+    local compactHost = abi.compact_host(hostFacts)
+    local json = require("gcpkg.json")
+    local hostHash = hash_str(table.concat({
+        tostring(rt.abi_version or ""),
+        tostring(rt.lua_version_num or ""),
+        tostring(rt.ext or ""),
+        exeSig,
+        json.encode(compactHost),
+    }, "|"))
     M._hostAbi = {
         runtime = rt,
-        host_facts = host,
-        exe_audit = exeInfo,
-        exe_fingerprint = exeFingerprint,
+        host_facts = hostFacts,
+        exe_audit = exeAudit,
+        exe_fingerprint = exeSig,
+        host_abi_hash = hostHash,
     }
     return M._hostAbi
 end
 
 local function is_trusted_path(absPath, extraRoots)
-    local isInside = platform.call("is_inside", absPath, absPath)
+    local pl = platform_svc()
     local function checkRoot(root)
         if type(root) ~= "string" or root == "" then return false end
         local canRoot = (fs.realpath and fs.realpath(root)) or util.abs(root)
-        local fn = platform.current() and platform.current().is_inside
-        if type(fn) == "function" then
-            return fn(absPath, canRoot)
+        if pl and type(pl.is_inside) == "function" then
+            return pl.is_inside(absPath, canRoot)
         end
         return absPath == canRoot or absPath:sub(1, #canRoot + 1) == canRoot .. "/"
     end
@@ -102,8 +122,8 @@ local function is_trusted_path(absPath, extraRoots)
     return false
 end
 
---- Verify whether a prebuilt native plugin binary is ABI-compatible with the
--- running `gcpkg` executable (100% delegated to `gcpkg.abi` + `platform.binary()`).
+--- Verify whether a native plugin binary is ABI-compatible with the RUNNING `gcpkg`
+-- host binary strictly via registered ABI axes (`abi.compare_host`).
 function M.check_abi(spec, binaryPath)
     local h = M.host_runtime_abi()
     local rt = h.runtime or {}
@@ -113,58 +133,26 @@ function M.check_abi(spec, binaryPath)
     if spec.lua_version_num and rt.lua_version_num and tonumber(spec.lua_version_num) ~= tonumber(rt.lua_version_num) then
         return false, "plugin lua_version=" .. tostring(spec.lua_version_num) .. " != runtime " .. tostring(rt.lua_version_num)
     end
-
-    local okAbi, abiMod = pcall(require, "gcpkg.abi")
-    if not (okAbi and abiMod) then return true, nil end
-
-    local binAudit = nil
-    local binMod = platform.binary()
-    if binMod and type(binMod.inspect_file) == "function" then
-        local okI, info = pcall(binMod.inspect_file, binaryPath)
-        if okI and type(info) == "table" then
-            binAudit = {
-                binary_count = 1, elf_count = 1,
-                static_only = info.is_static == true,
-                needed = info.needed or {},
-                isa_levels = info.isa_levels or {},
-                libc_flavors = info.libc_flavors or {},
-                cxx_runtimes = info.cxx_runtimes or {},
-                max_libc_versions = info.max_libc_versions or {},
-                max_stdlib_versions = info.max_stdlib_versions or {},
-                highest_ring = info.highest_ring or 0,
-            }
-            -- Guard against conflicting C++ runtimes inside the gcpkg process.
-            if h.exe_audit and type(h.exe_audit.cxx_runtimes) == "table" and #h.exe_audit.cxx_runtimes > 0
-               and type(info.cxx_runtimes) == "table" and #info.cxx_runtimes > 0 then
-                local hostSet = {}
-                for _, r in ipairs(h.exe_audit.cxx_runtimes) do hostSet[r] = true end
-                for _, r in ipairs(info.cxx_runtimes) do
-                    if not hostSet[r] then
-                        return false, "plugin C++ runtime '" .. tostring(r) ..
-                               "' conflicts with gcpkg host binary runtime (" ..
-                               table.concat(h.exe_audit.cxx_runtimes, ",") .. ")"
-                    end
-                end
-            end
+    local binAudit = abi.inspect_artifact(binaryPath, { single_file = true })
+    local pseudoManifest = {
+        name = spec.name or util.basename(binaryPath),
+        abi_surface = spec.abi_surface or "c",
+        abi = spec.abi or {},
+        binary_audit = binAudit,
+        elf_audit = binAudit,
+        host_exe_audit = h.exe_audit,
+    }
+    local cmp = abi.compare_host(pseudoManifest, h.host_facts or {}, {
+        allow_in_place = true,
+        host_exe_audit = h.exe_audit,
+        plugin_check = true,
+    })
+    if cmp and cmp.compatible == false then
+        local reasons = {}
+        for _, d in ipairs(cmp.diagnostics or {}) do
+            reasons[#reasons + 1] = tostring(d.code or "ABI") .. ": " .. tostring(d.message or d.detail or "")
         end
-    end
-
-    if type(spec.abi) == "table" or binAudit then
-        local pseudoManifest = {
-            name = spec.name or util.basename(binaryPath),
-            abi_surface = spec.abi_surface or "c",
-            abi = spec.abi or {},
-            binary_audit = binAudit,
-            elf_audit = binAudit,
-        }
-        local cmp = abiMod.compare_host(pseudoManifest, h.host_facts or {}, { allow_in_place = true })
-        if cmp and cmp.compatible == false then
-            local reasons = {}
-            for _, d in ipairs(cmp.diagnostics or {}) do
-                reasons[#reasons + 1] = tostring(d.code or "ABI") .. ": " .. tostring(d.message or "")
-            end
-            return false, table.concat(reasons, "; ")
-        end
+        return false, table.concat(reasons, "; ")
     end
     return true, nil
 end
@@ -191,14 +179,13 @@ local function bind_exports(rawMod, exportsSpec, label)
     return bound
 end
 
---- Load a compiled native shared-library plugin via its explicit Lua descriptor.
 function M.load(spec)
     assert(type(spec) == "table", "gcpkg.plugins.load: descriptor table required")
     assert(type(spec.path) == "string" and spec.path ~= "", "gcpkg.plugins.load: `path` required")
     assert(type(spec.entrypoint) == "string" and spec.entrypoint ~= "",
         "gcpkg.plugins.load: explicit `entrypoint` symbol must be declared by the plugin Lua script")
     assert(gcpkg and gcpkg.sys and type(gcpkg.sys.load_plugin) == "function",
-        "gcpkg.plugins: runtime does not support native plugin loading (gcpkg.sys.load_plugin)")
+        "gcpkg.plugins: runtime does not support native plugin loading")
     if _G.GCPKG_WORKER_VM and spec.thread_safe ~= true then
         error("native plugin '" .. tostring(spec.name or spec.path) ..
               "' is not marked `thread_safe = true` and cannot be loaded in a parallel worker VM")
@@ -239,52 +226,40 @@ end
 function M.get(name) return M._registered[name] end
 function M.list() return util.keys(M._registered) end
 
-local function plugin_cache_key(spec, h)
-    local tc = require("gcpkg.toolchain")
-    local lang = (spec.lang == "cxx" or spec.lang == "cpp") and "cxx" or "cc"
-    local rt = h.runtime or {}
-    local hf = h.host_facts or {}
+local function source_hash(spec)
     local parts = {
         tostring(spec.name),
         tostring(spec.entrypoint),
         tostring(spec.abi_mode or "gcpkg_vtable"),
-        lang,
-        tostring(rt.abi_version or ""),
-        tostring(rt.lua_version_num or ""),
-        tostring(rt.ext or ""),
-        tostring(h.exe_fingerprint or ""),
-        tostring(hf.os or "") .. "/" .. tostring(hf.arch or "") .. "/" .. tostring(hf.libc or "") .. "/" .. tostring(hf.libc_version or ""),
-        tostring(tc.fingerprint(lang)),
+        tostring(spec.lang or "c"),
     }
     for _, s in ipairs(spec.sources or {}) do
         parts[#parts + 1] = tostring(s)
         if fs.isfile(s) then
             local content = fs.read(s) or ""
-            parts[#parts + 1] = (gcpkg.sys.sha256_str and gcpkg.sys.sha256_str(content)) or tostring(#content)
+            parts[#parts + 1] = hash_str(content)
         end
     end
-    for _, f in ipairs(spec.cflags or {}) do parts[#parts + 1] = tostring(f) end
-    for _, f in ipairs(spec.ldflags or {}) do parts[#parts + 1] = tostring(f) end
-    local payload = table.concat(parts, "|")
-    if gcpkg.sys.sha256_str then
-        return gcpkg.sys.sha256_str(payload):sub(1, 16)
+    for _, k in ipairs(util.keys(spec)) do
+        local v = spec[k]
+        if type(v) == "table" and k ~= "sources" and k ~= "prebuilt" and k ~= "exports" and k ~= "abi" then
+            for _, item in ipairs(v) do parts[#parts + 1] = k .. "=" .. tostring(item) end
+        end
     end
-    return tostring(#payload)
+    return hash_str(table.concat(parts, "|"))
 end
 
---- Resolve & load a native plugin descriptor:
---   * If `spec.prebuilt` entries exist, checks ABI compatibility against the running
---     `gcpkg` host binary (`M.check_abi`). First compatible binary wins.
---   * Otherwise (default: source distribution), compiles `spec.sources` for the HOST
---     ABI via the active toolchain driver plugin (`compile_shared_plugin`), caches
---     under `<store>/.gcpkg/plugins/<name>-<hostAbiHash><ext>`, and loads it.
+--- Compile (source-first) or verify prebuilt native plugin for the RUNNING host ABI.
+-- Output cache is strictly partitioned by `host_abi_hash` under
+-- `<store>/.gcpkg/plugins/<host_abi_hash>/` so remote store migration never mixes
+-- native plugins across incompatible hosts.
 function M.build_and_load(spec)
     assert(type(spec) == "table", "gcpkg.plugins.build_and_load: descriptor table required")
     assert(type(spec.name) == "string" and spec.name ~= "", "gcpkg.plugins.build_and_load: `name` required")
     assert(type(spec.entrypoint) == "string" and spec.entrypoint ~= "",
         "gcpkg.plugins.build_and_load: explicit `entrypoint` symbol must be declared by the plugin Lua script")
 
-    -- Optional prebuilt fast-path (strictly verified against host gcpkg ABI)
+    -- Optional prebuilt fast-path (strictly verified against running host ABI)
     if type(spec.prebuilt) == "table" and spec.distribution ~= "source_only" then
         for _, cand in ipairs(spec.prebuilt) do
             local p = type(cand) == "table" and cand.path or tostring(cand)
@@ -304,14 +279,16 @@ function M.build_and_load(spec)
     local h = M.host_runtime_abi()
     local rt = h.runtime or {}
     local abiMode = spec.abi_mode or "gcpkg_vtable"
-    local hash = plugin_cache_key(spec, h)
-    local outDir = spec.out_dir or util.join(paths.state_root(), "plugins")
+    local srcHash = source_hash(spec)
+    local outDir = spec.out_dir or util.join(paths.state_root(), "plugins", h.host_abi_hash)
     local safeName = spec.name:gsub("[^%w_%-]", "_")
-    local outPath = util.join(outDir, safeName .. "-" .. hash .. (rt.ext or ""))
+    local outPath = spec.output or util.join(outDir, safeName .. "-" .. srcHash .. (rt.ext or ""))
 
     if not fs.isfile(outPath) then
-        fs.mkdirs(outDir)
-        local tc = require("gcpkg.toolchain")
+        fs.mkdirs(util.dirname(outPath))
+        local builder = bus.select_service("native_plugin_builder")
+        assert(builder and type(builder.compile_shared_plugin) == "function",
+            "gcpkg.plugins: no `native_plugin_builder` service registered to compile plugin '" .. tostring(spec.name) .. "'")
         local absSources = {}
         for i, s in ipairs(srcList) do absSources[i] = util.abs(s) end
         local includes = {}
@@ -322,19 +299,16 @@ function M.build_and_load(spec)
             for _, inc in ipairs(rt.lua_include_dirs or {}) do includes[#includes + 1] = inc end
         end
         for _, inc in ipairs(spec.includes or {}) do includes[#includes + 1] = inc end
-        tc.compile_shared_plugin({
+        local buildReq = util.merge(spec, {
             host_only = true,
             abi_mode = abiMode,
             lang = (spec.lang == "cxx" or spec.lang == "cpp") and "cxx" or "cc",
-            compiler = spec.compiler,
             sources = absSources,
             output = outPath,
             includes = includes,
-            cflags = spec.cflags or {},
-            ldflags = spec.ldflags or {},
-            log = spec.log,
             quiet = spec.quiet ~= false,
         })
+        builder.compile_shared_plugin(buildReq)
     end
 
     local mod = M.load({

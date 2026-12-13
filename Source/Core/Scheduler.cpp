@@ -111,6 +111,7 @@ struct ScannedPort {
     std::string id;
     std::string dir;
     bool hasFeatures = false;
+    bool hasPlugin = false;
 };
 
 void walkPortDir(const fs::path& dir, const std::string& rel,
@@ -120,7 +121,8 @@ void walkPortDir(const fs::path& dir, const std::string& rel,
         fs::path buildLua = dir / "build.lua";
         if (fs::is_regular_file(buildLua, ec) && !ec) {
             bool hasFeat = fs::is_regular_file(dir / "features.yaml", ec) && !ec;
-            out.push_back(ScannedPort{rel, dir.string(), hasFeat});
+            bool hasPlug = fs::is_regular_file(dir / "plugin.lua", ec) && !ec;
+            out.push_back(ScannedPort{rel, dir.string(), hasFeat, hasPlug});
         }
     }
     std::vector<std::string> childNames;
@@ -819,13 +821,15 @@ int l_scan_ports(lua_State* L) {
 
     lua_createtable(L, static_cast<int>(flat.size()), 0);
     for (std::size_t i = 0; i < flat.size(); ++i) {
-        lua_createtable(L, 0, 3);
+        lua_createtable(L, 0, 4);
         lua_pushlstring(L, flat[i].id.data(), flat[i].id.size());
         lua_setfield(L, -2, "id");
         lua_pushlstring(L, flat[i].dir.data(), flat[i].dir.size());
         lua_setfield(L, -2, "dir");
         lua_pushboolean(L, flat[i].hasFeatures ? 1 : 0);
         lua_setfield(L, -2, "has_features");
+        lua_pushboolean(L, flat[i].hasPlugin ? 1 : 0);
+        lua_setfield(L, -2, "has_plugin");
         lua_rawseti(L, -2, static_cast<lua_Integer>(i + 1));
     }
     return 1;

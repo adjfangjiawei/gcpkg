@@ -1,0 +1,18 @@
+schema: 1
+port: plugins/recipe-engine
+version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+compat_ring: 0
+license: Apache-2.0
+homepage: "https://github.com/adjfangjiawei/gcpkg"
+description: "Port recipe DSL, build-system & channel plugin loaders, options, atomic helpers, and install lifecycle plugin port"
+abi_surface: tool
+scope: store
+dependencies: []
+plugin:
+  detect:
+    skip_dirs: [".git", ".gcpkg", "build"]
+    max_depth: 2
+    c_extensions: [c]
+    cpp_extensions: [cc, cpp, cxx, hpp, hh, hxx]
+features: {}

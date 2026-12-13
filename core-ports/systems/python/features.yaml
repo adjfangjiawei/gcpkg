@@ -9,3 +9,13 @@ description: "Python build-system adapter rules (isolated pip/PEP-517 wheel/site
 abi_surface: tool
 dependencies: []
 features: {}
+build_system:
+  rule: python
+  priority: 80
+  markers:
+  - pyproject.toml
+  - setup.py
+  name: python
+  site_subdir: "lib/python3/site-packages"
+  parallel_env_vars: [NPY_NUM_BUILD_JOBS, CMAKE_BUILD_PARALLEL_LEVEL, MAX_JOBS]
+  version_env_vars: [SETUPTOOLS_SCM_PRETEND_VERSION, VCS_VERSIONING_PRETEND_VERSION]

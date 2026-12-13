@@ -9,3 +9,15 @@ description: "Fedora/RHEL/Rocky DNF install channel plugin"
 abi_surface: tool
 dependencies: []
 features: {}
+channel:
+  kind: os
+  platforms:
+  - linux
+  - unix
+  priority: 10
+  name: dnf
+  bin: dnf
+  platform_label: linux
+  default_prefix: /usr
+  lib_subdirs: [lib64, lib]
+  install_cmd: [dnf, install, -y, "--", "{pkg}"]

@@ -25,3 +25,10 @@ features:
     default: false
     description: "Install only gn.lua adapter rules without bundling gn/ninja (bootstrap-safe)"
     conflicts: ["gn", "ninja"]
+build_system:
+  rule: gn
+  priority: 20
+  markers:
+  - .gn
+  - BUILD.gn
+  name: gn

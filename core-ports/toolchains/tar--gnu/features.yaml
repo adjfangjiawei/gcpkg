@@ -9,6 +9,22 @@ abi_surface: tool
 compat_ring: 0
 url_template: "https://ftp.gnu.org/gnu/tar/tar-{version}.tar.xz"
 dependencies: []
+providers:
+  tar:
+    name: tar
+    priority: 100
+    priority_env: GCPKG_USE_EXTERNAL_TAR
+    extensions: [".tar.gz", ".tar.xz", ".tar.bz2", ".tar.zst", ".tgz", ".txz", ".tbz2", ".tar"]
+    gnu_args: ["--no-acls", "--no-selinux", "--no-xattrs", "--checkpoint=4000", "--checkpoint-action=echo=  expanding source tree: %T"]
+  unzip:
+    name: unzip
+    priority: 100
+    priority_env: GCPKG_USE_EXTERNAL_TAR
+    extensions: [".zip"]
+  builtin_archive:
+    name: builtin-archive
+    priority: 80
+    extensions: [".tar.gz", ".tar.xz", ".tar.bz2", ".tar.zst", ".tgz", ".txz", ".tbz2", ".tar", ".zip"]
 
 features:
   source:

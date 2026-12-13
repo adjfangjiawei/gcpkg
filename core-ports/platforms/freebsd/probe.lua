@@ -1,15 +1,36 @@
 -- FreeBSD host probe plugin (`core-ports/platforms/freebsd/probe.lua`).
+local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
+local yaml = require("gcpkg.yaml")
 local M = { name = "platform-freebsd", priority = 10, is_core_probe = true }
 
+local _portDir = _G.GCPKG_PORT_DIR
+local _pdef = nil
+local function pdef()
+    if _pdef then return _pdef end
+    if _portDir then
+        local p = util.join(_portDir, "features.yaml")
+        if fs.isfile(p) then
+            local ok, parsed = pcall(yaml.parse, fs.read(p) or "")
+            if ok and type(parsed) == "table" and type(parsed.probe_defaults) == "table" then
+                _pdef = parsed.probe_defaults
+                return _pdef
+            end
+        end
+    end
+    _pdef = {}
+    return _pdef
+end
+
 function M.probe(facts, helpers)
+    local pd = pdef()
     facts.kernel_version = util.trim(helpers.capture_quiet({ "uname", "-r" }) or "")
-    facts.page_size = tonumber(util.trim(helpers.capture_quiet({ "getconf", "PAGESIZE" }) or "")) or 4096
-    facts.libc = "freebsd-libc"
+    facts.page_size = tonumber(util.trim(helpers.capture_quiet({ "getconf", "PAGESIZE" }) or "")) or tonumber(pd.page_size) or 4096
+    facts.libc = pd.libc or "freebsd-libc"
     facts.libc_version = facts.kernel_version
-    facts.interp = "/libexec/ld-elf.so.1"
-    facts.cxx_stdlib = "libc++"
-    facts.cpu_level = "baseline"
+    facts.interp = pd.interp or "/libexec/ld-elf.so.1"
+    facts.cxx_stdlib = pd.cxx_stdlib or "libc++"
+    facts.cpu_level = pd.cpu_level or "baseline"
     facts.cpu_flags = {}
 end
 

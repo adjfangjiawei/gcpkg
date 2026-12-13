@@ -3,6 +3,24 @@
 -- inside the build directory so nothing touches $HOME.
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
+local yaml = require("gcpkg.yaml")
+local _ruleDir = _G.GCPKG_RULE_DIR
+local _bsMeta = nil
+local function bs_meta()
+    if _bsMeta then return _bsMeta end
+    if _ruleDir then
+        local p = util.join(_ruleDir, "features.yaml")
+        if fs.isfile(p) then
+            local ok, parsed = pcall(yaml.parse, fs.read(p) or "")
+            if ok and type(parsed) == "table" and type(parsed.build_system) == "table" then
+                _bsMeta = parsed.build_system
+                return _bsMeta
+            end
+        end
+    end
+    _bsMeta = {}
+    return _bsMeta
+end
 local M = {}
 
 local function copy_tree(src, dst)
@@ -30,12 +48,9 @@ function M.all(o)
     fs.mkdirs(prefix)
     fs.mkdirs(cacheDir)
 
-    local env = util.merge(o.env or {}, {
+    local env = util.merge(o.env or {}, bs_meta().default_env or {}, {
         npm_config_cache = cacheDir,
         npm_config_prefix = prefix,
-        npm_config_audit = "false",
-        npm_config_fund = "false",
-        npm_config_update_notifier = "false",
     })
 
     if o.mode == "copy" then

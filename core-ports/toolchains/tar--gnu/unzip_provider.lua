@@ -3,11 +3,16 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local exec = require("gcpkg.exec")
 local tools = require("gcpkg.tools")
+local yaml = require("gcpkg.yaml")
+
+local PORT_DIR = _G.GCPKG_PORT_DIR or ""
+local FMETA = (PORT_DIR ~= "" and yaml.parse_file(util.join(PORT_DIR, "features.yaml"))) or {}
+local PMETA = (type(FMETA.providers) == "table" and type(FMETA.providers.unzip) == "table") and FMETA.providers.unzip or {}
 
 local M = {
-    name = "unzip",
-    priority = 100,
-    extensions = { ".zip" },
+    name = tostring(PMETA.name or "unzip"),
+    priority = tonumber(PMETA.priority) or 100,
+    extensions = PMETA.extensions or { ".zip" },
 }
 
 local function env_truthy(name)

@@ -9,3 +9,9 @@ description: "Fortran Package Manager (fpm) build-system adapter rules (flang / 
 abi_surface: tool
 dependencies: []
 features: {}
+build_system:
+  rule: fpm
+  priority: 120
+  markers:
+  - fpm.toml
+  name: fpm

@@ -2,9 +2,29 @@
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local abi = require("gcpkg.abi")
+local cxxRules = require("gcpkg.cxx_abi_rules")
 local exec = require("gcpkg.exec")
+local yaml = require("gcpkg.yaml")
 
-local M = { format = "elf", _tools = nil }
+local _portDir = _G.GCPKG_PORT_DIR
+local _bmeta = nil
+local function bmeta()
+    if _bmeta then return _bmeta end
+    if _portDir then
+        local p = util.join(_portDir, "features.yaml")
+        if fs.isfile(p) then
+            local ok, parsed = pcall(yaml.parse, fs.read(p) or "")
+            if ok and type(parsed) == "table" and type(parsed.binary) == "table" then
+                _bmeta = parsed.binary
+                return _bmeta
+            end
+        end
+    end
+    _bmeta = {}
+    return _bmeta
+end
+
+local M = { format = bmeta().format or "elf", _tools = nil }
 
 local function read_head(path, nbytes)
     if fs.read_head then return fs.read_head(path, nbytes) end
@@ -60,10 +80,11 @@ end
 
 local function resolve_tools()
     if M._tools then return M._tools end
-    M._tools = {
-        readelf = resolve_bintool("readelf"),
-        nm = resolve_bintool("nm"),
-    }
+    local res = {}
+    for _, name in ipairs(bmeta().bintools or { "readelf", "nm" }) do
+        res[name] = resolve_bintool(name)
+    end
+    M._tools = res
     return M._tools
 end
 
@@ -75,7 +96,8 @@ local function lua_elf64_basic(path)
     local e_phoff = string.unpack("<I8", buf, 33)
     local e_phentsize = string.unpack("<I2", buf, 55)
     local e_phnum = string.unpack("<I2", buf, 57)
-    local machine = ({ [62] = "x86_64", [183] = "aarch64", [243] = "riscv64", [3] = "x86" })[e_machine] or tostring(e_machine)
+    local machMap = bmeta().elf_machines or {}
+    local machine = machMap[tostring(e_machine)] or machMap[e_machine] or tostring(e_machine)
     local interp, hasDynamic = nil, false
     if e_phoff > 0 and e_phnum > 0 and e_phentsize >= 56 then
         for i = 0, math.min(e_phnum - 1, 64) do
@@ -134,7 +156,7 @@ end
 
 function M.inspect_file(path, sectionInspectors)
     if not M.is_binary(path) then return nil end
-    local rules = abi.rules()
+    local rules = cxxRules.rules()
     local res = {
         path = path, machine = nil, is_static = false, interp = nil,
         needed = {}, rpaths = {},
@@ -154,9 +176,11 @@ function M.inspect_file(path, sectionInspectors)
             readelfOut = out
             local mach = out:match("Machine:%s*([^\r\n]+)")
             if mach then
-                if mach:find("X86%-64") or mach:find("x86%-64") then res.machine = "x86_64"
-                elseif mach:find("AArch64") then res.machine = "aarch64"
-                elseif mach:find("RISC%-V") then res.machine = "riscv64"
+                for _, mp in ipairs(bmeta().machine_patterns or {}) do
+                    if mp.pattern and mach:find(mp.pattern) then
+                        res.machine = mp.arch
+                        break
+                    end
                 end
             end
             local interp = out:match("%[Requesting program interpreter:%s*([^%]]+)%]")
@@ -239,7 +263,7 @@ function M.inspect_file(path, sectionInspectors)
         end
     end
     for _, soname in ipairs(res.needed) do
-        local ring, tag = abi.classify_soname(soname)
+        local ring, tag = cxxRules.classify_soname(soname)
         if ring > res.highest_ring then res.highest_ring = ring end
         if libcTagMap[tag] then add_unique(res.libc_flavors, seenLibc, libcTagMap[tag]) end
         if stdlibTagMap[tag] then add_unique(res.cxx_runtimes, seenCxx, stdlibTagMap[tag]) end
@@ -266,7 +290,7 @@ function M.inspect_archive(path, extraSigs)
     local ok, out, code = pcall(exec.capture, { tools.nm, "-g", path }, { toolchain = false })
     if not ok or code ~= 0 or type(out) ~= "string" then return nil end
     local runtimes, seen = {}, {}
-    local symMap = abi.stdlib_symbols()
+    local symMap = cxxRules.stdlib_symbols()
     for _, stdName in ipairs(util.keys(symMap)) do
         for _, sym in ipairs(symMap[stdName] or {}) do
             if out:find(sym, 1, true) then
@@ -323,16 +347,19 @@ function M.inspect_prefix(prefix, oldStore, opts, sectionInspectors, extraSigs)
         end
         return false
     end
-    for _, sub in ipairs({ "bin", "sbin" }) do
+    local bm = bmeta()
+    for _, sub in ipairs(bm.bin_subdirs or { "bin", "sbin" }) do
         for _, f in ipairs(walk_shallow(util.join(prefix, sub), 2)) do pushElf(f) end
     end
     local archives, seenRealAr = {}, {}
-    for _, sub in ipairs({ "lib", "lib64" }) do
+    local sharedPat = bm.shared_pattern or "%.so"
+    local archivePat = bm.archive_pattern or "%.a$"
+    for _, sub in ipairs(bm.lib_subdirs or { "lib", "lib64" }) do
         for _, f in ipairs(walk_shallow(util.join(prefix, sub), 2)) do
             local name = util.basename(f)
-            if name:match("%.so") then
+            if name:match(sharedPat) then
                 if pushElf(f) then summary.has_shared_libs = true end
-            elseif name:match("%.a$") then
+            elseif name:match(archivePat) then
                 local rp = (fs.realpath and fs.realpath(f)) or f
                 if not seenRealAr[rp] then
                     seenRealAr[rp] = true
@@ -383,7 +410,8 @@ function M.inspect_prefix(prefix, oldStore, opts, sectionInspectors, extraSigs)
     if summary.elf_count == 0 then summary.static_only = false end
 
     if opts.inspect_archives ~= false then
-        for i = 1, math.min(#archives, 12) do
+        local maxAr = tonumber(bm.max_archives_inspect) or 12
+        for i = 1, math.min(#archives, maxAr) do
             local ai = M.inspect_archive(archives[i], extraSigs)
             if ai then
                 for _, r in ipairs(ai.cxx_runtimes) do

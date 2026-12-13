@@ -8,6 +8,24 @@
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local toolchain = require("gcpkg.toolchain")
+local yaml = require("gcpkg.yaml")
+local _ruleDir = _G.GCPKG_RULE_DIR
+local _bsMeta = nil
+local function bs_meta()
+    if _bsMeta then return _bsMeta end
+    if _ruleDir then
+        local p = util.join(_ruleDir, "features.yaml")
+        if fs.isfile(p) then
+            local ok, parsed = pcall(yaml.parse, fs.read(p) or "")
+            if ok and type(parsed) == "table" and type(parsed.build_system) == "table" then
+                _bsMeta = parsed.build_system
+                return _bsMeta
+            end
+        end
+    end
+    _bsMeta = {}
+    return _bsMeta
+end
 local M = {}
 
 -- Resolve an LLD binary for rustc/cargo on ELF targets so rustc never falls
@@ -146,16 +164,22 @@ function M.all(o)
     fs.mkdirs(libdir)
     fs.mkdirs(bindir)
     local isWin = (toolchain.target_os and toolchain.target_os() == "windows") or (gcpkg.sys.os() == "windows")
+    local bm = bs_meta()
+    local function matches_any(name, pats)
+        for _, pat in ipairs(pats or {}) do
+            if name:match(pat) then return true end
+        end
+        return false
+    end
     for _, name in ipairs(fs.listdir(target) or {}) do
         local p = util.join(target, name)
         if fs.isfile(p) then
             local dest
-            if name:match("%.a$") or name:match("%.so$") or name:match("%.so%.[%d%.]+$") or
-               name:match("%.dylib$") or name:match("%.lib$") or name:match("%.rlib$") then
+            if matches_any(name, bm.lib_patterns or { "%.a$", "%.so$", "%.so%.[%d%.]+$", "%.dylib$", "%.lib$", "%.rlib$" }) then
                 dest = util.join(libdir, name)
-            elseif name:match("%.dll$") or name:match("%.exe$") then
+            elseif matches_any(name, bm.bin_patterns or { "%.dll$", "%.exe$" }) then
                 dest = util.join(bindir, name)
-            elseif not isWin and not name:match("%.d$") and not name:match("%.rmeta$") and not name:match("%.pdb$") then
+            elseif not isWin and not matches_any(name, bm.skip_patterns or { "%.d$", "%.rmeta$", "%.pdb$" }) then
                 local head = fs.read_head and fs.read_head(p, 4) or nil
                 if head and (head:sub(1, 4) == "\127ELF" or head:sub(1, 4) == "\207\250\237\254" or head:sub(1, 4) == "\206\250\237\254") then
                     dest = util.join(bindir, name)

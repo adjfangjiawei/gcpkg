@@ -9,3 +9,12 @@ description: "Cargo/Rust build-system adapter rules (isolated CARGO_HOME/target,
 abi_surface: tool
 dependencies: []
 features: {}
+build_system:
+  rule: cargo
+  priority: 40
+  markers:
+  - Cargo.toml
+  name: cargo
+  lib_patterns: ["%.a$", "%.so$", "%.so%.[%d%.]+$", "%.dylib$", "%.lib$", "%.rlib$"]
+  bin_patterns: ["%.dll$", "%.exe$"]
+  skip_patterns: ["%.d$", "%.rmeta$", "%.pdb$"]

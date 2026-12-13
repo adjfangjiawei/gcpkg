@@ -9,3 +9,14 @@ description: "openSUSE Zypper install channel plugin"
 abi_surface: tool
 dependencies: []
 features: {}
+channel:
+  kind: os
+  platforms:
+  - linux
+  priority: 10
+  name: zypper
+  bin: zypper
+  platform_label: linux
+  default_prefix: /usr
+  lib_subdirs: [lib64, lib]
+  install_cmd: [zypper, --non-interactive, install, "--", "{pkg}"]

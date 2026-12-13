@@ -9,3 +9,14 @@ description: "FreeBSD pkg install channel plugin"
 abi_surface: tool
 dependencies: []
 features: {}
+channel:
+  kind: os
+  platforms:
+  - freebsd
+  - unix
+  priority: 10
+  name: pkg
+  bin: pkg
+  platform_label: freebsd
+  default_prefix: /usr/local
+  install_cmd: [pkg, install, -y, "--", "{pkg}"]

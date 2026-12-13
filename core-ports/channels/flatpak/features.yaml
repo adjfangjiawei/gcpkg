@@ -9,3 +9,14 @@ description: "Linux Flatpak desktop application install channel plugin"
 abi_surface: tool
 dependencies: []
 features: {}
+channel:
+  kind: os
+  platforms:
+  - linux
+  priority: 70
+  name: flatpak
+  bin: flatpak
+  platform_label: linux
+  default_prefix: /var/lib/flatpak/exports
+  bin_only: true
+  install_cmd: [flatpak, install, -y, --noninteractive, "--", "{pkg}"]

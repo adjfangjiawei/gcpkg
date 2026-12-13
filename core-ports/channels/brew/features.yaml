@@ -9,3 +9,17 @@ description: "Homebrew (macOS / Linuxbrew) install channel plugin"
 abi_surface: tool
 dependencies: []
 features: {}
+channel:
+  kind: os
+  platforms:
+  - macos
+  - linux
+  - unix
+  priority: 15
+  name: brew
+  bin: brew
+  platform_label: macos/linux
+  prefix_cmd: [brew, --prefix]
+  prefix_candidates: [/opt/homebrew, /home/linuxbrew/.linuxbrew, /usr/local]
+  default_prefix: /usr/local
+  install_cmd: [brew, install, "--", "{pkg}"]

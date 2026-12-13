@@ -1,23 +1,13 @@
--- Windows OS platform plugin: drive-letter & UNC paths, case-insensitive
--- containment, .exe/.cmd/.bat executable lookup, PowerShell/Batch wrappers,
--- and Windows env/system proxy adapter.
-local M = {
-    id = "windows",
-    sep = "/",
-    list_sep = ";",
-    list_sep_pattern = "[^;]+",
-    case_insensitive = true,
-    exe_suffixes = { ".exe", ".cmd", ".bat" },
-    default_search_path = "",
-    null_device = "NUL",
-    env_script_ext = ".ps1",
-    os_title = "Windows",
-    triple_suffix = "-pc-windows-msvc",
-}
+-- Windows OS platform plugin (pure behavior over sibling `features.yaml` `platform:` data).
+local PORT_DIR = _G.GCPKG_PORT_DIR or ""
+local fdoc = (gcpkg and gcpkg.sys and gcpkg.sys.yaml_parse_file and PORT_DIR ~= "")
+    and gcpkg.sys.yaml_parse_file(PORT_DIR .. "/features.yaml") or {}
+local META = (type(fdoc) == "table" and type(fdoc.platform) == "table") and fdoc.platform or {}
 
-local function norm_slashes(p)
-    return (tostring(p or ""):gsub("\\", "/"))
-end
+local M = {}
+for k, v in pairs(META) do M[k] = v end
+
+local function norm_slashes(p) return (tostring(p or ""):gsub("\\", "/")) end
 
 function M.is_abs(p)
     local s = norm_slashes(p)
@@ -33,27 +23,15 @@ function M.join(...)
             if not saw then
                 saw = true
                 local drv, tail = raw:match("^(%a:)(.*)$")
-                if drv then
-                    prefix = drv .. "/"
-                    isAbs = true
-                    rest = tail
-                elseif raw:sub(1, 2) == "//" then
-                    prefix = "//"
-                    isAbs = true
-                    rest = raw:sub(3)
-                elseif raw:sub(1, 1) == "/" then
-                    prefix = "/"
-                    isAbs = true
-                    rest = raw:sub(2)
-                end
+                if drv then prefix = drv .. "/"; isAbs = true; rest = tail
+                elseif raw:sub(1, 2) == "//" then prefix = "//"; isAbs = true; rest = raw:sub(3)
+                elseif raw:sub(1, 1) == "/" then prefix = "/"; isAbs = true; rest = raw:sub(2) end
             end
             for seg in rest:gmatch("[^/]+") do
                 if seg == ".." then
                     if #parts > 0 and parts[#parts] ~= ".." then table.remove(parts)
                     elseif not isAbs then parts[#parts + 1] = seg end
-                elseif seg ~= "." then
-                    parts[#parts + 1] = seg
-                end
+                elseif seg ~= "." then parts[#parts + 1] = seg end
             end
         end
     end
@@ -61,10 +39,7 @@ function M.join(...)
     return prefix .. table.concat(parts, "/")
 end
 
-function M.basename(p)
-    local s = norm_slashes(p)
-    return s:match("([^/]+)/?$") or ""
-end
+function M.basename(p) return norm_slashes(p):match("([^/]+)/?$") or "" end
 
 function M.dirname(p)
     local s = norm_slashes(p):gsub("/+", "/"):gsub("/$", "")
@@ -93,12 +68,12 @@ function M.sanitize_host_path(p) return tostring(p or "") end
 
 function M.write_wrapper(path, body)
     local fs = require("gcpkg.fs")
-    fs.write(path, "@echo off\r\n" .. tostring(body or ""))
+    fs.write(path, (META.wrapper_header or "@echo off") .. "\r\n" .. tostring(body or ""))
 end
 
 function M.write_env_script(path, exports, prependVars, appendLines)
     local fs = require("gcpkg.fs")
-    local lines = { "# Source this file in PowerShell to load the gcpkg dependency environment." }
+    local lines = { META.env_script_header or "# gcpkg dependency environment" }
     for _, item in ipairs(exports or {}) do
         local q = tostring(item.value or ""):gsub("'", "''")
         lines[#lines + 1] = "$env:" .. item.key .. " = '" .. q .. "'"
@@ -118,35 +93,34 @@ function M.write_activate_script(path, lines)
     fs.write(path, table.concat(lines or {}, "\r\n") .. "\r\n")
 end
 
-local PROXY_KEYS = { "http_proxy", "HTTP_PROXY", "https_proxy", "HTTPS_PROXY", "all_proxy", "ALL_PROXY" }
-local NOPROXY_KEYS = { "no_proxy", "NO_PROXY" }
-local function first_nonempty(list)
-    for _, v in ipairs(list) do if type(v) == "string" and v ~= "" then return v end end
+local function first_env(vars)
+    local getenv = gcpkg.sys.getenv
+    for _, k in ipairs(vars or {}) do
+        local v = getenv(k)
+        if type(v) == "string" and v ~= "" then return v end
+    end
     return nil
 end
 
 function M.system_proxy_sources()
-    local getenv = gcpkg.sys.getenv
-    return {
-        { name = "HTTPS_PROXY/https_proxy", value = first_nonempty({ getenv("HTTPS_PROXY") or "", getenv("https_proxy") or "" }) },
-        { name = "HTTP_PROXY/http_proxy", value = first_nonempty({ getenv("HTTP_PROXY") or "", getenv("http_proxy") or "" }) },
-        { name = "ALL_PROXY/all_proxy", value = first_nonempty({ getenv("ALL_PROXY") or "", getenv("all_proxy") or "" }) },
-    }
+    local out = {}
+    for _, src in ipairs(META.proxy_sources or {}) do
+        out[#out + 1] = { name = src.name, value = first_env(src.vars) }
+    end
+    return out
 end
 
-function M.system_no_proxy()
-    local getenv = gcpkg.sys.getenv
-    return first_nonempty({ getenv("NO_PROXY") or "", getenv("no_proxy") or "" }) or ""
-end
+function M.system_no_proxy() return first_env(META.no_proxy_vars) or "" end
 
 function M.proxy_env(p)
     local out = {}
+    local pkeys, nkeys = META.proxy_env_keys or {}, META.no_proxy_env_keys or {}
     if p and not p.disabled and p.url then
-        for _, k in ipairs(PROXY_KEYS) do out[k] = p.url end
-        for _, k in ipairs(NOPROXY_KEYS) do out[k] = p.no_proxy or "" end
+        for _, k in ipairs(pkeys) do out[k] = p.url end
+        for _, k in ipairs(nkeys) do out[k] = p.no_proxy or "" end
     else
-        for _, k in ipairs(PROXY_KEYS) do out[k] = "" end
-        for _, k in ipairs(NOPROXY_KEYS) do out[k] = "*" end
+        for _, k in ipairs(pkeys) do out[k] = "" end
+        for _, k in ipairs(nkeys) do out[k] = "*" end
     end
     return out
 end

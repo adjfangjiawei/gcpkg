@@ -1,0 +1,29 @@
+schema: 1
+port: echo-client--gcpkg
+version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+compat_ring: 0
+license: Apache-2.0
+homepage: "https://github.com/adjfangjiawei/gcpkg"
+description: "Executable compiled-.so TCP echo network client plugin port (run_mode: task)"
+abi_surface: tool
+scope: store
+executable: true
+run_mode: task
+dependencies: []
+
+options:
+  host:
+    type: string
+    default: ""
+    description: "Server IPv4 address (empty = auto-discover from running echo-server--gcpkg service)"
+  port:
+    type: int
+    default: 0
+    description: "Server TCP port (0 = auto-discover from running echo-server--gcpkg service)"
+  message:
+    type: string
+    default: "hello-from-gcpkg-tcp-echo"
+    description: "Payload sent over TCP and verified against server echo reply"
+
+features: {}

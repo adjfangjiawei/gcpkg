@@ -9,3 +9,9 @@ description: "OCaml Dune build-system adapter rules (isolated _build dir, releas
 abi_surface: tool
 dependencies: []
 features: {}
+build_system:
+  rule: dune
+  priority: 100
+  markers:
+  - dune-project
+  name: dune

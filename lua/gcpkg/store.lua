@@ -96,7 +96,7 @@ function M.is_fresh(manifest, fingerprint)
     if manifest.prefix and tostring(manifest.prefix) ~= "" and not fs.isdir(manifest.prefix) then
         return false
     end
-    if type(manifest.compdb) ~= "string" or manifest.compdb == "" or not fs.isfile(manifest.compdb) then
+    if type(manifest.compdb) == "string" and manifest.compdb ~= "" and not fs.isfile(manifest.compdb) then
         return false
     end
     for _, p in ipairs(manifest.includes or {}) do

@@ -10,6 +10,38 @@ compat_ring: 0
 scope: "system"
 relocation_policy: "reinstall"
 dependencies: []
+toolchain_driver:
+  name: gcc
+  priority: 50
+  service_priority: 50
+  abi_family: gcc
+  opt_in_env: GCPKG_ALLOW_GCC_FALLBACK
+  default_cc: gcc
+  default_cxx: "g++"
+  default_linkage: shared
+  forced_stdlib: "libstdc++"
+  stdlib_support: ["libstdc++"]
+  stdlib_aliases:
+    gnu: "libstdc++"
+    "libstdc++": "libstdc++"
+    libstdcxx: "libstdc++"
+    "stdc++": "libstdc++"
+  aliases: [gnu, "g++"]
+  doctor_tools: [gcc, "g++", ar, ld]
+  cc_candidates: [gcc, gcc-15, gcc-14, gcc-13, gcc-12, gcc-11]
+  cxx_candidates: ["g++", "g++-15", "g++-14", "g++-13", "g++-12", "g++-11"]
+  build_type_flags:
+    debug: "-O0 -g"
+    relwithdebinfo: "-O2 -g"
+    minsizerel: "-Os -DNDEBUG"
+    release: "-O2 -DNDEBUG"
+  pic_flag: "-fPIC"
+  elf_comment_signatures:
+    - { pattern: "GCC:", lower: false, family: gcc }
+  compile_flag_spec:
+    compile_only: ["-c"]
+    preprocess: ["-E", "-M", "-MM"]
+    output: ["-o"]
 
 options:
   sdk_home:

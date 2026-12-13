@@ -3,9 +3,14 @@ local dir = _G.GCPKG_PORT_DIR
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 if dir then
-    local linuxBin = util.join(util.dirname(dir), "linux", "binary.lua")
+    local linuxDir = util.join(util.dirname(dir), "linux")
+    local linuxBin = util.join(linuxDir, "binary.lua")
     if fs.isfile(linuxBin) then
-        return gcpkg.sys.loadchunk(linuxBin)
+        local prev = _G.GCPKG_PORT_DIR
+        _G.GCPKG_PORT_DIR = linuxDir
+        local ok, mod = pcall(gcpkg.sys.loadchunk, linuxBin)
+        _G.GCPKG_PORT_DIR = prev
+        if ok then return mod end
     end
 end
 return {

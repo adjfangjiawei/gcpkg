@@ -102,12 +102,12 @@ function M.store_only(fn)
 end
 
 local function inside(path, root)
-    local okP, plat = pcall(require, "gcpkg.platform")
-    if okP and plat then
-        local res = plat.call("is_inside", path, root)
-        if res ~= nil then return res == true end
+    local okB, bus = pcall(require, "gcpkg.bus")
+    local pl = (okB and bus and not bus._activating) and bus.select_service("platform") or nil
+    if pl and type(pl.is_inside) == "function" then
+        return pl.is_inside(path, root) == true
     end
-    local sep = (okP and plat and plat.field("sep", "/")) or "/"
+    local sep = (pl and pl.sep) or "/"
     if root == sep then return path:sub(1, #sep) == sep end
     return path == root or path:sub(1, #root + #sep) == root .. sep
 end

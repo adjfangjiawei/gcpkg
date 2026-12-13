@@ -12,6 +12,10 @@ source:
   strip: 1
   url: "https://ftp.gnu.org/gnu/patch/patch-2.7.6.tar.xz"
 dependencies: ["systems/autotools"]
+provider:
+  name: patch
+  priority: 100
+  default_args: ["-p1", "--forward", "--batch"]
 
 features:
   default:

@@ -7,4 +7,34 @@ description: "HTTP/HTTPS downloader, SHA-256 hasher, and curl proxy adapter capa
 abi_surface: tool
 compat_ring: 0
 default_features: []
+providers:
+  curl:
+    name: curl
+    priority: 100
+    priority_env: GCPKG_USE_EXTERNAL_CURL
+    unreachable_exit_codes:
+      "2": "curl failed to initialize"
+      "3": "malformed probe URL"
+      "5": "could not resolve proxy"
+      "6": "could not resolve proxy host"
+      "7": "connection refused (no proxy listener)"
+      "28": "connection timed out"
+      "125": "probe process could not start"
+      "126": "probe process could not start"
+      "127": "curl is not available"
+    probe_clear_env:
+      http_proxy: ""
+      HTTP_PROXY: ""
+      https_proxy: ""
+      HTTPS_PROXY: ""
+      all_proxy: ""
+      ALL_PROXY: ""
+      no_proxy: "*"
+      NO_PROXY: "*"
+      CURL_HOME: ""
+      XDG_CONFIG_HOME: ""
+      GCPKG_CURL_CONFIG: ""
+      GIT_CONFIG_COUNT: ""
+      GIT_CONFIG_KEY_0: ""
+      GIT_CONFIG_VALUE_0: ""
 features: {}

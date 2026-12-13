@@ -9,3 +9,14 @@ description: "Windows Chocolatey install channel plugin"
 abi_surface: tool
 dependencies: []
 features: {}
+channel:
+  kind: os
+  platforms:
+  - windows
+  priority: 30
+  name: choco
+  bin: choco
+  platform_label: windows
+  prefix_env: [ChocolateyInstall]
+  default_prefix: "C:/ProgramData/chocolatey"
+  install_cmd: [choco, install, -y, "{pkg}"]

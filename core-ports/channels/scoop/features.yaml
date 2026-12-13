@@ -9,3 +9,17 @@ description: "Windows Scoop install channel plugin"
 abi_surface: tool
 dependencies: []
 features: {}
+channel:
+  kind: os
+  platforms:
+  - windows
+  priority: 20
+  name: scoop
+  bin: scoop
+  platform_label: windows
+  prefix_env: [SCOOP]
+  prefix_env_sub:
+    var: USERPROFILE
+    subdir: scoop
+  default_prefix: "C:/Users/Public/scoop"
+  install_cmd: [scoop, install, "{pkg}"]

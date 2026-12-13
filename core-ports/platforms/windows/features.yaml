@@ -7,4 +7,41 @@ description: "Windows OS platform plugin (drive-letter & UNC paths, .exe/.cmd/.b
 abi_surface: tool
 compat_ring: 0
 default_features: []
+platform:
+  id: windows
+  sep: "/"
+  list_sep: ";"
+  list_sep_pattern: "[^;]+"
+  case_insensitive: true
+  exe_suffixes: [".exe", ".cmd", ".bat"]
+  default_search_path: ""
+  null_device: NUL
+  env_script_ext: ".ps1"
+  os_title: Windows
+  triple_suffix: "-pc-windows-msvc"
+  shared_lib_ext: ".dll"
+  aliases: [windows, win32, win64, win, mingw, mingw32, mingw64, w64, msvc]
+  wrapper_header: "@echo off"
+  env_script_header: "# Source this file in PowerShell to load the gcpkg dependency environment."
+  proxy_env_keys: [http_proxy, HTTP_PROXY, https_proxy, HTTPS_PROXY, all_proxy, ALL_PROXY]
+  no_proxy_env_keys: [no_proxy, NO_PROXY]
+  proxy_sources:
+    - { name: "HTTPS_PROXY/https_proxy", vars: [HTTPS_PROXY, https_proxy] }
+    - { name: "HTTP_PROXY/http_proxy", vars: [HTTP_PROXY, http_proxy] }
+    - { name: "ALL_PROXY/all_proxy", vars: [ALL_PROXY, all_proxy] }
+  no_proxy_vars: [NO_PROXY, no_proxy]
+probe_defaults:
+  os: windows
+  default_arch: x86_64
+  page_size: 4096
+  libc: ucrt
+  cxx_stdlib: msvc-stl
+  cpu_level: baseline
+binary:
+  format: pe
+  magic: "MZ"
+  scan_subdirs: [bin, lib]
+  shared_pattern: "%.dll$"
+  archive_patterns: ["%.lib$", "%.a$"]
+  default_libc: ucrt
 features: {}

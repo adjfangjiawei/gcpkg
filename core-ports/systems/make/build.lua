@@ -8,6 +8,8 @@ return {
         fs.mkdirs(rulesDir)
         local src = util.join(ctx.port_dir, "rules.lua")
         fs.write(util.join(rulesDir, "make.lua"), assert(fs.read(src), "missing " .. src))
+        local fSrc = util.join(ctx.port_dir, "features.yaml")
+        if fs.isfile(fSrc) then fs.write(util.join(rulesDir, "features.yaml"), assert(fs.read(fSrc))) end
         return { includes = {}, libdirs = {}, libs = {}, binaries = {}, defines = {}, link_flags = {} }
     end,
     exports = { includes = {}, libdirs = {}, libs = {}, binaries = {} },

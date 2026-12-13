@@ -1,8 +1,16 @@
 local U = {}
 
+local _cachedPlat = nil
+
 local function plat()
-    local ok, p = pcall(require, "gcpkg.platform")
-    return (ok and p) and p.current() or nil
+    if _cachedPlat then return _cachedPlat end
+    local ok, bus = pcall(require, "gcpkg.bus")
+    if ok and bus and not bus._activating then
+        local p = bus.select_service("platform")
+        if p then _cachedPlat = p end
+        return p
+    end
+    return nil
 end
 
 function U.isabs(p)

@@ -9,3 +9,13 @@ description: "npm/Node.js build-system adapter rules (isolated npm_config_cache,
 abi_surface: tool
 dependencies: []
 features: {}
+build_system:
+  rule: npm
+  priority: 70
+  markers:
+  - package.json
+  name: npm
+  default_env:
+    npm_config_audit: "false"
+    npm_config_fund: "false"
+    npm_config_update_notifier: "false"

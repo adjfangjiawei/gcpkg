@@ -7,23 +7,43 @@
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local paths = require("gcpkg.paths")
+local yaml = require("gcpkg.yaml")
 
+local _portDir = _G.GCPKG_PORT_DIR
+local _dmeta = {}
+if _portDir then
+    local fp = util.join(_portDir, "features.yaml")
+    if fs.isfile(fp) then
+        local ok, parsed = pcall(yaml.parse, fs.read(fp) or "")
+        if ok and type(parsed) == "table" and type(parsed.toolchain_driver) == "table" then
+            _dmeta = parsed.toolchain_driver
+        end
+    end
+end
+
+local function list_to_set(list)
+    local s = {}
+    for _, v in ipairs(list or {}) do s[v] = true end
+    return s
+end
+
+local _flagSpecRaw = _dmeta.compile_flag_spec or {}
 local M = {
-    name = "gcc",
-    abi_family = "gcc",
-    aliases = { "gnu", "g++" },
-    default_cc = "gcc",
-    default_cxx = "g++",
-    default_linkage = "shared",
-    forced_stdlib = "libstdc++",
-    stdlib_support = { "libstdc++" },
-    stdlib_aliases = { gnu = "libstdc++", ["libstdc++"] = "libstdc++", libstdcxx = "libstdc++", ["stdc++"] = "libstdc++" },
-    doctor_tools = { "gcc", "g++", "ar", "ld" },
-    elf_comment_signatures = { { pattern = "GCC:", lower = false, family = "gcc" } },
+    name = _dmeta.name or "gcc",
+    abi_family = _dmeta.abi_family or "gcc",
+    aliases = _dmeta.aliases or {},
+    default_cc = _dmeta.default_cc or "gcc",
+    default_cxx = _dmeta.default_cxx or "g++",
+    default_linkage = _dmeta.default_linkage or "shared",
+    forced_stdlib = _dmeta.forced_stdlib or "libstdc++",
+    stdlib_support = _dmeta.stdlib_support or {},
+    stdlib_aliases = _dmeta.stdlib_aliases or {},
+    doctor_tools = _dmeta.doctor_tools or {},
+    elf_comment_signatures = _dmeta.elf_comment_signatures or {},
     compile_flag_spec = {
-        compile_only = { ["-c"] = true },
-        preprocess = { ["-E"] = true, ["-M"] = true, ["-MM"] = true },
-        output = { ["-o"] = true },
+        compile_only = list_to_set(_flagSpecRaw.compile_only),
+        preprocess = list_to_set(_flagSpecRaw.preprocess),
+        output = list_to_set(_flagSpecRaw.output),
     },
 }
 
@@ -76,8 +96,8 @@ function M.resolve_compiler(kind, tc, opts)
     opts = opts or {}
     local isCxx = (kind == "cxx")
     local names = isCxx
-        and { "g++", "g++-15", "g++-14", "g++-13", "g++-12", "g++-11" }
-        or  { "gcc", "gcc-15", "gcc-14", "gcc-13", "gcc-12", "gcc-11" }
+        and (_dmeta.cxx_candidates or { "g++" })
+        or  (_dmeta.cc_candidates or { "gcc" })
 
     if opts.fallback and getenv("GCPKG_ALLOW_GCC_FALLBACK") ~= "1" then
         return nil
@@ -172,16 +192,13 @@ function M.isa_flag(isa, arch)
 end
 
 function M.build_type_flags(bt)
-    bt = tostring(bt or "Release"):lower()
-    if bt == "debug" then return "-O0 -g"
-    elseif bt == "relwithdebinfo" then return "-O2 -g"
-    elseif bt == "minsizerel" then return "-Os -DNDEBUG"
-    end
-    return "-O2 -DNDEBUG"
+    local btf = _dmeta.build_type_flags or {}
+    local key = tostring(bt or "Release"):lower()
+    return btf[key] or btf.release or "-O2 -DNDEBUG"
 end
 
 function M.pic_flag()
-    return "-fPIC"
+    return _dmeta.pic_flag or "-fPIC"
 end
 
 function M.std_flag(lang, std)

@@ -2,8 +2,9 @@
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local execMod = require("gcpkg.exec")
+local _cmeta = require("gcpkg.channels").channel_meta()
 
-local M = { name = "vcpkg", kind = "foreign" }
+local M = { name = _cmeta.name or "vcpkg", kind = _cmeta.kind or "foreign" }
 
 local function nonempty_env(k)
     local v = gcpkg.sys.getenv(k)
@@ -14,10 +15,11 @@ end
 local function default_triplet()
     local osName = gcpkg.sys.os()
     local arch = gcpkg.sys.arch()
-    local a = (arch == "arm64" or arch == "aarch64") and "arm64" or "x64"
-    if osName == "windows" then return a .. "-windows" end
-    if osName == "macos" or osName == "darwin" then return a .. "-osx" end
-    return a .. "-linux"
+    local am = _cmeta.arch_map or {}
+    local om = _cmeta.os_suffix_map or {}
+    local a = am[arch] or am.default or "x64"
+    local o = om[osName] or om.default or "linux"
+    return a .. "-" .. o
 end
 
 local function parse_flags(flags, includes, libdirs, libs, defines, others)

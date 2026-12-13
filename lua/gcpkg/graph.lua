@@ -10,8 +10,13 @@ local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local yaml = require("gcpkg.yaml")
 local features = require("gcpkg.features")
-local optionsMod = require("gcpkg.options")
+local bus = require("gcpkg.bus")
 local M = {}
+
+local function get_options_mod()
+    local ok, mod = pcall(require, "gcpkg.options")
+    return ok and mod or nil
+end
 
 function M.dep_name(dep)
     if type(dep) == "table" then
@@ -65,26 +70,41 @@ end
 -- Worker initializer invoked once per isolated C++ Lua VM before batches run.
 function M._init_worker(shared)
     _G.GCPKG_WORKER_VM = true
-    require("gcpkg.build_rules").install_loader()
+    bus.install_loader()
+    if type(shared) == "table" and type(shared.plugin_files) == "table" and #shared.plugin_files > 0 then
+        bus.activate_list(shared.plugin_files)
+    else
+        bus.ensure_activated()
+    end
+    gcpkg.bus = bus
     gcpkg.util = util
     gcpkg.path = util.join
     gcpkg.fs = fs
     gcpkg.log = require("gcpkg.log")
     gcpkg.yaml = yaml
     gcpkg.json = require("gcpkg.json")
-    gcpkg.recipe = require("gcpkg.recipe")
-    gcpkg.platform = require("gcpkg.platform")
-    gcpkg.providers = require("gcpkg.providers")
+    gcpkg.abi = require("gcpkg.abi")
     gcpkg.plugins = require("gcpkg.plugins")
-    local port = require("gcpkg.port")
-    if type(shared) == "table" and type(shared.roots) == "table" then
-        port.set_roots(shared.roots)
+    setmetatable(gcpkg, {
+        __index = function(self, key)
+            if type(key) ~= "string" then return nil end
+            local modName = "gcpkg." .. key
+            if bus._modules[modName] ~= nil then
+                local ok, mod = pcall(require, modName)
+                if ok and mod ~= nil then rawset(self, key, mod); return mod end
+            end
+            return nil
+        end,
+    })
+    local okP, port = pcall(require, "gcpkg.port")
+    if okP and port and type(shared) == "table" and type(shared.roots) == "table" then
+        port.roots = shared.roots
     end
-    gcpkg.port = port
     gcpkg.import = function(name)
-        local dir = port.find(name)
+        local p = require("gcpkg.port")
+        local dir = p.find(name)
         if not dir then error("gcpkg.import: port '" .. tostring(name) .. "' not found") end
-        local fspec = port.features_file(dir) or {}
+        local fspec = p.features_file(dir) or {}
         local prevDir, prevMeta = _G.GCPKG_PORT_DIR, _G.GCPKG_PORT_META
         _G.GCPKG_PORT_DIR = dir
         _G.GCPKG_PORT_META = fspec
@@ -100,7 +120,8 @@ end
 -- Worker entrypoint invoked concurrently across isolated C++ Lua VMs by
 -- `gcpkg.sys.parallel_map`. Returns serializable metadata (no functions).
 function M._load_port_batch(batch)
-    require("gcpkg.build_rules").install_loader()
+    bus.install_loader()
+    bus.ensure_activated()
     local results = {}
     for i, item in ipairs(batch or {}) do
         local dir = item.dir
@@ -200,7 +221,7 @@ function M.ports(roots)
             jobs = workers,
             init_module = "gcpkg.graph",
             init_fn = "_init_worker",
-            shared = { roots = roots or {} },
+            shared = { roots = roots or {}, plugin_files = bus.discovered_plugins() },
         })
         for _, res in ipairs(mapped) do
             if res.ok and type(res.value) == "table" then
@@ -265,8 +286,9 @@ end
 -- plus any project-level dependency overrides (`dependencies`, `add_dependencies`,
 -- `remove_dependencies`).
 function M.deps(entry, requests, name, allOpts)
+    local optionsMod = get_options_mod()
     local portName = name or (entry and entry.spec or {}).name
-    local portOpts = allOpts and portName and optionsMod.for_port(allOpts, portName) or {}
+    local portOpts = (optionsMod and allOpts and portName) and optionsMod.for_port(allOpts, portName) or {}
     local out
     if portOpts.dependencies ~= nil then
         out = util.deepcopy(portOpts.dependencies)
@@ -294,7 +316,7 @@ function M.deps(entry, requests, name, allOpts)
                 end
             end
             local localReq = util.deepcopy(requests or {})
-            if portOpts.features then
+            if optionsMod and portOpts.features then
                 optionsMod.apply_features_to_requests(localReq, portName, portOpts.features)
             end
             local resolved, f = pcall(features.resolve, fspec.features or fspec,
@@ -304,10 +326,12 @@ function M.deps(entry, requests, name, allOpts)
                     out[#out + 1] = r
                 end
             end
-            local okM, mopts = pcall(optionsMod.resolve_manifest, fspec, portName, portOpts)
-            if okM and mopts then
-                for _, r in ipairs(mopts.requires or {}) do
-                    out[#out + 1] = r
+            if optionsMod then
+                local okM, mopts = pcall(optionsMod.resolve_manifest, fspec, portName, portOpts)
+                if okM and mopts then
+                    for _, r in ipairs(mopts.requires or {}) do
+                        out[#out + 1] = r
+                    end
                 end
             end
         end

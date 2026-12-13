@@ -198,11 +198,12 @@ function M.abi_compare(manifest, targetHost, opts, helpers)
     if helpers.ring < helpers.abi.RING.KERNEL_DRIVER or helpers.driver_binding == "dlopen-stub" then
         return false
     end
-    local audit = manifest.elf_audit or {}
+    local cxxRules = require("gcpkg.cxx_abi_rules")
+    local audit = manifest.binary_audit or manifest.elf_audit or {}
     local artAbi = manifest.abi or {}
     local hasCuda = audit.has_nv_fatbin == true
     for _, soname in ipairs(audit.needed or {}) do
-        local sr, stag = helpers.abi.classify_soname(soname)
+        local sr, stag = cxxRules.classify_soname(soname)
         if sr == helpers.abi.RING.KERNEL_DRIVER and tostring(stag):match("^cuda") then
             hasCuda = true
         end

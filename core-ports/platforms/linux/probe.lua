@@ -3,8 +3,28 @@
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local abi = require("gcpkg.abi")
+local cxxRules = require("gcpkg.cxx_abi_rules")
+local yaml = require("gcpkg.yaml")
 
 local M = { name = "platform-linux", priority = 10, is_core_probe = true }
+
+local _portDir = _G.GCPKG_PORT_DIR
+local _pdef = nil
+local function pdef()
+    if _pdef then return _pdef end
+    if _portDir then
+        local p = util.join(_portDir, "features.yaml")
+        if fs.isfile(p) then
+            local ok, parsed = pcall(yaml.parse, fs.read(p) or "")
+            if ok and type(parsed) == "table" and type(parsed.probe_defaults) == "table" then
+                _pdef = parsed.probe_defaults
+                return _pdef
+            end
+        end
+    end
+    _pdef = {}
+    return _pdef
+end
 
 local function trim(s)
     return util.trim(tostring(s or ""))
@@ -12,9 +32,8 @@ end
 
 local function arch_key(arch)
     local a = tostring(arch or ""):lower()
-    if a == "amd64" then return "x86_64" end
-    if a == "arm64" then return "aarch64" end
-    return a
+    local aliases = pdef().arch_aliases or {}
+    return aliases[a] or a
 end
 
 local function detect_kernel_and_page(helpers)
@@ -22,7 +41,7 @@ local function detect_kernel_and_page(helpers)
     if kernel == "" then
         kernel = trim(helpers.capture_quiet({ "uname", "-r" }) or "")
     end
-    local pageSize = tonumber(trim(helpers.capture_quiet({ "getconf", "PAGESIZE" }) or "")) or 4096
+    local pageSize = tonumber(trim(helpers.capture_quiet({ "getconf", "PAGESIZE" }) or "")) or tonumber(pdef().page_size) or 4096
     return kernel, pageSize
 end
 
@@ -38,7 +57,7 @@ local function detect_cpu_flags(arch)
             end
         end
     end
-    local level = abi.detect_cpu_level(flags, arch)
+    local level = cxxRules.detect_cpu_level(flags, arch)
     return level, flags
 end
 
@@ -114,7 +133,7 @@ local function detect_libc(osName, arch, rules, helpers)
                 return flavor, ver, interp_for(flavor)
             end
         end
-        local defFlavor = osDef.libc or abi.default_libc_for_os(osName)
+        local defFlavor = osDef.libc or cxxRules.default_libc_for_os(osName)
         local firstLine = out:match("^([^\r\n]+)") or out
         local ver = firstLine:match("([23]%.%d+[%.%d]*)%s*$")
                  or firstLine:match("%)%s+([%d%.]+)")
@@ -132,7 +151,7 @@ local function detect_libc(osName, arch, rules, helpers)
         end
     end
 
-    local defFlavor = osDef.libc or abi.default_libc_for_os(osName)
+    local defFlavor = osDef.libc or cxxRules.default_libc_for_os(osName)
     if not foundInterps[defFlavor] then
         for flavor, interp in pairs(foundInterps) do
             return flavor, nil, interp
@@ -184,7 +203,7 @@ local function detect_cxx_runtimes(arch, rules, helpers)
 end
 
 function M.probe(facts, helpers)
-    local rules = abi.rules(helpers and helpers.roots)
+    local rules = cxxRules.rules()
     local osName = facts.os or "linux"
     local arch = facts.arch
     local kernel, pageSize = detect_kernel_and_page(helpers)
@@ -197,7 +216,7 @@ function M.probe(facts, helpers)
     facts.libc = libc
     facts.libc_version = libcVer
     facts.interp = interp
-    facts.cxx_stdlib = abi.default_cxx_stdlib_for_os(osName)
+    facts.cxx_stdlib = cxxRules.default_cxx_stdlib_for_os(osName)
     facts.max_stdlib_versions = maxStdVersions
     facts.cpu_level = cpuLevel
     facts.cpu_flags = cpuFlags
@@ -205,7 +224,7 @@ function M.probe(facts, helpers)
 end
 
 function M.compact(facts, out)
-    local rules = abi.rules()
+    local rules = cxxRules.rules()
     local highlights = {}
     for _, f in ipairs(rules.isa_highlights or {}) do
         if facts.cpu_flags and facts.cpu_flags[f] then
@@ -234,7 +253,7 @@ function M.compact(facts, out)
 end
 
 function M.format_summary(facts)
-    local rules = abi.rules()
+    local rules = cxxRules.rules()
     local rtParts = {}
     for _, stdName in ipairs(util.keys(rules.stdlib_runtimes or {})) do
         local rt = rules.stdlib_runtimes[stdName]
@@ -259,7 +278,7 @@ function M.format_summary(facts)
 end
 
 function M.abi_compare(manifest, targetHost, opts, helpers)
-    local rules = abi.rules()
+    local rules = cxxRules.rules()
     local audit = manifest.binary_audit or manifest.elf_audit or {}
     local artAbi = manifest.abi or {}
     local surface = helpers.surface
@@ -331,14 +350,14 @@ function M.abi_compare(manifest, targetHost, opts, helpers)
     local reqIsa = artAbi.isa or "baseline"
     if audit.isa_levels and #audit.isa_levels > 0 then
         for _, lvl in ipairs(audit.isa_levels) do
-            if abi.isa_rank(lvl, artArch) > abi.isa_rank(reqIsa, artArch) then
+            if cxxRules.isa_rank(lvl, artArch) > cxxRules.isa_rank(reqIsa, artArch) then
                 reqIsa = lvl
             end
         end
     end
     local archSpec = (rules.isa_arches or {})[arch_key(artArch)]
     local defaultArchCap = (archSpec and archSpec.default_level) or "baseline"
-    local isaOk, isaErr = abi.isa_compatible(
+    local isaOk, isaErr = cxxRules.isa_compatible(
         reqIsa, artAbi.cpu_flags,
         targetHost.cpu_level or defaultArchCap,
         targetHost.cpu_flags, artArch

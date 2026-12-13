@@ -9,3 +9,13 @@ description: "macOS MacPorts install channel plugin"
 abi_surface: tool
 dependencies: []
 features: {}
+channel:
+  kind: os
+  platforms:
+  - macos
+  priority: 25
+  name: macports
+  bin: port
+  platform_label: macos
+  default_prefix: /opt/local
+  install_cmd: [port, install, "--", "{pkg}"]

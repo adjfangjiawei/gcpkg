@@ -9,3 +9,13 @@ description: "Alpine Linux APK install channel plugin"
 abi_surface: tool
 dependencies: []
 features: {}
+channel:
+  kind: os
+  platforms:
+  - linux
+  priority: 10
+  name: apk
+  bin: apk
+  platform_label: linux
+  default_prefix: /usr
+  install_cmd: [apk, add, --no-cache, "--", "{pkg}"]

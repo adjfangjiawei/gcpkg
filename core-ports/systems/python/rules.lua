@@ -3,6 +3,24 @@
 -- build log all apply.
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
+local yaml = require("gcpkg.yaml")
+local _ruleDir = _G.GCPKG_RULE_DIR
+local _bsMeta = nil
+local function bs_meta()
+    if _bsMeta then return _bsMeta end
+    if _ruleDir then
+        local p = util.join(_ruleDir, "features.yaml")
+        if fs.isfile(p) then
+            local ok, parsed = pcall(yaml.parse, fs.read(p) or "")
+            if ok and type(parsed) == "table" and type(parsed.build_system) == "table" then
+                _bsMeta = parsed.build_system
+                return _bsMeta
+            end
+        end
+    end
+    _bsMeta = {}
+    return _bsMeta
+end
 local M = {}
 
 function M.all(o)
@@ -11,7 +29,8 @@ function M.all(o)
     local python = o.python or "python3"
     local src = assert(o.src, "python.all: missing src")
     local prefix = assert(o.prefix, "python.all: missing prefix")
-    local site = util.join(prefix, "lib", "python3", "site-packages")
+    local bm = bs_meta()
+    local site = util.join(prefix, bm.site_subdir or "lib/python3/site-packages")
     local jobs = tonumber(o.jobs) or (gcpkg and gcpkg.sys and gcpkg.sys.nproc and gcpkg.sys.nproc()) or 8
     if jobs < 1 then jobs = 1 end
     local jobsStr = tostring(math.tointeger(math.floor(jobs)) or 8)
@@ -33,10 +52,10 @@ function M.all(o)
     local env = util.merge(o.env or {}, {
         PIP_CACHE_DIR = pipCache,
         XDG_CACHE_HOME = xdgCache,
-        NPY_NUM_BUILD_JOBS = jobsStr,
-        CMAKE_BUILD_PARALLEL_LEVEL = jobsStr,
-        MAX_JOBS = jobsStr,
     })
+    for _, k in ipairs(bm.parallel_env_vars or { "NPY_NUM_BUILD_JOBS", "CMAKE_BUILD_PARALLEL_LEVEL", "MAX_JOBS" }) do
+        env[k] = jobsStr
+    end
 
     if o.build_dir and o.build_dir ~= "" then
         fs.mkdirs(o.build_dir)
@@ -50,10 +69,9 @@ function M.all(o)
 
     if o.version and tostring(o.version) ~= "" then
         local ver = tostring(o.version):gsub("^[vV]", "")
-        env = util.merge(env, {
-            SETUPTOOLS_SCM_PRETEND_VERSION = env.SETUPTOOLS_SCM_PRETEND_VERSION or ver,
-            VCS_VERSIONING_PRETEND_VERSION = env.VCS_VERSIONING_PRETEND_VERSION or ver,
-        })
+        for _, k in ipairs(bm.version_env_vars or { "SETUPTOOLS_SCM_PRETEND_VERSION", "VCS_VERSIONING_PRETEND_VERSION" }) do
+            env[k] = env[k] or ver
+        end
     end
     local function run(args, cwd)
         exec(args, { cwd = cwd or src, log = o.log, env = env })
@@ -135,7 +153,7 @@ function M.dependency_env(ordered, env, h)
             for _, d in ipairs(m.pythonpath) do dirs[#dirs + 1] = d end
         end
         if m.prefix then
-            local site = util.join(m.prefix, "lib", "python3", "site-packages")
+            local site = util.join(m.prefix, bs_meta().site_subdir or "lib/python3/site-packages")
             if fs.isdir(site) then dirs[#dirs + 1] = site end
         end
     end

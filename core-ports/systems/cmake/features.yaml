@@ -30,3 +30,9 @@ features:
     default: false
     description: "Install only cmake.lua adapter rules without bundling ninja/pkgconf (bootstrap-safe)"
     conflicts: ["cmake", "ninja", "pkgconf"]
+build_system:
+  rule: cmake
+  priority: 10
+  markers:
+  - CMakeLists.txt
+  name: cmake

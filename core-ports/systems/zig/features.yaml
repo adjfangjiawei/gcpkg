@@ -9,3 +9,14 @@ description: "Zig build-system adapter rules (isolated ZIG_GLOBAL_CACHE_DIR, opt
 abi_surface: tool
 dependencies: []
 features: {}
+build_system:
+  rule: zig
+  priority: 50
+  markers:
+  - build.zig
+  name: zig
+  optimize_map:
+    debug: Debug
+    minsizerel: ReleaseSmall
+    relwithdebinfo: ReleaseSafe
+    release: ReleaseFast

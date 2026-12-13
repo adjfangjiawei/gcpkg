@@ -9,3 +9,19 @@ description: "Common Lisp ASDF build-system adapter rules (SBCL/ECL isolated FAS
 abi_surface: tool
 dependencies: []
 features: {}
+build_system:
+  rule: asdf
+  priority: 130
+  markers:
+  - '*.asd'
+  name: asdf
+  default_impl: sbcl
+  implementations:
+    sbcl:
+      bin: sbcl
+      base_args: ["--noinform", "--non-interactive", "--no-userinit"]
+      quit_eval: ""
+    ecl:
+      bin: ecl
+      base_args: ["--norc"]
+      quit_eval: "(ext:quit 0)"

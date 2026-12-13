@@ -1,55 +1,77 @@
--- Bootstrap. `gcpkg` is the sandbox-wide table created by the C++ runtime;
--- `gcpkg.sys` holds the audited OS primitives. Everything below this line is
--- ordinary, replaceable Lua code.
-local util = require("gcpkg.util")
-require("gcpkg.build_rules").install_loader()
+-- Microkernel bootstrap.
+--
+-- `gcpkg` is the sandbox-wide table created by the C++ runtime; `gcpkg.sys`
+-- holds the minimal audited OS primitives. This bootstrapper installs the
+-- pure generic extension bus (`gcpkg.bus`), activates plugin ports, and
+-- dispatches CLI execution — with ZERO hardcoded compilers, ABIs, downloaders,
+-- build systems, or domain subsystems.
+local bus = require("gcpkg.bus")
+bus.install_loader()
+bus.activate_roots()
 
-gcpkg.util = util
-require("gcpkg.net").clear_hash_cache()
-gcpkg.path = util.join
-gcpkg.fs = require("gcpkg.fs")
-gcpkg.log = require("gcpkg.log")
-local toolchain = require("gcpkg.toolchain")
-gcpkg.toolchain = toolchain
-gcpkg.platform = require("gcpkg.platform")
-gcpkg.providers = require("gcpkg.providers")
-gcpkg.plugins = require("gcpkg.plugins")
--- sys.compiler is the single compiler knob driven by registered toolchain plugins.
-gcpkg.sys.compiler = toolchain.compiler
+local util = require("gcpkg.util")
+local fs = require("gcpkg.fs")
 local exec = require("gcpkg.exec")
+
+gcpkg.bus = bus
+gcpkg.util = util
+gcpkg.path = util.join
+gcpkg.fs = fs
+gcpkg.log = require("gcpkg.log")
+gcpkg.abi = require("gcpkg.abi")
+gcpkg.plugins = require("gcpkg.plugins")
+gcpkg.runner = require("gcpkg.runner")
 gcpkg.exec = exec.run
 gcpkg.capture = exec.capture
 gcpkg.have = exec.have
 gcpkg.json = require("gcpkg.json")
 gcpkg.yaml = require("gcpkg.yaml")
-gcpkg.compdb = require("gcpkg.compdb")
 gcpkg.features = require("gcpkg.features")
 gcpkg.store = require("gcpkg.store")
-gcpkg.port = require("gcpkg.port")
-gcpkg.project = require("gcpkg.project")
-gcpkg.backends = require("gcpkg.backends")
-gcpkg.detect = require("gcpkg.detect")
-gcpkg.recipe = require("gcpkg.recipe")
 gcpkg.graph = require("gcpkg.graph")
 
--- "One library's build may include another": import another port's build.lua
--- as a normal Lua value (its table/hooks/helpers are then reusable). Loaded
--- through sys.loadchunk, so it runs in exactly the same sandbox.
+-- Lazily resolve optional domain modules registered by plugin ports when accessed
+-- via `gcpkg.<name>` (keeps 100% compatibility with existing port build scripts
+-- without baking domain modules into the microkernel).
+setmetatable(gcpkg, {
+    __index = function(self, key)
+        if type(key) ~= "string" then return nil end
+        local modName = "gcpkg." .. key
+        if bus._modules[modName] ~= nil then
+            local ok, mod = pcall(require, modName)
+            if ok and mod ~= nil then
+                rawset(self, key, mod)
+                return mod
+            end
+        end
+        return nil
+    end,
+})
+
+-- Bind `gcpkg.sys.compiler` dynamically if a compiler service plugin is present.
+gcpkg.sys.compiler = function(kind)
+    local ok, mod = pcall(require, "gcpkg.toolchain")
+    if ok and mod and type(mod.compiler) == "function" then
+        return mod.compiler(kind)
+    end
+    error("gcpkg.sys.compiler: no compiler provider plugin activated")
+end
+
+-- Import another port's `build.lua` as a normal Lua value inside the sandbox.
 gcpkg.import = function(name)
-    local dir = gcpkg.port.find(name)
+    local port = require("gcpkg.port")
+    local dir = port.find(name)
     if not dir then
         error("gcpkg.import: port '" .. tostring(name) .. "' not found")
     end
-    local fspec = gcpkg.port.features_file(dir) or {}
+    local fspec = port.features_file(dir) or {}
     local prevDir, prevMeta = _G.GCPKG_PORT_DIR, _G.GCPKG_PORT_META
     _G.GCPKG_PORT_DIR = dir
     _G.GCPKG_PORT_META = fspec
     local ok, mod = pcall(gcpkg.sys.loadchunk, util.join(dir, "build.lua"))
     _G.GCPKG_PORT_DIR = prevDir
     _G.GCPKG_PORT_META = prevMeta
-    if not ok then
-        error(mod, 0)
-    end
+    if not ok then error(mod, 0) end
     return mod
 end
 

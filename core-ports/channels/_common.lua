@@ -23,6 +23,10 @@ function M.channel_port()
             local dstDir = util.join(ctx.prefix, "share", "gcpkg-channels")
             fs.mkdirs(dstDir)
             fs.write(util.join(dstDir, chName .. ".lua"), body)
+            local featFile = util.join(ctx.port_dir, "features.yaml")
+            if fs.isfile(featFile) then
+                fs.write(util.join(dstDir, "features.yaml"), assert(fs.read(featFile)))
+            end
             return {
                 includes = {},
                 libdirs = {},

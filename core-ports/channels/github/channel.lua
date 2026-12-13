@@ -1,8 +1,21 @@
 -- Install channel plugin: github
 local backends = require("gcpkg.backends")
 local execMod = require("gcpkg.exec")
+local _cmeta = require("gcpkg.channels").channel_meta()
 
-local M = { name = "github", kind = "foreign" }
+local M = { name = _cmeta.name or "github", kind = _cmeta.kind or "foreign" }
+
+local function render_url(kind, owner, repo, ref)
+    local tmpls = _cmeta.url_templates or {}
+    local t = tmpls[kind]
+    if not t then
+        if kind == "branch" then t = "https://codeload.github.com/{owner}/{repo}/tar.gz/refs/heads/{ref}"
+        elseif kind == "tag" then t = "https://codeload.github.com/{owner}/{repo}/tar.gz/refs/tags/{ref}"
+        elseif kind == "git" then t = "https://github.com/{owner}/{repo}.git"
+        else t = "https://codeload.github.com/{owner}/{repo}/tar.gz/{ref}" end
+    end
+    return t:gsub("{owner}", owner):gsub("{repo}", repo):gsub("{ref}", tostring(ref or ""))
+end
 
 function M.probe()
     local caps = (type(gcpkg) == "table" and type(gcpkg.sys) == "table" and type(gcpkg.sys.builtin_capabilities) == "function")
@@ -28,12 +41,7 @@ end
 function M.derive_ref_url(baseUrl, refKind, refVal)
     local owner, repo = M.parse_repo_url(baseUrl)
     if not owner or not repo then return nil end
-    if refKind == "branch" then
-        return "https://codeload.github.com/" .. owner .. "/" .. repo .. "/tar.gz/refs/heads/" .. refVal
-    elseif refKind == "tag" then
-        return "https://codeload.github.com/" .. owner .. "/" .. repo .. "/tar.gz/refs/tags/" .. refVal
-    end
-    return "https://codeload.github.com/" .. owner .. "/" .. repo .. "/tar.gz/" .. refVal
+    return render_url(refKind == "branch" and "branch" or (refKind == "tag" and "tag" or "commit"), owner, repo, refVal)
 end
 
 function M.resolve(spec, cfg)
@@ -63,18 +71,15 @@ function M.resolve(spec, cfg)
         version = rawVer:gsub("[^%w%.%-_]", "_")
         if version == "" then version = "ref" end
         if b then
-            source = { url = "https://codeload.github.com/" .. owner .. "/" .. repo ..
-                             "/tar.gz/refs/heads/" .. b, strip = 1 }
+            source = { url = render_url("branch", owner, repo, b), strip = 1 }
         elseif c or ref:match("^%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x$") then
-            source = { url = "https://codeload.github.com/" .. owner .. "/" .. repo ..
-                             "/tar.gz/" .. (c or ref), strip = 1 }
+            source = { url = render_url("commit", owner, repo, c or ref), strip = 1 }
         else
-            source = { url = "https://codeload.github.com/" .. owner .. "/" .. repo ..
-                             "/tar.gz/refs/tags/" .. (t or ref), strip = 1 }
+            source = { url = render_url("tag", owner, repo, t or ref), strip = 1 }
         end
     else
         version = "head"
-        source = { git = "https://github.com/" .. owner .. "/" .. repo .. ".git" }
+        source = { git = render_url("git", owner, repo, "") }
     end
     return backends.install_inline(repo, version, source, cfg)
 end

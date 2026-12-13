@@ -2,6 +2,24 @@ local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local toolchain = require("gcpkg.toolchain")
 local optionsMod = require("gcpkg.options")
+local yaml = require("gcpkg.yaml")
+local _ruleDir = _G.GCPKG_RULE_DIR
+local _bsMeta = nil
+local function bs_meta()
+    if _bsMeta then return _bsMeta end
+    if _ruleDir then
+        local p = util.join(_ruleDir, "features.yaml")
+        if fs.isfile(p) then
+            local ok, parsed = pcall(yaml.parse, fs.read(p) or "")
+            if ok and type(parsed) == "table" and type(parsed.build_system) == "table" then
+                _bsMeta = parsed.build_system
+                return _bsMeta
+            end
+        end
+    end
+    _bsMeta = {}
+    return _bsMeta
+end
 local M = {}
 
 local function ensure_configure(o)
@@ -107,15 +125,9 @@ function M.run_recipe(spec, ctx, h)
                    or (cfg.source and util.join(ctx.src, cfg.source) or ctx.src)
     local cfgArgs = type(cfg.args) == "function" and cfg.args(ctx) or cfg.args or {}
     local rawArgs = util.concat(mopts.args or {}, util.deepcopy(cfgArgs), h.feature_args or {}, mopts.override_args or {})
-    if h.linkage == "shared" then
-        rawArgs[#rawArgs + 1] = "--enable-shared"
-        rawArgs[#rawArgs + 1] = "--disable-static"
-    elseif h.linkage == "static" then
-        rawArgs[#rawArgs + 1] = "--disable-shared"
-        rawArgs[#rawArgs + 1] = "--enable-static"
-    elseif h.linkage == "both" then
-        rawArgs[#rawArgs + 1] = "--enable-shared"
-        rawArgs[#rawArgs + 1] = "--enable-static"
+    local lf = (bs_meta().linkage_flags or {})[h.linkage]
+    for _, flag in ipairs(lf or {}) do
+        rawArgs[#rawArgs + 1] = flag
     end
     if opt.pic == true then
         rawArgs[#rawArgs + 1] = "--with-pic"
@@ -198,9 +210,10 @@ function M.detect_version(srcDir)
 end
 
 function M.relocatable_patterns()
+    local rp = bs_meta().relocatable_patterns or {}
     return {
-        subdirs = {},
-        extensions = { "%.la$" },
+        subdirs = util.deepcopy(rp.subdirs or {}),
+        extensions = util.deepcopy(rp.extensions or { "%.la$" }),
     }
 end
 

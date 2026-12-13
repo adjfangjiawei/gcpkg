@@ -9,3 +9,21 @@ description: "vcpkg installed-tree import channel plugin"
 abi_surface: tool
 dependencies: []
 features: {}
+channel:
+  kind: foreign
+  platforms:
+  - linux
+  - macos
+  - windows
+  - unix
+  priority: 110
+  name: vcpkg
+  arch_map:
+    arm64: arm64
+    aarch64: arm64
+    default: x64
+  os_suffix_map:
+    windows: windows
+    macos: osx
+    darwin: osx
+    default: linux

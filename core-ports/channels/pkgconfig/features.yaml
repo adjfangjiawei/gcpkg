@@ -9,3 +9,18 @@ description: "pkg-config installed-library query channel plugin"
 abi_surface: tool
 dependencies: []
 features: {}
+channel:
+  kind: foreign
+  platforms:
+  - linux
+  - macos
+  - freebsd
+  - windows
+  - unix
+  priority: 100
+  name: pkgconfig
+  pkgconfig_subdirs: ["lib/pkgconfig", "lib64/pkgconfig", "share/pkgconfig"]
+  tool_candidates: [pkg-config, pkgconf]
+  relocatable_patterns:
+    subdirs: ["lib/pkgconfig", "lib64/pkgconfig", "share/pkgconfig"]
+    extensions: ["%.pc$"]

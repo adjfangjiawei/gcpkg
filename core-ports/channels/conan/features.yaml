@@ -9,3 +9,26 @@ description: "Conan C/C++ package manager query/install channel plugin"
 abi_surface: tool
 dependencies: []
 features: {}
+channel:
+  kind: foreign
+  role: package_manager
+  aliases:
+  - canon
+  markers:
+  - conanfile.py
+  - conanfile.txt
+  - conan.lock
+  - conanfile
+  - canonfile
+  - Canonfile
+  - canon.toml
+  - canon.json
+  - canon.yaml
+  - canon.lock
+  platforms:
+  - linux
+  - macos
+  - windows
+  - unix
+  priority: 120
+  name: conan

@@ -1,4 +1,23 @@
 local util = require("gcpkg.util")
+local yaml = require("gcpkg.yaml")
+local _ruleDir = _G.GCPKG_RULE_DIR
+local _bsMeta = nil
+local function bs_meta()
+    if _bsMeta then return _bsMeta end
+    if _ruleDir then
+        local fsMod = require("gcpkg.fs")
+        local p = util.join(_ruleDir, "features.yaml")
+        if fsMod.isfile(p) then
+            local ok, parsed = pcall(yaml.parse, fsMod.read(p) or "")
+            if ok and type(parsed) == "table" and type(parsed.build_system) == "table" then
+                _bsMeta = parsed.build_system
+                return _bsMeta
+            end
+        end
+    end
+    _bsMeta = {}
+    return _bsMeta
+end
 local M = {}
 
 -- make.run { cwd, targets={"install"}, vars={CC=...}, jobs, exec, log, env }
@@ -155,15 +174,17 @@ function M.inject_write(ictx)
         return tostring(s or ""):gsub("\\", "\\\\"):gsub('"', '\\"')
                :gsub("%$", "\\$"):gsub("`", "\\`")
     end
-    local function compilerDefault(kind, fallback)
+    local function compilerDefault(kind)
         local ok, value = pcall(toolchain.compiler, kind)
-        return (ok and value and value ~= "" and value) or fallback
+        return (ok and value and value ~= "" and value) or ""
     end
-    local ccDefault = shDefault(compilerDefault("cc", "clang"))
-    local cxxDefault = shDefault(compilerDefault("cxx", "clang++"))
+    local ccDefault = shDefault(compilerDefault("cc"))
+    local cxxDefault = shDefault(compilerDefault("cxx"))
+    local ccArg = ccDefault ~= "" and (" \"CC=${CC:-" .. ccDefault .. "}\"") or " \"CC=${CC}\""
+    local cxxArg = cxxDefault ~= "" and (" \"CXX=${CXX:-" .. cxxDefault .. "}\"") or " \"CXX=${CXX}\""
     h.write_wrapper(files.make_wrapper,
         ". " .. h.shquote(files.env) .. "\nexec make" ..
-        " \"CC=${CC:-" .. ccDefault .. "}\" \"CXX=${CXX:-" .. cxxDefault .. "}\"" ..
+        ccArg .. cxxArg ..
         " \"CPPFLAGS=${CPPFLAGS}\" \"CFLAGS=${CFLAGS}\" \"CXXFLAGS=${CXXFLAGS}\"" ..
         " \"LDFLAGS=${LDFLAGS}\" \"LDLIBS=${LDLIBS}\"" ..
         " \"PREFIX=" .. shDefault(files.install_prefix) .. "\" \"$@\"\n")
@@ -171,7 +192,7 @@ function M.inject_write(ictx)
 end
 
 local function makefileHasInstall(src)
-    for _, name in ipairs({ "Makefile", "makefile", "GNUmakefile" }) do
+    for _, name in ipairs(bs_meta().markers or { "Makefile", "makefile", "GNUmakefile" }) do
         local text = fs.read(util.join(src, name))
         if text and (text:match("[\r\n]%s*install%s*:") or text:match("^%s*install%s*:")) then
             return true
@@ -184,13 +205,13 @@ function M.run_inner(ctx, opts, compdb, h)
     opts = opts or {}
     local files = (ctx and ctx.inject and ctx.inject.files) or {}
     local env = ctx.env or {}
-    local function compilerDefault(kind, fallback)
+    local function compilerDefault(kind)
         local ok, value = pcall(toolchain.compiler, kind)
-        return (ok and value and value ~= "" and value) or fallback
+        return (ok and value and value ~= "" and value) or nil
     end
     local vars = {
-        CC = env.CC or (ctx.compiler or {}).wrapper_cc or compilerDefault("cc", "clang"),
-        CXX = env.CXX or (ctx.compiler or {}).wrapper_cxx or compilerDefault("cxx", "clang++"),
+        CC = env.CC or (ctx.compiler or {}).wrapper_cc or compilerDefault("cc"),
+        CXX = env.CXX or (ctx.compiler or {}).wrapper_cxx or compilerDefault("cxx"),
         CPPFLAGS = env.CPPFLAGS or "", CFLAGS = env.CFLAGS or "",
         CXXFLAGS = env.CXXFLAGS or "", LDFLAGS = env.LDFLAGS or "",
         LDLIBS = env.LDLIBS or "", PREFIX = files.install_prefix,

@@ -9,3 +9,17 @@ description: "Nix package manager install channel plugin"
 abi_surface: tool
 dependencies: []
 features: {}
+channel:
+  kind: os
+  platforms:
+  - linux
+  - macos
+  - freebsd
+  - unix
+  priority: 60
+  name: nix
+  bin: nix-env
+  platform_label: unix
+  prefix_env_list: NIX_PROFILES
+  default_prefix: /nix/var/nix/profiles/default
+  install_cmd: [nix-env, -iA, "--", "{pkg}"]

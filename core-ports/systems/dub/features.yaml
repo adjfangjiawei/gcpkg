@@ -9,3 +9,14 @@ description: "D Language DUB build-system adapter rules (prefers LDC2+LLD or DMD
 abi_surface: tool
 dependencies: []
 features: {}
+build_system:
+  rule: dub
+  priority: 110
+  markers:
+  - dub.json
+  - dub.sdl
+  name: dub
+  default_compiler: ldc2
+  exclude_dirs: [".git", ".dub", ".dub-build", ".dub-home"]
+  lib_patterns: ["%.a$", "%.so$", "%.so%.[%d%.]+$", "%.dylib$", "%.lib$"]
+  win_bin_patterns: ["%.exe$", "%.dll$"]

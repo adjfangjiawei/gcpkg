@@ -3,8 +3,26 @@ name: channels/ssh
 version: "1.0.0"
 license: Apache-2.0
 homepage: https://www.openssh.com
-description: "SSH remote store transfer capability provider plugin (push/pull relocated store archives)"
+description: "SSH remote store transfer & remote ABI probe capability provider plugin"
 abi_surface: tool
 compat_ring: 0
 default_features: []
+provider:
+  name: ssh
+  scheme: ssh
+  priority: 100
+  ssh_options: ["BatchMode=yes", "StrictHostKeyChecking=accept-new"]
+  remote_interps:
+    - /lib64/ld-linux-x86-64.so.2
+    - /lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+    - /lib/ld-linux-aarch64.so.1
+    - /lib/ld-musl-x86_64.so.1
+    - /lib/ld-musl-aarch64.so.1
+  arch_aliases:
+    amd64: x86_64
+    arm64: aarch64
+  os_defaults:
+    darwin: { libc: libsystem, cxx_stdlib: "libc++" }
+    linux: { cxx_stdlib: "libstdc++" }
+  store_subdirs: [pkg, manifest, compdb, bin, lib]
 features: {}

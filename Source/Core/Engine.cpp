@@ -197,6 +197,54 @@ int l_capture(lua_State* L) {
     return 2;
 }
 
+int l_spawn_bg(lua_State* L) {
+    char errBuf[256] = {0};
+    bool hasErr = false;
+    int64_t pid = -1;
+    {
+        ExecOptions o;
+        std::string err;
+        if (!parseExec(L, false, o, err)) {
+            std::snprintf(errBuf, sizeof(errBuf), "%s", err.c_str());
+            hasErr = true;
+        } else {
+            pid = spawnBackground(o);
+        }
+    }
+    if (hasErr) {
+        return luaL_error(L, "%s", errBuf);
+    }
+    lua_pushinteger(L, static_cast<lua_Integer>(pid));
+    return 1;
+}
+
+int l_poll_pid(lua_State* L) {
+    int64_t pid = static_cast<int64_t>(luaL_checkinteger(L, 1));
+    bool running = false;
+    int code = 0;
+    pollProcess(pid, running, code);
+    lua_pushboolean(L, running ? 1 : 0);
+    if (running) lua_pushnil(L);
+    else lua_pushinteger(L, code);
+    return 2;
+}
+
+int l_stop_pid(lua_State* L) {
+    int64_t pid = static_cast<int64_t>(luaL_checkinteger(L, 1));
+    int timeoutMs = static_cast<int>(luaL_optinteger(L, 2, 2000));
+    int code = stopProcess(pid, timeoutMs);
+    lua_pushinteger(L, code);
+    return 1;
+}
+
+int l_sleep_ms(lua_State* L) {
+    int ms = static_cast<int>(luaL_optinteger(L, 1, 10));
+    if (ms > 0) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(ms));
+    }
+    return 0;
+}
+
 // ---------------------------------------------------------------- filesystem --
 
 int l_now(lua_State* L) {
@@ -654,41 +702,22 @@ int l_nproc(lua_State* L) {
     return 1;
 }
 
-std::string compilerBaseName(const std::string& value) {
-    std::string out = value;
-    const std::size_t slash = out.find_last_of("/\\");
-    if (slash != std::string::npos) out = out.substr(slash + 1);
-    std::transform(out.begin(), out.end(), out.begin(), [](unsigned char c) {
-        return static_cast<char>(std::tolower(c));
-    });
-    if (out.size() > 4 && out.substr(out.size() - 4) == ".exe") out.resize(out.size() - 4);
-    return out;
-}
-
-bool implicitCompilerDefault(const std::string& value) {
-    if (value.find("gcpkg-intercept") != std::string::npos) return true;
-    const std::string base = compilerBaseName(value);
-    for (const char* name : {"cc", "c++", "gcc", "g++", "cl", "cl.exe", "msvc"}) {
-        if (base == name) return true;
-    }
-    return false;
-}
-
 int l_compiler(lua_State* L) {
+    // Pure microkernel: C++ engine NEVER hardcodes concrete compiler names.
+    // Concrete compiler selection lives in toolchain plugin ports (`main.lua` binds `sys.compiler`).
     bool cxx = lua_isstring(L, 1) && std::string(lua_tostring(L, 1)) == "cxx";
     const char* explicitEnv = std::getenv(cxx ? "GCPKG_CXX" : "GCPKG_CC");
-    if (explicitEnv && *explicitEnv && !implicitCompilerDefault(explicitEnv)) {
+    if (explicitEnv && *explicitEnv) {
         lua_pushstring(L, explicitEnv);
         return 1;
     }
     const char* envName = cxx ? "CXX" : "CC";
     const char* v = std::getenv(envName);
-    if (v && *v && !implicitCompilerDefault(v)) {
+    if (v && *v) {
         lua_pushstring(L, v);
         return 1;
     }
-    const char* fallback = cxx ? "clang++" : "clang";
-    lua_pushstring(L, fallback);
+    lua_pushnil(L);
     return 1;
 }
 
@@ -898,14 +927,6 @@ const gcpkg_plugin_api_t g_pluginApi = {
 
 int l_plugin_abi(lua_State* L) {
     lua_newtable(L);
-#if defined(_WIN32)
-    lua_pushliteral(L, ".dll");
-#elif defined(__APPLE__)
-    lua_pushliteral(L, ".dylib");
-#else
-    lua_pushliteral(L, ".so");
-#endif
-    lua_setfield(L, -2, "ext");
     lua_pushinteger(L, GCPKG_PLUGIN_ABI_VERSION);
     lua_setfield(L, -2, "abi_version");
     lua_pushinteger(L, LUA_VERSION_NUM);
@@ -1049,6 +1070,10 @@ void createEnv(lua_State* L, RuntimeConfig* c) {
     lua_newtable(L);
     reg(L, c, "exec", l_exec);
     reg(L, c, "capture", l_capture);
+    reg(L, c, "spawn_bg", l_spawn_bg);
+    reg(L, c, "poll_pid", l_poll_pid);
+    reg(L, c, "stop_pid", l_stop_pid);
+    reg(L, c, "sleep_ms", l_sleep_ms);
     reg(L, c, "now", l_now);
     reg(L, c, "size", l_size);
     reg(L, c, "mtime", l_mtime);

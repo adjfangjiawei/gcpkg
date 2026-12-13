@@ -1,0 +1,19 @@
+# Declarative NUMA hardware ABI probe config owned by `core-ports/system-lib/numactl--numactl/`.
+schema: 1
+abi_axis:
+  name: numa
+  priority: 40
+  skip_surfaces: [header, tool]
+probe:
+  sysfs_node_dir: /sys/devices/system/node
+  node_pattern: "^node%d+$"
+  soname: libnuma.so.1
+  multiarch_map:
+    aarch64: aarch64-linux-gnu
+    arm64: aarch64-linux-gnu
+    default: x86_64-linux-gnu
+  search_paths:
+    - "/usr/lib/{multiarch}/{soname}"
+    - "/lib/{multiarch}/{soname}"
+    - "/usr/lib64/{soname}"
+    - "/usr/lib/{soname}"

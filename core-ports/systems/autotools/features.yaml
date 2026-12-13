@@ -28,3 +28,20 @@ features:
       - "toolchains/pkgconf"
       - "systems/make"
     conflicts: ["system"]
+build_system:
+  rule: autotools
+  bootstrap: true
+  priority: 200
+  markers:
+  - configure
+  - configure.ac
+  - configure.in
+  - autogen.sh
+  name: autotools
+  linkage_flags:
+    shared: ["--enable-shared", "--disable-static"]
+    static: ["--disable-shared", "--enable-static"]
+    both: ["--enable-shared", "--enable-static"]
+  relocatable_patterns:
+    subdirs: []
+    extensions: ["%.la$"]

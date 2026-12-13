@@ -9,3 +9,17 @@ description: "Debian/Ubuntu APT install channel plugin"
 abi_surface: tool
 dependencies: []
 features: {}
+channel:
+  kind: os
+  platforms:
+  - linux
+  - unix
+  priority: 10
+  name: apt
+  bin: apt-get
+  platform_label: linux
+  default_prefix: /usr
+  install_cmd: [apt-get, install, -y, "--", "{pkg}"]
+  update_cmd: [apt-get, update]
+  env:
+    DEBIAN_FRONTEND: noninteractive

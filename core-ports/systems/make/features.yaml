@@ -13,3 +13,14 @@ features:
   system:
     default: true
     description: Use system toolchain / cold-start bootstrap root
+build_system:
+  rule: make
+  bootstrap: true
+  priority: 210
+  aliases:
+  - makefile
+  markers:
+  - Makefile
+  - makefile
+  - GNUmakefile
+  name: make

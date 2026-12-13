@@ -6,20 +6,40 @@
 -- `lua/gcpkg/abi.lua`, and `lua/gcpkg/port.lua` contain ZERO Zig-specific logic.
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
+local yaml = require("gcpkg.yaml")
 
+local _portDir = _G.GCPKG_PORT_DIR
+local _dmeta = {}
+if _portDir then
+    local fp = util.join(_portDir, "features.yaml")
+    if fs.isfile(fp) then
+        local ok, parsed = pcall(yaml.parse, fs.read(fp) or "")
+        if ok and type(parsed) == "table" and type(parsed.toolchain_driver) == "table" then
+            _dmeta = parsed.toolchain_driver
+        end
+    end
+end
+
+local function list_to_set(list)
+    local s = {}
+    for _, v in ipairs(list or {}) do s[v] = true end
+    return s
+end
+
+local _flagSpecRaw = _dmeta.compile_flag_spec or {}
 local M = {
-    name = "zig",
-    abi_family = "clang",
-    supports_libc_floor = true,
-    aliases = { "zig-cc", "zig-cxx" },
-    default_cc = "zig cc",
-    default_cxx = "zig c++",
-    stdlib_support = { "libstdc++", "libc++" },
-    doctor_tools = { "zig" },
+    name = _dmeta.name or "zig",
+    abi_family = _dmeta.abi_family or "clang",
+    supports_libc_floor = _dmeta.supports_libc_floor ~= false,
+    aliases = _dmeta.aliases or {},
+    default_cc = _dmeta.default_cc or "zig cc",
+    default_cxx = _dmeta.default_cxx or "zig c++",
+    stdlib_support = _dmeta.stdlib_support or {},
+    doctor_tools = _dmeta.doctor_tools or {},
     compile_flag_spec = {
-        compile_only = { ["-c"] = true },
-        preprocess = { ["-E"] = true, ["-M"] = true, ["-MM"] = true },
-        output = { ["-o"] = true },
+        compile_only = list_to_set(_flagSpecRaw.compile_only),
+        preprocess = list_to_set(_flagSpecRaw.preprocess),
+        output = list_to_set(_flagSpecRaw.output),
     },
 }
 
@@ -39,9 +59,7 @@ end
 function M.zig_target(tc, prof)
     prof = prof or tc.abi_profile()
     if prof.backend ~= "zig" then return nil end
-    local zArch = prof.arch
-    if zArch == "amd64" then zArch = "x86_64" end
-    if zArch == "arm64" then zArch = "aarch64" end
+    local zArch = (_dmeta.arch_aliases or {})[prof.arch] or prof.arch
     if prof.os == "linux" then
         if prof.libc == "musl" then
             return zArch .. "-linux-musl"
@@ -51,11 +69,9 @@ function M.zig_target(tc, prof)
             return base .. "." .. prof.libc_version
         end
         return base
-    elseif prof.os == "darwin" then
-        return zArch .. "-macos"
-    elseif prof.os == "windows" then
-        return zArch .. "-windows-gnu"
     end
+    local mappedOs = (_dmeta.os_targets or {})[prof.os]
+    if mappedOs then return zArch .. "-" .. mappedOs end
     return zArch .. "-" .. tostring(prof.os)
 end
 
@@ -109,16 +125,13 @@ function M.isa_flag(isa, arch)
 end
 
 function M.build_type_flags(bt)
-    bt = tostring(bt or "Release"):lower()
-    if bt == "debug" then return "-O0 -g"
-    elseif bt == "relwithdebinfo" then return "-O2 -g"
-    elseif bt == "minsizerel" then return "-Os -DNDEBUG"
-    end
-    return "-O2 -DNDEBUG"
+    local btf = _dmeta.build_type_flags or {}
+    local key = tostring(bt or "Release"):lower()
+    return btf[key] or btf.release or "-O2 -DNDEBUG"
 end
 
 function M.pic_flag()
-    return "-fPIC"
+    return _dmeta.pic_flag or "-fPIC"
 end
 
 function M.std_flag(lang, std)

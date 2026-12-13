@@ -385,6 +385,18 @@ function M.load_probes(tripletFamilyDir)
         macros = raw.macros or {},
         types = raw.types or {},
         decls = decls,
+        probe_clean_env = raw.probe_clean_env or {},
+        native_link_fallbacks = raw.native_link_fallbacks or {},
+        override_sections = raw.override_sections or {},
+        abi_preset_keys = raw.abi_preset_keys or {},
+        static_type_sizes = raw.static_type_sizes or {},
+        libm_functions = raw.libm_functions or {},
+        ac_cv_libs = raw.ac_cv_libs or {},
+        autotools_tools = raw.autotools_tools or {},
+        non_windows_ac_no = raw.non_windows_ac_no or {},
+        non_darwin_ac_no = raw.non_darwin_ac_no or {},
+        linux_ac_no = raw.linux_ac_no or {},
+        linux_func_works = raw.linux_func_works or {},
     }
     probeCatalogCache[tripletFamilyDir] = out
     return out
@@ -605,32 +617,16 @@ local function probeStaticCross(cc, pflags, probeDir, pr)
     f.c_standard = tonumber((defs["__STDC_VERSION__"] or "0"):gsub("[LlUu]+$", "")) or 0
     f.symbol_prefix = defs["__USER_LABEL_PREFIX__"] or ""
 
-    local sizeMap = {
-        ["char"] = 1,
-        ["short"] = tonumber(defs["__SIZEOF_SHORT__"]),
-        ["int"] = tonumber(defs["__SIZEOF_INT__"]),
-        ["unsigned"] = tonumber(defs["__SIZEOF_INT__"]),
-        ["unsigned int"] = tonumber(defs["__SIZEOF_INT__"]),
-        ["long"] = tonumber(defs["__SIZEOF_LONG__"]),
-        ["unsigned long"] = tonumber(defs["__SIZEOF_LONG__"]),
-        ["long long"] = tonumber(defs["__SIZEOF_LONG_LONG__"]),
-        ["unsigned long long"] = tonumber(defs["__SIZEOF_LONG_LONG__"]),
-        ["void *"] = f.pointer_size, ["void*"] = f.pointer_size,
-        ["size_t"] = tonumber(defs["__SIZEOF_SIZE_T__"]) or f.pointer_size,
-        ["ssize_t"] = tonumber(defs["__SIZEOF_SIZE_T__"]) or f.pointer_size,
-        ["ptrdiff_t"] = tonumber(defs["__SIZEOF_PTRDIFF_T__"]) or f.pointer_size,
-        ["intptr_t"] = f.pointer_size, ["uintptr_t"] = f.pointer_size,
-        ["float"] = tonumber(defs["__SIZEOF_FLOAT__"]),
-        ["double"] = tonumber(defs["__SIZEOF_DOUBLE__"]),
-        ["long double"] = tonumber(defs["__SIZEOF_LONG_DOUBLE__"]),
-        ["wchar_t"] = tonumber(defs["__SIZEOF_WCHAR_T__"]),
-        ["int8_t"] = 1, ["uint8_t"] = 1,
-        ["int16_t"] = 2, ["uint16_t"] = 2,
-        ["int32_t"] = 4, ["uint32_t"] = 4,
-        ["int64_t"] = 8, ["uint64_t"] = 8,
-        ["intmax_t"] = 8, ["uintmax_t"] = 8,
-    }
-    for t, sz in pairs(sizeMap) do if sz then f.sizes[t] = sz end end
+    local stSizes = (pr and pr.static_type_sizes) or {}
+    for t, sz in pairs(stSizes.fixed or {}) do f.sizes[t] = tonumber(sz) or sz end
+    for _, t in ipairs(stSizes.pointer or {}) do f.sizes[t] = f.pointer_size end
+    for t, mac in pairs(stSizes.macro or {}) do
+        local sz = tonumber(defs[mac])
+        if sz then f.sizes[t] = sz end
+    end
+    for t, mac in pairs(stSizes.macro_or_pointer or {}) do
+        f.sizes[t] = tonumber(defs[mac]) or f.pointer_size
+    end
 
     local ppLines = {
         "#define _GNU_SOURCE",
@@ -847,7 +843,7 @@ function M.probe_triplet(name, spec, pr, opts)
         tostring(cc), tostring(cxx), tostring((okLd and ldVal) or ""),
         table.concat(pflags, " "),
         table.concat(cxxAbiFlags, " "),
-        tostring(tcFp or ""), tostring(abiMod.short_tag(abiProf) or ""),
+        tostring(tcFp or ""), tostring(abiMod.slot_tag(abiProf, "cxx") or ""),
         tostring(hf.kernel_version or ""),
         tostring(hf.libc or ""), tostring(hf.libc_version or ""),
         tostring(isCross),
@@ -885,10 +881,15 @@ function M.probe_triplet(name, spec, pr, opts)
                 for _, fl in ipairs(extra) do c[#c + 1] = fl end
                 return c
             end
-            local ok = pcall(probeExec, buildNativeCmd({ "-Wl,--no-as-needed", "-ldl", "-lm", "-lpthread" }), { quiet = true })
-            if not ok then ok = pcall(probeExec, buildNativeCmd({ "-ldl", "-lm", "-lpthread" }), { quiet = true }) end
-            if not ok then ok = pcall(probeExec, buildNativeCmd({ "-lm", "-lpthread" }), { quiet = true }) end
-            if not ok then ok = pcall(probeExec, buildNativeCmd({}), { quiet = true }) end
+            local ok = false
+            local fallbacks = (pr and pr.native_link_fallbacks and #pr.native_link_fallbacks > 0)
+                and pr.native_link_fallbacks or { { "-Wl,--no-as-needed", "-ldl", "-lm", "-lpthread" }, { "-ldl", "-lm", "-lpthread" }, { "-lm", "-lpthread" }, {} }
+            for _, extraFlags in ipairs(fallbacks) do
+                if pcall(probeExec, buildNativeCmd(extraFlags), { quiet = true }) then
+                    ok = true
+                    break
+                end
+            end
             if ok then
                 local out, rc = probeCapture({ exe }, {})
                 if rc == 0 and type(out) == "string" and out ~= "" then
@@ -1057,10 +1058,8 @@ function M.autotools_args(f, pr, opts)
     for n, v in pairs(f.files or {}) do
         a[#a + 1] = "ac_cv_file_" .. ackey(n) .. "=" .. yesno(v)
     end
-    local LIBM = { cos = 1, sin = 1, tan = 1, sqrt = 1, pow = 1, log = 1,
-                   log10 = 1, exp = 1, fmod = 1, ldexp = 1, floor = 1,
-                   ceil = 1, round = 1, trunc = 1, hypot = 1, atan = 1,
-                   atan2 = 1, acos = 1, asin = 1, fabs = 1, lround = 1 }
+    local LIBM = {}
+    for _, fn in ipairs((pr and pr.libm_functions) or {}) do LIBM[fn] = 1 end
     local hasMathH = factTrue((f.headers or {})["math.h"])
     for n, v in pairs(f.functions or {}) do
         if n ~= "dlsym" then
@@ -1129,8 +1128,7 @@ function M.autotools_args(f, pr, opts)
     if factTrue((f.functions or {})["dlsym"]) then
         a[#a + 1] = "ac_cv_search_dlsym=" .. ((f.os == "linux") and "-ldl" or "none required")
     end
-    for _, x in ipairs({ { "pthread", "pthread_join" }, { "rt", "clock_gettime" },
-                         { "dl", "dlopen" }, { "m", "cos" } }) do
+    for _, x in ipairs((pr and pr.ac_cv_libs) or {}) do
         if factTrue((f.functions or {})[x[2]]) then
             a[#a + 1] = "ac_cv_lib_" .. x[1] .. "_" .. x[2] .. "=yes"
         end
@@ -1141,47 +1139,32 @@ function M.autotools_args(f, pr, opts)
     end
     local resolvedLd = (pcall(tc.linker) and tc.linker()) or "ld"
     local function bt(n) return tc.bintool and tc.bintool(n) or n end
-    local tools = {
-        { "ac_cv_path_install", nil, installCmd },
-        { "ac_cv_path_mkdir", "MKDIR", "mkdir" },
-        { "ac_cv_path_GREP", "GREP", "grep" },
-        { "ac_cv_path_EGREP", "EGREP", "grep -E" },
-        { "ac_cv_path_SED", "SED", "sed" },
-        { "ac_cv_prog_AWK", "AWK", "awk" },
-        { "ac_cv_prog_LN_S", "LN_S", "ln -s" },
-        { "ac_cv_prog_AR", "AR", bt("ar") },
-        { "ac_cv_prog_RANLIB", "RANLIB", bt("ranlib") },
-        { "ac_cv_prog_STRIP", "STRIP", bt("strip") },
-        { "ac_cv_prog_NM", "NM", bt("nm") },
-        { "ac_cv_prog_LD", "LD", resolvedLd },
-        { "ac_cv_prog_OBJDUMP", "OBJDUMP", bt("objdump") },
-        { "ac_cv_prog_AS", "AS", bt("as") },
-    }
-    if f.os ~= "windows" then
-        tools[#tools + 1] = { "ac_cv_prog_DLLTOOL", "DLLTOOL", "no" }
-        tools[#tools + 1] = { "ac_cv_prog_WINDRES", "WINDRES", "no" }
+    a[#a + 1] = "ac_cv_path_install=" .. installCmd
+    a[#a + 1] = "ac_cv_prog_LD=" .. first(getenv("LD"), resolvedLd)
+    for _, t in ipairs((pr and pr.autotools_tools) or {}) do
+        local defVal = t.bintool and bt(t.bintool) or t.default
+        a[#a + 1] = tostring(t.ac) .. "=" .. (t.env and first(getenv(t.env), defVal) or defVal)
     end
-    for _, t in ipairs(tools) do
-        a[#a + 1] = t[1] .. "=" .. (t[2] and first(getenv(t[2]), t[3]) or t[3])
+    if f.os ~= "windows" then
+        for _, t in ipairs((pr and pr.non_windows_ac_no) or {}) do
+            a[#a + 1] = tostring(t.ac) .. "=" .. first(getenv(t.env), "no")
+        end
     end
     a[#a + 1] = "ac_cv_prog_make_make_set=yes"
     if f.os ~= "darwin" and f.os ~= "macos" then
-        a[#a + 1] = "ac_cv_prog_DSYMUTIL=no"
-        a[#a + 1] = "ac_cv_prog_LIPO=no"
-        a[#a + 1] = "ac_cv_prog_OTOOL=no"
-        a[#a + 1] = "ac_cv_prog_OTOOL64=no"
-        a[#a + 1] = "ac_cv_prog_NMEDIT=no"
+        for _, k in ipairs((pr and pr.non_darwin_ac_no) or {}) do
+            a[#a + 1] = tostring(k) .. "=no"
+        end
     end
     if f.os == "linux" then
-        a[#a + 1] = "ac_cv_lib_dld_shl_load=no"
-        a[#a + 1] = "ac_cv_lib_svld_dlopen=no"
-        a[#a + 1] = "ac_cv_lib_dld_dld_link=no"
-        a[#a + 1] = "ac_cv_func_shl_load=no"
-        a[#a + 1] = "ac_cv_func_dld_link=no"
-        if factTrue((f.functions or {})["fork"]) then a[#a + 1] = "ac_cv_func_fork_works=yes" end
-        if factTrue((f.functions or {})["vfork"]) then a[#a + 1] = "ac_cv_func_vfork_works=yes" end
-        if factTrue((f.functions or {})["getpgrp"]) then a[#a + 1] = "ac_cv_func_getpgrp_void=yes" end
-        if factTrue((f.functions or {})["setpgrp"]) then a[#a + 1] = "ac_cv_func_setpgrp_void=yes" end
+        for _, k in ipairs((pr and pr.linux_ac_no) or {}) do
+            a[#a + 1] = tostring(k) .. "=no"
+        end
+        for _, pair in ipairs((pr and pr.linux_func_works) or {}) do
+            if factTrue((f.functions or {})[pair[1]]) then
+                a[#a + 1] = tostring(pair[2]) .. "=yes"
+            end
+        end
     end
     table.sort(a)
     return util.uniq(a)

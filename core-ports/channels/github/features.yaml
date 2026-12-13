@@ -9,3 +9,18 @@ description: "GitHub direct source/release auto-build channel plugin (github:own
 abi_surface: tool
 dependencies: []
 features: {}
+channel:
+  kind: foreign
+  platforms:
+  - linux
+  - macos
+  - freebsd
+  - windows
+  - unix
+  priority: 130
+  name: github
+  url_templates:
+    branch: "https://codeload.github.com/{owner}/{repo}/tar.gz/refs/heads/{ref}"
+    tag: "https://codeload.github.com/{owner}/{repo}/tar.gz/refs/tags/{ref}"
+    commit: "https://codeload.github.com/{owner}/{repo}/tar.gz/{ref}"
+    git: "https://github.com/{owner}/{repo}.git"

@@ -2,11 +2,16 @@
 -- Registered as an ordinary interchangeable provider (priority 80).
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
+local yaml = require("gcpkg.yaml")
+
+local PORT_DIR = _G.GCPKG_PORT_DIR or ""
+local FMETA = (PORT_DIR ~= "" and yaml.parse_file(util.join(PORT_DIR, "features.yaml"))) or {}
+local PMETA = (type(FMETA.providers) == "table" and type(FMETA.providers.builtin_archive) == "table") and FMETA.providers.builtin_archive or {}
 
 local M = {
-    name = "builtin-archive",
-    priority = 80,
-    extensions = { ".tar.gz", ".tar.xz", ".tar.bz2", ".tar.zst", ".tgz", ".txz", ".tbz2", ".tar", ".zip" },
+    name = tostring(PMETA.name or "builtin-archive"),
+    priority = tonumber(PMETA.priority) or 80,
+    extensions = PMETA.extensions or {},
 }
 
 function M.available()

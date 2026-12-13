@@ -7,8 +7,20 @@ local util = require("gcpkg.util")
 local proxy = require("gcpkg.proxy")
 local exec = require("gcpkg.exec")
 local platform = require("gcpkg.platform")
+local yaml = require("gcpkg.yaml")
 
-local M = { name = "git", priority = 100 }
+local _pmeta = {}
+if _G.GCPKG_PORT_DIR then
+    local fp = util.join(_G.GCPKG_PORT_DIR, "features.yaml")
+    if fs.isfile(fp) then
+        local ok, parsed = pcall(yaml.parse, fs.read(fp) or "")
+        if ok and type(parsed) == "table" and type(parsed.provider) == "table" then
+            _pmeta = parsed.provider
+        end
+    end
+end
+
+local M = { name = _pmeta.name or "git", priority = tonumber(_pmeta.priority) or 100 }
 
 -- Proxy adapter hook: force git http.proxy via GIT_CONFIG_* env vars (credentials never in argv).
 function M.proxy_env(p)
@@ -199,14 +211,13 @@ end
 function M.resolve_latest(repo, ref)
     local candidates = {}
     if ref and ref ~= "" then
-        candidates[#candidates + 1] = "origin/" .. ref
-        candidates[#candidates + 1] = "refs/remotes/origin/" .. ref
-        candidates[#candidates + 1] = "refs/tags/" .. ref
-        candidates[#candidates + 1] = ref
+        for _, pfx in ipairs(_pmeta.ref_prefixes or { "origin/", "refs/remotes/origin/", "refs/tags/", "" }) do
+            candidates[#candidates + 1] = tostring(pfx) .. ref
+        end
     end
-    candidates[#candidates + 1] = "origin/HEAD"
-    candidates[#candidates + 1] = "FETCH_HEAD"
-    candidates[#candidates + 1] = "HEAD"
+    for _, fb in ipairs(_pmeta.fallback_refs or { "origin/HEAD", "FETCH_HEAD", "HEAD" }) do
+        candidates[#candidates + 1] = fb
+    end
     for _, candidate in ipairs(candidates) do
         local sha = M.rev_parse(repo, candidate)
         if sha then return sha end
@@ -283,8 +294,9 @@ end
 function M.commit_paths(repo, paths, message, opts)
     opts = opts or {}
     local cmd = {
-        "-c", "user.name=gcpkg", "-c", "user.email=gcpkg@localhost",
-        "commit", "-m", message or "gcpkg: update managed workspace", "--",
+        "-c", "user.name=" .. tostring(_pmeta.default_author_name or "gcpkg"),
+        "-c", "user.email=" .. tostring(_pmeta.default_author_email or "gcpkg@localhost"),
+        "commit", "-m", message or _pmeta.default_commit_message or "gcpkg: update managed workspace", "--",
     }
     for _, p in ipairs(paths) do cmd[#cmd + 1] = p end
     return M.run(repo, cmd, opts)

@@ -3,6 +3,24 @@
 -- source systems + compiled executables cleanly into <prefix>.
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
+local yaml = require("gcpkg.yaml")
+local _ruleDir = _G.GCPKG_RULE_DIR
+local _bsMeta = nil
+local function bs_meta()
+    if _bsMeta then return _bsMeta end
+    if _ruleDir then
+        local p = util.join(_ruleDir, "features.yaml")
+        if fs.isfile(p) then
+            local ok, parsed = pcall(yaml.parse, fs.read(p) or "")
+            if ok and type(parsed) == "table" and type(parsed.build_system) == "table" then
+                _bsMeta = parsed.build_system
+                return _bsMeta
+            end
+        end
+    end
+    _bsMeta = {}
+    return _bsMeta
+end
 local M = {}
 
 local function lisp_escape(s)
@@ -44,24 +62,20 @@ function M.all(o)
         CL_SOURCE_REGISTRY = src .. "//" .. (prevReg ~= "" and (sep .. prevReg) or ""),
     })
 
-    local impl = o.impl or "sbcl"
+    local bm = bs_meta()
+    local implName = o.impl or bm.default_impl or "sbcl"
+    local implSpec = (bm.implementations or {})[implName] or { bin = implName, base_args = {} }
     local systemName = o.system
     if systemName and systemName ~= "" then
         local safeSys = lisp_escape(systemName)
-        if impl == "ecl" then
-            exec({
-                "ecl", "--norc",
-                "--eval", "(require :asdf)",
-                "--eval", string.format('(asdf:load-system "%s")', safeSys),
-                "--eval", "(ext:quit 0)",
-            }, { cwd = src, log = o.log, env = env })
-        else
-            exec({
-                "sbcl", "--noinform", "--non-interactive", "--no-userinit",
-                "--eval", "(require :asdf)",
-                "--eval", string.format('(asdf:load-system "%s")', safeSys),
-            }, { cwd = src, log = o.log, env = env })
+        local cmd = { implSpec.bin or implName }
+        for _, a in ipairs(implSpec.base_args or {}) do cmd[#cmd + 1] = a end
+        cmd[#cmd + 1] = "--eval"; cmd[#cmd + 1] = "(require :asdf)"
+        cmd[#cmd + 1] = "--eval"; cmd[#cmd + 1] = string.format('(asdf:load-system "%s")', safeSys)
+        if implSpec.quit_eval and implSpec.quit_eval ~= "" then
+            cmd[#cmd + 1] = "--eval"; cmd[#cmd + 1] = implSpec.quit_eval
         end
+        exec(cmd, { cwd = src, log = o.log, env = env })
     end
     copy_tree(src, sysDir)
     local libdir = util.join(prefix, "lib")

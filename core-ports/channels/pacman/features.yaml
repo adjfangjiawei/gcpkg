@@ -9,3 +9,16 @@ description: "Arch Linux / MSYS2 Pacman install channel plugin"
 abi_surface: tool
 dependencies: []
 features: {}
+channel:
+  kind: os
+  platforms:
+  - linux
+  - windows
+  - unix
+  priority: 10
+  name: pacman
+  bin: pacman
+  platform_label: linux/windows
+  prefix_env: [MINGW_PREFIX, MSYSTEM_PREFIX]
+  default_prefix: /usr
+  install_cmd: [pacman, -S, --noconfirm, --needed, "--", "{pkg}"]

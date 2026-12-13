@@ -6,11 +6,13 @@
 #include <unistd.h>
 
 #include <cerrno>
+#include <chrono>
 #include <csignal>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <mutex>
+#include <thread>
 #include <unordered_map>
 
 extern char** environ;
@@ -267,6 +269,109 @@ ExecResult execute(const ExecOptions& o) {
         result.code = 124;
     }
     return result;
+}
+
+int64_t spawnBackground(const ExecOptions& o) {
+    if (o.argv.empty()) return -1;
+    std::string pathEnv;
+    std::vector<std::string> envStrings = buildMergedEnv(o.env, pathEnv);
+
+    std::vector<char*> envp;
+    envp.reserve(envStrings.size() + 1);
+    for (const auto& s : envStrings) envp.push_back(const_cast<char*>(s.c_str()));
+    envp.push_back(nullptr);
+
+    std::string resolvedProg = resolveProgram(o.argv[0], pathEnv, o.cwd);
+    std::vector<char*> av;
+    av.reserve(o.argv.size() + 1);
+    for (const auto& arg : o.argv) av.push_back(const_cast<char*>(arg.c_str()));
+    av.push_back(nullptr);
+
+    const char* cwdStr = o.cwd.empty() ? nullptr : o.cwd.c_str();
+    const char* logStr = o.log.empty() ? nullptr : o.log.c_str();
+    const char* progStr = resolvedProg.c_str();
+
+    std::string chdirErr = "gcpkg: chdir failed: " + o.cwd + "\n";
+    std::string logErr = "gcpkg: cannot open log file: " + o.log + "\n";
+    std::string execErr = "gcpkg: cannot execute '" + o.argv[0] + "'\n";
+
+    pid_t pid = ::fork();
+    if (pid < 0) return -1;
+    if (pid == 0) {
+        if (cwdStr && ::chdir(cwdStr) != 0) {
+            writeAllStderr(chdirErr.c_str());
+            _exit(126);
+        }
+        if (logStr) {
+            int fd = ::open(logStr, O_WRONLY | O_CREAT | O_APPEND, 0644);
+            if (fd < 0) {
+                writeAllStderr(logErr.c_str());
+                _exit(126);
+            }
+            retryDup2(fd, STDOUT_FILENO);
+            retryDup2(fd, STDERR_FILENO);
+            if (fd != STDOUT_FILENO && fd != STDERR_FILENO) ::close(fd);
+        } else if (o.quiet) {
+            int devnull = ::open("/dev/null", O_WRONLY);
+            if (devnull >= 0) {
+                retryDup2(devnull, STDOUT_FILENO);
+                retryDup2(devnull, STDERR_FILENO);
+                if (devnull != STDOUT_FILENO && devnull != STDERR_FILENO) ::close(devnull);
+            }
+        }
+        ::execve(progStr, av.data(), envp.data());
+        writeAllStderr(execErr.c_str());
+        _exit(127);
+    }
+    return static_cast<int64_t>(pid);
+}
+
+bool pollProcess(int64_t pidVal, bool& running, int& exitCode) {
+    running = false;
+    exitCode = 0;
+    if (pidVal <= 0) return false;
+    int status = 0;
+    pid_t w = ::waitpid(static_cast<pid_t>(pidVal), &status, WNOHANG);
+    if (w == 0) {
+        running = true;
+        return true;
+    }
+    if (w < 0) {
+        exitCode = -1;
+        return false;
+    }
+    if (WIFEXITED(status)) exitCode = WEXITSTATUS(status);
+    else if (WIFSIGNALED(status)) exitCode = 128 + WTERMSIG(status);
+    else exitCode = 124;
+    return true;
+}
+
+int stopProcess(int64_t pidVal, int timeoutMs) {
+    if (pidVal <= 0) return 0;
+    pid_t pid = static_cast<pid_t>(pidVal);
+    bool running = false;
+    int code = 0;
+    if (pollProcess(pidVal, running, code) && !running) {
+        return code;
+    }
+    ::kill(pid, SIGTERM);
+    int waited = 0;
+    const int step = 20;
+    while (waited < timeoutMs) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(step));
+        waited += step;
+        if (pollProcess(pidVal, running, code) && !running) {
+            return code;
+        }
+    }
+    ::kill(pid, SIGKILL);
+    int status = 0;
+    pid_t w = -1;
+    while ((w = ::waitpid(pid, &status, 0)) < 0 && errno == EINTR) {}
+    if (w < 0) return 124;
+    if (WIFEXITED(status)) return WEXITSTATUS(status);
+    if (WIFSIGNALED(status)) return 128 + WTERMSIG(status);
+    return 124;
 }
 
 }  // namespace gcpkg

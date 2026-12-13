@@ -2,9 +2,22 @@
 -- is all a port needs to gain CMake build functions. CMake itself is untouched.
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
-local cmake_version = gcpkg.sys.loadchunk(util.join(assert(_G.GCPKG_RULE_DIR, "GCPKG_RULE_DIR not set"), "cmake_version.lua"))
+local yaml = require("gcpkg.yaml")
+local _ruleDir = assert(_G.GCPKG_RULE_DIR, "GCPKG_RULE_DIR not set")
+local cmake_version = gcpkg.sys.loadchunk(util.join(_ruleDir, "cmake_version.lua"))
 local toolchain = require("gcpkg.toolchain")
 local triplet = require("gcpkg.triplet")
+local _npData = nil
+local function np_data()
+    if _npData then return _npData end
+    local p = util.join(_ruleDir, "no_probe.yaml")
+    if fs.isfile(p) then
+        local ok, parsed = pcall(yaml.parse, fs.read(p) or "")
+        if ok and type(parsed) == "table" then _npData = parsed; return _npData end
+    end
+    _npData = {}
+    return _npData
+end
 local M = {
     cmake_version = cmake_version,
     policy_env = cmake_version.policy_env,
@@ -63,7 +76,7 @@ end
 -- Anything slower than this is the signature of a surviving probe (a check_*
 -- that still compiles, a find_package discovery, a configure script scanning
 -- the host), so the step is time-boxed and the budget is NOT a per-port knob.
-local CONFIGURE_BUDGET_SEC = 30
+local CONFIGURE_BUDGET_SEC = tonumber(np_data().configure_budget_sec) or 30
 
 local function now_sec()
     -- The embedded Lua sandbox has no `io`; /proc/uptime gives sub-second
@@ -91,31 +104,18 @@ function M.configure(o)
     -- (and every consumer project) gets the same three switches without
     -- spelling them out; a port that really wants something else still can,
     -- because an explicit define wins.
-    for k, v in pairs({ CMAKE_FIND_USE_PACKAGE_REGISTRY = "OFF",
-                        CMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY = "OFF",
-                        CMAKE_EXPORT_NO_PACKAGE_REGISTRY = "ON" }) do
+    local np = np_data()
+    for k, v in pairs(np.default_defines or {}) do
         if defines[k] == nil then defines[k] = v end
     end
-    -- Same category: configure must not discover host tools.  An upstream that
-    -- stamps its version with `git describe` must use the release tarball's
-    -- fallback instead of whatever repository happens to be on this machine.
     if defines.CMAKE_DISABLE_FIND_PACKAGE_Git == nil then
         defines.CMAKE_DISABLE_FIND_PACKAGE_Git = "ON"
         defines.GIT_EXECUTABLE = ""
     end
-    -- Never auto-discover host ccache/sccache (writes outside gcpkgstore into
-    -- $HOME/.cache/ccache and doubles preprocessor I/O over WSL DrvFs).
-    if defines.CCACHE_PROGRAM == nil then defines.CCACHE_PROGRAM = "CCACHE_PROGRAM-NOTFOUND" end
-    if defines.SCCACHE_PROGRAM == nil then defines.SCCACHE_PROGRAM = "SCCACHE_PROGRAM-NOTFOUND" end
-    -- Default #1 priority linker: lld (-fuse-ld=lld) unless explicitly overridden.
     local ldFlags = toolchain.linker_flags()
     if #ldFlags > 0 then
         local ldText = table.concat(ldFlags, " ")
-        for _, k in ipairs({
-            "CMAKE_EXE_LINKER_FLAGS_INIT",
-            "CMAKE_SHARED_LINKER_FLAGS_INIT",
-            "CMAKE_MODULE_LINKER_FLAGS_INIT",
-        }) do
+        for _, k in ipairs(np.linker_flag_vars or {}) do
             if defines[k] == nil then
                 defines[k] = ldText
             elseif not tostring(defines[k]):find("-fuse-ld=", 1, true) then
@@ -144,39 +144,24 @@ function M.configure(o)
                 end
             end
         end
-        trueResults[#trueResults + 1] = "CMAKE_HAVE_LIBC_PTHREAD"
-        -- Compiler-identity facts already proven by the single triplet probe:
-        -- Clang and GCC always support inline/__inline__ __attribute__((always_inline)),
-        -- __thread TLS, and __builtin_ctzl (checked by libjpeg-turbo and others via
-        -- check_c_source_compiles).
+        local trCfg = np.true_results or {}
+        local function appendAll(list)
+            for _, item in ipairs(list or {}) do trueResults[#trueResults + 1] = item end
+        end
+        appendAll(trCfg.always)
         local tf = triplet.facts()
         if tf.compiler_id == "clang" or tf.compiler_id == "gcc" then
-            trueResults[#trueResults + 1] = "INLINE_WORKS"
-            trueResults[#trueResults + 1] = "HAVE_THREAD_LOCAL"
-            trueResults[#trueResults + 1] = "HAVE_BUILTIN_CTZL"
-            trueResults[#trueResults + 1] = "RIGHT_SHIFT_IS_UNSIGNED_COMPILES"
-            trueResults[#trueResults + 1] = "HAVE_CPU_BASELINE_FLAGS"
+            appendAll(trCfg.clang_or_gcc)
         end
         if (tonumber(tf.cxx_standard) or 0) >= 201103 or tf.cxx17_capable then
-            trueResults[#trueResults + 1] = "HAVE_CXX11"
-            trueResults[#trueResults + 1] = "HAVE_STD_CXX11"
-            trueResults[#trueResults + 1] = "HAVE_CXX14"
-            trueResults[#trueResults + 1] = "SYSTEM_HAS_CXX"
-            trueResults[#trueResults + 1] = "HAVE_CXX_ATOMICS_WITHOUT_LIB"
-            trueResults[#trueResults + 1] = "HAVE_CXX_ATOMICS64_WITHOUT_LIB"
+            appendAll(trCfg.cxx11)
         end
         if tf.cxx17_capable then
-            trueResults[#trueResults + 1] = "_COMPILER_TEST_RESULT"
-            trueResults[#trueResults + 1] = "CXX17_COMPILER"
-            trueResults[#trueResults + 1] = "COMPILER_SUPPORTS_CXX17"
-            trueResults[#trueResults + 1] = "HAVE_CXX17"
-            trueResults[#trueResults + 1] = "HAVE_STD_CXX17"
-            trueResults[#trueResults + 1] = "SCN_CHARCONV_SUCCESS"
+            appendAll(trCfg.cxx17)
         end
         local hdr = tf.headers or {}
         if tonumber(hdr["math.h"]) == 1 or tostring(hdr["math.h"]) == "1" then
-            trueResults[#trueResults + 1] = "HAVE_LIBM_MATH"
-            trueResults[#trueResults + 1] = "standard_math_library_linked_to_automatically"
+            appendAll(trCfg.math_h)
         end
         local fn = tf.functions or {}
         if tonumber(fn.pthread_create) == 1 or tostring(fn.pthread_create) == "1" then
@@ -189,65 +174,20 @@ function M.configure(o)
                 trueResults[#trueResults + 1] = "HAVE_PTHREADS_SEM"
             end
         end
-        -- Loaded twice on purpose: CMAKE_PROJECT_INCLUDE_BEFORE runs before
-        -- project(), CMAKE_PROJECT_INCLUDE after it.  Some builds (sol2)
-        -- overwrite CMAKE_PROJECT_INCLUDE with their own file *before* calling
-        -- project(), which silently dropped the shim entirely and let every
-        -- check_*_compiler_flag really compile (~20 try_compile projects,
-        -- 30s+ of configure).  BEFORE cannot be clobbered after the fact, so
-        -- the shim always lands; the guard below makes the second load a no-op.
-        local includeText = [==[
-# Re-populate per-standard compile feature tables both before and after project()
-# because COMPILER_FORCED skips CMakeDetermine*Compiler inspection and resets
-# CMAKE_CXX11_COMPILE_FEATURES .. CMAKE_CXX23_COMPILE_FEATURES to empty during
-# project(), which would otherwise make target_compile_features(... cxx_std_11)
-# fall back to -std=c++98 when CMAKE_CXX_EXTENSIONS is OFF.
-set(CMAKE_C90_COMPILE_FEATURES c_std_90 c_function_prototypes)
-set(CMAKE_C99_COMPILE_FEATURES c_std_99 c_restrict c_variadic_macros)
-set(CMAKE_C11_COMPILE_FEATURES c_std_11 c_static_assert)
-set(CMAKE_C17_COMPILE_FEATURES c_std_17)
-set(CMAKE_C23_COMPILE_FEATURES c_std_23)
-set(CMAKE_C_COMPILE_FEATURES
-  ${CMAKE_C90_COMPILE_FEATURES}
-  ${CMAKE_C99_COMPILE_FEATURES}
-  ${CMAKE_C11_COMPILE_FEATURES}
-  ${CMAKE_C17_COMPILE_FEATURES}
-  ${CMAKE_C23_COMPILE_FEATURES})
-set(CMAKE_CXX98_COMPILE_FEATURES cxx_std_98 cxx_template_template_parameters)
-set(CMAKE_CXX11_COMPILE_FEATURES
-  cxx_std_11
-  cxx_alias_templates cxx_alignas cxx_alignof cxx_attributes
-  cxx_auto_type cxx_constexpr cxx_decltype cxx_decltype_incomplete_return_types
-  cxx_default_function_template_args cxx_defaulted_functions
-  cxx_defaulted_move_initializers cxx_delegating_constructors
-  cxx_deleted_functions cxx_enum_forward_declarations
-  cxx_explicit_conversions cxx_extended_friend_declarations cxx_extern_templates
-  cxx_final cxx_func_identifier cxx_generalized_initializers
-  cxx_inheriting_constructors cxx_inline_namespaces
-  cxx_lambdas cxx_local_type_template_args
-  cxx_long_long_type cxx_noexcept cxx_nonstatic_member_init cxx_nullptr
-  cxx_override cxx_range_for cxx_raw_string_literals
-  cxx_reference_qualified_functions cxx_right_angle_brackets cxx_rvalue_references
-  cxx_sizeof_member cxx_static_assert cxx_strong_enums cxx_thread_local
-  cxx_trailing_return_types cxx_unicode_literals cxx_uniform_initialization
-  cxx_unrestricted_unions cxx_user_literals cxx_variadic_macros
-  cxx_variadic_templates)
-set(CMAKE_CXX14_COMPILE_FEATURES
-  cxx_std_14
-  cxx_aggregate_default_initializers cxx_attribute_deprecated
-  cxx_binary_literals cxx_contextual_conversions cxx_decltype_auto
-  cxx_digit_separators cxx_generic_lambdas cxx_lambda_init_captures
-  cxx_relaxed_constexpr cxx_return_type_deduction cxx_variable_templates)
-set(CMAKE_CXX17_COMPILE_FEATURES cxx_std_17)
-set(CMAKE_CXX20_COMPILE_FEATURES cxx_std_20)
-set(CMAKE_CXX23_COMPILE_FEATURES cxx_std_23)
-set(CMAKE_CXX_COMPILE_FEATURES
-  ${CMAKE_CXX98_COMPILE_FEATURES}
-  ${CMAKE_CXX11_COMPILE_FEATURES}
-  ${CMAKE_CXX14_COMPILE_FEATURES}
-  ${CMAKE_CXX17_COMPILE_FEATURES}
-  ${CMAKE_CXX20_COMPILE_FEATURES}
-  ${CMAKE_CXX23_COMPILE_FEATURES})
+        local function buildFeatureBlocks(prefix, entries)
+            local lines, refs = {}, {}
+            for _, e in ipairs(entries or {}) do
+                local varName = "CMAKE_" .. prefix .. tostring(e.std) .. "_COMPILE_FEATURES"
+                refs[#refs + 1] = "  ${" .. varName .. "}"
+                lines[#lines + 1] = "set(" .. varName .. " " .. table.concat(e.features or {}, " ") .. ")"
+            end
+            lines[#lines + 1] = "set(CMAKE_" .. prefix .. "_COMPILE_FEATURES\n" .. table.concat(refs, "\n") .. ")"
+            return table.concat(lines, "\n") .. "\n"
+        end
+        local includeText =
+            buildFeatureBlocks("C", np.c_compile_features) ..
+            buildFeatureBlocks("CXX", np.cxx_compile_features) ..
+            [==[
 set(CMAKE_C_STANDARD_COMPUTED_DEFAULT 17)
 set(CMAKE_C_STANDARD_DEFAULT 17)
 set(CMAKE_CXX_STANDARD_COMPUTED_DEFAULT 17)
@@ -301,31 +241,12 @@ if(ALSA_LIBRARY AND NOT TARGET ALSA::ALSA)
 endif()
 
 # Absolute no-probe: load the feature-test modules once, then replace
-# every check_* command with a table lookup.  Nothing is compiled or
-# executed and nothing is printed by these commands.
-include(CheckIncludeFile OPTIONAL)
-include(CheckIncludeFiles OPTIONAL)
-include(CheckIncludeFileCXX OPTIONAL)
-include(CheckSymbolExists OPTIONAL)
-include(CheckCXXSymbolExists OPTIONAL)
-include(CheckFunctionExists OPTIONAL)
-include(CheckLibraryExists OPTIONAL)
-include(CheckStructHasMember OPTIONAL)
-include(CheckTypeSize OPTIONAL)
-include(CheckCSourceCompiles OPTIONAL)
-include(CheckCXXSourceCompiles OPTIONAL)
-include(CheckCSourceRuns OPTIONAL)
-include(CheckCXXSourceRuns OPTIONAL)
-include(CheckSourceCompiles OPTIONAL)
-include(CheckSourceRuns OPTIONAL)
-include(CheckCCompilerFlag OPTIONAL)
-include(CheckCXXCompilerFlag OPTIONAL)
-include(CheckCompilerFlag OPTIONAL)
-include(CheckLinkerFlag OPTIONAL)
-include(CheckVariableExists OPTIONAL)
-include(CheckFortranSourceCompiles OPTIONAL)
-include(CheckFortranSourceRuns OPTIONAL)
-include(CheckFortranFunctionExists OPTIONAL)
+# every check_* command with a table lookup.
+]==]
+        for _, modName in ipairs(np.check_modules or {}) do
+            includeText = includeText .. "include(" .. tostring(modName) .. " OPTIONAL)\n"
+        end
+        includeText = includeText .. [==[
 
 macro(gcpkg_probe_result _gcpkg_varname)
   if("${_gcpkg_varname}" IN_LIST GCPKG_TRUE_RESULTS)
@@ -1229,17 +1150,15 @@ function M.toolchain_lines(opts)
             "endif()",
         }
     end
-    local cmakeSysMap = {
-        linux = "Linux", windows = "Windows", android = "Android", darwin = "Darwin",
-        emscripten = "Emscripten", freebsd = "FreeBSD",
-    }
+    local np = np_data()
+    local cmakeSysMap = np.system_name_map or {}
     local lines = {
         "set(GCPKG_TARGET_TRIPLE \"" .. cmakeQuote(info.triple) .. "\")",
         "set(CMAKE_SYSTEM_NAME \"" .. cmakeQuote(cmakeSysMap[info.system] or info.system_title or info.system) .. "\")",
         "set(CMAKE_SYSTEM_PROCESSOR \"" .. cmakeQuote(info.cpu) .. "\")",
     }
     if info.system == "android" then
-        local abis = { aarch64 = "arm64-v8a", arm64 = "arm64-v8a", x86_64 = "x86_64", x86 = "x86" }
+        local abis = np.android_abi_map or {}
         local abi = abis[info.arch]
         if not abi then error("unsupported Android target architecture: " .. info.arch) end
         local api = info.android_api or 21
@@ -1361,9 +1280,10 @@ function M.detect_version(srcDir)
 end
 
 function M.relocatable_patterns()
+    local rp = np_data().relocatable_patterns or {}
     return {
-        subdirs = { "lib/cmake", "lib64/cmake", "share/cmake" },
-        extensions = { "%.cmake$" },
+        subdirs = util.deepcopy(rp.subdirs or { "lib/cmake", "lib64/cmake", "share/cmake" }),
+        extensions = util.deepcopy(rp.extensions or { "%.cmake$" }),
     }
 end
 

@@ -19,3 +19,9 @@ features:
     default: false
     description: "Install only ninja.lua adapter rules without bundling ninja binary"
     conflicts: ["ninja"]
+build_system:
+  rule: ninja
+  priority: 215
+  markers:
+  - build.ninja
+  name: ninja

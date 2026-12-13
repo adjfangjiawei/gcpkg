@@ -5,16 +5,29 @@
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local toolchain = require("gcpkg.toolchain")
+local yaml = require("gcpkg.yaml")
+local _ruleDir = _G.GCPKG_RULE_DIR
+local _bsMeta = nil
+local function bs_meta()
+    if _bsMeta then return _bsMeta end
+    if _ruleDir then
+        local p = util.join(_ruleDir, "features.yaml")
+        if fs.isfile(p) then
+            local ok, parsed = pcall(yaml.parse, fs.read(p) or "")
+            if ok and type(parsed) == "table" and type(parsed.build_system) == "table" then
+                _bsMeta = parsed.build_system
+                return _bsMeta
+            end
+        end
+    end
+    _bsMeta = {}
+    return _bsMeta
+end
 local M = {}
 
 local function go_arch(a)
     a = tostring(a or ""):lower()
-    if a == "x86_64" or a == "amd64" then return "amd64" end
-    if a == "aarch64" or a == "arm64" then return "arm64" end
-    if a == "x86" or a == "i686" or a == "i386" then return "386" end
-    if a == "riscv64" then return "riscv64" end
-    if a == "ppc64le" then return "ppc64le" end
-    return a
+    return (bs_meta().arch_map or {})[a] or a
 end
 
 function M.all(o)
@@ -37,7 +50,7 @@ function M.all(o)
     })
     local tgtOs = (toolchain.target_os and toolchain.target_os()) or gcpkg.sys.os()
     if toolchain.is_cross and toolchain.is_cross() then
-        local goos = (tgtOs == "macos") and "darwin" or tgtOs
+        local goos = (bs_meta().os_map or {})[tgtOs] or tgtOs
         if not env.GOOS then env.GOOS = goos end
         if not env.GOARCH then env.GOARCH = go_arch(toolchain.target_arch and toolchain.target_arch() or gcpkg.sys.arch()) end
     end
@@ -60,7 +73,8 @@ function M.all(o)
         fs.mkdirs(libdir)
         fs.mkdirs(incdir)
         local libname = o.libname or o.name or "golib"
-        local sharedExt = (tgtOs == "windows") and ".dll" or ((tgtOs == "darwin" or tgtOs == "macos") and ".dylib" or ".so")
+        local extMap = bs_meta().shared_ext_map or {}
+        local sharedExt = extMap[tgtOs] or extMap.default or ".so"
         local ext = (buildmode == "c-shared") and sharedExt or ".a"
         local outLib = util.join(libdir, "lib" .. libname .. ext)
         local cmd = { go, "build", "-buildmode=" .. buildmode, "-o", outLib }

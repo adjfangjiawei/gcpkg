@@ -12,6 +12,14 @@ source:
   url: "https://github.com/NixOS/patchelf/releases/download/0.18.0/patchelf-0.18.0.tar.gz"
   strip: 1
 dependencies: ["systems/autotools"]
+relocate:
+  name: patchelf
+  priority: 100
+  bin_subdirs: [bin, sbin]
+  lib_subdirs: [lib, lib64]
+  shared_pattern: "%.so"
+  vdso_pattern: "^linux%-vdso"
+  bundle_rpath: "$ORIGIN/../lib/gcpkg"
 
 options:
   asan:

@@ -9,3 +9,13 @@ description: "Raw host system prefix (/usr or GCPKG_SYSTEM_PREFIX) channel plugi
 abi_surface: tool
 dependencies: []
 features: {}
+channel:
+  kind: foreign
+  platforms:
+  - linux
+  - macos
+  - freebsd
+  - windows
+  - unix
+  priority: 140
+  name: system

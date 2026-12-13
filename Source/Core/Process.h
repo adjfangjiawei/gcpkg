@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <map>
 #include <string>
 #include <vector>
@@ -26,5 +27,10 @@ struct ExecResult {
 //     setenv calls in the forked child, safe under multi-threaded Lua VMs),
 //   - uses O_CLOEXEC pipes so concurrent child processes never leak pipe FDs.
 ExecResult execute(const ExecOptions& options);
+
+// Background process lifecycle primitives for concurrent executable/service ports.
+int64_t spawnBackground(const ExecOptions& options);
+bool pollProcess(int64_t pid, bool& running, int& exitCode);
+int stopProcess(int64_t pid, int timeoutMs);
 
 }  // namespace gcpkg

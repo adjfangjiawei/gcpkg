@@ -30,3 +30,17 @@ features:
     default: false
     description: "Install only meson.lua adapter rules without bundling ninja/pkgconf (bootstrap-safe)"
     conflicts: ["meson", "ninja", "pkgconf"]
+build_system:
+  rule: meson
+  priority: 30
+  markers:
+  - meson.build
+  name: meson
+  default_libdir: lib
+  default_buildtype: debugoptimized
+  default_wrap_mode: nodownload
+  build_type_map:
+    debug: debug
+    release: release
+    relwithdebinfo: debugoptimized
+    minsizerel: minsize

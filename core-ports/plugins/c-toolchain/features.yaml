@@ -1,0 +1,49 @@
+schema: 1
+port: plugins/c-toolchain
+version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+compat_ring: 0
+license: Apache-2.0
+homepage: "https://github.com/adjfangjiawei/gcpkg"
+description: "C/C++ toolchain dispatcher, Triplet, ELF/binary inspector, C++ ABI axes, compdb, and IDE/build-system injection plugin port"
+abi_surface: tool
+scope: store
+dependencies: []
+plugin:
+  config_keys:
+    - cc
+    - cxx
+    - ld
+    - linker
+    - target
+    - triple
+    - sysroot
+    - cross_prefix
+    - driver
+    - libc
+    - libc_version
+    - cxx_stdlib
+    - cxx11_abi
+    - isa
+    - abi_backend
+  path_keys:
+    - sysroot
+    - cc
+    - cxx
+    - ld
+    - linker
+  feature_meta_keys:
+    - stdlib_support
+    - compiler_policy
+    - supported_compilers
+    - target
+    - compiler
+    - page_size_sensitive
+    - driver_binding
+  triplet_nested_keys: [target, abi, compiler, facts]
+  triplet_template_lines:
+    - "schema: 1"
+    - "name: {name}"
+    - "description: User triplet override (or create core-ports/triplets/{name}/ for a full plugin)"
+    - "facts: {}"
+features: {}

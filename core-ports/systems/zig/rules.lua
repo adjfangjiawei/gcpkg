@@ -4,14 +4,30 @@
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local toolchain = require("gcpkg.toolchain")
+local yaml = require("gcpkg.yaml")
+local _ruleDir = _G.GCPKG_RULE_DIR
+local _bsMeta = nil
+local function bs_meta()
+    if _bsMeta then return _bsMeta end
+    if _ruleDir then
+        local p = util.join(_ruleDir, "features.yaml")
+        if fs.isfile(p) then
+            local ok, parsed = pcall(yaml.parse, fs.read(p) or "")
+            if ok and type(parsed) == "table" and type(parsed.build_system) == "table" then
+                _bsMeta = parsed.build_system
+                return _bsMeta
+            end
+        end
+    end
+    _bsMeta = {}
+    return _bsMeta
+end
 local M = {}
 
 local function optimize_flag(build_type)
     local bt = tostring(build_type or "Release"):lower()
-    if bt == "debug" then return "Debug" end
-    if bt == "minsizerel" then return "ReleaseSmall" end
-    if bt == "relwithdebinfo" then return "ReleaseSafe" end
-    return "ReleaseFast"
+    local om = bs_meta().optimize_map or {}
+    return om[bt] or om.release or "ReleaseFast"
 end
 
 function M.all(o)

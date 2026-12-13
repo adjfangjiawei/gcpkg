@@ -3,11 +3,16 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local exec = require("gcpkg.exec")
 local tools = require("gcpkg.tools")
+local yaml = require("gcpkg.yaml")
+
+local PORT_DIR = _G.GCPKG_PORT_DIR or ""
+local FMETA = (PORT_DIR ~= "" and yaml.parse_file(util.join(PORT_DIR, "features.yaml"))) or {}
+local PMETA = (type(FMETA.providers) == "table" and type(FMETA.providers.tar) == "table") and FMETA.providers.tar or {}
 
 local M = {
-    name = "tar",
-    priority = 100,
-    extensions = { ".tar.gz", ".tar.xz", ".tar.bz2", ".tar.zst", ".tgz", ".txz", ".tbz2", ".tar" },
+    name = tostring(PMETA.name or "tar"),
+    priority = tonumber(PMETA.priority) or 100,
+    extensions = PMETA.extensions or {},
 }
 
 local function env_truthy(name)
@@ -51,11 +56,7 @@ function M.extract(archive, dest, strip, opts)
         "-m", "--no-same-owner", "--no-same-permissions",
     }
     if isGnuTar then
-        tarArgs[#tarArgs + 1] = "--no-acls"
-        tarArgs[#tarArgs + 1] = "--no-selinux"
-        tarArgs[#tarArgs + 1] = "--no-xattrs"
-        tarArgs[#tarArgs + 1] = "--checkpoint=4000"
-        tarArgs[#tarArgs + 1] = "--checkpoint-action=echo=  expanding source tree: %T"
+        for _, flag in ipairs(PMETA.gnu_args or {}) do tarArgs[#tarArgs + 1] = tostring(flag) end
     end
     if opts.extract_paths and #opts.extract_paths > 0 then
         if isGnuTar then tarArgs[#tarArgs + 1] = "--wildcards" end

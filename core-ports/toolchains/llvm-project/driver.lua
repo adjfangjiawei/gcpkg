@@ -7,24 +7,44 @@
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local paths = require("gcpkg.paths")
+local yaml = require("gcpkg.yaml")
 
+local _portDir = _G.GCPKG_PORT_DIR
+local _dmeta = {}
+if _portDir then
+    local fp = util.join(_portDir, "features.yaml")
+    if fs.isfile(fp) then
+        local ok, parsed = pcall(yaml.parse, fs.read(fp) or "")
+        if ok and type(parsed) == "table" and type(parsed.toolchain_driver) == "table" then
+            _dmeta = parsed.toolchain_driver
+        end
+    end
+end
+
+local function list_to_set(list)
+    local s = {}
+    for _, v in ipairs(list or {}) do s[v] = true end
+    return s
+end
+
+local _flagSpecRaw = _dmeta.compile_flag_spec or {}
 local M = {
-    name = "clang",
-    abi_family = "clang",
-    aliases = { "llvm", "clang-lld", "clang++" },
-    default_cc = "clang",
-    default_cxx = "clang++",
-    reject_implicit = { "cl.exe", "cl", "msvc", "gcc", "g++", "cc", "c++" },
-    stdlib_support = { "libstdc++", "libc++" },
-    stdlib_aliases = { llvm = "libc++", ["libc++"] = "libc++", libcxx = "libc++", ["c++"] = "libc++" },
-    config_keys = { "llvm_home" },
-    path_config_keys = { "llvm_home" },
-    doctor_tools = { "clang", "clang++", "llvm-ar", "ld.lld" },
-    elf_comment_signatures = { { pattern = "clang ", lower = true, family = "clang" } },
+    name = _dmeta.name or "clang",
+    abi_family = _dmeta.abi_family or "clang",
+    aliases = _dmeta.aliases or {},
+    default_cc = _dmeta.default_cc or "clang",
+    default_cxx = _dmeta.default_cxx or "clang++",
+    reject_implicit = _dmeta.reject_implicit or {},
+    stdlib_support = _dmeta.stdlib_support or {},
+    stdlib_aliases = _dmeta.stdlib_aliases or {},
+    config_keys = _dmeta.config_keys or {},
+    path_config_keys = _dmeta.path_config_keys or {},
+    doctor_tools = _dmeta.doctor_tools or {},
+    elf_comment_signatures = _dmeta.elf_comment_signatures or {},
     compile_flag_spec = {
-        compile_only = { ["-c"] = true },
-        preprocess = { ["-E"] = true, ["-M"] = true, ["-MM"] = true },
-        output = { ["-o"] = true },
+        compile_only = list_to_set(_flagSpecRaw.compile_only),
+        preprocess = list_to_set(_flagSpecRaw.preprocess),
+        output = list_to_set(_flagSpecRaw.output),
     },
 }
 
@@ -67,9 +87,9 @@ end
 function M.platform_defaults(platform)
     return {
         platform = platform,
-        cc = { "clang", "clang-cl" },
-        cxx = { "clang++", "clang-cpp", "clang-cl" },
-        ld = { "ld.lld", "lld" },
+        cc = util.deepcopy(_dmeta.platform_cc or { "clang", "clang-cl" }),
+        cxx = util.deepcopy(_dmeta.platform_cxx or { "clang++", "clang-cpp", "clang-cl" }),
+        ld = util.deepcopy(_dmeta.platform_ld or { "ld.lld", "lld" }),
         reject = util.deepcopy(M.reject_implicit),
         versioned = true,
     }
@@ -86,7 +106,7 @@ function M.validate_config(key, val)
 end
 
 function M.llvm_home(tc)
-    return tc.option("llvm_home", { "GCPKG_LLVM_HOME", "LLVM_HOME", "LLVM_ROOT" })
+    return tc.option("llvm_home", _dmeta.home_env_vars or { "GCPKG_LLVM_HOME", "LLVM_HOME", "LLVM_ROOT" })
 end
 
 function M.llvm_roots(tc)
@@ -103,20 +123,21 @@ function M.llvm_roots(tc)
     local osName = gcpkg.sys.os()
     local scanned = {}
     if osName == "windows" then
-        for _, cand in ipairs({
-            "C:/Program Files/LLVM",
-            "C:/LLVM",
-            getenv("ProgramFiles") ~= "" and util.join(getenv("ProgramFiles"), "LLVM") or nil,
-        }) do
+        local winCands = util.deepcopy(_dmeta.windows_roots or {})
+        if getenv("ProgramFiles") ~= "" then
+            winCands[#winCands + 1] = util.join(getenv("ProgramFiles"), "LLVM")
+        end
+        for _, cand in ipairs(winCands) do
             if cand and has_bin(util.join(cand, "bin"), "clang") then
                 add(cand)
             end
         end
     else
-        local probeBases = { "/usr/lib", "/usr/local", "/opt" }
+        local probeBases = util.deepcopy(_dmeta.unix_probe_bases or { "/usr/lib", "/usr/local", "/opt" })
         if osName == "darwin" then
-            probeBases[#probeBases + 1] = "/opt/homebrew/opt"
-            probeBases[#probeBases + 1] = "/usr/local/opt"
+            for _, d in ipairs(_dmeta.darwin_probe_bases or {}) do
+                probeBases[#probeBases + 1] = d
+            end
         end
         for _, base in ipairs(probeBases) do
             local ok, entries = pcall(fs.listdir, base)
@@ -384,16 +405,13 @@ function M.isa_flag(isa, arch)
 end
 
 function M.build_type_flags(bt)
-    bt = tostring(bt or "Release"):lower()
-    if bt == "debug" then return "-O0 -g"
-    elseif bt == "relwithdebinfo" then return "-O2 -g"
-    elseif bt == "minsizerel" then return "-Os -DNDEBUG"
-    end
-    return "-O2 -DNDEBUG"
+    local btf = _dmeta.build_type_flags or {}
+    local key = tostring(bt or "Release"):lower()
+    return btf[key] or btf.release or "-O2 -DNDEBUG"
 end
 
 function M.pic_flag()
-    return "-fPIC"
+    return _dmeta.pic_flag or "-fPIC"
 end
 
 function M.std_flag(lang, std)
@@ -471,7 +489,10 @@ function M.compdb_provider(tc)
     for _, r in ipairs(roots) do
         local p = util.join(r, "toolchains", "llvm-project", "compdb.lua")
         if fs.isfile(p) then
+            local prev = _G.GCPKG_PORT_DIR
+            _G.GCPKG_PORT_DIR = util.dirname(p)
             local ok, mod = pcall(gcpkg.sys.loadchunk, p)
+            _G.GCPKG_PORT_DIR = prev
             if ok and type(mod) == "table" then return mod end
         end
     end

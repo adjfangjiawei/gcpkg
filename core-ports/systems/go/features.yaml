@@ -9,3 +9,26 @@ description: "Go build-system adapter rules (isolated GOCACHE/GOMODCACHE, bin/c-
 abi_surface: tool
 dependencies: []
 features: {}
+build_system:
+  rule: go
+  priority: 60
+  markers:
+  - go.mod
+  name: go
+  arch_map:
+    x86_64: amd64
+    amd64: amd64
+    aarch64: arm64
+    arm64: arm64
+    x86: "386"
+    i686: "386"
+    i386: "386"
+    riscv64: riscv64
+    ppc64le: ppc64le
+  os_map:
+    macos: darwin
+  shared_ext_map:
+    windows: ".dll"
+    darwin: ".dylib"
+    macos: ".dylib"
+    default: ".so"

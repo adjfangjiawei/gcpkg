@@ -12,6 +12,24 @@
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local toolchain = require("gcpkg.toolchain")
+local yaml = require("gcpkg.yaml")
+local _ruleDir = _G.GCPKG_RULE_DIR
+local _bsMeta = nil
+local function bs_meta()
+    if _bsMeta then return _bsMeta end
+    if _ruleDir then
+        local p = util.join(_ruleDir, "features.yaml")
+        if fs.isfile(p) then
+            local ok, parsed = pcall(yaml.parse, fs.read(p) or "")
+            if ok and type(parsed) == "table" and type(parsed.build_system) == "table" then
+                _bsMeta = parsed.build_system
+                return _bsMeta
+            end
+        end
+    end
+    _bsMeta = {}
+    return _bsMeta
+end
 local M = {}
 
 local function dedup_meson_args(cmd)
@@ -89,19 +107,15 @@ function M.all(o)
     local mesonBin = resolve_meson_bin(build, o.env)
 
     local configured = fs.isfile(util.join(build, "meson-private", "coredata.dat"))
+    local bm = bs_meta()
     local setup = {
         mesonBin, "setup", build, src,
         "--prefix=" .. prefix,
-        -- Without an explicit libdir Debian's meson installs into
-        -- lib/x86_64-linux-gnu, which would break @LIBDIR@ in exports.
-        "--libdir=" .. (o.libdir or "lib"),
-        -- System components (systemd, dbus, util-linux, ...) otherwise try to
-        -- write config into /etc and /var, which a non-root build cannot do.
-        -- gcpkg installs into a self-contained prefix, so keep both there.
+        "--libdir=" .. (o.libdir or bm.default_libdir or "lib"),
         "--sysconfdir=" .. (o.sysconfdir or util.join(prefix, "etc")),
         "--localstatedir=" .. (o.localstatedir or util.join(prefix, "var")),
-        "--buildtype=" .. (o.buildtype or "debugoptimized"),
-        "--wrap-mode=" .. (o.wrap_mode or "nodownload"),
+        "--buildtype=" .. (o.buildtype or bm.default_buildtype or "debugoptimized"),
+        "--wrap-mode=" .. (o.wrap_mode or bm.default_wrap_mode or "nodownload"),
     }
     if configured then
         setup[#setup + 1] = "--reconfigure"
@@ -134,12 +148,7 @@ end
 local function mesonBuildType(bt)
     if not bt then return nil end
     local l = tostring(bt):lower()
-    if l == "debug" then return "debug"
-    elseif l == "release" then return "release"
-    elseif l == "relwithdebinfo" then return "debugoptimized"
-    elseif l == "minsizerel" then return "minsize"
-    end
-    return l
+    return (bs_meta().build_type_map or {})[l] or l
 end
 
 -- Recipe plugin entrypoint: invoked generically by the gcpkg microkernel (`recipe.lua`).

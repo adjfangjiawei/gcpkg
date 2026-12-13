@@ -9,3 +9,10 @@ description: "Haskell Cabal build-system adapter rules (isolated CABAL_DIR, LLD 
 abi_surface: tool
 dependencies: []
 features: {}
+build_system:
+  rule: cabal
+  priority: 90
+  markers:
+  - cabal.project
+  - '*.cabal'
+  name: cabal

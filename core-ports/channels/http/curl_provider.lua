@@ -5,20 +5,22 @@ local exec = require("gcpkg.exec")
 local tools = require("gcpkg.tools")
 local paths = require("gcpkg.paths")
 local platform = require("gcpkg.platform")
+local yaml = require("gcpkg.yaml")
 
-local M = { name = "curl", priority = 100 }
+local PORT_DIR = _G.GCPKG_PORT_DIR or ""
+local FMETA = (PORT_DIR ~= "" and yaml.parse_file(util.join(PORT_DIR, "features.yaml"))) or {}
+local CMETA = (type(FMETA.providers) == "table" and type(FMETA.providers.curl) == "table") and FMETA.providers.curl or {}
 
-local UNREACHABLE_CURL = {
-    [2] = "curl failed to initialize",
-    [3] = "malformed probe URL",
-    [5] = "could not resolve proxy",
-    [6] = "could not resolve proxy host",
-    [7] = "connection refused (no proxy listener)",
-    [28] = "connection timed out",
-    [125] = "probe process could not start",
-    [126] = "probe process could not start",
-    [127] = "curl is not available",
+local M = {
+    name = tostring(CMETA.name or "curl"),
+    priority = tonumber(CMETA.priority) or 100,
 }
+
+local UNREACHABLE_CURL = {}
+for k, v in pairs(CMETA.unreachable_exit_codes or {}) do
+    local n = tonumber(k)
+    if n then UNREACHABLE_CURL[n] = tostring(v) end
+end
 
 local function env_truthy(name)
     local v = gcpkg.sys and gcpkg.sys.getenv and gcpkg.sys.getenv(name)
@@ -92,12 +94,7 @@ function M.proxy_probe(host, port, timeout)
     if host:sub(1, 1) ~= "[" and host:find(":", 1, true) then
         targetHost = "[" .. host .. "]"
     end
-    local probeEnv = {
-        http_proxy = "", HTTP_PROXY = "", https_proxy = "", HTTPS_PROXY = "",
-        all_proxy = "", ALL_PROXY = "", no_proxy = "*", NO_PROXY = "*",
-        CURL_HOME = "", XDG_CONFIG_HOME = "", GCPKG_CURL_CONFIG = "",
-        GIT_CONFIG_COUNT = "", GIT_CONFIG_KEY_0 = "", GIT_CONFIG_VALUE_0 = "",
-    }
+    local probeEnv = util.deepcopy(CMETA.probe_clear_env or {})
     local nullDev = platform.field("null_device", "/dev/null")
     local cmd = {
         "curl", "-q", "--noproxy", "*",

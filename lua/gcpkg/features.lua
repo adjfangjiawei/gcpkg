@@ -6,55 +6,63 @@
 -- the resolved aggregate (ctx.feature_args(), ctx.features), so YAML can tune a
 -- build without touching the build script -- and without touching gcpkg itself.
 local util = require("gcpkg.util")
+local bus = require("gcpkg.bus")
 local M = {}
 
--- Top-level metadata in features.yaml must never be mistaken for a feature.
--- `versions:` (per-release sources) and the project/workspace keys are maps,
--- so without this filter `describe()` would print them as off-by-default
--- features and an explicit request could try to "enable" them.
+-- Generic top-level metadata keys in features.yaml (domain plugins may add
+-- extra keys via `bus.register_hook("feature_meta_keys", ...)`).
 M.META_KEYS = {
     schema = true, port = true, name = true, version = true, version_range = true,
     license = true, homepage = true, description = true, source = true,
     scope = true, relocation_policy = true, system_libs = true,
     versions = true, dependencies = true,
     project = true, ports = true, inherit_global = true,
-    proxy = true, no_proxy = true,
     url_template = true, strict_versions = true,
     options = true, packages = true, overrides = true,
-    abi_surface = true, compat_ring = true, driver_binding = true,
-    stdlib_support = true, compiler_policy = true,
-    supported_compilers = true, channels = true,
-    extract_paths = true, aliases = true, tags = true, abi = true,
-    target = true, compiler = true, facts = true,
-    build_system = true, page_size_sensitive = true,
+    abi_surface = true, compat_ring = true,
+    channels = true, channel = true, build_system = true,
+    plugin = true, toolchain_driver = true,
+    platform = true, probe_defaults = true, binary = true,
+    relocate = true, provider = true, providers = true,
+    extract_paths = true, aliases = true, tags = true, abi = true, facts = true,
+    executable = true, run_mode = true,
 }
 
--- Hydrate a port's `build.lua` table with authoritative static metadata from
--- its sibling `features.yaml`. `features.yaml` is the single source of truth
--- for declarative metadata (`port`, `version`, `license`, `homepage`,
--- `description`, `abi_surface`, `stdlib_support`, `dependencies`, `source`, ...),
--- keeping `build.lua` purely focused on build behavior.
+local _metaCache = nil
+local _metaCacheVer = -1
+
+local function is_meta_key(k)
+    if M.META_KEYS[k] then return true end
+    local curVer = bus._hookVersion or 0
+    if _metaCacheVer ~= curVer or not _metaCache then
+        _metaCache = {}
+        for _, list in ipairs(bus.collect("feature_meta_keys") or {}) do
+            if type(list) == "table" then
+                for _, mk in ipairs(list) do _metaCache[mk] = true end
+            end
+        end
+        _metaCacheVer = curVer
+    end
+    return _metaCache[k] == true
+end
+
 function M.hydrate_spec(spec, fspec, fallbackName)
     if type(spec) ~= "table" then return spec end
     if type(fspec) == "table" then
         if fspec.port ~= nil then spec.name = tostring(fspec.port)
         elseif fspec.name ~= nil then spec.name = tostring(fspec.name) end
-        if fspec.version ~= nil then spec.version = tostring(fspec.version) end
-        if fspec.version_range ~= nil then spec.version_range = tostring(fspec.version_range) end
-        if fspec.license ~= nil then spec.license = tostring(fspec.license) end
-        if fspec.homepage ~= nil then spec.homepage = tostring(fspec.homepage) end
-        if fspec.description ~= nil then spec.description = tostring(fspec.description) end
-        if fspec.abi_surface ~= nil then spec.abi_surface = tostring(fspec.abi_surface) end
-        if fspec.compat_ring ~= nil then spec.compat_ring = fspec.compat_ring end
-        if fspec.driver_binding ~= nil then spec.driver_binding = tostring(fspec.driver_binding) end
-        if fspec.compiler_policy ~= nil then spec.compiler_policy = tostring(fspec.compiler_policy) end
-        if fspec.scope ~= nil then spec.scope = tostring(fspec.scope) end
-        if fspec.relocation_policy ~= nil then spec.relocation_policy = tostring(fspec.relocation_policy) end
-        if fspec.page_size_sensitive ~= nil then spec.page_size_sensitive = fspec.page_size_sensitive == true end
-        if type(fspec.aliases) == "table" then spec.aliases = util.deepcopy(fspec.aliases) end
-        if type(fspec.stdlib_support) == "table" then spec.stdlib_support = util.deepcopy(fspec.stdlib_support) end
-        if type(fspec.system_libs) == "table" then spec.system_libs = util.deepcopy(fspec.system_libs) end
-        if type(fspec.channels) == "table" then spec.channels = util.deepcopy(fspec.channels) end
+        for k, v in pairs(fspec) do
+            if k ~= "features" and k ~= "port" and k ~= "name" and k ~= "source" and k ~= "dependencies"
+               and is_meta_key(k) and v ~= nil then
+                if type(v) == "table" then
+                    spec[k] = util.deepcopy(v)
+                elseif type(v) == "boolean" or type(v) == "number" then
+                    spec[k] = v
+                else
+                    spec[k] = tostring(v)
+                end
+            end
+        end
         if type(fspec.source) == "table" then
             spec.source = util.merge(util.deepcopy(fspec.source), spec.source or {})
         end
@@ -175,7 +183,7 @@ function M.resolve(spec, port_name, requests)
     local validDefs = {}
     local enabled = {}
     for name, def in pairs(defs) do
-        if not M.META_KEYS[name] and type(def) == "table" then
+        if not is_meta_key(name) and type(def) == "table" then
             validDefs[name] = def
             if def.default == true then
                 enabled[name] = true
@@ -268,7 +276,7 @@ function M.describe(spec, port_name)
     local defs = (spec or {}).features or spec or {}
     for _, name in ipairs(util.keys(defs)) do
         local def = defs[name]
-        if not M.META_KEYS[name] and type(def) == "table" then
+        if not is_meta_key(name) and type(def) == "table" then
             lines[#lines + 1] = string.format("  %-18s %-8s %s", name,
                 def.default and "[on]" or "[off]", def.description or "")
         end

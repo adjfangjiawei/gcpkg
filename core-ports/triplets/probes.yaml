@@ -494,3 +494,128 @@ decls:
     headers: [stdlib.h]
     expr: "arc4random_buf((void *)0, 0)"
     flags: ["-std=c99"]
+
+probe_clean_env:
+  CPPFLAGS: ""
+  CFLAGS: ""
+  CXXFLAGS: ""
+  LDFLAGS: ""
+  GCPKG_COMPILER_FLAGS: ""
+
+native_link_fallbacks:
+  - ["-Wl,--no-as-needed", "-ldl", "-lm", "-lpthread"]
+  - ["-ldl", "-lm", "-lpthread"]
+  - ["-lm", "-lpthread"]
+  - []
+
+override_sections:
+  headers: headers
+  functions: functions
+  sizes: sizes
+  defined: defined
+  members: members
+  files: files
+  decls: decls
+  declarations: decls
+  filesystems: filesystems
+
+abi_preset_keys: [libc, libc_version, cxx_stdlib, cxx11_abi, isa, gpu_arch, numa, abi_backend]
+
+static_type_sizes:
+  fixed:
+    char: 1
+    int8_t: 1
+    uint8_t: 1
+    int16_t: 2
+    uint16_t: 2
+    int32_t: 4
+    uint32_t: 4
+    int64_t: 8
+    uint64_t: 8
+    intmax_t: 8
+    uintmax_t: 8
+  pointer: ["void *", "void*", intptr_t, uintptr_t]
+  macro:
+    short: __SIZEOF_SHORT__
+    int: __SIZEOF_INT__
+    unsigned: __SIZEOF_INT__
+    "unsigned int": __SIZEOF_INT__
+    long: __SIZEOF_LONG__
+    "unsigned long": __SIZEOF_LONG__
+    "long long": __SIZEOF_LONG_LONG__
+    "unsigned long long": __SIZEOF_LONG_LONG__
+    float: __SIZEOF_FLOAT__
+    double: __SIZEOF_DOUBLE__
+    "long double": __SIZEOF_LONG_DOUBLE__
+    wchar_t: __SIZEOF_WCHAR_T__
+  macro_or_pointer:
+    size_t: __SIZEOF_SIZE_T__
+    ssize_t: __SIZEOF_SIZE_T__
+    ptrdiff_t: __SIZEOF_PTRDIFF_T__
+
+libm_functions:
+  - cos
+  - sin
+  - tan
+  - sqrt
+  - pow
+  - log
+  - log10
+  - exp
+  - fmod
+  - ldexp
+  - floor
+  - ceil
+  - round
+  - trunc
+  - hypot
+  - atan
+  - atan2
+  - acos
+  - asin
+  - fabs
+  - lround
+
+ac_cv_libs:
+  - [pthread, pthread_join]
+  - [rt, clock_gettime]
+  - [dl, dlopen]
+  - [m, cos]
+
+autotools_tools:
+  - { ac: ac_cv_path_mkdir, env: MKDIR, default: mkdir }
+  - { ac: ac_cv_path_GREP, env: GREP, default: grep }
+  - { ac: ac_cv_path_EGREP, env: EGREP, default: "grep -E" }
+  - { ac: ac_cv_path_SED, env: SED, default: sed }
+  - { ac: ac_cv_prog_AWK, env: AWK, default: awk }
+  - { ac: ac_cv_prog_LN_S, env: LN_S, default: "ln -s" }
+  - { ac: ac_cv_prog_AR, env: AR, bintool: ar }
+  - { ac: ac_cv_prog_RANLIB, env: RANLIB, bintool: ranlib }
+  - { ac: ac_cv_prog_STRIP, env: STRIP, bintool: strip }
+  - { ac: ac_cv_prog_NM, env: NM, bintool: nm }
+  - { ac: ac_cv_prog_OBJDUMP, env: OBJDUMP, bintool: objdump }
+  - { ac: ac_cv_prog_AS, env: AS, bintool: as }
+
+non_windows_ac_no:
+  - { ac: ac_cv_prog_DLLTOOL, env: DLLTOOL }
+  - { ac: ac_cv_prog_WINDRES, env: WINDRES }
+
+non_darwin_ac_no:
+  - ac_cv_prog_DSYMUTIL
+  - ac_cv_prog_LIPO
+  - ac_cv_prog_OTOOL
+  - ac_cv_prog_OTOOL64
+  - ac_cv_prog_NMEDIT
+
+linux_ac_no:
+  - ac_cv_lib_dld_shl_load
+  - ac_cv_lib_svld_dlopen
+  - ac_cv_lib_dld_dld_link
+  - ac_cv_func_shl_load
+  - ac_cv_func_dld_link
+
+linux_func_works:
+  - [fork, ac_cv_func_fork_works]
+  - [vfork, ac_cv_func_vfork_works]
+  - [getpgrp, ac_cv_func_getpgrp_void]
+  - [setpgrp, ac_cv_func_setpgrp_void]

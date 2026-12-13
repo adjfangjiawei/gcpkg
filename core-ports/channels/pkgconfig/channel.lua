@@ -7,8 +7,9 @@
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local execMod = require("gcpkg.exec")
+local _cmeta = require("gcpkg.channels").channel_meta()
 
-local M = { name = "pkgconfig", kind = "foreign" }
+local M = { name = _cmeta.name or "pkgconfig", kind = _cmeta.kind or "foreign" }
 
 local function parse_flags(flags)
     local includes, libdirs, libs, defines, others = {}, {}, {}, {}, {}
@@ -85,8 +86,9 @@ end
 
 local function discover_dirs(prefixes, libdirs)
     local dirs = {}
+    local subdirs = _cmeta.pkgconfig_subdirs or { "lib/pkgconfig", "lib64/pkgconfig", "share/pkgconfig" }
     for _, p in ipairs(util.uniq(prefixes or {})) do
-        for _, rel in ipairs({ "lib/pkgconfig", "lib64/pkgconfig", "share/pkgconfig" }) do
+        for _, rel in ipairs(subdirs) do
             local d = util.join(p, rel)
             if fs.isdir(d) then dirs[#dirs + 1] = d end
         end
@@ -177,7 +179,7 @@ local function restrict_pkgconfig(ctx)
         if fs.isfile(pkgconf) then
             real = pkgconf
         else
-            real = find_host_bin({ "pkg-config", "pkgconf" }) or "/usr/bin/pkg-config"
+            real = find_host_bin(_cmeta.tool_candidates or { "pkg-config", "pkgconf" }) or "/usr/bin/pkg-config"
         end
     end
     assert(fs.isfile(real), "pkg-config / pkgconf tool is missing: " .. tostring(real))
@@ -379,9 +381,10 @@ end
 
 -- Relocation patterns hook (invoked by `relocate.lua`)
 function M.relocatable_patterns()
+    local rp = _cmeta.relocatable_patterns or {}
     return {
-        subdirs = { "lib/pkgconfig", "lib64/pkgconfig", "share/pkgconfig" },
-        extensions = { "%.pc$" },
+        subdirs = util.deepcopy(rp.subdirs or { "lib/pkgconfig", "lib64/pkgconfig", "share/pkgconfig" }),
+        extensions = util.deepcopy(rp.extensions or { "%.pc$" }),
     }
 end
 

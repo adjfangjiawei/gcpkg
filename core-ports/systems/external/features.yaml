@@ -13,3 +13,8 @@ features:
   system:
     default: true
     description: Use system toolchain / cold-start bootstrap root
+build_system:
+  rule: external
+  bootstrap: true
+  priority: 220
+  name: external

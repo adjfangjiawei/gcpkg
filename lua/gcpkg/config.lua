@@ -1,48 +1,18 @@
--- User-level configuration that must be readable before a package store exists.
+-- gcpkg.config -- Pure microkernel configuration & store-root resolver.
 --
--- The store directory itself is selected here, so this file lives outside the
--- store: $XDG_CONFIG_HOME/gcpkg/config.yaml (or ~/.config/gcpkg/config.yaml).
--- GCPKG_CONFIG may point at a different file; GCPKG_STORE / GCPKG_HOME and
--- --store still take precedence for a single invocation.
+-- Microkernel contract:
+--   Contains ZERO hardcoded compiler/linker/libc/stdlib/ISA/ABI key names.
+--   Persistent store configuration lives inside `<store>/.gcpkg/config.yaml`
+--   (or `<program_root>/.gcpkg/config.yaml` for bootstrap `store:` resolution).
+--   Domain plugins dynamically declare their config keys & validators via
+--   `bus.register_hook("config_keys", ...)` and `bus.register_hook("config_validate", ...)`.
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local yaml = require("gcpkg.yaml")
 local json = require("gcpkg.json")
 local paths = require("gcpkg.paths")
+local bus = require("gcpkg.bus")
 local M = {}
-
-local CORE_TOOLCHAIN_KEYS = {
-    "cc", "cxx", "ld", "linker", "target", "triple", "sysroot",
-    "cross_prefix", "driver",
-    "libc", "libc_version", "cxx_stdlib", "cxx11_abi",
-    "isa", "abi_backend",
-}
-local CORE_PATH_KEYS = { sysroot = true }
-
-local function all_toolchain_keys()
-    local list, seen = {}, {}
-    local pathKeys = util.deepcopy(CORE_PATH_KEYS)
-    for _, k in ipairs(CORE_TOOLCHAIN_KEYS) do
-        seen[k] = true
-        list[#list + 1] = k
-    end
-    local okTc, tc = pcall(require, "gcpkg.toolchain")
-    if okTc and tc and type(tc.config_keys) == "function" then
-        local drvKeys, drvPathKeys = tc.config_keys()
-        for _, k in ipairs(util.keys(drvKeys or {})) do
-            if not seen[k] then seen[k] = true; list[#list + 1] = k end
-        end
-        for k, v in pairs(drvPathKeys or {}) do
-            if v then pathKeys[k] = true end
-        end
-    end
-    return list, pathKeys
-end
-
-local function contains(list, value)
-    for _, v in ipairs(list) do if v == value then return true end end
-    return false
-end
 
 local function getenv(key)
     return gcpkg.sys.getenv(key) or ""
@@ -58,16 +28,22 @@ function M.home()
     return util.join(home_dir(), ".gcpkg")
 end
 
-local function config_home()
+local function legacy_config_home()
     local xdg = getenv("XDG_CONFIG_HOME")
     if xdg ~= "" then return util.join(xdg, "gcpkg") end
     return util.join(home_dir(), ".config", "gcpkg")
 end
 
--- Persistent config lives INSIDE the store (or `<program_root>/.gcpkg/config.yaml`
--- for bootstrap settings like `store:` that must be readable before a store is
--- configured). A legacy `~/.config/gcpkg/config.yaml` is still READ for fallback
--- but never written.
+local function expand(path)
+    path = tostring(path or "")
+    if path == "~" then
+        path = home_dir()
+    elseif path:sub(1, 2) == "~/" then
+        path = util.join(home_dir(), path:sub(3))
+    end
+    return util.abs(path)
+end
+
 function M.bootstrap_path()
     local explicit = getenv("GCPKG_CONFIG")
     if explicit ~= "" then return util.abs(explicit) end
@@ -89,7 +65,7 @@ local function read_with_source()
     if p and fs.isfile(p) then return yaml.parse_file(p) or {}, p end
     local bp = M.bootstrap_path()
     if bp and bp ~= p and fs.isfile(bp) then return yaml.parse_file(bp) or {}, bp end
-    local legacy = util.join(config_home(), "config.yaml")
+    local legacy = util.join(legacy_config_home(), "config.yaml")
     if fs.isfile(legacy) then return yaml.parse_file(legacy) or {}, legacy end
     return {}, nil
 end
@@ -99,16 +75,32 @@ function M.read()
     return doc
 end
 
--- compiler:/toolchain: blocks are the canonical user/project toolchain config;
--- flat keys are accepted for compatibility. Nested blocks win over flat keys.
-function M.toolchain_block(y)
+-- Collect plugin-declared config keys dynamically (ZERO domain keys in kernel).
+local function registered_keys()
+    local list, seen, pathKeys = {}, {}, {}
+    for _, item in ipairs(bus.collect("config_keys") or {}) do
+        if type(item) == "table" then
+            for _, k in ipairs(item.keys or {}) do
+                local ks = tostring(k)
+                if not seen[ks] then seen[ks] = true; list[#list + 1] = ks end
+            end
+            for k, v in pairs(item.path_keys or {}) do
+                if v then pathKeys[tostring(k)] = true end
+            end
+        end
+    end
+    return list, pathKeys
+end
+
+function M.section_block(y, sectionNames)
     y = type(y) == "table" and y or {}
-    local keys = all_toolchain_keys()
+    local keys = registered_keys()
     local out = {}
     for _, key in ipairs(keys) do
         if type(y[key]) == "string" and y[key] ~= "" then out[key] = y[key] end
     end
-    for _, block in ipairs({ y.compiler, y.toolchain }) do
+    for _, sname in ipairs(sectionNames or { "compiler", "toolchain" }) do
+        local block = y[sname]
         if type(block) == "table" then
             for k, v in pairs(block) do
                 if type(v) == "string" and v ~= "" then
@@ -118,6 +110,10 @@ function M.toolchain_block(y)
         end
     end
     return out
+end
+
+function M.toolchain_block(y)
+    return M.section_block(y, { "compiler", "toolchain" })
 end
 
 function M.read_toolchain()
@@ -140,31 +136,16 @@ function M.store()
     return nil, nil
 end
 
-local function expand(path)
-    path = tostring(path or "")
-    if path == "~" then
-        path = home_dir()
-    elseif path:sub(1, 2) == "~/" then
-        path = util.join(home_dir(), path:sub(3))
-    end
-    return util.abs(path)
-end
-
 local function without_store(lines)
     local out = {}
     for _, line in ipairs(lines or {}) do
-        -- Anchor at column 0 so nested `store:` entries are never stripped.
-        if not line:match("^store%s*:") then
-            out[#out + 1] = line
-        end
+        if not line:match("^store%s*:") then out[#out + 1] = line end
     end
     return out
 end
 
 function M.set_store(path)
-    if path == nil or path == "" then
-        error("store set needs a directory")
-    end
+    if path == nil or path == "" then error("store set needs a directory") end
     local target = M.bootstrap_path() or M.path()
     assert(target, "gcpkg: store boundary not configured")
     local absolute = expand(path)
@@ -181,13 +162,11 @@ function M.unset_store()
     fs.write(target, table.concat(lines, "\n") .. "\n")
 end
 
-local function without_toolchain_block(lines, keys)
+local function without_section_block(lines, keys)
     local out, skipping = {}, false
     for _, line in ipairs(lines or {}) do
         if skipping then
-            if line:match("^%s*$") or line:match("^%s+") then
-                -- drop the old block's indented keys / blank lines
-            else
+            if not (line:match("^%s*$") or line:match("^%s+")) then
                 skipping = false
             end
         end
@@ -205,27 +184,22 @@ local function without_toolchain_block(lines, keys)
     return out
 end
 
--- Persist one toolchain/ABI key without destroying `store:` or `triplets:` blocks.
 function M.set_toolchain_value(key, value)
-    local keys, pathKeys = all_toolchain_keys()
-    assert(type(key) == "string" and key:match("^[%w_%-]+$"), "invalid toolchain key: " .. tostring(key))
+    local keys, pathKeys = registered_keys()
+    assert(type(key) == "string" and key:match("^[%w_%-]+$"), "invalid config key: " .. tostring(key))
     assert(M.path(), "gcpkg: store boundary not configured")
     local t = M.read_toolchain()
     if value == nil then
         t[key] = nil
     else
         local s = tostring(value)
-        if pathKeys[key] or ((key == "cc" or key == "cxx" or key == "ld" or key == "linker") and
-           (s:sub(1, 1) == "/" or s:sub(1, 2) == "~/" or s:sub(1, 2) == "./" or s:sub(1, 3) == "../")) then
+        if pathKeys[key] and (s:sub(1, 1) == "/" or s:sub(1, 2) == "~/" or s:sub(1, 2) == "./" or s:sub(1, 3) == "../") then
             s = expand(s)
         end
-        local okTc, tc = pcall(require, "gcpkg.toolchain")
-        if okTc and tc and type(tc.validate_config) == "function" then
-            tc.validate_config(key, s)
-        end
+        bus.emit("config_validate", key, s)
         t[key] = s
     end
-    local lines = without_toolchain_block(fs.lines(M.path()), keys)
+    local lines = without_section_block(fs.lines(M.path()), keys)
     local body, emitted = {}, {}
     for _, k in ipairs(keys) do
         if t[k] then
@@ -262,10 +236,16 @@ end
 function M.read_providers()
     local out = {}
     local y = M.read() or {}
-    local optionsMod = require("gcpkg.options")
+    local okOpt, optionsMod = pcall(require, "gcpkg.options")
+    local function parse(k, v)
+        if okOpt and optionsMod and type(optionsMod.parse_provider) == "function" then
+            return optionsMod.parse_provider(k, v)
+        end
+        return type(v) == "table" and v or { name = tostring(v) }
+    end
     if type(y.providers) == "table" then
         for k, v in pairs(y.providers) do
-            if v ~= nil then out[tostring(k)] = optionsMod.parse_provider(tostring(k), v) end
+            if v ~= nil then out[tostring(k)] = parse(tostring(k), v) end
         end
     end
     local p = providers_path()
@@ -273,7 +253,7 @@ function M.read_providers()
         local ok, data = pcall(json.decode, fs.read(p) or "{}")
         if ok and type(data) == "table" then
             for k, v in pairs(data) do
-                if v ~= nil then out[tostring(k)] = optionsMod.parse_provider(tostring(k), v) end
+                if v ~= nil then out[tostring(k)] = parse(tostring(k), v) end
             end
         end
     end
@@ -297,33 +277,17 @@ function M.set_provider(portName, specStr)
     return raw[tostring(portName)]
 end
 
--- Precedence, highest first: --store, GCPKG_STORE, GCPKG_HOME, persistent
--- user config, then ~/.gcpkg.  A source label is returned for `gcpkg doctor`
--- and `gcpkg store show`.
 function M.resolve(explicit)
-    if explicit and explicit ~= "" then
-        return util.abs(explicit), "--store"
-    end
+    if explicit and explicit ~= "" then return util.abs(explicit), "--store" end
     local envStore = getenv("GCPKG_STORE")
-    if envStore ~= "" then
-        return util.abs(envStore), "GCPKG_STORE"
-    end
+    if envStore ~= "" then return util.abs(envStore), "GCPKG_STORE" end
     local legacyHome = getenv("GCPKG_HOME")
-    if legacyHome ~= "" then
-        return util.abs(legacyHome), "GCPKG_HOME"
-    end
+    if legacyHome ~= "" then return util.abs(legacyHome), "GCPKG_HOME" end
     local configured, cfgSrc = M.store()
-    if configured then
-        return util.abs(configured), cfgSrc or M.path() or "config.yaml"
-    end
-    -- R20: the implicit default store must NOT live in $HOME.  Keep it inside
-    -- the gcpkg program directory, one of the two writable roots.
+    if configured then return util.abs(configured), cfgSrc or M.path() or "config.yaml" end
     local pr = paths.program_root()
-    if pr then
-        return util.join(pr, "store"), "default"
-    end
-    error("gcpkg: cannot locate the program directory for a default store; "
-          .. "pass --store=DIR")
+    if pr then return util.join(pr, "store"), "default" end
+    error("gcpkg: cannot locate the program directory for a default store; pass --store=DIR")
 end
 
 return M
