@@ -13,9 +13,13 @@ gcpkg ports --ports ./ports
 
 ## 常见问题
 
+### `E_NOT_INSTALLED` / `E_RUNTIME_DEP_MISSING`（执行 `gcpkg run` 时）
+
+`gcpkg run` 默认严格遵循**先安装后运行**契约，不在运行期隐式编译。请先针对对应 `--store` 执行 `gcpkg install --store <DIR> --ports <PORTS> <PORT>`（或对已有构建 Store 执行 `gcpkg migrate --from <BUILD_STORE> --to <RUN_STORE> --pkg <PORT>`），或在明确需要一键补装时追加 `--install`。
+
 ### `port not found`
 
-检查 `--ports` / `GCPKG_PORTS`，以及项目的 `gcpkg-ports/` 和用户级 `$GCPKG_HOME/ports/`。`gcpkg doctor` 会按优先级列出实际 roots。
+检查 `--ports`（支持多次传入 `--ports DIR1 --ports DIR2` 或 `-P DIR`）与 `GCPKG_PORTS`，以及项目的 `gcpkg-ports/` 和用户级 `$GCPKG_HOME/ports/`。`gcpkg doctor` 会按优先级列出实际 roots。
 
 ### 依赖版本不符合预期
 

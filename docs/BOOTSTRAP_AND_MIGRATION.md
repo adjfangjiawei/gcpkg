@@ -41,12 +41,12 @@
 
 ## 2. 核心工具解析优先级与构建日志溯源
 
-### 2.1 三级解析优先级
+### 2.1 三级可插拔工具解析优先级
 
-下载、解压与重定位工具（`tar`、`curl`、`unzip`、`patch`、`patchelf`、`xz`、`zstd`、`bzip2` 等）由 `lua/gcpkg/tools.lua` 与 `lua/gcpkg/net.lua` 按以下固定顺序解析：
+下载、解压与重定位工具（`tar`、`curl`、`unzip`、`patch`、`patchelf`、`xz`、`zstd`、`bzip2` 等）由 `core-ports/plugins/source-acquire/` 与 `core-ports/plugins/recipe-engine/tools.lua` 通过 `gcpkg.providers` 按以下顺序动态调度（任意工具均可通过替换对应工具链提供者插件自由更换，无需修改微内核）：
 
-1. **Store 内 `gcpkg` 管理的工具 port（最高优先级）**：若 `$GCPKG_STORE/pkg/<tool>-*/bin/<tool>` 存在，始终优先使用（用户可通过 `gcpkg install tar` / `curl` / `patchelf` 等自由锁定工具版本与源码/二进制变体）。同时自动将 store 内核心工具 `bin/` 前置到 `PATH`，保证 `tar` 调用的 `xz`/`zstd`/`bzip2` 同样来自 store。
-2. **`gcpkg` 内置极简 C++ 自举运行时（第二优先级）**：仅在 store 尚未安装对应工具 port 的首次自举阶段启用，在进程内直接完成 HTTP/HTTPS 下载、SHA-256 校验与 `.tar.*`/`.zip` 解压，不调用宿主机命令。
+1. **Store 内 `gcpkg` 管理的工具 port（最高优先级）**：若 `$GCPKG_STORE/pkg/toolchains__<tool>-*/bin/<tool>`（或 `<tool>-*`）存在，始终优先使用（用户可通过 `gcpkg install tar` / `curl` / `patchelf` 自由锁定工具版本与变体）。同时自动将 store 内核心工具 `bin/` 前置到 `PATH`，保证 `tar` 调用的 `xz`/`zstd`/`bzip2` 同样来自 store；归档解压器内置魔数探测（支持无扩展名的 GitHub `codeload` 归档）。
+2. **可插拔内置自举提供者（第二优先级）**：在 store 尚未安装对应工具 port 的首次自举阶段，由工具链插件（如 `core-ports/toolchains/tar--gnu/builtin_archive.lua`、`curl--curl`）调用 C++ 自举原语在进程内完成下载、SHA-256 校验与 `.tar.*`/`.zip` 解压，不调用宿主机命令。
 3. **宿主机 `PATH`（兜底）**：仅在前两者均不可用或用户显式设置 `GCPKG_USE_EXTERNAL_TAR=1` / `GCPKG_USE_EXTERNAL_CURL=1` 时使用。
 
 ### 2.2 构建日志中的工具与命令溯源
@@ -95,7 +95,7 @@ system_effects = { "/etc/udev/rules.d/99-example.rules" },
 | **查看作用域与策略** | `gcpkg migrate-info [PORT]` | 列出每个已安装包是 `store` 可迁移还是 `system` 需重装 |
 | **同机/离线拷贝重定位** | `gcpkg relocate /old/store /new/store` | 重写 manifest、`.pc`/`.cmake`/`.la`/脚本前缀，并用 `patchelf` 修复 ELF `RPATH`/`RUNPATH` |
 | **全量跨机 SSH 迁移** | `gcpkg migrate /local/store ssh://user@host[:port]/remote/store` | 在本地临时暂存区完成前缀重写与 `patchelf`，通过 `tar \| ssh` 流式推送至 B 机 |
-| **按包/子图细粒度迁移** | `gcpkg migrate /local/store ssh://user@host/remote/store --pkg=qhull-cli [--no-deps]` | 仅迁移指定包及其传递依赖闭包（加 `--no-deps` 则仅迁移指定包本身） |
+| **按包/子图细粒度迁移** | `gcpkg migrate /local/store ssh://user@host/remote/store --pkg=qhull-cli [--no-deps]` | 仅迁移指定包及其**运行期**传递依赖闭包（自动排除 `build_deps` 编译期依赖，并同步重写 `native_plugin.path`；加 `--no-deps` 仅迁移指定包本身） |
 | **连同 `gcpkg` 本体一并迁移** | `gcpkg migrate ... --with-gcpkg [--no-ports] [--with-src]` | 同步打包 `bin/gcpkg`、`bin/gcpkg-intercept`、非 glibc 共享库（并写入 `$ORIGIN/../lib/gcpkg` RPATH）、`share/gcpkg/lua/`（以及默认携带的 `ports/`；加 `--no-ports` 仅迁移引擎，加 `--with-src` 附带源码供远程 `clangd` 跳转） |
 | **从远端 SSH 拉回本机** | `gcpkg migrate ssh://user@host/remote/store /local/store` | 通过 `ssh tar \| tar` 拉取并自动重定位为本地路径 |
 | **直接安装到远端 SSH Store** | `gcpkg install foo --store ssh://user@host[:port]/remote/store` | 在本机暂存 Store（默认 `$GCPKG_LOCAL_STAGE_STORE` 或 `$GCPKG_STORE`）完成构建后，自动按远端路径完成重定位并增量推送该包及其依赖至远端 Store |
@@ -129,7 +129,7 @@ SSH 认证支持 `ssh-agent`、`--ssh-key=FILE` / `GCPKG_SSH_KEY` 与附加参�
 
 ## 4. 跨平台系统包管理器支持
 
-对于需要对接操作系统原生包管理器的工具或系统依赖（均自动标记 `scope = "system"`、`strategy = "reinstall"`），`gcpkg` 内置统一跨平台后端（`lua/gcpkg/syspkg.lua` + `lua/gcpkg/backends.lua`）：
+对于需要对接操作系统原生包管理器的工具或系统依赖（均自动标记 `scope = "system"`、`strategy = "reinstall"`），由 `core-ports/channels/` 下的各渠道插件与 `core-ports/plugins/recipe-engine/channels.lua` 统一调度：
 
 | 平台 | 支持的后端 | 自动识别顺序（`syspkg:`） |
 | --- | --- | --- |

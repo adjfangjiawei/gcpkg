@@ -45,13 +45,13 @@ compiler:
 
 ## port 搜索路径
 
-`--ports=DIR[:DIR...]` 与 `GCPKG_PORTS` 指定公有 port 根目录。项目构建时还会按以下顺序查找：
+支持通过重复 `--ports DIR1 --ports DIR2`、冒号分隔 `--ports=DIR1:DIR2`、追加参数 `--add-ports DIR` / `-P DIR` 以及环境变量 `GCPKG_PORTS` 指定多个端口根目录（非常适合在不污染公共 `ports/` 仓库的前提下挂载私有插件或测试端口库）。项目构建时按以下顺序查找：
 
 | 优先级 | 作用域 | 位置 |
 | --- | --- | --- |
 | 1 | project | `<project>/gcpkg-ports/<name>/` |
 | 2 | user | `$GCPKG_HOME/ports/<name>/` |
-| 3 | public | `--ports`、`GCPKG_PORTS`、引擎自带 `ports/` |
+| 3 | public | `--ports` / `--add-ports` / `-P`、`GCPKG_PORTS`、引擎自带 `core-ports/` 与 `ports/` |
 
 `gcpkg doctor` 会列出实际 roots。覆盖同名 port 时，第一个命中的目录生效。
 
@@ -68,7 +68,7 @@ gcpkg llvm install 23 --dry-run
 gcpkg llvm use /usr/lib/llvm-23
 ```
 
-`llvm`（短别名映射至 `core-ports/llvm-project`，默认 `23.1.7`）既支持快速探测宿主机/官方二进制工具链（`tools/llvm-install.sh` 使用 `wget https://apt.llvm.org/llvm.sh`），也支持按官方目录树原子源码构建 `llvm-project/*` 子组件。Windows 静态策略同样为 clang、拒绝 `cl.exe`/MSVC；WSL 与 Linux 完全同一路径。完整说明见 [TOOLCHAIN.md](TOOLCHAIN.md)。
+`llvm`（短别名映射至 `core-ports/toolchains/llvm-project`，默认 `23.1.7`）既支持快速探测宿主机/官方二进制工具链（`tools/llvm-install.sh` 使用 `wget https://apt.llvm.org/llvm.sh`），也支持按官方目录树原子源码构建 `toolchains/llvm-project/*` 子组件。Windows 静态策略同样为 clang、拒绝 `cl.exe`/MSVC；WSL 与 Linux 完全同一路径。完整说明见 [TOOLCHAIN.md](TOOLCHAIN.md)。
 
 ## 代理
 

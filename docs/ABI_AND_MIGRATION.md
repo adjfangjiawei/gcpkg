@@ -13,19 +13,21 @@ over explicit environment facts, dependency coupling rings, and input-addressed 
 
 Every build and every migration compares two structured JSON profiles:
 
-### 1.1 `HostProfile` (collected once per machine by `lua/gcpkg/host_facts.lua`)
+### 1.1 `HostProfile` (dynamic axis-driven collection via `lua/gcpkg/abi.lua` & plugin ports)
+`lua/gcpkg/abi.lua` stays completely domain-agnostic and delegates concrete environment dimensions to plugin ports registered via `abi.register_axis(name, spec)` (such as `core-ports/plugins/c-toolchain/` and `ports/nvidia/plugin.lua`):
 - **OS & Kernel**: `os`, `arch`, `kernel_version`, `page_size` (e.g. `4096`, `16384`, `65536`)
 - **libc**: `libc` (`glibc` | `musl` | `ucrt` | `darwin`), `libc_version` (numeric tuple, e.g. `2.39`), `interp` (e.g. `/lib64/ld-linux-x86-64.so.2` or `/lib/ld-musl-x86_64.so.1`)
 - **C++ Runtime**: host `libstdc++` max `GLIBCXX_3.4.xx` / `CXXABI_1.3.xx`, availability of `libc++`
 - **CPU ISA**: `cpu_level` (`x86-64-v1`..`x86-64-v4`, `armv8.0`..`armv9.0`) + exact feature flag set (`avx`, `avx2`, `fma`, `avx512f`, `sve`, …)
 - **NUMA & System Runtime**: `numa_nodes`, `has_libnuma`, `libnuma_soname`
-- **GPU / Proprietary Drivers (extensible hook)**: `nvidia` (`driver_version`, `driver_max_cuda`, `gpu_sms`, `has_libcuda`), plus pluggable collectors registered by external SDK ports (ROCm, Vulkan, etc.)
+- **GPU / Proprietary Drivers (slow axis, auto-activated for Ring-3 artifacts)**: `nvidia` (`driver_version`, `driver_max_cuda`, `gpu_sms`, `has_libcuda` registered by `ports/nvidia/plugin.lua`), plus any custom hardware/NPU/ROCm axis registered by third-party ports.
 
 ### 1.2 `ArtifactProfile` (recorded in every `manifest.json` after install)
 - `abi`: effective `{ os, arch, libc, libc_target_version, cxx_stdlib, cxx11_abi, cpu_level, cpu_flags, isa_mode, gpu_sm, numa, backend }`
 - `abi_surface`: `"c"` | `"cxx"` | `"header"` | `"tool"`
-- `compat_ring`: `0` (store-hermetic) | `1` (base libc) | `2` (system hardware lib) | `3` (kernel/driver/proprietary)
-- `elf_audit`: real ELF scan from `lua/gcpkg/elf.lua` (`elf_count`, `static_only`, `interps`, `needed`, `rpaths`, `has_old_store_rpath`, `max_glibc`, `max_glibcxx`, `max_cxxabi`, `isa_levels`, `has_nv_fatbin`, `cxx_runtimes_linked`)
+- `compat_ring`: `0` (store-hermetic) | `1` (base libc) | `2` (system hardware lib) | `3` (kernel/driver/proprietary), paired with `driver_binding: "hard" | "dlopen-stub"`
+- `build_deps` / `runtime_deps` & `native_plugin`: compile-only deps stay excluded from runtime migrations; `native_plugin.path` is automatically rewritten during `relocate`/`migrate`
+- `elf_audit` / `binary_audit`: real binary scan from platform plugin (e.g. `core-ports/platforms/linux/elf.lua`), recording `elf_count`, `static_only`, `interps`, `needed`, `rpaths`, `has_old_store_rpath`, `max_glibc`, `max_glibcxx`, `max_cxxabi`, `isa_levels`, `has_nv_fatbin`, `cxx_runtimes_linked`
 
 ---
 
@@ -40,10 +42,9 @@ Every build and every migration compares two structured JSON profiles:
 
 ---
 
-## 3. Four-Tier Migration Decision Lattice (`abi.compare`)
+## 3. Four-Tier Migration Decision Lattice (`abi.compare_host`)
 
-Replacing one-size-fits-all `patchelf`, `gcpkg migrate` / `gcpkg relocate` evaluates every
-package through a strict 4-tier lattice:
+Replacing one-size-fits-all `patchelf`, `gcpkg migrate` / `gcpkg relocate` (and `gcpkg.plugins.check_abi` before `dlopen`ing native `.so` plugins) evaluates every package through a strict 4-tier lattice. Whenever any package or native plugin in scope has `compat_ring >= 3`, slow hardware/driver axes are automatically probed before making the decision:
 
 1. **`reuse-direct` (Level 0 — zero binary modification)**
    - All ABI / libc / C++ stdlib / CPU ISA / NUMA / Ring 2–3 invariants hold, AND no ELF embeds `old_store` in `RPATH`/`RUNPATH`, AND `PT_INTERP` matches target (or ELF is static), AND no text files contain `old_store`.

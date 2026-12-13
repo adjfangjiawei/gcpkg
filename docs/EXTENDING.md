@@ -18,7 +18,7 @@ gcpkg install mylib --ports ./ports
 
 ## features.yaml（静态元数据唯一真源）
 
-所有静态元数据（`port`、`version`、`version_range`、`license`、`homepage`、`description`、`abi_surface`、`stdlib_support`、`compat_ring`、`source`、`dependencies`、`channels`、`options`、`features`）一律声明在 `features.yaml` 中，由内核自动水合到 `spec` 与 `ctx`；**严禁在 `build.lua` 中硬编码静态描述信息**，且必须显式声明所需构建工具依赖（如 `suites/cmake`、`suites/meson`、`suites/gn`、`suites/autotools`）与安装渠道（`channels/*`）：
+所有静态元数据（`port`、`version`、`version_range`、`license`、`homepage`、`description`、`abi_surface`、`stdlib_support`、`compat_ring`、`driver_binding`、`source`、`dependencies`、`build_dependencies`、`runtime_dependencies`、`executable`、`run_mode`、`channels`、`options`、`features`）一律声明在 `features.yaml` 中，由内核自动水合到 `spec` 与 `ctx`；**严禁在 `build.lua` 中硬编码静态描述信息**，且必须显式声明所需构建系统（如 `systems/cmake`、`systems/meson`、`systems/gn`、`systems/make`、`systems/autotools`）与安装渠道（`channels/*`）：
 
 ```yaml
 schema: 1
@@ -56,7 +56,7 @@ features:
   cmake:
     default: true
     description: "Build via CMake + Ninja"
-    requires: ["suites/cmake"]
+    requires: ["systems/cmake"]
     conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
   system:
     default: false
@@ -137,9 +137,15 @@ end
 
 `ctx` 提供 `src`、`build_dir`、`prefix`、`exec`、`log`、`env`、`jobs`、`compiler`、`record`、`feature_args()`、`all_dependencies` 等字段。`ctx.compiler.cc/cxx` 是实际选中的 clang；`ctx.env` 已包含 target/sysroot flags 与 `GCPKG_COMPILER_FLAGS`，拦截层会把这些 flags 注入真实编译器 argv 并写进 compdb。自定义 `build(ctx)` 仍需返回 `includes`、`libdirs`、`libs`、`binaries` 与可选 `compdb_files`。
 
+## 编译期/运行期依赖分离与可执行插件 Port
+
+- **依赖分离**：在 `features.yaml` 中可使用 `build_dependencies` / `build_requires`（仅编译期可见，不进入运行期 `LD_LIBRARY_PATH` 与运行期迁移闭包）和 `runtime_dependencies` / `runtime_requires`（仅运行期与迁移期有效）；传统 `dependencies` / `requires` 同时用于编译期与运行期。
+- **可执行 Port 与原生 `.so` 插件**：声明 `executable: true` 与 `run_mode: service | task`，在 `build.lua` 中实现 `run = function(ctx) ... end`（通过 `ctx.plugin("<port>")` 零重编译调用已注册的原生 `.so` 插件、`ctx.ready({...})` 发布服务端点、`ctx.service("<svc>")` 发现上游服务）。完整编写与 `gcpkg run` 编排指南见 [PLUGINS_AND_RUNTIME.md](PLUGINS_AND_RUNTIME.md)。
+- **大仓原子化标杆**：参考 `ports/abseil/_common.lua`（CMake 原子子包 + 聚合 `abslConfig.cmake`）与 `ports/ffmpeg/_common.lua` + `platform_macros.yaml`（纯 Lua `check_deps` + 单组件 `atomic.mk`，零 `./configure` 与根 `Makefile`）。
+
 ## 特性与多版本（features.yaml）
 
-`args` 会追加到 recipe 的构建参数。`requires` 可引入条件依赖（如 `suites/cmake`、`channels/apt`）；`conflicts` 阻止互斥特性；`provides`、`defines`、`env` 可按需使用。伞包（`recipe.meta {}`）的 `dependencies` 保持为空 `[]`，全部子模块显式列在 `features:` 中。
+`args` 会追加到 recipe 的构建参数。`requires` / `build_requires` / `runtime_requires` 可引入条件依赖（如 `systems/cmake`、`channels/apt`、`nv-codec-headers--ffmpeg`）；`conflicts` 阻止互斥特性；`provides`、`defines`、`env` 可按需使用。伞包（`recipe.meta {}` 或零重编聚合 `Config.cmake`）的 `dependencies` 保持为空 `[]`，全部子模块显式列在 `features:` 中。
 
 多版本 port 在 `features.yaml` 中声明 `versions:`，每个版本给出独立 `source.url` 与 `source.sha256`，也可以覆盖 `dependencies`。`gcpkg versions PORT` 列出可用版本，`PORT@VERSION` 选择指定版本。
 

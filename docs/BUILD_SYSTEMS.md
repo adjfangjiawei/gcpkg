@@ -1,8 +1,8 @@
 # 构建系统（微内核 + 可插拔工具 port）
 
-`gcpkg` 采用**微内核 + 规则插件端口**架构，不替换项目或上游库的构建系统：
-- **微内核分发层（`lua/gcpkg/build/`）**：仅保留转发至插件的薄代理与自动分发器 `auto`。
-- **构建系统插件层（`core-ports/systems/<name>/` + `core-ports/systems/build-systems.yaml`）**：全部 17 套构建系统（包括冷启动自举根 `cc`、`make`、`autotools`、`external` 及 `cmake`、`meson`、`gn`、`python`、`cargo`、`go`、`zig`、`npm`、`cabal`、`dune`、`dub`、`fpm`、`asdf`）一律作为独立版本化插件端口维护在 `core-ports/systems/` 下，由 `lua/gcpkg/build_rules.lua` 按需加载。任何项目 `gcpkg-ports/systems/build-systems.yaml` 均可零内核改动扩展新构建系统。
+`gcpkg` 采用**纯微内核 + 规则插件端口**架构，不替换项目或上游库的构建系统：
+- **微内核总线（`lua/gcpkg/bus.lua`）与规则加载器（`core-ports/plugins/recipe-engine/build_rules.lua`）**：内核 `lua/` 中零构建系统实现，也不存在集中式静态注册表；
+- **构建系统插件层（`core-ports/systems/<name>/`）**：全部 18 套构建系统（冷启动自举根 `cc`、`make`、`autotools`、`external` 及 `cmake`、`meson`、`gn`、`python`、`cargo`、`go`、`zig`、`npm`、`cabal`、`dune`、`dub`、`fpm`、`asdf`、`auto`）均以自描述端口（`features.yaml` + `plugin.lua`）维护在 `core-ports/systems/` 下，按需动态激活。任何外部 `--ports` 目录或项目 `gcpkg-ports/systems/` 均可零内核改动扩展新构建系统。
 
 | 构建系统 | 实现位置 | port recipe / 内层 system | 原生 compdb |
 | --- | --- | --- | --- |
@@ -18,8 +18,8 @@
 | Autotools | `core-ports/systems/autotools/`（冷启动根） | `recipe.autotools` | 拦截层 JSONL |
 | 手写 Makefile | `core-ports/systems/make/`（冷启动根） | `recipe.make` / `makefile` | 拦截层 JSONL |
 | 外部 SDK / pkg-config | `core-ports/systems/external/`（冷启动根） | `gcpkg.build.external` / `pkgconfig` | 按实际构建产生 |
-| 单文件 / 头文件库 | `lua/gcpkg/recipe.lua` | `recipe.header` | probe 编译命令 |
-| Conan | `lua/gcpkg/inner.lua` | `conan` / `conan_cmd` | 由后续构建系统或拦截层产出 |
+| 单文件 / 头文件库 | `core-ports/plugins/recipe-engine/recipe.lua` | `recipe.header` | probe 编译命令 |
+| Conan | `core-ports/channels/conan/` + `core-ports/plugins/workspace/inner.lua` | `conan` / `conan_cmd` | 由后续构建系统或拦截层产出 |
 
 ## CMake
 

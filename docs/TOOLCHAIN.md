@@ -1,6 +1,6 @@
 # 编译器、LLVM 与交叉编译
 
-`gcpkg` 的编译器选择、版本化 clang 探查、LLVM 接入、交叉目标与构建系统接线统一由 `lua/gcpkg/toolchain.lua` 管理。构建时只有一份生效配置会贯通 `gcpkg.sys.compiler`、`GCPKG_CC_REAL/GCPKG_CXX_REAL`、拦截 wrapper、`CC/CXX`、CMake/Meson/Autotools/Makefile、fingerprint 与 `compile_commands.json`。
+`gcpkg` 的编译器选择、版本化 clang 探查、LLVM 接入、交叉目标与构建系统接线由插件 `core-ports/plugins/c-toolchain/toolchain.lua` 与对应工具链驱动（`core-ports/toolchains/{llvm-project,gcc--gnu}/driver.lua`）管理，微内核 `lua/` 中零硬编码具体编译器或链接器。构建时只有一份生效配置会贯通 `gcpkg.sys.compiler`、`GCPKG_CC_REAL/GCPKG_CXX_REAL`、拦截 wrapper、`CC/CXX`、CMake/Meson/Autotools/Makefile、fingerprint 与 `compile_commands.json`。
 
 ## 默认策略
 
@@ -47,9 +47,9 @@ compiler:
 
 项目 `gcpkg.yaml` / `workspace.yaml` 可以使用同名 `compiler:` 或 `toolchain:` 块覆盖用户配置。`--target` 与 `--triple` 是别名；`--cross-prefix` 未给出时默认是 `<target>-`。
 
-## LLVM Project port（`core-ports/llvm-project/`）
+## LLVM Project port（`core-ports/toolchains/llvm-project/`）
 
-`core-ports/llvm-project/` 按官方 `llvm/llvm-project` monorepo 目录树拆分为 130 个原子端口（默认版本 **`23.1.7`**，涵盖 `llvm/`、`clang/`、`clang-tools-extra/`、`lld/`、`flang/`、`mlir/`、`lldb/`、`libcxx/`、`compiler-rt/` 等），短别名 `llvm` 映射到 `llvm-project`。顶层伞包同样支持快速探测宿主机/二进制 LLVM（`GCPKG_LLVM_HOME` / `LLVM_HOME` / `LLVM_ROOT` 或 `/usr/lib/llvm-N`）导出 `bin/`、`include/`、`lib/`。
+`core-ports/toolchains/llvm-project/` 按官方 `llvm/llvm-project` monorepo 目录树拆分为 130 个原子端口（默认版本 **`23.1.7`**，涵盖 `llvm/`、`clang/`、`clang-tools-extra/`、`lld/`、`flang/`、`mlir/`、`lldb/`、`libcxx/`、`compiler-rt/` 等），短别名 `llvm` 映射到 `toolchains/llvm-project`。顶层伞包同样支持快速探测宿主机/二进制 LLVM（`GCPKG_LLVM_HOME` / `LLVM_HOME` / `LLVM_ROOT` 或 `/usr/lib/llvm-N`）导出 `bin/`、`include/`、`lib/`。
 
 ```bash
 # 查看已安装 LLVM root 与官方安装命令（WSL/Linux 一致）

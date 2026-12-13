@@ -1,6 +1,6 @@
 # Port 目录
 
-注册表当前提供 **1,590+ 个 port**，采用**库名优先的任意深度树形命名规范 `<pkg>--<owner>[/<subport>...]`**（例如 `sokol--floooh/gfx`、`redpanda--redpanda-data`、`zlib--madler`、`chromium/base/numerics`、`chromium/build-rules`、`llvm-project/clang/sema`、`llvm-project/build-rules`）。官方同名生态（`chromium`、`llvm-project`、`ffmpeg`、`openssl`、`curl` 等）省略冗余后缀；经典短名通过显式 `ports/aliases.yaml` 映射（绝不隐式猜测叶子名），lockfile 与 manifest 永久锁定规范全路径 ID。每个 port 由 `features.yaml` 作为静态元数据、依赖、特性、渠道与版本的唯一真源，由 `build.lua` 纯粹描述构建过程，并配齐统一 6 构建系统 `examples/`。
+注册表当前提供 **1,630+ 个 port**（分布在 `core-ports/` 与 `ports/` 两个平级统一命名空间端口根中），采用**库名优先的任意深度树形命名规范 `<pkg>--<owner>[/<subport>...]`**（例如 `abseil/strings`、`ffmpeg/avcodec`、`nv-codec-headers--ffmpeg`、`sokol--floooh/gfx`、`zlib--madler`、`chromium/base/numerics`、`toolchains/llvm-project/clang/sema`）。官方同名生态（`abseil`、`ffmpeg`、`chromium`、`openssl`、`curl` 等）省略冗余后缀；经典短名通过显式 `ports/aliases.yaml` 映射（绝不隐式猜测叶子名），lockfile 与 manifest 永久锁定规范全路径 ID。每个 port 由 `features.yaml` 作为静态元数据、依赖（支持 `build_dependencies` / `runtime_dependencies` 分离）、特性、渠道与版本的唯一真源，由 `build.lua` 纯粹描述构建或运行过程。
 
 ```bash
 gcpkg ports --ports ./ports
@@ -50,11 +50,19 @@ gcpkg install zlib--madler@1.2.13 --ports ./ports
 | 字段 | 作用 |
 | --- | --- |
 | `features.<name>.args` | 追加到上游构建参数 |
-| `features.<name>.requires` | 按特性引入条件依赖 |
+| `features.<name>.requires` | 按特性引入条件依赖（编译期与运行期共用） |
+| `features.<name>.build_requires` | 按特性引入纯编译期依赖（如 `nv-codec-headers--ffmpeg`） |
+| `features.<name>.runtime_requires` | 按特性引入纯运行期依赖 |
 | `features.<name>.conflicts` | 阻止互斥特性 |
 | `features.<name>.defines` / `env` | 向构建上下文注入宏与环境变量 |
 | `versions.<version>.source` | 声明可选源码 URL 与 SHA256 |
 | `versions.<version>.dependencies` | 覆盖该版本的依赖 |
+
+## 原子化大生态标杆
+
+- **`abseil`（24 端口）**：`abseil/headers` + 22 个严格无环原子模块 + 零重编 `abslConfig.cmake` 聚合伞包；支持 `cmake`/`cc` 与多 OS 渠道。
+- **`ffmpeg`（7 原子子库 + 零重编伞包）**：`ffmpeg/avutil`、`ffmpeg/swresample`、`ffmpeg/swscale`、`ffmpeg/avcodec`（支持 `[cuvid]` NVIDIA NVDEC 与 `[x264]`）、`ffmpeg/avformat`、`ffmpeg/avfilter`、`ffmpeg/avdevice`，以及零重编 `ffmpegConfig.cmake` 伞包；采用 `platform_macros.yaml` + 纯 Lua 3 态 `check_deps` 求解器 + 单组件 `atomic.mk`，彻底消除官方 `./configure` 与根 `Makefile` 重复配置/编译，支持 `[static]` 与 `[shared]`（`$ORIGIN` RPATH + `LLD` + 符号版本）及多 OS 渠道。
+- **GPU / 硬解托管支持**：`nv-codec-headers--ffmpeg`（官方 MIT NVDEC/NVENC 头文件，纯 Store 托管）配合 `nvidia`（自动探测真实驱动路径如 `/usr/lib/wsl/lib`，避免 stub 库遮蔽，并通过 `ports/nvidia/plugin.lua` 动态注册 Ring-3 `cuda` ABI 轴）。
 
 示例：
 
@@ -72,7 +80,7 @@ gcpkg versions zlib --ports ./ports
 ## 完整目录
 
 <details>
-<summary>展开全部 346 个 port</summary>
+<summary>展开经典核心 port 快照（完整 1,630+ 列表请运行 <code>gcpkg ports --ports ./ports</code>）</summary>
 
 ### L0
 
@@ -447,7 +455,7 @@ gcpkg versions zlib --ports ./ports
 
 | port | 版本 | 直接依赖 |
 | --- | --- | --- |
-| `ffmpeg` | 9.0.2 | `x264`, `x265`, `lame`, `libass`, `zlib` |
+| `ffmpeg` | 7.1.1（零重编伞包） | `ffmpeg/avutil`, `ffmpeg/swresample`, `ffmpeg/swscale`, `ffmpeg/avcodec`, `ffmpeg/avformat`（可选 `avfilter`/`avdevice`） |
 | `openal` | 1.25.2 | `sdl3`, `alsa-lib` |
 
 </details>
