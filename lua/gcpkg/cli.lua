@@ -52,7 +52,6 @@ end
 -- `--key value` is supported for core flags + common single-value options.
 local VALUE_FLAGS = {
     ["--store"] = "store",
-    ["--ports"] = "ports",
     ["--share"] = "share",
     ["--name"] = "name",
     ["--dir"] = "dir", ["-C"] = "dir",
@@ -79,11 +78,18 @@ local VALUE_FLAGS = {
     ["--sha"] = "sha",
 }
 
+local function add_ports_cli(portsList, raw)
+    for _, tok in ipairs(util.split(tostring(raw or ""), ":")) do
+        if tok ~= "" then portsList[#portsList + 1] = tok end
+    end
+end
+
 local function parse(args)
     local o = {
         requests = {}, options = {}, providers = {},
         jobs = gcpkg.sys.nproc(), no_cache = false,
         help = false, positional = {}, driver_opts = {},
+        ports_list = {}, extra_ports = {},
     }
     local i = 1
     while i <= #args do
@@ -103,6 +109,14 @@ local function parse(args)
             o.local_port = true
         elseif a == "--global" or a == "-g" then
             o.global = true
+        elseif flag_val(a, "--ports=") then
+            add_ports_cli(o.ports_list, flag_val(a, "--ports="))
+        elseif a == "--ports" then
+            add_ports_cli(o.ports_list, nextval())
+        elseif flag_val(a, "--add-ports=") then
+            add_ports_cli(o.extra_ports, flag_val(a, "--add-ports="))
+        elseif a == "--add-ports" or a == "-P" then
+            add_ports_cli(o.extra_ports, nextval())
         elseif flag_val(a, "--feature=") then
             features.add_request(o.requests, flag_val(a, "--feature="))
         elseif a == "--feature" or a == "-f" then
@@ -275,7 +289,17 @@ function M.main(args)
     local okWs, ws = pcall(require, "gcpkg.workspace")
     local okMg, managed = pcall(require, "gcpkg.managed")
 
-    local publicRoots = o.ports and util.split(o.ports, ":") or port.default_roots()
+    local publicRoots
+    if type(o.ports_list) == "table" and #o.ports_list > 0 then
+        publicRoots = util.deepcopy(o.ports_list)
+    elseif type(o.ports) == "string" and o.ports ~= "" then
+        publicRoots = util.split(o.ports, ":")
+    else
+        publicRoots = port.default_roots()
+    end
+    if type(o.extra_ports) == "table" and #o.extra_ports > 0 then
+        publicRoots = util.concat(o.extra_ports, publicRoots)
+    end
     local function resolve_project_dir(opts)
         if opts.dir then return util.abs(opts.dir) end
         local extra = opts.positional[2]

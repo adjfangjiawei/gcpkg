@@ -406,6 +406,16 @@ local function relocate_one(st, key, old_store, new_store, opts, report)
             audit.rpaths = rewrite_list(audit.rpaths, old_store, new_store)
             audit.has_old_store_rpath = false
         end
+        if type(m.native_plugin) == "table" and type(m.native_plugin.path) == "string" then
+            m.native_plugin.path = rewrite_str(m.native_plugin.path, old_store, new_store)
+        end
+        if type(m.native_plugins) == "table" then
+            for _, np in ipairs(m.native_plugins) do
+                if type(np) == "table" and type(np.path) == "string" then
+                    np.path = rewrite_str(np.path, old_store, new_store)
+                end
+            end
+        end
         if not opts.dry_run then
             storeMod.write_manifest(st, key, m)
             for _, p in ipairs({ storeMod.compdb_json(st, key), storeMod.compdb_jsonl(st, key) }) do
@@ -422,14 +432,31 @@ local function relocate_one(st, key, old_store, new_store, opts, report)
     }
 end
 
+local function has_ring3_manifest(st, keys)
+    local abi = require("gcpkg.abi")
+    for _, key in ipairs(keys or {}) do
+        local m = storeMod.read_manifest(st, key)
+        if m and m.scope ~= "system" then
+            local audit = m.binary_audit or m.elf_audit or {}
+            local rel = m.relocation or {}
+            local ring = tonumber(m.compat_ring) or tonumber(audit.highest_ring) or tonumber(rel.highest_ring) or 0
+            if ring >= abi.RING.KERNEL_DRIVER then
+                return true
+            end
+        end
+    end
+    return false
+end
+
 function M.plan(st, targetHost, opts)
     opts = opts or {}
     local abi = require("gcpkg.abi")
-    local target = targetHost or require("gcpkg.host_facts").collect({ skip_gpu = true })
     local pkgFilter = opts.packages or opts.pkgs
     local keys = pkgFilter and #pkgFilter > 0
         and M.resolve_keys(st, pkgFilter)
         or storeMod.list_manifests(st)
+    local needSlow = (not targetHost) and has_ring3_manifest(st, keys)
+    local target = targetHost or require("gcpkg.host_facts").collect({ fast = not needSlow })
     local plan = {
         target_host = target,
         total = #keys,
@@ -620,7 +647,8 @@ function M.migrate(srcSpec, dstSpec, opts)
             end
         end
     elseif not targetHost then
-        targetHost = require("gcpkg.host_facts").collect({ skip_gpu = true })
+        local needSlow = has_ring3_manifest(srcStore, keys)
+        targetHost = require("gcpkg.host_facts").collect({ fast = not needSlow })
     end
     local abi = require("gcpkg.abi")
     local forceAbi = opts.force_abi == true

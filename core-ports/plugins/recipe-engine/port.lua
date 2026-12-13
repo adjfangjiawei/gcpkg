@@ -307,6 +307,82 @@ function M.transitive(manifests, st)
     return ordered
 end
 
+-- Runtime-only transitive closure: traverses ONLY `runtime_deps` (falling back
+-- to `deps` for manifests without `runtime_deps`), NEVER `build_deps`.
+function M.runtime_transitive(manifests, st)
+    local ordered, seen = {}, {}
+    local function visit(m)
+        if not m or not m.key or seen[m.key] then
+            return
+        end
+        seen[m.key] = true
+        local rdeps = (type(m.runtime_deps) == "table") and m.runtime_deps or (m.deps or {})
+        for _, depKey in ipairs(rdeps) do
+            visit(store.read_manifest(st, depKey))
+        end
+        ordered[#ordered + 1] = m
+    end
+    for _, m in ipairs(manifests or {}) do
+        visit(m)
+    end
+    return ordered
+end
+
+-- Build clean runtime environment (`LD_LIBRARY_PATH` / platform shared-lib var
+-- + `PATH`) strictly from `runtime_deps` (never leaking `build_deps`).
+function M.runtime_env(manifests, st)
+    local closure = M.runtime_transitive(manifests, st)
+    local libdirs, bins = {}, {}
+    for _, m in ipairs(closure) do
+        for _, d in ipairs(m.libdirs or {}) do
+            if type(d) == "string" and d ~= "" and fs.isdir(d) then
+                libdirs[#libdirs + 1] = d
+            end
+        end
+        for _, b in ipairs(m.binaries or {}) do
+            if type(b) == "string" and b ~= "" and fs.isdir(b) then
+                bins[#bins + 1] = b
+            end
+        end
+    end
+    libdirs = util.uniq(libdirs)
+    bins = util.uniq(bins)
+    local plat = require("gcpkg.platform")
+    local sep = plat.field("list_sep", ":")
+    local ldVar = plat.field("shared_lib_path_var", "LD_LIBRARY_PATH")
+    local env = {}
+    if #libdirs > 0 then
+        local cur = gcpkg.sys.getenv(ldVar) or ""
+        env[ldVar] = table.concat(libdirs, sep) .. (cur ~= "" and (sep .. cur) or "")
+    end
+    if #bins > 0 then
+        local cur = gcpkg.sys.getenv("PATH") or ""
+        env.PATH = table.concat(bins, sep) .. (cur ~= "" and (sep .. cur) or "")
+    end
+    return env, closure
+end
+
+-- Read-only lookup of an already-installed port manifest in `st` (NEVER builds).
+function M.find_installed(st, portSpec, roots)
+    assert(type(st) == "table" and st.root, "port.find_installed: valid store required")
+    local d = parseDep(portSpec)
+    local canon = M.resolve_name(d.name, roots)
+    local keys = store.list_manifests(st)
+    local best = nil
+    for _, k in ipairs(keys) do
+        local m = store.read_manifest(st, k)
+        if type(m) == "table" and (m.name == canon or m.name == d.name or m.key == tostring(portSpec)) then
+            if not d.version or tostring(m.version) == tostring(d.version) then
+                best = m
+                if not m.variant then
+                    return m
+                end
+            end
+        end
+    end
+    return best
+end
+
 -- Expose lower-level libraries to higher-level builds via generic compiler/linker
 -- env vars (`CPPFLAGS`, `CPATH`, `LDFLAGS`, `LIBRARY_PATH`, `PATH`), plus any
 -- ecosystem-specific env vars contributed dynamically by registered `channels`
@@ -709,8 +785,8 @@ function M.install(spec_name, cfg)
         end
     end
 
-    local f = features.resolve(fdefs, portName, localRequests)
-    local defaultF = features.resolve(fdefs, portName, defaultRequests)
+    local f = features.resolve(fspec, portName, localRequests)
+    local defaultF = features.resolve(fspec, portName, defaultRequests)
     local mopts = optionsMod.resolve_manifest(fspec, portName, portOpts)
 
     local requestedLinkage = "static"
@@ -795,20 +871,27 @@ function M.install(spec_name, cfg)
     end
     abiSurface = abiMod.normalize_surface(abiSurface)
 
-    -- 1. dependencies (declared in build.lua + features.yaml dependencies + enabled features + manifest options + project overrides)
-    local deps
+    -- 1. Dependencies strictly split into:
+    --    * `sharedDeps`: legacy `dependencies` + feature `requires` + option `requires` (both build & runtime)
+    --    * `buildOnlyDeps`: `build_dependencies` + feature `build_requires` (compile-time ONLY)
+    --    * `runtimeOnlyDeps`: `runtime_dependencies` + feature `runtime_requires` (runtime ONLY)
+    local sharedDeps, buildOnlyDeps, runtimeOnlyDeps = {}, {}, {}
     if portOpts.dependencies ~= nil then
-        deps = util.deepcopy(portOpts.dependencies)
+        sharedDeps = util.deepcopy(portOpts.dependencies)
     else
         local yamlDeps = (type(fspec) == "table" and type(fspec.dependencies) == "table") and fspec.dependencies or {}
-        deps = util.uniq(util.concat(spec.dependencies or {}, yamlDeps, f.requires, mopts.requires))
+        local yamlBuildDeps = (type(fspec) == "table" and type(fspec.build_dependencies) == "table") and fspec.build_dependencies or {}
+        local yamlRuntimeDeps = (type(fspec) == "table" and type(fspec.runtime_dependencies) == "table") and fspec.runtime_dependencies or {}
+        sharedDeps = util.uniq(util.concat(spec.dependencies or {}, yamlDeps, f.requires or {}, mopts.requires or {}))
+        buildOnlyDeps = util.uniq(util.concat(spec.build_dependencies or {}, yamlBuildDeps, f.build_requires or {}))
+        runtimeOnlyDeps = util.uniq(util.concat(spec.runtime_dependencies or {}, yamlRuntimeDeps, f.runtime_requires or {}))
     end
     if portOpts.add_dependencies then
         local have = {}
-        for _, d in ipairs(deps) do have[parseDep(d).name] = true end
+        for _, d in ipairs(sharedDeps) do have[parseDep(d).name] = true end
         for _, d in ipairs(portOpts.add_dependencies) do
             if not have[parseDep(d).name] then
-                deps[#deps + 1] = d
+                sharedDeps[#sharedDeps + 1] = d
                 have[parseDep(d).name] = true
             end
         end
@@ -816,41 +899,115 @@ function M.install(spec_name, cfg)
     if portOpts.remove_dependencies and #portOpts.remove_dependencies > 0 then
         local drop = {}
         for _, d in ipairs(portOpts.remove_dependencies) do drop[tostring(d)] = true end
-        local kept = {}
-        for _, d in ipairs(deps) do
-            if not drop[parseDep(d).name] then
-                kept[#kept + 1] = d
+        local function filterDeps(list)
+            local kept = {}
+            for _, d in ipairs(list) do
+                if not drop[parseDep(d).name] then kept[#kept + 1] = d end
+            end
+            return kept
+        end
+        sharedDeps = filterDeps(sharedDeps)
+        buildOnlyDeps = filterDeps(buildOnlyDeps)
+        runtimeOnlyDeps = filterDeps(runtimeOnlyDeps)
+    end
+
+    -- Deduplicated install order: shared -> build_only -> runtime_only, tracking exact role per dep.
+    -- When the same dependency appears in both `dependencies` (e.g. `ffmpeg/avutil`)
+    -- and a feature's `requires` (e.g. `ffmpeg/avutil[cuvid]`), merge their feature lists
+    -- and version pins instead of dropping the feature request!
+    local function mergeRawDep(existing, incoming)
+        if type(existing) ~= "string" or type(incoming) ~= "string" then
+            return existing
+        end
+        local e = parseDep(existing)
+        local inc = parseDep(incoming)
+        local mergedFeats = util.uniq(util.concat(e.features or {}, inc.features or {}))
+        local ver = inc.version or e.version
+        local out = e.name
+        if ver and ver ~= "" then out = out .. "@" .. ver end
+        if #mergedFeats > 0 then out = out .. "[" .. table.concat(mergedFeats, ",") .. "]" end
+        return out
+    end
+    local deps, depRoles = {}, {}
+    local function pushDep(rawDep, role)
+        local dName = parseDep(rawDep).name
+        local entry = depRoles[dName]
+        if not entry then
+            deps[#deps + 1] = rawDep
+            entry = { idx = #deps, raw = rawDep, shared = false, build_only = false, runtime_only = false }
+            depRoles[dName] = entry
+        else
+            local merged = mergeRawDep(entry.raw, rawDep)
+            entry.raw = merged
+            deps[entry.idx] = merged
+        end
+        entry[role] = true
+    end
+    for _, d in ipairs(sharedDeps) do pushDep(d, "shared") end
+    for _, d in ipairs(buildOnlyDeps) do pushDep(d, "build_only") end
+    for _, d in ipairs(runtimeOnlyDeps) do pushDep(d, "runtime_only") end
+
+    -- Propagate explicit dependency feature requests (e.g. `ffmpeg/avutil[cuvid]`)
+    -- into `subCfg.requests` so transitive siblings in diamond graphs converge on
+    -- a single unified variant instead of triggering E_DIAMOND_VERSION_CONFLICT.
+    local subRequests = util.deepcopy(cfg.requests or {})
+    for _, dep in ipairs(deps) do
+        local parsed = parseDep(dep)
+        if parsed.features and #parsed.features > 0 then
+            local canonDep = M.resolve_name(parsed.name, cfg.ports)
+            for _, ftok in ipairs(parsed.features) do
+                if ftok:sub(1, 1) == "-" then
+                    features.add_request(subRequests, "-" .. canonDep .. ":" .. ftok:sub(2))
+                else
+                    features.add_request(subRequests, canonDep .. ":" .. ftok)
+                end
             end
         end
-        deps = kept
     end
 
     local subCfg = util.merge(cfg, {
+        requests = subRequests,
         dep_options = nil,
         explicit_version = nil,
         dep_providers_override = portOpts.dep_providers,
     })
-    local manifests, runtimeManifests, depKeys, buildDepKeys = {}, {}, {}, {}
+    local manifests, compileManifests, runtimeManifests = {}, {}, {}
+    local depKeys, buildDepKeys, runtimeDepKeys = {}, {}, {}
     for _, dep in ipairs(deps) do
+        local dName = parseDep(dep).name
+        local role = depRoles[dName] or { shared = true }
         local manifest = M.install_or_backend(dep, subCfg)
         manifests[#manifests + 1] = manifest
-        local isBuildToolDep = (abiSurface ~= "tool" and manifest.abi_surface == "tool")
-        if isBuildToolDep then
+        local isExplicitRuntime = role.runtime_only == true
+        local isExplicitBuildOnly = role.build_only == true and not role.shared and not isExplicitRuntime
+        local isBuildToolDep = (not isExplicitRuntime) and (abiSurface ~= "tool" and manifest.abi_surface == "tool")
+        if isExplicitBuildOnly then
+            if manifest.key then buildDepKeys[#buildDepKeys + 1] = manifest.key end
+            -- Compile-time library/header deps MUST still be visible during build(ctx)!
+            if manifest.abi_surface ~= "tool" then
+                compileManifests[#compileManifests + 1] = manifest
+            end
+        elseif isBuildToolDep then
             if manifest.key then buildDepKeys[#buildDepKeys + 1] = manifest.key end
         else
+            compileManifests[#compileManifests + 1] = manifest
             runtimeManifests[#runtimeManifests + 1] = manifest
-            if manifest.key then depKeys[#depKeys + 1] = manifest.key end
+            if manifest.key then
+                depKeys[#depKeys + 1] = manifest.key
+                runtimeDepKeys[#runtimeDepKeys + 1] = manifest.key
+            end
         end
     end
     local ordered = M.transitive(manifests, st)
-    local runtimeOrdered = M.transitive(runtimeManifests, st)
-    local runtimeKeys = {}
-    for _, m in ipairs(runtimeOrdered) do
-        if m.key then runtimeKeys[m.key] = true end
+    local compileOrdered = M.transitive(compileManifests, st)
+    local runtimeOrdered = M.runtime_transitive(runtimeManifests, st)
+    local compileKeys = {}
+    for _, m in ipairs(compileOrdered) do
+        if m.key then compileKeys[m.key] = true end
     end
     local depIncludes, depLibdirs, depLibs, depDefines, depLinkFlags = {}, {}, {}, {}, {}
     local depVariantTag = {}
-    for _, m in ipairs(runtimeOrdered) do
+    for _, m in ipairs(compileOrdered) do
         depIncludes = util.concat(depIncludes, m.includes or {})
         depLibdirs = util.concat(depLibdirs, m.libdirs or {})
         depLibs = util.concat(depLibs, m.libs or {})
@@ -870,9 +1027,9 @@ function M.install(spec_name, cfg)
     -- Gate 1 inside port builds: reject incompatible dependency graphs (including
     -- `E_COMPILER_STATIC_MIX` when a gcc-only `[static]` port is linked alongside
     -- a Clang static port or inside a Clang port) BEFORE compiling this port.
-    if #runtimeOrdered > 0 and abiSurface ~= "tool" then
+    if #compileOrdered > 0 and abiSurface ~= "tool" then
         local compatMod = require("gcpkg.compat")
-        local depCheck = compatMod.check_graph(runtimeOrdered, activeAbi, hostFacts, {
+        local depCheck = compatMod.check_graph(compileOrdered, activeAbi, hostFacts, {
             consumer_name = portName,
             consumer_compiler = portCompilerFamily,
             is_meta_consumer = (spec._is_meta == true),
@@ -980,7 +1137,7 @@ function M.install(spec_name, cfg)
     local fpItems = {
         portName, version, f.hash,
         srcId,
-        gcpkg.sys.os(), gcpkg.sys.arch(), table.concat(depKeys, ","),
+        gcpkg.sys.os(), gcpkg.sys.arch(), table.concat(depKeys, ","), table.concat(buildDepKeys, ","),
         "toolchain=" .. toolchain.fingerprint(abiSurface),
         "triplet=" .. tostring(tripletFp),
         "build=" .. buildHash, "features=" .. featureHash,
@@ -1004,6 +1161,16 @@ function M.install(spec_name, cfg)
             cached.compdb_jsonl = jsonl
             cached.compdb_entries = #entries
             store.write_manifest(st, key, cached)
+        end
+        -- Ensure installed native plugin descriptors are registered in the store index even on cache hit.
+        local pluginsMod = require("gcpkg.plugins")
+        if type(cached.native_plugin) == "table" then
+            pcall(pluginsMod.register_in_store, st, cached.name or portName, cached.key or key, cached.native_plugin)
+        end
+        for _, np in ipairs(cached.native_plugins or {}) do
+            if type(np) == "table" then
+                pcall(pluginsMod.register_in_store, st, cached.name or portName, cached.key or key, np)
+            end
         end
         gcpkg.log.step("reusing " .. key .. " [" .. table.concat(f.list, ",") .. "]")
         cfg._resolved[memoKey] = cached
@@ -1071,7 +1238,7 @@ function M.install(spec_name, cfg)
         for _, m in ipairs(manifests) do
             addDirect(m)
         end
-        local baseEnv = util.merge(M.dependency_env(ordered, { include_flags = false, direct_keys = directKeys, runtime_keys = runtimeKeys }), f.env, mopts.env, proxy.env())
+        local baseEnv = util.merge(M.dependency_env(ordered, { include_flags = false, direct_keys = directKeys, runtime_keys = compileKeys }), f.env, mopts.env, proxy.env())
         local env = util.merge(baseEnv, toolchain.env(baseEnv, { compiler_family = portCompilerFamily }), mopts.override_env, portOpts.env or {}, {
             CC = ccLink,
             CXX = cxxLink,
@@ -1138,8 +1305,9 @@ function M.install(spec_name, cfg)
             manifest_options = mopts,
             opt = mopts.values,
             env = env,
-            dependencies = runtimeManifests,
-            all_dependencies = runtimeOrdered,
+            dependencies = compileManifests,
+            all_dependencies = compileOrdered,
+            runtime_dependencies = runtimeOrdered,
             build_dependencies = ordered,
             includes = util.uniq(depIncludes),
             libdirs = util.uniq(depLibdirs),
@@ -1187,6 +1355,14 @@ function M.install(spec_name, cfg)
                     end
                 end
                 return nil
+            end,
+            plugin = function(depName, popts)
+                local canonDep = M.resolve_name(depName, cfg.ports)
+                local pluginsMod = require("gcpkg.plugins")
+                if pluginsMod.find_in_store(canonDep, st) then
+                    return pluginsMod.use(canonDep, st, popts)
+                end
+                return pluginsMod.use(depName, st, popts)
             end,
             ports = cfg.ports,
             -- Load a build-system adapter (microkernel bootstrap primitive or
@@ -1378,7 +1554,10 @@ function M.install(spec_name, cfg)
             compdb_jsonl = jsonl,
             compdb_entries = #entries,
             deps = depKeys,
+            runtime_deps = runtimeDepKeys,
             build_deps = buildDepKeys,
+            native_plugin = type(exports.native_plugin) == "table" and util.deepcopy(exports.native_plugin) or nil,
+            native_plugins = type(exports.native_plugins) == "table" and util.deepcopy(exports.native_plugins) or nil,
             fingerprint = fingerprint,
         }
         -- Gate 2 post-build ELF / archive ABI closure verification
@@ -1396,6 +1575,17 @@ function M.install(spec_name, cfg)
             end
         end
         store.write_manifest(st, key, manifest)
+        -- Register compiled native `.so` plugin(s) into the store index so downstream
+        -- ports can invoke them directly via `ctx.plugin(...)` with zero recompilation.
+        local pluginsMod = require("gcpkg.plugins")
+        if type(manifest.native_plugin) == "table" then
+            pluginsMod.register_in_store(st, portName, key, manifest.native_plugin)
+        end
+        for _, np in ipairs(manifest.native_plugins or {}) do
+            if type(np) == "table" then
+                pluginsMod.register_in_store(st, portName, key, np)
+            end
+        end
         gcpkg.log.step("installed " .. key .. " -> " .. prefix)
         return manifest
     end)

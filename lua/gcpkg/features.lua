@@ -16,6 +16,7 @@ M.META_KEYS = {
     license = true, homepage = true, description = true, source = true,
     scope = true, relocation_policy = true, system_libs = true,
     versions = true, dependencies = true,
+    build_dependencies = true, runtime_dependencies = true,
     project = true, ports = true, inherit_global = true,
     url_template = true, strict_versions = true,
     options = true, packages = true, overrides = true,
@@ -52,7 +53,8 @@ function M.hydrate_spec(spec, fspec, fallbackName)
         if fspec.port ~= nil then spec.name = tostring(fspec.port)
         elseif fspec.name ~= nil then spec.name = tostring(fspec.name) end
         for k, v in pairs(fspec) do
-            if k ~= "features" and k ~= "port" and k ~= "name" and k ~= "source" and k ~= "dependencies"
+            if k ~= "features" and k ~= "port" and k ~= "name" and k ~= "source"
+               and k ~= "dependencies" and k ~= "build_dependencies" and k ~= "runtime_dependencies"
                and is_meta_key(k) and v ~= nil then
                 if type(v) == "table" then
                     spec[k] = util.deepcopy(v)
@@ -69,6 +71,12 @@ function M.hydrate_spec(spec, fspec, fallbackName)
         if type(fspec.dependencies) == "table" then
             spec.dependencies = util.uniq(util.concat(fspec.dependencies, spec.dependencies or {}))
         end
+        if type(fspec.build_dependencies) == "table" then
+            spec.build_dependencies = util.uniq(util.concat(fspec.build_dependencies, spec.build_dependencies or {}))
+        end
+        if type(fspec.runtime_dependencies) == "table" then
+            spec.runtime_dependencies = util.uniq(util.concat(fspec.runtime_dependencies, spec.runtime_dependencies or {}))
+        end
         spec._meta = fspec
     end
     if not spec.name and fallbackName then
@@ -76,6 +84,12 @@ function M.hydrate_spec(spec, fspec, fallbackName)
     end
     if not spec.dependencies then
         spec.dependencies = {}
+    end
+    if not spec.build_dependencies then
+        spec.build_dependencies = {}
+    end
+    if not spec.runtime_dependencies then
+        spec.runtime_dependencies = {}
     end
     return spec
 end
@@ -165,10 +179,15 @@ end
 function M.resolve(spec, port_name, requests)
     spec = spec or {}
     requests = requests or {}
-    local defs = spec.features or spec
+    local hasFeaturesSubtable = (type(spec.features) == "table")
+    local defs = hasFeaturesSubtable and spec.features or spec
     if type(defs) ~= "table" then
         defs = {}
     end
+    -- Only skip META_KEYS when resolving a legacy flat root features.yaml without
+    -- an explicit `features:` subtable; inside `features:` any feature name
+    -- (including `binary`, `source`, `channel`, `platform`, etc.) is valid!
+    local skipMeta = (not hasFeaturesSubtable) and (spec.schema ~= nil or spec.port ~= nil or spec.name ~= nil)
     local global = requests["*"] or {}
     local localReq = requests[port_name] or {}
     local explicit = {}
@@ -183,7 +202,7 @@ function M.resolve(spec, port_name, requests)
     local validDefs = {}
     local enabled = {}
     for name, def in pairs(defs) do
-        if not is_meta_key(name) and type(def) == "table" then
+        if (not skipMeta or not is_meta_key(name)) and type(def) == "table" then
             validDefs[name] = def
             if def.default == true then
                 enabled[name] = true
@@ -235,12 +254,14 @@ function M.resolve(spec, port_name, requests)
         end
     end
 
-    local args, defines, requires, provides, env = {}, {}, {}, {}, {}
+    local args, defines, requires, buildRequires, runtimeRequires, provides, env = {}, {}, {}, {}, {}, {}, {}
     for _, name in ipairs(util.keys(enabled)) do
         local def = validDefs[name] or {}
         appendList(args, def.args)
         appendList(defines, def.defines)
         appendList(requires, def.requires)
+        appendList(buildRequires, def.build_requires)
+        appendList(runtimeRequires, def.runtime_requires)
         appendList(provides, def.provides)
         if type(def.env) == "table" then
             for k, v in pairs(def.env) do
@@ -266,6 +287,8 @@ function M.resolve(spec, port_name, requests)
         env = env,
         defines = defines,
         requires = requires,
+        build_requires = buildRequires,
+        runtime_requires = runtimeRequires,
         provides = provides,
         hash = table.concat(list, ","),
     }
@@ -273,10 +296,12 @@ end
 
 function M.describe(spec, port_name)
     local lines = {}
-    local defs = (spec or {}).features or spec or {}
+    local hasFeaturesSubtable = type(spec) == "table" and type(spec.features) == "table"
+    local defs = hasFeaturesSubtable and spec.features or (spec or {})
+    local skipMeta = (not hasFeaturesSubtable) and type(spec) == "table" and (spec.schema ~= nil or spec.port ~= nil or spec.name ~= nil)
     for _, name in ipairs(util.keys(defs)) do
         local def = defs[name]
-        if not is_meta_key(name) and type(def) == "table" then
+        if (not skipMeta or not is_meta_key(name)) and type(def) == "table" then
             lines[#lines + 1] = string.format("  %-18s %-8s %s", name,
                 def.default and "[on]" or "[off]", def.description or "")
         end

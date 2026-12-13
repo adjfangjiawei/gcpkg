@@ -93,11 +93,20 @@ function M.declare(spec)
             error("external SDK " .. tostring(ctx.name or p.name or spec.name) .. " not found; " .. hint(sdk))
         end
         local function paths(list)
+            if type(list) == "function" then
+                local okL, val = pcall(list, root, ctx)
+                list = (okL and type(val) == "table") and val or {}
+            end
             local out = {}
             for _, rel in ipairs(list or {}) do
-                out[#out + 1] = util.join(root, rel)
+                if type(rel) == "string" and rel ~= "" then
+                    local full = util.isabs(rel) and rel or util.join(root, rel)
+                    if fs.isdir(full) then
+                        out[#out + 1] = full
+                    end
+                end
             end
-            return out
+            return util.uniq(out)
         end
         -- Vendors that DO ship something compilable can opt in here; the
         -- compiler wrapper and all dependency env vars are already in ctx.

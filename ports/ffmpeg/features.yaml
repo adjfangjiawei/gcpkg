@@ -5,8 +5,7 @@ version_range: "7.0.0..12.99.99"
 license: "LGPL-2.1-or-later"
 homepage: "https://ffmpeg.org"
 description: "Modular FFmpeg umbrella composing atomic ffmpeg-avutil, swresample, swscale, avcodec, avformat, avfilter, and avdevice"
-abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
+abi_surface: c
 compat_ring: 0
 url_template: "https://codeload.github.com/FFmpeg/FFmpeg/tar.gz/refs/tags/n{version}"
 dependencies: []

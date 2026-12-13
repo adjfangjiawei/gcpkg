@@ -15,6 +15,11 @@ providers:
     priority: 100
     priority_env: GCPKG_USE_EXTERNAL_TAR
     extensions: [".tar.gz", ".tar.xz", ".tar.bz2", ".tar.zst", ".tgz", ".txz", ".tbz2", ".tar"]
+    magic_bytes:
+      - [0x1f, 0x8b]
+      - [0xfd, 0x37, 0x7a, 0x58, 0x5a, 0x00]
+      - [0x42, 0x5a, 0x68]
+      - [0x28, 0xb5, 0x2f, 0xfd]
     gnu_args: ["--no-acls", "--no-selinux", "--no-xattrs", "--checkpoint=4000", "--checkpoint-action=echo=  expanding source tree: %T"]
   unzip:
     name: unzip
@@ -25,6 +30,12 @@ providers:
     name: builtin-archive
     priority: 80
     extensions: [".tar.gz", ".tar.xz", ".tar.bz2", ".tar.zst", ".tgz", ".txz", ".tbz2", ".tar", ".zip"]
+    magic_bytes:
+      - [0x1f, 0x8b]
+      - [0xfd, 0x37, 0x7a, 0x58, 0x5a, 0x00]
+      - [0x42, 0x5a, 0x68]
+      - [0x28, 0xb5, 0x2f, 0xfd]
+      - [0x50, 0x4b, 0x03, 0x04]
 
 features:
   source:

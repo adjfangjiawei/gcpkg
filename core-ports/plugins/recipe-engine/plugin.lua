@@ -58,15 +58,19 @@ function M.activate(bus, dir, portId)
             return 0
         end
 
-        local m = port.install_or_backend(o.positional[2], cfg)
-        if m.key then
-            log.info("manifest: " .. storeMod.manifest_path(st, m.key))
+        local installedKeys = {}
+        for i = 2, #o.positional do
+            local m = port.install_or_backend(o.positional[i], cfg)
+            if m and m.key then
+                installedKeys[#installedKeys + 1] = m.key
+                log.info("manifest: " .. storeMod.manifest_path(st, m.key))
+            end
         end
-        if remoteStoreTarget and m.key then
+        if remoteStoreTarget and #installedKeys > 0 then
             local relocateMod = require("gcpkg.relocate")
-            log.step("deploying " .. m.key .. " (+ deps) to remote store " .. remoteStoreTarget.raw)
+            log.step("deploying " .. #installedKeys .. " package(s) (+ deps) to remote store " .. remoteStoreTarget.raw)
             local rep = relocateMod.migrate(st.root, remoteStoreTarget.raw, {
-                packages = { m.key }, pkgs = { m.key },
+                packages = installedKeys, pkgs = installedKeys,
                 with_deps = not o.no_deps, with_gcpkg = o.with_gcpkg,
                 with_ports = not o.no_ports, with_src = o.with_src,
                 ssh_key = o.ssh_key, dry_run = o.dry_run, force_abi = o.force_abi,
@@ -80,7 +84,7 @@ function M.activate(bus, dir, portId)
                 #(rep.relocated or {}), remoteStoreTarget.raw, #(rep.reinstall_required or {})))
         end
         return 0
-    end, { group = "Packages", usage = "gcpkg install [PORT@VERSION]", help = "install a port (or all deps of current project)", port_id = portId })
+    end, { group = "Packages", usage = "gcpkg install [PORT@VERSION...]", help = "install one or more ports (or all deps of current project)", port_id = portId })
 
     bus.register_command("check", function(o, cfg)
         local util = require("gcpkg.util")

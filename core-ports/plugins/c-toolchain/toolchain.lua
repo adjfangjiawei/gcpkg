@@ -228,9 +228,12 @@ end
 function M.select_backend_for_abi(libcFlavor, libcVer, hostLibcVer, roots)
     local rt = libcFlavor and (cxxRules.rules().libc_runtimes or {})[libcFlavor] or nil
     if rt and rt.version_floor == true and libcVer and hostLibcVer then
-        for _, item in ipairs(M.drivers(roots)) do
-            if item.entry.supports_libc_floor or item.mod.supports_libc_floor then
-                return item.entry.name
+        local abiMod = require("gcpkg.abi")
+        if abiMod.compare_ver(libcVer, hostLibcVer) < 0 then
+            for _, item in ipairs(M.drivers(roots)) do
+                if item.entry.supports_libc_floor or item.mod.supports_libc_floor then
+                    return item.entry.name
+                end
             end
         end
     end

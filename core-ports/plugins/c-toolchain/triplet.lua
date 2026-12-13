@@ -333,6 +333,16 @@ function M.describe(name)
     return table.concat(l, "\n")
 end
 
+function M.sanitize_host_path(rawPath, keepRoot)
+    local name = M.active()
+    local plugin = M.load(name)
+    if type(plugin.sanitize_host_path) == "function" then
+        return plugin.sanitize_host_path(rawPath, keepRoot)
+    end
+    local plat = require("gcpkg.platform")
+    return plat.call("sanitize_host_path", rawPath, keepRoot) or rawPath
+end
+
 -- Generic dynamic dispatch to any plugin-implemented adapter method
 -- (build-tool / platform adapters live purely in `core-ports/triplets/<name>/triplet.lua`).
 function M.call(method, opts)

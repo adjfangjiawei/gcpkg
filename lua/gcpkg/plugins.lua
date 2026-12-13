@@ -26,6 +26,7 @@ local bus = require("gcpkg.bus")
 local M = {
     _loaded = {},
     _registered = {},
+    _store_loaded = {},
     _hostAbi = nil,
 }
 
@@ -45,6 +46,7 @@ end
 function M.reset()
     M._loaded = {}
     M._registered = {}
+    M._store_loaded = {}
     M._hostAbi = nil
 end
 
@@ -134,15 +136,22 @@ function M.check_abi(spec, binaryPath)
         return false, "plugin lua_version=" .. tostring(spec.lua_version_num) .. " != runtime " .. tostring(rt.lua_version_num)
     end
     local binAudit = abi.inspect_artifact(binaryPath, { single_file = true })
+    local hostFacts = h.host_facts or {}
+    local ring = tonumber(spec.compat_ring) or tonumber(binAudit.highest_ring) or 0
+    if ring >= abi.RING.KERNEL_DRIVER then
+        hostFacts = abi.probe_host({ fast = false })
+    end
     local pseudoManifest = {
         name = spec.name or util.basename(binaryPath),
         abi_surface = spec.abi_surface or "c",
+        compat_ring = ring,
+        driver_binding = spec.driver_binding,
         abi = spec.abi or {},
         binary_audit = binAudit,
         elf_audit = binAudit,
         host_exe_audit = h.exe_audit,
     }
-    local cmp = abi.compare_host(pseudoManifest, h.host_facts or {}, {
+    local cmp = abi.compare_host(pseudoManifest, hostFacts, {
         allow_in_place = true,
         host_exe_audit = h.exe_audit,
         plugin_check = true,
@@ -226,6 +235,131 @@ end
 function M.get(name) return M._registered[name] end
 function M.list() return util.keys(M._registered) end
 
+local function store_registry_path(st)
+    local root = type(st) == "table" and st.root or tostring(st or "")
+    return util.join(root, ".gcpkg", "installed-plugins.json")
+end
+
+local function read_store_registry(st)
+    local p = store_registry_path(st)
+    if not fs.isfile(p) then return { by_port = {}, by_name = {} } end
+    local json = require("gcpkg.json")
+    local ok, doc = pcall(json.decode, fs.read(p) or "")
+    if ok and type(doc) == "table" then
+        doc.by_port = type(doc.by_port) == "table" and doc.by_port or {}
+        doc.by_name = type(doc.by_name) == "table" and doc.by_name or {}
+        return doc
+    end
+    return { by_port = {}, by_name = {} }
+end
+
+local function write_store_registry(st, doc)
+    local p = store_registry_path(st)
+    fs.mkdirs(util.dirname(p))
+    local json = require("gcpkg.json")
+    fs.write(p, json.encode(doc, true) .. "\n")
+end
+
+--- Register an installed port's compiled native `.so` plugin descriptor inside
+-- `st` so downstream ports depending on this port can invoke `plugins.use()`
+-- directly at run/build time with zero recompilation.
+function M.register_in_store(st, portName, manifestKey, descriptor)
+    assert(type(st) == "table" and type(st.root) == "string" and st.root ~= "",
+        "gcpkg.plugins.register_in_store: valid store required")
+    assert(type(descriptor) == "table" and type(descriptor.path) == "string" and descriptor.path ~= "",
+        "gcpkg.plugins.register_in_store: descriptor with `path` required")
+    assert(type(descriptor.entrypoint) == "string" and descriptor.entrypoint ~= "",
+        "gcpkg.plugins.register_in_store: descriptor with `entrypoint` required")
+    local h = M.host_runtime_abi()
+    local rec = util.deepcopy(descriptor)
+    rec.port = tostring(portName or rec.port or "")
+    rec.key = tostring(manifestKey or rec.key or "")
+    rec.name = tostring(rec.name or rec.port)
+    rec.abi_mode = rec.abi_mode or "gcpkg_vtable"
+    rec.host_abi_hash = rec.host_abi_hash or h.host_abi_hash
+    local doc = read_store_registry(st)
+    if rec.port ~= "" then
+        doc.by_port[rec.port] = rec
+    end
+    if rec.name ~= "" then
+        doc.by_name[rec.name] = rec
+    end
+    write_store_registry(st, doc)
+    return rec
+end
+
+--- Look up an installed native plugin descriptor in `st` by port name or plugin
+-- name (checking O(1) store index first, then falling back to installed manifests).
+function M.find_in_store(nameOrPort, st)
+    assert(type(st) == "table" and type(st.root) == "string" and st.root ~= "",
+        "gcpkg.plugins.find_in_store: valid store required")
+    local q = tostring(nameOrPort or "")
+    if q == "" then return nil end
+
+    -- 1. Check O(1) store plugin index (validate binary still exists on disk).
+    local doc = read_store_registry(st)
+    local cand = doc.by_port[q] or doc.by_name[q]
+    if type(cand) == "table" and type(cand.path) == "string" and fs.isfile(cand.path) then
+        return cand
+    end
+
+    -- 2. Fallback: scan installed manifests in `st` (works seamlessly after relocation).
+    local storeMod = require("gcpkg.store")
+    local keys = storeMod.list_manifests(st)
+    for i = #keys, 1, -1 do
+        local m = storeMod.read_manifest(st, keys[i])
+        if type(m) == "table" then
+            if type(m.native_plugin) == "table" then
+                local np = m.native_plugin
+                if m.name == q or np.name == q or m.key == q then
+                    if type(np.path) == "string" and fs.isfile(np.path) then
+                        return np
+                    end
+                end
+            end
+            if type(m.native_plugins) == "table" then
+                for _, np in ipairs(m.native_plugins) do
+                    if type(np) == "table" and (np.name == q or m.name == q) and
+                       type(np.path) == "string" and fs.isfile(np.path) then
+                        return np
+                    end
+                end
+            end
+        end
+    end
+    return nil
+end
+
+--- Load and return an already-installed native plugin from `st` by port name or
+-- plugin name. NEVER compiles or installs missing ports; enforces host ABI check.
+function M.use(nameOrPort, st, opts)
+    opts = opts or {}
+    local q = tostring(nameOrPort or "")
+    assert(q ~= "", "gcpkg.plugins.use: plugin or port name required")
+    assert(type(st) == "table" and type(st.root) == "string" and st.root ~= "",
+        "gcpkg.plugins.use: valid store required")
+
+    local cacheKey = st.root .. "|" .. q
+    if M._store_loaded[cacheKey] and opts.reload ~= true then
+        return M._store_loaded[cacheKey].mod, M._store_loaded[cacheKey].desc
+    end
+
+    local desc = M.find_in_store(q, st)
+    if not desc then
+        error("E_PLUGIN_NOT_INSTALLED: native plugin '" .. q .. "' is not installed in store '" ..
+              st.root .. "' (run: gcpkg install --store '" .. st.root .. "' '" .. q .. "')", 0)
+    end
+
+    local loadSpec = util.merge(desc, {
+        trusted_roots = util.concat(opts.trusted_roots or {}, { st.root }),
+        verify_abi = opts.verify_abi ~= false,
+        register = opts.register,
+    })
+    local mod = M.load(loadSpec)
+    M._store_loaded[cacheKey] = { mod = mod, desc = desc }
+    return mod, desc
+end
+
 local function source_hash(spec)
     local parts = {
         tostring(spec.name),
@@ -238,6 +372,12 @@ local function source_hash(spec)
         if fs.isfile(s) then
             local content = fs.read(s) or ""
             parts[#parts + 1] = hash_str(content)
+        end
+    end
+    for _, o in ipairs(spec.objects or {}) do
+        parts[#parts + 1] = "obj=" .. tostring(o)
+        if fs.isfile(o) then
+            parts[#parts + 1] = tostring(fs.mtime(o) or "")
         end
     end
     for _, k in ipairs(util.keys(spec)) do

@@ -4,110 +4,90 @@ version: "7.1.1"
 version_range: "7.0.0..12.99.99"
 license: "LGPL-2.1-or-later"
 homepage: "https://ffmpeg.org"
-description: "FFmpeg atomic libavfilter audio/video filter graph library"
-abi_surface: cxx
-stdlib_support: ["libstdc++", "libc++"]
+description: "FFmpeg atomic libavfilter audio and video filter graph library"
+abi_surface: c
 compat_ring: 0
 url_template: "https://ffmpeg.org/releases/ffmpeg-{version}.tar.xz"
 source:
-  url: "https://ffmpeg.org/releases/ffmpeg-7.1.1.tar.xz"
   strip: 1
+  url: "https://ffmpeg.org/releases/ffmpeg-7.1.1.tar.xz"
+  extract_paths:
+    - "*/VERSION"
+    - "*/RELEASE"
+    - "*/configure"
+    - "*/ffbuild/*"
+    - "*/compat/*"
+    - "*/libavutil/*.h"
+    - "*/libavutil/*/*.h"
+    - "*/libavutil/log2_tab.c"
+    - "*/libavutil/file_open.c"
+    - "*/libavutil/vulkan.c"
+    - "*/libavutil/riscv/cpu_common.c"
+    - "*/libavcodec/*.h"
+    - "*/libavcodec/*/*.h"
+    - "*/libavcodec/fflcms2.c"
+    - "*/libavformat/*.h"
+    - "*/libswscale/*.h"
+    - "*/libswresample/*.h"
+    - "*/libavfilter/*"
 dependencies: ["ffmpeg/avutil", "ffmpeg/swscale", "ffmpeg/swresample", "ffmpeg/avcodec", "ffmpeg/avformat"]
 
 options:
-  programs:
-    type: "bool"
-    default: false
-    on_args: ["--enable-programs"]
-    off_args: ["--disable-programs"]
-    description: "Build ffmpeg/ffprobe CLI programs"
-  doc:
-    type: "bool"
-    default: false
-    on_args: ["--enable-doc"]
-    off_args: ["--disable-doc"]
-    description: "Build FFmpeg documentation"
   asm:
     type: "bool"
     default: false
-    on_args: ["--enable-asm"]
-    off_args: ["--disable-asm"]
-    description: "Enable x86/ARM assembly optimizations (requires nasm/yasm)"
+    description: "Enable inline assembly optimizations"
   pic:
     type: "bool"
     default: true
-    on_args: ["--enable-pic"]
-    off_args: ["--disable-pic"]
     description: "Build position-independent code"
   gpl:
     type: "bool"
     default: false
-    on_args: ["--enable-gpl"]
-    off_args: ["--disable-gpl"]
-    description: "Enable GPL components"
-  network:
-    type: "bool"
-    default: false
-    on_args: ["--enable-network"]
-    off_args: ["--disable-network"]
-    description: "Enable network protocols"
-  zlib:
-    type: "bool"
-    default: false
-    on_args: ["--enable-zlib"]
-    off_args: ["--disable-zlib"]
-    description: "Enable zlib compression"
-  avutil:
-    type: "bool"
-    default: true
-    on_args: ["--enable-avutil"]
-    off_args: ["--disable-avutil"]
-    description: "Enable libavutil"
-  swresample:
-    type: "bool"
-    default: true
-    on_args: ["--enable-swresample"]
-    off_args: ["--disable-swresample"]
-    description: "Enable libswresample"
-  swscale:
-    type: "bool"
-    default: true
-    on_args: ["--enable-swscale"]
-    off_args: ["--disable-swscale"]
-    description: "Enable libswscale"
-  avcodec:
-    type: "bool"
-    default: true
-    on_args: ["--enable-avcodec"]
-    off_args: ["--disable-avcodec"]
-    description: "Enable libavcodec"
-  avformat:
-    type: "bool"
-    default: true
-    on_args: ["--enable-avformat"]
-    off_args: ["--disable-avformat"]
-    description: "Enable libavformat"
-  avfilter:
-    type: "bool"
-    default: true
-    on_args: ["--enable-avfilter"]
-    off_args: ["--disable-avfilter"]
-    description: "Enable libavfilter"
-  avdevice:
-    type: "bool"
-    default: false
-    on_args: ["--enable-avdevice"]
-    off_args: ["--disable-avdevice"]
-    description: "Enable libavdevice"
+    description: "Enable GPL filters"
 
 features:
   static:
     default: true
     description: "Build static libavfilter.a"
-    args: ["--enable-static", "--disable-shared"]
     conflicts: ["shared"]
   shared:
     default: false
-    description: "Build shared libavfilter.so"
-    args: ["--disable-static", "--enable-shared"]
+    description: "Build shared libavfilter.so (with upstream SOVERSION and $ORIGIN RPATH)"
+    requires: ["ffmpeg/avutil[shared]", "ffmpeg/swscale[shared]", "ffmpeg/swresample[shared]", "ffmpeg/avcodec[shared]", "ffmpeg/avformat[shared]"]
     conflicts: ["static"]
+  make:
+    default: true
+    description: "Build atomic libavfilter via systems/make (zero monolithic configure)"
+    requires: ["systems/make"]
+    conflicts: ["system", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  system:
+    default: false
+    description: "Install via auto-detected OS install channel port (scope=system)"
+    requires: ["channels/system"]
+    conflicts: ["make", "apt", "dnf", "brew", "pacman", "vcpkg"]
+  apt:
+    default: false
+    description: "Install Debian/Ubuntu libavfilter-dev via channels/apt (scope=system)"
+    requires: ["channels/apt"]
+    conflicts: ["make", "system", "dnf", "brew", "pacman", "vcpkg"]
+  dnf:
+    default: false
+    description: "Install Fedora/RHEL ffmpeg-free-devel via channels/dnf (scope=system)"
+    requires: ["channels/dnf"]
+    conflicts: ["make", "system", "apt", "brew", "pacman", "vcpkg"]
+  brew:
+    default: false
+    description: "Install Homebrew ffmpeg via channels/brew (scope=system)"
+    requires: ["channels/brew"]
+    conflicts: ["make", "system", "apt", "dnf", "pacman", "vcpkg"]
+  pacman:
+    default: false
+    description: "Install Arch/MSYS2 ffmpeg via channels/pacman (scope=system)"
+    requires: ["channels/pacman"]
+    conflicts: ["make", "system", "apt", "dnf", "brew", "vcpkg"]
+  vcpkg:
+    default: false
+    description: "Import FFmpeg from VCPKG_ROOT via channels/vcpkg (scope=system)"
+    requires: ["channels/vcpkg"]
+    conflicts: ["make", "system", "apt", "dnf", "brew", "pacman"]

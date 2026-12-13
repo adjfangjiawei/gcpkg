@@ -13,7 +13,24 @@ local M = {
     name = tostring(PMETA.name or "tar"),
     priority = tonumber(PMETA.priority) or 100,
     extensions = PMETA.extensions or {},
+    magic_bytes = PMETA.magic_bytes or {},
 }
+
+local function matches_magic(archive, magicList)
+    if type(magicList) ~= "table" or #magicList == 0 then return false end
+    local ok, data = pcall(fs.read_head, archive, 8)
+    if not ok or type(data) ~= "string" or #data == 0 then return false end
+    for _, seq in ipairs(magicList) do
+        if type(seq) == "table" and #seq > 0 and #data >= #seq then
+            local matched = true
+            for i = 1, #seq do
+                if data:byte(i) ~= tonumber(seq[i]) then matched = false; break end
+            end
+            if matched then return true end
+        end
+    end
+    return false
+end
 
 local function env_truthy(name)
     local v = gcpkg.sys and gcpkg.sys.getenv and gcpkg.sys.getenv(name)
@@ -38,7 +55,7 @@ function M.can_extract(archive)
     for _, ext in ipairs(M.extensions) do
         if util.endswith(p, ext) then return true end
     end
-    return false
+    return matches_magic(archive, M.magic_bytes)
 end
 
 function M.extract(archive, dest, strip, opts)

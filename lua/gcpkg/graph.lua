@@ -155,6 +155,8 @@ function M._load_port_batch(batch)
                 license = spec.license,
                 homepage = spec.homepage,
                 dependencies = spec.dependencies,
+                build_dependencies = spec.build_dependencies,
+                runtime_dependencies = spec.runtime_dependencies,
                 _recipe_kind = spec._recipe_kind,
                 sdk = spec.sdk,
                 abi_surface = spec.abi_surface,
@@ -282,18 +284,39 @@ function M.ports(roots)
     return out
 end
 
--- build.lua dependencies + `requires:` of every currently enabled feature,
--- plus any project-level dependency overrides (`dependencies`, `add_dependencies`,
--- `remove_dependencies`).
-function M.deps(entry, requests, name, allOpts)
+local function append_unique_deps(dst, src)
+    local seen = {}
+    for _, d in ipairs(dst) do
+        if type(d) == "string" then seen[d] = true end
+    end
+    for _, d in ipairs(src or {}) do
+        if type(d) ~= "string" or not seen[d] then
+            dst[#dst + 1] = d
+            if type(d) == "string" then seen[d] = true end
+        end
+    end
+end
+
+-- Resolve effective dependencies split strictly into compile-time (`build`),
+-- run-time (`runtime`), and full union (`all`).
+--   * `dependencies` / feature `requires` -> BOTH build & runtime (backwards-compatible)
+--   * `build_dependencies` / feature `build_requires` -> build ONLY
+--   * `runtime_dependencies` / feature `runtime_requires` -> runtime ONLY
+function M.deps_split(entry, requests, name, allOpts)
     local optionsMod = get_options_mod()
     local portName = name or (entry and entry.spec or {}).name
     local portOpts = (optionsMod and allOpts and portName) and optionsMod.for_port(allOpts, portName) or {}
-    local out
+    local buildOut, runtimeOut = {}, {}
     if portOpts.dependencies ~= nil then
-        out = util.deepcopy(portOpts.dependencies)
+        append_unique_deps(buildOut, portOpts.dependencies)
+        append_unique_deps(runtimeOut, portOpts.dependencies)
     else
-        out = util.deepcopy((entry and entry.spec or {}).dependencies or {})
+        local spec = (entry and entry.spec) or {}
+        append_unique_deps(buildOut, spec.dependencies)
+        append_unique_deps(runtimeOut, spec.dependencies)
+        append_unique_deps(buildOut, spec.build_dependencies)
+        append_unique_deps(runtimeOut, spec.runtime_dependencies)
+
         local fspec = entry and entry.fspec
         if fspec == nil and entry and fs.isfile(util.join(entry.dir, "features.yaml")) then
             local ok, parsed = pcall(yaml.parse_file, util.join(entry.dir, "features.yaml"))
@@ -304,58 +327,80 @@ function M.deps(entry, requests, name, allOpts)
         end
         if type(fspec) == "table" then
             if type(fspec.dependencies) == "table" then
-                local seenDep = {}
-                for _, d in ipairs(out) do
-                    if type(d) == "string" then seenDep[d] = true end
-                end
-                for _, d in ipairs(fspec.dependencies) do
-                    if type(d) ~= "string" or not seenDep[d] then
-                        out[#out + 1] = d
-                        if type(d) == "string" then seenDep[d] = true end
-                    end
-                end
+                append_unique_deps(buildOut, fspec.dependencies)
+                append_unique_deps(runtimeOut, fspec.dependencies)
+            end
+            if type(fspec.build_dependencies) == "table" then
+                append_unique_deps(buildOut, fspec.build_dependencies)
+            end
+            if type(fspec.runtime_dependencies) == "table" then
+                append_unique_deps(runtimeOut, fspec.runtime_dependencies)
             end
             local localReq = util.deepcopy(requests or {})
             if optionsMod and portOpts.features then
                 optionsMod.apply_features_to_requests(localReq, portName, portOpts.features)
             end
-            local resolved, f = pcall(features.resolve, fspec.features or fspec,
+            local resolved, f = pcall(features.resolve, fspec,
                                       portName, localReq)
             if resolved then
-                for _, r in ipairs(f.requires or {}) do
-                    out[#out + 1] = r
-                end
+                append_unique_deps(buildOut, f.requires)
+                append_unique_deps(runtimeOut, f.requires)
+                append_unique_deps(buildOut, f.build_requires)
+                append_unique_deps(runtimeOut, f.runtime_requires)
             end
             if optionsMod then
                 local okM, mopts = pcall(optionsMod.resolve_manifest, fspec, portName, portOpts)
                 if okM and mopts then
-                    for _, r in ipairs(mopts.requires or {}) do
-                        out[#out + 1] = r
-                    end
+                    append_unique_deps(buildOut, mopts.requires)
+                    append_unique_deps(runtimeOut, mopts.requires)
                 end
             end
         end
     end
     if portOpts.add_dependencies then
-        local have = {}
-        for _, d in ipairs(out) do have[M.dep_name(d)] = true end
-        for _, d in ipairs(portOpts.add_dependencies) do
-            if not have[M.dep_name(d)] then
-                out[#out + 1] = d
-                have[M.dep_name(d)] = true
+        for _, list in ipairs({ buildOut, runtimeOut }) do
+            local have = {}
+            for _, d in ipairs(list) do have[M.dep_name(d)] = true end
+            for _, d in ipairs(portOpts.add_dependencies) do
+                if not have[M.dep_name(d)] then
+                    list[#list + 1] = d
+                    have[M.dep_name(d)] = true
+                end
             end
         end
     end
     if portOpts.remove_dependencies and #portOpts.remove_dependencies > 0 then
         local drop = {}
         for _, d in ipairs(portOpts.remove_dependencies) do drop[tostring(d)] = true end
-        local kept = {}
-        for _, d in ipairs(out) do
-            if not drop[M.dep_name(d)] then kept[#kept + 1] = d end
+        local function filter(list)
+            local kept = {}
+            for _, d in ipairs(list) do
+                if not drop[M.dep_name(d)] then kept[#kept + 1] = d end
+            end
+            return kept
         end
-        out = kept
+        buildOut = filter(buildOut)
+        runtimeOut = filter(runtimeOut)
     end
-    return out
+    local allOut = {}
+    append_unique_deps(allOut, buildOut)
+    append_unique_deps(allOut, runtimeOut)
+    return { build = buildOut, runtime = runtimeOut, all = allOut }
+end
+
+-- build.lua dependencies + `requires:` of every currently enabled feature,
+-- plus any project-level dependency overrides (`dependencies`, `add_dependencies`,
+-- `remove_dependencies`). Returns the full union (build + runtime).
+function M.deps(entry, requests, name, allOpts)
+    return M.deps_split(entry, requests, name, allOpts).all
+end
+
+function M.build_deps(entry, requests, name, allOpts)
+    return M.deps_split(entry, requests, name, allOpts).build
+end
+
+function M.runtime_deps(entry, requests, name, allOpts)
+    return M.deps_split(entry, requests, name, allOpts).runtime
 end
 
 local function parse_inline_req(rawDep, aliases, ports)

@@ -12,6 +12,7 @@ local M = {
     name = tostring(PMETA.name or "builtin-archive"),
     priority = tonumber(PMETA.priority) or 80,
     extensions = PMETA.extensions or {},
+    magic_bytes = PMETA.magic_bytes or {},
 }
 
 function M.available()
@@ -19,18 +20,28 @@ function M.available()
     return caps.archive == true and type(gcpkg.sys.builtin_extract) == "function"
 end
 
+local function matches_magic(archive, magicList)
+    if type(magicList) ~= "table" or #magicList == 0 then return false end
+    local ok, data = pcall(fs.read_head, archive, 8)
+    if not ok or type(data) ~= "string" or #data == 0 then return false end
+    for _, seq in ipairs(magicList) do
+        if type(seq) == "table" and #seq > 0 and #data >= #seq then
+            local matched = true
+            for i = 1, #seq do
+                if data:byte(i) ~= tonumber(seq[i]) then matched = false; break end
+            end
+            if matched then return true end
+        end
+    end
+    return false
+end
+
 function M.can_extract(archive)
     local p = tostring(archive or ""):lower()
     for _, ext in ipairs(M.extensions) do
         if util.endswith(p, ext) then return true end
     end
-    -- Also sniff zip magic if extension was stripped
-    local ok, data = pcall(fs.read_head, archive, 4)
-    if ok and type(data) == "string" and #data >= 4 then
-        local b1, b2, b3, b4 = data:byte(1, 4)
-        if b1 == 0x50 and b2 == 0x4b and b3 == 0x03 and b4 == 0x04 then return true end
-    end
-    return false
+    return matches_magic(archive, M.magic_bytes)
 end
 
 function M.extract(archive, dest, strip, opts)

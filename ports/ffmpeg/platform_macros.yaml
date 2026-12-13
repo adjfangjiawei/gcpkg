@@ -1,0 +1,572 @@
+schema: 1
+# Static platform, component, and channel metadata for atomic FFmpeg ports.
+# Consumed by ports/ffmpeg/_common.lua so zero static data is hardcoded in Lua.
+
+arch_list:
+  - aarch64
+  - arm
+  - ia64
+  - loongarch
+  - loongarch32
+  - loongarch64
+  - m68k
+  - mips
+  - mips64
+  - parisc
+  - ppc
+  - ppc64
+  - riscv
+  - s390
+  - sparc
+  - sparc64
+  - tilegx
+  - tilepro
+  - x86
+  - x86_32
+  - x86_64
+
+arch_ext_x86_simd:
+  - aesni
+  - amd3dnow
+  - amd3dnowext
+  - avx
+  - avx2
+  - avx512
+  - avx512icl
+  - fma3
+  - fma4
+  - mmx
+  - mmxext
+  - sse
+  - sse2
+  - sse3
+  - sse4
+  - sse42
+  - ssse3
+  - xop
+
+arch_ext_other:
+  - i686
+  - armv5te
+  - armv6
+  - armv6t2
+  - armv8
+  - dotprod
+  - i8mm
+  - neon
+  - vfp
+  - vfpv3
+  - setend
+  - altivec
+  - dcbzl
+  - ldbrx
+  - power8
+  - ppc4xx
+  - vsx
+  - mipsfpu
+  - mips32r2
+  - mips32r5
+  - mips64r2
+  - mips32r6
+  - mips64r6
+  - mipsdsp
+  - mipsdspr2
+  - msa
+  - loongson2
+  - loongson3
+  - mmi
+  - lsx
+  - lasx
+  - rv
+  - rvv
+  - rv_zicbop
+  - rv_zvbb
+
+have_all:
+  - aligned_stack
+  - fast_64bit
+  - fast_clz
+  - fast_cmov
+  - fast_float16
+  - local_aligned
+  - simd_align_16
+  - simd_align_32
+  - simd_align_64
+  - MemoryBarrier
+  - mm_empty
+  - rdtsc
+  - sem_timedwait
+  - inline_asm
+  - symver
+  - x86asm
+  - bigendian
+  - fast_unaligned
+  - arpa_inet_h
+  - asm_hwprobe_h
+  - asm_types_h
+  - cdio_paranoia_h
+  - cdio_paranoia_paranoia_h
+  - cuda_h
+  - dispatch_dispatch_h
+  - dev_bktr_ioctl_bt848_h
+  - dev_bktr_ioctl_meteor_h
+  - dev_ic_bt8xx_h
+  - dev_video_bktr_ioctl_bt848_h
+  - dev_video_meteor_ioctl_meteor_h
+  - direct_h
+  - dirent_h
+  - dxgidebug_h
+  - dxva_h
+  - ES2_gl_h
+  - gsm_h
+  - io_h
+  - linux_dma_buf_h
+  - linux_perf_event_h
+  - machine_ioctl_bt848_h
+  - machine_ioctl_meteor_h
+  - malloc_h
+  - opencv2_core_core_c_h
+  - OpenGL_gl3_h
+  - poll_h
+  - pthread_np_h
+  - sys_hwprobe_h
+  - sys_param_h
+  - sys_resource_h
+  - sys_select_h
+  - sys_soundcard_h
+  - sys_time_h
+  - sys_un_h
+  - sys_videoio_h
+  - termios_h
+  - udplite_h
+  - unistd_h
+  - valgrind_valgrind_h
+  - windows_h
+  - winsock2_h
+  - intrinsics_neon
+  - intrinsics_sse2
+  - atanf
+  - atan2f
+  - cbrt
+  - cbrtf
+  - copysign
+  - cosf
+  - erf
+  - exp2
+  - exp2f
+  - expf
+  - hypot
+  - isfinite
+  - isinf
+  - isnan
+  - ldexpf
+  - llrint
+  - llrintf
+  - log2
+  - log2f
+  - log10f
+  - lrint
+  - lrintf
+  - powf
+  - rint
+  - round
+  - roundf
+  - sinf
+  - trunc
+  - truncf
+  - dos_paths
+  - libc_msvcrt
+  - MMAL_PARAMETER_VIDEO_MAX_NUM_CALLBACKS
+  - section_data_rel_ro
+  - threads
+  - uwp
+  - winrt
+  - access
+  - aligned_malloc
+  - arc4random_buf
+  - clock_gettime
+  - closesocket
+  - CommandLineToArgvW
+  - elf_aux_info
+  - fcntl
+  - getaddrinfo
+  - getauxval
+  - getenv
+  - gethrtime
+  - getopt
+  - GetModuleHandle
+  - GetProcessAffinityMask
+  - GetProcessMemoryInfo
+  - GetProcessTimes
+  - getrusage
+  - GetStdHandle
+  - GetSystemTimeAsFileTime
+  - gettimeofday
+  - glob
+  - glXGetProcAddress
+  - gmtime_r
+  - inet_aton
+  - isatty
+  - kbhit
+  - localtime_r
+  - lstat
+  - lzo1x_999_compress
+  - mach_absolute_time
+  - MapViewOfFile
+  - memalign
+  - mkstemp
+  - mmap
+  - mprotect
+  - nanosleep
+  - PeekNamedPipe
+  - posix_memalign
+  - prctl
+  - pthread_cancel
+  - pthread_set_name_np
+  - pthread_setname_np
+  - sched_getaffinity
+  - SecItemImport
+  - SetConsoleTextAttribute
+  - SetConsoleCtrlHandler
+  - SetDllDirectory
+  - setmode
+  - setrlimit
+  - Sleep
+  - strerror_r
+  - sysconf
+  - sysctl
+  - sysctlbyname
+  - tempnam
+  - usleep
+  - UTGetOSTypeFromString
+  - VirtualAlloc
+  - wglGetProcAddress
+  - bcrypt
+  - vaapi_drm
+  - vaapi_x11
+  - vaapi_win32
+  - vdpau_x11
+  - pthreads
+  - os2threads
+  - w32threads
+  - atomics_win32
+  - as_arch_directive
+  - as_archext_dotprod_directive
+  - as_archext_i8mm_directive
+  - as_dn_directive
+  - as_fpu_directive
+  - as_func
+  - as_object_arch
+  - asm_mod_q
+  - blocks_extension
+  - ebp_available
+  - ebx_available
+  - gnu_as
+  - gnu_windres
+  - ibm_asm
+  - inline_asm_direct_symbol_refs
+  - inline_asm_labels
+  - inline_asm_nonlocal_labels
+  - pragma_deprecated
+  - rsync_contimeout
+  - symver_asm_label
+  - symver_gnu_asm
+  - vfp_args
+  - xform_asm
+  - xmm_clobbers
+  - DPI_AWARENESS_CONTEXT
+  - IDXGIOutput5
+  - kCMVideoCodecType_HEVC
+  - kCMVideoCodecType_HEVCWithAlpha
+  - kCMVideoCodecType_VP9
+  - kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange
+  - kCVPixelFormatType_422YpCbCr8BiPlanarVideoRange
+  - kCVPixelFormatType_422YpCbCr10BiPlanarVideoRange
+  - kCVPixelFormatType_422YpCbCr16BiPlanarVideoRange
+  - kCVPixelFormatType_444YpCbCr8BiPlanarVideoRange
+  - kCVPixelFormatType_444YpCbCr10BiPlanarVideoRange
+  - kCVPixelFormatType_444YpCbCr16BiPlanarVideoRange
+  - kCVImageBufferTransferFunction_SMPTE_ST_2084_PQ
+  - kCVImageBufferTransferFunction_ITU_R_2100_HLG
+  - kCVImageBufferTransferFunction_Linear
+  - kCVImageBufferYCbCrMatrix_ITU_R_2020
+  - kCVImageBufferColorPrimaries_ITU_R_2020
+  - kCVImageBufferTransferFunction_ITU_R_2020
+  - kCVImageBufferTransferFunction_SMPTE_ST_428_1
+  - socklen_t
+  - struct_addrinfo
+  - struct_group_source_req
+  - struct_ip_mreq_source
+  - struct_ipv6_mreq
+  - struct_msghdr_msg_flags
+  - struct_pollfd
+  - struct_rusage_ru_maxrss
+  - struct_sctp_event_subscribe
+  - struct_sockaddr_in6
+  - struct_sockaddr_sa_len
+  - struct_sockaddr_storage
+  - struct_stat_st_mtim_tv_nsec
+  - struct_v4l2_frmivalenum_discrete
+  - struct_mfxConfigInterface
+  - gzip
+  - libdrm_getfb2
+  - makeinfo
+  - makeinfo_html
+  - opencl_d3d11
+  - opencl_drm_arm
+  - opencl_drm_beignet
+  - opencl_dxva2
+  - opencl_vaapi_beignet
+  - opencl_vaapi_intel_media
+  - opencl_videotoolbox
+  - perl
+  - pod2man
+  - posix_ioctl
+  - texi2html
+  - xmllint
+  - zlib_gzip
+  - openvino2
+  - libdl
+  - libm
+  - stdatomic_h
+  - valgrind_backtrace
+
+have_posix_common:
+  - threads
+  - pthreads
+  - sem_timedwait
+  - arpa_inet_h
+  - dirent_h
+  - poll_h
+  - sys_param_h
+  - sys_resource_h
+  - sys_select_h
+  - sys_time_h
+  - sys_un_h
+  - termios_h
+  - unistd_h
+  - atanf
+  - atan2f
+  - cbrt
+  - cbrtf
+  - copysign
+  - cosf
+  - erf
+  - exp2
+  - exp2f
+  - expf
+  - hypot
+  - isfinite
+  - isinf
+  - isnan
+  - ldexpf
+  - llrint
+  - llrintf
+  - log2
+  - log2f
+  - log10f
+  - lrint
+  - lrintf
+  - powf
+  - rint
+  - round
+  - roundf
+  - sinf
+  - trunc
+  - truncf
+  - access
+  - clock_gettime
+  - fcntl
+  - getaddrinfo
+  - getenv
+  - getopt
+  - getrusage
+  - gettimeofday
+  - glob
+  - gmtime_r
+  - inet_aton
+  - isatty
+  - localtime_r
+  - lstat
+  - mkstemp
+  - mmap
+  - mprotect
+  - nanosleep
+  - posix_memalign
+  - pthread_cancel
+  - pthread_setname_np
+  - setrlimit
+  - strerror_r
+  - sysconf
+  - usleep
+  - socklen_t
+  - struct_addrinfo
+  - struct_group_source_req
+  - struct_ip_mreq_source
+  - struct_ipv6_mreq
+  - struct_msghdr_msg_flags
+  - struct_pollfd
+  - struct_rusage_ru_maxrss
+  - struct_sockaddr_in6
+  - struct_sockaddr_storage
+  - struct_stat_st_mtim_tv_nsec
+  - pragma_deprecated
+  - gnu_as
+  - libdl
+  - libm
+  - stdatomic_h
+
+have_linux_extra:
+  - asm_types_h
+  - linux_dma_buf_h
+  - linux_perf_event_h
+  - malloc_h
+  - sys_soundcard_h
+  - sys_videoio_h
+  - getauxval
+  - memalign
+  - prctl
+  - sched_getaffinity
+  - posix_ioctl
+  - section_data_rel_ro
+  - symver
+  - symver_gnu_asm
+  - struct_v4l2_frmivalenum_discrete
+
+have_darwin_extra:
+  - dispatch_dispatch_h
+  - pthread_np_h
+  - arc4random_buf
+  - mach_absolute_time
+  - pthread_set_name_np
+  - sysctl
+  - sysctlbyname
+  - struct_sockaddr_sa_len
+
+have_windows_extra:
+  - direct_h
+  - io_h
+  - windows_h
+  - winsock2_h
+  - dos_paths
+  - threads
+  - w32threads
+  - aligned_malloc
+  - closesocket
+  - CommandLineToArgvW
+  - getaddrinfo
+  - getenv
+  - GetModuleHandle
+  - GetProcessAffinityMask
+  - GetProcessMemoryInfo
+  - GetProcessTimes
+  - GetStdHandle
+  - GetSystemTimeAsFileTime
+  - kbhit
+  - MapViewOfFile
+  - PeekNamedPipe
+  - SetConsoleTextAttribute
+  - SetConsoleCtrlHandler
+  - SetDllDirectory
+  - setmode
+  - Sleep
+  - tempnam
+  - VirtualAlloc
+  - bcrypt
+  - socklen_t
+  - struct_addrinfo
+  - struct_sockaddr_in6
+  - struct_sockaddr_storage
+  - pragma_deprecated
+
+config_defaults:
+  - runtime_cpudetect
+  - safe_bitstream_reader
+  - swscale_alpha
+  - dwt
+  - error_resilience
+  - faan
+  - fast_unaligned
+  - iamf
+  - lsp
+  - pixelutils
+
+# Per-component dependency DAG, description, and OS channel packages
+components:
+  avutil:
+    desc: "FFmpeg utility library"
+    deps: []
+    lists: []
+    extralibs: ["-pthread", "-lm", "-ldl"]
+    channels:
+      apt: ["libavutil-dev"]
+      dnf: ["ffmpeg-free-devel"]
+      brew: ["ffmpeg"]
+      pacman: ["ffmpeg"]
+      vcpkg: ["ffmpeg"]
+  swresample:
+    desc: "FFmpeg audio resampling library"
+    deps: ["avutil"]
+    lists: []
+    extralibs: ["-lm"]
+    channels:
+      apt: ["libswresample-dev"]
+      dnf: ["ffmpeg-free-devel"]
+      brew: ["ffmpeg"]
+      pacman: ["ffmpeg"]
+      vcpkg: ["ffmpeg"]
+  swscale:
+    desc: "FFmpeg image rescaling library"
+    deps: ["avutil"]
+    lists: []
+    extralibs: ["-lm"]
+    channels:
+      apt: ["libswscale-dev"]
+      dnf: ["ffmpeg-free-devel"]
+      brew: ["ffmpeg"]
+      pacman: ["ffmpeg"]
+      vcpkg: ["ffmpeg"]
+  avcodec:
+    desc: "FFmpeg codec library"
+    deps: ["avutil", "swresample"]
+    lists: ["decoders", "encoders", "parsers", "bsfs", "hwaccels"]
+    extralibs: ["-pthread", "-lm", "-ldl"]
+    channels:
+      apt: ["libavcodec-dev"]
+      dnf: ["ffmpeg-free-devel"]
+      brew: ["ffmpeg"]
+      pacman: ["ffmpeg"]
+      vcpkg: ["ffmpeg"]
+  avformat:
+    desc: "FFmpeg container format library"
+    deps: ["avutil", "avcodec"]
+    lists: ["demuxers", "muxers", "protocols"]
+    extralibs: ["-pthread", "-lm", "-ldl"]
+    channels:
+      apt: ["libavformat-dev"]
+      dnf: ["ffmpeg-free-devel"]
+      brew: ["ffmpeg"]
+      pacman: ["ffmpeg"]
+      vcpkg: ["ffmpeg"]
+  avfilter:
+    desc: "FFmpeg audio/video filtering library"
+    deps: ["avutil", "swscale", "swresample", "avcodec", "avformat"]
+    lists: ["filters"]
+    extralibs: ["-pthread", "-lm", "-ldl"]
+    channels:
+      apt: ["libavfilter-dev"]
+      dnf: ["ffmpeg-free-devel"]
+      brew: ["ffmpeg"]
+      pacman: ["ffmpeg"]
+      vcpkg: ["ffmpeg"]
+  avdevice:
+    desc: "FFmpeg device handling library"
+    deps: ["avutil", "avcodec", "avformat", "avfilter"]
+    lists: ["indevs", "outdevs"]
+    extralibs: ["-pthread", "-lm", "-ldl"]
+    channels:
+      apt: ["libavdevice-dev"]
+      dnf: ["ffmpeg-free-devel"]
+      brew: ["ffmpeg"]
+      pacman: ["ffmpeg"]
+      vcpkg: ["ffmpeg"]

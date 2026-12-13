@@ -239,12 +239,23 @@ function M.compile_shared_plugin(opts, tc)
     local lang = opts.lang == "cxx" and "cxx" or "cc"
     local compiler = opts.compiler or tc.compiler(lang)
     local cmd = { compiler, "-shared", "-fPIC", "-O2" }
+    for _, def in ipairs(opts.defines or {}) do cmd[#cmd + 1] = "-D" .. def end
     for _, inc in ipairs(opts.includes or {}) do cmd[#cmd + 1] = "-I" .. inc end
     for _, fl in ipairs(opts.cflags or {}) do cmd[#cmd + 1] = fl end
     for _, src in ipairs(opts.sources or {}) do cmd[#cmd + 1] = src end
+    for _, obj in ipairs(opts.objects or {}) do cmd[#cmd + 1] = obj end
     cmd[#cmd + 1] = "-o"
     cmd[#cmd + 1] = opts.output
+    for _, ld in ipairs(opts.libdirs or {}) do cmd[#cmd + 1] = "-L" .. ld end
+    for _, rp in ipairs(opts.rpaths or {}) do cmd[#cmd + 1] = "-Wl,-rpath," .. rp end
     for _, fl in ipairs(opts.ldflags or {}) do cmd[#cmd + 1] = fl end
+    for _, lib in ipairs(opts.libs or {}) do
+        if lib:sub(1, 1) == "-" or lib:find("/", 1, true) then
+            cmd[#cmd + 1] = lib
+        else
+            cmd[#cmd + 1] = "-l" .. lib
+        end
+    end
     exec.run(cmd, { log = opts.log, quiet = opts.quiet ~= false, toolchain = false })
     return opts.output
 end

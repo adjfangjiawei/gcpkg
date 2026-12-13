@@ -138,4 +138,32 @@ function M.push(stageDir, dstTarget, srcRoot, opts)
     exec.run({ "bash", "-c", pipeline }, { env = tools.env(srcRoot), toolchain = false })
 end
 
+--- Construct an argv that executes a single executable port (`_run-one`) inside
+-- a remote store over SSH, preserving the unified `gcpkg run --store ...` UX.
+function M.build_remote_run_cmd(target, childArgs, opts)
+    opts = opts or {}
+    local remoteBin = opts.remote_bin or gcpkg.sys.getenv("GCPKG_REMOTE_BIN") or ""
+    local envPrefix = {}
+    for k, v in pairs(opts.env or {}) do
+        if type(k) == "string" and k:match("^[%a_][%w_]*$") then
+            envPrefix[#envPrefix + 1] = k .. "=" .. shquote(tostring(v))
+        end
+    end
+    table.sort(envPrefix)
+    local quotedArgs = {}
+    for _, a in ipairs(childArgs or {}) do
+        quotedArgs[#quotedArgs + 1] = shquote(tostring(a))
+    end
+    local findBin
+    if remoteBin ~= "" then
+        findBin = "GCPKG_BIN=" .. shquote(remoteBin)
+    else
+        local bundled = target.path .. "/bin/gcpkg"
+        findBin = "if [ -x " .. shquote(bundled) .. " ]; then GCPKG_BIN=" .. shquote(bundled) .. "; else GCPKG_BIN=gcpkg; fi"
+    end
+    local prefix = #envPrefix > 0 and (table.concat(envPrefix, " ") .. " ") or ""
+    local remoteCmd = findBin .. "; exec " .. prefix .. "\"$GCPKG_BIN\" " .. table.concat(quotedArgs, " ")
+    return ssh_argv(target, opts, remoteCmd)
+end
+
 return M
