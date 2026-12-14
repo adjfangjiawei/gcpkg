@@ -1356,11 +1356,12 @@ function M.audit_dirs(st)
     add_store_dir("store_build", st.build, "Ephemeral out-of-tree build directories")
     add_store_dir("store_logs", st.logs, "Build and multi-port run logs")
     add_store_dir("store_work", st.work, "Transactional staging/probe work directories")
-    add_store_dir("store_meta", st.meta, "Store metadata (.gcpkg/)")
-    add_store_dir("store_transactions", util.join(st.meta, "transactions"), "Transaction commit records")
-    add_store_dir("store_provenance", util.join(st.meta, "provenance"), "Append-only build provenance records")
-    add_store_dir("store_derivations", util.join(st.meta, "derivations"), "Derivation identity metadata")
-    add_store_dir("store_leases", util.join(st.meta, "leases"), "Active runtime leases")
+    local stateDir = st.state or util.join(st.root, ".gcpkg")
+    add_store_dir("store_meta", stateDir, "Store metadata (.gcpkg/)")
+    add_store_dir("store_transactions", st.transactions or util.join(stateDir, "transactions"), "Transaction commit records")
+    add_store_dir("store_provenance", st.provenance or util.join(stateDir, "provenance"), "Append-only build provenance records")
+    add_store_dir("store_derivations", st.derivations or util.join(stateDir, "derivations"), "Derivation identity metadata")
+    add_store_dir("store_leases", st.leases or util.join(stateDir, "leases"), "Active runtime leases")
 
     local artifactDirs = {}
     local byTypeCounts = {}

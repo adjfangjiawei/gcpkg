@@ -194,6 +194,7 @@ if not _G.gcpkg then
     _G.gcpkg = {
         sys = {
             null = NULL_SENTINEL,
+            json_null = NULL_SENTINEL,
             empty_array = function(t) return setmetatable(t or {}, ARRAY_MT) end,
             json_encode = pure_json_encode,
             json_decode = pure_json_decode,
@@ -574,7 +575,7 @@ local vectors = {
     {
         name = "scalar_distinction",
         domain = "gcpkg.slot.v1",
-        val = { gcpkg.sys.null, false, 0, "0", "" },
+        val = { gcpkg.sys.json_null or gcpkg.sys.null, false, 0, "0", "" },
         wire = "S13:gcpkg.slot.v1;A5[N;B0;I0;S1:0;S0:;]",
         sha = "76dc5b674c19a642fd845d7284b37ce4cbabd495f328c6b9c0dcd4ef64f7aa30",
     },
