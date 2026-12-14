@@ -191,12 +191,17 @@ bool parseExec(lua_State* L, bool capture, ExecOptions& o, std::string& err) {
     o.capture = capture;
     o.merge_stderr = optBool(L, idx, "merge_stderr", false);
     o.clean_env = optBool(L, idx, "clean_env", false);
+    o.new_pgroup = optBool(L, idx, "new_pgroup", true);
     o.pipe_stdin = optBool(L, idx, "pipe_stdin", false);
     o.pipe_stdout = optBool(L, idx, "pipe_stdout", false);
     o.pipe_stderr = optBool(L, idx, "pipe_stderr", false);
     o.pipe_ctrl = optBool(L, idx, "pipe_ctrl", false);
 
     lua_getfield(L, idx, "cmd");
+    if (lua_isnil(L, -1)) {
+        lua_pop(L, 1);
+        lua_getfield(L, idx, "argv");
+    }
     if (lua_istable(L, -1)) {
         lua_Integer n = static_cast<lua_Integer>(lua_rawlen(L, -1));
         for (lua_Integer i = 1; i <= n; ++i) {
@@ -447,6 +452,7 @@ int l_poll_channels(lua_State* L) {
     bool stdinReady = false;
     auto ready = pollChannels(ids, timeoutMs, includeStdin, &stdinReady);
     lua_createtable(L, static_cast<int>(ready.size()), 0);
+    markAsArray(L, -1);
     for (std::size_t i = 0; i < ready.size(); ++i) {
         lua_pushinteger(L, static_cast<lua_Integer>(ready[i]));
         lua_rawseti(L, -2, static_cast<lua_Integer>(i + 1));

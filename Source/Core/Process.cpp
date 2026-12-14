@@ -471,9 +471,15 @@ std::wstring quoteWinArg(const std::string& arg) {
     return out;
 }
 
+struct WinCaseInsensitiveLess {
+    bool operator()(const std::string& a, const std::string& b) const {
+        return _stricmp(a.c_str(), b.c_str()) < 0;
+    }
+};
+
 std::wstring buildWinEnvBlock(const std::map<std::string, std::string>& overrides, bool cleanEnv,
                               std::string& outPath) {
-    std::map<std::string, std::string> merged;
+    std::map<std::string, std::string, WinCaseInsensitiveLess> merged;
     if (!cleanEnv) {
         std::lock_guard<std::mutex> lock(g_envMutex);
         LPWCH envStrs = GetEnvironmentStringsW();
@@ -498,11 +504,9 @@ std::wstring buildWinEnvBlock(const std::map<std::string, std::string>& override
         merged[k] = v;
     }
     outPath.clear();
-    for (const auto& [k, v] : merged) {
-        if (_stricmp(k.c_str(), "PATH") == 0) {
-            outPath = v;
-            break;
-        }
+    auto pit = merged.find("PATH");
+    if (pit != merged.end()) {
+        outPath = pit->second;
     }
     std::wstring block;
     for (const auto& [k, v] : merged) {
@@ -511,6 +515,7 @@ std::wstring buildWinEnvBlock(const std::map<std::string, std::string>& override
         block += toWide(v);
         block.push_back(L'\0');
     }
+    if (block.empty()) block.push_back(L'\0');
     block.push_back(L'\0');
     return block;
 }
@@ -643,7 +648,8 @@ bool spawnWinProcess(const ExecOptions& o, bool asChannel, WinChannel& outCh) {
     std::wstring cwdW = o.cwd.empty() ? L"" : toWide(o.cwd);
 
     PROCESS_INFORMATION pi{};
-    DWORD flags = CREATE_UNICODE_ENVIRONMENT | CREATE_NEW_PROCESS_GROUP | CREATE_SUSPENDED;
+    DWORD flags = CREATE_UNICODE_ENVIRONMENT | CREATE_SUSPENDED |
+                  (o.new_pgroup ? CREATE_NEW_PROCESS_GROUP : 0);
     BOOL ok = CreateProcessW(
         nullptr, cmdline.data(), nullptr, nullptr, inheritHandles ? TRUE : FALSE,
         flags, envBlock.data(), cwdW.empty() ? nullptr : cwdW.c_str(), &si, &pi);
@@ -1055,7 +1061,7 @@ ExecResult execute(const ExecOptions& o) {
         std::signal(SIGPIPE, SIG_DFL);
         std::signal(SIGINT, SIG_DFL);
         std::signal(SIGTERM, SIG_DFL);
-        ::setpgid(0, 0);
+        if (o.new_pgroup) ::setpgid(0, 0);
 #if defined(__linux__)
         ::prctl(PR_SET_PDEATHSIG, SIGTERM);
         if (::getppid() != parentPid) _exit(128 + SIGTERM);
@@ -1101,16 +1107,27 @@ ExecResult execute(const ExecOptions& o) {
         _exit(127);
     }
 
-    ::setpgid(pid, pid);
+    if (o.new_pgroup) ::setpgid(pid, pid);
     closeFd(outPipe[1]);
     closeFd(errPipe[1]);
 
     bool sentKill = false;
+    bool sentSigkill = false;
+    auto killSentAt = std::chrono::steady_clock::time_point{};
     auto checkInterrupt = [&]() {
         if (!sentKill && isInterrupted()) {
             sentKill = true;
-            ::kill(-pid, SIGTERM);
+            killSentAt = std::chrono::steady_clock::now();
+            if (o.new_pgroup) ::kill(-pid, SIGTERM);
             ::kill(pid, SIGTERM);
+        } else if (sentKill && !sentSigkill) {
+            auto elapsedMs = std::chrono::duration_cast<std::chrono::milliseconds>(
+                std::chrono::steady_clock::now() - killSentAt).count();
+            if (elapsedMs >= 500) {
+                sentSigkill = true;
+                if (o.new_pgroup) ::kill(-pid, SIGKILL);
+                ::kill(pid, SIGKILL);
+            }
         }
     };
 
@@ -1187,9 +1204,12 @@ ExecResult execute(const ExecOptions& o) {
         }
         if (sentKill) {
             killWaitMs += 20;
-            if (killWaitMs >= 500) {
-                ::kill(-pid, SIGKILL);
-                ::kill(pid, SIGKILL);
+            if (sentSigkill || killWaitMs >= 500) {
+                if (!sentSigkill) {
+                    sentSigkill = true;
+                    if (o.new_pgroup) ::kill(-pid, SIGKILL);
+                    ::kill(pid, SIGKILL);
+                }
                 while ((w = ::waitpid(pid, &status, 0)) < 0 && errno == EINTR) {}
                 break;
             }
@@ -1302,7 +1322,7 @@ ChannelHandle spawnChannel(const ExecOptions& o) {
         std::signal(SIGINT, SIG_DFL);
         std::signal(SIGTERM, SIG_DFL);
         // Put child in its own process group so stopProcess reaps the whole tree.
-        ::setpgid(0, 0);
+        if (o.new_pgroup) ::setpgid(0, 0);
 #if defined(__linux__)
         ::prctl(PR_SET_PDEATHSIG, SIGTERM);
         if (::getppid() != parentPid) _exit(128 + SIGTERM);
@@ -1372,7 +1392,7 @@ ChannelHandle spawnChannel(const ExecOptions& o) {
     }
 
     // Best-effort setpgid on parent side too to close the race window.
-    ::setpgid(pid, pid);
+    if (o.new_pgroup) ::setpgid(pid, pid);
 
     closeFd(inPipe[0]);
     closeFd(outPipe[1]);
@@ -1389,7 +1409,7 @@ ChannelHandle spawnChannel(const ExecOptions& o) {
     PosixChannel ch;
     ch.id = g_nextHandleId.fetch_add(1, std::memory_order_relaxed);
     ch.pid = pid;
-    ch.pgid = pid;
+    ch.pgid = o.new_pgroup ? pid : 0;
     ch.stdinFd = inPipe[1];
     ch.stdoutFd = outPipe[0];
     ch.stderrFd = errPipe[0];
@@ -1921,6 +1941,26 @@ int stopProcess(int64_t handleOrPid, int timeoutMs) {
     int code = 0;
     bool known = pollProcess(handleOrPid, running, code);
     if (!known || !running) {
+#if !defined(_WIN32)
+        pid_t orphanPgid = -1;
+        {
+            std::lock_guard<std::mutex> lock(g_chanMutex);
+            auto it = g_channels.find(handleOrPid);
+            if (it != g_channels.end()) {
+                orphanPgid = it->second.pgid;
+            }
+        }
+        // Reap any surviving orphaned grandchildren in the child's process group!
+        if (orphanPgid > 0 && ::kill(-orphanPgid, 0) == 0) {
+            ::kill(-orphanPgid, SIGTERM);
+            for (int w = 0; w < 10 && ::kill(-orphanPgid, 0) == 0; ++w) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            }
+            if (::kill(-orphanPgid, 0) == 0) {
+                ::kill(-orphanPgid, SIGKILL);
+            }
+        }
+#endif
         std::lock_guard<std::mutex> lock(g_chanMutex);
         auto it = g_channels.find(handleOrPid);
         if (it != g_channels.end()) {

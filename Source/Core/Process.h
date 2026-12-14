@@ -23,6 +23,7 @@ struct ExecOptions {
     bool capture = false;                    // capture stdout (and stderr)
     bool merge_stderr = false;               // merge stderr into stdout when capturing
     bool clean_env = false;                  // when true, do NOT inherit host environ
+    bool new_pgroup = true;                  // when true, isolate child in own process group / JobObject
     bool pipe_stdin = false;                 // for spawnChannel: create writable stdin pipe
     bool pipe_stdout = false;                // for spawnChannel: create readable stdout pipe
     bool pipe_stderr = false;                // for spawnChannel: create readable stderr pipe
