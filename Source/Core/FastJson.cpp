@@ -159,6 +159,11 @@ bool encodeValue(lua_State* L, int idx, bool pretty, int depth, std::string& out
                 char buf[64];
                 std::snprintf(buf, sizeof(buf), "%.17g", d);
                 out += buf;
+                // Preserve Lua float vs integer distinction across JSON round-trip (e.g. 1.0 -> "1.0").
+                if (std::strchr(buf, '.') == nullptr && std::strchr(buf, 'e') == nullptr &&
+                    std::strchr(buf, 'E') == nullptr) {
+                    out += ".0";
+                }
             }
             return true;
         case LUA_TSTRING: {
@@ -256,6 +261,12 @@ bool encodeValue(lua_State* L, int idx, bool pretty, int depth, std::string& out
             }
             std::sort(entries.begin(), entries.end(),
                       [](const Entry& a, const Entry& b) { return a.keyStr < b.keyStr; });
+            for (std::size_t i = 1; i < entries.size(); ++i) {
+                if (entries[i].keyStr == entries[i - 1].keyStr) {
+                    err = "json.encode: duplicate stringified object key '" + entries[i].keyStr + "'";
+                    return false;
+                }
+            }
 
             out.push_back('{');
             for (std::size_t i = 0; i < entries.size(); ++i) {

@@ -1399,7 +1399,8 @@ bool parseStrictFloat(const std::string& s, double& out) {
     return true;
 }
 
-bool pushYaml(lua_State* L, const YAML::Node& node, bool inSequence, std::string& err) {
+bool pushYaml(lua_State* L, const YAML::Node& node, bool inSequence, int depth, std::string& err) {
+    if (depth > 128) { err = "YAML nesting depth exceeded"; return false; }
     if (!lua_checkstack(L, 8)) { err = "yaml_parse stack overflow"; return false; }
     if (!node || node.IsNull()) {
         if (inSequence) pushJsonNull(L);
@@ -1410,7 +1411,7 @@ bool pushYaml(lua_State* L, const YAML::Node& node, bool inSequence, std::string
         lua_createtable(L, static_cast<int>(node.size()), 0);
         markAsArray(L, -1);
         for (std::size_t i = 0; i < node.size(); ++i) {
-            if (!pushYaml(L, node[i], true, err)) { lua_pop(L, 1); return false; }
+            if (!pushYaml(L, node[i], true, depth + 1, err)) { lua_pop(L, 1); return false; }
             lua_rawseti(L, -2, static_cast<lua_Integer>(i + 1));
         }
         return true;
@@ -1436,7 +1437,7 @@ bool pushYaml(lua_State* L, const YAML::Node& node, bool inSequence, std::string
                 return false;
             }
             lua_pushlstring(L, key.data(), key.size());
-            if (!pushYaml(L, it->second, false, err)) { lua_pop(L, 2); return false; }
+            if (!pushYaml(L, it->second, false, depth + 1, err)) { lua_pop(L, 2); return false; }
             lua_rawset(L, -3);
         }
         return true;
@@ -1446,7 +1447,9 @@ bool pushYaml(lua_State* L, const YAML::Node& node, bool inSequence, std::string
         err = "invalid UTF-8 YAML scalar string";
         return false;
     }
-    if (node.Tag() == "!") {
+    // Quoted scalars (`!`) and explicit string tags (`!!str` / `tag:yaml.org,2002:str`) MUST stay strings.
+    const std::string tag = node.Tag();
+    if (tag == "!" || tag == "!!str" || tag == "tag:yaml.org,2002:str") {
         lua_pushlstring(L, s.data(), s.size());
         return true;
     }
@@ -1457,14 +1460,12 @@ bool pushYaml(lua_State* L, const YAML::Node& node, bool inSequence, std::string
     } else if (s == "null" || s == "Null" || s == "NULL" || s == "~") {
         if (inSequence) pushJsonNull(L);
         else lua_pushnil(L);
-    } else if (node.Tag() != "!!str") {
+    } else {
         lua_Integer iv = 0;
         double dv = 0;
         if (parseStrictInteger(s, iv)) lua_pushinteger(L, iv);
         else if (parseStrictFloat(s, dv)) lua_pushnumber(L, dv);
         else lua_pushlstring(L, s.data(), s.size());
-    } else {
-        lua_pushlstring(L, s.data(), s.size());
     }
     return true;
 }
@@ -1478,7 +1479,7 @@ int l_yaml_parse(lua_State* L) {
         try {
             YAML::Node root = YAML::Load(std::string(text, len));
             std::string err;
-            ok = pushYaml(L, root, false, err);
+            ok = pushYaml(L, root, false, 0, err);
             if (!ok) std::snprintf(errBuf, sizeof(errBuf), "YAML parse error: %s", err.c_str());
         } catch (const YAML::Exception& e) {
             std::snprintf(errBuf, sizeof(errBuf), "YAML parse error: %s", e.what());
@@ -1500,7 +1501,7 @@ int l_yaml_parse_file(lua_State* L) {
             } else {
                 YAML::Node root = YAML::Load(content);
                 std::string err;
-                ok = pushYaml(L, root, false, err);
+                ok = pushYaml(L, root, false, 0, err);
                 if (!ok) std::snprintf(errBuf, sizeof(errBuf), "YAML parse error (%s): %s", path, err.c_str());
             }
         } catch (const YAML::Exception& e) {
