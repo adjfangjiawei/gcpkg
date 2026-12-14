@@ -126,9 +126,7 @@ local function is_windows_host()
     return sys and sys.path_sep and sys.path_sep() == ";"
 end
 
-function M.is_inside(path, root)
-    local p = canonicalize(path)
-    local r = canonicalize(root)
+local function path_within_canon(p, r)
     if is_windows_host() then
         p = p:lower()
         r = r:lower()
@@ -139,13 +137,17 @@ function M.is_inside(path, root)
     return p == r or p:sub(1, #r + 1) == r .. "/"
 end
 
+function M.is_inside(path, root)
+    return path_within_canon(canonicalize(path), canonicalize(root))
+end
+
 function M.assert_write(path)
     if not M.configured then
         error("gcpkg: write attempted before the store boundary was configured: " .. tostring(path))
     end
     local p = canonicalize(path)
     for _, r in ipairs(M.roots) do
-        if M.is_inside(p, r) then return true end
+        if path_within_canon(p, r) then return true end
     end
     error("E_SANDBOX_VIOLATION: refusing to write outside allowed roots: "
           .. p .. " (allowed: " .. table.concat(M.roots, ", ") .. ")")
@@ -161,7 +163,7 @@ function M.assert_unlink_safe(path)
     end
     local p = M.norm_parent(path)
     for _, r in ipairs(M.roots) do
-        if M.is_inside(p, r) then return true end
+        if path_within_canon(p, r) then return true end
     end
     error("E_SANDBOX_VIOLATION: refusing to unlink outside allowed roots: "
           .. p .. " (allowed: " .. table.concat(M.roots, ", ") .. ")")

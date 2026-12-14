@@ -537,8 +537,19 @@ int l_interrupted(lua_State* L) {
     return 1;
 }
 
+void assertNotFormalRealMutation(const char* op, const char* target);
+
+std::string stripTrailingSeparators(std::string raw) {
+    while (raw.size() > 1 && (raw.back() == '/' || raw.back() == '\\')) {
+        if (raw.size() == 3 && raw[1] == ':') break;  // keep Windows drive root "C:/"
+        raw.pop_back();
+    }
+    return raw;
+}
+
 int l_lock_file(lua_State* L) {
     std::string path = luaL_checkstring(L, 1);
+    assertNotFormalRealMutation("fs.lock_file", path.c_str());
     bool exclusive = lua_isnoneornil(L, 2) ? true : (lua_toboolean(L, 2) != 0);
     bool blocking = lua_isnoneornil(L, 3) ? true : (lua_toboolean(L, 3) != 0);
     int64_t id = lockFile(path, exclusive, blocking);
@@ -784,14 +795,20 @@ int l_mkdir(lua_State* L) {
 int l_rm(lua_State* L) {
     std::string raw = luaL_checkstring(L, 1);
     assertNotFormalRealMutation("fs.rm", raw.c_str());
+    if (raw.empty()) {
+        lua_pushboolean(L, 0);
+        return 1;
+    }
     // Boundary #18 / #79: NEVER follow a trailing-slash symlink (`fs::remove_all("/a/link/")`
     // would dereference the symlink and wipe the target directory on POSIX!).
-    while (raw.size() > 1 && (raw.back() == '/' || raw.back() == '\\')) {
-        if (raw.size() == 3 && raw[1] == ':') break;  // keep Windows drive root "C:/"
-        raw.pop_back();
-    }
+    raw = stripTrailingSeparators(std::move(raw));
     std::error_code ec;
     fs::path p = fsPathFromUtf8(raw);
+    // Defensive guard: never allow removing a filesystem root ("/" or "C:/").
+    if (p == p.root_path()) {
+        lua_pushboolean(L, 0);
+        return 1;
+    }
     fs::file_status st = fs::symlink_status(p, ec);
     if (!ec && fs::is_symlink(st)) {
         fs::remove(p, ec);
@@ -808,9 +825,23 @@ int l_copy(lua_State* L) {
     const char* dst = luaL_checkstring(L, 2);
     assertNotFormalRealMutation("fs.copy", dst);
     std::error_code ec;
-    fs::path dstPath = fsPathFromUtf8(dst);
+    fs::path srcPath = fsPathFromUtf8(src);
+    fs::path dstPath = fsPathFromUtf8(stripTrailingSeparators(dst));
     if (dstPath.has_parent_path()) fs::create_directories(dstPath.parent_path(), ec);
-    bool ok = fs::copy_file(fsPathFromUtf8(src), dstPath, fs::copy_options::overwrite_existing, ec) && !ec;
+    // Never follow an existing symlink at `dst` (which would clobber external targets!).
+    std::error_code lec;
+    fs::file_status dstSt = fs::symlink_status(dstPath, lec);
+    if (!lec && fs::is_symlink(dstSt)) {
+        fs::remove(dstPath, lec);
+    } else {
+        std::error_code eqEc;
+        if (fs::equivalent(srcPath, dstPath, eqEc) && !eqEc) {
+            lua_pushboolean(L, 1);
+            return 1;
+        }
+    }
+    ec.clear();
+    bool ok = fs::copy_file(srcPath, dstPath, fs::copy_options::overwrite_existing, ec) && !ec;
     lua_pushboolean(L, ok ? 1 : 0);
     return 1;
 }
@@ -881,9 +912,9 @@ int l_fsync_dir(lua_State* L) {
 }
 
 int l_readlink(lua_State* L) {
-    const char* path = luaL_checkstring(L, 1);
+    std::string raw = stripTrailingSeparators(luaL_checkstring(L, 1));
     std::error_code ec;
-    fs::path target = fs::read_symlink(fsPathFromUtf8(path), ec);
+    fs::path target = fs::read_symlink(fsPathFromUtf8(raw), ec);
     if (ec) {
         lua_pushnil(L);
         return 1;
@@ -893,8 +924,58 @@ int l_readlink(lua_State* L) {
     return 1;
 }
 
-int l_lstat(lua_State* L) {
+int l_stat(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
+#if defined(_WIN32)
+    struct _stat64 st {};
+    std::wstring wp = utf8ToWide(path);
+    int rc = wp.empty() ? ::_stat64(path, &st) : ::_wstat64(wp.c_str(), &st);
+    if (rc != 0) {
+        lua_pushnil(L);
+        return 1;
+    }
+    lua_createtable(L, 0, 5);
+    bool isDir = (st.st_mode & _S_IFDIR) != 0;
+    bool isReg = (st.st_mode & _S_IFREG) != 0;
+    lua_pushstring(L, isDir ? "dir" : (isReg ? "file" : "other"));
+    lua_setfield(L, -2, "type");
+    lua_pushinteger(L, static_cast<lua_Integer>(st.st_size));
+    lua_setfield(L, -2, "size");
+    lua_pushinteger(L, static_cast<lua_Integer>(st.st_mtime));
+    lua_setfield(L, -2, "mtime");
+    lua_pushinteger(L, isDir ? 0755 : 0644);
+    lua_setfield(L, -2, "mode");
+    lua_pushboolean(L, isReg ? 1 : 0);
+    lua_setfield(L, -2, "executable");
+    return 1;
+#else
+    struct stat st {};
+    if (::stat(path, &st) != 0) {
+        lua_pushnil(L);
+        return 1;
+    }
+    lua_createtable(L, 0, 5);
+    const char* typeStr = "other";
+    if (S_ISREG(st.st_mode)) typeStr = "file";
+    else if (S_ISDIR(st.st_mode)) typeStr = "dir";
+    lua_pushstring(L, typeStr);
+    lua_setfield(L, -2, "type");
+    lua_pushinteger(L, static_cast<lua_Integer>(st.st_size));
+    lua_setfield(L, -2, "size");
+    lua_pushinteger(L, static_cast<lua_Integer>(st.st_mtime));
+    lua_setfield(L, -2, "mtime");
+    lua_pushinteger(L, static_cast<lua_Integer>(st.st_mode & 07777));
+    lua_setfield(L, -2, "mode");
+    bool isExec = S_ISREG(st.st_mode) && ((st.st_mode & (S_IXUSR | S_IXGRP | S_IXOTH)) != 0);
+    lua_pushboolean(L, isExec ? 1 : 0);
+    lua_setfield(L, -2, "executable");
+    return 1;
+#endif
+}
+
+int l_lstat(lua_State* L) {
+    std::string raw = stripTrailingSeparators(luaL_checkstring(L, 1));
+    const char* path = raw.c_str();
 #if defined(_WIN32)
     std::wstring wp = utf8ToWide(path);
     WIN32_FILE_ATTRIBUTE_DATA attr{};
@@ -976,8 +1057,9 @@ int l_walk_tree(lua_State* L) {
     };
     std::vector<TreeItem> items;
     std::error_code ec;
-    fs::path rootPath = fsPathFromUtf8(root);
-    if (fs::is_directory(rootPath, ec) && !ec) {
+    fs::path rootPath = fsPathFromUtf8(stripTrailingSeparators(root));
+    fs::file_status rootSt = fs::symlink_status(rootPath, ec);
+    if (!ec && fs::is_directory(rootSt) && !fs::is_symlink(rootSt)) {
         // Never follow directory symlinks!
         auto it = fs::recursive_directory_iterator(
             rootPath, fs::directory_options::skip_permission_denied, ec);
@@ -1042,16 +1124,22 @@ int l_walk_tree(lua_State* L) {
 }
 
 int l_chmod(lua_State* L) {
-    const char* path = luaL_checkstring(L, 1);
-    assertNotFormalRealMutation("fs.chmod", path);
+    std::string raw = stripTrailingSeparators(luaL_checkstring(L, 1));
+    assertNotFormalRealMutation("fs.chmod", raw.c_str());
     lua_Integer mode = luaL_checkinteger(L, 2);
 #if defined(_WIN32)
-    (void)path;
+    (void)raw;
     (void)mode;
     lua_pushboolean(L, 1);
     return 1;
 #else
-    lua_pushboolean(L, ::chmod(path, static_cast<mode_t>(mode)) == 0 ? 1 : 0);
+    // Never follow a symlink in chmod (avoid altering permissions of external symlink targets).
+    struct stat st {};
+    if (::lstat(raw.c_str(), &st) != 0 || S_ISLNK(st.st_mode)) {
+        lua_pushboolean(L, 0);
+        return 1;
+    }
+    lua_pushboolean(L, ::chmod(raw.c_str(), static_cast<mode_t>(mode)) == 0 ? 1 : 0);
     return 1;
 #endif
 }
@@ -1079,22 +1167,27 @@ int l_exists(lua_State* L) {
 
 int l_is_symlink(lua_State* L) {
     std::error_code ec;
-    bool r = fs::is_symlink(fsPathFromUtf8(luaL_checkstring(L, 1)), ec);
+    std::string raw = stripTrailingSeparators(luaL_checkstring(L, 1));
+    bool r = fs::is_symlink(fsPathFromUtf8(raw), ec);
     lua_pushboolean(L, (!ec && r) ? 1 : 0);
     return 1;
 }
 
 int l_listdir(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
-    lua_newtable(L);
+    std::vector<std::string> names;
     std::error_code ec;
-    lua_Integer i = 1;
     for (const auto& entry : fs::directory_iterator(fsPathFromUtf8(path), ec)) {
         if (ec) break;
         auto u8 = entry.path().filename().u8string();
-        std::string name(reinterpret_cast<const char*>(u8.data()), u8.size());
-        lua_pushlstring(L, name.data(), name.size());
-        lua_rawseti(L, -2, i++);
+        names.emplace_back(reinterpret_cast<const char*>(u8.data()), u8.size());
+    }
+    std::sort(names.begin(), names.end());
+    lua_createtable(L, static_cast<int>(names.size()), 0);
+    markAsArray(L, -1);
+    for (std::size_t i = 0; i < names.size(); ++i) {
+        lua_pushlstring(L, names[i].data(), names[i].size());
+        lua_rawseti(L, -2, static_cast<lua_Integer>(i + 1));
     }
     return 1;
 }
@@ -1156,7 +1249,7 @@ int l_realpath(lua_State* L) {
 
 int l_symlink(lua_State* L) {
     std::string target = luaL_checkstring(L, 1);
-    std::string link = luaL_checkstring(L, 2);
+    std::string link = stripTrailingSeparators(luaL_checkstring(L, 2));
     assertNotFormalRealMutation("fs.symlink", link.c_str());
     std::error_code ec;
     fs::path targetP = fsPathFromUtf8(target);
@@ -2101,6 +2194,7 @@ void createEnv(lua_State* L, RuntimeConfig* c, bool isWorker) {
     reg(L, c, "fsync_file", l_fsync_file);
     reg(L, c, "fsync_dir", l_fsync_dir);
     reg(L, c, "readlink", l_readlink);
+    reg(L, c, "stat", l_stat);
     reg(L, c, "lstat", l_lstat);
     reg(L, c, "is_executable", l_is_executable);
     reg(L, c, "chmod", l_chmod);

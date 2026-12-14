@@ -2048,18 +2048,43 @@ int64_t lockFile(const std::string& path, bool exclusive, bool blocking) {
     if (p.has_parent_path()) {
         fs::create_directories(p.parent_path(), ec);
     }
-    int fd = ::open(path.c_str(), O_RDWR | O_CREAT | O_CLOEXEC, 0644);
-    if (fd < 0) return -1;
-    int op = (exclusive ? LOCK_EX : LOCK_SH) | (blocking ? 0 : LOCK_NB);
-    while (::flock(fd, op) != 0) {
-        if (errno == EINTR && blocking) continue;
+    // Canonical POSIX flock inode-verification loop:
+    //   1. Honor `isInterrupted()` on EINTR so SIGINT/SIGTERM never hangs on blocking flock.
+    //   2. Verify the locked fd's (st_dev, st_ino) still matches the path on disk so an
+    //      external unlink/recreate cannot cause two processes to lock distinct inodes.
+    const int op = (exclusive ? LOCK_EX : LOCK_SH) | (blocking ? 0 : LOCK_NB);
+    int fd = -1;
+    for (int attempt = 0; attempt < 64; ++attempt) {
+        if (blocking && isInterrupted()) return -1;
+        fd = ::open(path.c_str(), O_RDWR | O_CREAT | O_CLOEXEC, 0644);
+        if (fd < 0) return -1;
+        bool locked = false;
+        while (::flock(fd, op) != 0) {
+            if (errno == EINTR && blocking) {
+                if (isInterrupted()) {
+                    ::close(fd);
+                    return -1;
+                }
+                continue;
+            }
+            ::close(fd);
+            return -1;
+        }
+        locked = true;
+        struct stat stFd {}, stPath {};
+        if (locked && ::fstat(fd, &stFd) == 0 && ::stat(path.c_str(), &stPath) == 0 &&
+            stFd.st_dev == stPath.st_dev && stFd.st_ino == stPath.st_ino) {
+            int64_t id = g_nextLockId.fetch_add(1, std::memory_order_relaxed);
+            std::lock_guard<std::mutex> lock(g_lockMutex);
+            g_locks[id] = fd;
+            return id;
+        }
+        ::flock(fd, LOCK_UN);
         ::close(fd);
-        return -1;
+        fd = -1;
+        if (!blocking) return -1;
     }
-    int64_t id = g_nextLockId.fetch_add(1, std::memory_order_relaxed);
-    std::lock_guard<std::mutex> lock(g_lockMutex);
-    g_locks[id] = fd;
-    return id;
+    return -1;
 #endif
 }
 

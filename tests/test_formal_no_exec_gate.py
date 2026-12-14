@@ -201,6 +201,7 @@ def phase2_live_crash_verification():
         ("sys.rename",        'gcpkg.sys.rename("/tmp/a", "/tmp/b")',                          "E_FORMAL_REAL_FS_WRITE_FORBIDDEN"),
         ("sys.symlink",       'gcpkg.sys.symlink("/tmp/a", "/tmp/gcpkg-formal-escape.lnk")',   "E_FORMAL_REAL_FS_WRITE_FORBIDDEN"),
         ("sys.chmod",         'gcpkg.sys.chmod("/tmp/gcpkg-formal-escape.txt", 420)',          "E_FORMAL_REAL_FS_WRITE_FORBIDDEN"),
+        ("sys.lock_file",     'gcpkg.sys.lock_file("/tmp/gcpkg-formal-escape.lock", true, false)', "E_FORMAL_REAL_FS_WRITE_FORBIDDEN"),
     ]
 
     repo_wsl = "/mnt/f/SoftwareDevelop/gcpkg/gcpkg-cnb" if is_win else str(ROOT)

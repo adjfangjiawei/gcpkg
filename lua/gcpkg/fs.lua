@@ -42,6 +42,7 @@ function M.exists(p) return sys.exists(p) end
 function M.is_symlink(p) return sys.is_symlink and sys.is_symlink(p) or false end
 function M.is_executable(p) return sys.is_executable and sys.is_executable(p) or M.isfile(p) end
 function M.readlink(p) return sys.readlink and sys.readlink(p) or nil end
+function M.stat(p) return sys.stat and sys.stat(p) or nil end
 function M.lstat(p) return sys.lstat and sys.lstat(p) or nil end
 function M.listdir(p) return sys.listdir(p) end
 function M.walk_files(p) return sys.walk_files(p) end
