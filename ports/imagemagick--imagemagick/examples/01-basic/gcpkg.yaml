@@ -1,4 +1,0 @@
-name: imagemagick-01-basic
-version: 0.1.0
-dependencies:
-  - imagemagick--imagemagick

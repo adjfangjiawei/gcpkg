@@ -248,7 +248,7 @@ local function build_via_cc(ctx, opts)
     end
 
     local ccBin = (ctx.compiler and ctx.compiler.cc) or (ctx.env and ctx.env.CC) or "clang"
-    local arBin = gcpkg.have("llvm-ar") and "llvm-ar" or "ar"
+    local arBin = (ctx.compiler and ctx.compiler.ar) or (ctx.env and ctx.env.AR) or "ar"
 
     local function build_one_lib(name, relSrcs, libSover, linkDeps, extraInc)
         local outSub = util.join(ctx.build_dir, "cc_" .. name)

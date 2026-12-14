@@ -1,4 +1,0 @@
-name: llvm-project-llvm-debuginfo-msf-01-basic
-version: 0.1.0
-dependencies:
-  - toolchains/llvm-project/llvm/debuginfo/msf

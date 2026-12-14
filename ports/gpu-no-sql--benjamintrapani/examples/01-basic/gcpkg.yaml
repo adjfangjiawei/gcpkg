@@ -1,4 +1,0 @@
-name: gpu-no-sql-01-basic
-version: 0.1.0
-dependencies:
-  - gpu-no-sql--benjamintrapani

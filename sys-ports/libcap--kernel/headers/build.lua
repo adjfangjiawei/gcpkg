@@ -1,1 +1,1 @@
-return dofile(assert(debug.getinfo(1, "S").source:match("^@?(.*)[/\\][^/\\]+$")) .. "/../_common.lua").headers()
+return load_local("../_common.lua").headers()

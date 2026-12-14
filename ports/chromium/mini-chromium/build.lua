@@ -94,7 +94,7 @@ local function build_via_cc(ctx)
     for _, r in ipairs(relSrcs) do absSrcs[#absSrcs + 1] = util.join(ctx.src, r) end
 
     local cxxBin = (ctx.compiler and ctx.compiler.cxx) or (ctx.env and ctx.env.CXX) or "clang++"
-    local arBin = gcpkg.have("llvm-ar") and "llvm-ar" or "ar"
+    local arBin = (ctx.compiler and ctx.compiler.ar) or (ctx.env and ctx.env.AR) or "ar"
 
     local objs = cc.compile {
         sources = absSrcs,

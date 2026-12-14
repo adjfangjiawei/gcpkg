@@ -1,5 +1,0 @@
-project('swig_01_basic', 'cpp', default_options: ['cpp_std=c++17'])
-deps = [
-  dependency('swig', required: false),
-]
-executable('swig_01_basic', ['src/main.cpp'], dependencies: deps, install: true)

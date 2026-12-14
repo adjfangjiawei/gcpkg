@@ -1,4 +1,0 @@
-name: shfmt-01-basic
-version: 0.1.0
-dependencies:
-  - shfmt--mvdan

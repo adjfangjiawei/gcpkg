@@ -487,6 +487,25 @@ def scan_repo() -> dict:
     ge10 = [f for f in families if f["subport_count"] >= 10]
     cat_counts = Counter(f["category"] for f in lt10)
 
+    # --- Gate 6: Fake numbered bucket (-1..-9) & trashcan (-misc/-other) subport dirs ---
+    FAKE_BUCKET_RE = re.compile(r'-(?:[1-9]|1[0-9])$')
+    REAL_NUM_SUFFIX = {"pcre2-8", "pcre2-16", "pcre2-32", "libusb-1.0", "x86-32", "x86-64", "target-nds32-v3", "sha1", "sha2", "sha3", "asn1", "http2", "http3", "tls1", "pkcs7", "pkcs12"}
+    TRASHCAN_RE = re.compile(r'(?:^|-)(?:misc|other)$')
+    fake_bucket_dirs = []
+    for root_name in ("ports", "sys-ports"):
+        rpath = REPO / root_name
+        if not rpath.is_dir():
+            continue
+        for fy in rpath.rglob("features.yaml"):
+            rel_dir = str(fy.parent.relative_to(REPO)).replace("\\", "/")
+            parts = rel_dir.split("/")
+            if len(parts) < 3 or "examples" in parts:
+                continue
+            leaf = parts[-1]
+            if leaf not in REAL_NUM_SUFFIX and (FAKE_BUCKET_RE.search(leaf) or TRASHCAN_RE.search(leaf)):
+                fake_bucket_dirs.append(rel_dir)
+    fake_bucket_dirs.sort()
+
     return {
         "summary": {
             "total_families": len(families),
@@ -498,10 +517,12 @@ def scan_repo() -> dict:
             "common_lua_under_500_lines": len(common_under_500),
             "duplicate_groups": len(dup_groups),
             "vendoring_file_hits": len(vendoring_hits),
+            "fake_bucket_dirs": len(fake_bucket_dirs),
         },
         "over_5_hits": over_5_hits,
         "duplicate_groups": dup_groups,
         "vendoring_hits": vendoring_hits,
+        "fake_bucket_dirs": fake_bucket_dirs,
         "families_ge10": ge10,
         "families_lt10": lt10,
         "common_lua_all": common_lua_all,
@@ -562,6 +583,12 @@ def main() -> int:
         for k in stale_vendor:
             failures.append(f"  - {k}")
 
+    # --- Gate 6: Fake numbered bucket (-1..-9) / trashcan (-misc/-other) dirs ---
+    if res["fake_bucket_dirs"]:
+        failures.append(f"[E_ATOMIC_FAKE_BUCKET_DIR] {len(res['fake_bucket_dirs'])} fake numbered bucket / trashcan subport dir(s):")
+        for d in res["fake_bucket_dirs"][:30]:
+            failures.append(f"  - {d}")
+
     # --- Optional strict modes for Gates 4 & 5 ---
     if args.strict_lt10 and res["summary"]["families_lt10_subports"] > 0:
         failures.append(f"[E_FAMILY_LT_10_SUBPORTS] {res['summary']['families_lt10_subports']} families have < 10 sub-ports.")
@@ -576,6 +603,7 @@ def main() -> int:
     print(f"  >5 source-file units         : {s['over_5_source_units']} tracked / {len(unexempt_over5)} unexempted / {len(stale_over5)} stale")
     print(f"  Near-duplicate port groups   : {s['duplicate_groups']} reviewed / {len(unexempt_dups)} unexempted / {len(stale_dups)} stale")
     print(f"  Vendored 3rd-party file hits : {s['vendoring_file_hits']} reviewed / {len(unexempt_vendor)} unexempted / {len(stale_vendor)} stale")
+    print(f"  Fake bucket/trashcan dirs    : {s['fake_bucket_dirs']}")
 
     if failures:
         print("\nAUDIT FAILED:")

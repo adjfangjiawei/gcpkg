@@ -109,7 +109,7 @@ local function build_via_cc(ctx)
 
     local ccBin = (ctx.compiler and ctx.compiler.cc) or (ctx.env and ctx.env.CC) or "clang"
     local cxxBin = (ctx.compiler and ctx.compiler.cxx) or (ctx.env and ctx.env.CXX) or "clang++"
-    local arBin = gcpkg.have("llvm-ar") and "llvm-ar" or "ar"
+    local arBin = (ctx.compiler and ctx.compiler.ar) or (ctx.env and ctx.env.AR) or "ar"
 
     local incDirs = { srcRoot }
     for _, i in ipairs(depFlags.includes) do incDirs[#incDirs + 1] = i end

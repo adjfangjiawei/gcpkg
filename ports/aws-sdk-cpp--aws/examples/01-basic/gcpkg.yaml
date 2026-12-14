@@ -1,4 +1,0 @@
-name: aws-sdk-cpp-01-basic
-version: 0.1.0
-dependencies:
-  - aws-sdk-cpp--aws

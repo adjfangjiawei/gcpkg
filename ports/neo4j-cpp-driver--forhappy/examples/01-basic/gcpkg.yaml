@@ -1,4 +1,0 @@
-name: neo4j-cpp-driver-01-basic
-version: 0.1.0
-dependencies:
-  - neo4j-cpp-driver--forhappy

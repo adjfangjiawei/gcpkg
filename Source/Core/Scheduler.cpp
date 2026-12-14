@@ -497,12 +497,20 @@ int l_parallel_dag(lua_State* L) {
         }
 
         if (!hasErr) {
-            // Build adjacency + in-degrees.
-            for (std::size_t i = 0; i < nodes.size(); ++i) {
+            // Build adjacency + in-degrees (reject explicit self-loops immediately).
+            for (std::size_t i = 0; i < nodes.size() && !hasErr; ++i) {
                 std::unordered_set<std::size_t> uniqDeps;
                 for (const auto& depId : nodes[i].deps) {
                     auto it = idToIdx.find(depId);
-                    if (it != idToIdx.end() && it->second != i && uniqDeps.insert(it->second).second) {
+                    if (it == idToIdx.end()) continue;
+                    if (it->second == i) {
+                        std::snprintf(errBuf, sizeof(errBuf),
+                                      "parallel_dag: self-dependency cycle on node '%s'",
+                                      nodes[i].id.c_str());
+                        hasErr = true;
+                        break;
+                    }
+                    if (uniqDeps.insert(it->second).second) {
                         nodes[it->second].dependents.push_back(i);
                         nodes[i].inDegree++;
                     }

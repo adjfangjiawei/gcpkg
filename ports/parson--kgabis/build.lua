@@ -132,7 +132,7 @@ local function build_via_cc(ctx, isShared, verStr, soMajor)
     fs.mkdirs(incDir)
 
     local ccBin = (ctx.compiler and ctx.compiler.cc) or (ctx.env and ctx.env.CC) or "clang"
-    local arBin = gcpkg.have("llvm-ar") and "llvm-ar" or "ar"
+    local arBin = (ctx.compiler and ctx.compiler.ar) or (ctx.env and ctx.env.AR) or "ar"
     local baseFlags = util.concat(opt_flags_for(ctx.build_type and ctx.build_type()), { "-std=c11" })
     if opt.pic ~= false then baseFlags[#baseFlags + 1] = "-fPIC" end
     if opt.cflags and tostring(opt.cflags) ~= "" then

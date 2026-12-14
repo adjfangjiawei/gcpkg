@@ -1,4 +1,4 @@
-return dofile(assert(debug.getinfo(1, "S").source:match("^@?(.*)[/\\][^/\\]+$")) .. "/../_common.lua").atom({
+return load_local("../_common.lua").atom({
     atom_name = "diff-grep",
     lib_name = "git_diff_grep",
     cmake_package = "git_diff_grep",

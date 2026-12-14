@@ -1,4 +1,0 @@
-name: stellarium-01-basic
-version: 0.1.0
-dependencies:
-  - stellarium--stellarium

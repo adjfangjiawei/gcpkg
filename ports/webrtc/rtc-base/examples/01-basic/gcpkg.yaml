@@ -1,4 +1,0 @@
-name: webrtc-rtc-base-01-basic
-version: 0.1.0
-dependencies:
-  - webrtc/rtc-base

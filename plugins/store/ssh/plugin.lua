@@ -467,7 +467,13 @@ return {
                 if cliOpts.scope_filter then childArgs[#childArgs + 1] = "--scope=" .. tostring(cliOpts.scope_filter) end
             end
             local out, code = scope:capture(build_remote_run_cmd(target, childArgs, {}), { clean_env = true })
-            if out and out ~= "" then io.write(out) end
+            if out and out ~= "" then
+                if gcpkg and gcpkg.log and gcpkg.log.raw then
+                    gcpkg.log.raw(out)
+                else
+                    print(out:gsub("\n$", ""))
+                end
+            end
             return code or 0
         end
 

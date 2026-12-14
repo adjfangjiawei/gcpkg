@@ -1,4 +1,0 @@
-name: spirv-cross-glsl-01-basic
-version: 0.1.0
-dependencies:
-  - spirv-cross--khronosgroup/glsl

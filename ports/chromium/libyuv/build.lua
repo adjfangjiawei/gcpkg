@@ -123,7 +123,7 @@ local function build_via_cc(ctx)
     assert(#srcs > 0, "gcpkg: chromium/libyuv[cc]: no source/*.cc files found")
 
     local cxxBin = (ctx.compiler and ctx.compiler.cxx) or (ctx.env and ctx.env.CXX) or "clang++"
-    local arBin = gcpkg.have("llvm-ar") and "llvm-ar" or "ar"
+    local arBin = (ctx.compiler and ctx.compiler.ar) or (ctx.env and ctx.env.AR) or "ar"
     local incDirs = { util.join(ctx.src, "include") }
     local flags = { "-O2", "-fPIC", "-std=c++17" }
     local depFlags = atomic.collect_dep_flags(ctx)

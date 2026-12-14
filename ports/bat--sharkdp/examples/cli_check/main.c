@@ -2,7 +2,11 @@
 #include <stdlib.h>
 
 int main(void) {
-    int rc = system("bat --version >/dev/null 2>&1 || true");
-    printf("bat cli check rc=%d\n", rc);
+    int rc = system("bat --version >/dev/null 2>&1");
+    if (rc != 0) {
+        fprintf(stderr, "CLI check failed for bat: rc=%d\n", rc);
+        return 1;
+    }
+    printf("bat CLI verification OK\n");
     return 0;
 }

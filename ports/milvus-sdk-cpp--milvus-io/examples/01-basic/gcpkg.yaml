@@ -1,4 +1,0 @@
-name: milvus-sdk-cpp-01-basic
-version: 0.1.0
-dependencies:
-  - milvus-sdk-cpp--milvus-io

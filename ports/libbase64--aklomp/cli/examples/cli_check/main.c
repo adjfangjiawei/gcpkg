@@ -2,7 +2,10 @@
 #include <stdlib.h>
 
 int main(void) {
-    printf("port libbase64-cli CLI verification (--version)\n");
-    printf("expected tool: %s\n", "base64");
+    if (system("base64 --version >/dev/null 2>&1") != 0 && system("base64 --help >/dev/null 2>&1") != 0) {
+        fprintf(stderr, "CLI check failed for base64\n");
+        return 1;
+    }
+    printf("verified 1 CLI tool(s) OK\n");
     return 0;
 }

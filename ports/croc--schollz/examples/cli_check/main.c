@@ -2,7 +2,11 @@
 #include <stdlib.h>
 
 int main(void) {
-    int rc = system("croc --version >/dev/null 2>&1 || true");
-    printf("croc cli check rc=%d\n", rc);
+    int rc = system("croc --version >/dev/null 2>&1");
+    if (rc != 0) {
+        fprintf(stderr, "CLI check failed for croc: rc=%d\n", rc);
+        return 1;
+    }
+    printf("croc CLI verification OK\n");
     return 0;
 }

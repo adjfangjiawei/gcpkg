@@ -1,4 +1,0 @@
-name: poco-prometheus-01-basic
-version: 0.1.0
-dependencies:
-  - poco--pocoproject/prometheus

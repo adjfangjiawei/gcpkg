@@ -148,7 +148,7 @@ def audit():
         if not COMPAT_RING_RE.search(fy_txt):
             findings["missing_compat_ring"].append(rel)
 
-        # D8 (AC-121): Missing examples/ directory & legacy gcpkg.build.cc in examples
+        # D8 (AC-121): Missing examples/ directory, legacy gcpkg.build.cc, & fake stub examples
         ex_dir = pdir / "examples"
         if not ex_dir.is_dir() or not any(ex_dir.iterdir()):
             findings["missing_examples"].append(rel)
@@ -160,6 +160,60 @@ def audit():
                         findings["example_unsafe_require"].append(
                             f"{str(ex_lua.relative_to(ROOT)).replace(chr(92), '/')} -> gcpkg.{m.group(1)}"
                         )
+            for ex_src in sorted(list(ex_dir.rglob("main.cpp")) + list(ex_dir.rglob("main.c"))):
+                et = read_text(ex_src)
+                erel = str(ex_src.relative_to(ROOT)).replace("\\", "/")
+                elines = [l.strip() for l in et.splitlines() if l.strip() and not l.strip().startswith("//") and not l.strip().startswith("/*")]
+                if len(elines) <= 4 and ("OK\\n" in et or 'OK"' in et):
+                    incs = re.findall(r'#include\s*[<"]([^>"]+)[>"]', et)
+                    if all(h in {"iostream", "stdio.h", "cstdio", "stdlib.h", "cstdlib", "string", "string.h"} for h in incs):
+                        findings["fake_stub_examples"].append(erel)
+                elif "|| true" in et:
+                    findings["fake_stub_examples"].append(f"{erel} (|| true)")
+                elif "CLI verification" in et and "system(" not in et and "exec" not in et and "popen" not in et:
+                    findings["fake_stub_examples"].append(f"{erel} (noop-cli)")
+
+        # D9 (AC-014 / Fake-Code Hygiene): banned sandbox globals, wrong ctx.name, fake use.lua, leaked .gcpkg
+        BANNED_SANDBOX_RE = re.compile(
+            r'\b(dofile\s*\(|loadfile\s*\(|debug\.getinfo|io\.(?:open|popen|write|read|lines|tmpfile)|'
+            r'os\.(?:execute|remove|rename|exit)|package\.loadlib|gcpkg\.have)\b'
+        )
+        for lf in (pdir / "build.lua", pdir / "use.lua", pdir / "plugin.lua", pdir / "run.lua"):
+            if lf.is_file():
+                ltxt = strip_lua_comments(read_text(lf))
+                lrel = str(lf.relative_to(ROOT)).replace("\\", "/")
+                for bm in BANNED_SANDBOX_RE.finditer(ltxt):
+                    findings["banned_sandbox_globals"].append(f"{lrel} [{bm.group(1).strip()}]")
+        if build_lua.is_file():
+            for cm in re.finditer(r'ctx\.name\s*==\s*"([^"\n]+)"', build_txt):
+                if cm.group(1) not in rel:
+                    findings["fake_wrong_ctx_name"].append(f"{rel}/build.lua -> {cm.group(1)}")
+        if use_lua.is_file():
+            u_raw = read_text(use_lua)
+            if "local _mod = (function()" in u_raw:
+                findings["fake_iife_use_lua"].append(f"{rel}/use.lua")
+            if 'ctx.tools["cli"]' in u_raw or 'ctx.tools["alsa-lib"]' in u_raw:
+                findings["fake_iife_use_lua"].append(f"{rel}/use.lua (fake tool name)")
+            # Empty consume + activate no-op check
+            if "prepend(" not in u_raw and "env." not in u_raw and "env[" not in u_raw:
+                findings["fake_empty_use_lua"].append(f"{rel}/use.lua")
+
+    # Also check plugins/*.lua for banned sandbox globals & any leaked .gcpkg dirs inside ports/sys-ports/plugins
+    BANNED_PLUG_RE = re.compile(
+        r'\b(dofile\s*\(|loadfile\s*\(|debug\.getinfo|io\.(?:open|popen|write|read|lines|tmpfile)|'
+        r'os\.(?:execute|remove|rename|exit)|package\.loadlib|gcpkg\.have)\b'
+    )
+    for pf in (ROOT / "plugins").rglob("*.lua"):
+        pt = strip_lua_comments(read_text(pf))
+        prel = str(pf.relative_to(ROOT)).replace("\\", "/")
+        for bm in BANNED_PLUG_RE.finditer(pt):
+            findings["banned_sandbox_globals"].append(f"{prel} [{bm.group(1).strip()}]")
+    for root_name in ("ports", "sys-ports", "plugins"):
+        rpath = ROOT / root_name
+        if rpath.is_dir():
+            for gdir in rpath.rglob(".gcpkg"):
+                if gdir.is_dir():
+                    findings["leaked_gcpkg_dirs"].append(str(gdir.relative_to(ROOT)).replace("\\", "/"))
 
     return len(port_dirs), findings
 
@@ -177,6 +231,12 @@ ZERO_TOLERANCE = {
     "example_unsafe_require",
     "legacy_dep_keys",
     "dead_channel_modes",
+    "banned_sandbox_globals",
+    "fake_empty_use_lua",
+    "fake_iife_use_lua",
+    "fake_wrong_ctx_name",
+    "fake_stub_examples",
+    "leaked_gcpkg_dirs",
 }
 
 
@@ -200,6 +260,12 @@ def main():
         ("example_unsafe_require", "examples/*.lua deleted gcpkg.build.cc require (AC-121)"),
         ("legacy_dep_keys", "features.yaml legacy requires:/dependencies: (AC-112)"),
         ("dead_channel_modes", "Declared non-source modes without build.lua dispatch (AC-115)"),
+        ("banned_sandbox_globals", "Banned sealed-sandbox Lua globals (dofile/debug/io/os.execute/gcpkg.have) (AC-014)"),
+        ("fake_empty_use_lua", "Fake empty no-op use.lua (AC-016)"),
+        ("fake_iife_use_lua", "Batch-stamped IIFE or fake ctx.tools use.lua (AC-016)"),
+        ("fake_wrong_ctx_name", "Copy-pasted wrong-port ctx.name check in build.lua"),
+        ("fake_stub_examples", "Fake 2-line OK / || true / noop-cli stub examples (AC-121)"),
+        ("leaked_gcpkg_dirs", "Leaked .gcpkg build dirs committed inside ports/plugins"),
         ("missing_sha256", "Source URL missing sha256 pin (AC-114)"),
         ("missing_resolve_inputs", "build.lua missing resolve_inputs (AC-114)"),
         ("missing_check_version_range", "build.lua missing check_version_range (AC-116)"),

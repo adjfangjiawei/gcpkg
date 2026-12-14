@@ -1,1 +1,1 @@
-return dofile(assert(debug.getinfo(1, "S").source:match("^@?(.*)[/\\][^/\\]+$")) .. "/../_common.lua").libjaylink()
+return load_local("../_common.lua").libjaylink()

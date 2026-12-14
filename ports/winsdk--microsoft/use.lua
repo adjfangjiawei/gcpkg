@@ -1,32 +1,26 @@
--- Active `use.lua` for `ports/winsdk--microsoft`: exports WINSDK_HOME, INCLUDE, LIB, PATH, and rc/mt tools.
+-- Active dual-contract `use.lua` for `ports/winsdk--microsoft` (CLI / executable tool).
 local util = require("gcpkg.util")
-local _mod = (function()
+local function prepend(env, key, val)
+    if not val or val == "" then return end
+    local sep = util.path_sep()
+    env[key] = (env[key] and env[key] ~= "") and (val .. sep .. env[key]) or val
+end
+local function expose_tools(ctx, env, m)
+    local binDir = (m.binaries and m.binaries[1]) or util.join(m.prefix, "bin")
+    prepend(env, "PATH", binDir)
+    if ctx and type(ctx.tools) == "table" and type(m.bin_map) == "table" then
+        for name in pairs(m.bin_map) do
+            ctx.tools[name] = util.join(binDir, name .. (util.path_sep() == ";" and ".cmd" or ""))
+        end
+    end
+end
 return {
+    consume = function(ctx, env, m)
+        if not m or not m.prefix then return end
+        expose_tools(ctx, env, m)
+    end,
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
-        local sep = util.path_sep()
-        local binDir = util.join(m.prefix, "bin")
-        local incDir = util.join(m.prefix, "include")
-        local libDir = util.join(m.prefix, "lib")
-        env.WINSDK_HOME = m.prefix
-        if m.binaries and #m.binaries > 0 then
-            env.PATH = (env.PATH and env.PATH ~= "") and (binDir .. sep .. env.PATH) or binDir
-        end
-        if m.includes and #m.includes > 0 then
-            env.INCLUDE = (env.INCLUDE and env.INCLUDE ~= "") and (incDir .. sep .. env.INCLUDE) or incDir
-        end
-        if m.libdirs and #m.libdirs > 0 then
-            env.LIB = (env.LIB and env.LIB ~= "") and (libDir .. sep .. env.LIB) or libDir
-        end
-        if ctx and type(ctx.tools) == "table" then
-            for _, t in ipairs({ "rc", "mt", "signtool" }) do
-                if m.bin_map and m.bin_map[t] then ctx.tools[t] = util.join(binDir, t .. ".cmd") end
-            end
-        end
+        expose_tools(ctx, env, m)
     end,
-}
-end)()
-return {
-    consume = _mod.consume or _mod.activate,
-    activate = _mod.activate,
 }

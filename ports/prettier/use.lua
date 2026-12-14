@@ -1,19 +1,21 @@
--- Active `use.lua` for `ports/prettier` (Node.js/npm package):
--- Exposes node_modules via NODE_PATH and CLI entrypoints on PATH.
+-- Active dual-contract `use.lua` for `ports/prettier` (CLI / executable tool).
 local util = require("gcpkg.util")
-local _mod = (function()
+local function prepend(env, key, val)
+    if not val or val == "" then return end
+    local sep = util.path_sep()
+    env[key] = (env[key] and env[key] ~= "") and (val .. sep .. env[key]) or val
+end
+local function expose_tools(ctx, env, m)
+    local binDir = (m.binaries and m.binaries[1]) or util.join(m.prefix, "bin")
+    prepend(env, "PATH", binDir)
+end
 return {
-    activate = function(_, env, m)
+    consume = function(ctx, env, m)
         if not m or not m.prefix then return end
-        local sep = util.path_sep()
-        local mods = util.join(m.prefix, "lib", "node_modules")
-        env.NODE_PATH = (env.NODE_PATH and env.NODE_PATH ~= "") and (mods .. sep .. env.NODE_PATH) or mods
-        local binDir = (m.binaries and m.binaries[1]) or util.join(m.prefix, "bin")
-        env.PATH = (env.PATH and env.PATH ~= "") and (binDir .. sep .. env.PATH) or binDir
+        expose_tools(ctx, env, m)
     end,
-}
-end)()
-return {
-    consume = _mod.consume or _mod.activate,
-    activate = _mod.activate,
+    activate = function(ctx, env, m)
+        if not m or not m.prefix then return end
+        expose_tools(ctx, env, m)
+    end,
 }

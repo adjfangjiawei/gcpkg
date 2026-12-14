@@ -1,27 +1,31 @@
--- Active `use.lua` for `ports/libtasn1--gnu/cli` (CLI / build tool):
--- Prepends `<prefix>/bin` to PATH and registers `cli` (plus any projected bin_map entries) on `ctx.tools`.
+-- Active dual-contract `use.lua` for `ports/libtasn1--gnu/cli` (CLI / executable tool).
 local util = require("gcpkg.util")
-local _mod = (function()
+local function prepend(env, key, val)
+    if not val or val == "" then return end
+    local sep = util.path_sep()
+    env[key] = (env[key] and env[key] ~= "") and (val .. sep .. env[key]) or val
+end
+local function expose_tools(ctx, env, m)
+    local binDir = (m.binaries and m.binaries[1]) or util.join(m.prefix, "bin")
+    prepend(env, "PATH", binDir)
+    if ctx and type(ctx.tools) == "table" then
+        local ext = (util.path_sep() == ";") and ".exe" or ""
+        if type(m.bin_map) == "table" and next(m.bin_map) ~= nil then
+            for name in pairs(m.bin_map) do
+                ctx.tools[name] = util.join(binDir, name .. (util.path_sep() == ";" and ".cmd" or ""))
+            end
+        else
+            ctx.tools["asn1Parser"] = util.join(binDir, "asn1Parser" .. ext)
+        end
+    end
+end
 return {
+    consume = function(ctx, env, m)
+        if not m or not m.prefix then return end
+        expose_tools(ctx, env, m)
+    end,
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
-        local sep = util.path_sep()
-        local binDir = (m.binaries and m.binaries[1]) or util.join(m.prefix, "bin")
-        env.PATH = (env.PATH and env.PATH ~= "") and (binDir .. sep .. env.PATH) or binDir
-        if ctx and type(ctx.tools) == "table" then
-            local ext = (sep == ";") and ".exe" or ""
-            if type(m.bin_map) == "table" and next(m.bin_map) ~= nil then
-                for name in pairs(m.bin_map) do
-                    ctx.tools[name] = util.join(binDir, name .. (sep == ";" and ".cmd" or ""))
-                end
-            else
-                ctx.tools["cli"] = util.join(binDir, "cli" .. ext)
-            end
-        end
+        expose_tools(ctx, env, m)
     end,
-}
-end)()
-return {
-    consume = _mod.consume or _mod.activate,
-    activate = _mod.activate,
 }

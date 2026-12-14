@@ -2,7 +2,11 @@
 #include <stdlib.h>
 
 int main(void) {
-    int rc = system("gopls version >/dev/null 2>&1 || true");
-    printf("gopls cli check rc=%d\n", rc);
+    int rc = system("gopls version >/dev/null 2>&1");
+    if (rc != 0) {
+        fprintf(stderr, "CLI check failed for gopls: rc=%d\n", rc);
+        return 1;
+    }
+    printf("gopls CLI verification OK\n");
     return 0;
 }

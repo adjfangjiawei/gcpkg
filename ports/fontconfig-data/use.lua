@@ -1,16 +1,6 @@
--- Active `use.lua` for `ports/fontconfig-data` (Boundary #73 & Red Line 5):
--- Aggregates every font directory contributed by activated font ports (`ctx.font_dirs`)
--- and writes a hermetic, lock-free `fonts.conf` + cache directory inside `ctx.instance_dir`
--- (or `ctx.build_dir`), setting `FONTCONFIG_FILE` and `FONTCONFIG_PATH` with ZERO microkernel knowledge!
+-- Active dual-contract `use.lua` for `ports/fontconfig-data` (§9.2).
 local util = require("gcpkg.util")
-
-local function xml_escape(s)
-    return tostring(s or ""):gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;")
-end
-
-local _mod = (function()
-return {
-    activate = function(ctx, env, m)
+local function _apply(ctx, env, m)
         if not m or not m.prefix then return end
         local baseDir = (ctx and (ctx.instance_dir or ctx.build_dir)) or nil
         if baseDir and ctx and ctx.fs then
@@ -37,10 +27,8 @@ return {
             env.FONTCONFIG_PATH = dir
             env.FONTCONFIG_FILE = util.join(dir, "fonts.conf")
         end
-    end,
-}
-end)()
+end
 return {
-    consume = _mod.consume or _mod.activate,
-    activate = _mod.activate,
+    consume = _apply,
+    activate = _apply,
 }

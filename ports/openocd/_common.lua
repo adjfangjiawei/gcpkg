@@ -11,7 +11,7 @@
 --   L2 `target-arm`          : ARMv4/5/6/7-M/7-A/8-A, Cortex-M/A, AArch64, ADI v5 DAP/SWD/JTAG, CoreSight
 --   L2 `target-riscv`        : RISC-V 0.11/0.13 debug module, program buffer, batching & semihosting
 --   L2 `target-xtensa-esp`   : Xtensa & Espressif ESP32 / ESP32-S2 / ESP32-S3 targets
---   L2 `target-other`        : MIPS32/64, OpenRISC, NDS32, AVR/AVR32, ARC, STM8, IA32, DSP56k, eSi-RISC
+--   L2 `target-{avr,mips32,mips64,nds32-core,nds32-v3,openrisc-core,openrisc-tap,arc,x86-quark,dsp56k,esirisc}`: split <=5-file target atoms
 --   L2 `flash-nor`           : NOR flash core + all 70 MCU NOR flash drivers
 --   L2 `flash-nand`          : NAND flash core, ECC + all 15 NAND drivers
 --   L2 `rtos`                : FreeRTOS, Zephyr, ThreadX, NuttX, ChibiOS, RIOT, uCOS-III, eCos, MQX, Linux
@@ -110,24 +110,17 @@ local ATOM_SOURCES = {
         "src/target/espressif/esp32s2.c", "src/target/espressif/esp32s3.c",
         "src/target/espressif/esp_semihosting.c",
     },
-    ["target-other"] = {
-        "src/target/avr32_ap7k.c", "src/target/avr32_jtag.c", "src/target/avr32_mem.c", "src/target/avr32_regs.c",
-        "src/target/avrt.c",
-        "src/target/mips32.c", "src/target/mips_m4k.c", "src/target/mips32_pracc.c",
-        "src/target/mips32_dmaacc.c", "src/target/mips_ejtag.c",
-        "src/target/mips64.c", "src/target/mips64_pracc.c", "src/target/mips_mips64.c",
-        "src/target/nds32.c", "src/target/nds32_reg.c", "src/target/nds32_cmd.c",
-        "src/target/nds32_disassembler.c", "src/target/nds32_tlb.c", "src/target/nds32_v2.c",
-        "src/target/nds32_v3_common.c", "src/target/nds32_v3.c", "src/target/nds32_v3m.c", "src/target/nds32_aice.c",
-        "src/target/stm8.c",
-        "src/target/quark_x10xx.c", "src/target/quark_d20xx.c", "src/target/lakemont.c", "src/target/x86_32_common.c",
-        "src/target/esirisc.c", "src/target/esirisc_jtag.c", "src/target/esirisc_trace.c",
-        "src/target/arc.c", "src/target/arc_cmd.c", "src/target/arc_jtag.c", "src/target/arc_mem.c",
-        "src/target/dsp563xx.c", "src/target/dsp563xx_once.c", "src/target/dsp5680xx.c",
-        "src/target/openrisc/or1k.c", "src/target/openrisc/or1k_du_adv.c",
-        "src/target/openrisc/or1k_tap_mohor.c", "src/target/openrisc/or1k_tap_vjtag.c",
-        "src/target/openrisc/or1k_tap_xilinx_bscan.c", "src/target/openrisc/jsp_server.c",
-    },
+    ["target-avr"] = { "src/target/avr32_ap7k.c", "src/target/avr32_jtag.c", "src/target/avr32_mem.c", "src/target/avr32_regs.c", "src/target/avrt.c" },
+    ["target-mips32"] = { "src/target/mips32.c", "src/target/mips_m4k.c", "src/target/mips32_pracc.c", "src/target/mips32_dmaacc.c", "src/target/mips_ejtag.c" },
+    ["target-mips64"] = { "src/target/mips64.c", "src/target/mips64_pracc.c", "src/target/mips_mips64.c" },
+    ["target-nds32-core"] = { "src/target/nds32.c", "src/target/nds32_reg.c", "src/target/nds32_cmd.c", "src/target/nds32_disassembler.c", "src/target/nds32_tlb.c" },
+    ["target-nds32-v3"] = { "src/target/nds32_v2.c", "src/target/nds32_v3_common.c", "src/target/nds32_v3.c", "src/target/nds32_v3m.c", "src/target/nds32_aice.c" },
+    ["target-openrisc-core"] = { "src/target/openrisc/or1k.c", "src/target/openrisc/or1k_du_adv.c", "src/target/openrisc/jsp_server.c" },
+    ["target-openrisc-tap"] = { "src/target/openrisc/or1k_tap_mohor.c", "src/target/openrisc/or1k_tap_vjtag.c", "src/target/openrisc/or1k_tap_xilinx_bscan.c" },
+    ["target-arc"] = { "src/target/arc.c", "src/target/arc_cmd.c", "src/target/arc_jtag.c", "src/target/arc_mem.c" },
+    ["target-x86-quark"] = { "src/target/quark_x10xx.c", "src/target/quark_d20xx.c", "src/target/lakemont.c", "src/target/x86_32_common.c" },
+    ["target-dsp56k"] = { "src/target/dsp563xx.c", "src/target/dsp563xx_once.c", "src/target/dsp5680xx.c", "src/target/stm8.c" },
+    ["target-esirisc"] = { "src/target/esirisc.c", "src/target/esirisc_jtag.c", "src/target/esirisc_trace.c" },
     ["flash-nor"] = {
         "src/flash/common.c", "src/flash/nor/core.c", "src/flash/nor/tcl.c", "src/flash/nor/drivers.c",
         "src/flash/nor/aduc702x.c", "src/flash/nor/aducm360.c", "src/flash/nor/ambiqmicro.c",
@@ -187,7 +180,17 @@ local LINK_ATOM_ORDER = {
     { id = "ports/openocd/target-arm",          lib = "ocd_target_arm" },
     { id = "ports/openocd/target-riscv",        lib = "ocd_target_riscv" },
     { id = "ports/openocd/target-xtensa-esp",   lib = "ocd_target_xtensa_esp" },
-    { id = "ports/openocd/target-other",        lib = "ocd_target_other" },
+    { id = "ports/openocd/target-avr", lib = "ocd_target_avr" },
+    { id = "ports/openocd/target-mips32", lib = "ocd_target_mips32" },
+    { id = "ports/openocd/target-mips64", lib = "ocd_target_mips64" },
+    { id = "ports/openocd/target-nds32-core", lib = "ocd_target_nds32_core" },
+    { id = "ports/openocd/target-nds32-v3", lib = "ocd_target_nds32_v3" },
+    { id = "ports/openocd/target-openrisc-core", lib = "ocd_target_openrisc_core" },
+    { id = "ports/openocd/target-openrisc-tap", lib = "ocd_target_openrisc_tap" },
+    { id = "ports/openocd/target-arc", lib = "ocd_target_arc" },
+    { id = "ports/openocd/target-x86-quark", lib = "ocd_target_x86_quark" },
+    { id = "ports/openocd/target-dsp56k", lib = "ocd_target_dsp56k" },
+    { id = "ports/openocd/target-esirisc", lib = "ocd_target_esirisc" },
     { id = "ports/openocd/target-core",         lib = "ocd_target_core" },
     { id = "ports/openocd/jtag-drivers",        lib = "ocd_jtag_drivers" },
     { id = "ports/openocd/jtag-core",           lib = "ocd_jtag_core" },

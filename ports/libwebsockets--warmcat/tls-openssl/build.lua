@@ -1,4 +1,4 @@
-return dofile(assert(debug.getinfo(1, "S").source:match("^@?(.*)[/\\][^/\\]+$")) .. "/../_common.lua").atom({
+return load_local("../_common.lua").atom({
     atom_name = "tls-openssl",
     lib_name = "lws_tls",
     extra_inc_deps = { "ports/openssl/ssl", "ports/openssl/crypto" },

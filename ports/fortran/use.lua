@@ -1,23 +1,26 @@
--- Active `use.lua` for `ports/fortran`: exposes FC compiler and fpm binary paths.
+-- Active dual-contract `use.lua` for `ports/fortran` (CLI / executable tool).
 local util = require("gcpkg.util")
-local _mod = (function()
+local function prepend(env, key, val)
+    if not val or val == "" then return end
+    local sep = util.path_sep()
+    env[key] = (env[key] and env[key] ~= "") and (val .. sep .. env[key]) or val
+end
+local function expose_tools(ctx, env, m)
+    local binDir = (m.binaries and m.binaries[1]) or util.join(m.prefix, "bin")
+    prepend(env, "PATH", binDir)
+    if ctx and type(ctx.tools) == "table" and type(m.bin_map) == "table" then
+        for name in pairs(m.bin_map) do
+            ctx.tools[name] = util.join(binDir, name .. (util.path_sep() == ";" and ".cmd" or ""))
+        end
+    end
+end
 return {
+    consume = function(ctx, env, m)
+        if not m or not m.prefix then return end
+        expose_tools(ctx, env, m)
+    end,
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
-        if m.binaries and #m.binaries > 0 then
-            local sep = util.path_sep()
-            local binDir = util.join(m.prefix, "bin")
-            env.PATH = (env.PATH and env.PATH ~= "") and (binDir .. sep .. env.PATH) or binDir
-            if ctx and type(ctx.tools) == "table" then
-                if m.bin_map and m.bin_map.flang then ctx.tools.flang = util.join(binDir, "flang"); env.FC = ctx.tools.flang
-                elseif m.bin_map and m.bin_map.gfortran then ctx.tools.gfortran = util.join(binDir, "gfortran"); env.FC = ctx.tools.gfortran end
-                if m.bin_map and m.bin_map.fpm then ctx.tools.fpm = util.join(binDir, "fpm") end
-            end
-        end
+        expose_tools(ctx, env, m)
     end,
-}
-end)()
-return {
-    consume = _mod.consume or _mod.activate,
-    activate = _mod.activate,
 }

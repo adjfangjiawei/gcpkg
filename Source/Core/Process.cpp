@@ -238,7 +238,8 @@ std::string resolveWinProgram(const std::string& prog, const std::string& pathEn
         return prog;
     }
     if (pathEnv.empty()) {
-        return cleanEnv ? "" : prog;
+        // Boundary #13 / AC-005: Empty PATH = strictly 0 search dirs (NEVER fall back to `.` or `/usr/bin` or System32).
+        return "";
     }
     static const char* kExts[] = {"", ".exe", ".cmd", ".bat"};
     std::size_t start = 0;
@@ -258,7 +259,8 @@ std::string resolveWinProgram(const std::string& prog, const std::string& pathEn
         if (pos == std::string::npos) break;
         start = pos + 1;
     }
-    return cleanEnv ? "" : prog;
+    // Boundary #13 / AC-005: NEVER fall back to bare `prog` when not found in PATH.
+    return "";
 }
 
 bool spawnWinProcess(const ExecOptions& o, bool asChannel, WinChannel& outCh) {
@@ -559,10 +561,9 @@ std::vector<std::string> buildMergedEnv(const std::map<std::string, std::string>
     auto pit = merged.find("PATH");
     if (pit != merged.end()) {
         outPath = pit->second;
-    } else if (cleanEnv) {
-        outPath.clear();  // strictly 0 search dirs
     } else {
-        outPath = "/usr/local/bin:/usr/bin:/bin";
+        // Boundary #13 / AC-005: Absent/empty PATH => strictly 0 search dirs (NEVER inject `/usr/bin`).
+        outPath.clear();
     }
     std::vector<std::string> result;
     result.reserve(merged.size());
@@ -593,7 +594,8 @@ std::string resolveProgram(const std::string& prog, const std::string& pathEnv,
         return prog;
     }
     if (pathEnv.empty()) {
-        return cleanEnv ? "" : prog;
+        // Boundary #13 / AC-005: Empty PATH = strictly 0 search dirs (NEVER fall back to `.` or `/usr/bin` or System32).
+        return "";
     }
     std::size_t start = 0;
     while (start <= pathEnv.size()) {
@@ -620,7 +622,8 @@ std::string resolveProgram(const std::string& prog, const std::string& pathEnv,
         if (pos == std::string::npos) break;
         start = pos + 1;
     }
-    return cleanEnv ? "" : prog;
+    // Boundary #13 / AC-005: NEVER fall back to bare `prog` when not found in PATH.
+    return "";
 }
 
 int decodeWaitStatus(int status) {

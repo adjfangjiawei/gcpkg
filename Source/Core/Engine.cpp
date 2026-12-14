@@ -678,8 +678,22 @@ int l_mkdir(lua_State* L) {
 }
 
 int l_rm(lua_State* L) {
+    std::string raw = luaL_checkstring(L, 1);
+    // Boundary #18 / #79: NEVER follow a trailing-slash symlink (`fs::remove_all("/a/link/")`
+    // would dereference the symlink and wipe the target directory on POSIX!).
+    while (raw.size() > 1 && (raw.back() == '/' || raw.back() == '\\')) {
+        if (raw.size() == 3 && raw[1] == ':') break;  // keep Windows drive root "C:/"
+        raw.pop_back();
+    }
     std::error_code ec;
-    fs::remove_all(fsPathFromUtf8(luaL_checkstring(L, 1)), ec);
+    fs::path p = fsPathFromUtf8(raw);
+    fs::file_status st = fs::symlink_status(p, ec);
+    if (!ec && fs::is_symlink(st)) {
+        fs::remove(p, ec);
+        lua_pushboolean(L, ec ? 0 : 1);
+        return 1;
+    }
+    fs::remove_all(p, ec);
     lua_pushboolean(L, ec ? 0 : 1);
     return 1;
 }
@@ -982,14 +996,16 @@ int l_walk_files(lua_State* L) {
     std::vector<std::string> files;
     std::error_code ec;
     fs::path rootPath = fsPathFromUtf8(root);
-    if (fs::is_directory(rootPath, ec) && !ec) {
+    fs::file_status rootSt = fs::symlink_status(rootPath, ec);
+    if (!ec && fs::is_directory(rootSt) && !fs::is_symlink(rootSt)) {
         auto it = fs::recursive_directory_iterator(
             rootPath, fs::directory_options::skip_permission_denied, ec);
         for (; !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
             std::error_code fec;
-            if (it->is_regular_file(fec) && !fec) {
-                fs::path rel = fs::relative(it->path(), rootPath, fec);
-                if (!fec) {
+            fs::file_status est = fs::symlink_status(it->path(), fec);
+            if (!fec && fs::is_regular_file(est) && !fs::is_symlink(est)) {
+                fs::path rel = it->path().lexically_relative(rootPath);
+                if (!rel.empty()) {
                     auto u8 = rel.generic_u8string();
                     files.emplace_back(reinterpret_cast<const char*>(u8.data()), u8.size());
                 }

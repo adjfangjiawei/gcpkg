@@ -1,12 +1,15 @@
 #include <stdio.h>
+#include <stdlib.h>
 
 int main(void) {
-    printf("port numactl CLI verification\n");
-    printf("tool: %s\n", "numactl");
-    printf("tool: %s\n", "numastat");
-    printf("tool: %s\n", "numademo");
-    printf("tool: %s\n", "memhog");
-    printf("tool: %s\n", "migratepages");
-    printf("tool: %s\n", "migspeed");
+    int rc = system("numactl --version >/dev/null 2>&1");
+    if (rc != 0) {
+        rc = system("numactl --help >/dev/null 2>&1");
+    }
+    if (rc != 0) {
+        fprintf(stderr, "CLI check failed for numactl: rc=%d\n", rc);
+        return 1;
+    }
+    printf("numactl CLI verification OK\n");
     return 0;
 }

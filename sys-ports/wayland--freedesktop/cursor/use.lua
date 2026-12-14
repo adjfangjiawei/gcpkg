@@ -1,32 +1,41 @@
--- Active `use.lua` for `sys-ports/wayland--freedesktop/cursor` (C/C++ library [wayland-cursor] + CLI tools):
--- Exports headers, libraries, pkg-config, CMake prefix, runtime loader path (for shared builds), and bin PATH.
+-- Active dual-contract `use.lua` for `sys-ports/wayland--freedesktop/cursor` (§9.2: separated `consume` dev vs `activate` runtime).
 local util = require("gcpkg.util")
-local _mod = (function()
+local function prepend(env, key, val)
+    if not val or val == "" then return end
+    local sep = util.path_sep()
+    env[key] = (env[key] and env[key] ~= "") and (val .. sep .. env[key]) or val
+end
+local function add_runtime_loader(ctx, env, m)
+    local libDir = (m.libdirs and m.libdirs[1]) or util.join(m.prefix, "lib")
+    if m.linkage == "shared" or m.scope == "system" then
+        local targetOs = (ctx and ctx.target_facts and ctx.target_facts.os) or ""
+        local ldKey = (targetOs == "macos" or targetOs == "darwin") and "DYLD_LIBRARY_PATH" or "LD_LIBRARY_PATH"
+        prepend(env, ldKey, libDir)
+    end
+end
 return {
-    activate = function(ctx, env, m)
+    consume = function(ctx, env, m)
         if not m or not m.prefix then return end
-        local sep = util.path_sep()
         local incDir = (m.includes and m.includes[1]) or util.join(m.prefix, "include")
         local libDir = (m.libdirs and m.libdirs[1]) or util.join(m.prefix, "lib")
-        local binDir = (m.binaries and m.binaries[1]) or util.join(m.prefix, "bin")
-        local pcDir = util.join(libDir, "pkgconfig")
-        env.CPATH = (env.CPATH and env.CPATH ~= "") and (incDir .. sep .. env.CPATH) or incDir
-        env.LIBRARY_PATH = (env.LIBRARY_PATH and env.LIBRARY_PATH ~= "") and (libDir .. sep .. env.LIBRARY_PATH) or libDir
-        env.PKG_CONFIG_PATH = (env.PKG_CONFIG_PATH and env.PKG_CONFIG_PATH ~= "") and (pcDir .. sep .. env.PKG_CONFIG_PATH) or pcDir
-        env.CMAKE_PREFIX_PATH = (env.CMAKE_PREFIX_PATH and env.CMAKE_PREFIX_PATH ~= "") and (m.prefix .. sep .. env.CMAKE_PREFIX_PATH) or m.prefix
-        env.PATH = (env.PATH and env.PATH ~= "") and (binDir .. sep .. env.PATH) or binDir
-        if m.linkage == "shared" or m.scope == "system" then
-            local ldKey = (ctx and ctx.target_facts and ctx.target_facts.os == "macos") and "DYLD_LIBRARY_PATH" or "LD_LIBRARY_PATH"
-            env[ldKey] = (env[ldKey] and env[ldKey] ~= "") and (libDir .. sep .. env[ldKey]) or libDir
-        end
+        prepend(env, "CPATH", incDir)
+        prepend(env, "LIBRARY_PATH", libDir)
+        prepend(env, "PKG_CONFIG_PATH", util.join(libDir, "pkgconfig"))
+        prepend(env, "CMAKE_PREFIX_PATH", m.prefix)
+        prepend(env, "PATH", (m.binaries and m.binaries[1]) or util.join(m.prefix, "bin"))
+        add_runtime_loader(ctx, env, m)
         if ctx and type(ctx.tools) == "table" then
-            local ext = (sep == ";") and ".exe" or ""
-            ctx.tools["cursor"] = util.join(binDir, "cursor" .. ext)
+            local ext = (util.path_sep() == ";") and ".exe" or ""
+            ctx.tools["cursor"] = util.join((m.binaries and m.binaries[1]) or util.join(m.prefix, "bin"), "cursor" .. ext)
         end
     end,
-}
-end)()
-return {
-    consume = _mod.consume or _mod.activate,
-    activate = _mod.activate,
+    activate = function(ctx, env, m)
+        if not m or not m.prefix then return end
+        prepend(env, "PATH", (m.binaries and m.binaries[1]) or util.join(m.prefix, "bin"))
+        add_runtime_loader(ctx, env, m)
+        if ctx and type(ctx.tools) == "table" then
+            local ext = (util.path_sep() == ";") and ".exe" or ""
+            ctx.tools["cursor"] = util.join((m.binaries and m.binaries[1]) or util.join(m.prefix, "bin"), "cursor" .. ext)
+        end
+    end,
 }

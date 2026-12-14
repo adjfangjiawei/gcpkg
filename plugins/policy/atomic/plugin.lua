@@ -49,6 +49,22 @@ return {
                     local buildCode = fs.isfile(buildPath) and strip_lua_comments(fs.read(buildPath) or "") or ""
                     local featText = fs.isfile(featPath) and (fs.read(featPath) or "") or ""
 
+                    -- 0. E_ATOMIC_FAKE_BUCKET_DIR: ban fake numbered `-1/-2/-3` buckets & `-misc`/`-other` trashcan dirs
+                    if isSubport then
+                        local leaf = parts[#parts] or ""
+                        if leaf:match("%-%d+$") and not leaf:match("^(pcre2|bzip|lz|sha|crc|utf|iso|x86|arm|mips|nds|avr|dsp|simd|http|tls|ssh|asn|pkcs|base|blake|xxh|zstd|sdl|qt|gtk|gl|gles|vulkan|opencl|lib|v)%-?%d+$") then
+                            -- Narrow check: disallow `-1`..`-9` numbered split buckets (except real ABI/algo names like pcre2-8, pcre2-16, pcre2-32, sha256, etc.)
+                            if leaf:match("%-[1-9]$") then
+                                errors[#errors + 1] = "E_ATOMIC_FAKE_BUCKET_DIR: subport '" .. id
+                                    .. "' uses a fake numbered bucket directory name ('" .. leaf .. "'); split by genuine upstream functional modules"
+                            end
+                        end
+                        if leaf == "misc" or leaf == "other" or leaf:match("%-misc$") or leaf:match("%-other$") then
+                            errors[#errors + 1] = "E_ATOMIC_FAKE_BUCKET_DIR: subport '" .. id
+                                .. "' uses a forbidden trashcan directory name ('" .. leaf .. "')"
+                        end
+                    end
+
                     -- 1. E_ATOMIC_PRUNE_FORBIDDEN: post_install deleting sibling outputs
                     if isSubport and buildCode:find("post_install", 1, true)
                        and (buildCode:find("fs%.rm") or buildCode:find("rm %-rf")) then

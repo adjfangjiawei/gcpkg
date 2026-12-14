@@ -1,4 +1,0 @@
-name: re2-01-basic
-version: 0.1.0
-dependencies:
-  - re2--google

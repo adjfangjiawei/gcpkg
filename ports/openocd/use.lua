@@ -1,29 +1,26 @@
--- Active `use.lua` for `ports/openocd`: exposes openocd binary and relocatable scripts directory.
+-- Active dual-contract `use.lua` for `ports/openocd` (CLI / executable tool).
 local util = require("gcpkg.util")
-local _mod = (function()
+local function prepend(env, key, val)
+    if not val or val == "" then return end
+    local sep = util.path_sep()
+    env[key] = (env[key] and env[key] ~= "") and (val .. sep .. env[key]) or val
+end
+local function expose_tools(ctx, env, m)
+    local binDir = (m.binaries and m.binaries[1]) or util.join(m.prefix, "bin")
+    prepend(env, "PATH", binDir)
+    if ctx and type(ctx.tools) == "table" and type(m.bin_map) == "table" then
+        for name in pairs(m.bin_map) do
+            ctx.tools[name] = util.join(binDir, name .. (util.path_sep() == ";" and ".cmd" or ""))
+        end
+    end
+end
 return {
+    consume = function(ctx, env, m)
+        if not m or not m.prefix then return end
+        expose_tools(ctx, env, m)
+    end,
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
-        local sep = util.path_sep()
-        local binDir = util.join(m.prefix, "bin")
-        env.PATH = (env.PATH and env.PATH ~= "") and (binDir .. sep .. env.PATH) or binDir
-        local fs = (ctx and ctx.fs) or nil
-        if ctx and type(ctx.tools) == "table" then
-            if type(m.bin_map) == "table" and m.bin_map.openocd then
-                ctx.tools.openocd = m.bin_map.openocd
-            else
-                local ext = (sep == ";") and ((m.mode == "source") and ".exe" or ".cmd") or ""
-                ctx.tools.openocd = util.join(binDir, "openocd" .. ext)
-            end
-        end
-        local scriptsDir = util.join(m.prefix, "share", "openocd", "scripts")
-        if m.mode == "source" or (fs and type(fs.isdir) == "function" and fs.isdir(scriptsDir)) then
-            env.OPENOCD_SCRIPTS = scriptsDir
-        end
+        expose_tools(ctx, env, m)
     end,
-}
-end)()
-return {
-    consume = _mod.consume or _mod.activate,
-    activate = _mod.activate,
 }

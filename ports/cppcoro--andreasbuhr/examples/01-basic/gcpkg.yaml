@@ -1,4 +1,0 @@
-name: cppcoro-01-basic
-version: 0.1.0
-dependencies:
-  - cppcoro--andreasbuhr

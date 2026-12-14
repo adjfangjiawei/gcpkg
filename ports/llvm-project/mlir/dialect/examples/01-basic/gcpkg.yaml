@@ -1,4 +1,0 @@
-name: llvm-project-mlir-dialect-01-basic
-version: 0.1.0
-dependencies:
-  - toolchains/llvm-project/mlir/dialect

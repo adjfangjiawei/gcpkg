@@ -1,21 +1,23 @@
--- Active `use.lua` for `ports/py-mdurl--executablebooks` (Python package):
--- Prepends installed site-packages to PYTHONPATH and exposes any console scripts on PATH.
+-- Active dual-contract `use.lua` for `ports/py-mdurl--executablebooks` (Python package).
 local util = require("gcpkg.util")
-local _mod = (function()
+local function prepend(env, key, val)
+    if not val or val == "" then return end
+    local sep = util.path_sep()
+    env[key] = (env[key] and env[key] ~= "") and (val .. sep .. env[key]) or val
+end
+local function apply_python(env, m)
+    prepend(env, "PYTHONPATH", util.join(m.prefix, "lib", "python3", "site-packages"))
+    if m.binaries and #m.binaries > 0 then
+        prepend(env, "PATH", m.binaries[1])
+    end
+end
 return {
-    activate = function(_, env, m)
+    consume = function(_ctx, env, m)
         if not m or not m.prefix then return end
-        local sep = util.path_sep()
-        local sitePkg = util.join(m.prefix, "lib", "python3", "site-packages")
-        env.PYTHONPATH = (env.PYTHONPATH and env.PYTHONPATH ~= "") and (sitePkg .. sep .. env.PYTHONPATH) or sitePkg
-        if m.binaries and #m.binaries > 0 then
-            local binDir = m.binaries[1]
-            env.PATH = (env.PATH and env.PATH ~= "") and (binDir .. sep .. env.PATH) or binDir
-        end
+        apply_python(env, m)
     end,
-}
-end)()
-return {
-    consume = _mod.consume or _mod.activate,
-    activate = _mod.activate,
+    activate = function(_ctx, env, m)
+        if not m or not m.prefix then return end
+        apply_python(env, m)
+    end,
 }

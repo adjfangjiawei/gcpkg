@@ -1,30 +1,33 @@
--- Active `use.lua` for `ports/cuda-toolkit--nvidia`: configures CUDA_HOME, CUDACXX, PATH, CPATH, LIBRARY_PATH, and ctx.tools.nvcc.
+-- Active dual-contract `use.lua` for `ports/cuda-toolkit--nvidia` (§9.2: separated `consume` dev vs `activate` runtime).
 local util = require("gcpkg.util")
-local _mod = (function()
+local function prepend(env, key, val)
+    if not val or val == "" then return end
+    local sep = util.path_sep()
+    env[key] = (env[key] and env[key] ~= "") and (val .. sep .. env[key]) or val
+end
+local function add_runtime_loader(ctx, env, m)
+    local libDir = (m.libdirs and m.libdirs[1]) or util.join(m.prefix, "lib")
+    if m.linkage == "shared" or m.scope == "system" then
+        local targetOs = (ctx and ctx.target_facts and ctx.target_facts.os) or ""
+        local ldKey = (targetOs == "macos" or targetOs == "darwin") and "DYLD_LIBRARY_PATH" or "LD_LIBRARY_PATH"
+        prepend(env, ldKey, libDir)
+    end
+end
 return {
+    consume = function(ctx, env, m)
+        if not m or not m.prefix then return end
+        local incDir = (m.includes and m.includes[1]) or util.join(m.prefix, "include")
+        local libDir = (m.libdirs and m.libdirs[1]) or util.join(m.prefix, "lib")
+        prepend(env, "CPATH", incDir)
+        prepend(env, "LIBRARY_PATH", libDir)
+        prepend(env, "PKG_CONFIG_PATH", util.join(libDir, "pkgconfig"))
+        prepend(env, "CMAKE_PREFIX_PATH", m.prefix)
+        prepend(env, "PATH", (m.binaries and m.binaries[1]) or util.join(m.prefix, "bin"))
+        add_runtime_loader(ctx, env, m)
+    end,
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
-        local sep = util.path_sep()
-        local binDir = util.join(m.prefix, "bin")
-        local incDir = util.join(m.prefix, "include")
-        local libDir = util.join(m.prefix, "lib")
-        local ext = (sep == ";") and ".cmd" or ""
-        local nvccBin = util.join(binDir, "nvcc" .. ext)
-
-        env.CUDA_HOME = m.prefix
-        env.CUDA_PATH = m.prefix
-        env.CUDACXX = nvccBin
-        env.PATH = (env.PATH and env.PATH ~= "") and (binDir .. sep .. env.PATH) or binDir
-        env.CPATH = (env.CPATH and env.CPATH ~= "") and (incDir .. sep .. env.CPATH) or incDir
-        env.LIBRARY_PATH = (env.LIBRARY_PATH and env.LIBRARY_PATH ~= "") and (libDir .. sep .. env.LIBRARY_PATH) or libDir
-        if ctx and type(ctx.tools) == "table" then
-            ctx.tools.nvcc = nvccBin
-            if not m.bin_map or m.bin_map.ptxas then ctx.tools.ptxas = util.join(binDir, "ptxas" .. ext) end
-        end
+        prepend(env, "PATH", (m.binaries and m.binaries[1]) or util.join(m.prefix, "bin"))
+        add_runtime_loader(ctx, env, m)
     end,
-}
-end)()
-return {
-    consume = _mod.consume or _mod.activate,
-    activate = _mod.activate,
 }

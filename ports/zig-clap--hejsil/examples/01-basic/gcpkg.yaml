@@ -1,4 +1,0 @@
-name: zig-clap-01-basic
-version: 0.1.0
-dependencies:
-  - zig-clap--hejsil

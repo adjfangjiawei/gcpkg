@@ -1,8 +1,6 @@
--- Active `use.lua` for `ports/curl`: exposes curl CLI, libcurl headers/libs, pkg-config, and CMake prefix.
+-- Active dual-contract `use.lua` for `ports/curl` (§9.2).
 local util = require("gcpkg.util")
-local _mod = (function()
-return {
-    activate = function(ctx, env, m)
+local function _apply(ctx, env, m)
         if not m or not m.prefix then return end
         local sep = util.path_sep()
         local isWin = (sep == ";")
@@ -40,10 +38,8 @@ return {
                 end
             end
         end
-    end,
-}
-end)()
+end
 return {
-    consume = _mod.consume or _mod.activate,
-    activate = _mod.activate,
+    consume = _apply,
+    activate = _apply,
 }

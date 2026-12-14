@@ -1,4 +1,0 @@
-name: openexr-ilmthread-01-basic
-version: 0.1.0
-dependencies:
-  - openexr--academysoftwarefoundation/ilmthread

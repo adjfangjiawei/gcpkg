@@ -1,5 +1,5 @@
--- c-blosc 1.21.6 -- gcpkg port definition.
--- Blosc blocking compressor; uses bundled codecs to stay self-contained.
+-- c-blosc 1.21.7 -- gcpkg port definition.
+-- Blosc blocking compressor; links owning external codec ports (lz4, zlib, zstd) per Red Line 6.
 
 return {
     resolve_inputs = function(ctx)
@@ -10,35 +10,30 @@ return {
     build = function(ctx)
         if ctx.mode and ctx.mode ~= "source" and ctx.mode ~= "builtin" then
             if ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.provider then
-                local _ch = ctx.use(ctx.mode_def.channel.provider)
-                return (_ch.install or _ch.install_pkg)(ctx, ctx.mode_def.channel, { version_range = ctx.doc and ctx.doc.version_range })
+                local ch = ctx.use(ctx.mode_def.channel.provider)
+                return (ch.install or ch.install_pkg)(ctx, ctx.mode_def.channel, { version_range = ctx.doc and ctx.doc.version_range })
             elseif ctx.mode == "external" then
                 return ctx.use("plugins/channels/external").bind_external(ctx, (ctx.mode_def and ctx.mode_def.probe) or {})
             end
         end
         local recipe = ctx.use("plugins/recipe")
-        local _spec = (function()
-return recipe.cmake {
-    cmake = {
-        defines = {},
-        args = {},
-    },
-    exports = {
-      includes = {
-        "@PREFIX@/include",
-      },
-      libdirs = {
-        "@LIBDIR@",
-      },
-      libs = {
-        "blosc",
-      },
-      binaries = {},
-    },
-}
-        end)()
-        if type(_spec) == "function" then return _spec(ctx) end
-        if type(_spec) == "table" and type(_spec.build) == "function" then return _spec.build(ctx) end
-        return _spec
+        return recipe.cmake({
+            cmake = {
+                defines = {
+                    PREFER_EXTERNAL_LZ4 = "ON",
+                    PREFER_EXTERNAL_ZLIB = "ON",
+                    PREFER_EXTERNAL_ZSTD = "ON",
+                    BUILD_TESTS = "OFF",
+                    BUILD_BENCHMARKS = "OFF",
+                },
+                args = {},
+            },
+            exports = {
+                includes = { "@PREFIX@/include" },
+                libdirs = { "@LIBDIR@" },
+                libs = { "blosc" },
+                binaries = {},
+            },
+        }).build(ctx)
     end,
 }

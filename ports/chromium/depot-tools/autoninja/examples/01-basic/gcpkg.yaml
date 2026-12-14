@@ -1,4 +1,0 @@
-name: chromium-depot-tools-autoninja-01-basic
-version: 0.1.0
-dependencies:
-  - chromium/depot-tools/autoninja

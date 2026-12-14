@@ -1,4 +1,0 @@
-name: lisp-racket-01-basic
-version: 0.1.0
-dependencies:
-  - toolchains/lisp/racket

@@ -1,23 +1,25 @@
--- Active `use.lua` for `ports/pkgconf`: exposes pkgconf & pkg-config binaries to PATH and ctx.tools.
+-- Active dual-contract `use.lua` for `ports/pkgconf` (CLI / executable tool).
 local util = require("gcpkg.util")
-local _mod = (function()
+local function prepend(env, key, val)
+    if not val or val == "" then return end
+    local sep = util.path_sep()
+    env[key] = (env[key] and env[key] ~= "") and (val .. sep .. env[key]) or val
+end
+local function expose_tools(ctx, env, m)
+    local binDir = (m.binaries and m.binaries[1]) or util.join(m.prefix, "bin")
+    prepend(env, "PATH", binDir)
+    if ctx and type(ctx.tools) == "table" then
+        local ext = (util.path_sep() == ";") and ".exe" or ""
+        ctx.tools["pkg-config"] = util.join(binDir, "pkg-config" .. ext)
+    end
+end
 return {
+    consume = function(ctx, env, m)
+        if not m or not m.prefix then return end
+        expose_tools(ctx, env, m)
+    end,
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
-        local sep = util.path_sep()
-        local binDir = util.join(m.prefix, "bin")
-        if m.binaries and #m.binaries > 0 then
-            env.PATH = (env.PATH and env.PATH ~= "") and (binDir .. sep .. env.PATH) or binDir
-            local ext = (sep == ";") and ".cmd" or ""
-            if ctx and type(ctx.tools) == "table" then
-                ctx.tools.pkgconf = util.join(binDir, "pkgconf" .. ext)
-                ctx.tools["pkg-config"] = util.join(binDir, "pkg-config" .. ext)
-            end
-        end
+        expose_tools(ctx, env, m)
     end,
-}
-end)()
-return {
-    consume = _mod.consume or _mod.activate,
-    activate = _mod.activate,
 }

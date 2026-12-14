@@ -34,19 +34,19 @@ options:
     description: CMake define -DBUILD_TESTS
   prefer_external_lz4:
     type: bool
-    default: false
+    default: true
     define: PREFER_EXTERNAL_LZ4
-    description: CMake define -DPREFER_EXTERNAL_LZ4
+    description: CMake define -DPREFER_EXTERNAL_LZ4 (Red Line 6 — never vendor lz4)
   prefer_external_zlib:
     type: bool
-    default: false
+    default: true
     define: PREFER_EXTERNAL_ZLIB
-    description: CMake define -DPREFER_EXTERNAL_ZLIB
+    description: CMake define -DPREFER_EXTERNAL_ZLIB (Red Line 6 — never vendor zlib)
   prefer_external_zstd:
     type: bool
-    default: false
+    default: true
     define: PREFER_EXTERNAL_ZSTD
-    description: CMake define -DPREFER_EXTERNAL_ZSTD
+    description: CMake define -DPREFER_EXTERNAL_ZSTD (Red Line 6 — never vendor zstd)
 default_mode: source
 modes:
   source:
@@ -57,7 +57,10 @@ modes:
     - plugins/acquire/http-tar
     - plugins/systems/cmake
     - plugins/recipe
-    runtime_dependencies: []
+    runtime_dependencies:
+    - ports/lz4/liblz4
+    - ports/zlib--madler/libz
+    - ports/zstd--facebook/libzstd
   apt:
     scope: system
     portable: false

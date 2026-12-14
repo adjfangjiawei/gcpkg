@@ -2,7 +2,11 @@
 #include <stdlib.h>
 
 int main(void) {
-    int rc = system("just --version >/dev/null 2>&1 || true");
-    printf("just cli check rc=%d\n", rc);
+    int rc = system("just --version >/dev/null 2>&1");
+    if (rc != 0) {
+        fprintf(stderr, "CLI check failed for just: rc=%d\n", rc);
+        return 1;
+    }
+    printf("just CLI verification OK\n");
     return 0;
 }

@@ -1,4 +1,0 @@
-name: elfutils-libdw-01-basic
-version: 0.1.0
-dependencies:
-  - system-lib/elfutils--sourceware/libdw
