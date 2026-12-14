@@ -1,10 +1,24 @@
 name: "msvc"
 abi_family: "msvc"
+backing_port: "ports/msvc--microsoft"
+sdk_port: "ports/winsdk--microsoft"
 default_linkage: "static"
 forced_stdlib: "msvc-stl"
 stdlib_support: ["msvc-stl"]
+cc_candidates: ["cl"]
+linker_candidates: ["link"]
+bintool_map:
+  ar: "lib"
+  rc: "rc"
 build_type_flags:
   release: ["/O2", "/DNDEBUG"]
   debug: ["/Od", "/Zi"]
   relwithdebinfo: ["/O2", "/Zi", "/DNDEBUG"]
   minsizerel: ["/O1", "/DNDEBUG"]
+formal_verify:
+  std_c_in: "11"
+  std_c_expect: "/std:c11"
+  std_cxx_in: "20"
+  std_cxx_expect: "/std:c++20"
+  bt_in: "Release"
+  bt_expect_first: "/O2"

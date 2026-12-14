@@ -97,7 +97,7 @@ EXEMPTIONS = {
     "lua/gcpkg/sim_env.lua": {
         "category": "formal_virtual_simulator",
         "allowed_tags": {"unix_host_path", "win_host_path"},
-        "reason": "In-memory VirtualFS mock OS/stdlib/driver layout strictly inside formal-test simulator; never accesses real host filesystem (enforced by C++20 hard-abort + Seccomp-BPF).",
+        "reason": "In-memory VirtualFS mock OS/stdlib/driver layout strictly inside --formal-test simulator; never accesses real host filesystem (enforced by C++20 hard-abort + Seccomp-BPF).",
     },
     "lua/gcpkg/cli.lua": {
         "category": "microkernel_security_denylist",
@@ -183,6 +183,7 @@ EXEMPTIONS = {
 
     # --- 6. Authorized explicit external/OS package channels (`plugins/channels/*`) ---
     "plugins/channels/apk/features.yaml": {"category": "authorized_channel", "allowed_tags": {"wildcard_fs_read", "allow_external_symlink"}, "reason": "Explicit OS package manager channel (apk)."},
+    "plugins/channels/apt/facts.yaml": {"category": "authorized_channel", "allowed_tags": {"unix_host_path"}, "reason": "APT host keyring/sources.list.d and /etc/os-release paths for authorized custom APT repo configuration (e.g. apt.llvm.org)."},
     "plugins/channels/apt/features.yaml": {"category": "authorized_channel", "allowed_tags": {"wildcard_fs_read", "allow_external_symlink"}, "reason": "Explicit OS package manager channel (apt)."},
     "plugins/channels/brew/features.yaml": {"category": "authorized_channel", "allowed_tags": {"wildcard_fs_read", "allow_external_symlink"}, "reason": "Explicit OS package manager channel (brew)."},
     "plugins/channels/choco/features.yaml": {"category": "authorized_channel", "allowed_tags": {"wildcard_fs_read", "allow_external_symlink"}, "reason": "Explicit OS package manager channel (choco)."},

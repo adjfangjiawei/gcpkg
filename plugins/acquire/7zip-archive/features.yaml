@@ -6,6 +6,7 @@ artifact_profile: none
 provides:
   - "@container:7z"
   - "@container:zip"
+default_provider: true
 stage0_dep_overrides:
   "ports/7zip--ip7zip": { mode: "external" }
 cache_impact: transport

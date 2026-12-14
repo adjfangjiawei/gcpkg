@@ -6,11 +6,131 @@
 --     incompatible compiler families in one link closure while allowing GCC-only `.so` shared libs!).
 --   - Registers `post_build` hook for compdb conversion + `toolchain`/`triplet`/`compdb`/`doctor` CLI!
 local util = require("gcpkg.util")
+local yaml = require("gcpkg.yaml")
 local abi = require("gcpkg.abi")
+local version = require("gcpkg.version")
 local log = require("gcpkg.log")
 
+-- Domain C/C++ Runtime ABI & Link-Closure Verifiers (supplied to gcpkg.sim_env via formal hooks;
+-- keeps microkernel lua/gcpkg/{formal,sim_env}.lua 100% domain-pure per Red Line 1!).
+local function verify_cxx_host_abi(artAbi, targetHost)
+    local diags = {}
+    if type(artAbi) ~= "table" or not targetHost then return diags end
+    local rt = targetHost.runtime or {}
+    if artAbi.os and rt.os and artAbi.os ~= rt.os then
+        diags[#diags + 1] = { code = "E_OS_MISMATCH", message = "artifact os=" .. tostring(artAbi.os) .. " != host os=" .. tostring(rt.os) }
+    end
+    if artAbi.arch and rt.arch and artAbi.arch ~= rt.arch then
+        diags[#diags + 1] = { code = "E_ARCH_MISMATCH", message = "artifact arch=" .. tostring(artAbi.arch) .. " != host arch=" .. tostring(rt.arch) }
+    end
+    if artAbi.libc and rt.libc and artAbi.libc ~= rt.libc then
+        diags[#diags + 1] = { code = "E_LIBC_MISMATCH", message = "artifact libc=" .. tostring(artAbi.libc) .. " != host libc=" .. tostring(rt.libc) }
+    elseif artAbi.libc == "glibc" and artAbi.min_glibc and rt.max_glibc then
+        if version.compare(artAbi.min_glibc, rt.max_glibc) > 0 then
+            diags[#diags + 1] = {
+                code = "E_GLIBC_TOO_OLD",
+                message = "artifact requires GLIBC_" .. tostring(artAbi.min_glibc) .. " > host max GLIBC_" .. tostring(rt.max_glibc),
+            }
+        end
+    end
+    if artAbi.stdlib then
+        local storeStd = rt.store_runtimes and rt.store_runtimes[artAbi.stdlib] or nil
+        if artAbi.stdlib == "libstdc++" then
+            if rt.stdlib ~= "libstdc++" and not storeStd then
+                diags[#diags + 1] = {
+                    code = "E_CXX_STDLIB_MISMATCH",
+                    message = "artifact requires libstdc++ but host '" .. tostring(targetHost.name) .. "' provides " .. tostring(rt.stdlib) .. " (and no store libstdc++ deployed)",
+                }
+            else
+                local effMaxGlibcxx = (storeStd and storeStd.max_glibcxx) or rt.max_glibcxx
+                local effMaxCxxabi = (storeStd and storeStd.max_cxxabi) or rt.max_cxxabi
+                local effCxx11 = (storeStd and storeStd.cxx11_abi ~= nil) and storeStd.cxx11_abi or rt.cxx11_abi
+                if artAbi.min_glibcxx and effMaxGlibcxx and version.compare(artAbi.min_glibcxx, effMaxGlibcxx) > 0 then
+                    diags[#diags + 1] = {
+                        code = "E_GLIBCXX_TOO_OLD",
+                        message = "artifact requires GLIBCXX_" .. tostring(artAbi.min_glibcxx)
+                                  .. " > host '" .. tostring(targetHost.name) .. "' max GLIBCXX_" .. tostring(effMaxGlibcxx),
+                    }
+                end
+                if artAbi.min_cxxabi and effMaxCxxabi and version.compare(artAbi.min_cxxabi, effMaxCxxabi) > 0 then
+                    diags[#diags + 1] = {
+                        code = "E_GLIBCXX_TOO_OLD",
+                        message = "artifact requires CXXABI_" .. tostring(artAbi.min_cxxabi)
+                                  .. " > host max CXXABI_" .. tostring(effMaxCxxabi),
+                    }
+                end
+                if artAbi.cxx11_abi ~= nil and effCxx11 ~= nil and tonumber(artAbi.cxx11_abi) ~= tonumber(effCxx11) then
+                    diags[#diags + 1] = {
+                        code = "E_CXX11_ABI_MISMATCH",
+                        message = "artifact _GLIBCXX_USE_CXX11_ABI=" .. tostring(artAbi.cxx11_abi)
+                                  .. " != host " .. tostring(effCxx11),
+                    }
+                end
+            end
+        elseif artAbi.stdlib == "libc++" then
+            if rt.stdlib ~= "libc++" and not storeStd then
+                diags[#diags + 1] = {
+                    code = "E_CXX_STDLIB_MISMATCH",
+                    message = "artifact requires libc++ but host '" .. tostring(targetHost.name) .. "' has " .. tostring(rt.stdlib) .. " and no store libc++ deployed",
+                }
+            end
+        elseif artAbi.stdlib == "msvc-stl" then
+            if rt.stdlib ~= "msvc-stl" then
+                diags[#diags + 1] = {
+                    code = "E_CXX_STDLIB_MISMATCH",
+                    message = "artifact requires msvc-stl != host " .. tostring(rt.stdlib),
+                }
+            elseif artAbi.crt_linkage and rt.crt_linkage and artAbi.crt_linkage ~= rt.crt_linkage then
+                diags[#diags + 1] = {
+                    code = "E_MSVC_CRT_MIX",
+                    message = "artifact MSVC CRT /" .. tostring(artAbi.crt_linkage) .. " != host /" .. tostring(rt.crt_linkage),
+                }
+            end
+        end
+    end
+    return diags
+end
+
+local function verify_cxx_link_closure(abiList)
+    local diags = {}
+    local seenStdlib, seenCxx11, seenCrt = nil, nil, nil
+    for _, item in ipairs(abiList or {}) do
+        local a = (type(item) == "table" and item.abi) or item
+        if type(a) == "table" and a.stdlib then
+            if seenStdlib and seenStdlib ~= a.stdlib then
+                diags[#diags + 1] = {
+                    code = "E_CXX_STDLIB_MISMATCH",
+                    message = "link closure mixes C++ stdlib '" .. tostring(seenStdlib) .. "' and '" .. tostring(a.stdlib) .. "' (" .. tostring(item.port_id or "?") .. ")",
+                }
+            end
+            seenStdlib = a.stdlib
+            if a.stdlib == "libstdc++" and a.cxx11_abi ~= nil then
+                if seenCxx11 ~= nil and seenCxx11 ~= tonumber(a.cxx11_abi) then
+                    diags[#diags + 1] = {
+                        code = "E_CXX11_ABI_MISMATCH",
+                        message = "link closure mixes _GLIBCXX_USE_CXX11_ABI=0 and 1",
+                    }
+                end
+                seenCxx11 = tonumber(a.cxx11_abi)
+            end
+            if a.stdlib == "msvc-stl" and a.crt_linkage then
+                if seenCrt and seenCrt ~= a.crt_linkage then
+                    diags[#diags + 1] = {
+                        code = "E_MSVC_CRT_MIX",
+                        message = "link closure mixes MSVC /" .. tostring(seenCrt) .. " and /" .. tostring(a.crt_linkage),
+                    }
+                end
+                seenCrt = a.crt_linkage
+            end
+        end
+    end
+    return diags
+end
+
 return {
-    init = function(scope, _)
+    init = function(scope, manifest)
+        local fs = scope:fs()
+        local facts = yaml.parse(fs.read(util.join(manifest.prefix, "share", "gcpkg", "facts.yaml")) or "") or {}
         local profileApi = scope:use("@profile")
         local driver = scope:use("@c-driver")
         local compdbApi = scope:use("plugins/toolchain/compdb")
@@ -115,18 +235,8 @@ return {
                     .. table.concat(famKeys, " vs ") .. "); build non-default compiler ports as [shared] (.so)"
             end
             -- Cross-port link/symbol/SONAME conflict check (§8.11 Contract 7 / AC-049).
-            -- Keeps microkernel 100% opaque while blocking ABI-colliding C/C++ providers in one link closure.
-            local KNOWN_LINK_GROUPS = {
-                ["ports/openssl"] = "libssl_libcrypto",
-                ["ports/boringssl--google"] = "libssl_libcrypto",
-                ["ports/libressl"] = "libssl_libcrypto",
-                ["ports/zlib--madler"] = "libz",
-                ["ports/zlib-ng"] = "libz",
-                ["ports/libjpeg-turbo"] = "libjpeg",
-                ["ports/libjpeg"] = "libjpeg",
-                ["ports/mariadb"] = "libmysqlclient",
-                ["ports/mysql"] = "libmysqlclient",
-            }
+            -- Reads link-group table from facts.yaml (zero static data in Lua).
+            local knownLinkGroups = facts.known_link_groups or {}
             local seenIdentity = {}
             for _, m in ipairs(nodes or {}) do
                 if type(m) == "table" and m.exports_link_artifacts ~= false then
@@ -137,8 +247,8 @@ return {
                     if m.soname_identity then ids[#ids + 1] = "soname:" .. tostring(m.soname_identity) end
                     if m.exported_namespace then ids[#ids + 1] = "ns:" .. tostring(m.exported_namespace) end
                     if m.include_namespace then ids[#ids + 1] = "inc:" .. tostring(m.include_namespace) end
-                    if KNOWN_LINK_GROUPS[fam] then
-                        ids[#ids + 1] = "link:" .. KNOWN_LINK_GROUPS[fam]
+                    if knownLinkGroups[fam] then
+                        ids[#ids + 1] = "link:" .. knownLinkGroups[fam]
                     end
                     for _, lid in ipairs(ids) do
                         local prev = seenIdentity[lid]
@@ -263,8 +373,38 @@ return {
             return (okCc and okCxx and okPc) and 0 or 1
         end
 
+        local driftSpec = (type(facts.formal_faults) == "table" and facts.formal_faults.cpp_stdlib_drift) or {}
+        local formalFaultHandlers = {
+            cpp_stdlib_drift = function(world, fctx)
+                local rootFm = fctx.root_manifest
+                local probeAbi = rootFm and rootFm.abi_requirements or nil
+                if not probeAbi then
+                    if fctx.doc and fctx.doc.abi_surface == "cxx" and rootFm and rootFm.formal_hook == "port.formal_install" then
+                        return {
+                            failed = true,
+                            code = "E_FORMAL_MISSING_ABI_SPEC",
+                            message = "C++ port '" .. tostring(fctx.port_id) .. "' formal_install(ctx) omitted abi_requirements",
+                        }
+                    end
+                    probeAbi = driftSpec.default_probe_abi
+                end
+                local targetRem = world:remote(driftSpec.target_remote)
+                if not targetRem or not probeAbi then return { failed = true, code = "E_FAULT_NOT_CAUGHT", message = "cpp_stdlib_drift remote/probe_abi missing" } end
+                local okC, cDiags = fctx.sim_env.check_host_abi_compat(probeAbi, targetRem, { verify_cxx_host_abi })
+                if not okC and cDiags[1] then
+                    return { handled = true, code = cDiags[1].code, message = cDiags[1].message, invariant = driftSpec.expected_invariant }
+                end
+                return { failed = true, code = "E_FAULT_NOT_CAUGHT", message = "cpp_stdlib_drift was not caught against " .. tostring(driftSpec.target_remote) }
+            end,
+        }
+
         return {
             api = api,
+            formal_env_policy = facts.formal_env_policy,
+            formal_remotes = facts.formal_remotes,
+            formal_abi_verifier = verify_cxx_host_abi,
+            formal_closure_verifier = verify_cxx_link_closure,
+            formal_fault_handlers = formalFaultHandlers,
             hooks = {
                 post_build = { fn = post_build, priority = 30 },
             },

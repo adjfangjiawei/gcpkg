@@ -139,6 +139,12 @@ def audit():
             findings["plugin_missing_build_lua"].append(rel)
         if not any((pdir / f).is_file() for f in ("plugin.lua", "use.lua", "run.lua")):
             findings["plugin_missing_behavior_lua"].append(rel)
+        fy_ptxt = read_text(fy)
+        if re.search(r'\bentry\s*:\s*["\']?share/gcpkg/', fy_ptxt):
+            findings["plugin_double_share_prefix"].append(f"{rel}/features.yaml")
+        b_ptxt = read_text(pdir / "build.lua") if (pdir / "build.lua").is_file() else ""
+        if re.search(r'\b(?:dst|plugin_entry)\s*=\s*["\']share/gcpkg/', b_ptxt):
+            findings["plugin_double_share_prefix"].append(f"{rel}/build.lua")
         for lf in pdir.glob("*.lua"):
             txt = strip_lua_comments(read_text(lf))
             for m in REQ_RE.finditer(txt):
@@ -295,6 +301,7 @@ ZERO_TOLERANCE = {
     "plugin_missing_build_lua",
     "plugin_missing_behavior_lua",
     "plugin_unsafe_require",
+    "plugin_double_share_prefix",
     "missing_build_lua",
     "missing_behavior_lua",
     "use_lua_missing_activate",
@@ -327,6 +334,7 @@ def main():
         ("plugin_missing_build_lua", "Plugin missing build.lua"),
         ("plugin_missing_behavior_lua", "Plugin missing behavior lua"),
         ("plugin_unsafe_require", "Plugin non-safe gcpkg.* require"),
+        ("plugin_double_share_prefix", "Plugin build.lua/features.yaml double-prefixed share/gcpkg/ path"),
         ("missing_build_lua", "Port missing build.lua"),
         ("missing_behavior_lua", "Port missing use/plugin/run.lua (E_PORT_MISSING_BEHAVIOR_LUA)"),
         ("use_lua_missing_activate", "use.lua missing activate()"),

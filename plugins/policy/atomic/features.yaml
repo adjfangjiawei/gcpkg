@@ -12,7 +12,7 @@ exports_link_artifacts: false
 provides:
   - "@check-policy:atomic"
 plugin:
-  entry: "share/gcpkg/plugin.lua"
+  entry: "plugin.lua"
 default_mode: source
 modes:
   source:

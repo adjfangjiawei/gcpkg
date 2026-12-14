@@ -9,7 +9,7 @@ abi_surface: tool
 provides:
   - { cap: "@workspace" }
 plugin:
-  entry: "share/gcpkg/plugin.lua"
+  entry: "plugin.lua"
 permissions:
   exec: true
   env_read:

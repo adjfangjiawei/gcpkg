@@ -2,13 +2,19 @@ schema: 2
 port: plugins/toolchain/pkgconfig
 version: "1.0.0"
 description: "Store package relocatable .pc generator & isolated pkgconf wrapper (depends on ports/pkgconf, zero /usr leak!)"
+artifact_profile: none
 provides:
   - "@pkgconfig"
+stage0_dep_overrides:
+  "ports/pkgconf": { mode: "external" }
 cache_impact: build
 permissions:
   exec: true
 plugin:
   entry: "plugin.lua"
+  files:
+    - "plugin.lua"
+    - "facts.yaml"
 build_dependencies: []
 runtime_dependencies:
   - "ports/pkgconf"

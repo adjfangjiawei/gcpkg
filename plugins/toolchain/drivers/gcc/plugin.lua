@@ -8,8 +8,9 @@ return {
     init = function(scope, manifest)
         local fs = scope:fs()
         local profileApi = scope:use("@profile")
-        local gccDep = scope:dep("ports/gcc--gnu")
         local facts = yaml.parse(fs.read(util.join(manifest.prefix, "share", "gcpkg", "facts.yaml")) or "") or {}
+        local backingPort = tostring(facts.backing_port or "")
+        local gccDep = backingPort ~= "" and scope:dep(backingPort) or nil
         local isWin = (util.path_sep() == ";")
 
         local function resolve_gcc_bin(candidates)
@@ -33,16 +34,18 @@ return {
         end
 
         local function compiler(kind)
-            local name = (kind == "cxx" or kind == "c++") and "g++" or "gcc"
-            local bin = resolve_gcc_bin({ name })
+            local cands = (kind == "cxx" or kind == "c++")
+                and (facts.cxx_candidates or {})
+                or  (facts.cc_candidates or {})
+            local bin = resolve_gcc_bin(cands)
             if not bin then
-                error("E_HOST_TOOL_FORBIDDEN: " .. name .. " missing from installed ports/gcc--gnu")
+                error("E_HOST_TOOL_FORBIDDEN: " .. tostring(cands[1] or kind) .. " missing from installed " .. backingPort)
             end
             return bin
         end
 
         local function linker()
-            return resolve_gcc_bin({ "ld.bfd", "ld" })
+            return resolve_gcc_bin(facts.linker_candidates or {})
         end
 
         -- GCC rejects absolute paths in `-fuse-ld=/abs/path`; omit unless bare name in scope PATH.

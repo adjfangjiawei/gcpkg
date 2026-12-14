@@ -1,0 +1,276 @@
+schema: 1
+version: "23.1.7"
+llvm_major: "23"
+version_range: "23.0.0..29.99.99"
+source:
+  url: "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.7/llvm-project-23.1.7.src.tar.xz"
+  sha256: "dad1251bcc0b96000c6dc68097b571b7de9794cb77c30c0adbd35d297de6923c"
+  strip: 1
+binary_releases:
+  "linux-x86_64":
+    url: "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.7/LLVM-23.1.7-Linux-X64.tar.xz"
+    sha256: "18d3b71c62d87d2593e10fb8043b2c7484f3467fd2628c0055ff4629bfe48d78"
+    strip: 1
+  "linux-aarch64":
+    url: "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.7/LLVM-23.1.7-Linux-ARM64.tar.xz"
+    sha256: "66cef051e42dd9b131130495079886549a51c6c03766636a7ec3d505c04ff153"
+    strip: 1
+  "windows-x86_64":
+    url: "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.7/clang%2Bllvm-23.1.7-x86_64-pc-windows-msvc.tar.xz"
+    sha256: "3e54d03209f260e806a303304766ce1c8451b931f846fbfb94938416c632eac0"
+    strip: 1
+  "windows-aarch64":
+    url: "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.7/clang%2Bllvm-23.1.7-aarch64-pc-windows-msvc.tar.xz"
+    sha256: "68c706884a3f12f1946affcb70f1b35563324a35c0a1c4b8daf1d50f2cb8fd9c"
+    strip: 1
+apt_llvm_org:
+  name: "apt-llvm-org"
+  base_url: "https://apt.llvm.org"
+  major: "23"
+  suite_prefix: "llvm-toolchain"
+  components: "main"
+  architectures: ["amd64", "arm64"]
+  keyring_file: "apt.llvm.org.asc"
+  gpg_key_url: "https://apt.llvm.org/llvm-snapshot.gpg.key"
+  gpg_key_sha256: "8b2a587ffd672c4687e7581dad4b2f6c1bb2ad6b480cd9771ba2ff48e0b8c75d"
+  official_script_url: "https://apt.llvm.org/llvm.sh"
+  official_script_sha256: "03878e08f47b66cc95bc4b544b0db3c6d9ce8d60e6cf2492ae357984330a9eae"
+  default_codename: "noble"
+  supported_codenames: ["bionic", "focal", "jammy", "noble", "plucky", "resolute", "bullseye", "bookworm", "trixie", "forky", "unstable"]
+  packages:
+    - "clang-23"
+    - "lld-23"
+    - "llvm-23"
+    - "llvm-23-tools"
+    - "libclang-rt-23-dev"
+  all_extra_packages:
+    - "clangd-23"
+    - "clang-tidy-23"
+    - "clang-format-23"
+    - "clang-tools-23"
+    - "lldb-23"
+    - "llvm-23-dev"
+    - "libc++-23-dev"
+    - "libc++abi-23-dev"
+    - "libunwind-23-dev"
+    - "libomp-23-dev"
+    - "libpolly-23-dev"
+  virtual_host_bin_dir: "/__gcpkg_sim__/apt-llvm-org/llvm-23/bin"
+deps:
+  cc_bootstrap: "plugins/systems/cc"
+  http_tar: "plugins/acquire/http-tar"
+  source_acquire: "plugins/acquire/source-acquire"
+  http_cap: "@http"
+  hash_cap: "@hash"
+  apt_channel: "plugins/channels/apt"
+  external_channel: "plugins/channels/external"
+  meta_recipe: "plugins/recipe"
+artifacts:
+  meta_marker_rel: "share/gcpkg/llvm-project.meta"
+  formal_exe_marker: "ELF_VIRTUAL_LLVM_23_1_7"
+  formal_lib_marker: "ELF_VIRTUAL_LLVM_LIB_23_1_7"
+  exe_ext_by_os:
+    windows: ".exe"
+    default: ""
+  umbrella_subports:
+    core:
+      - "ports/llvm-project/clang/tools/driver"
+      - "ports/llvm-project/lld/cli"
+      - "ports/llvm-project/llvm/tools/llvm-ar"
+      - "ports/llvm-project/llvm/tools/llvm-nm"
+      - "ports/llvm-project/llvm/tools/llvm-objcopy"
+      - "ports/llvm-project/llvm/tools/llvm-objdump"
+      - "ports/llvm-project/llvm/tools/llvm-readobj"
+      - "ports/llvm-project/llvm/tools/llvm-strings"
+      - "ports/llvm-project/llvm/tools/llvm-rc"
+      - "ports/llvm-project/compiler-rt/builtins"
+    optional:
+      - "ports/llvm-project/clang/tools/clang-format"
+      - "ports/llvm-project/clang/tools/clang-scan-deps"
+      - "ports/llvm-project/clang-tools-extra/clangd"
+      - "ports/llvm-project/clang-tools-extra/clang-tidy"
+      - "ports/llvm-project/openmp"
+      - "ports/llvm-project/lldb"
+      - "ports/llvm-project/polly"
+      - "ports/llvm-project/bolt"
+  external_binaries:
+    - "clang"
+    - "clang++"
+    - "clang-cl"
+    - "ld.lld"
+    - "lld-link"
+    - "lld"
+    - "llvm-ar"
+    - "llvm-ranlib"
+    - "llvm-nm"
+    - "llvm-strip"
+    - "llvm-objcopy"
+    - "llvm-objdump"
+    - "llvm-readelf"
+    - "llvm-strings"
+    - "llvm-rc"
+components:
+  "llvm/config":
+    kind: "config"
+    subdir: "llvm"
+    extract_paths: ["llvm/include/llvm/Config"]
+    include_subdirs: ["include", "include/llvm/Config"]
+    virtual_files: ["include/llvm/Config/config.h", "include/llvm/Config/llvm-config.h", "include/llvm/Config/abi-breaking.h", "include/llvm/Config/Targets.def"]
+  "clang/config":
+    kind: "config"
+    subdir: "clang"
+    extract_paths: ["clang/include/clang/Config"]
+    include_subdirs: ["include", "include/clang/Config"]
+    virtual_files: ["include/clang/Config/config.h", "include/clang/Basic/Version.inc"]
+  "llvm/demangle": { kind: "lib", subdir: "llvm/lib/Demangle", extract_paths: ["llvm/lib/Demangle"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMDemangle"], virtual_files: ["lib/libLLVMDemangle.a"] }
+  "llvm/support": { kind: "lib", subdir: "llvm/lib/Support", extract_paths: ["llvm/lib/Support"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMSupport"], virtual_files: ["lib/libLLVMSupport.a"] }
+  "llvm/targetparser": { kind: "lib", subdir: "llvm/lib/TargetParser", extract_paths: ["llvm/lib/TargetParser"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMTargetParser"], virtual_files: ["lib/libLLVMTargetParser.a"] }
+  "llvm/tablegen": { kind: "lib", subdir: "llvm/lib/TableGen", extract_paths: ["llvm/lib/TableGen"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMTableGen"], virtual_files: ["lib/libLLVMTableGen.a"] }
+  "llvm/binaryformat": { kind: "lib", subdir: "llvm/lib/BinaryFormat", extract_paths: ["llvm/lib/BinaryFormat"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMBinaryFormat"], virtual_files: ["lib/libLLVMBinaryFormat.a"] }
+  "llvm/bitstream": { kind: "lib", subdir: "llvm/lib/Bitstream", extract_paths: ["llvm/lib/Bitstream"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMBitstreamReader"], virtual_files: ["lib/libLLVMBitstreamReader.a"] }
+  "llvm/remarks": { kind: "lib", subdir: "llvm/lib/Remarks", extract_paths: ["llvm/lib/Remarks"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMRemarks"], virtual_files: ["lib/libLLVMRemarks.a"] }
+  "llvm/option": { kind: "lib", subdir: "llvm/lib/Option", extract_paths: ["llvm/lib/Option"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMOption"], virtual_files: ["lib/libLLVMOption.a"] }
+  "llvm/textapi": { kind: "lib", subdir: "llvm/lib/TextAPI", extract_paths: ["llvm/lib/TextAPI"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMTextAPI"], virtual_files: ["lib/libLLVMTextAPI.a"] }
+  "llvm/mc": { kind: "lib", subdir: "llvm/lib/MC", extract_paths: ["llvm/lib/MC"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMMC"], virtual_files: ["lib/libLLVMMC.a"] }
+  "llvm/mca": { kind: "lib", subdir: "llvm/lib/MCA", extract_paths: ["llvm/lib/MCA"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMMCA"], virtual_files: ["lib/libLLVMMCA.a"] }
+  "llvm/ir": { kind: "lib", subdir: "llvm/lib/IR", extract_paths: ["llvm/lib/IR"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMCore"], virtual_files: ["lib/libLLVMCore.a"] }
+  "llvm/irprinter": { kind: "lib", subdir: "llvm/lib/IRPrinter", extract_paths: ["llvm/lib/IRPrinter"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMIRPrinter"], virtual_files: ["lib/libLLVMIRPrinter.a"] }
+  "llvm/bitcode": { kind: "lib", subdir: "llvm/lib/Bitcode", extract_paths: ["llvm/lib/Bitcode"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMBitReader"], virtual_files: ["lib/libLLVMBitReader.a"] }
+  "llvm/asmparser": { kind: "lib", subdir: "llvm/lib/AsmParser", extract_paths: ["llvm/lib/AsmParser"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMAsmParser"], virtual_files: ["lib/libLLVMAsmParser.a"] }
+  "llvm/irreader": { kind: "lib", subdir: "llvm/lib/IRReader", extract_paths: ["llvm/lib/IRReader"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMIRReader"], virtual_files: ["lib/libLLVMIRReader.a"] }
+  "llvm/object": { kind: "lib", subdir: "llvm/lib/Object", extract_paths: ["llvm/lib/Object"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMObject"], virtual_files: ["lib/libLLVMObject.a"] }
+  "llvm/objcopy": { kind: "lib", subdir: "llvm/lib/ObjCopy", extract_paths: ["llvm/lib/ObjCopy"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMObjCopy"], virtual_files: ["lib/libLLVMObjCopy.a"] }
+  "llvm/objectyaml": { kind: "lib", subdir: "llvm/lib/ObjectYAML", extract_paths: ["llvm/lib/ObjectYAML"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMObjectYAML"], virtual_files: ["lib/libLLVMObjectYAML.a"] }
+  "llvm/debuginfo": { kind: "lib", subdir: "llvm/lib/DebugInfo", extract_paths: ["llvm/lib/DebugInfo"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMDebugInfoDWARF"], virtual_files: ["lib/libLLVMDebugInfoDWARF.a"] }
+  "llvm/debuginfod": { kind: "lib", subdir: "llvm/lib/Debuginfod", extract_paths: ["llvm/lib/Debuginfod"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMDebuginfod"], virtual_files: ["lib/libLLVMDebuginfod.a"] }
+  "llvm/dwarflinker": { kind: "lib", subdir: "llvm/lib/DWARFLinker", extract_paths: ["llvm/lib/DWARFLinker"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMDWARFLinker"], virtual_files: ["lib/libLLVMDWARFLinker.a"] }
+  "llvm/dwp": { kind: "lib", subdir: "llvm/lib/DWP", extract_paths: ["llvm/lib/DWP"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMDWP"], virtual_files: ["lib/libLLVMDWP.a"] }
+  "llvm/linker": { kind: "lib", subdir: "llvm/lib/Linker", extract_paths: ["llvm/lib/Linker"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMLinker"], virtual_files: ["lib/libLLVMLinker.a"] }
+  "llvm/profiledata": { kind: "lib", subdir: "llvm/lib/ProfileData", extract_paths: ["llvm/lib/ProfileData"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMProfileData"], virtual_files: ["lib/libLLVMProfileData.a"] }
+  "llvm/analysis": { kind: "lib", subdir: "llvm/lib/Analysis", extract_paths: ["llvm/lib/Analysis"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMAnalysis"], virtual_files: ["lib/libLLVMAnalysis.a"] }
+  "llvm/transforms": { kind: "lib", subdir: "llvm/lib/Transforms", extract_paths: ["llvm/lib/Transforms"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMTransformUtils"], virtual_files: ["lib/libLLVMTransformUtils.a"] }
+  "llvm/codegentypes": { kind: "lib", subdir: "llvm/lib/CodeGenTypes", extract_paths: ["llvm/lib/CodeGenTypes"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMCodeGenTypes"], virtual_files: ["lib/libLLVMCodeGenTypes.a"] }
+  "llvm/codegen": { kind: "lib", subdir: "llvm/lib/CodeGen", extract_paths: ["llvm/lib/CodeGen"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMCodeGen"], virtual_files: ["lib/libLLVMCodeGen.a"] }
+  "llvm/target": { kind: "lib", subdir: "llvm/lib/Target", extract_paths: ["llvm/lib/Target"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMTarget"], virtual_files: ["lib/libLLVMTarget.a"] }
+  "llvm/passes": { kind: "lib", subdir: "llvm/lib/Passes", extract_paths: ["llvm/lib/Passes"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMPasses"], virtual_files: ["lib/libLLVMPasses.a"] }
+  "llvm/lto": { kind: "lib", subdir: "llvm/lib/LTO", extract_paths: ["llvm/lib/LTO"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMLTO"], virtual_files: ["lib/libLLVMLTO.a"] }
+  "llvm/dtlto": { kind: "lib", subdir: "llvm/lib/DTLTO", extract_paths: ["llvm/lib/DTLTO"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMDTLTO"], virtual_files: ["lib/libLLVMDTLTO.a"] }
+  "llvm/executionengine": { kind: "lib", subdir: "llvm/lib/ExecutionEngine", extract_paths: ["llvm/lib/ExecutionEngine"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMExecutionEngine"], virtual_files: ["lib/libLLVMExecutionEngine.a"] }
+  "llvm/cas": { kind: "lib", subdir: "llvm/lib/CAS", extract_paths: ["llvm/lib/CAS"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMCAS"], virtual_files: ["lib/libLLVMCAS.a"] }
+  "llvm/cgdata": { kind: "lib", subdir: "llvm/lib/CGData", extract_paths: ["llvm/lib/CGData"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMCGData"], virtual_files: ["lib/libLLVMCGData.a"] }
+  "llvm/frontend": { kind: "lib", subdir: "llvm/lib/Frontend", extract_paths: ["llvm/lib/Frontend"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMFrontendOpenMP"], virtual_files: ["lib/libLLVMFrontendOpenMP.a"] }
+  "llvm/http": { kind: "lib", subdir: "llvm/lib/HTTP", extract_paths: ["llvm/lib/HTTP"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMHTTP"], virtual_files: ["lib/libLLVMHTTP.a"] }
+  "llvm/interfacestub": { kind: "lib", subdir: "llvm/lib/InterfaceStub", extract_paths: ["llvm/lib/InterfaceStub"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMInterfaceStub"], virtual_files: ["lib/libLLVMInterfaceStub.a"] }
+  "llvm/lineeditor": { kind: "lib", subdir: "llvm/lib/LineEditor", extract_paths: ["llvm/lib/LineEditor"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMLineEditor"], virtual_files: ["lib/libLLVMLineEditor.a"] }
+  "llvm/sandboxir": { kind: "lib", subdir: "llvm/lib/SandboxIR", extract_paths: ["llvm/lib/SandboxIR"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMSandboxIR"], virtual_files: ["lib/libLLVMSandboxIR.a"] }
+  "llvm/telemetry": { kind: "lib", subdir: "llvm/lib/Telemetry", extract_paths: ["llvm/lib/Telemetry"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMTelemetry"], virtual_files: ["lib/libLLVMTelemetry.a"] }
+  "llvm/windowsdriver": { kind: "lib", subdir: "llvm/lib/WindowsDriver", extract_paths: ["llvm/lib/WindowsDriver"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMWindowsDriver"], virtual_files: ["lib/libLLVMWindowsDriver.a"] }
+  "llvm/windowsmanifest": { kind: "lib", subdir: "llvm/lib/WindowsManifest", extract_paths: ["llvm/lib/WindowsManifest"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMWindowsManifest"], virtual_files: ["lib/libLLVMWindowsManifest.a"] }
+  "llvm/xray": { kind: "lib", subdir: "llvm/lib/XRay", extract_paths: ["llvm/lib/XRay"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMXRay"], virtual_files: ["lib/libLLVMXRay.a"] }
+  "llvm/abi": { kind: "lib", subdir: "llvm/lib/ABI", extract_paths: ["llvm/lib/ABI"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMABI"], virtual_files: ["lib/libLLVMABI.a"] }
+  "llvm/tools/llvm-tblgen": { kind: "tool", subdir: "llvm/tools/llvm-tblgen", extract_paths: ["llvm/tools/llvm-tblgen"], binaries: ["llvm-tblgen"] }
+  "llvm/tools/llvm-ar": { kind: "tool", subdir: "llvm/tools/llvm-ar", extract_paths: ["llvm/tools/llvm-ar"], binaries: ["llvm-ar", "llvm-ranlib", "llvm-lib", "llvm-dlltool"] }
+  "llvm/tools/llvm-nm": { kind: "tool", subdir: "llvm/tools/llvm-nm", extract_paths: ["llvm/tools/llvm-nm"], binaries: ["llvm-nm"] }
+  "llvm/tools/llvm-objcopy": { kind: "tool", subdir: "llvm/tools/llvm-objcopy", extract_paths: ["llvm/tools/llvm-objcopy"], binaries: ["llvm-objcopy", "llvm-strip"] }
+  "llvm/tools/llvm-objdump": { kind: "tool", subdir: "llvm/tools/llvm-objdump", extract_paths: ["llvm/tools/llvm-objdump"], binaries: ["llvm-objdump"] }
+  "llvm/tools/llvm-readobj": { kind: "tool", subdir: "llvm/tools/llvm-readobj", extract_paths: ["llvm/tools/llvm-readobj"], binaries: ["llvm-readobj", "llvm-readelf"] }
+  "llvm/tools/llvm-strings": { kind: "tool", subdir: "llvm/tools/llvm-strings", extract_paths: ["llvm/tools/llvm-strings"], binaries: ["llvm-strings"] }
+  "llvm/tools/llvm-symbolizer": { kind: "tool", subdir: "llvm/tools/llvm-symbolizer", extract_paths: ["llvm/tools/llvm-symbolizer"], binaries: ["llvm-symbolizer", "llvm-addr2line"] }
+  "llvm/tools/llvm-rc": { kind: "tool", subdir: "llvm/tools/llvm-rc", extract_paths: ["llvm/tools/llvm-rc"], binaries: ["llvm-rc", "llvm-windres"] }
+  "llvm/tools/llvm-mt": { kind: "tool", subdir: "llvm/tools/llvm-mt", extract_paths: ["llvm/tools/llvm-mt"], binaries: ["llvm-mt"] }
+  "llvm/tools/llvm-cvtres": { kind: "tool", subdir: "llvm/tools/llvm-cvtres", extract_paths: ["llvm/tools/llvm-cvtres"], binaries: ["llvm-cvtres"] }
+  "llvm/tools/llvm-size": { kind: "tool", subdir: "llvm/tools/llvm-size", extract_paths: ["llvm/tools/llvm-size"], binaries: ["llvm-size"] }
+  "llvm/tools/llvm-cxxfilt": { kind: "tool", subdir: "llvm/tools/llvm-cxxfilt", extract_paths: ["llvm/tools/llvm-cxxfilt"], binaries: ["llvm-cxxfilt"] }
+  "llvm/tools/llvm-dwarfdump": { kind: "tool", subdir: "llvm/tools/llvm-dwarfdump", extract_paths: ["llvm/tools/llvm-dwarfdump"], binaries: ["llvm-dwarfdump"] }
+  "llvm/tools/llvm-profdata": { kind: "tool", subdir: "llvm/tools/llvm-profdata", extract_paths: ["llvm/tools/llvm-profdata"], binaries: ["llvm-profdata"] }
+  "llvm/tools/llvm-cov": { kind: "tool", subdir: "llvm/tools/llvm-cov", extract_paths: ["llvm/tools/llvm-cov"], binaries: ["llvm-cov"] }
+  "llvm/tools/llvm-link": { kind: "tool", subdir: "llvm/tools/llvm-link", extract_paths: ["llvm/tools/llvm-link"], binaries: ["llvm-link"] }
+  "llvm/tools/llvm-as": { kind: "tool", subdir: "llvm/tools/llvm-as", extract_paths: ["llvm/tools/llvm-as"], binaries: ["llvm-as"] }
+  "llvm/tools/llvm-dis": { kind: "tool", subdir: "llvm/tools/llvm-dis", extract_paths: ["llvm/tools/llvm-dis"], binaries: ["llvm-dis"] }
+  "llvm/tools/llc": { kind: "tool", subdir: "llvm/tools/llc", extract_paths: ["llvm/tools/llc"], binaries: ["llc"] }
+  "llvm/tools/lli": { kind: "tool", subdir: "llvm/tools/lli", extract_paths: ["llvm/tools/lli"], binaries: ["lli"] }
+  "llvm/tools/opt": { kind: "tool", subdir: "llvm/tools/opt", extract_paths: ["llvm/tools/opt"], binaries: ["opt"] }
+  "llvm/tools/llvm-mc": { kind: "tool", subdir: "llvm/tools/llvm-mc", extract_paths: ["llvm/tools/llvm-mc"], binaries: ["llvm-mc"] }
+  "llvm/tools/llvm-config": { kind: "tool", subdir: "llvm/tools/llvm-config", extract_paths: ["llvm/tools/llvm-config"], binaries: ["llvm-config"] }
+  "llvm/tools/llvm-pdbutil": { kind: "tool", subdir: "llvm/tools/llvm-pdbutil", extract_paths: ["llvm/tools/llvm-pdbutil"], binaries: ["llvm-pdbutil"] }
+  "llvm/tools/llvm-undname": { kind: "tool", subdir: "llvm/tools/llvm-undname", extract_paths: ["llvm/tools/llvm-undname"], binaries: ["llvm-undname"] }
+  "llvm/tools/dsymutil": { kind: "tool", subdir: "llvm/tools/dsymutil", extract_paths: ["llvm/tools/dsymutil"], binaries: ["dsymutil"] }
+  "llvm/tools/llvm-lipo": { kind: "tool", subdir: "llvm/tools/llvm-lipo", extract_paths: ["llvm/tools/llvm-lipo"], binaries: ["llvm-lipo"] }
+  "clang/basic": { kind: "lib", subdir: "clang/lib/Basic", extract_paths: ["clang/lib/Basic"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["clangBasic"], virtual_files: ["lib/libclangBasic.a"] }
+  "clang/lex": { kind: "lib", subdir: "clang/lib/Lex", extract_paths: ["clang/lib/Lex"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["clangLex"], virtual_files: ["lib/libclangLex.a"] }
+  "clang/ast": { kind: "lib", subdir: "clang/lib/AST", extract_paths: ["clang/lib/AST"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["clangAST"], virtual_files: ["lib/libclangAST.a"] }
+  "clang/astmatchers": { kind: "lib", subdir: "clang/lib/ASTMatchers", extract_paths: ["clang/lib/ASTMatchers"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["clangASTMatchers"], virtual_files: ["lib/libclangASTMatchers.a"] }
+  "clang/analysis": { kind: "lib", subdir: "clang/lib/Analysis", extract_paths: ["clang/lib/Analysis"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["clangAnalysis"], virtual_files: ["lib/libclangAnalysis.a"] }
+  "clang/edit": { kind: "lib", subdir: "clang/lib/Edit", extract_paths: ["clang/lib/Edit"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["clangEdit"], virtual_files: ["lib/libclangEdit.a"] }
+  "clang/rewrite": { kind: "lib", subdir: "clang/lib/Rewrite", extract_paths: ["clang/lib/Rewrite"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["clangRewrite"], virtual_files: ["lib/libclangRewrite.a"] }
+  "clang/sema": { kind: "lib", subdir: "clang/lib/Sema", extract_paths: ["clang/lib/Sema"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["clangSema"], virtual_files: ["lib/libclangSema.a"] }
+  "clang/parse": { kind: "lib", subdir: "clang/lib/Parse", extract_paths: ["clang/lib/Parse"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["clangParse"], virtual_files: ["lib/libclangParse.a"] }
+  "clang/serialization": { kind: "lib", subdir: "clang/lib/Serialization", extract_paths: ["clang/lib/Serialization"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["clangSerialization"], virtual_files: ["lib/libclangSerialization.a"] }
+  "clang/driver": { kind: "lib", subdir: "clang/lib/Driver", extract_paths: ["clang/lib/Driver"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["clangDriver"], virtual_files: ["lib/libclangDriver.a"] }
+  "clang/frontend": { kind: "lib", subdir: "clang/lib/Frontend", extract_paths: ["clang/lib/Frontend"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["clangFrontend"], virtual_files: ["lib/libclangFrontend.a"] }
+  "clang/codegen": { kind: "lib", subdir: "clang/lib/CodeGen", extract_paths: ["clang/lib/CodeGen"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["clangCodeGen"], virtual_files: ["lib/libclangCodeGen.a"] }
+  "clang/tooling": { kind: "lib", subdir: "clang/lib/Tooling", extract_paths: ["clang/lib/Tooling"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["clangTooling"], virtual_files: ["lib/libclangTooling.a"] }
+  "clang/format": { kind: "lib", subdir: "clang/lib/Format", extract_paths: ["clang/lib/Format"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["clangFormat"], virtual_files: ["lib/libclangFormat.a"] }
+  "clang/index": { kind: "lib", subdir: "clang/lib/Index", extract_paths: ["clang/lib/Index"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["clangIndex"], virtual_files: ["lib/libclangIndex.a"] }
+  "clang/staticanalyzer": { kind: "lib", subdir: "clang/lib/StaticAnalyzer", extract_paths: ["clang/lib/StaticAnalyzer"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["clangStaticAnalyzer"], virtual_files: ["lib/libclangStaticAnalyzer.a"] }
+  "clang/libclang": { kind: "lib", subdir: "clang/tools/libclang", extract_paths: ["clang/tools/libclang"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["libclang"], virtual_files: ["lib/libclang.so"] }
+  "clang/tools/clang-tblgen": { kind: "tool", subdir: "clang/utils/TableGen", extract_paths: ["clang/utils/TableGen"], binaries: ["clang-tblgen"] }
+  "clang/tools/driver": { kind: "tool", subdir: "clang/tools/driver", extract_paths: ["clang/tools/driver"], binaries: ["clang", "clang++", "clang-cl", "clang-cpp"] }
+  "clang/tools/clang-format": { kind: "tool", subdir: "clang/tools/clang-format", extract_paths: ["clang/tools/clang-format"], binaries: ["clang-format"] }
+  "clang/tools/clang-scan-deps": { kind: "tool", subdir: "clang/tools/clang-scan-deps", extract_paths: ["clang/tools/clang-scan-deps"], binaries: ["clang-scan-deps"] }
+  "clang/tools/clang-check": { kind: "tool", subdir: "clang/tools/clang-check", extract_paths: ["clang/tools/clang-check"], binaries: ["clang-check"] }
+  "clang/tools/clang-repl": { kind: "tool", subdir: "clang/tools/clang-repl", extract_paths: ["clang/tools/clang-repl"], binaries: ["clang-repl"] }
+  "clang/tools/clang-refactor": { kind: "tool", subdir: "clang/tools/clang-refactor", extract_paths: ["clang/tools/clang-refactor"], binaries: ["clang-refactor"] }
+  "clang-tools-extra/clangd": { kind: "tool", subdir: "clang-tools-extra/clangd", extract_paths: ["clang-tools-extra/clangd"], binaries: ["clangd"] }
+  "clang-tools-extra/clang-tidy": { kind: "tool", subdir: "clang-tools-extra/clang-tidy", extract_paths: ["clang-tools-extra/clang-tidy"], binaries: ["clang-tidy"] }
+  "lld/common": { kind: "lib", subdir: "lld/Common", extract_paths: ["lld/Common"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["lldCommon"], virtual_files: ["lib/liblldCommon.a"] }
+  "lld/elf": { kind: "lib", subdir: "lld/ELF", extract_paths: ["lld/ELF"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["lldELF"], virtual_files: ["lib/liblldELF.a"] }
+  "lld/coff": { kind: "lib", subdir: "lld/COFF", extract_paths: ["lld/COFF"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["lldCOFF"], virtual_files: ["lib/liblldCOFF.a"] }
+  "lld/macho": { kind: "lib", subdir: "lld/MachO", extract_paths: ["lld/MachO"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["lldMachO"], virtual_files: ["lib/liblldMachO.a"] }
+  "lld/wasm": { kind: "lib", subdir: "lld/wasm", extract_paths: ["lld/wasm"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["lldWasm"], virtual_files: ["lib/liblldWasm.a"] }
+  "lld/mingw": { kind: "lib", subdir: "lld/MinGW", extract_paths: ["lld/MinGW"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["lldMinGW"], virtual_files: ["lib/liblldMinGW.a"] }
+  "lld/cli": { kind: "tool", subdir: "lld/tools/lld", extract_paths: ["lld/tools/lld"], binaries: ["ld.lld", "lld-link", "ld64.lld", "wasm-ld", "lld"] }
+  "compiler-rt/builtins": { kind: "lib", subdir: "compiler-rt/lib/builtins", extract_paths: ["compiler-rt/lib/builtins"], include_subdirs: ["include"], lib_subdirs: ["lib/clang/23/lib"], libs: ["clang_rt.builtins"], virtual_files: ["lib/clang/23/lib/libclang_rt.builtins.a"] }
+  "compiler-rt/sanitizer-common": { kind: "lib", subdir: "compiler-rt/lib/sanitizer_common", extract_paths: ["compiler-rt/lib/sanitizer_common"], include_subdirs: ["include"], lib_subdirs: ["lib/clang/23/lib"], libs: ["clang_rt.sanitizer_common"], virtual_files: ["lib/clang/23/lib/libclang_rt.sanitizer_common.a"] }
+  "compiler-rt/interception": { kind: "lib", subdir: "compiler-rt/lib/interception", extract_paths: ["compiler-rt/lib/interception"], include_subdirs: ["include"], lib_subdirs: ["lib/clang/23/lib"], libs: ["clang_rt.interception"], virtual_files: ["lib/clang/23/lib/libclang_rt.interception.a"] }
+  "compiler-rt/asan": { kind: "lib", subdir: "compiler-rt/lib/asan", extract_paths: ["compiler-rt/lib/asan"], include_subdirs: ["include"], lib_subdirs: ["lib/clang/23/lib"], libs: ["clang_rt.asan"], virtual_files: ["lib/clang/23/lib/libclang_rt.asan.a"] }
+  "compiler-rt/tsan": { kind: "lib", subdir: "compiler-rt/lib/tsan", extract_paths: ["compiler-rt/lib/tsan"], include_subdirs: ["include"], lib_subdirs: ["lib/clang/23/lib"], libs: ["clang_rt.tsan"], virtual_files: ["lib/clang/23/lib/libclang_rt.tsan.a"] }
+  "compiler-rt/msan": { kind: "lib", subdir: "compiler-rt/lib/msan", extract_paths: ["compiler-rt/lib/msan"], include_subdirs: ["include"], lib_subdirs: ["lib/clang/23/lib"], libs: ["clang_rt.msan"], virtual_files: ["lib/clang/23/lib/libclang_rt.msan.a"] }
+  "compiler-rt/lsan": { kind: "lib", subdir: "compiler-rt/lib/lsan", extract_paths: ["compiler-rt/lib/lsan"], include_subdirs: ["include"], lib_subdirs: ["lib/clang/23/lib"], libs: ["clang_rt.lsan"], virtual_files: ["lib/clang/23/lib/libclang_rt.lsan.a"] }
+  "compiler-rt/ubsan": { kind: "lib", subdir: "compiler-rt/lib/ubsan", extract_paths: ["compiler-rt/lib/ubsan"], include_subdirs: ["include"], lib_subdirs: ["lib/clang/23/lib"], libs: ["clang_rt.ubsan"], virtual_files: ["lib/clang/23/lib/libclang_rt.ubsan.a"] }
+  "compiler-rt/ubsan-minimal": { kind: "lib", subdir: "compiler-rt/lib/ubsan_minimal", extract_paths: ["compiler-rt/lib/ubsan_minimal"], include_subdirs: ["include"], lib_subdirs: ["lib/clang/23/lib"], libs: ["clang_rt.ubsan_minimal"], virtual_files: ["lib/clang/23/lib/libclang_rt.ubsan_minimal.a"] }
+  "compiler-rt/hwasan": { kind: "lib", subdir: "compiler-rt/lib/hwasan", extract_paths: ["compiler-rt/lib/hwasan"], include_subdirs: ["include"], lib_subdirs: ["lib/clang/23/lib"], libs: ["clang_rt.hwasan"], virtual_files: ["lib/clang/23/lib/libclang_rt.hwasan.a"] }
+  "compiler-rt/dfsan": { kind: "lib", subdir: "compiler-rt/lib/dfsan", extract_paths: ["compiler-rt/lib/dfsan"], include_subdirs: ["include"], lib_subdirs: ["lib/clang/23/lib"], libs: ["clang_rt.dfsan"], virtual_files: ["lib/clang/23/lib/libclang_rt.dfsan.a"] }
+  "compiler-rt/cfi": { kind: "lib", subdir: "compiler-rt/lib/cfi", extract_paths: ["compiler-rt/lib/cfi"], include_subdirs: ["include"], lib_subdirs: ["lib/clang/23/lib"], libs: ["clang_rt.cfi"], virtual_files: ["lib/clang/23/lib/libclang_rt.cfi.a"] }
+  "compiler-rt/fuzzer": { kind: "lib", subdir: "compiler-rt/lib/fuzzer", extract_paths: ["compiler-rt/lib/fuzzer"], include_subdirs: ["include"], lib_subdirs: ["lib/clang/23/lib"], libs: ["clang_rt.fuzzer"], virtual_files: ["lib/clang/23/lib/libclang_rt.fuzzer.a"] }
+  "compiler-rt/profile": { kind: "lib", subdir: "compiler-rt/lib/profile", extract_paths: ["compiler-rt/lib/profile"], include_subdirs: ["include"], lib_subdirs: ["lib/clang/23/lib"], libs: ["clang_rt.profile"], virtual_files: ["lib/clang/23/lib/libclang_rt.profile.a"] }
+  "compiler-rt/xray": { kind: "lib", subdir: "compiler-rt/lib/xray", extract_paths: ["compiler-rt/lib/xray"], include_subdirs: ["include"], lib_subdirs: ["lib/clang/23/lib"], libs: ["clang_rt.xray"], virtual_files: ["lib/clang/23/lib/libclang_rt.xray.a"] }
+  "compiler-rt/scudo": { kind: "lib", subdir: "compiler-rt/lib/scudo", extract_paths: ["compiler-rt/lib/scudo"], include_subdirs: ["include"], lib_subdirs: ["lib/clang/23/lib"], libs: ["clang_rt.scudo_standalone"], virtual_files: ["lib/clang/23/lib/libclang_rt.scudo_standalone.a"] }
+  "compiler-rt/gwp-asan": { kind: "lib", subdir: "compiler-rt/lib/gwp_asan", extract_paths: ["compiler-rt/lib/gwp_asan"], include_subdirs: ["include"], lib_subdirs: ["lib/clang/23/lib"], libs: ["clang_rt.gwp_asan"], virtual_files: ["lib/clang/23/lib/libclang_rt.gwp_asan.a"] }
+  "compiler-rt/safestack": { kind: "lib", subdir: "compiler-rt/lib/safestack", extract_paths: ["compiler-rt/lib/safestack"], include_subdirs: ["include"], lib_subdirs: ["lib/clang/23/lib"], libs: ["clang_rt.safestack"], virtual_files: ["lib/clang/23/lib/libclang_rt.safestack.a"] }
+  "compiler-rt/memprof": { kind: "lib", subdir: "compiler-rt/lib/memprof", extract_paths: ["compiler-rt/lib/memprof"], include_subdirs: ["include"], lib_subdirs: ["lib/clang/23/lib"], libs: ["clang_rt.memprof"], virtual_files: ["lib/clang/23/lib/libclang_rt.memprof.a"] }
+  "compiler-rt/orc": { kind: "lib", subdir: "compiler-rt/lib/orc", extract_paths: ["compiler-rt/lib/orc"], include_subdirs: ["include"], lib_subdirs: ["lib/clang/23/lib"], libs: ["orc_rt"], virtual_files: ["lib/clang/23/lib/liborc_rt.a"] }
+  "libcxx": { kind: "rt", subdir: "libcxx", extract_paths: ["libcxx/src", "libcxx/include"], binaries: [], include_subdirs: ["include/c++/v1"], lib_subdirs: ["lib"], libs: ["c++"], virtual_files: ["lib/libc++.so.1", "lib/libc++.a", "include/c++/v1/__config"], channels: { "apt": "libc++-dev", "apt-llvm": "libc++-23-dev", "dnf": "libcxx-devel", "pacman": "libc++", "brew": "llvm", "apk": "libc++-dev", "zypper": "libc++-devel", "pkg": "llvm23" } }
+  "libcxxabi": { kind: "rt", subdir: "libcxxabi", extract_paths: ["libcxxabi/src", "libcxxabi/include"], binaries: [], include_subdirs: ["include/c++/v1"], lib_subdirs: ["lib"], libs: ["c++abi"], virtual_files: ["lib/libc++abi.so.1", "lib/libc++abi.a"], channels: { "apt": "libc++abi-dev", "apt-llvm": "libc++abi-23-dev", "dnf": "libcxxabi-devel", "pacman": "libc++abi", "brew": "llvm", "apk": "libc++abi-dev", "zypper": "libc++abi-devel", "pkg": "llvm23" } }
+  "libunwind": { kind: "rt", subdir: "libunwind", extract_paths: ["libunwind/src", "libunwind/include"], binaries: [], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["unwind"], virtual_files: ["lib/libunwind.so.1", "lib/libunwind.a"], channels: { "apt": "libunwind-dev", "apt-llvm": "libunwind-23-dev", "dnf": "llvm-libunwind-devel", "pacman": "libunwind", "brew": "llvm", "apk": "llvm-libunwind-dev", "zypper": "libunwind-devel", "pkg": "llvm23" } }
+  "openmp": { kind: "lib", subdir: "openmp", extract_paths: ["openmp/runtime/src"], binaries: [], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["omp"], virtual_files: ["lib/libomp.so", "include/omp.h"] }
+  "polly": { kind: "lib", subdir: "polly", extract_paths: ["polly/lib", "polly/include"], binaries: [], include_subdirs: ["include/polly"], lib_subdirs: ["lib"], libs: ["Polly"], virtual_files: ["lib/libPolly.a"] }
+  "bolt": { kind: "tool", subdir: "bolt", extract_paths: ["bolt/tools/driver", "bolt/lib"], binaries: ["llvm-bolt"], include_subdirs: [], lib_subdirs: [], libs: [], virtual_files: [] }
+  "lldb": { kind: "tool", subdir: "lldb", extract_paths: ["lldb/tools/driver", "lldb/tools/lldb-server"], binaries: ["lldb", "lldb-server"], include_subdirs: [], lib_subdirs: [], libs: [], virtual_files: [] }
+  "llvm":  { kind: "submeta", forward_deps: ["ports/llvm-project/llvm/tools/llvm-ar", "ports/llvm-project/llvm/tools/llvm-nm", "ports/llvm-project/llvm/tools/llvm-objcopy", "ports/llvm-project/llvm/tools/llvm-objdump", "ports/llvm-project/llvm/tools/llvm-readobj", "ports/llvm-project/llvm/tools/llvm-strings", "ports/llvm-project/llvm/tools/llvm-rc"] }
+  "clang": { kind: "submeta", forward_deps: ["ports/llvm-project/clang/tools/driver"] }
+  "lld":   { kind: "submeta", forward_deps: ["ports/llvm-project/lld/cli"] }
+external:
+  virtual_host_bin_dir: "/__gcpkg_sim__/host/llvm-23/bin"
+  virtual_host_lib_dir: "/__gcpkg_sim__/host/llvm-23/lib"
+channels:
+  apt:    { plugin: "plugins/channels/apt",    package: "clang",  virtual_host_bin_dir: "/__gcpkg_sim__/apt/bin" }
+  dnf:    { plugin: "plugins/channels/dnf",    package: "clang",  virtual_host_bin_dir: "/__gcpkg_sim__/dnf/bin" }
+  pacman: { plugin: "plugins/channels/pacman", package: "clang",  virtual_host_bin_dir: "/__gcpkg_sim__/pacman/bin" }
+  brew:   { plugin: "plugins/channels/brew",   package: "llvm",   virtual_host_bin_dir: "/__gcpkg_sim__/brew/bin" }
+  apk:    { plugin: "plugins/channels/apk",    package: "clang",  virtual_host_bin_dir: "/__gcpkg_sim__/apk/bin" }
+  zypper: { plugin: "plugins/channels/zypper", package: "clang",  virtual_host_bin_dir: "/__gcpkg_sim__/zypper/bin" }
+  pkg:    { plugin: "plugins/channels/pkg",    package: "llvm23", virtual_host_bin_dir: "/__gcpkg_sim__/pkg/bin" }
+  winget: { plugin: "plugins/channels/winget", package: "LLVM.LLVM", virtual_host_bin_dir: "/__gcpkg_sim__/winget/llvm/bin" }
+  choco:  { plugin: "plugins/channels/choco",  package: "llvm",   virtual_host_bin_dir: "/__gcpkg_sim__/choco/llvm/bin" }
+  scoop:  { plugin: "plugins/channels/scoop",  package: "llvm",   virtual_host_bin_dir: "/__gcpkg_sim__/scoop/llvm/bin" }

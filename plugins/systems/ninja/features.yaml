@@ -10,7 +10,7 @@ provides:
   - { cap: "@build-system", traits: ["ninja"] }
   - { cap: "@build-system:ninja" }
 plugin:
-  entry: "share/gcpkg/plugin.lua"
+  entry: "plugin.lua"
 permissions:
   exec: true
 default_mode: builtin

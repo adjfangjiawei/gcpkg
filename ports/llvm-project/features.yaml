@@ -1,0 +1,186 @@
+schema: 2
+port: ports/llvm-project
+version: "23.1.7"
+version_range: "23.0.0..29.99.99"
+license: "Apache-2.0 WITH LLVM-exception"
+homepage: "https://llvm.org"
+description: "LLVM / Clang / LLD 23.1.7 toolchain umbrella — ~140 functional-point atoms (§7.1-7.2), official https://apt.llvm.org/ apt-llvm mode, Store binary, Store source, external & 10 OS channels"
+abi_surface: tool
+compat_ring: 0
+exports_link_artifacts: false
+provides:
+  - { cap: "@c-compiler", traits: ["clang"] }
+default_mode: external
+
+modes:
+  external:
+    scope: system
+    artifact_profile: host
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      env: ["LLVM_HOME", "CLANG_HOME"]
+      binaries: ["clang", "clang++"]
+      optional_binaries: ["ld.lld", "lld", "llvm-ar", "llvm-ranlib", "llvm-nm", "llvm-strip", "llvm-objcopy", "llvm-objdump", "llvm-readelf", "llvm-strings", "llvm-rc"]
+      version_cmd: ["clang", "--version"]
+      version_pattern: "clang version (%d+%.%d+%.%d+)"
+  binary:
+    when: { os: ["linux", "windows"] }
+    scope: store
+    portable: true
+    mutates_host: false
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+    runtime_dependencies: []
+  apt-llvm:
+    when: { os: "linux" }
+    scope: system
+    artifact_profile: host
+    portable: false
+    mutates_host: true
+    build_dependencies:
+      - "plugins/channels/apt"
+      - "@http"
+      - "@hash"
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      apt_repo_url: "https://apt.llvm.org/"
+      package: "clang-23"
+      packages: ["clang-23", "lld-23", "llvm-23", "llvm-23-tools", "libclang-rt-23-dev"]
+  source:
+    scope: store
+    portable: true
+    mutates_host: false
+    build_dependencies:
+      - "plugins/recipe[meta]"
+    runtime_dependencies:
+      - "ports/llvm-project/clang/tools/driver"
+      - "ports/llvm-project/lld/cli"
+      - "ports/llvm-project/llvm/tools/llvm-ar"
+      - "ports/llvm-project/llvm/tools/llvm-nm"
+      - "ports/llvm-project/llvm/tools/llvm-objcopy"
+      - "ports/llvm-project/llvm/tools/llvm-objdump"
+      - "ports/llvm-project/llvm/tools/llvm-readobj"
+      - "ports/llvm-project/llvm/tools/llvm-strings"
+      - "ports/llvm-project/llvm/tools/llvm-rc"
+      - "ports/llvm-project/compiler-rt/builtins"
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/apt", package: "clang" }
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/dnf", package: "clang" }
+  pacman:
+    when: { os: ["linux", "windows"] }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/pacman", package: "clang" }
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/brew", package: "llvm" }
+  apk:
+    when: { os: "linux", libc: "musl" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apk"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/apk", package: "clang" }
+  zypper:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/zypper"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/zypper", package: "clang" }
+  pkg:
+    when: { os: "freebsd" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pkg"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/pkg", package: "llvm23" }
+  winget:
+    when: { os: "windows" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/winget"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/winget", package: "LLVM.LLVM" }
+  choco:
+    when: { os: "windows" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/choco"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/choco", package: "llvm" }
+  scoop:
+    when: { os: "windows" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/scoop"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/scoop", package: "llvm" }
+
+features:
+  tools:
+    default: false
+    description: "Include clang-format, clang-scan-deps, clangd & clang-tidy"
+    runtime_requires:
+      - "ports/llvm-project/clang/tools/clang-format"
+      - "ports/llvm-project/clang/tools/clang-scan-deps"
+      - "ports/llvm-project/clang-tools-extra/clangd"
+      - "ports/llvm-project/clang-tools-extra/clang-tidy"
+  sanitizers:
+    default: false
+    description: "Include compiler-rt ASan, TSan, MSan, LSan, UBSan, libFuzzer & PGO profile runtimes"
+    runtime_requires:
+      - "ports/llvm-project/compiler-rt/asan"
+      - "ports/llvm-project/compiler-rt/tsan"
+      - "ports/llvm-project/compiler-rt/msan"
+      - "ports/llvm-project/compiler-rt/lsan"
+      - "ports/llvm-project/compiler-rt/ubsan"
+      - "ports/llvm-project/compiler-rt/fuzzer"
+      - "ports/llvm-project/compiler-rt/profile"
+  openmp:
+    default: false
+    description: "Include LLVM OpenMP runtime (libomp)"
+    runtime_requires: ["ports/llvm-project/openmp"]
+  lldb:
+    default: false
+    description: "Include LLVM LLDB debugger"
+    runtime_requires: ["ports/llvm-project/lldb"]
+  polly:
+    default: false
+    description: "Include Polly polyhedral loop optimizer"
+    runtime_requires: ["ports/llvm-project/polly"]
+  bolt:
+    default: false
+    description: "Include BOLT post-link binary optimizer"
+    runtime_requires: ["ports/llvm-project/bolt"]

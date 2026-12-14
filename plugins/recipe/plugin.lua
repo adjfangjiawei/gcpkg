@@ -524,7 +524,7 @@ return {
                 end
                 if ctx.pkg_db then
                     ctx.pkg_db:install(pkgName, ctx.version, {
-                        allow_host_install = (ctx.target_facts and ctx.target_facts.allow_host_install == true) or true,
+                        allow_host_install = not (ctx.target_facts and ctx.target_facts.allow_host_install == false),
                         faults = ctx.faults,
                     })
                 end

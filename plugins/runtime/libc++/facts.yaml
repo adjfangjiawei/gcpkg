@@ -1,4 +1,6 @@
+runtime: "libc++"
 stdlib: "libc++"
+kind: "stdlib"
 sonames:
   - "libc++.so.1"
   - "libc++.1.dylib"

@@ -1,0 +1,20 @@
+schema: 2
+port: ports/msvc--microsoft/redist-msvcp
+version: "19.44.35230"
+version_range: "19.20..19.99"
+license: "Proprietary-Microsoft-Visual-Studio-Build-Tools"
+description: "MSVC 19.44.35230 redistributable atom: MSVC C++ STL 14.44 redistributable DLLs"
+abi_surface: cxx
+compat_ring: 0
+default_mode: binary
+modes:
+  binary:
+    when: { os: "windows" }
+    scope: store
+    portable: true
+    mutates_host: false
+    build_dependencies:
+      - "plugins/acquire/source-acquire"
+      - "plugins/acquire/7zip-archive"
+    runtime_dependencies: []
+features: {}

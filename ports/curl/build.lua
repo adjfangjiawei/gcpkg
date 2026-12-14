@@ -59,6 +59,9 @@ return {
             if ctx.faults and ctx.faults.host_pkg_drifted then
                 error("E_SYSTEM_PACKAGE_DRIFT: virtual host package '" .. tostring(pkg) .. "' drifted")
             end
+            if ctx.mode_def.mutates_host == true and ctx.target_facts and ctx.target_facts.allow_host_install == false then
+                error("E_HOST_MUTATION_FORBIDDEN: installing '" .. tostring(pkg) .. "' via " .. tostring(mode) .. " requires --allow-host-install")
+            end
             ctx.intent.record("channel_install", ctx.name, { mode = mode, package = pkg }, "ok")
             vfs.mkdirs(util.join(ctx.prefix, "include", "curl"))
             vfs.mkdirs(util.join(ctx.prefix, "lib"))

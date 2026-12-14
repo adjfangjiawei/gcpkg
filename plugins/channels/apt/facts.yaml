@@ -1,0 +1,3 @@
+os_release_path: "/etc/os-release"
+keyrings_dir: "/etc/apt/trusted.gpg.d"
+sources_dir: "/etc/apt/sources.list.d"

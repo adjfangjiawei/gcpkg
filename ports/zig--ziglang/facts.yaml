@@ -1,0 +1,96 @@
+schema: 1
+version: "0.17.1"
+version_range: "0.13.0..0.99.99"
+deps:
+  source_acquire: "plugins/acquire/source-acquire"
+  external_channel: "plugins/channels/external"
+  compiler: "ports/zig--ziglang/compiler"
+artifacts:
+  exe_name: "zig"
+  meta_marker_rel: "share/gcpkg/zig.meta"
+  formal_exe_marker: "ELF_VIRTUAL_ZIG_0_17_1"
+  exe_ext_by_os:
+    windows: ".exe"
+    default: ""
+binary_releases:
+  "linux-x86_64":
+    url: "https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz"
+    sha256: "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a"
+    strip: 1
+  "linux-aarch64":
+    url: "https://ziglang.org/download/0.17.1/zig-aarch64-linux-0.17.1.tar.xz"
+    sha256: "a1546d5646eb184437918d6635ca6b762a0e889eac09cef720ee7a1ed3fe7795"
+    strip: 1
+  "macos-aarch64":
+    url: "https://ziglang.org/download/0.17.1/zig-aarch64-macos-0.17.1.tar.xz"
+    sha256: "75f1bc7a1e9852f17ec9a0c1895f767c4ec56d46bc8a834920eece1d0359dd8d"
+    strip: 1
+  "windows-x86_64":
+    url: "https://ziglang.org/download/0.17.1/zig-x86_64-windows-0.17.1.zip"
+    sha256: "b03f477a1943673e02aca0f570e8030dffd536ce1f45cbc4d3326ec31159562e"
+    strip: 1
+components:
+  compiler: { kind: "bin", bins: ["zig"], extract_paths: ["zig", "zig.exe"] }
+  zig-h: { kind: "data", extract_paths: ["lib/zig.h", "lib/c.zig", "lib/c"] }
+  include: { kind: "data", extract_paths: ["lib/include"] }
+  compiler-rt: { kind: "data", extract_paths: ["lib/compiler_rt", "lib/compiler_rt.zig"] }
+  fuzzer: { kind: "data", extract_paths: ["lib/fuzzer.zig"] }
+  ubsan-rt: { kind: "data", extract_paths: ["lib/ubsan_rt.zig"] }
+  libtsan: { kind: "data", extract_paths: ["lib/libtsan"] }
+  libcxx: { kind: "data", extract_paths: ["lib/libcxx"] }
+  libcxxabi: { kind: "data", extract_paths: ["lib/libcxxabi"] }
+  libunwind: { kind: "data", extract_paths: ["lib/libunwind"] }
+  init: { kind: "data", extract_paths: ["lib/init"] }
+  build-web: { kind: "data", extract_paths: ["lib/build-web"] }
+  libc-include: { kind: "data", extract_paths: ["lib/libc/include"] }
+  libc-glibc: { kind: "data", extract_paths: ["lib/libc/glibc"] }
+  libc-musl: { kind: "data", extract_paths: ["lib/libc/musl"] }
+  libc-mingw: { kind: "data", extract_paths: ["lib/libc/mingw"] }
+  libc-darwin: { kind: "data", extract_paths: ["lib/libc/darwin"] }
+  libc-freebsd: { kind: "data", extract_paths: ["lib/libc/freebsd"] }
+  libc-netbsd: { kind: "data", extract_paths: ["lib/libc/netbsd"] }
+  libc-openbsd: { kind: "data", extract_paths: ["lib/libc/openbsd"] }
+  libc-wasi: { kind: "data", extract_paths: ["lib/libc/wasi"] }
+  std-core: { kind: "data", extract_paths: ["lib/std/std.zig", "lib/std/array_list.zig", "lib/std/array_hash_map.zig", "lib/std/atomic.zig", "lib/std/base64.zig", "lib/std/bit_set.zig", "lib/std/ascii.zig", "lib/std/enums.zig"] }
+  std-build: { kind: "data", extract_paths: ["lib/std/Build", "lib/std/Build.zig"] }
+  std-io: { kind: "data", extract_paths: ["lib/std/Io", "lib/std/Io.zig"] }
+  std-random: { kind: "data", extract_paths: ["lib/std/Random", "lib/std/Random.zig"] }
+  std-target: { kind: "data", extract_paths: ["lib/std/Target", "lib/std/Target.zig"] }
+  std-compress: { kind: "data", extract_paths: ["lib/std/compress", "lib/std/compress.zig"] }
+  std-crypto: { kind: "data", extract_paths: ["lib/std/crypto", "lib/std/crypto.zig"] }
+  std-debug: { kind: "data", extract_paths: ["lib/std/debug", "lib/std/debug.zig"] }
+  std-dwarf: { kind: "data", extract_paths: ["lib/std/dwarf", "lib/std/dwarf.zig"] }
+  std-fmt: { kind: "data", extract_paths: ["lib/std/fmt", "lib/std/fmt.zig"] }
+  std-fs: { kind: "data", extract_paths: ["lib/std/fs", "lib/std/fs.zig"] }
+  std-hash: { kind: "data", extract_paths: ["lib/std/hash", "lib/std/hash.zig"] }
+  std-heap: { kind: "data", extract_paths: ["lib/std/heap", "lib/std/heap.zig"] }
+  std-http: { kind: "data", extract_paths: ["lib/std/http", "lib/std/http.zig"] }
+  std-json: { kind: "data", extract_paths: ["lib/std/json", "lib/std/json.zig"] }
+  std-math: { kind: "data", extract_paths: ["lib/std/math", "lib/std/math.zig"] }
+  std-mem: { kind: "data", extract_paths: ["lib/std/mem", "lib/std/mem.zig"] }
+  std-meta: { kind: "data", extract_paths: ["lib/std/meta", "lib/std/meta.zig"] }
+  std-os: { kind: "data", extract_paths: ["lib/std/os", "lib/std/os.zig"] }
+  std-posix: { kind: "data", extract_paths: ["lib/std/posix", "lib/std/posix.zig"] }
+  std-process: { kind: "data", extract_paths: ["lib/std/process", "lib/std/process.zig"] }
+  std-sort: { kind: "data", extract_paths: ["lib/std/sort", "lib/std/sort.zig"] }
+  std-tar: { kind: "data", extract_paths: ["lib/std/tar", "lib/std/tar.zig"] }
+  std-testing: { kind: "data", extract_paths: ["lib/std/testing", "lib/std/testing.zig"] }
+  std-time: { kind: "data", extract_paths: ["lib/std/time", "lib/std/time.zig"] }
+  std-tz: { kind: "data", extract_paths: ["lib/std/tz", "lib/std/tz.zig"] }
+  std-unicode: { kind: "data", extract_paths: ["lib/std/unicode", "lib/std/unicode.zig"] }
+  std-zig: { kind: "data", extract_paths: ["lib/std/zig", "lib/std/zig.zig"] }
+  std-zip: { kind: "data", extract_paths: ["lib/std/zip", "lib/std/zip.zig"] }
+  std-zon: { kind: "data", extract_paths: ["lib/std/zon", "lib/std/zon.zig"] }
+external:
+  virtual_host_bin_dir: "/__gcpkg_sim__/host/zig/bin"
+channels:
+  apt:    { plugin: "plugins/channels/apt",    package: "zig", virtual_host_bin_dir: "/__gcpkg_sim__/apt/bin" }
+  dnf:    { plugin: "plugins/channels/dnf",    package: "zig", virtual_host_bin_dir: "/__gcpkg_sim__/dnf/bin" }
+  pacman: { plugin: "plugins/channels/pacman", package: "zig", virtual_host_bin_dir: "/__gcpkg_sim__/pacman/bin" }
+  brew:   { plugin: "plugins/channels/brew",   package: "zig", virtual_host_bin_dir: "/__gcpkg_sim__/brew/bin" }
+  apk:    { plugin: "plugins/channels/apk",    package: "zig", virtual_host_bin_dir: "/__gcpkg_sim__/apk/bin" }
+  zypper: { plugin: "plugins/channels/zypper", package: "zig", virtual_host_bin_dir: "/__gcpkg_sim__/zypper/bin" }
+  pkg:    { plugin: "plugins/channels/pkg",    package: "zig", virtual_host_bin_dir: "/__gcpkg_sim__/pkg/bin" }
+  winget: { plugin: "plugins/channels/winget", package: "zig.zig", virtual_host_bin_dir: "/__gcpkg_sim__/winget/bin" }
+  choco:  { plugin: "plugins/channels/choco",  package: "zig", virtual_host_bin_dir: "/__gcpkg_sim__/choco/bin" }
+  scoop:  { plugin: "plugins/channels/scoop",  package: "zig", virtual_host_bin_dir: "/__gcpkg_sim__/scoop/bin" }

@@ -7,6 +7,10 @@ provides:
   - "@libc:freebsd-libc"
 when:
   os: "freebsd"
+  any:
+    - libc: "freebsd-libc"
+    - libc:
+        exists: false
 default_provider: true
 artifact_profile: none
 cache_impact: build
@@ -16,6 +20,9 @@ permissions:
     - "/libexec"
 plugin:
   entry: "plugin.lua"
+  files:
+    - "plugin.lua"
+    - "facts.yaml"
 build_dependencies: []
 runtime_dependencies:
   - "plugins/binfmt/elf"

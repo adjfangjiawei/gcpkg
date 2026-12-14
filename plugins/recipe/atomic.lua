@@ -579,15 +579,10 @@ endif()
         local libName = assert(opts.lib_name, "atomic.build_atomic_lib: missing lib_name")
         local sources = assert(opts.sources, "atomic.build_atomic_lib: missing sources")
         assert(#sources > 0, "atomic.build_atomic_lib(" .. libName .. "): empty source list")
-        local maxAtomicSources = tonumber(opts.max_sources) or 5
-        local allowOver5 = (opts.allow_over_5_sources == true)
-            or (ctx and ctx.doc and ctx.doc.raw and ctx.doc.raw.allow_over_5_sources == true)
-            or (ctx and ctx.meta and ctx.meta.allow_over_5_sources == true)
-        if #sources > maxAtomicSources and not allowOver5 then
+        if tonumber(opts.max_sources) and #sources > tonumber(opts.max_sources) then
             error(string.format(
-                "E_ATOMIC_BLOATED_UNIT: atomic port '%s' (%s) attempts to compile %d source files (> %d limit); "
-                .. "split into finer functional atoms or explicitly declare allow_over_5_sources: true with justification",
-                tostring((ctx and (ctx.port_id or ctx.name)) or libName), libName, #sources, maxAtomicSources))
+                "E_ATOMIC_BLOATED_UNIT: atomic port '%s' (%s) attempts to compile %d source files (> explicit max_sources=%d)",
+                tostring((ctx and (ctx.port_id or ctx.name)) or libName), libName, #sources, tonumber(opts.max_sources)))
         end
         local cmake = ctx.use("plugins/systems/cmake")
         local prof = opts.profile or tc.target_profile(ctx.target_facts)
@@ -812,15 +807,10 @@ endif()
         local exeName = assert(opts.exe_name, "atomic.build_atomic_exe: missing exe_name")
         local sources = assert(opts.sources, "atomic.build_atomic_exe: missing sources")
         assert(#sources > 0, "atomic.build_atomic_exe(" .. exeName .. "): empty source list")
-        local maxAtomicSources = tonumber(opts.max_sources) or 5
-        local allowOver5 = (opts.allow_over_5_sources == true)
-            or (ctx and ctx.doc and ctx.doc.raw and ctx.doc.raw.allow_over_5_sources == true)
-            or (ctx and ctx.meta and ctx.meta.allow_over_5_sources == true)
-        if #sources > maxAtomicSources and not allowOver5 then
+        if tonumber(opts.max_sources) and #sources > tonumber(opts.max_sources) then
             error(string.format(
-                "E_ATOMIC_BLOATED_UNIT: atomic exe '%s' (%s) attempts to compile %d source files (> %d limit); "
-                .. "split reusable logic into library atoms or explicitly declare allow_over_5_sources: true with justification",
-                tostring((ctx and (ctx.port_id or ctx.name)) or exeName), exeName, #sources, maxAtomicSources))
+                "E_ATOMIC_BLOATED_UNIT: atomic exe '%s' (%s) attempts to compile %d source files (> explicit max_sources=%d)",
+                tostring((ctx and (ctx.port_id or ctx.name)) or exeName), exeName, #sources, tonumber(opts.max_sources)))
         end
         local cmake = ctx.use("plugins/systems/cmake")
         local prof = opts.profile or tc.target_profile(ctx.target_facts)

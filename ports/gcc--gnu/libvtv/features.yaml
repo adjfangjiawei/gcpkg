@@ -1,0 +1,24 @@
+schema: 2
+port: ports/gcc--gnu/libvtv
+version: "16.2.0"
+version_range: "10.0.0..19.99.99"
+license: "GPL-3.0-or-later WITH GCC-exception-3.1"
+description: "GNU GCC 16.2.0 functional atom: GCC Virtual Table Verification security runtime"
+abi_surface: c
+compat_ring: 0
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    mutates_host: false
+    source:
+      url: "https://ftp.gnu.org/gnu/gcc/gcc-16.2.0/gcc-16.2.0.tar.xz"
+      sha256: "e6738e29597f733270731aa90600f37ffdc045079dfc27ec7e8192cc81085c3e"
+    build_dependencies:
+      - "plugins/systems/cc[bootstrap]"
+      - "plugins/acquire/http-tar"
+    consume_dependencies:
+      - "ports/gcc--gnu/config"
+    runtime_dependencies: []
+features: {}

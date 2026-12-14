@@ -1,0 +1,50 @@
+known_link_groups:
+  "ports/openssl": "libssl_libcrypto"
+  "ports/boringssl--google": "libssl_libcrypto"
+  "ports/libressl": "libssl_libcrypto"
+  "ports/zlib--madler": "libz"
+  "ports/zlib-ng": "libz"
+  "ports/libjpeg-turbo": "libjpeg"
+  "ports/libjpeg": "libjpeg"
+  "ports/mariadb": "libmysqlclient"
+  "ports/mysql": "libmysqlclient"
+formal_env_policy:
+  forbidden_activate_vars:
+    - "CPATH"
+    - "C_INCLUDE_PATH"
+    - "CPLUS_INCLUDE_PATH"
+    - "LIBRARY_PATH"
+    - "CMAKE_PREFIX_PATH"
+    - "PKG_CONFIG_PATH"
+    - "ACLOCAL_PATH"
+formal_remotes:
+  remote-prod-glibc231:
+    facts: { os: "linux", arch: "x86_64", libc: "glibc", max_glibc: "2.31", stdlib: "libstdc++", max_glibcxx: "3.4.28", max_cxxabi: "1.3.12", cxx11_abi: 1 }
+  remote-edge-musl:
+    facts: { os: "linux", arch: "x86_64", libc: "musl", musl_version: "1.2.4", stdlib: "libc++", libcxx_abi_version: 1 }
+formal_faults:
+  cpp_stdlib_drift:
+    desc: "C++ stdlib / GLIBCXX ABI drift between local build host (GLIBCXX_3.4.32) and older remote host (GLIBCXX_3.4.28 / glibc 2.31)"
+    target_remote: "remote-prod-glibc231"
+    default_probe_abi: { os: "linux", arch: "x86_64", libc: "glibc", min_glibc: "2.38", stdlib: "libstdc++", min_glibcxx: "3.4.32", cxx11_abi: 1 }
+    expected_codes:
+      - "E_GLIBCXX_TOO_OLD"
+      - "E_GLIBC_TOO_OLD"
+      - "E_CXX_STDLIB_MISMATCH"
+      - "E_OS_ABI_MISMATCH"
+    expected_invariant: "cross-host ABI verifier catches E_GLIBCXX_TOO_OLD / E_GLIBC_TOO_OLD / E_CXX_STDLIB_MISMATCH before silent runtime crash"
+formal_verify:
+  build_dir: "/__gcpkg_sim__/verify/c-toolchain"
+  compdb_dir: "/__gcpkg_sim__/verify/c-toolchain/compdb"
+  key: "formal-c-toolchain-test"
+  static_mix_nodes:
+    - { name: "ports/foo", key: "foo-1", linkage: "static", compiler_family: "clang" }
+    - { name: "ports/bar", key: "bar-1", linkage: "static", compiler_family: "gcc" }
+  expect_static_mix_code: "E_COMPILER_STATIC_MIX"
+  diamond_nodes:
+    - { name: "ports/openssl/ssl", key: "ossl-1", linkage: "shared" }
+    - { name: "ports/boringssl--google/ssl", key: "bssl-1", linkage: "shared" }
+  expect_diamond_code: "E_DIAMOND_VERSION_CONFLICT"
+  clean_nodes:
+    - { name: "ports/foo", key: "foo-1", linkage: "static", compiler_family: "clang" }
+    - { name: "ports/bar", key: "bar-1", linkage: "shared", compiler_family: "gcc" }

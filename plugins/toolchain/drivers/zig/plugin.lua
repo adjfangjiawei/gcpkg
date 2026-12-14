@@ -12,21 +12,23 @@ return {
     init = function(scope, manifest)
         local fs = scope:fs()
         local profileApi = scope:use("@profile")
-        local zigDep = scope:dep("ports/zig--ziglang")
         local facts = yaml.parse(fs.read(util.join(manifest.prefix, "share", "gcpkg", "facts.yaml")) or "") or {}
+        local backingPort = tostring(facts.backing_port or "")
+        local binName = tostring(facts.binary_name or "zig")
+        local zigDep = backingPort ~= "" and scope:dep(backingPort) or nil
         local isWin = (util.path_sep() == ";")
 
         local function zig_bin()
-            if zigDep and type(zigDep.bin_map) == "table" and zigDep.bin_map.zig then
-                return zigDep.bin_map.zig
+            if zigDep and type(zigDep.bin_map) == "table" and zigDep.bin_map[binName] then
+                return zigDep.bin_map[binName]
             end
             if zigDep and zigDep.prefix then
-                for _, n in ipairs(isWin and { "zig.exe", "zig" } or { "zig" }) do
+                for _, n in ipairs(isWin and { binName .. ".exe", binName } or { binName }) do
                     local cand = util.join(zigDep.prefix, "bin", n)
                     if fs.isfile(cand) then return cand end
                 end
             end
-            error("E_HOST_TOOL_FORBIDDEN: zig missing from installed ports/zig--ziglang")
+            error("E_HOST_TOOL_FORBIDDEN: " .. binName .. " missing from installed " .. backingPort)
         end
 
         local function zig_target(prof, opts)

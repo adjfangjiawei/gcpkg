@@ -48,6 +48,10 @@ return {
                 end
                 local obj = util.join(outdir, objName)
                 local cmd = { compiler }
+                if o.std and o.std ~= "" and tc.driver and type(tc.driver.std_flag) == "function" then
+                    local sf = tc.driver.std_flag(isCxx and "cxx" or "c", o.std)
+                    if sf and sf ~= "" then cmd[#cmd + 1] = sf end
+                end
                 for _, f in ipairs(tcFlags) do cmd[#cmd + 1] = f end
                 for _, f in ipairs(cxxAbi) do
                     local dup = false

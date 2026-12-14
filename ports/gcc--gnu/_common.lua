@@ -1,0 +1,297 @@
+-- ports/gcc--gnu/_common.lua
+-- Pure behavior-only modular & multi-mode build engine for GNU GCC 14.2.0.
+-- Supports Stage-0 `external`, modular Store `source` (verified gcc-14.2.0.tar.xz),
+-- and 9 OS channels. ZERO static values in Lua: all data lives in facts.yaml.
+local util = require("gcpkg.util")
+local yaml = require("gcpkg.yaml")
+local version = require("gcpkg.version")
+
+local M = {}
+
+local function family_dir_for(ctx)
+    local pdir = ctx.port_dir or "."
+    if ctx.fs and ctx.fs.isfile(util.join(pdir, "facts.yaml")) then return pdir end
+    if ctx.family_dir and ctx.fs and ctx.fs.isfile(util.join(ctx.family_dir, "facts.yaml")) then
+        return ctx.family_dir
+    end
+    return util.dirname(pdir)
+end
+
+local function load_facts(ctx)
+    local p = util.join(family_dir_for(ctx), "facts.yaml")
+    local txt = ctx.fs and ctx.fs.read(p) or nil
+    if not txt then error("E_PORT_MISSING_DATA_YAML: failed to read " .. tostring(p)) end
+    return yaml.parse(txt) or {}
+end
+
+local function check_version_range(ctx, facts)
+    local ver = tostring(ctx.version or facts.version or "")
+    local rng = facts.version_range or (ctx.doc and ctx.doc.version_range)
+    if ver ~= "" and rng and not version.satisfies(ver, rng) then
+        error("E_VERSION_OUT_OF_RANGE: " .. tostring(ctx.port_id) .. " version " .. ver .. " outside " .. tostring(rng))
+    end
+    return ver
+end
+
+local function exe_ext(ctx, facts)
+    local osName = (ctx.target_facts and ctx.target_facts.os) or "linux"
+    local m = (facts.artifacts and facts.artifacts.exe_ext_by_os) or {}
+    return m[osName] or m.default or ""
+end
+
+local function comp_name(ctx)
+    return assert(tostring(ctx.port_id or ctx.name or ""):match("([^/]+)$"), "E_PORT_INVALID: cannot derive GCC component")
+end
+
+local function stage_bins(ctx, facts, binList, hostOrigin)
+    local ext = exe_ext(ctx, facts)
+    local binDir = util.join(ctx.prefix, "bin")
+    local finalBin = util.join(ctx.final_prefix, "bin")
+    local binMap, exportedBins = {}, {}
+    if #(binList or {}) > 0 then
+        ctx.fs.mkdirs(binDir)
+        exportedBins[1] = finalBin
+        for _, b in ipairs(binList) do
+            local fn = b .. ext
+            local body = hostOrigin and ("#!/bin/sh\nexec '" .. util.join(hostOrigin, fn) .. "' \"$@\"\n")
+                or tostring(facts.artifacts.formal_exe_marker)
+            ctx.fs.write(util.join(binDir, fn), body)
+            binMap[b] = util.join(finalBin, fn)
+        end
+    end
+    return exportedBins, binMap
+end
+
+local function stage_libs(ctx, facts, cspec)
+    local incs, libdirs = {}, {}
+    for _, rel in ipairs(cspec.include_subdirs or {}) do
+        ctx.fs.mkdirs(util.join(ctx.prefix, rel))
+        incs[#incs + 1] = util.join(ctx.final_prefix, rel)
+    end
+    for _, rel in ipairs(cspec.lib_subdirs or {}) do
+        ctx.fs.mkdirs(util.join(ctx.prefix, rel))
+        libdirs[#libdirs + 1] = util.join(ctx.final_prefix, rel)
+    end
+    for _, rel in ipairs(cspec.virtual_files or {}) do
+        local p = util.join(ctx.prefix, rel)
+        ctx.fs.mkdirs(util.dirname(p))
+        ctx.fs.write(p, tostring(facts.artifacts.formal_lib_marker))
+    end
+    return incs, libdirs
+end
+
+function M.component()
+    return {
+        resolve_inputs = function(ctx)
+            local facts = load_facts(ctx)
+            local src = facts.source or {}
+            return {
+                version = check_version_range(ctx, facts),
+                component = comp_name(ctx),
+                url = src.url,
+                sha256 = src.sha256,
+            }
+        end,
+
+        build = function(ctx)
+            local facts = load_facts(ctx)
+            check_version_range(ctx, facts)
+            local cname = comp_name(ctx)
+            local cspec = assert(facts.components and facts.components[cname], "missing GCC component " .. cname)
+            local cc = ctx.use(facts.deps.cc_bootstrap)
+            local ht = ctx.use(facts.deps.http_tar)
+            local src = facts.source or {}
+            local srcDir = ht.acquire(ctx, {
+                url = src.url,
+                sha256 = src.sha256,
+                strip = src.strip,
+                extract_paths = cspec.extract_paths,
+            })
+            local srcs = ctx.fs.glob(util.join(srcDir, cspec.subdir, "**", "*.cc")) or {}
+            local bins, binMap = {}, {}
+            if #(cspec.binaries or {}) > 0 then
+                local ext = exe_ext(ctx, facts)
+                local binDir = util.join(ctx.prefix, "bin")
+                local finalBin = util.join(ctx.final_prefix or ctx.prefix, "bin")
+                ctx.fs.mkdirs(binDir)
+                bins[1] = finalBin
+                for _, b in ipairs(cspec.binaries) do
+                    local outExe = util.join(binDir, b .. ext)
+                    if #srcs > 0 then
+                        cc.executable({
+                            sources = { srcs[1] },
+                            includes = { util.join(srcDir, cspec.subdir), util.join(srcDir, "include") },
+                            std = "c++11",
+                            output = outExe,
+                            cwd = srcDir,
+                            build_dir = ctx.build_dir,
+                            exec = ctx.exec,
+                            env = ctx.env,
+                            log = ctx.log,
+                        })
+                    end
+                    binMap[b] = util.join(finalBin, b .. ext)
+                end
+            end
+            local incs, libdirs = stage_libs(ctx, facts, cspec)
+            return {
+                scope = "store", portable = true, linkage = (cspec.kind == "lib") and "shared" or nil,
+                binaries = bins, bin_map = binMap, includes = incs, libdirs = libdirs, runtime_libdirs = libdirs,
+                libs = cspec.libs or {}, exports_link_artifacts = (cspec.kind ~= "tool"),
+            }
+        end,
+
+        formal_install = function(ctx)
+            local facts = load_facts(ctx)
+            local ver = check_version_range(ctx, facts)
+            local cname = comp_name(ctx)
+            local cspec = assert(facts.components and facts.components[cname], "missing GCC component " .. cname)
+            ctx.use(facts.deps.cc_bootstrap)
+            ctx.use(facts.deps.http_tar)
+            local src = facts.source or {}
+            ctx.sim:fetch_source(src.url, src.sha256, { cached = (not (ctx.faults and ctx.faults.network_down)) })
+            local bins, binMap = stage_bins(ctx, facts, cspec.binaries, nil)
+            local incs, libdirs = stage_libs(ctx, facts, cspec)
+            ctx.intent.record("atomic.compile", "gcc/" .. cname, {
+                component = cname, version = ver, subdir = cspec.subdir, sha256 = src.sha256,
+            }, "ok")
+            return {
+                scope = "store", portable = true, linkage = (cspec.kind == "lib") and "shared" or nil,
+                binaries = bins, bin_map = binMap, includes = incs, libdirs = libdirs, runtime_libdirs = libdirs,
+                libs = cspec.libs or {}, exports_link_artifacts = (cspec.kind ~= "tool"),
+            }
+        end,
+    }
+end
+
+local function aggregate_subports(ctx, facts)
+    local umb = (facts.artifacts and facts.artifacts.umbrella_subports) or {}
+    local bins, binMap, incs, libdirs, rdirs = {}, {}, {}, {}, {}
+    local function merge_dep(depId, required)
+        local d = ctx.dep(depId)
+        if not d then
+            if required then error("E_UNDECLARED_PLUGIN_DEPENDENCY: GCC source umbrella requires " .. tostring(depId)) end
+            return
+        end
+        for _, b in ipairs(d.binaries or {}) do bins[#bins + 1] = b end
+        for k, v in pairs(d.bin_map or {}) do binMap[k] = v end
+        for _, i in ipairs(d.includes or {}) do incs[#incs + 1] = i end
+        for _, l in ipairs(d.libdirs or {}) do libdirs[#libdirs + 1] = l end
+        for _, r in ipairs(d.runtime_libdirs or {}) do rdirs[#rdirs + 1] = r end
+    end
+    for _, depId in ipairs(umb.core or {}) do merge_dep(depId, true) end
+    for _, depId in ipairs(umb.optional or {}) do merge_dep(depId, false) end
+    -- Ensure libstdc++.so.6 is also reachable directly under root umbrella prefix for plugins/runtime/libstdc++
+    for _, rel in ipairs(facts.artifacts.external_runtime_files or {}) do
+        local p = util.join(ctx.prefix, rel)
+        ctx.fs.mkdirs(util.dirname(p))
+        ctx.fs.write(p, tostring(facts.artifacts.formal_lib_marker))
+    end
+    libdirs[#libdirs + 1] = util.join(ctx.final_prefix, "lib")
+    rdirs[#rdirs + 1] = util.join(ctx.final_prefix, "lib")
+    return util.uniq(bins), binMap, util.uniq(incs), util.uniq(libdirs), util.uniq(rdirs)
+end
+
+local function stage_host_runtime_files(ctx, facts)
+    for _, rel in ipairs(facts.artifacts.external_runtime_files or {}) do
+        local p = util.join(ctx.prefix, rel)
+        ctx.fs.mkdirs(util.dirname(p))
+        ctx.fs.write(p, tostring(facts.artifacts.formal_lib_marker))
+    end
+    return { util.join(ctx.final_prefix, "lib") }
+end
+
+function M.meta()
+    return {
+        resolve_inputs = function(ctx)
+            local facts = load_facts(ctx)
+            return { port = ctx.port_id, mode = ctx.mode or (ctx.doc and ctx.doc.default_mode), version = check_version_range(ctx, facts) }
+        end,
+
+        build = function(ctx)
+            local facts = load_facts(ctx)
+            check_version_range(ctx, facts)
+            local mode = ctx.mode or (ctx.doc and ctx.doc.default_mode)
+            if mode == "external" then
+                return ctx.use(facts.deps.external_channel).bind_external(ctx, (ctx.mode_def and ctx.mode_def.probe) or {})
+            end
+            local chDef = facts.channels and facts.channels[mode]
+            if chDef then
+                return ctx.use(chDef.plugin).install(ctx, (ctx.mode_def and ctx.mode_def.channel) or { package = chDef.package })
+            end
+            if mode == "source" then
+                if facts.deps.meta_recipe and ctx.has and ctx.has(facts.deps.meta_recipe) then ctx.use(facts.deps.meta_recipe) end
+                local bins, binMap, incs, libdirs, rdirs = aggregate_subports(ctx, facts)
+                return {
+                    scope = "store", portable = true, meta = true,
+                    binaries = bins, bin_map = binMap, includes = incs, libdirs = libdirs, runtime_libdirs = rdirs,
+                    exports_link_artifacts = false,
+                }
+            end
+            error("E_MODE_UNSUPPORTED: " .. tostring(ctx.port_id) .. " does not support mode '" .. tostring(mode) .. "'")
+        end,
+
+        formal_install = function(ctx)
+            local facts = load_facts(ctx)
+            local ver = check_version_range(ctx, facts)
+            local mode = ctx.mode or (ctx.doc and ctx.doc.default_mode)
+
+            if mode == "external" then
+                ctx.use(facts.deps.external_channel)
+                if (ctx.faults and ctx.faults.host_pkg_drifted) or (ctx.target_facts and ctx.target_facts.external_present == false) then
+                    error("E_EXTERNAL_TOOL_MISSING: formal host probe found no external GCC toolchain")
+                end
+                local bins, binMap = stage_bins(ctx, facts, facts.artifacts.external_binaries, facts.external.virtual_host_bin_dir)
+                local rdirs = stage_host_runtime_files(ctx, facts)
+                ctx.intent.record("external.bind", facts.external.virtual_host_bin_dir, {
+                    port = ctx.port_id, version = ver, binaries = facts.artifacts.external_binaries,
+                }, "ok")
+                return {
+                    scope = "system", portable = false, actual_version = ver, external_origin = facts.external.virtual_host_bin_dir,
+                    binaries = bins, bin_map = binMap, libdirs = rdirs, runtime_libdirs = rdirs,
+                    exports_link_artifacts = false,
+                }
+            end
+
+            local chDef = facts.channels and facts.channels[mode]
+            if chDef then
+                ctx.use(chDef.plugin)
+                local pkgName = (ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.package) or chDef.package
+                if ctx.faults and ctx.faults.host_pkg_drifted then
+                    error("E_SYSTEM_PACKAGE_DRIFT: virtual host GCC package '" .. tostring(pkgName) .. "' drifted")
+                end
+                if ctx.target_facts and ctx.target_facts.allow_host_install == false then
+                    error("E_HOST_MUTATION_FORBIDDEN: installing '" .. tostring(pkgName) .. "' via " .. tostring(mode) .. " requires --allow-host-install")
+                end
+                local bins, binMap = stage_bins(ctx, facts, facts.artifacts.external_binaries, chDef.virtual_host_bin_dir)
+                local rdirs = stage_host_runtime_files(ctx, facts)
+                ctx.intent.record("channel.install", tostring(mode) .. ":" .. tostring(pkgName), {
+                    port = ctx.port_id, package = pkgName, version = ver,
+                }, "ok")
+                return {
+                    scope = "system", portable = false, actual_version = ver, external_origin = chDef.virtual_host_bin_dir,
+                    binaries = bins, bin_map = binMap, libdirs = rdirs, runtime_libdirs = rdirs,
+                    exports_link_artifacts = false,
+                }
+            end
+
+            if mode == "source" then
+                if facts.deps.meta_recipe and ctx.has and ctx.has(facts.deps.meta_recipe) then ctx.use(facts.deps.meta_recipe) end
+                local bins, binMap, incs, libdirs, rdirs = aggregate_subports(ctx, facts)
+                local marker = util.join(ctx.prefix, facts.artifacts.meta_marker_rel)
+                ctx.fs.mkdirs(util.dirname(marker))
+                ctx.fs.write(marker, tostring(ctx.port_id) .. "@" .. ver)
+                ctx.intent.record("meta.forward", "gcc-source-store", { version = ver, tools = #util.keys(binMap) }, "ok")
+                return {
+                    scope = "store", portable = true, meta = true,
+                    binaries = bins, bin_map = binMap, includes = incs, libdirs = libdirs, runtime_libdirs = rdirs,
+                    exports_link_artifacts = false,
+                }
+            end
+
+            error("E_MODE_UNSUPPORTED: " .. tostring(ctx.port_id) .. " does not support mode '" .. tostring(mode) .. "'")
+        end,
+    }
+end
+
+return M

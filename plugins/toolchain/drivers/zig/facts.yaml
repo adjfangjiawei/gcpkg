@@ -1,5 +1,7 @@
 name: "zig"
 abi_family: "clang"
+backing_port: "ports/zig--ziglang"
+binary_name: "zig"
 supports_libc_floor: true
 stdlib_support: ["libstdc++", "libc++"]
 arch_aliases:
@@ -15,3 +17,9 @@ build_type_flags:
   release: ["-O2", "-DNDEBUG"]
   debug: ["-O0", "-g"]
 pic_flag: "-fPIC"
+formal_verify:
+  shim_dir: "/__gcpkg_sim__/verify/zig-driver"
+  std_cxx_in: "20"
+  std_cxx_expect: "-std=c++20"
+  bt_in: "Release"
+  bt_expect_first: "-O2"

@@ -1,0 +1,18 @@
+schema: 2
+port: ports/llvm-project/clang
+version: "23.1.7"
+version_range: "23.0.0..29.99.99"
+license: "Apache-2.0 WITH LLVM-exception"
+description: "Clang 23.1.7 C/C++ frontend libraries & driver zero-rebuild sub-umbrella"
+abi_surface: tool
+compat_ring: 0
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    runtime_dependencies:
+      - "ports/llvm-project/clang/tools/driver"
+features: {}

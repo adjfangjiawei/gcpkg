@@ -1,0 +1,362 @@
+schema: 1
+version: "10.0.28000.3231"
+sdk_version: "10.0.28000.0"
+version_range: "10.0.17763..10.0.99999"
+deps:
+  source_acquire: "plugins/acquire/source-acquire"
+  archive_7z: "plugins/acquire/7zip-archive"
+  external_channel: "plugins/channels/external"
+  meta_recipe: "plugins/recipe"
+arch_map:
+  x86_64: "x64"
+  amd64: "x64"
+  aarch64: "arm64"
+  arm64: "arm64"
+  default: "x64"
+nuget_packages:
+  base:
+    id: "Microsoft.Windows.SDK.CPP"
+    url: "https://api.nuget.org/v3-flatcontainer/microsoft.windows.sdk.cpp/10.0.28000.3231/microsoft.windows.sdk.cpp.10.0.28000.3231.nupkg"
+    sha256: "bd4d044d4ebde9841fcb89572f803ecf617f13740c433a87a5c1bab6e275fece"
+  x64:
+    id: "Microsoft.Windows.SDK.CPP.x64"
+    url: "https://api.nuget.org/v3-flatcontainer/microsoft.windows.sdk.cpp.x64/10.0.28000.3231/microsoft.windows.sdk.cpp.x64.10.0.28000.3231.nupkg"
+    sha256: "283f33573d4a2208247400dec0a62b287d7f35777b4cd039ac09500ffc12b020"
+  arm64:
+    id: "Microsoft.Windows.SDK.CPP.arm64"
+    url: "https://api.nuget.org/v3-flatcontainer/microsoft.windows.sdk.cpp.arm64/10.0.28000.3231/microsoft.windows.sdk.cpp.arm64.10.0.28000.3231.nupkg"
+    sha256: "90e2addb351bdc075567953e025797047782915b3473667b476e71986e089a77"
+artifacts:
+  meta_marker_rel: "share/gcpkg/winsdk.meta"
+  formal_exe_marker: "PE_VIRTUAL_WINSDK_10_0_28000"
+  formal_lib_marker: "!<arch>\n-- virtual WinSDK 10.0.28000 import library"
+  exe_ext_by_os:
+    windows: ".exe"
+    default: ".exe"
+  umbrella_subports:
+    core:
+      - "ports/winsdk--microsoft/ucrt-headers"
+      - "ports/winsdk--microsoft/ucrt-dynamic"
+      - "ports/winsdk--microsoft/ucrt-static"
+      - "ports/winsdk--microsoft/shared-headers"
+      - "ports/winsdk--microsoft/um-kernel32"
+      - "ports/winsdk--microsoft/um-user32"
+      - "ports/winsdk--microsoft/um-gdi32"
+      - "ports/winsdk--microsoft/um-advapi32"
+      - "ports/winsdk--microsoft/um-winsock"
+      - "ports/winsdk--microsoft/um-ole-com"
+      - "ports/winsdk--microsoft/rc"
+      - "ports/winsdk--microsoft/mt"
+    optional:
+      - "ports/winsdk--microsoft/midl"
+      - "ports/winsdk--microsoft/midlc"
+      - "ports/winsdk--microsoft/midlrt"
+      - "ports/winsdk--microsoft/mdmerge"
+      - "ports/winsdk--microsoft/mc"
+      - "ports/winsdk--microsoft/ctrpp"
+      - "ports/winsdk--microsoft/signtool"
+      - "ports/winsdk--microsoft/makecat"
+      - "ports/winsdk--microsoft/certmgr"
+      - "ports/winsdk--microsoft/makecert"
+      - "ports/winsdk--microsoft/fxc"
+      - "ports/winsdk--microsoft/dxc"
+      - "ports/winsdk--microsoft/dxcapsviewer"
+      - "ports/winsdk--microsoft/makeappx"
+      - "ports/winsdk--microsoft/makepri"
+      - "ports/winsdk--microsoft/deployutil"
+      - "ports/winsdk--microsoft/winappdeploycmd"
+      - "ports/winsdk--microsoft/tracefmt"
+      - "ports/winsdk--microsoft/tracelog"
+      - "ports/winsdk--microsoft/tracepdb"
+      - "ports/winsdk--microsoft/tracewpp"
+      - "ports/winsdk--microsoft/uuidgen"
+      - "ports/winsdk--microsoft/winmdidl"
+      - "ports/winsdk--microsoft/winrt-headers"
+      - "ports/winsdk--microsoft/cppwinrt-headers"
+      - "ports/winsdk--microsoft/um-shell32"
+      - "ports/winsdk--microsoft/um-comctl"
+      - "ports/winsdk--microsoft/um-rpc"
+      - "ports/winsdk--microsoft/um-winhttp"
+      - "ports/winsdk--microsoft/um-wininet"
+      - "ports/winsdk--microsoft/um-dns-iphlp"
+      - "ports/winsdk--microsoft/um-crypt32"
+      - "ports/winsdk--microsoft/um-bcrypt-ncrypt"
+      - "ports/winsdk--microsoft/um-security"
+      - "ports/winsdk--microsoft/um-direct3d"
+      - "ports/winsdk--microsoft/um-dxgi"
+      - "ports/winsdk--microsoft/um-direct2d"
+      - "ports/winsdk--microsoft/um-directwrite"
+      - "ports/winsdk--microsoft/um-audio"
+      - "ports/winsdk--microsoft/um-media-foundation"
+      - "ports/winsdk--microsoft/um-dbghelp"
+      - "ports/winsdk--microsoft/um-setupapi"
+      - "ports/winsdk--microsoft/um-wmi-etw"
+  external_binaries: ["rc", "mt", "midl", "midlc", "midlrt", "mdmerge", "mc", "ctrpp", "signtool", "makecat", "certmgr", "MakeCert", "fxc", "dxc", "dxcapsviewer", "makeappx", "makepri", "DeployUtil", "WinAppDeployCmd", "tracefmt", "tracelog", "tracepdb", "tracewpp", "uuidgen", "winmdidl"]
+  external_include_subdirs:
+    - "include/10.0.28000.0/ucrt"
+    - "include/10.0.28000.0/shared"
+    - "include/10.0.28000.0/um"
+    - "include/10.0.28000.0/winrt"
+    - "include/10.0.28000.0/cppwinrt"
+  external_lib_subdirs:
+    - "lib/10.0.28000.0/ucrt/x64"
+    - "lib/10.0.28000.0/um/x64"
+components:
+  rc: { kind: "bin", bins: ["rc"], extra_files: ["rcdll.dll"] }
+  mt: { kind: "bin", bins: ["mt"], extra_files: [] }
+  midl: { kind: "bin", bins: ["midl"], extra_files: [] }
+  midlc: { kind: "bin", bins: ["midlc"], extra_files: [] }
+  midlrt: { kind: "bin", bins: ["midlrt"], extra_files: [] }
+  mdmerge: { kind: "bin", bins: ["mdmerge"], extra_files: [] }
+  mc: { kind: "bin", bins: ["mc"], extra_files: [] }
+  ctrpp: { kind: "bin", bins: ["ctrpp"], extra_files: [] }
+  signtool: { kind: "bin", bins: ["signtool"], extra_files: [] }
+  makecat: { kind: "bin", bins: ["makecat"], extra_files: [] }
+  certmgr: { kind: "bin", bins: ["certmgr"], extra_files: [] }
+  makecert: { kind: "bin", bins: ["MakeCert"], extra_files: [] }
+  fxc: { kind: "bin", bins: ["fxc"], extra_files: ["d3dcompiler_47.dll"] }
+  dxc: { kind: "bin", bins: ["dxc"], extra_files: ["dxcompiler.dll", "dxil.dll"] }
+  dxcapsviewer: { kind: "bin", bins: ["dxcapsviewer"], extra_files: [] }
+  makeappx: { kind: "bin", bins: ["makeappx"], extra_files: [] }
+  makepri: { kind: "bin", bins: ["makepri"], extra_files: [] }
+  deployutil: { kind: "bin", bins: ["DeployUtil"], extra_files: [] }
+  winappdeploycmd: { kind: "bin", bins: ["WinAppDeployCmd"], extra_files: [] }
+  tracefmt: { kind: "bin", bins: ["tracefmt"], extra_files: [] }
+  tracelog: { kind: "bin", bins: ["tracelog"], extra_files: [] }
+  tracepdb: { kind: "bin", bins: ["tracepdb"], extra_files: [] }
+  tracewpp: { kind: "bin", bins: ["tracewpp"], extra_files: [] }
+  uuidgen: { kind: "bin", bins: ["uuidgen"], extra_files: [] }
+  winmdidl: { kind: "bin", bins: ["winmdidl"], extra_files: [] }
+  ucrt-headers:
+    kind: "sdk_hdr"
+    nuget_inc_src: "c/Include/10.0.28000.0/ucrt"
+    install_inc: "include/10.0.28000.0/ucrt"
+    sample_headers: ["corecrt.h", "stdio.h", "stdlib.h", "stdint.h", "math.h"]
+  ucrt-dynamic:
+    kind: "sdk_lib"
+    nuget_inc_src: "c/Include/10.0.28000.0/ucrt"
+    install_inc: "include/10.0.28000.0/ucrt"
+    nuget_lib_subdir: "ucrt"
+    install_lib_prefix: "lib/10.0.28000.0/ucrt"
+    sample_libs: ["ucrt.lib", "ucrtd.lib"]
+    sample_headers: ["corecrt.h"]
+  ucrt-static:
+    kind: "sdk_lib"
+    nuget_inc_src: "c/Include/10.0.28000.0/ucrt"
+    install_inc: "include/10.0.28000.0/ucrt"
+    nuget_lib_subdir: "ucrt"
+    install_lib_prefix: "lib/10.0.28000.0/ucrt"
+    sample_libs: ["libucrt.lib", "libucrtd.lib"]
+    sample_headers: ["corecrt.h"]
+  shared-headers:
+    kind: "sdk_hdr"
+    nuget_inc_src: "c/Include/10.0.28000.0/shared"
+    install_inc: "include/10.0.28000.0/shared"
+    sample_headers: ["windef.h", "winerror.h", "sdkddkver.h", "ntdef.h", "ws2def.h"]
+  winrt-headers:
+    kind: "sdk_hdr"
+    nuget_inc_src: "c/Include/10.0.28000.0/winrt"
+    install_inc: "include/10.0.28000.0/winrt"
+    sample_headers: ["roapi.h", "inspectable.h", "wrl.h", "windows.foundation.h"]
+  cppwinrt-headers:
+    kind: "sdk_hdr"
+    nuget_inc_src: "c/Include/10.0.28000.0/cppwinrt"
+    install_inc: "include/10.0.28000.0/cppwinrt"
+    sample_headers: ["winrt/base.h", "winrt/Windows.Foundation.h"]
+  um-kernel32:
+    kind: "sdk_lib"
+    nuget_inc_src: "c/Include/10.0.28000.0/um"
+    install_inc: "include/10.0.28000.0/um"
+    nuget_lib_subdir: "um"
+    install_lib_prefix: "lib/10.0.28000.0/um"
+    sample_libs: ["kernel32.lib", "onecore.lib"]
+    sample_headers: ["Windows.h", "WinBase.h", "processthreadsapi.h", "fileapi.h", "synchapi.h"]
+  um-user32:
+    kind: "sdk_lib"
+    nuget_inc_src: "c/Include/10.0.28000.0/um"
+    install_inc: "include/10.0.28000.0/um"
+    nuget_lib_subdir: "um"
+    install_lib_prefix: "lib/10.0.28000.0/um"
+    sample_libs: ["user32.lib"]
+    sample_headers: ["WinUser.h"]
+  um-gdi32:
+    kind: "sdk_lib"
+    nuget_inc_src: "c/Include/10.0.28000.0/um"
+    install_inc: "include/10.0.28000.0/um"
+    nuget_lib_subdir: "um"
+    install_lib_prefix: "lib/10.0.28000.0/um"
+    sample_libs: ["gdi32.lib", "msimg32.lib"]
+    sample_headers: ["wingdi.h"]
+  um-advapi32:
+    kind: "sdk_lib"
+    nuget_inc_src: "c/Include/10.0.28000.0/um"
+    install_inc: "include/10.0.28000.0/um"
+    nuget_lib_subdir: "um"
+    install_lib_prefix: "lib/10.0.28000.0/um"
+    sample_libs: ["advapi32.lib"]
+    sample_headers: ["winreg.h", "winsvc.h"]
+  um-shell32:
+    kind: "sdk_lib"
+    nuget_inc_src: "c/Include/10.0.28000.0/um"
+    install_inc: "include/10.0.28000.0/um"
+    nuget_lib_subdir: "um"
+    install_lib_prefix: "lib/10.0.28000.0/um"
+    sample_libs: ["shell32.lib", "shlwapi.lib"]
+    sample_headers: ["shellapi.h", "shlobj.h", "shlwapi.h"]
+  um-comctl:
+    kind: "sdk_lib"
+    nuget_inc_src: "c/Include/10.0.28000.0/um"
+    install_inc: "include/10.0.28000.0/um"
+    nuget_lib_subdir: "um"
+    install_lib_prefix: "lib/10.0.28000.0/um"
+    sample_libs: ["comctl32.lib", "comdlg32.lib"]
+    sample_headers: ["commctrl.h", "commdlg.h"]
+  um-ole-com:
+    kind: "sdk_lib"
+    nuget_inc_src: "c/Include/10.0.28000.0/um"
+    install_inc: "include/10.0.28000.0/um"
+    nuget_lib_subdir: "um"
+    install_lib_prefix: "lib/10.0.28000.0/um"
+    sample_libs: ["ole32.lib", "oleaut32.lib", "uuid.lib"]
+    sample_headers: ["objbase.h", "ole2.h", "oleauto.h"]
+  um-rpc:
+    kind: "sdk_lib"
+    nuget_inc_src: "c/Include/10.0.28000.0/um"
+    install_inc: "include/10.0.28000.0/um"
+    nuget_lib_subdir: "um"
+    install_lib_prefix: "lib/10.0.28000.0/um"
+    sample_libs: ["rpcrt4.lib"]
+    sample_headers: ["rpc.h", "rpcdce.h"]
+  um-winsock:
+    kind: "sdk_lib"
+    nuget_inc_src: "c/Include/10.0.28000.0/um"
+    install_inc: "include/10.0.28000.0/um"
+    nuget_lib_subdir: "um"
+    install_lib_prefix: "lib/10.0.28000.0/um"
+    sample_libs: ["ws2_32.lib", "mswsock.lib"]
+    sample_headers: ["WinSock2.h", "ws2tcpip.h", "mswsock.h"]
+  um-winhttp:
+    kind: "sdk_lib"
+    nuget_inc_src: "c/Include/10.0.28000.0/um"
+    install_inc: "include/10.0.28000.0/um"
+    nuget_lib_subdir: "um"
+    install_lib_prefix: "lib/10.0.28000.0/um"
+    sample_libs: ["winhttp.lib"]
+    sample_headers: ["winhttp.h"]
+  um-wininet:
+    kind: "sdk_lib"
+    nuget_inc_src: "c/Include/10.0.28000.0/um"
+    install_inc: "include/10.0.28000.0/um"
+    nuget_lib_subdir: "um"
+    install_lib_prefix: "lib/10.0.28000.0/um"
+    sample_libs: ["wininet.lib"]
+    sample_headers: ["wininet.h"]
+  um-dns-iphlp:
+    kind: "sdk_lib"
+    nuget_inc_src: "c/Include/10.0.28000.0/um"
+    install_inc: "include/10.0.28000.0/um"
+    nuget_lib_subdir: "um"
+    install_lib_prefix: "lib/10.0.28000.0/um"
+    sample_libs: ["dnsapi.lib", "iphlpapi.lib"]
+    sample_headers: ["windns.h", "iphlpapi.h"]
+  um-crypt32:
+    kind: "sdk_lib"
+    nuget_inc_src: "c/Include/10.0.28000.0/um"
+    install_inc: "include/10.0.28000.0/um"
+    nuget_lib_subdir: "um"
+    install_lib_prefix: "lib/10.0.28000.0/um"
+    sample_libs: ["crypt32.lib", "wintrust.lib"]
+    sample_headers: ["wincrypt.h", "wintrust.h"]
+  um-bcrypt-ncrypt:
+    kind: "sdk_lib"
+    nuget_inc_src: "c/Include/10.0.28000.0/um"
+    install_inc: "include/10.0.28000.0/um"
+    nuget_lib_subdir: "um"
+    install_lib_prefix: "lib/10.0.28000.0/um"
+    sample_libs: ["bcrypt.lib", "ncrypt.lib"]
+    sample_headers: ["bcrypt.h", "ncrypt.h"]
+  um-security:
+    kind: "sdk_lib"
+    nuget_inc_src: "c/Include/10.0.28000.0/um"
+    install_inc: "include/10.0.28000.0/um"
+    nuget_lib_subdir: "um"
+    install_lib_prefix: "lib/10.0.28000.0/um"
+    sample_libs: ["secur32.lib", "authz.lib", "credui.lib"]
+    sample_headers: ["sspi.h", "security.h", "authz.h"]
+  um-direct3d:
+    kind: "sdk_lib"
+    nuget_inc_src: "c/Include/10.0.28000.0/um"
+    install_inc: "include/10.0.28000.0/um"
+    nuget_lib_subdir: "um"
+    install_lib_prefix: "lib/10.0.28000.0/um"
+    sample_libs: ["d3d12.lib", "d3d11.lib", "d3dcompiler.lib"]
+    sample_headers: ["d3d12.h", "d3d11.h", "d3dcompiler.h"]
+  um-dxgi:
+    kind: "sdk_lib"
+    nuget_inc_src: "c/Include/10.0.28000.0/shared"
+    install_inc: "include/10.0.28000.0/shared"
+    nuget_lib_subdir: "um"
+    install_lib_prefix: "lib/10.0.28000.0/um"
+    sample_libs: ["dxgi.lib"]
+    sample_headers: ["dxgi1_6.h"]
+  um-direct2d:
+    kind: "sdk_lib"
+    nuget_inc_src: "c/Include/10.0.28000.0/um"
+    install_inc: "include/10.0.28000.0/um"
+    nuget_lib_subdir: "um"
+    install_lib_prefix: "lib/10.0.28000.0/um"
+    sample_libs: ["d2d1.lib"]
+    sample_headers: ["d2d1_3.h"]
+  um-directwrite:
+    kind: "sdk_lib"
+    nuget_inc_src: "c/Include/10.0.28000.0/um"
+    install_inc: "include/10.0.28000.0/um"
+    nuget_lib_subdir: "um"
+    install_lib_prefix: "lib/10.0.28000.0/um"
+    sample_libs: ["dwrite.lib"]
+    sample_headers: ["dwrite_3.h"]
+  um-audio:
+    kind: "sdk_lib"
+    nuget_inc_src: "c/Include/10.0.28000.0/um"
+    install_inc: "include/10.0.28000.0/um"
+    nuget_lib_subdir: "um"
+    install_lib_prefix: "lib/10.0.28000.0/um"
+    sample_libs: ["winmm.lib", "mmdevapi.lib", "xaudio2.lib"]
+    sample_headers: ["mmdeviceapi.h", "audioclient.h", "xaudio2.h"]
+  um-media-foundation:
+    kind: "sdk_lib"
+    nuget_inc_src: "c/Include/10.0.28000.0/um"
+    install_inc: "include/10.0.28000.0/um"
+    nuget_lib_subdir: "um"
+    install_lib_prefix: "lib/10.0.28000.0/um"
+    sample_libs: ["mfplat.lib", "mfuuid.lib", "mfreadwrite.lib"]
+    sample_headers: ["mfapi.h", "mfidl.h", "mfreadwrite.h"]
+  um-dbghelp:
+    kind: "sdk_lib"
+    nuget_inc_src: "c/Include/10.0.28000.0/um"
+    install_inc: "include/10.0.28000.0/um"
+    nuget_lib_subdir: "um"
+    install_lib_prefix: "lib/10.0.28000.0/um"
+    sample_libs: ["dbghelp.lib", "dbgeng.lib"]
+    sample_headers: ["dbghelp.h", "dbgeng.h"]
+  um-setupapi:
+    kind: "sdk_lib"
+    nuget_inc_src: "c/Include/10.0.28000.0/um"
+    install_inc: "include/10.0.28000.0/um"
+    nuget_lib_subdir: "um"
+    install_lib_prefix: "lib/10.0.28000.0/um"
+    sample_libs: ["setupapi.lib", "cfgmgr32.lib", "hid.lib"]
+    sample_headers: ["setupapi.h", "cfgmgr32.h", "hidsdi.h"]
+  um-wmi-etw:
+    kind: "sdk_lib"
+    nuget_inc_src: "c/Include/10.0.28000.0/um"
+    install_inc: "include/10.0.28000.0/um"
+    nuget_lib_subdir: "um"
+    install_lib_prefix: "lib/10.0.28000.0/um"
+    sample_libs: ["wbemuuid.lib", "tdh.lib", "pdh.lib"]
+    sample_headers: ["wbemidl.h", "evntrace.h", "tdh.h"]
+external:
+  virtual_host_bin_dir: "/__gcpkg_sim__/host/winsdk/bin/10.0.28000.0/x64"
+channels:
+  winget: { plugin: "plugins/channels/winget", package: "Microsoft.WindowsSDK.10.0.28000", virtual_host_bin_dir: "/__gcpkg_sim__/winget/winsdk/bin/x64" }
+  choco:  { plugin: "plugins/channels/choco",  package: "windows-sdk-11-version-24h2-all", virtual_host_bin_dir: "/__gcpkg_sim__/choco/winsdk/bin/x64" }

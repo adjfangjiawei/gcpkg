@@ -1,0 +1,22 @@
+schema: 2
+port: sys-ports/apt-cli
+version: "1.0.0"
+description: "Debian/Ubuntu APT package manager CLI (Stage-0 external host CLI binding)"
+abi_surface: tool
+compat_ring: 0
+exports_link_artifacts: false
+install_when:
+  os: "linux"
+default_mode: external
+modes:
+  external:
+    scope: system
+    artifact_profile: host
+    portable: false
+    mutates_host: false
+    build_dependencies:
+      - "plugins/channels/external"
+    runtime_dependencies: []
+    probe:
+      binaries: ["apt-get", "dpkg-query"]
+features: {}

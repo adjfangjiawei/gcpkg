@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Dict, List, Set
 
 REPO = Path(__file__).resolve().parents[1]
-findings: Dict[str, List[str]] = {f"N-{i:02d}": [] for i in range(1, 11)}
+findings: Dict[str, List[str]] = {f"N-{i:02d}": [] for i in range(1, 12)}
 
 
 def strip_lua_comments(src: str) -> str:
@@ -174,8 +174,29 @@ def main() -> int:
     for m in re.finditer(r"if opts\.strict_purge_host then\s*\n\s*error\([\"'](E_HOST_PACKAGE_[^\"']+)", port_txt):
         findings["N-10"].append(f"lua/gcpkg/port.lua: {m.group(1)} aborts even under --dry-run")
 
+    # N-11: Red Line 1 Microkernel Purity — ZERO hardcoded domain vocabulary in lua/gcpkg/*.lua!
+    domain_vocab_re = re.compile(
+        r"\b(glibc|musl|ucrt|bionic|libstdc\+\+|libc\+\+|msvc-stl|darwin-libsystem|freebsd-libc"
+        r"|nvidia|cuda|GLIBCXX|CXXABI|CPATH|PKG_CONFIG_PATH|CMAKE_PREFIX_PATH|LIBRARY_PATH"
+        r"|ACLOCAL_PATH|C_INCLUDE_PATH|CPLUS_INCLUDE_PATH|ucrtbase\.dll|msvcp140\.dll"
+        r"|nvidia-smi|remote-prod-glibc231|remote-gpu-cuda|remote-edge-musl)\b"
+    )
+    formal_os_re = re.compile(
+        r"\b(linux|macos|freebsd|android|x86_64|aarch64|riscv64|ppc64le|stdlib|libc|brew|winget|apt|dnf|pacman)\b",
+        re.IGNORECASE,
+    )
+    for lf in sorted((REPO / "lua" / "gcpkg").glob("*.lua")):
+        raw_txt = lf.read_text(encoding="utf-8", errors="replace")
+        code_txt = strip_lua_comments(raw_txt)
+        rel = lf.relative_to(REPO).as_posix()
+        for m in domain_vocab_re.finditer(code_txt):
+            findings["N-11"].append(f"{rel}: domain vocabulary '{m.group(0)}' leaked into microkernel")
+        if lf.name in ("formal.lua", "sim_env.lua"):
+            for m in formal_os_re.finditer(code_txt):
+                findings["N-11"].append(f"{rel}: OS/arch/runtime token '{m.group(0)}' hardcoded in formal/sim_env microkernel")
+
     total = sum(len(v) for v in findings.values())
-    print("=== gcpkg Negative-Impact & Regression Convergence Gate (N-01..N-10) ===")
+    print("=== gcpkg Negative-Impact & Regression Convergence Gate (N-01..N-11) ===")
     for k in sorted(findings.keys()):
         status = "OK  " if not findings[k] else "FAIL"
         print(f"  [{status}] {k}: {len(findings[k])} finding(s)")

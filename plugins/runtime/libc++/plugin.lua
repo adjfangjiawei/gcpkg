@@ -13,9 +13,10 @@ return {
         local facts = yaml.parse(fs.read(util.join(manifest.prefix, "share", "gcpkg", "facts.yaml")) or "") or {}
 
         local function store_libcxx_deps()
-            local libcxx = scope:dep("ports/llvm-project/libcxx")
-            local libcxxabi = scope:dep("ports/llvm-project/libcxxabi")
-            local libunwind = scope:dep("ports/llvm-project/libunwind")
+            local sp = facts.store_ports or {}
+            local libcxx = sp.libcxx and scope:dep(sp.libcxx) or nil
+            local libcxxabi = sp.libcxxabi and scope:dep(sp.libcxxabi) or nil
+            local libunwind = sp.libunwind and scope:dep(sp.libunwind) or nil
             return libcxx, libcxxabi, libunwind
         end
 

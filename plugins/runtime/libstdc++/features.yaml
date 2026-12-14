@@ -7,12 +7,21 @@ provides:
   - "@stdlib:libstdc++"
 when:
   os: "linux"
+  any:
+    - stdlib: "libstdc++"
+    - stdlib:
+        exists: false
 default_provider: true
+stage0_dep_overrides:
+  "ports/gcc--gnu": { mode: "external" }
 artifact_profile: none
 cache_impact: build
 permissions: {}
 plugin:
   entry: "plugin.lua"
+  files:
+    - "plugin.lua"
+    - "facts.yaml"
 default_mode: source
 modes:
   source:
@@ -24,7 +33,7 @@ features:
     default: true
     conflicts: ["bootstrap"]
     description: "Port-First: bind Store-provided libstdc++ from ports/gcc--gnu (ZERO host /usr/lib leakage)"
-    runtime_dependencies:
+    runtime_requires:
       - "ports/gcc--gnu"
   bootstrap:
     default: false

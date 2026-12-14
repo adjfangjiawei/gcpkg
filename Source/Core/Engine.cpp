@@ -2506,9 +2506,12 @@ int gcpkg_main(int argc, char** argv) {
     if (gcpkg::envTruthy("GCPKG_FORMAL_MODE")) {
         gcpkg::lockFormalNoExecMode();
     }
+    bool seenDoubleDash = false;
     for (int i = 1; i < argc; ++i) {
         c.args.emplace_back(argv[i]);
-        if (std::strcmp(argv[i], "formal-test") == 0) {
+        if (std::strcmp(argv[i], "--") == 0) {
+            seenDoubleDash = true;
+        } else if (!seenDoubleDash && std::strcmp(argv[i], "--formal-test") == 0) {
             gcpkg::lockFormalNoExecMode();
         }
     }

@@ -1,0 +1,156 @@
+schema: 2
+port: ports/gcc--gnu
+version: "16.2.0"
+version_range: "10.0.0..19.99.99"
+license: "GPL-3.0-or-later WITH GCC-exception-3.1"
+homepage: "https://gcc.gnu.org"
+description: "GNU GCC 16.2.0 compiler & runtime umbrella — 57 functional-point atoms, Stage-0 external, Store source & 9 OS channels"
+abi_surface: tool
+compat_ring: 0
+exports_link_artifacts: false
+provides:
+  - { cap: "@c-compiler", traits: ["gcc"] }
+default_mode: external
+
+modes:
+  external:
+    scope: system
+    artifact_profile: host
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      env: ["GCC_HOME"]
+      binaries: ["gcc", "g++"]
+      optional_binaries: ["ld.bfd", "ld", "ar", "ranlib", "nm", "strip", "objcopy", "objdump", "readelf"]
+      version_cmd: ["gcc", "--version"]
+      version_pattern: "gcc[^%d]*(%d+%.%d+%.%d+)"
+  source:
+    scope: store
+    portable: true
+    mutates_host: false
+    build_dependencies:
+      - "plugins/recipe[meta]"
+    runtime_dependencies:
+      - "ports/gcc--gnu/gcc-c"
+      - "ports/gcc--gnu/gcc-cp"
+      - "ports/gcc--gnu/libgcc"
+      - "ports/gcc--gnu/libstdc++"
+      - "ports/gcc--gnu/binutils-wrap"
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/apt", package: "g++" }
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/dnf", package: "gcc-c++" }
+  pacman:
+    when: { os: ["linux", "windows"] }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/pacman", package: "gcc" }
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/brew", package: "gcc" }
+  apk:
+    when: { os: "linux", libc: "musl" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apk"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/apk", package: "g++" }
+  zypper:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/zypper"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/zypper", package: "gcc-c++" }
+  pkg:
+    when: { os: "freebsd" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pkg"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/pkg", package: "gcc16" }
+  choco:
+    when: { os: "windows" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/choco"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/choco", package: "mingw" }
+  scoop:
+    when: { os: "windows" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/scoop"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/scoop", package: "gcc" }
+
+features:
+  fortran:
+    default: false
+    description: "Include GNU Fortran compiler & libgfortran"
+    runtime_requires:
+      - "ports/gcc--gnu/gcc-fortran"
+      - "ports/gcc--gnu/libgfortran"
+  openmp:
+    default: true
+    description: "Include GNU OpenMP & C11/C++11 libatomic runtimes"
+    runtime_requires:
+      - "ports/gcc--gnu/libgomp"
+      - "ports/gcc--gnu/libatomic"
+  lto-jit:
+    default: false
+    description: "Include GCC LTO, lto-plugin, analyzer & libgccjit"
+    runtime_requires:
+      - "ports/gcc--gnu/gcc-lto"
+      - "ports/gcc--gnu/lto-plugin"
+      - "ports/gcc--gnu/gcc-analyzer"
+      - "ports/gcc--gnu/gcc-jit"
+  sanitizers:
+    default: false
+    description: "Include GCC ASan, UBSan, TSan, LSan & HWASan runtimes"
+    runtime_requires:
+      - "ports/gcc--gnu/libasan"
+      - "ports/gcc--gnu/libubsan"
+      - "ports/gcc--gnu/libtsan"
+      - "ports/gcc--gnu/liblsan"
+      - "ports/gcc--gnu/libhwasan"
+  extra-languages:
+    default: false
+    description: "Include Ada, D, Go, Modula-2, Rust, COBOL, Algol 68 & ObjC frontends"
+    runtime_requires:
+      - "ports/gcc--gnu/gcc-objc"
+      - "ports/gcc--gnu/gcc-objcp"
+      - "ports/gcc--gnu/gcc-ada"
+      - "ports/gcc--gnu/gcc-d"
+      - "ports/gcc--gnu/gcc-go"
+      - "ports/gcc--gnu/gcc-m2"
+      - "ports/gcc--gnu/gcc-rust"
+      - "ports/gcc--gnu/gcc-cobol"
+      - "ports/gcc--gnu/gcc-algol68"

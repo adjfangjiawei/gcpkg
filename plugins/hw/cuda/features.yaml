@@ -12,6 +12,9 @@ permissions:
   host_caps: ["host.hardware.probe"]
 plugin:
   entry: "plugin.lua"
+  files:
+    - "plugin.lua"
+    - "facts.yaml"
 default_mode: source
 modes:
   source:
@@ -23,13 +26,13 @@ features:
     default: true
     conflicts: ["abi_only"]
     description: "Port-First: bind CUDA compiler/headers via ports/cuda-toolkit--nvidia (ZERO host /usr/local/cuda leak)"
-    runtime_dependencies:
+    runtime_requires:
       - "ports/cuda-toolkit--nvidia"
   runtime:
     default: true
     conflicts: ["abi_only"]
     description: "Port-First: bind portable CUDA runtime via ports/cuda-toolkit--nvidia/cudart + deferred @gpu-driver host contract"
-    runtime_dependencies:
+    runtime_requires:
       - "ports/cuda-toolkit--nvidia/cudart"
     runtime_contracts:
       - id: "@gpu-driver"

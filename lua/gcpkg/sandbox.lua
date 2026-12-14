@@ -630,7 +630,7 @@ function M.load_file(path, opts)
     return res, env
 end
 
--- Load and execute text-only Lua source code from memory (e.g., VirtualFS during formal-test)
+-- Load and execute text-only Lua source code from memory (e.g., VirtualFS during --formal-test)
 -- inside a fresh or caller-provided sealed `_ENV` (strictly rejects binary bytecode via "t").
 -- In the C++20 sealed VM where global `load` is stripped (Red Line 2), falls back to
 -- `sys.loadchunk_env(opts.real_path, env)` after proving VirtualFS bytes match `real_path`.

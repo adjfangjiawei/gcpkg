@@ -105,16 +105,24 @@ local function mock_yaml_parse(text)
     local out = {}
     local curKey = nil
     for line in tostring(text or ""):gmatch("[^\r\n]+") do
-        local item = line:match("^%s*%-%s+(.+)$")
+        local stripped = line:gsub("#.*$", "")
+        local item = stripped:match("^%s+%-%s+(.+)$")
         if item and curKey then
             if type(out[curKey]) ~= "table" then out[curKey] = {} end
-            out[curKey][#out[curKey] + 1] = item:gsub("^['\"](.*)['\"]$", "%1")
+            out[curKey][#out[curKey] + 1] = item:gsub("^%s+", ""):gsub("%s+$", ""):gsub("^['\"](.*)['\"]$", "%1")
         else
-            local k, v = line:match("^([%w_%-]+):%s*(.*)$")
-            if k then
-                v = v:gsub("^['\"](.*)['\"]$", "%1")
-                if v == "" or v == "[]" then out[k] = {}; curKey = k
-                else out[k] = v; curKey = nil end
+            local subK, subV = stripped:match("^%s+['\"]?([^:'\"]+)['\"]?:%s*(.*)$")
+            if subK and curKey then
+                if type(out[curKey]) ~= "table" then out[curKey] = {} end
+                subV = subV:gsub("%s+$", ""):gsub("^['\"](.*)['\"]$", "%1")
+                out[curKey][subK] = subV
+            else
+                local k, v = stripped:match("^([%w_%-]+):%s*(.*)$")
+                if k then
+                    v = v:gsub("%s+$", ""):gsub("^['\"](.*)['\"]$", "%1")
+                    if v == "" or v == "[]" then out[k] = {}; curKey = k
+                    else out[k] = v; curKey = nil end
+                end
             end
         end
     end
@@ -408,7 +416,8 @@ do
     mockDirs[libcxxPrefix .. "/include/c++/v1"] = true
     mockDirs[libcxxPrefix .. "/lib"] = true
     local plugPrefix = "/mock-store/pkg/plug-libcxx"
-    mockFiles[plugPrefix .. "/share/gcpkg/facts.yaml"] = "stdlib: libc++\n"
+    local realLibcxxFacts = assert(io.open("plugins/runtime/libc++/facts.yaml", "rb")):read("*a")
+    mockFiles[plugPrefix .. "/share/gcpkg/facts.yaml"] = realLibcxxFacts
 
     local fakeScope = {
         fs = function() return _G.gcpkg.sys end,
@@ -450,7 +459,7 @@ do
 end
 
 -------------------------------------------------------------------------------
--- 5. Runtime Atomic Granularity Hard-Crash Gate (`> 5` source files -> E_ATOMIC_BLOATED_UNIT)
+-- 5. Runtime Atomic Granularity Contract (Cohesive Functional Atoms + Explicit `max_sources` Gate)
 -------------------------------------------------------------------------------
 do
     local atomicFactory = dofile("plugins/recipe/atomic.lua")
@@ -459,53 +468,38 @@ do
     })
     local sixSources = { "a.c", "b.c", "c.c", "d.c", "e.c", "f.c" }
     local fakeCtx = {
-        port = "ports/demo/bloated",
+        port_id = "ports/demo/cohesive",
         doc = { raw = {} },
         fs = _G.gcpkg.sys,
         work_dir = "/mock-store/work/demo",
         prefix = "/mock-store/pkg/demo",
-        use = function() error("should_not_reach_cmake_when_bloated") end,
+        use = function() error("reached_cmake_as_expected") end,
     }
-    -- 5a. build_atomic_lib MUST hard-crash on 6 source files without explicit opt-in
+    -- 5a. Cohesive multi-file functional atoms are NOT blocked by an arbitrary 5-file wall
+    local okCoh, errCoh = pcall(atomic.build_atomic_lib, fakeCtx, {
+        lib_name = "demo_cohesive",
+        sources = sixSources,
+    })
+    check(not okCoh and tostring(errCoh):find("reached_cmake_as_expected", 1, true) ~= nil,
+        "cohesive multi-file functional atom must proceed to build without arbitrary 5-file wall, got: " .. tostring(errCoh))
+
+    -- 5b. Explicit `max_sources` budget hard-crashes build_atomic_lib with E_ATOMIC_BLOATED_UNIT
     local okLib, errLib = pcall(atomic.build_atomic_lib, fakeCtx, {
         lib_name = "demo_bloated",
         sources = sixSources,
+        max_sources = 4,
     })
     check(not okLib and tostring(errLib):find("E_ATOMIC_BLOATED_UNIT", 1, true) ~= nil,
-        "build_atomic_lib >5 sources must hard-crash with E_ATOMIC_BLOATED_UNIT, got: " .. tostring(errLib))
+        "build_atomic_lib exceeding explicit max_sources must hard-crash with E_ATOMIC_BLOATED_UNIT, got: " .. tostring(errLib))
 
-    -- 5b. build_atomic_exe MUST hard-crash on 6 source files without explicit opt-in
+    -- 5c. Explicit `max_sources` budget hard-crashes build_atomic_exe with E_ATOMIC_BLOATED_UNIT
     local okExe, errExe = pcall(atomic.build_atomic_exe, fakeCtx, {
         exe_name = "demo_bloated_cli",
         sources = sixSources,
+        max_sources = 4,
     })
     check(not okExe and tostring(errExe):find("E_ATOMIC_BLOATED_UNIT", 1, true) ~= nil,
-        "build_atomic_exe >5 sources must hard-crash with E_ATOMIC_BLOATED_UNIT, got: " .. tostring(errExe))
-
-    -- 5c. Explicit `allow_over_5_sources = true` bypasses the >5 crash gate (reaches downstream cmake call)
-    local okOpt, errOpt = pcall(atomic.build_atomic_lib, fakeCtx, {
-        lib_name = "demo_allowed",
-        sources = sixSources,
-        allow_over_5_sources = true,
-    })
-    check(not okOpt and tostring(errOpt):find("E_ATOMIC_BLOATED_UNIT", 1, true) == nil,
-        "allow_over_5_sources=true must pass the >5 gate, got: " .. tostring(errOpt))
-
-    -- 5d. `ctx.doc.raw.allow_over_5_sources = true` (from features.yaml) also bypasses the >5 crash gate
-    local yamlCtx = {
-        port = "ports/demo/yaml-allowed",
-        doc = { raw = { allow_over_5_sources = true } },
-        fs = _G.gcpkg.sys,
-        work_dir = "/mock-store/work/demo2",
-        prefix = "/mock-store/pkg/demo2",
-        use = function() error("reached_cmake_as_expected") end,
-    }
-    local okYaml, errYaml = pcall(atomic.build_atomic_lib, yamlCtx, {
-        lib_name = "demo_yaml_allowed",
-        sources = sixSources,
-    })
-    check(not okYaml and tostring(errYaml):find("reached_cmake_as_expected", 1, true) ~= nil,
-        "features.yaml allow_over_5_sources=true must pass the >5 gate, got: " .. tostring(errYaml))
+        "build_atomic_exe exceeding explicit max_sources must hard-crash with E_ATOMIC_BLOATED_UNIT, got: " .. tostring(errExe))
 end
 
 -------------------------------------------------------------------------------
@@ -592,7 +586,10 @@ do
             return {}
         end,
     }
-    local tcMod = tcChunk.init(fakeScope, {})
+    local tcPrefix = "/mock-store/pkg/plug-c-toolchain"
+    local realTcFacts = assert(io.open("plugins/toolchain/c-toolchain/facts.yaml", "rb")):read("*a")
+    mockFiles[tcPrefix .. "/share/gcpkg/facts.yaml"] = realTcFacts
+    local tcMod = tcChunk.init(fakeScope, { prefix = tcPrefix })
     local res = tcMod.api.check_graph({
         { name = "ports/openssl/ssl", key = "k1", linkage = "static" },
         { name = "ports/boringssl--google/ssl", key = "k2", linkage = "static" },

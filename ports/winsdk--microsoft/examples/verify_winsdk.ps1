@@ -1,0 +1,2 @@
+$ErrorActionPreference = 'Stop'
+rc.exe /?

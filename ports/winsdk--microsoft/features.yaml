@@ -1,0 +1,129 @@
+schema: 2
+port: ports/winsdk--microsoft
+version: "10.0.28000.3231"
+version_range: "10.0.17763..10.0.99999"
+license: "Proprietary-Microsoft-Windows-SDK"
+homepage: "https://developer.microsoft.com/en-us/windows/downloads/windows-sdk/"
+description: "Microsoft Windows SDK 10.0.28000.3231 umbrella — 55 functional-point atoms (25 SDK tools + 30 UCRT/Win32/DirectX/WinRT domains), portable Store NuGet binary, winget, choco & external"
+abi_surface: c
+compat_ring: 0
+default_mode: external
+
+modes:
+  external:
+    when: { os: "windows" }
+    scope: system
+    artifact_profile: host
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      env: ["WindowsSdkDir"]
+      binaries: ["rc"]
+      version_cmd: ["rc", "/?"]
+      version_pattern: "(10%.0%.%d+)"
+  binary:
+    scope: store
+    portable: true
+    mutates_host: false
+    build_dependencies:
+      - "plugins/recipe[meta]"
+    runtime_dependencies:
+      - "ports/winsdk--microsoft/ucrt-headers"
+      - "ports/winsdk--microsoft/ucrt-dynamic"
+      - "ports/winsdk--microsoft/ucrt-static"
+      - "ports/winsdk--microsoft/shared-headers"
+      - "ports/winsdk--microsoft/um-kernel32"
+      - "ports/winsdk--microsoft/um-user32"
+      - "ports/winsdk--microsoft/um-gdi32"
+      - "ports/winsdk--microsoft/um-advapi32"
+      - "ports/winsdk--microsoft/um-winsock"
+      - "ports/winsdk--microsoft/um-ole-com"
+      - "ports/winsdk--microsoft/rc"
+      - "ports/winsdk--microsoft/mt"
+  winget:
+    when: { os: "windows" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/winget"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/winget", package: "Microsoft.WindowsSDK.10.0.28000" }
+  choco:
+    when: { os: "windows" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/choco"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/choco", package: "windows-sdk-11-version-24h2-all" }
+
+features:
+  winrt:
+    default: true
+    description: "Include WinRT & C++/WinRT projection headers"
+    runtime_requires:
+      - "ports/winsdk--microsoft/winrt-headers"
+      - "ports/winsdk--microsoft/cppwinrt-headers"
+  idl:
+    default: true
+    description: "Include MIDL/WinRT IDL, Message Compiler & UUID tools"
+    runtime_requires:
+      - "ports/winsdk--microsoft/midl"
+      - "ports/winsdk--microsoft/midlc"
+      - "ports/winsdk--microsoft/midlrt"
+      - "ports/winsdk--microsoft/mdmerge"
+      - "ports/winsdk--microsoft/mc"
+      - "ports/winsdk--microsoft/ctrpp"
+      - "ports/winsdk--microsoft/uuidgen"
+      - "ports/winsdk--microsoft/winmdidl"
+  directx:
+    default: false
+    description: "Include Direct3D 11/12, DXGI, Direct2D, DirectWrite, Audio, Media Foundation & HLSL compilers"
+    runtime_requires:
+      - "ports/winsdk--microsoft/um-direct3d"
+      - "ports/winsdk--microsoft/um-dxgi"
+      - "ports/winsdk--microsoft/um-direct2d"
+      - "ports/winsdk--microsoft/um-directwrite"
+      - "ports/winsdk--microsoft/um-audio"
+      - "ports/winsdk--microsoft/um-media-foundation"
+      - "ports/winsdk--microsoft/fxc"
+      - "ports/winsdk--microsoft/dxc"
+      - "ports/winsdk--microsoft/dxcapsviewer"
+  crypto-net:
+    default: false
+    description: "Include Crypt32, CNG BCrypt/NCrypt, SSPI Security, WinHTTP, WinINet, DNS & RPC"
+    runtime_requires:
+      - "ports/winsdk--microsoft/um-crypt32"
+      - "ports/winsdk--microsoft/um-bcrypt-ncrypt"
+      - "ports/winsdk--microsoft/um-security"
+      - "ports/winsdk--microsoft/um-winhttp"
+      - "ports/winsdk--microsoft/um-wininet"
+      - "ports/winsdk--microsoft/um-dns-iphlp"
+      - "ports/winsdk--microsoft/um-rpc"
+  shell-diag:
+    default: false
+    description: "Include Shell32, ComCtl, DbgHelp, SetupAPI, WMI/ETW & Trace WPP tools"
+    runtime_requires:
+      - "ports/winsdk--microsoft/um-shell32"
+      - "ports/winsdk--microsoft/um-comctl"
+      - "ports/winsdk--microsoft/um-dbghelp"
+      - "ports/winsdk--microsoft/um-setupapi"
+      - "ports/winsdk--microsoft/um-wmi-etw"
+      - "ports/winsdk--microsoft/tracefmt"
+      - "ports/winsdk--microsoft/tracelog"
+      - "ports/winsdk--microsoft/tracepdb"
+      - "ports/winsdk--microsoft/tracewpp"
+  signing-appx:
+    default: false
+    description: "Include Authenticode signing & MSIX/AppX packaging tools"
+    runtime_requires:
+      - "ports/winsdk--microsoft/signtool"
+      - "ports/winsdk--microsoft/makecat"
+      - "ports/winsdk--microsoft/certmgr"
+      - "ports/winsdk--microsoft/makecert"
+      - "ports/winsdk--microsoft/makeappx"
+      - "ports/winsdk--microsoft/makepri"
+      - "ports/winsdk--microsoft/deployutil"
+      - "ports/winsdk--microsoft/winappdeploycmd"

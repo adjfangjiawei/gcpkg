@@ -1,0 +1,17 @@
+source_exts:
+  - ".c"
+  - ".cc"
+  - ".cpp"
+  - ".cxx"
+  - ".m"
+  - ".mm"
+  - ".s"
+  - ".S"
+  - ".cu"
+formal_verify:
+  build_dir: "/__gcpkg_sim__/verify/compdb"
+  sample_dir: "/__gcpkg_sim__/verify/compdb/src"
+  sample_file: "hello.c"
+  sample_cc: "/__gcpkg_sim__/bin/clang"
+  sample_cxx: "/__gcpkg_sim__/bin/clang++"
+  sample_out: "/__gcpkg_sim__/verify/compdb/compile_commands.json"

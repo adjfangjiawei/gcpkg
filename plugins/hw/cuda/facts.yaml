@@ -20,3 +20,20 @@ min_driver_by_cuda:
   "12.2": "535.00"
   "12.0": "525.00"
   "11.8": "520.00"
+formal_remotes:
+  remote-gpu-cuda:
+    facts: { os: "linux", arch: "x86_64", libc: "glibc", max_glibc: "2.38", stdlib: "libstdc++", max_glibcxx: "3.4.32" }
+    hardware: { nvidia_driver: "550.54.14", cuda_devices: 2, vulkan_icd: true }
+  remote-no-gpu:
+    facts: { os: "linux", arch: "x86_64", libc: "glibc", max_glibc: "2.38", stdlib: "libstdc++", max_glibcxx: "3.4.32" }
+    hardware: { cuda_devices: 0, vulkan_icd: false }
+formal_faults:
+  gpu_driver_missing:
+    desc: "CUDA/GPU workload deployed to GPU-less remote host vs GPU-equipped remote host (Boundary #24)"
+    gpu_remote: "remote-gpu-cuda"
+    no_gpu_remote: "remote-no-gpu"
+    probe_abi: { os: "linux", arch: "x86_64", requires_cuda: true, cuda_version: "12.4", min_nvidia_driver: "550.54" }
+    expected_codes:
+      - "E_GPU_DRIVER_MISSING"
+      - "E_CUDA_DRIVER_TOO_OLD"
+    expected_invariant: "GPU-less build host succeeds; GPU-equipped remote passes; GPU-less remote fails closed with E_GPU_DRIVER_MISSING"

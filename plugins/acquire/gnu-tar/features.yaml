@@ -17,6 +17,8 @@ permissions:
   exec: true
 plugin:
   entry: "plugin.lua"
+  files:
+    - "plugin.lua"
 build_dependencies: []
 runtime_dependencies:
   - "ports/tar--gnu"

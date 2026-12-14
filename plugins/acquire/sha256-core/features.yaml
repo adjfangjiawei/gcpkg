@@ -9,5 +9,7 @@ default_provider: true
 cache_impact: transport
 plugin:
   entry: "plugin.lua"
+  files:
+    - "plugin.lua"
 build_dependencies: []
 runtime_dependencies: []

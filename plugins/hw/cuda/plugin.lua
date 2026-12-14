@@ -119,16 +119,62 @@ return {
             end,
         }
 
+        local function verify_cuda_host_abi(artAbi, targetHost)
+            local diags = {}
+            if type(artAbi) ~= "table" or not artAbi.requires_cuda or not targetHost then return diags end
+            local hw = targetHost.hardware or {}
+            if not hw.nvidia_driver then
+                diags[#diags + 1] = {
+                    code = "E_GPU_DRIVER_MISSING",
+                    message = "artifact requires CUDA " .. tostring(artAbi.cuda_version or "?")
+                              .. " but host '" .. tostring(targetHost.name) .. "' has no NVIDIA driver",
+                }
+            elseif artAbi.min_nvidia_driver and version.compare(artAbi.min_nvidia_driver, hw.nvidia_driver) > 0 then
+                diags[#diags + 1] = {
+                    code = "E_CUDA_DRIVER_TOO_OLD",
+                    message = "artifact requires NVIDIA driver >= " .. tostring(artAbi.min_nvidia_driver)
+                              .. " > host driver " .. tostring(hw.nvidia_driver),
+                }
+            end
+            return diags
+        end
+
+        local gpuFaultSpec = (type(facts.formal_faults) == "table" and facts.formal_faults.gpu_driver_missing) or {}
+        local formalFaultHandlers = {
+            gpu_driver_missing = function(world, fctx)
+                local probeAbi = gpuFaultSpec.probe_abi
+                local gpuRem = world:remote(gpuFaultSpec.gpu_remote)
+                local noGpuRem = world:remote(gpuFaultSpec.no_gpu_remote)
+                if not probeAbi or not gpuRem or not noGpuRem then
+                    return { failed = true, code = "E_FAULT_NOT_CAUGHT", message = "gpu_driver_missing remotes/probe_abi missing" }
+                end
+                local okGpu = fctx.sim_env.check_host_abi_compat(probeAbi, gpuRem, { verify_cuda_host_abi })
+                local okNoGpu, ngDiags = fctx.sim_env.check_host_abi_compat(probeAbi, noGpuRem, { verify_cuda_host_abi })
+                if okGpu and not okNoGpu and ngDiags[1] then
+                    return {
+                        handled = true,
+                        code = ngDiags[1].code,
+                        message = tostring(gpuFaultSpec.gpu_remote) .. "=COMPATIBLE; " .. tostring(gpuFaultSpec.no_gpu_remote) .. "=" .. ngDiags[1].message,
+                        invariant = gpuFaultSpec.expected_invariant,
+                    }
+                end
+                return { failed = true, code = "E_FAULT_NOT_CAUGHT", message = "gpu_driver_missing failed verification" }
+            end,
+        }
+
         local api = {
             facts = facts,
             probe = probe_host_cuda,
             probe_host = probe_host_cuda,
-            toolkit_dep = function() return scope:dep("ports/cuda-toolkit--nvidia") end,
-            cudart_dep = function() return scope:dep("ports/cuda-toolkit--nvidia/cudart") end,
+            toolkit_dep = function() return scope:dep((facts.store_ports or {}).toolkit) end,
+            cudart_dep = function() return scope:dep((facts.store_ports or {}).cudart) end,
         }
         return {
             api = api,
             abi_axes = { axis },
+            formal_remotes = facts.formal_remotes,
+            formal_abi_verifier = verify_cuda_host_abi,
+            formal_fault_handlers = formalFaultHandlers,
             services = { hw = { cuda = { name = "cuda", impl = api, priority = 10 } } },
         }
     end,

@@ -1,7 +1,11 @@
 name: "clang"
 abi_family: "clang"
+backing_port: "ports/llvm-project"
 default_linkage: "static"
 stdlib_support: ["libstdc++", "libc++", "msvc-stl"]
+cc_candidates: ["clang", "clang-cl"]
+cxx_candidates: ["clang++", "clang-cl"]
+linker_candidates: ["ld.lld", "lld-link", "lld"]
 build_type_flags:
   release: ["-O2", "-DNDEBUG"]
   debug: ["-O0", "-g"]
@@ -19,3 +23,10 @@ bintool_map:
   strings: "llvm-strings"
   rc: "llvm-rc"
 elf_comment_signatures: ["clang version"]
+formal_verify:
+  std_c_in: "11"
+  std_c_expect: "-std=c11"
+  std_cxx_in: "20"
+  std_cxx_expect: "-std=c++20"
+  bt_in: "Release"
+  bt_expect_first: "-O2"

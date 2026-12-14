@@ -1,0 +1,21 @@
+schema: 2
+port: ports/zig--ziglang/std-process
+version: "0.17.1"
+version_range: "0.13.0..0.99.99"
+license: "MIT"
+description: "Zig 0.17.1 functional atom: Zig child process spawning, env & args (std.process)"
+abi_surface: tool
+compat_ring: 0
+exports_link_artifacts: false
+default_mode: binary
+modes:
+  binary:
+    scope: store
+    portable: true
+    mutates_host: false
+    build_dependencies:
+      - "plugins/acquire/source-acquire"
+      - "plugins/acquire/http-tar"
+      - "plugins/acquire/7zip-archive"
+    runtime_dependencies: []
+features: {}

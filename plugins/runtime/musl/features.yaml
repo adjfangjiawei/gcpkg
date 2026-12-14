@@ -7,6 +7,7 @@ provides:
   - "@libc:musl"
 when:
   os: "linux"
+  libc: "musl"
 artifact_profile: none
 cache_impact: build
 permissions:
@@ -14,6 +15,9 @@ permissions:
     - "/lib"
 plugin:
   entry: "plugin.lua"
+  files:
+    - "plugin.lua"
+    - "facts.yaml"
 build_dependencies: []
 runtime_dependencies:
   - "plugins/binfmt/elf"

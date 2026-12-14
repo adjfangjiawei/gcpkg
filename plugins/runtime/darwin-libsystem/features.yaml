@@ -7,11 +7,18 @@ provides:
   - "@libc:darwin-libsystem"
 when:
   os: "macos"
+  any:
+    - libc: "darwin-libsystem"
+    - libc:
+        exists: false
 default_provider: true
 artifact_profile: none
 cache_impact: build
 plugin:
   entry: "plugin.lua"
+  files:
+    - "plugin.lua"
+    - "facts.yaml"
 build_dependencies: []
 runtime_dependencies:
   - "plugins/binfmt/macho"

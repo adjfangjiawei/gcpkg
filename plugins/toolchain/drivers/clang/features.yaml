@@ -2,15 +2,21 @@ schema: 2
 port: plugins/toolchain/drivers/clang
 version: "1.0.0"
 description: "Clang / LLVM + LLD C/C++ compiler driver plugin (pure adapter depending strictly on ports/llvm-project)"
+artifact_profile: none
 provides:
   - "@c-driver"
   - "@c-driver:clang"
 default_provider: true
+stage0_dep_overrides:
+  "ports/llvm-project": { mode: "external" }
 cache_impact: build
 permissions:
   exec: true
 plugin:
   entry: "plugin.lua"
+  files:
+    - "plugin.lua"
+    - "facts.yaml"
 build_dependencies: []
 runtime_dependencies:
   - "@profile"

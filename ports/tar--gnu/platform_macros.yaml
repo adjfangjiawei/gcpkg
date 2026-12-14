@@ -1,0 +1,135 @@
+schema: 1
+version: "1.35"
+version_range: "1.28..2.99"
+files:
+  atoms: "atoms.yaml"
+source:
+  url: "https://ftp.gnu.org/gnu/tar/tar-1.35.tar.xz"
+  sha256: "4d62ff37342ec7aed748535323930c7cf94acf71c3591882b26a7ea50f3edc16"
+  strip: 1
+  config_extract_paths:
+    - "src/arith.h"
+    - "src/common.h"
+    - "src/tar.h"
+    - "src/xattrs.h"
+    - "lib/paxlib.h"
+    - "lib/rmt.h"
+    - "lib/system.h"
+    - "lib/system-ioctl.h"
+    - "lib/wordsplit.h"
+    - "lib/xattr-at.h"
+    - "lib/attr-xattr.in.h"
+deps:
+  cc_bootstrap: "plugins/systems/cc"
+  http_tar: "plugins/acquire/http-tar"
+  external_channel: "plugins/channels/external"
+  meta_recipe: "plugins/recipe"
+  config: "ports/tar--gnu/config"
+  cli: "ports/tar--gnu/cli"
+  rmt: "ports/tar--gnu/rmt"
+artifacts:
+  include_subdir: "tar-gnu"
+  lib_prefix: "tar_"
+  exe_name: "tar"
+  rmt_exe_name: "rmt"
+  rmt_subdir: "libexec"
+  meta_marker_rel: "share/gcpkg/tar-gnu.meta"
+  formal_archive_header: "!<arch>\n"
+  formal_exe_marker: "ELF_VIRTUAL_GNU_TAR_1_35"
+  static_lib_prefix_by_os:
+    windows: ""
+    default: "lib"
+  static_lib_ext_by_os:
+    windows: ".lib"
+    default: ".a"
+  exe_ext_by_os:
+    windows: ".exe"
+    default: ""
+  public_headers:
+    - "src/arith.h"
+    - "src/common.h"
+    - "src/tar.h"
+    - "src/xattrs.h"
+    - "lib/paxlib.h"
+    - "lib/rmt.h"
+    - "lib/system.h"
+    - "lib/system-ioctl.h"
+    - "lib/wordsplit.h"
+    - "lib/xattr-at.h"
+abi_defaults:
+  default_os: "linux"
+  default_arch: "x86_64"
+  min_glibc: "2.28"
+  libc_by_os:
+    linux: "glibc"
+    macos: "darwin-libsystem"
+    freebsd: "freebsd-libc"
+    windows: "ucrt"
+    default: "glibc"
+defines:
+  base:
+    - "HAVE_CONFIG_H=1"
+    - "LOCALEDIR=\"/share/locale\""
+config_macros:
+  base:
+    PACKAGE: "\"tar\""
+    PACKAGE_NAME: "\"GNU tar\""
+    PACKAGE_STRING: "\"GNU tar 1.35\""
+    PACKAGE_TARNAME: "\"tar\""
+    PACKAGE_VERSION: "\"1.35\""
+    VERSION: "\"1.35\""
+    DEFAULT_ARCHIVE: "\"-\""
+    DEFAULT_ARCHIVE_FORMAT: "GNU_FORMAT"
+    DEFAULT_BLOCKING: 20
+    DEFAULT_QUOTING_STYLE: "escape_quoting_style"
+    DEFAULT_RMT_DIR: "\"/libexec\""
+    STDC_HEADERS: 1
+    HAVE_INTTYPES_H: 1
+    HAVE_STDINT_H: 1
+    HAVE_STDLIB_H: 1
+    HAVE_STRING_H: 1
+    HAVE_SYS_STAT_H: 1
+    HAVE_SYS_TYPES_H: 1
+  posix:
+    HAVE_UNISTD_H: 1
+    HAVE_FCNTL_H: 1
+    HAVE_DIRENT_H: 1
+    HAVE_SYS_WAIT_H: 1
+    HAVE_SYS_IOCTL_H: 1
+    HAVE_UTIME_H: 1
+    HAVE_LSTAT: 1
+    HAVE_SYMLINK: 1
+    HAVE_READLINK: 1
+    HAVE_MKFIFO: 1
+    HAVE_OPENAT: 1
+    HAVE_FSTATAT: 1
+    HAVE_UNLINKAT: 1
+    HAVE_FCHMODAT: 1
+    HAVE_FCHOWNAT: 1
+    HAVE_UTIMENSAT: 1
+  os:
+    linux:
+      HAVE_SYS_XATTR_H: 1
+      HAVE_SYS_SYSMACROS_H: 1
+      HAVE_LINUX_FD_H: 1
+    macos:
+      HAVE_SYS_XATTR_H: 1
+      HAVE_SYS_MTIO_H: false
+    freebsd:
+      HAVE_SYS_MTIO_H: 1
+      HAVE_SYS_EXTATTR_H: 1
+external:
+  virtual_host_bin_dir: "/__gcpkg_sim__/host/tar/bin"
+  any_of_binaries: ["gtar", "tar"]
+  wrapper_bin: "tar"
+channels:
+  apt:    { plugin: "plugins/channels/apt",    package: "tar",     virtual_host_bin_dir: "/__gcpkg_sim__/apt/bin" }
+  dnf:    { plugin: "plugins/channels/dnf",    package: "tar",     virtual_host_bin_dir: "/__gcpkg_sim__/dnf/bin" }
+  pacman: { plugin: "plugins/channels/pacman", package: "tar",     virtual_host_bin_dir: "/__gcpkg_sim__/pacman/bin" }
+  brew:   { plugin: "plugins/channels/brew",   package: "gnu-tar", virtual_host_bin_dir: "/__gcpkg_sim__/brew/bin" }
+  apk:    { plugin: "plugins/channels/apk",    package: "tar",     virtual_host_bin_dir: "/__gcpkg_sim__/apk/bin" }
+  zypper: { plugin: "plugins/channels/zypper", package: "tar",     virtual_host_bin_dir: "/__gcpkg_sim__/zypper/bin" }
+  pkg:    { plugin: "plugins/channels/pkg",    package: "gtar",    virtual_host_bin_dir: "/__gcpkg_sim__/pkg/bin" }
+  winget: { plugin: "plugins/channels/winget", package: "GnuWin32.Tar", virtual_host_bin_dir: "/__gcpkg_sim__/winget/bin" }
+  choco:  { plugin: "plugins/channels/choco",  package: "gnuwin32-tar.install", virtual_host_bin_dir: "/__gcpkg_sim__/choco/bin" }
+  scoop:  { plugin: "plugins/channels/scoop",  package: "tar",     virtual_host_bin_dir: "/__gcpkg_sim__/scoop/bin" }

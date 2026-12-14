@@ -10,7 +10,7 @@ provides:
   - { cap: "@build-system", traits: ["meson"] }
   - { cap: "@build-system:meson" }
 plugin:
-  entry: "share/gcpkg/plugin.lua"
+  entry: "plugin.lua"
 permissions:
   exec: true
 default_mode: builtin

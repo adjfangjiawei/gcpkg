@@ -1,0 +1,5 @@
+external_channel: "plugins/channels/external"
+virtual_host_bin_dir: "/__gcpkg_sim__/host/pacman/bin"
+exe_ext: ""
+binaries:
+  - "pacman"

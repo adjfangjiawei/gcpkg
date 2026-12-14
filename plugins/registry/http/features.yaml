@@ -13,7 +13,7 @@ provides:
   - "@port-registry:http"
   - "@port-registry:https"
 plugin:
-  entry: "share/gcpkg/plugin.lua"
+  entry: "plugin.lua"
 permissions:
   net: true
   secrets: ["REGISTRY_TOKEN"]

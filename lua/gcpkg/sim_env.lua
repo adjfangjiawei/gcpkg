@@ -1,32 +1,24 @@
--- gcpkg.sim_env -- Complete Virtual Local & Remote Environment Simulator.
+-- gcpkg.sim_env -- Pure Microkernel Virtual Local & Remote Environment Simulator.
 --
--- Provides a coherent, deterministic, zero-real-side-effect virtual world for
--- `gcpkg formal-test` and formal verification suites:
---   1. VirtualFS          : Per-host in-memory filesystem overlay (files, dirs, symlinks,
---                           permissions, walk_files, atomic rename with crash-point hooks).
---   2. VirtualRuntimeABI  : Complete C/C++ standard library & runtime ABI state on BOTH
---                           local and remote hosts:
---                             - libc: glibc (max_glibc), musl, ucrt, darwin-libsystem, bionic (api)
---                             - C++ stdlib:
---                                 * libstdc++ (max_glibcxx, max_cxxabi, cxx11_abi 0|1, store vs system)
---                                 * libc++    (abi_version 1|2, store vs sysroot vs darwin_dyld_cache)
---                                 * msvc-stl  (crt_linkage MD|MT|MDd|MTd, toolset)
---                             - Cross-host & link-closure ABI compatibility checker catching:
---                               E_CXX_STDLIB_MISMATCH, E_CXX11_ABI_MISMATCH, E_GLIBCXX_TOO_OLD,
---                               E_GLIBC_TOO_OLD, E_MSVC_CRT_MIX, E_LIBC_MISMATCH.
---   3. VirtualHardware    : Per-host GPU/accelerator & CPU ISA simulator (NVIDIA CUDA driver,
---                           Vulkan ICD, ROCm, Metal) — directly simulates Boundary #24
---                           (GPU-less local build host -> GPU-equipped remote target host!).
---   4. VirtualPkgDB       : Stateful virtual OS package manager (`apt`/`dnf`/`pacman`/`brew`)
---                           with rdepends, drift, and Boundary #79 protection checks.
---   5. VirtualStore       : Full in-memory Store with two-phase atomic commit (`incoming` ->
---                           `pkg` -> `manifest`), power-loss crash injection & orphan recovery,
---                           live run leases (`E_PORT_IN_USE`), and content tamper detection
---                           (`E_ARTIFACT_CONTENT_CONFLICT`).
---   6. VirtualRemoteWorld : Multi-host local + remote network & transport simulator supporting
---                           SSH/HTTP/CAS transfers, leaf-first remote deploy, mid-transfer
---                           remote crashes (`remote_crash`), network partitions (`network_down`),
---                           and post-deploy remote C++ stdlib / GPU ABI verification!
+-- Microkernel purity invariant (Red Line 1):
+--   ZERO hardcoded OS, architecture, libc, stdlib, compiler, package-manager,
+--   or hardware/accelerator domain knowledge! All domain presets, virtual host
+--   seeds, domain remotes, and ABI/closure verifiers are injected dynamically by
+--   installed domain plugins via generic microkernel hooks.
+--
+-- Provides a coherent, deterministic, zero-real-side-effect virtual substrate:
+--   0. IntentLedger      : Immutable, canonically hashable & diffable intent log.
+--   1. VirtualFS         : Per-host in-memory filesystem overlay (files, dirs, symlinks,
+--                          permissions, walk_files, atomic rename).
+--   2. Pluggable ABI     : Generic declarative & hook-dispatched host/closure verifier.
+--   3. VirtualPkgDB      : Stateful generic virtual host package manager with rdepends,
+--                          drift, and Boundary #79 protection checks.
+--   4. VirtualStore      : In-memory Store with two-phase atomic commit, power-loss crash
+--                          injection & orphan recovery, live leases, and tamper detection.
+--   5. VirtualHost       : Simulated local or remote machine (VFS, Store, PkgDB, Runtime,
+--                          Hardware, pluggable virtual exec/capture handlers).
+--   6. VirtualWorld      : Multi-host local + remote transport simulator with leaf-first
+--                          atomic deploy, mid-transfer crash & network outage simulation.
 local util = require("gcpkg.util")
 local fs_real = require("gcpkg.fs")
 local version = require("gcpkg.version")
@@ -460,229 +452,134 @@ function M.new_virtual_fs(opts)
 end
 
 -- ============================================================================
--- 2. Virtual C / C++ Runtime ABI State & Compatibility Verifier
+-- 2. Generic Pluggable Runtime State & Compatibility Engine (Domain-Pure!)
 -- ============================================================================
-local DEFAULT_RUNTIME_BY_PROFILE = {
-    ["linux-glibc-libstdc++"] = {
-        os = "linux", arch = "x86_64",
-        libc = "glibc", max_glibc = "2.38",
-        stdlib = "libstdc++", max_glibcxx = "3.4.32", max_cxxabi = "1.3.15", cxx11_abi = 1,
-        stdlib_provider = "system",
-        dynamic_linker = "/lib64/ld-linux-x86-64.so.2",
-    },
-    ["linux-glibc-old"] = {
-        os = "linux", arch = "x86_64",
-        libc = "glibc", max_glibc = "2.31",
-        stdlib = "libstdc++", max_glibcxx = "3.4.28", max_cxxabi = "1.3.12", cxx11_abi = 1,
-        stdlib_provider = "system",
-        dynamic_linker = "/lib64/ld-linux-x86-64.so.2",
-    },
-    ["linux-musl-libc++"] = {
-        os = "linux", arch = "x86_64",
-        libc = "musl", musl_version = "1.2.4",
-        stdlib = "libc++", libcxx_abi_version = 1,
-        stdlib_provider = "store",
-        dynamic_linker = "/lib/ld-musl-x86_64.so.1",
-    },
-    ["windows-ucrt-msvc"] = {
-        os = "windows", arch = "x86_64",
-        libc = "ucrt", ucrt_version = "10.0.22621",
-        stdlib = "msvc-stl", crt_linkage = "MD", toolset = "v143",
-        stdlib_provider = "system",
-        dynamic_linker = "C:/Windows/System32/ntdll.dll",
-    },
-    ["macos-darwin-libc++"] = {
-        os = "macos", arch = "aarch64",
-        libc = "darwin-libsystem", macos_version = "14.4",
-        stdlib = "libc++", libcxx_abi_version = 1,
-        stdlib_provider = "darwin_dyld_cache",
-        dynamic_linker = "/usr/lib/dyld",
-    },
-    ["android-bionic-libc++"] = {
-        os = "android", arch = "aarch64",
-        libc = "bionic", api = 29,
-        stdlib = "libc++", libcxx_abi_version = 1,
-        stdlib_provider = "store",
-        dynamic_linker = "/system/bin/linker64",
-    },
-}
-
 local function build_runtime_state(facts)
-    facts = facts or {}
-    local osName = tostring(facts.os or "linux")
-    local arch = tostring(facts.arch or "x86_64")
-    local libc = facts.libc
-    local stdlib = facts.stdlib
-    if not libc then
-        if osName == "windows" then libc = "ucrt"
-        elseif osName == "macos" then libc = "darwin-libsystem"
-        elseif osName == "android" then libc = "bionic"
-        elseif osName == "freebsd" then libc = "freebsd-libc"
-        else libc = "glibc" end
-    end
-    if not stdlib then
-        if osName == "windows" then stdlib = "msvc-stl"
-        elseif osName == "macos" or osName == "freebsd" or osName == "android" or libc == "musl" then stdlib = "libc++"
-        else stdlib = "libstdc++" end
-    end
-
-    local rt = {
-        os = osName,
-        arch = arch,
-        libc = libc,
-        max_glibc = facts.max_glibc or ((libc == "glibc") and "2.38" or nil),
-        musl_version = facts.musl_version or ((libc == "musl") and "1.2.4" or nil),
-        api = facts.api or ((osName == "android") and 29 or nil),
-        stdlib = stdlib,
-        max_glibcxx = facts.max_glibcxx or ((stdlib == "libstdc++") and "3.4.32" or nil),
-        max_cxxabi = facts.max_cxxabi or ((stdlib == "libstdc++") and "1.3.15" or nil),
-        cxx11_abi = (facts.cxx11_abi ~= nil) and tonumber(facts.cxx11_abi) or ((stdlib == "libstdc++") and 1 or nil),
-        libcxx_abi_version = facts.libcxx_abi_version or ((stdlib == "libc++") and 1 or nil),
-        crt_linkage = facts.crt_linkage or ((stdlib == "msvc-stl") and "MD" or nil),
-        stdlib_provider = facts.stdlib_provider or ((stdlib == "libc++" and osName == "macos") and "darwin_dyld_cache" or "system"),
-        -- Store-installed C++ runtime libraries (populated when e.g. ports/llvm-project/libcxx or
-        -- ports/gcc--gnu is formally installed in this host's virtual store!)
-        store_runtimes = {},
-    }
+    local rt = util.deepcopy(facts or {})
+    -- Store-installed runtime capabilities populated when runtime artifacts commit
+    -- into this host's virtual store (domain plugins define schema & semantics).
+    rt.store_runtimes = {}
     return rt
 end
 
--- Check whether an artifact's C/C++ stdlib, libc, and GPU ABI requirements are satisfied on `targetHost`.
+-- Check whether an artifact's declared compatibility requirements are satisfied on `targetHost`.
+-- 100% domain-pure: evaluates generic declarative constraints (`require_eq`, `require_min_version`,
+-- `require_present`) PLUS any domain-specific verifier callbacks supplied by active plugins.
 -- Returns `ok, diagnostics` (each diag has `{ code, message }`).
-function M.check_host_abi_compat(artAbi, targetHost)
+function M.check_host_abi_compat(artAbi, targetHost, checkers)
     local diags = {}
     if type(artAbi) ~= "table" or not targetHost then return true, diags end
-    local rt = targetHost.runtime
-    local hw = targetHost.hardware
+    local rt = targetHost.runtime or {}
+    local hw = targetHost.hardware or {}
 
-    if artAbi.os and rt.os and artAbi.os ~= rt.os then
-        diags[#diags + 1] = { code = "E_OS_MISMATCH", message = "artifact os=" .. tostring(artAbi.os) .. " != host os=" .. tostring(rt.os) }
-    end
-    if artAbi.arch and rt.arch and artAbi.arch ~= rt.arch then
-        diags[#diags + 1] = { code = "E_ARCH_MISMATCH", message = "artifact arch=" .. tostring(artAbi.arch) .. " != host arch=" .. tostring(rt.arch) }
-    end
-
-    -- 1. C runtime (`libc`) compatibility
-    if artAbi.libc and rt.libc and artAbi.libc ~= rt.libc then
-        diags[#diags + 1] = { code = "E_LIBC_MISMATCH", message = "artifact libc=" .. tostring(artAbi.libc) .. " != host libc=" .. tostring(rt.libc) }
-    elseif artAbi.libc == "glibc" and artAbi.min_glibc and rt.max_glibc then
-        if version.compare(artAbi.min_glibc, rt.max_glibc) > 0 then
-            diags[#diags + 1] = {
-                code = "E_GLIBC_TOO_OLD",
-                message = "artifact requires GLIBC_" .. tostring(artAbi.min_glibc) .. " > host max GLIBC_" .. tostring(rt.max_glibc),
-            }
+    local function append_diags(list)
+        if type(list) ~= "table" then return end
+        for _, d in ipairs(list) do
+            if type(d) == "table" and d.code then
+                diags[#diags + 1] = d
+            elseif type(d) == "string" then
+                diags[#diags + 1] = { code = d:match("(E_[A-Z0-9_]+)") or "E_ABI_INCOMPATIBLE", message = d }
+            end
         end
     end
 
-    -- 2. C++ Standard Library (`libstdc++` / `libc++` / `msvc-stl`) state compatibility!
-    if artAbi.stdlib then
-        local storeStd = rt.store_runtimes and rt.store_runtimes[artAbi.stdlib] or nil
-        if artAbi.stdlib == "libstdc++" then
-            if rt.stdlib ~= "libstdc++" and not storeStd then
+    -- 1. Generic declarative equality rules: `{ key, value, store_runtime?, code?, message? }`
+    for _, rule in ipairs(artAbi.require_eq or {}) do
+        if type(rule) == "table" and rule.key ~= nil then
+            local sr = rule.store_runtime and rt.store_runtimes and rt.store_runtimes[rule.store_runtime]
+            local actual = (sr and sr[rule.key] ~= nil) and sr[rule.key] or rt[rule.key]
+            if actual ~= nil and tostring(actual) ~= tostring(rule.value) then
                 diags[#diags + 1] = {
-                    code = "E_CXX_STDLIB_MISMATCH",
-                    message = "artifact requires libstdc++ but host '" .. tostring(targetHost.name) .. "' provides " .. tostring(rt.stdlib) .. " (and no store libstdc++ deployed)",
-                }
-            else
-                local effMaxGlibcxx = (storeStd and storeStd.max_glibcxx) or rt.max_glibcxx
-                local effMaxCxxabi = (storeStd and storeStd.max_cxxabi) or rt.max_cxxabi
-                local effCxx11 = (storeStd and storeStd.cxx11_abi ~= nil) and storeStd.cxx11_abi or rt.cxx11_abi
-                if artAbi.min_glibcxx and effMaxGlibcxx and version.compare(artAbi.min_glibcxx, effMaxGlibcxx) > 0 then
-                    diags[#diags + 1] = {
-                        code = "E_GLIBCXX_TOO_OLD",
-                        message = "artifact requires GLIBCXX_" .. tostring(artAbi.min_glibcxx)
-                                  .. " > host '" .. tostring(targetHost.name) .. "' max GLIBCXX_" .. tostring(effMaxGlibcxx)
-                                  .. " (deploy store libstdc++ or lower toolchain ABI)",
-                    }
-                end
-                if artAbi.min_cxxabi and effMaxCxxabi and version.compare(artAbi.min_cxxabi, effMaxCxxabi) > 0 then
-                    diags[#diags + 1] = {
-                        code = "E_GLIBCXX_TOO_OLD",
-                        message = "artifact requires CXXABI_" .. tostring(artAbi.min_cxxabi)
-                                  .. " > host max CXXABI_" .. tostring(effMaxCxxabi),
-                    }
-                end
-                if artAbi.cxx11_abi ~= nil and effCxx11 ~= nil and tonumber(artAbi.cxx11_abi) ~= tonumber(effCxx11) then
-                    diags[#diags + 1] = {
-                        code = "E_CXX11_ABI_MISMATCH",
-                        message = "artifact _GLIBCXX_USE_CXX11_ABI=" .. tostring(artAbi.cxx11_abi)
-                                  .. " != host " .. tostring(effCxx11),
-                    }
-                end
-            end
-        elseif artAbi.stdlib == "libc++" then
-            if rt.stdlib ~= "libc++" and not storeStd then
-                diags[#diags + 1] = {
-                    code = "E_CXX_STDLIB_MISMATCH",
-                    message = "artifact requires libc++ but host '" .. tostring(targetHost.name) .. "' has " .. tostring(rt.stdlib) .. " and no store libc++ deployed",
-                }
-            end
-        elseif artAbi.stdlib == "msvc-stl" then
-            if rt.stdlib ~= "msvc-stl" then
-                diags[#diags + 1] = {
-                    code = "E_CXX_STDLIB_MISMATCH",
-                    message = "artifact requires msvc-stl != host " .. tostring(rt.stdlib),
-                }
-            elseif artAbi.crt_linkage and rt.crt_linkage and artAbi.crt_linkage ~= rt.crt_linkage then
-                diags[#diags + 1] = {
-                    code = "E_MSVC_CRT_MIX",
-                    message = "artifact MSVC CRT /" .. tostring(artAbi.crt_linkage) .. " != host /" .. tostring(rt.crt_linkage),
+                    code = rule.code or "E_ABI_INCOMPATIBLE",
+                    message = rule.message or ("artifact requires " .. tostring(rule.key) .. "=" .. tostring(rule.value)
+                        .. " != host '" .. tostring(targetHost.name) .. "' " .. tostring(actual)),
                 }
             end
         end
     end
 
-    -- 3. Hardware / GPU Accelerator Contract (Boundary #24!)
-    if artAbi.requires_cuda then
-        if not hw or not hw.nvidia_driver then
-            diags[#diags + 1] = {
-                code = "E_GPU_DRIVER_MISSING",
-                message = "artifact requires CUDA " .. tostring(artAbi.cuda_version or "?")
-                          .. " but host '" .. tostring(targetHost.name) .. "' has no NVIDIA driver",
-            }
-        elseif artAbi.min_nvidia_driver and version.compare(artAbi.min_nvidia_driver, hw.nvidia_driver) > 0 then
-            diags[#diags + 1] = {
-                code = "E_CUDA_DRIVER_TOO_OLD",
-                message = "artifact requires NVIDIA driver >= " .. tostring(artAbi.min_nvidia_driver)
-                          .. " > host driver " .. tostring(hw.nvidia_driver),
-            }
+    -- 2. Generic declarative minimum-version rules: `{ min, host_key, store_runtime?, store_key?, target?, code?, message? }`
+    for _, rule in ipairs(artAbi.require_min_version or {}) do
+        if type(rule) == "table" and rule.min ~= nil and rule.host_key ~= nil then
+            local sr = rule.store_runtime and rt.store_runtimes and rt.store_runtimes[rule.store_runtime]
+            local container = (rule.target == "hardware") and hw or rt
+            local actual = (sr and sr[rule.store_key or rule.host_key]) or container[rule.host_key]
+            if actual ~= nil and version.compare(tostring(rule.min), tostring(actual)) > 0 then
+                diags[#diags + 1] = {
+                    code = rule.code or "E_ABI_VERSION_TOO_OLD",
+                    message = rule.message or ("artifact requires " .. tostring(rule.host_key) .. " >= " .. tostring(rule.min)
+                        .. " > host '" .. tostring(targetHost.name) .. "' " .. tostring(actual)),
+                }
+            end
+        end
+    end
+
+    -- 3. Generic declarative presence rules: `{ key, target = "hardware"|"runtime", store_runtime?, code?, message? }`
+    for _, rule in ipairs(artAbi.require_present or {}) do
+        if type(rule) == "table" and rule.key ~= nil then
+            local sr = rule.store_runtime and rt.store_runtimes and rt.store_runtimes[rule.store_runtime]
+            local container = (rule.target == "hardware") and hw or rt
+            local present = (sr ~= nil) or (container[rule.key] ~= nil and container[rule.key] ~= false)
+            if not present then
+                diags[#diags + 1] = {
+                    code = rule.code or "E_ABI_REQUIREMENT_MISSING",
+                    message = rule.message or ("artifact requires '" .. tostring(rule.key)
+                        .. "' absent on host '" .. tostring(targetHost.name) .. "'"),
+                }
+            end
+        end
+    end
+
+    -- 4. Plugin-supplied domain ABI verifiers
+    local allCheckers = {}
+    for _, fn in ipairs(checkers or {}) do allCheckers[#allCheckers + 1] = fn end
+    for _, fn in ipairs(targetHost.abi_checkers or {}) do allCheckers[#allCheckers + 1] = fn end
+    for _, fn in ipairs(allCheckers) do
+        if type(fn) == "function" then
+            append_diags(fn(artAbi, targetHost))
         end
     end
 
     return (#diags == 0), diags
 end
 
--- Check single link closure consistency across all formally installed C++ artifacts
-function M.check_link_closure_stdlib(abiList)
+-- Check closure-wide compatibility consistency across all formally installed artifacts.
+-- 100% domain-pure: checks generic `unique_axes` declarations + plugin-supplied closure verifiers.
+function M.check_closure_consistency(abiList, checkers)
     local diags = {}
-    local seenStdlib, seenCxx11, seenCrt = nil, nil, nil
+    local seenAxis = {}
     for _, item in ipairs(abiList or {}) do
-        local a = item.abi or item
-        if a and a.stdlib then
-            if seenStdlib and seenStdlib ~= a.stdlib then
-                diags[#diags + 1] = {
-                    code = "E_CXX_STDLIB_MISMATCH",
-                    message = "link closure mixes C++ stdlib '" .. tostring(seenStdlib) .. "' and '" .. tostring(a.stdlib) .. "' (" .. tostring(item.port_id or "?") .. ")",
-                }
-            end
-            seenStdlib = a.stdlib
-            if a.stdlib == "libstdc++" and a.cxx11_abi ~= nil then
-                if seenCxx11 ~= nil and seenCxx11 ~= tonumber(a.cxx11_abi) then
-                    diags[#diags + 1] = {
-                        code = "E_CXX11_ABI_MISMATCH",
-                        message = "link closure mixes _GLIBCXX_USE_CXX11_ABI=0 and 1",
-                    }
+        local a = (type(item) == "table" and item.abi) or item
+        if type(a) == "table" and type(a.unique_axes) == "table" then
+            for axisKey, spec in pairs(a.unique_axes) do
+                local val = type(spec) == "table" and spec.value or spec
+                local code = (type(spec) == "table" and spec.code) or "E_ABI_CLOSURE_CONFLICT"
+                if val ~= nil then
+                    if seenAxis[axisKey] ~= nil and tostring(seenAxis[axisKey]) ~= tostring(val) then
+                        diags[#diags + 1] = {
+                            code = code,
+                            message = "closure mixes incompatible axis '" .. tostring(axisKey) .. "': '"
+                                .. tostring(seenAxis[axisKey]) .. "' vs '" .. tostring(val)
+                                .. "' (" .. tostring(type(item) == "table" and item.port_id or "?") .. ")",
+                        }
+                    else
+                        seenAxis[axisKey] = val
+                    end
                 end
-                seenCxx11 = tonumber(a.cxx11_abi)
             end
-            if a.stdlib == "msvc-stl" and a.crt_linkage then
-                if seenCrt and seenCrt ~= a.crt_linkage then
-                    diags[#diags + 1] = {
-                        code = "E_MSVC_CRT_MIX",
-                        message = "link closure mixes MSVC /" .. tostring(seenCrt) .. " and /" .. tostring(a.crt_linkage),
-                    }
+        end
+    end
+    for _, fn in ipairs(checkers or {}) do
+        if type(fn) == "function" then
+            local extra = fn(abiList or {})
+            if type(extra) == "table" then
+                for _, d in ipairs(extra) do
+                    if type(d) == "table" and d.code then
+                        diags[#diags + 1] = d
+                    elseif type(d) == "string" then
+                        diags[#diags + 1] = { code = d:match("(E_[A-Z0-9_]+)") or "E_ABI_CLOSURE_CONFLICT", message = d }
+                    end
                 end
-                seenCrt = a.crt_linkage
             end
         end
     end
@@ -690,12 +587,12 @@ function M.check_link_closure_stdlib(abiList)
 end
 
 -- ============================================================================
--- 3. Virtual OS Package Manager (`apt`/`dnf`/`brew`) with Boundary #79 State
+-- 3. Virtual Host Package Manager with Boundary #79 State
 -- ============================================================================
 function M.new_virtual_pkg_db(opts)
     opts = opts or {}
     local db = {
-        manager = opts.manager or "apt",
+        manager = opts.manager or "pkg-sim",
         host_name = opts.host_name or "local",
         intents = opts.intents,
         active_port_ref = opts.active_port_ref,
@@ -730,7 +627,7 @@ function M.new_virtual_pkg_db(opts)
         end
         if not iOpts.allow_host_install and not self.packages[pkg] then
             rec_pkg("install", pkg, { version = ver }, "blocked_policy")
-            error("E_HOST_MUTATION_REQUIRED: host package '" .. tostring(pkg) .. "' missing; requires --allow-host-install")
+            error("E_HOST_MUTATION_FORBIDDEN: host package '" .. tostring(pkg) .. "' missing; requires --allow-host-install")
         end
         if not self.packages[pkg] then
             self.packages[pkg] = {
@@ -893,6 +790,24 @@ function M.new_virtual_store(vfs, storeRoot, opts)
         self.leases[outputKey][leaseId] = holder or { pid = 99999, alive = true }
     end
 
+    function st:release_lease(outputKey, leaseId)
+        if leaseId == nil then
+            -- Single-arg form: release matching leaseId across all keys
+            local targetId = outputKey
+            for k, bucket in pairs(self.leases) do
+                if type(bucket) == "table" then
+                    bucket[targetId] = nil
+                    if next(bucket) == nil then self.leases[k] = nil end
+                end
+            end
+            return
+        end
+        if type(self.leases[outputKey]) == "table" then
+            self.leases[outputKey][leaseId] = nil
+            if next(self.leases[outputKey]) == nil then self.leases[outputKey] = nil end
+        end
+    end
+
     function st:uninstall(outputKey, uOpts)
         uOpts = uOpts or {}
         local held = self.leases[outputKey]
@@ -929,39 +844,20 @@ function M.new_virtual_host(name, spec)
 
     local storeRoot = spec.store_root or ("/__gcpkg_sim__/" .. tostring(name) .. "/store")
     local store = M.new_virtual_store(vfs, storeRoot)
-    local hw = util.deepcopy(spec.hardware or {
-        nvidia_driver = facts.nvidia_driver or nil,
-        cuda_devices = facts.cuda_devices or 0,
-        vulkan_icd = facts.vulkan_icd or false,
-        cpu_isa = facts.cpu_isa or ((rt.arch == "x86_64") and "avx2" or "neon"),
-    })
+    local hw = util.deepcopy(spec.hardware or {})
     local pkgDb = M.new_virtual_pkg_db({
-        manager = spec.pkg_manager or ((rt.os == "macos") and "brew" or (rt.os == "windows" and "winget" or "apt")),
+        manager = spec.pkg_manager or facts.pkg_manager or "pkg-sim",
         host_name = name,
         intents = intents,
         active_port_ref = activePortRef,
         initial_packages = spec.initial_packages or {},
     })
 
-    -- Populate coherent virtual OS & C++ stdlib filesystem markers so real plugins inspecting
-    -- VFS see consistent OS, C++ stdlib GLIBCXX/CXXABI symbols, and NVIDIA driver state!
-    if rt.os == "linux" then
-        vfs.write("/etc/os-release", "ID=" .. tostring(facts.distro or "ubuntu") .. "\nVERSION_ID=\"24.04\"\n")
-        if rt.stdlib == "libstdc++" and rt.max_glibcxx then
-            vfs.write("/usr/lib/x86_64-linux-gnu/libstdc++.so.6",
-                "ELF_VIRTUAL_LIBSTDCXX GLIBCXX_" .. tostring(rt.max_glibcxx)
-                .. " CXXABI_" .. tostring(rt.max_cxxabi or "1.3.15")
-                .. ((rt.cxx11_abi == 1) and " _ZNSt7__cxx11" or " _ZNSs"))
+    -- Apply any plugin/caller-supplied virtual seed files (ZERO hardcoded OS/runtime paths in microkernel!).
+    if type(spec.seed_files) == "table" then
+        for _, path in ipairs(util.keys(spec.seed_files)) do
+            vfs.write(path, tostring(spec.seed_files[path] or ""))
         end
-        if hw.nvidia_driver then
-            vfs.write("/proc/driver/nvidia/version",
-                "NVRM version: NVIDIA UNIX x86_64 Kernel Module  " .. tostring(hw.nvidia_driver) .. "  VirtualSim\n")
-        end
-    elseif rt.os == "windows" then
-        vfs.write("C:/Windows/System32/ucrtbase.dll", "PE_VIRTUAL_UCRT " .. tostring(rt.ucrt_version or "10.0.22621"))
-        vfs.write("C:/Windows/System32/msvcp140.dll", "PE_VIRTUAL_MSVC_STL " .. tostring(rt.crt_linkage or "MD"))
-    elseif rt.os == "macos" then
-        vfs.write("/usr/lib/libc++.1.dylib", "MACHO_VIRTUAL_LIBCXX _ZNSt3__1")
     end
 
     local host = {
@@ -974,14 +870,15 @@ function M.new_virtual_host(name, spec)
         vfs = vfs,
         store = store,
         trace = trace,
+        abi_checkers = util.deepcopy(spec.abi_checkers or {}),
         -- Network/health state (used for remote chaos simulation!)
         state = spec.state or "online",         -- "online" | "crashed" | "offline" | "partitioned"
         crash_after_ops = spec.crash_after_ops, -- optional integer: crash host mid-transfer!
         ops_count = 0,
     }
 
-    function host:register_store_runtime(stdlibName, info)
-        self.runtime.store_runtimes[stdlibName] = util.deepcopy(info or {})
+    function host:register_store_runtime(runtimeName, info)
+        self.runtime.store_runtimes[tostring(runtimeName)] = util.deepcopy(info or {})
     end
 
     function host:tick_op(opName)
@@ -1067,12 +964,6 @@ function M.new_virtual_host(name, spec)
         if intents then
             intents:record(self.name, activePortRef and activePortRef.current or "", "proc.capture", cmd, { argv = argv }, "ok")
         end
-        if cmd:find("nvidia%-smi") then
-            if self.hardware.nvidia_driver then
-                return tostring(self.hardware.nvidia_driver) .. "\n", 0
-            end
-            return "", 1
-        end
         return "", 0
     end
 
@@ -1088,12 +979,13 @@ function M.new_world(opts)
     local sharedIntents = M.new_intent_ledger()
     local activePortRef = { current = "" }
     local faults = util.deepcopy(opts.faults or {})
-    local localFacts = util.deepcopy(opts.local_facts or opts.target_facts or { os = "linux", arch = "x86_64", libc = "glibc", stdlib = "libstdc++" })
+    local localFacts = util.deepcopy(opts.local_facts or opts.target_facts or {})
 
     local localHost = M.new_virtual_host("local", {
         is_local = true,
         facts = localFacts,
-        hardware = opts.local_hardware or { nvidia_driver = localFacts.nvidia_driver, cuda_devices = 0, vulkan_icd = false },
+        hardware = util.deepcopy(opts.local_hardware or {}),
+        seed_files = opts.local_seed_files,
         initial_packages = opts.local_packages or {},
         trace = sharedTrace,
         intents = sharedIntents,
@@ -1102,21 +994,11 @@ function M.new_world(opts)
     })
 
     local remotes = {}
+    -- Domain-pure default remote: mirrors local facts unless caller/plugins register specialized remotes.
     local defaultRemotes = opts.remotes or {
-        -- Remote 1: Production server with OLDER glibc 2.31 + GLIBCXX_3.4.28 (tests C++ stdlib ABI drift!)
-        ["remote-prod-glibc231"] = {
-            facts = { os = "linux", arch = "x86_64", libc = "glibc", max_glibc = "2.31", stdlib = "libstdc++", max_glibcxx = "3.4.28", max_cxxabi = "1.3.12", cxx11_abi = 1 },
-            hardware = { nvidia_driver = nil, cuda_devices = 0, vulkan_icd = false },
-        },
-        -- Remote 2: GPU compute node with NVIDIA driver 550.54.14 + modern glibc 2.38 (Boundary #24!)
-        ["remote-gpu-cuda"] = {
-            facts = { os = "linux", arch = "x86_64", libc = "glibc", max_glibc = "2.38", stdlib = "libstdc++", max_glibcxx = "3.4.32", max_cxxabi = "1.3.15", cxx11_abi = 1 },
-            hardware = { nvidia_driver = "550.54.14", cuda_devices = 2, vulkan_icd = true },
-        },
-        -- Remote 3: Minimal musl + libc++ container edge node (tests libc/stdlib mismatch vs store libc++!)
-        ["remote-edge-musl"] = {
-            facts = { os = "linux", arch = "x86_64", libc = "musl", musl_version = "1.2.4", stdlib = "libc++", libcxx_abi_version = 1 },
-            hardware = { nvidia_driver = nil, cuda_devices = 0, vulkan_icd = false },
+        ["remote-sim-1"] = {
+            facts = util.deepcopy(localFacts),
+            hardware = util.deepcopy(opts.remote_hardware or {}),
         },
     }
 
@@ -1141,12 +1023,39 @@ function M.new_world(opts)
         trace = sharedTrace,
         intents = sharedIntents,
         active_port_ref = activePortRef,
+        abi_checkers = {},
+        closure_checkers = {},
+        fault_handlers = {},
         source_table = util.deepcopy(opts.source_table or {}),
         network = {
             online = not (faults.network_down == true or faults.offline == true),
             registry_reachable = not (faults.network_down == true),
         },
     }
+
+    function world:register_abi_checker(fn)
+        if type(fn) == "function" then self.abi_checkers[#self.abi_checkers + 1] = fn end
+    end
+
+    function world:register_closure_checker(fn)
+        if type(fn) == "function" then self.closure_checkers[#self.closure_checkers + 1] = fn end
+    end
+
+    function world:register_fault_handler(faultName, fn)
+        if type(faultName) == "string" and type(fn) == "function" then
+            self.fault_handlers[faultName] = fn
+        end
+    end
+
+    function world:first_remote_name()
+        local ks = util.keys(self.remotes)
+        return ks[1]
+    end
+
+    function world:first_remote()
+        local k = self:first_remote_name()
+        return k and self.remotes[k] or nil
+    end
 
     function world:set_active_port(portId)
         self.active_port_ref.current = tostring(portId or "")
@@ -1179,7 +1088,7 @@ function M.new_world(opts)
             return self.intents:record(tostring(remoteName), pid, "remote." .. tostring(op), tostring(remoteName), detail or {}, "ok")
         end
         function api.abi(abiSpec)
-            return self.intents:record("local", pid, "abi.declare", tostring(abiSpec and abiSpec.stdlib or abiSpec and abiSpec.libc or "abi"), abiSpec or {}, "ok")
+            return self.intents:record("local", pid, "abi.declare", tostring(abiSpec and (abiSpec.axis or abiSpec.id) or "abi"), abiSpec or {}, "ok")
         end
         function api.list() return self.intents:for_port(pid) end
         function api.digest() return self.intents:digest(pid) end
@@ -1197,6 +1106,11 @@ function M.new_world(opts)
         s.trace = self.trace
         s.intents = self.intents
         s.active_port_ref = self.active_port_ref
+        if self.faults.remote_crash and not s.crash_after_ops then
+            s.crash_after_ops = 2
+        elseif self.faults.network_down and not s.state then
+            s.state = "offline"
+        end
         self.remotes[name] = M.new_virtual_host(name, s)
         return self.remotes[name]
     end
@@ -1218,7 +1132,7 @@ function M.new_world(opts)
     end
 
     -- Simulated leaf-first cross-host deploy (`local_host` -> `remoteName`) with atomic incoming tx,
-    -- mid-transfer crash safety verification, AND remote C++ stdlib / libc / GPU ABI check!
+    -- mid-transfer crash safety verification, and pluggable remote ABI verification!
     function world:deploy_closure(remoteName, orderedKeys, dOpts)
         dOpts = dOpts or {}
         local dst = assert(self.remotes[remoteName], "unknown virtual remote '" .. tostring(remoteName) .. "'")
@@ -1228,6 +1142,7 @@ function M.new_world(opts)
         if not self.network.online then
             error("E_REMOTE_TRANSPORT_FAILED: network offline; cannot deploy to '" .. tostring(remoteName) .. "'")
         end
+        dst:tick_op("remote_handshake")
 
         local deployed = {}
         local abiIssues = {}
@@ -1244,9 +1159,9 @@ function M.new_world(opts)
                     dst.vfs.write(incomingDir .. "/" .. rel, data)
                 end
 
-                -- Re-check C++ stdlib / libc / GPU ABI on target remote host!
+                -- Re-check artifact ABI constraints on target remote host via generic + plugin checkers!
                 if m.abi_requirements then
-                    local okAbi, diags = M.check_host_abi_compat(m.abi_requirements, dst)
+                    local okAbi, diags = M.check_host_abi_compat(m.abi_requirements, dst, self.abi_checkers)
                     if not okAbi then
                         for _, d in ipairs(diags) do abiIssues[#abiIssues + 1] = d end
                     end
@@ -1254,14 +1169,13 @@ function M.new_world(opts)
 
                 dst:tick_op("ssh_atomic_commit:" .. tostring(key))
                 local committed = dst.store:commit_staged(txId, key, incomingDir, m, { faults = self.faults })
-                -- If this deployed artifact provides a C++ runtime (e.g. store libc++ or libstdc++),
-                -- register it on the remote host's store runtime state!
-                if m.provides_stdlib then
-                    dst:register_store_runtime(m.provides_stdlib.name, m.provides_stdlib)
+                if m.provides_runtime then
+                    dst:register_store_runtime(m.provides_runtime.name, m.provides_runtime)
                 end
                 deployed[#deployed + 1] = committed.key
             end
         end
+        dst:tick_op("remote_sync_finalize")
 
         return {
             remote = remoteName,

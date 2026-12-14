@@ -1,0 +1,71 @@
+schema: 2
+port: ports/tar--gnu/cli
+version: "1.35"
+version_range: "1.28..2.99"
+license: "GPL-3.0-or-later"
+description: "GNU tar 1.35 CLI executable (src/tar.c linked against all 47 functional-point static atoms)"
+abi_surface: tool
+compat_ring: 1
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    source:
+      url: "https://ftp.gnu.org/gnu/tar/tar-1.35.tar.xz"
+      sha256: "4d62ff37342ec7aed748535323930c7cf94acf71c3591882b26a7ea50f3edc16"
+    build_dependencies:
+      - "plugins/systems/cc[bootstrap]"
+      - "plugins/acquire/http-tar"
+    consume_dependencies:
+      - "ports/tar--gnu/config"
+      - "ports/tar--gnu/buffer"
+      - "ports/tar--gnu/checkpoint"
+      - "ports/tar--gnu/compare"
+      - "ports/tar--gnu/create"
+      - "ports/tar--gnu/delete"
+      - "ports/tar--gnu/exclist"
+      - "ports/tar--gnu/exit"
+      - "ports/tar--gnu/extract"
+      - "ports/tar--gnu/incremen"
+      - "ports/tar--gnu/list"
+      - "ports/tar--gnu/map"
+      - "ports/tar--gnu/path-utils"
+      - "ports/tar--gnu/names"
+      - "ports/tar--gnu/sparse"
+      - "ports/tar--gnu/suffix"
+      - "ports/tar--gnu/system"
+      - "ports/tar--gnu/transform"
+      - "ports/tar--gnu/unlink"
+      - "ports/tar--gnu/update"
+      - "ports/tar--gnu/utf8"
+      - "ports/tar--gnu/warning"
+      - "ports/tar--gnu/xattrs"
+      - "ports/tar--gnu/xheader"
+      - "ports/tar--gnu/gnulib-xalloc"
+      - "ports/tar--gnu/gnulib-xstrtol"
+      - "ports/tar--gnu/gnulib-path"
+      - "ports/tar--gnu/gnulib-c-strcase"
+      - "ports/tar--gnu/gnulib-safer-io"
+      - "ports/tar--gnu/gnulib-savedir"
+      - "ports/tar--gnu/gnulib-areadlink"
+      - "ports/tar--gnu/gnulib-backupfile"
+      - "ports/tar--gnu/gnulib-hash"
+      - "ports/tar--gnu/gnulib-obstack"
+      - "ports/tar--gnu/gnulib-quotearg"
+      - "ports/tar--gnu/gnulib-human"
+      - "ports/tar--gnu/gnulib-modechange"
+      - "ports/tar--gnu/gnulib-exclude"
+      - "ports/tar--gnu/gnulib-regex"
+      - "ports/tar--gnu/gnulib-parse-datetime"
+      - "ports/tar--gnu/gnulib-acl"
+      - "ports/tar--gnu/gnulib-selinux"
+      - "ports/tar--gnu/gnulib-argp"
+      - "ports/tar--gnu/gnulib-progname"
+      - "ports/tar--gnu/paxlib"
+      - "ports/tar--gnu/wordsplit"
+      - "ports/tar--gnu/rtapelib"
+      - "ports/tar--gnu/xattr-at"
+    runtime_dependencies: []
+features: {}

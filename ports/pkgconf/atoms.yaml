@@ -1,0 +1,147 @@
+atoms:
+  bsdstubs:
+    description: "Portable BSD string/memory helpers (strlcpy, strlcat, strndup, reallocarray)"
+    sources:
+      - "libpkgconf/bsdstubs.c"
+    deps: []
+  queue:
+    description: "Intrusive doubly-linked queue container"
+    sources:
+      - "libpkgconf/queue.c"
+    deps:
+      - "ports/pkgconf/bsdstubs"
+  argvsplit:
+    description: "Shell-compatible argv tokenization and splitting"
+    sources:
+      - "libpkgconf/argvsplit.c"
+    deps:
+      - "ports/pkgconf/bsdstubs"
+  audit:
+    description: "Dependency resolution audit log writer"
+    sources:
+      - "libpkgconf/audit.c"
+    deps:
+      - "ports/pkgconf/bsdstubs"
+  fileio:
+    description: "Streaming line reader for .pc and personality files"
+    sources:
+      - "libpkgconf/fileio.c"
+    deps:
+      - "ports/pkgconf/bsdstubs"
+  path:
+    description: "Relocatable search-path normalization and deduplication"
+    sources:
+      - "libpkgconf/path.c"
+    deps:
+      - "ports/pkgconf/bsdstubs"
+      - "ports/pkgconf/queue"
+  tuple:
+    description: "Key-value variable table and ${var} interpolation"
+    sources:
+      - "libpkgconf/tuple.c"
+    deps:
+      - "ports/pkgconf/bsdstubs"
+      - "ports/pkgconf/queue"
+  fragment:
+    description: "Compiler/linker flag fragment parsing and filtering"
+    sources:
+      - "libpkgconf/fragment.c"
+    deps:
+      - "ports/pkgconf/bsdstubs"
+      - "ports/pkgconf/queue"
+      - "ports/pkgconf/tuple"
+  parser:
+    description: "RFC-822-style .pc and .personality file parser"
+    sources:
+      - "libpkgconf/parser.c"
+    deps:
+      - "ports/pkgconf/bsdstubs"
+      - "ports/pkgconf/fileio"
+      - "ports/pkgconf/tuple"
+  personality:
+    description: "Cross-compile target personality loader"
+    sources:
+      - "libpkgconf/personality.c"
+    deps:
+      - "ports/pkgconf/bsdstubs"
+      - "ports/pkgconf/queue"
+      - "ports/pkgconf/path"
+      - "ports/pkgconf/parser"
+  cache:
+    description: "In-memory resolved package metadata cache"
+    sources:
+      - "libpkgconf/cache.c"
+    deps:
+      - "ports/pkgconf/bsdstubs"
+      - "ports/pkgconf/queue"
+  dependency:
+    description: "Version constraint expression parser and solver"
+    sources:
+      - "libpkgconf/dependency.c"
+    deps:
+      - "ports/pkgconf/bsdstubs"
+      - "ports/pkgconf/queue"
+      - "ports/pkgconf/tuple"
+  pkg:
+    description: "Package graph loader and topological resolver"
+    sources:
+      - "libpkgconf/pkg.c"
+    deps:
+      - "ports/pkgconf/bsdstubs"
+      - "ports/pkgconf/queue"
+      - "ports/pkgconf/path"
+      - "ports/pkgconf/tuple"
+      - "ports/pkgconf/fragment"
+      - "ports/pkgconf/parser"
+      - "ports/pkgconf/cache"
+      - "ports/pkgconf/dependency"
+  client:
+    description: "Top-level pkgconf_client_t session lifecycle and diagnostics"
+    sources:
+      - "libpkgconf/client.c"
+    deps:
+      - "ports/pkgconf/bsdstubs"
+      - "ports/pkgconf/queue"
+      - "ports/pkgconf/audit"
+      - "ports/pkgconf/path"
+      - "ports/pkgconf/tuple"
+      - "ports/pkgconf/personality"
+      - "ports/pkgconf/cache"
+      - "ports/pkgconf/pkg"
+  cli-getopt:
+    description: "Portable POSIX/GNU getopt_long CLI option parser"
+    sources:
+      - "cli/getopt_long.c"
+    deps:
+      - "ports/pkgconf/bsdstubs"
+  cli-renderer-msvc:
+    description: "MSVC-style /I /LIBPATH flag renderer for pkgconf CLI"
+    sources:
+      - "cli/renderer-msvc.c"
+    deps:
+      - "ports/pkgconf/bsdstubs"
+      - "ports/pkgconf/fragment"
+lib_atoms:
+  - "ports/pkgconf/bsdstubs"
+  - "ports/pkgconf/queue"
+  - "ports/pkgconf/argvsplit"
+  - "ports/pkgconf/audit"
+  - "ports/pkgconf/fileio"
+  - "ports/pkgconf/path"
+  - "ports/pkgconf/tuple"
+  - "ports/pkgconf/fragment"
+  - "ports/pkgconf/parser"
+  - "ports/pkgconf/personality"
+  - "ports/pkgconf/cache"
+  - "ports/pkgconf/dependency"
+  - "ports/pkgconf/pkg"
+  - "ports/pkgconf/client"
+cli:
+  sources: ["cli/main.c"]
+  headers:
+    - "cli/getopt_long.h"
+    - "cli/renderer-msvc.h"
+  deps:
+    - "ports/pkgconf/lib"
+    - "ports/pkgconf/cli-getopt"
+    - "ports/pkgconf/cli-renderer-msvc"

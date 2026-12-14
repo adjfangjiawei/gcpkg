@@ -1,0 +1,78 @@
+schema: 2
+port: ports/pkgconf
+version: "2.3.0"
+version_range: "1.8.0..2.99.99"
+license: "ISC"
+homepage: "https://gitea.treehouse.systems/ariadne/pkgconf"
+description: "pkgconf 2.3.0 — Stage-0 external/OS-channel binding + 19-atom functional-point source build via plugins/systems/cc[bootstrap]"
+abi_surface: tool
+compat_ring: 0
+exports_link_artifacts: false
+default_mode: external
+
+modes:
+  external:
+    scope: system
+    artifact_profile: host
+    portable: false
+    mutates_host: false
+    build_dependencies:
+      - "plugins/channels/external"
+    runtime_dependencies: []
+    probe:
+      any_of_binaries: ["pkgconf", "pkg-config"]
+      version_cmd: ["@first", "--version"]
+      version_pattern: "(%d+%.%d+%.%d+)"
+  apt:
+    when: { os: "linux" }
+    scope: system
+    artifact_profile: host
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/apt", package: "pkgconf", provides_features: ["cli", "lib"] }
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    artifact_profile: host
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/dnf", package: "pkgconf-pkg-config", provides_features: ["cli", "lib"] }
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    artifact_profile: host
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/pacman", package: "pkgconf", provides_features: ["cli", "lib"] }
+  brew:
+    when: { os: "macos" }
+    scope: system
+    artifact_profile: host
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/brew", package: "pkgconf", provides_features: ["cli", "lib"] }
+  source:
+    scope: store
+    portable: true
+    build_dependencies:
+      - "plugins/recipe[meta]"
+    runtime_dependencies: []
+    supports_features: "*"
+
+features:
+  cli:
+    default: true
+    description: "Include atomic pkgconf / pkg-config CLI executable built via plugins/systems/cc[bootstrap]"
+    runtime_requires: ["ports/pkgconf/cli"]
+  lib:
+    default: true
+    description: "Include thin-assembled libpkgconf library"
+    consume_requires: ["ports/pkgconf/lib"]

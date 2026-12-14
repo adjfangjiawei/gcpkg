@@ -5,11 +5,28 @@ description: "LLVM libc++ C++ Runtime ABI axis plugin — Port-First Store libc+
 provides:
   - "@stdlib"
   - "@stdlib:libc++"
+when:
+  any:
+    - stdlib: "libc++"
+    - all:
+        - os:
+            - "macos"
+            - "freebsd"
+            - "android"
+        - stdlib:
+            exists: false
+stage0_dep_overrides:
+  "ports/llvm-project/libcxx": { mode: "external" }
+  "ports/llvm-project/libcxxabi": { mode: "external" }
+  "ports/llvm-project/libunwind": { mode: "external" }
 artifact_profile: none
 cache_impact: build
 permissions: {}
 plugin:
   entry: "plugin.lua"
+  files:
+    - "plugin.lua"
+    - "facts.yaml"
 default_mode: source
 modes:
   source:
@@ -21,7 +38,7 @@ features:
     default: true
     conflicts: ["bootstrap"]
     description: "Port-First: bind Store-built LLVM libc++ / libc++abi / libunwind (ZERO host /usr/lib leakage)"
-    runtime_dependencies:
+    runtime_requires:
       - "ports/llvm-project/libcxx"
       - "ports/llvm-project/libcxxabi"
       - "ports/llvm-project/libunwind"

@@ -25,7 +25,8 @@ return {
         local function find_store_libstdcxx(opts)
             opts = opts or {}
             local roots = {}
-            local gccDep = scope:dep("ports/gcc--gnu")
+            local storePort = facts.store_port
+            local gccDep = storePort and scope:dep(storePort) or nil
             if gccDep then
                 for _, d in ipairs(gccDep.libdirs or {}) do roots[#roots + 1] = { base = d, provider = "store", direct = true } end
                 if gccDep.prefix and gccDep.prefix ~= "" then

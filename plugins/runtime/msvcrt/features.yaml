@@ -7,10 +7,14 @@ provides:
   - "@libc:msvcrt"
 when:
   os: "windows"
+  libc: "msvcrt"
 artifact_profile: none
 cache_impact: build
 plugin:
   entry: "plugin.lua"
+  files:
+    - "plugin.lua"
+    - "facts.yaml"
 build_dependencies: []
 runtime_dependencies:
   - "plugins/binfmt/pe"

@@ -1,0 +1,2 @@
+$ErrorActionPreference = 'Stop'
+cl.exe

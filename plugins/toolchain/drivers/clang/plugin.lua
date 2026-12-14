@@ -8,8 +8,9 @@ return {
     init = function(scope, manifest)
         local fs = scope:fs()
         local profileApi = scope:use("@profile")
-        local llvmDep = scope:dep("ports/llvm-project")
         local facts = yaml.parse(fs.read(util.join(manifest.prefix, "share", "gcpkg", "facts.yaml")) or "") or {}
+        local backingPort = tostring(facts.backing_port or "")
+        local llvmDep = backingPort ~= "" and scope:dep(backingPort) or nil
         local isWin = (util.path_sep() == ";")
 
         local function resolve_llvm_bin(candidates)
@@ -34,17 +35,17 @@ return {
 
         local function compiler(kind)
             local cands = (kind == "cxx" or kind == "c++")
-                and { "clang++", "clang-cl" }
-                or  { "clang", "clang-cl" }
+                and (facts.cxx_candidates or {})
+                or  (facts.cc_candidates or {})
             local bin = resolve_llvm_bin(cands)
             if not bin then
-                error("E_HOST_TOOL_FORBIDDEN: " .. cands[1] .. " missing from installed ports/llvm-project")
+                error("E_HOST_TOOL_FORBIDDEN: " .. tostring(cands[1] or kind) .. " missing from installed " .. backingPort)
             end
             return bin
         end
 
         local function linker()
-            return resolve_llvm_bin({ "ld.lld", "lld-link", "lld" })
+            return resolve_llvm_bin(facts.linker_candidates or {})
         end
 
         -- Driver link-stage flags (never passed to `-c` compile-only invocations!).

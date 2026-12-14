@@ -3,17 +3,7 @@
 -- and per-build compiler intercept shim creation strictly inside `ctx.build_dir/.gcpkg-bin/`.
 local util = require("gcpkg.util")
 local json = require("gcpkg.json")
-
-local SOURCE_EXTS = {
-    [".c"] = true, [".cc"] = true, [".cpp"] = true, [".cxx"] = true,
-    [".m"] = true, [".mm"] = true, [".s"] = true, [".S"] = true, [".cu"] = true,
-}
-
-local function is_source_file(tok)
-    if type(tok) ~= "string" or tok == "" or tok:sub(1, 1) == "-" then return false end
-    local ext = tok:match("(%.[^/%.\\]+)$")
-    return ext ~= nil and SOURCE_EXTS[ext] == true
-end
+local yaml = require("gcpkg.yaml")
 
 local function shquote(s)
     return "'" .. tostring(s or ""):gsub("'", "'\\''") .. "'"
@@ -22,6 +12,14 @@ end
 return {
     init = function(scope, manifest)
         local fs = scope:fs()
+        local facts = yaml.parse(fs.read(util.join(manifest.prefix, "share", "gcpkg", "facts.yaml")) or "") or {}
+        local sourceExts = {}
+        for _, ext in ipairs(facts.source_exts or {}) do sourceExts[tostring(ext)] = true end
+        local function is_source_file(tok)
+            if type(tok) ~= "string" or tok == "" or tok:sub(1, 1) == "-" then return false end
+            local ext = tok:match("(%.[^/%.\\]+)$")
+            return ext ~= nil and sourceExts[ext] == true
+        end
         local isWin = (util.path_sep() == ";")
 
         local function normalize_entry(raw)

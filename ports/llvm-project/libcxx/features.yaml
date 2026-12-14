@@ -1,0 +1,95 @@
+schema: 2
+port: ports/llvm-project/libcxx
+version: "23.1.7"
+version_range: "23.0.0..29.99.99"
+license: "Apache-2.0 WITH LLVM-exception"
+description: "LLVM 23.1.7 libc++ C++ standard library runtime & headers"
+abi_surface: cxx
+compat_ring: 0
+default_mode: external
+modes:
+  external:
+    scope: system
+    artifact_profile: target
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      libraries: ["libc++.so.1"]
+  apt-llvm:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt", "@http", "@hash"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/apt", apt_repo_url: "https://apt.llvm.org/", package: "libc++-23-dev" }
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/apt", package: "libc++-dev" }
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/dnf", package: "libcxx-devel" }
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/pacman", package: "libc++" }
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/brew", package: "llvm" }
+  apk:
+    when: { os: "linux", libc: "musl" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apk"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/apk", package: "libc++-dev" }
+  zypper:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/zypper"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/zypper", package: "libc++-devel" }
+  pkg:
+    when: { os: "freebsd" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pkg"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/pkg", package: "llvm23" }
+  source:
+    scope: store
+    portable: true
+    mutates_host: false
+    source:
+      url: "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.7/llvm-project-23.1.7.src.tar.xz"
+      sha256: "dad1251bcc0b96000c6dc68097b571b7de9794cb77c30c0adbd35d297de6923c"
+    build_dependencies:
+      - "plugins/systems/cc[bootstrap]"
+      - "plugins/acquire/http-tar"
+    runtime_dependencies: []
+features: {}

@@ -1,0 +1,35 @@
+formal_presets:
+  standard:
+    - label: "linux-x86_64-glibc"
+      facts: { os: "linux", arch: "x86_64", libc: "glibc", stdlib: "libstdc++", posix: true }
+    - label: "linux-x86_64-musl"
+      facts: { os: "linux", arch: "x86_64", libc: "musl", stdlib: "libc++", posix: true }
+    - label: "linux-aarch64-glibc"
+      facts: { os: "linux", arch: "aarch64", libc: "glibc", stdlib: "libstdc++", posix: true }
+    - label: "windows-x86_64-ucrt"
+      facts: { os: "windows", arch: "x86_64", libc: "ucrt", stdlib: "msvc-stl", posix: false, path_sep: ";" }
+    - label: "macos-aarch64-darwin"
+      facts: { os: "macos", arch: "aarch64", libc: "darwin-libsystem", stdlib: "libc++", posix: true }
+  full:
+    - label: "linux-x86_64-glibc"
+      facts: { os: "linux", arch: "x86_64", libc: "glibc", stdlib: "libstdc++", posix: true }
+    - label: "linux-x86_64-musl"
+      facts: { os: "linux", arch: "x86_64", libc: "musl", stdlib: "libc++", posix: true }
+    - label: "linux-aarch64-glibc"
+      facts: { os: "linux", arch: "aarch64", libc: "glibc", stdlib: "libstdc++", posix: true }
+    - label: "linux-riscv64-glibc"
+      facts: { os: "linux", arch: "riscv64", libc: "glibc", stdlib: "libstdc++", posix: true }
+    - label: "linux-ppc64le-glibc"
+      facts: { os: "linux", arch: "ppc64le", libc: "glibc", stdlib: "libstdc++", posix: true }
+    - label: "windows-x86_64-ucrt"
+      facts: { os: "windows", arch: "x86_64", libc: "ucrt", stdlib: "msvc-stl", posix: false, path_sep: ";" }
+    - label: "macos-aarch64-darwin"
+      facts: { os: "macos", arch: "aarch64", libc: "darwin-libsystem", stdlib: "libc++", posix: true }
+    - label: "freebsd-x86_64"
+      facts: { os: "freebsd", arch: "x86_64", libc: "freebsd-libc", stdlib: "libc++", posix: true }
+    - label: "android-aarch64-api29"
+      facts: { os: "android", arch: "aarch64", libc: "bionic", stdlib: "libc++", api: 29, posix: true }
+formal_verify:
+  parse_spec_in: "os=linux,arch=x86_64,libc=musl,stdlib=libc++,api=29"
+  expect_parsed_os: "linux"
+  expect_parsed_api: 29

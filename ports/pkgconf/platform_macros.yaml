@@ -1,0 +1,117 @@
+version: "2.3.0"
+version_min: "2.0.0"
+version_max: "2.99.99"
+soversion: "5"
+source:
+  url: "https://distfiles.ariadne.space/pkgconf/pkgconf-2.3.0.tar.xz"
+  sha256: "3a9080ac51d03615e7c1910a0a2a8df08424892b5f13b0628a204d3fcce0ea8b"
+  strip: 1
+  config_extract_paths:
+    - "libpkgconf/config.h.in"
+    - "libpkgconf/libpkgconf.h"
+    - "libpkgconf/libpkgconf-api.h"
+    - "libpkgconf/iter.h"
+    - "libpkgconf/bsdstubs.h"
+    - "libpkgconf/stdinc.h"
+    - "libpkgconf/win-dirent.h"
+    - "COPYING"
+files:
+  atoms: "atoms.yaml"
+deps:
+  cc_bootstrap: "plugins/systems/cc"
+  http_tar: "plugins/acquire/http-tar"
+  external_channel: "plugins/channels/external"
+  config: "ports/pkgconf/config"
+  lib: "ports/pkgconf/lib"
+  cli: "ports/pkgconf/cli"
+artifacts:
+  include_subdir: "pkgconf"
+  header_subdir: "pkgconf/libpkgconf"
+  lib_prefix: "pkgconf_"
+  assembled_lib: "pkgconf"
+  exe_name: "pkgconf"
+  exe_aliases: ["pkg-config"]
+  meta_marker_rel: "share/gcpkg/pkgconf.meta"
+  static_lib_prefix_by_os: { windows: "", default: "lib" }
+  static_lib_ext_by_os: { windows: ".lib", default: ".a" }
+  exe_ext_by_os: { windows: ".exe", default: "" }
+  formal_archive_header: "!<arch>\n"
+  formal_exe_marker: "#!/bin/sh\n# formal pkgconf executable\n"
+  public_headers:
+    - "libpkgconf.h"
+    - "libpkgconf-api.h"
+    - "iter.h"
+    - "bsdstubs.h"
+    - "stdinc.h"
+    - "win-dirent.h"
+defines:
+  base:
+    - "_BSD_SOURCE"
+    - "_DEFAULT_SOURCE"
+    - "LIBPKGCONF_EXPORT"
+    - "PKGCONFIG_IS_STATIC"
+    - 'PKG_DEFAULT_PATH=""'
+    - 'PERSONALITY_PATH=""'
+    - 'SYSTEM_LIBDIR=""'
+    - 'SYSTEM_INCLUDEDIR=""'
+    - 'PACKAGE_NAME="pkgconf"'
+    - 'PACKAGE_VERSION="2.3.0"'
+    - 'PACKAGE_BUGREPORT="https://todo.sr.ht/~kaniini/pkgconf"'
+config_macros:
+  base:
+    HAVE_INTTYPES_H: 1
+    HAVE_STDINT_H: 1
+    HAVE_STDIO_H: 1
+    HAVE_STDLIB_H: 1
+    HAVE_STRING_H: 1
+    HAVE_SYS_STAT_H: 1
+    HAVE_SYS_TYPES_H: 1
+    STDC_HEADERS: 1
+    PACKAGE: '"pkgconf"'
+    PACKAGE_NAME: '"pkgconf"'
+    PACKAGE_TARNAME: '"pkgconf"'
+    PACKAGE_VERSION: '"2.3.0"'
+    PACKAGE_STRING: '"pkgconf 2.3.0"'
+    PACKAGE_BUGREPORT: '"https://todo.sr.ht/~kaniini/pkgconf"'
+    VERSION: '"2.3.0"'
+    HAVE_DECL_STRLCAT: 0
+    HAVE_DECL_STRLCPY: 0
+    HAVE_DECL_STRNDUP: 0
+    HAVE_DECL_REALLOCARRAY: 0
+  posix:
+    HAVE_DLFCN_H: 1
+    HAVE_STRINGS_H: 1
+    HAVE_UNISTD_H: 1
+    HAVE_DECL_STRNDUP: 1
+  os:
+    macos:
+      HAVE_DECL_STRLCAT: 1
+      HAVE_DECL_STRLCPY: 1
+    freebsd:
+      HAVE_DECL_STRLCAT: 1
+      HAVE_DECL_STRLCPY: 1
+      HAVE_DECL_REALLOCARRAY: 1
+  libc:
+    musl:
+      HAVE_DECL_STRLCAT: 1
+      HAVE_DECL_STRLCPY: 1
+abi_defaults:
+  default_os: "linux"
+  default_arch: "x86_64"
+  min_glibc: "2.28"
+  libc_by_os:
+    linux: "glibc"
+    macos: "darwin-libsystem"
+    freebsd: "freebsd-libc"
+    android: "bionic"
+    windows: "ucrt"
+    default: "glibc"
+external:
+  virtual_host_bin_dir: "/__gcpkg_sim__/host/pkgconf/bin"
+  any_of_binaries: ["pkgconf", "pkg-config"]
+  wrapper_bin: "pkgconf"
+channels:
+  apt: { plugin: "plugins/channels/apt", package: "pkgconf", virtual_host_bin_dir: "/__gcpkg_sim__/host/apt/bin" }
+  dnf: { plugin: "plugins/channels/dnf", package: "pkgconf-pkg-config", virtual_host_bin_dir: "/__gcpkg_sim__/host/dnf/bin" }
+  pacman: { plugin: "plugins/channels/pacman", package: "pkgconf", virtual_host_bin_dir: "/__gcpkg_sim__/host/pacman/bin" }
+  brew: { plugin: "plugins/channels/brew", package: "pkgconf", virtual_host_bin_dir: "/__gcpkg_sim__/host/brew/bin" }

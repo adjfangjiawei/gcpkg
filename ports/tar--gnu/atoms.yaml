@@ -1,0 +1,242 @@
+atoms:
+  gnulib-xalloc:
+    description: "GNUlib checked memory allocator & xasprintf wrappers"
+    sources: ["gnu/allocator.c", "gnu/exitfail.c", "gnu/ialloc.c", "gnu/malloca.c", "gnu/xalloc-die.c", "gnu/xmalloc.c", "gnu/xsize.c", "gnu/xasprintf.c", "gnu/xvasprintf.c", "gnu/xgetcwd.c"]
+    deps: []
+  gnulib-xstrtol:
+    description: "GNUlib overflow-checked integer parsing & formatting"
+    sources: ["gnu/xstrtol.c", "gnu/xstrtoul.c", "gnu/xstrtoumax.c", "gnu/anytostr.c", "gnu/imaxtostr.c", "gnu/inttostr.c", "gnu/offtostr.c", "gnu/uinttostr.c", "gnu/umaxtostr.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc"]
+  gnulib-path:
+    description: "GNUlib path basename/dirname/canonicalization utilities"
+    sources: ["gnu/basename.c", "gnu/basename-lgpl.c", "gnu/dirname.c", "gnu/dirname-lgpl.c", "gnu/filenamecat-lgpl.c", "gnu/stripslash.c", "gnu/canonicalize-lgpl.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc"]
+  gnulib-c-strcase:
+    description: "GNUlib C-locale & multibyte character classification"
+    sources: ["gnu/c-ctype.c", "gnu/c-strcasecmp.c", "gnu/c-strncasecmp.c", "gnu/mbchar.c", "gnu/mbscasecmp.c", "gnu/mbuiter.c", "gnu/hard-locale.c", "gnu/localcharset.c"]
+    deps: []
+  gnulib-safer-io:
+    description: "GNUlib EINTR-safe & cloexec fd/stream I/O wrappers"
+    sources: ["gnu/cloexec.c", "gnu/close-stream.c", "gnu/closeout.c", "gnu/creat-safer.c", "gnu/dup-safer.c", "gnu/dup-safer-flag.c", "gnu/fd-safer.c", "gnu/fd-safer-flag.c", "gnu/full-read.c", "gnu/full-write.c", "gnu/open-safer.c", "gnu/openat-die.c", "gnu/openat-proc.c", "gnu/openat-safer.c", "gnu/opendir-safer.c", "gnu/pipe-safer.c", "gnu/safe-read.c", "gnu/safe-write.c", "gnu/stdopen.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc"]
+  gnulib-savedir:
+    description: "GNUlib long-path directory traversal & cwd save/restore"
+    sources: ["gnu/savedir.c", "gnu/save-cwd.c", "gnu/chdir-long.c", "gnu/opendirat.c", "gnu/unlinkdir.c"]
+    deps: ["ports/tar--gnu/gnulib-safer-io"]
+  gnulib-areadlink:
+    description: "GNUlib arbitrary-length symlink readlinkat engine"
+    sources: ["gnu/areadlink.c", "gnu/areadlink-with-size.c", "gnu/areadlinkat.c", "gnu/areadlinkat-with-size.c", "gnu/careadlinkat.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc"]
+  gnulib-backupfile:
+    description: "GNUlib numbered & simple backup filename generator"
+    sources: ["gnu/backup-find.c", "gnu/backupfile.c"]
+    deps: ["ports/tar--gnu/gnulib-path"]
+  gnulib-hash:
+    description: "GNUlib open-addressed dynamic hash table"
+    sources: ["gnu/hash.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc"]
+  gnulib-obstack:
+    description: "GNUlib stack-growing object allocator"
+    sources: ["gnu/obstack.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc"]
+  gnulib-quotearg:
+    description: "GNUlib shell/C/escape diagnostic string quoting"
+    sources: ["gnu/quotearg.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc", "ports/tar--gnu/gnulib-c-strcase"]
+  gnulib-human:
+    description: "GNUlib human-readable size scaling & argument matching"
+    sources: ["gnu/human.c", "gnu/argmatch.c"]
+    deps: ["ports/tar--gnu/gnulib-xstrtol", "ports/tar--gnu/gnulib-quotearg"]
+  gnulib-modechange:
+    description: "GNUlib symbolic chmod mode expression parser"
+    sources: ["gnu/modechange.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc"]
+  gnulib-exclude:
+    description: "GNUlib glob/regex filename exclusion engine"
+    sources: ["gnu/exclude.c"]
+    deps: ["ports/tar--gnu/gnulib-hash", "ports/tar--gnu/gnulib-regex"]
+  gnulib-regex:
+    description: "GNUlib POSIX regex & fnmatch pattern matcher"
+    sources: ["gnu/regex.c", "gnu/regcomp.c", "gnu/regexec.c", "gnu/regex_internal.c", "gnu/fnmatch.c", "gnu/fnmatch_loop.c"]
+    deps: ["ports/tar--gnu/gnulib-c-strcase"]
+  gnulib-parse-datetime:
+    description: "GNUlib natural-language date/time & timespec parser"
+    sources: ["gnu/parse-datetime.c", "gnu/nstrftime.c", "gnu/fprintftime.c", "gnu/gettime.c", "gnu/timespec.c", "gnu/timespec-sub.c", "gnu/stat-time.c", "gnu/time_rz.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc"]
+  gnulib-acl:
+    description: "GNUlib portable POSIX ACL permission queries"
+    sources: ["gnu/acl-errno-valid.c", "gnu/acl-internal.c", "gnu/acl_entries.c", "gnu/file-has-acl.c", "gnu/get-permissions.c", "gnu/set-permissions.c"]
+    deps: []
+  gnulib-selinux:
+    description: "GNUlib portable SELinux security context wrappers"
+    sources: ["gnu/getfilecon.c", "gnu/se-context.c", "gnu/se-label.c", "gnu/se-selinux.c", "gnu/selinux-at.c"]
+    deps: []
+  gnulib-argp:
+    description: "GNUlib argp command-line option & help formatter"
+    sources: ["gnu/argp-ba.c", "gnu/argp-eexst.c", "gnu/argp-fmtstream.c", "gnu/argp-fs-xinl.c", "gnu/argp-help.c", "gnu/argp-parse.c", "gnu/argp-pin.c", "gnu/argp-pv.c", "gnu/argp-pvh.c", "gnu/argp-version-etc.c", "gnu/argp-xinl.c"]
+    deps: ["ports/tar--gnu/gnulib-progname"]
+  gnulib-progname:
+    description: "GNUlib program identity, privilege & nanosecond utimens helpers"
+    sources: ["gnu/progname.c", "gnu/getprogname.c", "gnu/version-etc.c", "gnu/version-etc-fsf.c", "gnu/priv-set.c", "gnu/bitrotate.c", "gnu/tempname.c", "gnu/utimens.c", "gnu/fdutimensat.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc"]
+  paxlib:
+    description: "PAX error reporting, exit status & path normalization"
+    sources: ["lib/paxerror.c", "lib/paxexit-status.c", "lib/paxnames.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc", "ports/tar--gnu/gnulib-quotearg"]
+  wordsplit:
+    description: "POSIX shell word-splitting engine"
+    sources: ["lib/wordsplit.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc"]
+  rtapelib:
+    description: "Remote magnetic tape (rmt) client protocol"
+    sources: ["lib/rtapelib.c"]
+    deps: ["ports/tar--gnu/gnulib-safer-io"]
+  xattr-at:
+    description: "Directory-fd-relative (*at) extended attribute wrappers"
+    sources: ["lib/xattr-at.c"]
+    deps: ["ports/tar--gnu/gnulib-safer-io"]
+  buffer:
+    description: "Archive I/O blocking, multi-volume tape & pipe buffering"
+    sources: ["src/buffer.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc", "ports/tar--gnu/paxlib"]
+  checkpoint:
+    description: "Progress checkpoint hooks & action execution"
+    sources: ["src/checkpoint.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc", "ports/tar--gnu/paxlib"]
+  compare:
+    description: "--diff/--compare archive-vs-filesystem verification"
+    sources: ["src/compare.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc", "ports/tar--gnu/paxlib"]
+  create:
+    description: "--create POSIX/GNU/USTAR archive serialization"
+    sources: ["src/create.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc", "ports/tar--gnu/paxlib"]
+  delete:
+    description: "--delete in-place archive member removal"
+    sources: ["src/delete.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc", "ports/tar--gnu/paxlib"]
+  exclist:
+    description: "--exclude-tag / VCS ignore directory exclusion rules"
+    sources: ["src/exclist.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc", "ports/tar--gnu/paxlib"]
+  exit:
+    description: "Fatal error exit dispatch & delayed cleanup"
+    sources: ["src/exit.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc", "ports/tar--gnu/paxlib"]
+  extract:
+    description: "--extract safe member unpacking & delayed metadata"
+    sources: ["src/extract.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc", "ports/tar--gnu/paxlib"]
+  incremen:
+    description: "--listed-incremental GNU snapshot directory tracking"
+    sources: ["src/incremen.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc", "ports/tar--gnu/paxlib"]
+  list:
+    description: "--list header decoding & verbose member enumeration"
+    sources: ["src/list.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc", "ports/tar--gnu/paxlib"]
+  map:
+    description: "--owner-map / --group-map UID/GID translation tables"
+    sources: ["src/map.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc", "ports/tar--gnu/paxlib"]
+  path-utils:
+    description: "Path normalization, chdir stack, backup & fd utilities"
+    sources: ["src/misc.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc", "ports/tar--gnu/paxlib"]
+  names:
+    description: "Member name matching, globbing & --files-from parser"
+    sources: ["src/names.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc", "ports/tar--gnu/paxlib"]
+  sparse:
+    description: "GNU/PAX sparse-file hole detection & encoding"
+    sources: ["src/sparse.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc", "ports/tar--gnu/paxlib"]
+  suffix:
+    description: "Auto-compression suffix detection (.gz/.bz2/.xz/.zst)"
+    sources: ["src/suffix.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc", "ports/tar--gnu/paxlib"]
+  system:
+    description: "Compressor subprocess fork/pipe & remote shell"
+    sources: ["src/system.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc", "ports/tar--gnu/paxlib"]
+  transform:
+    description: "--transform sed-expression member path rewriting"
+    sources: ["src/transform.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc", "ports/tar--gnu/paxlib"]
+  unlink:
+    description: "Deferred directory/file unlinking queue"
+    sources: ["src/unlink.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc", "ports/tar--gnu/paxlib"]
+  update:
+    description: "--append / --update incremental archive extension"
+    sources: ["src/update.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc", "ports/tar--gnu/paxlib"]
+  utf8:
+    description: "UTF-8 / locale iconv conversion for PAX headers"
+    sources: ["src/utf8.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc", "ports/tar--gnu/paxlib"]
+  warning:
+    description: "--warning= diagnostic category filter & control"
+    sources: ["src/warning.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc", "ports/tar--gnu/paxlib"]
+  xattrs:
+    description: "POSIX ACL, SELinux context & xattr archive support"
+    sources: ["src/xattrs.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc", "ports/tar--gnu/paxlib"]
+  xheader:
+    description: "POSIX.1-2001 PAX extended header parser & encoder"
+    sources: ["src/xheader.c"]
+    deps: ["ports/tar--gnu/gnulib-xalloc", "ports/tar--gnu/paxlib"]
+rmt:
+  sources: ["rmt/rmt.c"]
+  deps: ["ports/tar--gnu/gnulib-xalloc", "ports/tar--gnu/gnulib-safer-io", "ports/tar--gnu/gnulib-argp"]
+cli:
+  sources: ["src/tar.c"]
+  deps:
+    - "ports/tar--gnu/buffer"
+    - "ports/tar--gnu/checkpoint"
+    - "ports/tar--gnu/compare"
+    - "ports/tar--gnu/create"
+    - "ports/tar--gnu/delete"
+    - "ports/tar--gnu/exclist"
+    - "ports/tar--gnu/exit"
+    - "ports/tar--gnu/extract"
+    - "ports/tar--gnu/incremen"
+    - "ports/tar--gnu/list"
+    - "ports/tar--gnu/map"
+    - "ports/tar--gnu/path-utils"
+    - "ports/tar--gnu/names"
+    - "ports/tar--gnu/sparse"
+    - "ports/tar--gnu/suffix"
+    - "ports/tar--gnu/system"
+    - "ports/tar--gnu/transform"
+    - "ports/tar--gnu/unlink"
+    - "ports/tar--gnu/update"
+    - "ports/tar--gnu/utf8"
+    - "ports/tar--gnu/warning"
+    - "ports/tar--gnu/xattrs"
+    - "ports/tar--gnu/xheader"
+    - "ports/tar--gnu/gnulib-xalloc"
+    - "ports/tar--gnu/gnulib-xstrtol"
+    - "ports/tar--gnu/gnulib-path"
+    - "ports/tar--gnu/gnulib-c-strcase"
+    - "ports/tar--gnu/gnulib-safer-io"
+    - "ports/tar--gnu/gnulib-savedir"
+    - "ports/tar--gnu/gnulib-areadlink"
+    - "ports/tar--gnu/gnulib-backupfile"
+    - "ports/tar--gnu/gnulib-hash"
+    - "ports/tar--gnu/gnulib-obstack"
+    - "ports/tar--gnu/gnulib-quotearg"
+    - "ports/tar--gnu/gnulib-human"
+    - "ports/tar--gnu/gnulib-modechange"
+    - "ports/tar--gnu/gnulib-exclude"
+    - "ports/tar--gnu/gnulib-regex"
+    - "ports/tar--gnu/gnulib-parse-datetime"
+    - "ports/tar--gnu/gnulib-acl"
+    - "ports/tar--gnu/gnulib-selinux"
+    - "ports/tar--gnu/gnulib-argp"
+    - "ports/tar--gnu/gnulib-progname"
+    - "ports/tar--gnu/paxlib"
+    - "ports/tar--gnu/wordsplit"
+    - "ports/tar--gnu/rtapelib"
+    - "ports/tar--gnu/xattr-at"

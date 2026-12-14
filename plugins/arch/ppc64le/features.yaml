@@ -14,5 +14,8 @@ permissions:
     - "/proc/cpuinfo"
 plugin:
   entry: "plugin.lua"
+  files:
+    - "plugin.lua"
+    - "facts.yaml"
 build_dependencies: []
 runtime_dependencies: []

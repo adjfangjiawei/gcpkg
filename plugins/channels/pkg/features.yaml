@@ -21,6 +21,8 @@ permissions:
     - "host.package.mutate"
 plugin:
   entry: "plugin.lua"
+  files:
+    - "plugin.lua"
 build_dependencies: []
 runtime_dependencies:
   - "sys-ports/pkg-cli"

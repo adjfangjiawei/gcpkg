@@ -1,0 +1,247 @@
+schema: 1
+version: "19.44.35230"
+toolset_version: "14.44.35230"
+vs_release: "17.14.46"
+vs_channel: "17"
+version_range: "19.20..19.99"
+deps:
+  source_acquire: "plugins/acquire/source-acquire"
+  archive_7z: "plugins/acquire/7zip-archive"
+  external_channel: "plugins/channels/external"
+  meta_recipe: "plugins/recipe"
+arch_map:
+  x86_64: "x64"
+  amd64: "x64"
+  aarch64: "arm64"
+  arm64: "arm64"
+  default: "x64"
+bootstrapper:
+  url: "https://aka.ms/vs/17/release/vs_buildtools.exe"
+  sha256: "93badd0a5cd03cf0cd91b881a9c2e1f7513b5e7a8a698a2468bc2fa8b3de4f96"
+  vsman_url: "https://download.visualstudio.microsoft.com/download/pr/b56fea77-2133-4e37-9404-fb00a1e401b8/9dd1e539adfb60e19ec4c2f259efdd42ce0f3e6314a607d5d6fe9b1ca0f460d2/VisualStudio.vsman"
+  vsman_sha256: "9dd1e539adfb60e19ec4c2f259efdd42ce0f3e6314a607d5d6fe9b1ca0f460d2"
+artifacts:
+  meta_marker_rel: "share/gcpkg/msvc.meta"
+  formal_exe_marker: "PE_VIRTUAL_MSVC_19_44"
+  formal_lib_marker: "!<arch>\n-- virtual MSVC 14.44 COFF library"
+  formal_dll_marker: "PE_VIRTUAL_MSVC_REDIST_14_44"
+  exe_ext_by_os:
+    windows: ".exe"
+    default: ".exe"
+  umbrella_subports:
+    core:
+      - "ports/msvc--microsoft/cl"
+      - "ports/msvc--microsoft/link"
+      - "ports/msvc--microsoft/lib"
+      - "ports/msvc--microsoft/vcruntime-headers"
+      - "ports/msvc--microsoft/vcruntime-lib"
+      - "ports/msvc--microsoft/stl-core-headers"
+      - "ports/msvc--microsoft/stl-containers"
+      - "ports/msvc--microsoft/stl-algorithms"
+      - "ports/msvc--microsoft/stl-strings"
+      - "ports/msvc--microsoft/stl-iostream"
+      - "ports/msvc--microsoft/crt-dynamic-lib"
+      - "ports/msvc--microsoft/crt-static-lib"
+      - "ports/msvc--microsoft/stl-dynamic-lib"
+      - "ports/msvc--microsoft/stl-static-lib"
+      - "ports/msvc--microsoft/redist-vcruntime"
+      - "ports/msvc--microsoft/redist-msvcp"
+    optional:
+      - "ports/msvc--microsoft/ml64"
+      - "ports/msvc--microsoft/armasm64"
+      - "ports/msvc--microsoft/nmake"
+      - "ports/msvc--microsoft/dumpbin"
+      - "ports/msvc--microsoft/editbin"
+      - "ports/msvc--microsoft/undname"
+      - "ports/msvc--microsoft/bscmake"
+      - "ports/msvc--microsoft/cvtres"
+      - "ports/msvc--microsoft/mspdbcmf"
+      - "ports/msvc--microsoft/vctip"
+      - "ports/msvc--microsoft/pgomgr"
+      - "ports/msvc--microsoft/pgocvt"
+      - "ports/msvc--microsoft/pgosweep"
+      - "ports/msvc--microsoft/xdcmake"
+      - "ports/msvc--microsoft/ifc"
+      - "ports/msvc--microsoft/stl-filesystem"
+      - "ports/msvc--microsoft/stl-threads"
+      - "ports/msvc--microsoft/stl-chrono"
+      - "ports/msvc--microsoft/stl-regex"
+      - "ports/msvc--microsoft/stl-format"
+      - "ports/msvc--microsoft/stl-ranges"
+      - "ports/msvc--microsoft/stl-modules"
+      - "ports/msvc--microsoft/atl-headers"
+      - "ports/msvc--microsoft/atl-libs"
+      - "ports/msvc--microsoft/mfc-headers"
+      - "ports/msvc--microsoft/mfc-libs"
+      - "ports/msvc--microsoft/asan-runtime"
+      - "ports/msvc--microsoft/openmp-runtime"
+      - "ports/msvc--microsoft/concurrency-runtime"
+      - "ports/msvc--microsoft/amp-runtime"
+      - "ports/msvc--microsoft/redist-concrt"
+      - "ports/msvc--microsoft/redist-vcomp"
+  external_binaries: ["cl", "link", "lib", "ml64", "armasm64", "nmake", "dumpbin", "editbin", "undname", "bscmake", "cvtres", "mspdbcmf", "vctip", "pgomgr", "pgocvt", "pgosweep", "xdcmake", "ifc"]
+  external_include_subdirs: ["include"]
+  external_lib_subdirs: ["lib/x64"]
+  external_runtime_libdirs: ["redist/x64"]
+components:
+  cl: { kind: "bin", vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", bins: ["cl"], support_dlls: ["c1.dll", "c1xx.dll", "c2.dll"] }
+  link: { kind: "bin", vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", bins: ["link"], support_dlls: ["mspdbcore.dll", "mspdb140.dll"] }
+  lib: { kind: "bin", vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", bins: ["lib"], support_dlls: [] }
+  ml64: { kind: "bin", vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", bins: ["ml64"], support_dlls: [] }
+  armasm64: { kind: "bin", vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.ARM64", bins: ["armasm64"], support_dlls: [] }
+  nmake: { kind: "bin", vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", bins: ["nmake"], support_dlls: [] }
+  dumpbin: { kind: "bin", vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", bins: ["dumpbin"], support_dlls: [] }
+  editbin: { kind: "bin", vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", bins: ["editbin"], support_dlls: [] }
+  undname: { kind: "bin", vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", bins: ["undname"], support_dlls: [] }
+  bscmake: { kind: "bin", vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", bins: ["bscmake"], support_dlls: [] }
+  cvtres: { kind: "bin", vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", bins: ["cvtres"], support_dlls: [] }
+  mspdbcmf: { kind: "bin", vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", bins: ["mspdbcmf"], support_dlls: [] }
+  vctip: { kind: "bin", vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", bins: ["vctip"], support_dlls: [] }
+  pgomgr: { kind: "bin", vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", bins: ["pgomgr"], support_dlls: [] }
+  pgocvt: { kind: "bin", vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", bins: ["pgocvt"], support_dlls: [] }
+  pgosweep: { kind: "bin", vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", bins: ["pgosweep"], support_dlls: [] }
+  xdcmake: { kind: "bin", vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", bins: ["xdcmake"], support_dlls: [] }
+  ifc: { kind: "bin", vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", bins: ["ifc"], support_dlls: [] }
+  vcruntime-headers:
+    kind: "sdk_hdr"
+    vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64"
+    install_inc: "include"
+    sample_headers: ["vcruntime.h", "vcruntime_new.h", "eh.h", "intrin.h"]
+  vcruntime-lib:
+    kind: "sdk_lib"
+    vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64"
+    install_lib_prefix: "lib"
+    sample_libs: ["vcruntime.lib", "libvcruntime.lib"]
+  stl-core-headers:
+    kind: "sdk_hdr"
+    vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64"
+    install_inc: "include"
+    sample_headers: ["yvals_core.h", "type_traits", "utility", "memory", "optional", "variant", "expected"]
+  stl-containers:
+    kind: "sdk_hdr"
+    vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64"
+    install_inc: "include"
+    sample_headers: ["vector", "deque", "list", "map", "set", "unordered_map", "unordered_set", "span"]
+  stl-algorithms:
+    kind: "sdk_hdr"
+    vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64"
+    install_inc: "include"
+    sample_headers: ["algorithm", "numeric", "functional", "execution"]
+  stl-strings:
+    kind: "sdk_hdr"
+    vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64"
+    install_inc: "include"
+    sample_headers: ["string", "string_view", "charconv"]
+  stl-iostream:
+    kind: "sdk_hdr"
+    vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64"
+    install_inc: "include"
+    sample_headers: ["iostream", "fstream", "sstream", "iomanip", "print"]
+  stl-filesystem:
+    kind: "sdk_hdr"
+    vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64"
+    install_inc: "include"
+    sample_headers: ["filesystem"]
+  stl-threads:
+    kind: "sdk_hdr"
+    vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64"
+    install_inc: "include"
+    sample_headers: ["thread", "mutex", "shared_mutex", "condition_variable", "future", "atomic", "latch", "barrier", "semaphore"]
+  stl-chrono:
+    kind: "sdk_hdr"
+    vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64"
+    install_inc: "include"
+    sample_headers: ["chrono", "ctime"]
+  stl-regex:
+    kind: "sdk_hdr"
+    vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64"
+    install_inc: "include"
+    sample_headers: ["regex"]
+  stl-format:
+    kind: "sdk_hdr"
+    vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64"
+    install_inc: "include"
+    sample_headers: ["format"]
+  stl-ranges:
+    kind: "sdk_hdr"
+    vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64"
+    install_inc: "include"
+    sample_headers: ["ranges", "iterator", "concepts"]
+  stl-modules:
+    kind: "sdk_hdr"
+    vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64"
+    install_inc: "modules"
+    sample_headers: ["std.ixx", "std.compat.ixx"]
+  crt-dynamic-lib:
+    kind: "sdk_lib"
+    vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64"
+    install_lib_prefix: "lib"
+    sample_libs: ["msvcrt.lib", "msvcrtd.lib", "oldnames.lib"]
+  crt-static-lib:
+    kind: "sdk_lib"
+    vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64"
+    install_lib_prefix: "lib"
+    sample_libs: ["libcmt.lib", "libcmtd.lib"]
+  stl-dynamic-lib:
+    kind: "sdk_lib"
+    vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64"
+    install_lib_prefix: "lib"
+    sample_libs: ["msvcprt.lib", "msvcprtd.lib"]
+  stl-static-lib:
+    kind: "sdk_lib"
+    vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64"
+    install_lib_prefix: "lib"
+    sample_libs: ["libcpmt.lib", "libcpmtd.lib"]
+  atl-headers:
+    kind: "sdk_hdr"
+    vs_component_id: "Microsoft.VisualStudio.Component.VC.ATL"
+    install_inc: "atlmfc/include"
+    sample_headers: ["atlbase.h", "atlcom.h", "atlstr.h"]
+  atl-libs:
+    kind: "sdk_lib"
+    vs_component_id: "Microsoft.VisualStudio.Component.VC.ATL"
+    install_lib_prefix: "atlmfc/lib"
+    sample_libs: ["atls.lib"]
+  mfc-headers:
+    kind: "sdk_hdr"
+    vs_component_id: "Microsoft.VisualStudio.Component.VC.MFC"
+    install_inc: "atlmfc/include"
+    sample_headers: ["afxwin.h", "afxext.h", "afxcmn.h"]
+  mfc-libs:
+    kind: "sdk_lib"
+    vs_component_id: "Microsoft.VisualStudio.Component.VC.MFC"
+    install_lib_prefix: "atlmfc/lib"
+    sample_libs: ["mfc140u.lib", "mfcs140u.lib"]
+  asan-runtime:
+    kind: "sdk_lib"
+    vs_component_id: "Microsoft.VisualStudio.Component.VC.ASAN"
+    install_lib_prefix: "lib"
+    sample_libs: ["clang_rt.asan_dynamic-x86_64.lib", "clang_rt.asan_dynamic_runtime_thunk-x86_64.lib"]
+  openmp-runtime:
+    kind: "sdk_lib"
+    vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64"
+    install_inc: "include"
+    sample_headers: ["omp.h"]
+    install_lib_prefix: "lib"
+    sample_libs: ["vcomp.lib", "vcompd.lib"]
+  concurrency-runtime:
+    kind: "sdk_lib"
+    vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64"
+    install_inc: "include"
+    sample_headers: ["concrt.h", "ppl.h"]
+    install_lib_prefix: "lib"
+    sample_libs: ["concrt.lib", "libconcrt.lib"]
+  amp-runtime:
+    kind: "sdk_hdr"
+    vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64"
+    install_inc: "include"
+    sample_headers: ["amp.h", "amp_math.h"]
+  redist-vcruntime: { kind: "redist", vs_component_id: "Microsoft.VisualStudio.Component.VC.Redist.14.Latest", install_redist_prefix: "redist", sample_dlls: ["vcruntime140.dll", "vcruntime140_1.dll"] }
+  redist-msvcp: { kind: "redist", vs_component_id: "Microsoft.VisualStudio.Component.VC.Redist.14.Latest", install_redist_prefix: "redist", sample_dlls: ["msvcp140.dll", "msvcp140_1.dll", "msvcp140_2.dll", "msvcp140_atomic_wait.dll"] }
+  redist-concrt: { kind: "redist", vs_component_id: "Microsoft.VisualStudio.Component.VC.Redist.14.Latest", install_redist_prefix: "redist", sample_dlls: ["concrt140.dll"] }
+  redist-vcomp: { kind: "redist", vs_component_id: "Microsoft.VisualStudio.Component.VC.Redist.14.Latest", install_redist_prefix: "redist", sample_dlls: ["vcomp140.dll"] }
+external:
+  virtual_host_bin_dir: "/__gcpkg_sim__/host/msvc/bin/Hostx64/x64"
+channels:
+  winget: { plugin: "plugins/channels/winget", package: "Microsoft.VisualStudio.2022.BuildTools", virtual_host_bin_dir: "/__gcpkg_sim__/winget/msvc/bin/x64" }
+  choco:  { plugin: "plugins/channels/choco",  package: "visualstudio2022buildtools",            virtual_host_bin_dir: "/__gcpkg_sim__/choco/msvc/bin/x64" }

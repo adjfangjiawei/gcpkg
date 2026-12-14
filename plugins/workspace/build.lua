@@ -1,9 +1,9 @@
 return {
     build = function(ctx)
         ctx.install_plugin_files({
-            { src = "plugin.lua", dst = "share/gcpkg/plugin.lua" },
-            { src = "templates.yaml", dst = "share/gcpkg/templates.yaml" },
+            { src = "plugin.lua", dst = "plugin.lua" },
+            { src = "templates.yaml", dst = "templates.yaml" },
         })
-        return { plugin_entry = "share/gcpkg/plugin.lua" }
+        return { plugin_entry = "plugin.lua" }
     end,
 }

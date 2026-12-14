@@ -1,0 +1,190 @@
+schema: 2
+port: ports/zig--ziglang
+version: "0.17.1"
+version_range: "0.13.0..0.99.99"
+license: "MIT"
+homepage: "https://ziglang.org"
+description: "Zig 0.17.1 compiler & hermetic cross-C/C++ toolchain umbrella (51 functional-point atoms, portable Store binary, external & 10 OS channels)"
+abi_surface: tool
+compat_ring: 0
+exports_link_artifacts: false
+provides:
+  - { cap: "@c-compiler", traits: ["zig"] }
+default_mode: external
+
+modes:
+  external:
+    scope: system
+    artifact_profile: host
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      env: ["ZIG_HOME"]
+      binaries: ["zig"]
+      version_cmd: ["zig", "version"]
+      version_pattern: "(%d+%.%d+%.%d+)"
+  binary:
+    scope: store
+    portable: true
+    mutates_host: false
+    build_dependencies: []
+    runtime_dependencies:
+      - "ports/zig--ziglang/compiler"
+      - "ports/zig--ziglang/zig-h"
+      - "ports/zig--ziglang/include"
+      - "ports/zig--ziglang/compiler-rt"
+      - "ports/zig--ziglang/libc-include"
+      - "ports/zig--ziglang/std-core"
+      - "ports/zig--ziglang/std-build"
+      - "ports/zig--ziglang/std-os"
+      - "ports/zig--ziglang/std-posix"
+      - "ports/zig--ziglang/std-fs"
+      - "ports/zig--ziglang/std-io"
+      - "ports/zig--ziglang/std-mem"
+      - "ports/zig--ziglang/std-fmt"
+      - "ports/zig--ziglang/std-target"
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/apt", package: "zig" }
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/dnf", package: "zig" }
+  pacman:
+    when: { os: ["linux", "windows"] }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/pacman", package: "zig" }
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/brew", package: "zig" }
+  apk:
+    when: { os: "linux", libc: "musl" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apk"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/apk", package: "zig" }
+  zypper:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/zypper"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/zypper", package: "zig" }
+  pkg:
+    when: { os: "freebsd" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pkg"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/pkg", package: "zig" }
+  winget:
+    when: { os: "windows" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/winget"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/winget", package: "zig.zig" }
+  choco:
+    when: { os: "windows" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/choco"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/choco", package: "zig" }
+  scoop:
+    when: { os: "windows" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/scoop"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/scoop", package: "zig" }
+
+features:
+  cxx:
+    default: true
+    description: "Include bundled LLVM libc++, libc++abi & libunwind for zig c++"
+    runtime_requires:
+      - "ports/zig--ziglang/libcxx"
+      - "ports/zig--ziglang/libcxxabi"
+      - "ports/zig--ziglang/libunwind"
+  cross-libc:
+    default: true
+    description: "Include all 9 hermetic cross-compilation libc target trees"
+    runtime_requires:
+      - "ports/zig--ziglang/libc-include"
+      - "ports/zig--ziglang/libc-glibc"
+      - "ports/zig--ziglang/libc-musl"
+      - "ports/zig--ziglang/libc-mingw"
+      - "ports/zig--ziglang/libc-darwin"
+      - "ports/zig--ziglang/libc-freebsd"
+      - "ports/zig--ziglang/libc-netbsd"
+      - "ports/zig--ziglang/libc-openbsd"
+      - "ports/zig--ziglang/libc-wasi"
+  full-std:
+    default: false
+    description: "Include all 30 Zig standard library functional domains"
+    runtime_requires:
+      - "ports/zig--ziglang/std-core"
+      - "ports/zig--ziglang/std-build"
+      - "ports/zig--ziglang/std-io"
+      - "ports/zig--ziglang/std-random"
+      - "ports/zig--ziglang/std-target"
+      - "ports/zig--ziglang/std-compress"
+      - "ports/zig--ziglang/std-crypto"
+      - "ports/zig--ziglang/std-debug"
+      - "ports/zig--ziglang/std-dwarf"
+      - "ports/zig--ziglang/std-fmt"
+      - "ports/zig--ziglang/std-fs"
+      - "ports/zig--ziglang/std-hash"
+      - "ports/zig--ziglang/std-heap"
+      - "ports/zig--ziglang/std-http"
+      - "ports/zig--ziglang/std-json"
+      - "ports/zig--ziglang/std-math"
+      - "ports/zig--ziglang/std-mem"
+      - "ports/zig--ziglang/std-meta"
+      - "ports/zig--ziglang/std-os"
+      - "ports/zig--ziglang/std-posix"
+      - "ports/zig--ziglang/std-process"
+      - "ports/zig--ziglang/std-sort"
+      - "ports/zig--ziglang/std-tar"
+      - "ports/zig--ziglang/std-testing"
+      - "ports/zig--ziglang/std-time"
+      - "ports/zig--ziglang/std-tz"
+      - "ports/zig--ziglang/std-unicode"
+      - "ports/zig--ziglang/std-zig"
+      - "ports/zig--ziglang/std-zip"
+      - "ports/zig--ziglang/std-zon"
+  sanitizers:
+    default: false
+    description: "Include bundled TSan, UBSan & Fuzzer runtimes"
+    runtime_requires:
+      - "ports/zig--ziglang/libtsan"
+      - "ports/zig--ziglang/ubsan-rt"
+      - "ports/zig--ziglang/fuzzer"

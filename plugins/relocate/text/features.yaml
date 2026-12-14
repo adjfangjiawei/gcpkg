@@ -9,6 +9,9 @@ default_provider: true
 cache_impact: build
 plugin:
   entry: "plugin.lua"
+  files:
+    - "plugin.lua"
+    - "facts.yaml"
 build_dependencies: []
 runtime_dependencies:
   - "@os"

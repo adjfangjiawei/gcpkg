@@ -2,6 +2,7 @@ schema: 2
 port: plugins/toolchain/c-toolchain
 version: "1.0.0"
 description: "C/C++ Toolchain Coordinator — scoped @c-driver + @profile + compdb + pkgconfig + Gate 1/2 static-mix checks & CLI"
+artifact_profile: none
 provides:
   - "@c-toolchain"
 cache_impact: build
@@ -9,6 +10,9 @@ permissions:
   exec: true
 plugin:
   entry: "plugin.lua"
+  files:
+    - "plugin.lua"
+    - "facts.yaml"
 build_dependencies: []
 runtime_dependencies:
   - "@profile"

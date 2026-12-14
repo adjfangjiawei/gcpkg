@@ -3,36 +3,46 @@
 -- ALWAYS emits pure relocatable `prefix=${pcfiledir}/../..` `.pc` files and places
 -- per-build `gcpkg-pkg-config` wrappers strictly in `ctx.build_dir/.gcpkg-bin/` (NEVER `<store>/bin/`!).
 local util = require("gcpkg.util")
+local yaml = require("gcpkg.yaml")
 
 local function shquote(s)
     return "'" .. tostring(s or ""):gsub("'", "'\\''") .. "'"
 end
 
 return {
-    init = function(scope, _)
+    init = function(scope, manifest)
         local fs = scope:fs()
-        local pcDep = scope:dep("ports/pkgconf")
+        local facts = yaml.parse(fs.read(util.join(manifest.prefix, "share", "gcpkg", "facts.yaml")) or "") or {}
+        local backingPort = tostring(facts.backing_port or "")
+        local pcDep = backingPort ~= "" and scope:dep(backingPort) or nil
         local isWin = (util.path_sep() == ";")
 
         local function pkgconf_bin()
+            local names = facts.binary_names or {}
             if pcDep and type(pcDep.bin_map) == "table" then
-                if pcDep.bin_map.pkgconf then return pcDep.bin_map.pkgconf end
-                if pcDep.bin_map["pkg-config"] then return pcDep.bin_map["pkg-config"] end
-            end
-            if pcDep and pcDep.prefix then
-                for _, name in ipairs(isWin and { "pkgconf.exe", "pkg-config.exe" } or { "pkgconf", "pkg-config" }) do
-                    local cand = util.join(pcDep.prefix, "bin", name)
-                    if fs.isfile(cand) then return cand end
+                for _, name in ipairs(names) do
+                    if pcDep.bin_map[name] and fs.isfile(pcDep.bin_map[name]) then
+                        return pcDep.bin_map[name]
+                    end
                 end
             end
-            error("E_HOST_TOOL_FORBIDDEN: pkgconf missing from installed ports/pkgconf")
+            if pcDep and pcDep.prefix then
+                local exts = isWin and { ".exe", "" } or { "" }
+                for _, name in ipairs(names) do
+                    for _, ext in ipairs(exts) do
+                        local cand = util.join(pcDep.prefix, "bin", name .. ext)
+                        if fs.isfile(cand) then return cand end
+                    end
+                end
+            end
+            error("E_HOST_TOOL_FORBIDDEN: pkgconf missing from installed " .. backingPort)
         end
 
         local function discover_dirs(manifests)
             local dirs = {}
             for _, m in ipairs(manifests or {}) do
                 if m and m.prefix then
-                    for _, sub in ipairs({ "lib/pkgconfig", "lib64/pkgconfig", "share/pkgconfig" }) do
+                    for _, sub in ipairs(facts.pc_subdirs or {}) do
                         local d = util.join(m.prefix, sub)
                         if fs.isdir(d) then dirs[#dirs + 1] = d end
                     end

@@ -545,7 +545,7 @@ function M.meta()
             if chDef then
                 local ch = ctx.use(chDef.plugin)
                 local chSpec = (ctx.mode_def and ctx.mode_def.channel) or { package = chDef.package }
-                return ch.install_pkg(ctx, chSpec)
+                return ch.install(ctx, chSpec)
             end
             if mode == "source" then
                 local recipe = ctx.use(depsCfg.recipe)

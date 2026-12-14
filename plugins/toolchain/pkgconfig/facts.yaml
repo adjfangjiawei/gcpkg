@@ -1,0 +1,15 @@
+backing_port: "ports/pkgconf"
+binary_names:
+  - "pkgconf"
+  - "pkg-config"
+pc_subdirs:
+  - "lib/pkgconfig"
+  - "lib64/pkgconfig"
+  - "share/pkgconfig"
+formal_verify:
+  build_dir: "/__gcpkg_sim__/verify/pkgconfig"
+  sample_prefix: "/__gcpkg_sim__/verify/pkgconfig/sample_pkg"
+  sample_name: "samplelib"
+  sample_version: "1.2.3"
+  sample_libs: ["sample"]
+  expect_reloc_prefix: "prefix=${pcfiledir}/../.."

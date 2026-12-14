@@ -1,0 +1,121 @@
+schema: 2
+port: ports/msvc--microsoft
+version: "19.44.35230"
+version_range: "19.20..19.99"
+license: "Proprietary-Microsoft-Visual-Studio-Build-Tools"
+homepage: "https://visualstudio.microsoft.com/downloads/"
+description: "Microsoft Visual C++ (MSVC 19.44.35230 / VS 17.14.46) compiler & STL umbrella — 48 functional-point atoms, portable Store binary layout, winget, choco & external"
+abi_surface: tool
+compat_ring: 0
+provides:
+  - { cap: "@c-compiler", traits: ["msvc"] }
+default_mode: external
+
+modes:
+  external:
+    when: { os: "windows" }
+    scope: system
+    artifact_profile: host
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      env: ["VCToolsInstallDir"]
+      binaries: ["cl", "link", "lib"]
+      version_cmd: ["cl"]
+      version_pattern: "Version (%d+%.%d+%.%d+)"
+  binary:
+    when: { os: "windows" }
+    scope: store
+    portable: true
+    mutates_host: false
+    build_dependencies:
+      - "plugins/recipe[meta]"
+    runtime_dependencies:
+      - "ports/msvc--microsoft/cl"
+      - "ports/msvc--microsoft/link"
+      - "ports/msvc--microsoft/lib"
+      - "ports/msvc--microsoft/vcruntime-headers"
+      - "ports/msvc--microsoft/vcruntime-lib"
+      - "ports/msvc--microsoft/stl-core-headers"
+      - "ports/msvc--microsoft/stl-containers"
+      - "ports/msvc--microsoft/stl-algorithms"
+      - "ports/msvc--microsoft/stl-strings"
+      - "ports/msvc--microsoft/stl-iostream"
+      - "ports/msvc--microsoft/crt-dynamic-lib"
+      - "ports/msvc--microsoft/crt-static-lib"
+      - "ports/msvc--microsoft/stl-dynamic-lib"
+      - "ports/msvc--microsoft/stl-static-lib"
+      - "ports/msvc--microsoft/redist-vcruntime"
+      - "ports/msvc--microsoft/redist-msvcp"
+  winget:
+    when: { os: "windows" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/winget"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/winget", package: "Microsoft.VisualStudio.2022.BuildTools" }
+  choco:
+    when: { os: "windows" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/choco"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/choco", package: "visualstudio2022buildtools" }
+
+features:
+  stl-modern:
+    default: true
+    description: "Include C++17/20/23 STL functional headers (filesystem/threads/chrono/regex/format/ranges/modules)"
+    runtime_requires:
+      - "ports/msvc--microsoft/stl-filesystem"
+      - "ports/msvc--microsoft/stl-threads"
+      - "ports/msvc--microsoft/stl-chrono"
+      - "ports/msvc--microsoft/stl-regex"
+      - "ports/msvc--microsoft/stl-format"
+      - "ports/msvc--microsoft/stl-ranges"
+      - "ports/msvc--microsoft/stl-modules"
+  bintools:
+    default: true
+    description: "Include MASM, NMAKE, dumpbin, editbin, undname, cvtres & IFC module tools"
+    runtime_requires:
+      - "ports/msvc--microsoft/ml64"
+      - "ports/msvc--microsoft/nmake"
+      - "ports/msvc--microsoft/dumpbin"
+      - "ports/msvc--microsoft/editbin"
+      - "ports/msvc--microsoft/undname"
+      - "ports/msvc--microsoft/cvtres"
+      - "ports/msvc--microsoft/ifc"
+  pgo-diag:
+    default: false
+    description: "Include PGO (pgomgr/pgocvt/pgosweep), PDB (mspdbcmf), bscmake, xdcmake & armasm64"
+    runtime_requires:
+      - "ports/msvc--microsoft/armasm64"
+      - "ports/msvc--microsoft/bscmake"
+      - "ports/msvc--microsoft/mspdbcmf"
+      - "ports/msvc--microsoft/vctip"
+      - "ports/msvc--microsoft/pgomgr"
+      - "ports/msvc--microsoft/pgocvt"
+      - "ports/msvc--microsoft/pgosweep"
+      - "ports/msvc--microsoft/xdcmake"
+  atlmfc:
+    default: false
+    description: "Include Microsoft ATL & MFC C++ headers and libraries"
+    runtime_requires:
+      - "ports/msvc--microsoft/atl-headers"
+      - "ports/msvc--microsoft/atl-libs"
+      - "ports/msvc--microsoft/mfc-headers"
+      - "ports/msvc--microsoft/mfc-libs"
+  parallel-asan:
+    default: false
+    description: "Include MSVC ASan, OpenMP, Concurrency Runtime, AMP & extra redistributable DLLs"
+    runtime_requires:
+      - "ports/msvc--microsoft/asan-runtime"
+      - "ports/msvc--microsoft/openmp-runtime"
+      - "ports/msvc--microsoft/concurrency-runtime"
+      - "ports/msvc--microsoft/amp-runtime"
+      - "ports/msvc--microsoft/redist-concrt"
+      - "ports/msvc--microsoft/redist-vcomp"

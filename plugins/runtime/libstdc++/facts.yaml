@@ -1,4 +1,6 @@
+runtime: "libstdc++"
 stdlib: "libstdc++"
+kind: "stdlib"
 soname: "libstdc++.so.6"
 store_port: "ports/gcc--gnu"
 relative_candidates:

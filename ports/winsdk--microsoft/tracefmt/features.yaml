@@ -1,0 +1,20 @@
+schema: 2
+port: ports/winsdk--microsoft/tracefmt
+version: "10.0.28000.3231"
+version_range: "10.0.17763..10.0.99999"
+license: "Proprietary-Microsoft-Windows-SDK"
+description: "Windows SDK 10.0.28000.3231 tool atom: ETW/WPP Software Trace Formatter (tracefmt.exe)"
+abi_surface: tool
+compat_ring: 0
+exports_link_artifacts: false
+default_mode: binary
+modes:
+  binary:
+    scope: store
+    portable: true
+    mutates_host: false
+    build_dependencies:
+      - "plugins/acquire/source-acquire"
+      - "plugins/acquire/7zip-archive"
+    runtime_dependencies: []
+features: {}

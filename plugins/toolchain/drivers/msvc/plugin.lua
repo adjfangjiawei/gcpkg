@@ -5,9 +5,11 @@ local yaml = require("gcpkg.yaml")
 return {
     init = function(scope, manifest)
         local fs = scope:fs()
-        local msvcDep = scope:dep("ports/msvc--microsoft")
-        local sdkDep = scope:dep("ports/winsdk--microsoft")
         local facts = yaml.parse(fs.read(util.join(manifest.prefix, "share", "gcpkg", "facts.yaml")) or "") or {}
+        local backingPort = tostring(facts.backing_port or "")
+        local sdkPort = tostring(facts.sdk_port or "")
+        local msvcDep = backingPort ~= "" and scope:dep(backingPort) or nil
+        local sdkDep = sdkPort ~= "" and scope:dep(sdkPort) or nil
 
         local function resolve_bin(dep, name)
             if dep and type(dep.bin_map) == "table" and dep.bin_map[name] then return dep.bin_map[name] end
@@ -21,19 +23,20 @@ return {
         end
 
         local function compiler()
-            local cl = resolve_bin(msvcDep, "cl")
-            if not cl then error("E_HOST_TOOL_FORBIDDEN: cl.exe missing from installed ports/msvc--microsoft") end
+            local cands = facts.cc_candidates or {}
+            local cl = cands[1] and resolve_bin(msvcDep, cands[1]) or nil
+            if not cl then error("E_HOST_TOOL_FORBIDDEN: cl.exe missing from installed " .. backingPort) end
             return cl
         end
 
         local function linker()
-            return resolve_bin(msvcDep, "link")
+            local cands = facts.linker_candidates or {}
+            return cands[1] and resolve_bin(msvcDep, cands[1]) or nil
         end
 
         local function bintool(name)
-            if name == "ar" then return resolve_bin(msvcDep, "lib") end
-            if name == "rc" then return resolve_bin(sdkDep, "rc") end
-            return resolve_bin(msvcDep, name) or resolve_bin(sdkDep, name)
+            local mapped = (facts.bintool_map or {})[name] or name
+            return resolve_bin(msvcDep, mapped) or resolve_bin(sdkDep, mapped)
         end
 
         local function sdk_env()

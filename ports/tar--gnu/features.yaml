@@ -1,0 +1,119 @@
+schema: 2
+port: ports/tar--gnu
+version: "1.35"
+version_range: "1.28..2.99"
+license: "GPL-3.0-or-later"
+homepage: "https://www.gnu.org/software/tar/"
+description: "GNU tar 1.35 archiver umbrella (Stage-0 external, 10 OS channels, and 31-subport atomic Store source build)"
+abi_surface: tool
+compat_ring: 0
+exports_link_artifacts: false
+default_mode: external
+
+modes:
+  external:
+    scope: system
+    artifact_profile: host
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      any_of_binaries: ["gtar", "tar"]
+      version_cmd: ["@first", "--version"]
+      version_pattern: "tar %(GNU tar%) (%d+%.%d+)"
+  source:
+    when: { posix: true }
+    scope: store
+    portable: true
+    mutates_host: false
+    build_dependencies:
+      - "plugins/recipe[meta]"
+    runtime_dependencies:
+      - "ports/tar--gnu/cli"
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/apt", package: "tar" }
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/dnf", package: "tar" }
+  pacman:
+    when: { os: ["linux", "windows"] }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/pacman", package: "tar" }
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/brew", package: "gnu-tar" }
+  apk:
+    when: { os: "linux", libc: "musl" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apk"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/apk", package: "tar" }
+  zypper:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/zypper"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/zypper", package: "tar" }
+  pkg:
+    when: { os: "freebsd" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pkg"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/pkg", package: "gtar" }
+  winget:
+    when: { os: "windows" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/winget"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/winget", package: "GnuWin32.Tar" }
+  choco:
+    when: { os: "windows" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/choco"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/choco", package: "gnuwin32-tar.install" }
+  scoop:
+    when: { os: "windows" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/scoop"]
+    runtime_dependencies: []
+    channel: { provider: "plugins/channels/scoop", package: "tar" }
+
+features:
+  rmt:
+    default: false
+    description: "Include GNU remote magnetic tape daemon (ports/tar--gnu/rmt)"
+    runtime_requires: ["ports/tar--gnu/rmt"]

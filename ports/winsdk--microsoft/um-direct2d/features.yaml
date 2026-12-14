@@ -1,0 +1,19 @@
+schema: 2
+port: ports/winsdk--microsoft/um-direct2d
+version: "10.0.28000.3231"
+version_range: "10.0.17763..10.0.99999"
+license: "Proprietary-Microsoft-Windows-SDK"
+description: "Windows SDK 10.0.28000.3231 SDK atom: Direct2D hardware-accelerated vector graphics API"
+abi_surface: c
+compat_ring: 0
+default_mode: binary
+modes:
+  binary:
+    scope: store
+    portable: true
+    mutates_host: false
+    build_dependencies:
+      - "plugins/acquire/source-acquire"
+      - "plugins/acquire/7zip-archive"
+    runtime_dependencies: []
+features: {}
