@@ -19,6 +19,7 @@ local config = require("gcpkg.config")
 local features = require("gcpkg.features")
 local sandbox = require("gcpkg.sandbox")
 local exec = require("gcpkg.exec")
+local paths = require("gcpkg.paths")
 local log = require("gcpkg.log")
 local M = {}
 
@@ -31,7 +32,9 @@ local function manifest_plugin_entry(m)
     if type(rel) ~= "string" or rel == "" then return nil end
     local prefix = m.prefix or ""
     if prefix == "" then return nil end
-    local full = util.isabs(rel) and rel or util.join(prefix, rel)
+    local full = util.isabs(rel) and util.join(rel) or util.join(prefix, rel)
+    -- Red Line 2: a plugin.lua may ONLY activate from inside its installed `<store>/pkg/<key>/` prefix!
+    if not paths.is_inside(full, prefix) then return nil end
     if fs.isfile(full) then return full end
     return nil
 end
@@ -850,6 +853,7 @@ local function select_installed_plugin_keys(st, opts, filterFn)
     opts = opts or {}
     local allManifests = store.all_manifests(st)
     local activeSlots = store.read_active_slots(st)
+    local explicitRoots = store.read_explicit_roots(st)
     local curHostId = store.host_id()
     local sys = gcpkg and gcpkg.sys
     local curHostProf = opts.host_profile_id
@@ -905,7 +909,15 @@ local function select_installed_plugin_keys(st, opts, filterFn)
         if pinned and util.contains(keys, pinned) then
             selectedKeys[#selectedKeys + 1] = pinned
         else
-            selectedKeys[#selectedKeys + 1] = keys[#keys]
+            -- Installed ≠ Active (Boundary #37): prefer explicitly installed root over transitive-only installs.
+            local explicitPick = nil
+            for i = #keys, 1, -1 do
+                if explicitRoots[keys[i]] then
+                    explicitPick = keys[i]
+                    break
+                end
+            end
+            selectedKeys[#selectedKeys + 1] = explicitPick or keys[#keys]
         end
     end
     return selectedKeys, allManifests

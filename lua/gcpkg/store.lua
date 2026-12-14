@@ -466,9 +466,21 @@ end
 -- Monotonic Operation Commit: publishes explicit roots & host bindings only after all outputs pass.
 function M.commit_transaction(st, tx)
     if not st or not tx then return end
+    local activeSlots = M.read_active_slots(st)
+    local allM = M.all_manifests(st)
     for _, rootEntry in ipairs(tx.pending_roots or {}) do
         if type(rootEntry) == "table" and rootEntry.key then
             M.add_explicit_root(st, rootEntry.key, rootEntry.intent or "runtime", rootEntry.port)
+            -- Boundary #37 (Installed ≠ Active): initialize `store-active.yaml` on FIRST explicit
+            -- plugin install so later transitive installs of newer versions NEVER silently hijack CLI!
+            local m = allM[rootEntry.key]
+            if m and type(m.plugin_entry) == "string" and m.plugin_entry ~= "" and m.name then
+                local existingPin = activeSlots[m.name]
+                if not existingPin or not allM[existingPin] then
+                    activeSlots[m.name] = rootEntry.key
+                    M.set_active_slot(st, m.name, rootEntry.key)
+                end
+            end
         end
     end
     for _, bEntry in ipairs(tx.pending_bindings or {}) do

@@ -13,7 +13,7 @@ function M.run(args)
         return cli.main(args or gcpkg.args or {})
     end, function(err)
         local msg = tostring(err)
-        if gcpkg.sys.getenv("GCPKG_DEBUG") then
+        if gcpkg.sys.getenv("GCPKG_DEBUG") and type(debug) == "table" and type(debug.traceback) == "function" then
             return debug.traceback(msg, 2)
         end
         return msg
