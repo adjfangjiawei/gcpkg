@@ -13,7 +13,7 @@ local function normalize_deb_version(raw)
     local v = util.trim(tostring(raw or ""))
     v = v:gsub("^%d+:", "")          -- strip Debian epoch (`1:1.3.1-1ubuntu2` -> `1.3.1-1ubuntu2`)
     v = v:gsub("%-.*$", "")          -- strip Debian revision
-    v = v:gsub("%+dfsg.*$", ""):gsub("~.*$", "")
+    v = v:gsub("%+.*$", ""):gsub("~.*$", "")
     return v
 end
 
@@ -63,8 +63,8 @@ return {
         end
 
         local function wrap_sudo(cmd)
-            local sudoDep = scope:dep("sys-ports/sudo-cli")
-            if sudoDep and sudoDep.bin_map and sudoDep.bin_map.sudo then
+            local okSudo, sudoDep = pcall(scope.dep, scope, "sys-ports/sudo-cli")
+            if okSudo and sudoDep and sudoDep.bin_map and sudoDep.bin_map.sudo then
                 table.insert(cmd, 1, "-n")
                 table.insert(cmd, 1, sudoDep.bin_map.sudo)
             end
@@ -229,9 +229,23 @@ return {
             return { ok = true }
         end
 
+        local function probe_binding(_, pkgSpec)
+            local pkg = type(pkgSpec) == "table" and (pkgSpec.package or pkgSpec.apt) or tostring(pkgSpec or "")
+            if pkg == "" or pkg:sub(1, 1) == "-" then return { installed = false } end
+            local ok, rawVer = query_installed(pkg)
+            if not ok then return { installed = false } end
+            local normVer = normalize_deb_version(rawVer)
+            return {
+                installed = true,
+                actual_version = normVer ~= "" and normVer or rawVer,
+                origin = "apt:" .. pkg .. "=" .. tostring(rawVer),
+            }
+        end
+
         local api = {
             name = "apt",
             query = query_installed,
+            probe_binding = probe_binding,
             install = install_pkg,
             uninstall_host_pkgs = uninstall_host_pkgs,
         }

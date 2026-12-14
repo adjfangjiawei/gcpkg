@@ -2,6 +2,7 @@ schema: 2
 port: plugins/channels/pacman
 version: "1.0.0"
 description: "Arch Linux / MSYS2 Pacman channel plugin — idempotent pacman -Q check-first & Package-Scoped Shadow Projection"
+artifact_profile: none
 provides:
   - "@os-pkg-mgr"
   - "@channel:pacman"

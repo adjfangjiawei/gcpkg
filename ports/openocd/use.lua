@@ -1,4 +1,4 @@
--- Active `use.lua` for `ports/openocd`: exposes openocd binary and relocatable board/target scripts path.
+-- Active `use.lua` for `ports/openocd`: exposes openocd binary and relocatable scripts directory.
 local util = require("gcpkg.util")
 return {
     activate = function(ctx, env, m)
@@ -6,12 +6,18 @@ return {
         local sep = util.path_sep()
         local binDir = util.join(m.prefix, "bin")
         env.PATH = (env.PATH and env.PATH ~= "") and (binDir .. sep .. env.PATH) or binDir
-        local ext = (sep == ";") and ".cmd" or ""
+        local fs = (ctx and ctx.fs) or nil
         if ctx and type(ctx.tools) == "table" then
-            ctx.tools.openocd = util.join(binDir, "openocd" .. ext)
+            if type(m.bin_map) == "table" and m.bin_map.openocd then
+                ctx.tools.openocd = m.bin_map.openocd
+            else
+                local ext = (sep == ";") and ((m.mode == "source") and ".exe" or ".cmd") or ""
+                ctx.tools.openocd = util.join(binDir, "openocd" .. ext)
+            end
         end
-        if m.mode == "source" then
-            env.OPENOCD_SCRIPTS = util.join(m.prefix, "share", "openocd", "scripts")
+        local scriptsDir = util.join(m.prefix, "share", "openocd", "scripts")
+        if m.mode == "source" or (fs and type(fs.isdir) == "function" and fs.isdir(scriptsDir)) then
+            env.OPENOCD_SCRIPTS = scriptsDir
         end
     end,
 }

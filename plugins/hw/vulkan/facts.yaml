@@ -9,6 +9,8 @@ loader_paths:
   - "/usr/lib64/libvulkan.so.1"
   - "/usr/lib/libvulkan.so.1"
   - "/usr/local/lib/libvulkan.1.dylib"
+  - "/opt/homebrew/lib/libvulkan.1.dylib"
+  - "C:/Windows/System32/vulkan-1.dll"
 soname_patterns:
   - "^libvulkan%.so"
   - "^libvulkan%.1%.dylib$"

@@ -5,14 +5,14 @@ local util = require("gcpkg.util")
 local yaml = require("gcpkg.yaml")
 local version = require("gcpkg.version")
 
--- KFD `gfx_target_version` encodes major*10000 + minor*100 + stepping (e.g. 110000 -> "gfx1100").
+-- KFD `gfx_target_version` encodes major*10000 + minor*100 + stepping (e.g. 110000 -> "gfx1100", 90010 -> "gfx90a").
 local function decode_kfd_gfx(num)
     local n = tonumber(num)
     if not n or n <= 0 then return nil end
     local maj = math.floor(n / 10000)
     local min = math.floor((n % 10000) / 100)
     local step = n % 100
-    return string.format("gfx%d%d%x", maj, min, step)
+    return string.format("gfx%d%x%x", maj, min, step)
 end
 
 local function matches_any(name, pats)
@@ -57,11 +57,13 @@ return {
             for _, p in ipairs(facts.hsa_lib_paths or {}) do
                 if fs.isfile(p) then hasHsa = true; break end
             end
+            local uniqGfx = util.uniq(gfxTargets)
+            table.sort(uniqGfx)
             return {
-                has_kfd = (#gfxTargets > 0) or hasHsa,
-                gfx_targets = util.uniq(gfxTargets),
+                has_kfd = (#uniqGfx > 0) or hasHsa,
+                gfx_targets = uniqGfx,
                 rocm_version = rocmVer,
-                gpu_arch = opts.gpu_arch or gfxTargets[1],
+                gpu_arch = opts.gpu_arch or uniqGfx[1],
             }
         end
 

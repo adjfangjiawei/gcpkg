@@ -2,12 +2,17 @@ schema: 2
 port: plugins/channels/nix
 version: "1.0.0"
 description: "Nix store package channel plugin — pure nix build --no-link --print-out-paths projection"
+artifact_profile: none
 provides:
   - "@channel:nix"
 cache_impact: build
 permissions:
   fs_read: "*"
   exec: true
+  allow_external_symlink: true
+  host_caps:
+    - "host.discovery.read"
+    - "host.package.query"
 plugin:
   entry: "plugin.lua"
 build_dependencies: []

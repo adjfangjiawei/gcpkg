@@ -293,7 +293,28 @@ return {
             return { ok = true }
         end
 
-        local api = { name = "pkgconfig", resolve = resolve, install = resolve, parse_flags = parse_flags }
+        local function probe_binding(_, pkgSpec)
+            local name = type(pkgSpec) == "table"
+                and (pkgSpec.package or pkgSpec.pkgconfig or pkgSpec.name)
+                or pkgSpec
+            if type(name) ~= "string" or util.trim(name) == "" or name:match("^%-") then
+                return { installed = false }
+            end
+            name = util.trim(name)
+            local okBin, bin = pcall(pc_bin)
+            if not okBin then return { installed = false } end
+            local verOut, vCode = scope:capture({ bin, "--modversion", "--", name }, { clean_env = true })
+            if vCode ~= 0 then return { installed = false } end
+            local ver = util.trim(verOut or "")
+            local pcFileDir = pc_var(bin, name, "pcfiledir")
+            return {
+                installed = true,
+                actual_version = ver ~= "" and ver or "system",
+                origin = pcFileDir and util.join(pcFileDir, name .. ".pc") or ("pkgconfig:" .. name),
+            }
+        end
+
+        local api = { name = "pkgconfig", resolve = resolve, install = resolve, probe_binding = probe_binding, parse_flags = parse_flags }
         return {
             api = api,
             hooks = { liveness_check = { fn = liveness_check, priority = 10 } },

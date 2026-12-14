@@ -75,6 +75,22 @@ return {
             }
         end
 
+        local function lookup_min_driver(cudaVer)
+            local map = facts.min_driver_for_cuda or {}
+            local key = tostring(cudaVer or "")
+            if map[key] then return map[key] end
+            -- Fallback to highest known CUDA version <= requested `cudaVer`
+            local bestKey, bestDrv = nil, nil
+            for k, drv in pairs(map) do
+                if version.compare(k, key) <= 0 then
+                    if not bestKey or version.compare(k, bestKey) > 0 then
+                        bestKey, bestDrv = k, drv
+                    end
+                end
+            end
+            return bestDrv
+        end
+
         local axis = {
             name = "hw_cuda",
             priority = 60,
@@ -106,7 +122,7 @@ return {
                     }
                 end
                 if art.min_cuda_version and host.driver_version then
-                    local minDrv = (facts.min_driver_for_cuda or {})[tostring(art.min_cuda_version)]
+                    local minDrv = lookup_min_driver(art.min_cuda_version)
                     if minDrv and version.compare(host.driver_version, minDrv) < 0 then
                         diags[#diags + 1] = {
                             code = "E_CUDA_DRIVER_TOO_OLD",
@@ -115,14 +131,21 @@ return {
                         }
                     end
                 end
-                local reqSm = parse_sm_num(art.gpu_arch)
-                local hostSm = parse_sm_num(host.gpu_arch)
-                if reqSm and hostSm and reqSm > hostSm then
-                    diags[#diags + 1] = {
-                        code = "E_CUDA_ARCH_INCOMPATIBLE",
-                        message = "artifact compiled for " .. tostring(art.gpu_arch)
-                                  .. " > target GPU " .. tostring(host.gpu_arch),
+                local reqTag = tostring(art.gpu_arch or "")
+                local hostTag = tostring(host.gpu_arch or "")
+                local reqSm = parse_sm_num(reqTag)
+                local hostSm = parse_sm_num(hostTag)
+                if reqSm and hostSm then
+                    -- Architecture-specific targets (e.g. Hopper `sm_90a`, Blackwell `sm_100a`) are NOT forward-compatible!
+                    local isArchSpecific = reqTag:match("sm_%d+a$") ~= nil
+                    if (isArchSpecific and reqTag ~= hostTag) or (not isArchSpecific and reqSm > hostSm) then
+                        diags[#diags + 1] = {
+                            code = "E_CUDA_ARCH_INCOMPATIBLE",
+                            message = "artifact compiled for " .. reqTag
+                                      .. (isArchSpecific and " (architecture-specific) != target GPU " or " > target GPU ")
+                                      .. hostTag,
                         }
+                    end
                 end
                 return diags
             end,
@@ -131,9 +154,7 @@ return {
         local api = {
             facts = facts,
             probe = probe_host_cuda,
-            min_driver_for = function(cudaVer)
-                return (facts.min_driver_for_cuda or {})[tostring(cudaVer or "")]
-            end,
+            min_driver_for = lookup_min_driver,
         }
         return {
             api = api,

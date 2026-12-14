@@ -2,6 +2,7 @@ schema: 2
 port: plugins/channels/apt
 version: "1.0.0"
 description: "Debian/Ubuntu APT channel plugin — idempotent dpkg-query check-first, Package-Scoped Shadow Projection & drift detection"
+artifact_profile: none
 provides:
   - "@os-pkg-mgr"
   - "@channel:apt"

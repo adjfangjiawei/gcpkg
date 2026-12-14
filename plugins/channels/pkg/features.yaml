@@ -1,7 +1,8 @@
 schema: 2
 port: plugins/channels/pkg
 version: "1.0.0"
-description: "FreeBSD pkg channel plugin — idempotent pkg query check-first & Package-Scoped Shadow Projection"
+description: "FreeBSD pkg channel plugin — idempotent pkg query check-first, Package-Scoped Shadow Projection & Boundary #79 provenance"
+artifact_profile: none
 provides:
   - "@os-pkg-mgr"
   - "@channel:pkg"
@@ -13,6 +14,11 @@ permissions:
   fs_read: "*"
   exec: true
   host_mutate: true
+  allow_external_symlink: true
+  host_caps:
+    - "host.discovery.read"
+    - "host.package.query"
+    - "host.package.mutate"
 plugin:
   entry: "plugin.lua"
 build_dependencies: []

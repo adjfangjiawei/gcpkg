@@ -1,13 +1,15 @@
--- External Host Binary/SDK Binder & Package-Scoped Shadow Projector (Boundaries #2, #12, #43, #44).
+-- External Host Binary/SDK Binder & Package-Scoped Shadow Projector (Boundaries #2, #12, #43, #44, #79, #84).
 -- Architectural iron laws:
 --   1. NEVER exports bare `/usr/bin`, `/bin`, `/usr/include`, or `/usr/lib`!
 --   2. For every explicitly declared binary, creates an isolated thin wrapper inside
 --      `<ctx.prefix>/bin/<name>` (`exec '/abs/real/path' "$@"`) that preserves real
 --      `argv[0]` (so Clang locates `../lib/clang/N`), plus records `bin_map[name] = absPath`.
---   3. For package-scoped OS channels (`apt`/`dnf`/`pacman`/`apk`/`brew`), projects ONLY
---      files owned by that exact package (following split `-dev` `.so` symlinks into their
---      runtime library targets) into `<ctx.prefix>/{include,lib,bin}` and rewrites `.pc`
---      `prefix=` to `${pcfiledir}/../..`.
+--   3. Phase B `probe_binding()` shares the EXACT candidate/SDK/version selection logic with
+--      Phase C `bind_external()` so `BindingHash` and `OutputKey` never drift!
+--   4. For package-scoped OS channels (`apt`/`dnf`/`pacman`/`apk`/`brew`/`zypper`/`pkg`/...),
+--      projects ONLY files owned by that exact package (following split `-dev` `.so` symlinks
+--      into their runtime SONAME targets) into `<ctx.prefix>/{include,lib,bin}` and rewrites
+--      `.pc` `prefix=` to `${pcfiledir}/../..`.
 local util = require("gcpkg.util")
 local version = require("gcpkg.version")
 
@@ -29,7 +31,8 @@ return {
         local function write_thin_wrapper(dstBinDir, name, realAbsPath)
             fs.mkdirs(dstBinDir)
             if isWin then
-                local cmdPath = util.join(dstBinDir, name:gsub("%.cmd$", "") .. ".cmd")
+                local stem = tostring(name):gsub("%.exe$", ""):gsub("%.cmd$", ""):gsub("%.bat$", "")
+                local cmdPath = util.join(dstBinDir, stem .. ".cmd")
                 fs.write(cmdPath, "@echo off\r\n\"" .. realAbsPath:gsub("/", "\\") .. "\" %*\r\n")
                 return cmdPath
             else
@@ -93,24 +96,22 @@ return {
             return nil
         end
 
-        -- Read-only Stage-0 host binary/SDK binding with multi-instance external coexistence
-        -- (`ctx.ext_opts.ext_root`, `ctx.ext_opts.ext_bin`, multi-candidate version matching).
-        local function bind_external(ctx, spec)
+        -- Shared deterministic resolution of SDK root & candidate binaries used by BOTH
+        -- Phase B `probe_binding` (read-only) and Phase C `bind_external` (prefix projection).
+        local function resolve_candidates(ctx, spec, strictErrors)
             spec = spec or {}
-            local extOpts = (type(ctx.ext_opts) == "table") and ctx.ext_opts or {}
-            local verReqs = (type(ctx.version_reqs) == "table") and ctx.version_reqs or {}
-            local prefix = ctx.prefix
-            local binDir = util.join(prefix, "bin")
-            local binMap = {}
-            local liveness = {}
+            local extOpts = (type(ctx and ctx.ext_opts) == "table") and ctx.ext_opts or {}
+            local verReqs = (type(ctx and ctx.version_reqs) == "table") and ctx.version_reqs or {}
             local searchDirs = {}
             local strictSearch = false
 
-            -- Resolve optional SDK root (`ext_root` override takes strict priority with zero fallback!)
             local sdkRoot = nil
             if type(extOpts.ext_root) == "string" and extOpts.ext_root ~= "" then
                 if not fs.isdir(extOpts.ext_root) then
-                    error("E_EXTERNAL_TOOL_MISSING: explicit ext_root directory does not exist: " .. extOpts.ext_root)
+                    if strictErrors then
+                        error("E_EXTERNAL_TOOL_MISSING: explicit ext_root directory does not exist: " .. extOpts.ext_root)
+                    end
+                    return { installed = false }
                 end
                 sdkRoot = fs.realpath(extOpts.ext_root) or extOpts.ext_root
                 strictSearch = true
@@ -119,12 +120,12 @@ return {
                 local envList = type(spec.env) == "table" and spec.env or { spec.env }
                 for _, e in ipairs(envList) do
                     local v = safe_getenv(e)
-                    if v and fs.isdir(v) then sdkRoot = v; break end
+                    if v and fs.isdir(v) then sdkRoot = fs.realpath(v) or v; break end
                 end
             end
             if not sdkRoot and type(spec.root_candidates) == "table" then
                 for _, cand in ipairs(spec.root_candidates) do
-                    if fs.isdir(cand) then sdkRoot = cand; break end
+                    if fs.isdir(cand) then sdkRoot = fs.realpath(cand) or cand; break end
                 end
             end
             if sdkRoot then
@@ -137,16 +138,16 @@ return {
                 end
             end
 
-            -- Pick best candidate for `bName`: honors explicit `ext_bin` (primary binary gets
-            -- `ext_bin` directly; sibling binaries in multi-binary specs resolve in `dirname(ext_bin)`
-            -- first so e.g. `clang` + `clang++` or `tar` + `gzip` never collapse to the same file!),
-            -- else scans ALL host candidates when `verReqs` is non-empty!
+            local primaryDir = nil
             local function pick_binary(bName, isPrimary)
                 if type(extOpts.ext_bin) == "string" and extOpts.ext_bin ~= "" then
                     if not fs.isfile(extOpts.ext_bin) then
-                        error("E_EXTERNAL_TOOL_MISSING: explicit ext_bin does not exist: " .. extOpts.ext_bin)
+                        if strictErrors then
+                            error("E_EXTERNAL_TOOL_MISSING: explicit ext_bin does not exist: " .. extOpts.ext_bin)
+                        end
+                        return nil
                     end
-                    local extBase = util.basename(extOpts.ext_bin):gsub("%.exe$", ""):gsub("%.cmd$", "")
+                    local extBase = util.basename(extOpts.ext_bin):gsub("%.exe$", ""):gsub("%.cmd$", ""):gsub("%.bat$", "")
                     local dirReal = fs.realpath(util.dirname(extOpts.ext_bin)) or util.dirname(extOpts.ext_bin)
                     if isPrimary or extBase == bName then
                         return util.join(dirReal, util.basename(extOpts.ext_bin))
@@ -156,7 +157,14 @@ return {
                 end
                 local cands = find_all_binaries(bName, searchDirs, strictSearch)
                 if #cands == 0 then return nil end
-                if #verReqs == 0 or type(spec.version_cmd) ~= "table" or #spec.version_cmd == 0 then
+                local verTarget = (type(spec.version_cmd) == "table" and #spec.version_cmd > 0) and spec.version_cmd[1] or nil
+                local shouldProbeVer = (#verReqs > 0) and verTarget ~= nil
+                    and (verTarget == bName or (verTarget == "@first" and isPrimary))
+                if not shouldProbeVer then
+                    if not isPrimary and primaryDir then
+                        local sib = find_all_binaries(bName, { primaryDir }, true)
+                        if #sib > 0 then return sib[1] end
+                    end
                     return cands[1]
                 end
                 local bestPath, bestVer = nil, nil
@@ -174,100 +182,77 @@ return {
                 return nil, nil, seenSummary
             end
 
-            -- 1. Project ONLY explicitly declared binaries as thin wrappers (NEVER export /usr/bin!)
+            local binMap = {}
             local missingBins = {}
             local mismatchedDesc = {}
             local probedBestVer = nil
             for idx, bName in ipairs(spec.binaries or {}) do
                 local realPath, pv, seen = pick_binary(bName, idx == 1)
                 if realPath then
-                    write_thin_wrapper(binDir, bName, realPath)
                     binMap[bName] = realPath
-                    liveness[#liveness + 1] = realPath
+                    if idx == 1 then primaryDir = util.dirname(realPath) end
                     if pv and not probedBestVer then probedBestVer = pv end
                 else
                     missingBins[#missingBins + 1] = bName
-                    if seen and #seen > 0 then
-                        for _, s in ipairs(seen) do mismatchedDesc[#mismatchedDesc + 1] = s end
-                    end
+                    if seen then for _, s in ipairs(seen) do mismatchedDesc[#mismatchedDesc + 1] = s end end
                 end
             end
             if #missingBins > 0 and spec.optional_binaries ~= true then
-                if #mismatchedDesc > 0 then
-                    error("E_CHANNEL_VERSION_MISMATCH: external '" .. tostring(ctx.port_id)
-                          .. "' found host binaries [" .. table.concat(mismatchedDesc, ", ")
-                          .. "] but none satisfied version constraints [" .. table.concat(verReqs, ", ") .. "]")
+                if strictErrors then
+                    if #mismatchedDesc > 0 then
+                        error("E_CHANNEL_VERSION_MISMATCH: external '" .. tostring(ctx and ctx.port_id)
+                              .. "' found host binaries [" .. table.concat(mismatchedDesc, ", ")
+                              .. "] but none satisfied version constraints [" .. table.concat(verReqs, ", ") .. "]")
+                    end
+                    error("E_EXTERNAL_TOOL_MISSING: required external host binary not found: "
+                          .. table.concat(missingBins, ", "))
                 end
-                error("E_EXTERNAL_TOOL_MISSING: required external host binary not found: "
-                      .. table.concat(missingBins, ", "))
+                return { installed = false }
             end
+
             if type(spec.any_of_binaries) == "table" and #spec.any_of_binaries > 0 then
                 local foundAny = false
                 for idx, bName in ipairs(spec.any_of_binaries) do
                     local realPath, pv, seen = pick_binary(bName, idx == 1 and not foundAny)
                     if realPath then
-                        write_thin_wrapper(binDir, bName, realPath)
                         binMap[bName] = realPath
-                        liveness[#liveness + 1] = realPath
                         if pv and not probedBestVer then probedBestVer = pv end
                         foundAny = true
-                    elseif seen and #seen > 0 then
+                    elseif seen then
                         for _, s in ipairs(seen) do mismatchedDesc[#mismatchedDesc + 1] = s end
                     end
                 end
                 if not foundAny then
-                    if #mismatchedDesc > 0 then
-                        error("E_CHANNEL_VERSION_MISMATCH: external '" .. tostring(ctx.port_id)
-                              .. "' found host binaries [" .. table.concat(mismatchedDesc, ", ")
-                              .. "] but none satisfied version constraints [" .. table.concat(verReqs, ", ") .. "]")
+                    if strictErrors then
+                        if #mismatchedDesc > 0 then
+                            error("E_CHANNEL_VERSION_MISMATCH: external '" .. tostring(ctx and ctx.port_id)
+                                  .. "' found host binaries [" .. table.concat(mismatchedDesc, ", ")
+                                  .. "] but none satisfied version constraints [" .. table.concat(verReqs, ", ") .. "]")
+                        end
+                        error("E_EXTERNAL_TOOL_MISSING: none of the required external host binaries found: "
+                              .. table.concat(spec.any_of_binaries, ", "))
                     end
-                    error("E_EXTERNAL_TOOL_MISSING: none of the required external host binaries found: "
-                          .. table.concat(spec.any_of_binaries, ", "))
+                    return { installed = false }
                 end
             end
+
             for _, bName in ipairs(spec.optional_binaries_list or {}) do
                 local realPath = find_binary(bName, searchDirs, strictSearch)
-                if realPath then
-                    write_thin_wrapper(binDir, bName, realPath)
-                    binMap[bName] = realPath
-                    liveness[#liveness + 1] = realPath
-                end
+                if realPath then binMap[bName] = realPath end
             end
             if spec.require_at_least_one == true and next(binMap) == nil then
-                local expected = util.concat(spec.binaries or {}, spec.any_of_binaries or {}, spec.optional_binaries_list or {})
-                error("E_EXTERNAL_TOOL_MISSING: no matching external host binary found (checked: "
-                      .. table.concat(expected, ", ") .. ")")
+                if strictErrors then
+                    local expected = util.concat(spec.binaries or {}, spec.any_of_binaries or {}, spec.optional_binaries_list or {})
+                    error("E_EXTERNAL_TOOL_MISSING: no matching external host binary found (checked: "
+                          .. table.concat(expected, ", ") .. ")")
+                end
+                return { installed = false }
+            end
+            if next(binMap) == nil and not sdkRoot then
+                return { installed = false }
             end
 
-            -- 2. Project optional SDK include/lib subtrees into isolated prefix
-            local includes, libdirs = {}, {}
-            if sdkRoot then
-                for _, rel in ipairs(spec.includes or {}) do
-                    local srcInc = util.isabs(rel) and rel or util.join(sdkRoot, rel)
-                    if fs.isdir(srcInc) then
-                        local dstInc = util.join(prefix, "include")
-                        if not fs.exists(dstInc) then
-                            fs.symlink(srcInc, dstInc, { allow_external_target = true })
-                        end
-                        includes[#includes + 1] = dstInc
-                        liveness[#liveness + 1] = srcInc
-                    end
-                end
-                for _, rel in ipairs(spec.libdirs or {}) do
-                    local srcLib = util.isabs(rel) and rel or util.join(sdkRoot, rel)
-                    if fs.isdir(srcLib) then
-                        local dstLib = util.join(prefix, "lib")
-                        if not fs.exists(dstLib) then
-                            fs.symlink(srcLib, dstLib, { allow_external_target = true })
-                        end
-                        libdirs[#libdirs + 1] = dstLib
-                        liveness[#liveness + 1] = srcLib
-                    end
-                end
-            end
-
-            -- 3. Probe actual version if version_cmd provided (supports fallback to first found binary in binMap)
-            local actualVer = probedBestVer or spec.version or ctx.version
+            local actualVer = probedBestVer or spec.version or (ctx and ctx.version)
             local probedVer = (probedBestVer ~= nil)
             if not probedVer and type(spec.version_cmd) == "table" and #spec.version_cmd > 0 then
                 local cmd = util.deepcopy(spec.version_cmd)
@@ -276,17 +261,9 @@ return {
                 elseif cmd[1] == "@first" then
                     for _, k in ipairs(util.keys(binMap)) do cmd[1] = binMap[k]; break end
                 end
-                if util.isabs(cmd[1]) and fs.isfile(cmd[1]) then
+                if cmd[1] and util.isabs(cmd[1]) and fs.isfile(cmd[1]) then
                     local parsed = probe_bin_version(cmd[1], spec)
                     if parsed then actualVer = parsed; probedVer = true end
-                end
-            end
-            local effRange = spec.version_range or (probedVer and ctx.doc and ctx.doc.version_range) or nil
-            if effRange and actualVer then
-                if not version.satisfies(actualVer, effRange) then
-                    error("E_CHANNEL_VERSION_MISMATCH: external '" .. tostring(ctx.port_id)
-                          .. "' has host version " .. tostring(actualVer)
-                          .. " outside required range " .. tostring(effRange))
                 end
             end
 
@@ -301,14 +278,79 @@ return {
                     if not primaryDigest then primaryDigest = d end
                 end
             end
+            return {
+                installed = true,
+                sdk_root = sdkRoot,
+                bin_map = binMap,
+                actual_version = actualVer,
+                probed_ver = probedVer,
+                origin = origin,
+                primary_digest = primaryDigest,
+                digests = binDigests,
+            }
+        end
+
+        -- Read-only Stage-0 host binary/SDK binding with multi-instance external coexistence.
+        local function bind_external(ctx, spec)
+            spec = spec or {}
+            local resolved = resolve_candidates(ctx, spec, true)
+            local prefix = ctx.prefix
+            local binDir = util.join(prefix, "bin")
+            local binMap = resolved.bin_map or {}
+            local liveness = {}
+
+            for _, bName in ipairs(util.keys(binMap)) do
+                local realPath = binMap[bName]
+                write_thin_wrapper(binDir, bName, realPath)
+                liveness[#liveness + 1] = realPath
+            end
+
+            local effRange = spec.version_range or (resolved.probed_ver and ctx.doc and ctx.doc.version_range) or nil
+            if effRange and resolved.actual_version then
+                if not version.satisfies(resolved.actual_version, effRange) then
+                    error("E_CHANNEL_VERSION_MISMATCH: external '" .. tostring(ctx.port_id)
+                          .. "' has host version " .. tostring(resolved.actual_version)
+                          .. " outside required range " .. tostring(effRange))
+                end
+            end
+
+            -- Project optional SDK include/lib subtrees into isolated prefix (supporting >1 entry!)
+            local includes, libdirs = {}, {}
+            if resolved.sdk_root then
+                for idx, rel in ipairs(spec.includes or {}) do
+                    local srcInc = util.isabs(rel) and rel or util.join(resolved.sdk_root, rel)
+                    if fs.isdir(srcInc) then
+                        local dstName = (idx == 1) and "include" or ("include_" .. tostring(idx))
+                        local dstInc = util.join(prefix, dstName)
+                        if not fs.exists(dstInc) then
+                            fs.symlink(srcInc, dstInc, { allow_external_target = true })
+                        end
+                        includes[#includes + 1] = dstInc
+                        liveness[#liveness + 1] = srcInc
+                    end
+                end
+                for idx, rel in ipairs(spec.libdirs or {}) do
+                    local srcLib = util.isabs(rel) and rel or util.join(resolved.sdk_root, rel)
+                    if fs.isdir(srcLib) then
+                        local dstName = (idx == 1) and "lib" or ("lib_" .. tostring(idx))
+                        local dstLib = util.join(prefix, dstName)
+                        if not fs.exists(dstLib) then
+                            fs.symlink(srcLib, dstLib, { allow_external_target = true })
+                        end
+                        libdirs[#libdirs + 1] = dstLib
+                        liveness[#liveness + 1] = srcLib
+                    end
+                end
+            end
+
             local hasBins = next(binMap) ~= nil
             return {
                 scope = "system",
                 portable = false,
-                actual_version = actualVer,
-                external_origin = origin,
-                executable_digest = primaryDigest,
-                binding_digests = binDigests,
+                actual_version = resolved.actual_version,
+                external_origin = resolved.origin,
+                executable_digest = resolved.primary_digest,
+                binding_digests = resolved.digests,
                 bin_map = binMap,
                 binaries = hasBins and { binDir } or {},
                 includes = util.uniq(includes),
@@ -316,7 +358,7 @@ return {
                 libs = util.deepcopy(spec.libs or {}),
                 defines = util.deepcopy(spec.defines or {}),
                 liveness_paths = util.uniq(liveness),
-                sdk_root = sdkRoot,
+                sdk_root = resolved.sdk_root,
                 host_provenance = {
                     channel = "plugins/channels/external",
                     ownership = "referenced",
@@ -331,52 +373,22 @@ return {
 
         -- Read-only Phase B binding probe (zero prefix writes; feeds BindingHash in `port.lua`).
         local function probe_binding(ctx, spec)
-            spec = spec or {}
-            local extOpts = (type(ctx and ctx.ext_opts) == "table") and ctx.ext_opts or {}
-            local searchDirs = {}
-            local strictSearch = false
-            local sdkRoot = nil
-            if type(extOpts.ext_root) == "string" and extOpts.ext_root ~= "" and fs.isdir(extOpts.ext_root) then
-                sdkRoot = fs.realpath(extOpts.ext_root) or extOpts.ext_root
-                strictSearch = true
-                searchDirs[#searchDirs + 1] = util.join(sdkRoot, spec.bin_subdir or "bin")
-                searchDirs[#searchDirs + 1] = sdkRoot
-            elseif type(spec.search_dirs) == "table" then
-                for _, d in ipairs(spec.search_dirs) do searchDirs[#searchDirs + 1] = d end
-            end
-            local primaryBin = nil
-            if type(extOpts.ext_bin) == "string" and extOpts.ext_bin ~= "" and fs.isfile(extOpts.ext_bin) then
-                local dirReal = fs.realpath(util.dirname(extOpts.ext_bin)) or util.dirname(extOpts.ext_bin)
-                primaryBin = util.join(dirReal, util.basename(extOpts.ext_bin))
-            else
-                for _, list in ipairs({ spec.binaries or {}, spec.any_of_binaries or {} }) do
-                    for _, bName in ipairs(list) do
-                        local hit = find_binary(bName, searchDirs, strictSearch)
-                        if hit then primaryBin = hit; break end
-                    end
-                    if primaryBin then break end
-                end
-            end
-            if not primaryBin and not sdkRoot then
+            local resolved = resolve_candidates(ctx, spec, false)
+            if not resolved.installed then
                 return { installed = false }
-            end
-            local actualVer = primaryBin and probe_bin_version(primaryBin, spec) or spec.version or (ctx and ctx.version)
-            local digests = {}
-            if primaryBin then
-                local okD, d = pcall(fs.sha256_file, primaryBin)
-                if okD and d then digests[util.basename(primaryBin)] = d end
             end
             return {
                 installed = true,
-                actual_version = actualVer,
-                origin = sdkRoot or primaryBin,
-                digests = digests,
+                actual_version = resolved.actual_version,
+                origin = resolved.origin,
+                external_origin = resolved.origin,
+                executable_digest = resolved.primary_digest,
+                digests = resolved.digests,
+                binding_digests = resolved.digests,
             }
         end
 
         -- Boundary #79: Exact before/after host package provenance snapshot ledger.
-        -- Preserves historical `referenced_packages` across `--force` / `rebind` so a pre-existing
-        -- host package can NEVER be promoted to `installed_by_gcpkg`!
         local function build_host_provenance(channelId, requestedPkgs, beforeSet, afterSet, prevProv, opts)
             opts = opts or {}
             beforeSet = type(beforeSet) == "table" and beforeSet or {}
@@ -391,7 +403,6 @@ return {
                 end
             end
 
-            -- Preserve historical referenced packages (monotonic safety rule!)
             local refSet = {}
             local prevInstSet = {}
             if type(prevProv) == "table" then
@@ -461,9 +472,7 @@ return {
             }
         end
 
-        -- Package-Scoped Shadow Projection (Boundary #43):
-        -- Projects ONLY files owned by a specific OS package into `<ctx.prefix>/{include,lib,bin}`
-        -- so downstream builds NEVER see unowned `/usr/include/*`, `/usr/lib/*`, or `/usr/bin/*`!
+        -- Package-Scoped Shadow Projection (Boundary #43).
         local function project_package_files(ctx, ownedFiles, opts)
             opts = opts or {}
             local prefix = ctx.prefix
@@ -474,6 +483,8 @@ return {
             local binMap = {}
             local libs = {}
             local liveness = {}
+            local digests = {}
+            local primaryDigest = nil
             local hasInc, hasLib, hasBin = false, false, false
 
             local function project_link(srcPath, dstPath)
@@ -485,15 +496,22 @@ return {
                 liveness[#liveness + 1] = srcPath
             end
 
+            local function record_digest(key, path)
+                local okD, d = pcall(fs.sha256_file, path)
+                if okD and type(d) == "string" and d ~= "" then
+                    digests[key] = d
+                    if not primaryDigest then primaryDigest = d end
+                end
+            end
+
             for _, rawPath in ipairs(ownedFiles or {}) do
                 local p = util.trim(tostring(rawPath or ""))
                 local pNorm = p:gsub("\\", "/")
                 if p ~= "" and fs.isfile(p) then
-                    -- Headers: `/usr/include/...`, `/usr/local/include/...`, `/opt/homebrew/Cellar/.../include/...`
                     local incRel = pNorm:match("/include/(.+)$")
                     if incRel then
-                        -- Strip Debian multiarch subdir (`x86_64-linux-gnu/...`) into standard include tree
-                        local flatRel = incRel:gsub("^[%w_]+%-linux%-gnu/", "")
+                        -- Strip multiarch subdir (`x86_64-linux-gnu/...`, `aarch64-linux-musl/...`, `arm-linux-gnueabihf/...`)
+                        local flatRel = incRel:gsub("^[%w_]+%-linux%-[%w_]+/", "")
                         project_link(p, util.join(incRoot, flatRel))
                         if flatRel ~= incRel then
                             project_link(p, util.join(incRoot, incRel))
@@ -502,12 +520,11 @@ return {
                     elseif pNorm:match("/pkgconfig/([^/]+%.pc)$") then
                         local pcName = pNorm:match("/pkgconfig/([^/]+%.pc)$")
                         local txt = fs.read(p) or ""
-                        -- Rewrite prefix=, exec_prefix=, libdir=, includedir= to relocatable `${pcfiledir}/../..`
                         local rewritten = ("\n" .. txt)
-                            :gsub("\n(prefix=)[^\r\n]+", "\n%1${pcfiledir}/../..")
-                            :gsub("\n(exec_prefix=)[^\r\n]+", "\n%1${prefix}")
-                            :gsub("\n(libdir=)[^\r\n]+", "\n%1${exec_prefix}/lib")
-                            :gsub("\n(includedir=)[^\r\n]+", "\n%1${prefix}/include")
+                            :gsub("\n(prefix%s*=)[^\r\n]+", "\n%1${pcfiledir}/../..")
+                            :gsub("\n(exec_prefix%s*=)[^\r\n]+", "\n%1${prefix}")
+                            :gsub("\n(libdir%s*=)[^\r\n]+", "\n%1${exec_prefix}/lib")
+                            :gsub("\n(includedir%s*=)[^\r\n]+", "\n%1${prefix}/include")
                             :sub(2)
                         fs.mkdirs(pcRoot)
                         fs.write(util.join(pcRoot, pcName), rewritten)
@@ -518,7 +535,6 @@ return {
                         local base = util.basename(p)
                         local realTarget = fs.realpath(p) or p
                         project_link(realTarget, util.join(libRoot, base))
-                        -- Follow split `-dev` `.so` symlink -> runtime SONAME target (e.g. `zlib1g-dev` -> `zlib1g` `libz.so.1`)!
                         if realTarget ~= p and fs.isfile(realTarget) then
                             local realBase = util.basename(realTarget)
                             if realBase ~= base then
@@ -529,9 +545,10 @@ return {
                                 project_link(realTarget, util.join(libRoot, sonameBase))
                             end
                         end
-                        local libStem = base:match("^lib([^%.]+)%.so$") or base:match("^lib([^%.]+)%.a$")
-                                        or base:match("^lib([^%.]+)%.dylib$") or base:match("^([^%.]+)%.lib$")
+                        local libStem = base:match("^lib(.+)%.so$") or base:match("^lib(.+)%.a$")
+                                        or base:match("^lib(.+)%.dylib$") or base:match("^(.+)%.lib$")
                         if libStem then libs[#libs + 1] = libStem end
+                        record_digest("lib:" .. base, realTarget)
                         hasLib = true
                     elseif pNorm:match("/bin/([^/]+)$") or pNorm:match("/sbin/([^/]+)$") then
                         local bName = util.basename(p)
@@ -540,6 +557,7 @@ return {
                         write_thin_wrapper(binRoot, bName, preserved)
                         binMap[bName] = preserved
                         liveness[#liveness + 1] = preserved
+                        record_digest("bin:" .. bName, preserved)
                         hasBin = true
                     end
                 end
@@ -554,6 +572,8 @@ return {
                 bin_map = binMap,
                 libs = util.uniq(libs),
                 liveness_paths = util.uniq(liveness),
+                executable_digest = primaryDigest,
+                binding_digests = digests,
             }
         end
 

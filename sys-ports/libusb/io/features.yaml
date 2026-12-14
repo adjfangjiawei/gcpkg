@@ -1,0 +1,23 @@
+schema: 2
+port: sys-ports/libusb/io
+version: "1.0.30"
+version_range: "1.0.0..6.99.99"
+license: "LGPL-2.1-or-later"
+homepage: "https://libusb.info"
+description: "libusb-1.0 async transfer state machine, event polling & synchronous transfer API atomic archive"
+abi_surface: c
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://codeload.github.com/libusb/libusb/tar.gz/refs/tags/v1.0.30"
+      sha256: "2ae28adb0bb9558c86135c4e1c11b320b0805461e207a64a6e520a114094bf07"
+      strip: 1
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/recipe"
+      - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
+      - "sys-ports/libusb/config"
+    runtime_dependencies: []
+features: {}

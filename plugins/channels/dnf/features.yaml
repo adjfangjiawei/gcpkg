@@ -2,6 +2,7 @@ schema: 2
 port: plugins/channels/dnf
 version: "1.0.0"
 description: "Fedora/RHEL/Rocky DNF channel plugin — idempotent rpm -q check-first & Package-Scoped Shadow Projection"
+artifact_profile: none
 provides:
   - "@os-pkg-mgr"
   - "@channel:dnf"

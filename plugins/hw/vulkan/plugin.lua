@@ -23,7 +23,9 @@ return {
             local icds = {}
             for _, dir in ipairs(facts.icd_dirs or {}) do
                 if fs.isdir(dir) then
-                    for _, entry in ipairs(fs.listdir(dir) or {}) do
+                    local entries = fs.listdir(dir) or {}
+                    table.sort(entries)
+                    for _, entry in ipairs(entries) do
                         if entry:match("%.json$") then
                             local ok, doc = pcall(json.decode, fs.read(util.join(dir, entry)) or "")
                             if ok and type(doc) == "table" and type(doc.ICD) == "table" then

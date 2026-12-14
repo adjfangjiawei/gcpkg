@@ -1,4 +1,4 @@
--- Conan Channel & Inner-Package-Manager Injection Plugin (Boundaries #47, #78).
+-- Conan Channel & Inner-Package-Manager Injection Plugin (Boundaries #47, #78, #79).
 -- Uses strictly declared `sys-ports/conan-cli` (ZERO bare `conan` on host PATH!) and
 -- emits clean `CONAN_*` variables ONLY (obsolete `CANON_*` typo aliases completely removed!).
 local util = require("gcpkg.util")
@@ -13,7 +13,7 @@ return {
         local function conan_bin()
             if cli and type(cli.bin_map) == "table" and cli.bin_map.conan then return cli.bin_map.conan end
             if cli and cli.prefix then
-                for _, n in ipairs({ "conan", "conan.exe" }) do
+                for _, n in ipairs({ "conan", "conan.exe", "conan.cmd" }) do
                     local cand = util.join(cli.prefix, "bin", n)
                     if fs.isfile(cand) then return cand end
                 end
@@ -21,9 +21,16 @@ return {
             error("E_HOST_TOOL_FORBIDDEN: conan missing from installed sys-ports/conan-cli")
         end
 
-        local function resolve(ctx, ref, opts)
+        local function extract_ref(spec)
+            local raw = type(spec) == "table" and (spec.package or spec.conan or spec.ref) or spec
+            if type(raw) ~= "string" then return "" end
+            return util.trim(raw)
+        end
+
+        local function resolve(ctx, spec, opts)
             opts = opts or {}
-            if type(ref) ~= "string" or util.trim(ref) == "" or ref:match("^%-") then
+            local ref = extract_ref(spec)
+            if ref == "" or ref:match("^%-") then
                 error("channels/conan: invalid package reference: " .. tostring(ref))
             end
             local out, code = scope:capture({ conan_bin(), "cache", "path", ref }, { clean_env = true })
@@ -38,9 +45,41 @@ return {
             for _, rel in ipairs(fs.walk_files(pfx) or {}) do owned[#owned + 1] = util.join(pfx, rel) end
             local projected = ext.project_package_files(ctx, owned, opts)
             projected.actual_version = ref:match("/([^@#:%s]+)") or "conan"
+            projected.external_origin = pfx
             projected.channel = { provider = "plugins/channels/conan", package = ref, prefix = pfx }
             projected.system_effects = { "conan:" .. ref }
+            projected.host_provenance = {
+                channel = "plugins/channels/conan",
+                ownership = "referenced",
+                requested_packages = { ref },
+                referenced_packages = { ref },
+                installed_packages = {},
+                transitive_installed = {},
+                host_paths_never_delete = true,
+            }
             return projected
+        end
+
+        local function probe_binding(_, spec)
+            local ref = extract_ref(spec)
+            if ref == "" or ref:match("^%-") then return { installed = false } end
+            local out, code = scope:capture({ conan_bin(), "cache", "path", ref }, { clean_env = true })
+            if code ~= 0 or not out then return { installed = false } end
+            local pfx = util.trim(util.lines(out)[1] or "")
+            if pfx == "" or not fs.isdir(pfx) then return { installed = false } end
+            return {
+                installed = true,
+                actual_version = ref:match("/([^@#:%s]+)") or "conan",
+                origin = pfx,
+            }
+        end
+
+        local function liveness_check(m)
+            if not (m and type(m.channel) == "table" and m.channel.provider == "plugins/channels/conan") then return nil end
+            if m.channel.prefix and not fs.isdir(m.channel.prefix) then
+                return { ok = false, reason = "conan cache directory vanished: " .. tostring(m.channel.prefix) }
+            end
+            return { ok = true }
         end
 
         -- Clean `CONAN_*` injection hook for chained `systems: [conan, cmake]` (Boundary #78).
@@ -68,10 +107,19 @@ return {
             return { files = { conan = conanJson, conan_env = conanEnv }, env = envMap }
         end
 
-        local api = { name = "conan", resolve = resolve, install = resolve, inject_write = inject_write }
+        local api = {
+            name = "conan",
+            resolve = resolve,
+            install = resolve,
+            probe_binding = probe_binding,
+            inject_write = inject_write,
+        }
         return {
             api = api,
-            hooks = { inject_write = { fn = inject_write, priority = 20 } },
+            hooks = {
+                inject_write = { fn = inject_write, priority = 20 },
+                liveness_check = { fn = liveness_check, priority = 10 },
+            },
             services = { channel = { conan = { name = "conan", impl = api, priority = 50 } } },
         }
     end,

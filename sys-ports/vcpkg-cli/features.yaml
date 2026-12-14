@@ -1,7 +1,7 @@
 schema: 2
 port: sys-ports/vcpkg-cli
-version: "1.0.0"
-version_range: "1.0.0..99.99.99"
+version: "2024.0.0"
+version_range: "0.0.0..9999.99.99"
 license: "MIT"
 description: "Host vcpkg CLI boundary for plugins/channels/vcpkg foreign imports"
 abi_surface: tool

@@ -2,6 +2,7 @@ schema: 2
 port: plugins/channels/pkgconfig
 version: "1.0.0"
 description: "Foreign host pkg-config external package importer (strictly separated from Store plugins/toolchain/pkgconfig!)"
+artifact_profile: none
 provides:
   - "@channel:pkgconfig"
 cache_impact: build

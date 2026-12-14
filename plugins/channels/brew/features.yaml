@@ -2,6 +2,7 @@ schema: 2
 port: plugins/channels/brew
 version: "1.0.0"
 description: "Homebrew (macOS / Linuxbrew) channel plugin — idempotent brew list check & Cellar package-scoped projection"
+artifact_profile: none
 provides:
   - "@os-pkg-mgr"
   - "@channel:brew"

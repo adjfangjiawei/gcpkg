@@ -2,6 +2,7 @@ schema: 2
 port: plugins/hw/rocm
 version: "1.0.0"
 description: "AMD ROCm/HIP GPU hardware ABI axis plugin — pure Lua /sys/class/kfd topology & libamdhip64/gfxXXXX auditing"
+artifact_profile: none
 provides:
   - "@hw:rocm"
 cache_impact: build
@@ -11,6 +12,8 @@ permissions:
     - "/opt/rocm"
     - "/usr/lib"
     - "/usr/lib64"
+  host_caps:
+    - "host.hardware.probe"
 plugin:
   entry: "plugin.lua"
 build_dependencies: []

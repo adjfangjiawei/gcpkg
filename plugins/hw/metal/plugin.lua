@@ -16,12 +16,12 @@ return {
             local osInfo = (macos and macos.probe_host) and macos.probe_host(nil, opts) or { os = "macos" }
             local ver = osInfo.macos_version
             local supported = (osInfo.os == "macos")
-            if supported and ver and facts.min_macos then
+            if supported and type(ver) == "string" and ver ~= "" and facts.min_macos then
                 supported = (version.compare(ver, facts.min_macos) >= 0)
             end
             return {
                 os = osInfo.os or "macos",
-                macos_version = ver,
+                macos_version = (type(ver) == "string" and ver ~= "") and ver or nil,
                 has_metal = supported,
             }
         end

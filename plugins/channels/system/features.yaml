@@ -2,6 +2,7 @@ schema: 2
 port: plugins/channels/system
 version: "1.0.0"
 description: "Pure OS package manager auto-dispatcher — delegates strictly to @os-pkg-mgr in scope (zero blind /usr leak!)"
+artifact_profile: none
 provides:
   - "@channel:system"
 cache_impact: build

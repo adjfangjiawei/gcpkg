@@ -1,7 +1,8 @@
 schema: 2
 port: plugins/channels/macports
 version: "1.0.0"
-description: "macOS MacPorts channel plugin — idempotent port installed check & Package-Scoped Shadow Projection"
+description: "macOS MacPorts channel plugin — idempotent port installed check, Package-Scoped Shadow Projection & Boundary #79 provenance"
+artifact_profile: none
 provides:
   - "@os-pkg-mgr"
   - "@channel:macports"
@@ -12,6 +13,11 @@ permissions:
   fs_read: "*"
   exec: true
   host_mutate: true
+  allow_external_symlink: true
+  host_caps:
+    - "host.discovery.read"
+    - "host.package.query"
+    - "host.package.mutate"
 plugin:
   entry: "plugin.lua"
 build_dependencies: []

@@ -152,9 +152,23 @@ return {
             return { ok = true }
         end
 
+        local function probe_binding(_, pkgSpec)
+            local pkg = type(pkgSpec) == "table" and (pkgSpec.package or pkgSpec.brew) or tostring(pkgSpec or "")
+            if pkg == "" or pkg:sub(1, 1) == "-" then return { installed = false } end
+            local ok, rawVer = query_installed(pkg)
+            if not ok then return { installed = false } end
+            local normVer = tostring(rawVer or ""):gsub("_%d+$", "")
+            return {
+                installed = true,
+                actual_version = normVer ~= "" and normVer or rawVer,
+                origin = "brew:" .. pkg .. "=" .. tostring(rawVer),
+            }
+        end
+
         local api = {
             name = "brew",
             query = query_installed,
+            probe_binding = probe_binding,
             install = install_pkg,
             uninstall_host_pkgs = uninstall_host_pkgs,
         }

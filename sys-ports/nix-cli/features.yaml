@@ -17,5 +17,6 @@ modes:
     build_dependencies: ["plugins/channels/external"]
     runtime_dependencies: []
     probe:
-      binaries: ["nix", "nix-env"]
+      binaries: ["nix"]
+      optional_binaries_list: ["nix-env"]
       version_cmd: ["nix", "--version"]

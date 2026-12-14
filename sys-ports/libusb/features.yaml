@@ -1,70 +1,73 @@
 schema: 2
 port: sys-ports/libusb
-version: 1.0.30
-version_range: 1.0.0..6.99.99
-license: LGPL-2.1
-homepage: https://libusb.info
-description: Userspace USB device access library
-url_template: https://codeload.github.com/libusb/libusb/tar.gz/refs/tags/v{version}
-abi_surface: cxx
-stdlib_support:
-- libstdc++
-- libc++
-options:
-  debug_log:
-    type: bool
-    default: false
-    enable: debug-log
-    description: Force verbose debug logging
-  examples_build:
-    type: bool
-    default: false
-    enable: examples-build
-    description: Build libusb example programs
-  log:
-    type: bool
-    default: true
-    enable: log
-    description: Enable runtime logging messages
-  tests_build:
-    type: bool
-    default: false
-    enable: tests-build
-    description: Build libusb test programs
-  udev:
-    type: bool
-    default: false
-    enable: udev
-    description: Use libudev for Linux USB device enumeration
+version: "1.0.30"
+version_range: "1.0.0..6.99.99"
+license: "LGPL-2.1-or-later"
+homepage: "https://libusb.info"
+description: "Userspace USB device access library umbrella (zero-rebuild source composition of atomic libusb/* or OS channel projection)"
+abi_surface: c
 default_mode: source
 modes:
-  source:
-    source:
-      strip: 1
-      url: https://codeload.github.com/libusb/libusb/tar.gz/refs/tags/v1.0.30
-      sha256: 2ae28adb0bb9558c86135c4e1c11b320b0805461e207a64a6e520a114094bf07
-    build_dependencies:
-    - plugins/systems/autotools
-    - plugins/acquire/http-tar
-    - plugins/recipe
+  pkgconfig:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/pkgconfig"]
     runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pkgconfig"
+      package: "libusb-1.0"
+      headers: ["libusb-1.0"]
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "libusb-1.0-0-dev"
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/dnf"
+      package: "libusb1-devel"
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/brew"
+      package: "libusb"
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pacman"
+      package: "libusb"
+  source:
+    build_dependencies: ["plugins/recipe"]
+    runtime_dependencies:
+      - "sys-ports/libusb/libusb-1.0[mode=source]"
 features:
-  no-tests:
-    default: false
-    description: Skip the upstream test suite
   static:
     default: true
-    description: Build static libraries
-    args:
-    - --enable-static
-    - --disable-shared
-    conflicts:
-    - shared
+    description: "Forward static libusb-1.0"
+    conflicts: ["shared"]
   shared:
     default: false
-    description: Build shared libraries
-    args:
-    - --enable-shared
-    - --disable-static
-    conflicts:
-    - static
+    description: "Forward shared libusb-1.0"
+    conflicts: ["static"]

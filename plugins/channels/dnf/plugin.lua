@@ -112,10 +112,34 @@ return {
                     if not okInst then
                         kept[#kept + 1] = { package = pkg, reason = "not installed on host" }
                     else
-                        local reqOut, reqCode = scope:capture({ tool("rpm"), "-q", "--whatrequires", "--", pkg }, { clean_env = true })
-                        local hasRdeps = (reqCode == 0 and reqOut and not tostring(reqOut):find("no package requires", 1, true))
-                        if hasRdeps then
-                            kept[#kept + 1] = { package = pkg, reason = "still required by host RPM(s): " .. util.trim(reqOut):gsub("\r?\n", ", ") }
+                        local rdeps = {}
+                        local seenR = {}
+                        local function check_whatrequires(cap)
+                            local reqOut, reqCode = scope:capture({ tool("rpm"), "-q", "--whatrequires", "--", cap }, {
+                                env = { LC_ALL = "C" }, clean_env = true,
+                            })
+                            if reqCode == 0 and reqOut and not tostring(reqOut):find("no package requires", 1, true) then
+                                for _, line in ipairs(util.lines(reqOut)) do
+                                    local r = util.trim(line)
+                                    if r ~= "" and not util.startswith(r, pkg .. "-") and r ~= pkg and not seenR[r] then
+                                        seenR[r] = true
+                                        rdeps[#rdeps + 1] = r
+                                    end
+                                end
+                            end
+                        end
+                        check_whatrequires(pkg)
+                        local provOut, provCode = scope:capture({ tool("rpm"), "-q", "--provides", "--", pkg }, {
+                            env = { LC_ALL = "C" }, clean_env = true,
+                        })
+                        if provCode == 0 and provOut then
+                            for _, line in ipairs(util.lines(provOut)) do
+                                local cap = util.trim(line):match("^([^%s=<>]+)")
+                                if cap and cap ~= "" and cap ~= pkg then check_whatrequires(cap) end
+                            end
+                        end
+                        if #rdeps > 0 then
+                            kept[#kept + 1] = { package = pkg, reason = "still required by host RPM(s): " .. table.concat(rdeps, ", ") }
                         elseif opts.dry_run then
                             willRemove[#willRemove + 1] = pkg
                         else
@@ -139,9 +163,18 @@ return {
             return { ok = true }
         end
 
+        local function probe_binding(_, pkgSpec)
+            local pkg = type(pkgSpec) == "table" and (pkgSpec.package or pkgSpec.dnf) or tostring(pkgSpec or "")
+            if pkg == "" or pkg:sub(1, 1) == "-" then return { installed = false } end
+            local ok, ver = query_installed(pkg)
+            if not ok then return { installed = false } end
+            return { installed = true, actual_version = ver, origin = "dnf:" .. pkg .. "=" .. tostring(ver) }
+        end
+
         local api = {
             name = "dnf",
             query = query_installed,
+            probe_binding = probe_binding,
             install = install_pkg,
             uninstall_host_pkgs = uninstall_host_pkgs,
         }

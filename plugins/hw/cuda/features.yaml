@@ -2,6 +2,7 @@ schema: 2
 port: plugins/hw/cuda
 version: "1.0.0"
 description: "NVIDIA CUDA GPU hardware ABI axis plugin — pure Lua /proc/driver/nvidia & Ring-3 libcuda/cudart/sm_XX auditing"
+artifact_profile: none
 provides:
   - "@hw:cuda"
 cache_impact: build
@@ -12,6 +13,8 @@ permissions:
     - "/usr/lib64"
     - "/lib"
     - "/usr/local/cuda"
+  host_caps:
+    - "host.hardware.probe"
 plugin:
   entry: "plugin.lua"
 build_dependencies: []

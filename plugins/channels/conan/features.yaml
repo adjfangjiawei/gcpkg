@@ -2,12 +2,17 @@ schema: 2
 port: plugins/channels/conan
 version: "1.0.0"
 description: "Conan package manager importer & inner-system injection plugin (pure CONAN_*, zero legacy CANON_*!)"
+artifact_profile: none
 provides:
   - "@channel:conan"
 cache_impact: build
 permissions:
   fs_read: "*"
   exec: true
+  allow_external_symlink: true
+  host_caps:
+    - "host.discovery.read"
+    - "host.package.query"
 plugin:
   entry: "plugin.lua"
 build_dependencies: []
