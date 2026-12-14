@@ -11,6 +11,11 @@ provides:
   - "@recipe"
 plugin:
   entry: "plugin.lua"
+  files:
+    - "plugin.lua"
+    - "atomic.lua"
+    - "options.lua"
+    - "helpers.lua"
 permissions:
   exec: true
 default_mode: builtin

@@ -596,6 +596,15 @@ function M.create_env(opts)
         if not check_path_list(target, siblingRoots) then
             error("E_SANDBOX_VIOLATION: load_local refused path outside port/family directory: " .. tostring(target))
         end
+        if type(opts.vfs) == "table" and type(opts.vfs.read) == "function" then
+            local vCode = opts.vfs.read(target)
+            if not vCode then
+                error("E_FORMAL_MISSING_PLUGIN_FILE: load_local('" .. tostring(filePath) .. "') not installed in VirtualFS at " .. tostring(target))
+            end
+            local realSib = (not util.isabs(filePath) and type(opts.real_port_dir) == "string" and opts.real_port_dir ~= "")
+                and util.join(opts.real_port_dir, filePath) or nil
+            return M.load_chunk(vCode, target, { _env = env, real_path = realSib })
+        end
         return sys.loadchunk_env(target, env)
     end
 

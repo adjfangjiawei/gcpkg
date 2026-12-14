@@ -580,6 +580,14 @@ local function formal_install_node(world, node, formalManifestsByNid, formalPlug
         deps = function() return runtimeDepsList end,
         all_deps = function() return allDepsList end,
         has = function(idOrCap) return depById[idOrCap] ~= nil or depByKey[idOrCap] ~= nil or pluginByCap[idOrCap] ~= nil end,
+        use = function(idOrCap)
+            local fp = pluginById[idOrCap] or pluginByCap[idOrCap]
+            if not fp then
+                error("E_UNDECLARED_PLUGIN_DEPENDENCY: formal_install of '" .. tostring(node.port_id)
+                      .. "' attempted to use undeclared/uninstalled plugin '" .. tostring(idOrCap) .. "'")
+            end
+            return fp.api
+        end,
         install_plugin_files = function(files)
             for _, item in ipairs(files or {}) do
                 local srcName = (type(item) == "table") and item.src or tostring(item)
@@ -723,6 +731,10 @@ local function formal_install_node(world, node, formalManifestsByNid, formalPlug
             fs = function() return vfs end,
             dep = function(_, idOrKey) return depByKey[idOrKey] or depById[idOrKey] end,
             deps = function() return runtimeDepsList end,
+            has = function(_, idOrCap)
+                return depById[idOrCap] ~= nil or depByKey[idOrCap] ~= nil
+                    or pluginById[idOrCap] ~= nil or pluginByCap[idOrCap] ~= nil
+            end,
             use = function(_, idOrCap)
                 local fp = pluginById[idOrCap] or pluginByCap[idOrCap]
                 if not fp then
@@ -744,6 +756,8 @@ local function formal_install_node(world, node, formalManifestsByNid, formalPlug
             port_meta = node.doc and node.doc.raw or {},
             permissions = (node.doc and node.doc.permissions) or {},
             scope = virtualScope,
+            vfs = vfs,
+            real_port_dir = node.dir,
             real_path = node.dir and util.join(node.dir, pluginEntry) or nil,
         })
         if not okPLoad or type(pluginMod) ~= "table" or type(pluginMod.init) ~= "function" then

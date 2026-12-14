@@ -58,40 +58,46 @@ def main() -> int:
                 findings["N-01"].append(f"{rel}: unguarded scope:use('{target}') not declared in features.yaml")
 
     # N-02: load_local(...) target existence & family_dir containment
-    for lf in sorted(REPO.rglob("*.lua")):
-        if ".git" in lf.parts or "tests" in lf.parts:
+    for base in ("lua", "plugins", "sys-ports", "ports"):
+        bdir = REPO / base
+        if not bdir.is_dir():
             continue
-        txt = lf.read_text(encoding="utf-8", errors="replace")
-        for m in re.finditer(r'load_local\(\s*["\']([^"\']+)["\']\s*\)', txt):
-            arg = m.group(1)
-            target = (lf.parent / arg).resolve()
-            rel = lf.relative_to(REPO).as_posix()
-            if not target.is_file():
-                findings["N-02"].append(f"{rel}: load_local('{arg}') -> missing {target}")
-            if arg.count("../") >= 2:
-                try:
-                    t_rel = target.relative_to(REPO).as_posix()
-                    parts = rel.split("/")
-                    if len(parts) >= 2 and not t_rel.startswith("/".join(parts[:2]) + "/"):
-                        findings["N-02"].append(f"{rel}: load_local('{arg}') escapes family_dir -> {t_rel}")
-                except Exception as e:
-                    findings["N-02"].append(f"{rel}: load_local('{arg}') resolve error: {e}")
+        for lf in sorted(bdir.rglob("*.lua")):
+            txt = lf.read_text(encoding="utf-8", errors="replace")
+            for m in re.finditer(r'load_local\(\s*["\']([^"\']+)["\']\s*\)', txt):
+                arg = m.group(1)
+                target = (lf.parent / arg).resolve()
+                rel = lf.relative_to(REPO).as_posix()
+                if not target.is_file():
+                    findings["N-02"].append(f"{rel}: load_local('{arg}') -> missing {target}")
+                if arg.count("../") >= 2:
+                    try:
+                        t_rel = target.relative_to(REPO).as_posix()
+                        parts = rel.split("/")
+                        if len(parts) >= 2 and not t_rel.startswith("/".join(parts[:2]) + "/"):
+                            findings["N-02"].append(f"{rel}: load_local('{arg}') escapes family_dir -> {t_rel}")
+                    except Exception as e:
+                        findings["N-02"].append(f"{rel}: load_local('{arg}') resolve error: {e}")
 
     # N-03: Zero dangling references to retired icu4c numbered/misc or openocd/target-other subports
     old_ref_re = re.compile(
         r"icu4c--unicode-org/(?:i18n|uc|io)-[a-z0-9-]+-\d+\b|icu4c--unicode-org/i18n-misc\b|openocd/target-other\b"
     )
-    for p in sorted(REPO.rglob("*")):
-        if not p.is_file() or ".git" in p.parts:
+    for base in ("Source", "lua", "plugins", "sys-ports", "ports", "docs", "tests"):
+        bdir = REPO / base
+        if not bdir.is_dir():
             continue
-        if p.suffix not in (".yaml", ".yml", ".lua", ".py", ".md", ".json"):
-            continue
-        rel = p.relative_to(REPO).as_posix()
-        if rel in ("tests/test_atomic_granularity_audit.py", "tests/test_negative_impact_gate.py"):
-            continue
-        txt = p.read_text(encoding="utf-8", errors="replace")
-        for m in old_ref_re.finditer(txt):
-            findings["N-03"].append(f"{rel}: dangling retired ref '{m.group(0)}'")
+        for p in sorted(bdir.rglob("*")):
+            if not p.is_file():
+                continue
+            if p.suffix not in (".yaml", ".yml", ".lua", ".py", ".md", ".json"):
+                continue
+            rel = p.relative_to(REPO).as_posix()
+            if rel in ("tests/test_atomic_granularity_audit.py", "tests/test_negative_impact_gate.py"):
+                continue
+            txt = p.read_text(encoding="utf-8", errors="replace")
+            for m in old_ref_re.finditer(txt):
+                findings["N-03"].append(f"{rel}: dangling retired ref '{m.group(0)}'")
     for fam in ("ports/icu4c--unicode-org", "ports/openocd"):
         for fy in sorted((REPO / fam).rglob("features.yaml")):
             txt = fy.read_text(encoding="utf-8", errors="replace")

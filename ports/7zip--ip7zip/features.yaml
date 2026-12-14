@@ -9,7 +9,7 @@ abi_surface: tool
 stdlib_support: [libstdc++, libc++, msvc-stl]
 compat_ring: 1
 exports_link_artifacts: false
-default_mode: external
+default_mode: source
 
 modes:
   external:
@@ -36,7 +36,7 @@ modes:
     channel:
       provider: "plugins/channels/apt"
       package: "7zip"
-      provides_features: ["7z", "zip", "tar", "gz", "bz2", "xz", "zstd"]
+      provides_features: ["cli", "7z", "zip", "tar", "gz", "bz2", "xz", "zstd"]
   dnf:
     when: { os: "linux" }
     scope: system
@@ -49,7 +49,7 @@ modes:
     channel:
       provider: "plugins/channels/dnf"
       package: "7zip"
-      provides_features: ["7z", "zip", "tar", "gz", "bz2", "xz", "zstd"]
+      provides_features: ["cli", "7z", "zip", "tar", "gz", "bz2", "xz", "zstd"]
   pacman:
     when: { os: "linux" }
     scope: system
@@ -62,7 +62,7 @@ modes:
     channel:
       provider: "plugins/channels/pacman"
       package: "7zip"
-      provides_features: ["7z", "zip", "tar", "gz", "bz2", "xz", "zstd"]
+      provides_features: ["cli", "7z", "zip", "tar", "gz", "bz2", "xz", "zstd"]
   brew:
     when: { os: "macos" }
     scope: system
@@ -75,27 +75,45 @@ modes:
     channel:
       provider: "plugins/channels/brew"
       package: "sevenzip"
-      provides_features: ["7z", "zip", "tar", "gz", "bz2", "xz", "zstd"]
+      provides_features: ["cli", "7z", "zip", "tar", "gz", "bz2", "xz", "zstd"]
   source:
     scope: store
     portable: true
-    build_dependencies: []
-    runtime_dependencies:
-      - "ports/7zip--ip7zip/cli[mode=source]"
+    build_dependencies:
+      - "plugins/recipe[meta]"
+    runtime_dependencies: []
     supports_features: "*"
 
 features:
+  cli:
+    default: true
+    description: "Include atomic 7zz/7z CLI executable linked from 80 functional-point atoms"
+    runtime_requires: ["ports/7zip--ip7zip/cli"]
   "7z":
     default: true
+    description: "Include native .7z archive format atom"
+    consume_requires: ["ports/7zip--ip7zip/archive-7z"]
   zip:
     default: true
+    description: "Include .zip archive format atom"
+    consume_requires: ["ports/7zip--ip7zip/archive-zip"]
   tar:
     default: true
+    description: "Include .tar archive format atom"
+    consume_requires: ["ports/7zip--ip7zip/archive-tar"]
   gz:
     default: true
+    description: "Include .gz archive format atom"
+    consume_requires: ["ports/7zip--ip7zip/archive-gz"]
   bz2:
     default: true
+    description: "Include .bz2 archive format atom"
+    consume_requires: ["ports/7zip--ip7zip/archive-bz2"]
   xz:
     default: true
+    description: "Include .xz archive format atom"
+    consume_requires: ["ports/7zip--ip7zip/archive-xz"]
   zstd:
     default: true
+    description: "Include .zst archive format atom"
+    consume_requires: ["ports/7zip--ip7zip/archive-zstd"]

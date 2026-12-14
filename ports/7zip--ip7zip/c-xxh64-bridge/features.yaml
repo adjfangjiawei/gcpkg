@@ -19,5 +19,6 @@ modes:
     consume_dependencies:
       - "ports/7zip--ip7zip/config"
       - "ports/7zip--ip7zip/c-platform"
+      - "ports/xxhash--cyan4973/xxh64"
     runtime_dependencies: []
 features: {}

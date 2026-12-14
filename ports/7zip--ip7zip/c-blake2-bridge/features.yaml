@@ -19,5 +19,6 @@ modes:
     consume_dependencies:
       - "ports/7zip--ip7zip/config"
       - "ports/7zip--ip7zip/c-platform"
+      - "ports/libb2--blake2/blake2sp"
     runtime_dependencies: []
 features: {}

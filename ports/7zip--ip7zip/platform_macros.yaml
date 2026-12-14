@@ -22,6 +22,8 @@ source:
 deps:
   recipe: "plugins/recipe"
   c_toolchain: "plugins/toolchain/c-toolchain"
+  cmake: "plugins/systems/cmake"
+  http_tar: "plugins/acquire/http-tar"
   external_channel: "plugins/channels/external"
   config: "ports/7zip--ip7zip/config"
   cli: "ports/7zip--ip7zip/cli"

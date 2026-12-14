@@ -74,6 +74,59 @@ def strip_lua_comments(text: str) -> str:
     return re.sub(r'--[^\n]*', '', text)
 
 
+def parse_source_mode_block(fy_txt: str):
+    """Pure-stdlib parser for `modes.source` block (`has_source_mode`, `has_source_url`, `build_dependencies`)."""
+    lines = fy_txt.splitlines()
+    in_modes = False
+    in_source = False
+    source_indent = None
+    has_source_mode = False
+    has_source_url = False
+    bdeps = None
+    in_bdeps_list = False
+    bdeps_indent = None
+    for line in lines:
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        indent = len(line) - len(line.lstrip(" "))
+        stripped = line.strip()
+        if indent == 0:
+            in_modes = stripped.startswith("modes:")
+            in_source = False
+            in_bdeps_list = False
+            continue
+        if in_modes and not in_source:
+            if stripped.startswith("source:") and indent <= 4:
+                in_source = True
+                has_source_mode = True
+                source_indent = indent
+                continue
+        elif in_source:
+            if indent <= source_indent:
+                in_source = False
+                in_bdeps_list = False
+                continue
+            if in_bdeps_list:
+                if indent > bdeps_indent and stripped.startswith("-"):
+                    val = stripped[1:].strip().strip('"').strip("'")
+                    if val:
+                        bdeps.append(val)
+                    continue
+                in_bdeps_list = False
+            if stripped.startswith("url:") and ("http://" in stripped or "https://" in stripped):
+                has_source_url = True
+            if stripped.startswith("build_dependencies:"):
+                rest = stripped[len("build_dependencies:"):].strip()
+                if rest.startswith("["):
+                    inner = rest.strip("[]").strip()
+                    bdeps = [x.strip().strip('"').strip("'") for x in inner.split(",") if x.strip()] if inner else []
+                else:
+                    bdeps = []
+                    in_bdeps_list = True
+                    bdeps_indent = indent
+    return has_source_mode, has_source_url, bdeps
+
+
 def audit():
     findings = collections.defaultdict(list)
     port_dirs = list(iter_port_dirs())
@@ -130,11 +183,30 @@ def audit():
             if not re.search(r'\bconsume\b', u_txt):
                 findings["use_lua_missing_consume"].append(rel)
 
-        # D4 (AC-114): Source URL without sha256 pin & missing resolve_inputs
+        # D4 (AC-114): Source URL without sha256 pin, missing resolve_inputs, empty source build_dependencies, missing acquire dep
         if SOURCE_URL_RE.search(fy_txt) and not SHA256_RE.search(fy_txt):
             findings["missing_sha256"].append(rel)
         if not RESOLVE_INPUTS_RE.search(combined_build):
             findings["missing_resolve_inputs"].append(rel)
+        has_sm, has_surl, s_bdeps = parse_source_mode_block(fy_txt)
+        if has_sm:
+            if not s_bdeps:
+                findings["empty_source_build_deps"].append(rel)
+            elif has_surl:
+                has_acq = any(
+                    d.startswith("plugins/acquire/")
+                    or d.startswith("plugins/vcs/")
+                    or d.startswith("plugins/recipe")
+                    or d.startswith("@http")
+                    for d in s_bdeps
+                )
+                if not has_acq:
+                    findings["source_url_missing_acquire_dep"].append(rel)
+        atoms_yaml = pdir / "atoms.yaml"
+        if atoms_yaml.is_file():
+            ay_txt = read_text(atoms_yaml)
+            if re.search(r'^\s*extra_libs\s*:', ay_txt, re.M):
+                findings["undeclared_third_party_extra_libs"].append(f"{rel}/atoms.yaml")
 
         # D5 (AC-115): Declared channel/external modes without mode dispatch
         if CHANNEL_MODE_RE.search(fy_txt) and not MODE_DISPATCH_RE.search(combined_build):
@@ -237,6 +309,9 @@ ZERO_TOLERANCE = {
     "fake_wrong_ctx_name",
     "fake_stub_examples",
     "leaked_gcpkg_dirs",
+    "empty_source_build_deps",
+    "source_url_missing_acquire_dep",
+    "undeclared_third_party_extra_libs",
 }
 
 
@@ -266,6 +341,9 @@ def main():
         ("fake_wrong_ctx_name", "Copy-pasted wrong-port ctx.name check in build.lua"),
         ("fake_stub_examples", "Fake 2-line OK / || true / noop-cli stub examples (AC-121)"),
         ("leaked_gcpkg_dirs", "Leaked .gcpkg build dirs committed inside ports/plugins"),
+        ("empty_source_build_deps", "Software port modes.source has empty build_dependencies: [] (impossible to build without toolchain/recipe!)"),
+        ("source_url_missing_acquire_dep", "Software port modes.source.source.url missing acquire/recipe plugin in build_dependencies"),
+        ("undeclared_third_party_extra_libs", "Port atoms.yaml uses unowned extra_libs instead of Store consume/runtime dependencies"),
         ("missing_sha256", "Source URL missing sha256 pin (AC-114)"),
         ("missing_resolve_inputs", "build.lua missing resolve_inputs (AC-114)"),
         ("missing_check_version_range", "build.lua missing check_version_range (AC-116)"),

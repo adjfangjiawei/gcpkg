@@ -179,10 +179,13 @@ function M.config()
         end,
         formal_install = function(ctx)
             local macros = load_macros(ctx)
+            local depsCfg = macros.deps or {}
             local src = macros.source or {}
             local art = macros.artifacts or {}
             local pDoc = load_header_patches(ctx, macros)
             local ver = tostring(ctx.version or macros.version)
+            ctx.use(depsCfg.recipe)
+            ctx.use(depsCfg.http_tar)
             ctx.sim:fetch_source(src.url, src.sha256, {
                 cached = (not (ctx.faults and ctx.faults.network_down)),
             })
@@ -267,9 +270,6 @@ function M.atom()
                     for _, n in ipairs(d.libs or {}) do depLibs[#depLibs + 1] = n end
                 end
             end
-            for _, xl in ipairs(spec.extra_libs or {}) do
-                depLibs[#depLibs + 1] = xl
-            end
 
             local buildSources = {}
             if spec.bridge_file then
@@ -340,6 +340,12 @@ function M.atom()
             local src = macros.source or {}
             local art = macros.artifacts or {}
             local defs = macros.abi_defaults or {}
+            ctx.use(depsCfg.recipe)
+            ctx.use(depsCfg.c_toolchain)
+            ctx.use(depsCfg.cmake)
+            if not spec.bridge_file then
+                ctx.use(depsCfg.http_tar)
+            end
             if not ctx.dep(depsCfg.config) then
                 error("E_UNDECLARED_PLUGIN_DEPENDENCY: atom '" .. atomName .. "' requires " .. tostring(depsCfg.config))
             end
@@ -476,6 +482,10 @@ function M.cli()
             local art = macros.artifacts or {}
             local defs = macros.abi_defaults or {}
             local cliSpec = assert(atomsDoc.cli, "atoms.yaml missing cli section")
+            ctx.use(depsCfg.recipe)
+            ctx.use(depsCfg.c_toolchain)
+            ctx.use(depsCfg.cmake)
+            ctx.use(depsCfg.http_tar)
             if not ctx.dep(depsCfg.config) then
                 error("E_UNDECLARED_PLUGIN_DEPENDENCY: cli requires " .. tostring(depsCfg.config))
             end
@@ -538,16 +548,16 @@ function M.meta()
                 return ch.install_pkg(ctx, chSpec)
             end
             if mode == "source" then
+                local recipe = ctx.use(depsCfg.recipe)
+                local res = recipe.meta({}).build(ctx)
                 local cli = ctx.dep(depsCfg.cli)
-                if not cli then
-                    error("E_UNDECLARED_PLUGIN_DEPENDENCY: source mode requires " .. tostring(depsCfg.cli))
+                if cli then
+                    res.binaries = util.deepcopy(cli.binaries or {})
+                    res.bin_map = util.deepcopy(cli.bin_map or {})
                 end
-                return {
-                    scope = "store",
-                    portable = true,
-                    binaries = util.deepcopy(cli.binaries or {}),
-                    bin_map = util.deepcopy(cli.bin_map or {}),
-                }
+                res.scope = "store"
+                res.portable = true
+                return res
             end
             error("E_MODE_UNSUPPORTED: " .. tostring(ctx.name) .. " does not support mode '" .. tostring(mode) .. "'")
         end,
@@ -563,6 +573,7 @@ function M.meta()
             local ver = tostring(ctx.version or macros.version)
 
             if mode == "external" then
+                ctx.use(depsCfg.external_channel)
                 if (ctx.faults and ctx.faults.host_pkg_drifted) or (ctx.target_facts and ctx.target_facts.external_present == false) then
                     error("E_EXTERNAL_TOOL_MISSING: formal host probe found no matching external binary for " .. tostring(ctx.name))
                 end
@@ -595,6 +606,7 @@ function M.meta()
 
             local chDef = macros.channels and macros.channels[mode]
             if chDef then
+                ctx.use(chDef.plugin)
                 local pkgName = (ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.package) or chDef.package
                 if ctx.faults and ctx.faults.host_pkg_drifted then
                     error("E_SYSTEM_PACKAGE_DRIFT: virtual host package '" .. tostring(pkgName) .. "' drifted/missing on host")
@@ -626,21 +638,21 @@ function M.meta()
             end
 
             if mode == "source" then
+                ctx.use(depsCfg.recipe)
                 local cli = ctx.dep(depsCfg.cli)
-                if not cli then
-                    error("E_UNDECLARED_PLUGIN_DEPENDENCY: source mode requires " .. tostring(depsCfg.cli))
-                end
                 local markerPath = util.join(ctx.prefix, art.meta_marker_rel)
                 ctx.fs.mkdirs(util.dirname(markerPath))
                 ctx.fs.write(markerPath, tostring(ctx.name) .. "@" .. ver)
                 ctx.intent.record("meta.forward", depsCfg.cli, {
-                    binaries = cli.binaries or {},
+                    has_cli = (cli ~= nil),
+                    binaries = (cli and cli.binaries) or {},
                 }, "ok")
                 return {
                     scope = "store",
                     portable = true,
-                    binaries = util.deepcopy(cli.binaries or {}),
-                    bin_map = util.deepcopy(cli.bin_map or {}),
+                    meta = true,
+                    binaries = util.deepcopy((cli and cli.binaries) or {}),
+                    bin_map = util.deepcopy((cli and cli.bin_map) or {}),
                 }
             end
 

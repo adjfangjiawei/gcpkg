@@ -226,9 +226,15 @@ return {
         end
 
         local function prepare_source(spec, ctx)
-            local srcSpec = (ctx.mode_def and ctx.mode_def.source)
+            local modeSrc = (ctx.mode_def and ctx.mode_def.source)
                 or (ctx.meta and ctx.meta.modes and ctx.meta.modes.source and ctx.meta.modes.source.source)
-                or spec.source
+                or nil
+            local srcSpec = nil
+            if type(modeSrc) == "table" and type(spec.source) == "table" then
+                srcSpec = util.merge(modeSrc, spec.source)
+            else
+                srcSpec = spec.source or modeSrc
+            end
             if srcSpec and (not ctx.src or not fs.isdir(ctx.src)) then
                 local acq = (ctx.has and ctx.has("plugins/acquire/source-acquire") and ctx.use("plugins/acquire/source-acquire"))
                     or get_acquire()
@@ -569,7 +575,10 @@ return {
             acquire = acquire,
             relocate_text = textReloc,
             resolve_inputs = function(ctx) return resolve_recipe_inputs({}, ctx) end,
-            acquire_source = function(ctx) return prepare_source({}, ctx) end,
+            acquire_source = function(ctx, spec)
+                local wrapped = (type(spec) == "table") and (spec.source and spec or { source = spec }) or {}
+                return prepare_source(wrapped, ctx)
+            end,
             install_channel = function(ctx) return run_non_source_mode({}, ctx) end,
             formal_install = function(ctx, spec) return formal_install_recipe(spec, ctx) end,
         }

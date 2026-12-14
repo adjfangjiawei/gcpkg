@@ -409,8 +409,7 @@ atoms:
     cmake_target: "SevenZip::c_blake2_bridge"
     pc_name: "7zip_c_blake2_bridge"
     bridge_file: "patches/blake2s_bridge.c"
-    deps: ["ports/7zip--ip7zip/c-platform"]
-    extra_libs: ["b2"]
+    deps: ["ports/7zip--ip7zip/c-platform", "ports/libb2--blake2/blake2sp"]
     sources: []
   c-crc:
     lang: "C"
@@ -578,8 +577,7 @@ atoms:
     cmake_target: "SevenZip::c_xxh64_bridge"
     pc_name: "7zip_c_xxh64_bridge"
     bridge_file: "patches/xxh64_bridge.c"
-    deps: ["ports/7zip--ip7zip/c-platform"]
-    extra_libs: ["xxhash"]
+    deps: ["ports/7zip--ip7zip/c-platform", "ports/xxhash--cyan4973/xxh64"]
     sources: []
   c-xz:
     lang: "C"
