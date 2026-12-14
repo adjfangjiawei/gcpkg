@@ -328,10 +328,10 @@ function M.verify_trusted_mechanism(manifest, role, storePolicy, allManifests, o
                     end
                     local expContent = ref.expected_content_digest or ref.content_digest
                     local expManifest = ref.expected_manifest_digest or ref.manifest_digest
-                    if expContent and dm.content_digest ~= expContent then
+                    if expContent and expContent ~= "" and dm.content_digest ~= expContent then
                         return false, "E_ARTIFACT_CONTENT_CONFLICT: trusted mechanism dep '" .. tostring(refKey) .. "' content_digest mismatch"
                     end
-                    if expManifest and dm.manifest_digest ~= expManifest then
+                    if expManifest and expManifest ~= "" and dm.manifest_digest ~= expManifest then
                         return false, "E_ARTIFACT_CONTENT_CONFLICT: trusted mechanism dep '" .. tostring(refKey) .. "' manifest_digest mismatch"
                     end
                 end

@@ -30,7 +30,13 @@
 #include <sys/wait.h>
 #include <unistd.h>
 #if defined(__linux__)
+#include <cstddef>
+#include <linux/audit.h>
+#include <linux/filter.h>
+#include <linux/seccomp.h>
+#include <sched.h>
 #include <sys/prctl.h>
+#include <sys/syscall.h>
 #endif
 extern char** environ;
 #endif
@@ -47,6 +53,283 @@ std::mutex g_lockMutex;
 std::atomic<int64_t> g_nextHandleId{1};
 std::atomic<int64_t> g_nextLockId{1};
 std::atomic<bool> g_interruptedFlag{false};
+std::atomic<bool> g_formalNoExecMode{false};
+std::mutex g_formalGuardMutex;
+std::string g_formalKernelGuard = "inactive";
+#if defined(_WIN32)
+HANDLE g_formalJobHandle = nullptr;
+#endif
+
+// Full-path Registered Executable Allowlist state (ALWAYS ON BY DEFAULT, UN-DISABLEABLE!)
+std::mutex g_allowlistMutex;
+std::atomic<bool> g_execAllowlistEnforced{true};
+std::string g_selfExeRegistered;
+std::unordered_map<std::string, RegisteredExecutable> g_allowedByExact;
+std::unordered_map<std::string, RegisteredExecutable> g_allowedByCanon;
+std::vector<std::string> g_observedExecutions;
+
+std::string normalizeExecPathKey(const std::string& raw) {
+    if (raw.empty()) return "";
+    std::string s = raw;
+    for (char& c : s) {
+        if (c == '\\') c = '/';
+    }
+    while (s.size() > 1 && s.back() == '/') {
+        if (s.size() == 3 && s[1] == ':') break;
+        s.pop_back();
+    }
+#if defined(_WIN32)
+    for (char& c : s) {
+        if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+    }
+#endif
+    return s;
+}
+
+std::string canonicalizeExecPath(const std::string& absPath) {
+    std::error_code ec;
+    fs::path p(absPath);
+    fs::path can = fs::weakly_canonical(p, ec);
+    if (!ec) {
+        auto u8 = can.generic_u8string();
+        return normalizeExecPathKey(std::string(reinterpret_cast<const char*>(u8.data()), u8.size()));
+    }
+    return normalizeExecPathKey(absPath);
+}
+
+bool isExecutableFileSimple(const fs::path& p) {
+    std::error_code ec;
+    if (!fs::is_regular_file(p, ec) || ec) return false;
+#if defined(_WIN32)
+    return true;
+#else
+    return ::access(p.c_str(), X_OK) == 0;
+#endif
+}
+
+std::string resolveProgramFullPath(const std::string& prog, const ExecOptions& o) {
+    if (prog.empty()) return "";
+    bool hasSlash = (prog.find('/') != std::string::npos || prog.find('\\') != std::string::npos);
+    if (hasSlash) {
+        fs::path p(prog);
+        if (!p.is_absolute()) {
+            std::error_code ec;
+            fs::path base = o.cwd.empty() ? fs::current_path(ec) : fs::path(o.cwd);
+            p = (base / p).lexically_normal();
+        }
+        auto u8 = p.generic_u8string();
+        return normalizeExecPathKey(std::string(reinterpret_cast<const char*>(u8.data()), u8.size()));
+    }
+    std::string pathEnv;
+    auto it = o.env.find("PATH");
+    if (it != o.env.end()) {
+        pathEnv = it->second;
+    } else if (!o.clean_env) {
+        const char* hostP = std::getenv("PATH");
+        if (hostP) pathEnv = hostP;
+    }
+    if (pathEnv.empty()) return "";
+#if defined(_WIN32)
+    const char sep = ';';
+    const std::vector<std::string> exts = {"", ".exe", ".cmd", ".bat"};
+#else
+    const char sep = ':';
+    const std::vector<std::string> exts = {""};
+#endif
+    std::size_t start = 0;
+    while (start <= pathEnv.size()) {
+        std::size_t pos = pathEnv.find(sep, start);
+        std::string dir = pathEnv.substr(start, pos == std::string::npos ? std::string::npos : pos - start);
+        if (!dir.empty()) {
+            for (const auto& ext : exts) {
+                fs::path cand = fs::path(dir) / (prog + ext);
+                if (isExecutableFileSimple(cand)) {
+                    auto u8 = cand.generic_u8string();
+                    return normalizeExecPathKey(std::string(reinterpret_cast<const char*>(u8.data()), u8.size()));
+                }
+            }
+        }
+        if (pos == std::string::npos) break;
+        start = pos + 1;
+    }
+    return "";
+}
+
+bool isRegisteredUnlocked(const std::string& resolvedFull, const std::string& canonFull) {
+    if (resolvedFull.empty()) return false;
+    if (g_allowedByExact.find(resolvedFull) != g_allowedByExact.end()) return true;
+    if (!canonFull.empty() && g_allowedByCanon.find(canonFull) != g_allowedByCanon.end()) return true;
+    return false;
+}
+
+void assertExecutableRegistered(const char* api, const ExecOptions& o) {
+    if (o.argv.empty()) return;
+    std::string resolved = resolveProgramFullPath(o.argv[0], o);
+    std::string canon = resolved.empty() ? "" : canonicalizeExecPath(resolved);
+
+    std::lock_guard<std::mutex> lk(g_allowlistMutex);
+    g_observedExecutions.push_back(resolved.empty() ? o.argv[0] : resolved);
+
+    if (!g_execAllowlistEnforced.load(std::memory_order_acquire)) {
+        return;
+    }
+    auto abortUnregistered = [&](const std::string& rawTok, const std::string& resP, const std::string& canP, const char* note) {
+        std::fprintf(stderr,
+            "FATAL [E_UNREGISTERED_EXECUTABLE]: C++20 microkernel aborted execution of unregistered command!\n"
+            "  api            : %s (%s)\n"
+            "  raw_argv       : %s\n"
+            "  resolved_path  : %s\n"
+            "  canonical_path : %s\n"
+            "  registered_cnt : %zu\n",
+            api, note,
+            rawTok.c_str(),
+            resP.empty() ? "<UNRESOLVED>" : resP.c_str(),
+            canP.empty() ? "<UNRESOLVED>" : canP.c_str(),
+            g_allowedByExact.size());
+        std::fflush(stderr);
+        std::abort();
+    };
+
+    if (!isRegisteredUnlocked(resolved, canon)) {
+        abortUnregistered(o.argv[0], resolved, canon, "primary executable not registered by full path");
+    }
+
+    // Also inspect `env` wrapper invocations (e.g. `/usr/bin/env <target>`) so an
+    // unregistered command cannot hide behind an indirection wrapper!
+    std::string base = fs::path(resolved).filename().string();
+#if defined(_WIN32)
+    for (char& c : base) if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+#endif
+    if (base == "env" || base == "env.exe") {
+        for (std::size_t i = 1; i < o.argv.size(); ++i) {
+            const std::string& tok = o.argv[i];
+            if (tok == "--") {
+                if (i + 1 < o.argv.size()) {
+                    std::string wr = resolveProgramFullPath(o.argv[i + 1], o);
+                    std::string wc = wr.empty() ? "" : canonicalizeExecPath(wr);
+                    if (!isRegisteredUnlocked(wr, wc)) {
+                        abortUnregistered(o.argv[i + 1], wr, wc, "wrapped target after env -- not registered");
+                    }
+                }
+                break;
+            }
+            if (!tok.empty() && tok[0] == '-') continue;
+            if (tok.find('=') != std::string::npos) continue;
+            std::string wr = resolveProgramFullPath(tok, o);
+            std::string wc = wr.empty() ? "" : canonicalizeExecPath(wr);
+            if (!isRegisteredUnlocked(wr, wc)) {
+                abortUnregistered(tok, wr, wc, "wrapped target after env not registered");
+            }
+            break;
+        }
+    }
+}
+
+void installKernelNoSpawnGuard() {
+#if defined(_WIN32)
+    HANDLE hJob = CreateJobObjectW(nullptr, nullptr);
+    if (hJob) {
+        JOBOBJECT_EXTENDED_LIMIT_INFORMATION jeli{};
+        jeli.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_ACTIVE_PROCESS;
+        jeli.BasicLimitInformation.ActiveProcessLimit = 1;
+        if (SetInformationJobObject(hJob, JobObjectExtendedLimitInformation, &jeli, sizeof(jeli)) &&
+            AssignProcessToJobObject(hJob, GetCurrentProcess())) {
+            g_formalJobHandle = hJob;
+            g_formalKernelGuard = "win32-job-object(ActiveProcessLimit=1)";
+            return;
+        }
+        CloseHandle(hJob);
+    }
+    g_formalKernelGuard = "win32-job-object(nested-or-restricted)+cpp-abort";
+#elif defined(__linux__)
+#if defined(SECCOMP_RET_KILL_PROCESS)
+    constexpr uint32_t kKillAction = SECCOMP_RET_KILL_PROCESS;
+#else
+    constexpr uint32_t kKillAction = SECCOMP_RET_KILL;
+#endif
+#if defined(__BYTE_ORDER__) && defined(__ORDER_BIG_ENDIAN__) && (__BYTE_ORDER__ == __ORDER_BIG_ENDIAN__)
+    constexpr uint32_t kCloneFlagsLowOffset = static_cast<uint32_t>(offsetof(struct seccomp_data, args[0]) + 4);
+#else
+    constexpr uint32_t kCloneFlagsLowOffset = static_cast<uint32_t>(offsetof(struct seccomp_data, args[0]));
+#endif
+#ifndef CLONE_THREAD
+    constexpr uint32_t kCloneThreadFlag = 0x00010000U;
+#else
+    constexpr uint32_t kCloneThreadFlag = static_cast<uint32_t>(CLONE_THREAD);
+#endif
+    std::vector<struct sock_filter> prog;
+#if defined(__x86_64__)
+    constexpr uint32_t kAuditArch = AUDIT_ARCH_X86_64;
+#elif defined(__aarch64__)
+    constexpr uint32_t kAuditArch = AUDIT_ARCH_AARCH64;
+#elif defined(__riscv) && (__riscv_xlen == 64) && defined(AUDIT_ARCH_RISCV64)
+    constexpr uint32_t kAuditArch = AUDIT_ARCH_RISCV64;
+#else
+    constexpr uint32_t kAuditArch = 0;
+#endif
+    if (kAuditArch != 0) {
+        prog.push_back(BPF_STMT(BPF_LD | BPF_W | BPF_ABS, static_cast<uint32_t>(offsetof(struct seccomp_data, arch))));
+        prog.push_back(BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, kAuditArch, 1, 0));
+        prog.push_back(BPF_STMT(BPF_RET | BPF_K, kKillAction));
+    }
+    prog.push_back(BPF_STMT(BPF_LD | BPF_W | BPF_ABS, static_cast<uint32_t>(offsetof(struct seccomp_data, nr))));
+
+    auto banSyscall = [&](uint32_t nr) {
+        prog.push_back(BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, nr, 0, 1));
+        prog.push_back(BPF_STMT(BPF_RET | BPF_K, kKillAction));
+    };
+#ifdef SYS_execve
+    banSyscall(static_cast<uint32_t>(SYS_execve));
+#endif
+#ifdef SYS_execveat
+    banSyscall(static_cast<uint32_t>(SYS_execveat));
+#endif
+#ifdef SYS_fork
+    banSyscall(static_cast<uint32_t>(SYS_fork));
+#endif
+#ifdef SYS_vfork
+    banSyscall(static_cast<uint32_t>(SYS_vfork));
+#endif
+#ifdef SYS_clone3
+    // Return ENOSYS on clone3 so glibc pthread_create falls back to SYS_clone (where
+    // CLONE_THREAD is verified), while any non-thread fork/posix_spawn fallback is KILLED.
+    prog.push_back(BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, static_cast<uint32_t>(SYS_clone3), 0, 1));
+    prog.push_back(BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (static_cast<uint32_t>(ENOSYS) & SECCOMP_RET_DATA)));
+#endif
+#ifdef SYS_clone
+    // Allow thread creation (`CLONE_THREAD`) while killing any process fork/spawn via `clone`.
+    prog.push_back(BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, static_cast<uint32_t>(SYS_clone), 0, 3));
+    prog.push_back(BPF_STMT(BPF_LD | BPF_W | BPF_ABS, kCloneFlagsLowOffset));
+    prog.push_back(BPF_JUMP(BPF_JMP | BPF_JSET | BPF_K, kCloneThreadFlag, 1, 0));
+    prog.push_back(BPF_STMT(BPF_RET | BPF_K, kKillAction));
+#endif
+    prog.push_back(BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ALLOW));
+
+    struct sock_fprog fprog {};
+    fprog.len = static_cast<unsigned short>(prog.size());
+    fprog.filter = prog.data();
+
+    if (::prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) == 0 &&
+        ::prctl(PR_SET_SECCOMP, SECCOMP_MODE_FILTER, &fprog) == 0) {
+        g_formalKernelGuard = "linux-seccomp-bpf(KILL:execve,execveat,fork,vfork,clone3,non-thread-clone)";
+    } else {
+        g_formalKernelGuard = "linux-seccomp-bpf(unavailable;cpp-abort-active)";
+    }
+#else
+    g_formalKernelGuard = "posix-cpp-abort-latch";
+#endif
+}
+
+void assertNotFormalNoExec(const char* api, const std::vector<std::string>& argv) {
+    if (g_formalNoExecMode.load(std::memory_order_acquire)) {
+        std::fprintf(stderr,
+            "FATAL [E_FORMAL_REAL_PROCESS_FORBIDDEN]: C++20 microkernel aborted real process spawn in %s "
+            "(argv[0]='%s') during formal verification! Port/plugin failed to short-circuit execution.\n",
+            api, argv.empty() ? "<empty>" : argv[0].c_str());
+        std::fflush(stderr);
+        std::abort();
+    }
+}
 
 #if defined(_WIN32)
 
@@ -668,6 +951,8 @@ void applyPosixLimits(const ProcessLimits& lim) {
 // ---------------------------------------------------------------- execute ----
 
 ExecResult execute(const ExecOptions& o) {
+    assertNotFormalNoExec("Process::execute", o.argv);
+    assertExecutableRegistered("Process::execute", o);
     ExecResult result;
     if (o.argv.empty()) {
         result.code = 127;
@@ -934,6 +1219,8 @@ ExecResult execute(const ExecOptions& o) {
 // ---------------------------------------------------------------- channels ---
 
 ChannelHandle spawnChannel(const ExecOptions& o) {
+    assertNotFormalNoExec("Process::spawnChannel", o.argv);
+    assertExecutableRegistered("Process::spawnChannel", o);
     ChannelHandle h;
     if (o.argv.empty()) return h;
 
@@ -1123,6 +1410,8 @@ ChannelHandle spawnChannel(const ExecOptions& o) {
 }
 
 int64_t spawnBackground(const ExecOptions& o) {
+    assertNotFormalNoExec("Process::spawnBackground", o.argv);
+    assertExecutableRegistered("Process::spawnBackground", o);
     ChannelHandle h = spawnChannel(o);
     return h.id;
 }
@@ -1808,6 +2097,109 @@ bool isInterrupted() {
 
 void setInterrupted(bool v) {
     g_interruptedFlag.store(v, std::memory_order_release);
+}
+
+void lockFormalNoExecMode() {
+    std::lock_guard<std::mutex> lk(g_formalGuardMutex);
+    if (!g_formalNoExecMode.exchange(true, std::memory_order_acq_rel)) {
+        installKernelNoSpawnGuard();
+    }
+}
+
+bool isFormalNoExecMode() {
+    return g_formalNoExecMode.load(std::memory_order_acquire);
+}
+
+std::string formalKernelGuardStatus() {
+    std::lock_guard<std::mutex> lk(g_formalGuardMutex);
+    return g_formalKernelGuard;
+}
+
+bool registerAllowedExecutable(const std::string& fullPath,
+                               const std::string& source,
+                               const std::string& owner,
+                               std::string& outErr) {
+    if (fullPath.empty()) {
+        outErr = "E_EXEC_ALLOWLIST_REQUIRES_FULL_PATH: empty executable path";
+        return false;
+    }
+    if (fullPath.find('*') != std::string::npos || fullPath.find('?') != std::string::npos) {
+        outErr = "E_EXEC_ALLOWLIST_WILDCARD_FORBIDDEN: wildcard executable registration is strictly forbidden ('" + fullPath + "')";
+        return false;
+    }
+    char lastCh = fullPath.back();
+    if (lastCh == '/' || lastCh == '\\') {
+        outErr = "E_EXEC_ALLOWLIST_DIR_FORBIDDEN: registering a directory is strictly forbidden; register individual executable files only ('" + fullPath + "')";
+        return false;
+    }
+    fs::path p(fullPath);
+    if (!p.is_absolute()) {
+        outErr = "E_EXEC_ALLOWLIST_REQUIRES_FULL_PATH: must register absolute full path, not bare command name ('" + fullPath + "')";
+        return false;
+    }
+    std::error_code ec;
+    if (fs::is_directory(p, ec) && !ec) {
+        outErr = "E_EXEC_ALLOWLIST_DIR_FORBIDDEN: registering a directory is strictly forbidden; register individual executable files only ('" + fullPath + "')";
+        return false;
+    }
+    std::string exact = normalizeExecPathKey(fullPath);
+    std::string canon = canonicalizeExecPath(exact);
+    RegisteredExecutable rec{exact, canon, source.empty() ? "unknown" : source, owner.empty() ? "unknown" : owner};
+    std::lock_guard<std::mutex> lk(g_allowlistMutex);
+    g_allowedByExact[exact] = rec;
+    if (!canon.empty()) {
+        g_allowedByCanon[canon] = rec;
+    }
+    if (source == "self") {
+        g_selfExeRegistered = exact;
+    }
+    return true;
+}
+
+void clearAllowedExecutables(const std::string& selfExePath) {
+    std::lock_guard<std::mutex> lk(g_allowlistMutex);
+    std::string keepSelf = selfExePath.empty() ? g_selfExeRegistered : normalizeExecPathKey(selfExePath);
+    g_allowedByExact.clear();
+    g_allowedByCanon.clear();
+    if (!keepSelf.empty()) {
+        std::string canon = canonicalizeExecPath(keepSelf);
+        RegisteredExecutable rec{keepSelf, canon, "self", "gcpkg-self"};
+        g_allowedByExact[keepSelf] = rec;
+        if (!canon.empty()) g_allowedByCanon[canon] = rec;
+        g_selfExeRegistered = keepSelf;
+    }
+}
+
+void setExecAllowlistEnforced(bool enabled) {
+    if (!enabled) {
+        std::fprintf(stderr,
+            "FATAL [E_SECURITY_POLICY_VIOLATION]: disabling the C++20 full-path executable allowlist is strictly forbidden!\n");
+        std::fflush(stderr);
+        std::abort();
+    }
+    g_execAllowlistEnforced.store(true, std::memory_order_release);
+}
+
+bool isExecAllowlistEnforced() {
+    return g_execAllowlistEnforced.load(std::memory_order_acquire);
+}
+
+std::vector<RegisteredExecutable> listAllowedExecutables() {
+    std::lock_guard<std::mutex> lk(g_allowlistMutex);
+    std::vector<RegisteredExecutable> out;
+    out.reserve(g_allowedByExact.size());
+    for (const auto& kv : g_allowedByExact) {
+        out.push_back(kv.second);
+    }
+    std::sort(out.begin(), out.end(), [](const RegisteredExecutable& a, const RegisteredExecutable& b) {
+        return a.exact_path < b.exact_path;
+    });
+    return out;
+}
+
+std::vector<std::string> listObservedExecutions() {
+    std::lock_guard<std::mutex> lk(g_allowlistMutex);
+    return g_observedExecutions;
 }
 
 }  // namespace gcpkg

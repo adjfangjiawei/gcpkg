@@ -91,10 +91,10 @@ function M.verify_runtime_closure(allManifests, rootKey, visited)
                 end
                 local expContent = ref.expected_content_digest or ref.content_digest
                 local expManifest = ref.expected_manifest_digest or ref.manifest_digest
-                if expContent and dm.content_digest ~= expContent then
+                if expContent and expContent ~= "" and dm.content_digest ~= expContent then
                     return false, "E_ARTIFACT_CONTENT_CONFLICT: '" .. tostring(refKey) .. "' content_digest mismatch"
                 end
-                if expManifest and dm.manifest_digest ~= expManifest then
+                if expManifest and expManifest ~= "" and dm.manifest_digest ~= expManifest then
                     return false, "E_ARTIFACT_CONTENT_CONFLICT: '" .. tostring(refKey) .. "' manifest_digest mismatch"
                 end
             end
@@ -252,6 +252,9 @@ local function new_empty_scope(st, allManifests, closureKeys, opts)
     local function add_prefix_list(keys)
         for _, k in ipairs(keys or {}) do
             local m = allManifests[k]
+            if m then
+                exec.register_manifest_executables(m)
+            end
             if m and m.prefix and m.prefix ~= "" and not seenRead[m.prefix] then
                 seenRead[m.prefix] = true
                 readRoots[#readRoots + 1] = m.prefix
@@ -558,6 +561,8 @@ function ScopeMT:exec(cmd, opts)
     if self.permissions and self.permissions.exec == false then
         error("E_SANDBOX_VIOLATION: process execution denied by permissions.exec=false")
     end
+    -- Strictly enforce C++20 full-path executable allowlist for EVERY plugin/port invocation!
+    exec.set_allowlist_enforced(true)
     return exec.run(cmd, prepare_exec_opts(self, opts))
 end
 
@@ -565,6 +570,7 @@ function ScopeMT:capture(cmd, opts)
     if self.permissions and self.permissions.exec == false then
         error("E_SANDBOX_VIOLATION: process capture denied by permissions.exec=false")
     end
+    exec.set_allowlist_enforced(true)
     return exec.capture(cmd, prepare_exec_opts(self, opts))
 end
 
@@ -572,6 +578,7 @@ function ScopeMT:spawn_channel(cmd, opts)
     if self.permissions and self.permissions.exec == false then
         error("E_SANDBOX_VIOLATION: process channel spawn denied by permissions.exec=false")
     end
+    exec.set_allowlist_enforced(true)
     return exec.spawn_channel(cmd, prepare_exec_opts(self, opts))
 end
 

@@ -690,6 +690,94 @@ local cycGraph = { A = { deps = { "B" } }, B = { deps = { "A" } } }
 local okAcyc2, cycPath = graph.verify_acyclic(cycGraph, function(r) return r.deps end)
 check("verify_acyclic rejects cycle A -> B -> A", okAcyc2 == false and type(cycPath) == "table" and #cycPath >= 3)
 
+-------------------------------------------------------------------------------
+-- 8. Virtual Local & Remote Simulator (`gcpkg.sim_env`), IntentLedger & Formal
+-------------------------------------------------------------------------------
+local sim_env = require("gcpkg.sim_env")
+local formal = require("gcpkg.formal")
+
+-- 8a. C++ stdlib & libc ABI state compatibility across local & remote hosts
+local w = sim_env.new_world({
+    local_facts = { os = "linux", arch = "x86_64", libc = "glibc", max_glibc = "2.38", stdlib = "libstdc++", max_glibcxx = "3.4.32", cxx11_abi = 1 },
+})
+local modernCxxAbi = {
+    os = "linux", arch = "x86_64", libc = "glibc", min_glibc = "2.38",
+    stdlib = "libstdc++", min_glibcxx = "3.4.32", cxx11_abi = 1,
+}
+local okLocalAbi = sim_env.check_host_abi_compat(modernCxxAbi, w.local_host)
+check("sim_env: modern C++ artifact compatible with local glibc 2.38 / GLIBCXX_3.4.32", okLocalAbi == true)
+
+local okOldRem, oldRemDiags = sim_env.check_host_abi_compat(modernCxxAbi, w:remote("remote-prod-glibc231"))
+check("sim_env: modern C++ artifact rejected on remote-prod-glibc231 (E_GLIBC_TOO_OLD / E_GLIBCXX_TOO_OLD)",
+    okOldRem == false and #oldRemDiags >= 2)
+
+-- Store-provided libstdc++ deployed to remote resolves GLIBCXX drift!
+w:remote("remote-prod-glibc231"):register_store_runtime("libstdc++", { max_glibcxx = "3.4.32", max_cxxabi = "1.3.15", cxx11_abi = 1, provider = "store" })
+local okAfterStore = sim_env.check_host_abi_compat({ os = "linux", arch = "x86_64", libc = "glibc", min_glibc = "2.31", stdlib = "libstdc++", min_glibcxx = "3.4.32", cxx11_abi = 1 }, w:remote("remote-prod-glibc231"))
+check("sim_env: deploying store-provided libstdc++ satisfies remote GLIBCXX_3.4.32", okAfterStore == true)
+
+-- Link-closure C++ stdlib mixing detection (`libstdc++` vs `libc++`, `CXX11_ABI=0` vs `1`, MSVC `/MD` vs `/MT`)
+local okMix1, mixD1 = sim_env.check_link_closure_stdlib({ { port_id = "a", abi = { stdlib = "libstdc++" } }, { port_id = "b", abi = { stdlib = "libc++" } } })
+check("sim_env: detects libstdc++ vs libc++ mix in single link closure", okMix1 == false and mixD1[1].code == "E_CXX_STDLIB_MISMATCH")
+local okMix2, mixD2 = sim_env.check_link_closure_stdlib({ { port_id = "a", abi = { stdlib = "libstdc++", cxx11_abi = 1 } }, { port_id = "b", abi = { stdlib = "libstdc++", cxx11_abi = 0 } } })
+check("sim_env: detects CXX11_ABI=1 vs 0 mix in single link closure", okMix2 == false and mixD2[1].code == "E_CXX11_ABI_MISMATCH")
+local okMix3, mixD3 = sim_env.check_link_closure_stdlib({ { port_id = "a", abi = { stdlib = "msvc-stl", crt_linkage = "MD" } }, { port_id = "b", abi = { stdlib = "msvc-stl", crt_linkage = "MT" } } })
+check("sim_env: detects MSVC /MD vs /MT mix in single link closure", okMix3 == false and mixD3[1].code == "E_MSVC_CRT_MIX")
+
+-- 8b. Boundary #24 GPU cross-host: GPU-less local builds, GPU remote passes, GPU-less remote fails closed
+local cudaAbi = { os = "linux", arch = "x86_64", requires_cuda = true, cuda_version = "12.4", min_nvidia_driver = "550.54" }
+check("sim_env: CUDA artifact passes on remote-gpu-cuda (driver 550.54.14)", sim_env.check_host_abi_compat(cudaAbi, w:remote("remote-gpu-cuda")) == true)
+local okNoGpu, noGpuDiags = sim_env.check_host_abi_compat(cudaAbi, w:remote("remote-prod-glibc231"))
+check("sim_env: CUDA artifact fails closed on GPU-less remote with E_GPU_DRIVER_MISSING", okNoGpu == false and noGpuDiags[1].code == "E_GPU_DRIVER_MISSING")
+
+-- 8c. VirtualStore power_loss crash + orphan recovery + remote_crash zero-dangling-manifest invariant!
+local wCrash = sim_env.new_world({ faults = { remote_crash = true } })
+local sLeaf = "/__gcpkg_sim__/stage/leaf"
+wCrash.local_host.vfs.write(sLeaf .. "/lib/libleaf.so", "LEAF_BYTES")
+local mLeaf = wCrash.local_host.store:commit_staged("tx-1", "leaf-k1", sLeaf, { name = "ports/leaf", portable = true, scope = "store" })
+local sApp = "/__gcpkg_sim__/stage/app"
+wCrash.local_host.vfs.write(sApp .. "/bin/app", "APP_BYTES")
+local mApp = wCrash.local_host.store:commit_staged("tx-2", "app-k2", sApp, { name = "ports/app", portable = true, scope = "store", runtime_dep_keys = { mLeaf.key } })
+local okDepCrash, errDepCrash = pcall(function() return wCrash:deploy_closure("remote-gpu-cuda", { mLeaf.key, mApp.key }) end)
+check("sim_env: remote_crash aborts deploy with E_REMOTE_TRANSPORT_FAILED",
+    (not okDepCrash) and tostring(errDepCrash):find("E_REMOTE_TRANSPORT_FAILED", 1, true) ~= nil)
+local okRemInt = wCrash:remote("remote-gpu-cuda").store:verify_integrity()
+check("sim_env: crashed remote store preserves 100% integrity (zero dangling manifests)", okRemInt == true)
+
+local wPwr = sim_env.new_world({ faults = { power_loss = true } })
+local sPwr = "/__gcpkg_sim__/stage/pwr"
+wPwr.local_host.vfs.write(sPwr .. "/bin/x", "X")
+local okPwr, errPwr = pcall(function() return wPwr.local_host.store:commit_staged("tx-pwr", "pwr-k1", sPwr, { name = "ports/pwr" }, { faults = { power_loss = true } }) end)
+check("sim_env: power_loss crashes between pkg rename and manifest publish", (not okPwr) and tostring(errPwr):find("E_TRANSACTION_ABORTED", 1, true) ~= nil)
+check("sim_env: uncommitted pkg invisible to store readers", wPwr.local_host.store:has_committed("pwr-k1") == false)
+local swept = wPwr.local_host.store:recover_orphans()
+check("sim_env: recover_orphans sweeps orphaned pkg cleanly", #swept == 1 and swept[1] == "pwr-k1" and wPwr.local_host.store:verify_integrity() == true)
+
+-- 8d. IntentLedger recording & counterfactual diffing
+local wA = sim_env.new_world({ local_facts = { os = "linux", arch = "x86_64", libc = "glibc", stdlib = "libstdc++" } })
+local ia = wA:port_intent_api("ports/demo")
+ia.fetch("https://example.org/demo-1.0.tar.gz", "abcd1234")
+ia.exec({ "clang++", "-stdlib=libstdc++", "demo.cpp" })
+ia.abi({ stdlib = "libstdc++", min_glibcxx = "3.4.32" })
+
+local wB = sim_env.new_world({ local_facts = { os = "linux", arch = "x86_64", libc = "musl", stdlib = "libc++" } })
+local ib = wB:port_intent_api("ports/demo")
+ib.fetch("https://example.org/demo-1.0.tar.gz", "abcd1234")
+ib.exec({ "clang++", "-stdlib=libc++", "demo.cpp" })
+ib.abi({ stdlib = "libc++" })
+
+local idiff = wA.intents:diff(wB.intents, "ports/demo")
+check("IntentLedger records port intents and computes deterministic counterfactual diff",
+    #ia.list() >= 3 and idiff.changed == true and ia.digest() ~= ib.digest())
+
+-- 8e. Formal CLI spec parsers
+local pe = formal.parse_env_spec("os=linux,arch=aarch64,libc=musl,@http=plugins/acquire/curl-http,mode=source,features=shared+tls")
+check("formal.parse_env_spec parses facts, @provider, mode, and features",
+    pe.facts.os == "linux" and pe.facts.arch == "aarch64" and pe.facts.libc == "musl"
+    and pe.providers["@http"] == "plugins/acquire/curl-http" and pe.mode == "source" and #pe.features == 2)
+local pm = formal.parse_matrix_spec("os=linux,macos;libc=glibc,musl")
+check("formal.parse_matrix_spec generates full Cartesian product (2x2=4)", #pm == 4)
+
 -- Cleanup temp dirs
 os.execute("rm -rf '" .. tmpDir .. "' '" .. mechDir .. "' '" .. visRoot .. "' '" .. stDir .. "'")
 

@@ -10,6 +10,31 @@ return {
             return ctx.use("plugins/recipe").resolve_inputs(ctx)
         end
     end,
+    formal_install = function(ctx)
+        local vfs = ctx.fs
+        local rt = ctx.runtime or {}
+        if ctx.sim and ctx.mode_def and ctx.mode_def.source then
+            ctx.sim:fetch_source(ctx.mode_def.source.url or "virtual://pkgconf", ctx.mode_def.source.sha256, {
+                cached = (ctx.mode_def.source.sha256 ~= nil and ctx.mode_def.source.sha256 ~= "" and not (ctx.faults and ctx.faults.network_down)),
+            })
+        end
+        local isShared = (ctx.features and ctx.features.shared == true)
+        local libDir = util.join(ctx.prefix, "lib")
+        local incDir = util.join(ctx.prefix, "include", "pkgconf", "libpkgconf")
+        vfs.mkdirs(libDir); vfs.mkdirs(incDir)
+        local libFile = isShared and ((rt.os == "windows") and "pkgconf.dll" or ((rt.os == "macos") and "libpkgconf.5.dylib" or "libpkgconf.so.5.0.0")) or "libpkgconf.a"
+        vfs.write(util.join(libDir, libFile), "VIRTUAL_C_LIB:libpkgconf@" .. tostring(ctx.version))
+        vfs.write(util.join(incDir, "libpkgconf.h"), "// formal libpkgconf header\n")
+        local finalPfx = ctx.final_prefix or ctx.prefix
+        ctx.record_effect("formal.libpkgconf_build", { shared = isShared, os = rt.os, libc = rt.libc })
+        return {
+            linkage = isShared and "shared" or "static",
+            includes = { util.join(finalPfx, "include"), util.join(finalPfx, "include", "pkgconf") },
+            libdirs = { util.join(finalPfx, "lib") },
+            libs = { "pkgconf" },
+            abi_requirements = { os = rt.os, arch = rt.arch, libc = rt.libc, min_glibc = (rt.libc == "glibc") and rt.max_glibc or nil },
+        }
+    end,
     build = function(ctx)
         local fs = ctx.fs
         local acq = ctx.use("plugins/acquire/source-acquire")

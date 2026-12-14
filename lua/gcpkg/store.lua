@@ -158,7 +158,7 @@ end
 function M.compute_manifest_digest(manifest)
     local clean = {}
     for k, v in pairs(manifest or {}) do
-        if k ~= "prefix" and k ~= "installed_at" and k ~= "manifest_digest" and k ~= "install_state" then
+        if k ~= "prefix" and k ~= "installed_at" and k ~= "retired_at" and k ~= "manifest_digest" and k ~= "install_state" then
             clean[tostring(k)] = v
         end
     end

@@ -24,6 +24,7 @@ local plugins = require("gcpkg.plugins")
 local runner = require("gcpkg.runner")
 local inspect = require("gcpkg.inspect")
 local safety = require("gcpkg.safety")
+local formal = require("gcpkg.formal")
 local log = require("gcpkg.log")
 local sys = gcpkg.sys
 local M = {}
@@ -56,6 +57,7 @@ local function print_help(st)
     print("  config [show|get|set|provider|mode|pin] Manage store-scoped config, providers, modes & pins")
     print("  gc [--prune] [--clean-build] [--cache] [--registry-cache] [--dry-run] Clean stale/orphaned store artifacts (lease-safe)")
     print("  verify                  Verify store manifests, prefixes, host_id/liveness, closures, pins, and hashes")
+    print("  formal-test <port>...   Zero-install formal all-branch & counterfactual env verification (--env/--if/--matrix/--preset/--all-modes/--all-features/--all-ports/--json)")
     print("  help                    Show this help message")
 
     if st then
@@ -132,6 +134,19 @@ local function parse_args(argv)
         verify_runtime = false,
         verify_development = false,
         verify_bindings = false,
+        envs = {},
+        counterfactuals = {},
+        matrices = {},
+        preset = nil,
+        all_modes = false,
+        all_features = false,
+        all_ports = false,
+        discover_all = false,
+        require_formal_hook = false,
+        faults = {},
+        fault_matrix = false,
+        sim_remotes = {},
+        fail_fast = false,
     }
     local cmd = nil
     local rest = {}
@@ -271,6 +286,47 @@ local function parse_args(argv)
             i = i + 1; opts.policy = argv[i]
         elseif util.startswith(a, "--policy=") then
             opts.policy = a:sub(10)
+        elseif a == "--env" then
+            i = i + 1; if argv[i] then opts.envs[#opts.envs + 1] = argv[i] end
+        elseif util.startswith(a, "--env=") then
+            opts.envs[#opts.envs + 1] = a:sub(7)
+        elseif a == "--if" then
+            i = i + 1; if argv[i] then opts.counterfactuals[#opts.counterfactuals + 1] = argv[i] end
+        elseif util.startswith(a, "--if=") then
+            opts.counterfactuals[#opts.counterfactuals + 1] = a:sub(6)
+        elseif a == "--matrix" then
+            i = i + 1; if argv[i] then opts.matrices[#opts.matrices + 1] = argv[i] end
+        elseif util.startswith(a, "--matrix=") then
+            opts.matrices[#opts.matrices + 1] = a:sub(10)
+        elseif a == "--preset" then
+            i = i + 1; opts.preset = argv[i]
+        elseif util.startswith(a, "--preset=") then
+            opts.preset = a:sub(10)
+        elseif a == "--all-modes" or a == "--all-branches" then
+            opts.all_modes = true
+            if a == "--all-branches" then opts.all_features = true end
+        elseif a == "--all-features" then
+            opts.all_features = true
+        elseif a == "--all-ports" then
+            opts.all_ports = true
+        elseif a == "--discover-all" then
+            opts.discover_all = true
+            opts.all_modes = true
+            opts.all_features = true
+        elseif a == "--require-formal-hook" then
+            opts.require_formal_hook = true
+        elseif a == "--fault" then
+            i = i + 1; if argv[i] then opts.faults[#opts.faults + 1] = argv[i] end
+        elseif util.startswith(a, "--fault=") then
+            opts.faults[#opts.faults + 1] = a:sub(9)
+        elseif a == "--fault-matrix" then
+            opts.fault_matrix = true
+        elseif a == "--sim-remote" then
+            i = i + 1; if argv[i] then opts.sim_remotes[#opts.sim_remotes + 1] = argv[i] end
+        elseif util.startswith(a, "--sim-remote=") then
+            opts.sim_remotes[#opts.sim_remotes + 1] = a:sub(14)
+        elseif a == "--fail-fast" then
+            opts.fail_fast = true
         elseif a == "--build-id" then
             i = i + 1; opts.build_id = argv[i]
         elseif util.startswith(a, "--build-id=") then
@@ -963,6 +1019,62 @@ function M.main(argv)
             end
         end
         return 0
+    end
+
+    -- `formal-test`: zero-install formal all-branch & counterfactual system-env verification!
+    if cmd == "formal-test" then
+        -- Irreversibly lock C++20 microkernel formal guard (hard-aborts ANY real OS process spawn,
+        -- native plugin dlopen, or real disk mutation so broken ports can NEVER bypass short-circuiting!).
+        if sys.lock_formal_mode then sys.lock_formal_mode() end
+        local st = open_store_or_remote(opts, false)
+        local roots = port.resolve_roots({ ports = opts.ports, store = st })
+        local idx = graph.build_index(roots, {
+            store = st,
+            offline = true,
+            allow_insecure_registry = opts.allow_insecure_registry,
+        })
+        local targets = {}
+        if opts.all_ports then
+            targets = util.keys(idx.by_id)
+        else
+            assert(#rest > 0, "usage: gcpkg formal-test <port>... [--env k=v,...] [--if k=v,...] [--matrix k=v1,v2;...] [--preset standard|full] [--all-modes] [--all-features] [--all-branches] [--all-ports] [--discover-all] [--fault-matrix] [--sim-remote name:k=v,...] [--json]")
+            targets = rest
+        end
+        -- Strictly pass `nil` store so baseline facts come ONLY from pure C++ bootstrap hints
+        -- (ZERO real host store plugin probing or host process spawning!).
+        local hostP, tgtP, hostF, tgtF = resolve_profile_facts(nil, opts.target)
+        local report = formal.run(idx, st, targets, {
+            host_profile_id = hostP,
+            target_profile_id = tgtP,
+            host_facts = hostF,
+            target_facts = tgtF,
+            cli_providers = opts.providers,
+            store_providers = config.read_providers(st),
+            store_modes = config.read_modes(st),
+            store_pins = config.read_pins(st),
+            store_options = config.read_options(st),
+            overrides = opts.overrides,
+            mode = opts.mode,
+            features = opts.features,
+            envs = opts.envs,
+            counterfactuals = opts.counterfactuals,
+            matrices = opts.matrices,
+            preset = opts.preset,
+            all_modes = opts.all_modes,
+            all_features = opts.all_features,
+            discover_all = opts.discover_all,
+            require_formal_hook = opts.require_formal_hook,
+            faults = opts.faults,
+            fault_matrix = opts.fault_matrix,
+            sim_remotes = opts.sim_remotes,
+            fail_fast = opts.fail_fast,
+        })
+        if opts.json then
+            print(json.encode(report, true))
+        else
+            formal.print_report(report, opts)
+        end
+        return (report.summary.failed == 0) and 0 or 1
     end
 
     -- `graph` & `explain`: pure 4-tuple DAG planning & REUSE/BUILD_NEW simulation (zero `build.lua` execution!)

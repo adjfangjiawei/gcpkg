@@ -243,7 +243,18 @@ bool parseExec(lua_State* L, bool capture, ExecOptions& o, std::string& err) {
 
 // ---------------------------------------------------------------- process ---
 
+void assertNotFormalProcessApi(const char* api) {
+    if (isFormalNoExecMode()) {
+        std::fprintf(stderr,
+            "FATAL [E_FORMAL_REAL_PROCESS_FORBIDDEN]: C++20 microkernel aborted real process API %s() "
+            "during formal verification! Port/plugin must short-circuit via ctx.sim/ctx.intent.\n", api);
+        std::fflush(stderr);
+        std::abort();
+    }
+}
+
 int l_exec(lua_State* L) {
+    assertNotFormalProcessApi("sys.exec");
     RuntimeConfig* c = configOf(L);
     char errBuf[256] = {0};
     bool hasErr = false;
@@ -273,6 +284,7 @@ int l_exec(lua_State* L) {
 }
 
 int l_capture(lua_State* L) {
+    assertNotFormalProcessApi("sys.capture");
     char errBuf[256] = {0};
     bool hasErr = false;
     {
@@ -293,6 +305,7 @@ int l_capture(lua_State* L) {
 }
 
 int l_spawn_bg(lua_State* L) {
+    assertNotFormalProcessApi("sys.spawn_bg");
     char errBuf[256] = {0};
     bool hasErr = false;
     int64_t id = -1;
@@ -312,6 +325,7 @@ int l_spawn_bg(lua_State* L) {
 }
 
 int l_spawn_channel(lua_State* L) {
+    assertNotFormalProcessApi("sys.spawn_channel");
     char errBuf[256] = {0};
     bool hasErr = false;
     ChannelHandle h;
@@ -644,8 +658,95 @@ int l_read_head(lua_State* L) {
     return 1;
 }
 
+void assertNotFormalRealMutation(const char* op, const char* target) {
+    if (isFormalNoExecMode()) {
+        std::fprintf(stderr,
+            "FATAL [E_FORMAL_REAL_FS_WRITE_FORBIDDEN]: C++20 microkernel aborted real OS filesystem mutation %s('%s') "
+            "during formal verification! Port/plugin must write only to virtual ctx.fs.\n",
+            op, target ? target : "<null>");
+        std::fflush(stderr);
+        std::abort();
+    }
+}
+
+int l_lock_formal_mode(lua_State* L) {
+    lockFormalNoExecMode();
+    lua_pushboolean(L, 1);
+    return 1;
+}
+
+int l_is_formal_mode(lua_State* L) {
+    lua_pushboolean(L, isFormalNoExecMode() ? 1 : 0);
+    return 1;
+}
+
+int l_formal_kernel_guard(lua_State* L) {
+    std::string s = formalKernelGuardStatus();
+    lua_pushlstring(L, s.data(), s.size());
+    return 1;
+}
+
+int l_register_allowed_exec(lua_State* L) {
+    const char* fullPath = luaL_checkstring(L, 1);
+    const char* source = luaL_optstring(L, 2, "store");
+    const char* owner = luaL_optstring(L, 3, "unknown");
+    std::string err;
+    if (!registerAllowedExecutable(fullPath, source, owner, err)) {
+        return luaL_error(L, "%s", err.c_str());
+    }
+    lua_pushboolean(L, 1);
+    return 1;
+}
+
+int l_clear_allowed_exec(lua_State* L) {
+    clearAllowedExecutables();
+    lua_pushboolean(L, 1);
+    return 1;
+}
+
+int l_set_exec_allowlist_enforced(lua_State* L) {
+    bool en = lua_toboolean(L, 1) != 0;
+    setExecAllowlistEnforced(en);
+    lua_pushboolean(L, 1);
+    return 1;
+}
+
+int l_is_exec_allowlist_enforced(lua_State* L) {
+    lua_pushboolean(L, isExecAllowlistEnforced() ? 1 : 0);
+    return 1;
+}
+
+int l_list_allowed_exec(lua_State* L) {
+    auto list = listAllowedExecutables();
+    lua_createtable(L, static_cast<int>(list.size()), 0);
+    for (std::size_t i = 0; i < list.size(); ++i) {
+        lua_createtable(L, 0, 4);
+        lua_pushlstring(L, list[i].exact_path.data(), list[i].exact_path.size());
+        lua_setfield(L, -2, "path");
+        lua_pushlstring(L, list[i].canonical_path.data(), list[i].canonical_path.size());
+        lua_setfield(L, -2, "canonical_path");
+        lua_pushlstring(L, list[i].source.data(), list[i].source.size());
+        lua_setfield(L, -2, "source");
+        lua_pushlstring(L, list[i].owner.data(), list[i].owner.size());
+        lua_setfield(L, -2, "owner");
+        lua_rawseti(L, -2, static_cast<lua_Integer>(i + 1));
+    }
+    return 1;
+}
+
+int l_list_observed_exec(lua_State* L) {
+    auto list = listObservedExecutions();
+    lua_createtable(L, static_cast<int>(list.size()), 0);
+    for (std::size_t i = 0; i < list.size(); ++i) {
+        lua_pushlstring(L, list[i].data(), list[i].size());
+        lua_rawseti(L, -2, static_cast<lua_Integer>(i + 1));
+    }
+    return 1;
+}
+
 int l_write(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
+    assertNotFormalRealMutation("fs.write", path);
     std::size_t len = 0;
     const char* data = luaL_checklstring(L, 2, &len);
     std::FILE* fp = openUtf8File(path, "wb");
@@ -659,6 +760,7 @@ int l_write(lua_State* L) {
 
 int l_append(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
+    assertNotFormalRealMutation("fs.append", path);
     std::size_t len = 0;
     const char* data = luaL_checklstring(L, 2, &len);
     std::FILE* fp = openUtf8File(path, "ab");
@@ -671,14 +773,17 @@ int l_append(lua_State* L) {
 }
 
 int l_mkdir(lua_State* L) {
+    const char* path = luaL_checkstring(L, 1);
+    assertNotFormalRealMutation("fs.mkdir", path);
     std::error_code ec;
-    fs::create_directories(fsPathFromUtf8(luaL_checkstring(L, 1)), ec);
+    fs::create_directories(fsPathFromUtf8(path), ec);
     lua_pushboolean(L, ec ? 0 : 1);
     return 1;
 }
 
 int l_rm(lua_State* L) {
     std::string raw = luaL_checkstring(L, 1);
+    assertNotFormalRealMutation("fs.rm", raw.c_str());
     // Boundary #18 / #79: NEVER follow a trailing-slash symlink (`fs::remove_all("/a/link/")`
     // would dereference the symlink and wipe the target directory on POSIX!).
     while (raw.size() > 1 && (raw.back() == '/' || raw.back() == '\\')) {
@@ -701,6 +806,7 @@ int l_rm(lua_State* L) {
 int l_copy(lua_State* L) {
     const char* src = luaL_checkstring(L, 1);
     const char* dst = luaL_checkstring(L, 2);
+    assertNotFormalRealMutation("fs.copy", dst);
     std::error_code ec;
     fs::path dstPath = fsPathFromUtf8(dst);
     if (dstPath.has_parent_path()) fs::create_directories(dstPath.parent_path(), ec);
@@ -712,6 +818,7 @@ int l_copy(lua_State* L) {
 int l_rename(lua_State* L) {
     const char* src = luaL_checkstring(L, 1);
     const char* dst = luaL_checkstring(L, 2);
+    assertNotFormalRealMutation("fs.rename", dst);
 #if defined(_WIN32)
     std::wstring srcW = utf8ToWide(src);
     std::wstring dstW = utf8ToWide(dst);
@@ -936,6 +1043,7 @@ int l_walk_tree(lua_State* L) {
 
 int l_chmod(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
+    assertNotFormalRealMutation("fs.chmod", path);
     lua_Integer mode = luaL_checkinteger(L, 2);
 #if defined(_WIN32)
     (void)path;
@@ -1049,6 +1157,7 @@ int l_realpath(lua_State* L) {
 int l_symlink(lua_State* L) {
     std::string target = luaL_checkstring(L, 1);
     std::string link = luaL_checkstring(L, 2);
+    assertNotFormalRealMutation("fs.symlink", link.c_str());
     std::error_code ec;
     fs::path targetP = fsPathFromUtf8(target);
     fs::path linkP = fsPathFromUtf8(link);
@@ -1742,6 +1851,13 @@ int l_plugin_abi(lua_State* L) {
 
 int l_load_plugin(lua_State* L) {
     const char* rawPath = luaL_checkstring(L, 1);
+    if (isFormalNoExecMode()) {
+        std::fprintf(stderr,
+            "FATAL [E_FORMAL_NATIVE_PLUGIN_FORBIDDEN]: C++20 microkernel aborted native plugin dlopen('%s') "
+            "during formal verification!\n", rawPath ? rawPath : "<null>");
+        std::fflush(stderr);
+        std::abort();
+    }
     const char* reqSym = luaL_checkstring(L, 2);
     const char* abiMode = luaL_optstring(L, 3, "gcpkg_vtable");
     if (!reqSym || !*reqSym) {
@@ -1902,6 +2018,15 @@ void createEnv(lua_State* L, RuntimeConfig* c, bool isWorker) {
     reg(L, c, "stop_pid", l_stop_pid);
     reg(L, c, "sleep_ms", l_sleep_ms);
     reg(L, c, "interrupted", l_interrupted);
+    reg(L, c, "lock_formal_mode", l_lock_formal_mode);
+    reg(L, c, "is_formal_mode", l_is_formal_mode);
+    reg(L, c, "formal_kernel_guard", l_formal_kernel_guard);
+    reg(L, c, "register_allowed_exec", l_register_allowed_exec);
+    reg(L, c, "clear_allowed_exec", l_clear_allowed_exec);
+    reg(L, c, "set_exec_allowlist_enforced", l_set_exec_allowlist_enforced);
+    reg(L, c, "is_exec_allowlist_enforced", l_is_exec_allowlist_enforced);
+    reg(L, c, "list_allowed_exec", l_list_allowed_exec);
+    reg(L, c, "list_observed_exec", l_list_observed_exec);
     reg(L, c, "lock_file", l_lock_file);
     reg(L, c, "unlock_file", l_unlock_file);
     // 2. Filesystem & time
@@ -2167,6 +2292,13 @@ int gcpkg_main(int argc, char** argv) {
 #endif
 
     std::string exe = gcpkg::resolveSelfExe(argc, argv);
+    {
+        std::string regErr;
+        gcpkg::registerAllowedExecutable(exe, "self", "gcpkg-self", regErr);
+        if (gcpkg::envTruthy("GCPKG_STRICT_EXEC_ALLOWLIST")) {
+            gcpkg::setExecAllowlistEnforced(true);
+        }
+    }
 
     gcpkg::RuntimeConfig c;
     c.exe = exe;
@@ -2177,8 +2309,14 @@ int gcpkg_main(int argc, char** argv) {
     c.share = gcpkg::findShare(exe);
     c.roots = gcpkg::initialRoots(c.share);
     c.verbose.store(gcpkg::envTruthy("GCPKG_VERBOSE"), std::memory_order_relaxed);
+    if (gcpkg::envTruthy("GCPKG_FORMAL_MODE")) {
+        gcpkg::lockFormalNoExecMode();
+    }
     for (int i = 1; i < argc; ++i) {
         c.args.emplace_back(argv[i]);
+        if (std::strcmp(argv[i], "formal-test") == 0) {
+            gcpkg::lockFormalNoExecMode();
+        }
     }
 
     lua_State* L = gcpkg::createSandboxedState(&c, /*isWorker=*/false);

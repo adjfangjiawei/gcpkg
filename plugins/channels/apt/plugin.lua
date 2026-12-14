@@ -193,7 +193,7 @@ return {
                     else
                         local blocked, reason = is_essential_or_depended(pkg)
                         if blocked then
-                            if opts.strict_purge_host then
+                            if opts.strict_purge_host and not opts.dry_run then
                                 error("E_HOST_PACKAGE_PROTECTED: apt package '" .. pkg .. "' is protected: " .. tostring(reason))
                             end
                             kept[#kept + 1] = { package = pkg, reason = reason }

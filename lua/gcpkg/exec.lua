@@ -25,6 +25,122 @@ end
 
 local paths = require("gcpkg.paths")
 
+-- Full-path Registered Executable Allowlist API (backed by C++20 Process.cpp hard-abort gate)
+local luaAllowedMirror = {}
+local luaAllowlistEnforced = false
+
+function M.register_allowed_exec(fullPath, source, owner)
+    local p = tostring(fullPath or "")
+    if p == "" or not util.isabs(p) then
+        error("E_EXEC_ALLOWLIST_REQUIRES_FULL_PATH: must register absolute full path, not bare command name ('" .. p .. "')")
+    end
+    if p:find("*", 1, true) or p:find("?", 1, true) then
+        error("E_EXEC_ALLOWLIST_WILDCARD_FORBIDDEN: wildcard executable registration is strictly forbidden ('" .. p .. "')")
+    end
+    local last = p:sub(-1)
+    if last == "/" or last == "\\" or fs.isdir(p) then
+        error("E_EXEC_ALLOWLIST_DIR_FORBIDDEN: registering a directory is strictly forbidden; single-file full-path whitelist only ('" .. p .. "')")
+    end
+    local norm = paths.norm(p)
+    luaAllowedMirror[norm] = { path = norm, canonical_path = norm, source = tostring(source or "store"), owner = tostring(owner or "unknown") }
+    if sys and type(sys.register_allowed_exec) == "function" then
+        sys.register_allowed_exec(norm, tostring(source or "store"), tostring(owner or "unknown"))
+    end
+    return norm
+end
+
+function M.clear_allowed_exec()
+    luaAllowedMirror = {}
+    if sys and type(sys.clear_allowed_exec) == "function" then
+        sys.clear_allowed_exec()
+    end
+end
+
+function M.set_allowlist_enforced(enabled)
+    luaAllowlistEnforced = (enabled == true)
+    if sys and type(sys.set_exec_allowlist_enforced) == "function" then
+        sys.set_exec_allowlist_enforced(luaAllowlistEnforced)
+    end
+end
+
+function M.is_allowlist_enforced()
+    if sys and type(sys.is_exec_allowlist_enforced) == "function" then
+        return sys.is_exec_allowlist_enforced()
+    end
+    return luaAllowlistEnforced
+end
+
+function M.list_allowed_exec()
+    if sys and type(sys.list_allowed_exec) == "function" then
+        return sys.list_allowed_exec()
+    end
+    local out = {}
+    for _, k in ipairs(util.keys(luaAllowedMirror)) do
+        out[#out + 1] = luaAllowedMirror[k]
+    end
+    return out
+end
+
+function M.list_observed_exec()
+    if sys and type(sys.list_observed_exec) == "function" then
+        return sys.list_observed_exec()
+    end
+    return {}
+end
+
+-- Register EVERY executable's EXACT FULL PATH belonging to an installed manifest.
+-- Pure single-file whitelist rule:
+--   - System ports (`scope == "system"`) & plugins (`plugins/*`) are STRICTLY FORBIDDEN
+--     from bulk-registering any directory (`fs.listdir` is NEVER run on host/system dirs
+--     like `/usr/bin`!); they may ONLY register explicitly named individual executable
+--     full paths (`bin_map`, `allowed_executables`, `ext_bin`, `resolved_origin`).
+--   - Store-built non-plugin ports register ONLY individual executable files strictly
+--     inside their own immutable `<store>/pkg/<output_key>/` prefix.
+function M.register_manifest_executables(m)
+    if type(m) ~= "table" then return 0 end
+    local count = 0
+    local src = (m.scope == "system") and "system" or "store"
+    local owner = tostring(m.name or m.key or "unknown")
+    local isPlugin = util.startswith(owner, "plugins/")
+    local function add_file(p)
+        if type(p) == "string" and p ~= "" and util.isabs(p) and not fs.isdir(p) then
+            M.register_allowed_exec(p, src, owner)
+            count = count + 1
+        end
+    end
+    if type(m.bin_map) == "table" then
+        for _, p in pairs(m.bin_map) do add_file(p) end
+    end
+    if type(m.allowed_executables) == "table" then
+        for _, p in ipairs(m.allowed_executables) do add_file(p) end
+    end
+    if type(m.ext_bin) == "string" and m.ext_bin ~= "" then add_file(m.ext_bin) end
+    if type(m.resolved_origin) == "string" and util.isabs(m.resolved_origin) and fs.is_executable(m.resolved_origin) then
+        add_file(m.resolved_origin)
+    end
+    -- NEVER bulk-scan directories for `scope == "system"` or `plugins/*`!
+    if src == "store" and not isPlugin and type(m.prefix) == "string" and m.prefix ~= "" then
+        local dirs = {}
+        if type(m.binaries) == "table" then
+            for _, d in ipairs(m.binaries) do dirs[#dirs + 1] = d end
+        end
+        dirs[#dirs + 1] = util.join(m.prefix, "bin")
+        local seenDir = {}
+        for _, d in ipairs(dirs) do
+            if type(d) == "string" and d ~= "" and not seenDir[d] and paths.is_inside(d, m.prefix) and fs.isdir(d) then
+                seenDir[d] = true
+                for _, entry in ipairs(fs.listdir(d) or {}) do
+                    local full = util.join(d, entry)
+                    if fs.is_executable(full) and not fs.isdir(full) then
+                        add_file(full)
+                    end
+                end
+            end
+        end
+    end
+    return count
+end
+
 local function resolve_in_path(prog, pathEnv, opts)
     if not prog or prog == "" then return "" end
     if prog:find("/", 1, true) or prog:find("\\", 1, true) then

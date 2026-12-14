@@ -113,6 +113,56 @@ function M.make_port(compKey)
                 return ctx.use("plugins/recipe").resolve_inputs(ctx)
             end
         end,
+        formal_install = function(ctx)
+            local vfs = ctx.fs
+            local rt = ctx.runtime or {}
+            local mode = ctx.mode or "source"
+            if mode ~= "source" and mode ~= "builtin" then
+                if ctx.faults and ctx.faults.host_pkg_drifted then
+                    error("E_SYSTEM_PACKAGE_DRIFT: virtual host binding for " .. tostring(ctx.name) .. " drifted")
+                end
+                ctx.record_effect("formal.spirv_cross_channel", { component = compKey, mode = mode })
+                return { includes = {}, libdirs = {}, libs = { comp.lib_name }, binaries = {} }
+            end
+            if ctx.sim and ctx.mode_def and ctx.mode_def.source then
+                ctx.sim:fetch_source(ctx.mode_def.source.url or "virtual://spirv-cross", ctx.mode_def.source.sha256, {
+                    cached = (ctx.mode_def.source.sha256 ~= nil and ctx.mode_def.source.sha256 ~= "" and not (ctx.faults and ctx.faults.network_down)),
+                })
+            end
+            for _, depId in ipairs(comp.deps) do
+                assert(ctx.dep(depId), "E_DEPENDENCY_UNSAT: spirv-cross/" .. compKey .. " missing formally installed dep " .. depId)
+            end
+            local buildShared = not (ctx.features and ctx.features.static)
+            local libDir = util.join(ctx.prefix, "lib")
+            local incDst = util.join(ctx.prefix, "include", "spirv_cross")
+            vfs.mkdirs(libDir); vfs.mkdirs(incDst)
+            local ext = (rt.os == "windows") and (buildShared and ".dll" or ".lib")
+                     or (buildShared and ((rt.os == "macos") and ".dylib" or ".so.0") or ".a")
+            vfs.write(util.join(libDir, "lib" .. comp.lib_name .. ext),
+                "VIRTUAL_CXX_LIB:" .. comp.lib_name .. " stdlib=" .. tostring(rt.stdlib) .. " sources=" .. tostring(#comp.sources))
+            for _, h in ipairs(comp.headers) do
+                vfs.write(util.join(incDst, h), "// formal stub header: " .. h .. "\n")
+            end
+            local finalPfx = ctx.final_prefix or ctx.prefix
+            ctx.record_effect("formal.spirv_cross_build", { component = compKey, shared = buildShared, stdlib = rt.stdlib, sources = #comp.sources })
+            return {
+                includes = { util.join(finalPfx, "include"), util.join(finalPfx, "include", "spirv_cross") },
+                libdirs = { util.join(finalPfx, "lib") },
+                libs = { comp.lib_name },
+                binaries = {},
+                abi_requirements = {
+                    os = rt.os,
+                    arch = rt.arch,
+                    libc = rt.libc,
+                    min_glibc = (rt.libc == "glibc") and rt.max_glibc or nil,
+                    stdlib = rt.stdlib,
+                    min_glibcxx = (rt.stdlib == "libstdc++") and rt.max_glibcxx or nil,
+                    min_cxxabi = (rt.stdlib == "libstdc++") and rt.max_cxxabi or nil,
+                    cxx11_abi = (rt.stdlib == "libstdc++") and rt.cxx11_abi or nil,
+                    crt_linkage = (rt.stdlib == "msvc-stl") and rt.crt_linkage or nil,
+                },
+            }
+        end,
         build = function(ctx)
             if ctx.mode and ctx.mode ~= "source" and ctx.mode ~= "builtin" then
                 if ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.provider then
@@ -138,10 +188,12 @@ function M.make_port(compKey)
             local extraInc = { srcDir }
             local linkLibs = {}
             local linkDirs = {}
+            local depKeys = {}
             local pcReqs = {}
             for _, depId in ipairs(comp.deps) do
                 local dm = ctx.dep(depId)
                 if dm and dm.prefix then
+                    if dm.key then depKeys[#depKeys + 1] = dm.key end
                     extraInc[#extraInc + 1] = util.join(dm.prefix, "include")
                     extraInc[#extraInc + 1] = util.join(dm.prefix, "include", "spirv_cross")
                     linkDirs[#linkDirs + 1] = util.join(dm.prefix, "lib")
@@ -154,17 +206,17 @@ function M.make_port(compKey)
             end
 
             local buildShared = not (ctx.features and ctx.features.static)
-            local res = atomic.build_library(ctx, {
-                name = comp.lib_name,
-                lang = "cxx",
-                cxx_std = 14,
+            local res = atomic.build_atomic_lib(ctx, {
+                lib_name = comp.lib_name,
+                languages = "CXX",
+                cflags = { "-std=c++14" },
                 sources = sources,
-                includes = extraInc,
+                include_dirs = extraInc,
                 defines = comp.defines,
                 link_dirs = linkDirs,
                 link_libs = linkLibs,
+                dep_keys = depKeys,
                 shared = buildShared,
-                static = true,
                 version = "0.60.0",
                 soversion = "0",
             })

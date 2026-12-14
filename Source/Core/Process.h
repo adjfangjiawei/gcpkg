@@ -92,4 +92,36 @@ void unlockFile(int64_t lockId);
 bool isInterrupted();
 void setInterrupted(bool v);
 
+// One-way irreversible formal-verification latch: once locked, installs an
+// OS kernel child-process ban (Linux Seccomp-BPF killing execve/execveat/fork/
+// vfork/clone3/non-thread clone; Windows JobObject ActiveProcessLimit=1) AND
+// immediately aborts (`std::abort`) in C++20 on ANY real process spawn, native
+// plugin dlopen, or real OS disk write so Lua `pcall` can NEVER swallow it.
+void lockFormalNoExecMode();
+bool isFormalNoExecMode();
+std::string formalKernelGuardStatus();
+
+// Full-path Registered Executable Allowlist & Hard-Crash Enforcement:
+// Every executable permitted to be launched by gcpkg, ports, or plugins MUST be
+// registered by its EXACT FULL ABSOLUTE PATH (never a bare command name). When
+// enforced, ANY process spawn (`execute`, `spawnChannel`, `spawnBackground`)
+// whose resolved full path (or wrapped `env` target) is not registered triggers
+// an immediate uncatchable C++20 `std::abort()` (`FATAL [E_UNREGISTERED_EXECUTABLE]`).
+struct RegisteredExecutable {
+    std::string exact_path;
+    std::string canonical_path;
+    std::string source;  // "self" | "store" | "system" | "build_stage"
+    std::string owner;   // e.g. "gcpkg-self" | "ports/pkgconf/cli"
+};
+
+bool registerAllowedExecutable(const std::string& fullPath,
+                               const std::string& source,
+                               const std::string& owner,
+                               std::string& outErr);
+void clearAllowedExecutables(const std::string& selfExePath = "");
+void setExecAllowlistEnforced(bool enabled);
+bool isExecAllowlistEnforced();
+std::vector<RegisteredExecutable> listAllowedExecutables();
+std::vector<std::string> listObservedExecutions();
+
 }  // namespace gcpkg

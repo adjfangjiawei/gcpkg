@@ -499,6 +499,65 @@ return {
             return define(spec)
         end
 
+        local function formal_install_recipe(spec, ctx)
+            spec = spec or {}
+            local mode = ctx.mode or "source"
+            local modeDef = ctx.mode_def or {}
+            local vfs = ctx.fs
+            local rt = ctx.runtime or {}
+            if mode == "external" then
+                if ctx.faults and ctx.faults.host_pkg_drifted then
+                    error("E_EXTERNAL_TOOL_MISSING: simulated external tool missing for " .. tostring(ctx.name))
+                end
+                ctx.record_effect("formal.external_bind", { port = ctx.name, profile = ctx.profile_id })
+                return { binaries = {}, includes = {}, libdirs = {}, libs = {} }
+            elseif modeDef.channel and modeDef.channel.provider then
+                local pkgName = modeDef.channel.package or modeDef.channel.apt or ctx.name
+                if ctx.faults and ctx.faults.host_pkg_drifted then
+                    error("E_SYSTEM_PACKAGE_DRIFT: simulated host package '" .. tostring(pkgName) .. "' drifted/missing")
+                end
+                if ctx.pkg_db then
+                    ctx.pkg_db:install(pkgName, ctx.version, {
+                        allow_host_install = (ctx.target_facts and ctx.target_facts.allow_host_install == true) or true,
+                        faults = ctx.faults,
+                    })
+                end
+                ctx.record_effect("formal.channel_bind", { provider = modeDef.channel.provider, package = pkgName })
+                return { binaries = {}, includes = {}, libdirs = {}, libs = {} }
+            end
+            if modeDef.source and ctx.sim then
+                ctx.sim:fetch_source(modeDef.source.url or ("virtual://" .. tostring(ctx.name)), modeDef.source.sha256, {
+                    cached = (modeDef.source.sha256 ~= nil and modeDef.source.sha256 ~= "" and not (ctx.faults and ctx.faults.network_down)),
+                })
+            end
+            local incDir = util.join(ctx.prefix, "include")
+            local libDir = util.join(ctx.prefix, "lib")
+            vfs.mkdirs(incDir); vfs.mkdirs(libDir)
+            local libList = spec.libs or {}
+            for _, ln in ipairs(libList) do
+                local ext = (rt.os == "windows") and ".lib" or ((ctx.features and ctx.features.static) and ".a" or ((rt.os == "macos") and ".dylib" or ".so"))
+                vfs.write(util.join(libDir, "lib" .. tostring(ln) .. ext), "VIRTUAL_ARTIFACT:" .. tostring(ctx.name) .. "@" .. tostring(ctx.version))
+            end
+            local abiReq = {
+                os = rt.os,
+                arch = rt.arch,
+                libc = rt.libc,
+                min_glibc = (rt.libc == "glibc") and rt.max_glibc or nil,
+                stdlib = spec.cxx and rt.stdlib or nil,
+                min_glibcxx = (spec.cxx and rt.stdlib == "libstdc++") and rt.max_glibcxx or nil,
+                min_cxxabi = (spec.cxx and rt.stdlib == "libstdc++") and rt.max_cxxabi or nil,
+                cxx11_abi = (spec.cxx and rt.stdlib == "libstdc++") and rt.cxx11_abi or nil,
+                crt_linkage = (spec.cxx and rt.stdlib == "msvc-stl") and rt.crt_linkage or nil,
+            }
+            return {
+                includes = { util.join(ctx.final_prefix or ctx.prefix, "include") },
+                libdirs = { util.join(ctx.final_prefix or ctx.prefix, "lib") },
+                libs = libList,
+                binaries = {},
+                abi_requirements = abiReq,
+            }
+        end
+
         local api = {
             define = define,
             header = header_recipe,
@@ -512,6 +571,7 @@ return {
             resolve_inputs = function(ctx) return resolve_recipe_inputs({}, ctx) end,
             acquire_source = function(ctx) return prepare_source({}, ctx) end,
             install_channel = function(ctx) return run_non_source_mode({}, ctx) end,
+            formal_install = function(ctx, spec) return formal_install_recipe(spec, ctx) end,
         }
         setmetatable(api, {
             __index = function(_, kind)

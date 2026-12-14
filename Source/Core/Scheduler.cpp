@@ -215,6 +215,13 @@ void walkPortDir(const fs::path& dir, const std::string& rel, const std::string&
 // ---------------------------------------------------------------- parallel_exec
 
 int l_parallel_exec(lua_State* L) {
+    if (isFormalNoExecMode()) {
+        std::fprintf(stderr,
+            "FATAL [E_FORMAL_REAL_PROCESS_FORBIDDEN]: C++20 microkernel aborted real process API sys.parallel_exec() "
+            "during formal verification! Port/plugin must short-circuit via ctx.sim/ctx.intent.\n");
+        std::fflush(stderr);
+        std::abort();
+    }
     luaL_checktype(L, 1, LUA_TTABLE);
     lua_Integer n = static_cast<lua_Integer>(lua_rawlen(L, 1));
     int reqJobs = optFieldInt(L, 2, "jobs", 0);

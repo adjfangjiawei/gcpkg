@@ -362,12 +362,12 @@ function M.load_from_manifest(scope, manifest, expectedRef)
     -- ImmutableOutputRef integrity check (§8.11 Contract 1 / P0-05; rejects nil-digest bypass!)
     if type(expectedRef) == "table" then
         local expContent = expectedRef.expected_content_digest or expectedRef.content_digest
-        if expContent and manifest.content_digest ~= expContent then
+        if expContent and expContent ~= "" and manifest.content_digest ~= expContent then
             error("E_ARTIFACT_CONTENT_CONFLICT: native plugin '" .. tostring(manifest.key)
                   .. "' content_digest mismatch")
         end
         local expManifest = expectedRef.expected_manifest_digest or expectedRef.manifest_digest
-        if expManifest and manifest.manifest_digest ~= expManifest then
+        if expManifest and expManifest ~= "" and manifest.manifest_digest ~= expManifest then
             error("E_ARTIFACT_CONTENT_CONFLICT: native plugin '" .. tostring(manifest.key)
                   .. "' manifest_digest mismatch")
         end

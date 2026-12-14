@@ -94,6 +94,11 @@ EXEMPTIONS = {
         "allowed_tags": {"unix_host_path"},
         "reason": "Reads /proc/<pid>/stat for process-tree cleanup; cleanEnv==false fallback PATH.",
     },
+    "lua/gcpkg/sim_env.lua": {
+        "category": "formal_virtual_simulator",
+        "allowed_tags": {"unix_host_path", "win_host_path"},
+        "reason": "In-memory VirtualFS mock OS/stdlib/driver layout strictly inside formal-test simulator; never accesses real host filesystem (enforced by C++20 hard-abort + Seccomp-BPF).",
+    },
     "lua/gcpkg/cli.lua": {
         "category": "microkernel_security_denylist",
         "allowed_tags": {"unix_host_path", "win_host_path"},

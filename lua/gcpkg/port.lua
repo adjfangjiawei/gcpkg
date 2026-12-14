@@ -1798,7 +1798,7 @@ function M.uninstall(st, targets, opts)
                     local pkgs = (type(hp) == "table" and type(hp.referenced_packages) == "table" and #hp.referenced_packages > 0)
                                  and hp.referenced_packages
                                  or ((type(hp) == "table" and hp.requested_packages) or { m.name or key })
-                    if opts.strict_purge_host then
+                    if opts.strict_purge_host and not opts.dry_run then
                         error("E_HOST_PACKAGE_NOT_OWNED: refusing --strict-purge-host on non-gcpkg-owned host package(s): "
                               .. table.concat(pkgs, ", "))
                     end
@@ -1900,7 +1900,7 @@ function M.uninstall(st, targets, opts)
                 end
                 for _, item in ipairs(res.kept or {}) do
                     if type(item) == "table" then
-                        if opts.strict_purge_host then
+                        if opts.strict_purge_host and not opts.dry_run then
                             error("E_HOST_PACKAGE_PROTECTED: refusing --strict-purge-host for protected host package '"
                                   .. tostring(item.package or item.name or "") .. "': " .. tostring(item.reason or "protected"))
                         end
@@ -2225,7 +2225,16 @@ function M.simulate_plan(st, plan, opts)
             rows[#rows + 1] = row
         else
             local familyDir = node.dir and family_root_dir(node) or nil
-            local portHash = (node.dir and fs.isdir(node.dir)) and hash_port_dir(node.dir, familyDir) or ""
+            local portHash = ""
+            if node.dir and fs.isdir(node.dir) then
+                local cache = opts._port_hash_cache
+                if cache and cache[node.dir] ~= nil then
+                    portHash = cache[node.dir]
+                else
+                    portHash = hash_port_dir(node.dir, familyDir)
+                    if cache then cache[node.dir] = portHash end
+                end
+            end
             local buildDepKeys, consumeDepKeys, runtimeDepKeys, allDepManifests = {}, {}, {}, {}
             local anyDepNew = false
             for _, nid in ipairs(node.build_deps or {}) do

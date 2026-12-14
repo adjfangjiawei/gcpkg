@@ -9,6 +9,27 @@ return {
             return ctx.use("plugins/recipe").resolve_inputs(ctx)
         end
     end,
+    formal_install = function(ctx)
+        local vfs = ctx.fs
+        local rt = ctx.runtime or {}
+        local dep = assert(ctx.dep("ports/pkgconf/libpkgconf"), "E_DEPENDENCY_UNSAT: ports/pkgconf/cli requires ports/pkgconf/libpkgconf")
+        if ctx.sim and ctx.mode_def and ctx.mode_def.source then
+            ctx.sim:fetch_source(ctx.mode_def.source.url or "virtual://pkgconf-cli", ctx.mode_def.source.sha256, {
+                cached = (ctx.mode_def.source.sha256 ~= nil and ctx.mode_def.source.sha256 ~= "" and not (ctx.faults and ctx.faults.network_down)),
+            })
+        end
+        local binDir = util.join(ctx.prefix, "bin")
+        vfs.mkdirs(binDir)
+        local exeExt = (rt.os == "windows") and ".exe" or ""
+        vfs.write(util.join(binDir, "pkgconf" .. exeExt), "VIRTUAL_BIN:pkgconf linked=" .. tostring(dep.key))
+        vfs.symlink("pkgconf" .. exeExt, util.join(binDir, "pkg-config" .. exeExt))
+        local finalPfx = ctx.final_prefix or ctx.prefix
+        ctx.record_effect("formal.pkgconf_cli_build", { dep_key = dep.key, os = rt.os })
+        return {
+            binaries = { util.join(finalPfx, "bin") },
+            abi_requirements = { os = rt.os, arch = rt.arch, libc = rt.libc, min_glibc = (rt.libc == "glibc") and rt.max_glibc or nil },
+        }
+    end,
     build = function(ctx)
         local fs = ctx.fs
         local dep = assert(ctx.dep("ports/pkgconf/libpkgconf"), "ports/pkgconf/cli requires ports/pkgconf/libpkgconf")

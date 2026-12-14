@@ -532,6 +532,39 @@ endif()
         return ordered
     end
 
+    -- Collect flattened compiler/linker flags (`includes`, `libdirs`, `libs`, `link_flags`, `dep_keys`)
+    -- across the ordered link closure for atomic cc/cxx builds.
+    function M.collect_dep_flags(ctx, seedDeps)
+        local includes, libdirs, libs, linkFlags, depKeys = {}, {}, {}, {}, {}
+        local seenInc, seenLibDir, seenLib, seenFlag, seenKey = {}, {}, {}, {}, {}
+        local function add_uniq(list, seen, v)
+            if type(v) == "string" and v ~= "" and not seen[v] then
+                seen[v] = true
+                list[#list + 1] = v
+            end
+        end
+        for _, dm in ipairs(M.collect_link_closure(ctx, seedDeps)) do
+            if dm.key then add_uniq(depKeys, seenKey, dm.key) end
+            for _, d in ipairs(dm.includes or {}) do add_uniq(includes, seenInc, d) end
+            if dm.prefix and fs.isdir(util.join(dm.prefix, "include")) then
+                add_uniq(includes, seenInc, util.join(dm.prefix, "include"))
+            end
+            for _, d in ipairs(dm.libdirs or {}) do add_uniq(libdirs, seenLibDir, d) end
+            if dm.prefix and fs.isdir(util.join(dm.prefix, "lib")) then
+                add_uniq(libdirs, seenLibDir, util.join(dm.prefix, "lib"))
+            end
+            for _, l in ipairs(dm.libs or {}) do add_uniq(libs, seenLib, l) end
+            for _, lf in ipairs(dm.link_flags or dm.ldflags or {}) do add_uniq(linkFlags, seenFlag, lf) end
+        end
+        return {
+            includes = includes,
+            libdirs = libdirs,
+            libs = libs,
+            link_flags = linkFlags,
+            dep_keys = depKeys,
+        }
+    end
+
     -- Resolve archiver (`ar`/`llvm-ar`) & `ranlib` strictly from active toolchain (ZERO bare host fallback!).
     local function resolve_ar_tools(tcEnv)
         local ar = (tc and type(tc.bintool) == "function") and tc.bintool("ar") or (tcEnv and tcEnv.AR)

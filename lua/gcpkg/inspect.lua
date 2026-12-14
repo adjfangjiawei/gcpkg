@@ -1322,6 +1322,12 @@ function M.audit_bins(st)
         return a.port < b.port
     end)
 
+    local execMod = require("gcpkg.exec")
+    for _, m in pairs(snap.all or {}) do
+        execMod.register_manifest_executables(m)
+    end
+    local registeredFullPaths = execMod.list_allowed_exec()
+
     return {
         store = st.root,
         store_id = snap.store_id,
@@ -1329,6 +1335,8 @@ function M.audit_bins(st)
         store_count = storeCount,
         system_count = systemCount,
         commands = rows,
+        registered_full_paths = registeredFullPaths,
+        allowlist_enforced = execMod.is_allowlist_enforced(),
     }
 end
 
@@ -1563,6 +1571,13 @@ function M.print_audit_bins(rep)
             or tostring(r.path or "")
         print(string.format("  %-24s %-8s %-34s %-10s %s",
             tostring(r.command), tostring(r.source):upper(), tostring(r.port), tostring(r.mode), loc))
+    end
+    if type(rep.registered_full_paths) == "table" and #rep.registered_full_paths > 0 then
+        print(string.format("  [C++20 Registered Full-Path Executable Allowlist: %d path(s), strict_enforced=%s]",
+            #rep.registered_full_paths, tostring(rep.allowlist_enforced == true)))
+        for _, item in ipairs(rep.registered_full_paths) do
+            print(string.format("    %-8s %-34s %s", tostring(item.source):upper(), tostring(item.owner), tostring(item.path)))
+        end
     end
 end
 
