@@ -13,6 +13,7 @@
 --     the main host process.
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
+local paths = require("gcpkg.paths")
 local json = require("gcpkg.json")
 local abi = require("gcpkg.abi")
 local exec = require("gcpkg.exec")
@@ -22,6 +23,60 @@ local sys = gcpkg.sys
 local M = {}
 
 local _loadedByDomain = {} -- domainKey -> loaded module / rpc proxy
+
+-- Binary-safe Base64 codec for `gcpkg_rpc_v1` arbitrary binary payloads over NDJSON `pipe_ctrl`.
+local B64_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+local B64_DEC = {}
+for i = 1, #B64_ALPHABET do
+    B64_DEC[B64_ALPHABET:byte(i)] = i - 1
+end
+
+local function b64_encode(data)
+    if type(data) ~= "string" or #data == 0 then return "" end
+    local out = {}
+    local n = #data
+    local i = 1
+    while i <= n do
+        local b1 = data:byte(i) or 0
+        local b2 = data:byte(i + 1)
+        local b3 = data:byte(i + 2)
+        local c1 = (b1 >> 2) + 1
+        local c2 = (((b1 & 0x03) << 4) | ((b2 or 0) >> 4)) + 1
+        local c3 = b2 and ((((b2 & 0x0F) << 2) | ((b3 or 0) >> 6)) + 1) or nil
+        local c4 = b3 and ((b3 & 0x3F) + 1) or nil
+        out[#out + 1] = B64_ALPHABET:sub(c1, c1)
+            .. B64_ALPHABET:sub(c2, c2)
+            .. (c3 and B64_ALPHABET:sub(c3, c3) or "=")
+            .. (c4 and B64_ALPHABET:sub(c4, c4) or "=")
+        i = i + 3
+    end
+    return table.concat(out)
+end
+
+local function b64_decode(s)
+    if type(s) ~= "string" or #s == 0 then return "" end
+    local out = {}
+    local n = #s
+    local i = 1
+    while i <= n do
+        local c1 = B64_DEC[s:byte(i)]
+        local c2 = B64_DEC[s:byte(i + 1)]
+        if not c1 or not c2 then break end
+        local b3c = s:byte(i + 2)
+        local b4c = s:byte(i + 3)
+        local c3 = b3c and B64_DEC[b3c] or nil
+        local c4 = b4c and B64_DEC[b4c] or nil
+        out[#out + 1] = string.char(((c1 << 2) | (c2 >> 4)) & 0xFF)
+        if c3 then
+            out[#out + 1] = string.char((((c2 & 0x0F) << 4) | (c3 >> 2)) & 0xFF)
+            if c4 then
+                out[#out + 1] = string.char((((c3 & 0x03) << 6) | c4) & 0xFF)
+            end
+        end
+        i = i + 4
+    end
+    return table.concat(out)
+end
 
 function M.runtime()
     return sys.plugin_abi()
@@ -44,9 +99,23 @@ function M.check_plugin_abi(pluginMeta)
     if pMajor ~= tonumber(rt.abi_major) then
         errs[#errs + 1] = "PluginABI major mismatch: plugin=" .. tostring(pMajor)
                           .. " host=" .. tostring(rt.abi_major)
+    elseif pMinor < 0 then
+        errs[#errs + 1] = "PluginABI minor invalid (negative): " .. tostring(pMinor)
     elseif pMinor > tonumber(rt.abi_minor) then
         errs[#errs + 1] = "PluginABI minor too new: plugin requires v" .. tostring(pMajor) .. "." .. tostring(pMinor)
                           .. " but host provides v" .. tostring(rt.abi_major) .. "." .. tostring(rt.abi_minor)
+    end
+    -- Append-only `struct_size` upper-bound check: a plugin compiled against a larger struct
+    -- than the running host provides would read past the end of `gcpkg_plugin_api_t`.
+    if pluginMeta.struct_size and rt.struct_size
+       and tonumber(pluginMeta.struct_size) > tonumber(rt.struct_size) then
+        errs[#errs + 1] = "PluginABI struct_size too large: plugin expects " .. tostring(pluginMeta.struct_size)
+                          .. " bytes but host provides " .. tostring(rt.struct_size) .. " bytes"
+    end
+    if mode == "gcpkg_rpc_v1" and pluginMeta.rpc_struct_size and rt.rpc_struct_size
+       and tonumber(pluginMeta.rpc_struct_size) > tonumber(rt.rpc_struct_size) then
+        errs[#errs + 1] = "PluginABI rpc_struct_size too large: plugin expects " .. tostring(pluginMeta.rpc_struct_size)
+                          .. " bytes but host provides " .. tostring(rt.rpc_struct_size) .. " bytes"
     end
     -- ONLY `lua_capi` binds directly to Lua VM internals (`lua_version_num`).
     -- `gcpkg_vtable` and `gcpkg_rpc_v1` are completely decoupled from `liblua`!
@@ -58,17 +127,25 @@ function M.check_plugin_abi(pluginMeta)
     return { compatible = (#errs == 0), errors = errs }
 end
 
--- Resolve a plugin binary's absolute path strictly from `manifest.prefix` + relative `rel_path`.
+-- Resolve a plugin binary's absolute path strictly from `manifest.prefix` + relative `rel_path`,
+-- enforcing canonical path containment inside `manifest.prefix` (blocks `../` and symlink escapes).
 function M.resolve_binary_path(manifest)
     local pm = type(manifest) == "table" and manifest.native_plugin or nil
     if type(pm) ~= "table" then return nil end
     local rel = pm.rel_path or pm.path
     if type(rel) ~= "string" or rel == "" then return nil end
+    local prefix = (type(manifest.prefix) == "string" and manifest.prefix ~= "") and manifest.prefix or nil
+    local resolved
     if util.isabs(rel) then
-        -- Legacy fallback only if inside prefix; normalize cleanly.
-        return rel
+        resolved = util.join(rel)
+    else
+        resolved = util.join(prefix or "", rel)
     end
-    return util.join(manifest.prefix or "", rel)
+    if prefix and not paths.is_inside(resolved, prefix) then
+        error("E_SANDBOX_VIOLATION: native plugin binary path escapes manifest prefix: "
+              .. tostring(resolved) .. " (prefix=" .. tostring(prefix) .. ")")
+    end
+    return resolved
 end
 
 -- Compile a native plugin `.so/.dll/.dylib` via a build-time plugin compiler service
@@ -91,8 +168,11 @@ function M.compile(ctxOrScope, spec)
     local mergedIncludes = util.deepcopy(spec.includes or {})
     local shareDir = sys.getenv("GCPKG_SHARE") or util.dirname(util.dirname(sys.exe() or ""))
     local abiIncCandidates = {}
-    if type(rt) == "table" and type(rt.include_dir) == "string" and rt.include_dir ~= "" then
-        abiIncCandidates[#abiIncCandidates + 1] = rt.include_dir
+    if type(rt) == "table" then
+        local incDir = rt.plugin_include_dir or rt.include_dir
+        if type(incDir) == "string" and incDir ~= "" then
+            abiIncCandidates[#abiIncCandidates + 1] = incDir
+        end
     end
     if type(shareDir) == "string" and shareDir ~= "" then
         abiIncCandidates[#abiIncCandidates + 1] = util.join(shareDir, "include")
@@ -118,14 +198,17 @@ function M.compile(ctxOrScope, spec)
         relPath = util.join(absOut):sub(#prefix + 2)
     end
     local perms = spec.permissions or ctxOrScope.permissions
+    local resolvedMode = spec.abi_mode or res.abi_mode or "gcpkg_vtable"
     local meta = {
         name = spec.name or ctxOrScope.name or "plugin",
         rel_path = relPath,
         symbol = assert(spec.symbol or spec.entry or res.symbol, "plugins.compile: explicit entrypoint `symbol` required"),
-        abi_mode = spec.abi_mode or res.abi_mode or "gcpkg_vtable",
+        abi_mode = resolvedMode,
         abi_major = tonumber(rt.abi_major),
         abi_minor = tonumber(rt.abi_minor),
-        lua_version_num = (spec.abi_mode == "lua_capi") and tonumber(rt.lua_version_num) or nil,
+        struct_size = tonumber(rt.struct_size),
+        rpc_struct_size = (resolvedMode == "gcpkg_rpc_v1") and tonumber(rt.rpc_struct_size) or nil,
+        lua_version_num = (resolvedMode == "lua_capi") and tonumber(rt.lua_version_num) or nil,
         isolation = spec.isolation or (perms and perms.isolation) or "subprocess",
         thread_safe = (spec.thread_safe == true),
         sha256 = fs.isfile(absOut) and fs.sha256_file(absOut) or nil,
@@ -142,7 +225,7 @@ local function create_subprocess_proxy(scope, manifest, absPath, pm, effPerms)
     local exe = sys.exe()
     local cmd = { exe, "_plugin-host", absPath, pm.symbol, pm.abi_mode or "gcpkg_rpc_v1" }
     local env = { PATH = scope and scope.path_env and scope:path_env() or "" }
-    local shareEnv = sys.getenv("GCPKG_SHARE")
+    local shareEnv = sys.getenv("GCPKG_SHARE") or (gcpkg and gcpkg.share)
     if shareEnv and shareEnv ~= "" then
         env.GCPKG_SHARE = shareEnv
     end
@@ -291,12 +374,26 @@ local function create_subprocess_proxy(scope, manifest, absPath, pm, effPerms)
         manifest_key = manifest.key,
         invoke = function(method, metaTbl, payload)
             local metaStr = type(metaTbl) == "table" and json.encode(metaTbl) or tostring(metaTbl or "{}")
+            local rawPayload = payload == nil and "" or tostring(payload)
             local resp = send_rpc_line({
                 method = tostring(method),
                 meta = metaStr,
-                payload = tostring(payload or ""),
+                payload_b64 = b64_encode(rawPayload),
             })
-            return tonumber(resp.status or 0), resp.meta or "{}", resp.payload or ""
+            local outPayload = (resp.payload_b64 ~= nil) and b64_decode(resp.payload_b64) or (resp.payload or "")
+            return tonumber(resp.status or 0), resp.meta or "{}", outPayload
+        end,
+        health = function()
+            local resp = send_rpc_line({ kind = "health" })
+            return tonumber(resp.health or 0)
+        end,
+        shutdown = function()
+            if handle then
+                pcall(send_rpc_line, { kind = "shutdown" })
+                exec.stop_pid(handle, 1000)
+                handle = nil
+                readBuf = ""
+            end
         end,
         call = function(method, ...)
             local n = select("#", ...)
@@ -318,8 +415,10 @@ local function create_subprocess_proxy(scope, manifest, absPath, pm, effPerms)
         end,
         stop = function()
             if handle then
+                pcall(send_rpc_line, { kind = "shutdown" })
                 exec.stop_pid(handle, 1000)
                 handle = nil
+                readBuf = ""
             end
         end,
     }
@@ -475,15 +574,30 @@ function M.run_subprocess_host(soPath, symbol, abiMode)
         return nil
     end
 
+    local shutdownCalled = false
     while not sys.interrupted() do
         local line = next_line()
         if not line then break end
         if line ~= "" then
             local ok, req = pcall(json.decode, line)
             if not ok or type(req) ~= "table" then
-                write_frame({ status = -1, meta = '{"error":"bad json"}', payload = "" })
+                write_frame({ status = -1, meta = '{"error":"bad json"}', payload_b64 = "" })
             else
-                if req.kind == "vtable_call" and type(mod) == "table" and type(mod[req.method]) == "function" then
+                if req.kind == "health" then
+                    local hval = 1
+                    if type(mod) == "table" and type(mod.health) == "function" then
+                        local okH, resH = pcall(mod.health)
+                        hval = okH and (tonumber(resH) or 0) or 0
+                    end
+                    write_frame({ status = 0, health = hval })
+                elseif req.kind == "shutdown" then
+                    if not shutdownCalled and type(mod) == "table" and type(mod.shutdown) == "function" then
+                        shutdownCalled = true
+                        pcall(mod.shutdown)
+                    end
+                    write_frame({ status = 0 })
+                    break
+                elseif req.kind == "vtable_call" and type(mod) == "table" and type(mod[req.method]) == "function" then
                     local callArgs = type(req.args) == "table" and req.args or {}
                     local nArgs = tonumber(req.nargs) or #callArgs
                     local packed = table.pack(pcall(mod[req.method], table.unpack(callArgs, 1, nArgs)))
@@ -502,11 +616,12 @@ function M.run_subprocess_host(soPath, symbol, abiMode)
                         })
                     end
                 else
+                    local inPayload = (req.payload_b64 ~= nil) and b64_decode(req.payload_b64) or (req.payload or "")
                     local status, outMeta, outPayload
                     if type(mod) == "table" and type(mod.invoke) == "function" then
-                        status, outMeta, outPayload = mod.invoke(req.method or "", req.meta or "{}", req.payload or "")
+                        status, outMeta, outPayload = mod.invoke(req.method or "", req.meta or "{}", inPayload)
                     elseif type(mod) == "table" and type(mod[req.method]) == "function" then
-                        local okCall, res = pcall(mod[req.method], req.meta, req.payload)
+                        local okCall, res = pcall(mod[req.method], req.meta, inPayload)
                         if okCall then
                             status = 0
                             outMeta = type(res) == "table" and json.encode(res) or "{}"
@@ -524,13 +639,13 @@ function M.run_subprocess_host(soPath, symbol, abiMode)
                     write_frame({
                         status = tonumber(status) or 0,
                         meta = tostring(outMeta or "{}"),
-                        payload = tostring(outPayload or ""),
+                        payload_b64 = b64_encode(tostring(outPayload or "")),
                     })
                 end
             end
         end
     end
-    if type(mod) == "table" and type(mod.shutdown) == "function" then
+    if not shutdownCalled and type(mod) == "table" and type(mod.shutdown) == "function" then
         pcall(mod.shutdown)
     end
     return 0

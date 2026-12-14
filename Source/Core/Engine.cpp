@@ -1734,6 +1734,8 @@ const gcpkg_plugin_api_t g_pluginApi = {
     api_is_interrupted, api_log, api_pcall, api_next, api_rawlen,
     api_newuserdata, api_touserdata, api_pushlightuserdata,
     api_newmetatable, api_setmetatable, api_upvalueindex,
+    /* v1.2 */
+    nullptr,
 };
 
 void* rpc_alloc(size_t bytes) { return std::malloc(bytes); }
@@ -1746,10 +1748,13 @@ const gcpkg_rpc_host_t g_rpcHost = {
     api_log,
     rpc_alloc,
     rpc_free,
+    /* v1.2 */
+    nullptr,
 };
 
 int l_rpc_dispatch(lua_State* L) {
     auto fn = reinterpret_cast<gcpkg_rpc_invoke_fn>(lua_touserdata(L, lua_upvalueindex(1)));
+    if (!fn) return luaL_error(L, "gcpkg_rpc_v1: null invoke function pointer");
     const char* method = luaL_checkstring(L, 1);
     std::size_t metaLen = 0, payloadLen = 0;
     const char* metaStr = luaL_optlstring(L, 2, "{}", &metaLen);
@@ -1802,6 +1807,10 @@ int l_plugin_abi(lua_State* L) {
     lua_setfield(L, -2, "abi_minor");
     lua_pushinteger(L, static_cast<lua_Integer>(sizeof(gcpkg_plugin_api_t)));
     lua_setfield(L, -2, "struct_size");
+    lua_pushinteger(L, 1);
+    lua_setfield(L, -2, "rpc_version");
+    lua_pushinteger(L, static_cast<lua_Integer>(sizeof(gcpkg_rpc_host_t)));
+    lua_setfield(L, -2, "rpc_struct_size");
     lua_pushinteger(L, LUA_VERSION_NUM);
     lua_setfield(L, -2, "lua_version_num");
     lua_pushliteral(L, LUA_RELEASE);
@@ -1924,7 +1933,7 @@ int l_load_plugin(lua_State* L) {
                 rawFn = lookupSym(reqSym);
                 if (!rawFn) {
                     errMsg = std::string("native plugin '") + pathStr + "' does not export symbol '" + reqSym + "'";
-                } else if (useRpcV1) {
+                } else if (useRpcV1 || useVtable) {
                     shutdownFn = lookupSym(std::string(reqSym) + "_shutdown");
                     healthFn = lookupSym(std::string(reqSym) + "_health");
                 }
@@ -1935,6 +1944,28 @@ int l_load_plugin(lua_State* L) {
     if (useVtable) {
         auto vfn = reinterpret_cast<gcpkg_plugin_vtable_entry_t>(rawFn);
         int nret = vfn(&g_pluginApi, L);
+        if (nret > 0 && lua_istable(L, -1)) {
+            if (shutdownFn) {
+                lua_getfield(L, -1, "shutdown");
+                bool hasShutdown = !lua_isnil(L, -1);
+                lua_pop(L, 1);
+                if (!hasShutdown) {
+                    lua_pushlightuserdata(L, shutdownFn);
+                    lua_pushcclosure(L, l_rpc_shutdown, 1);
+                    lua_setfield(L, -2, "shutdown");
+                }
+            }
+            if (healthFn) {
+                lua_getfield(L, -1, "health");
+                bool hasHealth = !lua_isnil(L, -1);
+                lua_pop(L, 1);
+                if (!hasHealth) {
+                    lua_pushlightuserdata(L, healthFn);
+                    lua_pushcclosure(L, l_rpc_health, 1);
+                    lua_setfield(L, -2, "health");
+                }
+            }
+        }
         return nret > 0 ? nret : 0;
     }
     if (useRpcV1) {

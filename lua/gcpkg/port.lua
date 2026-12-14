@@ -2515,8 +2515,10 @@ function M.verify(st, opts)
             end
         end
         if type(m.native_plugin) == "table" and m.native_plugin.sha256 then
-            local p = plugins.resolve_binary_path(m)
-            if not p or not fs.isfile(p) then
+            local okP, p = pcall(plugins.resolve_binary_path, m)
+            if not okP then
+                add_finding("error", "E_SANDBOX_VIOLATION", k, tostring(p))
+            elseif not p or not fs.isfile(p) then
                 add_finding("error", "E_MISSING_NATIVE_PLUGIN", k, "missing native plugin binary " .. tostring(p))
             elseif fs.sha256_file(p) ~= m.native_plugin.sha256 then
                 add_finding("error", "E_ARTIFACT_CONTENT_CONFLICT", k, "native plugin SHA-256 mismatch at " .. tostring(p))

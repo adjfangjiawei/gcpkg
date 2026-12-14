@@ -24,7 +24,7 @@ extern "C" {
  */
 
 #define GCPKG_PLUGIN_ABI_MAJOR 1u
-#define GCPKG_PLUGIN_ABI_MINOR 1u
+#define GCPKG_PLUGIN_ABI_MINOR 2u
 #define GCPKG_PLUGIN_ABI_VERSION GCPKG_PLUGIN_ABI_MAJOR
 
 typedef struct lua_State gcpkg_lua_state;
@@ -35,7 +35,7 @@ typedef struct gcpkg_plugin_api {
     uint32_t abi_version;      /* major version (1) */
     uint32_t struct_size;      /* sizeof(gcpkg_plugin_api_t) provided by host */
     int32_t lua_version_num;   /* informational only for vtable plugins */
-    uint32_t abi_minor;        /* minor version (1) */
+    uint32_t abi_minor;        /* minor version (2) */
 
     int (*gettop)(gcpkg_lua_state* L);
     void (*settop)(gcpkg_lua_state* L, int idx);
@@ -77,6 +77,9 @@ typedef struct gcpkg_plugin_api {
     int (*newmetatable)(gcpkg_lua_state* L, const char* tname);
     void (*setmetatable)(gcpkg_lua_state* L, int idx);
     int (*upvalueindex)(int i);
+
+    /* --- v1.2 appended primitives (check abi_minor >= 2 and struct_size) --- */
+    void* host_ctx;            /* opaque host context pointer (may be NULL) */
 } gcpkg_plugin_api_t;
 
 typedef int (*gcpkg_plugin_vtable_entry_t)(const gcpkg_plugin_api_t* api, gcpkg_lua_state* L);
@@ -98,6 +101,8 @@ typedef struct gcpkg_rpc_host {
     void (*log)(const char* level, const char* msg);
     void* (*alloc)(size_t bytes);
     void (*free_mem)(void* ptr);
+    /* --- v1.2 appended field (check struct_size before reading) --- */
+    void* host_ctx;            /* opaque host context pointer (may be NULL) */
 } gcpkg_rpc_host_t;
 
 typedef struct gcpkg_rpc_response {
@@ -115,9 +120,12 @@ typedef int (*gcpkg_rpc_invoke_fn)(
     gcpkg_rpc_buf_t payload,
     gcpkg_rpc_response_t* out_resp);
 
-/* Optional lifecycle hooks discovered automatically by host as `<symbol>_shutdown` and `<symbol>_health`. */
-typedef void (*gcpkg_rpc_shutdown_fn)(void);
-typedef int (*gcpkg_rpc_health_fn)(void);
+/* Optional lifecycle hooks discovered automatically by host as `<symbol>_shutdown` and `<symbol>_health`
+ * for BOTH `gcpkg_vtable` and `gcpkg_rpc_v1` plugins. */
+typedef void (*gcpkg_plugin_shutdown_fn)(void);
+typedef int (*gcpkg_plugin_health_fn)(void);
+typedef gcpkg_plugin_shutdown_fn gcpkg_rpc_shutdown_fn;
+typedef gcpkg_plugin_health_fn gcpkg_rpc_health_fn;
 
 #ifdef __cplusplus
 }

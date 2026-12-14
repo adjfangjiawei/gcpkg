@@ -645,6 +645,8 @@ function M.sync_plugin_index(st, allManifests)
                 abi_mode = m.native_plugin.abi_mode,
                 abi_major = m.native_plugin.abi_major,
                 abi_minor = m.native_plugin.abi_minor,
+                struct_size = m.native_plugin.struct_size,
+                rpc_struct_size = m.native_plugin.rpc_struct_size,
                 isolation = m.native_plugin.isolation,
                 sha256 = m.native_plugin.sha256,
             }
