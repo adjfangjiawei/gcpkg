@@ -1,0 +1,24 @@
+schema: 2
+port: ports/fmt--fmtlib/os
+version: "12.2.1"
+version_range: "12.0.0..17.99.99"
+license: "MIT"
+homepage: "https://fmt.dev"
+description: "Atomic {fmt} OS file/pipe/error formatting unit (ONLY src/os.cc — 1 source file)"
+url_template: "https://codeload.github.com/fmtlib/fmt/tar.gz/refs/tags/{version}"
+abi_surface: cxx
+stdlib_support: [libstdc++, libc++]
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://codeload.github.com/fmtlib/fmt/tar.gz/refs/tags/12.2.1"
+      strip: 1
+      extract_paths:
+        - "*/src/os.cc"
+    build_dependencies: ["plugins/acquire/http-tar", "plugins/systems/cmake", "plugins/toolchain/c-toolchain", "plugins/recipe"]
+    consume_dependencies: ["ports/fmt--fmtlib/headers"]
+    runtime_dependencies: []
+features:
+  static: { default: true, conflicts: ["shared"] }
+  shared: { default: false, conflicts: ["static"] }

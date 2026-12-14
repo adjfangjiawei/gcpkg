@@ -1,0 +1,22 @@
+schema: 2
+port: ports/vulkan--khronosgroup/log
+version: "1.4.363.0"
+version_range: "1.0.0..6.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/KhronosGroup/Vulkan-Loader"
+description: "Atomic Vulkan-Loader logging & environment unit (loader/log.c + loader_environment.c — 2 source files)"
+abi_surface: c
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://codeload.github.com/KhronosGroup/Vulkan-Loader/tar.gz/refs/tags/vulkan-sdk-1.4.363.0"
+      sha256: "941eff558fc74f248745fb7df367640cf89a8457f216dae498a74ae14b6ba6f7"
+      strip: 1
+      extract_paths: ["*/loader/*.h", "*/loader/generated/*.h", "*/loader/log.c", "*/loader/loader_environment.c"]
+    build_dependencies: ["plugins/acquire/http-tar", "plugins/systems/cmake", "plugins/toolchain/c-toolchain", "plugins/recipe"]
+    consume_dependencies: ["ports/vulkan--khronosgroup/headers"]
+    runtime_dependencies: []
+features:
+  static: { default: true, conflicts: ["shared"] }
+  shared: { default: false, conflicts: ["static"] }

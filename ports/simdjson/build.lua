@@ -1,86 +1,95 @@
--- ports/simdjson -- Atomic direct-C++ build via plugins/systems/cc (singleheader/simdjson.cpp;
--- ZERO official CMake configure, ZERO host `/usr/lib/llvm-23/bin` or `os.getenv("PATH")` leaks).
+-- Thin Assembly Umbrella for `ports/simdjson`
+-- Merges pre-built functional & ISA kernel atoms with ZERO C++ recompilation!
 local util = require("gcpkg.util")
+local common = load_local("_common.lua")
+
+local CORE_ATOMS = {
+    { id = "ports/simdjson/error-tables",         lib = "simdjson_error_tables" },
+    { id = "ports/simdjson/jsoncharutils-tables", lib = "simdjson_jsoncharutils_tables" },
+    { id = "ports/simdjson/numberparsing-tables", lib = "simdjson_numberparsing_tables" },
+    { id = "ports/simdjson/simdprune-tables",     lib = "simdjson_simdprune_tables" },
+    { id = "ports/simdjson/from-chars",           lib = "simdjson_from_chars" },
+    { id = "ports/simdjson/to-chars",             lib = "simdjson_to_chars" },
+    { id = "ports/simdjson/dispatch",             lib = "simdjson_dispatch" },
+    { id = "ports/simdjson/fallback",             lib = "simdjson_fallback" },
+}
+
+local ARCH_ISA_ATOMS = {
+    x86_64 = {
+        { id = "ports/simdjson/westmere", lib = "simdjson_westmere" },
+        { id = "ports/simdjson/haswell",  lib = "simdjson_haswell" },
+        { id = "ports/simdjson/icelake",  lib = "simdjson_icelake" },
+    },
+    aarch64 = {
+        { id = "ports/simdjson/arm64", lib = "simdjson_arm64" },
+    },
+    ppc64 = {
+        { id = "ports/simdjson/ppc64", lib = "simdjson_ppc64" },
+    },
+    ppc64le = {
+        { id = "ports/simdjson/ppc64", lib = "simdjson_ppc64" },
+    },
+    loongarch64 = {
+        { id = "ports/simdjson/lsx",  lib = "simdjson_lsx" },
+        { id = "ports/simdjson/lasx", lib = "simdjson_lasx" },
+    },
+    riscv64 = {
+        { id = "ports/simdjson/rvv-vls", lib = "simdjson_rvv_vls" },
+    },
+}
 
 return {
     build = function(ctx)
-        local fs = ctx.fs
-        if ctx.mode ~= "source" then
+        if ctx.mode and ctx.mode ~= "source" then
             local ch = ctx.use("plugins/channels/" .. ctx.mode)
             return ch.install(ctx, ctx.mode_def.channel)
         end
-        local acq = ctx.use("plugins/acquire/source-acquire")
-        local cc = ctx.use("plugins/systems/cc")
-        local pc = ctx.has("plugins/toolchain/pkgconfig") and ctx.use("plugins/toolchain/pkgconfig") or nil
-        local srcDir = acq.prepare(ctx.mode_def.source, ctx.src_dir, {
-            scope = { has = function(_, c) return ctx.has(c) end, use = function(_, c) return ctx.use(c) end },
-            cache_dir = ctx.cache_dir,
-            port_dir = ctx.port_dir,
-            log = ctx.log,
-        })
+        local recipe = ctx.use("plugins/recipe")
+        local tc = ctx.use("plugins/toolchain/c-toolchain")
+        local atomic = recipe.atomic
+        local prof = tc.target_profile(ctx.target_facts)
+        local isShared = ctx.active_features and ctx.active_features.shared == true
 
-        local incDst = util.join(ctx.prefix, "include")
-        local libDir = util.join(ctx.prefix, "lib")
-        fs.mkdirs(incDst)
-        fs.mkdirs(libDir)
-        local singleHdr = util.join(srcDir, "singleheader", "simdjson.h")
-        local singleCpp = util.join(srcDir, "singleheader", "simdjson.cpp")
-        if fs.isfile(singleHdr) then
-            fs.copy(singleHdr, util.join(incDst, "simdjson.h"))
-        elseif fs.isdir(util.join(srcDir, "include")) then
-            fs.copy_tree(util.join(srcDir, "include"), incDst)
+        local hdrDep = assert(ctx.dep("ports/simdjson/headers"), "missing ports/simdjson/headers")
+        local hdrInc = (hdrDep.includes and hdrDep.includes[1]) or util.join(hdrDep.prefix, "include")
+
+        local archives = {}
+        local function add_atom(sp)
+            local d = ctx.dep(sp.id)
+            if not d then return end
+            local arc = assert(atomic.find_dep_lib(d, { sp.lib }, { static_only = true }),
+                "missing static archive for " .. sp.id)
+            archives[#archives + 1] = arc
         end
+        for _, sp in ipairs(CORE_ATOMS) do add_atom(sp) end
+        for _, sp in ipairs(ARCH_ISA_ATOMS[prof.arch] or {}) do add_atom(sp) end
 
-        local srcFile = fs.isfile(singleCpp) and singleCpp or util.join(srcDir, "src", "simdjson.cpp")
-        local isShared = (ctx.features and ctx.features.shared == true)
-        local defs = { "SIMDJSON_THREADS_ENABLED=1" }
-        if isShared then defs[#defs + 1] = "SIMDJSON_BUILDING_WINDOWS_DYNAMIC_LIBRARY=1" end
-
-        cc.build_library(ctx, {
-            name = "simdjson",
-            cxx = true,
-            std = "c++17",
-            sources = { srcFile },
-            includes = { incDst, util.join(srcDir, "include"), util.join(srcDir, "src") },
-            defines = defs,
+        local verInfo = atomic.parse_semver(ctx.version) or { version = ctx.version, major = 5 }
+        atomic.assemble_library(ctx, {
+            lib_name = "simdjson",
+            atom_archives = archives,
             shared = isShared,
-            output_dir = libDir,
-            version = ctx.version,
+            version = verInfo.version,
+            soversion = tostring(verInfo.major or 5),
+            languages = "CXX",
+            cmake_defines = (isShared and prof.os == "windows") and { CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS = "ON" } or nil,
         })
 
-        if pc then
-            pc.write_pc({
-                prefix = ctx.prefix,
-                name = "simdjson",
-                version = ctx.version,
-                description = "Parsing gigabytes of JSON per second",
-                libs = { "simdjson" },
-                cflags = "-I${includedir}",
-            })
-        end
-
-        local cmakeDir = util.join(libDir, "cmake", "simdjson")
-        fs.mkdirs(cmakeDir)
-        local libExt = isShared and ((ctx.os == "macos") and ".dylib" or ((ctx.os == "windows") and ".dll" or ".so")) or ".a"
-        fs.write(util.join(cmakeDir, "simdjson-config.cmake"), string.format([[
-get_filename_component(_simdjson_prefix "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
-if(NOT TARGET simdjson::simdjson)
-  add_library(simdjson::simdjson %s IMPORTED)
-  set_target_properties(simdjson::simdjson PROPERTIES
-    IMPORTED_LOCATION "${_simdjson_prefix}/lib/libsimdjson%s"
-    INTERFACE_INCLUDE_DIRECTORIES "${_simdjson_prefix}/include"
-  )
-endif()
-]], isShared and "SHARED" or "STATIC", libExt))
-
-        return {
-            scope = "store",
-            portable = true,
-            linkage = isShared and "shared" or "static",
-            includes = { incDst },
-            libdirs = { libDir },
-            libs = { "simdjson" },
-            binaries = {},
-        }
+        return common.export_lib_metadata(ctx, atomic, prof, {
+            lib_name = "simdjson",
+            cmake_package = "simdjson",
+            cmake_target = "simdjson::simdjson",
+            pc_name = "simdjson",
+            pc_description = "Parsing gigabytes of JSON per second (thin-assembled from functional + per-ISA atoms)",
+            pc_requires = { "simdjson-headers" },
+            version = verInfo.version,
+            soversion = tostring(verInfo.major or 5),
+            shared = isShared,
+            hdr_inc = hdrInc,
+            find_deps = {
+                { package = "simdjsonHeaders", key = hdrDep.key, target = "simdjson::headers" },
+            },
+            link_libraries = { "simdjson::headers" },
+        })
     end,
 }

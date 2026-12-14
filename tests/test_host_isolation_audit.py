@@ -247,7 +247,7 @@ EXEMPTIONS = {
     "ports/openssl/_common.lua": {"category": "c_macro_string_default", "allowed_tags": {"unix_host_path"}, "reason": "Fallback logical prefix string for OpenSSL OPENSSLDIR macro."},
     "ports/patch--gnu/_common.lua": {"category": "c_macro_string_default", "allowed_tags": {"unix_host_path"}, "reason": "Fallback logical prefix string for GNU patch compile macros."},
     "ports/tar--gnu/_common.lua": {"category": "c_macro_string_default", "allowed_tags": {"unix_host_path"}, "reason": "Fallback logical prefix string for GNU tar compile macros."},
-    "ports/vulkan--khronosgroup/build.lua": {"category": "c_macro_string_default", "allowed_tags": {"unix_host_path"}, "reason": "Compile-time FALLBACK_CONFIG_DIRS / FALLBACK_DATA_DIRS / SYSCONFDIR C macros for Vulkan ICD loader."},
+    "ports/vulkan--khronosgroup/_common.lua": {"category": "c_macro_string_default", "allowed_tags": {"unix_host_path"}, "reason": "Compile-time FALLBACK_CONFIG_DIRS / FALLBACK_DATA_DIRS / SYSCONFDIR C macros for Vulkan ICD loader."},
     "sys-ports/libattr--savannah/build.lua": {"category": "c_macro_string_default", "allowed_tags": {"unix_host_path"}, "reason": "Compile-time SYSCONFDIR C macro."},
     "sys-ports/libattr--savannah/cli/build.lua": {"category": "c_macro_string_default", "allowed_tags": {"unix_host_path"}, "reason": "Compile-time LOCALEDIR C macro."},
     "sys-ports/libcap--kernel/cli/build.lua": {"category": "c_macro_string_default", "allowed_tags": {"unix_host_path"}, "reason": "Compile-time SHELL C macro."},

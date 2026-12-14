@@ -115,7 +115,7 @@ option(ADA_BOOST_URL "Whether to install boost URL." OFF)
 
 if(ADA_COMPETITION AND ADA_BOOST_URL)
 
-  # 1. ICU (source-built icu4c72) + url_whatwg (source-built url-whatwg).
+  # 1. ICU (source-built icu4c@72.1) + url_whatwg (source-built url-whatwg).
   find_package(ICU CONFIG REQUIRED COMPONENTS uc i18n
     PATHS "${ICU_DIR}" NO_DEFAULT_PATH)
   find_package(upa CONFIG REQUIRED
@@ -242,7 +242,7 @@ return recipe.cmake {
                     end
                     error("ada: missing source port " .. name)
                 end
-                local icu = prefix_of("icu4c72")
+                local icu = prefix_of("icu4c")
                 local upa = prefix_of("url-whatwg")
                 local curl = prefix_of("curl")
                 local boost = prefix_of("boost")

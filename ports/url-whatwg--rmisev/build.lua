@@ -1,5 +1,5 @@
 -- url-whatwg 72bcabf -- gcpkg source port for ada's upa::url competitor.
--- All writes stay inside the store.  ICU comes from the source-built icu4c72
+-- All writes stay inside the store.  ICU comes from the source-built icu4c@72.1
 -- port through a local CONFIG package; test/example headers come from their
 -- own source ports.  No configure-time downloads and no host discovery.
 local recipe = require("gcpkg.recipe")
@@ -67,9 +67,9 @@ end
 local function build(ctx)
     pre_build(ctx)
     local on = ctx.features.enabled
-    local icu = assert(ctx.dep("icu4c72"),
-                       "gcpkg: url-whatwg: icu4c72 dependency is required")
-    assert(icu.prefix, "gcpkg: url-whatwg: icu4c72 manifest has no prefix")
+    local icu = assert(ctx.dep("ports/icu4c--unicode-org") or ctx.dep("icu4c"),
+                       "gcpkg: url-whatwg: icu4c@72.1 dependency is required")
+    assert(icu.prefix, "gcpkg: url-whatwg: icu4c manifest has no prefix")
 
     local prefixes, seen = {}, {}
     for _, m in ipairs(ctx.all_dependencies or {}) do

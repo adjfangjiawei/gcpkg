@@ -1,0 +1,23 @@
+schema: 2
+port: ports/benchmark--google/util
+version: "1.10.0"
+version_range: "1.0.0..6.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/google/benchmark"
+description: "Atomic Google Benchmark CLI flags, colorprint, check & string utils (4 source files)"
+url_template: "https://codeload.github.com/google/benchmark/tar.gz/refs/tags/v{version}"
+abi_surface: cxx
+stdlib_support: [libstdc++, libc++]
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://codeload.github.com/google/benchmark/tar.gz/refs/tags/v1.10.0"
+      strip: 1
+      extract_paths: ["*/src/*.h", "*/src/check.cc", "*/src/colorprint.cc", "*/src/commandlineflags.cc", "*/src/string_util.cc"]
+    build_dependencies: ["plugins/acquire/http-tar", "plugins/systems/cmake", "plugins/toolchain/c-toolchain", "plugins/recipe"]
+    consume_dependencies: ["ports/benchmark--google/headers"]
+    runtime_dependencies: []
+features:
+  static: { default: true, conflicts: ["shared"] }
+  shared: { default: false, conflicts: ["static"] }

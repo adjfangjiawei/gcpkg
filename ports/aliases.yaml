@@ -530,7 +530,7 @@ aliases:
   depot-tools-siso: ports/chromium/depot-tools/siso
   depot-tools-suite: ports/chromium/depot-tools/suite
   depot-tools-vpython: ports/chromium/depot-tools/vpython
-  describe: ports/describe--boostorg
+  describe: ports/boost--boostorg/describe
   detour: ports/recastnavigation/detour
   detour--recastnavigation: ports/recastnavigation/detour
   detour-crowd: ports/recastnavigation/detour-crowd
@@ -714,7 +714,6 @@ aliases:
   i2c-tools-cli: sys-ports/i2c-tools--kernel/cli
   i2c-tools-cli--kernel: sys-ports/i2c-tools--kernel/cli
   icu4c: ports/icu4c--unicode-org
-  icu4c72: ports/icu4c72--unicode-org
   idgenerator: ports/idgenerator--yitter
   iguana: ports/iguana--qicosmos
   image-codecs-suite: ports/suites/image-codecs
@@ -1139,7 +1138,7 @@ aliases:
   mongoose: ports/mongoose--cesanta
   monocypher: ports/monocypher--loup-vaillant
   mosquitto: ports/mosquitto--eclipse-mosquitto
-  mp11: ports/mp11--boostorg
+  mp11: ports/boost--boostorg/mp11
   mpc: ports/mpc--gnu
   mpfr: ports/mpfr--gnu
   ms-gsl: ports/ms-gsl--microsoft
@@ -1275,7 +1274,7 @@ aliases:
   pegtl: ports/pegtl--taocpp
   perfetto-sdk: ports/perfetto-sdk--google
   perl: ports/perl
-  pfr: ports/pfr--boostorg
+  pfr: ports/boost--boostorg/pfr
   physics-game-suite: ports/suites/physics-game
   picohttpparser: ports/picohttpparser--h2o
   picojson: ports/picojson--kazuho

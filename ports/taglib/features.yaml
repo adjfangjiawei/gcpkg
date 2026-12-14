@@ -34,9 +34,17 @@ options:
 default_mode: source
 modes:
   source:
+    source:
+      url: "https://codeload.github.com/taglib/taglib/tar.gz/refs/tags/v2.0.2"
+      sha256: "0de288d7fe34ba133199fd8512f19cc1100196826eafcb67a33b224ec3a59737"
+      strip: 1
     build_dependencies:
+    - plugins/acquire/http-tar
     - plugins/systems/cmake
+    - plugins/toolchain/c-toolchain
     - plugins/recipe
+    consume_dependencies:
+    - ports/utfcpp--nemtrif
     runtime_dependencies: []
 features:
   no-tests:

@@ -1,49 +1,33 @@
 schema: 2
 port: ports/vulkan--khronosgroup
-version: 1.4.363.0
-version_range: 1.0.0..6.99.99
-license: Apache-2.0
-homepage: https://github.com/KhronosGroup/Vulkan-Loader
-description: Khronos Vulkan ICD loader
-url_template: https://codeload.github.com/KhronosGroup/Vulkan-Loader/tar.gz/refs/tags/vulkan-sdk-{version}
+version: "1.4.363.0"
+version_range: "1.0.0..6.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/KhronosGroup/Vulkan-Loader"
+description: "Thin assembly umbrella for Khronos Vulkan ICD Loader (zero-recompile merge of 10 atoms + Store cJSON)"
+url_template: "https://codeload.github.com/KhronosGroup/Vulkan-Loader/tar.gz/refs/tags/vulkan-sdk-{version}"
 abi_surface: c
-options:
-  build_tests:
-    type: bool
-    default: false
-    define: BUILD_TESTS
-    description: CMake define -DBUILD_TESTS
 default_mode: source
 modes:
   source:
-    source:
-      url: https://codeload.github.com/KhronosGroup/Vulkan-Loader/tar.gz/refs/tags/vulkan-sdk-1.4.363.0
-      strip: 1
-      sha256: 941eff558fc74f248745fb7df367640cf89a8457f216dae498a74ae14b6ba6f7
     build_dependencies:
-    - plugins/acquire/http-tar
-    - plugins/acquire/source-acquire
-    - plugins/systems/cc
-    - plugins/toolchain/pkgconfig
+      - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+      - "ports/vulkan--khronosgroup/allocation[static]"
+      - "ports/vulkan--khronosgroup/log[static]"
+      - "ports/vulkan--khronosgroup/gpa[static]"
+      - "ports/vulkan--khronosgroup/json[static]"
+      - "ports/vulkan--khronosgroup/wsi[static]"
+      - "ports/vulkan--khronosgroup/debug-utils[static]"
+      - "ports/vulkan--khronosgroup/trampoline[static]"
+      - "ports/vulkan--khronosgroup/extensions[static]"
+      - "ports/vulkan--khronosgroup/platform[static]"
+      - "ports/vulkan--khronosgroup/core[static]"
+    consume_dependencies:
+      - "ports/vulkan--khronosgroup/headers"
     runtime_dependencies:
-    - ports/vulkan--khronosgroup/headers
+      - "ports/cjson--davegamble/core"
 features:
-  no-tests:
-    default: false
-    description: Skip the upstream test suite
-    args:
-    - -DBUILD_TESTING=OFF
-  static:
-    default: false
-    description: Build static libraries (unsupported on Linux upstream)
-    args:
-    - -DBUILD_SHARED_LIBS=OFF
-    conflicts:
-    - shared
-  shared:
-    default: true
-    description: Build shared Vulkan ICD loader library (libvulkan.so.1)
-    args:
-    - -DBUILD_SHARED_LIBS=ON
-    conflicts:
-    - static
+  shared: { default: true, conflicts: ["static"], description: "Assemble shared libvulkan.so.1 ICD loader" }
+  static: { default: false, conflicts: ["shared"], description: "Assemble static libvulkan.a" }

@@ -38,6 +38,9 @@ modes:
     build_dependencies:
     - plugins/acquire/http-tar
     - plugins/recipe
+    consume_dependencies:
+    - ports/nlohmann-json--nlohmann
+    - ports/stb--nothings
     runtime_dependencies: []
   vcpkg:
     scope: system

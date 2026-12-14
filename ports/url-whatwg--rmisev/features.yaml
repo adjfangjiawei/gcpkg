@@ -45,14 +45,14 @@ features:
     args:
     - -DURL_INSTALL=ON
     runtime_requires:
-    - ports/icu4c72--unicode-org
+    - ports/icu4c--unicode-org@72.1
   tests:
     default: true
     description: Build and run the upstream doctest and WPT test suite
     args:
     - -DURL_BUILD_TESTS=ON
     runtime_requires:
-    - ports/icu4c72--unicode-org
+    - ports/icu4c--unicode-org@72.1
     - ports/doctest
     - ports/picojson--kazuho
     - ports/ddt--rmisev

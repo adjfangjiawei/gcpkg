@@ -533,11 +533,21 @@ endif()
     -- Build a single self-declared lightweight atomic C/C++ library target (ZERO upstream giant build scripts!).
     function M.build_atomic_lib(ctx, opts)
         opts = opts or {}
-        local cmake = ctx.use("plugins/systems/cmake")
-        local prof = opts.profile or tc.target_profile(ctx.target_facts)
         local libName = assert(opts.lib_name, "atomic.build_atomic_lib: missing lib_name")
         local sources = assert(opts.sources, "atomic.build_atomic_lib: missing sources")
         assert(#sources > 0, "atomic.build_atomic_lib(" .. libName .. "): empty source list")
+        local maxAtomicSources = tonumber(opts.max_sources) or 5
+        local allowOver5 = (opts.allow_over_5_sources == true)
+            or (ctx and ctx.doc and ctx.doc.raw and ctx.doc.raw.allow_over_5_sources == true)
+            or (ctx and ctx.meta and ctx.meta.allow_over_5_sources == true)
+        if #sources > maxAtomicSources and not allowOver5 then
+            error(string.format(
+                "E_ATOMIC_BLOATED_UNIT: atomic port '%s' (%s) attempts to compile %d source files (> %d limit); "
+                .. "split into finer functional atoms or explicitly declare allow_over_5_sources: true with justification",
+                tostring((ctx and (ctx.port_id or ctx.name)) or libName), libName, #sources, maxAtomicSources))
+        end
+        local cmake = ctx.use("plugins/systems/cmake")
+        local prof = opts.profile or tc.target_profile(ctx.target_facts)
         local isShared = (opts.shared == true)
         local lang = opts.languages or "C"
         local ver = tostring(opts.version or ctx.version or "1.0.0")
@@ -583,9 +593,10 @@ endif()
             end
             lines[#lines + 1] = "target_compile_definitions(" .. tgt .. " PRIVATE " .. table.concat(qd, " ") .. ")"
         end
-        if #(opts.cflags or {}) > 0 then
+        local cflags = opts.cflags or opts.compile_options or {}
+        if #cflags > 0 then
             local qf = {}
-            for _, f in ipairs(opts.cflags) do qf[#qf + 1] = '"' .. tostring(f) .. '"' end
+            for _, f in ipairs(cflags) do qf[#qf + 1] = '"' .. tostring(f) .. '"' end
             lines[#lines + 1] = "target_compile_options(" .. tgt .. " PRIVATE " .. table.concat(qf, " ") .. ")"
         end
         if #(opts.link_dirs or {}) > 0 then
@@ -593,9 +604,10 @@ endif()
             for _, d in ipairs(util.uniq(opts.link_dirs)) do ql[#ql + 1] = '"' .. esc(d) .. '"' end
             lines[#lines + 1] = "target_link_directories(" .. tgt .. " PRIVATE " .. table.concat(ql, " ") .. ")"
         end
-        if #(opts.link_libs or {}) > 0 then
+        local linkLibsOpt = opts.link_libs or opts.link_libraries or {}
+        if #linkLibsOpt > 0 then
             local ql = {}
-            for _, l in ipairs(opts.link_libs) do
+            for _, l in ipairs(linkLibsOpt) do
                 if tostring(l):find("[/\\ ]") and not tostring(l):match('^".*"$') then
                     ql[#ql + 1] = '"' .. esc(l) .. '"'
                 else
@@ -740,7 +752,7 @@ endif()
             linkLibs[#linkLibs + 1] = "-Wl,--no-whole-archive"
             linkLibs[#linkLibs + 1] = "-Wl,--end-group"
         end
-        for _, ext in ipairs(opts.link_libs or {}) do
+        for _, ext in ipairs(opts.link_libs or opts.link_libraries or {}) do
             linkLibs[#linkLibs + 1] = ext
         end
         return M.build_atomic_lib(ctx, util.merge(opts, {
@@ -754,11 +766,21 @@ endif()
     -- Build a single self-declared lightweight atomic C/C++ executable target (ZERO upstream giant build scripts!).
     function M.build_atomic_exe(ctx, opts)
         opts = opts or {}
-        local cmake = ctx.use("plugins/systems/cmake")
-        local prof = opts.profile or tc.target_profile(ctx.target_facts)
         local exeName = assert(opts.exe_name, "atomic.build_atomic_exe: missing exe_name")
         local sources = assert(opts.sources, "atomic.build_atomic_exe: missing sources")
         assert(#sources > 0, "atomic.build_atomic_exe(" .. exeName .. "): empty source list")
+        local maxAtomicSources = tonumber(opts.max_sources) or 5
+        local allowOver5 = (opts.allow_over_5_sources == true)
+            or (ctx and ctx.doc and ctx.doc.raw and ctx.doc.raw.allow_over_5_sources == true)
+            or (ctx and ctx.meta and ctx.meta.allow_over_5_sources == true)
+        if #sources > maxAtomicSources and not allowOver5 then
+            error(string.format(
+                "E_ATOMIC_BLOATED_UNIT: atomic exe '%s' (%s) attempts to compile %d source files (> %d limit); "
+                .. "split reusable logic into library atoms or explicitly declare allow_over_5_sources: true with justification",
+                tostring((ctx and (ctx.port_id or ctx.name)) or exeName), exeName, #sources, maxAtomicSources))
+        end
+        local cmake = ctx.use("plugins/systems/cmake")
+        local prof = opts.profile or tc.target_profile(ctx.target_facts)
         local lang = opts.languages or "C"
         local rpaths = opts.rpaths or M.rpath_for_deps(prof, opts.dep_keys or {})
 
@@ -794,9 +816,10 @@ endif()
             end
             lines[#lines + 1] = "target_compile_definitions(" .. tgt .. " PRIVATE " .. table.concat(qd, " ") .. ")"
         end
-        if #(opts.cflags or {}) > 0 then
+        local cflags = opts.cflags or opts.compile_options or {}
+        if #cflags > 0 then
             local qf = {}
-            for _, f in ipairs(opts.cflags) do qf[#qf + 1] = '"' .. tostring(f) .. '"' end
+            for _, f in ipairs(cflags) do qf[#qf + 1] = '"' .. tostring(f) .. '"' end
             lines[#lines + 1] = "target_compile_options(" .. tgt .. " PRIVATE " .. table.concat(qf, " ") .. ")"
         end
         if #(opts.link_dirs or {}) > 0 then
@@ -804,9 +827,10 @@ endif()
             for _, d in ipairs(util.uniq(opts.link_dirs)) do ql[#ql + 1] = '"' .. esc(d) .. '"' end
             lines[#lines + 1] = "target_link_directories(" .. tgt .. " PRIVATE " .. table.concat(ql, " ") .. ")"
         end
-        if #(opts.link_libs or {}) > 0 then
+        local linkLibsOpt = opts.link_libs or opts.link_libraries or {}
+        if #linkLibsOpt > 0 then
             local ql = {}
-            for _, l in ipairs(opts.link_libs) do
+            for _, l in ipairs(linkLibsOpt) do
                 if tostring(l):find("[/\\ ]") and not tostring(l):match('^".*"$') then
                     ql[#ql + 1] = '"' .. esc(l) .. '"'
                 else

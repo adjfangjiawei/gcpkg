@@ -1,0 +1,134 @@
+-- Shared atomic factory for `ports/fmt--fmtlib/*` (v12.2.1).
+-- Cleanly splits `{fmt}` into:
+--   - `ports/fmt--fmtlib/headers` (header-only INTERFACE, supports FMT_HEADER_ONLY with 0 compile)
+--   - `ports/fmt--fmtlib/format`  (ONLY src/format.cc — 1 source file, core formatting engine)
+--   - `ports/fmt--fmtlib/os`      (ONLY src/os.cc — 1 source file, OS file/pipe formatting)
+--   - `ports/fmt--fmtlib`         (thin zero-recompile umbrella assembling format + os)
+local util = require("gcpkg.util")
+local M = {}
+
+function M.resolve_inputs(ctx)
+    if ctx.mode and ctx.mode ~= "source" then return nil end
+    local recipe = ctx.use("plugins/recipe")
+    return recipe.resolve_inputs(ctx)
+end
+
+function M.export_lib_metadata(ctx, atomic, prof, opts)
+    local isShared = opts.shared == true
+    local verInfo = atomic.parse_semver(opts.version or ctx.version) or { version = ctx.version, major = 12 }
+    local sover = tostring(opts.soversion or verInfo.major or 12)
+    local names = atomic.shared_lib_names(opts.lib_name, verInfo.version, sover, prof.os)
+    ctx.fs.mkdirs(util.join(ctx.prefix, "include"))
+    local loc = isShared and ((prof.os == "windows") and ("bin/" .. names.real) or ("lib/" .. names.real))
+        or ("lib/" .. names.static)
+    atomic.write_cmake_config({
+        prefix = ctx.prefix,
+        package = opts.cmake_package,
+        target = opts.cmake_target,
+        alias = opts.cmake_alias,
+        version = verInfo.version,
+        kind = isShared and "SHARED" or "STATIC",
+        location = loc,
+        soname = isShared and names.soname or nil,
+        find_deps = opts.find_deps,
+        link_libraries = opts.link_libraries,
+        artifact_key = ctx.key,
+    })
+    atomic.write_pc({
+        prefix = ctx.prefix,
+        name = opts.pc_name,
+        description = opts.pc_description or opts.pc_name,
+        version = verInfo.version,
+        requires = opts.pc_requires,
+        libs = { "-l" .. opts.lib_name },
+        cflags = isShared and "-I${includedir} -DFMT_SHARED" or "-I${includedir}",
+    })
+    local incs = {}
+    if opts.hdr_inc then incs[#incs + 1] = opts.hdr_inc end
+    return {
+        includes = incs,
+        libdirs = { util.join(ctx.prefix, "lib") },
+        libs = { opts.lib_name },
+        linkage = isShared and "shared" or "static",
+        cmake_dirs = { util.join(ctx.prefix, "lib", "cmake", opts.cmake_package) },
+        pkgconfig_dirs = { util.join(ctx.prefix, "lib", "pkgconfig") },
+    }
+end
+
+function M.build_headers(ctx)
+    local recipe = ctx.use("plugins/recipe")
+    local fs = ctx.fs
+    local src = recipe.acquire_source(ctx)
+    local incDst = util.join(ctx.prefix, "include")
+    fs.mkdirs(incDst)
+    fs.copy_tree(util.join(src, "include"), incDst)
+    local atomic = recipe.atomic
+    atomic.write_cmake_config({
+        prefix = ctx.prefix,
+        package = "fmtHeaders",
+        target = "fmt::fmt-header-only",
+        version = ctx.version,
+        kind = "INTERFACE",
+        artifact_key = ctx.key,
+    })
+    atomic.write_pc({
+        prefix = ctx.prefix,
+        name = "fmt-headers",
+        description = "Canonical public headers for {fmt} (header-only)",
+        version = ctx.version,
+        libs = {},
+    })
+    return {
+        includes = { incDst },
+        cmake_dirs = { util.join(ctx.prefix, "lib", "cmake", "fmtHeaders") },
+        pkgconfig_dirs = { util.join(ctx.prefix, "lib", "pkgconfig") },
+        exports_link_artifacts = false,
+    }
+end
+
+function M.build_unit(cfg)
+    return function(ctx)
+        local recipe = ctx.use("plugins/recipe")
+        local tc = ctx.use("plugins/toolchain/c-toolchain")
+        local atomic = recipe.atomic
+        local prof = tc.target_profile(ctx.target_facts)
+        local isShared = ctx.active_features and ctx.active_features.shared == true
+
+        local src = recipe.acquire_source(ctx)
+        local hdrDep = assert(ctx.dep("ports/fmt--fmtlib/headers"), "missing ports/fmt--fmtlib/headers")
+        local hdrInc = (hdrDep.includes and hdrDep.includes[1]) or util.join(hdrDep.prefix, "include")
+
+        local verInfo = atomic.parse_semver(ctx.version) or { version = ctx.version, major = 12 }
+        atomic.build_atomic_lib(ctx, {
+            lib_name = cfg.lib_name,
+            sources = { util.join(src, cfg.src_file) },
+            include_dirs = { hdrInc },
+            defines = isShared and { "FMT_LIB_EXPORT", "FMT_SHARED" } or {},
+            compile_options = { "-std=c++17" },
+            shared = isShared,
+            version = verInfo.version,
+            soversion = tostring(verInfo.major or 12),
+            languages = "CXX",
+            cmake_defines = (isShared and prof.os == "windows") and { CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS = "ON" } or nil,
+        })
+
+        return M.export_lib_metadata(ctx, atomic, prof, {
+            lib_name = cfg.lib_name,
+            cmake_package = cfg.cmake_package,
+            cmake_target = cfg.cmake_target,
+            pc_name = cfg.pc_name,
+            pc_description = cfg.description,
+            pc_requires = { "fmt-headers" },
+            version = verInfo.version,
+            soversion = tostring(verInfo.major or 12),
+            shared = isShared,
+            hdr_inc = hdrInc,
+            find_deps = {
+                { package = "fmtHeaders", key = hdrDep.key, target = "fmt::fmt-header-only" },
+            },
+            link_libraries = { "fmt::fmt-header-only" },
+        })
+    end
+end
+
+return M

@@ -1,117 +1,68 @@
--- ports/benchmark--google -- Atomic core `libbenchmark` build via plugins/systems/cc
--- (`libbenchmark_main` split atomically to `ports/benchmark--google/main`;
--- ZERO official CMake, ZERO `/usr/lib/llvm-23/bin/FileCheck`, ZERO `/usr/bin/pkg-config` leaks!).
+-- Thin Assembly Umbrella for `ports/benchmark--google`
+-- Merges pre-built functional atoms (`util`, `sysinfo`, `stats`, 4 reporters, `core`) with ZERO C++ recompilation!
 local util = require("gcpkg.util")
+local common = load_local("_common.lua")
 
-local CORE_SOURCES = {
-    "benchmark.cc",
-    "benchmark_api_internal.cc",
-    "benchmark_name.cc",
-    "benchmark_register.cc",
-    "benchmark_runner.cc",
-    "check.cc",
-    "colorprint.cc",
-    "commandlineflags.cc",
-    "complexity.cc",
-    "console_reporter.cc",
-    "counter.cc",
-    "csv_reporter.cc",
-    "json_reporter.cc",
-    "perf_counters.cc",
-    "reporter.cc",
-    "statistics.cc",
-    "string_util.cc",
-    "sysinfo.cc",
-    "timers.cc",
+local ATOMS = {
+    { id = "ports/benchmark--google/util",             lib = "benchmark_util" },
+    { id = "ports/benchmark--google/sysinfo",          lib = "benchmark_sysinfo" },
+    { id = "ports/benchmark--google/stats",            lib = "benchmark_stats" },
+    { id = "ports/benchmark--google/reporter-base",    lib = "benchmark_reporter_base" },
+    { id = "ports/benchmark--google/reporter-console", lib = "benchmark_reporter_console" },
+    { id = "ports/benchmark--google/reporter-json",    lib = "benchmark_reporter_json" },
+    { id = "ports/benchmark--google/reporter-csv",     lib = "benchmark_reporter_csv" },
+    { id = "ports/benchmark--google/core",             lib = "benchmark_core" },
 }
 
 return {
     build = function(ctx)
-        local fs = ctx.fs
-        if ctx.mode ~= "source" then
+        if ctx.mode and ctx.mode ~= "source" then
             local ch = ctx.use("plugins/channels/" .. ctx.mode)
             return ch.install(ctx, ctx.mode_def.channel)
         end
-        local acq = ctx.use("plugins/acquire/source-acquire")
-        local cc = ctx.use("plugins/systems/cc")
-        local pc = ctx.has("plugins/toolchain/pkgconfig") and ctx.use("plugins/toolchain/pkgconfig") or nil
-        local srcDir = acq.prepare(ctx.mode_def.source, ctx.src_dir, {
-            scope = { has = function(_, c) return ctx.has(c) end, use = function(_, c) return ctx.use(c) end },
-            cache_dir = ctx.cache_dir,
-            port_dir = ctx.port_dir,
-            log = ctx.log,
-        })
+        local recipe = ctx.use("plugins/recipe")
+        local tc = ctx.use("plugins/toolchain/c-toolchain")
+        local atomic = recipe.atomic
+        local prof = tc.target_profile(ctx.target_facts)
+        local isShared = ctx.active_features and ctx.active_features.shared == true
 
-        local incDst = util.join(ctx.prefix, "include")
-        local libDir = util.join(ctx.prefix, "lib")
-        fs.mkdirs(incDst)
-        fs.mkdirs(libDir)
-        fs.copy_tree(util.join(srcDir, "include"), incDst)
+        local hdrDep = assert(ctx.dep("ports/benchmark--google/headers"), "missing ports/benchmark--google/headers")
+        local hdrInc = (hdrDep.includes and hdrDep.includes[1]) or util.join(hdrDep.prefix, "include")
 
-        local isShared = (ctx.features and ctx.features.shared == true)
-        local defs = { "HAVE_STD_REGEX" }
-        if ctx.os ~= "windows" then
-            defs[#defs + 1] = "HAVE_POSIX_REGEX"
-            defs[#defs + 1] = "HAVE_STEADY_CLOCK"
-        end
-        if not isShared then
-            defs[#defs + 1] = "BENCHMARK_STATIC_DEFINE"
+        local archives = {}
+        for _, sp in ipairs(ATOMS) do
+            local d = assert(ctx.dep(sp.id), "missing atomic dependency " .. sp.id)
+            archives[#archives + 1] = assert(atomic.find_dep_lib(d, { sp.lib }, { static_only = true }),
+                "missing static archive for " .. sp.id)
         end
 
-        local sources = {}
-        for _, fn in ipairs(CORE_SOURCES) do
-            local p = util.join(srcDir, "src", fn)
-            if fs.isfile(p) then sources[#sources + 1] = p end
-        end
-
-        cc.build_library(ctx, {
-            name = "benchmark",
-            cxx = true,
-            std = "c++17",
-            sources = sources,
-            includes = { util.join(srcDir, "include"), util.join(srcDir, "src") },
-            defines = defs,
-            libs = (ctx.os ~= "windows") and { "pthread" } or { "shlwapi" },
+        local verInfo = atomic.parse_semver(ctx.version) or { version = ctx.version, major = 1 }
+        atomic.assemble_library(ctx, {
+            lib_name = "benchmark",
+            atom_archives = archives,
             shared = isShared,
-            output_dir = libDir,
-            version = ctx.version,
+            version = verInfo.version,
+            soversion = tostring(verInfo.major or 1),
+            languages = "CXX",
+            link_libraries = (prof.os ~= "windows") and { "pthread" } or { "shlwapi" },
+            cmake_defines = (isShared and prof.os == "windows") and { CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS = "ON" } or nil,
         })
 
-        if pc then
-            pc.write_pc({
-                prefix = ctx.prefix,
-                name = "benchmark",
-                version = ctx.version,
-                description = "Google microbenchmark support library (core libbenchmark)",
-                libs = { "benchmark" },
-                libs_private = (ctx.os ~= "windows") and { "-lpthread" } or {},
-                cflags = isShared and "-I${includedir}" or "-I${includedir} -DBENCHMARK_STATIC_DEFINE",
-            })
-        end
-
-        local cmakeDir = util.join(libDir, "cmake", "benchmark")
-        fs.mkdirs(cmakeDir)
-        local libExt = isShared and ((ctx.os == "macos") and ".dylib" or ((ctx.os == "windows") and ".dll" or ".so")) or ".a"
-        fs.write(util.join(cmakeDir, "benchmarkConfig.cmake"), string.format([[
-get_filename_component(_bm_prefix "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
-if(NOT TARGET benchmark::benchmark)
-  add_library(benchmark::benchmark %s IMPORTED)
-  set_target_properties(benchmark::benchmark PROPERTIES
-    IMPORTED_LOCATION "${_bm_prefix}/lib/libbenchmark%s"
-    INTERFACE_INCLUDE_DIRECTORIES "${_bm_prefix}/include"
-  )
-endif()
-]], isShared and "SHARED" or "STATIC", libExt))
-
-        return {
-            scope = "store",
-            portable = true,
-            linkage = isShared and "shared" or "static",
-            includes = { incDst },
-            libdirs = { libDir },
-            libs = { "benchmark" },
-            link_flags = (ctx.os ~= "windows") and { "-lpthread" } or {},
-            binaries = {},
-        }
+        return common.export_lib_metadata(ctx, atomic, prof, {
+            lib_name = "benchmark",
+            cmake_package = "benchmark",
+            cmake_target = "benchmark::benchmark",
+            pc_name = "benchmark",
+            pc_description = "Google microbenchmark support library (thin-assembled from 8 functional atoms)",
+            pc_requires = { "benchmark-headers" },
+            version = verInfo.version,
+            soversion = tostring(verInfo.major or 1),
+            shared = isShared,
+            hdr_inc = hdrInc,
+            find_deps = {
+                { package = "benchmarkHeaders", key = hdrDep.key, target = "benchmark::headers" },
+            },
+            link_libraries = { "benchmark::headers" },
+        })
     end,
 }

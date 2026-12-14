@@ -1,112 +1,74 @@
--- ports/vulkan--khronosgroup -- Atomic direct-C build of Khronos Vulkan ICD Loader (`libvulkan.so.1`)
--- via `plugins/systems/cc` (ZERO official CMake configure, strictly consumes Store `ports/vulkan--khronosgroup/headers`).
+-- Thin Assembly Umbrella for `ports/vulkan--khronosgroup` (`libvulkan.so.1`)
+-- Merges 10 pre-built functional C atoms + Store `ports/cjson--davegamble/core` with ZERO C recompilation!
 local util = require("gcpkg.util")
+local common = load_local("_common.lua")
 
-local CORE_LOADER_SRCS = {
-    "allocation.c",
-    "cJSON.c",
-    "debug_utils.c",
-    "extension_manual.c",
-    "loader_environment.c",
-    "gpa_helper.c",
-    "loader.c",
-    "loader_json.c",
-    "log.c",
-    "murmurhash.c",
-    "settings.c",
-    "stack_allocation.c",
-    "terminator.c",
-    "trampoline.c",
-    "unknown_function_handling.c",
-    "wsi.c",
+local ATOMS = {
+    { id = "ports/vulkan--khronosgroup/allocation",  lib = "vulkan_allocation" },
+    { id = "ports/vulkan--khronosgroup/log",         lib = "vulkan_log" },
+    { id = "ports/vulkan--khronosgroup/gpa",         lib = "vulkan_gpa" },
+    { id = "ports/vulkan--khronosgroup/json",        lib = "vulkan_json" },
+    { id = "ports/vulkan--khronosgroup/wsi",         lib = "vulkan_wsi" },
+    { id = "ports/vulkan--khronosgroup/debug-utils", lib = "vulkan_debug_utils" },
+    { id = "ports/vulkan--khronosgroup/trampoline",  lib = "vulkan_trampoline" },
+    { id = "ports/vulkan--khronosgroup/extensions",  lib = "vulkan_extensions" },
+    { id = "ports/vulkan--khronosgroup/platform",    lib = "vulkan_platform" },
+    { id = "ports/vulkan--khronosgroup/core",        lib = "vulkan_core" },
 }
 
 return {
     build = function(ctx)
-        local fs = ctx.fs
-        local acq = ctx.use("plugins/acquire/source-acquire")
-        local cc = ctx.use("plugins/systems/cc")
-        local pc = ctx.has("plugins/toolchain/pkgconfig") and ctx.use("plugins/toolchain/pkgconfig") or nil
-        local hdrDep = ctx.dep("ports/vulkan--khronosgroup/headers")
-        local srcDir = acq.prepare(ctx.mode_def.source, ctx.src_dir, {
-            scope = { has = function(_, c) return ctx.has(c) end, use = function(_, c) return ctx.use(c) end },
-            cache_dir = ctx.cache_dir,
-            port_dir = ctx.port_dir,
-            log = ctx.log,
-        })
+        local recipe = ctx.use("plugins/recipe")
+        local tc = ctx.use("plugins/toolchain/c-toolchain")
+        local atomic = recipe.atomic
+        local prof = tc.target_profile(ctx.target_facts)
+        local isShared = not (ctx.active_features and ctx.active_features.static == true)
 
-        local loaderDir = util.join(srcDir, "loader")
-        local libDir = util.join(ctx.prefix, "lib")
-        fs.mkdirs(libDir)
+        local hdrDep = assert(ctx.dep("ports/vulkan--khronosgroup/headers"), "missing ports/vulkan--khronosgroup/headers")
+        local hdrInc = (hdrDep.includes and hdrDep.includes[1]) or util.join(hdrDep.prefix, "include")
+        local cjDep = assert(ctx.dep("ports/cjson--davegamble/core"), "missing ports/cjson--davegamble/core")
+        local cjLib = atomic.find_dep_lib(cjDep, { "cjson", "cjson_core" })
 
-        local sources = {}
-        for _, fn in ipairs(CORE_LOADER_SRCS) do
-            local p = util.join(loaderDir, fn)
-            if fs.isfile(p) then sources[#sources + 1] = p end
+        local archives = {}
+        for _, sp in ipairs(ATOMS) do
+            local d = assert(ctx.dep(sp.id), "missing atomic dependency " .. sp.id)
+            archives[#archives + 1] = assert(atomic.find_dep_lib(d, { sp.lib }, { static_only = true }),
+                "missing static archive for " .. sp.id)
         end
-        if ctx.os == "windows" then
-            for _, fn in ipairs({ "loader_windows.c", "dirent_on_windows.c" }) do
-                local p = util.join(loaderDir, fn)
-                if fs.isfile(p) then sources[#sources + 1] = p end
-            end
+
+        local linkLibs = {}
+        if cjLib then linkLibs[#linkLibs + 1] = cjLib end
+        if prof.os ~= "windows" then
+            linkLibs[#linkLibs + 1] = "dl"
+            linkLibs[#linkLibs + 1] = "pthread"
+            linkLibs[#linkLibs + 1] = "m"
         else
-            local p = util.join(loaderDir, "loader_linux.c")
-            if fs.isfile(p) then sources[#sources + 1] = p end
+            linkLibs[#linkLibs + 1] = "cfgmgr32"
+            linkLibs[#linkLibs + 1] = "shlwapi"
         end
 
-        local incs = {
-            loaderDir,
-            util.join(loaderDir, "generated"),
-        }
-        if hdrDep then
-            for _, d in ipairs(hdrDep.includes or {}) do incs[#incs + 1] = d end
-        end
-
-        local defs = {
-            "LOADER_ENABLE_LINUX_SORT=1",
-            "FALLBACK_CONFIG_DIRS=\"/etc/xdg\"",
-            "FALLBACK_DATA_DIRS=\"/usr/local/share:/usr/share\"",
-            "SYSCONFDIR=\"/etc\"",
-            "VK_LOADER_LAYERS_ENABLE_ALL=1",
-        }
-        if ctx.os ~= "windows" then
-            defs[#defs + 1] = "_GNU_SOURCE"
-            defs[#defs + 1] = "HAVE_ALLOCA_H=1"
-            defs[#defs + 1] = "HAVE_SECURE_GETENV=1"
-        end
-
-        local isShared = not (ctx.features and ctx.features.static == true)
-        cc.build_library(ctx, {
-            name = "vulkan",
-            sources = sources,
-            includes = incs,
-            defines = defs,
-            libs = (ctx.os ~= "windows") and { "dl", "pthread", "m" } or { "cfgmgr32", "shlwapi" },
+        local verInfo = atomic.parse_semver(ctx.version) or { version = ctx.version, major = 1 }
+        atomic.assemble_library(ctx, {
+            lib_name = "vulkan",
+            atom_archives = archives,
             shared = isShared,
-            output_dir = libDir,
-            version = ctx.version,
+            version = verInfo.version,
             soversion = "1",
+            languages = "C",
+            link_libraries = linkLibs,
+            cmake_defines = (isShared and prof.os == "windows") and { CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS = "ON" } or nil,
         })
 
-        if pc then
-            pc.write_pc({
-                prefix = ctx.prefix,
-                name = "vulkan",
-                version = ctx.version,
-                description = "Khronos Vulkan ICD Loader",
-                libs = { "vulkan" },
-                libs_private = (ctx.os ~= "windows") and { "-ldl", "-lpthread", "-lm" } or {},
-            })
-        end
-
-        return {
-            scope = "store",
-            portable = true,
-            linkage = isShared and "shared" or "static",
-            includes = hdrDep and hdrDep.includes or {},
-            libdirs = { libDir },
-            libs = { "vulkan" },
-            binaries = {},
-        }
+        return common.export_lib_metadata(ctx, atomic, prof, {
+            lib_name = "vulkan",
+            cmake_package = "VulkanLoader",
+            cmake_target = "Vulkan::Vulkan",
+            pc_name = "vulkan",
+            pc_description = "Khronos Vulkan ICD Loader (thin-assembled from 10 functional atoms + Store cJSON)",
+            version = verInfo.version,
+            soversion = "1",
+            shared = isShared,
+            hdr_inc = hdrInc,
+        })
     end,
 }

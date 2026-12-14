@@ -138,7 +138,7 @@ features:
     conflicts:
     - no-unicode
     runtime_requires:
-    - ports/icu4c72--unicode-org
+    - ports/icu4c--unicode-org@72.1
   no-unicode:
     default: false
     description: Opt out of Unicode help and the ICU source-port dependency

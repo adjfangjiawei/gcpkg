@@ -1,259 +1,47 @@
 schema: 2
 port: ports/benchmark--google
-version: 1.10.0
-version_range: 1.0.0..6.99.99
-license: Apache-2.0
-homepage: https://github.com/google/benchmark
-description: 'Google Benchmark 1.9.1: static+shared, full ctest, upstream CONFIG/pkgconfig/consumers'
-url_template: https://codeload.github.com/google/benchmark/tar.gz/refs/tags/v{version}
+version: "1.10.0"
+version_range: "1.0.0..6.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/google/benchmark"
+description: "Thin assembly umbrella for Google Benchmark (zero-recompile merge of 8 functional atoms; main in /main)"
+url_template: "https://codeload.github.com/google/benchmark/tar.gz/refs/tags/v{version}"
 abi_surface: cxx
-stdlib_support:
-- libstdc++
-- libc++
-options:
-  build_testing:
-    type: bool
-    default: false
-    define: BUILD_TESTING
-    description: Build upstream CMake test suite
+stdlib_support: [libstdc++, libc++]
 default_mode: source
 modes:
   source:
-    source:
-      strip: 1
-      url: https://codeload.github.com/google/benchmark/tar.gz/refs/tags/v1.10.0
     build_dependencies:
-    - plugins/acquire/http-tar
-    - plugins/acquire/source-acquire
-    - plugins/systems/cc
-    - plugins/toolchain/pkgconfig
+      - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+      - "ports/benchmark--google/util[static]"
+      - "ports/benchmark--google/sysinfo[static]"
+      - "ports/benchmark--google/stats[static]"
+      - "ports/benchmark--google/reporter-base[static]"
+      - "ports/benchmark--google/reporter-console[static]"
+      - "ports/benchmark--google/reporter-json[static]"
+      - "ports/benchmark--google/reporter-csv[static]"
+      - "ports/benchmark--google/core[static]"
+    consume_dependencies:
+      - "ports/benchmark--google/headers"
     runtime_dependencies: []
   apt:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies:
-    - plugins/channels/apt
+    build_dependencies: ["plugins/channels/apt"]
     runtime_dependencies: []
-    channel:
-      provider: plugins/channels/apt
-      package: libbenchmark-dev
-    when:
-      os: linux
+    channel: { provider: "plugins/channels/apt", package: "libbenchmark-dev" }
+    when: { os: "linux" }
   dnf:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies:
-    - plugins/channels/dnf
+    build_dependencies: ["plugins/channels/dnf"]
     runtime_dependencies: []
-    channel:
-      provider: plugins/channels/dnf
-      package: google-benchmark-devel
-    when:
-      os: linux
-  brew:
-    scope: system
-    portable: false
-    mutates_host: true
-    build_dependencies:
-    - plugins/channels/brew
-    runtime_dependencies: []
-    channel:
-      provider: plugins/channels/brew
-      package: google-benchmark
-    when:
-      os: macos
-  pacman:
-    scope: system
-    portable: false
-    mutates_host: true
-    build_dependencies:
-    - plugins/channels/pacman
-    runtime_dependencies: []
-    channel:
-      provider: plugins/channels/pacman
-      package: benchmark
-    when:
-      os: linux
-  vcpkg:
-    scope: system
-    portable: false
-    mutates_host: true
-    build_dependencies:
-    - plugins/channels/vcpkg
-    runtime_dependencies: []
-    channel:
-      provider: plugins/channels/vcpkg
-      package: benchmark
+    channel: { provider: "plugins/channels/dnf", package: "google-benchmark-devel" }
+    when: { os: "linux" }
 features:
-  library:
-    default: true
-    description: Build and install the upstream benchmark libraries and verify their artifacts
-    args:
-    - -DBENCHMARK_ENABLE_INSTALL=ON
-  no-library:
-    default: false
-    description: Opt out of building and installing the libraries
-    args: []
-    conflicts:
-    - library
-  headers:
-    default: true
-    description: Install the upstream public benchmark headers and verify key headers
-    args: []
-  no-headers:
-    default: false
-    description: Opt out of installing public headers
-    args: []
-    conflicts:
-    - headers
-  static:
-    default: true
-    description: Install libbenchmark.a and libbenchmark_main.a from the official static pass
-    args: []
-  no-static:
-    default: false
-    description: Opt out of the static-library pass
-    args: []
-    conflicts:
-    - static
-  shared:
-    default: true
-    description: Install versioned libbenchmark.so and libbenchmark_main.so from the official shared pass
-    args: []
-  no-shared:
-    default: false
-    description: Opt out of the shared-library pass
-    args: []
-    conflicts:
-    - shared
-  tests:
-    default: true
-    description: Register and run the upstream benchmark ctest suite in both static and shared passes
-    args:
-    - -DBUILD_TESTING=ON
-    - -DBENCHMARK_ENABLE_TESTING=ON
-    runtime_requires:
-    - ports/googletest--google
-  no-tests:
-    default: false
-    description: Opt out of the upstream ctest suite
-    args:
-    - -DBUILD_TESTING=OFF
-    conflicts:
-    - tests
-  gtest-tests:
-    default: true
-    description: Build and run the ten upstream GoogleTest unit tests against source-built GoogleTest
-    args:
-    - -DBENCHMARK_ENABLE_GTEST_TESTS=ON
-    - -DBENCHMARK_USE_BUNDLED_GTEST=OFF
-    runtime_requires:
-    - ports/googletest--google
-  no-gtest-tests:
-    default: false
-    description: Opt out of the upstream GoogleTest unit tests
-    args: []
-    conflicts:
-    - gtest-tests
-  exceptions:
-    default: true
-    description: Keep upstream C++ exceptions enabled
-    args:
-    - -DBENCHMARK_ENABLE_EXCEPTIONS=ON
-  no-exceptions:
-    default: false
-    description: Opt out of C++ exceptions
-    args: []
-    conflicts:
-    - exceptions
-  threads:
-    default: true
-    description: Build with the measured host pthread primitive and source-only Threads facts
-    args:
-    - -DTHREADS_PREFER_PTHREAD_FLAG=ON
-  no-threads:
-    default: false
-    description: Opt out of pthread support
-    args: []
-    conflicts:
-    - threads
-  pkgconfig:
-    default: true
-    description: Install and verify the two upstream pkg-config files
-    args: []
-  no-pkgconfig:
-    default: false
-    description: Opt out of pkg-config verification
-    args: []
-    conflicts:
-    - pkgconfig
-  cmake-package:
-    default: true
-    description: Install and verify the upstream benchmark CMake CONFIG package
-    args: []
-  no-cmake-package:
-    default: false
-    description: Opt out of CMake CONFIG verification
-    args: []
-    conflicts:
-    - cmake-package
-  docs:
-    default: true
-    description: Install the upstream source documentation
-    args:
-    - -DBENCHMARK_INSTALL_DOCS=ON
-  no-docs:
-    default: false
-    description: Opt out of installing upstream docs
-    args: []
-    conflicts:
-    - docs
-  license:
-    default: true
-    description: Install the upstream LICENSE into the documentation directory
-    args: []
-  no-license:
-    default: false
-    description: Opt out of installing the license
-    args: []
-    conflicts:
-    - license
-  python-tools:
-    default: true
-    description: Install and byte-compile the two upstream Python tools with source-built Python
-    args: []
-    build_requires:
-    - ports/python
-  no-python-tools:
-    default: false
-    description: Opt out of installing upstream Python tools
-    args: []
-    conflicts:
-    - python-tools
-  consumers:
-    default: true
-    description: Configure, build and run independent upstream CONFIG and FindPkgConfig CMake consumers
-    args: []
-  no-consumers:
-    default: false
-    description: Opt out of independent CMake consumers
-    args: []
-    conflicts:
-    - consumers
-  sanity:
-    default: true
-    description: Compile and run direct static and shared C++ benchmark sanity binaries
-    args: []
-  no-sanity:
-    default: false
-    description: Opt out of direct C++ sanity binaries
-    args: []
-    conflicts:
-    - sanity
-  cmake:
-    default: true
-    description: Build from source via CMake + Ninja (default)
-    build_requires:
-    - plugins/systems/cmake
+  static: { default: true, conflicts: ["shared"] }
+  shared: { default: false, conflicts: ["static"] }

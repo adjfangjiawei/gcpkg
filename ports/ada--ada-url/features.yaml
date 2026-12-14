@@ -177,7 +177,7 @@ features:
     conflicts:
     - no-competition
     runtime_requires:
-    - ports/icu4c72--unicode-org
+    - ports/icu4c--unicode-org@72.1
     - ports/url-whatwg--rmisev
     - ports/curl
     - ports/boost--boostorg

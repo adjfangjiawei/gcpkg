@@ -1,0 +1,23 @@
+schema: 2
+port: ports/simdjson/headers
+version: "5.4.1"
+version_range: "5.0.0..10.99.99"
+license: "Apache-2.0"
+homepage: "https://github.com/simdjson/simdjson"
+description: "Canonical public headers for simdjson (header-only atomic sub-port)"
+url_template: "https://codeload.github.com/simdjson/simdjson/tar.gz/refs/tags/v{version}"
+abi_surface: cxx
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://codeload.github.com/simdjson/simdjson/tar.gz/refs/tags/v5.4.1"
+      strip: 1
+      extract_paths:
+        - "*/include/**"
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/recipe"
+    runtime_dependencies: []
+features: {}
