@@ -5,9 +5,8 @@ description: "7-Zip container extractor plugin backed strictly by ports/7zip--ip
 provides:
   - "@container:7z"
   - "@container:zip"
-stage0_fallback: "plugins/acquire/gnu-tar"
 stage0_dep_overrides:
-  "ports/tar--gnu": { mode: "external" }
+  "ports/7zip--ip7zip": { mode: "external" }
 cache_impact: transport
 permissions:
   exec: true

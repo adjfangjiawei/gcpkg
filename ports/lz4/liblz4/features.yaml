@@ -4,11 +4,20 @@ version: "1.10.0"
 version_range: "1.0.0..6.99.99"
 license: "BSD-2-Clause"
 homepage: "https://github.com/lz4/lz4"
-description: "Atomic liblz4 extremely fast lossless compression C library (no CLI binaries)"
-url_template: "https://github.com/lz4/lz4/releases/download/v{version}/lz4-{version}.tar.gz"
+description: "Thin-assembled standard liblz4 (.a/.so) merging pre-built block + hc + frame + file atoms (ZERO vendored xxhash, ZERO C recompilation)"
 abi_surface: c
 default_mode: source
 modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/pkgconfig"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pkgconfig"
+      package: "liblz4"
+      provides_features: ["static", "shared"]
   apt:
     when: { os: "linux" }
     scope: system
@@ -54,26 +63,29 @@ modes:
       package: "lz4"
       provides_features: ["static", "shared"]
   source:
-    source:
-      url: "https://github.com/lz4/lz4/releases/download/v1.10.0/lz4-1.10.0.tar.gz"
-      sha256: "537512904744b35e232912055ccf8ec66d768639ff3abe5788d90d792ec5f48b"
-      strip: 1
-      extract_paths:
-        - "*/lib/*"
-        - "*/LICENSE"
     build_dependencies:
-      - "plugins/acquire/http-tar"
       - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
       - "plugins/recipe"
-    runtime_dependencies: []
+      - port: "ports/lz4/block[static]"
+        profile: target
+      - port: "ports/lz4/hc[static]"
+        profile: target
+      - port: "ports/lz4/frame[static]"
+        profile: target
+      - port: "ports/lz4/file[static]"
+        profile: target
+    consume_dependencies:
+      - "ports/lz4/headers"
+      - "ports/xxhash--cyan4973/xxh32"
+    runtime_dependencies:
+      - "ports/xxhash--cyan4973/xxh32"
 features:
   static:
     default: true
     conflicts: ["shared"]
-    description: "Build static liblz4.a"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    description: "Thin-assemble static liblz4.a"
   shared:
     default: false
     conflicts: ["static"]
-    description: "Build shared liblz4.so / .dylib"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
+    description: "Thin-assemble shared liblz4.so / .dylib"

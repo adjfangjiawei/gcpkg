@@ -15,8 +15,13 @@ return {
         env.CMAKE_PREFIX_PATH = (env.CMAKE_PREFIX_PATH and env.CMAKE_PREFIX_PATH ~= "") and (m.prefix .. sep .. env.CMAKE_PREFIX_PATH) or m.prefix
         env.PATH = (env.PATH and env.PATH ~= "") and (binDir .. sep .. env.PATH) or binDir
         if m.linkage == "shared" or m.scope == "system" then
-            local ldKey = (ctx and ctx.target_facts and ctx.target_facts.os == "macos") and "DYLD_LIBRARY_PATH" or "LD_LIBRARY_PATH"
-            env[ldKey] = (env[ldKey] and env[ldKey] ~= "") and (libDir .. sep .. env[ldKey]) or libDir
+            if sep == ";" then
+                env.PATH = (env.PATH and env.PATH ~= "") and (libDir .. sep .. env.PATH) or libDir
+            else
+                local hostOs = (ctx and ctx.host_facts and ctx.host_facts.os) or ""
+                local ldKey = (hostOs == "macos" or hostOs == "darwin") and "DYLD_LIBRARY_PATH" or "LD_LIBRARY_PATH"
+                env[ldKey] = (env[ldKey] and env[ldKey] ~= "") and (libDir .. sep .. env[ldKey]) or libDir
+            end
         end
         if ctx and type(ctx.tools) == "table" then
             local ext = (sep == ";") and ".exe" or ""

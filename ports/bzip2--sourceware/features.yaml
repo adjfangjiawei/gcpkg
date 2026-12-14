@@ -4,64 +4,91 @@ version: "1.0.8"
 version_range: "1.0.0..6.99.99"
 license: "bzip2-1.0.6"
 homepage: "https://sourceware.org/bzip2/"
-description: "Pure umbrella meta port composing atomic libbz2 and optional bzip2 CLI (zero rebuild)"
+description: "bzip2 block-sorting compression family umbrella (zero-recompile meta over headers, tables, compress, decompress, bzlib, libbz2, cli)"
 abi_surface: c
 default_mode: source
 modes:
-  source:
-    build_dependencies:
-      - "plugins/recipe"
-    runtime_dependencies: []
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/bzip2--sourceware/libbz2[mode=external]"]
+    runtime_dependencies: ["ports/bzip2--sourceware/libbz2[mode=external]"]
   apt:
     when: { os: "linux" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/apt"]
-    runtime_dependencies: []
-    channel:
-      provider: "plugins/channels/apt"
-      package: "libbz2-dev"
-      provides_features: ["libbz2", "static", "shared"]
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/bzip2--sourceware/libbz2[mode=apt]"]
+    runtime_dependencies: ["ports/bzip2--sourceware/libbz2[mode=apt]"]
   dnf:
     when: { os: "linux" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/dnf"]
-    runtime_dependencies: []
-    channel:
-      provider: "plugins/channels/dnf"
-      package: "bzip2-devel"
-      provides_features: ["libbz2", "static", "shared"]
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/bzip2--sourceware/libbz2[mode=dnf]"]
+    runtime_dependencies: ["ports/bzip2--sourceware/libbz2[mode=dnf]"]
   brew:
     when: { os: "macos" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/brew"]
-    runtime_dependencies: []
-    channel:
-      provider: "plugins/channels/brew"
-      package: "bzip2"
-      provides_features: ["libbz2", "cli", "static", "shared"]
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/bzip2--sourceware/libbz2[mode=brew]"]
+    runtime_dependencies: ["ports/bzip2--sourceware/libbz2[mode=brew]"]
   pacman:
     when: { os: "linux" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/pacman"]
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/bzip2--sourceware/libbz2[mode=pacman]"]
+    runtime_dependencies: ["ports/bzip2--sourceware/libbz2[mode=pacman]"]
+  source:
+    build_dependencies: ["plugins/recipe[meta]"]
     runtime_dependencies: []
-    channel:
-      provider: "plugins/channels/pacman"
-      package: "bzip2"
-      provides_features: ["libbz2", "cli", "static", "shared"]
 features:
+  headers:
+    default: true
+    consume_dependencies: ["ports/bzip2--sourceware/headers"]
+    description: "Canonical L0 public bzip2 header (bzlib.h)"
+  tables:
+    default: true
+    consume_dependencies: ["ports/bzip2--sourceware/tables"]
+    description: "Atomic CRC & randomization lookup tables"
+  huffman:
+    default: true
+    consume_dependencies: ["ports/bzip2--sourceware/huffman"]
+    description: "Atomic Huffman coding tables"
+  compress:
+    default: true
+    consume_dependencies: ["ports/bzip2--sourceware/compress"]
+    description: "Atomic BWT/Huffman compressor"
+  decompress:
+    default: true
+    consume_dependencies: ["ports/bzip2--sourceware/decompress"]
+    description: "Atomic BWT/Huffman decompressor"
+  bzlib:
+    default: true
+    consume_dependencies: ["ports/bzip2--sourceware/bzlib"]
+    description: "Atomic high-level BZ2 stream API"
   libbz2:
     default: true
-    description: "Include atomic libbz2 C compression library"
-    runtime_requires: ["ports/bzip2--sourceware/libbz2"]
+    consume_dependencies: ["ports/bzip2--sourceware/libbz2"]
+    runtime_dependencies: ["ports/bzip2--sourceware/libbz2"]
+    description: "Thin-assembled standard libbz2 (.a/.so)"
   cli:
     default: false
-    description: "Include atomic bzip2/bunzip2/bzcat/bzip2recover CLI utilities"
-    runtime_requires: ["ports/bzip2--sourceware/cli"]
+    runtime_dependencies: ["ports/bzip2--sourceware/cli"]
+    description: "Atomic bzip2 / bunzip2 / bzcat / bzip2recover CLI utilities"
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Prefer static library mode"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Prefer shared library mode"

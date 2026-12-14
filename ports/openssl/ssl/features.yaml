@@ -4,17 +4,27 @@ version: "3.4.1"
 version_range: "3.0.0..3.99.99"
 license: "Apache-2.0"
 homepage: "https://www.openssl.org"
-description: "OpenSSL atomic libssl TLS/DTLS/QUIC C library (~90 .c files, zero Perl, links ports/openssl/crypto)"
+description: "OpenSSL atomic libssl TLS/DTLS/QUIC C library (strictly ssl/*.c, zero duplicate crypto/packet.c)"
 url_template: "https://github.com/openssl/openssl/releases/download/openssl-{version}/openssl-{version}.tar.gz"
 abi_surface: c
 default_mode: source
 modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/pkgconfig", "plugins/recipe"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pkgconfig"
+      package: "libssl"
+      provides_features: ["static", "shared"]
   apt:
     when: { os: "linux" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/apt"]
+    build_dependencies: ["plugins/channels/apt", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/apt"
@@ -25,7 +35,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/dnf"]
+    build_dependencies: ["plugins/channels/dnf", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/dnf"
@@ -36,7 +46,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/brew"]
+    build_dependencies: ["plugins/channels/brew", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/brew"
@@ -47,7 +57,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/pacman"]
+    build_dependencies: ["plugins/channels/pacman", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/pacman"
@@ -60,16 +70,17 @@ modes:
       strip: 1
       extract_paths:
         - "*/ssl/*"
-        - "*/crypto/packet.c"
         - "*/include/*"
+        - "*/providers/common/include/*"
+        - "*/providers/implementations/include/*"
     build_dependencies:
       - "plugins/systems/cmake"
       - "plugins/toolchain/c-toolchain"
       - "plugins/acquire/http-tar"
-      - "plugins/acquire/source-acquire"
       - "plugins/recipe"
-    runtime_dependencies:
+    consume_dependencies:
       - "ports/openssl/config"
+    runtime_dependencies:
       - "ports/openssl/crypto"
 features:
   static: { default: true, conflicts: [shared], description: "Build static libssl.a" }

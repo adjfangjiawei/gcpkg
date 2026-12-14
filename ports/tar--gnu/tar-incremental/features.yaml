@@ -1,0 +1,21 @@
+schema: 2
+port: ports/tar--gnu/tar-incremental
+version: "1.35"
+version_range: "1.30.0..2.99.99"
+license: "GPL-3.0-or-later"
+homepage: "https://www.gnu.org/software/tar/"
+description: "Atomic GNU tar incremental backup snapshot engine (src/incremen.c)"
+abi_surface: c
+default_mode: source
+modes:
+  source:
+    when: { posix: true }
+    source:
+      url: "https://ftp.gnu.org/gnu/tar/tar-1.35.tar.xz"
+      sha256: "4d62ff37342ec7aed748535323930c7cf94acf71c3591882b26a7ea50f3edc16"
+      strip: 1
+      extract_paths: ["*/src/incremen.c", "*/src/*.h"]
+    build_dependencies: ["plugins/acquire/http-tar[xz]", "plugins/systems/cmake", "plugins/toolchain/c-toolchain", "plugins/recipe"]
+    consume_dependencies: ["ports/tar--gnu/config", "ports/tar--gnu/gnulib", "ports/tar--gnu/paxutils"]
+    runtime_dependencies: []
+features: {}

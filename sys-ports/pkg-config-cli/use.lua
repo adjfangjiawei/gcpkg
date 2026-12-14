@@ -6,7 +6,7 @@ return {
         local b = util.join(m.prefix, "bin")
         env.PATH = (env.PATH and env.PATH ~= "") and (b .. util.path_sep() .. env.PATH) or b
         if ctx and type(ctx.tools) == "table" and type(m.bin_map) == "table" then
-            ctx.tools["pkg-config"] = m.bin_map["pkg-config"]
+            ctx.tools["pkg-config"] = m.bin_map["pkg-config"] or m.bin_map.pkgconf
         end
     end,
 }

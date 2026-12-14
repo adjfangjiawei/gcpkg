@@ -1,15 +1,36 @@
--- Pure zero-rebuild umbrella for `ports/curl` (composes `ports/curl/libcurl` and `ports/curl/cli`).
+-- Pure zero-rebuild umbrella composition for `ports/curl` (forwards libcurl + cli exports).
+local util = require("gcpkg.util")
+
 return {
     build = function(ctx)
         if ctx.mode == "external" then
-            local ext = ctx.use("plugins/channels/external")
-            return ext.bind_external(ctx, ctx.mode_def and ctx.mode_def.probe or {})
+            return ctx.use("plugins/channels/external").bind_external(ctx, ctx.mode_def.probe or {})
         end
         if ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.provider then
             local ch = ctx.use(ctx.mode_def.channel.provider)
-            return ch.install(ctx, ctx.mode_def.channel, { version_range = ctx.doc and ctx.doc.version_range })
+            local fn = ch.install or ch.install_pkg
+            return fn(ctx, ctx.mode_def.channel, { version_range = ctx.doc and ctx.doc.version_range })
         end
-        local recipe = ctx.use("plugins/recipe")
-        return recipe.meta().build(ctx)
+        local res = ctx.use("plugins/recipe").meta({}).build(ctx)
+        local lib = ctx.dep("ports/curl/libcurl")
+        if lib then
+            res.includes = lib.includes
+            res.libdirs = lib.libdirs
+            res.libs = lib.libs
+            res.defines = lib.defines
+            res.linkage = lib.linkage
+            res.cmake_package = lib.cmake_package
+            res.cmake_target = lib.cmake_target
+            res.pc_name = lib.pc_name
+            if lib.prefix then
+                res.pkgconfig_dirs = { util.join(lib.prefix, "lib", "pkgconfig") }
+            end
+        end
+        local cli = ctx.dep("ports/curl/cli")
+        if cli and cli.binaries then
+            res.binaries = cli.binaries
+            res.bin_map = cli.bin_map
+        end
+        return res
     end,
 }

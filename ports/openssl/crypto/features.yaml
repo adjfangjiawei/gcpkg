@@ -4,17 +4,27 @@ version: "3.4.1"
 version_range: "3.0.0..3.99.99"
 license: "Apache-2.0"
 homepage: "https://www.openssl.org"
-description: "OpenSSL atomic libcrypto C library (lightweight CMake + Ninja, zero Perl, consumes L0 config)"
+description: "Thin-assembled OpenSSL libcrypto C library from 22 functional atoms (zero atom C recompilation)"
 url_template: "https://github.com/openssl/openssl/releases/download/openssl-{version}/openssl-{version}.tar.gz"
 abi_surface: c
 default_mode: source
 modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/pkgconfig", "plugins/recipe"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pkgconfig"
+      package: "libcrypto"
+      provides_features: ["static", "shared"]
   apt:
     when: { os: "linux" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/apt"]
+    build_dependencies: ["plugins/channels/apt", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/apt"
@@ -25,7 +35,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/dnf"]
+    build_dependencies: ["plugins/channels/dnf", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/dnf"
@@ -36,7 +46,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/brew"]
+    build_dependencies: ["plugins/channels/brew", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/brew"
@@ -47,7 +57,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/pacman"]
+    build_dependencies: ["plugins/channels/pacman", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/pacman"
@@ -59,18 +69,65 @@ modes:
       sha256: "002a2d6b30b58bf4bea46c43bdd96365aaf8daa6c428782aa4feee06da197df3"
       strip: 1
       extract_paths:
-        - "*/crypto/*"
-        - "*/providers/*"
-        - "*/ssl/record/methods/*"
+        - "*/providers/defltprov.c"
+        - "*/providers/common/include/*"
+        - "*/providers/implementations/include/*"
         - "*/include/*"
     build_dependencies:
       - "plugins/systems/cmake"
       - "plugins/toolchain/c-toolchain"
       - "plugins/acquire/http-tar"
-      - "plugins/acquire/source-acquire"
       - "plugins/recipe"
-    runtime_dependencies:
+    consume_dependencies:
       - "ports/openssl/config"
+      - "ports/openssl/crypto-base"
+      - "ports/openssl/crypto-bn"
+      - "ports/openssl/crypto-bio"
+      - "ports/openssl/crypto-asn1"
+      - "ports/openssl/crypto-x509"
+      - "ports/openssl/crypto-pem"
+      - "ports/openssl/crypto-pkcs"
+      - "ports/openssl/crypto-rand"
+      - "ports/openssl/crypto-evp"
+      - "ports/openssl/crypto-provider"
+      - "ports/openssl/crypto-sha"
+      - "ports/openssl/crypto-hmac"
+      - "ports/openssl/crypto-aes"
+      - "ports/openssl/crypto-modes"
+      - "ports/openssl/crypto-rsa"
+      - "ports/openssl/crypto-ec"
+      - "ports/openssl/crypto-kdf"
+    runtime_dependencies: []
 features:
-  static: { default: true, conflicts: [shared], description: "Build static libcrypto.a" }
-  shared: { default: false, conflicts: [static], description: "Build shared libcrypto.so" }
+  static: { default: true, conflicts: [shared], description: "Assemble static libcrypto.a" }
+  shared: { default: false, conflicts: [static], description: "Assemble shared libcrypto.so / .dylib" }
+  md:
+    default: true
+    conflicts: ["no-md"]
+    description: "Include MD2/MD4/MD5/MDC2 digest atom"
+    consume_requires: ["ports/openssl/crypto-md"]
+  no-md: { default: false, conflicts: ["md"], description: "Omit MD2/MD4/MD5/MDC2 digest atom" }
+  chacha:
+    default: true
+    conflicts: ["no-chacha"]
+    description: "Include ChaCha20/Poly1305 cipher & MAC atom"
+    consume_requires: ["ports/openssl/crypto-chacha"]
+  no-chacha: { default: false, conflicts: ["chacha"], description: "Omit ChaCha20/Poly1305 atom" }
+  des:
+    default: true
+    conflicts: ["no-des"]
+    description: "Include DES/3DES/Blowfish/CAST5/IDEA/RC cipher atom"
+    consume_requires: ["ports/openssl/crypto-des"]
+  no-des: { default: false, conflicts: ["des"], description: "Omit legacy DES/RC/Blowfish cipher atom" }
+  dh:
+    default: true
+    conflicts: ["no-dh"]
+    description: "Include Diffie-Hellman (DH) atom"
+    consume_requires: ["ports/openssl/crypto-dh"]
+  no-dh: { default: false, conflicts: ["dh"], description: "Omit DH atom" }
+  dsa:
+    default: true
+    conflicts: ["no-dsa"]
+    description: "Include Digital Signature Algorithm (DSA) atom"
+    consume_requires: ["ports/openssl/crypto-dsa"]
+  no-dsa: { default: false, conflicts: ["dsa"], description: "Omit DSA atom" }

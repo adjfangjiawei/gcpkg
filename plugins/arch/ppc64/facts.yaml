@@ -1,5 +1,6 @@
 arch: "ppc64"
 family: "powerpc"
+meson_cpu_family: "ppc64"
 bits: 64
 endian: "big"
 abi: "elfv1"
@@ -7,10 +8,12 @@ llvm_arch: "powerpc64"
 gnu_arch: "powerpc64"
 cmake_processor: "ppc64"
 default_level: "ppc64"
+default_isa: "ppc64"
 isa_ranks:
   baseline: 1
   ppc64: 1
   power7: 2
   power8: 3
   power9: 4
+  power10: 5
   native: 99

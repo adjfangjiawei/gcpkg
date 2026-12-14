@@ -2,6 +2,7 @@ schema: 2
 port: plugins/arch/wasm32
 version: "1.0.0"
 description: "CPU architecture factor plugin for WebAssembly 32-bit (wasm32 MVP / SIMD128 / bulk-memory / WASI)"
+artifact_profile: none
 provides:
   - "@arch"
   - "@arch:wasm32"

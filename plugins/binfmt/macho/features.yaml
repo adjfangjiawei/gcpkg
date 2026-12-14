@@ -1,7 +1,8 @@
 schema: 2
 port: plugins/binfmt/macho
 version: "1.0.0"
-description: "Pure Lua 5.4 Mach-O (32/64/Fat) binary format parser and auditor"
+description: "Pure Lua 5.4 Mach-O (32/64/Universal Fat 32&64) binary format parser and auditor"
+artifact_profile: none
 provides:
   - "@binfmt"
   - "@binfmt:macho"

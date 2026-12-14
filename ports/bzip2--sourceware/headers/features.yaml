@@ -1,0 +1,24 @@
+schema: 2
+port: ports/bzip2--sourceware/headers
+version: "1.0.8"
+version_range: "1.0.0..6.99.99"
+license: "bzip2-1.0.6"
+homepage: "https://sourceware.org/bzip2/"
+description: "L0 canonical public header for bzip2 (bzlib.h; zero compilation)"
+url_template: "https://sourceware.org/pub/bzip2/bzip2-{version}.tar.gz"
+abi_surface: header
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz"
+      sha256: "ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269"
+      strip: 1
+      extract_paths:
+        - "*/bzlib.h"
+        - "*/LICENSE"
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/recipe"
+    runtime_dependencies: []

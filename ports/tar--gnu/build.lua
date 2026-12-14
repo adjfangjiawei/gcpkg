@@ -1,23 +1,19 @@
--- GNU tar Software Port (`ports/tar--gnu`) (strictly separated from `plugins/acquire/gnu-tar`).
+-- Umbrella composition for `ports/tar--gnu`: Stage-0 external/OS channel or zero-rebuild forward to atomic `ports/tar--gnu/cli`.
 return {
     build = function(ctx)
         if ctx.mode == "external" then
-            local ext = ctx.use("plugins/channels/external")
-            return ext.bind_external(ctx, ctx.mode_def and ctx.mode_def.probe or {})
+            return ctx.use("plugins/channels/external").bind_external(ctx, ctx.mode_def.probe or {})
         end
         if ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.provider then
-            local ch = ctx.use(ctx.mode_def.channel.provider)
-            return ch.install(ctx, ctx.mode_def.channel, { version_range = ctx.doc and ctx.doc.version_range })
+            return ctx.use("plugins/recipe").install_channel(ctx)
         end
-        local recipe = ctx.use("plugins/recipe")
-        local spec = recipe.define {
-            kind = "autotools",
-            autotools = {
-                args = { "--disable-nls", "--without-selinux", "--without-xattrs", "--without-posix-acls" },
-                env = { FORCE_UNSAFE_CONFIGURE = "1" },
-            },
-            exports = { binaries = { "@PREFIX@/bin" } },
-        }
-        return spec.build(ctx)
+        local res = ctx.use("plugins/recipe").meta({}).build(ctx)
+        local cli = ctx.dep("ports/tar--gnu/cli")
+        if cli then
+            res.binaries = cli.binaries
+            res.bin_map = cli.bin_map
+        end
+        res.exports_link_artifacts = false
+        return res
     end,
 }

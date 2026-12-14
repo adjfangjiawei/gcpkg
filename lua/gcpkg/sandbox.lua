@@ -331,9 +331,10 @@ function M.make_fs_proxy(opts)
                 allow_external_target = allowExtSymlink,
             })
         end,
-        rename = function(src, dst) assertWrite(src); assertWrite(dst); return fs.rename(src, dst) end,
+        rename = function(src, dst, ropts) assertWrite(src); assertWrite(dst); return fs.rename(src, dst, ropts) end,
         chmod = function(p, mode) assertWrite(p); return fs.chmod(p, mode) end,
         rm = function(p) assertUnlink(p); return fs.rm(p) end,
+        with_lock = function(lockPath, fn, lopts) assertWrite(lockPath); return fs.with_lock(lockPath, fn, lopts) end,
         symlink = function(target, link)
             -- SECURITY: NEVER accept caller-controlled `sopts.allow_external_target`!
             -- External symlink permission comes strictly from microkernel policy `allowExtSymlink`.

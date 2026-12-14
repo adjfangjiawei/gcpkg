@@ -1,14 +1,28 @@
+-- Active `use.lua` for `ports/bzip2--sourceware/libbz2`: exposes bzlib.h, libbz2, pkg-config, and CMake prefix.
 local util = require("gcpkg.util")
 return {
-    activate = function(_, env, m)
+    activate = function(ctx, env, m)
         if not m or not m.prefix then return end
         local sep = util.path_sep()
-        local incDir = util.join(m.prefix, "include")
-        local libDir = util.join(m.prefix, "lib")
+        local isWin = (sep == ";")
+        local incDir = (type(m.includes) == "table" and m.includes[1]) or util.join(m.prefix, "include")
+        local libDir = (type(m.libdirs) == "table" and m.libdirs[1]) or util.join(m.prefix, "lib")
         local pcDir = util.join(libDir, "pkgconfig")
-        env.CPATH = (env.CPATH and env.CPATH ~= "") and (incDir .. sep .. env.CPATH) or incDir
-        env.LIBRARY_PATH = (env.LIBRARY_PATH and env.LIBRARY_PATH ~= "") and (libDir .. sep .. env.LIBRARY_PATH) or libDir
-        env.PKG_CONFIG_PATH = (env.PKG_CONFIG_PATH and env.PKG_CONFIG_PATH ~= "") and (pcDir .. sep .. env.PKG_CONFIG_PATH) or pcDir
-        env.CMAKE_PREFIX_PATH = (env.CMAKE_PREFIX_PATH and env.CMAKE_PREFIX_PATH ~= "") and (m.prefix .. sep .. env.CMAKE_PREFIX_PATH) or m.prefix
+        local function prepend(k, v)
+            if not v or v == "" then return end
+            env[k] = (env[k] and env[k] ~= "") and (v .. sep .. env[k]) or v
+        end
+        prepend("CPATH", incDir)
+        prepend("LIBRARY_PATH", libDir)
+        prepend("PKG_CONFIG_PATH", pcDir)
+        prepend("CMAKE_PREFIX_PATH", m.prefix)
+        if m.linkage == "shared" or m.scope == "system" then
+            if isWin then
+                prepend("PATH", libDir)
+            else
+                local hostOs = (ctx and ctx.host_facts and ctx.host_facts.os) or ""
+                prepend((hostOs == "macos" or hostOs == "darwin") and "DYLD_LIBRARY_PATH" or "LD_LIBRARY_PATH", libDir)
+            end
+        end
     end,
 }

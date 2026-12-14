@@ -1,0 +1,21 @@
+schema: 2
+port: ports/libarchive/format-mtree
+version: "3.7.9"
+version_range: "3.4.0..8.99.99"
+license: "BSD-2-Clause"
+homepage: "https://www.libarchive.org"
+description: "Atomic libarchive BSD mtree manifest format reader/writer"
+url_template: "https://github.com/libarchive/libarchive/releases/download/v{version}/libarchive-{version}.tar.gz"
+abi_surface: c
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://github.com/libarchive/libarchive/releases/download/v3.7.9/libarchive-3.7.9.tar.gz"
+      sha256: "aa90732c5a6bdda52fda2ad468ac98d75be981c15dde263d7b5cf6af66fd009f"
+      strip: 1
+      extract_paths: ["*/libarchive/archive_read_support_format_mtree.c", "*/libarchive/archive_write_set_format_mtree.c"]
+    build_dependencies: ["plugins/acquire/http-tar", "plugins/systems/cmake", "plugins/toolchain/c-toolchain", "plugins/recipe"]
+    consume_dependencies: ["ports/libarchive/config", "ports/libarchive/io", "ports/libarchive/entry"]
+    runtime_dependencies: []
+features: {}

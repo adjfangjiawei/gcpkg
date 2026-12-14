@@ -9,6 +9,16 @@ url_template: "https://codeload.github.com/google/brotli/tar.gz/refs/tags/v{vers
 abi_surface: c
 default_mode: source
 modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/pkgconfig"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pkgconfig"
+      package: "libbrotlidec"
+      provides_features: ["static", "shared"]
   apt:
     when: { os: "linux" }
     scope: system

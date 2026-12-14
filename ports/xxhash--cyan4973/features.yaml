@@ -1,53 +1,91 @@
 schema: 2
 port: ports/xxhash--cyan4973
-version: 0.8.4
-version_range: 0.0.0..5.99.99
-license: BSD-2-Clause
-homepage: https://github.com/Cyan4973/xxHash
-description: Extremely fast non-cryptographic hash
-url_template: https://codeload.github.com/Cyan4973/xxHash/tar.gz/refs/tags/v{version}
-abi_surface: cxx
-stdlib_support:
-- libstdc++
-- libc++
-options:
-  dispatch:
-    type: bool
-    default: false
-    var: DISPATCH
-    on_value: '1'
-    off_value: '0'
-    description: Build x86/x86_64 runtime SIMD vector dispatch (AVX2/AVX512/SSE2)
-  xxh_inline_all:
-    type: bool
-    default: false
-    var: MOREFLAGS
-    on_value: -DXXH_INLINE_ALL
-    off_value: ''
-    description: Compile with XXH_INLINE_ALL
-  cflags:
-    type: string
-    default: ''
-    var: CFLAGS
-    description: Override CFLAGS passed to Makefile
+version: "0.8.4"
+version_range: "0.8.0..1.99.99"
+license: "BSD-2-Clause"
+homepage: "https://github.com/Cyan4973/xxHash"
+description: "xxHash non-cryptographic hash family umbrella (zero-recompile meta over algorithm atoms: headers, xxh32, xxh64, xxh3, x86dispatch, libxxhash, cli)"
+abi_surface: c
 default_mode: source
 modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/xxhash--cyan4973/libxxhash[mode=external]"]
+    runtime_dependencies: ["ports/xxhash--cyan4973/libxxhash[mode=external]"]
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/xxhash--cyan4973/libxxhash[mode=apt]"]
+    runtime_dependencies: ["ports/xxhash--cyan4973/libxxhash[mode=apt]"]
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/xxhash--cyan4973/libxxhash[mode=dnf]"]
+    runtime_dependencies: ["ports/xxhash--cyan4973/libxxhash[mode=dnf]"]
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/xxhash--cyan4973/libxxhash[mode=brew]"]
+    runtime_dependencies: ["ports/xxhash--cyan4973/libxxhash[mode=brew]"]
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/xxhash--cyan4973/libxxhash[mode=pacman]"]
+    runtime_dependencies: ["ports/xxhash--cyan4973/libxxhash[mode=pacman]"]
   source:
-    source:
-      sha256: 5738270935e7c3d38a79b3adf7c9692566ce7895a25f67de43ad52ab504acd32
-      strip: 1
-      url: https://codeload.github.com/Cyan4973/xxHash/tar.gz/refs/tags/v0.8.4
-    build_dependencies:
-    - plugins/acquire/http-tar
+    build_dependencies: ["plugins/recipe[meta]"]
     runtime_dependencies: []
 features:
+  headers:
+    default: true
+    consume_dependencies: ["ports/xxhash--cyan4973/headers"]
+    description: "Canonical L0 public xxHash headers (xxhash.h, xxh3.h, xxh_x86dispatch.h)"
+  xxh32:
+    default: true
+    consume_dependencies: ["ports/xxhash--cyan4973/xxh32"]
+    description: "Atomic XXH32 algorithm library"
+  xxh64:
+    default: true
+    consume_dependencies: ["ports/xxhash--cyan4973/xxh64"]
+    description: "Atomic XXH64 algorithm library"
+  xxh3:
+    default: true
+    consume_dependencies: ["ports/xxhash--cyan4973/xxh3"]
+    description: "Atomic XXH3 / XXH128 algorithm library"
+  x86dispatch:
+    default: false
+    when: { arch: { in: ["x86_64", "x86", "i686"] } }
+    consume_dependencies: ["ports/xxhash--cyan4973/x86dispatch"]
+    description: "Atomic x86/x86_64 SIMD runtime dispatcher"
+  libxxhash:
+    default: true
+    consume_dependencies: ["ports/xxhash--cyan4973/libxxhash"]
+    runtime_dependencies: ["ports/xxhash--cyan4973/libxxhash"]
+    description: "Thin-assembled standard libxxhash (.a/.so)"
+  cli:
+    default: false
+    runtime_dependencies: ["ports/xxhash--cyan4973/cli"]
+    description: "xxhsum command-line utility"
   static:
     default: true
-    description: Build static libxxhash.a
-    conflicts:
-    - shared
+    conflicts: ["shared"]
+    description: "Prefer static library mode"
   shared:
     default: false
-    description: Build shared libxxhash.so
-    conflicts:
-    - static
+    conflicts: ["static"]
+    description: "Prefer shared library mode"

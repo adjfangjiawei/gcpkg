@@ -63,7 +63,7 @@ modes:
       package: "libarchive"
       provides_features: ["lib", "bsdtar", "bsdcpio", "bsdcat", "bsdunzip"]
   source:
-    build_dependencies: ["plugins/recipe"]
+    build_dependencies: ["plugins/recipe[meta]"]
     runtime_dependencies: []
 features:
   lib:

@@ -1,0 +1,70 @@
+schema: 2
+port: ports/xz--tukaani-project/stream
+version: "5.8.1"
+version_range: "5.0.0..10.99.99"
+license: "0BSD"
+homepage: "https://tukaani.org/xz/"
+description: "Atomic liblzma XZ/LZMA/LZIP stream, block, index, and filter-chain framing layer"
+url_template: "https://github.com/tukaani-project/xz/releases/download/v{version}/xz-{version}.tar.gz"
+abi_surface: c
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://github.com/tukaani-project/xz/releases/download/v5.8.1/xz-5.8.1.tar.gz"
+      sha256: "507825b599356c10dca1cd720c9d0d0c9d5400b9de300af00e4d1ea150795543"
+      strip: 1
+      extract_paths:
+        - "*/src/common/*.h"
+        - "*/src/liblzma/common/*"
+        - "*/src/liblzma/check/check.h"
+        - "*/src/liblzma/check/check.c"
+        - "*/src/liblzma/lz/*.h"
+        - "*/src/liblzma/lzma/*.h"
+        - "*/src/liblzma/delta/*.h"
+        - "*/src/liblzma/simple/*.h"
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/xz--tukaani-project/config"
+      - "ports/xz--tukaani-project/common"
+      - "ports/xz--tukaani-project/check-crc32"
+      - "ports/xz--tukaani-project/check-crc64"
+      - "ports/xz--tukaani-project/check-sha256"
+      - "ports/xz--tukaani-project/lzma2"
+      - "ports/xz--tukaani-project/delta"
+      - "ports/xz--tukaani-project/bcj-x86"
+      - "ports/xz--tukaani-project/bcj-arm"
+      - "ports/xz--tukaani-project/bcj-arm64"
+      - "ports/xz--tukaani-project/bcj-armthumb"
+      - "ports/xz--tukaani-project/bcj-powerpc"
+      - "ports/xz--tukaani-project/bcj-riscv"
+      - "ports/xz--tukaani-project/bcj-ia64"
+      - "ports/xz--tukaani-project/bcj-sparc"
+    runtime_dependencies:
+      - "ports/xz--tukaani-project/common"
+      - "ports/xz--tukaani-project/check-crc32"
+      - "ports/xz--tukaani-project/check-crc64"
+      - "ports/xz--tukaani-project/check-sha256"
+      - "ports/xz--tukaani-project/lzma2"
+      - "ports/xz--tukaani-project/delta"
+      - "ports/xz--tukaani-project/bcj-x86"
+      - "ports/xz--tukaani-project/bcj-arm"
+      - "ports/xz--tukaani-project/bcj-arm64"
+      - "ports/xz--tukaani-project/bcj-armthumb"
+      - "ports/xz--tukaani-project/bcj-powerpc"
+      - "ports/xz--tukaani-project/bcj-riscv"
+      - "ports/xz--tukaani-project/bcj-ia64"
+      - "ports/xz--tukaani-project/bcj-sparc"
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static liblzma_stream.a"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared liblzma_stream.so / .dylib"

@@ -2,6 +2,7 @@ schema: 2
 port: plugins/arch/aarch64
 version: "1.0.0"
 description: "CPU architecture factor plugin for aarch64 (AAPCS64, ARMv8/v8.2/v8.4/v9 NEON/dotprod/SVE2 ISA probing)"
+artifact_profile: none
 provides:
   - "@arch"
   - "@arch:aarch64"

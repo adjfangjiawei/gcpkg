@@ -1,14 +1,34 @@
+-- Active `use.lua` for thin-assembled `ports/lz4/liblz4`.
 local util = require("gcpkg.util")
+local function prepend(env, sep, k, v)
+    if not v or v == "" then return end
+    env[k] = (env[k] and env[k] ~= "") and (v .. sep .. env[k]) or v
+end
+local function add_runtime_loader(ctx, env, m, sep)
+    local libDir = (type(m.libdirs) == "table" and m.libdirs[1]) or util.join(m.prefix, "lib")
+    if m.linkage == "shared" or m.scope == "system" then
+        if sep == ";" then
+            prepend(env, sep, "PATH", util.join(m.prefix, "bin"))
+            prepend(env, sep, "PATH", libDir)
+        else
+            local hostOs = (ctx and ctx.host_facts and ctx.host_facts.os) or ""
+            prepend(env, sep, (hostOs == "macos" or hostOs == "darwin") and "DYLD_LIBRARY_PATH" or "LD_LIBRARY_PATH", libDir)
+        end
+    end
+end
 return {
-    activate = function(_, env, m)
+    consume = function(ctx, env, m)
         if not m or not m.prefix then return end
         local sep = util.path_sep()
-        local incDir = util.join(m.prefix, "include")
-        local libDir = util.join(m.prefix, "lib")
-        local pcDir = util.join(libDir, "pkgconfig")
-        env.CPATH = (env.CPATH and env.CPATH ~= "") and (incDir .. sep .. env.CPATH) or incDir
-        env.LIBRARY_PATH = (env.LIBRARY_PATH and env.LIBRARY_PATH ~= "") and (libDir .. sep .. env.LIBRARY_PATH) or libDir
-        env.PKG_CONFIG_PATH = (env.PKG_CONFIG_PATH and env.PKG_CONFIG_PATH ~= "") and (pcDir .. sep .. env.PKG_CONFIG_PATH) or pcDir
-        env.CMAKE_PREFIX_PATH = (env.CMAKE_PREFIX_PATH and env.CMAKE_PREFIX_PATH ~= "") and (m.prefix .. sep .. env.CMAKE_PREFIX_PATH) or m.prefix
+        local libDir = (type(m.libdirs) == "table" and m.libdirs[1]) or util.join(m.prefix, "lib")
+        for _, inc in ipairs(m.includes or {}) do prepend(env, sep, "CPATH", inc) end
+        prepend(env, sep, "LIBRARY_PATH", libDir)
+        prepend(env, sep, "PKG_CONFIG_PATH", util.join(libDir, "pkgconfig"))
+        prepend(env, sep, "CMAKE_PREFIX_PATH", m.prefix)
+        add_runtime_loader(ctx, env, m, sep)
+    end,
+    activate = function(ctx, env, m)
+        if not m or not m.prefix then return end
+        add_runtime_loader(ctx, env, m, util.path_sep())
     end,
 }

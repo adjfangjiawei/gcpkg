@@ -4,7 +4,8 @@ version: "1.35"
 version_range: "1.30.0..2.99.99"
 license: "GPL-3.0-or-later"
 homepage: "https://www.gnu.org/software/tar/"
-description: "GNU tar archiver pure software port (strictly separated from plugins/acquire/gnu-tar)"
+description: "GNU tar archiver umbrella port (Stage-0 external/OS channels or zero-rebuild source composition of atomic tar--gnu/*)"
+abi_surface: tool
 exports_link_artifacts: false
 default_mode: external
 modes:
@@ -24,7 +25,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/apt"]
+    build_dependencies: ["plugins/channels/apt", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/apt"
@@ -34,7 +35,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/dnf"]
+    build_dependencies: ["plugins/channels/dnf", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/dnf"
@@ -44,7 +45,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/brew"]
+    build_dependencies: ["plugins/channels/brew", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/brew"
@@ -54,20 +55,13 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/pacman"]
+    build_dependencies: ["plugins/channels/pacman", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/pacman"
       package: "tar"
   source:
-    source:
-      url: "https://ftp.gnu.org/gnu/tar/tar-1.35.tar.xz"
-      sha256: "4d62ff37342ec7aed748535323930c7cf94acf71c3591882b26a7ea50f3edc16"
-      strip: 1
-    build_dependencies:
-      - "plugins/acquire/http-tar"
-      - "@compress:xz"
-      - "plugins/systems/autotools[minimal]"
-      - "plugins/recipe"
-    runtime_dependencies: []
+    when: { posix: true }
+    build_dependencies: ["plugins/recipe"]
+    runtime_dependencies: ["ports/tar--gnu/cli"]
 features: {}

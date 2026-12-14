@@ -2,7 +2,7 @@ magic_signatures:
   - { kind: "gzip",  container: "tar", compress: "gz",  bytes: [0x1f, 0x8b] }
   - { kind: "bzip2", container: "tar", compress: "bz2", bytes: [0x42, 0x5a, 0x68] }
   - { kind: "xz",    container: "tar", compress: "xz",  bytes: [0xfd, 0x37, 0x7a, 0x58, 0x5a, 0x00] }
-  - { kind: "zstd",  container: "tar", compress: "zst", bytes: [0x28, 0xb5, 0x2f, 0xfd] }
+  - { kind: "zstd",  container: "tar", compress: "zstd", bytes: [0x28, 0xb5, 0x2f, 0xfd] }
   - { kind: "zip",   container: "zip", compress: "none", bytes: [0x50, 0x4b, 0x03, 0x04] }
   - { kind: "7z",    container: "7z",  compress: "none", bytes: [0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c] }
   - { kind: "rar5",  container: "rar", compress: "none", bytes: [0x52, 0x61, 0x72, 0x21, 0x1a, 0x07, 0x01, 0x00] }
@@ -14,7 +14,8 @@ extension_map:
   ".txz":     { container: "tar", compress: "xz" }
   ".tar.bz2": { container: "tar", compress: "bz2" }
   ".tbz2":    { container: "tar", compress: "bz2" }
-  ".tar.zst": { container: "tar", compress: "zst" }
+  ".tar.zst": { container: "tar", compress: "zstd" }
+  ".tar.zstd": { container: "tar", compress: "zstd" }
   ".tar":     { container: "tar", compress: "none" }
   ".zip":     { container: "zip", compress: "none" }
   ".7z":      { container: "7z",  compress: "none" }

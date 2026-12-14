@@ -9,7 +9,5 @@ plugin:
   entry: "plugin.lua"
 build_dependencies: []
 runtime_dependencies:
-  - "@http"
-  - "@container:tar"
   - "@hash"
   - "plugins/acquire/proxy"

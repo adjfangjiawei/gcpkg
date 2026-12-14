@@ -4,63 +4,151 @@ version: "5.8.1"
 version_range: "5.0.0..10.99.99"
 license: "0BSD"
 homepage: "https://tukaani.org/xz/"
-description: "Pure umbrella meta port composing atomic liblzma and optional xz CLI (zero rebuild)"
+description: "XZ / LZMA2 compression family umbrella (zero-recompile meta over config, common, check-*, rangecoder, lz, lzma-*, delta, bcj-*, stream, liblzma, cli)"
 abi_surface: c
 default_mode: source
 modes:
-  source:
-    build_dependencies: ["plugins/recipe"]
-    runtime_dependencies: []
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/xz--tukaani-project/liblzma[mode=external]"]
+    runtime_dependencies: ["ports/xz--tukaani-project/liblzma[mode=external]"]
   apt:
     when: { os: "linux" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/apt"]
-    runtime_dependencies: []
-    channel:
-      provider: "plugins/channels/apt"
-      package: "liblzma-dev"
-      provides_features: ["liblzma", "static", "shared"]
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/xz--tukaani-project/liblzma[mode=apt]"]
+    runtime_dependencies: ["ports/xz--tukaani-project/liblzma[mode=apt]"]
   dnf:
     when: { os: "linux" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/dnf"]
-    runtime_dependencies: []
-    channel:
-      provider: "plugins/channels/dnf"
-      package: "xz-devel"
-      provides_features: ["liblzma", "static", "shared"]
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/xz--tukaani-project/liblzma[mode=dnf]"]
+    runtime_dependencies: ["ports/xz--tukaani-project/liblzma[mode=dnf]"]
   brew:
     when: { os: "macos" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/brew"]
-    runtime_dependencies: []
-    channel:
-      provider: "plugins/channels/brew"
-      package: "xz"
-      provides_features: ["liblzma", "cli", "static", "shared"]
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/xz--tukaani-project/liblzma[mode=brew]"]
+    runtime_dependencies: ["ports/xz--tukaani-project/liblzma[mode=brew]"]
   pacman:
     when: { os: "linux" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/pacman"]
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/xz--tukaani-project/liblzma[mode=pacman]"]
+    runtime_dependencies: ["ports/xz--tukaani-project/liblzma[mode=pacman]"]
+  source:
+    build_dependencies: ["plugins/recipe[meta]"]
     runtime_dependencies: []
-    channel:
-      provider: "plugins/channels/pacman"
-      package: "xz"
-      provides_features: ["liblzma", "cli", "static", "shared"]
 features:
+  config:
+    default: true
+    consume_dependencies: ["ports/xz--tukaani-project/config"]
+    description: "L0 pure-platform config.h and public lzma headers"
+  common:
+    default: true
+    consume_dependencies: ["ports/xz--tukaani-project/common"]
+    description: "Atomic shared tuklib_* runtime"
+  check-crc32:
+    default: true
+    consume_dependencies: ["ports/xz--tukaani-project/check-crc32"]
+    description: "Atomic CRC-32 integrity check"
+  check-crc64:
+    default: true
+    consume_dependencies: ["ports/xz--tukaani-project/check-crc64"]
+    description: "Atomic CRC-64 integrity check"
+  check-sha256:
+    default: true
+    consume_dependencies: ["ports/xz--tukaani-project/check-sha256"]
+    description: "Atomic SHA-256 integrity check"
+  rangecoder:
+    default: true
+    consume_dependencies: ["ports/xz--tukaani-project/rangecoder"]
+    description: "Atomic range coder price tables"
+  lz:
+    default: true
+    consume_dependencies: ["ports/xz--tukaani-project/lz"]
+    description: "Atomic LZ77 sliding window and matchfinders"
+  lzma-dec:
+    default: true
+    consume_dependencies: ["ports/xz--tukaani-project/lzma-dec"]
+    description: "Atomic LZMA1 decoder"
+  lzma-enc:
+    default: true
+    consume_dependencies: ["ports/xz--tukaani-project/lzma-enc"]
+    description: "Atomic LZMA1 encoder"
+  lzma2:
+    default: true
+    consume_dependencies: ["ports/xz--tukaani-project/lzma2"]
+    description: "Atomic LZMA2 encoder & decoder"
+  delta:
+    default: true
+    consume_dependencies: ["ports/xz--tukaani-project/delta"]
+    description: "Atomic Delta filter"
+  bcj-core:
+    default: true
+    consume_dependencies: ["ports/xz--tukaani-project/bcj-core"]
+    description: "Atomic shared BCJ filter framework"
+  bcj-x86:
+    default: true
+    consume_dependencies: ["ports/xz--tukaani-project/bcj-x86"]
+    description: "Atomic x86 BCJ filter"
+  bcj-arm:
+    default: true
+    consume_dependencies: ["ports/xz--tukaani-project/bcj-arm"]
+    description: "Atomic ARM BCJ filter"
+  bcj-arm64:
+    default: true
+    consume_dependencies: ["ports/xz--tukaani-project/bcj-arm64"]
+    description: "Atomic ARM64 BCJ filter"
+  bcj-armthumb:
+    default: true
+    consume_dependencies: ["ports/xz--tukaani-project/bcj-armthumb"]
+    description: "Atomic ARM-Thumb BCJ filter"
+  bcj-powerpc:
+    default: true
+    consume_dependencies: ["ports/xz--tukaani-project/bcj-powerpc"]
+    description: "Atomic PowerPC BCJ filter"
+  bcj-riscv:
+    default: true
+    consume_dependencies: ["ports/xz--tukaani-project/bcj-riscv"]
+    description: "Atomic RISC-V BCJ filter"
+  bcj-ia64:
+    default: true
+    consume_dependencies: ["ports/xz--tukaani-project/bcj-ia64"]
+    description: "Atomic IA-64 BCJ filter"
+  bcj-sparc:
+    default: true
+    consume_dependencies: ["ports/xz--tukaani-project/bcj-sparc"]
+    description: "Atomic SPARC BCJ filter"
+  stream:
+    default: true
+    consume_dependencies: ["ports/xz--tukaani-project/stream"]
+    description: "Atomic XZ stream/block/index framing layer"
   liblzma:
     default: true
-    description: "Include atomic liblzma C compression library"
-    runtime_requires: ["ports/xz--tukaani-project/liblzma"]
+    consume_dependencies: ["ports/xz--tukaani-project/liblzma"]
+    runtime_dependencies: ["ports/xz--tukaani-project/liblzma"]
+    description: "Thin-assembled standard liblzma (.a/.so)"
   cli:
     default: false
-    description: "Include atomic xz/unxz/xzcat CLI utilities"
-    runtime_requires: ["ports/xz--tukaani-project/cli"]
+    runtime_dependencies: ["ports/xz--tukaani-project/cli"]
+    description: "Atomic xz / unxz / xzcat CLI utility"
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Prefer static library mode"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Prefer shared library mode"

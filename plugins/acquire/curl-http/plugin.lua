@@ -1,7 +1,13 @@
--- External `curl` CLI Downloader Plugin (Red Line 4, Boundaries #3, #57, #69, #80).
--- Strictly uses `<prefix>/bin/curl` from declared `ports/curl` (ZERO host fallback!),
--- writes proxy & secret headers into a private `0600` `.curlrc` (never in argv/logs),
--- sets `CURL_HOME` & CA bundle env, and locks `--proto =http,https --proto-redir =http,https`!
+-- External `curl` CLI Downloader Plugin (Red Line 4, Boundaries #3, #57, #69, #74, #80).
+-- Strictly uses `<prefix>/bin/curl` from declared `ports/curl/cli` (ZERO host fallback!).
+-- Security invariants:
+--   - EVERY request writes a unique ephemeral `0600` `.curlrc` inside `<store>/cache/.curl/`
+--     (or `opts.work_dir` — NEVER writes inside immutable `manifest.prefix`!) and unlinks it
+--     immediately after the request finishes.
+--   - `url`, `proxy`, and revealed `scope:secret()` headers ALL live inside the `0600` `.curlrc`
+--     (NEVER in process argv or build logs!).
+--   - Enforces `--proto =http,https --proto-redir =http,https` (blocks `file://` redirect SSRF).
+--   - Redacts all URLs and curl stderr via `proxy.redact()`.
 local util = require("gcpkg.util")
 local yaml = require("gcpkg.yaml")
 
@@ -10,17 +16,40 @@ local function curl_quote(s)
            :gsub("\r", "\\r"):gsub("\n", "\\n")
 end
 
+local function reveal_header(h)
+    if type(h) == "table" then
+        if type(h.reveal) == "function" then
+            return tostring(h:reveal() or "")
+        end
+        if h.name and h.value ~= nil then
+            local val = (type(h.value) == "table" and type(h.value.reveal) == "function")
+                and h.value:reveal() or h.value
+            return tostring(h.name) .. ": " .. tostring(val or "")
+        end
+    end
+    return tostring(h or "")
+end
+
 return {
     init = function(scope, manifest)
         local fs = scope:fs()
         local proxy = scope:use("plugins/acquire/proxy")
-        local curlDep = scope:dep("ports/curl/cli") or scope:dep("ports/curl")
-        local facts = yaml.parse(fs.read(util.join(manifest.prefix, "share", "gcpkg", "facts.yaml")) or "") or {}
+        local curlDep = scope:dep("ports/curl/cli")
+        local factsPath = (manifest and manifest.prefix)
+            and util.join(manifest.prefix, "share", "gcpkg", "facts.yaml") or nil
+        local facts = (factsPath and fs.isfile(factsPath))
+            and (yaml.parse(fs.read(factsPath) or "") or {}) or {}
+        local reqSeq = 0
 
         local unreachable = {}
         for k, v in pairs(facts.unreachable_exit_codes or {}) do
             local n = tonumber(k)
             if n then unreachable[n] = tostring(v) end
+        end
+
+        local function next_nonce()
+            reqSeq = reqSeq + 1
+            return tostring(os.time()) .. "." .. tostring(reqSeq) .. "." .. tostring(math.random(100000, 999999))
         end
 
         local function curl_bin()
@@ -33,31 +62,34 @@ return {
                     if fs.isfile(cand) then return cand end
                 end
             end
-            error("E_HOST_TOOL_FORBIDDEN: curl executable missing from installed ports/curl")
+            error("E_HOST_TOOL_FORBIDDEN: curl executable missing from installed ports/curl/cli")
         end
 
-        local function write_curlrc(p, storeRoot, headers)
+        -- Always write an ephemeral per-request `0600` `.curlrc` containing proxy, URL, and revealed headers.
+        -- NEVER writes into immutable `manifest.prefix` and NEVER leaves credentials persisted on disk!
+        local function write_ephemeral_curlrc(p, url, workOrStoreRoot, headers)
             local dir
-            if storeRoot and storeRoot ~= "" then
-                dir = util.join(storeRoot, "cache", ".curl")
-            elseif manifest and manifest.prefix and manifest.prefix ~= "" then
-                dir = util.join(manifest.prefix, ".curl")
+            if workOrStoreRoot and workOrStoreRoot ~= "" then
+                dir = util.join(workOrStoreRoot, ".curl")
             else
-                return nil, nil
+                error("curl-http: missing writable cache/work directory for ephemeral .curlrc")
             end
-            local hasHeaders = type(headers) == "table" and #headers > 0
-            local nonce = tostring(os.time()) .. "." .. tostring(math.random(100000, 999999))
-            local path = hasHeaders and util.join(dir, ".curlrc.req." .. nonce) or util.join(dir, ".curlrc")
+            local nonce = next_nonce()
+            local path = util.join(dir, ".curlrc.req." .. nonce)
             local proxyVal = (p and not p.disabled and p.url) and p.url or ""
             local noProxyVal = (p and not p.disabled and p.url) and (p.no_proxy or "") or "*"
             local lines = {
-                "# Managed by gcpkg curl-http plugin. Credentials stay out of argv/logs.",
+                "# Ephemeral 0600 curlrc managed by gcpkg curl-http (auto-deleted after request).",
                 'proxy = "' .. curl_quote(proxyVal) .. '"',
                 'noproxy = "' .. curl_quote(noProxyVal) .. '"',
             }
-            if hasHeaders then
-                for _, h in ipairs(headers) do
-                    lines[#lines + 1] = 'header = "' .. curl_quote(h) .. '"'
+            if url and url ~= "" then
+                lines[#lines + 1] = 'url = "' .. curl_quote(url) .. '"'
+            end
+            for _, h in ipairs(headers or {}) do
+                local revealed = reveal_header(h)
+                if revealed ~= "" then
+                    lines[#lines + 1] = 'header = "' .. curl_quote(revealed) .. '"'
                 end
             end
             lines[#lines + 1] = ""
@@ -65,17 +97,11 @@ return {
 
             fs.mkdirs(dir)
             pcall(fs.chmod, dir, 448) -- 0700
-            local tmp = path .. ".tmp." .. nonce
-            fs.write(tmp, "")
-            pcall(fs.chmod, tmp, 384) -- 0600
-            fs.write(tmp, content)
-            pcall(fs.chmod, tmp, 384)
-            if not fs.rename(tmp, path) then
-                fs.write(path, content)
-                pcall(fs.chmod, path, 384)
-                fs.rm(tmp)
-            end
-            return path, hasHeaders
+            fs.write(path, "")
+            pcall(fs.chmod, path, 384) -- 0600
+            fs.write(path, content)
+            pcall(fs.chmod, path, 384)
+            return path
         end
 
         local function build_exec_env(curlrc, opts)
@@ -86,6 +112,14 @@ return {
                 if opts.env.SSL_CERT_FILE then e.SSL_CERT_FILE = opts.env.SSL_CERT_FILE end
             end
             return e
+        end
+
+        local function rc_root_for(opts, fallbackDir)
+            if opts.work_dir and opts.work_dir ~= "" then return opts.work_dir end
+            local storeRoot = opts.store_root or (scope.store and scope.store.root)
+            if storeRoot and storeRoot ~= "" then return util.join(storeRoot, "cache") end
+            if fallbackDir and fallbackDir ~= "" then return fallbackDir end
+            return nil
         end
 
         local function proxy_probe(host, port, timeout)
@@ -105,10 +139,11 @@ return {
             }, { clean_env = true, env = {} })
             code = tonumber(code) or -1
             if code == 0 then
-                return { ok = true, reason = "proxy accepted HTTP probe" }
+                return { ok = true, reason = "proxy accepted probe" }
             elseif unreachable[code] then
                 return { ok = false, reason = unreachable[code] .. " (curl exit " .. code .. ")" }
             end
+            -- Exit codes like 1/52/56 on SOCKS listeners still prove TCP accept succeeded
             return { ok = true, reason = "TCP listener reachable (curl exit " .. code .. ")" }
         end
 
@@ -126,26 +161,22 @@ return {
             end
             local bin = curl_bin()
             local p = resolve_proxy(opts)
-            local storeRoot = opts.store_root or (scope.store and scope.store.root)
             local reqHeaders = {}
             for _, h in ipairs(opts.headers or {}) do reqHeaders[#reqHeaders + 1] = h end
             if opts.if_none_match and tostring(opts.if_none_match) ~= "" then
                 reqHeaders[#reqHeaders + 1] = "If-None-Match: " .. tostring(opts.if_none_match)
             end
-            local curlrc, ephemeralRc = write_curlrc(p, storeRoot, reqHeaders)
+            local destDir = util.dirname(dest)
+            fs.mkdirs(destDir)
+            local curlrc = write_ephemeral_curlrc(p, url, rc_root_for(opts, destDir), reqHeaders)
             local execEnv = build_exec_env(curlrc, opts)
-            local part = dest .. ".part." .. tostring(os.time()) .. "." .. tostring(math.random(100000, 999999))
+            local part = dest .. ".part." .. next_nonce()
             local proto = tostring(facts.allowed_protocols or "=http,https")
-            local cmd = { bin }
-            if curlrc then
-                cmd[#cmd + 1] = "-q"
-                cmd[#cmd + 1] = "-K"
-                cmd[#cmd + 1] = curlrc
-            end
-            cmd[#cmd + 1] = "--proto"
-            cmd[#cmd + 1] = proto
-            cmd[#cmd + 1] = "--proto-redir"
-            cmd[#cmd + 1] = proto
+            local cmd = {
+                bin, "-q", "-K", curlrc,
+                "--proto", proto,
+                "--proto-redir", proto,
+            }
             local caFile = opts.ca_file
                 or (type(opts.env) == "table" and (opts.env.CURL_CA_BUNDLE or opts.env.SSL_CERT_FILE))
                 or nil
@@ -169,28 +200,25 @@ return {
             end
             reqArgs[#reqArgs + 1] = "-o"
             reqArgs[#reqArgs + 1] = part
-            reqArgs[#reqArgs + 1] = url
-            for _, a in ipairs(reqArgs) do
-                cmd[#cmd + 1] = a
-            end
+            for _, a in ipairs(reqArgs) do cmd[#cmd + 1] = a end
 
             local attempts = tonumber(opts.attempts or facts.retry_attempts) or 3
             local lastCode = -1
             local okRun, runErr = pcall(function()
-                fs.mkdirs(util.dirname(dest))
-                for _ = 1, attempts do
+                for attempt = 1, attempts do
                     fs.rm(part)
                     lastCode = scope:exec(cmd, { log = opts.log, check = false, clean_env = true, env = execEnv })
                     if lastCode == 0 then break end
                     fs.rm(part)
-                    -- Fast-fail on HTTP 4xx/5xx (`--fail` = exit 22)
-                    if lastCode == 22 then break end
+                    -- Retry transient network errors; only stop early on deterministic protocol/arg errors (1, 2, 3, 60)
+                    if lastCode == 1 or lastCode == 2 or lastCode == 3 or lastCode == 60 then break end
+                    if lastCode == 22 and attempt >= 2 then break end
                 end
             end)
-            if ephemeralRc and curlrc then pcall(fs.rm, curlrc) end
+            pcall(fs.rm, curlrc)
             if not okRun then
                 pcall(fs.rm, part)
-                error(runErr, 0)
+                error(proxy.redact(tostring(runErr)), 0)
             end
             if lastCode ~= 0 then
                 error("curl-http download failed (exit " .. tostring(lastCode) .. "): " .. proxy.redact(url))
@@ -209,25 +237,19 @@ return {
             end
             local bin = curl_bin()
             local p = resolve_proxy(opts)
-            local storeRoot = opts.store_root or (scope.store and scope.store.root)
             local reqHeaders = {}
             for _, h in ipairs(opts.headers or {}) do reqHeaders[#reqHeaders + 1] = h end
             if opts.if_none_match and tostring(opts.if_none_match) ~= "" then
                 reqHeaders[#reqHeaders + 1] = "If-None-Match: " .. tostring(opts.if_none_match)
             end
-            local curlrc, ephemeralRc = write_curlrc(p, storeRoot, reqHeaders)
+            local curlrc = write_ephemeral_curlrc(p, url, rc_root_for(opts, nil), reqHeaders)
             local execEnv = build_exec_env(curlrc, opts)
             local proto = tostring(facts.allowed_protocols or "=http,https")
-            local cmd = { bin }
-            if curlrc then
-                cmd[#cmd + 1] = "-q"
-                cmd[#cmd + 1] = "-K"
-                cmd[#cmd + 1] = curlrc
-            end
-            cmd[#cmd + 1] = "--proto"
-            cmd[#cmd + 1] = proto
-            cmd[#cmd + 1] = "--proto-redir"
-            cmd[#cmd + 1] = proto
+            local cmd = {
+                bin, "-q", "-K", curlrc,
+                "--proto", proto,
+                "--proto-redir", proto,
+            }
             local caFile = opts.ca_file
                 or (type(opts.env) == "table" and (opts.env.CURL_CA_BUNDLE or opts.env.SSL_CERT_FILE))
                 or nil
@@ -235,31 +257,31 @@ return {
                 cmd[#cmd + 1] = "--cacert"
                 cmd[#cmd + 1] = caFile
             end
+            local method = opts.method and tostring(opts.method):upper() or nil
             local reqArgs = {
                 "-sSL", "-i",
                 "--connect-timeout", tostring(opts.connect_timeout or facts.connect_timeout or 20),
                 "--max-time", tostring(opts.timeout or 60),
             }
-            if opts.method and tostring(opts.method) ~= "" then
+            if method == "HEAD" then
+                reqArgs[#reqArgs + 1] = "-I"
+            elseif method and method ~= "" then
                 reqArgs[#reqArgs + 1] = "-X"
-                reqArgs[#reqArgs + 1] = tostring(opts.method)
+                reqArgs[#reqArgs + 1] = method
             end
             if opts.max_bytes and tonumber(opts.max_bytes) and tonumber(opts.max_bytes) > 0 then
                 reqArgs[#reqArgs + 1] = "--max-filesize"
                 reqArgs[#reqArgs + 1] = tostring(math.floor(tonumber(opts.max_bytes)))
             end
-            reqArgs[#reqArgs + 1] = url
-            for _, a in ipairs(reqArgs) do
-                cmd[#cmd + 1] = a
-            end
+            for _, a in ipairs(reqArgs) do cmd[#cmd + 1] = a end
+
             local out, code, errOut = scope:capture(cmd, { clean_env = true, env = execEnv })
-            if ephemeralRc and curlrc then pcall(fs.rm, curlrc) end
+            pcall(fs.rm, curlrc)
             if code ~= 0 then
-                error("curl-http request failed (exit " .. tostring(code) .. "): "
-                      .. proxy.redact(url) .. (errOut and errOut ~= "" and (" — " .. errOut) or ""))
+                local safeErr = (errOut and errOut ~= "") and (" — " .. proxy.redact(errOut)) or ""
+                error("curl-http request failed (exit " .. tostring(code) .. "): " .. proxy.redact(url) .. safeErr)
             end
-            -- Split final HTTP response headers & body (skips 1xx informational responses,
-            -- HTTP proxy CONNECT `200 Connection established` tunnels, and 3xx redirects).
+            -- Split final HTTP response headers & body (skips 1xx, proxy CONNECT 200 tunnels, and 3xx redirects).
             local raw = tostring(out or "")
             local rawHeaders, body = "", raw
             while true do

@@ -1,0 +1,48 @@
+# Layered platform macros for `ports/7zip--ip7zip/*` (Boundary #67 / Redline 6).
+# ZERO upstream `Bundles/Alone2/makefile.gcc` — pure self-declared atomic targets.
+macros:
+  base:
+    _FILE_OFFSET_BITS: 64
+    _LARGEFILE_SOURCE: 1
+    Z7_EXTERNAL_CODECS: 0
+    Z7_ST: 0
+  posix:
+    _REENTRANT: 1
+    USE_UNICODE_FSTRING: 1
+    ENV_UNIX: 1
+  os:
+    linux:
+      _GNU_SOURCE: 1
+    freebsd:
+      _BSD_SOURCE: 1
+    macos:
+      _DARWIN_C_SOURCE: 1
+    android:
+      _GNU_SOURCE: 1
+    windows:
+      WIN32: 1
+      _WINDOWS: 1
+      UNICODE: 1
+      _UNICODE: 1
+      _CRT_SECURE_NO_WARNINGS: 1
+  endian:
+    little:
+      MY_CPU_LE: 1
+    big:
+      MY_CPU_BE: 1
+  bits:
+    64:
+      MY_CPU_64BIT: 1
+    32:
+      MY_CPU_32BIT: 1
+  arch:
+    x86_64:
+      MY_CPU_AMD64: 1
+    aarch64:
+      MY_CPU_ARM64: 1
+    arm64:
+      MY_CPU_ARM64: 1
+    riscv64:
+      MY_CPU_RISCV64: 1
+    ppc64le:
+      MY_CPU_PPC64: 1

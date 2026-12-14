@@ -1,0 +1,46 @@
+schema: 2
+port: ports/openssl/crypto-des
+version: "3.4.1"
+version_range: "3.0.0..3.99.99"
+license: "Apache-2.0"
+homepage: "https://www.openssl.org"
+description: "Atomic OpenSSL DES, 3DES, Blowfish, CAST5, IDEA, RC2, RC4, and RC5 legacy ciphers"
+url_template: "https://github.com/openssl/openssl/releases/download/openssl-{version}/openssl-{version}.tar.gz"
+abi_surface: c
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://github.com/openssl/openssl/releases/download/openssl-3.4.1/openssl-3.4.1.tar.gz"
+      sha256: "002a2d6b30b58bf4bea46c43bdd96365aaf8daa6c428782aa4feee06da197df3"
+      strip: 1
+      extract_paths:
+        - "*/crypto/des/*"
+        - "*/crypto/bf/*"
+        - "*/crypto/cast/*"
+        - "*/crypto/idea/*"
+        - "*/crypto/rc2/*"
+        - "*/crypto/rc4/*"
+        - "*/crypto/rc5/*"
+        - "*/providers/implementations/ciphers/cipher_des*"
+        - "*/providers/implementations/ciphers/cipher_tdes*"
+        - "*/providers/implementations/ciphers/cipher_blowfish*"
+        - "*/providers/implementations/ciphers/cipher_cast*"
+        - "*/providers/implementations/ciphers/cipher_idea*"
+        - "*/providers/implementations/ciphers/cipher_rc*"
+        - "*/providers/implementations/ciphers/*.h"
+        - "*/crypto/*.h"
+        - "*/crypto/*/*.h"
+        - "*/include/*"
+        - "*/providers/common/include/*"
+        - "*/providers/implementations/include/*"
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/openssl/config"
+      - "ports/openssl/crypto-base"
+    runtime_dependencies: []
+features: {}

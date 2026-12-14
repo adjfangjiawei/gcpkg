@@ -1,0 +1,21 @@
+schema: 2
+port: ports/curl/vquic
+version: "8.13.0"
+version_range: "8.0.0..13.99.99"
+license: "curl"
+homepage: "https://curl.se"
+description: "Atomic curl QUIC / HTTP/3 transport dispatch layer"
+url_template: "https://curl.se/download/curl-{version}.tar.gz"
+abi_surface: c
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://curl.se/download/curl-8.13.0.tar.gz"
+      sha256: "c261a4db579b289a7501565497658bbd52d3138fdbaccf1490fa918129ab45bc"
+      strip: 1
+      extract_paths: ["*/lib/vquic/vquic.c", "*/lib/vquic/vquic-tls.c"]
+    build_dependencies: ["plugins/acquire/http-tar", "plugins/systems/cmake", "plugins/toolchain/c-toolchain", "plugins/recipe"]
+    consume_dependencies: ["ports/curl/config", "ports/curl/curlx", "ports/curl/cfilters"]
+    runtime_dependencies: []
+features: {}

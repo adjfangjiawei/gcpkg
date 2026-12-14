@@ -1,17 +1,58 @@
 #include "PluginABI.h"
 #include <archive.h>
 #include <archive_entry.h>
+#include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <ctime>
 #include <filesystem>
 #include <fstream>
 #include <string>
 #include <vector>
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <fcntl.h>
+#include <sys/stat.h>
+#endif
 
 namespace fs = std::filesystem;
 
 static const gcpkg_plugin_api_t* g_api = nullptr;
+
+static bool api_is_interrupted(const gcpkg_plugin_api_t* api) {
+    if (!api || api->abi_minor < 1) return false;
+    if (api->struct_size < offsetof(gcpkg_plugin_api_t, is_interrupted) + sizeof(api->is_interrupted)) {
+        return false;
+    }
+    return api->is_interrupted && api->is_interrupted() != 0;
+}
+
+/* Deterministic mtime normalization: 2020-01-01T00:00:00Z (epoch 1577836800). */
+static void set_deterministic_mtime(const fs::path& p) {
+#ifdef _WIN32
+    /* 1577836800 seconds since 1970 + 11644473600 seconds between 1601 and 1970 = 13222310400s */
+    const uint64_t ticks = 13222310400ULL * 10000000ULL;
+    FILETIME ft;
+    ft.dwLowDateTime = (DWORD)(ticks & 0xFFFFFFFFULL);
+    ft.dwHighDateTime = (DWORD)(ticks >> 32);
+    HANDLE h = CreateFileW(p.c_str(), FILE_WRITE_ATTRIBUTES,
+                           FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                           nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, nullptr);
+    if (h != INVALID_HANDLE_VALUE) {
+        SetFileTime(h, nullptr, &ft, &ft);
+        CloseHandle(h);
+    }
+#else
+    struct timespec ts[2];
+    ts[0].tv_sec = 1577836800;
+    ts[0].tv_nsec = 0;
+    ts[1].tv_sec = 1577836800;
+    ts[1].tv_nsec = 0;
+    (void)utimensat(AT_FDCWD, p.c_str(), ts, AT_SYMLINK_NOFOLLOW);
+#endif
+}
 
 /* Boundary #56: O(N*M) cross-platform iterative glob matcher (no exponential backtracking). */
 static bool glob_match(const char* pat, const char* str) {
@@ -92,6 +133,32 @@ static std::string strip_components(const std::string& norm, int stripN) {
     return out;
 }
 
+static bool account_copy_quota(const fs::path& src, uint64_t& totalFiles, uint64_t& totalBytes,
+                               uint64_t maxFiles, uint64_t maxBytes) {
+    std::error_code ec;
+    if (fs::is_regular_file(src, ec)) {
+        uint64_t sz = (uint64_t)fs::file_size(src, ec);
+        if (ec) sz = 0;
+        if (++totalFiles > maxFiles) return false;
+        if (totalBytes > maxBytes || sz > maxBytes - totalBytes) return false;
+        totalBytes += sz;
+        return true;
+    }
+    if (fs::is_directory(src, ec)) {
+        for (const auto& it : fs::recursive_directory_iterator(src, ec)) {
+            if (ec) break;
+            if (++totalFiles > maxFiles) return false;
+            if (it.is_regular_file(ec)) {
+                uint64_t sz = (uint64_t)it.file_size(ec);
+                if (ec) sz = 0;
+                if (totalBytes > maxBytes || sz > maxBytes - totalBytes) return false;
+                totalBytes += sz;
+            }
+        }
+    }
+    return true;
+}
+
 static int do_extract(gcpkg_lua_state* L) {
     const gcpkg_plugin_api_t* api = g_api;
     if (!api) return 0;
@@ -150,7 +217,7 @@ static int do_extract(gcpkg_lua_state* L) {
     struct archive_entry* entry = nullptr;
     int hdrRc = ARCHIVE_OK;
     while ((hdrRc = archive_read_next_header(a, &entry)) == ARCHIVE_OK || hdrRc == ARCHIVE_WARN) {
-        if (api->abi_minor >= 1 && api->is_interrupted && api->is_interrupted()) {
+        if (api_is_interrupted(api)) {
             archive_read_free(a);
             return api->raise_error(L, "libarchive extract interrupted");
         }
@@ -255,30 +322,95 @@ static int do_extract(gcpkg_lua_state* L) {
             const void* buf = nullptr;
             size_t sz = 0;
             la_int64_t off = 0;
+            uint64_t curPos = 0;
+            uint64_t fileMaxEnd = 0;
             int dataRc = ARCHIVE_OK;
             while ((dataRc = archive_read_data_block(a, &buf, &sz, &off)) == ARCHIVE_OK || dataRc == ARCHIVE_WARN) {
-                totalBytes += sz;
-                if (totalBytes > maxBytes) {
+                if (api_is_interrupted(api)) {
+                    ofs.close();
+                    archive_read_free(a);
+                    return api->raise_error(L, "libarchive extract interrupted");
+                }
+                if (off < 0) {
+                    ofs.close();
+                    archive_read_free(a);
+                    return api->raise_error(L, "libarchive corrupt archive: negative block offset");
+                }
+                uint64_t uoff = (uint64_t)off;
+                if (uoff > UINT64_MAX - (uint64_t)sz) {
+                    ofs.close();
+                    archive_read_free(a);
+                    return api->raise_error(L, "extract blocked: integer overflow in archive block offset");
+                }
+                uint64_t endPos = uoff + (uint64_t)sz;
+                uint64_t delta = (endPos > fileMaxEnd) ? (endPos - fileMaxEnd) : 0;
+                if (delta > maxBytes - totalBytes) {
                     ofs.close();
                     archive_read_free(a);
                     return api->raise_error(L, "extract blocked: archive exceeds max_bytes quota (zip-bomb protection)");
                 }
-                if (sz > 0) ofs.write((const char*)buf, (std::streamsize)sz);
+                totalBytes += delta;
+                if (uoff != curPos) {
+                    /* Preserve sparse file holes accurately instead of collapsing them! */
+                    ofs.seekp((std::streamoff)uoff, std::ios::beg);
+                    if (!ofs.good()) {
+                        ofs.close();
+                        archive_read_free(a);
+                        return api->raise_error(L, ("libarchive seek failed on " + outPath.string()).c_str());
+                    }
+                }
+                if (sz > 0) {
+                    ofs.write((const char*)buf, (std::streamsize)sz);
+                    if (!ofs.good()) {
+                        ofs.close();
+                        archive_read_free(a);
+                        return api->raise_error(L, ("libarchive write I/O failed on " + outPath.string()).c_str());
+                    }
+                }
+                curPos = endPos;
+                if (endPos > fileMaxEnd) fileMaxEnd = endPos;
             }
+            /* Preserve trailing sparse hole when archive entry declares a larger logical size. */
+            if (dataRc == ARCHIVE_EOF && archive_entry_size_is_set(entry)) {
+                la_int64_t declaredSz = archive_entry_size(entry);
+                if (declaredSz > 0 && (uint64_t)declaredSz > fileMaxEnd) {
+                    uint64_t tailDelta = (uint64_t)declaredSz - fileMaxEnd;
+                    if (tailDelta > maxBytes - totalBytes) {
+                        ofs.close();
+                        archive_read_free(a);
+                        return api->raise_error(L, "extract blocked: sparse file exceeds max_bytes quota");
+                    }
+                    totalBytes += tailDelta;
+                    ofs.seekp((std::streamoff)(declaredSz - 1), std::ios::beg);
+                    char zero = 0;
+                    ofs.write(&zero, 1);
+                }
+            }
+            ofs.flush();
+            bool okWrite = ofs.good();
             ofs.close();
+            if (!okWrite || ofs.fail()) {
+                archive_read_free(a);
+                return api->raise_error(L, ("libarchive write close failed on " + outPath.string()).c_str());
+            }
             if (dataRc != ARCHIVE_EOF) {
                 std::string err = archive_error_string(a) ? archive_error_string(a) : "corrupt archive data";
                 archive_read_free(a);
                 return api->raise_error(L, ("libarchive read error: " + err).c_str());
             }
 #ifndef _WIN32
+            /* Normalize regular file permissions deterministically (0755 if exec bit set, else 0644). */
             mode_t perm = archive_entry_perm(entry);
-            if (perm & 0111) {
-                fs::permissions(outPath, fs::perms::owner_exec | fs::perms::group_exec | fs::perms::others_exec,
-                                fs::perm_options::add, ec);
-            }
+            fs::perms normPerms = (perm & 0111)
+                ? (fs::perms::owner_all | fs::perms::group_read | fs::perms::group_exec |
+                   fs::perms::others_read | fs::perms::others_exec)
+                : (fs::perms::owner_read | fs::perms::owner_write |
+                   fs::perms::group_read | fs::perms::others_read);
+            fs::permissions(outPath, normPerms, fs::perm_options::replace, ec);
 #endif
+            set_deterministic_mtime(outPath);
         } else {
+            /* Reject/skip special device nodes, FIFOs, sockets safely. */
             archive_read_data_skip(a);
         }
     }
@@ -297,15 +429,22 @@ static int do_extract(gcpkg_lua_state* L) {
             fs::remove(pair.first, ec);
             fs::create_hard_link(pair.second, pair.first, ec);
             if (ec) {
+                if (!account_copy_quota(pair.second, totalFiles, totalBytes, maxFiles, maxBytes)) {
+                    return api->raise_error(L, "extract blocked: deferred hardlink copy exceeds quota");
+                }
                 fs::copy_file(pair.second, pair.first, fs::copy_options::overwrite_existing, ec);
+                set_deterministic_mtime(pair.first);
             }
         }
     }
 
-    /* Resolve Windows non-admin deferred symlinks via safe copy strictly inside root */
+    /* Resolve Windows non-admin deferred symlinks via quota-checked copy strictly inside root */
     for (const auto& pair : deferredSymlinks) {
         fs::path targetAbs = fs::weakly_canonical(pair.first.parent_path() / pair.second, ec);
         if (!ec && is_inside_root(targetAbs, rootStr) && fs::exists(targetAbs, ec)) {
+            if (!account_copy_quota(targetAbs, totalFiles, totalBytes, maxFiles, maxBytes)) {
+                return api->raise_error(L, "extract blocked: deferred symlink copy exceeds zip-bomb quota");
+            }
             fs::copy(targetAbs, pair.first,
                      fs::copy_options::recursive | fs::copy_options::overwrite_existing, ec);
         }
@@ -315,12 +454,71 @@ static int do_extract(gcpkg_lua_state* L) {
     return 1;
 }
 
+static bool probe_filter(int (*fn)(struct archive*)) {
+    struct archive* a = archive_read_new();
+    if (!a) return false;
+    int rc = fn(a);
+    archive_read_free(a);
+    return (rc == ARCHIVE_OK);
+}
+
+static bool probe_format(int (*fn)(struct archive*)) {
+    struct archive* a = archive_read_new();
+    if (!a) return false;
+    int rc = fn(a);
+    archive_read_free(a);
+    return (rc == ARCHIVE_OK);
+}
+
+/* Runtime capability probe for VerifiedProvides (§7.2 #5). */
+static int do_capabilities(gcpkg_lua_state* L) {
+    const gcpkg_plugin_api_t* api = g_api;
+    if (!api) return 0;
+
+    api->createtable(L, 0, 3);
+    const char* ver = archive_version_string();
+    api->pushstring(L, ver ? ver : "unknown");
+    api->setfield(L, -2, "version");
+
+    api->createtable(L, 0, 5);
+    api->pushboolean(L, probe_format(archive_read_support_format_tar) ? 1 : 0);
+    api->setfield(L, -2, "tar");
+    api->pushboolean(L, probe_format(archive_read_support_format_zip) ? 1 : 0);
+    api->setfield(L, -2, "zip");
+    api->pushboolean(L, probe_format(archive_read_support_format_7zip) ? 1 : 0);
+    api->setfield(L, -2, "7z");
+    api->pushboolean(L, probe_format(archive_read_support_format_cpio) ? 1 : 0);
+    api->setfield(L, -2, "cpio");
+    api->pushboolean(L, probe_format(archive_read_support_format_ar) ? 1 : 0);
+    api->setfield(L, -2, "ar");
+    api->setfield(L, -2, "formats");
+
+    api->createtable(L, 0, 5);
+    api->pushboolean(L, probe_filter(archive_read_support_filter_gzip) ? 1 : 0);
+    api->setfield(L, -2, "gz");
+    api->pushboolean(L, probe_filter(archive_read_support_filter_bzip2) ? 1 : 0);
+    api->setfield(L, -2, "bz2");
+    api->pushboolean(L, probe_filter(archive_read_support_filter_xz) ? 1 : 0);
+    api->setfield(L, -2, "xz");
+    api->pushboolean(L, probe_filter(archive_read_support_filter_zstd) ? 1 : 0);
+    api->setfield(L, -2, "zstd");
+    api->pushboolean(L, probe_filter(archive_read_support_filter_lz4) ? 1 : 0);
+    api->setfield(L, -2, "lz4");
+    api->setfield(L, -2, "filters");
+    return 1;
+}
+
 extern "C" int gcpkg_plugin_entry(const gcpkg_plugin_api_t* api, gcpkg_lua_state* L) {
-    if (!api || api->abi_version != GCPKG_PLUGIN_ABI_MAJOR) return 0;
+    const size_t minV1Size = offsetof(gcpkg_plugin_api_t, raise_error) + sizeof(api->raise_error);
+    if (!api || api->abi_version != GCPKG_PLUGIN_ABI_MAJOR || api->struct_size < minV1Size) {
+        return 0;
+    }
     g_api = api;
-    api->createtable(L, 0, 2);
+    api->createtable(L, 0, 3);
     api->pushcclosure(L, do_extract, 0);
     api->setfield(L, -2, "extract");
+    api->pushcclosure(L, do_capabilities, 0);
+    api->setfield(L, -2, "capabilities");
     api->pushstring(L, "libarchive");
     api->setfield(L, -2, "name");
     return 1;

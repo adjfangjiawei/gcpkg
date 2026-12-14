@@ -20,10 +20,10 @@ modes:
       - "plugins/systems/cmake"
       - "plugins/toolchain/c-toolchain"
       - "plugins/acquire/http-tar"
-      - "plugins/acquire/source-acquire"
       - "plugins/recipe"
-    runtime_dependencies:
+    consume_dependencies:
       - "ports/openssl/config"
+    runtime_dependencies:
       - "ports/openssl/crypto"
       - "ports/openssl/ssl"
 features: {}

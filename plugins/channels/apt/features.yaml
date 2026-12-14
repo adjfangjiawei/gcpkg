@@ -13,6 +13,11 @@ permissions:
   fs_read: "*"
   exec: true
   host_mutate: true
+  allow_external_symlink: true
+  host_caps:
+    - "host.discovery.read"
+    - "host.package.query"
+    - "host.package.mutate"
 plugin:
   entry: "plugin.lua"
 build_dependencies: []

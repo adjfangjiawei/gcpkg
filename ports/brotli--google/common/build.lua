@@ -1,5 +1,6 @@
 local common = load_local("../_common.lua")
 return {
+    resolve_inputs = function(ctx) return common.resolve_inputs(ctx) end,
     build = function(ctx)
         return common.build_lib(ctx, {
             lib_name = "brotlicommon",

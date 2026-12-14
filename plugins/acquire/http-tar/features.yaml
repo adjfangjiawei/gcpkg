@@ -1,7 +1,7 @@
 schema: 2
 port: plugins/acquire/http-tar
 version: "1.0.0"
-description: "Convenience source-acquisition aggregator bundling source-acquire + @http + @container:tar + @compress:gz + @hash"
+description: "Convenience source-acquisition aggregator bundling source-acquire + @http + @container:tar + feature-selected @compress:{gz,xz,bz2,zstd} + @hash"
 provides:
   - "@http-tar"
 cache_impact: transport
@@ -12,5 +12,21 @@ runtime_dependencies:
   - "plugins/acquire/source-acquire"
   - "@http"
   - "@container:tar"
-  - "@compress:gz"
   - "@hash"
+features:
+  gz:
+    default: true
+    description: "Enable gzip decompression (@compress:gz)"
+    runtime_requires: ["@compress:gz"]
+  xz:
+    default: false
+    description: "Enable xz/lzma decompression (@compress:xz)"
+    runtime_requires: ["@compress:xz"]
+  bz2:
+    default: false
+    description: "Enable bzip2 decompression (@compress:bz2)"
+    runtime_requires: ["@compress:bz2"]
+  zstd:
+    default: false
+    description: "Enable zstd decompression (@compress:zstd)"
+    runtime_requires: ["@compress:zstd"]

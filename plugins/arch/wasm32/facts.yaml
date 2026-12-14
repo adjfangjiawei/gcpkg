@@ -1,5 +1,6 @@
 arch: "wasm32"
 family: "wasm"
+meson_cpu_family: "wasm32"
 bits: 32
 endian: "little"
 abi: "wasm32"
@@ -7,6 +8,7 @@ llvm_arch: "wasm32"
 gnu_arch: "wasm32"
 cmake_processor: "wasm32"
 default_level: "mvp"
+default_isa: "mvp"
 isa_ranks:
   baseline: 1
   mvp: 1

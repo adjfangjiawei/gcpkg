@@ -1,85 +1,95 @@
--- Atomic `ports/zstd--facebook/libzstd`: builds ONLY `libzstd` (zero CLI/tests/contrib),
--- `$ORIGIN` RPATH, pure relative zstdConfig.cmake & libzstd.pc.
+-- Thin Assembly Port for `ports/zstd--facebook/libzstd`
+-- Merges pre-built zstd functional atoms with ZERO C recompilation and ZERO vendored xxhash!
 local util = require("gcpkg.util")
+local common = load_local("../_common.lua")
 
 return {
     build = function(ctx)
-        if ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.provider then
-            local ch = ctx.use(ctx.mode_def.channel.provider)
-            return ch.install(ctx, ctx.mode_def.channel, { version_range = ctx.doc and ctx.doc.version_range })
+        if ctx.mode and ctx.mode ~= "source" then
+            if ctx.mode_def and type(ctx.mode_def.channel) == "table" and ctx.mode_def.channel.provider then
+                local ch = ctx.use(ctx.mode_def.channel.provider)
+                local installFn = ch.install or ch.install_pkg
+                return installFn(ctx, ctx.mode_def.channel, { version_range = ctx.doc and ctx.doc.version_range })
+            end
+            error("E_CHANNEL_UNCONFIGURED: mode '" .. tostring(ctx.mode) .. "' has no declared channel.provider")
         end
-
         local recipe = ctx.use("plugins/recipe")
+        local tc = ctx.use("plugins/toolchain/c-toolchain")
         local atomic = recipe.atomic
-        local isShared = (ctx.active_features and ctx.active_features.shared == true)
-        local ver = tostring(ctx.version or "1.5.7")
-        local sover = "1"
-        local targetOs = (ctx.target_facts and ctx.target_facts.os) or "linux"
-        local rpath = (targetOs == "macos") and "@loader_path" or "$ORIGIN"
+        local prof = tc.target_profile(ctx.target_facts)
+        local af = ctx.active_features or {}
+        local isShared = af.shared == true
 
-        local args = {
-            "-DZSTD_BUILD_PROGRAMS=OFF",
-            "-DZSTD_BUILD_TESTS=OFF",
-            "-DZSTD_BUILD_CONTRIB=OFF",
-            "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
-            "-DCMAKE_INSTALL_RPATH=" .. rpath,
-            "-DCMAKE_INSTALL_RPATH_USE_LINK_PATH=OFF",
+        local hdrDep = assert(ctx.dep("ports/zstd--facebook/headers"), "missing ports/zstd--facebook/headers")
+        local hdrInc = (hdrDep.includes and hdrDep.includes[1]) or util.join(hdrDep.prefix, "include")
+        local xxhDep = assert(ctx.dep("ports/xxhash--cyan4973/xxh64"), "missing ports/xxhash--cyan4973/xxh64")
+        local xxhLib = assert(atomic.find_dep_lib(xxhDep, { "xxh64" }), "missing libxxh64")
+
+        local atomSpecs = {
+            { id = "ports/zstd--facebook/common",        lib = "zstd_common" },
+            { id = "ports/zstd--facebook/entropy",       lib = "zstd_entropy" },
+            { id = "ports/zstd--facebook/compress-fast", lib = "zstd_compress_fast" },
+            { id = "ports/zstd--facebook/compress-lazy", lib = "zstd_compress_lazy" },
+            { id = "ports/zstd--facebook/compress-opt",  lib = "zstd_compress_opt" },
+            { id = "ports/zstd--facebook/compress-core", lib = "zstd_compress_core" },
+            { id = "ports/zstd--facebook/decompress",    lib = "zstd_decompress" },
+            { id = "ports/zstd--facebook/dictbuilder",   lib = "zstd_dictbuilder" },
         }
-        if not (ctx.active_features and ctx.active_features.multithread) then
-            args[#args + 1] = "-DZSTD_MULTITHREAD_SUPPORT=OFF"
+        if af.multithread then
+            atomSpecs[#atomSpecs + 1] = { id = "ports/zstd--facebook/compress-mt", lib = "zstd_compress_mt" }
         end
-        if not (ctx.active_features and ctx.active_features.legacy) then
-            args[#args + 1] = "-DZSTD_LEGACY_SUPPORT=OFF"
+        if af.legacy then
+            atomSpecs[#atomSpecs + 1] = { id = "ports/zstd--facebook/legacy", lib = "zstd_legacy" }
         end
 
-        local spec = recipe.define {
-            kind = "cmake",
-            cmake = {
-                source = "build/cmake",
-                generator = "Ninja",
-                args = args,
+        local archives = {}
+        for _, sp in ipairs(atomSpecs) do
+            local d = assert(ctx.dep(sp.id), "missing atomic dependency " .. sp.id)
+            local arc = assert(atomic.find_dep_lib(d, { sp.lib }, { static_only = true }),
+                "missing static archive for " .. sp.id)
+            archives[#archives + 1] = arc
+        end
+
+        local linkLibs = { xxhLib }
+        local pcLibsPriv = {}
+        if af.multithread and prof.os ~= "windows" and prof.os ~= "macos" and prof.os ~= "darwin" then
+            linkLibs[#linkLibs + 1] = "pthread"
+            pcLibsPriv[#pcLibsPriv + 1] = "-pthread"
+        end
+
+        local verInfo = atomic.parse_semver(ctx.version) or { version = ctx.version, major = 1 }
+        atomic.assemble_library(ctx, {
+            lib_name = "zstd",
+            atom_archives = archives,
+            shared = isShared,
+            version = verInfo.version,
+            soversion = tostring(verInfo.major or 1),
+            languages = "C",
+            link_libs = linkLibs,
+            dep_keys = { xxhDep.key },
+            cmake_defines = (isShared and prof.os == "windows") and { CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS = "ON" } or nil,
+        })
+
+        return common.export_lib_metadata(ctx, atomic, prof, {
+            lib_name = "zstd",
+            cmake_package = "zstd",
+            cmake_target = "zstd::libzstd",
+            cmake_alias = isShared and "zstd::libzstd_shared" or "zstd::libzstd_static",
+            pc_name = "libzstd",
+            pc_file = "libzstd",
+            pc_description = "Fast lossless compression algorithm library (thin-assembled)",
+            pc_requires = { "libzstd-headers" },
+            pc_requires_private = { "libxxh64" },
+            pc_libs_private = pcLibsPriv,
+            version = verInfo.version,
+            soversion = tostring(verInfo.major or 1),
+            shared = isShared,
+            hdr_inc = hdrInc,
+            find_deps = {
+                { package = "zstdHeaders", key = hdrDep.key, target = "zstd::headers" },
+                { package = "xxh64",       key = xxhDep.key, target = "xxHash::xxh64" },
             },
-            post_install = function(c)
-                local fs = c.fs
-                assert(fs.isfile(util.join(c.prefix, "include", "zstd.h")), "libzstd: missing include/zstd.h")
-                local docDir = util.join(c.prefix, "share", "doc", "zstd")
-                fs.mkdirs(docDir)
-                for _, f in ipairs({ "LICENSE", "COPYING" }) do
-                    local s = util.join(c.src, f)
-                    if fs.isfile(s) then fs.copy(s, util.join(docDir, f)) end
-                end
-                local names = atomic.shared_lib_names("zstd", ver, sover, targetOs)
-                local extraTarget = isShared and "zstd::libzstd_shared" or "zstd::libzstd_static"
-                atomic.write_cmake_config({
-                    prefix = c.prefix,
-                    package = "zstd",
-                    target = "zstd::libzstd",
-                    alias = extraTarget,
-                    version = ver,
-                    kind = isShared and "SHARED" or "STATIC",
-                    location = "lib/" .. (isShared and names.real or names.static),
-                    soname = isShared and names.soname or nil,
-                    link_libraries = (targetOs ~= "windows") and { "pthread" } or {},
-                })
-                atomic.write_pc({
-                    prefix = c.prefix,
-                    name = "libzstd",
-                    file = "libzstd",
-                    description = "fast lossless compression algorithm library",
-                    version = ver,
-                    libs = { "-lzstd" },
-                    libs_private = (targetOs ~= "windows") and { "-pthread" } or {},
-                })
-            end,
-            exports = {
-                includes = { "@PREFIX@/include" },
-                libdirs = { "@LIBDIR@" },
-                libs = { "zstd" },
-                binaries = {},
-            },
-        }
-        local res = spec.build(ctx)
-        res.linkage = isShared and "shared" or "static"
-        return res
+            link_libraries = { "zstd::headers", "xxHash::xxh64" },
+        })
     end,
 }

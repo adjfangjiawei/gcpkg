@@ -1,0 +1,38 @@
+schema: 2
+port: ports/libb2--blake2/blake2sp
+version: "0.98.1"
+version_range: "0.97.0..1.99.99"
+license: "CC0-1.0"
+homepage: "https://github.com/BLAKE2/libb2"
+description: "Atomic BLAKE2sp tree-hash algorithm (blake2sp.c only, links ports/libb2--blake2/blake2s)"
+url_template: "https://github.com/BLAKE2/libb2/releases/download/v{version}/libb2-{version}.tar.gz"
+abi_surface: c
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://github.com/BLAKE2/libb2/releases/download/v0.98.1/libb2-0.98.1.tar.gz"
+      strip: 1
+      extract_paths:
+        - "*/src/blake2.h"
+        - "*/src/blake2-impl.h"
+        - "*/src/blake2sp.c"
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/libb2--blake2/headers"
+      - "ports/libb2--blake2/blake2s"
+    runtime_dependencies:
+      - "ports/libb2--blake2/blake2s"
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static libblake2sp.a"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared libblake2sp.so / libblake2sp.dylib"

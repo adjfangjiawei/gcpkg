@@ -198,10 +198,13 @@ return function(scope, tc)
     -- Pure relative `$ORIGIN` / `@loader_path` RPATH list for sibling store slots (Boundary #49).
     function M.rpath_for_deps(prof, depKeys)
         prof = prof or tc.target_profile()
-        local base = (prof.os == "macos") and "@loader_path" or "$ORIGIN"
+        local isMac = (prof.os == "macos" or prof.os == "darwin")
+        local base = isMac and "@loader_path" or "$ORIGIN"
         local out = { base }
         for _, key in ipairs(util.uniq(depKeys or {})) do
-            out[#out + 1] = base .. "/../../" .. tostring(key) .. "/lib"
+            if type(key) == "string" and key ~= "" then
+                out[#out + 1] = base .. "/../../" .. key .. "/lib"
+            end
         end
         return out
     end
@@ -216,6 +219,14 @@ return function(scope, tc)
         local version = tostring(opts.version or "0.1.0")
         local kind = opts.kind or "STATIC" -- STATIC | SHARED | INTERFACE
         local cmakeDir = util.join(prefix, "lib", "cmake", pkg)
+        if opts.clean_dir ~= false and fs.isdir(cmakeDir) then
+            -- Purge stale upstream `*Targets*.cmake` files that may embed absolute or staging paths.
+            for _, fn in ipairs(fs.listdir(cmakeDir) or {}) do
+                if fn:match("%.cmake$") then
+                    pcall(fs.rm, util.join(cmakeDir, fn))
+                end
+            end
+        end
         fs.mkdirs(cmakeDir)
 
         local guard = "_GCPKG_" .. pkg:upper():gsub("[^A-Z0-9]", "_") .. "_LOADED"
@@ -234,9 +245,21 @@ return function(scope, tc)
                 "  if(NOT TARGET %s)\n    find_package(%s CONFIG REQUIRED PATHS \"${_IMPORT_PREFIX}/../%s/lib/cmake/%s\" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)\n  endif()",
                 tostring(dep.target), tostring(dep.package), tostring(dep.key), tostring(dep.package))
         end
+        if opts.artifact_key and opts.artifact_key ~= "" then
+            lines[#lines + 1] = "  if(TARGET " .. target .. ")"
+            lines[#lines + 1] = "    get_target_property(_gcpkg_existing_key " .. target .. " GCPKG_ARTIFACT_KEY)"
+            lines[#lines + 1] = '    if(_gcpkg_existing_key AND NOT _gcpkg_existing_key STREQUAL "' .. tostring(opts.artifact_key) .. '")'
+            lines[#lines + 1] = '      message(FATAL_ERROR "E_DIAMOND_VARIANT_CONFLICT: target ' .. target .. ' already bound to ${_gcpkg_existing_key}, cannot rebind to ' .. tostring(opts.artifact_key) .. '")'
+            lines[#lines + 1] = "    endif()"
+            lines[#lines + 1] = "  endif()"
+        end
         lines[#lines + 1] = "  if(NOT TARGET " .. target .. ")"
-        lines[#lines + 1] = "    add_library(" .. target .. " " .. kind .. " IMPORTED)"
+        -- `IMPORTED GLOBAL` is required so downstream `add_library(<alias> ALIAS <target>)` succeeds in CMake!
+        lines[#lines + 1] = "    add_library(" .. target .. " " .. kind .. " IMPORTED GLOBAL)"
         local props = { 'INTERFACE_INCLUDE_DIRECTORIES "${_IMPORT_PREFIX}/include"' }
+        if opts.artifact_key and opts.artifact_key ~= "" then
+            props[#props + 1] = 'GCPKG_ARTIFACT_KEY "' .. tostring(opts.artifact_key) .. '"'
+        end
         if opts.location then
             props[#props + 1] = 'IMPORTED_LOCATION "${_IMPORT_PREFIX}/' .. tostring(opts.location):gsub("^/+", "") .. '"'
         end
@@ -283,7 +306,7 @@ endif()
         local osName = tostring(targetOs or (tc.target_profile() and tc.target_profile().os) or "linux")
         local sv = tostring(sover or "0")
         local fv = tostring(ver or sv)
-        if osName == "macos" then
+        if osName == "macos" or osName == "darwin" then
             return {
                 real = "lib" .. libBase .. "." .. sv .. ".dylib",
                 soname = "lib" .. libBase .. "." .. sv .. ".dylib",
@@ -371,6 +394,471 @@ endif()
             if dep.name == name or dep.key == name then return dep end
         end
         return nil
+    end
+
+    -- Merge toolchain environment with ctx.env preserving both PATH lists without duplicates.
+    function M.merge_tc_env(ctxEnv, tcEnv)
+        local out = util.merge(ctxEnv or {}, tcEnv or {})
+        if ctxEnv and ctxEnv.PATH and ctxEnv.PATH ~= "" and tcEnv and tcEnv.PATH and tcEnv.PATH ~= "" then
+            local sep = util.path_sep()
+            local seen, merged = {}, {}
+            for _, part in ipairs(util.split_path_list(tcEnv.PATH)) do
+                if part ~= "" and not seen[part] then seen[part] = true; merged[#merged + 1] = part end
+            end
+            for _, part in ipairs(util.split_path_list(ctxEnv.PATH)) do
+                if part ~= "" and not seen[part] then seen[part] = true; merged[#merged + 1] = part end
+            end
+            out.PATH = table.concat(merged, sep)
+        end
+        return out
+    end
+
+    -- Resolve exact library file path (static or shared) inside an installed dependency manifest.
+    function M.find_dep_lib(dep, baseNames, opts)
+        if not dep then return nil end
+        opts = opts or {}
+        if type(baseNames) == "string" then baseNames = { baseNames } end
+        local dirs = {}
+        for _, d in ipairs(dep.libdirs or {}) do dirs[#dirs + 1] = d end
+        if dep.prefix then
+            dirs[#dirs + 1] = util.join(dep.prefix, "lib")
+            dirs[#dirs + 1] = util.join(dep.prefix, "lib64")
+        end
+        local preferStatic = (opts.static_only == true) or (opts.prefer == "static")
+        local preferShared = (not preferStatic) and (opts.prefer == "shared" or dep.linkage == "shared" or dep.scope == "system")
+        local exts
+        if opts.static_only then
+            exts = { ".a", ".lib" }
+        elseif preferShared then
+            exts = { ".so", ".dylib", ".a", ".lib" }
+        else
+            exts = { ".a", ".lib", ".so", ".dylib" }
+        end
+        for _, d in ipairs(dirs) do
+            for _, base in ipairs(baseNames or dep.libs or {}) do
+                for _, ext in ipairs(exts) do
+                    local p1 = util.join(d, "lib" .. base .. ext)
+                    if fs.isfile(p1) or fs.is_symlink(p1) then return p1 end
+                    local p2 = util.join(d, base .. ext)
+                    if fs.isfile(p2) or fs.is_symlink(p2) then return p2 end
+                end
+            end
+        end
+        return nil
+    end
+
+    -- Collect ordered runtime/consume link closure starting from seed manifests.
+    function M.collect_link_closure(ctx, seedDeps)
+        local ordered, seen, allByKey = {}, {}, {}
+        local depList = (type(ctx.deps) == "function") and ctx.deps() or {}
+        for _, dm in ipairs(depList) do
+            if dm and dm.key then allByKey[dm.key] = dm end
+        end
+        local function visit(dm)
+            if not dm or not dm.key or seen[dm.key] then return end
+            seen[dm.key] = true
+            ordered[#ordered + 1] = dm
+            for _, listKey in ipairs({ "runtime_deps", "consume_deps" }) do
+                for _, rk in ipairs(dm[listKey] or {}) do
+                    local k = type(rk) == "table" and (rk.output_key or rk.key) or rk
+                    if k and allByKey[k] then visit(allByKey[k]) end
+                end
+            end
+        end
+        if type(seedDeps) == "table" and #seedDeps > 0 then
+            for _, s in ipairs(seedDeps) do visit(s) end
+        elseif type(seedDeps) == "table" and seedDeps.key then
+            visit(seedDeps)
+        else
+            for _, dm in ipairs(depList) do
+                if dm and dm.key and dm.exports_link_artifacts ~= false then visit(dm) end
+            end
+        end
+        return ordered
+    end
+
+    -- Resolve archiver (`ar`/`llvm-ar`) & `ranlib` strictly from active toolchain (ZERO bare host fallback!).
+    local function resolve_ar_tools(tcEnv)
+        local ar = (tc and type(tc.bintool) == "function") and tc.bintool("ar") or (tcEnv and tcEnv.AR)
+        local ranlib = (tc and type(tc.bintool) == "function") and tc.bintool("ranlib") or (tcEnv and tcEnv.RANLIB)
+        assert(ar and ar ~= "", "E_HOST_TOOL_FORBIDDEN: archiver (ar/llvm-ar) missing from active c-toolchain")
+        return ar, ranlib
+    end
+
+    -- Build a single self-declared lightweight atomic C/C++ library target (ZERO upstream giant build scripts!).
+    function M.build_atomic_lib(ctx, opts)
+        opts = opts or {}
+        local cmake = ctx.use("plugins/systems/cmake")
+        local prof = opts.profile or tc.target_profile(ctx.target_facts)
+        local libName = assert(opts.lib_name, "atomic.build_atomic_lib: missing lib_name")
+        local sources = assert(opts.sources, "atomic.build_atomic_lib: missing sources")
+        assert(#sources > 0, "atomic.build_atomic_lib(" .. libName .. "): empty source list")
+        local isShared = (opts.shared == true)
+        local lang = opts.languages or "C"
+        local ver = tostring(opts.version or ctx.version or "1.0.0")
+        local sover = tostring(opts.soversion or (ver:match("^(%d+)") or "0"))
+        local rpaths = opts.rpaths or M.rpath_for_deps(prof, opts.dep_keys or {})
+
+        local function esc(p) return tostring(p):gsub("\\", "/") end
+        local lines = {
+            "cmake_minimum_required(VERSION 3.16)",
+            string.format("project(%s VERSION %s LANGUAGES %s)", libName:gsub("[^%w_]", "_"), ver:match("^(%d+%.%d+%.?%d*)") or "1.0.0", lang),
+            "set(CMAKE_POSITION_INDEPENDENT_CODE ON)",
+            "set(CMAKE_INSTALL_RPATH_USE_LINK_PATH OFF)",
+            "set(CMAKE_BUILD_WITH_INSTALL_RPATH OFF)",
+            string.format("add_library(%s %s", libName:gsub("[^%w_]", "_"), isShared and "SHARED" or "STATIC"),
+        }
+        local tgt = libName:gsub("[^%w_]", "_")
+        for _, s in ipairs(sources) do
+            lines[#lines + 1] = '  "' .. esc(s) .. '"'
+        end
+        lines[#lines + 1] = ")"
+        local propParts = { "OUTPUT_NAME " .. libName }
+        if isShared then
+            propParts[#propParts + 1] = 'VERSION "' .. ver .. '"'
+            propParts[#propParts + 1] = 'SOVERSION "' .. sover .. '"'
+            if #rpaths > 0 then
+                propParts[#propParts + 1] = 'INSTALL_RPATH "' .. table.concat(rpaths, ";") .. '"'
+            end
+        end
+        lines[#lines + 1] = "set_target_properties(" .. tgt .. " PROPERTIES " .. table.concat(propParts, " ") .. ")"
+        if #(opts.include_dirs or {}) > 0 then
+            local qi = {}
+            for _, d in ipairs(util.uniq(opts.include_dirs)) do qi[#qi + 1] = '"' .. esc(d) .. '"' end
+            lines[#lines + 1] = "target_include_directories(" .. tgt .. " PRIVATE " .. table.concat(qi, " ") .. ")"
+        end
+        if #(opts.defines or {}) > 0 then
+            local qd = {}
+            for _, d in ipairs(opts.defines) do
+                if tostring(d):find('[%s"]', 1) then
+                    qd[#qd + 1] = '"' .. tostring(d):gsub('\\', '\\\\'):gsub('"', '\\"') .. '"'
+                else
+                    qd[#qd + 1] = tostring(d)
+                end
+            end
+            lines[#lines + 1] = "target_compile_definitions(" .. tgt .. " PRIVATE " .. table.concat(qd, " ") .. ")"
+        end
+        if #(opts.cflags or {}) > 0 then
+            local qf = {}
+            for _, f in ipairs(opts.cflags) do qf[#qf + 1] = '"' .. tostring(f) .. '"' end
+            lines[#lines + 1] = "target_compile_options(" .. tgt .. " PRIVATE " .. table.concat(qf, " ") .. ")"
+        end
+        if #(opts.link_dirs or {}) > 0 then
+            local ql = {}
+            for _, d in ipairs(util.uniq(opts.link_dirs)) do ql[#ql + 1] = '"' .. esc(d) .. '"' end
+            lines[#lines + 1] = "target_link_directories(" .. tgt .. " PRIVATE " .. table.concat(ql, " ") .. ")"
+        end
+        if #(opts.link_libs or {}) > 0 then
+            local ql = {}
+            for _, l in ipairs(opts.link_libs) do
+                if tostring(l):find("[/\\ ]") and not tostring(l):match('^".*"$') then
+                    ql[#ql + 1] = '"' .. esc(l) .. '"'
+                else
+                    ql[#ql + 1] = tostring(l)
+                end
+            end
+            lines[#lines + 1] = "target_link_libraries(" .. tgt .. " PRIVATE " .. table.concat(ql, " ") .. ")"
+        end
+        lines[#lines + 1] = "install(TARGETS " .. tgt .. " ARCHIVE DESTINATION lib LIBRARY DESTINATION lib RUNTIME DESTINATION bin)"
+
+        local cmDir = util.join(ctx.build_dir, opts.work_subdir or "cm_src")
+        local cmBuild = util.join(ctx.build_dir, (opts.work_subdir or "cm_src") .. "_build")
+        fs.mkdirs(cmDir)
+        fs.write(util.join(cmDir, "CMakeLists.txt"), table.concat(lines, "\n") .. "\n")
+
+        local tcEnv = (type(tc.build_env) == "function") and tc.build_env(ctx) or {}
+        cmake.all({
+            src = cmDir,
+            build_dir = cmBuild,
+            prefix = opts.prefix or ctx.prefix,
+            final_prefix = ctx.final_prefix or ctx.logical_prefix,
+            exec = ctx.exec,
+            ctx_dep = ctx.dep,
+            host_facts = ctx.host_facts,
+            profile = prof,
+            log = ctx.log,
+            jobs = ctx.jobs,
+            env = M.merge_tc_env(ctx.env, tcEnv),
+            defines = util.merge({ CMAKE_BUILD_TYPE = "Release", BUILD_SHARED_LIBS = isShared and "ON" or "OFF" }, opts.cmake_defines or {}),
+        })
+        return { lib_name = libName, shared = isShared }
+    end
+
+    -- Section 7.0.3 Thin Assembly Engine: combine pre-built atomic static `.a` archives + optional
+    -- tiny dispatch glue sources into a standard `lib<name>.a` or `lib<name>.so/.dylib/.dll`
+    -- with ZERO recompilation of any atomic source file (100% cross-platform: Linux/macOS/BSD/Windows!).
+    function M.assemble_library(ctx, opts)
+        opts = opts or {}
+        local prof = opts.profile or tc.target_profile(ctx.target_facts)
+        local libName = assert(opts.lib_name, "atomic.assemble_library: missing lib_name")
+        local atomArchives = opts.atom_archives or {}
+        local glueSources = opts.glue_sources or {}
+        assert(#atomArchives > 0 or #glueSources > 0, "atomic.assemble_library(" .. libName .. "): no atom archives or glue sources")
+        local isShared = (opts.shared == true)
+        local ver = tostring(opts.version or ctx.version or "1.0.0")
+        local sover = tostring(opts.soversion or (ver:match("^(%d+)") or "0"))
+        local prefix = opts.prefix or ctx.prefix
+        local tcEnv = (type(tc.build_env) == "function") and tc.build_env(ctx) or {}
+        local buildEnv = M.merge_tc_env(ctx.env, tcEnv)
+
+        if not isShared then
+            -- Static thin assembly: compile tiny glue sources (if any), unpack each atomic `.a` into
+            -- its own isolated subdirectory (prevents same-basename `.o` collisions on all OSes,
+            -- works on Apple `ar` where `ar -M` does not exist!), then archive into `lib<name>.a`.
+            local arBin, ranlibBin = resolve_ar_tools(tcEnv)
+            local allArchives = {}
+            if #glueSources > 0 then
+                local glueStage = util.join(ctx.build_dir, "glue_stage")
+                fs.mkdirs(glueStage)
+                M.build_atomic_lib(ctx, util.merge(opts, {
+                    lib_name = libName .. "_glue",
+                    sources = glueSources,
+                    shared = false,
+                    prefix = glueStage,
+                    work_subdir = "cm_glue",
+                }))
+                local glueArc = M.find_dep_lib({ prefix = glueStage }, { libName .. "_glue" }, { static_only = true })
+                assert(glueArc, "atomic.assemble_library: failed to locate compiled glue archive")
+                allArchives[#allArchives + 1] = glueArc
+            end
+            for _, a in ipairs(atomArchives) do
+                assert(fs.isfile(a) or fs.is_symlink(a), "atomic.assemble_library: missing atom archive " .. tostring(a))
+                allArchives[#allArchives + 1] = a
+            end
+
+            local mergeRoot = util.join(ctx.build_dir, "merge_objs")
+            fs.mkdirs(mergeRoot)
+            local flatObjs = {}
+            for idx, arc in ipairs(allArchives) do
+                local sub = util.join(mergeRoot, string.format("a%03d", idx))
+                fs.mkdirs(sub)
+                ctx.exec({ arBin, "x", arc }, { cwd = sub, env = buildEnv, log = ctx.log })
+                local members = fs.listdir(sub) or {}
+                table.sort(members)
+                for _, fn in ipairs(members) do
+                    if fn:match("%.o$") or fn:match("%.obj$") then
+                        local srcObj = util.join(sub, fn)
+                        local dstObj = util.join(mergeRoot, string.format("a%03d_%s", idx, fn))
+                        fs.rename(srcObj, dstObj)
+                        flatObjs[#flatObjs + 1] = dstObj
+                    end
+                end
+            end
+            assert(#flatObjs > 0, "atomic.assemble_library(" .. libName .. "): no object files extracted")
+
+            local libDir = util.join(prefix, "lib")
+            fs.mkdirs(libDir)
+            local names = M.shared_lib_names(libName, ver, sover, prof.os)
+            local outArc = util.join(libDir, names.static)
+            if fs.isfile(outArc) then fs.rm(outArc) end
+            -- Batch archive creation to stay well below Windows command-line length limits.
+            local batchSize = 80
+            for i = 1, #flatObjs, batchSize do
+                local cmd = { arBin, (i == 1) and "rcs" or "rs", outArc }
+                for j = i, math.min(#flatObjs, i + batchSize - 1) do
+                    cmd[#cmd + 1] = flatObjs[j]
+                end
+                ctx.exec(cmd, { cwd = mergeRoot, env = buildEnv, log = ctx.log })
+            end
+            if ranlibBin and ranlibBin ~= "" then
+                ctx.exec({ ranlibBin, outArc }, { cwd = mergeRoot, env = buildEnv, log = ctx.log })
+            end
+            return { lib_name = libName, shared = false, path = outArc }
+        end
+
+        -- Shared thin assembly: link pre-built atomic `.a` archives with platform-exact whole-archive flags.
+        local sources = {}
+        for _, s in ipairs(glueSources) do sources[#sources + 1] = s end
+        if #sources == 0 then
+            local stubPath = util.join(ctx.build_dir, "gcpkg_assembly_anchor.c")
+            fs.write(stubPath, "/* gcpkg thin shared assembly anchor */\nint _gcpkg_" .. libName:gsub("[^%w_]", "_") .. "_anchor(void) { return 0; }\n")
+            sources[1] = stubPath
+        end
+
+        local linkLibs = {}
+        local isMac = (prof.os == "macos" or prof.os == "darwin")
+        local isWin = (prof.os == "windows")
+        if isMac then
+            for _, a in ipairs(atomArchives) do
+                linkLibs[#linkLibs + 1] = "-Wl,-force_load," .. tostring(a):gsub("\\", "/")
+            end
+        elseif isWin then
+            for _, a in ipairs(atomArchives) do
+                linkLibs[#linkLibs + 1] = "-Wl,/WHOLEARCHIVE:" .. tostring(a):gsub("\\", "/")
+            end
+        else
+            linkLibs[#linkLibs + 1] = "-Wl,--start-group"
+            linkLibs[#linkLibs + 1] = "-Wl,--whole-archive"
+            for _, a in ipairs(atomArchives) do
+                linkLibs[#linkLibs + 1] = tostring(a):gsub("\\", "/")
+            end
+            linkLibs[#linkLibs + 1] = "-Wl,--no-whole-archive"
+            linkLibs[#linkLibs + 1] = "-Wl,--end-group"
+        end
+        for _, ext in ipairs(opts.link_libs or {}) do
+            linkLibs[#linkLibs + 1] = ext
+        end
+        return M.build_atomic_lib(ctx, util.merge(opts, {
+            sources = sources,
+            shared = true,
+            link_libs = linkLibs,
+            work_subdir = "cm_shared_asm",
+        }))
+    end
+
+    -- Build a single self-declared lightweight atomic C/C++ executable target (ZERO upstream giant build scripts!).
+    function M.build_atomic_exe(ctx, opts)
+        opts = opts or {}
+        local cmake = ctx.use("plugins/systems/cmake")
+        local prof = opts.profile or tc.target_profile(ctx.target_facts)
+        local exeName = assert(opts.exe_name, "atomic.build_atomic_exe: missing exe_name")
+        local sources = assert(opts.sources, "atomic.build_atomic_exe: missing sources")
+        assert(#sources > 0, "atomic.build_atomic_exe(" .. exeName .. "): empty source list")
+        local lang = opts.languages or "C"
+        local rpaths = opts.rpaths or M.rpath_for_deps(prof, opts.dep_keys or {})
+
+        local function esc(p) return tostring(p):gsub("\\", "/") end
+        local tgt = exeName:gsub("[^%w_]", "_") .. "_bin"
+        local lines = {
+            "cmake_minimum_required(VERSION 3.16)",
+            string.format("project(%s LANGUAGES %s)", tgt, lang),
+            "set(CMAKE_INSTALL_RPATH_USE_LINK_PATH OFF)",
+            "set(CMAKE_BUILD_WITH_INSTALL_RPATH OFF)",
+            "add_executable(" .. tgt,
+        }
+        for _, s in ipairs(sources) do lines[#lines + 1] = '  "' .. esc(s) .. '"' end
+        lines[#lines + 1] = ")"
+        local propParts = { "OUTPUT_NAME " .. exeName }
+        if #rpaths > 0 then
+            propParts[#propParts + 1] = 'INSTALL_RPATH "' .. table.concat(rpaths, ";") .. '"'
+        end
+        lines[#lines + 1] = "set_target_properties(" .. tgt .. " PROPERTIES " .. table.concat(propParts, " ") .. ")"
+        if #(opts.include_dirs or {}) > 0 then
+            local qi = {}
+            for _, d in ipairs(util.uniq(opts.include_dirs)) do qi[#qi + 1] = '"' .. esc(d) .. '"' end
+            lines[#lines + 1] = "target_include_directories(" .. tgt .. " PRIVATE " .. table.concat(qi, " ") .. ")"
+        end
+        if #(opts.defines or {}) > 0 then
+            local qd = {}
+            for _, d in ipairs(opts.defines) do
+                if tostring(d):find('[%s"]', 1) then
+                    qd[#qd + 1] = '"' .. tostring(d):gsub('\\', '\\\\'):gsub('"', '\\"') .. '"'
+                else
+                    qd[#qd + 1] = tostring(d)
+                end
+            end
+            lines[#lines + 1] = "target_compile_definitions(" .. tgt .. " PRIVATE " .. table.concat(qd, " ") .. ")"
+        end
+        if #(opts.cflags or {}) > 0 then
+            local qf = {}
+            for _, f in ipairs(opts.cflags) do qf[#qf + 1] = '"' .. tostring(f) .. '"' end
+            lines[#lines + 1] = "target_compile_options(" .. tgt .. " PRIVATE " .. table.concat(qf, " ") .. ")"
+        end
+        if #(opts.link_dirs or {}) > 0 then
+            local ql = {}
+            for _, d in ipairs(util.uniq(opts.link_dirs)) do ql[#ql + 1] = '"' .. esc(d) .. '"' end
+            lines[#lines + 1] = "target_link_directories(" .. tgt .. " PRIVATE " .. table.concat(ql, " ") .. ")"
+        end
+        if #(opts.link_libs or {}) > 0 then
+            local ql = {}
+            for _, l in ipairs(opts.link_libs) do
+                if tostring(l):find("[/\\ ]") and not tostring(l):match('^".*"$') then
+                    ql[#ql + 1] = '"' .. esc(l) .. '"'
+                else
+                    ql[#ql + 1] = tostring(l)
+                end
+            end
+            lines[#lines + 1] = "target_link_libraries(" .. tgt .. " PRIVATE " .. table.concat(ql, " ") .. ")"
+        end
+        lines[#lines + 1] = "install(TARGETS " .. tgt .. " RUNTIME DESTINATION bin)"
+
+        local cmDir = util.join(ctx.build_dir, opts.work_subdir or "cm_exe_src")
+        local cmBuild = util.join(ctx.build_dir, (opts.work_subdir or "cm_exe_src") .. "_build")
+        fs.mkdirs(cmDir)
+        fs.write(util.join(cmDir, "CMakeLists.txt"), table.concat(lines, "\n") .. "\n")
+
+        local tcEnv = (type(tc.build_env) == "function") and tc.build_env(ctx) or {}
+        cmake.all({
+            src = cmDir,
+            build_dir = cmBuild,
+            prefix = opts.prefix or ctx.prefix,
+            final_prefix = ctx.final_prefix or ctx.logical_prefix,
+            exec = ctx.exec,
+            ctx_dep = ctx.dep,
+            host_facts = ctx.host_facts,
+            profile = prof,
+            log = ctx.log,
+            jobs = ctx.jobs,
+            env = M.merge_tc_env(ctx.env, tcEnv),
+            defines = util.merge({ CMAKE_BUILD_TYPE = "Release" }, opts.cmake_defines or {}),
+        })
+        return { binaries = { util.join(opts.prefix or ctx.prefix, "bin") }, exports_link_artifacts = false }
+    end
+
+    -- §7.0.4 Source-Level Decomposition Patching helper (deterministic, work-dir-only, hard E_PATCH_APPLY_FAILED on drift).
+    -- Reads `srcPath`, applies each literal (or Lua-pattern when `rule.pattern == true`) replacement in `rules`,
+    -- validates exact match count against `[min_matches .. max_matches]` (default `[1 .. 1]`), and writes `dstPath`.
+    -- NEVER modifies immutable shared cache: callers must pass a `dstPath` inside `ctx.build_dir` (or isolated work copy).
+    function M.patch_file_anchors(srcPath, dstPath, rules, opts)
+        opts = opts or {}
+        if not fs.isfile(srcPath) then
+            error(string.format("E_PATCH_APPLY_FAILED: %s: source file not found: %s",
+                tostring(opts.port or "atomic"), tostring(srcPath)))
+        end
+        local txt = fs.read(srcPath)
+        if type(txt) ~= "string" then
+            error(string.format("E_PATCH_APPLY_FAILED: %s: failed to read: %s",
+                tostring(opts.port or "atomic"), tostring(srcPath)))
+        end
+        local function lit_escape(s)
+            return tostring(s):gsub("([%^%$%(%)%%%.%[%]%*%+%-%?])", "%%%1")
+        end
+        local function rep_escape(s)
+            return tostring(s):gsub("%%", "%%%%")
+        end
+        for i, rule in ipairs(rules or {}) do
+            local desc = tostring(rule.desc or ("rule#" .. tostring(i)))
+            local minM = rule.min_matches
+            if minM == nil then minM = 1 end
+            local maxM = rule.max_matches
+            if maxM == nil then maxM = 1 end
+            local pat = rule.pattern and tostring(rule.find) or lit_escape(rule.find)
+            local rep = rule.pattern and rule.replace or rep_escape(rule.replace)
+            local newTxt, count = txt:gsub(pat, rep)
+            if count < minM or (maxM >= 0 and count > maxM) then
+                error(string.format(
+                    "E_PATCH_APPLY_FAILED: %s: anchor mismatch in %s for '%s' (matched %d, expected [%d..%s])",
+                    tostring(opts.port or "atomic"), tostring(srcPath), desc, count, minM,
+                    maxM < 0 and "inf" or tostring(maxM)
+                ))
+            end
+            txt = newTxt
+        end
+        local parent = dstPath:match("^(.*)[/\\][^/\\]+$")
+        if parent and parent ~= "" then fs.mkdirs(parent) end
+        fs.write(dstPath, txt)
+        return dstPath
+    end
+
+    -- §7.0.4 Apply versioned unified `.patch` files via declared `@patch` provider inside an isolated work dir.
+    function M.apply_unified_patches(ctx, workDir, patchFiles, opts)
+        opts = opts or {}
+        if not patchFiles or #patchFiles == 0 then return end
+        local patcher = ctx.use("@patch")
+        if not patcher or type(patcher.apply) ~= "function" then
+            error("E_PATCH_APPLY_FAILED: @patch provider not available in VisibilityClosure")
+        end
+        for _, pf in ipairs(patchFiles) do
+            local ok, err = pcall(patcher.apply, workDir, pf, {
+                strip = opts.strip or 1,
+                fs = ctx.fs,
+                port = ctx.name,
+            })
+            if not ok then
+                error(string.format("E_PATCH_APPLY_FAILED: %s: failed applying patch %s: %s",
+                    tostring(ctx.name or "atomic"), tostring(pf), tostring(err)))
+            end
+        end
     end
 
     return M

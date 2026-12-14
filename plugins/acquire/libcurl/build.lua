@@ -1,7 +1,7 @@
 return {
     build = function(ctx)
         local util = require("gcpkg.util")
-        local curlDep = ctx.dep("ports/curl/libcurl") or ctx.dep("ports/curl")
+        local curlDep = ctx.dep("ports/curl/libcurl")
         local includes, libdirs, libs, rpaths = {}, {}, {}, {}
         local seenInc, seenLd, seenRp = {}, {}, {}
 

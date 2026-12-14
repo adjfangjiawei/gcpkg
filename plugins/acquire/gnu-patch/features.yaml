@@ -8,7 +8,7 @@ stage0: true
 default_provider: true
 stage0_dep_overrides:
   "ports/patch--gnu": { mode: "external" }
-cache_impact: transport
+cache_impact: build
 permissions:
   exec: true
 plugin:

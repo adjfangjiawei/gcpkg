@@ -4,11 +4,20 @@ version: "2.7.1"
 version_range: "2.0.0..7.99.99"
 license: "MIT"
 homepage: "https://libexpat.github.io"
-description: "Atomic libexpat streaming XML parser C library (no CLI tools or tests)"
-url_template: "https://github.com/libexpat/libexpat/releases/download/R_{version_underscore}/expat-{version}.tar.gz"
+description: "Thin-assembled standard libexpat (.a/.so) merging pre-built xmltok + xmlrole + xmlparse atoms (ZERO C recompilation)"
 abi_surface: c
 default_mode: source
 modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/pkgconfig"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pkgconfig"
+      package: "expat"
+      provides_features: ["static", "shared"]
   apt:
     when: { os: "linux" }
     scope: system
@@ -54,26 +63,25 @@ modes:
       package: "expat"
       provides_features: ["static", "shared"]
   source:
-    source:
-      url: "https://github.com/libexpat/libexpat/releases/download/R_2_7_1/expat-2.7.1.tar.gz"
-      sha256: "0cce2e6e69b327fc607b8ff264f4b66bdf71ead55a87ffd5f3143f535f15cfa2"
-      strip: 1
-      extract_paths:
-        - "*/lib/*"
-        - "*/COPYING"
     build_dependencies:
-      - "plugins/acquire/http-tar"
       - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
       - "plugins/recipe"
+      - port: "ports/expat--libexpat/xmltok[static]"
+        profile: target
+      - port: "ports/expat--libexpat/xmlrole[static]"
+        profile: target
+      - port: "ports/expat--libexpat/xmlparse[static]"
+        profile: target
+    consume_dependencies:
+      - "ports/expat--libexpat/config"
     runtime_dependencies: []
 features:
   static:
     default: true
     conflicts: ["shared"]
-    description: "Build static libexpat.a"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    description: "Thin-assemble static libexpat.a"
   shared:
     default: false
     conflicts: ["static"]
-    description: "Build shared libexpat.so / .dylib"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
+    description: "Thin-assemble shared libexpat.so / .dylib"

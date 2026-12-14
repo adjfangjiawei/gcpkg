@@ -1,5 +1,6 @@
 arch: "loongarch64"
 family: "loongarch"
+meson_cpu_family: "loongarch64"
 bits: 64
 endian: "little"
 abi: "lp64d"
@@ -7,6 +8,7 @@ llvm_arch: "loongarch64"
 gnu_arch: "loongarch64"
 cmake_processor: "loongarch64"
 default_level: "la464"
+default_isa: "la464"
 preferred_page_size: 16384
 isa_ranks:
   baseline: 1

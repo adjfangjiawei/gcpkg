@@ -9,6 +9,9 @@ permissions:
   fs_read: "*"
   env_read: true
   exec: true
+  allow_external_symlink: true
+  host_caps:
+    - "host.discovery.read"
 plugin:
   entry: "plugin.lua"
 build_dependencies: []

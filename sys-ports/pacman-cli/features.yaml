@@ -6,7 +6,7 @@ license: "GPL-2.0"
 description: "Arch Linux pacman host CLI boundary (thin isolated wrapper only)"
 abi_surface: tool
 when:
-  os: "linux"
+  os: { in: ["linux", "windows"] }
 default_mode: external
 
 modes:

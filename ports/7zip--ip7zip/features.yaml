@@ -4,7 +4,7 @@ version: "24.09"
 version_range: "21.0.0..31.99.99"
 license: "LGPL-2.1-or-later"
 homepage: "https://www.7-zip.org"
-description: "7-Zip high-compression file archiver (7zz / 7z CLI)"
+description: "7-Zip high-compression archiver umbrella (Stage-0 external/OS channels or Stage-2 zero-rebuild atomic cli, ZERO Bundles/Alone2/makefile.gcc)"
 abi_surface: tool
 exports_link_artifacts: false
 default_mode: external
@@ -60,13 +60,7 @@ modes:
       provider: "plugins/channels/pacman"
       package: "7zip"
   source:
-    source:
-      url: "https://codeload.github.com/ip7zip/7zip/tar.gz/refs/tags/24.09"
-      strip: 1
-    build_dependencies:
-      - "plugins/acquire/http-tar"
-      - "plugins/systems/make"
-      - "plugins/toolchain/c-toolchain"
-      - "plugins/recipe"
-    runtime_dependencies: []
+    build_dependencies: []
+    runtime_dependencies:
+      - "ports/7zip--ip7zip/cli[mode=source]"
 features: {}

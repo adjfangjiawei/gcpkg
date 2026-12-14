@@ -655,6 +655,8 @@ local function install_single_node(st, node, depManifestMap, opts)
             version = node.version,
             mode = node.mode,
             mode_def = util.deepcopy(node.mode_def),
+            doc = util.deepcopy(node.doc),
+            meta = util.deepcopy(node.doc.raw or {}),
             features = util.deepcopy(node.features),
             ext_opts = util.deepcopy(node.ext_opts or {}),
             work_dir = workDir,
@@ -666,6 +668,8 @@ local function install_single_node(st, node, depManifestMap, opts)
             dep = function(id) return probeScope:dep(id) end,
             use = function(id) return probeScope:use(id) end,
             has = function(id) return probeScope:has(id) end,
+            service = function(cat, name) return probeScope:service(cat, name) end,
+            hooks = function(ev, ...) return probeScope:collect(ev, ...) end,
             capture = function(cmd, eopts) return probeScope:capture(cmd, util.merge({ clean_env = true }, eopts or {})) end,
         }
         if type(specPreview.resolve_inputs) == "function" then

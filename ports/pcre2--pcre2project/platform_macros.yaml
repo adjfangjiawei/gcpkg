@@ -1,0 +1,36 @@
+# Layered pure-platform facts for `ports/pcre2--pcre2project/config` (Boundary #67, ZERO feature flags!)
+base:
+  HAVE_ASSERT_H: true
+  HAVE_STDINT_H: true
+  HAVE_INTTYPES_H: true
+  HAVE_STDLIB_H: true
+  HAVE_STRING_H: true
+  HAVE_SYS_STAT_H: true
+  HAVE_SYS_TYPES_H: true
+  HAVE_MEMMOVE: true
+  HAVE_STRERROR: true
+  SUPPORT_UNICODE: true
+  LINK_SIZE: 2
+  HEAP_LIMIT: 20000000
+  MATCH_LIMIT: 10000000
+  MATCH_LIMIT_DEPTH: 10000000
+  MAX_VARLOOKBEHIND: 255
+  NEWLINE_DEFAULT: 2
+  PARENS_NEST_LIMIT: 250
+  PCRE2GREP_BUFSIZE: 20480
+  PCRE2GREP_MAX_BUFSIZE: 1048576
+posix:
+  HAVE_DIRENT_H: true
+  HAVE_UNISTD_H: true
+  HAVE_BUILTIN_UNREACHABLE: true
+  HAVE_BUILTIN_MUL_OVERFLOW: true
+  HAVE_BCOPY: true
+os:
+  linux:
+    HAVE_MEMFD_CREATE: true
+    HAVE_SECURE_GETENV: true
+  windows:
+    HAVE_WINDOWS_H: true
+    HAVE_DIRENT_H: false
+    HAVE_UNISTD_H: false
+    HAVE_BCOPY: false

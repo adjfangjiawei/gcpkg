@@ -290,10 +290,14 @@ endmacro()
                 defines.PKG_CONFIG_EXECUTABLE = env.PKG_CONFIG
             end
 
+            local useDestdir = (not isWin and type(o.final_prefix) == "string"
+                                and o.final_prefix:sub(1, 1) == "/" and o.final_prefix ~= o.prefix
+                                and o.use_destdir ~= false)
+            local cfgPrefix = useDestdir and o.final_prefix or tostring(o.prefix or util.join(build, "install"))
             local cmd = {
                 cmakeBin, "-S", src, "-B", build,
                 "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
-                "-DCMAKE_INSTALL_PREFIX=" .. tostring(o.prefix or util.join(build, "install")),
+                "-DCMAKE_INSTALL_PREFIX=" .. cfgPrefix,
             }
 
             if o.no_probe == true then
@@ -352,8 +356,18 @@ endmacro()
                         path = tcPath,
                     }), "\n") .. "\n")
                 defines.CMAKE_TOOLCHAIN_FILE = tcPath
-            elseif o.toolchain then
-                defines.CMAKE_TOOLCHAIN_FILE = o.toolchain
+            else
+                if o.toolchain then defines.CMAKE_TOOLCHAIN_FILE = o.toolchain end
+                -- Explicitly pin active declared toolchain compilers on native builds too
+                -- (prevents accidental host PATH compiler pickup when ports call `cmake.all` directly!).
+                if defines.CMAKE_C_COMPILER == nil then
+                    local okC, ccBin = pcall(tc.compiler, "cc")
+                    if okC and type(ccBin) == "string" and ccBin ~= "" then defines.CMAKE_C_COMPILER = ccBin end
+                end
+                if defines.CMAKE_CXX_COMPILER == nil then
+                    local okX, cxxBin = pcall(tc.compiler, "cxx")
+                    if okX and type(cxxBin) == "string" and cxxBin ~= "" then defines.CMAKE_CXX_COMPILER = cxxBin end
+                end
             end
 
             for _, k in ipairs(util.keys(defines)) do
@@ -394,11 +408,46 @@ endmacro()
             return build
         end
 
+        local function move_tree_contents(srcDir, dstDir)
+            if not fs.isdir(srcDir) then return end
+            fs.mkdirs(dstDir)
+            for _, name in ipairs(fs.listdir(srcDir) or {}) do
+                local s = util.join(srcDir, name)
+                local d = util.join(dstDir, name)
+                if not fs.rename(s, d) then
+                    if fs.is_symlink(s) then
+                        local tgt = fs.readlink(s)
+                        if tgt then fs.symlink(tgt, d) end
+                        fs.rm(s)
+                    elseif fs.isdir(s) then
+                        move_tree_contents(s, d)
+                        fs.rm(s)
+                    else
+                        fs.copy(s, d)
+                        fs.rm(s)
+                    end
+                end
+            end
+        end
+
         local function install_step(o)
             o = o or {}
             local exec = o.exec or function(cmd, opts) return scope:exec(cmd, opts) end
             local cmakeBin = resolve_cmake(o)
             local build = o.build_dir or util.join(assert(o.src, "cmake.install: missing src/build_dir"), "build")
+            local useDestdir = (not isWin and type(o.final_prefix) == "string"
+                                and o.final_prefix:sub(1, 1) == "/" and o.final_prefix ~= o.prefix
+                                and o.use_destdir ~= false)
+            if useDestdir and o.prefix then
+                local destRoot = util.join(build, ".gcpkg-destdir")
+                if fs.isdir(destRoot) then fs.rm(destRoot) end
+                fs.mkdirs(destRoot)
+                local instEnv = util.merge(policy_env(cmakeBin, o.env), { DESTDIR = destRoot })
+                exec({ cmakeBin, "--install", build }, { cwd = o.src or build, log = o.log, env = instEnv })
+                move_tree_contents(destRoot .. o.final_prefix, o.prefix)
+                pcall(fs.rm, destRoot)
+                return build
+            end
             local cmd = { cmakeBin, "--install", build }
             if o.prefix then
                 cmd[#cmd + 1] = "--prefix"
@@ -424,7 +473,7 @@ endmacro()
             local mopts = ctx.manifest_options or {}
             local cfg = spec.cmake or {}
             local srcDir = opt.source_subdir and util.join(ctx.src, opt.source_subdir)
-                or (cfg.source and util.join(ctx.src, cfg.source) or ctx.src)
+                or (cfg.source and (util.isabs(cfg.source) and cfg.source or util.join(ctx.src, cfg.source)) or ctx.src)
             local recipeDefines = type(cfg.defines) == "function" and cfg.defines(ctx) or cfg.defines or {}
             local defines = util.merge(mopts.defines or {}, recipeDefines, mopts.override_defines or {})
             local prefixes = h.dependency_prefixes(ctx)
@@ -446,6 +495,8 @@ endmacro()
                 src = srcDir,
                 build_dir = ctx.build_dir,
                 prefix = ctx.prefix,
+                final_prefix = ctx.final_prefix or ctx.logical_prefix,
+                use_destdir = cfg.use_destdir,
                 exec = ctx.exec,
                 ctx_dep = ctx.dep,
                 host_facts = ctx.host_facts,

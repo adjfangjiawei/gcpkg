@@ -1,0 +1,25 @@
+schema: 2
+port: ports/xz--tukaani-project/config
+version: "5.8.1"
+version_range: "5.0.0..10.99.99"
+license: "0BSD"
+homepage: "https://tukaani.org/xz/"
+description: "L0 pure-platform config.h and canonical public headers (lzma.h, lzma/*.h; ZERO feature flags)"
+url_template: "https://github.com/tukaani-project/xz/releases/download/v{version}/xz-{version}.tar.gz"
+abi_surface: header
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://github.com/tukaani-project/xz/releases/download/v5.8.1/xz-5.8.1.tar.gz"
+      sha256: "507825b599356c10dca1cd720c9d0d0c9d5400b9de300af00e4d1ea150795543"
+      strip: 1
+      extract_paths:
+        - "*/src/liblzma/api/*"
+        - "*/COPYING"
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    runtime_dependencies: []

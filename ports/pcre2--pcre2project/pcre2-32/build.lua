@@ -1,4 +1,4 @@
 local common = load_local("../_common.lua")
 return {
-    build = function(ctx) return common.build_width(ctx, 32) end,
+    build = common.build_width_assembly(32),
 }

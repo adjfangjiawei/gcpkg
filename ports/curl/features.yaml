@@ -63,7 +63,7 @@ modes:
       package: "curl"
       provides_features: ["libcurl", "cli"]
   source:
-    build_dependencies: ["plugins/recipe"]
+    build_dependencies: ["plugins/recipe[meta]"]
     runtime_dependencies: []
 features:
   libcurl:

@@ -4,12 +4,22 @@ version: "10.45"
 version_range: "10.0.0..15.99.99"
 license: "BSD-3-Clause"
 homepage: "https://github.com/PCRE2Project/pcre2"
-description: "Atomic pcre2grep CLI utility (links installed ports/pcre2--pcre2project/pcre2-8)"
+description: "Atomic pcre2grep CLI utility (out-of-tree build linking ports/pcre2--pcre2project/pcre2-8)"
 url_template: "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-{version}/pcre2-{version}.tar.gz"
 abi_surface: tool
 exports_link_artifacts: false
 default_mode: source
 modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      binaries: ["pcre2grep"]
+      version_cmd: ["@first", "--version"]
+      version_pattern: "(%d+%.%d+)"
   source:
     source:
       url: "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.45/pcre2-10.45.tar.gz"
@@ -18,20 +28,24 @@ modes:
       extract_paths:
         - "*/src/pcre2grep.c"
         - "*/src/pcre2_internal.h"
-        - "*/src/config.h.generic"
         - "*/LICENCE.md"
     build_dependencies:
-      - "plugins/systems/cmake"
       - "plugins/acquire/http-tar"
+      - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
       - "plugins/recipe"
+    consume_dependencies:
+      - "ports/pcre2--pcre2project/config"
     runtime_dependencies:
       - "ports/pcre2--pcre2project/pcre2-8"
 features:
   zlib:
     default: false
-    description: "Enable gzip file search support in pcre2grep"
-    runtime_requires: ["ports/zlib--madler"]
+    consume_dependencies: ["ports/zlib--madler/libz"]
+    runtime_dependencies: ["ports/zlib--madler/libz"]
+    description: "Enable gzip compressed file search in pcre2grep"
   bzip2:
     default: false
-    description: "Enable bzip2 file search support in pcre2grep"
-    runtime_requires: ["ports/bzip2--sourceware/libbz2"]
+    consume_dependencies: ["ports/bzip2--sourceware/libbz2"]
+    runtime_dependencies: ["ports/bzip2--sourceware/libbz2"]
+    description: "Enable bzip2 compressed file search in pcre2grep"

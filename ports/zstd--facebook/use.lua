@@ -1,21 +1,30 @@
--- Active `use.lua` for `ports/zstd--facebook`: exposes zstd.h headers, libzstd, pkg-config, CMake prefix, and optional zstd CLI.
+-- Active `use.lua` for zero-recompile umbrella `ports/zstd--facebook`.
 local util = require("gcpkg.util")
+local function prepend(env, sep, k, v)
+    if not v or v == "" then return end
+    env[k] = (env[k] and env[k] ~= "") and (v .. sep .. env[k]) or v
+end
 return {
-    activate = function(ctx, env, m)
+    consume = function(_ctx, env, m)
         if not m or not m.prefix then return end
         local sep = util.path_sep()
-        local incDir = util.join(m.prefix, "include")
-        local libDir = util.join(m.prefix, "lib")
-        local binDir = util.join(m.prefix, "bin")
-        local pcDir = util.join(libDir, "pkgconfig")
-        env.CPATH = (env.CPATH and env.CPATH ~= "") and (incDir .. sep .. env.CPATH) or incDir
-        env.LIBRARY_PATH = (env.LIBRARY_PATH and env.LIBRARY_PATH ~= "") and (libDir .. sep .. env.LIBRARY_PATH) or libDir
-        env.PKG_CONFIG_PATH = (env.PKG_CONFIG_PATH and env.PKG_CONFIG_PATH ~= "") and (pcDir .. sep .. env.PKG_CONFIG_PATH) or pcDir
-        env.CMAKE_PREFIX_PATH = (env.CMAKE_PREFIX_PATH and env.CMAKE_PREFIX_PATH ~= "") and (m.prefix .. sep .. env.CMAKE_PREFIX_PATH) or m.prefix
-        if m.binaries and #m.binaries > 0 then
-            env.PATH = (env.PATH and env.PATH ~= "") and (binDir .. sep .. env.PATH) or binDir
-            if ctx and type(ctx.tools) == "table" then
-                ctx.tools.zstd = util.join(binDir, (sep == ";") and "zstd.exe" or "zstd")
+        for _, inc in ipairs(m.includes or {}) do prepend(env, sep, "CPATH", inc) end
+        for _, ld in ipairs(m.libdirs or {}) do prepend(env, sep, "LIBRARY_PATH", ld) end
+        for _, pc in ipairs(m.pkgconfig_dirs or {}) do prepend(env, sep, "PKG_CONFIG_PATH", pc) end
+        prepend(env, sep, "CMAKE_PREFIX_PATH", m.prefix)
+    end,
+    activate = function(ctx, env, m)
+        if not m or not m.prefix then return end
+        if m.linkage == "shared" or m.scope == "system" then
+            local sep = util.path_sep()
+            local libDir = (type(m.libdirs) == "table" and m.libdirs[1]) or nil
+            if libDir then
+                if sep == ";" then
+                    prepend(env, sep, "PATH", libDir)
+                else
+                    local hostOs = (ctx and ctx.host_facts and ctx.host_facts.os) or ""
+                    prepend(env, sep, (hostOs == "macos" or hostOs == "darwin") and "DYLD_LIBRARY_PATH" or "LD_LIBRARY_PATH", libDir)
+                end
             end
         end
     end,

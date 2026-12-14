@@ -4,12 +4,22 @@ version: "1.10.0"
 version_range: "1.0.0..6.99.99"
 license: "GPL-2.0-or-later"
 homepage: "https://github.com/lz4/lz4"
-description: "Atomic lz4 CLI utility (links installed ports/lz4/liblz4)"
+description: "Atomic lz4 CLI utility (links installed ports/lz4/liblz4 + ports/xxhash--cyan4973/{xxh32,xxh64}, ZERO vendored xxhash)"
 url_template: "https://github.com/lz4/lz4/releases/download/v{version}/lz4-{version}.tar.gz"
 abi_surface: tool
 exports_link_artifacts: false
 default_mode: source
 modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      binaries: ["lz4"]
+      version_cmd: ["@first", "--version"]
+      version_pattern: "v(%d+%.%d+%.%d+)"
   source:
     source:
       url: "https://github.com/lz4/lz4/releases/download/v1.10.0/lz4-1.10.0.tar.gz"
@@ -17,15 +27,16 @@ modes:
       strip: 1
       extract_paths:
         - "*/programs/*"
-        - "*/lib/*.h"
         - "*/LICENSE"
     build_dependencies:
       - "plugins/acquire/http-tar"
       - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
       - "plugins/recipe"
+    consume_dependencies:
+      - "ports/lz4/headers"
+      - "ports/xxhash--cyan4973/headers"
     runtime_dependencies:
       - "ports/lz4/liblz4"
-features:
-  default:
-    default: true
-    description: "Build lz4 CLI executable"
+      - "ports/xxhash--cyan4973/xxh32"
+      - "ports/xxhash--cyan4973/xxh64"

@@ -1,0 +1,130 @@
+schema: 2
+port: ports/7zip--ip7zip/cli
+version: "24.09"
+version_range: "21.0.0..31.99.99"
+license: "LGPL-2.1-or-later"
+homepage: "https://www.7-zip.org"
+description: "Atomic 7-Zip console CLI (7zz / 7z) compiling ONLY UI/Common + UI/Console and linking enabled atomic codec/format libraries (ZERO Bundles/Alone2/makefile.gcc)"
+abi_surface: tool
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://codeload.github.com/ip7zip/7zip/tar.gz/refs/tags/24.09"
+      strip: 1
+      extract_paths: ["*/CPP/7zip/UI/Common/*", "*/CPP/7zip/UI/Console/*"]
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/7zip--ip7zip/config"
+      - "ports/7zip--ip7zip/c-crc"
+      - "ports/7zip--ip7zip/c-sha256"
+      - "ports/7zip--ip7zip/c-sha1"
+      - "ports/7zip--ip7zip/c-aes"
+      - "ports/7zip--ip7zip/c-lz"
+      - "ports/7zip--ip7zip/c-lzma"
+      - "ports/7zip--ip7zip/c-lzma2"
+      - "ports/7zip--ip7zip/c-ppmd"
+      - "ports/7zip--ip7zip/c-bcj"
+      - "ports/7zip--ip7zip/c-delta"
+      - "ports/7zip--ip7zip/c-threads"
+      - "ports/7zip--ip7zip/cpp-common"
+      - "ports/7zip--ip7zip/cpp-7zip-common"
+      - "ports/7zip--ip7zip/codec-lzma"
+      - "ports/7zip--ip7zip/codec-deflate"
+      - "ports/7zip--ip7zip/codec-bzip2"
+      - "ports/7zip--ip7zip/codec-ppmd"
+      - "ports/7zip--ip7zip/codec-bcj"
+      - "ports/7zip--ip7zip/codec-crypto"
+      - "ports/libb2--blake2/blake2s"
+      - "ports/libb2--blake2/blake2sp"
+      - "ports/xxhash--cyan4973/xxh64"
+    runtime_dependencies:
+      - "ports/libb2--blake2/blake2s"
+      - "ports/libb2--blake2/blake2sp"
+      - "ports/xxhash--cyan4973/xxh64"
+features:
+  "7z":
+    default: true
+    description: "Enable native .7z archive format atom"
+    consume_dependencies: ["ports/7zip--ip7zip/archive-7z"]
+  zip:
+    default: true
+    description: "Enable ZIP archive format atom"
+    consume_dependencies: ["ports/7zip--ip7zip/archive-zip"]
+  tar:
+    default: true
+    description: "Enable TAR archive format atom"
+    consume_dependencies: ["ports/7zip--ip7zip/archive-tar"]
+  gzip:
+    default: true
+    description: "Enable GZip archive format atom"
+    consume_dependencies: ["ports/7zip--ip7zip/archive-gzip"]
+  bzip2:
+    default: true
+    description: "Enable BZip2 archive format atom"
+    consume_dependencies: ["ports/7zip--ip7zip/archive-bzip2"]
+  xz:
+    default: true
+    description: "Enable XZ archive format atom"
+    consume_dependencies: ["ports/7zip--ip7zip/archive-xz"]
+  rar:
+    default: true
+    description: "Enable RAR / RAR5 archive format atom"
+    consume_dependencies: ["ports/7zip--ip7zip/archive-rar"]
+  cab:
+    default: true
+    description: "Enable CAB archive format atom"
+    consume_dependencies: ["ports/7zip--ip7zip/archive-cab"]
+  iso:
+    default: true
+    description: "Enable ISO 9660 archive format atom"
+    consume_dependencies: ["ports/7zip--ip7zip/archive-iso"]
+  wim:
+    default: true
+    description: "Enable WIM archive format atom"
+    consume_dependencies: ["ports/7zip--ip7zip/archive-wim"]
+  udf:
+    default: true
+    description: "Enable UDF archive format atom"
+    consume_dependencies: ["ports/7zip--ip7zip/archive-udf"]
+  elf:
+    default: true
+    description: "Enable ELF binary container format atom"
+    consume_dependencies: ["ports/7zip--ip7zip/archive-elf"]
+  pe:
+    default: true
+    description: "Enable PE/COFF container format atom"
+    consume_dependencies: ["ports/7zip--ip7zip/archive-pe"]
+  dmg:
+    default: true
+    description: "Enable Apple DMG archive format atom"
+    consume_dependencies: ["ports/7zip--ip7zip/archive-dmg"]
+  nsis:
+    default: true
+    description: "Enable NSIS installer archive format atom"
+    consume_dependencies: ["ports/7zip--ip7zip/archive-nsis"]
+  rpm:
+    default: true
+    description: "Enable RPM archive format atom"
+    consume_dependencies: ["ports/7zip--ip7zip/archive-rpm"]
+  deb:
+    default: true
+    description: "Enable Debian .deb archive format atom"
+    consume_dependencies: ["ports/7zip--ip7zip/archive-deb"]
+  cpio:
+    default: true
+    description: "Enable CPIO archive format atom"
+    consume_dependencies: ["ports/7zip--ip7zip/archive-cpio"]
+  ar:
+    default: true
+    description: "Enable Unix ar archive format atom"
+    consume_dependencies: ["ports/7zip--ip7zip/archive-ar"]
+  split:
+    default: true
+    description: "Enable multi-volume split archive format atom"
+    consume_dependencies: ["ports/7zip--ip7zip/archive-split"]

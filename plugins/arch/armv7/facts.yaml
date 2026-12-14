@@ -1,5 +1,6 @@
 arch: "armv7"
 family: "arm"
+meson_cpu_family: "arm"
 bits: 32
 endian: "little"
 abi: "eabihf"
@@ -7,6 +8,8 @@ llvm_arch: "armv7"
 gnu_arch: "arm"
 cmake_processor: "armv7l"
 default_level: "armv7-a"
+default_isa: "armv7-a"
+default_fpu: "vfpv3-d16"
 isa_ranks:
   baseline: 1
   armv7-a: 1

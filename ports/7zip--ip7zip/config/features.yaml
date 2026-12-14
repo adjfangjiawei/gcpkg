@@ -1,0 +1,22 @@
+schema: 2
+port: ports/7zip--ip7zip/config
+version: "24.09"
+version_range: "21.0.0..31.99.99"
+license: "LGPL-2.1-or-later"
+homepage: "https://www.7-zip.org"
+description: "L0 pure-platform config & normalized header tree for 7-Zip atoms (patches C/Blake2.h -> libb2, C/Xxh64.h -> xxhash)"
+abi_surface: c
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://codeload.github.com/ip7zip/7zip/tar.gz/refs/tags/24.09"
+      strip: 1
+      extract_paths: ["*/C/*.h", "*/CPP/*.h", "*/CPP/*/*.h", "*/CPP/*/*/*.h", "*/CPP/*/*/*/*.h"]
+    build_dependencies: ["plugins/acquire/http-tar", "plugins/toolchain/c-toolchain", "plugins/recipe"]
+    consume_dependencies:
+      - "ports/libb2--blake2/headers"
+      - "ports/xxhash--cyan4973/headers"
+    runtime_dependencies: []
+features: {}

@@ -1,0 +1,41 @@
+schema: 2
+port: ports/lz4/frame
+version: "1.10.0"
+version_range: "1.0.0..6.99.99"
+license: "BSD-2-Clause"
+homepage: "https://github.com/lz4/lz4"
+description: "Atomic LZ4 Frame format codec (lib/lz4frame.c only, patched to strip vendored xxhash and link ports/xxhash--cyan4973/xxh32)"
+url_template: "https://github.com/lz4/lz4/releases/download/v{version}/lz4-{version}.tar.gz"
+abi_surface: c
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://github.com/lz4/lz4/releases/download/v1.10.0/lz4-1.10.0.tar.gz"
+      sha256: "537512904744b35e232912055ccf8ec66d768639ff3abe5788d90d792ec5f48b"
+      strip: 1
+      extract_paths:
+        - "*/lib/lz4frame.c"
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/lz4/headers"
+      - "ports/lz4/block"
+      - "ports/lz4/hc"
+      - "ports/xxhash--cyan4973/xxh32"
+    runtime_dependencies:
+      - "ports/lz4/block"
+      - "ports/lz4/hc"
+      - "ports/xxhash--cyan4973/xxh32"
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static liblz4_frame.a"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared liblz4_frame.so / .dylib"

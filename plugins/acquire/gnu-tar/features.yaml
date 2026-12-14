@@ -7,7 +7,7 @@ provides:
   - "@compress:gz"
   - "@compress:bz2"
   - "@compress:xz"
-  - "@compress:zst"
+  - "@compress:zstd"
 stage0: true
 default_provider: true
 stage0_dep_overrides:

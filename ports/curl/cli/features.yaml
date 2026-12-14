@@ -4,7 +4,7 @@ version: "8.13.0"
 version_range: "7.68.0..13.99.99"
 license: "curl"
 homepage: "https://curl.se"
-description: "Atomic curl command-line transfer tool (links installed ports/curl/libcurl with ZERO library rebuild)"
+description: "Atomic curl CLI executable (strictly src/*.c, links ports/curl/curlx + ports/curl/libcurl with ZERO curlx duplication)"
 abi_surface: tool
 exports_link_artifacts: false
 default_mode: external
@@ -24,7 +24,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/apt"]
+    build_dependencies: ["plugins/channels/apt", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/apt"
@@ -34,7 +34,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/dnf"]
+    build_dependencies: ["plugins/channels/dnf", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/dnf"
@@ -44,7 +44,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/brew"]
+    build_dependencies: ["plugins/channels/brew", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/brew"
@@ -54,7 +54,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/pacman"]
+    build_dependencies: ["plugins/channels/pacman", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/pacman"
@@ -66,24 +66,15 @@ modes:
       strip: 1
       extract_paths:
         - "*/src/*"
-        - "*/lib/*.h"
-        - "*/lib/base64.c"
-        - "*/lib/curl_multibyte.c"
-        - "*/lib/dynbuf.c"
-        - "*/lib/nonblock.c"
-        - "*/lib/strparse.c"
-        - "*/lib/strcase.c"
-        - "*/lib/timediff.c"
-        - "*/lib/timeval.c"
-        - "*/lib/version_win32.c"
-        - "*/lib/warnless.c"
-        - "*/include/*"
         - "*/COPYING"
     build_dependencies:
       - "plugins/acquire/http-tar"
       - "plugins/systems/cmake"
       - "plugins/toolchain/c-toolchain"
       - "plugins/recipe"
+    consume_dependencies:
+      - "ports/curl/config"
+      - "ports/curl/curlx"
     runtime_dependencies:
       - "ports/curl/libcurl"
 features: {}

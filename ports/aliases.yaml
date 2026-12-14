@@ -803,6 +803,7 @@ aliases:
   libaudit: sys-ports/libaudit--linux-audit
   libaudit--linux-audit: sys-ports/libaudit--linux-audit
   libavif: ports/libavif--aomediacodec
+  libb2: ports/libb2--blake2
   libbase64: ports/libbase64--aklomp
   libbase64-cli: ports/libbase64--aklomp/cli
   libbase64-cli--aklomp: ports/libbase64--aklomp/cli

@@ -10,6 +10,16 @@ abi_surface: tool
 exports_link_artifacts: false
 default_mode: source
 modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      binaries: ["xmlwf"]
+      version_cmd: ["@first", "-v"]
+      version_pattern: "expat_(%d+%.%d+%.%d+)"
   source:
     source:
       url: "https://github.com/libexpat/libexpat/releases/download/R_2_7_1/expat-2.7.1.tar.gz"
@@ -17,17 +27,14 @@ modes:
       strip: 1
       extract_paths:
         - "*/xmlwf/*"
-        - "*/lib/expat.h"
-        - "*/lib/expat_external.h"
         - "*/lib/internal.h"
         - "*/COPYING"
     build_dependencies:
       - "plugins/acquire/http-tar"
       - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
       - "plugins/recipe"
+    consume_dependencies:
+      - "ports/expat--libexpat/config"
     runtime_dependencies:
       - "ports/expat--libexpat/libexpat"
-features:
-  default:
-    default: true
-    description: "Build xmlwf CLI executable"

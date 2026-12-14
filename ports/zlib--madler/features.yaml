@@ -1,91 +1,94 @@
 schema: 2
 port: ports/zlib--madler
 version: "1.3.1"
-versions:
-  "1.3.1":
-    source:
-      url: "https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz"
-      sha256: "9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23"
-      strip: 1
-  "1.2.13":
-    source:
-      url: "https://github.com/madler/zlib/releases/download/v1.2.13/zlib-1.2.13.tar.gz"
-      sha256: "b3a24de97a8fdbc835b9833169501030b8977031bcb54b3b3ac13740f846ab30"
-      strip: 1
 version_range: "1.2.11..2.99.99"
 license: "Zlib"
 homepage: "https://zlib.net"
-description: "General-purpose DEFLATE compression C library (static + shared, multi-version catalog)"
+description: "DEFLATE compression family umbrella (zero-recompile meta over headers, zutil, adler32, crc32, deflate, inflate, gzio, libz)"
 abi_surface: c
 default_mode: source
 modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/zlib--madler/libz[mode=external]"]
+    runtime_dependencies: ["ports/zlib--madler/libz[mode=external]"]
   apt:
     when: { os: "linux" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/apt"]
-    runtime_dependencies: []
-    channel:
-      provider: "plugins/channels/apt"
-      package: "zlib1g-dev"
-      provides_features: ["static", "shared"]
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/zlib--madler/libz[mode=apt]"]
+    runtime_dependencies: ["ports/zlib--madler/libz[mode=apt]"]
   dnf:
     when: { os: "linux" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/dnf"]
-    runtime_dependencies: []
-    channel:
-      provider: "plugins/channels/dnf"
-      package: "zlib-devel"
-      provides_features: ["static", "shared"]
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/zlib--madler/libz[mode=dnf]"]
+    runtime_dependencies: ["ports/zlib--madler/libz[mode=dnf]"]
   brew:
     when: { os: "macos" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/brew"]
-    runtime_dependencies: []
-    channel:
-      provider: "plugins/channels/brew"
-      package: "zlib"
-      provides_features: ["static", "shared"]
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/zlib--madler/libz[mode=brew]"]
+    runtime_dependencies: ["ports/zlib--madler/libz[mode=brew]"]
   pacman:
     when: { os: "linux" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/pacman"]
-    runtime_dependencies: []
-    channel:
-      provider: "plugins/channels/pacman"
-      package: "zlib"
-      provides_features: ["static", "shared"]
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/zlib--madler/libz[mode=pacman]"]
+    runtime_dependencies: ["ports/zlib--madler/libz[mode=pacman]"]
   source:
-    source:
-      url: "https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz"
-      sha256: "9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23"
-      strip: 1
-      extract_paths:
-        - "*/*.c"
-        - "*/*.h"
-        - "*/LICENSE"
-        - "*/README"
-    build_dependencies:
-      - "plugins/acquire/http-tar"
-      - "plugins/systems/cmake"
-      - "plugins/recipe"
+    build_dependencies: ["plugins/recipe[meta]"]
     runtime_dependencies: []
 features:
+  headers:
+    default: true
+    consume_dependencies: ["ports/zlib--madler/headers"]
+    description: "Canonical L0 public zlib headers (zlib.h, zconf.h)"
+  zutil:
+    default: true
+    consume_dependencies: ["ports/zlib--madler/zutil"]
+    description: "Atomic zlib shared internal utilities (zutil.c)"
+  adler32:
+    default: true
+    consume_dependencies: ["ports/zlib--madler/adler32"]
+    description: "Atomic Adler-32 checksum algorithm"
+  crc32:
+    default: true
+    consume_dependencies: ["ports/zlib--madler/crc32"]
+    description: "Atomic CRC-32 checksum algorithm"
+  deflate:
+    default: true
+    consume_dependencies: ["ports/zlib--madler/deflate"]
+    description: "Atomic DEFLATE compressor"
+  inflate:
+    default: true
+    consume_dependencies: ["ports/zlib--madler/inflate"]
+    description: "Atomic DEFLATE decompressor"
+  gzio:
+    default: true
+    consume_dependencies: ["ports/zlib--madler/gzio"]
+    description: "Atomic gzip file stream I/O"
+  libz:
+    default: true
+    consume_dependencies: ["ports/zlib--madler/libz"]
+    runtime_dependencies: ["ports/zlib--madler/libz"]
+    description: "Thin-assembled standard libz (.a/.so)"
   static:
     default: true
     conflicts: ["shared"]
-    description: "Build static libz.a"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    description: "Prefer static library mode"
   shared:
     default: false
     conflicts: ["static"]
-    description: "Build shared libz.so / .dylib"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
+    description: "Prefer shared library mode"

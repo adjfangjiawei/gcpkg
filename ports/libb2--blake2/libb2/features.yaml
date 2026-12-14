@@ -1,0 +1,89 @@
+schema: 2
+port: ports/libb2--blake2/libb2
+version: "0.98.1"
+version_range: "0.97.0..1.99.99"
+license: "CC0-1.0"
+homepage: "https://github.com/BLAKE2/libb2"
+description: "Thin-assembled standard libb2 (.a/.so) merging pre-built blake2s + blake2b + blake2sp + blake2bp atoms (ZERO C recompilation)"
+abi_surface: c
+default_mode: source
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/pkgconfig"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pkgconfig"
+      package: "libb2"
+      provides_features: ["static", "shared"]
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "libb2-dev"
+      provides_features: ["static", "shared"]
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/dnf"
+      package: "libb2-devel"
+      provides_features: ["static", "shared"]
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/brew"
+      package: "libb2"
+      provides_features: ["static", "shared"]
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pacman"
+      package: "libb2"
+      provides_features: ["static", "shared"]
+  source:
+    build_dependencies:
+      - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+      - port: "ports/libb2--blake2/blake2s[static]"
+        profile: target
+      - port: "ports/libb2--blake2/blake2b[static]"
+        profile: target
+      - port: "ports/libb2--blake2/blake2sp[static]"
+        profile: target
+      - port: "ports/libb2--blake2/blake2bp[static]"
+        profile: target
+    consume_dependencies:
+      - "ports/libb2--blake2/headers"
+    runtime_dependencies: []
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Thin-assemble static libb2.a from pre-built BLAKE2 algorithm atoms"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Thin-assemble shared libb2.so / libb2.dylib from pre-built BLAKE2 algorithm atoms"

@@ -4,12 +4,22 @@ version: "1.5.7"
 version_range: "1.5.0..2.99.99"
 license: "BSD-3-Clause OR GPL-2.0"
 homepage: "https://github.com/facebook/zstd"
-description: "Atomic zstd CLI utility (links installed ports/zstd--facebook/libzstd)"
+description: "Atomic zstd CLI utility (only programs/*.c; links pre-built libzstd + xxhash/xxh64, ZERO duplicate lib/common or dictBuilder compilation)"
 url_template: "https://github.com/facebook/zstd/releases/download/v{version}/zstd-{version}.tar.gz"
 abi_surface: tool
 exports_link_artifacts: false
 default_mode: source
 modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      binaries: ["zstd"]
+      version_cmd: ["@first", "--version"]
+      version_pattern: "v(%d+%.%d+%.%d+)"
   source:
     source:
       url: "https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz"
@@ -17,17 +27,18 @@ modes:
       strip: 1
       extract_paths:
         - "*/programs/*"
-        - "*/lib/*.h"
-        - "*/lib/common/*"
-        - "*/lib/dictBuilder/*"
+        - "*/lib/common/*.h"
+        - "*/lib/compress/*.h"
+        - "*/lib/dictBuilder/*.h"
         - "*/LICENSE"
     build_dependencies:
       - "plugins/acquire/http-tar"
       - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
       - "plugins/recipe"
+    consume_dependencies:
+      - "ports/zstd--facebook/headers"
+      - "ports/xxhash--cyan4973/headers"
     runtime_dependencies:
       - "ports/zstd--facebook/libzstd"
-features:
-  default:
-    default: true
-    description: "Build zstd CLI executable"
+      - "ports/xxhash--cyan4973/xxh64"

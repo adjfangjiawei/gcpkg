@@ -4,7 +4,7 @@ version: "3.7.9"
 version_range: "3.4.0..8.99.99"
 license: "BSD-2-Clause"
 homepage: "https://www.libarchive.org"
-description: "Atomic libarchive C library (zero monolith configure, feature-scoped atomic codec deps)"
+description: "Thin-assembled libarchive C library from 40 functional atoms (zero atom C recompilation, zero vendored xxhash/blake2)"
 abi_surface: c
 default_mode: source
 modes:
@@ -12,7 +12,7 @@ modes:
     scope: system
     portable: false
     mutates_host: false
-    build_dependencies: ["plugins/channels/pkgconfig"]
+    build_dependencies: ["plugins/channels/pkgconfig", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/pkgconfig"
@@ -23,7 +23,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/apt"]
+    build_dependencies: ["plugins/channels/apt", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/apt"
@@ -34,7 +34,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/dnf"]
+    build_dependencies: ["plugins/channels/dnf", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/dnf"
@@ -45,7 +45,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/brew"]
+    build_dependencies: ["plugins/channels/brew", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/brew"
@@ -56,7 +56,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/pacman"]
+    build_dependencies: ["plugins/channels/pacman", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/pacman"
@@ -68,53 +68,104 @@ modes:
       sha256: "aa90732c5a6bdda52fda2ad468ac98d75be981c15dde263d7b5cf6af66fd009f"
       strip: 1
       extract_paths:
-        - "*/libarchive/*"
-        - "*/build/cmake/config.h.in"
-        - "*/COPYING"
+        - "*/libarchive/archive_read_support_filter_all.c"
+        - "*/libarchive/archive_read_support_filter_by_code.c"
+        - "*/libarchive/archive_write_add_filter_by_name.c"
+        - "*/libarchive/archive_read_support_format_all.c"
+        - "*/libarchive/archive_read_support_format_by_code.c"
+        - "*/libarchive/archive_write_set_format_by_name.c"
     build_dependencies:
       - "plugins/acquire/http-tar"
       - "plugins/systems/cmake"
       - "plugins/toolchain/c-toolchain"
       - "plugins/recipe"
-    runtime_dependencies: []
+    consume_dependencies:
+      - "ports/libarchive/config"
+      - "ports/libarchive/base"
+      - "ports/libarchive/entry"
+      - "ports/libarchive/acl"
+      - "ports/libarchive/disk"
+      - "ports/libarchive/io"
+      - "ports/libarchive/filter-compress"
+      - "ports/libarchive/filter-lzop"
+      - "ports/libarchive/filter-lrzip"
+      - "ports/libarchive/filter-grzip"
+      - "ports/libarchive/filter-uu"
+      - "ports/libarchive/filter-b64"
+      - "ports/libarchive/filter-rpm"
+      - "ports/libarchive/filter-program"
+      - "ports/libarchive/format-tar"
+      - "ports/libarchive/format-zip"
+      - "ports/libarchive/format-7zip"
+      - "ports/libarchive/format-cpio"
+      - "ports/libarchive/format-ar"
+      - "ports/libarchive/format-iso9660"
+      - "ports/libarchive/format-rar"
+      - "ports/libarchive/format-rar5"
+      - "ports/libarchive/format-cab"
+      - "ports/libarchive/format-lha"
+      - "ports/libarchive/format-mtree"
+      - "ports/libarchive/format-warc"
+      - "ports/libarchive/format-raw"
+      - "ports/libarchive/format-empty"
+      - "ports/libarchive/format-shar"
+      - "ports/libarchive/format-v7tar"
+      - "ports/libarchive/format-gnutar"
+      - "ports/libarchive/format-pax"
+      - "ports/libarchive/format-ustar"
+      - "ports/libarchive/format-filter-by-ext"
+    runtime_dependencies:
+      - "ports/libb2--blake2/blake2sp"
+      - "ports/libb2--blake2/blake2s"
 features:
-  static:
-    default: true
-    conflicts: ["shared"]
-    description: "Build static libarchive.a"
-  shared:
-    default: false
-    conflicts: ["static"]
-    description: "Build shared libarchive.so / libarchive.dylib"
+  static: { default: true, conflicts: ["shared"], description: "Assemble static libarchive.a" }
+  shared: { default: false, conflicts: ["static"], description: "Assemble shared libarchive.so / .dylib" }
   zlib:
     default: true
-    description: "Enable gzip/deflate via ports/zlib--madler"
-    runtime_requires: ["ports/zlib--madler"]
+    conflicts: ["no-zlib"]
+    description: "Enable gzip/deflate filter via ports/zlib--madler/libz"
+    consume_requires: ["ports/libarchive/filter-gzip"]
+    runtime_requires: ["ports/zlib--madler/libz"]
+  no-zlib: { default: false, conflicts: ["zlib"], description: "Omit gzip filter" }
   bzip2:
     default: true
-    description: "Enable bzip2 via ports/bzip2--sourceware/libbz2"
+    conflicts: ["no-bzip2"]
+    description: "Enable bzip2 filter via ports/bzip2--sourceware/libbz2"
+    consume_requires: ["ports/libarchive/filter-bzip2"]
     runtime_requires: ["ports/bzip2--sourceware/libbz2"]
+  no-bzip2: { default: false, conflicts: ["bzip2"], description: "Omit bzip2 filter" }
   lzma:
     default: true
-    description: "Enable xz/lzma via ports/xz--tukaani-project/liblzma"
+    conflicts: ["no-lzma"]
+    description: "Enable xz/lzma/lzip filter via ports/xz--tukaani-project/liblzma"
+    consume_requires: ["ports/libarchive/filter-xz"]
     runtime_requires: ["ports/xz--tukaani-project/liblzma"]
+  no-lzma: { default: false, conflicts: ["lzma"], description: "Omit xz/lzma filter" }
   zstd:
     default: true
-    description: "Enable zstd via ports/zstd--facebook/libzstd"
+    conflicts: ["no-zstd"]
+    description: "Enable zstd filter via ports/zstd--facebook/libzstd"
+    consume_requires: ["ports/libarchive/filter-zstd"]
     runtime_requires: ["ports/zstd--facebook/libzstd"]
+  no-zstd: { default: false, conflicts: ["zstd"], description: "Omit zstd filter" }
   lz4:
     default: true
-    description: "Enable lz4 via ports/lz4/liblz4"
-    runtime_requires: ["ports/lz4/liblz4"]
+    conflicts: ["no-lz4"]
+    description: "Enable lz4 filter via ports/lz4/liblz4 + ports/xxhash--cyan4973/xxh32"
+    consume_requires: ["ports/libarchive/filter-lz4"]
+    runtime_requires: ["ports/lz4/liblz4", "ports/xxhash--cyan4973/xxh32"]
+  no-lz4: { default: false, conflicts: ["lz4"], description: "Omit lz4 filter" }
   openssl:
     default: true
-    description: "Enable crypto/zip encryption via ports/openssl/crypto"
+    conflicts: ["no-openssl"]
+    description: "Enable crypto/zip encryption via ports/libarchive/cryptor + ports/openssl/crypto"
+    consume_requires: ["ports/libarchive/cryptor"]
     runtime_requires: ["ports/openssl/crypto"]
+  no-openssl: { default: false, conflicts: ["openssl"], description: "Omit OpenSSL cryptor" }
   expat:
     default: true
-    description: "Enable xar/XML via ports/expat--libexpat/libexpat"
+    conflicts: ["no-expat"]
+    description: "Enable XAR XML archive format via ports/libarchive/format-xar + ports/expat--libexpat/libexpat"
+    consume_requires: ["ports/libarchive/format-xar"]
     runtime_requires: ["ports/expat--libexpat/libexpat"]
-  pcre2:
-    default: false
-    description: "Enable regex matching via ports/pcre2--pcre2project/pcre2-8"
-    runtime_requires: ["ports/pcre2--pcre2project/pcre2-8"]
+  no-expat: { default: false, conflicts: ["expat"], description: "Omit XAR format" }

@@ -1,4 +1,4 @@
--- Fedora / RHEL / Rocky DNF Channel Plugin (Boundaries #41-#45).
+-- Fedora / RHEL / Rocky DNF Channel Plugin (Boundaries #41-#45, #79).
 local util = require("gcpkg.util")
 local version = require("gcpkg.version")
 
@@ -23,25 +23,60 @@ return {
             return true, util.trim(out)
         end
 
+        local function snapshot_installed()
+            local out, code = scope:capture({ tool("rpm"), "-qa", "--qf", "%{NAME}\n" }, { clean_env = true })
+            local set = {}
+            if code == 0 and out then
+                for _, line in ipairs(util.lines(out)) do
+                    local n = util.trim(line)
+                    if n ~= "" then set[n] = true end
+                end
+            end
+            return set
+        end
+
+        local function with_host_lock(ctx, fn)
+            local lockBase = ctx and ctx.cache_dir
+            if lockBase and lockBase ~= "" and type(fs.with_lock) == "function" then
+                return fs.with_lock(util.join(lockBase, ".locks", "host-channel-dnf.lock"), fn, { exclusive = true, blocking = true })
+            end
+            return fn()
+        end
+
         local function install_pkg(ctx, pkgSpec, opts)
             opts = opts or {}
             local pkg = type(pkgSpec) == "table" and (pkgSpec.package or pkgSpec.dnf) or tostring(pkgSpec or "")
             if pkg == "" or pkg:sub(1, 1) == "-" then error("channels/dnf: invalid package name: " .. tostring(pkg)) end
 
+            local snapAt = os.time()
             local installed, ver = query_installed(pkg)
+            local beforeSet, afterSet
             if not installed then
                 if not (ctx and ctx.allow_host_install == true) and not opts.allow_host_install then
                     error("E_HOST_MUTATION_FORBIDDEN: RPM package '" .. pkg
                           .. "' not installed; pass --allow-host-install or run: sudo dnf install -y " .. pkg)
                 end
-                local rc = scope:exec({ tool("dnf"), "install", "-y", "--", pkg }, {
-                    log = ctx and ctx.log, check = false, clean_env = true,
-                })
-                if rc ~= 0 then
-                    error("E_PRIVILEGE_REQUIRED: dnf install failed (exit " .. tostring(rc) .. ") for '" .. pkg .. "'")
-                end
-                installed, ver = query_installed(pkg)
-                if not installed then error("channels/dnf: package '" .. pkg .. "' missing after dnf install") end
+                with_host_lock(ctx, function()
+                    installed, ver = query_installed(pkg)
+                    if installed then
+                        beforeSet = { [pkg] = true }
+                        afterSet = { [pkg] = true }
+                        return
+                    end
+                    beforeSet = snapshot_installed()
+                    local rc = scope:exec({ tool("dnf"), "install", "-y", "--", pkg }, {
+                        log = ctx and ctx.log, check = false, clean_env = true,
+                    })
+                    if rc ~= 0 then
+                        error("E_PRIVILEGE_REQUIRED: dnf install failed (exit " .. tostring(rc) .. ") for '" .. pkg .. "'")
+                    end
+                    installed, ver = query_installed(pkg)
+                    if not installed then error("channels/dnf: package '" .. pkg .. "' missing after dnf install") end
+                    afterSet = snapshot_installed()
+                end)
+            else
+                beforeSet = { [pkg] = true }
+                afterSet = { [pkg] = true }
             end
 
             local verRange = opts.version_range or (ctx and ctx.doc and ctx.doc.version_range)
@@ -53,9 +88,45 @@ return {
             if fCode ~= 0 then error("channels/dnf: rpm -ql failed for '" .. pkg .. "'") end
             local projected = ext.project_package_files(ctx, util.lines(filesOut or ""), opts)
             projected.actual_version = ver
+            projected.external_origin = "dnf:" .. pkg .. "=" .. tostring(ver)
             projected.channel = { provider = "plugins/channels/dnf", package = pkg, raw_version = ver }
             projected.system_effects = { "dnf:" .. pkg }
+            projected.host_provenance = ext.build_host_provenance(
+                "plugins/channels/dnf",
+                { pkg },
+                beforeSet,
+                afterSet,
+                ctx and ctx.prev_host_provenance,
+                { snapshot_before_at = snapAt }
+            )
             return projected
+        end
+
+        local function uninstall_host_pkgs(_, pkgNames, opts)
+            opts = opts or {}
+            local willRemove, removed, kept = {}, {}, {}
+            for _, rawPkg in ipairs(pkgNames or {}) do
+                local pkg = util.trim(tostring(rawPkg or ""))
+                if pkg ~= "" and pkg:sub(1, 1) ~= "-" then
+                    local okInst = query_installed(pkg)
+                    if not okInst then
+                        kept[#kept + 1] = { package = pkg, reason = "not installed on host" }
+                    else
+                        local reqOut, reqCode = scope:capture({ tool("rpm"), "-q", "--whatrequires", "--", pkg }, { clean_env = true })
+                        local hasRdeps = (reqCode == 0 and reqOut and not tostring(reqOut):find("no package requires", 1, true))
+                        if hasRdeps then
+                            kept[#kept + 1] = { package = pkg, reason = "still required by host RPM(s): " .. util.trim(reqOut):gsub("\r?\n", ", ") }
+                        elseif opts.dry_run then
+                            willRemove[#willRemove + 1] = pkg
+                        else
+                            local rc = scope:exec({ tool("dnf"), "remove", "-y", "--", pkg }, { check = false, clean_env = true })
+                            if rc == 0 then removed[#removed + 1] = pkg
+                            else kept[#kept + 1] = { package = pkg, reason = "dnf remove failed (exit " .. tostring(rc) .. ")" } end
+                        end
+                    end
+                end
+            end
+            return { will_remove = willRemove, removed = removed, kept = kept }
         end
 
         local function liveness_check(m)
@@ -68,7 +139,12 @@ return {
             return { ok = true }
         end
 
-        local api = { name = "dnf", query = query_installed, install = install_pkg }
+        local api = {
+            name = "dnf",
+            query = query_installed,
+            install = install_pkg,
+            uninstall_host_pkgs = uninstall_host_pkgs,
+        }
         return {
             api = api,
             hooks = { liveness_check = { fn = liveness_check, priority = 10 } },

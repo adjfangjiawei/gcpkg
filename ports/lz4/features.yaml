@@ -4,63 +4,87 @@ version: "1.10.0"
 version_range: "1.0.0..6.99.99"
 license: "BSD-2-Clause"
 homepage: "https://github.com/lz4/lz4"
-description: "Pure umbrella meta port composing atomic liblz4 and optional lz4 CLI (zero rebuild)"
+description: "LZ4 lossless compression family umbrella (zero-recompile meta over headers, block, hc, frame, file, liblz4, cli)"
 abi_surface: c
 default_mode: source
 modes:
-  source:
-    build_dependencies: ["plugins/recipe"]
-    runtime_dependencies: []
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/lz4/liblz4[mode=external]"]
+    runtime_dependencies: ["ports/lz4/liblz4[mode=external]"]
   apt:
     when: { os: "linux" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/apt"]
-    runtime_dependencies: []
-    channel:
-      provider: "plugins/channels/apt"
-      package: "liblz4-dev"
-      provides_features: ["liblz4", "static", "shared"]
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/lz4/liblz4[mode=apt]"]
+    runtime_dependencies: ["ports/lz4/liblz4[mode=apt]"]
   dnf:
     when: { os: "linux" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/dnf"]
-    runtime_dependencies: []
-    channel:
-      provider: "plugins/channels/dnf"
-      package: "lz4-devel"
-      provides_features: ["liblz4", "static", "shared"]
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/lz4/liblz4[mode=dnf]"]
+    runtime_dependencies: ["ports/lz4/liblz4[mode=dnf]"]
   brew:
     when: { os: "macos" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/brew"]
-    runtime_dependencies: []
-    channel:
-      provider: "plugins/channels/brew"
-      package: "lz4"
-      provides_features: ["liblz4", "cli", "static", "shared"]
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/lz4/liblz4[mode=brew]"]
+    runtime_dependencies: ["ports/lz4/liblz4[mode=brew]"]
   pacman:
     when: { os: "linux" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/pacman"]
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/lz4/liblz4[mode=pacman]"]
+    runtime_dependencies: ["ports/lz4/liblz4[mode=pacman]"]
+  source:
+    build_dependencies: ["plugins/recipe[meta]"]
     runtime_dependencies: []
-    channel:
-      provider: "plugins/channels/pacman"
-      package: "lz4"
-      provides_features: ["liblz4", "cli", "static", "shared"]
 features:
+  headers:
+    default: true
+    consume_dependencies: ["ports/lz4/headers"]
+    description: "Canonical L0 public LZ4 headers"
+  block:
+    default: true
+    consume_dependencies: ["ports/lz4/block"]
+    description: "Atomic LZ4 block compression/decompression"
+  hc:
+    default: true
+    consume_dependencies: ["ports/lz4/hc"]
+    description: "Atomic LZ4 high-compression (HC) codec"
+  frame:
+    default: true
+    consume_dependencies: ["ports/lz4/frame"]
+    description: "Atomic LZ4 frame format codec (links ports/xxhash--cyan4973/xxh32)"
+  file:
+    default: true
+    consume_dependencies: ["ports/lz4/file"]
+    description: "Atomic LZ4 stdio file wrapper"
   liblz4:
     default: true
-    description: "Include atomic liblz4 C compression library"
-    runtime_requires: ["ports/lz4/liblz4"]
+    consume_dependencies: ["ports/lz4/liblz4"]
+    runtime_dependencies: ["ports/lz4/liblz4"]
+    description: "Thin-assembled standard liblz4 (.a/.so)"
   cli:
     default: false
-    description: "Include atomic lz4 CLI utility"
-    runtime_requires: ["ports/lz4/cli"]
+    runtime_dependencies: ["ports/lz4/cli"]
+    description: "Atomic lz4 command-line utility"
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Prefer static library mode"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Prefer shared library mode"

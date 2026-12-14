@@ -1,0 +1,45 @@
+# Layered pure-platform facts for `ports/libssh2/config` (L0 — ZERO feature/compression flags).
+macros:
+  base:
+    HAVE_INTTYPES_H: 1
+    HAVE_MEMORY_H: 1
+    HAVE_STDINT_H: 1
+    HAVE_STDLIB_H: 1
+    HAVE_STRING_H: 1
+    HAVE_SYS_STAT_H: 1
+    HAVE_SYS_TYPES_H: 1
+    HAVE_LONGLONG: 1
+    HAVE_SNPRINTF: 1
+  posix:
+    HAVE_ARPA_INET_H: 1
+    HAVE_NETINET_IN_H: 1
+    HAVE_STRINGS_H: 1
+    HAVE_SYS_IOCTL_H: 1
+    HAVE_SYS_SELECT_H: 1
+    HAVE_SYS_SOCKET_H: 1
+    HAVE_SYS_TIME_H: 1
+    HAVE_SYS_UIO_H: 1
+    HAVE_SYS_UN_H: 1
+    HAVE_UNISTD_H: 1
+    HAVE_FIONBIO: 1
+    HAVE_GETTIMEOFDAY: 1
+    HAVE_O_NONBLOCK: 1
+    HAVE_POLL: 1
+    HAVE_SELECT: 1
+    HAVE_STRTOLL: 1
+    HAVE_DISABLED_NONBLOCKING: 0
+  os:
+    linux:
+      HAVE_EXPLICIT_BZERO: 1
+    macos:
+      HAVE_MEMSET_S: 1
+    freebsd:
+      HAVE_EXPLICIT_BZERO: 1
+    windows:
+      HAVE_WINDOWS_H: 1
+      HAVE_WINSOCK2_H: 1
+      HAVE_WS2TCPIP_H: 1
+      HAVE_IOCTLSOCKET: 1
+      HAVE_CLOSESOCKET: 1
+      HAVE_STRTOI64: 1
+      HAVE_STRTOLL: 1

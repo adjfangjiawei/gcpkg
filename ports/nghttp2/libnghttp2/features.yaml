@@ -4,17 +4,26 @@ version: "1.65.0"
 version_range: "1.0.0..6.99.99"
 license: "MIT"
 homepage: "https://nghttp2.org"
-description: "Atomic libnghttp2 HTTP/2 framing C library (lib-only, zero apps/tests/examples)"
-url_template: "https://github.com/nghttp2/nghttp2/releases/download/v{version}/nghttp2-{version}.tar.gz"
+description: "Thin-assembled libnghttp2 HTTP/2 C library from hpack + frame + session atoms (zero C recompilation)"
 abi_surface: c
 default_mode: source
 modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/pkgconfig", "plugins/recipe"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pkgconfig"
+      package: "libnghttp2"
+      provides_features: ["static", "shared"]
   apt:
     when: { os: "linux" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/apt"]
+    build_dependencies: ["plugins/channels/apt", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/apt"
@@ -25,7 +34,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/dnf"]
+    build_dependencies: ["plugins/channels/dnf", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/dnf"
@@ -36,7 +45,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/brew"]
+    build_dependencies: ["plugins/channels/brew", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/brew"
@@ -47,36 +56,29 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/pacman"]
+    build_dependencies: ["plugins/channels/pacman", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/pacman"
       package: "libnghttp2"
       provides_features: ["static", "shared"]
   source:
-    source:
-      url: "https://github.com/nghttp2/nghttp2/releases/download/v1.65.0/nghttp2-1.65.0.tar.gz"
-      sha256: "8ca4f2a77ba7aac20aca3e3517a2c96cfcf7c6b064ab7d4a0809e7e4e9eb9914"
-      strip: 1
-      extract_paths:
-        - "*/CMakeLists.txt"
-        - "*/cmake/*"
-        - "*/cmakeconfig.h.in"
-        - "*/lib/*"
-        - "*/COPYING"
     build_dependencies:
-      - "plugins/acquire/http-tar"
       - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
       - "plugins/recipe"
+    consume_dependencies:
+      - "ports/nghttp2/config"
+      - "ports/nghttp2/hpack"
+      - "ports/nghttp2/frame"
+      - "ports/nghttp2/session"
     runtime_dependencies: []
 features:
   static:
     default: true
     conflicts: ["shared"]
-    description: "Build static libnghttp2.a"
-    args: ["-DBUILD_STATIC_LIBS=ON", "-DBUILD_SHARED_LIBS=OFF"]
+    description: "Assemble static libnghttp2.a"
   shared:
     default: false
     conflicts: ["static"]
-    description: "Build shared libnghttp2.so / .dylib"
-    args: ["-DBUILD_STATIC_LIBS=OFF", "-DBUILD_SHARED_LIBS=ON"]
+    description: "Assemble shared libnghttp2.so / .dylib"

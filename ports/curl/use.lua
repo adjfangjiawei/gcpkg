@@ -4,24 +4,40 @@ return {
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
         local sep = util.path_sep()
-        local binDir = util.join(m.prefix, "bin")
-        local incDir = util.join(m.prefix, "include")
-        local libDir = util.join(m.prefix, "lib")
+        local isWin = (sep == ";")
+        local binDir = (type(m.binaries) == "table" and m.binaries[1]) or util.join(m.prefix, "bin")
+        local incDir = (type(m.includes) == "table" and m.includes[1]) or util.join(m.prefix, "include")
+        local libDir = (type(m.libdirs) == "table" and m.libdirs[1]) or util.join(m.prefix, "lib")
         local pcDir = util.join(libDir, "pkgconfig")
+        local function prepend(k, v)
+            if not v or v == "" then return end
+            env[k] = (env[k] and env[k] ~= "") and (v .. sep .. env[k]) or v
+        end
         if m.binaries and #m.binaries > 0 then
-            env.PATH = (env.PATH and env.PATH ~= "") and (binDir .. sep .. env.PATH) or binDir
-            local ext = (sep == ";") and ".cmd" or ""
+            prepend("PATH", binDir)
             if ctx and type(ctx.tools) == "table" then
-                ctx.tools.curl = util.join(binDir, "curl" .. ext)
+                if type(m.bin_map) == "table" and m.bin_map.curl then
+                    ctx.tools.curl = m.bin_map.curl
+                else
+                    ctx.tools.curl = util.join(binDir, isWin and "curl.exe" or "curl")
+                end
             end
         end
         if m.includes and #m.includes > 0 then
-            env.CPATH = (env.CPATH and env.CPATH ~= "") and (incDir .. sep .. env.CPATH) or incDir
+            prepend("CPATH", incDir)
         end
         if m.libdirs and #m.libdirs > 0 then
-            env.LIBRARY_PATH = (env.LIBRARY_PATH and env.LIBRARY_PATH ~= "") and (libDir .. sep .. env.LIBRARY_PATH) or libDir
-            env.PKG_CONFIG_PATH = (env.PKG_CONFIG_PATH and env.PKG_CONFIG_PATH ~= "") and (pcDir .. sep .. env.PKG_CONFIG_PATH) or pcDir
-            env.CMAKE_PREFIX_PATH = (env.CMAKE_PREFIX_PATH and env.CMAKE_PREFIX_PATH ~= "") and (m.prefix .. sep .. env.CMAKE_PREFIX_PATH) or m.prefix
+            prepend("LIBRARY_PATH", libDir)
+            prepend("PKG_CONFIG_PATH", pcDir)
+            prepend("CMAKE_PREFIX_PATH", m.prefix)
+            if m.linkage == "shared" or m.scope == "system" then
+                if isWin then
+                    prepend("PATH", libDir)
+                else
+                    local hostOs = (ctx and ctx.host_facts and ctx.host_facts.os) or ""
+                    prepend((hostOs == "macos" or hostOs == "darwin") and "DYLD_LIBRARY_PATH" or "LD_LIBRARY_PATH", libDir)
+                end
+            end
         end
     end,
 }

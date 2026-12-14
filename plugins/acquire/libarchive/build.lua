@@ -1,7 +1,7 @@
 return {
     build = function(ctx)
         local util = require("gcpkg.util")
-        local laDep = ctx.dep("ports/libarchive/lib") or ctx.dep("ports/libarchive")
+        local laDep = ctx.dep("ports/libarchive/lib")
         local includes, libdirs, libs, rpaths = {}, {}, {}, {}
         local seenInc, seenLd, seenRp = {}, {}, {}
 
@@ -54,6 +54,15 @@ return {
             thread_safe = true,
             isolation = "subprocess",
         })
+        -- Record VerifiedProvides (§7.2 #5) based on actual backing `ports/libarchive/lib` feature set.
+        local verifiedProvides = { "@container:tar", "@container:zip", "@container:7z" }
+        local lf = (laDep and type(laDep.features) == "table") and laDep.features or nil
+        if not lf or lf.zlib ~= false then verifiedProvides[#verifiedProvides + 1] = "@compress:gz" end
+        if not lf or lf.bzip2 ~= false then verifiedProvides[#verifiedProvides + 1] = "@compress:bz2" end
+        if not lf or lf.lzma ~= false then verifiedProvides[#verifiedProvides + 1] = "@compress:xz" end
+        if not lf or lf.zstd ~= false then verifiedProvides[#verifiedProvides + 1] = "@compress:zstd" end
+        ctx.set_manifest_field("verified_provides", verifiedProvides)
+
         ctx.install_plugin_files({
             { src = "plugin.lua", dst = "plugin.lua" },
         })

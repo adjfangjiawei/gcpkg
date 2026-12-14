@@ -2,6 +2,7 @@ schema: 2
 port: plugins/arch/riscv64
 version: "1.0.0"
 description: "CPU architecture factor plugin for RISC-V 64-bit (lp64d ABI, rv64gc/rva20/rva22/rva23 + Vector V probing)"
+artifact_profile: none
 provides:
   - "@arch"
   - "@arch:riscv64"

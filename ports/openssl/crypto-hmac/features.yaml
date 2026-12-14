@@ -1,0 +1,43 @@
+schema: 2
+port: ports/openssl/crypto-hmac
+version: "3.4.1"
+version_range: "3.0.0..3.99.99"
+license: "Apache-2.0"
+homepage: "https://www.openssl.org"
+description: "Atomic OpenSSL HMAC, CMAC, GMAC, KMAC, SipHash, and BLAKE2 MAC algorithms"
+url_template: "https://github.com/openssl/openssl/releases/download/openssl-{version}/openssl-{version}.tar.gz"
+abi_surface: c
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://github.com/openssl/openssl/releases/download/openssl-3.4.1/openssl-3.4.1.tar.gz"
+      sha256: "002a2d6b30b58bf4bea46c43bdd96365aaf8daa6c428782aa4feee06da197df3"
+      strip: 1
+      extract_paths:
+        - "*/crypto/hmac/*"
+        - "*/crypto/cmac/*"
+        - "*/crypto/siphash/*"
+        - "*/providers/implementations/macs/hmac*"
+        - "*/providers/implementations/macs/cmac*"
+        - "*/providers/implementations/macs/gmac*"
+        - "*/providers/implementations/macs/kmac*"
+        - "*/providers/implementations/macs/siphash*"
+        - "*/providers/implementations/macs/blake2*"
+        - "*/providers/implementations/keymgmt/mac_legacy_kmgmt.c"
+        - "*/providers/implementations/signature/mac_legacy_sig.c"
+        - "*/crypto/*.h"
+        - "*/crypto/*/*.h"
+        - "*/include/*"
+        - "*/providers/common/include/*"
+        - "*/providers/implementations/include/*"
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/openssl/config"
+      - "ports/openssl/crypto-base"
+    runtime_dependencies: []
+features: {}

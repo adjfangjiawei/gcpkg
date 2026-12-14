@@ -1,7 +1,8 @@
 schema: 2
 port: plugins/binfmt/elf
 version: "1.0.0"
-description: "Pure Lua 5.4 ELF32/ELF64 (LE/BE) binary format parser and auditor"
+description: "Pure Lua 5.4 ELF32/ELF64 (LE/BE) binary format parser and auditor (PT_DYNAMIC fallback + .note.gnu.property)"
+artifact_profile: none
 provides:
   - "@binfmt"
   - "@binfmt:elf"

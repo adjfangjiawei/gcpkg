@@ -1,27 +1,13 @@
--- 7-Zip Archiver (`ports/7zip--ip7zip`) (consumed by `plugins/acquire/7zip-archive`).
--- Strictly ZERO bare host `"make"` fallback and generic OS channel dispatch.
+-- 7-Zip Archiver umbrella (`ports/7zip--ip7zip`, Redline 6 / §7.3).
+-- Stage-0 external / OS channels or Stage-2 zero-rebuild forwarding of atomic `ports/7zip--ip7zip/cli`
+-- (ZERO upstream `Bundles/Alone2/makefile.gcc`, ZERO vendored `Blake2s.c`/`Xxh64.c`).
 local util = require("gcpkg.util")
 
-local function resolve_make_bin(ctx)
-    if ctx.tools and type(ctx.tools.make) == "string" and ctx.tools.make ~= "" then
-        return ctx.tools.make
-    end
-    local gm = ctx.dep("ports/gmake--gnu")
-    if gm then
-        if type(gm.bin_map) == "table" and (gm.bin_map.make or gm.bin_map.gmake) then
-            return gm.bin_map.make or gm.bin_map.gmake
-        end
-        if gm.prefix then
-            for _, n in ipairs({ "make", "gmake", "make.exe" }) do
-                local cand = util.join(gm.prefix, "bin", n)
-                if ctx.fs.isfile(cand) then return cand end
-            end
-        end
-    end
-    error("E_HOST_TOOL_FORBIDDEN: GNU make executable missing from declared dependency ports/gmake--gnu")
-end
-
 return {
+    resolve_inputs = function(ctx)
+        return nil
+    end,
+
     build = function(ctx)
         if ctx.mode == "external" then
             local ext = ctx.use("plugins/channels/external")
@@ -31,29 +17,33 @@ return {
             local ch = ctx.use(ctx.mode_def.channel.provider)
             return ch.install(ctx, ctx.mode_def.channel, { version_range = ctx.doc and ctx.doc.version_range })
         end
-        local acq = ctx.use("plugins/acquire/source-acquire")
-        local src = acq.prepare(ctx.mode_def.source, ctx.src_dir, {
-            scope = { has = function(_, c) return ctx.has(c) end, use = function(_, c) return ctx.use(c) end },
-            cache_dir = ctx.cache_dir,
-            port_dir = ctx.port_dir,
-            log = ctx.log,
-            offline = ctx.offline,
-        })
-        local tc = ctx.use("plugins/toolchain/c-toolchain")
-        local env = util.merge(ctx.env or {}, tc.build_env(ctx))
-        local makeBin = resolve_make_bin(ctx)
-        local mkDir = util.join(src, "CPP", "7zip", "Bundles", "Alone2")
-        ctx.exec({
-            makeBin, "-j" .. tostring(ctx.jobs or 4), "-f", "makefile.gcc",
-            "CC=" .. tc.compiler("cc"), "CXX=" .. tc.compiler("cxx"),
-        }, { cwd = mkDir, env = env, log = ctx.log })
+
+        local cliDep = assert(ctx.dep("ports/7zip--ip7zip/cli"), "ports/7zip--ip7zip: missing ports/7zip--ip7zip/cli")
+        local fs = ctx.fs
         local binDir = util.join(ctx.prefix, "bin")
-        ctx.fs.mkdirs(binDir)
-        local outBin = util.join(mkDir, "_o", "7zz")
-        assert(ctx.fs.isfile(outBin), "ports/7zip--ip7zip: build did not produce " .. outBin)
-        ctx.fs.copy(outBin, util.join(binDir, "7zz"))
-        pcall(ctx.fs.chmod, util.join(binDir, "7zz"), 493)
-        if util.path_sep() == ":" then ctx.fs.symlink("7zz", util.join(binDir, "7z")) end
-        return { binaries = { binDir } }
+        fs.mkdirs(binDir)
+        local depBin = (type(cliDep.binaries) == "table" and cliDep.binaries[1]) or util.join(cliDep.prefix, "bin")
+        local ext = (util.path_sep() == ";") and ".exe" or ""
+        local binMap = {}
+        for _, name in ipairs({ "7zz", "7z" }) do
+            local fname = name .. ext
+            local srcF = util.join(depBin, fname)
+            if fs.isfile(srcF) then
+                local dstF = util.join(binDir, fname)
+                if util.path_sep() == ":" and cliDep.key then
+                    fs.symlink("../../" .. cliDep.key .. "/bin/" .. fname, dstF)
+                else
+                    fs.copy(srcF, dstF)
+                    pcall(fs.chmod, dstF, 493)
+                end
+                binMap[name] = dstF
+            end
+        end
+        assert(binMap["7zz"] or binMap["7z"], "ports/7zip--ip7zip: cli dependency produced no 7zz/7z binary")
+        return {
+            binaries = { binDir },
+            bin_map = binMap,
+            exports_link_artifacts = false,
+        }
     end,
 }

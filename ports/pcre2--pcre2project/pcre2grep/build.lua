@@ -1,75 +1,52 @@
--- Atomic `ports/pcre2--pcre2project/pcre2grep`: links installed `pcre2-8` (ZERO rebuild!).
+-- Atomic `ports/pcre2--pcre2project/pcre2grep`: out-of-tree CLI build linking `pcre2-8` (+ optional `zlib`/`bzip2`).
 local util = require("gcpkg.util")
+local common = load_local("../_common.lua")
 
 return {
+    resolve_inputs = common.resolve_inputs,
     build = function(ctx)
+        if ctx.mode and ctx.mode ~= "source" then
+            local ext = ctx.use("plugins/channels/external")
+            return ext.bind_external(ctx, ctx.mode_def and ctx.mode_def.probe or {})
+        end
         local recipe = ctx.use("plugins/recipe")
+        local tc = ctx.use("plugins/toolchain/c-toolchain")
         local atomic = recipe.atomic
+
+        local src = recipe.acquire_source(ctx)
+        local cfgDep = assert(ctx.dep("ports/pcre2--pcre2project/config"), "missing ports/pcre2--pcre2project/config")
         local p8 = assert(ctx.dep("ports/pcre2--pcre2project/pcre2-8"), "missing ports/pcre2--pcre2project/pcre2-8")
-        local zDep = ctx.dep("ports/zlib--madler")
+        local zDep = ctx.dep("ports/zlib--madler/libz")
         local bzDep = ctx.dep("ports/bzip2--sourceware/libbz2")
-        local targetOs = (ctx.target_facts and ctx.target_facts.os) or "linux"
+
+        local cfgInc = (cfgDep.includes and cfgDep.includes[1]) or util.join(cfgDep.prefix, "include")
+        local privInc = util.join(cfgDep.prefix, "include", "gcpkg_pcre2_config")
+        local incDirs = { privInc, cfgInc, util.join(src, "src") }
+        local linkLibs = { assert(atomic.find_dep_lib(p8, { "pcre2-8" }), "missing libpcre2-8") }
         local depKeys = { p8.key }
-        if zDep then depKeys[#depKeys + 1] = zDep.key end
-        if bzDep then depKeys[#depKeys + 1] = bzDep.key end
-        local rpaths = table.concat(atomic.rpath_for_deps({ os = targetOs }, depKeys), ";")
+        local defines = { "HAVE_CONFIG_H", "SUPPORT_PCRE2_8=1", "PCRE2_CODE_UNIT_WIDTH=8" }
+        if p8.linkage ~= "shared" then defines[#defines + 1] = "PCRE2_STATIC" end
+        if zDep then
+            for _, d in ipairs(zDep.includes or {}) do incDirs[#incDirs + 1] = d end
+            linkLibs[#linkLibs + 1] = assert(atomic.find_dep_lib(zDep, { "z" }), "missing libz")
+            depKeys[#depKeys + 1] = zDep.key
+            defines[#defines + 1] = "SUPPORT_LIBZ=1"
+        end
+        if bzDep then
+            for _, d in ipairs(bzDep.includes or {}) do incDirs[#incDirs + 1] = d end
+            linkLibs[#linkLibs + 1] = assert(atomic.find_dep_lib(bzDep, { "bz2" }), "missing libbz2")
+            depKeys[#depKeys + 1] = bzDep.key
+            defines[#defines + 1] = "SUPPORT_LIBBZ2=1"
+        end
 
-        local spec = recipe.define {
-            kind = "cmake",
-            pre_build = function(c)
-                local macros = {
-                    HAVE_STDINT_H = true,
-                    HAVE_INTTYPES_H = true,
-                    HAVE_STDLIB_H = true,
-                    HAVE_STRING_H = true,
-                    HAVE_SYS_STAT_H = true,
-                    HAVE_SYS_TYPES_H = true,
-                    HAVE_UNISTD_H = (targetOs ~= "windows"),
-                    HAVE_DIRENT_H = (targetOs ~= "windows"),
-                    HAVE_STRERROR = true,
-                    HAVE_MEMMOVE = true,
-                    SUPPORT_PCRE2_8 = true,
-                    SUPPORT_LIBZ = (zDep ~= nil),
-                    SUPPORT_LIBBZ2 = (bzDep ~= nil),
-                    PCRE2GREP_BUFSIZE = 20480,
-                    PCRE2GREP_MAX_BUFSIZE = 1048576,
-                }
-                atomic.render_config_h({
-                    output = util.join(c.src, "config.h"),
-                    guard = "PCRE2GREP_CONFIG_H",
-                    macros = macros,
-                })
-                local incs = { '"' .. p8.prefix .. '/include"', '"${CMAKE_CURRENT_SOURCE_DIR}"', '"${CMAKE_CURRENT_SOURCE_DIR}/src"' }
-                local lds = { '"' .. p8.prefix .. '/lib"' }
-                local libs = { "pcre2-8" }
-                if zDep then
-                    incs[#incs + 1] = '"' .. zDep.prefix .. '/include"'
-                    lds[#lds + 1] = '"' .. zDep.prefix .. '/lib"'
-                    libs[#libs + 1] = "z"
-                end
-                if bzDep then
-                    incs[#incs + 1] = '"' .. bzDep.prefix .. '/include"'
-                    lds[#lds + 1] = '"' .. bzDep.prefix .. '/lib"'
-                    libs[#libs + 1] = "bz2"
-                end
-                local staticDef = (p8.linkage == "shared") and "" or "PCRE2_STATIC"
-                c.fs.write(util.join(c.src, "CMakeLists.txt"), string.format([[
-cmake_minimum_required(VERSION 3.16)
-project(pcre2grep LANGUAGES C)
-set(CMAKE_INSTALL_RPATH "%s")
-set(CMAKE_INSTALL_RPATH_USE_LINK_PATH OFF)
-
-add_executable(pcre2grep src/pcre2grep.c)
-target_include_directories(pcre2grep PRIVATE %s)
-target_compile_definitions(pcre2grep PRIVATE HAVE_CONFIG_H %s)
-target_link_directories(pcre2grep PRIVATE %s)
-target_link_libraries(pcre2grep PRIVATE %s)
-install(TARGETS pcre2grep RUNTIME DESTINATION bin)
-]], rpaths, table.concat(incs, " "), staticDef, table.concat(lds, " "), table.concat(libs, " ")))
-            end,
-            cmake = { generator = "Ninja" },
-            exports = { includes = {}, libdirs = {}, libs = {}, binaries = { "@PREFIX@/bin" } },
-        }
-        return spec.build(ctx)
+        return atomic.build_atomic_exe(ctx, {
+            exe_name = "pcre2grep",
+            languages = "C",
+            sources = { util.join(src, "src", "pcre2grep.c") },
+            include_dirs = incDirs,
+            defines = defines,
+            link_libs = linkLibs,
+            dep_keys = depKeys,
+        })
     end,
 }

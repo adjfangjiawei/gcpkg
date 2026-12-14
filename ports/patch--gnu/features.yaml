@@ -4,7 +4,7 @@ version: "2.7.6"
 version_range: "2.6.0..3.99.99"
 license: "GPL-3.0-or-later"
 homepage: "https://savannah.gnu.org/projects/patch/"
-description: "GNU Patch utility pure software port (strictly separated from plugins/acquire/gnu-patch)"
+description: "GNU Patch utility umbrella port (Stage-0 external/OS channels or zero-rebuild source composition of atomic patch--gnu/*)"
 abi_surface: tool
 exports_link_artifacts: false
 default_mode: external
@@ -24,7 +24,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/apt"]
+    build_dependencies: ["plugins/channels/apt", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/apt"
@@ -34,7 +34,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/dnf"]
+    build_dependencies: ["plugins/channels/dnf", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/dnf"
@@ -44,7 +44,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/brew"]
+    build_dependencies: ["plugins/channels/brew", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/brew"
@@ -54,20 +54,13 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/pacman"]
+    build_dependencies: ["plugins/channels/pacman", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/pacman"
       package: "patch"
   source:
-    source:
-      url: "https://ftp.gnu.org/gnu/patch/patch-2.7.6.tar.xz"
-      sha256: "ac610bda97abe0d9f6b7c963255a11dcb196c25e337c61f94e4778d632f1d8fd"
-      strip: 1
-    build_dependencies:
-      - "plugins/acquire/http-tar"
-      - "@compress:xz"
-      - "plugins/systems/autotools[minimal]"
-      - "plugins/recipe"
-    runtime_dependencies: []
+    when: { posix: true }
+    build_dependencies: ["plugins/recipe"]
+    runtime_dependencies: ["ports/patch--gnu/cli"]
 features: {}

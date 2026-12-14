@@ -1,0 +1,19 @@
+schema: 2
+port: ports/7zip--ip7zip/cpp-common
+version: "24.09"
+version_range: "21.0.0..31.99.99"
+license: "LGPL-2.1-or-later"
+homepage: "https://www.7-zip.org"
+description: "Atomic 7-Zip C++ Common & OS abstraction utilities (CPP/Common + CPP/Windows, ZERO makefile.gcc)"
+abi_surface: cxx
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://codeload.github.com/ip7zip/7zip/tar.gz/refs/tags/24.09"
+      strip: 1
+      extract_paths: ["*/CPP/Common/*.cpp", "*/CPP/Windows/*.cpp", "*/C/*.h", "*/CPP/*/*.h"]
+    build_dependencies: ["plugins/acquire/http-tar", "plugins/systems/cmake", "plugins/toolchain/c-toolchain", "plugins/recipe"]
+    consume_dependencies: ["ports/7zip--ip7zip/config"]
+    runtime_dependencies: []
+features: {}

@@ -26,7 +26,9 @@ return {
 
         local function redact(s)
             if type(s) ~= "string" then return s end
-            return (s:gsub("([%w][%w+%.%-]*://)[^/%s]+@", "%1***@"))
+            -- Only redact userinfo inside the authority segment (strictly before first '/', '?', or '#'),
+            -- so URLs like `https://host/pkg@1.0` are NEVER corrupted!
+            return (s:gsub("([%w][%w+%.%-]*://)[^/%s%?#]+@", "%1***@"))
         end
 
         local function split_url(url)
@@ -139,8 +141,8 @@ return {
                 o.no_proxy_list or "",
                 safe_getenv("GCPKG_NO_PROXY") or "",
                 proj and config_val(proj, "no_proxy", f) or "",
-                sc and config_val(sc, "no_proxy", f) or "",
                 sy and config_val(sy, "no_proxy", f) or "",
+                sc and config_val(sc, "no_proxy", f) or "",
             }
             if inheritEnv then
                 for _, ev in ipairs(facts.env_no_proxy_vars or {}) do
@@ -407,11 +409,38 @@ return {
                     local sc = (cliCtx and cliCtx.store and util.join(cliCtx.store.root, ".gcpkg", "config.yaml"))
                                or store_config_path()
                     if sc and cmdFs.isfile(sc) then
-                        local okP, doc = pcall(yaml.parse, cmdFs.read(sc) or "")
-                        if okP and type(doc) == "table" and (doc.proxy ~= nil or doc.no_proxy ~= nil) then
-                            doc.proxy = nil
-                            doc.no_proxy = nil
-                            cmdFs.write(sc, require("gcpkg.json").encode(doc, true) .. "\n")
+                        local rawCfg = (cmdFs.read(sc) or ""):gsub("\r\n", "\n"):gsub("\r", "\n")
+                        local outLines = {}
+                        local inBlock, skipProxyBlock = false, false
+                        local changed = false
+                        for _, line in ipairs(util.split(rawCfg, "\n")) do
+                            local tr = util.trim(line)
+                            if tr == BLOCK_START then
+                                inBlock = true; changed = true
+                            elseif inBlock then
+                                if tr == BLOCK_END then inBlock = false end
+                            elseif skipProxyBlock then
+                                if line:match("^%s+") or tr == "" then
+                                    changed = true
+                                else
+                                    skipProxyBlock = false
+                                    if line:match("^no_proxy%s*:") then
+                                        changed = true
+                                    else
+                                        outLines[#outLines + 1] = line
+                                    end
+                                end
+                            elseif line:match("^proxy%s*:%s*$") then
+                                skipProxyBlock = true; changed = true
+                            elseif line:match("^proxy%s*:") or line:match("^no_proxy%s*:") then
+                                changed = true
+                            else
+                                outLines[#outLines + 1] = line
+                            end
+                        end
+                        if changed then
+                            while #outLines > 0 and outLines[#outLines] == "" do table.remove(outLines) end
+                            cmdFs.write(sc, (#outLines > 0 and (table.concat(outLines, "\n") .. "\n") or ""))
                         end
                     end
                 end

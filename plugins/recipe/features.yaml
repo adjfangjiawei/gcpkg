@@ -17,7 +17,18 @@ default_mode: builtin
 modes:
   builtin:
     build_dependencies: []
-    runtime_dependencies:
+    runtime_dependencies: []
+
+features:
+  default:
+    default: true
+    conflicts: ["meta"]
+    description: "Full source recipe runtime (source-acquire + relocate/text + c-toolchain)"
+    runtime_requires:
       - "plugins/acquire/source-acquire"
       - "plugins/relocate/text"
       - "plugins/toolchain/c-toolchain"
+  meta:
+    default: false
+    conflicts: ["default"]
+    description: "Lightweight zero-toolchain mode for pure umbrella meta ports"

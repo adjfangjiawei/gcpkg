@@ -4,8 +4,11 @@ version: "1.0.0"
 description: "External/source sha256sum CLI hasher plugin backed by ports/coreutils--gnu/sha256sum (decoupled from backing port mode/version/pin)"
 provides:
   - "@hash"
+  - "@hash:sha256"
 default_provider: false
 stage0_fallback: "plugins/acquire/sha256-core"
+stage0_dep_overrides:
+  "ports/coreutils--gnu/sha256sum": { mode: "external" }
 cache_impact: transport
 permissions:
   exec: true

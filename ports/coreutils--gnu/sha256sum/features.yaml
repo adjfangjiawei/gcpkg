@@ -4,7 +4,7 @@ version: "9.6"
 version_range: "8.30.0..11.99.99"
 license: "GPL-3.0-or-later"
 homepage: "https://www.gnu.org/software/coreutils/"
-description: "Atomic GNU sha256sum CLI digest utility (builds/binds ONLY sha256sum)"
+description: "Atomic GNU sha256sum CLI digest utility (self-declared single-target build, ZERO ./configure)"
 abi_surface: tool
 exports_link_artifacts: false
 default_mode: external
@@ -17,58 +17,48 @@ modes:
     build_dependencies: ["plugins/channels/external"]
     runtime_dependencies: []
     probe:
-      binaries: ["sha256sum"]
-      version_cmd: ["sha256sum", "--version"]
+      any_of_binaries: ["sha256sum", "gsha256sum"]
+      version_cmd: ["@first", "--version"]
       version_pattern: "coreutils%) ([%d%.]+)"
   apt:
     when: { os: "linux" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/apt"]
+    build_dependencies: ["plugins/channels/apt", "plugins/recipe"]
     runtime_dependencies: []
-    channel:
-      provider: "plugins/channels/apt"
-      package: "coreutils"
+    channel: { provider: "plugins/channels/apt", package: "coreutils" }
   dnf:
     when: { os: "linux" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/dnf"]
+    build_dependencies: ["plugins/channels/dnf", "plugins/recipe"]
     runtime_dependencies: []
-    channel:
-      provider: "plugins/channels/dnf"
-      package: "coreutils"
+    channel: { provider: "plugins/channels/dnf", package: "coreutils" }
   brew:
     when: { os: "macos" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/brew"]
+    build_dependencies: ["plugins/channels/brew", "plugins/recipe"]
     runtime_dependencies: []
-    channel:
-      provider: "plugins/channels/brew"
-      package: "coreutils"
+    channel: { provider: "plugins/channels/brew", package: "coreutils" }
   pacman:
     when: { os: "linux" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/pacman"]
+    build_dependencies: ["plugins/channels/pacman", "plugins/recipe"]
     runtime_dependencies: []
-    channel:
-      provider: "plugins/channels/pacman"
-      package: "coreutils"
+    channel: { provider: "plugins/channels/pacman", package: "coreutils" }
   source:
     when: { posix: true }
     source:
       url: "https://ftp.gnu.org/gnu/coreutils/coreutils-9.6.tar.xz"
       strip: 1
-    build_dependencies:
-      - "plugins/acquire/http-tar"
-      - "@compress:xz"
-      - "plugins/systems/autotools[minimal]"
-      - "plugins/recipe"
+      extract_paths: ["*/src/digest.c", "*/src/*.h"]
+    build_dependencies: ["plugins/acquire/http-tar[xz]", "plugins/systems/cmake", "plugins/toolchain/c-toolchain", "plugins/recipe"]
+    consume_dependencies: ["ports/coreutils--gnu/config", "ports/coreutils--gnu/gnulib-min"]
     runtime_dependencies: []
 features: {}

@@ -1,10 +1,26 @@
--- Pure zero-rebuild umbrella composition for `ports/nghttp2`.
+-- Pure zero-rebuild umbrella composition for `ports/nghttp2` (forwards libnghttp2 exports for downstream compatibility).
+local util = require("gcpkg.util")
+
 return {
     build = function(ctx)
         if ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.provider then
-            local ch = ctx.use(ctx.mode_def.channel.provider)
-            return ch.install(ctx, ctx.mode_def.channel, { version_range = ctx.doc and ctx.doc.version_range })
+            return ctx.use("plugins/recipe").install_channel(ctx)
         end
-        return ctx.use("plugins/recipe").meta({}).build(ctx)
+        local res = ctx.use("plugins/recipe").meta({}).build(ctx)
+        local lib = ctx.dep("ports/nghttp2/libnghttp2")
+        if lib then
+            res.includes = lib.includes
+            res.libdirs = lib.libdirs
+            res.libs = lib.libs
+            res.defines = lib.defines
+            res.linkage = lib.linkage
+            res.cmake_package = lib.cmake_package
+            res.cmake_target = lib.cmake_target
+            res.pc_name = lib.pc_name
+            if lib.prefix then
+                res.pkgconfig_dirs = { util.join(lib.prefix, "lib", "pkgconfig") }
+            end
+        end
+        return res
     end,
 }

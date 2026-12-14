@@ -1,0 +1,21 @@
+schema: 2
+port: ports/coreutils--gnu/install
+version: "9.6"
+version_range: "8.30.0..11.99.99"
+license: "GPL-3.0-or-later"
+homepage: "https://www.gnu.org/software/coreutils/"
+description: "Atomic GNU install CLI file installation utility (self-declared single-target build, ZERO ./configure)"
+abi_surface: tool
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    when: { posix: true }
+    source:
+      url: "https://ftp.gnu.org/gnu/coreutils/coreutils-9.6.tar.xz"
+      strip: 1
+      extract_paths: ["*/src/install.c", "*/src/copy.c", "*/src/cp-hash.c", "*/src/prog-fprintf.c", "*/src/force-link.c", "*/src/selinux.c", "*/src/*.h"]
+    build_dependencies: ["plugins/acquire/http-tar[xz]", "plugins/systems/cmake", "plugins/toolchain/c-toolchain", "plugins/recipe"]
+    consume_dependencies: ["ports/coreutils--gnu/config", "ports/coreutils--gnu/gnulib-min"]
+    runtime_dependencies: []
+features: {}

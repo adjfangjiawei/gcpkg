@@ -1,41 +1,44 @@
--- Atomic `ports/expat--libexpat/xmlwf`: links installed `ports/expat--libexpat/libexpat` (ZERO rebuild!).
+-- Atomic `ports/expat--libexpat/xmlwf`: out-of-tree CLI build linking `ports/expat--libexpat/libexpat`.
 local util = require("gcpkg.util")
+local common = load_local("../_common.lua")
 
 return {
+    resolve_inputs = common.resolve_inputs,
     build = function(ctx)
+        if ctx.mode and ctx.mode ~= "source" then
+            local ext = ctx.use("plugins/channels/external")
+            return ext.bind_external(ctx, ctx.mode_def and ctx.mode_def.probe or {})
+        end
         local recipe = ctx.use("plugins/recipe")
+        local tc = ctx.use("plugins/toolchain/c-toolchain")
         local atomic = recipe.atomic
-        local lib = assert(ctx.dep("ports/expat--libexpat/libexpat"), "missing ports/expat--libexpat/libexpat")
-        local targetOs = (ctx.target_facts and ctx.target_facts.os) or "linux"
-        local rpaths = table.concat(atomic.rpath_for_deps({ os = targetOs }, { lib.key }), ";")
-        local fmap = (targetOs == "windows") and "xmlwf/win32filemap.c" or "xmlwf/unixfilemap.c"
+        local prof = tc.target_profile(ctx.target_facts)
 
-        local spec = recipe.define {
-            kind = "cmake",
-            pre_build = function(c)
-                c.fs.write(util.join(c.src, "CMakeLists.txt"), string.format([[
-cmake_minimum_required(VERSION 3.16)
-project(xmlwf LANGUAGES C)
-set(CMAKE_INSTALL_RPATH "%s")
-set(CMAKE_INSTALL_RPATH_USE_LINK_PATH OFF)
+        local src = recipe.acquire_source(ctx)
+        local cfgDep = assert(ctx.dep("ports/expat--libexpat/config"), "missing ports/expat--libexpat/config")
+        local libDep = assert(ctx.dep("ports/expat--libexpat/libexpat"), "missing ports/expat--libexpat/libexpat")
+        local cfgInc = (cfgDep.includes and cfgDep.includes[1]) or util.join(cfgDep.prefix, "include")
+        local libPath = assert(atomic.find_dep_lib(libDep, { "expat" }), "missing libexpat")
 
-add_executable(xmlwf
-  xmlwf/xmlwf.c xmlwf/xmlfile.c xmlwf/codepage.c xmlwf/xmlmime.c %s
-)
-target_include_directories(xmlwf PRIVATE
-  "%s/include"
-  "${CMAKE_CURRENT_SOURCE_DIR}/lib"
-  "${CMAKE_CURRENT_SOURCE_DIR}/xmlwf"
-)
-target_compile_definitions(xmlwf PRIVATE HAVE_EXPAT_CONFIG_H)
-target_link_directories(xmlwf PRIVATE "%s/lib")
-target_link_libraries(xmlwf PRIVATE expat)
-install(TARGETS xmlwf RUNTIME DESTINATION bin)
-]], rpaths, fmap, lib.prefix, lib.prefix))
-            end,
-            cmake = { generator = "Ninja" },
-            exports = { includes = {}, libdirs = {}, libs = {}, binaries = { "@PREFIX@/bin" } },
+        local fmap = (prof.os == "windows") and "xmlwf/win32filemap.c" or "xmlwf/unixfilemap.c"
+        local sources = {
+            util.join(src, "xmlwf", "xmlwf.c"),
+            util.join(src, "xmlwf", "xmlfile.c"),
+            util.join(src, "xmlwf", "codepage.c"),
+            util.join(src, "xmlwf", "xmlmime.c"),
+            util.join(src, fmap),
         }
-        return spec.build(ctx)
+        local defines = { "HAVE_EXPAT_CONFIG_H" }
+        if libDep.linkage ~= "shared" then defines[#defines + 1] = "XML_STATIC" end
+
+        return atomic.build_atomic_exe(ctx, {
+            exe_name = "xmlwf",
+            languages = "C",
+            sources = sources,
+            include_dirs = { cfgInc, util.join(src, "lib"), util.join(src, "xmlwf") },
+            defines = defines,
+            link_libs = { libPath },
+            dep_keys = { libDep.key },
+        })
     end,
 }

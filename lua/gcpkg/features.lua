@@ -401,7 +401,10 @@ local function normalize_mode_def(name, def)
     out.stage0_fallback = def.stage0_fallback
     out.stage0_dep_overrides = type(def.stage0_dep_overrides) == "table" and util.deepcopy(def.stage0_dep_overrides) or nil
     out.supports_features = def.supports_features -- "*" or list of feature names
-    out.provides_features = type(def.provides_features) == "table" and util.deepcopy(def.provides_features) or nil
+    local pf = type(def.provides_features) == "table" and def.provides_features
+        or (type(def.channel) == "table" and type(def.channel.provides_features) == "table" and def.channel.provides_features)
+        or nil
+    out.provides_features = pf and util.deepcopy(pf) or nil
     out.raw = def
     return out
 end

@@ -1,0 +1,36 @@
+schema: 2
+port: ports/libb2--blake2/blake2b
+version: "0.98.1"
+version_range: "0.97.0..1.99.99"
+license: "CC0-1.0"
+homepage: "https://github.com/BLAKE2/libb2"
+description: "Atomic BLAKE2b cryptographic hash algorithm (blake2b-ref.c only, ZERO upstream ./configure)"
+url_template: "https://github.com/BLAKE2/libb2/releases/download/v{version}/libb2-{version}.tar.gz"
+abi_surface: c
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://github.com/BLAKE2/libb2/releases/download/v0.98.1/libb2-0.98.1.tar.gz"
+      strip: 1
+      extract_paths:
+        - "*/src/blake2.h"
+        - "*/src/blake2-impl.h"
+        - "*/src/blake2b-ref.c"
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/libb2--blake2/headers"
+    runtime_dependencies: []
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static libblake2b.a"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared libblake2b.so / libblake2b.dylib"

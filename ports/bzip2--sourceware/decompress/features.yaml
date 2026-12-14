@@ -1,0 +1,40 @@
+schema: 2
+port: ports/bzip2--sourceware/decompress
+version: "1.0.8"
+version_range: "1.0.0..6.99.99"
+license: "bzip2-1.0.6"
+homepage: "https://sourceware.org/bzip2/"
+description: "Atomic bzip2 BWT/Huffman decompressor (decompress.c)"
+url_template: "https://sourceware.org/pub/bzip2/bzip2-{version}.tar.gz"
+abi_surface: c
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz"
+      sha256: "ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269"
+      strip: 1
+      extract_paths:
+        - "*/decompress.c"
+        - "*/bzlib_private.h"
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/bzip2--sourceware/headers"
+      - "ports/bzip2--sourceware/tables"
+      - "ports/bzip2--sourceware/huffman"
+    runtime_dependencies:
+      - "ports/bzip2--sourceware/tables"
+      - "ports/bzip2--sourceware/huffman"
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static libbz2_decompress.a"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared libbz2_decompress.so / .dylib"

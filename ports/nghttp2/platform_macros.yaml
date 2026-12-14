@@ -1,0 +1,38 @@
+# Layered pure-platform facts for `ports/nghttp2/config` (L0 — ZERO feature flags).
+macros:
+  base:
+    HAVE_INTTYPES_H: 1
+    HAVE_LIMITS_H: 1
+    HAVE_STDINT_H: 1
+    HAVE_STDLIB_H: 1
+    HAVE_STRING_H: 1
+    HAVE_SYS_TYPES_H: 1
+    HAVE_TIME_H: 1
+    HAVE_FCNTL_H: 1
+    HAVE_DECL_STRNDUP: 1
+  posix:
+    HAVE_ARPA_INET_H: 1
+    HAVE_NETINET_IN_H: 1
+    HAVE_SYS_SOCKET_H: 1
+    HAVE_UNISTD_H: 1
+    HAVE_DECL_INITGROUPS: 1
+    HAVE_DECL_CLOCK_GETTIME: 1
+    HAVE_TIMEGM: 1
+  os:
+    windows:
+      HAVE_WINSOCK2_H: 1
+      HAVE_WS2TCPIP_H: 1
+      HAVE_DECL_STRNDUP: 0
+      HAVE_DECL_CLOCK_GETTIME: 0
+      HAVE_TIMEGM: 0
+    macos:
+      HAVE_ARPA_INET_H: 1
+      HAVE_NETINET_IN_H: 1
+  bits:
+    "32":
+      SIZEOF_INT_P: 4
+    "64":
+      SIZEOF_INT_P: 8
+  endian:
+    big:
+      WORDS_BIGENDIAN: 1

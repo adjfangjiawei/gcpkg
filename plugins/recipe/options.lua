@@ -52,14 +52,7 @@ local function parse_scalar(s)
 end
 
 function M.short_hash(text)
-    local s = tostring(text or "")
-    local h1, h2 = 0x811c9dc5, 0x050c5d1f
-    for i = 1, #s do
-        local b = s:byte(i)
-        h1 = ((h1 ~ b) * 0x01000193) & 0xffffffff
-        h2 = ((h2 ~ (b + (i & 0xff))) * 0x01000193) & 0xffffffff
-    end
-    return string.format("%08x%04x", h1, h2 & 0xffff)
+    return util.canonical_hash("gcpkg.options.str.v1", tostring(text or "")):sub(1, 16)
 end
 
 function M.normalize_port(raw)
@@ -189,9 +182,10 @@ end
 function M.variant_hash(opt, extraTag)
     local sub = M.build_subset(opt)
     if next(sub) == nil and (not extraTag or extraTag == "") then return nil end
-    local payload = json.encode(sub)
-    if extraTag and extraTag ~= "" then payload = payload .. "|" .. tostring(extraTag) end
-    return M.short_hash(payload)
+    return util.canonical_hash("gcpkg.options.v1", {
+        subset = sub,
+        extra = (extraTag and extraTag ~= "") and tostring(extraTag) or "",
+    }):sub(1, 16)
 end
 
 local function arg_matches_removal(arg, pattern)

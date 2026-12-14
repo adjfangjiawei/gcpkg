@@ -2,6 +2,7 @@ schema: 2
 port: plugins/arch/loongarch64
 version: "1.0.0"
 description: "CPU architecture factor plugin for LoongArch64 (lp64d ABI, LA464/LA664, LSX/LASX vector probing, 16K page aware)"
+artifact_profile: none
 provides:
   - "@arch"
   - "@arch:loongarch64"

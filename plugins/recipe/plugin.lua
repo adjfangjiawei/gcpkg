@@ -12,12 +12,37 @@ local util = require("gcpkg.util")
 return {
     init = function(scope, manifest)
         local fs = scope:fs()
-        local tc = scope:use("plugins/toolchain/c-toolchain")
-        local acquire = scope:use("plugins/acquire/source-acquire")
-        local textReloc = scope:use("plugins/relocate/text")
         local optionsMod = load_local("options.lua")
         local atomicFactory = load_local("atomic.lua")
-        local atomic = atomicFactory(scope, tc)
+        local _tc, _acquire, _textReloc, _atomic
+        local function get_tc()
+            if not _tc and scope:has("plugins/toolchain/c-toolchain") then
+                _tc = scope:use("plugins/toolchain/c-toolchain")
+            end
+            return _tc
+        end
+        local function get_acquire()
+            if not _acquire and scope:has("plugins/acquire/source-acquire") then
+                _acquire = scope:use("plugins/acquire/source-acquire")
+            end
+            return _acquire
+        end
+        local function get_text_reloc()
+            if not _textReloc and scope:has("plugins/relocate/text") then
+                _textReloc = scope:use("plugins/relocate/text")
+            end
+            return _textReloc
+        end
+        local function get_atomic()
+            if not _atomic then
+                _atomic = atomicFactory(scope, get_tc())
+            end
+            return _atomic
+        end
+        local tc = get_tc()
+        local acquire = get_acquire()
+        local textReloc = get_text_reloc()
+        local atomic = get_atomic()
 
         local function copy_tree(src, dst)
             if fs.isdir(src) then
@@ -119,6 +144,7 @@ return {
                 has = function(_, cap) return ctx.has and ctx.has(cap) or false end,
                 use = function(_, cap) return ctx.use(cap) end,
                 service = function(_, cat, name) return ctx.service and ctx.service(cat, name) or nil end,
+                collect = function(_, ev, ...) return ctx.hooks and ctx.hooks(ev, ...) or {} end,
             }
         end
 
@@ -126,6 +152,13 @@ return {
             local mode = ctx.mode or "source"
             if mode == "source" or mode == "builtin" then return nil end
             local modeSpec = ctx.mode_def or (ctx.meta and ctx.meta.modes and ctx.meta.modes[mode]) or nil
+            -- Check explicit `modeSpec.channel.provider` FIRST so `modes.external.channel.provider`
+            -- (e.g. `plugins/channels/pkgconfig`) is honored rather than hardcoded to `channels/external`!
+            if modeSpec and type(modeSpec.channel) == "table" and modeSpec.channel.provider then
+                local ch = ctx.use(modeSpec.channel.provider)
+                local installFn = ch.install or ch.install_pkg
+                return installFn(ctx, modeSpec.channel, { version_range = ctx.doc and ctx.doc.version_range })
+            end
             if mode == "external" then
                 local ext = ctx.use("plugins/channels/external")
                 local probe = (modeSpec and modeSpec.probe) or spec.external_probe or {}
@@ -139,19 +172,51 @@ return {
                 local acq = ctx.use("plugins/acquire/source-acquire")
                 local dest = acq.prepare(srcSpec, ctx.prefix, {
                     scope = make_ctx_scope(ctx),
+                    fs = ctx.fs,
                     cache_dir = ctx.cache_dir,
                     port_dir = ctx.port_dir,
                     log = ctx.log,
+                    offline = ctx.offline,
+                    frozen = ctx.frozen,
+                    version = ctx.version,
+                    default_version = ctx.doc and ctx.doc.version,
+                    url_template = (ctx.doc and ctx.doc.raw and ctx.doc.raw.url_template) or (ctx.meta and ctx.meta.url_template),
                 })
                 local bins = fs.isdir(util.join(dest, "bin")) and { util.join(dest, "bin") } or {}
                 local incs = fs.isdir(util.join(dest, "include")) and { util.join(dest, "include") } or {}
                 local libs = fs.isdir(util.join(dest, "lib")) and { util.join(dest, "lib") } or {}
                 return { binaries = bins, includes = incs, libdirs = libs }
             end
-            if modeSpec and type(modeSpec.channel) == "table" and modeSpec.channel.provider then
-                local ch = ctx.use(modeSpec.channel.provider)
-                local installFn = ch.install or ch.install_pkg
-                return installFn(ctx, modeSpec.channel, { version_range = ctx.doc and ctx.doc.version_range })
+            return nil
+        end
+
+        local function source_opts_for(ctx)
+            return {
+                scope = make_ctx_scope(ctx),
+                fs = ctx.fs,
+                cache_dir = ctx.cache_dir,
+                port_dir = ctx.port_dir,
+                log = ctx.log,
+                offline = ctx.offline,
+                frozen = ctx.frozen,
+                version = ctx.version,
+                default_version = ctx.doc and ctx.doc.version,
+                url_template = (ctx.doc and ctx.doc.raw and ctx.doc.raw.url_template)
+                    or (ctx.meta and ctx.meta.url_template),
+            }
+        end
+
+        local function resolve_recipe_inputs(spec, ctx)
+            local mode = ctx.mode or "source"
+            if mode ~= "source" and mode ~= "binary" then return nil end
+            local srcSpec = (ctx.mode_def and ctx.mode_def.source)
+                or (ctx.meta and ctx.meta.modes and ctx.meta.modes[mode] and ctx.meta.modes[mode].source)
+                or spec.source
+            if type(srcSpec) ~= "table" then return nil end
+            local acq = (ctx.has and ctx.has("plugins/acquire/source-acquire") and ctx.use("plugins/acquire/source-acquire"))
+                or get_acquire()
+            if acq and type(acq.resolve_inputs) == "function" then
+                return acq.resolve_inputs(srcSpec, source_opts_for(ctx))
             end
             return nil
         end
@@ -162,13 +227,9 @@ return {
                 or spec.source
             if srcSpec and (not ctx.src or not fs.isdir(ctx.src)) then
                 local acq = ctx.use("plugins/acquire/source-acquire")
-                ctx.src = acq.prepare(srcSpec, ctx.src_dir or ctx.build_dir, {
-                    scope = make_ctx_scope(ctx),
-                    cache_dir = ctx.cache_dir,
-                    port_dir = ctx.port_dir,
-                    log = ctx.log,
-                    offline = ctx.offline,
-                })
+                local srcDir, srcMeta = acq.prepare(srcSpec, ctx.src_dir or ctx.build_dir, source_opts_for(ctx))
+                ctx.src = srcDir
+                ctx.source_meta = srcMeta
             elseif not ctx.src then
                 ctx.src = ctx.src_dir
             end
@@ -190,15 +251,27 @@ return {
             -- Ensure source is fetched & extracted into `ctx.src_dir` when `source` exists.
             prepare_source(spec, ctx)
 
-            -- Inject hermetic C/C++ toolchain env while preserving activated PATH & merging PKG_CONFIG_PATH
-            local tcEnv = tc.build_env(ctx)
-            local prevPc = ctx.env and ctx.env.PKG_CONFIG_PATH
-            local sep = util.path_sep()
-            ctx.env = util.merge(ctx.env or {}, tcEnv)
-            if prevPc and prevPc ~= "" and tcEnv.PKG_CONFIG_PATH and tcEnv.PKG_CONFIG_PATH ~= "" then
-                ctx.env.PKG_CONFIG_PATH = tcEnv.PKG_CONFIG_PATH .. sep .. prevPc
-            elseif prevPc and prevPc ~= "" then
-                ctx.env.PKG_CONFIG_PATH = prevPc
+            -- Inject hermetic C/C++ toolchain env while preserving activated PATH & merging PKG_CONFIG_PATH!
+            local activeTc = tc or (ctx.has and ctx.has("plugins/toolchain/c-toolchain") and ctx.use("plugins/toolchain/c-toolchain"))
+            if activeTc then
+                local tcEnv = activeTc.build_env(ctx)
+                local prevPath = ctx.env and ctx.env.PATH
+                local prevPc = ctx.env and ctx.env.PKG_CONFIG_PATH
+                local sep = util.path_sep()
+                ctx.env = util.merge(ctx.env or {}, tcEnv)
+                if prevPath and prevPath ~= "" and tcEnv.PATH and tcEnv.PATH ~= "" then
+                    ctx.env.PATH = table.concat(util.uniq(util.concat(
+                        util.split_path_list(tcEnv.PATH),
+                        util.split_path_list(prevPath)
+                    )), sep)
+                elseif prevPath and prevPath ~= "" then
+                    ctx.env.PATH = prevPath
+                end
+                if prevPc and prevPc ~= "" and tcEnv.PKG_CONFIG_PATH and tcEnv.PKG_CONFIG_PATH ~= "" then
+                    ctx.env.PKG_CONFIG_PATH = tcEnv.PKG_CONFIG_PATH .. sep .. prevPc
+                elseif prevPc and prevPc ~= "" then
+                    ctx.env.PKG_CONFIG_PATH = prevPc
+                end
             end
 
             local impl = resolve_build_system(ctx, kind)
@@ -216,7 +289,7 @@ return {
             end
             local cfg = spec[kind] or {}
             local srcDir = opt.source_subdir and util.join(ctx.src, opt.source_subdir)
-                or (cfg.source and util.join(ctx.src, cfg.source) or ctx.src)
+                or (cfg.source and (util.isabs(cfg.source) and cfg.source or util.join(ctx.src, cfg.source)) or ctx.src)
             local rawArgs = util.concat(util.deepcopy(cfg.args or {}), featureArgs or {})
             return impl.all(util.merge(cfg, {
                 name = spec.name or ctx.name,
@@ -259,13 +332,13 @@ return {
                     binaries = expand(ctx, expSpec.binaries),
                     compdb_files = util.concat(result.compdb_files or {}, expSpec.compdb_files or {}),
                 }
-                if #out.includes == 0 and fs.isdir(util.join(ctx.prefix, "include")) then
+                if expSpec.includes == nil and #out.includes == 0 and fs.isdir(util.join(ctx.prefix, "include")) then
                     out.includes = { util.join(ctx.prefix, "include") }
                 end
-                if #out.libdirs == 0 and fs.isdir(auto_lib_dir(ctx)) then
+                if expSpec.libdirs == nil and #out.libdirs == 0 and fs.isdir(auto_lib_dir(ctx)) then
                     out.libdirs = { auto_lib_dir(ctx) }
                 end
-                if #out.binaries == 0 and fs.isdir(util.join(ctx.prefix, "bin")) then
+                if expSpec.binaries == nil and #out.binaries == 0 and fs.isdir(util.join(ctx.prefix, "bin")) then
                     out.binaries = { util.join(ctx.prefix, "bin") }
                 end
                 return out
@@ -274,6 +347,7 @@ return {
                 name = spec.name,
                 version = spec.version,
                 _recipe_kind = kind,
+                resolve_inputs = function(ctx) return resolve_recipe_inputs(spec, ctx) end,
                 build = run_build,
             }
         end
@@ -288,12 +362,7 @@ return {
                     or spec.source
                 if srcSpec and (not ctx.src or not fs.isdir(ctx.src)) then
                     local acq = ctx.use("plugins/acquire/source-acquire")
-                    ctx.src = acq.prepare(srcSpec, ctx.src_dir or ctx.build_dir, {
-                        scope = make_ctx_scope(ctx),
-                        cache_dir = ctx.cache_dir,
-                        port_dir = ctx.port_dir,
-                        log = ctx.log,
-                    })
+                    ctx.src = acq.prepare(srcSpec, ctx.src_dir or ctx.build_dir, source_opts_for(ctx))
                 elseif not ctx.src then
                     ctx.src = ctx.src_dir
                 end
@@ -332,7 +401,8 @@ return {
                         lines[#lines + 1] = "int main(void) { return 0; }"
                         fs.mkdirs(ctx.build_dir)
                         fs.write(probe, table.concat(lines, "\n") .. "\n")
-                        local tcEnv = tc.build_env(ctx)
+                        local activeTc = tc or (ctx.has and ctx.has("plugins/toolchain/c-toolchain") and ctx.use("plugins/toolchain/c-toolchain"))
+                        local tcEnv = activeTc and activeTc.build_env(ctx) or {}
                         local depIncs = { incdir }
                         for _, m in ipairs(ctx.deps and ctx.deps() or {}) do
                             for _, d in ipairs(m.includes or {}) do depIncs[#depIncs + 1] = d end
@@ -419,6 +489,9 @@ return {
             options = optionsMod,
             acquire = acquire,
             relocate_text = textReloc,
+            resolve_inputs = function(ctx) return resolve_recipe_inputs({}, ctx) end,
+            acquire_source = function(ctx) return prepare_source({}, ctx) end,
+            install_channel = function(ctx) return run_non_source_mode({}, ctx) end,
         }
         setmetatable(api, {
             __index = function(_, kind)

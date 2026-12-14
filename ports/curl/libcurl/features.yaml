@@ -4,7 +4,7 @@ version: "8.13.0"
 version_range: "8.0.0..13.99.99"
 license: "curl"
 homepage: "https://curl.se"
-description: "Atomic libcurl multi-protocol URL transfer C library (zero CLI rebuild)"
+description: "Thin-assembled libcurl multi-protocol URL transfer C library from 44 functional atoms (zero atom C recompilation)"
 abi_surface: c
 default_mode: source
 modes:
@@ -12,18 +12,18 @@ modes:
     scope: system
     portable: false
     mutates_host: false
-    build_dependencies: ["plugins/channels/pkgconfig"]
+    build_dependencies: ["plugins/channels/pkgconfig", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/pkgconfig"
       package: "libcurl"
-      provides_features: ["static", "shared", "openssl", "zlib", "zstd", "brotli", "http2", "ssh", "ipv6"]
+      provides_features: ["static", "shared", "openssl", "zlib", "zstd", "http2", "ssh", "ipv6"]
   apt:
     when: { os: "linux" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/apt"]
+    build_dependencies: ["plugins/channels/apt", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/apt"
@@ -34,7 +34,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/dnf"]
+    build_dependencies: ["plugins/channels/dnf", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/dnf"
@@ -45,77 +45,139 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/brew"]
+    build_dependencies: ["plugins/channels/brew", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/brew"
       package: "curl"
-      provides_features: ["static", "shared", "openssl", "zlib", "zstd", "brotli", "http2", "ssh", "ipv6"]
+      provides_features: ["static", "shared", "openssl", "zlib", "zstd", "http2", "ssh", "ipv6"]
   pacman:
     when: { os: "linux" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/pacman"]
+    build_dependencies: ["plugins/channels/pacman", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/pacman"
       package: "curl"
-      provides_features: ["static", "shared", "openssl", "zlib", "zstd", "brotli", "http2", "ssh", "ipv6"]
+      provides_features: ["static", "shared", "openssl", "zlib", "zstd", "http2", "ssh", "ipv6"]
   source:
     source:
       url: "https://curl.se/download/curl-8.13.0.tar.gz"
       sha256: "c261a4db579b289a7501565497658bbd52d3138fdbaccf1490fa918129ab45bc"
       strip: 1
       extract_paths:
-        - "*/CMakeLists.txt"
-        - "*/CMake/*"
-        - "*/include/*"
-        - "*/lib/*"
-        - "*/packages/*"
-        - "*/COPYING"
-        - "*/libcurl.pc.in"
-        - "*/curl-config.in"
-        - "*/scripts/mk-ca-bundle.pl"
+        - "*/lib/url.c"
+        - "*/lib/version.c"
+        - "*/lib/setopt.c"
+        - "*/lib/easyoptions.c"
+        - "*/lib/easygetopt.c"
     build_dependencies:
       - "plugins/acquire/http-tar"
       - "plugins/systems/cmake"
       - "plugins/toolchain/c-toolchain"
       - "plugins/recipe"
+    consume_dependencies:
+      - "ports/curl/config"
+      - "ports/curl/curlx"
+      - "ports/curl/containers"
+      - "ports/curl/mprintf"
+      - "ports/curl/parsedate"
+      - "ports/curl/rand"
+      - "ports/curl/speedcheck"
+      - "ports/curl/thrdqueue"
+      - "ports/curl/netrc"
+      - "ports/curl/urlapi"
+      - "ports/curl/cookie"
+      - "ports/curl/mime"
+      - "ports/curl/hsts"
+      - "ports/curl/altsvc"
+      - "ports/curl/pingpong"
+      - "ports/curl/cfilters"
+      - "ports/curl/transfer"
+      - "ports/curl/vdns"
+      - "ports/curl/vauth-basic"
+      - "ports/curl/vauth-digest"
+      - "ports/curl/vauth-ntlm"
+      - "ports/curl/vauth-sasl"
+      - "ports/curl/vauth-spnego"
+      - "ports/curl/vauth-oauth2"
+      - "ports/curl/vauth-sigv4"
+      - "ports/curl/vquic"
+      - "ports/curl/easy"
     runtime_dependencies: []
 features:
-  static:
-    default: true
-    conflicts: ["shared"]
-    description: "Build static libcurl.a"
-  shared:
-    default: false
-    conflicts: ["static"]
-    description: "Build shared libcurl.so / libcurl.dylib"
+  static: { default: true, conflicts: ["shared"], description: "Assemble static libcurl.a" }
+  shared: { default: false, conflicts: ["static"], description: "Assemble shared libcurl.so / .dylib" }
   openssl:
     default: true
-    description: "Enable TLS via atomic ports/openssl/ssl"
-    runtime_requires: ["ports/openssl/ssl"]
+    conflicts: ["no-openssl"]
+    description: "Enable TLS via ports/curl/vtls + ports/openssl/{ssl,crypto}"
+    consume_requires: ["ports/curl/vtls"]
+    runtime_requires: ["ports/openssl/ssl", "ports/openssl/crypto"]
+  no-openssl: { default: false, conflicts: ["openssl"], description: "Disable OpenSSL TLS backend" }
   zlib:
     default: true
-    description: "Enable gzip/deflate via ports/zlib--madler"
-    runtime_requires: ["ports/zlib--madler"]
+    conflicts: ["no-zlib"]
+    description: "Enable gzip/deflate content encoding via ports/zlib--madler/libz"
+    consume_requires: ["ports/curl/encoding[zlib]"]
+    runtime_requires: ["ports/zlib--madler/libz"]
+  no-zlib:
+    default: false
+    conflicts: ["zlib"]
+    description: "Disable gzip/deflate decoding"
+    consume_requires: ["ports/curl/encoding[no-zlib]"]
   zstd:
     default: true
+    conflicts: ["no-zstd"]
     description: "Enable zstd content encoding via ports/zstd--facebook/libzstd"
+    consume_requires: ["ports/curl/encoding[zstd]"]
     runtime_requires: ["ports/zstd--facebook/libzstd"]
-  brotli:
+  no-zstd:
     default: false
-    description: "Enable Brotli content encoding via ports/brotli--google/dec"
-    runtime_requires: ["ports/brotli--google/dec"]
+    conflicts: ["zstd"]
+    description: "Disable zstd decoding"
+    consume_requires: ["ports/curl/encoding[no-zstd]"]
   http2:
-    default: false
-    description: "Enable HTTP/2 via ports/nghttp2/libnghttp2"
+    default: true
+    conflicts: ["no-http2"]
+    description: "Enable HTTP/2 via ports/curl/proto-http[http2] + ports/curl/proxy[http2] + ports/nghttp2/libnghttp2"
+    consume_requires: ["ports/curl/proto-http[http2]", "ports/curl/proxy[http2]"]
     runtime_requires: ["ports/nghttp2/libnghttp2"]
+  no-http2:
+    default: false
+    conflicts: ["http2"]
+    description: "HTTP/1.x only without nghttp2"
+    consume_requires: ["ports/curl/proto-http[no-http2]", "ports/curl/proxy[no-http2]"]
   ssh:
     default: false
-    description: "Enable SCP/SFTP via ports/libssh2"
-    runtime_requires: ["ports/libssh2"]
-  ipv6:
-    default: true
-    description: "Enable IPv6 support"
+    description: "Enable SCP/SFTP via ports/curl/vssh + ports/libssh2/lib"
+    consume_requires: ["ports/curl/vssh"]
+    runtime_requires: ["ports/libssh2/lib"]
+  ipv6: { default: true, description: "Enable IPv6 support" }
+  ftp: { default: true, conflicts: ["no-ftp"], description: "Include FTP/FTPS protocol atom", consume_requires: ["ports/curl/proto-ftp"] }
+  no-ftp: { default: false, conflicts: ["ftp"], description: "Omit FTP/FTPS protocol atom" }
+  file: { default: true, conflicts: ["no-file"], description: "Include file:// protocol atom", consume_requires: ["ports/curl/proto-file"] }
+  no-file: { default: false, conflicts: ["file"], description: "Omit file:// protocol atom" }
+  smtp: { default: true, conflicts: ["no-smtp"], description: "Include SMTP/SMTPS protocol atom", consume_requires: ["ports/curl/proto-smtp"] }
+  no-smtp: { default: false, conflicts: ["smtp"], description: "Omit SMTP/SMTPS protocol atom" }
+  imap: { default: true, conflicts: ["no-imap"], description: "Include IMAP/IMAPS protocol atom", consume_requires: ["ports/curl/proto-imap"] }
+  no-imap: { default: false, conflicts: ["imap"], description: "Omit IMAP/IMAPS protocol atom" }
+  pop3: { default: true, conflicts: ["no-pop3"], description: "Include POP3/POP3S protocol atom", consume_requires: ["ports/curl/proto-pop3"] }
+  no-pop3: { default: false, conflicts: ["pop3"], description: "Omit POP3/POP3S protocol atom" }
+  tftp: { default: true, conflicts: ["no-tftp"], description: "Include TFTP protocol atom", consume_requires: ["ports/curl/proto-tftp"] }
+  no-tftp: { default: false, conflicts: ["tftp"], description: "Omit TFTP protocol atom" }
+  rtsp: { default: true, conflicts: ["no-rtsp"], description: "Include RTSP/RTMP protocol atom", consume_requires: ["ports/curl/proto-rtsp"] }
+  no-rtsp: { default: false, conflicts: ["rtsp"], description: "Omit RTSP/RTMP protocol atom" }
+  dict: { default: true, conflicts: ["no-dict"], description: "Include DICT protocol atom", consume_requires: ["ports/curl/proto-dict"] }
+  no-dict: { default: false, conflicts: ["dict"], description: "Omit DICT protocol atom" }
+  telnet: { default: true, conflicts: ["no-telnet"], description: "Include TELNET protocol atom", consume_requires: ["ports/curl/proto-telnet"] }
+  no-telnet: { default: false, conflicts: ["telnet"], description: "Omit TELNET protocol atom" }
+  gopher: { default: true, conflicts: ["no-gopher"], description: "Include GOPHER/GOPHERS protocol atom", consume_requires: ["ports/curl/proto-gopher"] }
+  no-gopher: { default: false, conflicts: ["gopher"], description: "Omit GOPHER/GOPHERS protocol atom" }
+  smb: { default: true, conflicts: ["no-smb"], description: "Include SMB/SMBS protocol atom", consume_requires: ["ports/curl/proto-smb"] }
+  no-smb: { default: false, conflicts: ["smb"], description: "Omit SMB/SMBS protocol atom" }
+  mqtt: { default: true, conflicts: ["no-mqtt"], description: "Include MQTT protocol atom", consume_requires: ["ports/curl/proto-mqtt"] }
+  no-mqtt: { default: false, conflicts: ["mqtt"], description: "Omit MQTT protocol atom" }
+  ldap: { default: false, description: "Include LDAP/LDAPS protocol atom", consume_requires: ["ports/curl/proto-ldap"] }

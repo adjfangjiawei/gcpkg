@@ -1,0 +1,37 @@
+schema: 2
+port: ports/lz4/file
+version: "1.10.0"
+version_range: "1.0.0..6.99.99"
+license: "BSD-2-Clause"
+homepage: "https://github.com/lz4/lz4"
+description: "Atomic LZ4 stdio file wrapper (lib/lz4file.c only, links ports/lz4/frame)"
+url_template: "https://github.com/lz4/lz4/releases/download/v{version}/lz4-{version}.tar.gz"
+abi_surface: c
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://github.com/lz4/lz4/releases/download/v1.10.0/lz4-1.10.0.tar.gz"
+      sha256: "537512904744b35e232912055ccf8ec66d768639ff3abe5788d90d792ec5f48b"
+      strip: 1
+      extract_paths:
+        - "*/lib/lz4file.c"
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/lz4/headers"
+      - "ports/lz4/frame"
+    runtime_dependencies:
+      - "ports/lz4/frame"
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static liblz4_file.a"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared liblz4_file.so / .dylib"

@@ -1,5 +1,6 @@
 arch: "aarch64"
 family: "arm"
+meson_cpu_family: "aarch64"
 bits: 64
 endian: "little"
 abi: "aapcs64"
@@ -7,6 +8,7 @@ llvm_arch: "aarch64"
 gnu_arch: "aarch64"
 cmake_processor: "aarch64"
 default_level: "armv8-a"
+default_isa: "armv8-a"
 isa_ranks:
   baseline: 1
   armv8-a: 1

@@ -1,12 +1,28 @@
--- Pure zero-rebuild umbrella for `ports/libarchive`.
+-- Pure zero-rebuild umbrella composition for `ports/libarchive` (forwards lib exports for downstream compatibility).
+local util = require("gcpkg.util")
+
 return {
     build = function(ctx)
-        if ctx.mode == "external" or (ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.provider) then
-            local chDef = ctx.mode_def and ctx.mode_def.channel or {}
-            local ch = ctx.use(chDef.provider or "plugins/channels/pkgconfig")
-            return ch.install(ctx, chDef, { version_range = ctx.doc and ctx.doc.version_range })
+        if ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.provider then
+            local ch = ctx.use(ctx.mode_def.channel.provider)
+            local fn = ch.install or ch.install_pkg
+            return fn(ctx, ctx.mode_def.channel, { version_range = ctx.doc and ctx.doc.version_range })
         end
-        local recipe = ctx.use("plugins/recipe")
-        return recipe.meta().build(ctx)
+        local res = ctx.use("plugins/recipe").meta({}).build(ctx)
+        local lib = ctx.dep("ports/libarchive/lib")
+        if lib then
+            res.includes = lib.includes
+            res.libdirs = lib.libdirs
+            res.libs = lib.libs
+            res.defines = lib.defines
+            res.linkage = lib.linkage
+            res.cmake_package = lib.cmake_package
+            res.cmake_target = lib.cmake_target
+            res.pc_name = lib.pc_name
+            if lib.prefix then
+                res.pkgconfig_dirs = { util.join(lib.prefix, "lib", "pkgconfig") }
+            end
+        end
+        return res
     end,
 }

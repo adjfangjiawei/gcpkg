@@ -1,0 +1,40 @@
+schema: 2
+port: ports/xz--tukaani-project/lz
+version: "5.8.1"
+version_range: "5.0.0..10.99.99"
+license: "0BSD"
+homepage: "https://tukaani.org/xz/"
+description: "Atomic liblzma LZ77 sliding window and matchfinders (lz_decoder.c, lz_encoder.c, lz_encoder_mf.c)"
+url_template: "https://github.com/tukaani-project/xz/releases/download/v{version}/xz-{version}.tar.gz"
+abi_surface: c
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://github.com/tukaani-project/xz/releases/download/v5.8.1/xz-5.8.1.tar.gz"
+      sha256: "507825b599356c10dca1cd720c9d0d0c9d5400b9de300af00e4d1ea150795543"
+      strip: 1
+      extract_paths:
+        - "*/src/common/*.h"
+        - "*/src/liblzma/common/*.h"
+        - "*/src/liblzma/check/*.h"
+        - "*/src/liblzma/lz/*"
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/xz--tukaani-project/config"
+      - "ports/xz--tukaani-project/check-crc32"
+    runtime_dependencies:
+      - "ports/xz--tukaani-project/check-crc32"
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Build static liblzma_lz.a"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Build shared liblzma_lz.so / .dylib"

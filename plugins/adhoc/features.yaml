@@ -6,12 +6,14 @@ license: "Apache-2.0"
 homepage: "https://github.com/adjfangjiawei/gcpkg"
 description: "Tier-3 ad-hoc inline source builder for github:, url:, git:, and local: specs (sits above plugins/recipe, zero upward cycles)"
 abi_surface: tool
+artifact_profile: none
 provides:
   - { cap: "@adhoc" }
 plugin:
-  entry: "share/gcpkg/plugin.lua"
+  entry: "plugin.lua"
 permissions:
   exec: true
+  net: true
 default_mode: builtin
 
 modes:
@@ -19,10 +21,11 @@ modes:
     build_dependencies: []
     runtime_dependencies:
       - "plugins/recipe"
+      - "plugins/acquire/http-tar"
       - "plugins/acquire/source-acquire"
 
 features:
   git:
     default: false
     description: "Enable git: and head github: cloning via plugins/vcs/git"
-    runtime_requires: ["plugins/vcs/git"]
+    runtime_dependencies: ["plugins/vcs/git"]

@@ -4,11 +4,20 @@ version: "5.8.1"
 version_range: "5.0.0..10.99.99"
 license: "0BSD"
 homepage: "https://tukaani.org/xz/"
-description: "Atomic liblzma XZ/LZMA2 compression C library (no CLI tools or docs)"
-url_template: "https://github.com/tukaani-project/xz/releases/download/v{version}/xz-{version}.tar.gz"
+description: "Thin-assembled standard liblzma (.a/.so) merging pre-built check/rangecoder/lz/lzma/delta/bcj/stream atoms (ZERO upstream CMakeLists.txt, ZERO C recompilation)"
 abi_surface: c
 default_mode: source
 modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/pkgconfig"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pkgconfig"
+      package: "liblzma"
+      provides_features: ["static", "shared"]
   apt:
     when: { os: "linux" }
     scope: system
@@ -54,30 +63,59 @@ modes:
       package: "xz"
       provides_features: ["static", "shared"]
   source:
-    source:
-      url: "https://github.com/tukaani-project/xz/releases/download/v5.8.1/xz-5.8.1.tar.gz"
-      sha256: "507825b599356c10dca1cd720c9d0d0c9d5400b9de300af00e4d1ea150795543"
-      strip: 1
-      extract_paths:
-        - "*/CMakeLists.txt"
-        - "*/cmake/*"
-        - "*/src/liblzma/*"
-        - "*/src/common/*"
-        - "*/src/scripts/*.in"
-        - "*/COPYING"
     build_dependencies:
-      - "plugins/acquire/http-tar"
       - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
       - "plugins/recipe"
-    runtime_dependencies: []
+      - port: "ports/xz--tukaani-project/check-crc32[static]"
+        profile: target
+      - port: "ports/xz--tukaani-project/check-crc64[static]"
+        profile: target
+      - port: "ports/xz--tukaani-project/check-sha256[static]"
+        profile: target
+      - port: "ports/xz--tukaani-project/rangecoder[static]"
+        profile: target
+      - port: "ports/xz--tukaani-project/lz[static]"
+        profile: target
+      - port: "ports/xz--tukaani-project/lzma-dec[static]"
+        profile: target
+      - port: "ports/xz--tukaani-project/lzma-enc[static]"
+        profile: target
+      - port: "ports/xz--tukaani-project/lzma2[static]"
+        profile: target
+      - port: "ports/xz--tukaani-project/delta[static]"
+        profile: target
+      - port: "ports/xz--tukaani-project/bcj-core[static]"
+        profile: target
+      - port: "ports/xz--tukaani-project/bcj-x86[static]"
+        profile: target
+      - port: "ports/xz--tukaani-project/bcj-arm[static]"
+        profile: target
+      - port: "ports/xz--tukaani-project/bcj-arm64[static]"
+        profile: target
+      - port: "ports/xz--tukaani-project/bcj-armthumb[static]"
+        profile: target
+      - port: "ports/xz--tukaani-project/bcj-powerpc[static]"
+        profile: target
+      - port: "ports/xz--tukaani-project/bcj-riscv[static]"
+        profile: target
+      - port: "ports/xz--tukaani-project/bcj-ia64[static]"
+        profile: target
+      - port: "ports/xz--tukaani-project/bcj-sparc[static]"
+        profile: target
+      - port: "ports/xz--tukaani-project/stream[static]"
+        profile: target
+    consume_dependencies:
+      - "ports/xz--tukaani-project/config"
+      - "ports/xz--tukaani-project/common"
+    runtime_dependencies:
+      - "ports/xz--tukaani-project/common"
 features:
   static:
     default: true
     conflicts: ["shared"]
-    description: "Build static liblzma.a"
-    args: ["-DBUILD_SHARED_LIBS=OFF"]
+    description: "Thin-assemble static liblzma.a"
   shared:
     default: false
     conflicts: ["static"]
-    description: "Build shared liblzma.so / .dylib"
-    args: ["-DBUILD_SHARED_LIBS=ON"]
+    description: "Thin-assemble shared liblzma.so / .dylib"

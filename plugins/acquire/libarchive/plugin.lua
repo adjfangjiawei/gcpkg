@@ -18,15 +18,47 @@ return {
             })
         end
 
-        local api = { name = "libarchive", extract = extract }
+        local function capabilities()
+            local n = get_native()
+            if type(n.capabilities) == "function" then
+                return n.capabilities()
+            end
+            return {}
+        end
+
+        local verifiedSet = nil
+        if manifest and type(manifest.verified_provides) == "table" then
+            verifiedSet = {}
+            for _, cap in ipairs(manifest.verified_provides) do
+                verifiedSet[tostring(cap)] = true
+            end
+        end
+        local function has_verified(cap)
+            return (verifiedSet == nil) or (verifiedSet[cap] == true)
+        end
+
+        local api = { name = "libarchive", extract = extract, capabilities = capabilities }
+        local services = {
+            extractor = { libarchive = { name = "libarchive", impl = api, priority = 10 } },
+            container_tar = { libarchive = { name = "libarchive", impl = api, priority = 10 } },
+            container_zip = { libarchive = { name = "libarchive", impl = api, priority = 10 } },
+            container_7z = { libarchive = { name = "libarchive", impl = api, priority = 10 } },
+        }
+        if has_verified("@compress:gz") then
+            services.compress_gz = { libarchive = { name = "libarchive", impl = api, priority = 10 } }
+        end
+        if has_verified("@compress:bz2") then
+            services.compress_bz2 = { libarchive = { name = "libarchive", impl = api, priority = 10 } }
+        end
+        if has_verified("@compress:xz") then
+            services.compress_xz = { libarchive = { name = "libarchive", impl = api, priority = 10 } }
+        end
+        if has_verified("@compress:zstd") then
+            services.compress_zstd = { libarchive = { name = "libarchive", impl = api, priority = 10 } }
+        end
         return {
             api = api,
-            services = {
-                extractor = { libarchive = { name = "libarchive", impl = api, priority = 10 } },
-                container_tar = { libarchive = { name = "libarchive", impl = api, priority = 10 } },
-                container_zip = { libarchive = { name = "libarchive", impl = api, priority = 10 } },
-                container_7z = { libarchive = { name = "libarchive", impl = api, priority = 10 } },
-            },
+            services = services,
         }
     end,
 }

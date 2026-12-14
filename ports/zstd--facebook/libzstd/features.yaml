@@ -4,11 +4,20 @@ version: "1.5.7"
 version_range: "1.5.0..2.99.99"
 license: "BSD-3-Clause OR GPL-2.0"
 homepage: "https://github.com/facebook/zstd"
-description: "Atomic libzstd Zstandard compression C library (no CLI programs or tests)"
-url_template: "https://github.com/facebook/zstd/releases/download/v{version}/zstd-{version}.tar.gz"
+description: "Thin-assembled standard libzstd (.a/.so) merging pre-built zstd atoms (ZERO upstream CMakeLists.txt, ZERO vendored xxhash, ZERO C recompilation)"
 abi_surface: c
 default_mode: source
 modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/pkgconfig"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pkgconfig"
+      package: "libzstd"
+      provides_features: ["static", "shared", "multithread", "legacy"]
   apt:
     when: { os: "linux" }
     scope: system
@@ -54,38 +63,49 @@ modes:
       package: "zstd"
       provides_features: ["static", "shared", "multithread", "legacy"]
   source:
-    source:
-      url: "https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz"
-      sha256: "eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3"
-      strip: 1
-      extract_paths:
-        - "*/lib/*"
-        - "*/build/cmake/CMakeLists.txt"
-        - "*/build/cmake/zstdConfig.cmake.in"
-        - "*/build/cmake/CMakeModules/*"
-        - "*/LICENSE"
-        - "*/COPYING"
     build_dependencies:
-      - "plugins/acquire/http-tar"
       - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
       - "plugins/recipe"
-    runtime_dependencies: []
+      - port: "ports/zstd--facebook/common[static]"
+        profile: target
+      - port: "ports/zstd--facebook/entropy[static]"
+        profile: target
+      - port: "ports/zstd--facebook/compress-fast[static]"
+        profile: target
+      - port: "ports/zstd--facebook/compress-lazy[static]"
+        profile: target
+      - port: "ports/zstd--facebook/compress-opt[static]"
+        profile: target
+      - port: "ports/zstd--facebook/compress-core[static]"
+        profile: target
+      - port: "ports/zstd--facebook/decompress[static]"
+        profile: target
+      - port: "ports/zstd--facebook/dictbuilder[static]"
+        profile: target
+    consume_dependencies:
+      - "ports/zstd--facebook/headers"
+      - "ports/xxhash--cyan4973/xxh64"
+    runtime_dependencies:
+      - "ports/xxhash--cyan4973/xxh64"
 features:
   static:
     default: true
     conflicts: ["shared"]
-    description: "Build static libzstd.a"
-    args: ["-DZSTD_BUILD_STATIC=ON", "-DZSTD_BUILD_SHARED=OFF", "-DBUILD_SHARED_LIBS=OFF"]
+    description: "Thin-assemble static libzstd.a"
   shared:
     default: false
     conflicts: ["static"]
-    description: "Build shared libzstd.so / .dylib"
-    args: ["-DZSTD_BUILD_STATIC=OFF", "-DZSTD_BUILD_SHARED=ON", "-DBUILD_SHARED_LIBS=ON"]
+    description: "Thin-assemble shared libzstd.so / .dylib"
   multithread:
     default: true
-    description: "Enable multithreaded compression"
-    args: ["-DZSTD_MULTITHREAD_SUPPORT=ON"]
+    build_dependencies:
+      - port: "ports/zstd--facebook/compress-mt[static]"
+        profile: target
+    description: "Include multithreaded frame compressor atom"
   legacy:
     default: true
-    description: "Enable legacy zstd format support"
-    args: ["-DZSTD_LEGACY_SUPPORT=ON"]
+    build_dependencies:
+      - port: "ports/zstd--facebook/legacy[static]"
+        profile: target
+    description: "Include legacy zstd v0.5..v0.7 decoder atom"

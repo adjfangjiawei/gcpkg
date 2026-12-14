@@ -4,7 +4,7 @@ version: "9.6"
 version_range: "8.30.0..11.99.99"
 license: "GPL-3.0-or-later"
 homepage: "https://www.gnu.org/software/coreutils/"
-description: "GNU Core Utilities (file, shell, text, and digest utilities including sha256sum)"
+description: "GNU Core Utilities umbrella (Stage-0 external/OS channels or Stage-2 zero-rebuild composition of 21 atomic single-tool ports, ZERO ./configure)"
 abi_surface: tool
 exports_link_artifacts: false
 default_mode: external
@@ -58,13 +58,27 @@ modes:
       package: "coreutils"
   source:
     when: { posix: true }
-    source:
-      url: "https://ftp.gnu.org/gnu/coreutils/coreutils-9.6.tar.xz"
-      strip: 1
-    build_dependencies:
-      - "plugins/acquire/http-tar"
-      - "@compress:xz"
-      - "plugins/systems/autotools[minimal]"
-      - "plugins/recipe"
-    runtime_dependencies: []
+    build_dependencies: []
+    runtime_dependencies:
+      - "ports/coreutils--gnu/sha256sum[mode=source]"
+      - "ports/coreutils--gnu/sha512sum[mode=source]"
+      - "ports/coreutils--gnu/md5sum[mode=source]"
+      - "ports/coreutils--gnu/b2sum[mode=source]"
+      - "ports/coreutils--gnu/cp[mode=source]"
+      - "ports/coreutils--gnu/mv[mode=source]"
+      - "ports/coreutils--gnu/rm[mode=source]"
+      - "ports/coreutils--gnu/mkdir[mode=source]"
+      - "ports/coreutils--gnu/ln[mode=source]"
+      - "ports/coreutils--gnu/install[mode=source]"
+      - "ports/coreutils--gnu/cat[mode=source]"
+      - "ports/coreutils--gnu/head[mode=source]"
+      - "ports/coreutils--gnu/tail[mode=source]"
+      - "ports/coreutils--gnu/sort[mode=source]"
+      - "ports/coreutils--gnu/uniq[mode=source]"
+      - "ports/coreutils--gnu/tr[mode=source]"
+      - "ports/coreutils--gnu/wc[mode=source]"
+      - "ports/coreutils--gnu/tee[mode=source]"
+      - "ports/coreutils--gnu/env[mode=source]"
+      - "ports/coreutils--gnu/realpath[mode=source]"
+      - "ports/coreutils--gnu/mktemp[mode=source]"
 features: {}

@@ -1,5 +1,6 @@
 arch: "x86_64"
 family: "x86"
+meson_cpu_family: "x86_64"
 bits: 64
 endian: "little"
 abi: "sysv64"
@@ -7,6 +8,7 @@ llvm_arch: "x86_64"
 gnu_arch: "x86_64"
 cmake_processor: "x86_64"
 default_level: "x86-64-v1"
+default_isa: "x86-64-v1"
 isa_ranks:
   baseline: 1
   x86-64: 1

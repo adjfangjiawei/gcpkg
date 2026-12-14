@@ -1,11 +1,11 @@
--- Debian/Ubuntu APT Channel Plugin (Boundaries #41-#45).
+-- Debian/Ubuntu APT Channel Plugin (Boundaries #41-#45, #79).
 -- 1. Strictly uses `dpkg-query` & `apt-get` from declared `sys-ports/apt-cli` (ZERO bare host PATH!).
 -- 2. Idempotent check-first: if `dpkg-query -W` reports `install ok installed`, ZERO `apt-get install`,
 --    ZERO root needed, 100% offline!
--- 3. If not installed: requires `ctx.allow_host_install == true` (`E_HOST_MUTATION_FORBIDDEN`) and
---    root or `sys-ports/sudo-cli` (`E_PRIVILEGE_REQUIRED`).
--- 4. Projects ONLY files listed by `dpkg-query -L <pkg>` (following split `-dev` `.so` symlinks!)
---    into `<ctx.prefix>`, NEVER exports bare `/usr/include` or `/usr/lib`!
+-- 3. Boundary #79: Exact before/after `dpkg-query` snapshot diff records `host_provenance`
+--    (`ownership: referenced | installed_by_gcpkg | partial`) and provides safe `uninstall_host_pkgs`
+--    with Essential/Priority + reverse-dependency checks!
+-- 4. Projects ONLY files listed by `dpkg-query -L <pkg>` into `<ctx.prefix>`, NEVER exports bare `/usr/include`!
 local util = require("gcpkg.util")
 local version = require("gcpkg.version")
 
@@ -46,6 +46,39 @@ return {
             return false, nil
         end
 
+        local function snapshot_installed()
+            local out, code = scope:capture({
+                tool("dpkg-query"), "-W", "-f=${Package}\t${Status}\n",
+            }, { clean_env = true })
+            local set = {}
+            if code == 0 and out then
+                for _, line in ipairs(util.lines(out)) do
+                    local pkg, status = line:match("^([^\t]+)\t(.+)$")
+                    if pkg and status and status:find("install ok installed", 1, true) then
+                        set[util.trim(pkg)] = true
+                    end
+                end
+            end
+            return set
+        end
+
+        local function wrap_sudo(cmd)
+            local sudoDep = scope:dep("sys-ports/sudo-cli")
+            if sudoDep and sudoDep.bin_map and sudoDep.bin_map.sudo then
+                table.insert(cmd, 1, "-n")
+                table.insert(cmd, 1, sudoDep.bin_map.sudo)
+            end
+            return cmd
+        end
+
+        local function with_host_lock(ctx, fn)
+            local lockBase = ctx and ctx.cache_dir
+            if lockBase and lockBase ~= "" and type(fs.with_lock) == "function" then
+                return fs.with_lock(util.join(lockBase, ".locks", "host-channel-apt.lock"), fn, { exclusive = true, blocking = true })
+            end
+            return fn()
+        end
+
         local function install_pkg(ctx, pkgSpec, opts)
             opts = opts or {}
             local pkg = type(pkgSpec) == "table" and (pkgSpec.package or pkgSpec.apt) or tostring(pkgSpec or "")
@@ -53,32 +86,42 @@ return {
                 error("channels/apt: invalid package name: " .. tostring(pkg))
             end
 
+            local snapAt = os.time()
             local installed, rawVer = query_installed(pkg)
+            local beforeSet, afterSet
             if not installed then
                 if not (ctx and ctx.allow_host_install == true) and not opts.allow_host_install then
                     error("E_HOST_MUTATION_FORBIDDEN: Debian package '" .. pkg
                           .. "' is not installed on host; re-run with --allow-host-install or install manually: sudo apt-get install -y " .. pkg)
                 end
-                local cmd = { tool("apt-get"), "install", "-y", "--", pkg }
-                local sudoDep = scope:dep("sys-ports/sudo-cli")
-                if sudoDep and sudoDep.bin_map and sudoDep.bin_map.sudo then
-                    table.insert(cmd, 1, "-n")
-                    table.insert(cmd, 1, sudoDep.bin_map.sudo)
-                end
-                local rc = scope:exec(cmd, {
-                    env = { DEBIAN_FRONTEND = "noninteractive" },
-                    log = ctx and ctx.log,
-                    check = false,
-                    clean_env = true,
-                })
-                if rc ~= 0 then
-                    error("E_PRIVILEGE_REQUIRED: apt-get install failed (exit " .. tostring(rc)
-                          .. ") for '" .. pkg .. "' (run as root or install sys-ports/sudo-cli)")
-                end
-                installed, rawVer = query_installed(pkg)
-                if not installed then
-                    error("channels/apt: package '" .. pkg .. "' still not present after apt-get install")
-                end
+                with_host_lock(ctx, function()
+                    installed, rawVer = query_installed(pkg)
+                    if installed then
+                        beforeSet = { [pkg] = true }
+                        afterSet = { [pkg] = true }
+                        return
+                    end
+                    beforeSet = snapshot_installed()
+                    local cmd = wrap_sudo({ tool("apt-get"), "install", "-y", "--", pkg })
+                    local rc = scope:exec(cmd, {
+                        env = { DEBIAN_FRONTEND = "noninteractive" },
+                        log = ctx and ctx.log,
+                        check = false,
+                        clean_env = true,
+                    })
+                    if rc ~= 0 then
+                        error("E_PRIVILEGE_REQUIRED: apt-get install failed (exit " .. tostring(rc)
+                              .. ") for '" .. pkg .. "' (run as root or install sys-ports/sudo-cli)")
+                    end
+                    installed, rawVer = query_installed(pkg)
+                    if not installed then
+                        error("channels/apt: package '" .. pkg .. "' still not present after apt-get install")
+                    end
+                    afterSet = snapshot_installed()
+                end)
+            else
+                beforeSet = { [pkg] = true }
+                afterSet = { [pkg] = true }
             end
 
             local normVer = normalize_deb_version(rawVer)
@@ -94,9 +137,82 @@ return {
             end
             local projected = ext.project_package_files(ctx, util.lines(filesOut or ""), opts)
             projected.actual_version = normVer ~= "" and normVer or rawVer
+            projected.external_origin = "apt:" .. pkg .. "=" .. tostring(rawVer)
             projected.channel = { provider = "plugins/channels/apt", package = pkg, raw_version = rawVer }
             projected.system_effects = { "apt:" .. pkg }
+            projected.host_provenance = ext.build_host_provenance(
+                "plugins/channels/apt",
+                { pkg },
+                beforeSet,
+                afterSet,
+                ctx and ctx.prev_host_provenance,
+                { snapshot_before_at = snapAt }
+            )
             return projected
+        end
+
+        local function is_essential_or_depended(pkg)
+            local metaOut, mCode = scope:capture({
+                tool("dpkg-query"), "-W", "-f=${Essential}\t${Priority}\n", "--", pkg,
+            }, { clean_env = true })
+            if mCode == 0 and metaOut then
+                local ess, prio = metaOut:match("^([^\t]*)\t([^\r\n]*)")
+                if util.trim(ess or "") == "yes" or util.trim(prio or "") == "required" then
+                    return true, "essential/required Debian system package"
+                end
+            end
+            -- Dry-run `apt-get -s remove` to check if removing `pkg` would cascade-remove other packages.
+            local simOut, simCode = scope:capture({
+                tool("apt-get"), "-s", "remove", "--", pkg,
+            }, { env = { DEBIAN_FRONTEND = "noninteractive", LC_ALL = "C" }, clean_env = true })
+            if simCode ~= 0 then
+                return true, "apt-get simulation refused removal"
+            end
+            local extraRemoved = {}
+            for line in (tostring(simOut or "") .. "\n"):gmatch("([^\r\n]+)\r?\n") do
+                local remPkg = line:match("^Remv%s+([^%s]+)")
+                if remPkg and remPkg ~= pkg then
+                    extraRemoved[#extraRemoved + 1] = remPkg
+                end
+            end
+            if #extraRemoved > 0 then
+                return true, "still required by host package(s): " .. table.concat(extraRemoved, ", ")
+            end
+            return false, nil
+        end
+
+        local function uninstall_host_pkgs(_, pkgNames, opts)
+            opts = opts or {}
+            local willRemove, removed, kept = {}, {}, {}
+            for _, rawPkg in ipairs(pkgNames or {}) do
+                local pkg = util.trim(tostring(rawPkg or ""))
+                if pkg ~= "" and pkg:sub(1, 1) ~= "-" then
+                    local okInst = query_installed(pkg)
+                    if not okInst then
+                        kept[#kept + 1] = { package = pkg, reason = "not installed on host" }
+                    else
+                        local blocked, reason = is_essential_or_depended(pkg)
+                        if blocked then
+                            kept[#kept + 1] = { package = pkg, reason = reason }
+                        elseif opts.dry_run then
+                            willRemove[#willRemove + 1] = pkg
+                        else
+                            local cmd = wrap_sudo({ tool("apt-get"), "remove", "-y", "--", pkg })
+                            local rc = scope:exec(cmd, {
+                                env = { DEBIAN_FRONTEND = "noninteractive" },
+                                check = false,
+                                clean_env = true,
+                            })
+                            if rc == 0 then
+                                removed[#removed + 1] = pkg
+                            else
+                                kept[#kept + 1] = { package = pkg, reason = "apt-get remove failed (exit " .. tostring(rc) .. ")" }
+                            end
+                        end
+                    end
+                end
+            end
+            return { will_remove = willRemove, removed = removed, kept = kept }
         end
 
         local function liveness_check(m)
@@ -113,7 +229,12 @@ return {
             return { ok = true }
         end
 
-        local api = { name = "apt", query = query_installed, install = install_pkg }
+        local api = {
+            name = "apt",
+            query = query_installed,
+            install = install_pkg,
+            uninstall_host_pkgs = uninstall_host_pkgs,
+        }
         return {
             api = api,
             hooks = { liveness_check = { fn = liveness_check, priority = 10 } },

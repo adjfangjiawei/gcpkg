@@ -1,43 +1,50 @@
--- Atomic `ports/bzip2--sourceware/cli`: links installed `ports/bzip2--sourceware/libbz2` (ZERO rebuild, ZERO bare `ln`!).
+-- Atomic `ports/bzip2--sourceware/cli`: out-of-tree build of `bzip2` & `bzip2recover` linking `libbz2`.
 local util = require("gcpkg.util")
+local common = load_local("../_common.lua")
 
 return {
+    resolve_inputs = common.resolve_inputs,
     build = function(ctx)
+        if ctx.mode and ctx.mode ~= "source" then
+            local ext = ctx.use("plugins/channels/external")
+            return ext.bind_external(ctx, ctx.mode_def and ctx.mode_def.probe or {})
+        end
         local recipe = ctx.use("plugins/recipe")
+        local tc = ctx.use("plugins/toolchain/c-toolchain")
         local atomic = recipe.atomic
-        local lib = assert(ctx.dep("ports/bzip2--sourceware/libbz2"), "missing ports/bzip2--sourceware/libbz2")
-        local targetOs = (ctx.target_facts and ctx.target_facts.os) or "linux"
-        local rpaths = table.concat(atomic.rpath_for_deps({ os = targetOs }, { lib.key }), ";")
+        local prof = tc.target_profile(ctx.target_facts)
 
-        local spec = recipe.define {
-            kind = "cmake",
-            pre_build = function(c)
-                c.fs.write(util.join(c.src, "CMakeLists.txt"), string.format([[
-cmake_minimum_required(VERSION 3.16)
-project(bzip2_cli LANGUAGES C)
-set(CMAKE_INSTALL_RPATH "%s")
-set(CMAKE_INSTALL_RPATH_USE_LINK_PATH OFF)
+        local src = recipe.acquire_source(ctx)
+        local hdrDep = assert(ctx.dep("ports/bzip2--sourceware/headers"), "missing ports/bzip2--sourceware/headers")
+        local libDep = assert(ctx.dep("ports/bzip2--sourceware/libbz2"), "missing ports/bzip2--sourceware/libbz2")
+        local hdrInc = (hdrDep.includes and hdrDep.includes[1]) or util.join(hdrDep.prefix, "include")
+        local libPath = assert(atomic.find_dep_lib(libDep, { "bz2" }), "missing libbz2")
 
-add_executable(bzip2_bin bzip2.c)
-set_target_properties(bzip2_bin PROPERTIES OUTPUT_NAME bzip2)
-target_include_directories(bzip2_bin PRIVATE "%s/include")
-target_link_directories(bzip2_bin PRIVATE "%s/lib")
-target_link_libraries(bzip2_bin PRIVATE bz2)
-
-add_executable(bzip2recover bzip2recover.c)
-install(TARGETS bzip2_bin bzip2recover RUNTIME DESTINATION bin)
-]], rpaths, lib.prefix, lib.prefix))
-            end,
-            cmake = { generator = "Ninja" },
-            post_install = function(c)
-                if util.path_sep() == ":" then
-                    local bin = util.join(c.prefix, "bin")
-                    pcall(c.fs.symlink, "bzip2", util.join(bin, "bunzip2"))
-                    pcall(c.fs.symlink, "bzip2", util.join(bin, "bzcat"))
+        atomic.build_atomic_exe(ctx, {
+            exe_name = "bzip2",
+            languages = "C",
+            sources = { util.join(src, "bzip2.c") },
+            include_dirs = { hdrInc },
+            link_libs = { libPath },
+            dep_keys = { libDep.key },
+            work_subdir = "cm_bzip2",
+        })
+        atomic.build_atomic_exe(ctx, {
+            exe_name = "bzip2recover",
+            languages = "C",
+            sources = { util.join(src, "bzip2recover.c") },
+            include_dirs = { hdrInc },
+            work_subdir = "cm_bzip2recover",
+        })
+        if prof.os ~= "windows" then
+            local binDir = util.join(ctx.prefix, "bin")
+            for _, alias in ipairs({ "bunzip2", "bzcat" }) do
+                local dst = util.join(binDir, alias)
+                if not ctx.fs.is_symlink(dst) and not ctx.fs.isfile(dst) then
+                    pcall(ctx.fs.symlink, "bzip2", dst)
                 end
-            end,
-            exports = { includes = {}, libdirs = {}, libs = {}, binaries = { "@PREFIX@/bin" } },
-        }
-        return spec.build(ctx)
+            end
+        end
+        return { binaries = { util.join(ctx.prefix, "bin") }, exports_link_artifacts = false }
     end,
 }

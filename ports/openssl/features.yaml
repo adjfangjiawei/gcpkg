@@ -8,8 +8,18 @@ description: "Pure zero-rebuild umbrella meta port composing atomic OpenSSL cryp
 abi_surface: c
 default_mode: source
 modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/pkgconfig"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pkgconfig"
+      package: "openssl"
+      provides_features: ["crypto", "ssl", "static", "shared"]
   source:
-    build_dependencies: ["plugins/recipe"]
+    build_dependencies: ["plugins/recipe[meta]"]
     runtime_dependencies: []
   apt:
     when: { os: "linux" }

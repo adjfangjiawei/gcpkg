@@ -102,11 +102,16 @@ return {
             local exec = o.exec or function(cmd, opts) return scope:exec(cmd, opts) end
             local src = assert(o.src, "autotools.configure: missing src")
             local cwd = o.cwd or src
+            fs.mkdirs(cwd)
             local configurePath = ensure_configure(o)
             local shBin = resolve_sh()
             local prof = o.profile or tc.target_profile(o)
 
-            local raw = { "--prefix=" .. tostring(o.prefix or util.join(cwd, "install")) }
+            local useDestdir = (util.path_sep() == ":" and type(o.final_prefix) == "string"
+                                and o.final_prefix:sub(1, 1) == "/" and o.final_prefix ~= o.prefix
+                                and o.use_destdir ~= false)
+            local cfgPrefix = useDestdir and o.final_prefix or tostring(o.prefix or util.join(cwd, "install"))
+            local raw = { "--prefix=" .. cfgPrefix }
             for _, a in ipairs(o.args or {}) do raw[#raw + 1] = tostring(a) end
             for _, a in ipairs(toolchain_args(prof, o.host_facts)) do raw[#raw + 1] = a end
 
@@ -143,14 +148,53 @@ find . -type f \( -name '*.1' -o -name '*.3' -o -name '*.info' -o -name '*.info-
             exec({ shBin, script, src }, { cwd = src, log = o.log, env = o.env })
         end
 
+        local function move_tree_contents(srcDir, dstDir)
+            if not fs.isdir(srcDir) then return end
+            fs.mkdirs(dstDir)
+            for _, name in ipairs(fs.listdir(srcDir) or {}) do
+                local s = util.join(srcDir, name)
+                local d = util.join(dstDir, name)
+                if not fs.rename(s, d) then
+                    if fs.is_symlink(s) then
+                        local tgt = fs.readlink(s)
+                        if tgt then fs.symlink(tgt, d) end
+                        fs.rm(s)
+                    elseif fs.isdir(s) then
+                        move_tree_contents(s, d)
+                        fs.rm(s)
+                    else
+                        fs.copy(s, d)
+                        fs.rm(s)
+                    end
+                end
+            end
+        end
+
         local function all(o)
             o = o or {}
+            local useDestdir = (util.path_sep() == ":" and type(o.final_prefix) == "string"
+                                and o.final_prefix:sub(1, 1) == "/" and o.final_prefix ~= o.prefix
+                                and o.use_destdir ~= false)
             configure(o)
             if o.fix_timestamps ~= false then fix_timestamps(o) end
             local base = util.merge(o, { cwd = o.cwd or o.src })
             makeApi.run(util.merge(base, { targets = o.targets or {} }))
             if o.skip_install ~= true and o.install_target ~= "" then
-                makeApi.run(util.merge(base, { targets = { o.install_target or "install" } }))
+                if useDestdir then
+                    local destRoot = util.join(o.build_dir or o.cwd or o.src, ".gcpkg-destdir")
+                    if fs.isdir(destRoot) then fs.rm(destRoot) end
+                    fs.mkdirs(destRoot)
+                    local instVars = util.merge(o.vars or {}, { DESTDIR = destRoot })
+                    makeApi.run(util.merge(base, {
+                        vars = instVars,
+                        targets = { o.install_target or "install" },
+                    }))
+                    local stagedRoot = destRoot .. o.final_prefix
+                    move_tree_contents(stagedRoot, o.prefix)
+                    pcall(fs.rm, destRoot)
+                else
+                    makeApi.run(util.merge(base, { targets = { o.install_target or "install" } }))
+                end
             end
             return {}
         end
@@ -173,17 +217,28 @@ find . -type f \( -name '*.1' -o -name '*.3' -o -name '*.info' -o -name '*.info-
                 mopts.override_vars or {},
                 opt.vars or {}
             )
+            local cfgEnv = type(cfg.env) == "function" and cfg.env(ctx) or cfg.env or {}
+            local mergedEnv = util.merge(
+                h.with_build_type_env(ctx.env, h.build_type, nil) or {},
+                cfgEnv,
+                opt.env or {}
+            )
+            local buildCwd = (cfg.in_source == true) and srcDir or (ctx.build_dir or srcDir)
             return all({
                 src = srcDir,
+                cwd = buildCwd,
+                build_dir = ctx.build_dir,
                 configure = cfg.configure and util.join(srcDir, cfg.configure) or nil,
                 prefix = ctx.prefix,
+                final_prefix = ctx.final_prefix or ctx.logical_prefix,
+                use_destdir = cfg.use_destdir,
                 exec = ctx.exec,
                 ctx_dep = ctx.dep,
                 host_facts = ctx.host_facts,
                 profile = ctx.target_facts and tc.target_profile(ctx.target_facts) or nil,
                 log = ctx.log,
                 jobs = opt.jobs or cfg.jobs or ctx.jobs,
-                env = h.with_build_type_env(ctx.env, h.build_type, nil),
+                env = mergedEnv,
                 args = args,
                 vars = vars,
                 targets = opt.targets or cfg.targets,

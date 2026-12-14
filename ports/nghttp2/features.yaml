@@ -4,19 +4,29 @@ version: "1.65.0"
 version_range: "1.0.0..6.99.99"
 license: "MIT"
 homepage: "https://nghttp2.org"
-description: "Pure umbrella meta port composing atomic libnghttp2 (zero rebuild)"
+description: "Pure zero-rebuild umbrella meta port composing atomic nghttp2 sub-ports"
 abi_surface: c
 default_mode: source
 modes:
   source:
     build_dependencies: ["plugins/recipe"]
     runtime_dependencies: []
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/pkgconfig", "plugins/recipe"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pkgconfig"
+      package: "libnghttp2"
+      provides_features: ["libnghttp2", "static", "shared"]
   apt:
     when: { os: "linux" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/apt"]
+    build_dependencies: ["plugins/channels/apt", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/apt"
@@ -27,7 +37,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/dnf"]
+    build_dependencies: ["plugins/channels/dnf", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/dnf"
@@ -38,7 +48,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/brew"]
+    build_dependencies: ["plugins/channels/brew", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/brew"
@@ -49,7 +59,7 @@ modes:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/pacman"]
+    build_dependencies: ["plugins/channels/pacman", "plugins/recipe"]
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/pacman"
@@ -58,5 +68,17 @@ modes:
 features:
   libnghttp2:
     default: true
-    description: "Include atomic libnghttp2 HTTP/2 C library"
+    description: "Include thin-assembled libnghttp2 HTTP/2 C library"
     runtime_requires: ["ports/nghttp2/libnghttp2"]
+  hpack:
+    default: false
+    description: "Directly include atomic HPACK/Huffman component"
+    runtime_requires: ["ports/nghttp2/hpack"]
+  frame:
+    default: false
+    description: "Directly include atomic HTTP/2 frame serialization component"
+    runtime_requires: ["ports/nghttp2/frame"]
+  session:
+    default: false
+    description: "Directly include atomic HTTP/2 session state machine component"
+    runtime_requires: ["ports/nghttp2/session"]

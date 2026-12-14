@@ -4,7 +4,7 @@ local util = require("gcpkg.util")
 return {
     init = function(scope, _)
         local fs = scope:fs()
-        local cu = scope:dep("ports/coreutils--gnu/sha256sum") or scope:dep("ports/coreutils--gnu")
+        local cu = scope:dep("ports/coreutils--gnu/sha256sum")
         local function resolve_bin()
             if cu and type(cu.bin_map) == "table" and cu.bin_map.sha256sum then
                 return cu.bin_map.sha256sum

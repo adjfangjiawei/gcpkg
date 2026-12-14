@@ -4,63 +4,111 @@ version: "1.5.7"
 version_range: "1.5.0..2.99.99"
 license: "BSD-3-Clause OR GPL-2.0"
 homepage: "https://github.com/facebook/zstd"
-description: "Pure umbrella meta port composing atomic libzstd and optional zstd CLI (zero rebuild)"
+description: "Zstandard compression family umbrella (zero-recompile meta over headers, common, entropy, compress-*, decompress, dictbuilder, legacy, libzstd, cli)"
 abi_surface: c
 default_mode: source
 modes:
-  source:
-    build_dependencies: ["plugins/recipe"]
-    runtime_dependencies: []
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/zstd--facebook/libzstd[mode=external]"]
+    runtime_dependencies: ["ports/zstd--facebook/libzstd[mode=external]"]
   apt:
     when: { os: "linux" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/apt"]
-    runtime_dependencies: []
-    channel:
-      provider: "plugins/channels/apt"
-      package: "libzstd-dev"
-      provides_features: ["libzstd", "static", "shared", "multithread", "legacy"]
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/zstd--facebook/libzstd[mode=apt]"]
+    runtime_dependencies: ["ports/zstd--facebook/libzstd[mode=apt]"]
   dnf:
     when: { os: "linux" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/dnf"]
-    runtime_dependencies: []
-    channel:
-      provider: "plugins/channels/dnf"
-      package: "libzstd-devel"
-      provides_features: ["libzstd", "static", "shared", "multithread", "legacy"]
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/zstd--facebook/libzstd[mode=dnf]"]
+    runtime_dependencies: ["ports/zstd--facebook/libzstd[mode=dnf]"]
   brew:
     when: { os: "macos" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/brew"]
-    runtime_dependencies: []
-    channel:
-      provider: "plugins/channels/brew"
-      package: "zstd"
-      provides_features: ["libzstd", "cli", "static", "shared", "multithread", "legacy"]
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/zstd--facebook/libzstd[mode=brew]"]
+    runtime_dependencies: ["ports/zstd--facebook/libzstd[mode=brew]"]
   pacman:
     when: { os: "linux" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/pacman"]
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/zstd--facebook/libzstd[mode=pacman]"]
+    runtime_dependencies: ["ports/zstd--facebook/libzstd[mode=pacman]"]
+  source:
+    build_dependencies: ["plugins/recipe[meta]"]
     runtime_dependencies: []
-    channel:
-      provider: "plugins/channels/pacman"
-      package: "zstd"
-      provides_features: ["libzstd", "cli", "static", "shared", "multithread", "legacy"]
 features:
+  headers:
+    default: true
+    consume_dependencies: ["ports/zstd--facebook/headers"]
+    description: "Canonical L0 public Zstandard headers"
+  common:
+    default: true
+    consume_dependencies: ["ports/zstd--facebook/common"]
+    description: "Atomic zstd shared runtime (thread pool, error handling; links xxhash/xxh64)"
+  entropy:
+    default: true
+    consume_dependencies: ["ports/zstd--facebook/entropy"]
+    description: "Atomic FSE + Huffman entropy coders"
+  compress-fast:
+    default: true
+    consume_dependencies: ["ports/zstd--facebook/compress-fast"]
+    description: "Atomic fast & double-fast matchfinders"
+  compress-lazy:
+    default: true
+    consume_dependencies: ["ports/zstd--facebook/compress-lazy"]
+    description: "Atomic lazy & lazy2 matchfinders"
+  compress-opt:
+    default: true
+    consume_dependencies: ["ports/zstd--facebook/compress-opt"]
+    description: "Atomic optimal parser & long-distance matcher (LDM)"
+  compress-core:
+    default: true
+    consume_dependencies: ["ports/zstd--facebook/compress-core"]
+    description: "Atomic zstd block/frame compressor core"
+  compress-mt:
+    default: true
+    consume_dependencies: ["ports/zstd--facebook/compress-mt"]
+    description: "Atomic multithreaded frame compressor"
+  decompress:
+    default: true
+    consume_dependencies: ["ports/zstd--facebook/decompress"]
+    description: "Atomic zstd frame/block/ddict decompressor"
+  dictbuilder:
+    default: true
+    consume_dependencies: ["ports/zstd--facebook/dictbuilder"]
+    description: "Atomic dictionary builder (cover/fastcover/divsufsort)"
+  legacy:
+    default: true
+    consume_dependencies: ["ports/zstd--facebook/legacy"]
+    description: "Atomic legacy zstd v0.1..v0.7 decoders"
   libzstd:
     default: true
-    description: "Include atomic libzstd C compression library"
-    runtime_requires: ["ports/zstd--facebook/libzstd"]
+    consume_dependencies: ["ports/zstd--facebook/libzstd"]
+    runtime_dependencies: ["ports/zstd--facebook/libzstd"]
+    description: "Thin-assembled standard libzstd (.a/.so)"
   cli:
     default: false
-    description: "Include atomic zstd CLI executable"
-    runtime_requires: ["ports/zstd--facebook/cli"]
+    runtime_dependencies: ["ports/zstd--facebook/cli"]
+    description: "Atomic zstd CLI utility"
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Prefer static library mode"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Prefer shared library mode"

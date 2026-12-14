@@ -4,71 +4,86 @@ version: "10.45"
 version_range: "10.0.0..15.99.99"
 license: "BSD-3-Clause"
 homepage: "https://github.com/PCRE2Project/pcre2"
-description: "Pure umbrella meta port composing atomic PCRE2 libraries (8/16/32-bit) and optional pcre2grep (zero rebuild)"
+description: "PCRE2 regular expression family umbrella (zero-recompile meta over config, tables, compile, match-interp, match-dfa, jit, substitute, serialize, pcre2-8/16/32, pcre2-posix, pcre2grep)"
 abi_surface: c
 default_mode: source
 modes:
-  source:
-    build_dependencies: ["plugins/recipe"]
-    runtime_dependencies: []
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/pcre2--pcre2project/pcre2-8[mode=external]"]
+    runtime_dependencies: ["ports/pcre2--pcre2project/pcre2-8[mode=external]"]
   apt:
     when: { os: "linux" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/apt"]
-    runtime_dependencies: []
-    channel:
-      provider: "plugins/channels/apt"
-      package: "libpcre2-dev"
-      provides_features: ["pcre2-8", "pcre2-16", "pcre2-32", "static", "shared"]
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/pcre2--pcre2project/pcre2-8[mode=apt]"]
+    runtime_dependencies: ["ports/pcre2--pcre2project/pcre2-8[mode=apt]"]
   dnf:
     when: { os: "linux" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/dnf"]
-    runtime_dependencies: []
-    channel:
-      provider: "plugins/channels/dnf"
-      package: "pcre2-devel"
-      provides_features: ["pcre2-8", "pcre2-16", "pcre2-32", "static", "shared"]
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/pcre2--pcre2project/pcre2-8[mode=dnf]"]
+    runtime_dependencies: ["ports/pcre2--pcre2project/pcre2-8[mode=dnf]"]
   brew:
     when: { os: "macos" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/brew"]
-    runtime_dependencies: []
-    channel:
-      provider: "plugins/channels/brew"
-      package: "pcre2"
-      provides_features: ["pcre2-8", "pcre2-16", "pcre2-32", "pcre2grep", "static", "shared"]
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/pcre2--pcre2project/pcre2-8[mode=brew]"]
+    runtime_dependencies: ["ports/pcre2--pcre2project/pcre2-8[mode=brew]"]
   pacman:
     when: { os: "linux" }
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/pacman"]
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/pcre2--pcre2project/pcre2-8[mode=pacman]"]
+    runtime_dependencies: ["ports/pcre2--pcre2project/pcre2-8[mode=pacman]"]
+  source:
+    build_dependencies: ["plugins/recipe[meta]"]
     runtime_dependencies: []
-    channel:
-      provider: "plugins/channels/pacman"
-      package: "pcre2"
-      provides_features: ["pcre2-8", "pcre2-16", "pcre2-32", "pcre2grep", "static", "shared"]
 features:
+  config:
+    default: true
+    consume_dependencies: ["ports/pcre2--pcre2project/config"]
+    description: "L0 pure-platform config.h and public PCRE2 headers"
   pcre2-8:
     default: true
-    description: "Include atomic 8-bit PCRE2 C library"
-    runtime_requires: ["ports/pcre2--pcre2project/pcre2-8"]
+    consume_dependencies: ["ports/pcre2--pcre2project/pcre2-8"]
+    runtime_dependencies: ["ports/pcre2--pcre2project/pcre2-8"]
+    description: "Thin-assembled 8-bit PCRE2 library (libpcre2-8)"
   pcre2-16:
     default: false
-    description: "Include atomic 16-bit PCRE2 C library"
-    runtime_requires: ["ports/pcre2--pcre2project/pcre2-16"]
+    consume_dependencies: ["ports/pcre2--pcre2project/pcre2-16"]
+    runtime_dependencies: ["ports/pcre2--pcre2project/pcre2-16"]
+    description: "Thin-assembled 16-bit PCRE2 library (libpcre2-16)"
   pcre2-32:
     default: false
-    description: "Include atomic 32-bit PCRE2 C library"
-    runtime_requires: ["ports/pcre2--pcre2project/pcre2-32"]
+    consume_dependencies: ["ports/pcre2--pcre2project/pcre2-32"]
+    runtime_dependencies: ["ports/pcre2--pcre2project/pcre2-32"]
+    description: "Thin-assembled 32-bit PCRE2 library (libpcre2-32)"
+  pcre2-posix:
+    default: true
+    consume_dependencies: ["ports/pcre2--pcre2project/pcre2-posix"]
+    runtime_dependencies: ["ports/pcre2--pcre2project/pcre2-posix"]
+    description: "Independent POSIX regex wrapper library (libpcre2-posix)"
   pcre2grep:
     default: false
-    description: "Include atomic pcre2grep CLI utility"
-    runtime_requires: ["ports/pcre2--pcre2project/pcre2grep"]
+    runtime_dependencies: ["ports/pcre2--pcre2project/pcre2grep"]
+    description: "Atomic pcre2grep CLI utility"
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Prefer static library mode"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Prefer shared library mode"

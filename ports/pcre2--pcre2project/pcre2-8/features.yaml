@@ -4,11 +4,20 @@ version: "10.45"
 version_range: "10.0.0..15.99.99"
 license: "BSD-3-Clause"
 homepage: "https://github.com/PCRE2Project/pcre2"
-description: "Atomic 8-bit PCRE2 regular expression C library (libpcre2-8)"
-url_template: "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-{version}/pcre2-{version}.tar.gz"
+description: "Thin-assembled 8-bit PCRE2 library (libpcre2-8 only; libpcre2-posix cleanly split to ports/pcre2--pcre2project/pcre2-posix, ZERO C recompilation)"
 abi_surface: c
 default_mode: source
 modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/pkgconfig"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pkgconfig"
+      package: "libpcre2-8"
+      provides_features: ["static", "shared", "jit"]
   apt:
     when: { os: "linux" }
     scope: system
@@ -54,30 +63,36 @@ modes:
       package: "pcre2"
       provides_features: ["static", "shared", "jit"]
   source:
-    source:
-      url: "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.45/pcre2-10.45.tar.gz"
-      sha256: "0e138387df7835d7403b8351e2226c1377da804e0737db0e071b48f07c9d12ee"
-      strip: 1
-      extract_paths:
-        - "*/CMakeLists.txt"
-        - "*/cmake/*"
-        - "*/src/*"
-        - "*/configure.ac"
-        - "*/LICENCE.md"
     build_dependencies:
       - "plugins/systems/cmake"
-      - "plugins/acquire/http-tar"
+      - "plugins/toolchain/c-toolchain"
       - "plugins/recipe"
+      - port: "ports/pcre2--pcre2project/tables[static,width8]"
+        profile: target
+      - port: "ports/pcre2--pcre2project/compile[static,width8]"
+        profile: target
+      - port: "ports/pcre2--pcre2project/match-interp[static,width8]"
+        profile: target
+      - port: "ports/pcre2--pcre2project/match-dfa[static,width8]"
+        profile: target
+      - port: "ports/pcre2--pcre2project/jit[static,width8]"
+        profile: target
+      - port: "ports/pcre2--pcre2project/substitute[static,width8]"
+        profile: target
+      - port: "ports/pcre2--pcre2project/serialize[static,width8]"
+        profile: target
+    consume_dependencies:
+      - "ports/pcre2--pcre2project/config"
     runtime_dependencies: []
 features:
   static:
     default: true
     conflicts: ["shared"]
-    description: "Build static libpcre2-8.a"
+    description: "Thin-assemble static libpcre2-8.a"
   shared:
     default: false
     conflicts: ["static"]
-    description: "Build shared libpcre2-8.so"
+    description: "Thin-assemble shared libpcre2-8.so / .dylib"
   jit:
     default: true
-    description: "Enable JIT regular expression compilation"
+    description: "Include SLJIT native JIT codegen"

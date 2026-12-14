@@ -1,20 +1,31 @@
--- Active `use.lua` for `ports/pcre2--pcre2project` (compiled library: pcre2-8):
--- Exports include paths, library dir, relocatable pkg-config, CMake prefix, and shared runtime loader path.
+-- Active `use.lua` for zero-recompile umbrella `ports/pcre2--pcre2project`.
 local util = require("gcpkg.util")
+local function prepend(env, sep, k, v)
+    if not v or v == "" then return end
+    env[k] = (env[k] and env[k] ~= "") and (v .. sep .. env[k]) or v
+end
 return {
-    activate = function(ctx, env, m)
+    consume = function(_ctx, env, m)
         if not m or not m.prefix then return end
         local sep = util.path_sep()
-        local incDir = (m.includes and m.includes[1]) or util.join(m.prefix, "include")
-        local libDir = (m.libdirs and m.libdirs[1]) or util.join(m.prefix, "lib")
-        local pcDir = util.join(libDir, "pkgconfig")
-        env.CPATH = (env.CPATH and env.CPATH ~= "") and (incDir .. sep .. env.CPATH) or incDir
-        env.LIBRARY_PATH = (env.LIBRARY_PATH and env.LIBRARY_PATH ~= "") and (libDir .. sep .. env.LIBRARY_PATH) or libDir
-        env.PKG_CONFIG_PATH = (env.PKG_CONFIG_PATH and env.PKG_CONFIG_PATH ~= "") and (pcDir .. sep .. env.PKG_CONFIG_PATH) or pcDir
-        env.CMAKE_PREFIX_PATH = (env.CMAKE_PREFIX_PATH and env.CMAKE_PREFIX_PATH ~= "") and (m.prefix .. sep .. env.CMAKE_PREFIX_PATH) or m.prefix
+        for _, inc in ipairs(m.includes or {}) do prepend(env, sep, "CPATH", inc) end
+        for _, ld in ipairs(m.libdirs or {}) do prepend(env, sep, "LIBRARY_PATH", ld) end
+        for _, pc in ipairs(m.pkgconfig_dirs or {}) do prepend(env, sep, "PKG_CONFIG_PATH", pc) end
+        prepend(env, sep, "CMAKE_PREFIX_PATH", m.prefix)
+    end,
+    activate = function(ctx, env, m)
+        if not m or not m.prefix then return end
         if m.linkage == "shared" or m.scope == "system" then
-            local ldKey = (ctx and ctx.target_facts and ctx.target_facts.os == "macos") and "DYLD_LIBRARY_PATH" or "LD_LIBRARY_PATH"
-            env[ldKey] = (env[ldKey] and env[ldKey] ~= "") and (libDir .. sep .. env[ldKey]) or libDir
+            local sep = util.path_sep()
+            local libDir = (type(m.libdirs) == "table" and m.libdirs[1]) or nil
+            if libDir then
+                if sep == ";" then
+                    prepend(env, sep, "PATH", libDir)
+                else
+                    local hostOs = (ctx and ctx.host_facts and ctx.host_facts.os) or ""
+                    prepend(env, sep, (hostOs == "macos" or hostOs == "darwin") and "DYLD_LIBRARY_PATH" or "LD_LIBRARY_PATH", libDir)
+                end
+            end
         end
     end,
 }

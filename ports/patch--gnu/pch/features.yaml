@@ -1,0 +1,21 @@
+schema: 2
+port: ports/patch--gnu/pch
+version: "2.7.6"
+version_range: "2.6.0..3.99.99"
+license: "GPL-3.0-or-later"
+homepage: "https://savannah.gnu.org/projects/patch/"
+description: "Atomic GNU patch diff/hunk parser (unified, context, normal, ed, git diff)"
+abi_surface: c
+default_mode: source
+modes:
+  source:
+    when: { posix: true }
+    source:
+      url: "https://ftp.gnu.org/gnu/patch/patch-2.7.6.tar.xz"
+      sha256: "ac610bda97abe0d9f6b7c963255a11dcb196c25e337c61f94e4778d632f1d8fd"
+      strip: 1
+      extract_paths: ["*/src/pch.c", "*/src/*.h"]
+    build_dependencies: ["plugins/acquire/http-tar[xz]", "plugins/systems/cmake", "plugins/toolchain/c-toolchain", "plugins/recipe"]
+    consume_dependencies: ["ports/patch--gnu/config", "ports/patch--gnu/gnulib"]
+    runtime_dependencies: []
+features: {}
