@@ -1556,11 +1556,12 @@ bool callChunkWithEnv(lua_State* L, const std::string& path, int envIdx) {
         return false;
     }
     std::string chunkName = "@" + path;
-    if (luaL_loadbufferx(L, content.data(), content.size(), chunkName.c_str(), "bt") != LUA_OK) {
+    // Strictly enforce text-only mode "t" to forbid untrusted binary Lua bytecode chunks.
+    if (luaL_loadbufferx(L, content.data(), content.size(), chunkName.c_str(), "t") != LUA_OK) {
         return false;
     }
 #else
-    if (luaL_loadfile(L, path.c_str()) != LUA_OK) {
+    if (luaL_loadfilex(L, path.c_str(), "t") != LUA_OK) {
         return false;
     }
 #endif
@@ -1596,6 +1597,13 @@ int l_require(lua_State* L) {
     bool notFound = false;
     {
         std::string name(nameCStr);
+        // Reject path-traversal or filesystem-separator module names in `require()`.
+        if (name.empty() || name.find('/') != std::string::npos || name.find('\\') != std::string::npos ||
+            name.front() == '.' || name.back() == '.' || name.find("..") != std::string::npos) {
+            std::string msg = "E_SANDBOX_VIOLATION: invalid module name '" + name + "'";
+            lua_pushlstring(L, msg.data(), msg.size());
+            notFound = true;
+        } else {
         std::string rel = name;
         std::replace(rel.begin(), rel.end(), '.', '/');
         auto roots = c->snapshotRoots();
@@ -1632,6 +1640,7 @@ int l_require(lua_State* L) {
             for (const auto& p : tried) msg += p + "\n  ";
             lua_pushlstring(L, msg.data(), msg.size());
             notFound = true;
+        }
         }
     }
     if (chunkFailed || notFound) return lua_error(L);
@@ -1964,6 +1973,22 @@ void createEnv(lua_State* L, RuntimeConfig* c, bool isWorker) {
         lua_getglobal(L, name);
         lua_setfield(L, e, name);
     }
+
+    // Harden `string` library: remove `string.dump` (prevents bytecode extraction) and
+    // lock the global string metatable so no script can mutate `getmetatable("").__index`.
+    lua_getfield(L, e, "string");
+    if (lua_istable(L, -1)) {
+        lua_pushnil(L);
+        lua_setfield(L, -2, "dump");
+    }
+    lua_pop(L, 1);
+    lua_pushliteral(L, "");
+    if (lua_getmetatable(L, -1)) {
+        lua_pushliteral(L, "gcpkg.string");
+        lua_setfield(L, -2, "__metatable");
+        lua_pop(L, 1);
+    }
+    lua_pop(L, 1);
 
     lua_newtable(L);
     lua_getglobal(L, "os");

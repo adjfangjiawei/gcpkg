@@ -2,10 +2,13 @@
 
 #include <algorithm>
 #include <limits>
+#include <unordered_set>
 
 namespace gcpkg {
 
-LuaValue LuaValue::fromLua(lua_State* L, int idx, int maxDepth) {
+namespace {
+
+LuaValue fromLuaImpl(lua_State* L, int idx, int maxDepth, std::unordered_set<const void*>& visiting) {
     if (maxDepth <= 0 || !lua_checkstack(L, 6)) {
         return LuaValue::nil();
     }
@@ -27,6 +30,12 @@ LuaValue LuaValue::fromLua(lua_State* L, int idx, int maxDepth) {
             return LuaValue::string(std::string(s, len));
         }
         case LUA_TTABLE: {
+            const void* ptr = lua_topointer(L, idx);
+            if (ptr && !visiting.insert(ptr).second) {
+                // Active ancestor back-edge (cyclic table): break cycle cleanly in O(1)
+                // without exponential OOM/hang.
+                return LuaValue::nil();
+            }
             LuaValue out = LuaValue::makeTable();
             auto& td = *out.table;
             // Capture contiguous 1..N array prefix first.
@@ -39,7 +48,7 @@ LuaValue LuaValue::fromLua(lua_State* L, int idx, int maxDepth) {
                         lua_pop(L, 1);
                         break;
                     }
-                    td.array.push_back(fromLua(L, -1, maxDepth - 1));
+                    td.array.push_back(fromLuaImpl(L, -1, maxDepth - 1, visiting));
                     lua_pop(L, 1);
                 }
             }
@@ -58,20 +67,28 @@ LuaValue LuaValue::fromLua(lua_State* L, int idx, int maxDepth) {
                     // Skip functions/userdata/threads cleanly (not serializable across VMs).
                     if (vt != LUA_TFUNCTION && vt != LUA_TUSERDATA &&
                         vt != LUA_TLIGHTUSERDATA && vt != LUA_TTHREAD) {
-                        LuaValue key = fromLua(L, -2, maxDepth - 1);
-                        LuaValue val = fromLua(L, -1, maxDepth - 1);
-                        if (key.kind != Kind::Nil) {
+                        LuaValue key = fromLuaImpl(L, -2, maxDepth - 1, visiting);
+                        LuaValue val = fromLuaImpl(L, -1, maxDepth - 1, visiting);
+                        if (key.kind != LuaValue::Kind::Nil && val.kind != LuaValue::Kind::Nil) {
                             td.map.emplace_back(std::move(key), std::move(val));
                         }
                     }
                 }
                 lua_pop(L, 1);
             }
+            if (ptr) visiting.erase(ptr);
             return out;
         }
         default:
             return LuaValue::nil();
     }
+}
+
+}  // namespace
+
+LuaValue LuaValue::fromLua(lua_State* L, int idx, int maxDepth) {
+    std::unordered_set<const void*> visiting;
+    return fromLuaImpl(L, idx, maxDepth, visiting);
 }
 
 void LuaValue::pushToLua(lua_State* L) const {

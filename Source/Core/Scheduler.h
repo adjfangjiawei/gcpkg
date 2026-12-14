@@ -43,7 +43,7 @@ bool callSandboxedModuleFn(lua_State* L, const std::string& moduleName,
                            const std::string& fnName, int nargs);
 
 // Generic concurrency & high-speed native C++ primitives registered on `gcpkg.sys`.
-// (NO business primitives like `parallel_download`!)
+// Strictly domain-agnostic (zero HTTP/archive/business concurrency primitives).
 int l_parallel_exec(lua_State* L);
 int l_parallel_map(lua_State* L);
 int l_parallel_dag(lua_State* L);

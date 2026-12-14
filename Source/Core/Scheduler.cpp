@@ -310,6 +310,7 @@ int l_parallel_map(lua_State* L) {
     std::string fnName = luaL_checkstring(L, 3);
 
     int reqJobs = optFieldInt(L, 4, "jobs", 0);
+    bool failFast = optFieldBool(L, 4, "fail_fast", false);
     std::string initMod = optFieldStr(L, 4, "init_module");
     std::string initFn = optFieldStr(L, 4, "init_fn");
     LuaValue sharedCtx = LuaValue::nil();
@@ -330,6 +331,7 @@ int l_parallel_map(lua_State* L) {
 
     struct MapOut {
         bool ok = false;
+        bool skipped = false;
         LuaValue value;
         std::string err;
     };
@@ -338,6 +340,7 @@ int l_parallel_map(lua_State* L) {
     if (!items.empty()) {
         int workers = defaultJobs(reqJobs, static_cast<int>(items.size()));
         std::atomic<std::size_t> nextIdx{0};
+        std::atomic<bool> stop{false};
 
         auto workerFn = [&]() {
             lua_State* WL = createSandboxedState(cfg, /*isWorker=*/true);
@@ -371,19 +374,37 @@ int l_parallel_map(lua_State* L) {
                 if (idx >= items.size()) break;
                 if (isInterrupted()) {
                     results[idx].ok = false;
+                    results[idx].skipped = true;
                     results[idx].err = "interrupted by signal";
                     continue;
                 }
-                int topBefore = lua_gettop(WL);
-                items[idx].pushToLua(WL);
-                sharedCtx.pushToLua(WL);
-                if (callSandboxedModuleFn(WL, modName, fnName, 2)) {
-                    results[idx].ok = true;
-                    results[idx].value = LuaValue::fromLua(WL, -1);
-                } else {
+                if (failFast && stop.load(std::memory_order_acquire)) {
                     results[idx].ok = false;
-                    const char* em = lua_tostring(WL, -1);
-                    results[idx].err = em ? em : "worker Lua error";
+                    results[idx].skipped = true;
+                    results[idx].err = "aborted (fail_fast)";
+                    continue;
+                }
+                int topBefore = lua_gettop(WL);
+                try {
+                    items[idx].pushToLua(WL);
+                    sharedCtx.pushToLua(WL);
+                    if (callSandboxedModuleFn(WL, modName, fnName, 2)) {
+                        results[idx].ok = true;
+                        results[idx].value = LuaValue::fromLua(WL, -1);
+                    } else {
+                        results[idx].ok = false;
+                        const char* em = lua_tostring(WL, -1);
+                        results[idx].err = em ? em : "worker Lua error";
+                        if (failFast) stop.store(true, std::memory_order_release);
+                    }
+                } catch (const std::exception& ex) {
+                    results[idx].ok = false;
+                    results[idx].err = std::string("worker C++ exception: ") + ex.what();
+                    if (failFast) stop.store(true, std::memory_order_release);
+                } catch (...) {
+                    results[idx].ok = false;
+                    results[idx].err = "worker unknown C++ exception";
+                    if (failFast) stop.store(true, std::memory_order_release);
                 }
                 lua_settop(WL, topBefore);
             }
@@ -402,9 +423,13 @@ int l_parallel_map(lua_State* L) {
 
     lua_createtable(L, static_cast<int>(results.size()), 0);
     for (std::size_t i = 0; i < results.size(); ++i) {
-        lua_createtable(L, 0, 2);
+        lua_createtable(L, 0, 3);
         lua_pushboolean(L, results[i].ok ? 1 : 0);
         lua_setfield(L, -2, "ok");
+        if (results[i].skipped) {
+            lua_pushboolean(L, 1);
+            lua_setfield(L, -2, "skipped");
+        }
         if (results[i].ok) {
             results[i].value.pushToLua(L);
             lua_setfield(L, -2, "value");
@@ -433,6 +458,7 @@ int l_parallel_dag(lua_State* L) {
 
         int reqJobs = optFieldInt(L, 4, "jobs", 0);
         bool failFast = optFieldBool(L, 4, "fail_fast", true);
+        bool strictDeps = optFieldBool(L, 4, "strict_deps", false);
         std::string initMod = optFieldStr(L, 4, "init_module");
         std::string initFn = optFieldStr(L, 4, "init_fn");
         LuaValue sharedCtx = LuaValue::nil();
@@ -509,7 +535,16 @@ int l_parallel_dag(lua_State* L) {
                 std::unordered_set<std::size_t> uniqDeps;
                 for (const auto& depId : nodes[i].deps) {
                     auto it = idToIdx.find(depId);
-                    if (it == idToIdx.end()) continue;
+                    if (it == idToIdx.end()) {
+                        if (strictDeps) {
+                            std::snprintf(errBuf, sizeof(errBuf),
+                                          "parallel_dag: node '%s' depends on unknown node '%s'",
+                                          nodes[i].id.c_str(), depId.c_str());
+                            hasErr = true;
+                            break;
+                        }
+                        continue;
+                    }
                     if (it->second == i) {
                         std::snprintf(errBuf, sizeof(errBuf),
                                       "parallel_dag: self-dependency cycle on node '%s'",

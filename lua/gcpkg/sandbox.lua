@@ -497,6 +497,16 @@ function M.make_secret_fn(permissions)
     end
 end
 
+local function clone_stdlib(tbl, skipKeys)
+    local copy = {}
+    for k, v in pairs(tbl) do
+        if not (skipKeys and skipKeys[k]) then
+            copy[k] = v
+        end
+    end
+    return copy
+end
+
 -- Construct a fresh sealed `_ENV` table with ZERO direct access to `gcpkg.sys`.
 function M.create_env(opts)
     opts = opts or {}
@@ -520,10 +530,11 @@ function M.create_env(opts)
         rawset = rawset,
         rawequal = rawequal,
         rawlen = rawlen,
-        table = table,
-        string = string,
-        math = math,
-        utf8 = utf8,
+        -- Isolated shallow copies so no port/plugin can poison the microkernel's live stdlib tables!
+        table = clone_stdlib(table),
+        string = clone_stdlib(string, { dump = true }),
+        math = clone_stdlib(math),
+        utf8 = clone_stdlib(utf8),
         print = print,
         warn = warn,
         os = {
