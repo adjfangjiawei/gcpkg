@@ -45,10 +45,14 @@ local function get_safe_features()
     if not _safeFeaturesCache then
         local raw = require("gcpkg.features")
         _safeFeaturesCache = {
+            eval_when = raw.eval_when,
+            eval_when_3val = raw.eval_when_3val,
+            eval_when_feasible = raw.eval_when_feasible,
+            parse_capability = raw.parse_capability,
+            is_capability = raw.is_capability,
+            normalize_provides = raw.normalize_provides,
+            capability_satisfies = raw.capability_satisfies,
             parse_dep_spec = raw.parse_dep_spec,
-            parse_dep_entry = raw.parse_dep_entry,
-            match_when = raw.match_when,
-            normalize_mode_name = raw.normalize_mode_name,
         }
     end
     return _safeFeaturesCache
@@ -225,14 +229,23 @@ end
 -- Verify TrustedMechanismProvider (§8.11 Contract 9):
 --   Installed ∧ IntegrityVerified ∧ ExplicitlyTrustedForRole ∧ RuntimeCompatible ∧ PolicyAccepted
 --   plus recursive verification of its entire runtime execution dependency closure!
-function M.verify_trusted_mechanism(manifest, role, storePolicy, allManifests)
+function M.verify_trusted_mechanism(manifest, role, storePolicy, allManifests, opts)
+    opts = type(opts) == "table" and opts or {}
     if type(manifest) ~= "table" or not manifest.key then
         return false, "E_PERMISSION_DENIED: mechanism provider for role '" .. tostring(role) .. "' is not installed"
     end
     local pol = type(storePolicy) == "table" and storePolicy or {}
     local trustedByRole = type(pol.trusted_mechanism_providers) == "table"
                           and pol.trusted_mechanism_providers[tostring(role)] or nil
-    if type(trustedByRole) == "table" and #trustedByRole > 0 then
+    local requireExplicit = (opts.require_explicit_trust == true)
+                            or (opts.isolation == "sandboxed_strict")
+                            or (pol.require_explicit_mechanism_trust == true)
+    if type(trustedByRole) ~= "table" or #trustedByRole == 0 then
+        if requireExplicit then
+            return false, "E_PERMISSION_DENIED: explicit trust anchor required for mechanism role '"
+                          .. tostring(role) .. "' (no trusted_mechanism_providers configured)"
+        end
+    else
         local matched = false
         for _, entry in ipairs(trustedByRole) do
             if type(entry) == "string" then
@@ -243,11 +256,12 @@ function M.verify_trusted_mechanism(manifest, role, storePolicy, allManifests)
                 local idOk = (not entry.port or entry.port == manifest.name)
                              and (not entry.key or entry.key == manifest.key)
                 local digestOk = true
-                if entry.content_digest and manifest.content_digest then
-                    digestOk = (entry.content_digest == manifest.content_digest)
+                if entry.content_digest then
+                    digestOk = (manifest.content_digest ~= nil and entry.content_digest == manifest.content_digest)
                 end
-                if entry.sha256 and type(manifest.native_plugin) == "table" then
-                    digestOk = digestOk and (entry.sha256 == manifest.native_plugin.sha256)
+                if entry.sha256 then
+                    digestOk = digestOk and type(manifest.native_plugin) == "table"
+                               and (entry.sha256 == manifest.native_plugin.sha256)
                 end
                 if idOk and digestOk then matched = true; break end
             end
@@ -268,6 +282,25 @@ function M.verify_trusted_mechanism(manifest, role, storePolicy, allManifests)
         end
         if m.prefix and m.prefix ~= "" and not fs.isdir(m.prefix) then
             return false, "E_BROKEN_PLUGIN_DEPENDENCY: missing prefix for '" .. tostring(k) .. "'"
+        end
+        for kHint, ref in pairs(m.runtime_dep_refs or {}) do
+            if type(ref) == "table" then
+                local refKey = ref.output_key or (type(kHint) == "string" and kHint or nil)
+                if refKey then
+                    local dm = allManifests and allManifests[refKey]
+                    if not dm then
+                        return false, "E_BROKEN_PLUGIN_DEPENDENCY: missing referenced dep '" .. tostring(refKey) .. "'"
+                    end
+                    local expContent = ref.expected_content_digest or ref.content_digest
+                    local expManifest = ref.expected_manifest_digest or ref.manifest_digest
+                    if expContent and dm.content_digest ~= expContent then
+                        return false, "E_ARTIFACT_CONTENT_CONFLICT: trusted mechanism dep '" .. tostring(refKey) .. "' content_digest mismatch"
+                    end
+                    if expManifest and dm.manifest_digest ~= expManifest then
+                        return false, "E_ARTIFACT_CONTENT_CONFLICT: trusted mechanism dep '" .. tostring(refKey) .. "' manifest_digest mismatch"
+                    end
+                end
+            end
         end
         if type(m.native_plugin) == "table" and m.native_plugin.sha256 then
             local p = util.isabs(m.native_plugin.rel_path or "") and m.native_plugin.rel_path

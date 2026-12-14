@@ -80,18 +80,23 @@ function M.verify_runtime_closure(allManifests, rootKey, visited)
     if m.prefix and m.prefix ~= "" and not fs.isdir(m.prefix) then
         return false, "installed prefix directory missing for '" .. tostring(rootKey) .. "': " .. tostring(m.prefix)
     end
-    -- Verify ImmutableOutputRef commitments on `runtime_dep_refs` when recorded.
-    for _, ref in ipairs(m.runtime_dep_refs or {}) do
-        if type(ref) == "table" and ref.output_key then
-            local dm = allManifests[ref.output_key]
-            if not dm then
-                return false, "missing referenced output '" .. tostring(ref.output_key) .. "'"
-            end
-            if ref.expected_content_digest and dm.content_digest and ref.expected_content_digest ~= dm.content_digest then
-                return false, "E_ARTIFACT_CONTENT_CONFLICT: '" .. tostring(ref.output_key) .. "' content_digest mismatch"
-            end
-            if ref.expected_manifest_digest and dm.manifest_digest and ref.expected_manifest_digest ~= dm.manifest_digest then
-                return false, "E_ARTIFACT_CONTENT_CONFLICT: '" .. tostring(ref.output_key) .. "' manifest_digest mismatch"
+    -- Verify ImmutableOutputRef commitments on `runtime_dep_refs` (supports both array and key-map formats).
+    for kHint, ref in pairs(m.runtime_dep_refs or {}) do
+        if type(ref) == "table" then
+            local refKey = ref.output_key or (type(kHint) == "string" and kHint or nil)
+            if refKey then
+                local dm = allManifests[refKey]
+                if not dm then
+                    return false, "missing referenced output '" .. tostring(refKey) .. "'"
+                end
+                local expContent = ref.expected_content_digest or ref.content_digest
+                local expManifest = ref.expected_manifest_digest or ref.manifest_digest
+                if expContent and dm.content_digest ~= expContent then
+                    return false, "E_ARTIFACT_CONTENT_CONFLICT: '" .. tostring(refKey) .. "' content_digest mismatch"
+                end
+                if expManifest and dm.manifest_digest ~= expManifest then
+                    return false, "E_ARTIFACT_CONTENT_CONFLICT: '" .. tostring(refKey) .. "' manifest_digest mismatch"
+                end
             end
         end
     end
@@ -130,8 +135,7 @@ local function topo_sort_keys(allManifests, closureKeys)
     return order
 end
 
--- Expand `seedKeys` with their transitive `runtime_deps` (and optionally `build_deps`
--- of the immediate seeds only — NEVER transitive build_deps!).
+-- Expand `seedKeys` with their transitive `runtime_deps` (InstallationClosure).
 function M.expand_closure(allManifests, seedKeys)
     local seen = {}
     local list = {}
@@ -140,6 +144,60 @@ function M.expand_closure(allManifests, seedKeys)
         seen[k] = true
         local m = allManifests[k]
         for _, dk in ipairs(manifest_dep_keys(m, false)) do
+            visit(dk)
+        end
+        list[#list + 1] = k
+    end
+    for _, k in ipairs(seedKeys or {}) do
+        visit(k)
+    end
+    return list
+end
+
+-- Extract ONLY dependency keys that manifest `m` explicitly re-exports with `visibility: "public"`.
+local function manifest_public_dep_keys(m)
+    local out = {}
+    local seen = {}
+    local function add_key(k)
+        if type(k) == "string" and k ~= "" and not seen[k] then
+            seen[k] = true
+            out[#out + 1] = k
+        end
+    end
+    local function scan_list(list)
+        if type(list) == "table" then
+            for _, v in ipairs(list) do add_key(extract_dep_key(v)) end
+        end
+    end
+    scan_list(m.public_deps)
+    scan_list(m.public_runtime_deps)
+    scan_list(m.public_consume_deps)
+    local function scan_refs(refList)
+        if type(refList) == "table" then
+            for kHint, ref in pairs(refList) do
+                if type(ref) == "table" and ref.visibility == "public" then
+                    local ek = extract_dep_key(ref)
+                    add_key((ek and ek ~= "") and ek or (type(kHint) == "string" and kHint or ""))
+                end
+            end
+        end
+    end
+    scan_refs(m.runtime_dep_refs)
+    scan_refs(m.consume_dep_refs)
+    scan_refs(m.dep_edges)
+    return out
+end
+
+-- Expand `seedKeys` strictly along explicit `visibility: "public"` re-export edges (VisibilityClosure).
+-- Invariant: `VisibilityClosure(seeds) ⊆ InstallationClosure(seeds)` (Red Line 3 / AC-013).
+function M.expand_visibility_closure(allManifests, seedKeys)
+    local seen = {}
+    local list = {}
+    local function visit(k)
+        if seen[k] or not allManifests[k] then return end
+        seen[k] = true
+        local m = allManifests[k]
+        for _, dk in ipairs(manifest_public_dep_keys(m)) do
             visit(dk)
         end
         list[#list + 1] = k
@@ -189,12 +247,20 @@ local function new_empty_scope(st, allManifests, closureKeys, opts)
     local binDirs = M.collect_bin_dirs(allManifests, closureKeys)
     local readRoots = util.deepcopy(opts.read_roots or {})
     -- Strictly add ONLY declared closure prefixes to `readRoots` (NEVER blanket `st.root`!).
-    for _, k in ipairs(closureKeys or {}) do
-        local m = allManifests[k]
-        if m and m.prefix and m.prefix ~= "" then
-            readRoots[#readRoots + 1] = m.prefix
+    local seenRead = {}
+    for _, r in ipairs(readRoots) do seenRead[r] = true end
+    local function add_prefix_list(keys)
+        for _, k in ipairs(keys or {}) do
+            local m = allManifests[k]
+            if m and m.prefix and m.prefix ~= "" and not seenRead[m.prefix] then
+                seenRead[m.prefix] = true
+                readRoots[#readRoots + 1] = m.prefix
+            end
         end
     end
+    add_prefix_list(closureKeys)
+    add_prefix_list(opts.runtime_closure_keys)
+    add_prefix_list(opts.consume_closure_keys)
     local storePol = st and config.read_policy(st) or {}
     local effPerms = sandbox.synthesize_permissions(opts.permissions, storePol, opts.user_grant, {
         owner_id = opts.owner_id,
@@ -216,6 +282,7 @@ local function new_empty_scope(st, allManifests, closureKeys, opts)
         lifecycle = opts.lifecycle or "build", -- "build" | "use_consume" | "use_activate" | "plugin" | "run"
         all_manifests = allManifests,
         closure_keys = closureKeys,
+        installation_closure_keys = opts.installation_closure_keys or closureKeys,
         runtime_closure_keys = opts.runtime_closure_keys,
         consume_closure_keys = opts.consume_closure_keys,
         direct_runtime_keys = opts.direct_runtime_keys or {},
@@ -328,7 +395,7 @@ function ScopeMT:consume_deps()
     local keys = self.consume_closure_keys or self.direct_consume_keys or {}
     local out = {}
     for _, k in ipairs(keys) do
-        local m = self.manifests_by_key[k]
+        local m = self.manifests_by_key[k] or self.all_manifests[k]
         if m then out[#out + 1] = m end
     end
     return out
@@ -338,7 +405,7 @@ function ScopeMT:deps()
     local keys = self.runtime_closure_keys or self.closure_keys
     local out = {}
     for _, k in ipairs(keys) do
-        local m = self.manifests_by_key[k]
+        local m = self.manifests_by_key[k] or self.all_manifests[k]
         if m then out[#out + 1] = m end
     end
     return out
@@ -675,6 +742,10 @@ function M.create_scope(st, closureKeys, opts)
     local allManifests = opts.all_manifests or (st and store.all_manifests(st) or {})
     local expanded = M.expand_closure(allManifests, closureKeys or {})
     local ordered = topo_sort_keys(allManifests, expanded)
+    local visibleExpanded = M.expand_visibility_closure(allManifests, closureKeys or {})
+    local visibleOrdered = topo_sort_keys(allManifests, visibleExpanded)
+    local visibleSet = {}
+    for _, k in ipairs(visibleOrdered) do visibleSet[k] = true end
     local runtimeClosure = nil
     if type(opts.runtime_dep_keys) == "table" then
         runtimeClosure = topo_sort_keys(allManifests, M.expand_closure(allManifests, opts.runtime_dep_keys))
@@ -684,7 +755,7 @@ function M.create_scope(st, closureKeys, opts)
         consumeClosure = topo_sort_keys(allManifests, M.expand_closure(allManifests, opts.consume_dep_keys))
     end
 
-    -- Verify runtime dependency integrity of every plugin in the closure first.
+    -- Verify runtime dependency integrity of every plugin in the InstallationClosure first.
     for _, k in ipairs(ordered) do
         local m = allManifests[k]
         if m and manifest_plugin_entry(m) then
@@ -697,27 +768,31 @@ function M.create_scope(st, closureKeys, opts)
     end
 
     local scopeOpts = util.merge(opts, {
+        installation_closure_keys = ordered,
         runtime_closure_keys = runtimeClosure,
         consume_closure_keys = consumeClosure,
         direct_runtime_keys = opts.runtime_dep_keys or {},
         direct_consume_keys = opts.consume_dep_keys or {},
         direct_build_keys = opts.build_dep_keys or {},
     })
-    local rootScope = new_empty_scope(st, allManifests, ordered, scopeOpts)
+    -- Construct `rootScope` strictly over `VisibilityClosure` (`visibleOrdered ⊆ ordered`)!
+    local rootScope = new_empty_scope(st, allManifests, visibleOrdered, scopeOpts)
     local instanceCache = {} -- key -> plugin factory return table (within THIS scope only)
 
     for _, k in ipairs(ordered) do
         local m = allManifests[k]
         local entryPath = manifest_plugin_entry(m)
         if entryPath then
-            -- Build tight `plugin` lifecycle sub-scope containing ONLY `m`'s own runtime_deps!
+            -- Build tight `plugin` lifecycle sub-scope containing ONLY `m`'s own VisibilityClosure!
             local directOwn = manifest_dep_keys(m, false, false)
-            local ownDeps = M.expand_closure(allManifests, directOwn)
-            local subScope = new_empty_scope(st, allManifests, ownDeps, {
+            local ownInst = M.expand_closure(allManifests, directOwn)
+            local ownVis = topo_sort_keys(allManifests, M.expand_visibility_closure(allManifests, directOwn))
+            local subScope = new_empty_scope(st, allManifests, ownVis, {
                 lifecycle = "plugin",
                 owner_id = m.name,
+                installation_closure_keys = ownInst,
                 direct_runtime_keys = directOwn,
-                runtime_closure_keys = ownDeps,
+                runtime_closure_keys = ownInst,
                 read_roots = { m.prefix },
                 write_roots = opts.write_roots,
                 permissions = m.permissions or {},
@@ -725,7 +800,7 @@ function M.create_scope(st, closureKeys, opts)
             })
             subScope.manifests_by_key[k] = m
             if m.name then subScope.manifests_by_id[m.name] = m end
-            for _, dk in ipairs(ownDeps) do
+            for _, dk in ipairs(ownVis) do
                 if instanceCache[dk] and allManifests[dk] then
                     attach_plugin_exports(subScope, allManifests[dk], instanceCache[dk])
                 end
@@ -746,8 +821,10 @@ function M.create_scope(st, closureKeys, opts)
                 res = mod
             end
             instanceCache[k] = res or {}
-            rootScope.instances_by_key[k] = instanceCache[k]
-            attach_plugin_exports(rootScope, m, instanceCache[k])
+            if visibleSet[k] then
+                rootScope.instances_by_key[k] = instanceCache[k]
+                attach_plugin_exports(rootScope, m, instanceCache[k])
+            end
         end
     end
 

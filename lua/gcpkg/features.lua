@@ -13,6 +13,8 @@ local yaml = require("gcpkg.yaml")
 local version = require("gcpkg.version")
 local M = {}
 
+M.MICROKERNEL_LUA_API = "1.0"
+
 -- Pure graph/constraint structural keys recognized by the microkernel (schema: 2, §9.1).
 -- ZERO business domain keys and ZERO legacy compatibility shorthands (§8.11 Contract 10).
 local STRUCTURAL_KEYS = {
@@ -792,6 +794,14 @@ function M.validate(doc)
     if doc.schema ~= 2 then
         errs[#errs + 1] = "features.yaml must declare `schema: 2` (got " .. tostring(doc.schema) .. ")"
     end
+    if doc.lua_api ~= nil and tostring(doc.lua_api) ~= "" then
+        local maj, min = tostring(doc.lua_api):match("^(%d+)%.(%d+)$")
+        local nMaj, nMin = tonumber(maj), tonumber(min)
+        if not nMaj or not nMin or nMaj ~= 1 or nMin > 0 then
+            errs[#errs + 1] = "E_LUA_API_INCOMPATIBLE: port declares lua_api='" .. tostring(doc.lua_api)
+                              .. "', microkernel supports '" .. M.MICROKERNEL_LUA_API .. "'"
+        end
+    end
     if not doc.port or tostring(doc.port) == "" then
         errs[#errs + 1] = "missing required `port:` field"
     end
@@ -824,7 +834,9 @@ function M.validate(doc)
         end
     end
     -- Validate sibling output references in `outputs:` are acyclic and reference declared outputs.
-    for oName, oDef in pairs(doc.output_defs or {}) do
+    local outNames = util.keys(doc.output_defs or {})
+    for _, oName in ipairs(outNames) do
+        local oDef = doc.output_defs[oName]
         for _, sib in ipairs(oDef.consume_outputs or {}) do
             if not doc.output_defs[sib] then
                 errs[#errs + 1] = "output '" .. oName .. "' references unknown sibling output '" .. tostring(sib) .. "'"
@@ -832,6 +844,35 @@ function M.validate(doc)
                 errs[#errs + 1] = "output '" .. oName .. "' cannot reference itself in consume_outputs"
             end
         end
+    end
+    -- Full 3-color DFS cycle detection across multi-node sibling `consume_outputs` chains (e.g. a -> b -> a).
+    local color = {} -- 1 = visiting, 2 = done
+    local stack = {}
+    local function dfs_out(u)
+        color[u] = 1
+        stack[#stack + 1] = u
+        local oDef = doc.output_defs and doc.output_defs[u]
+        for _, v in ipairs((oDef and oDef.consume_outputs) or {}) do
+            if doc.output_defs[v] and v ~= u then
+                if color[v] == 1 then
+                    local cyc = {}
+                    local started = false
+                    for _, s in ipairs(stack) do
+                        if s == v then started = true end
+                        if started then cyc[#cyc + 1] = s end
+                    end
+                    cyc[#cyc + 1] = v
+                    errs[#errs + 1] = "E_DEPENDENCY_CYCLE: cyclic sibling consume_outputs: " .. table.concat(cyc, " -> ")
+                elseif not color[v] then
+                    dfs_out(v)
+                end
+            end
+        end
+        stack[#stack] = nil
+        color[u] = 2
+    end
+    for _, oName in ipairs(outNames) do
+        if not color[oName] then dfs_out(oName) end
     end
     return errs
 end
