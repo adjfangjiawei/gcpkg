@@ -7,9 +7,9 @@ homepage: "https://github.com/adjfangjiawei/gcpkg"
 description: "Cross-platform pseudo-terminal native plugin (POSIX openpty / Windows ConPTY, isolated from C++ microkernel)"
 abi_surface: c
 provides:
-  - { cap: "@io:pty" }
+  - "@io:pty"
 plugin:
-  entry: "share/gcpkg/plugin.lua"
+  entry: "plugin.lua"
 permissions:
   exec: true
   isolation: subprocess

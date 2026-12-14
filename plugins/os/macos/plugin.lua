@@ -41,6 +41,7 @@ return {
             probe_host = function(_, opts)
                 opts = opts or {}
                 local osVer = opts.macos_version or read_macos_version(fs)
+                if type(osVer) ~= "string" or osVer == "" then osVer = nil end
                 return {
                     os = "macos",
                     kernel = "darwin",
@@ -66,6 +67,9 @@ return {
                     end
                     for _, rp in ipairs(b.rpaths or {}) do rpaths[#rpaths + 1] = rp end
                 end
+                table.sort(unsignedArm64)
+                local uRpaths = util.uniq(rpaths)
+                table.sort(uRpaths)
                 return {
                     os = "macos",
                     kernel = "darwin",
@@ -73,7 +77,7 @@ return {
                     binary_count = #bins,
                     min_macos = maxMinOs,
                     unsigned_arm64 = unsignedArm64,
-                    rpaths = util.uniq(rpaths),
+                    rpaths = uRpaths,
                 }
             end,
             slot_key_part = function(f)

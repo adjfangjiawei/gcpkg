@@ -28,12 +28,18 @@ return {
             end
             textReloc.relocate_manifest(m, oldStore, newStore, opts)
             if not (opts and opts.dry_run) then
-                fs.write(manPath, json.encode(m))
+                local manTmp = manPath .. ".tmp"
+                fs.write(manTmp, json.encode(m))
+                fs.rename(manTmp, manPath)
                 for _, ext in ipairs({ ".json", ".jsonl" }) do
                     local cp = util.join(storeRoot, "compdb", key .. ext)
                     if fs.isfile(cp) then
                         local updated, changed = textReloc.rewrite_str(fs.read(cp) or "", oldStore, newStore, opts and opts.target_os)
-                        if changed then fs.write(cp, updated) end
+                        if changed then
+                            local cpTmp = cp .. ".tmp"
+                            fs.write(cpTmp, updated)
+                            fs.rename(cpTmp, cp)
+                        end
                     end
                 end
             end
@@ -63,6 +69,7 @@ return {
                     for _, fn in ipairs(fs.listdir(manDir) or {}) do
                         if fn:match("%.json$") then keys[#keys + 1] = fn:gsub("%.json$", "") end
                     end
+                    table.sort(keys)
                 end
             end
             for _, k in ipairs(keys) do

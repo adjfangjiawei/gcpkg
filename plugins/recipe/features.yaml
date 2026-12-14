@@ -5,11 +5,12 @@ version_range: "2.0.0..99.99.99"
 license: "Apache-2.0"
 homepage: "https://github.com/adjfangjiawei/gcpkg"
 description: "Declarative port recipe dispatcher, options engine, and lightweight atomic build toolbox (layered platform_macros, pure relative Config.cmake/.pc)"
+artifact_profile: none
 abi_surface: tool
 provides:
-  - { cap: "@recipe" }
+  - "@recipe"
 plugin:
-  entry: "share/gcpkg/plugin.lua"
+  entry: "plugin.lua"
 permissions:
   exec: true
 default_mode: builtin

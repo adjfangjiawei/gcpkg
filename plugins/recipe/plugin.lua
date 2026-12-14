@@ -169,7 +169,9 @@ return {
                 if not srcSpec then
                     error("mode=binary requires `modes.binary.source` in features.yaml for " .. tostring(ctx.name))
                 end
-                local acq = ctx.use("plugins/acquire/source-acquire")
+                local acq = (ctx.has and ctx.has("plugins/acquire/source-acquire") and ctx.use("plugins/acquire/source-acquire"))
+                    or get_acquire()
+                    or ctx.use("plugins/acquire/source-acquire")
                 local dest = acq.prepare(srcSpec, ctx.prefix, {
                     scope = make_ctx_scope(ctx),
                     fs = ctx.fs,
@@ -226,7 +228,9 @@ return {
                 or (ctx.meta and ctx.meta.modes and ctx.meta.modes.source and ctx.meta.modes.source.source)
                 or spec.source
             if srcSpec and (not ctx.src or not fs.isdir(ctx.src)) then
-                local acq = ctx.use("plugins/acquire/source-acquire")
+                local acq = (ctx.has and ctx.has("plugins/acquire/source-acquire") and ctx.use("plugins/acquire/source-acquire"))
+                    or get_acquire()
+                    or ctx.use("plugins/acquire/source-acquire")
                 local srcDir, srcMeta = acq.prepare(srcSpec, ctx.src_dir or ctx.build_dir, source_opts_for(ctx))
                 ctx.src = srcDir
                 ctx.source_meta = srcMeta
@@ -361,7 +365,9 @@ return {
                     or (ctx.meta and ctx.meta.modes and ctx.meta.modes.source and ctx.meta.modes.source.source)
                     or spec.source
                 if srcSpec and (not ctx.src or not fs.isdir(ctx.src)) then
-                    local acq = ctx.use("plugins/acquire/source-acquire")
+                    local acq = (ctx.has and ctx.has("plugins/acquire/source-acquire") and ctx.use("plugins/acquire/source-acquire"))
+                    or get_acquire()
+                    or ctx.use("plugins/acquire/source-acquire")
                     ctx.src = acq.prepare(srcSpec, ctx.src_dir or ctx.build_dir, source_opts_for(ctx))
                 elseif not ctx.src then
                     ctx.src = ctx.src_dir
@@ -467,8 +473,10 @@ return {
                 end
                 local metaDir = util.join(ctx.prefix, "share", "gcpkg")
                 fs.mkdirs(metaDir)
+                local uniqMembers = util.uniq(members)
+                table.sort(uniqMembers)
                 fs.write(util.join(metaDir, tostring(ctx.name or spec.name or "bundle"):gsub("/", "__") .. ".components"),
-                    table.concat(util.uniq(members), "\n") .. "\n")
+                    table.concat(uniqMembers, "\n") .. "\n")
                 return {
                     meta = true,
                     includes = util.uniq(incs),

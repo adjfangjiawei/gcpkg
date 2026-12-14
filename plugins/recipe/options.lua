@@ -92,7 +92,7 @@ function M.normalize_port(raw)
     end
     if next(src) ~= nil then out.source = src end
 
-    for _, mk in ipairs({ "defines", "options", "vars", "env" }) do
+    for _, mk in ipairs({ "defines", "options", "vars", "env", "dep_providers" }) do
         if type(raw[mk]) == "table" and next(raw[mk]) ~= nil then
             local t = {}
             for k, v in pairs(raw[mk]) do t[tostring(k)] = v end

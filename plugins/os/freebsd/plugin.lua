@@ -41,6 +41,7 @@ return {
             probe_host = function(_, opts)
                 opts = opts or {}
                 local rel = opts.freebsd_release or read_freebsd_release(fs)
+                if type(rel) ~= "string" or rel == "" then rel = nil end
                 return {
                     os = "freebsd",
                     kernel = "freebsd",
@@ -62,15 +63,19 @@ return {
                     if b.interp then interps[#interps + 1] = b.interp end
                     for _, rp in ipairs(b.runpaths or {}) do rpaths[#rpaths + 1] = rp end
                 end
+                local uOsabis, uInterps, uRpaths = util.uniq(osabis), util.uniq(interps), util.uniq(rpaths)
+                table.sort(uOsabis)
+                table.sort(uInterps)
+                table.sort(uRpaths)
                 return {
                     os = "freebsd",
                     kernel = "freebsd",
                     binfmt = "elf",
                     binary_count = #bins,
                     max_load_align = maxAlign,
-                    osabis = util.uniq(osabis),
-                    interps = util.uniq(interps),
-                    rpaths = util.uniq(rpaths),
+                    osabis = uOsabis,
+                    interps = uInterps,
+                    rpaths = uRpaths,
                 }
             end,
             slot_key_part = function(f)

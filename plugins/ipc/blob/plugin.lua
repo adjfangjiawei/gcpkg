@@ -5,13 +5,26 @@ local util = require("gcpkg.util")
 local json = require("gcpkg.json")
 
 local function valid_sha(h)
-    return type(h) == "string" and h:match("^%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x$") ~= nil
+    return type(h) == "string" and #h == 64 and h:match("^%x+$") ~= nil
 end
 
 return {
     init = function(scope, _)
         local fs = scope:fs()
         local hasher = scope:use("@hash")
+        local tmpSeq = 0
+
+        local function next_tmp(root, tag)
+            tmpSeq = tmpSeq + 1
+            return util.join(root, string.format(".tmp-%s-%d-%d-%d",
+                tostring(tag or "blob"), os.time(), tmpSeq, math.random(100000, 999999)))
+        end
+
+        local function atomic_write_meta(root, dst, payload)
+            local tmp = next_tmp(root, "meta")
+            fs.write(tmp, json.encode(payload))
+            fs.rename(tmp, dst .. ".meta.json")
+        end
 
         local function blob_root(opts)
             local base = (opts and opts.root) or (scope.store and util.join(scope.store.cache, "blobs"))
@@ -30,31 +43,35 @@ return {
 
         local function put_bytes(bytes, meta, opts)
             local root = blob_root(opts)
-            local tmp = util.join(root, ".tmp-" .. tostring(os.time()) .. "-" .. tostring(math.random(100000, 999999)))
-            fs.write(tmp, tostring(bytes or ""))
+            local data = tostring(bytes or "")
+            local tmp = next_tmp(root, "put")
+            fs.write(tmp, data)
             local digest = hasher.sha256(tmp)
             if not digest or not valid_sha(digest) then
-                fs.rm(tmp)
+                pcall(fs.rm, tmp)
                 error("ipc/blob: failed to compute SHA-256 digest")
             end
             digest = digest:lower()
             local dst = util.join(root, digest)
             if fs.isfile(dst) then
-                fs.rm(tmp)
+                pcall(fs.rm, tmp)
             else
                 fs.rename(tmp, dst)
             end
             if type(meta) == "table" then
-                fs.write(dst .. ".meta.json", json.encode(util.merge({
+                atomic_write_meta(root, dst, util.merge({
                     sha256 = digest,
-                    size = #(bytes or ""),
+                    size = #data,
                     created_at = os.time(),
-                }, meta)))
+                }, meta))
             end
             return "blob://" .. digest, dst
         end
 
         local function put_file(srcPath, meta, opts)
+            if type(srcPath) ~= "string" or srcPath == "" or not fs.isfile(srcPath) then
+                error("ipc/blob: source file not found: " .. tostring(srcPath))
+            end
             local root = blob_root(opts)
             local digest = hasher.sha256(srcPath)
             if not digest or not valid_sha(digest) then
@@ -63,16 +80,16 @@ return {
             digest = digest:lower()
             local dst = util.join(root, digest)
             if not fs.isfile(dst) then
-                local tmp = util.join(root, ".tmp-" .. digest .. "-" .. tostring(math.random(10000, 99999)))
+                local tmp = next_tmp(root, digest:sub(1, 12))
                 fs.copy(srcPath, tmp)
                 fs.rename(tmp, dst)
             end
             if type(meta) == "table" then
-                fs.write(dst .. ".meta.json", json.encode(util.merge({
+                atomic_write_meta(root, dst, util.merge({
                     sha256 = digest,
                     size = fs.size(dst),
                     created_at = os.time(),
-                }, meta)))
+                }, meta))
             end
             return "blob://" .. digest, dst
         end

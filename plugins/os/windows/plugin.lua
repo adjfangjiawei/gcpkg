@@ -41,13 +41,16 @@ return {
                         imports[#imports + 1] = dll:lower()
                     end
                 end
+                local uArches, uImports = util.uniq(arches), util.uniq(imports)
+                table.sort(uArches)
+                table.sort(uImports)
                 return {
                     os = "windows",
                     kernel = "windows",
                     binfmt = "pe",
                     binary_count = #bins,
-                    pe_arches = util.uniq(arches),
-                    dll_imports = util.uniq(imports),
+                    pe_arches = uArches,
+                    dll_imports = uImports,
                 }
             end,
             slot_key_part = function() return "windows" end,
@@ -55,6 +58,21 @@ return {
                 local diags = {}
                 if art.os and host.os and art.os ~= host.os then
                     diags[#diags + 1] = { code = "E_OS_ABI_MISMATCH", message = "artifact os=" .. art.os .. " != host " .. host.os }
+                end
+                local hasUcrt, hasMsvcrt = false, false
+                for _, dll in ipairs(art.dll_imports or {}) do
+                    local low = tostring(dll):lower()
+                    if low == "ucrtbase.dll" or low:match("^api%-ms%-win%-crt%-") then
+                        hasUcrt = true
+                    elseif low == "msvcrt.dll" then
+                        hasMsvcrt = true
+                    end
+                end
+                if hasUcrt and hasMsvcrt then
+                    diags[#diags + 1] = {
+                        code = "E_WINDOWS_CRT_MIXING",
+                        message = "artifact mixes incompatible Windows CRTs (ucrtbase.dll and msvcrt.dll)",
+                    }
                 end
                 return diags
             end,

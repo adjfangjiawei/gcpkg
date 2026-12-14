@@ -13,21 +13,37 @@ local function norm_for_target(pathStr, targetOs)
     return s
 end
 
+local function strip_trailing_sep(p)
+    local s = tostring(p or "")
+    if #s > 1 then s = s:gsub("[/\\]+$", "") end
+    return s
+end
+
 local function rewrite_str(s, oldStore, newStore, targetOs)
-    if type(s) ~= "string" or not oldStore or oldStore == "" or oldStore == newStore then
+    if type(s) ~= "string" or not oldStore or oldStore == "" then
         return s, false
     end
-    local targetNew = norm_for_target(newStore, targetOs)
+    local oldClean = strip_trailing_sep(oldStore)
+    local newClean = strip_trailing_sep(newStore)
+    if oldClean == "" or oldClean == newClean then return s, false end
+    local targetNew = norm_for_target(newClean, targetOs)
     local changed = false
     local out = s
-    -- Match both `/` and `\` variants of `oldStore` when migrating from Windows -> POSIX
-    local oldVariants = util.uniq({ oldStore, (oldStore:gsub("\\", "/")), (oldStore:gsub("/", "\\")) })
+    -- Match both `/` and `\` variants of `oldStore` when migrating from Windows -> POSIX,
+    -- and normalize any backslash path tail immediately following a rewritten Windows prefix!
+    local oldVariants = util.uniq({ oldClean, (oldClean:gsub("\\", "/")), (oldClean:gsub("/", "\\")) })
     for _, oldV in ipairs(oldVariants) do
         if oldV ~= "" and out:find(oldV, 1, true) then
             local esc = oldV:gsub("([%^%$%(%)%%%.%[%]%*%+%-%?])", "%%%1")
-            local rep = targetNew:gsub("%%", "%%%%")
             local n
-            out, n = out:gsub(esc, rep)
+            if targetOs and targetOs ~= "windows" and oldV:find("\\", 1, true) then
+                out, n = out:gsub(esc .. "([^%s\"';,%)%]}]*)", function(tail)
+                    return targetNew .. tail:gsub("\\", "/")
+                end)
+            else
+                local rep = targetNew:gsub("%%", "%%%%")
+                out, n = out:gsub(esc, rep)
+            end
             if n > 0 then changed = true end
         end
     end
@@ -53,7 +69,7 @@ return {
             local rewritten = 0
             local seen = {}
             local function check_file(absPath)
-                if seen[absPath] or not fs.isfile(absPath) then return end
+                if seen[absPath] or fs.is_symlink(absPath) or not fs.isfile(absPath) then return end
                 seen[absPath] = true
                 local txt = fs.read(absPath)
                 if not txt then return end
@@ -65,14 +81,15 @@ return {
             end
 
             for _, rel in ipairs(fs.walk_files(prefix) or {}) do
+                local normRel = tostring(rel):gsub("\\", "/")
                 local abs = util.join(prefix, rel)
                 local matchExt = false
                 for _, pat in ipairs(facts.text_extensions or {}) do
-                    if rel:match(pat) then matchExt = true; break end
+                    if normRel:match(pat) then matchExt = true; break end
                 end
                 if matchExt then
                     check_file(abs)
-                elseif rel:match("^bin/") or rel:match("^sbin/") then
+                elseif normRel:match("^bin/") or normRel:match("^sbin/") then
                     if is_shebang_script(abs) then check_file(abs) end
                 end
             end

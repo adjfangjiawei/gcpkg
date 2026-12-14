@@ -2,6 +2,7 @@ schema: 2
 port: plugins/os/windows
 version: "1.0.0"
 description: "OS factor plugin for windows (defaults, binary audit, page_size & RPATH rules)"
+artifact_profile: none
 provides:
   - "@os"
   - "@os:windows"

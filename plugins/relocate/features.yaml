@@ -2,6 +2,7 @@ schema: 2
 port: plugins/relocate
 version: "1.0.0"
 description: "Pure local relocation facade & `gcpkg relocate` CLI command (zero store protocol coupling)"
+artifact_profile: none
 provides:
   - "@relocate"
 cache_impact: build

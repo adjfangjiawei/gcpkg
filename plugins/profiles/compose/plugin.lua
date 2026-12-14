@@ -104,15 +104,23 @@ return {
             local llvmTriple, gnuTriple = synthesize_triples(osF, archF, libcF, opts)
             local hwList = {}
             local hwServices = {}
+            local seenHw = {}
             for _, hName in ipairs(opts.hw or {}) do
-                local hSvc = scope:service("hw", hName)
-                if not hSvc then
-                    error("E_PROFILE_INCOMPLETE: requested hardware factor '" .. tostring(hName) .. "' is not in scope")
+                local hn = tostring(hName)
+                if not seenHw[hn] then
+                    local hSvc = scope:service("hw", hn)
+                    if not hSvc then
+                        error("E_PROFILE_INCOMPLETE: requested hardware factor '" .. hn .. "' is not in scope")
+                    end
+                    seenHw[hn] = true
+                    hwList[#hwList + 1] = hn
+                    hwServices[hn] = hSvc
                 end
-                hwList[#hwList + 1] = hName
-                hwServices[hName] = hSvc
             end
+            table.sort(hwList)
 
+            local defPage = tonumber(osF.default_page_size) or 4096
+            local effPage = tonumber(opts.page_size) or defPage
             local idParts = {
                 tostring(osF.os),
                 tostring(archF.arch),
@@ -120,6 +128,8 @@ return {
                 tostring(stdlibF.runtime),
             }
             if opts.api_level then idParts[#idParts + 1] = "api" .. tostring(opts.api_level) end
+            if opts.macos_version and opts.macos_version ~= "" then idParts[#idParts + 1] = "macos" .. tostring(opts.macos_version) end
+            if effPage ~= defPage then idParts[#idParts + 1] = "pg" .. tostring(effPage) end
             if opts.isa and opts.isa ~= "" then idParts[#idParts + 1] = tostring(opts.isa) end
             for _, h in ipairs(hwList) do idParts[#idParts + 1] = h end
             local profileId = table.concat(idParts, "-")
@@ -157,7 +167,7 @@ return {
                 hw = hwList,
                 llvm_triple = opts.triple or llvmTriple,
                 gnu_triple = gnuTriple,
-                cmake_system_name = osF.cmake_system_name or osF.os,
+                cmake_system_name = osF.cmake_system_name or osF.cmake_system or osF.os,
                 cmake_system_processor = archF.cmake_processor or archF.arch,
                 meson_cpu_family = archF.meson_cpu_family or archF.family or archF.arch,
                 shared_ext = osF.shared_ext or ".so",
@@ -200,6 +210,7 @@ return {
             }
         end
 
+        local probeSeq = 0
         -- Single `-dM -E` static cross-compiler verification (Boundary #68):
         -- NEVER compiles or executes target binaries on the build host!
         local function verify_compiler_macros(ccPath, extraFlags, workDir, profOpts)
@@ -207,7 +218,8 @@ return {
                 error("E_PROFILE_VERIFY: explicit compiler path required for macro verification")
             end
             local prof = compose(profOpts)
-            local emptyC = util.join(workDir, ".gcpkg_probe_empty.c")
+            probeSeq = probeSeq + 1
+            local emptyC = util.join(workDir, string.format(".gcpkg_probe_empty_%d_%d.c", os.time(), probeSeq))
             fs.mkdirs(workDir)
             fs.write(emptyC, "\n")
             local cmd = { ccPath }
@@ -217,8 +229,13 @@ return {
             cmd[#cmd + 1] = "-x"
             cmd[#cmd + 1] = "c"
             cmd[#cmd + 1] = emptyC
-            local out, code, err = scope:capture(cmd, { cwd = workDir, clean_env = true })
-            fs.rm(emptyC)
+            local okCap, out, code, err = pcall(function()
+                return scope:capture(cmd, { cwd = workDir, clean_env = true })
+            end)
+            pcall(fs.rm, emptyC)
+            if not okCap then
+                return false, "compiler macro probe error: " .. tostring(out)
+            end
             if code ~= 0 then
                 return false, "compiler macro probe failed (exit " .. tostring(code) .. "): " .. tostring(err or "")
             end

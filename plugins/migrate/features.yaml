@@ -2,6 +2,7 @@ schema: 2
 port: plugins/migrate
 version: "1.0.0"
 description: "Cross-Store ABI-verified migration orchestrator — combines plugins/store + plugins/relocate (zero cycles!)"
+artifact_profile: none
 provides:
   - "@migrate"
 cache_impact: build

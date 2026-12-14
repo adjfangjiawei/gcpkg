@@ -57,6 +57,9 @@ return {
             probe_host = function(_, opts)
                 opts = opts or {}
                 local sdk = tonumber(opts.api_level) or read_build_prop_sdk(fs) or tonumber(facts.default_api_level) or 29
+                local is32 = (tonumber(opts.bits) == 32) or (opts.arch == "armv7" or opts.arch == "x86")
+                local interp = is32 and (facts.default_interp_32 or "/system/bin/linker")
+                    or (facts.default_interp_64 or "/system/bin/linker64")
                 return {
                     os = "android",
                     kernel = "linux",
@@ -64,7 +67,7 @@ return {
                     posix = true,
                     binfmt = "elf",
                     api_level = sdk,
-                    interp = "/system/bin/linker64",
+                    interp = interp,
                     page_size = tonumber(opts.page_size) or (sdk >= 35 and 16384 or 4096),
                 }
             end,
@@ -78,6 +81,9 @@ return {
                     if b.interp then interps[#interps + 1] = b.interp end
                     for _, rp in ipairs(b.runpaths or {}) do rpaths[#rpaths + 1] = rp end
                 end
+                local uInterps, uRpaths = util.uniq(interps), util.uniq(rpaths)
+                table.sort(uInterps)
+                table.sort(uRpaths)
                 return {
                     os = "android",
                     kernel = "linux",
@@ -85,8 +91,8 @@ return {
                     binary_count = #bins,
                     max_load_align = maxAlign,
                     android_rel = hasAndroidRel,
-                    interps = util.uniq(interps),
-                    rpaths = util.uniq(rpaths),
+                    interps = uInterps,
+                    rpaths = uRpaths,
                 }
             end,
             slot_key_part = function(f)

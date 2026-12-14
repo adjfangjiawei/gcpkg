@@ -36,7 +36,36 @@ return {
             return out
         end
 
-        -- Boundary #22: Strictly collect ONLY `m.runtime_deps` closure (ZERO build_deps!).
+        local function shquote(s)
+            return "'" .. tostring(s or ""):gsub("'", "'\\''") .. "'"
+        end
+
+        local function norm_store_path(p)
+            return tostring(p or ""):gsub("\\", "/"):gsub("/+$", "")
+        end
+
+        local function extract_dep_key(entry)
+            if type(entry) == "string" then return entry, nil end
+            if type(entry) == "table" then
+                return entry.output_key or entry.key, entry.expected_content_digest or entry.content_digest
+            end
+            return nil, nil
+        end
+
+        local function format_diag_list(errs)
+            local out = {}
+            for _, e in ipairs(errs or {}) do
+                if type(e) == "table" then
+                    out[#out + 1] = (e.code and (tostring(e.code) .. ": ") or "") .. tostring(e.message or "")
+                else
+                    out[#out + 1] = tostring(e)
+                end
+            end
+            return table.concat(out, "; ")
+        end
+
+        -- Boundary #22 + P0-05: Strictly collect ONLY `m.runtime_deps` closure (ZERO build_deps!),
+        -- supporting both string keys and ImmutableOutputRef tables `{ output_key, expected_content_digest }`.
         local function collect_runtime_closure(storeRoot, seedKeys)
             local visited, ordered = {}, {}
             local function visit(key)
@@ -44,8 +73,9 @@ return {
                 visited[key] = true
                 local m = read_manifest(storeRoot, key)
                 if not m then return end
-                for _, depKey in ipairs(m.runtime_deps or {}) do
-                    if type(depKey) == "string" then visit(depKey) end
+                for _, depEntry in ipairs(m.runtime_deps or {}) do
+                    local depKey = extract_dep_key(depEntry)
+                    if depKey and depKey ~= "" then visit(depKey) end
                 end
                 ordered[#ordered + 1] = key
             end
@@ -160,6 +190,9 @@ return {
             end
 
             local srcRoot = src.path
+            if dst.kind == "local" and norm_store_path(srcRoot) == norm_store_path(dst.path) then
+                error("E_MIGRATE_SAME_STORE: source and destination store resolve to the same path: " .. tostring(srcRoot))
+            end
 
             local targetHost = opts.target_host
             if dst.kind ~= "local" and not targetHost and dst._provider and dst._provider.probe_host then
@@ -196,81 +229,102 @@ return {
                 warnings = {},
             }
 
-            -- Boundary #22: Validate `--with-gcpkg` ABI before copying control host binary!
-            if opts.with_gcpkg and targetHost then
-                local localHost = abi.probe_host(scope, {})
-                local lOs = localHost.axes and localHost.axes.os and localHost.axes.os.os
-                local lArch = localHost.axes and localHost.axes.arch and localHost.axes.arch.arch
-                local tArch = targetHost.axes and targetHost.axes.arch and targetHost.axes.arch.arch
-                if (lOs and targetOs and lOs ~= targetOs) or (lArch and tArch and lArch ~= tArch) then
-                    error("E_REMOTE_GCPKG_ABI_MISMATCH: cannot copy local gcpkg (" .. tostring(lOs) .. "/" .. tostring(lArch)
-                          .. ") to incompatible remote host (" .. tostring(targetOs) .. "/" .. tostring(tArch) .. ")")
+            local function cleanup_stage()
+                if dst.kind ~= "local" and not opts.dry_run and stageDir and fs.isdir(stageDir) then
+                    pcall(fs.rm, stageDir)
                 end
             end
 
-            for _, key in ipairs(keys) do
-                local m = read_manifest(srcRoot, key)
-                if m then
-                    local isSysPort = tostring(m.name or ""):match("^sys%-ports/") ~= nil
-                    if m.scope == "system" or m.portable == false then
-                        if isSysPort or m.runtime_contract == "host_provided" then
-                            -- Boundary #24: never copy sys-ports manifest; record for remote in-place probe!
-                            report.host_provided_sys_ports[#report.host_provided_sys_ports + 1] = {
-                                key = key, name = m.name, version = m.version,
-                            }
-                        elseif not opts.allow_remote_reinstall and dst.kind ~= "local" then
-                            error("E_NON_PORTABLE_SYSTEM_DEP: runtime dependency '" .. tostring(m.name or key)
-                                  .. "' was installed with non-portable system mode (" .. tostring(m.mode)
-                                  .. "); rebuild with mode=source/binary or pass --allow-remote-reinstall")
-                        else
-                            report.warnings[#report.warnings + 1] = "skipped non-portable system dep " .. tostring(m.name or key)
-                        end
-                    else
-                        local cmp = targetHost and abi.compare_host(scope, m, targetHost, opts) or { compatible = true, errors = {} }
-                        if not cmp.compatible and not opts.force_abi then
-                            report.incompatible[#report.incompatible + 1] = {
-                                key = key, name = m.name, errors = cmp.errors,
-                            }
-                        else
-                            if not opts.dry_run then
-                                local srcPkg = util.join(srcRoot, "pkg", key)
-                                if fs.isdir(srcPkg) then
-                                    local dstPkg = util.join(stageDir, "pkg", key)
-                                    fs.rm(dstPkg)
-                                    fs.copy_tree(srcPkg, dstPkg)
-                                end
-                                fs.mkdirs(util.join(stageDir, "manifest"))
-                                fs.write(util.join(stageDir, "manifest", key .. ".json"), json.encode(m))
+            local okRun, runErr = pcall(function()
+                -- Boundary #22: Validate `--with-gcpkg` ABI before copying control host binary!
+                if opts.with_gcpkg and targetHost then
+                    local localHost = abi.probe_host(scope, {})
+                    local lOs = localHost.axes and localHost.axes.os and localHost.axes.os.os
+                    local lArch = localHost.axes and localHost.axes.arch and localHost.axes.arch.arch
+                    local tArch = targetHost.axes and targetHost.axes.arch and targetHost.axes.arch.arch
+                    if (lOs and targetOs and lOs ~= targetOs) or (lArch and tArch and lArch ~= tArch) then
+                        error("E_REMOTE_GCPKG_ABI_MISMATCH: cannot copy local gcpkg (" .. tostring(lOs) .. "/" .. tostring(lArch)
+                              .. ") to incompatible remote host (" .. tostring(targetOs) .. "/" .. tostring(tArch) .. ")")
+                    end
+                end
+
+                for _, key in ipairs(keys) do
+                    local m = read_manifest(srcRoot, key)
+                    if m then
+                        local isSysPort = tostring(m.name or ""):match("^sys%-ports/") ~= nil
+                        if m.scope == "system" or m.portable == false then
+                            if isSysPort or m.runtime_contract == "host_provided" then
+                                -- Boundary #24: never copy sys-ports manifest; record for remote in-place probe!
+                                report.host_provided_sys_ports[#report.host_provided_sys_ports + 1] = {
+                                    key = key, name = m.name, version = m.version,
+                                }
+                            elseif not opts.allow_remote_reinstall and dst.kind ~= "local" then
+                                error("E_NON_PORTABLE_SYSTEM_DEP: runtime dependency '" .. tostring(m.name or key)
+                                      .. "' was installed with non-portable system mode (" .. tostring(m.mode)
+                                      .. "); rebuild with mode=source/binary or pass --allow-remote-reinstall")
+                            else
+                                report.warnings[#report.warnings + 1] = "skipped non-portable system dep " .. tostring(m.name or key)
                             end
-                            relocApi.relocate_one(opts.dry_run and srcRoot or stageDir, key, srcRoot, dst.path, util.merge(opts, {
-                                target_host = targetHost,
-                                target_os = targetOs,
-                            }), report)
+                        else
+                            -- P0-05: Refuse silent overwrite when destination already has same key with conflicting ContentDigest!
+                            if dst.kind == "local" and m.content_digest and m.content_digest ~= "" then
+                                local dstM = read_manifest(dst.path, key)
+                                if dstM and dstM.content_digest and dstM.content_digest ~= ""
+                                    and dstM.content_digest ~= m.content_digest and not opts.force_overwrite then
+                                    error("E_ARTIFACT_CONTENT_CONFLICT: destination store already contains '" .. key
+                                          .. "' with different content_digest (" .. tostring(dstM.content_digest)
+                                          .. " != " .. tostring(m.content_digest) .. ")")
+                                end
+                            end
+                            local cmp = targetHost and abi.compare_host(scope, m, targetHost, opts) or { compatible = true, errors = {} }
+                            if not cmp.compatible and not opts.force_abi then
+                                report.incompatible[#report.incompatible + 1] = {
+                                    key = key, name = m.name, errors = cmp.errors,
+                                }
+                            else
+                                if not opts.dry_run then
+                                    local srcPkg = util.join(srcRoot, "pkg", key)
+                                    if fs.isdir(srcPkg) then
+                                        local dstPkg = util.join(stageDir, "pkg", key)
+                                        fs.rm(dstPkg)
+                                        fs.copy_tree(srcPkg, dstPkg)
+                                    end
+                                    local manDir = util.join(stageDir, "manifest")
+                                    fs.mkdirs(manDir)
+                                    local manTmp = util.join(manDir, "." .. key .. ".json.tmp")
+                                    fs.write(manTmp, json.encode(m))
+                                    fs.rename(manTmp, util.join(manDir, key .. ".json"))
+                                end
+                                relocApi.relocate_one(opts.dry_run and srcRoot or stageDir, key, srcRoot, dst.path, util.merge(opts, {
+                                    target_host = targetHost,
+                                    target_os = targetOs,
+                                }), report)
+                            end
                         end
                     end
                 end
-            end
 
-            if #report.incompatible > 0 and not opts.force_abi then
-                local first = report.incompatible[1]
-                error("E_REMOTE_ABI_INCOMPATIBLE: " .. tostring(first.name or first.key) .. ": "
-                      .. table.concat(first.errors or {}, "; "))
-            end
+                if #report.incompatible > 0 and not opts.force_abi then
+                    local first = report.incompatible[1]
+                    error("E_REMOTE_ABI_INCOMPATIBLE: " .. tostring(first.name or first.key) .. ": "
+                          .. format_diag_list(first.errors))
+                end
 
-            if dst.kind ~= "local" and not opts.dry_run then
-                -- Boundary #25: NEVER leak host `.gcpkg/plugins` or `installed-plugins.json`!
-                fs.rm(util.join(stageDir, ".gcpkg"))
-                dst._provider.push(stageDir, dst, opts)
-                fs.rm(stageDir)
-                -- Boundary #24: Trigger remote in-place probe for host-provided sys-ports if supported.
-                if #report.host_provided_sys_ports > 0 and dst._provider.run_remote_cmd then
-                    for _, sp in ipairs(report.host_provided_sys_ports) do
-                        local remoteProbe = "if [ -x " .. "'" .. dst.path .. "/bin/gcpkg'"
-                            .. " ]; then '" .. dst.path .. "/bin/gcpkg' _host-probe --store '" .. dst.path .. "' >/dev/null 2>&1 || true; fi"
+                if dst.kind ~= "local" and not opts.dry_run then
+                    -- Boundary #25: NEVER leak host `.gcpkg/plugins` or `installed-plugins.json`!
+                    fs.rm(util.join(stageDir, ".gcpkg"))
+                    dst._provider.push(stageDir, dst, opts)
+                    -- Boundary #24: Trigger remote in-place probe for host-provided sys-ports if supported.
+                    if #report.host_provided_sys_ports > 0 and dst._provider.run_remote_cmd then
+                        local qBin = shquote(dst.path .. "/bin/gcpkg")
+                        local qStore = shquote(dst.path)
+                        local remoteProbe = "if [ -x " .. qBin .. " ]; then " .. qBin .. " _host-probe --store " .. qStore .. " >/dev/null 2>&1 || true; fi"
                         pcall(dst._provider.run_remote_cmd, dst, remoteProbe, opts)
                     end
                 end
-            end
+            end)
+            cleanup_stage()
+            if not okRun then error(runErr, 0) end
 
             return report
         end

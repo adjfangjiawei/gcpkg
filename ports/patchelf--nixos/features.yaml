@@ -4,7 +4,8 @@ version: "0.18.0"
 version_range: "0.14.0..1.99.99"
 license: "GPL-3.0-or-later"
 homepage: "https://github.com/NixOS/patchelf"
-description: "Utility to modify dynamic linker and RPATH of ELF executables and libraries (pure software port)"
+description: "Utility to modify dynamic linker and RPATH of ELF executables and libraries (ZERO Autotools pure-C++17 atomic build)"
+abi_surface: tool
 exports_link_artifacts: false
 default_mode: external
 modes:
@@ -28,13 +29,45 @@ modes:
     channel:
       provider: "plugins/channels/apt"
       package: "patchelf"
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/dnf"
+      package: "patchelf"
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/brew"
+      package: "patchelf"
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pacman"
+      package: "patchelf"
   source:
     source:
-      url: "https://github.com/NixOS/patchelf/releases/download/0.18.0/patchelf-0.18.0.tar.gz"
+      url: "https://codeload.github.com/NixOS/patchelf/tar.gz/refs/tags/0.18.0"
+      sha256: "1451d01ee3a21100340aed867d0b799f46f0b1749680028d38c3f5d0128fb8a7"
       strip: 1
     build_dependencies:
       - "plugins/acquire/http-tar"
-      - "plugins/systems/autotools[minimal]"
       - "plugins/recipe"
+      - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
     runtime_dependencies: []
 features: {}

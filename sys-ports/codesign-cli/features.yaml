@@ -18,3 +18,4 @@ modes:
     runtime_dependencies: []
     probe:
       binaries: ["codesign", "install_name_tool", "otool"]
+      search_dirs: ["/usr/bin"]

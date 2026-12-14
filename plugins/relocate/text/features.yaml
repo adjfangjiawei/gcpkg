@@ -2,6 +2,7 @@ schema: 2
 port: plugins/relocate/text
 version: "1.0.0"
 description: "Pure local text prefix relocator (.pc, .cmake, .la, #! scripts, manifest.json) with target-OS separator normalization"
+artifact_profile: none
 provides:
   - "@relocate:text"
 default_provider: true

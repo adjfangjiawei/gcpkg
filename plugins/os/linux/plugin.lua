@@ -94,15 +94,19 @@ return {
                     for _, rp in ipairs(b.runpaths or {}) do rpaths[#rpaths + 1] = rp end
                     for _, c in ipairs(b.comments or {}) do comments[#comments + 1] = c end
                 end
+                local uRpaths, uInterps, uComments = util.uniq(rpaths), util.uniq(interps), util.uniq(comments)
+                table.sort(uRpaths)
+                table.sort(uInterps)
+                table.sort(uComments)
                 return {
                     os = "linux",
                     kernel = "linux",
                     binfmt = "elf",
                     binary_count = #bins,
                     max_load_align = maxAlign,
-                    rpaths = util.uniq(rpaths),
-                    interps = util.uniq(interps),
-                    comments = util.uniq(comments),
+                    rpaths = uRpaths,
+                    interps = uInterps,
+                    comments = uComments,
                 }
             end,
             slot_key_part = function(f)
@@ -123,7 +127,8 @@ return {
                     }
                 end
                 if manifestObj and manifestObj.min_kernel and host.kernel_release and host.kernel_release ~= "" then
-                    if version.compare(manifestObj.min_kernel, host.kernel_release) > 0 then
+                    local hostKVer = tostring(host.kernel_release):match("^(%d+%.%d+[%.%d]*)") or tostring(host.kernel_release)
+                    if version.compare(manifestObj.min_kernel, hostKVer) > 0 then
                         diags[#diags + 1] = {
                             code = "E_KERNEL_TOO_OLD",
                             message = "artifact requires Linux kernel >= " .. tostring(manifestObj.min_kernel) .. " (host " .. host.kernel_release .. ")",

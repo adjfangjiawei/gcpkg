@@ -5,11 +5,11 @@ local util = require("gcpkg.util")
 
 local function rewrite_rpath_list(rpaths, oldStore, newStore)
     local out, changed = {}, false
-    local oldNorm = tostring(oldStore or ""):gsub("\\", "/")
-    local newNorm = tostring(newStore or ""):gsub("\\", "/")
+    local oldNorm = tostring(oldStore or ""):gsub("\\", "/"):gsub("/+$", "")
+    local newNorm = tostring(newStore or ""):gsub("\\", "/"):gsub("/+$", "")
     for _, raw in ipairs(rpaths or {}) do
         for seg in tostring(raw):gmatch("[^:]+") do
-            if oldNorm ~= "" and seg:sub(1, #oldNorm) == oldNorm then
+            if oldNorm ~= "" and (seg == oldNorm or seg:sub(1, #oldNorm + 1) == oldNorm .. "/") then
                 seg = newNorm .. seg:sub(#oldNorm + 1)
                 changed = true
             end

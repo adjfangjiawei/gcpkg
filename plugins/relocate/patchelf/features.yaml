@@ -2,6 +2,7 @@ schema: 2
 port: plugins/relocate/patchelf
 version: "1.0.0"
 description: "Pure local ELF binary relocator (RPATH/RUNPATH & PT_INTERP) backed strictly by ports/patchelf--nixos + plugins/binfmt/elf"
+artifact_profile: none
 provides:
   - "@relocate:binary"
 when:

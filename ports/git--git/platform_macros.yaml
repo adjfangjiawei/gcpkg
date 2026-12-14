@@ -64,11 +64,11 @@ macros:
   HAVE_PATHS_H:
     default: 1
     os:
-      windows: null
+      windows: false
   HAVE_STRINGS_H:
     default: 1
     os:
-      windows: null
+      windows: false
   HAVE_ALLOCA_H:
     os:
       linux: 1
@@ -82,19 +82,19 @@ macros:
   HAVE_CLOCK_GETTIME:
     default: 1
     os:
-      windows: null
+      windows: false
   HAVE_CLOCK_MONOTONIC:
     default: 1
     os:
-      windows: null
+      windows: false
   HAVE_GETDELIM:
     default: 1
     os:
-      windows: null
+      windows: false
   HAVE_DEV_TTY:
     default: 1
     os:
-      windows: null
+      windows: false
   HAVE_GETRANDOM:
     os:
       linux: 1

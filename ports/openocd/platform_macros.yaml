@@ -45,71 +45,71 @@ macros:
   HAVE_STRINGS_H:
     default: 1
     os:
-      windows: null
+      windows: false
   HAVE_UNISTD_H:
     default: 1
     os:
-      windows: null
+      windows: false
   HAVE_DLFCN_H:
     default: 1
     os:
-      windows: null
+      windows: false
   HAVE_SYS_TIME_H:
     default: 1
     os:
-      windows: null
+      windows: false
   HAVE_SYS_PARAM_H:
     default: 1
     os:
-      windows: null
+      windows: false
   HAVE_SYS_SELECT_H:
     default: 1
     os:
-      windows: null
+      windows: false
   HAVE_SYS_SOCKET_H:
     default: 1
     os:
-      windows: null
+      windows: false
   HAVE_SYS_IOCTL_H:
     default: 1
     os:
-      windows: null
+      windows: false
   HAVE_POLL_H:
     default: 1
     os:
-      windows: null
+      windows: false
   HAVE_ARPA_INET_H:
     default: 1
     os:
-      windows: null
+      windows: false
   HAVE_NETDB_H:
     default: 1
     os:
-      windows: null
+      windows: false
   HAVE_NETINET_IN_H:
     default: 1
     os:
-      windows: null
+      windows: false
   HAVE_NETINET_TCP_H:
     default: 1
     os:
-      windows: null
+      windows: false
   HAVE_GETTIMEOFDAY:
     default: 1
     os:
-      windows: null
+      windows: false
   HAVE_USLEEP:
     default: 1
     os:
-      windows: null
+      windows: false
   HAVE_STRNDUP:
     default: 1
     os:
-      windows: null
+      windows: false
   HAVE_REALPATH:
     default: 1
     os:
-      windows: null
+      windows: false
   HAVE_MALLOC_H:
     os:
       linux: 1

@@ -81,35 +81,80 @@ return function(scope, tc)
         return parsed
     end
 
-    -- Boundary #67: Layered trait-inherited platform macro merger!
-    -- Order: base -> posix -> kernel:<k> -> os:<os> -> libc:<c> -> bits:<n> -> endian:<e> -> family:<f> -> arch:<a> -> arch_abi:<abi> -> extra
+    -- Boundary #67: Dual-schema layered trait-inherited platform macro merger!
+    -- Supports BOTH:
+    --   1. Layer-first: `base` -> `posix` -> `kernel:<k>` -> `os:<os>` -> `libc:<c>` -> `bits:<n>` -> `endian:<e>` -> `family:<f>` -> `arch:<a>` -> `arch_abi:<abi>`
+    --   2. Macro-first: `<MACRO>: { default: ..., posix: ..., kernel: {...}, os: {...}, libc: {...}, bits: {...}, endian: {...}, family: {...}, arch: {...}, arch_abi: {...} }`
     function M.resolve_platform_macros(tableDef, prof, extra)
         tableDef = tableDef or {}
         prof = prof or tc.target_profile()
-        local out = {}
-        local function apply(layer)
-            if type(layer) ~= "table" then return end
-            for k, v in pairs(layer) do
-                if v == false or v == "__undef__" then
-                    out[k] = false
-                else
-                    out[k] = v
-                end
+        local LAYER_KEYS = {
+            base = true, posix = true, kernel = true, os = true, libc = true,
+            bits = true, endian = true, family = true, arch = true, arch_abi = true,
+        }
+        if type(tableDef.macros) == "table" and tableDef.base == nil and tableDef.os == nil then
+            tableDef = tableDef.macros
+        end
+        local isMacroFirst = false
+        for k in pairs(tableDef) do
+            if not LAYER_KEYS[k] then
+                isMacroFirst = true
+                break
             end
         end
-        apply(tableDef.base)
-        if prof.posix then apply(tableDef.posix) end
-        if prof.kernel and tableDef.kernel then apply(tableDef.kernel[prof.kernel]) end
-        if prof.os and tableDef.os then apply(tableDef.os[prof.os]) end
-        if prof.libc and tableDef.libc then apply(tableDef.libc[prof.libc]) end
-        if prof.bits and tableDef.bits then
-            apply(tableDef.bits[tostring(prof.bits)] or tableDef.bits[prof.bits])
+        local out = {}
+        local function set_macro(k, v)
+            if v == false or v == "__undef__" then
+                out[k] = false
+            elseif v ~= nil then
+                out[k] = v
+            end
         end
-        if prof.endian and tableDef.endian then apply(tableDef.endian[prof.endian]) end
-        if prof.family and tableDef.family then apply(tableDef.family[prof.family]) end
-        if prof.arch and tableDef.arch then apply(tableDef.arch[prof.arch]) end
+        local function apply(layer)
+            if type(layer) ~= "table" then return end
+            for k, v in pairs(layer) do set_macro(k, v) end
+        end
         local archAbi = prof.facts and prof.facts.arch_abi
-        if archAbi and tableDef.arch_abi then apply(tableDef.arch_abi[archAbi]) end
+        if isMacroFirst then
+            for macroName, rule in pairs(tableDef) do
+                if type(rule) ~= "table" then
+                    set_macro(macroName, rule)
+                else
+                    local val = nil
+                    local function pick(v)
+                        if v ~= nil then val = v end
+                    end
+                    pick(rule.default)
+                    if prof.posix then pick(rule.posix) end
+                    if prof.kernel and type(rule.kernel) == "table" then pick(rule.kernel[prof.kernel]) end
+                    if prof.os and type(rule.os) == "table" then pick(rule.os[prof.os]) end
+                    if prof.libc and type(rule.libc) == "table" then pick(rule.libc[prof.libc]) end
+                    if prof.bits and type(rule.bits) == "table" then
+                        local bv = rule.bits[tostring(prof.bits)]
+                        if bv == nil then bv = rule.bits[prof.bits] end
+                        pick(bv)
+                    end
+                    if prof.endian and type(rule.endian) == "table" then pick(rule.endian[prof.endian]) end
+                    if prof.family and type(rule.family) == "table" then pick(rule.family[prof.family]) end
+                    if prof.arch and type(rule.arch) == "table" then pick(rule.arch[prof.arch]) end
+                    if archAbi and type(rule.arch_abi) == "table" then pick(rule.arch_abi[archAbi]) end
+                    set_macro(macroName, val)
+                end
+            end
+        else
+            apply(tableDef.base)
+            if prof.posix then apply(tableDef.posix) end
+            if prof.kernel and tableDef.kernel then apply(tableDef.kernel[prof.kernel]) end
+            if prof.os and tableDef.os then apply(tableDef.os[prof.os]) end
+            if prof.libc and tableDef.libc then apply(tableDef.libc[prof.libc]) end
+            if prof.bits and tableDef.bits then
+                apply(tableDef.bits[tostring(prof.bits)] or tableDef.bits[prof.bits])
+            end
+            if prof.endian and tableDef.endian then apply(tableDef.endian[prof.endian]) end
+            if prof.family and tableDef.family then apply(tableDef.family[prof.family]) end
+            if prof.arch and tableDef.arch then apply(tableDef.arch[prof.arch]) end
+            if archAbi and tableDef.arch_abi then apply(tableDef.arch_abi[archAbi]) end
+        end
         apply(extra)
         return out
     end
