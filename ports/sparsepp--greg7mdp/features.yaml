@@ -7,6 +7,7 @@ homepage: https://github.com/greg7mdp/sparsepp
 description: Header-only fast and memory-efficient sparse hash map/set derived from Google sparsehash
 url_template: https://codeload.github.com/greg7mdp/sparsepp/tar.gz/refs/tags/{version}
 abi_surface: header
+compat_ring: 0
 stdlib_support:
 - libstdc++
 - libc++

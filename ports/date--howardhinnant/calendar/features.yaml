@@ -1,0 +1,27 @@
+schema: 2
+port: ports/date--howardhinnant/calendar
+version: "3.0.6"
+version_range: "3.0.0..4.99.99"
+license: "MIT"
+homepage: "https://github.com/HowardHinnant/date"
+description: "Atomic Howard Hinnant core civil calendar & chrono_io headers (date.h, chrono_io.h)"
+url_template: "https://codeload.github.com/HowardHinnant/date/tar.gz/refs/tags/v{version}"
+abi_surface: header
+compat_ring: 0
+exports_link_artifacts: false
+stdlib_support: ["libstdc++", "libc++"]
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://codeload.github.com/HowardHinnant/date/tar.gz/refs/tags/v3.0.6"
+      sha256: "19f393877190e346ecbded5df4bbbb9bbfcc5aa57008becafeaacf5ea32d210b"
+      strip: 1
+      extract_paths: ["*/include/date/date.h", "*/include/date/chrono_io.h", "*/LICENSE.txt"]
+    build_dependencies: ["plugins/acquire/http-tar", "plugins/recipe"]
+    consume_dependencies: []
+    runtime_dependencies: []
+features:
+  header-only:
+    default: true
+    description: "Install atomic header unit calendar"

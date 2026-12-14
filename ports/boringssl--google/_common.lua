@@ -22,7 +22,7 @@
 --      (zero-CMake Clang+LLD), `[static]`/`[shared]`, and pluggable install
 --      channels (`[system]`, `[apt]`, `[dnf]`, `[brew]`, `[pacman]`, `[vcpkg]`).
 
-local fs = require("gcpkg.fs")
+local fs = nil -- bound lazily from ctx.fs inside build/hooks
 local util = require("gcpkg.util")
 
 local M = {}
@@ -426,6 +426,7 @@ function M.module_port(opts)
 
     local portDef = recipe.cmake {
         pre_build = function(ctx)
+        fs = ctx.fs
             local portName = ctx.name
             local ver = assert(ctx.version, portName .. ": missing version in features.yaml")
             check_ver_range(ctx, ver)
@@ -688,7 +689,10 @@ install(FILES "${CMAKE_BINARY_DIR}/boringssl_%s.pc"
     }
 
     local cmakeBuild = portDef.build
+    portDef.resolve_inputs = M.resolve_inputs
     portDef.build = function(ctx)
+        fs = ctx.fs
+        fs = ctx.fs
         local on = ctx.features and ctx.features.enabled or {}
         local osCh = channels.selected_os_feature(on, ctx.ports)
         if osCh then
@@ -710,7 +714,9 @@ end
 -- All static metadata comes from `ports/boringssl--google/features.yaml`.
 function M.umbrella_port()
     return {
+        resolve_inputs = M.resolve_inputs,
         build = function(ctx)
+        fs = ctx.fs
             local ver = assert(ctx.version, ctx.name .. ": missing version in features.yaml")
             local deps = collect_bssl_deps(ctx.all_dependencies)
             local order = { crypto = 1, ssl = 2, pki = 3, decrepit = 4 }
@@ -761,6 +767,12 @@ endif()
         end,
         exports = { includes = {}, libdirs = {}, libs = {}, binaries = {} },
     }
+end
+
+function M.resolve_inputs(ctx)
+    if ctx.has and ctx.has("plugins/recipe") then
+        return ctx.use("plugins/recipe").resolve_inputs(ctx)
+    end
 end
 
 return M

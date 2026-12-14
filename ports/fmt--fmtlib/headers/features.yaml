@@ -7,6 +7,7 @@ homepage: "https://fmt.dev"
 description: "Canonical public headers for {fmt} (header-only atomic sub-port, supports FMT_HEADER_ONLY)"
 url_template: "https://codeload.github.com/fmtlib/fmt/tar.gz/refs/tags/{version}"
 abi_surface: cxx
+compat_ring: 2
 exports_link_artifacts: false
 default_mode: source
 modes:

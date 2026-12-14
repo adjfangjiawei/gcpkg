@@ -1,14 +1,25 @@
--- Active `use.lua` for `ports/pkgconf/libpkgconf`: exposes C include, libdir, and relocatable pkg-config path.
+-- Active dual-contract `use.lua` (§9.2: `consume` for dev/build + `activate` for runtime)
 local util = require("gcpkg.util")
+local function prepend(env, key, val)
+    if not val or val == "" then return end
+    local sep = util.path_sep()
+    env[key] = (env[key] and env[key] ~= "") and (val .. sep .. env[key]) or val
+end
 return {
-    activate = function(_, env, m)
+    consume = function(ctx, env, m)
         if not m or not m.prefix then return end
-        local sep = util.path_sep()
-        local inc = util.join(m.prefix, "include", "pkgconf")
-        local lib = util.join(m.prefix, "lib")
-        local pc = util.join(lib, "pkgconfig")
-        env.CPATH = (env.CPATH and env.CPATH ~= "") and (inc .. sep .. env.CPATH) or inc
-        env.LIBRARY_PATH = (env.LIBRARY_PATH and env.LIBRARY_PATH ~= "") and (lib .. sep .. env.LIBRARY_PATH) or lib
-        env.PKG_CONFIG_PATH = (env.PKG_CONFIG_PATH and env.PKG_CONFIG_PATH ~= "") and (pc .. sep .. env.PKG_CONFIG_PATH) or pc
+        local incDir = (type(m.includes) == "table" and m.includes[1]) or util.join(m.prefix, "include")
+        prepend(env, "CPATH", incDir)
+        local libDir = (type(m.libdirs) == "table" and m.libdirs[1]) or util.join(m.prefix, "lib")
+        prepend(env, "LIBRARY_PATH", libDir)
+        prepend(env, "PKG_CONFIG_PATH", util.join(libDir, "pkgconfig"))
+    end,
+    activate = function(ctx, env, m)
+        if not m or not m.prefix then return end
+        local libDir = (type(m.libdirs) == "table" and m.libdirs[1]) or util.join(m.prefix, "lib")
+        if m.linkage == "shared" or m.scope == "system" then
+            local ldKey = (ctx and ctx.target_facts and ctx.target_facts.os == "macos") and "DYLD_LIBRARY_PATH" or "LD_LIBRARY_PATH"
+            prepend(env, ldKey, libDir)
+        end
     end,
 }

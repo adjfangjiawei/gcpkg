@@ -6,6 +6,7 @@ license: "MIT"
 homepage: "https://github.com/google/brotli"
 description: "Pure umbrella meta port composing atomic Brotli libraries (common/dec/enc) and optional CLI (zero rebuild)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

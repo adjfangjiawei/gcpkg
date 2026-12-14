@@ -5,12 +5,12 @@
 --   gcpkg build --system gn
 --   gcpkg build --system makefile
 --   gcpkg build --cmd "sh build.sh"
-local cc = require("gcpkg.build.cc")
 
 return {
     name = "poco-foundation-sha256_uuid",
     dependencies = { "poco--pocoproject/foundation" },
     build = function(ctx)
+        local cc = ctx.use("plugins/systems/cc")
         local bin = cc.executable {
             cxx = true,
             sources = { "main.cpp" },

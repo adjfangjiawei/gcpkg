@@ -6,6 +6,7 @@ license: LPPL-1.3c
 homepage: https://tug.org/texlive/tlmgr.html
 description: TeX Live Manager (tlmgr) & isolated store texmf tree bootstrapper (scheme-minimal / basic / medium / full)
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   scheme:

@@ -6,6 +6,7 @@ license: "LicenseRef-Public-Domain"
 homepage: "https://www.iana.org/time-zones"
 description: "Relocatable IANA Time Zone Database (active use.lua exports TZDIR)"
 exports_link_artifacts: false
+compat_ring: 0
 permissions:
   fs_read:
     - "/usr/share/zoneinfo"

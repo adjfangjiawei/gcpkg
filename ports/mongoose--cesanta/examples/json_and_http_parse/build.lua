@@ -5,12 +5,12 @@
 --   gcpkg build --system gn
 --   gcpkg build --system makefile
 --   gcpkg build --cmd "sh build.sh"
-local cc = require("gcpkg.build.cc")
 
 return {
     name = "mongoose-json_and_http_parse",
     dependencies = { "mongoose--cesanta" },
     build = function(ctx)
+        local cc = ctx.use("plugins/systems/cc")
         local bin = cc.executable {
             cxx = false,
             sources = { "main.c" },

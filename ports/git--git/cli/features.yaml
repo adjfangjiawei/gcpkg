@@ -6,6 +6,7 @@ license: "GPL-2.0-only"
 homepage: "https://git-scm.com/"
 description: "Git v2.48.1 standalone CLI executable (bin/git + relocatable libexec/git-core) assembled from ultra-fine atomic sub-ports"
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: source
 modes:

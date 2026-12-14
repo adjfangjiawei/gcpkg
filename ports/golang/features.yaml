@@ -6,6 +6,7 @@ license: "BSD-3-Clause"
 homepage: "https://go.dev"
 description: "Go programming language toolchain (go, gofmt)"
 exports_link_artifacts: false
+compat_ring: 0
 default_mode: external
 modes:
   external:

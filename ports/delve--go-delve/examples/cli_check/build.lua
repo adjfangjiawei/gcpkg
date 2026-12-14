@@ -5,12 +5,12 @@
 --   gcpkg build --system gn
 --   gcpkg build --system makefile
 --   gcpkg build --cmd "sh build.sh"
-local cc = require("gcpkg.build.cc")
 
 return {
     name = "delve-cli_check",
     dependencies = { "delve--go-delve" },
     build = function(ctx)
+        local cc = ctx.use("plugins/systems/cc")
         local bin = cc.executable {
             cxx = false,
             sources = { "main.c" },

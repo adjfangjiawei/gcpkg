@@ -5,12 +5,12 @@
 --   gcpkg build --system gn
 --   gcpkg build --system makefile
 --   gcpkg build --cmd "sh build.sh"
-local cc = require("gcpkg.build.cc")
 
 return {
     name = "md4c-01-basic",
     dependencies = { "md4c--mity" },
     build = function(ctx)
+        local cc = ctx.use("plugins/systems/cc")
         local bin = cc.executable {
             cxx = true,
             sources = { "src/main.cpp" },

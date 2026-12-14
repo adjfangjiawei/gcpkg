@@ -7,6 +7,7 @@ homepage: https://github.com/go-delve/delve
 description: Debugger for the Go programming language (dlv)
 url_template: https://codeload.github.com/go-delve/delve/tar.gz/refs/tags/v{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   strip_symbols:

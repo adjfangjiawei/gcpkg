@@ -7,6 +7,7 @@ homepage: https://wasmtime.dev
 description: Fast and secure WebAssembly runtime C/C++ embedding API (libwasmtime)
 url_template: https://github.com/bytecodealliance/wasmtime/releases/download/v{version}/wasmtime-v{version}-x86_64-linux-c-api.tar.xz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

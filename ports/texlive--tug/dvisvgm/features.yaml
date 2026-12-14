@@ -6,6 +6,7 @@ license: GPL-3.0-or-later
 homepage: https://dvisvgm.de/
 description: TeX Live atomic dvisvgm converter turning DVI, EPS, and PDF into crisp SVG graphics
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: source
 modes:

@@ -5,12 +5,12 @@
 --   gcpkg build --system gn
 --   gcpkg build --system makefile
 --   gcpkg build --cmd "sh build.sh"
-local cc = require("gcpkg.build.cc")
 
 return {
     name = "angelscript-suite-01-full-scripting-host",
     dependencies = { "angelscript--angelcode/suite" },
     build = function(ctx)
+        local cc = ctx.use("plugins/systems/cc")
         local bin = cc.executable {
             cxx = true,
             sources = { "src/main.cpp" },

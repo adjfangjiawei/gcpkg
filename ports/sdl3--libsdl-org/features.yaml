@@ -7,6 +7,7 @@ homepage: https://www.libsdl.org/
 description: SDL3 static library with source-built Wayland/ALSA/udev/dbus ports, no X11/EGL/Vulkan
 url_template: https://codeload.github.com/libsdl-org/SDL/tar.gz/refs/tags/release-{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

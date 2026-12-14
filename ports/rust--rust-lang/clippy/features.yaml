@@ -7,6 +7,7 @@ homepage: https://www.rust-lang.org
 description: Atomic Clippy Rust linter standalone component
 url_template: https://static.rust-lang.org/dist/rust-{version}-x86_64-unknown-linux-gnu.tar.xz
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: source
 modes:

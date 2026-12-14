@@ -6,6 +6,7 @@ license: "LGPL-2.1-or-later"
 homepage: "https://libusb.info"
 description: "libusb-1.0 OS-specific USB transport, threading & event backend atomic archive (Linux usbfs/netlink, Darwin IOKit, WinUSB/UsbDk)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

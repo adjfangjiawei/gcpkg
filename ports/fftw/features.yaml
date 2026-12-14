@@ -7,6 +7,7 @@ homepage: https://www.fftw.org
 description: Fastest Fourier Transform in the West
 url_template: https://www.fftw.org/fftw-{version}.tar.gz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

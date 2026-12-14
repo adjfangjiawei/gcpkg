@@ -7,6 +7,7 @@ homepage: https://re2c.org
 description: Lexer generator producing fast deterministic finite automata in C/C++/Rust/Go/Zig
 url_template: https://github.com/skvadrik/re2c/releases/download/{version}/re2c-{version}.tar.xz
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   re2c_build_re2go:

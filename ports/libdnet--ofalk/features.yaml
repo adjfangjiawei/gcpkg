@@ -7,6 +7,7 @@ homepage: https://github.com/ofalk/libdnet
 description: Low-level networking routines
 url_template: https://codeload.github.com/ofalk/libdnet/tar.gz/refs/tags/libdnet-{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

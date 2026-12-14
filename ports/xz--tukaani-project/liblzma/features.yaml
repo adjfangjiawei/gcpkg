@@ -6,6 +6,7 @@ license: "0BSD"
 homepage: "https://tukaani.org/xz/"
 description: "Thin-assembled standard liblzma (.a/.so) merging pre-built check/rangecoder/lz/lzma/delta/bcj/stream atoms (ZERO upstream CMakeLists.txt, ZERO C recompilation)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   external:

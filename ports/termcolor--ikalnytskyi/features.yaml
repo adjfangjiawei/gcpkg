@@ -7,6 +7,7 @@ homepage: https://github.com/ikalnytskyi/termcolor
 description: Header-only C++ library for printing colored messages to the terminal
 url_template: https://codeload.github.com/ikalnytskyi/termcolor/tar.gz/refs/tags/v{version}
 abi_surface: header
+compat_ring: 0
 stdlib_support:
 - libstdc++
 - libc++

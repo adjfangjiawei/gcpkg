@@ -23,7 +23,7 @@
 --      (parallel multi-core Clang+LLD), `[static]`/`[shared]`, and pluggable
 --      install channels (`[system]`, `[apt]`, `[dnf]`, `[brew]`, `[pacman]`, `[vcpkg]`).
 
-local fs = require("gcpkg.fs")
+local fs = nil -- bound lazily from ctx.fs inside build/hooks
 local util = require("gcpkg.util")
 
 local M = {}
@@ -492,6 +492,7 @@ function M.module_port(opts)
 
     local portDef = recipe.cmake {
         pre_build = function(ctx)
+        fs = ctx.fs
             local portName = ctx.name
             local soVer = detect_protobuf_version(ctx)
             local on = ctx.features and ctx.features.enabled or {}
@@ -842,7 +843,10 @@ install(FILES "${CMAKE_BINARY_DIR}/%s.pc"
     }
 
     local cmakeBuild = portDef.build
+    portDef.resolve_inputs = M.resolve_inputs
     portDef.build = function(ctx)
+        fs = ctx.fs
+        fs = ctx.fs
         local on = ctx.features and ctx.features.enabled or {}
         local chRes = _handle_channel_mode(ctx)
             if chRes then return chRes end
@@ -855,7 +859,9 @@ end
 -- Zero-rebuild umbrella port (all static metadata & atomic members declared in features.yaml).
 function M.umbrella_port()
     return {
+        resolve_inputs = M.resolve_inputs,
         build = function(ctx)
+        fs = ctx.fs
             local ver = ctx.version
             local soVer = tostring(ver):match("^%d+%.%d+%.%d+$") and tostring(ver) or (tostring(ver) .. ".0")
             local deps = collect_protobuf_deps(ctx.all_dependencies)
@@ -931,6 +937,12 @@ endif()
         end,
         exports = { includes = {}, libdirs = {}, libs = {}, binaries = {} },
     }
+end
+
+function M.resolve_inputs(ctx)
+    if ctx.has and ctx.has("plugins/recipe") then
+        return ctx.use("plugins/recipe").resolve_inputs(ctx)
+    end
 end
 
 return M

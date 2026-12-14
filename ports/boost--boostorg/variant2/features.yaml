@@ -7,6 +7,7 @@ homepage: https://www.boost.org/libs/variant2/
 description: Boost.Variant2 never-valueless C++14 variant (atomic)
 url_template: https://codeload.github.com/boostorg/variant2/tar.gz/refs/tags/boost-{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

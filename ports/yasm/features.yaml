@@ -7,6 +7,7 @@ homepage: https://yasm.tortall.net
 description: Complete rewrite of the NASM assembler supporting x86 and AMD64
 url_template: https://www.tortall.net/projects/yasm/releases/yasm-{version}.tar.gz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

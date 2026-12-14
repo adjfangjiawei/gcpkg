@@ -6,6 +6,7 @@ license: Proprietary
 homepage: https://www.dahuatech.com
 description: Dahua PlaySDK / dhplay proprietary playback library
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   sdk_home:

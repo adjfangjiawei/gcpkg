@@ -7,6 +7,7 @@ homepage: https://www.glfw.org
 description: Multi-platform library for OpenGL, OpenGL ES, Vulkan, window and input
 url_template: https://codeload.github.com/glfw/glfw/tar.gz/refs/tags/{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

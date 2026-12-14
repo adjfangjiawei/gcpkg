@@ -6,6 +6,7 @@ license: "GPL-3.0-or-later"
 homepage: "https://github.com/NixOS/patchelf"
 description: "Utility to modify dynamic linker and RPATH of ELF executables and libraries (ZERO Autotools pure-C++17 atomic build)"
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: external
 modes:

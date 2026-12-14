@@ -1,12 +1,12 @@
 -- CLI example for lodepng--lvandeve/cli (`pngdetail` inspecting PNG metadata & chunks).
 -- Also supports: gcpkg build --cmd "sh run.sh"
-local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return {
     name = "lodepng-cli-01-pngdetail-inspect",
     dependencies = { "lodepng--lvandeve/cli" },
     build = function(ctx)
+        local fs = ctx.fs
         local outDir = util.join(ctx.build_dir, "out")
         fs.mkdirs(outDir)
         local pngPath = util.join(outDir, "sample.png")

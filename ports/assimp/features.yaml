@@ -7,6 +7,7 @@ homepage: https://www.assimp.org
 description: Open Asset Import Library for 3D model formats
 url_template: https://codeload.github.com/assimp/assimp/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

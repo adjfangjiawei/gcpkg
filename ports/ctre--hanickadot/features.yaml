@@ -7,6 +7,7 @@ homepage: https://github.com/hanickadot/compile-time-regular-expressions
 description: Header-only Compile-Time Regular Expressions library for C++17/20
 url_template: https://codeload.github.com/hanickadot/compile-time-regular-expressions/tar.gz/refs/tags/v{version}
 abi_surface: header
+compat_ring: 0
 stdlib_support:
 - libstdc++
 - libc++

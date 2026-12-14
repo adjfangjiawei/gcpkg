@@ -1,5 +1,6 @@
 -- Active `use.lua` for `ports/coreutils--gnu/sha256sum`: exposes `sha256sum` on PATH & `ctx.tools.sha256sum`.
 local util = require("gcpkg.util")
+local _mod = (function()
 return {
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
@@ -11,4 +12,9 @@ return {
             ctx.tools.sha256sum = bm.sha256sum or bm.gsha256sum or util.join(binDir, "sha256sum")
         end
     end,
+}
+end)()
+return {
+    consume = _mod.consume or _mod.activate,
+    activate = _mod.activate,
 }

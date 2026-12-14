@@ -7,6 +7,7 @@ homepage: https://github.com/martinmoene/span-lite
 description: C++20 std::span backport for C++11/14/17
 url_template: https://codeload.github.com/martinmoene/span-lite/tar.gz/refs/tags/{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

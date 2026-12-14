@@ -7,6 +7,7 @@ homepage: http://www.qhull.org
 description: Qhull CLI tools (qconvex, qdelaunay, qhalf, qhull, qvoronoi, rbox) linking atomic libqhull
 url_template: https://codeload.github.com/qhull/qhull/tar.gz/refs/tags/v{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: source
 modes:

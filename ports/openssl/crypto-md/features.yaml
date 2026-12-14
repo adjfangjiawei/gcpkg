@@ -7,6 +7,7 @@ homepage: "https://www.openssl.org"
 description: "Atomic OpenSSL MD2, MD4, MD5, MD5-SHA1, and MDC2 digest algorithms"
 url_template: "https://github.com/openssl/openssl/releases/download/openssl-{version}/openssl-{version}.tar.gz"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

@@ -6,6 +6,7 @@ license: MIT
 homepage: https://github.com/ivmai/bdwgc
 description: Boehm GC heavy-weight rope string library (libcord)
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

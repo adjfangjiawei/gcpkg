@@ -114,6 +114,45 @@ return {
                 errors[#errors + 1] = "E_COMPILER_STATIC_MIX: link closure mixes static archives from incompatible compiler families ("
                     .. table.concat(famKeys, " vs ") .. "); build non-default compiler ports as [shared] (.so)"
             end
+            -- Cross-port link/symbol/SONAME conflict check (§8.11 Contract 7 / AC-049).
+            -- Keeps microkernel 100% opaque while blocking ABI-colliding C/C++ providers in one link closure.
+            local KNOWN_LINK_GROUPS = {
+                ["ports/openssl"] = "libssl_libcrypto",
+                ["ports/boringssl--google"] = "libssl_libcrypto",
+                ["ports/libressl"] = "libssl_libcrypto",
+                ["ports/zlib--madler"] = "libz",
+                ["ports/zlib-ng"] = "libz",
+                ["ports/libjpeg-turbo"] = "libjpeg",
+                ["ports/libjpeg"] = "libjpeg",
+                ["ports/mariadb"] = "libmysqlclient",
+                ["ports/mysql"] = "libmysqlclient",
+            }
+            local seenIdentity = {}
+            for _, m in ipairs(nodes or {}) do
+                if type(m) == "table" and m.exports_link_artifacts ~= false then
+                    local pname = tostring(m.name or m.port_id or "")
+                    local fam = pname:match("^([^/]+/[^/]+)") or pname
+                    local ids = {}
+                    if m.link_identity then ids[#ids + 1] = "link:" .. tostring(m.link_identity) end
+                    if m.soname_identity then ids[#ids + 1] = "soname:" .. tostring(m.soname_identity) end
+                    if m.exported_namespace then ids[#ids + 1] = "ns:" .. tostring(m.exported_namespace) end
+                    if m.include_namespace then ids[#ids + 1] = "inc:" .. tostring(m.include_namespace) end
+                    if KNOWN_LINK_GROUPS[fam] then
+                        ids[#ids + 1] = "link:" .. KNOWN_LINK_GROUPS[fam]
+                    end
+                    for _, lid in ipairs(ids) do
+                        local prev = seenIdentity[lid]
+                        if prev and prev.fam ~= fam then
+                            errors[#errors + 1] = string.format(
+                                "E_DIAMOND_VERSION_CONFLICT: incompatible link identity '%s' mixed in one link closure (%s vs %s)",
+                                lid, prev.name, pname
+                            )
+                        elseif not prev then
+                            seenIdentity[lid] = { fam = fam, name = pname }
+                        end
+                    end
+                end
+            end
             return { compatible = (#errors == 0), errors = errors, warnings = graphRes.warnings or {} }
         end
 

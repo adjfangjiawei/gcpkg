@@ -7,6 +7,7 @@ homepage: https://tree-sitter.github.io
 description: Incremental parsing system and C runtime library for programming tools
 url_template: https://codeload.github.com/tree-sitter/tree-sitter/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

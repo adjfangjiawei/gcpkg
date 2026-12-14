@@ -7,6 +7,7 @@ homepage: https://www.littlecms.com
 description: Little CMS CLI utilities (linkicc, psicc, transicc) linked against liblcms2
 url_template: https://github.com/mm2/Little-CMS/releases/download/lcms{version}/lcms2-{version}.tar.gz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

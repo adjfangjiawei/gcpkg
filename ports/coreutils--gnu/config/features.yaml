@@ -6,6 +6,7 @@ license: "GPL-3.0-or-later"
 homepage: "https://www.gnu.org/software/coreutils/"
 description: "L0 pure-platform config.h, configmake.h, version.h, and internal headers for GNU coreutils (ZERO ./configure)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

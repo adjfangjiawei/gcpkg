@@ -7,6 +7,7 @@ homepage: https://www.netfilter.org/projects/libnetfilter_conntrack/
 description: Netfilter connection tracking library
 url_template: https://www.netfilter.org/projects/libnetfilter_conntrack/files/libnetfilter_conntrack-{version}.tar.bz2
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

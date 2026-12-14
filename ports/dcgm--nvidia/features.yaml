@@ -7,6 +7,7 @@ homepage: https://github.com/NVIDIA/DCGM
 description: NVIDIA Data Center GPU Manager (DCGM) client SDK & stub library
 url_template: https://codeload.github.com/NVIDIA/DCGM/tar.gz/refs/tags/v{version}
 abi_surface: c
+compat_ring: 1
 options:
   build_testing:
     type: bool

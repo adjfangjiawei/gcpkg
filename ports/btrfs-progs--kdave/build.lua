@@ -13,15 +13,39 @@
 -- for everything that is skipped (btrfs-progs' own tests/README.md describes
 -- itself as "detect available capabilities in the system, skip if missing").
 
-local recipe = require("gcpkg.recipe")
-local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local log = require("gcpkg.log")
-local helpers = require("gcpkg.port_helpers")
-local triplet = require("gcpkg.triplet")
 
 -- Run a shell command, capture its output and rc into files inside the build
 -- directory.  Never throws: the caller decides what a non-zero rc means.
+
+return {
+    resolve_inputs = function(ctx)
+        if ctx.has and ctx.has("plugins/recipe") then
+            return ctx.use("plugins/recipe").resolve_inputs(ctx)
+        end
+    end,
+    build = function(ctx)
+        if ctx.mode and ctx.mode ~= "source" and ctx.mode ~= "builtin" then
+            if ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.provider then
+                local _ch = ctx.use(ctx.mode_def.channel.provider)
+                return (_ch.install or _ch.install_pkg)(ctx, ctx.mode_def.channel, { version_range = ctx.doc and ctx.doc.version_range })
+            elseif ctx.mode == "external" then
+                return ctx.use("plugins/channels/external").bind_external(ctx, (ctx.mode_def and ctx.mode_def.probe) or {})
+            end
+        end
+        local recipe = ctx.use("plugins/recipe")
+        local fs = ctx.fs
+        local helpers = ctx.use("plugins/recipe").helpers
+        local _th = ctx.use("plugins/recipe").helpers
+        local triplet = {
+            facts = function() return _th.facts(ctx) end,
+            scalar = function(k, d) return _th.scalar(ctx, k, d) end,
+            kernel_at_least = function(a, b) return _th.kernel_at_least(ctx, b and (tostring(a) .. "." .. tostring(b)) or tostring(a)) end,
+            autotools_args = function() return _th.autotools_args(ctx) end,
+            lua = function(e) return _th.lua(ctx, e) end,
+        }
+        local _spec = (function()
 local function run(ctx, cmd, cwd, outfile)
     local line = cmd .. " > '" .. outfile .. "' 2>&1; echo $? > '" .. outfile .. ".rc'"
     ctx.exec({ "sh", "-c", line }, { cwd = cwd, log = ctx.log, env = ctx.env })
@@ -190,7 +214,7 @@ return recipe.autotools {
         --      fifos and device nodes, and their scratch space lives in the
         --      store (harness TMPDIR).  Measure whether the store's filesystem
         --      can hold such files at all.
-        local fifo = util.join(util.join(require("gcpkg.paths").state_root(), "tmp"),
+        local fifo = util.join(util.join(ctx.build_dir, "tmp"),
                                "gcpkg-cap-$$.fifo")
         local fifo_rc = run(ctx, "mkfifo '" .. fifo .. "'", vdir,
                             util.join(vdir, "cap-fifo.txt"))
@@ -509,4 +533,10 @@ int main(int argc, char **argv) {
         "@PREFIX@/bin",
       },
     },
+}
+        end)()
+        if type(_spec) == "function" then return _spec(ctx) end
+        if type(_spec) == "table" and type(_spec.build) == "function" then return _spec.build(ctx) end
+        return _spec
+    end,
 }

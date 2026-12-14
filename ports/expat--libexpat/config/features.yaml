@@ -7,6 +7,7 @@ homepage: "https://libexpat.github.io"
 description: "L0 pure-platform expat_config.h and canonical public headers (expat.h, expat_external.h)"
 url_template: "https://github.com/libexpat/libexpat/releases/download/R_{version_underscore}/expat-{version}.tar.gz"
 abi_surface: header
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: source
 modes:

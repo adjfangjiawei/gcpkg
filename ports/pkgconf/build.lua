@@ -2,6 +2,11 @@
 -- Zero-rebuild umbrella over atomic `ports/pkgconf/libpkgconf` + `ports/pkgconf/cli` (or external Stage-0).
 local util = require("gcpkg.util")
 return {
+    resolve_inputs = function(ctx)
+        if ctx.has and ctx.has("plugins/recipe") then
+            return ctx.use("plugins/recipe").resolve_inputs(ctx)
+        end
+    end,
     build = function(ctx)
         if ctx.mode == "external" then
             local ext = ctx.use("plugins/channels/external")

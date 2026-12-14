@@ -7,6 +7,7 @@ homepage: https://github.com/sharkdp/fd
 description: Simple, fast, and user-friendly alternative to find
 url_template: https://codeload.github.com/sharkdp/fd/tar.gz/refs/tags/v{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   locked:

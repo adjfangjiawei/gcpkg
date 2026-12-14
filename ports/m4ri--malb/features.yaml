@@ -6,6 +6,7 @@ license: GPL-2.0-or-later
 homepage: https://bitbucket.org/malb/m4ri
 description: M4RI library for fast arithmetic with dense matrices over F_2
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

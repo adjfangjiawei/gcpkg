@@ -6,6 +6,7 @@ license: "Apache-2.0 WITH LLVM-exception"
 homepage: "https://llvm.org"
 description: "LLVM Project monorepo umbrella (Stage-0 external/binary/apt toolchain or Stage-2 modular atomic source subprojects)"
 exports_link_artifacts: false
+compat_ring: 0
 default_mode: external
 modes:
   external:

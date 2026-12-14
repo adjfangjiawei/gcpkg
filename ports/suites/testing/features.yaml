@@ -5,6 +5,7 @@ version_range: 1.0.0..99.99.99
 license: MIT
 homepage: https://github.com/catchorg/Catch2
 description: Modular umbrella bundle for C/C++ unit testing, mocking, and microbenchmarking
+compat_ring: 1
 default_mode: source
 modes:
   source:

@@ -6,6 +6,7 @@ license: "MIT"
 homepage: "https://libwebsockets.org"
 description: "libwebsockets declarative lws_config.h, lws_config_private.h & public headers (ZERO CMake configure)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

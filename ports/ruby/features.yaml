@@ -7,6 +7,7 @@ homepage: https://www.ruby-lang.org
 description: Self-contained Ruby programming language interpreter tool port
 url_template: https://cache.ruby-lang.org/pub/ruby/{major_minor}/ruby-{version}.tar.xz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

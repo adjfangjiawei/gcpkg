@@ -7,6 +7,7 @@ homepage: https://rust-lang.github.io/rust-bindgen/
 description: Automatically generates Rust FFI bindings to C and C++ libraries
 url_template: https://codeload.github.com/rust-lang/rust-bindgen/tar.gz/refs/tags/v{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   locked:

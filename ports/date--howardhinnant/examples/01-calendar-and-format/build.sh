@@ -5,8 +5,8 @@ mkdir -p .gcpkg/build
 if command -v pkg-config >/dev/null 2>&1 && pkg-config --exists date; then
   PC_FLAGS="$(pkg-config --cflags --libs date)"
   # shellcheck disable=SC2086
-  ${CXX:-clang++} -std=c++17 -O2 src/main.cpp $PC_FLAGS -fuse-ld=lld -o .gcpkg/build/date_01_calendar_and_format
+  ${CXX:-clang++} -std=c++17 -O2 src/main.cpp $PC_FLAGS -fuse-ld=lld -o .gcpkg/build/01_calendar_and_format
 else
   # shellcheck disable=SC2086
-  ${CXX:-clang++} -std=c++17 -O2 ${GCPKG_CPPFLAGS:-} src/main.cpp ${GCPKG_LDFLAGS:-} ${GCPKG_LDLIBS:-} -fuse-ld=lld -o .gcpkg/build/date_01_calendar_and_format
+  ${CXX:-clang++} -std=c++17 -O2 ${GCPKG_CPPFLAGS:-} src/main.cpp ${GCPKG_LDFLAGS:-} ${GCPKG_LDLIBS:-} -fuse-ld=lld -o .gcpkg/build/01_calendar_and_format
 fi

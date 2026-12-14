@@ -3,7 +3,16 @@ local util = require("gcpkg.util")
 local yaml = require("gcpkg.yaml")
 
 return {
+    resolve_inputs = function(ctx)
+        return { kind = "host_data", mode = ctx.mode or "external" }
+    end,
     build = function(ctx)
+        if ctx.mode and ctx.mode ~= "external" then
+            error("E_MODE_UNSUPPORTED: ports/noto-fonts only supports mode=external (got " .. tostring(ctx.mode) .. ")")
+        end
+        if ctx.has and ctx.has("plugins/recipe") then
+            ctx.use("plugins/recipe").atomic.check_version_range("ports/noto-fonts", ctx.version, "2020.0.0", "2099.99.99")
+        end
         local fs = ctx.fs
         local dstDir = util.join(ctx.prefix, "share", "fonts", "noto")
         fs.mkdirs(dstDir)

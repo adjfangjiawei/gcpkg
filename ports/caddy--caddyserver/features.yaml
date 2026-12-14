@@ -7,6 +7,7 @@ homepage: https://caddyserver.com
 description: Fast, extensible HTTPS web server and reverse proxy
 url_template: https://codeload.github.com/caddyserver/caddy/tar.gz/refs/tags/v{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   race:

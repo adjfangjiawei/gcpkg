@@ -1,10 +1,26 @@
 -- libsoxr-lsr 0.1.3 -- atomic libsamplerate-compatible wrapper linking libsoxr.
 -- Uses a lean self-contained atomic CMakeLists.txt (compatible with soxr 0.1.x).
-local recipe = require("gcpkg.recipe")
-local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
-local atomic = require("gcpkg.atomic")
 
+return {
+    resolve_inputs = function(ctx)
+        if ctx.has and ctx.has("plugins/recipe") then
+            return ctx.use("plugins/recipe").resolve_inputs(ctx)
+        end
+    end,
+    build = function(ctx)
+        if ctx.mode and ctx.mode ~= "source" and ctx.mode ~= "builtin" then
+            if ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.provider then
+                local _ch = ctx.use(ctx.mode_def.channel.provider)
+                return (_ch.install or _ch.install_pkg)(ctx, ctx.mode_def.channel, { version_range = ctx.doc and ctx.doc.version_range })
+            elseif ctx.mode == "external" then
+                return ctx.use("plugins/channels/external").bind_external(ctx, (ctx.mode_def and ctx.mode_def.probe) or {})
+            end
+        end
+        local recipe = ctx.use("plugins/recipe")
+        local fs = ctx.fs
+        local atomic = ctx.use("plugins/recipe").atomic
+        local _spec = (function()
 return recipe.cmake {
     pre_build = function(ctx)
         local vinfo = atomic.detect_version(ctx.src, ctx.version)
@@ -95,4 +111,10 @@ install(FILES
         libs = { "soxr-lsr" },
         binaries = {},
     },
+}
+        end)()
+        if type(_spec) == "function" then return _spec(ctx) end
+        if type(_spec) == "table" and type(_spec.build) == "function" then return _spec.build(ctx) end
+        return _spec
+    end,
 }

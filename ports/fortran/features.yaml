@@ -6,6 +6,7 @@ license: "Apache-2.0 WITH LLVM-exception"
 homepage: "https://fortran-lang.org"
 description: "Modern Fortran toolchain umbrella (Flang/gfortran compiler + fpm CLI — zero cycle with plugins/systems/fpm)"
 exports_link_artifacts: false
+compat_ring: 0
 default_mode: external
 modes:
   external:

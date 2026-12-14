@@ -6,6 +6,7 @@ license: "ISC"
 homepage: "https://gitea.treehouse.systems/ariadne/pkgconf"
 description: "Atomic libpkgconf C library built directly via plugins/systems/cc[bootstrap] (ZERO Autotools, ZERO post_install prune!)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

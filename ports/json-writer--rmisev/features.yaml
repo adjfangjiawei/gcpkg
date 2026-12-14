@@ -7,6 +7,7 @@ homepage: https://github.com/rmisev/json_writer
 description: json_writer header-only C++ JSON writer (pinned 6fa1122)
 url_template: https://codeload.github.com/rmisev/json_writer/tar.gz/{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

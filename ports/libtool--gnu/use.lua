@@ -1,5 +1,6 @@
 -- Active `use.lua` for `ports/libtool--gnu`: exposes libtool/libtoolize tools and libtool aclocal m4 macros.
 local util = require("gcpkg.util")
+local _mod = (function()
 return {
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
@@ -16,4 +17,9 @@ return {
             if not m.bin_map or m.bin_map.libtool then ctx.tools.libtool = util.join(binDir, "libtool") end
         end
     end,
+}
+end)()
+return {
+    consume = _mod.consume or _mod.activate,
+    activate = _mod.activate,
 }

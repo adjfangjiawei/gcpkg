@@ -1,5 +1,6 @@
 -- Active `use.lua` for `ports/nodejs`: exposes node/npm/npx tools and isolated npm cache inside build_dir.
 local util = require("gcpkg.util")
+local _mod = (function()
 return {
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
@@ -16,4 +17,9 @@ return {
             ctx.tools.npx = util.join(binDir, "npx" .. ext)
         end
     end,
+}
+end)()
+return {
+    consume = _mod.consume or _mod.activate,
+    activate = _mod.activate,
 }

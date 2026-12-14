@@ -6,6 +6,11 @@ local util = require("gcpkg.util")
 local yaml = require("gcpkg.yaml")
 
 return {
+    resolve_inputs = function(ctx)
+        if ctx.has and ctx.has("plugins/recipe") then
+            return ctx.use("plugins/recipe").resolve_inputs(ctx)
+        end
+    end,
     build = function(ctx)
         if ctx.features and ctx.features.install == true then
             error("E_HOST_MUTATION_FORBIDDEN: sys-ports/nvidia-driver[install] cannot silently install kernel drivers; install the vendor driver on the host OS and use default [probe]")

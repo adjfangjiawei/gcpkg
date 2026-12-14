@@ -7,6 +7,7 @@ homepage: https://www.gnu.org/software/libtasn1/
 description: GNU ASN.1 parser library (CLI tools in libtasn1-cli)
 url_template: https://ftp.gnu.org/gnu/libtasn1/libtasn1-{version}.tar.gz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

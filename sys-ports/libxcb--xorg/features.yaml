@@ -7,6 +7,7 @@ homepage: https://xcb.freedesktop.org
 description: X C Binding (XCB) library
 url_template: https://www.x.org/archive/individual/lib/libxcb-{version}.tar.xz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

@@ -1,5 +1,6 @@
 -- Active `use.lua` for `sys-ports/apt-cli`: binds `apt-get` / `dpkg-query` wrappers & non-interactive Debian frontend.
 local util = require("gcpkg.util")
+local _mod = (function()
 return {
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
@@ -11,4 +12,9 @@ return {
             ctx.tools["dpkg-query"] = m.bin_map["dpkg-query"]
         end
     end,
+}
+end)()
+return {
+    consume = _mod.consume or _mod.activate,
+    activate = _mod.activate,
 }

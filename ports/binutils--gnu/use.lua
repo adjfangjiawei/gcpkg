@@ -1,5 +1,6 @@
 -- Active `use.lua` for `ports/binutils--gnu`: exposes GNU binutils (ar/ranlib/nm/strip/ld/as/objcopy/objdump/readelf).
 local util = require("gcpkg.util")
+local _mod = (function()
 return {
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
@@ -14,4 +15,9 @@ return {
             end
         end
     end,
+}
+end)()
+return {
+    consume = _mod.consume or _mod.activate,
+    activate = _mod.activate,
 }

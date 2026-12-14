@@ -20,6 +20,7 @@ end
 
 function M.kpathsea()
     return {
+        resolve_inputs = M.resolve_inputs,
         build = function(ctx)
             if ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.provider then
                 local ch = ctx.use(ctx.mode_def.channel.provider)
@@ -142,6 +143,7 @@ end
 
 function M.define_component(spec)
     return {
+        resolve_inputs = M.resolve_inputs,
         build = function(ctx)
             if ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.provider then
                 local ch = ctx.use(ctx.mode_def.channel.provider)
@@ -201,6 +203,12 @@ function M.define_component(spec)
             return { binaries = { util.join(ctx.prefix, "bin") }, exports_link_artifacts = false }
         end,
     }
+end
+
+function M.resolve_inputs(ctx)
+    if ctx.has and ctx.has("plugins/recipe") then
+        return ctx.use("plugins/recipe").resolve_inputs(ctx)
+    end
 end
 
 return M

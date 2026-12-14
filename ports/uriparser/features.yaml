@@ -7,6 +7,7 @@ homepage: https://github.com/uriparser/uriparser
 description: Strictly RFC 3986 compliant URI parsing library
 url_template: https://codeload.github.com/uriparser/uriparser/tar.gz/{version}fa858abf1d1ebc0634e96e9e29596e92a
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

@@ -7,6 +7,7 @@ homepage: https://code.videolan.org/videolan/dav1d
 description: Fast, cross-platform AV1 video decoder by VideoLAN
 url_template: https://code.videolan.org/videolan/dav1d/-/archive/{version}/dav1d-{version}.tar.gz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

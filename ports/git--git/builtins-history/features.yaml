@@ -6,6 +6,7 @@ license: "GPL-2.0-only"
 homepage: "https://git-scm.com/"
 description: "Git commit, branch, tag, log, rev-list, rev-parse, blame, bisect, refs & notes builtin commands"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

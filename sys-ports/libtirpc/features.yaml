@@ -7,6 +7,7 @@ homepage: https://sourceforge.net/projects/libtirpc/
 description: Transport-independent RPC library
 url_template: https://downloads.sourceforge.net/project/libtirpc/libtirpc/{version}/libtirpc-{version}.tar.bz2
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

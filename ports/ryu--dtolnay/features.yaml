@@ -7,6 +7,7 @@ homepage: https://github.com/dtolnay/ryu
 description: Fast floating-point to string conversion crate (Rust)
 url_template: https://codeload.github.com/dtolnay/ryu/tar.gz/refs/tags/{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   features:

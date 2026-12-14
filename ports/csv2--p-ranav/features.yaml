@@ -7,6 +7,7 @@ homepage: https://github.com/p-ranav/csv2
 description: Header-only fast C++11/17 CSV reader and writer using memory-mapped IO
 url_template: https://codeload.github.com/p-ranav/csv2/tar.gz/refs/tags/v{version}
 abi_surface: header
+compat_ring: 0
 stdlib_support:
 - libstdc++
 - libc++

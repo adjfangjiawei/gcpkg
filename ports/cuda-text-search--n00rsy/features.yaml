@@ -6,6 +6,7 @@ license: MIT
 homepage: https://github.com/n00rsy/CUDA-text-search
 description: GPU-accelerated parallel text search experiment in CUDA C++
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

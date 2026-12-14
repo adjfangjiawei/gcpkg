@@ -1,14 +1,26 @@
+-- Active dual-contract `use.lua` (§9.2: `consume` for dev/build + `activate` for runtime)
 local util = require("gcpkg.util")
+local function prepend(env, key, val)
+    if not val or val == "" then return end
+    local sep = util.path_sep()
+    env[key] = (env[key] and env[key] ~= "") and (val .. sep .. env[key]) or val
+end
 return {
+    consume = function(ctx, env, m)
+        if not m or not m.prefix then return end
+        local incDir = (type(m.includes) == "table" and m.includes[1]) or util.join(m.prefix, "include")
+        prepend(env, "CPATH", incDir)
+        local libDir = (type(m.libdirs) == "table" and m.libdirs[1]) or util.join(m.prefix, "lib")
+        prepend(env, "LIBRARY_PATH", libDir)
+        prepend(env, "CMAKE_PREFIX_PATH", m.prefix)
+        prepend(env, "PKG_CONFIG_PATH", util.join(libDir, "pkgconfig"))
+    end,
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
-        local sep = util.path_sep()
-        local incDir = (type(m.includes) == "table" and m.includes[1]) or util.join(m.prefix, "include")
         local libDir = (type(m.libdirs) == "table" and m.libdirs[1]) or util.join(m.prefix, "lib")
-        local pcDir = util.join(libDir, "pkgconfig")
-        env.CPATH = (env.CPATH and env.CPATH ~= "") and (incDir .. sep .. env.CPATH) or incDir
-        env.LIBRARY_PATH = (env.LIBRARY_PATH and env.LIBRARY_PATH ~= "") and (libDir .. sep .. env.LIBRARY_PATH) or libDir
-        env.PKG_CONFIG_PATH = (env.PKG_CONFIG_PATH and env.PKG_CONFIG_PATH ~= "") and (pcDir .. sep .. env.PKG_CONFIG_PATH) or pcDir
-        env.CMAKE_PREFIX_PATH = (env.CMAKE_PREFIX_PATH and env.CMAKE_PREFIX_PATH ~= "") and (m.prefix .. sep .. env.CMAKE_PREFIX_PATH) or m.prefix
+        if m.linkage == "shared" or m.scope == "system" then
+            local ldKey = (ctx and ctx.target_facts and ctx.target_facts.os == "macos") and "DYLD_LIBRARY_PATH" or "LD_LIBRARY_PATH"
+            prepend(env, ldKey, libDir)
+        end
     end,
 }

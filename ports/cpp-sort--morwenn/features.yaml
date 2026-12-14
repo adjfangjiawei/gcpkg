@@ -7,6 +7,7 @@ homepage: https://github.com/Morwenn/cpp-sort
 description: Header-only C++17 sorting algorithms, sorters, and adapters library (cppsort)
 url_template: https://codeload.github.com/Morwenn/cpp-sort/tar.gz/refs/tags/v{version}
 abi_surface: header
+compat_ring: 0
 stdlib_support:
 - libstdc++
 - libc++

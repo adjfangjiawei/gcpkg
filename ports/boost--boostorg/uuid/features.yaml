@@ -7,6 +7,7 @@ homepage: https://www.boost.org/libs/uuid/
 description: Boost.UUID RFC 4122 / v4 / v7 UUID generator and parser (official boostorg/uuid atomic port)
 url_template: https://codeload.github.com/boostorg/uuid/tar.gz/refs/tags/boost-{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

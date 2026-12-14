@@ -7,6 +7,7 @@ homepage: https://github.com/zeux/volk
 description: Meta loader for Vulkan API
 url_template: https://codeload.github.com/zeux/volk/tar.gz/refs/tags/vulkan-sdk-{version}.0
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

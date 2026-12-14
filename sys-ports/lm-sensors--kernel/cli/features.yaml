@@ -7,6 +7,7 @@ homepage: https://hwmon.wiki.kernel.org/lm_sensors
 description: Hardware monitoring CLI tool (sensors) linking atomic libsensors
 url_template: https://codeload.github.com/lm-sensors/lm-sensors/tar.gz/refs/tags/V{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: source
 modes:

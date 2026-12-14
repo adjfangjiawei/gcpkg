@@ -7,6 +7,7 @@ homepage: https://github.com/stephenberry/glaze
 description: Header-only C++23 compile-time reflection JSON and BEVE binary serialization library
 url_template: https://codeload.github.com/stephenberry/glaze/tar.gz/refs/tags/v{version}
 abi_surface: header
+compat_ring: 0
 stdlib_support:
 - libstdc++
 - libc++

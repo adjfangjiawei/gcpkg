@@ -1,5 +1,6 @@
 -- Active `use.lua` for `ports/coreutils--gnu/cp`: exposes `cp` on PATH & `ctx.tools.cp`.
 local util = require("gcpkg.util")
+local _mod = (function()
 return {
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
@@ -10,4 +11,9 @@ return {
             ctx.tools.cp = util.join(binDir, "cp")
         end
     end,
+}
+end)()
+return {
+    consume = _mod.consume or _mod.activate,
+    activate = _mod.activate,
 }

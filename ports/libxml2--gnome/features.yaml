@@ -7,6 +7,7 @@ homepage: https://gitlab.gnome.org/GNOME/libxml2
 description: GNOME XML parser and toolkit
 url_template: https://download.gnome.org/sources/libxml2/{major_minor}/libxml2-{version}.tar.xz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

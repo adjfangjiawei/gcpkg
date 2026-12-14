@@ -6,6 +6,7 @@ license: Apache-2.0
 homepage: https://github.com/cleishm/libneo4j-client
 description: C client library for the Neo4j graph database (Bolt protocol)
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

@@ -6,6 +6,7 @@ license: "MIT"
 homepage: "https://rocm.docs.amd.com"
 description: "Lightweight AMD HIP Runtime shared library (libamdhip64) — portable userland runtime; binds @gpu-driver-rocm via deferred runtime_contracts"
 abi_surface: c
+compat_ring: 1
 when:
   os: "linux"
 default_mode: external

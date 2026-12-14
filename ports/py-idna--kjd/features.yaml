@@ -7,6 +7,7 @@ homepage: https://github.com/kjd/idna
 description: Internationalized Domain Names in Applications (IDNA) for Python
 url_template: https://codeload.github.com/kjd/idna/tar.gz/refs/tags/v{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   verbose:

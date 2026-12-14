@@ -6,6 +6,7 @@ license: GPL-3.0-or-later
 homepage: https://www.gnu.org/software/glpk/
 description: GNU Linear Programming Kit (LP/MIP solver library and glpsol CLI)
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

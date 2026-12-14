@@ -7,6 +7,7 @@ homepage: https://i2c.wiki.kernel.org
 description: I2C bus tools and libi2c suite (meta umbrella over libi2c + i2c-tools-cli)
 url_template: https://mirrors.edge.kernel.org/pub/software/utils/i2c-tools/i2c-tools-{version}.tar.xz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

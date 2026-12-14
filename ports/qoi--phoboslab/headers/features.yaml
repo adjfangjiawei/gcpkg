@@ -7,6 +7,7 @@ homepage: https://github.com/phoboslab/qoi
 description: The Quite OK Image Format (QOI) single-header lossless C image codec (qoi.h)
 url_template: https://codeload.github.com/phoboslab/qoi/tar.gz/refs/heads/{version}
 abi_surface: header
+compat_ring: 0
 options:
   no_stdio:
     type: bool

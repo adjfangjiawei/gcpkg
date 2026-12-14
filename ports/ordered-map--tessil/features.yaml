@@ -7,6 +7,7 @@ homepage: https://github.com/Tessil/ordered-map
 description: Header-only C++ insertion-order preserving hash map and set (tsl::ordered_map)
 url_template: https://codeload.github.com/Tessil/ordered-map/tar.gz/refs/tags/v{version}
 abi_surface: header
+compat_ring: 0
 stdlib_support:
 - libstdc++
 - libc++

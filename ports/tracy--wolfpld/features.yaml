@@ -7,6 +7,7 @@ homepage: https://github.com/wolfpld/tracy
 description: Real-time nanosecond resolution frame and sampling profiler client library
 url_template: https://codeload.github.com/wolfpld/tracy/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

@@ -13,8 +13,6 @@
 -- make the source set unpinned. All three archives have pinned SHA256s, no
 -- upstream file is patched. cargo comes from the `rust` tool port on PATH.
 local util = require("gcpkg.util")
-local fs = require("gcpkg.fs")
-local net = require("gcpkg.net")
 local MAIN = {
     url = "https://codeload.github.com/mlc-ai/tokenizers-cpp/tar.gz/c586c52f93f7b060753bd2388eb96a105cb7374d",
     sha256 = "257acdeb860e977efc92a6266a53dd94b6d82401d195195df1168296b808ddfe",
@@ -29,7 +27,10 @@ local SUBMODULES = {
 }
 
 return {
+    resolve_inputs = function(ctx) return { kind = "pinned_archives", sha256 = MAIN.sha256 } end,
     source = function(o)
+        local fs = o.fs
+        local net = (o.use and o.use("plugins/acquire/source-acquire")) or nil
         local cache = util.join(o.dir, ".cache")
         fs.mkdirs(cache)
         local main = util.join(cache, "tokenizers-cpp.tar.gz")
@@ -42,6 +43,10 @@ return {
         end
     end,
     build = function(ctx)
+        local fs = ctx.fs
+        if ctx.has and ctx.has("plugins/recipe") then
+            ctx.use("plugins/recipe").atomic.check_version_range("ports/tokenizers-cpp--mlc-ai", ctx.version, "0.1.0", "5.99.99")
+        end
         local opt = ctx.options or {}
         local mopts = ctx.manifest_options or {}
         local linkage = ctx.linkage and ctx.linkage() or "static"

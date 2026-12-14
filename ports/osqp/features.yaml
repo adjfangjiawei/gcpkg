@@ -7,6 +7,7 @@ homepage: https://osqp.org
 description: Operator Splitting Quadratic Program (QP) convex optimization solver
 url_template: https://codeload.github.com/osqp/osqp/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

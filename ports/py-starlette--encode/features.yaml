@@ -7,6 +7,7 @@ homepage: https://www.starlette.io
 description: Little ASGI framework that shines for Python async web apps
 url_template: https://codeload.github.com/encode/starlette/tar.gz/refs/tags/{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   compile_bytecode:

@@ -6,6 +6,7 @@ license: "BSD-2-Clause"
 homepage: "https://www.libarchive.org"
 description: "Atomic bsdcat CLI executable (strictly cat/*.c, links ports/libarchive/fe + ports/libarchive/lib)"
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: source
 modes:

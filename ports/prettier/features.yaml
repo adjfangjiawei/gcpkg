@@ -7,6 +7,7 @@ homepage: https://prettier.io
 description: Opinionated code formatter for JS/TS/CSS/HTML/JSON/YAML/Markdown
 url_template: https://registry.npmjs.org/prettier/-/prettier-{version}.tgz
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   offline:

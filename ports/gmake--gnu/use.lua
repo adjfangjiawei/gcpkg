@@ -1,5 +1,6 @@
 -- Active `use.lua` for `ports/gmake--gnu`: exposes make & gmake tools and sets MAKE env var.
 local util = require("gcpkg.util")
+local _mod = (function()
 return {
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
@@ -14,4 +15,9 @@ return {
             ctx.tools.gmake = (m.bin_map and m.bin_map.gmake) and util.join(binDir, "gmake" .. ext) or makeBin
         end
     end,
+}
+end)()
+return {
+    consume = _mod.consume or _mod.activate,
+    activate = _mod.activate,
 }

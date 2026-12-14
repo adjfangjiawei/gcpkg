@@ -7,6 +7,7 @@ homepage: https://github.com/cisco/libsrtp
 description: Secure RTP/RTCP library
 url_template: https://codeload.github.com/cisco/libsrtp/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

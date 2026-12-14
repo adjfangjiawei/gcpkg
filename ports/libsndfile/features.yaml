@@ -7,6 +7,7 @@ homepage: https://github.com/libsndfile/libsndfile
 description: Audio file I/O on Ogg/Vorbis/Opus/FLAC
 url_template: https://codeload.github.com/libsndfile/libsndfile/tar.gz/refs/tags/{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

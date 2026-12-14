@@ -1,5 +1,10 @@
 -- OCaml Toolchain Umbrella (`ports/ocaml`).
 return {
+    resolve_inputs = function(ctx)
+        if ctx.has and ctx.has("plugins/recipe") then
+            return ctx.use("plugins/recipe").resolve_inputs(ctx)
+        end
+    end,
     build = function(ctx)
         if ctx.mode == "external" then
             local ext = ctx.use("plugins/channels/external")

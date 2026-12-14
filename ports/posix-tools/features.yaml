@@ -6,6 +6,7 @@ license: "MIT"
 homepage: "https://pubs.opengroup.org/onlinepubs/9699919799/"
 description: "Minimal explicitly declared POSIX build-shell & fileutils command set (NEVER exports bare /usr/bin)"
 exports_link_artifacts: false
+compat_ring: 0
 default_mode: external
 modes:
   external:

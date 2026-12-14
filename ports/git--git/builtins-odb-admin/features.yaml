@@ -6,6 +6,7 @@ license: "GPL-2.0-only"
 homepage: "https://git-scm.com/"
 description: "Git object DB inspection, pack maintenance, fsck, gc, init-db, config, help & diagnostics builtin commands"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

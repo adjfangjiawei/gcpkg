@@ -6,6 +6,7 @@ license: "GPL-3.0-or-later"
 homepage: "https://www.gnu.org/software/tar/"
 description: "Atomic GNU tar archive extraction, unlink, compare, and compression subprocess engine"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

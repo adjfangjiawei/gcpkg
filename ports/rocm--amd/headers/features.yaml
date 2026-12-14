@@ -6,6 +6,7 @@ license: "MIT"
 homepage: "https://github.com/ROCm/HIP"
 description: "AMD ROCm / HIP C/C++ API headers (header-only atomic sub-port)"
 exports_link_artifacts: false
+compat_ring: 0
 artifact_profile: target
 default_mode: source
 modes:

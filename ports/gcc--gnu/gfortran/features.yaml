@@ -6,6 +6,7 @@ license: GPL-3.0-with-GCC-exception
 homepage: https://gcc.gnu.org/fortran/
 description: GNU Fortran (gfortran) compiler and libgfortran shared runtime
 abi_surface: c
+compat_ring: 1
 compiler_policy: gcc-only
 options:
   sdk_home:

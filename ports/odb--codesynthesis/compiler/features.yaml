@@ -6,6 +6,7 @@ license: GPL-3.0-only
 homepage: https://git.codesynthesis.com/cgit/odb/odb/
 description: CodeSynthesis ODB C++ ORM compiler plugin (GCC plugin frontend)
 abi_surface: tool
+compat_ring: 0
 compiler_policy: gcc-only
 exports_link_artifacts: false
 default_mode: source

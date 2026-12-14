@@ -7,6 +7,7 @@ homepage: https://www.postgresql.org/
 description: PostgreSQL atomic client C library (libpq)
 url_template: https://ftp.postgresql.org/pub/source/v{version}/postgresql-{version}.tar.bz2
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

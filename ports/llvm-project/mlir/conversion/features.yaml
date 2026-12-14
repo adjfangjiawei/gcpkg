@@ -8,6 +8,7 @@ description: MLIR dialect conversions & LLVM IR translation target (mlir/lib/Con
   + Target/LLVMIR)
 url_template: https://github.com/llvm/llvm-project/releases/download/llvmorg-{version}/llvm-project-{version}.src.tar.xz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

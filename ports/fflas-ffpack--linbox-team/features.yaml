@@ -6,6 +6,7 @@ license: LGPL-2.1-or-later
 homepage: https://github.com/linbox-team/fflas-ffpack
 description: FFLAS-FFPACK Finite Field Linear Algebra Subroutines and Package
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

@@ -26,7 +26,7 @@
 --      channel ports (`[system]`, `[apt]`, `[dnf]`, `[brew]`, `[pacman]`,
 --      `[vcpkg]`).
 
-local fs = require("gcpkg.fs")
+local fs = nil -- bound lazily from ctx.fs inside build/hooks
 local util = require("gcpkg.util")
 
 local M = {}
@@ -680,6 +680,7 @@ function M.module_port(opts)
 
     local portDef = recipe.cmake {
         pre_build = function(ctx)
+        fs = ctx.fs
             local portName = ctx.name
             local meta = read_upstream_meta(ctx, portName)
             local vars = build_config_vars(ctx, meta)
@@ -983,7 +984,10 @@ install(FILES "${CMAKE_BINARY_DIR}/lib%s.pc"
     }
 
     local cmakeBuild = portDef.build
+    portDef.resolve_inputs = M.resolve_inputs
     portDef.build = function(ctx)
+        fs = ctx.fs
+        fs = ctx.fs
         local on = ctx.features and ctx.features.enabled or {}
         local osCh = channels.selected_os_feature(on, ctx.ports)
         if osCh then
@@ -1006,7 +1010,9 @@ end
 -- All static metadata comes from `ports/libevent/features.yaml`.
 function M.umbrella_port()
     return {
+        resolve_inputs = M.resolve_inputs,
         build = function(ctx)
+        fs = ctx.fs
             local ver = assert(ctx.version, ctx.name .. ": missing version in features.yaml")
             local cmakeDir = util.join(ctx.prefix, "lib", "cmake", "libevent")
             fs.mkdirs(cmakeDir)
@@ -1107,6 +1113,12 @@ endif()
             binaries = {},
         },
     }
+end
+
+function M.resolve_inputs(ctx)
+    if ctx.has and ctx.has("plugins/recipe") then
+        return ctx.use("plugins/recipe").resolve_inputs(ctx)
+    end
 end
 
 return M

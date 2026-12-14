@@ -7,6 +7,7 @@ homepage: https://dawn.googlesource.com/dawn
 description: Dawn WebGPU atomic common utilities and platform layer
 url_template: https://codeload.github.com/google/dawn/tar.gz/refs/heads/{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

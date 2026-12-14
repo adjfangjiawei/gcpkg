@@ -7,6 +7,7 @@ homepage: https://e2fsprogs.sourceforge.net
 description: ext2/3/4 tools, libext2fs, libcom_err
 url_template: https://codeload.github.com/tytso/e2fsprogs/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

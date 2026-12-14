@@ -7,6 +7,7 @@ homepage: https://github.com/TartanLlama/expected
 description: C++11/14/17 std::expected implementation with functional-style extensions (tl::expected)
 url_template: https://codeload.github.com/TartanLlama/expected/tar.gz/refs/tags/v{version}
 abi_surface: header
+compat_ring: 0
 stdlib_support:
 - libstdc++
 - libc++

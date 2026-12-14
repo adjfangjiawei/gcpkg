@@ -3,6 +3,11 @@
 
 
 return {
+    resolve_inputs = function(ctx)
+        if ctx.has and ctx.has("plugins/recipe") then
+            return ctx.use("plugins/recipe").resolve_inputs(ctx)
+        end
+    end,
     build = function(ctx)
         local util = require("gcpkg.util")
         local d = util.join(ctx.src, "src")

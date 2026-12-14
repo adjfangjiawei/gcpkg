@@ -9,6 +9,7 @@ provides:
   - "@gpu-driver"
   - "@gpu-driver-nvidia"
 abi_surface: c
+compat_ring: 1
 when:
   os: { in: ["linux", "windows"] }
 default_mode: external

@@ -5,6 +5,7 @@ version_range: 1.0.0..99.99.99
 license: MIT
 homepage: https://json.org
 description: Modular umbrella bundle for C/C++ JSON libraries (nlohmann-json, yyjson, simdjson, rapidjson, cjson, json-c,
+compat_ring: 1
   jsmn, parson)
 default_mode: source
 modes:

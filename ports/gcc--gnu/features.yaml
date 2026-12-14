@@ -6,6 +6,7 @@ license: "GPL-3.0-with-GCC-exception"
 homepage: "https://gcc.gnu.org"
 description: "GNU Compiler Collection (GCC) software port — strictly separated from plugins/toolchain/drivers/gcc"
 exports_link_artifacts: false
+compat_ring: 0
 default_mode: external
 modes:
   external:

@@ -6,6 +6,7 @@ license: LGPL-3.0-or-later
 homepage: https://flintlib.org
 description: FLINT (Fast Library for Number Theory) in C
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

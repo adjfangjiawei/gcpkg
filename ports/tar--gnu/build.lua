@@ -1,5 +1,10 @@
 -- Umbrella composition for `ports/tar--gnu`: Stage-0 external/OS channel or zero-rebuild forward to atomic `ports/tar--gnu/cli`.
 return {
+    resolve_inputs = function(ctx)
+        if ctx.has and ctx.has("plugins/recipe") then
+            return ctx.use("plugins/recipe").resolve_inputs(ctx)
+        end
+    end,
     build = function(ctx)
         if ctx.mode == "external" then
             return ctx.use("plugins/channels/external").bind_external(ctx, ctx.mode_def.probe or {})

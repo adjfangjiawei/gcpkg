@@ -8,6 +8,7 @@ description: Tiny, ultra-fast HTTP/1.x request/response parser compiled as libpi
   [shared])
 url_template: https://codeload.github.com/h2o/picohttpparser/tar.gz/refs/tags/v{version}
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

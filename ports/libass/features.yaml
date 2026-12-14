@@ -7,6 +7,7 @@ homepage: https://github.com/libass/libass
 description: libass static subtitle renderer on source-built font/shaping ports
 url_template: https://codeload.github.com/libass/libass/tar.gz/refs/tags/{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

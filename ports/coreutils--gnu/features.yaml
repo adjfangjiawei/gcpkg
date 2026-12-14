@@ -6,6 +6,7 @@ license: "GPL-3.0-or-later"
 homepage: "https://www.gnu.org/software/coreutils/"
 description: "GNU Core Utilities umbrella (Stage-0 external/OS channels or Stage-2 zero-rebuild composition of 21 atomic single-tool ports, ZERO ./configure)"
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: external
 modes:

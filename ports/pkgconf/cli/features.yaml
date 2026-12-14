@@ -6,6 +6,7 @@ license: "ISC"
 homepage: "https://gitea.treehouse.systems/ariadne/pkgconf"
 description: "pkgconf and pkg-config CLI binaries linking atomic ports/pkgconf/libpkgconf via cc[bootstrap]"
 exports_link_artifacts: false
+compat_ring: 0
 default_mode: source
 modes:
   source:

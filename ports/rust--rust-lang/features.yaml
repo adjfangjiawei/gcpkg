@@ -6,6 +6,7 @@ license: "Apache-2.0 OR MIT"
 homepage: "https://www.rust-lang.org"
 description: "Rust compiler & Cargo toolchain (external host rustup or standalone atomic components)"
 exports_link_artifacts: false
+compat_ring: 0
 default_mode: external
 modes:
   external:

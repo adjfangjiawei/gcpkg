@@ -7,6 +7,7 @@ homepage: "https://github.com/BLAKE2/libb2"
 description: "Atomic BLAKE2sp tree-hash algorithm (blake2sp.c only, links ports/libb2--blake2/blake2s)"
 url_template: "https://github.com/BLAKE2/libb2/releases/download/v{version}/libb2-{version}.tar.gz"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

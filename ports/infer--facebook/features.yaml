@@ -6,6 +6,7 @@ license: MIT
 homepage: https://fbinfer.com
 description: Facebook Infer static analyzer for C, C++, Objective-C, and Java
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: source
 modes:

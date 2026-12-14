@@ -7,6 +7,7 @@ homepage: https://github.com/SELinuxProject/selinux
 description: SELinux userspace library
 url_template: https://github.com/SELinuxProject/selinux/releases/download/{version}/libselinux-{version}.tar.gz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

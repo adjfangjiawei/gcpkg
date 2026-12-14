@@ -7,6 +7,7 @@ homepage: https://github.com/google/crc32c
 description: CRC32C implementation with support for CPU-specific acceleration instructions
 url_template: https://codeload.github.com/google/crc32c/tar.gz/refs/tags/{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

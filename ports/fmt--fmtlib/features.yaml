@@ -7,6 +7,7 @@ homepage: "https://fmt.dev"
 description: "Thin assembly umbrella for {fmt} (zero-recompile merge of atomic format + os units)"
 url_template: "https://codeload.github.com/fmtlib/fmt/tar.gz/refs/tags/{version}"
 abi_surface: cxx
+compat_ring: 2
 stdlib_support: [libstdc++, libc++]
 default_mode: source
 modes:
@@ -15,8 +16,6 @@ modes:
       - "plugins/systems/cmake"
       - "plugins/toolchain/c-toolchain"
       - "plugins/recipe"
-      - "ports/fmt--fmtlib/format[static]"
-      - "ports/fmt--fmtlib/os[static]"
     consume_dependencies:
       - "ports/fmt--fmtlib/headers"
     runtime_dependencies: []
@@ -43,3 +42,5 @@ modes:
 features:
   static: { default: true, conflicts: ["shared"] }
   shared: { default: false, conflicts: ["static"] }
+  format: { default: true, description: "Include atomic format.cc unit", build_requires: ["ports/fmt--fmtlib/format[static]"] }
+  os: { default: true, description: "Include atomic os.cc unit", build_requires: ["ports/fmt--fmtlib/os[static]"] }

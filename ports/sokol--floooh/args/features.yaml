@@ -7,6 +7,7 @@ homepage: https://github.com/floooh/sokol
 description: Cross-platform CLI and URL key=value argument parser header (sokol_args.h)
 url_template: https://codeload.github.com/floooh/sokol/tar.gz/refs/heads/{version}
 abi_surface: header
+compat_ring: 0
 default_mode: source
 modes:
   source:

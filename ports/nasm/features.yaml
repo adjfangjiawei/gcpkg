@@ -7,6 +7,7 @@ homepage: https://www.nasm.us
 description: Netwide Assembler (nasm/ndisasm), built from source as a tool port
 url_template: https://www.nasm.us/pub/nasm/releasebuilds/{version}/nasm-{version}.tar.xz
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   nls:

@@ -7,6 +7,7 @@ homepage: https://machinezone.github.io/IXWebSocket/
 description: C++ library for WebSocket client and server and HTTP client
 url_template: https://codeload.github.com/machinezone/IXWebSocket/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

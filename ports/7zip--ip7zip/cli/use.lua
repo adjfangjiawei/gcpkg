@@ -1,5 +1,6 @@
 -- Active `use.lua` for `ports/7zip--ip7zip/cli`: exposes 7zz / 7z console archiver binaries.
 local util = require("gcpkg.util")
+local _mod = (function()
 return {
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
@@ -13,4 +14,9 @@ return {
             ctx.tools["7z"] = bm["7z"] or bm["7zz"] or util.join(binDir, "7z" .. ext)
         end
     end,
+}
+end)()
+return {
+    consume = _mod.consume or _mod.activate,
+    activate = _mod.activate,
 }

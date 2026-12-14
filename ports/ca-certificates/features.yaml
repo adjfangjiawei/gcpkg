@@ -6,6 +6,7 @@ license: "MPL-2.0"
 homepage: "https://curl.se/docs/caextract.html"
 description: "Relocatable TLS root CA certificate bundle (active use.lua sets SSL_CERT_FILE / CURL_CA_BUNDLE)"
 exports_link_artifacts: false
+compat_ring: 0
 permissions:
   fs_read:
     - "/etc/ssl"

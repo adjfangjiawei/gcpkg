@@ -6,6 +6,7 @@ license: "BSD-3-Clause"
 homepage: "https://sites.google.com/site/fullycapable"
 description: "Linux capabilities library umbrella (zero-rebuild source composition of atomic libcap + libpsx, or OS channel projection)"
 abi_surface: c
+compat_ring: 1
 when: { kernel: "linux" }
 default_mode: source
 modes:

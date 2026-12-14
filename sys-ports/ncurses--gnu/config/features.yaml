@@ -6,6 +6,7 @@ license: "MIT"
 homepage: "https://invisible-island.net/ncurses/"
 description: "L0 canonical ncurses configuration headers (ncurses_cfg.h, ncurses_dll.h — zero C compilation)"
 abi_surface: header
+compat_ring: 0
 default_mode: source
 modes:
   source:

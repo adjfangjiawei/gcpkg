@@ -7,6 +7,7 @@ homepage: https://pocoproject.org
 description: Poco Util application configuration and CLI framework (atomic)
 url_template: https://codeload.github.com/pocoproject/poco/tar.gz/refs/tags/poco-{version}-release
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

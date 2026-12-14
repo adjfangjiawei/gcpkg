@@ -1,0 +1,4 @@
+name: 01-calendar
+version: "1.0.0"
+dependencies:
+  - "ports/date--howardhinnant/calendar"

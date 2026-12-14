@@ -14,6 +14,8 @@ return {
         local fs = scope:fs()
         local optionsMod = load_local("options.lua")
         local atomicFactory = load_local("atomic.lua")
+        local helpersFactory = load_local("helpers.lua")
+        local helpersMod = helpersFactory(scope)
         local _tc, _acquire, _textReloc, _atomic
         local function get_tc()
             if not _tc and scope:has("plugins/toolchain/c-toolchain") then
@@ -251,6 +253,15 @@ return {
             local buildType = opt.build_type
                 or (ctx.override and ctx.override.build_type)
                 or "Release"
+
+            -- Enforce declared `version_range: "min..max"` before building (AC-116).
+            local vr = (ctx.doc and ctx.doc.version_range) or (ctx.meta and ctx.meta.version_range)
+            if type(vr) == "string" and vr ~= "" and ctx.version then
+                local lo, hi = vr:match("^%s*([^%.]+%.[^%.]+%.?[^%.]*)%.%.([^%.]+%.[^%.]+%.?[^%.]*)%s*$")
+                if lo and hi and atomic and atomic.check_version_range then
+                    atomic.check_version_range(ctx.port_id or ctx.name or "port", ctx.version, lo, hi)
+                end
+            end
 
             -- Ensure source is fetched & extracted into `ctx.src_dir` when `source` exists.
             prepare_source(spec, ctx)
@@ -495,6 +506,7 @@ return {
             auto = function(spec) spec = spec or {}; spec.kind = "auto"; return define(spec) end,
             atomic = atomic,
             options = optionsMod,
+            helpers = helpersMod,
             acquire = acquire,
             relocate_text = textReloc,
             resolve_inputs = function(ctx) return resolve_recipe_inputs({}, ctx) end,

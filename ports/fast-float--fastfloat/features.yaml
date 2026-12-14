@@ -7,6 +7,7 @@ homepage: https://github.com/fastfloat/fast_float
 description: Fast and exact implementation of C++ from_chars for float/double
 url_template: https://codeload.github.com/fastfloat/fast_float/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

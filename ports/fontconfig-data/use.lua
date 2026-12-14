@@ -8,6 +8,7 @@ local function xml_escape(s)
     return tostring(s or ""):gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;")
 end
 
+local _mod = (function()
 return {
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
@@ -37,4 +38,9 @@ return {
             env.FONTCONFIG_FILE = util.join(dir, "fonts.conf")
         end
     end,
+}
+end)()
+return {
+    consume = _mod.consume or _mod.activate,
+    activate = _mod.activate,
 }

@@ -7,6 +7,7 @@ homepage: https://github.com/nothings/stb
 description: Single-header image encoder for PNG, BMP, TGA, HDR, JPG (stb_image_write.h)
 url_template: https://codeload.github.com/nothings/stb/tar.gz/{version}
 abi_surface: header
+compat_ring: 0
 options:
   no_stdio:
     type: bool

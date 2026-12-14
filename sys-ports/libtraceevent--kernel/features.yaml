@@ -7,6 +7,7 @@ homepage: https://git.kernel.org/pub/scm/libs/libtrace/libtraceevent.git
 description: Linux ftrace event parsing library
 url_template: https://git.kernel.org/pub/scm/libs/libtrace/libtraceevent.git/snapshot/libtraceevent-{version}.tar.gz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

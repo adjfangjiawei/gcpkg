@@ -7,6 +7,7 @@ homepage: https://xiph.org/flac/
 description: Free Lossless Audio Codec on libogg
 url_template: https://codeload.github.com/xiph/flac/tar.gz/refs/tags/{version}
 abi_surface: c
+compat_ring: 1
 options:
   build_cxxlibs:
     type: bool

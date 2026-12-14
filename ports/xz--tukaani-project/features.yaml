@@ -6,6 +6,7 @@ license: "0BSD"
 homepage: "https://tukaani.org/xz/"
 description: "XZ / LZMA2 compression family umbrella (zero-recompile meta over config, common, check-*, rangecoder, lz, lzma-*, delta, bcj-*, stream, liblzma, cli)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   external:

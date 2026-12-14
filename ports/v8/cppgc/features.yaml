@@ -7,6 +7,7 @@ homepage: https://v8.dev
 description: V8 atomic Oilpan (cppgc) C++ tracing garbage collector library
 url_template: https://codeload.github.com/v8/v8/tar.gz/refs/tags/{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

@@ -7,6 +7,7 @@ homepage: https://mariadb.org
 description: MariaDB and MySQL C client library
 url_template: https://codeload.github.com/mariadb-corporation/mariadb-connector-c/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

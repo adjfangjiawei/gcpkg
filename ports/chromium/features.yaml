@@ -8,6 +8,7 @@ description: Modular Chromium ecosystem umbrella (depot-tools, mini-chromium, bo
   perfetto, skia, v8, dawn, angle, quiche, webrtc, pdfium, base, mojo, net, ui, cc, viz, gpu, media, blink, components, services,
   content)
 abi_surface: cxx
+compat_ring: 2
 default_mode: source
 modes:
   source:

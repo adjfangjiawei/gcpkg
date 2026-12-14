@@ -7,6 +7,7 @@ homepage: https://palletsprojects.com/p/jinja/
 description: Modern and designer-friendly templating engine for Python
 url_template: https://codeload.github.com/pallets/jinja/tar.gz/refs/tags/{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   verbose:

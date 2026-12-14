@@ -8,6 +8,7 @@ description: Minimal zero-config BSD-licensed readline replacement compiled as l
   [shared])
 url_template: https://codeload.github.com/antirez/linenoise/tar.gz/refs/heads/{version}
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

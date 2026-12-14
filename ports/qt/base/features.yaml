@@ -7,6 +7,7 @@ homepage: https://www.qt.io/
 description: Qt 6 Base umbrella composing atomic qt-core, qt-xml, qt-concurrent, qt-network, qt-sql, qt-test, qt-gui, qt-widgets,
   qt-opengl, qt-printsupport
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

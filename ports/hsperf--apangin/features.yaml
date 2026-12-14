@@ -6,6 +6,7 @@ license: Apache-2.0
 homepage: https://github.com/apangin/hsperf
 description: Zero-overhead C utility and library to read HotSpot JVM hsperfdata counters
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

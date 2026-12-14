@@ -7,6 +7,7 @@ homepage: https://www.trustedfirmware.org/projects/mbed-tls/
 description: MbedTLS atomic PSA and low-level cryptography library (no X.509/TLS)
 url_template: https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-{version}/mbedtls-{version}.tar.bz2
 abi_surface: c
+compat_ring: 1
 options:
   link_with_pthread:
     type: bool

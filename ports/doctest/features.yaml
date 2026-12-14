@@ -7,6 +7,7 @@ homepage: https://github.com/doctest/doctest
 description: Fastest feature-rich C++11/14/17/20/23 single-header testing framework
 url_template: https://codeload.github.com/doctest/doctest/tar.gz/refs/tags/v{version}
 abi_surface: header
+compat_ring: 0
 stdlib_support:
 - libstdc++
 - libc++

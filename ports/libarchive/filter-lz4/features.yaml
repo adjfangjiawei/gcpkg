@@ -7,6 +7,7 @@ homepage: "https://www.libarchive.org"
 description: "Atomic libarchive LZ4 read/write filter backed by ports/lz4/liblz4 + owning minimal atom ports/xxhash--cyan4973/xxh32 (ZERO vendored xxhash.c)"
 url_template: "https://github.com/libarchive/libarchive/releases/download/v{version}/libarchive-{version}.tar.gz"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

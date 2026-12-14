@@ -7,6 +7,7 @@ homepage: http://enet.bespin.org
 description: Reliable UDP networking layer for multiplayer games and realtime apps
 url_template: https://codeload.github.com/lsalzman/enet/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

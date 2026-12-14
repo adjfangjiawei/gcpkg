@@ -7,6 +7,7 @@ homepage: https://www.qt.io/
 description: Atomic Qt 6 Core module (QObject, containers, event loop, threads, JSON, regex, moc/rcc)
 url_template: https://codeload.github.com/qt/qtbase/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

@@ -7,6 +7,7 @@ homepage: https://coverage.readthedocs.io
 description: Code coverage measurement for Python
 url_template: https://codeload.github.com/nedbat/coveragepy/tar.gz/refs/tags/{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   compile_bytecode:

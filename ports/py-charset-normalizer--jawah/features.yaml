@@ -7,6 +7,7 @@ homepage: https://charset-normalizer.readthedocs.io
 description: Universal character encoding detector for Python
 url_template: https://codeload.github.com/jawah/charset_normalizer/tar.gz/refs/tags/{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   verbose:

@@ -1,5 +1,6 @@
 -- Active `use.lua` for `ports/llvm-project/clang-tools-extra/clangd/daemon` (executable tool).
 local util = require("gcpkg.util")
+local _mod = (function()
 return {
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
@@ -11,4 +12,9 @@ return {
             ctx.tools["clangd"] = util.join(binDir, "clangd" .. ext)
         end
     end,
+}
+end)()
+return {
+    consume = _mod.consume or _mod.activate,
+    activate = _mod.activate,
 }

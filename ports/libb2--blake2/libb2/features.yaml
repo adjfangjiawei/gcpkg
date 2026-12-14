@@ -6,6 +6,7 @@ license: "CC0-1.0"
 homepage: "https://github.com/BLAKE2/libb2"
 description: "Thin-assembled standard libb2 (.a/.so) merging pre-built blake2s + blake2b + blake2sp + blake2bp atoms (ZERO C recompilation)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   external:

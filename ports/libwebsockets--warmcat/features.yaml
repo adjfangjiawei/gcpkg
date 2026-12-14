@@ -6,6 +6,7 @@ license: "MIT"
 homepage: "https://libwebsockets.org"
 description: "Lightweight C websockets/HTTP library umbrella (zero-rebuild source composition of atomic libwebsockets/* or OS channel projection)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   pkgconfig:

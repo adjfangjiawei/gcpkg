@@ -7,6 +7,7 @@ homepage: https://llvm.org
 description: compiler-rt subproject umbrella composing atomic builtins, sanitizer-common,
   asan, tsan, ubsan, msan, profile, and xray
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

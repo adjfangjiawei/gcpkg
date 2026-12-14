@@ -5,13 +5,13 @@
 --   gcpkg build --system gn
 --   gcpkg build --system makefile
 --   gcpkg build --cmd "sh build.sh"
-local cc = require("gcpkg.build.cc")
 local util = require("gcpkg.util")
 
 return {
     name = "stb-image-memory_probe",
     dependencies = { "stb--nothings/image" },
     build = function(ctx)
+        local cc = ctx.use("plugins/systems/cc")
         local bin = cc.executable {
             cxx = false,
             sources = { "src/main.c" },

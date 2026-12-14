@@ -7,6 +7,7 @@ homepage: "https://wayland.freedesktop.org/"
 description: "Wayland atomic XML protocol C code generator (3 .c files via cc, zero Meson)"
 url_template: "https://gitlab.freedesktop.org/wayland/wayland/-/releases/{version}/downloads/wayland-{version}.tar.xz"
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: source
 modes:

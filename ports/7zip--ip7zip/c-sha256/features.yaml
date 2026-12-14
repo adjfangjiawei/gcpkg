@@ -6,6 +6,7 @@ license: "LGPL-2.1-or-later"
 homepage: "https://www.7-zip.org"
 description: "Atomic 7-Zip SHA-256 / SHA-512 C algorithm library (ZERO vendored Blake2s.c, ZERO makefile.gcc)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

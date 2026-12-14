@@ -6,6 +6,7 @@ license: Apache-2.0
 homepage: https://www.docker.com
 description: Docker & OCI container tooling umbrella (cli, compose, buildx, containerd, runc)
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

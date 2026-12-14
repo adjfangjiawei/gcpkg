@@ -6,6 +6,7 @@ license: Apache-2.0
 homepage: https://github.com/qicosmos/iguana
 description: Universal header-only C++17 reflection and JSON/XML/YAML/PB serialization engine
 abi_surface: header-only
+compat_ring: 1
 default_mode: source
 modes:
   source:

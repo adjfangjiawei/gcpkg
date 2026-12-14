@@ -6,6 +6,7 @@ license: "curl"
 homepage: "https://curl.se"
 description: "Pure zero-rebuild umbrella for atomic curl components (libcurl + curl CLI)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   external:

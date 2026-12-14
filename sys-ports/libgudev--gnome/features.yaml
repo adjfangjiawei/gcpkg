@@ -7,6 +7,7 @@ homepage: https://gitlab.gnome.org/GNOME/libgudev
 description: udev device enumeration for GLib
 url_template: https://download.gnome.org/sources/libgudev/{version}/libgudev-{version}.tar.xz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

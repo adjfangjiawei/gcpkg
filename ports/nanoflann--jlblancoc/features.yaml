@@ -7,6 +7,7 @@ homepage: https://github.com/jlblancoc/nanoflann
 description: Header-only C++ library for building KD-Trees for fast nearest-neighbor search
 url_template: https://codeload.github.com/jlblancoc/nanoflann/tar.gz/refs/tags/v{version}
 abi_surface: header
+compat_ring: 0
 stdlib_support:
 - libstdc++
 - libc++

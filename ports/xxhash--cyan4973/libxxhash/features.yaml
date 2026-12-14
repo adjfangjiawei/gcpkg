@@ -6,6 +6,7 @@ license: "BSD-2-Clause"
 homepage: "https://github.com/Cyan4973/xxHash"
 description: "Thin-assembled standard libxxhash (.a/.so) merging pre-built xxh32 + xxh64 + xxh3 [+ x86dispatch] atoms (ZERO C recompilation)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   external:

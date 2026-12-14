@@ -6,6 +6,7 @@ license: "LGPL-2.1-or-later"
 homepage: "https://libusb.info"
 description: "Userspace USB device access library umbrella (zero-rebuild source composition of atomic libusb/* or OS channel projection)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   pkgconfig:

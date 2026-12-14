@@ -6,6 +6,7 @@ license: BSD-3-Clause
 homepage: https://netlib.org/lapack/
 description: Reference LAPACK, BLAS, CBLAS, and LAPACKE dense linear algebra libraries
 abi_surface: c
+compat_ring: 1
 compiler_policy: gcc-only
 default_mode: source
 modes:

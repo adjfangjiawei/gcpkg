@@ -6,6 +6,7 @@ license: "MIT"
 homepage: "https://libexpat.github.io"
 description: "Thin-assembled standard libexpat (.a/.so) merging pre-built xmltok + xmlrole + xmlparse atoms (ZERO C recompilation)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   external:

@@ -6,6 +6,7 @@ license: "GPL-2.0-or-later"
 homepage: "https://openocd.org/"
 description: "OpenOCD ARMv4/5/6/7-M/7-A/8-A, Cortex-M/A, AArch64, ADI v5 DAP & CoreSight targets atomic archive"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

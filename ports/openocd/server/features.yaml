@@ -6,6 +6,7 @@ license: "GPL-2.0-or-later"
 homepage: "https://openocd.org/"
 description: "OpenOCD GDB, Telnet, Tcl, RTT & IPDBG network servers atomic archive"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

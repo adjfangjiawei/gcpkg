@@ -12,7 +12,7 @@
 --     order are discovered dynamically from upstream CMakeLists.txt at build time.
 --   * Dual-stdlib ready (`libstdc++` and `libc++`) with Clang + LLD first-class.
 
-local fs = require("gcpkg.fs")
+local fs = nil -- bound lazily from ctx.fs inside build/hooks
 local util = require("gcpkg.util")
 
 local M = {}
@@ -191,6 +191,7 @@ end
 function M.headers_port()
     return recipe.cmake {
         pre_build = function(ctx)
+        fs = ctx.fs
             local projVer = read_upstream_meta(ctx)
             local cm = string.format([=[
 cmake_minimum_required(VERSION 3.16)
@@ -650,6 +651,7 @@ function M.module_port(opts)
 
     local portDef = recipe.cmake {
         pre_build = function(ctx)
+        fs = ctx.fs
             local portName = ctx.name
             local projVer, sover = read_upstream_meta(ctx)
             local subCm = util.join(ctx.src, "absl", subdir, "CMakeLists.txt")
@@ -927,7 +929,10 @@ install(FILES "${_GCPKG_LIBS_LEDGER}"
     }
 
     local cmakeBuild = portDef.build
+    portDef.resolve_inputs = M.resolve_inputs
     portDef.build = function(ctx)
+        fs = ctx.fs
+        fs = ctx.fs
         local on = ctx.features and ctx.features.enabled or {}
         local osCh = channels.selected_os_feature(on, ctx.ports)
         if osCh then
@@ -942,6 +947,12 @@ install(FILES "${_GCPKG_LIBS_LEDGER}"
         return cmakeBuild(ctx)
     end
     return portDef
+end
+
+function M.resolve_inputs(ctx)
+    if ctx.has and ctx.has("plugins/recipe") then
+        return ctx.use("plugins/recipe").resolve_inputs(ctx)
+    end
 end
 
 return M

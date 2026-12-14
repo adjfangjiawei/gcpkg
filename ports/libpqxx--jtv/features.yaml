@@ -7,6 +7,7 @@ homepage: https://pqxx.org/development/libpqxx/
 description: Official C++ client API for PostgreSQL
 url_template: https://codeload.github.com/jtv/libpqxx/tar.gz/refs/tags/{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

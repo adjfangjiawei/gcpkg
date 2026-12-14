@@ -7,6 +7,7 @@ homepage: https://github.com/KhronosGroup/OpenCL-Headers
 description: Khronos OpenCL API headers; header-only C probe
 url_template: https://codeload.github.com/KhronosGroup/OpenCL-Headers/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

@@ -17,6 +17,7 @@ license: "Zlib"
 homepage: "https://zlib.net"
 description: "Atomic zlib shared internal utilities (zutil.c)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

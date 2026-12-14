@@ -7,6 +7,7 @@ homepage: https://www.libsdl.org
 description: Simple DirectMedia Layer 2 cross-platform multimedia library
 url_template: https://github.com/libsdl-org/SDL/releases/download/release-{version}/SDL2-{version}.tar.gz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

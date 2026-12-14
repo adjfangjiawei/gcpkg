@@ -7,6 +7,7 @@ homepage: https://github.com/zserge/jsmn
 description: Minimalistic single-header C JSON tokenizer (zero dynamic allocation)
 url_template: https://codeload.github.com/zserge/jsmn/tar.gz/refs/tags/v{version}
 abi_surface: header
+compat_ring: 0
 options:
   strict:
     type: bool

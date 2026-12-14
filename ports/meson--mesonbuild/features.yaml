@@ -6,6 +6,7 @@ license: "Apache-2.0"
 homepage: "https://mesonbuild.com"
 description: "Meson build system tool port (pure Lua install over explicit ports/python + ports/ninja--ninja-build; ZERO system_python hack)"
 exports_link_artifacts: false
+compat_ring: 0
 default_mode: source
 modes:
   external:

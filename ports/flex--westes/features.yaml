@@ -7,6 +7,7 @@ homepage: https://github.com/westes/flex
 description: Fast lexical analyzer generator (lex-compatible)
 url_template: https://github.com/westes/flex/releases/download/v{version}/flex-{version}.tar.gz
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   nls:

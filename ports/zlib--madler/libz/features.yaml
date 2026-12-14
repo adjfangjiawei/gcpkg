@@ -6,6 +6,7 @@ license: "Zlib"
 homepage: "https://zlib.net"
 description: "Thin-assembled standard libz (.a/.so) merging pre-built zutil + adler32 + crc32 + deflate + inflate + gzio atoms (ZERO C recompilation)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   external:

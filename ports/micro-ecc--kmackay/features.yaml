@@ -7,6 +7,7 @@ homepage: https://github.com/kmackay/micro-ecc
 description: Small and fast ECDH and ECDSA library compiled as libuECC (supports [cc], [cmake], [static], [shared])
 url_template: https://codeload.github.com/kmackay/micro-ecc/tar.gz/refs/tags/v{version}
 abi_surface: c
+compat_ring: 1
 options:
   secp160r1:
     type: bool

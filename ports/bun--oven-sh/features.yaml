@@ -7,6 +7,7 @@ homepage: https://bun.sh
 description: Fast all-in-one JavaScript/TypeScript runtime, bundler, and package manager
 url_template: https://github.com/oven-sh/bun/releases/download/bun-v{version}/bun-linux-x64.zip
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: source
 modes:

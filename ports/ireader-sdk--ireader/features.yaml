@@ -7,6 +7,7 @@ homepage: https://github.com/ireader/sdk
 description: ireader cross-platform C/C++ SDK headers and digest/base64 utilities
 url_template: https://codeload.github.com/ireader/sdk/tar.gz/refs/heads/{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

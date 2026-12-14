@@ -7,6 +7,7 @@ homepage: https://ccache.dev
 description: Fast C/C++ compiler cache tool port
 url_template: https://github.com/ccache/ccache/releases/download/v{version}/ccache-{version}.tar.xz
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   enable_testing:

@@ -26,6 +26,11 @@ local function copy_cudart_from_dirs(fs, dirs, libDir)
 end
 
 return {
+    resolve_inputs = function(ctx)
+        if ctx.has and ctx.has("plugins/recipe") then
+            return ctx.use("plugins/recipe").resolve_inputs(ctx)
+        end
+    end,
     build = function(ctx)
         local fs = ctx.fs
         local libDir = util.join(ctx.prefix, "lib")

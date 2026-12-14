@@ -1,5 +1,6 @@
 -- Active `use.lua` for `ports/golang`: exposes go/gofmt, GOROOT (in binary mode), and isolated GOPATH/GOCACHE.
 local util = require("gcpkg.util")
+local _mod = (function()
 return {
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
@@ -17,4 +18,9 @@ return {
             ctx.tools.gofmt = util.join(binDir, "gofmt" .. ext)
         end
     end,
+}
+end)()
+return {
+    consume = _mod.consume or _mod.activate,
+    activate = _mod.activate,
 }

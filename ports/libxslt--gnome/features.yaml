@@ -7,6 +7,7 @@ homepage: https://gitlab.gnome.org/GNOME/libxslt
 description: XSLT 1.0 processor built on libxml2
 url_template: https://download.gnome.org/sources/libxslt/{major_minor}/libxslt-{version}.tar.xz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

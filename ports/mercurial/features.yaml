@@ -6,6 +6,7 @@ license: "GPL-2.0-or-later"
 homepage: "https://www.mercurial-scm.org/"
 description: "Mercurial distributed SCM CLI (hg)"
 exports_link_artifacts: false
+compat_ring: 0
 default_mode: external
 modes:
   external:

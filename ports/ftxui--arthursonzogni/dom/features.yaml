@@ -7,6 +7,7 @@ homepage: https://arthursonzogni.github.io/FTXUI/
 description: FTXUI atomic declarative terminal DOM layout library (depends on ftxui-screen)
 url_template: https://codeload.github.com/ArthurSonzogni/FTXUI/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

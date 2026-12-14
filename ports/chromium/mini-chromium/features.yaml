@@ -7,6 +7,7 @@ homepage: https://chromium.googlesource.com/chromium/mini_chromium
 description: Chromium standalone mini_chromium base library (logging, files, strings, numerics, threads)
 url_template: https://chromium.googlesource.com/chromium/mini_chromium/+archive/refs/heads/{version}.tar.gz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

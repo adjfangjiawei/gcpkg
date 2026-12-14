@@ -6,6 +6,7 @@ license: GPL-2.0/LGPL-2.1
 homepage: https://hwmon.wiki.kernel.org/lm_sensors
 description: Hardware monitoring umbrella meta-port (libsensors + sensors-cli)
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

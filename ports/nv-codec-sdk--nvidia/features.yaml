@@ -6,6 +6,7 @@ license: Proprietary
 homepage: https://developer.nvidia.com/video-codec-sdk
 description: NVIDIA Video Codec SDK (NVENC/NVDEC headers + driver stubs)
 abi_surface: cxx
+compat_ring: 2
 options:
   sdk_home:
     type: string

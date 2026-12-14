@@ -6,6 +6,7 @@ license: MIT
 homepage: https://github.com/yitter/IdGenerator
 description: High-performance Snowflake Drift distributed ID generator (C/C++ core)
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

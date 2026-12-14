@@ -1,8 +1,16 @@
--- Activate host AMDGPU driver projection in runtime environment.
+-- Active dual-contract `use.lua` (§9.2: `consume` for dev/build + `activate` for runtime)
+local util = require("gcpkg.util")
+local function prepend(env, key, val)
+    if not val or val == "" then return end
+    local sep = util.path_sep()
+    env[key] = (env[key] and env[key] ~= "") and (val .. sep .. env[key]) or val
+end
 return {
+    consume = function(ctx, env, m)
+        if not m or not m.prefix then return end
+    end,
     activate = function(ctx, env, m)
-        if type(m.libdirs) == "table" and #m.libdirs > 0 then
-            ctx.env_set("LD_LIBRARY_PATH", table.concat(m.libdirs, ":"), "prepend")
-        end
+        if not m or not m.prefix then return end
+        -- Header/interface output requires no runtime path mutation.
     end,
 }

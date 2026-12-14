@@ -6,6 +6,7 @@ license: "GPL-2.0-or-later"
 homepage: "https://www.gnu.org/software/libtool/"
 description: "GNU Libtool generic library support script and libtoolize"
 exports_link_artifacts: false
+compat_ring: 0
 default_mode: external
 modes:
   external:

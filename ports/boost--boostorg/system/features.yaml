@@ -7,6 +7,7 @@ homepage: https://www.boost.org/libs/system/
 description: Boost.System extensible error_code, error_condition, and result<T,E> (atomic)
 url_template: https://codeload.github.com/boostorg/system/tar.gz/refs/tags/boost-{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

@@ -5,6 +5,7 @@ version_range: 1.0.0..99.99.99
 license: MIT
 homepage: https://www.lua.org
 description: Modular umbrella bundle for embeddable scripting engines (lua, luajit, quickjs, duktape, pocketpy, angelscript,
+compat_ring: 1
   sol2)
 default_mode: source
 modes:

@@ -1,5 +1,6 @@
 -- Active `use.lua` for `ports/ninja--ninja-build`: exposes ninja binary & CMAKE_MAKE_PROGRAM hint.
 local util = require("gcpkg.util")
+local _mod = (function()
 return {
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
@@ -12,4 +13,9 @@ return {
             ctx.tools.ninja = ninjaBin
         end
     end,
+}
+end)()
+return {
+    consume = _mod.consume or _mod.activate,
+    activate = _mod.activate,
 }

@@ -7,6 +7,7 @@ homepage: "https://sourceware.org/bzip2/"
 description: "Atomic bzip2 BWT/Huffman compressor (blocksort.c, huffman.c, compress.c)"
 url_template: "https://sourceware.org/pub/bzip2/bzip2-{version}.tar.gz"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

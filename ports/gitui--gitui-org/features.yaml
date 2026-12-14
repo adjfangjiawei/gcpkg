@@ -7,6 +7,7 @@ homepage: https://github.com/gitui-org/gitui
 description: Blazing fast terminal-UI for Git written in Rust
 url_template: https://codeload.github.com/gitui-org/gitui/tar.gz/refs/tags/v{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   locked:

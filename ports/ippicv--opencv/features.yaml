@@ -6,6 +6,7 @@ license: Proprietary
 homepage: https://github.com/opencv/opencv_3rdparty
 description: Intel Integrated Performance Primitives for OpenCV (IPPICV)
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

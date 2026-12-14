@@ -6,6 +6,7 @@ license: "MIT"
 homepage: "https://nodejs.org"
 description: "Node.js JavaScript runtime and npm package manager"
 exports_link_artifacts: false
+compat_ring: 0
 default_mode: external
 modes:
   external:

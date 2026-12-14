@@ -7,6 +7,7 @@ homepage: https://oneapi-src.github.io/oneTBB/
 description: oneTBB atomic scalable concurrent memory allocator library (zero task-scheduler bloat)
 url_template: https://codeload.github.com/oneapi-src/oneTBB/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

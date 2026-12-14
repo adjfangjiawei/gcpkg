@@ -1,13 +1,33 @@
 -- Pure build procedure for utf8-range--protocolbuffers.
 -- All static metadata (port, version, version_range, license, homepage,
 -- description, abi_surface, stdlib_support, source, dependencies) lives in features.yaml.
-local recipe = require("gcpkg.recipe")
-local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
-local atomic = require("gcpkg.atomic")
-local cc = require("gcpkg.build.cc")
-local channels = require("gcpkg.channels")
 
+return {
+    resolve_inputs = function(ctx)
+        if ctx.has and ctx.has("plugins/recipe") then
+            return ctx.use("plugins/recipe").resolve_inputs(ctx)
+        end
+    end,
+    build = function(ctx)
+        if ctx.mode and ctx.mode ~= "source" and ctx.mode ~= "builtin" then
+            if ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.provider then
+                local _ch = ctx.use(ctx.mode_def.channel.provider)
+                return (_ch.install or _ch.install_pkg)(ctx, ctx.mode_def.channel, { version_range = ctx.doc and ctx.doc.version_range })
+            elseif ctx.mode == "external" then
+                return ctx.use("plugins/channels/external").bind_external(ctx, (ctx.mode_def and ctx.mode_def.probe) or {})
+            end
+        end
+        local recipe = ctx.use("plugins/recipe")
+        local fs = ctx.fs
+        local atomic = ctx.use("plugins/recipe").atomic
+        local cc = (ctx.has and ctx.has("plugins/systems/cc")) and ctx.use("plugins/systems/cc") or nil
+        local channels = {
+            selected_os_feature = function() return (ctx.mode and ctx.mode ~= "source" and ctx.mode ~= "builtin") and ctx.mode or nil end,
+            resolve = function(_, n) return ctx.use("plugins/channels/" .. tostring(n)) end,
+            install_pkg = function(c, s) return ctx.use("plugins/recipe").install_channel(c, s) end,
+        }
+        local _spec = (function()
 local CHANNEL_PACKAGES = {
     apt = "libutf8-range-dev",
     dnf = "utf8-range-devel",
@@ -351,3 +371,9 @@ portDef.build = function(ctx)
 end
 
 return portDef
+        end)()
+        if type(_spec) == "function" then return _spec(ctx) end
+        if type(_spec) == "table" and type(_spec.build) == "function" then return _spec.build(ctx) end
+        return _spec
+    end,
+}

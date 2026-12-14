@@ -25,6 +25,7 @@ end
 
 function M.config()
     return {
+        resolve_inputs = M.resolve_inputs,
         build = function(ctx)
             local fs = ctx.fs
             local famDir = util.dirname(ctx.port_dir)
@@ -76,6 +77,7 @@ end
 function M.library(spec)
     assert(type(spec) == "table" and spec.lib_name, "ncurses/_common.lua: missing lib_name")
     return {
+        resolve_inputs = M.resolve_inputs,
         build = function(ctx)
             local fs = ctx.fs
             local recipe = ctx.use("plugins/recipe")
@@ -184,6 +186,12 @@ function M.library(spec)
             }
         end,
     }
+end
+
+function M.resolve_inputs(ctx)
+    if ctx.has and ctx.has("plugins/recipe") then
+        return ctx.use("plugins/recipe").resolve_inputs(ctx)
+    end
 end
 
 return M

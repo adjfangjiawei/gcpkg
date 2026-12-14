@@ -7,6 +7,7 @@ homepage: https://www.surina.net/soundtouch/
 description: Open-source audio processing library for changing tempo, pitch, and playback rate
 url_template: https://codeberg.org/soundtouch/soundtouch/archive/{version}.tar.gz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

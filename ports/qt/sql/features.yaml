@@ -7,6 +7,7 @@ homepage: https://www.qt.io/
 description: Atomic Qt 6 SQL database abstraction library (SQLite/PostgreSQL/MySQL drivers)
 url_template: https://codeload.github.com/qt/qtbase/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

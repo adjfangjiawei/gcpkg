@@ -8,6 +8,7 @@ description: LLVM BinaryFormat ELF/COFF/MachO/Wasm/DWARF format constants & help
   (llvm/lib/BinaryFormat)
 url_template: https://github.com/llvm/llvm-project/releases/download/llvmorg-{version}/llvm-project-{version}.src.tar.xz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

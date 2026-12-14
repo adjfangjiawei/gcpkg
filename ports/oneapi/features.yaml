@@ -6,6 +6,7 @@ license: Apache-2.0
 homepage: https://www.oneapi.io
 description: Intel oneAPI open-source performance libraries umbrella (oneTBB, oneDNN, oneDPL, oneMath)
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

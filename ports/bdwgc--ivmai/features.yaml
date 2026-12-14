@@ -6,6 +6,7 @@ license: MIT
 homepage: https://www.hboehm.info/gc/
 description: Boehm-Demers-Weiser conservative garbage collector & libcord umbrella
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

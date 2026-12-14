@@ -6,6 +6,7 @@ license: "GPL-2.0-or-later"
 homepage: "https://openocd.org/"
 description: "OpenOCD RTOS awareness (FreeRTOS, Zephyr, ThreadX, NuttX, ChibiOS, RIOT, uCOS-III, eCos, MQX, Linux) atomic archive"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

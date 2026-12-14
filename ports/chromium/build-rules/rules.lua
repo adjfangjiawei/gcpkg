@@ -6,13 +6,14 @@
 -- //content/...) sharing ONE Chromium source tree (supplied by `chromium/src`
 -- or GCPKG_CHROMIUM_SRC) via depot_tools + gn + ninja, installing ONLY the
 -- target component's library and headers into its isolated gcpkg prefix.
-local fs = require("gcpkg.fs")
+local fs = nil -- bound lazily from ctx.fs
 local util = require("gcpkg.util")
-local atomic = require("gcpkg.atomic")
+local atomic = nil -- bound lazily from ctx.use("plugins/recipe").atomic
 
 local M = {}
 
 function M.chromium_root(ctx)
+    fs = ctx.fs
     local envRoot = (ctx and ctx.env and ctx.env.GCPKG_CHROMIUM_SRC) or ""
     if envRoot ~= "" and fs.isdir(envRoot) then
         return envRoot
@@ -58,6 +59,8 @@ end
 --   lib_names = { "url" },
 -- }
 function M.build_gn_component(ctx, spec)
+    fs = ctx.fs
+    atomic = ctx.use("plugins/recipe").atomic
     -- Strict microkernel build-tool resolution (validates declared systems/gn dep).
     local gn = ctx.build_rule("gn")
     local root = M.chromium_root(ctx)

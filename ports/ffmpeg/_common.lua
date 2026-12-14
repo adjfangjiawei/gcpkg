@@ -13,7 +13,7 @@
 --     for `[shared]`, relocatable `.pc` files, and `ffmpeg_<comp>Config.cmake` with `IMPORTED_SONAME`.
 
 local util = require("gcpkg.util")
-local fs = require("gcpkg.fs")
+local fs = nil -- bound lazily from ctx.fs inside build/hooks
 local yaml = require("gcpkg.yaml")
 
 local M = {}
@@ -1069,7 +1069,9 @@ end
 
 function M.component(comp)
     return {
+        resolve_inputs = M.resolve_inputs,
         build = function(ctx)
+        fs = ctx.fs
             load_macros(ctx.fs)
             assert(MACROS.components[comp], "ffmpeg/_common.lua: unknown FFmpeg component '" .. tostring(comp) .. "'")
 
@@ -1129,6 +1131,12 @@ function M.component(comp)
             }
         end,
     }
+end
+
+function M.resolve_inputs(ctx)
+    if ctx.has and ctx.has("plugins/recipe") then
+        return ctx.use("plugins/recipe").resolve_inputs(ctx)
+    end
 end
 
 return M

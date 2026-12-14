@@ -7,6 +7,7 @@ homepage: https://sourceforge.net/projects/giflib/
 description: Atomic giflib CLI tools (gif2rgb, gifbuild, gifclrmp, giffix, giftext, giftool) linked against libgif
 url_template: https://sourceforge.net/projects/giflib/files/giflib-{version}.tar.gz/download
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

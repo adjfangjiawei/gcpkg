@@ -6,6 +6,7 @@ license: "LGPL-2.1-or-later"
 homepage: "https://www.7-zip.org"
 description: "Atomic 7-Zip native .7z archive format handler (CPP/7zip/Archive/7z/*.cpp only)"
 abi_surface: cxx
+compat_ring: 2
 default_mode: source
 modes:
   source:

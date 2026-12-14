@@ -6,6 +6,7 @@ license: Apache-2.0
 homepage: https://github.com/pdziepak/ranges-gpu
 description: Experimental C++ ranges library for CUDA GPU execution
 abi_surface: header-only
+compat_ring: 1
 default_mode: source
 modes:
   source:

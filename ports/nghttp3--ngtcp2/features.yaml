@@ -7,6 +7,7 @@ homepage: https://github.com/ngtcp2/nghttp3
 description: HTTP/3 library (QUIC)
 url_template: https://github.com/ngtcp2/nghttp3/releases/download/v{version}/nghttp3-{version}.tar.xz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

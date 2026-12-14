@@ -7,6 +7,7 @@ homepage: https://github.com/Blosc/c-blosc
 description: Blocking, shuffling and lossless compression
 url_template: https://codeload.github.com/Blosc/c-blosc/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

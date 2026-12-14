@@ -7,6 +7,7 @@ homepage: https://luajit.org
 description: Just-In-Time Compiler (JIT) for the Lua programming language
 url_template: https://codeload.github.com/LuaJIT/LuaJIT/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

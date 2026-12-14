@@ -7,6 +7,7 @@ homepage: https://openexr.com
 description: Modular OpenEXR umbrella composing atomic openexr-iex, openexr-ilmthread, openexr-core, and imath
 url_template: https://codeload.github.com/AcademySoftwareFoundation/openexr/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

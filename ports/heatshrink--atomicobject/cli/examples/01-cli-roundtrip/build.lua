@@ -1,12 +1,12 @@
 -- CLI example for heatshrink--atomicobject/cli (`heatshrink -e` / `-d` roundtrip).
 -- Also supports: gcpkg build --cmd "sh run.sh"
-local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 
 return {
     name = "heatshrink-cli-01-cli-roundtrip",
     dependencies = { "heatshrink--atomicobject/cli" },
     build = function(ctx)
+        local fs = ctx.fs
         local outDir = util.join(ctx.build_dir, "out")
         fs.mkdirs(outDir)
         local raw = util.join(outDir, "input.txt")

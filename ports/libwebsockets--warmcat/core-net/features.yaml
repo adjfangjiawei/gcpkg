@@ -6,6 +6,7 @@ license: "MIT"
 homepage: "https://libwebsockets.org"
 description: "libwebsockets network state machine, vhost, wsi, client connect & raw/pipe/listen roles atomic archive"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

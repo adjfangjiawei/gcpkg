@@ -7,6 +7,7 @@ homepage: "https://github.com/util-linux/util-linux"
 description: "util-linux atomic libfdisk disk partitioning library (direct cc)"
 url_template: "https://www.kernel.org/pub/linux/utils/util-linux/v2.40/util-linux-{version}.tar.xz"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

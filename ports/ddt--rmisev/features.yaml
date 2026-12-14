@@ -7,6 +7,7 @@ homepage: https://github.com/rmisev/ddt
 description: DataDrivenTest header-only C++ test helper (pinned 9c93e80)
 url_template: https://codeload.github.com/rmisev/ddt/tar.gz/{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

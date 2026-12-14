@@ -7,6 +7,7 @@ homepage: "https://libexpat.github.io"
 description: "Atomic Expat XML DTD/prolog grammar role machine (lib/xmlrole.c)"
 url_template: "https://github.com/libexpat/libexpat/releases/download/R_{version_underscore}/expat-{version}.tar.gz"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

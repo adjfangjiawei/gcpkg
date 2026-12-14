@@ -7,6 +7,7 @@ homepage: https://blend2d.com
 description: 2D Vector Graphics Engine Powered by a JIT Compiler (AsmJit)
 url_template: https://codeload.github.com/blend2d/blend2d/tar.gz/refs/heads/{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

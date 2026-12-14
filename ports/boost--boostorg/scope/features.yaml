@@ -7,6 +7,7 @@ homepage: https://www.boost.org/libs/scope/
 description: Boost.Scope scope guards and unique_resource utilities (atomic)
 url_template: https://codeload.github.com/boostorg/scope/tar.gz/refs/tags/boost-{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

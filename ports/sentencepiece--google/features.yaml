@@ -7,6 +7,7 @@ homepage: https://github.com/google/sentencepiece
 description: Unsupervised text tokenizer for neural networks
 url_template: https://codeload.github.com/google/sentencepiece/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

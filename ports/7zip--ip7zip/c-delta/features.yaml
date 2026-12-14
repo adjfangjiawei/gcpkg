@@ -6,6 +6,7 @@ license: "LGPL-2.1-or-later"
 homepage: "https://www.7-zip.org"
 description: "Atomic 7-Zip Delta filter C algorithm library (Delta.c only, ZERO makefile.gcc)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

@@ -7,6 +7,7 @@ homepage: https://gitlab.freedesktop.org/xorg/proto/xcb-proto
 description: XCB protocol descriptions + xcbgen Python module (data-only port)
 url_template: https://www.x.org/archive/individual/proto/xcb-proto-{version}.tar.xz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

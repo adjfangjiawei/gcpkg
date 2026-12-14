@@ -1,0 +1,10 @@
+toolchain("clang") {
+  tool("cxx") {
+    command = "clang++ -std=c++17 -O2 {{defines}} {{include_dirs}} {{cflags}} {{cflags_cc}} -c {{source}} -o {{output}}"
+    outputs = [ "{{source_out_dir}}/{{target_output_name}}.{{source_name_part}}.o" ]
+  }
+  tool("link") {
+    command = "clang++ -fuse-ld=lld {{ldflags}} {{inputs}} {{solibs}} {{libs}} -o {{output}}"
+    outputs = [ "{{root_out_dir}}/{{target_output_name}}" ]
+  }
+}

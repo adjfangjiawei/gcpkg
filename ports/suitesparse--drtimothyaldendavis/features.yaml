@@ -6,6 +6,7 @@ license: BSD-3-Clause
 homepage: https://people.engr.tamu.edu/davis/suitesparse.html
 description: SuiteSparse comprehensive C/C++ sparse matrix algorithms library suite
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

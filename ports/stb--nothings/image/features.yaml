@@ -7,6 +7,7 @@ homepage: https://github.com/nothings/stb
 description: Single-header image decoder for PNG, JPEG, BMP, TGA, GIF, HDR (stb_image.h)
 url_template: https://codeload.github.com/nothings/stb/tar.gz/{version}
 abi_surface: header
+compat_ring: 0
 options:
   no_stdio:
     type: bool

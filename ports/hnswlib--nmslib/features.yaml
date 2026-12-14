@@ -7,6 +7,7 @@ homepage: https://github.com/nmslib/hnswlib
 description: Header-only C++ library for fast approximate nearest neighbor vector search (HNSW)
 url_template: https://codeload.github.com/nmslib/hnswlib/tar.gz/refs/tags/v{version}
 abi_surface: header
+compat_ring: 0
 stdlib_support:
 - libstdc++
 - libc++

@@ -7,6 +7,7 @@ homepage: https://github.com/atomicobject/heatshrink
 description: Embedded/real-time LZSS compression library compiled as libheatshrink (supports [cc], [cmake], [static], [shared])
 url_template: https://codeload.github.com/atomicobject/heatshrink/tar.gz/refs/tags/v{version}
 abi_surface: c
+compat_ring: 1
 options:
   dynamic_alloc:
     type: bool

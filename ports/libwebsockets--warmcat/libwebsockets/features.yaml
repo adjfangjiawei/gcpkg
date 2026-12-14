@@ -6,6 +6,7 @@ license: "MIT"
 homepage: "https://libwebsockets.org"
 description: "Thin-assembled libwebsockets (.a/.so) merging core + plat + core-net + http + ws + optional tls-openssl atoms (ZERO C recompilation)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

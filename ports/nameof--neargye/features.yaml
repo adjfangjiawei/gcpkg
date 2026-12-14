@@ -7,6 +7,7 @@ homepage: https://github.com/Neargye/nameof
 description: Header-only C++17 library to obtain the name of a variable, type, function, macro and enum
 url_template: https://codeload.github.com/Neargye/nameof/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

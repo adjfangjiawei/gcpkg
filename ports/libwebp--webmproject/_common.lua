@@ -23,7 +23,7 @@
 --      (zero-CMake Clang+LLD), `[static]`/`[shared]`, and pluggable install
 --      channels (`[system]`, `[apt]`, `[dnf]`, `[brew]`, `[pacman]`, `[vcpkg]`).
 
-local fs = require("gcpkg.fs")
+local fs = nil -- bound lazily from ctx.fs inside build/hooks
 local util = require("gcpkg.util")
 
 local M = {}
@@ -540,6 +540,7 @@ function M.module_port(opts)
 
     local portDef = recipe.cmake {
         pre_build = function(ctx)
+        fs = ctx.fs
             local ver = read_upstream_version(ctx)
             local soVersion, soSover = module_lt_version(ctx, mod)
             local bopts = resolve_build_opts(ctx)
@@ -793,7 +794,10 @@ install(FILES "${CMAKE_BINARY_DIR}/lib%s.pc"
     }
 
     local cmakeBuild = portDef.build
+    portDef.resolve_inputs = M.resolve_inputs
     portDef.build = function(ctx)
+        fs = ctx.fs
+        fs = ctx.fs
         local on = ctx.features and ctx.features.enabled or {}
         local osCh = channels.selected_os_feature(on, ctx.ports)
         if osCh then
@@ -815,7 +819,9 @@ end
 -- All static metadata comes from `ports/libwebp--webmproject/features.yaml`.
 function M.umbrella_port()
     return {
+        resolve_inputs = M.resolve_inputs,
         build = function(ctx)
+        fs = ctx.fs
             local ver = assert(ctx.version, ctx.name .. ": missing version in features.yaml")
             local deps = collect_webp_deps(ctx.all_dependencies)
             local order = { sharpyuv = 1, core = 2, demux = 3, mux = 4 }
@@ -884,6 +890,12 @@ endif()
         end,
         exports = { includes = {}, libdirs = {}, libs = {}, binaries = {} },
     }
+end
+
+function M.resolve_inputs(ctx)
+    if ctx.has and ctx.has("plugins/recipe") then
+        return ctx.use("plugins/recipe").resolve_inputs(ctx)
+    end
 end
 
 return M

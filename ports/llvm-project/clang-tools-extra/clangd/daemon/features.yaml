@@ -7,6 +7,7 @@ homepage: https://clang.llvm.org
 description: clangd C/C++ Language Server Protocol (LSP) executable (clang-tools-extra/clangd/tool)
 url_template: https://github.com/llvm/llvm-project/releases/download/llvmorg-{version}/llvm-project-{version}.src.tar.xz
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: source
 modes:

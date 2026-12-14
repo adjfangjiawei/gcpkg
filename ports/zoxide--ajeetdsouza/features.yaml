@@ -7,6 +7,7 @@ homepage: https://github.com/ajeetdsouza/zoxide
 description: Smarter cd command inspired by z and autojump
 url_template: https://codeload.github.com/ajeetdsouza/zoxide/tar.gz/refs/tags/v{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   locked:

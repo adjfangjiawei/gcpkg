@@ -7,6 +7,7 @@ homepage: https://sourceforge.net/projects/soxr/
 description: SoX Resampler core library (libsoxr) for high-quality 1D sample-rate conversion
 url_template: https://downloads.sourceforge.net/project/soxr/soxr-{version}-Source.tar.xz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

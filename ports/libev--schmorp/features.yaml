@@ -7,6 +7,7 @@ homepage: http://software.schmorp.de/pkg/libev.html
 description: High-performance event loop
 url_template: https://dist.schmorp.de/libev/Attic/libev-{version}.tar.gz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

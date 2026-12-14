@@ -17,6 +17,7 @@ license: "Zlib"
 homepage: "https://zlib.net"
 description: "Atomic DEFLATE decompressor (inflate.c, inftrees.c, inffast.c, infback.c, uncompr.c)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

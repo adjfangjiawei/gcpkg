@@ -6,6 +6,7 @@ license: "bzip2-1.0.6"
 homepage: "https://sourceware.org/bzip2/"
 description: "bzip2 block-sorting compression family umbrella (zero-recompile meta over headers, tables, compress, decompress, bzlib, libbz2, cli)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   external:

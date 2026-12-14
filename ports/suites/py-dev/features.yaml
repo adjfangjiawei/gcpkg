@@ -6,6 +6,7 @@ license: MIT
 homepage: https://docs.astral.sh/uv/
 description: Python developer tooling umbrella bundle (uv, ruff, pytest, black, mypy, isort, flake8, coverage)
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: source
 modes:

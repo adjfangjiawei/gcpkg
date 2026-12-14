@@ -6,6 +6,7 @@ license: GPL-3.0-with-GCC-exception
 homepage: https://gcc.gnu.org
 description: GCC Stack-Smashing Protector (libssp) runtime library
 abi_surface: c
+compat_ring: 1
 compiler_policy: gcc-only
 default_mode: source
 modes:

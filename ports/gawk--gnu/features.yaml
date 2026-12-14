@@ -7,6 +7,7 @@ homepage: https://www.gnu.org/software/gawk/
 description: GNU AWK pattern scanning and text processing language
 url_template: https://ftp.gnu.org/gnu/gawk/gawk-{version}.tar.xz
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: source
 modes:

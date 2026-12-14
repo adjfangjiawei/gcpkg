@@ -7,6 +7,7 @@ homepage: https://www.x.org
 description: X.Org X server (Xorg / Xvfb / Xephyr)
 url_template: https://www.x.org/archive/individual/xserver/xorg-server-{version}.tar.xz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

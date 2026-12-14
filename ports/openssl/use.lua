@@ -1,6 +1,7 @@
 -- Active `use.lua` for `ports/openssl` (C/C++ library [ssl, crypto] + CLI tools):
 -- Exports headers, libraries, pkg-config, CMake prefix, runtime loader path (for shared builds), and bin PATH.
 local util = require("gcpkg.util")
+local _mod = (function()
 return {
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
@@ -28,4 +29,9 @@ return {
             ctx.tools["openssl"] = util.join(binDir, "openssl" .. ext)
         end
     end,
+}
+end)()
+return {
+    consume = _mod.consume or _mod.activate,
+    activate = _mod.activate,
 }

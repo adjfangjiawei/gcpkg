@@ -6,6 +6,7 @@ license: LGPL-2.1-or-later
 homepage: https://libntl.org
 description: Victor Shoup's Number Theory Library (NTL) for C++
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

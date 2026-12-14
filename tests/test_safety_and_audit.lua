@@ -508,4 +508,97 @@ do
         "features.yaml allow_over_5_sources=true must pass the >5 gate, got: " .. tostring(errYaml))
 end
 
+-------------------------------------------------------------------------------
+-- 6. Pluggable Policy Plugin (`plugins/policy/atomic`) — All 5 E_ATOMIC_* Codes
+-------------------------------------------------------------------------------
+do
+    local polChunk = assert(loadfile("plugins/policy/atomic/plugin.lua"))()
+    local fakeFs = {
+        files = {
+            ["/p/a/build.lua"] = 'return { build = function() local sources = {"a.c","b.c","c.c","d.c","e.c","f.c"} end }',
+            ["/p/a/features.yaml"] = "schema: 2\n",
+            ["/p/b/build.lua"] = 'return { post_install = function(ctx) fs.rm(ctx.prefix .. "/x") end, build = function() local sources = {"a.c"} end }',
+            ["/p/b/features.yaml"] = "args:\n  - -DFOO_BUNDLED=ON\n",
+            ["/p/c/build.lua"] = 'return { build = function() ctx.exec({"./configure"}) end }',
+            ["/p/c/features.yaml"] = "schema: 2\n",
+        },
+    }
+    fakeFs.isfile = function(p) return fakeFs.files[p] ~= nil end
+    fakeFs.read = function(p) return fakeFs.files[p] end
+    local polMod = polChunk.init({ fs = function() return fakeFs end }, {})
+    local res = polMod.api.check({
+        by_id = {
+            ["ports/demo/a"] = { dir = "/p/a" },
+            ["ports/demo/b"] = { dir = "/p/b" },
+            ["ports/demo/c"] = { dir = "/p/c" },
+        },
+    }, {})
+    local joined = table.concat(res.errors or {}, "\n")
+    check(not res.ok, "policy/atomic must reject violating ports")
+    check(joined:find("E_ATOMIC_BLOATED_UNIT", 1, true) ~= nil, "policy/atomic catches E_ATOMIC_BLOATED_UNIT")
+    check(joined:find("E_ATOMIC_DUPLICATE_SUBPORT_SRC", 1, true) ~= nil, "policy/atomic catches E_ATOMIC_DUPLICATE_SUBPORT_SRC")
+    check(joined:find("E_ATOMIC_PRUNE_FORBIDDEN", 1, true) ~= nil, "policy/atomic catches E_ATOMIC_PRUNE_FORBIDDEN")
+    check(joined:find("E_ATOMIC_VENDORED_THIRD_PARTY", 1, true) ~= nil, "policy/atomic catches E_ATOMIC_VENDORED_THIRD_PARTY")
+    check(joined:find("E_ATOMIC_MONOLITH_CONFIGURE", 1, true) ~= nil, "policy/atomic catches E_ATOMIC_MONOLITH_CONFIGURE")
+end
+
+-------------------------------------------------------------------------------
+-- 7. HTTP Registry Client (`plugins/registry/http`) — 5 Security Defenses
+-------------------------------------------------------------------------------
+do
+    local regChunk = assert(loadfile("plugins/registry/http/plugin.lua"))()
+    local regMod = regChunk.init({
+        fs = function() return _G.gcpkg.sys end,
+        has = function() return false end,
+        use = function() return { sha256_string = function(s) return string.rep("0", 64) end, sha256_file = function() return string.rep("0", 64) end } end,
+    }, {})
+    local api = regMod.api
+
+    -- 7a. Non-loopback plaintext HTTP rejected
+    local okHttp, errHttp = pcall(api.assert_safe_transport, "http://evil.example.com/reg", {})
+    check(not okHttp and tostring(errHttp):find("E_REGISTRY_INSECURE_HTTP", 1, true) ~= nil,
+        "non-loopback http:// must fail with E_REGISTRY_INSECURE_HTTP, got: " .. tostring(errHttp))
+    -- 7b. Loopback HTTP & HTTPS allowed
+    check(pcall(api.assert_safe_transport, "http://127.0.0.1:18080", {}), "loopback http://127.0.0.1 allowed")
+    check(pcall(api.assert_safe_transport, "https://registry.example.com", {}), "https:// allowed")
+    -- 7c. Path traversal rejected
+    local okTrav, errTrav = pcall(api.validate_rel_path, "ports/foo/../../etc/passwd")
+    check(not okTrav and tostring(errTrav):find("E_REGISTRY_PATH_TRAVERSAL", 1, true) ~= nil,
+        "path traversal must fail with E_REGISTRY_PATH_TRAVERSAL")
+    -- 7d. True-ancestor family_files enforcement
+    check(pcall(api.assert_true_ancestor_file, "ports/date--howardhinnant/_common.lua", "ports/date--howardhinnant/tz"),
+        "true ancestor _common.lua accepted")
+    local okAnc, errAnc = pcall(api.assert_true_ancestor_file, "ports/other/_common.lua", "ports/date--howardhinnant/tz")
+    check(not okAnc and tostring(errAnc):find("E_REGISTRY_PATH_TRAVERSAL", 1, true) ~= nil,
+        "non-ancestor family_file must fail with E_REGISTRY_PATH_TRAVERSAL")
+end
+
+-------------------------------------------------------------------------------
+-- 8. Toolchain Cross-Port Link Identity Conflict (`openssl` vs `boringssl`)
+-------------------------------------------------------------------------------
+do
+    local tcChunk = assert(loadfile("plugins/toolchain/c-toolchain/plugin.lua"))()
+    local fakeScope = {
+        fs = function() return _G.gcpkg.sys end,
+        has = function() return false end,
+        use = function(_, id)
+            if id == "@c-driver" then
+                return { name = "clang", abi_family = "clang", compiler = function() return "/bin/clang" end, linker = function() return "lld" end }
+            elseif id == "plugins/profiles/compose" then
+                return { compose = function() return { id = "linux-x86_64", os = "linux", arch = "x86_64" } end }
+            elseif id == "plugins/toolchain/compdb" then
+                return { read_jsonl = function() return {} end, write = function() return {} end }
+            end
+            return {}
+        end,
+    }
+    local tcMod = tcChunk.init(fakeScope, {})
+    local res = tcMod.api.check_graph({
+        { name = "ports/openssl/ssl", key = "k1", linkage = "static" },
+        { name = "ports/boringssl--google/ssl", key = "k2", linkage = "static" },
+    })
+    check(not res.compatible and table.concat(res.errors or {}, "\n"):find("E_DIAMOND_VERSION_CONFLICT", 1, true) ~= nil,
+        "mixing openssl + boringssl in one link closure must fail with E_DIAMOND_VERSION_CONFLICT")
+end
+
 print(string.format("[test_safety_and_audit] ALL %d ASSERTIONS PASSED!", passed))

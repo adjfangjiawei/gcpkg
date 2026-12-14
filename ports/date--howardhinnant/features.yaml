@@ -1,92 +1,90 @@
 schema: 2
 port: ports/date--howardhinnant
-version: 3.0.6
-version_range: 3.0.0..4.99.99
-license: MIT
-homepage: https://github.com/HowardHinnant/date
-description: Header-only C++11/17 calendar date and formatting library (Howard Hinnant's date.h)
-url_template: https://codeload.github.com/HowardHinnant/date/tar.gz/refs/tags/v{version}
-abi_surface: header
-stdlib_support:
-- libstdc++
-- libc++
+version: "3.0.6"
+version_range: "3.0.0..4.99.99"
+license: "MIT"
+homepage: "https://github.com/HowardHinnant/date"
+description: "Zero-recompile umbrella for Howard Hinnant C++ date & timezone libraries (7 atomic modules)"
+url_template: "https://codeload.github.com/HowardHinnant/date/tar.gz/refs/tags/v{version}"
+abi_surface: cxx
+compat_ring: 0
+stdlib_support: ["libstdc++", "libc++"]
 options:
-  cxx_standard:
-    type: enum
-    default: '17'
-    values:
-    - '11'
-    - '14'
-    - '17'
-    - '20'
-    - '23'
-    description: C++ standard for header probe compilation
   only_c_locale:
     type: bool
     default: false
-    defines_cpp:
-    - ONLY_C_LOCALE=1
-    description: Restrict date parsing/formatting to the C locale (ONLY_C_LOCALE=1)
+    description: "Restrict date parsing/formatting to the C locale (ONLY_C_LOCALE=1)"
 default_mode: source
 modes:
   source:
-    source:
-      url: https://codeload.github.com/HowardHinnant/date/tar.gz/refs/tags/v3.0.6
-      strip: 1
-      extract_paths:
-      - '*/include/date/*'
-      - '*/LICENSE.txt'
-    build_dependencies:
-    - plugins/acquire/http-tar
-    - plugins/recipe
+    build_dependencies: ["plugins/recipe"]
+    consume_dependencies: []
     runtime_dependencies: []
   apt:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies:
-    - plugins/channels/apt
+    build_dependencies: ["plugins/channels/apt"]
     runtime_dependencies: []
     channel:
-      provider: plugins/channels/apt
-      package: libhowardhinnant-date-dev
-    when:
-      os: linux
+      provider: "plugins/channels/apt"
+      package: "libhowardhinnant-date-dev"
+    when: { os: "linux" }
   dnf:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies:
-    - plugins/channels/dnf
+    build_dependencies: ["plugins/channels/dnf"]
     runtime_dependencies: []
     channel:
-      provider: plugins/channels/dnf
-      package: date-devel
-    when:
-      os: linux
+      provider: "plugins/channels/dnf"
+      package: "date-devel"
+    when: { os: "linux" }
   brew:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies:
-    - plugins/channels/brew
+    build_dependencies: ["plugins/channels/brew"]
     runtime_dependencies: []
     channel:
-      provider: plugins/channels/brew
-      package: howard-hinnant-date
-    when:
-      os: macos
+      provider: "plugins/channels/brew"
+      package: "howard-hinnant-date"
+    when: { os: "macos" }
   vcpkg:
     scope: system
     portable: false
     mutates_host: true
-    build_dependencies:
-    - plugins/channels/vcpkg
+    build_dependencies: ["plugins/channels/vcpkg"]
     runtime_dependencies: []
     channel:
-      provider: plugins/channels/vcpkg
-      package: date
+      provider: "plugins/channels/vcpkg"
+      package: "date"
 features:
-  header-only:
+  calendar:
     default: true
-    description: Install date headers into gcpkg store and compile probe translation unit
+    description: "Core civil calendar & chrono_io headers (date.h, chrono_io.h)"
+    consume_requires: ["ports/date--howardhinnant/calendar"]
+  iso-week:
+    default: true
+    description: "ISO 8601 week calendar (iso_week.h)"
+    consume_requires: ["ports/date--howardhinnant/iso-week"]
+  julian:
+    default: true
+    description: "Julian calendar (julian.h)"
+    consume_requires: ["ports/date--howardhinnant/julian"]
+  islamic:
+    default: true
+    description: "Islamic Hijri calendar (islamic.h)"
+    consume_requires: ["ports/date--howardhinnant/islamic"]
+  solar-hijri:
+    default: true
+    description: "Solar Hijri calendar (solar_hijri.h)"
+    consume_requires: ["ports/date--howardhinnant/solar-hijri"]
+  tz:
+    default: true
+    description: "Compiled IANA timezone library (libdate-tz)"
+    runtime_requires: ["ports/date--howardhinnant/tz"]
+  ptz:
+    default: true
+    description: "POSIX TZ string parser (ptz.h)"
+    consume_requires: ["ports/date--howardhinnant/ptz"]

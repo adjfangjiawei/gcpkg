@@ -7,6 +7,7 @@ homepage: https://just.systems
 description: Handy command runner for saving and running project-specific commands
 url_template: https://codeload.github.com/casey/just/tar.gz/refs/tags/{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   locked:

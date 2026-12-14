@@ -7,6 +7,7 @@ homepage: https://github.com/P-H-C/phc-winner-argon2
 description: Umbrella meta port composing atomic libargon2 library + argon2-cli utility (zero rebuild)
 url_template: https://codeload.github.com/P-H-C/phc-winner-argon2/tar.gz/refs/tags/{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

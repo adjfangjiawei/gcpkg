@@ -6,6 +6,7 @@ license: LGPL-2.1-or-later
 homepage: https://ecl.common-lisp.dev
 description: Embeddable Common Lisp (ECL / libecl) embeddable Common Lisp implementation
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

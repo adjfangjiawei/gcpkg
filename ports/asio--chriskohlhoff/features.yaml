@@ -7,6 +7,7 @@ homepage: https://github.com/chriskohlhoff/asio
 description: Standalone Asio asynchronous I/O C++ library
 url_template: https://codeload.github.com/chriskohlhoff/asio/tar.gz/refs/tags/asio-{version_dash}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

@@ -6,6 +6,7 @@ license: Apache-2.0 WITH LLVM-exception
 homepage: https://github.com/oneapi-src/oneDPL
 description: oneAPI DPC++ Library (oneDPL) parallel STL algorithms
 abi_surface: header-only
+compat_ring: 1
 default_mode: source
 modes:
   source:

@@ -7,6 +7,7 @@ homepage: https://github.com/atomicobject/heatshrink
 description: heatshrink LZSS compression/decompression command-line tool
 url_template: https://codeload.github.com/atomicobject/heatshrink/tar.gz/refs/tags/v{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: source
 modes:

@@ -7,6 +7,7 @@ homepage: https://black.readthedocs.io
 description: Uncompromising Python code formatter
 url_template: https://codeload.github.com/psf/black/tar.gz/refs/tags/{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   compile_bytecode:

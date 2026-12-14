@@ -6,6 +6,7 @@ license: Apache-2.0
 homepage: https://github.com/google/zopfli
 description: Zopfli DEFLATE/gzip/zlib & PNG compression umbrella (libzopfli + libzopflipng + zopfli-cli)
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

@@ -7,6 +7,7 @@ homepage: https://rich.readthedocs.io
 description: Rich text, tables, progress bars, and syntax highlighting in the terminal
 url_template: https://codeload.github.com/Textualize/rich/tar.gz/refs/tags/v{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   verbose:

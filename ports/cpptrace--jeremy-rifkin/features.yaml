@@ -7,6 +7,7 @@ homepage: https://github.com/jeremy-rifkin/cpptrace
 description: Simple, portable, and self-contained stacktrace library for C++11 and newer
 url_template: https://codeload.github.com/jeremy-rifkin/cpptrace/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

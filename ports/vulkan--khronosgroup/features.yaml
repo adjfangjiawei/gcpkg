@@ -7,6 +7,7 @@ homepage: "https://github.com/KhronosGroup/Vulkan-Loader"
 description: "Thin assembly umbrella for Khronos Vulkan ICD Loader (zero-recompile merge of 10 atoms + Store cJSON)"
 url_template: "https://codeload.github.com/KhronosGroup/Vulkan-Loader/tar.gz/refs/tags/vulkan-sdk-{version}"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:
@@ -14,16 +15,6 @@ modes:
       - "plugins/systems/cmake"
       - "plugins/toolchain/c-toolchain"
       - "plugins/recipe"
-      - "ports/vulkan--khronosgroup/allocation[static]"
-      - "ports/vulkan--khronosgroup/log[static]"
-      - "ports/vulkan--khronosgroup/gpa[static]"
-      - "ports/vulkan--khronosgroup/json[static]"
-      - "ports/vulkan--khronosgroup/wsi[static]"
-      - "ports/vulkan--khronosgroup/debug-utils[static]"
-      - "ports/vulkan--khronosgroup/trampoline[static]"
-      - "ports/vulkan--khronosgroup/extensions[static]"
-      - "ports/vulkan--khronosgroup/platform[static]"
-      - "ports/vulkan--khronosgroup/core[static]"
     consume_dependencies:
       - "ports/vulkan--khronosgroup/headers"
     runtime_dependencies:
@@ -31,3 +22,13 @@ modes:
 features:
   shared: { default: true, conflicts: ["static"], description: "Assemble shared libvulkan.so.1 ICD loader" }
   static: { default: false, conflicts: ["shared"], description: "Assemble static libvulkan.a" }
+  allocation: { default: true, build_requires: ["ports/vulkan--khronosgroup/allocation[static]"] }
+  log: { default: true, build_requires: ["ports/vulkan--khronosgroup/log[static]"] }
+  gpa: { default: true, build_requires: ["ports/vulkan--khronosgroup/gpa[static]"] }
+  json: { default: true, build_requires: ["ports/vulkan--khronosgroup/json[static]"] }
+  wsi: { default: true, build_requires: ["ports/vulkan--khronosgroup/wsi[static]"] }
+  debug-utils: { default: true, build_requires: ["ports/vulkan--khronosgroup/debug-utils[static]"] }
+  trampoline: { default: true, build_requires: ["ports/vulkan--khronosgroup/trampoline[static]"] }
+  extensions: { default: true, build_requires: ["ports/vulkan--khronosgroup/extensions[static]"] }
+  platform: { default: true, build_requires: ["ports/vulkan--khronosgroup/platform[static]"] }
+  core: { default: true, build_requires: ["ports/vulkan--khronosgroup/core[static]"] }

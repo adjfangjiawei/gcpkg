@@ -1,6 +1,7 @@
 -- Active `use.lua` for `ports/py-sniffio--python-trio` (Python package):
 -- Prepends installed site-packages to PYTHONPATH and exposes any console scripts on PATH.
 local util = require("gcpkg.util")
+local _mod = (function()
 return {
     activate = function(_, env, m)
         if not m or not m.prefix then return end
@@ -12,4 +13,9 @@ return {
             env.PATH = (env.PATH and env.PATH ~= "") and (binDir .. sep .. env.PATH) or binDir
         end
     end,
+}
+end)()
+return {
+    consume = _mod.consume or _mod.activate,
+    activate = _mod.activate,
 }

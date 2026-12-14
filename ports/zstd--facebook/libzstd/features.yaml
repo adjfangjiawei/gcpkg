@@ -6,6 +6,7 @@ license: "BSD-3-Clause OR GPL-2.0"
 homepage: "https://github.com/facebook/zstd"
 description: "Thin-assembled standard libzstd (.a/.so) merging pre-built zstd atoms (ZERO upstream CMakeLists.txt, ZERO vendored xxhash, ZERO C recompilation)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   external:

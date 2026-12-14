@@ -5,6 +5,7 @@ version_range: "11.8.0..17.99.99"
 license: "Proprietary"
 homepage: "https://developer.nvidia.com/cuda-toolkit"
 description: "NVIDIA CUDA Toolkit compiler & headers (nvcc, ptxas, cuda_runtime.h) — strictly separated from sys-ports/nvidia-driver"
+compat_ring: 3
 default_mode: external
 modes:
   external:

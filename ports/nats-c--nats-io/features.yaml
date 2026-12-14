@@ -7,6 +7,7 @@ homepage: https://nats.io
 description: Official C client library for NATS messaging system
 url_template: https://codeload.github.com/nats-io/nats.c/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

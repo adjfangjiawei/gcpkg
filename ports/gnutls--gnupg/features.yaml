@@ -7,6 +7,7 @@ homepage: https://www.gnutls.org
 description: GNU TLS library (alternative TLS stack)
 url_template: https://www.gnupg.org/ftp/gcrypt/gnutls/v{major_minor}/gnutls-{version}.tar.xz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

@@ -1,5 +1,6 @@
 -- Active `use.lua` for `ports/git--git/cli`: exposes relocatable git binary, git-core exec path & templates.
 local util = require("gcpkg.util")
+local _mod = (function()
 return {
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
@@ -13,4 +14,9 @@ return {
         env.GIT_EXEC_PATH = util.join(m.prefix, "libexec", "git-core")
         env.GIT_TEMPLATE_DIR = util.join(m.prefix, "share", "git-core", "templates")
     end,
+}
+end)()
+return {
+    consume = _mod.consume or _mod.activate,
+    activate = _mod.activate,
 }

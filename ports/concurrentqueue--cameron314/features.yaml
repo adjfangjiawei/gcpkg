@@ -7,6 +7,7 @@ homepage: https://github.com/cameron314/concurrentqueue
 description: Header-only industrial-strength lock-free MPMC concurrent queue (moodycamel::ConcurrentQueue)
 url_template: https://codeload.github.com/cameron314/concurrentqueue/tar.gz/refs/tags/v{version}
 abi_surface: header
+compat_ring: 0
 stdlib_support:
 - libstdc++
 - libc++

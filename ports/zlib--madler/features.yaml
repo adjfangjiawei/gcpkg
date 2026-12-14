@@ -6,6 +6,7 @@ license: "Zlib"
 homepage: "https://zlib.net"
 description: "DEFLATE compression family umbrella (zero-recompile meta over headers, zutil, adler32, crc32, deflate, inflate, gzio, libz)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   external:

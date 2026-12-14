@@ -6,6 +6,7 @@ license: "GPL-2.0-only"
 homepage: "https://git-scm.com/"
 description: "Git clone, fetch, pull, push, remote, bundle, credential, fast-import/export & submodule builtin commands"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

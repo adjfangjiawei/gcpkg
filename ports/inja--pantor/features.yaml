@@ -7,6 +7,7 @@ homepage: https://github.com/pantor/inja
 description: Header-only C++ template engine (Jinja2-like)
 url_template: https://codeload.github.com/pantor/inja/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++
@@ -92,23 +93,11 @@ features:
     - -DINJA_INSTALL_SINGLE_HEADER=ON
     conflicts:
     - install-modular
-  use-embedded-json:
-    default: true
-    description: Use the nlohmann/json header vendored in third_party/ (INJA_USE_EMBEDDED_JSON=ON) and disable find_package(nlohmann_json)
-      so the choice is deterministic; either/or with use-external-json
-    args:
-    - -DINJA_USE_EMBEDDED_JSON=ON
-    - -DCMAKE_DISABLE_FIND_PACKAGE_nlohmann_json=ON
-    conflicts:
-    - use-external-json
   use-external-json:
-    default: false
-    description: Use the source-built nlohmann-json port instead of the vendored header (INJA_USE_EMBEDDED_JSON=OFF); either/or
-      with use-embedded-json
+    default: true
+    description: Strictly consume the Store ports/nlohmann-json--nlohmann port (INJA_USE_EMBEDDED_JSON=OFF; zero vendoring)
     args:
     - -DINJA_USE_EMBEDDED_JSON=OFF
-    conflicts:
-    - use-embedded-json
     runtime_requires:
     - ports/nlohmann-json--nlohmann
   tests:

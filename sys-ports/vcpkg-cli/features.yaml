@@ -5,6 +5,7 @@ version_range: "0.0.0..9999.99.99"
 license: "MIT"
 description: "Host vcpkg CLI boundary for plugins/channels/vcpkg foreign imports"
 abi_surface: tool
+compat_ring: 0
 default_mode: external
 
 modes:

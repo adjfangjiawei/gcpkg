@@ -6,6 +6,7 @@ license: "Apache-2.0 WITH LLVM-exception"
 homepage: "https://llvm.org"
 description: "L0 canonical LLVM generated configuration headers (llvm/Config/{config.h,llvm-config.h,abi-breaking.h,Targets.def}; ZERO C++ compilation)"
 abi_surface: header
+compat_ring: 0
 default_mode: source
 modes:
   source:

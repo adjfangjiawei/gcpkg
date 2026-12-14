@@ -7,6 +7,7 @@ homepage: https://github.com/obgm/libcoap
 description: CoAP (RFC 7252) client/server library
 url_template: https://codeload.github.com/obgm/libcoap/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

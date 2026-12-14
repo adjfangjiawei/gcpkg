@@ -7,6 +7,7 @@ homepage: https://github.com/jarro2783/cxxopts
 description: 'cxxopts 3.2.0: header-only INTERFACE, full 3-case ctest, source-built ICU72 Unicode, upstream CONFIG/.pc/consumers'
 url_template: https://codeload.github.com/jarro2783/cxxopts/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

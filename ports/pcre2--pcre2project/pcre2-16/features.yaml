@@ -6,6 +6,7 @@ license: "BSD-3-Clause"
 homepage: "https://github.com/PCRE2Project/pcre2"
 description: "Thin-assembled 16-bit PCRE2 library (libpcre2-16, ZERO upstream CMakeLists.txt, ZERO C recompilation)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   external:

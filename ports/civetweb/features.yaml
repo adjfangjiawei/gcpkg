@@ -7,6 +7,7 @@ homepage: https://github.com/civetweb/civetweb
 description: Umbrella meta port composing atomic civetweb-c + optional civetweb-cpp (zero rebuild)
 url_template: https://codeload.github.com/civetweb/civetweb/tar.gz/refs/tags/{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

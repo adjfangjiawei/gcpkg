@@ -6,6 +6,7 @@ license: "LGPL-2.1-or-later"
 homepage: "https://www.7-zip.org"
 description: "Atomic 7-Zip Crypto C++ codec library (bridges BLAKE2s/sp -> owning ports/libb2--blake2 and XXH64 -> owning ports/xxhash--cyan4973, ZERO vendored Blake2s.c/Xxh64.c)"
 abi_surface: cxx
+compat_ring: 2
 default_mode: source
 modes:
   source:

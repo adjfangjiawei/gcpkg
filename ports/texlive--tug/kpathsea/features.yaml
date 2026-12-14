@@ -6,6 +6,7 @@ license: LGPL-2.1-or-later
 homepage: https://tug.org/kpathsea/
 description: TeX Live atomic Kpathsea path-searching C library (libkpathsea) and kpsewhich CLI
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

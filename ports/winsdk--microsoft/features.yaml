@@ -6,6 +6,7 @@ license: "Proprietary"
 homepage: "https://developer.microsoft.com/en-us/windows/downloads/windows-sdk/"
 description: "Microsoft Windows SDK headers, import libraries, and rc/mt tools"
 exports_link_artifacts: false
+compat_ring: 0
 default_mode: external
 modes:
   external:

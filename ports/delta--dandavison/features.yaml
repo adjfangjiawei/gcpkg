@@ -7,6 +7,7 @@ homepage: https://dandavison.github.io/delta/
 description: Syntax-highlighting pager for git, diff, and grep output
 url_template: https://codeload.github.com/dandavison/delta/tar.gz/refs/tags/{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   locked:

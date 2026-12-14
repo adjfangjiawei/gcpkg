@@ -7,6 +7,7 @@ homepage: https://github.com/zeromq/cppzmq
 description: Header-only C++ binding for libzmq
 url_template: https://codeload.github.com/zeromq/cppzmq/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

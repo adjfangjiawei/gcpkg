@@ -7,6 +7,7 @@ homepage: https://www.gnu.org/software/gperf/
 description: GNU perfect hash function generator
 url_template: https://ftp.gnu.org/pub/gnu/gperf/gperf-{version}.tar.gz
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   cxx_std:

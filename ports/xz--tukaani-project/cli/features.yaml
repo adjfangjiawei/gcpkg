@@ -7,6 +7,7 @@ homepage: "https://tukaani.org/xz/"
 description: "Atomic xz / unxz / xzcat CLI utility (only src/xz/*.c; links pre-built common + liblzma, ZERO duplicate tuklib_* compilation)"
 url_template: "https://github.com/tukaani-project/xz/releases/download/v{version}/xz-{version}.tar.gz"
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: source
 modes:

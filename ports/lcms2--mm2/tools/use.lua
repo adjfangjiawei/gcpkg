@@ -1,6 +1,7 @@
 -- Active `use.lua` for `ports/lcms2--mm2/tools` (CLI / build tool):
 -- Prepends `<prefix>/bin` to PATH and registers `tools` (plus any projected bin_map entries) on `ctx.tools`.
 local util = require("gcpkg.util")
+local _mod = (function()
 return {
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
@@ -18,4 +19,9 @@ return {
             end
         end
     end,
+}
+end)()
+return {
+    consume = _mod.consume or _mod.activate,
+    activate = _mod.activate,
 }

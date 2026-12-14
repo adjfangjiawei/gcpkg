@@ -6,6 +6,7 @@ license: BSD-3-Clause
 homepage: https://www.chromium.org
 description: Chromium viz atomic FrameSinkId, CompositorFrame, RenderPass, BeginFrame
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

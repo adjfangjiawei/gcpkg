@@ -7,6 +7,7 @@ homepage: "https://www.openssl.org"
 description: "Atomic OpenSSL HMAC, CMAC, GMAC, KMAC, SipHash, and BLAKE2 MAC algorithms"
 url_template: "https://github.com/openssl/openssl/releases/download/openssl-{version}/openssl-{version}.tar.gz"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

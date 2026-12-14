@@ -6,6 +6,7 @@ license: "PSF-2.0"
 homepage: "https://www.python.org"
 description: "CPython interpreter and libpython (Stage-0 external / OS channel / self-contained source build)"
 abi_surface: c
+compat_ring: 1
 default_mode: external
 modes:
   external:

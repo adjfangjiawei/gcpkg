@@ -33,11 +33,27 @@
 --     localedef (the host's /usr/share/i18n/locales is read-only input) and
 --     points the test run at them through LOCPATH.  No system state is touched
 --     and all nine upstream invocations still execute.
-local recipe = require("gcpkg.recipe")
-local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
-local cc = require("gcpkg.build.cc")
 
+return {
+    resolve_inputs = function(ctx)
+        if ctx.has and ctx.has("plugins/recipe") then
+            return ctx.use("plugins/recipe").resolve_inputs(ctx)
+        end
+    end,
+    build = function(ctx)
+        if ctx.mode and ctx.mode ~= "source" and ctx.mode ~= "builtin" then
+            if ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.provider then
+                local _ch = ctx.use(ctx.mode_def.channel.provider)
+                return (_ch.install or _ch.install_pkg)(ctx, ctx.mode_def.channel, { version_range = ctx.doc and ctx.doc.version_range })
+            elseif ctx.mode == "external" then
+                return ctx.use("plugins/channels/external").bind_external(ctx, (ctx.mode_def and ctx.mode_def.probe) or {})
+            end
+        end
+        local recipe = ctx.use("plugins/recipe")
+        local fs = ctx.fs
+        local cc = (ctx.has and ctx.has("plugins/systems/cc")) and ctx.use("plugins/systems/cc") or nil
+        local _spec = (function()
 local VERSION = "3.4.0"
 local SOURCE_SHA = "8517f65938a4faae9ccf8ebb36631a38c1cadfb5efa85d9a72e15b9e97d25155"
 
@@ -169,10 +185,11 @@ local function run_upstream_tests(ctx)
             (env.LOCPATH and (":" .. env.LOCPATH) or "")
     end
 
-    local mesonBin = require("gcpkg.build_rules").load("meson").resolve_bin(mbuild)
+    local mesonMod = ctx.use("plugins/systems/meson")
+    local mesonBin = (mesonMod and mesonMod.resolve_bin and mesonMod.resolve_bin(mbuild)) or "meson"
     ctx.exec({ mesonBin, "setup", mbuild, ctx.src,
                "-Dbuild_tests=true",
-               "-Duse_vendored_libs=true",
+               "-Duse_vendored_libs=false",
                "-Dbuildtype=release",
                "--libdir=lib",
                "--wrap-mode=nodownload" },
@@ -298,9 +315,7 @@ return recipe.cmake {
             "install_provides=include/toml++/** and lib/cmake/tomlplusplus " ..
                 "(upstream ships no .pc file)",
             "headers=" .. tostring(headers),
-            "tests_framework=Catch2 v2.13.10 vendored in vendor/catch.hpp " ..
-                "(-Duse_vendored_libs=true; 3.4.0's tests use the v2 API, the " ..
-                "gcpkg catch2 port is v3)",
+            "tests_framework=Store Catch2 (-Duse_vendored_libs=false)",
         }
 
         if on["tests"] then
@@ -347,5 +362,11 @@ return recipe.cmake {
 
         facts[#facts + 1] = ""
         fs.write(util.join(vdir, "tomlplusplus-facts.txt"), table.concat(facts, "\n"))
+    end,
+}
+        end)()
+        if type(_spec) == "function" then return _spec(ctx) end
+        if type(_spec) == "table" and type(_spec.build) == "function" then return _spec.build(ctx) end
+        return _spec
     end,
 }

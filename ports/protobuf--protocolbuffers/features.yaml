@@ -7,6 +7,7 @@ homepage: https://protobuf.dev/
 description: Modular Protobuf umbrella composing atomic lite, full, and protoc components
 url_template: https://codeload.github.com/protocolbuffers/protobuf/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

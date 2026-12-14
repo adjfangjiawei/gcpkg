@@ -6,6 +6,7 @@ license: Proprietary
 homepage: https://www.techpowerup.com/gpuz/
 description: TechPowerUp GPU-Z graphics card & GPU telemetry utility
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   sdk_home:

@@ -502,6 +502,13 @@ aliases:
   cxxopts: ports/cxxopts--jarro2783
   dahuaplayer: ports/dahuaplayer--dahuatech
   date: ports/date--howardhinnant
+  date-calendar: ports/date--howardhinnant/calendar
+  date-islamic: ports/date--howardhinnant/islamic
+  date-iso-week: ports/date--howardhinnant/iso-week
+  date-julian: ports/date--howardhinnant/julian
+  date-ptz: ports/date--howardhinnant/ptz
+  date-solar-hijri: ports/date--howardhinnant/solar-hijri
+  date-tz: ports/date--howardhinnant/tz
   dav1d: ports/dav1d--videolan
   dawn--google/suite: ports/dawn--google
   dawn-common: ports/dawn--google/common

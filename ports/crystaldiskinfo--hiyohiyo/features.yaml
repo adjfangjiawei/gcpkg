@@ -6,6 +6,7 @@ license: MIT
 homepage: https://crystalmark.info/en/software/crystaldiskinfo/
 description: CrystalDiskInfo HDD/SSD SMART health monitoring utility for Windows
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: source
 modes:

@@ -7,6 +7,7 @@ homepage: https://www.trustedfirmware.org/projects/mbed-tls/
 description: MbedTLS umbrella composing atomic mbedcrypto, mbedx509, and mbedtls with relocatable MbedTLSConfig.cmake
 url_template: https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-{version}/mbedtls-{version}.tar.bz2
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

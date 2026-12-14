@@ -6,6 +6,7 @@ license: Apache-2.0
 homepage: https://github.com/google/libphonenumber
 description: Google international phone number parsing, formatting, and validation C++ library
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

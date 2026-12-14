@@ -6,6 +6,7 @@ license: "GPL-3.0-or-later"
 homepage: "https://savannah.gnu.org/projects/patch/"
 description: "Atomic GNU patch buffered file input and line-index cache (src/inp.c)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

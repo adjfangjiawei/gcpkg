@@ -7,6 +7,7 @@ homepage: https://tqdm.github.io
 description: Fast, extensible progress bar for Python and CLI
 url_template: https://codeload.github.com/tqdm/tqdm/tar.gz/refs/tags/v{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   compile_bytecode:

@@ -7,6 +7,7 @@ homepage: https://www.boost.org/libs/beast/
 description: Boost.Beast HTTP/1.1 and WebSocket library built on Boost.Asio (official boostorg/beast atomic port)
 url_template: https://codeload.github.com/boostorg/beast/tar.gz/refs/tags/boost-{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

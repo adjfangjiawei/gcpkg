@@ -7,6 +7,7 @@ homepage: https://flask.palletsprojects.com
 description: Lightweight WSGI web application framework for Python
 url_template: https://codeload.github.com/pallets/flask/tar.gz/refs/tags/{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   compile_bytecode:

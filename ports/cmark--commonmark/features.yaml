@@ -7,6 +7,7 @@ homepage: https://github.com/commonmark/cmark
 description: Umbrella meta port composing atomic libcmark library + optional cmark-cli (zero rebuild)
 url_template: https://codeload.github.com/commonmark/cmark/tar.gz/refs/tags/{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

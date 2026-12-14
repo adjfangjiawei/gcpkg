@@ -7,6 +7,7 @@ homepage: https://github.com/hoytech/lmdbxx
 description: Modern C++17 header-only wrapper for the LMDB embedded B+ tree database (lmdb++.h)
 url_template: https://codeload.github.com/hoytech/lmdbxx/tar.gz/refs/tags/{version}
 abi_surface: header
+compat_ring: 0
 stdlib_support:
 - libstdc++
 - libc++

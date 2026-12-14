@@ -6,6 +6,7 @@ license: Apache-2.0 WITH LLVM-exception
 homepage: https://llvm.org
 description: LLVM ExecutionEngine umbrella composing atomic ORC JIT and MCJIT
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

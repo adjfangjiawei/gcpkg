@@ -6,6 +6,7 @@ license: Qhull
 homepage: http://www.qhull.org
 description: Umbrella bundle for Qhull (libqhull C library, libqhull-cpp C++ wrapper, qhull-cli tools)
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

@@ -7,6 +7,7 @@ homepage: https://github.com/ireader/media-server
 description: librtsp RTSP/SDP client and server (ireader/media-server)
 url_template: https://codeload.github.com/ireader/media-server/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

@@ -6,6 +6,7 @@ license: "ISC"
 homepage: "https://gitea.treehouse.systems/ariadne/pkgconf"
 description: "Package compiler and linker metadata toolkit (Stage-0 external or atomic cc[bootstrap] libpkgconf + cli)"
 exports_link_artifacts: false
+compat_ring: 0
 default_mode: source
 modes:
   external:

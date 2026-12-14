@@ -6,6 +6,7 @@ license: "GPL-2.0-only"
 homepage: "https://git-scm.com/"
 description: "Git remotes, URLs, pkt-line, protocol v0/v2, fetch/send/upload-pack, negotiators, bundles, credentials & submodules"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

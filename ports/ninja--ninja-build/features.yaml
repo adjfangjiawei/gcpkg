@@ -6,6 +6,7 @@ license: "Apache-2.0"
 homepage: "https://ninja-build.org"
 description: "Ninja parallel build executor (external / OS channel / acyclic cmake+make source build)"
 exports_link_artifacts: false
+compat_ring: 0
 default_mode: external
 modes:
   external:

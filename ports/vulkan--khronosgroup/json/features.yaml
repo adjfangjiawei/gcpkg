@@ -6,6 +6,7 @@ license: "Apache-2.0"
 homepage: "https://github.com/KhronosGroup/Vulkan-Loader"
 description: "Atomic Vulkan-Loader JSON manifest & settings parser (2 files; consumes Store ports/cjson--davegamble/core, ZERO vendored cJSON.c)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

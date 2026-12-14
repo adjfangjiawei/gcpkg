@@ -7,6 +7,7 @@ homepage: "https://www.libssh2.org"
 description: "Atomic libssh2 core session, binary packet transport, channels, compression (optional zlib), and keepalive"
 url_template: "https://www.libssh2.org/download/libssh2-{version}.tar.gz"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

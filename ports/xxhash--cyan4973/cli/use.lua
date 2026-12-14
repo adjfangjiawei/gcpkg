@@ -1,5 +1,6 @@
 -- Active `use.lua` for atomic `ports/xxhash--cyan4973/cli` (`xxhsum`).
 local util = require("gcpkg.util")
+local _mod = (function()
 return {
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
@@ -11,4 +12,9 @@ return {
             ctx.tools.xxhsum = (m.bin_map and m.bin_map.xxhsum) or util.join(binDir, "xxhsum" .. ext)
         end
     end,
+}
+end)()
+return {
+    consume = _mod.consume or _mod.activate,
+    activate = _mod.activate,
 }

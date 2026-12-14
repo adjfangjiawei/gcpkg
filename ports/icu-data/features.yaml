@@ -6,6 +6,7 @@ license: "Unicode-DFS-2016"
 homepage: "https://icu.unicode.org/"
 description: "Relocatable ICU Unicode/Locale data tables (active use.lua exports ICU_DATA)"
 exports_link_artifacts: false
+compat_ring: 0
 permissions:
   fs_read:
     - "/usr/share/icu"

@@ -7,6 +7,7 @@ homepage: https://www.boost.org/libs/concept_check/
 description: Boost.ConceptCheck compile-time concept validation (official boostorg/concept_check atomic port)
 url_template: https://codeload.github.com/boostorg/concept_check/tar.gz/refs/tags/boost-{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

@@ -6,6 +6,7 @@ license: "curl"
 homepage: "https://curl.se"
 description: "Thin-assembled libcurl multi-protocol URL transfer C library from 44 functional atoms (zero atom C recompilation)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   external:

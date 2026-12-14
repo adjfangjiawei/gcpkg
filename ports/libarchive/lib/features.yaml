@@ -6,6 +6,7 @@ license: "BSD-2-Clause"
 homepage: "https://www.libarchive.org"
 description: "Thin-assembled libarchive C library from 40 functional atoms (zero atom C recompilation, zero vendored xxhash/blake2)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   external:

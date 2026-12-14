@@ -7,6 +7,7 @@ homepage: https://github.com/ggml-org/llama.cpp
 description: LLM inference engine in C/C++ with CPU/CUDA/Vulkan/Metal backends
 url_template: https://codeload.github.com/ggml-org/llama.cpp/tar.gz/refs/tags/{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

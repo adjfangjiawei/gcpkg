@@ -7,6 +7,7 @@ homepage: https://www.smartmontools.org
 description: SMART disk health query tools
 url_template: https://downloads.sourceforge.net/project/smartmontools/smartmontools/{version}/smartmontools-{version}.tar.gz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

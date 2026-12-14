@@ -6,6 +6,7 @@ license: "GPL-2.0-or-later"
 homepage: "https://openocd.org/"
 description: "OpenOCD USB/FTDI/ST-Link/CMSIS-DAP/J-Link/XDS110/ESP-USB-JTAG/bitbang probe drivers atomic archive"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

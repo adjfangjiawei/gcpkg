@@ -6,6 +6,7 @@ license: "GPL-3.0-or-later"
 homepage: "https://www.gnu.org/software/bash/"
 description: "GNU Bourne-Again SHell"
 exports_link_artifacts: false
+compat_ring: 0
 default_mode: external
 modes:
   external:

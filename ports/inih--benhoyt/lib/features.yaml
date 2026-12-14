@@ -7,6 +7,7 @@ homepage: https://github.com/benhoyt/inih
 description: Atomic pure-C .INI file parser library (libinih + ini.h)
 url_template: https://codeload.github.com/benhoyt/inih/tar.gz/refs/tags/{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

@@ -7,6 +7,7 @@ homepage: https://btrfs.readthedocs.io
 description: Btrfs filesystem userspace tools and libbtrfsutil
 url_template: https://codeload.github.com/kdave/btrfs-progs/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

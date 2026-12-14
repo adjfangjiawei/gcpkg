@@ -8,6 +8,7 @@ description: Modular FFmpeg umbrella composing atomic ffmpeg-avutil, swresample,
   avdevice
 url_template: https://codeload.github.com/FFmpeg/FFmpeg/tar.gz/refs/tags/n{version}
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

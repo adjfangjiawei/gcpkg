@@ -6,6 +6,7 @@ license: Proprietary
 homepage: https://www.neatdownloadmanager.com
 description: Neat Download Manager lightweight multi-connection HTTP/HTTPS download accelerator
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   sdk_home:

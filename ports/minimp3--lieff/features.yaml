@@ -7,6 +7,7 @@ homepage: https://github.com/lieff/minimp3
 description: Minimalistic, fast, single-header MP3 decoder in C (minimp3.h & minimp3_ex.h)
 url_template: https://codeload.github.com/lieff/minimp3/tar.gz/refs/heads/{version}
 abi_surface: header
+compat_ring: 0
 options:
   only_mp3:
     type: bool

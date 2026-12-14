@@ -7,6 +7,7 @@ homepage: https://wheel.readthedocs.io
 description: Built-package format for Python
 url_template: https://codeload.github.com/pypa/wheel/tar.gz/refs/tags/{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   verbose:

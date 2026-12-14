@@ -7,6 +7,7 @@ homepage: https://github.com/uiri/toml
 description: Python TOML parser, installed via PEP 517 pip into the gcpkg prefix
 url_template: https://files.pythonhosted.org/packages/source/t/toml/toml-{version}.tar.gz
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   no_deps:

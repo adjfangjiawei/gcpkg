@@ -5,6 +5,7 @@ version_range: "11.8.0..17.99.99"
 license: "Proprietary"
 homepage: "https://developer.nvidia.com/cuda-toolkit"
 description: "Lightweight NVIDIA CUDA Runtime shared library (libcudart) — ZERO 4GB nvcc on remote GPU nodes; binds @gpu-driver via deferred runtime_contracts"
+compat_ring: 3
 permissions: {}
 default_mode: external
 modes:

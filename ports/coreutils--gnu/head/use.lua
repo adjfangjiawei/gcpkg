@@ -1,5 +1,6 @@
 -- Active `use.lua` for `ports/coreutils--gnu/head`: exposes `head` on PATH & `ctx.tools.head`.
 local util = require("gcpkg.util")
+local _mod = (function()
 return {
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
@@ -10,4 +11,9 @@ return {
             ctx.tools.head = util.join(binDir, "head")
         end
     end,
+}
+end)()
+return {
+    consume = _mod.consume or _mod.activate,
+    activate = _mod.activate,
 }

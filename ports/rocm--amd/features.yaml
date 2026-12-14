@@ -5,6 +5,7 @@ version_range: "5.7.0..9.99.99"
 license: "MIT"
 homepage: "https://rocm.docs.amd.com"
 description: "AMD ROCm / HIP Toolkit compiler & tools (hipcc, rocm-smi) — strictly separated from sys-ports/amdgpu-driver"
+compat_ring: 3
 when:
   os: "linux"
 default_mode: external

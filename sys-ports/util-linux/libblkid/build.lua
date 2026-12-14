@@ -11,7 +11,7 @@ return common.library {
     helper_sources = {
         "lib/blkdev.c", "lib/canonicalize.c", "lib/crc32.c", "lib/crc32c.c", "lib/crc64.c",
         "lib/encode.c", "lib/env.c", "lib/idcache.c", "lib/linux_version.c", "lib/md5.c",
-        "lib/path.c", "lib/randutils.c", "lib/sha1.c", "lib/strutils.c", "lib/sysfs.c", "lib/xxhash.c",
+        "lib/path.c", "lib/randutils.c", "lib/sha1.c", "lib/strutils.c", "lib/sysfs.c",
     },
     header_subdir = "blkid",
     header_templates = { { src = "libblkid/src/blkid.h.in", dst = "blkid/blkid.h" } },

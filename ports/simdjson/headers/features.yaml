@@ -7,6 +7,7 @@ homepage: "https://github.com/simdjson/simdjson"
 description: "Canonical public headers for simdjson (header-only atomic sub-port)"
 url_template: "https://codeload.github.com/simdjson/simdjson/tar.gz/refs/tags/v{version}"
 abi_surface: cxx
+compat_ring: 2
 exports_link_artifacts: false
 default_mode: source
 modes:

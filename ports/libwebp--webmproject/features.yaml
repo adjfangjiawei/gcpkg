@@ -7,6 +7,7 @@ homepage: https://developers.google.com/speed/webp
 description: libwebp umbrella composing atomic sharpyuv, core, demux, and mux with relocatable WebPConfig.cmake
 url_template: https://codeload.github.com/webmproject/libwebp/tar.gz/refs/tags/v{version}
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

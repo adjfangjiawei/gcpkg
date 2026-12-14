@@ -1,0 +1,14 @@
+# Layered compile-time macro table for `ports/date--howardhinnant` (Red Line 5)
+base:
+  - "HAS_UNCAUGHT_EXCEPTIONS=1"
+  - "ONLY_C_LOCALE=0"
+tz_local:
+  - "USE_OS_TZDB=1"
+  - "HAS_REMOTE_API=0"
+tz_remote:
+  - "USE_OS_TZDB=0"
+  - "HAS_REMOTE_API=1"
+os:
+  windows:
+    - "NOMINMAX"
+    - "_CRT_SECURE_NO_WARNINGS"

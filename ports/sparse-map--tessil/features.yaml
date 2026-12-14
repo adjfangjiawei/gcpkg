@@ -7,6 +7,7 @@ homepage: https://github.com/Tessil/sparse-map
 description: Header-only C++ memory-efficient sparse hash map and set (tsl::sparse_map)
 url_template: https://codeload.github.com/Tessil/sparse-map/tar.gz/refs/tags/v{version}
 abi_surface: header
+compat_ring: 0
 stdlib_support:
 - libstdc++
 - libc++

@@ -7,6 +7,7 @@ homepage: https://github.com/simd-everywhere/simde
 description: Portable SIMD implementations (SSE/AVX/AVX-512, NEON/SVE, WASM SIMD, MSA)
 url_template: https://codeload.github.com/simd-everywhere/simde/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

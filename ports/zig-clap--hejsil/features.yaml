@@ -7,6 +7,7 @@ homepage: https://github.com/Hejsil/zig-clap
 description: Simple and easy-to-use command line argument parser library for Zig
 url_template: https://codeload.github.com/Hejsil/zig-clap/tar.gz/refs/tags/{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

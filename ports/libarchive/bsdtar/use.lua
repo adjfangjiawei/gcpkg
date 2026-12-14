@@ -1,4 +1,5 @@
 local util = require("gcpkg.util")
+local _mod = (function()
 return {
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
@@ -9,4 +10,9 @@ return {
             ctx.tools.bsdtar = (type(m.bin_map) == "table" and m.bin_map.bsdtar) or util.join(binDir, "bsdtar")
         end
     end,
+}
+end)()
+return {
+    consume = _mod.consume or _mod.activate,
+    activate = _mod.activate,
 }

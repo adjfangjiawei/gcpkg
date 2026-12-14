@@ -7,6 +7,7 @@ homepage: https://premake.github.io
 description: Powerfully simple build configuration generator powered by Lua
 url_template: https://github.com/premake/premake-core/releases/download/v{version}/premake-{version}-linux.tar.gz
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: source
 modes:

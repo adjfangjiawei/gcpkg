@@ -7,6 +7,7 @@ homepage: https://github.com/btzy/nativefiledialog-extended
 description: Small C library that portably invokes native file open, folder select, and save dialogs
 url_template: https://codeload.github.com/btzy/nativefiledialog-extended/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

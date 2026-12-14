@@ -155,6 +155,7 @@ end
 function M.component(spec)
     assert(type(spec) == "table" and spec.lib_name, "llvm-project/_common.lua: component spec requires lib_name")
     return {
+        resolve_inputs = M.resolve_inputs,
         build = function(ctx)
             -- Non-source OS channel mode (`apt`/`dnf`/`brew`/`pacman`): ZERO compiler/CMake/source needed!
             if ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.provider then
@@ -429,6 +430,7 @@ end
 -- L0 Canonical LLVM Config Header Generator (ZERO C++ compilation!).
 function M.llvm_config()
     return {
+        resolve_inputs = M.resolve_inputs,
         build = function(ctx)
             local fs = ctx.fs
             local macrosDoc = load_macros(ctx)
@@ -522,6 +524,7 @@ end
 -- L0 Canonical Clang Config Header Generator (ZERO C++ compilation!).
 function M.clang_config()
     return {
+        resolve_inputs = M.resolve_inputs,
         build = function(ctx)
             local fs = ctx.fs
             local macrosDoc = load_macros(ctx)
@@ -582,6 +585,12 @@ function M.clang_config()
             }
         end,
     }
+end
+
+function M.resolve_inputs(ctx)
+    if ctx.has and ctx.has("plugins/recipe") then
+        return ctx.use("plugins/recipe").resolve_inputs(ctx)
+    end
 end
 
 return M

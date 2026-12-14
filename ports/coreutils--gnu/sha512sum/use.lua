@@ -1,2 +1,19 @@
+-- Active dual-contract `use.lua` (§9.2: `consume` for dev/build + `activate` for runtime)
 local util = require("gcpkg.util")
-return { activate = function(ctx, env, m) if not m or not m.prefix then return end; local sep = util.path_sep(); local binDir = (type(m.binaries) == "table" and m.binaries[1]) or util.join(m.prefix, "bin"); env.PATH = (env.PATH and env.PATH ~= "") and (binDir .. sep .. env.PATH) or binDir end }
+local function prepend(env, key, val)
+    if not val or val == "" then return end
+    local sep = util.path_sep()
+    env[key] = (env[key] and env[key] ~= "") and (val .. sep .. env[key]) or val
+end
+return {
+    consume = function(ctx, env, m)
+        if not m or not m.prefix then return end
+        local binDir = (type(m.binaries) == "table" and m.binaries[1]) or util.join(m.prefix, "bin")
+        prepend(env, "PATH", binDir)
+    end,
+    activate = function(ctx, env, m)
+        if not m or not m.prefix then return end
+        local binDir = (type(m.binaries) == "table" and m.binaries[1]) or util.join(m.prefix, "bin")
+        prepend(env, "PATH", binDir)
+    end,
+}

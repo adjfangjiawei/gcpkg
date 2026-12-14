@@ -7,6 +7,7 @@ homepage: https://wayland.freedesktop.org/
 description: Modular Wayland umbrella composing atomic wayland-scanner, wayland-client, wayland-server, and wayland-cursor
 url_template: https://gitlab.freedesktop.org/wayland/wayland/-/archive/{version}/wayland-{version}.tar.gz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

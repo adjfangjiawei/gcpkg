@@ -7,6 +7,7 @@ homepage: https://www.alsa-project.org
 description: ALSA userspace library
 url_template: https://www.alsa-project.org/files/pub/lib/alsa-lib-{version}.tar.bz2
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

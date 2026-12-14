@@ -5,6 +5,7 @@ version_range: 1.0.0..99.99.99
 license: Apache-2.0
 homepage: https://www.openssl.org
 description: Modular umbrella bundle for C/C++ cryptography libraries (openssl, mbedtls, libsodium, blake3, monocypher, argon2,
+compat_ring: 1
   liboqs)
 default_mode: source
 modes:

@@ -1,5 +1,6 @@
 -- Active `use.lua` for `ports/zig--ziglang`: exposes zig binary & isolated per-build cache directory hints.
 local util = require("gcpkg.util")
+local _mod = (function()
 return {
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
@@ -15,4 +16,9 @@ return {
             env.ZIG_GLOBAL_CACHE_DIR = util.join(ctx.build_dir, ".zig-global-cache")
         end
     end,
+}
+end)()
+return {
+    consume = _mod.consume or _mod.activate,
+    activate = _mod.activate,
 }

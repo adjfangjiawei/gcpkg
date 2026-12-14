@@ -7,6 +7,7 @@ homepage: https://recastnav.com
 description: DetourCrowd local steering and crowd simulation (atomic component)
 url_template: https://codeload.github.com/recastnavigation/recastnavigation/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

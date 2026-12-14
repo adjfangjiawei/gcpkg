@@ -7,6 +7,7 @@ homepage: https://github.com/CLIUtils/CLI11
 description: Header-only C++11/17 command-line parser with subcommands, validators, and config files
 url_template: https://codeload.github.com/CLIUtils/CLI11/tar.gz/refs/tags/v{version}
 abi_surface: header
+compat_ring: 0
 stdlib_support:
 - libstdc++
 - libc++

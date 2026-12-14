@@ -6,6 +6,7 @@ license: BSD-3-Clause
 homepage: https://www.chromium.org
 description: Chromium cc atomic AsyncLayerTreeFrameSink Mojo bridge
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

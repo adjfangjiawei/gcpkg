@@ -5,6 +5,11 @@ local util = require("gcpkg.util")
 local yaml = require("gcpkg.yaml")
 
 return {
+    resolve_inputs = function(ctx)
+        if ctx.has and ctx.has("plugins/recipe") then
+            return ctx.use("plugins/recipe").resolve_inputs(ctx)
+        end
+    end,
     build = function(ctx)
         local fs = ctx.fs
         local acq = ctx.use("plugins/acquire/source-acquire")

@@ -7,6 +7,7 @@ homepage: https://github.com/libsdl-org/SDL_image
 description: Image loading library for SDL2 (PNG, JPEG, WebP, BMP, TGA, GIF)
 url_template: https://codeload.github.com/libsdl-org/SDL_image/tar.gz/refs/tags/release-{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

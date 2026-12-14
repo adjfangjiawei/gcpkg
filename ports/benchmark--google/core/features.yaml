@@ -7,12 +7,14 @@ homepage: "https://github.com/google/benchmark"
 description: "Atomic Google Benchmark registration & runner core (5 source files)"
 url_template: "https://codeload.github.com/google/benchmark/tar.gz/refs/tags/v{version}"
 abi_surface: cxx
+compat_ring: 2
 stdlib_support: [libstdc++, libc++]
 default_mode: source
 modes:
   source:
     source:
       url: "https://codeload.github.com/google/benchmark/tar.gz/refs/tags/v1.10.0"
+      sha256: "acc5c7c0fbed855c4aaa2d7c3c36fb82b0c15c28f4e151e3f679c2fc0aa404af"
       strip: 1
       extract_paths:
         - "*/src/*.h"

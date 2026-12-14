@@ -1,5 +1,6 @@
 -- Active `use.lua` for `sys-ports/brew-cli`: disables Homebrew auto-update & analytics during package queries.
 local util = require("gcpkg.util")
+local _mod = (function()
 return {
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
@@ -12,4 +13,9 @@ return {
             ctx.tools.brew = m.bin_map.brew
         end
     end,
+}
+end)()
+return {
+    consume = _mod.consume or _mod.activate,
+    activate = _mod.activate,
 }

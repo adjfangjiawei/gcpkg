@@ -7,6 +7,7 @@ homepage: https://systemd.io
 description: 'systemd: libsystemd/libudev and the system/service manager'
 url_template: https://github.com/systemd/systemd/archive/refs/tags/v{version}.tar.gz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

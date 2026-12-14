@@ -7,6 +7,7 @@ homepage: https://docs.gtk.org/glib/
 description: Modular GLib umbrella composing atomic glib-core, gmodule, gobject, and gio
 url_template: https://download.gnome.org/sources/glib/{major_minor}/glib-{version}.tar.xz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

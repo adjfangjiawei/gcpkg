@@ -7,6 +7,7 @@ homepage: https://www.boost.org/libs/smart_ptr/
 description: Boost.SmartPtr smart pointer classes (shared_ptr, intrusive_ptr, local_shared_ptr) (atomic)
 url_template: https://codeload.github.com/boostorg/smart_ptr/tar.gz/refs/tags/boost-{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

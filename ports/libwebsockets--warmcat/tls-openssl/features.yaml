@@ -6,6 +6,7 @@ license: "MIT"
 homepage: "https://libwebsockets.org"
 description: "libwebsockets OpenSSL TLS transport backend atomic archive (links owning ports/openssl/ssl + crypto)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

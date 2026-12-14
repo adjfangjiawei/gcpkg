@@ -7,6 +7,7 @@ homepage: "https://sourceware.org/bzip2/"
 description: "Atomic bzip2, bunzip2, bzcat, and bzip2recover CLI utilities (links ports/bzip2--sourceware/libbz2)"
 url_template: "https://sourceware.org/pub/bzip2/bzip2-{version}.tar.gz"
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: source
 modes:

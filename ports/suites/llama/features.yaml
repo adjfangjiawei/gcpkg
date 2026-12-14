@@ -5,6 +5,7 @@ version_range: 1.0.0..99.99.99
 license: MIT
 homepage: https://github.com/ggml-org
 description: GGML inference ecosystem umbrella (ggml tensor core + llama-cpp + whisper-cpp)
+compat_ring: 1
 default_mode: source
 modes:
   source:

@@ -7,6 +7,7 @@ homepage: https://github.com/corrosion-rs/corrosion
 description: Corrosion CMake/Rust bridge source port for Ada benchmarks
 url_template: https://codeload.github.com/corrosion-rs/corrosion/tar.gz/refs/tags/v{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   tests:

@@ -6,6 +6,7 @@ license: "LGPL-2.0-or-later"
 homepage: "https://github.com/containers/bubblewrap"
 description: "Unprivileged Linux user-namespace sandboxing tool (bwrap) — ZERO Meson pure-C atomic build"
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 when: { kernel: "linux" }
 default_mode: external

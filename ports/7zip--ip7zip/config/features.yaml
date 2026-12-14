@@ -6,6 +6,7 @@ license: "LGPL-2.1-or-later"
 homepage: "https://www.7-zip.org"
 description: "L0 pure-platform config & normalized header tree for 7-Zip atoms (patches C/Blake2.h -> libb2, C/Xxh64.h -> xxhash)"
 abi_surface: c
+compat_ring: 1
 exports_link_artifacts: false
 default_mode: source
 modes:

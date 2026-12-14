@@ -6,6 +6,7 @@ license: "0BSD"
 homepage: "https://www.chromium.org"
 description: "Reusable gcpkg Lua build rules for atomic Chromium/ANGLE GN component ports"
 exports_link_artifacts: false
+compat_ring: 0
 default_mode: source
 modes:
   source:

@@ -7,6 +7,7 @@ homepage: "https://www.libssh2.org"
 description: "Atomic libssh2 OpenSSL cryptographic backend (ciphers, MACs, PEM, ChaCha20-Poly1305, bcrypt PBKDF)"
 url_template: "https://www.libssh2.org/download/libssh2-{version}.tar.gz"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

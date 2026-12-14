@@ -1,0 +1,21 @@
+schema: 2
+lua_api: "1.0"
+port: plugins/policy/atomic
+version: "1.0.0"
+version_range: "1.0.0..2.99.99"
+license: "MIT"
+homepage: "https://gcpkg.dev"
+description: "Installable atomic-granularity policy plugin (`gcpkg check --policy atomic`, §8.11 Contract 10)"
+artifact_profile: none
+compat_ring: 0
+exports_link_artifacts: false
+provides:
+  - "@check-policy:atomic"
+plugin:
+  entry: "share/gcpkg/plugin.lua"
+default_mode: source
+modes:
+  source:
+    build_dependencies: []
+    runtime_dependencies: []
+features: {}

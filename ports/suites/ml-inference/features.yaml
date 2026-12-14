@@ -5,6 +5,7 @@ version_range: 1.0.0..99.99.99
 license: MIT
 homepage: https://github.com/ggml-org/llama.cpp
 description: Modular umbrella bundle for on-device ML/AI inference and vector search (hnswlib, nanoflann, eigen, openblas,
+compat_ring: 1
   ncnn, llama-cpp, whisper-cpp)
 default_mode: source
 modes:

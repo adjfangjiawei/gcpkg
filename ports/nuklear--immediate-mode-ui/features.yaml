@@ -7,6 +7,7 @@ homepage: https://github.com/Immediate-Mode-UI/Nuklear
 description: Single-header ANSI C immediate-mode cross-platform GUI library (nuklear.h)
 url_template: https://codeload.github.com/Immediate-Mode-UI/Nuklear/tar.gz/refs/tags/{version}
 abi_surface: header
+compat_ring: 0
 options:
   include_fixed_types:
     type: bool

@@ -6,6 +6,7 @@ license: "LGPL-2.1-or-later"
 homepage: "https://www.7-zip.org"
 description: "Atomic 7-Zip console CLI (7zz / 7z) compiling ONLY UI/Common + UI/Console and linking enabled atomic codec/format libraries (ZERO Bundles/Alone2/makefile.gcc)"
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: source
 modes:

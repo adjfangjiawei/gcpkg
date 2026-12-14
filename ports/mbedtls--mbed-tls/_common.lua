@@ -21,12 +21,31 @@
 --      install-channel ports (`[system]`, `[apt]`, `[dnf]`, `[brew]`,
 --      `[pacman]`, `[vcpkg]`).
 
-local recipe = require("gcpkg.recipe")
-local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
-local atomic = require("gcpkg.atomic")
-local cc = require("gcpkg.build.cc")
-local channels = require("gcpkg.channels")
+local recipe, fs, atomic, cc, channels
+local function _bind_ctx(ctx)
+    fs = ctx.fs
+    recipe = ctx.has and ctx.has("plugins/recipe") and ctx.use("plugins/recipe") or nil
+    atomic = recipe and recipe.atomic or nil
+    cc = ctx.has and ctx.has("plugins/systems/cc") and ctx.use("plugins/systems/cc") or nil
+    channels = {
+        selected_os_feature = function()
+            if ctx.mode and ctx.mode ~= "source" and ctx.mode ~= "builtin" then return ctx.mode end
+            return nil
+        end,
+        resolve = function(name)
+            if ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.provider then
+                return ctx.use(ctx.mode_def.channel.provider)
+            end
+            return ctx.use("plugins/channels/" .. tostring(name))
+        end,
+        install_pkg = function(c, spec)
+            if recipe and recipe.install_channel then return recipe.install_channel(c) end
+            local ch = c.use(c.mode_def.channel.provider)
+            return (ch.install or ch.install_pkg)(c, spec or c.mode_def.channel, { version_range = c.doc and c.doc.version_range })
+        end,
+    }
+end
 
 local M = {}
 
@@ -392,7 +411,8 @@ function M.module_port(opts)
     local mod = assert(opts.mod, "mbedtls module_port requires mod")
     local libName = assert(opts.lib_name, "mbedtls module_port requires lib_name")
 
-    local portDef = recipe.cmake {
+    local function build_cmake_spec()
+        return recipe.cmake {
         pre_build = function(ctx)
             local portName = ctx.name
             local meta = read_upstream_meta(ctx, portName)
@@ -665,23 +685,30 @@ install(FILES "${CMAKE_BINARY_DIR}/%s.pc"
             binaries = {},
         },
     }
-
-    local cmakeBuild = portDef.build
-    portDef.build = function(ctx)
-        local on = ctx.features and ctx.features.enabled or {}
-        local osCh = channels.selected_os_feature(on, ctx.ports)
-        if osCh then
-            return install_via_channel(ctx, mod, libName, osCh)
-        end
-        if on["vcpkg"] then
-            return install_via_channel(ctx, mod, libName, "vcpkg")
-        end
-        if on["cc"] then
-            return build_via_cc(ctx, opts)
-        end
-        return cmakeBuild(ctx)
     end
-    return portDef
+
+    return {
+        resolve_inputs = function(ctx)
+            if ctx.has and ctx.has("plugins/recipe") then
+                return ctx.use("plugins/recipe").resolve_inputs(ctx)
+            end
+        end,
+        build = function(ctx)
+            _bind_ctx(ctx)
+            local on = ctx.features and ctx.features.enabled or {}
+            local osCh = channels.selected_os_feature(on, ctx.ports)
+            if osCh then
+                return install_via_channel(ctx, mod, libName, osCh)
+            end
+            if on["vcpkg"] then
+                return install_via_channel(ctx, mod, libName, "vcpkg")
+            end
+            if on["cc"] then
+                return build_via_cc(ctx, opts)
+            end
+            return build_cmake_spec().build(ctx)
+        end,
+    }
 end
 
 -- Zero-rebuild umbrella port: installs relocatable `MbedTLSConfig.cmake`
@@ -689,7 +716,13 @@ end
 -- All static metadata comes from `ports/mbedtls--mbed-tls/features.yaml`.
 function M.umbrella_port()
     return {
+        resolve_inputs = function(ctx)
+            if ctx.has and ctx.has("plugins/recipe") then
+                return ctx.use("plugins/recipe").resolve_inputs(ctx)
+            end
+        end,
         build = function(ctx)
+            _bind_ctx(ctx)
             local ver = assert(ctx.version, ctx.name .. ": missing version in features.yaml")
             local cmakeDir = util.join(ctx.prefix, "lib", "cmake", "MbedTLS")
             fs.mkdirs(cmakeDir)

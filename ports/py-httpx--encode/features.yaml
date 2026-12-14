@@ -7,6 +7,7 @@ homepage: https://www.python-httpx.org
 description: Next-generation sync/async HTTP client for Python
 url_template: https://codeload.github.com/encode/httpx/tar.gz/refs/tags/{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   verbose:

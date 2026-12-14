@@ -7,6 +7,7 @@ homepage: https://www.boost.org/libs/function/
 description: Boost.Function polymorphic function wrapper (official boostorg/function atomic port)
 url_template: https://codeload.github.com/boostorg/function/tar.gz/refs/tags/boost-{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

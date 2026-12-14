@@ -17,6 +17,7 @@ license: "Zlib"
 homepage: "https://zlib.net"
 description: "Atomic Adler-32 checksum algorithm (adler32.c)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

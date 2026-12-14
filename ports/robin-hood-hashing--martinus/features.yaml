@@ -7,6 +7,7 @@ homepage: https://github.com/martinus/robin-hood-hashing
 description: Header-only fast and memory-efficient C++ unordered flat/node hash map and set
 url_template: https://codeload.github.com/martinus/robin-hood-hashing/tar.gz/refs/tags/{version}
 abi_surface: header
+compat_ring: 0
 stdlib_support:
 - libstdc++
 - libc++

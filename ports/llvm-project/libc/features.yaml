@@ -7,6 +7,7 @@ homepage: https://libc.llvm.org
 description: LLVM C Standard Library implementation (libc/)
 url_template: https://github.com/llvm/llvm-project/releases/download/llvmorg-{version}/llvm-project-{version}.src.tar.xz
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

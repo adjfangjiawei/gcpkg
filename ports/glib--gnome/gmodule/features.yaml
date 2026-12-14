@@ -7,6 +7,7 @@ homepage: "https://docs.gtk.org/glib/"
 description: "GLib atomic dynamic module loader (libgmodule-2.0 — 4 .c files, links atomic core)"
 url_template: "https://download.gnome.org/sources/glib/2.90/glib-{version}.tar.xz"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

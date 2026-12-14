@@ -7,6 +7,7 @@ homepage: https://buf.build
 description: Modern Protocol Buffers build, lint, breaking-change detection, and codegen CLI
 url_template: https://codeload.github.com/bufbuild/buf/tar.gz/refs/tags/v{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   race:

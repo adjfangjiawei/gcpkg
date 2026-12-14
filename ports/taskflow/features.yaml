@@ -7,6 +7,7 @@ homepage: https://github.com/taskflow/taskflow
 description: Header-only C++ parallel task programming library
 url_template: https://codeload.github.com/taskflow/taskflow/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

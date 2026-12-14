@@ -7,6 +7,7 @@ homepage: https://zeromq.org
 description: ZeroMQ lightweight high-performance asynchronous messaging library
 url_template: https://github.com/zeromq/libzmq/releases/download/v{version}/zeromq-{version}.tar.gz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

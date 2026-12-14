@@ -1,6 +1,7 @@
 -- Active `use.lua` for `ports/dav1d--videolan` (C/C++ library [dav1d] + CLI tools):
 -- Exports headers, libraries, pkg-config, CMake prefix, runtime loader path (for shared builds), and bin PATH.
 local util = require("gcpkg.util")
+local _mod = (function()
 return {
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
@@ -23,4 +24,9 @@ return {
             ctx.tools["dav1d"] = util.join(binDir, "dav1d" .. ext)
         end
     end,
+}
+end)()
+return {
+    consume = _mod.consume or _mod.activate,
+    activate = _mod.activate,
 }

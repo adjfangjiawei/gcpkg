@@ -6,6 +6,7 @@ license: "bzip2-1.0.6"
 homepage: "https://sourceware.org/bzip2/"
 description: "Thin-assembled standard libbz2 (.a/.so) merging pre-built tables + huffman + compress + decompress + bzlib atoms (ZERO C recompilation)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   external:

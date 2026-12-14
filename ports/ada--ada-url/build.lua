@@ -22,11 +22,33 @@
 -- search, no configure-time download, no disabled test/example/data file.
 -- This port is NOT claimed as a 346-port final audit.
 
-local recipe = require("gcpkg.recipe")
-local fs = require("gcpkg.fs")
-local triplet = require("gcpkg.triplet")
-local helpers = require("gcpkg.port_helpers")
-
+return {
+    resolve_inputs = function(ctx)
+        if ctx.has and ctx.has("plugins/recipe") then
+            return ctx.use("plugins/recipe").resolve_inputs(ctx)
+        end
+    end,
+    build = function(ctx)
+        if ctx.mode and ctx.mode ~= "source" and ctx.mode ~= "builtin" then
+            if ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.provider then
+                local _ch = ctx.use(ctx.mode_def.channel.provider)
+                return (_ch.install or _ch.install_pkg)(ctx, ctx.mode_def.channel, { version_range = ctx.doc and ctx.doc.version_range })
+            elseif ctx.mode == "external" then
+                return ctx.use("plugins/channels/external").bind_external(ctx, (ctx.mode_def and ctx.mode_def.probe) or {})
+            end
+        end
+        local recipe = ctx.use("plugins/recipe")
+        local fs = ctx.fs
+        local _th = ctx.use("plugins/recipe").helpers
+        local triplet = {
+            facts = function() return _th.facts(ctx) end,
+            scalar = function(k, d) return _th.scalar(ctx, k, d) end,
+            kernel_at_least = function(a, b) return _th.kernel_at_least(ctx, b and (tostring(a) .. "." .. tostring(b)) or tostring(a)) end,
+            autotools_args = function() return _th.autotools_args(ctx) end,
+            lua = function(e) return _th.lua(ctx, e) end,
+        }
+        local helpers = ctx.use("plugins/recipe").helpers
+        local _spec = (function()
 local CPM_SHIM = [==[
 # gcpkg local CPM shim.  Replaces the upstream network bootstrap
 # with source-built gcpkg ports: no network, no git probe, no find_* search.
@@ -350,4 +372,10 @@ return recipe.cmake {
       libs = { "ada" },
       binaries = { "@PREFIX@/bin" },
     },
+}
+        end)()
+        if type(_spec) == "function" then return _spec(ctx) end
+        if type(_spec) == "table" and type(_spec.build) == "function" then return _spec.build(ctx) end
+        return _spec
+    end,
 }

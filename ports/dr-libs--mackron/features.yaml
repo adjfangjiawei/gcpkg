@@ -7,6 +7,7 @@ homepage: https://github.com/mackron/dr_libs
 description: Modular dr_libs umbrella composing atomic wav, mp3, and flac single-header C codecs (zero rebuild)
 url_template: https://codeload.github.com/mackron/dr_libs/tar.gz/refs/heads/{version}
 abi_surface: header
+compat_ring: 0
 default_mode: source
 modes:
   source:

@@ -7,6 +7,7 @@ homepage: https://dbus.freedesktop.org
 description: D-Bus message bus library
 url_template: https://dbus.freedesktop.org/releases/dbus/dbus-{version}.tar.xz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

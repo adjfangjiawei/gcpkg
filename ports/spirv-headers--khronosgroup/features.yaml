@@ -6,6 +6,7 @@ license: MIT
 homepage: https://github.com/KhronosGroup/SPIRV-Headers
 description: Khronos SPIR-V header files (unified1 C/C++ headers and JSON grammars)
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

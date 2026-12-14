@@ -17,6 +17,7 @@ license: "Zlib"
 homepage: "https://zlib.net"
 description: "L0 canonical public headers for zlib (zlib.h, zconf.h; zero compilation)"
 abi_surface: header
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: source
 modes:

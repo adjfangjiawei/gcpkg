@@ -7,6 +7,7 @@ homepage: "https://github.com/numactl/numactl"
 description: "NUMA policy C library (libnuma — direct cc compilation, zero Autotools/CLI pruning)"
 url_template: "https://github.com/numactl/numactl/releases/download/v{version}/numactl-{version}.tar.gz"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

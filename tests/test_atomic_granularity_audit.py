@@ -203,12 +203,6 @@ EXEMPT_VENDORING = {
     "ports/mbedtls--mbed-tls/crypto/features.yaml": "Upstream MbedTLS internal 3rdparty/{everest,p256-m} extract_paths.",
     "ports/rust-crates-vendor--gcpkg/build.lua": "Offline Cargo crate vendor bundle port (purpose IS Cargo vendor mirror).",
     "ports/utf8-range--protocolbuffers/features.yaml": "Extracts utf8_range itself from protobuf's third_party/utf8_range subdir.",
-    # Tracked real vendoring backlog (MUST be unvendored in upcoming port refactors!)
-    "ports/inja--pantor/build.lua": "BACKLOG(VENDOR): remove vendored nlohmann/json check and strictly consume ports/nlohmann-json--nlohmann.",
-    "ports/inja--pantor/features.yaml": "BACKLOG(VENDOR): remove use-embedded-json (-DINJA_USE_EMBEDDED_JSON=ON) and require ports/nlohmann-json--nlohmann.",
-    "ports/nlohmann-json--nlohmann/build.lua": "BACKLOG(VENDOR): switch test suite from tarball thirdparty/doctest to Store ports/doctest.",
-    "ports/tomlplusplus--marzer/build.lua": "BACKLOG(VENDOR): disable -Duse_vendored_libs=true and link Store ports/catch2--catchorg.",
-    "sys-ports/util-linux/libblkid/build.lua": "BACKLOG(VENDOR): unvendor lib/xxhash.c and consume Store ports/xxhash--cyan4973.",
 }
 
 

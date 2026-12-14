@@ -7,6 +7,7 @@ homepage: https://github.com/google/snappy
 description: Fast compression/decompression
 url_template: https://codeload.github.com/google/snappy/tar.gz/refs/tags/{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

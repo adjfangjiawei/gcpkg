@@ -7,6 +7,7 @@ homepage: https://clang.llvm.org
 description: Clang CLI tools umbrella composing atomic clang-tblgen, clang driver,
   and clang-format
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: source
 modes:

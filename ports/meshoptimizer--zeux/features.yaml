@@ -7,6 +7,7 @@ homepage: https://github.com/zeux/meshoptimizer
 description: Mesh optimization and simplification library
 url_template: https://codeload.github.com/zeux/meshoptimizer/tar.gz/refs/tags/{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

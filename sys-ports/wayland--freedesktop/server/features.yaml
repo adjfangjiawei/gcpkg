@@ -7,6 +7,7 @@ homepage: "https://wayland.freedesktop.org/"
 description: "Wayland atomic libwayland-server library (direct cc + @host wayland-scanner, zero Meson)"
 url_template: "https://gitlab.freedesktop.org/wayland/wayland/-/releases/{version}/downloads/wayland-{version}.tar.xz"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

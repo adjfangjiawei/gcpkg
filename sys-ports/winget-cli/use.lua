@@ -1,5 +1,6 @@
 -- Active `use.lua` for `sys-ports/winget-cli`: exposes Windows `winget` wrapper.
 local util = require("gcpkg.util")
+local _mod = (function()
 return {
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
@@ -9,4 +10,9 @@ return {
             ctx.tools.winget = m.bin_map.winget
         end
     end,
+}
+end)()
+return {
+    consume = _mod.consume or _mod.activate,
+    activate = _mod.activate,
 }

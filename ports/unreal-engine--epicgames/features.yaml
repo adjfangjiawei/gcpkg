@@ -6,6 +6,7 @@ license: Proprietary
 homepage: https://www.unrealengine.com
 description: Epic Games Unreal Engine 5 SDK & UnrealBuildTool (future mega-ecosystem governance item)
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   sdk_home:

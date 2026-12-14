@@ -1,5 +1,6 @@
 -- Active `use.lua` for `sys-ports/macports-cli`: exposes isolated MacPorts `port` CLI.
 local util = require("gcpkg.util")
+local _mod = (function()
 return {
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
@@ -9,4 +10,9 @@ return {
             ctx.tools.port = m.bin_map.port
         end
     end,
+}
+end)()
+return {
+    consume = _mod.consume or _mod.activate,
+    activate = _mod.activate,
 }

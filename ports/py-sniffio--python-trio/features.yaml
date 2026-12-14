@@ -7,6 +7,7 @@ homepage: https://github.com/python-trio/sniffio
 description: Sniff out which async library your Python code is running under
 url_template: https://codeload.github.com/python-trio/sniffio/tar.gz/refs/tags/v{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   compile_bytecode:

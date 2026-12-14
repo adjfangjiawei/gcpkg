@@ -6,6 +6,7 @@ license: GPL-3.0-or-later
 homepage: https://www-fourier.univ-grenoble-alpes.fr/~parisse/giac.html
 description: Giac / Xcas general-purpose computer algebra system C++ library and CLI
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

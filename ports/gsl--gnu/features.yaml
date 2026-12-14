@@ -7,6 +7,7 @@ homepage: https://www.gnu.org/software/gsl/
 description: GNU Scientific Library suite (meta umbrella over libgsl + gsl-cli)
 url_template: https://ftp.gnu.org/gnu/gsl/gsl-{version}.tar.gz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

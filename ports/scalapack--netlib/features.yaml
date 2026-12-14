@@ -6,6 +6,7 @@ license: BSD-3-Clause
 homepage: https://www.netlib.org/scalapack/
 description: ScaLAPACK distributed-memory high-performance linear algebra library
 abi_surface: c
+compat_ring: 1
 compiler_policy: gcc-only
 default_mode: source
 modes:

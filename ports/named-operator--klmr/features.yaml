@@ -6,6 +6,7 @@ license: Apache-2.0
 homepage: https://github.com/klmr/named-operator
 description: Header-only C++ named infix operators library
 abi_surface: header-only
+compat_ring: 1
 default_mode: source
 modes:
   source:

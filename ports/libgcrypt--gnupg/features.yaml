@@ -7,6 +7,7 @@ homepage: https://gnupg.org/software/libgcrypt/
 description: GNU cryptographic library
 url_template: https://gnupg.org/ftp/gcrypt/libgcrypt/libgcrypt-{version}.tar.bz2
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

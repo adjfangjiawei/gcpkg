@@ -7,6 +7,7 @@ homepage: https://pkg.go.dev/golang.org/x/tools/gopls
 description: Official Go language server (LSP)
 url_template: https://codeload.github.com/golang/tools/tar.gz/refs/tags/gopls/v{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   strip_symbols:

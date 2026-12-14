@@ -7,6 +7,7 @@ homepage: https://github.com/boost-ext/ut
 description: Single-header C++20 micro unit-testing framework (boost::ut)
 url_template: https://codeload.github.com/boost-ext/ut/tar.gz/refs/tags/v{version}
 abi_surface: header
+compat_ring: 0
 stdlib_support:
 - libstdc++
 - libc++

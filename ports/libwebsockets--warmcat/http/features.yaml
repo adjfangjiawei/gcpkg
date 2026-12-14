@@ -6,6 +6,7 @@ license: "MIT"
 homepage: "https://libwebsockets.org"
 description: "libwebsockets HTTP/1.1 + HTTP/2 (HPACK) client/server roles atomic archive"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

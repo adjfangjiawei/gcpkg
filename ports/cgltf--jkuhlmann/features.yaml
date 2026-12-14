@@ -7,6 +7,7 @@ homepage: https://github.com/jkuhlmann/cgltf
 description: Single-file glTF 2.0 loader and writer
 url_template: https://codeload.github.com/jkuhlmann/cgltf/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

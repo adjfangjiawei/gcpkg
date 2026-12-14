@@ -6,6 +6,7 @@ license: "MIT"
 homepage: "https://www.freedesktop.org/wiki/Software/fontconfig/"
 description: "Hermetic per-instance Fontconfig configuration synthesizer (aggregates ctx.font_dirs into ctx.instance_dir/fonts.conf)"
 exports_link_artifacts: false
+compat_ring: 0
 default_mode: source
 modes:
   source:

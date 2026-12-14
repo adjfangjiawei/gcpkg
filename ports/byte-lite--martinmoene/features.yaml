@@ -7,6 +7,7 @@ homepage: https://github.com/martinmoene/byte-lite
 description: Single-file header-only C++17 std::byte backport for C++98/11/14/17 (nonstd::byte)
 url_template: https://codeload.github.com/martinmoene/byte-lite/tar.gz/refs/tags/v{version}
 abi_surface: header
+compat_ring: 0
 stdlib_support:
 - libstdc++
 - libc++

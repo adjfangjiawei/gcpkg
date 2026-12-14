@@ -6,6 +6,7 @@ license: MIT
 homepage: https://github.com/BaderLab/ecuda
 description: STL-style C++ abstractions and containers for CUDA GPU programming
 abi_surface: header-only
+compat_ring: 1
 default_mode: source
 modes:
   source:

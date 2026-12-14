@@ -7,6 +7,7 @@ homepage: https://github.com/DaveGamble/cJSON
 description: Umbrella meta port composing atomic cjson-core + optional cjson-utils (zero rebuild)
 url_template: https://codeload.github.com/DaveGamble/cJSON/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

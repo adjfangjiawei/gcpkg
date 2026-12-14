@@ -1,4 +1,4 @@
-name: date-01-calendar-and-format
-version: 0.1.0
+name: 01-calendar-and-format
+version: "1.0.0"
 dependencies:
-  - date--howardhinnant
+  - "ports/date--howardhinnant"

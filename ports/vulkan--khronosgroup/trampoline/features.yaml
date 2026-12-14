@@ -6,6 +6,7 @@ license: "Apache-2.0"
 homepage: "https://github.com/KhronosGroup/Vulkan-Loader"
 description: "Atomic Vulkan-Loader core trampoline/terminator dispatch unit (3 source files)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

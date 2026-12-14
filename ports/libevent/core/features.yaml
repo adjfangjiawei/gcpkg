@@ -7,6 +7,7 @@ homepage: https://libevent.org/
 description: libevent atomic core event loop, timers, signals, and bufferevent library
 url_template: https://github.com/libevent/libevent/releases/download/release-{version}-stable/libevent-{version}-stable.tar.gz
 abi_surface: c
+compat_ring: 1
 options:
   disable_debug_mode:
     type: bool

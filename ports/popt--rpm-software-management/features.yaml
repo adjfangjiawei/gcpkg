@@ -7,6 +7,7 @@ homepage: https://github.com/rpm-software-management/popt
 description: Command line option parsing library
 url_template: https://github.com/rpm-software-management/popt/archive/refs/tags/popt-{version}-release.tar.gz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

@@ -1,5 +1,6 @@
 -- Active `use.lua` for `ports/mercurial`: exposes hg tool and deterministic UTF-8 encoding.
 local util = require("gcpkg.util")
+local _mod = (function()
 return {
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
@@ -12,4 +13,9 @@ return {
             ctx.tools.hg = util.join(binDir, "hg" .. ext)
         end
     end,
+}
+end)()
+return {
+    consume = _mod.consume or _mod.activate,
+    activate = _mod.activate,
 }

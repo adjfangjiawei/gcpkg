@@ -7,6 +7,7 @@ homepage: https://boostorg.github.io/hana/
 description: Your standard library for metaprogramming (Boost.Hana)
 url_template: https://github.com/boostorg/hana/archive/refs/tags/v{version}.tar.gz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

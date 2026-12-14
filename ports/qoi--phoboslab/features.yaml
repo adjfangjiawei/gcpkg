@@ -7,6 +7,7 @@ homepage: https://github.com/phoboslab/qoi
 description: Modular QOI umbrella composing atomic qoi--phoboslab/headers (default) and optional qoi--phoboslab/cli (qoiconv)
 url_template: https://codeload.github.com/phoboslab/qoi/tar.gz/refs/heads/{version}
 abi_surface: header
+compat_ring: 0
 default_mode: source
 modes:
   source:

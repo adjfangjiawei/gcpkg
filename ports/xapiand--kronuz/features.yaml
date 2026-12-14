@@ -6,6 +6,7 @@ license: MIT
 homepage: https://github.com/Kronuz/Xapiand
 description: Modern highly available distributed RESTful search and storage engine in C++
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

@@ -7,6 +7,7 @@ homepage: https://ffmpeg.org
 description: FFmpeg atomic libswscale image scaling and pixel-format conversion library
 url_template: https://ffmpeg.org/releases/ffmpeg-{version}.tar.xz
 abi_surface: c
+compat_ring: 1
 options:
   asm:
     type: bool

@@ -7,6 +7,7 @@ homepage: https://github.com/schollz/croc
 description: Easily and securely send files and folders between any two computers
 url_template: https://codeload.github.com/schollz/croc/tar.gz/refs/tags/v{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   strip_symbols:

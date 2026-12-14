@@ -7,6 +7,7 @@ homepage: https://www.videolan.org/developers/x264.html
 description: x264 static encoder pinned to latest upstream snapshot, source-built for FFmpeg
 url_template: https://code.videolan.org/videolan/x264/-/archive/{version}/x264-{version}.tar.gz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

@@ -1,28 +1,16 @@
--- Active `use.lua` for `ports/brotli--google/dec`: exposes brotli decoder headers, lib, pkg-config, and CMake prefix.
+-- Active dual-contract `use.lua` (§9.2: `consume` for dev/build + `activate` for runtime)
 local util = require("gcpkg.util")
+local function prepend(env, key, val)
+    if not val or val == "" then return end
+    local sep = util.path_sep()
+    env[key] = (env[key] and env[key] ~= "") and (val .. sep .. env[key]) or val
+end
 return {
+    consume = function(ctx, env, m)
+        if not m or not m.prefix then return end
+    end,
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
-        local sep = util.path_sep()
-        local isWin = (sep == ";")
-        local incDir = (type(m.includes) == "table" and m.includes[1]) or util.join(m.prefix, "include")
-        local libDir = (type(m.libdirs) == "table" and m.libdirs[1]) or util.join(m.prefix, "lib")
-        local pcDir = util.join(libDir, "pkgconfig")
-        local function prepend(k, v)
-            if not v or v == "" then return end
-            env[k] = (env[k] and env[k] ~= "") and (v .. sep .. env[k]) or v
-        end
-        prepend("CPATH", incDir)
-        prepend("LIBRARY_PATH", libDir)
-        prepend("PKG_CONFIG_PATH", pcDir)
-        prepend("CMAKE_PREFIX_PATH", m.prefix)
-        if m.linkage == "shared" or m.scope == "system" then
-            if isWin then
-                prepend("PATH", libDir)
-            else
-                local hostOs = (ctx and ctx.host_facts and ctx.host_facts.os) or ""
-                prepend((hostOs == "macos" or hostOs == "darwin") and "DYLD_LIBRARY_PATH" or "LD_LIBRARY_PATH", libDir)
-            end
-        end
+        -- Header/interface output requires no runtime path mutation.
     end,
 }

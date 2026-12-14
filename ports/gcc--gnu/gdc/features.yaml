@@ -6,6 +6,7 @@ license: GPL-3.0-with-GCC-exception
 homepage: https://gdcproject.org
 description: GNU D Compiler (GDC) frontend and libgphobos runtime
 abi_surface: tool
+compat_ring: 0
 compiler_policy: gcc-only
 exports_link_artifacts: false
 options:

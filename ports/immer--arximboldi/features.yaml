@@ -7,6 +7,7 @@ homepage: https://github.com/arximboldi/immer
 description: Header-only C++ persistent and immutable data structures
 url_template: https://codeload.github.com/arximboldi/immer/tar.gz/refs/tags/v{version}
 abi_surface: header
+compat_ring: 0
 stdlib_support:
 - libstdc++
 - libc++

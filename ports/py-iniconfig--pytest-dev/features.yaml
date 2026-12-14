@@ -7,6 +7,7 @@ homepage: https://github.com/pytest-dev/iniconfig
 description: Brain-dead simple config-ini parsing for Python
 url_template: https://codeload.github.com/pytest-dev/iniconfig/tar.gz/refs/tags/v{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   verbose:

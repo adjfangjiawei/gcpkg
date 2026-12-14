@@ -1,0 +1,28 @@
+schema: 2
+lua_api: "1.0"
+port: plugins/registry/http
+version: "1.0.0"
+version_range: "1.0.0..2.99.99"
+license: "MIT"
+homepage: "https://gcpkg.dev"
+description: "HTTP/HTTPS remote port registry client (`@port-registry:http`/`https` + `gcpkg registry`, Boundary #80)"
+artifact_profile: none
+compat_ring: 0
+exports_link_artifacts: false
+provides:
+  - "@port-registry:http"
+  - "@port-registry:https"
+plugin:
+  entry: "share/gcpkg/plugin.lua"
+permissions:
+  net: true
+  secrets: ["REGISTRY_TOKEN"]
+default_mode: source
+modes:
+  source:
+    build_dependencies: []
+    runtime_dependencies:
+      - "@http"
+      - "@hash"
+      - "plugins/acquire/proxy"
+features: {}

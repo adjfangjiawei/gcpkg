@@ -7,6 +7,7 @@ homepage: https://www.boost.org/libs/functional/
 description: Boost.Functional function object adaptors (official boostorg/functional atomic port)
 url_template: https://codeload.github.com/boostorg/functional/tar.gz/refs/tags/boost-{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

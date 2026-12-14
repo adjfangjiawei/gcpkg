@@ -7,6 +7,7 @@ homepage: https://nanobench.ankerl.com
 description: Simple, fast, accurate single-header microbenchmarking library for C++ (ankerl::nanobench)
 url_template: https://codeload.github.com/martinus/nanobench/tar.gz/refs/tags/v{version}
 abi_surface: header
+compat_ring: 0
 stdlib_support:
 - libstdc++
 - libc++

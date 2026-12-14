@@ -6,6 +6,7 @@ license: MIT
 homepage: https://www.lua.org
 description: Lua 5.4 umbrella meta-port (liblua + lua-cli)
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

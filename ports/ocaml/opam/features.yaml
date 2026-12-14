@@ -6,6 +6,7 @@ license: LGPL-2.1-only WITH OCaml-LGPL-linking-exception
 homepage: https://opam.ocaml.org
 description: opam OCaml package manager CLI
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: source
 modes:

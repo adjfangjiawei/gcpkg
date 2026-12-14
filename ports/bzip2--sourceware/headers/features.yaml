@@ -7,6 +7,7 @@ homepage: "https://sourceware.org/bzip2/"
 description: "L0 canonical public header for bzip2 (bzlib.h; zero compilation)"
 url_template: "https://sourceware.org/pub/bzip2/bzip2-{version}.tar.gz"
 abi_surface: header
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: source
 modes:

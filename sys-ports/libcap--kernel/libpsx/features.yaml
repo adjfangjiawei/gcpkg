@@ -6,6 +6,7 @@ license: "BSD-3-Clause"
 homepage: "https://sites.google.com/site/fullycapable"
 description: "Atomic Linux POSIX syscall thread synchronization library (libpsx.a/.so) — ZERO Make pure-C build"
 abi_surface: c
+compat_ring: 1
 when: { kernel: "linux" }
 default_mode: source
 modes:

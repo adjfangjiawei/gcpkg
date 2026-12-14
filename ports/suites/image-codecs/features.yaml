@@ -5,6 +5,7 @@ version_range: 1.0.0..99.99.99
 license: Zlib
 homepage: https://libpng.org
 description: Modular umbrella bundle for image codecs (libpng, libjpeg-turbo, libwebp, libtiff, qoi, lodepng, stb-image, stb-image-write,
+compat_ring: 1
   openexr)
 default_mode: source
 modes:

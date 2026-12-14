@@ -6,6 +6,7 @@ license: "Apache-2.0 WITH LLVM-exception"
 homepage: "https://clang.llvm.org"
 description: "L0 canonical Clang generated configuration headers (clang/Config/config.h, clang/Basic/Version.inc; ZERO C++ compilation)"
 abi_surface: header
+compat_ring: 0
 default_mode: source
 modes:
   source:

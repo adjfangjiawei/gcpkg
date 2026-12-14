@@ -1,5 +1,6 @@
 -- Active `use.lua` for `ports/coreutils--gnu/mktemp`: exposes `mktemp` on PATH & `ctx.tools.mktemp`.
 local util = require("gcpkg.util")
+local _mod = (function()
 return {
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
@@ -10,4 +11,9 @@ return {
             ctx.tools.mktemp = util.join(binDir, "mktemp")
         end
     end,
+}
+end)()
+return {
+    consume = _mod.consume or _mod.activate,
+    activate = _mod.activate,
 }

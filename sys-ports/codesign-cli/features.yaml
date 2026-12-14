@@ -5,6 +5,7 @@ version_range: "1.0.0..99.99.99"
 license: "APSL-2.0"
 description: "macOS Apple Silicon ad-hoc codesign & Mach-O install_name_tool host CLI boundary (Boundary #62)"
 abi_surface: tool
+compat_ring: 0
 when:
   os: "macos"
 default_mode: external

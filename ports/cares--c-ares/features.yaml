@@ -7,6 +7,7 @@ homepage: https://c-ares.org
 description: c-ares asynchronous DNS resolver library (static + shared + CLI)
 url_template: https://github.com/c-ares/c-ares/releases/download/v{version}/c-ares-{version}.tar.gz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

@@ -7,6 +7,7 @@ homepage: https://www.boost.org/libs/type_index/
 description: Boost.TypeIndex runtime/compile-time type info without RTTI (official boostorg/type_index atomic port)
 url_template: https://codeload.github.com/boostorg/type_index/tar.gz/refs/tags/boost-{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

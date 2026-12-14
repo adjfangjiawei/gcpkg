@@ -7,6 +7,7 @@ homepage: https://github.com/zlib-ng/minizip-ng
 description: Modern zip manipulation library with zlib compression
 url_template: https://codeload.github.com/zlib-ng/minizip-ng/tar.gz/refs/tags/{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

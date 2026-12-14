@@ -6,6 +6,7 @@ license: "MIT"
 homepage: "https://libwebsockets.org"
 description: "libwebsockets OS platform layer (Unix/Windows) and poll event loop atomic archive"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

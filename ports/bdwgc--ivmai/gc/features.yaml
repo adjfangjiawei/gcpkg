@@ -6,6 +6,7 @@ license: MIT
 homepage: https://github.com/ivmai/bdwgc
 description: Boehm-Demers-Weiser conservative garbage collector (libgc)
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

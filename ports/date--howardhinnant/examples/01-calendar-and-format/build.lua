@@ -1,21 +1,15 @@
--- Direct gcpkg build (cc.executable) for date-01-calendar-and-format
--- Also supports in this same directory:
---   gcpkg build --system cmake
---   gcpkg build --system meson
---   gcpkg build --system gn
---   gcpkg build --system makefile
---   gcpkg build --cmd "sh build.sh"
-local cc = require("gcpkg.build.cc")
-
+-- Native gcpkg direct build via `plugins/systems/cc` (ZERO legacy require("gcpkg.build.cc"))
+local util = require("gcpkg.util")
 return {
-    name = "date-01-calendar-and-format",
-    dependencies = { "date--howardhinnant" },
+    name = "01-calendar-and-format",
+    dependencies = { "ports/date--howardhinnant" },
     build = function(ctx)
-        local bin = cc.executable {
+        local cc = ctx.use("plugins/systems/cc")
+        local cc = ctx.use("plugins/systems/cc")
+        return cc.executable({
             cxx = true,
-            sources = { "src/main.cpp" },
-            output = ctx.build_dir .. "/date_01_calendar_and_format",
-            outdir = ctx.build_dir .. "/obj",
+            sources = { util.join(ctx.project_dir, "src", "main.cpp") },
+            output = util.join(ctx.build_dir, "01_calendar_and_format"),
             includes = ctx.includes,
             libdirs = ctx.libdirs,
             libs = ctx.libs,
@@ -23,13 +17,8 @@ return {
             defines = ctx.defines,
             flags = { "-std=c++17", "-O2" },
             cwd = ctx.project_dir,
-            compiler = ctx.compiler and ctx.compiler.cxx or nil,
-            record = ctx.record,
             exec = ctx.exec,
             log = ctx.log,
-            tag = "date-01-calendar-and-format",
-        }
-        gcpkg.log.step("built " .. bin)
-        return {}
+        })
     end,
 }

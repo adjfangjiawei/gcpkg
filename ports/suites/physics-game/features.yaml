@@ -5,6 +5,7 @@ version_range: 1.0.0..99.99.99
 license: MIT
 homepage: https://box2d.org
 description: Modular umbrella bundle for game physics, ECS, math, and navmesh (box2d, bullet3, joltphysics, recastnavigation,
+compat_ring: 1
   entt, flecs, glm)
 default_mode: source
 modes:

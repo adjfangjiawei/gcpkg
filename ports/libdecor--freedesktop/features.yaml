@@ -7,6 +7,7 @@ homepage: https://gitlab.freedesktop.org/libdecor/libdecor
 description: libdecor static Wayland decoration library on source-built Wayland ports
 url_template: https://gitlab.freedesktop.org/libdecor/libdecor/-/archive/{version}/libdecor-{version}.tar.gz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

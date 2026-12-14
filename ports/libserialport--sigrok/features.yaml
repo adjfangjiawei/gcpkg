@@ -7,6 +7,7 @@ homepage: https://sigrok.org/wiki/Libserialport
 description: Serial port access library (sigrok)
 url_template: https://sigrok.org/download/source/libserialport/libserialport-{version}.tar.gz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

@@ -6,6 +6,7 @@ license: MIT
 homepage: https://tug.org/xetex/
 description: TeX Live atomic XeTeX Unicode & OpenType typesetting engine linking store-managed freetype, harfbuzz, icu, fontconfig
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: source
 modes:

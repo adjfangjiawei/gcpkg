@@ -5,6 +5,7 @@ version_range: "1.0.0..99.99.99"
 license: "MIT"
 description: "Windows Package Manager (winget) host CLI boundary"
 abi_surface: tool
+compat_ring: 0
 when:
   os: "windows"
 default_mode: external

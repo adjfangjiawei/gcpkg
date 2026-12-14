@@ -6,6 +6,7 @@ license: "MIT"
 homepage: "https://libexpat.github.io"
 description: "Expat XML parser family umbrella (zero-recompile meta over config, xmltok, xmlrole, xmlparse, libexpat, xmlwf)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   external:

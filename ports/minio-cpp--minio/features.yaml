@@ -6,6 +6,7 @@ license: Apache-2.0
 homepage: https://github.com/minio/minio-cpp
 description: Official MinIO S3-compatible object storage C++ client SDK
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

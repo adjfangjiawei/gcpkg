@@ -7,6 +7,7 @@ homepage: https://clang.llvm.org
 description: Clang source-code edit commit helpers (clang/lib/Edit)
 url_template: https://github.com/llvm/llvm-project/releases/download/llvmorg-{version}/llvm-project-{version}.src.tar.xz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

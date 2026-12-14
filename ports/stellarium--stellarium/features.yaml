@@ -6,6 +6,7 @@ license: GPL-2.0-or-later
 homepage: https://stellarium.org
 description: Stellarium open-source 3D desktop planetarium application
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: source
 modes:

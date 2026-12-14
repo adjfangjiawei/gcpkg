@@ -7,6 +7,7 @@ homepage: https://github.com/nothings/stb
 description: Type-safe dynamic arrays and hash tables for C (stb_ds.h)
 url_template: https://codeload.github.com/nothings/stb/tar.gz/{version}
 abi_surface: header
+compat_ring: 0
 default_mode: source
 modes:
   source:

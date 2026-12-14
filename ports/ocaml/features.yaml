@@ -6,6 +6,7 @@ license: "LGPL-2.1-only"
 homepage: "https://ocaml.org"
 description: "OCaml toolchain umbrella (OCaml compiler + Dune build system — zero cycle with plugins/systems/dune)"
 exports_link_artifacts: false
+compat_ring: 0
 default_mode: external
 modes:
   external:

@@ -7,6 +7,7 @@ homepage: https://github.com/openSUSE/libeconf
 description: Configuration file parser for /etc and /usr
 url_template: https://codeload.github.com/openSUSE/libeconf/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

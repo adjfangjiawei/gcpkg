@@ -6,6 +6,7 @@ license: "BSD-2-Clause"
 homepage: "https://jim.tcl.tk/"
 description: "Embedded Jim Tcl 0.81 static interpreter archive for OpenOCD (pure-Lua static extension generator)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

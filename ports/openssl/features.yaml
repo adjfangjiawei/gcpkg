@@ -6,6 +6,7 @@ license: "Apache-2.0"
 homepage: "https://www.openssl.org"
 description: "Pure zero-rebuild umbrella meta port composing atomic OpenSSL crypto, ssl, and optional cli"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   external:

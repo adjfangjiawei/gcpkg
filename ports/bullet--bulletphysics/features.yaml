@@ -8,6 +8,7 @@ description: Bullet 3D Physics SDK umbrella composing atomic bullet-linearmath, 
   softbody/inversedynamics/3common)
 url_template: https://codeload.github.com/bulletphysics/bullet3/tar.gz/refs/tags/{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

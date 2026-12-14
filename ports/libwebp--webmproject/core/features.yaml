@@ -7,6 +7,7 @@ homepage: https://developers.google.com/speed/webp
 description: libwebp atomic core WebP image encoder and decoder library
 url_template: https://codeload.github.com/webmproject/libwebp/tar.gz/refs/tags/v{version}
 abi_surface: c
+compat_ring: 1
 options:
   enable_simd:
     type: bool

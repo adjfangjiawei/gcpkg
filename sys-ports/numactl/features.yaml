@@ -7,6 +7,7 @@ homepage: https://github.com/numactl/numactl
 description: Atomic NUMA CLI utilities (numactl, numastat, numademo, memhog, migratepages, migspeed) linking libnuma
 url_template: https://github.com/numactl/numactl/releases/download/v{version}/numactl-{version}.tar.gz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

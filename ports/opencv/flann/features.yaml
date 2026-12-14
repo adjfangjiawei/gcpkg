@@ -7,6 +7,7 @@ homepage: https://opencv.org
 description: OpenCV atomic FLANN fast approximate nearest neighbor search module
 url_template: https://codeload.github.com/opencv/opencv/tar.gz/refs/tags/{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

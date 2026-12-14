@@ -7,6 +7,7 @@ homepage: https://github.com/catchorg/Catch2
 description: Atomic Catch2 v3 core test framework library (libCatch2, bring your own main)
 url_template: https://codeload.github.com/catchorg/Catch2/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

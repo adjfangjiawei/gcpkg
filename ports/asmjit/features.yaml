@@ -7,6 +7,7 @@ homepage: https://asmjit.com
 description: Machine code generation JIT assembler library for C++ (x86/x64/AArch64)
 url_template: https://codeload.github.com/asmjit/asmjit/tar.gz/refs/tags/{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

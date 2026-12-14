@@ -1,2 +1,17 @@
+-- Active dual-contract `use.lua` (§9.2: `consume` for dev/build + `activate` for runtime)
 local util = require("gcpkg.util")
-return { activate = function(ctx, env, m) if not m or not m.prefix then return end; local sep = util.path_sep(); env.CMAKE_PREFIX_PATH = (env.CMAKE_PREFIX_PATH and env.CMAKE_PREFIX_PATH ~= "") and (m.prefix .. sep .. env.CMAKE_PREFIX_PATH) or m.prefix end }
+local function prepend(env, key, val)
+    if not val or val == "" then return end
+    local sep = util.path_sep()
+    env[key] = (env[key] and env[key] ~= "") and (val .. sep .. env[key]) or val
+end
+return {
+    consume = function(ctx, env, m)
+        if not m or not m.prefix then return end
+        prepend(env, "CMAKE_PREFIX_PATH", m.prefix)
+    end,
+    activate = function(ctx, env, m)
+        if not m or not m.prefix then return end
+        -- Header/interface output requires no runtime path mutation.
+    end,
+}

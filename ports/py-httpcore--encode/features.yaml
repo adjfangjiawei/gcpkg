@@ -7,6 +7,7 @@ homepage: https://www.encode.io/httpcore/
 description: Minimal low-level HTTP client for Python
 url_template: https://codeload.github.com/encode/httpcore/tar.gz/refs/tags/{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   compile_bytecode:

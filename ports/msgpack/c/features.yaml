@@ -7,6 +7,7 @@ homepage: https://msgpack.org
 description: MessagePack efficient binary serialization library for C
 url_template: https://github.com/msgpack/msgpack-c/releases/download/c-{version}/msgpack-c-{version}.tar.gz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

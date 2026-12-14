@@ -7,6 +7,7 @@ homepage: https://github.com/uni-algo/uni-algo
 description: 'Unicode algorithms for C++: case conversion, normalization, segmentation, properties, transliteration'
 url_template: https://codeload.github.com/uni-algo/uni-algo/tar.gz/refs/tags/{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

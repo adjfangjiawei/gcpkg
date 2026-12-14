@@ -7,6 +7,7 @@ homepage: https://pybullet.org
 description: Bullet3 atomic BulletSoftBody cloth, rope, and deformable body library
 url_template: https://codeload.github.com/bulletphysics/bullet3/tar.gz/refs/tags/{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

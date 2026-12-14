@@ -7,6 +7,7 @@ homepage: https://github.com/libexif/libexif
 description: EXIF tag parsing library
 url_template: https://codeload.github.com/libexif/libexif/tar.gz/refs/tags/libexif-{version_underscore}-release
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

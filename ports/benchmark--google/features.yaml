@@ -7,6 +7,7 @@ homepage: "https://github.com/google/benchmark"
 description: "Thin assembly umbrella for Google Benchmark (zero-recompile merge of 8 functional atoms; main in /main)"
 url_template: "https://codeload.github.com/google/benchmark/tar.gz/refs/tags/v{version}"
 abi_surface: cxx
+compat_ring: 2
 stdlib_support: [libstdc++, libc++]
 default_mode: source
 modes:
@@ -15,14 +16,6 @@ modes:
       - "plugins/systems/cmake"
       - "plugins/toolchain/c-toolchain"
       - "plugins/recipe"
-      - "ports/benchmark--google/util[static]"
-      - "ports/benchmark--google/sysinfo[static]"
-      - "ports/benchmark--google/stats[static]"
-      - "ports/benchmark--google/reporter-base[static]"
-      - "ports/benchmark--google/reporter-console[static]"
-      - "ports/benchmark--google/reporter-json[static]"
-      - "ports/benchmark--google/reporter-csv[static]"
-      - "ports/benchmark--google/core[static]"
     consume_dependencies:
       - "ports/benchmark--google/headers"
     runtime_dependencies: []
@@ -45,3 +38,11 @@ modes:
 features:
   static: { default: true, conflicts: ["shared"] }
   shared: { default: false, conflicts: ["static"] }
+  util: { default: true, build_requires: ["ports/benchmark--google/util[static]"] }
+  sysinfo: { default: true, build_requires: ["ports/benchmark--google/sysinfo[static]"] }
+  stats: { default: true, build_requires: ["ports/benchmark--google/stats[static]"] }
+  reporter-base: { default: true, build_requires: ["ports/benchmark--google/reporter-base[static]"] }
+  reporter-console: { default: true, build_requires: ["ports/benchmark--google/reporter-console[static]"] }
+  reporter-json: { default: true, build_requires: ["ports/benchmark--google/reporter-json[static]"] }
+  reporter-csv: { default: true, build_requires: ["ports/benchmark--google/reporter-csv[static]"] }
+  core: { default: true, build_requires: ["ports/benchmark--google/core[static]"] }

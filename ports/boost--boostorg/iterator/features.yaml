@@ -7,6 +7,7 @@ homepage: https://www.boost.org/libs/iterator/
 description: Boost.Iterator iterator facade and adaptors (official boostorg/iterator atomic port)
 url_template: https://codeload.github.com/boostorg/iterator/tar.gz/refs/tags/boost-{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

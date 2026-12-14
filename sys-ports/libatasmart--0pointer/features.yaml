@@ -7,6 +7,7 @@ homepage: https://0pointer.de/blog/projects.html
 description: ATA SMART disk health library
 url_template: https://0pointer.de/public/libatasmart-{version}.tar.xz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

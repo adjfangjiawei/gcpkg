@@ -6,6 +6,7 @@ license: "BSD-2-Clause"
 homepage: "https://www.openssh.com/"
 description: "OpenSSH OpenBSD portability & compatibility layer atomic archive (libopenbsd-compat.a)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

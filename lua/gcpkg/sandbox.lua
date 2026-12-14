@@ -40,6 +40,19 @@ local _rawYaml = require("gcpkg.yaml")
 local SAFE_YAML = {
     parse = function(text) return _rawYaml.parse(text) end,
 }
+local _safeFeaturesCache = nil
+local function get_safe_features()
+    if not _safeFeaturesCache then
+        local raw = require("gcpkg.features")
+        _safeFeaturesCache = {
+            parse_dep_spec = raw.parse_dep_spec,
+            parse_dep_entry = raw.parse_dep_entry,
+            match_when = raw.match_when,
+            normalize_mode_name = raw.normalize_mode_name,
+        }
+    end
+    return _safeFeaturesCache
+end
 
 local SAFE_MODULES = {
     ["gcpkg.util"] = true,
@@ -469,6 +482,9 @@ function M.create_env(opts)
         modName = tostring(modName or "")
         if modName == "gcpkg.yaml" then
             return SAFE_YAML
+        end
+        if modName == "gcpkg.features" then
+            return get_safe_features()
         end
         if SAFE_MODULES[modName] then
             return require(modName)

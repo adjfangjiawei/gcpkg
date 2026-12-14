@@ -7,6 +7,7 @@ homepage: https://xiph.org/theora/
 description: Theora video codec on libogg
 url_template: https://downloads.xiph.org/releases/theora/libtheora-{version}.tar.xz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

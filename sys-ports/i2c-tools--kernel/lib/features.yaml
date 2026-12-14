@@ -7,6 +7,7 @@ homepage: https://i2c.wiki.kernel.org
 description: Atomic Linux I2C SMBus C library (libi2c + i2c/smbus.h)
 url_template: https://mirrors.edge.kernel.org/pub/software/utils/i2c-tools/i2c-tools-{version}.tar.xz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

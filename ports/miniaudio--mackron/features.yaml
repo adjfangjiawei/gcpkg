@@ -7,6 +7,7 @@ homepage: https://miniaud.io
 description: Single-header C audio playback, capture, decoding, and DSP library (miniaudio.h)
 url_template: https://codeload.github.com/mackron/miniaudio/tar.gz/refs/tags/{version}
 abi_surface: header
+compat_ring: 0
 options:
   no_decoding:
     type: bool

@@ -7,6 +7,7 @@ homepage: "https://github.com/simdjson/simdjson"
 description: "Atomic simdjson PowerPC64 Altivec kernel (ONLY src/ppc64.cpp — 1 source file)"
 url_template: "https://codeload.github.com/simdjson/simdjson/tar.gz/refs/tags/v{version}"
 abi_surface: cxx
+compat_ring: 2
 stdlib_support: [libstdc++, libc++]
 when: { arch: { in: ["ppc64", "ppc64le"] } }
 default_mode: source

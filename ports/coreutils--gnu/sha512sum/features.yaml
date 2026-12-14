@@ -6,6 +6,7 @@ license: "GPL-3.0-or-later"
 homepage: "https://www.gnu.org/software/coreutils/"
 description: "Atomic GNU sha512sum CLI digest utility (ZERO ./configure)"
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: source
 modes:

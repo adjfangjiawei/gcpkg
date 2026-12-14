@@ -6,6 +6,7 @@ license: Apache-2.0
 homepage: https://kind.sigs.k8s.io
 description: kind (Kubernetes IN Docker) local cluster tool
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   strip_symbols:

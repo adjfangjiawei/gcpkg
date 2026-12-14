@@ -7,6 +7,7 @@ homepage: https://github.com/progsource/maddy
 description: Header-only C++ Markdown to HTML parser
 url_template: https://codeload.github.com/progsource/maddy/tar.gz/refs/tags/{version}
 abi_surface: header
+compat_ring: 0
 stdlib_support:
 - libstdc++
 - libc++

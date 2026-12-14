@@ -6,6 +6,7 @@ license: Apache-2.0
 homepage: https://www.khronos.org/vulkan/
 description: Modular Vulkan development SDK umbrella bundle (headers, loader, spirv-cross, vma, volk)
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

@@ -7,6 +7,7 @@ homepage: https://github.com/mackron/dr_libs
 description: Single-header WAV audio encoder and decoder in C (dr_wav.h)
 url_template: https://codeload.github.com/mackron/dr_libs/tar.gz/refs/heads/{version}
 abi_surface: header
+compat_ring: 0
 default_mode: source
 modes:
   source:

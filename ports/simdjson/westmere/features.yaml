@@ -7,6 +7,7 @@ homepage: "https://github.com/simdjson/simdjson"
 description: "Atomic simdjson x86_64 Westmere (SSE4.2 + PCLMULQDQ) kernel (ONLY src/westmere.cpp — 1 source file)"
 url_template: "https://codeload.github.com/simdjson/simdjson/tar.gz/refs/tags/v{version}"
 abi_surface: cxx
+compat_ring: 2
 stdlib_support: [libstdc++, libc++]
 when: { arch: "x86_64" }
 default_mode: source

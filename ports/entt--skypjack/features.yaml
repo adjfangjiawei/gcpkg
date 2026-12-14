@@ -7,6 +7,7 @@ homepage: https://github.com/skypjack/entt
 description: Header-only fast and reliable Entity-Component System (ECS) and signal library for C++20
 url_template: https://codeload.github.com/skypjack/entt/tar.gz/refs/tags/v{version}
 abi_surface: header
+compat_ring: 0
 stdlib_support:
 - libstdc++
 - libc++

@@ -6,6 +6,7 @@ license: "BSD-3-Clause"
 homepage: "https://www.libssh2.org"
 description: "Thin-assembled libssh2 SSH2 C library from 8 functional atoms (zero C recompilation)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   external:

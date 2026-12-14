@@ -7,6 +7,7 @@ homepage: https://github.com/rollbear/trompeloeil
 description: Header-only C++14 mocking framework
 url_template: https://codeload.github.com/rollbear/trompeloeil/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

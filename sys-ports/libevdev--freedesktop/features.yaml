@@ -7,6 +7,7 @@ homepage: https://www.freedesktop.org/wiki/Software/libevdev/
 description: Linux evdev input event wrapper library
 url_template: https://www.freedesktop.org/software/libevdev/libevdev-{version}.tar.xz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

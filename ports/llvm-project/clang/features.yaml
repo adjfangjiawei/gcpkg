@@ -8,6 +8,7 @@ description: Clang subproject umbrella composing atomic Basic, Lex, AST, Sema, P
   Driver, Frontend, CodeGen, Tooling, Format, Index, StaticAnalyzer, libclang, and
   tools
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

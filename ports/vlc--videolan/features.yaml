@@ -6,6 +6,7 @@ license: GPL-2.0-or-later
 homepage: https://www.videolan.org/vlc/
 description: VLC cross-platform multimedia player and libvlc framework
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: source
 modes:

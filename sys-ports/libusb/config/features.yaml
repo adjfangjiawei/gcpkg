@@ -6,6 +6,7 @@ license: "LGPL-2.1-or-later"
 homepage: "https://libusb.info"
 description: "libusb-1.0 pure-platform config.h, public libusb.h & private OS headers (ZERO Autotools)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

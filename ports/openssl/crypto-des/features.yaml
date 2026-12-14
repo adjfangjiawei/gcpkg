@@ -7,6 +7,7 @@ homepage: "https://www.openssl.org"
 description: "Atomic OpenSSL DES, 3DES, Blowfish, CAST5, IDEA, RC2, RC4, and RC5 legacy ciphers"
 url_template: "https://github.com/openssl/openssl/releases/download/openssl-{version}/openssl-{version}.tar.gz"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

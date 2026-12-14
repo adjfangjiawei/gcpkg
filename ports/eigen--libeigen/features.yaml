@@ -7,6 +7,7 @@ homepage: https://eigen.tuxfamily.org
 description: Header-only C++ linear algebra template library
 url_template: https://gitlab.com/libeigen/eigen/-/archive/{version}/eigen-{version}.tar.gz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

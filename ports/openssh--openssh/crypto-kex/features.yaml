@@ -6,6 +6,7 @@ license: "BSD-2-Clause"
 homepage: "https://www.openssh.com/"
 description: "OpenSSH ciphers, MACs, Ed25519/Curve25519, PQ KEX (sntrup761/mlkem768), XMSS & key codecs atomic archive"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

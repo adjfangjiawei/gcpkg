@@ -7,6 +7,7 @@ homepage: https://github.com/AngusJohnson/Clipper2
 description: Atomic Clipper2 2D polygon clipping and offsetting library (without Z variant)
 url_template: https://codeload.github.com/AngusJohnson/Clipper2/tar.gz/refs/tags/Clipper2_{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

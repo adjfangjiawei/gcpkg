@@ -7,6 +7,7 @@ homepage: https://crowcpp.org
 description: Fast and easy-to-use C++ microframework for HTTP and WebSockets
 url_template: https://codeload.github.com/CrowCpp/Crow/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

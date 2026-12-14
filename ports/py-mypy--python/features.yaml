@@ -7,6 +7,7 @@ homepage: https://mypy-lang.org
 description: Optional static type checker for Python
 url_template: https://codeload.github.com/python/mypy/tar.gz/refs/tags/v{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   compile_bytecode:

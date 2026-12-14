@@ -7,6 +7,7 @@ homepage: https://cli.github.com
 description: Official GitHub command-line tool
 url_template: https://codeload.github.com/cli/cli/tar.gz/refs/tags/v{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   strip_symbols:

@@ -7,6 +7,7 @@ homepage: https://www.netfilter.org/projects/iptables/
 description: iptables / nftables userspace packet filtering tools and libxtables
 url_template: https://www.netfilter.org/projects/iptables/files/iptables-{version}.tar.xz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

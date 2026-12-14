@@ -7,6 +7,7 @@ homepage: https://www.boost.org/libs/typeof/
 description: Boost.Typeof portable expression type deduction (official boostorg/typeof atomic port)
 url_template: https://codeload.github.com/boostorg/typeof/tar.gz/refs/tags/boost-{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

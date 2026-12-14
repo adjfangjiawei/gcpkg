@@ -7,6 +7,7 @@ homepage: https://github.com/davea42/libdwarf-code
 description: DWARF debug information reader
 url_template: https://codeload.github.com/davea42/libdwarf-code/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

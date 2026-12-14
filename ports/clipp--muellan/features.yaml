@@ -7,6 +7,7 @@ homepage: https://github.com/muellan/clipp
 description: Header-only declarative C++ command-line argument parser
 url_template: https://codeload.github.com/muellan/clipp/tar.gz/refs/tags/v{version}
 abi_surface: header
+compat_ring: 0
 stdlib_support:
 - libstdc++
 - libc++

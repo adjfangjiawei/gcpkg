@@ -28,10 +28,27 @@
 --     The cmake_fetch_content{,2} cases are labelled `git_required;not_reproducible`
 --     and the cmake_import cases need find_package() to see the install tree;
 --     neither is part of this port's test story.
-local recipe = require("gcpkg.recipe")
-local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
-local cc = require("gcpkg.build.cc")
+
+return {
+    resolve_inputs = function(ctx)
+        if ctx.has and ctx.has("plugins/recipe") then
+            return ctx.use("plugins/recipe").resolve_inputs(ctx)
+        end
+    end,
+    build = function(ctx)
+        if ctx.mode and ctx.mode ~= "source" and ctx.mode ~= "builtin" then
+            if ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.provider then
+                local _ch = ctx.use(ctx.mode_def.channel.provider)
+                return (_ch.install or _ch.install_pkg)(ctx, ctx.mode_def.channel, { version_range = ctx.doc and ctx.doc.version_range })
+            elseif ctx.mode == "external" then
+                return ctx.use("plugins/channels/external").bind_external(ctx, (ctx.mode_def and ctx.mode_def.probe) or {})
+            end
+        end
+        local recipe = ctx.use("plugins/recipe")
+        local fs = ctx.fs
+        local cc = (ctx.has and ctx.has("plugins/systems/cc")) and ctx.use("plugins/systems/cc") or nil
+        local _spec = (function()
 local VERSION = (GCPKG_PORT_META and tostring(GCPKG_PORT_META.version)) or "3.11.3"
 local SOURCE_SHA = "0d8ef5af7f9794e3263480193c491549b2ba6cc74bb018906202ada498a79406"
 
@@ -335,7 +352,7 @@ return recipe.cmake {
             "layout=" .. (on["multi-header"] and
                 "multi-header (json.hpp + json_fwd.hpp + detail/**, JSON_MultipleHeaders=ON)" or
                 "single-header (amalgamated json.hpp only)"),
-            "tests_framework=doctest, vendored in tests/thirdparty/doctest",
+            "tests_framework=doctest (Store ports/doctest)",
             "tests_standards=17 (upstream would build every TU once per supported standard)",
             "tests_excluded=unit-{binary_formats,bjdata,bson,cbor,inspection,json_patch," ..
                 "msgpack,regression1,testsuites,ubjson,unicode1}.cpp (need json_test_data)",
@@ -383,5 +400,11 @@ return recipe.cmake {
 
         facts[#facts + 1] = ""
         fs.write(util.join(vdir, "nlohmann-json-facts.txt"), table.concat(facts, "\n"))
+    end,
+}
+        end)()
+        if type(_spec) == "function" then return _spec(ctx) end
+        if type(_spec) == "table" and type(_spec.build) == "function" then return _spec.build(ctx) end
+        return _spec
     end,
 }

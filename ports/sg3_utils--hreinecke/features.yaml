@@ -7,6 +7,7 @@ homepage: https://sg.danny.cz/sg/sg3_utils.html
 description: SCSI generic command utilities and libsgutils2
 url_template: https://codeload.github.com/hreinecke/sg3_utils/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

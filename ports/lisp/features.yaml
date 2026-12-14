@@ -6,6 +6,7 @@ license: "BSD-2-Clause"
 homepage: "https://www.sbcl.org"
 description: "Common Lisp toolchain umbrella (SBCL compiler, optional Guile/Racket — zero cycle with plugins/systems/asdf)"
 exports_link_artifacts: false
+compat_ring: 0
 default_mode: external
 modes:
   external:

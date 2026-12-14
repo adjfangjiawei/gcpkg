@@ -8,6 +8,7 @@ description: "Host AMDGPU/KFD kernel driver runtime boundary (provides @gpu-driv
 provides:
   - "@gpu-driver-rocm"
 abi_surface: c
+compat_ring: 1
 when:
   os: "linux"
 default_mode: external

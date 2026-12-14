@@ -7,6 +7,7 @@ homepage: https://github.com/jrouwe/JoltPhysics
 description: Multi-core friendly 3D rigid body physics and collision detection library
 url_template: https://codeload.github.com/jrouwe/JoltPhysics/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

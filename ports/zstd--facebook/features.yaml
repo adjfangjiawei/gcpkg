@@ -6,6 +6,7 @@ license: "BSD-3-Clause OR GPL-2.0"
 homepage: "https://github.com/facebook/zstd"
 description: "Zstandard compression family umbrella (zero-recompile meta over headers, common, entropy, compress-*, decompress, dictbuilder, legacy, libzstd, cli)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   external:

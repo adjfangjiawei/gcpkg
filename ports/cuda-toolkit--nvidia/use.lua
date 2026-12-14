@@ -1,5 +1,6 @@
 -- Active `use.lua` for `ports/cuda-toolkit--nvidia`: configures CUDA_HOME, CUDACXX, PATH, CPATH, LIBRARY_PATH, and ctx.tools.nvcc.
 local util = require("gcpkg.util")
+local _mod = (function()
 return {
     activate = function(ctx, env, m)
         if not m or not m.prefix then return end
@@ -21,4 +22,9 @@ return {
             if not m.bin_map or m.bin_map.ptxas then ctx.tools.ptxas = util.join(binDir, "ptxas" .. ext) end
         end
     end,
+}
+end)()
+return {
+    consume = _mod.consume or _mod.activate,
+    activate = _mod.activate,
 }

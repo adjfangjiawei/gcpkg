@@ -7,6 +7,7 @@ homepage: https://github.com/osqp/qdldl
 description: Free LDL factorisation routine for quasi-definite linear systems
 url_template: https://codeload.github.com/osqp/qdldl/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

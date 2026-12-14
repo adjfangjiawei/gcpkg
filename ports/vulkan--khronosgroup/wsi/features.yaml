@@ -6,6 +6,7 @@ license: "Apache-2.0"
 homepage: "https://github.com/KhronosGroup/Vulkan-Loader"
 description: "Atomic Vulkan-Loader WSI window-system integration unit (ONLY loader/wsi.c — 1 source file)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

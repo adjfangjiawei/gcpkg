@@ -6,6 +6,7 @@ license: Zlib
 homepage: https://libsdl.org
 description: Modular SDL3 umbrella composing sdl3 core + sdl3-image, sdl3-ttf, and sdl3-net
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

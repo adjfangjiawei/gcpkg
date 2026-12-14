@@ -7,6 +7,7 @@ homepage: https://github.com/thom311/libnl
 description: Modular libnl umbrella composing atomic libnl-core, libnl-genl, and libnl-route
 url_template: https://github.com/thom311/libnl/releases/download/libnl{version_underscore}/libnl-{version}.tar.gz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

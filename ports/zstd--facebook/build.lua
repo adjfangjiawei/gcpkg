@@ -2,6 +2,11 @@
 local util = require("gcpkg.util")
 
 return {
+    resolve_inputs = function(ctx)
+        if ctx.has and ctx.has("plugins/recipe") then
+            return ctx.use("plugins/recipe").resolve_inputs(ctx)
+        end
+    end,
     build = function(ctx)
         local cmDir = util.join(ctx.prefix, "lib", "cmake", "zstd")
         ctx.fs.mkdirs(cmDir)

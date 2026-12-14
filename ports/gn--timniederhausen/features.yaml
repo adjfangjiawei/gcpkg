@@ -6,6 +6,7 @@ license: "BSD-3-Clause"
 homepage: "https://gn.googlesource.com/gn"
 description: "GN meta-build system tool (external or source build via explicit python + ninja + c-toolchain)"
 exports_link_artifacts: false
+compat_ring: 0
 default_mode: external
 modes:
   external:

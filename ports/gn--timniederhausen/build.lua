@@ -2,6 +2,11 @@
 -- ZERO bare `cp`/`bash -c`/`clang-23` leaks; resolves Python, Ninja, and C++ compiler strictly from declared deps!
 local util = require("gcpkg.util")
 return {
+    resolve_inputs = function(ctx)
+        if ctx.has and ctx.has("plugins/recipe") then
+            return ctx.use("plugins/recipe").resolve_inputs(ctx)
+        end
+    end,
     build = function(ctx)
         if ctx.mode == "external" then
             local ext = ctx.use("plugins/channels/external")

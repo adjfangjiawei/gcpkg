@@ -7,6 +7,7 @@ homepage: "https://sourceware.org/elfutils/"
 description: "elfutils atomic libdw DWARF debug-info & unwinding library (direct cc, links atomic libelf)"
 url_template: "https://sourceware.org/elfutils/ftp/{version}/elfutils-{version}.tar.bz2"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

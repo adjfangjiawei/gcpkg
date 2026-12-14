@@ -5,6 +5,7 @@ version_range: 1.0.0..99.99.99
 license: MIT
 homepage: https://freetype.org
 description: Modular umbrella bundle for 2D vector/text rendering (freetype, harfbuzz, cairo, lunasvg, thorvg, msdfgen, blend2d)
+compat_ring: 1
 default_mode: source
 modes:
   source:

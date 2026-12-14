@@ -7,6 +7,7 @@ homepage: https://flang.llvm.org
 description: LLVM Flang Fortran subproject umbrella composing atomic runtime, frontend,
   and CLI
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: source
 modes:

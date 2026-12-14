@@ -7,6 +7,7 @@ homepage: https://docs.pytest.org
 description: Full-featured Python testing framework
 url_template: https://codeload.github.com/pytest-dev/pytest/tar.gz/refs/tags/{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   verbose:

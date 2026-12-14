@@ -7,6 +7,7 @@ homepage: https://www.angelcode.com/angelscript/
 description: AngelScript dictionary key-value map add-on library
 url_template: https://www.angelcode.com/angelscript/sdk/files/angelscript_{version}.zip
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

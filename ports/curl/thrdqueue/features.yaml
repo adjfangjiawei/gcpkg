@@ -7,6 +7,7 @@ homepage: "https://curl.se"
 description: "Atomic curl thread primitives, thrdqueue, socketpair, and poll/select multiplexer"
 url_template: "https://curl.se/download/curl-{version}.tar.gz"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

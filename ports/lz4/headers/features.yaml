@@ -7,6 +7,7 @@ homepage: "https://github.com/lz4/lz4"
 description: "L0 canonical public headers for LZ4 (lz4.h, lz4hc.h, lz4frame.h, lz4file.h; ZERO vendored xxhash.h)"
 url_template: "https://github.com/lz4/lz4/releases/download/v{version}/lz4-{version}.tar.gz"
 abi_surface: header
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: source
 modes:

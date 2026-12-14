@@ -7,6 +7,7 @@ homepage: https://pugixml.org
 description: Light-weight C++ XML processing library
 url_template: https://codeload.github.com/zeux/pugixml/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

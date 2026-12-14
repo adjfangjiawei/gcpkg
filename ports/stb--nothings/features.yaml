@@ -7,6 +7,7 @@ homepage: https://github.com/nothings/stb
 description: Modular stb umbrella composing atomic stb--nothings/* components (zero rebuild)
 url_template: https://codeload.github.com/nothings/stb/tar.gz/{version}
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

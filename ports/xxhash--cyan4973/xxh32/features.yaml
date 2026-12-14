@@ -7,6 +7,7 @@ homepage: "https://github.com/Cyan4973/xxHash"
 description: "Atomic XXH32 32-bit non-cryptographic hash algorithm (source-patched from xxhash.h, exports ONLY XXH32* + XXH_versionNumber)"
 url_template: "https://codeload.github.com/Cyan4973/xxHash/tar.gz/refs/tags/v{version}"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

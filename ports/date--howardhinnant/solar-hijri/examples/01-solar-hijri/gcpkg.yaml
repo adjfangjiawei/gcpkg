@@ -1,0 +1,4 @@
+name: 01-solar-hijri
+version: "1.0.0"
+dependencies:
+  - "ports/date--howardhinnant/solar-hijri"

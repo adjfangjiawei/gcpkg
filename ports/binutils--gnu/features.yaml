@@ -6,6 +6,7 @@ license: "GPL-3.0-or-later"
 homepage: "https://www.gnu.org/software/binutils/"
 description: "GNU Binary Utilities (ld, as, ar, ranlib, nm, strip, objcopy, objdump, readelf)"
 exports_link_artifacts: false
+compat_ring: 0
 default_mode: external
 modes:
   external:

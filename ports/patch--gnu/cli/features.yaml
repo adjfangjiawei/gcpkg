@@ -6,6 +6,7 @@ license: "GPL-3.0-or-later"
 homepage: "https://savannah.gnu.org/projects/patch/"
 description: "Atomic GNU patch CLI executable (src/patch.c linking pch + merge + inp + util + gnulib, ZERO ./configure)"
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 default_mode: source
 modes:

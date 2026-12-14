@@ -6,6 +6,7 @@ license: "MIT"
 homepage: "https://nghttp2.org"
 description: "Thin-assembled libnghttp2 HTTP/2 C library from hpack + frame + session atoms (zero C recompilation)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   external:

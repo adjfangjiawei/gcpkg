@@ -7,6 +7,7 @@ homepage: https://github.com/uNetworking/uWebSockets
 description: Simple, secure, and standards-compliant high-performance C++ HTTP/WebSocket library
 url_template: https://codeload.github.com/uNetworking/uWebSockets/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

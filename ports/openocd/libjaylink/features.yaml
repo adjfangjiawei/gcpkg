@@ -6,6 +6,7 @@ license: "GPL-2.0-or-later"
 homepage: "https://gitlab.zapb.de/libjaylink/libjaylink"
 description: "SEGGER J-Link protocol static archive for OpenOCD (links owning sys-ports/libusb/libusb-1.0)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

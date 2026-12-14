@@ -6,6 +6,7 @@ license: "GPL-2.0-only"
 homepage: "https://git-scm.com/"
 description: "Git v2.48.1 pure-platform configuration, pure-Lua generated headers (version-def/command-list/config-list/hook-list), internal headers & templates"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

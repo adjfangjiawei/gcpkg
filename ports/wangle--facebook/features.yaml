@@ -7,6 +7,7 @@ homepage: https://github.com/facebook/wangle
 description: Facebook C++ networking framework
 url_template: https://codeload.github.com/facebook/wangle/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

@@ -7,6 +7,7 @@ homepage: "https://www.openssl.org"
 description: "OpenSSL atomic libssl TLS/DTLS/QUIC C library (strictly ssl/*.c, zero duplicate crypto/packet.c)"
 url_template: "https://github.com/openssl/openssl/releases/download/openssl-{version}/openssl-{version}.tar.gz"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   external:

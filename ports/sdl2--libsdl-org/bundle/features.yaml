@@ -6,6 +6,7 @@ license: Zlib
 homepage: https://www.libsdl.org
 description: Umbrella bundle for SDL2 + atomic SDL2_image, SDL2_ttf, SDL2_mixer, and SDL2_net components
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

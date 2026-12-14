@@ -26,6 +26,7 @@ end
 function M.library(spec)
     assert(type(spec) == "table" and spec.lib_name, "util-linux/_common.lua: missing lib_name")
     return {
+        resolve_inputs = M.resolve_inputs,
         build = function(ctx)
             if ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.provider then
                 local ch = ctx.use(ctx.mode_def.channel.provider)
@@ -186,6 +187,12 @@ function M.library(spec)
             }
         end,
     }
+end
+
+function M.resolve_inputs(ctx)
+    if ctx.has and ctx.has("plugins/recipe") then
+        return ctx.use("plugins/recipe").resolve_inputs(ctx)
+    end
 end
 
 return M

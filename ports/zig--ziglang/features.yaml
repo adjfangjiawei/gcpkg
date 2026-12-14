@@ -6,6 +6,7 @@ license: "MIT"
 homepage: "https://ziglang.org"
 description: "Zig compiler & C/C++ cross-compilation toolchain software port (strictly separated from plugins/toolchain/drivers/zig)"
 exports_link_artifacts: false
+compat_ring: 0
 default_mode: external
 modes:
   external:

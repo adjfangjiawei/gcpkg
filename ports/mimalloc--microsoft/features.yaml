@@ -7,6 +7,7 @@ homepage: https://github.com/microsoft/mimalloc
 description: Compact general-purpose allocator
 url_template: https://codeload.github.com/microsoft/mimalloc/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

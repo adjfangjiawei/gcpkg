@@ -7,6 +7,7 @@ homepage: https://github.com/libusb/hidapi
 description: "HID device access library — Linux hidraw atomic backend (libhidapi-hidraw, split from libusb backend)"
 url_template: https://codeload.github.com/libusb/hidapi/tar.gz/refs/tags/hidapi-{version}
 abi_surface: c
+compat_ring: 1
 when:
   os: linux
 default_mode: source

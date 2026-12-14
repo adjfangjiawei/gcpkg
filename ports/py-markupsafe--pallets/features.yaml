@@ -7,6 +7,7 @@ homepage: https://palletsprojects.com/p/markupsafe/
 description: Safely add untrusted strings to HTML/XML markup in Python
 url_template: https://codeload.github.com/pallets/markupsafe/tar.gz/refs/tags/{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   verbose:

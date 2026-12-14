@@ -7,6 +7,7 @@ homepage: "https://tukaani.org/xz/"
 description: "Atomic liblzma ARM64 BCJ executable filter (simple/arm64.c)"
 url_template: "https://github.com/tukaani-project/xz/releases/download/v{version}/xz-{version}.tar.gz"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

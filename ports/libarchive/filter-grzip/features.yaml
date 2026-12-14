@@ -7,6 +7,7 @@ homepage: "https://www.libarchive.org"
 description: "Atomic libarchive GRZIP read/write filter"
 url_template: "https://github.com/libarchive/libarchive/releases/download/v{version}/libarchive-{version}.tar.gz"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

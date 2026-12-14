@@ -7,6 +7,7 @@ homepage: https://duckdb.org
 description: In-process analytical SQL database management system (OLAP)
 url_template: https://codeload.github.com/duckdb/duckdb/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

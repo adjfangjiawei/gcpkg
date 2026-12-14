@@ -6,6 +6,7 @@ license: BSD-2-Clause
 homepage: https://github.com/DanBloomberg/leptonica
 description: Leptonica C image processing and image analysis library
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

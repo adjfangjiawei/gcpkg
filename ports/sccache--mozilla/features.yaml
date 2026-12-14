@@ -7,6 +7,7 @@ homepage: https://github.com/mozilla/sccache
 description: Ccache-like compiler caching tool supporting C, C++, Rust, and cloud backends
 url_template: https://codeload.github.com/mozilla/sccache/tar.gz/refs/tags/v{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   locked:

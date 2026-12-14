@@ -6,6 +6,7 @@ license: BSD-2-Clause
 homepage: https://github.com/liulei01/DRBox
 description: DRBox C++ deep learning rotated object detection framework
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

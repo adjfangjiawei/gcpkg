@@ -6,6 +6,7 @@ license: MIT
 homepage: https://github.com/xiexiexx/Planet
 description: C++ algorithms and data structures reference library (Planet)
 abi_surface: header-only
+compat_ring: 1
 default_mode: source
 modes:
   source:

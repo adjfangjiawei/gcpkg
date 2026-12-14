@@ -6,6 +6,7 @@ license: "GPL-2.0-or-later"
 homepage: "https://openocd.org/"
 description: "OpenOCD pure-platform config.h, pure-Lua startup_tcl.inc, internal headers & tcl/ scripts (ZERO Autotools)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   source:

@@ -6,6 +6,7 @@ license: Proprietary
 homepage: https://www.intel.com/content/www/us/en/developer/tools/oneapi/base-toolkit.html
 description: Intel oneAPI Base Toolkit external SDK (MKL, IPP, DPC++ compiler)
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   sdk_home:

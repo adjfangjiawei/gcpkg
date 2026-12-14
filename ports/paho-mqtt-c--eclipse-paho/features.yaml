@@ -7,6 +7,7 @@ homepage: https://eclipse.dev/paho/
 description: Eclipse Paho MQTT C client library (sync and async)
 url_template: https://codeload.github.com/eclipse-paho/paho.mqtt.c/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

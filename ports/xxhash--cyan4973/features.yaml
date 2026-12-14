@@ -6,6 +6,7 @@ license: "BSD-2-Clause"
 homepage: "https://github.com/Cyan4973/xxHash"
 description: "xxHash non-cryptographic hash family umbrella (zero-recompile meta over algorithm atoms: headers, xxh32, xxh64, xxh3, x86dispatch, libxxhash, cli)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   external:

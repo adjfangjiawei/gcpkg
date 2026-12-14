@@ -6,6 +6,7 @@ license: BSD-3-Clause
 homepage: https://github.com/opencollab/arpack-ng
 description: ARPACK-NG Fortran/C large-scale eigenvalue solver library
 abi_surface: c
+compat_ring: 1
 compiler_policy: gcc-only
 default_mode: source
 modes:

@@ -7,6 +7,7 @@ homepage: https://github.com/mozilla/cbindgen
 description: Generate C/C++11 headers for Rust libraries exposing a public C API
 url_template: https://codeload.github.com/mozilla/cbindgen/tar.gz/refs/tags/v{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   locked:

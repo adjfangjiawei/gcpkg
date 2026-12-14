@@ -7,6 +7,7 @@ homepage: https://github.com/martinmoene/expected-lite
 description: Single-file header-only C++23 std::expected backport for C++98/11/14/17/20 (nonstd::expected)
 url_template: https://codeload.github.com/martinmoene/expected-lite/tar.gz/refs/tags/v{version}
 abi_surface: header
+compat_ring: 0
 stdlib_support:
 - libstdc++
 - libc++

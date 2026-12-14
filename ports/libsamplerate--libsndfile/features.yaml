@@ -7,6 +7,7 @@ homepage: https://github.com/libsndfile/libsamplerate
 description: Audio sample-rate converter
 url_template: https://codeload.github.com/libsndfile/libsamplerate/tar.gz/refs/tags/{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

@@ -6,6 +6,7 @@ license: "BSD-2-Clause"
 homepage: "https://github.com/lz4/lz4"
 description: "LZ4 lossless compression family umbrella (zero-recompile meta over headers, block, hc, frame, file, liblz4, cli)"
 abi_surface: c
+compat_ring: 1
 default_mode: source
 modes:
   external:

@@ -7,6 +7,7 @@ homepage: https://github.com/ToruNiina/toml11
 description: Header-only C++ TOML parser/serializer
 url_template: https://codeload.github.com/ToruNiina/toml11/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

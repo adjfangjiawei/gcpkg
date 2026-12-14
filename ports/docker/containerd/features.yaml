@@ -6,6 +6,7 @@ license: Apache-2.0
 homepage: https://containerd.io
 description: containerd industry-standard OCI container runtime daemon
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   strip_symbols:

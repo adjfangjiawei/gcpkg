@@ -7,6 +7,7 @@ homepage: https://libuv.org
 description: Cross-platform asynchronous I/O (Node.js libuv)
 url_template: https://codeload.github.com/libuv/libuv/tar.gz/refs/tags/v{version}
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++

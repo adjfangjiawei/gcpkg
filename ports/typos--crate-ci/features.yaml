@@ -7,6 +7,7 @@ homepage: https://github.com/crate-ci/typos
 description: Source code spell checker with low false positives
 url_template: https://codeload.github.com/crate-ci/typos/tar.gz/refs/tags/v{version}
 abi_surface: tool
+compat_ring: 0
 exports_link_artifacts: false
 options:
   locked:

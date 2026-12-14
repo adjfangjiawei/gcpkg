@@ -7,6 +7,7 @@ homepage: https://skia.googlesource.com/skcms
 description: Skia/Chromium standalone ICC color profile parser and SIMD pixel transformer (zero deps)
 url_template: https://skia.googlesource.com/skcms/+archive/refs/heads/{version}.tar.gz
 abi_surface: cxx
+compat_ring: 2
 stdlib_support:
 - libstdc++
 - libc++
