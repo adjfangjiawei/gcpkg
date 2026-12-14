@@ -929,6 +929,9 @@ local function install_single_node(st, node, depManifestMap, opts)
                                    and util.deepcopy(existing.host_provenance) or nil,
             fs = fsProxy,
             secret = secretFn,
+            should_stop = function() return gcpkg.sys.interrupted() end,
+            now_ms = function() return gcpkg.sys.now_ms() end,
+            sleep_ms = function(ms) gcpkg.sys.sleep_ms(tonumber(ms) or 10) end,
 
             -- Dependency-scoped queries & plugins (Red Line 3 & §9.2)
             dep = function(idOrCap) return buildScope:dep(idOrCap) end,

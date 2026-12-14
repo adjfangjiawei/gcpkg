@@ -44,6 +44,7 @@
 #else
 #include <dlfcn.h>
 #include <fcntl.h>
+#include <poll.h>
 #include <sys/stat.h>
 #include <sys/utsname.h>
 #include <unistd.h>
@@ -73,6 +74,21 @@ std::mutex g_logMutex;
 void handleSignal(int) {
     setInterrupted(true);
 }
+
+#if defined(_WIN32)
+BOOL WINAPI winCtrlHandler(DWORD ctrlType) {
+    switch (ctrlType) {
+        case CTRL_C_EVENT:
+        case CTRL_BREAK_EVENT:
+        case CTRL_CLOSE_EVENT:
+        case CTRL_SHUTDOWN_EVENT:
+            setInterrupted(true);
+            return TRUE;
+        default:
+            return FALSE;
+    }
+}
+#endif
 
 #if defined(_WIN32)
 std::wstring utf8ToWide(const char* s) {
@@ -534,7 +550,27 @@ int l_stop_pid(lua_State* L) {
 
 int l_sleep_ms(lua_State* L) {
     int ms = static_cast<int>(luaL_optinteger(L, 1, 10));
-    if (ms > 0) std::this_thread::sleep_for(std::chrono::milliseconds(ms));
+    if (ms <= 0 || isInterrupted()) return 0;
+#if defined(_WIN32)
+    int remaining = ms;
+    while (remaining > 0 && !isInterrupted()) {
+        int slice = remaining > 10 ? 10 : remaining;
+        std::this_thread::sleep_for(std::chrono::milliseconds(slice));
+        remaining -= slice;
+    }
+#else
+    // Interruptible sleep via ::poll(nullptr, 0, slice): wakes in <1ms on SIGINT/SIGTERM
+    // because gcpkg installs sigaction without SA_RESTART (Boundary #53 / AC-006).
+    auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(ms);
+    while (!isInterrupted()) {
+        auto rem = std::chrono::duration_cast<std::chrono::milliseconds>(
+            deadline - std::chrono::steady_clock::now()).count();
+        if (rem <= 0) break;
+        int slice = rem > 50 ? 50 : static_cast<int>(rem);
+        int pr = ::poll(nullptr, 0, slice);
+        if (pr < 0 && errno == EINTR && isInterrupted()) break;
+    }
+#endif
     return 0;
 }
 
@@ -2436,6 +2472,7 @@ int gcpkg_main(int argc, char** argv) {
     std::signal(SIGPIPE, SIG_IGN);
 #endif
 #if defined(_WIN32)
+    SetConsoleCtrlHandler(gcpkg::winCtrlHandler, TRUE);
     std::signal(SIGINT, gcpkg::handleSignal);
     std::signal(SIGTERM, gcpkg::handleSignal);
 #else
