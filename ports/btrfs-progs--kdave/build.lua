@@ -212,7 +212,7 @@ return recipe.autotools {
         -- (b) mount of an image that THIS mkfs creates with its defaults: the
         --     upstream suites mkfs their test devices themselves, so this is
         --     the honest gate for every mount-based test.
-        local kernel = (fs.read("/proc/sys/kernel/osrelease") or "?"):gsub("%s+", "")
+        local kernel = tostring((ctx.host_facts and ctx.host_facts.kernel_release) or "?")
         local mkfs = util.join(prefix, "bin", "mkfs.btrfs")
         local function try_mount(img, tag, extra_mkfs)
             run(ctx, "rm -f '" .. img .. "' && truncate -s 300M '" .. img .. "' && '" ..
@@ -221,7 +221,7 @@ return recipe.autotools {
             local loop_out = util.join(vdir, "cap-" .. tag .. "-loop.txt")
             run(ctx, "losetup -f --show '" .. img .. "'", vdir, loop_out)
             local dev = (fs.read(loop_out) or ""):gsub("%s+", "")
-            if dev == "" or dev:sub(1, 1) == "-" or not dev:find("/dev/") then
+            if dev == "" or dev:sub(1, 1) == "-" or not dev:match("^/[^/]+/loop") then
                 return false, "losetup unavailable"
             end
             local mnt = util.join(vdir, "cap-mnt")

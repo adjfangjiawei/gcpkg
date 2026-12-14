@@ -1,0 +1,20 @@
+schema: 2
+port: plugins/toolchain/intercept
+version: "1.0.0"
+description: "Hardened native gcpkg-intercept compiler wrapper binary (atomically separated from pure Lua plugins/toolchain/compdb to guarantee ZERO bootstrap cycles)"
+provides:
+  - "@compdb-intercept"
+artifact_profile: host
+cache_impact: build
+permissions:
+  exec: true
+plugin:
+  entry: "plugin.lua"
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+      - "plugins/systems/cc[bootstrap]"
+    runtime_dependencies:
+      - "@os"
+features: {}

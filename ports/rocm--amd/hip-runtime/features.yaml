@@ -1,0 +1,41 @@
+schema: 2
+port: ports/rocm--amd/hip-runtime
+version: "6.3.3"
+version_range: "5.7.0..9.99.99"
+license: "MIT"
+homepage: "https://rocm.docs.amd.com"
+description: "Lightweight AMD HIP Runtime shared library (libamdhip64) — portable userland runtime; binds @gpu-driver-rocm via deferred runtime_contracts"
+abi_surface: c
+when:
+  os: "linux"
+default_mode: external
+modes:
+  external:
+    portable: true
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies:
+      - "ports/rocm--amd/headers"
+    runtime_contracts:
+      - id: "@gpu-driver-rocm"
+        requirements:
+          api: "rocm"
+    probe:
+      env: ["ROCM_PATH", "HIP_PATH", "GCPKG_ROCM_HOME"]
+      root_candidates: ["/opt/rocm"]
+      binaries: []
+      optional_binaries: true
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    runtime_contracts:
+      - id: "@gpu-driver-rocm"
+        requirements:
+          api: "rocm"
+    channel:
+      provider: "plugins/channels/apt"
+      package: "hip-runtime-amd"
+features: {}

@@ -1,12 +1,12 @@
 schema: 2
 port: plugins/toolchain/compdb
 version: "1.0.0"
-description: "Compilation database (compile_commands.json) normalizer, .clangd IDE config & hardened gcpkg-intercept wrapper"
+description: "Pure Lua compilation database (compile_commands.json) normalizer, .clangd IDE config & isolated wrapper helper (native interceptor split to plugins/toolchain/intercept)"
 provides:
   - "@compdb"
+artifact_profile: none
 cache_impact: build
-permissions:
-  exec: true
+permissions: {}
 plugin:
   entry: "plugin.lua"
 build_dependencies: []

@@ -1,12 +1,11 @@
 // gcpkg-intercept: hardened cross-platform CC/CXX compiler interceptor (Boundaries #56, #60, #75).
 //
-// Improvements over legacy Source/Intercept/InterceptMain.cpp:
-//   1. Removed from C++ microkernel — owned strictly by `plugins/toolchain/compdb`.
-//   2. ZERO hardcoded `"clang"` fallback: exits 127 if `GCPKG_CC_REAL` / `GCPKG_CXX_REAL` is unset!
-//   3. Strict HOSTCC / CC_FOR_BUILD isolation: when invoked with `GCPKG_INTERCEPT_ROLE=host`
+// Atomically owned by `plugins/toolchain/intercept` (separated from pure Lua `plugins/toolchain/compdb`):
+//   1. ZERO hardcoded `"clang"` fallback: exits 127 if `GCPKG_CC_REAL` / `GCPKG_CXX_REAL` is unset!
+//   2. Strict HOSTCC / CC_FOR_BUILD isolation: when invoked with `GCPKG_INTERCEPT_ROLE=host`
 //      or argv[0] basename starting with `host-`, uses `GCPKG_HOST_CC_REAL`/`GCPKG_HOST_CXX_REAL`
 //      and NEVER injects target `GCPKG_COMPILER_FLAGS`!
-//   4. Full native Windows (`_WIN32`) support via `CreateProcessW` + `LockFileEx` + `_getcwd`.
+//   3. Full native Windows (`_WIN32`) UTF-8 support via `CreateFileW` + `CreateProcessW` + `LockFileEx`.
 #ifdef _WIN32
 #  ifndef WIN32_LEAN_AND_MEAN
 #    define WIN32_LEAN_AND_MEAN
@@ -29,6 +28,37 @@
 #include <vector>
 
 namespace {
+
+#ifdef _WIN32
+std::wstring utf8ToWide(const std::string& s) {
+    if (s.empty()) return L"";
+    int n = MultiByteToWideChar(CP_UTF8, 0, s.data(), static_cast<int>(s.size()), nullptr, 0);
+    std::wstring w(static_cast<std::size_t>(n), L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, s.data(), static_cast<int>(s.size()), w.data(), n);
+    return w;
+}
+
+std::wstring quoteWinArg(const std::wstring& a) {
+    if (!a.empty() && a.find_first_of(L" \t\n\v\"") == std::wstring::npos) return a;
+    std::wstring out = L"\"";
+    for (std::size_t i = 0; i < a.size(); ++i) {
+        std::size_t bs = 0;
+        while (i < a.size() && a[i] == L'\\') { ++bs; ++i; }
+        if (i == a.size()) {
+            out.append(bs * 2, L'\\');
+            break;
+        } else if (a[i] == L'"') {
+            out.append(bs * 2 + 1, L'\\');
+            out.push_back(L'"');
+        } else {
+            out.append(bs, L'\\');
+            out.push_back(a[i]);
+        }
+    }
+    out.push_back(L'"');
+    return out;
+}
+#endif
 
 std::string jsonQuote(const std::string& s) {
     std::string out;
@@ -127,7 +157,8 @@ std::string getCwdStr() {
 
 void appendLogLine(const char* logPath, const std::string& line) {
 #ifdef _WIN32
-    HANDLE h = CreateFileA(logPath, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE,
+    std::wstring pathW = utf8ToWide(logPath ? std::string(logPath) : std::string());
+    HANDLE h = CreateFileW(pathW.c_str(), FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE,
                            nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (h == INVALID_HANDLE_VALUE) return;
     OVERLAPPED ov;
@@ -156,37 +187,6 @@ void appendLogLine(const char* logPath, const std::string& line) {
 #endif
 }
 
-#ifdef _WIN32
-std::wstring utf8ToWide(const std::string& s) {
-    if (s.empty()) return L"";
-    int n = MultiByteToWideChar(CP_UTF8, 0, s.data(), static_cast<int>(s.size()), nullptr, 0);
-    std::wstring w(static_cast<std::size_t>(n), L'\0');
-    MultiByteToWideChar(CP_UTF8, 0, s.data(), static_cast<int>(s.size()), w.data(), n);
-    return w;
-}
-
-std::wstring quoteWinArg(const std::wstring& a) {
-    if (!a.empty() && a.find_first_of(L" \t\n\v\"") == std::wstring::npos) return a;
-    std::wstring out = L"\"";
-    for (std::size_t i = 0; i < a.size(); ++i) {
-        std::size_t bs = 0;
-        while (i < a.size() && a[i] == L'\\') { ++bs; ++i; }
-        if (i == a.size()) {
-            out.append(bs * 2, L'\\');
-            break;
-        } else if (a[i] == L'"') {
-            out.append(bs * 2 + 1, L'\\');
-            out.push_back(L'"');
-        } else {
-            out.append(bs, L'\\');
-            out.push_back(a[i]);
-        }
-    }
-    out.push_back(L'"');
-    return out;
-}
-#endif
-
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -205,7 +205,6 @@ int main(int argc, char** argv) {
         : (cxx ? "GCPKG_CXX_REAL" : "GCPKG_CC_REAL");
     const char* real = std::getenv(realVar);
     if (!real || !*real) {
-        // Boundary #60: ZERO hardcoded `"clang"` fallback!
         std::fprintf(stderr, "gcpkg-intercept: %s is not set (refusing implicit host compiler fallback)\n", realVar);
         return 127;
     }
@@ -224,7 +223,6 @@ int main(int argc, char** argv) {
     args.reserve(realCmd.size() + userArgs.size() + 16);
     for (auto& tok : realCmd) args.push_back(std::move(tok));
 
-    // Boundary #60: ONLY inject target `GCPKG_COMPILER_FLAGS` for target invocations, NEVER HOSTCC!
     if (!isHostRole) {
         const char* extra = std::getenv("GCPKG_COMPILER_FLAGS");
         if (extra && *extra) {

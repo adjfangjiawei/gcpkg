@@ -1,7 +1,7 @@
--- LLVM libc++ C++ Runtime ABI Axis Plugin (Boundaries #64, #66, #76).
--- Works orthogonally across ELF (Linux/FreeBSD/Android) and Mach-O (macOS).
--- Supports coexistence on Linux hosts whose system default is `libstdc++` whenever
--- `libc++.so.1` is present on host or bundled in Store, while still blocking single-closure mixing!
+-- LLVM libc++ C++ Runtime ABI Axis Plugin (Boundaries #64, #66, #76, #87).
+-- Port-First / Store-First: prioritizes Store-built `ports/llvm-project/libcxx` (+
+-- `libcxxabi` + `libunwind`) and exports Store `cxx_flags` + `link_flags`.
+-- ZERO host `/usr/lib` scanning! Works cleanly on Linux, macOS, FreeBSD, and Android.
 local util = require("gcpkg.util")
 local yaml = require("gcpkg.yaml")
 
@@ -12,24 +12,92 @@ return {
         local binfmt = scope:select_service("binfmt")
         local facts = yaml.parse(fs.read(util.join(manifest.prefix, "share", "gcpkg", "facts.yaml")) or "") or {}
 
-        local function has_host_libcxx()
-            -- macOS 11+ (Big Sur+) keeps /usr/lib/libc++.1.dylib inside the dyld shared cache (no file on disk).
+        local function store_libcxx_deps()
+            local libcxx = scope:dep("ports/llvm-project/libcxx")
+            local libcxxabi = scope:dep("ports/llvm-project/libcxxabi")
+            local libunwind = scope:dep("ports/llvm-project/libunwind")
+            return libcxx, libcxxabi, libunwind
+        end
+
+        local function has_store_or_sysroot_libcxx(opts)
+            opts = opts or {}
+            local libcxx = store_libcxx_deps()
+            if libcxx and libcxx.prefix and libcxx.prefix ~= "" then
+                return true, "store", libcxx.prefix
+            end
+            if opts.sysroot and opts.sysroot ~= "" then
+                for _, rel in ipairs({ "lib/libc++.so.1", "lib/libc++.a", "usr/lib/libc++.1.dylib" }) do
+                    local cand = util.join(opts.sysroot, rel)
+                    if fs.isfile(cand) then return true, "sysroot", opts.sysroot end
+                end
+            end
+            -- macOS 11+ (Big Sur+) keeps libc++.1.dylib inside the OS dyld shared cache.
             if osApi and osApi.facts and osApi.facts.os == "macos" then
-                return true
+                return true, "darwin_dyld_cache", nil
             end
-            for _, p in ipairs(facts.search_paths or {}) do
-                if fs.isfile(p) then return true end
+            return false, "none", nil
+        end
+
+        local function cxx_flags(opts)
+            opts = opts or {}
+            local flags = { "-stdlib=libc++" }
+            local libcxx = store_libcxx_deps()
+            if libcxx and libcxx.prefix and libcxx.prefix ~= "" then
+                local incV1 = util.join(libcxx.prefix, "include", "c++", "v1")
+                if fs.isdir(incV1) then
+                    flags[#flags + 1] = "-nostdinc++"
+                    flags[#flags + 1] = "-isystem"
+                    flags[#flags + 1] = incV1
+                elseif type(libcxx.includes) == "table" then
+                    for _, inc in ipairs(libcxx.includes) do
+                        flags[#flags + 1] = "-isystem"
+                        flags[#flags + 1] = inc
+                    end
+                end
             end
-            return false
+            return flags
+        end
+
+        local function link_flags(opts)
+            opts = opts or {}
+            local flags = { "-stdlib=libc++" }
+            local libcxx, libcxxabi, libunwind = store_libcxx_deps()
+            local isLinux = (osApi and osApi.facts and osApi.facts.os == "linux")
+            local seen = {}
+            local function add_libdir(dep)
+                if not dep then return end
+                local dirs = (type(dep.libdirs) == "table" and #dep.libdirs > 0)
+                             and dep.libdirs
+                             or (dep.prefix and { util.join(dep.prefix, "lib") } or {})
+                for _, d in ipairs(dirs) do
+                    if type(d) == "string" and d ~= "" and not seen[d] then
+                        seen[d] = true
+                        flags[#flags + 1] = "-L" .. d
+                        if isLinux then flags[#flags + 1] = "-Wl,-rpath," .. d end
+                    end
+                end
+            end
+            add_libdir(libcxx)
+            add_libdir(libcxxabi)
+            add_libdir(libunwind)
+            if libcxx then
+                flags[#flags + 1] = "-lc++"
+                if libcxxabi then flags[#flags + 1] = "-lc++abi" end
+                if libunwind then flags[#flags + 1] = "-lunwind" end
+            end
+            return flags
         end
 
         local axis = {
             name = "stdlib",
             priority = 40,
-            probe_host = function()
+            probe_host = function(_, opts)
+                local ok, provider, pref = has_store_or_sysroot_libcxx(opts)
                 return {
                     stdlib = "libc++",
-                    has_libcxx = has_host_libcxx(),
+                    has_libcxx = ok,
+                    provider = provider,
+                    store_prefix = pref,
                 }
             end,
             inspect_artifact = function(_, prefix)
@@ -60,7 +128,7 @@ return {
                 }
             end,
             slot_key_part = function() return "libcxx" end,
-            compare_host = function(art, host)
+            compare_host = function(art, host, manifestObj)
                 local diags = {}
                 if art.mixed_stdlib then
                     diags[#diags + 1] = {
@@ -69,13 +137,24 @@ return {
                     }
                 end
                 if art.stdlib == "libc++" then
-                    if host.has_libcxx == false and host.stdlib ~= "libc++" then
+                    -- EffectiveRuntime = StoreRuntimeClosure(artifact) U TargetSysroot U HostKernelBoundary
+                    local providedByStore = (host and host.provider == "store")
+                        or (host and host.has_libcxx == true)
+                        or (store_libcxx_deps() ~= nil)
+                    if not providedByStore and type(manifestObj) == "table" then
+                        for _, rk in ipairs(manifestObj.runtime_deps or {}) do
+                            if tostring(rk):find("libcxx", 1, true) then
+                                providedByStore = true; break
+                            end
+                        end
+                    end
+                    if not providedByStore and (host and host.stdlib ~= "libc++") then
                         diags[#diags + 1] = {
                             code = "E_CXX_STDLIB_MISMATCH",
-                            message = "artifact requires libc++ but target host has no libc++ runtime installed",
+                            message = "artifact requires libc++ but neither Store runtime closure (ports/llvm-project/libcxx) nor target provides libc++",
                         }
                     end
-                elseif art.stdlib and host.stdlib and art.stdlib ~= host.stdlib then
+                elseif art.stdlib and host and host.stdlib and art.stdlib ~= host.stdlib then
                     diags[#diags + 1] = {
                         code = "E_CXX_STDLIB_MISMATCH",
                         message = "artifact uses " .. tostring(art.stdlib) .. " != libc++",
@@ -104,7 +183,9 @@ return {
 
         local api = {
             facts = facts,
-            cxx_flags = function() return { "-stdlib=libc++" } end,
+            cxx_flags = cxx_flags,
+            link_flags = link_flags,
+            store_deps = store_libcxx_deps,
         }
         return {
             api = api,

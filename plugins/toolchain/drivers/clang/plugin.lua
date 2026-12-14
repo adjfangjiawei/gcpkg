@@ -101,6 +101,10 @@ return {
 
         local function abi_link_flags(prof, opts)
             prof = prof or profileApi.compose(opts)
+            if prof.link_flags then
+                local fl = prof.link_flags(opts)
+                if type(fl) == "table" and #fl > 0 then return fl end
+            end
             if prof.stdlib == "libc++" then
                 return { "-stdlib=libc++" }
             end

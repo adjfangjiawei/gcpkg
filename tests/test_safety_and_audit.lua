@@ -1,0 +1,452 @@
+-- Pure in-memory Lua 5.4 unit test suite for Boundary #87:
+--   1. Hardened least-privilege sandbox (`lua/gcpkg/sandbox.lua`)
+--   2. Operation safety verifier & `--safe` trace/confirmation interceptor (`lua/gcpkg/safety.lua`)
+--   3. Full-visibility Store audit (`lua/gcpkg/inspect.lua`: bins, dirs, perms, safety)
+--   4. Port-First runtime & hw plugins (`plugins/runtime/libc++`, `plugins/hw/vulkan`)
+--
+-- Run (from repo root):
+--   lua5.4 tests/test_safety_and_audit.lua
+package.path = "./lua/?.lua;./lua/?/init.lua;" .. package.path
+
+-- Minimal in-memory mock of `gcpkg.sys` (pure unit test, zero external processes/host touches).
+local mockFiles = {}
+local mockDirs = {}
+local mockSymlinks = {}
+local mockExec = {}
+
+local function normP(p)
+    return (tostring(p or ""):gsub("\\", "/"):gsub("/+$", ""))
+end
+
+-- Minimal in-memory pure-Lua JSON & YAML helpers for standalone `lua5.4` test runner.
+local function mock_json_encode(v)
+    local t = type(v)
+    if v == nil then return "null" end
+    if t == "boolean" then return v and "true" or "false" end
+    if t == "number" then return tostring(v) end
+    if t == "string" then
+        return '"' .. v:gsub('\\', '\\\\'):gsub('"', '\\"'):gsub('\n', '\\n'):gsub('\r', '\\r') .. '"'
+    end
+    if t == "table" then
+        local isArr = (#v > 0)
+        if not isArr then
+            for k in pairs(v) do if type(k) ~= "number" then isArr = false; break end end
+        end
+        local parts = {}
+        if isArr then
+            for i = 1, #v do parts[i] = mock_json_encode(v[i]) end
+            return "[" .. table.concat(parts, ",") .. "]"
+        else
+            for k, val in pairs(v) do
+                parts[#parts + 1] = mock_json_encode(tostring(k)) .. ":" .. mock_json_encode(val)
+            end
+            return "{" .. table.concat(parts, ",") .. "}"
+        end
+    end
+    return "null"
+end
+
+local function mock_json_decode(s)
+    local i, n = 1, #s
+    local function skip() while i <= n and s:sub(i, i):match("%s") do i = i + 1 end end
+    local parse_val
+    local function parse_str()
+        i = i + 1
+        local out = {}
+        while i <= n do
+            local c = s:sub(i, i)
+            if c == '"' then i = i + 1; return table.concat(out) end
+            if c == '\\' then
+                i = i + 1; local e = s:sub(i, i)
+                out[#out + 1] = (e == "n" and "\n") or (e == "r" and "\r") or (e == "t" and "\t") or e
+            else
+                out[#out + 1] = c
+            end
+            i = i + 1
+        end
+        return table.concat(out)
+    end
+    parse_val = function()
+        skip()
+        local c = s:sub(i, i)
+        if c == '"' then return parse_str()
+        elseif c == '{' then
+            i = i + 1; local obj = {}; skip()
+            if s:sub(i, i) == '}' then i = i + 1; return obj end
+            while i <= n do
+                skip(); local k = parse_str(); skip(); i = i + 1
+                obj[k] = parse_val(); skip()
+                local sep = s:sub(i, i); i = i + 1
+                if sep == '}' then break end
+            end
+            return obj
+        elseif c == '[' then
+            i = i + 1; local arr = {}; skip()
+            if s:sub(i, i) == ']' then i = i + 1; return arr end
+            while i <= n do
+                arr[#arr + 1] = parse_val(); skip()
+                local sep = s:sub(i, i); i = i + 1
+                if sep == ']' then break end
+            end
+            return arr
+        elseif s:sub(i, i + 3) == "true" then i = i + 4; return true
+        elseif s:sub(i, i + 4) == "false" then i = i + 5; return false
+        elseif s:sub(i, i + 3) == "null" then i = i + 4; return nil
+        else
+            local num = s:sub(i):match("^%-?%d+%.?%d*")
+            i = i + #(num or "")
+            return tonumber(num)
+        end
+    end
+    return parse_val()
+end
+
+local function mock_yaml_parse(text)
+    local out = {}
+    local curKey = nil
+    for line in tostring(text or ""):gmatch("[^\r\n]+") do
+        local item = line:match("^%s*%-%s+(.+)$")
+        if item and curKey then
+            if type(out[curKey]) ~= "table" then out[curKey] = {} end
+            out[curKey][#out[curKey] + 1] = item:gsub("^['\"](.*)['\"]$", "%1")
+        else
+            local k, v = line:match("^([%w_%-]+):%s*(.*)$")
+            if k then
+                v = v:gsub("^['\"](.*)['\"]$", "%1")
+                if v == "" or v == "[]" then out[k] = {}; curKey = k
+                else out[k] = v; curKey = nil end
+            end
+        end
+    end
+    return out
+end
+
+_G.gcpkg = {
+    version = "test-0.1",
+    sys = {
+        os = function() return "linux" end,
+        arch = function() return "x86_64" end,
+        path_sep = function() return ":" end,
+        getenv = function() return nil end,
+        stdin_isatty = function() return false end,
+        cwd = function() return "/mock-cwd" end,
+        json_encode = function(v) return mock_json_encode(v) end,
+        json_decode = function(s) return mock_json_decode(s) end,
+        yaml_parse = function(s) return mock_yaml_parse(s) end,
+        isfile = function(p) return mockFiles[normP(p)] ~= nil end,
+        isdir = function(p) return mockDirs[normP(p)] == true end,
+        exists = function(p)
+            local np = normP(p)
+            return mockFiles[np] ~= nil or mockDirs[np] == true or mockSymlinks[np] ~= nil
+        end,
+        is_symlink = function(p) return mockSymlinks[normP(p)] ~= nil end,
+        readlink = function(p) return mockSymlinks[normP(p)] end,
+        realpath = function(p)
+            local np = normP(p)
+            return mockSymlinks[np] or np
+        end,
+        is_executable = function(p) return mockExec[normP(p)] == true end,
+        read = function(p) return mockFiles[normP(p)] end,
+        write = function(p, d) mockFiles[normP(p)] = tostring(d or "") end,
+        mkdirs = function(p) mockDirs[normP(p)] = true end,
+        listdir = function(p)
+            local np = normP(p)
+            local prefix = np .. "/"
+            local seen, out = {}, {}
+            local function scan(tbl)
+                for k in pairs(tbl) do
+                    if k:sub(1, #prefix) == prefix then
+                        local rest = k:sub(#prefix + 1)
+                        local first = rest:match("^([^/]+)")
+                        if first and not seen[first] then
+                            seen[first] = true
+                            out[#out + 1] = first
+                        end
+                    end
+                end
+            end
+            scan(mockFiles); scan(mockDirs); scan(mockSymlinks)
+            table.sort(out)
+            return out
+        end,
+        size = function(p) local s = mockFiles[normP(p)]; return s and #s or 0 end,
+        mtime = function() return 0 end,
+        sha256_str = function(s) return string.rep("a", 64) end,
+        sha256_file = function() return string.rep("a", 64) end,
+        canonical_encode_v1 = function(v) return tostring(v) end,
+    },
+}
+
+local sandbox = require("gcpkg.sandbox")
+local safety = require("gcpkg.safety")
+local inspect = require("gcpkg.inspect")
+local json = require("gcpkg.json")
+
+local passed = 0
+local function check(cond, msg)
+    if not cond then error("ASSERTION FAILED: " .. tostring(msg), 2) end
+    passed = passed + 1
+end
+
+-------------------------------------------------------------------------------
+-- 1. Hardened Sandbox Least-Privilege Tests
+-------------------------------------------------------------------------------
+do
+    -- 1a. host.hardware.probe MUST NEVER grant unrestricted_read or allow_external_symlink!
+    local p = sandbox.synthesize_permissions({
+        fs_read = { "/proc/driver/nvidia/version" },
+        host_caps = { "host.hardware.probe" },
+    }, {}, nil, { owner_id = "plugins/hw/cuda" })
+    check(p.unrestricted_read == false, "host.hardware.probe must NOT grant unrestricted_read")
+    check(p.allow_external_symlink == false, "host.hardware.probe must NOT grant allow_external_symlink")
+    check(p.is_authorized_channel == false, "plugins/hw/cuda is not an external channel")
+
+    -- 1b. Non-channel port requesting fs_read="*" MUST be rejected with E_PERMISSION_DENIED!
+    local okBad, errBad = pcall(sandbox.synthesize_permissions, { fs_read = "*" }, {}, nil, { owner_id = "ports/rogue" })
+    check(not okBad and tostring(errBad):find("E_PERMISSION_DENIED", 1, true) ~= nil,
+        "non-channel fs_read='*' must fail with E_PERMISSION_DENIED, got: " .. tostring(errBad))
+
+    -- 1c. Authorized plugins/channels/* requesting fs_read="*" succeeds
+    local chP = sandbox.synthesize_permissions({
+        fs_read = "*",
+        allow_external_symlink = true,
+    }, {}, nil, { owner_id = "plugins/channels/external" })
+    check(chP.unrestricted_read == true, "authorized channel gets unrestricted_read")
+    check(chP.allow_external_symlink == true, "explicit allow_external_symlink allowed")
+    check(chP.is_authorized_channel == true, "channel recognized as authorized")
+end
+
+-------------------------------------------------------------------------------
+-- 2. Operation Safety Verifier & `--safe` Trace/Confirmation Interceptor Tests
+-------------------------------------------------------------------------------
+do
+    safety.configure({ safe = false, store_root = "/mock-store", reset = true })
+
+    -- 2a. Always hard-blocks catastrophic `rm -rf /` even with --safe OFF
+    local okRm, errRm = pcall(safety.guard_exec, { "rm", "-rf", "/" }, { clean_env = true })
+    check(not okRm and tostring(errRm):find("E_UNSAFE_OPERATION_BLOCKED", 1, true) ~= nil,
+        "rm -rf / must ALWAYS be hard-blocked: " .. tostring(errRm))
+
+    -- 2b. Always hard-blocks sensitive host READS (/etc/shadow, ~/.ssh/id_rsa, /proc/1/environ, SAM) even with --safe OFF!
+    for _, sensPath in ipairs({ "/etc/shadow", "/home/alice/.ssh/id_rsa", "/proc/1/environ", "C:/Windows/System32/config/SAM" }) do
+        local okSens, errSens = pcall(safety.guard_fs, "read", sensPath)
+        check(not okSens and tostring(errSens):find("E_UNSAFE_OPERATION_BLOCKED", 1, true) ~= nil,
+            "sensitive read '" .. sensPath .. "' must ALWAYS be hard-blocked: " .. tostring(errSens))
+    end
+    local okCat, errCat = pcall(safety.guard_exec, { "cat", "/etc/shadow" }, { clean_env = true })
+    check(not okCat and tostring(errCat):find("E_UNSAFE_OPERATION_BLOCKED", 1, true) ~= nil,
+        "exec reading /etc/shadow must ALWAYS be hard-blocked: " .. tostring(errCat))
+
+    -- 2c. Always hard-blocks unauthorized `sudo` when port did not declare mutates_host
+    safety.push_context({ port = "ports/demo", mode = "source", mutates_host = false, store_root = "/mock-store" })
+    local okSudo, errSudo = pcall(safety.guard_exec, { "sudo", "apt", "install", "foo" }, { clean_env = true })
+    safety.pop_context()
+    check(not okSudo and tostring(errSudo):find("E_UNSAFE_OPERATION_BLOCKED", 1, true) ~= nil,
+        "unauthorized sudo must ALWAYS be hard-blocked: " .. tostring(errSudo))
+
+    -- 2d. `--safe` mode intercepts BOTH host system READS and host system EXEC/WRITES, captures trace, and respects [n]/[y]/[a]
+    local capturedEvents = {}
+    local nextAnswer = "n"
+    safety.configure({
+        safe = true,
+        store_root = "/mock-store",
+        reset = true,
+        prompt_fn = function(ev)
+            capturedEvents[#capturedEvents + 1] = ev
+            return nextAnswer
+        end,
+    })
+
+    -- Store-internal command & Store-internal read MUST NOT trigger prompt!
+    safety.push_context({ port = "ports/zlib", mode = "source", key = "zlib-1", mutates_host = false, store_root = "/mock-store" })
+    local okStore = pcall(safety.guard_exec,
+        { "/mock-store/pkg/clang-1/bin/clang", "-c", "/mock-store/build/a.c" },
+        { resolved_prog = "/mock-store/pkg/clang-1/bin/clang", clean_env = true, allowed_exec_roots = { "/mock-store" } })
+    local okStoreRead = pcall(safety.guard_fs, "read", "/mock-store/pkg/zlib-1/include/zlib.h")
+    check(okStore == true and okStoreRead == true and #capturedEvents == 0, "Store-internal exec & read must pass silently in --safe mode")
+
+    -- Reading host system file outside Store in `--safe` mode MUST be intercepted + traced + denied on 'n'!
+    nextAnswer = "n"
+    local okHostRead, errHostRead = pcall(safety.guard_fs, "read", "/etc/os-release")
+    check(not okHostRead and tostring(errHostRead):find("E_SAFE_MODE_DENIED", 1, true) ~= nil,
+        "--safe must intercept and deny unconfirmed host read: " .. tostring(errHostRead))
+    check(#capturedEvents == 1 and capturedEvents[1].action == "FS_READ" and capturedEvents[1].target == "/etc/os-release",
+        "--safe host read trace records FS_READ and exact target path")
+
+    -- Host-mutating `apt-get` triggers intercept + trace + DENY on "n"
+    nextAnswer = "n"
+    local okDeny, errDeny = pcall(safety.guard_exec,
+        { "/usr/bin/apt-get", "install", "-y", "libfoo-dev" },
+        { resolved_prog = "/usr/bin/apt-get", clean_env = false })
+    check(not okDeny and tostring(errDeny):find("E_SAFE_MODE_DENIED", 1, true) ~= nil,
+        "--safe must deny on 'n': " .. tostring(errDeny))
+    check(#capturedEvents == 2, "intercepted event recorded")
+    check(capturedEvents[2].port == "ports/zlib", "trace records owning port")
+    check(capturedEvents[2].tier == "HOST_MUTATION_PRIVILEGED", "apt-get classified as HOST_MUTATION_PRIVILEGED")
+    check(type(capturedEvents[2].stack) == "string" and #capturedEvents[2].stack > 0, "trace includes Lua stack traceback")
+
+    -- Allow once on "y"
+    nextAnswer = "y"
+    local okOnce = pcall(safety.guard_exec, { "/usr/bin/apt-get", "update" }, { resolved_prog = "/usr/bin/apt-get", clean_env = false })
+    check(okOnce == true and #capturedEvents == 3, "--safe allows once on 'y'")
+
+    -- Allow port for session on "a" (next call for same port does not prompt again!)
+    nextAnswer = "a"
+    local okSess1 = pcall(safety.guard_exec, { "/usr/bin/apt-get", "install", "bar" }, { resolved_prog = "/usr/bin/apt-get", clean_env = false })
+    local okSess2 = pcall(safety.guard_exec, { "/usr/bin/apt-get", "install", "baz" }, { resolved_prog = "/usr/bin/apt-get", clean_env = false })
+    check(okSess1 == true and okSess2 == true and #capturedEvents == 4, "--safe session allow suppresses repeat prompts for same port")
+    safety.pop_context()
+
+    -- Pre-flight plan audit scores store-only LOW vs host-mutating HIGH/CRITICAL
+    local rep = safety.audit_plan({
+        order = {
+            { port_id = "ports/zlib", mode = "source", scope = "store", permissions = { exec = true } },
+            { port_id = "ports/curl", mode = "apt", scope = "system", mutates_host = true, permissions = { host_mutate = true, fs_read = "*" } },
+        },
+    })
+    check(rep.total_nodes == 2 and rep.risky_count == 1, "plan safety audit flags 1 risky node out of 2")
+    check(rep.findings[1].risk_level == "LOW", "store-only node is LOW risk")
+    check(rep.findings[2].risk_level == "CRITICAL", "host-mutating wildcard channel node is CRITICAL risk")
+    safety.configure({ safe = false, reset = true })
+end
+
+-------------------------------------------------------------------------------
+-- 3. Full-Visibility Store Audit Tests (`audit_bins`, `audit_dirs`, `audit_perms`, `audit_safety`)
+-------------------------------------------------------------------------------
+do
+    local stRoot = "/mock-store"
+    local st = {
+        root = stRoot,
+        store_id = "mock-store-01",
+        pkg = stRoot .. "/pkg",
+        manifest = stRoot .. "/manifest",
+        cache = stRoot .. "/cache",
+        src = stRoot .. "/src",
+        build = stRoot .. "/build",
+        logs = stRoot .. "/logs",
+        work = stRoot .. "/.gcpkg/work",
+        meta = stRoot .. "/.gcpkg",
+    }
+    mockDirs[st.root] = true; mockDirs[st.pkg] = true; mockDirs[st.manifest] = true
+    mockDirs[st.meta] = true; mockDirs[st.cache] = true; mockDirs[st.logs] = true
+
+    -- Artifact 1: Store-built `ports/7zip--ip7zip` (source mode)
+    local kStore = "7zip-26.06.1-src-aaa"
+    local pStore = st.pkg .. "/" .. kStore
+    mockDirs[pStore] = true; mockDirs[pStore .. "/bin"] = true; mockDirs[pStore .. "/share/gcpkg"] = true
+    mockFiles[pStore .. "/bin/7zz"] = "ELF"
+    mockExec[pStore .. "/bin/7zz"] = true
+    mockFiles[st.manifest .. "/" .. kStore .. ".json"] = json.encode({
+        key = kStore,
+        name = "ports/7zip--ip7zip",
+        version = "26.06.1",
+        mode = "source",
+        scope = "store",
+        prefix = pStore,
+        binaries = { pStore .. "/bin" },
+        permissions = { exec = true },
+        effective_permissions = { exec = true, net = false, host_mutate = false, isolation = "subprocess", allow_external_symlink = false, unrestricted_read = false },
+    })
+
+    -- Artifact 2: Host-system `ports/7zip--ip7zip` (external mode pointing to /usr/bin/7z)
+    local kSys = "7zip-23.01-ext-bbb"
+    local pSys = st.pkg .. "/" .. kSys
+    mockDirs[pSys] = true; mockDirs[pSys .. "/bin"] = true
+    mockSymlinks[pSys .. "/bin/7z"] = "/usr/bin/7z"
+    mockExec[pSys .. "/bin/7z"] = true
+    mockFiles[st.manifest .. "/" .. kSys .. ".json"] = json.encode({
+        key = kSys,
+        name = "ports/7zip--ip7zip",
+        actual_version = "23.01",
+        version = "26.06.1",
+        mode = "external",
+        scope = "system",
+        prefix = pSys,
+        binaries = { pSys .. "/bin" },
+        bin_map = { ["7z"] = "/usr/bin/7z" },
+        external_origin = "/usr",
+        liveness_paths = { "/usr/bin/7z" },
+        permissions = {},
+        effective_permissions = { exec = false, net = false, host_mutate = false, isolation = "subprocess", allow_external_symlink = true, unrestricted_read = false },
+    })
+
+    local binsRep = inspect.audit_bins(st)
+    check(binsRep.total == 2, "audit_bins found both commands (got " .. tostring(binsRep.total) .. ")")
+    check(binsRep.store_count == 1 and binsRep.system_count == 1, "audit_bins distinguishes 1 store vs 1 system")
+    local sawStore, sawSystem = false, false
+    for _, c in ipairs(binsRep.commands) do
+        if c.command == "7zz" then
+            check(c.source == "store" and c.port == "ports/7zip--ip7zip", "7zz attributed to store")
+            sawStore = true
+        elseif c.command == "7z" then
+            check(c.source == "system" and c.port == "ports/7zip--ip7zip" and c.host_target == "/usr/bin/7z",
+                "system 7z explicitly names owning port and /usr/bin/7z host target")
+            sawSystem = true
+        end
+    end
+    check(sawStore and sawSystem, "both store and system commands verified")
+
+    local dirsRep = inspect.audit_dirs(st)
+    check(dirsRep.total_store_dirs >= 10, "audit_dirs lists all Store infrastructure directory types")
+    check(dirsRep.total_artifact_dirs >= 4, "audit_dirs lists typed artifact directories")
+
+    local permsRep = inspect.audit_perms(st)
+    check(permsRep.total == 2, "audit_perms covers all 2 managed artifacts")
+
+    local safetyRep = inspect.audit_safety(st)
+    check(safetyRep.counts.LOW == 1 and safetyRep.counts.HIGH == 1,
+        "audit_safety classifies store artifact LOW and external symlink system artifact HIGH")
+end
+
+-------------------------------------------------------------------------------
+-- 4. Port-First Runtime (`libc++`) & Hardware (`vulkan`) Plugin Tests
+-------------------------------------------------------------------------------
+do
+    -- Load plugins/runtime/libc++/plugin.lua with a Store-provided `ports/llvm-project/libcxx`
+    local libcxxPrefix = "/mock-store/pkg/libcxx-1"
+    mockDirs[libcxxPrefix] = true
+    mockDirs[libcxxPrefix .. "/include/c++/v1"] = true
+    mockDirs[libcxxPrefix .. "/lib"] = true
+    local plugPrefix = "/mock-store/pkg/plug-libcxx"
+    mockFiles[plugPrefix .. "/share/gcpkg/facts.yaml"] = "stdlib: libc++\n"
+
+    local fakeScope = {
+        fs = function() return _G.gcpkg.sys end,
+        select_service = function(_, name)
+            if name == "os" then return { facts = { os = "linux" } } end
+            return nil
+        end,
+        dep = function(_, id)
+            if id == "ports/llvm-project/libcxx" then return { prefix = libcxxPrefix, libdirs = { libcxxPrefix .. "/lib" } } end
+            return nil
+        end,
+    }
+    local libcxxPlug = dofile("plugins/runtime/libc++/plugin.lua").init(fakeScope, { prefix = plugPrefix })
+    local cflags = libcxxPlug.api.cxx_flags()
+    local lflags = libcxxPlug.api.link_flags()
+    check(table.concat(cflags, " "):find("-nostdinc++", 1, true) ~= nil, "libc++ cxx_flags injects Store -nostdinc++")
+    check(table.concat(lflags, " "):find("-L" .. libcxxPrefix .. "/lib", 1, true) ~= nil, "libc++ link_flags injects Store -L")
+    local hostProbe = libcxxPlug.abi_axes[1].probe_host()
+    check(hostProbe.has_libcxx == true and hostProbe.provider == "store", "libc++ probe_host prioritizes Store port")
+    local diags = libcxxPlug.abi_axes[1].compare_host({ stdlib = "libc++" }, { stdlib = "libstdc++", has_libcxx = false })
+    check(#diags == 0, "Store-provided libc++ passes compare_host even when host /usr/lib has NO libc++!")
+
+    -- Load plugins/hw/vulkan/plugin.lua with Store-provided `ports/vulkan--khronosgroup`
+    local vkPlugPrefix = "/mock-store/pkg/plug-vk"
+    mockFiles[vkPlugPrefix .. "/share/gcpkg/facts.yaml"] = "hw: vulkan\nicd_dirs: []\nsoname_patterns:\n  - '^libvulkan%.so'\n"
+    local vkScope = {
+        fs = function() return _G.gcpkg.sys end,
+        select_service = function() return nil end,
+        dep = function(_, id)
+            if id == "ports/vulkan--khronosgroup" then return { prefix = "/mock-store/pkg/vk-loader-1" } end
+            return nil
+        end,
+    }
+    local vkPlug = dofile("plugins/hw/vulkan/plugin.lua").init(vkScope, { prefix = vkPlugPrefix })
+    local vkHost = vkPlug.abi_axes[1].probe_host()
+    check(vkHost.has_loader == true and vkHost.loader_provider == "store", "hw/vulkan prioritizes Store vulkan loader")
+    local vkDiags = vkPlug.abi_axes[1].compare_host({ uses_vulkan = true, needed = { "libvulkan.so.1" } }, { has_loader = false, icd_count = 0 })
+    check(#vkDiags == 0, "Store-provided Vulkan loader passes compare_host even when host /usr/lib has NO libvulkan!")
+end
+
+print(string.format("[test_safety_and_audit] ALL %d ASSERTIONS PASSED!", passed))

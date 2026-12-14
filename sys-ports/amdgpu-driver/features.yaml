@@ -1,0 +1,29 @@
+schema: 2
+port: sys-ports/amdgpu-driver
+version: "1.0.0"
+version_range: "1.0.0..99.99.99"
+license: "MIT"
+homepage: "https://rocm.docs.amd.com"
+description: "Host AMDGPU/KFD kernel driver runtime boundary (provides @gpu-driver-rocm; default [probe] read-only detection)"
+provides:
+  - "@gpu-driver-rocm"
+abi_surface: c
+when:
+  os: "linux"
+default_mode: external
+modes:
+  external:
+    scope: system
+    portable: false
+    runtime_contract: host_provided
+    build_dependencies:
+      - "plugins/channels/external"
+    runtime_dependencies:
+      - "plugins/hw/rocm[abi_only]"
+features:
+  probe:
+    default: true
+    description: "Read-only detection of host AMDGPU/KFD kernel driver & HSA runtime boundary"
+  install:
+    default: false
+    description: "Disabled by default: host kernel driver installation requires explicit administrator action"

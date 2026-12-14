@@ -12,7 +12,6 @@ cache_impact: build
 permissions:
   fs_read:
     - "/lib"
-    - "/usr/lib"
 plugin:
   entry: "plugin.lua"
 build_dependencies: []

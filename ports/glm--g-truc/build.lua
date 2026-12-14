@@ -36,15 +36,13 @@ local VERSION = "1.0.1"
 local function warning_filter(ctx)
     local f = util.join(ctx.build_dir, "gcpkg-cxx-launcher.py")
     fs.mkdirs(ctx.build_dir)
-    fs.write(f, [[#!/usr/bin/env python3
-import os, sys
+    fs.write(f, [[import os, sys
 
 DROP = ("-Werror", "-Weverything")
 args = [a for a in sys.argv[1:] if a not in DROP]
 os.execv(args[0], args)
 ]])
-    ctx.exec({ "chmod", "+x", f }, { cwd = ctx.build_dir, log = ctx.log })
-    return f
+    return "python3;" .. f
 end
 
 return recipe.cmake {

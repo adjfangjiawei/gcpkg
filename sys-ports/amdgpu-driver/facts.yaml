@@ -1,0 +1,11 @@
+driver_libs:
+  - "libhsa-runtime64.so.1"
+  - "libdrm_amdgpu.so.1"
+driver_search_dirs:
+  - "/opt/rocm/lib"
+  - "/usr/lib/x86_64-linux-gnu"
+  - "/usr/lib64"
+  - "/usr/lib"
+smi_search_dirs:
+  - "/opt/rocm/bin"
+  - "/usr/bin"

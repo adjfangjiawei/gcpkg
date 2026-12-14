@@ -196,7 +196,9 @@ local function new_empty_scope(st, allManifests, closureKeys, opts)
         end
     end
     local storePol = st and config.read_policy(st) or {}
-    local effPerms = sandbox.synthesize_permissions(opts.permissions, storePol, opts.user_grant)
+    local effPerms = sandbox.synthesize_permissions(opts.permissions, storePol, opts.user_grant, {
+        owner_id = opts.owner_id,
+    })
     if type(effPerms.fs_read) == "table" then
         for _, p in ipairs(effPerms.fs_read) do readRoots[#readRoots + 1] = p end
     end
@@ -238,6 +240,7 @@ local function new_empty_scope(st, allManifests, closureKeys, opts)
         allowed_exec_roots = allowedExecRoots,
         slot_root = opts.slot_root,
         permissions = effPerms,
+        effective_permissions = effPerms,
     }, ScopeMT)
     for _, k in ipairs(self.direct_runtime_keys) do self.direct_key_set[k] = true end
     for _, k in ipairs(self.direct_consume_keys) do self.direct_key_set[k] = true end
@@ -476,7 +479,8 @@ local function prepare_exec_opts(self, opts)
     opts.env = env
     if opts.clean_env == nil then opts.clean_env = true end
     opts.allowed_exec_roots = self.allowed_exec_roots
-    opts.allow_host_exec = (self.permissions and (self.permissions.unrestricted_read == true or self.permissions.host_mutate == true))
+    opts.allow_host_exec = (self.permissions and (self.permissions.is_authorized_channel == true or self.permissions.host_mutate == true))
+    opts.allow_host_mutate = (self.permissions and self.permissions.host_mutate == true)
     if not opts.limits and self.permissions and self.permissions.limits then
         opts.limits = self.permissions.limits
     end
@@ -711,6 +715,7 @@ function M.create_scope(st, closureKeys, opts)
             local ownDeps = M.expand_closure(allManifests, directOwn)
             local subScope = new_empty_scope(st, allManifests, ownDeps, {
                 lifecycle = "plugin",
+                owner_id = m.name,
                 direct_runtime_keys = directOwn,
                 runtime_closure_keys = ownDeps,
                 read_roots = { m.prefix },

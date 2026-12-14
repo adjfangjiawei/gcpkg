@@ -7,7 +7,10 @@ homepage: "https://www.iana.org/time-zones"
 description: "Relocatable IANA Time Zone Database (active use.lua exports TZDIR)"
 exports_link_artifacts: false
 permissions:
-  fs_read: "*"
+  fs_read:
+    - "/usr/share/zoneinfo"
+    - "/usr/lib/zoneinfo"
+    - "/var/db/timezone/zoneinfo"
 default_mode: external
 modes:
   external:

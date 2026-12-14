@@ -203,6 +203,20 @@ return {
                     end
                     return flags
                 end,
+                link_flags = function(flagOpts)
+                    local flags = {}
+                    if libcSvc.link_flags then
+                        for _, f in ipairs(libcSvc.link_flags(flagOpts or opts) or {}) do
+                            flags[#flags + 1] = f
+                        end
+                    end
+                    if stdlibSvc.link_flags then
+                        for _, f in ipairs(stdlibSvc.link_flags(flagOpts or opts) or {}) do
+                            flags[#flags + 1] = f
+                        end
+                    end
+                    return flags
+                end,
                 rpath_flags = function(relDir)
                     if osSvc.rpath_flags then return osSvc.rpath_flags(relDir) end
                     return {}

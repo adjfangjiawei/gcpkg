@@ -20,11 +20,3 @@ multiarch_map:
   ppc64: "powerpc64-linux-gnu"
   loongarch64: "loongarch64-linux-gnu"
   armv7: "arm-linux-gnueabihf"
-system_lib_dirs:
-  - "/usr/lib/{multiarch}"
-  - "/lib/{multiarch}"
-  - "/usr/lib64"
-  - "/usr/lib"
-  - "/lib64"
-  - "/lib"
-  - "/usr/local/lib"

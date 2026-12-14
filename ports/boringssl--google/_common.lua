@@ -123,12 +123,12 @@ local function install_via_channel(ctx, mod, libName, chName)
         store = ctx.store, roots = ctx.ports, ctx = ctx,
         exec = ctx.exec, log = ctx.log, env = ctx.env,
     })
-    local pfx = res.prefix or "/usr"
+    local pfx = res.prefix
     return {
         scope = "system",
         system_effects = res.system_effects or { tostring(chName) .. ":" .. tostring(res.package or "boringssl") },
-        includes = (mod == "crypto" or mod == "pki") and { util.join(pfx, "include") } or {},
-        libdirs = { util.join(pfx, "lib") },
+        includes = res.includes or (((mod == "crypto" or mod == "pki") and pfx) and { util.join(pfx, "include") } or {}),
+        libdirs = res.libdirs or (pfx and { util.join(pfx, "lib") } or {}),
         libs = { libName },
         link_flags = { "-lpthread" },
         binaries = {},

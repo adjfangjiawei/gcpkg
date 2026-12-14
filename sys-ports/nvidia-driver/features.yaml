@@ -5,6 +5,9 @@ version_range: "1.0.0..99.99.99"
 license: "Proprietary"
 homepage: "https://www.nvidia.com/drivers"
 description: "Host NVIDIA GPU driver runtime boundary (default [probe] read-only detection, [install] false; distinct from ports/cuda-toolkit--nvidia)"
+provides:
+  - "@gpu-driver"
+  - "@gpu-driver-nvidia"
 abi_surface: c
 when:
   os: { in: ["linux", "windows"] }
@@ -18,7 +21,7 @@ modes:
     build_dependencies:
       - "plugins/channels/external"
     runtime_dependencies:
-      - "plugins/hw/cuda"
+      - "plugins/hw/cuda[abi_only]"
 
 features:
   probe:

@@ -28,16 +28,24 @@ return {
                 realCxx = driver.compiler("cxx")
             end
 
-            local ccWrap, cxxWrap = compdbApi.setup_wrappers(ctx.build_dir, realCc, realCxx, opts)
-            local pcEnv = pkgconfigApi and pkgconfigApi.prepare_env(ctx.build_dir, ctx.deps()) or {}
+            local buildDir = ctx.build_dir or util.join(ctx.store.build, tostring(ctx.key or "tmp"))
+            local ccWrap, cxxWrap = compdbApi.setup_wrappers(buildDir, realCc, realCxx, opts)
+            local pcEnv = pkgconfigApi and pkgconfigApi.prepare_env(buildDir, ctx.deps()) or {}
             local cFlags = driver.compile_flags(prof, opts)
             local cxxFlags = util.concat(cFlags, driver.cxx_abi_flags(prof, opts))
             local ldFlags = util.concat(driver.linker_flags(), driver.abi_link_flags(prof, opts))
 
+            local targetProfId = prof and prof.id
             local incs, libdirs = {}, {}
             for _, m in ipairs(ctx.deps()) do
-                for _, d in ipairs(m.includes or {}) do incs[#incs + 1] = d end
-                for _, d in ipairs(m.libdirs or {}) do libdirs[#libdirs + 1] = d end
+                -- When cross-compiling, never mix host-only tool includes/libdirs into target CPPFLAGS/LDFLAGS!
+                local isHostOnlyDep = opts.cross and targetProfId and m.profile_id
+                    and m.profile_id ~= "none" and m.profile_id ~= targetProfId
+                    and m.exports_link_artifacts == false
+                if not isHostOnlyDep then
+                    for _, d in ipairs(m.includes or {}) do incs[#incs + 1] = d end
+                    for _, d in ipairs(m.libdirs or {}) do libdirs[#libdirs + 1] = d end
+                end
             end
             local cppFlags = {}
             for _, inc in ipairs(util.uniq(incs)) do cppFlags[#cppFlags + 1] = "-I" .. inc end
@@ -47,8 +55,12 @@ return {
             local env = util.merge(pcEnv, driver.extra_env and driver.extra_env() or {}, {
                 CC = ccWrap,
                 CXX = cxxWrap,
+                HOSTCC = realCc,
+                HOSTCXX = realCxx,
                 GCPKG_CC_REAL = realCc,
                 GCPKG_CXX_REAL = realCxx,
+                GCPKG_HOST_CC_REAL = realCc,
+                GCPKG_HOST_CXX_REAL = realCxx,
                 GCPKG_COMPILER_FLAGS = table.concat(cFlags, " "),
                 GCPKG_INTERCEPT_LOG = compdbLog,
                 GCPKG_INTERCEPT_TAG = tostring(ctx.key),
@@ -97,6 +109,7 @@ return {
                 end
             end
             local famKeys = util.keys(staticFamilies)
+            table.sort(famKeys)
             if #famKeys > 1 then
                 errors[#errors + 1] = "E_COMPILER_STATIC_MIX: link closure mixes static archives from incompatible compiler families ("
                     .. table.concat(famKeys, " vs ") .. "); build non-default compiler ports as [shared] (.so)"

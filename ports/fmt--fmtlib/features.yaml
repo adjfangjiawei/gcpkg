@@ -24,9 +24,9 @@ modes:
       url: https://codeload.github.com/fmtlib/fmt/tar.gz/refs/tags/12.2.1
     build_dependencies:
     - plugins/acquire/http-tar
-    - plugins/systems/cmake
-    - plugins/recipe
+    - plugins/acquire/source-acquire
     - plugins/systems/cc
+    - plugins/toolchain/pkgconfig
     runtime_dependencies: []
   apt:
     scope: system

@@ -100,12 +100,19 @@ return {
         end
 
         local function write_clangd_config(projectDir, includes, extraFlags)
-            local lines = { "CompileFlags:", "  Add:" }
+            local items = {}
             for _, inc in ipairs(util.uniq(includes or {})) do
-                lines[#lines + 1] = '    - "-I' .. tostring(inc):gsub("\\", "/") .. '"'
+                items[#items + 1] = '    - "-I' .. tostring(inc):gsub("\\", "/") .. '"'
             end
             for _, fl in ipairs(extraFlags or {}) do
-                lines[#lines + 1] = '    - "' .. tostring(fl):gsub('"', '\\"') .. '"'
+                items[#items + 1] = '    - "' .. tostring(fl):gsub('"', '\\"') .. '"'
+            end
+            local lines = { "CompileFlags:" }
+            if #items > 0 then
+                lines[#lines + 1] = "  Add:"
+                for _, it in ipairs(items) do lines[#lines + 1] = it end
+            else
+                lines[#lines + 1] = "  Add: []"
             end
             local dst = util.join(projectDir, ".clangd")
             fs.write(dst, table.concat(lines, "\n") .. "\n")
@@ -113,16 +120,18 @@ return {
         end
 
         -- Create isolated per-build intercept wrappers inside `buildDir/.gcpkg-bin/` (NEVER `<store>/bin/`!).
-        -- Uses compiled `gcpkg-intercept` binary if built, or safe POSIX/Win32 wrapper scripts.
+        -- Uses compiled `plugins/toolchain/intercept` binary when present in scope, or safe POSIX/Win32 wrapper scripts.
         local function setup_wrappers(buildDir, realCc, realCxx, opts)
             opts = opts or {}
             local binDir = util.join(buildDir, ".gcpkg-bin")
             fs.mkdirs(binDir)
-            local nativeBin = util.join(manifest.prefix, "bin", isWin and "gcpkg-intercept.exe" or "gcpkg-intercept")
+            local interceptSvc = scope:select_service("compdb_intercept")
+            local nativeBin = (interceptSvc and interceptSvc.binary_path and interceptSvc.binary_path())
+                or opts.intercept_bin
             local ccWrap = util.join(binDir, isWin and "gcpkg-cc.cmd" or "gcpkg-cc")
             local cxxWrap = util.join(binDir, isWin and "gcpkg-c++.cmd" or "gcpkg-c++")
 
-            if fs.isfile(nativeBin) then
+            if nativeBin and fs.isfile(nativeBin) then
                 if isWin then
                     -- Boundary #60: copy instead of symlink on Windows!
                     fs.copy(nativeBin, util.join(binDir, "gcpkg-cc.exe"))
@@ -156,7 +165,6 @@ return {
             write = write_compdb,
             write_clangd = write_clangd_config,
             setup_wrappers = setup_wrappers,
-            intercept_source = util.join(manifest.prefix, "share", "gcpkg", "src", "InterceptMain.cpp"),
         }
         return {
             api = api,

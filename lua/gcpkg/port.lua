@@ -21,6 +21,7 @@ local graph = require("gcpkg.graph")
 local bus = require("gcpkg.bus")
 local abi = require("gcpkg.abi")
 local sandbox = require("gcpkg.sandbox")
+local safety = require("gcpkg.safety")
 local plugins = require("gcpkg.plugins")
 local version = require("gcpkg.version")
 local log = require("gcpkg.log")
@@ -600,6 +601,7 @@ local function install_single_node(st, node, depManifestMap, opts)
     local seedKeys = util.uniq(util.concat(buildDepKeys, consumeDepKeys, runtimeDepKeys))
     local scope = bus.create_scope(st, seedKeys, {
         lifecycle = "build",
+        owner_id = node.port_id,
         build_dep_keys = buildDepKeys,
         consume_dep_keys = consumeDepKeys,
         runtime_dep_keys = runtimeDepKeys,
@@ -640,6 +642,7 @@ local function install_single_node(st, node, depManifestMap, opts)
         fs.mkdirs(workDir)
         local probeScope = bus.create_scope(st, seedKeys, {
             lifecycle = "build",
+            owner_id = node.port_id,
             build_dep_keys = buildDepKeys,
             consume_dep_keys = consumeDepKeys,
             runtime_dep_keys = runtimeDepKeys,
@@ -807,6 +810,7 @@ local function install_single_node(st, node, depManifestMap, opts)
         -- Build Scope: ZERO `st.root` in `read_roots`! Strict `slot_root` & `EffectivePermissions`!
         local buildScope = bus.create_scope(st, seedKeys, {
             lifecycle = "build",
+            owner_id = node.port_id,
             build_dep_keys = buildDepKeys,
             consume_dep_keys = consumeDepKeys,
             runtime_dep_keys = runtimeDepKeys,
@@ -995,6 +999,7 @@ local function install_single_node(st, node, depManifestMap, opts)
             if usePath and fs.isfile(usePath) then
                 local useScope = bus.create_scope(st, { dm.key }, {
                     lifecycle = "use_consume",
+                    owner_id = dm.name,
                     runtime_dep_keys = dm.runtime_deps or {},
                     consume_dep_keys = dm.consume_deps or {},
                     read_roots = { dm.prefix },
@@ -1028,8 +1033,17 @@ local function install_single_node(st, node, depManifestMap, opts)
             run_use_consume(dm)
         end
 
-        -- Load & run `<portDir>/build.lua` inside a fresh sealed `_ENV`!
+        -- Load & run `<portDir>/build.lua` inside a fresh sealed `_ENV` + active safety context!
         local buildStartedAt = os.time()
+        safety.push_context({
+            port = node.port_id,
+            mode = node.mode,
+            key = key,
+            scope = node.mode_def.scope or "store",
+            mutates_host = (node.mode_def.mutates_host == true),
+            store_root = st.root,
+            write_roots = writeRoots,
+        })
         local okRun, runErr = pcall(function()
             local spec = sandbox.load_file(buildScript, {
                 port_dir = node.dir,
@@ -1060,6 +1074,7 @@ local function install_single_node(st, node, depManifestMap, opts)
                 end
             end
         end)
+        safety.pop_context()
         if not okRun then
             cleanup_all_stages()
             error("build failed for " .. node.port_id .. ": " .. tostring(runErr), 0)
@@ -1132,6 +1147,7 @@ local function install_single_node(st, node, depManifestMap, opts)
                     exports_link_artifacts = node.exports_link_artifacts,
                     provides = node.doc.raw and node.doc.raw.provides or {},
                     permissions = node.doc.permissions or {},
+                    effective_permissions = buildScope.effective_permissions or buildScope.permissions or {},
                     executable = node.doc.executable == true,
                     run_mode = node.doc.run_mode or "task",
                     stdin_mode = node.doc.stdin_mode,
@@ -1305,8 +1321,16 @@ function M.install(st, requests, opts)
     })
     local plan = graph.plan(index, requests, planOpts)
 
+    -- `--safe` mode: pre-flight safety audit & force single-thread interactive confirmation!
+    if opts.safe == true then
+        safety.configure({ safe = true, store_root = st.root })
+    elseif st and st.root then
+        safety.configure({ store_root = st.root })
+    end
+    safety.confirm_plan_if_safe(plan)
+
     local installed = {} -- node_id -> manifest
-    local jobs = tonumber(opts.jobs) or 1
+    local jobs = (opts.safe == true or safety.is_safe_mode()) and 1 or (tonumber(opts.jobs) or 1)
     local publishedKeys = {}
 
     local okExec, execErr = pcall(function()

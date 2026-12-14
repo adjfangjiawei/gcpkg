@@ -1,22 +1,41 @@
 schema: 2
 port: plugins/hw/cuda
 version: "1.0.0"
-description: "NVIDIA CUDA GPU hardware ABI axis plugin — pure Lua /proc/driver/nvidia & Ring-3 libcuda/cudart/sm_XX auditing"
-artifact_profile: none
+description: "NVIDIA CUDA Hardware ABI axis plugin — Port-First CUDA Toolkit/Runtime (ports/cuda-toolkit--nvidia) + kernel driver version boundary"
 provides:
   - "@hw:cuda"
+artifact_profile: none
 cache_impact: build
 permissions:
   fs_read:
-    - "/proc/driver/nvidia"
-    - "/usr/lib"
-    - "/usr/lib64"
-    - "/lib"
-    - "/usr/local/cuda"
-  host_caps:
-    - "host.hardware.probe"
+    - "/proc/driver/nvidia/version"
+  host_caps: ["host.hardware.probe"]
 plugin:
   entry: "plugin.lua"
-build_dependencies: []
-runtime_dependencies:
-  - "@os"
+default_mode: source
+modes:
+  source:
+    build_dependencies: []
+    runtime_dependencies:
+      - "@os"
+features:
+  toolkit:
+    default: true
+    conflicts: ["abi_only"]
+    description: "Port-First: bind CUDA compiler/headers via ports/cuda-toolkit--nvidia (ZERO host /usr/local/cuda leak)"
+    runtime_dependencies:
+      - "ports/cuda-toolkit--nvidia"
+  runtime:
+    default: true
+    conflicts: ["abi_only"]
+    description: "Port-First: bind portable CUDA runtime via ports/cuda-toolkit--nvidia/cudart + deferred @gpu-driver host contract"
+    runtime_dependencies:
+      - "ports/cuda-toolkit--nvidia/cudart"
+    runtime_contracts:
+      - id: "@gpu-driver"
+        requirements:
+          api: "cuda"
+  abi_only:
+    default: false
+    conflicts: ["toolkit", "runtime"]
+    description: "Pure ABI axis mode without CUDA toolkit/runtime ports (used by sys-ports/nvidia-driver to break cycles & minimal remote runtime)"

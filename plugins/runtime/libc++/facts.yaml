@@ -1,14 +1,12 @@
-runtime: "libc++"
-kind: "stdlib"
-coexists_when_present: true
-cxx_flags: ["-stdlib=libc++"]
+stdlib: "libc++"
 sonames:
   - "libc++.so.1"
-  - "libc++_shared.so"
-  - "/usr/lib/libc++.1.dylib"
-search_paths:
-  - "/usr/lib/x86_64-linux-gnu/libc++.so.1"
-  - "/usr/lib/aarch64-linux-gnu/libc++.so.1"
-  - "/usr/lib64/libc++.so.1"
-  - "/usr/lib/libc++.so.1"
-  - "/usr/lib/libc++.1.dylib"
+  - "libc++.1.dylib"
+  - "libc++abi.so.1"
+store_ports:
+  libcxx: "ports/llvm-project/libcxx"
+  libcxxabi: "ports/llvm-project/libcxxabi"
+  libunwind: "ports/llvm-project/libunwind"
+mangled_markers:
+  - "_ZNSt3__1"
+  - "_ZNSt3__u"

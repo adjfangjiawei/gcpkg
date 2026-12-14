@@ -7,7 +7,11 @@ homepage: "https://icu.unicode.org/"
 description: "Relocatable ICU Unicode/Locale data tables (active use.lua exports ICU_DATA)"
 exports_link_artifacts: false
 permissions:
-  fs_read: "*"
+  fs_read:
+    - "/usr/share/icu"
+    - "/usr/lib/x86_64-linux-gnu/icu"
+    - "/usr/lib/aarch64-linux-gnu/icu"
+    - "/usr/local/share/icu"
 default_mode: external
 modes:
   external:

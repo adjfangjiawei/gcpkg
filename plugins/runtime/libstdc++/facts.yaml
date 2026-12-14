@@ -1,14 +1,15 @@
-runtime: "libstdc++"
-kind: "stdlib"
+stdlib: "libstdc++"
 soname: "libstdc++.so.6"
-symbol_prefix: "GLIBCXX_"
-abi_symbol_prefix: "CXXABI_"
-cxx_flags: ["-stdlib=libstdc++"]
-search_paths:
-  - "/usr/lib/x86_64-linux-gnu/libstdc++.so.6"
-  - "/usr/lib/aarch64-linux-gnu/libstdc++.so.6"
-  - "/usr/lib/powerpc64le-linux-gnu/libstdc++.so.6"
-  - "/usr/lib/riscv64-linux-gnu/libstdc++.so.6"
-  - "/usr/lib64/libstdc++.so.6"
-  - "/usr/lib/libstdc++.so.6"
-  - "/lib64/libstdc++.so.6"
+store_port: "ports/gcc--gnu"
+relative_candidates:
+  - "lib64/libstdc++.so.6"
+  - "lib/libstdc++.so.6"
+  - "lib/x86_64-linux-gnu/libstdc++.so.6"
+  - "lib/aarch64-linux-gnu/libstdc++.so.6"
+  - "lib/riscv64-linux-gnu/libstdc++.so.6"
+  - "lib/powerpc64le-linux-gnu/libstdc++.so.6"
+  - "lib/loongarch64-linux-gnu/libstdc++.so.6"
+mangled_markers:
+  cxx11: "_ZNSt7__cxx11"
+  cxx03: "_ZNSs"
+  libcxx: "_ZNSt3__1"

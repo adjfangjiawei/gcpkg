@@ -1,6 +1,9 @@
--- Vulkan Hardware ABI Axis Plugin (Boundaries #63, #64, #66, #76).
--- Pure Lua probing of Vulkan ICD manifests (`/usr/share/vulkan/icd.d/*.json`, `/etc/vulkan/icd.d/*.json`)
--- and loader shared library presence, plus cross-OS binary auditing for `libvulkan.so` / `vulkan-1.dll`.
+-- Vulkan Hardware ABI Axis Plugin (Boundaries #63, #64, #66, #76, #87).
+-- Port-First: Vulkan Loader (`libvulkan.so.1`) & Headers come from Store ports
+-- (`ports/vulkan--khronosgroup` + `ports/vulkan--khronosgroup/headers`), NEVER from
+-- scanning host `/usr/lib`!
+-- Host probing is strictly limited to read-only GPU vendor ICD JSON manifests
+-- (`/usr/share/vulkan/icd.d/*.json`, `/etc/vulkan/icd.d/*.json`).
 local util = require("gcpkg.util")
 local yaml = require("gcpkg.yaml")
 local json = require("gcpkg.json")
@@ -18,6 +21,10 @@ return {
         local fs = scope:fs()
         local binfmt = scope:select_service("binfmt")
         local facts = yaml.parse(fs.read(util.join(manifest.prefix, "share", "gcpkg", "facts.yaml")) or "") or {}
+
+        local function store_loader_dep()
+            return scope:dep("ports/vulkan--khronosgroup")
+        end
 
         local function probe_host_vulkan()
             local icds = {}
@@ -41,13 +48,11 @@ return {
                     end
                 end
             end
-            local loader = nil
-            for _, p in ipairs(facts.loader_paths or {}) do
-                if fs.isfile(p) then loader = p; break end
-            end
+            local loaderDep = store_loader_dep()
             return {
-                has_loader = (loader ~= nil),
-                loader_path = loader,
+                has_loader = (loaderDep ~= nil),
+                loader_provider = loaderDep and "store" or "none",
+                loader_prefix = loaderDep and loaderDep.prefix or nil,
                 icd_count = #icds,
                 icds = icds,
             }
@@ -75,20 +80,35 @@ return {
             probe_host = function() return probe_host_vulkan() end,
             inspect_artifact = inspect_artifact,
             slot_key_part = function() return "vulkan" end,
-            compare_host = function(art, host)
+            compare_host = function(art, host, manifestObj)
                 local diags = {}
-                if art and art.uses_vulkan and not host.has_loader and (host.icd_count or 0) == 0 then
-                    diags[#diags + 1] = {
-                        code = "E_VULKAN_LOADER_MISSING",
-                        message = "artifact links Vulkan (" .. table.concat(art.needed or {}, ", ")
-                                  .. ") but target host has neither Vulkan loader nor ICD manifests",
-                    }
+                if art and art.uses_vulkan then
+                    local hasStoreLoader = (host and host.has_loader == true) or (store_loader_dep() ~= nil)
+                    if not hasStoreLoader and type(manifestObj) == "table" then
+                        for _, rk in ipairs(manifestObj.runtime_deps or {}) do
+                            if tostring(rk):find("vulkan", 1, true) then
+                                hasStoreLoader = true; break
+                            end
+                        end
+                    end
+                    if not hasStoreLoader then
+                        diags[#diags + 1] = {
+                            code = "E_VULKAN_LOADER_MISSING",
+                            message = "artifact links Vulkan (" .. table.concat(art.needed or {}, ", ")
+                                      .. ") but Store runtime closure lacks ports/vulkan--khronosgroup loader",
+                        }
+                    end
                 end
                 return diags
             end,
         }
 
-        local api = { facts = facts, probe = probe_host_vulkan }
+        local api = {
+            facts = facts,
+            probe = probe_host_vulkan,
+            loader_dep = store_loader_dep,
+            headers_dep = function() return scope:dep("ports/vulkan--khronosgroup/headers") end,
+        }
         return {
             api = api,
             abi_axes = { axis },

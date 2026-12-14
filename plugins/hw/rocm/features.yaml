@@ -1,21 +1,43 @@
 schema: 2
 port: plugins/hw/rocm
 version: "1.0.0"
-description: "AMD ROCm/HIP GPU hardware ABI axis plugin — pure Lua /sys/class/kfd topology & libamdhip64/gfxXXXX auditing"
-artifact_profile: none
+description: "AMD ROCm / HIP Hardware ABI axis plugin — Port-First ROCm/HIP SDK (ports/rocm--amd) + read-only AMDGPU KFD kernel boundary"
 provides:
   - "@hw:rocm"
+when:
+  os: "linux"
+artifact_profile: none
 cache_impact: build
 permissions:
   fs_read:
     - "/sys/class/kfd/kfd/topology"
-    - "/opt/rocm"
-    - "/usr/lib"
-    - "/usr/lib64"
-  host_caps:
-    - "host.hardware.probe"
+  host_caps: ["host.hardware.probe"]
 plugin:
   entry: "plugin.lua"
-build_dependencies: []
-runtime_dependencies:
-  - "@os"
+default_mode: source
+modes:
+  source:
+    build_dependencies: []
+    runtime_dependencies:
+      - "plugins/binfmt/elf"
+features:
+  toolkit:
+    default: true
+    conflicts: ["abi_only"]
+    description: "Port-First: bind ROCm/HIP toolkit & headers from Store ports/rocm--amd (ZERO host /opt/rocm or /usr/lib scan)"
+    runtime_dependencies:
+      - "ports/rocm--amd"
+  runtime:
+    default: true
+    conflicts: ["abi_only"]
+    description: "Port-First: bind HIP runtime from ports/rocm--amd/hip-runtime + deferred @gpu-driver-rocm contract"
+    runtime_dependencies:
+      - "ports/rocm--amd/hip-runtime"
+    runtime_contracts:
+      - id: "@gpu-driver-rocm"
+        requirements:
+          api: "rocm"
+  abi_only:
+    default: false
+    conflicts: ["toolkit", "runtime"]
+    description: "Pure ABI axis mode without ROCm port deps (used by sys-ports/amdgpu-driver to break cycles & minimal remote runtime)"

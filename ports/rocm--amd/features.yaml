@@ -1,0 +1,39 @@
+schema: 2
+port: ports/rocm--amd
+version: "6.3.3"
+version_range: "5.7.0..9.99.99"
+license: "MIT"
+homepage: "https://rocm.docs.amd.com"
+description: "AMD ROCm / HIP Toolkit compiler & tools (hipcc, rocm-smi) — strictly separated from sys-ports/amdgpu-driver"
+when:
+  os: "linux"
+default_mode: external
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies:
+      - "ports/rocm--amd/headers"
+      - "ports/rocm--amd/hip-runtime"
+    probe:
+      env: ["ROCM_PATH", "HIP_PATH", "GCPKG_ROCM_HOME"]
+      root_candidates: ["/opt/rocm"]
+      binaries: ["hipcc"]
+      optional_binaries_list: ["hipconfig", "amdclang++", "rocminfo"]
+      includes: ["include"]
+      libdirs: ["lib", "lib64"]
+      libs: ["amdhip64"]
+      version_cmd: ["hipcc", "--version"]
+      version_pattern: "HIP version:%s*([%d%.]+)"
+  apt:
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "rocm-hip-sdk"
+features: {}

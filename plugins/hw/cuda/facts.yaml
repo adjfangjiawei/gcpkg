@@ -1,27 +1,22 @@
 hw: "cuda"
-ring: 3
 driver_version_proc: "/proc/driver/nvidia/version"
-driver_lib_paths:
-  - "/usr/lib/x86_64-linux-gnu/libcuda.so.1"
-  - "/usr/lib/aarch64-linux-gnu/libcuda.so.1"
-  - "/usr/lib64/libcuda.so.1"
-  - "/usr/lib/libcuda.so.1"
-  - "/lib/x86_64-linux-gnu/libcuda.so.1"
-  - "/usr/lib/wsl/lib/libcuda.so.1"
+store_ports:
+  toolkit: "ports/cuda-toolkit--nvidia"
+  cudart: "ports/cuda-toolkit--nvidia/cudart"
+driver_contract: "@gpu-driver"
 soname_patterns:
-  driver: ["^libcuda%.so", "^libnvidia%-", "^nvcuda%.dll$"]
-  runtime: ["^libcudart%.so", "^libnvrtc%.so", "^libcublas%.so", "^libcudnn%.so", "^cudart64_"]
-# Minimum NVIDIA driver major version required for each CUDA toolkit major.minor
-min_driver_for_cuda:
-  "11.0": "450.36"
-  "11.4": "470.42"
-  "11.7": "515.43"
-  "11.8": "520.61"
-  "12.0": "525.60"
-  "12.1": "530.30"
-  "12.2": "535.54"
-  "12.3": "545.23"
-  "12.4": "550.54"
-  "12.5": "555.42"
-  "12.6": "560.28"
-  "12.8": "570.26"
+  - "^libcudart%.so"
+  - "^libcuda%.so"
+  - "^libcublas%.so"
+  - "^libcudnn%.so"
+  - "^libnvcuvid%.so"
+  - "^libnvidia%-encode%.so"
+  - "^cudart64_"
+  - "^nvcuda%.dll$"
+min_driver_by_cuda:
+  "12.8": "570.00"
+  "12.6": "560.00"
+  "12.4": "550.00"
+  "12.2": "535.00"
+  "12.0": "525.00"
+  "11.8": "520.00"

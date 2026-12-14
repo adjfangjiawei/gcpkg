@@ -73,7 +73,12 @@ return {
             if type(opts.libs_private) == "table" and #opts.libs_private > 0 then
                 lines[#lines + 1] = "Libs.private: " .. table.concat(opts.libs_private, " ")
             end
-            local cflags = opts.cflags or "-I${includedir}"
+            local cflags = opts.cflags
+            if type(cflags) == "table" then
+                cflags = table.concat(cflags, " ")
+            elseif not cflags or cflags == "" then
+                cflags = "-I${includedir}"
+            end
             lines[#lines + 1] = "Cflags: " .. tostring(cflags)
             local outPath = util.join(pcDir, tostring(opts.pc_name or opts.name) .. ".pc")
             fs.write(outPath, table.concat(lines, "\n") .. "\n")
@@ -86,6 +91,12 @@ return {
             local sep = util.path_sep()
             local dirs = discover_dirs(depManifests)
             local dirStr = table.concat(dirs, sep)
+            if dirStr == "" then
+                -- Prevent pkgconf from falling back to host `/usr/lib/pkgconfig` when empty!
+                local emptyPc = util.join(buildDir, ".gcpkg-empty-pc")
+                fs.mkdirs(emptyPc)
+                dirStr = emptyPc
+            end
             local binDir = util.join(buildDir, ".gcpkg-bin")
             fs.mkdirs(binDir)
             local wrapper = util.join(binDir, isWin and "gcpkg-pkg-config.cmd" or "gcpkg-pkg-config")

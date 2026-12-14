@@ -11,17 +11,25 @@ return {
         local facts = yaml.parse(fs.read(util.join(manifest.prefix, "share", "gcpkg", "facts.yaml")) or "") or {}
 
         local function find_musl_loader(opts)
-            local arch = opts and opts.arch
+            opts = opts or {}
+            -- Port-First / Sysroot-First: check explicit sysroot before host `/lib/ld-musl-*`
+            if opts.sysroot and opts.sysroot ~= "" then
+                for _, cand in ipairs(facts.interp_candidates or {}) do
+                    local sc = util.join(opts.sysroot, cand:gsub("^/", ""))
+                    if fs.isfile(sc) then return sc, "sysroot" end
+                end
+            end
+            local arch = opts.arch
             local cands = facts.interp_candidates or {}
             if arch and arch ~= "" then
                 for _, cand in ipairs(cands) do
-                    if cand:find(arch, 1, true) and fs.isfile(cand) then return cand end
+                    if cand:find(arch, 1, true) and fs.isfile(cand) then return cand, "host" end
                 end
             end
             for _, cand in ipairs(cands) do
-                if fs.isfile(cand) then return cand end
+                if fs.isfile(cand) then return cand, "host" end
             end
-            return nil
+            return nil, "none"
         end
 
         local axis = {

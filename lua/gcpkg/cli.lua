@@ -23,6 +23,7 @@ local port = require("gcpkg.port")
 local plugins = require("gcpkg.plugins")
 local runner = require("gcpkg.runner")
 local inspect = require("gcpkg.inspect")
+local safety = require("gcpkg.safety")
 local log = require("gcpkg.log")
 local sys = gcpkg.sys
 local M = {}
@@ -31,8 +32,9 @@ local function print_help(st)
     print("gcpkg " .. tostring(gcpkg.version) .. " (pure microkernel runtime & package substrate)")
     print("")
     print("Core commands:")
-    print("  install <port>...       Plan 4-tuple DAG and install port(s) into --store (--dry-run supported)")
-    print("  uninstall <port>...     Cleanly remove port(s) & slot artifacts (--cascade/--autoremove/--all/--purge-host/--dry-run)")
+    print("  install <port>...       Plan 4-tuple DAG and install port(s) into --store (--safe / --dry-run supported)")
+    print("  uninstall <port>...     Cleanly remove port(s) & slot artifacts (--safe/--cascade/--autoremove/--all/--purge-host/--dry-run)")
+    print("  audit [all|bins|dirs|perms|safety]  Full Store audit: managed commands (store vs system), typed dirs, permissions table, safety")
     print("  search <query>...       Fuzzy search ports across local roots & configured registries")
     print("  list [query]            List installed ports (supports --mode/--profile/--scope/--orphans/--broken)")
     print("  artifacts [port...]     List ALL coexisting artifacts across one or more --store(s) with full settings")
@@ -121,6 +123,7 @@ local function parse_args(argv)
         limit = nil,
         json = false,
         frozen = false,
+        safe = false,
         retention_intent = nil,
         policy = nil,
         build_id = nil,
@@ -258,6 +261,8 @@ local function parse_args(argv)
             opts.force = true
         elseif a == "--frozen" then
             opts.frozen = true
+        elseif a == "--safe" then
+            opts.safe = true
         elseif a == "--retention-intent" then
             i = i + 1; opts.retention_intent = argv[i]
         elseif util.startswith(a, "--retention-intent=") then
@@ -534,7 +539,103 @@ function M.main(argv)
                 paths.allow_root(ctrlStore.root)
             end
         end
+        if opts.safe then
+            safety.configure({ safe = true, store_root = ctrlStore and ctrlStore.root or nil })
+        end
         return runner.run_groups(ctrlStore, groups, runOpts)
+    end
+
+    -- `audit`: full-visibility managed commands (store vs system), typed dirs, permissions table, safety
+    if cmd == "audit" then
+        local st = assert(open_store_or_remote(opts, false))
+        local sub = rest[1] or "all"
+        if sub == "bins" or sub == "commands" then
+            local rep = inspect.audit_bins(st)
+            if opts.json then print(json.encode(rep, true)) else inspect.print_audit_bins(rep) end
+            return 0
+        elseif sub == "dirs" or sub == "directories" then
+            local rep = inspect.audit_dirs(st)
+            if opts.json then print(json.encode(rep, true)) else inspect.print_audit_dirs(rep) end
+            return 0
+        elseif sub == "perms" or sub == "permissions" then
+            local rep = inspect.audit_perms(st)
+            if opts.json then print(json.encode(rep, true)) else inspect.print_audit_perms(rep) end
+            return 0
+        elseif sub == "safety" then
+            if #rest > 1 then
+                -- Static pre-flight safety assessment of prospective install plan: `gcpkg audit safety <port>...`
+                local hostP, tgtP, hostF, tgtF = resolve_profile_facts(st, opts.target)
+                local reqs = {}
+                for idx = 2, #rest do
+                    local p = features.parse_dep_spec(rest[idx])
+                    if opts.mode and not p.mode then p.mode = opts.mode end
+                    for _, f in ipairs(opts.features) do p.features[#p.features + 1] = f end
+                    reqs[#reqs + 1] = p
+                end
+                local roots = port.resolve_roots({ ports = opts.ports, store = st })
+                local idx = graph.build_index(roots, {
+                    store = st,
+                    offline = opts.offline,
+                    allow_insecure_registry = opts.allow_insecure_registry,
+                })
+                local plan = graph.plan(idx, reqs, {
+                    store = st,
+                    ports = opts.ports,
+                    host_profile_id = hostP,
+                    target_profile_id = tgtP,
+                    host_facts = hostF,
+                    target_facts = tgtF,
+                    cli_providers = opts.providers,
+                    cli_pins = opts.pins,
+                    overrides = opts.overrides,
+                    store_providers = config.read_providers(st),
+                    store_modes = config.read_modes(st),
+                    store_pins = config.read_pins(st),
+                    store_options = config.read_options(st),
+                })
+                local rep = safety.audit_plan(plan)
+                if opts.json then
+                    print(json.encode(rep, true))
+                else
+                    print(string.format("=== Plan Safety Audit (%d node(s), %d host-touching/elevated) ===",
+                        rep.total_nodes, rep.risky_count))
+                    for _, f in ipairs(rep.findings) do
+                        print(string.format("  [%-8s] %-36s mode=%-8s scope=%-6s %s",
+                            f.risk_level, tostring(f.port), tostring(f.mode), tostring(f.scope),
+                            #f.reasons > 0 and table.concat(f.reasons, "; ") or "(store-only)"))
+                    end
+                end
+                return 0
+            end
+            local rep = inspect.audit_safety(st)
+            if opts.json then print(json.encode(rep, true)) else inspect.print_audit_safety(rep) end
+            return 0
+        elseif sub == "all" then
+            local binsRep = inspect.audit_bins(st)
+            local dirsRep = inspect.audit_dirs(st)
+            local permsRep = inspect.audit_perms(st)
+            local safetyRep = inspect.audit_safety(st)
+            if opts.json then
+                print(json.encode({
+                    store = st.root,
+                    bins = binsRep,
+                    dirs = dirsRep,
+                    perms = permsRep,
+                    safety = safetyRep,
+                }, true))
+            else
+                inspect.print_audit_bins(binsRep)
+                print("")
+                inspect.print_audit_dirs(dirsRep)
+                print("")
+                inspect.print_audit_perms(permsRep)
+                print("")
+                inspect.print_audit_safety(safetyRep)
+            end
+            return 0
+        else
+            error("usage: gcpkg audit [all|bins|dirs|perms|safety [port...]] [--store S] [--json]")
+        end
     end
 
     -- `store`: manage default store path, active slots, health status, pins, & cross-store diff
@@ -1403,6 +1504,7 @@ function M.main(argv)
             overrides = opts.overrides,
             force = opts.force,
             frozen = opts.frozen,
+            safe = opts.safe,
             retention_intent = opts.retention_intent,
             offline = opts.offline,
             allow_host_install = opts.allow_host_install,
@@ -1439,7 +1541,8 @@ function M.main(argv)
     end
 
     if cmd == "uninstall" then
-        assert(#rest > 0, "usage: gcpkg uninstall <port>... [--cascade] [--autoremove] [--all] [--purge-host] [--purge-host-transitive] [--strict-purge-host] [--keep-src] [--keep-logs] [--dry-run] [--force]")
+        assert(#rest > 0, "usage: gcpkg uninstall <port>... [--safe] [--cascade] [--autoremove] [--all] [--purge-host] [--purge-host-transitive] [--strict-purge-host] [--keep-src] [--keep-logs] [--dry-run] [--force]")
+        if opts.safe then safety.configure({ safe = true, store_root = st.root }) end
         local res = port.uninstall(st, rest, {
             force = opts.force,
             cascade = opts.cascade,

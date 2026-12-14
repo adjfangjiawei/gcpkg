@@ -153,7 +153,7 @@ set -u
 root="$1"; out="$2"
 fs_type="$(stat -f -c %T "$root" 2>/dev/null || echo UNKNOWN)"
 wsl=NO
-if grep -qiE 'microsoft|wsl' /proc/version 2>/dev/null; then wsl=YES; fi
+if uname -r 2>/dev/null | grep -qiE 'microsoft|wsl'; then wsl=YES; fi
 d="$(mktemp -d "$root/cares-perms-XXXXXX")"
 echo x > "$d/f"
 chmod 000 "$d/f"

@@ -374,7 +374,9 @@ function M.load_from_manifest(scope, manifest, expectedRef)
     end
 
     local storePol = (scope and scope.store) and config.read_policy(scope.store) or {}
-    local effPerms = sandbox.synthesize_permissions(manifest.permissions, storePol, nil)
+    local effPerms = sandbox.synthesize_permissions(manifest.permissions, storePol, nil, {
+        owner_id = manifest.name,
+    })
     local iso = effPerms.isolation or pm.isolation or "subprocess"
 
     if _G.GCPKG_WORKER_VM and iso == "in_process" and not pm.thread_safe then

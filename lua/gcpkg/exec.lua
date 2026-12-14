@@ -8,6 +8,7 @@
 local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local sandbox = require("gcpkg.sandbox")
+local safety = require("gcpkg.safety")
 local sys = gcpkg.sys
 local M = {}
 
@@ -69,6 +70,13 @@ function M.run(cmd, opts)
         error("E_HOST_TOOL_FORBIDDEN: executable '" .. tostring(cmd[1])
               .. "' is not provided by any declared dependency in PATH")
     end
+    safety.guard_exec(cmd, {
+        resolved_prog = resolved ~= "" and resolved or cmd[1],
+        clean_env = cleanEnv,
+        allowed_exec_roots = opts.allowed_exec_roots,
+        allow_host_mutate = opts.allow_host_mutate,
+        cwd = opts.cwd,
+    })
     if opts.log then
         local toolPath = resolved ~= "" and resolved or cmd[1]
         local cwdStr = opts.cwd and (" cwd=" .. tostring(opts.cwd)) or ""
@@ -98,10 +106,18 @@ function M.capture(cmd, opts)
     local effEnv = util.deepcopy(opts.env or {})
     local cleanEnv = (opts.clean_env == true)
     local searchPath = effEnv.PATH or (not cleanEnv and sys.getenv("PATH") or "")
-    if cleanEnv and resolve_in_path(cmd[1], searchPath, opts) == "" then
+    local resolved = resolve_in_path(cmd[1], searchPath, opts)
+    if cleanEnv and resolved == "" then
         error("E_HOST_TOOL_FORBIDDEN: executable '" .. tostring(cmd[1])
               .. "' is not provided by any declared dependency in PATH")
     end
+    safety.guard_exec(cmd, {
+        resolved_prog = resolved ~= "" and resolved or cmd[1],
+        clean_env = cleanEnv,
+        allowed_exec_roots = opts.allowed_exec_roots,
+        allow_host_mutate = opts.allow_host_mutate,
+        cwd = opts.cwd,
+    })
     local code, out, err = sys.capture({
         cmd = cmd,
         cwd = opts.cwd,
@@ -131,10 +147,18 @@ function M.spawn_channel(cmd, opts)
     local effEnv = util.deepcopy(opts.env or {})
     local cleanEnv = (opts.clean_env == true)
     local searchPath = effEnv.PATH or (not cleanEnv and sys.getenv("PATH") or "")
-    if cleanEnv and resolve_in_path(cmd[1], searchPath, opts) == "" then
+    local resolved = resolve_in_path(cmd[1], searchPath, opts)
+    if cleanEnv and resolved == "" then
         error("E_HOST_TOOL_FORBIDDEN: executable '" .. tostring(cmd[1])
               .. "' is not provided by any declared dependency in PATH")
     end
+    safety.guard_exec(cmd, {
+        resolved_prog = resolved ~= "" and resolved or cmd[1],
+        clean_env = cleanEnv,
+        allowed_exec_roots = opts.allowed_exec_roots,
+        allow_host_mutate = opts.allow_host_mutate,
+        cwd = opts.cwd,
+    })
     return sys.spawn_channel({
         cmd = cmd,
         cwd = opts.cwd,

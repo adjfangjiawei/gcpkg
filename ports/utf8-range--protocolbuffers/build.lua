@@ -54,12 +54,12 @@ local function install_via_channel(ctx, chName)
         store = ctx.store, roots = ctx.ports, ctx = ctx,
         exec = ctx.exec, log = ctx.log, env = ctx.env,
     })
-    local pfx = res.prefix or "/usr"
+    local pfx = res.prefix
     return {
         scope = "system",
         system_effects = res.system_effects or { tostring(chName) .. ":" .. tostring(res.package or "utf8_range") },
-        includes = { util.join(pfx, "include") },
-        libdirs = { util.join(pfx, "lib") },
+        includes = res.includes or (pfx and { util.join(pfx, "include") } or {}),
+        libdirs = res.libdirs or (pfx and { util.join(pfx, "lib") } or {}),
         libs = { "utf8_validity", "utf8_range" },
         binaries = {},
     }

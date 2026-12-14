@@ -6,10 +6,7 @@ license: Apache-2.0
 homepage: https://github.com/KhronosGroup/Vulkan-Loader
 description: Khronos Vulkan ICD loader
 url_template: https://codeload.github.com/KhronosGroup/Vulkan-Loader/tar.gz/refs/tags/vulkan-sdk-{version}
-abi_surface: cxx
-stdlib_support:
-- libstdc++
-- libc++
+abi_surface: c
 options:
   build_tests:
     type: bool
@@ -24,10 +21,10 @@ modes:
       strip: 1
       sha256: 941eff558fc74f248745fb7df367640cf89a8457f216dae498a74ae14b6ba6f7
     build_dependencies:
-    - ports/cmake--kitware
     - plugins/acquire/http-tar
-    - plugins/systems/cmake
-    - plugins/recipe
+    - plugins/acquire/source-acquire
+    - plugins/systems/cc
+    - plugins/toolchain/pkgconfig
     runtime_dependencies:
     - ports/vulkan--khronosgroup/headers
 features:
@@ -37,15 +34,15 @@ features:
     args:
     - -DBUILD_TESTING=OFF
   static:
-    default: true
-    description: Build static libraries
+    default: false
+    description: Build static libraries (unsupported on Linux upstream)
     args:
     - -DBUILD_SHARED_LIBS=OFF
     conflicts:
     - shared
   shared:
-    default: false
-    description: Build shared libraries
+    default: true
+    description: Build shared Vulkan ICD loader library (libvulkan.so.1)
     args:
     - -DBUILD_SHARED_LIBS=ON
     conflicts:

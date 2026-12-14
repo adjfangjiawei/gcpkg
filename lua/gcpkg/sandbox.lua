@@ -9,6 +9,7 @@
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local paths = require("gcpkg.paths")
+local safety = require("gcpkg.safety")
 local sys = gcpkg.sys
 
 local M = {}
@@ -91,14 +92,26 @@ local function min_positive(a, b)
     return a < b and a or b
 end
 
--- Synthesize EffectivePermissions = Requested ∩ StorePolicy ∩ UserGrant (§8.11 Contract 9):
+-- Synthesize EffectivePermissions = Requested ∩ StorePolicy ∩ UserGrant (§8.11 Contract 9, Boundary #87):
 --   - Allow-sets: intersection (never amplifies!)
 --   - Isolation: strongest lower bound (`max` rank across layers)
 --   - Resource limits: strictest cap (`min` positive across layers)
-function M.synthesize_permissions(requested, storePolicy, userGrant)
+--   - Strict Least-Privilege Hardening (Boundary #87):
+--       * `host.hardware.probe` / `host.discovery.read` / `host.package.query` NEVER grant
+--         `unrestricted_read` or `allow_external_symlink`!
+--       * `fs_read: "*"` is ONLY allowed for authorized `plugins/channels/*` external providers
+--         or when explicitly permitted by `storePolicy.allow_wildcard_fs_read == true`
+--         (otherwise throws `E_PERMISSION_DENIED`).
+--       * `allow_external_symlink` requires explicit `req.allow_external_symlink == true`
+--         and `pol.allow_external_symlink ~= false`.
+function M.synthesize_permissions(requested, storePolicy, userGrant, meta)
     local req = type(requested) == "table" and requested or {}
     local pol = type(storePolicy) == "table" and storePolicy or {}
     local usr = type(userGrant) == "table" and userGrant or {}
+    meta = type(meta) == "table" and meta or {}
+    local ownerId = tostring(meta.owner_id or req._owner_id or "")
+    local isAuthorizedChannel = util.startswith(ownerId, "plugins/channels/")
+        or (ownerId == "plugins/channels")
 
     local function bool_cap(field, defaultPol, defaultUsr)
         local r = (req[field] == true)
@@ -161,13 +174,23 @@ function M.synthesize_permissions(requested, storePolicy, userGrant)
         effLimits = nil
     end
 
-    local hasHostDiscovery = type(effHostCaps) == "table" and (
-        util.contains(effHostCaps, "host.discovery.read") or
-        util.contains(effHostCaps, "host.package.query") or
-        util.contains(effHostCaps, "host.hardware.probe")
-    )
+    -- Enforce wildcard `fs_read: "*"` gate (Boundary #87):
+    -- Non-channel ports/plugins CANNOT silently claim blanket host filesystem read!
+    local allowWildcardRead = (pol.allow_wildcard_fs_read == true) or isAuthorizedChannel
+    if effFsRead == "*" and not allowWildcardRead then
+        error("E_PERMISSION_DENIED: port '" .. (ownerId ~= "" and ownerId or "<unknown>")
+              .. "' requested blanket fs_read='*', which is restricted to authorized plugins/channels/* "
+              .. "(declare narrow explicit read-only paths instead, or set policy.allow_wildcard_fs_read=true)")
+    end
+    if effFsWrite == "*" and pol.allow_wildcard_fs_write ~= true then
+        error("E_PERMISSION_DENIED: port '" .. (ownerId ~= "" and ownerId or "<unknown>")
+              .. "' requested blanket fs_write='*', which is forbidden by microkernel least-privilege policy")
+    end
+
+    -- SECURITY (Boundary #87): NEVER let `host.hardware.probe` / `host.discovery.read`
+    -- implicitly escalate to `unrestricted_read` or `allow_external_symlink`!
     local allowExtSymlink = (req.allow_external_symlink == true and pol.allow_external_symlink ~= false)
-                            or effHostMut or hasHostDiscovery
+                            or (effHostMut == true and pol.allow_external_symlink ~= false)
 
     return {
         exec = effExec,
@@ -180,8 +203,9 @@ function M.synthesize_permissions(requested, storePolicy, userGrant)
         env_read = effEnvRead,
         isolation = effIso,
         limits = effLimits,
+        is_authorized_channel = isAuthorizedChannel,
         allow_external_symlink = allowExtSymlink,
-        unrestricted_read = (effFsRead == "*") or hasHostDiscovery,
+        unrestricted_read = (effFsRead == "*") and allowWildcardRead,
     }
 end
 
@@ -277,11 +301,12 @@ function M.make_fs_proxy(opts)
         error("E_SANDBOX_VIOLATION: stat/probe outside permitted roots: " .. tostring(p))
     end
 
-    local function assertWrite(p)
+    local function assertWrite(p, opName)
         paths.assert_write(p)
         if #writeRoots > 0 and not check_path_list(p, writeRoots) then
             error("E_SANDBOX_VIOLATION: write outside permitted port roots: " .. tostring(p))
         end
+        safety.guard_fs(opName or "write", p, nil, { write_roots = writeRoots })
     end
 
     local function assertUnlink(p)
@@ -298,12 +323,13 @@ function M.make_fs_proxy(opts)
                 error("E_SANDBOX_VIOLATION: unlink outside permitted port roots: " .. tostring(p))
             end
         end
+        safety.guard_fs("rm", p, nil, { write_roots = writeRoots })
     end
 
     return {
-        read = function(p) assertRead(p); return fs.read(p) end,
-        read_head = function(p, n) assertRead(p); return fs.read_head(p, n) end,
-        lines = function(p) assertRead(p); return fs.lines(p) end,
+        read = function(p) assertRead(p); safety.guard_fs("read", p, nil, { write_roots = writeRoots }); return fs.read(p) end,
+        read_head = function(p, n) assertRead(p); safety.guard_fs("read", p, nil, { write_roots = writeRoots }); return fs.read_head(p, n) end,
+        lines = function(p) assertRead(p); safety.guard_fs("read", p, nil, { write_roots = writeRoots }); return fs.lines(p) end,
         isfile = function(p) assertStatRead(p); return fs.isfile(p) end,
         isdir = function(p) assertStatRead(p); return fs.isdir(p) end,
         exists = function(p) assertStatRead(p); return fs.exists(p) end,
@@ -311,34 +337,44 @@ function M.make_fs_proxy(opts)
         is_executable = function(p) assertStatRead(p); return fs.is_executable(p) end,
         readlink = function(p) assertStatRead(p); return fs.readlink(p) end,
         lstat = function(p) assertStatRead(p); return fs.lstat(p) end,
-        listdir = function(p) assertRead(p); return fs.listdir(p) end,
-        walk_files = function(p) assertRead(p); return fs.walk_files(p) end,
-        walk_tree = function(p) assertRead(p); return fs.walk_tree(p) end,
+        listdir = function(p) assertRead(p); safety.guard_fs("listdir", p, nil, { write_roots = writeRoots }); return fs.listdir(p) end,
+        walk_files = function(p) assertRead(p); safety.guard_fs("listdir", p, nil, { write_roots = writeRoots }); return fs.walk_files(p) end,
+        walk_tree = function(p) assertRead(p); safety.guard_fs("listdir", p, nil, { write_roots = writeRoots }); return fs.walk_tree(p) end,
         mtime = function(p) assertStatRead(p); return fs.mtime(p) end,
         size = function(p) assertStatRead(p); return fs.size(p) end,
         realpath = function(p) assertStatRead(p); return fs.realpath(p) end,
-        sha256_file = function(p) assertRead(p); return fs.sha256_file(p) end,
+        sha256_file = function(p) assertRead(p); safety.guard_fs("read", p, nil, { write_roots = writeRoots }); return fs.sha256_file(p) end,
         cwd = function() return fs.cwd() end,
-        mkdirs = function(p) assertWrite(p); return fs.mkdirs(p) end,
-        write = function(p, data) assertWrite(p); return fs.write(p, data) end,
-        append = function(p, data) assertWrite(p); return fs.append(p, data) end,
-        copy = function(src, dst) assertRead(src); assertWrite(dst); return fs.copy(src, dst) end,
+        mkdirs = function(p) assertWrite(p, "mkdirs"); return fs.mkdirs(p) end,
+        write = function(p, data) assertWrite(p, "write"); return fs.write(p, data) end,
+        append = function(p, data) assertWrite(p, "append"); return fs.append(p, data) end,
+        copy = function(src, dst)
+            assertRead(src); assertWrite(dst, "copy")
+            safety.guard_fs("copy", src, dst, { write_roots = writeRoots })
+            return fs.copy(src, dst)
+        end,
         copy_tree = function(src, dst)
-            assertRead(src); assertWrite(dst)
+            assertRead(src); assertWrite(dst, "copy_tree")
+            safety.guard_fs("copy_tree", src, dst, { write_roots = writeRoots })
             return fs.copy_tree(src, dst, {
                 slot_root = slotRoot,
                 allowed_target_roots = allowedTargetRoots,
                 allow_external_target = allowExtSymlink,
             })
         end,
-        rename = function(src, dst, ropts) assertWrite(src); assertWrite(dst); return fs.rename(src, dst, ropts) end,
-        chmod = function(p, mode) assertWrite(p); return fs.chmod(p, mode) end,
+        rename = function(src, dst, ropts)
+            assertWrite(src, "rename"); assertWrite(dst, "rename")
+            safety.guard_fs("rename", src, dst, { write_roots = writeRoots })
+            return fs.rename(src, dst, ropts)
+        end,
+        chmod = function(p, mode) assertWrite(p, "chmod"); return fs.chmod(p, mode) end,
         rm = function(p) assertUnlink(p); return fs.rm(p) end,
-        with_lock = function(lockPath, fn, lopts) assertWrite(lockPath); return fs.with_lock(lockPath, fn, lopts) end,
+        with_lock = function(lockPath, fn, lopts) assertWrite(lockPath, "write"); return fs.with_lock(lockPath, fn, lopts) end,
         symlink = function(target, link)
             -- SECURITY: NEVER accept caller-controlled `sopts.allow_external_target`!
             -- External symlink permission comes strictly from microkernel policy `allowExtSymlink`.
             assertUnlink(link)
+            safety.guard_fs("symlink", target, link, { write_roots = writeRoots })
             return fs.symlink(target, link, {
                 slot_root = slotRoot,
                 allowed_target_roots = allowedTargetRoots,

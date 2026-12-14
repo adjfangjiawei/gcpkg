@@ -1,9 +1,7 @@
--- GNU libstdc++ C++ Runtime ABI Axis Plugin (Boundaries #64, #66, #76, #78).
--- Pure Lua inspection (ZERO bare `strings`/`nm`/`readelf`!):
---   - Probes host `libstdc++.so.6` max `GLIBCXX_` & `CXXABI_` version tags;
---   - Audits ELF `.gnu.version_r` (`verneed`) and `.a` static archives for
---     `_ZNSt7__cxx11` (cxx11_abi=1) vs `_ZNSs` (cxx11_abi=0) & `libc++` `_ZNSt3__1`;
---   - Enforces `E_GLIBCXX_TOO_NEW`, `E_CXX11_ABI_MISMATCH`, and `E_GRAPH_STDLIB_MIX`.
+-- GNU libstdc++ C++ Runtime ABI Axis Plugin (Boundaries #64, #66, #76, #78, #87).
+-- Port-First / Store-First: inspects Store-provided `ports/gcc--gnu` (or explicit
+-- target sysroot) for `libstdc++.so.6` max `GLIBCXX_` / `CXXABI_` version tags,
+-- exports Store `cxx_flags` + `link_flags`, and NEVER blindly scans host `/usr/lib`!
 local util = require("gcpkg.util")
 local yaml = require("gcpkg.yaml")
 local version = require("gcpkg.version")
@@ -24,22 +22,36 @@ return {
         local elf = scope:use("plugins/binfmt/elf")
         local facts = yaml.parse(fs.read(util.join(manifest.prefix, "share", "gcpkg", "facts.yaml")) or "") or {}
 
-        local function probe_host_libstdcxx(opts)
+        local function find_store_libstdcxx(opts)
             opts = opts or {}
-            local foundPath = nil
-            local paths = facts.search_paths or {}
-            if opts.arch then
-                for _, cand in ipairs(paths) do
-                    if cand:find(opts.arch, 1, true) and fs.isfile(cand) then
-                        foundPath = cand; break
+            local roots = {}
+            local gccDep = scope:dep("ports/gcc--gnu")
+            if gccDep then
+                for _, d in ipairs(gccDep.libdirs or {}) do roots[#roots + 1] = { base = d, provider = "store", direct = true } end
+                if gccDep.prefix and gccDep.prefix ~= "" then
+                    roots[#roots + 1] = { base = gccDep.prefix, provider = "store", direct = false }
+                end
+            end
+            if opts.sysroot and opts.sysroot ~= "" then
+                roots[#roots + 1] = { base = opts.sysroot, provider = "sysroot", direct = false }
+            end
+            for _, r in ipairs(roots) do
+                if r.direct then
+                    local cand = util.join(r.base, "libstdc++.so.6")
+                    if fs.isfile(cand) then return cand, r.provider, r.base end
+                else
+                    for _, rel in ipairs(facts.relative_candidates or {}) do
+                        local cand = util.join(r.base, rel)
+                        if fs.isfile(cand) then return cand, r.provider, util.dirname(cand) end
                     end
                 end
             end
-            if not foundPath then
-                for _, cand in ipairs(paths) do
-                    if fs.isfile(cand) then foundPath = cand; break end
-                end
-            end
+            return nil, "none", nil
+        end
+
+        local function probe_runtime(opts)
+            opts = opts or {}
+            local foundPath, provider, libdir = find_store_libstdcxx(opts)
             local maxGlibcxx = opts.max_glibcxx
             local maxCxxabi = opts.max_cxxabi
             if foundPath and (not maxGlibcxx or not maxCxxabi) then
@@ -49,7 +61,9 @@ return {
             end
             return {
                 stdlib = "libstdc++",
-                has_libstdcxx = (foundPath ~= nil),
+                has_libstdcxx = (foundPath ~= nil) or (maxGlibcxx ~= nil),
+                provider = provider,
+                libdir = libdir,
                 max_glibcxx = maxGlibcxx,
                 max_cxxabi = maxCxxabi,
                 cxx11_abi = tonumber(opts.cxx11_abi or 1),
@@ -81,7 +95,6 @@ return {
                 end
             end
 
-            -- Audit static `.a` archives for C++ stdlib & dual-ABI (`_ZNSt7__cxx11` vs `_ZNSs`)
             for _, rel in ipairs(fs.walk_files(prefix) or {}) do
                 if rel:match("%.a$") then
                     local raw = fs.read(util.join(prefix, rel)) or ""
@@ -114,13 +127,13 @@ return {
         local axis = {
             name = "stdlib",
             priority = 40,
-            probe_host = function(_, opts) return probe_host_libstdcxx(opts) end,
+            probe_host = function(_, opts) return probe_runtime(opts) end,
             inspect_artifact = inspect_artifact,
             slot_key_part = function(f)
                 local abiTag = (f and f.cxx11_abi == 0) and "cxx03" or "cxx11"
                 return "libstdcxx-" .. abiTag
             end,
-            compare_host = function(art, host)
+            compare_host = function(art, host, manifestObj)
                 local diags = {}
                 if art.mixed_stdlib then
                     diags[#diags + 1] = {
@@ -134,25 +147,29 @@ return {
                         message = "artifact mixes both _GLIBCXX_USE_CXX11_ABI=0 and =1 archives",
                     }
                 end
-                if art.stdlib and host.stdlib and art.stdlib ~= host.stdlib then
+                if art.stdlib and host and host.stdlib and art.stdlib ~= host.stdlib then
                     diags[#diags + 1] = {
                         code = "E_CXX_STDLIB_MISMATCH",
                         message = "artifact uses " .. tostring(art.stdlib) .. " != target " .. tostring(host.stdlib),
                     }
                 end
-                if art.max_glibcxx and host.max_glibcxx and version.compare(art.max_glibcxx, host.max_glibcxx) > 0 then
+                -- EffectiveRuntime: if Store runtime closure supplies libstdc++, compare against Store ceiling first!
+                local storeRT = probe_runtime({})
+                local effGlibcxx = storeRT.max_glibcxx or (host and host.max_glibcxx)
+                local effCxxabi = storeRT.max_cxxabi or (host and host.max_cxxabi)
+                if art.max_glibcxx and effGlibcxx and version.compare(art.max_glibcxx, effGlibcxx) > 0 then
                     diags[#diags + 1] = {
                         code = "E_GLIBCXX_TOO_NEW",
-                        message = "artifact requires GLIBCXX_" .. art.max_glibcxx .. " > host GLIBCXX_" .. host.max_glibcxx,
+                        message = "artifact requires GLIBCXX_" .. art.max_glibcxx .. " > target/store GLIBCXX_" .. effGlibcxx,
                     }
                 end
-                if art.max_cxxabi and host.max_cxxabi and version.compare(art.max_cxxabi, host.max_cxxabi) > 0 then
+                if art.max_cxxabi and effCxxabi and version.compare(art.max_cxxabi, effCxxabi) > 0 then
                     diags[#diags + 1] = {
                         code = "E_CXXABI_TOO_NEW",
-                        message = "artifact requires CXXABI_" .. art.max_cxxabi .. " > host CXXABI_" .. host.max_cxxabi,
+                        message = "artifact requires CXXABI_" .. art.max_cxxabi .. " > target/store CXXABI_" .. effCxxabi,
                     }
                 end
-                if art.cxx11_abi ~= nil and host.cxx11_abi ~= nil and tonumber(art.cxx11_abi) ~= tonumber(host.cxx11_abi) then
+                if art.cxx11_abi ~= nil and host and host.cxx11_abi ~= nil and tonumber(art.cxx11_abi) ~= tonumber(host.cxx11_abi) then
                     diags[#diags + 1] = {
                         code = "E_CXX11_ABI_MISMATCH",
                         message = "_GLIBCXX_USE_CXX11_ABI mismatch: artifact=" .. tostring(art.cxx11_abi) .. " host=" .. tostring(host.cxx11_abi),
@@ -194,6 +211,15 @@ return {
                 local flags = { "-stdlib=libstdc++" }
                 if opts and opts.cxx11_abi == 0 then
                     flags[#flags + 1] = "-D_GLIBCXX_USE_CXX11_ABI=0"
+                end
+                return flags
+            end,
+            link_flags = function(opts)
+                local flags = {}
+                local _, provider, libdir = find_store_libstdcxx(opts)
+                if provider == "store" and libdir and libdir ~= "" then
+                    flags[#flags + 1] = "-L" .. libdir
+                    flags[#flags + 1] = "-Wl,-rpath," .. libdir
                 end
                 return flags
             end,

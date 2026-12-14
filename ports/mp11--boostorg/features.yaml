@@ -27,8 +27,8 @@ modes:
       url: https://github.com/boostorg/mp11/archive/refs/tags/boost-1.93.0.tar.gz
     build_dependencies:
     - plugins/acquire/http-tar
-    - plugins/recipe
-    - plugins/systems/cc
+    - plugins/acquire/source-acquire
+    - plugins/toolchain/pkgconfig
     runtime_dependencies: []
 features:
   headers:

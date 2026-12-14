@@ -38,16 +38,6 @@ return {
             return "linux", ""
         end
 
-        local function system_lib_dirs(arch)
-            local ma = (facts.multiarch_map or {})[arch] or (tostring(arch or "x86_64") .. "-linux-gnu")
-            local dirs = {}
-            for _, tmpl in ipairs(facts.system_lib_dirs or {}) do
-                local d = tostring(tmpl):gsub("{multiarch}", ma)
-                if fs.isdir(d) then dirs[#dirs + 1] = d end
-            end
-            return util.uniq(dirs)
-        end
-
         local function rpath_flags(relDir)
             local rp = (relDir and relDir ~= "") and tostring(relDir) or "../lib"
             if rp:sub(1, 7) ~= "$ORIGIN" and rp:sub(1, 9) ~= "${ORIGIN}" and rp:sub(1, 1) ~= "/" then
@@ -160,7 +150,6 @@ return {
             binfmt = elf,
             rpath_flags = rpath_flags,
             verify_macros = verify_macros,
-            system_lib_dirs = system_lib_dirs,
             shared_lib_name = function(base, ver)
                 if ver and ver ~= "" then return "lib" .. base .. ".so." .. tostring(ver) end
                 return "lib" .. base .. ".so"

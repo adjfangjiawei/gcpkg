@@ -1,19 +1,31 @@
 schema: 2
 port: plugins/runtime/libc++
 version: "1.0.0"
-description: "LLVM libc++ C++ Runtime ABI axis plugin — supports macOS/FreeBSD/Android & Linux coexistence alongside libstdc++"
+description: "LLVM libc++ C++ Runtime ABI axis plugin — Port-First Store libc++ (ports/llvm-project/libcxx) + [bootstrap] pure ABI axis"
 provides:
   - "@stdlib"
   - "@stdlib:libc++"
 artifact_profile: none
 cache_impact: build
-permissions:
-  fs_read:
-    - "/usr/lib"
-    - "/usr/lib64"
-    - "/lib"
+permissions: {}
 plugin:
   entry: "plugin.lua"
-build_dependencies: []
-runtime_dependencies:
-  - "@os"
+default_mode: source
+modes:
+  source:
+    build_dependencies: []
+    runtime_dependencies:
+      - "@os"
+features:
+  store:
+    default: true
+    conflicts: ["bootstrap"]
+    description: "Port-First: bind Store-built LLVM libc++ / libc++abi / libunwind (ZERO host /usr/lib leakage)"
+    runtime_dependencies:
+      - "ports/llvm-project/libcxx"
+      - "ports/llvm-project/libcxxabi"
+      - "ports/llvm-project/libunwind"
+  bootstrap:
+    default: false
+    conflicts: ["store"]
+    description: "Pure ABI axis mode without libc++ port deps (breaks LLVM self-build cycle & minimal remote runtime Store)"

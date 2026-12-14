@@ -7,7 +7,10 @@ homepage: "https://curl.se/docs/caextract.html"
 description: "Relocatable TLS root CA certificate bundle (active use.lua sets SSL_CERT_FILE / CURL_CA_BUNDLE)"
 exports_link_artifacts: false
 permissions:
-  fs_read: "*"
+  fs_read:
+    - "/etc/ssl"
+    - "/etc/pki/tls"
+    - "/usr/local/etc/openssl"
 default_mode: external
 modes:
   external:

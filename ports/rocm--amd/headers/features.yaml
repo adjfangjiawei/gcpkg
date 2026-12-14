@@ -1,0 +1,33 @@
+schema: 2
+port: ports/rocm--amd/headers
+version: "6.3.3"
+version_range: "5.7.0..9.99.99"
+license: "MIT"
+homepage: "https://github.com/ROCm/HIP"
+description: "AMD ROCm / HIP C/C++ API headers (header-only atomic sub-port)"
+exports_link_artifacts: false
+artifact_profile: target
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://codeload.github.com/ROCm/HIP/tar.gz/refs/tags/rocm-6.3.3"
+      strip: 1
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/acquire/source-acquire"
+    runtime_dependencies: []
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      env: ["ROCM_PATH", "HIP_PATH", "GCPKG_ROCM_HOME"]
+      root_candidates: ["/opt/rocm"]
+      binaries: []
+      optional_binaries: true
+      headers: ["hip/hip_runtime.h"]
+      includes: ["include"]
+features: {}

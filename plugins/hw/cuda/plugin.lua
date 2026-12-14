@@ -1,7 +1,9 @@
--- NVIDIA CUDA Hardware ABI Axis Plugin (Boundaries #10, #24, #52, #55, #63, #64, #66, #76).
--- Owns Ring-3 NVIDIA driver/CUDA semantics exclusively (ZERO Ring-3 code in microkernel!).
--- Pure Lua probing: reads `/proc/driver/nvidia/version` + `libcuda.so.1` existence on disk
--- (ZERO bare `nvidia-smi` calls, works cleanly on CPU-only cross-build hosts!).
+-- NVIDIA CUDA Hardware ABI Axis Plugin (Boundaries #24, #63, #64, #66, #76, #87).
+-- Port-First: CUDA Toolkit (`nvcc`/headers) & `libcudart` come from Store ports
+-- (`ports/cuda-toolkit--nvidia`, `ports/cuda-toolkit--nvidia/cudart`), NEVER from
+-- scanning host `/usr/lib` or `/usr/local/cuda`!
+-- Host probing is strictly limited to the irreplaceable kernel driver boundary
+-- (`/proc/driver/nvidia/version`, while `libcuda.so.1` belongs to `sys-ports/nvidia-driver`).
 local util = require("gcpkg.util")
 local yaml = require("gcpkg.yaml")
 local version = require("gcpkg.version")
@@ -14,81 +16,69 @@ local function matches_any(name, pats)
     return false
 end
 
-local function parse_sm_num(tag)
-    local n = tostring(tag or ""):match("sm_(%d+)") or tostring(tag or ""):match("compute_(%d+)")
-    return tonumber(n)
-end
-
 return {
     init = function(scope, manifest)
         local fs = scope:fs()
         local binfmt = scope:select_service("binfmt")
         local facts = yaml.parse(fs.read(util.join(manifest.prefix, "share", "gcpkg", "facts.yaml")) or "") or {}
 
+        local function read_nvidia_driver_version()
+            local procPath = facts.driver_version_proc or "/proc/driver/nvidia/version"
+            if fs.isfile(procPath) then
+                local txt = fs.read(procPath) or ""
+                local ver = txt:match("Kernel Module%s+(%d+%.%d+[%.%d]*)")
+                         or txt:match("(%d+%.%d+%.%d+)")
+                if ver then return ver end
+            end
+            return nil
+        end
+
         local function probe_host_cuda(opts)
             opts = opts or {}
-            local libcSvc = scope:select_service("libc")
-            local driverVer = opts.nvidia_driver_version
-            if not driverVer and facts.driver_version_proc and fs.isfile(facts.driver_version_proc) then
-                local raw = fs.read(facts.driver_version_proc) or ""
-                driverVer = raw:match("NVRM version:.-(%d+%.%d+[%.%d]*)")
-                         or raw:match("Kernel Module%s+(%d+%.%d+[%.%d]*)")
-            end
-            local libcudaPath = nil
-            for _, p in ipairs(facts.driver_lib_paths or {}) do
-                if fs.isfile(p) then libcudaPath = p; break end
-            end
+            local drvVer = opts.driver_version or read_nvidia_driver_version()
+            local tkDep = scope:dep("ports/cuda-toolkit--nvidia")
+            local rtDep = scope:dep("ports/cuda-toolkit--nvidia/cudart")
+            local drvDep = scope:dep("sys-ports/nvidia-driver")
+            local hasDriver = (drvVer ~= nil) or (drvDep ~= nil and drvDep.driver_detected == true)
+            local toolkitVer = (tkDep and (tkDep.actual_version or tkDep.version))
+                or (rtDep and (rtDep.actual_version or rtDep.version))
+                or nil
             return {
-                has_driver = (driverVer ~= nil) or (libcudaPath ~= nil),
-                driver_version = driverVer,
-                libcuda_path = libcudaPath,
-                gpu_arch = opts.gpu_arch,
-                libc = opts.libc or (libcSvc and libcSvc.facts and libcSvc.facts.runtime) or nil,
+                has_driver = hasDriver,
+                driver_version = drvVer or (drvDep and drvDep.actual_version) or nil,
+                has_toolkit = (tkDep ~= nil),
+                has_cudart = (rtDep ~= nil),
+                toolkit_version = toolkitVer,
+                sm_archs = opts.sm_archs or {},
             }
         end
 
         local function inspect_artifact(_, prefix)
-            local linksDriver, linksRuntime = false, false
-            local cudartMajor = nil
-            local neededCuda = {}
+            local usesCuda = false
+            local needed = {}
+            local cudaMajorMinor = nil
             if binfmt and binfmt.scan_prefix then
                 for _, b in ipairs(binfmt.scan_prefix(prefix) or {}) do
                     for _, n in ipairs(b.needed or {}) do
-                        if matches_any(n, facts.soname_patterns and facts.soname_patterns.driver) then
-                            linksDriver = true
-                            neededCuda[#neededCuda + 1] = n
-                        elseif matches_any(n, facts.soname_patterns and facts.soname_patterns.runtime) then
-                            linksRuntime = true
-                            neededCuda[#neededCuda + 1] = n
-                            local maj = n:match("libcudart%.so%.(%d+)") or n:match("cudart64_(%d+)")
-                            if maj then cudartMajor = cudartMajor or maj end
+                        if matches_any(n, facts.soname_patterns) then
+                            usesCuda = true
+                            needed[#needed + 1] = n
+                            local maj = n:match("^libcudart%.so%.(%d+%.%d+)") or n:match("^cudart64_(%d+)")
+                            if maj then
+                                if #maj == 3 and not maj:find(".", 1, true) then
+                                    maj = maj:sub(1, 2) .. "." .. maj:sub(3, 3)
+                                end
+                                cudaMajorMinor = maj
+                            end
                         end
                     end
                 end
             end
             return {
-                links_driver = linksDriver,
-                links_runtime = linksRuntime,
-                cudart_major = cudartMajor,
-                min_cuda_version = cudartMajor and (cudartMajor .. ".0") or nil,
-                needed = util.uniq(neededCuda),
+                uses_cuda = usesCuda,
+                needed = util.uniq(needed),
+                cuda_version = cudaMajorMinor,
             }
-        end
-
-        local function lookup_min_driver(cudaVer)
-            local map = facts.min_driver_for_cuda or {}
-            local key = tostring(cudaVer or "")
-            if map[key] then return map[key] end
-            -- Fallback to highest known CUDA version <= requested `cudaVer`
-            local bestKey, bestDrv = nil, nil
-            for k, drv in pairs(map) do
-                if version.compare(k, key) <= 0 then
-                    if not bestKey or version.compare(k, bestKey) > 0 then
-                        bestKey, bestDrv = k, drv
-                    end
-                end
-            end
-            return bestDrv
         end
 
         local axis = {
@@ -97,55 +87,33 @@ return {
             probe_host = function(_, opts) return probe_host_cuda(opts) end,
             inspect_artifact = inspect_artifact,
             slot_key_part = function(f)
-                if f and f.gpu_arch and f.gpu_arch ~= "" then
-                    return "cuda-" .. tostring(f.gpu_arch)
+                if f and f.sm_archs and #f.sm_archs > 0 then
+                    return "cuda-" .. table.concat(f.sm_archs, "_")
+                end
+                if f and f.cuda_version then
+                    return "cuda" .. tostring(f.cuda_version)
                 end
                 return "cuda"
             end,
-            compare_host = function(art, host)
+            compare_host = function(art, host, manifestObj)
                 local diags = {}
-                if not art or (not art.links_driver and not art.links_runtime and not art.gpu_arch) then
+                if not art or not art.uses_cuda then return diags end
+                if not host or not host.has_driver then
+                    diags[#diags + 1] = {
+                        code = "E_GPU_DRIVER_MISSING",
+                        message = "artifact links CUDA (" .. table.concat(art.needed or {}, ", ")
+                                  .. ") but target host has no NVIDIA kernel driver (/proc/driver/nvidia/version or @gpu-driver binding)",
+                    }
                     return diags
                 end
-                if host.libc == "musl" and (art.links_driver or art.links_runtime) then
+                local reqCuda = art.cuda_version or (manifestObj and manifestObj.cuda_version)
+                local minDrv = reqCuda and (facts.min_driver_by_cuda or {})[tostring(reqCuda)]
+                if minDrv and host.driver_version and version.compare(minDrv, host.driver_version) > 0 then
                     diags[#diags + 1] = {
-                        code = "E_RING3_LIBC_INCOMPATIBLE",
-                        message = "NVIDIA Ring-3 CUDA driver binaries require glibc and cannot run under musl",
+                        code = "E_CUDA_DRIVER_TOO_OLD",
+                        message = "artifact requires CUDA " .. tostring(reqCuda) .. " (min NVIDIA driver " .. minDrv
+                                  .. ") > host driver " .. tostring(host.driver_version),
                     }
-                end
-                local binding = art.driver_binding or "direct"
-                if (art.links_driver or art.links_runtime) and binding ~= "dlopen-stub" and not host.has_driver then
-                    diags[#diags + 1] = {
-                        code = "E_CUDA_DRIVER_MISSING",
-                        message = "artifact links NVIDIA CUDA (" .. table.concat(art.needed or {}, ", ")
-                                  .. ") but target host has no NVIDIA driver (/proc/driver/nvidia or libcuda.so.1)",
-                    }
-                end
-                if art.min_cuda_version and host.driver_version then
-                    local minDrv = lookup_min_driver(art.min_cuda_version)
-                    if minDrv and version.compare(host.driver_version, minDrv) < 0 then
-                        diags[#diags + 1] = {
-                            code = "E_CUDA_DRIVER_TOO_OLD",
-                            message = "CUDA " .. tostring(art.min_cuda_version) .. " requires NVIDIA driver >= "
-                                      .. minDrv .. " (target host has " .. tostring(host.driver_version) .. ")",
-                        }
-                    end
-                end
-                local reqTag = tostring(art.gpu_arch or "")
-                local hostTag = tostring(host.gpu_arch or "")
-                local reqSm = parse_sm_num(reqTag)
-                local hostSm = parse_sm_num(hostTag)
-                if reqSm and hostSm then
-                    -- Architecture-specific targets (e.g. Hopper `sm_90a`, Blackwell `sm_100a`) are NOT forward-compatible!
-                    local isArchSpecific = reqTag:match("sm_%d+a$") ~= nil
-                    if (isArchSpecific and reqTag ~= hostTag) or (not isArchSpecific and reqSm > hostSm) then
-                        diags[#diags + 1] = {
-                            code = "E_CUDA_ARCH_INCOMPATIBLE",
-                            message = "artifact compiled for " .. reqTag
-                                      .. (isArchSpecific and " (architecture-specific) != target GPU " or " > target GPU ")
-                                      .. hostTag,
-                        }
-                    end
                 end
                 return diags
             end,
@@ -154,7 +122,9 @@ return {
         local api = {
             facts = facts,
             probe = probe_host_cuda,
-            min_driver_for = lookup_min_driver,
+            probe_host = probe_host_cuda,
+            toolkit_dep = function() return scope:dep("ports/cuda-toolkit--nvidia") end,
+            cudart_dep = function() return scope:dep("ports/cuda-toolkit--nvidia/cudart") end,
         }
         return {
             api = api,

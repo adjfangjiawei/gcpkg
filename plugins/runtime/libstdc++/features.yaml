@@ -1,7 +1,7 @@
 schema: 2
 port: plugins/runtime/libstdc++
 version: "1.0.0"
-description: "GNU libstdc++ C++ Runtime ABI axis plugin — GLIBCXX_/CXXABI_ version floor + _GLIBCXX_USE_CXX11_ABI static archive audit"
+description: "GNU libstdc++ C++ Runtime ABI axis plugin — Port-First Store libstdc++ (ports/gcc--gnu) + [bootstrap] pure ABI axis"
 provides:
   - "@stdlib"
   - "@stdlib:libstdc++"
@@ -10,14 +10,23 @@ when:
 default_provider: true
 artifact_profile: none
 cache_impact: build
-permissions:
-  fs_read:
-    - "/usr/lib"
-    - "/usr/lib64"
-    - "/lib"
-    - "/lib64"
+permissions: {}
 plugin:
   entry: "plugin.lua"
-build_dependencies: []
-runtime_dependencies:
-  - "plugins/binfmt/elf"
+default_mode: source
+modes:
+  source:
+    build_dependencies: []
+    runtime_dependencies:
+      - "plugins/binfmt/elf"
+features:
+  store:
+    default: true
+    conflicts: ["bootstrap"]
+    description: "Port-First: bind Store-provided libstdc++ from ports/gcc--gnu (ZERO host /usr/lib leakage)"
+    runtime_dependencies:
+      - "ports/gcc--gnu"
+  bootstrap:
+    default: false
+    conflicts: ["store"]
+    description: "Pure ABI axis mode without gcc--gnu port dep (breaks GCC self-build cycle & minimal remote runtime Store)"

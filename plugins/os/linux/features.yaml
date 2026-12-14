@@ -13,9 +13,6 @@ permissions:
   fs_read:
     - "/proc/sys/kernel/osrelease"
     - "/etc/os-release"
-    - "/usr/lib"
-    - "/lib"
-    - "/lib64"
 plugin:
   entry: "plugin.lua"
 build_dependencies: []

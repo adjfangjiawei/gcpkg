@@ -1,21 +1,38 @@
 schema: 2
 port: plugins/hw/vulkan
 version: "1.0.0"
-description: "Vulkan ICD & Loader hardware ABI axis plugin — pure Lua ICD JSON & libvulkan SONAME auditing"
-artifact_profile: none
+description: "Vulkan Hardware ABI axis plugin — Port-First Store Vulkan Loader & Headers (ports/vulkan--khronosgroup) + read-only GPU ICD JSON boundary"
 provides:
   - "@hw:vulkan"
+artifact_profile: none
 cache_impact: build
 permissions:
   fs_read:
     - "/usr/share/vulkan/icd.d"
     - "/etc/vulkan/icd.d"
-    - "/usr/lib"
-    - "/usr/lib64"
-  host_caps:
-    - "host.hardware.probe"
+  host_caps: ["host.hardware.probe"]
 plugin:
   entry: "plugin.lua"
-build_dependencies: []
-runtime_dependencies:
-  - "@os"
+default_mode: source
+modes:
+  source:
+    build_dependencies: []
+    runtime_dependencies:
+      - "@os"
+features:
+  loader:
+    default: true
+    conflicts: ["abi_only"]
+    description: "Port-First: provide Vulkan ICD loader (libvulkan.so.1) from Store ports/vulkan--khronosgroup (ZERO host /usr/lib scan)"
+    runtime_dependencies:
+      - "ports/vulkan--khronosgroup"
+  headers:
+    default: true
+    conflicts: ["abi_only"]
+    description: "Port-First: provide Vulkan API headers from Store ports/vulkan--khronosgroup/headers"
+    runtime_dependencies:
+      - "ports/vulkan--khronosgroup/headers"
+  abi_only:
+    default: false
+    conflicts: ["loader", "headers"]
+    description: "Pure ABI axis mode without Vulkan loader/headers ports (minimal remote runtime Store / cycle break)"

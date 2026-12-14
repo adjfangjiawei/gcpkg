@@ -10,6 +10,8 @@ local json = require("gcpkg.json")
 local store = require("gcpkg.store")
 local config = require("gcpkg.config")
 local version = require("gcpkg.version")
+local sandbox = require("gcpkg.sandbox")
+local safety = require("gcpkg.safety")
 local M = {}
 
 local function fmt_bytes(n)
@@ -1165,6 +1167,470 @@ function M.print_explained_plan(sim, opts)
         end
         for _, rid in ipairs(sim.roots or {}) do
             render(rid, "root", "", true, true)
+        end
+    end
+end
+
+-------------------------------------------------------------------------------
+-- 8. Full-Visibility Store Audit: Commands, Typed Directories, Permissions,
+--    and Operation Safety (`gcpkg audit [all|bins|dirs|perms|safety]`, Boundary #87)
+-------------------------------------------------------------------------------
+local function format_list_cell(v)
+    if v == nil then return "-" end
+    if type(v) == "string" then return v == "" and "-" or v end
+    if type(v) == "boolean" then return v and "yes" or "no" end
+    if type(v) == "table" then
+        if #v == 0 then return "-" end
+        local parts = {}
+        for _, item in ipairs(v) do parts[#parts + 1] = tostring(item) end
+        return table.concat(parts, ",")
+    end
+    return tostring(v)
+end
+
+-- 8.1 Audit ALL managed executable commands (`store` vs `system` + owning port/key/host_target).
+function M.audit_bins(st)
+    local snap = M.store_snapshot(st)
+    local rows = {}
+    local storeCount, systemCount = 0, 0
+    local keys = util.keys(snap.all)
+    table.sort(keys, function(a, b)
+        local ma, mb = snap.all[a], snap.all[b]
+        if (ma.name or "") ~= (mb.name or "") then return (ma.name or "") < (mb.name or "") end
+        return a < b
+    end)
+
+    for _, k in ipairs(keys) do
+        local m = snap.all[k]
+        local seenCmd = {}
+        local function add_bin(cmdName, entryPath, explicitTarget)
+            if not cmdName or cmdName == "" then return end
+            local dedup = cmdName .. "\0" .. tostring(entryPath or "")
+            if seenCmd[dedup] then return end
+            seenCmd[dedup] = true
+
+            local linkTarget = explicitTarget
+            if (not linkTarget or linkTarget == "") and entryPath and fs.is_symlink(entryPath) then
+                linkTarget = fs.readlink(entryPath) or fs.realpath(entryPath)
+            end
+            local isSystem = (m.scope == "system")
+            if not isSystem and linkTarget and linkTarget ~= "" and util.isabs(linkTarget) then
+                if st and st.pkg and not is_inside_dir(linkTarget, st.pkg) then
+                    isSystem = true
+                end
+            end
+            if not isSystem and entryPath and util.isabs(entryPath) then
+                if st and st.pkg and not is_inside_dir(entryPath, st.pkg) then
+                    isSystem = true
+                end
+            end
+
+            local hostTarget = nil
+            if isSystem then
+                hostTarget = linkTarget
+                    or (type(m.bin_map) == "table" and m.bin_map[cmdName])
+                    or m.external_origin
+                    or entryPath
+                systemCount = systemCount + 1
+            else
+                storeCount = storeCount + 1
+            end
+
+            local channel = nil
+            if type(m.host_provenance) == "table" then
+                channel = m.host_provenance.channel or m.host_provenance.ownership
+            end
+
+            rows[#rows + 1] = {
+                command = cmdName,
+                source = isSystem and "system" or "store",
+                port = m.name or k,
+                version = m.actual_version or m.version or "",
+                key = k,
+                mode = m.mode or "source",
+                scope = m.scope or "store",
+                channel = channel,
+                path = entryPath,
+                host_target = hostTarget,
+                active = (snap.active_slots[m.name] == k),
+            }
+        end
+
+        -- 1) Explicit `bin_map` (`cmd -> target`)
+        if type(m.bin_map) == "table" then
+            for _, cmdName in ipairs(util.keys(m.bin_map)) do
+                local target = m.bin_map[cmdName]
+                local slotBin = (m.prefix and m.prefix ~= "") and util.join(m.prefix, "bin", cmdName) or target
+                add_bin(cmdName, slotBin, target)
+            end
+        end
+
+        -- 2) Declared `m.binaries` entries (directories or direct executable paths)
+        local binDirs = {}
+        local seenDir = {}
+        if type(m.binaries) == "table" then
+            for _, b in ipairs(m.binaries) do
+                if type(b) == "string" and b ~= "" then
+                    local fullB = util.isabs(b) and b or (m.prefix and util.join(m.prefix, b) or b)
+                    if fs.isdir(fullB) then
+                        if not seenDir[fullB] then seenDir[fullB] = true; binDirs[#binDirs + 1] = fullB end
+                    elseif fs.isfile(fullB) or fs.is_symlink(fullB) then
+                        add_bin(util.basename(fullB), fullB, nil)
+                    else
+                        -- Pure binary name declared by manifest
+                        if not b:find("/", 1, true) and not b:find("\\", 1, true) then
+                            local cand = (m.prefix and m.prefix ~= "") and util.join(m.prefix, "bin", b) or b
+                            add_bin(b, cand, type(m.bin_map) == "table" and m.bin_map[b] or nil)
+                        end
+                    end
+                end
+            end
+        end
+
+        -- 3) Standard `<prefix>/bin` directory scan
+        if m.prefix and m.prefix ~= "" then
+            local stdBin = util.join(m.prefix, "bin")
+            if fs.isdir(stdBin) and not seenDir[stdBin] then
+                seenDir[stdBin] = true
+                binDirs[#binDirs + 1] = stdBin
+            end
+        end
+
+        for _, d in ipairs(binDirs) do
+            local entries = fs.listdir(d) or {}
+            table.sort(entries)
+            for _, fname in ipairs(entries) do
+                local fullP = util.join(d, fname)
+                if not fs.isdir(fullP) then
+                    if fs.is_symlink(fullP) or fs.is_executable(fullP) or fname:match("%.exe$") or fname:match("%.cmd$") or fname:match("%.bat$") then
+                        add_bin(fname, fullP, nil)
+                    end
+                end
+            end
+        end
+
+        -- 4) Executable port with `run_entry` (`share/gcpkg/run.lua`)
+        if m.executable == true and m.run_entry then
+            local cmdAlias = util.basename(m.name or k)
+            add_bin(cmdAlias .. " (gcpkg run)", util.join(m.prefix or "", m.run_entry), nil)
+        end
+    end
+
+    table.sort(rows, function(a, b)
+        if a.source ~= b.source then return a.source < b.source end
+        if a.command ~= b.command then return a.command < b.command end
+        return a.port < b.port
+    end)
+
+    return {
+        store = st.root,
+        store_id = snap.store_id,
+        total = #rows,
+        store_count = storeCount,
+        system_count = systemCount,
+        commands = rows,
+    }
+end
+
+-- 8.2 Audit ALL types of managed directories (Store infrastructure + per-artifact typed dirs).
+function M.audit_dirs(st)
+    local snap = M.store_snapshot(st)
+    local storeDirs = {}
+    local function add_store_dir(kind, p, desc)
+        if not p or p == "" then return end
+        storeDirs[#storeDirs + 1] = {
+            category = kind,
+            source = "store",
+            port = "<store>",
+            key = "-",
+            path = p,
+            exists = fs.isdir(p),
+            description = desc,
+        }
+    end
+    add_store_dir("store_root", st.root, "Store root directory")
+    add_store_dir("store_pkg", st.pkg, "Immutable installed artifact outputs (pkg/<output_key>)")
+    add_store_dir("store_manifest", st.manifest, "Committed artifact manifests (manifest/<output_key>.json)")
+    add_store_dir("store_cache", st.cache, "Downloaded source archives & registry cache")
+    add_store_dir("store_src", st.src, "Extracted source trees")
+    add_store_dir("store_build", st.build, "Ephemeral out-of-tree build directories")
+    add_store_dir("store_logs", st.logs, "Build and multi-port run logs")
+    add_store_dir("store_work", st.work, "Transactional staging/probe work directories")
+    add_store_dir("store_meta", st.meta, "Store metadata (.gcpkg/)")
+    add_store_dir("store_transactions", util.join(st.meta, "transactions"), "Transaction commit records")
+    add_store_dir("store_provenance", util.join(st.meta, "provenance"), "Append-only build provenance records")
+    add_store_dir("store_derivations", util.join(st.meta, "derivations"), "Derivation identity metadata")
+    add_store_dir("store_leases", util.join(st.meta, "leases"), "Active runtime leases")
+
+    local artifactDirs = {}
+    local byTypeCounts = {}
+    local function add_art_dir(cat, m, p)
+        if type(p) ~= "string" or p == "" then return end
+        local full = util.isabs(p) and p or (m.prefix and util.join(m.prefix, p) or p)
+        local isSystem = (m.scope == "system") or (st.pkg and not is_inside_dir(full, st.pkg))
+        byTypeCounts[cat] = (byTypeCounts[cat] or 0) + 1
+        artifactDirs[#artifactDirs + 1] = {
+            category = cat,
+            source = isSystem and "system" or "store",
+            port = m.name or m.key,
+            key = m.key,
+            mode = m.mode or "source",
+            path = full,
+            exists = fs.isdir(full) or fs.exists(full),
+        }
+    end
+
+    local keys = util.keys(snap.all)
+    table.sort(keys)
+    for _, k in ipairs(keys) do
+        local m = snap.all[k]
+        local seen = {}
+        local function add_unique(cat, p)
+            if not p or p == "" then return end
+            local full = util.isabs(p) and p or (m.prefix and util.join(m.prefix, p) or p)
+            local sig = cat .. "\0" .. full
+            if seen[sig] then return end
+            seen[sig] = true
+            add_art_dir(cat, m, full)
+        end
+
+        if m.prefix and m.prefix ~= "" then
+            add_unique("prefix", m.prefix)
+            local stdChecks = {
+                { "binaries", util.join(m.prefix, "bin") },
+                { "includes", util.join(m.prefix, "include") },
+                { "libdirs", util.join(m.prefix, "lib") },
+                { "libdirs", util.join(m.prefix, "lib64") },
+                { "pkgconfig", util.join(m.prefix, "lib", "pkgconfig") },
+                { "pkgconfig", util.join(m.prefix, "share", "pkgconfig") },
+                { "cmake", util.join(m.prefix, "lib", "cmake") },
+                { "cmake", util.join(m.prefix, "share", "cmake") },
+                { "behavior", util.join(m.prefix, "share", "gcpkg") },
+                { "data", util.join(m.prefix, "share") },
+            }
+            for _, c in ipairs(stdChecks) do
+                if fs.isdir(c[2]) then add_unique(c[1], c[2]) end
+            end
+        end
+        for _, d in ipairs(m.binaries or {}) do
+            local dp = (type(d) == "string") and (fs.isdir(d) and d or util.dirname(d)) or nil
+            if dp and dp ~= "" and dp ~= "." then add_unique("binaries", dp) end
+        end
+        for _, d in ipairs(m.includes or {}) do add_unique("includes", d) end
+        for _, d in ipairs(m.libdirs or {}) do add_unique("libdirs", d) end
+        if m.scope == "system" then
+            if m.external_origin and m.external_origin ~= "" then
+                add_unique("external_binding", m.external_origin)
+            end
+            for _, lp in ipairs(m.liveness_paths or {}) do
+                local dirP = fs.isdir(lp) and lp or util.dirname(lp)
+                if dirP and dirP ~= "" then add_unique("external_binding", dirP) end
+            end
+        end
+    end
+
+    return {
+        store = st.root,
+        store_id = snap.store_id,
+        store_dirs = storeDirs,
+        artifact_dirs = artifactDirs,
+        type_counts = byTypeCounts,
+        total_store_dirs = #storeDirs,
+        total_artifact_dirs = #artifactDirs,
+    }
+end
+
+-- 8.3 Audit COMPLETE permissions table for all managed content.
+function M.audit_perms(st)
+    local snap = M.store_snapshot(st)
+    local storePol = config.read_policy(st) or {}
+    local rows = {}
+    local keys = util.keys(snap.all)
+    table.sort(keys, function(a, b)
+        local ma, mb = snap.all[a], snap.all[b]
+        if (ma.name or "") ~= (mb.name or "") then return (ma.name or "") < (mb.name or "") end
+        return a < b
+    end)
+
+    for _, k in ipairs(keys) do
+        local m = snap.all[k]
+        local decl = type(m.permissions) == "table" and m.permissions or {}
+        local eff = type(m.effective_permissions) == "table" and next(m.effective_permissions) ~= nil
+                    and m.effective_permissions or nil
+        local policyViolation = nil
+        if not eff then
+            local okS, res = pcall(sandbox.synthesize_permissions, decl, storePol, nil, { owner_id = m.name })
+            if okS then
+                eff = res
+            else
+                policyViolation = tostring(res)
+                eff = {
+                    exec = (decl.exec ~= false),
+                    net = (decl.net == true),
+                    host_mutate = (decl.host_mutate == true),
+                    fs_read = decl.fs_read,
+                    fs_write = decl.fs_write,
+                    host_caps = decl.host_caps or {},
+                    secrets = decl.secrets or {},
+                    env_read = decl.env_read,
+                    isolation = decl.isolation,
+                    allow_external_symlink = (decl.allow_external_symlink == true),
+                    unrestricted_read = (decl.fs_read == "*"),
+                }
+            end
+        end
+        local risk = safety.assess_node_safety({
+            port_id = m.name or k,
+            key = k,
+            mode = m.mode or "source",
+            scope = m.scope or "store",
+            mutates_host = (eff.host_mutate == true) or (m.mutates_host == true),
+            effective_permissions = eff,
+        })
+        rows[#rows + 1] = {
+            port = m.name or k,
+            key = k,
+            version = m.actual_version or m.version or "",
+            mode = m.mode or "source",
+            scope = m.scope or "store",
+            isolation = eff.isolation or "subprocess",
+            exec = (eff.exec ~= false),
+            net = (eff.net == true),
+            host_mutate = (eff.host_mutate == true),
+            fs_read = eff.fs_read or {},
+            fs_write = eff.fs_write or {},
+            host_caps = eff.host_caps or {},
+            secrets = eff.secrets or {},
+            env_read = eff.env_read or {},
+            allow_external_symlink = (eff.allow_external_symlink == true),
+            unrestricted_read = (eff.unrestricted_read == true),
+            is_authorized_channel = (eff.is_authorized_channel == true),
+            policy_violation = policyViolation,
+            risk_level = risk.risk_level,
+            risk_reasons = risk.reasons,
+        }
+    end
+
+    return {
+        store = st.root,
+        store_id = snap.store_id,
+        total = #rows,
+        permissions = rows,
+    }
+end
+
+-- 8.4 Static Safety Audit of Store content.
+function M.audit_safety(st)
+    local permsReport = M.audit_perms(st)
+    local counts = { LOW = 0, MEDIUM = 0, HIGH = 0, CRITICAL = 0 }
+    local flagged = {}
+    for _, row in ipairs(permsReport.permissions) do
+        counts[row.risk_level] = (counts[row.risk_level] or 0) + 1
+        if row.risk_level ~= "LOW" or row.policy_violation then
+            flagged[#flagged + 1] = {
+                port = row.port,
+                key = row.key,
+                mode = row.mode,
+                scope = row.scope,
+                risk_level = row.risk_level,
+                policy_violation = row.policy_violation,
+                reasons = row.risk_reasons,
+            }
+        end
+    end
+    return {
+        store = st.root,
+        store_id = permsReport.store_id,
+        total = permsReport.total,
+        counts = counts,
+        flagged = flagged,
+    }
+end
+
+function M.print_audit_bins(rep)
+    print(string.format("=== Managed Executable Commands [store: %s] (%d total: %d store, %d system) ===",
+        tostring(rep.store), rep.total, rep.store_count, rep.system_count))
+    if rep.total == 0 then
+        print("  (none)")
+        return
+    end
+    print(string.format("  %-24s %-8s %-34s %-10s %s", "COMMAND", "SOURCE", "PORT", "MODE", "LOCATION / HOST TARGET"))
+    print("  " .. string.rep("-", 110))
+    for _, r in ipairs(rep.commands) do
+        local loc = (r.source == "system")
+            and ("HOST=" .. tostring(r.host_target or "?") .. "  (via " .. tostring(r.port) .. " [" .. tostring(r.key) .. "])")
+            or tostring(r.path or "")
+        print(string.format("  %-24s %-8s %-34s %-10s %s",
+            tostring(r.command), tostring(r.source):upper(), tostring(r.port), tostring(r.mode), loc))
+    end
+end
+
+function M.print_audit_dirs(rep)
+    print(string.format("=== Managed Directories [store: %s] (%d store dirs, %d artifact typed dirs) ===",
+        tostring(rep.store), rep.total_store_dirs, rep.total_artifact_dirs))
+    print("  [Store Infrastructure Directories]")
+    for _, d in ipairs(rep.store_dirs) do
+        print(string.format("    %-20s %-6s %s  (%s)",
+            d.category, d.exists and "OK" or "ABSENT", d.path, d.description or ""))
+    end
+    if #rep.artifact_dirs > 0 then
+        print("  [Artifact Typed Directories]")
+        print(string.format("    %-18s %-8s %-34s %s", "TYPE", "SOURCE", "PORT", "PATH"))
+        print("    " .. string.rep("-", 104))
+        for _, d in ipairs(rep.artifact_dirs) do
+            print(string.format("    %-18s %-8s %-34s %s%s",
+                d.category, tostring(d.source):upper(), tostring(d.port), d.path,
+                d.exists and "" or " [MISSING]"))
+        end
+    end
+end
+
+function M.print_audit_perms(rep)
+    print(string.format("=== Complete Managed Permissions Table [store: %s] (%d artifact(s)) ===",
+        tostring(rep.store), rep.total))
+    if rep.total == 0 then
+        print("  (none)")
+        return
+    end
+    print(string.format("  %-32s %-8s %-7s %-10s %-4s %-4s %-6s %-6s %-6s %s",
+        "PORT", "MODE", "SCOPE", "ISOLATION", "EXEC", "NET", "HMUT", "EXTSYM", "RISK", "FS_READ / FS_WRITE / HOST_CAPS"))
+    print("  " .. string.rep("-", 132))
+    for _, r in ipairs(rep.permissions) do
+        local details = {}
+        local fr = format_list_cell(r.fs_read)
+        if fr ~= "-" then details[#details + 1] = "read=" .. fr end
+        local fw = format_list_cell(r.fs_write)
+        if fw ~= "-" then details[#details + 1] = "write=" .. fw end
+        local hc = format_list_cell(r.host_caps)
+        if hc ~= "-" then details[#details + 1] = "caps=" .. hc end
+        local sc = format_list_cell(r.secrets)
+        if sc ~= "-" then details[#details + 1] = "secrets=" .. sc end
+        if r.unrestricted_read then details[#details + 1] = "UNRESTRICTED_READ" end
+        if r.policy_violation then details[#details + 1] = "VIOLATION:" .. r.policy_violation end
+        print(string.format("  %-32s %-8s %-7s %-10s %-4s %-4s %-6s %-6s %-6s %s",
+            tostring(r.port), tostring(r.mode), tostring(r.scope), tostring(r.isolation),
+            r.exec and "yes" or "no", r.net and "yes" or "no",
+            r.host_mutate and "yes" or "no", r.allow_external_symlink and "yes" or "no",
+            tostring(r.risk_level), #details > 0 and table.concat(details, " | ") or "(store-only)"))
+    end
+end
+
+function M.print_audit_safety(rep)
+    print(string.format("=== Operation Safety Audit [store: %s] (LOW=%d MEDIUM=%d HIGH=%d CRITICAL=%d) ===",
+        tostring(rep.store), rep.counts.LOW or 0, rep.counts.MEDIUM or 0,
+        rep.counts.HIGH or 0, rep.counts.CRITICAL or 0))
+    if #rep.flagged == 0 then
+        print("  All installed artifacts are strictly Store-isolated (LOW risk).")
+        return
+    end
+    for _, f in ipairs(rep.flagged) do
+        print(string.format("  [%-8s] %s (mode=%s, scope=%s, key=%s)",
+            tostring(f.risk_level), tostring(f.port), tostring(f.mode), tostring(f.scope), tostring(f.key)))
+        if f.policy_violation then
+            print("             POLICY VIOLATION: " .. tostring(f.policy_violation))
+        end
+        for _, reason in ipairs(f.reasons or {}) do
+            print("             - " .. tostring(reason))
         end
     end
 end

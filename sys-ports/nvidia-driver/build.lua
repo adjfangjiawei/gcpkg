@@ -44,7 +44,7 @@ return {
             liveness[#liveness + 1] = smi
         end
 
-        local hwFacts = cudaHw.probe_host and cudaHw.probe_host() or {}
+        local hwFacts = (cudaHw.probe and cudaHw.probe()) or (cudaHw.probe_host and cudaHw.probe_host()) or {}
         return {
             scope = "system",
             portable = false,
