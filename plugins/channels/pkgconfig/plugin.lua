@@ -54,7 +54,7 @@ return {
             local verOut, vCode = scope:capture({ bin, "--modversion", "--", name }, { clean_env = true })
             local ver = (vCode == 0 and verOut) and util.trim(verOut) or "system"
             local verRange = opts.version_range or (ctx and ctx.doc and ctx.doc.version_range)
-            if verRange and ver ~= "system" and not version.in_range(ver, verRange) then
+            if verRange and ver ~= "system" and not version.satisfies(ver, verRange) then
                 error("E_CHANNEL_VERSION_MISMATCH: pkgconfig '" .. name .. "' version " .. ver .. " violates " .. tostring(verRange))
             end
             local includes, libdirs, libs, defines, others = parse_flags(flags)

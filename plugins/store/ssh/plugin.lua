@@ -91,7 +91,8 @@ return {
             local keyFile = opts.ssh_key
             if not keyFile or keyFile == "" then
                 local okS, sec = pcall(function() return scope:secret("SSH_KEY") end)
-                if okS and type(sec) == "string" and sec ~= "" then keyFile = sec end
+                local rawSec = (okS and type(sec) == "table" and type(sec.reveal) == "function") and sec:reveal() or (okS and type(sec) == "string" and sec or nil)
+                if type(rawSec) == "string" and rawSec ~= "" then keyFile = rawSec end
             end
             if keyFile and keyFile ~= "" then
                 argv[#argv + 1] = "-i"

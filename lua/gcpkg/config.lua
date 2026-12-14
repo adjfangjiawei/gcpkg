@@ -70,9 +70,11 @@ function M.read()
 end
 
 local function write_doc(target, doc)
-    fs.mkdirs(util.dirname(target))
-    -- JSON is valid YAML 1.2 and round-trips deterministically with zero quoting bugs.
-    fs.write(target, json.encode(doc, true) .. "\n")
+    paths.with_temp_root(util.dirname(target), function()
+        -- JSON is valid YAML 1.2 and round-trips deterministically with zero quoting bugs;
+        -- atomic_write guarantees power-loss durability.
+        fs.atomic_write(target, json.encode(doc, true) .. "\n")
+    end)
 end
 
 function M.get(section, key, st)
@@ -270,12 +272,29 @@ function M.read_registries(st)
     return util.deepcopy(doc.registries)
 end
 
-function M.set_registries(list)
-    local target = assert(M.path(), "gcpkg.config: store boundary not configured")
-    local doc = M.read()
+function M.set_registries(list, st)
+    local target = (type(st) == "table" and st.state) and util.join(st.state, "config.yaml")
+                   or assert(M.path(), "gcpkg.config: store boundary not configured")
+    local doc = fs.isfile(target) and (yaml.parse_file(target) or {}) or {}
     doc.registries = util.deepcopy(list or {})
     write_doc(target, doc)
     return doc.registries
+end
+
+-- Store-scoped security policy (`policy:` in `<store>/.gcpkg/config.yaml`, §8.11 Contract 9):
+--   { min_isolation, exec, net, host_mutate, fs_read, fs_write, host_caps, limits,
+--     trusted_mechanism_providers = { [role] = { ... } } }
+function M.read_policy(st)
+    local doc = st and M.read_for_store(st) or M.read()
+    if type(doc.policy) ~= "table" then return {} end
+    return util.deepcopy(doc.policy)
+end
+
+-- Store-scoped explicitly accepted BootstrapRoots (`bootstrap_roots:` in config.yaml, §8.11 Contract 3).
+function M.read_bootstrap_roots(st)
+    local doc = st and M.read_for_store(st) or M.read()
+    if type(doc.bootstrap_roots) ~= "table" then return {} end
+    return util.deepcopy(doc.bootstrap_roots)
 end
 
 function M.resolve(explicit)

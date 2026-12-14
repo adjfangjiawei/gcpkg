@@ -16,7 +16,10 @@ local paths = require("gcpkg.paths")
 local M = {}
 
 local SUBDIRS = { "src", "build", "pkg", "compdb", "logs", "manifest", "cache" }
-local STATE_SUBDIRS = { "locks", "leases", "incoming", "instances" }
+local STATE_SUBDIRS = {
+    "locks", "leases", "incoming", "instances",
+    "derivations", "provenance", "transactions", "work", "bindings", "host-state", "roots",
+}
 
 -- Parse a store specification into `{ kind = "local"|"remote", scheme, path, raw }`.
 function M.parse_spec(raw)
@@ -63,6 +66,7 @@ function M.new(root)
         s[name] = util.join(s.state, name)
         fs.mkdirs(s[name])
     end
+    s.store_id = M.ensure_store_id(s)
     return s
 end
 
@@ -74,7 +78,31 @@ function M.open_readonly(root)
     local s = { root = root, state = util.join(root, ".gcpkg") }
     for _, name in ipairs(SUBDIRS) do s[name] = util.join(root, name) end
     for _, name in ipairs(STATE_SUBDIRS) do s[name] = util.join(s.state, name) end
+    s.store_id = M.read_store_id(s)
     return s
+end
+
+function M.read_store_id(st)
+    if not st or not st.state then return nil end
+    local p = util.join(st.state, "store-id")
+    if fs.isfile(p) then
+        local id = util.trim(fs.read(p) or "")
+        if id ~= "" then return id end
+    end
+    return nil
+end
+
+function M.ensure_store_id(st)
+    local existing = M.read_store_id(st)
+    if existing then return existing end
+    local sys = gcpkg and gcpkg.sys
+    local seed = tostring(st.root) .. ":" .. tostring(os.time()) .. ":"
+                 .. tostring(sys and sys.now_ms and sys.now_ms() or 0) .. ":"
+                 .. tostring(sys and sys.pid and sys.pid() or 0) .. ":"
+                 .. tostring(math.random(1, 2147483647))
+    local sid = "store-" .. util.sha256(seed):sub(1, 24)
+    pcall(fs.atomic_write, util.join(st.state, "store-id"), sid .. "\n")
+    return sid
 end
 
 function M.sanitize_key(s)
@@ -90,6 +118,79 @@ function M.key(name, version, variantHash)
         return base .. "-" .. M.sanitize_key(variantHash)
     end
     return base
+end
+
+-- Unified §8.11/§8.12 physical primary key: `SlotKey ≡ OutputKey`.
+function M.output_key(name, version, derivationDigest, outputName)
+    outputName = (outputName and outputName ~= "") and tostring(outputName) or "default"
+    local outDigest = util.canonical_hash("gcpkg.output.v1", {
+        derivation_key = tostring(derivationDigest),
+        output_name = outputName,
+    })
+    local base = M.sanitize_key(name) .. "-" .. M.sanitize_key(version or "0")
+    if outputName ~= "default" then
+        base = base .. "-" .. M.sanitize_key(outputName)
+    end
+    return base .. "-" .. outDigest:sub(1, 16), outDigest
+end
+
+-- Full-tree deterministic ContentDigest over files (content + exec bit), symlinks (raw target),
+-- and empty directories (§8.11 Contract 1 / §9.4).
+function M.compute_tree_digest(dirPath)
+    if not dirPath or not fs.isdir(dirPath) then return nil end
+    local entries = util.empty_array()
+    for _, item in ipairs(fs.walk_tree(dirPath) or {}) do
+        if item.type == "file" then
+            local full = util.join(dirPath, item.path)
+            local sha = fs.sha256_file(full) or ""
+            entries[#entries + 1] = { item.path, "file", item.executable == true, sha }
+        elseif item.type == "symlink" then
+            entries[#entries + 1] = { item.path, "symlink", false, tostring(item.target or "") }
+        elseif item.type == "dir" then
+            entries[#entries + 1] = { item.path, "dir", false, "" }
+        end
+    end
+    return util.canonical_hash("gcpkg.content.v1", entries)
+end
+
+-- Deterministic ManifestDigest over immutable portable metadata (excludes host-local `prefix`,
+-- `installed_at`, `manifest_digest`, and mutable `install_state`).
+function M.compute_manifest_digest(manifest)
+    local clean = {}
+    for k, v in pairs(manifest or {}) do
+        if k ~= "prefix" and k ~= "installed_at" and k ~= "manifest_digest" and k ~= "install_state" then
+            clean[tostring(k)] = v
+        end
+    end
+    return util.canonical_hash("gcpkg.manifest.v1", clean)
+end
+
+function M.compute_buildset_digest(derivationKey, outputSummaries)
+    local sorted = util.empty_array()
+    local names = {}
+    for _, o in ipairs(outputSummaries or {}) do names[#names + 1] = o end
+    table.sort(names, function(a, b) return tostring(a.output_name) < tostring(b.output_name) end)
+    for _, o in ipairs(names) do
+        sorted[#sorted + 1] = {
+            output_name = tostring(o.output_name or "default"),
+            output_key = tostring(o.output_key or ""),
+            content_digest = tostring(o.content_digest or ""),
+            manifest_digest = tostring(o.manifest_digest or ""),
+        }
+    end
+    return util.canonical_hash("gcpkg.buildset.v1", {
+        derivation_key = tostring(derivationKey or ""),
+        outputs = sorted,
+    })
+end
+
+function M.immutable_output_ref(manifest)
+    if type(manifest) ~= "table" then return nil end
+    return {
+        output_key = manifest.key,
+        expected_content_digest = manifest.content_digest,
+        expected_manifest_digest = manifest.manifest_digest,
+    }
 end
 
 function M.manifest_path(st, key)
@@ -160,12 +261,7 @@ end
 
 function M.write_manifest(st, key, manifest)
     local target = M.manifest_path(st, key)
-    local tmp = target .. ".tmp." .. tostring(os.time()) .. "." .. tostring(math.random(100000, 999999))
-    fs.write(tmp, json.encode(manifest, true) .. "\n")
-    if not fs.rename(tmp, target) then
-        fs.write(target, json.encode(manifest, true) .. "\n")
-        fs.rm(tmp)
-    end
+    fs.atomic_write(target, json.encode(manifest, true) .. "\n")
 end
 
 function M.delete_manifest(st, key)
@@ -222,9 +318,42 @@ local function rewrite_stage_prefix(val, stagePrefix, finalPrefix)
     return val
 end
 
--- Two-phase atomic staging commit: pkg dir first, then manifest JSON.
-function M.commit_staged(st, key, stagePrefix, manifest)
+-- Durable two-phase Artifact Commit (§8.11 Contract 1 & 6):
+--   1. Compute full-tree `content_digest` & `manifest_digest`.
+--   2. Detect `Same OutputKey + Same ContentDigest => idempotent reuse` vs
+--      `Same OutputKey + Different ContentDigest => E_ARTIFACT_CONTENT_CONFLICT` (never silently clobber!).
+--   3. Publish immutable `pkg/<key>` first, then durable `fsync` + atomic `rename` of `manifest/<key>.json`.
+function M.commit_staged(st, key, stagePrefix, manifest, opts)
+    opts = opts or {}
     local finalPrefix = util.join(st.pkg, key)
+    rewrite_stage_prefix(manifest, stagePrefix, finalPrefix)
+    manifest.key = key
+    manifest.prefix = finalPrefix
+    manifest.prefix_rel = "pkg/" .. key
+    manifest.install_state = "committed"
+
+    -- Always compute actual staged tree digest (never trust caller-supplied stale digest!)
+    local stagedTreeDigest = M.compute_tree_digest(stagePrefix)
+    manifest.tree_digest = stagedTreeDigest
+    manifest.content_digest = stagedTreeDigest
+    manifest.manifest_digest = M.compute_manifest_digest(manifest)
+
+    local existing = M.read_manifest(st, key)
+    if existing and fs.isdir(finalPrefix) and not opts.force then
+        if existing.content_digest and manifest.content_digest then
+            if existing.content_digest == manifest.content_digest then
+                -- Idempotent reuse: remove staging dir and keep existing committed artifact untouched!
+                fs.rm(stagePrefix)
+                return finalPrefix, existing
+            else
+                error("E_ARTIFACT_CONTENT_CONFLICT: output '" .. tostring(key)
+                      .. "' already committed with different ContentDigest (existing="
+                      .. tostring(existing.content_digest) .. ", new=" .. tostring(manifest.content_digest)
+                      .. "); refusing to silently overwrite immutable output")
+            end
+        end
+    end
+
     local backupPrefix = util.join(st.pkg, ".old-" .. key .. "-" .. tostring(os.time()))
     if fs.isdir(finalPrefix) then
         fs.rename(finalPrefix, backupPrefix)
@@ -233,13 +362,180 @@ function M.commit_staged(st, key, stagePrefix, manifest)
         if fs.isdir(backupPrefix) then fs.rename(backupPrefix, finalPrefix) end
         error("gcpkg.store: atomic commit failed for " .. tostring(key))
     end
-    rewrite_stage_prefix(manifest, stagePrefix, finalPrefix)
-    manifest.key = key
-    manifest.prefix = finalPrefix
-    manifest.prefix_rel = "pkg/" .. key
     M.write_manifest(st, key, manifest)
     if fs.isdir(backupPrefix) then fs.rm(backupPrefix) end
-    return finalPrefix
+    return finalPrefix, manifest
+end
+
+-- Linearized COMMITTED -> RETIRED state transition (§8.11 Contract 6).
+function M.retire_artifact(st, key)
+    local m = M.read_manifest(st, key)
+    if not m then return false end
+    m.install_state = "retired"
+    m.retired_at = os.time()
+    M.write_manifest(st, key, m)
+    return true
+end
+
+-------------------------------------------------------------------------------
+-- Append-Only Provenance, Derivations, Operation Commit Transactions,
+-- ExplicitInstallRoots, and per-host HostBindings (§8.11 #1/#5/#6/#8)
+-------------------------------------------------------------------------------
+function M.write_derivation(st, derivationKey, record)
+    if not st or not st.derivations or not derivationKey then return nil end
+    local p = util.join(st.derivations, M.sanitize_key(derivationKey) .. ".json")
+    if not fs.isfile(p) then
+        fs.atomic_write(p, json.encode(record, true) .. "\n")
+    end
+    return p
+end
+
+function M.append_provenance(st, derivationKey, buildRecord)
+    if not st or not st.provenance or not derivationKey then return nil end
+    local dir = util.join(st.provenance, M.sanitize_key(derivationKey))
+    fs.mkdirs(dir)
+    local buildId = tostring(buildRecord.build_id or ("bld-" .. tostring(os.time()) .. "-" .. tostring(math.random(100000, 999999))))
+    buildRecord.build_id = buildId
+    local p = util.join(dir, M.sanitize_key(buildId) .. ".json")
+    fs.atomic_write(p, json.encode(buildRecord, true) .. "\n")
+    return buildId, p
+end
+
+function M.read_provenance(st, derivationKey)
+    local out = {}
+    if not st or not st.provenance or not derivationKey then return out end
+    local dir = util.join(st.provenance, M.sanitize_key(derivationKey))
+    if not fs.isdir(dir) then return out end
+    for _, fname in ipairs(util.sorted_list(fs.listdir(dir) or {})) do
+        if fname:match("%.json$") then
+            local ok, rec = pcall(json.decode, fs.read(util.join(dir, fname)) or "")
+            if ok and type(rec) == "table" then out[#out + 1] = rec end
+        end
+    end
+    return out
+end
+
+function M.begin_transaction(st, intent)
+    local sys = gcpkg and gcpkg.sys
+    local txId = "tx-" .. tostring(os.time()) .. "-" .. tostring(sys and sys.pid and sys.pid() or 0)
+                 .. "-" .. tostring(math.random(100000, 999999))
+    local tx = {
+        tx_id = txId,
+        state = "preparing", -- preparing -> publishing -> committed | aborted
+        intent = intent or {},
+        planned = {},
+        published = {},
+        pending_roots = {},
+        pending_bindings = {},
+        external_effects = {},
+        started_at = os.time(),
+    }
+    if st and st.transactions then
+        fs.atomic_write(util.join(st.transactions, txId .. ".json"), json.encode(tx, true) .. "\n")
+    end
+    return tx
+end
+
+function M.update_transaction(st, tx)
+    if not st or not st.transactions or not tx or not tx.tx_id then return end
+    tx.updated_at = os.time()
+    fs.atomic_write(util.join(st.transactions, tx.tx_id .. ".json"), json.encode(tx, true) .. "\n")
+end
+
+-- Monotonic Operation Commit: publishes explicit roots & host bindings only after all outputs pass.
+function M.commit_transaction(st, tx)
+    if not st or not tx then return end
+    for _, rootEntry in ipairs(tx.pending_roots or {}) do
+        if type(rootEntry) == "table" and rootEntry.key then
+            M.add_explicit_root(st, rootEntry.key, rootEntry.intent or "runtime", rootEntry.port)
+        end
+    end
+    for _, bEntry in ipairs(tx.pending_bindings or {}) do
+        if type(bEntry) == "table" and bEntry.host_id and bEntry.contract_hash then
+            M.write_host_binding(st, bEntry.host_id, bEntry.contract_hash, bEntry.record)
+        end
+    end
+    tx.state = "committed"
+    tx.committed_at = os.time()
+    M.update_transaction(st, tx)
+    -- Clean per-transaction work directory if present.
+    if st.work and tx.tx_id then
+        local wdir = util.join(st.work, tx.tx_id)
+        if fs.isdir(wdir) then fs.rm(wdir) end
+    end
+end
+
+function M.explicit_roots_path(st)
+    return util.join(st.roots or util.join(st.state, "roots"), "explicit.json")
+end
+
+function M.read_explicit_roots(st)
+    local p = M.explicit_roots_path(st)
+    if not fs.isfile(p) then return {} end
+    local ok, doc = pcall(json.decode, fs.read(p) or "{}")
+    return (ok and type(doc) == "table") and doc or {}
+end
+
+function M.add_explicit_root(st, key, intent, portName)
+    local doc = M.read_explicit_roots(st)
+    doc[tostring(key)] = {
+        key = tostring(key),
+        port = portName,
+        intent = tostring(intent or "runtime"), -- "runtime" | "development" | "sdk"
+        added_at = os.time(),
+    }
+    fs.atomic_write(M.explicit_roots_path(st), json.encode(doc, true) .. "\n")
+    return doc
+end
+
+function M.remove_explicit_root(st, key)
+    local doc = M.read_explicit_roots(st)
+    if doc[tostring(key)] ~= nil then
+        doc[tostring(key)] = nil
+        fs.atomic_write(M.explicit_roots_path(st), json.encode(doc, true) .. "\n")
+        return true
+    end
+    return false
+end
+
+function M.host_bindings_path(st, hostId)
+    return util.join(st.bindings or util.join(st.state, "bindings"), M.sanitize_key(hostId or M.host_id()) .. ".json")
+end
+
+function M.read_host_bindings(st, hostId)
+    local p = M.host_bindings_path(st, hostId)
+    if not fs.isfile(p) then return {} end
+    local ok, doc = pcall(json.decode, fs.read(p) or "{}")
+    return (ok and type(doc) == "table") and doc or {}
+end
+
+function M.write_host_binding(st, hostId, contractHash, record)
+    local doc = M.read_host_bindings(st, hostId)
+    doc[tostring(contractHash)] = record
+    fs.atomic_write(M.host_bindings_path(st, hostId), json.encode(doc, true) .. "\n")
+    return doc
+end
+
+-- Collect ALL bound output keys across ALL hosts recorded in `.gcpkg/bindings/` so GC on host A
+-- preserves HostBindings registered by host B on shared Stores (§8.11 Contract 8).
+function M.all_host_binding_keys(st)
+    local out = {}
+    local bdir = st and (st.bindings or util.join(st.state, "bindings")) or nil
+    if not bdir or not fs.isdir(bdir) then return out end
+    for _, fname in ipairs(fs.listdir(bdir) or {}) do
+        if fname:match("%.json$") then
+            local ok, doc = pcall(json.decode, fs.read(util.join(bdir, fname)) or "{}")
+            if ok and type(doc) == "table" then
+                for _, rec in pairs(doc) do
+                    if type(rec) == "table" then
+                        if rec.provider_key then out[tostring(rec.provider_key)] = true end
+                        if rec.resolved_system_key then out[tostring(rec.resolved_system_key)] = true end
+                    end
+                end
+            end
+        end
+    end
+    return out
 end
 
 -- Top-level Store CLI / `@store:<scheme>` active slot pinning (Boundary #37).
@@ -257,7 +553,7 @@ end
 function M.set_active_slot(st, slotName, manifestKey)
     local doc = M.read_active_slots(st)
     doc[tostring(slotName)] = manifestKey
-    fs.write(M.active_slots_path(st), json.encode(doc, true) .. "\n")
+    fs.atomic_write(M.active_slots_path(st), json.encode(doc, true) .. "\n")
     return doc
 end
 
@@ -277,7 +573,7 @@ function M.unpin_key(st, manifestKey, dryRun)
             local p = M.active_slots_path(st)
             if fs.isfile(p) then fs.rm(p) end
         else
-            fs.write(M.active_slots_path(st), json.encode(doc, true) .. "\n")
+            fs.atomic_write(M.active_slots_path(st), json.encode(doc, true) .. "\n")
         end
     end
     return removed
@@ -300,7 +596,7 @@ function M.prune_dangling_pins(st, allManifests, dryRun)
             local p = M.active_slots_path(st)
             if fs.isfile(p) then fs.rm(p) end
         else
-            fs.write(M.active_slots_path(st), json.encode(doc, true) .. "\n")
+            fs.atomic_write(M.active_slots_path(st), json.encode(doc, true) .. "\n")
         end
     end
     return removed
@@ -339,20 +635,23 @@ function M.sync_plugin_index(st, allManifests)
         if fs.isfile(idxPath) then fs.rm(idxPath) end
     else
         fs.mkdirs(st.state)
-        fs.write(idxPath, json.encode({ schema = 2, by_key = byKey }, true) .. "\n")
+        fs.atomic_write(idxPath, json.encode({ schema = 2, by_key = byKey }, true) .. "\n")
     end
     return byKey
 end
 
 -- Cleanly purge ALL store artifacts owned by a single slot key (strictly bounded inside `st.root`).
+-- Linearized visibility order (§8.11 Contract 6):
+--   1. Retire & delete `manifest/<key>.json` FIRST (atomic visibility cut-off so no reader ever
+--      observes a manifest pointing to a partially deleted `pkg/`!).
+--   2. Remove `pkg/<key>`, `src/<key>`, `build/<key>`, `compdb`, `logs`, explicit root entry.
+--   3. NEVER remove `.gcpkg/locks/<key>.lock` (prevents POSIX flock inode race!).
 function M.clean_slot_artifacts(st, key, manifest, opts)
     opts = opts or {}
     local cleaned = {}
     local seen = {}
     local function remove_path(p)
         if not p or p == "" then return end
-        -- Boundary #79: use `norm_parent` so symlinks (incl. broken symlinks) inside
-        -- `st.root` are detected and unlinked WITHOUT following symlink targets into `/usr/*`.
         local norm = paths.norm_parent(p)
         if seen[norm] then return end
         if not paths.is_inside(norm, st.root) then return end
@@ -365,6 +664,13 @@ function M.clean_slot_artifacts(st, key, manifest, opts)
         end
     end
 
+    if not opts.dry_run then
+        M.retire_artifact(st, key)
+        M.remove_explicit_root(st, key)
+    end
+    -- Step 1: Delete manifest FIRST so concurrent readers immediately stop seeing this output!
+    remove_path(M.manifest_path(st, key))
+    -- Step 2: Now remove physical payload & build directories.
     if manifest and manifest.prefix then
         remove_path(manifest.prefix)
     end
@@ -378,20 +684,23 @@ function M.clean_slot_artifacts(st, key, manifest, opts)
     if not opts.keep_logs then
         remove_path(M.log_path(st, key))
     end
-    remove_path(M.manifest_path(st, key))
 
     local unpinned = M.unpin_key(st, key, opts.dry_run)
     return cleaned, unpinned
 end
 
--- Active run leases for GC & uninstall protection (Boundary #59).
+-- Active run leases for GC & uninstall protection (Boundary #59, PID-reuse hardened).
 function M.write_lease(st, leaseId, payload)
     local p = util.join(st.leases, M.sanitize_key(leaseId) .. ".json")
     local rec = util.deepcopy(payload or {})
-    if not rec.pid and gcpkg and gcpkg.sys and gcpkg.sys.pid then
-        rec.pid = gcpkg.sys.pid()
+    local sys = gcpkg and gcpkg.sys
+    if not rec.pid and sys and sys.pid then
+        rec.pid = sys.pid()
     end
-    fs.write(p, json.encode(rec, true) .. "\n")
+    if rec.pid and sys and type(sys.pid_start_time) == "function" then
+        rec.pid_start_time = sys.pid_start_time(rec.pid)
+    end
+    fs.atomic_write(p, json.encode(rec, true) .. "\n")
     return p
 end
 
@@ -403,8 +712,17 @@ end
 local function lease_is_alive(doc)
     if type(doc) ~= "table" then return false end
     local pid = tonumber(doc.pid)
-    if pid and pid > 0 and gcpkg and gcpkg.sys and type(gcpkg.sys.pid_alive) == "function" then
-        return gcpkg.sys.pid_alive(pid) == true
+    local sys = gcpkg and gcpkg.sys
+    if pid and pid > 0 and sys and type(sys.pid_alive) == "function" then
+        if sys.pid_alive(pid) ~= true then return false end
+        local recordedStart = tonumber(doc.pid_start_time) or 0
+        if recordedStart > 0 and type(sys.pid_start_time) == "function" then
+            local curStart = tonumber(sys.pid_start_time(pid)) or 0
+            if curStart > 0 and curStart ~= recordedStart then
+                return false  -- PID was recycled by the OS!
+            end
+        end
+        return true
     end
     return true
 end

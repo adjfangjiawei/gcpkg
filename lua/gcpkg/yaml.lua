@@ -3,10 +3,11 @@ local M = {}
 
 function M.parse(text)
     local value = gcpkg.sys.yaml_parse(text)
-    if type(value) == "table" then
-        return value
+    if value == nil then return {} end
+    if type(value) ~= "table" then
+        error("gcpkg.yaml: expected top-level mapping/sequence, got " .. type(value))
     end
-    return {}
+    return value
 end
 
 function M.parse_file(path)
@@ -15,10 +16,11 @@ function M.parse_file(path)
             return nil
         end
         local value = gcpkg.sys.yaml_parse_file(path)
-        if type(value) == "table" then
-            return value
+        if value == nil then return {} end
+        if type(value) ~= "table" then
+            error("gcpkg.yaml: expected top-level mapping/sequence in " .. tostring(path) .. ", got " .. type(value))
         end
-        return {}
+        return value
     end
     local text = fs.read(path)
     if not text then

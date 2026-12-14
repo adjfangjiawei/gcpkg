@@ -45,7 +45,7 @@ return {
             end
 
             local verRange = opts.version_range or (ctx and ctx.doc and ctx.doc.version_range)
-            if verRange and ver and ver ~= "" and not version.in_range(ver, verRange) then
+            if verRange and ver and ver ~= "" and not version.satisfies(ver, verRange) then
                 error("E_CHANNEL_VERSION_MISMATCH: dnf package '" .. pkg .. "' version " .. ver .. " violates " .. tostring(verRange))
             end
 

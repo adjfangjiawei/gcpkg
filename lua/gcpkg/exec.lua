@@ -22,9 +22,25 @@ local function normalize(cmd)
     return out
 end
 
-local function resolve_in_path(prog, pathEnv)
+local paths = require("gcpkg.paths")
+
+local function resolve_in_path(prog, pathEnv, opts)
     if not prog or prog == "" then return "" end
     if prog:find("/", 1, true) or prog:find("\\", 1, true) then
+        -- When `clean_env == true` and `allowed_exec_roots` is enforced, reject absolute paths
+        -- outside declared dependency prefixes / build / staging roots (prevents `/usr/bin/curl` bypass!).
+        if opts and opts.clean_env == true and type(opts.allowed_exec_roots) == "table" and not opts.allow_host_exec then
+            local absP = util.isabs(prog) and paths.norm(prog) or paths.norm(util.join(opts.cwd or fs.cwd(), prog))
+            local okRoot = false
+            for _, r in ipairs(opts.allowed_exec_roots) do
+                if type(r) == "string" and r ~= "" and paths.is_inside(absP, r) then
+                    okRoot = true; break
+                end
+            end
+            if not okRoot then
+                return ""
+            end
+        end
         return prog
     end
     if not pathEnv or pathEnv == "" then
@@ -35,7 +51,7 @@ local function resolve_in_path(prog, pathEnv)
     for _, dir in ipairs(util.split_path_list(pathEnv)) do
         for _, ext in ipairs(suffixes) do
             local cand = util.join(dir, prog .. ext)
-            if fs.isfile(cand) then return cand end
+            if fs.is_executable(cand) then return cand end
         end
     end
     return ""
@@ -48,7 +64,7 @@ function M.run(cmd, opts)
     local effEnv = util.deepcopy(opts.env or {})
     local cleanEnv = (opts.clean_env == true)
     local searchPath = effEnv.PATH or (not cleanEnv and sys.getenv("PATH") or "")
-    local resolved = resolve_in_path(cmd[1], searchPath)
+    local resolved = resolve_in_path(cmd[1], searchPath, opts)
     if cleanEnv and resolved == "" then
         error("E_HOST_TOOL_FORBIDDEN: executable '" .. tostring(cmd[1])
               .. "' is not provided by any declared dependency in PATH")
@@ -82,7 +98,7 @@ function M.capture(cmd, opts)
     local effEnv = util.deepcopy(opts.env or {})
     local cleanEnv = (opts.clean_env == true)
     local searchPath = effEnv.PATH or (not cleanEnv and sys.getenv("PATH") or "")
-    if cleanEnv and resolve_in_path(cmd[1], searchPath) == "" then
+    if cleanEnv and resolve_in_path(cmd[1], searchPath, opts) == "" then
         error("E_HOST_TOOL_FORBIDDEN: executable '" .. tostring(cmd[1])
               .. "' is not provided by any declared dependency in PATH")
     end
@@ -103,8 +119,8 @@ function M.have(program, env, opts)
     if type(program) ~= "string" or program == "" then return false end
     local cleanEnv = (opts and opts.clean_env == true)
     local pathEnv = (type(env) == "table" and env.PATH) or (not cleanEnv and sys.getenv("PATH") or "")
-    local r = resolve_in_path(program, pathEnv)
-    return r ~= "" and fs.isfile(r)
+    local r = resolve_in_path(program, pathEnv, opts)
+    return r ~= "" and fs.is_executable(r)
 end
 
 -- Generic non-blocking byte-stream process channels.
@@ -115,7 +131,7 @@ function M.spawn_channel(cmd, opts)
     local effEnv = util.deepcopy(opts.env or {})
     local cleanEnv = (opts.clean_env == true)
     local searchPath = effEnv.PATH or (not cleanEnv and sys.getenv("PATH") or "")
-    if cleanEnv and resolve_in_path(cmd[1], searchPath) == "" then
+    if cleanEnv and resolve_in_path(cmd[1], searchPath, opts) == "" then
         error("E_HOST_TOOL_FORBIDDEN: executable '" .. tostring(cmd[1])
               .. "' is not provided by any declared dependency in PATH")
     end
@@ -129,6 +145,7 @@ function M.spawn_channel(cmd, opts)
         pipe_stdin = opts.pipe_stdin == true,
         pipe_stdout = opts.pipe_stdout == true,
         pipe_stderr = opts.pipe_stderr == true,
+        pipe_ctrl = opts.pipe_ctrl == true,
         limits = opts.limits,
     })
 end
@@ -138,13 +155,17 @@ local function chan_id(h)
 end
 
 function M.channel_read(h, stream, maxBytes) return sys.channel_read(chan_id(h), stream or 1, maxBytes or 65536) end
-function M.channel_write(h, data) return sys.channel_write(chan_id(h), data) end
+function M.channel_write(h, data, stream) return sys.channel_write(chan_id(h), data, stream or 0) end
 function M.channel_close(h, stream) return sys.channel_close(chan_id(h), stream or 0) end
 function M.poll_channels(handles, timeoutMs, includeStdin)
     local ids = {}
     for i, h in ipairs(handles or {}) do ids[i] = chan_id(h) end
     return sys.poll_channels(ids, timeoutMs or 50, includeStdin == true)
 end
+function M.ctrl_has() return sys.ctrl_has and sys.ctrl_has() or false end
+function M.ctrl_read(maxBytes) return sys.ctrl_read(maxBytes or 65536) end
+function M.ctrl_write(data) return sys.ctrl_write(tostring(data or "")) end
+function M.ctrl_poll(timeoutMs) return sys.ctrl_poll(timeoutMs or 50) end
 function M.stdin_isatty() return sys.stdin_isatty and sys.stdin_isatty() or false end
 function M.stdin_read(maxBytes) return sys.stdin_read(maxBytes or 65536) end
 function M.poll_pid(h) return sys.poll_pid(chan_id(h)) end

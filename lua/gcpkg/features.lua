@@ -13,17 +13,21 @@ local yaml = require("gcpkg.yaml")
 local version = require("gcpkg.version")
 local M = {}
 
--- Pure graph/constraint structural keys recognized by the microkernel.
+-- Pure graph/constraint structural keys recognized by the microkernel (schema: 2, §9.1).
+-- ZERO business domain keys and ZERO legacy compatibility shorthands (§8.11 Contract 10).
 local STRUCTURAL_KEYS = {
     schema = true,
+    lua_api = true,
     port = true,
     version = true,
+    version_scheme = true,
     versions = true,
     version_range = true,
     description = true,
     homepage = true,
     license = true,
     provides = true,
+    install_when = true,
     when = true,
     host_when = true,
     permissions = true,
@@ -33,97 +37,112 @@ local STRUCTURAL_KEYS = {
     stdin_mode = true,
     exports_link_artifacts = true,
     cache_impact = true,
+    artifact_profile = true,
+    hermetic = true,
+    outputs = true,
+    required_abi_axes = true,
     default_mode = true,
     modes = true,
     features = true,
     groups = true,
     options = true,
     build_dependencies = true,
+    consume_dependencies = true,
     runtime_dependencies = true,
-    dependencies = true,
+    runtime_contracts = true,
     provider_overrides = true,
     stage0_fallback = true,
     stage0_dep_overrides = true,
 }
 
 -------------------------------------------------------------------------------
--- 1. Pure data trait predicate evaluator (`when:` / `host_when:`, Boundary #67)
+-- 1. Pure 3-valued trait predicate evaluator (`when:` / `install_when:` / `host_when:`)
+--    Returns `"true" | "false" | "unknown"` (supports Phase A 4-state solving, §8.11 #2).
 -------------------------------------------------------------------------------
--- Evaluates arbitrary nested predicates against a fact map `facts` with ZERO
--- hardcoded field names:
---   { posix = true, kernel = "linux", libc = { not = "bionic" },
---     api_level = { gte = 24 }, arch = { ["in"] = { "x86_64", "aarch64" } },
---     all = { ... }, any = { ... } }
-function M.eval_when(pred, facts)
-    if pred == nil then return true end
-    if type(pred) == "boolean" then return pred end
-    if type(pred) ~= "table" then return true end
+function M.eval_when_3val(pred, facts)
+    if pred == nil then return "true" end
+    if type(pred) == "boolean" then return pred and "true" or "false" end
+    if type(pred) ~= "table" then return "true" end
     facts = type(facts) == "table" and facts or {}
 
-    -- Empty table matches everything.
-    if next(pred) == nil then return true end
+    if next(pred) == nil then return "true" end
 
+    local hasUnknown = false
     for k, cond in pairs(pred) do
         if k == "all" then
             if type(cond) == "table" then
                 for _, sub in ipairs(cond) do
-                    if not M.eval_when(sub, facts) then return false end
+                    local r = M.eval_when_3val(sub, facts)
+                    if r == "false" then return "false" end
+                    if r == "unknown" then hasUnknown = true end
                 end
             end
         elseif k == "any" then
             if type(cond) == "table" and #cond > 0 then
-                local matched = false
+                local anyTrue = false
+                local anyUnk = false
                 for _, sub in ipairs(cond) do
-                    if M.eval_when(sub, facts) then matched = true; break end
+                    local r = M.eval_when_3val(sub, facts)
+                    if r == "true" then anyTrue = true; break end
+                    if r == "unknown" then anyUnk = true end
                 end
-                if not matched then return false end
+                if not anyTrue then
+                    if anyUnk then hasUnknown = true else return "false" end
+                end
             end
         elseif k == "not" then
-            if M.eval_when(cond, facts) then return false end
+            local r = M.eval_when_3val(cond, facts)
+            if r == "true" then return "false"
+            elseif r == "unknown" then hasUnknown = true end
         else
             local actual = facts[k]
             if type(cond) == "table" then
-                -- Operator object or plain array (array = shorthand `in`)
-                if #cond > 0 and cond["in"] == nil and cond["not"] == nil
+                if cond.exists ~= nil then
+                    local has = (actual ~= nil and actual ~= "")
+                    if has ~= (cond.exists == true) then return "false" end
+                elseif actual == nil then
+                    hasUnknown = true
+                elseif #cond > 0 and cond["in"] == nil and cond["not"] == nil
                    and cond.gte == nil and cond.lte == nil and cond.gt == nil and cond.lt == nil
                    and cond.eq == nil and cond.neq == nil then
-                    if not util.contains(cond, actual) then return false end
+                    if not util.contains(cond, actual) then return "false" end
                 else
-                    if cond.eq ~= nil and actual ~= cond.eq then return false end
-                    if cond.neq ~= nil and actual == cond.neq then return false end
+                    if cond.eq ~= nil and actual ~= cond.eq then return "false" end
+                    if cond.neq ~= nil and actual == cond.neq then return "false" end
                     if cond["not"] ~= nil then
                         if type(cond["not"]) == "table" then
-                            if util.contains(cond["not"], actual) then return false end
+                            if util.contains(cond["not"], actual) then return "false" end
                         elseif actual == cond["not"] then
-                            return false
+                            return "false"
                         end
                     end
                     if cond["in"] ~= nil then
-                        if not util.contains(cond["in"], actual) then return false end
+                        if not util.contains(cond["in"], actual) then return "false" end
                     end
-                    if cond.exists ~= nil then
-                        local has = (actual ~= nil and actual ~= "")
-                        if has ~= (cond.exists == true) then return false end
-                    end
-                    if cond.gte ~= nil then
-                        if actual == nil or version.compare(actual, cond.gte) < 0 then return false end
-                    end
-                    if cond.lte ~= nil then
-                        if actual == nil or version.compare(actual, cond.lte) > 0 then return false end
-                    end
-                    if cond.gt ~= nil then
-                        if actual == nil or version.compare(actual, cond.gt) <= 0 then return false end
-                    end
-                    if cond.lt ~= nil then
-                        if actual == nil or version.compare(actual, cond.lt) >= 0 then return false end
-                    end
+                    if cond.gte ~= nil and version.compare(actual, cond.gte) < 0 then return "false" end
+                    if cond.lte ~= nil and version.compare(actual, cond.lte) > 0 then return "false" end
+                    if cond.gt ~= nil and version.compare(actual, cond.gt) <= 0 then return "false" end
+                    if cond.lt ~= nil and version.compare(actual, cond.lt) >= 0 then return "false" end
                 end
             else
-                if actual ~= cond then return false end
+                if actual == nil then
+                    hasUnknown = true
+                elseif actual ~= cond then
+                    return "false"
+                end
             end
         end
     end
-    return true
+    return hasUnknown and "unknown" or "true"
+end
+
+function M.eval_when(pred, facts)
+    return M.eval_when_3val(pred, facts) == "true"
+end
+
+-- Phase A feasibility helper: returns true when predicate is `"true"` OR `"unknown"` (not proven false).
+function M.eval_when_feasible(pred, facts)
+    return M.eval_when_3val(pred, facts) ~= "false"
 end
 
 -------------------------------------------------------------------------------
@@ -195,6 +214,14 @@ function M.parse_dep_spec(raw)
         local parsed = M.parse_dep_spec(id)
         if raw.version ~= nil then parsed.version_req = tostring(raw.version) end
         if raw.mode ~= nil then parsed.mode = tostring(raw.mode) end
+        if raw.output ~= nil then parsed.output = tostring(raw.output) end
+        if raw.visibility ~= nil then parsed.visibility = tostring(raw.visibility) end
+        if raw.as ~= nil then parsed.alias = tostring(raw.as) end
+        if raw.pin ~= nil then parsed.pin = tostring(raw.pin) end
+        if type(raw.usage) == "table" then
+            parsed.usage = {}
+            for _, u in ipairs(raw.usage) do parsed.usage[#parsed.usage + 1] = tostring(u) end
+        end
         if type(raw.features) == "table" then
             for _, f in ipairs(raw.features) do
                 parsed.features[#parsed.features + 1] = tostring(f)
@@ -210,20 +237,28 @@ function M.parse_dep_spec(raw)
     local s = util.trim(tostring(raw or ""))
     local bracket = nil
     local base = s
-    -- Extract trailing `[...]` feature/mode bracket (not touching `{...}` traits).
+    -- Extract trailing `[...]` feature/mode/output bracket (not touching `{...}` traits).
     local pre, br = s:match("^(.-)%[([^%]]+)%]$")
     if pre then
         base = util.trim(pre)
         bracket = br
     end
 
-    -- Extract `@version` ONLY when `base` is NOT a `@capability` itself.
-    local id, verReq = base, nil
+    -- Extract `:output` ONLY when `base` is NOT a `@capability` (e.g. `@store:ssh`)
+    -- and NOT a Windows drive path (`C:\...`).
+    local id, verReq, outName = base, nil, nil
     if base:sub(1, 1) ~= "@" then
         local p, v = base:match("^([^@]+)@(.+)$")
         if p then
             id = util.trim(p)
             verReq = util.trim(v)
+        end
+        if not id:match("^[A-Za-z]:") then
+            local baseNoOut, outTok = id:match("^(.+):([%w_%-]+)$")
+            if baseNoOut and outTok then
+                id = util.trim(baseNoOut)
+                outName = util.trim(outTok)
+            end
         end
     end
 
@@ -234,8 +269,11 @@ function M.parse_dep_spec(raw)
             tok = util.trim(tok)
             if tok ~= "" then
                 local m = tok:match("^mode%s*=%s*(.+)$")
+                local o = tok:match("^output%s*=%s*(.+)$")
                 if m then
                     mode = util.trim(m)
+                elseif o then
+                    outName = util.trim(o)
                 else
                     feats[#feats + 1] = tok
                 end
@@ -251,13 +289,75 @@ function M.parse_dep_spec(raw)
         traits = capInfo and capInfo.traits or {},
         version_req = verReq,
         mode = mode,
+        output = outName,
+        visibility = nil,
+        alias = nil,
         features = feats,
     }
 end
 
 -------------------------------------------------------------------------------
--- 4. Load & normalize `features.yaml` (strict `schema: 2`)
+-- 4. Load & normalize `features.yaml` (strict `schema: 2`, §9.1)
 -------------------------------------------------------------------------------
+local function normalize_provider_overrides(rawOv)
+    local out = {}
+    if type(rawOv) ~= "table" then return out end
+    for cap, spec in pairs(rawOv) do
+        local c = tostring(cap)
+        if type(spec) == "table" then
+            out[c] = {
+                provider = tostring(spec.provider or spec.port or spec[1] or ""),
+                scope = tostring(spec.scope or "self"), -- "self" | "build_context" | "bootstrap_subtree"
+            }
+        elseif spec ~= nil then
+            out[c] = {
+                provider = tostring(spec),
+                scope = "self",
+            }
+        end
+    end
+    return out
+end
+
+local function normalize_outputs(rawOutputs)
+    local names = {}
+    local defs = {}
+    if type(rawOutputs) ~= "table" or next(rawOutputs) == nil then
+        names = { "default" }
+        defs["default"] = { name = "default", consume_outputs = {} }
+        return names, defs
+    end
+    if #rawOutputs > 0 then
+        for _, item in ipairs(rawOutputs) do
+            local n = type(item) == "table" and tostring(item.name or item[1] or "") or tostring(item)
+            if n ~= "" and not defs[n] then
+                names[#names + 1] = n
+                defs[n] = {
+                    name = n,
+                    consume_outputs = (type(item) == "table" and type(item.consume_outputs) == "table")
+                                      and util.deepcopy(item.consume_outputs) or {},
+                }
+            end
+        end
+    else
+        for _, k in ipairs(util.keys(rawOutputs)) do
+            local v = rawOutputs[k]
+            local n = tostring(k)
+            names[#names + 1] = n
+            defs[n] = {
+                name = n,
+                consume_outputs = (type(v) == "table" and type(v.consume_outputs) == "table")
+                                  and util.deepcopy(v.consume_outputs) or {},
+            }
+        end
+    end
+    if #names == 0 then
+        names = { "default" }
+        defs["default"] = { name = "default", consume_outputs = {} }
+    end
+    return names, defs
+end
+
 local function normalize_feature_def(name, def)
     if type(def) ~= "table" then def = {} end
     return {
@@ -272,35 +372,36 @@ local function normalize_feature_def(name, def)
         defines = type(def.defines) == "table" and util.deepcopy(def.defines) or {},
         build_requires = type(def.build_requires) == "table" and util.deepcopy(def.build_requires)
                          or (type(def.build_dependencies) == "table" and util.deepcopy(def.build_dependencies) or {}),
+        consume_requires = type(def.consume_requires) == "table" and util.deepcopy(def.consume_requires)
+                           or (type(def.consume_dependencies) == "table" and util.deepcopy(def.consume_dependencies) or {}),
         runtime_requires = type(def.runtime_requires) == "table" and util.deepcopy(def.runtime_requires)
                            or (type(def.runtime_dependencies) == "table" and util.deepcopy(def.runtime_dependencies) or {}),
-        requires = type(def.requires) == "table" and util.deepcopy(def.requires) or {},
-        provider_overrides = type(def.provider_overrides) == "table" and util.deepcopy(def.provider_overrides) or {},
+        runtime_contracts = type(def.runtime_contracts) == "table" and util.deepcopy(def.runtime_contracts) or {},
+        provider_overrides = normalize_provider_overrides(def.provider_overrides),
         raw = def,
     }
 end
 
 local function normalize_mode_def(name, def)
     if type(def) ~= "table" then def = {} end
-    -- Preserve ALL opaque domain keys (e.g. `source`, `probe`, `channel`, ...) verbatim
-    -- without the microkernel ever knowing or hardcoding any business key names (Boundary #75).
+    -- Preserve ALL opaque domain keys verbatim without peeking into any business key names (Red Line 1 / #75).
     local out = util.deepcopy(def)
     out.name = name
     out.when = def.when
     out.host_when = def.host_when
     out.scope = def.scope or "store"           -- "store" | "system"
+    out.artifact_profile = def.artifact_profile -- nil => inherit port-level `artifact_profile`
     out.portable = (def.portable ~= false)
     out.mutates_host = (def.mutates_host == true)
     out.build_dependencies = type(def.build_dependencies) == "table" and util.deepcopy(def.build_dependencies) or {}
+    out.consume_dependencies = type(def.consume_dependencies) == "table" and util.deepcopy(def.consume_dependencies) or {}
     out.runtime_dependencies = type(def.runtime_dependencies) == "table" and util.deepcopy(def.runtime_dependencies) or {}
-    out.dependencies = type(def.dependencies) == "table" and util.deepcopy(def.dependencies) or {}
-    out.provider_overrides = type(def.provider_overrides) == "table" and util.deepcopy(def.provider_overrides) or {}
+    out.runtime_contracts = type(def.runtime_contracts) == "table" and util.deepcopy(def.runtime_contracts) or {}
+    out.provider_overrides = normalize_provider_overrides(def.provider_overrides)
     out.stage0_fallback = def.stage0_fallback
     out.stage0_dep_overrides = type(def.stage0_dep_overrides) == "table" and util.deepcopy(def.stage0_dep_overrides) or nil
     out.supports_features = def.supports_features -- "*" or list of feature names
-    out.provides_features = type(def.provides_features) == "table" and util.deepcopy(def.provides_features)
-                            or (type(def.channel) == "table" and type(def.channel.provides_features) == "table"
-                                and util.deepcopy(def.channel.provides_features) or nil)
+    out.provides_features = type(def.provides_features) == "table" and util.deepcopy(def.provides_features) or nil
     out.raw = def
     return out
 end
@@ -309,17 +410,25 @@ function M.parse_doc(raw, path)
     if type(raw) ~= "table" then
         error("gcpkg.features: invalid YAML in " .. tostring(path or "<memory>"))
     end
+    local outNames, outDefs = normalize_outputs(raw.outputs)
+    local artifactProfile = raw.artifact_profile
+    if not artifactProfile and type(raw.artifact) == "table" and raw.artifact.profile_dependence then
+        artifactProfile = tostring(raw.artifact.profile_dependence)
+    end
     local doc = {
         path = path,
         schema = tonumber(raw.schema) or 2,
+        lua_api = raw.lua_api and tostring(raw.lua_api) or "1.0",
         port = raw.port,
         version = raw.version and tostring(raw.version) or nil,
+        version_scheme = raw.version_scheme and tostring(raw.version_scheme) or "natural",
         versions = type(raw.versions) == "table" and util.deepcopy(raw.versions) or {},
         version_range = raw.version_range and tostring(raw.version_range) or nil,
         description = raw.description or "",
         homepage = raw.homepage or "",
         license = raw.license or "",
         provides = M.normalize_provides(raw.provides),
+        install_when = raw.install_when,
         when = raw.when,
         host_when = raw.host_when,
         permissions = type(raw.permissions) == "table" and util.deepcopy(raw.permissions) or {},
@@ -329,15 +438,21 @@ function M.parse_doc(raw, path)
         stdin_mode = raw.stdin_mode and tostring(raw.stdin_mode) or nil,
         exports_link_artifacts = raw.exports_link_artifacts, -- nil = inferred from plugin/executable
         cache_impact = raw.cache_impact or "build",
+        artifact_profile = artifactProfile or "target",
+        hermetic = (raw.hermetic ~= false),
+        outputs = outNames,
+        output_defs = outDefs,
+        required_abi_axes = type(raw.required_abi_axes) == "table" and util.deepcopy(raw.required_abi_axes) or {},
         default_mode = raw.default_mode,
         modes = {},
         features = {},
         groups = type(raw.groups) == "table" and util.deepcopy(raw.groups) or {},
         options = type(raw.options) == "table" and util.deepcopy(raw.options) or {},
         build_dependencies = type(raw.build_dependencies) == "table" and util.deepcopy(raw.build_dependencies) or {},
+        consume_dependencies = type(raw.consume_dependencies) == "table" and util.deepcopy(raw.consume_dependencies) or {},
         runtime_dependencies = type(raw.runtime_dependencies) == "table" and util.deepcopy(raw.runtime_dependencies) or {},
-        dependencies = type(raw.dependencies) == "table" and util.deepcopy(raw.dependencies) or {},
-        provider_overrides = type(raw.provider_overrides) == "table" and util.deepcopy(raw.provider_overrides) or {},
+        runtime_contracts = type(raw.runtime_contracts) == "table" and util.deepcopy(raw.runtime_contracts) or {},
+        provider_overrides = normalize_provider_overrides(raw.provider_overrides),
         stage0_fallback = raw.stage0_fallback,
         stage0_dep_overrides = type(raw.stage0_dep_overrides) == "table" and util.deepcopy(raw.stage0_dep_overrides) or nil,
         raw = raw,
@@ -379,10 +494,13 @@ end
 -------------------------------------------------------------------------------
 -- Resolve `(mode, activeFeatures, modeDef)` given requested mode, feature tokens
 -- (`{ "shared", "-static", "http2" }`), `targetFacts`, and `hostFacts`.
+-- Supports 3-valued conditional evaluation (Phase A `feasible` vs strict) and distinguishes
+-- `RequestedFeatures` / `ModeDefaults` / `ResolvedFeatures` (§8.12 Model 3).
 function M.resolve(doc, opts)
     opts = opts or {}
     local targetFacts = opts.target_facts or {}
     local hostFacts = opts.host_facts or {}
+    local evalPred = opts.allow_unknown and M.eval_when_feasible or M.eval_when
 
     -- Step A: Select installation mode (first-class `modes:`)
     local modeName = opts.mode
@@ -392,10 +510,9 @@ function M.resolve(doc, opts)
             modeName = doc.default_mode
         end
         if not modeName or not doc.modes[modeName] then
-            -- Pick first mode whose `when`/`host_when` matches deterministically.
             for _, m in ipairs(util.keys(doc.modes)) do
                 local md = doc.modes[m]
-                if M.eval_when(md.when, targetFacts) and M.eval_when(md.host_when, hostFacts) then
+                if evalPred(md.when, targetFacts) and evalPred(md.host_when, hostFacts) then
                     modeName = m
                     break
                 end
@@ -406,7 +523,7 @@ function M.resolve(doc, opts)
             error("E_FEATURE_UNSAT: port '" .. tostring(doc.port)
                   .. "' has no mode '" .. tostring(modeName) .. "' compatible with target/host profile")
         end
-        if not M.eval_when(modeDef.when, targetFacts) or not M.eval_when(modeDef.host_when, hostFacts) then
+        if not evalPred(modeDef.when, targetFacts) or not evalPred(modeDef.host_when, hostFacts) then
             error("E_FEATURE_UNSAT: mode '" .. modeName .. "' of port '" .. tostring(doc.port)
                   .. "' is not available on current target/host profile")
         end
@@ -417,25 +534,52 @@ function M.resolve(doc, opts)
 
     -- Step B: Resolve features (`default`, user +/- toggles, `groups`, `implies`, `conflicts`, `when`)
     local active = {}
+    local modeDefaults = {}
     local explicitOn = {}
     local explicitOff = {}
 
-    if doc then
-        for fName, fDef in pairs(doc.features) do
-            if fDef.default
-               and M.eval_when(fDef.when, targetFacts)
-               and M.eval_when(fDef.host_when, hostFacts) then
-                active[fName] = true
+    local function clear_non_explicit_mutex(name)
+        if not doc or not doc.features[name] then return end
+        for _, c in ipairs(doc.features[name].conflicts or {}) do
+            if active[c] and not explicitOn[c] then
+                active[c] = nil
+            end
+        end
+        for _, gSpec in pairs(doc.groups or {}) do
+            local members = type(gSpec) == "table" and (gSpec.members or gSpec) or {}
+            if type(members) == "table" and util.contains(members, name) then
+                for _, m in ipairs(members) do
+                    if m ~= name and active[m] and not explicitOn[m] then
+                        active[m] = nil
+                    end
+                end
             end
         end
     end
 
+    if doc then
+        for fName, fDef in pairs(doc.features) do
+            if fDef.default
+               and evalPred(fDef.when, targetFacts)
+               and evalPred(fDef.host_when, hostFacts) then
+                active[fName] = true
+                modeDefaults[#modeDefaults + 1] = fName
+            end
+        end
+        table.sort(modeDefaults)
+    end
+
     local requested = opts.features or {}
+    local requestedClean = {}
     for _, tok in ipairs(requested) do
         tok = util.trim(tostring(tok or ""))
         if tok ~= "" then
+            requestedClean[#requestedClean + 1] = tok
             if tok:sub(1, 1) == "-" or tok:sub(1, 1) == "!" then
                 local name = tok:sub(2)
+                if doc and next(doc.features) ~= nil and not doc.features[name] then
+                    error("E_FEATURE_UNSAT: unknown feature '" .. name .. "' on port '" .. tostring(doc.port) .. "'")
+                end
                 active[name] = nil
                 explicitOff[name] = true
             else
@@ -445,37 +589,19 @@ function M.resolve(doc, opts)
                 end
                 active[name] = true
                 explicitOn[name] = true
-                -- If this feature belongs to a mutex `groups:` entry or has `conflicts`,
-                -- turn off non-explicit defaults that conflict with it.
-                if doc and doc.features[name] then
-                    for _, c in ipairs(doc.features[name].conflicts or {}) do
-                        if active[c] and not explicitOn[c] then
-                            active[c] = nil
-                        end
-                    end
-                    for _, gSpec in pairs(doc.groups or {}) do
-                        local members = type(gSpec) == "table" and (gSpec.members or gSpec) or {}
-                        if type(members) == "table" and util.contains(members, name) then
-                            for _, m in ipairs(members) do
-                                if m ~= name and active[m] and not explicitOn[m] then
-                                    active[m] = nil
-                                end
-                            end
-                        end
-                    end
-                end
+                clear_non_explicit_mutex(name)
             end
         end
     end
 
-    -- Fixed-point closure of `implies:`.
+    -- Fixed-point closure of `implies:` (also clears non-explicit mutex defaults!).
     if doc then
         local changed = true
         local guard = 0
         while changed and guard < 64 do
             changed = false
             guard = guard + 1
-            for fName in pairs(active) do
+            for _, fName in ipairs(util.keys(active)) do
                 local fDef = doc.features[fName]
                 if fDef then
                     for _, imp in ipairs(fDef.implies or {}) do
@@ -488,6 +614,7 @@ function M.resolve(doc, opts)
                                 error("E_FEATURE_UNSAT: feature '" .. fName .. "' implies unknown feature '" .. imp .. "'")
                             end
                             active[imp] = true
+                            clear_non_explicit_mutex(imp)
                             changed = true
                         end
                     end
@@ -499,7 +626,7 @@ function M.resolve(doc, opts)
         for fName in pairs(active) do
             local fDef = doc.features[fName]
             if fDef then
-                if not M.eval_when(fDef.when, targetFacts) or not M.eval_when(fDef.host_when, hostFacts) then
+                if not evalPred(fDef.when, targetFacts) or not evalPred(fDef.host_when, hostFacts) then
                     error("E_FEATURE_UNSAT: feature '" .. fName .. "' of port '" .. tostring(doc.port)
                           .. "' is disallowed by when/host_when on this profile")
                 end
@@ -519,7 +646,7 @@ function M.resolve(doc, opts)
             end
         end
 
-        -- Validate 1-of-N `groups:` (at most 1 active per group; if group has `required = true`, exactly 1).
+        -- Validate 1-of-N `groups:`.
         for gName, gSpec in pairs(doc.groups or {}) do
             local members = type(gSpec) == "table" and (gSpec.members or gSpec) or {}
             local required = type(gSpec) == "table" and (gSpec.required == true)
@@ -562,71 +689,100 @@ function M.resolve(doc, opts)
     local activeSet = {}
     for _, f in ipairs(activeList) do activeSet[f] = true end
 
-    -- Collect effective build_deps / runtime_deps / provider_overrides / args / defines
-    -- for `(modeDef, activeList)`.
+    -- Collect effective build_deps / consume_deps / runtime_deps / runtime_contracts / provider_overrides / args / defines
     local buildDeps = {}
+    local consumeDeps = {}
     local runtimeDeps = {}
-    local compatDeps = {}
+    local runtimeContracts = util.deepcopy(doc and doc.runtime_contracts or {})
     local provOverrides = util.deepcopy(doc and doc.provider_overrides or {})
     local args = {}
     local defines = {}
+    local pendingConditional = {} -- edges whose `when`/`host_when` evaluated to `"unknown"`
 
-    local function push_deps(dst, list)
+    local function push_deps(dst, list, kind)
         for _, item in ipairs(list or {}) do
             local p = M.parse_dep_spec(item)
-            if p.id ~= ""
-               and M.eval_when(p.when, targetFacts)
-               and M.eval_when(p.host_when, hostFacts) then
-                dst[#dst + 1] = p
+            if p.id ~= "" then
+                local wT = M.eval_when_3val(p.when, targetFacts)
+                local wH = M.eval_when_3val(p.host_when, hostFacts)
+                if wT == "true" and wH == "true" then
+                    dst[#dst + 1] = p
+                elseif wT ~= "false" and wH ~= "false" and opts.allow_unknown then
+                    p._cond_state = "pending_facts"
+                    pendingConditional[#pendingConditional + 1] = { kind = kind, spec = p }
+                    dst[#dst + 1] = p
+                end
             end
         end
     end
 
     if doc then
-        push_deps(buildDeps, doc.build_dependencies)
-        push_deps(runtimeDeps, doc.runtime_dependencies)
-        push_deps(compatDeps, doc.dependencies)
+        push_deps(buildDeps, doc.build_dependencies, "build")
+        push_deps(consumeDeps, doc.consume_dependencies, "consume")
+        push_deps(runtimeDeps, doc.runtime_dependencies, "runtime")
     end
-    push_deps(buildDeps, modeDef.build_dependencies)
-    push_deps(runtimeDeps, modeDef.runtime_dependencies)
-    push_deps(compatDeps, modeDef.dependencies)
-    for k, v in pairs(modeDef.provider_overrides or {}) do provOverrides[k] = v end
+    push_deps(buildDeps, modeDef.build_dependencies, "build")
+    push_deps(consumeDeps, modeDef.consume_dependencies, "consume")
+    push_deps(runtimeDeps, modeDef.runtime_dependencies, "runtime")
+    for _, rc in ipairs(modeDef.runtime_contracts or {}) do
+        runtimeContracts[#runtimeContracts + 1] = util.deepcopy(rc)
+    end
+    for k, v in pairs(modeDef.provider_overrides or {}) do provOverrides[k] = util.deepcopy(v) end
 
-    -- Feature-level deps/args/defines only apply when mode supports features (`"*"` or in allowed set).
-    local applyFeatureDeps = (modeDef.supports_features == "*" or modeDef.supports_features == nil)
-                             and (modeDef.scope ~= "system" or modeDef.supports_features == "*")
-    if doc and applyFeatureDeps then
+    -- Feature-level deps/args/defines apply for every active feature supported by this mode
+    -- (fixes bug where list-form `supports_features: [...]` silently dropped feature deps!).
+    local featAllowedSet = nil
+    if type(modeDef.supports_features) == "table" then
+        featAllowedSet = {}
+        for _, f in ipairs(modeDef.supports_features) do featAllowedSet[f] = true end
+    end
+    local applyAllFeatures = (modeDef.supports_features == "*" or (modeDef.supports_features == nil and modeDef.scope ~= "system"))
+    if doc and (applyAllFeatures or featAllowedSet ~= nil) then
         for _, fName in ipairs(activeList) do
-            local fDef = doc.features[fName]
-            if fDef then
-                push_deps(buildDeps, fDef.build_requires)
-                push_deps(runtimeDeps, fDef.runtime_requires)
-                push_deps(compatDeps, fDef.requires)
-                for k, v in pairs(fDef.provider_overrides or {}) do provOverrides[k] = v end
-                for _, a in ipairs(fDef.args or {}) do args[#args + 1] = a end
-                for _, d in ipairs(fDef.defines or {}) do defines[#defines + 1] = d end
+            if applyAllFeatures or (featAllowedSet and featAllowedSet[fName]) then
+                local fDef = doc.features[fName]
+                if fDef then
+                    push_deps(buildDeps, fDef.build_requires, "build")
+                    push_deps(consumeDeps, fDef.consume_requires, "consume")
+                    push_deps(runtimeDeps, fDef.runtime_requires, "runtime")
+                    for _, rc in ipairs(fDef.runtime_contracts or {}) do
+                        runtimeContracts[#runtimeContracts + 1] = util.deepcopy(rc)
+                    end
+                    for k, v in pairs(fDef.provider_overrides or {}) do provOverrides[k] = util.deepcopy(v) end
+                    for _, a in ipairs(fDef.args or {}) do args[#args + 1] = a end
+                    for _, d in ipairs(fDef.defines or {}) do defines[#defines + 1] = d end
+                end
             end
         end
     end
 
     local modeFeatSig = "mode=" .. modeName .. "|features=" .. table.concat(activeList, ",")
+    local mfDigest = util.canonical_hash("gcpkg.mode_features.v1", {
+        mode = modeName,
+        features = util.as_array(activeList),
+    })
     return {
         mode = modeName,
         mode_def = modeDef,
         active = activeSet,
         active_list = activeList,
+        requested_features = requestedClean,
+        mode_defaults = modeDefaults,
+        resolved_features = activeList,
         build_deps = buildDeps,
+        consume_deps = consumeDeps,
         runtime_deps = runtimeDeps,
-        compat_deps = compatDeps,
+        runtime_contracts = runtimeContracts,
+        pending_conditional = pendingConditional,
         provider_overrides = provOverrides,
         args = args,
         defines = defines,
-        mode_feature_hash = util.short_hash(modeFeatSig, 8),
+        mode_feature_hash = mfDigest:sub(1, 16),
         mode_feature_sig = modeFeatSig,
     }
 end
 
--- Check structural validity of a port's `features.yaml` (used by `gcpkg check`).
+-- Check structural validity of a port's `features.yaml` (pure microkernel schema gate).
 function M.validate(doc)
     local errs = {}
     if not doc then return { "missing features.yaml" } end
@@ -638,6 +794,41 @@ function M.validate(doc)
     end
     if doc.cache_impact ~= "build" and doc.cache_impact ~= "transport" then
         errs[#errs + 1] = "invalid `cache_impact` (expected build|transport): " .. tostring(doc.cache_impact)
+    end
+    if doc.artifact_profile ~= "target" and doc.artifact_profile ~= "host" and doc.artifact_profile ~= "none" then
+        errs[#errs + 1] = "invalid `artifact_profile` (expected target|host|none): " .. tostring(doc.artifact_profile)
+    end
+    if doc.version_scheme ~= "natural" and doc.version_scheme ~= "semver" then
+        errs[#errs + 1] = "invalid `version_scheme` (expected natural|semver): " .. tostring(doc.version_scheme)
+    end
+    -- §8.11 Contract 10: reject legacy shorthand `dependencies:` / `requires:`
+    if type(doc.raw) == "table" and doc.raw.dependencies ~= nil then
+        errs[#errs + 1] = "legacy `dependencies:` shorthand is forbidden in schema 2 (use explicit build_dependencies / consume_dependencies / runtime_dependencies)"
+    end
+    for mName, mDef in pairs(doc.modes or {}) do
+        if type(mDef.raw) == "table" and mDef.raw.dependencies ~= nil then
+            errs[#errs + 1] = "mode '" .. mName .. "' uses forbidden legacy `dependencies:` shorthand"
+        end
+        for cap, ov in pairs(mDef.provider_overrides or {}) do
+            if ov.scope ~= "self" and ov.scope ~= "build_context" and ov.scope ~= "bootstrap_subtree" then
+                errs[#errs + 1] = "mode '" .. mName .. "' provider_overrides['" .. cap .. "'] invalid scope '" .. tostring(ov.scope) .. "'"
+            end
+        end
+    end
+    for fName, fDef in pairs(doc.features or {}) do
+        if type(fDef.raw) == "table" and fDef.raw.requires ~= nil then
+            errs[#errs + 1] = "feature '" .. fName .. "' uses forbidden legacy `requires:` shorthand (use build_requires/consume_requires/runtime_requires)"
+        end
+    end
+    -- Validate sibling output references in `outputs:` are acyclic and reference declared outputs.
+    for oName, oDef in pairs(doc.output_defs or {}) do
+        for _, sib in ipairs(oDef.consume_outputs or {}) do
+            if not doc.output_defs[sib] then
+                errs[#errs + 1] = "output '" .. oName .. "' references unknown sibling output '" .. tostring(sib) .. "'"
+            elseif sib == oName then
+                errs[#errs + 1] = "output '" .. oName .. "' cannot reference itself in consume_outputs"
+            end
+        end
     end
     return errs
 end

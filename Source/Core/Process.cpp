@@ -4,11 +4,14 @@
 #include <atomic>
 #include <cerrno>
 #include <chrono>
+#include <condition_variable>
 #include <csignal>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
+#include <fstream>
+#include <memory>
 #include <mutex>
 #include <thread>
 #include <unordered_map>
@@ -47,14 +50,95 @@ std::atomic<bool> g_interruptedFlag{false};
 
 #if defined(_WIN32)
 
+// Non-blocking async pipe writer for Windows so `writeChannel` NEVER blocks the
+// coordinator event loop when a child's anonymous pipe buffer is full.
+struct WinAsyncWriter {
+    std::mutex mu;
+    std::condition_variable cv;
+    std::string queue;
+    HANDLE hPipe = nullptr;
+    bool closeRequested = false;
+    bool closed = false;
+    bool broken = false;
+    static constexpr std::size_t kMaxQueueBytes = 2 * 1024 * 1024;
+
+    explicit WinAsyncWriter(HANDLE h) : hPipe(h) {}
+
+    static std::shared_ptr<WinAsyncWriter> create(HANDLE h) {
+        if (!h) return nullptr;
+        auto w = std::make_shared<WinAsyncWriter>(h);
+        std::thread([w]() {
+            while (true) {
+                std::string chunk;
+                HANDLE pipe = nullptr;
+                {
+                    std::unique_lock<std::mutex> lk(w->mu);
+                    w->cv.wait(lk, [&]() { return !w->queue.empty() || w->closeRequested || w->broken; });
+                    if (w->broken) break;
+                    if (!w->queue.empty()) {
+                        chunk.swap(w->queue);
+                        pipe = w->hPipe;
+                    } else if (w->closeRequested) {
+                        break;
+                    }
+                }
+                if (!chunk.empty() && pipe) {
+                    std::size_t off = 0;
+                    while (off < chunk.size()) {
+                        DWORD written = 0;
+                        DWORD toWrite = static_cast<DWORD>(std::min<std::size_t>(chunk.size() - off, 65536));
+                        if (!WriteFile(pipe, chunk.data() + off, toWrite, &written, nullptr) || written == 0) {
+                            std::lock_guard<std::mutex> lk(w->mu);
+                            w->broken = true;
+                            break;
+                        }
+                        off += written;
+                    }
+                }
+            }
+            std::lock_guard<std::mutex> lk(w->mu);
+            if (w->hPipe) {
+                CloseHandle(w->hPipe);
+                w->hPipe = nullptr;
+            }
+            w->closed = true;
+        }).detach();
+        return w;
+    }
+
+    bool enqueue(const char* data, std::size_t len, std::size_t& outWritten) {
+        outWritten = 0;
+        std::lock_guard<std::mutex> lk(mu);
+        if (broken || closeRequested || closed || !hPipe) return false;
+        if (queue.size() >= kMaxQueueBytes) {
+            outWritten = 0;  // backpressure: caller retries later without blocking
+            return true;
+        }
+        std::size_t room = kMaxQueueBytes - queue.size();
+        std::size_t take = std::min(len, room);
+        queue.append(data, take);
+        outWritten = take;
+        cv.notify_one();
+        return true;
+    }
+
+    void requestClose() {
+        std::lock_guard<std::mutex> lk(mu);
+        closeRequested = true;
+        cv.notify_one();
+    }
+};
+
 struct WinChannel {
     int64_t id = -1;
     DWORD pid = 0;
     HANDLE hProc = nullptr;
     HANDLE hJob = nullptr;
-    HANDLE hStdinW = nullptr;
+    std::shared_ptr<WinAsyncWriter> stdinWriter;
     HANDLE hStdoutR = nullptr;
     HANDLE hStderrR = nullptr;
+    HANDLE hCtrlOutR = nullptr;
+    std::shared_ptr<WinAsyncWriter> ctrlInWriter;
     bool exited = false;
     int exitCode = 0;
 };
@@ -179,17 +263,6 @@ std::string resolveWinProgram(const std::string& prog, const std::string& pathEn
 
 bool spawnWinProcess(const ExecOptions& o, bool asChannel, WinChannel& outCh) {
     if (o.argv.empty()) return false;
-    std::string pathEnv;
-    std::wstring envBlock = buildWinEnvBlock(o.env, o.clean_env, pathEnv);
-    std::string resolved = resolveWinProgram(o.argv[0], pathEnv, o.clean_env);
-    if (resolved.empty()) return false;
-
-    std::wstring cmdline = quoteWinArg(resolved);
-    for (std::size_t i = 1; i < o.argv.size(); ++i) {
-        cmdline.push_back(L' ');
-        cmdline += quoteWinArg(o.argv[i]);
-    }
-    std::wstring cwdW = o.cwd.empty() ? L"" : toWide(o.cwd);
 
     SECURITY_ATTRIBUTES sa{};
     sa.nLength = sizeof(sa);
@@ -198,6 +271,8 @@ bool spawnWinProcess(const ExecOptions& o, bool asChannel, WinChannel& outCh) {
     HANDLE hInR = nullptr, hInW = nullptr;
     HANDLE hOutR = nullptr, hOutW = nullptr;
     HANDLE hErrR = nullptr, hErrW = nullptr;
+    HANDLE hCtrlInR = nullptr, hCtrlInW = nullptr;
+    HANDLE hCtrlOutR = nullptr, hCtrlOutW = nullptr;
     HANDLE hLog = INVALID_HANDLE_VALUE;
     HANDLE hNull = INVALID_HANDLE_VALUE;
 
@@ -208,6 +283,10 @@ bool spawnWinProcess(const ExecOptions& o, bool asChannel, WinChannel& outCh) {
         if (hOutW) CloseHandle(hOutW);
         if (hErrR) CloseHandle(hErrR);
         if (hErrW) CloseHandle(hErrW);
+        if (hCtrlInR) CloseHandle(hCtrlInR);
+        if (hCtrlInW) CloseHandle(hCtrlInW);
+        if (hCtrlOutR) CloseHandle(hCtrlOutR);
+        if (hCtrlOutW) CloseHandle(hCtrlOutW);
         if (hLog != INVALID_HANDLE_VALUE) CloseHandle(hLog);
         if (hNull != INVALID_HANDLE_VALUE) CloseHandle(hNull);
     };
@@ -215,6 +294,8 @@ bool spawnWinProcess(const ExecOptions& o, bool asChannel, WinChannel& outCh) {
     STARTUPINFOW si{};
     si.cb = sizeof(si);
     bool inheritHandles = false;
+
+    std::map<std::string, std::string> envMap = o.env;
 
     if (asChannel || o.capture) {
         if (asChannel && o.pipe_stdin) {
@@ -228,6 +309,14 @@ bool spawnWinProcess(const ExecOptions& o, bool asChannel, WinChannel& outCh) {
         if ((asChannel && o.pipe_stderr) || (o.capture && !o.merge_stderr)) {
             if (!CreatePipe(&hErrR, &hErrW, &sa, 0)) { cleanupAll(); return false; }
             SetHandleInformation(hErrR, HANDLE_FLAG_INHERIT, 0);
+        }
+        if (asChannel && o.pipe_ctrl) {
+            if (!CreatePipe(&hCtrlInR, &hCtrlInW, &sa, 0)) { cleanupAll(); return false; }
+            SetHandleInformation(hCtrlInW, HANDLE_FLAG_INHERIT, 0);
+            if (!CreatePipe(&hCtrlOutR, &hCtrlOutW, &sa, 0)) { cleanupAll(); return false; }
+            SetHandleInformation(hCtrlOutR, HANDLE_FLAG_INHERIT, 0);
+            envMap["GCPKG_CTRL_READ_HANDLE"] = std::to_string(reinterpret_cast<uintptr_t>(hCtrlInR));
+            envMap["GCPKG_CTRL_WRITE_HANDLE"] = std::to_string(reinterpret_cast<uintptr_t>(hCtrlOutW));
         }
         si.dwFlags |= STARTF_USESTDHANDLES;
         si.hStdInput = hInR ? hInR : GetStdHandle(STD_INPUT_HANDLE);
@@ -256,6 +345,18 @@ bool spawnWinProcess(const ExecOptions& o, bool asChannel, WinChannel& outCh) {
         }
     }
 
+    std::string pathEnv;
+    std::wstring envBlock = buildWinEnvBlock(envMap, o.clean_env, pathEnv);
+    std::string resolved = resolveWinProgram(o.argv[0], pathEnv, o.clean_env);
+    if (resolved.empty()) { cleanupAll(); return false; }
+
+    std::wstring cmdline = quoteWinArg(resolved);
+    for (std::size_t i = 1; i < o.argv.size(); ++i) {
+        cmdline.push_back(L' ');
+        cmdline += quoteWinArg(o.argv[i]);
+    }
+    std::wstring cwdW = o.cwd.empty() ? L"" : toWide(o.cwd);
+
     PROCESS_INFORMATION pi{};
     DWORD flags = CREATE_UNICODE_ENVIRONMENT | CREATE_NEW_PROCESS_GROUP | CREATE_SUSPENDED;
     BOOL ok = CreateProcessW(
@@ -265,6 +366,8 @@ bool spawnWinProcess(const ExecOptions& o, bool asChannel, WinChannel& outCh) {
     if (hInR) CloseHandle(hInR);
     if (hOutW) CloseHandle(hOutW);
     if (hErrW) CloseHandle(hErrW);
+    if (hCtrlInR) CloseHandle(hCtrlInR);
+    if (hCtrlOutW) CloseHandle(hCtrlOutW);
     if (hLog != INVALID_HANDLE_VALUE) CloseHandle(hLog);
     if (hNull != INVALID_HANDLE_VALUE) CloseHandle(hNull);
 
@@ -272,6 +375,8 @@ bool spawnWinProcess(const ExecOptions& o, bool asChannel, WinChannel& outCh) {
         if (hInW) CloseHandle(hInW);
         if (hOutR) CloseHandle(hOutR);
         if (hErrR) CloseHandle(hErrR);
+        if (hCtrlInW) CloseHandle(hCtrlInW);
+        if (hCtrlOutR) CloseHandle(hCtrlOutR);
         return false;
     }
 
@@ -302,16 +407,20 @@ bool spawnWinProcess(const ExecOptions& o, bool asChannel, WinChannel& outCh) {
     outCh.pid = pi.dwProcessId;
     outCh.hProc = pi.hProcess;
     outCh.hJob = hJob;
-    outCh.hStdinW = hInW;
+    outCh.stdinWriter = WinAsyncWriter::create(hInW);
     outCh.hStdoutR = hOutR;
     outCh.hStderrR = hErrR;
+    outCh.hCtrlOutR = hCtrlOutR;
+    outCh.ctrlInWriter = WinAsyncWriter::create(hCtrlInW);
     return true;
 }
 
 void closeWinChannelHandles(WinChannel& ch) {
-    if (ch.hStdinW) { CloseHandle(ch.hStdinW); ch.hStdinW = nullptr; }
+    if (ch.stdinWriter) { ch.stdinWriter->requestClose(); ch.stdinWriter.reset(); }
     if (ch.hStdoutR) { CloseHandle(ch.hStdoutR); ch.hStdoutR = nullptr; }
     if (ch.hStderrR) { CloseHandle(ch.hStderrR); ch.hStderrR = nullptr; }
+    if (ch.hCtrlOutR) { CloseHandle(ch.hCtrlOutR); ch.hCtrlOutR = nullptr; }
+    if (ch.ctrlInWriter) { ch.ctrlInWriter->requestClose(); ch.ctrlInWriter.reset(); }
     if (ch.hJob) { CloseHandle(ch.hJob); ch.hJob = nullptr; }
     if (ch.hProc) { CloseHandle(ch.hProc); ch.hProc = nullptr; }
 }
@@ -365,6 +474,8 @@ struct PosixChannel {
     int stdinFd = -1;
     int stdoutFd = -1;
     int stderrFd = -1;
+    int ctrlOutFd = -1;
+    int ctrlInFd = -1;
     bool exited = false;
     int exitCode = 0;
 };
@@ -829,22 +940,53 @@ ChannelHandle spawnChannel(const ExecOptions& o) {
     ch.id = g_nextHandleId.fetch_add(1, std::memory_order_relaxed);
     h.id = ch.id;
     h.pid = static_cast<int64_t>(ch.pid);
-    h.has_stdin = (ch.hStdinW != nullptr);
+    h.has_stdin = (ch.stdinWriter != nullptr);
     h.has_stdout = (ch.hStdoutR != nullptr);
     h.has_stderr = (ch.hStderrR != nullptr);
+    h.has_ctrl = (ch.hCtrlOutR != nullptr || ch.ctrlInWriter != nullptr);
     std::lock_guard<std::mutex> lock(g_chanMutex);
-    g_channels[ch.id] = ch;
+    g_channels[ch.id] = std::move(ch);
     return h;
 #else
+    int inPipe[2] = {-1, -1};
+    int outPipe[2] = {-1, -1};
+    int errPipe[2] = {-1, -1};
+    int ctrlInPipe[2] = {-1, -1};   // parent writes [1] -> child reads [0]
+    int ctrlOutPipe[2] = {-1, -1};  // child writes [1] -> parent reads [0]
+
+    auto closePipes = [&]() {
+        closeFd(inPipe[0]); closeFd(inPipe[1]);
+        closeFd(outPipe[0]); closeFd(outPipe[1]);
+        closeFd(errPipe[0]); closeFd(errPipe[1]);
+        closeFd(ctrlInPipe[0]); closeFd(ctrlInPipe[1]);
+        closeFd(ctrlOutPipe[0]); closeFd(ctrlOutPipe[1]);
+    };
+
+    if (o.pipe_stdin && !createCloexecPipe(inPipe)) return h;
+    if (o.pipe_stdout && !createCloexecPipe(outPipe)) { closePipes(); return h; }
+    if (o.pipe_stderr && !createCloexecPipe(errPipe)) { closePipes(); return h; }
+    if (o.pipe_ctrl) {
+        if (!createCloexecPipe(ctrlInPipe) || !createCloexecPipe(ctrlOutPipe)) {
+            closePipes();
+            return h;
+        }
+    }
+
+    std::map<std::string, std::string> envMap = o.env;
+    if (o.pipe_ctrl) {
+        envMap["GCPKG_CTRL_READ_FD"] = std::to_string(ctrlInPipe[0]);
+        envMap["GCPKG_CTRL_WRITE_FD"] = std::to_string(ctrlOutPipe[1]);
+    }
+
     std::string pathEnv;
-    std::vector<std::string> envStrings = buildMergedEnv(o.env, o.clean_env, pathEnv);
+    std::vector<std::string> envStrings = buildMergedEnv(envMap, o.clean_env, pathEnv);
     std::vector<char*> envp;
     envp.reserve(envStrings.size() + 1);
     for (auto& s : envStrings) envp.push_back(const_cast<char*>(s.c_str()));
     envp.push_back(nullptr);
 
     std::string resolvedProg = resolveProgram(o.argv[0], pathEnv, o.cwd, o.clean_env);
-    if (resolvedProg.empty()) return h;
+    if (resolvedProg.empty()) { closePipes(); return h; }
     std::vector<char*> av;
     av.reserve(o.argv.size() + 1);
     for (const auto& arg : o.argv) av.push_back(const_cast<char*>(arg.c_str()));
@@ -858,26 +1000,10 @@ ChannelHandle spawnChannel(const ExecOptions& o) {
     std::string logErr = "gcpkg: cannot open log file: " + o.log + "\n";
     std::string execErr = "gcpkg: cannot execute '" + o.argv[0] + "'\n";
 
-    int inPipe[2] = {-1, -1};
-    int outPipe[2] = {-1, -1};
-    int errPipe[2] = {-1, -1};
-    if (o.pipe_stdin && !createCloexecPipe(inPipe)) return h;
-    if (o.pipe_stdout && !createCloexecPipe(outPipe)) {
-        closeFd(inPipe[0]); closeFd(inPipe[1]);
-        return h;
-    }
-    if (o.pipe_stderr && !createCloexecPipe(errPipe)) {
-        closeFd(inPipe[0]); closeFd(inPipe[1]);
-        closeFd(outPipe[0]); closeFd(outPipe[1]);
-        return h;
-    }
-
     pid_t parentPid = ::getpid();
     pid_t pid = ::fork();
     if (pid < 0) {
-        closeFd(inPipe[0]); closeFd(inPipe[1]);
-        closeFd(outPipe[0]); closeFd(outPipe[1]);
-        closeFd(errPipe[0]); closeFd(errPipe[1]);
+        closePipes();
         return h;
     }
     if (pid == 0) {
@@ -895,6 +1021,11 @@ ChannelHandle spawnChannel(const ExecOptions& o) {
         if (inPipe[1] >= 0) ::close(inPipe[1]);
         if (outPipe[0] >= 0) ::close(outPipe[0]);
         if (errPipe[0] >= 0) ::close(errPipe[0]);
+        if (ctrlInPipe[1] >= 0) ::close(ctrlInPipe[1]);
+        if (ctrlOutPipe[0] >= 0) ::close(ctrlOutPipe[0]);
+        // Clear FD_CLOEXEC on child control FDs so they survive execve.
+        if (ctrlInPipe[0] >= 0) ::fcntl(ctrlInPipe[0], F_SETFD, 0);
+        if (ctrlOutPipe[1] >= 0) ::fcntl(ctrlOutPipe[1], F_SETFD, 0);
 
         if (cwdStr && ::chdir(cwdStr) != 0) {
             writeAllStderr(chdirErr.c_str());
@@ -956,10 +1087,14 @@ ChannelHandle spawnChannel(const ExecOptions& o) {
     closeFd(inPipe[0]);
     closeFd(outPipe[1]);
     closeFd(errPipe[1]);
+    closeFd(ctrlInPipe[0]);
+    closeFd(ctrlOutPipe[1]);
 
     setNonBlocking(inPipe[1]);
     setNonBlocking(outPipe[0]);
     setNonBlocking(errPipe[0]);
+    setNonBlocking(ctrlInPipe[1]);
+    setNonBlocking(ctrlOutPipe[0]);
 
     PosixChannel ch;
     ch.id = g_nextHandleId.fetch_add(1, std::memory_order_relaxed);
@@ -968,12 +1103,15 @@ ChannelHandle spawnChannel(const ExecOptions& o) {
     ch.stdinFd = inPipe[1];
     ch.stdoutFd = outPipe[0];
     ch.stderrFd = errPipe[0];
+    ch.ctrlOutFd = ctrlOutPipe[0];
+    ch.ctrlInFd = ctrlInPipe[1];
 
     h.id = ch.id;
     h.pid = static_cast<int64_t>(pid);
     h.has_stdin = (ch.stdinFd >= 0);
     h.has_stdout = (ch.stdoutFd >= 0);
     h.has_stderr = (ch.stderrFd >= 0);
+    h.has_ctrl = (ch.ctrlOutFd >= 0 || ch.ctrlInFd >= 0);
 
     std::lock_guard<std::mutex> lock(g_chanMutex);
     g_channels[ch.id] = ch;
@@ -995,7 +1133,9 @@ int readChannel(int64_t handleId, int stream, std::string& outBuf, std::size_t m
         std::lock_guard<std::mutex> lock(g_chanMutex);
         auto it = g_channels.find(handleId);
         if (it == g_channels.end()) return -1;
-        pipe = (stream == 2) ? it->second.hStderrR : it->second.hStdoutR;
+        if (stream == 3) pipe = it->second.hCtrlOutR;
+        else if (stream == 2) pipe = it->second.hStderrR;
+        else pipe = it->second.hStdoutR;
     }
     if (!pipe) return -1;
     DWORD avail = 0;
@@ -1020,7 +1160,9 @@ int readChannel(int64_t handleId, int stream, std::string& outBuf, std::size_t m
         std::lock_guard<std::mutex> lock(g_chanMutex);
         auto it = g_channels.find(handleId);
         if (it == g_channels.end()) return -1;
-        fd = (stream == 2) ? it->second.stderrFd : it->second.stdoutFd;
+        if (stream == 3) fd = it->second.ctrlOutFd;
+        else if (stream == 2) fd = it->second.stderrFd;
+        else fd = it->second.stdoutFd;
     }
     if (fd < 0) return -1;
     outBuf.resize(maxBytes);
@@ -1042,31 +1184,26 @@ int readChannel(int64_t handleId, int stream, std::string& outBuf, std::size_t m
 #endif
 }
 
-bool writeChannel(int64_t handleId, const char* data, std::size_t len, std::size_t& written) {
+bool writeChannel(int64_t handleId, const char* data, std::size_t len, std::size_t& written, int stream) {
     written = 0;
     if (!data || len == 0) return true;
 #if defined(_WIN32)
-    HANDLE pipe = nullptr;
+    std::shared_ptr<WinAsyncWriter> writer;
     {
         std::lock_guard<std::mutex> lock(g_chanMutex);
         auto it = g_channels.find(handleId);
         if (it == g_channels.end()) return false;
-        pipe = it->second.hStdinW;
+        writer = (stream == 4) ? it->second.ctrlInWriter : it->second.stdinWriter;
     }
-    if (!pipe) return false;
-    DWORD w = 0;
-    if (!WriteFile(pipe, data, static_cast<DWORD>(len), &w, nullptr)) {
-        return false;
-    }
-    written = static_cast<std::size_t>(w);
-    return true;
+    if (!writer) return false;
+    return writer->enqueue(data, len, written);
 #else
     int fd = -1;
     {
         std::lock_guard<std::mutex> lock(g_chanMutex);
         auto it = g_channels.find(handleId);
         if (it == g_channels.end()) return false;
-        fd = it->second.stdinFd;
+        fd = (stream == 4) ? it->second.ctrlInFd : it->second.stdinFd;
     }
     if (fd < 0) return false;
     ssize_t n = ::write(fd, data, len);
@@ -1087,13 +1224,137 @@ void closeChannelStream(int64_t handleId, int stream) {
     auto it = g_channels.find(handleId);
     if (it == g_channels.end()) return;
 #if defined(_WIN32)
-    if (stream == 0 && it->second.hStdinW) { CloseHandle(it->second.hStdinW); it->second.hStdinW = nullptr; }
+    if (stream == 0 && it->second.stdinWriter) { it->second.stdinWriter->requestClose(); it->second.stdinWriter.reset(); }
     if (stream == 1 && it->second.hStdoutR) { CloseHandle(it->second.hStdoutR); it->second.hStdoutR = nullptr; }
     if (stream == 2 && it->second.hStderrR) { CloseHandle(it->second.hStderrR); it->second.hStderrR = nullptr; }
+    if (stream == 3 && it->second.hCtrlOutR) { CloseHandle(it->second.hCtrlOutR); it->second.hCtrlOutR = nullptr; }
+    if (stream == 4 && it->second.ctrlInWriter) { it->second.ctrlInWriter->requestClose(); it->second.ctrlInWriter.reset(); }
 #else
     if (stream == 0) closeFd(it->second.stdinFd);
     if (stream == 1) closeFd(it->second.stdoutFd);
     if (stream == 2) closeFd(it->second.stderrFd);
+    if (stream == 3) closeFd(it->second.ctrlOutFd);
+    if (stream == 4) closeFd(it->second.ctrlInFd);
+#endif
+}
+
+bool hasCtrlChannel() {
+#if defined(_WIN32)
+    const char* r = std::getenv("GCPKG_CTRL_READ_HANDLE");
+    const char* w = std::getenv("GCPKG_CTRL_WRITE_HANDLE");
+    return (r && *r) || (w && *w);
+#else
+    const char* r = std::getenv("GCPKG_CTRL_READ_FD");
+    const char* w = std::getenv("GCPKG_CTRL_WRITE_FD");
+    return (r && *r) || (w && *w);
+#endif
+}
+
+int readCtrl(std::string& outBuf, std::size_t maxBytes) {
+    outBuf.clear();
+    if (maxBytes == 0) maxBytes = 65536;
+#if defined(_WIN32)
+    const char* r = std::getenv("GCPKG_CTRL_READ_HANDLE");
+    if (!r || !*r) return -1;
+    HANDLE h = reinterpret_cast<HANDLE>(static_cast<uintptr_t>(std::strtoull(r, nullptr, 10)));
+    if (!h || h == INVALID_HANDLE_VALUE) return -1;
+    DWORD avail = 0;
+    if (!PeekNamedPipe(h, nullptr, 0, nullptr, &avail, nullptr)) return -1;
+    if (avail == 0) return 0;
+    DWORD toRead = static_cast<DWORD>(std::min<std::size_t>(avail, maxBytes));
+    outBuf.resize(toRead);
+    DWORD got = 0;
+    if (!ReadFile(h, outBuf.data(), toRead, &got, nullptr) || got == 0) {
+        outBuf.clear();
+        return -1;
+    }
+    outBuf.resize(got);
+    return static_cast<int>(got);
+#else
+    const char* r = std::getenv("GCPKG_CTRL_READ_FD");
+    if (!r || !*r) return -1;
+    int fd = std::atoi(r);
+    if (fd < 0) return -1;
+    struct pollfd pfd { fd, POLLIN, 0 };
+    int pr = ::poll(&pfd, 1, 0);
+    if (pr < 0) return (errno == EINTR) ? 0 : -1;
+    if (pr == 0) return 0;
+    if (pfd.revents & POLLNVAL) return -1;
+    if (pfd.revents & (POLLIN | POLLHUP | POLLERR)) {
+        outBuf.resize(maxBytes);
+        ssize_t n = ::read(fd, outBuf.data(), maxBytes);
+        if (n > 0) {
+            outBuf.resize(static_cast<std::size_t>(n));
+            return static_cast<int>(n);
+        }
+        outBuf.clear();
+        if (n == 0) return -1;
+        if (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR) return 0;
+        return -1;
+    }
+    return 0;
+#endif
+}
+
+bool writeCtrl(const char* data, std::size_t len) {
+    if (!data || len == 0) return true;
+#if defined(_WIN32)
+    const char* w = std::getenv("GCPKG_CTRL_WRITE_HANDLE");
+    if (!w || !*w) return false;
+    HANDLE h = reinterpret_cast<HANDLE>(static_cast<uintptr_t>(std::strtoull(w, nullptr, 10)));
+    if (!h || h == INVALID_HANDLE_VALUE) return false;
+    std::size_t off = 0;
+    while (off < len) {
+        DWORD written = 0;
+        DWORD toWrite = static_cast<DWORD>(std::min<std::size_t>(len - off, 65536));
+        if (!WriteFile(h, data + off, toWrite, &written, nullptr) || written == 0) return false;
+        off += written;
+    }
+    return true;
+#else
+    const char* w = std::getenv("GCPKG_CTRL_WRITE_FD");
+    if (!w || !*w) return false;
+    int fd = std::atoi(w);
+    if (fd < 0) return false;
+    std::size_t off = 0;
+    while (off < len) {
+        ssize_t n = ::write(fd, data + off, len - off);
+        if (n > 0) {
+            off += static_cast<std::size_t>(n);
+        } else if (n < 0 && errno == EINTR) {
+            continue;
+        } else {
+            return false;
+        }
+    }
+    return true;
+#endif
+}
+
+bool pollCtrl(int timeoutMs) {
+    if (timeoutMs < 0) timeoutMs = 0;
+#if defined(_WIN32)
+    const char* r = std::getenv("GCPKG_CTRL_READ_HANDLE");
+    if (!r || !*r) return false;
+    HANDLE h = reinterpret_cast<HANDLE>(static_cast<uintptr_t>(std::strtoull(r, nullptr, 10)));
+    if (!h || h == INVALID_HANDLE_VALUE) return false;
+    int elapsed = 0;
+    while (true) {
+        DWORD avail = 0;
+        if (!PeekNamedPipe(h, nullptr, 0, nullptr, &avail, nullptr) || avail > 0) return true;
+        if (elapsed >= timeoutMs) return false;
+        int nap = std::min(10, timeoutMs - elapsed);
+        std::this_thread::sleep_for(std::chrono::milliseconds(nap));
+        elapsed += nap;
+    }
+#else
+    const char* r = std::getenv("GCPKG_CTRL_READ_FD");
+    if (!r || !*r) return false;
+    int fd = std::atoi(r);
+    if (fd < 0) return false;
+    struct pollfd pfd { fd, POLLIN, 0 };
+    int pr = ::poll(&pfd, 1, timeoutMs);
+    return pr > 0 && (pfd.revents & (POLLIN | POLLHUP | POLLERR));
 #endif
 }
 
@@ -1178,6 +1439,11 @@ std::vector<int64_t> pollChannels(const std::vector<int64_t>& handleIds, int tim
                         hasData = true;  // readable OR broken pipe (EOF)
                     }
                 }
+                if (!hasData && it->second.hCtrlOutR) {
+                    if (!PeekNamedPipe(it->second.hCtrlOutR, nullptr, 0, nullptr, &avail, nullptr) || avail > 0) {
+                        hasData = true;
+                    }
+                }
                 if (hasData) ready.push_back(id);
             }
         }
@@ -1208,6 +1474,10 @@ std::vector<int64_t> pollChannels(const std::vector<int64_t>& handleIds, int tim
             }
             if (it->second.stderrFd >= 0) {
                 pfds.push_back({it->second.stderrFd, POLLIN, 0});
+                owners.push_back(id);
+            }
+            if (it->second.ctrlOutFd >= 0) {
+                pfds.push_back({it->second.ctrlOutFd, POLLIN, 0});
                 owners.push_back(id);
             }
         }
@@ -1248,6 +1518,47 @@ bool isPidAlive(int64_t pid) {
 #else
     if (::kill(static_cast<pid_t>(pid), 0) == 0) return true;
     return errno == EPERM;
+#endif
+}
+
+int64_t getPidStartTime(int64_t pid) {
+    if (pid <= 0) return 0;
+#if defined(_WIN32)
+    HANDLE h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, static_cast<DWORD>(pid));
+    if (!h) return 0;
+    FILETIME createT{}, exitT{}, kernT{}, userT{};
+    int64_t out = 0;
+    if (GetProcessTimes(h, &createT, &exitT, &kernT, &userT)) {
+        ULARGE_INTEGER ui{};
+        ui.LowPart = createT.dwLowDateTime;
+        ui.HighPart = createT.dwHighDateTime;
+        out = static_cast<int64_t>(ui.QuadPart);
+    }
+    CloseHandle(h);
+    return out;
+#elif defined(__linux__) || defined(__ANDROID__)
+    std::ifstream f("/proc/" + std::to_string(pid) + "/stat");
+    if (!f) return 0;
+    std::string line;
+    std::getline(f, line);
+    auto rparen = line.rfind(')');
+    if (rparen == std::string::npos || rparen + 2 >= line.size()) return 0;
+    // Fields after ") ": 3=state, ..., 22=starttime (index 19 after rparen)
+    std::size_t pos = rparen + 2;
+    int field = 3;
+    while (pos < line.size()) {
+        auto sp = line.find(' ', pos);
+        if (field == 22) {
+            std::string tok = (sp == std::string::npos) ? line.substr(pos) : line.substr(pos, sp - pos);
+            return std::strtoll(tok.c_str(), nullptr, 10);
+        }
+        if (sp == std::string::npos) break;
+        pos = sp + 1;
+        ++field;
+    }
+    return 0;
+#else
+    return 0;
 #endif
 }
 
@@ -1327,6 +1638,8 @@ int stopProcess(int64_t handleOrPid, int timeoutMs) {
             closeFd(it->second.stdinFd);
             closeFd(it->second.stdoutFd);
             closeFd(it->second.stderrFd);
+            closeFd(it->second.ctrlOutFd);
+            closeFd(it->second.ctrlInFd);
 #endif
             g_channels.erase(it);
         }
@@ -1404,6 +1717,8 @@ int stopProcess(int64_t handleOrPid, int timeoutMs) {
             closeFd(it->second.stdinFd);
             closeFd(it->second.stdoutFd);
             closeFd(it->second.stderrFd);
+            closeFd(it->second.ctrlOutFd);
+            closeFd(it->second.ctrlInFd);
             g_channels.erase(it);
         }
     }

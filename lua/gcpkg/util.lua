@@ -279,7 +279,29 @@ function U.sha256(s)
 end
 
 function U.short_hash(s, n)
-    return U.sha256(s):sub(1, n or 12)
+    return U.sha256(s):sub(1, n or 16)
+end
+
+-- §9.4 unified canonical encoding & domain-separated SHA-256 (`H(domain, value)`).
+function U.canonical_encode(domainOrVal, maybeVal)
+    if maybeVal ~= nil then
+        return gcpkg.sys.canonical_encode_v1(tostring(domainOrVal)) .. gcpkg.sys.canonical_encode_v1(maybeVal)
+    end
+    return gcpkg.sys.canonical_encode_v1(domainOrVal)
+end
+
+function U.canonical_hash(domain, v)
+    return gcpkg.sys.canonical_hash_v1(tostring(domain), v)
+end
+
+function U.empty_array(t)
+    return gcpkg.sys.empty_array(t)
+end
+
+-- Tag a Lua list table as an explicit array (preserves `[]` when empty).
+function U.as_array(t)
+    if type(t) ~= "table" then return gcpkg.sys.empty_array() end
+    return gcpkg.sys.empty_array(t)
 end
 
 function U.shellsplit(s)

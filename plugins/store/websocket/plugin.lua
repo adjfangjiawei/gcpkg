@@ -35,13 +35,14 @@ return {
 
         local function call_rpc(target, method, params)
             local okS, token = pcall(function() return scope:secret("WS_TOKEN") end)
+            local rawTok = (okS and type(token) == "table" and type(token.reveal) == "function") and token:reveal() or (okS and type(token) == "string" and token or nil)
             local req = json.encode({
                 jsonrpc = "2.0",
                 id = os.time(),
                 method = method,
                 params = params or {},
             })
-            local respRaw = get_native().rpc(target.host, target.port, target.path, target.tls, req, okS and token or nil)
+            local respRaw = get_native().rpc(target.host, target.port, target.path, target.tls, req, rawTok)
             local resp = json.decode(respRaw or "")
             if type(resp) ~= "table" then error("websocket store: invalid JSON-RPC response") end
             if resp.error then

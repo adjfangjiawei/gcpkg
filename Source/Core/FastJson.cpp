@@ -1,18 +1,96 @@
 #include "FastJson.h"
+#include "Sha256.h"
 
 #include <algorithm>
 #include <cctype>
 #include <cerrno>
+#include <cinttypes>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <limits>
 #include <string>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
 namespace gcpkg {
+
+static int kJsonNullSentinel = 0;
+static int kJsonArrayMtKey = 0;
+
+bool isValidUtf8(const char* data, std::size_t len) {
+    const auto* s = reinterpret_cast<const unsigned char*>(data);
+    std::size_t i = 0;
+    while (i < len) {
+        unsigned char c = s[i];
+        if (c <= 0x7F) {
+            ++i;
+        } else if (c >= 0xC2 && c <= 0xDF) {
+            if (i + 1 >= len) return false;
+            unsigned char c1 = s[i + 1];
+            if ((c1 & 0xC0) != 0x80) return false;
+            i += 2;
+        } else if (c >= 0xE0 && c <= 0xEF) {
+            if (i + 2 >= len) return false;
+            unsigned char c1 = s[i + 1], c2 = s[i + 2];
+            if ((c1 & 0xC0) != 0x80 || (c2 & 0xC0) != 0x80) return false;
+            if (c == 0xE0 && c1 < 0xA0) return false;  // overlong
+            if (c == 0xED && c1 >= 0xA0) return false; // UTF-16 surrogate
+            i += 3;
+        } else if (c >= 0xF0 && c <= 0xF4) {
+            if (i + 3 >= len) return false;
+            unsigned char c1 = s[i + 1], c2 = s[i + 2], c3 = s[i + 3];
+            if ((c1 & 0xC0) != 0x80 || (c2 & 0xC0) != 0x80 || (c3 & 0xC0) != 0x80) return false;
+            if (c == 0xF0 && c1 < 0x90) return false;  // overlong
+            if (c == 0xF4 && c1 > 0x8F) return false;  // > U+10FFFF
+            i += 4;
+        } else {
+            return false;
+        }
+    }
+    return true;
+}
+
+void pushJsonNull(lua_State* L) {
+    lua_pushlightuserdata(L, &kJsonNullSentinel);
+}
+
+bool isJsonNull(lua_State* L, int idx) {
+    return lua_type(L, idx) == LUA_TLIGHTUSERDATA &&
+           lua_touserdata(L, idx) == static_cast<void*>(&kJsonNullSentinel);
+}
+
+static void pushArrayMt(lua_State* L) {
+    lua_pushlightuserdata(L, &kJsonArrayMtKey);
+    lua_rawget(L, LUA_REGISTRYINDEX);
+    if (!lua_istable(L, -1)) {
+        lua_pop(L, 1);
+        lua_createtable(L, 0, 1);
+        lua_pushliteral(L, "gcpkg.array");
+        lua_setfield(L, -2, "__gcpkg_type");
+        lua_pushlightuserdata(L, &kJsonArrayMtKey);
+        lua_pushvalue(L, -2);
+        lua_rawset(L, LUA_REGISTRYINDEX);
+    }
+}
+
+void markAsArray(lua_State* L, int tableIdx) {
+    tableIdx = lua_absindex(L, tableIdx);
+    pushArrayMt(L);
+    lua_setmetatable(L, tableIdx);
+}
+
+bool isMarkedArray(lua_State* L, int tableIdx) {
+    if (!lua_istable(L, tableIdx)) return false;
+    if (!lua_getmetatable(L, tableIdx)) return false;
+    pushArrayMt(L);
+    bool eq = lua_rawequal(L, -1, -2) != 0;
+    lua_pop(L, 2);
+    return eq;
+}
 
 namespace {
 
@@ -56,6 +134,10 @@ bool encodeValue(lua_State* L, int idx, bool pretty, int depth, std::string& out
         return false;
     }
     idx = lua_absindex(L, idx);
+    if (isJsonNull(L, idx)) {
+        out += "null";
+        return true;
+    }
     int t = lua_type(L, idx);
     switch (t) {
         case LUA_TNIL:
@@ -70,22 +152,28 @@ bool encodeValue(lua_State* L, int idx, bool pretty, int depth, std::string& out
             } else {
                 double d = lua_tonumber(L, idx);
                 if (!std::isfinite(d)) {
-                    out += "null";
-                } else {
-                    char buf[64];
-                    std::snprintf(buf, sizeof(buf), "%.17g", d);
-                    out += buf;
+                    err = "json.encode: non-finite number (NaN/Inf) is forbidden";
+                    return false;
                 }
+                if (d == 0.0) d = 0.0;  // normalize -0.0 -> 0.0
+                char buf[64];
+                std::snprintf(buf, sizeof(buf), "%.17g", d);
+                out += buf;
             }
             return true;
         case LUA_TSTRING: {
             std::size_t len = 0;
             const char* s = lua_tolstring(L, idx, &len);
+            if (!isValidUtf8(s, len)) {
+                err = "json.encode: invalid UTF-8 string";
+                return false;
+            }
             appendEscaped(out, s, len);
             return true;
         }
         case LUA_TTABLE: {
-            // Determine whether table is a dense 1..N array.
+            // Determine whether table is a dense 1..N array (or explicitly tagged empty array).
+            bool taggedArr = isMarkedArray(L, idx);
             lua_Integer maxIdx = 0;
             std::size_t count = 0;
             bool isArray = true;
@@ -107,7 +195,7 @@ bool encodeValue(lua_State* L, int idx, bool pretty, int depth, std::string& out
                 lua_pop(L, 1);
             }
             if (count == 0) {
-                out += "{}";
+                out += taggedArr ? "[]" : "{}";
                 return true;
             }
             if (isArray && static_cast<std::size_t>(maxIdx) == count) {
@@ -208,12 +296,15 @@ bool encodeValue(lua_State* L, int idx, bool pretty, int depth, std::string& out
 
 class JsonParser {
 public:
-    JsonParser(lua_State* L, const char* data, std::size_t len)
-        : L_(L), data_(data), len_(len), pos_(0) {}
+    JsonParser(lua_State* L, const char* data, std::size_t len, bool preserveNull = false)
+        : L_(L), data_(data), len_(len), pos_(0), preserveNull_(preserveNull) {}
 
     bool parseRoot() {
+        if (!isValidUtf8(data_, len_)) {
+            return fail("invalid UTF-8 input");
+        }
         skipWs();
-        if (!parseValue(0)) return false;
+        if (!parseValue(0, false)) return false;
         skipWs();
         if (pos_ != len_) {
             return fail("trailing characters after JSON value");
@@ -228,6 +319,7 @@ private:
     const char* data_;
     std::size_t len_;
     std::size_t pos_;
+    bool preserveNull_;
     std::string err_;
 
     bool fail(const char* msg) {
@@ -390,6 +482,7 @@ private:
     bool parseArray(int depth) {
         ++pos_;  // '['
         lua_newtable(L_);
+        markAsArray(L_, -1);
         skipWs();
         if (pos_ < len_ && data_[pos_] == ']') {
             ++pos_;
@@ -398,7 +491,7 @@ private:
         lua_Integer idx = 1;
         while (true) {
             skipWs();
-            if (!parseValue(depth + 1)) {
+            if (!parseValue(depth + 1, true)) {
                 lua_pop(L_, 1);
                 return false;
             }
@@ -429,10 +522,17 @@ private:
             return true;
         }
         std::string key;
+        std::unordered_set<std::string> seenKeys;
         while (true) {
             skipWs();
             if (!parseString(key)) {
                 lua_pop(L_, 1);
+                return false;
+            }
+            if (!seenKeys.insert(key).second) {
+                lua_pop(L_, 1);
+                err_ = "json.decode error at byte " + std::to_string(pos_ + 1) +
+                       ": duplicate key '" + key + "' in JSON object";
                 return false;
             }
             skipWs();
@@ -443,7 +543,7 @@ private:
             ++pos_;
             skipWs();
             lua_pushlstring(L_, key.data(), key.size());
-            if (!parseValue(depth + 1)) {
+            if (!parseValue(depth + 1, false)) {
                 lua_pop(L_, 2);
                 return false;
             }
@@ -465,7 +565,7 @@ private:
         }
     }
 
-    bool parseValue(int depth) {
+    bool parseValue(int depth, bool inArray) {
         if (depth > 128) return fail("nesting depth exceeded");
         if (pos_ >= len_) return fail("unexpected end of JSON");
         if (!lua_checkstack(L_, 8)) return fail("Lua stack overflow");
@@ -489,7 +589,8 @@ private:
             return true;
         } else if (c == 'n' && pos_ + 4 <= len_ && std::memcmp(data_ + pos_, "null", 4) == 0) {
             pos_ += 4;
-            lua_pushnil(L_);
+            if (inArray || preserveNull_) pushJsonNull(L_);
+            else lua_pushnil(L_);
             return true;
         } else if (c == '-' || (c >= '0' && c <= '9')) {
             return parseNumber();
@@ -499,7 +600,211 @@ private:
     }
 };
 
+// §9.4 deterministic canonical_encode_v1 encoder
+bool canonicalEncodeV1(lua_State* L, int idx, int depth, std::string& out, std::string& err) {
+    if (depth > 128) {
+        err = "canonical_encode_v1: nesting depth exceeded";
+        return false;
+    }
+    if (!lua_checkstack(L, 8)) {
+        err = "canonical_encode_v1: Lua stack overflow";
+        return false;
+    }
+    idx = lua_absindex(L, idx);
+    if (isJsonNull(L, idx)) {
+        out += "N;";
+        return true;
+    }
+    int t = lua_type(L, idx);
+    switch (t) {
+        case LUA_TNIL:
+            out += "N;";
+            return true;
+        case LUA_TBOOLEAN:
+            out += lua_toboolean(L, idx) ? "B1;" : "B0;";
+            return true;
+        case LUA_TNUMBER:
+            if (lua_isinteger(L, idx)) {
+                out.push_back('I');
+                out += std::to_string(static_cast<int64_t>(lua_tointeger(L, idx)));
+                out.push_back(';');
+                return true;
+            } else {
+                double d = lua_tonumber(L, idx);
+                if (!std::isfinite(d)) {
+                    err = "canonical_encode_v1: non-finite float (NaN/Inf) is forbidden";
+                    return false;
+                }
+                if (d == 0.0) d = 0.0;  // canonicalize -0.0 to +0.0
+                uint64_t bits = 0;
+                static_assert(sizeof(double) == sizeof(uint64_t), "IEEE-754 double must be 64-bit");
+                std::memcpy(&bits, &d, sizeof(bits));
+                char buf[24];
+                std::snprintf(buf, sizeof(buf), "F%016" PRIx64 ";", bits);
+                out += buf;
+                return true;
+            }
+        case LUA_TSTRING: {
+            std::size_t len = 0;
+            const char* s = lua_tolstring(L, idx, &len);
+            if (!isValidUtf8(s, len)) {
+                err = "canonical_encode_v1: invalid UTF-8 string";
+                return false;
+            }
+            out.push_back('S');
+            out += std::to_string(len);
+            out.push_back(':');
+            out.append(s, len);
+            out.push_back(';');
+            return true;
+        }
+        case LUA_TTABLE: {
+            bool taggedArr = isMarkedArray(L, idx);
+            lua_Integer maxIdx = 0;
+            std::size_t count = 0;
+            bool isArray = true;
+            lua_pushnil(L);
+            while (lua_next(L, idx) != 0) {
+                ++count;
+                if (isArray) {
+                    if (lua_type(L, -2) == LUA_TNUMBER && lua_isinteger(L, -2)) {
+                        lua_Integer k = lua_tointeger(L, -2);
+                        if (k >= 1) {
+                            if (k > maxIdx) maxIdx = k;
+                        } else {
+                            isArray = false;
+                        }
+                    } else {
+                        isArray = false;
+                    }
+                }
+                lua_pop(L, 1);
+            }
+            if (count == 0) {
+                out += taggedArr ? "A0[]" : "M0{}";
+                return true;
+            }
+            if (isArray && static_cast<std::size_t>(maxIdx) == count) {
+                out.push_back('A');
+                out += std::to_string(maxIdx);
+                out.push_back('[');
+                for (lua_Integer i = 1; i <= maxIdx; ++i) {
+                    lua_rawgeti(L, idx, i);
+                    bool ok = canonicalEncodeV1(L, -1, depth + 1, out, err);
+                    lua_pop(L, 1);
+                    if (!ok) return false;
+                }
+                out.push_back(']');
+                return true;
+            }
+            if (taggedArr) {
+                err = "canonical_encode_v1: array table contains non-dense or non-integer keys";
+                return false;
+            }
+            std::vector<std::string> keys;
+            keys.reserve(count);
+            lua_pushnil(L);
+            while (lua_next(L, idx) != 0) {
+                if (lua_type(L, -2) != LUA_TSTRING) {
+                    lua_pop(L, 2);
+                    err = "canonical_encode_v1: map keys must be UTF-8 strings";
+                    return false;
+                }
+                std::size_t klen = 0;
+                const char* ks = lua_tolstring(L, -2, &klen);
+                if (!isValidUtf8(ks, klen)) {
+                    lua_pop(L, 2);
+                    err = "canonical_encode_v1: invalid UTF-8 map key";
+                    return false;
+                }
+                keys.emplace_back(ks, klen);
+                lua_pop(L, 1);
+            }
+            std::sort(keys.begin(), keys.end());
+            out.push_back('M');
+            out += std::to_string(keys.size());
+            out.push_back('{');
+            for (const auto& k : keys) {
+                out.push_back('S');
+                out += std::to_string(k.size());
+                out.push_back(':');
+                out.append(k.data(), k.size());
+                out.push_back(';');
+                lua_pushlstring(L, k.data(), k.size());
+                lua_rawget(L, idx);
+                bool ok = canonicalEncodeV1(L, -1, depth + 1, out, err);
+                lua_pop(L, 1);
+                if (!ok) return false;
+            }
+            out.push_back('}');
+            return true;
+        }
+        default:
+            err = std::string("canonical_encode_v1: unsupported Lua type '") + luaL_typename(L, idx) + "'";
+            return false;
+    }
+}
+
 }  // namespace
+
+int l_json_empty_array(lua_State* L) {
+    if (lua_istable(L, 1)) {
+        markAsArray(L, 1);
+        lua_pushvalue(L, 1);
+        return 1;
+    }
+    lua_newtable(L);
+    markAsArray(L, -1);
+    return 1;
+}
+
+int l_canonical_encode_v1(lua_State* L) {
+    char errBuf[256] = {0};
+    bool ok = false;
+    {
+        std::string out;
+        std::string err;
+        out.reserve(256);
+        ok = canonicalEncodeV1(L, 1, 0, out, err);
+        if (ok) {
+            lua_pushlstring(L, out.data(), out.size());
+        } else {
+            std::snprintf(errBuf, sizeof(errBuf), "%s", err.c_str());
+        }
+    }
+    if (!ok) return luaL_error(L, "%s", errBuf);
+    return 1;
+}
+
+int l_canonical_hash_v1(lua_State* L) {
+    std::size_t dlen = 0;
+    const char* domain = luaL_checklstring(L, 1, &dlen);
+    char errBuf[256] = {0};
+    bool ok = false;
+    {
+        if (!isValidUtf8(domain, dlen)) {
+            std::snprintf(errBuf, sizeof(errBuf), "canonical_hash_v1: invalid UTF-8 domain");
+        } else {
+            std::string buf;
+            std::string err;
+            buf.reserve(dlen + 256);
+            buf.push_back('S');
+            buf += std::to_string(dlen);
+            buf.push_back(':');
+            buf.append(domain, dlen);
+            buf.push_back(';');
+            ok = canonicalEncodeV1(L, 2, 0, buf, err);
+            if (ok) {
+                std::string hex = Sha256::hashString(buf.data(), buf.size());
+                lua_pushlstring(L, hex.data(), hex.size());
+            } else {
+                std::snprintf(errBuf, sizeof(errBuf), "%s", err.c_str());
+            }
+        }
+    }
+    if (!ok) return luaL_error(L, "%s", errBuf);
+    return 1;
+}
 
 int l_json_encode(lua_State* L) {
     bool pretty = lua_toboolean(L, 2) != 0;
@@ -525,10 +830,11 @@ int l_json_encode(lua_State* L) {
 int l_json_decode(lua_State* L) {
     std::size_t len = 0;
     const char* data = luaL_checklstring(L, 1, &len);
+    bool preserveNull = lua_toboolean(L, 2) != 0;
     char errBuf[256] = {0};
     bool ok = false;
     {
-        JsonParser parser(L, data, len);
+        JsonParser parser(L, data, len, preserveNull);
         ok = parser.parseRoot();
         if (!ok) {
             std::snprintf(errBuf, sizeof(errBuf), "%s", parser.error().c_str());

@@ -15,6 +15,7 @@
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local store = require("gcpkg.store")
+local config = require("gcpkg.config")
 local features = require("gcpkg.features")
 local sandbox = require("gcpkg.sandbox")
 local exec = require("gcpkg.exec")
@@ -35,13 +36,18 @@ local function manifest_plugin_entry(m)
     return nil
 end
 
-local function manifest_dep_keys(m, includeBuild)
+local function extract_dep_key(v)
+    if type(v) == "table" then return v.output_key or v.key or v.manifest_key end
+    return tostring(v or "")
+end
+
+local function manifest_dep_keys(m, includeBuild, includeConsume)
     local out = {}
     local seen = {}
     local function add(list)
         if type(list) ~= "table" then return end
         for _, v in ipairs(list) do
-            local k = type(v) == "table" and (v.key or v.manifest_key) or tostring(v)
+            local k = extract_dep_key(v)
             if k and k ~= "" and not seen[k] then
                 seen[k] = true
                 out[#out + 1] = k
@@ -49,15 +55,17 @@ local function manifest_dep_keys(m, includeBuild)
         end
     end
     add(m.runtime_deps)
+    if includeConsume then
+        add(m.consume_deps)
+    end
     if includeBuild then
         add(m.build_deps)
-        add(m.deps)
     end
     return out
 end
 
--- Recursively verify that every `runtime_deps` key in `manifest` exists in `allManifests`
--- and its installed `prefix` directory is present on disk (`E_BROKEN_PLUGIN_DEPENDENCY`).
+-- Recursively verify that every `runtime_deps` entry in `manifest` is committed, present on disk,
+-- and satisfies its `ImmutableOutputRef` (`expected_content_digest` / `expected_manifest_digest`).
 function M.verify_runtime_closure(allManifests, rootKey, visited)
     visited = visited or {}
     if visited[rootKey] then return true end
@@ -66,10 +74,28 @@ function M.verify_runtime_closure(allManifests, rootKey, visited)
     if not m then
         return false, "missing manifest for dependency key '" .. tostring(rootKey) .. "'"
     end
+    if m.install_state == "retired" or m.status == "retired" then
+        return false, "artifact '" .. tostring(rootKey) .. "' is retired and cannot be activated"
+    end
     if m.prefix and m.prefix ~= "" and not fs.isdir(m.prefix) then
         return false, "installed prefix directory missing for '" .. tostring(rootKey) .. "': " .. tostring(m.prefix)
     end
-    for _, depKey in ipairs(manifest_dep_keys(m, false)) do
+    -- Verify ImmutableOutputRef commitments on `runtime_dep_refs` when recorded.
+    for _, ref in ipairs(m.runtime_dep_refs or {}) do
+        if type(ref) == "table" and ref.output_key then
+            local dm = allManifests[ref.output_key]
+            if not dm then
+                return false, "missing referenced output '" .. tostring(ref.output_key) .. "'"
+            end
+            if ref.expected_content_digest and dm.content_digest and ref.expected_content_digest ~= dm.content_digest then
+                return false, "E_ARTIFACT_CONTENT_CONFLICT: '" .. tostring(ref.output_key) .. "' content_digest mismatch"
+            end
+            if ref.expected_manifest_digest and dm.manifest_digest and ref.expected_manifest_digest ~= dm.manifest_digest then
+                return false, "E_ARTIFACT_CONTENT_CONFLICT: '" .. tostring(ref.output_key) .. "' manifest_digest mismatch"
+            end
+        end
+    end
+    for _, depKey in ipairs(manifest_dep_keys(m, false, false)) do
         local ok, err = M.verify_runtime_closure(allManifests, depKey, visited)
         if not ok then
             return false, tostring(m.name or rootKey) .. " -> " .. tostring(err)
@@ -162,33 +188,42 @@ local function new_empty_scope(st, allManifests, closureKeys, opts)
     opts = opts or {}
     local binDirs = M.collect_bin_dirs(allManifests, closureKeys)
     local readRoots = util.deepcopy(opts.read_roots or {})
+    -- Strictly add ONLY declared closure prefixes to `readRoots` (NEVER blanket `st.root`!).
     for _, k in ipairs(closureKeys or {}) do
         local m = allManifests[k]
         if m and m.prefix and m.prefix ~= "" then
             readRoots[#readRoots + 1] = m.prefix
         end
     end
-    if st and st.root then
-        readRoots[#readRoots + 1] = st.root
-    end
-    local perms = type(opts.permissions) == "table" and opts.permissions or {}
-    if type(perms.fs_read) == "table" then
-        for _, p in ipairs(perms.fs_read) do readRoots[#readRoots + 1] = p end
+    local storePol = st and config.read_policy(st) or {}
+    local effPerms = sandbox.synthesize_permissions(opts.permissions, storePol, opts.user_grant)
+    if type(effPerms.fs_read) == "table" then
+        for _, p in ipairs(effPerms.fs_read) do readRoots[#readRoots + 1] = p end
     end
     local writeRoots = util.deepcopy(opts.write_roots or {})
-    if type(perms.fs_write) == "table" then
-        for _, p in ipairs(perms.fs_write) do writeRoots[#writeRoots + 1] = p end
+    if type(effPerms.fs_write) == "table" then
+        for _, p in ipairs(effPerms.fs_write) do writeRoots[#writeRoots + 1] = p end
     end
+    local allowedExecRoots = {}
+    for _, d in ipairs(binDirs) do allowedExecRoots[#allowedExecRoots + 1] = d end
+    for _, r in ipairs(readRoots) do allowedExecRoots[#allowedExecRoots + 1] = r end
+    for _, r in ipairs(writeRoots) do allowedExecRoots[#allowedExecRoots + 1] = r end
+
     local self = setmetatable({
         store = st,
+        lifecycle = opts.lifecycle or "build", -- "build" | "use_consume" | "use_activate" | "plugin" | "run"
         all_manifests = allManifests,
         closure_keys = closureKeys,
-        runtime_closure_keys = opts.runtime_closure_keys, -- nil => use closure_keys (backwards-compat)
+        runtime_closure_keys = opts.runtime_closure_keys,
+        consume_closure_keys = opts.consume_closure_keys,
         direct_runtime_keys = opts.direct_runtime_keys or {},
+        direct_consume_keys = opts.direct_consume_keys or {},
         direct_build_keys = opts.direct_build_keys or {},
+        dep_aliases = util.deepcopy(opts.dep_aliases or {}), -- alias -> manifestKey
         direct_key_set = {},
         manifests_by_key = {},
         manifests_by_id = {},
+        ambiguous_ids = {},    -- portId -> list of distinct direct keys when same port has >1 output/variant
         instances_by_key = {},
         api_by_id = {},
         api_by_cap = {},       -- cap -> list of { key, id, api, provides_entry, priority, is_direct }
@@ -200,20 +235,35 @@ local function new_empty_scope(st, allManifests, closureKeys, opts)
         bin_dirs = binDirs,
         read_roots = readRoots,
         write_roots = writeRoots,
-        permissions = util.deepcopy(perms),
+        allowed_exec_roots = allowedExecRoots,
+        slot_root = opts.slot_root,
+        permissions = effPerms,
     }, ScopeMT)
     for _, k in ipairs(self.direct_runtime_keys) do self.direct_key_set[k] = true end
+    for _, k in ipairs(self.direct_consume_keys) do self.direct_key_set[k] = true end
     for _, k in ipairs(self.direct_build_keys) do self.direct_key_set[k] = true end
-    -- Populate manifests_by_key for all closure entries; for `manifests_by_id`,
-    -- apply strict priority so runtime_deps & direct deps are NEVER overwritten
-    -- by a build plugin's private transitive C libraries of another version!
+
+    -- Track direct multi-instance / multi-output ambiguities per portId (`E_AMBIGUOUS_DEPENDENCY`, §9.2).
+    local directById = {}
+    for _, k in ipairs(util.uniq(util.concat(self.direct_runtime_keys, self.direct_consume_keys, self.direct_build_keys))) do
+        local m = allManifests[k]
+        if m and m.name then
+            local b = directById[m.name]
+            if not b then b = {}; directById[m.name] = b end
+            b[#b + 1] = k
+        end
+    end
+    for pid, list in pairs(directById) do
+        if #list > 1 then self.ambiguous_ids[pid] = list end
+    end
+
+    -- Populate manifests_by_key & manifests_by_id with strict precedence:
+    -- direct runtime > direct consume > runtime closure > direct build > remaining closure.
     for _, k in ipairs(closureKeys or {}) do
         local m = allManifests[k]
         if m then
             self.manifests_by_key[k] = m
-            if m.name then
-                self.manifests_by_id[m.name] = m
-            end
+            if m.name then self.manifests_by_id[m.name] = m end
         end
     end
     for _, k in ipairs(self.direct_build_keys) do
@@ -221,6 +271,10 @@ local function new_empty_scope(st, allManifests, closureKeys, opts)
         if m and m.name then self.manifests_by_id[m.name] = m end
     end
     for _, k in ipairs(self.runtime_closure_keys or {}) do
+        local m = allManifests[k]
+        if m and m.name then self.manifests_by_id[m.name] = m end
+    end
+    for _, k in ipairs(self.direct_consume_keys) do
         local m = allManifests[k]
         if m and m.name then self.manifests_by_id[m.name] = m end
     end
@@ -233,7 +287,15 @@ end
 
 function ScopeMT:dep(idOrCap)
     idOrCap = tostring(idOrCap or "")
+    if self.dep_aliases and self.dep_aliases[idOrCap] then
+        return self.manifests_by_key[self.dep_aliases[idOrCap]]
+    end
     if self.manifests_by_key[idOrCap] then return self.manifests_by_key[idOrCap] end
+    if self.ambiguous_ids and self.ambiguous_ids[idOrCap] then
+        error("E_AMBIGUOUS_DEPENDENCY: multiple distinct outputs/variants of '" .. idOrCap
+              .. "' are present in scope (" .. table.concat(self.ambiguous_ids[idOrCap], ", ")
+              .. "); disambiguate using edge alias `as:` or exact output key")
+    end
     if self.manifests_by_id[idOrCap] then return self.manifests_by_id[idOrCap] end
     if features.is_capability(idOrCap) then
         local req = features.parse_capability(idOrCap)
@@ -245,7 +307,6 @@ function ScopeMT:dep(idOrCap)
                 end
             end
         end
-        -- Also match non-plugin manifests declaring `provides:`
         for _, k in ipairs(self.closure_keys) do
             local m = self.manifests_by_key[k]
             if m and type(m.provides) == "table" then
@@ -258,6 +319,16 @@ function ScopeMT:dep(idOrCap)
         end
     end
     return nil
+end
+
+function ScopeMT:consume_deps()
+    local keys = self.consume_closure_keys or self.direct_consume_keys or {}
+    local out = {}
+    for _, k in ipairs(keys) do
+        local m = self.manifests_by_key[k]
+        if m then out[#out + 1] = m end
+    end
+    return out
 end
 
 function ScopeMT:deps()
@@ -393,10 +464,7 @@ function ScopeMT:path_env()
     return table.concat(self.bin_dirs, util.path_sep())
 end
 
-function ScopeMT:exec(cmd, opts)
-    if self.permissions and self.permissions.exec == false then
-        error("E_SANDBOX_VIOLATION: process execution denied by permissions.exec=false")
-    end
+local function prepare_exec_opts(self, opts)
     opts = util.deepcopy(opts or {})
     local env = util.deepcopy(opts.env or {})
     local scopePath = self:path_env()
@@ -407,45 +475,37 @@ function ScopeMT:exec(cmd, opts)
     end
     opts.env = env
     if opts.clean_env == nil then opts.clean_env = true end
-    return exec.run(cmd, opts)
+    opts.allowed_exec_roots = self.allowed_exec_roots
+    opts.allow_host_exec = (self.permissions and (self.permissions.unrestricted_read == true or self.permissions.host_mutate == true))
+    if not opts.limits and self.permissions and self.permissions.limits then
+        opts.limits = self.permissions.limits
+    end
+    return opts
+end
+
+function ScopeMT:exec(cmd, opts)
+    if self.permissions and self.permissions.exec == false then
+        error("E_SANDBOX_VIOLATION: process execution denied by permissions.exec=false")
+    end
+    return exec.run(cmd, prepare_exec_opts(self, opts))
 end
 
 function ScopeMT:capture(cmd, opts)
     if self.permissions and self.permissions.exec == false then
         error("E_SANDBOX_VIOLATION: process capture denied by permissions.exec=false")
     end
-    opts = util.deepcopy(opts or {})
-    local env = util.deepcopy(opts.env or {})
-    local scopePath = self:path_env()
-    if env.PATH and env.PATH ~= "" and scopePath ~= "" then
-        env.PATH = env.PATH .. util.path_sep() .. scopePath
-    elseif scopePath ~= "" then
-        env.PATH = scopePath
-    end
-    opts.env = env
-    if opts.clean_env == nil then opts.clean_env = true end
-    return exec.capture(cmd, opts)
+    return exec.capture(cmd, prepare_exec_opts(self, opts))
 end
 
 function ScopeMT:spawn_channel(cmd, opts)
     if self.permissions and self.permissions.exec == false then
         error("E_SANDBOX_VIOLATION: process channel spawn denied by permissions.exec=false")
     end
-    opts = util.deepcopy(opts or {})
-    local env = util.deepcopy(opts.env or {})
-    local scopePath = self:path_env()
-    if env.PATH and env.PATH ~= "" and scopePath ~= "" then
-        env.PATH = env.PATH .. util.path_sep() .. scopePath
-    elseif scopePath ~= "" then
-        env.PATH = scopePath
-    end
-    opts.env = env
-    if opts.clean_env == nil then opts.clean_env = true end
-    return exec.spawn_channel(cmd, opts)
+    return exec.spawn_channel(cmd, prepare_exec_opts(self, opts))
 end
 
 function ScopeMT:channel_read(h, stream, maxBytes) return exec.channel_read(h, stream, maxBytes) end
-function ScopeMT:channel_write(h, data) return exec.channel_write(h, data) end
+function ScopeMT:channel_write(h, data, stream) return exec.channel_write(h, data, stream) end
 function ScopeMT:channel_close(h, stream) return exec.channel_close(h, stream) end
 function ScopeMT:channel_close_stdin(h) return exec.channel_close(h, 0) end
 function ScopeMT:poll_channels(handles, timeoutMs, includeStdin) return exec.poll_channels(handles, timeoutMs, includeStdin) end
@@ -456,8 +516,9 @@ function ScopeMT:fs()
     return sandbox.make_fs_proxy({
         read_roots = self.read_roots,
         write_roots = self.write_roots,
-        unrestricted_read = (self.permissions.fs_read == "*"),
-        allow_external_symlink = (self.permissions.allow_external_symlink == true or self.permissions.host_mutate == true),
+        slot_root = self.slot_root,
+        unrestricted_read = (self.permissions and self.permissions.unrestricted_read == true),
+        allow_external_symlink = (self.permissions and self.permissions.allow_external_symlink == true),
     })
 end
 
@@ -614,6 +675,10 @@ function M.create_scope(st, closureKeys, opts)
     if type(opts.runtime_dep_keys) == "table" then
         runtimeClosure = topo_sort_keys(allManifests, M.expand_closure(allManifests, opts.runtime_dep_keys))
     end
+    local consumeClosure = nil
+    if type(opts.consume_dep_keys) == "table" then
+        consumeClosure = topo_sort_keys(allManifests, M.expand_closure(allManifests, opts.consume_dep_keys))
+    end
 
     -- Verify runtime dependency integrity of every plugin in the closure first.
     for _, k in ipairs(ordered) do
@@ -629,7 +694,9 @@ function M.create_scope(st, closureKeys, opts)
 
     local scopeOpts = util.merge(opts, {
         runtime_closure_keys = runtimeClosure,
+        consume_closure_keys = consumeClosure,
         direct_runtime_keys = opts.runtime_dep_keys or {},
+        direct_consume_keys = opts.consume_dep_keys or {},
         direct_build_keys = opts.build_dep_keys or {},
     })
     local rootScope = new_empty_scope(st, allManifests, ordered, scopeOpts)
@@ -639,17 +706,18 @@ function M.create_scope(st, closureKeys, opts)
         local m = allManifests[k]
         local entryPath = manifest_plugin_entry(m)
         if entryPath then
-            -- Build tight sub-scope for plugin `m` containing ONLY `m`'s own runtime_deps!
-            local directOwn = manifest_dep_keys(m, false)
+            -- Build tight `plugin` lifecycle sub-scope containing ONLY `m`'s own runtime_deps!
+            local directOwn = manifest_dep_keys(m, false, false)
             local ownDeps = M.expand_closure(allManifests, directOwn)
             local subScope = new_empty_scope(st, allManifests, ownDeps, {
+                lifecycle = "plugin",
                 direct_runtime_keys = directOwn,
                 runtime_closure_keys = ownDeps,
                 read_roots = { m.prefix },
                 write_roots = opts.write_roots,
                 permissions = m.permissions or {},
+                user_grant = opts.user_grant,
             })
-            -- Allow a plugin to load its OWN compiled native `.so` via `scope:plugin(manifest.key)` (Boundary #50).
             subScope.manifests_by_key[k] = m
             if m.name then subScope.manifests_by_id[m.name] = m end
             for _, dk in ipairs(ownDeps) do
@@ -662,7 +730,7 @@ function M.create_scope(st, closureKeys, opts)
                 port_dir = util.dirname(entryPath),
                 extra_code_roots = { m.prefix },
                 scope = subScope,
-                permissions = m.permissions or {},
+                permissions = subScope.permissions,
             })
             local res = nil
             if type(mod) == "table" and type(mod.init) == "function" then
@@ -687,31 +755,30 @@ end
 -- Loads ONLY installed plugins from `st` whose `runtime_deps` closure is intact.
 -- Respects `<store>/.gcpkg/store-active.yaml` pinning when multiple versions exist.
 -- Empty store => 0 active plugins!
-function M.load_installed(st, opts)
+-- Select eligible installed plugin keys in `st` (respecting `store-active.yaml`,
+-- host_id, ExecutionCompatibility, and optional predicate `filterFn(manifest)`).
+local function select_installed_plugin_keys(st, opts, filterFn)
     opts = opts or {}
-    if not st then
-        return new_empty_scope(nil, {}, {}, opts)
-    end
     local allManifests = store.all_manifests(st)
     local activeSlots = store.read_active_slots(st)
-
     local curHostId = store.host_id()
     local sys = gcpkg and gcpkg.sys
     local curHostProf = opts.host_profile_id
                         or ((sys and sys.os and sys.arch) and (sys.os() .. "-" .. sys.arch()) or nil)
 
-    -- Pick valid installed plugin manifests; skip broken, foreign-host system, or
-    -- cross-triplet native `.so` plugins cleanly so multi-machine / multi-triplet Stores stay safe.
     local byName = {}
     for k, m in pairs(allManifests) do
-        if manifest_plugin_entry(m) then
+        if manifest_plugin_entry(m) and m.install_state ~= "retired" and m.status ~= "retired" then
             local skip = false
             if m.scope == "system" and m.host_id and m.host_id ~= "" and m.host_id ~= curHostId then
                 skip = true
             end
             if not skip and type(m.native_plugin) == "table" and curHostProf
-               and m.profile_id and m.profile_id ~= "" and m.profile_id ~= "host"
+               and m.profile_id and m.profile_id ~= "" and m.profile_id ~= "host" and m.profile_id ~= "none"
                and m.profile_id ~= curHostProf then
+                skip = true
+            end
+            if not skip and type(filterFn) == "function" and not filterFn(m) then
                 skip = true
             end
             if not skip then
@@ -736,8 +803,6 @@ function M.load_installed(st, opts)
     local selectedKeys = {}
     for _, name in ipairs(util.keys(byName)) do
         local keys = byName[name]
-        -- Boundary #37: sort multi-version installed slots deterministically:
-        -- higher semver wins; on equal version, pure `store` (`source`) wins over `system` (`external`).
         table.sort(keys, function(ka, kb)
             local ma, mb = allManifests[ka], allManifests[kb]
             local c = version.compare(ma and ma.version or "0", mb and mb.version or "0")
@@ -754,18 +819,42 @@ function M.load_installed(st, opts)
             selectedKeys[#selectedKeys + 1] = keys[#keys]
         end
     end
+    return selectedKeys, allManifests
+end
 
+function M.load_installed(st, opts)
+    opts = opts or {}
+    if not st then
+        return new_empty_scope(nil, {}, {}, opts)
+    end
+    local selectedKeys, allManifests = select_installed_plugin_keys(st, opts, opts.filter)
     return M.create_scope(st, selectedKeys, {
+        lifecycle = "plugin",
         all_manifests = allManifests,
         write_roots = opts.write_roots,
         permissions = opts.permissions,
     })
 end
 
--- Look up a store-level `@store:<scheme>` / `@port-registry:<scheme>` provider strictly from installed plugins.
+-- Targeted lazy lookup of a store-level `@store:<scheme>` / `@port-registry:<scheme>` provider:
+-- activates ONLY plugins whose `provides:` actually matches `capSpec` (+ their runtime closure)!
 function M.store_capability(st, capSpec, opts)
     if not st then return nil end
-    local scope = M.load_installed(st, opts)
+    local req = features.parse_capability(capSpec)
+    local selectedKeys, allManifests = select_installed_plugin_keys(st, opts, function(m)
+        if type(m.provides) ~= "table" then return false end
+        for _, p in ipairs(features.normalize_provides(m.provides)) do
+            if features.capability_satisfies(p, req) then return true end
+        end
+        return false
+    end)
+    if #selectedKeys == 0 then return nil end
+    local scope = M.create_scope(st, selectedKeys, {
+        lifecycle = "plugin",
+        all_manifests = allManifests,
+        write_roots = opts and opts.write_roots or nil,
+        permissions = opts and opts.permissions or nil,
+    })
     if not scope:has(capSpec) then return nil end
     return scope:use(capSpec), scope
 end
@@ -777,13 +866,11 @@ function M.store_command(st, cmdName)
     return scope.commands[cmdName], scope
 end
 
--- Count of currently active installed plugins in `st`.
+-- Count of currently installed activatable plugins in `st` (pure metadata scan, zero side effects!).
 function M.active_plugin_count(st)
     if not st then return 0 end
-    local scope = M.load_installed(st)
-    local n = 0
-    for _ in pairs(scope.instances_by_key) do n = n + 1 end
-    return n
+    local selectedKeys = select_installed_plugin_keys(st, {})
+    return #selectedKeys
 end
 
 return M

@@ -175,6 +175,23 @@ return {
             if type(source) ~= "table" then
                 error("source-acquire.prepare expects a source table")
             end
+            -- Expand versioned `url_template` inside the domain plugin (kept strictly out of microkernel `graph.lua`!).
+            local effVer = opts.version and tostring(opts.version) or nil
+            local defVer = opts.default_version and tostring(opts.default_version) or nil
+            local tpl = source.url_template or opts.url_template
+            if effVer and tpl and type(tpl) == "string" and tpl ~= "" and (not defVer or effVer ~= defVer) then
+                local maj, min = effVer:match("^(%d+)%.(%d+)")
+                local expanded = tpl
+                    :gsub("{version_underscore}", effVer:gsub("%.", "_"))
+                    :gsub("{version}", effVer)
+                    :gsub("{major}", maj or "")
+                    :gsub("{minor}", min or "")
+                source = util.deepcopy(source)
+                source.url = expanded
+                if not opts.explicit_version_sha256 then
+                    source.sha256 = nil
+                end
+            end
             if source.dir and not source.vcs and not source.git then
                 if type(source.patches) == "table" and #source.patches > 0 then
                     apply_patches(source.dir, source.patches, util.merge(opts, {

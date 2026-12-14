@@ -31,16 +31,19 @@
 #include <string>
 #include <thread>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 #if defined(_WIN32)
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
+#include <io.h>
 #include <sys/stat.h>
 #include <windows.h>
 #else
 #include <dlfcn.h>
+#include <fcntl.h>
 #include <sys/stat.h>
 #include <sys/utsname.h>
 #include <unistd.h>
@@ -191,6 +194,7 @@ bool parseExec(lua_State* L, bool capture, ExecOptions& o, std::string& err) {
     o.pipe_stdin = optBool(L, idx, "pipe_stdin", false);
     o.pipe_stdout = optBool(L, idx, "pipe_stdout", false);
     o.pipe_stderr = optBool(L, idx, "pipe_stderr", false);
+    o.pipe_ctrl = optBool(L, idx, "pipe_ctrl", false);
 
     lua_getfield(L, idx, "cmd");
     if (lua_istable(L, -1)) {
@@ -326,7 +330,7 @@ int l_spawn_channel(lua_State* L) {
         lua_pushnil(L);
         return 1;
     }
-    lua_createtable(L, 0, 5);
+    lua_createtable(L, 0, 6);
     lua_pushinteger(L, static_cast<lua_Integer>(h.id));
     lua_setfield(L, -2, "id");
     lua_pushinteger(L, static_cast<lua_Integer>(h.pid));
@@ -337,6 +341,8 @@ int l_spawn_channel(lua_State* L) {
     lua_setfield(L, -2, "has_stdout");
     lua_pushboolean(L, h.has_stderr ? 1 : 0);
     lua_setfield(L, -2, "has_stderr");
+    lua_pushboolean(L, h.has_ctrl ? 1 : 0);
+    lua_setfield(L, -2, "has_ctrl");
     return 1;
 }
 
@@ -363,11 +369,46 @@ int l_channel_write(lua_State* L) {
     int64_t id = static_cast<int64_t>(luaL_checkinteger(L, 1));
     std::size_t len = 0;
     const char* data = luaL_checklstring(L, 2, &len);
+    int stream = static_cast<int>(luaL_optinteger(L, 3, 0));
     std::size_t written = 0;
-    bool ok = writeChannel(id, data, len, written);
+    bool ok = writeChannel(id, data, len, written, stream);
     lua_pushboolean(L, ok ? 1 : 0);
     lua_pushinteger(L, static_cast<lua_Integer>(written));
     return 2;
+}
+
+int l_ctrl_has(lua_State* L) {
+    lua_pushboolean(L, hasCtrlChannel() ? 1 : 0);
+    return 1;
+}
+
+int l_ctrl_read(lua_State* L) {
+    lua_Integer rawMax = luaL_optinteger(L, 1, 65536);
+    if (rawMax < 1) rawMax = 1;
+    if (rawMax > 16 * 1024 * 1024) rawMax = 16 * 1024 * 1024;
+    std::string buf;
+    int status = readCtrl(buf, static_cast<std::size_t>(rawMax));
+    if (status < 0) {
+        lua_pushnil(L);
+        lua_pushboolean(L, 1);
+        return 2;
+    }
+    lua_pushlstring(L, buf.data(), buf.size());
+    lua_pushboolean(L, 0);
+    return 2;
+}
+
+int l_ctrl_write(lua_State* L) {
+    std::size_t len = 0;
+    const char* data = luaL_checklstring(L, 1, &len);
+    lua_pushboolean(L, writeCtrl(data, len) ? 1 : 0);
+    return 1;
+}
+
+int l_ctrl_poll(lua_State* L) {
+    int timeoutMs = static_cast<int>(luaL_optinteger(L, 1, 50));
+    lua_pushboolean(L, pollCtrl(timeoutMs) ? 1 : 0);
+    return 1;
 }
 
 int l_channel_close(lua_State* L) {
@@ -444,6 +485,12 @@ int l_stderr_write(lua_State* L) {
 int l_pid_alive(lua_State* L) {
     int64_t pid = static_cast<int64_t>(luaL_checkinteger(L, 1));
     lua_pushboolean(L, isPidAlive(pid) ? 1 : 0);
+    return 1;
+}
+
+int l_pid_start_time(lua_State* L) {
+    int64_t pid = static_cast<int64_t>(luaL_checkinteger(L, 1));
+    lua_pushinteger(L, static_cast<lua_Integer>(getPidStartTime(pid)));
     return 1;
 }
 
@@ -649,9 +696,227 @@ int l_copy(lua_State* L) {
 }
 
 int l_rename(lua_State* L) {
+    const char* src = luaL_checkstring(L, 1);
+    const char* dst = luaL_checkstring(L, 2);
+#if defined(_WIN32)
+    std::wstring srcW = utf8ToWide(src);
+    std::wstring dstW = utf8ToWide(dst);
+    BOOL ok = MoveFileExW(srcW.c_str(), dstW.c_str(),
+                          MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
+    lua_pushboolean(L, ok ? 1 : 0);
+    return 1;
+#else
     std::error_code ec;
-    fs::rename(fsPathFromUtf8(luaL_checkstring(L, 1)), fsPathFromUtf8(luaL_checkstring(L, 2)), ec);
+    fs::rename(fsPathFromUtf8(src), fsPathFromUtf8(dst), ec);
     lua_pushboolean(L, ec ? 0 : 1);
+    return 1;
+#endif
+}
+
+int l_fsync_file(lua_State* L) {
+    const char* path = luaL_checkstring(L, 1);
+#if defined(_WIN32)
+    std::wstring wp = utf8ToWide(path);
+    HANDLE h = CreateFileW(wp.c_str(), GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
+                           nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (h == INVALID_HANDLE_VALUE) {
+        lua_pushboolean(L, 0);
+        return 1;
+    }
+    BOOL ok = FlushFileBuffers(h);
+    CloseHandle(h);
+    lua_pushboolean(L, ok ? 1 : 0);
+    return 1;
+#else
+    int fd = ::open(path, O_RDONLY | O_CLOEXEC);
+    if (fd < 0) {
+        lua_pushboolean(L, 0);
+        return 1;
+    }
+    int rc = ::fsync(fd);
+    ::close(fd);
+    lua_pushboolean(L, rc == 0 ? 1 : 0);
+    return 1;
+#endif
+}
+
+int l_fsync_dir(lua_State* L) {
+    const char* path = luaL_checkstring(L, 1);
+#if defined(_WIN32)
+    (void)path;
+    lua_pushboolean(L, 1);
+    return 1;
+#else
+    int fd = ::open(path, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    if (fd < 0) {
+        lua_pushboolean(L, 0);
+        return 1;
+    }
+    int rc = ::fsync(fd);
+    ::close(fd);
+    lua_pushboolean(L, (rc == 0 || errno == EINVAL || errno == EROFS) ? 1 : 0);
+    return 1;
+#endif
+}
+
+int l_readlink(lua_State* L) {
+    const char* path = luaL_checkstring(L, 1);
+    std::error_code ec;
+    fs::path target = fs::read_symlink(fsPathFromUtf8(path), ec);
+    if (ec) {
+        lua_pushnil(L);
+        return 1;
+    }
+    auto u8 = target.generic_u8string();
+    lua_pushlstring(L, reinterpret_cast<const char*>(u8.data()), u8.size());
+    return 1;
+}
+
+int l_lstat(lua_State* L) {
+    const char* path = luaL_checkstring(L, 1);
+#if defined(_WIN32)
+    std::wstring wp = utf8ToWide(path);
+    WIN32_FILE_ATTRIBUTE_DATA attr{};
+    if (!GetFileAttributesExW(wp.c_str(), GetFileExInfoStandard, &attr)) {
+        lua_pushnil(L);
+        return 1;
+    }
+    lua_createtable(L, 0, 5);
+    bool isReparse = (attr.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0;
+    bool isDir = (attr.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
+    const char* typeStr = isReparse ? "symlink" : (isDir ? "dir" : "file");
+    lua_pushstring(L, typeStr);
+    lua_setfield(L, -2, "type");
+    uint64_t sz = (static_cast<uint64_t>(attr.nFileSizeHigh) << 32) | attr.nFileSizeLow;
+    lua_pushinteger(L, static_cast<lua_Integer>(sz));
+    lua_setfield(L, -2, "size");
+    ULARGE_INTEGER ft{};
+    ft.LowPart = attr.ftLastWriteTime.dwLowDateTime;
+    ft.HighPart = attr.ftLastWriteTime.dwHighDateTime;
+    int64_t mtime = (ft.QuadPart >= 116444736000000000ULL)
+                        ? static_cast<int64_t>((ft.QuadPart - 116444736000000000ULL) / 10000000ULL)
+                        : 0;
+    lua_pushinteger(L, static_cast<lua_Integer>(mtime));
+    lua_setfield(L, -2, "mtime");
+    lua_pushinteger(L, isDir ? 0755 : 0644);
+    lua_setfield(L, -2, "mode");
+    lua_pushboolean(L, (!isDir && !isReparse) ? 1 : 0);
+    lua_setfield(L, -2, "executable");
+    return 1;
+#else
+    struct stat st {};
+    if (::lstat(path, &st) != 0) {
+        lua_pushnil(L);
+        return 1;
+    }
+    lua_createtable(L, 0, 5);
+    const char* typeStr = "other";
+    if (S_ISLNK(st.st_mode)) typeStr = "symlink";
+    else if (S_ISREG(st.st_mode)) typeStr = "file";
+    else if (S_ISDIR(st.st_mode)) typeStr = "dir";
+    lua_pushstring(L, typeStr);
+    lua_setfield(L, -2, "type");
+    lua_pushinteger(L, static_cast<lua_Integer>(st.st_size));
+    lua_setfield(L, -2, "size");
+    lua_pushinteger(L, static_cast<lua_Integer>(st.st_mtime));
+    lua_setfield(L, -2, "mtime");
+    lua_pushinteger(L, static_cast<lua_Integer>(st.st_mode & 07777));
+    lua_setfield(L, -2, "mode");
+    bool isExec = S_ISREG(st.st_mode) && ((st.st_mode & (S_IXUSR | S_IXGRP | S_IXOTH)) != 0);
+    lua_pushboolean(L, isExec ? 1 : 0);
+    lua_setfield(L, -2, "executable");
+    return 1;
+#endif
+}
+
+int l_is_executable(lua_State* L) {
+    const char* path = luaL_checkstring(L, 1);
+#if defined(_WIN32)
+    std::error_code ec;
+    bool r = fs::is_regular_file(fsPathFromUtf8(path), ec);
+    lua_pushboolean(L, (!ec && r) ? 1 : 0);
+    return 1;
+#else
+    struct stat st {};
+    bool ok = (::stat(path, &st) == 0) && S_ISREG(st.st_mode) && (::access(path, X_OK) == 0);
+    lua_pushboolean(L, ok ? 1 : 0);
+    return 1;
+#endif
+}
+
+int l_walk_tree(lua_State* L) {
+    const char* root = luaL_checkstring(L, 1);
+    struct TreeItem {
+        std::string rel;
+        std::string type;
+        int64_t size = 0;
+        bool executable = false;
+        std::string target;
+    };
+    std::vector<TreeItem> items;
+    std::error_code ec;
+    fs::path rootPath = fsPathFromUtf8(root);
+    if (fs::is_directory(rootPath, ec) && !ec) {
+        // Never follow directory symlinks!
+        auto it = fs::recursive_directory_iterator(
+            rootPath, fs::directory_options::skip_permission_denied, ec);
+        for (; !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
+            std::error_code fec;
+            fs::file_status st = fs::symlink_status(it->path(), fec);
+            if (fec) continue;
+            // Use lexically_relative (NOT fs::relative which calls weakly_canonical and
+            // dereferences symlinks to their target path, causing `link.txt` -> `hello.txt`!).
+            fs::path rel = it->path().lexically_relative(rootPath);
+            if (rel.empty()) continue;
+            auto u8 = rel.generic_u8string();
+            TreeItem ti;
+            ti.rel.assign(reinterpret_cast<const char*>(u8.data()), u8.size());
+            if (fs::is_symlink(st)) {
+                ti.type = "symlink";
+                fs::path tgt = fs::read_symlink(it->path(), fec);
+                if (!fec) {
+                    auto tu8 = tgt.generic_u8string();
+                    ti.target.assign(reinterpret_cast<const char*>(tu8.data()), tu8.size());
+                }
+            } else if (fs::is_directory(st)) {
+                ti.type = "dir";
+            } else if (fs::is_regular_file(st)) {
+                ti.type = "file";
+                auto sz = fs::file_size(it->path(), fec);
+                ti.size = fec ? 0 : static_cast<int64_t>(sz);
+#if defined(_WIN32)
+                ti.executable = false;
+#else
+                auto perms = st.permissions();
+                ti.executable = ((perms & (fs::perms::owner_exec | fs::perms::group_exec | fs::perms::others_exec)) != fs::perms::none);
+#endif
+            } else {
+                continue;
+            }
+            items.push_back(std::move(ti));
+        }
+    }
+    std::sort(items.begin(), items.end(), [](const TreeItem& a, const TreeItem& b) {
+        return a.rel < b.rel;
+    });
+    lua_createtable(L, static_cast<int>(items.size()), 0);
+    markAsArray(L, -1);
+    for (std::size_t i = 0; i < items.size(); ++i) {
+        lua_createtable(L, 0, 5);
+        lua_pushlstring(L, items[i].rel.data(), items[i].rel.size());
+        lua_setfield(L, -2, "path");
+        lua_pushlstring(L, items[i].type.data(), items[i].type.size());
+        lua_setfield(L, -2, "type");
+        lua_pushinteger(L, static_cast<lua_Integer>(items[i].size));
+        lua_setfield(L, -2, "size");
+        lua_pushboolean(L, items[i].executable ? 1 : 0);
+        lua_setfield(L, -2, "executable");
+        if (items[i].type == "symlink") {
+            lua_pushlstring(L, items[i].target.data(), items[i].target.size());
+            lua_setfield(L, -2, "target");
+        }
+        lua_rawseti(L, -2, static_cast<lua_Integer>(i + 1));
+    }
     return 1;
 }
 
@@ -877,12 +1142,13 @@ bool parseStrictFloat(const std::string& s, double& out) {
 bool pushYaml(lua_State* L, const YAML::Node& node, bool inSequence, std::string& err) {
     if (!lua_checkstack(L, 8)) { err = "yaml_parse stack overflow"; return false; }
     if (!node || node.IsNull()) {
-        if (inSequence) lua_pushboolean(L, 0);
+        if (inSequence) pushJsonNull(L);
         else lua_pushnil(L);
         return true;
     }
     if (node.IsSequence()) {
         lua_createtable(L, static_cast<int>(node.size()), 0);
+        markAsArray(L, -1);
         for (std::size_t i = 0; i < node.size(); ++i) {
             if (!pushYaml(L, node[i], true, err)) { lua_pop(L, 1); return false; }
             lua_rawseti(L, -2, static_cast<lua_Integer>(i + 1));
@@ -891,9 +1157,24 @@ bool pushYaml(lua_State* L, const YAML::Node& node, bool inSequence, std::string
     }
     if (node.IsMap()) {
         lua_createtable(L, 0, static_cast<int>(node.size()));
+        std::unordered_set<std::string> seenKeys;
         for (auto it = node.begin(); it != node.end(); ++it) {
-            if (!it->first.IsScalar()) continue;
+            if (!it->first.IsScalar()) {
+                lua_pop(L, 1);
+                err = "non-scalar YAML map key is forbidden";
+                return false;
+            }
             std::string key = it->first.Scalar();
+            if (!isValidUtf8(key.data(), key.size())) {
+                lua_pop(L, 1);
+                err = "invalid UTF-8 YAML map key";
+                return false;
+            }
+            if (!seenKeys.insert(key).second) {
+                lua_pop(L, 1);
+                err = "duplicate YAML map key '" + key + "'";
+                return false;
+            }
             lua_pushlstring(L, key.data(), key.size());
             if (!pushYaml(L, it->second, false, err)) { lua_pop(L, 2); return false; }
             lua_rawset(L, -3);
@@ -901,6 +1182,10 @@ bool pushYaml(lua_State* L, const YAML::Node& node, bool inSequence, std::string
         return true;
     }
     std::string s = node.Scalar();
+    if (!isValidUtf8(s.data(), s.size())) {
+        err = "invalid UTF-8 YAML scalar string";
+        return false;
+    }
     if (node.Tag() == "!") {
         lua_pushlstring(L, s.data(), s.size());
         return true;
@@ -910,7 +1195,7 @@ bool pushYaml(lua_State* L, const YAML::Node& node, bool inSequence, std::string
     } else if (s == "false" || s == "False" || s == "FALSE") {
         lua_pushboolean(L, 0);
     } else if (s == "null" || s == "Null" || s == "NULL" || s == "~") {
-        if (inSequence) lua_pushboolean(L, 0);
+        if (inSequence) pushJsonNull(L);
         else lua_pushnil(L);
     } else if (node.Tag() != "!!str") {
         lua_Integer iv = 0;
@@ -1587,12 +1872,17 @@ void createEnv(lua_State* L, RuntimeConfig* c, bool isWorker) {
     reg(L, c, "channel_write", l_channel_write);
     reg(L, c, "channel_close", l_channel_close);
     reg(L, c, "poll_channels", l_poll_channels);
+    reg(L, c, "ctrl_has", l_ctrl_has);
+    reg(L, c, "ctrl_read", l_ctrl_read);
+    reg(L, c, "ctrl_write", l_ctrl_write);
+    reg(L, c, "ctrl_poll", l_ctrl_poll);
     reg(L, c, "stdin_isatty", l_stdin_isatty);
     reg(L, c, "stdin_read", l_stdin_read);
     reg(L, c, "stdout_write", l_stdout_write);
     reg(L, c, "stderr_write", l_stderr_write);
     reg(L, c, "poll_pid", l_poll_pid);
     reg(L, c, "pid_alive", l_pid_alive);
+    reg(L, c, "pid_start_time", l_pid_start_time);
     reg(L, c, "stop_pid", l_stop_pid);
     reg(L, c, "sleep_ms", l_sleep_ms);
     reg(L, c, "interrupted", l_interrupted);
@@ -1611,6 +1901,11 @@ void createEnv(lua_State* L, RuntimeConfig* c, bool isWorker) {
     reg(L, c, "rm", l_rm);
     reg(L, c, "copy", l_copy);
     reg(L, c, "rename", l_rename);
+    reg(L, c, "fsync_file", l_fsync_file);
+    reg(L, c, "fsync_dir", l_fsync_dir);
+    reg(L, c, "readlink", l_readlink);
+    reg(L, c, "lstat", l_lstat);
+    reg(L, c, "is_executable", l_is_executable);
     reg(L, c, "chmod", l_chmod);
     reg(L, c, "isdir", l_isdir);
     reg(L, c, "isfile", l_isfile);
@@ -1618,15 +1913,21 @@ void createEnv(lua_State* L, RuntimeConfig* c, bool isWorker) {
     reg(L, c, "is_symlink", l_is_symlink);
     reg(L, c, "listdir", l_listdir);
     reg(L, c, "walk_files", l_walk_files);
+    reg(L, c, "walk_tree", l_walk_tree);
     reg(L, c, "cwd", l_cwd);
     reg(L, c, "realpath", l_realpath);
     reg(L, c, "symlink", l_symlink);
     reg(L, c, "getenv", l_getenv);
-    // 3. Pure data codecs & zero-dep internal SHA-256
+    // 3. Pure data codecs & zero-dep internal SHA-256 + canonical_encode_v1 (§9.4)
     reg(L, c, "yaml_parse", l_yaml_parse);
     reg(L, c, "yaml_parse_file", l_yaml_parse_file);
     reg(L, c, "json_encode", l_json_encode);
     reg(L, c, "json_decode", l_json_decode);
+    reg(L, c, "empty_array", l_json_empty_array);
+    pushJsonNull(L);
+    lua_setfield(L, -2, "json_null");
+    reg(L, c, "canonical_encode_v1", l_canonical_encode_v1);
+    reg(L, c, "canonical_hash_v1", l_canonical_hash_v1);
     reg(L, c, "sha256_str", l_sha256_str);
     reg(L, c, "sha256_file", l_sha256_file);
     // 4. Raw host bootstrap facts

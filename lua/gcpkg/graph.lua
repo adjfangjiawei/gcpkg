@@ -1,16 +1,14 @@
--- gcpkg.graph -- 4-Tuple Pure Dependency DAG Engine, 6-Level `@cap{traits}`
--- Resolution, Nix-Style `provider_stack` Bootstrap Cycle Breaking, and
--- Single-Link-Closure Diamond Convergence.
+-- gcpkg.graph -- 3-Layer Identity Dependency DAG Engine (`PlanNodeId` ->
+-- `DerivationKey` -> `OutputKey`), 6-Level `@cap{traits}` Resolution,
+-- 4-State Conditional Planning, Nix-Style `provider_stack` Bootstrap Breaking,
+-- Single-Link-Closure Diamond Convergence, and Generic `graph.project()` Primitive.
 --
 -- Microkernel purity invariants:
---   - Node identity is the exact 4-tuple:
---       `port_id .. "@" .. resolved_version .. "#" .. mode_and_feature_hash .. "/" .. target_profile_id`
 --   - Planning reads ONLY `features.yaml` (ZERO `build.lua` execution!).
 --   - ZERO business domain concepts: NEVER inspects `source`, `url`, `tar`, `zip`,
 --     `git`, `patch`, `flash`, `os`/`arch` names, or `RING`.
---   - Enforces Red Line 5 (`E_PORT_MISSING_BEHAVIOR_LUA`), Boundary #11 (`provider_stack`),
---     Boundary #35/#38 (`E_DIAMOND_VERSION_CONFLICT` / `E_DIAMOND_FEATURE_CONFLICT`),
---     Boundary #43 (`E_CHANNEL_TRIPLET_MISMATCH`), Boundary #78 (project overrides).
+--   - Enforces Red Line 5 (`E_PORT_MISSING_BEHAVIOR_LUA`), §8.11 Contracts 1-10,
+--     and §8.12 Global Foundation Models 1-5.
 local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local features = require("gcpkg.features")
@@ -513,18 +511,55 @@ end
 -------------------------------------------------------------------------------
 -- 2. 6-Level `@capability{traits}` Resolution + `provider_stack` (Mechanism 4)
 -------------------------------------------------------------------------------
--- Resolution priority (highest -> lowest):
---   1. Current node's own `provider_overrides` (`features.yaml`)
+-- Priority order (highest -> lowest):
+--   1. Current node's own `provider_overrides` (`self` / `build_context` / `bootstrap_subtree`)
 --   2. Active DFS `provider_stack` bootstrap frame (breaks transitive self-hosting cycles!)
 --   3. CLI `--provider @cap=<port>`
 --   4. Project `gcpkg.yaml` `providers:`
 --   5. Store `config.yaml` `providers:`
---   6. Default matching candidate whose `when:` / `host_when:` and `traits` satisfy request
+--   6. Default matching candidate whose `install_when`/`when`/`host_when` & `provides[].when` & `traits` match
+local function eval_when_state(whenTbl, facts, allowPending)
+    if allowPending then
+        return features.eval_when_3val(whenTbl, facts)
+    end
+    return features.eval_when(whenTbl, facts) and "true" or "false"
+end
+
+local function combine_3val(a, b)
+    if a == "false" or b == "false" then return "false" end
+    if a == "unknown" or b == "unknown" then return "unknown" end
+    return "true"
+end
+
+local function lookup_scoped_override(ctx, cap)
+    if ctx.node_overrides and ctx.node_overrides[cap] then
+        local e = ctx.node_overrides[cap]
+        return type(e) == "table" and e.provider or e
+    end
+    for i = #(ctx.build_context_overrides or {}), 1, -1 do
+        local frame = ctx.build_context_overrides[i]
+        if frame[cap] then
+            local e = frame[cap]
+            return type(e) == "table" and e.provider or e
+        end
+    end
+    for i = #(ctx.bootstrap_subtree_overrides or {}), 1, -1 do
+        local frame = ctx.bootstrap_subtree_overrides[i]
+        if frame[cap] then
+            local e = frame[cap]
+            return type(e) == "table" and e.provider or e
+        end
+    end
+    return nil
+end
+
 local function resolve_capability(index, depSpec, ctx)
     local cap = depSpec.id
     local req = { cap = cap, traits = depSpec.traits or {} }
     local targetFacts = ctx.target_facts or {}
     local hostFacts = ctx.host_facts or {}
+    local allowPending = (ctx.allow_pending_facts == true)
+    local excluded = ctx.excluded_candidates or {}
 
     local function check_candidate(portId)
         if not portId or portId == "" then return nil end
@@ -534,76 +569,116 @@ local function resolve_capability(index, depSpec, ctx)
             error("E_CAPABILITY_UNRESOLVED: provider '" .. tostring(portId) .. "' for capability '"
                   .. cap .. "' does not exist in configured --ports roots")
         end
+        if excluded[resolved .. "@" .. tostring(parsed.mode or "")] then
+            return nil
+        end
         local entry = index.by_id[resolved]
         local doc = entry.doc
         if doc then
-            if not features.eval_when(doc.when, targetFacts) or not features.eval_when(doc.host_when, hostFacts) then
+            local sInst = eval_when_state(doc.install_when, targetFacts, allowPending)
+            local sWhen = eval_when_state(doc.when, targetFacts, allowPending)
+            local sHost = eval_when_state(doc.host_when, hostFacts, allowPending)
+            local sAll = combine_3val(combine_3val(sInst, sWhen), sHost)
+            if sAll == "false" then
                 return nil
             end
             for _, prov in ipairs(doc.provides or {}) do
                 if features.capability_satisfies(prov, req) then
-                    return resolved, parsed
+                    local sProv = eval_when_state(prov.when, targetFacts, allowPending)
+                    if sProv ~= "false" then
+                        if prov.output and not parsed.output then
+                            parsed.output = prov.output
+                        end
+                        return resolved, parsed, combine_3val(sAll, sProv)
+                    end
                 end
             end
-            -- Explicit override may point directly to a port whose mode/traits match; allow if cap matched or explicit.
-            return resolved, parsed
+            -- Explicit override may point directly to a port whose mode/traits match.
+            return resolved, parsed, sAll
         end
-        return resolved, parsed
+        return resolved, parsed, "true"
     end
 
-    -- Priority 1: Node's own `provider_overrides`
-    if ctx.node_overrides and ctx.node_overrides[cap] then
-        local r, p = check_candidate(ctx.node_overrides[cap])
-        if r then return r, p end
+    -- Priority 1: Node / build_context / bootstrap_subtree `provider_overrides`
+    local scopedOv = lookup_scoped_override(ctx, cap)
+    if scopedOv then
+        local r, p, st = check_candidate(scopedOv)
+        if r then return r, p, st end
     end
     -- Priority 2: Active DFS `provider_stack` frames (topmost frame wins)
     for i = #(ctx.provider_stack or {}), 1, -1 do
         local frame = ctx.provider_stack[i]
         if frame[cap] then
-            local r, p = check_candidate(frame[cap])
-            if r then return r, p end
+            local r, p, st = check_candidate(frame[cap])
+            if r then return r, p, st end
         end
     end
     -- Priority 3: CLI `--provider`
     if ctx.cli_providers and ctx.cli_providers[cap] then
-        local r, p = check_candidate(ctx.cli_providers[cap])
-        if r then return r, p end
+        local r, p, st = check_candidate(ctx.cli_providers[cap])
+        if r then return r, p, st end
     end
     -- Priority 4: Project `gcpkg.yaml` `providers:`
     if ctx.project_providers and ctx.project_providers[cap] then
-        local r, p = check_candidate(ctx.project_providers[cap])
-        if r then return r, p end
+        local r, p, st = check_candidate(ctx.project_providers[cap])
+        if r then return r, p, st end
     end
     -- Priority 5: Store `config.yaml` `providers:`
     if ctx.store_providers and ctx.store_providers[cap] then
-        local r, p = check_candidate(ctx.store_providers[cap])
-        if r then return r, p end
+        local r, p, st = check_candidate(ctx.store_providers[cap])
+        if r then return r, p, st end
     end
-    -- Priority 6: Unique/deterministic default provider matching `when`/`host_when` & `traits`
+    -- Priority 6: Unique/deterministic default provider matching `install_when`/`when`/`host_when` & `provides[].when` & `traits`
     local matches = {}
     for _, cand in ipairs(index.by_cap[cap] or {}) do
-        local doc = cand.doc
-        if features.capability_satisfies(cand.provides_entry, req)
-           and features.eval_when(doc and doc.when, targetFacts)
-           and features.eval_when(doc and doc.host_when, hostFacts) then
-            matches[#matches + 1] = cand.port_id
+        if not excluded[cand.port_id .. "@"] then
+            local doc = cand.doc
+            if features.capability_satisfies(cand.provides_entry, req) then
+                local sInst = eval_when_state(doc and doc.install_when, targetFacts, allowPending)
+                local sWhen = eval_when_state(doc and doc.when, targetFacts, allowPending)
+                local sHost = eval_when_state(doc and doc.host_when, hostFacts, allowPending)
+                local sProv = eval_when_state(cand.provides_entry and cand.provides_entry.when, targetFacts, allowPending)
+                local sAll = combine_3val(combine_3val(sInst, sWhen), combine_3val(sHost, sProv))
+                if sAll ~= "false" then
+                    local extra = nil
+                    if cand.provides_entry and cand.provides_entry.output then
+                        extra = { output = cand.provides_entry.output }
+                    end
+                    matches[#matches + 1] = { port_id = cand.port_id, extra = extra, state = sAll }
+                end
+            end
         end
     end
     if #matches == 1 then
-        return matches[1], nil
+        return matches[1].port_id, matches[1].extra, matches[1].state
     elseif #matches > 1 then
         -- Prefer candidate marked `default_provider: true` if exactly one exists.
         local defs = {}
-        for _, pid in ipairs(matches) do
-            local d = index.by_id[pid].doc
+        for _, m in ipairs(matches) do
+            local d = index.by_id[m.port_id].doc
             if d and d.raw and d.raw.default_provider == true then
-                defs[#defs + 1] = pid
+                defs[#defs + 1] = m
             end
         end
-        if #defs == 1 then return defs[1], nil end
+        if #defs == 1 then return defs[1].port_id, defs[1].extra, defs[1].state end
+        -- When backtracking with excluded candidates, allow deterministic stage0 fallback if unique.
+        if next(excluded) ~= nil then
+            local s0 = {}
+            for _, m in ipairs(matches) do
+                local d = index.by_id[m.port_id].doc
+                if d and d.raw and d.raw.stage0 == true then s0[#s0 + 1] = m end
+            end
+            if #s0 >= 1 then return s0[1].port_id, s0[1].extra, s0[1].state end
+            return matches[1].port_id, matches[1].extra, matches[1].state
+        end
+        local names = {}
+        for _, m in ipairs(matches) do names[#names + 1] = m.port_id end
         error("E_CAPABILITY_UNRESOLVED: capability '" .. depSpec.raw
-              .. "' has multiple matching providers (" .. table.concat(matches, ", ")
+              .. "' has multiple matching providers (" .. table.concat(names, ", ")
               .. "); select one via --provider " .. cap .. "=<port>")
+    end
+    if next(excluded) ~= nil then
+        error("E_BOOTSTRAP_UNSAT: no acyclic bootstrap provider satisfies capability '" .. depSpec.raw .. "'")
     end
     error("E_CAPABILITY_UNRESOLVED: no provider found in --ports for capability '" .. depSpec.raw .. "'")
 end
@@ -633,26 +708,36 @@ function M.plan(index, requests, opts)
     local targetFacts = opts.target_facts or hostFacts
     local overrides = opts.overrides or {}
     local strictLua = (opts.strict_behavior_lua ~= false)
+    local allowPendingFacts = (opts.allow_pending_facts == true)
+    local solverLimit = tonumber(opts.solver_limit) or 8192
+    local solverSteps = 0
 
     local nodes = {}         -- nodeId -> node record
     local visiting = {}      -- nodeId -> true (active DFS stack for exact cycle detection)
     local visited = {}       -- nodeId -> true
     local order = {}         -- post-order topological list of node records
     local providerStack = {} -- Nix-style DFS stack frames for transitive bootstrap breaking
+    local buildContextOverrides = {}    -- `provider_overrides` with `scope: build_context`
+    local bootstrapSubtreeOverrides = {} -- `provider_overrides` with `scope: bootstrap_subtree`
     local rootOverrides = opts._root_overrides or {}
     local currentRootIdx = 0
 
-    -- Pre-load installed store manifests once when `opts.store` is provided
-    -- (for installed-fresh `build_deps` pruning and multi-version range fallback).
+    -- Pre-load installed store manifests & accepted BootstrapRoots once when `opts.store` is provided.
     local storeManifests = nil
     local busMod = nil
     local currentHostId = nil
+    local storeBootstrapRoots = opts.store_bootstrap_roots or nil
     if opts.store then
         local storeMod = require("gcpkg.store")
         busMod = require("gcpkg.bus")
         storeManifests = storeMod.all_manifests(opts.store)
         currentHostId = storeMod.host_id()
+        if not storeBootstrapRoots then
+            local configMod = require("gcpkg.config")
+            storeBootstrapRoots = configMod.read_bootstrap_roots(opts.store)
+        end
     end
+    storeBootstrapRoots = storeBootstrapRoots or {}
 
     local function family_root_dir(entry)
         if not entry or not entry.dir then return nil end
@@ -726,13 +811,17 @@ function M.plan(index, requests, opts)
         return util.short_hash(canonical_value(filtered), 12)
     end
 
-    local function find_fresh_installed_manifest(entry, resolvedId, effVer, verReq, solved, effArgs, effDefines, ovSig, currentProfileId, runtimeDepNodes)
+    local function find_fresh_installed_manifest(entry, resolvedId, effVer, verReq, solved, effArgs, effDefines, ovSig, currentProfileId, runtimeDepNodes, consumeDepNodes, reqOutput)
         if not storeManifests or opts.force or not entry or entry.remote then return nil end
         local pHash = quick_port_hash(entry)
         if not pHash then return nil end
+        local wantOut = reqOutput or "default"
         for _, k in ipairs(util.keys(storeManifests)) do
             local m = storeManifests[k]
-            if m and m.name == resolvedId
+            local mOut = m and (m.output_name or "default") or "default"
+            if m and m.install_state ~= "retired"
+               and m.name == resolvedId
+               and mOut == wantOut
                and tostring(m.version or "") == tostring(effVer)
                and tostring(m.mode or "") == tostring(solved.mode)
                and tostring(m.profile_id or "") == tostring(currentProfileId)
@@ -750,7 +839,7 @@ function M.plan(index, requests, opts)
                     end
                     if alive and verReq and verReq ~= "" and verReq ~= "*" then
                         local actual = m.actual_version or m.version
-                        if actual and not version.satisfies(actual, verReq) then
+                        if actual and not version.satisfies(actual, verReq, entry.doc and entry.doc.version_scheme) then
                             alive = false
                         end
                     end
@@ -760,7 +849,7 @@ function M.plan(index, requests, opts)
                         end
                     end
                 end
-                -- Verify every planned runtime_dep matches this manifest's recorded runtime_deps!
+                -- Verify every planned runtime_dep and consume_dep matches this manifest's recorded deps!
                 if alive then
                     local mRtKeys = {}
                     for _, rk in ipairs(m.runtime_deps or {}) do mRtKeys[rk] = true end
@@ -769,22 +858,72 @@ function M.plan(index, requests, opts)
                         if rNode.reuse_manifest then
                             if not mRtKeys[rNode.reuse_manifest.key] then rtOk = false; break end
                         else
-                            -- Runtime dep itself is not reused (will be freshly built), so do NOT reuse parent!
                             rtOk = false; break
                         end
                     end
+                    if rtOk and consumeDepNodes and #consumeDepNodes > 0 then
+                        local mConKeys = {}
+                        for _, ck in ipairs(m.consume_deps or {}) do mConKeys[ck] = true end
+                        for _, cNode in ipairs(consumeDepNodes) do
+                            if cNode.reuse_manifest then
+                                if not mConKeys[cNode.reuse_manifest.key] then rtOk = false; break end
+                            else
+                                rtOk = false; break
+                            end
+                        end
+                    end
                     if rtOk then
-                        -- Also invalidate reuse if any still-installed `cache_impact=build` build_dep
-                        -- had its port definition modified on disk (preserves Mechanism 5 cache invalidation
-                        -- while still allowing pruned reuse after uninstalling Stage-0 transport tools!).
+                        -- `matches_derivation` guard (Round 3 P0-05):
+                        -- Reject reuse if ANY currently installed non-transport build_dep changed on disk,
+                        -- OR if current provider/mode policy selects a different port/mode for a direct
+                        -- non-transport `build_dep` than what built `m`!
                         local bOk = true
+                        local recordedBuildByName = {}
                         for _, bk in ipairs(m.build_deps or {}) do
                             local bm = storeManifests[bk]
-                            if bm and (bm.cache_impact or "build") ~= "transport" and bm.name then
-                                local bEntry = index.by_id[bm.name]
-                                if bEntry and not bEntry.remote then
-                                    local curBh = quick_port_hash(bEntry)
-                                    if curBh and tostring(bm.content_hash or "") ~= curBh then
+                            if bm and bm.name then
+                                recordedBuildByName[bm.name] = bm
+                                if (bm.cache_impact or "build") ~= "transport" then
+                                    local bEntry = index.by_id[bm.name]
+                                    if bEntry and not bEntry.remote then
+                                        local curBh = quick_port_hash(bEntry)
+                                        if curBh and tostring(bm.content_hash or "") ~= curBh then
+                                            bOk = false; break
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                        if bOk and solved and solved.build_deps then
+                            for _, bSpec in ipairs(solved.build_deps) do
+                                local bid = nil
+                                if bSpec.is_capability then
+                                    local okC, cid = pcall(resolve_capability, index, bSpec, {
+                                        target_facts = (bSpec.profile == "target") and targetFacts or hostFacts,
+                                        host_facts = hostFacts,
+                                        node_overrides = solved.provider_overrides,
+                                        build_context_overrides = buildContextOverrides,
+                                        bootstrap_subtree_overrides = bootstrapSubtreeOverrides,
+                                        provider_stack = providerStack,
+                                        cli_providers = opts.cli_providers,
+                                        project_providers = opts.project_providers,
+                                        store_providers = opts.store_providers,
+                                        allow_pending_facts = allowPendingFacts,
+                                    })
+                                    if okC then bid = cid end
+                                else
+                                    bid = M.resolve_id(index, bSpec.id)
+                                end
+                                local bEntry = bid and index.by_id[bid] or nil
+                                local bDoc = bEntry and bEntry.doc or nil
+                                local isTransport = (bDoc and bDoc.cache_impact == "transport")
+                                if bid and not isTransport and next(recordedBuildByName) ~= nil then
+                                    local rec = recordedBuildByName[bid]
+                                    if not rec then
+                                        -- A non-transport build dependency changed identity (e.g. switched compiler)!
+                                        bOk = false; break
+                                    end
+                                    if bSpec.mode and bSpec.mode ~= "" and rec.mode ~= bSpec.mode then
                                         bOk = false; break
                                     end
                                 end
@@ -814,49 +953,46 @@ function M.plan(index, requests, opts)
         return cat, storeVers
     end
 
-    local function apply_version_source_override(doc, solved, effVer)
+    -- Microkernel-pure opaque version entry merge: NEVER names business keys
+    -- (`source`, `url`, `sha256`, `git`, etc.). Any version-specific payload in
+    -- `doc.versions[effVer]` is merged generically into a deep-copied `mode_def`.
+    local function apply_version_entry_override(doc, solved, effVer)
         if not doc or not solved or not solved.mode_def then return end
-        -- Deep-copy `mode_def` so multi-version nodes of the same port NEVER alias/clobber each other's `source`!
         solved.mode_def = util.deepcopy(solved.mode_def)
         local md = solved.mode_def
         local vEntry = type(doc.versions) == "table" and doc.versions[effVer] or nil
         if type(vEntry) == "table" then
-            if type(vEntry.source) == "table" then
-                md.source = util.merge(md.source or {}, util.deepcopy(vEntry.source))
-                if type(md.raw) == "table" then
-                    md.raw.source = util.deepcopy(md.source)
+            for k, v in pairs(vEntry) do
+                if type(v) == "table" and type(md[k]) == "table" then
+                    md[k] = util.merge(md[k], util.deepcopy(v))
+                else
+                    md[k] = util.deepcopy(v)
                 end
-            end
-        elseif effVer ~= doc.version then
-            local tpl = (type(md.raw) == "table" and type(md.raw.url_template) == "string" and md.raw.url_template ~= "" and md.raw.url_template)
-                        or (type(doc.raw) == "table" and type(doc.raw.url_template) == "string" and doc.raw.url_template ~= "" and doc.raw.url_template)
-                        or nil
-            if tpl and type(md.source) == "table" then
-                local maj, min = effVer:match("^(%d+)%.(%d+)")
-                local expandedUrl = tpl
-                    :gsub("{version_underscore}", effVer:gsub("%.", "_"))
-                    :gsub("{version}", effVer)
-                    :gsub("{major}", maj or "")
-                    :gsub("{minor}", min or "")
-                md.source = util.deepcopy(md.source)
-                md.source.url = expandedUrl
-                md.source.sha256 = nil
                 if type(md.raw) == "table" then
-                    md.raw.source = util.deepcopy(md.source)
+                    md.raw[k] = util.deepcopy(md[k])
                 end
             end
         end
     end
 
-    local function has_buildable_version_source(doc, modeDef, ver)
+    local function has_opaque_version_template(tbl)
+        if type(tbl) ~= "table" then return false end
+        if tbl.dynamic_versions == true then return true end
+        for k, v in pairs(tbl) do
+            if type(k) == "string" and k:sub(-9) == "_template" and type(v) == "string" and v ~= "" then
+                return true
+            end
+        end
+        return false
+    end
+
+    local function has_buildable_version(doc, modeDef, ver)
         if not doc or not ver then return false end
         if tostring(doc.version or "") == tostring(ver) then return true end
         if type(doc.versions) == "table" and doc.versions[ver] ~= nil then return true end
-        local tpl = (modeDef and type(modeDef.raw) == "table" and type(modeDef.raw.url_template) == "string" and modeDef.raw.url_template ~= "")
-                    or (type(doc.raw) == "table" and type(doc.raw.url_template) == "string" and doc.raw.url_template ~= "")
-        if tpl then
+        if has_opaque_version_template(modeDef and modeDef.raw) or has_opaque_version_template(doc.raw) then
             return (doc.version_range == nil or doc.version_range == "")
-                   or version.satisfies(ver, doc.version_range)
+                   or version.satisfies(ver, doc.version_range, doc.version_scheme)
         end
         return false
     end
@@ -905,317 +1041,396 @@ function M.plan(index, requests, opts)
         return nil
     end
 
+    local function resolve_edge_profile(edgeProfile, fallbackProfileId, fallbackFacts)
+        if edgeProfile == "host" then
+            return hostProfileId, hostFacts
+        elseif edgeProfile == "none" then
+            return "none", {}
+        elseif edgeProfile == "target" then
+            return targetProfileId, targetFacts
+        end
+        return fallbackProfileId, fallbackFacts
+    end
+
     local function visit_spec(depSpec, currentProfileId, currentFacts, capOrigin)
+        solverSteps = solverSteps + 1
+        if solverSteps > solverLimit then
+            error("E_SOLVER_LIMIT: dependency solver exceeded " .. tostring(solverLimit) .. " steps")
+        end
+
         local parsed = type(depSpec) == "table" and depSpec.id and depSpec or features.parse_dep_spec(depSpec)
         local resolvedId = nil
         local capExtra = nil
-        if parsed.is_capability then
-            resolvedId, capExtra = resolve_capability(index, parsed, {
-                target_facts = currentFacts,
-                host_facts = hostFacts,
-                node_overrides = opts._current_node_overrides,
-                provider_stack = providerStack,
-                cli_providers = opts.cli_providers,
-                project_providers = opts.project_providers,
-                store_providers = opts.store_providers,
-            })
-            capOrigin = parsed.id
-        else
-            resolvedId = M.resolve_id(index, parsed.id)
-            if not resolvedId then
-                local sug = M.suggest(index, parsed.id, 5)
-                local hint = (#sug > 0) and ("\nDid you mean:\n  - " .. table.concat(sug, "\n  - ")) or ""
-                error("E_PORT_NOT_FOUND: port '" .. tostring(parsed.id) .. "' not found in configured --ports roots" .. hint)
-            end
-        end
+        local capCondState = "true"
+        local capExcluded = nil
 
-        local entry = index.by_id[resolvedId]
-        local doc = M.ensure_entry_doc(entry, opts)
-        if not doc then
-            error("E_PORT_INVALID: port '" .. resolvedId .. "' is missing features.yaml")
-        end
-        if strictLua then
-            local okLua, luaErr = M.check_behavior_lua(entry)
-            if not okLua then error(luaErr) end
-        end
-
-        -- Boundary #71: generic license policy gate (zero hardcoded license names in microkernel!)
-        if doc.raw and doc.raw.nonfree == true and not opts.allow_nonfree then
-            error("E_LICENSE_POLICY_DENIED: port '" .. resolvedId
-                  .. "' is marked nonfree (pass --allow-nonfree or configure license_policy)")
-        end
-        if type(opts.deny_licenses) == "table" and doc.license and doc.license ~= ""
-           and util.contains(opts.deny_licenses, doc.license) then
-            error("E_LICENSE_POLICY_DENIED: port '" .. resolvedId .. "' license '" .. doc.license .. "' is denied by policy")
-        end
-
-        -- Merge Store options + project/CLI overrides + active `provider_stack` bootstrap dep_overrides
-        -- + per-root link-closure convergence overrides (isolated per root!).
-        local storeOptMap = opts.store_options or {}
-        local stOv = storeOptMap[resolvedId] or storeOptMap[entry.rel_id] or {}
-        local baseOv = overrides[resolvedId] or overrides[entry.rel_id] or {}
-        local rOvMap = rootOverrides[currentRootIdx] or {}
-        local rOv = rOvMap[resolvedId .. "/" .. currentProfileId] or rOvMap[resolvedId] or {}
-        local pStackDepOv = {}
-        for _, frame in ipairs(providerStack) do
-            if type(frame._dep_overrides) == "table" then
-                local hit = frame._dep_overrides[resolvedId] or frame._dep_overrides[entry.rel_id]
-                if type(hit) == "table" then
-                    pStackDepOv = util.merge(pStackDepOv, hit)
-                end
-            end
-        end
-        local ov = util.merge(stOv, baseOv, rOv, pStackDepOv)
-        local ovSig = canonical_override_sig(ov)
-        local extOpts = nil
-        for _, field in ipairs({ "ext_root", "ext_bin", "ext_id", "ext_pkg" }) do
-            if ov[field] ~= nil and tostring(ov[field]) ~= "" then
-                extOpts = extOpts or {}
-                extOpts[field] = tostring(ov[field])
-            end
-        end
-
-        -- Tier 0 Exact Installed Artifact Pin (`--pin <port>=<manifest_key>` > project `pins:` > Store `pins:`):
-        -- Binds directly to the EXACT already-installed Store slot (whether compiled with custom flags
-        -- or one of multiple coexisting `external` installations on this host!) after full safety validation.
-        local activePinKey = nil
-        if next(pStackDepOv) == nil and not opts.force then
-            for _, pmap in ipairs({ opts.cli_pins, opts.project_pins, opts.store_pins }) do
-                if type(pmap) == "table" then
-                    local pk = pmap[resolvedId] or pmap[entry.rel_id]
-                    if type(pk) == "string" and pk ~= "" then activePinKey = pk; break end
-                end
-            end
-        end
-        if activePinKey then
-            local pm = storeManifests and storeManifests[activePinKey] or nil
-            if not pm then
-                error("E_PIN_NOT_FOUND: pinned manifest key '" .. activePinKey .. "' for '" .. resolvedId
-                      .. "' is not installed in store")
-            end
-            if pm.name ~= resolvedId then
-                error("E_PIN_MISMATCH: pinned manifest '" .. activePinKey .. "' belongs to '"
-                      .. tostring(pm.name) .. "', expected '" .. resolvedId .. "'")
-            end
-            local okCl, errCl = busMod.verify_runtime_closure(storeManifests, activePinKey)
-            if not okCl then
-                error("E_BROKEN_PLUGIN_DEPENDENCY: pinned manifest '" .. activePinKey .. "' has broken closure: " .. tostring(errCl))
-            end
-            if pm.profile_id and pm.profile_id ~= "" and pm.profile_id ~= "host" and pm.profile_id ~= currentProfileId then
-                error("E_CHANNEL_TRIPLET_MISMATCH: pinned manifest '" .. activePinKey .. "' has profile '"
-                      .. tostring(pm.profile_id) .. "', required '" .. tostring(currentProfileId) .. "'")
-            end
-            if pm.scope == "system" then
-                if currentHostId and pm.host_id and pm.host_id ~= "" and pm.host_id ~= currentHostId then
-                    error("E_SYSTEM_PACKAGE_DRIFT: pinned system manifest '" .. activePinKey
-                          .. "' belongs to host '" .. tostring(pm.host_id) .. "', current host is '" .. currentHostId .. "'")
-                end
-                for _, lp in ipairs(pm.liveness_paths or {}) do
-                    if not fs.exists(lp) then
-                        error("E_SYSTEM_PACKAGE_DRIFT: pinned system manifest '" .. activePinKey .. "' missing host path: " .. tostring(lp))
-                    end
-                end
-            end
-            local pinVer = pm.actual_version or pm.version or "0"
-            if parsed.version_req and parsed.version_req ~= "" and parsed.version_req ~= "*"
-               and not version.satisfies(pinVer, parsed.version_req)
-               and not version.satisfies(pm.version or "0", parsed.version_req) then
-                error("E_DIAMOND_VERSION_CONFLICT: pinned manifest '" .. activePinKey .. "' (version=" .. tostring(pinVer)
-                      .. ") does not satisfy required constraint '" .. tostring(parsed.version_req) .. "'")
-            end
-            if #(parsed.features or {}) > 0 then
-                local mf = {}
-                for _, f in ipairs(pm.features or {}) do mf[f] = true end
-                for _, rf in ipairs(parsed.features) do
-                    if rf:sub(1, 1) == "-" then
-                        if mf[rf:sub(2)] then
-                            error("E_DIAMOND_FEATURE_CONFLICT: pinned manifest '" .. activePinKey .. "' has forbidden feature '" .. rf:sub(2) .. "'")
-                        end
-                    else
-                        local cf = rf:sub(1, 1) == "+" and rf:sub(2) or rf
-                        if not mf[cf] then
-                            error("E_DIAMOND_FEATURE_CONFLICT: pinned manifest '" .. activePinKey .. "' is missing required feature '" .. cf .. "'")
-                        end
-                    end
-                end
-            end
-            local pinNid = M.node_id(resolvedId, pm.version or "0", "pin-" .. util.short_hash(activePinKey, 8), currentProfileId)
-            if visited[pinNid] then return nodes[pinNid] end
-            local function materialize_pinned_subtree(mKey)
-                local mObj = storeManifests and storeManifests[mKey]
-                if not mObj then return nil end
-                local mNid = M.node_id(mObj.name or mKey, mObj.version or "0", "pin-" .. util.short_hash(mKey, 8), mObj.profile_id or currentProfileId)
-                if nodes[mNid] then return mNid end
-                local childIds = {}
-                for _, rk in ipairs(mObj.runtime_deps or {}) do
-                    local cNid = materialize_pinned_subtree(rk)
-                    if cNid and not util.contains(childIds, cNid) then childIds[#childIds + 1] = cNid end
-                end
-                local mEntry = index.by_id[mObj.name]
-                local mDoc = mEntry and mEntry.doc or nil
-                local pNode = {
-                    node_id = mNid,
-                    port_id = mObj.name or mKey,
-                    rel_id = mObj.rel_id or (mEntry and mEntry.rel_id) or mKey,
-                    dir = mEntry and mEntry.dir or nil,
-                    root = mEntry and mEntry.root or nil,
-                    entry = mEntry,
-                    doc = mDoc,
-                    version = tostring(mObj.version or "0"),
-                    version_reqs = (mKey == activePinKey and parsed.version_req and parsed.version_req ~= "") and { parsed.version_req } or {},
-                    mode = tostring(mObj.mode or "default"),
-                    mode_def = (mDoc and mDoc.modes and mDoc.modes[mObj.mode]) or { name = mObj.mode, scope = mObj.scope or "store", portable = mObj.portable ~= false },
-                    features = util.deepcopy(mObj.features or {}),
-                    active_features = {},
-                    mode_feature_hash = "pin-" .. util.short_hash(mKey, 8),
-                    mode_feature_sig = "pin=" .. mKey,
-                    profile_id = mObj.profile_id or currentProfileId,
-                    exports_link_artifacts = (mObj.exports_link_artifacts ~= nil) and (mObj.exports_link_artifacts == true) or features.exports_link_artifacts(mDoc),
-                    cache_impact = mObj.cache_impact or (mDoc and mDoc.cache_impact) or "build",
-                    build_deps = {},
-                    runtime_deps = childIds,
-                    runtime_edge_reqs = {},
-                    reuse_manifest = mObj,
-                    args = util.deepcopy(mObj.args or {}),
-                    defines = util.deepcopy(mObj.defines or {}),
-                    ext_opts = util.deepcopy(mObj.ext_opts or {}),
-                    override = (mKey == activePinKey) and ov or {},
-                }
-                for _, f in ipairs(pNode.features) do pNode.active_features[f] = true end
-                nodes[mNid] = pNode
-                visited[mNid] = true
-                order[#order + 1] = pNode
-                return mNid
-            end
-            materialize_pinned_subtree(activePinKey)
-            return nodes[pinNid]
-        end
-
-        local storeModes = opts.store_modes or {}
-        local storeModePref = storeModes[resolvedId] or storeModes[entry.rel_id] or storeModes["*"]
-        local effMode = (pStackDepOv.mode) or parsed.mode or (capExtra and capExtra.mode) or ov.mode or storeModePref or opts.default_mode
-        local effFeats = util.concat(
-            parsed.features or {},
-            capExtra and capExtra.features or {},
-            ov.features or {}
-        )
-
-        -- Resolve mode & features FIRST so we know whether `scope == "system"` vs `"store"`
-        -- when validating buildable versions (prevents silently building `doc.version` under a fake version tag!).
-        local solved = features.resolve(doc, {
-            mode = effMode,
-            features = effFeats,
-            target_facts = currentFacts,
-            host_facts = hostFacts,
-        })
-
-        -- Deterministic multi-version selection (Boundary #62 & #83):
-        --   1. Explicit override / per-root diamond convergence pin (checked against `version_req`)
-        --   2. Exact `version_req` (e.g. `port@1.2.13`):
-        --      - For `scope == "store"`: MUST exist in `doc.version`, `doc.versions`, or `url_template`+`version_range`!
-        --      - For `scope == "system"`: validated against `doc.version_range` (and probed `actual_version` at bind time!).
-        --   3. Range `version_req` (e.g. `>=1.2.0,<1.3.0`): selected from catalog (default preferred, else highest).
-        --   4. Unconstrained -> canonical `doc.version` (Store history NEVER hijacks unconstrained ports!).
-        local effVer
-        local verReq = parsed.version_req
-        local exactReq = version.is_exact(verReq)
-        if solved.mode_def.scope == "system" then
-            -- A single machine can host MULTIPLE coexisting `external` installations (e.g.
-            -- `/usr/lib/llvm-17`, `/usr/lib/llvm-20`, `/usr/lib/llvm-23`, or `/usr/bin/7z` vs
-            -- `/opt/7z-26/7zz`). Keep exact requested version `exactReq` distinct when given
-            -- (and distinct `ext_root`/`ext_bin`/`ext_id` via `variantHash`), while verifying
-            -- probed `actual_version` against `doc.version_range` and ALL incoming `version_reqs`!
-            if exactReq and doc.version_range and doc.version_range ~= ""
-               and not version.satisfies(exactReq, doc.version_range) then
-                error("E_VERSION_UNSAT: requested version '" .. exactReq .. "' of '" .. resolvedId
-                      .. "' is outside supported version_range '" .. tostring(doc.version_range) .. "'")
-            end
-            if ov.version and ov.version ~= "" then
-                if verReq and verReq ~= "" and not version.satisfies(tostring(ov.version), verReq) then
-                    error("E_DIAMOND_VERSION_CONFLICT: port '" .. resolvedId .. "' pinned version '"
-                          .. tostring(ov.version) .. "' does not satisfy constraint '" .. verReq .. "'")
-                end
-                effVer = tostring(ov.version)
-                if not verReq or verReq == "" then verReq = effVer end
-            elseif exactReq then
-                effVer = exactReq
+        local function do_resolve_and_visit()
+            if parsed.is_capability then
+                resolvedId, capExtra, capCondState = resolve_capability(index, parsed, {
+                    target_facts = currentFacts,
+                    host_facts = hostFacts,
+                    node_overrides = opts._current_node_overrides,
+                    build_context_overrides = buildContextOverrides,
+                    bootstrap_subtree_overrides = bootstrapSubtreeOverrides,
+                    provider_stack = providerStack,
+                    cli_providers = opts.cli_providers,
+                    project_providers = opts.project_providers,
+                    store_providers = opts.store_providers,
+                    allow_pending_facts = allowPendingFacts,
+                    excluded_candidates = capExcluded,
+                })
+                capOrigin = parsed.id
             else
-                effVer = doc.version or "system"
+                resolvedId = M.resolve_id(index, parsed.id)
+                if not resolvedId then
+                    local sug = M.suggest(index, parsed.id, 5)
+                    local hint = (#sug > 0) and ("\nDid you mean:\n  - " .. table.concat(sug, "\n  - ")) or ""
+                    error("E_PORT_NOT_FOUND: port '" .. tostring(parsed.id) .. "' not found in configured --ports roots" .. hint)
+                end
             end
-        elseif ov.version and ov.version ~= "" then
-            effVer = tostring(ov.version)
-            if verReq and verReq ~= "" and not version.satisfies(effVer, verReq) then
-                error("E_DIAMOND_VERSION_CONFLICT: port '" .. resolvedId .. "' pinned version '"
-                      .. effVer .. "' does not satisfy constraint '" .. verReq .. "'")
-            end
-        elseif exactReq then
-            if not has_buildable_version_source(doc, solved.mode_def, exactReq) then
-                error("E_VERSION_UNSAT: requested version '" .. exactReq .. "' of '" .. resolvedId
-                      .. "' in mode='" .. solved.mode .. "' is not defined in `versions:` and port has no `url_template` "
-                      .. "(refusing to silently build default version '" .. tostring(doc.version) .. "' as '" .. exactReq .. "')")
-            end
-            effVer = exactReq
-        elseif verReq and verReq ~= "" and verReq ~= "*" then
-            local catVers, storeVers = catalog_versions(doc, resolvedId, currentProfileId)
-            effVer = version.select(catVers, { verReq }, doc.version)
-            if not effVer then
-                effVer = version.select(storeVers, { verReq }, nil)
-            end
-            if not effVer then
-                error("E_VERSION_UNSAT: no available version of '" .. resolvedId
-                      .. "' satisfies constraint '" .. verReq .. "' (catalog: "
-                      .. table.concat(catVers, ", ") .. ")")
-            end
-        else
-            effVer = doc.version or "0"
-        end
-        if solved.mode_def.scope ~= "system" and not has_buildable_version_source(doc, solved.mode_def, effVer) then
-            error("E_VERSION_UNSAT: resolved version '" .. effVer .. "' of '" .. resolvedId
-                  .. "' in mode='" .. solved.mode .. "' has no source entry in `versions:` and no `url_template`")
-        end
-        apply_version_source_override(doc, solved, effVer)
 
-        -- Boundary #43: `scope: system` modes (apt/dnf/brew/external) cannot be cross-built
-        -- for a different target profile than the host profile.
-        if solved.mode_def.scope == "system" and currentProfileId ~= hostProfileId then
-            error("E_CHANNEL_TRIPLET_MISMATCH: port '" .. resolvedId .. "' mode='" .. solved.mode
-                  .. "' has scope=system and cannot satisfy target profile '" .. tostring(currentProfileId)
-                  .. "' on host profile '" .. tostring(hostProfileId) .. "'")
-        end
-
-        local effArgs = util.concat(solved.args, ov.args or {})
-        local effDefines = util.concat(solved.defines, ov.defines or {})
-
-        -- Distinguish nodes cleanly across:
-        --   1. `mode_feature_hash` (mode + active features)
-        --   2. Custom `args` / `defines` overrides (prevents detail-setting collisions!)
-        --   3. Per-root diamond convergence overrides (prevents Root 1's `libcurl(zlib@1.2.13)`
-        --      from leaking into Root 2's `libcurl(zlib@1.3.1)` via `visited[nid]`!)
-        --   4. Active `provider_stack` frames for `@cap` deps (Boundary #11).
-        local variantParts = { solved.mode_feature_hash }
-        if #effArgs > 0 then
-            variantParts[#variantParts + 1] = "args=" .. table.concat(util.sorted_list(effArgs), ",")
-        end
-        if #effDefines > 0 then
-            variantParts[#variantParts + 1] = "defs=" .. table.concat(util.sorted_list(effDefines), ",")
-        end
-        if ovSig ~= "" then
-            variantParts[#variantParts + 1] = "ov=" .. ovSig
-        end
-        if next(pStackDepOv) ~= nil then
-            local bParts = {}
-            for _, bk in ipairs(util.keys(pStackDepOv)) do bParts[#bParts + 1] = bk .. "=" .. tostring(pStackDepOv[bk]) end
-            variantParts[#variantParts + 1] = "bov=" .. table.concat(bParts, ";")
-        end
-        if next(rOvMap) ~= nil then
-            local rParts = {}
-            for _, rk in ipairs(util.keys(rOvMap)) do
-                local rv = rOvMap[rk]
-                rParts[#rParts + 1] = rk .. ":" .. tostring(rv.version or "") .. ":" .. tostring(rv.mode or "")
-                                      .. ":" .. table.concat(util.sorted_list(rv.features or {}), "+")
+            local entry = index.by_id[resolvedId]
+            local doc = M.ensure_entry_doc(entry, opts)
+            if not doc then
+                error("E_PORT_INVALID: port '" .. resolvedId .. "' is missing features.yaml")
             end
-            variantParts[#variantParts + 1] = "rov=" .. table.concat(rParts, ";")
-        end
+            if strictLua then
+                local okLua, luaErr = M.check_behavior_lua(entry)
+                if not okLua then error(luaErr) end
+            end
+
+            -- Boundary #71: generic license policy gate (zero hardcoded license names in microkernel!)
+            if doc.raw and doc.raw.nonfree == true and not opts.allow_nonfree then
+                error("E_LICENSE_POLICY_DENIED: port '" .. resolvedId
+                      .. "' is marked nonfree (pass --allow-nonfree or configure license_policy)")
+            end
+            if type(opts.deny_licenses) == "table" and doc.license and doc.license ~= ""
+               and util.contains(opts.deny_licenses, doc.license) then
+                error("E_LICENSE_POLICY_DENIED: port '" .. resolvedId .. "' license '" .. doc.license .. "' is denied by policy")
+            end
+
+            -- Platform-independent pure-Lua/data plugins (`artifact_profile: none`) decouple their
+            -- physical identity from target ABI axes (breaks ABI plugin self-reference, §8.11/P0-04).
+            local effectiveProfileId = (doc.artifact_profile == "none") and "none" or currentProfileId
+            local effectiveFacts = (effectiveProfileId == "none") and {} or currentFacts
+            local reqOutput = parsed.output or (capExtra and capExtra.output) or "default"
+
+            -- Merge Store options + project/CLI overrides + active `provider_stack` bootstrap dep_overrides
+            -- + per-root link-closure convergence overrides (isolated per root!).
+            local storeOptMap = opts.store_options or {}
+            local stOv = storeOptMap[resolvedId] or storeOptMap[entry.rel_id] or {}
+            local baseOv = overrides[resolvedId] or overrides[entry.rel_id] or {}
+            local rOvMap = rootOverrides[currentRootIdx] or {}
+            local rOv = rOvMap[resolvedId .. "/" .. effectiveProfileId] or rOvMap[resolvedId] or {}
+            local pStackDepOv = {}
+            for _, frame in ipairs(providerStack) do
+                if type(frame._dep_overrides) == "table" then
+                    local hit = frame._dep_overrides[resolvedId] or frame._dep_overrides[entry.rel_id]
+                    if type(hit) == "table" then
+                        pStackDepOv = util.merge(pStackDepOv, hit)
+                    end
+                end
+            end
+            local ov = util.merge(stOv, baseOv, rOv, pStackDepOv)
+            local ovSig = canonical_override_sig(ov)
+            local extOpts = nil
+            for _, field in ipairs({ "ext_root", "ext_bin", "ext_id", "ext_pkg" }) do
+                if ov[field] ~= nil and tostring(ov[field]) ~= "" then
+                    extOpts = extOpts or {}
+                    extOpts[field] = tostring(ov[field])
+                end
+            end
+
+            -- Tier 0 Static `ArtifactNode(PendingValidation)` Pruning (§8.11 Contract 2):
+            -- Exact Installed Artifact Pins (`--pin` > project `pins:` > Store `pins:`) AND
+            -- explicitly accepted `BootstrapRoots` prune historical `build_deps` BEFORE expansion!
+            local activePinKey = nil
+            local isHardPin = false
+            if next(pStackDepOv) == nil and not opts.force then
+                for _, pmap in ipairs({ opts.cli_pins, opts.project_pins, opts.store_pins }) do
+                    if type(pmap) == "table" then
+                        local pk = pmap[resolvedId] or pmap[entry.rel_id]
+                        if type(pk) == "string" and pk ~= "" then
+                            activePinKey = pk
+                            isHardPin = true
+                            break
+                        end
+                    end
+                end
+                if not activePinKey and type(storeBootstrapRoots) == "table" then
+                    local bk = storeBootstrapRoots[resolvedId] or storeBootstrapRoots[entry.rel_id]
+                    if type(bk) == "string" and bk ~= "" and storeManifests and storeManifests[bk]
+                       and storeManifests[bk].install_state ~= "retired" then
+                        activePinKey = bk
+                        isHardPin = false
+                    end
+                end
+            end
+            if activePinKey then
+                local pm = storeManifests and storeManifests[activePinKey] or nil
+                if not pm or pm.install_state == "retired" then
+                    error("E_PIN_NOT_FOUND: pinned manifest key '" .. activePinKey .. "' for '" .. resolvedId
+                          .. "' is not installed or is retired in store")
+                end
+                if pm.name ~= resolvedId then
+                    error("E_PIN_MISMATCH: pinned manifest '" .. activePinKey .. "' belongs to '"
+                          .. tostring(pm.name) .. "', expected '" .. resolvedId .. "'")
+                end
+                local okCl, errCl = busMod.verify_runtime_closure(storeManifests, activePinKey)
+                if not okCl then
+                    error("E_BROKEN_PLUGIN_DEPENDENCY: pinned manifest '" .. activePinKey .. "' has broken closure: " .. tostring(errCl))
+                end
+                if pm.profile_id and pm.profile_id ~= "" and pm.profile_id ~= "host" and pm.profile_id ~= "none"
+                   and effectiveProfileId ~= "none" and pm.profile_id ~= effectiveProfileId then
+                    error("E_CHANNEL_TRIPLET_MISMATCH: pinned manifest '" .. activePinKey .. "' has profile '"
+                          .. tostring(pm.profile_id) .. "', required '" .. tostring(effectiveProfileId) .. "'")
+                end
+                if pm.scope == "system" then
+                    if currentHostId and pm.host_id and pm.host_id ~= "" and pm.host_id ~= currentHostId then
+                        error("E_SYSTEM_PACKAGE_DRIFT: pinned system manifest '" .. activePinKey
+                              .. "' belongs to host '" .. tostring(pm.host_id) .. "', current host is '" .. currentHostId .. "'")
+                    end
+                    for _, lp in ipairs(pm.liveness_paths or {}) do
+                        if not fs.exists(lp) then
+                            error("E_SYSTEM_PACKAGE_DRIFT: pinned system manifest '" .. activePinKey .. "' missing host path: " .. tostring(lp))
+                        end
+                    end
+                end
+                local pinVer = pm.actual_version or pm.version or "0"
+                if parsed.version_req and parsed.version_req ~= "" and parsed.version_req ~= "*"
+                   and not version.satisfies(pinVer, parsed.version_req, doc.version_scheme)
+                   and not version.satisfies(pm.version or "0", parsed.version_req, doc.version_scheme) then
+                    error("E_DIAMOND_VERSION_CONFLICT: pinned manifest '" .. activePinKey .. "' (version=" .. tostring(pinVer)
+                          .. ") does not satisfy required constraint '" .. tostring(parsed.version_req) .. "'")
+                end
+                if #(parsed.features or {}) > 0 then
+                    local mf = {}
+                    for _, f in ipairs(pm.features or {}) do mf[f] = true end
+                    for _, rf in ipairs(parsed.features) do
+                        if rf:sub(1, 1) == "-" then
+                            if mf[rf:sub(2)] then
+                                error("E_DIAMOND_FEATURE_CONFLICT: pinned manifest '" .. activePinKey .. "' has forbidden feature '" .. rf:sub(2) .. "'")
+                            end
+                        else
+                            local cf = rf:sub(1, 1) == "+" and rf:sub(2) or rf
+                            if not mf[cf] then
+                                error("E_DIAMOND_FEATURE_CONFLICT: pinned manifest '" .. activePinKey .. "' is missing required feature '" .. cf .. "'")
+                            end
+                        end
+                    end
+                end
+                local pinNid = M.node_id(resolvedId, pm.version or "0", "pin-" .. util.short_hash(activePinKey, 12), pm.profile_id or effectiveProfileId)
+                if visited[pinNid] then return nodes[pinNid] end
+                local pinInStack = {}
+                local function materialize_pinned_subtree(mKey)
+                    if pinInStack[mKey] then
+                        error("E_DEPENDENCY_CYCLE: corrupted manifest cycle detected in pinned closure at '" .. tostring(mKey) .. "'")
+                    end
+                    local mObj = storeManifests and storeManifests[mKey]
+                    if not mObj then return nil end
+                    local mNid = M.node_id(mObj.name or mKey, mObj.version or "0", "pin-" .. util.short_hash(mKey, 12), mObj.profile_id or effectiveProfileId)
+                    if nodes[mNid] then return mNid end
+                    pinInStack[mKey] = true
+                    local childRtIds = {}
+                    for _, rk in ipairs(mObj.runtime_deps or {}) do
+                        local cNid = materialize_pinned_subtree(rk)
+                        if cNid and not util.contains(childRtIds, cNid) then childRtIds[#childRtIds + 1] = cNid end
+                    end
+                    local childConIds = {}
+                    for _, ck in ipairs(mObj.consume_deps or {}) do
+                        local cNid = materialize_pinned_subtree(ck)
+                        if cNid and not util.contains(childConIds, cNid) then childConIds[#childConIds + 1] = cNid end
+                    end
+                    pinInStack[mKey] = nil
+                    local mEntry = index.by_id[mObj.name]
+                    local mDoc = mEntry and mEntry.doc or nil
+                    local pNode = {
+                        node_id = mNid,
+                        node_kind = "artifact",
+                        solve_state = "resolved",
+                        validation_state = "pending_validation",
+                        fixed_edges = isHardPin,
+                        port_id = mObj.name or mKey,
+                        rel_id = mObj.rel_id or (mEntry and mEntry.rel_id) or mKey,
+                        dir = mEntry and mEntry.dir or nil,
+                        root = mEntry and mEntry.root or nil,
+                        entry = mEntry,
+                        doc = mDoc,
+                        version = tostring(mObj.version or "0"),
+                        version_reqs = (mKey == activePinKey and parsed.version_req and parsed.version_req ~= "") and { parsed.version_req } or {},
+                        mode = tostring(mObj.mode or "default"),
+                        mode_def = (mDoc and mDoc.modes and mDoc.modes[mObj.mode]) or { name = mObj.mode, scope = mObj.scope or "store", portable = mObj.portable ~= false },
+                        features = util.deepcopy(mObj.features or {}),
+                        active_features = {},
+                        mode_feature_hash = "pin-" .. util.short_hash(mKey, 12),
+                        mode_feature_sig = "pin=" .. mKey,
+                        effective_input_hash = "pin-" .. util.short_hash(mKey, 12),
+                        request_variant_hash = "pin-" .. util.short_hash(mKey, 12),
+                        profile_id = mObj.profile_id or effectiveProfileId,
+                        requested_output = mObj.output_name or reqOutput,
+                        outputs = mDoc and mDoc.outputs or { mObj.output_name or "default" },
+                        exports_link_artifacts = (mObj.exports_link_artifacts ~= nil) and (mObj.exports_link_artifacts == true) or features.exports_link_artifacts(mDoc),
+                        cache_impact = mObj.cache_impact or (mDoc and mDoc.cache_impact) or "build",
+                        hermetic = (mObj.hermetic ~= false),
+                        build_deps = {},
+                        consume_deps = childConIds,
+                        runtime_deps = childRtIds,
+                        runtime_edge_reqs = {},
+                        consume_edge_reqs = {},
+                        runtime_contracts = util.deepcopy(mObj.runtime_contracts or {}),
+                        required_abi_axes = {},
+                        dep_aliases = {},
+                        dep_edges = {},
+                        pinned_manifest = mObj,
+                        reuse_manifest = mObj,
+                        args = util.deepcopy(mObj.args or {}),
+                        defines = util.deepcopy(mObj.defines or {}),
+                        ext_opts = util.deepcopy(mObj.ext_opts or {}),
+                        override_sig = mObj.override_sig or "",
+                        override = (mKey == activePinKey) and ov or {},
+                    }
+                    for _, f in ipairs(pNode.features) do pNode.active_features[f] = true end
+                    nodes[mNid] = pNode
+                    visited[mNid] = true
+                    order[#order + 1] = pNode
+                    return mNid
+                end
+                materialize_pinned_subtree(activePinKey)
+                return nodes[pinNid]
+            end
+
+            local storeModes = opts.store_modes or {}
+            local storeModePref = storeModes[resolvedId] or storeModes[entry.rel_id] or storeModes["*"]
+            local effMode = (pStackDepOv.mode) or parsed.mode or (capExtra and capExtra.mode) or ov.mode or storeModePref or opts.default_mode
+            local effFeats = util.concat(
+                parsed.features or {},
+                capExtra and capExtra.features or {},
+                ov.features or {}
+            )
+
+            -- Resolve mode & features FIRST (with 3-valued `when` support when `allowPendingFacts`).
+            local solved = features.resolve(doc, {
+                mode = effMode,
+                features = effFeats,
+                target_facts = effectiveFacts,
+                host_facts = hostFacts,
+                allow_unknown = allowPendingFacts,
+            })
+
+            -- Mode-level `artifact_profile: none` override check.
+            if solved.mode_def.artifact_profile == "none" then
+                effectiveProfileId = "none"
+                effectiveFacts = {}
+            end
+
+            -- Validate requested output exists in `doc.outputs`.
+            if reqOutput ~= "default" and type(doc.outputs) == "table" and not util.contains(doc.outputs, reqOutput) then
+                error("E_PORT_INVALID: port '" .. resolvedId .. "' does not declare output '" .. tostring(reqOutput)
+                      .. "' (available: " .. table.concat(doc.outputs, ", ") .. ")")
+            end
+
+            -- Deterministic multi-version selection (Boundary #62 & #83).
+            local effVer
+            local verReq = parsed.version_req
+            local exactReq = version.is_exact(verReq)
+            local vScheme = doc.version_scheme
+            if solved.mode_def.scope == "system" then
+                if exactReq and doc.version_range and doc.version_range ~= ""
+                   and not version.satisfies(exactReq, doc.version_range, vScheme) then
+                    error("E_VERSION_UNSAT: requested version '" .. exactReq .. "' of '" .. resolvedId
+                          .. "' is outside supported version_range '" .. tostring(doc.version_range) .. "'")
+                end
+                if ov.version and ov.version ~= "" then
+                    if verReq and verReq ~= "" and not version.satisfies(tostring(ov.version), verReq, vScheme) then
+                        error("E_DIAMOND_VERSION_CONFLICT: port '" .. resolvedId .. "' pinned version '"
+                              .. tostring(ov.version) .. "' does not satisfy constraint '" .. verReq .. "'")
+                    end
+                    effVer = tostring(ov.version)
+                    if not verReq or verReq == "" then verReq = effVer end
+                elseif exactReq then
+                    effVer = exactReq
+                else
+                    effVer = doc.version or "system"
+                end
+            elseif ov.version and ov.version ~= "" then
+                effVer = tostring(ov.version)
+                if verReq and verReq ~= "" and not version.satisfies(effVer, verReq, vScheme) then
+                    error("E_DIAMOND_VERSION_CONFLICT: port '" .. resolvedId .. "' pinned version '"
+                          .. effVer .. "' does not satisfy constraint '" .. verReq .. "'")
+                end
+            elseif exactReq then
+                if not has_buildable_version(doc, solved.mode_def, exactReq) then
+                    error("E_VERSION_UNSAT: requested version '" .. exactReq .. "' of '" .. resolvedId
+                          .. "' in mode='" .. solved.mode .. "' is not defined in `versions:` and port has no version template "
+                          .. "(refusing to silently build default version '" .. tostring(doc.version) .. "' as '" .. exactReq .. "')")
+                end
+                effVer = exactReq
+            elseif verReq and verReq ~= "" and verReq ~= "*" then
+                local catVers, storeVers = catalog_versions(doc, resolvedId, effectiveProfileId)
+                effVer = version.select(catVers, { verReq }, doc.version, vScheme)
+                if not effVer then
+                    effVer = version.select(storeVers, { verReq }, nil, vScheme)
+                end
+                if not effVer then
+                    error("E_VERSION_UNSAT: no available version of '" .. resolvedId
+                          .. "' satisfies constraint '" .. verReq .. "' (catalog: "
+                          .. table.concat(catVers, ", ") .. ")")
+                end
+            else
+                effVer = doc.version or "0"
+            end
+            if solved.mode_def.scope ~= "system" and not has_buildable_version(doc, solved.mode_def, effVer) then
+                error("E_VERSION_UNSAT: resolved version '" .. effVer .. "' of '" .. resolvedId
+                      .. "' in mode='" .. solved.mode .. "' has no entry in `versions:` and no version template")
+            end
+            apply_version_entry_override(doc, solved, effVer)
+
+            -- Boundary #43: `scope: system` modes cannot satisfy a different target profile UNLESS
+            -- the mode explicitly declares `artifact_profile: target` (e.g. host-installed cross SDK).
+            if solved.mode_def.scope == "system"
+               and effectiveProfileId ~= hostProfileId
+               and effectiveProfileId ~= "none"
+               and solved.mode_def.artifact_profile ~= "target" then
+                error("E_CHANNEL_TRIPLET_MISMATCH: port '" .. resolvedId .. "' mode='" .. solved.mode
+                      .. "' has scope=system and cannot satisfy target profile '" .. tostring(effectiveProfileId)
+                      .. "' on host profile '" .. tostring(hostProfileId) .. "'")
+            end
+
+            local effArgs = util.concat(solved.args, ov.args or {})
+            local effDefines = util.concat(solved.defines, ov.defines or {})
+
+            -- 3-Layer Identity Separation (§8.11 Contract 1 & §8.12 Model 1):
+            --   1. `effective_input_hash`: ONLY genuine Derivation build inputs (mode, features,
+            --      args, defines, override_sig). NEVER contains `output` (all sibling outputs
+            --      share ONE `DerivationKey`!), unrelated `rOvMap`, or `transport` bindings!
+            --   2. `request_variant_hash`: planning-scoped disambiguator for `PlanNodeId` (includes
+            --      `output`, root convergence scope, and active `provider_stack`).
+            local effectiveInputHash = util.canonical_hash("gcpkg.effective_input.v1", {
+                mode = solved.mode,
+                features = util.sorted_list(solved.active_list or {}),
+                args = util.sorted_list(effArgs),
+                defines = util.sorted_list(effDefines),
+                override_sig = ovSig,
+            }):sub(1, 16)
+
+            local planningCtx = { effective = effectiveInputHash }
+            if reqOutput ~= "default" then
+                planningCtx.output = reqOutput
+            end
+            if next(pStackDepOv) ~= nil then
+                local bMap = {}
+                for _, bk in ipairs(util.keys(pStackDepOv)) do bMap[bk] = tostring(pStackDepOv[bk]) end
+                planningCtx.bov = bMap
+            end
+            if next(rOvMap) ~= nil then
+                local rMap = {}
+                for _, rk in ipairs(util.keys(rOvMap)) do
+                    local rv = rOvMap[rk]
+                    rMap[rk] = tostring(rv.version or "") .. ":" .. tostring(rv.mode or "")
+                               .. ":" .. table.concat(util.sorted_list(rv.features or {}), "+")
+                end
+                planningCtx.rov = rMap
+            end
             if #providerStack > 0 then
                 local flat = {}
                 for _, frame in ipairs(providerStack) do
@@ -1231,248 +1446,339 @@ function M.plan(index, requests, opts)
                         end
                     end
                 end
-                local hasCapDep = false
-                for _, d in ipairs(solved.build_deps) do if d.is_capability then hasCapDep = true; break end end
-                if not hasCapDep then
-                    for _, d in ipairs(solved.runtime_deps) do if d.is_capability then hasCapDep = true; break end end
+                local hasCapOrDepOv = false
+                for _, list in ipairs({ solved.build_deps, solved.consume_deps or {}, solved.runtime_deps }) do
+                    for _, d in ipairs(list) do
+                        if d.is_capability or flat["dep:" .. d.id] then hasCapOrDepOv = true; break end
+                    end
+                    if hasCapOrDepOv then break end
                 end
-                local hasDepOv = false
-                for _, d in ipairs(solved.runtime_deps) do
-                    if flat["dep:" .. d.id] then hasDepOv = true; break end
-                end
-                if hasCapDep or hasDepOv then
-                    local parts = {}
-                    for _, k in ipairs(util.keys(flat)) do parts[#parts + 1] = k .. "=" .. tostring(flat[k]) end
-                    variantParts[#variantParts + 1] = "pstack=" .. table.concat(parts, ";")
+                if hasCapOrDepOv then
+                    planningCtx.pstack = flat
                 end
             end
-        local variantHash = (#variantParts == 1) and variantParts[1]
-                            or util.short_hash(table.concat(variantParts, "|"), 8)
 
-        local nid = M.node_id(resolvedId, effVer, variantHash, currentProfileId)
-        if visited[nid] then
-            local prevNode = nodes[nid]
-            if verReq and verReq ~= "" and verReq ~= "*" and prevNode then
-                prevNode.version_reqs = prevNode.version_reqs or {}
-                if not util.contains(prevNode.version_reqs, verReq) then
-                    prevNode.version_reqs[#prevNode.version_reqs + 1] = verReq
-                end
-                -- Static contradiction check for `scope == "system"` nodes receiving two incompatible exact pins:
-                if prevNode.mode_def and prevNode.mode_def.scope == "system" then
-                    local exactSeen = nil
-                    for _, rq in ipairs(prevNode.version_reqs) do
-                        local ex = version.is_exact(rq)
-                        if ex then
-                            if exactSeen and version.compare(exactSeen, ex) ~= 0 then
-                                error("E_DIAMOND_VERSION_CONFLICT: system port '" .. resolvedId
-                                      .. "' received incompatible exact version constraints: " .. exactSeen .. " vs " .. ex)
-                            end
-                            exactSeen = ex
-                        end
+            local requestVariantHash = (planningCtx.output == nil and planningCtx.bov == nil and planningCtx.rov == nil and planningCtx.pstack == nil)
+                and effectiveInputHash
+                or util.canonical_hash("gcpkg.request_variant.v1", planningCtx):sub(1, 16)
+
+            local nid = M.node_id(resolvedId, effVer, requestVariantHash, effectiveProfileId)
+            if visited[nid] then
+                local prevNode = nodes[nid]
+                if verReq and verReq ~= "" and verReq ~= "*" and prevNode then
+                    prevNode.version_reqs = prevNode.version_reqs or {}
+                    if not util.contains(prevNode.version_reqs, verReq) then
+                        prevNode.version_reqs[#prevNode.version_reqs + 1] = verReq
                     end
-                    if exactSeen then
+                    if prevNode.mode_def and prevNode.mode_def.scope == "system" then
+                        local exactSeen = nil
                         for _, rq in ipairs(prevNode.version_reqs) do
-                            if not version.satisfies(exactSeen, rq) then
-                                error("E_DIAMOND_VERSION_CONFLICT: system port '" .. resolvedId
-                                      .. "' version '" .. exactSeen .. "' violates sibling constraint '" .. rq .. "'")
+                            local ex = version.is_exact(rq)
+                            if ex then
+                                if exactSeen and version.compare(exactSeen, ex, vScheme) ~= 0 then
+                                    error("E_DIAMOND_VERSION_CONFLICT: system port '" .. resolvedId
+                                          .. "' received incompatible exact version constraints: " .. exactSeen .. " vs " .. ex)
+                                end
+                                exactSeen = ex
+                            end
+                        end
+                        if exactSeen then
+                            for _, rq in ipairs(prevNode.version_reqs) do
+                                if not version.satisfies(exactSeen, rq, vScheme) then
+                                    error("E_DIAMOND_VERSION_CONFLICT: system port '" .. resolvedId
+                                          .. "' version '" .. exactSeen .. "' violates sibling constraint '" .. rq .. "'")
+                                end
+                            end
+                        end
+                        if prevNode.reuse_manifest then
+                            local actual = prevNode.reuse_manifest.actual_version or prevNode.reuse_manifest.version
+                            if actual and not version.satisfies(actual, verReq, vScheme) then
+                                error("E_CHANNEL_VERSION_MISMATCH: installed system '" .. resolvedId
+                                      .. "' has host version " .. tostring(actual)
+                                      .. " which does not satisfy required constraint '" .. verReq
+                                      .. "' (use `[mode=source]` to build the required version)")
                             end
                         end
                     end
-                    -- If `prevNode` was marked reusable, verify its installed `actual_version` satisfies the new `verReq`!
-                    if prevNode.reuse_manifest then
-                        local actual = prevNode.reuse_manifest.actual_version or prevNode.reuse_manifest.version
-                        if actual and not version.satisfies(actual, verReq) then
-                            error("E_CHANNEL_VERSION_MISMATCH: installed system '" .. resolvedId
-                                  .. "' has host version " .. tostring(actual)
-                                  .. " which does not satisfy required constraint '" .. verReq
-                                  .. "' (use `[mode=source]` to build the required version)")
-                        end
-                    end
                 end
+                return prevNode
             end
-            return prevNode
-        end
-        if visiting[nid] then
-            error("E_DEPENDENCY_CYCLE: cyclic dependency detected at node '" .. nid .. "'")
-        end
-        visiting[nid] = true
+            if visiting[nid] then
+                error("E_DEPENDENCY_CYCLE: cyclic dependency detected at node '" .. nid .. "'")
+            end
+            visiting[nid] = true
 
-        -- Push Nix-style `provider_stack` frame for ALL capabilities provided by this node
-        -- (BOTH when entered via `@cap` AND when entered directly!) so self-hosting installs
-        -- with `--provider @cap=<self>[mode=source]` NEVER self-cycle!
-        local pushedFrame = false
-        if capOrigin or (type(doc.provides) == "table" and #doc.provides > 0) then
-            local frame = {}
-            if capOrigin then
-                local fbMain = find_stage0_fallback(capOrigin, entry, solved)
-                if fbMain then frame[capOrigin] = fbMain end
-            end
-            for _, item in ipairs(doc.provides or {}) do
-                local c = type(item) == "string" and item or (type(item) == "table" and item.cap)
-                if type(c) == "string" and c ~= "" and not frame[c] then
-                    local fb = find_stage0_fallback(c, entry, solved)
-                    if fb then frame[c] = fb end
+            -- Push Nix-style `provider_stack` frame for ALL capabilities provided by this node.
+            local pushedFrame = false
+            if capOrigin or (type(doc.provides) == "table" and #doc.provides > 0) then
+                local frame = {}
+                if capOrigin then
+                    local fbMain = find_stage0_fallback(capOrigin, entry, solved)
+                    if fbMain then frame[capOrigin] = fbMain end
                 end
-            end
-            local depOv = (solved.mode_def and solved.mode_def.stage0_dep_overrides) or doc.stage0_dep_overrides
-            if type(depOv) == "table" and next(depOv) ~= nil then
-                frame._dep_overrides = util.deepcopy(depOv)
-                -- When an adapter plugin itself is the Stage-0 fallback (via `stage0_dep_overrides`
-                -- switching its backing port to `mode=external`), map its own caps back to `entry.id`
-                -- inside the frame so its `runtime_deps` (building from source) resolve `@cap` to the
-                -- distinct Stage-0 bootstrap variant of this same plugin!
                 for _, item in ipairs(doc.provides or {}) do
                     local c = type(item) == "string" and item or (type(item) == "table" and item.cap)
                     if type(c) == "string" and c ~= "" and not frame[c] then
-                        frame[c] = entry.id
+                        local fb = find_stage0_fallback(c, entry, solved)
+                        if fb then frame[c] = fb end
                     end
                 end
-            end
-            if next(frame) ~= nil then
-                providerStack[#providerStack + 1] = frame
-                pushedFrame = true
-            end
-        end
-
-        local prevOverrides = opts._current_node_overrides
-        opts._current_node_overrides = solved.provider_overrides
-
-        local buildDepIds = {}
-        local runtimeDepIds = {}
-        local runtimeDepNodes = {}
-        local runtimeEdgeReqs = {} -- childNodeId -> list of version_req strings
-
-        local removeSet = {}
-        for _, r in ipairs(ov.remove_dependencies or {}) do removeSet[tostring(r)] = true end
-
-        local function is_removed(spec)
-            return removeSet[spec.id] or removeSet[spec.raw]
-        end
-
-        local function record_rt(child, spec)
-            if not util.contains(runtimeDepIds, child.node_id) then
-                runtimeDepIds[#runtimeDepIds + 1] = child.node_id
-                runtimeDepNodes[#runtimeDepNodes + 1] = child
-            end
-            if spec and spec.version_req and spec.version_req ~= "" then
-                local list = runtimeEdgeReqs[child.node_id]
-                if not list then list = {}; runtimeEdgeReqs[child.node_id] = list end
-                list[#list + 1] = spec.version_req
-            end
-        end
-
-        -- 1. Visit `runtime_dependencies` FIRST (binds to `currentProfileId` + `currentFacts`).
-        for _, rSpec in ipairs(solved.runtime_deps) do
-            if not is_removed(rSpec) then
-                local child = visit_spec(rSpec, currentProfileId, currentFacts, nil)
-                record_rt(child, rSpec)
-            end
-        end
-
-        -- Classify shorthand `dependencies` so runtime link deps are visited before reuse check.
-        local compatBuildSpecs = {}
-        for _, cSpec in ipairs(solved.compat_deps) do
-            if not is_removed(cSpec) then
-                local targetIsLink = true
-                if not cSpec.is_capability then
-                    local cid = M.resolve_id(index, cSpec.id)
-                    if cid and index.by_id[cid] then
-                        targetIsLink = features.exports_link_artifacts(index.by_id[cid].doc)
-                    end
-                else
-                    targetIsLink = false
-                end
-                if targetIsLink then
-                    local child = visit_spec(cSpec, currentProfileId, currentFacts, nil)
-                    record_rt(child, cSpec)
-                else
-                    compatBuildSpecs[#compatBuildSpecs + 1] = cSpec
-                end
-            end
-        end
-
-        -- Project-level `add_dependencies` override (Boundary #78).
-        for _, extraRaw in ipairs(ov.add_dependencies or {}) do
-            local eSpec = features.parse_dep_spec(extraRaw)
-            local child = visit_spec(eSpec, currentProfileId, currentFacts, nil)
-            record_rt(child, eSpec)
-        end
-
-        -- 2. Installed-fresh `build_deps` pruning: if this exact node & all its runtime_deps
-        -- are ALREADY installed & up-to-date in `opts.store`, skip expanding `build_deps` so
-        -- Stage-0 `external` bootstrap tools are NEVER re-pulled once Stage-2 source providers
-        -- have replaced them!
-        local reuseManifest = find_fresh_installed_manifest(entry, resolvedId, effVer, verReq, solved, effArgs, effDefines, ovSig, currentProfileId, runtimeDepNodes)
-        if not reuseManifest then
-            -- Crossing a `build_deps` boundary enters an independent host build subtree:
-            -- NEVER let the target root's `runtime_deps` diamond convergence `rootOverrides`
-            -- leak into build plugins/tools!
-            local savedRootIdx = currentRootIdx
-            currentRootIdx = 0
-            local okB, bErr = pcall(function()
-                for _, bSpec in ipairs(solved.build_deps) do
-                    if not is_removed(bSpec) then
-                        local child = visit_spec(bSpec, hostProfileId, hostFacts, nil)
-                        if not util.contains(buildDepIds, child.node_id) then
-                            buildDepIds[#buildDepIds + 1] = child.node_id
+                local depOv = (solved.mode_def and solved.mode_def.stage0_dep_overrides) or doc.stage0_dep_overrides
+                if type(depOv) == "table" and next(depOv) ~= nil then
+                    frame._dep_overrides = util.deepcopy(depOv)
+                    for _, item in ipairs(doc.provides or {}) do
+                        local c = type(item) == "string" and item or (type(item) == "table" and item.cap)
+                        if type(c) == "string" and c ~= "" and not frame[c] then
+                            frame[c] = entry.id
                         end
                     end
                 end
-                for _, cSpec in ipairs(compatBuildSpecs) do
-                    local child = visit_spec(cSpec, hostProfileId, hostFacts, nil)
-                    if not util.contains(buildDepIds, child.node_id) then
-                        buildDepIds[#buildDepIds + 1] = child.node_id
-                    end
+                if next(frame) ~= nil then
+                    providerStack[#providerStack + 1] = frame
+                    pushedFrame = true
                 end
-            end)
-            currentRootIdx = savedRootIdx
-            if not okB then
+            end
+
+            -- Split `provider_overrides` by declared scope (`self` | `build_context` | `bootstrap_subtree`).
+            local selfOv, buildCtxOv, bootSubOv = {}, {}, {}
+            for k, v in pairs(solved.provider_overrides or {}) do
+                local sc = (type(v) == "table" and v.scope) or "self"
+                if sc == "build_context" then
+                    buildCtxOv[k] = v
+                elseif sc == "bootstrap_subtree" then
+                    bootSubOv[k] = v
+                else
+                    selfOv[k] = v
+                end
+            end
+            local pushedBootOv = false
+            if next(bootSubOv) ~= nil then
+                bootstrapSubtreeOverrides[#bootstrapSubtreeOverrides + 1] = bootSubOv
+                pushedBootOv = true
+            end
+            local prevOverrides = opts._current_node_overrides
+            opts._current_node_overrides = selfOv
+
+            local buildDepIds = {}
+            local consumeDepIds = {}
+            local consumeDepNodes = {}
+            local consumeEdgeReqs = {}
+            local runtimeDepIds = {}
+            local runtimeDepNodes = {}
+            local runtimeEdgeReqs = {}
+            local depAliases = {}
+            local depEdges = {}
+
+            local removeSet = {}
+            for _, r in ipairs(ov.remove_dependencies or {}) do removeSet[tostring(r)] = true end
+
+            local function is_removed(spec)
+                return removeSet[spec.id] or removeSet[spec.raw]
+            end
+
+            local function record_alias(spec, child)
+                if spec and spec.as and spec.as ~= "" then
+                    depAliases[spec.as] = child.node_id
+                end
+            end
+
+            local function record_edge(usage, spec, child, edgeProfId)
+                depEdges[#depEdges + 1] = {
+                    target = child.node_id,
+                    usage = usage,
+                    profile = spec.profile or edgeProfId,
+                    output = spec.output or child.requested_output or "default",
+                    visibility = spec.visibility or "private",
+                    as = spec.as,
+                    cap_origin = spec.is_capability and spec.id or nil,
+                    version_req = spec.version_req,
+                }
+                record_alias(spec, child)
+            end
+
+            local function record_rt(child, spec, edgeProfId)
+                if not util.contains(runtimeDepIds, child.node_id) then
+                    runtimeDepIds[#runtimeDepIds + 1] = child.node_id
+                    runtimeDepNodes[#runtimeDepNodes + 1] = child
+                end
+                if spec and spec.version_req and spec.version_req ~= "" then
+                    local list = runtimeEdgeReqs[child.node_id]
+                    if not list then list = {}; runtimeEdgeReqs[child.node_id] = list end
+                    list[#list + 1] = spec.version_req
+                end
+                record_edge("runtime", spec, child, edgeProfId)
+            end
+
+            local function record_consume(child, spec, edgeProfId)
+                if not util.contains(consumeDepIds, child.node_id) then
+                    consumeDepIds[#consumeDepIds + 1] = child.node_id
+                    consumeDepNodes[#consumeDepNodes + 1] = child
+                end
+                if spec and spec.version_req and spec.version_req ~= "" then
+                    local list = consumeEdgeReqs[child.node_id]
+                    if not list then list = {}; consumeEdgeReqs[child.node_id] = list end
+                    list[#list + 1] = spec.version_req
+                end
+                record_edge("consume", spec, child, edgeProfId)
+            end
+
+            local function cleanup_stacks()
                 opts._current_node_overrides = prevOverrides
+                if pushedBootOv then bootstrapSubtreeOverrides[#bootstrapSubtreeOverrides] = nil end
                 if pushedFrame then providerStack[#providerStack] = nil end
                 visiting[nid] = nil
-                error(bErr, 0)
+            end
+
+            local okSub, subErr = pcall(function()
+                -- 1. Visit `runtime_dependencies` FIRST.
+                for _, rSpec in ipairs(solved.runtime_deps or {}) do
+                    if not is_removed(rSpec) then
+                        local ep, ef = resolve_edge_profile(rSpec.profile, currentProfileId, currentFacts)
+                        local child = visit_spec(rSpec, ep, ef, nil)
+                        record_rt(child, rSpec, ep)
+                    end
+                end
+
+                -- 2. Visit `consume_dependencies` (downstream development consumption closure, §8.12 Model 2).
+                for _, cSpec in ipairs(solved.consume_deps or {}) do
+                    if not is_removed(cSpec) then
+                        local ep, ef = resolve_edge_profile(cSpec.profile or "target", currentProfileId, currentFacts)
+                        local child = visit_spec(cSpec, ep, ef, nil)
+                        record_consume(child, cSpec, ep)
+                    end
+                end
+
+                -- Project-level `add_dependencies` override (Boundary #78).
+                for _, extraRaw in ipairs(ov.add_dependencies or {}) do
+                    local eSpec = features.parse_dep_spec(extraRaw)
+                    local ep, ef = resolve_edge_profile(eSpec.profile, currentProfileId, currentFacts)
+                    local child = visit_spec(eSpec, ep, ef, nil)
+                    record_rt(child, eSpec, ep)
+                end
+
+                -- 3. Installed-fresh `build_deps` pruning (strictly validated by `matches_derivation`).
+                local reuseManifest = find_fresh_installed_manifest(
+                    entry, resolvedId, effVer, verReq, solved, effArgs, effDefines, ovSig,
+                    effectiveProfileId, runtimeDepNodes, consumeDepNodes, reqOutput
+                )
+                if not reuseManifest then
+                    local pushedBuildOv = false
+                    if next(buildCtxOv) ~= nil then
+                        buildContextOverrides[#buildContextOverrides + 1] = buildCtxOv
+                        pushedBuildOv = true
+                    end
+                    local savedRootIdx = currentRootIdx
+                    local okB, bErr = pcall(function()
+                        for _, bSpec in ipairs(solved.build_deps or {}) do
+                            if not is_removed(bSpec) then
+                                local edgeProf = bSpec.profile or "host"
+                                local ep, ef
+                                if edgeProf == "target" then
+                                    ep, ef = currentProfileId, currentFacts
+                                    currentRootIdx = savedRootIdx
+                                elseif edgeProf == "none" then
+                                    ep, ef = "none", {}
+                                    currentRootIdx = 0
+                                else
+                                    ep, ef = hostProfileId, hostFacts
+                                    currentRootIdx = 0
+                                end
+                                local child = visit_spec(bSpec, ep, ef, nil)
+                                if not util.contains(buildDepIds, child.node_id) then
+                                    buildDepIds[#buildDepIds + 1] = child.node_id
+                                end
+                                record_edge("build", bSpec, child, ep)
+                            end
+                        end
+                    end)
+                    currentRootIdx = savedRootIdx
+                    if pushedBuildOv then buildContextOverrides[#buildContextOverrides] = nil end
+                    if not okB then error(bErr, 0) end
+                end
+                opts._last_reuse_manifest = reuseManifest
+            end)
+            if not okSub then
+                opts._last_reuse_manifest = nil
+                cleanup_stacks()
+                error(subErr, 0)
+            end
+            local reuseManifest = opts._last_reuse_manifest
+            opts._last_reuse_manifest = nil
+            cleanup_stacks()
+
+            local solveState = "resolved"
+            if capCondState == "unknown" or solved.pending_facts then
+                solveState = "pending_facts"
+            end
+
+            local node = {
+                node_id = nid,
+                node_kind = "recipe",
+                solve_state = solveState,
+                fixed_edges = false,
+                port_id = resolvedId,
+                rel_id = entry.rel_id,
+                dir = entry.dir,
+                root = entry.root,
+                entry = entry,
+                doc = doc,
+                version = effVer,
+                version_reqs = (verReq and verReq ~= "" and verReq ~= "*") and { verReq } or {},
+                mode = solved.mode,
+                mode_def = solved.mode_def,
+                features = solved.active_list,
+                active_features = solved.active,
+                mode_feature_hash = solved.mode_feature_hash,
+                mode_feature_sig = solved.mode_feature_sig,
+                effective_input_hash = effectiveInputHash,
+                request_variant_hash = requestVariantHash,
+                profile_id = effectiveProfileId,
+                requested_output = reqOutput,
+                outputs = util.deepcopy(doc.outputs or { "default" }),
+                exports_link_artifacts = features.exports_link_artifacts(doc),
+                cache_impact = doc.cache_impact or "build",
+                hermetic = (doc.hermetic ~= false),
+                build_deps = buildDepIds,
+                consume_deps = consumeDepIds,
+                consume_edge_reqs = consumeEdgeReqs,
+                runtime_deps = runtimeDepIds,
+                runtime_edge_reqs = runtimeEdgeReqs,
+                runtime_contracts = util.deepcopy(solved.runtime_contracts or {}),
+                required_abi_axes = util.deepcopy(solved.required_abi_axes or {}),
+                dep_aliases = depAliases,
+                dep_edges = depEdges,
+                removed_deps = util.deepcopy(ov.remove_dependencies or {}),
+                reuse_manifest = reuseManifest,
+                args = effArgs,
+                defines = effDefines,
+                ext_opts = extOpts,
+                override_sig = ovSig,
+                override = ov,
+            }
+            nodes[nid] = node
+            visited[nid] = true
+            order[#order + 1] = node
+            return node
+        end
+
+        -- Bounded candidate backtracking when a `@capability` candidate triggers `E_DEPENDENCY_CYCLE`
+        -- (§8.11 Contract 3 & Round 2 P0-06): try alternative matching providers before reporting failure!
+        if parsed.is_capability then
+            capExcluded = {}
+            local maxRetries = 8
+            for attempt = 1, maxRetries do
+                local okTry, resOrErr = pcall(do_resolve_and_visit)
+                if okTry then return resOrErr end
+                local errStr = tostring(resOrErr)
+                if errStr:find("E_DEPENDENCY_CYCLE", 1, true) and resolvedId and attempt < maxRetries then
+                    capExcluded[resolvedId .. "@" .. tostring(capExtra and capExtra.mode or "")] = true
+                    capExcluded[resolvedId .. "@"] = true
+                else
+                    error(resOrErr, 0)
+                end
             end
         end
-
-        opts._current_node_overrides = prevOverrides
-        if pushedFrame then
-            providerStack[#providerStack] = nil
-        end
-
-        local node = {
-            node_id = nid,
-            port_id = resolvedId,
-            rel_id = entry.rel_id,
-            dir = entry.dir,
-            root = entry.root,
-            entry = entry,
-            doc = doc,
-            version = effVer,
-            version_reqs = (verReq and verReq ~= "" and verReq ~= "*") and { verReq } or {},
-            mode = solved.mode,
-            mode_def = solved.mode_def,
-            features = solved.active_list,
-            active_features = solved.active,
-            mode_feature_hash = solved.mode_feature_hash,
-            mode_feature_sig = solved.mode_feature_sig,
-            profile_id = currentProfileId,
-            exports_link_artifacts = features.exports_link_artifacts(doc),
-            cache_impact = doc.cache_impact or "build",
-            build_deps = buildDepIds,
-            runtime_deps = runtimeDepIds,
-            runtime_edge_reqs = runtimeEdgeReqs,
-            reuse_manifest = reuseManifest,
-            args = effArgs,
-            defines = effDefines,
-            ext_opts = extOpts,
-            override_sig = ovSig,
-            override = ov,
-        }
-        nodes[nid] = node
-        visiting[nid] = nil
-        visited[nid] = true
-        order[#order + 1] = node
-        return node
+        return do_resolve_and_visit()
     end
 
     local rootIds = {}
@@ -1487,18 +1793,14 @@ function M.plan(index, requests, opts)
         end
     end
 
-    -- Per-root single-link-closure diamond convergence validation (Boundaries #14, #35, #38, #62, #83):
-    --   1. Scoped STRICTLY per root `idx` (never mutates sibling roots or `build_deps`!).
-    --   2. Same `(port_id, profile_id)` with different versions -> intersect ALL incoming
-    --      `version_req` constraints in this link closure against catalog candidates; if a
-    --      common version satisfies all edges, converge ONLY this root; else E_DIAMOND_VERSION_CONFLICT!
-    --   3. Same `(port_id, version, mode, profile_id)` with different compatible additive features ->
-    --      converge ONLY this root upward to feature union; incompatible -> E_DIAMOND_FEATURE_CONFLICT!
+    -- Per-root single-link-closure diamond convergence validation (§8.12 Model 2 & Boundaries #14, #35, #38, #62, #83):
+    -- Traverses `runtime_deps`, `consume_deps`, AND `build@target` link-exporting edges,
+    -- while preserving immutable `ArtifactNode` (`fixed_edges == true`) pins!
     local nextRootOverrides = util.deepcopy(rootOverrides)
     local needsReplan = false
 
     for rIdx, rid in ipairs(rootIds) do
-        local bySlot = {} -- slot -> { nodes = {}, reqs = {} }
+        local bySlot = {} -- slot -> { nodes = {}, nodeSet = {}, reqs = {} }
         local visitedLink = {}
         local function collect_link_closure(nid, incomingReq)
             local n = nodes[nid]
@@ -1517,12 +1819,26 @@ function M.plan(index, requests, opts)
             end
             if visitedLink[nid] then return end
             visitedLink[nid] = true
-            for _, depId in ipairs(n.runtime_deps) do
+            for _, depId in ipairs(n.runtime_deps or {}) do
                 local reqs = n.runtime_edge_reqs and n.runtime_edge_reqs[depId] or nil
                 if reqs and #reqs > 0 then
                     for _, rq in ipairs(reqs) do collect_link_closure(depId, rq) end
                 else
                     collect_link_closure(depId, nil)
+                end
+            end
+            for _, depId in ipairs(n.consume_deps or {}) do
+                local reqs = n.consume_edge_reqs and n.consume_edge_reqs[depId] or nil
+                if reqs and #reqs > 0 then
+                    for _, rq in ipairs(reqs) do collect_link_closure(depId, rq) end
+                else
+                    collect_link_closure(depId, nil)
+                end
+            end
+            -- Also include `build@target` edges that export link artifacts (e.g. target static libs).
+            for _, edge in ipairs(n.dep_edges or {}) do
+                if edge.usage == "build" and edge.profile == "target" then
+                    collect_link_closure(edge.target, edge.version_req)
                 end
             end
         end
@@ -1531,17 +1847,44 @@ function M.plan(index, requests, opts)
         for slot, bucket in pairs(bySlot) do
             if #bucket.nodes > 1 then
                 local first = bucket.nodes[1]
-                local diffVer, diffMode = false, false
+                local fixedNode = nil
+                local diffVer, diffMode, diffFeat = false, false, false
                 local vers = { first.version }
-                for i = 2, #bucket.nodes do
+                local firstFeatSig = table.concat(util.sorted_list(first.features or {}), ",")
+                for i = 1, #bucket.nodes do
                     local cur = bucket.nodes[i]
-                    if cur.version ~= first.version then diffVer = true; vers[#vers + 1] = cur.version end
-                    if cur.mode ~= first.mode then diffMode = true end
+                    if cur.fixed_edges then
+                        if fixedNode and fixedNode.node_id ~= cur.node_id then
+                            error("E_DIAMOND_VERSION_CONFLICT: link closure of '" .. rid
+                                  .. "' has two distinct hard-pinned ArtifactNodes for '" .. cur.port_id .. "'")
+                        end
+                        fixedNode = cur
+                    end
+                    if i >= 2 then
+                        if cur.version ~= first.version then diffVer = true; vers[#vers + 1] = cur.version end
+                        if cur.mode ~= first.mode then diffMode = true end
+                        if table.concat(util.sorted_list(cur.features or {}), ",") ~= firstFeatSig then diffFeat = true end
+                    end
                 end
-                if diffVer then
-                    local catVers, storeVers = catalog_versions(first.doc, first.port_id, first.profile_id)
-                    local allCands = util.concat(catVers, vers, storeVers)
-                    local commonVer = version.select(allCands, bucket.reqs, first.doc and first.doc.version)
+                if not diffVer and not diffMode and not diffFeat then
+                    -- Same (port, version, mode, features) — distinct sibling outputs (e.g. `runtime` + `development`)
+                    -- of the SAME Derivation naturally coexist in one link closure without conflict!
+                elseif diffVer then
+                    local commonVer
+                    if fixedNode then
+                        -- Hard-pinned ArtifactNode cannot be rewritten; verify all reqs accept its version.
+                        local okFixed = true
+                        for _, rq in ipairs(bucket.reqs) do
+                            if not version.satisfies(fixedNode.version, rq, fixedNode.doc and fixedNode.doc.version_scheme) then
+                                okFixed = false; break
+                            end
+                        end
+                        commonVer = okFixed and fixedNode.version or nil
+                    else
+                        local catVers, storeVers = catalog_versions(first.doc, first.port_id, first.profile_id)
+                        local allCands = util.concat(catVers, vers, storeVers)
+                        commonVer = version.select(allCands, bucket.reqs, first.doc and first.doc.version, first.doc and first.doc.version_scheme)
+                    end
                     if commonVer and (opts._converge_depth or 0) < 4 then
                         nextRootOverrides[rIdx] = nextRootOverrides[rIdx] or {}
                         nextRootOverrides[rIdx][slot] = util.merge(nextRootOverrides[rIdx][slot] or {}, {
@@ -1566,11 +1909,22 @@ function M.plan(index, requests, opts)
                         for _, f in ipairs(b.features or {}) do unionFeats[#unionFeats + 1] = f end
                     end
                     unionFeats = util.uniq(unionFeats)
+                    if fixedNode then
+                        local fSet = {}
+                        for _, f in ipairs(fixedNode.features or {}) do fSet[f] = true end
+                        for _, uf in ipairs(unionFeats) do
+                            if not fSet[uf] then
+                                error("E_DIAMOND_FEATURE_CONFLICT: hard-pinned ArtifactNode '" .. fixedNode.node_id
+                                      .. "' lacks required feature '" .. uf .. "'")
+                            end
+                        end
+                    end
                     local okUnion = pcall(features.resolve, first.doc, {
                         mode = first.mode,
                         features = unionFeats,
                         target_facts = targetFacts,
                         host_facts = hostFacts,
+                        allow_unknown = allowPendingFacts,
                     })
                     if not okUnion or (opts._converge_depth or 0) >= 4 then
                         local sigs = {}
@@ -1603,6 +1957,190 @@ function M.plan(index, requests, opts)
         host_profile_id = hostProfileId,
         target_profile_id = targetProfileId,
     }
+end
+
+-------------------------------------------------------------------------------
+-- 4. Single Generic Graph Projection Primitive (`graph.project`, §8.12.1)
+--    and Post-Convergence Acyclicity Verifier (`graph.verify_acyclic`, §8.11 #3)
+-------------------------------------------------------------------------------
+-- `source`: either `plan.nodes` or `store.all_manifests(st)` (any map `id -> record`).
+-- `roots`: list of node/manifest keys (or `{ key = ..., intent = ... }` entries).
+-- `policy`: {
+--   purpose = "runtime" | "development" | "deploy" | "retain" | "build" | "inspect",
+--   intent = "runtime" | "development" | "sdk",
+--   host_bindings = { [contractHash] = { resolved_system_key = ..., provider_key = ... } },
+--   include_build = bool,
+--   include_consume = bool,
+--   include_runtime = bool,
+-- }
+function M.project(source, roots, policy)
+    source = source or {}
+    policy = policy or {}
+    local purpose = policy.purpose or "runtime"
+    local defaultIntent = policy.intent or "runtime"
+    local hostBindings = policy.host_bindings or {}
+
+    local visited = {}
+    local order = {}
+    local edges = {}
+    local contracts = {}
+    local skippedNonPortable = {}
+
+    local function is_non_portable(rec)
+        if not rec then return false end
+        if rec.portable == false then return true end
+        if rec.scope == "system" then return true end
+        if rec.mode_def and (rec.mode_def.portable == false or rec.mode_def.scope == "system") then
+            return true
+        end
+        return false
+    end
+
+    -- Edge propagation matrix (§8.12.1):
+    --   - `runtime`: follow `runtime_deps` (+ local `host_bindings`); never `runtime -> consume` or `build`.
+    --   - `development`: follow `consume_deps` + `runtime_deps`; from `runtime` only follow `runtime_deps`.
+    --   - `deploy`: follow `runtime_deps` excluding non-portable/system nodes (records contracts separately).
+    --   - `retain`: per root `intent`: `runtime` -> runtime; `development` -> consume+runtime; `sdk` -> consume+runtime+direct build.
+    --   - `build`: follow `build_deps` + `consume_deps` + `runtime_deps`.
+    --   - `inspect`: follow explicitly requested edge flags.
+    local function dfs(key, modeState, depth)
+        local rec = source[key]
+        if not rec then return end
+        if purpose == "deploy" and is_non_portable(rec) then
+            skippedNonPortable[key] = true
+            return
+        end
+        local visitTag = key .. "|" .. modeState
+        if visited[visitTag] then return end
+        visited[visitTag] = true
+
+        local followRuntime = false
+        local followConsume = false
+        local followBuild = false
+
+        if purpose == "runtime" or purpose == "deploy" then
+            followRuntime = true
+        elseif purpose == "development" then
+            followRuntime = true
+            followConsume = (modeState ~= "runtime_only")
+        elseif purpose == "retain" then
+            followRuntime = true
+            if modeState == "development" or modeState == "sdk" then
+                followConsume = true
+            end
+            if modeState == "sdk" and depth == 0 then
+                followBuild = true
+            end
+        elseif purpose == "build" then
+            followRuntime = true
+            followConsume = true
+            followBuild = true
+        elseif purpose == "inspect" then
+            followRuntime = (policy.include_runtime ~= false)
+            followConsume = (policy.include_consume == true)
+            followBuild = (policy.include_build == true)
+        end
+
+        if followRuntime then
+            for _, rk in ipairs(rec.runtime_deps or {}) do
+                edges[#edges + 1] = { from = key, to = rk, usage = "runtime" }
+                dfs(rk, (purpose == "development" or purpose == "retain") and "runtime_only" or modeState, depth + 1)
+            end
+        end
+        if followConsume then
+            for _, ck in ipairs(rec.consume_deps or {}) do
+                edges[#edges + 1] = { from = key, to = ck, usage = "consume" }
+                dfs(ck, modeState, depth + 1)
+            end
+        end
+        if followBuild then
+            for _, bk in ipairs(rec.build_deps or {}) do
+                edges[#edges + 1] = { from = key, to = bk, usage = "build" }
+                dfs(bk, (purpose == "retain") and "runtime_only" or modeState, depth + 1)
+            end
+        end
+
+        -- Collect declared `runtime_contracts` and bind local `host_bindings` when present.
+        for _, rc in ipairs(rec.runtime_contracts or {}) do
+            contracts[#contracts + 1] = { owner = key, contract = rc }
+            if purpose ~= "deploy" and type(rc) == "table" and rc.contract_hash then
+                local hb = hostBindings[rc.contract_hash]
+                if type(hb) == "table" then
+                    if hb.resolved_system_key then
+                        dfs(hb.resolved_system_key, "runtime_only", depth + 1)
+                    end
+                    if hb.provider_key then
+                        dfs(hb.provider_key, "runtime_only", depth + 1)
+                    end
+                end
+            end
+        end
+
+        if not visited["__emitted:" .. key] then
+            visited["__emitted:" .. key] = true
+            order[#order + 1] = key
+        end
+    end
+
+    for _, r in ipairs(roots or {}) do
+        if type(r) == "table" then
+            local k = r.key or r.node_id or r.output_key
+            local intent = r.intent or defaultIntent
+            if k then dfs(k, intent, 0) end
+        elseif type(r) == "string" and r ~= "" then
+            dfs(r, defaultIntent, 0)
+        end
+    end
+
+    local keySet = {}
+    for _, k in ipairs(order) do keySet[k] = true end
+    return {
+        keys = keySet,
+        order = order,
+        edges = edges,
+        contracts = contracts,
+        skipped_non_portable = util.keys(skippedNonPortable),
+    }
+end
+
+-- Verify that a projected graph is strictly acyclic (used after `PlanNodeId -> OutputKey`
+-- convergence to verify `BuildActionGraph`, `IdentityGraph`, and `InstalledRuntimeGraph`).
+function M.verify_acyclic(nodesById, edgeGetter)
+    local color = {} -- 0/nil=unvisited, 1=visiting, 2=done
+    local stack = {}
+    local function dfs(id)
+        color[id] = 1
+        stack[#stack + 1] = id
+        local rec = nodesById[id]
+        local deps = rec and edgeGetter(rec, id) or {}
+        for _, depId in ipairs(deps) do
+            if nodesById[depId] then
+                if color[depId] == 1 then
+                    local cycle = {}
+                    for i = #stack, 1, -1 do
+                        table.insert(cycle, 1, stack[i])
+                        if stack[i] == depId then break end
+                    end
+                    cycle[#cycle + 1] = depId
+                    return false, cycle
+                elseif not color[depId] then
+                    local ok, cyc = dfs(depId)
+                    if not ok then return false, cyc end
+                end
+            end
+        end
+        stack[#stack] = nil
+        color[id] = 2
+        return true
+    end
+
+    for _, id in ipairs(util.keys(nodesById)) do
+        if not color[id] then
+            local ok, cyc = dfs(id)
+            if not ok then return false, cyc end
+        end
+    end
+    return true
 end
 
 return M

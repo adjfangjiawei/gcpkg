@@ -36,9 +36,9 @@ local function is_safe_walk_prefix(st, m)
     return false
 end
 
--- Build reverse dependency maps for BOTH `runtime_deps` and `build_deps`.
+-- Build reverse dependency maps for `runtime_deps`, `build_deps`, and `consume_deps`.
 function M.build_reverse_maps(allManifests)
-    local rtRev, bldRev = {}, {}
+    local rtRev, bldRev, conRev = {}, {}, {}
     for k, m in pairs(allManifests or {}) do
         for _, rk in ipairs(m.runtime_deps or {}) do
             local b = rtRev[rk]; if not b then b = {}; rtRev[rk] = b end
@@ -48,35 +48,80 @@ function M.build_reverse_maps(allManifests)
             local b = bldRev[bk]; if not b then b = {}; bldRev[bk] = b end
             b[#b + 1] = k
         end
+        for _, ck in ipairs(m.consume_deps or {}) do
+            local b = conRev[ck]; if not b then b = {}; conRev[ck] = b end
+            b[#b + 1] = k
+        end
     end
     for _, list in pairs(rtRev) do table.sort(list) end
     for _, list in pairs(bldRev) do table.sort(list) end
-    return rtRev, bldRev
+    for _, list in pairs(conRev) do table.sort(list) end
+    return rtRev, bldRev, conRev
 end
 
--- Assess health of a single manifest without mutating anything.
+-- Assess health of a single manifest (§8.12 Model 4: `FOREIGN_HOST != BROKEN != ORPHAN`).
 function M.check_artifact_health(st, m, allManifests)
     local issues = {}
+    local findings = {}
+    local runnable = true
+    local consumable = true
+    local broken = false
+    local degraded = false
     local curHost = store.host_id()
+
+    if m.install_state == "retired" then
+        broken = true; runnable = false; consumable = false
+        findings[#findings + 1] = { code = "RETIRED", message = "artifact is retired" }
+        issues[#issues + 1] = "artifact is retired"
+    end
     if not m.prefix or not fs.isdir(m.prefix) then
-        issues[#issues + 1] = "missing prefix: " .. tostring(m.prefix)
+        broken = true; runnable = false; consumable = false
+        local msg = "missing prefix: " .. tostring(m.prefix)
+        findings[#findings + 1] = { code = "MISSING_PREFIX", message = msg }
+        issues[#issues + 1] = msg
     end
     if m.scope == "system" then
         if m.host_id and m.host_id ~= "" and m.host_id ~= curHost then
-            issues[#issues + 1] = "foreign host_id: " .. tostring(m.host_id) .. " (current: " .. curHost .. ")"
-        end
-        for _, lp in ipairs(m.liveness_paths or {}) do
-            if not fs.exists(lp) then
-                issues[#issues + 1] = "missing liveness path: " .. tostring(lp)
+            degraded = true; runnable = false
+            local msg = "foreign host_id: " .. tostring(m.host_id) .. " (current: " .. curHost .. ")"
+            findings[#findings + 1] = { code = "FOREIGN_HOST", message = msg }
+            issues[#issues + 1] = msg
+        else
+            for _, lp in ipairs(m.liveness_paths or {}) do
+                if not fs.exists(lp) then
+                    broken = true; runnable = false; consumable = false
+                    local msg = "missing liveness path: " .. tostring(lp)
+                    findings[#findings + 1] = { code = "SYSTEM_DRIFT", message = msg }
+                    issues[#issues + 1] = msg
+                end
             end
         end
     end
     for _, rk in ipairs(m.runtime_deps or {}) do
-        if allManifests and not allManifests[rk] then
-            issues[#issues + 1] = "missing runtime_dep: " .. tostring(rk)
+        if allManifests and (not allManifests[rk] or allManifests[rk].install_state == "retired") then
+            broken = true; runnable = false
+            local msg = "missing runtime_dep: " .. tostring(rk)
+            findings[#findings + 1] = { code = "MISSING_RUNTIME_DEP", message = msg }
+            issues[#issues + 1] = msg
         end
     end
-    return { ok = (#issues == 0), issues = issues }
+    for _, ck in ipairs(m.consume_deps or {}) do
+        if allManifests and (not allManifests[ck] or allManifests[ck].install_state == "retired") then
+            degraded = true; consumable = false
+            local msg = "missing consume_dep: " .. tostring(ck)
+            findings[#findings + 1] = { code = "MISSING_CONSUME_DEP", message = msg }
+            issues[#issues + 1] = msg
+        end
+    end
+    local status = broken and "broken" or (degraded and "degraded" or "healthy")
+    return {
+        status = status,
+        findings = findings,
+        runnable = runnable,
+        consumable = consumable,
+        ok = (not broken),
+        issues = issues,
+    }
 end
 
 -- Safely scan a directory tree (never follows directory symlinks).
@@ -97,7 +142,7 @@ function M.scan_dir_tree(dirPath, maxDepth)
             local childPath = util.join(curPath, childName)
             if fs.is_symlink(childPath) then
                 stats.symlink_count = stats.symlink_count + 1
-                local target = fs.realpath(childPath)
+                local target = fs.readlink(childPath) or fs.realpath(childPath)
                 node.children[#node.children + 1] = {
                     name = childName,
                     type = "symlink",
@@ -154,9 +199,6 @@ function M.scan_artifact_files(st, m, opts)
             external_origin = m.external_origin,
             bin_map = m.bin_map,
             binaries = m.binaries,
-            includes = m.includes,
-            libdirs = m.libdirs,
-            libs = m.libs,
             liveness_paths = m.liveness_paths,
             host_provenance = m.host_provenance,
         },
@@ -168,32 +210,47 @@ function M.store_snapshot(st)
     local all = store.all_manifests(st)
     local activeSlots = store.read_active_slots(st)
     local storePins = config.read_pins(st)
+    local explicitRoots = store.read_explicit_roots(st)
     local leased = store.active_leased_keys(st)
-    local rtRev, bldRev = M.build_reverse_maps(all)
+    local rtRev, bldRev, conRev = M.build_reverse_maps(all)
     return {
         store = st,
+        store_id = st.store_id or store.read_store_id(st),
         all = all,
         active_slots = activeSlots,
         store_pins = storePins,
+        explicit_roots = explicitRoots,
         leased = leased,
         runtime_rev = rtRev,
         build_rev = bldRev,
+        consume_rev = conRev,
     }
 end
 
--- Build a complete enriched artifact record.
+-- Build a complete enriched artifact record with orthogonal `install_state` x `health` x `usage_marks`.
 function M.enrich_artifact(snap, m, opts)
     opts = opts or {}
     local rec = util.deepcopy(m)
     rec.store = snap.store.root
+    rec.store_id = snap.store_id
+    rec.install_state = m.install_state or "committed"
     rec.active = (snap.active_slots[m.name] == m.key)
     rec.pinned = (snap.store_pins[m.name] == m.key or (m.rel_id and snap.store_pins[m.rel_id] == m.key)) == true
     rec.leased = (snap.leased[m.key] == true)
+    rec.explicit_root = (snap.explicit_roots and snap.explicit_roots[m.key] ~= nil)
     rec.runtime_dependents = snap.runtime_rev[m.key] or {}
+    rec.consume_dependents = snap.consume_rev and snap.consume_rev[m.key] or {}
     rec.build_dependents = snap.build_rev[m.key] or {}
     rec.dependents = rec.runtime_dependents
-    rec.orphan = (#rec.runtime_dependents == 0 and #rec.build_dependents == 0
-                  and not rec.active and not rec.pinned and not rec.leased)
+    rec.orphan = (#rec.runtime_dependents == 0 and #rec.consume_dependents == 0 and #rec.build_dependents == 0
+                  and not rec.active and not rec.pinned and not rec.leased and not rec.explicit_root)
+    local marks = {}
+    if rec.active then marks[#marks + 1] = "ACTIVE" end
+    if rec.pinned then marks[#marks + 1] = "PINNED" end
+    if rec.leased then marks[#marks + 1] = "LEASED" end
+    if rec.explicit_root then marks[#marks + 1] = "ROOT" end
+    if rec.orphan then marks[#marks + 1] = "ORPHAN" end
+    rec.usage_marks = marks
     rec.health = M.check_artifact_health(snap.store, m, snap.all)
     if opts.include_files then
         rec.files = M.scan_artifact_files(snap.store, m, opts)
@@ -235,10 +292,23 @@ end
 function M.build_dependency_graph(snap, rootKey, opts)
     opts = opts or {}
     local includeRuntime = (opts.build_only ~= true)
+    local includeConsume = (opts.build_only ~= true and opts.runtime_only ~= true)
     local includeBuild = (opts.runtime_only ~= true)
     local maxDepth = opts.depth
     local includeFiles = (opts.include_files == true)
     local expandShared = (opts.expand_shared == true)
+
+    -- Optional historical provenance `--build-id` lookup (§8.11 Contract 5)
+    local provenanceEvent = nil
+    local rootM = snap.all[rootKey]
+    if opts.build_id and rootM and rootM.derivation_key then
+        for _, ev in ipairs(store.read_provenance(snap.store, rootM.derivation_key) or {}) do
+            if ev.build_id == opts.build_id then
+                provenanceEvent = ev
+                break
+            end
+        end
+    end
 
     local all = snap.all
     local nodes = {}        -- key -> enriched artifact record (or stub if missing)
@@ -247,6 +317,7 @@ function M.build_dependency_graph(snap, rootKey, opts)
     local parentCount = {}  -- key -> count of distinct parents
     local parentSet = {}    -- key -> { [parentKey] = true }
     local runtimeSet = {}
+    local consumeSet = {}
     local buildSet = {}
     local missingSet = {}
     local topoOrder = {}
@@ -278,7 +349,6 @@ function M.build_dependency_graph(snap, rootKey, opts)
     end
 
     -- Traverse 100% complete transitive graph (computing topo_order bottom-up).
-    -- `--depth` only bounds the visual `tree` expansion below, NEVER truncating `dependency_graph`!
     local function traverse(k, inStack)
         ensure_node(k)
         if topoVisited[k] then return end
@@ -293,8 +363,16 @@ function M.build_dependency_graph(snap, rootKey, opts)
                     traverse(rk, inStack)
                 end
             end
+            if includeConsume then
+                for _, ck in ipairs(m.consume_deps or {}) do
+                    consumeSet[ck] = true
+                    add_edge(k, ck, "consume")
+                    traverse(ck, inStack)
+                end
+            end
             if includeBuild then
-                for _, bk in ipairs(m.build_deps or {}) do
+                local bList = (k == rootKey and provenanceEvent and provenanceEvent.execution_build_deps) or m.build_deps or {}
+                for _, bk in ipairs(bList) do
                     buildSet[bk] = true
                     add_edge(k, bk, "build")
                     traverse(bk, inStack)
@@ -314,16 +392,18 @@ function M.build_dependency_graph(snap, rootKey, opts)
     end
     table.sort(sharedNodes)
     local runtimeClosure = util.keys(runtimeSet)
+    local consumeClosure = util.keys(consumeSet)
     local buildClosure = util.keys(buildSet)
     local missingNodes = util.keys(missingSet)
 
-    -- Build nested recursive tree structure for printing & JSON serialization.
     local expandedOnce = {}
     local function build_tree(k, edgeKind, depth, anc)
         local rec = ensure_node(k)
         local item = {
             key = k,
-            edge_kind = edgeKind, -- "root" | "runtime" | "build"
+            derivation_key = rec.derivation_key,
+            output_name = rec.output_name or "default",
+            edge_kind = edgeKind,
             port = rec.name,
             version = rec.version,
             actual_version = rec.actual_version,
@@ -334,10 +414,10 @@ function M.build_dependency_graph(snap, rootKey, opts)
             override_sig = rec.override_sig,
             external_origin = rec.external_origin,
             prefix = rec.prefix,
-            libs = rec.libs,
             binaries = rec.binaries,
             active = rec.active,
             pinned = rec.pinned,
+            usage_marks = rec.usage_marks,
             health = rec.health,
             missing = rec.missing == true,
             shared_ref = false,
@@ -362,6 +442,7 @@ function M.build_dependency_graph(snap, rootKey, opts)
         if maxDepth and depth >= maxDepth then
             local m = all[k]
             local childCount = (includeRuntime and #(m.runtime_deps or {}) or 0)
+                               + (includeConsume and #(m.consume_deps or {}) or 0)
                                + (includeBuild and #(m.build_deps or {}) or 0)
             if childCount > 0 then item.truncated = true end
             return item
@@ -373,8 +454,14 @@ function M.build_dependency_graph(snap, rootKey, opts)
                 item.children[#item.children + 1] = build_tree(rk, "runtime", depth + 1, anc)
             end
         end
+        if includeConsume then
+            for _, ck in ipairs(m.consume_deps or {}) do
+                item.children[#item.children + 1] = build_tree(ck, "consume", depth + 1, anc)
+            end
+        end
         if includeBuild then
-            for _, bk in ipairs(m.build_deps or {}) do
+            local bList = (k == rootKey and provenanceEvent and provenanceEvent.execution_build_deps) or m.build_deps or {}
+            for _, bk in ipairs(bList) do
                 item.children[#item.children + 1] = build_tree(bk, "build", depth + 1, anc)
             end
         end
@@ -386,16 +473,21 @@ function M.build_dependency_graph(snap, rootKey, opts)
 
     return {
         store = snap.store.root,
+        store_id = snap.store_id,
         root_key = rootKey,
+        build_id = opts.build_id,
+        provenance_event = provenanceEvent,
         artifact = nodes[rootKey],
         dependency_graph = {
             node_count = #util.keys(nodes),
             edge_count = #edges,
             runtime_closure_count = #runtimeClosure,
+            consume_closure_count = #consumeClosure,
             build_closure_count = #buildClosure,
             shared_nodes = sharedNodes,
             missing_nodes = missingNodes,
             runtime_closure = runtimeClosure,
+            consume_closure = consumeClosure,
             build_closure = buildClosure,
             topo_order = topoOrder,
             edges = edges,
@@ -423,15 +515,6 @@ function M.print_file_tree(fileInfo, indent)
             end
         elseif type(bh.binaries) == "table" and #bh.binaries > 0 then
             print(indent .. "  binaries: " .. table.concat(bh.binaries, ", "))
-        end
-        if type(bh.includes) == "table" and #bh.includes > 0 then
-            print(indent .. "  includes: " .. table.concat(bh.includes, ", "))
-        end
-        if type(bh.libdirs) == "table" and #bh.libdirs > 0 then
-            print(indent .. "  libdirs : " .. table.concat(bh.libdirs, ", "))
-        end
-        if type(bh.libs) == "table" and #bh.libs > 0 then
-            print(indent .. "  libs    : " .. table.concat(bh.libs, ", "))
         end
         if type(bh.liveness_paths) == "table" and #bh.liveness_paths > 0 then
             print(indent .. "  liveness: " .. table.concat(bh.liveness_paths, ", "))
@@ -522,26 +605,25 @@ local function format_tree_node_line(node)
 end
 
 function M.print_artifact_detail(rec, idx, total)
-    local badges = {}
-    if rec.active then badges[#badges + 1] = "ACTIVE" end
-    if rec.pinned then badges[#badges + 1] = "PINNED" end
-    if rec.leased then badges[#badges + 1] = "LEASED" end
-    if rec.orphan then badges[#badges + 1] = "ORPHAN" end
-    if rec.health and not rec.health.ok then badges[#badges + 1] = "BROKEN" end
+    local badges = util.deepcopy(rec.usage_marks or {})
+    if rec.health and rec.health.status and rec.health.status ~= "healthy" then
+        badges[#badges + 1] = rec.health.status:upper()
+    end
     local badgeStr = (#badges > 0) and (" [" .. table.concat(badges, ",") .. "]") or ""
     local hdr = (idx and total) and string.format("[%d/%d] %s%s", idx, total, tostring(rec.key), badgeStr)
                 or (tostring(rec.key) .. badgeStr)
     print(hdr)
     print("  port               : " .. tostring(rec.name or "?") .. "  version=" .. tostring(rec.version or "?")
+          .. "  output=" .. tostring(rec.output_name or "default")
           .. ((rec.actual_version and tostring(rec.actual_version) ~= tostring(rec.version))
               and (" (actual=" .. tostring(rec.actual_version) .. ")") or ""))
     print("  mode / scope       : mode=" .. tostring(rec.mode or "?")
           .. "  scope=" .. tostring(rec.scope or "store")
           .. "  portable=" .. tostring(rec.portable ~= false)
-          .. "  linkage=" .. tostring(rec.linkage or "n/a")
-          .. (rec.abi_surface and ("  abi_surface=" .. tostring(rec.abi_surface)) or ""))
+          .. "  state=" .. tostring(rec.install_state or "committed"))
     print("  profile / host     : profile=" .. tostring(rec.profile_id or "host")
-          .. (rec.host_id and ("  host_id=" .. tostring(rec.host_id)) or ""))
+          .. (rec.host_id and ("  host_id=" .. tostring(rec.host_id)) or "")
+          .. (rec.store_id and ("  store_id=" .. tostring(rec.store_id)) or ""))
     print("  features           : " .. ((type(rec.features) == "table" and #rec.features > 0) and table.concat(rec.features, ", ") or "(none)"))
     if type(rec.args) == "table" and #rec.args > 0 then
         print("  args               : " .. table.concat(rec.args, " "))
@@ -565,29 +647,28 @@ function M.print_artifact_detail(rec, idx, total)
     elseif type(rec.binaries) == "table" and #rec.binaries > 0 then
         print("  binaries           : " .. table.concat(rec.binaries, ", "))
     end
-    if type(rec.includes) == "table" and #rec.includes > 0 then
-        print("  includes           : " .. table.concat(rec.includes, ", "))
-    end
-    if type(rec.libdirs) == "table" and #rec.libdirs > 0 then
-        print("  libdirs            : " .. table.concat(rec.libdirs, ", "))
-    end
-    if type(rec.libs) == "table" and #rec.libs > 0 then
-        print("  libs               : " .. table.concat(rec.libs, ", "))
-    end
     if type(rec.liveness_paths) == "table" and #rec.liveness_paths > 0 then
         print("  liveness_paths     : " .. table.concat(rec.liveness_paths, ", "))
+    end
+    if type(rec.runtime_contracts) == "table" and #rec.runtime_contracts > 0 then
+        print("  runtime_contracts  : " .. json.encode(rec.runtime_contracts))
     end
     if type(rec.host_provenance) == "table" then
         print("  host_provenance    : " .. json.encode(rec.host_provenance))
     end
     print("  runtime_deps       : " .. ((type(rec.runtime_deps) == "table" and #rec.runtime_deps > 0) and table.concat(rec.runtime_deps, ", ") or "(none)"))
+    print("  consume_deps       : " .. ((type(rec.consume_deps) == "table" and #rec.consume_deps > 0) and table.concat(rec.consume_deps, ", ") or "(none)"))
     print("  build_deps         : " .. ((type(rec.build_deps) == "table" and #rec.build_deps > 0) and table.concat(rec.build_deps, ", ") or "(none)"))
     print("  runtime_dependents : " .. ((type(rec.runtime_dependents) == "table" and #rec.runtime_dependents > 0) and table.concat(rec.runtime_dependents, ", ") or "(none)"))
+    print("  consume_dependents : " .. ((type(rec.consume_dependents) == "table" and #rec.consume_dependents > 0) and table.concat(rec.consume_dependents, ", ") or "(none)"))
     print("  build_dependents   : " .. ((type(rec.build_dependents) == "table" and #rec.build_dependents > 0) and table.concat(rec.build_dependents, ", ") or "(none)"))
-    print("  hashes             : content=" .. tostring(rec.content_hash or "?")
+    print("  digests            : recipe=" .. tostring(rec.content_hash or "?")
+          .. (rec.derivation_key and ("  derivation=" .. tostring(rec.derivation_key):sub(1, 16)) or "")
+          .. (rec.tree_digest and ("  tree=" .. tostring(rec.tree_digest):sub(1, 16)) or "")
+          .. (rec.manifest_digest and ("  manifest=" .. tostring(rec.manifest_digest):sub(1, 16)) or "")
           .. (rec.override_sig and ("  override_sig=" .. tostring(rec.override_sig)) or ""))
-    if rec.health and not rec.health.ok then
-        print("  HEALTH ISSUES      : " .. table.concat(rec.health.issues, "; "))
+    if rec.health and rec.health.status ~= "healthy" then
+        print("  HEALTH (" .. tostring(rec.health.status) .. ") : " .. table.concat(rec.health.issues or {}, "; "))
     end
 end
 
@@ -738,12 +819,13 @@ end
 function M.diff_artifacts(stA, mA, stB, mB, opts)
     opts = opts or {}
     local fields = {
-        "name", "version", "actual_version", "mode", "scope", "portable",
-        "linkage", "abi_surface", "profile_id", "host_id",
+        "name", "version", "actual_version", "output_name", "mode", "scope", "portable",
+        "hermetic", "install_state", "profile_id", "host_id",
         "features", "args", "defines", "override", "override_sig",
         "ext_opts", "external_origin", "content_hash",
-        "runtime_deps", "build_deps",
-        "includes", "libdirs", "libs", "binaries", "bin_map", "liveness_paths",
+        "derivation_key", "tree_digest", "manifest_digest",
+        "runtime_deps", "consume_deps", "build_deps", "runtime_contracts",
+        "binaries", "bin_map", "liveness_paths",
     }
     local diffs = {}
     for _, f in ipairs(fields) do
@@ -1044,7 +1126,7 @@ function M.print_explained_plan(sim, opts)
     for i, r in ipairs(sim.order or {}) do
         local featStr = (type(r.features) == "table" and #r.features > 0) and ("[" .. table.concat(r.features, ",") .. "]") or ""
         local hostTag = r.mutates_host and " [MUTATES_HOST]" or ""
-        local ksTag = (r.key_state == "PROVISIONAL") and " (PROVISIONAL)" or ""
+        local ksTag = (r.key_state and r.key_state ~= "EXACT") and (" (" .. tostring(r.key_state) .. ")") or ""
         print(string.format("%2d. [%-12s] %s @%s mode=%s%s profile=%s -> key=%s%s%s",
             i, tostring(r.status), tostring(r.port_id), tostring(r.version),
             tostring(r.mode), featStr, tostring(r.profile_id), tostring(r.predicted_key), ksTag, hostTag))
@@ -1075,6 +1157,7 @@ function M.print_explained_plan(sim, opts)
             expanded[nid] = true
             local kids = {}
             for _, dk in ipairs(r.runtime_deps or {}) do kids[#kids + 1] = { id = dk, kind = "runtime" } end
+            for _, dk in ipairs(r.consume_deps or {}) do kids[#kids + 1] = { id = dk, kind = "consume" } end
             for _, dk in ipairs(r.build_deps or {}) do kids[#kids + 1] = { id = dk, kind = "build" } end
             for idx, k in ipairs(kids) do
                 render(k.id, k.kind, nextPfx, idx == #kids, false)

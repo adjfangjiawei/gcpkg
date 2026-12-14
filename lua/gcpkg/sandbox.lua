@@ -58,6 +58,197 @@ local function check_path_list(targetPath, allowedRoots)
     return false
 end
 
+-- Isolation strictness lattice (§8.11 Contract 9: strongest lower bound wins)
+local ISOLATION_RANK = {
+    in_process = 1,
+    subprocess = 2,
+    sandboxed = 3,
+    sandboxed_strict = 4,
+}
+local RANK_TO_ISOLATION = { "in_process", "subprocess", "sandboxed", "sandboxed_strict" }
+
+local function intersect_lists(a, b)
+    if a == nil then return b end
+    if b == nil then return a end
+    if a == "*" then return b end
+    if b == "*" then return a end
+    if type(a) ~= "table" or type(b) ~= "table" then return {} end
+    local setB = {}
+    for _, v in ipairs(b) do setB[tostring(v)] = true end
+    local out = {}
+    for _, v in ipairs(a) do
+        local s = tostring(v)
+        if setB[s] or setB["*"] then out[#out + 1] = s end
+    end
+    return out
+end
+
+local function min_positive(a, b)
+    a = tonumber(a) or 0
+    b = tonumber(b) or 0
+    if a <= 0 then return b end
+    if b <= 0 then return a end
+    return a < b and a or b
+end
+
+-- Synthesize EffectivePermissions = Requested ∩ StorePolicy ∩ UserGrant (§8.11 Contract 9):
+--   - Allow-sets: intersection (never amplifies!)
+--   - Isolation: strongest lower bound (`max` rank across layers)
+--   - Resource limits: strictest cap (`min` positive across layers)
+function M.synthesize_permissions(requested, storePolicy, userGrant)
+    local req = type(requested) == "table" and requested or {}
+    local pol = type(storePolicy) == "table" and storePolicy or {}
+    local usr = type(userGrant) == "table" and userGrant or {}
+
+    local function bool_cap(field, defaultPol, defaultUsr)
+        local r = (req[field] == true)
+        local pVal = pol[field]
+        if pVal == nil then pVal = pol["allow_" .. field] end
+        local p = (pVal == nil) and defaultPol or (pVal == true)
+        local uVal = usr[field]
+        if uVal == nil then uVal = usr["allow_" .. field] end
+        local u = (uVal == nil) and defaultUsr or (uVal == true)
+        return r and p and u
+    end
+
+    local effExec = (req.exec ~= false) and (pol.exec ~= false) and (pol.allow_exec ~= false) and (usr.exec ~= false)
+    local effNet = bool_cap("net", true, true)
+    local effHostMut = bool_cap("host_mutate", true, false)
+
+    local effFsRead = req.fs_read
+    if pol.fs_read ~= nil then effFsRead = intersect_lists(effFsRead, pol.fs_read) end
+    if usr.fs_read ~= nil then effFsRead = intersect_lists(effFsRead, usr.fs_read) end
+
+    local effFsWrite = req.fs_write
+    if pol.fs_write ~= nil then effFsWrite = intersect_lists(effFsWrite, pol.fs_write) end
+    if usr.fs_write ~= nil then effFsWrite = intersect_lists(effFsWrite, usr.fs_write) end
+
+    local effHostCaps = req.host_caps or {}
+    if pol.host_caps ~= nil then effHostCaps = intersect_lists(effHostCaps, pol.host_caps) end
+    if usr.host_caps ~= nil then effHostCaps = intersect_lists(effHostCaps, usr.host_caps) end
+
+    local effSecrets = req.secrets or {}
+    if pol.secrets ~= nil then effSecrets = intersect_lists(effSecrets, pol.secrets) end
+    if usr.secrets ~= nil then effSecrets = intersect_lists(effSecrets, usr.secrets) end
+
+    local effEnvRead = req.env_read
+    if pol.env_read ~= nil then effEnvRead = intersect_lists(effEnvRead, pol.env_read) end
+    if usr.env_read ~= nil then effEnvRead = intersect_lists(effEnvRead, usr.env_read) end
+
+    -- Isolation lower bound: strongest requirement wins!
+    local isoRank = math.max(
+        ISOLATION_RANK[req.isolation] or 0,
+        ISOLATION_RANK[pol.min_isolation or pol.isolation] or 0,
+        ISOLATION_RANK[usr.min_isolation or usr.isolation] or 0
+    )
+    local effIso = isoRank > 0 and RANK_TO_ISOLATION[isoRank] or nil
+
+    -- Resource limits: strictest cap wins!
+    local reqL = type(req.limits) == "table" and req.limits or {}
+    local polL = type(pol.limits) == "table" and pol.limits or {}
+    local usrL = type(usr.limits) == "table" and usr.limits or {}
+    local reqMem = reqL.memory_mb or req.max_memory_mb
+    local polMem = polL.memory_mb or pol.max_memory_mb
+    local usrMem = usrL.memory_mb or usr.max_memory_mb
+    local effLimits = {
+        memory_mb = min_positive(min_positive(reqMem, polMem), usrMem),
+        cpu_seconds = min_positive(min_positive(reqL.cpu_seconds, polL.cpu_seconds), usrL.cpu_seconds),
+        max_fds = min_positive(min_positive(reqL.max_fds, polL.max_fds), usrL.max_fds),
+        max_pids = min_positive(min_positive(reqL.max_pids, polL.max_pids), usrL.max_pids),
+    }
+    if effLimits.memory_mb == 0 and effLimits.cpu_seconds == 0
+       and effLimits.max_fds == 0 and effLimits.max_pids == 0 then
+        effLimits = nil
+    end
+
+    local hasHostDiscovery = type(effHostCaps) == "table" and (
+        util.contains(effHostCaps, "host.discovery.read") or
+        util.contains(effHostCaps, "host.package.query") or
+        util.contains(effHostCaps, "host.hardware.probe")
+    )
+    local allowExtSymlink = (req.allow_external_symlink == true and pol.allow_external_symlink ~= false)
+                            or effHostMut or hasHostDiscovery
+
+    return {
+        exec = effExec,
+        net = effNet,
+        host_mutate = effHostMut,
+        fs_read = effFsRead,
+        fs_write = effFsWrite,
+        host_caps = effHostCaps,
+        secrets = effSecrets,
+        env_read = effEnvRead,
+        isolation = effIso,
+        limits = effLimits,
+        allow_external_symlink = allowExtSymlink,
+        unrestricted_read = (effFsRead == "*") or hasHostDiscovery,
+    }
+end
+
+-- Verify TrustedMechanismProvider (§8.11 Contract 9):
+--   Installed ∧ IntegrityVerified ∧ ExplicitlyTrustedForRole ∧ RuntimeCompatible ∧ PolicyAccepted
+--   plus recursive verification of its entire runtime execution dependency closure!
+function M.verify_trusted_mechanism(manifest, role, storePolicy, allManifests)
+    if type(manifest) ~= "table" or not manifest.key then
+        return false, "E_PERMISSION_DENIED: mechanism provider for role '" .. tostring(role) .. "' is not installed"
+    end
+    local pol = type(storePolicy) == "table" and storePolicy or {}
+    local trustedByRole = type(pol.trusted_mechanism_providers) == "table"
+                          and pol.trusted_mechanism_providers[tostring(role)] or nil
+    if type(trustedByRole) == "table" and #trustedByRole > 0 then
+        local matched = false
+        for _, entry in ipairs(trustedByRole) do
+            if type(entry) == "string" then
+                if entry == manifest.name or entry == manifest.key then
+                    matched = true; break
+                end
+            elseif type(entry) == "table" then
+                local idOk = (not entry.port or entry.port == manifest.name)
+                             and (not entry.key or entry.key == manifest.key)
+                local digestOk = true
+                if entry.content_digest and manifest.content_digest then
+                    digestOk = (entry.content_digest == manifest.content_digest)
+                end
+                if entry.sha256 and type(manifest.native_plugin) == "table" then
+                    digestOk = digestOk and (entry.sha256 == manifest.native_plugin.sha256)
+                end
+                if idOk and digestOk then matched = true; break end
+            end
+        end
+        if not matched then
+            return false, "E_PERMISSION_DENIED: plugin '" .. tostring(manifest.name or manifest.key)
+                          .. "' is not trusted for mechanism role '" .. tostring(role) .. "'"
+        end
+    end
+    -- Recursively verify integrity of this mechanism provider's entire runtime closure.
+    local visited = {}
+    local function verify_node(k)
+        if visited[k] then return true end
+        visited[k] = true
+        local m = (allManifests and allManifests[k]) or (k == manifest.key and manifest or nil)
+        if not m then
+            return false, "E_BROKEN_PLUGIN_DEPENDENCY: missing runtime dep '" .. tostring(k) .. "' of trusted mechanism"
+        end
+        if m.prefix and m.prefix ~= "" and not fs.isdir(m.prefix) then
+            return false, "E_BROKEN_PLUGIN_DEPENDENCY: missing prefix for '" .. tostring(k) .. "'"
+        end
+        if type(m.native_plugin) == "table" and m.native_plugin.sha256 then
+            local p = util.isabs(m.native_plugin.rel_path or "") and m.native_plugin.rel_path
+                      or util.join(m.prefix or "", m.native_plugin.rel_path or "")
+            if not fs.isfile(p) or fs.sha256_file(p) ~= m.native_plugin.sha256 then
+                return false, "E_ARTIFACT_CONTENT_CONFLICT: native plugin binary digest mismatch for '" .. tostring(k) .. "'"
+            end
+        end
+        for _, rk in ipairs(m.runtime_deps or {}) do
+            local rkey = type(rk) == "table" and (rk.output_key or rk.key) or tostring(rk)
+            local ok, err = verify_node(rkey)
+            if not ok then return false, err end
+        end
+        return true
+    end
+    return verify_node(manifest.key)
+end
+
 -- Build a permission-checked `fs` proxy for a port/plugin execution context.
 function M.make_fs_proxy(opts)
     opts = opts or {}
@@ -65,6 +256,10 @@ function M.make_fs_proxy(opts)
     local writeRoots = opts.write_roots or {}
     local unrestrictedRead = (opts.unrestricted_read == true)
     local allowExtSymlink = (opts.allow_external_symlink == true)
+    local slotRoot = opts.slot_root
+    local allowedTargetRoots = {}
+    for _, r in ipairs(readRoots) do allowedTargetRoots[#allowedTargetRoots + 1] = r end
+    for _, r in ipairs(writeRoots) do allowedTargetRoots[#allowedTargetRoots + 1] = r end
 
     local function assertRead(p)
         if unrestrictedRead then return end
@@ -72,6 +267,14 @@ function M.make_fs_proxy(opts)
             return
         end
         error("E_SANDBOX_VIOLATION: read outside permitted roots: " .. tostring(p))
+    end
+
+    local function assertStatRead(p)
+        if unrestrictedRead then return true end
+        if check_path_list(p, readRoots) or check_path_list(p, writeRoots) then
+            return true
+        end
+        error("E_SANDBOX_VIOLATION: stat/probe outside permitted roots: " .. tostring(p))
     end
 
     local function assertWrite(p)
@@ -101,36 +304,52 @@ function M.make_fs_proxy(opts)
         read = function(p) assertRead(p); return fs.read(p) end,
         read_head = function(p, n) assertRead(p); return fs.read_head(p, n) end,
         lines = function(p) assertRead(p); return fs.lines(p) end,
-        isfile = function(p) return fs.isfile(p) end,
-        isdir = function(p) return fs.isdir(p) end,
-        exists = function(p) return fs.exists(p) end,
-        is_symlink = function(p) return fs.is_symlink(p) end,
+        isfile = function(p) assertStatRead(p); return fs.isfile(p) end,
+        isdir = function(p) assertStatRead(p); return fs.isdir(p) end,
+        exists = function(p) assertStatRead(p); return fs.exists(p) end,
+        is_symlink = function(p) assertStatRead(p); return fs.is_symlink(p) end,
+        is_executable = function(p) assertStatRead(p); return fs.is_executable(p) end,
+        readlink = function(p) assertStatRead(p); return fs.readlink(p) end,
+        lstat = function(p) assertStatRead(p); return fs.lstat(p) end,
         listdir = function(p) assertRead(p); return fs.listdir(p) end,
         walk_files = function(p) assertRead(p); return fs.walk_files(p) end,
-        mtime = function(p) return fs.mtime(p) end,
-        size = function(p) return fs.size(p) end,
-        realpath = function(p) return fs.realpath(p) end,
+        walk_tree = function(p) assertRead(p); return fs.walk_tree(p) end,
+        mtime = function(p) assertStatRead(p); return fs.mtime(p) end,
+        size = function(p) assertStatRead(p); return fs.size(p) end,
+        realpath = function(p) assertStatRead(p); return fs.realpath(p) end,
         sha256_file = function(p) assertRead(p); return fs.sha256_file(p) end,
         cwd = function() return fs.cwd() end,
         mkdirs = function(p) assertWrite(p); return fs.mkdirs(p) end,
         write = function(p, data) assertWrite(p); return fs.write(p, data) end,
         append = function(p, data) assertWrite(p); return fs.append(p, data) end,
         copy = function(src, dst) assertRead(src); assertWrite(dst); return fs.copy(src, dst) end,
-        copy_tree = function(src, dst) assertRead(src); assertWrite(dst); return fs.copy_tree(src, dst) end,
+        copy_tree = function(src, dst)
+            assertRead(src); assertWrite(dst)
+            return fs.copy_tree(src, dst, {
+                slot_root = slotRoot,
+                allowed_target_roots = allowedTargetRoots,
+                allow_external_target = allowExtSymlink,
+            })
+        end,
         rename = function(src, dst) assertWrite(src); assertWrite(dst); return fs.rename(src, dst) end,
         chmod = function(p, mode) assertWrite(p); return fs.chmod(p, mode) end,
         rm = function(p) assertUnlink(p); return fs.rm(p) end,
-        symlink = function(target, link, sopts)
+        symlink = function(target, link)
+            -- SECURITY: NEVER accept caller-controlled `sopts.allow_external_target`!
+            -- External symlink permission comes strictly from microkernel policy `allowExtSymlink`.
             assertUnlink(link)
-            local merged = util.merge(sopts or {}, {
-                allow_external_target = allowExtSymlink or (sopts and sopts.allow_external_target),
+            return fs.symlink(target, link, {
+                slot_root = slotRoot,
+                allowed_target_roots = allowedTargetRoots,
+                allow_external_target = allowExtSymlink,
             })
-            return fs.symlink(target, link, merged)
         end,
     }
 end
 
--- Create a non-serializable secret accessor gated by `permissions.secrets`.
+-- Create a non-serializable redacted secret accessor gated by `permissions.secrets`.
+-- Strictly reads `GCPKG_SECRET_<name>` ONLY (never arbitrary host env vars!).
+-- Returns a non-serializable handle with `:reveal()` (and redacted `tostring`).
 function M.make_secret_fn(permissions)
     local allowed = {}
     if type(permissions) == "table" and type(permissions.secrets) == "table" then
@@ -143,11 +362,20 @@ function M.make_secret_fn(permissions)
         if not allowed[name] then
             error("E_SANDBOX_VIOLATION: undeclared secret '" .. name .. "' (declare under permissions.secrets)")
         end
-        local val = sys.getenv("GCPKG_SECRET_" .. name) or sys.getenv(name)
-        if val and val ~= "" then
-            M.register_secret_redaction(val)
+        local val = sys.getenv("GCPKG_SECRET_" .. name)
+        if not val or val == "" then
+            return nil
         end
-        return val
+        M.register_secret_redaction(val)
+        -- Non-serializable redacted handle: contains NO raw string field, so `json.encode`
+        -- or `tostring()` NEVER leaks the secret! Callers invoke `:reveal()` explicitly.
+        return setmetatable({
+            name = name,
+            reveal = function() return val end,
+        }, {
+            __tostring = function() return "<secret:" .. name .. ">" end,
+            __metatable = "gcpkg.secret",
+        })
     end
 end
 

@@ -1,4 +1,4 @@
--- gcpkg.abi -- 100% Pure Multi-Axis ABI Algebra Engine (Boundary #63).
+-- gcpkg.abi -- 100% Pure 3-Way Multi-Axis ABI Algebra Engine (Boundary #63 / §8.11 #1).
 --
 -- Microkernel purity invariant:
 --   ZERO hardcoded OS, architecture, ELF/Mach-O/PE, libc, stdlib, GPU, Ring,
@@ -6,14 +6,16 @@
 --   Every ABI dimension is contributed dynamically by installed plugins inside
 --   the active `scope(P)` via `abi_axes`:
 --     {
---       name             = "axis_id",
---       priority         = 100,
---       probe_host       = function(scope, opts) -> factTable end,
---       inspect_artifact = function(scope, target, opts) -> factTable end,
---       slot_key_part    = function(facts) -> string|nil end,
---       compare_host     = function(artFacts, hostFacts, manifest, opts) -> diagList end,
---       compare_graph    = function(nodeA, nodeB, opts) -> diagList end,
---       needs_relocate   = function(manifest, targetHost) -> bool, string end,
+--       name                = "axis_id",
+--       priority            = 100,
+--       identity_part       = function(axisFacts, allFacts) -> scalar|table|nil end,  -- pre-build SlotKey input
+--       runtime_requirement = function(axisFacts, allFacts) -> table|nil end,         -- persisted runtime contract
+--       probe_host          = function(scope, opts) -> factTable end,                 -- observed host fact
+--       inspect_artifact    = function(scope, target, opts) -> factTable end,         -- post-build ObservedArtifactABI
+--       satisfies_declared  = function(observed, declared, manifest) -> diagList end, -- post-build acceptance gate
+--       compare_host        = function(artFacts, hostFacts, manifest, opts) -> diagList end,
+--       compare_graph       = function(nodeA, nodeB, opts) -> diagList end,
+--       needs_relocate      = function(manifest, targetHost) -> bool, string end,
 --     }
 local util = require("gcpkg.util")
 local M = {}
@@ -33,8 +35,9 @@ function M.probe_host(scope, opts)
     }
     for _, entry in ipairs(get_axes(scope)) do
         local ax = entry.impl
-        if type(ax.probe_host) == "function" then
-            local res = ax.probe_host(scope, opts)
+        local probeFn = type(ax.observed_host_fact) == "function" and ax.observed_host_fact or ax.probe_host
+        if type(probeFn) == "function" then
+            local res = probeFn(scope, opts)
             if type(res) == "table" then
                 facts.axes[entry.name] = res
                 for k, v in pairs(res) do
@@ -46,7 +49,8 @@ function M.probe_host(scope, opts)
     return facts
 end
 
--- Inspect an installed prefix / artifact directory using every axis registered in `scope`.
+-- Inspect an installed prefix / artifact directory using every axis registered in `scope`
+-- to produce `ObservedArtifactABI` (post-build audit).
 function M.inspect_artifact(scope, target, opts)
     opts = opts or {}
     local facts = {
@@ -67,32 +71,114 @@ function M.inspect_artifact(scope, target, opts)
     return facts
 end
 
--- Synthesize a canonical deterministic ABI slot key digest from all active axes
--- in `scope` (never hardcoded `<os>-<arch>-<libc>-<stdlib>`!).
-function M.slot_key_part(scope, facts)
+-- Compute pre-build `DeclaredABIConstraints` from active axes (zero build-output dependency!)
+-- and enforce `RequiredAxes ⊆ VerifiedAxes` (`E_PROFILE_INCOMPLETE`).
+function M.declared_constraints(scope, facts, requiredAxes)
     facts = facts or {}
-    local parts = {}
+    local identityParts = {}
+    local runtimeReqs = {}
+    local verifiedAxes = {}
+
     for _, entry in ipairs(get_axes(scope)) do
         local ax = entry.impl
         local axisFacts = (type(facts.axes) == "table" and facts.axes[entry.name]) or facts
-        local val = nil
-        if type(ax.slot_key_part) == "function" then
-            val = ax.slot_key_part(axisFacts, facts)
+        verifiedAxes[entry.name] = true
+        local idFn = type(ax.identity_part) == "function" and ax.identity_part or ax.slot_key_part
+        if type(idFn) == "function" then
+            local val = idFn(axisFacts, facts)
+            if val ~= nil and tostring(val) ~= "" then
+                identityParts[entry.name] = val
+            end
         end
-        if val ~= nil and tostring(val) ~= "" then
-            parts[#parts + 1] = entry.name .. "=" .. tostring(val)
-        end
-    end
-    if #parts == 0 then
-        -- Fallback deterministic canonical hash of any provided flat facts.
-        for _, k in ipairs(util.keys(facts)) do
-            if k ~= "axes" and type(facts[k]) ~= "table" then
-                parts[#parts + 1] = tostring(k) .. "=" .. tostring(facts[k])
+        if type(ax.runtime_requirement) == "function" then
+            local req = ax.runtime_requirement(axisFacts, facts)
+            if req ~= nil then
+                runtimeReqs[entry.name] = req
             end
         end
     end
-    local canonical = table.concat(parts, "|")
-    return canonical, util.short_hash(canonical, 12)
+
+    if type(requiredAxes) == "table" then
+        local missing = {}
+        for _, reqAx in ipairs(requiredAxes) do
+            if not verifiedAxes[tostring(reqAx)] then
+                missing[#missing + 1] = tostring(reqAx)
+            end
+        end
+        if #missing > 0 then
+            error("E_PROFILE_INCOMPLETE: required ABI axis plugin(s) not active in scope: "
+                  .. table.concat(missing, ", "))
+        end
+    end
+
+    -- Fallback flat scalar facts when no dynamic ABI axis plugins are active yet.
+    if next(identityParts) == nil then
+        for _, k in ipairs(util.keys(facts)) do
+            if k ~= "axes" and type(facts[k]) ~= "table" and facts[k] ~= nil then
+                identityParts[tostring(k)] = facts[k]
+            end
+        end
+    end
+
+    local digest = util.canonical_hash("gcpkg.abi.v1", identityParts)
+    return {
+        identity_parts = identityParts,
+        runtime_requirements = runtimeReqs,
+        verified_axes = util.keys(verifiedAxes),
+        digest = digest,
+        short_digest = digest:sub(1, 16),
+    }
+end
+
+-- Synthesize a canonical deterministic ABI slot key digest from all active axes in `scope`
+-- using §9.4 `canonical_hash_v1("gcpkg.abi.v1", identityParts)`.
+function M.slot_key_part(scope, facts, requiredAxes)
+    local decl = M.declared_constraints(scope, facts, requiredAxes)
+    return decl.digest, decl.short_digest, decl
+end
+
+-- Post-build acceptance gate (§8.11 Contract 1 / §8.12 Model 1):
+-- Verifies `ObservedArtifactABI satisfies DeclaredABIConstraints`.
+function M.verify_observed_satisfies_declared(scope, declared, observed, manifest)
+    local errors = {}
+    local warnings = {}
+    if type(declared) ~= "table" or type(observed) ~= "table" then
+        return { ok = true, errors = errors, warnings = warnings }
+    end
+    local obsAxes = type(observed.axes) == "table" and observed.axes or {}
+    local declParts = type(declared.identity_parts) == "table" and declared.identity_parts or {}
+
+    for _, entry in ipairs(get_axes(scope)) do
+        local ax = entry.impl
+        local obsAx = obsAxes[entry.name]
+        local declAx = declParts[entry.name]
+        if type(ax.satisfies_declared) == "function" then
+            local diags = ax.satisfies_declared(obsAx, declAx, manifest)
+            if type(diags) == "table" then
+                for _, d in ipairs(diags) do
+                    local msg = type(d) == "table" and (d.code and (d.code .. ": " .. tostring(d.message or "")) or tostring(d.message or "")) or tostring(d)
+                    local sev = type(d) == "table" and d.severity or "error"
+                    if sev == "warn" or sev == "warning" then
+                        warnings[#warnings + 1] = msg
+                    else
+                        errors[#errors + 1] = msg
+                    end
+                end
+            end
+        elseif declAx ~= nil and type(obsAx) == "table" and obsAx.identity_part ~= nil then
+            if tostring(obsAx.identity_part) ~= tostring(declAx) then
+                errors[#errors + 1] = "E_ABI_INCOMPATIBLE: axis '" .. entry.name
+                                      .. "' observed '" .. tostring(obsAx.identity_part)
+                                      .. "' does not satisfy declared '" .. tostring(declAx) .. "'"
+            end
+        end
+    end
+
+    return {
+        ok = (#errors == 0),
+        errors = errors,
+        warnings = warnings,
+    }
 end
 
 -- Compare an artifact's `manifest.abi` against `hostFacts` across all active axes.

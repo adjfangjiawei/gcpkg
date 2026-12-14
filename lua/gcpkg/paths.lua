@@ -74,20 +74,33 @@ function M.state_root()
 end
 
 function M.configure(store_root)
-    local list = { canonicalize(store_root) }
-    local pr = program_root()
-    if pr then list[#list + 1] = pr end
-    local seen, out = {}, {}
-    for _, r in ipairs(list) do
-        if not seen[r] then
-            seen[r] = true
-            out[#out + 1] = r
-        end
-    end
+    -- Security invariant: NEVER grant blanket write permission to `program_root()`!
+    -- Only the configured Store root is writable by default.
+    local out = { canonicalize(store_root) }
     M.roots = out
     M.base_roots = { table.unpack(out) }
     M.configured = true
     return M.roots
+end
+
+-- Execute `fn` with a temporary write allowance strictly for `dir` (e.g. bootstrap
+-- `.gcpkg/config.yaml` next to executable) without widening global `M.roots`.
+function M.with_temp_root(dir, fn)
+    local r = canonicalize(dir)
+    local saved = M.roots
+    local savedConfigured = M.configured
+    local nextRoots = {}
+    for _, x in ipairs(saved or {}) do nextRoots[#nextRoots + 1] = x end
+    local found = false
+    for _, x in ipairs(nextRoots) do if x == r then found = true; break end end
+    if not found then nextRoots[#nextRoots + 1] = r end
+    M.roots = nextRoots
+    M.configured = true
+    local res = table.pack(pcall(fn))
+    M.roots = saved
+    M.configured = savedConfigured
+    if not res[1] then error(res[2], 0) end
+    return table.unpack(res, 2, res.n)
 end
 
 function M.allow_root(dir)
@@ -154,6 +167,11 @@ function M.assert_unlink_safe(path)
           .. p .. " (allowed: " .. table.concat(M.roots, ", ") .. ")")
 end
 
+-- 4-tier symlink boundary check (Boundary #57 / #79):
+--   Tier 1: slot-internal (inside `opts.slot_root` or `M.roots`) -> allowed
+--   Tier 2: declared dependency prefix (`opts.allowed_target_roots`) -> allowed
+--   Tier 3: authorized host-projection (`opts.allow_external_target == true`, ONLY set by microkernel policy) -> allowed
+--   Tier 4: arbitrary external target -> denied (`E_SANDBOX_VIOLATION`)
 function M.assert_symlink_safe(target, link, opts)
     M.assert_unlink_safe(link)
     if opts and opts.allow_external_target == true then
@@ -164,6 +182,20 @@ function M.assert_symlink_safe(target, link, opts)
         resolvedTarget = canonicalize(target)
     else
         resolvedTarget = canonicalize(util.join(util.dirname(link), target))
+    end
+    if opts and opts.slot_root and M.is_inside(resolvedTarget, opts.slot_root) then
+        return true
+    end
+    if opts and type(opts.allowed_target_roots) == "table" then
+        for _, r in ipairs(opts.allowed_target_roots) do
+            if type(r) == "string" and r ~= "" and M.is_inside(resolvedTarget, r) then
+                return true
+            end
+        end
+        -- When explicit `allowed_target_roots` is supplied by sandbox, do NOT fall back
+        -- to the entire Store `M.roots` (prevents symlinking into undeclared Store packages!).
+        error("E_SANDBOX_VIOLATION: refusing symlink escaping slot & declared dependency roots: "
+              .. tostring(link) .. " -> " .. tostring(target))
     end
     for _, r in ipairs(M.roots) do
         if M.is_inside(resolvedTarget, r) then return true end

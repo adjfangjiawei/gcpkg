@@ -120,6 +120,15 @@ local function parse_args(argv)
         root = nil,
         limit = nil,
         json = false,
+        frozen = false,
+        retention_intent = nil,
+        policy = nil,
+        build_id = nil,
+        verify_metadata = false,
+        verify_content = false,
+        verify_runtime = false,
+        verify_development = false,
+        verify_bindings = false,
     }
     local cmd = nil
     local rest = {}
@@ -247,6 +256,30 @@ local function parse_args(argv)
             opts.jobs = tonumber(a:sub(8)) or 1
         elseif a == "--force" then
             opts.force = true
+        elseif a == "--frozen" then
+            opts.frozen = true
+        elseif a == "--retention-intent" then
+            i = i + 1; opts.retention_intent = argv[i]
+        elseif util.startswith(a, "--retention-intent=") then
+            opts.retention_intent = a:sub(20)
+        elseif a == "--policy" then
+            i = i + 1; opts.policy = argv[i]
+        elseif util.startswith(a, "--policy=") then
+            opts.policy = a:sub(10)
+        elseif a == "--build-id" then
+            i = i + 1; opts.build_id = argv[i]
+        elseif util.startswith(a, "--build-id=") then
+            opts.build_id = a:sub(12)
+        elseif a == "--metadata" then
+            opts.verify_metadata = true
+        elseif a == "--content" then
+            opts.verify_content = true
+        elseif a == "--runtime" then
+            opts.verify_runtime = true
+        elseif a == "--development" then
+            opts.verify_development = true
+        elseif a == "--bindings" then
+            opts.verify_bindings = true
         elseif a == "--offline" then
             opts.offline = true
         elseif a == "--allow-host-install" then
@@ -529,6 +562,25 @@ function M.main(argv)
             end
             return 0
         elseif sub == "pins" then
+            if rest[2] == "prune" then
+                local st = assert(open_store_or_remote(opts, not opts.dry_run))
+                local allM = store.all_manifests(st)
+                local prunedActive = store.prune_dangling_pins(st, allM, opts.dry_run)
+                local prunedConfig = config.prune_dangling_pins(st, allM, opts.dry_run)
+                if opts.json then
+                    print(json.encode({
+                        store = st.root,
+                        dry_run = opts.dry_run == true,
+                        pruned_active_slots = prunedActive,
+                        pruned_config_pins = prunedConfig,
+                    }, true))
+                else
+                    local pfx = opts.dry_run and "[dry-run] would prune " or "pruned "
+                    print(string.format("%s%d dangling active slot(s) and %d dangling config pin(s)",
+                        pfx, #prunedActive, #prunedConfig))
+                end
+                return 0
+            end
             local st = assert(open_store_or_remote(opts, false))
             local allM = store.all_manifests(st)
             local activeSlots = store.read_active_slots(st)
@@ -724,7 +776,7 @@ function M.main(argv)
             return 0
         end
 
-        local roots = port.resolve_roots({ ports = opts.ports })
+        local roots = port.resolve_roots({ ports = opts.ports, store = okSt and stOpt or nil })
         local idx = graph.build_index(roots, {
             store = okSt and stOpt or nil,
             offline = opts.offline,
@@ -754,7 +806,7 @@ function M.main(argv)
     -- `check`: static audit (schema: 2, E_PORT_MISSING_BEHAVIOR_LUA, atomic gates, deps)
     if cmd == "check" then
         local okSt, stOpt = pcall(function() return open_store_or_remote(opts, false) end)
-        local roots = port.resolve_roots({ ports = opts.ports })
+        local roots = port.resolve_roots({ ports = opts.ports, store = okSt and stOpt or nil })
         local res = port.check(roots, util.merge(opts, { store = okSt and stOpt or nil }))
         if opts.json then
             print(json.encode(res, true))
@@ -776,7 +828,7 @@ function M.main(argv)
             offline = opts.offline,
             allow_insecure_registry = opts.allow_insecure_registry,
         }
-        local roots = port.resolve_roots({ ports = opts.ports })
+        local roots = port.resolve_roots({ ports = opts.ports, store = okSt and stOpt or nil })
         local idx = graph.build_index(roots, idxOpts)
         local cid = graph.resolve_id(idx, target)
         if not cid then error(format_port_not_found(idx, target)) end
@@ -816,7 +868,7 @@ function M.main(argv)
     if cmd == "graph" or cmd == "explain" then
         assert(#rest > 0, "usage: gcpkg " .. cmd .. " <port>... [--tree] [--explain] [--json]")
         local st = open_store_or_remote(opts, false)
-        local roots = port.resolve_roots({ ports = opts.ports })
+        local roots = port.resolve_roots({ ports = opts.ports, store = st })
         local idx = graph.build_index(roots, {
             store = st,
             offline = opts.offline,
@@ -911,7 +963,7 @@ function M.main(argv)
             local matched = {}
             if #rest == 0 then
                 for _, k in ipairs(util.keys(snap.all)) do
-                    local rec = inspect.enrich_artifact(snap, snap.all[k])
+                    local rec = inspect.enrich_artifact(snap, snap.all[k], { include_files = opts.files, file_depth = opts.depth })
                     if inspect.matches_filters(rec, filters) then matched[#matched + 1] = rec end
                 end
             else
@@ -919,7 +971,7 @@ function M.main(argv)
                 for _, q in ipairs(rest) do
                     for _, m in ipairs(port.find_all_installed(s, q)) do
                         if not seen[m.key] then
-                            local rec = inspect.enrich_artifact(snap, m)
+                            local rec = inspect.enrich_artifact(snap, m, { include_files = opts.files, file_depth = opts.depth })
                             if inspect.matches_filters(rec, filters) then
                                 seen[m.key] = true
                                 matched[#matched + 1] = rec
@@ -937,6 +989,9 @@ function M.main(argv)
                 print("=== Store: " .. entry.store .. " (" .. tostring(entry.count) .. " matching artifact(s)) ===")
                 for idx, rec in ipairs(entry.artifacts) do
                     inspect.print_artifact_detail(rec, idx, #entry.artifacts)
+                    if opts.files and rec.files then
+                        inspect.print_file_tree(rec.files, "  ")
+                    end
                 end
             end
         end
@@ -1135,6 +1190,7 @@ function M.main(argv)
             depth = opts.depth,
             include_files = opts.files,
             expand_shared = opts.expand_shared,
+            build_id = opts.build_id,
         }
         if #matches == 1 or opts.all then
             local results = {}
@@ -1315,7 +1371,7 @@ function M.main(argv)
             offline = opts.offline,
             allow_insecure_registry = opts.allow_insecure_registry,
         }
-        local roots = port.resolve_roots({ ports = opts.ports })
+        local roots = port.resolve_roots({ ports = opts.ports, store = st })
         local idx = graph.build_index(roots, idxOpts)
         local cid = graph.resolve_id(idx, target)
         local doc = cid and graph.ensure_entry_doc(idx.by_id[cid], idxOpts) or nil
@@ -1346,6 +1402,8 @@ function M.main(argv)
             cli_pins = opts.pins,
             overrides = opts.overrides,
             force = opts.force,
+            frozen = opts.frozen,
+            retention_intent = opts.retention_intent,
             offline = opts.offline,
             allow_host_install = opts.allow_host_install,
             allow_network_build = opts.allow_network_build,
@@ -1354,7 +1412,7 @@ function M.main(argv)
             jobs = opts.jobs,
         }
         if opts.dry_run then
-            local roots = port.resolve_roots({ ports = opts.ports })
+            local roots = port.resolve_roots({ ports = opts.ports, store = st })
             local idx = graph.build_index(roots, {
                 store = st,
                 offline = opts.offline,
@@ -1461,7 +1519,17 @@ function M.main(argv)
     end
 
     if cmd == "verify" then
-        local res = port.verify(st)
+        local anyExplicit = opts.verify_metadata or opts.verify_content or opts.verify_runtime
+                            or opts.verify_development or opts.verify_bindings or opts.full
+        local verifyOpts = anyExplicit and {
+            full = opts.full,
+            metadata = opts.verify_metadata,
+            content = opts.verify_content,
+            runtime = opts.verify_runtime,
+            development = opts.verify_development,
+            bindings = opts.verify_bindings,
+        } or {}
+        local res = port.verify(st, verifyOpts)
         if opts.json then
             print(json.encode(res, true))
         else
@@ -1476,9 +1544,16 @@ function M.main(argv)
     -- Dynamic dispatch strictly to plugins INSTALLED in `st` (Red Line 2)!
     local pluginCmd, cmdScope = bus.store_command(st, cmd)
     if pluginCmd and type(pluginCmd.handler) == "function" then
-        local paths = require("gcpkg.paths")
-        local graph = require("gcpkg.graph")
         local hostP, tgtP, hostF, tgtF = resolve_profile_facts(st, opts.target)
+        local storePolicy = config.read_policy(st) or {}
+        local cwdAbs = util.abs(fs.cwd())
+        local function is_under(p, root)
+            if not p or not root or root == "" then return false end
+            local np = p:gsub("\\", "/"):gsub("/+$", "")
+            local nr = root:gsub("\\", "/"):gsub("/+$", "")
+            if sys.os() == "windows" then np = np:lower(); nr = nr:lower() end
+            return np == nr or util.startswith(np, nr .. "/")
+        end
         local cliCtx = {
             store = st,
             scope = cmdScope,
@@ -1491,15 +1566,31 @@ function M.main(argv)
             host_profile_id = hostP,
             target_profile_id = tgtP,
             allow_write_root = function(dir)
-                if type(dir) == "string" and dir ~= "" then
-                    local absDir = util.abs(dir)
-                    paths.allow_root(absDir)
-                    if cmdScope then
-                        cmdScope.read_roots = cmdScope.read_roots or {}
-                        cmdScope.read_roots[#cmdScope.read_roots + 1] = absDir
-                        cmdScope.write_roots = cmdScope.write_roots or {}
-                        cmdScope.write_roots[#cmdScope.write_roots + 1] = absDir
+                if type(dir) ~= "string" or dir == "" then return end
+                local absDir = util.abs(dir)
+                local norm = absDir:gsub("\\", "/"):gsub("/+$", "")
+                local low = norm:lower()
+                for _, bad in ipairs({ "", "/", "/etc", "/usr", "/bin", "/sbin", "/lib", "/boot", "/dev", "/proc", "/sys",
+                                       "c:", "c:/windows", "c:/program files", "c:/program files (x86)", "c:/programdata" }) do
+                    if low == bad or (bad ~= "" and bad ~= "/" and bad ~= "c:" and util.startswith(low, bad .. "/")) then
+                        error("E_SANDBOX_VIOLATION: refusing allow_write_root on protected system path: " .. absDir)
                     end
+                end
+                local allowed = is_under(absDir, cwdAbs) or is_under(absDir, st.root)
+                if not allowed and type(storePolicy.allowed_write_roots) == "table" then
+                    for _, pr in ipairs(storePolicy.allowed_write_roots) do
+                        if is_under(absDir, util.abs(tostring(pr))) then allowed = true; break end
+                    end
+                end
+                if not allowed then
+                    error("E_SANDBOX_VIOLATION: plugin command requested write root outside cwd/store/policy: " .. absDir)
+                end
+                paths.allow_root(absDir)
+                if cmdScope then
+                    cmdScope.read_roots = cmdScope.read_roots or {}
+                    cmdScope.read_roots[#cmdScope.read_roots + 1] = absDir
+                    cmdScope.write_roots = cmdScope.write_roots or {}
+                    cmdScope.write_roots[#cmdScope.write_roots + 1] = absDir
                 end
             end,
             plan = function(reqs, popts)
@@ -1516,7 +1607,7 @@ function M.main(argv)
                     cli_providers = opts.providers,
                     allow_nonfree = opts.allow_nonfree,
                 }, popts or {})
-                local roots = port.resolve_roots({ ports = popts.ports })
+                local roots = port.resolve_roots({ ports = popts.ports, store = st })
                 local idx = graph.build_index(roots, {
                     store = st,
                     offline = popts.offline or opts.offline,

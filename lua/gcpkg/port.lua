@@ -92,7 +92,7 @@ function M.resolve_roots(opts)
 
     -- Scope 4: Store-configured remote registries (`<store>/.gcpkg/config.yaml` `registries:`, Boundary #80)
     if opts.include_registries ~= false then
-        for _, reg in ipairs(config.read_registries() or {}) do
+        for _, reg in ipairs(config.read_registries(opts.store) or {}) do
             push(reg)
         end
     end
@@ -126,7 +126,10 @@ end
 
 -- Check if a port's structural metadata declares content-locked inputs (domain-agnostic:
 -- microkernel NEVER inspects business fields like `source`, `url`, or `rev`; Red Line 1 / #75).
-local function has_locked_content_digest(node)
+local function has_locked_content_digest(node, resolvedInputs)
+    if type(resolvedInputs) == "table" and resolvedInputs.locked == true then
+        return true
+    end
     local md = node.mode_def or {}
     if md.raw and (md.raw.content_locked == true or (type(md.raw.content_digest) == "string" and #md.raw.content_digest >= 32)) then
         return true
@@ -134,33 +137,125 @@ local function has_locked_content_digest(node)
     return false
 end
 
-local function compute_fingerprint(node, portHash, depManifests)
-    local parts = {
-        "port=" .. node.port_id,
-        "ver=" .. node.version,
-        "sig=" .. node.mode_feature_sig,
-        "prof=" .. node.profile_id,
-        "src=" .. portHash,
-    }
-    if type(node.args) == "table" and #node.args > 0 then
-        parts[#parts + 1] = "args=" .. table.concat(util.sorted_list(node.args), ",")
-    end
-    if type(node.defines) == "table" and #node.defines > 0 then
-        parts[#parts + 1] = "defs=" .. table.concat(util.sorted_list(node.defines), ",")
-    end
-    if type(node.override_sig) == "string" and node.override_sig ~= "" then
-        parts[#parts + 1] = "ov=" .. node.override_sig
-    end
-    local locked = has_locked_content_digest(node)
-    local depKeys = util.keys(depManifests)
-    for _, dk in ipairs(depKeys) do
+-- Compute 3-digest hybrid `DerivationDigest` (§8.11 Contract 1 & §8.12 Model 1):
+-- Uses `node.effective_input_hash` (NEVER polluted by unrelated `rOvMap` or `transport` bindings!),
+-- plus upstream `(derivation_key, content_digest, manifest_digest)` for all non-transport deps.
+local function compute_derivation_digest(node, portHash, depManifests, declaredAbiDigest, resolvedInputs, bindingHash)
+    local locked = has_locked_content_digest(node, resolvedInputs)
+    local identityDepRefs = {}
+    for _, dk in ipairs(util.keys(depManifests or {})) do
         local dm = depManifests[dk]
         local impact = dm.cache_impact or "build"
         if impact ~= "transport" or not locked then
-            parts[#parts + 1] = "dep:" .. dk .. "=" .. tostring(dm.content_hash or dm.fingerprint or "")
+            identityDepRefs[#identityDepRefs + 1] = {
+                key = tostring(dk),
+                derivation = tostring(dm.derivation_key or dm.fingerprint or ""),
+                content = tostring(dm.tree_digest or dm.content_hash or ""),
+                manifest = tostring(dm.manifest_digest or ""),
+            }
         end
     end
-    return store.fingerprint(parts), util.short_hash(store.fingerprint(parts), 12)
+    local resolvedInputDigests = {}
+    if type(resolvedInputs) == "table" and type(resolvedInputs.digests) == "table" then
+        for _, d in ipairs(resolvedInputs.digests) do
+            resolvedInputDigests[#resolvedInputDigests + 1] = tostring(d)
+        end
+        table.sort(resolvedInputDigests)
+    end
+    local contractsHash = util.canonical_hash("gcpkg.contracts.v1", node.runtime_contracts or {})
+    local derivationPayload = {
+        port_id = tostring(node.port_id),
+        version = tostring(node.version),
+        effective_input_hash = tostring(node.effective_input_hash or node.mode_feature_hash or ""),
+        recipe_hash = tostring(portHash or ""),
+        profile_id = tostring(node.profile_id or "host"),
+        declared_abi = tostring(declaredAbiDigest or ""),
+        resolved_inputs = resolvedInputDigests,
+        identity_deps = identityDepRefs,
+        runtime_contracts_hash = contractsHash,
+        binding_hash = tostring(bindingHash or ""),
+    }
+    local derivationDigest = util.canonical_hash("gcpkg.derivation.v1", derivationPayload)
+    return derivationDigest, derivationDigest:sub(1, 16)
+end
+
+-- Legacy alias kept internally for simulate_plan consistency
+local function compute_fingerprint(node, portHash, depManifests, declaredAbiDigest, resolvedInputs, bindingHash)
+    return compute_derivation_digest(node, portHash, depManifests, declaredAbiDigest, resolvedInputs, bindingHash)
+end
+
+-- Audit staged text/config files for leaked `staging_prefix` paths (`E_STAGING_PATH_LEAK`, §8.12 Model 1).
+local TEXT_AUDIT_EXTS = {
+    [".pc"] = true, [".cmake"] = true, [".la"] = true, [".lua"] = true,
+    [".json"] = true, [".yaml"] = true, [".yml"] = true, [".ini"] = true,
+    [".cfg"] = true, [".sh"] = true, [".bat"] = true, [".ps1"] = true,
+    [".h"] = true, [".hpp"] = true, [".txt"] = true,
+}
+
+local function check_staging_path_leak(stageDir, portId)
+    if not stageDir or stageDir == "" or not fs.isdir(stageDir) then return end
+    local normStage = stageDir:gsub("\\", "/")
+    local altStage = stageDir:gsub("/", "\\")
+    local entries = fs.walk_tree(stageDir) or {}
+    for _, e in ipairs(entries) do
+        if (e.type or e.kind) == "file" then
+            local ext = e.path:match("(%.[^./\\]+)$")
+            if ext and TEXT_AUDIT_EXTS[ext:lower()] then
+                local full = util.join(stageDir, e.path)
+                local sz = fs.size(full) or 0
+                if sz > 0 and sz <= 1048576 then
+                    local data = fs.read(full)
+                    if data and (data:find(normStage, 1, true) or (altStage ~= normStage and data:find(altStage, 1, true))) then
+                        error("E_STAGING_PATH_LEAK: artifact '" .. tostring(portId) .. "' leaked staging_prefix '"
+                              .. normStage .. "' into output file '" .. tostring(e.path) .. "'")
+                    end
+                end
+            end
+        end
+    end
+end
+
+-- Structured `env` helper supporting §9.2 conflict policies (`exclusive|append|prepend|merge_unique|replace_if_absent`).
+local function make_env_helper(envTbl)
+    local sep = (gcpkg.sys.os() == "windows") and ";" or ":"
+    local owners = {}
+    local helper = {}
+    function helper.set(k, v, policy, owner)
+        k = tostring(k)
+        v = tostring(v)
+        policy = policy or "exclusive"
+        local cur = envTbl[k]
+        if policy == "replace_if_absent" then
+            if cur == nil or cur == "" then
+                envTbl[k] = v
+                owners[k] = owner
+            end
+        elseif policy == "append" then
+            envTbl[k] = (cur and cur ~= "") and (cur .. sep .. v) or v
+        elseif policy == "prepend" then
+            envTbl[k] = (cur and cur ~= "") and (v .. sep .. cur) or v
+        elseif policy == "merge_unique" then
+            if not cur or cur == "" then
+                envTbl[k] = v
+            else
+                local parts = util.split_path_list(cur)
+                if not util.contains(parts, v) then
+                    envTbl[k] = cur .. sep .. v
+                end
+            end
+        elseif policy == "exclusive" then
+            if cur ~= nil and cur ~= "" and cur ~= v then
+                error("E_ENV_CONFLICT: environment variable '" .. k .. "' conflict between '"
+                      .. tostring(owners[k] or "existing") .. "' (" .. tostring(cur)
+                      .. ") and '" .. tostring(owner or "provider") .. "' (" .. v .. ")")
+            end
+            envTbl[k] = v
+            owners[k] = owner
+        else
+            error("E_ENV_CONFLICT: unknown env merge policy '" .. tostring(policy) .. "' for '" .. k .. "'")
+        end
+    end
+    return helper
 end
 
 -------------------------------------------------------------------------------
@@ -360,17 +455,50 @@ function M.search_installed(st, query, opts)
 end
 
 -------------------------------------------------------------------------------
--- 5. Single-Node Installation Engine (OS-locked, Staged, Scoped, Sealed `_ENV`)
+-- 5. Single-Node Installation Engine (Phase B -> C, Multi-Output, Sealed `_ENV`)
 -------------------------------------------------------------------------------
+-- Unified Artifact Acceptance Gate (§8.11 Contract 2):
+--   accept(artifact, node, opts) = integrity_ok ∧ policy_ok ∧ request_ok ∧ compatibility_ok ∧ lock_ok
+local function artifact_acceptance_gate(st, m, node, opts)
+    if not m or type(m) ~= "table" then
+        error("E_ARTIFACT_CONTENT_CONFLICT: missing manifest for '" .. tostring(node.port_id) .. "'")
+    end
+    if m.install_state == "retired" then
+        error("E_ARTIFACT_CONTENT_CONFLICT: artifact '" .. tostring(m.key) .. "' is retired")
+    end
+    if not m.prefix or not fs.isdir(m.prefix) then
+        error("E_ARTIFACT_CONTENT_CONFLICT: artifact prefix missing for '" .. tostring(m.key) .. "'")
+    end
+    -- Frozen lockfile check (Gate B-post: `recipe_lock`, `derivation_lock`, `output_lock`)
+    if opts and opts.frozen and type(opts.lock_entries) == "table" then
+        local le = opts.lock_entries[node.port_id] or opts.lock_entries[m.key]
+        if le then
+            if le.derivation_key and m.derivation_key and le.derivation_key ~= m.derivation_key then
+                error("E_RECIPE_SOURCE_DRIFT: --frozen derivation_lock mismatch for '" .. node.port_id
+                      .. "' (expected " .. tostring(le.derivation_key) .. ", got " .. tostring(m.derivation_key) .. ")")
+            end
+            if le.tree_digest and m.tree_digest and le.tree_digest ~= m.tree_digest then
+                error("E_ARTIFACT_CONTENT_CONFLICT: --frozen output_lock content digest mismatch for '" .. node.port_id .. "'")
+            end
+            if le.manifest_digest and m.manifest_digest and le.manifest_digest ~= m.manifest_digest then
+                error("E_ARTIFACT_CONTENT_CONFLICT: --frozen output_lock manifest digest mismatch for '" .. node.port_id .. "'")
+            end
+        end
+    end
+    return true
+end
+
 local function install_single_node(st, node, depManifestMap, opts)
     opts = opts or {}
-    if node.reuse_manifest and not opts.force then
-        local m = node.reuse_manifest
+    -- Static `ArtifactNode` (explicit pin / BootstrapRoot) or fresh reused manifest:
+    if (node.pinned_manifest or node.reuse_manifest) and not opts.force then
+        local m = node.pinned_manifest or node.reuse_manifest
+        artifact_acceptance_gate(st, m, node, opts)
         log.info("up-to-date:", node.port_id, node.version, "[" .. node.mode .. "]", "(" .. tostring(m.key) .. ")")
         return m
     end
-    -- Boundary #80 Phase B: Materialize remote registry port into canonical content-addressed
-    -- tree under `<store>/cache/registries/...` right before hashing & building, then enforce Red Line 5!
+
+    -- Boundary #80 Phase B: Materialize remote registry port right before hashing & building.
     local materializedFamilyDir = nil
     if node.entry and node.entry.remote and (not node.dir or node.dir == "") then
         local reg = node.entry.registry
@@ -403,49 +531,186 @@ local function install_single_node(st, node, depManifestMap, opts)
     local familyDir = family_root_dir(node)
     local portHash = hash_port_dir(node.dir, familyDir)
 
-    -- Compute direct dependency keys for this node's isolated Scope.
+    -- Compute direct dependency keys & ImmutableOutputRefs for this node's isolated Scope.
     local buildDepKeys = {}
+    local consumeDepKeys = {}
     local runtimeDepKeys = {}
+    local runtimeDepRefs = {}
     local allDepManifests = {}
-    for _, nid in ipairs(node.build_deps) do
+    local resolvedAliases = {}
+    local materializedRuntimeKeys = {}
+    local materializedContracts = util.deepcopy(node.runtime_contracts or {})
+
+    for _, nid in ipairs(node.build_deps or {}) do
         local dm = depManifestMap[nid]
         if dm then
             buildDepKeys[#buildDepKeys + 1] = dm.key
             allDepManifests[dm.key] = dm
         end
     end
-    for _, nid in ipairs(node.runtime_deps) do
+    for _, nid in ipairs(node.consume_deps or {}) do
         local dm = depManifestMap[nid]
         if dm then
-            runtimeDepKeys[#runtimeDepKeys + 1] = dm.key
+            consumeDepKeys[#consumeDepKeys + 1] = dm.key
+            allDepManifests[dm.key] = dm
+            -- §8.12 Model 2: Materialize `consume -> runtime` & `runtime_contracts` at publish time
+            -- so pure-runtime target Stores never need stripped development artifacts!
+            for _, rk in ipairs(dm.runtime_deps or {}) do
+                if not util.contains(materializedRuntimeKeys, rk) then
+                    materializedRuntimeKeys[#materializedRuntimeKeys + 1] = rk
+                end
+            end
+            for _, rc in ipairs(dm.runtime_contracts or {}) do
+                materializedContracts[#materializedContracts + 1] = util.deepcopy(rc)
+            end
+        end
+    end
+    for _, nid in ipairs(node.runtime_deps or {}) do
+        local dm = depManifestMap[nid]
+        if dm then
+            if not util.contains(runtimeDepKeys, dm.key) then
+                runtimeDepKeys[#runtimeDepKeys + 1] = dm.key
+            end
+            runtimeDepRefs[dm.key] = store.immutable_output_ref(dm)
             allDepManifests[dm.key] = dm
         end
     end
+    -- Include any `consume -> runtime` materialized keys into `runtimeDepKeys` & `runtimeDepRefs`.
+    local stManifestsNow = nil
+    for _, rk in ipairs(materializedRuntimeKeys) do
+        if not util.contains(runtimeDepKeys, rk) then
+            runtimeDepKeys[#runtimeDepKeys + 1] = rk
+            stManifestsNow = stManifestsNow or store.all_manifests(st)
+            if stManifestsNow[rk] then
+                runtimeDepRefs[rk] = store.immutable_output_ref(stManifestsNow[rk])
+            end
+        end
+    end
+    for alias, targetNid in pairs(node.dep_aliases or {}) do
+        local dm = depManifestMap[targetNid]
+        if dm then resolvedAliases[alias] = dm.key end
+    end
 
-    local fp, fpShort = compute_fingerprint(node, portHash, allDepManifests)
+    local userGrant = {
+        host_mutate = (opts.allow_host_install == true),
+        net = (opts.allow_network_build == true),
+    }
 
-    -- Build isolated Scope(N) separating `runtime_dep_keys` from `build_dep_keys`
-    -- so a build plugin's private C libraries NEVER collide with or leak into this port's runtime deps!
-    local seedKeys = util.uniq(util.concat(buildDepKeys, runtimeDepKeys))
+    -- Phase B Scope: read-only capability & ABI activation (ZERO `st.root` blanket read!).
+    local seedKeys = util.uniq(util.concat(buildDepKeys, consumeDepKeys, runtimeDepKeys))
     local scope = bus.create_scope(st, seedKeys, {
+        lifecycle = "build",
         build_dep_keys = buildDepKeys,
+        consume_dep_keys = consumeDepKeys,
         runtime_dep_keys = runtimeDepKeys,
+        dep_aliases = resolvedAliases,
         read_roots = { node.dir, familyDir },
         permissions = node.doc.permissions or {},
+        user_grant = userGrant,
     })
 
-    local nodeFacts = (node.profile_id == (opts.host_profile_id or "host") and opts.host_facts)
-                      or opts.target_facts
-                      or { profile = node.profile_id }
-    local _, abiShort = abi.slot_key_part(scope, nodeFacts)
-    local variantHash = util.short_hash(node.mode_feature_hash .. "|" .. node.profile_id .. "|" .. abiShort .. "|" .. fpShort, 12)
-    local key = store.key(node.port_id, node.version, variantHash)
+    local nodeFacts = (node.profile_id == "none") and {}
+                      or ((node.profile_id == (opts.host_profile_id or "host") and opts.host_facts)
+                          or opts.target_facts
+                          or { profile = node.profile_id })
+    local declaredAbi = abi.declared_constraints(scope, nodeFacts, node.required_abi_axes)
+
+    -- Load `<portDir>/build.lua` spec once in Phase B so optional `resolve_inputs` / `probe_binding`
+    -- hooks can finalize `resolved_inputs` & `binding_hash` BEFORE computing `DerivationKey`/`OutputKey`!
+    local buildScript = util.join(node.dir, "build.lua")
+    if not fs.isfile(buildScript) then
+        error("E_PORT_MISSING_BEHAVIOR_LUA: missing build.lua in " .. node.dir)
+    end
+
+    local txId = opts._tx_id or ("tx-" .. tostring(os.time()) .. "-" .. tostring(math.random(100000, 999999)))
+    local workDir = util.join(st.work, txId, store.sanitize_key(node.node_id))
+    local resolvedInputs = nil
+    local bindingHash = ""
+    local probedBinding = nil
+
+    -- Check for optional `resolve_inputs` / `probe_binding` in `build.lua` (P0-03 & P0-04 Round 3).
+    local specPreview = sandbox.load_file(buildScript, {
+        port_dir = node.dir,
+        family_dir = familyDir,
+        port_meta = node.doc.raw,
+        scope = scope,
+        permissions = node.doc.permissions or {},
+    })
+    if type(specPreview) == "table" and (type(specPreview.resolve_inputs) == "function" or type(specPreview.probe_binding) == "function") then
+        fs.mkdirs(workDir)
+        local probeScope = bus.create_scope(st, seedKeys, {
+            lifecycle = "build",
+            build_dep_keys = buildDepKeys,
+            consume_dep_keys = consumeDepKeys,
+            runtime_dep_keys = runtimeDepKeys,
+            dep_aliases = resolvedAliases,
+            read_roots = { node.dir, familyDir },
+            write_roots = { workDir, st.cache },
+            permissions = node.doc.permissions or {},
+            user_grant = userGrant,
+        })
+        local probeCtx = {
+            name = node.port_id,
+            port_id = node.port_id,
+            version = node.version,
+            mode = node.mode,
+            mode_def = util.deepcopy(node.mode_def),
+            features = util.deepcopy(node.features),
+            ext_opts = util.deepcopy(node.ext_opts or {}),
+            work_dir = workDir,
+            cache_dir = st.cache,
+            port_dir = node.dir,
+            offline = (opts.offline == true),
+            frozen = (opts.frozen == true),
+            fs = probeScope:fs(),
+            dep = function(id) return probeScope:dep(id) end,
+            use = function(id) return probeScope:use(id) end,
+            has = function(id) return probeScope:has(id) end,
+            capture = function(cmd, eopts) return probeScope:capture(cmd, util.merge({ clean_env = true }, eopts or {})) end,
+        }
+        if type(specPreview.resolve_inputs) == "function" then
+            resolvedInputs = specPreview.resolve_inputs(probeCtx)
+            if opts.frozen and type(resolvedInputs) == "table" and resolvedInputs.locked == false then
+                error("E_RECIPE_SOURCE_DRIFT: --frozen forbids unlocked floating inputs for '" .. node.port_id .. "'")
+            end
+        end
+        if type(specPreview.probe_binding) == "function" then
+            probedBinding = specPreview.probe_binding(probeCtx)
+            if type(probedBinding) == "table" then
+                if opts.frozen and probedBinding.installed == false and node.mode_def.mutates_host == true then
+                    error("E_HOST_MUTATION_FORBIDDEN: --frozen refuses unverified host package installation for '" .. node.port_id .. "'")
+                end
+                if probedBinding.installed ~= false then
+                    bindingHash = util.canonical_hash("gcpkg.binding.v1", {
+                        host_id = tostring(probedBinding.host_id or store.host_id()),
+                        env_id = tostring(probedBinding.env_id or ""),
+                        profile = tostring(node.profile_id),
+                        actual_version = tostring(probedBinding.actual_version or node.version),
+                        origin = tostring(probedBinding.origin or ""),
+                        digests = probedBinding.digests or {},
+                    })
+                end
+            end
+        end
+    end
+
+    -- Phase C: Finalize 3-digest hybrid `DerivationKey` & precompute `OutputKey` for every output!
+    local derivationDigest, _ = compute_derivation_digest(
+        node, portHash, allDepManifests, declaredAbi.digest, resolvedInputs, bindingHash
+    )
+    local outputsList = (type(node.outputs) == "table" and #node.outputs > 0) and node.outputs or { "default" }
+    local outputKeys = {}
+    for _, outName in ipairs(outputsList) do
+        outputKeys[outName] = store.output_key(node.port_id, node.version, derivationDigest, outName)
+    end
+    local reqOutput = node.requested_output or outputsList[1] or "default"
+    local key = outputKeys[reqOutput] or outputKeys[outputsList[1]]
 
     return store.with_key_lock(st, key, function()
         local existing = store.read_manifest(st, key)
-        if existing and not opts.force and store.is_fresh(existing, fp) then
+        if existing and existing.install_state ~= "retired" and not opts.force
+           and (existing.derivation_key == derivationDigest or store.is_fresh(existing, derivationDigest)) then
             local alive = true
-            -- Boundary #44: lightweight liveness + machine-identity verification for host-bound `scope == "system"` manifests
             if existing.scope == "system" then
                 local curHost = store.host_id()
                 if existing.host_id and existing.host_id ~= "" and existing.host_id ~= curHost then
@@ -459,7 +724,7 @@ local function install_single_node(st, node, depManifestMap, opts)
                 if alive then
                     local actual = existing.actual_version or existing.version
                     for _, rq in ipairs(node.version_reqs or {}) do
-                        if actual and not version.satisfies(actual, rq) then
+                        if actual and not version.satisfies(actual, rq, node.doc and node.doc.version_scheme) then
                             error("E_CHANNEL_VERSION_MISMATCH: system '" .. tostring(node.port_id)
                                   .. "' has host version " .. tostring(actual)
                                   .. " which does not satisfy required constraint '" .. tostring(rq)
@@ -469,14 +734,14 @@ local function install_single_node(st, node, depManifestMap, opts)
                 end
                 if alive then
                     for _, lp in ipairs(existing.liveness_paths or {}) do
-                    if not fs.exists(lp) then
-                        alive = false
-                        if opts.strict_liveness then
-                            error("E_SYSTEM_PACKAGE_DRIFT: host path vanished for '" .. tostring(node.port_id) .. "': " .. tostring(lp))
+                        if not fs.exists(lp) then
+                            alive = false
+                            if opts.strict_liveness then
+                                error("E_SYSTEM_PACKAGE_DRIFT: host path vanished for '" .. tostring(node.port_id) .. "': " .. tostring(lp))
+                            end
+                            log.warn("E_SYSTEM_PACKAGE_DRIFT: re-projecting " .. node.port_id .. " (missing " .. tostring(lp) .. ")")
+                            break
                         end
-                        log.warn("E_SYSTEM_PACKAGE_DRIFT: re-projecting " .. node.port_id .. " (missing " .. tostring(lp) .. ")")
-                        break
-                    end
                     end
                 end
                 if alive then
@@ -493,40 +758,68 @@ local function install_single_node(st, node, depManifestMap, opts)
                 end
             end
             if alive then
+                artifact_acceptance_gate(st, existing, node, opts)
                 log.info("up-to-date:", node.port_id, node.version, "[" .. node.mode .. "]", "(" .. key .. ")")
                 return existing
             end
         end
 
+        -- Frozen Gate B-pre: refuse unverified host mutation under `--frozen`
+        if opts.frozen and node.mode_def.mutates_host == true then
+            error("E_HOST_MUTATION_FORBIDDEN: --frozen refuses host mutation for '" .. tostring(node.port_id) .. "'")
+        end
+
         log.step("installing", node.port_id, node.version, "mode=" .. node.mode, "profile=" .. node.profile_id)
         local nonce = tostring(os.time()) .. "-" .. tostring(math.random(100000, 999999))
-        local stagePrefix = util.join(st.pkg, ".stage-" .. key .. "-" .. nonce)
+        local stageByOutput = {}
+        local writeRoots = { st.cache, st.compdb, st.logs }
+        for _, outName in ipairs(outputsList) do
+            local okKey = outputKeys[outName]
+            local sp = util.join(st.pkg, ".stage-" .. okKey .. "-" .. nonce)
+            if fs.isdir(sp) then fs.rm(sp) end
+            fs.mkdirs(sp)
+            stageByOutput[outName] = sp
+            writeRoots[#writeRoots + 1] = sp
+        end
+        local stagePrefix = stageByOutput[reqOutput] or stageByOutput[outputsList[1]]
+        local finalPrefix = util.join(st.pkg, key)
         local buildDir = util.join(st.build, key)
-        -- Boundary #40: strict per-slot `src/<key>/` isolation (zero concurrent variant collisions!)
         local srcDir = util.join(st.src, key)
         local logPath = store.log_path(st, key)
+        writeRoots[#writeRoots + 1] = buildDir
+        writeRoots[#writeRoots + 1] = srcDir
+        if fs.isdir(workDir) then writeRoots[#writeRoots + 1] = workDir end
 
-        if fs.isdir(stagePrefix) then fs.rm(stagePrefix) end
         if fs.isdir(buildDir) then fs.rm(buildDir) end
-        fs.mkdirs(stagePrefix)
         fs.mkdirs(buildDir)
         fs.mkdirs(srcDir)
 
-        -- Re-create scope with write permissions strictly limited to stagePrefix, buildDir, srcDir, cache.
-        local writeRoots = { stagePrefix, buildDir, srcDir, st.cache, st.compdb, st.logs }
+        local function cleanup_all_stages()
+            for _, sp in pairs(stageByOutput) do
+                if fs.isdir(sp) then pcall(fs.rm, sp) end
+            end
+        end
+
+        -- Build Scope: ZERO `st.root` in `read_roots`! Strict `slot_root` & `EffectivePermissions`!
         local buildScope = bus.create_scope(st, seedKeys, {
+            lifecycle = "build",
             build_dep_keys = buildDepKeys,
+            consume_dep_keys = consumeDepKeys,
             runtime_dep_keys = runtimeDepKeys,
-            read_roots = { node.dir, familyDir, st.root },
+            dep_aliases = resolvedAliases,
+            read_roots = { node.dir, familyDir },
             write_roots = writeRoots,
+            slot_root = stagePrefix,
             permissions = node.doc.permissions or {},
+            user_grant = userGrant,
         })
         local fsProxy = buildScope:fs()
-        local secretFn = sandbox.make_secret_fn(node.doc.permissions)
+        local secretFn = sandbox.make_secret_fn(buildScope.effective_permissions or node.doc.permissions)
 
         local nativePluginRecord = nil
         local extraManifestFields = {}
         local buildEnv = { PATH = buildScope:path_env() }
+        local envHelper = make_env_helper(buildEnv)
         local buildTools = {}
 
         local ctx = {
@@ -534,6 +827,9 @@ local function install_single_node(st, node, depManifestMap, opts)
             port_id = node.port_id,
             rel_id = node.rel_id,
             key = key,
+            derivation_key = derivationDigest,
+            output_name = reqOutput,
+            outputs = util.deepcopy(outputsList),
             version = node.version,
             mode = node.mode,
             mode_def = util.deepcopy(node.mode_def),
@@ -548,30 +844,54 @@ local function install_single_node(st, node, depManifestMap, opts)
             host_profile_id = opts.host_profile_id or "host",
             host_facts = util.deepcopy(opts.host_facts or {}),
             target_facts = util.deepcopy(opts.target_facts or {}),
+            -- Explicit BuildContext (§8.12 Model 2 & §9.2)
+            build_context = {
+                build_platform = util.deepcopy(opts.host_facts or {}),
+                artifact_platform = util.deepcopy(nodeFacts or {}),
+                codegen_targets = util.deepcopy(opts.codegen_targets or {}),
+                target_inputs = {},
+            },
+            -- 4-Path Semantics (§8.12 Model 1 & §9.2)
             prefix = stagePrefix,
-            final_prefix = util.join(st.pkg, key),
+            staging_prefix = stagePrefix,
+            logical_prefix = finalPrefix,
+            final_prefix = finalPrefix,
+            output_prefix = function(outName)
+                local sp = stageByOutput[outName or reqOutput]
+                if not sp then error("E_PORT_INVALID: unknown output '" .. tostring(outName) .. "' for '" .. node.port_id .. "'") end
+                return sp
+            end,
+            output_final_prefix = function(outName)
+                local ok = outputKeys[outName or reqOutput]
+                if not ok then error("E_PORT_INVALID: unknown output '" .. tostring(outName) .. "' for '" .. node.port_id .. "'") end
+                return util.join(st.pkg, ok)
+            end,
             build_dir = buildDir,
             src_dir = srcDir,
+            work_dir = workDir,
             port_dir = node.dir,
             cache_dir = st.cache,
             store = { root = st.root, cache = st.cache, compdb = st.compdb, logs = st.logs },
             log = logPath,
             env = buildEnv,
+            env_set = function(k, v, pol) envHelper.set(k, v, pol, node.port_id) end,
             tools = buildTools,
             doc = util.deepcopy(node.doc),
             meta = util.deepcopy(node.doc.raw or {}),
-            permissions = util.deepcopy(node.doc.permissions or {}),
+            permissions = util.deepcopy(buildScope.effective_permissions or node.doc.permissions or {}),
             allow_host_install = (opts.allow_host_install == true),
             allow_network_build = (opts.allow_network_build == true),
             offline = (opts.offline == true),
+            frozen = (opts.frozen == true),
             prev_host_provenance = (existing and type(existing.host_provenance) == "table")
                                    and util.deepcopy(existing.host_provenance) or nil,
             fs = fsProxy,
             secret = secretFn,
 
-            -- Dependency-scoped queries & plugins (Red Line 3)
+            -- Dependency-scoped queries & plugins (Red Line 3 & §9.2)
             dep = function(idOrCap) return buildScope:dep(idOrCap) end,
             deps = function() return buildScope:deps() end,
+            consume_deps = function() return buildScope:consume_deps() end,
             build_deps = function() return buildScope:build_deps() end,
             all_deps = function() return buildScope:all_deps() end,
             has = function(idOrCap) return buildScope:has(idOrCap) end,
@@ -601,7 +921,7 @@ local function install_single_node(st, node, depManifestMap, opts)
                 return buildScope:spawn_channel(cmd, eopts)
             end,
 
-            -- Zero-dependency pure Lua plugin / port file installer primitive (Section 9.2)
+            -- Zero-dependency pure Lua plugin / port file installer primitive (§9.2)
             install_plugin_files = function(fileList, subDir)
                 local defaultBase = subDir and util.join(stagePrefix, subDir) or util.join(stagePrefix, "share", "gcpkg")
                 fsProxy.mkdirs(defaultBase)
@@ -641,13 +961,12 @@ local function install_single_node(st, node, depManifestMap, opts)
                 end
             end,
 
-            -- Native `.so` plugin compile helper (compile-only, safe for cross-compilation!)
             compile_native_plugin = function(spec)
                 local meta, outPath = plugins.compile(buildScope, util.merge({
                     prefix = stagePrefix,
                     build_dir = buildDir,
                     port_dir = node.dir,
-                    permissions = node.doc.permissions,
+                    permissions = buildScope.effective_permissions or node.doc.permissions,
                     name = node.port_id,
                 }, spec or {}))
                 nativePluginRecord = meta
@@ -661,52 +980,59 @@ local function install_single_node(st, node, depManifestMap, opts)
             end,
         }
 
-        -- Activate `use.lua` strictly for:
-        --   1. All transitive `runtime_deps` (headers/libs/data ports for this target), AND
-        --   2. Non-link `build_deps` (`exports_link_artifacts == false`: compilers/build tools/CLIs)
-        --      NEVER leaking a build plugin's private C library runtime_deps (e.g. libcurl's openssl)
-        --      into this port's CPATH/LIBRARY_PATH/PKG_CONFIG_PATH/CMAKE_PREFIX_PATH!
+        -- Invoke `use.lua` `consume(ctx, env, dm)` (or fallback `activate` for legacy single-entry `use.lua`)
+        -- inside an isolated `use_consume` sub-scope (§8.12 Model 2 & §9.2).
         local activatedUseKeys = {}
-        local function run_use_lua(dm)
+        local function run_use_consume(dm)
             if not dm or not dm.key or activatedUseKeys[dm.key] then return end
             activatedUseKeys[dm.key] = true
             local useRel = dm.use_entry or "share/gcpkg/use.lua"
             local usePath = dm.prefix and (util.isabs(useRel) and useRel or util.join(dm.prefix, useRel)) or nil
             if usePath and fs.isfile(usePath) then
+                local useScope = bus.create_scope(st, { dm.key }, {
+                    lifecycle = "use_consume",
+                    runtime_dep_keys = dm.runtime_deps or {},
+                    consume_dep_keys = dm.consume_deps or {},
+                    read_roots = { dm.prefix },
+                    permissions = dm.permissions or {},
+                })
                 local useMod = sandbox.load_file(usePath, {
                     port_dir = util.dirname(usePath),
                     extra_code_roots = { dm.prefix },
-                    scope = buildScope,
+                    scope = useScope,
                     permissions = dm.permissions or {},
                 })
-                if type(useMod) == "table" and type(useMod.activate) == "function" then
-                    useMod.activate(ctx, buildEnv, util.deepcopy(dm))
+                local useCtx = setmetatable({
+                    env_set = function(k, v, pol) envHelper.set(k, v, pol, dm.name or dm.key) end,
+                }, { __index = ctx })
+                if type(useMod) == "table" and type(useMod.consume) == "function" then
+                    useMod.consume(useCtx, buildEnv, util.deepcopy(dm))
+                elseif type(useMod) == "table" and type(useMod.activate) == "function" then
+                    useMod.activate(useCtx, buildEnv, util.deepcopy(dm))
                 elseif type(useMod) == "function" then
-                    useMod(ctx, buildEnv, util.deepcopy(dm))
+                    useMod(useCtx, buildEnv, util.deepcopy(dm))
                 end
             end
         end
         for _, dm in ipairs(buildScope:all_deps() or {}) do
-            if dm.exports_link_artifacts == false then run_use_lua(dm) end
+            if dm.exports_link_artifacts == false then run_use_consume(dm) end
+        end
+        for _, dm in ipairs(buildScope:consume_deps() or {}) do
+            run_use_consume(dm)
         end
         for _, dm in ipairs(buildScope:deps() or {}) do
-            run_use_lua(dm)
+            run_use_consume(dm)
         end
 
         -- Load & run `<portDir>/build.lua` inside a fresh sealed `_ENV`!
-        local buildScript = util.join(node.dir, "build.lua")
-        if not fs.isfile(buildScript) then
-            fs.rm(stagePrefix)
-            error("E_PORT_MISSING_BEHAVIOR_LUA: missing build.lua in " .. node.dir)
-        end
-
+        local buildStartedAt = os.time()
         local okRun, runErr = pcall(function()
             local spec = sandbox.load_file(buildScript, {
                 port_dir = node.dir,
                 family_dir = familyDir,
                 port_meta = node.doc.raw,
                 scope = buildScope,
-                permissions = node.doc.permissions or {},
+                permissions = buildScope.effective_permissions or node.doc.permissions or {},
             })
             local ret = nil
             if type(spec) == "function" then
@@ -731,26 +1057,25 @@ local function install_single_node(st, node, depManifestMap, opts)
             end
         end)
         if not okRun then
-            fs.rm(stagePrefix)
+            cleanup_all_stages()
             error("build failed for " .. node.port_id .. ": " .. tostring(runErr), 0)
         end
 
-        -- Validate probed `actual_version` for host-bound `scope == "system"` builds against
-        -- BOTH `doc.version_range` AND every incoming dependency `version_req` constraint!
+        -- Validate probed `actual_version` for host-bound `scope == "system"` builds.
         local effScope = extraManifestFields.scope or node.mode_def.scope or "store"
         if effScope == "system" then
             local actual = extraManifestFields.actual_version
             if actual and tostring(actual) ~= "" then
                 if node.doc and node.doc.version_range and node.doc.version_range ~= ""
-                   and not version.satisfies(actual, node.doc.version_range) then
-                    fs.rm(stagePrefix)
+                   and not version.satisfies(actual, node.doc.version_range, node.doc.version_scheme) then
+                    cleanup_all_stages()
                     error("E_CHANNEL_VERSION_MISMATCH: system '" .. tostring(node.port_id)
                           .. "' probed host version '" .. tostring(actual)
                           .. "' outside supported version_range '" .. tostring(node.doc.version_range) .. "'")
                 end
                 for _, rq in ipairs(node.version_reqs or {}) do
-                    if not version.satisfies(actual, rq) then
-                        fs.rm(stagePrefix)
+                    if not version.satisfies(actual, rq, node.doc and node.doc.version_scheme) then
+                        cleanup_all_stages()
                         error("E_CHANNEL_VERSION_MISMATCH: system '" .. tostring(node.port_id)
                               .. "' probed host version '" .. tostring(actual)
                               .. "' does not satisfy required constraint '" .. tostring(rq)
@@ -760,72 +1085,184 @@ local function install_single_node(st, node, depManifestMap, opts)
             end
         end
 
-        -- Package immutable active behavior scripts (`use.lua`, `plugin.lua`, `run.lua`, `features.yaml`).
-        local packaged = package_behavior_files(node.dir, stagePrefix, node.doc)
+        -- Validate ALL promised outputs BEFORE publishing ANY output (§8.11 Contract 6 / P0-03)!
+        local preparedOutputs = {}
+        local buildSetOutputs = {}
+        local okAudit, auditErr = pcall(function()
+            for _, outName in ipairs(outputsList) do
+                local outKey = outputKeys[outName]
+                local outStage = stageByOutput[outName]
+                local packaged = package_behavior_files(node.dir, outStage, node.doc)
 
-        -- Inspect ABI dynamically via axes registered in `buildScope`.
-        local artAbi = (#buildScope:abi_axes() > 0) and abi.inspect_artifact(buildScope, stagePrefix) or {}
+                -- Staging path leak audit (`E_STAGING_PATH_LEAK`, §8.12 Model 1)
+                if effScope ~= "system" and not (node.doc.raw and node.doc.raw.allow_staging_path == true) then
+                    check_staging_path_leak(outStage, node.port_id)
+                end
 
-        local manifest = util.merge(extraManifestFields, {
-            schema = 2,
-            key = key,
-            name = node.port_id,
-            rel_id = node.rel_id,
+                -- Inspect Observed Artifact ABI and verify `ObservedArtifactABI satisfies DeclaredABIConstraints`!
+                local artAbi = (#buildScope:abi_axes() > 0) and abi.inspect_artifact(buildScope, outStage) or {}
+
+                local outManifest = util.merge(extraManifestFields, {
+                    schema = 2,
+                    key = outKey,
+                    derivation_key = derivationDigest,
+                    output_name = outName,
+                    outputs = outputsList,
+                    name = node.port_id,
+                    rel_id = node.rel_id,
+                    version = node.version,
+                    mode = node.mode,
+                    features = node.features,
+                    args = (#(node.args or {}) > 0) and node.args or nil,
+                    defines = (#(node.defines or {}) > 0) and node.defines or nil,
+                    ext_opts = (type(node.ext_opts) == "table" and next(node.ext_opts) ~= nil) and node.ext_opts or nil,
+                    override = (type(node.override) == "table" and next(node.override) ~= nil) and node.override or nil,
+                    override_sig = (type(node.override_sig) == "string" and node.override_sig ~= "") and node.override_sig or nil,
+                    profile_id = node.profile_id,
+                    scope = effScope,
+                    portable = node.mode_def.portable ~= false,
+                    hermetic = node.hermetic ~= false,
+                    host_id = (effScope == "system") and store.host_id() or nil,
+                    binding_hash = (bindingHash ~= "") and bindingHash or nil,
+                    cache_impact = node.cache_impact,
+                    exports_link_artifacts = node.exports_link_artifacts,
+                    provides = node.doc.raw and node.doc.raw.provides or {},
+                    permissions = node.doc.permissions or {},
+                    executable = node.doc.executable == true,
+                    run_mode = node.doc.run_mode or "task",
+                    stdin_mode = node.doc.stdin_mode,
+                    plugin_entry = packaged.plugin_entry,
+                    use_entry = packaged["use.lua"],
+                    run_entry = packaged["run.lua"],
+                    native_plugin = nativePluginRecord or extraManifestFields.native_plugin,
+                    build_deps = buildDepKeys,
+                    consume_deps = consumeDepKeys,
+                    runtime_deps = runtimeDepKeys,
+                    runtime_dep_refs = runtimeDepRefs,
+                    runtime_contracts = materializedContracts,
+                    content_hash = portHash,
+                    fingerprint = derivationDigest,
+                    declared_abi = declaredAbi,
+                    abi = artAbi,
+                    install_state = "committed",
+                    installed_at = os.time(),
+                })
+
+                -- Allow `post_build` hooks in `buildScope` BEFORE digest computation!
+                buildScope:collect("post_build", ctx, outManifest)
+
+                -- Post-build `ObservedABI satisfies DeclaredABI` verification (§8.11 Contract 1)
+                if #buildScope:abi_axes() > 0 then
+                    abi.verify_observed_satisfies_declared(buildScope, declaredAbi, outManifest.abi, outManifest)
+                end
+
+                local treeDigest = store.compute_tree_digest(outStage)
+                outManifest.tree_digest = treeDigest
+                outManifest.prefix = util.join(st.pkg, outKey)
+                outManifest.manifest_digest = store.compute_manifest_digest(outManifest)
+
+                -- Frozen Gate B-post check before committing
+                if opts.frozen and type(opts.lock_entries) == "table" then
+                    local le = opts.lock_entries[node.port_id] or opts.lock_entries[outKey]
+                    if le then
+                        if le.derivation_key and le.derivation_key ~= derivationDigest then
+                            error("E_RECIPE_SOURCE_DRIFT: --frozen derivation_lock mismatch for '" .. node.port_id .. "'")
+                        end
+                        if le.tree_digest and le.tree_digest ~= treeDigest then
+                            error("E_ARTIFACT_CONTENT_CONFLICT: --frozen output_lock mismatch for '" .. node.port_id .. "'")
+                        end
+                    end
+                end
+
+                preparedOutputs[#preparedOutputs + 1] = {
+                    name = outName,
+                    key = outKey,
+                    stage = outStage,
+                    manifest = outManifest,
+                }
+                buildSetOutputs[#buildSetOutputs + 1] = {
+                    output_name = outName,
+                    output_key = outKey,
+                    content_digest = treeDigest,
+                    manifest_digest = outManifest.manifest_digest,
+                }
+            end
+        end)
+        if not okAudit then
+            cleanup_all_stages()
+            error(auditErr, 0)
+        end
+
+        -- Compute `BuildSetDigest` for provenance ONLY (NEVER embedded in individual output manifests!).
+        local buildSetDigest = store.compute_buildset_digest(derivationDigest, buildSetOutputs)
+
+        -- Commit all outputs in sibling order via `store.commit_staged` (handles idempotent reuse & conflict detection!).
+        local committedByOutput = {}
+        for _, item in ipairs(preparedOutputs) do
+            item.manifest.content_digest = item.manifest.tree_digest
+            local _, mCommitted = store.commit_staged(st, item.key, item.stage, item.manifest, { force = opts.force })
+            committedByOutput[item.name] = mCommitted
+            if type(mCommitted.native_plugin) == "table" then
+                store.sync_plugin_index(st)
+            end
+        end
+
+        -- Record immutable derivation summary & append-only provenance Build Event (separate from Manifest!).
+        store.write_derivation(st, derivationDigest, {
+            derivation_key = derivationDigest,
+            port_id = node.port_id,
             version = node.version,
             mode = node.mode,
-            features = node.features,
-            args = (#(node.args or {}) > 0) and node.args or nil,
-            defines = (#(node.defines or {}) > 0) and node.defines or nil,
-            ext_opts = (type(node.ext_opts) == "table" and next(node.ext_opts) ~= nil) and node.ext_opts or nil,
-            override = (type(node.override) == "table" and next(node.override) ~= nil) and node.override or nil,
-            override_sig = (type(node.override_sig) == "string" and node.override_sig ~= "") and node.override_sig or nil,
             profile_id = node.profile_id,
-            scope = effScope,
-            portable = node.mode_def.portable ~= false,
-            host_id = (effScope == "system") and store.host_id() or nil,
-            cache_impact = node.cache_impact,
-            exports_link_artifacts = node.exports_link_artifacts,
-            provides = node.doc.raw and node.doc.raw.provides or {},
-            permissions = node.doc.permissions or {},
-            executable = node.doc.executable == true,
-            run_mode = node.doc.run_mode or "task",
-            stdin_mode = node.doc.stdin_mode,
-            plugin_entry = packaged.plugin_entry,
-            use_entry = packaged["use.lua"],
-            run_entry = packaged["run.lua"],
-            native_plugin = nativePluginRecord or extraManifestFields.native_plugin,
-            build_deps = buildDepKeys,
+            outputs = outputKeys,
+        })
+        store.append_provenance(st, derivationDigest, {
+            derivation_key = derivationDigest,
+            buildset_digest = buildSetDigest,
+            port_id = node.port_id,
+            version = node.version,
+            mode = node.mode,
+            profile_id = node.profile_id,
+            host_id = store.host_id(),
+            started_at = buildStartedAt,
+            finished_at = os.time(),
+            execution_build_deps = buildDepKeys,
+            consume_deps = consumeDepKeys,
             runtime_deps = runtimeDepKeys,
-            content_hash = portHash,
-            fingerprint = fp,
-            abi = artAbi,
-            installed_at = os.time(),
+            outputs = buildSetOutputs,
         })
 
-        -- Allow plugins in `buildScope` (e.g. relocators, metadata scanners) to run `post_build` hooks.
-        buildScope:collect("post_build", ctx, manifest)
-
-        -- Atomic two-phase commit into `<store>/pkg/<key>` + `<store>/manifest/<key>.json`.
-        store.commit_staged(st, key, stagePrefix, manifest)
-        if type(manifest.native_plugin) == "table" then
-            store.sync_plugin_index(st)
-        end
-        log.info("installed:", node.port_id, node.version, "->", key)
-        return manifest
+        local primary = committedByOutput[reqOutput] or committedByOutput[outputsList[1]]
+        log.info("installed:", node.port_id, node.version, "->", primary.key)
+        return primary
     end)
 end
 
 -------------------------------------------------------------------------------
 -- 6. Public Lifecycle Operations: `install`, `check`, `uninstall`, `gc`, `verify`
 -------------------------------------------------------------------------------
--- Boundary #17: detect whether a DAG node depends on any non-`thread_safe` build-time
--- native `.so` plugin (if so, MUST execute serially on the main coordinator VM).
-local function requires_main_vm(node, installedMap)
-    for _, depId in ipairs(util.concat(node.build_deps or {}, node.runtime_deps or {})) do
-        local dm = installedMap[depId]
-        if dm and type(dm.native_plugin) == "table" and dm.native_plugin.thread_safe ~= true then
-            return true
+-- Boundary #17: recursively check transitive runtime_deps for any non-`thread_safe`
+-- `in_process` native `.so` plugin (if so, MUST execute serially on the main coordinator VM).
+local function requires_main_vm(node, installedMap, allStoreManifests)
+    local seen = {}
+    local function check_manifest(dm)
+        if not dm or not dm.key or seen[dm.key] then return false end
+        seen[dm.key] = true
+        if type(dm.native_plugin) == "table" then
+            local iso = dm.native_plugin.isolation or (dm.permissions and dm.permissions.isolation) or "subprocess"
+            if iso == "in_process" and dm.native_plugin.thread_safe ~= true then
+                return true
+            end
         end
+        if allStoreManifests then
+            for _, rk in ipairs(dm.runtime_deps or {}) do
+                if check_manifest(allStoreManifests[rk]) then return true end
+            end
+        end
+        return false
+    end
+    for _, depId in ipairs(util.concat(node.build_deps or {}, node.consume_deps or {}, node.runtime_deps or {})) do
+        if check_manifest(installedMap[depId]) then return true end
     end
     return false
 end
@@ -838,108 +1275,158 @@ end
 
 function M.install(st, requests, opts)
     opts = opts or {}
-    local roots = M.resolve_roots(opts)
+    local roots = M.resolve_roots(util.merge({ store = st }, opts))
     local index = graph.build_index(roots, {
         store = st,
         offline = opts.offline == true,
         allow_insecure_registry = opts.allow_insecure_registry == true,
     })
 
-    -- Merge Store `config.yaml` providers, mode policies, exact pins, and per-port options scoped strictly to `st`!
+    -- Begin monotonic Operation Commit transaction (§8.11 Contract 6)
+    local tx = store.begin_transaction(st, {
+        op = "install",
+        requests = util.deepcopy(requests or {}),
+        retention_intent = opts.retention_intent or "runtime",
+    })
+    tx.id = tx.tx_id
+
     local planOpts = util.merge(opts, {
         store = st,
+        _tx_id = tx.id,
         store_providers = config.read_providers(st),
         store_modes = config.read_modes(st),
         store_pins = config.read_pins(st),
         store_options = config.read_options(st),
+        store_bootstrap_roots = config.read_bootstrap_roots(st),
     })
     local plan = graph.plan(index, requests, planOpts)
 
     local installed = {} -- node_id -> manifest
     local jobs = tonumber(opts.jobs) or 1
+    local publishedKeys = {}
 
-    if jobs <= 1 or #plan.order <= 1 then
-        for _, node in ipairs(plan.order) do
-            if gcpkg.sys.interrupted() then
-                error("installation interrupted by signal")
-            end
-            installed[node.node_id] = install_single_node(st, node, installed, planOpts)
-        end
-    else
-        -- Level-by-level DAG scheduling: worker-safe nodes run in parallel worker VMs,
-        -- while nodes using non-`thread_safe` native plugins serialize on the main VM (Boundary #17).
-        local pending = {}
-        for _, node in ipairs(plan.order) do pending[node.node_id] = node end
-        local remaining = #plan.order
-        while remaining > 0 do
-            if gcpkg.sys.interrupted() then error("installation interrupted by signal") end
-            local readyParallel, readyMain = {}, {}
+    local okExec, execErr = pcall(function()
+        if jobs <= 1 or #plan.order <= 1 then
             for _, node in ipairs(plan.order) do
-                if pending[node.node_id] then
-                    local depsReady = true
-                    for _, d in ipairs(util.concat(node.build_deps, node.runtime_deps)) do
-                        if not installed[d] then depsReady = false; break end
-                    end
-                    if depsReady then
-                        if requires_main_vm(node, installed) then
-                            readyMain[#readyMain + 1] = node
-                        else
-                            readyParallel[#readyParallel + 1] = node
+                if gcpkg.sys.interrupted() then
+                    error("installation interrupted by signal")
+                end
+                local m = install_single_node(st, node, installed, planOpts)
+                installed[node.node_id] = m
+                publishedKeys[#publishedKeys + 1] = m.key
+            end
+        else
+            local pending = {}
+            for _, node in ipairs(plan.order) do pending[node.node_id] = node end
+            local remaining = #plan.order
+            while remaining > 0 do
+                if gcpkg.sys.interrupted() then error("installation interrupted by signal") end
+                local allNow = store.all_manifests(st)
+                local readyParallel, readyMain = {}, {}
+                for _, node in ipairs(plan.order) do
+                    if pending[node.node_id] then
+                        local depsReady = true
+                        for _, d in ipairs(util.concat(node.build_deps or {}, node.consume_deps or {}, node.runtime_deps or {})) do
+                            if not installed[d] then depsReady = false; break end
+                        end
+                        if depsReady then
+                            if requires_main_vm(node, installed, allNow) then
+                                readyMain[#readyMain + 1] = node
+                            else
+                                readyParallel[#readyParallel + 1] = node
+                            end
                         end
                     end
                 end
-            end
-            for _, node in ipairs(readyMain) do
-                installed[node.node_id] = install_single_node(st, node, installed, planOpts)
-                pending[node.node_id] = nil
-                remaining = remaining - 1
-            end
-            if #readyParallel == 1 then
-                local node = readyParallel[1]
-                installed[node.node_id] = install_single_node(st, node, installed, planOpts)
-                pending[node.node_id] = nil
-                remaining = remaining - 1
-            elseif #readyParallel > 1 then
-                local items = {}
-                for _, node in ipairs(readyParallel) do
-                    local depSlice = {}
-                    for _, d in ipairs(util.concat(node.build_deps, node.runtime_deps)) do
-                        depSlice[d] = installed[d]
-                    end
-                    items[#items + 1] = {
-                        store_root = st.root,
-                        node = node,
-                        dep_manifests = depSlice,
-                        opts = planOpts,
-                    }
-                end
-                local results = gcpkg.sys.parallel_map(items, "gcpkg.port", "_worker_install_node", {
-                    init_module = "gcpkg.worker_init",
-                    init_fn = "init",
-                    shared = { store_root = st.root },
-                    jobs = jobs,
-                })
-                for idx, node in ipairs(readyParallel) do
-                    local r = results[idx]
-                    if not r or not r.ok then
-                        error("parallel install failed for " .. node.port_id .. ": " .. tostring(r and r.err or "unknown"))
-                    end
-                    installed[node.node_id] = r.value
+                for _, node in ipairs(readyMain) do
+                    local m = install_single_node(st, node, installed, planOpts)
+                    installed[node.node_id] = m
+                    publishedKeys[#publishedKeys + 1] = m.key
                     pending[node.node_id] = nil
                     remaining = remaining - 1
                 end
+                if #readyParallel == 1 then
+                    local node = readyParallel[1]
+                    local m = install_single_node(st, node, installed, planOpts)
+                    installed[node.node_id] = m
+                    publishedKeys[#publishedKeys + 1] = m.key
+                    pending[node.node_id] = nil
+                    remaining = remaining - 1
+                elseif #readyParallel > 1 then
+                    local items = {}
+                    for _, node in ipairs(readyParallel) do
+                        local depSlice = {}
+                        for _, d in ipairs(util.concat(node.build_deps or {}, node.consume_deps or {}, node.runtime_deps or {})) do
+                            depSlice[d] = installed[d]
+                        end
+                        items[#items + 1] = {
+                            store_root = st.root,
+                            node = node,
+                            dep_manifests = depSlice,
+                            opts = planOpts,
+                        }
+                    end
+                    local results = gcpkg.sys.parallel_map(items, "gcpkg.port", "_worker_install_node", {
+                        init_module = "gcpkg.worker_init",
+                        init_fn = "init",
+                        shared = { store_root = st.root },
+                        jobs = jobs,
+                    })
+                    for idx, node in ipairs(readyParallel) do
+                        local r = results[idx]
+                        if not r or not r.ok then
+                            error("parallel install failed for " .. node.port_id .. ": " .. tostring(r and r.err or "unknown"))
+                        end
+                        installed[node.node_id] = r.value
+                        publishedKeys[#publishedKeys + 1] = r.value.key
+                        pending[node.node_id] = nil
+                        remaining = remaining - 1
+                    end
+                end
             end
         end
+    end)
+
+    if not okExec then
+        -- Monotonic Operation Commit failure semantics (§8.11 Contract 6):
+        --   1. Do NOT delete already-committed shared outputs.
+        --   2. Do NOT register failed roots in `ExplicitInstallRoots`.
+        tx.state = "aborted"
+        tx.published = publishedKeys
+        tx.error = tostring(execErr)
+        store.update_transaction(st, tx)
+        error(execErr, 0)
     end
 
-    local rootManifests = {}
-    for _, rid in ipairs(plan.roots) do
-        rootManifests[#rootManifests + 1] = installed[rid]
+    -- Post-convergence acyclicity verification on `InstalledRuntimeGraph` (§8.11 Contract 3).
+    local finalAll = store.all_manifests(st)
+    local okAcyc, cyc = graph.verify_acyclic(finalAll, function(rec) return rec.runtime_deps or {} end)
+    if not okAcyc then
+        tx.state = "aborted"
+        tx.error = "E_DEPENDENCY_CYCLE"
+        store.update_transaction(st, tx)
+        error("E_DEPENDENCY_CYCLE: post-convergence InstalledRuntimeGraph cycle detected: " .. table.concat(cyc or {}, " -> "))
     end
+
+    -- Operation Commit: register `ExplicitInstallRoots` ONLY after all nodes succeed!
+    local rootManifests = {}
+    local retentionIntent = opts.retention_intent or "runtime"
+    tx.published = publishedKeys
+    tx.pending_roots = {}
+    for _, rid in ipairs(plan.roots) do
+        local rm = installed[rid]
+        rootManifests[#rootManifests + 1] = rm
+        if rm and rm.key then
+            tx.pending_roots[#tx.pending_roots + 1] = { key = rm.key, intent = retentionIntent, port = rm.name }
+        end
+    end
+    store.commit_transaction(st, tx)
+
     return rootManifests, plan
 end
 
--- Static check across all ports in `roots` (enforces Red Line 5 & atomic gates).
+-- Pure structural microkernel check across all ports in `roots` (§8.11 Contract 3 & 10):
+-- Domain-specific policies (e.g. atomic checks) live strictly in installable `@check-policy:<name>` plugins!
 function M.check(roots, opts)
     opts = opts or {}
     local index = graph.build_index(roots, {
@@ -964,31 +1451,7 @@ function M.check(roots, opts)
         if not okLua then
             errors[#errors + 1] = luaErr
         end
-        -- 3. Atomic anti-regression gates (Boundaries #48 & #49)
-        if entry.has_build then
-            local src = fs.read(util.join(entry.dir, "build.lua")) or ""
-            local code = src:gsub("%-%-%[%[.-%]%]", ""):gsub("%-%-[^\r\n]*", "")
-            if code:find("post_install", 1, true) and code:find("fs%.rm") then
-                errors[#errors + 1] = "E_ATOMIC_PRUNE_FORBIDDEN: port '" .. id
-                                      .. "' prunes sibling build artifacts in post_install; use lightweight atomic config instead"
-            end
-            if entry.rel_id:find("/", 1, true) and (entry.root_name == "ports" or entry.root_name == "sys-ports") then
-                local isMonolith = (code:find("configure", 1, true) and code:find("%-%-disable%-all"))
-                if not isMonolith and not code:find("targets%s*=") then
-                    local sub = code:match('subdir%s*=%s*"([%w_%-]+)"')
-                    if sub then
-                        for _, mono in ipairs({ "llvm", "clang", "lld", "mlir", "flang", "bolt", "lldb" }) do
-                            if sub == mono then isMonolith = true; break end
-                        end
-                    end
-                end
-                if isMonolith then
-                    errors[#errors + 1] = "E_ATOMIC_MONOLITH_CONFIGURE: atomic subport '" .. id
-                                          .. "' invokes upstream monolith root configure/CMake instead of lightweight per-component config"
-                end
-            end
-        end
-        -- 4. Verify dependency references exist (skip `@capabilities` which may depend on host/target `when:`)
+        -- 3. Verify dependency references exist (skip `@capabilities` which depend on host/target `when:`)
         if entry.doc then
             local function check_dep_list(list)
                 for _, item in ipairs(list or {}) do
@@ -999,17 +1462,36 @@ function M.check(roots, opts)
                 end
             end
             check_dep_list(entry.doc.build_dependencies)
+            check_dep_list(entry.doc.consume_dependencies)
             check_dep_list(entry.doc.runtime_dependencies)
-            check_dep_list(entry.doc.dependencies)
             for _, mDef in pairs(entry.doc.modes or {}) do
                 check_dep_list(mDef.build_dependencies)
+                check_dep_list(mDef.consume_dependencies)
                 check_dep_list(mDef.runtime_dependencies)
-                check_dep_list(mDef.dependencies)
             end
             for _, fDef in pairs(entry.doc.features or {}) do
                 check_dep_list(fDef.build_requires)
+                check_dep_list(fDef.consume_requires)
                 check_dep_list(fDef.runtime_requires)
-                check_dep_list(fDef.requires)
+            end
+        end
+    end
+
+    -- Optional installed policy plugin dispatch (`gcpkg check --policy <name>`, §8.11 Contract 10)
+    local appliedPolicies = {}
+    if opts.policy and tostring(opts.policy) ~= "" then
+        local polNames = type(opts.policy) == "table" and opts.policy or { tostring(opts.policy) }
+        for _, pname in ipairs(polNames) do
+            local cap = "@check-policy:" .. pname
+            local prov = opts.store and bus.store_capability(opts.store, cap, {}) or nil
+            if not prov or type(prov.check) ~= "function" then
+                errors[#errors + 1] = "E_CAPABILITY_NOT_INSTALLED: check policy '" .. pname
+                                      .. "' requires an installed provider for '" .. cap .. "'"
+            else
+                appliedPolicies[#appliedPolicies + 1] = pname
+                local res = prov.check(index, opts) or {}
+                for _, pe in ipairs(res.errors or {}) do errors[#errors + 1] = tostring(pe) end
+                for _, pw in ipairs(res.warnings or {}) do warnings[#warnings + 1] = tostring(pw) end
             end
         end
     end
@@ -1019,6 +1501,13 @@ function M.check(roots, opts)
         ok = (#errors == 0),
         errors = errors,
         warnings = warnings,
+        coverage = {
+            schema = true,
+            references = true,
+            selected_graph = false,
+            conditional_constraints = false,
+            policy_plugins = appliedPolicies,
+        },
     }
 end
 
@@ -1105,9 +1594,9 @@ function M.uninstall(st, targets, opts)
         end
     end
 
-    -- Active lease protection (`E_PORT_IN_USE`) unless `--force`.
+    -- Active lease protection (`E_PORT_IN_USE`): NEVER skipped even under `--force` (§8.11 Contract 6)!
     local leased = store.active_leased_keys(st)
-    if not opts.force then
+    do
         local activeConflicts = {}
         for _, k in ipairs(util.keys(removeSet)) do
             if leased[k] then
@@ -1116,7 +1605,7 @@ function M.uninstall(st, targets, opts)
             end
         end
         if #activeConflicts > 0 then
-            error("E_PORT_IN_USE: refusing to uninstall port(s) held by an active `gcpkg run` lease (stop running services or pass --force):\n  - "
+            error("E_PORT_IN_USE: refusing to uninstall port(s) held by an active `gcpkg run` lease (stop running services first):\n  - "
                   .. table.concat(activeConflicts, "\n  - "))
         end
     end
@@ -1125,9 +1614,13 @@ function M.uninstall(st, targets, opts)
     if opts.autoremove then
         local activeSlots = store.read_active_slots(st)
         local storePins = config.read_pins(st)
+        local explicitRoots = store.read_explicit_roots(st)
         local pinnedSet = {}
         for _, pk in pairs(activeSlots) do pinnedSet[pk] = true end
         for _, pk in pairs(storePins) do pinnedSet[pk] = true end
+        for rk in pairs(explicitRoots) do
+            if not removeSet[rk] then pinnedSet[rk] = true end
+        end
 
         local changed = true
         while changed do
@@ -1136,7 +1629,7 @@ function M.uninstall(st, targets, opts)
             for k in pairs(removeSet) do
                 local m = all[k]
                 if m then
-                    for _, dk in ipairs(util.concat(m.runtime_deps or {}, m.build_deps or {})) do
+                    for _, dk in ipairs(util.concat(m.runtime_deps or {}, m.consume_deps or {}, m.build_deps or {})) do
                         if all[dk] and not removeSet[dk] then
                             candidates[dk] = true
                         end
@@ -1353,24 +1846,19 @@ function M.uninstall(st, targets, opts)
             if opts.dry_run then
                 do_purge()
             else
+                -- Stable `.lock` files are NEVER unlinked during uninstall (§8.11 Contract 6)!
                 store.with_key_lock(st, key, do_purge)
-                -- Clean up the now-idle lock file (best-effort; skipped if another process holds it).
-                local lp = store.lock_path(st, key)
-                if fs.isfile(lp) then
-                    local probe = gcpkg.sys.lock_file(lp, true, false)
-                    if probe then
-                        gcpkg.sys.unlock_file(probe)
-                        pcall(fs.rm, lp)
-                    end
-                end
+                store.remove_explicit_root(st, key)
             end
         end
     end
 
     if not opts.dry_run then
         local remainingAll = store.all_manifests(st)
-        for _, dp in ipairs(config.prune_dangling_pins(st, remainingAll, false)) do
-            allUnpinned[#allUnpinned + 1] = "config.pin:" .. dp
+        if opts.prune_pins then
+            for _, dp in ipairs(config.prune_dangling_pins(st, remainingAll, false)) do
+                allUnpinned[#allUnpinned + 1] = "config.pin:" .. dp
+            end
         end
         store.sync_plugin_index(st, remainingAll)
     end
@@ -1386,25 +1874,38 @@ function M.uninstall(st, targets, opts)
     }
 end
 
--- Lease-respecting spotless mark-and-sweep GC across ALL store directories (Boundary #59).
+-- Lease-respecting, multi-host-binding-safe, retention-intent-aware GC (§8.12 Model 4).
 function M.gc(st, opts)
     opts = opts or {}
     local all = store.all_manifests(st)
     local leased = store.active_leased_keys(st)
     local activeSlots = store.read_active_slots(st)
     local storePins = config.read_pins(st)
-    local keep = {}
+    local explicitRoots = store.read_explicit_roots(st)
+    local allHostBindingKeys = store.all_host_binding_keys(st)
 
-    local function mark(k)
-        if keep[k] or not all[k] then return end
-        keep[k] = true
-        for _, dk in ipairs(all[k].runtime_deps or {}) do mark(dk) end
+    -- Assemble GC roots with per-root retention intent (`runtime` | `development` | `sdk`)
+    -- and delegate closure computation to the single generic `graph.project()` primitive!
+    local gcRoots = {}
+    for k in pairs(leased) do gcRoots[#gcRoots + 1] = { key = k, intent = "runtime" } end
+    for _, k in pairs(activeSlots) do gcRoots[#gcRoots + 1] = { key = k, intent = "development" } end
+    for _, k in pairs(storePins) do gcRoots[#gcRoots + 1] = { key = k, intent = "development" } end
+    for k, rec in pairs(explicitRoots) do
+        local intent = (type(rec) == "table" and rec.intent) or "runtime"
+        gcRoots[#gcRoots + 1] = { key = k, intent = intent }
+    end
+    for k in pairs(allHostBindingKeys) do
+        gcRoots[#gcRoots + 1] = { key = k, intent = "runtime" }
+    end
+    for _, k in ipairs(opts.keep_keys or {}) do
+        gcRoots[#gcRoots + 1] = { key = k, intent = opts.retention_intent or "development" }
     end
 
-    for k in pairs(leased) do mark(k) end
-    for _, k in pairs(activeSlots) do mark(k) end
-    for _, k in pairs(storePins) do mark(k) end
-    for _, k in ipairs(opts.keep_keys or {}) do mark(k) end
+    local proj = graph.project(all, gcRoots, {
+        purpose = "retain",
+        host_bindings = store.read_host_bindings(st),
+    })
+    local keep = proj.keys
 
     local removed = {}
     local prunedManifests = {}
@@ -1415,12 +1916,12 @@ function M.gc(st, opts)
         removed[#removed + 1] = p
     end
 
-    -- 0. Prune stale lease files whose owner PID has exited (Boundary #59).
+    -- 0. Prune stale lease files whose owner PID+start_time has exited (Boundary #59).
     for _, staleP in ipairs(store.prune_stale_leases(st, opts.dry_run)) do
         removed[#removed + 1] = staleP
     end
 
-    -- 1. Prune unpinned manifests first (if `--prune`), purging ALL their slot artifacts cleanly.
+    -- 1. Prune unretained manifests (if `--prune`), retiring & deleting manifests BEFORE pkg dirs.
     if opts.prune_unpinned then
         for _, k in ipairs(util.keys(all)) do
             if not keep[k] then
@@ -1503,26 +2004,26 @@ function M.gc(st, opts)
         end
     end
 
-    -- 9. Clean orphaned `.gcpkg/locks/<key>.lock` files not held by any running process.
-    if fs.isdir(st.locks) then
-        for _, entry in ipairs(fs.listdir(st.locks) or {}) do
-            local key = entry:match("^(.+)%.lock$")
-            if key and not all[key] then
-                local lp = util.join(st.locks, entry)
-                if opts.dry_run then
-                    removed[#removed + 1] = lp
-                else
-                    local probe = gcpkg.sys.lock_file(lp, true, false)
-                    if probe then
-                        gcpkg.sys.unlock_file(probe)
-                        sweep(lp)
-                    end
+    -- 9. Clean completed/aborted `.gcpkg/work/<tx_id>/` dirs (NEVER delete `.gcpkg/locks/*.lock`!).
+    if fs.isdir(st.work) then
+        local liveTx = {}
+        if fs.isdir(st.transactions) then
+            for _, tf in ipairs(fs.listdir(st.transactions) or {}) do
+                local okT, doc = pcall(require("gcpkg.json").decode, fs.read(util.join(st.transactions, tf)) or "")
+                if okT and type(doc) == "table" and doc.state == "in_progress" and doc.id then
+                    local alive = doc.pid and gcpkg.sys.pid_alive and gcpkg.sys.pid_alive(doc.pid)
+                    if alive then liveTx[doc.id] = true end
                 end
+            end
+        end
+        for _, entry in ipairs(fs.listdir(st.work) or {}) do
+            if not liveTx[entry] then
+                sweep(util.join(st.work, entry))
             end
         end
     end
 
-    -- 10. Optional `--cache` or `--registry-cache`: clean `<store>/cache/*` or `<store>/cache/registries`.
+    -- 10. Optional `--cache` or `--registry-cache`.
     if opts.clean_cache and fs.isdir(st.cache) then
         for _, entry in ipairs(fs.listdir(st.cache) or {}) do
             sweep(util.join(st.cache, entry))
@@ -1536,11 +2037,9 @@ function M.gc(st, opts)
         end
     end
 
-    -- 11. Prune dangling `store-active.yaml` & `config.pins` & refresh local `installed-plugins.json`.
+    -- 11. Prune dangling `store-active.yaml` slots ONLY; NEVER silently delete user `config.yaml` `pins:`!
+    --     (User pins are pruned ONLY via explicit `gcpkg store pins prune`, §8.12 Model 4!)
     local prunedPins = store.prune_dangling_pins(st, all, opts.dry_run)
-    for _, dp in ipairs(config.prune_dangling_pins(st, all, opts.dry_run)) do
-        prunedPins[#prunedPins + 1] = "config.pin:" .. dp
-    end
     if not opts.dry_run then
         store.sync_plugin_index(st, all)
     end
@@ -1604,12 +2103,20 @@ function M.simulate_plan(st, plan, opts)
         else
             local familyDir = node.dir and family_root_dir(node) or nil
             local portHash = (node.dir and fs.isdir(node.dir)) and hash_port_dir(node.dir, familyDir) or ""
-            local buildDepKeys, runtimeDepKeys, allDepManifests = {}, {}, {}
+            local buildDepKeys, consumeDepKeys, runtimeDepKeys, allDepManifests = {}, {}, {}, {}
             local anyDepNew = false
             for _, nid in ipairs(node.build_deps or {}) do
                 local s = simulated[nid]
                 if s and s.manifest then
                     buildDepKeys[#buildDepKeys + 1] = s.manifest.key
+                    allDepManifests[s.manifest.key] = s.manifest
+                    if s.row.status == "BUILD_NEW" then anyDepNew = true end
+                end
+            end
+            for _, nid in ipairs(node.consume_deps or {}) do
+                local s = simulated[nid]
+                if s and s.manifest then
+                    consumeDepKeys[#consumeDepKeys + 1] = s.manifest.key
                     allDepManifests[s.manifest.key] = s.manifest
                     if s.row.status == "BUILD_NEW" then anyDepNew = true end
                 end
@@ -1622,35 +2129,36 @@ function M.simulate_plan(st, plan, opts)
                     if s.row.status == "BUILD_NEW" then anyDepNew = true end
                 end
             end
-            local fp, fpShort = compute_fingerprint(node, portHash, allDepManifests)
-            local abiShort = "0"
+            local abiDigest = ""
             if st then
                 local existingDepKeys = {}
-                for _, dk in ipairs(util.uniq(util.concat(buildDepKeys, runtimeDepKeys))) do
+                for _, dk in ipairs(util.uniq(util.concat(buildDepKeys, consumeDepKeys, runtimeDepKeys))) do
                     if allInstalled[dk] then existingDepKeys[#existingDepKeys + 1] = dk end
                 end
                 local okSc, sc = pcall(bus.create_scope, st, existingDepKeys, {
+                    lifecycle = "build",
                     build_dep_keys = buildDepKeys,
+                    consume_dep_keys = consumeDepKeys,
                     runtime_dep_keys = runtimeDepKeys,
                     read_roots = node.dir and { node.dir, familyDir } or {},
                     permissions = (node.doc and node.doc.permissions) or {},
                 })
                 if okSc and sc then
-                    local nodeFacts = (node.profile_id == (opts.host_profile_id or "host") and opts.host_facts)
-                                      or opts.target_facts or { profile = node.profile_id }
-                    local okA, _, aShort = pcall(abi.slot_key_part, sc, nodeFacts)
-                    if okA and aShort then abiShort = aShort end
+                    local nodeFacts = (node.profile_id == "none") and {}
+                                      or ((node.profile_id == (opts.host_profile_id or "host") and opts.host_facts)
+                                          or opts.target_facts or { profile = node.profile_id })
+                    local okA, dec = pcall(abi.declared_constraints, sc, nodeFacts, {})
+                    if okA and type(dec) == "table" and dec.digest then abiDigest = dec.digest end
                 end
             end
-            local variantHash = util.short_hash(
-                tostring(node.mode_feature_hash or "") .. "|" .. tostring(node.profile_id or "") .. "|" .. abiShort .. "|" .. fpShort,
-                12
-            )
-            local key = store.key(node.port_id, node.version, variantHash)
+            local fp, _ = compute_derivation_digest(node, portHash, allDepManifests, abiDigest, nil, "")
+            local reqOut = node.requested_output or "default"
+            local key = store.output_key(node.port_id, node.version, fp, reqOut)
             local existing = allInstalled[key]
             local status = "BUILD_NEW"
             local mismatchNotes = {}
-            if existing and not opts.force and store.is_fresh(existing, fp) then
+            if existing and existing.install_state ~= "retired" and not opts.force
+               and (existing.derivation_key == fp or store.is_fresh(existing, fp)) then
                 local alive = true
                 if existing.scope == "system" then
                     if existing.host_id and existing.host_id ~= "" and existing.host_id ~= curHost then
@@ -1672,7 +2180,7 @@ function M.simulate_plan(st, plan, opts)
                 if opts.force and existing then
                     mismatchNotes[#mismatchNotes + 1] = "--force rebuild requested"
                 elseif existing then
-                    mismatchNotes[#mismatchNotes + 1] = "fingerprint/content_hash changed"
+                    mismatchNotes[#mismatchNotes + 1] = "derivation_key/content_hash changed"
                 elseif anyDepNew then
                     mismatchNotes[#mismatchNotes + 1] = "one or more dependencies will be newly built"
                 end
@@ -1709,17 +2217,29 @@ function M.simulate_plan(st, plan, opts)
             local mutatesHost = (md.mutates_host == true)
             local synthetic = existing or {
                 key = key,
+                derivation_key = fp,
                 name = node.port_id,
                 version = node.version,
                 mode = node.mode,
                 scope = md.scope or "store",
                 cache_impact = (node.doc and node.doc.cache_impact) or "build",
-                content_hash = fp,
+                content_hash = portHash,
                 fingerprint = fp,
             }
-            local keyState = (status == "REUSE") and "EXACT" or (anyDepNew and "PROVISIONAL" or "EXACT")
-            if keyState == "PROVISIONAL" then
+            local keyState
+            if node.solve_state == "pending_facts" then
+                keyState = "UNRESOLVED"
+                mismatchNotes[#mismatchNotes + 1] = "conditional facts unresolved; materialize profile/fact providers first"
+            elseif status == "REUSE" then
+                keyState = "EXACT"
+            elseif md.scope == "system" then
+                keyState = "PROBE_REQUIRED"
+                mismatchNotes[#mismatchNotes + 1] = "system binding requires Phase B probe_binding() to finalize BindingHash/OutputKey"
+            elseif anyDepNew then
+                keyState = "PROVISIONAL"
                 mismatchNotes[#mismatchNotes + 1] = "predicted_key is PROVISIONAL until uninstalled dependencies / ABI axes are materialized"
+            else
+                keyState = "EXACT"
             end
             local row = {
                 node_id = node.node_id,
@@ -1730,6 +2250,7 @@ function M.simulate_plan(st, plan, opts)
                 scope = md.scope or "store",
                 mutates_host = mutatesHost,
                 profile_id = node.profile_id,
+                output_name = reqOut,
                 features = node.features,
                 override_sig = node.override_sig,
                 predicted_key = key,
@@ -1737,6 +2258,7 @@ function M.simulate_plan(st, plan, opts)
                 status = status,
                 selected_by = node.selected_by or (node.override_sig and node.override_sig ~= "" and "override" or "policy/default"),
                 build_deps = node.build_deps,
+                consume_deps = node.consume_deps,
                 runtime_deps = node.runtime_deps,
                 existing_variants = #(byPort[node.port_id] or {}),
                 mismatch_notes = mismatchNotes,
@@ -1753,23 +2275,41 @@ function M.simulate_plan(st, plan, opts)
     }
 end
 
--- Verify store integrity: manifest JSON validity, prefix presence, host_id/liveness for system
--- slots, native plugin SHA-256, runtime closure, and dangling active-slot/config pins.
-function M.verify(st)
+-- Structured multi-scope Store verification (§8.12 Model 4):
+-- `opts`: { metadata = bool, content = bool, runtime = bool, development = bool, bindings = bool, full = bool }
+function M.verify(st, opts)
+    opts = opts or {}
+    local full = (opts.full == true)
+    local checkMeta = full or (opts.metadata ~= false)
+    local checkContent = full or (opts.content == true)
+    local checkRuntime = full or (opts.runtime ~= false)
+    local checkDev = full or (opts.development == true)
+    local checkBindings = full or (opts.bindings == true)
+
     local errs = {}
     local warnings = {}
+    local findings = {}
     local all = {}
     local count = 0
     local curHost = store.host_id()
 
-    -- 1. Check raw manifest files so corrupt JSON is NEVER silently skipped!
+    local function add_finding(severity, code, key, msg)
+        findings[#findings + 1] = { severity = severity, code = code, key = key, message = msg }
+        if severity == "error" then
+            errs[#errs + 1] = (key and (key .. ": ") or "") .. code .. ": " .. msg
+        else
+            warnings[#warnings + 1] = (key and (key .. ": ") or "") .. code .. ": " .. msg
+        end
+    end
+
+    -- 1. Metadata scan: NEVER silently skip corrupt JSON!
     if fs.isdir(st.manifest) then
         for _, fname in ipairs(util.sorted_list(fs.listdir(st.manifest) or {})) do
             local key = fname:match("^(.+)%.json$")
             if key then
                 local m = store.read_manifest(st, key)
                 if not m then
-                    errs[#errs + 1] = key .. ": corrupt or unreadable manifest JSON (" .. util.join(st.manifest, fname) .. ")"
+                    add_finding("error", "E_CORRUPT_MANIFEST", key, "corrupt or unreadable manifest JSON (" .. util.join(st.manifest, fname) .. ")")
                 else
                     m.key = m.key or key
                     all[key] = m
@@ -1778,55 +2318,107 @@ function M.verify(st)
         end
     end
 
-    -- 2. Validate every manifest
+    -- 2. Per-artifact verification
     for _, k in ipairs(util.keys(all)) do
         count = count + 1
         local m = all[k]
-        if not m.prefix or not fs.isdir(m.prefix) then
-            errs[#errs + 1] = k .. ": missing installed prefix " .. tostring(m.prefix)
+        if m.install_state == "retired" then
+            add_finding("warning", "W_ARTIFACT_RETIRED", k, "artifact is marked retired awaiting lease drain / GC")
         end
-        if m.scope == "system" then
-            if m.host_id and m.host_id ~= "" and m.host_id ~= curHost then
-                errs[#errs + 1] = k .. ": E_SYSTEM_PACKAGE_DRIFT: foreign host_id '" .. tostring(m.host_id) .. "' (current host: '" .. curHost .. "')"
+        if checkMeta and (not m.prefix or not fs.isdir(m.prefix)) then
+            add_finding("error", "E_MISSING_PREFIX", k, "missing installed prefix " .. tostring(m.prefix))
+        end
+        if checkContent and m.prefix and fs.isdir(m.prefix) then
+            if m.tree_digest and m.tree_digest ~= "" then
+                local actualTree = store.compute_tree_digest(m.prefix)
+                if actualTree ~= m.tree_digest then
+                    add_finding("error", "E_ARTIFACT_CONTENT_CONFLICT", k,
+                        "prefix tree digest mismatch (expected " .. tostring(m.tree_digest) .. ", got " .. tostring(actualTree) .. ")")
+                end
             end
-            for _, lp in ipairs(m.liveness_paths or {}) do
-                if not fs.exists(lp) then
-                    errs[#errs + 1] = k .. ": E_SYSTEM_PACKAGE_DRIFT: missing host liveness path " .. tostring(lp)
+            if m.manifest_digest and m.manifest_digest ~= "" then
+                local actualMd = store.compute_manifest_digest(m)
+                if actualMd ~= m.manifest_digest then
+                    add_finding("error", "E_ARTIFACT_CONTENT_CONFLICT", k,
+                        "manifest digest mismatch (expected " .. tostring(m.manifest_digest) .. ", got " .. tostring(actualMd) .. ")")
                 end
             end
         end
-        local okC, cErr = bus.verify_runtime_closure(all, k)
-        if not okC then
-            errs[#errs + 1] = k .. ": E_BROKEN_PLUGIN_DEPENDENCY: " .. tostring(cErr)
+        if m.scope == "system" then
+            if m.host_id and m.host_id ~= "" and m.host_id ~= curHost then
+                add_finding("warning", "FOREIGN_HOST", k, "system binding belongs to host '" .. tostring(m.host_id) .. "' (current: '" .. curHost .. "')")
+            else
+                for _, lp in ipairs(m.liveness_paths or {}) do
+                    if not fs.exists(lp) then
+                        add_finding("error", "E_SYSTEM_PACKAGE_DRIFT", k, "missing host liveness path " .. tostring(lp))
+                    end
+                end
+            end
+        end
+        if checkRuntime then
+            local okC, cErr = bus.verify_runtime_closure(all, k)
+            if not okC then
+                add_finding("error", "E_BROKEN_PLUGIN_DEPENDENCY", k, tostring(cErr))
+            end
+        end
+        if checkDev then
+            for _, ck in ipairs(m.consume_deps or {}) do
+                if not all[ck] or all[ck].install_state == "retired" then
+                    add_finding("error", "E_BROKEN_DEV_CLOSURE", k, "missing or retired consume_dep '" .. tostring(ck) .. "'")
+                end
+            end
         end
         for _, bk in ipairs(m.build_deps or {}) do
             if not all[bk] then
-                warnings[#warnings + 1] = k .. ": build_dep '" .. tostring(bk) .. "' is no longer present in store (runtime unaffected)"
+                add_finding("warning", "W_BUILD_DEP_PRUNED", k, "build_dep '" .. tostring(bk) .. "' is no longer present in store (runtime unaffected)")
             end
         end
         if type(m.native_plugin) == "table" and m.native_plugin.sha256 then
             local p = plugins.resolve_binary_path(m)
             if not p or not fs.isfile(p) then
-                errs[#errs + 1] = k .. ": missing native plugin binary " .. tostring(p)
+                add_finding("error", "E_MISSING_NATIVE_PLUGIN", k, "missing native plugin binary " .. tostring(p))
             elseif fs.sha256_file(p) ~= m.native_plugin.sha256 then
-                errs[#errs + 1] = k .. ": native plugin SHA-256 mismatch at " .. tostring(p)
+                add_finding("error", "E_ARTIFACT_CONTENT_CONFLICT", k, "native plugin SHA-256 mismatch at " .. tostring(p))
             end
         end
     end
 
-    -- 3. Detect dangling `store-active.yaml` slots & `config.pins`
+    -- 3. Verify local `HostBinding` records when requested
+    if checkBindings then
+        local bindings = store.read_host_bindings(st)
+        for chash, hb in pairs(bindings) do
+            if type(hb) == "table" then
+                if hb.resolved_system_key and not all[hb.resolved_system_key] then
+                    add_finding("error", "E_RUNTIME_CONTRACT_UNRESOLVED", hb.resolved_system_key,
+                        "host binding '" .. tostring(chash) .. "' points to missing system key")
+                end
+                if hb.provider_key and not all[hb.provider_key] then
+                    add_finding("error", "E_BINDING_PROVIDER_MISSING", hb.provider_key,
+                        "host binding '" .. tostring(chash) .. "' points to missing provider key")
+                end
+            end
+        end
+    end
+
+    -- 4. Detect dangling `store-active.yaml` slots & `config.pins`
     for slot, key in pairs(store.read_active_slots(st)) do
         if not all[key] then
-            errs[#errs + 1] = "store-active.yaml: slot '" .. tostring(slot) .. "' points to missing artifact '" .. tostring(key) .. "'"
+            add_finding("error", "E_DANGLING_ACTIVE_SLOT", key, "store-active.yaml slot '" .. tostring(slot) .. "' points to missing artifact")
         end
     end
     for portId, key in pairs(config.read_pins(st)) do
         if not all[key] then
-            errs[#errs + 1] = "config.yaml pins: port '" .. tostring(portId) .. "' points to missing artifact '" .. tostring(key) .. "'"
+            add_finding("warning", "W_DANGLING_PIN", key, "config.yaml pin '" .. tostring(portId) .. "' points to missing artifact (run `gcpkg store pins prune`)")
         end
     end
 
-    return { verified = count, ok = (#errs == 0), errors = errs, warnings = warnings }
+    return {
+        verified = count,
+        ok = (#errs == 0),
+        errors = errs,
+        warnings = warnings,
+        findings = findings,
+    }
 end
 
 return M

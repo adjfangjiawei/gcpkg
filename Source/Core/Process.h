@@ -26,6 +26,7 @@ struct ExecOptions {
     bool pipe_stdin = false;                 // for spawnChannel: create writable stdin pipe
     bool pipe_stdout = false;                // for spawnChannel: create readable stdout pipe
     bool pipe_stderr = false;                // for spawnChannel: create readable stderr pipe
+    bool pipe_ctrl = false;                  // for spawnChannel: dedicated isolated control FD pair (streams 3/4)
     ProcessLimits limits;                    // optional OS resource quotas (Boundary #69)
 };
 
@@ -41,6 +42,7 @@ struct ChannelHandle {
     bool has_stdin = false;
     bool has_stdout = false;
     bool has_stderr = false;
+    bool has_ctrl = false;
 };
 
 // Thread-safe, fork-safe argv-based process execution:
@@ -54,15 +56,21 @@ ExecResult execute(const ExecOptions& options);
 int64_t spawnBackground(const ExecOptions& options);
 ChannelHandle spawnChannel(const ExecOptions& options);
 
-// Non-blocking byte-stream I/O on channel handles (`stream`: 1=stdout, 2=stderr).
+// Non-blocking byte-stream I/O on channel handles (`stream`: 1=stdout, 2=stderr, 3=ctrl_out).
 // Returns: >0 bytes read, 0 = would block (still open), -1 = EOF/closed.
 int readChannel(int64_t handleId, int stream, std::string& outBuf, std::size_t maxBytes);
-bool writeChannel(int64_t handleId, const char* data, std::size_t len, std::size_t& written);
-void closeChannelStream(int64_t handleId, int stream);  // 0=stdin, 1=stdout, 2=stderr
-// Wait up to timeoutMs for any of the given channel handle IDs to have readable stdout/stderr.
+bool writeChannel(int64_t handleId, const char* data, std::size_t len, std::size_t& written, int stream = 0);
+void closeChannelStream(int64_t handleId, int stream);  // 0=stdin, 1=stdout, 2=stderr, 3=ctrl_out, 4=ctrl_in
+// Wait up to timeoutMs for any of the given channel handle IDs to have readable stdout/stderr/ctrl_out.
 // When `includeStdin` is true, also monitors parent stdin without mutating POSIX STDIN_FILENO flags.
 std::vector<int64_t> pollChannels(const std::vector<int64_t>& handleIds, int timeoutMs,
                                   bool includeStdin = false, bool* outStdinReady = nullptr);
+
+// Child-side dedicated control channel I/O (active when spawned with `pipe_ctrl = true`).
+bool hasCtrlChannel();
+int readCtrl(std::string& outBuf, std::size_t maxBytes);
+bool writeCtrl(const char* data, std::size_t len);
+bool pollCtrl(int timeoutMs);
 
 // Minimal OS stdin primitives (Boundary #81, zero PTY/terminal emulation):
 //   - `stdinIsTty`: POSIX `isatty(STDIN_FILENO)` / Win32 `GetConsoleMode`.
@@ -73,6 +81,7 @@ int readStdin(std::string& outBuf, std::size_t maxBytes);
 
 bool pollProcess(int64_t handleOrPid, bool& running, int& exitCode);
 bool isPidAlive(int64_t pid);
+int64_t getPidStartTime(int64_t pid);
 int stopProcess(int64_t handleOrPid, int timeoutMs);
 
 // Cross-platform OS advisory file locks (POSIX flock / Windows LockFileEx).

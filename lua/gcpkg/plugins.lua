@@ -16,10 +16,12 @@ local fs = require("gcpkg.fs")
 local json = require("gcpkg.json")
 local abi = require("gcpkg.abi")
 local exec = require("gcpkg.exec")
+local sandbox = require("gcpkg.sandbox")
+local config = require("gcpkg.config")
 local sys = gcpkg.sys
 local M = {}
 
-local _loadedByKey = {} -- manifestKey -> loaded module / rpc proxy
+local _loadedByDomain = {} -- domainKey -> loaded module / rpc proxy
 
 function M.runtime()
     return sys.plugin_abi()
@@ -124,26 +126,19 @@ function M.compile(ctxOrScope, spec)
         abi_major = tonumber(rt.abi_major),
         abi_minor = tonumber(rt.abi_minor),
         lua_version_num = (spec.abi_mode == "lua_capi") and tonumber(rt.lua_version_num) or nil,
-        isolation = spec.isolation or (perms and perms.isolation) or "in_process",
+        isolation = spec.isolation or (perms and perms.isolation) or "subprocess",
         thread_safe = (spec.thread_safe == true),
         sha256 = fs.isfile(absOut) and fs.sha256_file(absOut) or nil,
     }
     return meta, absOut
 end
 
--- Compile AND immediately load (for build-time host-ABI plugins used within the same script).
-function M.build_and_load(ctx, spec)
-    local meta, absOut = M.compile(ctx, spec)
-    local chk = M.check_plugin_abi(meta)
-    if not chk.compatible then
-        error("E_PLUGIN_ABI_MISMATCH: " .. table.concat(chk.errors, "; "))
-    end
-    return sys.load_plugin(absOut, meta.symbol, meta.abi_mode), meta
-end
-
--- Subprocess isolated RPC proxy (Boundary #69): spawns `gcpkg _plugin-host` so a
--- segfault/abort/OOM in the native `.so` cannot crash the parent `gcpkg` process.
-local function create_subprocess_proxy(scope, manifest, absPath, pm)
+-- Subprocess isolated RPC proxy (§8.11 Contract 7 & Boundary #69):
+--   - Spawns dedicated `gcpkg _plugin-host` per incompatible dynamic-load domain.
+--   - Uses dedicated `pipe_ctrl` FD (streams 3/4) so C library stdout/stderr NEVER corrupts RPC framing.
+--   - Continuously drains child stdout/stderr during RPC calls (zero 64KB pipe deadlock).
+--   - Enforces `sandboxed` / `sandboxed_strict` with `TrustedMechanismProvider` verification.
+local function create_subprocess_proxy(scope, manifest, absPath, pm, effPerms)
     local exe = sys.exe()
     local cmd = { exe, "_plugin-host", absPath, pm.symbol, pm.abi_mode or "gcpkg_rpc_v1" }
     local env = { PATH = scope and scope.path_env and scope:path_env() or "" }
@@ -151,8 +146,7 @@ local function create_subprocess_proxy(scope, manifest, absPath, pm)
     if shareEnv and shareEnv ~= "" then
         env.GCPKG_SHARE = shareEnv
     end
-    -- Collect runtime dependency library directories so isolated subprocess `.so`
-    -- plugins can resolve shared Store dependencies reliably across platforms.
+    -- Collect runtime dependency library directories for isolated dynamic loader domain.
     if scope and type(scope.deps) == "function" then
         local libDirs, seenLd = {}, {}
         for _, dm in ipairs(scope:deps() or {}) do
@@ -176,12 +170,30 @@ local function create_subprocess_proxy(scope, manifest, absPath, pm)
         end
     end
 
-    -- If `isolation == "sandboxed"`, allow an installed OS sandbox plugin in `scope`
-    -- to wrap `cmd` (e.g. Landlock/bwrap/Seatbelt/AppContainer).
-    if pm.isolation == "sandboxed" and scope and scope.select_service then
-        local sb = scope:select_service("os_sandbox")
+    local iso = (effPerms and effPerms.isolation) or pm.isolation or "subprocess"
+    if iso == "sandboxed" or iso == "sandboxed_strict" then
+        local sb, sbItem = nil, nil
+        if scope and scope.select_service then
+            sb, sbItem = scope:select_service("os_sandbox")
+        end
         if sb and type(sb.wrap) == "function" then
-            cmd = sb.wrap(cmd, manifest.permissions or {}, manifest)
+            local storePol = (scope and scope.store) and config.read_policy(scope.store) or {}
+            local sbManifest = sbItem and scope.all_manifests and scope.all_manifests[sbItem.owner_key] or nil
+            if sbManifest then
+                local okT, errT = sandbox.verify_trusted_mechanism(sbManifest, "os_sandbox", storePol, scope.all_manifests)
+                if not okT then
+                    if iso == "sandboxed_strict" then
+                        error("E_SANDBOX_UNAVAILABLE: " .. tostring(errT))
+                    end
+                    sb = nil
+                end
+            end
+            if sb then
+                cmd = sb.wrap(cmd, effPerms or manifest.permissions or {}, manifest)
+            end
+        elseif iso == "sandboxed_strict" then
+            error("E_SANDBOX_UNAVAILABLE: isolation='sandboxed_strict' requested for plugin '"
+                  .. tostring(manifest.name or manifest.key) .. "' but no trusted 'os_sandbox' service is active in scope")
         end
     end
 
@@ -198,14 +210,30 @@ local function create_subprocess_proxy(scope, manifest, absPath, pm)
             pipe_stdin = true,
             pipe_stdout = true,
             pipe_stderr = true,
+            pipe_ctrl = true,
             quiet = true,
-            limits = manifest.permissions and manifest.permissions.limits or nil,
+            limits = (effPerms and effPerms.limits) or (manifest.permissions and manifest.permissions.limits) or nil,
         })
         return handle
     end
 
     local readBuf = ""
-    local function read_line(h)
+    local errTail = ""
+    local function drain_aux(h)
+        -- Drain child stdout(1) and stderr(2) continuously so noisy native `.so` code never deadlocks!
+        for _ = 1, 8 do
+            local outC = exec.channel_read(h, 1, 16384)
+            if not outC or #outC == 0 then break end
+        end
+        for _ = 1, 8 do
+            local errC = exec.channel_read(h, 2, 16384)
+            if not errC or #errC == 0 then break end
+            errTail = (errTail .. errC):sub(-4096)
+        end
+    end
+
+    local function read_ctrl_line(h)
+        local ctrlStream = (h.has_ctrl) and 3 or 1
         while not sys.interrupted() do
             local nl = readBuf:find("\n", 1, true)
             if nl then
@@ -213,17 +241,18 @@ local function create_subprocess_proxy(scope, manifest, absPath, pm)
                 readBuf = readBuf:sub(nl + 1)
                 return line
             end
-            local chunk, eof = exec.channel_read(h, 1, 65536)
+            if ctrlStream == 3 then drain_aux(h) end
+            local chunk, eof = exec.channel_read(h, ctrlStream, 65536)
             if chunk and #chunk > 0 then
                 readBuf = readBuf .. chunk
             elseif eof then
-                local errOut = exec.channel_read(h, 2, 16384) or ""
+                drain_aux(h)
                 exec.stop_pid(h, 500)
                 handle = nil
                 readBuf = ""
                 error("E_PLUGIN_SUBPROCESS_CRASHED: isolated native plugin '"
                       .. tostring(manifest.name or manifest.key) .. "' exited unexpectedly"
-                      .. (errOut ~= "" and (": " .. errOut) or ""))
+                      .. (errTail ~= "" and (": " .. errTail) or ""))
             else
                 exec.poll_channels({ h }, 50)
             end
@@ -233,10 +262,12 @@ local function create_subprocess_proxy(scope, manifest, absPath, pm)
 
     local function send_rpc_line(reqObj)
         local h = ensure_started()
+        local writeStream = (h.has_ctrl) and 4 or 0
         local reqLine = json.encode(reqObj) .. "\n"
         local off = 1
         while off <= #reqLine and not sys.interrupted() do
-            local okW, written = exec.channel_write(h, reqLine:sub(off))
+            if h.has_ctrl then drain_aux(h) end
+            local okW, written = exec.channel_write(h, reqLine:sub(off), writeStream)
             if not okW then
                 error("E_PLUGIN_SUBPROCESS_CRASHED: failed writing RPC request to isolated plugin '"
                       .. tostring(manifest.name or manifest.key) .. "'")
@@ -247,7 +278,7 @@ local function create_subprocess_proxy(scope, manifest, absPath, pm)
                 sys.sleep_ms(2)
             end
         end
-        local respLine = read_line(h)
+        local respLine = read_ctrl_line(h)
         local ok, resp = pcall(json.decode, respLine)
         if not ok or type(resp) ~= "table" then
             error("E_PLUGIN_SUBPROCESS_PROTOCOL: malformed response from isolated plugin")
@@ -256,7 +287,7 @@ local function create_subprocess_proxy(scope, manifest, absPath, pm)
     end
 
     local proxy = {
-        isolation = pm.isolation,
+        isolation = iso,
         manifest_key = manifest.key,
         invoke = function(method, metaTbl, payload)
             local metaStr = type(metaTbl) == "table" and json.encode(metaTbl) or tostring(metaTbl or "{}")
@@ -293,7 +324,6 @@ local function create_subprocess_proxy(scope, manifest, absPath, pm)
         end,
     }
 
-    -- Transparent method forwarding for `gcpkg_vtable` / `lua_capi` plugins running in `subprocess` isolation.
     if (pm.abi_mode or "gcpkg_vtable") ~= "gcpkg_rpc_v1" then
         setmetatable(proxy, {
             __index = function(tbl, k)
@@ -311,24 +341,45 @@ local function create_subprocess_proxy(scope, manifest, absPath, pm)
 end
 
 -- Load an installed native plugin from `manifest`, enforcing:
---   1. Keyed cache (`_loadedByKey[manifest.key]`);
+--   1. Per-dynamic-load-domain cache (`_loadedByDomain[domainKey]`);
 --   2. Worker VM `thread_safe` guard (`GCPKG_WORKER_VM`);
 --   3. Append-only PluginABI check;
 --   4. Scope multi-axis `abi.compare_host` check;
---   5. Isolation mode (`in_process` vs `subprocess`/`sandboxed`).
-function M.load_from_manifest(scope, manifest)
+--   5. Binary SHA-256 + `ImmutableOutputRef` integrity check;
+--   6. EffectivePermissions isolation lower bound (default `"subprocess"`, `sandboxed_strict` fail-closed).
+function M.load_from_manifest(scope, manifest, expectedRef)
     assert(type(manifest) == "table" and manifest.key, "plugins.load_from_manifest: manifest with key required")
-    if _loadedByKey[manifest.key] then
-        return _loadedByKey[manifest.key]
+    local depSig = table.concat(util.sorted_list(manifest.runtime_deps or {}), ",")
+    local domainKey = tostring(manifest.key) .. "|" .. util.short_hash(depSig, 12)
+    if _loadedByDomain[domainKey] then
+        return _loadedByDomain[domainKey]
     end
     local pm = manifest.native_plugin
     if type(pm) ~= "table" then
         error("E_PLUGIN_NOT_INSTALLED: manifest '" .. tostring(manifest.key) .. "' does not declare a native_plugin")
     end
 
-    if _G.GCPKG_WORKER_VM and not pm.thread_safe then
+    -- ImmutableOutputRef integrity check (§8.11 Contract 1 / P0-05)
+    if type(expectedRef) == "table" then
+        if expectedRef.expected_content_digest and manifest.content_digest
+           and expectedRef.expected_content_digest ~= manifest.content_digest then
+            error("E_ARTIFACT_CONTENT_CONFLICT: native plugin '" .. tostring(manifest.key)
+                  .. "' content_digest mismatch")
+        end
+        if expectedRef.expected_manifest_digest and manifest.manifest_digest
+           and expectedRef.expected_manifest_digest ~= manifest.manifest_digest then
+            error("E_ARTIFACT_CONTENT_CONFLICT: native plugin '" .. tostring(manifest.key)
+                  .. "' manifest_digest mismatch")
+        end
+    end
+
+    local storePol = (scope and scope.store) and config.read_policy(scope.store) or {}
+    local effPerms = sandbox.synthesize_permissions(manifest.permissions, storePol, nil)
+    local iso = effPerms.isolation or pm.isolation or "subprocess"
+
+    if _G.GCPKG_WORKER_VM and iso == "in_process" and not pm.thread_safe then
         error("E_PLUGIN_NOT_THREAD_SAFE: native plugin '" .. tostring(manifest.name or manifest.key)
-              .. "' is not marked thread_safe and cannot be loaded inside a parallel worker VM")
+              .. "' is not marked thread_safe and cannot be loaded in_process inside a parallel worker VM")
     end
 
     local abiChk = M.check_plugin_abi(pm)
@@ -348,24 +399,42 @@ function M.load_from_manifest(scope, manifest)
     if not absPath or not fs.isfile(absPath) then
         error("E_PLUGIN_NOT_INSTALLED: native plugin binary missing on disk: " .. tostring(absPath))
     end
+    if pm.sha256 and pm.sha256 ~= "" then
+        local actualSha = fs.sha256_file(absPath)
+        if actualSha ~= pm.sha256 then
+            error("E_ARTIFACT_CONTENT_CONFLICT: native plugin binary SHA-256 mismatch for '"
+                  .. tostring(manifest.key) .. "' (expected=" .. tostring(pm.sha256)
+                  .. ", actual=" .. tostring(actualSha) .. ")")
+        end
+    end
 
-    local iso = pm.isolation or "in_process"
     local mod
-    if iso == "subprocess" or iso == "sandboxed" then
-        mod = create_subprocess_proxy(scope, manifest, absPath, pm)
+    if iso == "subprocess" or iso == "sandboxed" or iso == "sandboxed_strict" then
+        mod = create_subprocess_proxy(scope, manifest, absPath, pm, effPerms)
     else
         mod = sys.load_plugin(absPath, pm.symbol, pm.abi_mode or "gcpkg_vtable")
     end
-    _loadedByKey[manifest.key] = mod
+    _loadedByDomain[domainKey] = mod
     return mod
 end
 
 -- Subprocess host loop executed by `gcpkg _plugin-host <path> <symbol> <abi_mode>`.
--- Uses microkernel `sys.stdin_read` / `sys.stdout_write` (never Lua `io`, which is omitted from sealed _ENV!).
+-- Prefers dedicated control channel (`ctrl_read`/`ctrl_write`) so native `.so` stdout prints
+-- NEVER corrupt RPC framing; falls back to stdin/stdout only if spawned without `pipe_ctrl`.
 function M.run_subprocess_host(soPath, symbol, abiMode)
     local mod = sys.load_plugin(soPath, symbol, abiMode or "gcpkg_rpc_v1")
+    local useCtrl = exec.ctrl_has()
     local inBuf = ""
     local eofReached = false
+
+    local function write_frame(obj)
+        local line = json.encode(obj) .. "\n"
+        if useCtrl then
+            exec.ctrl_write(line)
+        else
+            sys.stdout_write(line)
+        end
+    end
 
     local function next_line()
         while not sys.interrupted() do
@@ -383,13 +452,22 @@ function M.run_subprocess_host(soPath, symbol, abiMode)
                 end
                 return nil
             end
-            local chunk, eof = sys.stdin_read(65536)
+            local chunk, eof
+            if useCtrl then
+                chunk, eof = exec.ctrl_read(65536)
+            else
+                chunk, eof = sys.stdin_read(65536)
+            end
             if chunk and #chunk > 0 then
                 inBuf = inBuf .. chunk
             elseif eof then
                 eofReached = true
             else
-                sys.poll_channels({}, 50, true)
+                if useCtrl then
+                    exec.ctrl_poll(50)
+                else
+                    sys.poll_channels({}, 50, true)
+                end
             end
         end
         return nil
@@ -401,7 +479,7 @@ function M.run_subprocess_host(soPath, symbol, abiMode)
         if line ~= "" then
             local ok, req = pcall(json.decode, line)
             if not ok or type(req) ~= "table" then
-                sys.stdout_write(json.encode({ status = -1, meta = '{"error":"bad json"}', payload = "" }) .. "\n")
+                write_frame({ status = -1, meta = '{"error":"bad json"}', payload = "" })
             else
                 if req.kind == "vtable_call" and type(mod) == "table" and type(mod[req.method]) == "function" then
                     local callArgs = type(req.args) == "table" and req.args or {}
@@ -410,16 +488,16 @@ function M.run_subprocess_host(soPath, symbol, abiMode)
                     if packed[1] then
                         local resList = {}
                         for i = 2, packed.n do resList[i - 1] = packed[i] end
-                        sys.stdout_write(json.encode({
+                        write_frame({
                             status = 0,
                             results = resList,
                             nresults = packed.n - 1,
-                        }) .. "\n")
+                        })
                     else
-                        sys.stdout_write(json.encode({
+                        write_frame({
                             status = -1,
                             error = tostring(packed[2]),
-                        }) .. "\n")
+                        })
                     end
                 else
                     local status, outMeta, outPayload
@@ -441,11 +519,11 @@ function M.run_subprocess_host(soPath, symbol, abiMode)
                         outMeta = json.encode({ error = "unknown method: " .. tostring(req.method) })
                         outPayload = ""
                     end
-                    sys.stdout_write(json.encode({
+                    write_frame({
                         status = tonumber(status) or 0,
                         meta = tostring(outMeta or "{}"),
                         payload = tostring(outPayload or ""),
-                    }) .. "\n")
+                    })
                 end
             end
         end

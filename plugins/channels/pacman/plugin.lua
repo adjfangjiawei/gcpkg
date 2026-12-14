@@ -45,7 +45,7 @@ return {
 
             local normVer = tostring(rawVer or ""):gsub("^%d+:", ""):gsub("%-.*$", "")
             local verRange = opts.version_range or (ctx and ctx.doc and ctx.doc.version_range)
-            if verRange and normVer ~= "" and not version.in_range(normVer, verRange) then
+            if verRange and normVer ~= "" and not version.satisfies(normVer, verRange) then
                 error("E_CHANNEL_VERSION_MISMATCH: pacman package '" .. pkg .. "' version " .. normVer .. " violates " .. tostring(verRange))
             end
 

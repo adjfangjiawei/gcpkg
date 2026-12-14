@@ -103,9 +103,11 @@ function M.gte(a, b) return M.compare(a, b) >= 0 end
 --   "1.0.0..2.99.99" (inclusive interval)
 --   ">=1.0.0 <2.0.0" or ">=1.0.0, <2.0.0"
 --   "=1.2.3" / "==1.2.3" / "1.2.3"
---   "^1.2.3" (>=1.2.3 and <2.0.0)
+--   "^1.2.3" (semver-accurate caret: ^0.2.3 => <0.3.0, ^0.0.3 => <0.0.4, ^1.2.3 => <2.0.0)
+--   "~1.2.3" (>=1.2.3 and <1.3.0)
 --   "*" (any)
-function M.satisfies(ver, rangeSpec)
+-- `scheme`: "natural" (default) | "semver"
+function M.satisfies(ver, rangeSpec, scheme)
     if rangeSpec == nil or rangeSpec == "" or rangeSpec == "*" then return true end
     local s = tostring(rangeSpec):gsub("^%s+", ""):gsub("%s+$", "")
     local lo, hi = s:match("^(.-)%.%.(.+)$")
@@ -130,10 +132,33 @@ function M.satisfies(ver, rangeSpec)
             if M.compare(ver, bound) >= 0 then return false end
         elseif op == "=" or op == "==" then
             if M.compare(ver, bound) ~= 0 then return false end
+        elseif op == "~" then
+            if M.compare(ver, bound) < 0 then return false end
+            local maj, min = strip_prefix(bound):match("^(%d+)%.(%d+)")
+            if maj and min then
+                if M.compare(ver, maj .. "." .. tostring(tonumber(min) + 1) .. ".0") >= 0 then return false end
+            else
+                local m0 = tonumber((strip_prefix(bound):match("^(%d+)"))) or 0
+                if M.compare(ver, tostring(m0 + 1) .. ".0.0") >= 0 then return false end
+            end
         elseif op == "^" then
             if M.compare(ver, bound) < 0 then return false end
-            local maj = tonumber((strip_prefix(bound):match("^(%d+)"))) or 0
-            if M.compare(ver, tostring(maj + 1) .. ".0.0") >= 0 then return false end
+            local cleaned = strip_prefix(bound)
+            local maj, min, pat = cleaned:match("^(%d+)%.(%d+)%.(%d+)")
+            local majN = tonumber(maj or cleaned:match("^(%d+)")) or 0
+            local minN = tonumber(min or cleaned:match("^%d+%.(%d+)"))
+            local patN = tonumber(pat)
+            local upper
+            if majN > 0 or (scheme ~= "semver" and minN == nil) then
+                upper = tostring(majN + 1) .. ".0.0"
+            elseif minN and minN > 0 then
+                upper = "0." .. tostring(minN + 1) .. ".0"
+            elseif patN then
+                upper = "0.0." .. tostring(patN + 1)
+            else
+                upper = "1.0.0"
+            end
+            if M.compare(ver, upper) >= 0 then return false end
         end
     end
     return true
@@ -203,8 +228,5 @@ function M.select(candidates, constraints, defaultVer)
     end
     return nil
 end
-
--- Backwards-compatible alias used by OS channel plugins (`external`, `apt`, `dnf`, `brew`, `pacman`, ...).
-M.in_range = M.satisfies
 
 return M

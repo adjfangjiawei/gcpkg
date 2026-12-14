@@ -30,6 +30,7 @@ local M = {}
 
 local MAX_PARTIAL_LINE = 65536
 local MAX_STDIN_QUEUE = 1024 * 1024
+local MAX_LOG_BUF_BYTES = 4 * 1024 * 1024
 
 local function resolve_run_entry(manifest)
     local cands = {}
@@ -60,53 +61,93 @@ local function resolve_use_entry(manifest)
 end
 
 -------------------------------------------------------------------------------
--- Control Frame Protocol (Boundary #81, backward compatible with GCPKG_READY_JSON)
+-- Control Plane Frame Protocol (§8.11 Contract 10 & §8.12 Model 5):
+--   Dedicated isolated `pipe_ctrl` FD (preferred) or nonce-protected `GCPKG_CTRL_V1`.
+--   Legacy un-nonced `GCPKG_READY_JSON` / `GCPKG_INPUT_WAIT` frames are removed!
 -------------------------------------------------------------------------------
 local function emit_ctrl(nonce, kind, payload)
     local enc = json.encode(payload or {})
-    if nonce and nonce ~= "" then
-        sys.stdout_write("GCPKG_CTRL_V1 " .. nonce .. " " .. kind .. " " .. enc .. "\n")
-    elseif kind == "READY" then
-        sys.stdout_write("GCPKG_READY_JSON " .. enc .. "\n")
+    local n = (nonce and nonce ~= "") and nonce or "ctrl"
+    local frame = "GCPKG_CTRL_V1 " .. n .. " " .. kind .. " " .. enc .. "\n"
+    if exec.ctrl_has() then
+        exec.ctrl_write(frame)
     else
-        sys.stdout_write("GCPKG_" .. kind .. " " .. enc .. "\n")
+        sys.stdout_write(frame)
     end
 end
 
 local function parse_ctrl_line(line, expectedNonce)
-    -- 1. Nonce-protected v1 frame: `GCPKG_CTRL_V1 <nonce> <KIND> <json>`
     local n, kind, j = line:match("^GCPKG_CTRL_V1%s+(%S+)%s+(%S+)%s+(.+)$")
-    if n and kind and j then
-        if expectedNonce and expectedNonce ~= "" and n ~= expectedNonce then
-            return nil, nil
-        end
-        local ok, tbl = pcall(json.decode, j)
-        if ok and type(tbl) == "table" then
-            return kind, tbl
-        end
+    if not (n and kind and j) then
         return nil, nil
     end
-    -- 2. Strict anti-spoofing gate: when a coordinator nonce is active, NEVER accept
-    --    un-nonced legacy control frames (prevents untrusted child stdout from hijacking focus!).
-    if expectedNonce and expectedNonce ~= "" then
+    if expectedNonce and expectedNonce ~= "" and n ~= expectedNonce then
         return nil, nil
     end
-    local rj = line:match("^GCPKG_READY_JSON[:%s]+(.+)$")
-    if rj then
-        local ok, tbl = pcall(json.decode, rj)
-        if ok and type(tbl) == "table" then return "READY", tbl end
-    end
-    local wj = line:match("^GCPKG_INPUT_WAIT[:%s]+(.+)$")
-    if wj then
-        local ok, tbl = pcall(json.decode, wj)
-        if ok and type(tbl) == "table" then return "INPUT_WAIT", tbl end
-    end
-    local dj = line:match("^GCPKG_INPUT_DONE[:%s]*(.*)$")
-    if dj ~= nil then
-        local ok, tbl = pcall(json.decode, (dj ~= "" and dj or "{}"))
-        if ok and type(tbl) == "table" then return "INPUT_DONE", tbl end
+    local ok, tbl = pcall(json.decode, j)
+    if ok and type(tbl) == "table" then
+        return kind, tbl
     end
     return nil, nil
+end
+
+local function make_runtime_env_helper(envTbl)
+    local sep = (sys.os() == "windows") and ";" or ":"
+    local owners = {}
+    return function(k, v, policy, owner)
+        k = tostring(k); v = tostring(v); policy = policy or "exclusive"
+        local cur = envTbl[k]
+        if policy == "replace_if_absent" then
+            if cur == nil or cur == "" then envTbl[k] = v; owners[k] = owner end
+        elseif policy == "append" then
+            envTbl[k] = (cur and cur ~= "") and (cur .. sep .. v) or v
+        elseif policy == "prepend" then
+            envTbl[k] = (cur and cur ~= "") and (v .. sep .. cur) or v
+        elseif policy == "merge_unique" then
+            if not cur or cur == "" then
+                envTbl[k] = v
+            else
+                local parts = util.split_path_list(cur)
+                if not util.contains(parts, v) then envTbl[k] = cur .. sep .. v end
+            end
+        elseif policy == "exclusive" then
+            if cur ~= nil and cur ~= "" and cur ~= v then
+                error("E_ENV_CONFLICT: runtime env variable '" .. k .. "' conflict between '"
+                      .. tostring(owners[k] or "existing") .. "' and '" .. tostring(owner or "provider") .. "'")
+            end
+            envTbl[k] = v; owners[k] = owner
+        else
+            error("E_ENV_CONFLICT: unknown env policy '" .. tostring(policy) .. "'")
+        end
+    end
+end
+
+local function resolve_host_manifest(st, portSpec)
+    local hostProf = sys.os() .. "-" .. sys.arch()
+    local curHostId = store.host_id()
+    local rawMatches = port.find_all_installed(st, portSpec)
+    local matches = {}
+    for _, m in ipairs(rawMatches) do
+        if m.install_state ~= "retired" then matches[#matches + 1] = m end
+    end
+    if #matches == 1 then
+        return matches[1]
+    elseif #matches > 1 then
+        local hostMatches = {}
+        for _, m in ipairs(matches) do
+            if not m.profile_id or m.profile_id == "" or m.profile_id == "host"
+               or m.profile_id == "none" or m.profile_id == hostProf then
+                if m.scope ~= "system" or not m.host_id or m.host_id == "" or m.host_id == curHostId then
+                    hostMatches[#hostMatches + 1] = m
+                end
+            end
+        end
+        if #hostMatches == 1 then
+            return hostMatches[1]
+        end
+        return port.find_installed(st, portSpec)
+    end
+    return nil
 end
 
 -------------------------------------------------------------------------------
@@ -114,29 +155,8 @@ end
 -------------------------------------------------------------------------------
 function M.run_one(st, portSpec, opts)
     opts = opts or {}
-    local hostProf = sys.os() .. "-" .. sys.arch()
     local curHostId = store.host_id()
-    local matches = port.find_all_installed(st, portSpec)
-    local manifest = nil
-    if #matches == 1 then
-        manifest = matches[1]
-    elseif #matches > 1 then
-        -- Narrow multi-triplet Store matches to the current host profile before delegating
-        -- to `port.find_installed` (which checks `store-active.yaml` or raises `E_AMBIGUOUS_VERSION`).
-        local hostMatches = {}
-        for _, m in ipairs(matches) do
-            if not m.profile_id or m.profile_id == "" or m.profile_id == "host" or m.profile_id == hostProf then
-                if m.scope ~= "system" or not m.host_id or m.host_id == "" or m.host_id == curHostId then
-                    hostMatches[#hostMatches + 1] = m
-                end
-            end
-        end
-        if #hostMatches == 1 then
-            manifest = hostMatches[1]
-        else
-            manifest = port.find_installed(st, portSpec)
-        end
-    end
+    local manifest = resolve_host_manifest(st, portSpec)
     if not manifest then
         error("E_PORT_NOT_INSTALLED: executable port '" .. tostring(portSpec)
               .. "' is not installed in store " .. st.root)
@@ -159,8 +179,28 @@ function M.run_one(st, portSpec, opts)
         error("E_BROKEN_PLUGIN_DEPENDENCY: cannot run '" .. tostring(manifest.name) .. "': " .. tostring(errClosure))
     end
 
-    -- Runtime-ONLY closure (`manifest.key` + transitive `runtime_deps`; ZERO `build_deps`!).
+    -- Runtime-ONLY closure (`manifest.key` + transitive `runtime_deps` + local `HostBinding`; ZERO `build_deps`!).
+    local hostBindings = store.read_host_bindings(st)
+    for _, rc in ipairs(manifest.runtime_contracts or {}) do
+        if type(rc) == "table" and rc.optional ~= true then
+            local ch = rc.contract_hash or util.canonical_hash("gcpkg.contract.v1", rc)
+            local hb = hostBindings[ch]
+            if not hb then
+                error("E_RUNTIME_CONTRACT_UNRESOLVED: port '" .. tostring(manifest.name)
+                      .. "' requires unresolved runtime_contract '" .. tostring(rc.id or ch)
+                      .. "' on host '" .. curHostId .. "' (gcpkg run never builds implicitly)")
+            end
+        end
+    end
     local runtimeClosure = bus.expand_closure(allManifests, { manifest.key })
+    for _, rc in ipairs(manifest.runtime_contracts or {}) do
+        local ch = type(rc) == "table" and (rc.contract_hash or util.canonical_hash("gcpkg.contract.v1", rc)) or nil
+        local hb = ch and hostBindings[ch] or nil
+        if type(hb) == "table" and hb.resolved_system_key and allManifests[hb.resolved_system_key]
+           and not util.contains(runtimeClosure, hb.resolved_system_key) then
+            runtimeClosure[#runtimeClosure + 1] = hb.resolved_system_key
+        end
+    end
 
     -- Allocate per-instance isolated working directory & write GC lease.
     local instanceId = store.sanitize_key(opts.alias or manifest.name) .. "-"
@@ -180,6 +220,7 @@ function M.run_one(st, portSpec, opts)
 
     local okExec, result = pcall(function()
         local runScope = bus.create_scope(st, runtimeClosure, {
+            lifecycle = "run",
             all_manifests = allManifests,
             read_roots = { manifest.prefix, instanceDir },
             write_roots = { instanceDir, st.logs },
@@ -346,21 +387,34 @@ function M.run_one(st, portSpec, opts)
             stop_pid = exec.stop_pid,
         }
 
-        -- Invoke every runtime dependency's active `use.lua` `activate(ctx, env)` in topo order.
+        -- Invoke every runtime dependency's active `use.lua` `activate(ctx, env)` ONLY
+        -- inside an isolated `use_activate` sub-scope (NEVER `consume`, §8.12 Model 2 & §9.2).
+        local setEnv = make_runtime_env_helper(runtimeEnv)
+        ctx.env_set = function(k, v, pol) setEnv(k, v, pol, manifest.name) end
         for _, dk in ipairs(runtimeClosure) do
             local dm = allManifests[dk]
             local usePath = dm and resolve_use_entry(dm) or nil
             if usePath then
+                local useScope = bus.create_scope(st, { dk }, {
+                    lifecycle = "use_activate",
+                    all_manifests = allManifests,
+                    runtime_dep_keys = dm.runtime_deps or {},
+                    read_roots = { dm.prefix },
+                    permissions = dm.permissions or {},
+                })
                 local useMod = sandbox.load_file(usePath, {
                     port_dir = util.dirname(usePath),
                     extra_code_roots = { dm.prefix },
-                    scope = runScope,
+                    scope = useScope,
                     permissions = dm.permissions or {},
                 })
+                local useCtx = setmetatable({
+                    env_set = function(k, v, pol) setEnv(k, v, pol, dm.name or dk) end,
+                }, { __index = ctx })
                 if type(useMod) == "table" and type(useMod.activate) == "function" then
-                    useMod.activate(ctx, runtimeEnv, util.deepcopy(dm))
+                    useMod.activate(useCtx, runtimeEnv, util.deepcopy(dm))
                 elseif type(useMod) == "function" then
-                    useMod(ctx, runtimeEnv, util.deepcopy(dm))
+                    useMod(useCtx, runtimeEnv, util.deepcopy(dm))
                 end
             end
         end
@@ -717,31 +771,54 @@ function M.run_groups(controlStore, groups, runOpts)
                 local okW, written = p.chan.write(p.stdin_queue)
                 if not okW then
                     p.stdin_closed = true
+                    p.stdin_eof_pending = false
                     p.stdin_queue = ""
                 elseif written and written > 0 then
                     p.stdin_queue = p.stdin_queue:sub(written + 1)
                 end
             end
+            if p.alive and not p.stdin_closed and p.stdin_eof_pending and #p.stdin_queue == 0 then
+                p.chan.close_stdin()
+                p.stdin_closed = true
+                p.stdin_eof_pending = false
+            end
         end
     end
 
     local combinedLogBuf = {}
+    local combinedLogBytes = 0
+    local combinedDropped = 0
 
     local function flush_log_buffers()
         if not logDir then return end
         for _, p in ipairs(procs) do
             if p.out_log_buf and #p.out_log_buf > 0 then
+                if (p.out_log_dropped or 0) > 0 then
+                    p.out_log_buf[#p.out_log_buf + 1] = "[gcpkg:log] dropped " .. tostring(p.out_log_dropped) .. " line(s) under backpressure\n"
+                    p.out_log_dropped = 0
+                end
                 append_log_capped(p.out_log, table.concat(p.out_log_buf), logMaxBytes)
                 p.out_log_buf = {}
+                p.out_log_bytes = 0
             end
             if p.err_log_buf and #p.err_log_buf > 0 then
+                if (p.err_log_dropped or 0) > 0 then
+                    p.err_log_buf[#p.err_log_buf + 1] = "[gcpkg:log] dropped " .. tostring(p.err_log_dropped) .. " line(s) under backpressure\n"
+                    p.err_log_dropped = 0
+                end
                 append_log_capped(p.err_log, table.concat(p.err_log_buf), logMaxBytes)
                 p.err_log_buf = {}
+                p.err_log_bytes = 0
             end
         end
         if #combinedLogBuf > 0 then
+            if combinedDropped > 0 then
+                combinedLogBuf[#combinedLogBuf + 1] = "[gcpkg:log] dropped " .. tostring(combinedDropped) .. " combined line(s) under backpressure\n"
+                combinedDropped = 0
+            end
             append_log_capped(combinedLogPath, table.concat(combinedLogBuf), logMaxBytes)
             combinedLogBuf = {}
+            combinedLogBytes = 0
         end
     end
 
@@ -749,14 +826,33 @@ function M.run_groups(controlStore, groups, runOpts)
         local clean = sandbox.redact_secrets(rawLine)
         local tag = (stream == 2) and (p.display_alias .. "|err") or p.display_alias
         if logDir then
+            local lineEntry = clean .. "\n"
             if stream == 2 then
                 p.err_log_buf = p.err_log_buf or {}
-                p.err_log_buf[#p.err_log_buf + 1] = clean .. "\n"
+                p.err_log_bytes = p.err_log_bytes or 0
+                if p.err_log_bytes + #lineEntry <= MAX_LOG_BUF_BYTES then
+                    p.err_log_buf[#p.err_log_buf + 1] = lineEntry
+                    p.err_log_bytes = p.err_log_bytes + #lineEntry
+                else
+                    p.err_log_dropped = (p.err_log_dropped or 0) + 1
+                end
             else
                 p.out_log_buf = p.out_log_buf or {}
-                p.out_log_buf[#p.out_log_buf + 1] = clean .. "\n"
+                p.out_log_bytes = p.out_log_bytes or 0
+                if p.out_log_bytes + #lineEntry <= MAX_LOG_BUF_BYTES then
+                    p.out_log_buf[#p.out_log_buf + 1] = lineEntry
+                    p.out_log_bytes = p.out_log_bytes + #lineEntry
+                else
+                    p.out_log_dropped = (p.out_log_dropped or 0) + 1
+                end
             end
-            combinedLogBuf[#combinedLogBuf + 1] = "[" .. tag .. "] " .. clean .. "\n"
+            local combEntry = "[" .. tag .. "] " .. lineEntry
+            if combinedLogBytes + #combEntry <= MAX_LOG_BUF_BYTES then
+                combinedLogBuf[#combinedLogBuf + 1] = combEntry
+                combinedLogBytes = combinedLogBytes + #combEntry
+            else
+                combinedDropped = combinedDropped + 1
+            end
         end
         if not p.muted then
             local outLine = usePrefix and ("[" .. tag .. "] " .. clean .. "\n") or (clean .. "\n")
@@ -797,13 +893,16 @@ function M.run_groups(controlStore, groups, runOpts)
     end
 
     local function process_stream_buf(p, stream, forceFlush)
-        local buf = (stream == 2) and p.err_buf or p.out_buf
+        local buf = (stream == 3) and (p.ctrl_buf or "") or ((stream == 2) and p.err_buf or p.out_buf)
         while true do
             local nl = buf:find("\n", 1, true)
             if not nl then break end
             local line = buf:sub(1, nl - 1):gsub("\r$", "")
             buf = buf:sub(nl + 1)
-            if stream == 1 then
+            if stream == 3 then
+                local kind, info = parse_ctrl_line(line, ctrlNonce)
+                if kind then handle_ctrl_frame(p, kind, info) end
+            elseif stream == 1 then
                 local kind, info = parse_ctrl_line(line, ctrlNonce)
                 if kind then
                     handle_ctrl_frame(p, kind, info)
@@ -816,15 +915,38 @@ function M.run_groups(controlStore, groups, runOpts)
         end
         if forceFlush or #buf >= MAX_PARTIAL_LINE then
             if #buf > 0 then
-                emit_log_line(p, stream, buf:gsub("\r$", ""))
+                if stream == 3 then
+                    local kind, info = parse_ctrl_line(buf:gsub("\r$", ""), ctrlNonce)
+                    if kind then handle_ctrl_frame(p, kind, info) end
+                else
+                    emit_log_line(p, stream, buf:gsub("\r$", ""))
+                end
                 buf = ""
             end
         end
-        if stream == 2 then p.err_buf = buf else p.out_buf = buf end
+        if stream == 3 then p.ctrl_buf = buf elseif stream == 2 then p.err_buf = buf else p.out_buf = buf end
     end
 
     local function drain_proc(p, maxReads)
         local limit = maxReads or 1000000
+        -- Drain dedicated isolated Control Plane FD first (highest priority, §8.12 Model 5)
+        if p.has_ctrl and not p.ctrl_eof then
+            local n = 0
+            while n < limit do
+                n = n + 1
+                local chunk, eof = p.chan.read(3)
+                if chunk and #chunk > 0 then
+                    p.ctrl_buf = (p.ctrl_buf or "") .. chunk
+                    process_stream_buf(p, 3, false)
+                elseif eof then
+                    p.ctrl_eof = true
+                    process_stream_buf(p, 3, true)
+                    break
+                else
+                    break
+                end
+            end
+        end
         if not p.out_eof then
             local n = 0
             while n < limit do
@@ -961,14 +1083,13 @@ function M.run_groups(controlStore, groups, runOpts)
                 end
                 ttyLineBuf = ""
             end
-            flush_stdin_queues()
             if focusedAlias and procByAlias[focusedAlias] then
                 local fp = procByAlias[focusedAlias]
-                if not fp.stdin_closed and #fp.stdin_queue == 0 then
-                    fp.chan.close_stdin()
-                    fp.stdin_closed = true
+                if not fp.stdin_closed then
+                    fp.stdin_eof_pending = true
                 end
             end
+            flush_stdin_queues()
         end
     end
 
@@ -1053,7 +1174,7 @@ function M.run_groups(controlStore, groups, runOpts)
             else
                 local targetSt = store.new(parsed.path)
                 for _, t in ipairs(g.tasks) do
-                    local m = port.find_installed(targetSt, t.port)
+                    local m = resolve_host_manifest(targetSt, t.port)
                     if not m then
                         error("E_PORT_NOT_INSTALLED: '" .. tostring(t.port) .. "' not installed in " .. targetSt.root)
                     end
@@ -1082,10 +1203,13 @@ function M.run_groups(controlStore, groups, runOpts)
                         end
                     end
                     if #libDirs > 0 then
-                        if util.path_sep() == ":" then
-                            preEnv.LD_LIBRARY_PATH = table.concat(util.uniq(libDirs), ":")
-                        else
+                        local hostOs = sys.os()
+                        if hostOs == "darwin" then
+                            preEnv.DYLD_LIBRARY_PATH = table.concat(util.uniq(libDirs), ":")
+                        elseif hostOs == "windows" then
                             preEnv.PATH = table.concat(util.uniq(libDirs), ";")
+                        else
+                            preEnv.LD_LIBRARY_PATH = table.concat(util.uniq(libDirs), ":")
                         end
                     end
                     local isService = (m.run_mode == "service")
@@ -1096,6 +1220,7 @@ function M.run_groups(controlStore, groups, runOpts)
                         pipe_stdin = true,
                         pipe_stdout = true,
                         pipe_stderr = true,
+                        pipe_ctrl = true,
                     })
                     local safeA = store.sanitize_key(alias)
                     local proc = {
@@ -1106,8 +1231,12 @@ function M.run_groups(controlStore, groups, runOpts)
                         is_service = isService,
                         stdin_mode = stdinMode,
                         stdin_closed = (stdinMode == "none"),
+                        stdin_eof_pending = false,
                         stdin_queue = "",
                         chan = make_local_channel(h),
+                        has_ctrl = true,
+                        ctrl_buf = "",
+                        ctrl_eof = false,
                         manifest = m,
                         alive = true,
                         exit_code = nil,
