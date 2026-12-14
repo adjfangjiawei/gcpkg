@@ -591,6 +591,20 @@ local function install_single_node(st, node, depManifestMap, opts)
         local dm = depManifestMap[targetNid]
         if dm then resolvedAliases[alias] = dm.key end
     end
+    -- Collect explicitly `visibility: "public"` re-export edges for `VisibilityClosure` (Red Line 3 / AC-013).
+    local publicRuntimeDepKeys, publicConsumeDepKeys = {}, {}
+    for _, edge in ipairs(node.dep_edges or {}) do
+        if edge.visibility == "public" and edge.target then
+            local dm = depManifestMap[edge.target]
+            if dm and dm.key then
+                if edge.usage == "runtime" and not util.contains(publicRuntimeDepKeys, dm.key) then
+                    publicRuntimeDepKeys[#publicRuntimeDepKeys + 1] = dm.key
+                elseif edge.usage == "consume" and not util.contains(publicConsumeDepKeys, dm.key) then
+                    publicConsumeDepKeys[#publicConsumeDepKeys + 1] = dm.key
+                end
+            end
+        end
+    end
 
     local userGrant = {
         host_mutate = (opts.allow_host_install == true),
@@ -706,15 +720,25 @@ local function install_single_node(st, node, depManifestMap, opts)
         node, portHash, allDepManifests, declaredAbi.digest, resolvedInputs, bindingHash
     )
     local outputsList = (type(node.outputs) == "table" and #node.outputs > 0) and node.outputs or { "default" }
-    local outputKeys = {}
+    local outputKeys, outputDigests = {}, {}
     for _, outName in ipairs(outputsList) do
-        outputKeys[outName] = store.output_key(node.port_id, node.version, derivationDigest, outName)
+        local okKey, okDig = store.output_key(node.port_id, node.version, derivationDigest, outName)
+        outputKeys[outName] = okKey
+        outputDigests[outName] = okDig
     end
     local reqOutput = node.requested_output or outputsList[1] or "default"
     local key = outputKeys[reqOutput] or outputKeys[outputsList[1]]
 
     return store.with_key_lock(st, key, function()
         local existing = store.read_manifest(st, key)
+        if existing and existing.install_state ~= "retired" then
+            local expOutDig = outputDigests[reqOutput] or outputDigests[outputsList[1]]
+            if (existing.output_digest and expOutDig and existing.output_digest ~= expOutDig)
+               or (existing.name and node.port_id and existing.name ~= node.port_id) then
+                error("E_SLOT_PREFIX_COLLISION: output key '" .. tostring(key)
+                      .. "' collided with distinct existing artifact '" .. tostring(existing.name) .. "'")
+            end
+        end
         if existing and existing.install_state ~= "retired" and not opts.force
            and (existing.derivation_key == derivationDigest or store.is_fresh(existing, derivationDigest)) then
             local alive = true
@@ -1125,6 +1149,7 @@ local function install_single_node(st, node, depManifestMap, opts)
                     schema = 2,
                     key = outKey,
                     derivation_key = derivationDigest,
+                    output_digest = outputDigests[outName],
                     output_name = outName,
                     outputs = outputsList,
                     name = node.port_id,
@@ -1158,6 +1183,8 @@ local function install_single_node(st, node, depManifestMap, opts)
                     build_deps = buildDepKeys,
                     consume_deps = consumeDepKeys,
                     runtime_deps = runtimeDepKeys,
+                    public_runtime_deps = (#publicRuntimeDepKeys > 0) and publicRuntimeDepKeys or nil,
+                    public_consume_deps = (#publicConsumeDepKeys > 0) and publicConsumeDepKeys or nil,
                     runtime_dep_refs = runtimeDepRefs,
                     runtime_contracts = materializedContracts,
                     content_hash = portHash,
@@ -1178,7 +1205,9 @@ local function install_single_node(st, node, depManifestMap, opts)
 
                 local treeDigest = store.compute_tree_digest(outStage)
                 outManifest.tree_digest = treeDigest
+                outManifest.content_digest = treeDigest
                 outManifest.prefix = util.join(st.pkg, outKey)
+                outManifest.prefix_rel = "pkg/" .. outKey
                 outManifest.manifest_digest = store.compute_manifest_digest(outManifest)
 
                 -- Frozen Gate B-post check before committing
@@ -1188,8 +1217,12 @@ local function install_single_node(st, node, depManifestMap, opts)
                         if le.derivation_key and le.derivation_key ~= derivationDigest then
                             error("E_RECIPE_SOURCE_DRIFT: --frozen derivation_lock mismatch for '" .. node.port_id .. "'")
                         end
-                        if le.tree_digest and le.tree_digest ~= treeDigest then
-                            error("E_ARTIFACT_CONTENT_CONFLICT: --frozen output_lock mismatch for '" .. node.port_id .. "'")
+                        local expContent = le.content_digest or le.tree_digest
+                        if expContent and expContent ~= treeDigest then
+                            error("E_ARTIFACT_CONTENT_CONFLICT: --frozen output_lock content_digest mismatch for '" .. node.port_id .. "'")
+                        end
+                        if le.manifest_digest and le.manifest_digest ~= outManifest.manifest_digest then
+                            error("E_ARTIFACT_CONTENT_CONFLICT: --frozen output_lock manifest_digest mismatch for '" .. node.port_id .. "'")
                         end
                     end
                 end
@@ -1200,12 +1233,6 @@ local function install_single_node(st, node, depManifestMap, opts)
                     stage = outStage,
                     manifest = outManifest,
                 }
-                buildSetOutputs[#buildSetOutputs + 1] = {
-                    output_name = outName,
-                    output_key = outKey,
-                    content_digest = treeDigest,
-                    manifest_digest = outManifest.manifest_digest,
-                }
             end
         end)
         if not okAudit then
@@ -1213,19 +1240,24 @@ local function install_single_node(st, node, depManifestMap, opts)
             error(auditErr, 0)
         end
 
-        -- Compute `BuildSetDigest` for provenance ONLY (NEVER embedded in individual output manifests!).
-        local buildSetDigest = store.compute_buildset_digest(derivationDigest, buildSetOutputs)
-
         -- Commit all outputs in sibling order via `store.commit_staged` (handles idempotent reuse & conflict detection!).
         local committedByOutput = {}
         for _, item in ipairs(preparedOutputs) do
-            item.manifest.content_digest = item.manifest.tree_digest
             local _, mCommitted = store.commit_staged(st, item.key, item.stage, item.manifest, { force = opts.force })
             committedByOutput[item.name] = mCommitted
+            buildSetOutputs[#buildSetOutputs + 1] = {
+                output_name = item.name,
+                output_key = item.key,
+                content_digest = mCommitted.content_digest or mCommitted.tree_digest,
+                manifest_digest = mCommitted.manifest_digest,
+            }
             if type(mCommitted.native_plugin) == "table" then
                 store.sync_plugin_index(st)
             end
         end
+
+        -- Compute `BuildSetDigest` from exact committed digests for append-only provenance ONLY!
+        local buildSetDigest = store.compute_buildset_digest(derivationDigest, buildSetOutputs)
 
         -- Record immutable derivation summary & append-only provenance Build Event (separate from Manifest!).
         store.write_derivation(st, derivationDigest, {
@@ -1733,7 +1765,18 @@ function M.uninstall(st, targets, opts)
             local m = all[key]
             if m and m.scope == "system" then
                 local hp = m.host_provenance
-                if type(hp) ~= "table" or m.mode == "external" or hp.ownership == "referenced" then
+                -- Boundary #79 Gate 2: combine immutable `manifest.host_provenance` + mutable `.gcpkg/host-state/<key>.json`
+                -- and require explicit `ownership == "installed_by_gcpkg" | "partial"` (unknown => conservative KEEP!).
+                local hostStatePath = st["host-state"] and util.join(st["host-state"], store.sanitize_key(key) .. ".json") or nil
+                local hostStateDoc = nil
+                if hostStatePath and fs.isfile(hostStatePath) then
+                    local okHs, hs = pcall(require("gcpkg.json").decode, fs.read(hostStatePath) or "")
+                    if okHs and type(hs) == "table" then hostStateDoc = hs end
+                end
+                local effOwnership = (hostStateDoc and hostStateDoc.ownership) or (type(hp) == "table" and hp.ownership) or "referenced"
+                local isOwned = (effOwnership == "installed_by_gcpkg" or effOwnership == "partial")
+                if type(hp) ~= "table" or m.mode == "external" or not isOwned
+                   or (hostStateDoc and (hostStateDoc.rebound == true or hostStateDoc.externally_modified == true)) then
                     local ch = type(hp) == "table" and tostring(hp.channel or m.mode or "external") or tostring(m.mode or "system")
                     local pkgs = (type(hp) == "table" and type(hp.referenced_packages) == "table" and #hp.referenced_packages > 0)
                                  and hp.referenced_packages
@@ -1949,15 +1992,26 @@ function M.gc(st, opts)
         removed[#removed + 1] = staleP
     end
 
-    -- 1. Prune unretained manifests (if `--prune`), retiring & deleting manifests BEFORE pkg dirs.
+    -- 1. Prune unretained manifests (if `--prune`), holding per-key lock & re-checking active leases (§8.11 #6).
     if opts.prune_unpinned then
         for _, k in ipairs(util.keys(all)) do
             if not keep[k] then
                 local m = all[k]
-                local cleaned = store.clean_slot_artifacts(st, k, m, opts)
-                for _, cp in ipairs(cleaned) do removed[#removed + 1] = cp end
-                prunedManifests[#prunedManifests + 1] = k
-                all[k] = nil
+                local function do_gc_prune()
+                    if not opts.dry_run then
+                        local liveLeases = store.active_leased_keys(st)
+                        if liveLeases[k] then return end
+                    end
+                    local cleaned = store.clean_slot_artifacts(st, k, m, opts)
+                    for _, cp in ipairs(cleaned) do removed[#removed + 1] = cp end
+                    prunedManifests[#prunedManifests + 1] = k
+                    all[k] = nil
+                end
+                if opts.dry_run then
+                    do_gc_prune()
+                else
+                    store.with_key_lock(st, k, do_gc_prune)
+                end
             end
         end
     end
@@ -2035,12 +2089,26 @@ function M.gc(st, opts)
     -- 9. Clean completed/aborted `.gcpkg/work/<tx_id>/` dirs (NEVER delete `.gcpkg/locks/*.lock`!).
     if fs.isdir(st.work) then
         local liveTx = {}
+        local curHost = store.host_id()
         if fs.isdir(st.transactions) then
             for _, tf in ipairs(fs.listdir(st.transactions) or {}) do
                 local okT, doc = pcall(require("gcpkg.json").decode, fs.read(util.join(st.transactions, tf)) or "")
-                if okT and type(doc) == "table" and doc.state == "in_progress" and doc.id then
-                    local alive = doc.pid and gcpkg.sys.pid_alive and gcpkg.sys.pid_alive(doc.pid)
-                    if alive then liveTx[doc.id] = true end
+                local tid = okT and type(doc) == "table" and (doc.tx_id or doc.id) or nil
+                local inFlight = okT and type(doc) == "table"
+                    and (doc.state == "preparing" or doc.state == "publishing" or doc.state == "in_progress")
+                if tid and inFlight then
+                    local alive = false
+                    if doc.host_id and doc.host_id ~= "" and doc.host_id ~= curHost then
+                        alive = (os.time() - (tonumber(doc.updated_at or doc.started_at) or 0)) < 7200
+                    elseif doc.pid and gcpkg.sys.pid_alive and gcpkg.sys.pid_alive(doc.pid) then
+                        alive = true
+                        local recStart = tonumber(doc.pid_start_time) or 0
+                        if recStart > 0 and type(gcpkg.sys.pid_start_time) == "function" then
+                            local curStart = tonumber(gcpkg.sys.pid_start_time(doc.pid)) or 0
+                            if curStart > 0 and curStart ~= recStart then alive = false end
+                        end
+                    end
+                    if alive then liveTx[tid] = true end
                 end
             end
         end
@@ -2057,10 +2125,12 @@ function M.gc(st, opts)
             sweep(util.join(st.cache, entry))
         end
     elseif opts.clean_registry_cache then
-        local regCache = util.join(st.cache, "registries")
-        if fs.isdir(regCache) then
-            for _, entry in ipairs(fs.listdir(regCache) or {}) do
-                sweep(util.join(regCache, entry))
+        for _, sub in ipairs({ "registry", "registries" }) do
+            local regCache = util.join(st.cache, sub)
+            if fs.isdir(regCache) then
+                for _, entry in ipairs(fs.listdir(regCache) or {}) do
+                    sweep(util.join(regCache, entry))
+                end
             end
         end
     end
@@ -2390,11 +2460,20 @@ function M.verify(st, opts)
             end
         end
         if checkDev then
-            for _, ck in ipairs(m.consume_deps or {}) do
-                if not all[ck] or all[ck].install_state == "retired" then
-                    add_finding("error", "E_BROKEN_DEV_CLOSURE", k, "missing or retired consume_dep '" .. tostring(ck) .. "'")
+            local devSeen = {}
+            local function check_dev_node(curKey)
+                local cm = all[curKey]
+                if not cm then return end
+                for _, ck in ipairs(cm.consume_deps or {}) do
+                    if not all[ck] or all[ck].install_state == "retired" then
+                        add_finding("error", "E_BROKEN_DEV_CLOSURE", k, "missing or retired consume_dep '" .. tostring(ck) .. "'")
+                    elseif not devSeen[ck] then
+                        devSeen[ck] = true
+                        check_dev_node(ck)
+                    end
                 end
             end
+            check_dev_node(k)
         end
         for _, bk in ipairs(m.build_deps or {}) do
             if not all[bk] then

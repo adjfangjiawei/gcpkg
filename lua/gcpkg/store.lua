@@ -339,9 +339,23 @@ function M.commit_staged(st, key, stagePrefix, manifest, opts)
     manifest.manifest_digest = M.compute_manifest_digest(manifest)
 
     local existing = M.read_manifest(st, key)
-    if existing and fs.isdir(finalPrefix) and not opts.force then
-        if existing.content_digest and manifest.content_digest then
+    if existing and existing.install_state ~= "retired" and fs.isdir(finalPrefix) then
+        -- AC-024: Short 16-hex prefix collision guard against full 64-hex OutputDigest / DerivationKey!
+        if (existing.output_digest and manifest.output_digest and existing.output_digest ~= manifest.output_digest)
+           or (existing.derivation_key and manifest.derivation_key and existing.derivation_key ~= manifest.derivation_key)
+           or (existing.name and manifest.name and existing.name ~= manifest.name) then
+            error("E_SLOT_PREFIX_COLLISION: 16-hex output key '" .. tostring(key)
+                  .. "' collided with distinct committed artifact (existing=" .. tostring(existing.output_digest or existing.derivation_key)
+                  .. ", new=" .. tostring(manifest.output_digest or manifest.derivation_key) .. ")")
+        end
+        if not opts.force and existing.content_digest and manifest.content_digest then
             if existing.content_digest == manifest.content_digest then
+                if existing.manifest_digest and manifest.manifest_digest
+                   and existing.manifest_digest ~= manifest.manifest_digest then
+                    error("E_ARTIFACT_CONTENT_CONFLICT: output '" .. tostring(key)
+                          .. "' has identical ContentDigest but conflicting ManifestDigest (existing="
+                          .. tostring(existing.manifest_digest) .. ", new=" .. tostring(manifest.manifest_digest) .. ")")
+                end
                 -- Idempotent reuse: remove staging dir and keep existing committed artifact untouched!
                 fs.rm(stagePrefix)
                 return finalPrefix, existing
@@ -417,10 +431,16 @@ end
 
 function M.begin_transaction(st, intent)
     local sys = gcpkg and gcpkg.sys
-    local txId = "tx-" .. tostring(os.time()) .. "-" .. tostring(sys and sys.pid and sys.pid() or 0)
+    local pid = (sys and sys.pid) and sys.pid() or 0
+    local pidStart = (pid > 0 and sys and type(sys.pid_start_time) == "function") and sys.pid_start_time(pid) or nil
+    local txId = "tx-" .. tostring(os.time()) .. "-" .. tostring(pid)
                  .. "-" .. tostring(math.random(100000, 999999))
     local tx = {
         tx_id = txId,
+        id = txId,
+        pid = pid > 0 and pid or nil,
+        pid_start_time = pidStart,
+        host_id = M.host_id(),
         state = "preparing", -- preparing -> publishing -> committed | aborted
         intent = intent or {},
         planned = {},
@@ -689,11 +709,15 @@ function M.clean_slot_artifacts(st, key, manifest, opts)
     return cleaned, unpinned
 end
 
--- Active run leases for GC & uninstall protection (Boundary #59, PID-reuse hardened).
+-- Active run leases for GC & uninstall protection (Boundary #59, PID-reuse & cross-host hardened).
 function M.write_lease(st, leaseId, payload)
     local p = util.join(st.leases, M.sanitize_key(leaseId) .. ".json")
     local rec = util.deepcopy(payload or {})
     local sys = gcpkg and gcpkg.sys
+    local now = os.time()
+    rec.host_id = rec.host_id or M.host_id()
+    rec.heartbeat_at = rec.heartbeat_at or now
+    rec.expires_at = rec.expires_at or (now + 3600)
     if not rec.pid and sys and sys.pid then
         rec.pid = sys.pid()
     end
@@ -711,6 +735,15 @@ end
 
 local function lease_is_alive(doc)
     if type(doc) ~= "table" then return false end
+    local curHost = M.host_id()
+    -- Cross-host shared Store protection (#59/#85): NEVER probe a foreign host's PID against local OS!
+    if doc.host_id and doc.host_id ~= "" and doc.host_id ~= curHost then
+        local exp = tonumber(doc.expires_at)
+        if exp and exp > 0 then
+            return os.time() < exp
+        end
+        return true -- conservative: assume alive if foreign host lease has no expiry
+    end
     local pid = tonumber(doc.pid)
     local sys = gcpkg and gcpkg.sys
     if pid and pid > 0 and sys and type(sys.pid_alive) == "function" then
@@ -723,6 +756,10 @@ local function lease_is_alive(doc)
             end
         end
         return true
+    end
+    local exp = tonumber(doc.expires_at)
+    if exp and exp > 0 then
+        return os.time() < exp
     end
     return true
 end

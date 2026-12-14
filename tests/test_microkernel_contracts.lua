@@ -97,10 +97,106 @@ if not _G.gcpkg then
         os.remove(tmp)
         return line:match("^([0-9a-f]+)")
     end
+    local function pure_json_encode(v)
+        local tv = type(v)
+        if v == nil or v == NULL_SENTINEL then return "null" end
+        if tv == "boolean" then return v and "true" or "false" end
+        if tv == "number" then return tostring(v) end
+        if tv == "string" then
+            return '"' .. v:gsub('\\', '\\\\'):gsub('"', '\\"'):gsub('\n', '\\n'):gsub('\r', '\\r'):gsub('\t', '\\t') .. '"'
+        end
+        if tv == "table" then
+            local mt = getmetatable(v)
+            local isArr = (mt == ARRAY_MT)
+            if not isArr then
+                local n, maxI, allInt = 0, 0, true
+                for k in pairs(v) do
+                    if type(k) == "number" and math.type(k) == "integer" and k >= 1 then
+                        n = n + 1; if k > maxI then maxI = k end
+                    else allInt = false; break end
+                end
+                isArr = allInt and n > 0 and n == maxI
+            end
+            if isArr then
+                local parts = {}
+                for i = 1, #v do parts[#parts + 1] = pure_json_encode(v[i]) end
+                return "[" .. table.concat(parts, ",") .. "]"
+            else
+                local ks = {}
+                for k in pairs(v) do ks[#ks + 1] = tostring(k) end
+                table.sort(ks)
+                local parts = {}
+                for _, k in ipairs(ks) do
+                    parts[#parts + 1] = pure_json_encode(k) .. ":" .. pure_json_encode(v[k])
+                end
+                return "{" .. table.concat(parts, ",") .. "}"
+            end
+        end
+        return "null"
+    end
+    local function pure_json_decode(s)
+        local pos = 1
+        local function skip() while pos <= #s and s:sub(pos, pos):match("%s") do pos = pos + 1 end end
+        local parse_val
+        local function parse_str()
+            pos = pos + 1
+            local out = {}
+            while pos <= #s do
+                local c = s:sub(pos, pos)
+                if c == '"' then pos = pos + 1; return table.concat(out) end
+                if c == '\\' then
+                    pos = pos + 1
+                    local e = s:sub(pos, pos)
+                    if e == 'n' then out[#out + 1] = '\n'
+                    elseif e == 'r' then out[#out + 1] = '\r'
+                    elseif e == 't' then out[#out + 1] = '\t'
+                    else out[#out + 1] = e end
+                else out[#out + 1] = c end
+                pos = pos + 1
+            end
+            error("unterminated string")
+        end
+        parse_val = function()
+            skip()
+            local c = s:sub(pos, pos)
+            if c == '"' then return parse_str()
+            elseif c == '{' then
+                pos = pos + 1; local obj = {}; skip()
+                if s:sub(pos, pos) == '}' then pos = pos + 1; return obj end
+                while true do
+                    skip(); local k = parse_str(); skip()
+                    assert(s:sub(pos, pos) == ':'); pos = pos + 1
+                    obj[k] = parse_val(); skip()
+                    local sep = s:sub(pos, pos); pos = pos + 1
+                    if sep == '}' then return obj end
+                    assert(sep == ',')
+                end
+            elseif c == '[' then
+                pos = pos + 1; local arr = {}; skip()
+                if s:sub(pos, pos) == ']' then pos = pos + 1; return setmetatable(arr, ARRAY_MT) end
+                while true do
+                    arr[#arr + 1] = parse_val(); skip()
+                    local sep = s:sub(pos, pos); pos = pos + 1
+                    if sep == ']' then return arr end
+                    assert(sep == ',')
+                end
+            elseif s:sub(pos, pos + 3) == "true" then pos = pos + 4; return true
+            elseif s:sub(pos, pos + 4) == "false" then pos = pos + 5; return false
+            elseif s:sub(pos, pos + 3) == "null" then pos = pos + 4; return nil
+            else
+                local numStr = s:match("^%-?%d+%.?%d*[eE]?[%+%-]?%d*", pos)
+                pos = pos + #numStr
+                return tonumber(numStr)
+            end
+        end
+        return parse_val()
+    end
     _G.gcpkg = {
         sys = {
             null = NULL_SENTINEL,
             empty_array = function(t) return setmetatable(t or {}, ARRAY_MT) end,
+            json_encode = pure_json_encode,
+            json_decode = pure_json_decode,
             canonical_encode_v1 = pure_canonical_encode_v1,
             canonical_hash_v1 = function(domain, val)
                 return sha256_str_fn(pure_canonical_encode_v1(tostring(domain)) .. pure_canonical_encode_v1(val))
@@ -112,6 +208,8 @@ if not _G.gcpkg then
             isfile = function(p) return sh_ok("test -f '" .. tostring(p):gsub("'", "'\\''") .. "'") end,
             isdir = function(p) return sh_ok("test -d '" .. tostring(p):gsub("'", "'\\''") .. "'") end,
             islink = function(p) return sh_ok("test -L '" .. tostring(p):gsub("'", "'\\''") .. "'") end,
+            is_symlink = function(p) return sh_ok("test -L '" .. tostring(p):gsub("'", "'\\''") .. "'") end,
+            mkdir = function(p) return sh_ok("mkdir -p '" .. tostring(p):gsub("'", "'\\''") .. "'") end,
             mkdirs = function(p) return sh_ok("mkdir -p '" .. tostring(p):gsub("'", "'\\''") .. "'") end,
             rm = function(p) return sh_ok("rm -rf '" .. tostring(p):gsub("'", "'\\''") .. "'") end,
             readfile = function(p)
@@ -134,6 +232,49 @@ if not _G.gcpkg then
             end,
             getenv = function(k) return os.getenv(k) end,
             realpath = function(p) return p end,
+            pid = function() return 42424 end,
+            pid_alive = function(p) return p == 42424 end,
+            pid_start_time = function(p) return p == 42424 and 99999 or 0 end,
+            now_ms = function() return os.time() * 1000 end,
+            rename = function(a, b) return os.rename(a, b) ~= nil end,
+            write = function(p, s)
+                local f = assert(io.open(p, "wb"))
+                f:write(tostring(s or "")); f:close(); return true
+            end,
+            read = function(p)
+                local f = io.open(p, "rb")
+                if not f then return nil end
+                local s = f:read("*a"); f:close(); return s
+            end,
+            fsync_file = function() return true end,
+            fsync_dir = function() return true end,
+            lock_file = function() return 1 end,
+            unlock_file = function() return true end,
+            walk_tree = function(dir)
+                local out = {}
+                local h = io.popen("cd '" .. tostring(dir):gsub("'", "'\\''") .. "' && find . -mindepth 1 | sort")
+                if h then
+                    for line in h:lines() do
+                        local rel = line:gsub("^%./", "")
+                        local full = dir .. "/" .. rel
+                        if sh_ok("test -L '" .. full:gsub("'", "'\\''") .. "'") then
+                            out[#out + 1] = { path = rel, type = "symlink", target = "" }
+                        elseif sh_ok("test -d '" .. full:gsub("'", "'\\''") .. "'") then
+                            out[#out + 1] = { path = rel, type = "dir" }
+                        else
+                            out[#out + 1] = { path = rel, type = "file", executable = sh_ok("test -x '" .. full:gsub("'", "'\\''") .. "'") }
+                        end
+                    end
+                    h:close()
+                end
+                return out
+            end,
+            sha256_file = function(p)
+                local h = assert(io.popen("sha256sum '" .. tostring(p):gsub("'", "'\\''") .. "'"))
+                local line = h:read("*l") or ""
+                h:close()
+                return line:match("^([0-9a-f]+)")
+            end,
             loadchunk_env = function(path, env)
                 local fn, err = loadfile(path, "t", env)
                 if not fn then error(err, 0) end
@@ -467,8 +608,89 @@ for _, v in ipairs(vectors) do
     check("canonical_hash_v1 SHA-256 [" .. v.name .. "]", h == v.sha, "got: " .. tostring(h))
 end
 
+-------------------------------------------------------------------------------
+-- 7. Cycle 3 Store Commit, Collision, Cross-Host Lease & Graph 5-Closure Tests
+-------------------------------------------------------------------------------
+local store = require("gcpkg.store")
+local graph = require("gcpkg.graph")
+local stDir = mk_tmp_dir("store")
+local st = store.new(stDir)
+
+-- Stage & commit artifact A
+local stage1 = st.pkg .. "/.stage-demo-1"
+os.execute("mkdir -p '" .. stage1 .. "/lib'")
+do local f = assert(io.open(stage1 .. "/lib/a.so", "wb")); f:write("ELF-V1"); f:close() end
+local _, m1 = store.commit_staged(st, "demo-1.0-aaaa1111bbbb2222", stage1, {
+    name = "ports/demo", version = "1.0", derivation_key = "deriv-1", output_digest = "aaaa1111bbbb2222cccc3333dddd4444",
+})
+check("store.commit_staged commits manifest with content_digest & manifest_digest", m1.content_digest ~= nil and m1.manifest_digest ~= nil)
+
+-- Idempotent reuse: same key + same output_digest + same content
+local stage2 = st.pkg .. "/.stage-demo-2"
+os.execute("mkdir -p '" .. stage2 .. "/lib'")
+do local f = assert(io.open(stage2 .. "/lib/a.so", "wb")); f:write("ELF-V1"); f:close() end
+local _, m2 = store.commit_staged(st, "demo-1.0-aaaa1111bbbb2222", stage2, {
+    name = "ports/demo", version = "1.0", derivation_key = "deriv-1", output_digest = "aaaa1111bbbb2222cccc3333dddd4444",
+})
+check("store.commit_staged idempotent reuse preserves committed manifest", m2.content_digest == m1.content_digest and m2.manifest_digest == m1.manifest_digest)
+
+-- Same key + same output_digest + DIFFERENT content -> E_ARTIFACT_CONTENT_CONFLICT
+local stage3 = st.pkg .. "/.stage-demo-3"
+os.execute("mkdir -p '" .. stage3 .. "/lib'")
+do local f = assert(io.open(stage3 .. "/lib/a.so", "wb")); f:write("ELF-V2-DRIFT"); f:close() end
+local okDrift, errDrift = pcall(store.commit_staged, st, "demo-1.0-aaaa1111bbbb2222", stage3, {
+    name = "ports/demo", version = "1.0", derivation_key = "deriv-1", output_digest = "aaaa1111bbbb2222cccc3333dddd4444",
+})
+check("store.commit_staged rejects same OutputKey + different ContentDigest with E_ARTIFACT_CONTENT_CONFLICT",
+    (not okDrift) and tostring(errDrift):find("E_ARTIFACT_CONTENT_CONFLICT", 1, true) ~= nil)
+
+-- Same 16-hex short key + DIFFERENT full 64-hex output_digest -> E_SLOT_PREFIX_COLLISION
+local stage4 = st.pkg .. "/.stage-demo-4"
+os.execute("mkdir -p '" .. stage4 .. "/lib'")
+do local f = assert(io.open(stage4 .. "/lib/a.so", "wb")); f:write("ELF-V1"); f:close() end
+local okColl, errColl = pcall(store.commit_staged, st, "demo-1.0-aaaa1111bbbb2222", stage4, {
+    name = "ports/demo", version = "1.0", derivation_key = "deriv-DIFFERENT", output_digest = "aaaa1111bbbb2222ffffffffffffffff",
+})
+check("store.commit_staged rejects 16-hex prefix collision with E_SLOT_PREFIX_COLLISION",
+    (not okColl) and tostring(errColl):find("E_SLOT_PREFIX_COLLISION", 1, true) ~= nil)
+
+-- Cross-host lease safety: foreign host PID (99999, dead locally!) with future expires_at MUST remain alive!
+store.write_lease(st, "foreign-run", { host_id = "other-host-xyz", pid = 99999, keys = { "kForeign" }, expires_at = os.time() + 600 })
+store.write_lease(st, "local-dead", { host_id = store.host_id(), pid = 99999, keys = { "kLocalDead" }, expires_at = os.time() + 600 })
+store.write_lease(st, "local-alive", { host_id = store.host_id(), pid = 42424, keys = { "kLocalAlive" }, expires_at = os.time() + 600 })
+local activeLeased = store.active_leased_keys(st)
+check("cross-host lease with future expires_at stays ALIVE (never probed against local PID table)", activeLeased["kForeign"] == true)
+check("local dead PID lease is NOT alive", activeLeased["kLocalDead"] == nil)
+check("local live PID lease IS alive", activeLeased["kLocalAlive"] == true)
+
+-- Transaction metadata records tx_id, pid, host_id
+local tx = store.begin_transaction(st, { op = "install" })
+check("begin_transaction records tx_id, pid, host_id", tx.tx_id ~= nil and tx.pid == 42424 and tx.host_id == store.host_id())
+
+-- Graph 5-closure algebra (`graph.project` + `graph.verify_acyclic`)
+local sampleGraph = {
+    App    = { runtime_deps = { "LibSO" }, consume_deps = { "LibA" }, build_deps = { "Compiler" }, portable = true },
+    LibA   = { runtime_deps = { "LibSO" }, consume_deps = { "Hdrs" }, build_deps = { "Compiler" }, portable = true },
+    LibSO  = { runtime_deps = {}, consume_deps = { "LibSOHdrs" }, build_deps = { "Compiler" }, portable = true },
+    Hdrs   = { runtime_deps = {}, consume_deps = {}, build_deps = {}, portable = true },
+    LibSOHdrs = { runtime_deps = {}, consume_deps = {}, build_deps = {}, portable = true },
+    Compiler = { runtime_deps = {}, consume_deps = {}, build_deps = {}, portable = true },
+}
+local deployP = graph.project(sampleGraph, { "App" }, { purpose = "deploy" })
+check("DeployClosure includes App & LibSO", deployP.keys["App"] == true and deployP.keys["LibSO"] == true)
+check("DeployClosure excludes Compiler, LibA, Hdrs, LibSOHdrs",
+    not deployP.keys["Compiler"] and not deployP.keys["LibA"] and not deployP.keys["Hdrs"] and not deployP.keys["LibSOHdrs"])
+local devP = graph.project(sampleGraph, { "App" }, { purpose = "development" })
+check("DevelopmentClosure includes App, LibA, Hdrs, LibSO (and excludes Compiler & LibSOHdrs via runtime->consume non-propagation)",
+    devP.keys["App"] and devP.keys["LibA"] and devP.keys["Hdrs"] and devP.keys["LibSO"] and not devP.keys["Compiler"] and not devP.keys["LibSOHdrs"])
+local okAcyc1 = graph.verify_acyclic(sampleGraph, function(r) return r.runtime_deps end)
+check("verify_acyclic accepts DAG", okAcyc1 == true)
+local cycGraph = { A = { deps = { "B" } }, B = { deps = { "A" } } }
+local okAcyc2, cycPath = graph.verify_acyclic(cycGraph, function(r) return r.deps end)
+check("verify_acyclic rejects cycle A -> B -> A", okAcyc2 == false and type(cycPath) == "table" and #cycPath >= 3)
+
 -- Cleanup temp dirs
-os.execute("rm -rf '" .. tmpDir .. "' '" .. mechDir .. "' '" .. visRoot .. "'")
+os.execute("rm -rf '" .. tmpDir .. "' '" .. mechDir .. "' '" .. visRoot .. "' '" .. stDir .. "'")
 
 print(string.format("test_microkernel_contracts: %d passed, %d failed", pass, fail))
 if fail > 0 then os.exit(1) end
