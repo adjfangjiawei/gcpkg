@@ -18,14 +18,14 @@ return {
             inspect_artifact = function(_, prefix)
                 local bins = pe.scan_prefix(prefix)
                 local usesMsvcCxx = false
-                local crtLinkage = nil
+                local hasMD, hasMT = false, false
                 for _, b in ipairs(bins) do
                     for _, dll in ipairs(b.needed or {}) do
                         local low = dll:lower()
                         for _, pat in ipairs(facts.dll_patterns or {}) do
                             if low:match(pat) then
                                 usesMsvcCxx = true
-                                crtLinkage = "MD"
+                                hasMD = true
                                 break
                             end
                         end
@@ -37,16 +37,19 @@ return {
                         local low = raw:lower()
                         if low:find("msvcprt", 1, true) then
                             usesMsvcCxx = true
-                            crtLinkage = crtLinkage or "MD"
-                        elseif low:find("libcpmt", 1, true) then
+                            hasMD = true
+                        end
+                        if low:find("libcpmt", 1, true) then
                             usesMsvcCxx = true
-                            crtLinkage = crtLinkage or "MT"
+                            hasMT = true
                         end
                     end
                 end
+                local crtLinkage = hasMD and "MD" or (hasMT and "MT" or nil)
                 return {
                     stdlib = usesMsvcCxx and "msvc-stl" or nil,
                     crt_linkage = crtLinkage,
+                    mixed_crt_linkage = (hasMD and hasMT) or nil,
                 }
             end,
             slot_key_part = function(f)
@@ -54,6 +57,12 @@ return {
             end,
             compare_host = function(art, host)
                 local diags = {}
+                if art.mixed_crt_linkage then
+                    diags[#diags + 1] = {
+                        code = "E_MSVC_CRT_MIX",
+                        message = "artifact mixes MSVC /MD and /MT runtime linkage",
+                    }
+                end
                 if art.stdlib and host.stdlib and art.stdlib ~= host.stdlib then
                     diags[#diags + 1] = { code = "E_CXX_STDLIB_MISMATCH", message = "artifact stdlib=" .. tostring(art.stdlib) .. " != msvc-stl" }
                 end

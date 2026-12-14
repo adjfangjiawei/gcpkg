@@ -1,28 +1,50 @@
--- First-class OpenSSH software port (`ports/openssh--openssh`) (Section 6, Boundary #12 & #42).
--- Independent of `plugins/store`: usable standalone as a CLI tool or consumed via explicit dep by `plugins/store/ssh`.
+-- First-class OpenSSH software port umbrella (`ports/openssh--openssh`) (Redline 6 / §7.3).
+-- Zero-rebuild forwarding of atomic `ssh`/`scp`/`sftp`/`ssh-keygen`/`ssh-agent`,
+-- or external/OS-channel projection (ZERO Autotools `./configure`!).
+local util = require("gcpkg.util")
+
 return {
+    resolve_inputs = function(_)
+        return nil
+    end,
     build = function(ctx)
         if ctx.mode == "external" then
             local ext = ctx.use("plugins/channels/external")
             return ext.bind_external(ctx, ctx.mode_def and ctx.mode_def.probe or {})
-        elseif ctx.mode == "apt" then
-            local ch = ctx.use("plugins/channels/apt")
-            return ch.install(ctx, ctx.mode_def and ctx.mode_def.channel or {})
+        elseif ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.provider then
+            local ch = ctx.use(ctx.mode_def.channel.provider)
+            return ch.install(ctx, ctx.mode_def.channel, { version_range = ctx.doc and ctx.doc.version_range })
         end
-        local recipe = ctx.use("plugins/recipe")
-        local ssl = ctx.dep("ports/openssl")
-        local z = ctx.dep("ports/zlib--madler")
-        local args = { "--without-pam", "--without-selinux", "--disable-strip" }
-        if ssl and ssl.prefix then args[#args + 1] = "--with-ssl-dir=" .. ssl.prefix end
-        if z and z.prefix then args[#args + 1] = "--with-zlib=" .. z.prefix end
-        local spec = recipe.define {
-            kind = "autotools",
-            autotools = {
-                args = args,
-                install_targets = { "install-nokeys" },
-            },
-            exports = { binaries = { "@PREFIX@/bin" } },
+
+        local fs = ctx.fs
+        local binDir = util.join(ctx.prefix, "bin")
+        fs.mkdirs(binDir)
+        local binMap = {}
+        local subPorts = {
+            "ports/openssh--openssh/ssh",
+            "ports/openssh--openssh/scp",
+            "ports/openssh--openssh/sftp",
+            "ports/openssh--openssh/ssh-keygen",
+            "ports/openssh--openssh/ssh-agent",
         }
-        return spec.build(ctx)
+        for _, sp in ipairs(subPorts) do
+            local dep = ctx.dep(sp)
+            if dep and type(dep.bin_map) == "table" then
+                for name, srcPath in pairs(dep.bin_map) do
+                    if fs.isfile(srcPath) then
+                        local dst = util.join(binDir, name)
+                        fs.copy(srcPath, dst)
+                        pcall(fs.chmod, dst, 493)
+                        binMap[name] = dst
+                    end
+                end
+            end
+        end
+        assert(binMap.ssh, "ports/openssh--openssh: missing ssh binary from ports/openssh--openssh/ssh")
+        return {
+            binaries = { binDir },
+            bin_map = binMap,
+            exports_link_artifacts = false,
+        }
     end,
 }

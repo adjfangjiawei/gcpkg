@@ -8,6 +8,7 @@ provides:
 when:
   os: "linux"
 default_provider: true
+artifact_profile: none
 cache_impact: build
 permissions:
   fs_read:

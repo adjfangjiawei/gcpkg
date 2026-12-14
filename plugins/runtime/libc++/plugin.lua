@@ -33,12 +33,12 @@ return {
                 }
             end,
             inspect_artifact = function(_, prefix)
-                local detected = nil
+                local hasLibcxx, hasLibstdcxx = false, false
                 if binfmt and binfmt.scan_prefix then
                     for _, b in ipairs(binfmt.scan_prefix(prefix) or {}) do
                         for _, n in ipairs(b.needed or {}) do
-                            if n:find("libc++", 1, true) then detected = "libc++"
-                            elseif n:find("libstdc++", 1, true) then detected = "libstdc++" end
+                            if n:find("libc++", 1, true) then hasLibcxx = true
+                            elseif n:find("libstdc++", 1, true) then hasLibstdcxx = true end
                         end
                     end
                 end
@@ -46,17 +46,28 @@ return {
                     if rel:match("%.a$") then
                         local raw = fs.read(util.join(prefix, rel)) or ""
                         if raw:find("_ZNSt3__1", 1, true) or raw:find("_ZNSt3__u", 1, true) then
-                            detected = "libc++"
-                        elseif raw:find("_ZNSt7__cxx11", 1, true) then
-                            detected = detected or "libstdc++"
+                            hasLibcxx = true
+                        end
+                        if raw:find("_ZNSt7__cxx11", 1, true) or raw:find("_ZNSs", 1, true) then
+                            hasLibstdcxx = true
                         end
                     end
                 end
-                return { stdlib = detected }
+                local detected = hasLibcxx and "libc++" or (hasLibstdcxx and "libstdc++" or nil)
+                return {
+                    stdlib = detected,
+                    mixed_stdlib = (hasLibcxx and hasLibstdcxx) or nil,
+                }
             end,
             slot_key_part = function() return "libcxx" end,
             compare_host = function(art, host)
                 local diags = {}
+                if art.mixed_stdlib then
+                    diags[#diags + 1] = {
+                        code = "E_GRAPH_STDLIB_MIX",
+                        message = "artifact mixes both libc++ and libstdc++ symbols/libraries",
+                    }
+                end
                 if art.stdlib == "libc++" then
                     if host.has_libcxx == false and host.stdlib ~= "libc++" then
                         diags[#diags + 1] = {

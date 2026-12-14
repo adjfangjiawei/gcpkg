@@ -5,6 +5,7 @@ description: "SSH remote Store pure transport plugin — depends on ports/openss
 provides:
   - "@store:ssh"
 default_provider: true
+artifact_profile: none
 cache_impact: transport
 permissions:
   exec: true

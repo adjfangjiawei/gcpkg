@@ -1,0 +1,29 @@
+schema: 2
+port: ports/libwebsockets--warmcat/config
+version: "4.3.5"
+version_range: "4.0.0..10.99.99"
+license: "MIT"
+homepage: "https://libwebsockets.org"
+description: "libwebsockets declarative lws_config.h, lws_config_private.h & public headers (ZERO CMake configure)"
+abi_surface: c
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://deb.debian.org/debian/pool/main/libw/libwebsockets/libwebsockets_4.3.5.orig.tar.gz"
+      mirrors:
+        - "https://mirrors.tuna.tsinghua.edu.cn/debian/pool/main/libw/libwebsockets/libwebsockets_4.3.5.orig.tar.gz"
+      sha256: "87f99ad32803ed325fceac5327aae1f5c1b417d54ee61ad36cffc8df5f5ab276"
+      strip: 1
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/recipe"
+      - "plugins/toolchain/c-toolchain"
+    runtime_dependencies: []
+features:
+  tls:
+    default: true
+    description: "Enable OpenSSL TLS configuration macros"
+  http2:
+    default: true
+    description: "Enable HTTP/2 (HPACK) role configuration macros"

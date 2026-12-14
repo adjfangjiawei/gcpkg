@@ -1,0 +1,27 @@
+schema: 2
+port: ports/libwebsockets--warmcat/ws
+version: "4.3.5"
+version_range: "4.0.0..10.99.99"
+license: "MIT"
+homepage: "https://libwebsockets.org"
+description: "libwebsockets WebSocket protocol role & permessage-deflate extension atomic archive (links owning ports/zlib--madler/libz)"
+abi_surface: c
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://deb.debian.org/debian/pool/main/libw/libwebsockets/libwebsockets_4.3.5.orig.tar.gz"
+      mirrors:
+        - "https://mirrors.tuna.tsinghua.edu.cn/debian/pool/main/libw/libwebsockets/libwebsockets_4.3.5.orig.tar.gz"
+      sha256: "87f99ad32803ed325fceac5327aae1f5c1b417d54ee61ad36cffc8df5f5ab276"
+      strip: 1
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/recipe"
+      - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
+      - "ports/libwebsockets--warmcat/config"
+    consume_dependencies:
+      - "ports/zlib--madler/libz"
+    runtime_dependencies: []
+features: {}

@@ -5,6 +5,7 @@ description: "Android ADB device Store transport plugin (adb://<serial>/data/loc
 provides:
   - "@store:adb"
 default_provider: true
+artifact_profile: none
 cache_impact: transport
 permissions:
   exec: true

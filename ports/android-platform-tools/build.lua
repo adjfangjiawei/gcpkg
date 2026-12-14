@@ -1,13 +1,19 @@
 -- Android SDK Platform-Tools (`ports/android-platform-tools`) (Boundary #68).
 local util = require("gcpkg.util")
 return {
+    resolve_inputs = function(ctx)
+        if ctx.mode ~= "binary" then return nil end
+        return ctx.use("plugins/recipe").resolve_inputs(ctx)
+    end,
     build = function(ctx)
         if ctx.mode == "external" then
             local ext = ctx.use("plugins/channels/external")
             return ext.bind_external(ctx, ctx.mode_def and ctx.mode_def.probe or {})
         elseif ctx.mode == "apt" then
             local ch = ctx.use("plugins/channels/apt")
-            return ch.install(ctx, ctx.mode_def and ctx.mode_def.channel or {})
+            return ch.install(ctx, ctx.mode_def and ctx.mode_def.channel or {}, {
+                version_range = ctx.doc and ctx.doc.version_range,
+            })
         end
         local acq = ctx.use("plugins/acquire/source-acquire")
         local binDir = util.join(ctx.prefix, "bin")
@@ -19,7 +25,7 @@ return {
             log = ctx.log,
         })
         local binMap = {}
-        for _, name in ipairs({ "adb", "fastboot", "mke2fs", "make_f2fs", "sload_f2fs" }) do
+        for _, name in ipairs({ "adb", "fastboot", "mke2fs", "make_f2fs", "sload_f2fs", "etc1tool", "hprof-conv", "sqlite3" }) do
             local src = util.join(extracted, name)
             if ctx.fs.isfile(src) then
                 local dst = util.join(binDir, name)
@@ -28,6 +34,7 @@ return {
                 binMap[name] = dst
             end
         end
-        return { binaries = { binDir }, bin_map = binMap }
+        assert(binMap.adb, "ports/android-platform-tools: adb binary missing from archive")
+        return { binaries = { binDir }, bin_map = binMap, exports_link_artifacts = false }
     end,
 }

@@ -1,8 +1,17 @@
-#include "gcpkg/PluginABI.h"
+#include "PluginABI.h"
 #include <libwebsockets.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#if defined(_WIN32)
+#define GCPKG_PLUGIN_EXPORT __declspec(dllexport)
+#else
+#define GCPKG_PLUGIN_EXPORT __attribute__((visibility("default")))
+#endif
+
+/* Lua 5.4 LUA_TSTRING type tag in stable PluginABI */
+#define GCPKG_LUA_TSTRING 4
 
 static const gcpkg_plugin_api_t* g_api = NULL;
 
@@ -31,9 +40,16 @@ static int ws_callback(struct lws* wsi, enum lws_callback_reasons reason,
                 unsigned char* end = (*p) + len;
                 char hdr[512];
                 int n = snprintf(hdr, sizeof(hdr), "Bearer %s", ctx->auth_token);
-                if (n > 0) {
-                    lws_add_http_header_by_name(wsi, (const unsigned char*)"Authorization:",
-                                                (const unsigned char*)hdr, n, p, end);
+                if (n <= 0 || (size_t)n >= sizeof(hdr)) {
+                    ctx->failed = 1;
+                    ctx->done = 1;
+                    return -1;
+                }
+                if (lws_add_http_header_by_name(wsi, (const unsigned char*)"Authorization:",
+                                                (const unsigned char*)hdr, n, p, end) != 0) {
+                    ctx->failed = 1;
+                    ctx->done = 1;
+                    return -1;
                 }
             }
             break;
@@ -46,8 +62,13 @@ static int ws_callback(struct lws* wsi, enum lws_callback_reasons reason,
                 unsigned char* buf = (unsigned char*)malloc(LWS_PRE + ctx->request_len);
                 if (!buf) { ctx->failed = 1; ctx->done = 1; return -1; }
                 memcpy(buf + LWS_PRE, ctx->request_json, ctx->request_len);
-                lws_write(wsi, buf + LWS_PRE, ctx->request_len, LWS_WRITE_TEXT);
+                int written = lws_write(wsi, buf + LWS_PRE, ctx->request_len, LWS_WRITE_TEXT);
                 free(buf);
+                if (written < 0 || (size_t)written < ctx->request_len) {
+                    ctx->failed = 1;
+                    ctx->done = 1;
+                    return -1;
+                }
                 ctx->sent = 1;
             }
             break;
@@ -85,13 +106,26 @@ static int ws_callback(struct lws* wsi, enum lws_callback_reasons reason,
 static int l_ws_rpc(gcpkg_lua_state* L) {
     const gcpkg_plugin_api_t* api = g_api;
     if (!api) return 0;
-    const char* host = api->checklstring(L, 1, NULL);
+    size_t hostLen = 0;
+    const char* host = api->checklstring(L, 1, &hostLen);
     int port = (int)api->checkinteger(L, 2);
-    const char* path = api->checklstring(L, 3, NULL);
+    size_t pathLen = 0;
+    const char* path = api->checklstring(L, 3, &pathLen);
     int useTls = api->toboolean(L, 4);
     size_t reqLen = 0;
     const char* reqJson = api->checklstring(L, 5, &reqLen);
-    const char* token = (api->gettop(L) >= 6 && api->type(L, 6) == 4) ? api->tolstring(L, 6, NULL) : NULL;
+    const char* token = (api->gettop(L) >= 6 && api->type(L, 6) == GCPKG_LUA_TSTRING)
+        ? api->tolstring(L, 6, NULL) : NULL;
+
+    if (!host || hostLen == 0) {
+        return api->raise_error(L, "websocket plugin: empty host");
+    }
+    if (port < 1 || port > 65535) {
+        return api->raise_error(L, "websocket plugin: port out of range (1..65535)");
+    }
+    if (!path || pathLen == 0) {
+        path = "/";
+    }
 
     ws_rpc_ctx_t rpc;
     memset(&rpc, 0, sizeof(rpc));
@@ -150,7 +184,7 @@ static int l_ws_rpc(gcpkg_lua_state* L) {
     return 1;
 }
 
-int gcpkg_plugin_entry(const gcpkg_plugin_api_t* api, gcpkg_lua_state* L) {
+GCPKG_PLUGIN_EXPORT int gcpkg_plugin_entry(const gcpkg_plugin_api_t* api, gcpkg_lua_state* L) {
     if (!api || api->abi_version != GCPKG_PLUGIN_ABI_MAJOR) return 0;
     g_api = api;
     api->createtable(L, 0, 2);

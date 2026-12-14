@@ -6,13 +6,14 @@ license: "Apache-2.0"
 homepage: "https://github.com/containers/bubblewrap"
 description: "Linux OS namespace sandbox plugin wrapping untrusted plugin/tool invocations via ports/bubblewrap"
 abi_surface: tool
+artifact_profile: none
 when:
   os: "linux"
 provides:
-  - { cap: "@os-sandbox", traits: ["namespaces", "ro-bind", "net-isolate"] }
-  - { cap: "@os-sandbox:linux-bwrap" }
+  - "@os-sandbox"
+  - "@os-sandbox:linux-bwrap"
 plugin:
-  entry: "share/gcpkg/plugin.lua"
+  entry: "plugin.lua"
 permissions:
   exec: true
 default_mode: builtin

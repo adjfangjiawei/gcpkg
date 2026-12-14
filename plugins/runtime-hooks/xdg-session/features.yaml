@@ -6,10 +6,11 @@ license: "Apache-2.0"
 homepage: "https://github.com/adjfangjiawei/gcpkg"
 description: "Per-instance HOME / XDG_* / TMPDIR session isolator (prevents headless browser/editor SingletonLock collisions, zero microkernel env coupling)"
 abi_surface: tool
+artifact_profile: none
 provides:
-  - { cap: "@runtime-hook:xdg-session" }
+  - "@runtime-hook:xdg-session"
 plugin:
-  entry: "share/gcpkg/plugin.lua"
+  entry: "plugin.lua"
 default_mode: builtin
 
 modes:

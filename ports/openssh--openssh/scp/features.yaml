@@ -1,0 +1,30 @@
+schema: 2
+port: ports/openssh--openssh/scp
+version: "9.9p2"
+version_range: "8.0.0..12.99.99"
+license: "BSD-2-Clause"
+homepage: "https://www.openssh.com/"
+description: "Atomic OpenSSH scp file copy executable linking libssh + openbsd-compat + OpenSSL crypto + zlib"
+abi_surface: tool
+exports_link_artifacts: false
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://cdn.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-9.9p2.tar.gz"
+      sha256: "91aadb603e08cc285eddf965e1199d02585fa94d994d6cae5b41e1721e215673"
+      strip: 1
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/recipe"
+      - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
+      - "ports/openssh--openssh/config"
+      - port: "ports/openssh--openssh/libssh"
+        profile: target
+      - port: "ports/openssh--openssh/openbsd-compat"
+        profile: target
+    runtime_dependencies:
+      - "ports/openssl/crypto"
+      - "ports/zlib--madler/libz"
+features: {}

@@ -28,12 +28,14 @@ return {
         local tarApi = scope:use("@container:tar")
         local facts = yaml.parse(fs.read(util.join(manifest.prefix, "share", "gcpkg", "facts.yaml")) or "") or {}
 
+        local txSeq = 0
+
         local function ssh_bin()
             if sshDep and type(sshDep.bin_map) == "table" and sshDep.bin_map.ssh then
                 return sshDep.bin_map.ssh
             end
             if sshDep and sshDep.prefix then
-                for _, name in ipairs({ "ssh", "ssh.exe" }) do
+                for _, name in ipairs({ "ssh", "ssh.exe", "ssh.cmd" }) do
                     local cand = util.join(sshDep.prefix, "bin", name)
                     if fs.isfile(cand) then return cand end
                 end
@@ -47,6 +49,9 @@ return {
             if s:match("^[A-Za-z]:[/\\]") then return nil end
             local userHost, port, path = s:match("^ssh://([^/:]+):(%d+)(/.*)$")
             if userHost then
+                if userHost:sub(1, 1) == "-" then return nil end
+                local portNum = tonumber(port)
+                if not portNum or portNum < 1 or portNum > 65535 then return nil end
                 return {
                     kind = "remote", scheme = "ssh",
                     host = userHost, advertise_host = extract_host_only(userHost),
@@ -55,6 +60,7 @@ return {
             end
             userHost, path = s:match("^ssh://([^/]+)(/.*)$")
             if userHost then
+                if userHost:sub(1, 1) == "-" then return nil end
                 return {
                     kind = "remote", scheme = "ssh",
                     host = userHost, advertise_host = extract_host_only(userHost),
@@ -63,6 +69,7 @@ return {
             end
             local userAtHost, p = s:match("^([^@/:]+@[^:/]+):(/.+)$")
             if userAtHost and p then
+                if userAtHost:sub(1, 1) == "-" then return nil end
                 return {
                     kind = "remote", scheme = "ssh",
                     host = userAtHost, advertise_host = extract_host_only(userAtHost),
@@ -74,6 +81,9 @@ return {
 
         local function build_ssh_argv(target, opts, remoteCmd)
             opts = opts or {}
+            if not target or type(target.host) ~= "string" or target.host == "" or target.host:sub(1, 1) == "-" then
+                error("E_INVALID_SSH_HOST: invalid or flag-like SSH host '" .. tostring(target and target.host) .. "'")
+            end
             local argv = { ssh_bin() }
             for _, opt in ipairs(facts.ssh_options or { "BatchMode=yes", "StrictHostKeyChecking=accept-new" }) do
                 argv[#argv + 1] = "-o"
@@ -98,6 +108,7 @@ return {
                 argv[#argv + 1] = "-i"
                 argv[#argv + 1] = keyFile
             end
+            argv[#argv + 1] = "--"
             argv[#argv + 1] = target.host
             argv[#argv + 1] = remoteCmd
             return argv
@@ -249,7 +260,8 @@ return {
         -- Boundary #23 + #26: Two-phase atomic push using byte-stream channel (ZERO `bash -c`!).
         local function push(stageDir, dstTarget, opts)
             opts = opts or {}
-            local txId = "tx-" .. tostring(os.time()) .. "-" .. tostring(math.random(100000, 999999))
+            txSeq = txSeq + 1
+            local txId = "tx-" .. tostring(os.time()) .. "-" .. tostring(txSeq) .. "-" .. tostring(math.random(100000, 999999))
             local localTar = stageDir .. "." .. txId .. ".tar"
             local entries = {}
             for _, sub in ipairs({ "pkg", "manifest", "compdb", "bin", "lib", "share" }) do
@@ -259,9 +271,16 @@ return {
             if type(tarApi.create) ~= "function" then
                 error("E_CAPABILITY_UNRESOLVED: @container:tar provider '" .. tostring(tarApi.name) .. "' does not support create()")
             end
-            tarApi.create(stageDir, entries, localTar, opts)
-            local tarBytes = fs.read(localTar) or ""
-            fs.rm(localTar)
+            local tarBytes = ""
+            local okPack, errPack = pcall(function()
+                tarApi.create(stageDir, entries, localTar, opts)
+                tarBytes = fs.read(localTar) or ""
+            end)
+            pcall(fs.rm, localTar)
+            if not okPack then error(errPack) end
+
+            -- Declare incoming directory BEFORE constructing manifest commit commands!
+            local incoming = dstTarget.path .. "/.gcpkg/incoming/" .. txId
 
             -- Monotonic leaf-first manifest commit order (dependencies BEFORE dependents) so remote
             -- readers NEVER observe a partial closure even if the connection drops mid-commit!
@@ -280,8 +299,10 @@ return {
                 local function visit_k(k)
                     if vis[k] or not stagedMap[k] then return end
                     vis[k] = true
-                    for _, dk in ipairs(stagedMap[k].runtime_deps or {}) do
-                        if stagedMap[dk] then visit_k(dk) end
+                    for _, dep in ipairs(stagedMap[k].runtime_deps or {}) do
+                        -- Support both plain string keys and P0-05 ImmutableOutputRef tables
+                        local dk = (type(dep) == "table") and (dep.output_key or dep.key) or dep
+                        if type(dk) == "string" and stagedMap[dk] then visit_k(dk) end
                     end
                     orderedKeys[#orderedKeys + 1] = k
                 end
@@ -298,7 +319,6 @@ return {
                     .. "for m in " .. shquote(incoming .. "/manifest") .. "/*.json; do [ -f \"$m\" ] || continue; "
                     .. "mv \"$m\" " .. shquote(dstTarget.path .. "/manifest/") .. "\"$(basename \"$m\")\"; done; fi")
 
-            local incoming = dstTarget.path .. "/.gcpkg/incoming/" .. txId
             local remoteCmd = table.concat({
                 "set -e",
                 "mkdir -p " .. shquote(incoming) .. " " .. shquote(dstTarget.path .. "/pkg") .. " " .. shquote(dstTarget.path .. "/manifest"),
@@ -374,11 +394,17 @@ return {
                 end
                 scope:poll_channels({ ch }, 25)
             end
-            local tmpTar = util.join(dstRoot, ".gcpkg-pull-" .. tostring(os.time()) .. ".tar")
+            local payload = table.concat(chunks)
+            if payload == "" then return true end
+            txSeq = txSeq + 1
+            local tmpTar = util.join(dstRoot, ".gcpkg-pull-" .. tostring(os.time()) .. "-" .. tostring(txSeq) .. ".tar")
             fs.mkdirs(dstRoot)
-            fs.write(tmpTar, table.concat(chunks))
-            tarApi.extract(tmpTar, dstRoot, 0, opts)
-            fs.rm(tmpTar)
+            fs.write(tmpTar, payload)
+            local okExt, errExt = pcall(function()
+                tarApi.extract(tmpTar, dstRoot, 0, opts)
+            end)
+            pcall(fs.rm, tmpTar)
+            if not okExt then error(errExt) end
             return true
         end
 
@@ -417,7 +443,10 @@ return {
         -- Forward read-only & maintenance CLI commands (`list`, `artifacts`, `info`, `tree`,
         -- `files`, `why`, `rdeps`, `owns`, `verify`, `gc`, `logs`, `store`) to remote `gcpkg`.
         local function dispatch_cli(cmd, parsedStore, cliOpts, rest)
-            local target = parse_target(parsedStore.raw or parsedStore.uri)
+            local target = parse_target(parsedStore and (parsedStore.raw or parsedStore.uri))
+            if not target then
+                error("E_INVALID_SSH_TARGET: cannot parse SSH store URI '" .. tostring(parsedStore and (parsedStore.raw or parsedStore.uri)) .. "'")
+            end
             local childArgs = { "--store", target.path, cmd }
             for _, a in ipairs(rest or {}) do childArgs[#childArgs + 1] = a end
             if cliOpts then

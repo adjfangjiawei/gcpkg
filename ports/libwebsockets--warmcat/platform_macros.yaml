@@ -1,0 +1,163 @@
+# Declarative platform capability macros for `ports/libwebsockets--warmcat` v4.3.5 (ZERO upstream CMake configure!).
+schema: 1
+macros:
+  # Public lws_config.h platform macros
+  LWS_HAS_INTPTR_T: 1
+  LWS_HAVE_STDINT_H: 1
+  LWS_HAVE_ATOLL: 1
+  LWS_HAVE_SUSECONDS_T: 1
+  LWS_LOG_TAG_LIFECYCLE: 1
+  LWS_LOGGING_BITFIELD_CLEAR: 0
+  LWS_LOGGING_BITFIELD_SET: 0
+  LWS_WITH_NETWORK: 1
+  LWS_WITH_CLIENT: 1
+  LWS_WITH_SERVER: 1
+  LWS_WITH_POLL: 1
+  LWS_WITH_FILE_OPS: 1
+  LWS_WITH_LWSAC: 1
+  LWS_WITH_SYS_STATE: 1
+  LWS_WITH_IPV6: 1
+  LWS_WITH_UDP: 1
+  LWS_WITH_CUSTOM_HEADERS: 1
+  LWS_WITH_HTTP_BASIC_AUTH: 1
+  LWS_WITH_HTTP_UNCOMMON_HEADERS: 1
+  LWS_ROLE_H1: 1
+  LWS_ROLE_WS: 1
+  LWS_ROLE_RAW: 1
+  LWS_ROLE_RAW_FILE: 1
+  LWS_SUPPRESS_DEPRECATED_API_WARNINGS: 1
+
+  # OS-specific public macros
+  LWS_PLAT_UNIX:
+    os=windows: false
+    default: 1
+  LWS_HAVE_PTHREAD_H:
+    os=windows: false
+    default: 1
+  LWS_HAS_GETOPT_LONG:
+    os=windows: false
+    default: 1
+  LWS_HAVE_CLOCK_GETTIME:
+    os=windows: false
+    default: 1
+  LWS_HAVE_LOCALTIME_R:
+    os=windows: false
+    default: 1
+  LWS_HAVE_GMTIME_R:
+    os=windows: false
+    default: 1
+  LWS_HAVE_CTIME_R:
+    os=windows: false
+    default: 1
+  LWS_HAVE_GETGRGID_R:
+    os=windows: false
+    default: 1
+  LWS_HAVE_GETGRNAM_R:
+    os=windows: false
+    default: 1
+  LWS_HAVE_GETPWUID_R:
+    os=windows: false
+    default: 1
+  LWS_HAVE_GETPWNAM_R:
+    os=windows: false
+    default: 1
+  LWS_HAVE_TIMEGM:
+    os=windows: false
+    default: 1
+  LWS_HAVE_VFORK:
+    os=windows: false
+    default: 1
+  LWS_WITH_UNIX_SOCK:
+    os=windows: false
+    default: 1
+  LWS_HAVE_PIPE2:
+    os=linux: 1
+    os=freebsd: 1
+    default: false
+  LWS_HAVE_EVENTFD:
+    os=linux: 1
+    default: false
+  LWS_HAVE_MALLOC_H:
+    os=linux: 1
+    default: false
+  LWS_HAVE_MALLOC_TRIM:
+    os=linux: 1
+    default: false
+  LWS_HAVE_MALLOC_USABLE_SIZE:
+    os=linux: 1
+    default: false
+  LWS_HAVE_EXECVPE:
+    os=linux: 1
+    default: false
+  LWS_HAVE__ATOI64:
+    os=windows: 1
+    default: false
+  LWS_HAVE__STAT32I64:
+    os=windows: 1
+    default: false
+  LWS_NO_DAEMONIZE:
+    os=windows: 1
+    default: false
+
+private_macros:
+  LWS_HAVE_STDINT_H: 1
+  LWS_HAVE_STDLIB_H: 1
+  LWS_HAVE_STRING_H: 1
+  LWS_HAVE_STRERROR: 1
+  LWS_HAVE_GETENV: 1
+  LWS_HAVE_MALLOC: 1
+  LWS_HAVE_MEMORY_H: 1
+  LWS_HAVE_SYS_STAT_H: 1
+  LWS_HAVE_SYS_TYPES_H: 1
+  LWS_HAVE_INTTYPES_H: 1
+  LWS_HAVE_ZLIB_H: 1
+  LWS_WITH_ZLIB: 1
+  LWS_HAVE_STRINGS_H:
+    os=windows: false
+    default: 1
+  LWS_HAVE_UNISTD_H:
+    os=windows: false
+    default: 1
+  LWS_HAVE_NETINET_IN_H:
+    os=windows: false
+    default: 1
+  LWS_HAVE_SYS_SOCKET_H:
+    os=windows: false
+    default: 1
+  LWS_HAVE_SYS_RESOURCE_H:
+    os=windows: false
+    default: 1
+  LWS_HAVE_FORK:
+    os=windows: false
+    default: 1
+  LWS_HAVE_WORKING_FORK:
+    os=windows: false
+    default: 1
+  LWS_HAVE_VFORK:
+    os=windows: false
+    default: 1
+  LWS_HAVE_WORKING_VFORK:
+    os=windows: false
+    default: 1
+  LWS_HAVE_GETIFADDRS:
+    os=windows: false
+    default: 1
+  LWS_HAVE_GETLOADAVG:
+    os=windows: false
+    default: 1
+  LWS_HAVE_SYS_PRCTL_H:
+    os=linux: 1
+    default: false
+  LWS_HAVE_TCP_USER_TIMEOUT:
+    os=linux: 1
+    default: false
+  LWS_HAVE_EXECVPE:
+    os=linux: 1
+    default: false
+  LWS_HAVE_SYS_SOCKIO_H:
+    os=macos: 1
+    os=freebsd: 1
+    default: false
+  LWS_HAVE_IN6ADDR_H:
+    os=windows: 1
+    default: false

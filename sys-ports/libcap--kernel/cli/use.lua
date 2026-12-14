@@ -1,5 +1,4 @@
--- Active `use.lua` for `sys-ports/libcap--kernel/cli` (CLI / build tool):
--- Prepends `<prefix>/bin` to PATH and registers `cli` (plus any projected bin_map entries) on `ctx.tools`.
+-- Active `use.lua` for `sys-ports/libcap--kernel/cli`: exposes capsh, getcap, getpcaps, setcap.
 local util = require("gcpkg.util")
 return {
     activate = function(ctx, env, m)
@@ -8,13 +7,8 @@ return {
         local binDir = (m.binaries and m.binaries[1]) or util.join(m.prefix, "bin")
         env.PATH = (env.PATH and env.PATH ~= "") and (binDir .. sep .. env.PATH) or binDir
         if ctx and type(ctx.tools) == "table" then
-            local ext = (sep == ";") and ".exe" or ""
-            if type(m.bin_map) == "table" and next(m.bin_map) ~= nil then
-                for name in pairs(m.bin_map) do
-                    ctx.tools[name] = util.join(binDir, name .. (sep == ";" and ".cmd" or ""))
-                end
-            else
-                ctx.tools["cli"] = util.join(binDir, "cli" .. ext)
+            for _, t in ipairs({ "capsh", "getcap", "getpcaps", "setcap" }) do
+                ctx.tools[t] = (m.bin_map and m.bin_map[t]) or util.join(binDir, t)
             end
         end
     end,

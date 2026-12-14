@@ -4,6 +4,7 @@ version: "1.0.0"
 description: "Store transport protocol facade — strictly depends on selected protocols ([local], [ssh], [adb], [websocket], [cas])"
 provides:
   - "@store"
+artifact_profile: none
 cache_impact: transport
 plugin:
   entry: "plugin.lua"

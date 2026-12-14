@@ -6,6 +6,7 @@ local json = require("gcpkg.json")
 return {
     init = function(scope, manifest)
         local native = nil
+        local rpcSeq = 0
         local function get_native()
             if not native then native = scope:plugin(manifest.key) end
             return native
@@ -15,18 +16,30 @@ return {
             local s = tostring(raw or "")
             local scheme, host, port, path = s:match("^(wss?)://([^/:]+):(%d+)(/.*)$")
             if not scheme then
-                scheme, host, path = s:match("^(wss?)://([^/]+)(/.*)$")
+                scheme, host, port = s:match("^(wss?)://([^/:]+):(%d+)$")
+                path = "/"
+            end
+            if not scheme then
+                scheme, host, path = s:match("^(wss?)://([^/:]+)(/.*)$")
                 port = (scheme == "wss") and "443" or "80"
             end
-            if scheme and host and path then
+            if not scheme then
+                scheme, host = s:match("^(wss?)://([^/:]+)$")
+                port = (scheme == "wss") and "443" or "80"
+                path = "/"
+            end
+            local portNum = tonumber(port)
+            if scheme and host and host ~= "" and portNum and portNum >= 1 and portNum <= 65535 and path then
+                local normPath = path:gsub("/+$", "")
+                if normPath == "" then normPath = "/" end
                 return {
                     kind = "remote",
                     scheme = scheme,
                     host = host,
                     advertise_host = host,
-                    port = tonumber(port),
+                    port = portNum,
                     tls = (scheme == "wss"),
-                    path = path:gsub("/+$", ""),
+                    path = normPath,
                     raw = s,
                 }
             end
@@ -36,9 +49,10 @@ return {
         local function call_rpc(target, method, params)
             local okS, token = pcall(function() return scope:secret("WS_TOKEN") end)
             local rawTok = (okS and type(token) == "table" and type(token.reveal) == "function") and token:reveal() or (okS and type(token) == "string" and token or nil)
+            rpcSeq = rpcSeq + 1
             local req = json.encode({
                 jsonrpc = "2.0",
-                id = os.time(),
+                id = rpcSeq,
                 method = method,
                 params = params or {},
             })

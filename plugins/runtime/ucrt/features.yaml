@@ -8,6 +8,7 @@ provides:
 when:
   os: "windows"
 default_provider: true
+artifact_profile: none
 cache_impact: build
 plugin:
   entry: "plugin.lua"

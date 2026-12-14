@@ -5,6 +5,7 @@ description: "LLVM libc++ C++ Runtime ABI axis plugin — supports macOS/FreeBSD
 provides:
   - "@stdlib"
   - "@stdlib:libc++"
+artifact_profile: none
 cache_impact: build
 permissions:
   fs_read:

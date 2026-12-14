@@ -43,23 +43,41 @@ return {
             return nil
         end
 
+        local function norm_path(p)
+            return tostring(p or ""):gsub("\\", "/"):gsub("/+$", "")
+        end
+
         local function push(stageDir, dstTarget, _)
             local dstRoot = dstTarget.path
+            -- Guard against same-store self-push destroying dstRoot/pkg/<key>!
+            if norm_path(stageDir) == norm_path(dstRoot) then return true end
             fs.mkdirs(util.join(dstRoot, "pkg"))
             fs.mkdirs(util.join(dstRoot, "manifest"))
             local srcPkg = util.join(stageDir, "pkg")
             if fs.isdir(srcPkg) then
                 for _, key in ipairs(fs.listdir(srcPkg) or {}) do
                     local d = util.join(dstRoot, "pkg", key)
+                    local tmpD = d .. ".tmp-" .. tostring(os.time())
+                    fs.rm(tmpD)
+                    fs.copy_tree(util.join(srcPkg, key), tmpD)
                     fs.rm(d)
-                    fs.copy_tree(util.join(srcPkg, key), d)
+                    if not fs.rename(tmpD, d) then
+                        fs.copy_tree(tmpD, d)
+                        fs.rm(tmpD)
+                    end
                 end
             end
             local srcMan = util.join(stageDir, "manifest")
             if fs.isdir(srcMan) then
                 for _, fn in ipairs(fs.listdir(srcMan) or {}) do
                     if fn:match("%.json$") then
-                        fs.copy(util.join(srcMan, fn), util.join(dstRoot, "manifest", fn))
+                        local dstM = util.join(dstRoot, "manifest", fn)
+                        local tmpM = dstM .. ".tmp-" .. tostring(os.time())
+                        fs.copy(util.join(srcMan, fn), tmpM)
+                        if not fs.rename(tmpM, dstM) then
+                            fs.copy(tmpM, dstM)
+                            pcall(fs.rm, tmpM)
+                        end
                     end
                 end
             end

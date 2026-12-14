@@ -16,24 +16,31 @@ return {
             end,
             inspect_artifact = function(_, prefix)
                 local bins = pe.scan_prefix(prefix)
-                local found = nil
+                local hasUcrt, hasMsvcrt = false, false
                 for _, b in ipairs(bins) do
                     for _, dll in ipairs(b.needed or {}) do
                         local low = dll:lower()
                         if low == "msvcrt.dll" then
-                            found = "msvcrt"
+                            hasMsvcrt = true
                         else
                             for _, pat in ipairs(facts.dll_patterns or {}) do
-                                if low:match(pat) then found = "ucrt"; break end
+                                if low:match(pat) then hasUcrt = true; break end
                             end
                         end
                     end
                 end
-                return { libc = found }
+                local found = hasUcrt and "ucrt" or (hasMsvcrt and "msvcrt" or nil)
+                return { libc = found, mixed_crt = (hasUcrt and hasMsvcrt) or nil }
             end,
             slot_key_part = function() return "ucrt" end,
             compare_host = function(art, host)
                 local diags = {}
+                if art.mixed_crt then
+                    diags[#diags + 1] = {
+                        code = "E_CRT_MIX",
+                        message = "PE artifact mixes both ucrt and legacy msvcrt.dll imports",
+                    }
+                end
                 if art.libc and host.libc and art.libc ~= host.libc then
                     diags[#diags + 1] = {
                         code = "E_CRT_MIX",

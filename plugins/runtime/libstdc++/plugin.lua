@@ -58,20 +58,20 @@ return {
 
         local function inspect_artifact(_, prefix)
             local bins = elf.scan_prefix(prefix)
-            local detected = nil
+            local hasLibstdcxx, hasLibcxx = false, false
             local maxGlibcxx, maxCxxabi = nil, nil
-            local cxx11Abi = nil
+            local hasCxx11, hasCxx03 = false, false
 
             for _, b in ipairs(bins) do
                 for _, n in ipairs(b.needed or {}) do
-                    if n:match("^libstdc%+%+%.so") then detected = "libstdc++"
-                    elseif n:match("^libc%+%+%.so") then detected = "libc++" end
+                    if n:match("^libstdc%+%+%.so") then hasLibstdcxx = true
+                    elseif n:match("^libc%+%+%.so") then hasLibcxx = true end
                 end
                 for _, vn in ipairs(b.verneed or {}) do
                     local tag = tostring(vn.version or "")
                     local gv = tag:match("^GLIBCXX_(%d+%.%d+[%.%d]*)$")
                     if gv then
-                        detected = "libstdc++"
+                        hasLibstdcxx = true
                         if not maxGlibcxx or version.compare(gv, maxGlibcxx) > 0 then maxGlibcxx = gv end
                     end
                     local cv = tag:match("^CXXABI_(%d+%.%d+[%.%d]*)$")
@@ -86,19 +86,25 @@ return {
                 if rel:match("%.a$") then
                     local raw = fs.read(util.join(prefix, rel)) or ""
                     if raw:find("_ZNSt3__1", 1, true) or raw:find("_ZNSt3__u", 1, true) then
-                        detected = detected or "libc++"
-                    elseif raw:find("_ZNSt7__cxx11", 1, true) then
-                        detected = "libstdc++"
-                        cxx11Abi = 1
-                    elseif raw:find("_ZNSs", 1, true) then
-                        detected = "libstdc++"
-                        cxx11Abi = cxx11Abi or 0
+                        hasLibcxx = true
+                    end
+                    if raw:find("_ZNSt7__cxx11", 1, true) then
+                        hasLibstdcxx = true
+                        hasCxx11 = true
+                    end
+                    if raw:find("_ZNSs", 1, true) then
+                        hasLibstdcxx = true
+                        hasCxx03 = true
                     end
                 end
             end
 
+            local detected = hasLibstdcxx and "libstdc++" or (hasLibcxx and "libc++" or nil)
+            local cxx11Abi = hasCxx11 and 1 or (hasCxx03 and 0 or nil)
             return {
                 stdlib = detected,
+                mixed_stdlib = (hasLibstdcxx and hasLibcxx) or nil,
+                mixed_cxx11_abi = (hasCxx11 and hasCxx03) or nil,
                 max_glibcxx = maxGlibcxx,
                 max_cxxabi = maxCxxabi,
                 cxx11_abi = cxx11Abi,
@@ -116,6 +122,18 @@ return {
             end,
             compare_host = function(art, host)
                 local diags = {}
+                if art.mixed_stdlib then
+                    diags[#diags + 1] = {
+                        code = "E_GRAPH_STDLIB_MIX",
+                        message = "artifact mixes both libstdc++ and libc++ symbols/libraries",
+                    }
+                end
+                if art.mixed_cxx11_abi then
+                    diags[#diags + 1] = {
+                        code = "E_CXX11_ABI_MISMATCH",
+                        message = "artifact mixes both _GLIBCXX_USE_CXX11_ABI=0 and =1 archives",
+                    }
+                end
                 if art.stdlib and host.stdlib and art.stdlib ~= host.stdlib then
                     diags[#diags + 1] = {
                         code = "E_CXX_STDLIB_MISMATCH",

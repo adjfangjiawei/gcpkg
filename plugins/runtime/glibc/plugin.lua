@@ -74,16 +74,28 @@ return {
         local function inspect_artifact(_, prefix)
             local bins = elf.scan_prefix(prefix)
             local maxReq = nil
-            local usesGlibc = false
+            local usesGlibc, usesMusl, usesBionic = false, false, false
             local interps = {}
             for _, b in ipairs(bins) do
-                if b.interp and (b.interp:find("ld%-linux") or b.interp:find("ld64%.so%.2")) then
-                    usesGlibc = true
-                    interps[#interps + 1] = b.interp
+                if b.interp then
+                    if b.interp:find("ld%-linux") or b.interp:find("ld64%.so%.2") then
+                        usesGlibc = true
+                        interps[#interps + 1] = b.interp
+                    elseif b.interp:find("ld%-musl") then
+                        usesMusl = true
+                        interps[#interps + 1] = b.interp
+                    elseif b.interp:find("/system/bin/linker") then
+                        usesBionic = true
+                        interps[#interps + 1] = b.interp
+                    end
                 end
                 for _, n in ipairs(b.needed or {}) do
                     if n == "libc.so.6" or n:match("^ld%-linux") or n == "ld64.so.2" then
                         usesGlibc = true
+                    elseif n:match("^libc%.musl%-") then
+                        usesMusl = true
+                    elseif n == "libc.so" and usesBionic then
+                        usesBionic = true
                     end
                 end
                 for _, vn in ipairs(b.verneed or {}) do
@@ -95,10 +107,17 @@ return {
                     end
                 end
             end
+            local foundList = {}
+            if usesGlibc then foundList[#foundList + 1] = "glibc" end
+            if usesMusl then foundList[#foundList + 1] = "musl" end
+            if usesBionic then foundList[#foundList + 1] = "bionic" end
+            local uniqInterps = util.uniq(interps)
+            table.sort(uniqInterps)
             return {
-                libc = usesGlibc and "glibc" or nil,
+                libc = foundList[1],
+                mixed_libc = (#foundList > 1) and foundList or nil,
                 max_glibc = maxReq,
-                interps = util.uniq(interps),
+                interps = uniqInterps,
             }
         end
 
@@ -115,6 +134,12 @@ return {
             end,
             compare_host = function(art, host)
                 local diags = {}
+                if art.mixed_libc then
+                    diags[#diags + 1] = {
+                        code = "E_LIBC_MISMATCH",
+                        message = "artifact mixes incompatible libcs: " .. table.concat(art.mixed_libc, ", "),
+                    }
+                end
                 if art.libc and host.libc and art.libc ~= host.libc then
                     diags[#diags + 1] = {
                         code = "E_LIBC_MISMATCH",

@@ -1,0 +1,46 @@
+schema: 2
+port: ports/libwebsockets--warmcat/libwebsockets
+version: "4.3.5"
+version_range: "4.0.0..10.99.99"
+license: "MIT"
+homepage: "https://libwebsockets.org"
+description: "Thin-assembled libwebsockets (.a/.so) merging core + plat + core-net + http + ws + optional tls-openssl atoms (ZERO C recompilation)"
+abi_surface: c
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+      - "plugins/recipe"
+      - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
+      - port: "ports/libwebsockets--warmcat/core"
+        profile: target
+      - port: "ports/libwebsockets--warmcat/plat"
+        profile: target
+      - port: "ports/libwebsockets--warmcat/core-net"
+        profile: target
+      - port: "ports/libwebsockets--warmcat/http"
+        profile: target
+      - port: "ports/libwebsockets--warmcat/ws"
+        profile: target
+    consume_dependencies:
+      - "ports/libwebsockets--warmcat/config"
+    runtime_dependencies:
+      - "ports/zlib--madler/libz"
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Thin-assemble static libwebsockets.a"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Thin-assemble shared libwebsockets.so / .dylib / .dll"
+  tls:
+    default: true
+    description: "Include OpenSSL TLS atom (links ports/openssl/ssl + ports/openssl/crypto)"
+    build_requires:
+      - "ports/libwebsockets--warmcat/tls-openssl"
+    runtime_requires:
+      - "ports/openssl/ssl"
+      - "ports/openssl/crypto"

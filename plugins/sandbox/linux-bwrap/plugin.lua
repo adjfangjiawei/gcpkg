@@ -20,7 +20,17 @@ return {
             error("E_HOST_TOOL_FORBIDDEN: bwrap binary not found in installed ports/bubblewrap")
         end
 
+        local function validate_abs_path(p, label)
+            if type(p) ~= "string" or p == "" or p:sub(1, 1) == "-" then
+                error("E_SANDBOX_INVALID_PATH: invalid " .. label .. " path '" .. tostring(p) .. "'")
+            end
+            return p
+        end
+
         local function wrap_command(argv, policy)
+            if type(argv) ~= "table" or #argv == 0 then
+                error("E_SANDBOX_EMPTY_ARGV: wrap_command requires a non-empty argv list")
+            end
             policy = policy or {}
             local cmd = {
                 bwrap_bin(),
@@ -30,29 +40,55 @@ return {
                 "--proc", "/proc",
                 "--dev", "/dev",
             }
+            if policy.tmpfs_tmp ~= false then
+                cmd[#cmd + 1] = "--tmpfs"
+                cmd[#cmd + 1] = "/tmp"
+            end
             if policy.net == true then
                 cmd[#cmd + 1] = "--share-net"
             end
-            for _, ro in ipairs(util.uniq(policy.ro_binds or {})) do
+            local roList = util.uniq(policy.ro_binds or {})
+            table.sort(roList)
+            for _, ro in ipairs(roList) do
+                validate_abs_path(ro, "ro_bind")
                 if fs.exists(ro) then
                     cmd[#cmd + 1] = "--ro-bind"
                     cmd[#cmd + 1] = ro
                     cmd[#cmd + 1] = ro
                 end
             end
-            for _, rw in ipairs(util.uniq(policy.rw_binds or {})) do
+            local rwList = util.uniq(policy.rw_binds or {})
+            table.sort(rwList)
+            for _, rw in ipairs(rwList) do
+                validate_abs_path(rw, "rw_bind")
                 if fs.exists(rw) then
                     cmd[#cmd + 1] = "--bind"
                     cmd[#cmd + 1] = rw
                     cmd[#cmd + 1] = rw
                 end
             end
+            if type(policy.env) == "table" then
+                if policy.clear_env ~= false then
+                    cmd[#cmd + 1] = "--clearenv"
+                end
+                local ekeys = {}
+                for k in pairs(policy.env) do
+                    if type(k) == "string" and k ~= "" then ekeys[#ekeys + 1] = k end
+                end
+                table.sort(ekeys)
+                for _, k in ipairs(ekeys) do
+                    cmd[#cmd + 1] = "--setenv"
+                    cmd[#cmd + 1] = k
+                    cmd[#cmd + 1] = tostring(policy.env[k])
+                end
+            end
             if policy.cwd and policy.cwd ~= "" then
+                validate_abs_path(policy.cwd, "cwd")
                 cmd[#cmd + 1] = "--chdir"
                 cmd[#cmd + 1] = policy.cwd
             end
             cmd[#cmd + 1] = "--"
-            for _, a in ipairs(argv or {}) do cmd[#cmd + 1] = tostring(a) end
+            for _, a in ipairs(argv) do cmd[#cmd + 1] = tostring(a) end
             return cmd
         end
 

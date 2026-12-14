@@ -1,0 +1,23 @@
+schema: 2
+port: ports/openssh--openssh/libssh
+version: "9.9p2"
+version_range: "8.0.0..12.99.99"
+license: "BSD-2-Clause"
+homepage: "https://www.openssh.com/"
+description: "Thin-assembled OpenSSH libssh.a merging sshbuf + crypto-kex + protocol atoms (ZERO C recompilation)"
+abi_surface: c
+default_mode: source
+modes:
+  source:
+    build_dependencies:
+      - "plugins/recipe"
+      - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
+      - port: "ports/openssh--openssh/sshbuf"
+        profile: target
+      - port: "ports/openssh--openssh/crypto-kex"
+        profile: target
+      - port: "ports/openssh--openssh/protocol"
+        profile: target
+    runtime_dependencies: []
+features: {}

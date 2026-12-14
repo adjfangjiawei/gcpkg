@@ -7,6 +7,7 @@ provides:
   - "@libc:musl"
 when:
   os: "linux"
+artifact_profile: none
 cache_impact: build
 permissions:
   fs_read:

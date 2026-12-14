@@ -6,6 +6,7 @@ provides:
   - "@store:local"
   - "@store:file"
 default_provider: true
+artifact_profile: none
 cache_impact: transport
 plugin:
   entry: "plugin.lua"

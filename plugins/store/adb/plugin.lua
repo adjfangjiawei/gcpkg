@@ -12,13 +12,14 @@ return {
     init = function(scope, _)
         local fs = scope:fs()
         local adbDep = scope:dep("ports/android-platform-tools")
+        local txSeq = 0
 
         local function adb_bin()
             if adbDep and type(adbDep.bin_map) == "table" and adbDep.bin_map.adb then
                 return adbDep.bin_map.adb
             end
             if adbDep and adbDep.prefix then
-                for _, name in ipairs({ "adb", "adb.exe" }) do
+                for _, name in ipairs({ "adb", "adb.exe", "adb.cmd" }) do
                     local cand = util.join(adbDep.prefix, "bin", name)
                     if fs.isfile(cand) then return cand end
                 end
@@ -30,6 +31,7 @@ return {
             local s = tostring(raw or "")
             local serial, path = s:match("^adb://([^/]+)(/.*)$")
             if serial and path then
+                if serial:sub(1, 1) == "-" then return nil end
                 return {
                     kind = "remote", scheme = "adb",
                     serial = serial, host = serial,
@@ -42,6 +44,9 @@ return {
         local function adb_argv(target, rest)
             local cmd = { adb_bin() }
             if target.serial and target.serial ~= "default" then
+                if target.serial:sub(1, 1) == "-" then
+                    error("E_INVALID_ADB_SERIAL: flag-like ADB serial '" .. tostring(target.serial) .. "'")
+                end
                 cmd[#cmd + 1] = "-s"
                 cmd[#cmd + 1] = target.serial
             end
@@ -78,7 +83,11 @@ return {
         end
 
         local function inspect_manifest(target, pkgSpec)
-            local p = target.path .. "/manifest/" .. tostring(pkgSpec) .. ".json"
+            local key = tostring(pkgSpec or "")
+            if key == "" or key:find("/", 1, true) or key:find("\\", 1, true) or key:find("..", 1, true) then
+                error("E_ADB_INVALID_KEY: invalid manifest key '" .. key .. "'")
+            end
+            local p = target.path .. "/manifest/" .. key .. ".json"
             local out, code = scope:capture(adb_argv(target, { "shell", "cat " .. shquote(p) .. " 2>/dev/null" }), { clean_env = true })
             if code ~= 0 or not out or out == "" then return nil end
             local ok, doc = pcall(json.decode, out)
@@ -87,34 +96,48 @@ return {
 
         local function push(stageDir, dstTarget, opts)
             opts = opts or {}
-            local tx = "tx-" .. tostring(os.time())
+            txSeq = txSeq + 1
+            local tx = "tx-" .. tostring(os.time()) .. "-" .. tostring(txSeq) .. "-" .. tostring(math.random(100000, 999999))
             local incoming = dstTarget.path .. "/.gcpkg/incoming/" .. tx
             scope:exec(adb_argv(dstTarget, {
                 "shell", "mkdir -p " .. shquote(incoming) .. " " .. shquote(dstTarget.path .. "/pkg") .. " " .. shquote(dstTarget.path .. "/manifest"),
             }), { clean_env = true })
-            for _, sub in ipairs({ "pkg", "manifest" }) do
-                local loc = util.join(stageDir, sub)
-                if fs.isdir(loc) then
-                    scope:exec(adb_argv(dstTarget, { "push", loc, incoming .. "/" }), { log = opts.log, clean_env = true })
+            local okPush, errPush = pcall(function()
+                for _, sub in ipairs({ "pkg", "manifest" }) do
+                    local loc = util.join(stageDir, sub)
+                    if fs.isdir(loc) then
+                        scope:exec(adb_argv(dstTarget, { "push", loc, incoming .. "/" }), { log = opts.log, clean_env = true })
+                    end
                 end
+                scope:exec(adb_argv(dstTarget, {
+                    "shell",
+                    "set -e; "
+                    .. "for p in " .. shquote(incoming .. "/pkg") .. "/*; do [ -e \"$p\" ] || continue; "
+                    .. "k=$(basename \"$p\"); rm -rf " .. shquote(dstTarget.path .. "/pkg/") .. "\"$k\"; "
+                    .. "mv \"$p\" " .. shquote(dstTarget.path .. "/pkg/") .. "\"$k\"; done; "
+                    .. "for m in " .. shquote(incoming .. "/manifest") .. "/*.json; do [ -f \"$m\" ] || continue; "
+                    .. "mv \"$m\" " .. shquote(dstTarget.path .. "/manifest/") .. "\"$(basename \"$m\")\"; done; "
+                    .. "rm -rf " .. shquote(incoming),
+                }), { clean_env = true })
+            end)
+            if not okPush then
+                pcall(function()
+                    scope:exec(adb_argv(dstTarget, { "shell", "rm -rf " .. shquote(incoming) }), { check = false, clean_env = true })
+                end)
+                error(errPush)
             end
-            scope:exec(adb_argv(dstTarget, {
-                "shell",
-                "for p in " .. shquote(incoming .. "/pkg") .. "/*; do [ -e \"$p\" ] || continue; "
-                .. "k=$(basename \"$p\"); rm -rf " .. shquote(dstTarget.path .. "/pkg/") .. "\"$k\"; "
-                .. "mv \"$p\" " .. shquote(dstTarget.path .. "/pkg/") .. "\"$k\"; done; "
-                .. "for m in " .. shquote(incoming .. "/manifest") .. "/*.json; do [ -f \"$m\" ] || continue; "
-                .. "mv \"$m\" " .. shquote(dstTarget.path .. "/manifest/") .. "\"$(basename \"$m\")\"; done; "
-                .. "rm -rf " .. shquote(incoming),
-            }), { clean_env = true })
             return true
         end
 
         local function pull(srcTarget, dstRoot, opts)
             fs.mkdirs(dstRoot)
             for _, sub in ipairs({ "pkg", "manifest" }) do
-                scope:exec(adb_argv(srcTarget, { "pull", srcTarget.path .. "/" .. sub, dstRoot }),
-                           { log = opts and opts.log, check = false, clean_env = true })
+                local remoteSub = srcTarget.path .. "/" .. sub
+                local _, chkCode = scope:capture(adb_argv(srcTarget, { "shell", "[ -d " .. shquote(remoteSub) .. " ]" }), { clean_env = true })
+                if chkCode == 0 then
+                    scope:exec(adb_argv(srcTarget, { "pull", remoteSub, dstRoot }),
+                               { log = opts and opts.log, check = true, clean_env = true })
+                end
             end
             return true
         end

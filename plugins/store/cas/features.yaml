@@ -5,6 +5,7 @@ description: "Content-Addressable chunked delta Store sync protocol (@store:cas)
 provides:
   - "@store:cas"
 default_provider: true
+artifact_profile: none
 cache_impact: transport
 plugin:
   entry: "plugin.lua"

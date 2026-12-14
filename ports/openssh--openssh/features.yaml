@@ -4,7 +4,8 @@ version: "9.9p2"
 version_range: "8.0.0..12.99.99"
 license: "BSD-2-Clause"
 homepage: "https://www.openssh.com/"
-description: "OpenSSH portable client and key management CLI suite (ssh, scp, sftp, ssh-keygen)"
+description: "OpenSSH portable client and key management CLI suite umbrella (zero-rebuild composition of atomic ssh/scp/sftp/ssh-keygen/ssh-agent or OS channels)"
+abi_surface: tool
 exports_link_artifacts: false
 default_mode: external
 modes:
@@ -29,15 +30,42 @@ modes:
     channel:
       provider: "plugins/channels/apt"
       package: "openssh-client"
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/dnf"
+      package: "openssh-clients"
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/brew"
+      package: "openssh"
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pacman"
+      package: "openssh"
   source:
-    source:
-      url: "https://cdn.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-9.9p2.tar.gz"
-      strip: 1
-    build_dependencies:
-      - "plugins/acquire/http-tar"
-      - "plugins/systems/autotools[minimal]"
-      - "plugins/recipe"
+    build_dependencies: ["plugins/recipe"]
     runtime_dependencies:
-      - "ports/openssl"
-      - "ports/zlib--madler"
+      - "ports/openssh--openssh/ssh[mode=source]"
+      - "ports/openssh--openssh/scp[mode=source]"
+      - "ports/openssh--openssh/sftp[mode=source]"
+      - "ports/openssh--openssh/ssh-keygen[mode=source]"
+      - "ports/openssh--openssh/ssh-agent[mode=source]"
 features: {}

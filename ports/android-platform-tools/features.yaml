@@ -5,6 +5,7 @@ version_range: "30.0.0..40.99.99"
 license: "Apache-2.0"
 homepage: "https://developer.android.com/tools/releases/platform-tools"
 description: "Android SDK Platform-Tools CLI (adb, fastboot) for Android device store & deployment"
+abi_surface: tool
 exports_link_artifacts: false
 default_mode: external
 modes:
@@ -34,11 +35,13 @@ modes:
   binary:
     when: { os: "linux", arch: "x86_64" }
     source:
-      url: "https://dl.google.com/android/repository/platform-tools-latest-linux.zip"
+      url: "https://dl.google.com/android/repository/platform-tools_r35.0.2-linux.zip"
+      sha256: "acfdcccb123a8718c46c46c059b2f621140194e5ec1ac9d81715be3d6ab6cd0a"
       strip: 1
     build_dependencies:
       - "@http"
       - "@container:zip"
       - "plugins/acquire/source-acquire"
+      - "plugins/recipe"
     runtime_dependencies: []
 features: {}

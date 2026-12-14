@@ -6,6 +6,7 @@ provides:
   - "@store:ws"
   - "@store:wss"
 default_provider: true
+abi_surface: c
 cache_impact: transport
 permissions:
   net: true

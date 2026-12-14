@@ -1,0 +1,445 @@
+# Declarative platform capability macros for `ports/openssh--openssh` v9.9p2 (ZERO Autotools `./configure`!).
+schema: 1
+macros:
+  # Package & OpenSSL 3.x / zlib capabilities (all POSIX targets)
+  PACKAGE_NAME: '"OpenSSH"'
+  PACKAGE_TARNAME: '"openssh"'
+  PACKAGE_VERSION: '"Portable"'
+  PACKAGE_STRING: '"OpenSSH Portable"'
+  STDC_HEADERS: 1
+  WITH_OPENSSL: 1
+  WITH_ZLIB: 1
+  HAVE_LIBZ: 1
+  OPENSSL_HAS_ECC: 1
+  OPENSSL_HAS_ED25519: 1
+  OPENSSL_HAS_NISTP256: 1
+  OPENSSL_HAS_NISTP384: 1
+  OPENSSL_HAS_NISTP521: 1
+  HAVE_OPENSSL_VERSION: 1
+  HAVE_OPENSSL_VERSION_NUM: 1
+  HAVE_BN_IS_PRIME_EX: 1
+  HAVE_EC_KEY_METHOD_NEW: 1
+  HAVE_EVP_CHACHA20: 1
+  HAVE_EVP_CIPHER_CTX_GET_IV: 1
+  HAVE_EVP_CIPHER_CTX_GET_UPDATED_IV: 1
+  HAVE_EVP_CIPHER_CTX_SET_IV: 1
+  HAVE_EVP_DIGESTFINAL_EX: 1
+  HAVE_EVP_DIGESTINIT_EX: 1
+  HAVE_EVP_DIGESTSIGN: 1
+  HAVE_EVP_DIGESTVERIFY: 1
+  HAVE_EVP_PKEY_GET_RAW_PRIVATE_KEY: 1
+  HAVE_EVP_PKEY_GET_RAW_PUBLIC_KEY: 1
+  HAVE_EVP_SHA256: 1
+  HAVE_EVP_SHA384: 1
+  HAVE_EVP_SHA512: 1
+  HAVE_RSA_GENERATE_KEY_EX: 1
+  HAVE_RSA_GET_DEFAULT_METHOD: 1
+  HAVE_DECL_OPENSSL_IS_BORINGSSL: 0
+  HAVE_DECL_OPENSSL_NO_DSA: 0
+  DISABLE_LASTLOG: 1
+  DISABLE_UTMP: 1
+  DISABLE_UTMPX: 1
+  DISABLE_WTMP: 1
+  DISABLE_WTMPX: 1
+  DISABLE_SHADOW: 1
+  VARIABLE_DECLARATION_AFTER_CODE: 1
+  VARIABLE_LENGTH_ARRAYS: 1
+  HAVE___func__: 1
+  HAVE___FUNCTION__: 1
+  HAVE_VA_COPY: 1
+  HAVE___VA_COPY: 1
+  HAVE_CONTROL_IN_MSGHDR: 1
+  HAVE_DEV_PTMX: 1
+  HAVE_DLOPEN: 1
+  HAVE_LIBDL: 1
+  USE_PIPES: 1
+  _FILE_OFFSET_BITS: 64
+  SIZEOF_SHORT_INT: 2
+  SIZEOF_INT: 4
+  SIZEOF_LONG_LONG_INT: 8
+  SIZEOF_LONG_INT:
+    bits=64: 8
+    default: 4
+  SIZEOF_TIME_T:
+    bits=64: 8
+    default: 4
+
+  # Standard POSIX headers
+  HAVE_DIRENT_H: 1
+  HAVE_ERR_H: 1
+  HAVE_FCNTL_H: 1
+  HAVE_FNMATCH_H: 1
+  HAVE_GETOPT_H: 1
+  HAVE_GLOB_H: 1
+  HAVE_IFADDRS_H: 1
+  HAVE_INTTYPES_H: 1
+  HAVE_LANGINFO_H: 1
+  HAVE_LIBGEN_H: 1
+  HAVE_LIMITS_H: 1
+  HAVE_LOCALE_H: 1
+  HAVE_NETDB_H: 1
+  HAVE_PATHS_H: 1
+  HAVE_POLL_H: 1
+  HAVE_STDDEF_H: 1
+  HAVE_STDINT_H: 1
+  HAVE_STDIO_H: 1
+  HAVE_STDLIB_H: 1
+  HAVE_STRINGS_H: 1
+  HAVE_STRING_H: 1
+  HAVE_SYS_FILE_H: 1
+  HAVE_SYS_MMAN_H: 1
+  HAVE_SYS_MOUNT_H: 1
+  HAVE_SYS_PARAM_H: 1
+  HAVE_SYS_POLL_H: 1
+  HAVE_SYS_SELECT_H: 1
+  HAVE_SYS_STATVFS_H: 1
+  HAVE_SYS_STAT_H: 1
+  HAVE_SYS_SYSLOG_H: 1
+  HAVE_SYS_TIME_H: 1
+  HAVE_SYS_TYPES_H: 1
+  HAVE_SYS_UN_H: 1
+  HAVE_TIME_H: 1
+  HAVE_UNISTD_H: 1
+  HAVE_UTIME_H: 1
+  HAVE_WCHAR_H: 1
+
+  # OS-specific headers
+  HAVE_ENDIAN_H:
+    os=linux: 1
+    os=freebsd: 1
+    default: false
+  HAVE_FEATURES_H:
+    os=linux: 1
+    default: false
+  HAVE_ELF_H:
+    os=linux: 1
+    os=freebsd: 1
+    default: false
+  HAVE_PTY_H:
+    os=linux: 1
+    default: false
+  HAVE_UTIL_H:
+    os=macos: 1
+    default: false
+  HAVE_LIBUTIL_H:
+    os=freebsd: 1
+    default: false
+  HAVE_SYS_PRCTL_H:
+    os=linux: 1
+    default: false
+  HAVE_SYS_RANDOM_H:
+    os=linux: 1
+    os=freebsd: 1
+    default: false
+  HAVE_SYS_SYSMACROS_H:
+    os=linux: 1
+    default: false
+  HAVE_SYS_VFS_H:
+    os=linux: 1
+    default: false
+  HAVE_LINUX_IF_TUN_H:
+    os=linux: 1
+    default: false
+  HAVE_SYS_CDEFS_H:
+    os=linux: 1
+    os=macos: 1
+    os=freebsd: 1
+    default: false
+  HAVE_VIS_H:
+    os=macos: 1
+    os=freebsd: 1
+    default: false
+  HAVE_READPASSPHRASE_H:
+    os=macos: 1
+    os=freebsd: 1
+    default: false
+
+  # Standard POSIX types & structs
+  HAVE_CLOCK_T: 1
+  HAVE_FSBLKCNT_T: 1
+  HAVE_FSFILCNT_T: 1
+  HAVE_IN_ADDR_T: 1
+  HAVE_IN_PORT_T: 1
+  HAVE_INT64_T: 1
+  HAVE_INTMAX_T: 1
+  HAVE_INTXX_T: 1
+  HAVE_MODE_T: 1
+  HAVE_NFDS_T: 1
+  HAVE_PID_T: 1
+  HAVE_SA_FAMILY_T: 1
+  HAVE_SIG_ATOMIC_T: 1
+  HAVE_SIZE_T: 1
+  HAVE_SSIZE_T: 1
+  HAVE_SS_FAMILY_IN_SS: 1
+  HAVE_STRUCT_ADDRINFO: 1
+  HAVE_STRUCT_IN6_ADDR: 1
+  HAVE_STRUCT_PASSWD_PW_GECOS: 1
+  HAVE_STRUCT_POLLFD_FD: 1
+  HAVE_STRUCT_SOCKADDR_IN6: 1
+  HAVE_STRUCT_SOCKADDR_IN6_SIN6_SCOPE_ID: 1
+  HAVE_STRUCT_SOCKADDR_STORAGE: 1
+  HAVE_STRUCT_STAT_ST_BLKSIZE: 1
+  HAVE_STRUCT_STAT_ST_MTIME: 1
+  HAVE_STRUCT_STAT_ST_MTIM:
+    os=linux: 1
+    os=freebsd: 1
+    default: false
+  HAVE_STRUCT_TIMESPEC: 1
+  HAVE_STRUCT_TIMEVAL: 1
+  HAVE_UINTMAX_T: 1
+  HAVE_UINTXX_T: 1
+  HAVE_UNSIGNED_LONG_LONG: 1
+  HAVE_LONG_DOUBLE: 1
+  HAVE_LONG_LONG: 1
+  HAVE_U_CHAR: 1
+  HAVE_U_INT: 1
+  HAVE_U_INT64_T: 1
+  HAVE_U_INTXX_T: 1
+  SOCK_HAS_LEN:
+    os=macos: 1
+    os=freebsd: 1
+    default: false
+  HAVE_STRUCT_PASSWD_PW_CHANGE:
+    os=macos: 1
+    os=freebsd: 1
+    default: false
+  HAVE_STRUCT_PASSWD_PW_CLASS:
+    os=macos: 1
+    os=freebsd: 1
+    default: false
+  HAVE_STRUCT_PASSWD_PW_EXPIRE:
+    os=macos: 1
+    os=freebsd: 1
+    default: false
+
+  # Standard POSIX declarations
+  HAVE_DECL_AI_NUMERICSERV: 1
+  HAVE_DECL_BZERO: 1
+  HAVE_DECL_FTRUNCATE: 1
+  HAVE_DECL_GLOB_NOMATCH: 1
+  HAVE_DECL_HOWMANY: 1
+  HAVE_DECL_H_ERRNO: 1
+  HAVE_DECL_MAXSYMLINKS: 1
+  HAVE_DECL_MEMMEM: 1
+  HAVE_DECL_NFDBITS: 1
+  HAVE_DECL_OFFSETOF: 1
+  HAVE_DECL_O_NONBLOCK: 1
+  HAVE_DECL_READV: 1
+  HAVE_DECL_SHUT_RD: 1
+  HAVE_DECL_UINT32_MAX: 1
+  HAVE_DECL_WRITEV: 1
+  HAVE_CONST_GAI_STRERROR_PROTO: 1
+  GETPGRP_VOID: 1
+
+  # Standard POSIX functions
+  HAVE_ASPRINTF: 1
+  HAVE_BASENAME: 1
+  HAVE_BCOPY: 1
+  HAVE_BZERO: 1
+  HAVE_CALLOC: 1
+  HAVE_CLOCK: 1
+  HAVE_CLOCK_GETTIME: 1
+  HAVE_DAEMON: 1
+  HAVE_DIRFD: 1
+  HAVE_DIRNAME: 1
+  HAVE_ERR: 1
+  HAVE_ERRX: 1
+  HAVE_FCHMOD: 1
+  HAVE_FCHMODAT: 1
+  HAVE_FCHOWN: 1
+  HAVE_FCHOWNAT: 1
+  HAVE_FLOCK: 1
+  HAVE_FNMATCH: 1
+  HAVE_FREEADDRINFO: 1
+  HAVE_FSTATFS: 1
+  HAVE_FSTATVFS: 1
+  HAVE_FUTIMES: 1
+  HAVE_GAI_STRERROR: 1
+  HAVE_GETADDRINFO: 1
+  HAVE_GETCWD: 1
+  HAVE_GETGROUPLIST: 1
+  HAVE_GETLINE: 1
+  HAVE_GETNAMEINFO: 1
+  HAVE_GETOPT: 1
+  HAVE_GETPAGESIZE: 1
+  HAVE_GETPGID: 1
+  HAVE_GETPGRP: 1
+  HAVE_GETRLIMIT: 1
+  HAVE_GETSID: 1
+  HAVE_GETTIMEOFDAY: 1
+  HAVE_GLOB: 1
+  HAVE_INET_ATON: 1
+  HAVE_INET_NTOA: 1
+  HAVE_INET_NTOP: 1
+  HAVE_ISBLANK: 1
+  HAVE_KILLPG: 1
+  HAVE_LLABS: 1
+  HAVE_LOCALTIME_R: 1
+  HAVE_MALLOC: 1
+  HAVE_MBLEN: 1
+  HAVE_MBTOWC: 1
+  HAVE_MEMMEM: 1
+  HAVE_MEMMOVE: 1
+  HAVE_MKDTEMP: 1
+  HAVE_NANOSLEEP: 1
+  HAVE_NL_LANGINFO: 1
+  HAVE_OPENPTY: 1
+  HAVE_POLL: 1
+  HAVE_PSELECT: 1
+  HAVE_RAISE: 1
+  HAVE_REALLOC: 1
+  HAVE_REALPATH: 1
+  HAVE_RECVMSG: 1
+  HAVE_RLIMIT_NPROC: 1
+  HAVE_RRESVPORT_AF: 1
+  HAVE_SENDMSG: 1
+  HAVE_SETEGID: 1
+  HAVE_SETENV: 1
+  HAVE_SETEUID: 1
+  HAVE_SETGROUPS: 1
+  HAVE_SETLINEBUF: 1
+  HAVE_SETREGID: 1
+  HAVE_SETREUID: 1
+  HAVE_SETRLIMIT: 1
+  HAVE_SETSID: 1
+  HAVE_SETVBUF: 1
+  HAVE_SIGACTION: 1
+  HAVE_SNPRINTF: 1
+  HAVE_SOCKETPAIR: 1
+  HAVE_STATFS: 1
+  HAVE_STATVFS: 1
+  HAVE_STRCASESTR: 1
+  HAVE_STRDUP: 1
+  HAVE_STRERROR: 1
+  HAVE_STRFTIME: 1
+  HAVE_STRNDUP: 1
+  HAVE_STRNLEN: 1
+  HAVE_STRPTIME: 1
+  HAVE_STRSEP: 1
+  HAVE_STRSIGNAL: 1
+  HAVE_STRTOLL: 1
+  HAVE_STRTOUL: 1
+  HAVE_STRTOULL: 1
+  HAVE_SYSCONF: 1
+  HAVE_TCGETPGRP: 1
+  HAVE_TCSENDBREAK: 1
+  HAVE_TIME: 1
+  HAVE_TIMEGM: 1
+  HAVE_TRUNCATE: 1
+  HAVE_UNSETENV: 1
+  HAVE_USLEEP: 1
+  HAVE_UTIMENSAT: 1
+  HAVE_UTIMES: 1
+  HAVE_VASPRINTF: 1
+  HAVE_VSNPRINTF: 1
+  HAVE_WAITPID: 1
+  HAVE_WARN: 1
+  HAVE_WCWIDTH: 1
+
+  # OS-specific functions (avoid conflicting declarations with openbsd-compat!)
+  HAVE_PRCTL:
+    os=linux: 1
+    default: false
+  HAVE_PPOLL:
+    os=linux: 1
+    os=freebsd: 1
+    default: false
+  HAVE_SO_PEERCRED:
+    os=linux: 1
+    default: false
+  HAVE_SETRESGID:
+    os=linux: 1
+    os=freebsd: 1
+    default: false
+  HAVE_SETRESUID:
+    os=linux: 1
+    os=freebsd: 1
+    default: false
+  HAVE_GETRANDOM:
+    os=linux: 1
+    os=freebsd: 1
+    default: false
+  HAVE_GETENTROPY:
+    os=linux: 1
+    os=macos: 1
+    os=freebsd: 1
+    default: false
+  HAVE_DECL_GETENTROPY:
+    os=linux: 1
+    os=macos: 1
+    os=freebsd: 1
+    default: false
+  HAVE_EXPLICIT_BZERO:
+    os=linux: 1
+    os=freebsd: 1
+    default: false
+  HAVE_MEMSET_S:
+    os=macos: 1
+    default: false
+  HAVE_ARC4RANDOM:
+    os=macos: 1
+    os=freebsd: 1
+    default: false
+  HAVE_ARC4RANDOM_BUF:
+    os=macos: 1
+    os=freebsd: 1
+    default: false
+  HAVE_ARC4RANDOM_UNIFORM:
+    os=macos: 1
+    os=freebsd: 1
+    default: false
+  HAVE_STRLCAT:
+    os=macos: 1
+    os=freebsd: 1
+    default: false
+  HAVE_STRLCPY:
+    os=macos: 1
+    os=freebsd: 1
+    default: false
+  HAVE_STRMODE:
+    os=macos: 1
+    os=freebsd: 1
+    default: false
+  HAVE_STRTONUM:
+    os=freebsd: 1
+    default: false
+  HAVE_GETPEEREID:
+    os=macos: 1
+    os=freebsd: 1
+    default: false
+  HAVE_DECL_GETPEEREID:
+    os=macos: 1
+    os=freebsd: 1
+    default: false
+  HAVE_READPASSPHRASE:
+    os=macos: 1
+    os=freebsd: 1
+    default: false
+  HAVE_CLOSEFROM:
+    os=freebsd: 1
+    default: false
+  HAVE_SETPROCTITLE:
+    os=freebsd: 1
+    default: false
+  HAVE_SIGHANDLER_T:
+    os=linux: 1
+    default: false
+  HAVE___PROGNAME:
+    os=linux: 1
+    os=macos: 1
+    os=freebsd: 1
+    default: false
+  SSH_TUN_LINUX:
+    os=linux: 1
+    default: false
+  SSH_TUN_FREEBSD:
+    os=freebsd: 1
+    default: false
+  SSH_TUN_COMPAT_AF:
+    os=linux: 1
+    os=macos: 1
+    os=freebsd: 1
+    default: false
+  SANDBOX_NULL: 1
+  SSH_PRIVSEP_USER: '"nobody"'
+  USER_PATH: '"/usr/bin:/bin:/usr/sbin:/sbin"'
