@@ -1317,6 +1317,10 @@ end
 -- `in_process` native `.so` plugin (if so, MUST execute serially on the main coordinator VM).
 local function requires_main_vm(node, installedMap, allStoreManifests)
     local seen = {}
+    local function extract_key(rk)
+        if type(rk) == "table" then return rk.output_key or rk.key or rk.manifest_key end
+        return rk
+    end
     local function check_manifest(dm)
         if not dm or not dm.key or seen[dm.key] then return false end
         seen[dm.key] = true
@@ -1328,7 +1332,12 @@ local function requires_main_vm(node, installedMap, allStoreManifests)
         end
         if allStoreManifests then
             for _, rk in ipairs(dm.runtime_deps or {}) do
-                if check_manifest(allStoreManifests[rk]) then return true end
+                local k = extract_key(rk)
+                if k and check_manifest(allStoreManifests[k]) then return true end
+            end
+            for _, ck in ipairs(dm.consume_deps or {}) do
+                local k = extract_key(ck)
+                if k and check_manifest(allStoreManifests[k]) then return true end
             end
         end
         return false
@@ -1338,6 +1347,8 @@ local function requires_main_vm(node, installedMap, allStoreManifests)
     end
     return false
 end
+
+M.requires_main_vm = requires_main_vm
 
 -- Worker VM entry point invoked by C++ Scheduler `parallel_dag` / `parallel_map`.
 function M._worker_install_node(payload)
@@ -1449,7 +1460,11 @@ function M.install(st, requests, opts)
                     local results = gcpkg.sys.parallel_map(items, "gcpkg.port", "_worker_install_node", {
                         init_module = "gcpkg.worker_init",
                         init_fn = "init",
-                        shared = { store_root = st.root },
+                        shared = {
+                            store_root = st.root,
+                            allow_roots = paths.roots,
+                            manifest_keys = util.keys(allNow),
+                        },
                         jobs = jobs,
                     })
                     for idx, node in ipairs(readyParallel) do

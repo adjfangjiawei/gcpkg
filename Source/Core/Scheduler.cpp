@@ -111,11 +111,16 @@ ExecOptions parseExecTask(lua_State* L, int idx) {
     o.capture = optFieldBool(L, idx, "capture", false);
     o.merge_stderr = optFieldBool(L, idx, "merge_stderr", false);
     o.clean_env = optFieldBool(L, idx, "clean_env", false);
+    o.new_pgroup = optFieldBool(L, idx, "new_pgroup", true);
     o.quiet = optFieldBool(L, idx, "quiet", false);
     o.cwd = optFieldStr(L, idx, "cwd");
     o.log = optFieldStr(L, idx, "log");
 
     lua_getfield(L, idx, "cmd");
+    if (lua_isnil(L, -1)) {
+        lua_pop(L, 1);
+        lua_getfield(L, idx, "argv");
+    }
     if (lua_istable(L, -1)) {
         lua_Integer n = static_cast<lua_Integer>(lua_rawlen(L, -1));
         for (lua_Integer i = 1; i <= n; ++i) {
