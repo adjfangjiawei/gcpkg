@@ -166,6 +166,11 @@ function M.run_one(st, portSpec, opts)
               .. "' (" .. tostring(manifest.key) .. ") was bound on host '" .. tostring(manifest.host_id)
               .. "' and cannot run on current host '" .. curHostId .. "'")
     end
+    if opts.required_profile and manifest.profile_id and manifest.profile_id ~= "none"
+       and manifest.profile_id ~= opts.required_profile then
+        error("E_PLACEMENT_UNSAT: port '" .. tostring(manifest.name) .. "' (profile=" .. tostring(manifest.profile_id)
+              .. ") cannot be placed on target profile '" .. tostring(opts.required_profile) .. "'")
+    end
     local runPath = resolve_run_entry(manifest)
     if not runPath then
         error("E_PORT_NOT_EXECUTABLE: installed port '" .. tostring(manifest.name)
@@ -189,6 +194,10 @@ function M.run_one(st, portSpec, opts)
                 error("E_RUNTIME_CONTRACT_UNRESOLVED: port '" .. tostring(manifest.name)
                       .. "' requires unresolved runtime_contract '" .. tostring(rc.id or ch)
                       .. "' on host '" .. curHostId .. "' (gcpkg run never builds implicitly)")
+            end
+            if type(hb) == "table" and (hb.satisfied == false or (hb.resolved_system_key and not allManifests[hb.resolved_system_key])) then
+                error("E_RUNTIME_CONTRACT_UNSAT: host binding for runtime_contract '" .. tostring(rc.id or ch)
+                      .. "' on host '" .. curHostId .. "' is unsatisfied: " .. tostring(hb.reason or "missing bound artifact"))
             end
         end
     end

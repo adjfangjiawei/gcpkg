@@ -193,15 +193,20 @@ local TEXT_AUDIT_EXTS = {
     [".h"] = true, [".hpp"] = true, [".txt"] = true,
 }
 
-local function check_staging_path_leak(stageDir, portId)
+local RELOC_META_EXTS = { [".pc"] = true, [".cmake"] = true, [".la"] = true }
+
+local function check_staging_path_leak(stageDir, portId, storeRoot, checkAbsolutePrefix)
     if not stageDir or stageDir == "" or not fs.isdir(stageDir) then return end
     local normStage = stageDir:gsub("\\", "/")
     local altStage = stageDir:gsub("/", "\\")
+    local normStore = storeRoot and tostring(storeRoot):gsub("\\", "/"):gsub("/+$", "") or ""
+    local altStore = normStore:gsub("/", "\\")
     local entries = fs.walk_tree(stageDir) or {}
     for _, e in ipairs(entries) do
         if (e.type or e.kind) == "file" then
             local ext = e.path:match("(%.[^./\\]+)$")
-            if ext and TEXT_AUDIT_EXTS[ext:lower()] then
+            local extLow = ext and ext:lower() or nil
+            if extLow and TEXT_AUDIT_EXTS[extLow] then
                 local full = util.join(stageDir, e.path)
                 local sz = fs.size(full) or 0
                 if sz > 0 and sz <= 1048576 then
@@ -209,6 +214,11 @@ local function check_staging_path_leak(stageDir, portId)
                     if data and (data:find(normStage, 1, true) or (altStage ~= normStage and data:find(altStage, 1, true))) then
                         error("E_STAGING_PATH_LEAK: artifact '" .. tostring(portId) .. "' leaked staging_prefix '"
                               .. normStage .. "' into output file '" .. tostring(e.path) .. "'")
+                    end
+                    if checkAbsolutePrefix and RELOC_META_EXTS[extLow] and normStore ~= "" and data
+                       and (data:find(normStore, 1, true) or (altStore ~= normStore and data:find(altStore, 1, true))) then
+                        error("E_ABSOLUTE_PREFIX_LEAK: portable artifact '" .. tostring(portId) .. "' leaked absolute store prefix '"
+                              .. normStore .. "' into '" .. tostring(e.path) .. "' (use ${pcfiledir} / CMAKE_CURRENT_LIST_DIR)")
                     end
                 end
             end
@@ -1137,9 +1147,10 @@ local function install_single_node(st, node, depManifestMap, opts)
                 local outStage = stageByOutput[outName]
                 local packaged = package_behavior_files(node.dir, outStage, node.doc)
 
-                -- Staging path leak audit (`E_STAGING_PATH_LEAK`, §8.12 Model 1)
+                -- Staging path & portable absolute-prefix leak audit (`E_STAGING_PATH_LEAK` / `E_ABSOLUTE_PREFIX_LEAK`, §8.12 Model 1)
                 if effScope ~= "system" and not (node.doc.raw and node.doc.raw.allow_staging_path == true) then
-                    check_staging_path_leak(outStage, node.port_id)
+                    local checkAbs = (node.mode_def.portable ~= false) and (node.doc.raw and node.doc.raw.strict_relocatable == true)
+                    check_staging_path_leak(outStage, node.port_id, st.root, checkAbs)
                 end
 
                 -- Inspect Observed Artifact ABI and verify `ObservedArtifactABI satisfies DeclaredABIConstraints`!
@@ -1196,7 +1207,13 @@ local function install_single_node(st, node, depManifestMap, opts)
                 })
 
                 -- Allow `post_build` hooks in `buildScope` BEFORE digest computation!
-                buildScope:collect("post_build", ctx, outManifest)
+                local hookResults = buildScope:collect("post_build", ctx, outManifest) or {}
+                for _, hr in ipairs(hookResults) do
+                    if type(hr) == "table" and hr.drift == true then
+                        error("E_RECIPE_DEPENDENCY_DRIFT: undeclared dependency drift detected in '"
+                              .. tostring(node.port_id) .. "': " .. tostring(hr.reason or "observed artifact dependencies exceed declared closure"))
+                    end
+                end
 
                 -- Post-build `ObservedABI satisfies DeclaredABI` verification (§8.11 Contract 1)
                 if #buildScope:abi_axes() > 0 then
@@ -1781,6 +1798,10 @@ function M.uninstall(st, targets, opts)
                     local pkgs = (type(hp) == "table" and type(hp.referenced_packages) == "table" and #hp.referenced_packages > 0)
                                  and hp.referenced_packages
                                  or ((type(hp) == "table" and hp.requested_packages) or { m.name or key })
+                    if opts.strict_purge_host then
+                        error("E_HOST_PACKAGE_NOT_OWNED: refusing --strict-purge-host on non-gcpkg-owned host package(s): "
+                              .. table.concat(pkgs, ", "))
+                    end
                     for _, pkg in ipairs(pkgs) do
                         hostKeptSafe[#hostKeptSafe + 1] = {
                             channel = ch,
@@ -1879,6 +1900,10 @@ function M.uninstall(st, targets, opts)
                 end
                 for _, item in ipairs(res.kept or {}) do
                     if type(item) == "table" then
+                        if opts.strict_purge_host then
+                            error("E_HOST_PACKAGE_PROTECTED: refusing --strict-purge-host for protected host package '"
+                                  .. tostring(item.package or item.name or "") .. "': " .. tostring(item.reason or "protected"))
+                        end
                         hostKeptSafe[#hostKeptSafe + 1] = {
                             channel = chId,
                             package = tostring(item.package or item.name or ""),

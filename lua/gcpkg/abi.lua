@@ -100,14 +100,22 @@ function M.declared_constraints(scope, facts, requiredAxes)
 
     if type(requiredAxes) == "table" then
         local missing = {}
+        local missingFacts = {}
         for _, reqAx in ipairs(requiredAxes) do
-            if not verifiedAxes[tostring(reqAx)] then
-                missing[#missing + 1] = tostring(reqAx)
+            local axName = tostring(reqAx)
+            if not verifiedAxes[axName] then
+                missing[#missing + 1] = axName
+            elseif identityParts[axName] == nil then
+                missingFacts[#missingFacts + 1] = axName
             end
         end
         if #missing > 0 then
             error("E_PROFILE_INCOMPLETE: required ABI axis plugin(s) not active in scope: "
                   .. table.concat(missing, ", "))
+        end
+        if #missingFacts > 0 then
+            error("E_PROFILE_FACT_REQUIRED: active ABI axis plugin(s) produced no declared fact: "
+                  .. table.concat(missingFacts, ", "))
         end
     end
 

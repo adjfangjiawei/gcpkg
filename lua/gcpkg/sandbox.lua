@@ -226,6 +226,41 @@ function M.synthesize_permissions(requested, storePolicy, userGrant, meta)
     }
 end
 
+-- Prevent privilege escalation through controlled delegation (§8.11 Contract 9):
+-- a delegated child's effective permissions MUST NOT exceed the parent's effective permissions.
+function M.assert_no_escalation(parentEff, childEff, ownerId)
+    parentEff = type(parentEff) == "table" and parentEff or {}
+    childEff = type(childEff) == "table" and childEff or {}
+    if childEff.exec == true and parentEff.exec == false then
+        error("E_PERMISSION_ESCALATION: delegated '" .. tostring(ownerId or "child") .. "' cannot gain exec=true")
+    end
+    if childEff.net == true and parentEff.net ~= true then
+        error("E_PERMISSION_ESCALATION: delegated '" .. tostring(ownerId or "child") .. "' cannot gain net=true")
+    end
+    if childEff.host_mutate == true and parentEff.host_mutate ~= true then
+        error("E_PERMISSION_ESCALATION: delegated '" .. tostring(ownerId or "child") .. "' cannot gain host_mutate=true")
+    end
+    local pRank = ISOLATION_RANK[parentEff.isolation] or 0
+    local cRank = ISOLATION_RANK[childEff.isolation] or 0
+    if pRank > 0 and cRank < pRank then
+        error("E_PERMISSION_ESCALATION: delegated '" .. tostring(ownerId or "child")
+              .. "' weakened isolation (" .. tostring(childEff.isolation) .. " < " .. tostring(parentEff.isolation) .. ")")
+    end
+    return true
+end
+
+-- Check whether a policy-allowed capability still requires explicit user grant (§8.11 Contract 9).
+function M.require_grant(reqPerms, polPerms, usrGrant, capName, ownerId)
+    reqPerms = type(reqPerms) == "table" and reqPerms or {}
+    polPerms = type(polPerms) == "table" and polPerms or {}
+    usrGrant = type(usrGrant) == "table" and usrGrant or {}
+    if reqPerms[capName] == true and polPerms[capName] ~= false and usrGrant[capName] ~= true then
+        error("E_PERMISSION_GRANT_REQUIRED: '" .. tostring(ownerId or "port")
+              .. "' requires explicit user grant for capability '" .. tostring(capName) .. "'")
+    end
+    return true
+end
+
 -- Verify TrustedMechanismProvider (§8.11 Contract 9):
 --   Installed ∧ IntegrityVerified ∧ ExplicitlyTrustedForRole ∧ RuntimeCompatible ∧ PolicyAccepted
 --   plus recursive verification of its entire runtime execution dependency closure!

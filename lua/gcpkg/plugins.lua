@@ -359,15 +359,15 @@ function M.load_from_manifest(scope, manifest, expectedRef)
         error("E_PLUGIN_NOT_INSTALLED: manifest '" .. tostring(manifest.key) .. "' does not declare a native_plugin")
     end
 
-    -- ImmutableOutputRef integrity check (§8.11 Contract 1 / P0-05)
+    -- ImmutableOutputRef integrity check (§8.11 Contract 1 / P0-05; rejects nil-digest bypass!)
     if type(expectedRef) == "table" then
-        if expectedRef.expected_content_digest and manifest.content_digest
-           and expectedRef.expected_content_digest ~= manifest.content_digest then
+        local expContent = expectedRef.expected_content_digest or expectedRef.content_digest
+        if expContent and manifest.content_digest ~= expContent then
             error("E_ARTIFACT_CONTENT_CONFLICT: native plugin '" .. tostring(manifest.key)
                   .. "' content_digest mismatch")
         end
-        if expectedRef.expected_manifest_digest and manifest.manifest_digest
-           and expectedRef.expected_manifest_digest ~= manifest.manifest_digest then
+        local expManifest = expectedRef.expected_manifest_digest or expectedRef.manifest_digest
+        if expManifest and manifest.manifest_digest ~= expManifest then
             error("E_ARTIFACT_CONTENT_CONFLICT: native plugin '" .. tostring(manifest.key)
                   .. "' manifest_digest mismatch")
         end
@@ -393,7 +393,7 @@ function M.load_from_manifest(scope, manifest, expectedRef)
         local hostFacts = abi.probe_host(scope)
         local cmp = abi.compare_host(scope, manifest, hostFacts)
         if not cmp.compatible then
-            error("E_PLUGIN_ABI_MISMATCH: " .. table.concat(cmp.errors, "; "))
+            error("E_PLUGIN_ABI_INCOMPATIBLE: " .. table.concat(cmp.errors, "; "))
         end
     end
 

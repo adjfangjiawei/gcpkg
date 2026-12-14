@@ -360,7 +360,8 @@ function M.commit_staged(st, key, stagePrefix, manifest, opts)
                 fs.rm(stagePrefix)
                 return finalPrefix, existing
             else
-                error("E_ARTIFACT_CONTENT_CONFLICT: output '" .. tostring(key)
+                local code = (opts.verify_determinism == true) and "E_NONDETERMINISTIC_BUILD" or "E_ARTIFACT_CONTENT_CONFLICT"
+                error(code .. ": output '" .. tostring(key)
                       .. "' already committed with different ContentDigest (existing="
                       .. tostring(existing.content_digest) .. ", new=" .. tostring(manifest.content_digest)
                       .. "); refusing to silently overwrite immutable output")

@@ -1504,6 +1504,9 @@ function M.plan(index, requests, opts)
                 return prevNode
             end
             if visiting[nid] then
+                if capCondState == "unknown" or (solved and solved.pending_facts) then
+                    error("E_FACT_DEPENDENCY_CYCLE: fact provider cycle detected at pending_facts node '" .. nid .. "'")
+                end
                 error("E_DEPENDENCY_CYCLE: cyclic dependency detected at node '" .. nid .. "'")
             end
             visiting[nid] = true

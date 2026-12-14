@@ -9,6 +9,16 @@ return function(scope, tc)
     local fs = scope:fs()
     local M = {}
 
+    function M.assert_supported_recipe(spec)
+        if type(spec) ~= "table" then
+            error("E_RECIPE_PARSE_UNSUPPORTED: atomic recipe spec must be a Lua table")
+        end
+        if spec.recipe_schema ~= nil and tonumber(spec.recipe_schema) ~= 1 and tonumber(spec.recipe_schema) ~= 2 then
+            error("E_RECIPE_PARSE_UNSUPPORTED: unsupported atomic recipe_schema=" .. tostring(spec.recipe_schema))
+        end
+        return true
+    end
+
     function M.parse_semver(s)
         if not s then return nil end
         local clean = tostring(s):gsub("^%s+", ""):gsub("%s+$", ""):gsub("^[vV]", "")
