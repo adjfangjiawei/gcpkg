@@ -1,0 +1,236 @@
+# Pure-platform compile-time configuration macros for `ports/git--git/*` (v2.48.1).
+# Eliminates upstream `Makefile` / `./configure` / `meson` probing completely (Redline 6 / §7.0.1).
+# Delegated owning ports:
+#   - SHA-1 & SHA-256 : `ports/openssl/crypto` (`SHA1_OPENSSL`, `SHA256_OPENSSL`)
+#   - Zlib            : `ports/zlib--madler/libz`
+#   - PCRE2           : `ports/pcre2--pcre2project/pcre2-8` (`USE_LIBPCRE2`)
+#   - HTTP/HTTPS/FTP  : `ports/curl/libcurl` + `ports/openssl/ssl`
+#   - WebDAV XML      : `ports/expat--libexpat/libexpat` (isolated to `http-push` atom)
+schema: 2
+macros:
+  NO_GETTEXT:
+    default: 1
+  NO_PERL:
+    default: 1
+  NO_PYTHON:
+    default: 1
+  NO_TCLTK:
+    default: 1
+  RUNTIME_PREFIX:
+    default: 1
+  SUPPORTS_SIMPLE_IPC:
+    default: 1
+  SHA1_OPENSSL:
+    default: 1
+  SHA256_OPENSSL:
+    default: 1
+  OPENSSL_SUPPRESS_DEPRECATED:
+    default: 1
+  USE_LIBPCRE2:
+    default: 1
+  CURL_DISABLE_TYPECHECK:
+    default: 1
+  DEFAULT_EDITOR:
+    default: '"vi"'
+  DEFAULT_HELP_FORMAT:
+    default: '"man"'
+  DEFAULT_PAGER:
+    default: '"less"'
+  PAGER_ENV:
+    default: '"LESS=FRX LV=-c"'
+  BINDIR:
+    default: '"bin"'
+  ETC_GITCONFIG:
+    default: '"etc/gitconfig"'
+  ETC_GITATTRIBUTES:
+    default: '"etc/gitattributes"'
+  DEFAULT_GIT_TEMPLATE_DIR:
+    default: '"share/git-core/templates"'
+  GIT_HTML_PATH:
+    default: '"share/doc/git-doc"'
+  GIT_INFO_PATH:
+    default: '"share/info"'
+  GIT_LOCALE_PATH:
+    default: '"share/locale"'
+  GIT_MAN_PATH:
+    default: '"share/man"'
+  SHELL_PATH:
+    default: '"/bin/sh"'
+    os:
+      windows: '"sh"'
+  _GNU_SOURCE:
+    os:
+      linux: 1
+  HAVE_PATHS_H:
+    default: 1
+    os:
+      windows: null
+  HAVE_STRINGS_H:
+    default: 1
+    os:
+      windows: null
+  HAVE_ALLOCA_H:
+    os:
+      linux: 1
+      macos: 1
+  HAVE_SYSINFO:
+    os:
+      linux: 1
+  HAVE_SYNC_FILE_RANGE:
+    os:
+      linux: 1
+  HAVE_CLOCK_GETTIME:
+    default: 1
+    os:
+      windows: null
+  HAVE_CLOCK_MONOTONIC:
+    default: 1
+    os:
+      windows: null
+  HAVE_GETDELIM:
+    default: 1
+    os:
+      windows: null
+  HAVE_DEV_TTY:
+    default: 1
+    os:
+      windows: null
+  HAVE_GETRANDOM:
+    os:
+      linux: 1
+  HAVE_ARC4RANDOM:
+    os:
+      macos: 1
+      freebsd: 1
+  HAVE_BSD_SYSCTL:
+    os:
+      macos: 1
+      freebsd: 1
+  HAVE_NS_GET_EXECUTABLE_PATH:
+    os:
+      macos: 1
+      freebsd: 1
+  PROCFS_EXECUTABLE_PATH:
+    os:
+      linux: '"/proc/self/exe"'
+  USE_ST_TIMESPEC:
+    os:
+      macos: 1
+      freebsd: 1
+  FREAD_READS_DIRECTORIES:
+    os:
+      linux: 1
+      macos: 1
+      freebsd: 1
+  NO_STRLCPY:
+    os:
+      linux: 1
+      windows: 1
+  PRECOMPOSE_UNICODE:
+    os:
+      macos: 1
+  PROTECT_HFS_DEFAULT:
+    os:
+      macos: 1
+  USE_ENHANCED_BASIC_REGULAR_EXPRESSIONS:
+    os:
+      macos: 1
+  NO_ICONV:
+    os:
+      macos: 1
+      freebsd: 1
+      windows: 1
+  # Windows-specific platform compatibility defines (mirrors upstream meson.build lines 971-1455)
+  WIN32:
+    os:
+      windows: 1
+  NOGDI:
+    os:
+      windows: 1
+  _CONSOLE:
+    os:
+      windows: 1
+  NATIVE_CRLF:
+    os:
+      windows: 1
+  NO_POSIX_GOODIES:
+    os:
+      windows: 1
+  NO_SYS_SELECT_H:
+    os:
+      windows: 1
+  NO_POLL_H:
+    os:
+      windows: 1
+  NO_SYS_POLL_H:
+    os:
+      windows: 1
+  NO_POLL:
+    os:
+      windows: 1
+  NO_LIBGEN_H:
+    os:
+      windows: 1
+  NO_PREAD:
+    os:
+      windows: 1
+  NO_STRCASESTR:
+    os:
+      windows: 1
+  NO_MEMMEM:
+    os:
+      windows: 1
+  NO_SETENV:
+    os:
+      windows: 1
+  NO_MKDTEMP:
+    os:
+      windows: 1
+  NO_INITGROUPS:
+    os:
+      windows: 1
+  NO_ST_BLOCKS_IN_STRUCT_STAT:
+    os:
+      windows: 1
+  NO_D_TYPE_IN_DIRENT:
+    os:
+      windows: 1
+  NO_GECOS_IN_PWENT:
+    os:
+      windows: 1
+  NO_REGEX:
+    os:
+      windows: 1
+  GAWK:
+    os:
+      windows: 1
+  NO_MBSUPPORT:
+    os:
+      windows: 1
+  USE_WIN32_MMAP:
+    os:
+      windows: 1
+  HAVE_RTLGENRANDOM:
+    os:
+      windows: 1
+  HAVE_WPGMPTR:
+    os:
+      windows: 1
+  UNRELIABLE_FSTAT:
+    os:
+      windows: 1
+  MMAP_PREVENTS_DELETE:
+    os:
+      windows: 1
+  OBJECT_CREATION_MODE:
+    os:
+      windows: 1
+  HAVE_FSMONITOR_DAEMON_BACKEND:
+    os:
+      windows: 1
+  HAVE_FSMONITOR_OS_SETTINGS:
+    os:
+      windows: 1
+  STRIP_EXTENSION:
+    os:
+      windows: '".exe"'

@@ -1,39 +1,67 @@
--- First-class Git software port (`ports/git--git`) (Boundaries #12, #42, #71).
+-- Umbrella composition for `ports/git--git` (Redline 6 / §7.3).
+-- Stage-0 external / OS channels (`apt`/`dnf`/`brew`/`pacman`) or Stage-2 zero-rebuild
+-- forwarding of atomic `ports/git--git/cli` (ZERO upstream Makefile / `./configure` / `meson`!).
 local util = require("gcpkg.util")
+
 return {
+    resolve_inputs = function(_)
+        return nil
+    end,
+
     build = function(ctx)
         if ctx.mode == "external" then
             local ext = ctx.use("plugins/channels/external")
             return ext.bind_external(ctx, ctx.mode_def and ctx.mode_def.probe or {})
-        elseif ctx.mode == "apt" then
-            local ch = ctx.use("plugins/channels/apt")
-            return ch.install(ctx, ctx.mode_def and ctx.mode_def.channel or {})
         end
-        local recipe = ctx.use("plugins/recipe")
-        local curl = ctx.dep("ports/curl")
-        local ssl = ctx.dep("ports/openssl")
-        local z = ctx.dep("ports/zlib--madler")
-        local expat = ctx.dep("ports/expat--libexpat")
-        local makeArgs = {
-            "prefix=" .. ctx.prefix,
-            "NO_TCLTK=1",
-            "NO_GETTEXT=1",
-            "NO_PERL=1",
-            "NO_PYTHON=1",
-            "RUNTIME_PREFIX=1",
+        if ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.provider then
+            local ch = ctx.use(ctx.mode_def.channel.provider)
+            return ch.install(ctx, ctx.mode_def.channel, { version_range = ctx.doc and ctx.doc.version_range })
+        end
+
+        local cliDep = assert(ctx.dep("ports/git--git/cli"), "ports/git--git: missing ports/git--git/cli")
+        local fs = ctx.fs
+        local isWin = (util.path_sep() == ";")
+        local ext = isWin and ".exe" or ""
+        local binDir = util.join(ctx.prefix, "bin")
+        local execDir = util.join(ctx.prefix, "libexec", "git-core")
+        fs.mkdirs(binDir)
+        fs.mkdirs(execDir)
+
+        local srcGit = util.join(cliDep.prefix, "bin", "git" .. ext)
+        assert(fs.isfile(srcGit), "ports/git--git: cli dependency produced no git binary at " .. srcGit)
+        local dstGit = util.join(binDir, "git" .. ext)
+        if not isWin and cliDep.key then
+            fs.symlink("../../" .. cliDep.key .. "/bin/git" .. ext, dstGit)
+        else
+            fs.copy(srcGit, dstGit)
+            pcall(fs.chmod, dstGit, 493)
+        end
+
+        local cliExec = util.join(cliDep.prefix, "libexec", "git-core")
+        if fs.isdir(cliExec) then
+            local entries = fs.listdir(cliExec) or {}
+            table.sort(entries)
+            for _, name in ipairs(entries) do
+                local srcF = util.join(cliExec, name)
+                local dstF = util.join(execDir, name)
+                if not isWin and cliDep.key then
+                    fs.symlink("../../../" .. cliDep.key .. "/libexec/git-core/" .. name, dstF)
+                elseif fs.isfile(srcF) then
+                    fs.copy(srcF, dstF)
+                    pcall(fs.chmod, dstF, 493)
+                end
+            end
+        end
+
+        local cliTmpl = util.join(cliDep.prefix, "share", "git-core", "templates")
+        if fs.isdir(cliTmpl) then
+            fs.copy_tree(cliTmpl, util.join(ctx.prefix, "share", "git-core", "templates"))
+        end
+
+        return {
+            binaries = { binDir },
+            bin_map = { git = dstGit },
+            exports_link_artifacts = false,
         }
-        if curl and curl.prefix then makeArgs[#makeArgs + 1] = "CURLDIR=" .. curl.prefix end
-        if ssl and ssl.prefix then makeArgs[#makeArgs + 1] = "OPENSSLDIR=" .. ssl.prefix end
-        if z and z.prefix then makeArgs[#makeArgs + 1] = "ZLIB_PATH=" .. z.prefix end
-        if expat and expat.prefix then makeArgs[#makeArgs + 1] = "EXPATDIR=" .. expat.prefix end
-        local spec = recipe.define {
-            kind = "make",
-            make = {
-                build_args = makeArgs,
-                install_args = util.concat({ "install" }, makeArgs),
-            },
-            exports = { binaries = { "@PREFIX@/bin" } },
-        }
-        return spec.build(ctx)
     end,
 }

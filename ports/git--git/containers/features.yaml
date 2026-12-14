@@ -1,0 +1,23 @@
+schema: 2
+port: ports/git--git/containers
+version: "2.48.1"
+version_range: "2.20.0..3.99.99"
+license: "GPL-2.0-only"
+homepage: "https://git-scm.com/"
+description: "Git allocators, mem-pool, hashmap, OID maps/sets/trees, priority queue & thread utilities atomic archive"
+abi_surface: c
+default_mode: source
+modes:
+  source:
+    source:
+      url: "https://www.kernel.org/pub/software/scm/git/git-2.48.1.tar.gz"
+      strip: 1
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/recipe"
+      - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
+      - "ports/git--git/config"
+      - "ports/openssl/crypto"
+    runtime_dependencies: []
+features: {}
