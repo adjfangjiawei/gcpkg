@@ -1,5 +1,0 @@
-name: angelscript-scriptstdstring-02-cmake-consumer
-version: 0.1.0
-dependencies:
-  - angelscript--angelcode/scriptstdstring
-project: "as-stdstring-cmake"

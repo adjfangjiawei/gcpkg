@@ -1,5 +1,0 @@
-name: bullet-bulletphysics-collision-sphere_shape
-version: 0.1.0
-dependencies:
-  - bullet--bulletphysics/collision
-schema: 1

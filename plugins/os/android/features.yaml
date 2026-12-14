@@ -15,6 +15,9 @@ permissions:
     - "/vendor/build.prop"
 plugin:
   entry: "plugin.lua"
+  files:
+    - "plugin.lua"
+    - "facts.yaml"
 build_dependencies: []
 runtime_dependencies:
   - "plugins/binfmt/elf"

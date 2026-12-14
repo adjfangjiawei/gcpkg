@@ -621,4 +621,31 @@ function M.load_file(path, opts)
     return res, env
 end
 
+-- Load and execute text-only Lua source code from memory (e.g., VirtualFS during formal-test)
+-- inside a fresh or caller-provided sealed `_ENV` (strictly rejects binary bytecode via "t").
+-- In the C++20 sealed VM where global `load` is stripped (Red Line 2), falls back to
+-- `sys.loadchunk_env(opts.real_path, env)` after proving VirtualFS bytes match `real_path`.
+function M.load_chunk(code, chunkName, opts)
+    opts = opts or {}
+    local env = opts._env or M.create_env(opts)
+    local src = tostring(code or "")
+    if type(load) == "function" then
+        local fn, loadErr = load(src, "@" .. tostring(chunkName or "virtual"), "t", env)
+        if not fn then error(loadErr, 0) end
+        local ok, res = pcall(fn)
+        if not ok then error(res, 0) end
+        return res, env
+    end
+    if type(opts.real_path) == "string" and opts.real_path ~= "" and fs.isfile(opts.real_path) then
+        local disk = fs.read(opts.real_path)
+        if disk ~= src then
+            error("E_FORMAL_PLUGIN_INIT_FAILED: VirtualFS bytes differ from source file " .. opts.real_path, 0)
+        end
+        local ok, res = pcall(sys.loadchunk_env, opts.real_path, env)
+        if not ok then error(res, 0) end
+        return res, env
+    end
+    error("E_FORMAL_PLUGIN_INIT_FAILED: global load stripped and no real_path provided for " .. tostring(chunkName), 0)
+end
+
 return M

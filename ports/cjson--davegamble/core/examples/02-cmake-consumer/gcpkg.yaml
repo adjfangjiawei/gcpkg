@@ -1,5 +1,0 @@
-name: cjson-core-02-cmake-consumer
-version: 0.1.0
-dependencies:
-  - cjson--davegamble/core
-project: "cjson-core-cmake"

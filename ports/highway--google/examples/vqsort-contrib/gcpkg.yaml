@@ -1,5 +1,0 @@
-name: highway-vqsort-contrib
-version: 0.1.0
-dependencies:
-  - highway--google
-project: "highway-vqsort"

@@ -1,5 +1,0 @@
-name: indicators-progress-bar
-version: 0.1.0
-dependencies:
-  - indicators--p-ranav
-project: "indicators-bar"

@@ -1,5 +1,0 @@
-name: crc32c-02-cmake-consumer
-version: 0.1.0
-dependencies:
-  - crc32c--google
-project: "crc32c-cmake"

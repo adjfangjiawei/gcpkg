@@ -1,5 +1,0 @@
-name: check-02-cmake-consumer
-version: 0.1.0
-dependencies:
-  - check--libcheck
-project: "check-cmake"

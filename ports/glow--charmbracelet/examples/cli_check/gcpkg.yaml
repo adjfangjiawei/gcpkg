@@ -1,5 +1,0 @@
-name: glow-charmbracelet-cli_check
-version: 0.1.0
-dependencies:
-  - glow--charmbracelet
-schema: 1

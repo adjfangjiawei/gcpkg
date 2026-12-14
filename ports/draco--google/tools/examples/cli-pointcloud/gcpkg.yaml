@@ -1,5 +1,0 @@
-name: draco-tools-cli-pointcloud
-version: 0.1.0
-dependencies:
-  - draco--google/tools
-project: "draco-tools-pc"

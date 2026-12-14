@@ -1,5 +1,0 @@
-name: expat-sax-parser
-version: 0.1.0
-dependencies:
-  - expat--libexpat
-project: "expat-sax"

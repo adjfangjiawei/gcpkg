@@ -1,4 +1,0 @@
-name: lodepng-encode_decode_png
-version: 0.1.0
-dependencies:
-  - lodepng--lvandeve

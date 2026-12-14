@@ -1,5 +1,0 @@
-name: mbedtls-crypto-01-sha256-digest
-version: 0.1.0
-dependencies:
-  - mbedtls--mbed-tls/crypto
-project: "mbedtls-crypto-demo"

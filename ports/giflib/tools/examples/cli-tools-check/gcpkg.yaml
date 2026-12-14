@@ -1,5 +1,0 @@
-name: giflib-tools-cli-tools-check
-version: 0.1.0
-dependencies:
-  - giflib/tools
-project: "giflib-tools-check"

@@ -1,5 +1,0 @@
-name: libucl-parse_and_emit
-version: 0.1.0
-dependencies:
-  - libucl--vstakhov
-project: "libucl-parse"

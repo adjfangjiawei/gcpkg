@@ -1,5 +1,0 @@
-name: assimp-version_extensions
-version: 0.1.0
-dependencies:
-  - assimp
-schema: 1

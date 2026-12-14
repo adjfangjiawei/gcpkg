@@ -1,7 +1,0 @@
-cmake_minimum_required(VERSION 3.16)
-project(sokol_args_parse_args LANGUAGES C)
-set(CMAKE_C_STANDARD 11)
-set(CMAKE_C_STANDARD_REQUIRED ON)
-find_package(sokol_args CONFIG REQUIRED)
-add_executable(sokol_args_parse_args src/main.c)
-target_link_libraries(sokol_args_parse_args PRIVATE sokol::args)

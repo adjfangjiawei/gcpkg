@@ -1,5 +1,0 @@
-name: ffmpeg-swresample-basic
-version: 0.1.0
-dependencies:
-  - ffmpeg/swresample
-schema: 1

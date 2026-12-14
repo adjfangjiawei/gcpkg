@@ -1,5 +1,0 @@
-name: blend2d-fill_image
-version: 0.1.0
-dependencies:
-  - blend2d
-schema: 1

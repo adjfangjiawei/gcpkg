@@ -1,5 +1,0 @@
-name: abseil-debugging-01-stacktrace
-version: 0.1.0
-dependencies:
-  - abseil/debugging
-project: "abseil-debugging-demo"

@@ -1,4 +1,0 @@
-name: earcut-hpp-custom-point-type
-version: 0.1.0
-dependencies:
-  - earcut-hpp--mapbox

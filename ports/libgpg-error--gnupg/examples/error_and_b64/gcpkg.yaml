@@ -1,5 +1,0 @@
-name: libgpg-error-error_and_b64
-version: 0.1.0
-dependencies:
-  - libgpg-error--gnupg
-project: "libgpg-error-basic"

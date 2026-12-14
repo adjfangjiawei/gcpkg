@@ -1,5 +1,0 @@
-name: zlib-compress_roundtrip
-version: 0.1.0
-dependencies:
-  - zlib--madler
-schema: 1

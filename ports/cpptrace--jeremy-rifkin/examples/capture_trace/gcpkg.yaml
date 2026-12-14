@@ -1,5 +1,0 @@
-name: cpptrace-jeremy-rifkin-capture_trace
-version: 0.1.0
-dependencies:
-  - cpptrace--jeremy-rifkin
-schema: 1

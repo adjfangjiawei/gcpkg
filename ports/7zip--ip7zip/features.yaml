@@ -1,20 +1,24 @@
 schema: 2
 port: ports/7zip--ip7zip
-version: "24.09"
-version_range: "21.0.0..31.99.99"
+version: "26.06"
+version_range: "21.00..29.99"
 license: "LGPL-2.1-or-later"
-homepage: "https://www.7-zip.org"
-description: "7-Zip high-compression archiver umbrella (Stage-0 external/OS channels or Stage-2 zero-rebuild atomic cli, ZERO Bundles/Alone2/makefile.gcc)"
+homepage: "https://github.com/ip7z/7zip"
+description: "7-Zip archiver (ip7z/7zip 26.06) — Stage-0 external/OS-channel binding + source-analyzed 82-atom functional decomposition"
 abi_surface: tool
-compat_ring: 0
+stdlib_support: [libstdc++, libc++, msvc-stl]
+compat_ring: 1
 exports_link_artifacts: false
 default_mode: external
+
 modes:
   external:
     scope: system
+    artifact_profile: host
     portable: false
     mutates_host: false
-    build_dependencies: ["plugins/channels/external"]
+    build_dependencies:
+      - "plugins/channels/external"
     runtime_dependencies: []
     probe:
       any_of_binaries: ["7zz", "7z", "7za"]
@@ -23,45 +27,75 @@ modes:
   apt:
     when: { os: "linux" }
     scope: system
+    artifact_profile: host
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/apt"]
+    build_dependencies:
+      - "plugins/channels/apt"
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/apt"
       package: "7zip"
+      provides_features: ["7z", "zip", "tar", "gz", "bz2", "xz", "zstd"]
   dnf:
     when: { os: "linux" }
     scope: system
+    artifact_profile: host
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/dnf"]
+    build_dependencies:
+      - "plugins/channels/dnf"
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/dnf"
       package: "7zip"
-  brew:
-    when: { os: "macos" }
-    scope: system
-    portable: false
-    mutates_host: true
-    build_dependencies: ["plugins/channels/brew"]
-    runtime_dependencies: []
-    channel:
-      provider: "plugins/channels/brew"
-      package: "sevenzip"
+      provides_features: ["7z", "zip", "tar", "gz", "bz2", "xz", "zstd"]
   pacman:
     when: { os: "linux" }
     scope: system
+    artifact_profile: host
     portable: false
     mutates_host: true
-    build_dependencies: ["plugins/channels/pacman"]
+    build_dependencies:
+      - "plugins/channels/pacman"
     runtime_dependencies: []
     channel:
       provider: "plugins/channels/pacman"
       package: "7zip"
+      provides_features: ["7z", "zip", "tar", "gz", "bz2", "xz", "zstd"]
+  brew:
+    when: { os: "macos" }
+    scope: system
+    artifact_profile: host
+    portable: false
+    mutates_host: true
+    build_dependencies:
+      - "plugins/channels/brew"
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/brew"
+      package: "sevenzip"
+      provides_features: ["7z", "zip", "tar", "gz", "bz2", "xz", "zstd"]
   source:
+    scope: store
+    portable: true
     build_dependencies: []
     runtime_dependencies:
       - "ports/7zip--ip7zip/cli[mode=source]"
-features: {}
+    supports_features: "*"
+
+features:
+  "7z":
+    default: true
+  zip:
+    default: true
+  tar:
+    default: true
+  gz:
+    default: true
+  bz2:
+    default: true
+  xz:
+    default: true
+  zstd:
+    default: true

@@ -16,3 +16,14 @@ default_page_size: 4096
 cmake_system: "Android"
 default_interp_64: "/system/bin/linker64"
 default_interp_32: "/system/bin/linker"
+formal_verify:
+  valid_macros: { __ANDROID__: "1" }
+  invalid_macros: { __linux__: "1" }
+  compare_mismatch:
+    art: { os: "android", api_level: 35 }
+    host: { os: "android", api_level: 29, page_size: 4096 }
+    expect_code: "E_ANDROID_API_TOO_NEW"
+  compare_wrong_os:
+    art: { os: "linux" }
+    host: { os: "android" }
+    expect_code: "E_OS_ABI_MISMATCH"

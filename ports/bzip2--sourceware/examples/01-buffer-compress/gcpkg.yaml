@@ -1,5 +1,0 @@
-name: bzip2-01-buffer-compress
-version: 0.1.0
-dependencies:
-  - bzip2--sourceware
-project: "bzip2-buffer"

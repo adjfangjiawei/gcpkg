@@ -1,5 +1,0 @@
-name: act-nektos-cli_check
-version: 0.1.0
-dependencies:
-  - act--nektos
-schema: 1

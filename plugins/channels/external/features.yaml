@@ -15,6 +15,9 @@ permissions:
     - "host.discovery.read"
 plugin:
   entry: "plugin.lua"
+  files:
+    - "plugin.lua"
+    - "facts.yaml"
 build_dependencies: []
 runtime_dependencies:
   - "@os"

@@ -1,5 +1,0 @@
-name: snitch-unit_test
-version: 0.1.0
-dependencies:
-  - snitch--snitch-org
-schema: 1

@@ -1,7 +1,0 @@
-cmake_minimum_required(VERSION 3.16)
-project(robin_map_tsl_robin_map LANGUAGES CXX)
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-find_package(tsl-robin-map CONFIG REQUIRED)
-add_executable(robin_map_tsl_robin_map src/main.cpp)
-target_link_libraries(robin_map_tsl_robin_map PRIVATE tsl::robin_map)

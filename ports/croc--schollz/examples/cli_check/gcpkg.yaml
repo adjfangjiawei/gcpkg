@@ -1,5 +1,0 @@
-name: croc-schollz-cli_check
-version: 0.1.0
-dependencies:
-  - croc--schollz
-schema: 1

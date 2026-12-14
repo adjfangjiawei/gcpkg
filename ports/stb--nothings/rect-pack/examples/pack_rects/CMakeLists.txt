@@ -1,7 +1,0 @@
-cmake_minimum_required(VERSION 3.16)
-project(stb_rect_pack_pack_rects LANGUAGES C)
-set(CMAKE_C_STANDARD 11)
-set(CMAKE_C_STANDARD_REQUIRED ON)
-find_package(stb_rect_pack CONFIG REQUIRED)
-add_executable(stb_rect_pack_pack_rects src/main.c)
-target_link_libraries(stb_rect_pack_pack_rects PRIVATE stb::rect_pack)

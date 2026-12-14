@@ -1,4 +1,0 @@
-name: stb-vorbis-header_probe
-version: 0.1.0
-dependencies:
-  - stb--nothings/vorbis

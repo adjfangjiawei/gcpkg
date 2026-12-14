@@ -1,5 +1,0 @@
-name: zfp-compress_1d
-version: 0.1.0
-dependencies:
-  - zfp--llnl
-schema: 1

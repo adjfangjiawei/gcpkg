@@ -1,5 +1,0 @@
-name: abseil-profiling-01-exponential-biased
-version: 0.1.0
-dependencies:
-  - abseil/profiling
-project: "abseil-profiling-demo"

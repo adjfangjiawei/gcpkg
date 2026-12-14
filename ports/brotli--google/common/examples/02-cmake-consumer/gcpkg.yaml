@@ -1,5 +1,0 @@
-name: brotli-common-02-cmake-consumer
-version: 0.1.0
-dependencies:
-  - brotli--google/common
-project: "brotli-common-cmake"

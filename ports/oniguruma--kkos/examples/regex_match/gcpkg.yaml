@@ -1,5 +1,0 @@
-name: oniguruma-regex_match
-version: 0.1.0
-dependencies:
-  - oniguruma--kkos
-project: "oniguruma-match"

@@ -130,6 +130,35 @@ function M.new_virtual_fs(opts)
     local activePortRef = opts.active_port_ref
     local fallbackRead = (opts.allow_real_read ~= false)
     local hostName = opts.host_name or "local"
+    local allowedReadRoots = {}
+    for _, rr in ipairs(opts.allowed_real_read_roots or {}) do
+        local nr = norm_path(rr)
+        if nr ~= "" then allowedReadRoots[#allowedReadRoots + 1] = nr end
+    end
+
+    local PROTECTED_HOST_PREFIXES = {
+        "/etc", "/usr", "/bin", "/sbin", "/lib", "/lib64", "/proc", "/sys", "/dev", "/boot",
+        "c:/windows", "c:/program files", "c:/program files (x86)", "c:/programdata",
+    }
+    local function can_real_read(p)
+        if not fallbackRead then return false end
+        local np = norm_path(p)
+        local low = np:lower()
+        for _, bad in ipairs(PROTECTED_HOST_PREFIXES) do
+            if low == bad or low:sub(1, #bad + 1) == (bad .. "/") then
+                return false
+            end
+        end
+        if #allowedReadRoots > 0 then
+            for _, rr in ipairs(allowedReadRoots) do
+                if np == rr or np:sub(1, #rr + 1) == (rr .. "/") then
+                    return true
+                end
+            end
+            return false
+        end
+        return true
+    end
 
     local function rec(op, path, extra)
         local np = norm_path(path)
@@ -157,34 +186,114 @@ function M.new_virtual_fs(opts)
     function vfs.exists(p)
         local np = norm_path(p)
         if files[np] ~= nil or dirs[np] == true then return true end
-        return fallbackRead and fs_real.exists(p) or false
+        return can_real_read(p) and fs_real.exists(p) or false
     end
 
     function vfs.isfile(p)
         local np = norm_path(p)
         if files[np] ~= nil then return true end
         if dirs[np] == true then return false end
-        return fallbackRead and fs_real.isfile(p) or false
+        return can_real_read(p) and fs_real.isfile(p) or false
     end
 
     function vfs.isdir(p)
         local np = norm_path(p)
         if dirs[np] == true then return true end
         if files[np] ~= nil then return false end
-        return fallbackRead and fs_real.isdir(p) or false
+        return can_real_read(p) and fs_real.isdir(p) or false
     end
 
     function vfs.is_symlink(p)
         local np = norm_path(p)
         if files[np] ~= nil then return files[np].symlink ~= nil end
-        return fallbackRead and fs_real.is_symlink(p) or false
+        return can_real_read(p) and fs_real.is_symlink(p) or false
     end
 
     function vfs.read(p)
         local np = norm_path(p)
         if files[np] ~= nil then return files[np].content end
-        if fallbackRead then return fs_real.read(p) end
+        if can_real_read(p) then return fs_real.read(p) end
         return nil
+    end
+
+    function vfs.read_head(p, n)
+        local data = vfs.read(p)
+        if type(data) ~= "string" then return nil end
+        return data:sub(1, tonumber(n) or 64)
+    end
+
+    function vfs.readlink(p)
+        local np = norm_path(p)
+        if files[np] ~= nil then return files[np].symlink end
+        if can_real_read(p) and fs_real.readlink then return fs_real.readlink(p) end
+        return nil
+    end
+
+    function vfs.size(p)
+        local np = norm_path(p)
+        if files[np] ~= nil then return #(files[np].content or "") end
+        if can_real_read(p) and fs_real.size then return fs_real.size(p) end
+        return 0
+    end
+
+    function vfs.sha256_file(p)
+        local data = vfs.read(p)
+        if type(data) ~= "string" then return nil end
+        return util.sha256(data)
+    end
+
+    local function lex_clean(p)
+        local s = norm_path(p)
+        local prefix = ""
+        if s:sub(1, 1) == "/" then
+            prefix = "/"
+            s = s:sub(2)
+        elseif s:match("^[A-Za-z]:") then
+            prefix = s:sub(1, 2) .. "/"
+            s = s:sub(3):gsub("^/+", "")
+        end
+        local stack = {}
+        for seg in s:gmatch("[^/]+") do
+            if seg == ".." then
+                if #stack > 0 then stack[#stack] = nil end
+            elseif seg ~= "." and seg ~= "" then
+                stack[#stack + 1] = seg
+            end
+        end
+        if prefix == "/" then return "/" .. table.concat(stack, "/") end
+        return prefix .. table.concat(stack, "/")
+    end
+
+    function vfs.realpath(p)
+        local cur = lex_clean(p)
+        for _ = 1, 16 do
+            local e = files[cur]
+            if not e or not e.symlink then break end
+            local tgt = norm_path(e.symlink)
+            if tgt:sub(1, 1) == "/" or tgt:match("^[A-Za-z]:") then
+                cur = lex_clean(tgt)
+            else
+                local parent = cur:match("^(.+)/[^/]+$") or "/"
+                cur = lex_clean(parent .. "/" .. tgt)
+            end
+        end
+        return cur
+    end
+
+    function vfs.walk_tree(root)
+        local nr = norm_path(root)
+        local prefix = nr .. "/"
+        local out = {}
+        for _, rel in ipairs(vfs.walk_files(nr)) do
+            local e = files[prefix .. rel]
+            out[#out + 1] = {
+                path = rel,
+                type = (e and e.symlink ~= nil) and "symlink" or "file",
+                target = e and e.symlink or nil,
+                size = (e and e.content) and #e.content or 0,
+            }
+        end
+        return out
     end
 
     function vfs.mkdirs(p)
@@ -214,7 +323,7 @@ function M.new_virtual_fs(opts)
     function vfs.copy(src, dst)
         local ns, nd = norm_path(src), norm_path(dst)
         ensure_parents(nd)
-        local data = files[ns] and files[ns].content or (fallbackRead and fs_real.read(src)) or ("<virtual-copy:" .. ns .. ">")
+        local data = files[ns] and files[ns].content or (can_real_read(src) and fs_real.read(src)) or ("<virtual-copy:" .. ns .. ">")
         files[nd] = { content = data, mode = (files[ns] and files[ns].mode) or 420 }
         rec("fs.copy", nd, ns)
         return true
@@ -309,7 +418,7 @@ function M.new_virtual_fs(opts)
                 if child and not seen[child] then seen[child] = true; out[#out + 1] = child end
             end
         end
-        if fallbackRead and fs_real.isdir(p) then
+        if can_real_read(p) and fs_real.isdir(p) then
             for _, child in ipairs(fs_real.listdir(p) or {}) do
                 if not seen[child] then seen[child] = true; out[#out + 1] = child end
             end
@@ -704,6 +813,12 @@ function M.new_virtual_store(vfs, storeRoot, opts)
         local manTmp = self.root .. "/manifest/." .. tostring(outputKey) .. "." .. tostring(txId) .. ".tmp"
         local manDst = self:manifest_path(outputKey)
 
+        local stagedFiles = self.vfs.walk_files(stageDir)
+        if #stagedFiles == 0 and not (manifestObj and manifestObj.meta_only == true) then
+            error("E_ARTIFACT_EMPTY: staged output for '" .. tostring(outputKey)
+                  .. "' contains zero files (empty/no-op formal_install forbidden unless meta_only=true)")
+        end
+
         local contentDigest = self.vfs.tree_digest(stageDir)
         manifestObj = util.deepcopy(manifestObj or {})
         manifestObj.key = outputKey
@@ -809,6 +924,7 @@ function M.new_virtual_host(name, spec)
         intents = intents,
         active_port_ref = activePortRef,
         allow_real_read = (spec.is_local == true),
+        allowed_real_read_roots = spec.allowed_real_read_roots,
     })
 
     local storeRoot = spec.store_root or ("/__gcpkg_sim__/" .. tostring(name) .. "/store")
@@ -881,15 +997,55 @@ function M.new_virtual_host(name, spec)
 
     -- Virtual process runner simulating compiler/tool/plugin-host invocations strictly via
     -- in-memory table lookup + structured intent recording (ZERO real OS processes!).
+    -- Mirrors C++20 Process.cpp full-path executable enforcement: rejects bare names & `env -S`!
+    local function validate_virtual_argv(argv)
+        local cmd = tostring((type(argv) == "table" and argv[1]) or argv or "")
+        local isAbs = (cmd:sub(1, 1) == "/") or (cmd:match("^[A-Za-z]:[/\\]") ~= nil)
+        if not isAbs or cmd:find("*", 1, true) or cmd:find("?", 1, true) then
+            if intents then
+                intents:record(name, activePortRef and activePortRef.current or "", "proc.exec", cmd, { argv = argv }, "blocked_unregistered")
+            end
+            error("E_UNREGISTERED_EXECUTABLE: virtual exec requires exact full path (no bare command names/wildcards), got '" .. cmd .. "'")
+        end
+        if type(argv) == "table" and (cmd:match("/env$") or cmd:match("\\env%.exe$")) then
+            for i = 2, #argv do
+                local a = tostring(argv[i] or "")
+                if a == "-S" or a:sub(1, 2) == "-S" or a == "--split-string" or a:sub(1, 15) == "--split-string=" then
+                    if intents then
+                        intents:record(name, activePortRef and activePortRef.current or "", "proc.exec", cmd, { argv = argv }, "blocked_unregistered")
+                    end
+                    error("E_UNREGISTERED_EXECUTABLE: virtual exec forbids env -S/--split-string bypass")
+                end
+            end
+        end
+        return cmd
+    end
+
+    local execHandler = nil
+    local captureHandler = nil
+
+    function host:set_exec_handler(fn) execHandler = fn end
+    function host:set_capture_handler(fn) captureHandler = fn end
+
     function host:exec(argv, eOpts)
         eOpts = eOpts or {}
-        local cmd = tostring((type(argv) == "table" and argv[1]) or argv or "")
+        local cmd = validate_virtual_argv(argv)
         self.trace[#self.trace + 1] = { host = self.name, op = "exec", argv = util.deepcopy(argv) }
         if eOpts.faults and eOpts.faults.plugin_crash and cmd:find("plugin%-host") then
             if intents then
                 intents:record(self.name, activePortRef and activePortRef.current or "", "proc.exec", cmd, { argv = argv }, "blocked_fault")
             end
             error("E_PLUGIN_SUBPROCESS_CRASHED: simulated SIGSEGV in subprocess plugin host")
+        end
+        if execHandler then
+            local code, errMsg = execHandler(argv, eOpts, self)
+            if intents then
+                intents:record(self.name, activePortRef and activePortRef.current or "", "proc.exec", cmd, { argv = argv, exit_code = code or 0 }, (code == nil or code == 0) and "ok" or "error")
+            end
+            if code and code ~= 0 then
+                error(errMsg or ("virtual exec failed (exit " .. tostring(code) .. "): " .. cmd))
+            end
+            return 0
         end
         if intents then
             intents:record(self.name, activePortRef and activePortRef.current or "", "proc.exec", cmd, { argv = argv }, "ok")
@@ -899,8 +1055,15 @@ function M.new_virtual_host(name, spec)
 
     function host:capture(argv, eOpts)
         eOpts = eOpts or {}
-        local cmd = tostring((type(argv) == "table" and argv[1]) or argv or "")
+        local cmd = validate_virtual_argv(argv)
         self.trace[#self.trace + 1] = { host = self.name, op = "capture", argv = util.deepcopy(argv) }
+        if captureHandler then
+            local out, code = captureHandler(argv, eOpts, self)
+            if intents then
+                intents:record(self.name, activePortRef and activePortRef.current or "", "proc.capture", cmd, { argv = argv, exit_code = code or 0 }, (code == nil or code == 0) and "ok" or "error")
+            end
+            return tostring(out or ""), tonumber(code) or 0
+        end
         if intents then
             intents:record(self.name, activePortRef and activePortRef.current or "", "proc.capture", cmd, { argv = argv }, "ok")
         end
@@ -935,6 +1098,7 @@ function M.new_world(opts)
         trace = sharedTrace,
         intents = sharedIntents,
         active_port_ref = activePortRef,
+        allowed_real_read_roots = opts.allowed_real_read_roots,
     })
 
     local remotes = {}

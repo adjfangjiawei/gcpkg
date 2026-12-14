@@ -1,0 +1,155 @@
+# Static configuration and formal verification vectors for plugins/acquire/7zip-archive
+# All static values live here (ZERO static values hardcoded in Lua!).
+service_name: "7zip-archive"
+service_key: "7zip"
+backing_port: "ports/7zip--ip7zip"
+plugin_files:
+  - "plugin.lua"
+  - "facts.yaml"
+
+binary_names:
+  - "7zz"
+  - "7z"
+  - "7za"
+
+binary_candidates:
+  - "7zz"
+  - "7z"
+  - "7za"
+  - "7zz.exe"
+  - "7z.exe"
+  - "7za.exe"
+  - "7zz.cmd"
+  - "7z.cmd"
+
+default_max_bytes: 4294967296
+default_max_files: 200000
+stage_dir_prefix: ".gcpkg-7z-stage-"
+list_separator: "----------"
+list_args: ["l", "-slt", "-bd", "--"]
+extract_args: ["x", "-y", "-bd"]
+output_dir_flag: "-o"
+
+service_priorities:
+  container_7z: 20
+  container_zip: 20
+  extractor: 30
+
+# Deep behavioral & adversarial formal-test vectors executed against REAL plugin.lua inside VirtualFS!
+formal_verify_cases:
+  valid_strip1:
+    archive: "/__gcpkg_sim__/archives/valid.7z"
+    dest: "/__gcpkg_sim__/extract/valid_strip1"
+    strip: 1
+    slt_stdout: |
+      ----------
+      Path = pkg-1.0/include/foo.h
+      Size = 128
+      Path = pkg-1.0/lib/libfoo.so.1
+      Size = 4096
+      Path = pkg-1.0/lib/libfoo.so
+      Size = 0
+      Symbolic Link = libfoo.so.1
+    extracted_files:
+      - { rel: "pkg-1.0/include/foo.h", content: "/* ok header */" }
+      - { rel: "pkg-1.0/lib/libfoo.so.1", content: "ELF_DUMMY" }
+    extracted_symlinks:
+      - { rel: "pkg-1.0/lib/libfoo.so", target: "libfoo.so.1" }
+    expect_files:
+      - "include/foo.h"
+      - "lib/libfoo.so.1"
+      - "lib/libfoo.so"
+
+  valid_strip0:
+    archive: "/__gcpkg_sim__/archives/flat.zip"
+    dest: "/__gcpkg_sim__/extract/valid_strip0"
+    strip: 0
+    slt_stdout: |
+      ----------
+      Path = readme.txt
+      Size = 16
+    extracted_files:
+      - { rel: "readme.txt", content: "hello 7zip" }
+    expect_files:
+      - "readme.txt"
+
+  adversarial_reject:
+    - id: "path_traversal_dotdot"
+      archive: "/__gcpkg_sim__/archives/evil_dotdot.7z"
+      dest: "/__gcpkg_sim__/extract/evil_dotdot"
+      expect_error: "E_SANDBOX_VIOLATION"
+      slt_stdout: |
+        ----------
+        Path = ../../etc/passwd
+        Size = 10
+    - id: "path_absolute_unix"
+      archive: "/__gcpkg_sim__/archives/evil_abs.7z"
+      dest: "/__gcpkg_sim__/extract/evil_abs"
+      expect_error: "E_SANDBOX_VIOLATION"
+      slt_stdout: |
+        ----------
+        Path = /etc/shadow
+        Size = 10
+    - id: "path_windows_drive"
+      archive: "/__gcpkg_sim__/archives/evil_win.zip"
+      dest: "/__gcpkg_sim__/extract/evil_win"
+      expect_error: "E_SANDBOX_VIOLATION"
+      slt_stdout: |
+        ----------
+        Path = C:/Windows/System32/evil.dll
+        Size = 10
+    - id: "symlink_absolute_target"
+      archive: "/__gcpkg_sim__/archives/evil_abs_sym.7z"
+      dest: "/__gcpkg_sim__/extract/evil_abs_sym"
+      expect_error: "E_SANDBOX_VIOLATION"
+      slt_stdout: |
+        ----------
+        Path = pkg/link
+        Size = 0
+        Symbolic Link = /etc/passwd
+    - id: "symlink_relative_escape"
+      archive: "/__gcpkg_sim__/archives/evil_rel_sym.7z"
+      dest: "/__gcpkg_sim__/extract/evil_rel_sym"
+      expect_error: "E_SANDBOX_VIOLATION"
+      slt_stdout: |
+        ----------
+        Path = a/link
+        Size = 0
+        Symbolic Link = ../../outside/secret
+    - id: "hardlink_escape"
+      archive: "/__gcpkg_sim__/archives/evil_hardlink.7z"
+      dest: "/__gcpkg_sim__/extract/evil_hardlink"
+      expect_error: "E_SANDBOX_VIOLATION"
+      slt_stdout: |
+        ----------
+        Path = a/hl
+        Size = 0
+        Hard Link = ../../../etc/hosts
+    - id: "zip_bomb_max_bytes"
+      archive: "/__gcpkg_sim__/archives/bomb_bytes.7z"
+      dest: "/__gcpkg_sim__/extract/bomb_bytes"
+      max_bytes: 1024
+      expect_error: "E_SANDBOX_VIOLATION"
+      slt_stdout: |
+        ----------
+        Path = huge.bin
+        Size = 2048
+    - id: "zip_bomb_max_files"
+      archive: "/__gcpkg_sim__/archives/bomb_files.7z"
+      dest: "/__gcpkg_sim__/extract/bomb_files"
+      max_files: 2
+      expect_error: "E_SANDBOX_VIOLATION"
+      slt_stdout: |
+        ----------
+        Path = f1.txt
+        Size = 1
+        Path = f2.txt
+        Size = 1
+        Path = f3.txt
+        Size = 1
+    - id: "corrupt_archive_header"
+      archive: "/__gcpkg_sim__/archives/corrupt.7z"
+      dest: "/__gcpkg_sim__/extract/corrupt"
+      slt_exit_code: 2
+      expect_error: "failed to inspect archive headers"
+      slt_stdout: ""

@@ -1,5 +1,0 @@
-name: frozen-constexpr-map
-version: 0.1.0
-dependencies:
-  - frozen--serge-sans-paille
-project: "frozen-map"

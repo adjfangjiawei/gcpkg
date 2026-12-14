@@ -1,5 +1,0 @@
-name: autoconf-gnu-cli_check
-version: 0.1.0
-dependencies:
-  - toolchains/autoconf--gnu
-schema: 1

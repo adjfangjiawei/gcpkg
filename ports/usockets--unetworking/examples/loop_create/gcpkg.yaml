@@ -1,5 +1,0 @@
-name: usockets-loop_create
-version: 0.1.0
-dependencies:
-  - usockets--unetworking
-schema: 1

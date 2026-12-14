@@ -1,4 +1,0 @@
-name: py-cython-basic_usage
-version: 0.1.0
-dependencies:
-  - py-cython

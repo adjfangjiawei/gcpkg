@@ -1,7 +1,0 @@
-cmake_minimum_required(VERSION 3.16)
-project(byte_lite_01_bitwise_operations LANGUAGES CXX)
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-find_package(byte-lite CONFIG REQUIRED)
-add_executable(byte_lite_01_bitwise_operations src/main.cpp)
-target_link_libraries(byte_lite_01_bitwise_operations PRIVATE nonstd::byte-lite)

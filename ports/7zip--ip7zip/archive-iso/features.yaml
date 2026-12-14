@@ -1,20 +1,34 @@
 schema: 2
 port: ports/7zip--ip7zip/archive-iso
-version: "24.09"
-version_range: "21.0.0..31.99.99"
+version: "26.06"
+version_range: "21.00..29.99"
 license: "LGPL-2.1-or-later"
-homepage: "https://www.7-zip.org"
-description: "Atomic 7-Zip ISO 9660 disc image archive format handler (CPP/7zip/Archive/Iso/*.cpp only)"
+homepage: "https://github.com/ip7z/7zip"
+description: "7-Zip ISO 9660 optical disc image handler"
 abi_surface: cxx
-compat_ring: 2
+stdlib_support: [libstdc++, libc++, msvc-stl]
+compat_ring: 1
 default_mode: source
 modes:
   source:
+    scope: store
+    portable: true
     source:
-      url: "https://codeload.github.com/ip7zip/7zip/tar.gz/refs/tags/24.09"
+      url: "https://codeload.github.com/ip7z/7zip/tar.gz/refs/tags/26.06"
+      sha256: "63bbf0ede83e4286ec8a2905ed732a12acc36dd4771984d870b054240ce761fa"
       strip: 1
-      extract_paths: ["*/CPP/7zip/Archive/Iso/*"]
-    build_dependencies: ["plugins/acquire/http-tar", "plugins/systems/cmake", "plugins/toolchain/c-toolchain", "plugins/recipe"]
-    consume_dependencies: ["ports/7zip--ip7zip/config", "ports/7zip--ip7zip/cpp-7zip-common"]
+      extract_paths:
+        - "*/CPP/7zip/Archive/Iso/IsoHandler.cpp"
+        - "*/CPP/7zip/Archive/Iso/IsoHeader.cpp"
+        - "*/CPP/7zip/Archive/Iso/IsoIn.cpp"
+        - "*/CPP/7zip/Archive/Iso/IsoRegister.cpp"
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/7zip--ip7zip/config"
+      - "ports/7zip--ip7zip/archive-common"
     runtime_dependencies: []
 features: {}

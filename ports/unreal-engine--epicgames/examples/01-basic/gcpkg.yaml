@@ -1,4 +1,0 @@
-name: unreal-engine-01-basic
-version: 0.1.0
-dependencies:
-  - unreal-engine--epicgames

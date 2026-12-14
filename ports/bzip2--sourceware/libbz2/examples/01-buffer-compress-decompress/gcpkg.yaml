@@ -1,5 +1,0 @@
-name: bzip2-libbz2-01-buffer-compress-decompress
-version: 0.1.0
-dependencies:
-  - bzip2--sourceware/libbz2
-project: "libbz2-buffer"

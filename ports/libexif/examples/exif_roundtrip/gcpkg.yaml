@@ -1,5 +1,0 @@
-name: libexif-exif_roundtrip
-version: 0.1.0
-dependencies:
-  - libexif
-project: "libexif-roundtrip"

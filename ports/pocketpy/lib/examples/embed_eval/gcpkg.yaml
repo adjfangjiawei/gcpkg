@@ -1,5 +1,0 @@
-name: libpocketpy-embed_eval
-version: 0.1.0
-dependencies:
-  - pocketpy/lib
-  - libpocketpy

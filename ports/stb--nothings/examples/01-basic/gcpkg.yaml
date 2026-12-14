@@ -1,4 +1,0 @@
-name: stb-01-basic
-version: 0.1.0
-dependencies:
-  - stb--nothings

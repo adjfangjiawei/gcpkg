@@ -1,5 +1,0 @@
-name: glog-google-basic
-version: 0.1.0
-dependencies:
-  - glog--google
-schema: 1

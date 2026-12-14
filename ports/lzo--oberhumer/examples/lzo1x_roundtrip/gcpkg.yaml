@@ -1,5 +1,0 @@
-name: lzo-lzo1x_roundtrip
-version: 0.1.0
-dependencies:
-  - lzo--oberhumer
-project: "lzo-roundtrip"

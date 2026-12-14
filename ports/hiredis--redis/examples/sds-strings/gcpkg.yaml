@@ -1,5 +1,0 @@
-name: hiredis-sds-strings
-version: 0.1.0
-dependencies:
-  - hiredis--redis
-project: "hiredis-sds"

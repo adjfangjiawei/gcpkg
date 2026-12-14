@@ -13,3 +13,14 @@ rpath_style: "loader_path"
 default_interp: "/usr/lib/dyld"
 default_page_size: 16384
 cmake_system: "Darwin"
+formal_verify:
+  valid_macros: { __APPLE__: "1", __MACH__: "1" }
+  invalid_macros: { __linux__: "1" }
+  compare_mismatch:
+    art: { os: "macos", unsigned_arm64: ["/bin/unsigned"] }
+    host: { os: "macos", macos_version: "14.4" }
+    expect_code: "E_MACOS_UNSIGNED_ARM64"
+  compare_wrong_os:
+    art: { os: "linux" }
+    host: { os: "macos" }
+    expect_code: "E_OS_ABI_MISMATCH"

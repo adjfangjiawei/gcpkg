@@ -1,5 +1,0 @@
-name: simde-sse2_add
-version: 0.1.0
-dependencies:
-  - simde--simd-everywhere
-schema: 1

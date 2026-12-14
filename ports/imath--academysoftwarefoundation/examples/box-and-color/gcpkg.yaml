@@ -1,5 +1,0 @@
-name: imath-box-and-color
-version: 0.1.0
-dependencies:
-  - imath--academysoftwarefoundation
-project: "imath-box"

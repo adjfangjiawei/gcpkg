@@ -57,4 +57,18 @@ return {
             { src = "plugin.lua", dst = "plugin.lua" },
         })
     end,
+
+    formal_install = function(ctx)
+        if ctx.intent and ctx.intent.record then
+            ctx.intent.record("compile_native_plugin", {
+                name = "gcpkg_libcurl",
+                source = "src/libcurl_plugin.c",
+                abi_mode = "gcpkg_vtable",
+                isolation = "subprocess",
+            })
+        end
+        return {
+            plugin_entry = "share/gcpkg/plugin.lua",
+        }
+    end,
 }

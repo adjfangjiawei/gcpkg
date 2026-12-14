@@ -1,4 +1,0 @@
-name: cpp-sort-01-sorters-and-adapters
-version: 0.1.0
-dependencies:
-  - cpp-sort--morwenn

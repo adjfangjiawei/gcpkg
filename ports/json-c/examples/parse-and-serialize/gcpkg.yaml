@@ -1,5 +1,0 @@
-name: json-c-parse-and-serialize
-version: 0.1.0
-dependencies:
-  - json-c
-project: "json-c-parse"

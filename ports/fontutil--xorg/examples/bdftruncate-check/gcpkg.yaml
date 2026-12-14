@@ -1,5 +1,0 @@
-name: fontutil-bdftruncate-check
-version: 0.1.0
-dependencies:
-  - fontutil--xorg
-project: "fontutil-bdftruncate"

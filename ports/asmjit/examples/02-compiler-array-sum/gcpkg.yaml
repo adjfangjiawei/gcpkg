@@ -1,5 +1,0 @@
-name: asmjit-02-compiler-array-sum
-version: 0.1.0
-dependencies:
-  - asmjit
-project: "asmjit-compiler-sum"

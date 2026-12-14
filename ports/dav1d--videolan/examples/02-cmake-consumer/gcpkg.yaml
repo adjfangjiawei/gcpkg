@@ -1,5 +1,0 @@
-name: dav1d-02-cmake-consumer
-version: 0.1.0
-dependencies:
-  - dav1d--videolan
-project: "dav1d-cmake"

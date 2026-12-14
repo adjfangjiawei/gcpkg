@@ -753,17 +753,33 @@ check("sim_env: uncommitted pkg invisible to store readers", wPwr.local_host.sto
 local swept = wPwr.local_host.store:recover_orphans()
 check("sim_env: recover_orphans sweeps orphaned pkg cleanly", #swept == 1 and swept[1] == "pwr-k1" and wPwr.local_host.store:verify_integrity() == true)
 
--- 8d. IntentLedger recording & counterfactual diffing
+-- 8d. IntentLedger recording, full-path exec enforcement, VFS host-isolation, empty-stage rejection & counterfactual diffing
 local wA = sim_env.new_world({ local_facts = { os = "linux", arch = "x86_64", libc = "glibc", stdlib = "libstdc++" } })
 local ia = wA:port_intent_api("ports/demo")
 ia.fetch("https://example.org/demo-1.0.tar.gz", "abcd1234")
-ia.exec({ "clang++", "-stdlib=libstdc++", "demo.cpp" })
+ia.exec({ "/__gcpkg_sim__/bin/clang++", "-stdlib=libstdc++", "demo.cpp" })
 ia.abi({ stdlib = "libstdc++", min_glibcxx = "3.4.32" })
+
+-- Adversarial negative checks: bare command, env -S, host /etc/passwd leak, empty stage commit MUST FAIL!
+local okBareSim, errBareSim = pcall(ia.exec, { "clang++", "demo.cpp" })
+check("sim_env: bare command name rejected with E_UNREGISTERED_EXECUTABLE",
+    (not okBareSim) and tostring(errBareSim):find("E_UNREGISTERED_EXECUTABLE", 1, true) ~= nil)
+local okEnvS, errEnvS = pcall(ia.exec, { "/usr/bin/env", "-S", "/bin/ls" })
+check("sim_env: env -S bypass rejected with E_UNREGISTERED_EXECUTABLE",
+    (not okEnvS) and tostring(errEnvS):find("E_UNREGISTERED_EXECUTABLE", 1, true) ~= nil)
+check("sim_env: VFS blocks real-host /etc/passwd leak", wA.local_host.vfs.read("/etc/passwd") == nil)
+local emptyStage = "/__gcpkg_sim__/stage/empty_bad"
+wA.local_host.vfs.mkdirs(emptyStage)
+local okEmptyCommit, errEmptyCommit = pcall(function()
+    wA.local_host.store:commit_staged("tx-empty", "empty-k1", emptyStage, { name = "ports/empty" })
+end)
+check("sim_env: empty staged directory rejected with E_ARTIFACT_EMPTY",
+    (not okEmptyCommit) and tostring(errEmptyCommit):find("E_ARTIFACT_EMPTY", 1, true) ~= nil)
 
 local wB = sim_env.new_world({ local_facts = { os = "linux", arch = "x86_64", libc = "musl", stdlib = "libc++" } })
 local ib = wB:port_intent_api("ports/demo")
 ib.fetch("https://example.org/demo-1.0.tar.gz", "abcd1234")
-ib.exec({ "clang++", "-stdlib=libc++", "demo.cpp" })
+ib.exec({ "/__gcpkg_sim__/bin/clang++", "-stdlib=libc++", "demo.cpp" })
 ib.abi({ stdlib = "libc++" })
 
 local idiff = wA.intents:diff(wB.intents, "ports/demo")

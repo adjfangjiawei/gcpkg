@@ -1,5 +1,0 @@
-name: c-blosc-02-cmake-consumer
-version: 0.1.0
-dependencies:
-  - c-blosc--blosc
-project: "cblosc-cmake"

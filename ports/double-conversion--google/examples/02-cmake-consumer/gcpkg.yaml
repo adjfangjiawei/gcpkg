@@ -1,5 +1,0 @@
-name: double-conversion-02-cmake-consumer
-version: 0.1.0
-dependencies:
-  - double-conversion--google
-project: "double-conv-cmake"

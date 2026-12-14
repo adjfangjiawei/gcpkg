@@ -1,5 +1,0 @@
-name: hdparm-version-check
-version: 0.1.0
-dependencies:
-  - hdparm
-project: "hdparm-version"

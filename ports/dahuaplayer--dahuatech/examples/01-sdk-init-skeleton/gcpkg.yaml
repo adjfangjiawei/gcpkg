@@ -1,5 +1,0 @@
-name: dahuaplayer-01-sdk-init-skeleton
-version: 0.1.0
-dependencies:
-  - dahuaplayer--dahuatech
-project: "dahuaplayer-demo"

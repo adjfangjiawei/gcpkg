@@ -1,4 +1,0 @@
-name: heatshrink-cli-01-cli-roundtrip
-version: 0.1.0
-dependencies:
-  - heatshrink--atomicobject/cli

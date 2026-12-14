@@ -1,5 +1,0 @@
-name: xorgproto-x11_constants
-version: 0.1.0
-dependencies:
-  - system-lib/xorgproto--xorg
-schema: 1

@@ -1,4 +1,0 @@
-name: hnswlib-inner-product-space
-version: 0.1.0
-dependencies:
-  - hnswlib--nmslib

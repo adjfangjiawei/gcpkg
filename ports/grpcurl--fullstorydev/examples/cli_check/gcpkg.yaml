@@ -1,5 +1,0 @@
-name: grpcurl-fullstorydev-cli_check
-version: 0.1.0
-dependencies:
-  - grpcurl--fullstorydev
-schema: 1

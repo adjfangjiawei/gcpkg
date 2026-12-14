@@ -1,8 +1,0 @@
-name: asmjit-04-cmake-and-shared
-version: 0.1.0
-dependencies:
-  - asmjit
-project: "asmjit-shared-cmake"
-features:
-  asmjit:
-    enable: ["shared"]

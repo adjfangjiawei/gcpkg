@@ -1,5 +1,0 @@
-name: duckdb-c-api-sql
-version: 0.1.0
-dependencies:
-  - duckdb
-project: "duckdb-c-api"

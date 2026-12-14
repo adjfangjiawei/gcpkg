@@ -1,0 +1,44 @@
+schema: 2
+port: ports/7zip--ip7zip/archive-common
+version: "26.06"
+version_range: "21.00..29.99"
+license: "LGPL-2.1-or-later"
+homepage: "https://github.com/ip7z/7zip"
+description: "7-Zip C++ shared archive infrastructure (CoderMixer2, HandlerOut, CRC/SHA1 streams, ItemNameUtils)"
+abi_surface: cxx
+stdlib_support: [libstdc++, libc++, msvc-stl]
+compat_ring: 1
+allow_over_5_sources: true
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    source:
+      url: "https://codeload.github.com/ip7z/7zip/tar.gz/refs/tags/26.06"
+      sha256: "63bbf0ede83e4286ec8a2905ed732a12acc36dd4771984d870b054240ce761fa"
+      strip: 1
+      extract_paths:
+        - "*/CPP/7zip/Archive/Common/CoderMixer2.cpp"
+        - "*/CPP/7zip/Archive/Common/DummyOutStream.cpp"
+        - "*/CPP/7zip/Archive/Common/FindSignature.cpp"
+        - "*/CPP/7zip/Archive/Common/HandlerOut.cpp"
+        - "*/CPP/7zip/Archive/Common/InStreamWithCRC.cpp"
+        - "*/CPP/7zip/Archive/Common/ItemNameUtils.cpp"
+        - "*/CPP/7zip/Archive/Common/MultiStream.cpp"
+        - "*/CPP/7zip/Archive/Common/OutStreamWithCRC.cpp"
+        - "*/CPP/7zip/Archive/Common/OutStreamWithSha1.cpp"
+        - "*/CPP/7zip/Archive/Common/ParseProperties.cpp"
+        - "*/CPP/7zip/Archive/HandlerCont.cpp"
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/7zip--ip7zip/config"
+      - "ports/7zip--ip7zip/coder-core"
+      - "ports/7zip--ip7zip/c-crc"
+      - "ports/7zip--ip7zip/c-sha1"
+    runtime_dependencies: []
+features: {}

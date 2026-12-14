@@ -1,5 +1,0 @@
-name: angelscript-scripthelper-02-cmake-consumer
-version: 0.1.0
-dependencies:
-  - angelscript--angelcode/scripthelper
-project: "as-helper-cmake"

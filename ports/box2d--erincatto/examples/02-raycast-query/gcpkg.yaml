@@ -1,5 +1,0 @@
-name: box2d-02-raycast-query
-version: 0.1.0
-dependencies:
-  - box2d--erincatto
-project: "box2d-raycast"

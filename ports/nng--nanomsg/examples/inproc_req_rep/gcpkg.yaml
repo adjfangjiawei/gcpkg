@@ -1,5 +1,0 @@
-name: nng-inproc_req_rep
-version: 0.1.0
-dependencies:
-  - nng--nanomsg
-project: "nng-inproc"

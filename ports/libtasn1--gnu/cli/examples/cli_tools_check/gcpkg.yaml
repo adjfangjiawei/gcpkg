@@ -1,5 +1,0 @@
-name: libtasn1-cli-cli_tools_check
-version: 0.1.0
-dependencies:
-  - libtasn1--gnu/cli
-project: "libtasn1-cli-check"

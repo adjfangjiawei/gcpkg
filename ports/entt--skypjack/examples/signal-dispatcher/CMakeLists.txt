@@ -1,7 +1,0 @@
-cmake_minimum_required(VERSION 3.16)
-project(entt_signal_dispatcher LANGUAGES CXX)
-set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-find_package(EnTT CONFIG REQUIRED)
-add_executable(entt_signal_dispatcher src/main.cpp)
-target_link_libraries(entt_signal_dispatcher PRIVATE EnTT::EnTT)

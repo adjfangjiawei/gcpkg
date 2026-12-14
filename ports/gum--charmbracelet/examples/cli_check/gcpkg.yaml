@@ -1,5 +1,0 @@
-name: gum-charmbracelet-cli_check
-version: 0.1.0
-dependencies:
-  - gum--charmbracelet
-schema: 1

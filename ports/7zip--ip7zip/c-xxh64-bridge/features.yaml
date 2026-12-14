@@ -1,0 +1,23 @@
+schema: 2
+port: ports/7zip--ip7zip/c-xxh64-bridge
+version: "26.06"
+version_range: "21.00..29.99"
+license: "LGPL-2.1-or-later"
+homepage: "https://github.com/ip7z/7zip"
+description: "7-Zip C XXH64 ABI bridge delegating to external xxHash (zero vendored C/Xxh64.c)"
+abi_surface: c
+compat_ring: 1
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    build_dependencies:
+      - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/7zip--ip7zip/config"
+      - "ports/7zip--ip7zip/c-platform"
+    runtime_dependencies: []
+features: {}

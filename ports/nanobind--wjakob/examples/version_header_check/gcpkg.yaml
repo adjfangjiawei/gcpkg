@@ -1,5 +1,0 @@
-name: nanobind-version_header_check
-version: 0.1.0
-dependencies:
-  - nanobind--wjakob
-project: "nanobind-ver"

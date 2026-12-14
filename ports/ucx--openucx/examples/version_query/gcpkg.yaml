@@ -1,5 +1,0 @@
-name: ucx-version_query
-version: 0.1.0
-dependencies:
-  - ucx--openucx
-schema: 1

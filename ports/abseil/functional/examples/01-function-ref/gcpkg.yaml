@@ -1,5 +1,0 @@
-name: abseil-functional-01-function-ref
-version: 0.1.0
-dependencies:
-  - abseil/functional
-project: "abseil-functional-demo"

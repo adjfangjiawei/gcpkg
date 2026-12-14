@@ -1,5 +1,0 @@
-name: fribidi-bidi-reorder
-version: 0.1.0
-dependencies:
-  - fribidi
-project: "fribidi-reorder"

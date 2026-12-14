@@ -1,5 +1,0 @@
-name: boost-boostorg-static-assert-compile_check
-version: 0.1.0
-dependencies:
-  - boost--boostorg/static-assert
-schema: 1

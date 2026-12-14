@@ -1,5 +1,0 @@
-name: lmdb-lib-env_txn_put_get
-version: 0.1.0
-dependencies:
-  - lmdb/lib
-project: "liblmdb-kv"

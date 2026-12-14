@@ -1,5 +1,0 @@
-name: libffi-closure_trampoline
-version: 0.1.0
-dependencies:
-  - system-lib/libffi
-project: "libffi-closure"

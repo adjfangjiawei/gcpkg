@@ -22,7 +22,8 @@
 --          `E_FORMAL_INSTALL_UNSUPPORTED`.
 --        - Replays each node's real `<portDir>/use.lua` (`consume` & `activate`) against a
 --          controlled `env` builder to verify zero Lua crash, zero `E_ENV_CONFLICT`, and
---          zero development env leak (`CPATH`/`LIBRARY_PATH`/`CMAKE_PREFIX_PATH`) in `activate()`.
+--          enforces any domain-specific `forbidden_activate_vars` supplied by installed policy
+--          plugins (the microkernel itself NEVER hardcodes domain env var names — Red Line 1!).
 --        - Captures full Formal Effect Trace (virtual commands, virtual writes, host packages,
 --          exported libs/bins/env vars, formal warnings/assertions).
 --   5. Computes explicit counterfactual deltas against the baseline environment:
@@ -35,6 +36,7 @@ local graph = require("gcpkg.graph")
 local port = require("gcpkg.port")
 local sandbox = require("gcpkg.sandbox")
 local sim_env = require("gcpkg.sim_env")
+local yaml = require("gcpkg.yaml")
 local M = {}
 
 local PRESETS = {
@@ -164,54 +166,88 @@ local FAULT_CATALOG = {
     remote_crash = {
         desc = "Remote host disconnects/crashes mid-transfer or mid-run",
         faults = { remote_crash = true, remote_disconnect = true },
+        expected_codes = { E_REMOTE_TRANSPORT_FAILED = true, E_REMOTE_CRASHED = true, E_REMOTE_OFFLINE = true, E_REMOTE_DISCONNECTED = true },
         expected_invariant = "leaf-first atomic commit preserves remote store integrity; no dangling manifest; dependent tasks abort cleanly",
     },
     power_loss = {
         desc = "Power loss / crash between pkg rename and manifest atomic publish",
         faults = { power_loss = true, crash_before_manifest = true },
+        expected_codes = { E_TRANSACTION_ABORTED = true, E_POWER_LOSS = true, E_COMMIT_INTERRUPTED = true },
         expected_invariant = "staged/orphaned pkg invisible to readers; re-run recovers idempotently",
     },
     network_down = {
         desc = "Network outage / DNS failure during download or remote registry fetch",
         faults = { network_down = true, offline = true },
+        expected_codes = { E_NETWORK_UNAVAILABLE = true, E_OFFLINE = true, E_DOWNLOAD_FAILED = true },
         expected_invariant = "fails closed without corrupting cache; cached/offline paths continue cleanly",
     },
     host_pkg_drifted = {
         desc = "External/system host package deleted or version-drifted on host",
         faults = { host_pkg_drifted = true, external_present = false },
+        expected_codes = { E_SYSTEM_PACKAGE_DRIFT = true, E_EXTERNAL_TOOL_MISSING = true },
         expected_invariant = "detected via liveness check (E_SYSTEM_PACKAGE_DRIFT / E_EXTERNAL_TOOL_MISSING), never silently reused",
     },
     host_pkg_protected = {
         desc = "Boundary #79 host package protected by OS rdepends or unreachable sibling Store",
         faults = { host_pkg_protected = true, other_store_unreachable = true },
+        expected_codes = { E_HOST_PACKAGE_PROTECTED = true, E_HOST_PACKAGE_NOT_OWNED = true },
         expected_invariant = "conservative KEEP; zero host package removal; --strict-purge-host reports E_HOST_PACKAGE_PROTECTED",
     },
     content_tamper = {
         desc = "Artifact file or native .so modified after commit (ContentDigest mismatch)",
         faults = { content_tamper = true },
+        expected_codes = { E_ARTIFACT_CONTENT_CONFLICT = true },
         expected_invariant = "blocked by ImmutableOutputRef with E_ARTIFACT_CONTENT_CONFLICT",
     },
     lease_held = {
         desc = "Live gcpkg run lease held during concurrent uninstall/gc",
         faults = { lease_held = true },
+        expected_codes = { E_PORT_IN_USE = true },
         expected_invariant = "uninstall/gc blocked with E_PORT_IN_USE (even under --force)",
     },
     plugin_crash = {
         desc = "Native .so plugin triggers SIGSEGV inside subprocess isolation",
         faults = { plugin_crash = true },
+        expected_codes = { E_PLUGIN_SUBPROCESS_CRASHED = true },
         expected_invariant = "isolated gcpkg-plugin-host exits with E_PLUGIN_SUBPROCESS_CRASHED; main coordinator survives",
     },
     cpp_stdlib_drift = {
         desc = "C++ stdlib / GLIBCXX ABI drift between local build host (GLIBCXX_3.4.32) and older remote host (GLIBCXX_3.4.28 / glibc 2.31)",
         faults = { cpp_stdlib_drift = true },
+        expected_codes = { E_GLIBCXX_TOO_OLD = true, E_GLIBC_TOO_OLD = true, E_CXX_STDLIB_MISMATCH = true, E_OS_ABI_MISMATCH = true },
         expected_invariant = "cross-host ABI verifier catches E_GLIBCXX_TOO_OLD / E_GLIBC_TOO_OLD / E_CXX_STDLIB_MISMATCH before silent runtime crash",
     },
     gpu_driver_missing = {
         desc = "CUDA/GPU workload deployed to GPU-less remote host vs GPU-equipped remote host (Boundary #24)",
         faults = { gpu_driver_missing = true },
+        expected_codes = { E_GPU_DRIVER_MISSING = true, E_CUDA_DRIVER_TOO_OLD = true },
         expected_invariant = "GPU-less build host succeeds; GPU-equipped remote passes; GPU-less remote fails closed with E_GPU_DRIVER_MISSING",
     },
 }
+
+local function is_expected_fault_code(faultSpec, code)
+    if type(code) ~= "string" or not util.startswith(code, "E_") then return false end
+    if util.startswith(code, "E_FORMAL_")
+       or code == "E_SANDBOX_VIOLATION"
+       or code == "E_STAGING_PATH_LEAK"
+       or code == "E_UNDECLARED_PLUGIN_DEPENDENCY"
+       or code == "E_PLUGIN_INVALID_FACTS"
+       or code == "E_ENV_CONFLICT" then
+        return false
+    end
+    if type(faultSpec) == "table" and type(faultSpec.expected_codes) == "table" then
+        return faultSpec.expected_codes[code] == true
+    end
+    return true
+end
+
+local function merge_scenario_facts(baseFacts, overrides)
+    local out = util.merge(util.deepcopy(baseFacts or {}), overrides or {})
+    if overrides and overrides.os ~= nil and overrides.posix == nil then
+        out.posix = (out.os ~= "windows")
+    end
+    return out
+end
 
 function M.build_scenarios(baseFacts, baseProfileId, opts)
     opts = opts or {}
@@ -229,7 +265,7 @@ function M.build_scenarios(baseFacts, baseProfileId, opts)
         for _, p in ipairs(PRESETS[opts.preset]) do
             scenarios[#scenarios + 1] = {
                 label = p.label,
-                facts = util.merge(util.deepcopy(baseFacts or {}), p.facts),
+                facts = merge_scenario_facts(baseFacts, p.facts),
                 providers = util.deepcopy(opts.cli_providers or {}),
                 mode = opts.mode,
                 features = util.deepcopy(opts.features or {}),
@@ -241,7 +277,7 @@ function M.build_scenarios(baseFacts, baseProfileId, opts)
         local parsed = M.parse_env_spec(rawEnv)
         scenarios[#scenarios + 1] = {
             label = "env(" .. tostring(rawEnv) .. ")",
-            facts = util.merge(util.deepcopy(baseFacts or {}), parsed.facts),
+            facts = merge_scenario_facts(baseFacts, parsed.facts),
             providers = util.merge(util.deepcopy(opts.cli_providers or {}), parsed.providers),
             mode = parsed.mode or opts.mode,
             features = (#parsed.features > 0) and parsed.features or util.deepcopy(opts.features or {}),
@@ -254,7 +290,7 @@ function M.build_scenarios(baseFacts, baseProfileId, opts)
             label = "if(" .. tostring(rawIf) .. ")",
             is_counterfactual = true,
             delta_spec = tostring(rawIf),
-            facts = util.merge(util.deepcopy(baseFacts or {}), parsed.facts),
+            facts = merge_scenario_facts(baseFacts, parsed.facts),
             providers = util.merge(util.deepcopy(opts.cli_providers or {}), parsed.providers),
             mode = parsed.mode or opts.mode,
             features = (#parsed.features > 0) and parsed.features or util.deepcopy(opts.features or {}),
@@ -265,7 +301,7 @@ function M.build_scenarios(baseFacts, baseProfileId, opts)
         for _, c in ipairs(M.parse_matrix_spec(rawMat)) do
             scenarios[#scenarios + 1] = {
                 label = "matrix(" .. c.label .. ")",
-                facts = util.merge(util.deepcopy(baseFacts or {}), c.facts),
+                facts = merge_scenario_facts(baseFacts, c.facts),
                 providers = util.merge(util.deepcopy(opts.cli_providers or {}), c.providers),
                 mode = c.mode or opts.mode,
                 features = (#c.features > 0) and c.features or util.deepcopy(opts.features or {}),
@@ -342,12 +378,70 @@ local function family_root_dir(node)
     return d
 end
 
+local function collect_forbidden_activate_vars(formalPluginsByNid, opts)
+    local out = {}
+    local seen = {}
+    local function add_list(list)
+        if type(list) ~= "table" then return end
+        for _, v in ipairs(list) do
+            local s = tostring(v or "")
+            if s ~= "" and not seen[s] then
+                seen[s] = true
+                out[#out + 1] = s
+            end
+        end
+    end
+    add_list(opts and opts.forbidden_activate_vars)
+    if type(formalPluginsByNid) == "table" then
+        for _, fp in pairs(formalPluginsByNid) do
+            local inst = fp and fp.inst
+            if type(inst) == "table" and type(inst.formal_env_policy) == "table" then
+                add_list(inst.formal_env_policy.forbidden_activate_vars)
+            end
+        end
+    end
+    return out
+end
+
+local function check_staging_path_leak(manifest, stageDir, portId)
+    local normStage = tostring(stageDir or ""):gsub("\\", "/"):gsub("/+$", "")
+    local function bad_path(p)
+        local s = tostring(p or ""):gsub("\\", "/")
+        if s == "" then return false end
+        if normStage ~= "" and s:find(normStage, 1, true) then return true end
+        if s:find("/.gcpkg/stage/", 1, true) then return true end
+        return false
+    end
+    for _, field in ipairs({ "includes", "libdirs", "binaries", "pkgconfig_dirs" }) do
+        local list = manifest[field]
+        if type(list) == "table" then
+            for _, v in ipairs(list) do
+                if bad_path(v) then
+                    return "E_STAGING_PATH_LEAK: formal_install of '" .. tostring(portId)
+                           .. "' leaked staging path in " .. field .. ": " .. tostring(v)
+                end
+            end
+        end
+    end
+    if type(manifest.bin_map) == "table" then
+        for k, v in pairs(manifest.bin_map) do
+            if bad_path(v) then
+                return "E_STAGING_PATH_LEAK: formal_install of '" .. tostring(portId)
+                       .. "' leaked staging path in bin_map[" .. tostring(k) .. "]: " .. tostring(v)
+            end
+        end
+    end
+    return nil
+end
+
 -- Controlled env collector implementing §9.2 conflict policies (`E_ENV_CONFLICT`) for formal `use.lua` replay.
+-- Uses a metatable proxy so BOTH `env.prepend(k, v)` / `env.set(k, v)` AND direct `env[k] = v`
+-- writes land inside `envTbl` (preventing silent bypass of activate() dev-var leak checks!).
 local function make_formal_env_builder(sep)
     local envTbl = {}
     local owners = {}
-    local helper = {}
-    function helper.set(k, v, policy, owner)
+    local methods = {}
+    function methods.set(k, v, policy, owner)
         k = tostring(k); v = tostring(v); policy = policy or "exclusive"
         local cur = envTbl[k]
         if policy == "replace_if_absent" then
@@ -372,19 +466,31 @@ local function make_formal_env_builder(sep)
             envTbl[k] = v; owners[k] = owner
         end
     end
-    function helper.prepend(k, v) helper.set(k, v, "prepend") end
-    function helper.append(k, v) helper.set(k, v, "append") end
-    function helper.prepend_path(k, v) helper.set(k, v, "prepend") end
-    function helper.append_path(k, v) helper.set(k, v, "append") end
-    function helper.merge_unique(k, v) helper.set(k, v, "merge_unique") end
-    function helper.get(k) return envTbl[tostring(k)] end
-    function helper.table() return envTbl end
-    return helper, envTbl
+    function methods.prepend(k, v) methods.set(k, v, "prepend") end
+    function methods.append(k, v) methods.set(k, v, "append") end
+    function methods.prepend_path(k, v) methods.set(k, v, "prepend") end
+    function methods.append_path(k, v) methods.set(k, v, "append") end
+    function methods.merge_unique(k, v) methods.set(k, v, "merge_unique") end
+    function methods.get(k) return envTbl[tostring(k)] end
+    function methods.table() return envTbl end
+
+    local proxy = setmetatable({}, {
+        __index = function(_, k)
+            local m = methods[k]
+            if m ~= nil then return m end
+            return envTbl[k]
+        end,
+        __newindex = function(_, k, v)
+            envTbl[tostring(k)] = v
+        end,
+        __pairs = function() return pairs(envTbl) end,
+    })
+    return proxy, envTbl
 end
 
 -- Run formal installation for a single node in topological order against the complete
 -- Virtual Local & Remote Environment Simulator (`world`) using the node's OWN `build.lua` + `use.lua`!
-local function formal_install_node(world, node, formalManifestsByNid, simRow, tgtFacts, hostFacts, opts)
+local function formal_install_node(world, node, formalManifestsByNid, formalPluginsByNid, simRow, tgtFacts, hostFacts, opts)
     local localHost = world.local_host
     local vfs = localHost.vfs
     local outputKey = tostring((simRow and simRow.predicted_key) or node.node_id)
@@ -395,6 +501,8 @@ local function formal_install_node(world, node, formalManifestsByNid, simRow, tg
 
     local depById = {}
     local depByKey = {}
+    local pluginById = {}
+    local pluginByCap = {}
     local allDepsList = {}
     local runtimeDepsList = {}
     local runtimeDepKeys = {}
@@ -405,6 +513,13 @@ local function formal_install_node(world, node, formalManifestsByNid, simRow, tg
             depById[fm.name] = fm
             allDepsList[#allDepsList + 1] = fm
         end
+        local fp = formalPluginsByNid and formalPluginsByNid[nid]
+        if fp then
+            pluginById[fp.port_id] = fp
+            for _, cap in ipairs(fp.provides or {}) do
+                pluginByCap[cap] = fp
+            end
+        end
     end
     for _, nid in ipairs(node.runtime_deps or {}) do
         local fm = formalManifestsByNid[nid]
@@ -414,9 +529,16 @@ local function formal_install_node(world, node, formalManifestsByNid, simRow, tg
         end
     end
 
+    local familyDir = node.dir and family_root_dir(node) or nil
     local nodeFaults = util.deepcopy((opts and opts.faults) or {})
     world:set_active_port(node.port_id)
     local intentApi = world:port_intent_api(node.port_id)
+    local function read_port_yaml(relPath)
+        local p = util.isabs(relPath) and relPath or util.join(node.dir or ".", relPath)
+        local txt = vfs.read(p)
+        if not txt and fs.isfile(p) then txt = fs.read(p) end
+        return txt and yaml.parse(txt) or nil
+    end
     local formalCtx = {
         formal = true,
         dry_run = true,
@@ -430,10 +552,13 @@ local function formal_install_node(world, node, formalManifestsByNid, simRow, tg
         fault_name = opts and opts.fault_name or nil,
         name = node.port_id,
         port_id = node.port_id,
+        port_dir = node.dir,
+        family_dir = familyDir,
         version = node.version,
         mode = node.mode,
         mode_def = util.deepcopy(node.mode_def or {}),
         features = util.deepcopy(node.active_features or {}),
+        active_features = util.deepcopy(node.active_features or {}),
         feature_list = util.deepcopy(node.features or {}),
         args = util.deepcopy(node.args or {}),
         defines = util.deepcopy(node.defines or {}),
@@ -450,21 +575,22 @@ local function formal_install_node(world, node, formalManifestsByNid, simRow, tg
         build_dir = "/__gcpkg_sim__/build/" .. tostring(node.node_id),
         src_dir = "/__gcpkg_sim__/src/" .. tostring(node.node_id),
         fs = vfs,
+        read_yaml = read_port_yaml,
         dep = function(idOrKey) return depByKey[idOrKey] or depById[idOrKey] end,
         deps = function() return runtimeDepsList end,
         all_deps = function() return allDepsList end,
-        has = function(idOrCap) return depById[idOrCap] ~= nil or depByKey[idOrCap] ~= nil end,
+        has = function(idOrCap) return depById[idOrCap] ~= nil or depByKey[idOrCap] ~= nil or pluginByCap[idOrCap] ~= nil end,
         install_plugin_files = function(files)
             for _, item in ipairs(files or {}) do
                 local srcName = (type(item) == "table") and item.src or tostring(item)
                 local dstRel = (type(item) == "table") and (item.dst or item.src) or tostring(item)
-                local dst = util.join(stageDir, dstRel)
+                local dst = util.join(stageDir, "share", "gcpkg", dstRel)
                 vfs.mkdirs(util.dirname(dst))
                 local srcPath = node.dir and util.join(node.dir, srcName) or nil
                 if srcPath and fs.isfile(srcPath) then
                     vfs.copy(srcPath, dst)
                 else
-                    vfs.write(dst, "-- formal plugin file: " .. tostring(srcName))
+                    error("E_FORMAL_MISSING_PLUGIN_FILE: declared plugin file not found: " .. tostring(srcName))
                 end
             end
         end,
@@ -480,10 +606,10 @@ local function formal_install_node(world, node, formalManifestsByNid, simRow, tg
         end,
     }
 
-    local familyDir = node.dir and family_root_dir(node) or nil
     local buildScript = node.dir and util.join(node.dir, "build.lua") or nil
     local hookUsed = "none"
     local formalResult = nil
+    local buildSpec = nil
 
     if buildScript and fs.isfile(buildScript) then
         local okLoad, spec = pcall(sandbox.load_file, buildScript, {
@@ -495,6 +621,7 @@ local function formal_install_node(world, node, formalManifestsByNid, simRow, tg
         if not okLoad then
             return nil, "E_FORMAL_BUILD_LOAD_FAILED: " .. tostring(spec), hookUsed, {}
         end
+        buildSpec = spec
         if type(spec) == "table" and type(spec.formal_install) == "function" then
             hookUsed = "port.formal_install"
             local okF, resOrErr = pcall(spec.formal_install, formalCtx)
@@ -502,6 +629,10 @@ local function formal_install_node(world, node, formalManifestsByNid, simRow, tg
                 return nil, tostring(resOrErr), hookUsed, {}
             end
             formalResult = type(resOrErr) == "table" and resOrErr or {}
+            if #(intentApi.list()) == 0 then
+                return nil, "E_FORMAL_EMPTY_HOOK: port '" .. tostring(node.port_id)
+                            .. "' formal_install(ctx) recorded zero intents (fake/no-op hook forbidden)", hookUsed, {}
+            end
         elseif opts.require_formal_hook then
             return nil, "E_FORMAL_INSTALL_UNSUPPORTED: port '" .. tostring(node.port_id)
                         .. "' build.lua does not export formal_install(ctx)", hookUsed, {}
@@ -538,7 +669,7 @@ local function formal_install_node(world, node, formalManifestsByNid, simRow, tg
         vfs.write(util.join(stageDir, "share", "gcpkg", "formal.marker"), node.port_id .. "@" .. tostring(node.version))
     end
 
-    local formalManifest = util.merge({
+    local baseManifest = {
         key = outputKey,
         name = node.port_id,
         version = node.version,
@@ -547,13 +678,19 @@ local function formal_install_node(world, node, formalManifestsByNid, simRow, tg
         portable = (node.mode_def and node.mode_def.portable ~= false),
         profile_id = node.profile_id,
         prefix = virtualPrefix,
-        includes = { util.join(virtualPrefix, "include") },
-        libdirs = { util.join(virtualPrefix, "lib") },
+        includes = (hookUsed == "port.formal_install") and {} or { util.join(virtualPrefix, "include") },
+        libdirs = (hookUsed == "port.formal_install") and {} or { util.join(virtualPrefix, "lib") },
         libs = {},
         binaries = {},
         runtime_dep_keys = runtimeDepKeys,
         formal_hook = hookUsed,
-    }, formalResult or {})
+    }
+    local formalManifest = util.merge(baseManifest, formalResult or {})
+    local leakErr = check_staging_path_leak(formalManifest, stageDir, node.port_id)
+    if leakErr then
+        return nil, leakErr, hookUsed, {}
+    end
+    local stagedFileCount = #(vfs.walk_files(stageDir))
 
     -- Two-phase atomic commit into localHost.store (triggers `power_loss` fault on root node!)
     local commitFaults = (opts and opts.is_root) and nodeFaults or {}
@@ -569,6 +706,118 @@ local function formal_install_node(world, node, formalManifestsByNid, simRow, tg
     -- automatically register it in localHost's virtual runtime state!
     if formalManifest.provides_stdlib then
         localHost:register_store_runtime(formalManifest.provides_stdlib.name, formalManifest.provides_stdlib)
+    end
+
+    -- Deep Behavioral Plugin Verification: instantiate REAL `plugin.lua` from VirtualFS inside a
+    -- sealed Virtual Scope wired to upstream formal plugins, then run `formal_verify(vctx)`!
+    local pluginEntry = formalManifest.plugin_entry or (node.doc and node.doc.plugin and node.doc.plugin.entry)
+    local pluginVerifiedChecks = 0
+    if type(pluginEntry) == "string" and pluginEntry ~= "" then
+        local vPluginPath = util.join(virtualPrefix, "share", "gcpkg", pluginEntry)
+        local pluginCode = vfs.read(vPluginPath)
+        if not pluginCode then
+            return nil, "E_FORMAL_PLUGIN_ENTRY_MISSING: plugin '" .. tostring(node.port_id)
+                        .. "' did not install declared entry 'share/gcpkg/" .. pluginEntry .. "'", hookUsed, {}
+        end
+        local virtualScope = {
+            fs = function() return vfs end,
+            dep = function(_, idOrKey) return depByKey[idOrKey] or depById[idOrKey] end,
+            deps = function() return runtimeDepsList end,
+            use = function(_, idOrCap)
+                local fp = pluginById[idOrCap] or pluginByCap[idOrCap]
+                if not fp then
+                    error("E_UNDECLARED_PLUGIN_DEPENDENCY: formal plugin '" .. tostring(node.port_id)
+                          .. "' attempted to use undeclared dependency '" .. tostring(idOrCap) .. "'")
+                end
+                return fp.api
+            end,
+            exec = function(_, argv, eOpts)
+                return localHost:exec(argv, util.merge({ faults = nodeFaults }, eOpts or {}))
+            end,
+            capture = function(_, argv, eOpts)
+                return localHost:capture(argv, util.merge({ faults = nodeFaults }, eOpts or {}))
+            end,
+        }
+        local okPLoad, pluginMod = pcall(sandbox.load_chunk, pluginCode, vPluginPath, {
+            port_dir = util.join(virtualPrefix, "share", "gcpkg"),
+            family_dir = familyDir,
+            port_meta = node.doc and node.doc.raw or {},
+            permissions = (node.doc and node.doc.permissions) or {},
+            scope = virtualScope,
+            real_path = node.dir and util.join(node.dir, pluginEntry) or nil,
+        })
+        if not okPLoad or type(pluginMod) ~= "table" or type(pluginMod.init) ~= "function" then
+            return nil, "E_FORMAL_PLUGIN_INIT_FAILED: failed to load real plugin.lua for '"
+                        .. tostring(node.port_id) .. "': " .. tostring(pluginMod), hookUsed, {}
+        end
+        local okPInit, pluginInst = pcall(pluginMod.init, virtualScope, formalManifest)
+        if not okPInit or type(pluginInst) ~= "table" then
+            return nil, "E_FORMAL_PLUGIN_INIT_FAILED: plugin.init() failed for '"
+                        .. tostring(node.port_id) .. "': " .. tostring(pluginInst), hookUsed, {}
+        end
+        intentApi.record("plugin.init", pluginEntry, {
+            port = node.port_id,
+            has_api = (pluginInst.api ~= nil),
+            has_services = (type(pluginInst.services) == "table"),
+            abi_axes_count = type(pluginInst.abi_axes) == "table" and #pluginInst.abi_axes or 0,
+        }, "ok")
+        if formalPluginsByNid then
+            local provCaps = {}
+            for _, pItem in ipairs((node.doc and node.doc.provides) or {}) do
+                if type(pItem) == "string" then provCaps[#provCaps + 1] = pItem
+                elseif type(pItem) == "table" and pItem.cap then provCaps[#provCaps + 1] = pItem.cap end
+            end
+            formalPluginsByNid[node.node_id] = {
+                port_id = node.port_id,
+                provides = provCaps,
+                api = pluginInst.api,
+                inst = pluginInst,
+            }
+        end
+        local verifyFn = (type(buildSpec) == "table" and type(buildSpec.formal_verify) == "function" and buildSpec.formal_verify)
+            or (type(pluginMod.formal_verify) == "function" and pluginMod.formal_verify)
+            or nil
+        if verifyFn then
+            local checkCount = 0
+            local vctx = {
+                formal = true,
+                port_id = node.port_id,
+                version = node.version,
+                doc = node.doc,
+                meta = node.doc and node.doc.raw or {},
+                manifest = formalManifest,
+                api = pluginInst.api,
+                plugin = pluginInst,
+                scope = virtualScope,
+                fs = vfs,
+                sim = world,
+                host = localHost,
+                intent = intentApi,
+                target_facts = util.deepcopy(tgtFacts or {}),
+                host_facts = util.deepcopy(hostFacts or {}),
+                faults = nodeFaults,
+                read_yaml = read_port_yaml,
+                dep = formalCtx.dep,
+                use = function(idOrCap) return virtualScope:use(idOrCap) end,
+                set_exec_handler = function(fn) localHost:set_exec_handler(fn) end,
+                set_capture_handler = function(fn) localHost:set_capture_handler(fn) end,
+                check = function(cond, label, detail)
+                    checkCount = checkCount + 1
+                    if not cond then
+                        intentApi.record("formal.verify", tostring(label), { detail = detail }, "failed")
+                        error("E_FORMAL_BEHAVIOR_FAILED: [" .. tostring(node.port_id) .. "] " .. tostring(label) .. (detail and (": " .. tostring(detail)) or ""))
+                    end
+                    intentApi.record("formal.verify", tostring(label), { detail = detail }, "ok")
+                end,
+            }
+            local okV, vErr = pcall(verifyFn, vctx)
+            localHost:set_exec_handler(nil)
+            localHost:set_capture_handler(nil)
+            if not okV then
+                return nil, tostring(vErr), hookUsed, {}
+            end
+            pluginVerifiedChecks = checkCount
+        end
     end
 
     -- Replay REAL `use.lua` (`consume` & `activate`) inside sealed sandbox to catch crashes,
@@ -606,6 +855,13 @@ local function formal_install_node(world, node, formalManifestsByNid, simRow, tg
                 if not okC then
                     return nil, "E_FORMAL_USE_CONSUME_FAILED(" .. node.port_id .. "): " .. tostring(errC), hookUsed, {}
                 end
+                if opts and opts.closure_consume_helper and opts.in_dev_closure then
+                    useCtx.env = opts.closure_consume_tbl
+                    local okCC, errCC = pcall(useMod.consume, useCtx, opts.closure_consume_helper, formalManifest)
+                    if not okCC then
+                        return nil, "E_FORMAL_CLOSURE_CONSUME_FAILED(" .. node.port_id .. "): " .. tostring(errCC), hookUsed, {}
+                    end
+                end
             end
             useCtx.env = activateEnvTbl
             if type(useMod.activate) == "function" then
@@ -613,11 +869,19 @@ local function formal_install_node(world, node, formalManifestsByNid, simRow, tg
                 if not okA then
                     return nil, "E_FORMAL_USE_ACTIVATE_FAILED(" .. node.port_id .. "): " .. tostring(errA), hookUsed, {}
                 end
+                if opts and opts.closure_activate_helper and opts.in_runtime_closure then
+                    useCtx.env = opts.closure_activate_tbl
+                    local okCA, errCA = pcall(useMod.activate, useCtx, opts.closure_activate_helper, formalManifest)
+                    if not okCA then
+                        return nil, "E_FORMAL_CLOSURE_ACTIVATE_FAILED(" .. node.port_id .. "): " .. tostring(errCA), hookUsed, {}
+                    end
+                end
             end
-            -- Verify `activate()` NEVER leaks dev-only compile vars into runtime env!
-            for _, devVar in ipairs({ "CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH", "LIBRARY_PATH", "CMAKE_PREFIX_PATH" }) do
-                if activateEnvTbl[devVar] ~= nil then
-                    return nil, "E_SANDBOX_VIOLATION: use.lua activate() of '" .. node.port_id .. "' leaked dev var " .. devVar, hookUsed, {}
+            -- Enforce any domain-specific `forbidden_activate_vars` registered by installed policy
+            -- plugins in scope (microkernel itself remains 100% domain-pure — Red Line 1).
+            for _, badVar in ipairs(collect_forbidden_activate_vars(formalPluginsByNid, opts)) do
+                if activateEnvTbl[badVar] ~= nil then
+                    return nil, "E_SANDBOX_VIOLATION: use.lua activate() of '" .. node.port_id .. "' exported forbidden activate var " .. badVar, hookUsed, {}
                 end
             end
         end
@@ -628,10 +892,12 @@ local function formal_install_node(world, node, formalManifestsByNid, simRow, tg
         nodeTrace[#nodeTrace + 1] = world.trace[ti]
     end
     formalManifest.formal_trace = nodeTrace
+    formalManifest.formal_staged_files = stagedFileCount
     formalManifest.formal_intents = intentApi.list()
     formalManifest.formal_intent_digest = intentApi.digest()
     formalManifest.formal_consume_env = util.keys(consumeEnvTbl)
     formalManifest.formal_activate_env = util.keys(activateEnvTbl)
+    formalManifest.formal_behavior_checks = pluginVerifiedChecks
     return formalManifest, nil, hookUsed, nodeTrace
 end
 
@@ -639,9 +905,10 @@ local function verify_single_branch(idx, st, entry, scenario, branch, basePlanOp
     local doc = graph.ensure_entry_doc(entry)
     local portId = entry.id
     local tgtFacts = scenario.facts or {}
-    local hostFacts = (basePlanOpts and basePlanOpts.host_facts) or tgtFacts
+    local isNativeCounterfactual = (not scenario.is_baseline) and (not scenario.is_fault) and not (formalOpts and formalOpts.cross_host)
+    local hostFacts = isNativeCounterfactual and tgtFacts or ((basePlanOpts and basePlanOpts.host_facts) or tgtFacts)
     local tgtProfId = profile_id_from_facts(tgtFacts)
-    local hostProfId = (basePlanOpts and basePlanOpts.host_profile_id) or tgtProfId
+    local hostProfId = isNativeCounterfactual and tgtProfId or ((basePlanOpts and basePlanOpts.host_profile_id) or tgtProfId)
 
     local rec = {
         port_id = portId,
@@ -670,6 +937,7 @@ local function verify_single_branch(idx, st, entry, scenario, branch, basePlanOp
         root_formal_effects = {},
         root_activate_env = {},
         root_consume_env = {},
+        node_steps = {},
         invariants = {},
     }
 
@@ -800,9 +1068,15 @@ local function verify_single_branch(idx, st, entry, scenario, branch, basePlanOp
     rec.dev_ports = util.keys(devSet)
     rec.system_ports = util.keys(sysSet)
 
-    -- 6. Zero-build `port.simulate_plan` (memoized port hashes -> fast!)
+    -- 6. Zero-build `port.simulate_plan` (memoized port hashes -> fast! FAIL CLOSED on error!)
     local okSim, sim = pcall(port.simulate_plan, st, plan, planOpts)
-    local simByNid = (okSim and type(sim) == "table" and sim.by_node_id) or {}
+    if not okSim or type(sim) ~= "table" then
+        rec.status = "FAIL"
+        rec.error_code = extract_error_code(sim)
+        rec.error_message = "port.simulate_plan failed: " .. tostring(sim)
+        return rec
+    end
+    local simByNid = sim.by_node_id or {}
     if #(plan.roots or {}) > 0 and simByNid[plan.roots[1]] and simByNid[plan.roots[1]].row then
         rec.predicted_root_key = simByNid[plan.roots[1]].row.predicted_key
         rec.key_state = simByNid[plan.roots[1]].row.key_state
@@ -811,9 +1085,17 @@ local function verify_single_branch(idx, st, entry, scenario, branch, basePlanOp
 
     -- 7. TOPOLOGICAL PER-PORT FORMAL INSTALLATION inside Virtual Local & Remote World Simulator!
     local activeFaults = scenario.fault_spec and scenario.fault_spec.faults or {}
+    local allowedReadRoots = {}
+    if type(idx.roots) == "table" then
+        for _, r in ipairs(idx.roots) do
+            if type(r) == "string" then allowedReadRoots[#allowedReadRoots + 1] = r
+            elseif type(r) == "table" and r.path then allowedReadRoots[#allowedReadRoots + 1] = r.path end
+        end
+    end
     local world = sim_env.new_world({
         local_facts = tgtFacts,
         faults = activeFaults,
+        allowed_real_read_roots = allowedReadRoots,
     })
     -- Register any user-supplied `--sim-remote name:os=...,max_glibcxx=...` targets
     -- (preserving chaos fault injection settings like `remote_crash` & `network_down`!)
@@ -830,7 +1112,11 @@ local function verify_single_branch(idx, st, entry, scenario, branch, basePlanOp
         end
     end
 
+    local sep = (tgtFacts.os == "windows") and ";" or ":"
+    local closureConsumeHelper, closureConsumeTbl = make_formal_env_builder(sep)
+    local closureActivateHelper, closureActivateTbl = make_formal_env_builder(sep)
     local formalManifests = {}
+    local formalPlugins = {}
     local formalAbiList = {}
     local deployOrderedKeys = {}
     local formalPluginsCount = 0
@@ -842,15 +1128,21 @@ local function verify_single_branch(idx, st, entry, scenario, branch, basePlanOp
 
         local simRow = simByNid[node.node_id] and simByNid[node.node_id].row or nil
         local isRoot = (node.node_id == rootNid)
-        local fm, fErr, hookUsed, trace = formal_install_node(world, node, formalManifests, simRow, tgtFacts, hostFacts, {
-            require_formal_hook = (formalOpts.require_formal_hook == true) and (isRoot or formalOpts.require_formal_hook_all == true),
+        local fm, fErr, hookUsed, trace = formal_install_node(world, node, formalManifests, formalPlugins, simRow, tgtFacts, hostFacts, {
+            require_formal_hook = (formalOpts.require_formal_hook == true),
             faults = activeFaults,
             fault_name = scenario.fault_name,
             is_root = isRoot,
+            in_dev_closure = (devP.keys[node.node_id] == true),
+            in_runtime_closure = (runtimeP.keys[node.node_id] == true),
+            closure_consume_helper = closureConsumeHelper,
+            closure_consume_tbl = closureConsumeTbl,
+            closure_activate_helper = closureActivateHelper,
+            closure_activate_tbl = closureActivateTbl,
         })
         if fErr then
             local code = extract_error_code(fErr)
-            if scenario.is_fault and util.startswith(code, "E_") and code ~= "E_FORMAL_FAILURE" then
+            if scenario.is_fault and is_expected_fault_code(scenario.fault_spec, code) then
                 -- Under `power_loss`, also prove orphan recovery + store integrity!
                 if activeFaults.power_loss then
                     local swept = world.local_host.store:recover_orphans()
@@ -875,6 +1167,20 @@ local function verify_single_branch(idx, st, entry, scenario, branch, basePlanOp
             return rec
         end
         formalManifests[node.node_id] = fm
+        rec.node_steps[#rec.node_steps + 1] = {
+            port_id = node.port_id,
+            version = node.version,
+            mode = node.mode,
+            scope = fm.scope,
+            hook = hookUsed,
+            staged_files = fm.formal_staged_files or 0,
+            intent_count = #(fm.formal_intents or {}),
+            behavior_checks = fm.formal_behavior_checks or 0,
+            libs = fm.libs or {},
+            binaries = fm.binaries or {},
+            consume_env = fm.formal_consume_env or {},
+            activate_env = fm.formal_activate_env or {},
+        }
         if fm.abi_requirements then
             formalAbiList[#formalAbiList + 1] = { port_id = node.port_id, abi = fm.abi_requirements }
         end
@@ -897,6 +1203,16 @@ local function verify_single_branch(idx, st, entry, scenario, branch, basePlanOp
         end
     end
     rec.formal_plugins_installed = formalPluginsCount
+    rec.closure_consume_env = util.keys(closureConsumeTbl)
+    rec.closure_activate_env = util.keys(closureActivateTbl)
+    for _, badVar in ipairs(collect_forbidden_activate_vars(formalPlugins, formalOpts)) do
+        if closureActivateTbl[badVar] ~= nil then
+            rec.status = "FAIL"
+            rec.error_code = "E_SANDBOX_VIOLATION"
+            rec.error_message = "combined RuntimeClosure activate() exported forbidden activate var " .. badVar
+            return rec
+        end
+    end
     rec.world_intent_summary = world.intents:summary()
     rec.world_intent_digest = world.intents:digest()
     rec.invariants.formal_install_replayed = true
@@ -924,7 +1240,7 @@ local function verify_single_branch(idx, st, entry, scenario, branch, basePlanOp
         local function handle_fault_err(okRun, errOrRes, postCheckFn)
             if not okRun then
                 local code = extract_error_code(errOrRes)
-                if util.startswith(code, "E_") and code ~= "E_FORMAL_FAILURE" then
+                if is_expected_fault_code(scenario.fault_spec, code) then
                     if postCheckFn then
                         local okP, pErr = postCheckFn()
                         if not okP then
@@ -976,12 +1292,59 @@ local function verify_single_branch(idx, st, entry, scenario, branch, basePlanOp
                 world.local_host:exec({ "/__gcpkg_sim__/bin/gcpkg-plugin-host", "--plugin", portId }, { faults = activeFaults })
             end)
             if handle_fault_err(okE, eErr) then return rec end
+        elseif activeFaults.network_down then
+            -- If any node in the DAG declared an uncached network source, it MUST have failed during formal_install_node;
+            -- for a 100% offline/local/external DAG, verify fail-closed network guard explicitly while offline DAG stayed intact.
+            local srcPorts = {}
+            for _, nd in ipairs(plan.order or {}) do
+                if nd.mode_def and nd.mode_def.source and nd.mode_def.source.url then
+                    srcPorts[#srcPorts + 1] = nd.port_id
+                end
+            end
+            if #srcPorts > 0 then
+                rec.status = "FAIL"
+                rec.error_code = "E_FAULT_NOT_CAUGHT"
+                rec.error_message = "source-fetching port(s) ignored network_down fault: " .. table.concat(srcPorts, ",")
+                return rec
+            end
+            local okNet, netErr = pcall(function()
+                world:fetch_source("https://sim.invalid/offline-probe.tar.gz", nil, { cached = false })
+            end)
+            if handle_fault_err(okNet, netErr) then return rec end
+        elseif activeFaults.host_pkg_drifted then
+            -- If any system/external node existed in the DAG it MUST have failed during formal_install_node;
+            -- for a 100% pure store-only DAG, verify virtual host pkg_db drift detection explicitly.
+            if #(rec.system_ports or {}) > 0 then
+                rec.status = "FAIL"
+                rec.error_code = "E_FAULT_NOT_CAUGHT"
+                rec.error_message = "system/external port ignored host_pkg_drifted fault: " .. table.concat(rec.system_ports, ",")
+                return rec
+            end
+            world.local_host.pkg_db.packages["libsim-drift"] = { version = "1.0", installed_by_gcpkg = false, rdepends = {} }
+            world.local_host.pkg_db:drift_or_delete("libsim-drift", nil)
+            if not world.local_host.pkg_db:is_installed("libsim-drift") then
+                rec.status = "PASS_FAULT_HANDLED"
+                rec.error_code = "E_SYSTEM_PACKAGE_DRIFT"
+                rec.error_message = "pure store DAG unaffected; virtual pkg_db drift detector confirmed missing host package"
+                rec.fault_invariant = scenario.fault_spec and scenario.fault_spec.expected_invariant or nil
+                return rec
+            end
         elseif activeFaults.cpp_stdlib_drift then
-            -- Verify deploying a GLIBCXX_3.4.32 / glibc 2.38 C++ artifact to older `remote-prod-glibc231` (GLIBCXX_3.4.28 / glibc 2.31)
-            local probeAbi = (formalManifests[rootNid] and formalManifests[rootNid].abi_requirements) or {
-                os = "linux", arch = "x86_64", libc = "glibc", min_glibc = "2.38",
-                stdlib = "libstdc++", min_glibcxx = "3.4.32", cxx11_abi = 1,
-            }
+            -- Verify deploying a C++ artifact to older `remote-prod-glibc231` (GLIBCXX_3.4.28 / glibc 2.31)
+            local rootFm = formalManifests[rootNid]
+            local probeAbi = rootFm and rootFm.abi_requirements or nil
+            if not probeAbi then
+                if doc.abi_surface == "cxx" and rootFm and rootFm.formal_hook == "port.formal_install" then
+                    rec.status = "FAIL"
+                    rec.error_code = "E_FORMAL_MISSING_ABI_SPEC"
+                    rec.error_message = "C++ port '" .. tostring(portId) .. "' formal_install(ctx) omitted abi_requirements"
+                    return rec
+                end
+                probeAbi = {
+                    os = "linux", arch = "x86_64", libc = "glibc", min_glibc = "2.38",
+                    stdlib = "libstdc++", min_glibcxx = "3.4.32", cxx11_abi = 1,
+                }
+            end
             local okC, cDiags = sim_env.check_host_abi_compat(probeAbi, world:remote("remote-prod-glibc231"))
             if not okC and cDiags[1] then
                 rec.status = "PASS_FAULT_HANDLED"
@@ -1003,6 +1366,11 @@ local function verify_single_branch(idx, st, entry, scenario, branch, basePlanOp
                 return rec
             end
         end
+        -- NEVER silently fall through to PASS when an injected fault was NOT caught!
+        rec.status = "FAIL"
+        rec.error_code = "E_FAULT_NOT_CAUGHT"
+        rec.error_message = "injected fault '" .. tostring(scenario.fault_name) .. "' was NOT caught by port/store/simulator"
+        return rec
     end
 
     -- Optional explicit `--sim-remote` cross-host deploy verification on non-fault scenarios

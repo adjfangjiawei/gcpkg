@@ -1,7 +1,0 @@
-cmake_minimum_required(VERSION 3.16)
-project(cpp_sort_01_sorters_and_adapters LANGUAGES CXX)
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-find_package(cpp-sort CONFIG REQUIRED)
-add_executable(cpp_sort_01_sorters_and_adapters src/main.cpp)
-target_link_libraries(cpp_sort_01_sorters_and_adapters PRIVATE cpp-sort::cpp-sort)

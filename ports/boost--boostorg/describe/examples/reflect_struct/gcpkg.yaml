@@ -1,5 +1,0 @@
-name: boost-boostorg-describe-reflect_struct
-version: 0.1.0
-dependencies:
-  - boost--boostorg/describe
-schema: 1

@@ -1,5 +1,0 @@
-name: glib-core-basic
-version: 0.1.0
-dependencies:
-  - glib--gnome/core
-schema: 1

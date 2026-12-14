@@ -1,7 +1,0 @@
-cmake_minimum_required(VERSION 3.16)
-project(picohttpparser_parse_http_req LANGUAGES C)
-set(CMAKE_C_STANDARD 11)
-set(CMAKE_C_STANDARD_REQUIRED ON)
-find_package(picohttpparser CONFIG REQUIRED)
-add_executable(picohttpparser_parse_http_req src/main.c)
-target_link_libraries(picohttpparser_parse_http_req PRIVATE picohttpparser::picohttpparser)

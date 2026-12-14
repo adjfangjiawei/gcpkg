@@ -1,5 +1,0 @@
-name: libwebp-core-01-encode-decode
-version: 0.1.0
-dependencies:
-  - libwebp--webmproject/core
-project: "libwebp-core-demo"

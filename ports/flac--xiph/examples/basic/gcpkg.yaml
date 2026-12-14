@@ -1,5 +1,0 @@
-name: flac-xiph-basic
-version: 0.1.0
-dependencies:
-  - flac--xiph
-schema: 1

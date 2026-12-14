@@ -1,5 +1,0 @@
-name: uthash-hash_table
-version: 0.1.0
-dependencies:
-  - uthash--troydhanson
-schema: 1

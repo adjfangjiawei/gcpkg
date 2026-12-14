@@ -1,5 +1,0 @@
-name: inih-cpp-inireader-cpp
-version: 0.1.0
-dependencies:
-  - inih--benhoyt/cpp
-project: "inih-cpp-reader"

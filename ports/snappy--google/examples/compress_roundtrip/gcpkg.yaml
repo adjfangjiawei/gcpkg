@@ -1,5 +1,0 @@
-name: snappy-compress_roundtrip
-version: 0.1.0
-dependencies:
-  - snappy--google
-schema: 1

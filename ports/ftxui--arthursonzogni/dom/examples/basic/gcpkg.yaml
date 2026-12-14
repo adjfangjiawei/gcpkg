@@ -1,5 +1,0 @@
-name: ftxui-dom-basic
-version: 0.1.0
-dependencies:
-  - ftxui--arthursonzogni/dom
-schema: 1

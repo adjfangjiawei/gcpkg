@@ -1,5 +1,0 @@
-name: giflib-lib-error-strings
-version: 0.1.0
-dependencies:
-  - giflib/lib
-project: "libgif-errors"

@@ -1,5 +1,0 @@
-name: json-writer-stream-json
-version: 0.1.0
-dependencies:
-  - json-writer--rmisev
-project: "json-writer-stream"

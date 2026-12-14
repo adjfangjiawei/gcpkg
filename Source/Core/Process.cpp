@@ -213,6 +213,14 @@ void assertExecutableRegistered(const char* api, const ExecOptions& o) {
                 }
                 break;
             }
+            if (tok == "-S" || tok == "--split-string" || tok.rfind("-S", 0) == 0 ||
+                tok.rfind("--split-string=", 0) == 0) {
+                abortUnregistered(tok, "", "", "env -S/--split-string is forbidden under full-path executable allowlist");
+            }
+            if (tok == "-u" || tok == "--unset" || tok == "-C" || tok == "--chdir") {
+                ++i;  // skip flag's value operand so the actual wrapped command is inspected
+                continue;
+            }
             if (!tok.empty() && tok[0] == '-') continue;
             if (tok.find('=') != std::string::npos) continue;
             std::string wr = resolveProgramFullPath(tok, o);

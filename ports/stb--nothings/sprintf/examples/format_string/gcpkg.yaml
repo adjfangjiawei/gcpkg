@@ -1,4 +1,0 @@
-name: stb-sprintf-format_string
-version: 0.1.0
-dependencies:
-  - stb--nothings/sprintf

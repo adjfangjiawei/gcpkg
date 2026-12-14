@@ -1,5 +1,0 @@
-name: libattr-xattr_api_check
-version: 0.1.0
-dependencies:
-  - system-lib/libattr--savannah
-project: "libattr-check"

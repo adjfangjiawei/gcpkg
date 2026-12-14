@@ -1,5 +1,0 @@
-name: pkgconf-cli-cli_check
-version: 0.1.0
-dependencies:
-  - toolchains/pkgconf/cli
-project: "pkgconf-cli-check"

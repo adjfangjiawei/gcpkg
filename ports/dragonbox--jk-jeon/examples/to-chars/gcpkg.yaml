@@ -1,5 +1,0 @@
-name: dragonbox-to-chars
-version: 0.1.0
-dependencies:
-  - dragonbox--jk-jeon
-project: "dragonbox-to-chars"

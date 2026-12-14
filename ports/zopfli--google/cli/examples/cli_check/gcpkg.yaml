@@ -1,5 +1,0 @@
-name: zopfli-cli-cli_check
-version: 0.1.0
-dependencies:
-  - zopfli--google/cli
-schema: 1

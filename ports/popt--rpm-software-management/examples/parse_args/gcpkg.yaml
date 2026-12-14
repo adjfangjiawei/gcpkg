@@ -1,4 +1,0 @@
-name: popt-parse_args
-version: 0.1.0
-dependencies:
-  - popt--rpm-software-management

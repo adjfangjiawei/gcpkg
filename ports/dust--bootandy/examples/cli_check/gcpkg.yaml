@@ -1,5 +1,0 @@
-name: dust-bootandy-cli_check
-version: 0.1.0
-dependencies:
-  - dust--bootandy
-schema: 1

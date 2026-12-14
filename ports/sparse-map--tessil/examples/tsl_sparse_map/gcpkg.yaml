@@ -1,4 +1,0 @@
-name: sparse-map-tsl_sparse_map
-version: 0.1.0
-dependencies:
-  - sparse-map--tessil

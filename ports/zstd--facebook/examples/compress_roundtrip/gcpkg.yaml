@@ -1,5 +1,0 @@
-name: zstd-compress_roundtrip
-version: 0.1.0
-dependencies:
-  - zstd--facebook
-schema: 1

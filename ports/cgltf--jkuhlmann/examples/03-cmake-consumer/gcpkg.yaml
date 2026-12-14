@@ -1,5 +1,0 @@
-name: cgltf-03-cmake-consumer
-version: 0.1.0
-dependencies:
-  - cgltf--jkuhlmann
-project: "cgltf-cmake"

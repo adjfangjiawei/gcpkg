@@ -1,5 +1,0 @@
-name: giflib-lib-encode-decode
-version: 0.1.0
-dependencies:
-  - giflib/lib
-project: "libgif-roundtrip"

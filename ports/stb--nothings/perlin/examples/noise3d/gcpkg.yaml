@@ -1,4 +1,0 @@
-name: stb-perlin-noise3d
-version: 0.1.0
-dependencies:
-  - stb--nothings/perlin

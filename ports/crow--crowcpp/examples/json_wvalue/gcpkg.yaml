@@ -1,5 +1,0 @@
-name: crow-crowcpp-json_wvalue
-version: 0.1.0
-dependencies:
-  - crow--crowcpp
-schema: 1

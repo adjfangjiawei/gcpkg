@@ -1,5 +1,0 @@
-name: docopt-02-cmake-consumer
-version: 0.1.0
-dependencies:
-  - docopt
-project: "docopt-cmake"

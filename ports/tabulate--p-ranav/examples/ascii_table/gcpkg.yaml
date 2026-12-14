@@ -1,5 +1,0 @@
-name: tabulate-ascii_table
-version: 0.1.0
-dependencies:
-  - tabulate--p-ranav
-schema: 1

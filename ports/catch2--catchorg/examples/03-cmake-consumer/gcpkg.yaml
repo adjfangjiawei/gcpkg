@@ -1,5 +1,0 @@
-name: catch2-03-cmake-consumer
-version: 0.1.0
-dependencies:
-  - catch2--catchorg
-project: "catch2-cmake"

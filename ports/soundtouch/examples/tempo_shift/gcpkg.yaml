@@ -1,5 +1,0 @@
-name: soundtouch-tempo_shift
-version: 0.1.0
-dependencies:
-  - soundtouch
-schema: 1

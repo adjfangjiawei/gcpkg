@@ -1,4 +1,0 @@
-name: dr-mp3-01-init-memory-api
-version: 0.1.0
-dependencies:
-  - dr-libs--mackron/mp3

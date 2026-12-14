@@ -1,5 +1,0 @@
-name: abseil-types-01-span
-version: 0.1.0
-dependencies:
-  - abseil/types
-project: "abseil-types-demo"

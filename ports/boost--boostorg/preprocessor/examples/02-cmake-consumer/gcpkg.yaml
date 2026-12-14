@@ -1,5 +1,0 @@
-name: boost-preprocessor-02-cmake-consumer
-version: 0.1.0
-dependencies:
-  - boost--boostorg/preprocessor
-project: "boost-pp-cmake"

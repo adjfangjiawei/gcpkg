@@ -1,5 +1,0 @@
-name: i2c-tools-cli-cli-version
-version: 0.1.0
-dependencies:
-  - system-lib/i2c-tools--kernel/cli
-project: "i2c-tools-cli-ver"

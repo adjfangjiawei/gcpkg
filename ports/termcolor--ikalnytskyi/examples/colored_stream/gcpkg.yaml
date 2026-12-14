@@ -1,4 +1,0 @@
-name: termcolor-colored_stream
-version: 0.1.0
-dependencies:
-  - termcolor--ikalnytskyi

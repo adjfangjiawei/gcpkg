@@ -1,5 +1,0 @@
-name: draco-lib-pointcloud-compress
-version: 0.1.0
-dependencies:
-  - draco--google/lib
-project: "libdraco-pointcloud"

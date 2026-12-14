@@ -1,5 +1,0 @@
-name: xcb-proto-proto_check
-version: 0.1.0
-dependencies:
-  - system-lib/xcb-proto--xorg
-schema: 1

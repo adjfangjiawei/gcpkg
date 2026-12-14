@@ -1,5 +1,0 @@
-name: libdeflate-deflate_zlib_gzip
-version: 0.1.0
-dependencies:
-  - libdeflate--ebiggers
-project: "libdeflate-roundtrip"

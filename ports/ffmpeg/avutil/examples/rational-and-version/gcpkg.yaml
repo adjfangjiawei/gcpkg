@@ -1,5 +1,0 @@
-name: ffmpeg-avutil-rational-and-version
-version: 0.1.0
-dependencies:
-  - ffmpeg/avutil
-project: "avutil-rational"

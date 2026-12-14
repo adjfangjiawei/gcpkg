@@ -1,5 +1,0 @@
-name: tinygltf-parse_minimal
-version: 0.1.0
-dependencies:
-  - tinygltf--syoyo
-schema: 1

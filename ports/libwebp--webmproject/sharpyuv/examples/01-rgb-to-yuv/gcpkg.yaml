@@ -1,5 +1,0 @@
-name: libwebp-sharpyuv-01-rgb-to-yuv
-version: 0.1.0
-dependencies:
-  - libwebp--webmproject/sharpyuv
-project: "libwebp-sharpyuv-demo"

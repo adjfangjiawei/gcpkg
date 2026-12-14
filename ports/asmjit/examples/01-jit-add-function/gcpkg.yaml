@@ -1,5 +1,0 @@
-name: asmjit-01-jit-add-function
-version: 0.1.0
-dependencies:
-  - asmjit
-project: "asmjit-jit-add"

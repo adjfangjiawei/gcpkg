@@ -1,7 +1,0 @@
-cmake_minimum_required(VERSION 3.16)
-project(sokol_time_elapsed_timer LANGUAGES C)
-set(CMAKE_C_STANDARD 11)
-set(CMAKE_C_STANDARD_REQUIRED ON)
-find_package(sokol_time CONFIG REQUIRED)
-add_executable(sokol_time_elapsed_timer src/main.c)
-target_link_libraries(sokol_time_elapsed_timer PRIVATE sokol::time)

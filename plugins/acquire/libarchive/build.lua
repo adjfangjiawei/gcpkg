@@ -67,4 +67,27 @@ return {
             { src = "plugin.lua", dst = "plugin.lua" },
         })
     end,
+
+    formal_install = function(ctx)
+        local laDep = ctx.dep("ports/libarchive/lib")
+        local verifiedProvides = { "@container:tar", "@container:zip", "@container:7z" }
+        local lf = (laDep and type(laDep.features) == "table") and laDep.features or nil
+        if not lf or lf.zlib ~= false then verifiedProvides[#verifiedProvides + 1] = "@compress:gz" end
+        if not lf or lf.bzip2 ~= false then verifiedProvides[#verifiedProvides + 1] = "@compress:bz2" end
+        if not lf or lf.lzma ~= false then verifiedProvides[#verifiedProvides + 1] = "@compress:xz" end
+        if not lf or lf.zstd ~= false then verifiedProvides[#verifiedProvides + 1] = "@compress:zstd" end
+        if ctx.intent and ctx.intent.record then
+            ctx.intent.record("compile_native_plugin", {
+                name = "gcpkg_libarchive",
+                source = "src/libarchive_plugin.cpp",
+                abi_mode = "gcpkg_vtable",
+                isolation = "subprocess",
+                verified_provides = verifiedProvides,
+            })
+        end
+        return {
+            plugin_entry = "share/gcpkg/plugin.lua",
+            verified_provides = verifiedProvides,
+        }
+    end,
 }

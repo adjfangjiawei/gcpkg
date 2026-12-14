@@ -1,5 +1,0 @@
-name: libpqxx-string_conversion
-version: 0.1.0
-dependencies:
-  - libpqxx--jtv
-project: "libpqxx-strconv"

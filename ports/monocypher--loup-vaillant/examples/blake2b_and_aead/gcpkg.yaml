@@ -1,5 +1,0 @@
-name: monocypher-blake2b_and_aead
-version: 0.1.0
-dependencies:
-  - monocypher--loup-vaillant
-project: "monocypher-aead"

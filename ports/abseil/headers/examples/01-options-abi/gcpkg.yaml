@@ -1,5 +1,0 @@
-name: abseil-headers-01-options-abi
-version: 0.1.0
-dependencies:
-  - abseil/headers
-project: "abseil-headers-demo"

@@ -1,8 +1,0 @@
-name: abseil-base-04-shared-linkage
-version: 0.1.0
-dependencies:
-  - abseil/base
-project: "absl-base-shared"
-features:
-  absl-base:
-    enable: ["shared"]

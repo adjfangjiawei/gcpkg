@@ -1,4 +1,0 @@
-name: robin-map-tsl_robin_map
-version: 0.1.0
-dependencies:
-  - robin-map--tessil

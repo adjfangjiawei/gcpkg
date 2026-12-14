@@ -1,5 +1,0 @@
-name: angelscript-03-bytecode-save-load
-version: 0.1.0
-dependencies:
-  - angelscript--angelcode
-project: "angelscript-bytecode"

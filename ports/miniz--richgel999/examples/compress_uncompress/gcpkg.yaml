@@ -1,5 +1,0 @@
-name: miniz-compress_uncompress
-version: 0.1.0
-dependencies:
-  - miniz--richgel999
-project: "miniz-roundtrip"

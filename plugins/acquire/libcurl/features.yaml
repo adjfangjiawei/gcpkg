@@ -8,6 +8,7 @@ default_provider: false
 stage0_fallback: "plugins/acquire/curl-http"
 stage0_dep_overrides:
   "ports/curl/cli": { mode: "external" }
+artifact_profile: host
 cache_impact: transport
 permissions:
   net: true

@@ -1,5 +1,0 @@
-name: jemalloc-mallctl-stats
-version: 0.1.0
-dependencies:
-  - jemalloc
-project: "jemalloc-mallctl"

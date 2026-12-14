@@ -15,3 +15,12 @@ load_commands:
   LC_CODE_SIGNATURE: 29
   LC_VERSION_MIN_MACOSX: 36
   LC_BUILD_VERSION: 50
+formal_verify:
+  valid_cases:
+    - id: "macho64_le_aarch64"
+      hex: "cffaedfe0c000001000000000200000000000000000000000000000000000000"
+      expect_binfmt: "macho"
+      expect_bits: 64
+      expect_endian: "little"
+      expect_arch: "aarch64"
+  invalid_hex: "7f454c4602010100"

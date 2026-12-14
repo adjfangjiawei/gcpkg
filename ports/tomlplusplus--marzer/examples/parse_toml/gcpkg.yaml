@@ -1,5 +1,0 @@
-name: tomlplusplus-parse_toml
-version: 0.1.0
-dependencies:
-  - tomlplusplus--marzer
-schema: 1

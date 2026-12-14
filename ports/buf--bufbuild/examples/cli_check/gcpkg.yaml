@@ -1,5 +1,0 @@
-name: buf-bufbuild-cli_check
-version: 0.1.0
-dependencies:
-  - buf--bufbuild
-schema: 1

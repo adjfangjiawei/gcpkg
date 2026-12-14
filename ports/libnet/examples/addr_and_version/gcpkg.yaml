@@ -1,5 +1,0 @@
-name: libnet-addr_and_version
-version: 0.1.0
-dependencies:
-  - libnet
-project: "libnet-addr"

@@ -1,7 +1,0 @@
-cmake_minimum_required(VERSION 3.16)
-project(cereal_01_json_and_binary_archives LANGUAGES CXX)
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-find_package(cereal CONFIG REQUIRED)
-add_executable(cereal_01_json_and_binary_archives src/main.cpp)
-target_link_libraries(cereal_01_json_and_binary_archives PRIVATE cereal::cereal)

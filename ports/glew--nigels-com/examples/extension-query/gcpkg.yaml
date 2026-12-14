@@ -1,5 +1,0 @@
-name: glew-extension-query
-version: 0.1.0
-dependencies:
-  - glew--nigels-com
-project: "glew-ext-query"

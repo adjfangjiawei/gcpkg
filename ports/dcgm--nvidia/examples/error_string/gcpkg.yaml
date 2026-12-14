@@ -1,5 +1,0 @@
-name: dcgm-nvidia-error_string
-version: 0.1.0
-dependencies:
-  - dcgm--nvidia
-schema: 1

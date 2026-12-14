@@ -1,5 +1,0 @@
-name: smartmontools-smartctl_version
-version: 0.1.0
-dependencies:
-  - smartmontools
-schema: 1

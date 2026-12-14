@@ -12,3 +12,14 @@ path_sep: ";"
 rpath_style: "none_dll_dir"
 default_page_size: 4096
 cmake_system: "Windows"
+formal_verify:
+  valid_macros: { _WIN32: "1" }
+  invalid_macros: { __linux__: "1" }
+  compare_mismatch:
+    art: { os: "windows", dll_imports: ["ucrtbase.dll", "msvcrt.dll"] }
+    host: { os: "windows" }
+    expect_code: "E_WINDOWS_CRT_MIXING"
+  compare_wrong_os:
+    art: { os: "linux" }
+    host: { os: "windows" }
+    expect_code: "E_OS_ABI_MISMATCH"

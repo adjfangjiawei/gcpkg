@@ -1,5 +1,0 @@
-name: libcap-ng-capng_inspect
-version: 0.1.0
-dependencies:
-  - system-lib/libcap-ng--stevegrubb
-project: "libcap-ng-inspect"

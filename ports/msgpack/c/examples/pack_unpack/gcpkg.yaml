@@ -1,5 +1,0 @@
-name: msgpack-c-pack_unpack
-version: 0.1.0
-dependencies:
-  - msgpack/c
-project: "msgpack-c-pack"

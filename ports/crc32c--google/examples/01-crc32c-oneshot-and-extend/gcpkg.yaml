@@ -1,5 +1,0 @@
-name: crc32c-01-crc32c-oneshot-and-extend
-version: 0.1.0
-dependencies:
-  - crc32c--google
-project: "crc32c-demo"

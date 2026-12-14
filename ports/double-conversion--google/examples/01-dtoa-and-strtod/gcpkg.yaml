@@ -1,5 +1,0 @@
-name: double-conversion-01-dtoa-and-strtod
-version: 0.1.0
-dependencies:
-  - double-conversion--google
-project: "double-conv-demo"

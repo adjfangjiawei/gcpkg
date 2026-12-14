@@ -1,7 +1,0 @@
-cmake_minimum_required(VERSION 3.16)
-project(miniaudio_version_and_waveform LANGUAGES C)
-set(CMAKE_C_STANDARD 11)
-set(CMAKE_C_STANDARD_REQUIRED ON)
-find_package(miniaudio CONFIG REQUIRED)
-add_executable(miniaudio_version_and_waveform src/main.c)
-target_link_libraries(miniaudio_version_and_waveform PRIVATE miniaudio::miniaudio m pthread dl)

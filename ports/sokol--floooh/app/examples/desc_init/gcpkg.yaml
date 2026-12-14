@@ -1,4 +1,0 @@
-name: sokol-app-desc_init
-version: 0.1.0
-dependencies:
-  - sokol--floooh/app

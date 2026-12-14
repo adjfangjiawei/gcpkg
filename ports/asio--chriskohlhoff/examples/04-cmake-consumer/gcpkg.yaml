@@ -1,5 +1,0 @@
-name: asio-04-cmake-consumer
-version: 0.1.0
-dependencies:
-  - asio--chriskohlhoff
-project: "asio-cmake"

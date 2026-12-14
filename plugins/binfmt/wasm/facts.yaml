@@ -1,0 +1,9 @@
+formal_verify:
+  valid_cases:
+    - id: "wasm32_v1"
+      hex: "0061736d01000000"
+      expect_binfmt: "wasm"
+      expect_bits: 32
+      expect_endian: "little"
+      expect_arch: "wasm32"
+  invalid_hex: "7f454c4602010100"

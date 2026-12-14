@@ -1,5 +1,0 @@
-name: boost-leaf-02-cmake-consumer
-version: 0.1.0
-dependencies:
-  - boost--boostorg/leaf
-project: "boost-leaf-cmake"

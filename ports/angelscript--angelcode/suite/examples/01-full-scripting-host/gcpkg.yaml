@@ -1,5 +1,0 @@
-name: angelscript-suite-01-full-scripting-host
-version: 0.1.0
-dependencies:
-  - angelscript--angelcode/suite
-project: "as-suite-full"

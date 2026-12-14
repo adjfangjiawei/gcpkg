@@ -1,5 +1,0 @@
-name: gflags-flag-validator
-version: 0.1.0
-dependencies:
-  - gflags
-project: "gflags-validator"

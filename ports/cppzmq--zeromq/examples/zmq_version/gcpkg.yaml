@@ -1,5 +1,0 @@
-name: cppzmq-zeromq-zmq_version
-version: 0.1.0
-dependencies:
-  - cppzmq--zeromq
-schema: 1

@@ -1,5 +1,0 @@
-host_icu_dirs:
-  - "/usr/share/icu"
-  - "/usr/lib/x86_64-linux-gnu/icu"
-  - "/usr/lib/aarch64-linux-gnu/icu"
-  - "/usr/local/share/icu"

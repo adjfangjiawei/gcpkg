@@ -1,5 +1,0 @@
-name: gopls-golang-cli_check
-version: 0.1.0
-dependencies:
-  - gopls--golang
-schema: 1

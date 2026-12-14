@@ -1,4 +1,0 @@
-name: immer-immutable-map
-version: 0.1.0
-dependencies:
-  - immer--arximboldi

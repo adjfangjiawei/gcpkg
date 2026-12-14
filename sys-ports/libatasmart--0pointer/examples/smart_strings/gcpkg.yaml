@@ -1,5 +1,0 @@
-name: libatasmart-smart_strings
-version: 0.1.0
-dependencies:
-  - system-lib/libatasmart--0pointer
-project: "libatasmart-strings"

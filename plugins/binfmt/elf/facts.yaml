@@ -31,3 +31,18 @@ gnu_notes:
   NT_GNU_PROPERTY_TYPE_0: 5
   GNU_PROPERTY_AARCH64_FEATURE_1_AND: 3221225472
   GNU_PROPERTY_X86_ISA_1_NEEDED: 3221258242
+formal_verify:
+  valid_cases:
+    - id: "elf64_le_x86_64"
+      hex: "7f454c4602010100000000000000000003003e000100000000000000000000000000000000000000000000000000000000000000400038000000400000000000"
+      expect_binfmt: "elf"
+      expect_bits: 64
+      expect_endian: "little"
+      expect_arch: "x86_64"
+    - id: "elf64_be_ppc64"
+      hex: "7f454c46020201000000000000000000000300150000000100000000000000000000000000000000000000000000000000000002004000380000004000000000"
+      expect_binfmt: "elf"
+      expect_bits: 64
+      expect_endian: "big"
+      expect_arch: "ppc64"
+  invalid_hex: "deadbeef00000000"

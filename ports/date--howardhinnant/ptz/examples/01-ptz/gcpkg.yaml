@@ -1,4 +1,0 @@
-name: 01-ptz
-version: "1.0.0"
-dependencies:
-  - "ports/date--howardhinnant/ptz"

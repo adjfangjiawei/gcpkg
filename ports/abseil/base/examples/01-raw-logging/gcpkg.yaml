@@ -1,5 +1,0 @@
-name: abseil-base-01-raw-logging
-version: 0.1.0
-dependencies:
-  - abseil/base
-project: "abseil-base-demo"

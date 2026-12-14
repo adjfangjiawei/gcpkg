@@ -1,5 +1,0 @@
-name: abseil-flags-01-flags-parse
-version: 0.1.0
-dependencies:
-  - abseil/flags
-project: "abseil-flags-demo"

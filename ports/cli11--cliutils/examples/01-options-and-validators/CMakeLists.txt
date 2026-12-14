@@ -1,7 +1,0 @@
-cmake_minimum_required(VERSION 3.16)
-project(cli11_01_options_and_validators LANGUAGES CXX)
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-find_package(CLI11 CONFIG REQUIRED)
-add_executable(cli11_01_options_and_validators src/main.cpp)
-target_link_libraries(cli11_01_options_and_validators PRIVATE CLI11::CLI11)

@@ -1,5 +1,0 @@
-name: civetweb-c-01-embedded-c-server
-version: 0.1.0
-dependencies:
-  - civetweb/c
-project: "civetweb-c-server"

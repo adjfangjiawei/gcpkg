@@ -1,5 +1,0 @@
-name: jsoncpp-cmake-consumer
-version: 0.1.0
-dependencies:
-  - jsoncpp--open-source-parsers
-project: "jsoncpp-cmake"

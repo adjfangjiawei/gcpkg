@@ -1,5 +1,0 @@
-name: libsoxr-resample_oneshot
-version: 0.1.0
-dependencies:
-  - soxr/lib
-schema: 1

@@ -1,4 +1,0 @@
-name: glaze-json-reflect
-version: 0.1.0
-dependencies:
-  - glaze--stephenberry

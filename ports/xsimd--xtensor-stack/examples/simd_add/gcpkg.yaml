@@ -1,5 +1,0 @@
-name: xsimd-simd_add
-version: 0.1.0
-dependencies:
-  - xsimd--xtensor-stack
-schema: 1

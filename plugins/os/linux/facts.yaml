@@ -20,3 +20,14 @@ multiarch_map:
   ppc64: "powerpc64-linux-gnu"
   loongarch64: "loongarch64-linux-gnu"
   armv7: "arm-linux-gnueabihf"
+formal_verify:
+  valid_macros: { __linux__: "1" }
+  invalid_macros: { __linux__: "1", __ANDROID__: "1" }
+  compare_mismatch:
+    art: { os: "linux", max_load_align: 4096 }
+    host: { os: "linux", page_size: 65536 }
+    expect_code: "E_PAGE_SIZE_MISMATCH"
+  compare_wrong_os:
+    art: { os: "windows" }
+    host: { os: "linux" }
+    expect_code: "E_OS_ABI_MISMATCH"

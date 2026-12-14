@@ -1,5 +1,0 @@
-name: abseil-time-01-clock-duration
-version: 0.1.0
-dependencies:
-  - abseil/time
-project: "abseil-time-demo"

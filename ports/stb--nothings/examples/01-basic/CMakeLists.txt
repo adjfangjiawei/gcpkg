@@ -1,7 +1,0 @@
-cmake_minimum_required(VERSION 3.16)
-project(stb_01_basic LANGUAGES C)
-set(CMAKE_C_STANDARD 11)
-set(CMAKE_C_STANDARD_REQUIRED ON)
-find_package(stb CONFIG REQUIRED)
-add_executable(stb_01_basic src/main.c)
-target_link_libraries(stb_01_basic PRIVATE stb::stb m)

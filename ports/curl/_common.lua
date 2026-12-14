@@ -405,6 +405,59 @@ function M.config()
                 pc_name = "curl_config",
             }
         end,
+        formal_install = function(ctx)
+            local vfs = ctx.fs
+            local ver = tostring(ctx.version or "8.13.0")
+            local fprefix = ctx.final_prefix or ctx.prefix
+            local facts = ctx.target_facts or {}
+            local src = ctx.mode_def and ctx.mode_def.source
+            if src and src.url then
+                ctx.sim:fetch_source(src.url, src.sha256, { cached = (src.sha256 ~= nil and src.sha256 ~= "" and not (ctx.faults and ctx.faults.network_down)) })
+            end
+            local pmPath = util.join(ctx.port_dir, "..", "platform_macros.yaml")
+            local pmText = vfs.read(pmPath)
+            local pmRaw = pmText and yaml.parse(pmText) or {}
+            local osName = tostring(facts.os or "linux")
+            local arch = tostring(facts.arch or "x86_64")
+            local bits = (arch == "x86" or arch == "armv7" or arch == "wasm32") and "32" or "64"
+            local posix = (osName ~= "windows")
+            local macros = {}
+            local function merge(t) if type(t) == "table" then for k, v in pairs(t) do macros[k] = v end end end
+            local m = pmRaw.macros or {}
+            merge(m.base)
+            if posix then merge(m.posix) end
+            if type(m.os) == "table" then merge(m.os[osName]) end
+            if type(m.bits) == "table" then merge(m.bits[bits]) end
+            macros.OS = string.format('"%s-unknown-%s"', arch, osName)
+            macros.CURL_OS = macros.OS
+
+            local pubCurlDir = util.join(ctx.prefix, "include", "curl")
+            local privDir = util.join(ctx.prefix, "share", "curl-internal")
+            vfs.mkdirs(pubCurlDir); vfs.mkdirs(privDir)
+            local lines = { "#ifndef GCPKG_CURL_CONFIG_H", "#define GCPKG_CURL_CONFIG_H" }
+            local ks = {}
+            for k in pairs(macros) do ks[#ks + 1] = k end
+            table.sort(ks)
+            for _, k in ipairs(ks) do lines[#lines + 1] = "#define " .. k .. " " .. tostring(macros[k]) end
+            lines[#lines + 1] = "#endif\n"
+            vfs.write(util.join(privDir, "curl_config.h"), table.concat(lines, "\n"))
+            vfs.write(util.join(pubCurlDir, "curl.h"), "/* formal curl.h " .. ver .. " */\n")
+            vfs.write(util.join(privDir, "urldata.h"), "/* formal ABI-invariant patched urldata.h */\n")
+            local pcDir = util.join(ctx.prefix, "lib", "pkgconfig")
+            local cmDir = util.join(ctx.prefix, "lib", "cmake", "curl_config")
+            vfs.mkdirs(pcDir); vfs.mkdirs(cmDir)
+            vfs.write(util.join(pcDir, "curl_config.pc"), "Name: curl_config\nVersion: " .. ver .. "\n")
+            vfs.write(util.join(cmDir, "curl_configConfig.cmake"), "# formal CURL::config\n")
+            ctx.intent.record("config_render", ctx.name, { version = ver, os = osName, arch = arch, macro_count = #ks, patched_urldata = true }, "ok")
+            return {
+                includes = { util.join(fprefix, "include") },
+                libdirs = {},
+                libs = {},
+                cmake_package = "curl_config",
+                cmake_target = "CURL::config",
+                pc_name = "curl_config",
+            }
+        end,
     }
 end
 
@@ -512,6 +565,41 @@ function M.atom(spec)
                 linkage = "static",
                 includes = { pubInc },
                 libdirs = { util.join(ctx.prefix, "lib") },
+                libs = { spec.lib_name },
+                cmake_package = spec.cmake_package,
+                cmake_target = spec.cmake_target,
+                pc_name = spec.pc_name,
+            }
+        end,
+        formal_install = function(ctx)
+            local vfs = ctx.fs
+            local ver = tostring(ctx.version or "8.13.0")
+            local fprefix = ctx.final_prefix or ctx.prefix
+            local src = ctx.mode_def and ctx.mode_def.source
+            if src and src.url then
+                ctx.sim:fetch_source(src.url, src.sha256, { cached = (src.sha256 ~= nil and src.sha256 ~= "" and not (ctx.faults and ctx.faults.network_down)) })
+            end
+            local cfgDep = assert(ctx.dep("ports/curl/config"), "formal curl/" .. spec.atom_name .. ": missing ports/curl/config")
+            local pubInc = (type(cfgDep.includes) == "table" and cfgDep.includes[1]) or util.join(cfgDep.prefix, "include")
+            local atomFiles = {}
+            for f, owner in pairs(SOURCE_MAP) do
+                if owner == spec.atom_name then atomFiles[#atomFiles + 1] = "lib/" .. f end
+            end
+            table.sort(atomFiles)
+            local stageLib = util.join(ctx.prefix, "lib")
+            local pcDir = util.join(stageLib, "pkgconfig")
+            local cmDir = util.join(stageLib, "cmake", spec.cmake_package)
+            vfs.mkdirs(stageLib); vfs.mkdirs(pcDir); vfs.mkdirs(cmDir)
+            local isWin = ((ctx.target_facts and ctx.target_facts.os) == "windows")
+            local archiveFile = isWin and (spec.lib_name .. ".lib") or ("lib" .. spec.lib_name .. ".a")
+            vfs.write(util.join(stageLib, archiveFile), "!<arch>\n# formal " .. spec.lib_name .. " " .. ver .. "\n")
+            vfs.write(util.join(pcDir, spec.pc_name .. ".pc"), "Name: " .. spec.pc_name .. "\nVersion: " .. ver .. "\nLibs: -L${libdir} -l" .. spec.lib_name .. "\n")
+            vfs.write(util.join(cmDir, spec.cmake_package .. "Config.cmake"), "# formal " .. spec.cmake_target .. "\n")
+            ctx.intent.record("compile_atom", ctx.name, { atom = spec.atom_name, lib_name = spec.lib_name, sources = atomFiles, source_count = #atomFiles }, "ok")
+            return {
+                linkage = "static",
+                includes = { pubInc },
+                libdirs = { util.join(fprefix, "lib") },
                 libs = { spec.lib_name },
                 cmake_package = spec.cmake_package,
                 cmake_target = spec.cmake_target,
@@ -738,6 +826,56 @@ function M.libcurl()
                 pc_name = "libcurl",
             }
         end,
+        formal_install = function(ctx)
+            local vfs = ctx.fs
+            local ver = tostring(ctx.version or "8.13.0")
+            local mode = tostring(ctx.mode or "source")
+            local fprefix = ctx.final_prefix or ctx.prefix
+            if mode ~= "source" and ctx.mode_def and ctx.mode_def.channel then
+                local pkg = ctx.mode_def.channel.package or "libcurl"
+                if ctx.faults and ctx.faults.host_pkg_drifted then
+                    error("E_SYSTEM_PACKAGE_DRIFT: virtual host package '" .. tostring(pkg) .. "' drifted")
+                end
+                ctx.intent.record("channel_install", ctx.name, { mode = mode, package = pkg }, "ok")
+                vfs.mkdirs(util.join(ctx.prefix, "include", "curl")); vfs.mkdirs(util.join(ctx.prefix, "lib"))
+                vfs.write(util.join(ctx.prefix, "include", "curl", "curl.h"), "/* formal channel curl.h */\n")
+                vfs.write(util.join(ctx.prefix, "lib", "libcurl.so"), "ELF-FORMAL-LIBCURL")
+                return { scope = "system", portable = false, linkage = "shared", includes = { util.join(fprefix, "include") }, libdirs = { util.join(fprefix, "lib") }, libs = { "curl" }, cmake_package = "CURL", cmake_target = "CURL::libcurl", pc_name = "libcurl" }
+            end
+            local src = ctx.mode_def and ctx.mode_def.source
+            if src and src.url then
+                ctx.sim:fetch_source(src.url, src.sha256, { cached = (src.sha256 ~= nil and src.sha256 ~= "" and not (ctx.faults and ctx.faults.network_down)) })
+            end
+            local isShared = (ctx.active_features and ctx.active_features.shared == true)
+            local cfgDep = assert(ctx.dep("ports/curl/config"), "formal curl/libcurl: missing ports/curl/config")
+            local linkedAtoms = {}
+            for _, atomName in ipairs(ALL_ATOMS_ORDER) do
+                if ctx.dep("ports/curl/" .. atomName) then linkedAtoms[#linkedAtoms + 1] = atomName end
+            end
+            local stageInc = util.join(ctx.prefix, "include")
+            local stageLib = util.join(ctx.prefix, "lib")
+            local pcDir = util.join(stageLib, "pkgconfig")
+            local cmDir = util.join(stageLib, "cmake", "CURL")
+            vfs.mkdirs(util.join(stageInc, "curl")); vfs.mkdirs(stageLib); vfs.mkdirs(pcDir); vfs.mkdirs(cmDir)
+            vfs.write(util.join(stageInc, "curl", "curl.h"), "/* formal libcurl public header " .. ver .. " */\n")
+            local osName = tostring((ctx.target_facts and ctx.target_facts.os) or "linux")
+            local libFile = isShared and (osName == "macos" and "libcurl.4.dylib" or (osName == "windows" and "curl.dll" or "libcurl.so.4")) or (osName == "windows" and "curl.lib" or "libcurl.a")
+            vfs.write(util.join(stageLib, libFile), "FORMAL-ASSEMBLED-LIBCURL-" .. ver .. "\n")
+            vfs.write(util.join(pcDir, "libcurl.pc"), "Name: libcurl\nVersion: " .. ver .. "\nLibs: -L${libdir} -lcurl\n")
+            vfs.write(util.join(cmDir, "CURLConfig.cmake"), "# formal CURL::libcurl\n")
+            ctx.intent.record("assemble_lib", ctx.name, { version = ver, shared = isShared, glue_count = 5, atom_count = #linkedAtoms, atoms = linkedAtoms, cfg_prefix = cfgDep.prefix }, "ok")
+            return {
+                linkage = isShared and "shared" or "static",
+                includes = { util.join(fprefix, "include") },
+                libdirs = { util.join(fprefix, "lib") },
+                libs = { "curl" },
+                defines = isShared and {} or { "CURL_STATICLIB" },
+                binaries = {},
+                cmake_package = "CURL",
+                cmake_target = "CURL::libcurl",
+                pc_name = "libcurl",
+            }
+        end,
     }
 end
 
@@ -826,6 +964,44 @@ function M.cli()
                 dep_keys = util.uniq(rpathDeps),
             })
             return { binaries = { util.join(ctx.prefix, "bin") }, exports_link_artifacts = false }
+        end,
+        formal_install = function(ctx)
+            local vfs = ctx.fs
+            local ver = tostring(ctx.version or "8.13.0")
+            local mode = tostring(ctx.mode or "source")
+            local fprefix = ctx.final_prefix or ctx.prefix
+            local isWin = ((ctx.target_facts and ctx.target_facts.os) == "windows")
+            local exeName = isWin and "curl.exe" or "curl"
+            local stageBin = util.join(ctx.prefix, "bin")
+            local finalBin = util.join(fprefix, "bin")
+            vfs.mkdirs(stageBin)
+            if mode == "external" then
+                if ctx.faults and ctx.faults.host_pkg_drifted then
+                    error("E_EXTERNAL_TOOL_MISSING: virtual external curl binary missing on host")
+                end
+                ctx.intent.record("probe_external", ctx.name, { binary = "curl", resolved = "/__gcpkg_sim__/bin/curl" }, "ok")
+                vfs.write(util.join(stageBin, exeName), "#!/bin/sh\nexec '/__gcpkg_sim__/bin/curl' \"$@\"\n")
+                return { scope = "system", portable = false, binaries = { finalBin }, bin_map = { curl = util.join(finalBin, exeName) }, exports_link_artifacts = false }
+            end
+            if mode ~= "source" and ctx.mode_def and ctx.mode_def.channel then
+                local pkg = ctx.mode_def.channel.package or "curl"
+                if ctx.faults and ctx.faults.host_pkg_drifted then
+                    error("E_SYSTEM_PACKAGE_DRIFT: virtual host package '" .. tostring(pkg) .. "' drifted")
+                end
+                ctx.intent.record("channel_install", ctx.name, { mode = mode, package = pkg }, "ok")
+                vfs.write(util.join(stageBin, exeName), "FORMAL-CHANNEL-CURL-" .. ver)
+                return { scope = "system", portable = false, binaries = { finalBin }, bin_map = { curl = util.join(finalBin, exeName) }, exports_link_artifacts = false }
+            end
+            local src = ctx.mode_def and ctx.mode_def.source
+            if src and src.url then
+                ctx.sim:fetch_source(src.url, src.sha256, { cached = (src.sha256 ~= nil and src.sha256 ~= "" and not (ctx.faults and ctx.faults.network_down)) })
+            end
+            assert(ctx.dep("ports/curl/config"), "formal curl/cli: missing config")
+            assert(ctx.dep("ports/curl/curlx"), "formal curl/cli: missing curlx")
+            assert(ctx.dep("ports/curl/libcurl"), "formal curl/cli: missing libcurl")
+            vfs.write(util.join(stageBin, exeName), "FORMAL-CURL-CLI-" .. ver .. "\n")
+            ctx.intent.record("build_cli", ctx.name, { exe = exeName, version = ver, links = { "curl_curlx", "libcurl" } }, "ok")
+            return { binaries = { finalBin }, bin_map = { curl = util.join(finalBin, exeName) }, exports_link_artifacts = false }
         end,
     }
 end

@@ -1,5 +1,0 @@
-name: glm-cmake-consumer
-version: 0.1.0
-dependencies:
-  - glm--g-truc
-project: "glm-cmake"

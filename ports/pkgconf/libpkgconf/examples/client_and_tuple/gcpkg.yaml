@@ -1,5 +1,0 @@
-name: pkgconf-libpkgconf-client_and_tuple
-version: 0.1.0
-dependencies:
-  - toolchains/pkgconf/libpkgconf
-project: "libpkgconf-client"

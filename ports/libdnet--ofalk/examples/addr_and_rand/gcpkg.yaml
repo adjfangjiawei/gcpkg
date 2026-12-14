@@ -1,5 +1,0 @@
-name: libdnet-addr_and_rand
-version: 0.1.0
-dependencies:
-  - libdnet--ofalk
-project: "libdnet-addr"

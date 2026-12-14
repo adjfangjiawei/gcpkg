@@ -1,5 +1,0 @@
-name: libpq-version_and_conninfo
-version: 0.1.0
-dependencies:
-  - libpq--postgresql
-project: "libpq-conninfo"

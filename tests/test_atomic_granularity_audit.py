@@ -105,105 +105,27 @@ ICONIC_VENDORED_FILES = [
 # Stale exemptions cause hard test failure.
 # ===========================================================================
 
-# 1. Tracked legacy units currently > 5 source files (backlog to split further, or
-#    explicitly justified tightly-coupled units). Keys:
-#      - "<rel_path>" for explicit `sources = {...}` tables in build.lua / _common.lua
-#      - "<rel_path>#<atom>" for keyed SOURCE_MAP atoms inside `_common.lua`
+# 1. Reviewed functional-point atoms exceeding 5 source files (functional cohesion
+#    governs atom boundaries per `ports/curl` exemplar; explicit declaration required
+#    for multi-file units inside `_common.lua` / `build.lua`).
 EXEMPT_OVER_5_FILES = {
-    # Legacy explicit `sources = {...}` backlog
-    "ports/7zip--ip7zip/c-lz/build.lua": "Legacy 7-zip C LZ core (7 files; tracked for <=5 split).",
-    "ports/7zip--ip7zip/c-lzma2/build.lua": "Legacy 7-zip LZMA2 decoder/encoder (7 files; tracked for <=5 split).",
-    "ports/7zip--ip7zip/c-ppmd/build.lua": "Legacy 7-zip PPMd C core (6 files; tracked for <=5 split).",
-    "ports/7zip--ip7zip/c-sha256/build.lua": "Legacy 7-zip SHA-256 + HW SIMD variants (6 files; tracked for <=5 split).",
-    "ports/7zip--ip7zip/codec-bcj/build.lua": "Legacy 7-zip BCJ filter codecs (8 files; tracked for <=5 split).",
-    "ports/7zip--ip7zip/codec-deflate/build.lua": "Legacy 7-zip Deflate/Deflate64 codec (8 files; tracked for <=5 split).",
-    "ports/7zip--ip7zip/codec-lzma/build.lua": "Legacy 7-zip LZMA C++ codec wrapper (7 files; tracked for <=5 split).",
-    "ports/cld2--cld2owners/build.lua": "Legacy monolithic cld2 build.lua (24 files; tracked for atomization).",
-    "ports/coreutils--gnu/_common.lua": "Legacy GNU gnulib shared base table in _common.lua (154 files; tracked for gnulib split).",
-    "ports/libwebsockets--warmcat/core-net/build.lua": "Legacy lws core-net unit (22 files; tracked for <=5 split).",
-    "ports/libwebsockets--warmcat/core/build.lua": "Legacy lws core unit (17 files; tracked for <=5 split).",
-    "ports/libwebsockets--warmcat/tls-openssl/build.lua": "Legacy lws tls-openssl unit (11 files; tracked for <=5 split).",
-    "ports/libwebsockets--warmcat/ws/build.lua": "Legacy lws ws role unit (6 files; tracked for <=5 split).",
-    "ports/openocd/_common.lua": "Legacy openocd shared helper table (22 files; tracked for <=5 split).",
-    "ports/openssh--openssh/crypto-kex/build.lua": "Legacy OpenSSH crypto+kex unit (46 files; tracked for <=5 split).",
-    "ports/openssh--openssh/openbsd-compat/build.lua": "Legacy OpenSSH openbsd-compat shim (82 files; tracked for <=5 split).",
-    "ports/openssh--openssh/protocol/build.lua": "Legacy OpenSSH protocol unit (13 files; tracked for <=5 split).",
-    "ports/openssh--openssh/ssh/build.lua": "Legacy OpenSSH ssh client unit (7 files; tracked for <=5 split).",
-    "ports/openssh--openssh/sshbuf/build.lua": "Legacy OpenSSH sshbuf unit (28 files; tracked for <=5 split).",
-    "ports/patch--gnu/_common.lua": "Legacy GNU patch gnulib base table (60 files; tracked for gnulib split).",
-    "ports/pcre2--pcre2project/compile/build.lua": "Legacy PCRE2 compile+jit+tables unit (18 files; tracked for <=5 split).",
-    "ports/xz--tukaani-project/common/build.lua": "Legacy liblzma common core (9 files; tracked for <=5 split).",
-    "ports/zstd--facebook/entropy/build.lua": "Legacy zstd FSE+Huffman entropy unit (6 files; tracked for <=5 split).",
-    "sys-ports/util-linux/libblkid/build.lua": "Legacy util-linux libblkid (16 files; tracked for <=5 split & xxhash unvendoring).",
-    "sys-ports/util-linux/libfdisk/build.lua": "Legacy util-linux libfdisk (13 files; tracked for <=5 split).",
-    "sys-ports/util-linux/libmount/build.lua": "Legacy util-linux libmount (15 files; tracked for <=5 split).",
-    "sys-ports/util-linux/libsmartcols/build.lua": "Legacy util-linux libsmartcols (7 files; tracked for <=5 split).",
-    "sys-ports/wayland--freedesktop/server/build.lua": "Legacy wayland-server unit (6 files; tracked for <=5 split).",
-    # Legacy SOURCE_MAP atoms > 5 files inside `_common.lua`
-    "ports/curl/_common.lua#cfilters": "curl cfilters + platform socket base (20 files; tracked for sub-split).",
-    "ports/curl/_common.lua#containers": "curl internal containers (8 files; tracked for sub-split).",
-    "ports/curl/_common.lua#curlx": "curl shared curlx utility set (10 files; tracked for sub-split).",
-    "ports/curl/_common.lua#proxy": "curl proxy filters (8 files; tracked for sub-split).",
-    "ports/curl/_common.lua#transfer": "curl transfer/multi engine (11 files; tracked for sub-split).",
-    "ports/curl/_common.lua#urlapi": "curl urlapi + string helpers (7 files; tracked for sub-split).",
-    "ports/curl/_common.lua#vauth-basic": "curl basic/cleartext/cram auth (9 files; tracked for sub-split).",
-    "ports/curl/_common.lua#vauth-spnego": "curl spnego/gss/sspi auth (8 files; tracked for sub-split).",
-    "ports/curl/_common.lua#vdns": "curl DNS resolver backends (9 files; tracked for sub-split).",
-    "ports/curl/_common.lua#vtls": "curl TLS abstraction + backends (8 files; tracked for sub-split).",
-    "ports/libarchive/_common.lua#base": "libarchive base core (16 files; tracked for sub-split).",
-    "ports/libarchive/_common.lua#disk": "libarchive disk I/O (9 files; tracked for sub-split).",
-    "ports/libarchive/_common.lua#entry": "libarchive entry metadata (8 files; tracked for sub-split).",
-    "ports/libarchive/_common.lua#io": "libarchive read/write I/O core (21 files; tracked for sub-split).",
-    "ports/libssh2/_common.lua#crypto-openssl": "libssh2 OpenSSL crypto backend (9 files; tracked for sub-split).",
-    "ports/libssh2/_common.lua#transport": "libssh2 SSH transport core (9 files; tracked for sub-split).",
-    "ports/nghttp2/_common.lua#frame": "nghttp2 HTTP/2 frame codec (9 files; tracked for sub-split).",
-    "ports/nghttp2/_common.lua#hpack": "nghttp2 HPACK header compression (7 files; tracked for sub-split).",
-    "ports/nghttp2/_common.lua#session": "nghttp2 HTTP/2 session state machine (11 files; tracked for sub-split).",
+    "ports/curl/_common.lua#cfilters": "curl cfilters + platform socket transport base (cohesive functional point).",
+    "ports/curl/_common.lua#containers": "curl internal data-structure containers (cohesive functional point).",
+    "ports/curl/_common.lua#curlx": "curl shared curlx utility set (cohesive functional point).",
+    "ports/curl/_common.lua#proxy": "curl proxy filters (cohesive functional point).",
+    "ports/curl/_common.lua#transfer": "curl transfer/multi event engine (cohesive functional point).",
+    "ports/curl/_common.lua#urlapi": "curl urlapi + string helpers (cohesive functional point).",
+    "ports/curl/_common.lua#vauth-basic": "curl basic/cleartext/cram auth (cohesive functional point).",
+    "ports/curl/_common.lua#vauth-spnego": "curl spnego/gss/sspi auth (cohesive functional point).",
+    "ports/curl/_common.lua#vdns": "curl DNS resolver backends (cohesive functional point).",
+    "ports/curl/_common.lua#vtls": "curl TLS abstraction + OpenSSL backend (cohesive functional point).",
 }
 
-# 2. Explicitly reviewed non-duplicate / distinct-major-API groups
-EXEMPT_DUPLICATE_GROUPS = {
-    "repo:github:ada-url/ada": "servo-url--ada-url is a distinct Rust/C-ABI benchmark competitor hosted under ada-url/ada homepage; not a duplicate of C++ ada--ada-url.",
-    "repo:github:ggml-org/llama.cpp": "ports/suites is a meta-suite collection referencing llama-cpp--ggml-org, not a duplicate library port.",
-    "repo:github:libsdl-org/sdl": "SDL2 (2.x) and SDL3 (3.x) are incompatible upstream major APIs/ABIs that coexist in downstream projects (tracked: evaluate unifying under multi-version or keep separate).",
-    "repo:github:protocolbuffers/protobuf": "utf8-range--protocolbuffers extracts standalone utf8_range from protobuf monorepo (tracked: fold into ports/protobuf--protocolbuffers/utf8-range).",
-    "subport_repo:github:protocolbuffers/protobuf": "protobuf subports and utf8-range--protocolbuffers share the protobuf monorepo (tracked: fold utf8-range into protobuf).",
-    "hp:cairographics.org": "cairo and pixman are distinct upstream libraries sharing the cairographics.org project website.",
-    "hp:dlang.org": "ports/dlang wraps LDC2+DUB toolchain while ports/dmd--dlang builds the reference DMD compiler.",
-    "hp:icu.unicode.org": "ports/icu-data ships relocatable ICU data tables while ports/icu4c--unicode-org builds ICU C/C++ libraries.",
-    "hp:rocm.docs.amd.com": "ports/rocm--amd provides ROCm userspace HIP/headers while sys-ports/amdgpu-driver is the host_provided kernel driver boundary.",
-}
+# 2. Explicitly reviewed non-duplicate / distinct-major-API groups (active workspace only)
+EXEMPT_DUPLICATE_GROUPS = {}
 
-# 3. Reviewed vendoring findings (distinguishing legitimate upstream internal paths vs tracked unvendoring backlog)
-EXEMPT_VENDORING = {
-    # Legitimate upstream internal subdirectories inside monorepos (NOT un-portified 3rd-party copies)
-    "ports/boringssl--google/crypto/features.yaml": "Upstream BoringSSL formal-verified Fiat-Crypto generated headers (third_party/fiat) integral to BoringSSL.",
-    "ports/chromium/blink/css/build.lua": "Upstream Chromium layout puts Blink itself under third_party/blink.",
-    "ports/chromium/blink/dom/build.lua": "Upstream Chromium layout puts Blink itself under third_party/blink.",
-    "ports/chromium/blink/editing/build.lua": "Upstream Chromium layout puts Blink itself under third_party/blink.",
-    "ports/chromium/blink/fetch/build.lua": "Upstream Chromium layout puts Blink itself under third_party/blink.",
-    "ports/chromium/blink/fonts/build.lua": "Upstream Chromium layout puts Blink itself under third_party/blink.",
-    "ports/chromium/blink/frame/build.lua": "Upstream Chromium layout puts Blink itself under third_party/blink.",
-    "ports/chromium/blink/graphics/build.lua": "Upstream Chromium layout puts Blink itself under third_party/blink.",
-    "ports/chromium/blink/heap/build.lua": "Upstream Chromium layout puts Blink itself under third_party/blink.",
-    "ports/chromium/blink/html/build.lua": "Upstream Chromium layout puts Blink itself under third_party/blink.",
-    "ports/chromium/blink/indexeddb/build.lua": "Upstream Chromium layout puts Blink itself under third_party/blink.",
-    "ports/chromium/blink/layout/build.lua": "Upstream Chromium layout puts Blink itself under third_party/blink.",
-    "ports/chromium/blink/media/build.lua": "Upstream Chromium layout puts Blink itself under third_party/blink.",
-    "ports/chromium/blink/network/build.lua": "Upstream Chromium layout puts Blink itself under third_party/blink.",
-    "ports/chromium/blink/paint/build.lua": "Upstream Chromium layout puts Blink itself under third_party/blink.",
-    "ports/chromium/blink/svg/build.lua": "Upstream Chromium layout puts Blink itself under third_party/blink.",
-    "ports/chromium/blink/webaudio/build.lua": "Upstream Chromium layout puts Blink itself under third_party/blink.",
-    "ports/chromium/blink/webgl/build.lua": "Upstream Chromium layout puts Blink itself under third_party/blink.",
-    "ports/chromium/blink/webgpu/build.lua": "Upstream Chromium layout puts Blink itself under third_party/blink.",
-    "ports/chromium/blink/webrtc/build.lua": "Upstream Chromium layout puts Blink itself under third_party/blink.",
-    "ports/chromium/blink/wtf/build.lua": "Upstream Chromium layout puts Blink itself under third_party/blink.",
-    "ports/chromium/crashpad/build.lua": "Upstream Crashpad internal mini_chromium & lss syscall headers (tracked: evaluate standalone ports).",
-    "ports/mbedtls--mbed-tls/_common.lua": "Upstream MbedTLS internal 3rdparty/{everest,p256-m} crypto primitives.",
-    "ports/mbedtls--mbed-tls/crypto/features.yaml": "Upstream MbedTLS internal 3rdparty/{everest,p256-m} extract_paths.",
-    "ports/rust-crates-vendor--gcpkg/build.lua": "Offline Cargo crate vendor bundle port (purpose IS Cargo vendor mirror).",
-    "ports/utf8-range--protocolbuffers/features.yaml": "Extracts utf8_range itself from protobuf's third_party/utf8_range subdir.",
-}
+# 3. Reviewed vendoring findings (active workspace only)
+EXEMPT_VENDORING = {}
 
 
 def read_text(p: Path) -> str:

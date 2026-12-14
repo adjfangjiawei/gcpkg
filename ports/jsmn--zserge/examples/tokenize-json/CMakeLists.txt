@@ -1,7 +1,0 @@
-cmake_minimum_required(VERSION 3.16)
-project(jsmn_tokenize_json LANGUAGES C)
-set(CMAKE_C_STANDARD 11)
-set(CMAKE_C_STANDARD_REQUIRED ON)
-find_package(jsmn CONFIG REQUIRED)
-add_executable(jsmn_tokenize_json src/main.c)
-target_link_libraries(jsmn_tokenize_json PRIVATE jsmn::jsmn)

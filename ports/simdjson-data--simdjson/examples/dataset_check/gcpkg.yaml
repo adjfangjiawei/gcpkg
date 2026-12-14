@@ -1,5 +1,0 @@
-name: simdjson-data-dataset_check
-version: 0.1.0
-dependencies:
-  - simdjson-data--simdjson
-schema: 1

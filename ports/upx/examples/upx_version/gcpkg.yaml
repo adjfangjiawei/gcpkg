@@ -1,5 +1,0 @@
-name: upx-upx_version
-version: 0.1.0
-dependencies:
-  - upx
-schema: 1

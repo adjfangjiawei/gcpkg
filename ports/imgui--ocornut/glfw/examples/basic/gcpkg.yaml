@@ -1,5 +1,0 @@
-name: imgui-glfw-basic
-version: 0.1.0
-dependencies:
-  - imgui--ocornut/glfw
-schema: 1

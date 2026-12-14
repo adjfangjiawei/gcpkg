@@ -1,5 +1,0 @@
-name: libevent-core-01-timer-evbuffer
-version: 0.1.0
-dependencies:
-  - libevent/core
-project: "libevent-core-demo"

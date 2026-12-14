@@ -1,5 +1,0 @@
-name: libogg-stream_packet_page
-version: 0.1.0
-dependencies:
-  - libogg--xiph
-project: "libogg-stream"

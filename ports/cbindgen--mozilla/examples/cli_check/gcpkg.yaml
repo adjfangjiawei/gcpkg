@@ -1,5 +1,0 @@
-name: cbindgen-mozilla-cli_check
-version: 0.1.0
-dependencies:
-  - cbindgen--mozilla
-schema: 1

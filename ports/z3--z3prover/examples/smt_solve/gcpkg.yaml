@@ -1,5 +1,0 @@
-name: z3-smt_solve
-version: 0.1.0
-dependencies:
-  - z3--z3prover
-schema: 1

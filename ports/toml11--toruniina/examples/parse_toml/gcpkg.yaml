@@ -1,5 +1,0 @@
-name: toml11-parse_toml
-version: 0.1.0
-dependencies:
-  - toml11--toruniina
-schema: 1

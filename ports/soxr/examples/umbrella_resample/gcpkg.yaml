@@ -1,5 +1,0 @@
-name: soxr-umbrella_resample
-version: 0.1.0
-dependencies:
-  - soxr
-schema: 1

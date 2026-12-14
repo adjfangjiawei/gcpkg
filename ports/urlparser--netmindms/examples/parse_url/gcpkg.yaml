@@ -1,5 +1,0 @@
-name: urlparser-parse_url
-version: 0.1.0
-dependencies:
-  - urlparser--netmindms
-schema: 1

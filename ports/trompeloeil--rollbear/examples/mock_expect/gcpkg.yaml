@@ -1,5 +1,0 @@
-name: trompeloeil-mock_expect
-version: 0.1.0
-dependencies:
-  - trompeloeil--rollbear
-schema: 1

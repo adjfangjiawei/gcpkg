@@ -1,5 +1,0 @@
-name: fontconfig-freedesktop-basic
-version: 0.1.0
-dependencies:
-  - fontconfig--freedesktop
-schema: 1

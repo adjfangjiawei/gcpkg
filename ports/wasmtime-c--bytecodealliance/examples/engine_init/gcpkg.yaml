@@ -1,5 +1,0 @@
-name: wasmtime-c-engine_init
-version: 0.1.0
-dependencies:
-  - wasmtime-c--bytecodealliance
-schema: 1

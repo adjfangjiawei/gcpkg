@@ -1,5 +1,0 @@
-name: ruff-linter_version
-version: 0.1.0
-dependencies:
-  - ruff--astral-sh
-schema: 1

@@ -1,5 +1,0 @@
-name: mxml-xml_build_and_save
-version: 0.1.0
-dependencies:
-  - mxml--michaelrsweet
-project: "mxml-build"

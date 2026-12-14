@@ -1,5 +1,0 @@
-name: libebur128-loudness_measure
-version: 0.1.0
-dependencies:
-  - libebur128--jiixyj
-project: "libebur128-loudness"

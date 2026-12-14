@@ -1,5 +1,0 @@
-name: util-linux-libsmartcols-format_table
-version: 0.1.0
-dependencies:
-  - system-lib/util-linux/libsmartcols
-project: "libsmartcols-table"

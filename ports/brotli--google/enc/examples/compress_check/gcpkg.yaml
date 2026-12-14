@@ -1,5 +1,0 @@
-name: brotli-google-enc-compress_check
-version: 0.1.0
-dependencies:
-  - brotli--google/enc
-schema: 1

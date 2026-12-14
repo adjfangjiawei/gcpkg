@@ -1,5 +1,0 @@
-name: x264-param_default
-version: 0.1.0
-dependencies:
-  - x264--videolan
-schema: 1

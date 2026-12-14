@@ -1,5 +1,0 @@
-name: iniparser-load-and-query
-version: 0.1.0
-dependencies:
-  - iniparser--ndevilla
-project: "iniparser-load"

@@ -1,48 +1,130 @@
-# Layered platform macros for `ports/7zip--ip7zip/*` (Boundary #67 / Redline 6).
-# ZERO upstream `Bundles/Alone2/makefile.gcc` — pure self-declared atomic targets.
-macros:
+# L0 pure platform compilation facts & static configuration for ip7z/7zip 26.06
+# Derived directly from CPP/7zip/7zip_gcc.mak, CPP/7zip/Bundles/Alone2/makefile.gcc,
+# and CPP/7zip/Bundles/Format7zF/Arc_gcc.mak.
+schema: 1
+family: ports/7zip--ip7zip
+version: "26.06"
+version_min: "21.00"
+version_max: "29.99"
+version_range: "21.00..29.99"
+license: "LGPL-2.1-or-later"
+homepage: "https://github.com/ip7z/7zip"
+
+source:
+  url: "https://codeload.github.com/ip7z/7zip/tar.gz/refs/tags/26.06"
+  sha256: "63bbf0ede83e4286ec8a2905ed732a12acc36dd4771984d870b054240ce761fa"
+  strip: 1
+  config_extract_paths:
+    - "*/C/*.h"
+    - "*/CPP/**/*.h"
+    - "*/CPP/**/*.hpp"
+
+deps:
+  recipe: "plugins/recipe"
+  c_toolchain: "plugins/toolchain/c-toolchain"
+  external_channel: "plugins/channels/external"
+  config: "ports/7zip--ip7zip/config"
+  cli: "ports/7zip--ip7zip/cli"
+
+files:
+  atoms: "atoms.yaml"
+  header_patches: "patches/header_patches.yaml"
+
+artifacts:
+  include_subdir: "7zip"
+  header_subdirs: ["C", "CPP"]
+  lib_prefix: "7z_"
+  cmake_config_pkg: "7zip_config"
+  cmake_config_target: "SevenZip::config"
+  pc_config_name: "7zip_config"
+  config_description: "ip7z/7zip 26.06 L0 pure-platform headers and ABI-patched hash headers"
+  exe_name: "7zz"
+  exe_aliases: ["7z"]
+  exe_ext_by_os:
+    windows: ".exe"
+    default: ""
+  static_lib_ext_by_os:
+    windows: ".lib"
+    default: ".a"
+  static_lib_prefix_by_os:
+    windows: ""
+    default: "lib"
+  formal_header_stubs:
+    - path: "C/7zVersion.h"
+      content: "#define MY_VER_MAJOR 26\n#define MY_VER_MINOR 6\n"
+    - path: "C/Blake2.h"
+      content: "/* formal patched 26.06 Blake2.h with gcpkg_b2_ctx */\n"
+    - path: "C/Xxh64.h"
+      content: "/* formal patched 26.06 Xxh64.h with gcpkg_xxh_state */\n"
+  formal_archive_header: "!<arch>\n"
+  formal_exe_marker: "FORMAL_7ZZ_26_06"
+  meta_marker_rel: "share/gcpkg/meta.marker"
+
+abi_defaults:
+  default_os: "linux"
+  default_arch: "x86_64"
+  libc_by_os:
+    windows: "ucrt"
+    macos: "darwin-libsystem"
+    freebsd: "freebsd-libc"
+    android: "bionic"
+    default: "glibc"
+  stdlib_by_os:
+    windows: "msvc-stl"
+    macos: "libc++"
+    freebsd: "libc++"
+    android: "libc++"
+    default: "libstdc++"
+  min_glibc: "2.35"
+  min_glibcxx: "3.4.30"
+  cxx11_abi: 1
+
+defines:
   base:
-    _FILE_OFFSET_BITS: 64
-    _LARGEFILE_SOURCE: 1
-    Z7_EXTERNAL_CODECS: 0
-    Z7_ST: 0
+    - "NDEBUG"
+    - "_REENTRANT"
+    - "_FILE_OFFSET_BITS=64"
+    - "_LARGEFILE_SOURCE"
+    - "Z7_PROG_VARIANT_Z"
   posix:
-    _REENTRANT: 1
-    USE_UNICODE_FSTRING: 1
-    ENV_UNIX: 1
-  os:
-    linux:
-      _GNU_SOURCE: 1
-    freebsd:
-      _BSD_SOURCE: 1
-    macos:
-      _DARWIN_C_SOURCE: 1
-    android:
-      _GNU_SOURCE: 1
-    windows:
-      WIN32: 1
-      _WINDOWS: 1
-      UNICODE: 1
-      _UNICODE: 1
-      _CRT_SECURE_NO_WARNINGS: 1
-  endian:
-    little:
-      MY_CPU_LE: 1
-    big:
-      MY_CPU_BE: 1
-  bits:
-    64:
-      MY_CPU_64BIT: 1
-    32:
-      MY_CPU_32BIT: 1
-  arch:
-    x86_64:
-      MY_CPU_AMD64: 1
-    aarch64:
-      MY_CPU_ARM64: 1
-    arm64:
-      MY_CPU_ARM64: 1
-    riscv64:
-      MY_CPU_RISCV64: 1
-    ppc64le:
-      MY_CPU_PPC64: 1
+    - "_7ZIP_ST=0"
+  windows:
+    - "UNICODE"
+    - "_UNICODE"
+    - "Z7_DEVICE_FILE"
+
+system_libs:
+  linux: ["pthread", "dl"]
+  macos: ["pthread"]
+  freebsd: ["pthread"]
+  android: ["dl"]
+  windows: ["oleaut32", "uuid", "advapi32", "user32", "ole32", "shell32"]
+
+external:
+  virtual_host_bin_dir: "/__gcpkg_sim__/bin"
+  wrapper_bin: "7zz"
+  any_of_binaries: ["7zz", "7z", "7za"]
+  version_cmd: ["@first", "-h"]
+  version_pattern: "7%-Zip[^%d]*(%d+%.%d+)"
+
+channels:
+  apt:
+    plugin: "plugins/channels/apt"
+    package: "7zip"
+    virtual_host_bin: "/__gcpkg_sim__/bin/7zz"
+    binaries: ["7zz", "7z"]
+  dnf:
+    plugin: "plugins/channels/dnf"
+    package: "7zip"
+    virtual_host_bin: "/__gcpkg_sim__/bin/7zz"
+    binaries: ["7zz", "7z"]
+  pacman:
+    plugin: "plugins/channels/pacman"
+    package: "7zip"
+    virtual_host_bin: "/__gcpkg_sim__/bin/7zz"
+    binaries: ["7zz", "7z"]
+  brew:
+    plugin: "plugins/channels/brew"
+    package: "sevenzip"
+    virtual_host_bin: "/__gcpkg_sim__/bin/7zz"
+    binaries: ["7zz"]

@@ -1,5 +1,0 @@
-name: libdeflate-cli-cli_check
-version: 0.1.0
-dependencies:
-  - libdeflate--ebiggers/cli
-project: "libdeflate-cli-check"

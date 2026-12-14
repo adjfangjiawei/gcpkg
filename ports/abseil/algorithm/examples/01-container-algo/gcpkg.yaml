@@ -1,5 +1,0 @@
-name: abseil-algorithm-01-container-algo
-version: 0.1.0
-dependencies:
-  - abseil/algorithm
-project: "abseil-algorithm-demo"

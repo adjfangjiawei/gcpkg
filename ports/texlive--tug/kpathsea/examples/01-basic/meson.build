@@ -1,6 +1,0 @@
-project('kpathsea_example', 'c')
-kpathsea_dep = dependency('kpathsea', required: false)
-if not kpathsea_dep.found()
-  kpathsea_dep = meson.get_compiler('c').find_library('kpathsea')
-endif()
-executable('kpathsea_example', 'src/main.c', dependencies: [kpathsea_dep])

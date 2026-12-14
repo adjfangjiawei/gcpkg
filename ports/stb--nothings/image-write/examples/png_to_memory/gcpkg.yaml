@@ -1,4 +1,0 @@
-name: stb-image-write-png_to_memory
-version: 0.1.0
-dependencies:
-  - stb--nothings/image-write

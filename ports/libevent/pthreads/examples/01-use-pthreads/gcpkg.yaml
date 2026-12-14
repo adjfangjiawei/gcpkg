@@ -1,5 +1,0 @@
-name: libevent-pthreads-01-use-pthreads
-version: 0.1.0
-dependencies:
-  - libevent/pthreads
-project: "libevent-pthreads-demo"

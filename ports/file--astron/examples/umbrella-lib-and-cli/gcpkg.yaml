@@ -1,5 +1,0 @@
-name: file-umbrella-lib-and-cli
-version: 0.1.0
-dependencies:
-  - file--astron
-project: "file-umbrella"

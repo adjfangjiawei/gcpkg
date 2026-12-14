@@ -1,5 +1,0 @@
-name: libsodium-aead_and_blake2b
-version: 0.1.0
-dependencies:
-  - libsodium--jedisct1
-project: "libsodium-crypto"

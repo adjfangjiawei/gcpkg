@@ -1,4 +1,0 @@
-name: dr-flac-01-open-memory-api
-version: 0.1.0
-dependencies:
-  - dr-libs--mackron/flac

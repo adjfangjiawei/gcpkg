@@ -1,5 +1,0 @@
-name: liburing-ring_probe_init
-version: 0.1.0
-dependencies:
-  - system-lib/liburing--axboe
-project: "liburing-probe"

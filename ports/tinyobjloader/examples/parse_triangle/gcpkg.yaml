@@ -1,5 +1,0 @@
-name: tinyobjloader-parse_triangle
-version: 0.1.0
-dependencies:
-  - tinyobjloader
-schema: 1

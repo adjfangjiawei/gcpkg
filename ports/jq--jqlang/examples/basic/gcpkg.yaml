@@ -1,5 +1,0 @@
-name: jq-jqlang-basic
-version: 0.1.0
-dependencies:
-  - jq--jqlang
-schema: 1

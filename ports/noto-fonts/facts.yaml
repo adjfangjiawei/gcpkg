@@ -1,8 +1,0 @@
-host_font_dirs:
-  - "/usr/share/fonts/truetype/noto"
-  - "/usr/share/fonts/opentype/noto"
-  - "/usr/share/fonts/noto"
-  - "/usr/share/fonts/truetype/dejavu"
-  - "/usr/share/fonts"
-  - "/System/Library/Fonts"
-  - "C:/Windows/Fonts"

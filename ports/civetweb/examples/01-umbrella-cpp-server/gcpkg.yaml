@@ -1,5 +1,0 @@
-name: civetweb-01-umbrella-cpp-server
-version: 0.1.0
-dependencies:
-  - civetweb
-project: "civetweb-umbrella"

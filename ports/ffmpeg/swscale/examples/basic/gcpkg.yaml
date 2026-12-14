@@ -1,5 +1,0 @@
-name: ffmpeg-swscale-basic
-version: 0.1.0
-dependencies:
-  - ffmpeg/swscale
-schema: 1

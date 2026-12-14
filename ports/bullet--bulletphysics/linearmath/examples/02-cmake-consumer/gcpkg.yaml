@@ -1,5 +1,0 @@
-name: bullet-linearmath-02-cmake-consumer
-version: 0.1.0
-dependencies:
-  - bullet--bulletphysics/linearmath
-project: "bullet-linearmath-cmake"

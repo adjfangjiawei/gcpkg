@@ -1,5 +1,0 @@
-name: libffi-dynamic_call
-version: 0.1.0
-dependencies:
-  - system-lib/libffi
-project: "libffi-call"

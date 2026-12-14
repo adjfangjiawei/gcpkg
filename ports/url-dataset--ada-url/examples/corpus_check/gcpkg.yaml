@@ -1,5 +1,0 @@
-name: url-dataset-corpus_check
-version: 0.1.0
-dependencies:
-  - url-dataset--ada-url
-schema: 1

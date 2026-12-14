@@ -1,5 +1,0 @@
-name: catch2-main-01-default-main-driver
-version: 0.1.0
-dependencies:
-  - catch2--catchorg/main
-project: "catch2-main-driver"

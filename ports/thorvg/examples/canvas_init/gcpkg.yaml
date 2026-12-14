@@ -1,5 +1,0 @@
-name: thorvg-canvas_init
-version: 0.1.0
-dependencies:
-  - thorvg
-schema: 1

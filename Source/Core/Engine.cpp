@@ -1235,7 +1235,7 @@ int l_listdir(lua_State* L) {
 }
 
 int l_walk_files(lua_State* L) {
-    const char* root = luaL_checkstring(L, 1);
+    std::string root = stripTrailingSeparators(luaL_checkstring(L, 1));
     std::vector<std::string> files;
     std::error_code ec;
     fs::path rootPath = fsPathFromUtf8(root);
@@ -1257,6 +1257,7 @@ int l_walk_files(lua_State* L) {
     }
     std::sort(files.begin(), files.end());
     lua_createtable(L, static_cast<int>(files.size()), 0);
+    markAsArray(L, -1);
     for (std::size_t i = 0; i < files.size(); ++i) {
         lua_pushlstring(L, files[i].data(), files[i].size());
         lua_rawseti(L, -2, static_cast<lua_Integer>(i + 1));
@@ -2489,9 +2490,8 @@ int gcpkg_main(int argc, char** argv) {
     {
         std::string regErr;
         gcpkg::registerAllowedExecutable(exe, "self", "gcpkg-self", regErr);
-        if (gcpkg::envTruthy("GCPKG_STRICT_EXEC_ALLOWLIST")) {
-            gcpkg::setExecAllowlistEnforced(true);
-        }
+        // Full-path executable allowlist is permanently enforced (un-disableable).
+        gcpkg::setExecAllowlistEnforced(true);
     }
 
     gcpkg::RuntimeConfig c;

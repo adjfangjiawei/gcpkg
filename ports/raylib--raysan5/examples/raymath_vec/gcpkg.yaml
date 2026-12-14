@@ -1,5 +1,0 @@
-name: raylib-raymath_vec
-version: 0.1.0
-dependencies:
-  - raylib--raysan5
-schema: 1

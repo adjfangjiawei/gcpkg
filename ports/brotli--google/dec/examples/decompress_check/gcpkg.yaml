@@ -1,5 +1,0 @@
-name: brotli-google-dec-decompress_check
-version: 0.1.0
-dependencies:
-  - brotli--google/dec
-schema: 1

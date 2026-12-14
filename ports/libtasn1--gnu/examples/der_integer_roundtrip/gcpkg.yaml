@@ -1,5 +1,0 @@
-name: libtasn1-der_integer_roundtrip
-version: 0.1.0
-dependencies:
-  - libtasn1--gnu
-project: "libtasn1-der"

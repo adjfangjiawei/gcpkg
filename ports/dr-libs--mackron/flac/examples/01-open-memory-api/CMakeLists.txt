@@ -1,7 +1,0 @@
-cmake_minimum_required(VERSION 3.16)
-project(dr_flac_01_open_memory_api LANGUAGES C)
-set(CMAKE_C_STANDARD 11)
-set(CMAKE_C_STANDARD_REQUIRED ON)
-find_package(dr_flac CONFIG REQUIRED)
-add_executable(dr_flac_01_open_memory_api src/main.c)
-target_link_libraries(dr_flac_01_open_memory_api PRIVATE dr_libs::flac)

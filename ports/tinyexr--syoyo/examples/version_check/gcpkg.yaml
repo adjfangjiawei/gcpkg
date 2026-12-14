@@ -1,5 +1,0 @@
-name: tinyexr-version_check
-version: 0.1.0
-dependencies:
-  - tinyexr--syoyo
-schema: 1

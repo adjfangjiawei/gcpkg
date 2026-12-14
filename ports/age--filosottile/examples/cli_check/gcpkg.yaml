@@ -1,5 +1,0 @@
-name: age-filosottile-cli_check
-version: 0.1.0
-dependencies:
-  - age--filosottile
-schema: 1

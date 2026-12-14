@@ -1,5 +1,0 @@
-name: libconfig-cpp-cpp_config_read
-version: 0.1.0
-dependencies:
-  - libconfig--hyperrealm/cpp
-project: "libconfig-cpp-read"

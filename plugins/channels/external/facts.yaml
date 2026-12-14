@@ -1,0 +1,31 @@
+# Formal verification scenarios for plugins/channels/external (all static data externalized to YAML)
+formal_verify:
+  virtual_prefix: "/__gcpkg_sim__/test/ext_prefix"
+  virtual_bin_dir: "/__gcpkg_sim__/test/host_bin"
+  virtual_bin_name: "demo-tool"
+  virtual_bin_version_out: "demo-tool 3.4.5\n"
+  virtual_bin_version_cmd: ["demo-tool", "--version"]
+  virtual_bin_version_pattern: "(%d+%.%d+%.%d+)"
+  expected_version: "3.4.5"
+  failing_version_range: "9.0.0..10.0.0"
+  missing_bin_name: "nonexistent-tool-xyz"
+  forbidden_dir_prefixes: ["/usr/bin", "/bin", "/usr/local/bin"]
+  provenance_cases:
+    - id: "referenced_preexisting"
+      channel: "plugins/channels/apt"
+      requested: ["zlib1g"]
+      before: { zlib1g: true }
+      after: { zlib1g: true }
+      expect_ownership: "referenced"
+    - id: "installed_fresh"
+      channel: "plugins/channels/apt"
+      requested: ["7zip"]
+      before: { zlib1g: true }
+      after: { zlib1g: true, "7zip": true }
+      expect_ownership: "installed_by_gcpkg"
+    - id: "partial_mixed"
+      channel: "plugins/channels/apt"
+      requested: ["zlib1g", "7zip"]
+      before: { zlib1g: true }
+      after: { zlib1g: true, "7zip": true, "lib7z": true }
+      expect_ownership: "partial"

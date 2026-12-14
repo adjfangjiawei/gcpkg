@@ -1,4 +1,0 @@
-name: jsoncons-cbor-roundtrip
-version: 0.1.0
-dependencies:
-  - jsoncons--danielaparker

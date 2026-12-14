@@ -1,5 +1,0 @@
-name: just-casey-cli_check
-version: 0.1.0
-dependencies:
-  - just--casey
-schema: 1

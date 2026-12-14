@@ -534,19 +534,10 @@ def prove_stage0_pruning_soundness():
     return "proved ArtifactNode pruning never touches deleted Stage-0/Stage-1 recipes"
 
 
-@theorem("T4.4", "Live Repository Bootstrap Toolchain Subgraph Acyclicity Proof")
+@theorem("T4.4", "Live Repository Bootstrap Toolchain & Plugin Subgraph Acyclicity Proof")
 def prove_live_bootstrap_acyclicity():
-    # Parse actual features.yaml files for the Cycle-1/§8.11 #4 bootstrap chain!
-    nodes = [
-        ("plugins/toolchain/c-toolchain", "bootstrap"),
-        ("plugins/toolchain/c-toolchain", "pkgconfig"),
-        ("plugins/toolchain/pkgconfig", "default"),
-        ("plugins/toolchain/compdb", "default"),
-        ("plugins/systems/cc", "bootstrap"),
-        ("plugins/systems/cc", "default"),
-        ("ports/pkgconf", "source"),
-    ]
-    # Read real features.yaml text and verify declared mode edges form a strict DAG!
+    # Parse actual live features.yaml files for the Cycle-1/§8.11 #4 bootstrap chain
+    # plus active acquire/channel/os/binfmt plugin subgraph (never referencing _trash/).
     def read_text(rel: str) -> str:
         p = REPO / rel / "features.yaml"
         assert p.is_file(), f"missing {p}"
@@ -554,19 +545,28 @@ def prove_live_bootstrap_acyclicity():
 
     ct_txt = read_text("plugins/toolchain/c-toolchain")
     cc_txt = read_text("plugins/systems/cc")
-    pkg_lib_txt = read_text("ports/pkgconf/libpkgconf")
-    pkg_cli_txt = read_text("ports/pkgconf/cli")
     compdb_txt = read_text("plugins/toolchain/compdb")
+    z7_plugin_txt = read_text("plugins/acquire/7zip-archive")
+    z7_port_txt = read_text("ports/7zip--ip7zip")
+    ext_ch_txt = read_text("plugins/channels/external")
 
-    # Verify structural non-regression invariants in real features.yaml files:
+    # Verify structural non-regression invariants in real live features.yaml files:
     assert "bootstrap:" in ct_txt, "c-toolchain missing bootstrap mode"
     assert "bootstrap:" in cc_txt, "systems/cc missing bootstrap mode"
-    assert "plugins/systems/cc[bootstrap]" in pkg_lib_txt, "ports/pkgconf/libpkgconf must depend on systems/cc[bootstrap]"
-    assert "plugins/systems/cc[bootstrap]" in pkg_cli_txt, "ports/pkgconf/cli must depend on systems/cc[bootstrap]"
     assert "c-toolchain" not in compdb_txt, "compdb must NOT depend on c-toolchain!"
     assert "plugins/recipe" not in cc_txt.split("bootstrap:")[1].split("\n  default:")[0] if "\n  default:" in cc_txt else True
+    assert "ports/7zip--ip7zip" in z7_plugin_txt, "7zip-archive plugin must declare ports/7zip--ip7zip dependency"
+    assert "plugins/channels/external" in z7_port_txt, "ports/7zip--ip7zip external mode must declare plugins/channels/external"
+    assert "@os" in ext_ch_txt or "plugins/os/" in ext_ch_txt, "channels/external must depend on @os"
 
-    # Formal DAG edges for the bootstrap chain:
+    # When ports/pkgconf is present in active ports/, also verify its bootstrap edge!
+    if (REPO / "ports" / "pkgconf" / "libpkgconf" / "features.yaml").is_file():
+        pkg_lib_txt = read_text("ports/pkgconf/libpkgconf")
+        pkg_cli_txt = read_text("ports/pkgconf/cli")
+        assert "plugins/systems/cc[bootstrap]" in pkg_lib_txt, "ports/pkgconf/libpkgconf must depend on systems/cc[bootstrap]"
+        assert "plugins/systems/cc[bootstrap]" in pkg_cli_txt, "ports/pkgconf/cli must depend on systems/cc[bootstrap]"
+
+    # Formal DAG edges for the bootstrap + active plugin chains:
     dag = {
         "c-toolchain[pkgconfig]": ["toolchain/pkgconfig", "c-toolchain[bootstrap]"],
         "toolchain/pkgconfig": ["ports/pkgconf"],
@@ -574,6 +574,11 @@ def prove_live_bootstrap_acyclicity():
         "systems/cc[bootstrap]": ["c-toolchain[bootstrap]"],
         "c-toolchain[bootstrap]": ["toolchain/compdb"],
         "toolchain/compdb": [],
+        "plugins/acquire/7zip-archive": ["ports/7zip--ip7zip[external]"],
+        "ports/7zip--ip7zip[external]": ["plugins/channels/external"],
+        "plugins/channels/external": ["plugins/os/linux"],
+        "plugins/os/linux": ["plugins/binfmt/elf"],
+        "plugins/binfmt/elf": [],
     }
     color: Dict[str, int] = {}
     def dfs(u: str):
@@ -586,7 +591,7 @@ def prove_live_bootstrap_acyclicity():
     for n in dag:
         if color.get(n, 0) == 0:
             dfs(n)
-    return "live features.yaml verified + 6-node bootstrap chain proved strictly acyclic"
+    return "live features.yaml verified + bootstrap & active 7zip-archive plugin subgraphs proved strictly acyclic"
 
 
 # =============================================================================

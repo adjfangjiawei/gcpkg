@@ -1,5 +1,0 @@
-name: oatpp-string_and_env
-version: 0.1.0
-dependencies:
-  - oatpp
-project: "oatpp-env"

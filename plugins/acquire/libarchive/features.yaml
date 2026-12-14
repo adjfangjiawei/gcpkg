@@ -14,6 +14,7 @@ default_provider: false
 stage0_fallback: "plugins/acquire/gnu-tar"
 stage0_dep_overrides:
   "ports/tar--gnu": { mode: "external" }
+artifact_profile: host
 cache_impact: transport
 permissions:
   isolation: subprocess

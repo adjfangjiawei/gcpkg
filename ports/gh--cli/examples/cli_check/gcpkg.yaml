@@ -1,5 +1,0 @@
-name: gh-cli-cli_check
-version: 0.1.0
-dependencies:
-  - gh--cli
-schema: 1

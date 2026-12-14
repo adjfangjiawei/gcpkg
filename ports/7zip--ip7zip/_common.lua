@@ -1,508 +1,650 @@
--- Unified Lightweight Atomic Build Engine for `ports/7zip--ip7zip/*` (Redline 6 / §7.0.4 / §7.3).
--- ZERO `Bundles/Alone2/makefile.gcc`, ZERO `c-core` junk drawer, ZERO vendored `C/Blake2s.c` or `C/Xxh64.c`!
--- Architecture:
---   L0 `config`               : platform macros header + normalized C/CPP headers (patches `C/Blake2.h` & `C/Xxh64.h`
---                               to wrap owning `ports/libb2--blake2` & `ports/xxhash--cyan4973`)
---   L1 `c-{crc,sha256,sha1,aes,lz,lzma,lzma2,ppmd,bcj,delta,threads}` : 11 per-C-algorithm static atoms
---   L2 `cpp-common`, `cpp-7zip-common` : C++ base & archive common atoms
---   L3 `codec-{lzma,deflate,bzip2,ppmd,bcj,crypto}` : 6 codec atoms (`codec-crypto` bridges BLAKE2s/sp -> libb2 & XXH64 -> xxhash)
---   L4 `archive-{7z,zip,tar,gzip,bzip2,xz,rar,cab,iso,wim,udf,elf,pe,dmg,nsis,rpm,deb,cpio,ar,split}` : 20 per-format atoms
---   L5 `cli`                  : UI/Common + UI/Console linking enabled atoms with whole-archive registration -> `7zz` / `7z`
---   Root `ports/7zip--ip7zip` : Stage-0 external/OS channels or Stage-2 zero-rebuild umbrella forwarding `cli`
+-- ports/7zip--ip7zip/_common.lua
+-- Pure behavior-only atomic build engine for ip7z/7zip (ZERO static values in Lua!).
+-- ALL static facts, version ranges, URLs, SHA-256 digests, dependency IDs, source lists,
+-- header decoupling patches, and C bridges are loaded dynamically from:
+--   - platform_macros.yaml
+--   - atoms.yaml
+--   - patches/header_patches.yaml
+--   - patches/*.c
 local util = require("gcpkg.util")
 local yaml = require("gcpkg.yaml")
 
 local M = {}
 
-local FORBIDDEN_VENDORED = {
-    ["C/Blake2s.c"] = "ports/libb2--blake2/{blake2s,blake2sp}",
-    ["C/Xxh64.c"]   = "ports/xxhash--cyan4973/xxh64",
-}
-
-local function resolve_source_inputs(ctx)
-    if ctx.mode ~= "source" then return nil end
-    return ctx.use("plugins/recipe").resolve_inputs(ctx)
+local function family_dir_for(ctx)
+    local pdir = ctx.port_dir or "."
+    if ctx.fs and ctx.fs.isfile(util.join(pdir, "platform_macros.yaml")) then
+        return pdir
+    end
+    if ctx.family_dir and ctx.fs and ctx.fs.isfile(util.join(ctx.family_dir, "platform_macros.yaml")) then
+        return ctx.family_dir
+    end
+    return util.dirname(pdir)
 end
 
-local function load_defines(ctx, prof)
-    local pmPath = util.join(ctx.port_dir, "..", "platform_macros.yaml")
-    local pmRaw = yaml.parse(assert(ctx.fs.read(pmPath), "7zip/_common: missing platform_macros.yaml")) or {}
-    local macros = ctx.use("plugins/recipe").atomic.resolve_platform_macros(pmRaw.macros or {}, prof)
-    local defs = {}
-    local keys = {}
-    for k in pairs(macros) do keys[#keys + 1] = k end
-    table.sort(keys)
-    for _, k in ipairs(keys) do
-        local v = macros[k]
-        if v == true then
-            defs[#defs + 1] = k
-        elseif v ~= false and v ~= nil then
-            defs[#defs + 1] = k .. "=" .. tostring(v)
-        end
+local function read_family_yaml(ctx, relPath)
+    local full = util.join(family_dir_for(ctx), relPath)
+    local txt = ctx.fs and ctx.fs.read(full) or nil
+    if not txt then
+        error("E_PORT_MISSING_DATA_YAML: failed to read " .. tostring(full))
     end
+    return yaml.parse(txt) or {}
+end
+
+local function load_macros(ctx)
+    return read_family_yaml(ctx, "platform_macros.yaml")
+end
+
+local function load_atoms(ctx, macros)
+    local rel = assert((macros.files and macros.files.atoms), "platform_macros.yaml missing files.atoms")
+    return read_family_yaml(ctx, rel)
+end
+
+local function load_header_patches(ctx, macros)
+    local rel = assert((macros.files and macros.files.header_patches), "platform_macros.yaml missing files.header_patches")
+    return read_family_yaml(ctx, rel)
+end
+
+local function lookup_by_os(tbl, osName)
+    if type(tbl) ~= "table" then return "" end
+    if tbl[osName] ~= nil then return tbl[osName] end
+    return tbl.default or ""
+end
+
+local function resolve_defines(ctx, macros, extra)
+    local defs = {}
+    local function push(list)
+        for _, d in ipairs(list or {}) do defs[#defs + 1] = d end
+    end
+    local d = macros.defines or {}
+    push(d.base)
+    local osName = (ctx.target_facts and ctx.target_facts.os) or (macros.abi_defaults and macros.abi_defaults.default_os)
+    if d[osName] then
+        push(d[osName])
+    else
+        push(d.posix)
+    end
+    push(extra)
     return defs
 end
 
-local function check_not_vendored(rel)
-    local norm = rel:gsub("\\", "/")
-    local owner = FORBIDDEN_VENDORED[norm]
-    if owner then
-        error(string.format("E_VENDORED_THIRD_PARTY_FORBIDDEN: 7zip must NEVER compile %s; link owning %s", norm, owner))
+local function formal_abi_for(ctx, macros, isCxx)
+    local defs = macros.abi_defaults or {}
+    local tgt = ctx.target_facts or {}
+    local osName = tgt.os or defs.default_os
+    local libc = tgt.libc or lookup_by_os(defs.libc_by_os, osName)
+    local abi = {
+        os = osName,
+        arch = tgt.arch or defs.default_arch,
+        libc = libc,
+    }
+    if libc == lookup_by_os(defs.libc_by_os, defs.default_os) and defs.min_glibc then
+        abi.min_glibc = defs.min_glibc
     end
+    if isCxx then
+        local stdlib = tgt.stdlib or lookup_by_os(defs.stdlib_by_os, osName)
+        abi.stdlib = stdlib
+        if stdlib == lookup_by_os(defs.stdlib_by_os, defs.default_os) then
+            abi.min_glibcxx = defs.min_glibcxx
+            abi.cxx11_abi = defs.cxx11_abi
+        end
+    end
+    return abi
 end
 
-local function whole_archive_wrap(prof, archives)
-    local out = {}
-    if #archives == 0 then return out end
-    if prof.os == "macos" or prof.os == "darwin" then
-        for _, a in ipairs(archives) do
-            out[#out + 1] = "-Wl,-force_load," .. tostring(a):gsub("\\", "/")
-        end
-    elseif prof.os == "windows" then
-        for _, a in ipairs(archives) do
-            out[#out + 1] = "/WHOLEARCHIVE:" .. tostring(a):gsub("\\", "/")
-        end
-    else
-        out[#out + 1] = "-Wl,--whole-archive"
-        for _, a in ipairs(archives) do out[#out + 1] = a end
-        out[#out + 1] = "-Wl,--no-whole-archive"
+local function collect_ctx_deps(ctx)
+    if type(ctx.all_deps) == "function" then
+        return ctx.all_deps() or {}
     end
-    return out
+    if type(ctx.deps) == "function" then
+        return ctx.deps() or {}
+    end
+    return {}
 end
 
--- Bridge C files eliminating vendored C/Blake2s.c and C/Xxh64.c in favor of owning ports/libb2--blake2 and ports/xxhash--cyan4973
-M.BLAKE2S_BRIDGE_C = [[
-/* gcpkg bridge: routes 7-Zip Blake2sp API strictly to owning ports/libb2--blake2/{blake2s,blake2sp} */
-#include <stddef.h>
-#include <stdint.h>
-#include <string.h>
-#include <blake2.h>
-#include "Blake2.h"
+local function apply_header_patches(ctx, atomic, incDir, macros)
+    local pDoc = load_header_patches(ctx, macros)
+    local tags = {}
+    for _, entry in ipairs(pDoc.patches or {}) do
+        local pFile = util.join(incDir, entry.file)
+        atomic.patch_file_anchors(pFile, pFile, entry.rules or {}, { port = ctx.name })
+        tags[#tags + 1] = entry.record_tag or entry.file
+    end
+    return tags
+end
 
-void Z7_FASTCALL Blake2sp_Prepare(void) {}
-
-void Blake2sp_Init(CBlake2sp *p) {
-    blake2sp_init(&p->gcpkg_b2sp, Z7_BLAKE2S_DIGEST_SIZE);
-}
-
-void Blake2sp_InitState(CBlake2sp *p) {
-    blake2sp_init(&p->gcpkg_b2sp, Z7_BLAKE2S_DIGEST_SIZE);
-}
-
-void Blake2sp_Update(CBlake2sp *p, const Byte *data, size_t size) {
-    if (size > 0) {
-        blake2sp_update(&p->gcpkg_b2sp, data, size);
-    }
-}
-
-void Blake2sp_Final(CBlake2sp *p, Byte *digest) {
-    blake2sp_final(&p->gcpkg_b2sp, digest, Z7_BLAKE2S_DIGEST_SIZE);
-}
-]]
-
-M.XXH64_BRIDGE_C = [[
-/* gcpkg bridge: routes 7-Zip Xxh64 API strictly to owning ports/xxhash--cyan4973/xxh64 */
-#include <stddef.h>
-#include <stdint.h>
-#include <xxhash.h>
-#include "Xxh64.h"
-
-void Xxh64State_Init(CXxh64State *p) {
-    XXH64_reset(&p->gcpkg_xxh64, 0);
-}
-
-void Xxh64State_UpdateBlocks(CXxh64State *p, const void *data, const void *end) {
-    if (end > data) {
-        XXH64_update(&p->gcpkg_xxh64, data, (size_t)((const char *)end - (const char *)data));
-    }
-}
-
-UInt64 Xxh64State_Digest(const CXxh64State *p, UInt64 len, const void *data, size_t rem) {
-    XXH64_state_t tmp;
-    (void)len;
-    XXH64_copyState(&tmp, &p->gcpkg_xxh64);
-    if (rem > 0 && data) {
-        XXH64_update(&tmp, data, rem);
-    }
-    return (UInt64)XXH64_digest(&tmp);
-}
-]]
+local function atom_key_from_ctx(ctx)
+    local raw = tostring(ctx.port_id or ctx.name or "")
+    local leaf = raw:match("([^/]+)$")
+    if not leaf or leaf == "" then
+        error("E_PORT_MISSING_DATA_YAML: cannot derive atom name from port id '" .. raw .. "'")
+    end
+    return leaf
+end
 
 function M.config()
     return {
-        resolve_inputs = resolve_source_inputs,
+        resolve_inputs = function(ctx)
+            local macros = load_macros(ctx)
+            local src = macros.source or {}
+            return { version = ctx.version or macros.version, url = src.url, sha256 = src.sha256 }
+        end,
         build = function(ctx)
-            local fs = ctx.fs
-            local recipe = ctx.use("plugins/recipe")
+            local macros = load_macros(ctx)
+            local deps = macros.deps or {}
+            local src = macros.source or {}
+            local art = macros.artifacts or {}
+            local recipe = ctx.use(deps.recipe)
             local atomic = recipe.atomic
-            local tc = ctx.use("plugins/toolchain/c-toolchain")
-            local prof = tc.target_profile(ctx.target_facts)
-            local ver = tostring(ctx.version or "24.09")
-            atomic.check_version_range(ctx.name, ver, "21.0.0", "31.99.99")
-
-            local b2Hdr = assert(ctx.dep("ports/libb2--blake2/headers"), "missing ports/libb2--blake2/headers")
-            local xxhHdr = assert(ctx.dep("ports/xxhash--cyan4973/headers"), "missing ports/xxhash--cyan4973/headers")
-            local srcDir = recipe.acquire_source(ctx)
-            local privDir = util.join(ctx.prefix, "share", "7zip-internal")
-            local cDir = util.join(privDir, "C")
-            local cppDir = util.join(privDir, "CPP")
-            fs.mkdirs(cDir)
-            fs.mkdirs(cppDir)
-            fs.mkdirs(util.join(ctx.prefix, "include"))
-
-            -- Copy C and CPP header trees into immutable private prefix
-            for _, sub in ipairs({ { src = util.join(srcDir, "C"), dst = cDir }, { src = util.join(srcDir, "CPP"), dst = cppDir } }) do
-                for _, rel in ipairs(fs.walk_files(sub.src) or {}) do
-                    local norm = rel:gsub("\\", "/")
-                    if norm:match("%.h$") then
-                        local dstF = util.join(sub.dst, norm)
-                        fs.mkdirs(util.dirname(dstF))
-                        fs.copy(util.join(sub.src, norm), dstF)
-                    end
-                end
+            local ver = tostring(ctx.version or macros.version)
+            atomic.check_version_range(ctx.name, ver, macros.version_min, macros.version_max)
+            local srcDir = recipe.acquire_source(ctx, {
+                url = src.url,
+                sha256 = src.sha256,
+                strip = src.strip,
+                extract_paths = src.config_extract_paths,
+            })
+            local incDir = util.join(ctx.prefix, "include", art.include_subdir)
+            ctx.fs.mkdirs(incDir)
+            local incList = { incDir }
+            for _, sub in ipairs(art.header_subdirs or {}) do
+                ctx.fs.copy(util.join(srcDir, sub), util.join(incDir, sub))
+                incList[#incList + 1] = util.join(incDir, sub)
             end
-
-            -- Patch C/Blake2.h in isolated prefix so CBlake2sp wraps owning libb2 blake2sp_state (§7.0.4)
-            local blake2Hdr = util.join(srcDir, "C", "Blake2.h")
-            if fs.isfile(blake2Hdr) then
-                atomic.patch_file_anchors(blake2Hdr, util.join(cDir, "Blake2.h"), {
-                    {
-                        desc = "replace vendored CBlake2sp definition with owning libb2 blake2sp_state wrapper",
-                        find = '#include "7zTypes.h"',
-                        replace = '#include "7zTypes.h"\n#include <blake2.h>',
-                        min_matches = 1,
-                        max_matches = 1,
-                    },
-                    {
-                        desc = "embed blake2sp_state field inside CBlake2sp",
-                        find = "typedef struct\n{",
-                        replace = "typedef struct\n{\n  blake2sp_state gcpkg_b2sp;",
-                        min_matches = 1,
-                        max_matches = 2,
-                    },
-                }, { port = "ports/7zip--ip7zip/config" })
-            end
-
-            -- Patch C/Xxh64.h in isolated prefix so CXxh64State wraps owning xxhash XXH64_state_t (§7.0.4)
-            local xxh64Hdr = util.join(srcDir, "C", "Xxh64.h")
-            if fs.isfile(xxh64Hdr) then
-                atomic.patch_file_anchors(xxh64Hdr, util.join(cDir, "Xxh64.h"), {
-                    {
-                        desc = "include owning xxhash.h in C/Xxh64.h",
-                        find = '#include "7zTypes.h"',
-                        replace = '#include "7zTypes.h"\n#include <xxhash.h>',
-                        min_matches = 1,
-                        max_matches = 1,
-                    },
-                    {
-                        desc = "embed XXH64_state_t inside CXxh64State",
-                        find = "typedef struct\n{",
-                        replace = "typedef struct\n{\n  XXH64_state_t gcpkg_xxh64;",
-                        min_matches = 1,
-                        max_matches = 2,
-                    },
-                }, { port = "ports/7zip--ip7zip/config" })
-            end
-
-            local b2Inc = (b2Hdr.includes and b2Hdr.includes[1]) or util.join(b2Hdr.prefix, "include")
-            local xxhInc = (xxhHdr.includes and xxhHdr.includes[1]) or util.join(xxhHdr.prefix, "include")
-
+            apply_header_patches(ctx, atomic, incDir, macros)
             atomic.write_cmake_config({
                 prefix = ctx.prefix,
-                package = "sevenzip_config",
-                target = "SevenZip::config",
+                package = art.cmake_config_pkg,
+                target = art.cmake_config_target,
                 version = ver,
                 kind = "INTERFACE",
                 artifact_key = ctx.key,
             })
-            return {
-                includes = { privDir, cDir, cppDir, b2Inc, xxhInc },
-                libdirs = {},
+            atomic.write_pc({
+                prefix = ctx.prefix,
+                name = art.pc_config_name,
+                file = art.pc_config_name,
+                description = art.config_description,
+                version = ver,
                 libs = {},
-                cmake_package = "sevenzip_config",
-                cmake_target = "SevenZip::config",
+            })
+            return {
+                scope = "store",
+                portable = true,
+                includes = incList,
+                cmake_package = art.cmake_config_pkg,
+                cmake_target = art.cmake_config_target,
+                pc_name = art.pc_config_name,
+            }
+        end,
+        formal_install = function(ctx)
+            local macros = load_macros(ctx)
+            local src = macros.source or {}
+            local art = macros.artifacts or {}
+            local pDoc = load_header_patches(ctx, macros)
+            local ver = tostring(ctx.version or macros.version)
+            ctx.sim:fetch_source(src.url, src.sha256, {
+                cached = (not (ctx.faults and ctx.faults.network_down)),
+            })
+            local incDir = util.join(ctx.prefix, "include", art.include_subdir)
+            local finalInc = util.join(ctx.final_prefix, "include", art.include_subdir)
+            local finalIncList = { finalInc }
+            for _, sub in ipairs(art.header_subdirs or {}) do
+                ctx.fs.mkdirs(util.join(incDir, sub))
+                finalIncList[#finalIncList + 1] = util.join(finalInc, sub)
+            end
+            for _, stub in ipairs(art.formal_header_stubs or {}) do
+                local dst = util.join(incDir, stub.path)
+                ctx.fs.mkdirs(util.dirname(dst))
+                ctx.fs.write(dst, stub.content)
+            end
+            local patchTags = {}
+            for _, entry in ipairs(pDoc.patches or {}) do
+                patchTags[#patchTags + 1] = entry.record_tag or entry.file
+            end
+            ctx.intent.record("source.extract", util.join("include", art.include_subdir), {
+                version = ver,
+                sha256 = src.sha256,
+                patches = patchTags,
+            }, "ok")
+            return {
+                scope = "store",
+                portable = true,
+                includes = finalIncList,
+                cmake_package = art.cmake_config_pkg,
+                cmake_target = art.cmake_config_target,
+                pc_name = art.pc_config_name,
             }
         end,
     }
 end
 
-function M.atom_lib(spec)
-    assert(type(spec) == "table" and spec.atom_name and spec.lib_name, "7zip/_common: invalid atom_lib spec")
+function M.atom()
+    local function resolve_atom_spec(ctx)
+        local macros = load_macros(ctx)
+        local atomsDoc = load_atoms(ctx, macros)
+        local atomName = atom_key_from_ctx(ctx)
+        local spec = atomsDoc.atoms and atomsDoc.atoms[atomName]
+        if type(spec) ~= "table" then
+            error("E_PORT_MISSING_DATA_YAML: atom '" .. atomName .. "' missing from atoms.yaml")
+        end
+        return macros, atomName, spec
+    end
+
     return {
-        resolve_inputs = resolve_source_inputs,
+        resolve_inputs = function(ctx)
+            local macros, atomName, spec = resolve_atom_spec(ctx)
+            local src = macros.source or {}
+            return {
+                version = ctx.version or macros.version,
+                url = src.url,
+                sha256 = src.sha256,
+                atom = atomName,
+                sources = spec.sources or {},
+                bridge_file = spec.bridge_file,
+            }
+        end,
         build = function(ctx)
-            local fs = ctx.fs
-            local recipe = ctx.use("plugins/recipe")
+            local macros, atomName, spec = resolve_atom_spec(ctx)
+            local depsCfg = macros.deps or {}
+            local src = macros.source or {}
+            local art = macros.artifacts or {}
+            local recipe = ctx.use(depsCfg.recipe)
             local atomic = recipe.atomic
-            local tc = ctx.use("plugins/toolchain/c-toolchain")
+            local tc = ctx.use(depsCfg.c_toolchain)
             local prof = tc.target_profile(ctx.target_facts)
-            local ver = tostring(ctx.version or "24.09")
-            atomic.check_version_range(ctx.name, ver, "21.0.0", "31.99.99")
+            local ver = tostring(ctx.version or macros.version)
+            atomic.check_version_range(ctx.name, ver, macros.version_min, macros.version_max)
 
-            local cfgDep = assert(ctx.dep("ports/7zip--ip7zip/config"), "missing ports/7zip--ip7zip/config")
-            local srcDir = recipe.acquire_source(ctx)
-            local privDir = util.join(cfgDep.prefix, "share", "7zip-internal")
-            local cPriv = util.join(privDir, "C")
-            local cppPriv = util.join(privDir, "CPP")
-
-            local sources = {}
-            local patchByRel = {}
-            for _, ps in ipairs(spec.patch_sources or {}) do
-                patchByRel[ps.rel] = ps
-            end
-
-            local function add_rel(rel, required)
-                check_not_vendored(rel)
-                local p = util.join(srcDir, rel)
-                if not fs.isfile(p) then
-                    if required then
-                        error("7zip/" .. spec.atom_name .. ": missing required source " .. rel)
-                    end
-                    return
-                end
-                if patchByRel[rel] then
-                    local dstP = util.join(ctx.build_dir, "patched_src", rel)
-                    atomic.patch_file_anchors(p, dstP, patchByRel[rel].rules, {
-                        port = "ports/7zip--ip7zip/" .. spec.atom_name,
-                    })
-                    sources[#sources + 1] = dstP
-                else
-                    sources[#sources + 1] = p
+            local cfg = assert(ctx.dep(depsCfg.config), "E_UNDECLARED_PLUGIN_DEPENDENCY: missing " .. tostring(depsCfg.config))
+            local incDirs = util.deepcopy(cfg.includes or {})
+            local depLibs, depLibDirs = {}, {}
+            for _, depId in ipairs(spec.deps or {}) do
+                local d = ctx.dep(depId)
+                if d then
+                    for _, i in ipairs(d.includes or {}) do incDirs[#incDirs + 1] = i end
+                    for _, l in ipairs(d.libdirs or {}) do depLibDirs[#depLibDirs + 1] = l end
+                    for _, n in ipairs(d.libs or {}) do depLibs[#depLibs + 1] = n end
                 end
             end
-
-            for _, rel in ipairs(spec.sources or {}) do add_rel(rel, true) end
-            for _, rel in ipairs(spec.optional_sources or {}) do add_rel(rel, false) end
-            if type(spec.collect_sources) == "function" then
-                for _, rel in ipairs(spec.collect_sources(fs, srcDir, prof) or {}) do
-                    add_rel(rel, true)
-                end
-            end
-            for _, gen in ipairs(spec.generated_sources or {}) do
-                local gp = util.join(ctx.build_dir, "gen_src", gen.name)
-                fs.mkdirs(util.dirname(gp))
-                fs.write(gp, gen.content)
-                sources[#sources + 1] = gp
-            end
-            assert(#sources > 0, "7zip/" .. spec.atom_name .. ": resolved 0 source files")
-
-            local incDirs = { cPriv, cppPriv, privDir }
-            for _, idir in ipairs(cfgDep.includes or {}) do incDirs[#incDirs + 1] = idir end
-            for _, sub in ipairs(spec.extra_src_includes or {}) do
-                incDirs[#incDirs + 1] = util.join(srcDir, sub)
+            for _, xl in ipairs(spec.extra_libs or {}) do
+                depLibs[#depLibs + 1] = xl
             end
 
-            local defs = load_defines(ctx, prof)
-            for _, d in ipairs(spec.defines or {}) do defs[#defs + 1] = d end
-
-            local linkLibs, depKeys = {}, {}
-            for _, depSpec in ipairs(spec.link_deps or {}) do
-                local d = assert(ctx.dep(depSpec.id), "7zip/" .. spec.atom_name .. ": missing dep " .. depSpec.id)
-                if depSpec.include ~= false then
-                    for _, idir in ipairs(d.includes or {}) do incDirs[#incDirs + 1] = idir end
-                end
-                if depSpec.lib then
-                    local lp = assert(atomic.find_dep_lib(d, { depSpec.lib }),
-                        "7zip/" .. spec.atom_name .. ": missing lib " .. depSpec.lib .. " in " .. depSpec.id)
-                    linkLibs[#linkLibs + 1] = lp
-                    if d.key then depKeys[#depKeys + 1] = d.key end
+            local buildSources = {}
+            if spec.bridge_file then
+                local srcPath = util.join(family_dir_for(ctx), spec.bridge_file)
+                local bCode = assert(ctx.fs.read(srcPath), "E_PORT_MISSING_DATA_YAML: missing bridge file " .. srcPath)
+                local bDst = util.join(ctx.build_dir, atomName .. "_bridge.c")
+                ctx.fs.mkdirs(ctx.build_dir)
+                ctx.fs.write(bDst, bCode)
+                buildSources = { bDst }
+            else
+                local srcDir = recipe.acquire_source(ctx, {
+                    url = src.url,
+                    sha256 = src.sha256,
+                    strip = src.strip,
+                    extract_paths = spec.sources,
+                })
+                for _, rel in ipairs(spec.sources or {}) do
+                    buildSources[#buildSources + 1] = util.join(srcDir, rel)
                 end
             end
 
-            local cflags = {}
-            if prof.os ~= "windows" then
-                cflags[#cflags + 1] = "-fno-strict-aliasing"
-            end
-            for _, f in ipairs(spec.cflags or {}) do cflags[#cflags + 1] = f end
-
-            fs.mkdirs(util.join(ctx.prefix, "include"))
+            local libName = tostring(art.lib_prefix or "") .. atomName:gsub("%-", "_")
             atomic.build_atomic_lib(ctx, {
-                lib_name = spec.lib_name,
-                version = ver,
+                lib_name = libName,
+                languages = spec.lang,
+                sources = buildSources,
+                include_dirs = util.uniq(incDirs),
+                link_dirs = util.uniq(depLibDirs),
+                link_libs = util.uniq(depLibs),
+                defines = resolve_defines(ctx, macros, spec.defines),
+                allow_over_5_sources = (spec.allow_over_5_sources == true),
                 shared = false,
-                languages = spec.languages or "C",
-                sources = sources,
-                include_dirs = incDirs,
-                defines = defs,
-                cflags = cflags,
-                link_libs = linkLibs,
-                dep_keys = depKeys,
+                version = ver,
             })
-
-            local names = atomic.shared_lib_names(spec.lib_name, ver, "0", prof.os)
-            local pkgName = "sevenzip_" .. spec.atom_name:gsub("[^%w_]", "_")
-            local tgtName = "SevenZip::" .. spec.atom_name:gsub("[^%w_]", "_")
+            local libNames = atomic.shared_lib_names(libName, ver, ver:match("^(%d+)") or "0", prof.os)
             atomic.write_cmake_config({
                 prefix = ctx.prefix,
-                package = pkgName,
-                target = tgtName,
+                package = spec.cmake_package,
+                target = spec.cmake_target,
                 version = ver,
                 kind = "STATIC",
-                location = "lib/" .. names.static,
+                location = "lib/" .. libNames.static,
                 artifact_key = ctx.key,
             })
+            atomic.write_pc({
+                prefix = ctx.prefix,
+                name = spec.pc_name,
+                file = spec.pc_name,
+                description = spec.description,
+                version = ver,
+                libs = { "-l" .. libName },
+            })
             return {
+                scope = "store",
+                portable = true,
                 linkage = "static",
-                includes = { cPriv, cppPriv },
+                includes = util.deepcopy(cfg.includes or {}),
                 libdirs = { util.join(ctx.prefix, "lib") },
-                libs = { spec.lib_name },
-                cmake_package = pkgName,
-                cmake_target = tgtName,
+                libs = { libName },
+                cmake_package = spec.cmake_package,
+                cmake_target = spec.cmake_target,
+                pc_name = spec.pc_name,
+            }
+        end,
+        formal_install = function(ctx)
+            local macros, atomName, spec = resolve_atom_spec(ctx)
+            local depsCfg = macros.deps or {}
+            local src = macros.source or {}
+            local art = macros.artifacts or {}
+            local defs = macros.abi_defaults or {}
+            if not ctx.dep(depsCfg.config) then
+                error("E_UNDECLARED_PLUGIN_DEPENDENCY: atom '" .. atomName .. "' requires " .. tostring(depsCfg.config))
+            end
+            for _, depId in ipairs(spec.deps or {}) do
+                if not ctx.dep(depId) then
+                    error("E_UNDECLARED_PLUGIN_DEPENDENCY: atom '" .. atomName .. "' requires " .. tostring(depId))
+                end
+            end
+            if spec.bridge_file then
+                local bPath = util.join(family_dir_for(ctx), spec.bridge_file)
+                if not ctx.fs.read(bPath) then
+                    error("E_PORT_MISSING_DATA_YAML: bridge file missing: " .. bPath)
+                end
+            else
+                ctx.sim:fetch_source(src.url, src.sha256, {
+                    cached = (not (ctx.faults and ctx.faults.network_down)),
+                })
+            end
+            local osName = (ctx.target_facts and ctx.target_facts.os) or defs.default_os
+            local libName = tostring(art.lib_prefix or "") .. atomName:gsub("%-", "_")
+            local libPrefix = lookup_by_os(art.static_lib_prefix_by_os, osName)
+            local libExt = lookup_by_os(art.static_lib_ext_by_os, osName)
+            local libFile = libPrefix .. libName .. libExt
+            local libDir = util.join(ctx.prefix, "lib")
+            ctx.fs.mkdirs(libDir)
+            ctx.fs.write(util.join(libDir, libFile), tostring(art.formal_archive_header or "") .. "-- formal atom: " .. atomName .. "\n")
+            local isCxx = (spec.lang == "CXX")
+            ctx.intent.record("atomic.compile", "lib/" .. libFile, {
+                atom = atomName,
+                lang = spec.lang,
+                source_count = spec.bridge_file and 1 or #(spec.sources or {}),
+                bridge = (spec.bridge_file ~= nil),
+            }, "ok")
+            return {
+                scope = "store",
+                portable = true,
+                linkage = "static",
+                libdirs = { util.join(ctx.final_prefix, "lib") },
+                libs = { libName },
+                cmake_package = spec.cmake_package,
+                cmake_target = spec.cmake_target,
+                pc_name = spec.pc_name,
+                abi_requirements = formal_abi_for(ctx, macros, isCxx),
             }
         end,
     }
 end
-
-M.ARCHIVE_FORMATS = {
-    "7z", "zip", "tar", "gzip", "bzip2", "xz", "rar", "cab", "iso", "wim",
-    "udf", "elf", "pe", "dmg", "nsis", "rpm", "deb", "cpio", "ar", "split",
-}
-
-M.CODEC_ATOMS = {
-    { id = "ports/7zip--ip7zip/codec-lzma",    lib = "7z_codec_lzma" },
-    { id = "ports/7zip--ip7zip/codec-deflate", lib = "7z_codec_deflate" },
-    { id = "ports/7zip--ip7zip/codec-bzip2",   lib = "7z_codec_bzip2" },
-    { id = "ports/7zip--ip7zip/codec-ppmd",    lib = "7z_codec_ppmd" },
-    { id = "ports/7zip--ip7zip/codec-bcj",     lib = "7z_codec_bcj" },
-    { id = "ports/7zip--ip7zip/codec-crypto",  lib = "7z_codec_crypto" },
-}
-
-M.C_ATOMS = {
-    { id = "ports/7zip--ip7zip/c-crc",     lib = "7z_c_crc" },
-    { id = "ports/7zip--ip7zip/c-sha256",  lib = "7z_c_sha256" },
-    { id = "ports/7zip--ip7zip/c-sha1",    lib = "7z_c_sha1" },
-    { id = "ports/7zip--ip7zip/c-aes",     lib = "7z_c_aes" },
-    { id = "ports/7zip--ip7zip/c-lz",      lib = "7z_c_lz" },
-    { id = "ports/7zip--ip7zip/c-lzma",    lib = "7z_c_lzma" },
-    { id = "ports/7zip--ip7zip/c-lzma2",   lib = "7z_c_lzma2" },
-    { id = "ports/7zip--ip7zip/c-ppmd",    lib = "7z_c_ppmd" },
-    { id = "ports/7zip--ip7zip/c-bcj",     lib = "7z_c_bcj" },
-    { id = "ports/7zip--ip7zip/c-delta",   lib = "7z_c_delta" },
-    { id = "ports/7zip--ip7zip/c-threads", lib = "7z_c_threads" },
-}
 
 function M.cli()
     return {
-        resolve_inputs = resolve_source_inputs,
-        build = function(ctx)
-            local fs = ctx.fs
-            local recipe = ctx.use("plugins/recipe")
-            local atomic = recipe.atomic
-            local tc = ctx.use("plugins/toolchain/c-toolchain")
-            local prof = tc.target_profile(ctx.target_facts)
-            local ver = tostring(ctx.version or "24.09")
-            atomic.check_version_range(ctx.name, ver, "21.0.0", "31.99.99")
-
-            local cfgDep = assert(ctx.dep("ports/7zip--ip7zip/config"), "missing ports/7zip--ip7zip/config")
-            local cppCommonDep = assert(ctx.dep("ports/7zip--ip7zip/cpp-common"), "missing ports/7zip--ip7zip/cpp-common")
-            local cpp7zDep = assert(ctx.dep("ports/7zip--ip7zip/cpp-7zip-common"), "missing ports/7zip--ip7zip/cpp-7zip-common")
-            local srcDir = recipe.acquire_source(ctx)
-            local privDir = util.join(cfgDep.prefix, "share", "7zip-internal")
-            local cPriv = util.join(privDir, "C")
-            local cppPriv = util.join(privDir, "CPP")
-
-            local uiSources = {}
-            local uiExclude = {
-                ["WorkDir.cpp"] = false,
-            }
-            for _, relDir in ipairs({ "CPP/7zip/UI/Common", "CPP/7zip/UI/Console" }) do
-                local full = util.join(srcDir, relDir)
-                for _, rel in ipairs(fs.walk_files(full) or {}) do
-                    local norm = rel:gsub("\\", "/")
-                    if norm:match("%.cpp$") and not norm:find("/") then
-                        if not norm:match("GUI") and not norm:match("^Bench") and not uiExclude[norm] then
-                            uiSources[#uiSources + 1] = util.join(full, norm)
-                        end
-                    end
-                end
-            end
-            table.sort(uiSources)
-            assert(#uiSources > 0, "7zip/cli: resolved 0 UI/Common + UI/Console .cpp files")
-
-            -- Collect enabled archive format atoms & codec atoms (whole-archive so REGISTER_ARC_*/REGISTER_CODEC_* run!)
-            local wholeArchives = {}
-            local af = ctx.active_features or {}
-            for _, fmt in ipairs(M.ARCHIVE_FORMATS) do
-                if af[fmt] then
-                    local depId = "ports/7zip--ip7zip/archive-" .. fmt
-                    local d = assert(ctx.dep(depId), "7zip/cli: missing enabled format atom " .. depId)
-                    local libName = "7z_arc_" .. fmt:gsub("[^%w_]", "_")
-                    wholeArchives[#wholeArchives + 1] = assert(
-                        atomic.find_dep_lib(d, { libName }, { static_only = true }),
-                        "7zip/cli: missing archive lib " .. libName
-                    )
-                end
-            end
-            for _, cd in ipairs(M.CODEC_ATOMS) do
-                local d = ctx.dep(cd.id)
-                if d then
-                    wholeArchives[#wholeArchives + 1] = assert(
-                        atomic.find_dep_lib(d, { cd.lib }, { static_only = true }),
-                        "7zip/cli: missing codec lib " .. cd.lib
-                    )
-                end
-            end
-
-            local linkLibs = whole_archive_wrap(prof, wholeArchives)
-            -- Link C++ common, C atoms, and owning external third-party atoms (libb2 + xxhash)
-            linkLibs[#linkLibs + 1] = assert(atomic.find_dep_lib(cpp7zDep, { "7z_cpp_7zip_common" }, { static_only = true }))
-            linkLibs[#linkLibs + 1] = assert(atomic.find_dep_lib(cppCommonDep, { "7z_cpp_common" }, { static_only = true }))
-            for _, ca in ipairs(M.C_ATOMS) do
-                local d = ctx.dep(ca.id)
-                if d then
-                    linkLibs[#linkLibs + 1] = assert(atomic.find_dep_lib(d, { ca.lib }, { static_only = true }))
-                end
-            end
-
-            local depKeys = {}
-            for _, extSpec in ipairs({
-                { id = "ports/libb2--blake2/blake2sp", lib = "blake2sp" },
-                { id = "ports/libb2--blake2/blake2s",  lib = "blake2s" },
-                { id = "ports/xxhash--cyan4973/xxh64", lib = "xxh64" },
-            }) do
-                local d = ctx.dep(extSpec.id)
-                if d then
-                    linkLibs[#linkLibs + 1] = assert(atomic.find_dep_lib(d, { extSpec.lib }))
-                    if d.key then depKeys[#depKeys + 1] = d.key end
-                end
-            end
-
-            if prof.posix and prof.os ~= "macos" then
-                linkLibs[#linkLibs + 1] = "pthread"
-                linkLibs[#linkLibs + 1] = "dl"
-            end
-
-            local incDirs = { cPriv, cppPriv, privDir, util.join(srcDir, "CPP", "7zip", "UI", "Common"), util.join(srcDir, "CPP", "7zip", "UI", "Console") }
-            for _, idir in ipairs(cfgDep.includes or {}) do incDirs[#incDirs + 1] = idir end
-            local defs = load_defines(ctx, prof)
-            defs[#defs + 1] = "Z7_7ZIP_ASM=0"
-
-            atomic.build_atomic_exe(ctx, {
-                exe_name = "7zz",
-                languages = "CXX",
-                sources = uiSources,
-                include_dirs = incDirs,
-                defines = defs,
-                cflags = (prof.os ~= "windows") and { "-fno-strict-aliasing" } or {},
-                link_libs = linkLibs,
-                dep_keys = depKeys,
-            })
-
-            local isWin = (prof.os == "windows")
-            local ext = isWin and ".exe" or ""
-            local binDir = util.join(ctx.prefix, "bin")
-            local zzPath = util.join(binDir, "7zz" .. ext)
-            local zPath = util.join(binDir, "7z" .. ext)
-            if util.path_sep() == ":" then
-                fs.symlink("7zz" .. ext, zPath)
-            else
-                fs.copy(zzPath, zPath)
-            end
+        resolve_inputs = function(ctx)
+            local macros = load_macros(ctx)
+            local atomsDoc = load_atoms(ctx, macros)
+            local src = macros.source or {}
+            local cliSpec = assert(atomsDoc.cli, "atoms.yaml missing cli section")
             return {
-                binaries = { binDir },
-                bin_map = { ["7zz"] = zzPath, ["7z"] = zPath },
-                exports_link_artifacts = false,
+                version = ctx.version or macros.version,
+                url = src.url,
+                sha256 = src.sha256,
+                sources = cliSpec.sources or {},
             }
+        end,
+        build = function(ctx)
+            local macros = load_macros(ctx)
+            local atomsDoc = load_atoms(ctx, macros)
+            local depsCfg = macros.deps or {}
+            local src = macros.source or {}
+            local art = macros.artifacts or {}
+            local defs = macros.abi_defaults or {}
+            local cliSpec = assert(atomsDoc.cli, "atoms.yaml missing cli section")
+            local recipe = ctx.use(depsCfg.recipe)
+            local atomic = recipe.atomic
+            local ver = tostring(ctx.version or macros.version)
+            atomic.check_version_range(ctx.name, ver, macros.version_min, macros.version_max)
+            local srcDir = recipe.acquire_source(ctx, {
+                url = src.url,
+                sha256 = src.sha256,
+                strip = src.strip,
+                extract_paths = cliSpec.sources,
+            })
+            local fullSources = {}
+            for _, rel in ipairs(cliSpec.sources or {}) do
+                fullSources[#fullSources + 1] = util.join(srcDir, rel)
+            end
+            local incDirs, libDirs, linkLibs, depKeys = {}, {}, {}, {}
+            for _, d in ipairs(collect_ctx_deps(ctx)) do
+                if d.key then depKeys[#depKeys + 1] = d.key end
+                for _, i in ipairs(d.includes or {}) do incDirs[#incDirs + 1] = i end
+                for _, l in ipairs(d.libdirs or {}) do libDirs[#libDirs + 1] = l end
+                for _, n in ipairs(d.libs or {}) do
+                    local arc = atomic.find_dep_lib(d, { n }, { static_only = true })
+                    linkLibs[#linkLibs + 1] = arc or n
+                end
+            end
+            local osName = (ctx.target_facts and ctx.target_facts.os) or defs.default_os
+            for _, sl in ipairs((macros.system_libs or {})[osName] or {}) do
+                linkLibs[#linkLibs + 1] = sl
+            end
+            local res = atomic.build_atomic_exe(ctx, {
+                exe_name = art.exe_name,
+                languages = cliSpec.lang,
+                sources = fullSources,
+                include_dirs = util.uniq(incDirs),
+                link_dirs = util.uniq(libDirs),
+                link_libs = util.uniq(linkLibs),
+                dep_keys = util.uniq(depKeys),
+                defines = resolve_defines(ctx, macros, cliSpec.defines),
+                allow_over_5_sources = (cliSpec.allow_over_5_sources == true),
+                version = ver,
+            })
+            local binDir = util.join(ctx.prefix, "bin")
+            local finalBinDir = util.join(ctx.final_prefix or ctx.prefix, "bin")
+            local exeExt = lookup_by_os(art.exe_ext_by_os, osName)
+            local mainExe = art.exe_name .. exeExt
+            local mainPath = util.join(binDir, mainExe)
+            local binMap = { [art.exe_name] = util.join(finalBinDir, mainExe) }
+            for _, aliasName in ipairs(art.exe_aliases or {}) do
+                local aliasExe = aliasName .. exeExt
+                local aliasPath = util.join(binDir, aliasExe)
+                if ctx.fs.isfile(mainPath) and not ctx.fs.exists(aliasPath) then
+                    pcall(ctx.fs.symlink, mainExe, aliasPath)
+                end
+                binMap[aliasName] = util.join(finalBinDir, aliasExe)
+            end
+            res.binaries = { finalBinDir }
+            res.bin_map = binMap
+            return res
+        end,
+        formal_install = function(ctx)
+            local macros = load_macros(ctx)
+            local atomsDoc = load_atoms(ctx, macros)
+            local depsCfg = macros.deps or {}
+            local src = macros.source or {}
+            local art = macros.artifacts or {}
+            local defs = macros.abi_defaults or {}
+            local cliSpec = assert(atomsDoc.cli, "atoms.yaml missing cli section")
+            if not ctx.dep(depsCfg.config) then
+                error("E_UNDECLARED_PLUGIN_DEPENDENCY: cli requires " .. tostring(depsCfg.config))
+            end
+            ctx.sim:fetch_source(src.url, src.sha256, {
+                cached = (not (ctx.faults and ctx.faults.network_down)),
+            })
+            local osName = (ctx.target_facts and ctx.target_facts.os) or defs.default_os
+            local exeExt = lookup_by_os(art.exe_ext_by_os, osName)
+            local binDir = util.join(ctx.prefix, "bin")
+            local finalBinDir = util.join(ctx.final_prefix, "bin")
+            ctx.fs.mkdirs(binDir)
+            local mainExe = art.exe_name .. exeExt
+            ctx.fs.write(util.join(binDir, mainExe), tostring(art.formal_exe_marker or ""))
+            local binMap = { [art.exe_name] = util.join(finalBinDir, mainExe) }
+            for _, aliasName in ipairs(art.exe_aliases or {}) do
+                local aliasExe = aliasName .. exeExt
+                ctx.fs.write(util.join(binDir, aliasExe), tostring(art.formal_exe_marker or ""))
+                binMap[aliasName] = util.join(finalBinDir, aliasExe)
+            end
+            ctx.intent.record("atomic.link_exe", "bin/" .. mainExe, {
+                version = ctx.version or macros.version,
+                console_sources = #(cliSpec.sources or {}),
+                linked_atoms = #(collect_ctx_deps(ctx)),
+            }, "ok")
+            return {
+                scope = "store",
+                portable = true,
+                binaries = { finalBinDir },
+                bin_map = binMap,
+                exports_link_artifacts = false,
+                abi_requirements = formal_abi_for(ctx, macros, cliSpec.lang == "CXX"),
+            }
+        end,
+    }
+end
+
+function M.meta()
+    return {
+        resolve_inputs = function(ctx)
+            local macros = load_macros(ctx)
+            local src = macros.source or {}
+            if ctx.mode == "source" then
+                return { mode = "source", version = ctx.version or macros.version, url = src.url, sha256 = src.sha256 }
+            end
+            return { mode = ctx.mode or (ctx.doc and ctx.doc.default_mode), version = ctx.version or macros.version }
+        end,
+        build = function(ctx)
+            local macros = load_macros(ctx)
+            local depsCfg = macros.deps or {}
+            local mode = ctx.mode or (ctx.doc and ctx.doc.default_mode)
+            if mode == "external" then
+                local ext = ctx.use(depsCfg.external_channel)
+                local probe = (ctx.mode_def and ctx.mode_def.probe) or macros.external or {}
+                return ext.bind_external(ctx, probe)
+            end
+            local chDef = macros.channels and macros.channels[mode]
+            if chDef then
+                local ch = ctx.use(chDef.plugin)
+                local chSpec = (ctx.mode_def and ctx.mode_def.channel) or { package = chDef.package }
+                return ch.install_pkg(ctx, chSpec)
+            end
+            if mode == "source" then
+                local cli = ctx.dep(depsCfg.cli)
+                if not cli then
+                    error("E_UNDECLARED_PLUGIN_DEPENDENCY: source mode requires " .. tostring(depsCfg.cli))
+                end
+                return {
+                    scope = "store",
+                    portable = true,
+                    binaries = util.deepcopy(cli.binaries or {}),
+                    bin_map = util.deepcopy(cli.bin_map or {}),
+                }
+            end
+            error("E_MODE_UNSUPPORTED: " .. tostring(ctx.name) .. " does not support mode '" .. tostring(mode) .. "'")
+        end,
+        formal_install = function(ctx)
+            local macros = load_macros(ctx)
+            local depsCfg = macros.deps or {}
+            local art = macros.artifacts or {}
+            local defs = macros.abi_defaults or {}
+            local extCfg = macros.external or {}
+            local mode = ctx.mode or (ctx.doc and ctx.doc.default_mode)
+            local osName = (ctx.target_facts and ctx.target_facts.os) or defs.default_os
+            local exeExt = lookup_by_os(art.exe_ext_by_os, osName)
+            local ver = tostring(ctx.version or macros.version)
+
+            if mode == "external" then
+                if (ctx.faults and ctx.faults.host_pkg_drifted) or (ctx.target_facts and ctx.target_facts.external_present == false) then
+                    error("E_EXTERNAL_TOOL_MISSING: formal host probe found no matching external binary for " .. tostring(ctx.name))
+                end
+                local binDir = util.join(ctx.prefix, "bin")
+                ctx.fs.mkdirs(binDir)
+                local wrapName = tostring(extCfg.wrapper_bin or art.exe_name) .. exeExt
+                local simHostBin = util.join(extCfg.virtual_host_bin_dir, wrapName)
+                ctx.fs.write(util.join(binDir, wrapName), "#!/bin/sh\nexec '" .. simHostBin .. "' \"$@\"\n")
+                local finalBinDir = util.join(ctx.final_prefix, "bin")
+                local binMap = { [extCfg.wrapper_bin or art.exe_name] = util.join(finalBinDir, wrapName) }
+                for _, aliasName in ipairs(art.exe_aliases or {}) do
+                    local aliasExe = aliasName .. exeExt
+                    ctx.fs.write(util.join(binDir, aliasExe), "#!/bin/sh\nexec '" .. simHostBin .. "' \"$@\"\n")
+                    binMap[aliasName] = util.join(finalBinDir, aliasExe)
+                end
+                ctx.intent.record("external.bind", simHostBin, {
+                    any_of_binaries = extCfg.any_of_binaries or {},
+                    wrapper = "bin/" .. wrapName,
+                    os = osName,
+                }, "ok")
+                return {
+                    scope = "system",
+                    portable = false,
+                    actual_version = ver,
+                    external_origin = simHostBin,
+                    binaries = { finalBinDir },
+                    bin_map = binMap,
+                }
+            end
+
+            local chDef = macros.channels and macros.channels[mode]
+            if chDef then
+                local pkgName = (ctx.mode_def and ctx.mode_def.channel and ctx.mode_def.channel.package) or chDef.package
+                if ctx.faults and ctx.faults.host_pkg_drifted then
+                    error("E_SYSTEM_PACKAGE_DRIFT: virtual host package '" .. tostring(pkgName) .. "' drifted/missing on host")
+                end
+                if ctx.target_facts and ctx.target_facts.allow_host_install == false then
+                    error("E_HOST_MUTATION_FORBIDDEN: installing '" .. tostring(pkgName) .. "' via " .. tostring(mode) .. " requires --allow-host-install")
+                end
+                local binDir = util.join(ctx.prefix, "bin")
+                ctx.fs.mkdirs(binDir)
+                local finalBinDir = util.join(ctx.final_prefix, "bin")
+                local binMap = {}
+                for _, bName in ipairs(chDef.binaries or {}) do
+                    local bExe = bName .. exeExt
+                    ctx.fs.write(util.join(binDir, bExe), "#!/bin/sh\nexec '" .. tostring(chDef.virtual_host_bin) .. "' \"$@\"\n")
+                    binMap[bName] = util.join(finalBinDir, bExe)
+                end
+                ctx.intent.record("channel.install", tostring(mode) .. ":" .. tostring(pkgName), {
+                    package = pkgName,
+                    binaries = chDef.binaries or {},
+                }, "ok")
+                return {
+                    scope = "system",
+                    portable = false,
+                    actual_version = ver,
+                    external_origin = chDef.virtual_host_bin,
+                    binaries = { finalBinDir },
+                    bin_map = binMap,
+                }
+            end
+
+            if mode == "source" then
+                local cli = ctx.dep(depsCfg.cli)
+                if not cli then
+                    error("E_UNDECLARED_PLUGIN_DEPENDENCY: source mode requires " .. tostring(depsCfg.cli))
+                end
+                local markerPath = util.join(ctx.prefix, art.meta_marker_rel)
+                ctx.fs.mkdirs(util.dirname(markerPath))
+                ctx.fs.write(markerPath, tostring(ctx.name) .. "@" .. ver)
+                ctx.intent.record("meta.forward", depsCfg.cli, {
+                    binaries = cli.binaries or {},
+                }, "ok")
+                return {
+                    scope = "store",
+                    portable = true,
+                    binaries = util.deepcopy(cli.binaries or {}),
+                    bin_map = util.deepcopy(cli.bin_map or {}),
+                }
+            end
+
+            error("E_MODE_UNSUPPORTED: " .. tostring(ctx.name) .. " does not support mode '" .. tostring(mode) .. "'")
         end,
     }
 end

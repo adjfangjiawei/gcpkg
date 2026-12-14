@@ -1,5 +1,0 @@
-name: highway-simd-dot-product
-version: 0.1.0
-dependencies:
-  - highway--google
-project: "highway-dot"

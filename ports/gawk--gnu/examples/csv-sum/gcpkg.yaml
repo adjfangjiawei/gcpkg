@@ -1,5 +1,0 @@
-name: gawk-csv-sum
-version: 0.1.0
-dependencies:
-  - gawk--gnu
-project: "gawk-csv-sum"

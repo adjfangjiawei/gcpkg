@@ -1,7 +1,0 @@
-cmake_minimum_required(VERSION 3.16)
-project(csv2_01_parse_csv_memory LANGUAGES CXX)
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-find_package(csv2 CONFIG REQUIRED)
-add_executable(csv2_01_parse_csv_memory src/main.cpp)
-target_link_libraries(csv2_01_parse_csv_memory PRIVATE csv2::csv2)

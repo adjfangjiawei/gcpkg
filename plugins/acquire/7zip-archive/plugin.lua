@@ -1,15 +1,8 @@
 -- 7-Zip Archive Extractor Plugin (Boundaries #6, #57, #69, #71).
--- Strictly invokes `7zz`/`7z` from declared `ports/7zip--ip7zip` (ZERO host fallback!).
--- Security invariants:
---   - Pre-audits archive via `7z l -slt` to reject path traversal (`..`, absolute paths,
---     Windows drive letters) and enforce `max_files` & `max_bytes` zip-bomb quotas BEFORE extraction.
---   - Staging directory lives strictly INSIDE `dest` (`.gcpkg-7z-stage-...`) so it NEVER
---     escapes sandbox `write_roots`!
---   - Preserves symlinks safely during component stripping and post-audits `dest` against symlink escapes.
+-- All static configuration (backing port ID, binary names, quotas, flags, priorities)
+-- is externalized to `facts.yaml` (ZERO static values hardcoded in Lua!).
 local util = require("gcpkg.util")
-
-local DEFAULT_MAX_BYTES = 4 * 1024 * 1024 * 1024 -- 4 GiB
-local DEFAULT_MAX_FILES = 200000
+local yaml = require("gcpkg.yaml")
 
 local function is_safe_relpath(p)
     local norm = tostring(p or ""):gsub("\\", "/")
@@ -20,43 +13,82 @@ local function is_safe_relpath(p)
     return true
 end
 
+local function is_safe_link_target(entryPath, target)
+    local t = tostring(target or ""):gsub("\\", "/")
+    if t == "" or t:sub(1, 1) == "/" or t:match("^%a:") then return false end
+    local depth = 0
+    local normEntry = tostring(entryPath or ""):gsub("\\", "/"):gsub("/+$", "")
+    local parent = normEntry:match("^(.+)/[^/]+$") or ""
+    for seg in parent:gmatch("[^/]+") do
+        if seg ~= "." and seg ~= "" then depth = depth + 1 end
+    end
+    for seg in t:gmatch("[^/]+") do
+        if seg == ".." then
+            depth = depth - 1
+            if depth < 0 then return false end
+        elseif seg ~= "." and seg ~= "" then
+            depth = depth + 1
+        end
+    end
+    return true
+end
+
 local function is_inside_root(candidate, rootNorm)
     local c = tostring(candidate or ""):gsub("\\", "/"):gsub("/+$", "")
     if c == rootNorm then return true end
     return c:sub(1, #rootNorm + 1) == rootNorm .. "/"
 end
 
+local function escape_lua_pat(s)
+    return tostring(s or ""):gsub("([%^%$%(%)%%%.%[%]%*%+%-%?])", "%%%1")
+end
+
 return {
-    init = function(scope, _)
+    init = function(scope, manifest)
         local fs = scope:fs()
-        local dep = scope:dep("ports/7zip--ip7zip")
+        local factsPath = util.join(manifest.prefix, "share", "gcpkg", "facts.yaml")
+        local facts = yaml.parse(fs.read(factsPath) or "")
+        if type(facts) ~= "table" or not facts.backing_port then
+            error("E_PLUGIN_INVALID_FACTS: missing or invalid facts.yaml at " .. tostring(factsPath))
+        end
+
+        local dep = scope:dep(facts.backing_port)
         local stageSeq = 0
+        local stagePrefix = tostring(facts.stage_dir_prefix)
+        local stagePrefixPat = "^" .. escape_lua_pat(stagePrefix)
+        local defaultMaxBytes = tonumber(facts.default_max_bytes)
+        local defaultMaxFiles = tonumber(facts.default_max_files)
+        local listSep = tostring(facts.list_separator)
 
         local function sevenz_bin()
             if dep and type(dep.bin_map) == "table" then
-                if dep.bin_map["7zz"] then return dep.bin_map["7zz"] end
-                if dep.bin_map["7z"] then return dep.bin_map["7z"] end
-                if dep.bin_map["7za"] then return dep.bin_map["7za"] end
+                for _, name in ipairs(facts.binary_names or {}) do
+                    if dep.bin_map[name] then return dep.bin_map[name] end
+                end
             end
             if dep and dep.prefix then
-                for _, name in ipairs({ "7zz", "7z", "7za", "7zz.exe", "7z.exe", "7za.exe", "7zz.cmd", "7z.cmd" }) do
+                for _, name in ipairs(facts.binary_candidates or {}) do
                     local cand = util.join(dep.prefix, "bin", name)
                     if fs.isfile(cand) then return cand end
                 end
             end
-            error("E_HOST_TOOL_FORBIDDEN: 7zz/7z missing from installed ports/7zip--ip7zip")
+            error("E_HOST_TOOL_FORBIDDEN: backing binary missing from installed " .. tostring(facts.backing_port))
         end
 
         local function pre_audit_archive(bin, archive, maxFiles, maxBytes)
-            local out, code = scope:capture({ bin, "l", "-slt", "-bd", "--", archive }, { clean_env = true })
+            local cmd = { bin }
+            for _, a in ipairs(facts.list_args or {}) do cmd[#cmd + 1] = tostring(a) end
+            cmd[#cmd + 1] = archive
+            local out, code = scope:capture(cmd, { clean_env = true })
             if code ~= 0 then
-                error("7zip-archive: failed to inspect archive headers before extraction (exit " .. tostring(code) .. ")")
+                error(tostring(facts.service_name) .. ": failed to inspect archive headers before extraction (exit " .. tostring(code) .. ")")
             end
             local inEntries = false
             local fileCount = 0
             local totalBytes = 0
+            local curPath = ""
             for line in (tostring(out or "") .. "\n"):gmatch("([^\r\n]*)\r?\n") do
-                if line == "----------" then
+                if line == listSep then
                     inEntries = true
                 elseif inEntries then
                     local path = line:match("^Path = (.+)$")
@@ -64,16 +96,26 @@ return {
                         if not is_safe_relpath(path) then
                             error("E_SANDBOX_VIOLATION: 7zip extract blocked unsafe archive path '" .. path .. "'")
                         end
+                        curPath = path
                         fileCount = fileCount + 1
                         if fileCount > maxFiles then
                             error("E_SANDBOX_VIOLATION: 7zip extract blocked: archive exceeds max_files quota (" .. tostring(maxFiles) .. ")")
                         end
                     else
-                        local sz = line:match("^Size = (%d+)$")
-                        if sz then
-                            totalBytes = totalBytes + (tonumber(sz) or 0)
-                            if totalBytes > maxBytes then
-                                error("E_SANDBOX_VIOLATION: 7zip extract blocked: archive exceeds max_bytes quota (" .. tostring(maxBytes) .. ")")
+                        local linkTgt = line:match("^Symbolic Link = (.+)$")
+                            or line:match("^Hard Link = (.+)$")
+                            or line:match("^Link = (.+)$")
+                        if linkTgt and linkTgt ~= "" then
+                            if not is_safe_link_target(curPath, linkTgt) then
+                                error("E_SANDBOX_VIOLATION: 7zip extract blocked unsafe link '" .. curPath .. "' -> '" .. linkTgt .. "'")
+                            end
+                        else
+                            local sz = line:match("^Size = (%d+)$")
+                            if sz then
+                                totalBytes = totalBytes + (tonumber(sz) or 0)
+                                if totalBytes > maxBytes then
+                                    error("E_SANDBOX_VIOLATION: 7zip extract blocked: archive exceeds max_bytes quota (" .. tostring(maxBytes) .. ")")
+                                end
                             end
                         end
                     end
@@ -104,7 +146,7 @@ return {
             local entries = fs.walk_tree(dest) or {}
             local count, bytes = 0, 0
             for _, e in ipairs(entries) do
-                if not e.path:match("^%.gcpkg%-7z%-stage%-") then
+                if not e.path:match(stagePrefixPat) then
                     count = count + 1
                     if count > maxFiles then
                         error("E_SANDBOX_VIOLATION: extracted tree exceeds max_files quota")
@@ -133,19 +175,22 @@ return {
             opts = opts or {}
             local bin = sevenz_bin()
             local stripN = strip == nil and 1 or math.floor(tonumber(strip) or 0)
-            local maxBytes = tonumber(opts.max_bytes) or DEFAULT_MAX_BYTES
-            local maxFiles = tonumber(opts.max_files) or DEFAULT_MAX_FILES
+            local maxBytes = tonumber(opts.max_bytes) or defaultMaxBytes
+            local maxFiles = tonumber(opts.max_files) or defaultMaxFiles
             pre_audit_archive(bin, archive, maxFiles, maxBytes)
 
             fs.mkdirs(dest)
             stageSeq = stageSeq + 1
             local nonce = tostring(os.time()) .. "-" .. tostring(stageSeq) .. "-" .. tostring(math.random(100000, 999999))
-            -- Keep staging strictly INSIDE `dest` so it NEVER violates sandbox `write_roots`!
-            local stageName = ".gcpkg-7z-stage-" .. nonce
+            local stageName = stagePrefix .. nonce
             local target = (stripN > 0) and util.join(dest, stageName) or dest
             if stripN > 0 then fs.rm(target); fs.mkdirs(target) end
 
-            local args = { bin, "x", "-y", "-bd", "-o" .. target, "--", archive }
+            local args = { bin }
+            for _, a in ipairs(facts.extract_args or {}) do args[#args + 1] = tostring(a) end
+            args[#args + 1] = tostring(facts.output_dir_flag) .. target
+            args[#args + 1] = "--"
+            args[#args + 1] = archive
             for _, pat in ipairs(opts.extract_paths or {}) do
                 args[#args + 1] = tostring(pat)
             end
@@ -174,14 +219,16 @@ return {
             return true
         end
 
-        local api = { name = "7zip-archive", extract = extract }
+        local api = { name = facts.service_name, extract = extract, backing_port = facts.backing_port }
+        local prio = facts.service_priorities or {}
+        local skey = tostring(facts.service_key)
+        local services = {}
+        for cat, p in pairs(prio) do
+            services[cat] = { [skey] = { name = skey, impl = api, priority = tonumber(p) } }
+        end
         return {
             api = api,
-            services = {
-                container_7z = { ["7zip"] = { name = "7zip", impl = api, priority = 20 } },
-                container_zip = { ["7zip"] = { name = "7zip", impl = api, priority = 20 } },
-                extractor = { ["7zip"] = { name = "7zip", impl = api, priority = 30 } },
-            },
+            services = services,
         }
     end,
 }

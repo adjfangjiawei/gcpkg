@@ -1,5 +1,0 @@
-name: abseil-cleanup-01-scope-guard
-version: 0.1.0
-dependencies:
-  - abseil/cleanup
-project: "abseil-cleanup-demo"

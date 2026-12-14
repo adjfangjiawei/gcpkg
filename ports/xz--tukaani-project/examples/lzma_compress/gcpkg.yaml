@@ -1,5 +1,0 @@
-name: xz-lzma_compress
-version: 0.1.0
-dependencies:
-  - xz--tukaani-project
-schema: 1

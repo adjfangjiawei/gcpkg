@@ -1,5 +1,0 @@
-name: usrsctp-init_finish
-version: 0.1.0
-dependencies:
-  - usrsctp--sctplab
-schema: 1

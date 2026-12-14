@@ -1,5 +1,0 @@
-name: unordered-dense-dense_map
-version: 0.1.0
-dependencies:
-  - unordered-dense--martinus
-schema: 1

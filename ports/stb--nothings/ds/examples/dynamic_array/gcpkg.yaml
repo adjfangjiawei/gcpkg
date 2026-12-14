@@ -1,4 +1,0 @@
-name: stb-ds-dynamic_array
-version: 0.1.0
-dependencies:
-  - stb--nothings/ds

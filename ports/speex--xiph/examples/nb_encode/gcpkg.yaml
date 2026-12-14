@@ -1,5 +1,0 @@
-name: speex-nb_encode
-version: 0.1.0
-dependencies:
-  - speex--xiph
-schema: 1

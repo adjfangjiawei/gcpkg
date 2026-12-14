@@ -1,5 +1,0 @@
-name: zlib-ng-compress_roundtrip
-version: 0.1.0
-dependencies:
-  - zlib-ng
-schema: 1

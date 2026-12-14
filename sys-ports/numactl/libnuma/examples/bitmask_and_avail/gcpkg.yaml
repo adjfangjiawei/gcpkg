@@ -1,5 +1,0 @@
-name: numactl-libnuma-bitmask_and_avail
-version: 0.1.0
-dependencies:
-  - system-lib/numactl/libnuma
-project: "libnuma-bitmask"

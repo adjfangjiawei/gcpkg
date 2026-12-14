@@ -1,4 +1,0 @@
-name: wyhash-hash_string
-version: 0.1.0
-dependencies:
-  - wyhash--wangyi-fudan

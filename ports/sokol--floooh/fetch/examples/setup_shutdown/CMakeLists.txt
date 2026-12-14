@@ -1,7 +1,0 @@
-cmake_minimum_required(VERSION 3.16)
-project(sokol_fetch_setup_shutdown LANGUAGES C)
-set(CMAKE_C_STANDARD 11)
-set(CMAKE_C_STANDARD_REQUIRED ON)
-find_package(sokol_fetch CONFIG REQUIRED)
-add_executable(sokol_fetch_setup_shutdown src/main.c)
-target_link_libraries(sokol_fetch_setup_shutdown PRIVATE sokol::fetch pthread)

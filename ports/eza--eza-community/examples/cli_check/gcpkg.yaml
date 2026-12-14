@@ -1,5 +1,0 @@
-name: eza-eza-community-cli_check
-version: 0.1.0
-dependencies:
-  - eza--eza-community
-schema: 1

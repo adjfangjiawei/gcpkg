@@ -13,3 +13,14 @@ rpath_style: "origin_elf"
 default_interp: "/libexec/ld-elf.so.1"
 default_page_size: 4096
 cmake_system: "FreeBSD"
+formal_verify:
+  valid_macros: { __FreeBSD__: "14" }
+  invalid_macros: { __linux__: "1" }
+  compare_mismatch:
+    art: { os: "freebsd", osabis: [3] }
+    host: { os: "freebsd" }
+    expect_code: "E_FREEBSD_ELFOSABI"
+  compare_wrong_os:
+    art: { os: "linux" }
+    host: { os: "freebsd" }
+    expect_code: "E_OS_ABI_MISMATCH"

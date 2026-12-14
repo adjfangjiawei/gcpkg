@@ -1,4 +1,0 @@
-name: argh-02-modes-and-typed-defaults
-version: 0.1.0
-dependencies:
-  - argh--adishavit

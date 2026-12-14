@@ -1,5 +1,0 @@
-name: cjson-core-01-parse-and-build-json
-version: 0.1.0
-dependencies:
-  - cjson--davegamble/core
-project: "cjson-core-demo"

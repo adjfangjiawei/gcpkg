@@ -1,5 +1,0 @@
-name: imgui-opengl3-basic
-version: 0.1.0
-dependencies:
-  - imgui--ocornut/opengl3
-schema: 1

@@ -1,5 +1,0 @@
-name: live555-scheduler_and_env
-version: 0.1.0
-dependencies:
-  - live555
-project: "live555-env"

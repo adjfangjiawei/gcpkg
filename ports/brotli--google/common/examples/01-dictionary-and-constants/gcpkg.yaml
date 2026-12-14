@@ -1,5 +1,0 @@
-name: brotli-common-01-dictionary-and-constants
-version: 0.1.0
-dependencies:
-  - brotli--google/common
-project: "brotli-common-dict"

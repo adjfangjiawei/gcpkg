@@ -1,5 +1,0 @@
-name: angelscript-scriptmath-01-math-functions
-version: 0.1.0
-dependencies:
-  - angelscript--angelcode/scriptmath
-project: "as-math-demo"

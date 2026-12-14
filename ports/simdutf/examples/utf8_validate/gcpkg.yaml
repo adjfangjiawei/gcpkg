@@ -1,5 +1,0 @@
-name: simdutf-utf8_validate
-version: 0.1.0
-dependencies:
-  - simdutf
-schema: 1

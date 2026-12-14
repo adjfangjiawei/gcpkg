@@ -1,5 +1,0 @@
-name: lua-liblua-eval_expression
-version: 0.1.0
-dependencies:
-  - lua/liblua
-project: "liblua-eval"

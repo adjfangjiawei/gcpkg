@@ -1,5 +1,0 @@
-name: angelscript-scriptdictionary-01-dictionary-map
-version: 0.1.0
-dependencies:
-  - angelscript--angelcode/scriptdictionary
-project: "as-dict-demo"

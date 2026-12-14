@@ -1,5 +1,0 @@
-name: blake3-03-cmake-and-shared
-version: 0.1.0
-dependencies:
-  - blake3--blake3-team
-project: "blake3-cmake"

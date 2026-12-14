@@ -1,0 +1,42 @@
+schema: 2
+port: ports/7zip--ip7zip/coder-core
+version: "26.06"
+version_range: "21.00..29.99"
+license: "LGPL-2.1-or-later"
+homepage: "https://github.com/ip7z/7zip"
+description: "7-Zip C++ codec factory, method ID/props, filter coder, and progress wrappers"
+abi_surface: cxx
+stdlib_support: [libstdc++, libc++, msvc-stl]
+compat_ring: 1
+allow_over_5_sources: true
+default_mode: source
+modes:
+  source:
+    scope: store
+    portable: true
+    source:
+      url: "https://codeload.github.com/ip7z/7zip/tar.gz/refs/tags/26.06"
+      sha256: "63bbf0ede83e4286ec8a2905ed732a12acc36dd4771984d870b054240ce761fa"
+      strip: 1
+      extract_paths:
+        - "*/CPP/7zip/Common/CreateCoder.cpp"
+        - "*/CPP/7zip/Common/CWrappers.cpp"
+        - "*/CPP/7zip/Common/FilterCoder.cpp"
+        - "*/CPP/7zip/Common/MethodId.cpp"
+        - "*/CPP/7zip/Common/MethodProps.cpp"
+        - "*/CPP/7zip/Common/ProgressUtils.cpp"
+        - "*/CPP/7zip/Common/ProgressMt.cpp"
+        - "*/CPP/7zip/Common/PropId.cpp"
+        - "*/CPP/7zip/Common/UniqBlocks.cpp"
+    build_dependencies:
+      - "plugins/acquire/http-tar"
+      - "plugins/systems/cmake"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+    consume_dependencies:
+      - "ports/7zip--ip7zip/config"
+      - "ports/7zip--ip7zip/common-containers"
+      - "ports/7zip--ip7zip/win-propvariant"
+      - "ports/7zip--ip7zip/stream-core"
+    runtime_dependencies: []
+features: {}

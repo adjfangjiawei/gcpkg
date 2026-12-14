@@ -1,5 +1,0 @@
-name: rtmidi-enumerate_apis
-version: 0.1.0
-dependencies:
-  - rtmidi--thestk
-schema: 1

@@ -1,5 +1,0 @@
-name: scnlib-scan_values
-version: 0.1.0
-dependencies:
-  - scnlib--eliaskosunen
-schema: 1

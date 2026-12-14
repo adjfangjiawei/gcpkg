@@ -1,5 +1,0 @@
-name: abseil-log-01-log-basic
-version: 0.1.0
-dependencies:
-  - abseil/log
-project: "abseil-log-demo"

@@ -1,5 +1,0 @@
-name: tbb-malloc-scalable_alloc
-version: 0.1.0
-dependencies:
-  - onetbb--oneapi-src/malloc
-schema: 1
