@@ -1,9 +1,9 @@
 # Port 目录与 `schema: 2` 规范（Ports）
 
-`gcpkg` 仓库提供 **1,600+ 个端口**，分布在三个职责正交的根目录中：
-- **`plugins/`**：纯能力插件（二进制格式解析、OS/架构/运行时/硬件因子、获取与压缩、VCS、工具链驱动、构建系统、渠道、Store 协议、重定位、迁移、沙箱、工作区等）；
-- **`sys-ports/`**：OS、内核与硬件驱动边界系统库（`glibc`、`nvidia-driver`、`util-linux`、`ncurses--gnu`、`wayland--freedesktop`、`libnl--thom311`、`elfutils--sourceware`、OS 包管理器 CLI 薄封装等）；
-- **`ports/`**：全部上游软件本体（编译器、构建工具、网络 CLI、数据端口与基础/应用库）。
+`gcpkg` 当前纯净活跃仓库提供 **678 个**规范 `schema: 2` 端口，分布在三个职责正交的根目录中：
+- **`plugins/`（110 个）**：纯能力插件（二进制格式解析、OS/架构/运行时/硬件因子、获取与压缩、VCS、工具链驱动与编译拦截器、构建系统、策略校验 `policy/atomic`、渠道、Store 协议、远程注册表、重定位、迁移、沙箱、工作区等）；
+- **`sys-ports/`（10 个活跃 OS 包管理器 CLI 薄封装，随生态按需扩展）**：OS、内核与硬件驱动边界系统库及各平台包管理器 CLI 薄封装（`apt-cli`/`dnf-cli`/`pacman-cli`/`apk-cli`/`zypper-cli`/`pkg-cli`/`brew-cli`/`winget-cli`/`scoop-cli`/`choco-cli`）；
+- **`ports/`（558 个活跃功能点原子端口）**：9 个按 `ports/curl` 功能点尺度重建的核心上游软件家族（`llvm-project` 23.1.7、`7zip--ip7zip` 26.06、`gcc--gnu` 16.2.0、`winsdk--microsoft` 10.0.28000.3231、`zig--ziglang` 0.17.1、`tar--gnu` 1.35、`msvc--microsoft` 19.44.35230、`curl`、`pkgconf`）。
 
 ---
 
@@ -20,41 +20,48 @@
 PORTS="./plugins:./sys-ports:./ports"
 
 # 多词元容错模糊搜索（覆盖 ID、别名、@capability 与描述，支持拼写容错与子序列匹配）
-gcpkg search zlb --ports "$PORTS"
-gcpkg search "ffmpeg avc" --ports "$PORTS"
+gcpkg search crl --ports "$PORTS"
+gcpkg search "llvm clang" --ports "$PORTS"
 gcpkg search ltbl --limit 5 --ports "$PORTS"
 gcpkg search @store:ssh --root plugins --ports "$PORTS"
-gcpkg search --installed zlib --json
+gcpkg search --installed curl --json
 
 # 列出全部已发现端口（可带模糊过滤词与 --root plugins|sys-ports|ports）
 gcpkg ports --ports "$PORTS"
 gcpkg ports llvm --root ports --ports "$PORTS"
 
-# 全仓静态校验（schema、行为 Lua、依赖可达性、无环、原子化门禁）
+# 全仓静态校验（schema、行为 Lua、依赖可达性、无环；可叠加 --policy atomic 执行原子化策略门禁）
 gcpkg check --ports "$PORTS"
 
 # 查看端口详细信息、安装模式、特性开关与版本范围（拼写错误自动给出 Top-5 "Did you mean" 建议）
-gcpkg info ports/ffmpeg/avcodec --ports "$PORTS"
+gcpkg info ports/llvm-project --ports "$PORTS"
 gcpkg features ports/curl --ports "$PORTS"
-gcpkg versions ports/zlib--madler --ports "$PORTS"
+gcpkg versions ports/tar--gnu --ports "$PORTS"
 
-# 静态展开四元组依赖图（零脚本执行）
-gcpkg graph ports/openssl/ssl --ports "$PORTS"
-gcpkg graph 'ports/ffmpeg/avcodec[shared,x264]' --ports "$PORTS"
+# 静态展开依赖图与规划解释（零脚本执行）
+gcpkg graph ports/tar--gnu --ports "$PORTS"
+gcpkg explain ports/curl --ports "$PORTS"
 
-# 安装指定版本、模式或特性组合
-gcpkg install --ports "$PORTS" ports/zlib--madler@1.3.1
-gcpkg install --ports "$PORTS" 'ports/ffmpeg/avcodec[shared,cuvid]' -j 8
-gcpkg install --ports "$PORTS" --mode=apt --allow-host-install ports/zlib--madler
+# 零副作用形式化验证与真实安装
+gcpkg install --formal-test --ports "$PORTS" --all-modes --require-formal-hook --fault-matrix ports/tar--gnu
+gcpkg install --ports "$PORTS" ports/pkgconf
+gcpkg install --ports "$PORTS" --mode=apt-llvm --allow-host-install ports/llvm-project
 
-# 洁净卸载（完整清理 pkg/src/build/compdb/logs/manifest/pins/locks；默认受反向依赖与活跃租约保护）
-gcpkg uninstall --dry-run ports/zlib--madler
-gcpkg uninstall ports/zlib--madler --cascade --autoremove
-gcpkg uninstall ports/zlib--madler --all --keep-src --keep-logs
+# 多 Store 共存内省、依赖树、反向依赖、文件归属与全量审计
+gcpkg artifacts ports/llvm-project
+gcpkg tree ports/pkgconf --files
+gcpkg why ports/pkgconf
+gcpkg owns pkgconf
+gcpkg audit all
+
+# 洁净卸载（完整清理 pkg/src/build/compdb/logs/manifest/pins；默认受反向依赖与活跃租约保护）
+gcpkg uninstall --dry-run ports/pkgconf
+gcpkg uninstall ports/pkgconf --cascade --autoremove
+gcpkg uninstall ports/pkgconf --all --keep-src --keep-logs
 
 # OS 渠道包安全连带卸载宿主包（经五重安全门禁保护，绝不误删宿主机原有包或共享包）
-gcpkg uninstall --purge-host --dry-run ports/zlib--madler
-gcpkg uninstall --purge-host ports/zlib--madler
+gcpkg uninstall --purge-host --dry-run ports/curl
+gcpkg uninstall --purge-host ports/curl
 
 # 带租约保护的全目录垃圾回收（含清理过期死 PID 租约与远程注册表物化缓存）
 gcpkg gc --dry-run
@@ -65,16 +72,16 @@ gcpkg gc --prune --clean-build --cache --registry-cache
 
 ## 2. 统一 `schema: 2` 文件契约
 
-每个端口目录必须同时包含**静态声明数据**与**主动行为 Lua**：
+每个端口目录必须严守**静态数据全归 `.yaml`、主动行为全归 `.lua`（`.lua` 零静态值硬编码）**：
 
 | 文件 | 适用范围 | 职责 |
 | --- | --- | --- |
-| `features.yaml` | 所有端口（必填） | 唯一静态元数据真源：版本、模式（`modes:`）、依赖（`build_dependencies` / `runtime_dependencies`）、特性（`features:`）、条件谓词（`when:` / `host_when:`）、提供能力（`provides:`）、最小权限（`permissions:`） |
-| `build.lua` | 所有端口（必填） | 定义如何根据选定 `mode` 与 `features` 获取、构建、投影并安装到 `ctx.prefix` |
-| `use.lua` | 库 / 工具 / 数据 / 系统边界端口 | 主动定义 `activate(ctx, env, manifest)`：说明本端口如何被下游消费（注入运行时环境、暴露工具路径、生成实例配置文件等） |
-| `plugin.lua` | `plugins/*` 能力插件 | 实现 `init(scope, manifest)`，暴露 `api`、`services`、`hooks`、`commands`、`abi_axes` |
+| `features.yaml` | 所有端口（必填） | 唯一静态元数据真源：版本、`outputs:`、模式（`modes:`）、三类正交依赖（`build_dependencies` / `consume_dependencies` / `runtime_dependencies`）、延迟宿主契约（`runtime_contracts:`）、特性（`features:`）、条件谓词（`when:` / `host_when:`）、提供能力（`provides:`）、最小权限（`permissions:`） |
+| `build.lua` | 所有端口（必填） | 实现 `resolve_inputs(ctx)`、`build(ctx)` 与 `formal_install(ctx)`，定义如何获取、构建、投影并支持零副作用形式化验证 |
+| `use.lua` | 库 / 工具 / 数据 / 系统边界端口 | 主动实现双契约 `consume(ctx, env, manifest)`（开发消费）与 `activate(ctx, env, manifest)`（运行激活），二者独立权限、绝不共享可变 `env` 表 |
+| `plugin.lua` | `plugins/*` 能力插件 | 实现 `init(scope, manifest)`（暴露 `api`/`services`/`hooks`/`commands`/`abi_axes`/`formal_env_policy`）与深度行为模拟验证 `formal_verify(vctx)` |
 | `run.lua` | `executable: true` 可执行端口 | 实现 `run(ctx)`，安装时不可变落盘至 Store 供 `gcpkg run` 自包含执行 |
-| `facts.yaml` / `platform_macros.yaml` | 可选静态数据表 | 外置大型静态平台宏、架构表、TableGen 规则等，避免硬编码在 Lua 脚本中 |
+| `facts.yaml` / `atoms.yaml` / `platform_macros.yaml` | 静态数据表 | 外置所有版本号、URL、SHA-256、依赖端口 ID、二进制名表、原子源码清单、渠道映射与分层平台宏，彻底杜绝 `.lua` 硬编码静态值 |
 
 > 缺少 `build.lua` 或缺少 `use.lua` / `plugin.lua` / `run.lua` 行为脚本的纯配置清单端口会被 `gcpkg check` 以 `E_PORT_MISSING_BEHAVIOR_LUA` 拦截。
 
@@ -163,8 +170,11 @@ features:
 | 字段 | 作用 |
 | --- | --- |
 | `modes.<m>.source` | 源码或预编译包获取描述（`url`、`sha256`、`strip`、`extract_paths`、`vcs`/`repo`/`rev`） |
-| `modes.<m>.build_dependencies` | 仅在构建宿主（`host_profile`）生效的构建工具、构建系统、代码生成器与编译期插件 |
+| `modes.<m>.build_dependencies` | 仅在构建宿主（`host_profile`）生效的构建工具、构建系统、代码生成器与编译期插件（支持 `profile: target`、`output:`、`visibility:`、`as:`） |
+| `modes.<m>.consume_dependencies` | 下游开发消费期仍需保留的头文件/静态库依赖（受开发 GC 保护，构建发布期自动物化其传递 `runtime` 依赖，不随 `DeployClosure` 搬运） |
 | `modes.<m>.runtime_dependencies` | 随目标产物进入目标环境（`target_profile`）与远程部署闭包的运行期依赖 |
+| `modes.<m>.runtime_contracts` | 唯一延迟宿主契约入口（如 `{ id: "@gpu-driver", requirements: { api: "cuda", min_driver: "550" } }`），允许无 GPU 构建机编译、部署到目标机本机落盘 `HostBinding` |
+| `outputs` | 可选多输出列表（如 `["runtime", "development", "tools"]`，缺省 `["default"]`），各输出独立计算 `OutputKey` 并可独立卸载 |
 | `modes.<m>.provider_overrides` | 节点级 `@capability` 替换（如 `compiler_policy: gcc-only` 端口将 `@c-driver` 覆写为 `plugins/toolchain/drivers/gcc`） |
 | `modes.<m>.when` / `host_when` | 通用目标/宿主特征谓词（支持等值、`in`、`not`、`all`、`any`、`gte`/`lte`/`lt`/`gt`，如 `{ posix: true }`、`{ os: "android", api_level: { gte: 24 } }`） |
 | `modes.<m>.channel.provides_features` | 声明非源码渠道实际提供的特性集合；请求未提供特性时静态报 `E_MODE_MISSING_FEATURE` |
@@ -180,22 +190,23 @@ features:
 
 ---
 
-## 4. 原子化大型生态家族
+## 4. 活跃功能点原子化家族（以 `ports/curl` 为尺度）
 
-大型多模块仓库按最小可复用目标拆分为独立原子子包，每个子包仅定向解压所需路径（`extract_paths`）、不运行上游顶层巨型配置脚本、不在安装后删除同族邻居产物，并统一产出 `VERSION`/`SOVERSION`、纯相对 `$ORIGIN`（Linux/FreeBSD/Android）或 `@loader_path`（macOS）RPATH、带全局防重入守卫的纯相对 `*Config.cmake`（含 `IMPORTED_SONAME`）与 `${pcfiledir}/../..` 可重定位 `.pc` 文件：
+所有活跃软件家族均直接参照 `ports/curl`（如 `ports/curl/rand`、`ports/curl/parsedate`、`ports/curl/cookie`）的**内聚功能点尺度**拆分为独立原子子包（不教条执着于绝对文件数，严禁编号假桶 `*-1`/`*-2`、`*-misc` 垃圾桶、vendored 第三方副本及上游顶层 `./configure` / 根级 `CMakeLists.txt`），且 `.lua` 中**零静态值硬编码**，全部统一产出 `VERSION`/`SOVERSION`、纯相对 `$ORIGIN`/`@loader_path` RPATH、带防重入守卫的纯相对 `*Config.cmake`（含 `IMPORTED_SONAME`）与 `${pcfiledir}/../..` `.pc` 文件：
 
-- **`ports/llvm-project/`（23.1.7，131 个目录）**：
-  - 根伞包默认 `mode=external`（快速绑定宿主机 Clang/LLD），同时提供 `binary`、`apt` 与完整 `source` 原子树；
-  - `llvm/config` 与 `clang/config` 为零 C++ 编译 L0 配置头端口；
-  - `llvm/demangle` → `llvm/support`（链接 `zlib--madler` + `zstd--facebook`）→ `llvm/targetparser` / `llvm/tablegen` → `llvm/tools/llvm-tblgen`（`@host`）→ `llvm/ir`、`clang/*`、`lld/*`、`mlir/*` 等逐组件独立构建。
-- **`ports/ffmpeg/`（7 个原子子库 + 零重编伞包）**：
-  - `ffmpeg/avutil`、`ffmpeg/swresample`、`ffmpeg/swscale`、`ffmpeg/avcodec`（支持 `[cuvid]` NVDEC 与 `[x264]`）、`ffmpeg/avformat`、`ffmpeg/avfilter`、`ffmpeg/avdevice`；
-  - 使用 `platform_macros.yaml` + 纯 Lua 3 态依赖求解 + 单组件 `atomic.mk`，直接编译目标子库，支持 `[static]` / `[shared]` 与多 OS 渠道。
-- **`ports/abseil/`（24 个端口）**：`abseil/headers` + 22 个无环原子模块 + 零重编 `abslConfig.cmake` 伞包。
-- **`ports/openssl/`**：L0 `openssl/config` → `openssl/crypto` → `openssl/ssl` → `openssl/cli`，根目录为纯 `meta` 伞包。
-- **`ports/glib--gnome/`**：`core` → `gmodule` → `gobject` → `gio` 逐库独立轻量构建。
-- **`ports/protobuf--protocolbuffers/`、`ports/boringssl--google/`、`ports/libevent/`、`ports/libwebp--webmproject/`、`ports/texlive--tug/`、`ports/pkgconf/`**：均按原子化规范拆分，其中 `ports/pkgconf/libpkgconf` 与 `ports/pkgconf/cli` 使用 `plugins/systems/cc` 直接编译，无需 CMake/Autotools/Make。
-- **`sys-ports/` 系统级原子化家族**：`sys-ports/util-linux/*`（`libuuid`/`libblkid`/`libmount`/`libfdisk`/`libsmartcols`）、`sys-ports/wayland--freedesktop/*`（`scanner`/`client`/`server`/`cursor`/`protocols`）、`sys-ports/ncurses--gnu/*`（`config`/`tinfo`/`core`/`panel`/`menu`/`form`）、`sys-ports/libnl--thom311/*`（`core`/`genl`/`route`）、`sys-ports/elfutils--sourceware/*`（`libelf`/`libdw`）、`sys-ports/numactl/libnuma`、`sys-ports/libattr--savannah`、`sys-ports/libseccomp--seccomp`。
+| 活跃家族 | 当前版本 | 原子端口数 | 核心模式与覆盖特性 |
+| --- | --- | :---: | --- |
+| **`ports/llvm-project/`** | `23.1.7` | **141** | `external`、`binary`、官方声明式 **`apt-llvm`**（`https://apt.llvm.org/`，受 `allow_host_install` 与边界 79 保护）、`source`（85 节点无环 DAG，含 L0 `llvm/config` + `clang/config`、分层 TableGen、`llvm/*`/`clang/*`/`lld/*`/`compiler-rt/*`/`libcxx` 等）及 10 个 OS 渠道 |
+| **`ports/7zip--ip7zip/`** | `26.06` | **83** | 100% 源码覆盖守恒（320/320 POSIX `7zz` 源文件，0 重复、0 vendored `Blake2s.c`/`Xxh64.c` 经声明式 Patch 解耦），支持 `external` / `binary` / `source` 与 OS 渠道 |
+| **`ports/gcc--gnu/`** | `16.2.0` | **58** | 按真实编译器前端/中间层/后端/运行库（`libgcc`/`libstdc++`/`libgomp`/`libgfortran` 等）拆分，支持 `external`、`source` 与多 OS 渠道 |
+| **`ports/winsdk--microsoft/`** | `10.0.28000.3231` | **56** | 完整覆盖 UCRT / UM / Shared / WinRT / DirectX / 签名与调试工具功能点，支持非外部 **`binary`（NuGet Store 布局）**、`winget`、`choco` 与 `external` 多安装方式 |
+| **`ports/zig--ziglang/`** | `0.17.1` | **52** | 覆盖编译器核心、`std-*` 标准库功能点与 `compiler-rt`/`ubsan-rt`/`musl`/`mingw` 交叉运行库，支持 `external`、`binary`、`source` 与 OS 渠道 |
+| **`ports/tar--gnu/`** | `1.35` | **51** | 覆盖归档格式、压缩过滤器、`gnulib` 功能点与 CLI，支持 `external`、`source` 与多 OS 渠道 |
+| **`ports/msvc--microsoft/`** | `19.44.35230` (VS `17.14.46`) | **49** | 覆盖 `cl`/`link`/`lib`/STL/VCRuntime/ATLMFC/AddressSanitizer 等功能点，支持非外部 **`binary`（Store 布局）**、`winget`、`choco` 与 `external` 多安装方式 |
+| **`ports/curl/`** | `8.13.0` | **48** | **全仓功能点原子化权威标杆**（`rand`/`parsedate`/`cookie`/`vauth-*`/`proto-*`/`vtls`/`libcurl`/`cli`），支持 `source`、`external`、`apt` 等模式 |
+| **`ports/pkgconf/`** | `2.4.3` | **20** | 覆盖 `libpkgconf` 各功能点原子与 `cli`，支持经 `plugins/systems/cc` 直接无 CMake 编译 |
+
+> 其余 C/C++ 应用与系统库生态将随插件验证进度按 `ports/curl` 同一真实上游源码分析标准逐家族清洁重建（随时运行 `gcpkg ports --ports ./plugins:./sys-ports:./ports` 查看当前仓库实时端口目录）。
 
 ---
 
@@ -225,7 +236,7 @@ features:
 
 任意端口目录树均可通过标准 `gcpkg-registry-v1` HTTP 协议托管为远程端口源或自托管应用商城，微内核本身零 HTTP 硬编码，由可插拔协议插件 `plugins/registry/http`（客户端）与 `plugins/registry/http-server`（原生 C++ 服务端）提供：
 
-- **两阶段按需物化**：`search` / `info` / `features` / `graph` 仅读取轻量目录并按需懒拉候选节点的 `features.yaml`（零 `build.lua` 下载）；仅在 `install` 选中目标节点后才拉取 `files[]` 与祖先 `family_files[]`（如 `../_common.lua`）至 `<store>/cache/registry/` 规范目录树并严格执行 `E_PORT_MISSING_BEHAVIOR_LUA` 与 SHA-256 校验；
+- **两阶段按需物化**：`search` / `info` / `features` / `graph` 仅读取轻量目录并按需懒拉候选节点的 `features.yaml`（零 `build.lua` 下载）；仅在 `install` 选中目标节点后才拉取 `files[]` 与祖先 `family_files[]`（如 `../_common.lua`）至 `<store>/cache/registries/<reg_hash>/tree/<definition_sha256>/` 规范目录树并严格执行 `E_PORT_MISSING_BEHAVIOR_LUA` 与 SHA-256 校验；
 - **五重安全防线**：非回环默认强制 HTTPS（`E_REGISTRY_INSECURE_HTTP`，可显式 `--allow-insecure-registry` 放行）、逐文件 SHA-256 + `definition_sha256` 校验（`E_REGISTRY_HASH_MISMATCH`）、规范相对路径防穿越（`E_REGISTRY_PATH_TRAVERSAL`）、`scope_prefixes` 命名空间隔离防依赖混淆（`E_REGISTRY_SCOPE_VIOLATION`）、以及通过 `auth_secret` 绑定 `ctx.secret(...)` 零凭据泄漏；
 - **核心 REST 端点**：`GET /v1/registry`（发现与 ETag）、`GET /v1/ports`（目录清单 + `If-None-Match` / `304`）、`GET /v1/search?q=...`（模糊搜索融合）、`GET /v1/ports/<id>[?version=<ver>]`（完整文件网络路径与 SHA-256 清单）。
 
@@ -243,34 +254,19 @@ gcpkg run my-app
 
 ---
 
-## 6. 常用库精选
+## 6. 活跃核心工具与基础 Port 索引
 
-| 端口 | 版本 | 形态 | 说明 |
-| --- | --- | --- | --- |
-| `ports/asio` | asio-1-34-2 | 头文件库 | Standalone Asio 异步 I/O C++ 库 |
-| `ports/glm` | 1.0.1 | 头文件库 | OpenGL Mathematics C++ 数学库 |
-| `ports/nlohmann-json` | 3.11.3 | 头文件库 | 现代 C++ JSON 库 |
-| `ports/utfcpp` | v4.0.6 | 头文件库 | 轻量 UTF-8 C++ 头文件库 |
-| `ports/parallel-hashmap` | v1.4.1 | 头文件库 | 高性能并发哈希表与 B-Tree |
-| `ports/zlib--madler` | 1.3.1 | C 库 | 标准 zlib 压缩库 |
-| `ports/zstd--facebook` | 1.5.7 | C 库 | Zstandard 高速压缩库 |
-| `ports/fmt--fmtlib` | 11.2.0 | C++ 库 | 现代 C++ 格式化库 |
-| `ports/spdlog--gabime` | 1.15.3 | C++ 库 | 快速 C++ 日志库 |
-| `ports/curl` | 8.13.0 | C 库/CLI | 多协议 URL 传输库与命令行工具 |
-| `ports/openssl` | 3.4.1 | C 库/CLI | TLS/SSL 与密码学原子化套件 |
-| `ports/sqlite3` | 3.46.1 | C 库 | 嵌入式关系型数据库 |
-| `ports/civetweb` | v1.16 | C/C++ 库 | 可嵌入 HTTP/WebSocket 服务器 |
-| `ports/nng` | v1.8.0 | C 库 | 轻量消息与通信协议库 |
-| `ports/meshoptimizer` | v0.22 | C++ 库 | 3D 网格优化与压缩库 |
-| `ports/ftxui` | v5.0.0 | C++ 库 | 函数式终端 UI 库 |
-| `ports/bzip3` | 1.4.0 | C 库 | 高压缩率 bzip3 压缩库 |
+| 端口 | 版本 | 家族规模 | 说明 |
+| --- | --- | :---: | --- |
+| `ports/llvm-project` | `23.1.7` | 141 端口 | Clang / LLD / LLVM / MLIR / libc++ / compiler-rt，含官方声明式 `apt-llvm`（`https://apt.llvm.org/`） |
+| `ports/7zip--ip7zip` | `26.06` | 83 端口 | 7-Zip 全功能点原子化家族（0 vendored `Blake2s`/`Xxh64`） |
+| `ports/gcc--gnu` | `16.2.0` | 58 端口 | GNU 编译器套件与 `libstdc++`/`libgcc`/`libgomp` 功能点家族 |
+| `ports/winsdk--microsoft` | `10.0.28000.3231` | 56 端口 | Windows SDK（支持非外部 `binary` NuGet Store + `winget` + `choco` + `external`） |
+| `ports/zig--ziglang` | `0.17.1` | 52 端口 | Zig 编译器与交叉标准库/运行库功能点家族 |
+| `ports/tar--gnu` | `1.35` | 51 端口 | GNU Tar 与 `gnulib` 归档功能点家族 |
+| `ports/msvc--microsoft` | `19.44.35230` | 49 端口 | MSVC 工具链与 STL/VCRuntime（支持非外部 `binary` Store + `winget` + `choco` + `external`） |
+| `ports/curl` | `8.13.0` | 48 端口 | **权威功能点原子化标杆**（`rand`/`parsedate`/`cookie`/`vtls`/`libcurl`/`cli`） |
+| `ports/pkgconf` | `2.4.3` | 20 端口 | 轻量纯 C `pkg-config` 替代实现（无 CMake 自举底座） |
+| `sys-ports/*-cli` | — | 10 端口 | 10 个 OS 包管理器 CLI 薄封装（`apt`/`dnf`/`pacman`/`apk`/`zypper`/`pkg`/`brew`/`winget`/`scoop`/`choco`） |
 
-<details>
-<summary>展开经典生态分层快照（完整 1,600+ 实时列表请运行 <code>gcpkg ports --ports ./plugins:./sys-ports:./ports</code>）</summary>
-
-- **基础无依赖库（L0）**：`ports/abseil/headers`、`ports/asio`、`ports/blake3`、`ports/brotli`、`ports/bzip2--sourceware/libbz2`、`ports/cares`、`ports/catch2`、`ports/cjson`、`ports/cli11`、`ports/double-conversion`、`ports/eigen`、`ports/expat`、`ports/fftw`、`ports/flatbuffers`、`ports/fmt--fmtlib`、`ports/gflags`、`ports/glm`、`ports/gmp`、`ports/highway`、`ports/jemalloc`、`ports/libjpeg-turbo`、`ports/libogg`、`ports/libsodium`、`ports/libuv`、`ports/lua`、`ports/lz4`、`ports/mbedtls--armmbed`、`ports/mimalloc`、`ports/nlohmann-json`、`ports/opus`、`ports/pcre2`、`ports/pugixml`、`ports/rapidjson`、`ports/simdjson`、`ports/simdutf`、`ports/snappy`、`ports/sqlite3`、`ports/stb`、`ports/tinyxml2`、`ports/tomlplusplus--marzer`、`ports/utf8proc`、`ports/xxhash--cyan4973`、`ports/xz`、`ports/yaml-cpp--jbeder`、`ports/yyjson`、`ports/zlib--madler`、`ports/zlib-ng`、`ports/zstd--facebook`。
-- **中层核心库（L1–L2）**：`ports/curl`、`ports/freetype`、`ports/glib--gnome/*`、`ports/glog`、`ports/gnutls`、`ports/libarchive`、`ports/libevent/*`、`ports/libgit2`、`ports/libpng`、`ports/libssh2`、`ports/libtiff`、`ports/libvorbis--xiph`、`ports/libvpx`、`ports/libwebp--webmproject/*`、`ports/libwebsockets--warmcat`、`ports/libxml2--gnome`、`ports/nghttp2`、`ports/openssl/*`、`ports/protobuf--protocolbuffers/*`、`ports/re2`、`ports/spdlog--gabime`。
-- **上层多媒体与图形栈（L3–L5）**：`ports/ffmpeg/*`、`ports/fontconfig`、`ports/harfbuzz`、`ports/libass`、`ports/openal`、`ports/opencv/*`、`ports/qt/*`、`ports/sdl3`。
-- **系统边界库（`sys-ports/`）**：`sys-ports/alsa-lib--alsa-project`、`sys-ports/dbus--freedesktop`、`sys-ports/elfutils--sourceware/*`、`sys-ports/glibc`、`sys-ports/libattr--savannah`、`sys-ports/libdrm--freedesktop`、`sys-ports/libffi`、`sys-ports/libnl--thom311/*`、`sys-ports/libseccomp--seccomp`、`sys-ports/liburing--axboe`、`sys-ports/ncurses--gnu/*`、`sys-ports/numactl/libnuma`、`sys-ports/nvidia-driver`、`sys-ports/systemd`、`sys-ports/util-linux/*`、`sys-ports/wayland--freedesktop/*`。
-
-</details>
+> 查看当前仓库完整实时清单请运行：`gcpkg ports --ports ./plugins:./sys-ports:./ports`；对任一家族执行零副作用全分支验证请运行：`gcpkg install --formal-test --all-modes --require-formal-hook --fault-matrix --ports ./plugins:./sys-ports:./ports <port>`。

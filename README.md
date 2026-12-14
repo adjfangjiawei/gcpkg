@@ -3,15 +3,15 @@
 `gcpkg` 是一个面向 C/C++、多语言工具链与通用可执行服务编排的**微内核原子化元包管理器与插件运行时**。
 
 它的核心设计非常简单直接：
-- **极简微内核**：C++20 核心仅链接 `Lua 5.4` 与 `yaml-cpp`（无 `libcurl`/`libarchive`/`OpenSSL` 依赖），提供进程与字节流管道、文件系统与 OS 锁、原生模块加载、YAML/JSON/SHA-256 与多 VM 并发调度；Lua 微内核负责四元组依赖图规划、端口安装/卸载生命周期、多轴 ABI 代数、依赖作用域隔离与可执行端口编排。
+- **极简微内核**：C++20 核心（`Source/Core/`，13 个源码/头文件）仅链接 `Lua 5.4` 与 `yaml-cpp`（无 `libcurl`/`libarchive`/`OpenSSL` 依赖），提供进程与字节流管道、全时单文件完整路径可执行白名单（`E_UNREGISTERED_EXECUTABLE`）、内核级形式化隔离（Linux Seccomp-BPF / Windows JobObject）、文件系统与 OS 锁、原生模块加载（`PluginABI` v1.2）、YAML/JSON/SHA-256 与多 VM 并发调度；Lua 微内核（`lua/`，25 个文件）负责三层身份依赖图规划、多输出安装/卸载事务、动态多轴 ABI 代数、依赖作用域隔离、操作安全守卫（`--safe`）、通用零副作用形式化验证（`--formal-test`）与可执行端口编排。
 - **三个正交端口根目录与可插拔远程注册表**：
-  - `plugins/`：全部可扩展能力插件（二进制格式解析、OS/架构/运行时/硬件画像、下载/解压/VCS、工具链驱动、构建系统、OS 包管理器渠道、远程 Store 协议、HTTP 远程 Port 注册表与应用商城服务端、重定位与迁移、工作区项目管理、沙箱、IO/IPC 等）。
-  - `sys-ports/`：OS、内核与硬件驱动边界系统库（`glibc`、`nvidia-driver`、`util-linux`、`ncurses--gnu`、`wayland--freedesktop`、`libnl--thom311`、`elfutils--sourceware` 及各平台包管理器 CLI 薄封装等）。
-  - `ports/`：全部上游软件本体（编译器 `llvm-project`/`gcc--gnu`/`zig--ziglang`、构建工具 `cmake`/`ninja`/`gmake`/`pkgconf`、网络与基础工具 `openssh`/`git`/`curl`、可重定位数据端口 `ca-certificates`/`tzdata`/`noto-fonts`/`fontconfig-data`/`icu-data` 以及 1,500+ 基础与应用库）。
+  - `plugins/`（110 个插件）：全部可扩展能力插件（二进制格式解析、OS/架构/运行时/硬件画像、下载/解压/VCS、工具链驱动与编译拦截器、构建系统、OS 包管理器渠道、远程 Store 协议、HTTP 远程 Port 注册表与应用商城服务端、重定位与迁移、策略校验 `policy/atomic`、工作区项目管理、沙箱、IO/IPC 等）。
+  - `sys-ports/`（10 个系统 CLI 边界封装，随生态按需扩展）：OS、内核与硬件驱动边界系统库及各平台包管理器 CLI 薄封装（`apt-cli`/`dnf-cli`/`pacman-cli`/`apk-cli`/`zypper-cli`/`pkg-cli`/`brew-cli`/`winget-cli`/`scoop-cli`/`choco-cli` 等）。
+  - `ports/`（558 个活跃功能点原子端口，覆盖 9 个按 `ports/curl` 尺度重建的核心家族）：编译器与 SDK（`llvm-project` 23.1.7 含官方 `apt-llvm`、`gcc--gnu` 16.2.0、`zig--ziglang` 0.17.1、`msvc--microsoft` 19.44.35230、`winsdk--microsoft` 10.0.28000.3231）、归档与基础工具（`curl`、`7zip--ip7zip` 26.06、`tar--gnu` 1.35、`pkgconf`），均严守 `.lua` 零静态值硬编码与按功能点拆分原则。
   - 支持通过 `@port-registry:<scheme>` 将任意 HTTP/HTTPS 服务挂载为远程 Port 源或自托管应用商城。
-- **未安装绝不生效 & 依赖了才能使用**：空 Store 启动时活跃插件数为 `0`。所有远程协议（`ssh://`/`ws://`/`adb://`）、远程 Port 注册表（`http://`/`https://`）、构建系统、渠道与领域命令均按需安装进 Store 才生效；任何端口在构建或运行时，只能访问自身声明依赖闭包内精确锁定的插件与工具，执行环境默认隔离（`clean_env = true`），不静默穿透宿主机 `/usr/bin` 或 `/usr/include`。
-- **一等安装模式、模糊搜索与五道门安全卸载**：通过 `schema: 2` 将 `modes:`（`source` / `binary` / `external` / `apt` / `dnf` / `brew` / `pacman` / `conan` 等）与 `features:` 正交分离；内置多词元容错模糊搜索（`gcpkg search`）与全目录洁净卸载/GC（默认仅清理 Store 投影绝不误删宿主机系统包，显式 `--purge-host` 经五重安全门禁保护）。
-- **Store 自包含可执行插件运行时（`gcpkg run`）**：支持编译期/运行期原生 `.so`/`.dylib`/`.dll` 插件（`gcpkg_vtable` / `gcpkg_rpc_v1` / `lua_capi` 三种 ABI 模式，支持 `in_process` / `subprocess` / `sandboxed` 隔离）与本地/远端多 Port 编排，内建全生命周期多路日志捕获与交互式输入焦点切换（`Ctrl+]`）。
+- **未安装绝不生效 & 依赖了才能使用**：空 Store 启动时活跃插件数为 `0`。所有远程协议（`ssh://`/`ws://`/`adb://`）、远程 Port 注册表（`http://`/`https://`）、构建系统、渠道与领域命令均按需安装进 Store 才生效；任何端口在构建或运行时，只能访问自身声明 `VisibilityClosure` 内精确锁定的插件与工具，执行环境默认隔离（`clean_env = true`），并由 C++20 完整路径单文件白名单硬拦截未注册可执行命令。
+- **一等安装模式、通用 `--formal-test` 与五道门安全卸载**：通过 `schema: 2` 将 `modes:`（`source` / `binary` / `external` / `apt` / `apt-llvm` / `dnf` / `brew` / `pacman` / `winget` / `choco` / `conan` 等）与 `features:` 正交分离；内置多词元容错模糊搜索（`gcpkg search`）、多 Store 内省与审计（`artifacts`/`tree`/`files`/`why`/`diff`/`owns`/`explain`/`audit`）、交互式 `--safe` 宿主操作拦截、适用于任意命令的零副作用形式化验证（`gcpkg <cmd> --formal-test`）以及全目录洁净卸载/GC（默认仅清理 Store 投影绝不误删宿主机系统包，显式 `--purge-host` 经五重安全门禁保护）。
+- **Store 自包含可执行插件运行时（`gcpkg run`）**：支持编译期/运行期原生 `.so`/`.dylib`/`.dll` 插件（`gcpkg_vtable` v1.2 / `gcpkg_rpc_v1` / `lua_capi` 三种 ABI 模式，支持 `in_process` / `subprocess` / `sandboxed` / `sandboxed_strict` 四档隔离）与本地/远端多 Port 编排，内建全生命周期多路日志捕获与交互式输入焦点切换（`Ctrl+]`）。
 
 ---
 
@@ -67,57 +67,58 @@ gcpkg store show
 PORTS="./plugins:./sys-ports:./ports"
 
 # 模糊搜索端口（支持拼写容错、多词元匹配、按根目录或已安装过滤与 JSON 输出）
-gcpkg search zlb --ports "$PORTS"
-gcpkg search "ffmpeg avc" --ports "$PORTS"
+gcpkg search crl --ports "$PORTS"
+gcpkg search "llvm clang" --ports "$PORTS"
 gcpkg search @store:ssh --root plugins --ports "$PORTS"
-gcpkg search --installed zlib
+gcpkg search --installed curl
 
 # 列出所有可用端口（也可附带模糊过滤词）
 gcpkg ports --ports "$PORTS"
 
 # 查看某个端口的元数据、安装模式、特性与版本范围
-gcpkg info ports/ffmpeg/avcodec --ports "$PORTS"
+gcpkg info ports/llvm-project --ports "$PORTS"
 gcpkg features ports/curl --ports "$PORTS"
-gcpkg versions ports/zlib--madler --ports "$PORTS"
+gcpkg versions ports/tar--gnu --ports "$PORTS"
 
-# 静态预览四元组依赖图（零脚本执行，空 Store 即可运行）
-gcpkg graph ports/zlib--madler --ports "$PORTS"
-gcpkg graph ports/ffmpeg/avformat --ports "$PORTS"
+# 静态预览依赖图与决策解释（零脚本执行，空 Store 即可运行）
+gcpkg graph ports/tar--gnu --ports "$PORTS"
+gcpkg explain ports/curl --ports "$PORTS"
 
-# 全仓静态体检（schema: 2、依赖完整性、行为脚本、原子化门禁）
+# 全仓静态体检（schema: 2、依赖完整性、行为脚本；可配合 --policy atomic 执行原子化策略校验）
 gcpkg check --ports "$PORTS"
 ```
 
-### 3. 从空 Store 安装第一个库
+### 3. 从空 Store 安装与形式化验证第一个端口
 
-直接安装任意端口，`gcpkg` 会自动按拓扑序完成无环自举并安装其全部依赖：
+直接安装任意端口，`gcpkg` 会自动按拓扑序完成无环自举并安装其全部依赖；在真实落盘前，可先用通用 `--formal-test` 标志进行**零真实副作用的形式化安装与混沌容错测试**：
 
 ```bash
-# 源码编译安装 zlib 与 pkgconf
-gcpkg install --ports "$PORTS" ports/zlib--madler
+# 先执行零副作用形式化验证（内核 Seccomp-BPF/JobObject 封禁子进程，0 真实文件写入）
+gcpkg install --formal-test --ports "$PORTS" --all-modes --require-formal-hook --fault-matrix ports/tar--gnu
+gcpkg install --formal-test --ports "$PORTS" --fault-matrix plugins/acquire/7zip-archive
+
+# 真实安装（支持 --safe 交互式审计宿主机读写/执行操作，支持 --dry-run 预览）
 gcpkg install --ports "$PORTS" ports/pkgconf
-
-# 安装特定特性或指定版本
-gcpkg install --ports "$PORTS" 'ports/ffmpeg/avcodec[shared,x264]' -j 8
-gcpkg install --ports "$PORTS" 'ports/zlib--madler@1.3.1'
-
-# 使用指定安装模式（如只读绑定宿主机工具 external，或使用 apt 渠道）
+gcpkg install --ports "$PORTS" --mode=external ports/curl
 gcpkg install --ports "$PORTS" --mode=external ports/llvm-project
-gcpkg install --ports "$PORTS" --mode=apt --allow-host-install ports/zlib--madler
+gcpkg install --ports "$PORTS" --mode=apt-llvm --allow-host-install ports/llvm-project
 
-# 查看当前 Store 已安装包与活跃插件（支持模糊过滤）
+# 查看当前 Store 已安装包、共存产物、完整依赖树、反向依赖与全量安全审计
 gcpkg list
-gcpkg list zlib
+gcpkg artifacts ports/llvm-project
+gcpkg tree ports/pkgconf --files
+gcpkg why ports/pkgconf
+gcpkg audit all
 
 # 洁净卸载（默认仅清理 Store 内部产物，绝不误删宿主机系统包；支持预览、级联与孤儿回收）
-gcpkg uninstall --dry-run ports/zlib--madler
-gcpkg uninstall ports/zlib--madler --cascade --autoremove
+gcpkg uninstall --dry-run ports/pkgconf
+gcpkg uninstall ports/pkgconf --cascade --autoremove
 
 # 如需连带清理确实由 gcpkg 经 OS 包管理器新装的宿主包，显式传 --purge-host（先 --dry-run 审计三栏清单）
-gcpkg uninstall --purge-host --dry-run ports/zlib--madler
+gcpkg uninstall --purge-host --dry-run ports/curl
 
-# 校验 Store 完整性 / 清理孤立缓存与过期租约
-gcpkg verify
+# 分层校验 Store 完整性 / 清理孤立缓存与过期租约
+gcpkg verify --full
 gcpkg gc --dry-run
 gcpkg gc --clean-build --registry-cache
 ```
@@ -259,6 +260,26 @@ gcpkg store use plugins/workspace@1.0.0
 gcpkg store pin plugins/workspace plugins__workspace-1.0.0-<hash>
 ```
 
+### 通用零副作用形式化验证（`--formal-test`）与安全审计
+
+```bash
+# 适用于任意命令（install / run / uninstall / gc / verify / audit / check / graph 及插件命令）
+gcpkg install --formal-test --ports "$PORTS" \
+  --if "os=linux,arch=x86_64,libc=musl,stdlib=libc++" \
+  --all-modes --require-formal-hook --fault-matrix \
+  ports/zig--ziglang
+
+gcpkg uninstall --formal-test --ports "$PORTS" ports/curl
+gcpkg verify --formal-test --fault-matrix
+
+# 交互式安全守卫（实时追踪并拦截触碰宿主系统的写/执行/读操作）
+gcpkg install --safe --ports "$PORTS" --mode=apt --allow-host-install ports/curl
+
+# 全量 Store 审计（查看 C++20 完整路径白名单、纳管目录、权限矩阵与安全风险）
+gcpkg audit all
+gcpkg audit bins --json
+```
+
 ### 离线与代理（需安装 `plugins/acquire/proxy`）
 
 ```bash
@@ -288,23 +309,25 @@ gcpkg install --ports "$PORTS" --offline ports/zlib--madler
 | [docs/BOOTSTRAP_AND_MIGRATION.md](docs/BOOTSTRAP_AND_MIGRATION.md) | 空 Store 冷启动自举路径、`provider_stack`、包级隔离投影、重定位与跨机部署 |
 | [docs/REMOTE_AND_EMBEDDED.md](docs/REMOTE_AND_EMBEDDED.md) | 远程 Store 通信（`ssh`/`ws`/`adb`/`cas`）、两阶段提交、嵌入式 Linux 与裸机 MCU 烧录/调试 |
 | [docs/PROXY.md](docs/PROXY.md) | 代理配置优先级、凭据零泄漏与自动脱敏、连通性预检 |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | C++20/Lua 微内核设计、三根目录结构、四元组 DAG、封印 `_ENV` 与 Store 目录布局 |
-| [docs/REQUIREMENTS_AND_PRINCIPLES.md](docs/REQUIREMENTS_AND_PRINCIPLES.md) | 核心工程宪法、架构红线、原子化构建铁律与安全沙箱规范 |
-| [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | 结构化错误码速查（`E_*`）、日志溯源与常见问题排查 |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | C++20/Lua 微内核设计（13+25 文件）、三层身份与三正交边、封印 `_ENV`、全时白名单与 Store 布局 |
+| [docs/FORMAL_VERIFICATION.md](docs/FORMAL_VERIFICATION.md) | 通用 `--formal-test` 零副作用形式化验证、Seccomp-BPF/JobObject 隔离、虚拟模拟器、10 类混沌故障与 `E_UNREGISTERED_EXECUTABLE` 白名单 |
+| [docs/REQUIREMENTS_AND_PRINCIPLES.md](docs/REQUIREMENTS_AND_PRINCIPLES.md) | 核心工程宪法、六条架构红线、`ports/curl` 尺度功能点原子化铁律、零 Lua 静态数据与安全沙箱规范 |
+| [docs/ENGINEERING_AUDIT_STANDARD.md](docs/ENGINEERING_AUDIT_STANDARD.md) | 工程审计规程、迭代探查收敛、形式化边界证明与 9 道提交前自动化门禁 |
+| [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | 全量结构化错误码速查（`E_*`）、内省诊断命令与常见问题排查 |
 
 ---
 
 ## 仓库结构
 
 ```text
-Source/Core/       C++20 微内核（Lua 5.4 VM/多 VM 调度、原生插件加载、进程/管道/资源配额、OS 锁、YAML/JSON/SHA-256）
-lua/               Lua 5.4 微内核（port、graph、bus、abi、features、sandbox、store、plugins、runner、cli、version 等）
-plugins/           纯扩展能力插件根（binfmt、os、arch、runtime、hw、profiles、acquire、vcs、toolchain、systems、channels、store、relocate、migrate、sandbox、io、ipc、flash、workspace 等）
-sys-ports/         OS / 内核 / 硬件 / 驱动边界系统库根（glibc、nvidia-driver、util-linux、ncurses、wayland、libnl、elfutils、*-cli 等）
-ports/             上游软件本体根（llvm-project、gcc、zig、cmake、ninja、pkgconf、openssh、git、curl、openssl、ffmpeg、abseil、数据端口与 1,500+ 库）
+Source/Core/       C++20 微内核（13 文件：Lua 5.4 VM/多 VM 调度、PluginABI v1.2、完整路径白名单、Seccomp-BPF/JobObject 隔离、OS 锁、YAML/JSON/SHA-256）
+lua/               Lua 5.4 微内核（25 文件：port、graph、bus、abi、features、formal、sim_env、safety、inspect、sandbox、store、plugins、runner、cli、version 等）
+plugins/           纯扩展能力插件根（110 个：binfmt、os、arch、runtime、hw、profiles、acquire、vcs、toolchain、systems、channels、policy、store、registry、relocate、migrate、sandbox、io、ipc、flash、workspace 等）
+sys-ports/         OS / 内核 / 硬件 / 驱动边界与包管理器 CLI 薄封装根（10 个活跃 *-cli，随生态按需扩展）
+ports/             上游软件本体根（558 个功能点原子端口，9 个按 ports/curl 尺度重建的活跃家族：llvm-project 23.1.7、gcc 16.2.0、zig 0.17.1、msvc 19.44、winsdk 10.0.28000、7zip 26.06、tar 1.35、curl、pkgconf）
 examples/          可直接构建的完整示例项目
-tests/             回归自检与测试套件
-docs/              用户手册与架构文档
+tests/             9 道 CI 门禁、形式化边界证明（19/19 Q.E.D.）、C++20 真机验收与合约测试套件
+docs/              用户手册、架构文档与工程审计规范
 ```
 
 ---

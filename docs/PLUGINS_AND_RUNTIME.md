@@ -4,9 +4,9 @@
 
 ---
 
-## 1. 编译期与运行期依赖分离
+## 1. 编译期、消费期与运行期依赖分离
 
-在 `features.yaml` 中将构建期工具/头文件与运行期共享库/驱动/服务清晰分离：
+在 `features.yaml` 中将构建期工具/头文件、开发消费依赖、运行期共享库以及延迟宿主硬件契约清晰分离：
 
 ```yaml
 schema: 2
@@ -20,10 +20,13 @@ modes:
     build_dependencies:
       - "ports/cuda-toolkit--nvidia"
       - "plugins/toolchain/c-toolchain"
+    consume_dependencies: []
     runtime_dependencies:
       - "vp-transport--test"
       - "ports/cuda-toolkit--nvidia/cudart"
-      - "sys-ports/nvidia-driver[probe]"
+    runtime_contracts:
+      - id: "@gpu-driver"
+        requirements: { api: "cuda", min_driver: "550" }
 features: {}
 ```
 
@@ -55,7 +58,7 @@ features:
 | `lua_capi` | 直接使用 Lua 5.4 C API 的扩展 | 直接链接 `liblua5.4`，加载前严格校验 `lua_version_num` |
 
 `PluginABI.h` 随 `gcpkg` 安装在 `<share>/include/PluginABI.h`（开发源树中位于 `<share>/Source/Core/PluginABI.h`），微内核 `plugins.runtime()`（及传递给 `native_plugin_builder` 的 `plugin_abi` 表）自动解析并返回：
-- `abi_major` / `abi_minor`（当前 `1.1`）、`struct_size`、`lua_version_num`、`lua_release`、`ext`（`.so` / `.dylib` / `.dll`）、`plugin_include_dir`、`lua_include_dirs`。
+- `abi_major` / `abi_minor`（当前 **`1.2`**，严格只追加 `host_ctx` 字段向后兼容 v1.0/v1.1 `.so`）、`struct_size`、`lua_version_num`、`lua_release`、`ext`（`.so` / `.dylib` / `.dll`）、`plugin_include_dir`、`lua_include_dirs`。
 
 #### `gcpkg_vtable` C 插件最小范本
 
@@ -112,10 +115,11 @@ int my_rpc_entry_health(void) { return 0; }      /* 可选：0 表示健康 */
 void my_rpc_entry_shutdown(void) { /* 可选清理 */ }
 ```
 
-### 2.2 `plugins.compile` vs `plugins.build_and_load`
+### 2.2 统一 Installed-Only 生命周期（`plugins.compile` + `ctx.plugin`）
 
-- **运行期原生插件（推荐 `plugins.compile`）**：在 `install` 阶段按 `target_profile` 编译 `.so`/`.dylib`/`.dll`，写入相对前缀的 `rel_path` 与纯 `$ORIGIN` / `@loader_path` RPATH，并做纯 Lua 二进制静态审计——**绝不在构建机 `dlopen`**，天然支持无 GPU 构建机与跨架构交叉编译。
-- **编译期原生插件（`plugins.build_and_load`）**：仅用于必须在当前构建宿主 VM 中立即执行的代码生成器/构建辅助插件（锁定 `host_profile`）。
+所有原生动态库插件（无论是运行期还是构建期使用）均遵循**未安装绝不加载**铁律（已彻底移除绕过 DAG 的即席 `build_and_load`）：
+- 在 `install` 阶段通过 `plugins.compile` 按对应 `target_profile` / `host_profile` 编译 `.so`/`.dylib`/`.dll`，写入相对前缀的 `rel_path` 与纯 `$ORIGIN` / `@loader_path` RPATH，完成纯 Lua 二进制静态审计并提交至不可变槽位（**绝不在构建机盲目 `dlopen` 目标平台 `.so`**，天然支持无 GPU 构建机与跨架构交叉编译）；
+- 消费方在 `build.lua` / `plugin.lua` / `run.lua` 中仅能通过 `ctx.plugin(idOrAlias)` 加载自身或当前 `VisibilityClosure` 内已提交槽位，加载前强制执行 `ImmutableOutputRef` 摘要校验与全轴 `abi.compare_host` 门禁。
 
 ```lua
 -- build.lua：编译运行期原生 .so 插件（不在构建机 dlopen）
@@ -149,8 +153,8 @@ return {
                 symbol = "gcpkg_open_my_codec",     -- 导出入口符号名（C 函数名）
                 abi_mode = "gcpkg_vtable",          -- gcpkg_vtable | gcpkg_rpc_v1 | lua_capi
                 abi_major = 1,
-                abi_minor = 1,
-                isolation = "subprocess",           -- in_process | subprocess | sandboxed
+                abi_minor = 2,
+                isolation = "subprocess",           -- in_process | subprocess | sandboxed | sandboxed_strict
                 thread_safe = true,                 -- 是否允许在多 VM Worker 并行加载
             },
         }
@@ -158,14 +162,15 @@ return {
 }
 ```
 
-### 2.3 三档隔离模式与安全约束
+### 2.3 四档隔离模式与安全约束
 
-在 `features.yaml` 的 `permissions:` 或 `native_plugin` 描述中指定 `isolation`：
+在 `features.yaml` 的 `permissions:` 或 `native_plugin` 描述中指定 `isolation`（隔离策略按强下界合并，若无法建立所需 OS 隔离屏障则硬报 `E_SANDBOX_UNAVAILABLE`）：
 - **`in_process`**：经审计的轻量高频纯计算插件，以 `dlopen(RTLD_NOW | RTLD_LOCAL)` 加载（同进程多版本无全局 C 符号串扰）；
-- **`subprocess`**（解析器、浏览器、PDF、编辑器与第三方插件默认模式）：在独立 `gcpkg _plugin-host` 子进程中加载 `.so` 并通过结构化 IPC 通信；插件崩溃仅隔离重启该 worker，不影响主进程；
-- **`sandboxed`**：在 `subprocess` 之外叠加 OS 沙箱插件（`plugins/sandbox/*`）及 C++ 进程资源限额（`memory_mb`、`cpu_seconds`、`max_fds`、`max_pids`，底层对应 POSIX `setrlimit` / Win32 JobObject）。
+- **`subprocess`**（解析器、浏览器、PDF、编辑器与第三方插件默认模式）：在独立 `gcpkg _plugin-host` 子进程中加载 `.so` 并通过二进制安全 Base64/RPC 帧通信；插件 `SIGSEGV` 崩溃仅隔离终止该 worker，绝不拉崩主进程；
+- **`sandboxed`**：在 `subprocess` 之外叠加 OS 沙箱插件（`plugins/sandbox/*`）及 C++ 进程资源限额（`memory_mb`、`cpu_seconds`、`max_fds`、`max_pids`，底层对应 POSIX `setrlimit` / Win32 JobObject）；
+- **`sandboxed_strict`**：强制要求内核级强沙箱就位（不可用时拒绝降级并报 `E_SANDBOX_UNAVAILABLE`）且控制帧使用独立受控 `extra_channels` 控制管道 FD。
 
-> **作用域与多版本隔离**：Store 插件索引以精确 `manifest.key`（`by_key[manifestKey]`）为键，彻底支持同一原生插件的多版本、多特性、多 ABI 共存；`ctx.plugin(portId)` 只能加载本端口自身或本端口 `manifest.runtime_deps` / `build_deps` 中精确锁定的 `manifest.key`，未声明依赖直接报 `E_UNDECLARED_PLUGIN_DEPENDENCY`。
+> **作用域与多版本隔离**：Store 插件索引以精确 `OutputKey`（`by_key[outputKey]`）为键，彻底支持同一原生插件的多版本、多特性、多 ABI 共存；`ctx.plugin(portId)` 只能加载本端口自身或本端口 `VisibilityClosure` 中精确锁定的 `ImmutableOutputRef`，未声明依赖直接报 `E_UNDECLARED_PLUGIN_DEPENDENCY`。在 `--formal-test` 下任何真实 `dlopen` 均被 C++20 `E_FORMAL_NATIVE_PLUGIN_FORBIDDEN` 硬拦截。
 
 ---
 
@@ -298,4 +303,5 @@ gcpkg run \
 
 - 所有启动的子进程均运行于独立进程组（POSIX `setpgid` + Linux `PR_SET_PDEATHSIG` / Win32 JobObject），`Ctrl+C` 或任一后台服务异常退出时自动回收整棵进程树；
 - `gcpkg run` 运行期间会在 `<store>/.gcpkg/leases/<instance_id>.json` 写入活跃租约（记录 `pid`、`keys`、`started_at`），并在 `<store>/instances/<instance_id>/` 分配隔离实例目录；
-- `gcpkg uninstall` 与 `gcpkg gc` 通过 OS 级 PID 存活检测（`sys.pid_alive`）精准区分活跃租约（触发 `E_PORT_IN_USE` 保护）与进程异常崩溃遗留的过期租约（不误拦截，并由 `gcpkg gc` 自动清理）。
+- `gcpkg uninstall` 与 `gcpkg gc` 通过线性化租约状态机（`COMMITTED → RETIRED → 物理回收`）与 OS 级 PID 存活检测（`sys.pid_alive`）精准区分活跃租约（触发 `E_PORT_IN_USE` 保护，**`--force` 亦绝不绕过活跃租约**）与进程异常崩溃遗留的过期租约（由 `gcpkg gc` 自动清理）；且常规卸载/GC 绝不删除稳定 `.lock` 文件。
+- 实机运行前可通过 **`gcpkg run --formal-test <port>`** 在零真实进程、零真实写盘下校验 `run` 命令与运行期依赖闭包。

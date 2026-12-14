@@ -1,6 +1,6 @@
 # 架构与工作原理
 
-`gcpkg` 采用**极简 C++20 多 VM 微内核 + 21 文件纯 Lua 调度核心 + 三正交根目录（`plugins/`、`sys-ports/`、`ports/`）**的分层架构，统一支撑 C/C++ 及多语言包治理、原子化多模块编译、跨平台交叉构建、项目/多仓库工作区依赖注入、可执行插件运行时（`gcpkg run`）以及分布式跨机 Store 迁移。
+`gcpkg` 采用**极简 C++20 多 VM 微内核（13 文件）+ 25 文件纯 Lua 调度核心 + 三正交根目录（`plugins/`、`sys-ports/`、`ports/`）**的分层架构，统一支撑 C/C++ 及多语言包治理、功能点原子化多模块编译、跨平台交叉构建、项目/多仓库工作区依赖注入、可执行插件运行时（`gcpkg run`）、零副作用形式化验证（`--formal-test`）以及分布式跨机 Store 迁移。
 
 ---
 
@@ -29,13 +29,14 @@ L2  正交环境因子、源码获取与零穿透底座
     + sys-ports/* (OS/驱动边界) + ports/{ca-certificates,tzdata,...} (可重定位数据 Port)
         |
         v
-L1  纯图论四元组 DAG · 动态多轴 ABI · 参数化 @cap{traits} · when: 谓词 · provider_stack
+L1  三层身份（PlanNodeId → DerivationKey → OutputKey）· 三类正交边（build/consume/runtime）· 五闭包投影 · 动态多轴 ABI · @cap{traits} · 三值 when: · provider_stack
         |
         v
-L0  极简 C++20 + Lua 5.4 微内核 (Source/Core/ + lua/)
+L0  极简 C++20 + Lua 5.4 微内核 (Source/Core/ 13 文件 + lua/ 25 文件)
     ├── C++ 仅暴露 7 组不可再分 OS/VM 原语（仅链接 liblua5.4 + libyaml-cpp）
-    ├── 封印 _ENV 沙箱：所有 Port / Plugin 仅经权限门禁化的 ctx.* 访问外部能力
-    └── 21 个平台与领域无关的 Lua 核心模块
+    ├── 全时完整路径单文件可执行白名单（E_UNREGISTERED_EXECUTABLE）+ --formal-test 内核 Seccomp-BPF/JobObject 封禁
+    ├── 封印 _ENV 沙箱 + --safe 安全守卫：所有 Port / Plugin 仅经权限门禁化的 ctx.* 访问外部能力
+    └── 25 个平台与领域无关的 Lua 核心模块（含 formal/sim_env/safety/inspect）
 ```
 
 ---
@@ -47,37 +48,41 @@ L0  极简 C++20 + Lua 5.4 微内核 (Source/Core/ + lua/)
 | 原语组 | 暴露原语（`gcpkg.sys.*`）与源码文件 |
 | :--- | :--- |
 | **1. Lua 5.4 VM 与多核调度** | `Engine.cpp`、`Scheduler.h/.cpp`、`LuaValue.h/.cpp`：`loadchunk`、`loadchunk_env`（封印 `_ENV` 加载）、`parallel_exec`、`parallel_map`、`parallel_dag`、`scan_ports`（隔离 Worker VM 池自动设 `_G.GCPKG_WORKER_VM = true`） |
-| **2. 原生模块加载宿主** | `Engine.cpp`、`PluginABI.h`：`load_plugin`、`plugin_abi`（`dlopen(RTLD_NOW \| RTLD_LOCAL)` / Win32 `LoadLibraryW`，只增不减 `gcpkg_plugin_api_t` v1.1 + `gcpkg_rpc_v1` 含 `<symbol>_health` / `<symbol>_shutdown` + `lua_capi`；`PluginABI.h` 自动按 `<share>/include` → `<share>/Source/Core` 相对解析） |
-| **3. 边界受限文件系统与锁** | `Engine.cpp`、`Process.cpp`：`read`、`read_head`、`write`、`append`、`mkdir`、`rm`、`copy`、`rename`、`chmod`、`size`、`mtime`、`isdir`、`isfile`、`exists`、`is_symlink`、`listdir`、`walk_files`、`realpath`、`symlink`（Win32 非管理员自动回退 hardlink/copy）、`lock_file` / `unlock_file`（POSIX `flock` / Win32 `LockFileEx`），全路径统一 UTF-8 |
-| **4. 进程组、资源限额与非阻塞管道** | `Process.h/.cpp`、`Engine.cpp`：`exec`、`capture`（独立返回 `code, out, err`）、`spawn_bg`、`spawn_channel`、`channel_read`、`channel_write`、`channel_close`、`poll_channels(handles, timeout_ms, include_stdin)`、`stdin_isatty`、`stdin_read`、`stdout_write`、`stderr_write`、`poll_pid`、`pid_alive`、`stop_pid`；支持独立进程组（POSIX `setpgid` + `PR_SET_PDEATHSIG` / Win32 JobObject）、`clean_env = true`、以及 `limits = { memory_mb, cpu_seconds, max_fds, max_pids }`（POSIX 下不修改共享 `STDIN_FILENO` 的 `O_NONBLOCK`） |
+| **2. 原生模块加载宿主** | `Engine.cpp`、`PluginABI.h`：`load_plugin`、`plugin_abi`（`dlopen(RTLD_NOW \| RTLD_LOCAL)` / Win32 `LoadLibraryW`，只增不减 `gcpkg_plugin_api_t` **v1.2** 含 `host_ctx` + `gcpkg_rpc_v1` 含 `<symbol>_health` / `<symbol>_shutdown` + `lua_capi`；`PluginABI.h` 自动按 `<share>/include` → `<share>/Source/Core` 相对解析） |
+| **3. 边界受限文件系统与锁** | `Engine.cpp`、`Process.cpp`：`read`、`read_head`、`write`、`append`、`mkdir`、`rm`（严格不跟随末端软链）、`copy`、`rename`、`chmod`、`size`、`mtime`、`stat`、`isdir`、`isfile`、`exists`、`is_symlink`、`listdir`（确定性排序）、`walk_files`、`realpath`、`symlink`（Win32 非管理员自动回退 hardlink/copy）、`lock_file` / `unlock_file`（POSIX `flock` / Win32 `LockFileEx`，含 `isInterrupted()` 与 inode 校验），全路径统一 UTF-8 |
+| **4. 进程组、完整路径白名单、形式化隔离与非阻塞管道** | `Process.h/.cpp`、`Engine.cpp`：`exec`、`capture`（独立返回 `code, out, err`）、`spawn_bg`、`spawn_channel`、`channel_read`、`channel_write`、`channel_close`、`poll_channels(handles, timeout_ms, include_stdin)`、`stdin_isatty`、`stdin_read`、`stdout_write`、`stderr_write`、`poll_pid`、`pid_alive`、`stop_pid`、`register_allowed_exec` / `list_allowed_exec` / `list_observed_exec`；支持独立进程组（POSIX `setpgid` + `PR_SET_PDEATHSIG` / Win32 JobObject）、`clean_env = true`、空 `PATH` = 0 搜索目录、全时单文件完整路径白名单（未注册立即 `FATAL [E_UNREGISTERED_EXECUTABLE]` + `std::abort()`）、`--formal-test` 下内核 Seccomp-BPF / JobObject 子进程封禁及 `limits = { memory_mb, cpu_seconds, max_fds, max_pids }`（POSIX 下不修改共享 `STDIN_FILENO` 的 `O_NONBLOCK`） |
 | **5. 时间与原子信号** | `Engine.cpp`、`Process.cpp`：`now`、`now_ms`、`sleep_ms`、`interrupted`（无 `SA_RESTART` 的 `SIGINT`/`SIGTERM` 捕获，零轮询即时唤醒并回收子进程组） |
 | **6. 原始宿主引导事实** | `Engine.cpp`：`uname`（含 `sysname`/`release`/`version`/`machine`/`page_size`）、`os`、`arch`、`path_sep`、`nproc`、`pid`、`exe`、`share`、`lua_root`、`cwd`、`getenv`、`roots`、`add_root`、`log`、`set_verbose` |
 | **7. 结构化编解码与校验** | `FastJson.h/.cpp`、`yaml-cpp` 桥接、`Sha256.h`：`yaml_parse`、`yaml_parse_file`、`json_encode`、`json_decode`、`sha256_str`、`sha256_file`（零外部依赖纯 C++ FIPS 180-4 SHA-256） |
 
 ---
 
-## 3. 21 文件纯 Lua 微内核（`lua/`）
+## 3. 25 文件纯 Lua 微内核（`lua/`）
 
-`lua/` 全部由平台与领域无关的纯逻辑组成，共 **21 个文件**（1 个入口 + 20 个 `lua/gcpkg/*.lua` 模块）：
+`lua/` 全部由平台与领域无关的纯逻辑组成，共 **25 个文件**（1 个入口 + 24 个 `lua/gcpkg/*.lua` 模块）：
 
 | 文件 | 职责 |
 | :--- | :--- |
 | `lua/main.lua` | 运行时启动入口，初始化 Store 边界与命令分派 |
-| `lua/gcpkg/cli.lua` | 通用 CLI 参数解析（含多次 `--ports`、`--store`、`--control-store`、`--target`、`--provider`）、内置核心命令与已安装插件命令分派 |
-| `lua/gcpkg/bus.lua` | 基于 Store 已安装清单的插件激活、作用域服务注册（`scope_id` 隔离）与命令/能力路由 |
-| `lua/gcpkg/sandbox.lua` | 封印 `_ENV` 构造器、`require` 白名单过滤、只读/读写路径代理（`fs` 代理）与日志凭据自动脱敏 |
-| `lua/gcpkg/port.lua` | 统一 Port 生命周期编排（规划、两阶段远程物化、依赖投影、构建执行、staging 原子提交、manifest 落盘、五道门安全卸载、GC 与完整性校验） |
-| `lua/gcpkg/graph.lua` | 四元组 DAG 构图、本地与 `@port-registry:<scheme>` 混合索引、多词元模糊搜索、`@cap{traits}` 能力求解、`when:` 谓词求值、`provider_stack` 传递破环、菱形特性收敛与拓扑排序 |
-| `lua/gcpkg/features.lua` | `features.yaml` 水合、`mode` 与 `groups:`/`implies:` 约束求解、`dependencies` / `build_dependencies` / `runtime_dependencies` 解析与 `stdin_mode` 校验 |
-| `lua/gcpkg/version.lua` | 确定性多段版本解析、版本范围（`>=` / `..` / `^` / `~`）匹配与候选版本排序 |
+| `lua/gcpkg/cli.lua` | 通用 CLI 参数解析（含 `--formal-test`、`--safe`、多次 `--ports`、`--store`、`--control-store`、`--target`、`--provider`、`--pin`）、内置核心命令与已安装插件命令分派 |
+| `lua/gcpkg/bus.lua` | 基于 Store 已安装清单的插件激活（`Installed-Only`）、`VisibilityClosure` 作用域隔离（`scope_id`）与命令/能力路由 |
+| `lua/gcpkg/sandbox.lua` | 封印 `_ENV` 构造器（锁定字符串元表、剥离 `string.dump`）、`require` 白名单过滤、`load_chunk`、权限交集校验、只读/读写路径代理与日志凭据自动脱敏 |
+| `lua/gcpkg/safety.lua` | 操作安全性验证器（全时硬拦截高危宿主路径读写/删改与未授权提权 `E_UNSAFE_OPERATION_BLOCKED`）与交互式 `--safe` 实时暂停审批（`E_SAFE_MODE_DENIED`） |
+| `lua/gcpkg/formal.lua` | 通用 `--formal-test` 零副作用形式化验证引擎（适用于任意命令；零领域词汇硬编码；拓扑 `formal_install` + 真实 `plugin.lua` `formal_verify` + `use.lua` 双契约回放 + `--discover-all` + 10 类 `--fault-matrix`） |
+| `lua/gcpkg/sim_env.lua` | 完备虚拟本地与多远端环境模拟器（`VirtualFS`、`VirtualRuntimeABI`、`VirtualHardware`、`VirtualPkgDB`、`VirtualStore`、`VirtualRemoteWorld`）与规范可哈希 `IntentLedger` |
+| `lua/gcpkg/inspect.lua` | 全量多 Store 内省、结构树与审计引擎（`artifacts`、`info --full`、`tree`、`files`、`why`/`rdeps`、`diff`、`owns`、`explain`、`logs`、`audit`、`verify`） |
+| `lua/gcpkg/port.lua` | 统一 Port 生命周期编排（十阶段单向身份流转、两阶段远程物化、多输出 `Artifact Commit` + 单调向前 `Operation Commit`、五道门安全卸载、GC 与完整性校验） |
+| `lua/gcpkg/graph.lua` | 三层身份规划与三类正交边（`build`/`consume`/`runtime`）DAG、`graph.project` 五闭包投影、本地与 `@port-registry:<scheme>` 混合索引、多词元模糊搜索、`@cap{traits}` 求解、三值 `when:` 谓词、`provider_stack` 传递破环与菱形收敛 |
+| `lua/gcpkg/features.lua` | `features.yaml` Schema v2 水合、`mode` 与 `groups:`/`implies:` 约束求解、三类依赖分节与 `outputs:` / `runtime_contracts:` / `stdin_mode` 校验 |
+| `lua/gcpkg/version.lua` | 确定性 `natural` / `semver` 多段版本解析、版本区间匹配与 5 级确定性选择 |
 | `lua/gcpkg/abi.lua` | 纯轴驱动的动态多轴 ABI 偏序比对与动态 `slot_key` 聚合引擎（零具体 OS/架构/ELF/RING 领域常量） |
-| `lua/gcpkg/store.lua` | 不可变槽位路径计算、OS 文件锁获取、`.stage-<key>-<pid>` 原子提交、symlink 安全卸载清理、manifest 读写、`store-active.yaml` 与带 PID 存活检测的租约管理 |
-| `lua/gcpkg/plugins.lua` | 原生 `.so`/`.dll`/`.dylib` 插件编译期入库、加载前全轴 ABI 校验、Lua 导出白名单绑定、进程内/子进程 RPC 宿主与派生索引 `installed-plugins.json` |
+| `lua/gcpkg/store.lua` | 不可变槽位路径计算、`canonical_encode_v1` 跨语言编码（5 组冻结 SHA-256 向量）、OS 文件锁、原子提交、symlink 安全清理、manifest / provenance / host-state / transactions 账本与线性化租约状态机 |
+| `lua/gcpkg/plugins.lua` | 原生 `.so`/`.dll`/`.dylib` 插件编译期入库、加载前全轴 ABI + `ImmutableOutputRef` 校验、四档隔离（`in_process`/`subprocess`/`sandboxed`/`sandboxed_strict`）与派生索引 `installed-plugins.json` |
 | `lua/gcpkg/runner.lua` | Store 自包含可执行 Port 编排器（零 `--ports` 启动、全生命周期多路日志捕获与轮转、`GCPKG_CTRL_V1` nonce 控制帧、单一所有者输入焦点路由与 `Ctrl+]` 交互切换、多 Store 远程分发） |
-| `lua/gcpkg/config.lua` | `--store` / `$GCPKG_STORE` / 用户配置优先级解析、`registries:` 远程注册表配置与通用 provider 配置读写 |
-| `lua/gcpkg/exec.lua` | 受控子进程调用、`clean_env` 环境构造、`ProcessLimits` 传递、工具路径溯源日志（`[gcpkg:tool]` / `[gcpkg:exec]`）与敏感信息脱敏 |
-| `lua/gcpkg/paths.lua` | 路径规范化、写边界白名单沙箱与符号链接越界拦截 |
-| `lua/gcpkg/worker_init.lua` | C++ `Scheduler` 并行 Worker VM 最小引导模块，同步父 VM 写边界并强制隔离状态 |
+| `lua/gcpkg/config.lua` | 按 Store 隔离的 `--store` / `$GCPKG_STORE` / `config.yaml` 解析、`registries:`、`modes:`、`pins:` 与 `providers:` 读写 |
+| `lua/gcpkg/exec.lua` | 受控子进程调用、`clean_env` 环境构造、C++20 单文件完整路径白名单登记、`ProcessLimits` 传递与敏感信息脱敏 |
+| `lua/gcpkg/paths.lua` | 路径规范化、最近存在祖先 `realpath` 防 symlink 逃逸、写边界白名单与安全删链校验 |
+| `lua/gcpkg/worker_init.lua` | C++ `Scheduler` 并行 Worker VM 最小引导模块，同步父 VM 写边界、安全策略与插件快照 |
 | `lua/gcpkg/fs.lua` | 统一文件系统工具封装 |
 | `lua/gcpkg/util.lua` | 通用表操作、字符串处理、深拷贝与辅助函数 |
 | `lua/gcpkg/json.lua` | JSON 序列化/反序列化封装 |
@@ -88,33 +93,34 @@ L0  极简 C++20 + Lua 5.4 微内核 (Source/Core/ + lua/)
 
 ## 4. 三个正交根目录
 
-全部 1,715 个端口按职责严格划分到三个平级且共享统一解析机制的根目录（均可通过多次 `--ports` 叠加私有仓库）：
+当前纯净活跃仓库共有 **678 个**标准 `schema: 2` 端口，按职责严格划分到三个平级根目录（均可通过多次 `--ports` 叠加私有仓库）：
 
-| 根目录 | 数量与定位 | 典型目录与示例 |
+| 根目录 | 活跃数量与定位 | 代表目录与示例 |
 | :--- | :--- | :--- |
-| **`plugins/`** | **106 个**纯 `gcpkg` 扩展插件（Lua 逻辑或小型原生 `.so` 桥接，不含上游第三方软件源码） | **环境六维因子**：`binfmt/{elf,macho,pe,wasm}`、`os/{linux,macos,windows,freebsd,android}`、`arch/{x86_64,aarch64,armv7,riscv64,ppc64,ppc64le,loongarch64,wasm32}`、`runtime/{glibc,musl,bionic,freebsd-libc,darwin-libsystem,ucrt,msvcrt,libc++,libstdc++,msvc-stl}`、`hw/{cuda,rocm,vulkan,metal}`、`profiles/compose`<br>**源码获取与版本控制**：`acquire/{source-acquire,libcurl,libarchive,curl-http,gnu-tar,7zip-archive,gnu-patch,http-tar,sha256-core,sha256sum,proxy}`、`vcs/{git,hg,svn}`<br>**安装渠道**：`channels/{apt,dnf,pacman,apk,zypper,pkg,brew,macports,nix,winget,scoop,choco,system,external,pkgconfig,vcpkg,conan}`<br>**工具链与构建系统**：`toolchain/{c-toolchain,compdb,pkgconfig,drivers/{clang,gcc,msvc,zig}}`、`systems/{cc,make,autotools,cmake,ninja,meson,gn,cargo,zig,go,npm,python,cabal,dune,dub,fpm,asdf}`、`recipe`<br>**工作区、迁移、远程注册表与运行时**：`workspace`、`store/{local,ssh,websocket,adb,cas}`、`registry/{http,http-server}`、`relocate/{patchelf,text,codesign}`、`migrate`、`sandbox/linux-bwrap`、`io/pty`、`ipc/blob`、`flash/openocd`、`runtime-hooks/xdg-session`、`adhoc` |
-| **`sys-ports/`** | **115 个** OS / 内核 / 硬件 / 驱动边界库与 OS 包管理器 CLI 薄封装 | `sys-ports/glibc`、`sys-ports/nvidia-driver`、`sys-ports/util-linux/*`、`sys-ports/ncurses--gnu/*`、`sys-ports/wayland--freedesktop/*`、`sys-ports/libnl--thom311/*`、`sys-ports/elfutils--sourceware/*`、`sys-ports/apt-cli`、`sys-ports/sudo-cli` |
-| **`ports/`** | **1,494 个**上游软件本体与可重定位数据 Port | 编译器与构建工具：`ports/llvm-project/*`（23.1.7 原子家族）、`ports/gcc--gnu`、`ports/zig--ziglang`、`ports/cmake--kitware`、`ports/ninja--ninja-build`、`ports/pkgconf/*`、`ports/openssh--openssh`、`ports/git--git`、`ports/curl`<br>原子库标杆：`ports/abseil/*`、`ports/ffmpeg/*`、`ports/openssl/*`<br>可重定位数据：`ports/ca-certificates`、`ports/tzdata`、`ports/noto-fonts`、`ports/fontconfig-data`、`ports/icu-data` |
+| **`plugins/`** | **110 个**纯 `gcpkg` 扩展插件（Lua 逻辑或小型原生 `.so` 桥接，不含上游第三方软件源码，零静态数据硬编码于 `.lua`） | **环境六维因子**：`binfmt/{elf,macho,pe,wasm}`、`os/{linux,macos,windows,freebsd,android}`、`arch/{x86_64,aarch64,armv7,riscv64,ppc64,ppc64le,loongarch64,wasm32}`、`runtime/{glibc,musl,bionic,freebsd-libc,darwin-libsystem,ucrt,msvcrt,libc++,libstdc++,msvc-stl}`、`hw/{cuda,rocm,vulkan,metal}`、`profiles/compose`<br>**源码获取与版本控制**：`acquire/{source-acquire,libcurl,libarchive,curl-http,gnu-tar,7zip-archive,gnu-patch,http-tar,sha256-core,sha256sum,proxy}`、`vcs/{git,hg,svn}`<br>**安装渠道**：`channels/{apt,dnf,pacman,apk,zypper,pkg,brew,macports,nix,winget,scoop,choco,system,external,pkgconfig,vcpkg,conan}`<br>**工具链、策略与构建系统**：`toolchain/{c-toolchain,compdb,intercept,pkgconfig,drivers/{clang,gcc,msvc,zig}}`、`policy/atomic`、`systems/{cc,make,autotools,cmake,ninja,meson,gn,cargo,zig,go,npm,python,cabal,dune,dub,fpm,asdf}`、`recipe`<br>**工作区、迁移、远程注册表与运行时**：`workspace`、`store/{local,ssh,websocket,adb,cas}`、`registry/{http,http-server}`、`relocate/{patchelf,text,codesign}`、`migrate`、`sandbox/linux-bwrap`、`io/pty`、`ipc/blob`、`flash/openocd`、`runtime-hooks/xdg-session`、`adhoc` |
+| **`sys-ports/`** | **10 个**活跃 OS 包管理器 CLI 薄封装（及按需扩展的 OS/内核/硬件驱动边界端口） | `sys-ports/{apt,dnf,pacman,apk,zypper,pkg,brew,winget,scoop,choco}-cli` |
+| **`ports/`** | **558 个**活跃上游软件功能点原子端口（9 个按 `ports/curl` 尺度重建的核心家族） | `ports/llvm-project/*`（23.1.7，141 端口，含官方 `apt-llvm`）、`ports/7zip--ip7zip/*`（26.06，83 端口）、`ports/gcc--gnu/*`（16.2.0，58 端口）、`ports/winsdk--microsoft/*`（10.0.28000.3231，56 端口）、`ports/zig--ziglang/*`（0.17.1，52 端口）、`ports/tar--gnu/*`（1.35，51 端口）、`ports/msvc--microsoft/*`（19.44.35230，49 端口）、`ports/curl/*`（48 端口标杆）、`ports/pkgconf/*`（20 端口） |
 
-每个 Port/Plugin 目录均具备清晰分工：
-- **静态真源**：`features.yaml`（以及按需拆分的 `facts.yaml` / `platform_macros.yaml`）；
-- **主动行为脚本**：`build.lua`（构建/安装）+ `use.lua`（向下游注入环境/链接参数）或 `plugin.lua`（注册服务/命令/驱动）或 `run.lua`（可执行插件运行入口）。
+每个 Port/Plugin 目录均严守**数据与行为彻底分离**：
+- **静态真源（`.yaml`）**：`features.yaml`、`facts.yaml`、`atoms.yaml`、`platform_macros.yaml`（所有版本号、URL、SHA-256、依赖 ID、宏表、渠道映射均置于 YAML）；
+- **主动行为脚本（`.lua`，零静态值硬编码）**：`build.lua`（含 `resolve_inputs`、`build`、`formal_install`）+ `use.lua`（双契约 `consume` + `activate`）或 `plugin.lua`（含 `init` + `formal_verify`）或 `run.lua`。
 
 ---
 
-## 5. 四元组 DAG、能力解析与严格作用域隔离
+## 5. 三层身份、正交边、能力解析与严格作用域隔离
 
-### 5.1 DAG 节点唯一主键与双域分离
+### 5.1 三层身份与五闭包投影代数
 
-依赖图中的每一个节点由确定性**四元组**唯一标识：
+为消除规划身份、构建输入与输出内容混淆，微内核采用单向 10 阶段流转的**三层身份模型**（全部哈希基于跨语言确定性 `canonical_encode_v1`）：
 
-```text
-NodeKey = (port_id, resolved_version, mode_and_feature_hash, target_profile_id)
-```
+1. **L1 `PlanNodeId`（规划身份）**：`H("gcpkg.plan.v1", { definition_ref, port_id, resolved_version, request_variant_hash, effective_artifact_profile })`，用于 Phase A 纯静态求解与菱形收敛；
+2. **L2 `DerivationKey` → `OutputKey`（构建输入与物理槽位主键）**：仅纳入外部已物化依赖的 `ImmutableOutputRef`、有效参数、配方摘要与目标 ABI 约束（不含无关兄弟覆写或内容锁定的 `cache_impact: transport` 传输层切换），每个可选多输出（`outputs: ["runtime", "development", ...]`）独立成槽；
+3. **L3 三元完整性 `(DerivationDigest, ContentDigest, ManifestDigest)`**：所有不可变运行引用强制携带 `ImmutableOutputRef`，同 `OutputKey` 出现不同内容摘要立即触发 `E_ARTIFACT_CONTENT_CONFLICT`。
 
-- **构建期依赖（`build_dependencies`）**恒定绑定宿主机 `host_profile_id`，仅供编译、代码生成（如 `llvm-tblgen`、`protoc`、`wayland-scanner`）和打包阶段使用，绝不泄漏到下游运行期闭包。
-- **运行期依赖（`runtime_dependencies`）**绑定目标平台 `target_profile_id`，决定最终产物的动态链接闭包、运行期环境变量与跨机迁移集合。
-- **菱形依赖收敛**：当多个上游同时依赖同一库的不同特性集时，求解器按依赖图合并特性请求并收敛到单一满足约束的变体，避免重复构建与符号冲突。
+依赖边严格区分三类正交语义（禁止旧式裸 `dependencies:`/`requires:` 简写），并由单一通用投影原语 `graph.project(graph, roots, policy)` 统一投射出 **5 类闭包**（`RuntimeClosure`、`DevelopmentClosure`、`DeployClosure`、`RetentionClosure`、`InspectionClosure`）：
+- **`build_dependencies`**：默认绑定宿主机 `host_profile`，仅供编译、代码生成（如 `llvm-tblgen`、`protoc`）与打包，绝不进入下游部署闭包；
+- **`consume_dependencies`**：下游开发消费所需（头文件、静态库、编译宏），受开发 GC 保护，构建发布期自动将其传递运行依赖固化进目标输出 `runtime_deps`，不随 `DeployClosure` 搬运；
+- **`runtime_dependencies`**：绑定目标平台 `target_profile`，决定最终运行闭包与跨机部署集合；不可替代宿主硬件驱动通过 **`runtime_contracts:`** 延迟到目标机本机落盘 `HostBinding`。
 
 ### 5.2 参数化能力契约与传递自举破环
 
@@ -139,24 +145,28 @@ NodeKey = (port_id, resolved_version, mode_and_feature_hash, target_profile_id)
 ```text
 <store>/
 ├── cache/                       # 按 SHA-256 去重共享的下载缓存（大仓多子包共享一份源码包）
-│   └── registry/                # 远程 @port-registry:<scheme> 缓存与规范祖先物化树（可用 gc --registry-cache 清理）
-├── src/<slot_key>/              # 按槽位隔离的定向解压源码目录（路径稳定，便于 clangd 跳转）
-├── build/<slot_key>/            # out-of-tree 构建目录与构建私有工具包装器
-├── pkg/<slot_key>/              # 不可变安装前缀（bin/、lib/、include/、lib/cmake/、lib/pkgconfig/）
+│   └── registries/              # 远程 @port-registry:<scheme> 缓存与规范祖先物化树（可用 gc --registry-cache 清理）
+├── src/<output_key>/            # 按槽位隔离的定向解压源码目录（路径稳定，便于 clangd 跳转）
+├── build/<output_key>/          # out-of-tree 构建目录与构建私有工具包装器
+├── pkg/<output_key>/            # 不可变安装前缀（bin/、lib/、include/、lib/cmake/、lib/pkgconfig/）
 │   └── share/gcpkg/             # 不可变行为脚本快照（run.lua / use.lua / plugin.lua，支持零 --ports 自包含运行）
-├── manifest/<slot_key>.json     # 唯一权威产物清单（版本、ABI、build_deps、runtime_deps、host_provenance、rel_path、校验和）
+├── manifest/<output_key>.json   # 不可变唯一权威产物清单（版本、ABI、build/consume/runtime_deps、host_provenance、rel_path、三元摘要）
 ├── instances/<instance_id>/     # gcpkg run 每次运行分配的隔离临时工作目录（ctx.instance_dir，退出自动清理）
-├── compdb/<slot_key>.json       # 该槽位的编译数据库片段
+├── compdb/<output_key>.json     # 该槽位的编译数据库片段（由 compdb 插件维护）
 ├── logs/
-│   ├── <slot_key>.log           # 完整构建日志（含 [gcpkg:tool] 与 [gcpkg:exec] 溯源，凭据已脱敏）
+│   ├── <output_key>.log         # 完整构建日志（含 [gcpkg:tool] 与 [gcpkg:exec] 溯源，凭据已脱敏）
 │   └── run-<run_id>/            # gcpkg run 每次运行的持久化日志（<alias>.out.log / <alias>.err.log / combined.log）
 └── .gcpkg/
-    ├── config.yaml              # Store 级配置与默认能力提供者覆盖
+    ├── config.yaml              # Store 级隔离配置（providers / modes / pins / registries）
     ├── store-active.yaml        # 顶层 CLI 与活跃能力槽位锁定（gcpkg store use / pin）
-    ├── locks/<slot_key>.lock    # 跨平台 OS 建议锁（POSIX flock / Win32 LockFileEx）
-    ├── leases/<instance_id>.json # gcpkg run 活跃进程租约（受 gcpkg gc 保护，防运行中被回收）
-    ├── incoming/                # 跨机迁移接收暂存区
-    └── installed-plugins.json   # 按 by_key[manifestKey] 索引的本地派生缓存（不参与跨机传输）
+    ├── transactions/<tx_id>.json # 两层单调向前恢复事务日志（Operation Commit）
+    ├── provenance/<deriv>/<id>.json # 只追加真实构建溯源账本（缓存命中绝不伪造）
+    ├── host-state/<output_key>.json # 可变宿主绑定演进账本（--force/rebind 不篡改不可变 manifest）
+    ├── bindings/<host_id>.json  # 目标机本机延迟宿主契约绑定（runtime_contracts:）
+    ├── locks/<output_key>.lock  # 稳定跨平台 OS 建议锁（常规卸载/GC 绝不删除，防 POSIX inode 分裂竞态）
+    ├── leases/<instance_id>.json # gcpkg run 线性化活跃租约（--force 亦不可绕过）
+    ├── incoming/                # 跨机迁移叶优先接收暂存区
+    └── installed-plugins.json   # 按 by_key[outputKey] 索引的本地派生缓存（不参与跨机传输）
 ```
 
 **原子提交流程**：
@@ -173,10 +183,11 @@ NodeKey = (port_id, resolved_version, mode_and_feature_hash, target_profile_id)
 ### 7.1 微内核原生命令与插件命令
 
 - **空 Store 即开即用的微内核原生命令**：
-  `install`、`uninstall`、`search`、`list`、`info`、`ports`、`graph`、`features`、`versions`、`check`、`run`、`store`、`config`、`gc`、`verify`、`help`。
+  `install`、`uninstall`、`audit`、`search`、`list`、`artifacts`、`info`、`tree`、`files`、`why` / `rdeps`、`diff`、`owns`、`explain`、`logs`、`ports`、`graph`、`features`、`versions`、`check`、`run`、`store`（`show|set|unset|use|pin|status|pins|diff`）、`config`（`show|get|set|provider|mode|pin`）、`gc`、`verify`、`help`（以及适用于任意命令的全局标志 **`--formal-test`** 与交互式 **`--safe`**）。
 - **安装对应插件后解锁的领域命令**（未安装时返回 `E_COMMAND_NOT_INSTALLED` 并提示需安装的插件 ID）：
   - `plugins/workspace` → `build`、`new`、`init`、`add`、`remove`、`set`、`inject`、`port`、`workspace`、`sync`、`update`、`status`、`tree`
   - `plugins/toolchain/c-toolchain` → `toolchain`、`triplet`、`compdb`、`doctor`
+  - `plugins/policy/atomic` → `gcpkg check --policy atomic` 原子化策略门禁
   - `plugins/relocate` → `relocate`
   - `plugins/migrate` → `migrate`、`migrate-info`
   - `plugins/acquire/proxy` → `proxy`

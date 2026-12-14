@@ -3,15 +3,23 @@
 ## 1. 常用诊断命令
 
 ```bash
-# 微内核内置诊断命令（空 Store 直接可用）
+# 微内核内置诊断、内省与形式化验证命令（空 Store 直接可用）
 gcpkg --version
 gcpkg _host-probe     # 输出当前宿主 OS/Arch/uname/page_size/plugin_abi 与已安装 ABI 轴探测 JSON
-gcpkg store show
+gcpkg store status
 gcpkg list
-gcpkg verify
+gcpkg artifacts <PORT>
+gcpkg info <PORT|KEY> --full
+gcpkg tree <PORT|KEY> --files
+gcpkg why <PORT|KEY>
+gcpkg explain <PORT> --ports ./plugins:./sys-ports:./ports
+gcpkg owns <PATTERN>
+gcpkg logs <PORT|KEY> --tail 100
+gcpkg audit all       # 打印 C++20 完整路径白名单、全部纳管目录、权限矩阵与安全评估
+gcpkg verify --full
 gcpkg check --ports ./plugins:./sys-ports:./ports
 gcpkg graph <PORT> --ports ./plugins:./sys-ports:./ports
-gcpkg features <PORT> --ports ./plugins:./sys-ports:./ports
+gcpkg install --formal-test --store /tmp/gcpkg-formal-empty --ports ./plugins:./sys-ports:./ports --all-modes --fault-matrix <PORT>
 
 # 插件诊断命令（安装对应插件后可用）
 gcpkg doctor          # 需 plugins/toolchain/c-toolchain
@@ -35,7 +43,11 @@ gcpkg migrate-info    # 需 plugins/migrate
 | `E_REGISTRY_INSECURE_HTTP` | 非回环远程 Port 注册表使用了明文 `http://` | 改用 `https://`，或在确认受控内网时配置 `allow_insecure_http: true` / 传 `--allow-insecure-registry` |
 | `E_REGISTRY_HASH_MISMATCH` / `E_REGISTRY_PATH_TRAVERSAL` / `E_REGISTRY_SCOPE_VIOLATION` / `E_REGISTRY_VERSION_NOT_FOUND` | 远程注册表文件 SHA-256 校验失败、返回非法穿越路径、发布了超出 `scope_prefixes` 的受保护端口或请求版本不存在 | 校验服务端端口文件与 ETag，或检查 `config.yaml` 中 `registries[].scope_prefixes` 与版本号 |
 | `E_BROKEN_PLUGIN_DEPENDENCY` | 已安装插件的 `runtime_dependencies` 闭包残缺（常见于被 `--force` 强卸了底层依赖） | 运行 `gcpkg verify` 查看具体缺失依赖并重新 `gcpkg install` 补齐 |
-| `E_DEPENDED_BY` / `E_PORT_IN_USE` | 试图卸载仍被其他已安装包依赖，或正被活跃 `gcpkg run` 进程租约占用的端口 | 传入 `--cascade` 级联卸载或先停止相关运行服务（死 PID 过期租约可由 `gcpkg gc` 清理；必要时用 `--force`） |
+| `E_DEPENDED_BY` / `E_PORT_IN_USE` | 试图卸载仍被其他已安装包依赖，或正被活跃 `gcpkg run` 进程租约占用的端口 | `E_DEPENDED_BY` 可传 `--cascade` 级联卸载；`E_PORT_IN_USE` 必须先停止活跃运行服务（**`--force` 绝不绕过活跃租约**；死 PID 过期租约可由 `gcpkg gc` 清理） |
+| `E_UNREGISTERED_EXECUTABLE` / `E_EXEC_ALLOWLIST_DIR_FORBIDDEN` / `E_EXEC_ALLOWLIST_REQUIRES_FULL_PATH` / `E_EXEC_ALLOWLIST_WILDCARD_FORBIDDEN` | 试图执行未在 C++20 单文件完整路径白名单中登记的命令（如裸 `ls` 或未注册 `/bin/ls`），或插件试图注册裸名/通配符/整目录（如 `/usr/bin`） | 这是不可捕获的致命拦截（`std::abort()`）：必须通过正规端口/渠道精确逐个注册单个可执行文件的完整绝对路径；运行 `gcpkg audit bins` 核查白名单 |
+| `E_FORMAL_REAL_PROCESS_FORBIDDEN` / `E_FORMAL_REAL_FS_WRITE_FORBIDDEN` / `E_FORMAL_NATIVE_PLUGIN_FORBIDDEN` / `E_FORMAL_BEHAVIOR_FAILED` | 在 `--formal-test` 零副作用形式化验证期间，Port 或插件未做好形式化短路而试图启动真实进程/写入真实文件/`dlopen` 原生 `.so`，或深度行为对抗用例未通过 | 在对应 `build.lua` 中完善 `formal_install(ctx)` 使用 `ctx.sim` + `ctx.intent` 短路，或修复 `plugin.lua` 被 `formal_verify(vctx)` 捕获的真实行为缺陷 |
+| `E_SAFE_MODE_DENIED` / `E_UNSAFE_OPERATION_BLOCKED` | `--safe` 模式下用户在交互审批中拒绝（或非交互终端默认拒绝）宿主机触达操作，或脚本试图删改系统核心目录 / 读取敏感凭据文件 / 未授权提权 | 审阅结构化 Trace 与 Lua 调用栈确认风险；移除越权宿主访问或改用 Store 隔离模式 |
+| `E_ARTIFACT_CONTENT_CONFLICT` / `E_STAGING_PATH_LEAK` / `E_ENV_CONFLICT` | 同 `OutputKey` 出现不同内容摘要、构建产物残留 staging 绝对路径，或两个 `use.lua` 对同一 `exclusive` 环境变量写入冲突值 | 检查构建非确定性、改用 `ctx.logical_prefix` + 纯相对路径导出，或协调 `use.lua` 环境写入策略 |
 | `E_HOST_PACKAGE_NOT_OWNED` / `E_HOST_PACKAGE_PROTECTED` | `--purge-host` 命中了宿主机原有引用包、跨 Store 共享包，或仍被宿主机其他系统包依赖 / 受核心保护的 OS 包 | 默认已安全保留在 `host_kept_safe` 中；先用 `--purge-host --dry-run` 查看具体保留原因 |
 | `E_UNDECLARED_PLUGIN_DEPENDENCY` | 端口在 `build.lua` / `run.lua` 中调用了未在其 `features.yaml` 声明的插件、能力或原生 `.so` | 在该端口对应 `mode` 的 `build_dependencies` 或 `runtime_dependencies` 中补齐声明 |
 | `E_CAPABILITY_NOT_INSTALLED` / `E_CAPABILITY_UNRESOLVED` | 所需的 `@capability` 无匹配提供者或存在歧义 | 挂载包含对应插件的 `--ports` 目录，或用 `--provider @cap=plugins/...` 显式绑定 |
@@ -53,10 +65,10 @@ gcpkg migrate-info    # 需 plugins/migrate
 | `E_PAGE_SIZE_MISMATCH` | ELF/Mach-O 段对齐 `p_align` 小于目标宿主机页大小（如 Apple Silicon 16K、Android 15 16K、ARM64/PPC64LE 64K） | 使用匹配目标页大小的画像重建，或传入 `-Wl,-z,max-page-size=16384` |
 | `E_REMOTE_ABI_INCOMPATIBLE` / `E_REMOTE_GCPKG_ABI_MISMATCH` | 远端目标 Store 的运行产物、原生 `.so` 插件或待同步 `gcpkg` 本体与远端探测 ABI 不兼容 | 启用 `--build-where=remote`，或按远端目标画像交叉构建后重试 |
 | `E_FEATURE_UNSAT` / `E_PLACEMENT_UNSAT` | 端口特性组合存在不可满足约束（互斥组/冲突），或分布式节点不满足放置谓词 | 运行 `gcpkg features <port>` 检查互斥组，或调整目标节点画像 |
-| `E_SANDBOX_VIOLATION` | 脚本越权访问沙箱外文件、未声明的环境变量或 `ctx.secret` | 在 `features.yaml` `permissions:` 中显式声明最小必要权限，或修正路径越界 |
+| `E_SANDBOX_VIOLATION` / `E_PERMISSION_DENIED` / `E_SANDBOX_UNAVAILABLE` | 脚本越权访问沙箱外文件、非渠道插件申请 `fs_read: "*"`、`sandboxed_strict` 无法建立内核隔离屏障，或越权读取 `ctx.secret` | 在 `features.yaml` `permissions:` 中按最小权限声明，或安装目标 OS 沙箱插件 |
 | `E_LICENSE_POLICY_DENIED` | 试图安装标记 `nonfree: true` 的专有工具（如 `unrar`） | 显式传入 `--allow-nonfree`，或改用开源替代提供者 |
 | `E_PORT_MISSING_BEHAVIOR_LUA` | `gcpkg check` 发现某端口只有 `features.yaml` 而缺少 `build.lua` 或 `use.lua`/`plugin.lua`/`run.lua` | 按 [EXTENDING.md](EXTENDING.md) 补齐主动行为 Lua 脚本 |
-| `E_ATOMIC_PRUNE_FORBIDDEN` / `E_ATOMIC_MONOLITH_CONFIGURE` | 原子子包在 `post_install` 删除同族邻居或直接调用上游根级大配置脚本 | 改用定向 `extract_paths` + 轻量单组件 `CMakeLists.txt` 或 `plugins/systems/cc` |
+| `E_ATOMIC_PRUNE_FORBIDDEN` / `E_ATOMIC_MONOLITH_CONFIGURE` / `E_ATOMIC_VENDORED_THIRD_PARTY` / `E_ATOMIC_DUPLICATE_SUBPORT_SRC` / `E_ATOMIC_BLOATED_UNIT` | `gcpkg check --policy atomic` 检出原子子包违规：在 `post_install` 删邻居、调用上游根级大配置脚本、私藏 vendored 第三方库、多子包重复编译同一源文件或粗粒度臃肿单体 | 按 `ports/curl` 功能点尺度基于真实上游源码拆解、剥离第三方为顶级 Port 并使用定向 `extract_paths` + 轻量构建 |
 
 ---
 
@@ -72,10 +84,11 @@ Windows 下请使用 `;` 分隔（`--ports .\plugins;.\sys-ports;.\ports`），�
 
 ### 找不到宿主机 Clang（`E_EXTERNAL_TOOL_MISSING`）
 
-`ports/llvm-project` 默认以 `mode=external` 探测宿主机 Clang/LLD。如果本机未安装 Clang，有以下三种选择：
+`ports/llvm-project`（默认 `23.1.7`）默认以 `mode=external` 探测宿主机 Clang/LLD。如果本机未安装 Clang，有以下四种选择：
 1. 设置环境变量指向本机 LLVM 安装目录：`export GCPKG_LLVM_HOME=/usr/lib/llvm-23`；
 2. 零 root 直接拉取官方预编译二进制：`gcpkg install --ports ./plugins:./sys-ports:./ports --mode=binary ports/llvm-project`；
-3. Debian/Ubuntu 上使用 `apt` 模式：`gcpkg install --ports ./plugins:./sys-ports:./ports --mode=apt --allow-host-install ports/llvm-project`。
+3. Debian/Ubuntu 上使用官方声明式 `apt-llvm`（`https://apt.llvm.org/`）：`gcpkg install --ports ./plugins:./sys-ports:./ports --mode=apt-llvm --allow-host-install ports/llvm-project`；
+4. 使用发行版默认包管理器渠道：`gcpkg install --ports ./plugins:./sys-ports:./ports --mode=apt --allow-host-install ports/llvm-project`。
 
 ### 下载超时或代理不生效
 

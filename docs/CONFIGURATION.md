@@ -177,8 +177,14 @@ gcpkg store use plugins/workspace@1.0.0
 # 将 plugins/workspace 顶层命令锁定到指定已安装 key
 gcpkg store pin plugins/workspace plugins__workspace-1.0.0-a1b2c3d4e5f6
 
-# 将 @store:ssh 协议锁定到指定已安装 key
-gcpkg store pin @store:ssh plugins__store__ssh-1.0.0-3e17ea75fa32
+# 查看 Store 健康总览、引脚清单与双 Store 差异
+gcpkg store status
+gcpkg store pins
+gcpkg store diff /path/to/storeA /path/to/storeB
+
+# 写入/读取 Store 级默认安装模式与精确槽位引脚
+gcpkg config mode ports/llvm-project external
+gcpkg config pin ports/curl ports__curl-8.13.0-<hash>
 ```
 
 ---
@@ -205,7 +211,13 @@ gcpkg store pin @store:ssh plugins__store__ssh-1.0.0-3e17ea75fa32
 | `--purge-host` / `--purge-host-transitive` / `--strict-purge-host` | `uninstall` 选项：经五重安全门禁连带清理确由 `gcpkg` 新装的 OS 渠道宿主包（可含传递包，严格模式遇受保护包报错） |
 | `--prune` / `--clean-build` / `--cache` / `--registry-cache` | `gc` 选项：清理未锁定的多版本槽位 / 构建目录 / 下载缓存 / 远程注册表物化缓存 |
 | `--root <NAME>` / `--limit <N>` / `--installed` | `search` / `ports` 选项：按根目录过滤、限制返回条数、仅搜索当前 Store 已安装包 |
-| `--force` | 强制重装或强制卸载（忽略反向依赖 `E_DEPENDED_BY` 与活跃租约 `E_PORT_IN_USE`） |
+| `--formal-test` | **通用零副作用形式化验证标志**（适用于任意命令：`install`/`run`/`uninstall`/`gc`/`verify`/`audit`/`check`/`graph` 及插件命令），在内核 Seccomp-BPF / Win32 JobObject 与虚拟模拟器（`sim_env.lua`）下运行；配套 `--env`/`--if`/`--matrix`/`--preset`/`--all-modes`/`--all-features`/`--discover-all`/`--fault`/`--fault-matrix`/`--sim-remote`/`--require-formal-hook`（见 [FORMAL_VERIFICATION.md](FORMAL_VERIFICATION.md)） |
+| `--safe` | 交互式安全守卫（`install`/`uninstall`/`run`）：执行前先做 Pre-Flight Safety Audit，运行期实时暂停并打印触碰宿主机系统的写入、执行与读取操作及 Lua 调用栈供 `[y]`/`[a]`/`[n]` 确认；非交互终端默认拒绝报 `E_SAFE_MODE_DENIED` |
+| `--pin <port>=<key>` | Tier-0 精确产物引脚：直接绑定已安装的精确 `<output_key>`（放行前仍强制校验闭包、ABI、活体、版本与特性） |
+| `--strict-versions` / `--frozen` | 严格限制仅使用 `features.yaml` 显式声明版本 / 启用 `gcpkg.lock` 分层零漂移前置校验 |
+| `--force` | 强制重装或忽略反向依赖检查（`E_DEPENDED_BY`）；**铁律：`--force` 绝不跳过活跃运行租约保护（`E_PORT_IN_USE`）** |
+| `--metadata` / `--content` / `--runtime` / `--development` / `--bindings` / `--full` | `verify` 分层校验级别（诚实区分元数据校验、全树内容摘要、运行/开发闭包与宿主绑定校验） |
+| `--tree` / `--full` / `--files` / `--orphans` / `--broken` | 内省与审计选项（适用于 `info`/`list`/`artifacts`/`tree`/`files`） |
 | `--dry-run` | 仅预览计划（含 `uninstall --purge-host` 三栏审计清单），不写入磁盘 |
 | `--json` | 以严格结构化 JSON 输出到 `stdout`（诊断日志自动路由至 `stderr`，不污染 JSON） |
 | `--verbose` / `-v` | 打印详细执行命令与调试信息 |
@@ -224,5 +236,6 @@ gcpkg store pin @store:ssh plugins__store__ssh-1.0.0-3e17ea75fa32
 | `GCPKG_LUA_PATH` | 附加微内核 Lua 模块搜索路径 |
 | `GCPKG_VERBOSE` | 设为 `1` 开启详细命令日志 |
 | `GCPKG_PROXY` / `GCPKG_NO_PROXY` | 会话级代理配置（由 `plugins/acquire/proxy` 解析，见 [PROXY.md](PROXY.md)） |
+| `GCPKG_FORMAL_MODE` | 设为 `1` 时启用 C++20 与内核级零副作用形式化防护（等价于 `--formal-test` 启动的内核屏障） |
 | `GCPKG_LLVM_HOME` / `LLVM_HOME` | 指定宿主机 LLVM 根目录（供 `ports/llvm-project[mode=external]` 探测） |
 | `GCPKG_SECRET_<NAME>` | 零泄漏密钥源，仅对在 `permissions.secrets` 中显式声明 `<NAME>` 的插件通过 `ctx.secret(name)` 可见，自动脱敏 |

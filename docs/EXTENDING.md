@@ -10,9 +10,10 @@
 
 ```text
 ports/mylib--org/
-├── features.yaml        # 静态元数据、modes: 与 features: 唯一真源
-├── build.lua            # 构建与安装过程（严禁顶层无条件 require 条件插件！）
-├── use.lua              # 主动描述下游如何消费本端口
+├── features.yaml        # 静态元数据、modes:、三类正交依赖与 features: 唯一真源
+├── facts.yaml           # 静态配置数据（宏/导出/构建参数/渠道映射，确保 .lua 零静态值硬编码）
+├── build.lua            # resolve_inputs(ctx) + build(ctx) + formal_install(ctx)（严禁顶层无条件 require 条件插件！）
+├── use.lua              # 双契约：consume(ctx, env, manifest)（开发消费）+ activate(ctx, env, manifest)（运行激活）
 └── examples/            # 真实调用库 API 的 6 构建系统示例（可选但强烈推荐）
 ```
 
@@ -41,8 +42,9 @@ modes:
       - "plugins/systems/cmake"
       - "plugins/toolchain/c-toolchain"
       - "plugins/recipe"
+    consume_dependencies: []
     runtime_dependencies:
-      - "ports/zlib--madler"
+      - "ports/curl"
 
   apt:
     when: { os: "linux" }
@@ -67,59 +69,94 @@ features:
     args: ["-DBUILD_SHARED_LIBS=ON"]
 ```
 
-### 1.2 `build.lua`
+### 1.2 `facts.yaml`（静态数据外置，`.lua` 零静态值硬编码）
 
-> **关键规范**：所有端口/插件脚本在封印的 `_ENV` 中执行（无 `gcpkg.sys`、无全局 `load`），加载同目录或家族辅助脚本使用 `load_local("_common.lua")`，在 `build(ctx)` 激活分支内通过 `ctx.use("plugins/...")` 按需获取依赖插件。
+```yaml
+channel_plugin: "plugins/channels/apt"
+recipe_plugin: "plugins/recipe"
+cmake:
+  defines:
+    BUILD_TESTING: "OFF"
+    CMAKE_INSTALL_LIBDIR: "lib"
+exports:
+  includes: ["@PREFIX@/include"]
+  libdirs: ["@LIBDIR@"]
+  libs: ["mylib"]
+```
+
+### 1.3 `build.lua`（含 `resolve_inputs`、`build` 与 `formal_install`）
+
+> **关键规范**：所有端口/插件脚本在封印的 `_ENV` 中执行（无 `gcpkg.sys`、无全局 `load`），加载同目录或家族辅助脚本使用 `load_local("_common.lua")`，所有静态配置均从 `facts.yaml` / `ctx.doc` 读取，在激活分支内通过 `ctx.use(...)` 按需获取依赖插件。
 
 ```lua
+local util = require("gcpkg.util")
+local yaml = require("gcpkg.yaml")
+
+local function load_facts(ctx)
+    return yaml.parse(ctx.fs.read(util.join(ctx.port_dir, "facts.yaml")))
+end
+
 return {
+    resolve_inputs = function(ctx)
+        local src = ctx.mode_def and ctx.mode_def.source
+        return { source_sha256 = src and src.sha256 or nil }
+    end,
+
     build = function(ctx)
+        local facts = load_facts(ctx)
         if ctx.mode == "apt" then
-            local apt = ctx.use("plugins/channels/apt")
+            local apt = ctx.use(facts.channel_plugin)
             return apt.install_pkg(ctx, ctx.mode_def.channel, {
                 version_range = ctx.doc and ctx.doc.version_range,
             })
         end
 
-        local recipe = ctx.use("plugins/recipe")
+        local recipe = ctx.use(facts.recipe_plugin)
         local spec = recipe.cmake({
-            cmake = {
-                defines = {
-                    BUILD_TESTING = "OFF",
-                    CMAKE_INSTALL_LIBDIR = "lib",
-                },
-            },
-            exports = {
-                includes = { "@PREFIX@/include" },
-                libdirs = { "@LIBDIR@" },
-                libs = { "mylib" },
-            },
+            cmake = facts.cmake,
+            exports = facts.exports,
         })
         return spec.build(ctx)
+    end,
+
+    formal_install = function(ctx)
+        local facts = load_facts(ctx)
+        ctx.intent.record("formal_install", { mode = ctx.mode, port = ctx.port })
+        if ctx.mode == "apt" and ctx.mode_def and ctx.mode_def.channel then
+            ctx.sim.pkg_db:install(ctx.mode_def.channel.package, ctx.version, {
+                allow_host_install = not (ctx.target_facts and ctx.target_facts.allow_host_install == false),
+            })
+        end
+        return { exports = facts.exports }
     end,
 }
 ```
 
-### 1.3 `use.lua`
+### 1.4 `use.lua`（双契约：`consume` 开发消费 + `activate` 运行激活）
 
 ```lua
-local util = require("gcpkg.util")
-
 return {
+    consume = function(_, env, manifest)
+        if manifest and manifest.prefix then
+            env:append_path("CMAKE_PREFIX_PATH", manifest.prefix)
+        end
+    end,
+
     activate = function(_, env, manifest)
         if manifest and manifest.prefix then
-            env.MYLIB_PREFIX = manifest.prefix
+            env:set("MYLIB_PREFIX", manifest.prefix, "replace_if_absent")
         end
     end,
 }
 ```
 
-### 1.4 校验与试装
+### 1.5 校验、零副作用形式化验证与试装
 
 ```bash
 PORTS="./plugins:./sys-ports:./ports"
 gcpkg check --ports "$PORTS"
 gcpkg graph ports/mylib--org --ports "$PORTS"
+gcpkg install --formal-test --ports "$PORTS" --all-modes --require-formal-hook --fault-matrix ports/mylib--org
 gcpkg install --ports "$PORTS" ports/mylib--org
 ```
 
@@ -237,5 +274,9 @@ gcpkg install --ports ./my-plugins:./plugins:./sys-ports:./ports \
 | `ctx.fs` | 经读写边界与 symlink 逃逸检查的权限代理文件系统 |
 | `ctx.exec(argv, opts)` / `ctx.capture(argv, opts)` | 强制 `clean_env = true` 且 `PATH` 仅包含已安装依赖 `binaries` 的进程执行原语（支持 `limits = { memory_mb, cpu_seconds, max_fds, max_pids }`） |
 | `ctx.secret(name)` | 读取 `permissions.secrets` 授权密钥并自动脱敏 |
+| `ctx.logical_prefix` / `ctx.staging_prefix` / `ctx.output_prefix(name)` | 分离逻辑前缀、可写暂存目录与多输出最终前缀（发布前拦截 `E_STAGING_PATH_LEAK`） |
+| `ctx.sim` / `ctx.intent` | `--formal-test` 形式化验证下的虚拟环境句柄与结构化 `IntentLedger` 意图记录器 |
 | `ctx.install_plugin_files(list)` | 微内核纯文件安装原语，将插件脚本/YAML 安装到 `<prefix>/share/gcpkg/` |
 | `load_local(relPath)` | 在当前封印 `_ENV` 内加载同端口或同家族目录的辅助 Lua 脚本 |
+
+> 编写 `plugins/*` 能力插件时，同时在 `plugin.lua` 导出 `formal_verify = function(vctx) ... end`，在虚拟环境中覆盖正常行为与对抗输入（路径穿越、软链逃逸、配额超限、损坏数据、宿主保护），并通过 `gcpkg install --formal-test --require-formal-hook --fault-matrix <plugin>` 验证。

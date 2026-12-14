@@ -15,11 +15,12 @@ gcpkg doctor
 
 | 角色 | 目录 | 代表端口 | 职责 |
 | --- | --- | --- | --- |
-| **编译器软件本体** | `ports/` | `ports/llvm-project`（默认 `23.1.7`）、`ports/gcc--gnu`、`ports/zig--ziglang`、`ports/msvc--microsoft`、`ports/winsdk--microsoft`、`ports/cuda-toolkit--nvidia` | 提供真实编译器、链接器与二进制工具（支持 `mode=external`/`binary`/`apt`/`source`） |
+| **编译器软件本体** | `ports/` | `ports/llvm-project`（`23.1.7`，141 端口）、`ports/gcc--gnu`（`16.2.0`，58 端口）、`ports/zig--ziglang`（`0.17.1`，52 端口）、`ports/msvc--microsoft`（`19.44.35230` / VS `17.14.46`，49 端口）、`ports/winsdk--microsoft`（`10.0.28000.3231`，56 端口） | 提供真实编译器、链接器、SDK 与二进制工具（均按 `ports/curl` 尺度原子化，支持 `external` / `binary` / `apt-llvm` / `winget` / `choco` / `source` 等多模式） |
 | **编译器驱动插件** | `plugins/toolchain/drivers/` | `clang`、`gcc`、`msvc`、`zig` | 单向依赖对应软件端口，通过 `ctx.dep(...)` 获取精确可执行路径与链接器标志，对外提供 `@c-driver` 能力 |
-| **工具链协调器** | `plugins/toolchain/c-toolchain` | `c-toolchain`（及 `[bootstrap]`） | 组合 `@profile` + `@c-driver` + `compdb` + `pkgconfig`，注入统一构建环境并执行 Gate 1/2 冲突门禁 |
-| **编译数据库拦截器** | `plugins/toolchain/compdb` | `compdb` | 采集、合并与归一化跨依赖 `compile_commands.json` 与 `.clangd`，严格隔离 Target/Host 拦截器 |
-| **Store `.pc` 封装** | `plugins/toolchain/pkgconfig` | `pkgconfig` | 显式依赖 `ports/pkgconf`，专责 Store 内部 `.pc` 生成与 `PKG_CONFIG_PATH` 隔离（wrapper 写入构建私有目录） |
+| **工具链协调器** | `plugins/toolchain/c-toolchain` | `c-toolchain`（及 `[bootstrap]`） | 组合 `@profile` + `@c-driver` + `compdb` + `pkgconfig`，注入统一构建环境并执行 Gate 1/2 与跨端口链接冲突门禁 |
+| **编译数据库聚合器** | `plugins/toolchain/compdb` | `compdb` | 纯 Lua（仅依赖 `@os`，零 C++ 编译环），汇总与归一化跨依赖 `compile_commands.json` 与 `.clangd` |
+| **原生编译拦截器** | `plugins/toolchain/intercept` | `intercept` | 独立工具端口，分离 Target/Host 拦截器（零 `"clang"` 硬编码回退，Windows 支持硬链/拷贝） |
+| **Store `.pc` 封装** | `plugins/toolchain/pkgconfig` | `pkgconfig` | 显式依赖 `ports/pkgconf`，专责 Store 内部 `.pc` 生成与 `PKG_CONFIG_LIBDIR` 隔离（wrapper 写入构建私有目录） |
 
 ---
 
@@ -42,7 +43,7 @@ gcpkg doctor
 
 ---
 
-## 3. `ports/llvm-project`（默认版本 `23.1.7`，131 个原子端口）
+## 3. `ports/llvm-project`（`23.1.7`，141 个功能点原子端口）与其他核心编译器家族
 
 ### 快速获取 Clang/LLD 工具链（Stage-0）
 
@@ -53,16 +54,34 @@ PORTS="./plugins:./sys-ports:./ports"
 export GCPKG_LLVM_HOME=/usr/lib/llvm-23
 gcpkg install --ports "$PORTS" ports/llvm-project
 
-# 方式 2：零 root 直接下载官方 Linux-X64 预编译包（带官方 SHA-256 校验）
+# 方式 2：零 root 直接下载官方预编译二进制包（带 SHA-256 校验，全 Store 隔离）
 gcpkg install --ports "$PORTS" --mode=binary ports/llvm-project
 
-# 方式 3：通过 OS 包管理器安装（需显式授权修改宿主机）
+# 方式 3：Debian/Ubuntu 官方声明式 apt-llvm 渠道（https://apt.llvm.org/，严格受 --allow-host-install 与边界 79 安全门禁约束，绝不运行裸 wget | sudo ./llvm.sh）
+gcpkg install --ports "$PORTS" --mode=apt-llvm --allow-host-install ports/llvm-project
+
+# 方式 4：发行版默认 OS 包管理器渠道（支持 apt/dnf/pacman/apk/zypper/pkg/brew/winget/scoop/choco）
 gcpkg install --ports "$PORTS" --mode=apt --allow-host-install ports/llvm-project
+```
+
+### Windows 原生 MSVC 与 Windows SDK 多方式安装（非外部 Store 优先）
+
+`ports/winsdk--microsoft`（`10.0.28000.3231`，56 原子端口）与 `ports/msvc--microsoft`（`19.44.35230` / VS `17.14.46`，49 原子端口）均提供**非外部全 Store 隔离模式**与多渠道模式：
+- **`mode=binary`**：直接下载 NuGet / Store 布局压缩包并解压至 `<store>/pkg/<key>/`，零修改宿主机注册表或 `Program Files`；
+- **`mode=winget` / `mode=choco`**：需显式 `--allow-host-install`，经边界 79 来源账本与安全门禁安装；
+- **`mode=external`**：只读探测本机已有 Visual Studio Build Tools / Windows SDK 安装。
+
+```bash
+# Windows 目标全模式形式化验证（含 allow_host_install=false 拦截校验）
+gcpkg install --formal-test --ports "$PORTS" \
+  --target "os=windows,arch=x86_64,libc=ucrt,stdlib=msvc-stl" \
+  --all-modes --require-formal-hook --fault-matrix \
+  ports/winsdk--microsoft ports/msvc--microsoft
 ```
 
 ### 按需原子源码构建任意 LLVM/Clang/LLD 组件（Stage-2）
 
-`ports/llvm-project/` 按上游 monorepo 目录拆分为完整原子树，任意子包均不执行上游根级巨型 `CMakeLists.txt`：
+`ports/llvm-project/` 按上游 monorepo 真实功能点拆分为 141 个原子端口（`source` 模式含 85 节点无环构建 DAG），任意子包均不执行上游根级巨型 `CMakeLists.txt`：
 
 - **L0 配置头端口（零 C++ 编译）**：`ports/llvm-project/llvm/config` 与 `ports/llvm-project/clang/config`，基于分层 `platform_macros.yaml` 生成 `llvm/Config/{config.h,llvm-config.h,abi-breaking.h,Targets.def,...}` 与 `clang/Config/config.h`；
 - **基础库与 TableGen**：`llvm/demangle` → `llvm/support`（链接 `ports/zlib--madler` + `ports/zstd--facebook` 与便携 BLAKE3）→ `llvm/targetparser` / `llvm/tablegen` → `llvm/tools/llvm-tblgen`（运行于 `@host`）；

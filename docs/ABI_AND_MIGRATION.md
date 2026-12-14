@@ -13,10 +13,10 @@
 | **二进制格式** | `plugins/binfmt/` | `elf`（32/64 位大端+小端，Linux/FreeBSD/Android 共享）、`macho`、`pe`、`wasm` —— 全部用纯 Lua 5.4 `string.unpack` 实现，零 `readelf`/`nm`/`ldd` 外部进程 |
 | **操作系统** | `plugins/os/` | `linux`、`windows`、`macos`、`freebsd`、`android` —— 审计内核版本、ELF OSABI、Android API 级别（API >= 24 `DT_RUNPATH`、API >= 35 16K 页对齐）、macOS 最低版本与 Apple Silicon 签名、页大小（4K/16K/64K） |
 | **CPU 架构** | `plugins/arch/` | `x86_64`、`aarch64`、`riscv64`、`ppc64le`、`ppc64`、`loongarch64`、`armv7`、`wasm32` —— 维护架构 ISA 偏序（如 `x86-64-v1..v4`、`power8..power10`），防止低 ISA 机器触发 `SIGILL` |
-| **C/C++ 运行时** | `plugins/runtime/` | `glibc`、`musl`、`bionic`、`ucrt`、`msvcrt`、`freebsd-libc`、`darwin-libsystem`、`libstdc++`、`libc++`、`msvc-stl` —— 校验 `GLIBC_*`/`GLIBCXX_*` 向上单调兼容、禁止 `glibc`↔`musl` 与 `libstdc++`↔`libc++` 混链 |
-| **硬件与加速器** | `plugins/hw/` | `cuda`、`rocm`、`vulkan`、`metal` —— 按需挂载 GPU/加速器驱动版本与 SM/架构兼容性检查 |
+| **C/C++ 运行时** | `plugins/runtime/` | `glibc`、`musl`、`bionic`、`ucrt`、`msvcrt`、`freebsd-libc`、`darwin-libsystem`、`libstdc++`、`libc++`、`msvc-stl` —— 严守 **Port-First 铁律（边界 87）**：用户态运行库（`libc++`、`libstdc++`、`musl`）优先 Store 端口而非扫宿主 `/usr/lib`，提供 `[store]` + 纯轴 `[bootstrap]` 双模式破环；校验 `GLIBC_*`/`GLIBCXX_*` 向上单调兼容、禁止 `glibc`↔`musl` 与 `libstdc++`↔`libc++` 混链 |
+| **硬件与加速器** | `plugins/hw/` | `cuda`、`rocm`、`vulkan`、`metal` —— 严守 **Port-First 铁律**：用户态 Loader/SDK 优先 Store 端口，仅在物理内核边界（`/proc/driver/nvidia/version`、`/sys/class/kfd`、Vulkan ICD、Metal Framework）探测硬件驱动，支持 `[abi_only]` 模式并通过 `runtime_contracts:` 延迟绑定目标机驱动 |
 
-组合器 `plugins/profiles/compose` 在构图期按 `--target` 坐标调用各因子插件自身的 `plugin.lua` 方法生成目标画像，并将所有激活轴的 `slot_key_part(...)` 规范哈希进输入寻址 `slot_key`——因此 `linux-x86_64-glibc-libstdc++`、`linux-x86_64-glibc-libc++`、`android-aarch64-bionic-libc++-api29`、`linux-ppc64le-pg65536` 在同一 Store 中天然隔离、永久共存。
+组合器 `plugins/profiles/compose` 在构图期按 `--target` 坐标调用各因子插件自身的 `plugin.lua` 方法生成目标画像，并将所有激活轴的 `slot_key_part(...)` 规范哈希进输入寻址 `OutputKey`——因此 `linux-x86_64-glibc-libstdc++`、`linux-x86_64-glibc-libc++`、`android-aarch64-bionic-libc++-api29`、`linux-ppc64le-pg65536` 在同一 Store 中天然隔离、永久共存。运行时兼容性按 `EffectiveRuntime = StoreRuntimeClosure ∪ TargetSysroot ∪ HostKernelBoundary` 联合判定。
 
 ---
 
@@ -53,7 +53,7 @@
 
 ## 5. 两道冲突门禁与 Clang-First / `gcc-only` 治理
 
-1. **Gate 1 — 构建前图级检查**：在下载和编译前静态检测单链接闭包内的版本冲突（`E_DIAMOND_VERSION_CONFLICT`）、互斥特性冲突（`E_DIAMOND_FEATURE_CONFLICT`）、`libc`/`stdlib` 混用、ISA 越级与跨编译器静态混链（`E_COMPILER_STATIC_MIX`）。
+1. **Gate 1 — 构建前图级检查**：在下载和编译前静态检测单链接闭包内的版本冲突（`E_DIAMOND_VERSION_CONFLICT`）、互斥特性冲突（`E_DIAMOND_FEATURE_CONFLICT`）、`libc`/`stdlib` 混用、ISA 越级、跨编译器静态混链（`E_COMPILER_STATIC_MIX`）以及由 `c-toolchain` 维护的跨端口链接冲突标识（`link_identity`、`soname_identity`、`exported_namespace`、`include_namespace`，例如拦截 `openssl` 与 `boringssl` 同名符号/库混链）。
 2. **Gate 2 — 构建后二进制审计**：使用纯 Lua `plugins/binfmt/*` 解析真实产出文件，检查 `.comment` 编译器来源、`DT_NEEDED`、`GLIBC_*`/`GLIBCXX_*` 与段页对齐（`E_PAGE_SIZE_MISMATCH`），拦截构建脚本静默混链宿主机库的行为。
 
 ### Clang-First 与 `gcc-only` 规则

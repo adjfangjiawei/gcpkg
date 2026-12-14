@@ -62,8 +62,8 @@
 1. **默认 Store-only + 符号链接安全拆除**：`gcpkg uninstall <port>` 默认**仅删除 `$GCPKG_STORE` 内部的投影软链、薄包装器与元数据**（校验父目录真实路径而非跟随末端软链），绝不碰宿主机任何文件或包；
 2. **显式授权 + 来源白名单**：仅当显式传入 `--purge-host` 时才检查 `host_provenance.installed_packages`（附加 `--purge-host-transitive` 才考虑 `transitive_installed`）；凡 `referenced`、`external` 或缺失 `host_provenance` 的旧 manifest 一律保守保留；
 3. **当前 Store + 同机跨 Store 引用计数**：扫描当前 Store 全部剩余 manifest 以及 `$GCPKG_HOME/host-pkg-refs.json` 跨 Store 账本，仍被任何有效 manifest 引用的宿主包自动保留；
-4. **OS 级反向依赖与系统核心保护**：由已安装渠道插件的 `uninstall_host_pkgs` 执行宿主机反向依赖检查（如 `apt-cache rdepends --installed`、`rpm -q --whatrequires`、`pacman -Qi`、`apk info -R`、`pkg info -r`、`brew uses --installed`）与受保护核心拦截（`Essential: yes`、`Priority: required|important`、`/etc/dnf/protected.d/*`、`vital == 1`）；渠道插件未安装时报 `E_PLUGIN_NOT_INSTALLED`，命中保护时保留或于 `--strict-purge-host` 下报 `E_HOST_PACKAGE_PROTECTED`；
-5. **`--dry-run` 三栏透明审计**：先运行 `gcpkg uninstall --purge-host --dry-run <port>` 预览 `store_artifacts`、`host_will_remove` 与 `host_kept_safe`（附保留原因），确认无误后再执行真实清理。
+4. **OS 级反向依赖与系统核心保护**：由已安装渠道插件的 `uninstall_host_pkgs` 执行宿主机反向依赖检查（如 `apt-cache rdepends --installed`、`rpm -q --whatrequires`、`pacman -Qi`、`apk info -r` [注：`-r` 为反向依赖 required-by，切勿与正向依赖 `-R` 混淆]、`pkg info -r`、`brew uses --installed`）与受保护核心拦截（`Essential: yes`、`Priority: required|important`、`/etc/dnf/protected.d/*`、`vital == 1`）；删除前必须先经包管理器 dry-run 确认拟删集合 ⊆ 已批准集合并二次校验 OS 包库指纹连续性，其他不可访问 Store 挂载点保守视为 `KEEP`（不可证明即保留）；渠道插件未安装时报 `E_PLUGIN_NOT_INSTALLED`，命中保护时保留或于 `--strict-purge-host` 下报 `E_HOST_PACKAGE_PROTECTED`；
+5. **`--dry-run` 三栏透明审计与不可变 Manifest 分离**：先运行 `gcpkg uninstall --purge-host --dry-run <port>` 预览 `store_artifacts`、`host_will_remove` 与 `host_kept_safe`（附保留原因），确认无误后再执行真实清理；`--force` / `rebind` 引发的可变宿主状态演进写入独立 `.gcpkg/host-state/<output_key>.json`，保持已发布 `<store>/manifest/<output_key>.json` 100% 不可变。
 
 ```bash
 # 仅清理 Store 投影与槽位（安全默认，0 触碰宿主机）
@@ -115,4 +115,4 @@ gcpkg migrate /local/store ssh://ops@hostB:22/opt/store \
 gcpkg migrate ssh://ops@hostB:22/opt/store /local/store --pkg=my-service
 ```
 
-> **架构保证**：`plugins/store/*`（纯传输）与 `plugins/relocate/*`（纯本地重写）彼此零依赖，由上层 `plugins/migrate` 组合编排；跨机传输严格采用**两阶段原子提交**（先写入远端 `.gcpkg/incoming/<tx-id>/` 并校验摘要，再在远端锁保护下原子移动 `pkg/` → `manifest/`），任意时刻断网不损坏现网 Store；且严禁跨机拷贝 `.gcpkg/installed-plugins.json`，提交后在目标 Store 本地按权威 `manifest/*.json` 增量刷新索引。
+> **架构保证**：`plugins/store/*`（纯传输）与 `plugins/relocate/*`（纯本地重写）彼此零依赖，由上层 `plugins/migrate` 组合编排；跨机传输严格采用**单调叶优先两阶段原子提交**（先写入远端 `.gcpkg/incoming/<tx-id>/` 并校验 `ImmutableOutputRef` 摘要，再在远端锁保护下按拓扑叶优先顺序原子移动 `pkg/` → `manifest/`），任意时刻断网不损坏现网 Store；`DeployClosure` 严格仅搬运运行闭包（构建发布期已将 `consume → runtime` 固化进目标 `runtime_deps`，不搬运编译器与开发头文件）；静态 `ArtifactNode` 剪枝允许在卸载 Stage-0 后仍复用已固定/接受为 `BootstrapRoot` 的 Stage-2 工具链；且严禁跨机拷贝 `.gcpkg/installed-plugins.json`，提交后在目标 Store 本地按权威 `manifest/*.json` 增量刷新索引。

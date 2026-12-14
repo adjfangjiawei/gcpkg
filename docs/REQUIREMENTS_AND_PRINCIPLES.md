@@ -1,6 +1,6 @@
 # gcpkg 架构原则与工程规范
 
-> 本文档定义 `gcpkg` 的核心架构边界、五条架构红线、原子化 Port 九条铁律、编译器与多轴 ABI 治理模型、跨机分布式规范以及质量门禁，面向所有开发者与 Port/Plugin 贡献者。
+> 本文档定义 `gcpkg` 的核心架构边界、六条架构红线、功能点原子化 Port 铁律、编译器与多轴 ABI 治理模型、通用形式化验证（`--formal-test`）、跨机分布式规范以及 9 道质量门禁，面向所有开发者与 Port/Plugin 贡献者。
 
 ---
 
@@ -10,21 +10,21 @@
 
 ---
 
-## 2. 五条架构红线
+## 2. 六条架构红线
 
 ### 红线 1 — 极简纯微内核边界
 
-- **C++20 核心（`Source/Core/`）**严格限定在 **7 组不可再分 OS/VM 原语**：
+- **C++20 核心（`Source/Core/`，13 文件）**严格限定在 **7 组不可再分 OS/VM 原语**：
   1. Lua 5.4 VM、封印沙箱与多核 Worker 调度池（`scan_ports`、`parallel_map`、`parallel_dag`）；
-  2. 原生模块加载（`RTLD_NOW | RTLD_LOCAL` / `LoadLibraryW`）与只增不减版本化虚表（`gcpkg_plugin_api_t` / `gcpkg_rpc_v1` / `lua_capi`）；
+  2. 原生模块加载（`RTLD_NOW | RTLD_LOCAL` / `LoadLibraryW`）与只增不减版本化虚表（`gcpkg_plugin_api_t` v1.2 / `gcpkg_rpc_v1` / `lua_capi`）；
   3. 写边界校验文件系统（支持不跟随末端软链的安全删除 `is_symlink` / 父目录校验）与跨平台 OS 建议文件锁（POSIX `flock` / Win32 `LockFileEx`）；
-  4. 独立进程组、默认 `clean_env = true`、`ProcessLimits` 资源限额、非阻塞字节流管道、`stdin_isatty`/`stdin_read`/`poll_channels(..., include_stdin)` 与 `pid_alive`；
+  4. 独立进程组、默认 `clean_env = true`、空 `PATH` = 0 搜索目录、全时单文件完整路径可执行白名单（`E_UNREGISTERED_EXECUTABLE`，禁止裸名/通配符/整目录注册）、`--formal-test` 下内核 Seccomp-BPF / JobObject 封禁、`ProcessLimits` 资源限额、非阻塞字节流管道、`stdin_isatty`/`stdin_read`/`poll_channels(..., include_stdin)` 与 `pid_alive`；
   5. 单调时钟与零轮询原子中断信号处理；
   6. 原始宿主引导事实（`uname`、`path_sep`、`nproc`、`pid`、`exe_path`、`cwd`）；
   7. 高性能 YAML / JSON 编解码与零外部依赖纯 C++ SHA-256。
 - C++ 本体仅链接 `liblua5.4` 与 `libyaml-cpp`，严禁链接网络、解压、加解密或具体领域三方库。
-- **Lua 微内核（`lua/`，21 个文件）**仅负责四元组 DAG、特性求解、动态多轴 ABI 代数、作用域服务总线、封印 `_ENV` 沙箱、Store 原子提交与自包含 `run` 调度，严禁硬编码具体 OS、架构、编译器、构建系统、协议、代理或下载/解压工具。
-- CLI 参数仅保留通用槽位（如 `--ports`、`--store`、`--control-store`、`--target`、`--provider`、`--mode`），领域命令与能力提供者均由已安装插件动态注册。
+- **Lua 微内核（`lua/`，25 个文件）**仅负责三层身份 DAG、五闭包投影、特性求解、动态多轴 ABI 代数、作用域服务总线、封印 `_ENV` 沙箱、操作安全守卫（`safety.lua`）、零副作用形式化验证引擎（`formal.lua`/`sim_env.lua`）、内省审计（`inspect.lua`）、Store 原子提交与自包含 `run` 调度，**严禁在微内核（含 `formal.lua`）硬编码具体 OS、架构、编译器、环境变量名（如 `CPATH`/`LIBRARY_PATH`）、目标预置画像表（`PRESETS`）、构建系统、协议、代理或下载/解压工具**。
+- CLI 参数仅保留通用槽位（如 `--formal-test`、`--safe`、`--ports`、`--store`、`--control-store`、`--target`、`--provider`、`--mode`、`--pin`），领域命令、形式化策略与能力提供者均由已安装插件动态注册。
 
 ### 红线 2 — 未安装绝不生效
 
@@ -50,10 +50,16 @@
 - 规范 Port ID 即相对路径（如 `ports/zlib--madler`、`ports/abseil/strings`、`plugins/systems/cmake`、`sys-ports/nvidia-driver`），大生态仓库允许省略 `--<owner>` 后缀，短别名集中声明于 `ports/aliases.yaml`。
 - 私有或回归测试插件须通过多次 `--ports DIR` 独立挂载，严禁污染公共 `ports/` 仓库。
 
-### 红线 5 — 静态元数据与主动行为清晰分离
+### 红线 5 — 静态元数据与主动行为彻底分离（`.lua` 零静态值硬编码）
 
-- **唯一静态真源**：版本、依赖、特性、选项、平台宏映射、渠道包名表、ISA 数据等静态声明统一置于 `features.yaml`、`facts.yaml` 或 `platform_macros.yaml`，严禁在 Lua 中硬编码大段静态配置表。
-- **主动行为归属本 Port 自身 Lua**：每个 Port 必须通过自身的 `*.lua` 主动定义构建与使用行为（`build.lua` + `use.lua` / `plugin.lua` / `run.lua`），绝不允许只写纯 YAML 配置清单把逻辑推入内核或其他组件。`gcpkg check` 通过门禁 `E_PORT_MISSING_BEHAVIOR_LUA` 强制校验。
+- **唯一静态真源（`.yaml`）**：版本号、URL、SHA-256、依赖端口 ID、二进制名表、源码文件清单、平台宏映射、渠道包名表、ISA 数据与配额常量**全部外置于 `.yaml`**（`features.yaml`、`facts.yaml`、`atoms.yaml`、`platform_macros.yaml`），**严禁在 `.lua` 中硬编码静态值**（例如禁止 `ctx.dep("ports/7zip--ip7zip")` 等静态字符串直写，统一从 YAML 驱动读取）。
+- **主动行为归属本 Port 自身 Lua**：每个 Port 必须通过自身的 `*.lua` 主动定义构建与使用行为（`build.lua` 含 `resolve_inputs`/`build`/`formal_install` + 双契约 `use.lua` 含 `consume` 与 `activate` / `plugin.lua` 含 `init` 与 `formal_verify` / `run.lua`），绝不允许只写纯 YAML 配置清单把逻辑推入内核或其他组件。`gcpkg check` 通过门禁 `E_PORT_MISSING_BEHAVIOR_LUA` 强制校验。
+
+### 红线 6 — 普适功能点原子化（以 `ports/curl` / `ports/curl/rand` 为尺度，基于真实上游源码）
+
+- **每个内聚功能点就是一个独立原子 Port**：直接参照 `ports/curl` 标杆（如 `ports/curl/rand`、`ports/curl/parsedate`、`ports/curl/cookie`、`ports/curl/vauth-sigv4`、`ports/curl/proto-mqtt`）。划分尺度以**功能内聚边界**为准，而非机械执着于固定文件数（既不把不相关功能塞入粗粒度单体或 `*-misc`/`core` 垃圾桶，也不为凑数字把单一内聚功能劈成 `*-1`/`*-2` 假桶）。
+- **强制基于真实上游源码分析**：所有原子列表、`extract_paths`、依赖边、平台宏、去 vendoring 边界与源码级 Patch 拆解必须基于真实固定版本上游源码分析得出，绝不凭空编造。
+- 领域原子化门禁由可安装策略插件 `plugins/policy/atomic`（`gcpkg check --policy atomic`）提供，微内核保持零领域知识。
 
 ---
 
@@ -94,10 +100,10 @@
    - Python / CLI / 其他语言包提供该生态原生验证脚本与真实断言。
 9. **谁的问题谁处理（Patch-for-Clang-First）**：导出缺陷、头文件缺失或跨平台编译问题必须在真正责任方 Port 或对应驱动插件中修复，绝不在微内核加特判补丁。
 
-**典型标杆参考**：
-- CMake 生态标杆：`ports/abseil/`（`abseil/headers` + 22 个无环原子模块 + 零重编聚合 `abslConfig.cmake` 伞包）；
-- 非 CMake 大仓标杆：`ports/ffmpeg/`（`platform_macros.yaml` + 纯 Lua 三态 `check_deps` 求解器 + 单组件 `atomic.mk`，定向解压、零顶层 `./configure`、`$ORIGIN` RPATH + `LLD` + `.ver` 符号版本 + `.pc`/`*Config.cmake`）；
-- 超大规模工具链标杆：`ports/llvm-project/`（LLVM `23.1.7` 130+ 原子组件，涵盖 `llvm`、`clang`、`lld`、`compiler-rt`、`libcxx` 等）。
+**活跃标杆参考**：
+- 权威功能点标杆：`ports/curl/`（48 个功能点原子，如 `ports/curl/rand`、`ports/curl/parsedate`、`ports/curl/cookie`）；
+- 超大规模工具链标杆：`ports/llvm-project/`（LLVM `23.1.7`，141 个功能点原子，含官方声明式 `apt-llvm` via `https://apt.llvm.org/`）与 `ports/gcc--gnu/`（`16.2.0`，58 原子）、`ports/zig--ziglang/`（`0.17.1`，52 原子）；
+- 归档与 Windows 工具链标杆：`ports/7zip--ip7zip/`（`26.06`，83 原子，去 vendored `Blake2s`/`Xxh64`）、`ports/tar--gnu/`（`1.35`，51 原子）、`ports/winsdk--microsoft/`（`10.0.28000.3231`，56 原子，支持 `binary` NuGet/`winget`/`choco`/`external`）、`ports/msvc--microsoft/`（`19.44.35230`，49 原子）。
 
 ---
 
@@ -135,25 +141,34 @@
 
 ---
 
-## 7. 贡献前快速核对清单
+## 7. 贡献前快速核对清单（9 道门禁）
 
-提交新 Port 或 Plugin 前，请确认以下全部检查通过：
+提交任何 `Source/`、`lua/`、`plugins/`、`ports/` 或 `sys-ports/` 变更前，必须跑通 [ENGINEERING_AUDIT_STANDARD.md](ENGINEERING_AUDIT_STANDARD.md) 与 [FORMAL_VERIFICATION.md](FORMAL_VERIFICATION.md) 定义的全部 9 道自动化门禁与零副作用 `--formal-test`：
 
 ```bash
-# 1. 静态规范、依赖声明、原子化与行为脚本门禁校验
-gcpkg check
+# 1. 静态规范、依赖声明、行为脚本与原子化策略校验
+gcpkg check --ports ./plugins:./sys-ports:./ports
+gcpkg graph ports/<your-port> --ports ./plugins:./sys-ports:./ports
 
-# 2. 目标 Port 依赖图与特性求解检查
-gcpkg graph ports/<your-port>
-gcpkg features ports/<your-port>
+# 2. 零副作用形式化验证（全模式 + 强制 formal_install + 10 类混沌故障矩阵）
+gcpkg install --formal-test --store /tmp/gcpkg-formal-empty \
+  --ports ./plugins:./sys-ports:./ports \
+  --all-modes --require-formal-hook --fault-matrix \
+  ports/<your-port>
 
-# 3. 完整安装与产物完整性/可重定位校验
-gcpkg install ports/<your-port>
-gcpkg verify
+# 3. 仓库全量 CI 门禁（宿主隔离、原子粒度、端口验收、负面影响、无越权执行、形式化边界证明与合约单测）
+python3 tests/test_host_isolation_audit.py
+python3 tests/test_atomic_granularity_audit.py
+python3 tests/test_port_acceptance_audit.py
+python3 tests/test_negative_impact_gate.py
+python3 tests/test_formal_no_exec_gate.py
+python3 tests/formal_proofs/prove_all_boundaries.py
+lua5.4 tests/test_microkernel_contracts.lua
+lua5.4 tests/test_safety_and_audit.lua
 ```
 
-- [ ] 静态元数据均位于 `features.yaml`（或配套 YAML），且具备对应的主动行为脚本（`build.lua` + `use.lua` / `plugin.lua` / `run.lua`）；
-- [ ] 无未声明的构建工具、渠道、插件或宿主系统库隐式依赖；
-- [ ] 原子子包无顶层大配置脚本调用、无 `post_install` 删除兄弟产物、无绝对路径残留；
-- [ ] 共享库具备正确 `SONAME` 与纯相对 `$ORIGIN` / `@loader_path` RPATH，`.pc` 与 `*Config.cmake` 完整可重定位；
-- [ ] `examples/` 调用真实核心 API 并附带断言验证，私有测试未污染公共 `ports/` 目录。
+- [ ] 所有静态元数据均位于 `.yaml`（`features.yaml`/`facts.yaml`/`atoms.yaml`/`platform_macros.yaml`），`.lua` 中**零静态值硬编码**；
+- [ ] 具备完整主动行为脚本：`build.lua`（`resolve_inputs` + `build` + `formal_install`）与双契约 `use.lua`（`consume` + `activate`）或 `plugin.lua`（`init` + `formal_verify`）或 `run.lua`；
+- [ ] 无未声明的构建/消费/运行依赖，无未注册的宿主机裸可执行调用，无 vendored 第三方副本；
+- [ ] 原子子包按 `ports/curl` 功能点尺度拆分，无顶层大配置脚本调用、无 `post_install` 删除兄弟产物、无绝对路径残留；
+- [ ] 共享库具备正确 `SONAME` 与纯相对 `$ORIGIN` / `@loader_path` RPATH，`.pc` 与 `*Config.cmake` 完整可重定位，通过 `--formal-test` 与全部 9 道门禁。
