@@ -50,15 +50,25 @@ return {
             return nil, "none", nil
         end
 
+        local _stdcxxScanCache = {}
         local function probe_runtime(opts)
             opts = opts or {}
             local foundPath, provider, libdir = find_store_libstdcxx(opts)
             local maxGlibcxx = opts.max_glibcxx
             local maxCxxabi = opts.max_cxxabi
             if foundPath and (not maxGlibcxx or not maxCxxabi) then
-                local raw = fs.read(foundPath)
-                maxGlibcxx = maxGlibcxx or scan_max_tag(raw, "GLIBCXX_")
-                maxCxxabi = maxCxxabi or scan_max_tag(raw, "CXXABI_")
+                local ck = foundPath .. ":" .. tostring(fs.size(foundPath) or 0) .. ":" .. tostring(fs.mtime(foundPath) or 0)
+                local hit = _stdcxxScanCache[ck]
+                if not hit then
+                    local raw = fs.read(foundPath)
+                    hit = {
+                        max_glibcxx = scan_max_tag(raw, "GLIBCXX_"),
+                        max_cxxabi = scan_max_tag(raw, "CXXABI_"),
+                    }
+                    _stdcxxScanCache[ck] = hit
+                end
+                maxGlibcxx = maxGlibcxx or hit.max_glibcxx
+                maxCxxabi = maxCxxabi or hit.max_cxxabi
             end
             return {
                 stdlib = "libstdc++",

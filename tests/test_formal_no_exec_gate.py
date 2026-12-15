@@ -81,6 +81,8 @@ REQUIRED_CPP_GUARDS = {
         "E_EXEC_ALLOWLIST_REQUIRES_FULL_PATH",
         "E_EXEC_ALLOWLIST_DIR_FORBIDDEN",
         "E_EXEC_ALLOWLIST_WILDCARD_FORBIDDEN",
+        "E_FORBIDDEN_HOST_DIR",
+        "E_OUTSIDE_STORE_ACCESS_FORBIDDEN",
         "PR_SET_SECCOMP",
         "SECCOMP_MODE_FILTER",
         "JOB_OBJECT_LIMIT_ACTIVE_PROCESS",
@@ -91,6 +93,8 @@ REQUIRED_CPP_GUARDS = {
         "assertNotFormalProcessApi(\"sys.capture\")",
         "assertNotFormalProcessApi(\"sys.spawn_bg\")",
         "assertNotFormalProcessApi(\"sys.spawn_channel\")",
+        "assertFsGateAllowed(\"fs.write\"",
+        "assertFsGateAllowed(\"fs.read\"",
         "E_FORMAL_NATIVE_PLUGIN_FORBIDDEN",
         "E_FORMAL_REAL_FS_WRITE_FORBIDDEN",
         "lockFormalNoExecMode()",
@@ -163,9 +167,11 @@ def phase1_static_discovery():
 
 def phase2_live_crash_verification():
     errors = []
-    # Check if WSL + /tmp/gcpkg-build/bin/gcpkg is available (or native Linux binary)
+    # Check if WSL + /mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/build/bin/gcpkg is available
     is_win = (os.name == "nt")
-    bin_path = "/tmp/gcpkg-build/bin/gcpkg"
+    bin_path = os.environ.get("GCPKG_BIN", "/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/build/bin/gcpkg")
+    build_dir = os.environ.get("GCPKG_BUILD_DIR", "/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/build")
+    probe_root = "/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/probes/noexec-probe"
 
     def run_sh(script: str):
         payload = script.replace("\r\n", "\n").encode("utf-8")
@@ -179,7 +185,7 @@ def phase2_live_crash_verification():
 
     chk = run_sh(f"test -x {bin_path} && echo OK || echo MISSING")
     if "OK" not in chk.stdout:
-        print("=== Phase 2: Skipped (compiled binary /tmp/gcpkg-build/bin/gcpkg not present in this environment) ===")
+        print(f"=== Phase 2: Skipped (compiled binary {bin_path} not present in this environment) ===")
         return errors
 
     print("=== Phase 2: Live C++20 Binary + Linux Seccomp-BPF Crash Matrix (ALL Pathways) ===")
@@ -192,25 +198,25 @@ def phase2_live_crash_verification():
         ("exec.run",          'require("gcpkg.exec").run({ "/bin/true" })',                    "E_FORMAL_REAL_PROCESS_FORBIDDEN"),
         ("exec.capture",      'require("gcpkg.exec").capture({ "/bin/true" })',                "E_FORMAL_REAL_PROCESS_FORBIDDEN"),
         ("exec.spawn_channel",'require("gcpkg.exec").spawn_channel({ "/bin/true" })',          "E_FORMAL_REAL_PROCESS_FORBIDDEN"),
-        ("sys.load_plugin",   'gcpkg.sys.load_plugin("/tmp/nonexistent.so", "init")',          "E_FORMAL_NATIVE_PLUGIN_FORBIDDEN"),
-        ("sys.write",         'gcpkg.sys.write("/tmp/gcpkg-formal-escape.txt", "x")',          "E_FORMAL_REAL_FS_WRITE_FORBIDDEN"),
-        ("sys.append",        'gcpkg.sys.append("/tmp/gcpkg-formal-escape.txt", "x")',         "E_FORMAL_REAL_FS_WRITE_FORBIDDEN"),
-        ("sys.mkdir",         'gcpkg.sys.mkdir("/tmp/gcpkg-formal-escape-dir")',               "E_FORMAL_REAL_FS_WRITE_FORBIDDEN"),
-        ("sys.rm",            'gcpkg.sys.rm("/tmp/gcpkg-formal-escape.txt")',                  "E_FORMAL_REAL_FS_WRITE_FORBIDDEN"),
-        ("sys.copy",          'gcpkg.sys.copy("/etc/hosts", "/tmp/gcpkg-formal-escape.txt")',  "E_FORMAL_REAL_FS_WRITE_FORBIDDEN"),
-        ("sys.rename",        'gcpkg.sys.rename("/tmp/a", "/tmp/b")',                          "E_FORMAL_REAL_FS_WRITE_FORBIDDEN"),
-        ("sys.symlink",       'gcpkg.sys.symlink("/tmp/a", "/tmp/gcpkg-formal-escape.lnk")',   "E_FORMAL_REAL_FS_WRITE_FORBIDDEN"),
-        ("sys.chmod",         'gcpkg.sys.chmod("/tmp/gcpkg-formal-escape.txt", 420)',          "E_FORMAL_REAL_FS_WRITE_FORBIDDEN"),
-        ("sys.lock_file",     'gcpkg.sys.lock_file("/tmp/gcpkg-formal-escape.lock", true, false)', "E_FORMAL_REAL_FS_WRITE_FORBIDDEN"),
+        ("sys.load_plugin",   f'gcpkg.sys.load_plugin("{probe_root}/nonexistent.so", "init")', "E_FORMAL_NATIVE_PLUGIN_FORBIDDEN"),
+        ("sys.write",         f'gcpkg.sys.write("{probe_root}/escape.txt", "x")',              "E_FORMAL_REAL_FS_WRITE_FORBIDDEN"),
+        ("sys.append",        f'gcpkg.sys.append("{probe_root}/escape.txt", "x")',             "E_FORMAL_REAL_FS_WRITE_FORBIDDEN"),
+        ("sys.mkdir",         f'gcpkg.sys.mkdir("{probe_root}/escape-dir")',                   "E_FORMAL_REAL_FS_WRITE_FORBIDDEN"),
+        ("sys.rm",            f'gcpkg.sys.rm("{probe_root}/escape.txt")',                      "E_FORMAL_REAL_FS_WRITE_FORBIDDEN"),
+        ("sys.copy",          f'gcpkg.sys.copy("/etc/hosts", "{probe_root}/escape.txt")',      "E_FORMAL_REAL_FS_WRITE_FORBIDDEN"),
+        ("sys.rename",        f'gcpkg.sys.rename("{probe_root}/a", "{probe_root}/b")',         "E_FORMAL_REAL_FS_WRITE_FORBIDDEN"),
+        ("sys.symlink",       f'gcpkg.sys.symlink("{probe_root}/a", "{probe_root}/esc.lnk")',  "E_FORMAL_REAL_FS_WRITE_FORBIDDEN"),
+        ("sys.chmod",         f'gcpkg.sys.chmod("{probe_root}/escape.txt", 420)',              "E_FORMAL_REAL_FS_WRITE_FORBIDDEN"),
+        ("sys.lock_file",     f'gcpkg.sys.lock_file("{probe_root}/escape.lock", true, false)', "E_FORMAL_REAL_FS_WRITE_FORBIDDEN"),
     ]
 
     repo_wsl = "/mnt/f/SoftwareDevelop/gcpkg/gcpkg-cnb" if is_win else str(ROOT)
 
     script_lines = [
         "set -u",
-        "rm -rf /tmp/gcpkg-noexec-probe && mkdir -p /tmp/gcpkg-noexec-probe/lua",
-        f"cp -r {repo_wsl}/lua/gcpkg /tmp/gcpkg-noexec-probe/lua/gcpkg",
-        "cat > /tmp/gcpkg-noexec-probe/lua/main.lua <<'LUAEOF'",
+        f"rm -rf {probe_root} && mkdir -p {probe_root}/lua",
+        f"cp -r {repo_wsl}/lua/gcpkg {probe_root}/lua/gcpkg",
+        f"cat > {probe_root}/lua/main.lua <<'LUAEOF'",
         "return {",
         "  run = function(args)",
         "    local st = gcpkg.sys.read('/proc/self/status') or ''",
@@ -233,16 +239,16 @@ def phase2_live_crash_verification():
         "  end",
         "}",
         "LUAEOF",
-        f"GCPKG_SHARE=/tmp/gcpkg-noexec-probe GCPKG_FORMAL_MODE=1 {bin_path} env_check",
+        f"GCPKG_SHARE={probe_root} GCPKG_FORMAL_MODE=1 {bin_path} env_check",
     ]
     for name, _, _ in cases:
         script_lines.append(
-            f"OUT=$(GCPKG_SHARE=/tmp/gcpkg-noexec-probe GCPKG_FORMAL_MODE=1 {bin_path} '{name}' 2>&1); RC=$?; "
+            f"OUT=$(GCPKG_SHARE={probe_root} GCPKG_FORMAL_MODE=1 {bin_path} '{name}' 2>&1); RC=$?; "
             f"echo \"CASE|{name}|RC=$RC|OUT=$(echo \"$OUT\" | tr '\\n' ' ')\""
         )
     # Direct raw Linux syscall Seccomp-BPF kill proofs (bypassing ALL C++ wrappers!)
     script_lines += [
-        "cat > /tmp/gcpkg-noexec-probe/raw_seccomp_test.cpp <<'CPPEOF'",
+        f"cat > {probe_root}/raw_seccomp_test.cpp <<'CPPEOF'",
         "#include <unistd.h>",
         "#include <cstring>",
         "#include <cstdio>",
@@ -261,12 +267,12 @@ def phase2_live_crash_verification():
         "    return 0;",
         "}",
         "CPPEOF",
-        f"g++ -std=c++20 /tmp/gcpkg-noexec-probe/raw_seccomp_test.cpp /tmp/gcpkg-build/Source/Core/CMakeFiles/gcpkg.dir/Process.cpp.o -o /tmp/gcpkg-noexec-probe/raw_seccomp_test -lpthread 2>&1",
-        "OUT_RAW=$(/tmp/gcpkg-noexec-probe/raw_seccomp_test fork 2>&1); RC_RAW=$?",
+        f"g++ -std=c++20 {probe_root}/raw_seccomp_test.cpp {build_dir}/Source/Core/CMakeFiles/gcpkg.dir/Process.cpp.o -o {probe_root}/raw_seccomp_test -lpthread 2>&1",
+        f"OUT_RAW=$({probe_root}/raw_seccomp_test fork 2>&1); RC_RAW=$?",
         "echo \"CASE|raw_kernel_fork_seccomp|RC=$RC_RAW|OUT=$OUT_RAW\"",
-        "OUT_RAW2=$(/tmp/gcpkg-noexec-probe/raw_seccomp_test execve 2>&1); RC_RAW2=$?",
+        f"OUT_RAW2=$({probe_root}/raw_seccomp_test execve 2>&1); RC_RAW2=$?",
         "echo \"CASE|raw_kernel_execve_seccomp|RC=$RC_RAW2|OUT=$OUT_RAW2\"",
-        "rm -rf /tmp/gcpkg-noexec-probe /tmp/gcpkg-formal-escape.txt /tmp/gcpkg-formal-escape-dir",
+        f"rm -rf {probe_root}",
     ]
 
     res = run_sh("\n".join(script_lines))
@@ -317,8 +323,9 @@ def phase2_live_crash_verification():
 def phase3_full_path_allowlist_verification():
     errors = []
     is_win = (os.name == "nt")
-    bin_path = "/tmp/gcpkg-build/bin/gcpkg"
+    bin_path = os.environ.get("GCPKG_BIN", "/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/build/bin/gcpkg")
     repo_wsl = "/mnt/f/SoftwareDevelop/gcpkg/gcpkg-cnb" if is_win else str(ROOT)
+    probe_root = "/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/probes/allowlist-probe"
 
     def run_sh(script: str):
         payload = script.replace("\r\n", "\n").encode("utf-8")
@@ -336,9 +343,9 @@ def phase3_full_path_allowlist_verification():
 
     print("=== Phase 3: Live C++20 Full-Path Executable Allowlist & Unregistered-Cmd Crash Proofs ===")
     script = f"""set -u
-rm -rf /tmp/gcpkg-allowlist-probe && mkdir -p /tmp/gcpkg-allowlist-probe/lua
-cp -r {repo_wsl}/lua/gcpkg /tmp/gcpkg-allowlist-probe/lua/gcpkg
-cat > /tmp/gcpkg-allowlist-probe/lua/main.lua <<'LUAEOF'
+rm -rf {probe_root} && mkdir -p {probe_root}/lua
+cp -r {repo_wsl}/lua/gcpkg {probe_root}/lua/gcpkg
+cat > {probe_root}/lua/main.lua <<'LUAEOF'
 return {{
   run = function(args)
     local mode = args[1]
@@ -387,12 +394,12 @@ return {{
   end
 }}
 LUAEOF
-GCPKG_SHARE=/tmp/gcpkg-allowlist-probe {bin_path} positive
+GCPKG_SHARE={probe_root} {bin_path} positive
 for c in unreg_bare_ls unreg_full_ls unreg_full_exec unreg_full_capture unreg_full_spawn unreg_full_parallel unreg_bare_path unreg_via_env_wrap; do
-  OUT=$(GCPKG_SHARE=/tmp/gcpkg-allowlist-probe {bin_path} "$c" 2>&1); RC=$?
+  OUT=$(GCPKG_SHARE={probe_root} {bin_path} "$c" 2>&1); RC=$?
   echo "ALLOWCASE|$c|RC=$RC|OUT=$(echo "$OUT" | tr '\\n' ' ')"
 done
-rm -rf /tmp/gcpkg-allowlist-probe
+rm -rf {probe_root}
 """
     res = run_sh(script)
     out_all = res.stdout + "\n" + res.stderr
@@ -430,16 +437,119 @@ rm -rf /tmp/gcpkg-allowlist-probe
     return errors
 
 
+def phase4_fs_gate_and_forbidden_dirs_verification():
+    errors = []
+    is_win = (os.name == "nt")
+    bin_path = os.environ.get("GCPKG_BIN", "/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/build/bin/gcpkg")
+    repo_wsl = "/mnt/f/SoftwareDevelop/gcpkg/gcpkg-cnb" if is_win else str(ROOT)
+    probe_root = "/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/probes/fsgate-probe"
+
+    def run_sh(script: str):
+        payload = script.replace("\r\n", "\n").encode("utf-8")
+        cmd = ["wsl", "bash", "-s"] if is_win else ["bash", "-s"]
+        p = subprocess.run(cmd, input=payload, capture_output=True, timeout=60)
+        return subprocess.CompletedProcess(
+            p.args, p.returncode,
+            p.stdout.decode("utf-8", errors="replace"),
+            p.stderr.decode("utf-8", errors="replace"),
+        )
+
+    chk = run_sh(f"test -x {bin_path} && echo OK || echo MISSING")
+    if "OK" not in chk.stdout:
+        return errors
+
+    print("=== Phase 4: Live C++20 Permanent /tmp & /root/.cache Ban + Store-External FS Hard-Abort Proofs ===")
+    cases = [
+        ("ban_tmp_read",       'gcpkg.sys.read("/tmp/nonexistent")',                          "E_FORBIDDEN_HOST_DIR"),
+        ("ban_tmp_write",      'gcpkg.sys.write("/tmp/gcpkg-illegal.txt", "x")',              "E_FORBIDDEN_HOST_DIR"),
+        ("ban_vartmp_mkdir",   'gcpkg.sys.mkdir("/var/tmp/gcpkg-illegal-dir")',               "E_FORBIDDEN_HOST_DIR"),
+        ("ban_rootcache_stat", 'gcpkg.sys.isfile("/root/.cache/clang/x")',                    "E_FORBIDDEN_HOST_DIR"),
+        ("ban_rootcache_write",'gcpkg.sys.write("/root/.cache/gcpkg-illegal.txt", "x")',      "E_FORBIDDEN_HOST_DIR"),
+        ("outside_read_etc",   'gcpkg.sys.read("/etc/hosts")',                                "E_OUTSIDE_STORE_ACCESS_FORBIDDEN"),
+        ("outside_stat_usr",   'gcpkg.sys.isfile("/usr/bin/env")',                            "E_OUTSIDE_STORE_ACCESS_FORBIDDEN"),
+        ("outside_write_dir",  f'gcpkg.sys.write("{probe_root}/outside/evil.txt", "x")',      "E_OUTSIDE_STORE_ACCESS_FORBIDDEN"),
+        ("outside_mkdir_dir",  f'gcpkg.sys.mkdir("{probe_root}/outside/evil-dir")',           "E_OUTSIDE_STORE_ACCESS_FORBIDDEN"),
+    ]
+    script_lines = [
+        "set -u",
+        f"rm -rf {probe_root} && mkdir -p {probe_root}/lua {probe_root}/store {probe_root}/outside",
+        f"cp -r {repo_wsl}/lua/gcpkg {probe_root}/lua/gcpkg",
+        f"cat > {probe_root}/lua/main.lua <<'LUAEOF'",
+        "return {",
+        "  run = function(args)",
+        "    local mode = args[1]",
+        f"    local storeDir = '{probe_root}/store'",
+        "    gcpkg.sys.fs_gate_configure(storeDir)",
+        "    gcpkg.sys.fs_gate_set_enforced(true)",
+        "    if mode == 'positive' then",
+        "      assert(gcpkg.sys.write(storeDir .. '/ok.txt', 'hello') == true)",
+        "      assert(gcpkg.sys.read(storeDir .. '/ok.txt') == 'hello')",
+        "      gcpkg.sys.fs_gate_allow_read('/etc/os-release')",
+        "      local _ = gcpkg.sys.isfile('/etc/os-release')",
+        "      print('FSGATE_POSITIVE_OK')",
+        "      return 0",
+        "    end",
+        "    local cases = {",
+    ]
+    for name, expr, _ in cases:
+        script_lines.append(f"      ['{name}'] = function() {expr} end,")
+    script_lines += [
+        "    }",
+        "    pcall(assert(cases[mode]))",
+        "    print('FSGATE_SURVIVED:' .. tostring(mode))",
+        "    return 0",
+        "  end",
+        "}",
+        "LUAEOF",
+        f"GCPKG_SHARE={probe_root} {bin_path} positive",
+    ]
+    for name, _, _ in cases:
+        script_lines.append(
+            f"OUT=$(GCPKG_SHARE={probe_root} {bin_path} '{name}' 2>&1); RC=$?; "
+            f"echo \"FSCASE|{name}|RC=$RC|OUT=$(echo \"$OUT\" | tr '\\n' ' ')\""
+        )
+    script_lines.append(f"rm -rf {probe_root}")
+    res = run_sh("\n".join(script_lines))
+    out_all = res.stdout + "\n" + res.stderr
+
+    if "FSGATE_POSITIVE_OK" not in out_all:
+        errors.append(f"FS gate positive test failed:\n{out_all}")
+        return errors
+    print("  [PASS] FSGATE_POSITIVE_OK (store-internal R/W + declared conventional system read allowed)")
+
+    exp_map = {name: code for name, _, code in cases}
+    seen = set()
+    for ln in out_all.splitlines():
+        if not ln.startswith("FSCASE|"):
+            continue
+        parts = ln.split("|", 3)
+        if len(parts) < 4:
+            continue
+        cname, rc, cout = parts[1], int(parts[2].split("=")[1]), parts[3]
+        seen.add(cname)
+        exp_code = exp_map[cname]
+        if rc == 0 or "FSGATE_SURVIVED" in cout or exp_code not in cout:
+            errors.append(f"FS gate case '{cname}' did NOT hard-crash with {exp_code}: rc={rc}, out={cout}")
+        else:
+            print(f"    [CRASHED OK] {cname:<26s} -> exit={rc} ({exp_code}, uncatchable by pcall)")
+
+    for cname in exp_map:
+        if cname not in seen:
+            errors.append(f"Missing live FS gate crash result for '{cname}'")
+    return errors
+
+
 def main():
     errs = phase1_static_discovery()
     errs.extend(phase2_live_crash_verification())
     errs.extend(phase3_full_path_allowlist_verification())
+    errs.extend(phase4_fs_gate_and_forbidden_dirs_verification())
     if errs:
-        print(f"\nFAIL: {len(errs)} formal-no-exec violation(s):")
+        print(f"\nFAIL: {len(errs)} formal-no-exec / FS-gate violation(s):")
         for e in errs:
             print("  -", e)
         sys.exit(1)
-    print("\nPASS: ALL discovered process-spawn pathways (C++20 + Lua + raw kernel ::fork() Seccomp-BPF) verified 100% hard-crash under formal verification!")
+    print("\nPASS: ALL discovered process-spawn pathways, full-path exec allowlist, /tmp+/root/.cache permanent ban, and Store-external FS hard-abort gates verified 100%!")
 
 
 if __name__ == "__main__":

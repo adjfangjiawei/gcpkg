@@ -24,6 +24,7 @@ return {
         local elf = scope:use("plugins/binfmt/elf")
         local facts = yaml.parse(fs.read(util.join(manifest.prefix, "share", "gcpkg", "facts.yaml")) or "") or {}
 
+        local _libcScanCache = {}
         local function probe_host_glibc(opts)
             opts = opts or {}
             local foundInterp = nil
@@ -57,8 +58,14 @@ return {
                 end
                 for _, cand in ipairs(ordered) do
                     if fs.isfile(cand) then
-                        local raw = fs.read(cand)
-                        maxVer = scan_max_glibc_in_bytes(raw)
+                        local ck = cand .. ":" .. tostring(fs.size(cand) or 0) .. ":" .. tostring(fs.mtime(cand) or 0)
+                        if _libcScanCache[ck] ~= nil then
+                            maxVer = _libcScanCache[ck] or nil
+                        else
+                            local raw = fs.read(cand)
+                            maxVer = scan_max_glibc_in_bytes(raw)
+                            _libcScanCache[ck] = maxVer or false
+                        end
                         if maxVer then break end
                     end
                 end

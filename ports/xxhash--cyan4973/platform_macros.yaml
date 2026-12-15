@@ -1,0 +1,139 @@
+# Static platform compilation facts & atomic specs for ports/xxhash--cyan4973 0.8.4
+# ZERO static values hardcoded in Lua!
+schema: 1
+family: ports/xxhash--cyan4973
+version: "0.8.4"
+version_min: "0.8.0"
+version_max: "1.99.99"
+version_range: "0.8.0..1.99.99"
+license: "BSD-2-Clause"
+homepage: "https://github.com/Cyan4973/xxHash"
+
+source:
+  url: "https://codeload.github.com/Cyan4973/xxHash/tar.gz/refs/tags/v0.8.4"
+  sha256: "5738270935e7c3d38a79b3adf7c9692566ce7895a25f67de43ad52ab504acd32"
+  strip: 1
+
+files:
+  split_patch: "patches/xxhash_split.yaml"
+
+deps:
+  recipe: "plugins/recipe"
+  c_toolchain: "plugins/toolchain/c-toolchain"
+  cc: "plugins/systems/cc"
+  http_tar: "plugins/acquire/http-tar"
+  external_channel: "plugins/channels/external"
+  headers: "ports/xxhash--cyan4973/headers"
+  libxxhash: "ports/xxhash--cyan4973/libxxhash"
+
+headers:
+  files: ["xxhash.h", "xxh3.h", "xxh_x86dispatch.h"]
+  license_src: "LICENSE"
+  license_dst: "share/licenses/xxhash/LICENSE"
+  cmake_package: "xxHashHeaders"
+  cmake_target: "xxHash::headers"
+  pc_name: "xxhash-headers"
+  pc_description: "Canonical public headers for xxHash"
+  formal_stub: "/* formal xxHash 0.8.4 header */\n"
+
+abi_defaults:
+  default_os: "linux"
+  default_arch: "x86_64"
+  soversion: "0"
+  libc_by_os:
+    windows: "ucrt"
+    macos: "darwin-libsystem"
+    freebsd: "freebsd-libc"
+    android: "bionic"
+    default: "glibc"
+  min_glibc: "2.35"
+
+cflags:
+  posix: ["-Wno-unused-function"]
+  windows_shared_define: "XXH_EXPORT"
+
+artifacts:
+  static_lib_ext_by_os:
+    windows: ".lib"
+    default: ".a"
+  static_lib_prefix_by_os:
+    windows: ""
+    default: "lib"
+  shared_lib_ext_by_os:
+    windows: ".dll"
+    macos: ".dylib"
+    default: ".so"
+  exe_ext_by_os:
+    windows: ".exe"
+    default: ""
+  formal_archive_header: "!<arch>\n"
+  formal_shared_marker: "FORMAL_SHARED_XXHASH"
+  formal_exe_marker: "FORMAL_XXHSUM_0_8_4"
+
+atoms:
+  xxh32:
+    lib_name: "xxh32"
+    cmake_package: "xxh32"
+    cmake_target: "xxHash::xxh32"
+    pc_name: "libxxh32"
+    pc_description: "Atomic XXH32 32-bit hash algorithm"
+    use_patched_xxhash: true
+    defines: ["XXH_NO_LONG_LONG", "XXH_NO_XXH3"]
+  xxh64:
+    lib_name: "xxh64"
+    cmake_package: "xxh64"
+    cmake_target: "xxHash::xxh64"
+    pc_name: "libxxh64"
+    pc_description: "Atomic XXH64 64-bit hash algorithm"
+    use_patched_xxhash: true
+    defines: ["XXH_NO_XXH32", "XXH_NO_XXH3"]
+  xxh3:
+    lib_name: "xxh3"
+    cmake_package: "xxh3"
+    cmake_target: "xxHash::xxh3"
+    pc_name: "libxxh3"
+    pc_description: "Atomic XXH3 / XXH128 hash algorithm"
+    use_patched_xxhash: true
+    defines: ["XXH_NO_XXH32", "XXH_NO_XXH64"]
+  x86dispatch:
+    lib_name: "xxh_x86dispatch"
+    cmake_package: "xxh_x86dispatch"
+    cmake_target: "xxHash::x86dispatch"
+    pc_name: "libxxh_x86dispatch"
+    pc_description: "Atomic xxHash x86/x86_64 SIMD runtime dispatcher"
+    use_patched_xxhash: false
+    sources: ["xxh_x86dispatch.c"]
+    defines: ["XXH_X86DISPATCH_ALLOW_AVX"]
+
+libxxhash:
+  lib_name: "xxhash"
+  cmake_package: "xxHash"
+  cmake_target: "xxHash::xxhash"
+  pc_name: "libxxhash"
+  pc_description: "Extremely fast non-cryptographic hash algorithm (thin-assembled from xxh32/xxh64/xxh3)"
+  base_atoms:
+    - { id: "ports/xxhash--cyan4973/xxh32", lib: "xxh32" }
+    - { id: "ports/xxhash--cyan4973/xxh64", lib: "xxh64" }
+    - { id: "ports/xxhash--cyan4973/xxh3",  lib: "xxh3" }
+  dispatch_atom:
+    id: "ports/xxhash--cyan4973/x86dispatch"
+    lib: "xxh_x86dispatch"
+
+cli:
+  exe_name: "xxhsum"
+  cli_subdir: "cli"
+  source_pattern: "%.c$"
+  aliases: ["xxh32sum", "xxh64sum", "xxh128sum", "xxh3sum"]
+  virtual_host_bin: "/__gcpkg_sim__/bin/xxhsum"
+
+umbrella:
+  cmake_package: "xxHash"
+  cmake_config_file: "xxHashConfig.cmake"
+  guard_prop: "_GCPKG_XXHASH_META_KEY"
+  members:
+    - { id: "ports/xxhash--cyan4973/headers",     pkg: "xxHashHeaders" }
+    - { id: "ports/xxhash--cyan4973/xxh32",       pkg: "xxh32" }
+    - { id: "ports/xxhash--cyan4973/xxh64",       pkg: "xxh64" }
+    - { id: "ports/xxhash--cyan4973/xxh3",        pkg: "xxh3" }
+    - { id: "ports/xxhash--cyan4973/x86dispatch", pkg: "xxh_x86dispatch" }
+    - { id: "ports/xxhash--cyan4973/libxxhash",   pkg: "xxHash" }

@@ -1,0 +1,87 @@
+schema: 2
+port: ports/libb2--blake2
+version: "0.98.1"
+version_range: "0.97.0..1.99.99"
+license: "CC0-1.0"
+homepage: "https://github.com/BLAKE2/libb2"
+description: "BLAKE2 cryptographic hash family umbrella (zero-recompile meta over algorithm atoms: headers, blake2s, blake2b, blake2sp, blake2bp, libb2)"
+abi_surface: c
+compat_ring: 1
+default_mode: source
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/libb2--blake2/libb2[mode=external]"]
+    runtime_dependencies: ["ports/libb2--blake2/libb2[mode=external]"]
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/libb2--blake2/libb2[mode=apt]"]
+    runtime_dependencies: ["ports/libb2--blake2/libb2[mode=apt]"]
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/libb2--blake2/libb2[mode=dnf]"]
+    runtime_dependencies: ["ports/libb2--blake2/libb2[mode=dnf]"]
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/libb2--blake2/libb2[mode=brew]"]
+    runtime_dependencies: ["ports/libb2--blake2/libb2[mode=brew]"]
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/recipe[meta]"]
+    consume_dependencies: ["ports/libb2--blake2/libb2[mode=pacman]"]
+    runtime_dependencies: ["ports/libb2--blake2/libb2[mode=pacman]"]
+  source:
+    build_dependencies: ["plugins/recipe[meta]"]
+    runtime_dependencies: []
+features:
+  headers:
+    default: true
+    consume_dependencies: ["ports/libb2--blake2/headers"]
+    description: "Canonical L0 public BLAKE2 header (blake2.h)"
+  blake2s:
+    default: true
+    consume_dependencies: ["ports/libb2--blake2/blake2s"]
+    description: "Atomic BLAKE2s algorithm library"
+  blake2b:
+    default: true
+    consume_dependencies: ["ports/libb2--blake2/blake2b"]
+    description: "Atomic BLAKE2b algorithm library"
+  blake2sp:
+    default: true
+    consume_dependencies: ["ports/libb2--blake2/blake2sp"]
+    description: "Atomic BLAKE2sp tree-hash algorithm library"
+  blake2bp:
+    default: true
+    consume_dependencies: ["ports/libb2--blake2/blake2bp"]
+    description: "Atomic BLAKE2bp tree-hash algorithm library"
+  libb2:
+    default: true
+    consume_dependencies: ["ports/libb2--blake2/libb2"]
+    runtime_dependencies: ["ports/libb2--blake2/libb2"]
+    description: "Thin-assembled standard libb2 (.a/.so)"
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Prefer static library mode"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Prefer shared library mode"

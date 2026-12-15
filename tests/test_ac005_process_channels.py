@@ -3,7 +3,7 @@
 AC-005 Live Compiled C++20 Process, Environment, Pipe-Channel, Process-Group & Stdin Suite
 (`tests/test_ac005_process_channels.py`).
 
-Executes against the REAL compiled C++20 `gcpkg` binary (`/tmp/gcpkg-build/bin/gcpkg`)
+Executes against the REAL compiled C++20 `gcpkg` binary (`/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/build/bin/gcpkg`)
 to verify every single contract of AC-005 (Red Line 1 / #13 / #53 / #72 / #75④ / #81):
   1. Static purity: 0 PTY / 0 business protocol code in `Source/Core/Process.{h,cpp}`;
      `O_NONBLOCK` never set on `STDIN_FILENO`.
@@ -61,17 +61,17 @@ def static_checks() -> None:
 def main() -> None:
     static_checks()
 
-    bin_path = "/tmp/gcpkg-build/bin/gcpkg"
+    bin_path = "/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/build/bin/gcpkg"
     repo_wsl = "/mnt/f/SoftwareDevelop/gcpkg/gcpkg-cnb" if os.name == "nt" else str(ROOT)
 
     chk = run_sh(f"test -x {bin_path} && echo OK || echo MISSING")
     if "OK" not in chk.stdout:
-        print("SKIP: compiled binary /tmp/gcpkg-build/bin/gcpkg not present")
+        print("SKIP: compiled binary /mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/build/bin/gcpkg not present")
         return
 
     script = r"""
 set -euo pipefail
-WORK="/tmp/gcpkg-ac005-test"
+WORK="/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/ac-tests/ac005-test"
 rm -rf "$WORK"
 mkdir -p "$WORK/share/lua" "$WORK/fake_cwd"
 cp -r "__REPO_WSL__/lua/gcpkg" "$WORK/share/lua/gcpkg"
@@ -163,7 +163,7 @@ function M.run(argv)
 
     local sys = gcpkg.sys
     local exec = require("gcpkg.exec")
-    local WORK = "/tmp/gcpkg-ac005-test"
+    local WORK = "/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/ac-tests/ac005-test"
     local selfExe = sys.exe()
     local shareDir = WORK .. "/share"
 

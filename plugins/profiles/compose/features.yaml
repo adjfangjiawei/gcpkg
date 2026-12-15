@@ -15,7 +15,7 @@ plugin:
     - "facts.yaml"
 build_dependencies: []
 runtime_dependencies:
-  - "@os"
-  - "@arch"
-  - "@libc"
-  - "@stdlib"
+  - { id: "@os", visibility: public }
+  - { id: "@arch", visibility: public }
+  - { id: "@libc", visibility: public }
+  - { id: "@stdlib", visibility: public }

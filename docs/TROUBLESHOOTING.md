@@ -19,7 +19,7 @@ gcpkg audit all       # 打印 C++20 完整路径白名单、全部纳管目录�
 gcpkg verify --full
 gcpkg check --ports ./plugins:./sys-ports:./ports
 gcpkg graph <PORT> --ports ./plugins:./sys-ports:./ports
-gcpkg install --formal-test --store /tmp/gcpkg-formal-empty --ports ./plugins:./sys-ports:./ports --all-modes --fault-matrix <PORT>
+gcpkg install --formal-test --store /mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/formal-empty --ports ./plugins:./sys-ports:./ports --all-modes --fault-matrix <PORT>
 
 # 插件诊断命令（安装对应插件后可用）
 gcpkg doctor          # 需 plugins/toolchain/c-toolchain
@@ -65,7 +65,8 @@ gcpkg migrate-info    # 需 plugins/migrate
 | `E_PAGE_SIZE_MISMATCH` | ELF/Mach-O 段对齐 `p_align` 小于目标宿主机页大小（如 Apple Silicon 16K、Android 15 16K、ARM64/PPC64LE 64K） | 使用匹配目标页大小的画像重建，或传入 `-Wl,-z,max-page-size=16384` |
 | `E_REMOTE_ABI_INCOMPATIBLE` / `E_REMOTE_GCPKG_ABI_MISMATCH` | 远端目标 Store 的运行产物、原生 `.so` 插件或待同步 `gcpkg` 本体与远端探测 ABI 不兼容 | 启用 `--build-where=remote`，或按远端目标画像交叉构建后重试 |
 | `E_FEATURE_UNSAT` / `E_PLACEMENT_UNSAT` | 端口特性组合存在不可满足约束（互斥组/冲突），或分布式节点不满足放置谓词 | 运行 `gcpkg features <port>` 检查互斥组，或调整目标节点画像 |
-| `E_SANDBOX_VIOLATION` / `E_PERMISSION_DENIED` / `E_SANDBOX_UNAVAILABLE` | 脚本越权访问沙箱外文件、非渠道插件申请 `fs_read: "*"`、`sandboxed_strict` 无法建立内核隔离屏障，或越权读取 `ctx.secret` | 在 `features.yaml` `permissions:` 中按最小权限声明，或安装目标 OS 沙箱插件 |
+| `E_SANDBOX_VIOLATION` / `E_PERMISSION_DENIED` / `E_SANDBOX_UNAVAILABLE` | 脚本越权访问沙箱外文件、非渠道插件申请 `fs_read: "*"`、申请非常规系统安装目录、`sandboxed_strict` 无法建立内核隔离屏障，或越权读取 `ctx.secret` | 在 `features.yaml` `permissions:` 中按最小权限仅声明常规系统安装目录，或安装目标 OS 沙箱插件 |
+| `E_FORBIDDEN_HOST_DIR` / `E_OUTSIDE_STORE_ACCESS_FORBIDDEN` | 试图访问或申请永久封禁目录（`/tmp`、`/var/tmp`、`/root/.cache`），或未显式声明即访问 `--store` 之外的宿主目录 | 这是不可捕获的致命拦截（C++20 `std::abort()`）：所有非系统构建、缓存与临时文件必须收敛在 `--store` 内；确需访问系统目录须在 `features.yaml` `permissions:` 声明常规系统安装目录（启动时将打印 `[HOST-DIR-ACCESS]` 风险等级警告） |
 | `E_LICENSE_POLICY_DENIED` | 试图安装标记 `nonfree: true` 的专有工具（如 `unrar`） | 显式传入 `--allow-nonfree`，或改用开源替代提供者 |
 | `E_PORT_MISSING_BEHAVIOR_LUA` | `gcpkg check` 发现某端口只有 `features.yaml` 而缺少 `build.lua` 或 `use.lua`/`plugin.lua`/`run.lua` | 按 [EXTENDING.md](EXTENDING.md) 补齐主动行为 Lua 脚本 |
 | `E_ATOMIC_PRUNE_FORBIDDEN` / `E_ATOMIC_MONOLITH_CONFIGURE` / `E_ATOMIC_VENDORED_THIRD_PARTY` / `E_ATOMIC_DUPLICATE_SUBPORT_SRC` / `E_ATOMIC_BLOATED_UNIT` | `gcpkg check --policy atomic` 检出原子子包违规：在 `post_install` 删邻居、调用上游根级大配置脚本、私藏 vendored 第三方库、多子包重复编译同一源文件或粗粒度臃肿单体 | 按 `ports/curl` 功能点尺度基于真实上游源码拆解、剥离第三方为顶级 Port 并使用定向 `extract_paths` + 轻量构建 |

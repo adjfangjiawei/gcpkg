@@ -43,25 +43,42 @@ return {
             end
         end
 
-        local function find_all_binaries(name, extraDirs, strictOnly)
-            local exts = isWin and { "", ".exe", ".cmd", ".bat" } or { "" }
+        local _resolveCache = {}
+        local _hostSearchDirs = nil
+        local function get_host_search_dirs()
+            if _hostSearchDirs ~= nil then return _hostSearchDirs end
+            local out = {}
+            local hostPath = safe_getenv("PATH") or ""
+            for _, d in ipairs(util.split_path_list(hostPath)) do
+                if d ~= "" then out[#out + 1] = d end
+            end
+            if not isWin then
+                for _, d in ipairs({ "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin" }) do
+                    out[#out + 1] = d
+                end
+            end
+            _hostSearchDirs = util.uniq(out)
+            return _hostSearchDirs
+        end
+
+        local function build_search_dirs(extraDirs, strictOnly)
             local searchDirs = {}
             for _, d in ipairs(extraDirs or {}) do
                 if type(d) == "string" and d ~= "" then searchDirs[#searchDirs + 1] = d end
             end
             if not strictOnly then
-                local hostPath = safe_getenv("PATH") or ""
-                for _, d in ipairs(util.split_path_list(hostPath)) do
+                for _, d in ipairs(get_host_search_dirs()) do
                     searchDirs[#searchDirs + 1] = d
                 end
-                if not isWin then
-                    for _, d in ipairs({ "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin" }) do
-                        searchDirs[#searchDirs + 1] = d
-                    end
-                end
             end
+            return util.uniq(searchDirs)
+        end
+
+        local function find_all_binaries(name, extraDirs, strictOnly)
+            local exts = isWin and { "", ".exe", ".cmd", ".bat" } or { "" }
+            local searchDirs = build_search_dirs(extraDirs, strictOnly)
             local found, seenReal = {}, {}
-            for _, dir in ipairs(util.uniq(searchDirs)) do
+            for _, dir in ipairs(searchDirs) do
                 for _, ext in ipairs(exts) do
                     local cand = util.join(dir, name .. ext)
                     if fs.isfile(cand) then
@@ -80,14 +97,27 @@ return {
         end
 
         local function find_binary(name, extraDirs, strictOnly)
-            local all = find_all_binaries(name, extraDirs, strictOnly)
-            return all[1]
+            local exts = isWin and { "", ".exe", ".cmd", ".bat" } or { "" }
+            local searchDirs = build_search_dirs(extraDirs, strictOnly)
+            for _, dir in ipairs(searchDirs) do
+                for _, ext in ipairs(exts) do
+                    local cand = util.join(dir, name .. ext)
+                    if fs.isfile(cand) then
+                        local dirReal = fs.realpath(util.dirname(cand)) or util.dirname(cand)
+                        return util.join(dirReal, util.basename(cand))
+                    end
+                end
+            end
+            return nil
         end
 
         local function probe_bin_version(binPath, spec)
             if type(spec.version_cmd) ~= "table" or #spec.version_cmd == 0 then return nil end
             local cmd = util.deepcopy(spec.version_cmd)
             cmd[1] = binPath
+            if type(scope.register_allowed_exec) == "function" then
+                scope:register_allowed_exec(binPath)
+            end
             local out, code = scope:capture(cmd, { clean_env = true })
             if code == 0 and out then
                 local pat = spec.version_pattern or "(%d+%.%d+[%.%d]*)"
@@ -102,6 +132,16 @@ return {
             spec = spec or {}
             local extOpts = (type(ctx and ctx.ext_opts) == "table") and ctx.ext_opts or {}
             local verReqs = (type(ctx and ctx.version_reqs) == "table") and ctx.version_reqs or {}
+            local cacheKey = util.canonical_hash("gcpkg.ext_probe.v1", {
+                port_id = tostring(ctx and ctx.port_id or ""),
+                ext_opts = extOpts,
+                ver_reqs = verReqs,
+                spec = spec,
+            })
+            local cached = _resolveCache[cacheKey]
+            if cached and cached.installed == true then
+                return cached
+            end
             local searchDirs = {}
             local strictSearch = false
 
@@ -155,30 +195,43 @@ return {
                     local sib = find_all_binaries(bName, { dirReal }, true)
                     if #sib > 0 then return sib[1] end
                 end
-                local cands = find_all_binaries(bName, searchDirs, strictSearch)
-                if #cands == 0 then return nil end
                 local verTarget = (type(spec.version_cmd) == "table" and #spec.version_cmd > 0) and spec.version_cmd[1] or nil
-                local shouldProbeVer = (#verReqs > 0) and verTarget ~= nil
-                    and (verTarget == bName or (verTarget == "@first" and isPrimary))
-                if not shouldProbeVer then
+                local effRange = spec.version_range or (ctx and ctx.doc and ctx.doc.version_range) or nil
+                local needsVerProbe = verTarget ~= nil and (verTarget == bName or (verTarget == "@first" and isPrimary))
+                    and (#verReqs > 0 or effRange ~= nil)
+                if not needsVerProbe then
                     if not isPrimary and primaryDir then
-                        local sib = find_all_binaries(bName, { primaryDir }, true)
-                        if #sib > 0 then return sib[1] end
+                        local sib = find_binary(bName, { primaryDir }, true)
+                        if sib then return sib end
                     end
-                    return cands[1]
+                    return find_binary(bName, searchDirs, strictSearch)
                 end
-                local bestPath, bestVer = nil, nil
+                -- Priority-ordered early-exit version probe: check directories in precedence order
+                -- (`spec.search_dirs` -> `$PATH` -> standard dirs) and return the first candidate
+                -- satisfying `verReqs` & `effRange` without scanning all remaining PATH entries!
+                local exts = isWin and { "", ".exe", ".cmd", ".bat" } or { "" }
+                local dirs = build_search_dirs(searchDirs, strictSearch)
+                local seenReal = {}
                 local seenSummary = {}
-                for _, cp in ipairs(cands) do
-                    local pv = probe_bin_version(cp, spec)
-                    seenSummary[#seenSummary + 1] = cp .. "=" .. tostring(pv or "?")
-                    if pv and version.satisfies_all(pv, verReqs) then
-                        if not bestVer or version.compare(pv, bestVer) > 0 then
-                            bestPath, bestVer = cp, pv
+                for _, dir in ipairs(dirs) do
+                    for _, ext in ipairs(exts) do
+                        local cand = util.join(dir, bName .. ext)
+                        if fs.isfile(cand) then
+                            local dirReal = fs.realpath(util.dirname(cand)) or util.dirname(cand)
+                            local cp = util.join(dirReal, util.basename(cand))
+                            if not seenReal[cp] then
+                                seenReal[cp] = true
+                                local pv = probe_bin_version(cp, spec)
+                                seenSummary[#seenSummary + 1] = cp .. "=" .. tostring(pv or "?")
+                                local okReqs = pv and (#verReqs == 0 or version.satisfies_all(pv, verReqs))
+                                local okRange = pv and (not effRange or version.satisfies(pv, effRange))
+                                if okReqs and okRange then
+                                    return cp, pv
+                                end
+                            end
                         end
                     end
                 end
-                if bestPath then return bestPath, bestVer end
                 return nil, nil, seenSummary
             end
 
@@ -212,14 +265,55 @@ return {
 
             if type(spec.any_of_binaries) == "table" and #spec.any_of_binaries > 0 then
                 local foundAny = false
-                for idx, bName in ipairs(spec.any_of_binaries) do
-                    local realPath, pv, seen = pick_binary(bName, idx == 1 and not foundAny)
+                if type(extOpts.ext_bin) == "string" and extOpts.ext_bin ~= "" then
+                    local realPath, pv, seen = pick_binary(spec.any_of_binaries[1], true)
                     if realPath then
-                        binMap[bName] = realPath
+                        binMap[spec.any_of_binaries[1]] = realPath
+                        if not primaryDir then primaryDir = util.dirname(realPath) end
                         if pv and not probedBestVer then probedBestVer = pv end
                         foundAny = true
                     elseif seen then
                         for _, s in ipairs(seen) do mismatchedDesc[#mismatchedDesc + 1] = s end
+                    end
+                else
+                    -- Directory-ordered search respects `$PATH` precedence (e.g. Homebrew `gtar` before `/usr/bin/tar`)
+                    -- while stopping as soon as a matching binary is found instead of scanning missing aliases across all PATH dirs!
+                    local exts = isWin and { "", ".exe", ".cmd", ".bat" } or { "" }
+                    local dirs = build_search_dirs(searchDirs, strictSearch)
+                    local effRange = spec.version_range or (ctx and ctx.doc and ctx.doc.version_range) or nil
+                    local verTarget = (type(spec.version_cmd) == "table" and #spec.version_cmd > 0) and spec.version_cmd[1] or nil
+                    for _, dir in ipairs(dirs) do
+                        for _, bName in ipairs(spec.any_of_binaries) do
+                            for _, ext in ipairs(exts) do
+                                local cand = util.join(dir, bName .. ext)
+                                if fs.isfile(cand) then
+                                    local dirReal = fs.realpath(util.dirname(cand)) or util.dirname(cand)
+                                    local cp = util.join(dirReal, util.basename(cand))
+                                    local needProbe = verTarget ~= nil and (#verReqs > 0 or effRange ~= nil)
+                                    if needProbe then
+                                        local pv = probe_bin_version(cp, spec)
+                                        local okReqs = pv and (#verReqs == 0 or version.satisfies_all(pv, verReqs))
+                                        local okRange = pv and (not effRange or version.satisfies(pv, effRange))
+                                        if okReqs and okRange then
+                                            binMap[bName] = cp
+                                            if not primaryDir then primaryDir = dirReal end
+                                            probedBestVer = pv
+                                            foundAny = true
+                                            break
+                                        else
+                                            mismatchedDesc[#mismatchedDesc + 1] = cp .. "=" .. tostring(pv or "?")
+                                        end
+                                    else
+                                        binMap[bName] = cp
+                                        if not primaryDir then primaryDir = dirReal end
+                                        foundAny = true
+                                        break
+                                    end
+                                end
+                            end
+                            if foundAny then break end
+                        end
+                        if foundAny then break end
                     end
                 end
                 if not foundAny then
@@ -236,8 +330,25 @@ return {
                 end
             end
 
-            for _, bName in ipairs(spec.optional_binaries_list or {}) do
-                local realPath = find_binary(bName, searchDirs, strictSearch)
+            local optBinList = {}
+            if type(spec.optional_binaries_list) == "table" then
+                for _, b in ipairs(spec.optional_binaries_list) do optBinList[#optBinList + 1] = b end
+            end
+            if type(spec.optional_binaries) == "table" then
+                for _, b in ipairs(spec.optional_binaries) do optBinList[#optBinList + 1] = b end
+            end
+            local optSearchDirs = {}
+            if primaryDir then optSearchDirs[#optSearchDirs + 1] = primaryDir end
+            for _, d in ipairs(searchDirs) do optSearchDirs[#optSearchDirs + 1] = d end
+            if not isWin and not strictSearch then
+                for _, d in ipairs({ "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin" }) do
+                    optSearchDirs[#optSearchDirs + 1] = d
+                end
+            end
+            optSearchDirs = util.uniq(optSearchDirs)
+            local optStrict = (primaryDir ~= nil) and (not isWin)
+            for _, bName in ipairs(optBinList) do
+                local realPath = find_binary(bName, optSearchDirs, optStrict or strictSearch)
                 if realPath then binMap[bName] = realPath end
             end
             if spec.require_at_least_one == true and next(binMap) == nil then
@@ -278,7 +389,7 @@ return {
                     if not primaryDigest then primaryDigest = d end
                 end
             end
-            return {
+            local res = {
                 installed = true,
                 sdk_root = sdkRoot,
                 bin_map = binMap,
@@ -288,6 +399,8 @@ return {
                 primary_digest = primaryDigest,
                 digests = binDigests,
             }
+            _resolveCache[cacheKey] = res
+            return res
         end
 
         -- Read-only Stage-0 host binary/SDK binding with multi-instance external coexistence.

@@ -20,6 +20,7 @@ modes:
     runtime_dependencies: []
     probe:
       any_of_binaries: ["gtar", "tar"]
+      optional_binaries: ["gzip", "bzip2", "xz", "zstd"]
       version_cmd: ["@first", "--version"]
       version_pattern: "tar %(GNU tar%) (%d+%.%d+)"
   source:

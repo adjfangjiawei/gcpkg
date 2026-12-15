@@ -24,6 +24,7 @@ binary_candidates:
 
 default_max_bytes: 4294967296
 default_max_files: 200000
+default_max_depth: 32
 stage_dir_prefix: ".gcpkg-7z-stage-"
 list_separator: "----------"
 list_args: ["l", "-slt", "-bd", "--"]

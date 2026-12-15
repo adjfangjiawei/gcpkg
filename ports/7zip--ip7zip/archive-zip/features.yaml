@@ -29,7 +29,7 @@ modes:
         - "*/CPP/7zip/Archive/Zip/ZipRegister.cpp"
     build_dependencies:
       - "plugins/acquire/http-tar"
-      - "plugins/systems/cmake"
+      - "plugins/systems/cc"
       - "plugins/toolchain/c-toolchain"
       - "plugins/recipe"
     consume_dependencies:

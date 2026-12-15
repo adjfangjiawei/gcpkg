@@ -15,7 +15,7 @@ plugin:
     - "facts.yaml"
 build_dependencies: []
 runtime_dependencies:
-  - "@profile"
+  - { id: "@profile", visibility: public }
   - "@c-driver"
   - "plugins/toolchain/compdb"
 features:

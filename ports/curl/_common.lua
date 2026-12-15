@@ -372,7 +372,7 @@ function M.config()
                     min_matches = 1,
                     max_matches = 1,
                 },
-            }, { port = ctx.name })
+            }, { port = ctx.name, fs = ctx.fs })
 
             local lic = util.join(srcDir, "COPYING")
             if fs.isfile(lic) then
@@ -639,7 +639,7 @@ function M.libcurl()
             local extLibs, rpathDeps, findDeps, linkTargets, pcReqs = {}, {}, {}, {}, {}
             local function add_ext(dep, libNames, defPkg, defTgt, defPc)
                 if not dep then return end
-                local p = assert(atomic.find_dep_lib(dep, libNames), "curl/libcurl: missing library for " .. tostring(dep.name or defPkg))
+                local p = assert(atomic.find_dep_lib(dep, libNames, { fs = ctx.fs }), "curl/libcurl: missing library for " .. tostring(dep.name or defPkg))
                 extLibs[#extLibs + 1] = p
                 local inc = first_inc(dep)
                 if inc then glueIncDirs[#glueIncDirs + 1] = inc end
@@ -725,7 +725,7 @@ function M.libcurl()
             end
             if #patchRules > 0 then
                 local patchedUrl = util.join(ctx.build_dir, "glue-src", "url.c")
-                atomic.patch_file_anchors(urlSrc, patchedUrl, patchRules, { port = ctx.name })
+                atomic.patch_file_anchors(urlSrc, patchedUrl, patchRules, { port = ctx.name, fs = ctx.fs })
                 urlSrc = patchedUrl
             end
 
@@ -742,7 +742,7 @@ function M.libcurl()
                 local dm = ctx.dep("ports/curl/" .. atomName)
                 if dm then
                     local libBase = "curl_" .. atomName:gsub("%-", "_")
-                    atomArchives[#atomArchives + 1] = assert(atomic.find_dep_lib(dm, { libBase }, { static_only = true }), "missing archive for curl/" .. atomName)
+                    atomArchives[#atomArchives + 1] = assert(atomic.find_dep_lib(dm, { libBase }, { static_only = true, fs = ctx.fs }), "missing archive for curl/" .. atomName)
                 end
             end
 
@@ -928,14 +928,14 @@ function M.cli()
             end
 
             local linkLibs, rpathDeps = {}, {}
-            local libcurlPath = assert(atomic.find_dep_lib(libDep, { "curl" }), "curl/cli: missing libcurl")
-            local curlxPath = assert(atomic.find_dep_lib(curlxDep, { "curl_curlx" }, { static_only = true }), "curl/cli: missing curlx")
+            local libcurlPath = assert(atomic.find_dep_lib(libDep, { "curl" }, { fs = ctx.fs }), "curl/cli: missing libcurl")
+            local curlxPath = assert(atomic.find_dep_lib(curlxDep, { "curl_curlx" }, { static_only = true, fs = ctx.fs }), "curl/cli: missing curlx")
             linkLibs[#linkLibs + 1] = libcurlPath
             linkLibs[#linkLibs + 1] = curlxPath
             if libDep.scope ~= "system" and libDep.key then rpathDeps[#rpathDeps + 1] = libDep.key end
             for _, dm in ipairs(atomic.collect_link_closure(ctx, { libDep })) do
                 if dm.key ~= libDep.key and dm.key ~= curlxDep.key and dm.exports_link_artifacts ~= false and #(dm.libs or {}) > 0 then
-                    local lp = atomic.find_dep_lib(dm, dm.libs)
+                    local lp = atomic.find_dep_lib(dm, dm.libs, { fs = ctx.fs })
                     if lp then linkLibs[#linkLibs + 1] = lp end
                     if dm.scope ~= "system" and dm.key then rpathDeps[#rpathDeps + 1] = dm.key end
                 end

@@ -1,5 +1,5 @@
 /* Exact 26.06 C/Blake2.h bridge delegating to external libb2 (ZERO vendored C/Blake2s.c) */
-#include "Blake2.h"
+#include "C/Blake2.h"
 #include <blake2.h>
 #include <stdlib.h>
 #include <string.h>

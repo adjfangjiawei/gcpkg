@@ -1,0 +1,36 @@
+# Verified literal anchors for xxHash v0.8.4 single-header algorithm decomposition (§7.0.4).
+# Introduces `#ifndef XXH_NO_XXH32` and `#ifndef XXH_NO_XXH64` guards so xxh32, xxh64, xxh3
+# compile & export strictly disjoint symbols (ZERO duplicate symbols, fail-closed E_PATCH_APPLY_FAILED).
+schema: 1
+source_file: "xxhash.h"
+extra_copy_files: ["xxh3.h"]
+tu_lines:
+  - "#define XXH_STATIC_LINKING_ONLY"
+  - "#define XXH_IMPLEMENTATION"
+  - '#include "xxhash.h"'
+rules:
+  - desc: "guard XXH_versionNumber with XXH_NO_XXH32"
+    find: "XXH_PUBLIC_API unsigned XXH_versionNumber (void) { return XXH_VERSION_NUMBER; }"
+    replace: "#ifndef XXH_NO_XXH32\nXXH_PUBLIC_API unsigned XXH_versionNumber (void) { return XXH_VERSION_NUMBER; }\n#endif /* !XXH_NO_XXH32 */"
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard XXH32 implementation start with XXH_NO_XXH32 (keeping XXH_PRIME32_* and XXH_get32bits visible to XXH64/XXH3)"
+    find: "XXH_FORCE_INLINE void\nXXH32_initAccs(xxh_u32 *acc, xxh_u32 seed)"
+    replace: "#ifndef XXH_NO_XXH32\nXXH_FORCE_INLINE void\nXXH32_initAccs(xxh_u32 *acc, xxh_u32 seed)"
+    min_matches: 1
+    max_matches: 1
+  - desc: "close XXH32 implementation guard after XXH32_hashFromCanonical"
+    find: "XXH_PUBLIC_API XXH32_hash_t XXH32_hashFromCanonical(const XXH32_canonical_t* src)\n{\n    return XXH_readBE32(src);\n}"
+    replace: "XXH_PUBLIC_API XXH32_hash_t XXH32_hashFromCanonical(const XXH32_canonical_t* src)\n{\n    return XXH_readBE32(src);\n}\n#endif /* !XXH_NO_XXH32 */"
+    min_matches: 1
+    max_matches: 1
+  - desc: "guard XXH64 public functions with XXH_NO_XXH64 (keeping XXH64_avalanche/XXH_PRIME64_* visible to XXH3)"
+    find: "XXH_PUBLIC_API XXH64_hash_t XXH64 (XXH_NOESCAPE const void* input, size_t len, XXH64_hash_t seed)"
+    replace: "#ifndef XXH_NO_XXH64\nXXH_PUBLIC_API XXH64_hash_t XXH64 (XXH_NOESCAPE const void* input, size_t len, XXH64_hash_t seed)"
+    min_matches: 1
+    max_matches: 1
+  - desc: "close XXH64 public functions guard after XXH64_hashFromCanonical"
+    find: "XXH_PUBLIC_API XXH64_hash_t XXH64_hashFromCanonical(XXH_NOESCAPE const XXH64_canonical_t* src)\n{\n    return XXH_readBE64(src);\n}"
+    replace: "XXH_PUBLIC_API XXH64_hash_t XXH64_hashFromCanonical(XXH_NOESCAPE const XXH64_canonical_t* src)\n{\n    return XXH_readBE64(src);\n}\n#endif /* !XXH_NO_XXH64 */"
+    min_matches: 1
+    max_matches: 1

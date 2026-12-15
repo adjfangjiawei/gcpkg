@@ -3,7 +3,7 @@
 AC-018 Live Compiled C++20 Multi-VM Scheduler & Non-thread_safe Main-VM Routing Suite
 (`tests/test_ac018_multivm_scheduler.py`).
 
-Executes against the REAL compiled C++20 `gcpkg` binary (`/tmp/gcpkg-build/bin/gcpkg`)
+Executes against the REAL compiled C++20 `gcpkg` binary (`/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/build/bin/gcpkg`)
 to verify AC-018 (Boundary #17 / #58):
   1. `Scheduler.cpp` sets `_G.GCPKG_WORKER_VM = true` in every Worker VM and initializes
      `gcpkg.worker_init.init(shared)` with `store_root`, `allow_roots`, and `manifest_keys`
@@ -38,7 +38,7 @@ def run_sh(script: str) -> subprocess.CompletedProcess:
 
 
 def main() -> None:
-    bin_path = "/tmp/gcpkg-build/bin/gcpkg"
+    bin_path = "/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/build/bin/gcpkg"
     repo_wsl = "/mnt/f/SoftwareDevelop/gcpkg/gcpkg-cnb" if os.name == "nt" else str(ROOT)
     chk = run_sh(f"test -x {bin_path} && echo OK || echo MISSING")
     if "OK" not in chk.stdout:
@@ -47,7 +47,7 @@ def main() -> None:
 
     script = r"""
 set -euo pipefail
-WORK="/tmp/gcpkg-ac018-test"
+WORK="/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/ac-tests/ac018-test"
 rm -rf "$WORK"
 mkdir -p "$WORK/share/lua" "$WORK/store" "$WORK/ports"
 cp -r "__REPO_WSL__/lua/gcpkg" "$WORK/share/lua/gcpkg"
@@ -139,7 +139,7 @@ function M.run(argv)
     local port = require("gcpkg.port")
     local store = require("gcpkg.store")
     local paths = require("gcpkg.paths")
-    local WORK = "/tmp/gcpkg-ac018-test"
+    local WORK = "/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/ac-tests/ac018-test"
     local st = store.new(WORK .. "/store")
     paths.configure(st.root)
 

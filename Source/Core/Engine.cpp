@@ -20,14 +20,18 @@
 #include <cerrno>
 #include <chrono>
 #include <cmath>
+#include <condition_variable>
 #include <csignal>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <limits>
+#include <map>
 #include <mutex>
+#include <shared_mutex>
 #include <string>
 #include <thread>
 #include <unordered_map>
@@ -70,6 +74,491 @@ namespace {
 char kEnvKey = 0;
 char kLoadedKey = 0;
 std::mutex g_logMutex;
+bool g_ttyTraceLineActive = false;
+
+std::FILE* openUtf8File(const char* path, const char* mode);
+bool readAllUtf8File(const char* path, std::string& out);
+
+// ---------------------------------------------------------------- process-wide sound file caches ---
+// 1. Stat-validated SHA-256 cache (keyed by path; always re-verifies size + mtime + inode via ::stat).
+// 2. Immutable committed `<store>/pkg/<key>/share/gcpkg/*` text cache (per §8.11 Contract 1; invalidated
+//    immediately on any in-process write/append/rm/rename/copy touching that path or prefix).
+struct Sha256StatEntry {
+    int64_t size = -1;
+    int64_t mtimeSec = 0;
+    int64_t mtimeNsec = 0;
+    uint64_t ino = 0;
+    std::string hex;
+};
+std::shared_mutex g_sha256CacheMu;
+std::unordered_map<std::string, Sha256StatEntry> g_sha256Cache;
+
+std::shared_mutex g_immutableTextMu;
+std::unordered_map<std::string, std::string> g_immutableTextCache;
+
+bool isImmutablePkgSharePath(const std::string& p) {
+    if (p.empty()) return false;
+    return p.find("/pkg/") != std::string::npos &&
+           p.find("/share/gcpkg/") != std::string::npos &&
+           p.find("/.stage-") == std::string::npos &&
+           p.find("/.old-") == std::string::npos;
+}
+
+void invalidateFileCachesFor(const std::string& rawPath, bool isTreeMutation) {
+    if (rawPath.empty()) return;
+    std::string norm = rawPath;
+    for (char& c : norm) if (c == '\\') c = '/';
+    while (norm.size() > 1 && norm.back() == '/') norm.pop_back();
+    auto matches = [&](const std::string& k) -> bool {
+        if (k == norm) return true;
+        if (!isTreeMutation) return false;
+        return k.size() > norm.size() && k.compare(0, norm.size(), norm) == 0 && k[norm.size()] == '/';
+    };
+    {
+        std::unique_lock<std::shared_mutex> lk(g_sha256CacheMu);
+        if (!g_sha256Cache.empty()) {
+            if (!isTreeMutation) {
+                g_sha256Cache.erase(norm);
+                if (rawPath != norm) g_sha256Cache.erase(rawPath);
+            } else {
+                for (auto it = g_sha256Cache.begin(); it != g_sha256Cache.end(); ) {
+                    if (matches(it->first)) it = g_sha256Cache.erase(it);
+                    else ++it;
+                }
+            }
+        }
+    }
+    if (isTreeMutation || isImmutablePkgSharePath(norm)) {
+        std::unique_lock<std::shared_mutex> lk(g_immutableTextMu);
+        if (!g_immutableTextCache.empty()) {
+            if (!isTreeMutation) {
+                g_immutableTextCache.erase(norm);
+                if (rawPath != norm) g_immutableTextCache.erase(rawPath);
+            } else {
+                for (auto it = g_immutableTextCache.begin(); it != g_immutableTextCache.end(); ) {
+                    if (matches(it->first)) it = g_immutableTextCache.erase(it);
+                    else ++it;
+                }
+            }
+        }
+    }
+}
+
+bool readFileMaybeImmutableCached(const std::string& path, std::string& out) {
+    if (isImmutablePkgSharePath(path)) {
+        {
+            std::shared_lock<std::shared_mutex> lk(g_immutableTextMu);
+            auto it = g_immutableTextCache.find(path);
+            if (it != g_immutableTextCache.end()) {
+                out = it->second;
+                return true;
+            }
+        }
+        if (!readAllUtf8File(path.c_str(), out)) return false;
+        if (out.size() <= 2u * 1024u * 1024u) {
+            std::unique_lock<std::shared_mutex> lk(g_immutableTextMu);
+            if (g_immutableTextCache.size() > 4096) g_immutableTextCache.clear();
+            g_immutableTextCache[path] = out;
+        }
+        return true;
+    }
+    return readAllUtf8File(path.c_str(), out);
+}
+
+bool cachedSha256File(const std::string& path, std::string& outHex) {
+#if defined(_WIN32)
+    struct _stat64 st {};
+    std::wstring wp = utf8ToWide(path.c_str());
+    int rc = wp.empty() ? ::_stat64(path.c_str(), &st) : ::_wstat64(wp.c_str(), &st);
+    if (rc == 0 && (st.st_mode & _S_IFREG)) {
+        int64_t sz = static_cast<int64_t>(st.st_size);
+        int64_t mt = static_cast<int64_t>(st.st_mtime);
+        {
+            std::shared_lock<std::shared_mutex> lk(g_sha256CacheMu);
+            auto it = g_sha256Cache.find(path);
+            if (it != g_sha256Cache.end() && it->second.size == sz && it->second.mtimeSec == mt) {
+                outHex = it->second.hex;
+                return true;
+            }
+        }
+        if (!Sha256::hashFile(path, outHex)) return false;
+        std::unique_lock<std::shared_mutex> lk(g_sha256CacheMu);
+        if (g_sha256Cache.size() > 16384) g_sha256Cache.clear();
+        g_sha256Cache[path] = Sha256StatEntry{sz, mt, 0, 0, outHex};
+        return true;
+    }
+    return Sha256::hashFile(path, outHex);
+#else
+    struct stat st {};
+    if (::stat(path.c_str(), &st) == 0 && S_ISREG(st.st_mode)) {
+        int64_t sz = static_cast<int64_t>(st.st_size);
+        int64_t mtSec = static_cast<int64_t>(st.st_mtime);
+#if defined(__APPLE__)
+        int64_t mtNsec = static_cast<int64_t>(st.st_mtimespec.tv_nsec);
+#else
+        int64_t mtNsec = static_cast<int64_t>(st.st_mtim.tv_nsec);
+#endif
+        uint64_t ino = static_cast<uint64_t>(st.st_ino);
+        {
+            std::shared_lock<std::shared_mutex> lk(g_sha256CacheMu);
+            auto it = g_sha256Cache.find(path);
+            if (it != g_sha256Cache.end() &&
+                it->second.size == sz &&
+                it->second.mtimeSec == mtSec &&
+                it->second.mtimeNsec == mtNsec &&
+                it->second.ino == ino) {
+                outHex = it->second.hex;
+                return true;
+            }
+        }
+        if (!Sha256::hashFile(path, outHex)) return false;
+        std::unique_lock<std::shared_mutex> lk(g_sha256CacheMu);
+        if (g_sha256Cache.size() > 16384) g_sha256Cache.clear();
+        g_sha256Cache[path] = Sha256StatEntry{sz, mtSec, mtNsec, ino, outHex};
+        return true;
+    }
+    return Sha256::hashFile(path, outHex);
+#endif
+}
+
+// ---------------------------------------------------------------- real-time CPU & live trace ---
+struct CpuSample {
+    double wallSec = 0.0;
+    double selfCpuSec = 0.0;
+    double childCpuSec = 0.0;
+    int liveChildren = 0;
+    double rssMb = 0.0;
+};
+
+struct CpuUsageSnapshot {
+    double treeCpuPct = 0.0;
+    double selfCpuPct = 0.0;
+    double childCpuPct = 0.0;
+    int liveChildren = 0;
+    double rssMb = 0.0;
+    int64_t uptimeMs = 0;
+};
+
+struct ActiveTraceSlot {
+    std::string node;
+    std::string phase;
+    std::string detail;
+    int64_t startedMs = 0;
+    int64_t phaseStartedMs = 0;
+};
+
+struct TraceState {
+    std::mutex mu;
+    std::condition_variable cv;
+    bool enabled = false;
+    bool verbosePhases = false;
+    bool monitorRunning = false;
+    int intervalMs = 1000;
+    int64_t startMs = 0;
+    int doneCount = 0;
+    int totalCount = 0;
+    int lowCpuStreak = 0;
+    std::string jsonlPath;
+    std::map<std::string, ActiveTraceSlot> slots;
+    std::unordered_map<std::thread::id, std::string> threadSlot;
+    CpuSample lastCpu;
+    bool hasLastCpu = false;
+    std::thread monitorThread;
+};
+
+TraceState g_trace;
+
+int64_t steadyNowMs() {
+    using namespace std::chrono;
+    return duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
+}
+
+double steadyNowSec() {
+    using namespace std::chrono;
+    return duration<double>(steady_clock::now().time_since_epoch()).count();
+}
+
+#if !defined(_WIN32) && (defined(__linux__) || defined(__ANDROID__))
+bool parseProcStatLine(const std::string& line, int& ppidOut, uint64_t& utimeOut, uint64_t& stimeOut,
+                       uint64_t& cutimeOut, uint64_t& cstimeOut) {
+    std::size_t rparen = line.rfind(')');
+    if (rparen == std::string::npos || rparen + 2 >= line.size()) return false;
+    const char* p = line.c_str() + rparen + 2;
+    // Fields after ') ': state(3) ppid(4) pgrp(5) session(6) tty_nr(7) tpgid(8) flags(9)
+    // minflt(10) cminflt(11) majflt(12) cmajflt(13) utime(14) stime(15) cutime(16) cstime(17)
+    char state = 0;
+    int ppid = 0, pgrp = 0, sess = 0, tty = 0, tpgid = 0;
+    unsigned long flags = 0, minflt = 0, cminflt = 0, majflt = 0, cmajflt = 0;
+    unsigned long long ut = 0, st = 0, cut = 0, cst = 0;
+    int got = std::sscanf(p, "%c %d %d %d %d %d %lu %lu %lu %lu %lu %llu %llu %llu %llu",
+                          &state, &ppid, &pgrp, &sess, &tty, &tpgid, &flags,
+                          &minflt, &cminflt, &majflt, &cmajflt, &ut, &st, &cut, &cst);
+    if (got < 15) return false;
+    ppidOut = ppid;
+    utimeOut = static_cast<uint64_t>(ut);
+    stimeOut = static_cast<uint64_t>(st);
+    cutimeOut = static_cast<uint64_t>(cut);
+    cstimeOut = static_cast<uint64_t>(cst);
+    return true;
+}
+#endif
+
+CpuSample sampleProcessTreeCpu() {
+    CpuSample s;
+    s.wallSec = steadyNowSec();
+#if defined(_WIN32)
+    FILETIME ct{}, et{}, kt{}, ut{};
+    if (GetProcessTimes(GetCurrentProcess(), &ct, &et, &kt, &ut)) {
+        ULARGE_INTEGER k{}, u{};
+        k.LowPart = kt.dwLowDateTime; k.HighPart = kt.dwHighDateTime;
+        u.LowPart = ut.dwLowDateTime; u.HighPart = ut.dwHighDateTime;
+        s.selfCpuSec = static_cast<double>(k.QuadPart + u.QuadPart) * 1e-7;
+    }
+#elif defined(__linux__) || defined(__ANDROID__)
+    long clkTck = ::sysconf(_SC_CLK_TCK);
+    if (clkTck <= 0) clkTck = 100;
+    long pageSz = ::sysconf(_SC_PAGESIZE);
+    if (pageSz <= 0) pageSz = 4096;
+    const int myPid = static_cast<int>(::getpid());
+
+    // Read self stat (utime, stime, plus reaped children cutime, cstime).
+    std::string selfLine;
+    int selfPpid = 0;
+    uint64_t selfUt = 0, selfSt = 0, selfCut = 0, selfCst = 0;
+    if (readAllUtf8File("/proc/self/stat", selfLine) &&
+        parseProcStatLine(selfLine, selfPpid, selfUt, selfSt, selfCut, selfCst)) {
+        s.selfCpuSec = static_cast<double>(selfUt + selfSt) / static_cast<double>(clkTck);
+        s.childCpuSec = static_cast<double>(selfCut + selfCst) / static_cast<double>(clkTck);
+    }
+
+    // Read self RSS from /proc/self/statm
+    std::string statmLine;
+    if (readAllUtf8File("/proc/self/statm", statmLine)) {
+        unsigned long long szPages = 0, rssPages = 0;
+        if (std::sscanf(statmLine.c_str(), "%llu %llu", &szPages, &rssPages) == 2) {
+            s.rssMb = static_cast<double>(rssPages) * static_cast<double>(pageSz) / (1024.0 * 1024.0);
+        }
+    }
+
+    // Scan /proc/<pid>/stat for all live descendant processes so active clang/tar/curl CPU is included in real time!
+    struct ProcEntry { int ppid = 0; uint64_t cpuTicks = 0; };
+    std::unordered_map<int, ProcEntry> procs;
+    std::error_code ec;
+    for (const auto& entry : fs::directory_iterator("/proc", ec)) {
+        if (ec) break;
+        std::string name = entry.path().filename().string();
+        if (name.empty() || !std::isdigit(static_cast<unsigned char>(name[0]))) continue;
+        int pid = std::atoi(name.c_str());
+        if (pid <= 0 || pid == myPid) continue;
+        std::string pLine;
+        std::string statPath = "/proc/" + name + "/stat";
+        if (!readAllUtf8File(statPath.c_str(), pLine)) continue;
+        int ppid = 0;
+        uint64_t ut = 0, st = 0, cut = 0, cst = 0;
+        if (parseProcStatLine(pLine, ppid, ut, st, cut, cst)) {
+            procs[pid] = ProcEntry{ppid, ut + st};
+        }
+    }
+    // Walk ancestor chain up to 8 hops to identify all descendants of myPid.
+    uint64_t liveChildTicks = 0;
+    int liveCount = 0;
+    for (const auto& kv : procs) {
+        int cur = kv.second.ppid;
+        for (int hop = 0; hop < 8 && cur > 1; ++hop) {
+            if (cur == myPid) {
+                liveChildTicks += kv.second.cpuTicks;
+                liveCount++;
+                break;
+            }
+            auto it = procs.find(cur);
+            if (it == procs.end()) break;
+            cur = it->second.ppid;
+        }
+    }
+    s.childCpuSec += static_cast<double>(liveChildTicks) / static_cast<double>(clkTck);
+    s.liveChildren = liveCount;
+#endif
+    return s;
+}
+
+CpuUsageSnapshot computeCpuUsageLocked() {
+    CpuSample cur = sampleProcessTreeCpu();
+    CpuUsageSnapshot snap;
+    snap.liveChildren = cur.liveChildren;
+    snap.rssMb = cur.rssMb;
+    int64_t nowMs = steadyNowMs();
+    if (g_trace.startMs == 0) g_trace.startMs = nowMs;
+    snap.uptimeMs = nowMs - g_trace.startMs;
+    if (g_trace.hasLastCpu) {
+        double dt = cur.wallSec - g_trace.lastCpu.wallSec;
+        if (dt >= 0.02) {
+            double dSelf = std::max(0.0, cur.selfCpuSec - g_trace.lastCpu.selfCpuSec);
+            double dChild = std::max(0.0, cur.childCpuSec - g_trace.lastCpu.childCpuSec);
+            snap.selfCpuPct = (dSelf / dt) * 100.0;
+            snap.childCpuPct = (dChild / dt) * 100.0;
+            snap.treeCpuPct = snap.selfCpuPct + snap.childCpuPct;
+            g_trace.lastCpu = cur;
+        }
+    } else {
+        g_trace.lastCpu = cur;
+        g_trace.hasLastCpu = true;
+    }
+    return snap;
+}
+
+bool stderrIsTty() {
+#if defined(_WIN32)
+    return _isatty(_fileno(stderr)) != 0;
+#else
+    return ::isatty(STDERR_FILENO) != 0;
+#endif
+}
+
+void clearTtyTraceLineUnderLogMutex() {
+    if (g_ttyTraceLineActive) {
+        std::fprintf(stderr, "\r\033[K");
+        std::fflush(stderr);
+        g_ttyTraceLineActive = false;
+    }
+}
+
+void appendTraceJsonlLocked(const std::string& jsonLine) {
+    if (g_trace.jsonlPath.empty() || isFormalNoExecMode()) return;
+    std::FILE* fp = openUtf8File(g_trace.jsonlPath.c_str(), "ab");
+    if (!fp) return;
+    std::fwrite(jsonLine.data(), 1, jsonLine.size(), fp);
+    std::fwrite("\n", 1, 1, fp);
+    std::fclose(fp);
+}
+
+std::string jsonEsc(const std::string& s) {
+    std::string out;
+    out.reserve(s.size() + 8);
+    for (unsigned char c : s) {
+        switch (c) {
+            case '"': out += "\\\""; break;
+            case '\\': out += "\\\\"; break;
+            case '\n': out += "\\n"; break;
+            case '\r': out += "\\r"; break;
+            case '\t': out += "\\t"; break;
+            default:
+                if (c < 0x20) {
+                    char buf[8];
+                    std::snprintf(buf, sizeof(buf), "\\u%04x", c);
+                    out += buf;
+                } else {
+                    out.push_back(static_cast<char>(c));
+                }
+        }
+    }
+    return out;
+}
+
+void emitLiveTraceStatusLocked(const CpuUsageSnapshot& snap) {
+    if (g_trace.slots.empty()) return;
+    int64_t nowMs = steadyNowMs();
+    double elapsedSec = static_cast<double>(snap.uptimeMs) / 1000.0;
+    bool anySlow = false;
+    std::string activeDesc;
+    int shown = 0;
+    for (const auto& kv : g_trace.slots) {
+        const auto& sl = kv.second;
+        double nodeSec = static_cast<double>(std::max<int64_t>(0, nowMs - sl.startedMs)) / 1000.0;
+        double phaseSec = static_cast<double>(std::max<int64_t>(0, nowMs - sl.phaseStartedMs)) / 1000.0;
+        if (nodeSec >= 3.0) anySlow = true;
+        if (shown < 4) {
+            if (shown > 0) activeDesc += ", ";
+            activeDesc += sl.node + ":" + sl.phase;
+            if (!sl.detail.empty()) activeDesc += "[" + sl.detail + "]";
+            char tbuf[48];
+            std::snprintf(tbuf, sizeof(tbuf), "(%.1fs/%.1fs)", phaseSec, nodeSec);
+            activeDesc += tbuf;
+        }
+        shown++;
+    }
+    if (shown > 4) {
+        activeDesc += " +" + std::to_string(shown - 4) + " more";
+    }
+
+    if (snap.treeCpuPct < 15.0) {
+        g_trace.lowCpuStreak++;
+    } else {
+        g_trace.lowCpuStreak = 0;
+    }
+
+    std::string warnTag;
+    if (g_trace.lowCpuStreak >= 3) warnTag += " [WARN:LOW-CPU]";
+    if (anySlow) warnTag += " [SLOW>=3s]";
+
+    char line[1024];
+    if (g_trace.totalCount > 0) {
+        std::snprintf(line, sizeof(line),
+            "[gcpkg:trace +%5.1fs] CPU=%5.1f%% (self=%4.1f%% child=%5.1f%% procs=%d rss=%.0fMB) done=%d/%d | active(%d): %s%s",
+            elapsedSec, snap.treeCpuPct, snap.selfCpuPct, snap.childCpuPct,
+            snap.liveChildren, snap.rssMb, g_trace.doneCount, g_trace.totalCount,
+            shown, activeDesc.c_str(), warnTag.c_str());
+    } else {
+        std::snprintf(line, sizeof(line),
+            "[gcpkg:trace +%5.1fs] CPU=%5.1f%% (self=%4.1f%% child=%5.1f%% procs=%d rss=%.0fMB) | active(%d): %s%s",
+            elapsedSec, snap.treeCpuPct, snap.selfCpuPct, snap.childCpuPct,
+            snap.liveChildren, snap.rssMb, shown, activeDesc.c_str(), warnTag.c_str());
+    }
+
+    bool isTty = stderrIsTty();
+    {
+        std::lock_guard<std::mutex> lk(g_logMutex);
+        if (isTty) {
+            std::fprintf(stderr, "\r\033[K%s", line);
+            std::fflush(stderr);
+            g_ttyTraceLineActive = true;
+        } else {
+            std::fprintf(stderr, "%s\n", line);
+            std::fflush(stderr);
+        }
+    }
+}
+
+void stopTraceMonitor() {
+    std::thread th;
+    {
+        std::lock_guard<std::mutex> lk(g_trace.mu);
+        if (!g_trace.monitorRunning) return;
+        g_trace.monitorRunning = false;
+        g_trace.cv.notify_all();
+        th = std::move(g_trace.monitorThread);
+    }
+    if (th.joinable()) th.join();
+    std::lock_guard<std::mutex> lk(g_logMutex);
+    clearTtyTraceLineUnderLogMutex();
+}
+
+void startTraceMonitor(int intervalMs) {
+    if (intervalMs < 200) intervalMs = 200;
+    if (intervalMs > 10000) intervalMs = 10000;
+    std::lock_guard<std::mutex> lk(g_trace.mu);
+    g_trace.intervalMs = intervalMs;
+    g_trace.enabled = true;
+    if (g_trace.startMs == 0) g_trace.startMs = steadyNowMs();
+    if (!g_trace.hasLastCpu) {
+        g_trace.lastCpu = sampleProcessTreeCpu();
+        g_trace.hasLastCpu = true;
+    }
+    if (g_trace.monitorRunning) return;
+    g_trace.monitorRunning = true;
+    g_trace.monitorThread = std::thread([]() {
+        while (true) {
+            std::unique_lock<std::mutex> ulk(g_trace.mu);
+            int waitMs = g_trace.intervalMs;
+            g_trace.cv.wait_for(ulk, std::chrono::milliseconds(waitMs), []() {
+                return !g_trace.monitorRunning;
+            });
+            if (!g_trace.monitorRunning) break;
+            if (!g_trace.enabled) continue;
+            CpuUsageSnapshot snap = computeCpuUsageLocked();
+            emitLiveTraceStatusLocked(snap);
+        }
+    });
+}
 
 void handleSignal(int) {
     setInterrupted(true);
@@ -296,7 +785,10 @@ int l_exec(lua_State* L) {
                 std::lock_guard<std::mutex> lock(g_logMutex);
                 std::cout << line << std::endl;
             }
-            exitCode = execute(o).code;
+            {
+                ScopedExecSlot execSlot;
+                exitCode = execute(o).code;
+            }
         }
     }
     if (hasErr) return luaL_error(L, "%s", errBuf);
@@ -315,7 +807,11 @@ int l_capture(lua_State* L) {
             std::snprintf(errBuf, sizeof(errBuf), "%s", err.c_str());
             hasErr = true;
         } else {
-            ExecResult r = execute(o);
+            ExecResult r;
+            {
+                ScopedExecSlot execSlot;
+                r = execute(o);
+            }
             lua_pushinteger(L, r.code);
             lua_pushlstring(L, r.out.data(), r.out.size());
             lua_pushlstring(L, r.err.data(), r.err.size());
@@ -627,6 +1123,7 @@ int l_now_ms(lua_State* L) {
 
 int l_size(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
+    assertFsGateAllowed("fs.size", path, false, false);
     std::error_code ec;
     auto n = fs::file_size(fsPathFromUtf8(path), ec);
     lua_pushinteger(L, ec ? 0 : static_cast<lua_Integer>(n));
@@ -635,6 +1132,7 @@ int l_size(lua_State* L) {
 
 int l_mtime(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
+    assertFsGateAllowed("fs.mtime", path, false, false);
 #if defined(_WIN32)
     struct _stat64 st {};
     std::wstring wp = utf8ToWide(path);
@@ -658,6 +1156,18 @@ int l_mtime(lua_State* L) {
 
 int l_read(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
+    assertFsGateAllowed("fs.read", path, false, false);
+    std::string pathStr(path);
+    if (isImmutablePkgSharePath(pathStr)) {
+        std::string cached;
+        if (readFileMaybeImmutableCached(pathStr, cached)) {
+            lua_pushlstring(L, cached.data(), cached.size());
+            return 1;
+        }
+        lua_pushnil(L);
+        lua_pushfstring(L, "cannot read %s", path);
+        return 2;
+    }
     std::FILE* fp = openUtf8File(path, "rb");
     if (!fp) {
         lua_pushnil(L);
@@ -696,6 +1206,7 @@ int l_read(lua_State* L) {
 
 int l_read_head(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
+    assertFsGateAllowed("fs.read_head", path, false, false);
     lua_Integer maxBytes = luaL_optinteger(L, 2, 64);
     if (maxBytes < 0) maxBytes = 0;
     if (maxBytes > 1048576) maxBytes = 1048576;
@@ -797,15 +1308,72 @@ int l_list_observed_exec(lua_State* L) {
     return 1;
 }
 
+int l_fs_gate_configure(lua_State* L) {
+    RuntimeConfig* c = configOf(L);
+    const char* storeRoot = luaL_checkstring(L, 1);
+    std::vector<std::string> extraReads;
+    if (c) {
+        if (!c->share.empty()) extraReads.push_back(c->share);
+        if (!c->exeDir.empty()) extraReads.push_back(c->exeDir);
+        for (const auto& r : c->snapshotRoots()) {
+            if (!r.empty()) extraReads.push_back(r);
+        }
+    }
+    fsGateConfigure(storeRoot, extraReads);
+    lua_pushboolean(L, 1);
+    return 1;
+}
+
+int l_fs_gate_allow_read(lua_State* L) {
+    const char* path = luaL_checkstring(L, 1);
+    fsGateAllowRead(path);
+    lua_pushboolean(L, 1);
+    return 1;
+}
+
+int l_fs_gate_allow_write(lua_State* L) {
+    const char* path = luaL_checkstring(L, 1);
+    fsGateAllowWrite(path);
+    lua_pushboolean(L, 1);
+    return 1;
+}
+
+int l_fs_gate_revoke_write(lua_State* L) {
+    const char* path = luaL_checkstring(L, 1);
+    fsGateRevokeWrite(path);
+    lua_pushboolean(L, 1);
+    return 1;
+}
+
+int l_fs_gate_set_enforced(lua_State* L) {
+    bool en = lua_toboolean(L, 1) != 0;
+    fsGateSetEnforced(en);
+    lua_pushboolean(L, 1);
+    return 1;
+}
+
+int l_fs_gate_is_enforced(lua_State* L) {
+    lua_pushboolean(L, fsGateIsEnforced() ? 1 : 0);
+    return 1;
+}
+
+int l_fatal_abort(lua_State* L) {
+    const char* code = luaL_optstring(L, 1, "E_FATAL_ABORT");
+    const char* msg = luaL_optstring(L, 2, "fatal microkernel invariant violation");
+    fatalAbort(code, msg);
+}
+
 int l_write(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
     assertNotFormalRealMutation("fs.write", path);
+    assertFsGateAllowed("fs.write", path, true, false);
     std::size_t len = 0;
     const char* data = luaL_checklstring(L, 2, &len);
     std::FILE* fp = openUtf8File(path, "wb");
     if (!fp) return luaL_error(L, "cannot write %s: %s", path, std::strerror(errno));
     bool ok = (len == 0) || (std::fwrite(data, 1, len, fp) == len);
     if (std::fclose(fp) != 0) ok = false;
+    invalidateFileCachesFor(path, false);
     if (!ok) return luaL_error(L, "write failed for %s: %s", path, std::strerror(errno));
     lua_pushboolean(L, 1);
     return 1;
@@ -814,12 +1382,14 @@ int l_write(lua_State* L) {
 int l_append(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
     assertNotFormalRealMutation("fs.append", path);
+    assertFsGateAllowed("fs.append", path, true, false);
     std::size_t len = 0;
     const char* data = luaL_checklstring(L, 2, &len);
     std::FILE* fp = openUtf8File(path, "ab");
     if (!fp) return luaL_error(L, "cannot append to %s: %s", path, std::strerror(errno));
     bool ok = (len == 0) || (std::fwrite(data, 1, len, fp) == len);
     if (std::fclose(fp) != 0) ok = false;
+    invalidateFileCachesFor(path, false);
     if (!ok) return luaL_error(L, "append failed for %s: %s", path, std::strerror(errno));
     lua_pushboolean(L, 1);
     return 1;
@@ -828,6 +1398,7 @@ int l_append(lua_State* L) {
 int l_mkdir(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
     assertNotFormalRealMutation("fs.mkdir", path);
+    assertFsGateAllowed("fs.mkdir", path, true, false);
     std::error_code ec;
     fs::create_directories(fsPathFromUtf8(path), ec);
     lua_pushboolean(L, ec ? 0 : 1);
@@ -837,6 +1408,7 @@ int l_mkdir(lua_State* L) {
 int l_rm(lua_State* L) {
     std::string raw = luaL_checkstring(L, 1);
     assertNotFormalRealMutation("fs.rm", raw.c_str());
+    assertFsGateAllowed("fs.rm", raw, true, true);
     if (raw.empty()) {
         lua_pushboolean(L, 0);
         return 1;
@@ -854,10 +1426,12 @@ int l_rm(lua_State* L) {
     fs::file_status st = fs::symlink_status(p, ec);
     if (!ec && fs::is_symlink(st)) {
         fs::remove(p, ec);
+        invalidateFileCachesFor(raw, true);
         lua_pushboolean(L, ec ? 0 : 1);
         return 1;
     }
     fs::remove_all(p, ec);
+    invalidateFileCachesFor(raw, true);
     lua_pushboolean(L, ec ? 0 : 1);
     return 1;
 }
@@ -866,6 +1440,8 @@ int l_copy(lua_State* L) {
     const char* src = luaL_checkstring(L, 1);
     const char* dst = luaL_checkstring(L, 2);
     assertNotFormalRealMutation("fs.copy", dst);
+    assertFsGateAllowed("fs.copy:src", src, false, false);
+    assertFsGateAllowed("fs.copy:dst", dst, true, true);
     std::error_code ec;
     fs::path srcPath = fsPathFromUtf8(src);
     fs::path dstPath = fsPathFromUtf8(stripTrailingSeparators(dst));
@@ -884,7 +1460,534 @@ int l_copy(lua_State* L) {
     }
     ec.clear();
     bool ok = fs::copy_file(srcPath, dstPath, fs::copy_options::overwrite_existing, ec) && !ec;
+    invalidateFileCachesFor(dst, false);
     lua_pushboolean(L, ok ? 1 : 0);
+    return 1;
+}
+
+bool isSafeRelPath(const std::string& rel) {
+    if (rel.empty()) return false;
+    if (rel[0] == '/' || rel[0] == '\\') return false;
+    if (rel.size() >= 2 && std::isalpha(static_cast<unsigned char>(rel[0])) && rel[1] == ':') return false;
+    std::size_t i = 0;
+    while (i <= rel.size()) {
+        std::size_t j = rel.find_first_of("/\\", i);
+        std::string seg = (j == std::string::npos) ? rel.substr(i) : rel.substr(i, j - i);
+        if (seg == "..") return false;
+        if (j == std::string::npos) break;
+        i = j + 1;
+    }
+    return true;
+}
+
+int l_copy_files(lua_State* L) {
+    const char* srcRootC = luaL_checkstring(L, 1);
+    const char* dstRootC = luaL_checkstring(L, 2);
+    luaL_checktype(L, 3, LUA_TTABLE);
+    assertNotFormalRealMutation("fs.copy_files", dstRootC);
+    assertFsGateAllowed("fs.copy_files:src", srcRootC, false, false);
+    assertFsGateAllowed("fs.copy_files:dst", dstRootC, true, false);
+
+    std::string srcRootStr = stripTrailingSeparators(srcRootC);
+    std::string dstRootStr = stripTrailingSeparators(dstRootC);
+    fs::path srcRoot = fsPathFromUtf8(srcRootStr);
+    fs::path dstRoot = fsPathFromUtf8(dstRootStr);
+
+    lua_Integer n = static_cast<lua_Integer>(lua_rawlen(L, 3));
+    std::vector<std::string> rels;
+    rels.reserve(static_cast<std::size_t>(n > 0 ? n : 0));
+    std::unordered_set<std::string> parentDirs;
+    for (lua_Integer i = 1; i <= n; ++i) {
+        lua_rawgeti(L, 3, i);
+        if (!lua_isstring(L, -1)) {
+            lua_pop(L, 1);
+            return luaL_error(L, "fs.copy_files: relPaths[%d] must be a string", static_cast<int>(i));
+        }
+        std::string rel = lua_tostring(L, -1);
+        lua_pop(L, 1);
+        if (!isSafeRelPath(rel)) {
+            return luaL_error(L, "E_SANDBOX_VIOLATION: unsafe relative path in copy_files: %s", rel.c_str());
+        }
+        std::size_t slash = rel.find_last_of("/\\");
+        if (slash != std::string::npos && slash > 0) {
+            parentDirs.insert(rel.substr(0, slash));
+        }
+        rels.push_back(std::move(rel));
+    }
+
+    std::error_code dirEc;
+    fs::create_directories(dstRoot, dirEc);
+    for (const auto& pd : parentDirs) {
+        std::error_code pec;
+        fs::create_directories(dstRoot / fsPathFromUtf8(pd), pec);
+    }
+
+    std::atomic<std::size_t> nextIdx{0};
+    std::atomic<bool> failed{false};
+    std::mutex errMu;
+    std::string firstErr;
+
+    auto worker = [&]() {
+        while (true) {
+            std::size_t idx = nextIdx.fetch_add(1, std::memory_order_relaxed);
+            if (idx >= rels.size() || failed.load(std::memory_order_relaxed)) break;
+            fs::path sp = srcRoot / fsPathFromUtf8(rels[idx]);
+            fs::path dp = dstRoot / fsPathFromUtf8(rels[idx]);
+            std::error_code lec;
+            fs::file_status dstSt = fs::symlink_status(dp, lec);
+            if (!lec && fs::is_symlink(dstSt)) {
+                fs::remove(dp, lec);
+            }
+            std::error_code ec;
+            bool ok = fs::copy_file(sp, dp, fs::copy_options::overwrite_existing, ec) && !ec;
+            if (!ok) {
+                failed.store(true, std::memory_order_relaxed);
+                std::lock_guard<std::mutex> lk(errMu);
+                if (firstErr.empty()) {
+                    firstErr = "copy_files failed for '" + rels[idx] + "': " + ec.message();
+                }
+                break;
+            }
+        }
+    };
+
+    unsigned hw = std::thread::hardware_concurrency();
+    std::size_t nThreads = (rels.size() >= 8)
+        ? std::min<std::size_t>({ std::max<std::size_t>(static_cast<std::size_t>(hw ? hw : 4), static_cast<std::size_t>(16)), static_cast<std::size_t>(16), rels.size() })
+        : 1;
+    if (nThreads <= 1) {
+        worker();
+    } else {
+        std::vector<std::thread> pool;
+        pool.reserve(nThreads);
+        for (std::size_t t = 0; t < nThreads; ++t) pool.emplace_back(worker);
+        for (auto& th : pool) th.join();
+    }
+
+    invalidateFileCachesFor(dstRootStr, true);
+    if (failed.load(std::memory_order_relaxed)) {
+        lua_pushboolean(L, 0);
+        lua_pushlstring(L, firstErr.data(), firstErr.size());
+        return 2;
+    }
+    lua_pushboolean(L, 1);
+    return 1;
+}
+
+int l_sha256_files(lua_State* L) {
+    const char* rootC = luaL_checkstring(L, 1);
+    luaL_checktype(L, 2, LUA_TTABLE);
+    assertFsGateAllowed("fs.sha256_files", rootC, false, false);
+    std::string rootStr = stripTrailingSeparators(rootC);
+    fs::path rootPath = fsPathFromUtf8(rootStr);
+
+    lua_Integer n = static_cast<lua_Integer>(lua_rawlen(L, 2));
+    std::vector<std::string> rels;
+    rels.reserve(static_cast<std::size_t>(n > 0 ? n : 0));
+    for (lua_Integer i = 1; i <= n; ++i) {
+        lua_rawgeti(L, 2, i);
+        if (!lua_isstring(L, -1)) {
+            lua_pop(L, 1);
+            return luaL_error(L, "fs.sha256_files: relPaths[%d] must be a string", static_cast<int>(i));
+        }
+        std::string rel = lua_tostring(L, -1);
+        lua_pop(L, 1);
+        if (!isSafeRelPath(rel)) {
+            return luaL_error(L, "E_SANDBOX_VIOLATION: unsafe relative path in sha256_files: %s", rel.c_str());
+        }
+        rels.push_back(std::move(rel));
+    }
+
+    std::vector<std::string> hashes(rels.size());
+    std::atomic<std::size_t> nextIdx{0};
+    auto worker = [&]() {
+        while (true) {
+            std::size_t idx = nextIdx.fetch_add(1, std::memory_order_relaxed);
+            if (idx >= rels.size()) break;
+            fs::path fp = rootPath / fsPathFromUtf8(rels[idx]);
+            auto u8 = fp.generic_u8string();
+            std::string fullStr(reinterpret_cast<const char*>(u8.data()), u8.size());
+            std::string hex;
+            if (cachedSha256File(fullStr, hex)) {
+                hashes[idx] = std::move(hex);
+            }
+        }
+    };
+
+    unsigned hw = std::thread::hardware_concurrency();
+    std::size_t nThreads = (rels.size() >= 8)
+        ? std::min<std::size_t>({ std::max<std::size_t>(static_cast<std::size_t>(hw ? hw : 4), static_cast<std::size_t>(16)), static_cast<std::size_t>(16), rels.size() })
+        : 1;
+    if (nThreads <= 1) {
+        worker();
+    } else {
+        std::vector<std::thread> pool;
+        pool.reserve(nThreads);
+        for (std::size_t t = 0; t < nThreads; ++t) pool.emplace_back(worker);
+        for (auto& th : pool) th.join();
+    }
+
+    lua_createtable(L, 0, static_cast<int>(rels.size()));
+    for (std::size_t i = 0; i < rels.size(); ++i) {
+        lua_pushlstring(L, rels[i].data(), rels[i].size());
+        lua_pushlstring(L, hashes[i].data(), hashes[i].size());
+        lua_rawset(L, -3);
+    }
+    return 1;
+}
+
+int l_read_files(lua_State* L) {
+    const char* rootC = luaL_checkstring(L, 1);
+    luaL_checktype(L, 2, LUA_TTABLE);
+    assertFsGateAllowed("fs.read_files", rootC, false, false);
+    std::string rootStr = stripTrailingSeparators(rootC);
+    fs::path rootPath = fsPathFromUtf8(rootStr);
+
+    lua_Integer n = static_cast<lua_Integer>(lua_rawlen(L, 2));
+    std::vector<std::string> rels;
+    rels.reserve(static_cast<std::size_t>(n > 0 ? n : 0));
+    for (lua_Integer i = 1; i <= n; ++i) {
+        lua_rawgeti(L, 2, i);
+        if (!lua_isstring(L, -1)) {
+            lua_pop(L, 1);
+            return luaL_error(L, "fs.read_files: relPaths[%d] must be a string", static_cast<int>(i));
+        }
+        std::string rel = lua_tostring(L, -1);
+        lua_pop(L, 1);
+        if (!isSafeRelPath(rel)) {
+            return luaL_error(L, "E_SANDBOX_VIOLATION: unsafe relative path in read_files: %s", rel.c_str());
+        }
+        rels.push_back(std::move(rel));
+    }
+
+    std::vector<std::string> contents(rels.size());
+    std::vector<std::uint8_t> okFlags(rels.size(), 0);
+    std::atomic<std::size_t> nextIdx{0};
+
+    auto worker = [&]() {
+        while (true) {
+            std::size_t idx = nextIdx.fetch_add(1, std::memory_order_relaxed);
+            if (idx >= rels.size()) break;
+            fs::path fp = rootPath / fsPathFromUtf8(rels[idx]);
+            auto u8 = fp.generic_u8string();
+            std::string fullStr(reinterpret_cast<const char*>(u8.data()), u8.size());
+            std::string buf;
+            if (readFileMaybeImmutableCached(fullStr, buf)) {
+                contents[idx] = std::move(buf);
+                okFlags[idx] = 1;
+            }
+        }
+    };
+
+    std::size_t nThreads = (rels.size() >= 8)
+        ? std::min<std::size_t>({ static_cast<std::size_t>(16), rels.size() })
+        : 1;
+    if (nThreads <= 1) {
+        worker();
+    } else {
+        std::vector<std::thread> pool;
+        pool.reserve(nThreads);
+        for (std::size_t t = 0; t < nThreads; ++t) pool.emplace_back(worker);
+        for (auto& th : pool) th.join();
+    }
+
+    lua_createtable(L, 0, static_cast<int>(rels.size()));
+    for (std::size_t i = 0; i < rels.size(); ++i) {
+        if (okFlags[i]) {
+            lua_pushlstring(L, rels[i].data(), rels[i].size());
+            lua_pushlstring(L, contents[i].data(), contents[i].size());
+            lua_rawset(L, -3);
+        }
+    }
+    return 1;
+}
+
+int l_hash_dir_trees(lua_State* L) {
+    luaL_checktype(L, 1, LUA_TTABLE);
+    std::unordered_set<std::string> skipTopDirs;
+    std::string stopSubdirMarker;
+    if (lua_istable(L, 2)) {
+        lua_getfield(L, 2, "skip_top_dirs");
+        if (lua_istable(L, -1)) {
+            lua_Integer sn = static_cast<lua_Integer>(lua_rawlen(L, -1));
+            for (lua_Integer i = 1; i <= sn; ++i) {
+                lua_rawgeti(L, -1, i);
+                if (lua_isstring(L, -1)) skipTopDirs.insert(lua_tostring(L, -1));
+                lua_pop(L, 1);
+            }
+        }
+        lua_pop(L, 1);
+        lua_getfield(L, 2, "stop_subdir_marker");
+        if (lua_isstring(L, -1)) stopSubdirMarker = lua_tostring(L, -1);
+        lua_pop(L, 1);
+    }
+
+    struct HashItem {
+        std::string dir;
+        std::string extraDir;
+        std::string extraPrefix;
+        std::vector<std::string> extraFiles;
+    };
+
+    lua_Integer n = static_cast<lua_Integer>(lua_rawlen(L, 1));
+    std::vector<HashItem> items;
+    items.reserve(static_cast<std::size_t>(n > 0 ? n : 0));
+    for (lua_Integer i = 1; i <= n; ++i) {
+        lua_rawgeti(L, 1, i);
+        if (!lua_istable(L, -1)) {
+            lua_pop(L, 1);
+            return luaL_error(L, "fs.hash_dir_trees: items[%d] must be a table", static_cast<int>(i));
+        }
+        HashItem item;
+        item.dir = optStr(L, -1, "dir");
+        item.extraDir = optStr(L, -1, "extra_dir");
+        item.extraPrefix = optStr(L, -1, "extra_prefix");
+        lua_getfield(L, -1, "extra_files");
+        if (lua_istable(L, -1)) {
+            lua_Integer en = static_cast<lua_Integer>(lua_rawlen(L, -1));
+            for (lua_Integer j = 1; j <= en; ++j) {
+                lua_rawgeti(L, -1, j);
+                if (lua_isstring(L, -1)) item.extraFiles.emplace_back(lua_tostring(L, -1));
+                lua_pop(L, 1);
+            }
+        }
+        lua_pop(L, 1);
+        lua_pop(L, 1);
+
+        if (!item.dir.empty()) assertFsGateAllowed("fs.hash_dir_trees:dir", item.dir, false, false);
+        if (!item.extraDir.empty()) assertFsGateAllowed("fs.hash_dir_trees:extra_dir", item.extraDir, false, false);
+        items.push_back(std::move(item));
+    }
+
+    std::vector<std::string> results(items.size());
+    std::shared_mutex extraHashMu;
+    std::unordered_map<std::string, std::pair<bool, std::string>> extraHashCache;
+    std::atomic<std::size_t> nextIdx{0};
+
+    auto hashOne = [&](const HashItem& item) -> std::string {
+        std::vector<std::string> parts;
+        auto walkSingle = [&](auto&& self, const fs::path& curDir, const std::string& relPrefix) -> void {
+            std::error_code ec;
+            std::vector<std::pair<std::string, bool>> entries;
+            for (const auto& entry : fs::directory_iterator(curDir, ec)) {
+                if (ec) break;
+                auto u8 = entry.path().filename().u8string();
+                std::string name(reinterpret_cast<const char*>(u8.data()), u8.size());
+                if (relPrefix.empty() && skipTopDirs.find(name) != skipTopDirs.end()) continue;
+                std::error_code dec;
+                bool isDir = entry.is_directory(dec) && !dec;
+                entries.emplace_back(std::move(name), isDir);
+            }
+            std::sort(entries.begin(), entries.end(), [](const auto& a, const auto& b) {
+                return a.first < b.first;
+            });
+            for (const auto& kv : entries) {
+                const std::string& name = kv.first;
+                bool isDir = kv.second;
+                fs::path full = curDir / fsPathFromUtf8(name);
+                std::string rel = relPrefix.empty() ? name : (relPrefix + "/" + name);
+                if (isDir) {
+                    if (!stopSubdirMarker.empty()) {
+                        std::error_code mec;
+                        if (fs::is_regular_file(full / fsPathFromUtf8(stopSubdirMarker), mec) && !mec) {
+                            continue;
+                        }
+                    }
+                    self(self, full, rel);
+                } else {
+                    auto fu8 = full.generic_u8string();
+                    std::string fullStr(reinterpret_cast<const char*>(fu8.data()), fu8.size());
+                    std::string hex;
+                    cachedSha256File(fullStr, hex);
+                    parts.push_back(rel + ":" + hex);
+                }
+            }
+        };
+
+        if (!item.dir.empty()) {
+            std::error_code ec;
+            fs::path rootP = fsPathFromUtf8(stripTrailingSeparators(item.dir));
+            if (fs::is_directory(rootP, ec) && !ec) {
+                walkSingle(walkSingle, rootP, "");
+            }
+        }
+        if (!item.extraDir.empty() && item.extraDir != item.dir && !item.extraFiles.empty()) {
+            fs::path exRoot = fsPathFromUtf8(stripTrailingSeparators(item.extraDir));
+            for (const auto& fname : item.extraFiles) {
+                fs::path sp = exRoot / fsPathFromUtf8(fname);
+                auto su8 = sp.generic_u8string();
+                std::string spStr(reinterpret_cast<const char*>(su8.data()), su8.size());
+                bool exists = false;
+                std::string hex;
+                bool hit = false;
+                {
+                    std::shared_lock<std::shared_mutex> lk(extraHashMu);
+                    auto it = extraHashCache.find(spStr);
+                    if (it != extraHashCache.end()) {
+                        exists = it->second.first;
+                        hex = it->second.second;
+                        hit = true;
+                    }
+                }
+                if (!hit) {
+                    std::error_code ec;
+                    if (fs::is_regular_file(sp, ec) && !ec) {
+                        exists = true;
+                        cachedSha256File(spStr, hex);
+                    }
+                    std::unique_lock<std::shared_mutex> lk(extraHashMu);
+                    extraHashCache[spStr] = {exists, hex};
+                }
+                if (exists) {
+                    parts.push_back(item.extraPrefix + fname + ":" + hex);
+                }
+            }
+        }
+        std::string joined;
+        for (std::size_t i = 0; i < parts.size(); ++i) {
+            if (i > 0) joined.push_back('\n');
+            joined += parts[i];
+        }
+        std::string fullHash = Sha256::hashString(joined.data(), joined.size());
+        return fullHash.size() >= 16 ? fullHash.substr(0, 16) : fullHash;
+    };
+
+    auto worker = [&]() {
+        while (true) {
+            std::size_t idx = nextIdx.fetch_add(1, std::memory_order_relaxed);
+            if (idx >= items.size()) break;
+            results[idx] = hashOne(items[idx]);
+        }
+    };
+
+    std::size_t nThreads = (items.size() >= 4)
+        ? std::min<std::size_t>({ static_cast<std::size_t>(16), items.size() })
+        : 1;
+    if (nThreads <= 1) {
+        worker();
+    } else {
+        std::vector<std::thread> pool;
+        pool.reserve(nThreads);
+        for (std::size_t t = 0; t < nThreads; ++t) pool.emplace_back(worker);
+        for (auto& th : pool) th.join();
+    }
+
+    lua_createtable(L, static_cast<int>(results.size()), 0);
+    markAsArray(L, -1);
+    for (std::size_t i = 0; i < results.size(); ++i) {
+        lua_pushlstring(L, results[i].data(), results[i].size());
+        lua_rawseti(L, -2, static_cast<lua_Integer>(i + 1));
+    }
+    return 1;
+}
+
+int l_scan_files_for_substrings(lua_State* L) {
+    const char* rootC = luaL_checkstring(L, 1);
+    luaL_checktype(L, 2, LUA_TTABLE);
+    luaL_checktype(L, 3, LUA_TTABLE);
+    assertFsGateAllowed("fs.scan_files_for_substrings", rootC, false, false);
+    int64_t maxBytes = static_cast<int64_t>(luaL_optinteger(L, 4, 1048576));
+    if (maxBytes <= 0) maxBytes = 1048576;
+
+    std::string rootStr = stripTrailingSeparators(rootC);
+    fs::path rootPath = fsPathFromUtf8(rootStr);
+
+    lua_Integer nFiles = static_cast<lua_Integer>(lua_rawlen(L, 2));
+    std::vector<std::string> rels;
+    rels.reserve(static_cast<std::size_t>(nFiles > 0 ? nFiles : 0));
+    for (lua_Integer i = 1; i <= nFiles; ++i) {
+        lua_rawgeti(L, 2, i);
+        if (lua_isstring(L, -1)) {
+            std::string rel = lua_tostring(L, -1);
+            if (!isSafeRelPath(rel)) {
+                lua_pop(L, 1);
+                return luaL_error(L, "E_SANDBOX_VIOLATION: unsafe relative path in scan_files_for_substrings: %s", rel.c_str());
+            }
+            rels.push_back(std::move(rel));
+        }
+        lua_pop(L, 1);
+    }
+
+    lua_Integer nNeedles = static_cast<lua_Integer>(lua_rawlen(L, 3));
+    std::vector<std::string> needles;
+    needles.reserve(static_cast<std::size_t>(nNeedles > 0 ? nNeedles : 0));
+    for (lua_Integer i = 1; i <= nNeedles; ++i) {
+        lua_rawgeti(L, 3, i);
+        if (lua_isstring(L, -1)) {
+            std::string nd = lua_tostring(L, -1);
+            if (!nd.empty()) needles.push_back(std::move(nd));
+        }
+        lua_pop(L, 1);
+    }
+
+    if (rels.empty() || needles.empty()) {
+        lua_pushnil(L);
+        return 1;
+    }
+
+    std::atomic<std::size_t> nextIdx{0};
+    std::atomic<bool> found{false};
+    std::mutex hitMu;
+    std::string hitRel;
+    std::string hitNeedle;
+
+    auto worker = [&]() {
+        std::string content;
+        while (true) {
+            if (found.load(std::memory_order_relaxed)) break;
+            std::size_t idx = nextIdx.fetch_add(1, std::memory_order_relaxed);
+            if (idx >= rels.size()) break;
+            fs::path fp = rootPath / fsPathFromUtf8(rels[idx]);
+            auto u8 = fp.generic_u8string();
+            std::string fullStr(reinterpret_cast<const char*>(u8.data()), u8.size());
+            std::FILE* f = openUtf8File(fullStr.c_str(), "rb");
+            if (!f) continue;
+            content.clear();
+            char buf[8192];
+            int64_t total = 0;
+            while (total < maxBytes) {
+                std::size_t want = static_cast<std::size_t>(std::min<int64_t>(sizeof(buf), maxBytes - total));
+                std::size_t got = std::fread(buf, 1, want, f);
+                if (got == 0) break;
+                content.append(buf, got);
+                total += static_cast<int64_t>(got);
+            }
+            std::fclose(f);
+            for (const auto& nd : needles) {
+                if (content.find(nd) != std::string::npos) {
+                    found.store(true, std::memory_order_relaxed);
+                    std::lock_guard<std::mutex> lk(hitMu);
+                    if (hitRel.empty()) {
+                        hitRel = rels[idx];
+                        hitNeedle = nd;
+                    }
+                    break;
+                }
+            }
+        }
+    };
+
+    std::size_t nThreads = (rels.size() >= 8)
+        ? std::min<std::size_t>({ static_cast<std::size_t>(16), rels.size() })
+        : 1;
+    if (nThreads <= 1) {
+        worker();
+    } else {
+        std::vector<std::thread> pool;
+        pool.reserve(nThreads);
+        for (std::size_t t = 0; t < nThreads; ++t) pool.emplace_back(worker);
+        for (auto& th : pool) th.join();
+    }
+
+    if (found.load(std::memory_order_relaxed)) {
+        lua_createtable(L, 0, 2);
+        lua_pushlstring(L, hitRel.data(), hitRel.size());
+        lua_setfield(L, -2, "path");
+        lua_pushlstring(L, hitNeedle.data(), hitNeedle.size());
+        lua_setfield(L, -2, "needle");
+        return 1;
+    }
+    lua_pushnil(L);
     return 1;
 }
 
@@ -892,23 +1995,72 @@ int l_rename(lua_State* L) {
     const char* src = luaL_checkstring(L, 1);
     const char* dst = luaL_checkstring(L, 2);
     assertNotFormalRealMutation("fs.rename", dst);
+    assertFsGateAllowed("fs.rename:src", src, true, true);
+    assertFsGateAllowed("fs.rename:dst", dst, true, true);
+    static const int kBackoffMs[] = {
+        15, 25, 40, 60, 80, 100, 120, 150, 150, 150,
+        200, 200, 200, 200, 200, 250, 250, 250, 250, 250,
+        250, 250, 250, 250, 250, 250, 250, 250, 250, 250,
+        250, 250
+    };
+    constexpr int kMaxRetries = static_cast<int>(sizeof(kBackoffMs) / sizeof(kBackoffMs[0]));
+    std::string lastErr;
 #if defined(_WIN32)
     std::wstring srcW = utf8ToWide(src);
     std::wstring dstW = utf8ToWide(dst);
-    BOOL ok = MoveFileExW(srcW.c_str(), dstW.c_str(),
-                          MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
-    lua_pushboolean(L, ok ? 1 : 0);
-    return 1;
+    BOOL ok = FALSE;
+    for (int attempt = 0; attempt <= kMaxRetries; ++attempt) {
+        ok = MoveFileExW(srcW.c_str(), dstW.c_str(),
+                         MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
+        if (ok) break;
+        DWORD err = GetLastError();
+        lastErr = "Win32 error " + std::to_string(err);
+        if ((err == ERROR_ACCESS_DENIED || err == ERROR_SHARING_VIOLATION) && attempt < kMaxRetries) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(kBackoffMs[attempt]));
+            continue;
+        }
+        break;
+    }
+    invalidateFileCachesFor(src, true);
+    invalidateFileCachesFor(dst, true);
+    if (ok) {
+        lua_pushboolean(L, 1);
+        return 1;
+    }
+    lua_pushboolean(L, 0);
+    lua_pushlstring(L, lastErr.data(), lastErr.size());
+    return 2;
 #else
     std::error_code ec;
-    fs::rename(fsPathFromUtf8(src), fsPathFromUtf8(dst), ec);
-    lua_pushboolean(L, ec ? 0 : 1);
-    return 1;
+    fs::path sp = fsPathFromUtf8(src);
+    fs::path dp = fsPathFromUtf8(dst);
+    for (int attempt = 0; attempt <= kMaxRetries; ++attempt) {
+        ec.clear();
+        fs::rename(sp, dp, ec);
+        if (!ec) break;
+        lastErr = ec.message();
+        int ev = ec.value();
+        if ((ev == EACCES || ev == EBUSY || ev == EPERM) && attempt < kMaxRetries) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(kBackoffMs[attempt]));
+            continue;
+        }
+        break;
+    }
+    invalidateFileCachesFor(src, true);
+    invalidateFileCachesFor(dst, true);
+    if (!ec) {
+        lua_pushboolean(L, 1);
+        return 1;
+    }
+    lua_pushboolean(L, 0);
+    lua_pushlstring(L, lastErr.data(), lastErr.size());
+    return 2;
 #endif
 }
 
 int l_fsync_file(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
+    assertFsGateAllowed("fs.fsync_file", path, true, false);
 #if defined(_WIN32)
     std::wstring wp = utf8ToWide(path);
     HANDLE h = CreateFileW(wp.c_str(), GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
@@ -936,6 +2088,7 @@ int l_fsync_file(lua_State* L) {
 
 int l_fsync_dir(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
+    assertFsGateAllowed("fs.fsync_dir", path, true, false);
 #if defined(_WIN32)
     (void)path;
     lua_pushboolean(L, 1);
@@ -955,6 +2108,7 @@ int l_fsync_dir(lua_State* L) {
 
 int l_readlink(lua_State* L) {
     std::string raw = stripTrailingSeparators(luaL_checkstring(L, 1));
+    assertFsGateAllowed("fs.readlink", raw, false, true);
     std::error_code ec;
     fs::path target = fs::read_symlink(fsPathFromUtf8(raw), ec);
     if (ec) {
@@ -968,6 +2122,7 @@ int l_readlink(lua_State* L) {
 
 int l_stat(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
+    assertFsGateAllowed("fs.stat", path, false, false);
 #if defined(_WIN32)
     struct _stat64 st {};
     std::wstring wp = utf8ToWide(path);
@@ -1017,6 +2172,7 @@ int l_stat(lua_State* L) {
 
 int l_lstat(lua_State* L) {
     std::string raw = stripTrailingSeparators(luaL_checkstring(L, 1));
+    assertFsGateAllowed("fs.lstat", raw, false, true);
     const char* path = raw.c_str();
 #if defined(_WIN32)
     std::wstring wp = utf8ToWide(path);
@@ -1075,6 +2231,7 @@ int l_lstat(lua_State* L) {
 
 int l_is_executable(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
+    assertFsGateAllowed("fs.is_executable", path, false, false);
 #if defined(_WIN32)
     std::error_code ec;
     bool r = fs::is_regular_file(fsPathFromUtf8(path), ec);
@@ -1090,6 +2247,7 @@ int l_is_executable(lua_State* L) {
 
 int l_walk_tree(lua_State* L) {
     const char* root = luaL_checkstring(L, 1);
+    assertFsGateAllowed("fs.walk_tree", root, false, false);
     struct TreeItem {
         std::string rel;
         std::string type;
@@ -1168,6 +2326,7 @@ int l_walk_tree(lua_State* L) {
 int l_chmod(lua_State* L) {
     std::string raw = stripTrailingSeparators(luaL_checkstring(L, 1));
     assertNotFormalRealMutation("fs.chmod", raw.c_str());
+    assertFsGateAllowed("fs.chmod", raw, true, true);
     lua_Integer mode = luaL_checkinteger(L, 2);
 #if defined(_WIN32)
     (void)raw;
@@ -1187,22 +2346,28 @@ int l_chmod(lua_State* L) {
 }
 
 int l_isdir(lua_State* L) {
+    const char* path = luaL_checkstring(L, 1);
+    assertFsGateAllowed("fs.isdir", path, false, false);
     std::error_code ec;
-    bool r = fs::is_directory(fsPathFromUtf8(luaL_checkstring(L, 1)), ec);
+    bool r = fs::is_directory(fsPathFromUtf8(path), ec);
     lua_pushboolean(L, (!ec && r) ? 1 : 0);
     return 1;
 }
 
 int l_isfile(lua_State* L) {
+    const char* path = luaL_checkstring(L, 1);
+    assertFsGateAllowed("fs.isfile", path, false, false);
     std::error_code ec;
-    bool r = fs::is_regular_file(fsPathFromUtf8(luaL_checkstring(L, 1)), ec);
+    bool r = fs::is_regular_file(fsPathFromUtf8(path), ec);
     lua_pushboolean(L, (!ec && r) ? 1 : 0);
     return 1;
 }
 
 int l_exists(lua_State* L) {
+    const char* path = luaL_checkstring(L, 1);
+    assertFsGateAllowed("fs.exists", path, false, false);
     std::error_code ec;
-    bool r = fs::exists(fsPathFromUtf8(luaL_checkstring(L, 1)), ec);
+    bool r = fs::exists(fsPathFromUtf8(path), ec);
     lua_pushboolean(L, (!ec && r) ? 1 : 0);
     return 1;
 }
@@ -1210,6 +2375,7 @@ int l_exists(lua_State* L) {
 int l_is_symlink(lua_State* L) {
     std::error_code ec;
     std::string raw = stripTrailingSeparators(luaL_checkstring(L, 1));
+    assertFsGateAllowed("fs.is_symlink", raw, false, true);
     bool r = fs::is_symlink(fsPathFromUtf8(raw), ec);
     lua_pushboolean(L, (!ec && r) ? 1 : 0);
     return 1;
@@ -1217,6 +2383,7 @@ int l_is_symlink(lua_State* L) {
 
 int l_listdir(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
+    assertFsGateAllowed("fs.listdir", path, false, false);
     std::vector<std::string> names;
     std::error_code ec;
     for (const auto& entry : fs::directory_iterator(fsPathFromUtf8(path), ec)) {
@@ -1236,6 +2403,7 @@ int l_listdir(lua_State* L) {
 
 int l_walk_files(lua_State* L) {
     std::string root = stripTrailingSeparators(luaL_checkstring(L, 1));
+    assertFsGateAllowed("fs.walk_files", root, false, false);
     std::vector<std::string> files;
     std::error_code ec;
     fs::path rootPath = fsPathFromUtf8(root);
@@ -1279,13 +2447,10 @@ int l_cwd(lua_State* L) {
 
 int l_realpath(lua_State* L) {
     std::string p = luaL_checkstring(L, 1);
-    std::error_code ec;
-    fs::path r = fs::weakly_canonical(fsPathFromUtf8(p), ec);
-    std::string out = p;
-    if (!ec) {
-        auto u8 = r.generic_u8string();
-        out.assign(reinterpret_cast<const char*>(u8.data()), u8.size());
-    }
+    assertNotForbiddenHostPath("fs.realpath", p);
+    std::string out = fastCanonicalizeFsPath(p, false);
+    if (out.empty()) out = p;
+    assertNotForbiddenHostPath("fs.realpath", out);
     lua_pushlstring(L, out.data(), out.size());
     return 1;
 }
@@ -1294,6 +2459,8 @@ int l_symlink(lua_State* L) {
     std::string target = luaL_checkstring(L, 1);
     std::string link = stripTrailingSeparators(luaL_checkstring(L, 2));
     assertNotFormalRealMutation("fs.symlink", link.c_str());
+    assertNotForbiddenHostPath("fs.symlink:target", target);
+    assertFsGateAllowed("fs.symlink:link", link, true, true);
     std::error_code ec;
     fs::path targetP = fsPathFromUtf8(target);
     fs::path linkP = fsPathFromUtf8(link);
@@ -1339,8 +2506,9 @@ int l_sha256_str(lua_State* L) {
 
 int l_sha256_file(lua_State* L) {
     std::string path = luaL_checkstring(L, 1);
+    assertFsGateAllowed("fs.sha256_file", path, false, false);
     std::string hex;
-    if (!Sha256::hashFile(path, hex)) {
+    if (!cachedSha256File(path, hex)) {
         lua_pushnil(L);
         lua_pushfstring(L, "cannot hash %s", path.c_str());
         return 2;
@@ -1492,12 +2660,13 @@ int l_yaml_parse(lua_State* L) {
 
 int l_yaml_parse_file(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
+    assertFsGateAllowed("fs.yaml_parse_file", path, false, false);
     char errBuf[512] = {0};
     bool ok = false;
     {
         try {
             std::string content;
-            if (!readAllUtf8File(path, content)) {
+            if (!readFileMaybeImmutableCached(path, content)) {
                 std::snprintf(errBuf, sizeof(errBuf), "YAML parse error (%s): cannot read file", path);
             } else {
                 YAML::Node root = YAML::Load(content);
@@ -1639,9 +2808,184 @@ int l_log(lua_State* L) {
     const char* msg = luaL_optstring(L, 2, "");
     FILE* out = std::strcmp(level, "error") == 0 ? stderr : stdout;
     std::lock_guard<std::mutex> lock(g_logMutex);
+    clearTtyTraceLineUnderLogMutex();
     std::fprintf(out, "[gcpkg:%s] %s\n", level, msg);
     std::fflush(out);
     return 0;
+}
+
+int l_cpu_usage(lua_State* L) {
+    CpuUsageSnapshot snap;
+    {
+        std::lock_guard<std::mutex> lk(g_trace.mu);
+        snap = computeCpuUsageLocked();
+    }
+    lua_createtable(L, 0, 6);
+    lua_pushnumber(L, snap.treeCpuPct);
+    lua_setfield(L, -2, "tree_cpu_pct");
+    lua_pushnumber(L, snap.selfCpuPct);
+    lua_setfield(L, -2, "self_cpu_pct");
+    lua_pushnumber(L, snap.childCpuPct);
+    lua_setfield(L, -2, "child_cpu_pct");
+    lua_pushinteger(L, snap.liveChildren);
+    lua_setfield(L, -2, "live_children");
+    lua_pushnumber(L, snap.rssMb);
+    lua_setfield(L, -2, "rss_mb");
+    lua_pushinteger(L, static_cast<lua_Integer>(snap.uptimeMs));
+    lua_setfield(L, -2, "uptime_ms");
+    return 1;
+}
+
+int l_trace_configure(lua_State* L) {
+    RuntimeConfig* c = configOf(L);
+    bool en = lua_toboolean(L, 1) != 0;
+    int intervalMs = static_cast<int>(luaL_optinteger(L, 2, 1000));
+    bool verbosePhases = lua_toboolean(L, 3) != 0;
+    const char* jsonl = luaL_optstring(L, 4, "");
+    if (jsonl && *jsonl) assertFsGateAllowed("trace.jsonl", jsonl, true, false);
+    c->trace.store(en, std::memory_order_relaxed);
+    c->traceIntervalMs.store(intervalMs, std::memory_order_relaxed);
+    {
+        std::lock_guard<std::mutex> lk(g_trace.mu);
+        g_trace.enabled = en;
+        g_trace.verbosePhases = verbosePhases;
+        g_trace.intervalMs = std::max(200, std::min(10000, intervalMs));
+        if (jsonl && *jsonl) g_trace.jsonlPath = jsonl;
+        if (g_trace.startMs == 0) g_trace.startMs = steadyNowMs();
+    }
+    if (en) {
+        startTraceMonitor(intervalMs);
+    } else {
+        stopTraceMonitor();
+    }
+    return 0;
+}
+
+int l_trace_is_enabled(lua_State* L) {
+    std::lock_guard<std::mutex> lk(g_trace.mu);
+    lua_pushboolean(L, g_trace.enabled ? 1 : 0);
+    return 1;
+}
+
+int l_trace_start(lua_State* L) {
+    std::string slot = luaL_checkstring(L, 1);
+    std::string node = luaL_checkstring(L, 2);
+    std::string phase = luaL_optstring(L, 3, "run");
+    std::string detail = luaL_optstring(L, 4, "");
+    int64_t nowMs = steadyNowMs();
+    std::lock_guard<std::mutex> lk(g_trace.mu);
+    if (g_trace.startMs == 0) g_trace.startMs = nowMs;
+    g_trace.slots[slot] = ActiveTraceSlot{node, phase, detail, nowMs, nowMs};
+    g_trace.threadSlot[std::this_thread::get_id()] = slot;
+    return 0;
+}
+
+int l_trace_phase(lua_State* L) {
+    std::string slot = luaL_checkstring(L, 1);
+    std::string phase = luaL_checkstring(L, 2);
+    std::string detail = luaL_optstring(L, 3, "");
+    int64_t nowMs = steadyNowMs();
+    std::string prevPhase;
+    std::string nodeName;
+    int64_t prevDurMs = 0;
+    bool logVerbose = false;
+    {
+        std::lock_guard<std::mutex> lk(g_trace.mu);
+        auto it = g_trace.slots.find(slot);
+        if (it != g_trace.slots.end()) {
+            prevPhase = it->second.phase;
+            nodeName = it->second.node;
+            prevDurMs = std::max<int64_t>(0, nowMs - it->second.phaseStartedMs);
+            it->second.phase = phase;
+            it->second.detail = detail;
+            it->second.phaseStartedMs = nowMs;
+            logVerbose = g_trace.enabled && g_trace.verbosePhases;
+            if (!g_trace.jsonlPath.empty() && !prevPhase.empty()) {
+                char jbuf[512];
+                std::snprintf(jbuf, sizeof(jbuf),
+                    "{\"ts_ms\":%lld,\"event\":\"phase\",\"node\":\"%s\",\"phase\":\"%s\",\"duration_ms\":%lld}",
+                    static_cast<long long>(nowMs - g_trace.startMs),
+                    jsonEsc(nodeName).c_str(), jsonEsc(prevPhase).c_str(),
+                    static_cast<long long>(prevDurMs));
+                appendTraceJsonlLocked(jbuf);
+            }
+        }
+    }
+    if (logVerbose && !prevPhase.empty()) {
+        std::lock_guard<std::mutex> lk(g_logMutex);
+        clearTtyTraceLineUnderLogMutex();
+        std::fprintf(stderr, "[gcpkg:trace]   %s phase=%s (%lldms) -> %s%s\n",
+            nodeName.c_str(), prevPhase.c_str(), static_cast<long long>(prevDurMs),
+            phase.c_str(), detail.empty() ? "" : (" [" + detail + "]").c_str());
+        std::fflush(stderr);
+    }
+    return 0;
+}
+
+int l_trace_detail(lua_State* L) {
+    std::string detail = luaL_optstring(L, 1, "");
+    std::lock_guard<std::mutex> lk(g_trace.mu);
+    auto tit = g_trace.threadSlot.find(std::this_thread::get_id());
+    if (tit != g_trace.threadSlot.end()) {
+        auto sit = g_trace.slots.find(tit->second);
+        if (sit != g_trace.slots.end()) {
+            sit->second.detail = detail;
+        }
+    }
+    return 0;
+}
+
+int l_trace_end(lua_State* L) {
+    std::string slot = luaL_checkstring(L, 1);
+    std::string status = luaL_optstring(L, 2, "ok");
+    int64_t nowMs = steadyNowMs();
+    int64_t totalMs = 0;
+    int64_t lastPhaseMs = 0;
+    std::string nodeName;
+    std::string lastPhase;
+    {
+        std::lock_guard<std::mutex> lk(g_trace.mu);
+        auto it = g_trace.slots.find(slot);
+        if (it != g_trace.slots.end()) {
+            nodeName = it->second.node;
+            lastPhase = it->second.phase;
+            totalMs = std::max<int64_t>(0, nowMs - it->second.startedMs);
+            lastPhaseMs = std::max<int64_t>(0, nowMs - it->second.phaseStartedMs);
+            if (!g_trace.jsonlPath.empty()) {
+                char jbuf[512];
+                std::snprintf(jbuf, sizeof(jbuf),
+                    "{\"ts_ms\":%lld,\"event\":\"step_end\",\"node\":\"%s\",\"phase\":\"%s\",\"status\":\"%s\",\"duration_ms\":%lld}",
+                    static_cast<long long>(nowMs - g_trace.startMs),
+                    jsonEsc(nodeName).c_str(), jsonEsc(lastPhase).c_str(), jsonEsc(status).c_str(),
+                    static_cast<long long>(totalMs));
+                appendTraceJsonlLocked(jbuf);
+            }
+            g_trace.slots.erase(it);
+        }
+        auto tit = g_trace.threadSlot.find(std::this_thread::get_id());
+        if (tit != g_trace.threadSlot.end() && tit->second == slot) {
+            g_trace.threadSlot.erase(tit);
+        }
+    }
+    lua_pushinteger(L, static_cast<lua_Integer>(totalMs));
+    lua_pushinteger(L, static_cast<lua_Integer>(lastPhaseMs));
+    return 2;
+}
+
+int l_trace_progress(lua_State* L) {
+    int done = static_cast<int>(luaL_optinteger(L, 1, 0));
+    int total = static_cast<int>(luaL_optinteger(L, 2, 0));
+    std::lock_guard<std::mutex> lk(g_trace.mu);
+    if (done >= 0) g_trace.doneCount = done;
+    if (total >= 0) g_trace.totalCount = total;
+    return 0;
+}
+
+int l_trace_inc_done(lua_State* L) {
+    std::lock_guard<std::mutex> lk(g_trace.mu);
+    g_trace.doneCount++;
+    lua_pushinteger(L, g_trace.doneCount);
+    return 1;
 }
 
 int l_set_verbose(lua_State* L) {
@@ -1686,22 +3030,28 @@ int l_exe(lua_State* L) {
 
 bool callChunkWithEnv(lua_State* L, const std::string& path, int envIdx) {
     envIdx = lua_absindex(L, envIdx);
-#if defined(_WIN32)
     std::string content;
-    if (!readAllUtf8File(path.c_str(), content)) {
+    if (!readFileMaybeImmutableCached(path, content)) {
         lua_pushfstring(L, "cannot open %s", path.c_str());
         return false;
     }
+    // Match luaL_loadfilex semantics: strip optional UTF-8 BOM and initial `#!` shebang line.
+    std::size_t off = 0;
+    if (content.size() >= 3 &&
+        static_cast<unsigned char>(content[0]) == 0xEF &&
+        static_cast<unsigned char>(content[1]) == 0xBB &&
+        static_cast<unsigned char>(content[2]) == 0xBF) {
+        off = 3;
+    }
+    if (content.size() >= off + 2 && content[off] == '#' && content[off + 1] == '!') {
+        std::size_t nl = content.find('\n', off);
+        off = (nl == std::string::npos) ? content.size() : nl;
+    }
     std::string chunkName = "@" + path;
     // Strictly enforce text-only mode "t" to forbid untrusted binary Lua bytecode chunks.
-    if (luaL_loadbufferx(L, content.data(), content.size(), chunkName.c_str(), "t") != LUA_OK) {
+    if (luaL_loadbufferx(L, content.data() + off, content.size() - off, chunkName.c_str(), "t") != LUA_OK) {
         return false;
     }
-#else
-    if (luaL_loadfilex(L, path.c_str(), "t") != LUA_OK) {
-        return false;
-    }
-#endif
     lua_pushvalue(L, envIdx);
     const char* up = lua_setupvalue(L, -2, 1);
     if (!up || std::strcmp(up, "_ENV") != 0) {
@@ -1786,6 +3136,7 @@ int l_require(lua_State* L) {
 
 int l_loadchunk(lua_State* L) {
     const char* pathCStr = luaL_checkstring(L, 1);
+    assertFsGateAllowed("sys.loadchunk", pathCStr, false, false);
     bool ok = false;
     {
         std::string path(pathCStr);
@@ -1799,6 +3150,7 @@ int l_loadchunk(lua_State* L) {
 // (which does NOT contain `gcpkg.sys`!). Used by `lua/gcpkg/sandbox.lua` for ALL ports/plugins.
 int l_loadchunk_env(lua_State* L) {
     const char* pathCStr = luaL_checkstring(L, 1);
+    assertFsGateAllowed("sys.loadchunk_env", pathCStr, false, false);
     luaL_checktype(L, 2, LUA_TTABLE);
     bool ok = false;
     {
@@ -2013,6 +3365,7 @@ int l_load_plugin(lua_State* L) {
         std::fflush(stderr);
         std::abort();
     }
+    assertFsGateAllowed("sys.load_plugin", rawPath, false, false);
     const char* reqSym = luaL_checkstring(L, 2);
     const char* abiMode = luaL_optstring(L, 3, "gcpkg_vtable");
     if (!reqSym || !*reqSym) {
@@ -2220,6 +3573,13 @@ void createEnv(lua_State* L, RuntimeConfig* c, bool isWorker) {
     reg(L, c, "is_exec_allowlist_enforced", l_is_exec_allowlist_enforced);
     reg(L, c, "list_allowed_exec", l_list_allowed_exec);
     reg(L, c, "list_observed_exec", l_list_observed_exec);
+    reg(L, c, "fs_gate_configure", l_fs_gate_configure);
+    reg(L, c, "fs_gate_allow_read", l_fs_gate_allow_read);
+    reg(L, c, "fs_gate_allow_write", l_fs_gate_allow_write);
+    reg(L, c, "fs_gate_revoke_write", l_fs_gate_revoke_write);
+    reg(L, c, "fs_gate_set_enforced", l_fs_gate_set_enforced);
+    reg(L, c, "fs_gate_is_enforced", l_fs_gate_is_enforced);
+    reg(L, c, "fatal_abort", l_fatal_abort);
     reg(L, c, "lock_file", l_lock_file);
     reg(L, c, "unlock_file", l_unlock_file);
     // 2. Filesystem & time
@@ -2228,12 +3588,16 @@ void createEnv(lua_State* L, RuntimeConfig* c, bool isWorker) {
     reg(L, c, "size", l_size);
     reg(L, c, "mtime", l_mtime);
     reg(L, c, "read", l_read);
+    reg(L, c, "read_files", l_read_files);
     reg(L, c, "read_head", l_read_head);
+    reg(L, c, "hash_dir_trees", l_hash_dir_trees);
     reg(L, c, "write", l_write);
     reg(L, c, "append", l_append);
     reg(L, c, "mkdir", l_mkdir);
     reg(L, c, "rm", l_rm);
     reg(L, c, "copy", l_copy);
+    reg(L, c, "copy_files", l_copy_files);
+    reg(L, c, "scan_files_for_substrings", l_scan_files_for_substrings);
     reg(L, c, "rename", l_rename);
     reg(L, c, "fsync_file", l_fsync_file);
     reg(L, c, "fsync_dir", l_fsync_dir);
@@ -2265,6 +3629,7 @@ void createEnv(lua_State* L, RuntimeConfig* c, bool isWorker) {
     reg(L, c, "canonical_hash_v1", l_canonical_hash_v1);
     reg(L, c, "sha256_str", l_sha256_str);
     reg(L, c, "sha256_file", l_sha256_file);
+    reg(L, c, "sha256_files", l_sha256_files);
     // 4. Raw host bootstrap facts
     reg(L, c, "arch", l_arch);
     reg(L, c, "os", l_os);
@@ -2274,6 +3639,15 @@ void createEnv(lua_State* L, RuntimeConfig* c, bool isWorker) {
     reg(L, c, "pid", l_pid);
     reg(L, c, "log", l_log);
     reg(L, c, "set_verbose", l_set_verbose);
+    reg(L, c, "cpu_usage", l_cpu_usage);
+    reg(L, c, "trace_configure", l_trace_configure);
+    reg(L, c, "trace_is_enabled", l_trace_is_enabled);
+    reg(L, c, "trace_start", l_trace_start);
+    reg(L, c, "trace_phase", l_trace_phase);
+    reg(L, c, "trace_detail", l_trace_detail);
+    reg(L, c, "trace_end", l_trace_end);
+    reg(L, c, "trace_progress", l_trace_progress);
+    reg(L, c, "trace_inc_done", l_trace_inc_done);
     reg(L, c, "roots", l_roots);
     reg(L, c, "add_root", l_add_root);
     reg(L, c, "share", l_share);
@@ -2546,6 +3920,7 @@ int gcpkg_main(int argc, char** argv) {
         lua_rawseti(L, -2, static_cast<lua_Integer>(i + 1));
     }
     if (lua_pcall(L, 1, 1, 0) != LUA_OK) {
+        gcpkg::stopTraceMonitor();
         gcpkg::printLuaError(L);
         lua_close(L);
         return 1;
@@ -2553,6 +3928,7 @@ int gcpkg_main(int argc, char** argv) {
     int code = 0;
     if (lua_isinteger(L, -1)) code = static_cast<int>(lua_tointeger(L, -1));
     else if (lua_isboolean(L, -1)) code = lua_toboolean(L, -1) ? 0 : 1;
+    gcpkg::stopTraceMonitor();
     lua_close(L);
     return code;
 }

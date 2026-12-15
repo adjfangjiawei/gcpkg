@@ -719,6 +719,7 @@ end
 function M.build_reverse_tree(snap, targetKey, opts)
     opts = opts or {}
     local includeRuntime = (opts.build_only ~= true)
+    local includeConsume = (opts.build_only ~= true and opts.runtime_only ~= true)
     local includeBuild = (opts.runtime_only ~= true)
     local maxDepth = opts.depth
     local all = snap.all
@@ -751,6 +752,12 @@ function M.build_reverse_tree(snap, targetKey, opts)
             for _, dk in ipairs(snap.runtime_rev[k] or {}) do
                 visitedAll[dk] = true
                 node.dependents[#node.dependents + 1] = build(dk, "runtime", depth + 1, anc)
+            end
+        end
+        if includeConsume then
+            for _, dk in ipairs((snap.consume_rev and snap.consume_rev[k]) or {}) do
+                visitedAll[dk] = true
+                node.dependents[#node.dependents + 1] = build(dk, "consume", depth + 1, anc)
             end
         end
         if includeBuild then
@@ -1373,11 +1380,20 @@ function M.audit_dirs(st)
 
     local artifactDirs = {}
     local byTypeCounts = {}
-    local function add_art_dir(cat, m, p)
+    local function add_art_dir(cat, m, p, existsOverride)
         if type(p) ~= "string" or p == "" then return end
         local full = util.isabs(p) and p or (m.prefix and util.join(m.prefix, p) or p)
         local isSystem = (m.scope == "system") or (st.pkg and not is_inside_dir(full, st.pkg))
         byTypeCounts[cat] = (byTypeCounts[cat] or 0) + 1
+        local ex
+        if existsOverride ~= nil then
+            ex = existsOverride
+        elseif is_inside_dir(full, st.root) then
+            ex = fs.isdir(full) or fs.exists(full)
+        else
+            -- Never probe undeclared parent host directories (e.g. /usr/bin) outside --store!
+            ex = fs.exists(full)
+        end
         artifactDirs[#artifactDirs + 1] = {
             category = cat,
             source = isSystem and "system" or "store",
@@ -1385,7 +1401,7 @@ function M.audit_dirs(st)
             key = m.key,
             mode = m.mode or "source",
             path = full,
-            exists = fs.isdir(full) or fs.exists(full),
+            exists = ex,
         }
     end
 
@@ -1394,13 +1410,13 @@ function M.audit_dirs(st)
     for _, k in ipairs(keys) do
         local m = snap.all[k]
         local seen = {}
-        local function add_unique(cat, p)
+        local function add_unique(cat, p, existsOverride)
             if not p or p == "" then return end
             local full = util.isabs(p) and p or (m.prefix and util.join(m.prefix, p) or p)
             local sig = cat .. "\0" .. full
             if seen[sig] then return end
             seen[sig] = true
-            add_art_dir(cat, m, full)
+            add_art_dir(cat, m, full, existsOverride)
         end
 
         if m.prefix and m.prefix ~= "" then
@@ -1418,22 +1434,30 @@ function M.audit_dirs(st)
                 { "data", util.join(m.prefix, "share") },
             }
             for _, c in ipairs(stdChecks) do
-                if fs.isdir(c[2]) then add_unique(c[1], c[2]) end
+                if fs.isdir(c[2]) then add_unique(c[1], c[2], true) end
             end
         end
         for _, d in ipairs(m.binaries or {}) do
-            local dp = (type(d) == "string") and (fs.isdir(d) and d or util.dirname(d)) or nil
-            if dp and dp ~= "" and dp ~= "." then add_unique("binaries", dp) end
+            if type(d) == "string" and d ~= "" then
+                if is_inside_dir(d, st.root) then
+                    local dp = fs.isdir(d) and d or util.dirname(d)
+                    if dp and dp ~= "" and dp ~= "." then add_unique("binaries", dp) end
+                else
+                    add_unique("binaries", d, fs.exists(d))
+                end
+            end
         end
         for _, d in ipairs(m.includes or {}) do add_unique("includes", d) end
         for _, d in ipairs(m.libdirs or {}) do add_unique("libdirs", d) end
         if m.scope == "system" then
             if m.external_origin and m.external_origin ~= "" then
-                add_unique("external_binding", m.external_origin)
+                add_unique("external_binding", m.external_origin, fs.exists(m.external_origin))
             end
             for _, lp in ipairs(m.liveness_paths or {}) do
-                local dirP = fs.isdir(lp) and lp or util.dirname(lp)
-                if dirP and dirP ~= "" then add_unique("external_binding", dirP) end
+                if type(lp) == "string" and lp ~= "" then
+                    -- Record exact declared liveness path (NEVER probe undeclared parent host dir like /usr/bin!)
+                    add_unique("external_binding", lp, fs.exists(lp))
+                end
             end
         end
     end

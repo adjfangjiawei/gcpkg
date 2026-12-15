@@ -151,7 +151,7 @@ gcpkg check --ports ./plugins:./sys-ports:./ports
 gcpkg graph ports/<your-port> --ports ./plugins:./sys-ports:./ports
 
 # 2. 零副作用形式化验证（全模式 + 强制 formal_install + 10 类混沌故障矩阵）
-gcpkg install --formal-test --store /tmp/gcpkg-formal-empty \
+gcpkg install --formal-test --store /mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/formal-empty \
   --ports ./plugins:./sys-ports:./ports \
   --all-modes --require-formal-hook --fault-matrix \
   ports/<your-port>

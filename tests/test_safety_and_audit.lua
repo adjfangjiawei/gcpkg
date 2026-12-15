@@ -214,7 +214,8 @@ do
     check(not okBad and tostring(errBad):find("E_PERMISSION_DENIED", 1, true) ~= nil,
         "non-channel fs_read='*' must fail with E_PERMISSION_DENIED, got: " .. tostring(errBad))
 
-    -- 1c. Authorized plugins/channels/* requesting fs_read="*" succeeds
+    -- 1c. Authorized plugins/channels/* requesting fs_read="*" succeeds and emits MEDIUM [HOST-DIR-ACCESS] warning
+    sandbox.clear_host_dir_access_warnings()
     local chP = sandbox.synthesize_permissions({
         fs_read = "*",
         allow_external_symlink = true,
@@ -222,6 +223,40 @@ do
     check(chP.unrestricted_read == true, "authorized channel gets unrestricted_read")
     check(chP.allow_external_symlink == true, "explicit allow_external_symlink allowed")
     check(chP.is_authorized_channel == true, "channel recognized as authorized")
+
+    -- 1d. Permanently banned host directories (/tmp, /var/tmp, /root/.cache) can NEVER be requested!
+    for _, bannedDir in ipairs({ "/tmp", "/tmp/sub", "/var/tmp/x", "/root/.cache", "/root/.cache/clang" }) do
+        local okR, errR = pcall(sandbox.synthesize_permissions, { fs_read = { bannedDir } }, {}, nil, { owner_id = "ports/bad-read" })
+        check(not okR and tostring(errR):find("E_FORBIDDEN_HOST_DIR", 1, true) ~= nil,
+            "requesting fs_read on banned '" .. bannedDir .. "' must fail with E_FORBIDDEN_HOST_DIR, got: " .. tostring(errR))
+        local okW, errW = pcall(sandbox.synthesize_permissions, { fs_write = { bannedDir } }, {}, nil, { owner_id = "ports/bad-write" })
+        check(not okW and tostring(errW):find("E_FORBIDDEN_HOST_DIR", 1, true) ~= nil,
+            "requesting fs_write on banned '" .. bannedDir .. "' must fail with E_FORBIDDEN_HOST_DIR, got: " .. tostring(errW))
+    end
+
+    -- 1e. External directory permissions are STRICTLY restricted to conventional system installation dirs!
+    for _, nonSysDir in ipairs({ "/", "/root", "/root/data", "/home/alice", "/mnt/c/Users/bob", "/srv/random" }) do
+        local okNS, errNS = pcall(sandbox.synthesize_permissions, { fs_read = { nonSysDir } }, {}, nil, { owner_id = "ports/non-sys" })
+        check(not okNS and tostring(errNS):find("E_PERMISSION_DENIED", 1, true) ~= nil,
+            "non-conventional external dir '" .. nonSysDir .. "' must fail with E_PERMISSION_DENIED, got: " .. tostring(errNS))
+    end
+
+    -- 1f. Conventional system dir requests emit explicit risk-graded [HOST-DIR-ACCESS] warnings (LOW/MEDIUM/HIGH/CRITICAL)
+    sandbox.clear_host_dir_access_warnings()
+    sandbox.synthesize_permissions({ fs_read = { "/proc/cpuinfo" } }, {}, nil, { owner_id = "plugins/arch/x86_64" })
+    sandbox.synthesize_permissions({ fs_read = { "/usr/lib" } }, {}, nil, { owner_id = "plugins/runtime/glibc" })
+    sandbox.synthesize_permissions({ fs_write = { "/opt/custom-tool" } }, {}, nil, { owner_id = "ports/sys-opt" })
+    sandbox.synthesize_permissions({ fs_write = { "/etc/custom.conf" }, host_mutate = true }, {}, { host_mutate = true }, { owner_id = "ports/sys-etc" })
+    local warns = sandbox.get_host_dir_access_warnings()
+    local sawRisk = {}
+    for _, w in ipairs(warns) do
+        sawRisk[w.port .. "|" .. w.action .. "|" .. w.path] = w.risk
+    end
+    check(sawRisk["plugins/arch/x86_64|READ|/proc/cpuinfo"] == "LOW", "proc read classified LOW risk")
+    check(sawRisk["plugins/runtime/glibc|READ|/usr/lib"] == "MEDIUM", "usr/lib read classified MEDIUM risk")
+    check(sawRisk["ports/sys-opt|WRITE|/opt/custom-tool"] == "HIGH", "/opt write classified HIGH risk")
+    check(sawRisk["ports/sys-etc|WRITE|/etc/custom.conf"] == "CRITICAL", "/etc write classified CRITICAL risk")
+    check(sawRisk["ports/sys-etc|HOST_MUTATE|<system>"] == "CRITICAL", "host_mutate classified CRITICAL risk")
 end
 
 -------------------------------------------------------------------------------
@@ -465,12 +500,14 @@ do
     local atomicFactory = dofile("plugins/recipe/atomic.lua")
     local atomic = atomicFactory({ fs = function() return _G.gcpkg.sys end }, {
         target_profile = function() return { os = "linux", arch = "x86_64" } end,
+        compiler = function() error("reached_direct_cc_as_expected") end,
     })
     local sixSources = { "a.c", "b.c", "c.c", "d.c", "e.c", "f.c" }
     local fakeCtx = {
         port_id = "ports/demo/cohesive",
         doc = { raw = {} },
         fs = _G.gcpkg.sys,
+        build_dir = "/mock-store/work/demo",
         work_dir = "/mock-store/work/demo",
         prefix = "/mock-store/pkg/demo",
         use = function() error("reached_cmake_as_expected") end,
@@ -480,8 +517,15 @@ do
         lib_name = "demo_cohesive",
         sources = sixSources,
     })
-    check(not okCoh and tostring(errCoh):find("reached_cmake_as_expected", 1, true) ~= nil,
-        "cohesive multi-file functional atom must proceed to build without arbitrary 5-file wall, got: " .. tostring(errCoh))
+    check(not okCoh and tostring(errCoh):find("reached_direct_cc_as_expected", 1, true) ~= nil,
+        "cohesive multi-file functional atom must proceed to direct cc build without arbitrary 5-file wall, got: " .. tostring(errCoh))
+    local okCohCm, errCohCm = pcall(atomic.build_atomic_lib, fakeCtx, {
+        lib_name = "demo_cohesive_cm",
+        sources = sixSources,
+        use_cmake = true,
+    })
+    check(not okCohCm and tostring(errCohCm):find("reached_cmake_as_expected", 1, true) ~= nil,
+        "cohesive multi-file functional atom with use_cmake=true must proceed to cmake, got: " .. tostring(errCohCm))
 
     -- 5b. Explicit `max_sources` budget hard-crashes build_atomic_lib with E_ATOMIC_BLOATED_UNIT
     local okLib, errLib = pcall(atomic.build_atomic_lib, fakeCtx, {

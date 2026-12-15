@@ -136,6 +136,10 @@ function M.new_virtual_fs(opts)
         if not fallbackRead then return false end
         local np = norm_path(p)
         local low = np:lower()
+        -- Pure in-memory virtual simulator namespace NEVER touches real host filesystem!
+        if low == "/__gcpkg_sim__" or low:sub(1, 15) == "/__gcpkg_sim__/" then
+            return false
+        end
         for _, bad in ipairs(PROTECTED_HOST_PREFIXES) do
             if low == bad or low:sub(1, #bad + 1) == (bad .. "/") then
                 return false
@@ -228,10 +232,67 @@ function M.new_virtual_fs(opts)
         return 0
     end
 
+    function vfs.mtime(p)
+        local np = norm_path(p)
+        if files[np] ~= nil then return files[np].mtime or 0 end
+        if dirs[np] == true then return 0 end
+        if can_real_read(p) and fs_real.mtime then return fs_real.mtime(p) or 0 end
+        return 0
+    end
+
+    function vfs.is_executable(p)
+        local np = norm_path(p)
+        if files[np] ~= nil then
+            local m = tonumber(files[np].mode) or 420
+            return (m & 0x49) ~= 0
+        end
+        if can_real_read(p) and fs_real.is_executable then return fs_real.is_executable(p) end
+        return false
+    end
+
+    function vfs.lstat(p)
+        local np = norm_path(p)
+        if files[np] ~= nil then
+            local e = files[np]
+            return {
+                type = (e.symlink ~= nil) and "symlink" or "file",
+                size = #(e.content or ""),
+                mtime = e.mtime or 0,
+                mode = e.mode or 420,
+                executable = ((tonumber(e.mode) or 420) & 0x49) ~= 0,
+            }
+        end
+        if dirs[np] == true then
+            return { type = "dir", size = 0, mtime = 0, mode = 493, executable = true }
+        end
+        if can_real_read(p) and fs_real.lstat then return fs_real.lstat(p) end
+        return nil
+    end
+
+    function vfs.lines(p)
+        local data = vfs.read(p)
+        if type(data) ~= "string" then return {} end
+        return util.lines(data)
+    end
+
+    function vfs.cwd()
+        return "/__gcpkg_sim__"
+    end
+
     function vfs.sha256_file(p)
         local data = vfs.read(p)
         if type(data) ~= "string" then return nil end
         return util.sha256(data)
+    end
+
+    function vfs.sha256_files(root, relPaths)
+        local nr = norm_path(root)
+        local out = {}
+        for _, rel in ipairs(relPaths or {}) do
+            local h = vfs.sha256_file(nr .. "/" .. tostring(rel))
+            if h then out[rel] = h end
+        end
+        return out
     end
 
     local function lex_clean(p)
@@ -299,8 +360,25 @@ function M.new_virtual_fs(opts)
     function vfs.write(p, data, mode)
         local np = norm_path(p)
         ensure_parents(np)
-        files[np] = { content = tostring(data or ""), mode = mode or 420 }
+        files[np] = { content = tostring(data or ""), mode = mode or 420, mtime = #trace + 1 }
         rec("fs.write", np, #files[np].content)
+        return true
+    end
+
+    function vfs.append(p, data)
+        local np = norm_path(p)
+        ensure_parents(np)
+        local prev = (files[np] and files[np].content) or (can_real_read(p) and fs_real.read(p)) or ""
+        files[np] = { content = prev .. tostring(data or ""), mode = (files[np] and files[np].mode) or 420, mtime = #trace + 1 }
+        rec("fs.append", np, #tostring(data or ""))
+        return true
+    end
+
+    function vfs.copy_files(srcRoot, dstRoot, relPaths)
+        local ns, nd = norm_path(srcRoot), norm_path(dstRoot)
+        for _, rel in ipairs(relPaths or {}) do
+            vfs.copy(ns .. "/" .. tostring(rel), nd .. "/" .. tostring(rel))
+        end
         return true
     end
 

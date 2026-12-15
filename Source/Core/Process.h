@@ -125,4 +125,22 @@ bool isExecAllowlistEnforced();
 std::vector<RegisteredExecutable> listAllowedExecutables();
 std::vector<std::string> listObservedExecutions();
 
+// Permanent Unconditional Host-Directory Ban & Store-External FS Boundary Gate:
+//   - `/tmp`, `/var/tmp`, and `/root/.cache` are PERMANENTLY FORBIDDEN (never accessible,
+//     never requestable, un-disableable C++20 `std::abort()` with `E_FORBIDDEN_HOST_DIR`).
+//   - Once `--store` is configured and enforced, ANY undeclared filesystem access outside
+//     `--store` (and explicitly approved read/write roots) triggers an immediate uncatchable
+//     C++20 `std::abort()` (`FATAL [E_OUTSIDE_STORE_ACCESS_FORBIDDEN]`).
+bool isForbiddenHostPath(const std::string& rawPath);
+void assertNotForbiddenHostPath(const char* op, const std::string& rawPath);
+void fsGateConfigure(const std::string& storeRoot, const std::vector<std::string>& extraReadRoots = {});
+void fsGateAllowRead(const std::string& path);
+void fsGateAllowWrite(const std::string& path);
+void fsGateRevokeWrite(const std::string& path);
+void fsGateSetEnforced(bool enabled);
+bool fsGateIsEnforced();
+void assertFsGateAllowed(const char* op, const std::string& rawPath, bool isWrite, bool checkParentOnly = false);
+std::string fastCanonicalizeFsPath(const std::string& rawPath, bool checkParentOnly = false);
+[[noreturn]] void fatalAbort(const std::string& code, const std::string& message);
+
 }  // namespace gcpkg

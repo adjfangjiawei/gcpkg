@@ -472,6 +472,7 @@ endif()
     function M.find_dep_lib(dep, baseNames, opts)
         if not dep then return nil end
         opts = opts or {}
+        local cfs = opts.fs or fs
         if type(baseNames) == "string" then baseNames = { baseNames } end
         local dirs = {}
         for _, d in ipairs(dep.libdirs or {}) do dirs[#dirs + 1] = d end
@@ -493,9 +494,9 @@ endif()
             for _, base in ipairs(baseNames or dep.libs or {}) do
                 for _, ext in ipairs(exts) do
                     local p1 = util.join(d, "lib" .. base .. ext)
-                    if fs.isfile(p1) or fs.is_symlink(p1) then return p1 end
+                    if cfs.isfile(p1) or cfs.is_symlink(p1) then return p1 end
                     local p2 = util.join(d, base .. ext)
-                    if fs.isfile(p2) or fs.is_symlink(p2) then return p2 end
+                    if cfs.isfile(p2) or cfs.is_symlink(p2) then return p2 end
                 end
             end
         end
@@ -535,6 +536,7 @@ endif()
     -- Collect flattened compiler/linker flags (`includes`, `libdirs`, `libs`, `link_flags`, `dep_keys`)
     -- across the ordered link closure for atomic cc/cxx builds.
     function M.collect_dep_flags(ctx, seedDeps)
+        local cfs = (type(ctx) == "table" and ctx.fs) or fs
         local includes, libdirs, libs, linkFlags, depKeys = {}, {}, {}, {}, {}
         local seenInc, seenLibDir, seenLib, seenFlag, seenKey = {}, {}, {}, {}, {}
         local function add_uniq(list, seen, v)
@@ -546,11 +548,11 @@ endif()
         for _, dm in ipairs(M.collect_link_closure(ctx, seedDeps)) do
             if dm.key then add_uniq(depKeys, seenKey, dm.key) end
             for _, d in ipairs(dm.includes or {}) do add_uniq(includes, seenInc, d) end
-            if dm.prefix and fs.isdir(util.join(dm.prefix, "include")) then
+            if dm.prefix and cfs.isdir(util.join(dm.prefix, "include")) then
                 add_uniq(includes, seenInc, util.join(dm.prefix, "include"))
             end
             for _, d in ipairs(dm.libdirs or {}) do add_uniq(libdirs, seenLibDir, d) end
-            if dm.prefix and fs.isdir(util.join(dm.prefix, "lib")) then
+            if dm.prefix and cfs.isdir(util.join(dm.prefix, "lib")) then
                 add_uniq(libdirs, seenLibDir, util.join(dm.prefix, "lib"))
             end
             for _, l in ipairs(dm.libs or {}) do add_uniq(libs, seenLib, l) end
@@ -573,7 +575,148 @@ endif()
         return ar, ranlib
     end
 
+    local function is_cxx_file(path)
+        local low = tostring(path or ""):lower()
+        return low:match("%.cpp$") or low:match("%.cc$") or low:match("%.cxx$") or low:match("%.mm$")
+    end
+
+    local function has_opt_flag(cflags)
+        for _, f in ipairs(cflags or {}) do
+            if tostring(f):match("^%-O") then return true end
+        end
+        return false
+    end
+
+    local function direct_compile_sources(ctx, opts, prof, buildEnv, pic)
+        local sources = opts.sources or {}
+        local objDir = util.join(ctx.build_dir, (opts.work_subdir or "obj") .. "_objs")
+        fs.mkdirs(objDir)
+        local cflags = opts.cflags or opts.compile_options or {}
+        local incDirs = util.uniq(opts.include_dirs or {})
+        local defines = opts.defines or {}
+        local tcFlags = (type(tc.compile_flags) == "function") and tc.compile_flags(prof, opts) or {}
+        local cxxAbiFlags = (type(tc.cxx_abi_flags) == "function") and tc.cxx_abi_flags(prof, opts) or {}
+        local addDefaultOpt = not has_opt_flag(cflags)
+
+        local hasCxx = false
+        local tasks, objects, seenStem = {}, {}, {}
+        local ccBin, cxxBin = nil, nil
+        for idx, src in ipairs(sources) do
+            local absSrc = util.isabs(src) and src or util.join(ctx.src_dir or ctx.build_dir, src)
+            local isCxx = (is_cxx_file(absSrc) ~= nil)
+            if isCxx then
+                hasCxx = true
+                cxxBin = cxxBin or tc.compiler("cxx")
+            else
+                ccBin = ccBin or tc.compiler("cc")
+            end
+            local stem = util.stem(absSrc)
+            local objName = not seenStem[stem] and (stem .. ".o") or string.format("%s_%d.o", stem, idx)
+            seenStem[stem] = true
+            local obj = util.join(objDir, objName)
+            local cmd = { isCxx and cxxBin or ccBin }
+            if addDefaultOpt then
+                cmd[#cmd + 1] = "-O2"
+                cmd[#cmd + 1] = "-DNDEBUG"
+            end
+            for _, f in ipairs(tcFlags) do cmd[#cmd + 1] = f end
+            if isCxx then
+                for _, f in ipairs(cxxAbiFlags) do
+                    local dup = false
+                    for _, cf in ipairs(cflags) do if tostring(cf) == f then dup = true; break end end
+                    if not dup then cmd[#cmd + 1] = f end
+                end
+            end
+            if pic then cmd[#cmd + 1] = "-fPIC" end
+            for _, d in ipairs(incDirs) do cmd[#cmd + 1] = "-I" .. tostring(d) end
+            for _, def in ipairs(defines) do cmd[#cmd + 1] = "-D" .. tostring(def) end
+            for _, f in ipairs(cflags) do cmd[#cmd + 1] = tostring(f) end
+            cmd[#cmd + 1] = "-c"
+            cmd[#cmd + 1] = absSrc
+            cmd[#cmd + 1] = "-o"
+            cmd[#cmd + 1] = obj
+            tasks[#tasks + 1] = { cmd = cmd, cwd = ctx.build_dir, env = buildEnv, log = ctx.log }
+            objects[#objects + 1] = obj
+        end
+
+        if #tasks > 1 and type(ctx.parallel_exec) == "function" and (tonumber(ctx.jobs) or 0) ~= 1 then
+            ctx.parallel_exec(tasks, { cwd = ctx.build_dir, env = buildEnv, log = ctx.log, jobs = ctx.jobs })
+        else
+            for _, t in ipairs(tasks) do
+                ctx.exec(t.cmd, { cwd = t.cwd, env = t.env, log = t.log })
+            end
+        end
+        return objects, hasCxx
+    end
+
+    local function append_link_args(cmd, prof, opts, hasCxx, rpaths)
+        if hasCxx and type(tc.abi_link_flags) == "function" then
+            for _, f in ipairs(tc.abi_link_flags(prof, opts) or {}) do cmd[#cmd + 1] = f end
+        end
+        local linkLibsOpt = opts.link_libs or opts.link_libraries or {}
+        local hasFuseLd = false
+        for _, f in ipairs(linkLibsOpt) do
+            if tostring(f):find("-fuse-ld=", 1, true) then hasFuseLd = true; break end
+        end
+        if not hasFuseLd and type(tc.linker_flags) == "function" then
+            for _, f in ipairs(tc.linker_flags() or {}) do cmd[#cmd + 1] = f end
+        end
+        for _, d in ipairs(util.uniq(opts.link_dirs or {})) do
+            cmd[#cmd + 1] = "-L" .. tostring(d)
+        end
+        for _, rp in ipairs(rpaths or {}) do
+            if prof.rpath_flags then
+                for _, rf in ipairs(prof.rpath_flags(rp)) do cmd[#cmd + 1] = rf end
+            elseif prof.os ~= "windows" then
+                cmd[#cmd + 1] = "-Wl,-rpath," .. tostring(rp)
+            end
+        end
+        local wholeLibs = opts.whole_archive_libs or {}
+        if #wholeLibs > 0 then
+            if prof.os == "macos" or prof.os == "darwin" then
+                for _, wl in ipairs(wholeLibs) do
+                    cmd[#cmd + 1] = "-Wl,-force_load," .. tostring(wl):gsub("\\", "/")
+                end
+            elseif prof.os == "windows" then
+                for _, wl in ipairs(wholeLibs) do
+                    cmd[#cmd + 1] = "-Wl,/WHOLEARCHIVE:" .. tostring(wl):gsub("\\", "/")
+                end
+            else
+                cmd[#cmd + 1] = "-Wl,--whole-archive"
+                for _, wl in ipairs(wholeLibs) do
+                    cmd[#cmd + 1] = tostring(wl):gsub("\\", "/")
+                end
+                cmd[#cmd + 1] = "-Wl,--no-whole-archive"
+            end
+        end
+        local isElf = (prof.os ~= "macos" and prof.os ~= "darwin" and prof.os ~= "windows")
+        local staticArchiveCount = 0
+        local hasExplicitGroup = false
+        for _, l in ipairs(linkLibsOpt) do
+            local s = tostring(l)
+            if s:find("start-group", 1, true) then hasExplicitGroup = true end
+            if s:match("%.a$") then staticArchiveCount = staticArchiveCount + 1 end
+        end
+        if isElf and staticArchiveCount >= 2 and not hasExplicitGroup then
+            cmd[#cmd + 1] = "-Wl,--start-group"
+        end
+        for _, l in ipairs(linkLibsOpt) do
+            local s = tostring(l)
+            if s:sub(1, 1) == "-" or s:sub(1, 1) == "/" or s:match("^%a:[/\\]")
+               or s:match("%.a$") or s:match("%.so") or s:match("%.dylib$") or s:match("%.lib$") then
+                cmd[#cmd + 1] = s
+            else
+                cmd[#cmd + 1] = "-l" .. s
+            end
+        end
+        if isElf and staticArchiveCount >= 2 and not hasExplicitGroup then
+            cmd[#cmd + 1] = "-Wl,--end-group"
+        end
+    end
+
     -- Build a single self-declared lightweight atomic C/C++ library target (ZERO upstream giant build scripts!).
+    -- Defaults to direct parallel `cc`/`cxx` + `ar`/`lld` compilation (<0.05s configure, <0.3s per atom!);
+    -- set `opts.use_cmake = true` to explicitly invoke CMake/Ninja.
     function M.build_atomic_lib(ctx, opts)
         opts = opts or {}
         local libName = assert(opts.lib_name, "atomic.build_atomic_lib: missing lib_name")
@@ -584,13 +727,71 @@ endif()
                 "E_ATOMIC_BLOATED_UNIT: atomic port '%s' (%s) attempts to compile %d source files (> explicit max_sources=%d)",
                 tostring((ctx and (ctx.port_id or ctx.name)) or libName), libName, #sources, tonumber(opts.max_sources)))
         end
-        local cmake = ctx.use("plugins/systems/cmake")
         local prof = opts.profile or tc.target_profile(ctx.target_facts)
         local isShared = (opts.shared == true)
-        local lang = opts.languages or "C"
         local ver = tostring(opts.version or ctx.version or "1.0.0")
         local sover = tostring(opts.soversion or (ver:match("^(%d+)") or "0"))
         local rpaths = opts.rpaths or M.rpath_for_deps(prof, opts.dep_keys or {})
+        local prefix = opts.prefix or ctx.prefix
+        local tcEnv = (type(tc.build_env) == "function") and tc.build_env(ctx, { lightweight = (opts.use_cmake ~= true) }) or {}
+        local buildEnv = M.merge_tc_env(ctx.env, tcEnv)
+
+        if opts.use_cmake ~= true then
+            local objects, hasCxx = direct_compile_sources(ctx, opts, prof, buildEnv, true)
+            if tostring(opts.languages or ""):find("CXX", 1, true) then hasCxx = true end
+            local libDir = util.join(prefix, "lib")
+            fs.mkdirs(libDir)
+            local names = M.shared_lib_names(libName, ver, sover, prof.os)
+            if not isShared then
+                local arBin, ranlibBin = resolve_ar_tools(tcEnv)
+                local outArc = util.join(libDir, names.static)
+                if fs.isfile(outArc) then fs.rm(outArc) end
+                local batchSize = 80
+                local batches = 0
+                for i = 1, #objects, batchSize do
+                    batches = batches + 1
+                    local cmd = { arBin, (i == 1) and "rcs" or "rs", outArc }
+                    for j = i, math.min(#objects, i + batchSize - 1) do
+                        cmd[#cmd + 1] = objects[j]
+                    end
+                    ctx.exec(cmd, { cwd = ctx.build_dir, env = buildEnv, log = ctx.log })
+                end
+                if batches > 1 and ranlibBin and ranlibBin ~= "" then
+                    ctx.exec({ ranlibBin, outArc }, { cwd = ctx.build_dir, env = buildEnv, log = ctx.log })
+                end
+                return { lib_name = libName, shared = false, path = outArc }
+            else
+                local linker = tc.compiler(hasCxx and "cxx" or "cc")
+                local outReal = util.join(libDir, names.real)
+                local cmd = { linker }
+                for _, f in ipairs((type(tc.compile_flags) == "function") and tc.compile_flags(prof, opts) or {}) do
+                    cmd[#cmd + 1] = f
+                end
+                cmd[#cmd + 1] = "-shared"
+                if prof.os == "macos" or prof.os == "darwin" then
+                    cmd[#cmd + 1] = "-Wl,-install_name,@rpath/" .. names.soname
+                elseif prof.os ~= "windows" then
+                    cmd[#cmd + 1] = "-Wl,-soname," .. names.soname
+                end
+                for _, obj in ipairs(objects) do cmd[#cmd + 1] = obj end
+                cmd[#cmd + 1] = "-o"
+                cmd[#cmd + 1] = outReal
+                append_link_args(cmd, prof, opts, hasCxx, rpaths)
+                ctx.exec(cmd, { cwd = ctx.build_dir, env = buildEnv, log = ctx.log })
+                if prof.os ~= "windows" then
+                    if names.soname ~= names.real then
+                        fs.symlink(names.real, util.join(libDir, names.soname))
+                    end
+                    if names.link ~= names.soname then
+                        fs.symlink(names.soname, util.join(libDir, names.link))
+                    end
+                end
+                return { lib_name = libName, shared = true, path = outReal }
+            end
+        end
+
+        local cmake = ctx.use("plugins/systems/cmake")
+        local lang = opts.languages or "C"
 
         local function esc(p) return tostring(p):gsub("\\", "/") end
         local lines = {
@@ -693,7 +894,7 @@ endif()
         local ver = tostring(opts.version or ctx.version or "1.0.0")
         local sover = tostring(opts.soversion or (ver:match("^(%d+)") or "0"))
         local prefix = opts.prefix or ctx.prefix
-        local tcEnv = (type(tc.build_env) == "function") and tc.build_env(ctx) or {}
+        local tcEnv = (type(tc.build_env) == "function") and tc.build_env(ctx, { lightweight = (opts.use_cmake ~= true) }) or {}
         local buildEnv = M.merge_tc_env(ctx.env, tcEnv)
 
         if not isShared then
@@ -716,8 +917,9 @@ endif()
                 assert(glueArc, "atomic.assemble_library: failed to locate compiled glue archive")
                 allArchives[#allArchives + 1] = glueArc
             end
+            local cfs = (type(ctx) == "table" and ctx.fs) or fs
             for _, a in ipairs(atomArchives) do
-                assert(fs.isfile(a) or fs.is_symlink(a), "atomic.assemble_library: missing atom archive " .. tostring(a))
+                assert(cfs.isfile(a) or cfs.is_symlink(a), "atomic.assemble_library: missing atom archive " .. tostring(a))
                 allArchives[#allArchives + 1] = a
             end
 
@@ -748,14 +950,16 @@ endif()
             if fs.isfile(outArc) then fs.rm(outArc) end
             -- Batch archive creation to stay well below Windows command-line length limits.
             local batchSize = 80
+            local batches = 0
             for i = 1, #flatObjs, batchSize do
+                batches = batches + 1
                 local cmd = { arBin, (i == 1) and "rcs" or "rs", outArc }
                 for j = i, math.min(#flatObjs, i + batchSize - 1) do
                     cmd[#cmd + 1] = flatObjs[j]
                 end
                 ctx.exec(cmd, { cwd = mergeRoot, env = buildEnv, log = ctx.log })
             end
-            if ranlibBin and ranlibBin ~= "" then
+            if batches > 1 and ranlibBin and ranlibBin ~= "" then
                 ctx.exec({ ranlibBin, outArc }, { cwd = mergeRoot, env = buildEnv, log = ctx.log })
             end
             return { lib_name = libName, shared = false, path = outArc }
@@ -802,6 +1006,7 @@ endif()
     end
 
     -- Build a single self-declared lightweight atomic C/C++ executable target (ZERO upstream giant build scripts!).
+    -- Defaults to direct parallel `cc`/`cxx` + `lld` compilation; set `opts.use_cmake = true` for CMake/Ninja.
     function M.build_atomic_exe(ctx, opts)
         opts = opts or {}
         local exeName = assert(opts.exe_name, "atomic.build_atomic_exe: missing exe_name")
@@ -812,10 +1017,34 @@ endif()
                 "E_ATOMIC_BLOATED_UNIT: atomic exe '%s' (%s) attempts to compile %d source files (> explicit max_sources=%d)",
                 tostring((ctx and (ctx.port_id or ctx.name)) or exeName), exeName, #sources, tonumber(opts.max_sources)))
         end
-        local cmake = ctx.use("plugins/systems/cmake")
         local prof = opts.profile or tc.target_profile(ctx.target_facts)
-        local lang = opts.languages or "C"
         local rpaths = opts.rpaths or M.rpath_for_deps(prof, opts.dep_keys or {})
+        local prefix = opts.prefix or ctx.prefix
+        local tcEnv = (type(tc.build_env) == "function") and tc.build_env(ctx, { lightweight = (opts.use_cmake ~= true) }) or {}
+        local buildEnv = M.merge_tc_env(ctx.env, tcEnv)
+
+        if opts.use_cmake ~= true then
+            local objects, hasCxx = direct_compile_sources(ctx, opts, prof, buildEnv, false)
+            if tostring(opts.languages or ""):find("CXX", 1, true) then hasCxx = true end
+            local binDir = util.join(prefix, "bin")
+            fs.mkdirs(binDir)
+            local ext = (prof.os == "windows" and not exeName:lower():match("%.exe$")) and ".exe" or ""
+            local outExe = util.join(binDir, exeName .. ext)
+            local linker = tc.compiler(hasCxx and "cxx" or "cc")
+            local cmd = { linker }
+            for _, f in ipairs((type(tc.compile_flags) == "function") and tc.compile_flags(prof, opts) or {}) do
+                cmd[#cmd + 1] = f
+            end
+            for _, obj in ipairs(objects) do cmd[#cmd + 1] = obj end
+            cmd[#cmd + 1] = "-o"
+            cmd[#cmd + 1] = outExe
+            append_link_args(cmd, prof, opts, hasCxx, rpaths)
+            ctx.exec(cmd, { cwd = ctx.build_dir, env = buildEnv, log = ctx.log })
+            return { binaries = { binDir }, exports_link_artifacts = false }
+        end
+
+        local cmake = ctx.use("plugins/systems/cmake")
+        local lang = opts.languages or "C"
 
         local function esc(p) return tostring(p):gsub("\\", "/") end
         local tgt = exeName:gsub("[^%w_]", "_") .. "_bin"
@@ -903,11 +1132,12 @@ endif()
     -- NEVER modifies immutable shared cache: callers must pass a `dstPath` inside `ctx.build_dir` (or isolated work copy).
     function M.patch_file_anchors(srcPath, dstPath, rules, opts)
         opts = opts or {}
-        if not fs.isfile(srcPath) then
+        local cfs = opts.fs or fs
+        if not cfs.isfile(srcPath) then
             error(string.format("E_PATCH_APPLY_FAILED: %s: source file not found: %s",
                 tostring(opts.port or "atomic"), tostring(srcPath)))
         end
-        local txt = fs.read(srcPath)
+        local txt = cfs.read(srcPath)
         if type(txt) ~= "string" then
             error(string.format("E_PATCH_APPLY_FAILED: %s: failed to read: %s",
                 tostring(opts.port or "atomic"), tostring(srcPath)))

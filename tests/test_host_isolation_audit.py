@@ -109,6 +109,11 @@ EXEMPTIONS = {
         "allowed_tags": {"unix_host_path", "win_host_path"},
         "reason": "Safety verifier & --safe interceptor denylist of protected OS system roots.",
     },
+    "lua/gcpkg/sandbox.lua": {
+        "category": "microkernel_security_denylist",
+        "allowed_tags": {"unix_host_path", "win_host_path"},
+        "reason": "Permanent denylist of forbidden host dirs (/tmp, /var/tmp, /root/.cache) and conventional system dir allowlist (/usr, /opt, /lib, /lib64, C:/Program Files, C:/Windows) for outside-store permission validation and [HOST-DIR-ACCESS] risk-graded warning logs.",
+    },
     "lua/gcpkg/exec.lua": {
         "category": "microkernel_primitive",
         "allowed_tags": {"getenv_path"},
@@ -202,6 +207,13 @@ EXEMPTIONS = {
     "plugins/channels/vcpkg/features.yaml": {"category": "authorized_channel", "allowed_tags": {"wildcard_fs_read", "allow_external_symlink"}, "reason": "Explicit external package channel (vcpkg)."},
     "plugins/channels/winget/features.yaml": {"category": "authorized_channel", "allowed_tags": {"wildcard_fs_read", "allow_external_symlink"}, "reason": "Explicit OS package manager channel (winget)."},
     "plugins/channels/zypper/features.yaml": {"category": "authorized_channel", "allowed_tags": {"wildcard_fs_read", "allow_external_symlink"}, "reason": "Explicit OS package manager channel (zypper)."},
+
+    # --- 7. Explicit mode:external (scope:system, portable:false) toolchain probe hints ---
+    "ports/llvm-project/features.yaml": {
+        "category": "external_toolchain_probe",
+        "allowed_tags": {"unix_host_path"},
+        "reason": "Explicit mode:external (scope:system) read-only LLVM 23-25 probe search_dirs delegated to authorized plugins/channels/external.",
+    },
 }
 
 

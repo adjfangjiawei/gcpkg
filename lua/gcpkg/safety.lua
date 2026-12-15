@@ -90,13 +90,20 @@ local FORBIDDEN_READ_PATTERNS = {
 
 local function is_forbidden_sensitive_path(p)
     if type(p) ~= "string" or p == "" then return false end
-    local low = p:gsub("\\", "/"):gsub("/+$", ""):lower()
+    local low = p:gsub("\\", "/"):gsub("/+", "/"):gsub("/+$", ""):lower()
+    if low == "/tmp" or low:sub(1, 5) == "/tmp/"
+       or low == "/var/tmp" or low:sub(1, 9) == "/var/tmp/"
+       or low == "/root/.cache" or low:sub(1, 13) == "/root/.cache/" then
+        return true
+    end
     if FORBIDDEN_READ_EXACT[low] then return true end
     for _, pat in ipairs(FORBIDDEN_READ_PATTERNS) do
         if low:match(pat) then return true end
     end
     return false
 end
+
+M.is_forbidden_sensitive_path = is_forbidden_sensitive_path
 
 -- System directory prefixes considered "host system territory".
 local HOST_SYSTEM_PREFIXES = {
@@ -140,12 +147,21 @@ local function norm_lower(p)
     return s:lower()
 end
 
+local _canonRootCache = {}
+
 local function is_inside_any(p, roots)
     if type(p) ~= "string" or p == "" then return false end
     local np = paths.norm(p)
     for _, r in ipairs(roots or {}) do
-        if type(r) == "string" and r ~= "" and paths.is_inside(np, r) then
-            return true
+        if type(r) == "string" and r ~= "" then
+            local canonR = _canonRootCache[r]
+            if not canonR then
+                canonR = paths.norm(r)
+                _canonRootCache[r] = canonR
+            end
+            if paths.within_canon(np, canonR) then
+                return true
+            end
         end
     end
     return false
@@ -435,6 +451,36 @@ local function format_trace_block(ev)
     return table.concat(lines, "\n")
 end
 
+local function write_err(msg)
+    if sys and type(sys.write_stderr) == "function" then
+        sys.write_stderr(msg)
+    elseif io and io.stderr then
+        io.stderr:write(msg)
+        io.stderr:flush()
+    else
+        local log = require("gcpkg.log")
+        for line in tostring(msg or ""):gmatch("[^\r\n]+") do
+            log.warn(line)
+        end
+    end
+end
+
+local function read_stdin_line()
+    if io and type(io.read) == "function" then
+        return io.read("*l")
+    end
+    if sys and type(sys.stdin_read) == "function" then
+        local chunks = {}
+        while true do
+            local chunk = sys.stdin_read(1)
+            if not chunk or chunk == "" or chunk == "\n" then break end
+            if chunk ~= "\r" then chunks[#chunks + 1] = chunk end
+        end
+        return table.concat(chunks)
+    end
+    return ""
+end
+
 local function prompt_user_confirm(ev)
     if type(_state.prompt_fn) == "function" then
         local ans = _state.prompt_fn(ev)
@@ -443,18 +489,15 @@ local function prompt_user_confirm(ev)
         return "deny"
     end
     local block = format_trace_block(ev)
-    io.stderr:write("\n" .. block .. "\n")
-    io.stderr:flush()
+    write_err("\n" .. block .. "\n")
 
     local isTty = (sys and sys.stdin_isatty and sys.stdin_isatty()) or false
     if not isTty then
-        io.stderr:write("[SAFE-MODE] Non-interactive stdin: automatically DENYING system-touching operation.\n")
-        io.stderr:flush()
+        write_err("[SAFE-MODE] Non-interactive stdin: automatically DENYING system-touching operation.\n")
         return "deny"
     end
-    io.stderr:write("Allow this system-touching operation? [y]es once / [a]llow port for session / [n]o abort (default: n): ")
-    io.stderr:flush()
-    local line = io.read("*l")
+    write_err("Allow this system-touching operation? [y]es once / [a]llow port for session / [n]o abort (default: n): ")
+    local line = read_stdin_line()
     local ans = util.trim(tostring(line or "")):lower()
     if ans == "y" or ans == "yes" then return "once" end
     if ans == "a" or ans == "allow" then return "session" end
@@ -462,6 +505,13 @@ local function prompt_user_confirm(ev)
 end
 
 local function enforce_event(action, cls, ctx)
+    -- Fast exit before allocating event/stack trace when allowed & not in `--safe` mode.
+    if cls.tier ~= "DANGEROUS_BLOCKED" then
+        if not _state.safe or cls.tier == "SAFE_STORE_INTERNAL" then
+            return true
+        end
+    end
+
     ctx = ctx or M.current_context()
     local stack = debug and debug.traceback and debug.traceback("", 3) or ""
     local ev = {
@@ -488,13 +538,6 @@ local function enforce_event(action, cls, ctx)
 
     -- 2. In `--safe` mode, intercept HOST_READ_DECLARED, HOST_SYSTEM_TOUCH & HOST_MUTATION_PRIVILEGED
     --    (reading outside the Store is also risky and must be traced + user-confirmed in `--safe` mode!).
-    if not _state.safe then
-        return true
-    end
-    if cls.tier == "SAFE_STORE_INTERNAL" then
-        return true
-    end
-
     _state.traces[#_state.traces + 1] = ev
     local portKey = tostring(ev.port or "")
     if portKey ~= "" and _state.session_allowed_ports[portKey] == true then
@@ -520,7 +563,28 @@ function M.guard_exec(argv, execOpts, ctx)
     return enforce_event("EXEC", cls, ctx)
 end
 
+local MUTATING_FS_OPS = {
+    write = true, append = true, mkdirs = true, chmod = true, rm = true,
+}
+
 function M.guard_fs(op, targetPath, extraPath, ctx)
+    -- Zero-syscall fast path outside `--safe` mode: only `DANGEROUS_BLOCKED` can fail,
+    -- which depends solely on pure-string sensitive/protected-exact path checks.
+    if not _state.safe then
+        local dangerous = is_forbidden_sensitive_path(targetPath) or is_forbidden_sensitive_path(extraPath)
+        if not dangerous then
+            if op == "copy" or op == "copy_tree" or op == "symlink" then
+                dangerous = is_protected_exact(extraPath)
+            elseif op == "rename" then
+                dangerous = is_protected_exact(targetPath) or is_protected_exact(extraPath)
+            elseif MUTATING_FS_OPS[op] then
+                dangerous = is_protected_exact(targetPath)
+            end
+        end
+        if not dangerous then
+            return true
+        end
+    end
     local cls = M.classify_fs(op, targetPath, extraPath, ctx)
     return enforce_event("FS_" .. tostring(op):upper(), cls, ctx)
 end

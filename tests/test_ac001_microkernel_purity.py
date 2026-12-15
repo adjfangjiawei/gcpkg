@@ -22,7 +22,7 @@ import sys
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 WSL_REPO = "/mnt/f/SoftwareDevelop/gcpkg/gcpkg-cnb"
-WSL_BIN = "/tmp/gcpkg-build/bin/gcpkg"
+WSL_BIN = "/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/build/bin/gcpkg"
 
 BANNED_NEEDED_LIBS = (
     "libcurl", "libarchive", "libssl", "libcrypto",
@@ -105,7 +105,8 @@ nm -C "{WSL_BIN}" 2>/dev/null | grep -E "BuiltinIO|parallel_download|l_compiler|
 
     # 3. Live Lua microkernel runtime checks (removed primitives + walk_files trailing-slash + env -S/-u allowlist)
     r_live = run_wsl(f"""set -euo pipefail
-WORK=$(mktemp -d /tmp/gcpkg_ac001_XXXXXX)
+mkdir -p /mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/ac-tests
+WORK=$(mktemp -d /mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/ac-tests/ac001_XXXXXX)
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/ext_secret" "$WORK/box"
 echo "TOP_SECRET" > "$WORK/ext_secret/secret.txt"

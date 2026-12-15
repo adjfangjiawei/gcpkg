@@ -23,7 +23,7 @@ end
 
 -- Provide a minimal mock `gcpkg.sys` when invoked under standalone `lua5.4` (no C++ binary).
 local function mk_tmp_dir(tag)
-    local p = "/tmp/gcpkg_mk_test_" .. tag .. "_" .. tostring(os.time()) .. "_" .. tostring(math.random(100000, 999999))
+    local p = "/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/mk-tests/mk_test_" .. tag .. "_" .. tostring(os.time()) .. "_" .. tostring(math.random(100000, 999999))
     os.execute("mkdir -p '" .. p .. "'")
     return p
 end
@@ -89,7 +89,7 @@ if not _G.gcpkg then
         error("unsupported type: " .. tv)
     end
     local function sha256_str_fn(s)
-        local tmp = "/tmp/gcpkg_sha_" .. tostring(math.random(100000, 999999))
+        local tmp = "/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/mk-tests/sha_" .. tostring(math.random(100000, 999999))
         local f = assert(io.open(tmp, "wb")); f:write(s); f:close()
         local h = assert(io.popen("sha256sum '" .. tmp .. "'"))
         local line = h:read("*l") or ""
@@ -283,7 +283,7 @@ if not _G.gcpkg then
                 return fn()
             end,
             sha256_str = function(s)
-                local tmp = "/tmp/gcpkg_sha_" .. tostring(math.random(100000, 999999))
+                local tmp = "/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/mk-tests/sha_" .. tostring(math.random(100000, 999999))
                 local f = assert(io.open(tmp, "wb")); f:write(s); f:close()
                 local h = assert(io.popen("sha256sum '" .. tmp .. "'"))
                 local line = h:read("*l") or ""
@@ -624,8 +624,22 @@ os.execute("mkdir -p '" .. stage1 .. "/lib'")
 do local f = assert(io.open(stage1 .. "/lib/a.so", "wb")); f:write("ELF-V1"); f:close() end
 local _, m1 = store.commit_staged(st, "demo-1.0-aaaa1111bbbb2222", stage1, {
     name = "ports/demo", version = "1.0", derivation_key = "deriv-1", output_digest = "aaaa1111bbbb2222cccc3333dddd4444",
+    binaries = { stage1 .. "/bin" },
+    libdirs = { stage1 .. "/lib" },
 })
 check("store.commit_staged commits manifest with content_digest & manifest_digest", m1.content_digest ~= nil and m1.manifest_digest ~= nil)
+
+-- Relocatable ManifestDigest invariant (§8.11 Contract 1): moving Store root preserves exact manifest_digest!
+local m1Reloc = util.deepcopy(m1)
+local fakeNewPfx = "/relocated/other/store/pkg/demo-1.0-aaaa1111bbbb2222"
+m1Reloc.prefix = fakeNewPfx
+m1Reloc.binaries = { fakeNewPfx .. "/bin" }
+m1Reloc.libdirs = { fakeNewPfx .. "/lib" }
+check("store.compute_manifest_digest is 100% invariant under Store relocation",
+    store.compute_manifest_digest(m1Reloc) == m1.manifest_digest)
+m1Reloc.version = "9.9.9"
+check("store.compute_manifest_digest detects metadata tamper",
+    store.compute_manifest_digest(m1Reloc) ~= m1.manifest_digest)
 
 -- Idempotent reuse: same key + same output_digest + same content
 local stage2 = st.pkg .. "/.stage-demo-2"
@@ -633,6 +647,8 @@ os.execute("mkdir -p '" .. stage2 .. "/lib'")
 do local f = assert(io.open(stage2 .. "/lib/a.so", "wb")); f:write("ELF-V1"); f:close() end
 local _, m2 = store.commit_staged(st, "demo-1.0-aaaa1111bbbb2222", stage2, {
     name = "ports/demo", version = "1.0", derivation_key = "deriv-1", output_digest = "aaaa1111bbbb2222cccc3333dddd4444",
+    binaries = { stage2 .. "/bin" },
+    libdirs = { stage2 .. "/lib" },
 })
 check("store.commit_staged idempotent reuse preserves committed manifest", m2.content_digest == m1.content_digest and m2.manifest_digest == m1.manifest_digest)
 

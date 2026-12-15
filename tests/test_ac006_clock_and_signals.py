@@ -3,7 +3,7 @@
 AC-006 Live Compiled C++20 Monotonic Clock & Atomic SIGINT/SIGTERM Signal Suite
 (`tests/test_ac006_clock_and_signals.py`).
 
-Executes against the REAL compiled C++20 `gcpkg` binary (`/tmp/gcpkg-build/bin/gcpkg`)
+Executes against the REAL compiled C++20 `gcpkg` binary (`/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/build/bin/gcpkg`)
 and a REAL compiled native C `.so` plugin to verify AC-006 (Red Line 1 / #53 / #75⑤):
   1. Monotonic clock (`sys.now_ms()`, `sys.now()`) never moves backward; `sys.sleep_ms(30)`
      elapses >= 25ms.
@@ -40,7 +40,7 @@ def main() -> None:
         assert tok in eng, f"Engine.cpp missing {tok}"
     print("[OK] Static check: steady_clock, sigaction(SIGINT/SIGTERM), SetConsoleCtrlHandler, api_is_interrupted")
 
-    bin_path = "/tmp/gcpkg-build/bin/gcpkg"
+    bin_path = "/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/build/bin/gcpkg"
     repo_wsl = "/mnt/f/SoftwareDevelop/gcpkg/gcpkg-cnb" if os.name == "nt" else str(ROOT)
     chk = run_sh(f"test -x {bin_path} && command -v gcc >/dev/null 2>&1 && echo OK || echo MISSING")
     if "OK" not in chk.stdout:
@@ -49,7 +49,7 @@ def main() -> None:
 
     script = r"""
 set -euo pipefail
-WORK="/tmp/gcpkg-ac006-test"
+WORK="/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/ac-tests/ac006-test"
 rm -rf "$WORK"
 mkdir -p "$WORK/share/lua"
 cp -r "__REPO_WSL__/lua/gcpkg" "$WORK/share/lua/gcpkg"

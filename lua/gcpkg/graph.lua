@@ -39,10 +39,35 @@ function M.check_behavior_lua(entry)
     return true
 end
 
--- Lazily load `features.yaml` for a remote registry entry (Phase A planning: ZERO build.lua fetched!).
+local LazyEntryMT = {
+    __index = function(self, k)
+        if k == "doc" then
+            return M.ensure_entry_doc(self)
+        end
+        return nil
+    end,
+}
+
+-- Lazily load `features.yaml` for a local or remote registry entry (Phase A planning: ZERO build.lua fetched!).
 function M.ensure_entry_doc(entry, opts)
     if not entry then return nil end
-    if entry.doc then return entry.doc end
+    local existing = rawget(entry, "doc")
+    if existing then return existing end
+    if not entry.remote then
+        if type(entry.features_text) == "string" and entry.features_text ~= "" then
+            local okY, raw = pcall(require("gcpkg.yaml").parse, entry.features_text)
+            entry.features_text = nil
+            if okY and type(raw) == "table" then
+                if not raw.port or raw.port == "" then raw.port = entry.id end
+                rawset(entry, "doc", features.parse_doc(raw, util.join(entry.dir or "", "features.yaml")))
+                return rawget(entry, "doc")
+            end
+        end
+        if entry.dir and entry.dir ~= "" then
+            rawset(entry, "doc", features.load(entry.dir))
+        end
+        return rawget(entry, "doc")
+    end
     if entry.remote and entry.registry and entry.registry.provider then
         local prov = entry.registry.provider
         if type(prov.fetch_features) ~= "function" then
@@ -159,6 +184,66 @@ function M.build_index(portRoots, opts)
         end
     end
 
+    local deferredFullRoots = {} -- local roots scanned shallowly (`max_depth = 1`) for §7.0.5 O(1) lazy discovery
+
+    local function register_scanned_items(rootDir, rootName, scanned, eagerDocs)
+        local yamlMod = require("gcpkg.yaml")
+        for _, item in ipairs(scanned or {}) do
+            local dir = item.dir
+            local relId = item.id
+            local doc = nil
+            local hasProvides = (item.has_provides == true)
+            if type(item.features_text) == "string" and item.features_text ~= "" then
+                local okY, raw = pcall(yamlMod.parse, item.features_text)
+                if okY and type(raw) == "table" then
+                    doc = features.parse_doc(raw, util.join(dir, "features.yaml"))
+                end
+            end
+            if not doc and (hasProvides or eagerDocs == true or item.has_provides == nil) then
+                doc = features.load(dir)
+            end
+            local declaredPort = (doc and doc.port and doc.port ~= "") and tostring(doc.port)
+                                 or ((type(item.port_field) == "string" and item.port_field ~= "") and item.port_field or nil)
+            local canonId = declaredPort
+                            or ((rootName == "plugins" or rootName == "sys-ports" or rootName == "ports")
+                                and (rootName .. "/" .. relId) or relId)
+
+            if not byId[canonId] then
+                local entry = setmetatable({
+                    id = canonId,
+                    rel_id = relId,
+                    dir = dir,
+                    root = rootDir,
+                    root_name = rootName,
+                    doc = doc,
+                    quick_version = (doc and doc.version) or item.version_field,
+                    quick_description = (doc and doc.description) or item.description_field,
+                    has_build = item.has_build == true,
+                    has_features = item.has_features == true,
+                    has_plugin = item.has_plugin == true,
+                    has_use = item.has_use == true,
+                    has_run = item.has_run == true,
+                }, LazyEntryMT)
+                byId[canonId] = entry
+                if canonId ~= relId and not aliases[relId] then
+                    aliases[relId] = canonId
+                end
+                if doc and type(doc.provides) == "table" then
+                    for _, prov in ipairs(doc.provides) do
+                        local list = byCap[prov.cap]
+                        if not list then list = {}; byCap[prov.cap] = list end
+                        list[#list + 1] = {
+                            port_id = canonId,
+                            provides_entry = prov,
+                            doc = doc,
+                            entry = entry,
+                        }
+                    end
+                end
+            end
+        end
+    end
+
     local function scan_root(rootItem)
         if not rootItem then return end
         if type(rootItem) == "table" or util.is_uri(rootItem) then
@@ -182,47 +267,15 @@ function M.build_index(portRoots, opts)
             end
         end
 
-        local scanned = gcpkg.sys.scan_ports({ rootDir }) or {}
-        for _, item in ipairs(scanned) do
-            local dir = item.dir
-            local doc = features.load(dir)
-            local relId = item.id
-            -- Canonical ID prefixes with root folder name (`plugins/...`, `sys-ports/...`, `ports/...`)
-            -- unless `doc.port` already carries it or root is a custom test root.
-            local canonId = (doc and doc.port and doc.port ~= "") and tostring(doc.port)
-                            or ((rootName == "plugins" or rootName == "sys-ports" or rootName == "ports")
-                                and (rootName .. "/" .. relId) or relId)
-
-            if not byId[canonId] then
-                local entry = {
-                    id = canonId,
-                    rel_id = relId,
-                    dir = dir,
-                    root = rootDir,
-                    root_name = rootName,
-                    doc = doc,
-                    has_build = item.has_build == true,
-                    has_features = item.has_features == true,
-                    has_plugin = item.has_plugin == true,
-                    has_use = item.has_use == true,
-                    has_run = item.has_run == true,
-                }
-                byId[canonId] = entry
-                if canonId ~= relId and not aliases[relId] then
-                    aliases[relId] = canonId
-                end
-                if doc and type(doc.provides) == "table" then
-                    for _, prov in ipairs(doc.provides) do
-                        local list = byCap[prov.cap]
-                        if not list then list = {}; byCap[prov.cap] = list end
-                        list[#list + 1] = {
-                            port_id = canonId,
-                            provides_entry = prov,
-                            doc = doc,
-                        }
-                    end
-                end
-            end
+        -- §7.0.5 Scalability: `plugins/` is always scanned fully (all `@cap` providers live here);
+        -- `ports/` & `sys-ports/` scan shallowly (`max_depth = 1`) on startup and resolve nested
+        -- sub-atoms on demand in O(1) via `M.resolve_id`, unless `opts.full_scan == true`!
+        local shallow = (opts.full_scan ~= true) and (opts.eager_docs ~= true)
+                        and (rootName == "ports" or rootName == "sys-ports")
+        local scanned = gcpkg.sys.scan_ports({ rootDir }, shallow and { max_depth = 1 } or nil) or {}
+        register_scanned_items(rootDir, rootName, scanned, opts.eager_docs == true)
+        if shallow then
+            deferredFullRoots[#deferredFullRoots + 1] = { dir = rootDir, name = rootName }
         end
     end
 
@@ -240,7 +293,89 @@ function M.build_index(portRoots, opts)
         by_cap = byCap,
         aliases = aliases,
         registries = registries,
+        _deferred_full_roots = deferredFullRoots,
+        _register_scanned = register_scanned_items,
     }
+end
+
+-- Materialize any shallowly-scanned local roots (used by catalog-wide `search`/`check`/`ports`).
+function M.ensure_full_index(index)
+    if not index or not index._deferred_full_roots or #index._deferred_full_roots == 0 then
+        return index
+    end
+    local pending = index._deferred_full_roots
+    index._deferred_full_roots = {}
+    for _, item in ipairs(pending) do
+        local scanned = gcpkg.sys.scan_ports({ item.dir }) or {}
+        index._register_scanned(item.dir, item.name, scanned, false)
+    end
+    for _, list in pairs(index.by_cap) do
+        table.sort(list, function(a, b) return a.port_id < b.port_id end)
+    end
+    return index
+end
+
+-- O(1) direct filesystem lookup for a nested sub-atom under shallowly-scanned roots (§7.0.5).
+local function probe_direct_local_port(index, rawId)
+    if not index or not index._deferred_full_roots or #index._deferred_full_roots == 0 then
+        return nil
+    end
+    local id = tostring(rawId or ""):gsub("^/+", ""):gsub("/+$", "")
+    if id == "" or id:find("..", 1, true) then return nil end
+    local reqRoot, relPath = id:match("^([^/]+)/(.+)$")
+    for _, rItem in ipairs(index._deferred_full_roots) do
+        local candRel = nil
+        if reqRoot == rItem.name and relPath then
+            candRel = relPath
+        elseif not reqRoot or (reqRoot ~= "ports" and reqRoot ~= "sys-ports" and reqRoot ~= "plugins") then
+            candRel = id
+        end
+        if candRel and candRel ~= "" then
+            local candDir = util.join(rItem.dir, candRel)
+            if fs.isdir(candDir) then
+                local files = {}
+                for _, fn in ipairs(fs.listdir(candDir) or {}) do files[fn] = true end
+                local hasFeat = (files["features.yaml"] == true)
+                local hasBuild = (files["build.lua"] == true)
+                if hasFeat or hasBuild then
+                    local doc = hasFeat and features.load(candDir) or nil
+                    local canonId = (doc and doc.port and doc.port ~= "") and tostring(doc.port)
+                                    or ((rItem.name == "plugins" or rItem.name == "sys-ports" or rItem.name == "ports")
+                                        and (rItem.name .. "/" .. candRel) or candRel)
+                    if not index.by_id[canonId] then
+                        local entry = setmetatable({
+                            id = canonId,
+                            rel_id = candRel,
+                            dir = candDir,
+                            root = rItem.dir,
+                            root_name = rItem.name,
+                            doc = doc,
+                            quick_version = doc and doc.version or nil,
+                            quick_description = doc and doc.description or nil,
+                            has_build = hasBuild,
+                            has_features = hasFeat,
+                            has_plugin = (files["plugin.lua"] == true),
+                            has_use = (files["use.lua"] == true),
+                            has_run = (files["run.lua"] == true),
+                        }, LazyEntryMT)
+                        index.by_id[canonId] = entry
+                        if canonId ~= candRel and not index.aliases[candRel] then
+                            index.aliases[candRel] = canonId
+                        end
+                        if doc and type(doc.provides) == "table" then
+                            for _, prov in ipairs(doc.provides) do
+                                local list = index.by_cap[prov.cap]
+                                if not list then list = {}; index.by_cap[prov.cap] = list end
+                                list[#list + 1] = { port_id = canonId, provides_entry = prov, doc = doc, entry = entry }
+                            end
+                        end
+                    end
+                    return canonId
+                end
+            end
+        end
+    end
+    return nil
 end
 
 function M.resolve_id(index, rawId)
@@ -252,6 +387,13 @@ function M.resolve_id(index, rawId)
     -- Try prefixing standard 3 roots if caller passed unprefixed ID.
     for _, pfx in ipairs({ "ports/", "sys-ports/", "plugins/" }) do
         if index.by_id[pfx .. id] then return pfx .. id end
+    end
+    -- §7.0.5 O(1) direct sub-atom probe before any full-tree scan!
+    local direct = probe_direct_local_port(index, id)
+    if direct then return direct end
+    if index.aliases[id] then
+        local directAlias = probe_direct_local_port(index, index.aliases[id])
+        if directAlias then return directAlias end
     end
     return nil
 end
@@ -382,6 +524,7 @@ end
 -- Multi-token fuzzy search over `index`.
 -- Options: `{ root = "ports"|"sys-ports"|"plugins", limit = 30, min_score = 100 }`
 function M.search(index, query, opts)
+    M.ensure_full_index(index)
     opts = opts or {}
     local rawQ = util.trim(tostring(query or ""))
     local tokens = {}
@@ -405,11 +548,13 @@ function M.search(index, query, opts)
     for _, id in ipairs(util.keys(index.by_id)) do
         local e = index.by_id[id]
         if not rootFilter or rootFilter == "" or e.root_name == rootFilter then
-            local doc = e.doc
+            local doc = rawget(e, "doc")
             local rmeta = e.registry and e.registry.meta or nil
             local desc = (doc and doc.description) and tostring(doc.description)
+                         or (e.quick_description and tostring(e.quick_description))
                          or (rmeta and rmeta.description and tostring(rmeta.description) or "")
             local ver = (doc and doc.version) and tostring(doc.version)
+                        or (e.quick_version and tostring(e.quick_version))
                         or (e.remote_version or (rmeta and rmeta.version and tostring(rmeta.version)) or "?")
             local provides = {}
             local provSrc = (doc and type(doc.provides) == "table") and doc.provides or e.remote_provides
@@ -573,7 +718,7 @@ local function resolve_capability(index, depSpec, ctx)
             return nil
         end
         local entry = index.by_id[resolved]
-        local doc = entry.doc
+        local doc = M.ensure_entry_doc(entry)
         if doc then
             local sInst = eval_when_state(doc.install_when, targetFacts, allowPending)
             local sWhen = eval_when_state(doc.when, targetFacts, allowPending)
@@ -609,8 +754,19 @@ local function resolve_capability(index, depSpec, ctx)
     for i = #(ctx.provider_stack or {}), 1, -1 do
         local frame = ctx.provider_stack[i]
         if frame[cap] then
-            local r, p, st = check_candidate(frame[cap])
-            if r then return r, p, st end
+            local targetSpec = frame[cap]
+            local bootDepOv = nil
+            if type(targetSpec) == "table" then
+                bootDepOv = targetSpec.dep_overrides
+                targetSpec = targetSpec.provider
+            end
+            local r, p, st = check_candidate(targetSpec)
+            if r then
+                if type(bootDepOv) == "table" and next(bootDepOv) ~= nil then
+                    p = util.merge(p or {}, { _bootstrap_dep_overrides = util.deepcopy(bootDepOv) })
+                end
+                return r, p, st
+            end
         end
     end
     -- Priority 3: CLI `--provider`
@@ -632,7 +788,8 @@ local function resolve_capability(index, depSpec, ctx)
     local matches = {}
     for _, cand in ipairs(index.by_cap[cap] or {}) do
         if not excluded[cand.port_id .. "@"] then
-            local doc = cand.doc
+            local doc = cand.doc or (cand.entry and M.ensure_entry_doc(cand.entry)) or (index.by_id[cand.port_id] and M.ensure_entry_doc(index.by_id[cand.port_id]))
+            cand.doc = doc
             if features.capability_satisfies(cand.provides_entry, req) then
                 local sInst = eval_when_state(doc and doc.install_when, targetFacts, allowPending)
                 local sWhen = eval_when_state(doc and doc.when, targetFacts, allowPending)
@@ -655,7 +812,7 @@ local function resolve_capability(index, depSpec, ctx)
         -- Prefer candidate marked `default_provider: true` if exactly one exists.
         local defs = {}
         for _, m in ipairs(matches) do
-            local d = index.by_id[m.port_id].doc
+            local d = M.ensure_entry_doc(index.by_id[m.port_id])
             if d and d.raw and d.raw.default_provider == true then
                 defs[#defs + 1] = m
             end
@@ -665,7 +822,7 @@ local function resolve_capability(index, depSpec, ctx)
         if next(excluded) ~= nil then
             local s0 = {}
             for _, m in ipairs(matches) do
-                local d = index.by_id[m.port_id].doc
+                local d = M.ensure_entry_doc(index.by_id[m.port_id])
                 if d and d.raw and d.raw.stage0 == true then s0[#s0 + 1] = m end
             end
             if #s0 >= 1 then return s0[1].port_id, s0[1].extra, s0[1].state end
@@ -681,6 +838,90 @@ local function resolve_capability(index, depSpec, ctx)
         error("E_BOOTSTRAP_UNSAT: no acyclic bootstrap provider satisfies capability '" .. depSpec.raw .. "'")
     end
     error("E_CAPABILITY_UNRESOLVED: no provider found in --ports for capability '" .. depSpec.raw .. "'")
+end
+
+-- Hash ONLY files belonging to a single port directory `dir` (strictly skipping
+-- child sub-port subdirectories containing `features.yaml`, plus `examples/` and `test/`),
+-- plus shared family files (`_common.lua`, `platform_macros.yaml`, `facts.yaml`) cached in `sharedCache`.
+local PORT_HASH_OPTS = {
+    skip_top_dirs = { "examples", "test" },
+    stop_subdir_marker = "features.yaml",
+}
+local FAMILY_SHARED_FILES = { "_common.lua", "platform_macros.yaml", "facts.yaml" }
+
+function M.hash_port_dirs_batch(items)
+    local sys = gcpkg and gcpkg.sys
+    if sys and type(sys.hash_dir_trees) == "function" and type(items) == "table" and #items > 0 then
+        local req = {}
+        for i, it in ipairs(items) do
+            req[i] = {
+                dir = it.dir or "",
+                extra_dir = (it.family_dir and it.family_dir ~= it.dir) and it.family_dir or "",
+                extra_prefix = "__family/",
+                extra_files = FAMILY_SHARED_FILES,
+            }
+        end
+        return sys.hash_dir_trees(req, PORT_HASH_OPTS) or {}
+    end
+    local out = {}
+    local sharedCache = {}
+    for i, it in ipairs(items or {}) do
+        out[i] = M.hash_port_dir(it.dir, it.family_dir, sharedCache)
+    end
+    return out
+end
+
+function M.hash_port_dir(dir, familyDir, sharedCache)
+    local sys = gcpkg and gcpkg.sys
+    if sys and type(sys.hash_dir_trees) == "function" then
+        local res = sys.hash_dir_trees({ {
+            dir = dir or "",
+            extra_dir = (familyDir and familyDir ~= dir) and familyDir or "",
+            extra_prefix = "__family/",
+            extra_files = FAMILY_SHARED_FILES,
+        } }, PORT_HASH_OPTS)
+        if type(res) == "table" and type(res[1]) == "string" then
+            return res[1]
+        end
+    end
+    local parts = {}
+    local function walk_single(curDir, relPrefix)
+        local entries = fs.listdir(curDir) or {}
+        table.sort(entries)
+        for _, name in ipairs(entries) do
+            if not (relPrefix == "" and (name == "examples" or name == "test")) then
+                local full = util.join(curDir, name)
+                local rel = (relPrefix == "") and name or (relPrefix .. "/" .. name)
+                if fs.isdir(full) then
+                    -- Separate child sub-port (has its own `features.yaml`): NEVER recurse into it!
+                    if not fs.isfile(util.join(full, "features.yaml")) then
+                        walk_single(full, rel)
+                    end
+                else
+                    parts[#parts + 1] = rel .. ":" .. (fs.sha256_file(full) or "")
+                end
+            end
+        end
+    end
+    if dir and fs.isdir(dir) then
+        walk_single(dir, "")
+    end
+    if familyDir and familyDir ~= dir then
+        for _, shared in ipairs({ "_common.lua", "platform_macros.yaml", "facts.yaml" }) do
+            local sp = util.join(familyDir, shared)
+            local h
+            if sharedCache and sharedCache[sp] ~= nil then
+                h = sharedCache[sp]
+            else
+                h = fs.isfile(sp) and (fs.sha256_file(sp) or "") or false
+                if sharedCache then sharedCache[sp] = h end
+            end
+            if h then
+                parts[#parts + 1] = "__family/" .. shared .. ":" .. h
+            end
+        end
+    end
+    return util.short_hash(table.concat(parts, "\n"), 16)
 end
 
 -------------------------------------------------------------------------------
@@ -724,13 +965,26 @@ function M.plan(index, requests, opts)
 
     -- Pre-load installed store manifests & accepted BootstrapRoots once when `opts.store` is provided.
     local storeManifests = nil
+    local storeManifestsByName = nil
+    local verifiedClosureMemo = {}
     local busMod = nil
     local currentHostId = nil
     local storeBootstrapRoots = opts.store_bootstrap_roots or nil
     if opts.store then
         local storeMod = require("gcpkg.store")
         busMod = require("gcpkg.bus")
-        storeManifests = storeMod.all_manifests(opts.store)
+        storeManifests = opts._all_manifests or storeMod.all_manifests(opts.store)
+        if storeManifests and next(storeManifests) ~= nil then
+            storeManifestsByName = {}
+            for _, k in ipairs(util.keys(storeManifests)) do
+                local m = storeManifests[k]
+                if m and m.name and m.install_state ~= "retired" then
+                    local bucket = storeManifestsByName[m.name]
+                    if not bucket then bucket = {}; storeManifestsByName[m.name] = bucket end
+                    bucket[#bucket + 1] = k
+                end
+            end
+        end
         currentHostId = storeMod.host_id()
         if not storeBootstrapRoots then
             local configMod = require("gcpkg.config")
@@ -749,27 +1003,37 @@ function M.plan(index, requests, opts)
         return d
     end
 
+    local portHashCache = {}
+    local familyHashCache = {}
+    -- Pre-hash all already-indexed local ports that have installed store manifests in ONE 16-thread C++ batch!
+    if storeManifestsByName and not opts.force then
+        local batchItems = {}
+        local batchDirs = {}
+        local seenDir = {}
+        for pname in pairs(storeManifestsByName) do
+            local e = index.by_id[pname]
+            if e and e.dir and not e.remote and not seenDir[e.dir] then
+                seenDir[e.dir] = true
+                batchDirs[#batchDirs + 1] = e.dir
+                batchItems[#batchItems + 1] = { dir = e.dir, family_dir = family_root_dir(e) }
+            end
+        end
+        if #batchItems >= 4 then
+            local hashes = M.hash_port_dirs_batch(batchItems)
+            for i, d in ipairs(batchDirs) do
+                if hashes[i] then portHashCache[d] = hashes[i] end
+            end
+        end
+    end
     local function quick_port_hash(entry)
         if not entry or not entry.dir or entry.remote then return nil end
         local dir = entry.dir
-        local familyDir = family_root_dir(entry)
-        local files = fs.walk_files(dir) or {}
-        table.sort(files)
-        local parts = {}
-        for _, rel in ipairs(files) do
-            if not rel:match("^examples/") and not rel:match("^test/") then
-                parts[#parts + 1] = rel .. ":" .. (fs.sha256_file(util.join(dir, rel)) or "")
-            end
+        if portHashCache[dir] ~= nil then
+            return portHashCache[dir]
         end
-        if familyDir and familyDir ~= dir then
-            for _, shared in ipairs({ "_common.lua", "platform_macros.yaml", "facts.yaml" }) do
-                local sp = util.join(familyDir, shared)
-                if fs.isfile(sp) then
-                    parts[#parts + 1] = "__family/" .. shared .. ":" .. (fs.sha256_file(sp) or "")
-                end
-            end
-        end
-        return util.short_hash(table.concat(parts, "\n"), 16)
+        local h = M.hash_port_dir(dir, family_root_dir(entry), familyHashCache)
+        portHashCache[dir] = h
+        return h
     end
 
     local function same_string_list(a, b)
@@ -812,11 +1076,12 @@ function M.plan(index, requests, opts)
     end
 
     local function find_fresh_installed_manifest(entry, resolvedId, effVer, verReq, solved, effArgs, effDefines, ovSig, currentProfileId, runtimeDepNodes, consumeDepNodes, reqOutput)
-        if not storeManifests or opts.force or not entry or entry.remote then return nil end
-        local pHash = quick_port_hash(entry)
-        if not pHash then return nil end
+        if not storeManifestsByName or opts.force or not entry or entry.remote then return nil end
+        local candKeys = storeManifestsByName[resolvedId]
+        if not candKeys or #candKeys == 0 then return nil end
         local wantOut = reqOutput or "default"
-        for _, k in ipairs(util.keys(storeManifests)) do
+        local pHash = nil
+        for _, k in ipairs(candKeys) do
             local m = storeManifests[k]
             local mOut = m and (m.output_name or "default") or "default"
             if m and m.install_state ~= "retired"
@@ -825,12 +1090,13 @@ function M.plan(index, requests, opts)
                and tostring(m.version or "") == tostring(effVer)
                and tostring(m.mode or "") == tostring(solved.mode)
                and tostring(m.profile_id or "") == tostring(currentProfileId)
-               and tostring(m.content_hash or "") == pHash
                and same_string_list(m.features or {}, solved.active_list or {})
                and same_string_list(m.args or {}, effArgs or {})
                and same_string_list(m.defines or {}, effDefines or {})
-               and tostring(m.override_sig or "") == tostring(ovSig or "")
-               and busMod.verify_runtime_closure(storeManifests, k) then
+               and tostring(m.override_sig or "") == tostring(ovSig or "") then
+                if pHash == nil then pHash = quick_port_hash(entry) or false end
+                if pHash and tostring(m.content_hash or "") == pHash
+                   and busMod.verify_runtime_closure(storeManifests, k, verifiedClosureMemo) then
                 -- Verify machine identity, liveness, and actual_version constraint for host-bound system manifests.
                 local alive = true
                 if m.scope == "system" then
@@ -915,7 +1181,7 @@ function M.plan(index, requests, opts)
                                     bid = M.resolve_id(index, bSpec.id)
                                 end
                                 local bEntry = bid and index.by_id[bid] or nil
-                                local bDoc = bEntry and bEntry.doc or nil
+                                local bDoc = bEntry and M.ensure_entry_doc(bEntry, opts) or nil
                                 local isTransport = (bDoc and bDoc.cache_impact == "transport")
                                 if bid and not isTransport and next(recordedBuildByName) ~= nil then
                                     local rec = recordedBuildByName[bid]
@@ -931,6 +1197,7 @@ function M.plan(index, requests, opts)
                         end
                         if bOk then return m end
                     end
+                end
                 end
             end
         end
@@ -1034,7 +1301,8 @@ function M.plan(index, requests, opts)
         end
         -- Priority 4: another provider of `cap` marked `stage0: true`.
         for _, cand in ipairs(index.by_cap[cap] or {}) do
-            if cand.port_id ~= (entry and entry.id) and cand.doc and cand.doc.raw and cand.doc.raw.stage0 == true then
+            local cDoc = cand.doc or (cand.entry and M.ensure_entry_doc(cand.entry, opts))
+            if cand.port_id ~= (entry and entry.id) and cDoc and cDoc.raw and cDoc.raw.stage0 == true then
                 return cand.port_id
             end
         end
@@ -1243,7 +1511,7 @@ function M.plan(index, requests, opts)
                     end
                     pinInStack[mKey] = nil
                     local mEntry = index.by_id[mObj.name]
-                    local mDoc = mEntry and mEntry.doc or nil
+                    local mDoc = mEntry and M.ensure_entry_doc(mEntry, opts) or nil
                     local pNode = {
                         node_id = mNid,
                         node_kind = "artifact",
@@ -1417,9 +1685,21 @@ function M.plan(index, requests, opts)
             if reqOutput ~= "default" then
                 planningCtx.output = reqOutput
             end
-            if next(pStackDepOv) ~= nil then
+            local activeBootDepOv = (capExtra and type(capExtra._bootstrap_dep_overrides) == "table" and next(capExtra._bootstrap_dep_overrides) ~= nil)
+                and capExtra._bootstrap_dep_overrides or nil
+            if next(pStackDepOv) ~= nil or activeBootDepOv then
                 local bMap = {}
                 for _, bk in ipairs(util.keys(pStackDepOv)) do bMap[bk] = tostring(pStackDepOv[bk]) end
+                if activeBootDepOv then
+                    for _, dk in ipairs(util.keys(activeBootDepOv)) do
+                        local dv = activeBootDepOv[dk]
+                        if type(dv) == "table" then
+                            bMap["boot:" .. dk] = tostring(dv.mode or "") .. "@" .. tostring(dv.version or "")
+                        else
+                            bMap["boot:" .. dk] = tostring(dv)
+                        end
+                    end
+                end
                 planningCtx.bov = bMap
             end
             if next(rOvMap) ~= nil then
@@ -1442,19 +1722,26 @@ function M.plan(index, requests, opts)
                                 end
                             end
                         else
-                            flat[k] = tostring(v)
+                            if type(v) == "table" and v.provider then
+                                flat[k] = tostring(v.provider)
+                            else
+                                flat[k] = tostring(v)
+                            end
                         end
                     end
                 end
-                local hasCapOrDepOv = false
+                local relevantPstack = {}
                 for _, list in ipairs({ solved.build_deps, solved.consume_deps or {}, solved.runtime_deps }) do
                     for _, d in ipairs(list) do
-                        if d.is_capability or flat["dep:" .. d.id] then hasCapOrDepOv = true; break end
+                        if d.is_capability and flat[d.id] ~= nil then
+                            relevantPstack[d.id] = flat[d.id]
+                        elseif not d.is_capability and flat["dep:" .. d.id] ~= nil then
+                            relevantPstack["dep:" .. d.id] = flat["dep:" .. d.id]
+                        end
                     end
-                    if hasCapOrDepOv then break end
                 end
-                if hasCapOrDepOv then
-                    planningCtx.pstack = flat
+                if next(relevantPstack) ~= nil then
+                    planningCtx.pstack = relevantPstack
                 end
             end
 
@@ -1511,30 +1798,33 @@ function M.plan(index, requests, opts)
             end
             visiting[nid] = true
 
-            -- Push Nix-style `provider_stack` frame for ALL capabilities provided by this node.
+            -- Push Nix-style `provider_stack` frame for ALL capabilities provided by this node (Boundary #84):
+            --   - `stage0_dep_overrides` MUST NOT fire on initial direct/non-cyclic visit (e.g. `gcpkg install plugins/acquire/7zip-archive`
+            --     must honor `ports/7zip--ip7zip`'s default_mode=source unless a cycle re-enters `@container:7z`!).
+            --   - Instead, store dormant `dep_overrides` on the `provider_stack` fallback entry; ONLY when
+            --     `resolve_capability` actually re-enters via `provider_stack` (`activeBootDepOv ~= nil`) does
+            --     `frame._dep_overrides` activate for this re-entrant Stage-0 adapter subtree!
             local pushedFrame = false
-            if capOrigin or (type(doc.provides) == "table" and #doc.provides > 0) then
+            if activeBootDepOv or capOrigin or (type(doc.provides) == "table" and #doc.provides > 0) then
                 local frame = {}
-                if capOrigin then
-                    local fbMain = find_stage0_fallback(capOrigin, entry, solved)
-                    if fbMain then frame[capOrigin] = fbMain end
-                end
-                for _, item in ipairs(doc.provides or {}) do
-                    local c = type(item) == "string" and item or (type(item) == "table" and item.cap)
-                    if type(c) == "string" and c ~= "" and not frame[c] then
-                        local fb = find_stage0_fallback(c, entry, solved)
-                        if fb then frame[c] = fb end
-                    end
+                if activeBootDepOv then
+                    frame._dep_overrides = util.deepcopy(activeBootDepOv)
                 end
                 local depOv = (solved.mode_def and solved.mode_def.stage0_dep_overrides) or doc.stage0_dep_overrides
-                if type(depOv) == "table" and next(depOv) ~= nil then
-                    frame._dep_overrides = util.deepcopy(depOv)
-                    for _, item in ipairs(doc.provides or {}) do
-                        local c = type(item) == "string" and item or (type(item) == "table" and item.cap)
-                        if type(c) == "string" and c ~= "" and not frame[c] then
-                            frame[c] = entry.id
-                        end
+                local hasDepOv = (type(depOv) == "table" and next(depOv) ~= nil)
+                local function bind_cap_fallback(c)
+                    if type(c) ~= "string" or c == "" or frame[c] then return end
+                    local fb = find_stage0_fallback(c, entry, solved)
+                    if fb then
+                        frame[c] = fb
+                    elseif hasDepOv then
+                        frame[c] = { provider = entry.id, dep_overrides = util.deepcopy(depOv) }
                     end
+                end
+                if capOrigin then bind_cap_fallback(capOrigin) end
+                for _, item in ipairs(doc.provides or {}) do
+                    local c = type(item) == "string" and item or (type(item) == "table" and item.cap)
+                    bind_cap_fallback(c)
                 end
                 if next(frame) ~= nil then
                     providerStack[#providerStack + 1] = frame

@@ -11,24 +11,28 @@ plugin:
     - "plugin.lua"
 build_dependencies: []
 runtime_dependencies:
-  - "plugins/acquire/source-acquire"
-  - "@http"
-  - "@container:tar"
-  - "@hash"
+  - { id: "plugins/acquire/source-acquire", visibility: public }
+  - { id: "@http", visibility: public }
+  - { id: "@container:tar", visibility: public }
+  - { id: "@hash", visibility: public }
 features:
   gz:
     default: true
     description: "Enable gzip decompression (@compress:gz)"
-    runtime_requires: ["@compress:gz"]
+    runtime_requires:
+      - { id: "@compress:gz", visibility: public }
   xz:
     default: false
     description: "Enable xz/lzma decompression (@compress:xz)"
-    runtime_requires: ["@compress:xz"]
+    runtime_requires:
+      - { id: "@compress:xz", visibility: public }
   bz2:
     default: false
     description: "Enable bzip2 decompression (@compress:bz2)"
-    runtime_requires: ["@compress:bz2"]
+    runtime_requires:
+      - { id: "@compress:bz2", visibility: public }
   zstd:
     default: false
     description: "Enable zstd decompression (@compress:zstd)"
-    runtime_requires: ["@compress:zstd"]
+    runtime_requires:
+      - { id: "@compress:zstd", visibility: public }

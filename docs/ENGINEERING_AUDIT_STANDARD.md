@@ -1,30 +1,60 @@
 # gcpkg Engineering Audit, Adversarial Negative-Impact & Formal Verification Standard
 
-> **Status**: Mandatory persistent engineering standard for all future architecture reviews, microkernel edits, plugin changes, and port refactoring in `gcpkg`.
+> **Status**: Mandatory persistent engineering handbook for ALL architecture reviews, microkernel edits, plugin changes, port authoring/refactoring, and acceptance campaigns in `gcpkg`.
+> **Rule #0**: Read this ENTIRE document from line 1 to the final line before starting every work session.
 
 ---
 
-## 1. Core Discipline (Zero Shortcuts, Zero Fake Code)
+## 0. Top-Priority Iron Laws (最高铁律 — 每次动手前必须遵守)
 
-0. **Mandatory Pre-Work Standard Reading**: Before starting EVERY audit, review, or refactor work session, you MUST read this entire standard document (`docs/ENGINEERING_AUDIT_STANDARD.md`) from line 1 to the final line first.
-1. **Simultaneous Tri-Source Reading**: Every code audit MUST read **three sources together**:
-   - The full concatenated probed source code + directory trees;
-   - The architecture specification / design plan;
-   - The acceptance checklist.
+> [!IMPORTANT]
+> **以下 6 条是最高优先级工作纪律。违反任意一条即视为工作流程不合格，必须立刻返工。**
+
+1. **先大面积全量扫库 → 一次拿全上下文 → 深度思考 → 一次完成修改（严禁“看一点改一点”）**:
+   - **禁止碎片化试错**: 严禁只看一两个文件就匆忙改一行、跑一次报错、再看一点再改一点。这种“看一点改一点”的模式极其低效且极度浪费时间。
+   - **正确节奏（少操作、多思考、一次到位）**:
+     1. **全量扫库拿全上下文 (`先全量扫库再动手`)**: 在写或改任何代码之前，必须先对**整个仓库**做大面积全量扫描——覆盖全部目录（`Source/`、`lua/`、`plugins/`、`ports/`、`sys-ports/`、`docs/`、`tests/`，以及 `_trash/` 仅作历史库用法与避坑参考、严禁在活测试中引用）和所有核心 brain 文档（尤其是最高参考 `architecture_refactor_plan.md` 与 `acceptance_checklist.md`），一次性把所有相关的代码文件、配置、上游源码与历史坑点全部收集并读完。
+     2. **深度思考所有细节与边界**: 拿全上下文后先停下来深度思考——把整条调用链、数据流、边界条件、依赖传递、平台差异、负向影响、并发与安全约束全部推演清楚，一次性列出完整问题清单与联动方案。
+     3. **一次性批量精准修改**: 想透全部细节后，再一次性完成所有关联修改，然后做完整验证，绝不挤牙膏式反复试错。
+2. **最高参考权威 (`architecture_refactor_plan.md`)**:
+   - `<brain>/architecture_refactor_plan.md` 是整个项目架构、6 条红线、7 大机制、87 条边界、§8.11/§8.12 契约与模型、原子化与多模式标准的**最高权威参考**，优先级高于其它一切文档；任何设计或验收决策必须反复全文对照该文件。
+3. **100% 整文件阅读 + 小文件必须 `cat` 合并阅读**:
+   - **任何文件永不得只看一部分**（无论 `.cpp`/`.h`/`.lua`/`.yaml`/`.py`/`.json`/`.md`/日志/输出文件）：打开即必须从第 1 行读到最后 1 行；遇到工具截断必须立刻连续读完剩余区间。
+   - 涉及多个 `< 1000` 行文件时，必须先用探查脚本一次性 `cat` 合并到一个 bundle 文件再整份通读，严禁零碎逐个点开。
+4. **绝对禁止越权内嵌/复制第三方库 (`Zero 3rd-Party Vendoring`)**:
+   - 绝不允许把某个 port 依赖的第三方库源码放在该 port 内部一起编译，也绝不允许任何 port 越权包含或冒充另一个独立项目的库；所有第三方依赖必须拆分为独立原子化 `ports/<lib>--<org>` 并通过声明式依赖 + ABI 桥接接入。
+5. **`.lua` 零静态值铁律 (`Data / Behavior Separation`) & 微内核纯净 (`Red Line 1`)**:
+   - 所有 port/plugin 的 `.lua`（`build.lua`/`plugin.lua`/`use.lua`/`run.lua`/`_common.lua`）只允许包含行为逻辑，**严禁硬编码任何静态值**（依赖 ID、二进制名、URL/版本/SHA-256、源文件列表、配额、OS 包名等必须全部放在 `.yaml` 或独立补丁/源码文件中）。
+   - 微内核（`Source/` 与 `lua/gcpkg/*.lua`，包括 `formal.lua`/`sim_env.lua`）严禁出现任何领域词汇、具体编译器/构建系统/环境变量硬编码。
+6. **实事求是 + 原子高效 (`< 3s/atom`) + 反橡皮图章 (`Anti-Rubber-Stamp`)**:
+   - 严禁伪造摘要/日志/测试结果、严禁空壳 `use.lua` 或假编号桶（`*-1`/`*-2`/`*-misc`）、严禁在活测试中引用 `_trash/`。
+   - 小原子 port 实装效率必须高（单原子安装目标 `< 3s`），绝不容忍低效串行或重型无谓 CMake 胶水开销；必须开启内置 `--trace` 实时监控每步耗时与进程树 `%CPU`，CPU 占用极低时严禁盲等，必须立即定位并消灭瓶颈。
+   - 如果复杂子系统/port 初次验证就瞬间 100% 全绿而未暴露任何真实缺陷，必须立刻将其视为**验证器存在盲区或测试作弊的红色警报**，逐行审计断言并用负向对抗用例证明坏代码确实会失败。
+7. **唯一双目录铁律 (`ONLY gcpkgstore & gcpkgtest`)、非系统安装零越界写入 & C++20 外部目录硬拦截**:
+   - **全部测试目录、C++ 构建目录与 Store 目录仅允许位于以下两个位置**：
+     - `F:\SoftwareDevelop\gcpkg\gcpkgstore`（`/mnt/f/SoftwareDevelop/gcpkg/gcpkgstore`）
+     - `F:\SoftwareDevelop\gcpkg\gcpkgtest`（`/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest`）
+   - **绝对禁止**将任何 Store、测试、编译目录、临时文件或缓存放置在 WSL 内部文件系统（`/tmp`、`/var/tmp`、`/root`、`/home` 或任何非 `/mnt/f` 目录）。
+   - **`gcpkg` 非系统安装方式（`scope == "store"`）安装的任何内容与子进程临时目录（`TMPDIR`/`TEMP`/`TMP`/`HOME`/`XDG_*`）永远不得写入任何非 `--store` 指定目录**。
+   - **C++20 外部目录访问硬拦截与永久黑名单**：
+     - 除非显式声明允许目录，否则任何访问 `--store` 之外目录的操作必须立即报错并硬崩溃（`FATAL [E_OUTSIDE_STORE_ACCESS_FORBIDDEN]` + `std::abort()`）；
+     - **`/tmp`、`/var/tmp`、`/root/.cache` 永久禁止访问且永远无法申请权限**（`FATAL [E_FORBIDDEN_HOST_DIR]` + `std::abort()`）；
+     - 申请 `--store` 之外权限仅允许**常规系统安装目录**，且每次申请必须打印明确的 `[HOST-DIR-ACCESS]` 警告日志（标明具体 Port、系统目录、读写动作与 `LOW`/`MEDIUM`/`HIGH`/`CRITICAL` 风险等级）。
+
+---
+
+## 1. Core Audit Discipline (Tri-Source Reading & Fix-All-In-Sight)
+
+1. **Simultaneous Tri-Source Reading**: Every code audit MUST read **three sources together** in full:
+   - The full concatenated probed source code + full directory trees;
+   - The architecture specification (`architecture_refactor_plan.md`);
+   - The acceptance checklist (`acceptance_checklist.md`).
    Never judge a rule from a single file, a grep snippet, or an assumption.
-2. **No Partial File Reads for ANY File (Mandatory 100% Whole-File Reading)**: **NEVER read ANY file partially — regardless of file type** (source code, Lua/C++/Python scripts, `features.yaml`, JSON, Markdown docs, plans, checklists, logs, scratch bundles, or command output files). Whenever you open or inspect ANY file, you MUST read **100% of that entire file from line 1 to its final line** (if a single read is truncated by tool line/byte limits, you MUST immediately continue reading consecutive ranges/offsets until every single line and byte of the file has been read). Skipping sections, using `head`/`tail`/`[:N]` slices, sampling, or reasoning from grep snippets alone is strictly forbidden.
-3. **Mandatory Concatenation (`cat`) for Multiple `< 1000`-Line Files**: Whenever an audit/task involves more than one file and includes files with `< 1000` lines, you MUST first concatenate (`cat`) all those files into a single consolidated bundle file (via the per-rule probe script) and read 100% of that single bundle file instead of opening small files piecemeal (only when there is strictly a single `< 1000`-line file in total may it be read directly).
-4. **Fix-All-In-Sight Rule**: When a probe surfaces code for Rule $R_k$, you MUST fix:
+2. **Fix-All-In-Sight Rule**: When a full-context scan surfaces code for Rule $R_k$, fix in the same pass:
    - Rule $R_k$'s own defects;
    - Any downstream rules' defects visible in the same code;
    - Any sloppy, non-contract, batch-stamped, or fake code discovered in the same pass.
-5. **Absolute Honesty, Anti-Forgery & Zero Static Data in `.lua`**:
-   - NEVER fabricate SHA-256 digests, fake `OK\n` / `|| true` examples, empty no-op `use.lua` stubs, numbered bucket directories (`*-1`, `*-2`, `*-misc`, `*-other`), or silent `post_install fs.rm` sibling-pruning monoliths.
-   - **Zero Static Values in `.lua` (Mandatory Data/Behavior Separation)**: `.lua` files (`build.lua`, `plugin.lua`, `use.lua`, `run.lua`, `_common.lua`) MUST contain ONLY behavior/logic and MUST NEVER hardcode static values — no hardcoded dependency port IDs (e.g., `ctx.dep("ports/7zip--ip7zip")`), no hardcoded binary name lists, no hardcoded URLs/versions/SHA-256s, no hardcoded source-file tables, no hardcoded quotas/priorities/OS-package names. ALL static configuration and metadata MUST live in `.yaml` files (`features.yaml`, `facts.yaml`, `platform_macros.yaml`, `atoms.yaml`, etc.) or dedicated patch/source files, and `.lua` reads them dynamically via `ctx.doc` / `manifest` / `yaml.parse(...)`.
-   - NEVER claim an E2E or runtime guarantee is verified unless the actual compiled binary or test suite executed and passed it.
-6. **Anti-Rubber-Stamp / Adversarial Test Skepticism**:
-   - If a test suite or formal verification run passes 100% immediately / without uncovering real defects during initial validation of complex ports or subsystems, **treat that immediate green result as a critical red flag** for a validation bug, silent fallback (`declarative_fallback`), dead assertion, or test cheating.
-   - You MUST audit the validator and test assertions themselves line-by-line AND prove with adversarial negative cases that broken code genuinely FAILS before trusting any `PASS` result.
+3. **Executable Truth Only**: NEVER claim an E2E, timing, or runtime guarantee is verified unless the actual compiled binary or test suite executed and proved it with real observed output.
 
 ---
 
@@ -33,20 +63,20 @@
 Every major audit or refactor campaign MUST execute at least **5 closed cycles**:
 
 1. **Write Dedicated Per-Rule Probe Scripts**:
-   - Each probe script discovers ALL potentially relevant files **and full directory structures** (to catch fake/orphan/leaked directories).
+   - Discover ALL potentially relevant files **and full directory structures** across the entire repository (catching fake/orphan/leaked directories).
    - Concatenate (`cat`) the full directory tree, automated anomaly pre-scan, and full target source files into a single consolidated bundle for unbroken reading.
    - Always include a repository-wide **Duplicate & Fake-Code Probe** (exact SHA-256 duplicates, comment-stripped duplicates, template skeletons, banned sandbox globals, empty/IIFE stubs, leaked `.gcpkg/` dirs).
 2. **Audit Against Plan & Checklist**: Record every concrete bug with exact `file:line` evidence.
-3. **Apply Surgical Fixes + Executable Regression Tests**:
-   - Every fixed microkernel or contract bug MUST get a dedicated automated test assertion in `tests/test_microkernel_contracts.lua` or `tests/test_safety_and_audit.lua`.
+3. **Apply One-Shot Surgical Fixes + Executable Regression Tests**:
+   - After thinking through all root causes and side effects, apply all fixes together and add dedicated automated regression assertions in `tests/test_microkernel_contracts.lua` or `tests/test_safety_and_audit.lua`.
 4. **Re-Probe & Syntax/Gate Check**:
    - Re-run the probe script to prove the defect count dropped to `0`.
    - Run `luac5.4 -p` over every modified Lua file.
    - Run ALL repository CI gates (`tests/test_host_isolation_audit.py`, `tests/test_atomic_granularity_audit.py`, `tests/test_port_acceptance_audit.py`, `tests/test_negative_impact_gate.py`).
 5. **Live Binary Verification (Final Cycle)**:
-   - Compile the C++20 microkernel cleanly in an out-of-tree build directory (e.g. `/tmp/gcpkg-build`, never polluting the repo).
+   - Compile the C++20 microkernel cleanly in an out-of-tree build directory strictly under `F:\SoftwareDevelop\gcpkg\gcpkgtest\build` (`/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/build`, NEVER in `/tmp` or inside the repo).
    - Verify `ldd` links ZERO banned domain libraries (`libcurl`, `libarchive`, `libssl`, `libcrypto`).
-   - Run live microkernel tests against the compiled binary (all 5 frozen §9.4 `canonical_encode_v1` SHA-256 vectors, empty-store smoke tests, symlink-safe `rm`, empty-`PATH` enforcement, `parallel_dag` self-loop rejection).
+   - Run live microkernel tests against the compiled binary (all 5 frozen §9.4 `canonical_encode_v1` SHA-256 vectors, empty-store smoke tests, symlink-safe `rm`, empty-`PATH` enforcement, `parallel_dag` self-loop rejection, real cold-store installs under `F:\SoftwareDevelop\gcpkg\gcpkgtest\`).
 
 ---
 
@@ -84,7 +114,7 @@ Immediately after negative-impact convergence, execute **zero-real-side-effect f
 
 ```bash
 gcpkg install --formal-test \
-  --store /tmp/gcpkg-formal-empty \
+  --store /mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/formal-empty \
   --preset standard \
   --if "os=linux,arch=x86_64,libc=musl,stdlib=libc++,@http=plugins/acquire/curl-http" \
   --discover-all \
@@ -94,17 +124,17 @@ gcpkg install --formal-test \
 ```
 
 Architectural rules enforced on every reachable `(port, counterfactual_env, mode, feature, fault)` branch:
-0. **Strict Microkernel Purity Inside Formal Verification (Red Line 1)**: Formal verification (`lua/gcpkg/formal.lua`, `lua/gcpkg/sim_env.lua`, C++20 guards) MUST NEVER violate the microkernel architecture — ZERO hardcoded domain vocabulary (no C/C++/CMake/pkg-config/Autotools env var names like `CPATH`/`LIBRARY_PATH`/`CMAKE_PREFIX_PATH`/`PKG_CONFIG_PATH`, no hardcoded OS/compiler/domain rules inside microkernel Lua). ALL domain-specific formal policies, forbidden env-var lists, ABI checks, and behavioral assertions MUST be supplied by installed plugins / `.yaml` data files through generic microkernel hooks!
+
+0. **Strict Microkernel Purity Inside Formal Verification (Red Line 1)**: Formal verification (`lua/gcpkg/formal.lua`, `lua/gcpkg/sim_env.lua`, C++20 guards) MUST NEVER violate the microkernel architecture — ZERO hardcoded domain vocabulary (no C/C++/CMake/pkg-config/Autotools env var names, no hardcoded OS/compiler/domain rules inside microkernel Lua). ALL domain-specific formal policies, forbidden env-var lists, ABI checks, and behavioral assertions MUST be supplied by installed plugins / `.yaml` data files through generic microkernel hooks.
 1. **Hard Kernel + C++20 Zero-Side-Effect Guard**: ANY port or plugin that fails to short-circuit and attempts to spawn a real OS process, write a real OS file, or `dlopen` a native `.so` during `--formal-test` is IMMEDIATELY aborted at the C++/kernel boundary (`E_FORMAL_REAL_PROCESS_FORBIDDEN` / `E_FORMAL_REAL_FS_WRITE_FORBIDDEN` / `E_FORMAL_NATIVE_PLUGIN_FORBIDDEN` / Linux `SIGSYS`).
 2. **Pure Single-File Full-Path Executable Allowlist (`E_UNREGISTERED_EXECUTABLE`, ALWAYS ON)**: Even outside `--formal-test`, C++20 `Process.cpp` enforces a permanent, un-disableable single-file full-path whitelist (`registerAllowedExecutable` rejects bare names, wildcards, and directories — plugins and system ports are strictly forbidden from registering entire directories like `/usr/bin`). Attempting to execute any unregistered command (e.g. `ls`, `/bin/ls`, `/usr/bin/env /bin/ls`) immediately prints `FATAL [E_UNREGISTERED_EXECUTABLE]` and calls `std::abort()` (uncatchable by Lua `pcall`).
 3. **In-Memory Table Lookup + Structured Intent Recording (`IntentLedger`)**: ALL external interactions (virtual FS, virtual process exec, virtual HTTP/registry fetch, virtual OS pkg DB, virtual C/C++ stdlib ABI state `libstdc++`/`libc++`/`msvc-stl`, virtual GPU/CUDA hardware, virtual multi-remote SSH/store transfers) degrade strictly into in-memory table lookup + canonical `IntentLedger` recording (`ctx.intent`).
-4. **Per-Port Topological Formal Installation & Deep Behavioral Simulation (`formal_install` + `formal_verify`)**: Every plugin and port in the planned DAG is formally installed in topological order via its own `build.lua` `formal_install(ctx)` and real `use.lua` (`consume()` & `activate()`, verifying zero `E_ENV_CONFLICT` and zero dev-var leak in `activate()`), AND every plugin's real `plugin.lua` is instantiated against a sealed Virtual Scope (`sim_env.lua`) and exercised across comprehensive normal & adversarial simulated scenarios (path traversal, symlink escape, zip-bomb quotas, corrupt inputs, missing binaries, version drift, OS/arch/ABI mismatches, host-package protection) via `formal_verify(ctx)` so real implementation bugs are caught BEFORE any real host installation!
+4. **Per-Port Topological Formal Installation & Deep Behavioral Simulation (`formal_install` + `formal_verify`)**: Every plugin and port in the planned DAG is formally installed in topological order via its own `build.lua` `formal_install(ctx)` and real `use.lua` (`consume()` & `activate()`, verifying zero `E_ENV_CONFLICT` and zero dev-var leak in `activate()`), AND every plugin's real `plugin.lua` is instantiated against a sealed Virtual Scope (`sim_env.lua`) and exercised across comprehensive normal & adversarial simulated scenarios via `formal_verify(ctx)` so real implementation bugs are caught BEFORE any real host installation.
 5. **Full Option Auto-Discovery & 10-Fault Chaos Matrix**: `--discover-all` enumerates all `when:` facts, external environment toggles, multi-candidate `@capability` providers, `modes:`, and `features:`; `--fault-matrix` injects `remote_crash`, `power_loss`, `network_down`, `host_pkg_drifted`, `host_pkg_protected`, `content_tamper`, `lease_held`, `plugin_crash`, `cpp_stdlib_drift`, and `gpu_driver_missing`, verifying fail-closed `E_*` handling and post-fault store integrity.
-6. **Mandatory Plugin-by-Plugin Formal-Install Verification (`gcpkg install --formal-test`), Source-Code-Driven Functional-Point Atomization (`ports/curl` / `ports/curl/rand` Bar) & Manual Step-by-Step Review**:
-   - EVERY test run and EVERY acceptance verification (`AC-*`) MUST run `gcpkg install --formal-test` (plus `uninstall`/`run`/`gc`/`verify` `--formal-test` checks where applicable) **plugin-by-plugin (one plugin at a time)** across the active `plugins/` tree (plus directly modified active ports such as the `ports/curl` exemplar), **strictly NEVER referencing or reading quarantined legacy ports in `_trash/`**.
-   - **Functional-Point Atomization Floor (`ports/curl` & `ports/curl/rand` Exemplar — Guided by Functional Cohesion, NOT an Arbitrary File Count)**: Whenever any software port is authored or rebuilt in `ports/` or `sys-ports/`, **every single cohesive functional point MUST be its own independent atomic port** — directly modeled after `ports/curl` (e.g., `ports/curl/rand` = `lib/rand.c` for cryptographic PRNG, `ports/curl/parsedate` = `lib/parsedate.c`, `ports/curl/speedcheck`, `ports/curl/cookie`, `ports/curl/vauth-sigv4`, `ports/curl/proto-mqtt`, `ports/curl/vtls`). **Do NOT fixate on an arbitrary absolute file count (such as "at most 5 files per atom")**: a real functional point naturally contains however many tightly coupled source files belong to that single feature (1 file for a focused utility like `rand`, or more files when an indivisible functional unit genuinely spans multiple closely coupled files); conversely, never artificially split one cohesive functional point into fake `*-1`/`*-2` slices just to satisfy a file count, and never lump unrelated functional points together even if they only total 2–3 files. Coarse module/library buckets, numbered fake buckets (`*-1`/`*-2`), catch-all `*-misc`/`core` dumps, or upstream monolith build targets (`./configure`, root `CMakeLists.txt`, `//base:base`, `//:skia`, `//:v8_monolith`) are **strictly forbidden**.
-   - **Mandatory Source-Code-Driven Decomposition (ZERO Guesswork)**: The exact atom list, `extract_paths`, `#include` / symbol dependency edges, L0 `platform_macros.yaml` facts, vendored-3rd-party exclusions, and source-level decoupling patches of EVERY atomized port MUST be derived by **fetching and analyzing the actual pinned upstream source code** — never guessed from memory or stamped from generic templates. For ultra-large trees (e.g., `chromium`, which at `ports/curl/rand` functional-point granularity can decompose into tens to hundreds of thousands of real atoms), decomposition MUST follow real upstream source analysis rather than superficial fake wrappers.
-   - **Mandatory Manual Inspection of Every Formal-Install Step (No Blind Automation)**: Keep `lua/gcpkg/formal.lua` domain-pure (do NOT fake atomicity checks via shallow heuristics). Instead, you MUST **carefully inspect every single step, dependency node, build behavior, and recorded intent** emitted by `gcpkg <cmd> --formal-test` for each plugin/port tested. If ANY package anywhere in the formal-install closure is observed to be broken, unatomized, or below the `ports/curl` functional-point atomization bar, you MUST strictly judge the test **FAILED**, fix it cleanly from real source code, and re-verify until every single step passes.
+6. **Plugin-by-Plugin Formal-Install Verification, Source-Code-Driven Functional-Point Atomization (`ports/curl` / `ports/curl/rand` Bar) & Manual Step-by-Step Review**:
+   - EVERY test run and EVERY acceptance verification (`AC-*`) MUST run `gcpkg install --formal-test` (plus `uninstall`/`run`/`gc`/`verify` `--formal-test` checks where applicable) **plugin-by-plugin (one plugin at a time)** across the active `plugins/` tree (plus directly modified active ports), **strictly NEVER referencing quarantined legacy ports in `_trash/`**.
+   - **Functional-Point Atomization Floor (`ports/curl` & `ports/curl/rand` Exemplar — Guided by Functional Cohesion, NOT an Arbitrary File Count)**: Every cohesive functional point MUST be its own independent atomic port (like `ports/curl/rand`, `ports/curl/parsedate`, `ports/curl/cookie`, `ports/curl/vauth-sigv4`). Do NOT fixate on an arbitrary absolute file count; derive exact atoms, `extract_paths`, `#include`/symbol edges, L0 `platform_macros.yaml`, vendored-3rd-party exclusions, and decoupling patches strictly from analyzing the **actual pinned upstream source code**.
+   - **Mandatory Manual Inspection of Every Formal-Install Step (No Blind Automation)**: Carefully inspect every step, dependency node, build behavior, and recorded intent emitted by `gcpkg <cmd> --formal-test`. If ANY package anywhere in the closure is broken, unatomized, or below the `ports/curl` bar, strictly judge the test **FAILED**, fix it from real source code, and re-verify until every single step passes.
 
 Any reachable branch failing `gcpkg <cmd> --formal-test` MUST be fixed and re-run until convergence (`failed == 0`, `REAL_FILES == 0`).
 
@@ -123,7 +153,7 @@ python tests/test_formal_no_exec_gate.py
 python tests/formal_proofs/prove_all_boundaries.py
 lua5.4 tests/test_microkernel_contracts.lua
 lua5.4 tests/test_safety_and_audit.lua
-gcpkg install --formal-test --store /tmp/gcpkg-formal-empty --if "os=linux,arch=x86_64,libc=musl,stdlib=libc++" --fault-matrix <plugin-by-plugin & modified active ports>
+gcpkg install --formal-test --store /mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/formal-empty --if "os=linux,arch=x86_64,libc=musl,stdlib=libc++" --fault-matrix <plugin-by-plugin & modified active ports>
 ```
 
 After all 9 gates exit `0`, commit cleanly with a concise summary and push immediately to all configured remotes (`origin` and `github`).

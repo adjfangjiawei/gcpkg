@@ -149,8 +149,14 @@ return {
             end
 
             local buildDir = ctx.build_dir or util.join(ctx.store.build, tostring(ctx.key or "tmp"))
-            local ccWrap, cxxWrap = compdbApi.setup_wrappers(buildDir, realCc, realCxx, opts)
-            local pcEnv = pkgconfigApi and pkgconfigApi.prepare_env(buildDir, ctx.deps()) or {}
+            local ccWrap, cxxWrap, pcEnv
+            if opts.lightweight == true then
+                ccWrap, cxxWrap = realCc, realCxx
+                pcEnv = {}
+            else
+                ccWrap, cxxWrap = compdbApi.setup_wrappers(buildDir, realCc, realCxx, opts)
+                pcEnv = pkgconfigApi and pkgconfigApi.prepare_env(buildDir, ctx.deps(), ctx.fs) or {}
+            end
             local cFlags = driver.compile_flags(prof, opts)
             local cxxFlags = util.concat(cFlags, driver.cxx_abi_flags(prof, opts))
             local ldFlags = util.concat(driver.linker_flags(), driver.abi_link_flags(prof, opts))

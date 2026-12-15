@@ -131,6 +131,7 @@ return function(scope)
     end
 
     function H.lib_file(ctx, depName, libStem)
+        local cfs = (type(ctx) == "table" and ctx.fs) or fs
         local d = find_dep(ctx, depName)
         if not d then return nil end
         local dirs = (type(d.libdirs) == "table" and #d.libdirs > 0) and d.libdirs
@@ -139,9 +140,9 @@ return function(scope)
         for _, dir in ipairs(dirs) do
             for _, ext in ipairs(exts) do
                 local cand = util.join(dir, "lib" .. libStem .. ext)
-                if fs.isfile(cand) then return cand end
+                if cfs.isfile(cand) then return cand end
                 local cand2 = util.join(dir, libStem .. ext)
-                if fs.isfile(cand2) then return cand2 end
+                if cfs.isfile(cand2) then return cand2 end
             end
         end
         return nil
@@ -163,6 +164,7 @@ return function(scope)
     end
 
     function H.restrict_pkgconfig(ctx, names)
+        local cfs = (type(ctx) == "table" and ctx.fs) or fs
         local dirs = {}
         local deps = {}
         if type(names) == "table" then
@@ -180,7 +182,7 @@ return function(scope)
                 elseif d.prefix then
                     for _, sub in ipairs({ "lib/pkgconfig", "lib64/pkgconfig", "share/pkgconfig" }) do
                         local cand = util.join(d.prefix, sub)
-                        if fs.isdir(cand) then dirs[#dirs + 1] = cand end
+                        if cfs.isdir(cand) then dirs[#dirs + 1] = cand end
                     end
                 end
             end

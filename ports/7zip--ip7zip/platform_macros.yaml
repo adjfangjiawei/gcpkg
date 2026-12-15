@@ -22,7 +22,7 @@ source:
 deps:
   recipe: "plugins/recipe"
   c_toolchain: "plugins/toolchain/c-toolchain"
-  cmake: "plugins/systems/cmake"
+  cc: "plugins/systems/cc"
   http_tar: "plugins/acquire/http-tar"
   external_channel: "plugins/channels/external"
   config: "ports/7zip--ip7zip/config"
@@ -88,12 +88,17 @@ defines:
     - "_FILE_OFFSET_BITS=64"
     - "_LARGEFILE_SOURCE"
     - "Z7_PROG_VARIANT_Z"
-  posix:
-    - "_7ZIP_ST=0"
+  posix: []
+  linux:
+    - "_GNU_SOURCE"
   windows:
     - "UNICODE"
     - "_UNICODE"
     - "Z7_DEVICE_FILE"
+
+cflags:
+  posix: ["-fno-strict-aliasing", "-Wno-unused-parameter", "-Wno-sign-compare"]
+  windows: []
 
 system_libs:
   linux: ["pthread", "dl"]

@@ -3,7 +3,7 @@
 AC-012 Live Compiled C++20 Installed-Only Activation & `Installed ≠ Active` Suite
 (`tests/test_ac012_installed_only.py`).
 
-Executes against the REAL compiled C++20 `gcpkg` binary (`/tmp/gcpkg-build/bin/gcpkg`)
+Executes against the REAL compiled C++20 `gcpkg` binary (`/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/build/bin/gcpkg`)
 to verify every single contract of AC-012 (Red Line 2 / #4 / #15 / #37):
   1. Static check: 0 executable `activate_roots()` calls in `lua/`.
   2. Empty store activates strictly 0 plugins (`bus.active_plugin_count(st) == 0`).
@@ -52,7 +52,7 @@ def static_checks() -> None:
 
 def main() -> None:
     static_checks()
-    bin_path = "/tmp/gcpkg-build/bin/gcpkg"
+    bin_path = "/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/build/bin/gcpkg"
     repo_wsl = "/mnt/f/SoftwareDevelop/gcpkg/gcpkg-cnb" if os.name == "nt" else str(ROOT)
     chk = run_sh(f"test -x {bin_path} && echo OK || echo MISSING")
     if "OK" not in chk.stdout:
@@ -61,7 +61,7 @@ def main() -> None:
 
     script = r"""
 set -euo pipefail
-WORK="/tmp/gcpkg-ac012-test"
+WORK="/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/ac-tests/ac012-test"
 rm -rf "$WORK"
 mkdir -p "$WORK/empty_store" "$WORK/active_store" "$WORK/outside"
 
@@ -98,7 +98,7 @@ function M.run(argv)
         local bus = require("gcpkg.bus")
         local fs = require("gcpkg.fs")
         local paths = require("gcpkg.paths")
-        local WORK = "/tmp/gcpkg-ac012-test"
+        local WORK = "/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/ac-tests/ac012-test"
 
         -- Empty store check
         local stEmpty = store.open_readonly(WORK .. "/empty_store")

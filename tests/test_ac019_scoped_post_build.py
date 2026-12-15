@@ -3,7 +3,7 @@
 AC-019 Live Compiled C++20 Pure Scoped `post_build` Hooks & Empty-Store Tier-0 Install Suite
 (`tests/test_ac019_scoped_post_build.py`).
 
-Executes against the REAL compiled C++20 `gcpkg` binary (`/tmp/gcpkg-build/bin/gcpkg`)
+Executes against the REAL compiled C++20 `gcpkg` binary (`/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/build/bin/gcpkg`)
 to verify every single contract of AC-019 (Boundary #29):
   1. Static check: `lua/gcpkg/port.lua` has ZERO hardcoded `relocate`/`binfmt`/`compat`
      calls; invokes strictly `buildScope:collect("post_build", ctx, outManifest)`.
@@ -50,7 +50,7 @@ def static_checks() -> None:
 
 def main() -> None:
     static_checks()
-    bin_path = "/tmp/gcpkg-build/bin/gcpkg"
+    bin_path = "/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/build/bin/gcpkg"
     repo_wsl = "/mnt/f/SoftwareDevelop/gcpkg/gcpkg-cnb" if os.name == "nt" else str(ROOT)
     chk = run_sh(f"test -x {bin_path} && echo OK || echo MISSING")
     if "OK" not in chk.stdout:
@@ -59,7 +59,7 @@ def main() -> None:
 
     script = r"""
 set -euo pipefail
-WORK="/tmp/gcpkg-ac019-test"
+WORK="/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/ac-tests/ac019-test"
 rm -rf "$WORK"
 mkdir -p "$WORK/empty_store" "$WORK/hook_ports/hook-plug" "$WORK/hook_ports/drift-plug" \
          "$WORK/hook_ports/port-with-hook" "$WORK/hook_ports/port-without-hook" "$WORK/hook_ports/port-drifted"

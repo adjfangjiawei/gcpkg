@@ -6,6 +6,7 @@ provides:
   - "@proxy"
 cache_impact: transport
 permissions:
+  store_config_read: true
   env_read:
     - "GCPKG_PROXY"
     - "GCPKG_NO_PROXY"

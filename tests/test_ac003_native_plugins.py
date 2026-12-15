@@ -4,7 +4,7 @@ AC-003 Live Compiled C++20 & Native `.so` Plugin ABI Verification Suite
 (`tests/test_ac003_native_plugins.py`).
 
 Compiles REAL native C shared libraries (`.so`) via `gcc -shared -fPIC` and loads them
-into the REAL compiled C++20 `gcpkg` binary (`/tmp/gcpkg-build/bin/gcpkg`) to prove
+into the REAL compiled C++20 `gcpkg` binary (`/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/build/bin/gcpkg`) to prove
 every single contract of AC-003 (Red Line 1 / #34 / #70 / #75②):
   1. Static checks: 0 `RTLD_GLOBAL` occurrences across Source/, lua/, plugins/;
      `RTLD_NOW | RTLD_LOCAL` + `LoadLibraryW` present; PluginABI.h v1.2 append-only.
@@ -82,7 +82,7 @@ def static_checks() -> None:
 def main() -> None:
     static_checks()
 
-    bin_path = "/tmp/gcpkg-build/bin/gcpkg"
+    bin_path = "/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/build/bin/gcpkg"
     repo_wsl = "/mnt/f/SoftwareDevelop/gcpkg/gcpkg-cnb" if os.name == "nt" else str(ROOT)
 
     chk = run_sh(f"test -x {bin_path} && command -v gcc >/dev/null 2>&1 && echo OK || echo MISSING")
@@ -92,7 +92,7 @@ def main() -> None:
 
     shell_script = r"""
 set -euo pipefail
-WORK="/tmp/gcpkg-ac003-test"
+WORK="/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/ac-tests/ac003-test"
 rm -rf "$WORK"
 mkdir -p "$WORK/share/lua" "$WORK/share/include" \
          "$WORK/slot_v10/lib" "$WORK/slot_v12/lib" "$WORK/slot_rpc/lib" \
@@ -434,7 +434,7 @@ function M.run(argv)
     local fs = require("gcpkg.fs")
     local json = require("gcpkg.json")
     local sys = gcpkg.sys
-    local WORK = "/tmp/gcpkg-ac003-test"
+    local WORK = "/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/ac-tests/ac003-test"
 
     local pass, fail = 0, 0
     local function check(name, cond, detail)

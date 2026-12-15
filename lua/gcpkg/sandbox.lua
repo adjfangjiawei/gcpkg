@@ -10,9 +10,185 @@ local util = require("gcpkg.util")
 local fs = require("gcpkg.fs")
 local paths = require("gcpkg.paths")
 local safety = require("gcpkg.safety")
+local log = require("gcpkg.log")
 local sys = gcpkg.sys
 
 local M = {}
+
+-- Permanently banned host directories: NEVER accessible by gcpkg and NEVER requestable
+-- by any port or plugin (even channels or store policy!).
+local FORBIDDEN_UNREQUESTABLE_DIRS = {
+    "/tmp",
+    "/var/tmp",
+    "/root/.cache",
+}
+
+-- Conventional system installation & OS metadata directories: the ONLY external directories
+-- outside `--store` that a port or plugin is permitted to request in `permissions.fs_read`/`fs_write`.
+local CONVENTIONAL_SYSTEM_INSTALL_DIRS = {
+    "/usr",
+    "/opt",
+    "/lib",
+    "/lib64",
+    "/libexec",
+    "/bin",
+    "/sbin",
+    "/etc",
+    "/var/lib",
+    "/var/cache",
+    "/proc",
+    "/sys",
+    "/system",
+    "/vendor",
+    "/system/library",
+    "/library",
+    "/applications",
+    "c:/program files",
+    "c:/program files (x86)",
+    "c:/windows",
+    "c:/programdata",
+}
+M.CONVENTIONAL_SYSTEM_INSTALL_DIRS = CONVENTIONAL_SYSTEM_INSTALL_DIRS
+
+local _hostDirWarned = {}
+local _hostDirAccessLog = {}
+local _registeredFsGateRead = {}
+local _registeredFsGateWrite = {}
+
+local function norm_path_lexical(p)
+    if type(p) ~= "string" or p == "" then return "" end
+    local s = p:gsub("\\", "/"):gsub("/+", "/")
+    local isAbs = (s:sub(1, 1) == "/")
+    local drive = s:match("^([A-Za-z]:)/")
+    local segs = {}
+    local rest = drive and s:sub(4) or (isAbs and s:sub(2) or s)
+    for seg in rest:gmatch("[^/]+") do
+        if seg == ".." then
+            if #segs > 0 then segs[#segs] = nil end
+        elseif seg ~= "." and seg ~= "" then
+            segs[#segs + 1] = seg
+        end
+    end
+    local out
+    if drive then
+        out = drive .. "/" .. table.concat(segs, "/")
+    elseif isAbs then
+        out = "/" .. table.concat(segs, "/")
+    else
+        out = table.concat(segs, "/")
+    end
+    if #out > 1 and out:sub(-1) == "/" and not out:match("^[A-Za-z]:/$") then
+        out = out:sub(1, -2)
+    end
+    return out
+end
+
+local function matches_prefix_list(lowPath, prefixes)
+    for _, pref in ipairs(prefixes) do
+        if lowPath == pref or util.startswith(lowPath, pref .. "/") then
+            return true, pref
+        end
+    end
+    return false, nil
+end
+
+local function is_forbidden_lexical(p)
+    if type(p) ~= "string" or p == "" then return false end
+    local low = norm_path_lexical(p):lower()
+    return matches_prefix_list(low, FORBIDDEN_UNREQUESTABLE_DIRS)
+end
+
+function M.is_forbidden_host_dir(p)
+    if type(p) ~= "string" or p == "" then return false end
+    if is_forbidden_lexical(p) then
+        return true
+    end
+    -- Also check canonical target if path exists on disk (blocks symlink into /tmp or /root/.cache).
+    if sys and type(sys.realpath) == "function" then
+        local ok, can = pcall(sys.realpath, p)
+        if ok and type(can) == "string" and can ~= "" then
+            if is_forbidden_lexical(can) then
+                return true
+            end
+        end
+    end
+    return false
+end
+
+function M.is_conventional_system_dir(p)
+    if type(p) ~= "string" or p == "" then return false end
+    if M.is_forbidden_host_dir(p) then return false end
+    local norm = norm_path_lexical(p)
+    local low = norm:lower()
+    -- Bare root "/" or "c:/" is NEVER an acceptable permission target!
+    if low == "/" or low == "" or low == "c:" or low == "c:/" then return false end
+    local ok = matches_prefix_list(low, CONVENTIONAL_SYSTEM_INSTALL_DIRS)
+    return ok == true
+end
+
+function M.classify_external_dir_risk(action, targetPath, opts)
+    opts = opts or {}
+    local low = norm_path_lexical(tostring(targetPath or "")):lower()
+    if action == "HOST_MUTATE" then
+        return "CRITICAL", "port declares host_mutate=true (may modify host OS packages/files)"
+    end
+    if action == "WRITE" then
+        if low == "/etc" or util.startswith(low, "/etc/")
+           or low == "/usr/bin" or util.startswith(low, "/usr/bin/")
+           or low == "/usr/lib" or util.startswith(low, "/usr/lib/")
+           or low == "/lib" or util.startswith(low, "/lib/")
+           or low == "/lib64" or util.startswith(low, "/lib64/")
+           or low == "/bin" or util.startswith(low, "/bin/")
+           or low == "/sbin" or util.startswith(low, "/sbin/")
+           or util.startswith(low, "c:/windows") then
+            return "CRITICAL", "requests WRITE access to core OS system directory"
+        end
+        return "HIGH", "requests WRITE access to conventional system installation directory outside --store"
+    end
+    if targetPath == "*" then
+        return "MEDIUM", "authorized external channel requests READ discovery across conventional system installation directories"
+    end
+    if low == "/etc/os-release" or util.startswith(low, "/proc/") or low == "/proc"
+       or util.startswith(low, "/sys/") or low == "/sys" then
+        return "LOW", "read-only OS/hardware metadata probe"
+    end
+    return "MEDIUM", "requests READ access to conventional system installation directory outside --store"
+end
+
+function M.get_host_dir_access_warnings()
+    return _hostDirAccessLog
+end
+
+function M.clear_host_dir_access_warnings()
+    _hostDirWarned = {}
+    _hostDirAccessLog = {}
+end
+
+local function warn_external_dir_access(ownerId, action, targetPath, opts)
+    local risk, reason = M.classify_external_dir_risk(action, targetPath, opts)
+    local who = (ownerId and ownerId ~= "") and ownerId or "<unknown-port>"
+    local dedupKey = who .. "|" .. tostring(action) .. "|" .. tostring(targetPath) .. "|" .. risk
+    if _hostDirWarned[dedupKey] then return risk end
+    _hostDirWarned[dedupKey] = true
+    _hostDirAccessLog[#_hostDirAccessLog + 1] = {
+        port = who,
+        action = action,
+        path = tostring(targetPath),
+        risk = risk,
+        reason = reason,
+    }
+    log.warn(string.format(
+        "[HOST-DIR-ACCESS] risk=%s | port '%s' intends %s access to system directory '%s' (%s)",
+        risk, who, tostring(action), tostring(targetPath), reason
+    ))
+    return risk
+end
+
+local function is_inside_store_if_configured(p)
+    if not paths.configured then return false end
+    local ok, inside = pcall(paths.is_inside, p, paths.store_root())
+    return ok and inside == true
+end
 
 -- Registered secret values to redact from logs and process output.
 local _secretValues = {}
@@ -66,14 +242,24 @@ local SAFE_MODULES = {
     ["gcpkg.abi"] = true,
 }
 
-local function check_path_list(targetPath, allowedRoots)
-    local normP = paths.norm(targetPath)
+local function check_canon_in_list(normP, allowedRoots, canonCache)
     for _, r in ipairs(allowedRoots or {}) do
-        if type(r) == "string" and r ~= "" and paths.is_inside(normP, r) then
-            return true
+        if type(r) == "string" and r ~= "" then
+            local canonR = canonCache and canonCache[r]
+            if not canonR then
+                canonR = paths.norm(r)
+                if canonCache then canonCache[r] = canonR end
+            end
+            if paths.within_canon(normP, canonR) then
+                return true
+            end
         end
     end
     return false
+end
+
+local function check_path_list(targetPath, allowedRoots, canonCache)
+    return check_canon_in_list(paths.norm(targetPath), allowedRoots, canonCache)
 end
 
 -- Isolation strictness lattice (§8.11 Contract 9: strongest lower bound wins)
@@ -204,10 +390,80 @@ function M.synthesize_permissions(requested, storePolicy, userGrant, meta)
               .. "' requested blanket fs_write='*', which is forbidden by microkernel least-privilege policy")
     end
 
+    -- Enforce permanent `/tmp`, `/var/tmp`, `/root/.cache` ban + conventional-system-dir-only rule
+    -- + explicit risk-graded `[HOST-DIR-ACCESS]` warning logs + C++20 FS gate registration!
+    local function validate_and_register_external_dirs(list, action)
+        if type(list) ~= "table" then return end
+        for _, rawP in ipairs(list) do
+            local p = tostring(rawP or "")
+            if p ~= "" then
+                if M.is_forbidden_host_dir(p) then
+                    error("E_FORBIDDEN_HOST_DIR: port '" .. (ownerId ~= "" and ownerId or "<unknown>")
+                          .. "' attempted to request permanently banned directory '" .. p
+                          .. "' (/tmp, /var/tmp, and /root/.cache can NEVER be accessed or requested)")
+                end
+                if safety.is_forbidden_sensitive_path and safety.is_forbidden_sensitive_path(p) then
+                    error("E_UNSAFE_OPERATION_BLOCKED: port '" .. (ownerId ~= "" and ownerId or "<unknown>")
+                          .. "' attempted to request sensitive credential/kernel/device path '" .. p .. "'")
+                end
+                if not is_inside_store_if_configured(p) then
+                    if not M.is_conventional_system_dir(p) then
+                        error("E_PERMISSION_DENIED: port '" .. (ownerId ~= "" and ownerId or "<unknown>")
+                              .. "' requested non-system external directory '" .. p
+                              .. "' (external directory permissions may ONLY target conventional system installation directories)")
+                    end
+                    local low = norm_path_lexical(p):lower()
+                    if action == "WRITE" and (low == "/proc" or util.startswith(low, "/proc/")
+                       or low == "/sys" or util.startswith(low, "/sys/")) then
+                        error("E_PERMISSION_DENIED: port '" .. (ownerId ~= "" and ownerId or "<unknown>")
+                              .. "' cannot request WRITE access to read-only kernel pseudo-FS '" .. p .. "'")
+                    end
+                    warn_external_dir_access(ownerId, action, p)
+                    if sys then
+                        if action == "WRITE" and type(sys.fs_gate_allow_write) == "function" then
+                            if not _registeredFsGateWrite[p] then
+                                sys.fs_gate_allow_write(p)
+                                _registeredFsGateWrite[p] = true
+                                _registeredFsGateRead[p] = true
+                            end
+                        elseif type(sys.fs_gate_allow_read) == "function" then
+                            if not _registeredFsGateRead[p] then
+                                sys.fs_gate_allow_read(p)
+                                _registeredFsGateRead[p] = true
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    -- Validate raw requested paths FIRST so even if policy intersects them away, requesting /tmp or /root/.cache STILL fails!
+    if type(req.fs_read) == "table" then validate_and_register_external_dirs(req.fs_read, "READ") end
+    if type(req.fs_write) == "table" then validate_and_register_external_dirs(req.fs_write, "WRITE") end
+    if type(effFsRead) == "table" and effFsRead ~= req.fs_read then validate_and_register_external_dirs(effFsRead, "READ") end
+    if type(effFsWrite) == "table" and effFsWrite ~= req.fs_write then validate_and_register_external_dirs(effFsWrite, "WRITE") end
+
+    if effFsRead == "*" and allowWildcardRead then
+        warn_external_dir_access(ownerId, "READ", "*")
+        if sys and type(sys.fs_gate_allow_read) == "function" then
+            for _, sysDir in ipairs(CONVENTIONAL_SYSTEM_INSTALL_DIRS) do
+                if (not sysDir:match("^c:") or (sys.os and sys.os() == "windows")) and not _registeredFsGateRead[sysDir] then
+                    sys.fs_gate_allow_read(sysDir)
+                    _registeredFsGateRead[sysDir] = true
+                end
+            end
+        end
+    end
+    if effHostMut == true then
+        warn_external_dir_access(ownerId, "HOST_MUTATE", "<system>")
+    end
+
     -- SECURITY (Boundary #87): NEVER let `host.hardware.probe` / `host.discovery.read`
     -- implicitly escalate to `unrestricted_read` or `allow_external_symlink`!
     local allowExtSymlink = (req.allow_external_symlink == true and pol.allow_external_symlink ~= false)
                             or (effHostMut == true and pol.allow_external_symlink ~= false)
+    local allowStoreCfgRead = (req.store_config_read == true) and (pol.store_config_read ~= false)
 
     return {
         exec = effExec,
@@ -222,6 +478,7 @@ function M.synthesize_permissions(requested, storePolicy, userGrant, meta)
         limits = effLimits,
         is_authorized_channel = isAuthorizedChannel,
         allow_external_symlink = allowExtSymlink,
+        store_config_read = allowStoreCfgRead,
         unrestricted_read = (effFsRead == "*") and allowWildcardRead,
     }
 end
@@ -362,49 +619,123 @@ function M.make_fs_proxy(opts)
     local unrestrictedRead = (opts.unrestricted_read == true)
     local allowExtSymlink = (opts.allow_external_symlink == true)
     local slotRoot = opts.slot_root
-    local allowedTargetRoots = {}
-    for _, r in ipairs(readRoots) do allowedTargetRoots[#allowedTargetRoots + 1] = r end
-    for _, r in ipairs(writeRoots) do allowedTargetRoots[#allowedTargetRoots + 1] = r end
+    local ownerId = tostring(opts.owner_id or "<unknown-port>")
+    local canonRootCache = opts.canon_cache or {}
+    local function getAllowedTargetRoots()
+        local out = {}
+        for _, r in ipairs(readRoots) do out[#out + 1] = r end
+        for _, r in ipairs(writeRoots) do out[#out + 1] = r end
+        return out
+    end
+
+    local function fail_forbidden(opName, p)
+        local msg = "port '" .. ownerId .. "' attempted forbidden " .. opName
+            .. " on permanently banned path '" .. tostring(p)
+            .. "' (/tmp, /var/tmp, and /root/.cache are permanently banned)"
+        if sys and type(sys.fatal_abort) == "function" then
+            sys.fatal_abort("E_FORBIDDEN_HOST_DIR", msg)
+        end
+        error("E_FORBIDDEN_HOST_DIR: " .. msg)
+    end
+
+    local function fail_outside_or_sandbox(opName, p, normP, fallbackMsg)
+        local isOutsideStore = paths.configured and (not paths.is_inside(normP, paths.store_root()))
+        if isOutsideStore and sys and type(sys.fs_gate_is_enforced) == "function"
+           and sys.fs_gate_is_enforced() and type(sys.fatal_abort) == "function" then
+            sys.fatal_abort("E_OUTSIDE_STORE_ACCESS_FORBIDDEN",
+                "port '" .. ownerId .. "' attempted undeclared " .. opName
+                .. " outside --store: " .. tostring(p) .. " (canonical: " .. tostring(normP) .. ")")
+        end
+        error(fallbackMsg)
+    end
 
     local function assertRead(p)
-        if unrestrictedRead then return end
-        if check_path_list(p, readRoots) or check_path_list(p, writeRoots) then
+        if is_forbidden_lexical(p) then fail_forbidden("read", p) end
+        local normP = paths.norm(p)
+        if is_forbidden_lexical(normP) then fail_forbidden("read", p) end
+        if unrestrictedRead then
+            if is_inside_store_if_configured(normP)
+               or M.is_conventional_system_dir(normP)
+               or check_canon_in_list(normP, readRoots, canonRootCache)
+               or check_canon_in_list(normP, writeRoots, canonRootCache) then
+                return
+            end
+            fail_outside_or_sandbox("read", p, normP,
+                "E_SANDBOX_VIOLATION: channel read outside conventional system/store roots: " .. tostring(p))
+        end
+        if check_canon_in_list(normP, readRoots, canonRootCache) or check_canon_in_list(normP, writeRoots, canonRootCache) then
             return
         end
-        error("E_SANDBOX_VIOLATION: read outside permitted roots: " .. tostring(p))
+        fail_outside_or_sandbox("read", p, normP, "E_SANDBOX_VIOLATION: read outside permitted roots: " .. tostring(p))
     end
 
     local function assertStatRead(p)
-        if unrestrictedRead then return true end
-        if check_path_list(p, readRoots) or check_path_list(p, writeRoots) then
+        if is_forbidden_lexical(p) then fail_forbidden("stat/probe", p) end
+        local normP = paths.norm(p)
+        if is_forbidden_lexical(normP) then fail_forbidden("stat/probe", p) end
+        if unrestrictedRead then
+            if is_inside_store_if_configured(normP)
+               or M.is_conventional_system_dir(normP)
+               or check_canon_in_list(normP, readRoots, canonRootCache)
+               or check_canon_in_list(normP, writeRoots, canonRootCache) then
+                return true
+            end
+            fail_outside_or_sandbox("stat/probe", p, normP,
+                "E_SANDBOX_VIOLATION: channel stat/probe outside conventional system/store roots: " .. tostring(p))
+        end
+        if check_canon_in_list(normP, readRoots, canonRootCache) or check_canon_in_list(normP, writeRoots, canonRootCache) then
             return true
         end
-        error("E_SANDBOX_VIOLATION: stat/probe outside permitted roots: " .. tostring(p))
+        fail_outside_or_sandbox("stat/probe", p, normP, "E_SANDBOX_VIOLATION: stat/probe outside permitted roots: " .. tostring(p))
     end
 
-    local function assertWrite(p, opName)
-        paths.assert_write(p)
-        if #writeRoots > 0 and not check_path_list(p, writeRoots) then
-            error("E_SANDBOX_VIOLATION: write outside permitted port roots: " .. tostring(p))
+    local function assertWrite(p, opName, skipGuard)
+        if is_forbidden_lexical(p) then fail_forbidden(opName or "write", p) end
+        local okW, normOrErr = pcall(paths.assert_write, p)
+        if not okW then
+            fail_outside_or_sandbox(opName or "write", p, paths.norm(p), tostring(normOrErr))
         end
-        safety.guard_fs(opName or "write", p, nil, { write_roots = writeRoots })
+        local normP = normOrErr
+        if is_forbidden_lexical(normP) then fail_forbidden(opName or "write", p) end
+        if #writeRoots > 0 and not check_canon_in_list(normP, writeRoots, canonRootCache) then
+            fail_outside_or_sandbox(opName or "write", p, normP,
+                "E_SANDBOX_VIOLATION: write outside permitted port roots: " .. tostring(p))
+        end
+        if not skipGuard then
+            safety.guard_fs(opName or "write", p, nil, { write_roots = writeRoots })
+        end
     end
 
-    local function assertUnlink(p)
-        paths.assert_unlink_safe(p)
+    local function assertUnlink(p, skipGuard)
+        if is_forbidden_lexical(p) then fail_forbidden("unlink", p) end
+        local okU, errU = pcall(paths.assert_unlink_safe, p)
+        if not okU then
+            fail_outside_or_sandbox("unlink", p, paths.norm_parent(p), tostring(errU))
+        end
         if #writeRoots > 0 then
             local np = paths.norm_parent(p)
+            if is_forbidden_lexical(np) then fail_forbidden("unlink", p) end
             local ok = false
             for _, r in ipairs(writeRoots) do
-                if type(r) == "string" and r ~= "" and paths.is_inside(np, r) then
-                    ok = true; break
+                if type(r) == "string" and r ~= "" then
+                    local canonR = canonRootCache[r]
+                    if not canonR then
+                        canonR = paths.norm(r)
+                        canonRootCache[r] = canonR
+                    end
+                    if paths.within_canon(np, canonR) then
+                        ok = true; break
+                    end
                 end
             end
             if not ok then
-                error("E_SANDBOX_VIOLATION: unlink outside permitted port roots: " .. tostring(p))
+                fail_outside_or_sandbox("unlink", p, np,
+                    "E_SANDBOX_VIOLATION: unlink outside permitted port roots: " .. tostring(p))
             end
         end
-        safety.guard_fs("rm", p, nil, { write_roots = writeRoots })
+        if not skipGuard then
+            safety.guard_fs("rm", p, nil, { write_roots = writeRoots })
+        end
     end
 
     return {
@@ -425,26 +756,36 @@ function M.make_fs_proxy(opts)
         size = function(p) assertStatRead(p); return fs.size(p) end,
         realpath = function(p) assertStatRead(p); return fs.realpath(p) end,
         sha256_file = function(p) assertRead(p); safety.guard_fs("read", p, nil, { write_roots = writeRoots }); return fs.sha256_file(p) end,
+        sha256_files = function(root, relPaths)
+            assertRead(root)
+            safety.guard_fs("read", root, nil, { write_roots = writeRoots })
+            return fs.sha256_files(root, relPaths)
+        end,
         cwd = function() return fs.cwd() end,
         mkdirs = function(p) assertWrite(p, "mkdirs"); return fs.mkdirs(p) end,
         write = function(p, data) assertWrite(p, "write"); return fs.write(p, data) end,
         append = function(p, data) assertWrite(p, "append"); return fs.append(p, data) end,
         copy = function(src, dst)
-            assertRead(src); assertWrite(dst, "copy")
+            assertRead(src); assertWrite(dst, "copy", true)
             safety.guard_fs("copy", src, dst, { write_roots = writeRoots })
             return fs.copy(src, dst)
         end,
+        copy_files = function(srcRoot, dstRoot, relPaths)
+            assertRead(srcRoot); assertWrite(dstRoot, "copy_tree", true)
+            safety.guard_fs("copy_tree", srcRoot, dstRoot, { write_roots = writeRoots })
+            return fs.copy_files(srcRoot, dstRoot, relPaths)
+        end,
         copy_tree = function(src, dst)
-            assertRead(src); assertWrite(dst, "copy_tree")
+            assertRead(src); assertWrite(dst, "copy_tree", true)
             safety.guard_fs("copy_tree", src, dst, { write_roots = writeRoots })
             return fs.copy_tree(src, dst, {
                 slot_root = slotRoot,
-                allowed_target_roots = allowedTargetRoots,
+                allowed_target_roots = getAllowedTargetRoots(),
                 allow_external_target = allowExtSymlink,
             })
         end,
         rename = function(src, dst, ropts)
-            assertWrite(src, "rename"); assertWrite(dst, "rename")
+            assertWrite(src, "rename", true); assertWrite(dst, "rename", true)
             safety.guard_fs("rename", src, dst, { write_roots = writeRoots })
             return fs.rename(src, dst, ropts)
         end,
@@ -454,11 +795,11 @@ function M.make_fs_proxy(opts)
         symlink = function(target, link)
             -- SECURITY: NEVER accept caller-controlled `sopts.allow_external_target`!
             -- External symlink permission comes strictly from microkernel policy `allowExtSymlink`.
-            assertUnlink(link)
+            assertUnlink(link, true)
             safety.guard_fs("symlink", target, link, { write_roots = writeRoots })
             return fs.symlink(target, link, {
                 slot_root = slotRoot,
-                allowed_target_roots = allowedTargetRoots,
+                allowed_target_roots = getAllowedTargetRoots(),
                 allow_external_target = allowExtSymlink,
             })
         end,
@@ -578,22 +919,33 @@ function M.create_env(opts)
 
     -- Safe sibling loader for `<family>/_common.lua` or local helper scripts inside
     -- the port's own directory / family root directory (loaded under the SAME sealed `_ENV`).
+    local canonCache = opts.canon_cache
+    local function norm_cached(p)
+        if canonCache then
+            local c = canonCache[p]
+            if c then return c end
+            c = paths.norm(p)
+            canonCache[p] = c
+            return c
+        end
+        return paths.norm(p)
+    end
     local siblingRoots = {}
     if opts.port_dir then
-        siblingRoots[#siblingRoots + 1] = paths.norm(opts.port_dir)
-        siblingRoots[#siblingRoots + 1] = paths.norm(util.dirname(opts.port_dir))
+        siblingRoots[#siblingRoots + 1] = norm_cached(opts.port_dir)
+        siblingRoots[#siblingRoots + 1] = norm_cached(util.dirname(opts.port_dir))
     end
     if opts.family_dir then
-        siblingRoots[#siblingRoots + 1] = paths.norm(opts.family_dir)
+        siblingRoots[#siblingRoots + 1] = norm_cached(opts.family_dir)
     end
     if opts.extra_code_roots then
         for _, r in ipairs(opts.extra_code_roots) do
-            siblingRoots[#siblingRoots + 1] = paths.norm(r)
+            siblingRoots[#siblingRoots + 1] = norm_cached(r)
         end
     end
     env.load_local = function(filePath)
         local target = util.isabs(filePath) and filePath or util.join(opts.port_dir or ".", filePath)
-        if not check_path_list(target, siblingRoots) then
+        if not check_path_list(target, siblingRoots, canonCache) then
             error("E_SANDBOX_VIOLATION: load_local refused path outside port/family directory: " .. tostring(target))
         end
         if type(opts.vfs) == "table" and type(opts.vfs.read) == "function" then

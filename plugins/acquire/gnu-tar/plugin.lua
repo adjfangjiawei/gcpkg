@@ -99,13 +99,15 @@ return {
             local entries = fs.walk_tree(dest) or {}
             local count, bytes = 0, 0
             local isPosix = (util.path_sep() == ":")
+            local chmodEffective = isPosix
+            local chmodProbed = false
             for _, e in ipairs(entries) do
                 count = count + 1
                 if count > maxFiles then
                     error("E_SANDBOX_VIOLATION: gnu-tar extracted tree exceeds max_files quota")
                 end
-                local full = util.join(dest, e.path)
                 if e.type == "symlink" then
+                    local full = util.join(dest, e.path)
                     local tgt = e.target or fs.readlink(full) or ""
                     if tgt:sub(1, 1) == "/" or tgt:match("^%a:") then
                         error("E_SANDBOX_VIOLATION: gnu-tar symlink uses absolute target '"
@@ -117,13 +119,24 @@ return {
                               .. e.path .. "' -> '" .. tgt .. "'")
                     end
                 elseif e.type == "file" then
-                    bytes = bytes + (tonumber(e.size) or fs.size(full) or 0)
+                    bytes = bytes + (tonumber(e.size) or 0)
                     if bytes > maxBytes then
                         error("E_SANDBOX_VIOLATION: gnu-tar extracted tree exceeds max_bytes quota")
                     end
-                    if isPosix then
-                        local execBit = fs.is_executable(full)
-                        pcall(fs.chmod, full, execBit and 493 or 420) -- 0755 or 0644
+                    if chmodEffective then
+                        local full = util.join(dest, e.path)
+                        local execBit = (e.executable ~= nil) and (e.executable == true) or fs.is_executable(full)
+                        local wantMode = execBit and 493 or 420 -- 0755 or 0644
+                        pcall(fs.chmod, full, wantMode)
+                        if not chmodProbed then
+                            chmodProbed = true
+                            local okSt, st = pcall(fs.lstat, full)
+                            if okSt and type(st) == "table" and tonumber(st.mode)
+                               and ((tonumber(st.mode) & 511) ~= wantMode) then
+                                -- Filesystem mount ignores POSIX mode bits (e.g. DrvFs/NTFS/FAT): skip no-op chmods.
+                                chmodEffective = false
+                            end
+                        end
                     end
                 end
             end

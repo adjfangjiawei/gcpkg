@@ -16,6 +16,8 @@ struct RuntimeConfig {
     std::string share;
     std::vector<std::string> args;
     std::atomic<bool> verbose{false};
+    std::atomic<bool> trace{false};
+    std::atomic<int> traceIntervalMs{1000};
 
     mutable std::shared_mutex rootsMutex;
     std::vector<std::string> roots;
@@ -48,5 +50,20 @@ int l_parallel_exec(lua_State* L);
 int l_parallel_map(lua_State* L);
 int l_parallel_dag(lua_State* L);
 int l_scan_ports(lua_State* L);
+
+// Process-wide dynamic jobserver slot guard active during `parallel_dag`.
+// Acquires one subprocess execution slot (if a DAG budget is active) and releases it on destruction.
+// Guarantees total concurrent OS subprocesses <= budget while allowing multi-file atoms
+// (`parallel_exec`) to dynamically burst across all free CPU cores when sibling atoms finish.
+class ScopedExecSlot {
+public:
+    ScopedExecSlot();
+    ~ScopedExecSlot();
+    ScopedExecSlot(const ScopedExecSlot&) = delete;
+    ScopedExecSlot& operator=(const ScopedExecSlot&) = delete;
+    void release();
+private:
+    bool acquired_ = false;
+};
 
 }  // namespace gcpkg

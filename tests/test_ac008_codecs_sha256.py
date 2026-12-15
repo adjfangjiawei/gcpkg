@@ -3,7 +3,7 @@
 AC-008 Live Compiled C++20 Pure Data Codecs (YAML/JSON) & Zero-Dep SHA-256 NIST Suite
 (`tests/test_ac008_codecs_sha256.py`).
 
-Executes against the REAL compiled C++20 `gcpkg` binary (`/tmp/gcpkg-build/bin/gcpkg`)
+Executes against the REAL compiled C++20 `gcpkg` binary (`/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/build/bin/gcpkg`)
 to verify AC-008 (Red Line 1 / #75⑦ / §9.4):
   1. Zero-dependency `Sha256.h` passes all 5 official NIST FIPS 180-4 test vectors
      (empty, "abc", 448-bit boundary, 896-bit 2-block, 1,000,000 'a' bytes) + `sha256_file`.
@@ -38,7 +38,7 @@ def run_sh(script: str) -> subprocess.CompletedProcess:
 
 
 def main() -> None:
-    bin_path = "/tmp/gcpkg-build/bin/gcpkg"
+    bin_path = "/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/build/bin/gcpkg"
     repo_wsl = "/mnt/f/SoftwareDevelop/gcpkg/gcpkg-cnb" if os.name == "nt" else str(ROOT)
     chk = run_sh(f"test -x {bin_path} && echo OK || echo MISSING")
     if "OK" not in chk.stdout:
@@ -47,7 +47,7 @@ def main() -> None:
 
     script = r"""
 set -euo pipefail
-WORK="/tmp/gcpkg-ac008-test"
+WORK="/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/ac-tests/ac008-test"
 rm -rf "$WORK"
 mkdir -p "$WORK/share/lua"
 cp -r "__REPO_WSL__/lua/gcpkg" "$WORK/share/lua/gcpkg"
@@ -56,7 +56,7 @@ cat > "$WORK/share/lua/main.lua" <<'LUAEOF'
 local M = {}
 function M.run()
     local sys = gcpkg.sys
-    local WORK = "/tmp/gcpkg-ac008-test"
+    local WORK = "/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/ac-tests/ac008-test"
     local pass, fail = 0, 0
     local function check(name, cond, detail)
         if cond then

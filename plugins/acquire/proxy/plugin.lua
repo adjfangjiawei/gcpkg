@@ -84,8 +84,12 @@ return {
 
         local function config_val(path, key, fsApi)
             local f = fsApi or fs
-            if not path or not f.isfile(path) then return nil end
-            local ok, doc = pcall(yaml.parse, f.read(path) or "")
+            if not path then return nil end
+            local okIs, isF = pcall(f.isfile, path)
+            if not okIs or not isF then return nil end
+            local okRd, rawText = pcall(f.read, path)
+            if not okRd or type(rawText) ~= "string" then return nil end
+            local ok, doc = pcall(yaml.parse, rawText)
             if not ok or type(doc) ~= "table" then return nil end
             if key == "proxy" then
                 local v = doc.proxy

@@ -14,14 +14,14 @@ PORTS="./plugins:./sys-ports:./ports"
 # 1. 形式化安装单个插件或原子 Port 家族（覆盖全模式 + 全故障矩阵 + 强制校验 formal_install 钩子）
 gcpkg install --formal-test \
   --ports "$PORTS" \
-  --store /tmp/gcpkg-formal-empty \
+  --store /mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/formal-empty \
   --all-modes --require-formal-hook --fault-matrix \
   ports/llvm-project
 
 # 2. 标志置于命令前同样有效，支持反事实目标环境 --if / --target 与多远端模拟 --sim-remote
 gcpkg --formal-test install \
   --ports "$PORTS" \
-  --store /tmp/gcpkg-formal-empty \
+  --store /mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/formal-empty \
   --if "os=linux,arch=x86_64,libc=musl,stdlib=libc++,@http=plugins/acquire/curl-http" \
   --discover-all --fault-matrix \
   --sim-remote "gpu-node:os=linux,arch=x86_64,libc=glibc,max_glibc=2.38,stdlib=libstdc++,max_glibcxx=3.4.32,nvidia_driver=550.54.14" \
@@ -30,18 +30,18 @@ gcpkg --formal-test install \
 # 3. 验证 allow_host_install=false 对 mutates_host 模式的 fail-closed 拦截（应报 E_HOST_MUTATION_FORBIDDEN）
 gcpkg install --formal-test \
   --ports "$PORTS" \
-  --store /tmp/gcpkg-formal-empty \
+  --store /mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/formal-empty \
   --target "os=linux,arch=x86_64,libc=glibc,stdlib=libstdc++,allow_host_install=false" \
   'ports/llvm-project[mode=apt-llvm]'
 
 # 4. 适用于任意其他命令（run / uninstall / gc / verify / audit / check / graph 及任意插件命令）
-gcpkg run       --formal-test --store /tmp/gcpkg-formal-empty --ports "$PORTS" plugins/registry/http-server
-gcpkg uninstall --formal-test --store /tmp/gcpkg-formal-empty --ports "$PORTS" ports/curl
-gcpkg gc        --formal-test --store /tmp/gcpkg-formal-empty --fault-matrix
-gcpkg verify    --formal-test --store /tmp/gcpkg-formal-empty --fault-matrix
-gcpkg audit     --formal-test --store /tmp/gcpkg-formal-empty
-gcpkg check     --formal-test --store /tmp/gcpkg-formal-empty --ports "$PORTS"
-gcpkg graph     --formal-test --store /tmp/gcpkg-formal-empty --ports "$PORTS" ports/tar--gnu
+gcpkg run       --formal-test --store /mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/formal-empty --ports "$PORTS" plugins/registry/http-server
+gcpkg uninstall --formal-test --store /mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/formal-empty --ports "$PORTS" ports/curl
+gcpkg gc        --formal-test --store /mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/formal-empty --fault-matrix
+gcpkg verify    --formal-test --store /mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/formal-empty --fault-matrix
+gcpkg audit     --formal-test --store /mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/formal-empty
+gcpkg check     --formal-test --store /mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/formal-empty --ports "$PORTS"
+gcpkg graph     --formal-test --store /mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/formal-empty --ports "$PORTS" ports/tar--gnu
 ```
 
 ---
@@ -122,5 +122,5 @@ python3 tests/test_formal_no_exec_gate.py
 python3 tests/formal_proofs/prove_all_boundaries.py
 lua5.4 tests/test_microkernel_contracts.lua
 lua5.4 tests/test_safety_and_audit.lua
-gcpkg install --formal-test --store /tmp/gcpkg-formal-empty --ports ./plugins:./sys-ports:./ports --require-formal-hook --fault-matrix <plugin-or-port>
+gcpkg install --formal-test --store /mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/formal-empty --ports ./plugins:./sys-ports:./ports --require-formal-hook --fault-matrix <plugin-or-port>
 ```

@@ -24,6 +24,7 @@ local sandbox = require("gcpkg.sandbox")
 local safety = require("gcpkg.safety")
 local plugins = require("gcpkg.plugins")
 local version = require("gcpkg.version")
+local trace = require("gcpkg.trace")
 local log = require("gcpkg.log")
 local M = {}
 
@@ -55,6 +56,13 @@ function M.resolve_roots(opts)
             return
         end
         local abs = util.abs(p)
+        local sys = gcpkg and gcpkg.sys
+        if sandbox.is_forbidden_host_dir(abs) then
+            error("E_FORBIDDEN_HOST_DIR: refusing port root inside permanently banned directory: " .. abs)
+        end
+        if sys and type(sys.fs_gate_allow_read) == "function" then
+            sys.fs_gate_allow_read(abs)
+        end
         if fs.isdir(abs) and not seen[abs] then
             seen[abs] = true
             roots[#roots + 1] = abs
@@ -63,12 +71,14 @@ function M.resolve_roots(opts)
 
     -- Scope 1: Project-local `<project>/gcpkg-ports/`
     local projectDir = opts.project_dir or fs.cwd()
-    if projectDir and projectDir ~= "" then
+    if projectDir and projectDir ~= "" and not sandbox.is_forbidden_host_dir(projectDir) then
         push(util.join(projectDir, "gcpkg-ports"))
     end
 
-    -- Scope 2: User-global `$GCPKG_HOME/ports/` (unless explicitly disabled)
-    if opts.inherit_global ~= false then
+    -- Scope 2: User-global `$GCPKG_HOME/ports/` (ONLY when explicitly configured via GCPKG_HOME,
+    -- NEVER probe `/root/.gcpkg/ports` implicitly!)
+    local explicitHome = gcpkg and gcpkg.sys and gcpkg.sys.getenv and gcpkg.sys.getenv("GCPKG_HOME") or ""
+    if opts.inherit_global ~= false and explicitHome ~= "" then
         push(util.join(config.home(), "ports"))
     end
 
@@ -104,25 +114,10 @@ end
 -------------------------------------------------------------------------------
 -- 2. Static Content Hash & Fingerprint (with `cache_impact`, Mechanism 5)
 -------------------------------------------------------------------------------
+local _familyHashCache = {}
+
 local function hash_port_dir(dir, familyDir)
-    -- `fs.walk_files(dir)` returns sorted paths RELATIVE to `dir` (Engine.cpp:583).
-    local files = fs.walk_files(dir) or {}
-    table.sort(files)
-    local parts = {}
-    for _, rel in ipairs(files) do
-        if not rel:match("^examples/") and not rel:match("^test/") then
-            parts[#parts + 1] = rel .. ":" .. (fs.sha256_file(util.join(dir, rel)) or "")
-        end
-    end
-    if familyDir and familyDir ~= dir then
-        for _, shared in ipairs({ "_common.lua", "platform_macros.yaml", "facts.yaml" }) do
-            local sp = util.join(familyDir, shared)
-            if fs.isfile(sp) then
-                parts[#parts + 1] = "__family/" .. shared .. ":" .. (fs.sha256_file(sp) or "")
-            end
-        end
-    end
-    return util.short_hash(table.concat(parts, "\n"), 16)
+    return graph.hash_port_dir(dir, familyDir, _familyHashCache)
 end
 
 -- Check if a port's structural metadata declares content-locked inputs (domain-agnostic:
@@ -202,26 +197,55 @@ local function check_staging_path_leak(stageDir, portId, storeRoot, checkAbsolut
     local normStore = storeRoot and tostring(storeRoot):gsub("\\", "/"):gsub("/+$", "") or ""
     local altStore = normStore:gsub("/", "\\")
     local entries = fs.walk_tree(stageDir) or {}
+    local stageAuditRels = {}
+    local relocAuditRels = {}
     for _, e in ipairs(entries) do
         if (e.type or e.kind) == "file" then
             local ext = e.path:match("(%.[^./\\]+)$")
             local extLow = ext and ext:lower() or nil
             if extLow and TEXT_AUDIT_EXTS[extLow] then
-                local full = util.join(stageDir, e.path)
-                local sz = fs.size(full) or 0
+                local sz = tonumber(e.size) or fs.size(util.join(stageDir, e.path)) or 0
                 if sz > 0 and sz <= 1048576 then
-                    local data = fs.read(full)
-                    if data and (data:find(normStage, 1, true) or (altStage ~= normStage and data:find(altStage, 1, true))) then
-                        error("E_STAGING_PATH_LEAK: artifact '" .. tostring(portId) .. "' leaked staging_prefix '"
-                              .. normStage .. "' into output file '" .. tostring(e.path) .. "'")
-                    end
-                    if checkAbsolutePrefix and RELOC_META_EXTS[extLow] and normStore ~= "" and data
-                       and (data:find(normStore, 1, true) or (altStore ~= normStore and data:find(altStore, 1, true))) then
-                        error("E_ABSOLUTE_PREFIX_LEAK: portable artifact '" .. tostring(portId) .. "' leaked absolute store prefix '"
-                              .. normStore .. "' into '" .. tostring(e.path) .. "' (use ${pcfiledir} / CMAKE_CURRENT_LIST_DIR)")
+                    stageAuditRels[#stageAuditRels + 1] = e.path
+                    if checkAbsolutePrefix and RELOC_META_EXTS[extLow] and normStore ~= "" then
+                        relocAuditRels[#relocAuditRels + 1] = e.path
                     end
                 end
             end
+        end
+    end
+    local sys = gcpkg and gcpkg.sys
+    if sys and type(sys.scan_files_for_substrings) == "function" then
+        if #stageAuditRels > 0 then
+            local needles = (altStage ~= normStage) and { normStage, altStage } or { normStage }
+            local hit = sys.scan_files_for_substrings(stageDir, stageAuditRels, needles, 1048576)
+            if hit then
+                error("E_STAGING_PATH_LEAK: artifact '" .. tostring(portId) .. "' leaked staging_prefix '"
+                      .. normStage .. "' into output file '" .. tostring(hit.path) .. "'")
+            end
+        end
+        if #relocAuditRels > 0 then
+            local needles = (altStore ~= normStore) and { normStore, altStore } or { normStore }
+            local hit = sys.scan_files_for_substrings(stageDir, relocAuditRels, needles, 1048576)
+            if hit then
+                error("E_ABSOLUTE_PREFIX_LEAK: portable artifact '" .. tostring(portId) .. "' leaked absolute store prefix '"
+                      .. normStore .. "' into '" .. tostring(hit.path) .. "' (use ${pcfiledir} / CMAKE_CURRENT_LIST_DIR)")
+            end
+        end
+        return
+    end
+    for _, rel in ipairs(stageAuditRels) do
+        local data = fs.read(util.join(stageDir, rel))
+        if data and (data:find(normStage, 1, true) or (altStage ~= normStage and data:find(altStage, 1, true))) then
+            error("E_STAGING_PATH_LEAK: artifact '" .. tostring(portId) .. "' leaked staging_prefix '"
+                  .. normStage .. "' into output file '" .. tostring(rel) .. "'")
+        end
+        local ext = rel:match("(%.[^./\\]+)$")
+        local extLow = ext and ext:lower() or nil
+        if checkAbsolutePrefix and extLow and RELOC_META_EXTS[extLow] and normStore ~= "" and data
+           and (data:find(normStore, 1, true) or (altStore ~= normStore and data:find(altStore, 1, true))) then
+            error("E_ABSOLUTE_PREFIX_LEAK: portable artifact '" .. tostring(portId) .. "' leaked absolute store prefix '"
+                  .. normStore .. "' into '" .. tostring(rel) .. "' (use ${pcfiledir} / CMAKE_CURRENT_LIST_DIR)")
         end
     end
 end
@@ -501,13 +525,21 @@ end
 
 local function install_single_node(st, node, depManifestMap, opts)
     opts = opts or {}
+    local traceSlot = tostring(node.node_id or node.port_id)
+    local traceName = tostring(node.port_id or node.node_id)
+    trace.start(traceSlot, traceName, "check_reuse", "")
     -- Static `ArtifactNode` (explicit pin / BootstrapRoot) or fresh reused manifest:
     if (node.pinned_manifest or node.reuse_manifest) and not opts.force then
         local m = node.pinned_manifest or node.reuse_manifest
         artifact_acceptance_gate(st, m, node, opts)
-        log.info("up-to-date:", node.port_id, node.version, "[" .. node.mode .. "]", "(" .. tostring(m.key) .. ")")
+        local durMs = trace.finish(traceSlot, "reused")
+        trace.inc_done()
+        log.info("up-to-date:", node.port_id, node.version, "[" .. node.mode .. "]", "(" .. tostring(m.key) .. ")", string.format("[%.2fs]", (durMs or 0) / 1000.0))
         return m
     end
+
+    local okNode, resOrErr = pcall(function()
+    trace.phase(traceSlot, "hash_port", "")
 
     -- Boundary #80 Phase B: Materialize remote registry port right before hashing & building.
     local materializedFamilyDir = nil
@@ -587,13 +619,19 @@ local function install_single_node(st, node, depManifestMap, opts)
         end
     end
     -- Include any `consume -> runtime` materialized keys into `runtimeDepKeys` & `runtimeDepRefs`.
-    local stManifestsNow = nil
+    local allManifestsNow = opts._all_manifests or store.all_manifests(st)
+    for k, dm in pairs(allDepManifests) do
+        if not allManifestsNow[k] then allManifestsNow[k] = dm end
+    end
     for _, rk in ipairs(materializedRuntimeKeys) do
         if not util.contains(runtimeDepKeys, rk) then
             runtimeDepKeys[#runtimeDepKeys + 1] = rk
-            stManifestsNow = stManifestsNow or store.all_manifests(st)
-            if stManifestsNow[rk] then
-                runtimeDepRefs[rk] = store.immutable_output_ref(stManifestsNow[rk])
+            if not allManifestsNow[rk] then
+                local rm = store.read_manifest(st, rk)
+                if rm then allManifestsNow[rk] = rm end
+            end
+            if allManifestsNow[rk] then
+                runtimeDepRefs[rk] = store.immutable_output_ref(allManifestsNow[rk])
             end
         end
     end
@@ -621,9 +659,16 @@ local function install_single_node(st, node, depManifestMap, opts)
         net = (opts.allow_network_build == true),
     }
 
+    local storePol = opts._store_policy or (st and config.read_policy(st) or {})
+    local verifiedMemo = opts._verified_memo or {}
+
     -- Phase B Scope: read-only capability & ABI activation (ZERO `st.root` blanket read!).
+    trace.phase(traceSlot, "scope_init", "")
     local seedKeys = util.uniq(util.concat(buildDepKeys, consumeDepKeys, runtimeDepKeys))
     local scope = bus.create_scope(st, seedKeys, {
+        all_manifests = allManifestsNow,
+        _store_policy = storePol,
+        _verified_memo = verifiedMemo,
         lifecycle = "build",
         owner_id = node.port_id,
         build_dep_keys = buildDepKeys,
@@ -655,27 +700,19 @@ local function install_single_node(st, node, depManifestMap, opts)
     local probedBinding = nil
 
     -- Check for optional `resolve_inputs` / `probe_binding` in `build.lua` (P0-03 & P0-04 Round 3).
+    trace.phase(traceSlot, "probe", "")
     local specPreview = sandbox.load_file(buildScript, {
         port_dir = node.dir,
         family_dir = familyDir,
         port_meta = node.doc.raw,
         scope = scope,
-        permissions = node.doc.permissions or {},
+        permissions = scope.effective_permissions or node.doc.permissions or {},
+        canon_cache = bus._shared_canon_cache,
     })
     if type(specPreview) == "table" and (type(specPreview.resolve_inputs) == "function" or type(specPreview.probe_binding) == "function") then
         fs.mkdirs(workDir)
-        local probeScope = bus.create_scope(st, seedKeys, {
-            lifecycle = "build",
-            owner_id = node.port_id,
-            build_dep_keys = buildDepKeys,
-            consume_dep_keys = consumeDepKeys,
-            runtime_dep_keys = runtimeDepKeys,
-            dep_aliases = resolvedAliases,
-            read_roots = { node.dir, familyDir },
-            write_roots = { workDir, st.cache },
-            permissions = node.doc.permissions or {},
-            user_grant = userGrant,
-        })
+        scope:set_build_roots({ workDir, st.cache }, nil)
+        local probeScope = scope
         local probeCtx = {
             name = node.port_id,
             port_id = node.port_id,
@@ -832,7 +869,10 @@ local function install_single_node(st, node, depManifestMap, opts)
         if fs.isdir(workDir) then writeRoots[#writeRoots + 1] = workDir end
 
         if fs.isdir(buildDir) then fs.rm(buildDir) end
-        fs.mkdirs(buildDir)
+        local buildTmp = util.join(buildDir, ".tmp")
+        local buildHome = util.join(buildDir, ".home")
+        fs.mkdirs(buildTmp)
+        fs.mkdirs(buildHome)
         fs.mkdirs(srcDir)
 
         local function cleanup_all_stages()
@@ -841,26 +881,38 @@ local function install_single_node(st, node, depManifestMap, opts)
             end
         end
 
-        -- Build Scope: ZERO `st.root` in `read_roots`! Strict `slot_root` & `EffectivePermissions`!
-        local buildScope = bus.create_scope(st, seedKeys, {
-            lifecycle = "build",
-            owner_id = node.port_id,
-            build_dep_keys = buildDepKeys,
-            consume_dep_keys = consumeDepKeys,
-            runtime_dep_keys = runtimeDepKeys,
-            dep_aliases = resolvedAliases,
-            read_roots = { node.dir, familyDir },
-            write_roots = writeRoots,
-            slot_root = stagePrefix,
-            permissions = node.doc.permissions or {},
-            user_grant = userGrant,
-        })
+        -- Non-system (`scope == "store"`) installs MUST NEVER write outside `--store`!
+        local declaredScope = (node.mode_def and node.mode_def.scope) or "store"
+        if declaredScope ~= "system" and type(node.doc.permissions) == "table" and type(node.doc.permissions.fs_write) == "table" then
+            for _, wp in ipairs(node.doc.permissions.fs_write) do
+                if type(wp) == "string" and wp ~= "" and not paths.is_inside(wp, st.root) then
+                    cleanup_all_stages()
+                    error("E_SANDBOX_VIOLATION: non-system port '" .. tostring(node.port_id)
+                          .. "' cannot request fs_write outside --store (" .. tostring(wp) .. ")")
+                end
+            end
+        end
+
+        -- Build Scope: reuse Phase B scope by installing exact Phase C `writeRoots` & `slot_root`!
+        scope:set_build_roots(writeRoots, stagePrefix)
+        local buildScope = scope
         local fsProxy = buildScope:fs()
         local secretFn = sandbox.make_secret_fn(buildScope.effective_permissions or node.doc.permissions)
 
         local nativePluginRecord = nil
         local extraManifestFields = {}
-        local buildEnv = { PATH = buildScope:path_env() }
+        -- Confine all child-process temporary/home/cache writes strictly inside `--store`!
+        local buildEnv = {
+            PATH = buildScope:path_env(),
+            TMPDIR = buildTmp,
+            TEMP = buildTmp,
+            TMP = buildTmp,
+            HOME = buildHome,
+            USERPROFILE = buildHome,
+            XDG_CACHE_HOME = util.join(buildHome, ".cache"),
+            XDG_CONFIG_HOME = util.join(buildHome, ".config"),
+            XDG_DATA_HOME = util.join(buildHome, ".local", "share"),
+        }
         local envHelper = make_env_helper(buildEnv)
         local buildTools = {}
 
@@ -915,6 +967,7 @@ local function install_single_node(st, node, depManifestMap, opts)
             cache_dir = st.cache,
             store = { root = st.root, cache = st.cache, compdb = st.compdb, logs = st.logs },
             log = logPath,
+            jobs = tonumber(opts.worker_jobs or opts.jobs) or 1,
             env = buildEnv,
             env_set = function(k, v, pol) envHelper.set(k, v, pol, node.port_id) end,
             tools = buildTools,
@@ -954,6 +1007,11 @@ local function install_single_node(st, node, depManifestMap, opts)
                 eopts = util.merge({ log = logPath, clean_env = true }, eopts or {})
                 eopts.env = util.merge(buildEnv, eopts.env or {})
                 return buildScope:exec(cmd, eopts)
+            end,
+            parallel_exec = function(tasks, eopts)
+                eopts = util.merge({ log = logPath, clean_env = true, jobs = tonumber(opts.worker_jobs or opts.jobs) or 0 }, eopts or {})
+                eopts.env = util.merge(buildEnv, eopts.env or {})
+                return buildScope:parallel_exec(tasks, eopts)
             end,
             capture = function(cmd, eopts)
                 eopts = util.merge({ clean_env = true }, eopts or {})
@@ -1027,26 +1085,28 @@ local function install_single_node(st, node, depManifestMap, opts)
 
         -- Invoke `use.lua` `consume(ctx, env, dm)` (or fallback `activate` for legacy single-entry `use.lua`)
         -- inside an isolated `use_consume` sub-scope (§8.12 Model 2 & §9.2).
+        trace.phase(traceSlot, "use_consume", "")
         local activatedUseKeys = {}
         local function run_use_consume(dm)
             if not dm or not dm.key or activatedUseKeys[dm.key] then return end
             activatedUseKeys[dm.key] = true
-            local useRel = dm.use_entry or "share/gcpkg/use.lua"
-            local usePath = dm.prefix and (util.isabs(useRel) and useRel or util.join(dm.prefix, useRel)) or nil
+            local useRel = dm.use_entry
+            if not useRel and dm.schema ~= 2 then
+                useRel = "share/gcpkg/use.lua"
+            end
+            local usePath = (useRel and dm.prefix) and (util.isabs(useRel) and useRel or util.join(dm.prefix, useRel)) or nil
             if usePath and fs.isfile(usePath) then
-                local useScope = bus.create_scope(st, { dm.key }, {
-                    lifecycle = "use_consume",
-                    owner_id = dm.name,
-                    runtime_dep_keys = dm.runtime_deps or {},
-                    consume_dep_keys = dm.consume_deps or {},
-                    read_roots = { dm.prefix },
-                    permissions = dm.permissions or {},
+                local useScope = bus.create_use_scope(st, dm, {
+                    all_manifests = allManifestsNow,
+                    _store_policy = storePol,
+                    _verified_memo = verifiedMemo,
                 })
                 local useMod = sandbox.load_file(usePath, {
                     port_dir = util.dirname(usePath),
                     extra_code_roots = { dm.prefix },
                     scope = useScope,
                     permissions = dm.permissions or {},
+                    canon_cache = bus._shared_canon_cache,
                 })
                 local useCtx = setmetatable({
                     env_set = function(k, v, pol) envHelper.set(k, v, pol, dm.name or dm.key) end,
@@ -1071,6 +1131,7 @@ local function install_single_node(st, node, depManifestMap, opts)
         end
 
         -- Load & run `<portDir>/build.lua` inside a fresh sealed `_ENV` + active safety context!
+        trace.phase(traceSlot, "build", node.mode)
         local buildStartedAt = os.time()
         safety.push_context({
             port = node.port_id,
@@ -1082,12 +1143,13 @@ local function install_single_node(st, node, depManifestMap, opts)
             write_roots = writeRoots,
         })
         local okRun, runErr = pcall(function()
-            local spec = sandbox.load_file(buildScript, {
+            local spec = specPreview or sandbox.load_file(buildScript, {
                 port_dir = node.dir,
                 family_dir = familyDir,
                 port_meta = node.doc.raw,
                 scope = buildScope,
                 permissions = buildScope.effective_permissions or node.doc.permissions or {},
+                canon_cache = bus._shared_canon_cache,
             })
             local ret = nil
             if type(spec) == "function" then
@@ -1142,6 +1204,7 @@ local function install_single_node(st, node, depManifestMap, opts)
         end
 
         -- Validate ALL promised outputs BEFORE publishing ANY output (§8.11 Contract 6 / P0-03)!
+        trace.phase(traceSlot, "stage_audit", "")
         local preparedOutputs = {}
         local buildSetOutputs = {}
         local okAudit, auditErr = pcall(function()
@@ -1157,6 +1220,7 @@ local function install_single_node(st, node, depManifestMap, opts)
                 end
 
                 -- Inspect Observed Artifact ABI and verify `ObservedArtifactABI satisfies DeclaredABIConstraints`!
+                trace.phase(traceSlot, "abi_inspect", "")
                 local artAbi = (#buildScope:abi_axes() > 0) and abi.inspect_artifact(buildScope, outStage) or {}
 
                 local outManifest = util.merge(extraManifestFields, {
@@ -1223,6 +1287,7 @@ local function install_single_node(st, node, depManifestMap, opts)
                     abi.verify_observed_satisfies_declared(buildScope, declaredAbi, outManifest.abi, outManifest)
                 end
 
+                trace.phase(traceSlot, "tree_digest", "")
                 local treeDigest = store.compute_tree_digest(outStage)
                 outManifest.tree_digest = treeDigest
                 outManifest.content_digest = treeDigest
@@ -1261,9 +1326,15 @@ local function install_single_node(st, node, depManifestMap, opts)
         end
 
         -- Commit all outputs in sibling order via `store.commit_staged` (handles idempotent reuse & conflict detection!).
+        trace.phase(traceSlot, "commit", "")
         local committedByOutput = {}
         for _, item in ipairs(preparedOutputs) do
-            local _, mCommitted = store.commit_staged(st, item.key, item.stage, item.manifest, { force = opts.force })
+            local _, mCommitted = store.commit_staged(st, item.key, item.stage, item.manifest, {
+                force = opts.force,
+                verified_tree_digest = item.manifest.tree_digest,
+            })
+            allManifestsNow[item.key] = mCommitted
+            verifiedMemo[item.key] = nil
             committedByOutput[item.name] = mCommitted
             buildSetOutputs[#buildSetOutputs + 1] = {
                 output_name = item.name,
@@ -1305,9 +1376,18 @@ local function install_single_node(st, node, depManifestMap, opts)
         })
 
         local primary = committedByOutput[reqOutput] or committedByOutput[outputsList[1]]
-        log.info("installed:", node.port_id, node.version, "->", primary.key)
         return primary
     end)
+    end)
+    if not okNode then
+        local durMs = trace.finish(traceSlot, "error")
+        log.error("failed:", node.port_id, string.format("[%.2fs]", (durMs or 0) / 1000.0))
+        error(resOrErr, 0)
+    end
+    local durMs = trace.finish(traceSlot, "ok")
+    trace.inc_done()
+    log.info("installed:", node.port_id, node.version, "->", resOrErr.key, string.format("[%.2fs]", (durMs or 0) / 1000.0))
+    return resOrErr
 end
 
 -------------------------------------------------------------------------------
@@ -1350,14 +1430,92 @@ end
 
 M.requires_main_vm = requires_main_vm
 
--- Worker VM entry point invoked by C++ Scheduler `parallel_dag` / `parallel_map`.
+-- Worker VM entry points invoked by C++ Scheduler `parallel_dag` / `parallel_map`.
+local function worker_ensure_manifest_closure(st, cache, key)
+    if not key or key == "" or cache[key] then return cache[key] end
+    local m = store.read_manifest(st, key)
+    if not m then return nil end
+    m.key = m.key or key
+    cache[key] = m
+    for _, listKey in ipairs({ "runtime_deps", "consume_deps" }) do
+        for _, dk in ipairs(m[listKey] or {}) do
+            local k = type(dk) == "table" and (dk.output_key or dk.key) or dk
+            if k and not cache[k] then worker_ensure_manifest_closure(st, cache, k) end
+        end
+    end
+    return m
+end
+
 function M._worker_install_node(payload)
-    local st = store.new(payload.store_root)
-    return install_single_node(st, payload.node, payload.dep_manifests, payload.opts)
+    local st = _G._GCPKG_W_STORE
+    if not st or st.root ~= payload.store_root then
+        st = store.new(payload.store_root)
+        _G._GCPKG_W_STORE = st
+        _G._GCPKG_W_MANIFESTS = store.all_manifests(st)
+        _G._GCPKG_W_POLICY = config.read_policy(st)
+        _G._GCPKG_W_VERIFIED = {}
+    end
+    local cache = _G._GCPKG_W_MANIFESTS or {}
+    for _, dm in pairs(payload.dep_manifests or {}) do
+        if dm and dm.key then
+            cache[dm.key] = dm
+            worker_ensure_manifest_closure(st, cache, dm.key)
+        end
+    end
+    local wOpts = util.merge(payload.opts or {}, {
+        _all_manifests = cache,
+        _store_policy = _G._GCPKG_W_POLICY,
+        _verified_memo = _G._GCPKG_W_VERIFIED,
+    })
+    local m = install_single_node(st, payload.node, payload.dep_manifests, wOpts)
+    if m and m.key then cache[m.key] = m end
+    return m
+end
+
+function M._worker_install_dag_node(task, shared)
+    local st = _G._GCPKG_W_STORE
+    if not st or st.root ~= shared.store_root then
+        st = store.new(shared.store_root)
+        _G._GCPKG_W_STORE = st
+        _G._GCPKG_W_MANIFESTS = store.all_manifests(st)
+        _G._GCPKG_W_POLICY = config.read_policy(st)
+        _G._GCPKG_W_VERIFIED = {}
+    end
+    local cache = _G._GCPKG_W_MANIFESTS
+    local keyDir = util.join(st.work, shared.tx_id, "node_keys")
+    local payload = task.payload
+    local depManifests = {}
+    for _, depNid in ipairs(payload.dep_ids or {}) do
+        local kf = util.join(keyDir, store.sanitize_key(depNid) .. ".key")
+        local dk = util.trim(fs.read(kf) or "")
+        if dk ~= "" then
+            local dm = worker_ensure_manifest_closure(st, cache, dk)
+            if dm then depManifests[depNid] = dm end
+        end
+    end
+    local wOpts = util.merge(shared.opts or {}, {
+        worker_jobs = task.worker_jobs or 1,
+        _all_manifests = cache,
+        _store_policy = _G._GCPKG_W_POLICY,
+        _verified_memo = _G._GCPKG_W_VERIFIED,
+    })
+    local okN, mOrErr = pcall(install_single_node, st, payload.node, depManifests, wOpts)
+    if not okN then
+        log.error("node failed:", payload.node.port_id, tostring(mOrErr))
+        error(mOrErr, 0)
+    end
+    local m = mOrErr
+    if m and m.key then
+        cache[m.key] = m
+        fs.mkdirs(keyDir)
+        fs.atomic_write(util.join(keyDir, store.sanitize_key(task.id) .. ".key"), m.key)
+    end
+    return m
 end
 
 function M.install(st, requests, opts)
     opts = opts or {}
+    trace.start("install:plan", "plan", "scan_index", "")
     local roots = M.resolve_roots(util.merge({ store = st }, opts))
     local index = graph.build_index(roots, {
         store = st,
@@ -1372,7 +1530,16 @@ function M.install(st, requests, opts)
         retention_intent = opts.retention_intent or "runtime",
     })
     tx.id = tx.tx_id
+    if opts.trace == true and st and st.logs then
+        trace.configure({
+            enabled = true,
+            interval_ms = opts.trace_interval_ms or 1000,
+            verbose = (opts.trace_verbose == true),
+            jsonl = util.join(st.logs, "trace-" .. tx.id .. ".jsonl"),
+        })
+    end
 
+    trace.phase("install:plan", "solve_dag", "")
     local planOpts = util.merge(opts, {
         store = st,
         _tx_id = tx.id,
@@ -1383,6 +1550,9 @@ function M.install(st, requests, opts)
         store_bootstrap_roots = config.read_bootstrap_roots(st),
     })
     local plan = graph.plan(index, requests, planOpts)
+    local planMs = trace.finish("install:plan", "ok")
+    trace.set_progress(0, #(plan.order or {}))
+    log.step(string.format("planned %d node(s) in %.2fs", #(plan.order or {}), (planMs or 0) / 1000.0))
 
     -- `--safe` mode: pre-flight safety audit & force single-thread interactive confirmation!
     if opts.safe == true then
@@ -1395,16 +1565,98 @@ function M.install(st, requests, opts)
     local installed = {} -- node_id -> manifest
     local jobs = (opts.safe == true or safety.is_safe_mode()) and 1 or (tonumber(opts.jobs) or 1)
     local publishedKeys = {}
+    local allManifestsCache = opts._all_manifests or store.all_manifests(st)
+
+    -- Check if any planned node or already-installed manifest declares an `in_process` non-thread_safe native plugin.
+    local anyPotentialMainVm = false
+    for _, m in pairs(allManifestsCache) do
+        if type(m.native_plugin) == "table" then
+            local iso = m.native_plugin.isolation or (m.permissions and m.permissions.isolation) or "subprocess"
+            if iso == "in_process" and m.native_plugin.thread_safe ~= true then
+                anyPotentialMainVm = true
+                break
+            end
+        end
+    end
+    if not anyPotentialMainVm then
+        for _, node in ipairs(plan.order) do
+            if node.entry and node.entry.remote then
+                anyPotentialMainVm = true
+                break
+            end
+            local raw = node.doc and node.doc.raw
+            if type(raw) == "table" and type(raw.native_plugin) == "table" then
+                local iso = raw.native_plugin.isolation or (node.doc.permissions and node.doc.permissions.isolation) or "subprocess"
+                if iso == "in_process" and raw.native_plugin.thread_safe ~= true then
+                    anyPotentialMainVm = true
+                    break
+                end
+            end
+        end
+    end
 
     local okExec, execErr = pcall(function()
         if jobs <= 1 or #plan.order <= 1 then
+            local seqOpts = util.merge(planOpts, { _all_manifests = allManifestsCache })
             for _, node in ipairs(plan.order) do
                 if gcpkg.sys.interrupted() then
                     error("installation interrupted by signal")
                 end
-                local m = install_single_node(st, node, installed, planOpts)
+                local m = install_single_node(st, node, installed, seqOpts)
                 installed[node.node_id] = m
+                if m and m.key then allManifestsCache[m.key] = m end
                 publishedKeys[#publishedKeys + 1] = m.key
+            end
+        elseif not anyPotentialMainVm and type(gcpkg.sys.parallel_dag) == "function" then
+            -- Full wave-free C++ `parallel_dag` scheduling: worker VMs boot ONCE and stay warm across all atoms!
+            local dagNodes = {}
+            local workerPlanOpts = util.deepcopy(planOpts)
+            workerPlanOpts.store = nil
+            workerPlanOpts._all_manifests = nil
+            for _, node in ipairs(plan.order) do
+                local depIds = util.uniq(util.concat(node.build_deps or {}, node.consume_deps or {}, node.runtime_deps or {}))
+                -- Strip non-serializable Lua functions/metatables if any (entry.registry.provider) before crossing C++ boundary.
+                local cleanNode = util.deepcopy(node)
+                if cleanNode.entry then
+                    cleanNode.entry = {
+                        id = cleanNode.entry.id,
+                        rel_id = cleanNode.entry.rel_id,
+                        dir = cleanNode.entry.dir,
+                        root = cleanNode.entry.root,
+                        root_name = cleanNode.entry.root_name,
+                        remote = cleanNode.entry.remote,
+                    }
+                end
+                dagNodes[#dagNodes + 1] = {
+                    id = node.node_id,
+                    deps = depIds,
+                    payload = {
+                        node = cleanNode,
+                        dep_ids = depIds,
+                    },
+                }
+            end
+            local dagRes = gcpkg.sys.parallel_dag(dagNodes, "gcpkg.port", "_worker_install_dag_node", {
+                init_module = "gcpkg.worker_init",
+                init_fn = "init",
+                shared = {
+                    store_root = st.root,
+                    tx_id = tx.id,
+                    allow_roots = paths.roots,
+                    manifest_keys = util.keys(allManifestsCache),
+                    opts = workerPlanOpts,
+                },
+                jobs = jobs,
+                fail_fast = true,
+            })
+            for _, node in ipairs(plan.order) do
+                local r = dagRes.results and dagRes.results[node.node_id]
+                if not r or not r.ok then
+                    error("parallel install failed for " .. node.port_id .. ": " .. tostring(r and r.err or "unknown"))
+                end
+                installed[node.node_id] = r.value
+                if r.value and r.value.key then allManifestsCache[r.value.key] = r.value end
+                publishedKeys[#publishedKeys + 1] = r.value.key
             end
         else
             local pending = {}
@@ -1412,7 +1664,7 @@ function M.install(st, requests, opts)
             local remaining = #plan.order
             while remaining > 0 do
                 if gcpkg.sys.interrupted() then error("installation interrupted by signal") end
-                local allNow = store.all_manifests(st)
+                local allNow = allManifestsCache
                 local readyParallel, readyMain = {}, {}
                 for _, node in ipairs(plan.order) do
                     if pending[node.node_id] then
@@ -1429,17 +1681,20 @@ function M.install(st, requests, opts)
                         end
                     end
                 end
+                local seqOpts = util.merge(planOpts, { _all_manifests = allManifestsCache })
                 for _, node in ipairs(readyMain) do
-                    local m = install_single_node(st, node, installed, planOpts)
+                    local m = install_single_node(st, node, installed, seqOpts)
                     installed[node.node_id] = m
+                    if m and m.key then allManifestsCache[m.key] = m end
                     publishedKeys[#publishedKeys + 1] = m.key
                     pending[node.node_id] = nil
                     remaining = remaining - 1
                 end
                 if #readyParallel == 1 then
                     local node = readyParallel[1]
-                    local m = install_single_node(st, node, installed, planOpts)
+                    local m = install_single_node(st, node, installed, seqOpts)
                     installed[node.node_id] = m
+                    if m and m.key then allManifestsCache[m.key] = m end
                     publishedKeys[#publishedKeys + 1] = m.key
                     pending[node.node_id] = nil
                     remaining = remaining - 1
@@ -1473,6 +1728,7 @@ function M.install(st, requests, opts)
                             error("parallel install failed for " .. node.port_id .. ": " .. tostring(r and r.err or "unknown"))
                         end
                         installed[node.node_id] = r.value
+                        if r.value and r.value.key then allManifestsCache[r.value.key] = r.value end
                         publishedKeys[#publishedKeys + 1] = r.value.key
                         pending[node.node_id] = nil
                         remaining = remaining - 1
@@ -1528,6 +1784,7 @@ function M.check(roots, opts)
         store = opts.store,
         offline = opts.offline == true,
         allow_insecure_registry = opts.allow_insecure_registry == true,
+        full_scan = true,
     })
     local errors = {}
     local warnings = {}
@@ -1575,10 +1832,16 @@ function M.check(roots, opts)
     -- Optional installed policy plugin dispatch (`gcpkg check --policy <name>`, §8.11 Contract 10)
     local appliedPolicies = {}
     if opts.policy and tostring(opts.policy) ~= "" then
+        local localRootDirs = {}
+        for _, r in ipairs(roots or {}) do
+            if type(r) == "string" and r ~= "" and not util.is_uri(r) then
+                localRootDirs[#localRootDirs + 1] = r
+            end
+        end
         local polNames = type(opts.policy) == "table" and opts.policy or { tostring(opts.policy) }
         for _, pname in ipairs(polNames) do
             local cap = "@check-policy:" .. pname
-            local prov = opts.store and bus.store_capability(opts.store, cap, {}) or nil
+            local prov = opts.store and bus.store_capability(opts.store, cap, { plugin_read_roots = localRootDirs }) or nil
             if not prov or type(prov.check) ~= "function" then
                 errors[#errors + 1] = "E_CAPABILITY_NOT_INSTALLED: check policy '" .. pname
                                       .. "' requires an installed provider for '" .. cap .. "'"
@@ -2287,6 +2550,7 @@ function M.simulate_plan(st, plan, opts)
                 end
                 local okSc, sc = pcall(bus.create_scope, st, existingDepKeys, {
                     lifecycle = "build",
+                    owner_id = node.port_id,
                     build_dep_keys = buildDepKeys,
                     consume_dep_keys = consumeDepKeys,
                     runtime_dep_keys = runtimeDepKeys,

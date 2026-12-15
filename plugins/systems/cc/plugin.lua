@@ -14,6 +14,11 @@ local function collect_compile_tail(o)
     return out
 end
 
+local function is_cxx_source(path)
+    local low = tostring(path or ""):lower()
+    return low:match("%.cpp$") or low:match("%.cc$") or low:match("%.cxx$") or low:match("%.mm$")
+end
+
 return {
     init = function(scope, _)
         local fs = scope:fs()
@@ -22,22 +27,29 @@ return {
         local function compile(o)
             o = o or {}
             local exec = o.exec or function(cmd, opts) return scope:exec(cmd, opts) end
+            local parExec = o.parallel_exec
+                or (o.exec == nil and function(tasks, opts) return scope:parallel_exec(tasks, opts) end or nil)
             local record = o.record or function() end
             local cwd = o.cwd or fs.cwd()
             local outdir = o.outdir or util.join(o.build_dir or cwd, "obj")
             fs.mkdirs(outdir)
 
             local prof = o.profile or tc.target_profile(o)
-            local isCxx = (o.cxx == true)
-            local compiler = o.compiler or tc.compiler(isCxx and "cxx" or "cc")
+            local autoLang = (o.auto_lang == true)
+            local defaultCxx = (o.cxx == true)
+            local ccBin = o.cc or (not defaultCxx and o.compiler) or tc.compiler("cc")
+            local cxxBin = o.cxx_compiler or (defaultCxx and o.compiler) or tc.compiler("cxx")
             local tcFlags = tc.compile_flags(prof, o)
-            local cxxAbi = isCxx and tc.cxx_abi_flags(prof, o) or {}
+            local cxxAbi = tc.cxx_abi_flags(prof, o)
             local tail = collect_compile_tail(o)
 
             local objects = {}
+            local tasks = {}
             local seenStem = {}
             for idx, src in ipairs(o.sources or {}) do
                 local absSrc = util.isabs(src) and src or util.join(cwd, src)
+                local isCxx = autoLang and (is_cxx_source(absSrc) ~= nil) or defaultCxx
+                local compiler = isCxx and cxxBin or ccBin
                 local stem = util.stem(absSrc)
                 local objName
                 if not seenStem[stem] then
@@ -53,10 +65,12 @@ return {
                     if sf and sf ~= "" then cmd[#cmd + 1] = sf end
                 end
                 for _, f in ipairs(tcFlags) do cmd[#cmd + 1] = f end
-                for _, f in ipairs(cxxAbi) do
-                    local dup = false
-                    for _, tf in ipairs(tail) do if tf == f then dup = true; break end end
-                    if not dup then cmd[#cmd + 1] = f end
+                if isCxx then
+                    for _, f in ipairs(cxxAbi) do
+                        local dup = false
+                        for _, tf in ipairs(tail) do if tf == f then dup = true; break end end
+                        if not dup then cmd[#cmd + 1] = f end
+                    end
                 end
                 if o.pic == true then cmd[#cmd + 1] = "-fPIC" end
                 cmd[#cmd + 1] = "-c"
@@ -72,8 +86,15 @@ return {
                     output = obj,
                     tag = o.tag or "cc",
                 })
-                exec(cmd, { cwd = cwd, env = o.env, log = o.log })
+                tasks[#tasks + 1] = { cmd = cmd, cwd = cwd, env = o.env, log = o.log }
                 objects[#objects + 1] = obj
+            end
+            if #tasks > 1 and type(parExec) == "function" and (tonumber(o.jobs) or 0) ~= 1 then
+                parExec(tasks, { cwd = cwd, env = o.env, log = o.log, jobs = o.jobs })
+            else
+                for _, t in ipairs(tasks) do
+                    exec(t.cmd, { cwd = t.cwd, env = t.env, log = t.log })
+                end
             end
             return objects
         end

@@ -22,6 +22,7 @@ modes:
     runtime_dependencies: []
     probe:
       env: ["LLVM_HOME", "CLANG_HOME"]
+      search_dirs: ["/usr/lib/llvm-25/bin", "/usr/lib/llvm-24/bin", "/usr/lib/llvm-23/bin", "/opt/homebrew/opt/llvm/bin", "/usr/local/opt/llvm/bin"]
       binaries: ["clang", "clang++"]
       optional_binaries: ["ld.lld", "lld", "llvm-ar", "llvm-ranlib", "llvm-nm", "llvm-strip", "llvm-objcopy", "llvm-objdump", "llvm-readelf", "llvm-strings", "llvm-rc"]
       version_cmd: ["clang", "--version"]

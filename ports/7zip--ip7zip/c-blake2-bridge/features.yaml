@@ -13,12 +13,13 @@ modes:
     scope: store
     portable: true
     build_dependencies:
-      - "plugins/systems/cmake"
+      - "plugins/systems/cc"
       - "plugins/toolchain/c-toolchain"
       - "plugins/recipe"
     consume_dependencies:
       - "ports/7zip--ip7zip/config"
       - "ports/7zip--ip7zip/c-platform"
-      - "ports/libb2--blake2/blake2sp"
+      - port: "ports/libb2--blake2/blake2sp"
+        visibility: public
     runtime_dependencies: []
 features: {}

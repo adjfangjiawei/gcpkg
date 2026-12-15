@@ -9,6 +9,7 @@ local fs = require("gcpkg.fs")
 local util = require("gcpkg.util")
 local sandbox = require("gcpkg.sandbox")
 local safety = require("gcpkg.safety")
+local trace = require("gcpkg.trace")
 local sys = gcpkg.sys
 local M = {}
 
@@ -28,6 +29,7 @@ local paths = require("gcpkg.paths")
 -- Full-path Registered Executable Allowlist API (backed by C++20 Process.cpp hard-abort gate)
 local luaAllowedMirror = {}
 local luaAllowlistEnforced = false
+local registeredManifestKeys = {}
 
 function M.register_allowed_exec(fullPath, source, owner)
     local p = tostring(fullPath or "")
@@ -51,6 +53,7 @@ end
 
 function M.clear_allowed_exec()
     luaAllowedMirror = {}
+    registeredManifestKeys = {}
     if sys and type(sys.clear_allowed_exec) == "function" then
         sys.clear_allowed_exec()
     end
@@ -98,6 +101,11 @@ end
 --     inside their own immutable `<store>/pkg/<output_key>/` prefix.
 function M.register_manifest_executables(m)
     if type(m) ~= "table" then return 0 end
+    local mKey = m.key
+    local mSig = tostring(m.content_digest or m.tree_digest or m.prefix or "")
+    if mKey and registeredManifestKeys[mKey] == mSig then
+        return 0
+    end
     local count = 0
     local src = (m.scope == "system") and "system" or "store"
     local owner = tostring(m.name or m.key or "unknown")
@@ -109,7 +117,20 @@ function M.register_manifest_executables(m)
         end
     end
     if type(m.bin_map) == "table" then
-        for _, p in pairs(m.bin_map) do add_file(p) end
+        for bName, p in pairs(m.bin_map) do
+            add_file(p)
+            -- Also register the isolated single-file thin wrapper `<m.prefix>/bin/<bName>`
+            -- created by `plugins/channels/external` (strict single-file registration, ZERO dir scan!).
+            if type(m.prefix) == "string" and m.prefix ~= "" and type(bName) == "string" and bName ~= "" then
+                local wrap = util.join(m.prefix, "bin", bName)
+                if fs.isfile(wrap) then add_file(wrap) end
+                if util.path_sep() == ";" then
+                    local stem = bName:gsub("%.exe$", ""):gsub("%.cmd$", ""):gsub("%.bat$", "")
+                    local wrapCmd = util.join(m.prefix, "bin", stem .. ".cmd")
+                    if fs.isfile(wrapCmd) then add_file(wrapCmd) end
+                end
+            end
+        end
     end
     if type(m.allowed_executables) == "table" then
         for _, p in ipairs(m.allowed_executables) do add_file(p) end
@@ -138,8 +159,13 @@ function M.register_manifest_executables(m)
             end
         end
     end
+    if mKey then
+        registeredManifestKeys[mKey] = mSig
+    end
     return count
 end
+
+local _execRootCanonCache = {}
 
 local function resolve_in_path(prog, pathEnv, opts)
     if not prog or prog == "" then return "" end
@@ -150,8 +176,15 @@ local function resolve_in_path(prog, pathEnv, opts)
             local absP = util.isabs(prog) and paths.norm(prog) or paths.norm(util.join(opts.cwd or fs.cwd(), prog))
             local okRoot = false
             for _, r in ipairs(opts.allowed_exec_roots) do
-                if type(r) == "string" and r ~= "" and paths.is_inside(absP, r) then
-                    okRoot = true; break
+                if type(r) == "string" and r ~= "" then
+                    local cr = _execRootCanonCache[r]
+                    if not cr then
+                        cr = paths.norm(r)
+                        _execRootCanonCache[r] = cr
+                    end
+                    if paths.within_canon(absP, cr) then
+                        okRoot = true; break
+                    end
                 end
             end
             if not okRoot then
@@ -199,6 +232,7 @@ function M.run(cmd, opts)
         fs.append(opts.log, "[gcpkg:exec] tool=" .. toolPath .. cwdStr .. "\n")
         fs.append(opts.log, "+ " .. M.redact(table.concat(cmd, " ")) .. "\n")
     end
+    trace.detail("exec:" .. util.basename(resolved ~= "" and resolved or cmd[1]))
     local code = sys.exec({
         cmd = cmd,
         cwd = opts.cwd,
@@ -208,11 +242,78 @@ function M.run(cmd, opts)
         clean_env = cleanEnv,
         limits = opts.limits,
     })
+    trace.detail("")
     if code ~= 0 and opts.check ~= false then
         local extra = opts.log and ("\n  see log: " .. opts.log) or ""
         error("command failed (exit " .. tostring(code) .. "): " .. M.redact(table.concat(cmd, " ")) .. extra)
     end
     return code
+end
+
+function M.parallel_run(tasks, opts)
+    opts = opts or {}
+    if type(tasks) ~= "table" or #tasks == 0 then return {} end
+    if #tasks == 1 or not (sys and type(sys.parallel_exec) == "function") or (tonumber(opts.jobs) or 0) == 1 then
+        local out = {}
+        for i, t in ipairs(tasks) do
+            local topts = util.merge(opts, t.opts or {})
+            topts.cwd = t.cwd or topts.cwd
+            topts.env = t.env or topts.env
+            topts.log = t.log or topts.log
+            local code = M.run(t.cmd or t.argv or t, topts)
+            out[i] = { code = code, ran = true }
+        end
+        return out
+    end
+    local normTasks = {}
+    for i, t in ipairs(tasks) do
+        local cmd = normalize(t.cmd or t.argv or t)
+        if #cmd == 0 then error("parallel_run: empty command at task #" .. tostring(i)) end
+        local topts = util.merge(opts, t.opts or {})
+        local effEnv = util.deepcopy(t.env or topts.env or {})
+        local cleanEnv = (topts.clean_env == true)
+        local searchPath = effEnv.PATH or (not cleanEnv and sys.getenv("PATH") or "")
+        local resolved = resolve_in_path(cmd[1], searchPath, topts)
+        if cleanEnv and resolved == "" then
+            error("E_HOST_TOOL_FORBIDDEN: executable '" .. tostring(cmd[1])
+                  .. "' is not provided by any declared dependency in PATH")
+        end
+        safety.guard_exec(cmd, {
+            resolved_prog = resolved ~= "" and resolved or cmd[1],
+            clean_env = cleanEnv,
+            allowed_exec_roots = topts.allowed_exec_roots,
+            allow_host_mutate = topts.allow_host_mutate,
+            cwd = t.cwd or topts.cwd,
+        })
+        normTasks[i] = {
+            cmd = cmd,
+            cwd = t.cwd or topts.cwd,
+            env = effEnv,
+            log = t.log or topts.log,
+            quiet = (t.quiet ~= nil) and t.quiet or topts.quiet,
+            clean_env = cleanEnv,
+            capture = true,
+            merge_stderr = true,
+            limits = t.limits or topts.limits,
+        }
+    end
+    trace.detail("parallel:" .. tostring(#normTasks) .. "x" .. util.basename(normTasks[1].cmd[1] or "cmd"))
+    local results = sys.parallel_exec(normTasks, {
+        jobs = tonumber(opts.jobs) or 0,
+        fail_fast = (opts.fail_fast ~= false),
+    })
+    trace.detail("")
+    for i, r in ipairs(results or {}) do
+        if opts.log and r.ran and r.out and r.out ~= "" then
+            fs.append(opts.log, M.redact(r.out))
+        end
+        if r.ran and r.code ~= 0 and opts.check ~= false then
+            local extra = (r.out and r.out ~= "") and ("\n" .. M.redact(r.out)) or ""
+            error("command failed (exit " .. tostring(r.code) .. "): "
+                  .. M.redact(table.concat(normTasks[i].cmd, " ")) .. extra)
+        end
+    end
+    return results
 end
 
 function M.capture(cmd, opts)
@@ -234,6 +335,7 @@ function M.capture(cmd, opts)
         allow_host_mutate = opts.allow_host_mutate,
         cwd = opts.cwd,
     })
+    trace.detail("capture:" .. util.basename(resolved ~= "" and resolved or cmd[1]))
     local code, out, err = sys.capture({
         cmd = cmd,
         cwd = opts.cwd,
@@ -242,6 +344,7 @@ function M.capture(cmd, opts)
         merge_stderr = opts.merge_stderr == true,
         limits = opts.limits,
     })
+    trace.detail("")
     return out or "", code, err or ""
 end
 

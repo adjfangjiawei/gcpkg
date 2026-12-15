@@ -13,6 +13,18 @@ end
 
 function M.read(p) return sys.read(p) end
 
+function M.read_files(root, relPaths)
+    if sys.read_files then
+        return sys.read_files(root, relPaths or {})
+    end
+    local out = {}
+    for _, rel in ipairs(relPaths or {}) do
+        local s = sys.read(util.join(root, rel))
+        if s ~= nil then out[rel] = s end
+    end
+    return out
+end
+
 function M.read_head(p, maxBytes)
     if sys.read_head then return sys.read_head(p, maxBytes or 64) end
     local s = sys.read(p)
@@ -52,41 +64,79 @@ function M.size(p) return sys.size and sys.size(p) or 0 end
 function M.cwd() return sys.cwd() end
 function M.realpath(p) return sys.realpath(p) end
 function M.sha256_file(p) return sys.sha256_file(p) end
+function M.sha256_files(root, relPaths)
+    if sys.sha256_files then
+        return sys.sha256_files(root, relPaths or {})
+    end
+    local out = {}
+    for _, rel in ipairs(relPaths or {}) do
+        out[rel] = sys.sha256_file(util.join(root, rel)) or ""
+    end
+    return out
+end
 function M.fsync_file(p) return sys.fsync_file and sys.fsync_file(p) or true end
 function M.fsync_dir(p) return sys.fsync_dir and sys.fsync_dir(p) or true end
 
 function M.copy(src, dst)
     paths.assert_write(dst)
-    M.mkdirs(util.dirname(dst))
-    local ok = sys.copy(src, dst)
-    if ok and sys.lstat and sys.chmod then
-        local st = sys.lstat(src)
-        if st and st.type == "file" and st.mode and st.mode > 0 then
-            pcall(sys.chmod, dst, st.mode)
-        end
+    -- C++ `sys.copy` (`fs::create_directories` + `fs::copy_file`) creates parent dirs
+    -- and preserves file permission bits natively without redundant per-file `lstat`/`chmod` RPCs.
+    return sys.copy(src, dst)
+end
+
+-- Batch copy of validated relative regular files from `srcRoot` into `dstRoot` (multi-threaded in C++).
+function M.copy_files(srcRoot, dstRoot, relPaths)
+    paths.assert_write(dstRoot)
+    if not relPaths or #relPaths == 0 then return true end
+    if sys.copy_files then
+        local ok, err = sys.copy_files(srcRoot, dstRoot, relPaths)
+        if not ok then error(err or ("copy_files failed: " .. tostring(srcRoot) .. " -> " .. tostring(dstRoot))) end
+        return true
     end
-    return ok
+    sys.mkdir(dstRoot)
+    for _, rel in ipairs(relPaths) do
+        local r = tostring(rel or "")
+        if r == "" or r:sub(1, 1) == "/" or r:match("(^|[/\\])%.%.([/\\]|$)") then
+            error("E_SANDBOX_VIOLATION: unsafe relative path in copy_files: " .. r)
+        end
+        sys.copy(util.join(srcRoot, r), util.join(dstRoot, r))
+    end
+    return true
 end
 
 -- Faithful tree copy preserving empty directories, symlinks (without following), and file modes.
 function M.copy_tree(src, dst, opts)
     paths.assert_write(dst)
-    M.mkdirs(dst)
+    sys.mkdir(dst)
     if sys.walk_tree then
+        local fileRels = {}
         for _, item in ipairs(sys.walk_tree(src) or {}) do
-            local sPath = util.join(src, item.path)
-            local dPath = util.join(dst, item.path)
+            local rel = tostring(item.path or "")
+            if rel == "" or rel:sub(1, 1) == "/" or rel:match("(^|[/\\])%.%.([/\\]|$)") then
+                error("E_SANDBOX_VIOLATION: unsafe relative path in copy_tree: " .. rel)
+            end
+            local dPath = util.join(dst, rel)
             if item.type == "dir" then
-                M.mkdirs(dPath)
+                sys.mkdir(dPath)
             elseif item.type == "symlink" then
-                M.mkdirs(util.dirname(dPath))
+                sys.mkdir(util.dirname(dPath))
                 -- Preserve relative/declared symlinks safely
                 local tgt = item.target or ""
                 if tgt ~= "" then
                     M.symlink(tgt, dPath, opts)
                 end
             elseif item.type == "file" then
-                M.copy(sPath, dPath)
+                fileRels[#fileRels + 1] = rel
+            end
+        end
+        if #fileRels > 0 then
+            if sys.copy_files then
+                local ok, err = sys.copy_files(src, dst, fileRels)
+                if not ok then error(err or ("copy_tree failed: " .. tostring(src) .. " -> " .. tostring(dst))) end
+            else
+                for _, rel in ipairs(fileRels) do
+                    sys.copy(util.join(src, rel), util.join(dst, rel))
+                end
             end
         end
         return true
@@ -102,12 +152,13 @@ function M.rename(src, dst, opts)
     paths.assert_write(src)
     paths.assert_write(dst)
     M.mkdirs(util.dirname(dst))
-    if sys.rename(src, dst) then return true end
+    local ok, err = sys.rename(src, dst)
+    if ok then return true end
     if opts and opts.allow_copy_fallback and M.isfile(src) and M.copy(src, dst) then
         M.rm(src)
         return true
     end
-    return false
+    return false, err
 end
 
 -- Power-loss durable atomic write: write tmp -> fsync file -> atomic rename -> fsync parent dir.
@@ -123,9 +174,10 @@ function M.atomic_write(target, data)
         error(errW, 0)
     end
     M.fsync_file(tmp)
-    if not sys.rename(tmp, target) then
+    local okRen, errRen = sys.rename(tmp, target)
+    if not okRen then
         pcall(sys.rm, tmp)
-        error("gcpkg.fs: atomic rename failed for " .. tostring(target))
+        error("gcpkg.fs: atomic rename failed for " .. tostring(target) .. (errRen and (": " .. tostring(errRen)) or ""))
     end
     M.fsync_dir(dir)
     return true

@@ -3,7 +3,7 @@
 AC-004 Live Compiled C++20 Filesystem Primitives & Multi-Process OS Lock Stress Suite
 (`tests/test_ac004_fs_and_locks.py`).
 
-Executes against the REAL compiled C++20 `gcpkg` binary (`/tmp/gcpkg-build/bin/gcpkg`)
+Executes against the REAL compiled C++20 `gcpkg` binary (`/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/build/bin/gcpkg`)
 to verify every single contract of AC-004 (Red Line 1 / #18 / #59 / #75③ / #79):
   1. Full FS primitives: `read`, `read_head`, `write`, `append`, `mkdir`, `rm`, `rename`,
      `copy`, `stat`, `lstat`, `listdir` (deterministic sorted), `symlink`, `readlink`,
@@ -64,17 +64,17 @@ def static_checks() -> None:
 def main() -> None:
     static_checks()
 
-    bin_path = "/tmp/gcpkg-build/bin/gcpkg"
+    bin_path = "/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/build/bin/gcpkg"
     repo_wsl = "/mnt/f/SoftwareDevelop/gcpkg/gcpkg-cnb" if os.name == "nt" else str(ROOT)
 
     chk = run_sh(f"test -x {bin_path} && echo OK || echo MISSING")
     if "OK" not in chk.stdout:
-        print("SKIP: compiled binary /tmp/gcpkg-build/bin/gcpkg not present")
+        print("SKIP: compiled binary /mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/build/bin/gcpkg not present")
         return
 
     script = r"""
 set -euo pipefail
-WORK="/tmp/gcpkg-ac004-test"
+WORK="/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/ac-tests/ac004-test"
 rm -rf "$WORK"
 mkdir -p "$WORK/share/lua" "$WORK/store" "$WORK/victim_dir"
 cp -r "__REPO_WSL__/lua/gcpkg" "$WORK/share/lua/gcpkg"
@@ -140,7 +140,7 @@ function M.run(argv)
     local sys = gcpkg.sys
     local fs = require("gcpkg.fs")
     local paths = require("gcpkg.paths")
-    local WORK = "/tmp/gcpkg-ac004-test"
+    local WORK = "/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/ac-tests/ac004-test"
 
     local pass, fail = 0, 0
     local function check(name, cond, detail)

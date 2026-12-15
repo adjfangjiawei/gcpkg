@@ -4,11 +4,15 @@
 local util = require("gcpkg.util")
 local yaml = require("gcpkg.yaml")
 
-local function is_safe_relpath(p)
+local function is_safe_relpath(p, maxDepth)
     local norm = tostring(p or ""):gsub("\\", "/")
     if norm == "" or norm:sub(1, 1) == "/" or norm:match("^%a:") then return false end
+    if norm:find("[%z\1-\31]") then return false end
+    local depth = 0
     for seg in norm:gmatch("[^/]+") do
         if seg == ".." then return false end
+        depth = depth + 1
+        if maxDepth and depth > maxDepth then return false end
     end
     return true
 end
@@ -58,6 +62,7 @@ return {
         local stagePrefixPat = "^" .. escape_lua_pat(stagePrefix)
         local defaultMaxBytes = tonumber(facts.default_max_bytes)
         local defaultMaxFiles = tonumber(facts.default_max_files)
+        local defaultMaxDepth = tonumber(facts.default_max_depth)
         local listSep = tostring(facts.list_separator)
 
         local function sevenz_bin()
@@ -75,7 +80,7 @@ return {
             error("E_HOST_TOOL_FORBIDDEN: backing binary missing from installed " .. tostring(facts.backing_port))
         end
 
-        local function pre_audit_archive(bin, archive, maxFiles, maxBytes)
+        local function pre_audit_archive(bin, archive, maxFiles, maxBytes, maxDepth)
             local cmd = { bin }
             for _, a in ipairs(facts.list_args or {}) do cmd[#cmd + 1] = tostring(a) end
             cmd[#cmd + 1] = archive
@@ -93,7 +98,7 @@ return {
                 elseif inEntries then
                     local path = line:match("^Path = (.+)$")
                     if path and path ~= "" then
-                        if not is_safe_relpath(path) then
+                        if not is_safe_relpath(path, maxDepth) then
                             error("E_SANDBOX_VIOLATION: 7zip extract blocked unsafe archive path '" .. path .. "'")
                         end
                         curPath = path
@@ -172,12 +177,17 @@ return {
         end
 
         local function extract(archive, dest, strip, opts)
+            if type(strip) == "table" and opts == nil then
+                opts = strip
+                strip = opts.strip
+            end
             opts = opts or {}
             local bin = sevenz_bin()
             local stripN = strip == nil and 1 or math.floor(tonumber(strip) or 0)
             local maxBytes = tonumber(opts.max_bytes) or defaultMaxBytes
             local maxFiles = tonumber(opts.max_files) or defaultMaxFiles
-            pre_audit_archive(bin, archive, maxFiles, maxBytes)
+            local maxDepth = tonumber(opts.max_depth) or defaultMaxDepth
+            pre_audit_archive(bin, archive, maxFiles, maxBytes, maxDepth)
 
             fs.mkdirs(dest)
             stageSeq = stageSeq + 1

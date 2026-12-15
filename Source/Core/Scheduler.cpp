@@ -5,10 +5,12 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <condition_variable>
 #include <cstdint>
 #include <cstdio>
 #include <filesystem>
+#include <fstream>
 #include <mutex>
 #include <queue>
 #include <string>
@@ -28,6 +30,26 @@ namespace fs = std::filesystem;
 namespace gcpkg {
 
 namespace {
+
+std::mutex g_jobserverMu;
+std::condition_variable g_jobserverCv;
+int g_jobserverMax = 0;     // 0 = disabled outside parallel_dag
+int g_jobserverActive = 0;
+
+struct JobserverScope {
+    int prevMax = 0;
+    explicit JobserverScope(int budget) {
+        std::lock_guard<std::mutex> lk(g_jobserverMu);
+        prevMax = g_jobserverMax;
+        g_jobserverMax = budget > 0 ? budget : 0;
+        g_jobserverCv.notify_all();
+    }
+    ~JobserverScope() {
+        std::lock_guard<std::mutex> lk(g_jobserverMu);
+        g_jobserverMax = prevMax;
+        g_jobserverCv.notify_all();
+    }
+};
 
 #if defined(_WIN32)
 fs::path schedFsPath(const std::string& s) {
@@ -172,33 +194,106 @@ struct ScannedPort {
     bool hasPlugin = false;
     bool hasUse = false;
     bool hasRun = false;
+    bool hasProvides = false;
+    std::string portField;
+    std::string versionField;
+    std::string descField;
+    std::string featuresText;
 };
 
-void walkPortDir(const fs::path& dir, const std::string& rel, const std::string& rootStr,
-                 std::vector<ScannedPort>& out, int depth = 0) {
-    if (depth > 16) return;  // guard against pathological nesting or symlink cycles
-    std::error_code ec;
-    if (!rel.empty()) {
-        bool hasBuild = fs::is_regular_file(dir / "build.lua", ec) && !ec;
-        ec.clear();
-        bool hasFeat = fs::is_regular_file(dir / "features.yaml", ec) && !ec;
-        ec.clear();
-        if (hasBuild || hasFeat) {
-            bool hasPlug = fs::is_regular_file(dir / "plugin.lua", ec) && !ec;
-            ec.clear();
-            bool hasUse = fs::is_regular_file(dir / "use.lua", ec) && !ec;
-            ec.clear();
-            bool hasRun = fs::is_regular_file(dir / "run.lua", ec) && !ec;
-            out.push_back(ScannedPort{rel, pathToUtf8(dir), rootStr,
-                                      hasBuild, hasFeat, hasPlug, hasUse, hasRun});
+std::string trimYamlScalar(const std::string& raw) {
+    std::size_t s = 0;
+    while (s < raw.size() && (raw[s] == ' ' || raw[s] == '\t' || raw[s] == '\r')) ++s;
+    std::size_t e = raw.size();
+    while (e > s && (raw[e - 1] == ' ' || raw[e - 1] == '\t' || raw[e - 1] == '\r')) --e;
+    if (e <= s) return "";
+    // Strip unquoted trailing inline comment (` #...`)
+    if (raw[s] != '"' && raw[s] != '\'') {
+        for (std::size_t i = s; i < e; ++i) {
+            if (raw[i] == '#' && (i == s || raw[i - 1] == ' ' || raw[i - 1] == '\t')) {
+                e = i;
+                while (e > s && (raw[e - 1] == ' ' || raw[e - 1] == '\t')) --e;
+                break;
+            }
         }
     }
+    if (e - s >= 2 && ((raw[s] == '"' && raw[e - 1] == '"') || (raw[s] == '\'' && raw[e - 1] == '\''))) {
+        ++s;
+        --e;
+    }
+    return raw.substr(s, e - s);
+}
+
+void extractQuickFeaturesMeta(const fs::path& featPath, ScannedPort& sp) {
+    std::ifstream ifs(featPath, std::ios::binary);
+    if (!ifs) return;
+    std::string content((std::istreambuf_iterator<char>(ifs)), std::istreambuf_iterator<char>());
+    std::size_t pos = 0;
+    const std::size_t len = content.size();
+    while (pos < len) {
+        std::size_t nl = content.find('\n', pos);
+        if (nl == std::string::npos) nl = len;
+        if (nl > pos && content[pos] != ' ' && content[pos] != '\t' && content[pos] != '#') {
+            std::size_t lineLen = nl - pos;
+            if (lineLen > 5 && content.compare(pos, 5, "port:") == 0) {
+                if (sp.portField.empty()) sp.portField = trimYamlScalar(content.substr(pos + 5, lineLen - 5));
+            } else if (lineLen > 8 && content.compare(pos, 8, "version:") == 0) {
+                if (sp.versionField.empty()) sp.versionField = trimYamlScalar(content.substr(pos + 8, lineLen - 8));
+            } else if (lineLen > 12 && content.compare(pos, 12, "description:") == 0) {
+                if (sp.descField.empty()) sp.descField = trimYamlScalar(content.substr(pos + 12, lineLen - 12));
+            } else if (lineLen >= 9 && content.compare(pos, 9, "provides:") == 0) {
+                std::string rest = trimYamlScalar(content.substr(pos + 9, lineLen - 9));
+                if (rest != "[]") {
+                    sp.hasProvides = true;
+                }
+            }
+        }
+        pos = nl + 1;
+    }
+    if (sp.hasProvides) {
+        sp.featuresText = std::move(content);
+    }
+}
+
+void walkPortDir(const fs::path& dir, const std::string& rel, const std::string& rootStr,
+                 std::vector<ScannedPort>& out, int depth = 0, int maxDepth = 16) {
+    if (depth > maxDepth) return;  // guard against pathological nesting or symlink cycles
+    std::error_code ec;
+    bool hasBuild = false;
+    bool hasFeat = false;
+    bool hasPlug = false;
+    bool hasUse = false;
+    bool hasRun = false;
     std::vector<std::string> childNames;
+
     for (const auto& entry : fs::directory_iterator(dir, ec)) {
         if (ec) break;
         std::string name = filenameToUtf8(entry.path());
-        if (name.empty() || name[0] == '.' || name[0] == '_') continue;
+        if (name.empty()) continue;
         std::error_code dec;
+        if (!rel.empty()) {
+            if (name == "build.lua") {
+                if (entry.is_regular_file(dec) && !dec) hasBuild = true;
+                continue;
+            }
+            if (name == "features.yaml") {
+                if (entry.is_regular_file(dec) && !dec) hasFeat = true;
+                continue;
+            }
+            if (name == "plugin.lua") {
+                if (entry.is_regular_file(dec) && !dec) hasPlug = true;
+                continue;
+            }
+            if (name == "use.lua") {
+                if (entry.is_regular_file(dec) && !dec) hasUse = true;
+                continue;
+            }
+            if (name == "run.lua") {
+                if (entry.is_regular_file(dec) && !dec) hasRun = true;
+                continue;
+            }
+        }
+        if (name[0] == '.' || name[0] == '_') continue;
         if (entry.is_symlink(dec) && !dec) continue;  // never follow dir symlinks into cycles
         if (!entry.is_directory(dec) || dec) continue;
         if (isNonPortSubdir(name)) {
@@ -208,14 +303,58 @@ void walkPortDir(const fs::path& dir, const std::string& rel, const std::string&
         }
         childNames.push_back(std::move(name));
     }
+
+    if (!rel.empty() && (hasBuild || hasFeat)) {
+        ScannedPort sp;
+        sp.id = rel;
+        sp.dir = pathToUtf8(dir);
+        sp.root = rootStr;
+        sp.hasBuild = hasBuild;
+        sp.hasFeatures = hasFeat;
+        sp.hasPlugin = hasPlug;
+        sp.hasUse = hasUse;
+        sp.hasRun = hasRun;
+        if (hasFeat) {
+            extractQuickFeaturesMeta(dir / "features.yaml", sp);
+        }
+        out.push_back(std::move(sp));
+    }
+
+    if (depth >= maxDepth) return;
     std::sort(childNames.begin(), childNames.end());
     for (const auto& name : childNames) {
         std::string childRel = rel.empty() ? name : (rel + "/" + name);
-        walkPortDir(dir / schedFsPath(name), childRel, rootStr, out, depth + 1);
+        walkPortDir(dir / schedFsPath(name), childRel, rootStr, out, depth + 1, maxDepth);
     }
 }
 
 }  // namespace
+
+ScopedExecSlot::ScopedExecSlot() {
+    std::unique_lock<std::mutex> lk(g_jobserverMu);
+    if (g_jobserverMax <= 0) return;
+    while (g_jobserverMax > 0 && g_jobserverActive >= g_jobserverMax && !isInterrupted()) {
+        g_jobserverCv.wait_for(lk, std::chrono::milliseconds(100));
+    }
+    if (g_jobserverMax > 0 && !isInterrupted()) {
+        g_jobserverActive++;
+        acquired_ = true;
+    }
+}
+
+void ScopedExecSlot::release() {
+    if (!acquired_) return;
+    {
+        std::lock_guard<std::mutex> lk(g_jobserverMu);
+        if (g_jobserverActive > 0) g_jobserverActive--;
+        acquired_ = false;
+    }
+    g_jobserverCv.notify_one();
+}
+
+ScopedExecSlot::~ScopedExecSlot() {
+    release();
+}
 
 // ---------------------------------------------------------------- parallel_exec
 
@@ -262,9 +401,12 @@ int l_parallel_exec(lua_State* L) {
                     while (true) {
                         if (isInterrupted()) break;
                         if (failFast && stop.load(std::memory_order_acquire)) break;
+                        // Peek before waiting for a jobserver slot so idle helper threads exit immediately.
+                        if (nextIdx.load(std::memory_order_relaxed) >= tasks.size()) break;
+                        ScopedExecSlot execSlot;
+                        if (isInterrupted() || (failFast && stop.load(std::memory_order_acquire))) break;
                         std::size_t idx = nextIdx.fetch_add(1, std::memory_order_relaxed);
                         if (idx >= tasks.size()) break;
-                        if (isInterrupted() || (failFast && stop.load(std::memory_order_acquire))) break;
                         results[idx] = execute(tasks[idx]);
                         executed[idx] = 1;
                         if (failFast && results[idx].code != 0) {
@@ -595,6 +737,7 @@ int l_parallel_dag(lua_State* L) {
                 int workers = defaultJobs(reqJobs, static_cast<int>(nodes.size()));
                 int totalBudget = reqJobs > 0 ? reqJobs : static_cast<int>(std::thread::hardware_concurrency());
                 if (totalBudget < 1) totalBudget = 1;
+                JobserverScope jobScope(totalBudget);
 
                 std::mutex mu;
                 std::condition_variable cv;
@@ -656,8 +799,10 @@ int l_parallel_dag(lua_State* L) {
                                 continue;
                             }
                             activeWorkers++;
-                            int concurrent = std::max(1, activeWorkers + static_cast<int>(ready.size()));
-                            subJobs = std::max(1, totalBudget / std::min(workers, concurrent));
+                            // Dynamic C++ jobserver (`JobserverScope` + `ScopedExecSlot`) enforces `totalBudget`
+                            // globally across all workers, so every multi-file atom gets the full `totalBudget`
+                            // ceiling and bursts across idle cores the instant sibling atoms complete!
+                            subJobs = totalBudget;
                         }
 
                         bool nodeOk = false;
@@ -786,6 +931,9 @@ int l_scan_ports(lua_State* L) {
     luaL_checktype(L, 1, LUA_TTABLE);
     lua_Integer nRoots = static_cast<lua_Integer>(lua_rawlen(L, 1));
     int reqJobs = optFieldInt(L, 2, "jobs", 0);
+    int maxDepth = optFieldInt(L, 2, "max_depth", 16);
+    if (maxDepth < 1) maxDepth = 1;
+    if (maxDepth > 16) maxDepth = 16;
 
     std::vector<std::string> roots;
     roots.reserve(static_cast<std::size_t>(nRoots));
@@ -831,15 +979,15 @@ int l_scan_ports(lua_State* L) {
     std::vector<std::vector<ScannedPort>> perItem(topItems.size());
     if (!topItems.empty()) {
         int workers = defaultJobs(reqJobs, static_cast<int>(topItems.size()));
-        if (reqJobs <= 0 && workers < 16) {
-            workers = std::min(16, static_cast<int>(topItems.size()));
+        if (reqJobs <= 0 && workers < 24) {
+            workers = std::min(24, static_cast<int>(topItems.size()));
         }
         std::atomic<std::size_t> nextIdx{0};
         auto workerFn = [&]() {
             while (true) {
                 std::size_t idx = nextIdx.fetch_add(1, std::memory_order_relaxed);
                 if (idx >= topItems.size()) break;
-                walkPortDir(topItems[idx].path, topItems[idx].name, topItems[idx].rootStr, perItem[idx]);
+                walkPortDir(topItems[idx].path, topItems[idx].name, topItems[idx].rootStr, perItem[idx], 1, maxDepth);
             }
         };
         if (workers == 1) {
@@ -863,7 +1011,7 @@ int l_scan_ports(lua_State* L) {
 
     lua_createtable(L, static_cast<int>(flat.size()), 0);
     for (std::size_t i = 0; i < flat.size(); ++i) {
-        lua_createtable(L, 0, 8);
+        lua_createtable(L, 0, 13);
         lua_pushlstring(L, flat[i].id.data(), flat[i].id.size());
         lua_setfield(L, -2, "id");
         lua_pushlstring(L, flat[i].dir.data(), flat[i].dir.size());
@@ -880,6 +1028,24 @@ int l_scan_ports(lua_State* L) {
         lua_setfield(L, -2, "has_use");
         lua_pushboolean(L, flat[i].hasRun ? 1 : 0);
         lua_setfield(L, -2, "has_run");
+        lua_pushboolean(L, flat[i].hasProvides ? 1 : 0);
+        lua_setfield(L, -2, "has_provides");
+        if (!flat[i].portField.empty()) {
+            lua_pushlstring(L, flat[i].portField.data(), flat[i].portField.size());
+            lua_setfield(L, -2, "port_field");
+        }
+        if (!flat[i].versionField.empty()) {
+            lua_pushlstring(L, flat[i].versionField.data(), flat[i].versionField.size());
+            lua_setfield(L, -2, "version_field");
+        }
+        if (!flat[i].descField.empty()) {
+            lua_pushlstring(L, flat[i].descField.data(), flat[i].descField.size());
+            lua_setfield(L, -2, "description_field");
+        }
+        if (!flat[i].featuresText.empty()) {
+            lua_pushlstring(L, flat[i].featuresText.data(), flat[i].featuresText.size());
+            lua_setfield(L, -2, "features_text");
+        }
         lua_rawseti(L, -2, static_cast<lua_Integer>(i + 1));
     }
     return 1;

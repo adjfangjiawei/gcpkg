@@ -1,0 +1,95 @@
+schema: 2
+port: ports/xxhash--cyan4973/libxxhash
+version: "0.8.4"
+version_range: "0.8.0..1.99.99"
+license: "BSD-2-Clause"
+homepage: "https://github.com/Cyan4973/xxHash"
+description: "Thin-assembled standard libxxhash (.a/.so) merging pre-built xxh32 + xxh64 + xxh3 [+ x86dispatch] atoms (ZERO C recompilation)"
+abi_surface: c
+compat_ring: 1
+default_mode: source
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/pkgconfig"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pkgconfig"
+      package: "libxxhash"
+      provides_features: ["static", "shared"]
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "libxxhash-dev"
+      provides_features: ["static", "shared"]
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/dnf"
+      package: "xxhash-devel"
+      provides_features: ["static", "shared"]
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/brew"
+      package: "xxhash"
+      provides_features: ["static", "shared"]
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pacman"
+      package: "xxhash"
+      provides_features: ["static", "shared"]
+  source:
+    build_dependencies:
+      - "plugins/systems/cc"
+      - "plugins/toolchain/c-toolchain"
+      - "plugins/recipe"
+      - port: "ports/xxhash--cyan4973/xxh32[static]"
+        profile: target
+      - port: "ports/xxhash--cyan4973/xxh64[static]"
+        profile: target
+      - port: "ports/xxhash--cyan4973/xxh3[static]"
+        profile: target
+    consume_dependencies:
+      - "ports/xxhash--cyan4973/headers"
+    runtime_dependencies: []
+features:
+  static:
+    default: true
+    conflicts: ["shared"]
+    description: "Thin-assemble static libxxhash.a from pre-built algorithm atoms"
+  shared:
+    default: false
+    conflicts: ["static"]
+    description: "Thin-assemble shared libxxhash.so / libxxhash.dylib from pre-built algorithm atoms"
+  dispatch:
+    default: false
+    when: { arch: { in: ["x86_64", "x86", "i686"] } }
+    build_dependencies:
+      - port: "ports/xxhash--cyan4973/x86dispatch[static]"
+        profile: target
+    description: "Include x86/x86_64 runtime SIMD dispatcher atom (xxh_x86dispatch)"

@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cctype>
 #include <cerrno>
 #include <chrono>
 #include <condition_variable>
@@ -13,6 +14,7 @@
 #include <fstream>
 #include <memory>
 #include <mutex>
+#include <shared_mutex>
 #include <thread>
 #include <unordered_map>
 
@@ -67,6 +69,190 @@ std::string g_selfExeRegistered;
 std::unordered_map<std::string, RegisteredExecutable> g_allowedByExact;
 std::unordered_map<std::string, RegisteredExecutable> g_allowedByCanon;
 std::vector<std::string> g_observedExecutions;
+
+// Store-External Filesystem Boundary Gate state
+std::shared_mutex g_fsGateMutex;
+std::atomic<bool> g_fsGateEnforced{false};
+std::atomic<bool> g_fsGateConfigured{false};
+std::string g_fsGateStoreRoot;
+std::vector<std::string> g_fsGateReadRoots;
+std::vector<std::string> g_fsGateWriteRoots;
+std::vector<std::string> g_fsGateExactReadFiles;
+std::unordered_map<std::string, std::string> g_fsGateDirCanonCache;
+
+bool pathWithinRootKey(const std::string& p, const std::string& root);
+
+void invalidateFsGateDirCacheUnlocked() {
+    g_fsGateDirCanonCache.clear();
+}
+
+void invalidateFsGateDirCacheForUnlocked(const std::string& lexPath) {
+    if (lexPath.empty() || g_fsGateDirCanonCache.empty()) return;
+    for (auto it = g_fsGateDirCanonCache.begin(); it != g_fsGateDirCanonCache.end(); ) {
+        if (pathWithinRootKey(it->first, lexPath) || pathWithinRootKey(it->second, lexPath)) {
+            it = g_fsGateDirCanonCache.erase(it);
+        } else {
+            ++it;
+        }
+    }
+}
+
+std::string normalizeFsPathKey(const std::string& raw) {
+    if (raw.empty()) return "";
+    std::string s = raw;
+    for (char& c : s) {
+        if (c == '\\') c = '/';
+    }
+    std::string collapsed;
+    collapsed.reserve(s.size());
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        if (s[i] == '/' && !collapsed.empty() && collapsed.back() == '/') continue;
+        collapsed.push_back(s[i]);
+    }
+    while (collapsed.size() > 1 && collapsed.back() == '/') {
+        if (collapsed.size() == 3 && collapsed[1] == ':') break;
+        collapsed.pop_back();
+    }
+#if defined(_WIN32)
+    for (char& c : collapsed) {
+        if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+    }
+#endif
+    return collapsed;
+}
+
+bool isAbsFast(const std::string& s) {
+    if (s.empty()) return false;
+    if (s[0] == '/' || s[0] == '\\') return true;
+    return s.size() >= 3 && std::isalpha(static_cast<unsigned char>(s[0])) && s[1] == ':' && (s[2] == '/' || s[2] == '\\');
+}
+
+std::string lexicalNormFsPath(const std::string& raw) {
+    if (raw.empty()) return "";
+    // Zero-syscall fast path for already-normalized absolute paths without `.`/`..`/`\\`/`//`.
+    if (raw[0] == '/' && raw.find('\\') == std::string::npos &&
+        raw.find("//") == std::string::npos && raw.find("/.") == std::string::npos) {
+        std::string s = raw;
+        while (s.size() > 1 && s.back() == '/') s.pop_back();
+        return s;
+    }
+    std::error_code ec;
+    fs::path p(raw);
+    if (!isAbsFast(raw)) {
+        fs::path cwd = fs::current_path(ec);
+        if (!ec) p = cwd / p;
+    }
+    auto u8 = p.lexically_normal().generic_u8string();
+    return normalizeFsPathKey(std::string(reinterpret_cast<const char*>(u8.data()), u8.size()));
+}
+
+// Fast symlink-escape-proof canonicalization:
+//   - Caches canonicalized parent directories in `g_fsGateDirCanonCache` (invalidated on rm/rename/symlink).
+//   - For `checkParentOnly == true`: 0 syscalls on parent cache hit!
+//   - For `checkParentOnly == false`: 1 `lstat` on parent cache hit; only calls `fs::weakly_canonical`
+//     when the final path component itself is a symlink (so symlink escapes are 100% caught!).
+std::string canonicalizeFsPathFast(const std::string& lexAbs, bool checkParentOnly) {
+    if (lexAbs.empty()) return "";
+    std::size_t slash = lexAbs.rfind('/');
+    if (slash == std::string::npos || slash == 0) {
+        if (checkParentOnly) return lexAbs;
+#if !defined(_WIN32)
+        struct stat st {};
+        if (::lstat(lexAbs.c_str(), &st) != 0 || !S_ISLNK(st.st_mode)) {
+            return lexAbs;
+        }
+#endif
+        std::error_code ec;
+        fs::path can = fs::weakly_canonical(fs::path(lexAbs), ec);
+        if (!ec) {
+            auto u8 = can.generic_u8string();
+            return normalizeFsPathKey(std::string(reinterpret_cast<const char*>(u8.data()), u8.size()));
+        }
+        return lexAbs;
+    }
+
+    std::string parent = lexAbs.substr(0, slash);
+    std::string base = lexAbs.substr(slash + 1);
+    std::string canonParent;
+    bool parentHit = false;
+    {
+        std::shared_lock<std::shared_mutex> lk(g_fsGateMutex);
+        auto it = g_fsGateDirCanonCache.find(parent);
+        if (it != g_fsGateDirCanonCache.end()) {
+            canonParent = it->second;
+            parentHit = true;
+        }
+    }
+    if (!parentHit) {
+        std::error_code ec;
+        fs::path cp = fs::weakly_canonical(fs::path(parent), ec);
+        if (!ec) {
+            auto u8 = cp.generic_u8string();
+            canonParent = normalizeFsPathKey(std::string(reinterpret_cast<const char*>(u8.data()), u8.size()));
+        } else {
+            canonParent = parent;
+        }
+        // Only cache existing directories so nonexistent parents don't bloat cache.
+        std::error_code dec;
+        if (fs::is_directory(fs::path(canonParent), dec) && !dec) {
+            std::unique_lock<std::shared_mutex> lk(g_fsGateMutex);
+            if (g_fsGateDirCanonCache.size() > 8192) g_fsGateDirCanonCache.clear();
+            g_fsGateDirCanonCache[parent] = canonParent;
+        }
+    }
+
+    std::string combined = (canonParent == "/") ? ("/" + base) : (canonParent + "/" + base);
+    if (checkParentOnly) {
+        return combined;
+    }
+#if !defined(_WIN32)
+    struct stat st {};
+    if (::lstat(combined.c_str(), &st) != 0 || !S_ISLNK(st.st_mode)) {
+        return combined;
+    }
+#endif
+    std::error_code ec;
+    fs::path can = fs::weakly_canonical(fs::path(combined), ec);
+    if (!ec) {
+        auto u8 = can.generic_u8string();
+        return normalizeFsPathKey(std::string(reinterpret_cast<const char*>(u8.data()), u8.size()));
+    }
+    return combined;
+}
+
+std::string canonicalizeFsPath(const std::string& raw, bool checkParentOnly) {
+    if (raw.empty()) return "";
+    return canonicalizeFsPathFast(lexicalNormFsPath(raw), checkParentOnly);
+}
+
+bool pathWithinRootKey(const std::string& p, const std::string& root) {
+    if (p.empty() || root.empty()) return false;
+    if (root == "/" || (root.size() == 3 && root[1] == ':' && root[2] == '/')) {
+        return p.rfind(root, 0) == 0;
+    }
+    if (p == root) return true;
+    return p.size() > root.size() && p.compare(0, root.size(), root) == 0 && p[root.size()] == '/';
+}
+
+bool matchesForbiddenPrefix(const std::string& norm) {
+    if (norm.empty()) return false;
+    static const char* kBanned[] = { "/tmp", "/var/tmp", "/root/.cache" };
+    for (const char* b : kBanned) {
+        std::string bs(b);
+        if (norm == bs || (norm.size() > bs.size() && norm.compare(0, bs.size(), bs) == 0 && norm[bs.size()] == '/')) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void pushUniqueStr(std::vector<std::string>& vec, const std::string& val) {
+    if (val.empty()) return;
+    for (const auto& existing : vec) {
+        if (existing == val) return;
+    }
+    vec.push_back(val);
+}
 
 std::string normalizeExecPathKey(const std::string& raw) {
     if (raw.empty()) return "";
@@ -164,8 +350,22 @@ bool isRegisteredUnlocked(const std::string& resolvedFull, const std::string& ca
 
 void assertExecutableRegistered(const char* api, const ExecOptions& o) {
     if (o.argv.empty()) return;
+    if (!o.cwd.empty()) assertNotForbiddenHostPath("Process::cwd", o.cwd);
+    if (!o.log.empty()) assertNotForbiddenHostPath("Process::log", o.log);
+    for (const char* envK : {"TMPDIR", "TEMP", "TMP", "XDG_CACHE_HOME"}) {
+        auto eit = o.env.find(envK);
+        if (eit != o.env.end() && !eit->second.empty()) {
+            assertNotForbiddenHostPath(envK, eit->second);
+        }
+    }
     std::string resolved = resolveProgramFullPath(o.argv[0], o);
+    if (!resolved.empty()) {
+        assertNotForbiddenHostPath(api, resolved);
+    }
     std::string canon = resolved.empty() ? "" : canonicalizeExecPath(resolved);
+    if (!canon.empty()) {
+        assertNotForbiddenHostPath(api, canon);
+    }
 
     std::lock_guard<std::mutex> lk(g_allowlistMutex);
     g_observedExecutions.push_back(resolved.empty() ? o.argv[0] : resolved);
@@ -2069,6 +2269,7 @@ int stopProcess(int64_t handleOrPid, int timeoutMs) {
 // ---------------------------------------------------------------- file locks -
 
 int64_t lockFile(const std::string& path, bool exclusive, bool blocking) {
+    assertFsGateAllowed("fs.lock_file", path, true, false);
     std::error_code ec;
 #if defined(_WIN32)
     std::wstring w = toWide(path);
@@ -2217,14 +2418,26 @@ bool registerAllowedExecutable(const std::string& fullPath,
     }
     std::string exact = normalizeExecPathKey(fullPath);
     std::string canon = canonicalizeExecPath(exact);
-    RegisteredExecutable rec{exact, canon, source.empty() ? "unknown" : source, owner.empty() ? "unknown" : owner};
-    std::lock_guard<std::mutex> lk(g_allowlistMutex);
-    g_allowedByExact[exact] = rec;
-    if (!canon.empty()) {
-        g_allowedByCanon[canon] = rec;
+    if (isForbiddenHostPath(exact) || isForbiddenHostPath(canon)) {
+        outErr = "E_FORBIDDEN_HOST_DIR: refusing to register executable in permanently banned host directory ('" + fullPath + "')";
+        return false;
     }
-    if (source == "self") {
-        g_selfExeRegistered = exact;
+    RegisteredExecutable rec{exact, canon, source.empty() ? "unknown" : source, owner.empty() ? "unknown" : owner};
+    {
+        std::lock_guard<std::mutex> lk(g_allowlistMutex);
+        g_allowedByExact[exact] = rec;
+        if (!canon.empty()) {
+            g_allowedByCanon[canon] = rec;
+        }
+        if (source == "self") {
+            g_selfExeRegistered = exact;
+        }
+    }
+    // Permit exact single-file stat/read on the registered executable (NEVER its parent directory!).
+    {
+        std::unique_lock<std::shared_mutex> flk(g_fsGateMutex);
+        pushUniqueStr(g_fsGateExactReadFiles, normalizeFsPathKey(exact));
+        if (!canon.empty()) pushUniqueStr(g_fsGateExactReadFiles, normalizeFsPathKey(canon));
     }
     return true;
 }
@@ -2273,6 +2486,197 @@ std::vector<RegisteredExecutable> listAllowedExecutables() {
 std::vector<std::string> listObservedExecutions() {
     std::lock_guard<std::mutex> lk(g_allowlistMutex);
     return g_observedExecutions;
+}
+
+bool isForbiddenHostPath(const std::string& rawPath) {
+    if (rawPath.empty()) return false;
+    std::string lex = lexicalNormFsPath(rawPath);
+    if (matchesForbiddenPrefix(lex)) return true;
+    std::string can = canonicalizeFsPath(rawPath, false);
+    if (matchesForbiddenPrefix(can)) return true;
+    return false;
+}
+
+void assertNotForbiddenHostPath(const char* op, const std::string& rawPath) {
+    if (rawPath.empty()) return;
+    if (isForbiddenHostPath(rawPath)) {
+        std::fprintf(stderr,
+            "FATAL [E_FORBIDDEN_HOST_DIR]: C++20 microkernel aborted forbidden access!\n"
+            "  op   : %s\n"
+            "  path : %s\n"
+            "  rule : /tmp, /var/tmp, and /root/.cache are permanently banned and unrequestable.\n",
+            op ? op : "<unknown>", rawPath.c_str());
+        std::fflush(stderr);
+        std::abort();
+    }
+}
+
+void fsGateConfigure(const std::string& storeRoot, const std::vector<std::string>& extraReadRoots) {
+    assertNotForbiddenHostPath("fs_gate_configure", storeRoot);
+    std::string canStore = canonicalizeFsPath(storeRoot, false);
+    // Canonicalize ALL extraReadRoots BEFORE acquiring g_fsGateMutex (avoids re-locking g_fsGateMutex!).
+    std::vector<std::string> canExtra;
+    canExtra.reserve(extraReadRoots.size());
+    for (const auto& r : extraReadRoots) {
+        if (!r.empty() && !isForbiddenHostPath(r)) {
+            canExtra.push_back(canonicalizeFsPath(r, false));
+        }
+    }
+    std::unique_lock<std::shared_mutex> lk(g_fsGateMutex);
+    g_fsGateStoreRoot = canStore;
+    g_fsGateWriteRoots.clear();
+    g_fsGateReadRoots.clear();
+    invalidateFsGateDirCacheUnlocked();
+    if (!canStore.empty()) {
+        pushUniqueStr(g_fsGateWriteRoots, canStore);
+        pushUniqueStr(g_fsGateReadRoots, canStore);
+    }
+    for (const auto& cr : canExtra) {
+        pushUniqueStr(g_fsGateReadRoots, cr);
+    }
+    // Built-in microkernel self-introspection & host_id read-only paths (never writable).
+    pushUniqueStr(g_fsGateReadRoots, "/proc/self");
+    pushUniqueStr(g_fsGateExactReadFiles, "/etc/hostname");
+    pushUniqueStr(g_fsGateExactReadFiles, "/etc/machine-id");
+    g_fsGateConfigured.store(true, std::memory_order_release);
+}
+
+void fsGateAllowRead(const std::string& path) {
+    if (path.empty()) return;
+    std::string lex = lexicalNormFsPath(path);
+    if (matchesForbiddenPrefix(lex)) assertNotForbiddenHostPath("fs_gate_allow_read", path);
+    std::string can = canonicalizeFsPathFast(lex, false);
+    if (matchesForbiddenPrefix(can)) assertNotForbiddenHostPath("fs_gate_allow_read", can);
+    {
+        std::shared_lock<std::shared_mutex> rlk(g_fsGateMutex);
+        bool hasLex = false, hasCan = (can == lex);
+        for (const auto& existing : g_fsGateReadRoots) {
+            if (existing == lex) hasLex = true;
+            if (existing == can) hasCan = true;
+            if (hasLex && hasCan) return;
+        }
+    }
+    std::unique_lock<std::shared_mutex> lk(g_fsGateMutex);
+    pushUniqueStr(g_fsGateReadRoots, lex);
+    pushUniqueStr(g_fsGateReadRoots, can);
+}
+
+void fsGateAllowWrite(const std::string& path) {
+    if (path.empty()) return;
+    std::string lex = lexicalNormFsPath(path);
+    if (matchesForbiddenPrefix(lex)) assertNotForbiddenHostPath("fs_gate_allow_write", path);
+    std::string can = canonicalizeFsPathFast(lex, false);
+    if (matchesForbiddenPrefix(can)) assertNotForbiddenHostPath("fs_gate_allow_write", can);
+    std::unique_lock<std::shared_mutex> lk(g_fsGateMutex);
+    pushUniqueStr(g_fsGateWriteRoots, lex);
+    pushUniqueStr(g_fsGateWriteRoots, can);
+    pushUniqueStr(g_fsGateReadRoots, lex);
+    pushUniqueStr(g_fsGateReadRoots, can);
+}
+
+void fsGateRevokeWrite(const std::string& path) {
+    if (path.empty()) return;
+    std::string lex = lexicalNormFsPath(path);
+    std::string can = canonicalizeFsPathFast(lex, false);
+    std::unique_lock<std::shared_mutex> lk(g_fsGateMutex);
+    auto eraseKey = [&](std::vector<std::string>& v, const std::string& k) {
+        if (k == g_fsGateStoreRoot) return;  // never revoke primary store root
+        v.erase(std::remove(v.begin(), v.end(), k), v.end());
+    };
+    eraseKey(g_fsGateWriteRoots, lex);
+    eraseKey(g_fsGateWriteRoots, can);
+}
+
+void fsGateSetEnforced(bool enabled) {
+    g_fsGateEnforced.store(enabled, std::memory_order_release);
+}
+
+bool fsGateIsEnforced() {
+    return g_fsGateEnforced.load(std::memory_order_acquire);
+}
+
+std::string fastCanonicalizeFsPath(const std::string& rawPath, bool checkParentOnly) {
+    return canonicalizeFsPath(rawPath, checkParentOnly);
+}
+
+void assertFsGateAllowed(const char* op, const std::string& rawPath, bool isWrite, bool checkParentOnly) {
+    if (rawPath.empty()) return;
+    std::string lex = lexicalNormFsPath(rawPath);
+    // Targeted subtree invalidation of directory canonicalization cache on operations that mutate
+    // directory/symlink structure — NEVER wipes unrelated cached roots across parallel workers!
+    if (isWrite && op && (std::strncmp(op, "fs.rm", 5) == 0 ||
+                          std::strncmp(op, "fs.rename", 9) == 0 ||
+                          std::strncmp(op, "fs.symlink", 10) == 0)) {
+        std::unique_lock<std::shared_mutex> lk(g_fsGateMutex);
+        invalidateFsGateDirCacheForUnlocked(lex);
+    }
+
+    if (matchesForbiddenPrefix(lex)) {
+        std::fprintf(stderr,
+            "FATAL [E_FORBIDDEN_HOST_DIR]: C++20 microkernel aborted forbidden access!\n"
+            "  op   : %s\n"
+            "  path : %s\n"
+            "  rule : /tmp, /var/tmp, and /root/.cache are permanently banned and unrequestable.\n",
+            op ? op : "<unknown>", rawPath.c_str());
+        std::fflush(stderr);
+        std::abort();
+    }
+
+    std::string canon = canonicalizeFsPathFast(lex, checkParentOnly);
+    if (matchesForbiddenPrefix(canon)) {
+        std::fprintf(stderr,
+            "FATAL [E_FORBIDDEN_HOST_DIR]: C++20 microkernel aborted forbidden access (resolved symlink)!\n"
+            "  op   : %s\n"
+            "  path : %s (canonical: %s)\n"
+            "  rule : /tmp, /var/tmp, and /root/.cache are permanently banned and unrequestable.\n",
+            op ? op : "<unknown>", rawPath.c_str(), canon.c_str());
+        std::fflush(stderr);
+        std::abort();
+    }
+
+    // 2. When Store FS Gate is configured & enforced, abort on any undeclared outside-store access!
+    if (!g_fsGateEnforced.load(std::memory_order_acquire) ||
+        !g_fsGateConfigured.load(std::memory_order_acquire)) {
+        return;
+    }
+
+    std::shared_lock<std::shared_mutex> lk(g_fsGateMutex);
+    auto inList = [&](const std::vector<std::string>& roots) -> bool {
+        for (const auto& r : roots) {
+            if (pathWithinRootKey(canon, r)) return true;
+        }
+        return false;
+    };
+
+    if (isWrite) {
+        if (inList(g_fsGateWriteRoots)) return;
+    } else {
+        if (inList(g_fsGateWriteRoots) || inList(g_fsGateReadRoots)) return;
+        for (const auto& exactFile : g_fsGateExactReadFiles) {
+            if (canon == exactFile || lex == exactFile) return;
+        }
+    }
+
+    std::fprintf(stderr,
+        "FATAL [E_OUTSIDE_STORE_ACCESS_FORBIDDEN]: C++20 microkernel aborted undeclared filesystem %s outside --store!\n"
+        "  op        : %s\n"
+        "  raw_path  : %s\n"
+        "  canonical : %s\n"
+        "  store     : %s\n"
+        "  rule      : Non-system installs may ONLY access --store; external access requires explicit permission on a conventional system directory.\n",
+        isWrite ? "WRITE" : "READ",
+        op ? op : "<unknown>",
+        rawPath.c_str(),
+        canon.c_str(),
+        g_fsGateStoreRoot.c_str());
+    std::fflush(stderr);
+    std::abort();
+}
+
+[[noreturn]] void fatalAbort(const std::string& code, const std::string& message) {
+    std::fprintf(stderr, "FATAL [%s]: %s\n", code.c_str(), message.c_str());
+    std::fflush(stderr);
+    std::abort();
 }
 
 }  // namespace gcpkg

@@ -38,13 +38,14 @@ return {
             error("E_HOST_TOOL_FORBIDDEN: pkgconf missing from installed " .. backingPort)
         end
 
-        local function discover_dirs(manifests)
+        local function discover_dirs(manifests, fsApi)
+            local cfs = fsApi or fs
             local dirs = {}
             for _, m in ipairs(manifests or {}) do
                 if m and m.prefix then
                     for _, sub in ipairs(facts.pc_subdirs or {}) do
                         local d = util.join(m.prefix, sub)
-                        if fs.isdir(d) then dirs[#dirs + 1] = d end
+                        if cfs.isdir(d) then dirs[#dirs + 1] = d end
                     end
                 end
             end
@@ -96,10 +97,10 @@ return {
         end
 
         -- Boundary #39: Per-build isolated pkg-config wrapper inside `buildDir/.gcpkg-bin/`.
-        local function prepare_env(buildDir, depManifests)
+        local function prepare_env(buildDir, depManifests, fsApi)
             local real = pkgconf_bin()
             local sep = util.path_sep()
-            local dirs = discover_dirs(depManifests)
+            local dirs = discover_dirs(depManifests, fsApi)
             local dirStr = table.concat(dirs, sep)
             if dirStr == "" then
                 -- Prevent pkgconf from falling back to host `/usr/lib/pkgconfig` when empty!

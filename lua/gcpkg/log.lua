@@ -21,9 +21,19 @@ local function emit(level, ...)
     end
     local msg = redact(table.concat(parts, " "))
     if jsonMode then
-        gcpkg.sys.stderr_write("[gcpkg:" .. tostring(level) .. "] " .. msg .. "\n")
+        if gcpkg and gcpkg.sys and type(gcpkg.sys.stderr_write) == "function" then
+            gcpkg.sys.stderr_write("[gcpkg:" .. tostring(level) .. "] " .. msg .. "\n")
+        elseif io and io.stderr then
+            io.stderr:write("[gcpkg:" .. tostring(level) .. "] " .. msg .. "\n")
+            io.stderr:flush()
+        end
     else
-        gcpkg.sys.log(level, msg)
+        if gcpkg and gcpkg.sys and type(gcpkg.sys.log) == "function" then
+            gcpkg.sys.log(level, msg)
+        elseif io and io.stderr then
+            io.stderr:write("[gcpkg:" .. tostring(level) .. "] " .. msg .. "\n")
+            io.stderr:flush()
+        end
     end
 end
 

@@ -138,11 +138,18 @@ end
 -- and empty directories (§8.11 Contract 1 / §9.4).
 function M.compute_tree_digest(dirPath)
     if not dirPath or not fs.isdir(dirPath) then return nil end
-    local entries = util.empty_array()
-    for _, item in ipairs(fs.walk_tree(dirPath) or {}) do
+    local tree = fs.walk_tree(dirPath) or {}
+    local fileRels = {}
+    for _, item in ipairs(tree) do
         if item.type == "file" then
-            local full = util.join(dirPath, item.path)
-            local sha = fs.sha256_file(full) or ""
+            fileRels[#fileRels + 1] = item.path
+        end
+    end
+    local hashes = (#fileRels > 0) and fs.sha256_files(dirPath, fileRels) or {}
+    local entries = util.empty_array()
+    for _, item in ipairs(tree) do
+        if item.type == "file" then
+            local sha = hashes[item.path] or ""
             entries[#entries + 1] = { item.path, "file", item.executable == true, sha }
         elseif item.type == "symlink" then
             entries[#entries + 1] = { item.path, "symlink", false, tostring(item.target or "") }
@@ -153,13 +160,40 @@ function M.compute_tree_digest(dirPath)
     return util.canonical_hash("gcpkg.content.v1", entries)
 end
 
+local function normalize_prefix_for_digest(val, pfx)
+    if type(val) == "string" then
+        if pfx ~= "" then
+            local norm = val:gsub("\\", "/")
+            if util.startswith(norm, pfx) then
+                local tail = norm:sub(#pfx + 1)
+                if tail == "" or tail:sub(1, 1) == "/" then
+                    return "$PREFIX" .. tail
+                end
+            end
+        end
+        return val
+    elseif type(val) == "table" then
+        local out = {}
+        local mt = getmetatable(val)
+        if mt then setmetatable(out, mt) end
+        for k, v in pairs(val) do
+            out[k] = normalize_prefix_for_digest(v, pfx)
+        end
+        return out
+    end
+    return val
+end
+
 -- Deterministic ManifestDigest over immutable portable metadata (excludes host-local `prefix`,
--- `installed_at`, `manifest_digest`, and mutable `install_state`).
+-- `installed_at`, `manifest_digest`, and mutable `install_state`, and normalizes store-local
+-- `prefix` paths inside `binaries`/`includes`/`libdirs` to `$PREFIX` so ManifestDigest is
+-- 100% invariant across Store relocation and cross-host deployment!).
 function M.compute_manifest_digest(manifest)
+    local pfx = tostring((manifest and manifest.prefix) or ""):gsub("\\", "/"):gsub("/+$", "")
     local clean = {}
     for k, v in pairs(manifest or {}) do
         if k ~= "prefix" and k ~= "installed_at" and k ~= "retired_at" and k ~= "manifest_digest" and k ~= "install_state" then
-            clean[tostring(k)] = v
+            clean[tostring(k)] = normalize_prefix_for_digest(v, pfx)
         end
     end
     return util.canonical_hash("gcpkg.manifest.v1", clean)
@@ -241,22 +275,59 @@ local function rebase_portable_prefix(val, oldPrefix, newPrefix)
     return val
 end
 
-function M.read_manifest(st, key)
-    local text = fs.read(M.manifest_path(st, key))
+local function parse_manifest_text(st, key, text)
     if not text then return nil end
     local ok, value = pcall(json.decode, text)
     if not ok or type(value) ~= "table" then return nil end
-    -- Rebase portable Store prefixes dynamically when a Store is moved or mounted at
-    -- another path (or synced onto another machine) so `<store>/pkg/<key>` stays self-contained!
-    if st and st.pkg and value.scope ~= "system" then
-        local expected = util.join(st.pkg, value.key or key)
+    -- Rebase Store-internal slot prefixes (`<store>/pkg/<key>`) dynamically when a Store is
+    -- moved or mounted at another path — applies to BOTH `scope == "store"` artifacts AND
+    -- `scope == "system"` thin-wrapper slots (`prefix_rel == "pkg/<key>"`), while preserving
+    -- real host targets in `bin_map`/`liveness_paths`/`external_origin` untouched!
+    if st and st.pkg then
+        local slotKey = tostring(value.key or key)
+        local expected = util.join(st.pkg, slotKey)
         local recorded = tostring(value.prefix or "")
-        if recorded ~= "" and recorded ~= expected and fs.isdir(expected) then
+        local recSlash = recorded:gsub("\\", "/")
+        local isSlotPrefix = (value.scope ~= "system")
+            or (value.prefix_rel == ("pkg/" .. slotKey))
+            or (recSlash:sub(-(#slotKey + 5)) == ("/pkg/" .. slotKey))
+        if isSlotPrefix and recorded ~= "" and recorded ~= expected and fs.isdir(expected) then
             rebase_portable_prefix(value, recorded, expected)
             value.prefix = expected
         end
     end
+    if value.scope == "system" then
+        -- Register declared external system liveness/bin paths read-only in C++20 FS gate
+        -- (strictly conventional system dirs only; NEVER /tmp or /root/.cache!).
+        local sys = gcpkg and gcpkg.sys
+        if sys and type(sys.fs_gate_allow_read) == "function" then
+            local okSb, sb = pcall(require, "gcpkg.sandbox")
+            local function allow_sys_read(p)
+                if type(p) ~= "string" or p == "" or not util.isabs(p) then return end
+                if okSb and sb and (sb.is_forbidden_host_dir(p) or not sb.is_conventional_system_dir(p)) then
+                    return
+                end
+                sys.fs_gate_allow_read(p)
+            end
+            if type(value.bin_map) == "table" then
+                for _, p in pairs(value.bin_map) do allow_sys_read(p) end
+            end
+            if type(value.liveness_paths) == "table" then
+                for _, p in ipairs(value.liveness_paths) do allow_sys_read(p) end
+            end
+            if type(value.ext_bin) == "string" and value.ext_bin ~= "" then
+                allow_sys_read(value.ext_bin)
+            end
+            if type(value.external_origin) == "string" and value.external_origin ~= "" then
+                allow_sys_read(value.external_origin)
+            end
+        end
+    end
     return value
+end
+
+function M.read_manifest(st, key)
+    return parse_manifest_text(st, key, fs.read(M.manifest_path(st, key)))
 end
 
 function M.write_manifest(st, key, manifest)
@@ -282,8 +353,23 @@ function M.list_manifests(st)
 end
 
 function M.all_manifests(st)
+    local keys = M.list_manifests(st)
     local out = {}
-    for _, key in ipairs(M.list_manifests(st)) do
+    if #keys == 0 then return out end
+    if #keys >= 4 and type(fs.read_files) == "function" then
+        local fnames = {}
+        for i, key in ipairs(keys) do fnames[i] = key .. ".json" end
+        local rawMap = fs.read_files(st.manifest, fnames) or {}
+        for _, key in ipairs(keys) do
+            local m = parse_manifest_text(st, key, rawMap[key .. ".json"])
+            if m then
+                m.key = m.key or key
+                out[key] = m
+            end
+        end
+        return out
+    end
+    for _, key in ipairs(keys) do
         local m = M.read_manifest(st, key)
         if m then
             m.key = m.key or key
@@ -332,8 +418,10 @@ function M.commit_staged(st, key, stagePrefix, manifest, opts)
     manifest.prefix_rel = "pkg/" .. key
     manifest.install_state = "committed"
 
-    -- Always compute actual staged tree digest (never trust caller-supplied stale digest!)
-    local stagedTreeDigest = M.compute_tree_digest(stagePrefix)
+    -- Compute actual staged tree digest (reuse verified digest only when caller literally just computed it).
+    local stagedTreeDigest = (type(opts.verified_tree_digest) == "string" and #opts.verified_tree_digest == 64)
+        and opts.verified_tree_digest
+        or M.compute_tree_digest(stagePrefix)
     manifest.tree_digest = stagedTreeDigest
     manifest.content_digest = stagedTreeDigest
     manifest.manifest_digest = M.compute_manifest_digest(manifest)
@@ -373,9 +461,10 @@ function M.commit_staged(st, key, stagePrefix, manifest, opts)
     if fs.isdir(finalPrefix) then
         fs.rename(finalPrefix, backupPrefix)
     end
-    if not fs.rename(stagePrefix, finalPrefix) then
+    local okRen, renErr = fs.rename(stagePrefix, finalPrefix)
+    if not okRen then
         if fs.isdir(backupPrefix) then fs.rename(backupPrefix, finalPrefix) end
-        error("gcpkg.store: atomic commit failed for " .. tostring(key))
+        error("gcpkg.store: atomic commit failed for " .. tostring(key) .. (renErr and (": " .. tostring(renErr)) or ""))
     end
     M.write_manifest(st, key, manifest)
     if fs.isdir(backupPrefix) then fs.rm(backupPrefix) end

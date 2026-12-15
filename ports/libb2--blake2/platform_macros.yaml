@@ -1,0 +1,138 @@
+# Static platform compilation facts & atomic specs for ports/libb2--blake2 0.98.1
+# ZERO static values hardcoded in Lua!
+schema: 1
+family: ports/libb2--blake2
+version: "0.98.1"
+version_min: "0.97.0"
+version_max: "1.99.99"
+version_range: "0.97.0..1.99.99"
+license: "CC0-1.0"
+homepage: "https://github.com/BLAKE2/libb2"
+
+source:
+  url: "https://codeload.github.com/BLAKE2/libb2/tar.gz/refs/tags/v0.98.1"
+  sha256: "10053dbc2fa342516b780a6bbf6e7b2a2360b8d49c5ac426936bf3df82526732"
+  strip: 1
+
+deps:
+  recipe: "plugins/recipe"
+  c_toolchain: "plugins/toolchain/c-toolchain"
+  cc: "plugins/systems/cc"
+  http_tar: "plugins/acquire/http-tar"
+  headers: "ports/libb2--blake2/headers"
+  libb2: "ports/libb2--blake2/libb2"
+
+headers:
+  source_header: "src/blake2.h"
+  install_header: "blake2.h"
+  license_src: "COPYING"
+  license_dst: "share/licenses/libb2/COPYING"
+  cmake_package: "libb2Headers"
+  cmake_target: "libb2::headers"
+  pc_name: "libb2-headers"
+  pc_description: "Canonical public header for libb2 (blake2.h)"
+  formal_stub: "/* formal libb2 0.98.1 blake2.h */\n"
+
+config_h:
+  filename: "config.h"
+  guard: "GCPKG_LIBB2_CONFIG_H"
+  macros:
+    base:
+      SUFFIX: ""
+    endian:
+      little:
+        NATIVE_LITTLE_ENDIAN: 1
+
+abi_defaults:
+  default_os: "linux"
+  default_arch: "x86_64"
+  soversion: "1"
+  libc_by_os:
+    windows: "ucrt"
+    macos: "darwin-libsystem"
+    freebsd: "freebsd-libc"
+    android: "bionic"
+    default: "glibc"
+  min_glibc: "2.35"
+
+artifacts:
+  static_lib_ext_by_os:
+    windows: ".lib"
+    default: ".a"
+  static_lib_prefix_by_os:
+    windows: ""
+    default: "lib"
+  shared_lib_ext_by_os:
+    windows: ".dll"
+    macos: ".dylib"
+    default: ".so"
+  formal_archive_header: "!<arch>\n"
+  formal_shared_marker: "FORMAL_SHARED_LIBB2"
+
+atoms:
+  blake2s:
+    lib_name: "blake2s"
+    cmake_package: "blake2s"
+    cmake_target: "libb2::blake2s"
+    pc_name: "libblake2s"
+    pc_description: "Atomic BLAKE2s cryptographic hash algorithm"
+    sources: ["src/blake2s-ref.c"]
+    atom_deps: []
+  blake2b:
+    lib_name: "blake2b"
+    cmake_package: "blake2b"
+    cmake_target: "libb2::blake2b"
+    pc_name: "libblake2b"
+    pc_description: "Atomic BLAKE2b cryptographic hash algorithm"
+    sources: ["src/blake2b-ref.c"]
+    atom_deps: []
+  blake2sp:
+    lib_name: "blake2sp"
+    cmake_package: "blake2sp"
+    cmake_target: "libb2::blake2sp"
+    pc_name: "libblake2sp"
+    pc_description: "Atomic BLAKE2sp tree-hash algorithm"
+    sources: ["src/blake2sp.c"]
+    atom_deps:
+      - id: "ports/libb2--blake2/blake2s"
+        lib: "blake2s"
+        cmake_package: "blake2s"
+        cmake_target: "libb2::blake2s"
+        pc_name: "libblake2s"
+  blake2bp:
+    lib_name: "blake2bp"
+    cmake_package: "blake2bp"
+    cmake_target: "libb2::blake2bp"
+    pc_name: "libblake2bp"
+    pc_description: "Atomic BLAKE2bp tree-hash algorithm"
+    sources: ["src/blake2bp.c"]
+    atom_deps:
+      - id: "ports/libb2--blake2/blake2b"
+        lib: "blake2b"
+        cmake_package: "blake2b"
+        cmake_target: "libb2::blake2b"
+        pc_name: "libblake2b"
+
+libb2:
+  lib_name: "b2"
+  cmake_package: "libb2"
+  cmake_target: "libb2::b2"
+  pc_name: "libb2"
+  pc_description: "C library providing BLAKE2b, BLAKE2s, BLAKE2bp, BLAKE2sp (thin-assembled)"
+  atoms:
+    - { id: "ports/libb2--blake2/blake2s",  lib: "blake2s" }
+    - { id: "ports/libb2--blake2/blake2b",  lib: "blake2b" }
+    - { id: "ports/libb2--blake2/blake2sp", lib: "blake2sp" }
+    - { id: "ports/libb2--blake2/blake2bp", lib: "blake2bp" }
+
+umbrella:
+  cmake_package: "libb2"
+  cmake_config_file: "libb2Config.cmake"
+  guard_prop: "_GCPKG_LIBB2_META_KEY"
+  members:
+    - { id: "ports/libb2--blake2/headers",  pkg: "libb2Headers" }
+    - { id: "ports/libb2--blake2/blake2s",  pkg: "blake2s" }
+    - { id: "ports/libb2--blake2/blake2b",  pkg: "blake2b" }
+    - { id: "ports/libb2--blake2/blake2sp", pkg: "blake2sp" }
+    - { id: "ports/libb2--blake2/blake2bp", pkg: "blake2bp" }
+    - { id: "ports/libb2--blake2/libb2",    pkg: "libb2" }

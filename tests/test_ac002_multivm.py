@@ -3,7 +3,7 @@
 AC-002 Live Compiled C++20 Multi-VM & Sealed `_ENV` Sandbox Verification Suite
 (`tests/test_ac002_multivm.py`).
 
-Executes against the REAL compiled C++20 `gcpkg` binary (`/tmp/gcpkg-build/bin/gcpkg`)
+Executes against the REAL compiled C++20 `gcpkg` binary (`/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/build/bin/gcpkg`)
 to verify every single contract of AC-002 (Red Line 1 / Boundary #75① / #17 / #58 / #69):
   1. Sealed `_ENV` isolation (main VM, worker VM, and `loadchunk_env` port sandbox):
      - Zero `io`/`debug`/`dofile`/`loadfile`/`load`/`collectgarbage`/`os.execute`/
@@ -47,7 +47,7 @@ def run_sh(script: str) -> subprocess.CompletedProcess:
 
 
 def main():
-    bin_path = "/tmp/gcpkg-build/bin/gcpkg"
+    bin_path = "/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/build/bin/gcpkg"
     repo_wsl = "/mnt/f/SoftwareDevelop/gcpkg/gcpkg-cnb" if os.name == "nt" else str(ROOT)
 
     # Static zero-remnant check for `parallel_download` in Source/
@@ -63,7 +63,7 @@ def main():
 
     chk = run_sh(f"test -x {bin_path} && echo OK || echo MISSING")
     if "OK" not in chk.stdout:
-        print("SKIP: compiled binary /tmp/gcpkg-build/bin/gcpkg not present in this environment")
+        print("SKIP: compiled binary /mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/build/bin/gcpkg not present in this environment")
         return
 
     lua_driver = r"""
@@ -103,7 +103,7 @@ check("require() rejects path-traversal & slash module names with E_SANDBOX_VIOL
     and (not okTrav3) and tostring(errTrav3):find("E_SANDBOX_VIOLATION", 1, true) ~= nil)
 
 -- 3. `loadchunk` & `loadchunk_env` text-only mode ("t") rejects binary bytecode + isolates stdlib
-local tmpRoot = "/tmp/gcpkg-ac002-test"
+local tmpRoot = "/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/ac-tests/ac002-test"
 local binFile = tmpRoot .. "/forged_bytecode.lua"
 sys.write(binFile, "\27Lua\x54\x00\x19\x93\r\n\x1a\nfake_bytecode")
 local okBin1, errBin1 = pcall(sys.loadchunk, binFile)
@@ -309,21 +309,21 @@ return M
 """
 
     script = f"""set -e
-rm -rf /tmp/gcpkg-ac002-test && mkdir -p /tmp/gcpkg-ac002-test/lua
-cp -r {repo_wsl}/lua/gcpkg /tmp/gcpkg-ac002-test/lua/gcpkg
-cat > /tmp/gcpkg-ac002-test/lua/ac002_worker.lua <<'WORKEOF'
+rm -rf /mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/ac-tests/ac002-test && mkdir -p /mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/ac-tests/ac002-test/lua
+cp -r {repo_wsl}/lua/gcpkg /mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/ac-tests/ac002-test/lua/gcpkg
+cat > /mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/ac-tests/ac002-test/lua/ac002_worker.lua <<'WORKEOF'
 {worker_mod}
 WORKEOF
-cat > /tmp/gcpkg-ac002-test/lua/main.lua <<'MAINEOF'
+cat > /mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/ac-tests/ac002-test/lua/main.lua <<'MAINEOF'
 return {{
   run = function()
 {lua_driver}
   end
 }}
 MAINEOF
-GCPKG_SHARE=/tmp/gcpkg-ac002-test {bin_path}
+GCPKG_SHARE=/mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/ac-tests/ac002-test {bin_path}
 RC=$?
-rm -rf /tmp/gcpkg-ac002-test
+rm -rf /mnt/f/SoftwareDevelop/gcpkg/gcpkgtest/ac-tests/ac002-test
 exit $RC
 """
     res = run_sh(script)

@@ -25,6 +25,7 @@ local runner = require("gcpkg.runner")
 local inspect = require("gcpkg.inspect")
 local safety = require("gcpkg.safety")
 local formal = require("gcpkg.formal")
+local trace = require("gcpkg.trace")
 local log = require("gcpkg.log")
 local sys = gcpkg.sys
 local M = {}
@@ -99,6 +100,9 @@ local function parse_args(argv)
         allow_network_build = false,
         allow_insecure_registry = false,
         verbose = false,
+        trace = nil,           -- nil=auto (enabled on install/uninstall/gc/verify unless --json), true=--trace, false=--no-trace
+        trace_verbose = false, -- true when explicit --trace passed (logs every sub-phase transition)
+        trace_interval_ms = 1000,
         dry_run = false,
         prune = false,
         clean_build = false,
@@ -365,6 +369,16 @@ local function parse_args(argv)
             opts.allow_insecure_registry = true
         elseif a == "--verbose" or a == "-v" then
             opts.verbose = true
+        elseif a == "--trace" then
+            opts.trace = true
+            opts.trace_verbose = true
+        elseif a == "--no-trace" then
+            opts.trace = false
+            opts.trace_verbose = false
+        elseif a == "--trace-interval" then
+            i = i + 1; opts.trace_interval_ms = tonumber(argv[i]) or 1000
+        elseif util.startswith(a, "--trace-interval=") then
+            opts.trace_interval_ms = tonumber(a:sub(18)) or 1000
         elseif a == "--dry-run" then
             opts.dry_run = true
         elseif a == "--prune" then
@@ -522,7 +536,7 @@ local function parse_args(argv)
 end
 
 -- Build minimal host/target facts from OS bootstrap hints + any installed profile plugins.
-local function resolve_profile_facts(st, targetSpec)
+local function resolve_profile_facts(st, targetSpec, preloadedManifests)
     local hostFacts = {
         os = sys.os(),
         arch = sys.arch(),
@@ -572,9 +586,13 @@ local function resolve_profile_facts(st, targetSpec)
         end
     end
 
-    -- If installed profile/ABI plugins exist in `st`, enrich host facts dynamically.
+    -- If installed ABI-axis plugins exist in `st`, enrich host facts dynamically
+    -- (activates ONLY plugins declaring `abi_axes`, avoiding loading unrelated plugins!).
     if st then
-        local scope = bus.load_installed(st)
+        local scope = bus.load_installed(st, {
+            all_manifests = preloadedManifests,
+            filter = bus.has_abi_axes_decl,
+        })
         if #scope:abi_axes() > 0 then
             local probed = abi.probe_host(scope)
             for k, v in pairs(probed) do
@@ -607,6 +625,9 @@ local function open_store_or_remote(opts, createLocal)
     if st and not paths.configured then
         paths.configure(st.root)
     end
+    if st and sys and type(sys.fs_gate_set_enforced) == "function" then
+        sys.fs_gate_set_enforced(true)
+    end
     return st, nil, parsed, st
 end
 
@@ -614,6 +635,23 @@ function M.main(argv)
     local cmd, opts, rest, rawAfterCmd = parse_args(argv or {})
     if opts.verbose then sys.set_verbose(true) end
     if opts.json then log.set_json_mode(true) end
+    -- Real-time live step/phase + process-tree CPU telemetry monitor:
+    -- Enabled by `--trace`, `GCPKG_TRACE=1`, or automatically on long-running store ops (unless `--json`/`--no-trace`).
+    local envTrace = sys.getenv and sys.getenv("GCPKG_TRACE") or nil
+    if opts.trace == nil and envTrace and envTrace ~= "" then
+        opts.trace = (envTrace ~= "0" and envTrace ~= "false")
+        if opts.trace then opts.trace_verbose = true end
+    end
+    local autoTraceCmd = (cmd == "install" or cmd == "uninstall" or cmd == "gc" or cmd == "verify")
+    local enableLiveTrace = (not opts.json) and (not opts.formal_test)
+        and ((opts.trace == true) or (opts.trace == nil and autoTraceCmd))
+    if enableLiveTrace then
+        trace.configure({
+            enabled = true,
+            interval_ms = opts.trace_interval_ms or 1000,
+            verbose = (opts.trace_verbose == true),
+        })
+    end
 
     if cmd == "version" then
         print("gcpkg " .. tostring(gcpkg.version))
@@ -765,6 +803,9 @@ function M.main(argv)
                 paths.configure(ctrlStore.root)
             else
                 paths.allow_root(ctrlStore.root)
+            end
+            if sys and type(sys.fs_gate_set_enforced) == "function" then
+                sys.fs_gate_set_enforced(true)
             end
         end
         if opts.safe then
@@ -1197,13 +1238,14 @@ function M.main(argv)
     if cmd == "graph" or cmd == "explain" then
         assert(#rest > 0, "usage: gcpkg " .. cmd .. " <port>... [--tree] [--explain] [--json]")
         local st = open_store_or_remote(opts, false)
+        local preloadedM = st and store.all_manifests(st) or nil
         local roots = port.resolve_roots({ ports = opts.ports, store = st })
         local idx = graph.build_index(roots, {
             store = st,
             offline = opts.offline,
             allow_insecure_registry = opts.allow_insecure_registry,
         })
-        local hostP, tgtP, hostF, tgtF = resolve_profile_facts(st, opts.target)
+        local hostP, tgtP, hostF, tgtF = resolve_profile_facts(st, opts.target, preloadedM)
         local reqs = {}
         for _, r in ipairs(rest) do
             local p = features.parse_dep_spec(r)
@@ -1225,6 +1267,7 @@ function M.main(argv)
             overrides = opts.overrides,
             force = opts.force,
             store = st,
+            _all_manifests = preloadedM,
         }
         local plan = graph.plan(idx, reqs, planOpts)
         if cmd == "explain" or opts.explain or opts.tree then
@@ -1265,6 +1308,9 @@ function M.main(argv)
             end
             local s = assert(store.open_readonly(p.path), "cannot open store: " .. tostring(raw))
             if not paths.configured then paths.configure(s.root) else paths.allow_root(s.root) end
+            if sys and type(sys.fs_gate_set_enforced) == "function" then
+                sys.fs_gate_set_enforced(true)
+            end
             list[#list + 1] = s
         end
         return list
@@ -1713,7 +1759,8 @@ function M.main(argv)
 
     if cmd == "install" then
         assert(#rest > 0, "usage: gcpkg install <port>...")
-        local hostP, tgtP, hostF, tgtF = resolve_profile_facts(st, opts.target)
+        local preloadedM = st and store.all_manifests(st) or nil
+        local hostP, tgtP, hostF, tgtF = resolve_profile_facts(st, opts.target, preloadedM)
         local reqs = {}
         for _, r in ipairs(rest) do
             local p = features.parse_dep_spec(r)
@@ -1740,6 +1787,10 @@ function M.main(argv)
             allow_nonfree = opts.allow_nonfree,
             allow_insecure_registry = opts.allow_insecure_registry,
             jobs = opts.jobs,
+            trace = enableLiveTrace,
+            trace_verbose = (opts.trace_verbose == true),
+            trace_interval_ms = opts.trace_interval_ms or 1000,
+            _all_manifests = preloadedM,
         }
         if opts.dry_run then
             local roots = port.resolve_roots({ ports = opts.ports, store = st })
@@ -1899,6 +1950,10 @@ function M.main(argv)
             allow_write_root = function(dir)
                 if type(dir) ~= "string" or dir == "" then return end
                 local absDir = util.abs(dir)
+                local sb = require("gcpkg.sandbox")
+                if sb.is_forbidden_host_dir(absDir) then
+                    error("E_FORBIDDEN_HOST_DIR: refusing allow_write_root on permanently banned host directory: " .. absDir)
+                end
                 local norm = absDir:gsub("\\", "/"):gsub("/+$", "")
                 local low = norm:lower()
                 for _, bad in ipairs({ "", "/", "/etc", "/usr", "/bin", "/sbin", "/lib", "/boot", "/dev", "/proc", "/sys",

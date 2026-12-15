@@ -15,28 +15,13 @@ local function canonicalize(p)
     if not sys or type(sys.realpath) ~= "function" then
         return abs
     end
-    -- Walk up to the nearest existing ancestor so symlinked ancestors are always resolved.
-    local cur = abs
-    local tail = {}
-    while true do
-        if sys.exists and sys.exists(cur) then
-            local ok, can = pcall(sys.realpath, cur)
-            local base = (ok and type(can) == "string" and can ~= "") and can or cur
-            if #tail == 0 then
-                return util.join(base)
-            end
-            local rev = {}
-            for i = #tail, 1, -1 do rev[#rev + 1] = tail[i] end
-            return util.join(base, table.concat(rev, "/"))
-        end
-        local parent = util.dirname(cur)
-        if parent == cur or parent == "" then
-            return abs
-        end
-        local base = util.basename(cur)
-        if base ~= "" then tail[#tail + 1] = base end
-        cur = parent
+    -- C++ `sys.realpath` uses `std::filesystem::weakly_canonical`, resolving both existing
+    -- paths and nonexistent tails in ONE syscall (zero Lua ancestor-walking loop!).
+    local ok, can = pcall(sys.realpath, abs)
+    if ok and type(can) == "string" and can ~= "" then
+        return util.join(can)
     end
+    return abs
 end
 
 M.norm = canonicalize
@@ -80,6 +65,9 @@ function M.configure(store_root)
     M.roots = out
     M.base_roots = { table.unpack(out) }
     M.configured = true
+    if sys and type(sys.fs_gate_configure) == "function" then
+        sys.fs_gate_configure(out[1])
+    end
     return M.roots
 end
 
@@ -93,12 +81,20 @@ function M.with_temp_root(dir, fn)
     for _, x in ipairs(saved or {}) do nextRoots[#nextRoots + 1] = x end
     local found = false
     for _, x in ipairs(nextRoots) do if x == r then found = true; break end end
-    if not found then nextRoots[#nextRoots + 1] = r end
+    if not found then
+        nextRoots[#nextRoots + 1] = r
+        if sys and type(sys.fs_gate_allow_write) == "function" then
+            sys.fs_gate_allow_write(r)
+        end
+    end
     M.roots = nextRoots
     M.configured = true
     local res = table.pack(pcall(fn))
     M.roots = saved
     M.configured = savedConfigured
+    if not found and sys and type(sys.fs_gate_revoke_write) == "function" then
+        sys.fs_gate_revoke_write(r)
+    end
     if not res[1] then error(res[2], 0) end
     return table.unpack(res, 2, res.n)
 end
@@ -110,6 +106,9 @@ function M.allow_root(dir)
         if existing == r then return end
     end
     M.roots[#M.roots + 1] = r
+    if sys and type(sys.fs_gate_allow_write) == "function" then
+        sys.fs_gate_allow_write(r)
+    end
 end
 
 function M.store_only(fn)
@@ -137,6 +136,10 @@ local function path_within_canon(p, r)
     return p == r or p:sub(1, #r + 1) == r .. "/"
 end
 
+function M.within_canon(p, r)
+    return path_within_canon(p, r)
+end
+
 function M.is_inside(path, root)
     return path_within_canon(canonicalize(path), canonicalize(root))
 end
@@ -147,7 +150,7 @@ function M.assert_write(path)
     end
     local p = canonicalize(path)
     for _, r in ipairs(M.roots) do
-        if path_within_canon(p, r) then return true end
+        if path_within_canon(p, r) then return p end
     end
     error("E_SANDBOX_VIOLATION: refusing to write outside allowed roots: "
           .. p .. " (allowed: " .. table.concat(M.roots, ", ") .. ")")

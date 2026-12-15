@@ -1,5 +1,5 @@
 /* Exact 26.06 C/Xxh64.h bridge delegating to external xxHash (ZERO vendored C/Xxh64.c) */
-#include "Xxh64.h"
+#include "C/Xxh64.h"
 #include <xxhash.h>
 #include <string.h>
 

@@ -21,7 +21,7 @@ modes:
         - "*/C/7zCrcOpt.c"
     build_dependencies:
       - "plugins/acquire/http-tar"
-      - "plugins/systems/cmake"
+      - "plugins/systems/cc"
       - "plugins/toolchain/c-toolchain"
       - "plugins/recipe"
     consume_dependencies:

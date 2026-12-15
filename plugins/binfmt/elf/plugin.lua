@@ -342,6 +342,16 @@ return {
         local fs = scope:fs()
         local facts = yaml.parse(fs.read(util.join(manifest.prefix, "share", "gcpkg", "facts.yaml")) or "") or {}
 
+        local NON_ELF_EXT = {
+            [".h"] = true, [".hpp"] = true, [".hh"] = true, [".hxx"] = true, [".inc"] = true,
+            [".c"] = true, [".cc"] = true, [".cpp"] = true, [".cxx"] = true, [".s"] = true,
+            [".lua"] = true, [".yaml"] = true, [".yml"] = true, [".json"] = true,
+            [".txt"] = true, [".md"] = true, [".pc"] = true, [".cmake"] = true,
+            [".a"] = true, [".o"] = true, [".la"] = true, [".sh"] = true,
+            [".bat"] = true, [".ps1"] = true, [".py"] = true, [".def"] = true,
+        }
+        local scanCache = {}
+
         local api = {
             name = "elf",
             is_match = function(path)
@@ -358,21 +368,29 @@ return {
                 return parse_elf_bytes(data, facts)
             end,
             scan_prefix = function(prefix)
+                if scanCache[prefix] ~= nil then
+                    return scanCache[prefix]
+                end
                 local out = {}
                 for _, rel in ipairs(fs.walk_files(prefix) or {}) do
-                    local full = util.join(prefix, rel)
-                    if not (fs.is_symlink and fs.is_symlink(full)) then
-                        local head = fs.read_head(full, 4)
-                        if head == "\127ELF" then
-                            local info = parse_elf_bytes(fs.read(full), facts)
-                            if info then
-                                info.path = full
-                                info.rel_path = rel
-                                out[#out + 1] = info
+                    local ext = rel:match("(%.[^./\\]+)$")
+                    local skip = rel:sub(1, 12) == "share/gcpkg/" or (ext and NON_ELF_EXT[ext:lower()])
+                    if not skip then
+                        local full = util.join(prefix, rel)
+                        if not (fs.is_symlink and fs.is_symlink(full)) then
+                            local head = fs.read_head(full, 4)
+                            if head == "\127ELF" then
+                                local info = parse_elf_bytes(fs.read(full), facts)
+                                if info then
+                                    info.path = full
+                                    info.rel_path = rel
+                                    out[#out + 1] = info
+                                end
                             end
                         end
                     end
                 end
+                scanCache[prefix] = out
                 return out
             end,
         }

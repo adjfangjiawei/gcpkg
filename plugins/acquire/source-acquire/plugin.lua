@@ -40,6 +40,9 @@ return {
         -- Tracks unlocked URL downloads already materialized during this process so Phase B
         -- `resolve_inputs` + Phase C `prepare` never double-download the same floating URL.
         local sessionUnlocked = {}
+        -- Tracks SHA-256-locked cache archives already verified in this process (keyed by dest -> { sha, size, mtime })
+        -- so 80+ sibling atoms sharing one tarball never contend on an exclusive flock or re-hash the tarball 80 times!
+        local sessionVerifiedSha = {}
 
         local function normalize_scope(s)
             if not s then return scope end
@@ -146,6 +149,20 @@ return {
                 return tostring(a.path or "") < tostring(b.path or "")
             end)
             local isPosix = (util.path_sep() == ":")
+            local chmodEffective = isPosix and (opts.normalize_perms ~= false)
+            local chmodProbed = false
+            -- Pre-hash all regular files in one parallel C++ batch when supported (zero per-file realpath overhead!).
+            local fileRels = {}
+            for _, e in ipairs(entries) do
+                local rel = tostring(e.path or ""):gsub("\\", "/")
+                local base = util.basename(rel)
+                if rel ~= "" and not INTERNAL_MARKERS[base] and not rel:match("^%.gcpkg%-")
+                   and (e.type or e.kind) == "file" then
+                    fileRels[#fileRels + 1] = rel
+                end
+            end
+            local batchHashes = (#fileRels > 0 and type(fsApi.sha256_files) == "function")
+                and fsApi.sha256_files(dir, fileRels) or nil
             local records = {}
             for _, e in ipairs(entries) do
                 local rel = tostring(e.path or ""):gsub("\\", "/")
@@ -166,11 +183,21 @@ return {
                         end
                         records[#records + 1] = { p = rel, t = "l", v = tgt }
                     elseif etype == "file" then
-                        local execBit = fsApi.is_executable(full) and true or false
-                        if isPosix and opts.normalize_perms ~= false then
-                            pcall(fsApi.chmod, full, execBit and 493 or 420)
+                        local execBit = (e.executable ~= nil) and (e.executable == true) or (fsApi.is_executable(full) and true or false)
+                        if chmodEffective then
+                            local wantMode = execBit and 493 or 420
+                            pcall(fsApi.chmod, full, wantMode)
+                            if not chmodProbed then
+                                chmodProbed = true
+                                local okSt, st = pcall(fsApi.lstat, full)
+                                if okSt and type(st) == "table" and tonumber(st.mode)
+                                   and ((tonumber(st.mode) & 511) ~= wantMode) then
+                                    chmodEffective = false
+                                end
+                            end
                         end
-                        local fh = (type(fsApi.sha256_file) == "function" and fsApi.sha256_file(full))
+                        local fh = (batchHashes and batchHashes[rel])
+                            or (type(fsApi.sha256_file) == "function" and fsApi.sha256_file(full))
                             or sha256(full, opts) or ""
                         records[#records + 1] = { p = rel, t = "f", x = execBit and 1 or 0, h = tostring(fh) }
                     elseif etype == "dir" then
@@ -197,12 +224,27 @@ return {
             opts = opts or {}
             local fsApi = pick_fs(opts)
             local safeUrl = proxy.redact(url)
+            local wantSha = (type(expectedSha) == "string" and expectedSha ~= "") and expectedSha:lower() or nil
+            -- Fast lock-free path for content-addressed cache archives (C++ stat-validated SHA-256 cache
+            -- is shared across all parallel worker VMs; an archive whose SHA-256 matches `wantSha` is
+            -- complete and immutable, so zero DrvFs flock round-trip is required!).
+            if wantSha and fsApi.isfile(dest) then
+                local got = sha256(dest, opts)
+                if got and got:lower() == wantSha then
+                    return dest
+                end
+            end
             fsApi.mkdirs(util.dirname(dest))
             return with_cache_lock(fsApi, dest .. ".lock", function()
                 if fsApi.isfile(dest) then
-                    if expectedSha and expectedSha ~= "" then
+                    if wantSha then
                         local got = sha256(dest, opts)
-                        if got and got:lower() == expectedSha:lower() then
+                        if got and got:lower() == wantSha then
+                            sessionVerifiedSha[dest] = {
+                                sha = wantSha,
+                                size = fsApi.size(dest),
+                                mtime = fsApi.mtime(dest),
+                            }
                             log.info("cached " .. util.basename(dest))
                             return dest
                         end
@@ -241,12 +283,17 @@ return {
                 local http = s:use("@http")
                 http.download(url, dest, opts)
                 local actualSha = sha256(dest, opts)
-                if expectedSha and expectedSha ~= "" then
-                    if not actualSha or actualSha:lower() ~= expectedSha:lower() then
+                if wantSha then
+                    if not actualSha or actualSha:lower() ~= wantSha then
                         fsApi.rm(dest)
                         error("sha256 mismatch for " .. safeUrl .. "\n  expected: " .. expectedSha
                               .. "\n  got:      " .. tostring(actualSha))
                     end
+                    sessionVerifiedSha[dest] = {
+                        sha = wantSha,
+                        size = fsApi.size(dest),
+                        mtime = fsApi.mtime(dest),
+                    }
                 else
                     sessionUnlocked[dest] = { url = url, sha256 = actualSha }
                 end
@@ -296,8 +343,168 @@ return {
             end
             log.step("extracting " .. util.basename(archive) .. " -> " .. dest)
             extractor.extract(archive, dest, strip == nil and 1 or strip, opts)
+            if opts.skip_tree_digest == true then
+                return true, nil
+            end
             local treeDigest = normalize_and_digest_tree(dest, opts)
             return true, treeDigest
+        end
+
+        -- Shared immutable unpacked cache for SHA-256-locked archives with `extract_paths` (Boundary #40):
+        -- Unpacks & audits the archive ONCE under an OS lock into `<cache>/unpacked/<sha256>-strip<N>/`,
+        -- then copies ONLY the requested `extract_paths` into each atom's isolated `srcDir` in milliseconds!
+        local function glob_to_lua_pat(pat)
+            local p = tostring(pat or ""):gsub("\\", "/"):gsub("^%./", ""):gsub("^/+", "")
+            p = p:gsub("([%^%$%(%)%%%.%[%]%+%-%?])", "%%%1")
+            p = p:gsub("%*%*", "\1"):gsub("%*", "[^/]*"):gsub("\1", ".*")
+            return "^" .. p .. "$"
+        end
+
+        local function copy_extract_paths_from_unpacked(fsApi, unpackDir, srcDir, extractPaths, stripN)
+            local copied = 0
+            local allFiles = nil
+            local fileRels = {}
+            local seenRel = {}
+            local function queue_file(rel)
+                if rel and rel ~= "" and rel ~= ".gcpkg-unpacked-ok" and not seenRel[rel] then
+                    seenRel[rel] = true
+                    fileRels[#fileRels + 1] = rel
+                end
+            end
+            for _, rawPat in ipairs(extractPaths or {}) do
+                local pat = tostring(rawPat or ""):gsub("\\", "/"):gsub("^%./", ""):gsub("^/+", ""):gsub("/+$", "")
+                if (tonumber(stripN) or 0) > 0 then
+                    for _ = 1, tonumber(stripN) do
+                        if pat:sub(1, 2) == "*/" then
+                            pat = pat:sub(3)
+                        else
+                            break
+                        end
+                    end
+                end
+                if pat ~= "" and not pat:find("*", 1, true) and not pat:find("?", 1, true) then
+                    local cand = util.join(unpackDir, pat)
+                    if fsApi.isfile(cand) then
+                        queue_file(pat)
+                    elseif fsApi.isdir(cand) then
+                        local dst = util.join(srcDir, pat)
+                        fsApi.copy_tree(cand, dst)
+                        copied = copied + 1
+                    end
+                elseif pat ~= "" then
+                    -- Fast directory-scoped glob (e.g. `C/*.h`, `CPP/Common/*.cpp`) avoids full-tree walk!
+                    local dirPart, leafPat = pat:match("^([^%*%?]+)/([^/]+)$")
+                    if dirPart and leafPat and not dirPart:find("*", 1, true) and not leafPat:find("%*%*") then
+                        local subDir = util.join(unpackDir, dirPart)
+                        if fsApi.isdir(subDir) then
+                            local lp = glob_to_lua_pat(leafPat)
+                            for _, fn in ipairs(fsApi.listdir(subDir) or {}) do
+                                if fn:match(lp) then
+                                    local srcFile = util.join(subDir, fn)
+                                    if fsApi.isfile(srcFile) then
+                                        queue_file(dirPart .. "/" .. fn)
+                                    elseif fsApi.isdir(srcFile) then
+                                        fsApi.copy_tree(srcFile, util.join(srcDir, dirPart, fn))
+                                        copied = copied + 1
+                                    end
+                                end
+                            end
+                        end
+                    else
+                        -- Scoped recursive glob (e.g. `CPP/**/*.h`): walk ONLY `CPP/` instead of entire archive!
+                        local topDir = pat:match("^([^%*%?]+)/%*%*/")
+                        if topDir then
+                            local scopedRoot = util.join(unpackDir, topDir)
+                            if fsApi.isdir(scopedRoot) then
+                                local lp = glob_to_lua_pat(pat)
+                                for _, subRel in ipairs(fsApi.walk_files(scopedRoot) or {}) do
+                                    local fullRel = topDir .. "/" .. subRel
+                                    if fullRel:match(lp) then
+                                        queue_file(fullRel)
+                                    end
+                                end
+                            end
+                        else
+                            -- General recursive glob fallback
+                            if not allFiles then
+                                allFiles = fsApi.walk_files(unpackDir) or {}
+                            end
+                            local lp = glob_to_lua_pat(pat)
+                            for _, rel in ipairs(allFiles) do
+                                if rel ~= ".gcpkg-unpacked-ok" and rel:match(lp) then
+                                    queue_file(rel)
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+            if #fileRels > 0 then
+                if type(fsApi.copy_files) == "function" then
+                    fsApi.copy_files(unpackDir, srcDir, fileRels)
+                else
+                    local madeDirs = {}
+                    for _, rel in ipairs(fileRels) do
+                        local dst = util.join(srcDir, rel)
+                        local d = util.dirname(dst)
+                        if not madeDirs[d] then
+                            madeDirs[d] = true
+                            fsApi.mkdirs(d)
+                        end
+                        fsApi.copy(util.join(unpackDir, rel), dst)
+                    end
+                end
+                copied = copied + #fileRels
+            end
+            return copied
+        end
+
+        local function extract_via_unpacked_cache(fsApi, cacheFile, shaHex, stripN, srcDir, extractPaths, opts)
+            -- Red Line 3: ALWAYS verify caller's dependency scope declares required `@container`/`@compress`
+            -- even when reusing the shared content-addressed unpacked cache!
+            local container, compress = detect_format(cacheFile, opts)
+            local s = pick_scope(opts)
+            if compress and compress ~= "" and compress ~= "none" then
+                local compCap = "@compress:" .. compress
+                if not s:has(compCap) and not scope:has(compCap) then
+                    error("E_CAPABILITY_NOT_INSTALLED: no decompressor plugin in scope for '" .. compCap
+                          .. "' (archive: " .. util.basename(cacheFile) .. ")")
+                end
+            end
+            if container then
+                local cap = "@container:" .. container
+                if not s:has(cap) and not scope:has(cap) then
+                    error("E_CAPABILITY_NOT_INSTALLED: no extractor plugin in scope for '" .. cap
+                          .. "' (archive: " .. util.basename(cacheFile) .. ")")
+                end
+            end
+            local cacheDir = util.dirname(cacheFile)
+            local unpackRoot = util.join(cacheDir, "unpacked")
+            local unpackDir = util.join(unpackRoot, tostring(shaHex):lower() .. "-strip" .. tostring(stripN))
+            local okMarker = util.join(unpackDir, ".gcpkg-unpacked-ok")
+            fsApi.mkdirs(unpackRoot)
+            if not fsApi.isfile(okMarker) then
+                with_cache_lock(fsApi, unpackDir .. ".lock", function()
+                    if fsApi.isfile(okMarker) then return end
+                    local tmpDir = unpackDir .. ".tmp-" .. tostring(os.time()) .. "-" .. tostring(math.random(10000, 99999))
+                    if fsApi.isdir(tmpDir) then fsApi.rm(tmpDir) end
+                    fsApi.mkdirs(tmpDir)
+                    local okEx, errEx = pcall(extract, cacheFile, tmpDir, stripN, util.merge(opts, {
+                        extract_paths = nil,
+                        raw = false,
+                        skip_tree_digest = true,
+                    }))
+                    if not okEx then
+                        pcall(fsApi.rm, tmpDir)
+                        error(errEx, 0)
+                    end
+                    fsApi.write(util.join(tmpDir, ".gcpkg-unpacked-ok"), tostring(shaHex):lower() .. "\n")
+                    if fsApi.isdir(unpackDir) then fsApi.rm(unpackDir) end
+                    fsApi.rename(tmpDir, unpackDir)
+                end)
+            end
+            local copied = copy_extract_paths_from_unpacked(fsApi, unpackDir, srcDir, extractPaths, stripN)
+            return copied > 0
         end
 
         local function collect_patch_digests(patches, opts)
@@ -536,10 +743,21 @@ return {
                 if not meta.content_digest then
                     meta.content_digest = sha256(cacheFile, opts)
                 end
-                extract(cacheFile, srcDir, source.strip == nil and 1 or source.strip, util.merge(opts, {
-                    extract_paths = source.extract_paths,
-                    raw = source.raw,
-                }))
+                local stripN = source.strip == nil and 1 or math.floor(tonumber(source.strip) or 0)
+                local usedUnpackedCache = false
+                if source.sha256 and source.sha256 ~= "" and source.raw ~= true
+                   and type(source.extract_paths) == "table" and #source.extract_paths > 0 then
+                    usedUnpackedCache = extract_via_unpacked_cache(
+                        fsApi, cacheFile, source.sha256, stripN, srcDir, source.extract_paths, opts
+                    )
+                end
+                if not usedUnpackedCache then
+                    extract(cacheFile, srcDir, stripN, util.merge(opts, {
+                        extract_paths = source.extract_paths,
+                        raw = source.raw,
+                        skip_tree_digest = true,
+                    }))
+                end
             else
                 error("source-acquire: source must specify url, vcs/git, or dir")
             end

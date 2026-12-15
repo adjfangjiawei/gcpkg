@@ -11,24 +11,35 @@ local yaml = require("gcpkg.yaml")
 
 local M = {}
 
+local _yamlCache = {}
+local _cachedFamilyDir = nil
+
 local function family_dir_for(ctx)
+    if _cachedFamilyDir then return _cachedFamilyDir end
     local pdir = ctx.port_dir or "."
     if ctx.fs and ctx.fs.isfile(util.join(pdir, "platform_macros.yaml")) then
+        _cachedFamilyDir = pdir
         return pdir
     end
     if ctx.family_dir and ctx.fs and ctx.fs.isfile(util.join(ctx.family_dir, "platform_macros.yaml")) then
+        _cachedFamilyDir = ctx.family_dir
         return ctx.family_dir
     end
-    return util.dirname(pdir)
+    _cachedFamilyDir = util.dirname(pdir)
+    return _cachedFamilyDir
 end
 
 local function read_family_yaml(ctx, relPath)
     local full = util.join(family_dir_for(ctx), relPath)
+    local cached = _yamlCache[full]
+    if cached ~= nil then return cached end
     local txt = ctx.fs and ctx.fs.read(full) or nil
     if not txt then
         error("E_PORT_MISSING_DATA_YAML: failed to read " .. tostring(full))
     end
-    return yaml.parse(txt) or {}
+    local parsed = yaml.parse(txt) or {}
+    _yamlCache[full] = parsed
+    return parsed
 end
 
 local function load_macros(ctx)
@@ -66,6 +77,33 @@ local function resolve_defines(ctx, macros, extra)
     end
     push(extra)
     return defs
+end
+
+local function resolve_cflags(ctx, macros, extra)
+    local out = {}
+    local function push(list)
+        for _, f in ipairs(list or {}) do out[#out + 1] = f end
+    end
+    local c = macros.cflags or {}
+    local osName = (ctx.target_facts and ctx.target_facts.os) or (macros.abi_defaults and macros.abi_defaults.default_os)
+    if c[osName] then
+        push(c[osName])
+    else
+        push(c.posix)
+    end
+    push(extra)
+    return out
+end
+
+local function append_source_header_dirs(incDirs, cfgIncludes, relSources)
+    local cfgRoot = cfgIncludes and cfgIncludes[1] or nil
+    if not cfgRoot or cfgRoot == "" then return end
+    for _, rel in ipairs(relSources or {}) do
+        local d = util.dirname(tostring(rel):gsub("\\", "/"))
+        if d and d ~= "" and d ~= "." then
+            incDirs[#incDirs + 1] = util.join(cfgRoot, d)
+        end
+    end
 end
 
 local function formal_abi_for(ctx, macros, isCxx)
@@ -107,7 +145,7 @@ local function apply_header_patches(ctx, atomic, incDir, macros)
     local tags = {}
     for _, entry in ipairs(pDoc.patches or {}) do
         local pFile = util.join(incDir, entry.file)
-        atomic.patch_file_anchors(pFile, pFile, entry.rules or {}, { port = ctx.name })
+        atomic.patch_file_anchors(pFile, pFile, entry.rules or {}, { port = ctx.name, fs = ctx.fs })
         tags[#tags + 1] = entry.record_tag or entry.file
     end
     return tags
@@ -148,7 +186,7 @@ function M.config()
             ctx.fs.mkdirs(incDir)
             local incList = { incDir }
             for _, sub in ipairs(art.header_subdirs or {}) do
-                ctx.fs.copy(util.join(srcDir, sub), util.join(incDir, sub))
+                ctx.fs.copy_tree(util.join(srcDir, sub), util.join(incDir, sub))
                 incList[#incList + 1] = util.join(incDir, sub)
             end
             apply_header_patches(ctx, atomic, incDir, macros)
@@ -260,15 +298,28 @@ function M.atom()
             atomic.check_version_range(ctx.name, ver, macros.version_min, macros.version_max)
 
             local cfg = assert(ctx.dep(depsCfg.config), "E_UNDECLARED_PLUGIN_DEPENDENCY: missing " .. tostring(depsCfg.config))
-            local incDirs = util.deepcopy(cfg.includes or {})
-            local depLibs, depLibDirs = {}, {}
+            local incDirs = {}
+            -- Place external dependency include dirs (e.g. libb2 <blake2.h>, xxHash <xxhash.h>)
+            -- FIRST ahead of ANY 7zip/C dir (including sibling 7zip atoms that re-export cfg.includes!)
+            -- so case-insensitive filesystems (NTFS/APFS/DrvFs) never shadow <blake2.h> with 7zip's C/Blake2.h!
+            local familyPrefix = tostring(depsCfg.config or ""):match("^(.-/)[^/]+$") or ""
+            local internalIncDirs, depLibs, depLibDirs = {}, {}, {}
+            if cfg.includes and cfg.includes[1] then
+                internalIncDirs[#internalIncDirs + 1] = cfg.includes[1]
+            end
             for _, depId in ipairs(spec.deps or {}) do
                 local d = ctx.dep(depId)
                 if d then
-                    for _, i in ipairs(d.includes or {}) do incDirs[#incDirs + 1] = i end
+                    local isInternal = (familyPrefix ~= "" and util.startswith(tostring(depId), familyPrefix))
+                    local targetInc = isInternal and internalIncDirs or incDirs
+                    for _, i in ipairs(d.includes or {}) do targetInc[#targetInc + 1] = i end
                     for _, l in ipairs(d.libdirs or {}) do depLibDirs[#depLibDirs + 1] = l end
                     for _, n in ipairs(d.libs or {}) do depLibs[#depLibs + 1] = n end
                 end
+            end
+            for _, i in ipairs(internalIncDirs) do incDirs[#incDirs + 1] = i end
+            for idx = 2, #(cfg.includes or {}) do
+                incDirs[#incDirs + 1] = cfg.includes[idx]
             end
 
             local buildSources = {}
@@ -289,6 +340,7 @@ function M.atom()
                 for _, rel in ipairs(spec.sources or {}) do
                     buildSources[#buildSources + 1] = util.join(srcDir, rel)
                 end
+                append_source_header_dirs(incDirs, cfg.includes, spec.sources)
             end
 
             local libName = tostring(art.lib_prefix or "") .. atomName:gsub("%-", "_")
@@ -300,6 +352,7 @@ function M.atom()
                 link_dirs = util.uniq(depLibDirs),
                 link_libs = util.uniq(depLibs),
                 defines = resolve_defines(ctx, macros, spec.defines),
+                cflags = resolve_cflags(ctx, macros, spec.cflags),
                 allow_over_5_sources = (spec.allow_over_5_sources == true),
                 shared = false,
                 version = ver,
@@ -342,7 +395,7 @@ function M.atom()
             local defs = macros.abi_defaults or {}
             ctx.use(depsCfg.recipe)
             ctx.use(depsCfg.c_toolchain)
-            ctx.use(depsCfg.cmake)
+            ctx.use(depsCfg.cc)
             if not spec.bridge_file then
                 ctx.use(depsCfg.http_tar)
             end
@@ -430,15 +483,24 @@ function M.cli()
             for _, rel in ipairs(cliSpec.sources or {}) do
                 fullSources[#fullSources + 1] = util.join(srcDir, rel)
             end
-            local incDirs, libDirs, linkLibs, depKeys = {}, {}, {}, {}
+            local incDirs, libDirs, wholeArchiveLibs, linkLibs, depKeys = {}, {}, {}, {}, {}
+            local cfg = ctx.dep(depsCfg.config)
+            local libPref = tostring(art.lib_prefix or "")
             for _, d in ipairs(collect_ctx_deps(ctx)) do
                 if d.key then depKeys[#depKeys + 1] = d.key end
                 for _, i in ipairs(d.includes or {}) do incDirs[#incDirs + 1] = i end
                 for _, l in ipairs(d.libdirs or {}) do libDirs[#libDirs + 1] = l end
                 for _, n in ipairs(d.libs or {}) do
-                    local arc = atomic.find_dep_lib(d, { n }, { static_only = true })
-                    linkLibs[#linkLibs + 1] = arc or n
+                    local arc = atomic.find_dep_lib(d, { n }, { static_only = true, fs = ctx.fs })
+                    if arc and libPref ~= "" and tostring(n):sub(1, #libPref) == libPref then
+                        wholeArchiveLibs[#wholeArchiveLibs + 1] = arc
+                    else
+                        linkLibs[#linkLibs + 1] = arc or n
+                    end
                 end
+            end
+            if cfg then
+                append_source_header_dirs(incDirs, cfg.includes, cliSpec.sources)
             end
             local osName = (ctx.target_facts and ctx.target_facts.os) or defs.default_os
             for _, sl in ipairs((macros.system_libs or {})[osName] or {}) do
@@ -450,9 +512,11 @@ function M.cli()
                 sources = fullSources,
                 include_dirs = util.uniq(incDirs),
                 link_dirs = util.uniq(libDirs),
+                whole_archive_libs = util.uniq(wholeArchiveLibs),
                 link_libs = util.uniq(linkLibs),
                 dep_keys = util.uniq(depKeys),
                 defines = resolve_defines(ctx, macros, cliSpec.defines),
+                cflags = resolve_cflags(ctx, macros, cliSpec.cflags),
                 allow_over_5_sources = (cliSpec.allow_over_5_sources == true),
                 version = ver,
             })
@@ -484,7 +548,7 @@ function M.cli()
             local cliSpec = assert(atomsDoc.cli, "atoms.yaml missing cli section")
             ctx.use(depsCfg.recipe)
             ctx.use(depsCfg.c_toolchain)
-            ctx.use(depsCfg.cmake)
+            ctx.use(depsCfg.cc)
             ctx.use(depsCfg.http_tar)
             if not ctx.dep(depsCfg.config) then
                 error("E_UNDECLARED_PLUGIN_DEPENDENCY: cli requires " .. tostring(depsCfg.config))
