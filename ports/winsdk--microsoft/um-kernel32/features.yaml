@@ -15,5 +15,8 @@ modes:
     build_dependencies:
       - "plugins/acquire/source-acquire"
       - "plugins/acquire/7zip-archive"
+    consume_dependencies:
+      - "ports/winsdk--microsoft/shared-headers"
+      - "ports/winsdk--microsoft/ucrt-headers"
     runtime_dependencies: []
 features: {}

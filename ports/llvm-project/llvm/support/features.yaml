@@ -3,7 +3,7 @@ port: ports/llvm-project/llvm/support
 version: "23.1.7"
 version_range: "23.0.0..29.99.99"
 license: "Apache-2.0 WITH LLVM-exception"
-description: "LLVM 23.1.7 atomic library (LLVMSupport): LLVM core ADT, BLAKE3, filesystem, threading & stream support"
+description: "LLVM 23.1.7 atomic library (LLVMSupport): LLVM core ADT, filesystem, threading & stream support (zero vendored xxHash/BLAKE3/rpmalloc; external ports via dependencies & features)"
 abi_surface: cxx
 compat_ring: 0
 default_mode: source
@@ -20,5 +20,52 @@ modes:
     consume_dependencies:
       - "ports/llvm-project/llvm/config"
       - "ports/llvm-project/llvm/demangle"
-    runtime_dependencies: []
-features: {}
+      - "ports/xxhash--cyan4973/libxxhash"
+    runtime_dependencies:
+      - "ports/xxhash--cyan4973/libxxhash"
+features:
+  zlib:
+    default: false
+    description: "Enable zlib compression in LLVMSupport (LLVM_ENABLE_ZLIB=1)"
+    consume_requires: ["ports/zlib--madler/libz"]
+    runtime_requires: ["ports/zlib--madler/libz"]
+  zstd:
+    default: false
+    description: "Enable zstd compression in LLVMSupport (LLVM_ENABLE_ZSTD=1)"
+    consume_requires: ["ports/zstd--facebook/libzstd"]
+    runtime_requires: ["ports/zstd--facebook/libzstd"]
+  blake3:
+    default: false
+    description: "Enable external BLAKE3 hashing (LLVM_ENABLE_BLAKE3=1; zero vendored llvm/lib/Support/BLAKE3)"
+    consume_requires: ["ports/blake3--blake3-team/libblake3"]
+    runtime_requires: ["ports/blake3--blake3-team/libblake3"]
+  siphash:
+    default: false
+    description: "Enable external SipHash support (LLVM_ENABLE_SIPHASH=1)"
+    consume_requires: ["ports/siphash--veorq"]
+    runtime_requires: ["ports/siphash--veorq"]
+  z3:
+    default: false
+    description: "Enable Z3 SMT solver integration in LLVMSupport (LLVM_WITH_Z3=1)"
+    consume_requires: ["ports/z3--z3prover"]
+    runtime_requires: ["ports/z3--z3prover"]
+  libpfm:
+    default: false
+    description: "Enable libpfm hardware performance counter support (HAVE_LIBPFM=1)"
+    consume_requires: ["ports/libpfm--wcohen"]
+    runtime_requires: ["ports/libpfm--wcohen"]
+  icu:
+    default: false
+    description: "Enable ICU Unicode support (HAVE_ICU=1)"
+    consume_requires: ["ports/icu--unicode-org/icuuc"]
+    runtime_requires: ["ports/icu--unicode-org/icuuc"]
+  iconv:
+    default: false
+    description: "Enable iconv character-set conversion (HAVE_ICONV=1)"
+    consume_requires: ["ports/libiconv--gnu"]
+    runtime_requires: ["ports/libiconv--gnu"]
+  rpmalloc:
+    default: false
+    description: "Enable external rpmalloc allocator (LLVM_ENABLE_RPMALLOC=1; zero vendored llvm/lib/Support/rpmalloc)"
+    consume_requires: ["ports/rpmalloc--mjansson"]
+    runtime_requires: ["ports/rpmalloc--mjansson"]

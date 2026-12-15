@@ -24,6 +24,7 @@ modes:
       version_cmd: ["rc", "/?"]
       version_pattern: "(10%.0%.%d+)"
   binary:
+    when: { os: "windows" }
     scope: store
     portable: true
     mutates_host: false

@@ -20,5 +20,7 @@ modes:
       - "plugins/acquire/http-tar"
     consume_dependencies:
       - "ports/gcc--gnu/config"
-    runtime_dependencies: []
+      - "ports/gcc--gnu/libquadmath"
+    runtime_dependencies:
+      - "ports/gcc--gnu/libquadmath"
 features: {}

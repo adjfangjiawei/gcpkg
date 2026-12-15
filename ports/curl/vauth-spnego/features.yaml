@@ -24,7 +24,11 @@ modes:
         - "*/lib/curl_sspi.c"
         - "*/lib/http_negotiate.c"
         - "*/lib/krb5.c"
-    build_dependencies: ["plugins/acquire/http-tar", "plugins/systems/cmake", "plugins/toolchain/c-toolchain", "plugins/recipe"]
+    build_dependencies: ["plugins/acquire/http-tar", "plugins/toolchain/c-toolchain", "plugins/recipe"]
     consume_dependencies: ["ports/curl/config", "ports/curl/curlx", "ports/curl/vauth-basic"]
     runtime_dependencies: []
-features: {}
+features:
+  gssapi:
+    default: false
+    description: "Enable MIT Kerberos 5 / GSS-API Negotiate auth via standalone ports/krb5--mit"
+    runtime_requires: ["ports/krb5--mit"]

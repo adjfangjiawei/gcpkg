@@ -19,5 +19,17 @@ modes:
     build_dependencies:
       - "plugins/systems/cc[bootstrap]"
       - "plugins/acquire/http-tar"
+    consume_dependencies:
+      - "ports/llvm-project/llvm/config"
+      - "ports/llvm-project/llvm/support"
+      - "ports/llvm-project/llvm/binaryformat"
+      - "ports/llvm-project/llvm/codegen"
+      - "ports/llvm-project/llvm/debuginfo"
+      - "ports/llvm-project/llvm/mc"
+      - "ports/llvm-project/llvm/object"
+      - "ports/llvm-project/llvm/profiledata"
+      - "ports/llvm-project/llvm/target"
+      - "ports/llvm-project/llvm/targetparser"
+      - "ports/llvm-project/llvm/transforms"
     runtime_dependencies: []
 features: {}

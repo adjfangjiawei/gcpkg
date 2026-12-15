@@ -91,5 +91,12 @@ modes:
     build_dependencies:
       - "plugins/systems/cc[bootstrap]"
       - "plugins/acquire/http-tar"
-    runtime_dependencies: []
-features: {}
+    consume_dependencies:
+      - "ports/llvm-project/libcxxabi"
+    runtime_dependencies:
+      - "ports/llvm-project/libcxxabi"
+features:
+  boost_math:
+    default: false
+    description: "Optional Boost.Math special functions reference backend for libc++ testing/interop"
+    consume_requires: ["ports/boost--boostorg/math"]

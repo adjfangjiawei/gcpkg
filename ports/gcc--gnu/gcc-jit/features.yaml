@@ -20,5 +20,10 @@ modes:
       - "plugins/acquire/http-tar"
     consume_dependencies:
       - "ports/gcc--gnu/config"
+      - "ports/gcc--gnu/libiberty"
+      - "ports/gcc--gnu/libcpp"
+      - "ports/gcc--gnu/gcc-common"
+      - "ports/gcc--gnu/gcc-diagnostics"
+      - "ports/gcc--gnu/gcc-c-family"
     runtime_dependencies: []
 features: {}

@@ -24,4 +24,12 @@ modes:
       - "ports/llvm-project/llvm/option"
       - "ports/llvm-project/llvm/windowsmanifest"
     runtime_dependencies: []
-features: {}
+features:
+  libxml2:
+    default: false
+    description: "Enable full XML manifest merging in llvm-mt via libxml2"
+    consume_requires:
+      - "ports/llvm-project/llvm/windowsmanifest[libxml2]"
+      - "ports/libxml2--gnome"
+    runtime_requires:
+      - "ports/libxml2--gnome"

@@ -26,4 +26,23 @@ modes:
       - "ports/llvm-project/llvm/object"
       - "ports/llvm-project/llvm/passes"
     runtime_dependencies: []
-features: {}
+features:
+  zlib:
+    default: false
+    description: "Enable zlib-compressed debug sections in lld/ELF"
+    consume_requires:
+      - "ports/zlib--madler/libz"
+      - "ports/llvm-project/llvm/support[zlib]"
+    runtime_requires: ["ports/zlib--madler/libz"]
+  zstd:
+    default: false
+    description: "Enable zstd-compressed debug sections in lld/ELF"
+    consume_requires:
+      - "ports/zstd--facebook/libzstd"
+      - "ports/llvm-project/llvm/support[zstd]"
+    runtime_requires: ["ports/zstd--facebook/libzstd"]
+  vtune:
+    default: false
+    description: "Enable Intel VTune ITT instrumentation in lld/ELF"
+    consume_requires: ["ports/ittapi--intel"]
+    runtime_requires: ["ports/ittapi--intel"]

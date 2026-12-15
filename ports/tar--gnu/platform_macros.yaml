@@ -90,6 +90,25 @@ config_macros:
     HAVE_STRING_H: 1
     HAVE_SYS_STAT_H: 1
     HAVE_SYS_TYPES_H: 1
+    USE_ACL: false
+    HAVE_POSIX_ACLS: false
+    HAVE_ACL_LIBACL_H: false
+    HAVE_SELINUX_SELINUX_H: false
+    HAVE_SELINUX_CONTEXT_H: false
+    HAVE_ATTR_XATTR_H: false
+    HAVE_XATTRS: false
+    HAVE_ICONV: false
+    HAVE_ICONV_H: false
+    ENABLE_NLS: false
+    HAVE_LIBINTL_H: false
+    GZIP_PROGRAM: "\"gzip\""
+    BZIP2_PROGRAM: "\"bzip2\""
+    XZ_PROGRAM: "\"xz\""
+    ZSTD_PROGRAM: "\"zstd\""
+    LZIP_PROGRAM: "\"lzip\""
+    LZOP_PROGRAM: "\"lzop\""
+    LZMA_PROGRAM: "\"lzma\""
+    COMPRESS_PROGRAM: "\"compress\""
   posix:
     HAVE_UNISTD_H: 1
     HAVE_FCNTL_H: 1
@@ -118,6 +137,23 @@ config_macros:
     freebsd:
       HAVE_SYS_MTIO_H: 1
       HAVE_SYS_EXTATTR_H: 1
+feature_macros:
+  acl:
+    USE_ACL: 1
+    HAVE_POSIX_ACLS: 1
+    HAVE_ACL_LIBACL_H: 1
+  selinux:
+    HAVE_SELINUX_SELINUX_H: 1
+    HAVE_SELINUX_CONTEXT_H: 1
+  xattrs:
+    HAVE_XATTRS: 1
+    HAVE_ATTR_XATTR_H: 1
+  iconv:
+    HAVE_ICONV: 1
+    HAVE_ICONV_H: 1
+  nls:
+    ENABLE_NLS: 1
+    HAVE_LIBINTL_H: 1
 external:
   virtual_host_bin_dir: "/__gcpkg_sim__/host/tar/bin"
   any_of_binaries: ["gtar", "tar"]

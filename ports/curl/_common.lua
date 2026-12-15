@@ -236,7 +236,19 @@ local function first_inc(dep)
     return nil
 end
 
-local function collect_atom_sources(fs, libDir, atomName)
+local function collect_atom_sources(fs, libDir, atomName, activeFeatures)
+    local af = activeFeatures or {}
+    local extraAllowed = {}
+    if atomName == "vtls" then
+        if af.mbedtls then extraAllowed["vtls/mbedtls.c"] = true; extraAllowed["vtls/mbedtls_threadlock.c"] = true end
+        if af.wolfssl then extraAllowed["vtls/wolfssl.c"] = true end
+        if af.gnutls then extraAllowed["vtls/gtls.c"] = true end
+        if af.schannel then extraAllowed["vtls/schannel.c"] = true; extraAllowed["vtls/schannel_verify.c"] = true end
+        if af.sectransp then extraAllowed["vtls/sectransp.c"] = true end
+    elseif atomName == "vquic" then
+        if af["http3-ngtcp2"] then extraAllowed["vquic/curl_ngtcp2.c"] = true end
+        if af["http3-openssl"] then extraAllowed["vquic/curl_osslq.c"] = true end
+    end
     local out = {}
     local files = fs.walk_files(libDir) or {}
     table.sort(files)
@@ -250,6 +262,10 @@ local function collect_atom_sources(fs, libDir, atomName)
                 error("E_RECIPE_SOURCE_DRIFT: curl unclassified upstream source lib/" .. norm)
             end
             if owner == atomName then
+                if not (atomName == "vtls" and norm == "vtls/openssl.c" and af["no-openssl"] == true) then
+                    out[#out + 1] = util.join(libDir, norm)
+                end
+            elseif extraAllowed[norm] then
                 out[#out + 1] = util.join(libDir, norm)
             end
         end
@@ -273,6 +289,10 @@ function M.config()
             local srcDir = recipe.acquire_source(ctx)
             local pmRaw = yaml.parse(assert(fs.read(util.join(ctx.port_dir, "..", "platform_macros.yaml")))) or {}
             local macros = atomic.resolve_platform_macros(pmRaw.macros or {}, prof)
+            local af = ctx.active_features or {}
+            if af["no-ipv6"] ~= true then
+                macros.USE_IPV6 = 1
+            end
             local curlOs = string.format('"%s-unknown-%s"', tostring(prof.arch or "x86_64"), tostring(prof.os or "linux"))
             macros.OS = curlOs
             macros.CURL_OS = curlOs
@@ -428,6 +448,10 @@ function M.config()
             if posix then merge(m.posix) end
             if type(m.os) == "table" then merge(m.os[osName]) end
             if type(m.bits) == "table" then merge(m.bits[bits]) end
+            local af = ctx.active_features or {}
+            if af["no-ipv6"] ~= true then
+                macros.USE_IPV6 = 1
+            end
             macros.OS = string.format('"%s-unknown-%s"', arch, osName)
             macros.CURL_OS = macros.OS
 
@@ -476,35 +500,99 @@ function M.atom(spec)
 
             local cfgDep = assert(ctx.dep("ports/curl/config"), "missing ports/curl/config")
             local srcDir = recipe.acquire_source(ctx)
-            local sources = collect_atom_sources(fs, util.join(srcDir, "lib"), spec.atom_name)
+            local af = ctx.active_features or {}
+            local sources = collect_atom_sources(fs, util.join(srcDir, "lib"), spec.atom_name, af)
 
             -- Put privInc FIRST so patched ABI-invariant `urldata.h` and `curl_config.h` shadow raw src/lib!
             local privInc = util.join(cfgDep.prefix, "share", "curl-internal")
             local pubInc = util.join(cfgDep.prefix, "include")
             local incDirs = { privInc, pubInc, util.join(srcDir, "lib"), util.join(srcDir, "include") }
             local defs = { "HAVE_CONFIG_H", "BUILDING_LIBCURL", "CURL_STATICLIB" }
+            if af["no-ipv6"] == true then defs[#defs + 1] = "USE_IPV6=0" end
 
-            -- Feature-scoped defines ONLY on the exact atom owning that feature (§7.0.2)
+            -- Feature-scoped defines ONLY on the exact atom owning that feature (§7.0.2).
+            -- Explicitly disable unrequested third-party backends so ZERO host headers (<ldap.h>, <gssapi.h>, etc.) leak in!
             local sslDep = ctx.dep("ports/openssl/ssl")
             local cryptoDep = ctx.dep("ports/openssl/crypto")
+            local mbedDep = ctx.dep("ports/mbedtls--mbed-tls")
+            local wolfDep = ctx.dep("ports/wolfssl--wolfssl")
+            local gnutlsDep = ctx.dep("ports/gnutls--gnu")
             local ngDep = ctx.dep("ports/nghttp2/libnghttp2") or ctx.dep("ports/nghttp2")
+            local ngtcp2Dep = ctx.dep("ports/ngtcp2--ngtcp2")
+            local nghttp3Dep = ctx.dep("ports/nghttp3--ngtcp2")
             local sshDep = ctx.dep("ports/libssh2/lib") or ctx.dep("ports/libssh2")
             local zDep = ctx.dep("ports/zlib--madler/libz") or ctx.dep("ports/zlib--madler")
             local zstdDep = ctx.dep("ports/zstd--facebook/libzstd") or ctx.dep("ports/zstd--facebook")
+            local brotliDep = ctx.dep("ports/brotli--google/libbrotlidec") or ctx.dep("ports/brotli--google")
+            local caresDep = ctx.dep("ports/c-ares--c-ares")
+            local idn2Dep = ctx.dep("ports/libidn2--gnu")
+            local pslDep = ctx.dep("ports/libpsl--rockdaboot")
+            local ldapDep = ctx.dep("ports/openldap--openldap")
+            local krb5Dep = ctx.dep("ports/krb5--mit")
+            local gsaslDep = ctx.dep("ports/libgsasl--gnu")
+            local rtmpDep = ctx.dep("ports/rtmpdump--mplayerhq")
 
-            if spec.atom_name == "vtls" and sslDep then
-                defs[#defs + 1] = "USE_OPENSSL"
-                defs[#defs + 1] = "USE_SSL"
-                local si = first_inc(sslDep); if si then incDirs[#incDirs + 1] = si end
-                local ci = first_inc(cryptoDep); if ci then incDirs[#incDirs + 1] = ci end
+            if not ldapDep then
+                defs[#defs + 1] = "CURL_DISABLE_LDAP=1"
+                defs[#defs + 1] = "CURL_DISABLE_LDAPS=1"
+            end
+            if not krb5Dep and prof.os ~= "windows" then
+                defs[#defs + 1] = "CURL_DISABLE_KERBEROS_AUTH=1"
+                defs[#defs + 1] = "CURL_DISABLE_NEGOTIATE_AUTH=1"
+            end
+            if af["no-websockets"] == true then
+                defs[#defs + 1] = "CURL_DISABLE_WEBSOCKETS=1"
+            end
+
+            if spec.atom_name == "vtls" then
+                if sslDep and af["no-openssl"] ~= true then
+                    defs[#defs + 1] = "USE_OPENSSL"
+                    defs[#defs + 1] = "USE_SSL"
+                    local si = first_inc(sslDep); if si then incDirs[#incDirs + 1] = si end
+                    local ci = first_inc(cryptoDep); if ci then incDirs[#incDirs + 1] = ci end
+                elseif mbedDep and af.mbedtls then
+                    defs[#defs + 1] = "USE_MBEDTLS"
+                    defs[#defs + 1] = "USE_SSL"
+                    local mi = first_inc(mbedDep); if mi then incDirs[#incDirs + 1] = mi end
+                elseif wolfDep and af.wolfssl then
+                    defs[#defs + 1] = "USE_WOLFSSL"
+                    defs[#defs + 1] = "USE_SSL"
+                    local wi = first_inc(wolfDep); if wi then incDirs[#incDirs + 1] = wi end
+                elseif gnutlsDep and af.gnutls then
+                    defs[#defs + 1] = "USE_GNUTLS"
+                    defs[#defs + 1] = "USE_SSL"
+                    local gi = first_inc(gnutlsDep); if gi then incDirs[#incDirs + 1] = gi end
+                elseif af.schannel and prof.os == "windows" then
+                    defs[#defs + 1] = "USE_SCHANNEL"
+                    defs[#defs + 1] = "USE_SSL"
+                elseif af.sectransp and prof.os == "macos" then
+                    defs[#defs + 1] = "USE_SECTRANSP"
+                    defs[#defs + 1] = "USE_SSL"
+                end
             elseif spec.atom_name == "vssh" and sshDep then
                 defs[#defs + 1] = "USE_LIBSSH2"
                 defs[#defs + 1] = "USE_SSH"
                 local shi = first_inc(sshDep); if shi then incDirs[#incDirs + 1] = shi end
-            elseif spec.atom_name == "proto-http" and ngDep then
-                defs[#defs + 1] = "USE_NGHTTP2"
-                defs[#defs + 1] = "USE_HTTP2"
-                local ni = first_inc(ngDep); if ni then incDirs[#incDirs + 1] = ni end
+            elseif spec.atom_name == "proto-http" then
+                if ngDep then
+                    defs[#defs + 1] = "USE_NGHTTP2"
+                    defs[#defs + 1] = "USE_HTTP2"
+                    local ni = first_inc(ngDep); if ni then incDirs[#incDirs + 1] = ni end
+                end
+            elseif spec.atom_name == "vquic" then
+                if ngtcp2Dep and nghttp3Dep and af["http3-ngtcp2"] then
+                    defs[#defs + 1] = "USE_NGTCP2"
+                    defs[#defs + 1] = "USE_NGHTTP3"
+                    defs[#defs + 1] = "USE_HTTP3"
+                    local i1 = first_inc(ngtcp2Dep); if i1 then incDirs[#incDirs + 1] = i1 end
+                    local i2 = first_inc(nghttp3Dep); if i2 then incDirs[#incDirs + 1] = i2 end
+                elseif nghttp3Dep and sslDep and af["http3-openssl"] then
+                    defs[#defs + 1] = "USE_OPENSSL_QUIC"
+                    defs[#defs + 1] = "USE_NGHTTP3"
+                    defs[#defs + 1] = "USE_HTTP3"
+                    local i1 = first_inc(nghttp3Dep); if i1 then incDirs[#incDirs + 1] = i1 end
+                    local i2 = first_inc(sslDep); if i2 then incDirs[#incDirs + 1] = i2 end
+                end
             elseif spec.atom_name == "encoding" then
                 if zDep then
                     defs[#defs + 1] = "HAVE_LIBZ"
@@ -514,12 +602,44 @@ function M.atom(spec)
                     defs[#defs + 1] = "HAVE_ZSTD"
                     local zsi = first_inc(zstdDep); if zsi then incDirs[#incDirs + 1] = zsi end
                 end
-            elseif spec.atom_name == "proxy" and ngDep then
-                defs[#defs + 1] = "USE_NGHTTP2"
-                defs[#defs + 1] = "USE_HTTP2"
-                local ni = first_inc(ngDep); if ni then incDirs[#incDirs + 1] = ni end
+                if brotliDep then
+                    defs[#defs + 1] = "HAVE_BROTLI"
+                    local bi = first_inc(brotliDep); if bi then incDirs[#incDirs + 1] = bi end
+                end
+            elseif spec.atom_name == "vdns" and caresDep then
+                defs[#defs + 1] = "USE_ARES"
+                local ci = first_inc(caresDep); if ci then incDirs[#incDirs + 1] = ci end
+            elseif spec.atom_name == "urlapi" and idn2Dep then
+                defs[#defs + 1] = "USE_LIBIDN2"
+                local ii = first_inc(idn2Dep); if ii then incDirs[#incDirs + 1] = ii end
+            elseif spec.atom_name == "cookie" and pslDep then
+                defs[#defs + 1] = "USE_LIBPSL"
+                local pi = first_inc(pslDep); if pi then incDirs[#incDirs + 1] = pi end
+            elseif spec.atom_name == "proto-ldap" and ldapDep then
+                defs[#defs + 1] = "USE_OPENLDAP"
+                local li = first_inc(ldapDep); if li then incDirs[#incDirs + 1] = li end
+            elseif spec.atom_name == "vauth-spnego" and krb5Dep then
+                defs[#defs + 1] = "HAVE_GSSAPI"
+                defs[#defs + 1] = "HAVE_GSSGNU"
+                local ki = first_inc(krb5Dep); if ki then incDirs[#incDirs + 1] = ki end
+            elseif spec.atom_name == "vauth-sasl" and gsaslDep then
+                defs[#defs + 1] = "USE_GSASL"
+                local gi = first_inc(gsaslDep); if gi then incDirs[#incDirs + 1] = gi end
+            elseif spec.atom_name == "proto-rtsp" and rtmpDep then
+                defs[#defs + 1] = "USE_LIBRTMP"
+                local ri = first_inc(rtmpDep); if ri then incDirs[#incDirs + 1] = ri end
+            elseif spec.atom_name == "proxy" then
+                if ngDep then
+                    defs[#defs + 1] = "USE_NGHTTP2"
+                    defs[#defs + 1] = "USE_HTTP2"
+                    local ni = first_inc(ngDep); if ni then incDirs[#incDirs + 1] = ni end
+                end
+                if krb5Dep then
+                    defs[#defs + 1] = "HAVE_GSSAPI"
+                    local ki = first_inc(krb5Dep); if ki then incDirs[#incDirs + 1] = ki end
+                end
             elseif spec.atom_name == "rand" or spec.atom_name == "vauth-basic" or spec.atom_name == "vauth-ntlm" then
-                if cryptoDep then
+                if cryptoDep and af["no-openssl"] ~= true then
                     defs[#defs + 1] = "USE_OPENSSL"
                     defs[#defs + 1] = "USE_SSL"
                     local ci = first_inc(cryptoDep); if ci then incDirs[#incDirs + 1] = ci end
@@ -633,8 +753,11 @@ function M.libcurl()
             local pubInc = util.join(cfgDep.prefix, "include")
 
             local glueIncDirs = { privInc, pubInc, util.join(srcDir, "lib"), util.join(srcDir, "include") }
+            local af = ctx.active_features or {}
             local glueDefs = { "HAVE_CONFIG_H", "BUILDING_LIBCURL" }
             if (not isShared) and prof.os == "windows" then glueDefs[#glueDefs + 1] = "CURL_STATICLIB" end
+            if af["no-websockets"] == true then glueDefs[#glueDefs + 1] = "CURL_DISABLE_WEBSOCKETS=1" end
+            if af["no-ipv6"] == true then glueDefs[#glueDefs + 1] = "USE_IPV6=0" end
 
             local extLibs, rpathDeps, findDeps, linkTargets, pcReqs = {}, {}, {}, {}, {}
             local function add_ext(dep, libNames, defPkg, defTgt, defPc)
@@ -659,23 +782,74 @@ function M.libcurl()
 
             local sslDep = ctx.dep("ports/openssl/ssl")
             local cryptoDep = ctx.dep("ports/openssl/crypto")
+            local mbedDep = ctx.dep("ports/mbedtls--mbed-tls")
+            local wolfDep = ctx.dep("ports/wolfssl--wolfssl")
+            local gnutlsDep = ctx.dep("ports/gnutls--gnu")
             local ngDep = ctx.dep("ports/nghttp2/libnghttp2") or ctx.dep("ports/nghttp2")
+            local ngtcp2Dep = ctx.dep("ports/ngtcp2--ngtcp2")
+            local nghttp3Dep = ctx.dep("ports/nghttp3--ngtcp2")
             local sshDep = ctx.dep("ports/libssh2/lib") or ctx.dep("ports/libssh2")
             local zDep = ctx.dep("ports/zlib--madler/libz") or ctx.dep("ports/zlib--madler")
             local zstdDep = ctx.dep("ports/zstd--facebook/libzstd") or ctx.dep("ports/zstd--facebook")
+            local brotliDep = ctx.dep("ports/brotli--google/libbrotlidec") or ctx.dep("ports/brotli--google")
+            local caresDep = ctx.dep("ports/c-ares--c-ares")
+            local idn2Dep = ctx.dep("ports/libidn2--gnu")
+            local pslDep = ctx.dep("ports/libpsl--rockdaboot")
+            local ldapDep = ctx.dep("ports/openldap--openldap")
+            local krb5Dep = ctx.dep("ports/krb5--mit")
+            local gsaslDep = ctx.dep("ports/libgsasl--gnu")
+            local rtmpDep = ctx.dep("ports/rtmpdump--mplayerhq")
 
-            if sslDep then
+            if not ldapDep then
+                glueDefs[#glueDefs + 1] = "CURL_DISABLE_LDAP=1"
+                glueDefs[#glueDefs + 1] = "CURL_DISABLE_LDAPS=1"
+            end
+            if not krb5Dep and prof.os ~= "windows" then
+                glueDefs[#glueDefs + 1] = "CURL_DISABLE_KERBEROS_AUTH=1"
+                glueDefs[#glueDefs + 1] = "CURL_DISABLE_NEGOTIATE_AUTH=1"
+            end
+            if sslDep and af["no-openssl"] ~= true then
                 glueDefs[#glueDefs + 1] = "USE_OPENSSL"
                 glueDefs[#glueDefs + 1] = "USE_SSL"
                 add_ext(sslDep, { "ssl" }, "OpenSSLSSL", "OpenSSL::SSL", "libssl")
+            elseif mbedDep and af.mbedtls then
+                glueDefs[#glueDefs + 1] = "USE_MBEDTLS"
+                glueDefs[#glueDefs + 1] = "USE_SSL"
+                add_ext(mbedDep, { "mbedtls" }, "MbedTLS", "MbedTLS::mbedtls", "mbedtls")
+            elseif wolfDep and af.wolfssl then
+                glueDefs[#glueDefs + 1] = "USE_WOLFSSL"
+                glueDefs[#glueDefs + 1] = "USE_SSL"
+                add_ext(wolfDep, { "wolfssl" }, "WolfSSL", "WolfSSL::wolfssl", "wolfssl")
+            elseif gnutlsDep and af.gnutls then
+                glueDefs[#glueDefs + 1] = "USE_GNUTLS"
+                glueDefs[#glueDefs + 1] = "USE_SSL"
+                add_ext(gnutlsDep, { "gnutls" }, "GnuTLS", "GnuTLS::GnuTLS", "gnutls")
+            elseif af.schannel and prof.os == "windows" then
+                glueDefs[#glueDefs + 1] = "USE_SCHANNEL"
+                glueDefs[#glueDefs + 1] = "USE_SSL"
+            elseif af.sectransp and prof.os == "macos" then
+                glueDefs[#glueDefs + 1] = "USE_SECTRANSP"
+                glueDefs[#glueDefs + 1] = "USE_SSL"
             end
-            if cryptoDep then
+            if cryptoDep and af["no-openssl"] ~= true then
                 add_ext(cryptoDep, { "crypto" }, "OpenSSLCrypto", "OpenSSL::Crypto", "libcrypto")
             end
             if ngDep then
                 glueDefs[#glueDefs + 1] = "USE_NGHTTP2"
                 glueDefs[#glueDefs + 1] = "USE_HTTP2"
                 add_ext(ngDep, { "nghttp2" }, "nghttp2", "nghttp2::nghttp2", "libnghttp2")
+            end
+            if ngtcp2Dep and nghttp3Dep and af["http3-ngtcp2"] then
+                glueDefs[#glueDefs + 1] = "USE_NGTCP2"
+                glueDefs[#glueDefs + 1] = "USE_NGHTTP3"
+                glueDefs[#glueDefs + 1] = "USE_HTTP3"
+                add_ext(ngtcp2Dep, { "ngtcp2" }, "ngtcp2", "ngtcp2::ngtcp2", "libngtcp2")
+                add_ext(nghttp3Dep, { "nghttp3" }, "nghttp3", "nghttp3::nghttp3", "libnghttp3")
+            elseif nghttp3Dep and sslDep and af["http3-openssl"] then
+                glueDefs[#glueDefs + 1] = "USE_OPENSSL_QUIC"
+                glueDefs[#glueDefs + 1] = "USE_NGHTTP3"
+                glueDefs[#glueDefs + 1] = "USE_HTTP3"
+                add_ext(nghttp3Dep, { "nghttp3" }, "nghttp3", "nghttp3::nghttp3", "libnghttp3")
             end
             if sshDep then
                 glueDefs[#glueDefs + 1] = "USE_LIBSSH2"
@@ -689,6 +863,38 @@ function M.libcurl()
             if zstdDep then
                 glueDefs[#glueDefs + 1] = "HAVE_ZSTD"
                 add_ext(zstdDep, { "zstd" }, "zstd", "zstd::libzstd", "libzstd")
+            end
+            if brotliDep then
+                glueDefs[#glueDefs + 1] = "HAVE_BROTLI"
+                add_ext(brotliDep, { "brotlidec" }, "Brotli", "Brotli::decoder", "libbrotlidec")
+            end
+            if caresDep then
+                glueDefs[#glueDefs + 1] = "USE_ARES"
+                add_ext(caresDep, { "cares" }, "c-ares", "c-ares::cares", "libcares")
+            end
+            if idn2Dep then
+                glueDefs[#glueDefs + 1] = "USE_LIBIDN2"
+                add_ext(idn2Dep, { "idn2" }, "libidn2", "libidn2::libidn2", "libidn2")
+            end
+            if pslDep then
+                glueDefs[#glueDefs + 1] = "USE_LIBPSL"
+                add_ext(pslDep, { "psl" }, "libpsl", "libpsl::libpsl", "libpsl")
+            end
+            if ldapDep then
+                glueDefs[#glueDefs + 1] = "USE_OPENLDAP"
+                add_ext(ldapDep, { "ldap" }, "OpenLDAP", "OpenLDAP::ldap", "ldap")
+            end
+            if krb5Dep then
+                glueDefs[#glueDefs + 1] = "HAVE_GSSAPI"
+                add_ext(krb5Dep, { "gssapi_krb5" }, "KRB5", "KRB5::gssapi_krb5", "krb5-gssapi")
+            end
+            if gsaslDep then
+                glueDefs[#glueDefs + 1] = "USE_GSASL"
+                add_ext(gsaslDep, { "gsasl" }, "libgsasl", "libgsasl::gsasl", "libgsasl")
+            end
+            if rtmpDep then
+                glueDefs[#glueDefs + 1] = "USE_LIBRTMP"
+                add_ext(rtmpDep, { "rtmp" }, "librtmp", "librtmp::rtmp", "librtmp")
             end
 
             -- §7.0.4 Patch `lib/url.c` in isolated work dir to strip disabled protocol handlers

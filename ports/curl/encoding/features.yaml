@@ -16,19 +16,23 @@ modes:
       sha256: "c261a4db579b289a7501565497658bbd52d3138fdbaccf1490fa918129ab45bc"
       strip: 1
       extract_paths: ["*/lib/content_encoding.c"]
-    build_dependencies: ["plugins/acquire/http-tar", "plugins/systems/cmake", "plugins/toolchain/c-toolchain", "plugins/recipe"]
+    build_dependencies: ["plugins/acquire/http-tar", "plugins/toolchain/c-toolchain", "plugins/recipe"]
     consume_dependencies: ["ports/curl/config", "ports/curl/curlx", "ports/curl/transfer"]
     runtime_dependencies: []
 features:
   zlib:
-    default: true
+    default: false
     conflicts: ["no-zlib"]
     description: "Enable gzip/deflate decoding via ports/zlib--madler/libz"
     runtime_requires: ["ports/zlib--madler/libz"]
-  no-zlib: { default: false, conflicts: ["zlib"], description: "Disable gzip/deflate decoding" }
+  no-zlib: { default: true, conflicts: ["zlib"], description: "Disable gzip/deflate decoding" }
   zstd:
-    default: true
+    default: false
     conflicts: ["no-zstd"]
     description: "Enable zstd decoding via ports/zstd--facebook/libzstd"
     runtime_requires: ["ports/zstd--facebook/libzstd"]
-  no-zstd: { default: false, conflicts: ["zstd"], description: "Disable zstd decoding" }
+  no-zstd: { default: true, conflicts: ["zstd"], description: "Disable zstd decoding" }
+  brotli:
+    default: false
+    description: "Enable Brotli content-encoding via standalone ports/brotli--google/libbrotlidec"
+    runtime_requires: ["ports/brotli--google/libbrotlidec"]

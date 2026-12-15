@@ -49,6 +49,11 @@ modes:
       - "ports/msvc--microsoft/stl-static-lib"
       - "ports/msvc--microsoft/redist-vcruntime"
       - "ports/msvc--microsoft/redist-msvcp"
+      - "ports/winsdk--microsoft/ucrt-headers"
+      - "ports/winsdk--microsoft/ucrt-dynamic"
+      - "ports/winsdk--microsoft/ucrt-static"
+      - "ports/winsdk--microsoft/shared-headers"
+      - "ports/winsdk--microsoft/um-kernel32"
   winget:
     when: { os: "windows" }
     scope: system
@@ -56,7 +61,10 @@ modes:
     mutates_host: true
     build_dependencies: ["plugins/channels/winget"]
     runtime_dependencies: []
-    channel: { provider: "plugins/channels/winget", package: "Microsoft.VisualStudio.2022.BuildTools" }
+    channel:
+      provider: "plugins/channels/winget"
+      package: "Microsoft.VisualStudio.2022.BuildTools"
+      override: "--add Microsoft.VisualStudio.Workload.VCTools --includeRecommended --quiet --wait --norestart"
   choco:
     when: { os: "windows" }
     scope: system
@@ -64,7 +72,10 @@ modes:
     mutates_host: true
     build_dependencies: ["plugins/channels/choco"]
     runtime_dependencies: []
-    channel: { provider: "plugins/channels/choco", package: "visualstudio2022buildtools" }
+    channel:
+      provider: "plugins/channels/choco"
+      package: "visualstudio2022buildtools"
+      package_parameters: "--add Microsoft.VisualStudio.Workload.VCTools --includeRecommended --quiet --wait --norestart"
 
 features:
   stl-modern:

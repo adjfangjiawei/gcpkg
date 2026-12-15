@@ -4,7 +4,7 @@ version: "16.2.0"
 version_range: "10.0.0..19.99.99"
 license: "GPL-3.0-or-later WITH GCC-exception-3.1"
 homepage: "https://gcc.gnu.org"
-description: "GNU GCC 16.2.0 compiler & runtime umbrella — 57 functional-point atoms, Stage-0 external, Store source & 9 OS channels"
+description: "GNU GCC 16.2.0 compiler & runtime umbrella — 56 functional-point atoms (zero vendored binutils/zlib/libffi/intl), Stage-0 external, Store source & 9 OS channels"
 abi_surface: tool
 compat_ring: 0
 exports_link_artifacts: false
@@ -37,7 +37,6 @@ modes:
       - "ports/gcc--gnu/gcc-cp"
       - "ports/gcc--gnu/libgcc"
       - "ports/gcc--gnu/libstdc++"
-      - "ports/gcc--gnu/binutils-wrap"
   apt:
     when: { os: "linux" }
     scope: system
@@ -154,3 +153,37 @@ features:
       - "ports/gcc--gnu/gcc-rust"
       - "ports/gcc--gnu/gcc-cobol"
       - "ports/gcc--gnu/gcc-algol68"
+  binutils:
+    default: false
+    description: "Pair GCC with standalone GNU Binutils (ld.bfd/as/ar/nm/objcopy/objdump/readelf) via ports/binutils--gnu"
+    runtime_requires: ["ports/binutils--gnu"]
+  gmp-mpfr-mpc:
+    default: false
+    description: "Link standalone GMP, MPFR & MPC host arithmetic libraries required for full GCC source bootstrap"
+    consume_requires: ["ports/gmp--gnu", "ports/mpfr--gnu", "ports/mpc--gnu"]
+    runtime_requires: ["ports/gmp--gnu", "ports/mpfr--gnu", "ports/mpc--gnu"]
+  zlib:
+    default: false
+    description: "Link standalone zlib (--with-system-zlib; zero vendored gcc/zlib)"
+    consume_requires: ["ports/zlib--madler/libz"]
+    runtime_requires: ["ports/zlib--madler/libz"]
+  graphite:
+    default: false
+    description: "Enable Graphite polyhedral loop optimizations via standalone ISL (--with-isl)"
+    consume_requires: ["ports/isl--repo-or-cz"]
+    runtime_requires: ["ports/isl--repo-or-cz"]
+  zstd:
+    default: false
+    description: "Enable zstd-compressed LTO bytecode via standalone libzstd (--with-zstd)"
+    consume_requires: ["ports/zstd--facebook/libzstd"]
+    runtime_requires: ["ports/zstd--facebook/libzstd"]
+  nls:
+    default: false
+    description: "Enable Native Language Support via standalone GNU gettext (zero vendored gcc/intl)"
+    consume_requires: ["ports/gettext--gnu"]
+    runtime_requires: ["ports/gettext--gnu"]
+  iconv:
+    default: false
+    description: "Enable character-set conversion via standalone GNU libiconv"
+    consume_requires: ["ports/libiconv--gnu"]
+    runtime_requires: ["ports/libiconv--gnu"]

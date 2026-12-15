@@ -68,4 +68,29 @@ modes:
       - "ports/tar--gnu/rtapelib"
       - "ports/tar--gnu/xattr-at"
     runtime_dependencies: []
-features: {}
+features:
+  acl:
+    default: false
+    description: "Link standalone POSIX ACL library (ports/acl--savannah)"
+    consume_requires: ["ports/acl--savannah"]
+    runtime_requires: ["ports/acl--savannah"]
+  selinux:
+    default: false
+    description: "Link standalone libselinux (ports/libselinux--selinuxproject)"
+    consume_requires: ["ports/libselinux--selinuxproject"]
+    runtime_requires: ["ports/libselinux--selinuxproject"]
+  xattrs:
+    default: false
+    description: "Link standalone libattr extended attributes (ports/attr--savannah)"
+    consume_requires: ["ports/attr--savannah"]
+    runtime_requires: ["ports/attr--savannah"]
+  iconv:
+    default: false
+    description: "Link standalone GNU libiconv (ports/libiconv--gnu)"
+    consume_requires: ["ports/libiconv--gnu"]
+    runtime_requires: ["ports/libiconv--gnu"]
+  nls:
+    default: false
+    description: "Link standalone GNU gettext libintl (ports/gettext--gnu)"
+    consume_requires: ["ports/gettext--gnu"]
+    runtime_requires: ["ports/gettext--gnu"]

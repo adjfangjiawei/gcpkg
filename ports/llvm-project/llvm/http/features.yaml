@@ -22,4 +22,25 @@ modes:
       - "ports/llvm-project/llvm/config"
       - "ports/llvm-project/llvm/support"
     runtime_dependencies: []
-features: {}
+features:
+  curl:
+    default: false
+    description: "Enable libcurl HTTP client backend (LLVM_ENABLE_CURL=1) via ports/curl/libcurl"
+    consume_requires:
+      - "ports/curl/libcurl"
+    runtime_requires:
+      - "ports/curl/libcurl"
+  httplib:
+    default: false
+    description: "Enable cpp-httplib HTTP server backend (LLVM_ENABLE_HTTPLIB=1) via standalone ports/cpp-httplib--yhirose"
+    consume_requires:
+      - "ports/cpp-httplib--yhirose"
+  openssl:
+    default: false
+    description: "Enable HTTPS/TLS support for cpp-httplib via standalone OpenSSL ports"
+    consume_requires:
+      - "ports/openssl/ssl"
+      - "ports/openssl/crypto"
+    runtime_requires:
+      - "ports/openssl/ssl"
+      - "ports/openssl/crypto"

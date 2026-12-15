@@ -67,6 +67,10 @@ local function resolve_config_macros(ctx, macros)
     if tgt.posix ~= false and osName ~= "windows" then apply(cm.posix) end
     if type(cm.os) == "table" then apply(cm.os[osName]) end
     if type(cm.libc) == "table" then apply(cm.libc[libc]) end
+    local af = ctx.active_features or {}
+    for fname, fmap in pairs(macros.feature_macros or {}) do
+        if af[fname] == true then apply(fmap) end
+    end
     return out
 end
 
@@ -170,11 +174,17 @@ function M.config()
             local src = macros.source or {}
             local art = macros.artifacts or {}
             local ht = ctx.use(depsCfg.http_tar)
-            local srcDir = ht.acquire(ctx, {
+            local srcDir = ht.prepare({
                 url = src.url,
                 sha256 = src.sha256,
                 strip = src.strip,
                 extract_paths = src.config_extract_paths,
+            }, ctx.src_dir, {
+                scope = ctx,
+                fs = ctx.fs,
+                offline = ctx.offline,
+                cache_dir = ctx.cache_dir,
+                log = ctx.log,
             })
             local incRoot = util.join(ctx.prefix, "include", art.include_subdir)
             ctx.fs.mkdirs(util.join(incRoot, "src"))
@@ -272,11 +282,17 @@ function M.atom()
             local cfg = assert(ctx.dep(depsCfg.config), "missing " .. tostring(depsCfg.config))
             verify_required_deps(ctx, spec.deps, name)
 
-            local srcDir = ht.acquire(ctx, {
+            local srcDir = ht.prepare({
                 url = src.url,
                 sha256 = src.sha256,
                 strip = src.strip,
                 extract_paths = spec.sources,
+            }, ctx.src_dir, {
+                scope = ctx,
+                fs = ctx.fs,
+                offline = ctx.offline,
+                cache_dir = ctx.cache_dir,
+                log = ctx.log,
             })
             local fullSrcs = {}
             for _, rel in ipairs(spec.sources or {}) do fullSrcs[#fullSrcs + 1] = util.join(srcDir, rel) end
@@ -370,11 +386,17 @@ local function make_exe_role(roleKey, exeField)
             local cfg = assert(ctx.dep(depsCfg.config), "missing " .. tostring(depsCfg.config))
             local libDirs, libs = collect_link_inputs(ctx, spec.deps)
 
-            local srcDir = ht.acquire(ctx, {
+            local srcDir = ht.prepare({
                 url = src.url,
                 sha256 = src.sha256,
                 strip = src.strip,
                 extract_paths = spec.sources,
+            }, ctx.src_dir, {
+                scope = ctx,
+                fs = ctx.fs,
+                offline = ctx.offline,
+                cache_dir = ctx.cache_dir,
+                log = ctx.log,
             })
             local fullSrcs = {}
             for _, rel in ipairs(spec.sources or {}) do fullSrcs[#fullSrcs + 1] = util.join(srcDir, rel) end

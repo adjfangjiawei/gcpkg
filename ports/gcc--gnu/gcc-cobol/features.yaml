@@ -21,5 +21,14 @@ modes:
       - "plugins/acquire/http-tar"
     consume_dependencies:
       - "ports/gcc--gnu/config"
+      - "ports/gcc--gnu/libiberty"
+      - "ports/gcc--gnu/libcpp"
+      - "ports/gcc--gnu/gcc-common"
+      - "ports/gcc--gnu/gcc-diagnostics"
     runtime_dependencies: []
-features: {}
+features:
+  libxml2:
+    default: false
+    description: "Enable COBOL XML PARSE/GENERATE support via standalone libxml2"
+    consume_requires: ["ports/libxml2--gnome"]
+    runtime_requires: ["ports/libxml2--gnome"]

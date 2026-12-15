@@ -27,7 +27,7 @@ modes:
         - "*/lib/headers.c"
         - "*/lib/curl_range.c"
         - "*/lib/getinfo.c"
-    build_dependencies: ["plugins/acquire/http-tar", "plugins/systems/cmake", "plugins/toolchain/c-toolchain", "plugins/recipe"]
+    build_dependencies: ["plugins/acquire/http-tar", "plugins/toolchain/c-toolchain", "plugins/recipe"]
     consume_dependencies: ["ports/curl/config", "ports/curl/curlx", "ports/curl/containers", "ports/curl/cfilters"]
     runtime_dependencies: []
 features: {}

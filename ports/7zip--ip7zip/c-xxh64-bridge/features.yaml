@@ -21,5 +21,6 @@ modes:
       - "ports/7zip--ip7zip/c-platform"
       - port: "ports/xxhash--cyan4973/xxh64"
         visibility: public
-    runtime_dependencies: []
+    runtime_dependencies:
+      - "ports/xxhash--cyan4973/xxh64"
 features: {}

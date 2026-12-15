@@ -25,7 +25,16 @@ modes:
         - "*/lib/sha256.c"
         - "*/lib/curl_sha512_256.c"
         - "*/lib/curl_des.c"
-    build_dependencies: ["plugins/acquire/http-tar", "plugins/systems/cmake", "plugins/toolchain/c-toolchain", "plugins/recipe"]
+    build_dependencies: ["plugins/acquire/http-tar", "plugins/toolchain/c-toolchain", "plugins/recipe"]
     consume_dependencies: ["ports/curl/config", "ports/curl/curlx"]
-    runtime_dependencies: ["ports/openssl/crypto"]
-features: {}
+    runtime_dependencies: []
+features:
+  openssl:
+    default: false
+    conflicts: ["no-openssl"]
+    description: "Use OpenSSL digest/HMAC/DES primitives via ports/openssl/crypto"
+    runtime_requires: ["ports/openssl/crypto"]
+  no-openssl:
+    default: true
+    conflicts: ["openssl"]
+    description: "Use built-in pure-C MD/SHA/HMAC without OpenSSL dependency"

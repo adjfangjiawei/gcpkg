@@ -2,7 +2,7 @@ schema: 2
 port: ports/zig--ziglang/libc-include
 version: "0.17.1"
 version_range: "0.13.0..0.99.99"
-license: "MIT"
+license: "MIT AND LGPL-2.1-or-later AND BSD-2-Clause AND ZPL-2.1"
 description: "Zig 0.17.1 functional atom: Zig universal cross-compilation libc header tree"
 abi_surface: tool
 compat_ring: 0

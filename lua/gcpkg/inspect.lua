@@ -99,20 +99,38 @@ function M.check_artifact_health(st, m, allManifests)
             end
         end
     end
-    for _, rk in ipairs(m.runtime_deps or {}) do
-        if allManifests and (not allManifests[rk] or allManifests[rk].install_state == "retired") then
+    local function dep_key(entry)
+        if type(entry) == "string" then return entry end
+        if type(entry) == "table" then return entry.output_key or entry.key end
+        return nil
+    end
+    for _, rawRk in ipairs(m.runtime_deps or {}) do
+        local rk = dep_key(rawRk)
+        if rk and allManifests and (not allManifests[rk] or allManifests[rk].install_state == "retired") then
             broken = true; runnable = false
             local msg = "missing runtime_dep: " .. tostring(rk)
             findings[#findings + 1] = { code = "MISSING_RUNTIME_DEP", message = msg }
             issues[#issues + 1] = msg
         end
     end
-    for _, ck in ipairs(m.consume_deps or {}) do
-        if allManifests and (not allManifests[ck] or allManifests[ck].install_state == "retired") then
+    for _, rawCk in ipairs(m.consume_deps or {}) do
+        local ck = dep_key(rawCk)
+        if ck and allManifests and (not allManifests[ck] or allManifests[ck].install_state == "retired") then
             degraded = true; consumable = false
             local msg = "missing consume_dep: " .. tostring(ck)
             findings[#findings + 1] = { code = "MISSING_CONSUME_DEP", message = msg }
             issues[#issues + 1] = msg
+        end
+    end
+    -- §8.12 Model 4 / AC-048: uninstalled historical build_deps only add an informational
+    -- `BUILD_INPUTS_MISSING` diagnostic and NEVER mark an installed artifact `broken`!
+    for _, rawBk in ipairs(m.build_deps or {}) do
+        local bk = dep_key(rawBk)
+        if bk and allManifests and (not allManifests[bk] or allManifests[bk].install_state == "retired") then
+            findings[#findings + 1] = {
+                code = "BUILD_INPUTS_MISSING",
+                message = "historical build_dep no longer installed: " .. tostring(bk),
+            }
         end
     end
     local status = broken and "broken" or (degraded and "degraded" or "healthy")
@@ -1421,21 +1439,10 @@ function M.audit_dirs(st)
 
         if m.prefix and m.prefix ~= "" then
             add_unique("prefix", m.prefix)
-            local stdChecks = {
-                { "binaries", util.join(m.prefix, "bin") },
-                { "includes", util.join(m.prefix, "include") },
-                { "libdirs", util.join(m.prefix, "lib") },
-                { "libdirs", util.join(m.prefix, "lib64") },
-                { "pkgconfig", util.join(m.prefix, "lib", "pkgconfig") },
-                { "pkgconfig", util.join(m.prefix, "share", "pkgconfig") },
-                { "cmake", util.join(m.prefix, "lib", "cmake") },
-                { "cmake", util.join(m.prefix, "share", "cmake") },
-                { "behavior", util.join(m.prefix, "share", "gcpkg") },
-                { "data", util.join(m.prefix, "share") },
-            }
-            for _, c in ipairs(stdChecks) do
-                if fs.isdir(c[2]) then add_unique(c[1], c[2], true) end
-            end
+            -- Only the microkernel's own behavior directory (`share/gcpkg`) is known to the microkernel;
+            -- all domain-specific typed directories come strictly from manifest declarations (Red Line 1).
+            local behDir = util.join(m.prefix, "share", "gcpkg")
+            if fs.isdir(behDir) then add_unique("behavior", behDir, true) end
         end
         for _, d in ipairs(m.binaries or {}) do
             if type(d) == "string" and d ~= "" then
@@ -1449,6 +1456,16 @@ function M.audit_dirs(st)
         end
         for _, d in ipairs(m.includes or {}) do add_unique("includes", d) end
         for _, d in ipairs(m.libdirs or {}) do add_unique("libdirs", d) end
+        if type(m.typed_dirs) == "table" then
+            for _, cat in ipairs(util.keys(m.typed_dirs)) do
+                local list = m.typed_dirs[cat]
+                if type(list) == "table" then
+                    for _, d in ipairs(list) do add_unique(cat, d) end
+                elseif type(list) == "string" then
+                    add_unique(cat, list)
+                end
+            end
+        end
         if m.scope == "system" then
             if m.external_origin and m.external_origin ~= "" then
                 add_unique("external_binding", m.external_origin, fs.exists(m.external_origin))

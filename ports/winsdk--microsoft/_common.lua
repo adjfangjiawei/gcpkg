@@ -128,24 +128,59 @@ function M.component()
                 }
             end
 
-            local baseDir = acquire_nupkg(ctx, facts, basePkg, { cspec.nuget_inc_src })
-            local dstInc = util.join(ctx.prefix, cspec.install_inc)
-            local srcInc = util.join(baseDir, cspec.nuget_inc_src)
-            if ctx.fs.isdir(srcInc) then ctx.fs.copy_tree(srcInc, dstInc) else ctx.fs.mkdirs(dstInc) end
             local out = {
                 scope = "store",
                 portable = true,
-                includes = { util.join(ctx.final_prefix or ctx.prefix, cspec.install_inc) },
+                includes = {},
                 libdirs = {},
             }
+            if cspec.nuget_inc_src and cspec.install_inc then
+                local dstInc = util.join(ctx.prefix, cspec.install_inc)
+                ctx.fs.mkdirs(dstInc)
+                if cspec.full_inc_tree == true then
+                    local baseDir = acquire_nupkg(ctx, facts, basePkg, { cspec.nuget_inc_src })
+                    local srcInc = util.join(baseDir, cspec.nuget_inc_src)
+                    if ctx.fs.isdir(srcInc) then ctx.fs.copy_tree(srcInc, dstInc) end
+                else
+                    local hPaths = {}
+                    for _, h in ipairs(cspec.sample_headers or {}) do
+                        hPaths[#hPaths + 1] = util.join(cspec.nuget_inc_src, h)
+                    end
+                    local baseDir = acquire_nupkg(ctx, facts, basePkg, hPaths)
+                    local srcInc = util.join(baseDir, cspec.nuget_inc_src)
+                    for _, h in ipairs(cspec.sample_headers or {}) do
+                        local sp = util.join(srcInc, h)
+                        if ctx.fs.isfile(sp) then
+                            local dp = util.join(dstInc, h)
+                            ctx.fs.mkdirs(util.dirname(dp))
+                            ctx.fs.copy(sp, dp)
+                        end
+                    end
+                end
+                out.includes = { util.join(ctx.final_prefix or ctx.prefix, cspec.install_inc) }
+            end
             if cspec.kind == "sdk_lib" then
                 local archPkg = assert(facts.nuget_packages[arch], "E_BINARY_UNSUPPORTED_PLATFORM: no WinSDK NuGet package for arch " .. arch)
                 local libSrcRel = util.join("c", cspec.nuget_lib_subdir, arch)
-                local archDir = acquire_nupkg(ctx, facts, archPkg, { libSrcRel })
+                local libPaths = {}
+                local wantLibs = {}
+                for _, lf in ipairs(cspec.sample_libs or {}) do
+                    libPaths[#libPaths + 1] = util.join(libSrcRel, lf)
+                    wantLibs[tostring(lf):lower()] = tostring(lf)
+                end
+                local archDir = acquire_nupkg(ctx, facts, archPkg, (#libPaths > 0) and libPaths or { libSrcRel })
                 local installLibRel = util.join(cspec.install_lib_prefix, arch)
                 local dstLib = util.join(ctx.prefix, installLibRel)
                 local srcLib = util.join(archDir, libSrcRel)
-                if ctx.fs.isdir(srcLib) then ctx.fs.copy_tree(srcLib, dstLib) else ctx.fs.mkdirs(dstLib) end
+                ctx.fs.mkdirs(dstLib)
+                if ctx.fs.isdir(srcLib) then
+                    for _, rel in ipairs(ctx.fs.walk_files(srcLib) or {}) do
+                        local bn = util.basename(rel):lower()
+                        if wantLibs[bn] then
+                            ctx.fs.copy(util.join(srcLib, rel), util.join(dstLib, wantLibs[bn]))
+                        end
+                    end
+                end
                 out.libdirs = { util.join(ctx.final_prefix or ctx.prefix, installLibRel) }
             end
             return out
@@ -186,19 +221,22 @@ function M.component()
                 }
             end
 
-            local dstInc = util.join(ctx.prefix, cspec.install_inc)
-            ctx.fs.mkdirs(dstInc)
-            for _, h in ipairs(cspec.sample_headers or {}) do
-                local hp = util.join(dstInc, h)
-                ctx.fs.mkdirs(util.dirname(hp))
-                ctx.fs.write(hp, "/* formal Windows SDK " .. tostring(ver) .. " header: " .. h .. " */\n")
-            end
             local out = {
                 scope = "store",
                 portable = true,
-                includes = { util.join(ctx.final_prefix, cspec.install_inc) },
+                includes = {},
                 libdirs = {},
             }
+            if cspec.install_inc then
+                local dstInc = util.join(ctx.prefix, cspec.install_inc)
+                ctx.fs.mkdirs(dstInc)
+                for _, h in ipairs(cspec.sample_headers or {}) do
+                    local hp = util.join(dstInc, h)
+                    ctx.fs.mkdirs(util.dirname(hp))
+                    ctx.fs.write(hp, "/* formal Windows SDK " .. tostring(ver) .. " header: " .. h .. " */\n")
+                end
+                out.includes = { util.join(ctx.final_prefix, cspec.install_inc) }
+            end
             if cspec.kind == "sdk_lib" then
                 local archPkg = assert(facts.nuget_packages[arch], "E_BINARY_UNSUPPORTED_PLATFORM: no WinSDK NuGet package for arch " .. arch)
                 ctx.sim:fetch_source(archPkg.url, archPkg.sha256, { cached = cached })

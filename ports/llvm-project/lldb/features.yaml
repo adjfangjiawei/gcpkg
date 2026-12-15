@@ -19,5 +19,75 @@ modes:
     build_dependencies:
       - "plugins/systems/cc[bootstrap]"
       - "plugins/acquire/http-tar"
+    consume_dependencies:
+      - "ports/llvm-project/llvm/config"
+      - "ports/llvm-project/llvm/support"
+      - "ports/llvm-project/llvm/binaryformat"
+      - "ports/llvm-project/llvm/debuginfo"
+      - "ports/llvm-project/llvm/mc"
+      - "ports/llvm-project/llvm/object"
+      - "ports/llvm-project/llvm/target"
+      - "ports/llvm-project/llvm/targetparser"
+      - "ports/llvm-project/clang/config"
+      - "ports/llvm-project/clang/ast"
+      - "ports/llvm-project/clang/basic"
+      - "ports/llvm-project/clang/codegen"
+      - "ports/llvm-project/clang/driver"
+      - "ports/llvm-project/clang/frontend"
+      - "ports/llvm-project/clang/lex"
+      - "ports/llvm-project/clang/parse"
+      - "ports/llvm-project/clang/sema"
     runtime_dependencies: []
-features: {}
+features:
+  libxml2:
+    default: false
+    description: "Enable GDB remote XML target descriptions (LLDB_ENABLE_LIBXML2=1)"
+    consume_requires: ["ports/libxml2--gnome"]
+    runtime_requires: ["ports/libxml2--gnome"]
+  libedit:
+    default: false
+    description: "Enable interactive command line editing (LLDB_ENABLE_LIBEDIT=1)"
+    consume_requires: ["ports/libedit--thrysoee"]
+    runtime_requires: ["ports/libedit--thrysoee"]
+  curses:
+    default: false
+    description: "Enable LLDB TUI curses interface (LLDB_ENABLE_CURSES=1)"
+    consume_requires: ["ports/ncurses--gnu"]
+    runtime_requires: ["ports/ncurses--gnu"]
+  lzma:
+    default: false
+    description: "Enable LZMA/miniDebugInfo decompression (LLDB_ENABLE_LZMA=1)"
+    consume_requires: ["ports/xz--tukaani/liblzma"]
+    runtime_requires: ["ports/xz--tukaani/liblzma"]
+  zlib:
+    default: false
+    description: "Enable zlib compressed DWARF sections in LLDB (LLDB_ENABLE_ZLIB=1)"
+    consume_requires: ["ports/zlib--madler/libz"]
+    runtime_requires: ["ports/zlib--madler/libz"]
+  zstd:
+    default: false
+    description: "Enable zstd compressed DWARF sections in LLDB (LLDB_ENABLE_ZSTD=1)"
+    consume_requires: ["ports/zstd--facebook/libzstd"]
+    runtime_requires: ["ports/zstd--facebook/libzstd"]
+  curl:
+    default: false
+    description: "Enable debuginfod/HTTP symbol fetching in LLDB (LLDB_ENABLE_CURL=1)"
+    consume_requires: ["ports/curl/libcurl"]
+    runtime_requires: ["ports/curl/libcurl"]
+  python:
+    default: false
+    description: "Enable Python scripting bridge in LLDB (LLDB_ENABLE_PYTHON=1)"
+    build_requires: ["ports/swig--swig"]
+    consume_requires: ["ports/python"]
+    runtime_requires: ["ports/python"]
+  lua:
+    default: false
+    description: "Enable Lua scripting bridge in LLDB (LLDB_ENABLE_LUA=1)"
+    build_requires: ["ports/swig--swig"]
+    consume_requires: ["ports/lua--lua-org"]
+    runtime_requires: ["ports/lua--lua-org"]
+  treesitter:
+    default: false
+    description: "Enable Tree-sitter syntax highlighting in LLDB (LLDB_ENABLE_TREESITTER=1)"
+    consume_requires: ["ports/tree-sitter--tree-sitter"]
+    runtime_requires: ["ports/tree-sitter--tree-sitter"]

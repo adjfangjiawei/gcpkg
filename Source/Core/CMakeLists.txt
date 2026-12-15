@@ -20,6 +20,8 @@ target_compile_definitions(gcpkg PRIVATE
     GCPKG_PLUGIN_INCLUDE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
 )
 
-if (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+if (MSVC)
+    target_compile_options(gcpkg PRIVATE /O2 /W3 /EHsc /utf-8 /DNOMINMAX /DWIN32_LEAN_AND_MEAN /D_CRT_SECURE_NO_WARNINGS)
+elseif (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(gcpkg PRIVATE -O2 -Wall -Wextra -Wno-unused-parameter)
 endif()

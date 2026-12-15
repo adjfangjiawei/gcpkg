@@ -76,6 +76,9 @@ char kLoadedKey = 0;
 std::mutex g_logMutex;
 bool g_ttyTraceLineActive = false;
 
+#if defined(_WIN32)
+std::wstring utf8ToWide(const char* s);
+#endif
 std::FILE* openUtf8File(const char* path, const char* mode);
 bool readAllUtf8File(const char* path, std::string& out);
 
@@ -1888,6 +1891,7 @@ int l_scan_files_for_substrings(lua_State* L) {
     assertFsGateAllowed("fs.scan_files_for_substrings", rootC, false, false);
     int64_t maxBytes = static_cast<int64_t>(luaL_optinteger(L, 4, 1048576));
     if (maxBytes <= 0) maxBytes = 1048576;
+    const bool textOnly = (lua_gettop(L) >= 5 && lua_toboolean(L, 5) != 0);
 
     std::string rootStr = stripTrailingSeparators(rootC);
     fs::path rootPath = fsPathFromUtf8(rootStr);
@@ -1945,14 +1949,20 @@ int l_scan_files_for_substrings(lua_State* L) {
             content.clear();
             char buf[8192];
             int64_t total = 0;
+            bool isBinary = false;
             while (total < maxBytes) {
                 std::size_t want = static_cast<std::size_t>(std::min<int64_t>(sizeof(buf), maxBytes - total));
                 std::size_t got = std::fread(buf, 1, want, f);
                 if (got == 0) break;
+                if (textOnly && total == 0 && std::memchr(buf, '\0', got) != nullptr) {
+                    isBinary = true;
+                    break;
+                }
                 content.append(buf, got);
                 total += static_cast<int64_t>(got);
             }
             std::fclose(f);
+            if (isBinary) continue;
             for (const auto& nd : needles) {
                 if (content.find(nd) != std::string::npos) {
                     found.store(true, std::memory_order_relaxed);

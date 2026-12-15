@@ -74,7 +74,7 @@ VENDOR_FLAG_ON_RE = re.compile(
 # Basename-exact iconic vendored 3rd-party files: (regex on quoted path, canonical stem, friendly label)
 ICONIC_VENDORED_FILES = [
     (re.compile(r'(?:^|[/\\])cJSON\.c$'), "cjson", "cJSON"),
-    (re.compile(r'(?:^|[/\\])xxhash\.c$'), "xxhash", "xxHash"),
+    (re.compile(r'(?:^|[/\\])xxhash\.c(?:pp)?$'), "xxhash", "xxHash"),
     (re.compile(r'(?:^|[/\\])sqlite3\.c$'), "sqlite", "SQLite3"),
     (re.compile(r'(?:^|[/\\])miniz\.c$'), "miniz", "miniz"),
     (re.compile(r'(?:^|[/\\])lz4(?:hc)?\.c$'), "lz4", "LZ4"),
@@ -294,17 +294,20 @@ def scan_repo() -> dict:
                         "sample": binfo["sample_sources"],
                     }
 
-            # --- Check Vendored 3rd-party code ---
-            for fname in ("build.lua", "_common.lua", "features.yaml"):
+            # --- Check Vendored 3rd-party code (Lua + ALL YAML manifests/facts/atoms!) ---
+            for fname in ("build.lua", "_common.lua", "features.yaml", "facts.yaml", "atoms.yaml", "platform_macros.yaml"):
                 if fname not in filenames:
                     continue
                 fp = dp / fname
                 raw = read_text(fp)
                 clean = strip_lua_comments(raw) if fname.endswith(".lua") else strip_yaml_comments(raw)
+                # Strip explicit `exclude_paths: [...]` declarations so stripping vendored trees is NOT falsely flagged!
+                scan_text = re.sub(r'exclude_paths\s*:\s*\[[^\]]*\]', '', clean, flags=re.S)
+                scan_text = re.sub(r'(?m)^\s*exclude_paths\s*:\s*\n(?:\s*-\s*[^\n]*\n)*', '', scan_text)
                 rel_fp = fp.relative_to(REPO).as_posix()
 
                 vdirs = set()
-                for m in VENDOR_DIR_RE.finditer(clean):
+                for m in VENDOR_DIR_RE.finditer(scan_text):
                     s = m.group(1)
                     if "http://" in s or "https://" in s:
                         continue
@@ -316,18 +319,18 @@ def scan_repo() -> dict:
                             continue
                         vdirs.add(f"{m2.group(1).lower()}/{sub}")
 
-                vflags = sorted(set(VENDOR_FLAG_ON_RE.findall(clean)))
+                vflags = sorted(set(VENDOR_FLAG_ON_RE.findall(scan_text)))
 
                 vfiles = set()
-                if fname.endswith(".lua"):
-                    fam_low = fdir.name.lower()
-                    for qm in re.finditer(r'["\']([^"\'\n]+)["\']', clean):
+                fam_low = fdir.name.lower()
+                if fname.endswith(".lua") or fname in ("facts.yaml", "atoms.yaml"):
+                    for qm in re.finditer(r'["\']([^"\'\n]+)["\']', scan_text):
                         qval = qm.group(1)
                         for pat, canon, friendly in ICONIC_VENDORED_FILES:
                             if canon in fam_low or fam_low.startswith(canon):
                                 continue
                             if pat.search(qval):
-                                if re.search(r'dep_include|ctx\.dep\(["\'][^"\']*' + re.escape(canon), clean, re.I):
+                                if re.search(r'dep_include|ctx\.dep\(["\'][^"\']*' + re.escape(canon), scan_text, re.I):
                                     continue
                                 vfiles.add(f"{friendly}:{qval}")
 

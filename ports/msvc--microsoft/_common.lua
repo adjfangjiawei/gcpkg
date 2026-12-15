@@ -84,24 +84,57 @@ function M.component()
                 log = ctx.log,
             })
             local layoutDir = util.join(ctx.build_dir, "vs-layout-" .. cname)
+            local stageDir = util.join(ctx.build_dir, "vsix-stage-" .. cname)
             ctx.fs.mkdirs(layoutDir)
+            ctx.fs.mkdirs(stageDir)
             if ctx.exec then
                 ctx.exec({ dlDir, "--layout", layoutDir, "--add", cspec.vs_component_id, "--quiet", "--wait", "--norestart" }, { log = ctx.log })
             end
             for _, vsix in ipairs(ctx.fs.glob(util.join(layoutDir, "**", "*.vsix")) or {}) do
-                z7.extract(vsix, ctx.prefix, { log = ctx.log })
+                z7.extract(vsix, stageDir, { log = ctx.log })
+            end
+            local function copy_allowlisted(names, dstDir, archHint)
+                if #(names or {}) == 0 then return end
+                local want = {}
+                for _, n in ipairs(names) do want[tostring(n):lower()] = tostring(n) end
+                ctx.fs.mkdirs(dstDir)
+                for _, rel in ipairs(ctx.fs.walk_files(stageDir) or {}) do
+                    local norm = tostring(rel):gsub("\\", "/")
+                    local base = util.basename(norm):lower()
+                    if want[base] then
+                        if (not archHint) or norm:lower():find("/" .. archHint:lower() .. "/", 1, true) then
+                            ctx.fs.copy(util.join(stageDir, norm), util.join(dstDir, want[base]))
+                        end
+                    end
+                end
             end
             if cspec.kind == "bin" then
                 local ext = exe_ext(ctx, facts)
+                local binDir = util.join(ctx.prefix, "bin")
                 local finalBin = util.join(ctx.final_prefix or ctx.prefix, "bin")
+                local allow = {}
                 local binMap = {}
-                for _, b in ipairs(cspec.bins or {}) do binMap[b] = util.join(finalBin, b .. ext) end
+                for _, b in ipairs(cspec.bins or {}) do
+                    allow[#allow + 1] = b .. ext
+                    binMap[b] = util.join(finalBin, b .. ext)
+                end
+                for _, dll in ipairs(cspec.support_dlls or {}) do allow[#allow + 1] = dll end
+                copy_allowlisted(allow, binDir, arch)
                 return { scope = "store", portable = true, binaries = { finalBin }, bin_map = binMap, exports_link_artifacts = false }
             end
             local out = { scope = "store", portable = true, includes = {}, libdirs = {}, runtime_libdirs = {} }
-            if cspec.install_inc then out.includes = { util.join(ctx.final_prefix or ctx.prefix, cspec.install_inc) } end
-            if cspec.install_lib_prefix then out.libdirs = { util.join(ctx.final_prefix or ctx.prefix, cspec.install_lib_prefix, arch) } end
-            if cspec.install_redist_prefix then out.runtime_libdirs = { util.join(ctx.final_prefix or ctx.prefix, cspec.install_redist_prefix, arch) } end
+            if cspec.install_inc then
+                copy_allowlisted(cspec.sample_headers, util.join(ctx.prefix, cspec.install_inc), nil)
+                out.includes = { util.join(ctx.final_prefix or ctx.prefix, cspec.install_inc) }
+            end
+            if cspec.install_lib_prefix then
+                copy_allowlisted(cspec.sample_libs, util.join(ctx.prefix, cspec.install_lib_prefix, arch), arch)
+                out.libdirs = { util.join(ctx.final_prefix or ctx.prefix, cspec.install_lib_prefix, arch) }
+            end
+            if cspec.install_redist_prefix then
+                copy_allowlisted(cspec.sample_dlls, util.join(ctx.prefix, cspec.install_redist_prefix, arch), arch)
+                out.runtime_libdirs = { util.join(ctx.final_prefix or ctx.prefix, cspec.install_redist_prefix, arch) }
+            end
             return out
         end,
 

@@ -106,6 +106,9 @@ function M.allow_root(dir)
         if existing == r then return end
     end
     M.roots[#M.roots + 1] = r
+    if sys and type(sys.fs_gate_allow_read) == "function" then
+        sys.fs_gate_allow_read(r)
+    end
     if sys and type(sys.fs_gate_allow_write) == "function" then
         sys.fs_gate_allow_write(r)
     end

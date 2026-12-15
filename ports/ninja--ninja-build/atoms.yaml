@@ -1,0 +1,157 @@
+atoms:
+  util:
+    description: "Path canonicalization, Levenshtein edit distance, and StringPiece utilities"
+    sources:
+      - "src/util.cc"
+      - "src/string_piece_util.cc"
+      - "src/edit_distance.cc"
+    deps: []
+
+  metrics:
+    description: "Build timing metrics, debug flags, and Ninja version metadata"
+    sources:
+      - "src/metrics.cc"
+      - "src/debug_flags.cc"
+      - "src/version.cc"
+    deps:
+      - "ports/ninja--ninja-build/util"
+
+  json:
+    description: "JSON string encoder for compdb and build trace serialization"
+    sources:
+      - "src/json.cc"
+    deps: []
+
+  line-printer:
+    description: "Smart terminal line printer and Ninja progress status renderer"
+    sources:
+      - "src/line_printer.cc"
+      - "src/status.cc"
+    deps:
+      - "ports/ninja--ninja-build/util"
+      - "ports/ninja--ninja-build/metrics"
+
+  disk-interface:
+    description: "Filesystem stat/mtime cache and directory materialization interface"
+    sources:
+      - "src/disk_interface.cc"
+    deps:
+      - "ports/ninja--ninja-build/util"
+      - "ports/ninja--ninja-build/metrics"
+
+  subprocess:
+    description: "Platform-native asynchronous subprocess execution loop"
+    sources_posix:
+      - "src/subprocess-posix.cc"
+    sources_windows:
+      - "src/subprocess-win32.cc"
+      - "src/includes_normalize-win32.cc"
+      - "src/msvc_helper-win32.cc"
+      - "src/msvc_helper_main-win32.cc"
+      - "src/minidump-win32.cc"
+      - "src/getopt.c"
+    deps:
+      - "ports/ninja--ninja-build/util"
+
+  eval-env:
+    description: "Ninja variable binding and lexical scope evaluator"
+    sources:
+      - "src/eval_env.cc"
+    deps:
+      - "ports/ninja--ninja-build/util"
+
+  lexer:
+    description: "Pre-generated re2c Ninja syntax lexer and base parser"
+    sources:
+      - "src/lexer.cc"
+      - "src/parser.cc"
+    deps:
+      - "ports/ninja--ninja-build/util"
+      - "ports/ninja--ninja-build/eval-env"
+      - "ports/ninja--ninja-build/disk-interface"
+
+  depfile-parser:
+    description: "GCC .d depfile and MSVC /showIncludes dependency parsers"
+    sources:
+      - "src/depfile_parser.cc"
+      - "src/clparser.cc"
+    deps:
+      - "ports/ninja--ninja-build/util"
+
+  deps-log:
+    description: "Binary .ninja_deps and .ninja_log incremental state logs"
+    sources:
+      - "src/deps_log.cc"
+      - "src/build_log.cc"
+    deps:
+      - "ports/ninja--ninja-build/util"
+      - "ports/ninja--ninja-build/metrics"
+      - "ports/ninja--ninja-build/disk-interface"
+      - "ports/ninja--ninja-build/state"
+
+  state:
+    description: "Build dependency graph (Node/Edge/Pool) and global State model"
+    sources:
+      - "src/state.cc"
+      - "src/graph.cc"
+    deps:
+      - "ports/ninja--ninja-build/util"
+      - "ports/ninja--ninja-build/eval-env"
+      - "ports/ninja--ninja-build/metrics"
+      - "ports/ninja--ninja-build/disk-interface"
+      - "ports/ninja--ninja-build/depfile-parser"
+
+  manifest-parser:
+    description: "build.ninja manifest parser and rule/edge materializer"
+    sources:
+      - "src/manifest_parser.cc"
+    deps:
+      - "ports/ninja--ninja-build/lexer"
+      - "ports/ninja--ninja-build/state"
+      - "ports/ninja--ninja-build/eval-env"
+
+  dyndep:
+    description: "Dynamic dependency (dyndep) parser and runtime graph mutator"
+    sources:
+      - "src/dyndep.cc"
+      - "src/dyndep_parser.cc"
+    deps:
+      - "ports/ninja--ninja-build/lexer"
+      - "ports/ninja--ninja-build/state"
+      - "ports/ninja--ninja-build/disk-interface"
+
+  build-engine:
+    description: "Parallel build scheduler, cleaner, Graphviz exporter, and missing-deps auditor"
+    sources:
+      - "src/build.cc"
+      - "src/clean.cc"
+      - "src/graphviz.cc"
+      - "src/missing_deps.cc"
+    deps:
+      - "ports/ninja--ninja-build/state"
+      - "ports/ninja--ninja-build/deps-log"
+      - "ports/ninja--ninja-build/dyndep"
+      - "ports/ninja--ninja-build/subprocess"
+      - "ports/ninja--ninja-build/line-printer"
+      - "ports/ninja--ninja-build/json"
+
+cli:
+  description: "Ninja parallel build executor CLI binary"
+  sources:
+    - "src/ninja.cc"
+  # Reverse topological link order (consumers before providers for single-pass static linkers)
+  deps:
+    - "ports/ninja--ninja-build/build-engine"
+    - "ports/ninja--ninja-build/manifest-parser"
+    - "ports/ninja--ninja-build/dyndep"
+    - "ports/ninja--ninja-build/deps-log"
+    - "ports/ninja--ninja-build/state"
+    - "ports/ninja--ninja-build/lexer"
+    - "ports/ninja--ninja-build/depfile-parser"
+    - "ports/ninja--ninja-build/eval-env"
+    - "ports/ninja--ninja-build/subprocess"
+    - "ports/ninja--ninja-build/disk-interface"
+    - "ports/ninja--ninja-build/line-printer"
+    - "ports/ninja--ninja-build/json"
+    - "ports/ninja--ninja-build/metrics"
+    - "ports/ninja--ninja-build/util"

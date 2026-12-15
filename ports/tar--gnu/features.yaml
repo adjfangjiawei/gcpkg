@@ -20,7 +20,7 @@ modes:
     runtime_dependencies: []
     probe:
       any_of_binaries: ["gtar", "tar"]
-      optional_binaries: ["gzip", "bzip2", "xz", "zstd"]
+      optional_binaries: ["gzip", "bzip2", "xz", "zstd", "lzip", "lzop"]
       version_cmd: ["@first", "--version"]
       version_pattern: "tar %(GNU tar%) (%d+%.%d+)"
   source:
@@ -118,3 +118,47 @@ features:
     default: false
     description: "Include GNU remote magnetic tape daemon (ports/tar--gnu/rmt)"
     runtime_requires: ["ports/tar--gnu/rmt"]
+  acl:
+    default: false
+    description: "Enable POSIX ACL preservation via standalone ports/acl--savannah"
+    runtime_requires: ["ports/tar--gnu/cli[acl]"]
+  selinux:
+    default: false
+    description: "Enable SELinux security context preservation via standalone ports/libselinux--selinuxproject"
+    runtime_requires: ["ports/tar--gnu/cli[selinux]"]
+  xattrs:
+    default: false
+    description: "Enable extended filesystem attributes via standalone ports/attr--savannah"
+    runtime_requires: ["ports/tar--gnu/cli[xattrs]"]
+  iconv:
+    default: false
+    description: "Enable filename character-set conversion via standalone ports/libiconv--gnu"
+    runtime_requires: ["ports/tar--gnu/cli[iconv]"]
+  nls:
+    default: false
+    description: "Enable Native Language Support via standalone ports/gettext--gnu"
+    runtime_requires: ["ports/tar--gnu/cli[nls]"]
+  gzip:
+    default: false
+    description: "Pair GNU tar with standalone gzip compression helper (-z)"
+    runtime_requires: ["ports/gzip--gnu"]
+  bzip2:
+    default: false
+    description: "Pair GNU tar with standalone bzip2 compression helper (-j)"
+    runtime_requires: ["ports/bzip2--sourceware"]
+  xz:
+    default: false
+    description: "Pair GNU tar with standalone xz compression helper (-J)"
+    runtime_requires: ["ports/xz--tukaani"]
+  zstd:
+    default: false
+    description: "Pair GNU tar with standalone zstd compression helper (--zstd)"
+    runtime_requires: ["ports/zstd--facebook"]
+  lzip:
+    default: false
+    description: "Pair GNU tar with standalone lzip compression helper (--lzip)"
+    runtime_requires: ["ports/lzip--nongnu"]
+  lzop:
+    default: false
+    description: "Pair GNU tar with standalone lzop compression helper (--lzop)"
+    runtime_requires: ["ports/lzop--oberhumer"]

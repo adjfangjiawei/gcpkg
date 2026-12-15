@@ -24,4 +24,16 @@ modes:
       - "ports/llvm-project/llvm/http"
       - "ports/llvm-project/llvm/support"
     runtime_dependencies: []
-features: {}
+features:
+  curl:
+    default: false
+    description: "Enable debuginfod HTTP client fetching via ports/llvm-project/llvm/http[curl]"
+    consume_requires:
+      - "ports/llvm-project/llvm/http[curl]"
+    runtime_requires:
+      - "ports/curl/libcurl"
+  httplib:
+    default: false
+    description: "Enable llvm-debuginfod server mode via ports/llvm-project/llvm/http[httplib] (cpp-httplib)"
+    consume_requires:
+      - "ports/llvm-project/llvm/http[httplib]"

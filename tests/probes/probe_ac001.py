@@ -21,10 +21,7 @@ import sys
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 PARENT_WS = REPO.parent
-DEFAULT_BUNDLE = pathlib.Path(
-    r"C:\Users\Administrator\.cc-switch\agy\ff5315ef-4e85-45b7-8393-11bd81a709b8"
-    r"\antigravity-cli\brain\5ca49464-b838-4f5a-a356-15d547d23216\scratch\bundle_ac001.txt"
-)
+DEFAULT_BUNDLE = PARENT_WS / "gcpkgtest" / "probes" / "bundle_ac001.txt"
 
 ALLOWED_PARENT_ENTRIES = {".git", ".qodo", "ForAIDoc", "gcpkg-cnb", "gcpkgstore", "gcpkgtest"}
 ALLOWED_CMAKE_LINK_TOKENS = {

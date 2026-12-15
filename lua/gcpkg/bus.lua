@@ -769,6 +769,33 @@ function ScopeMT:set_build_roots(newWriteRoots, slotRoot)
     end
 end
 
+function ScopeMT:allow_root(dir, writable)
+    if type(dir) ~= "string" or dir == "" then return end
+    local seen = {}
+    local function grant_one(sc)
+        if not sc or seen[sc] then return end
+        seen[sc] = true
+        sc.read_roots = sc.read_roots or {}
+        if not util.contains(sc.read_roots, dir) then
+            sc.read_roots[#sc.read_roots + 1] = dir
+        end
+        if writable then
+            sc.write_roots = sc.write_roots or {}
+            if not util.contains(sc.write_roots, dir) then
+                sc.write_roots[#sc.write_roots + 1] = dir
+            end
+        end
+        sc.allowed_exec_roots = sc.allowed_exec_roots or {}
+        if not util.contains(sc.allowed_exec_roots, dir) then
+            sc.allowed_exec_roots[#sc.allowed_exec_roots + 1] = dir
+        end
+        for _, sub in ipairs(sc._sub_scopes or {}) do
+            grant_one(sub)
+        end
+    end
+    grant_one(self)
+end
+
 function ScopeMT:fs()
     return sandbox.make_fs_proxy({
         owner_id = self.owner_id,

@@ -26,7 +26,6 @@ modes:
         - "*/lib/dynhds.c"
     build_dependencies:
       - "plugins/acquire/http-tar"
-      - "plugins/systems/cmake"
       - "plugins/toolchain/c-toolchain"
       - "plugins/recipe"
     consume_dependencies:

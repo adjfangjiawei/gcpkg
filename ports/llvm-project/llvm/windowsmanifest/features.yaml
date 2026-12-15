@@ -22,4 +22,9 @@ modes:
       - "ports/llvm-project/llvm/config"
       - "ports/llvm-project/llvm/support"
     runtime_dependencies: []
-features: {}
+features:
+  libxml2:
+    default: false
+    description: "Enable XML side-by-side manifest merging via standalone libxml2 (LLVM_ENABLE_LIBXML2=1)"
+    consume_requires: ["ports/libxml2--gnome"]
+    runtime_requires: ["ports/libxml2--gnome"]

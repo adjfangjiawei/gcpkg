@@ -2,7 +2,7 @@ schema: 2
 port: ports/msvc--microsoft/asan-runtime
 version: "19.44.35230"
 version_range: "19.20..19.99"
-license: "Proprietary-Microsoft-Visual-Studio-Build-Tools"
+license: "Apache-2.0 WITH LLVM-exception AND Proprietary-Microsoft-Visual-Studio-Build-Tools"
 description: "MSVC 19.44.35230 STL/CRT atom: MSVC AddressSanitizer runtime libraries"
 abi_surface: cxx
 compat_ring: 0

@@ -1,6 +1,6 @@
 -- ports/gcc--gnu/_common.lua
--- Pure behavior-only modular & multi-mode build engine for GNU GCC 14.2.0.
--- Supports Stage-0 `external`, modular Store `source` (verified gcc-14.2.0.tar.xz),
+-- Pure behavior-only modular & multi-mode build engine for GNU GCC 16.2.0.
+-- Supports Stage-0 `external`, modular Store `source` (verified gcc-16.2.0.tar.xz),
 -- and 9 OS channels. ZERO static values in Lua: all data lives in facts.yaml.
 local util = require("gcpkg.util")
 local yaml = require("gcpkg.yaml")
@@ -80,6 +80,28 @@ local function stage_libs(ctx, facts, cspec)
     return incs, libdirs
 end
 
+local function strip_and_guard_vendored(ctx, srcDir, srcs, excludeList)
+    if #(excludeList or {}) == 0 then return srcs end
+    for _, ex in ipairs(excludeList) do
+        local exPath = util.join(srcDir, ex)
+        if ctx.fs.isdir(exPath) or ctx.fs.isfile(exPath) then
+            ctx.fs.rm(exPath)
+        end
+    end
+    local out = {}
+    for _, s in ipairs(srcs or {}) do
+        local norm = tostring(s):gsub("\\", "/")
+        for _, ex in ipairs(excludeList) do
+            local nex = tostring(ex):gsub("\\", "/"):gsub("/+$", "")
+            if norm:find("/" .. nex .. "/", 1, true) or norm:sub(1, #nex + 1) == (nex .. "/") then
+                error("E_VENDORED_THIRD_PARTY: forbidden vendored GCC tree '" .. nex .. "' leaked into " .. tostring(ctx.port_id))
+            end
+        end
+        out[#out + 1] = s
+    end
+    return out
+end
+
 function M.component()
     return {
         resolve_inputs = function(ctx)
@@ -101,13 +123,21 @@ function M.component()
             local cc = ctx.use(facts.deps.cc_bootstrap)
             local ht = ctx.use(facts.deps.http_tar)
             local src = facts.source or {}
-            local srcDir = ht.acquire(ctx, {
+            local srcDir = ht.prepare({
                 url = src.url,
                 sha256 = src.sha256,
                 strip = src.strip,
                 extract_paths = cspec.extract_paths,
+                exclude_paths = src.exclude_paths,
+            }, ctx.src_dir, {
+                scope = ctx,
+                fs = ctx.fs,
+                offline = ctx.offline,
+                cache_dir = ctx.cache_dir,
+                log = ctx.log,
             })
-            local srcs = ctx.fs.glob(util.join(srcDir, cspec.subdir, "**", "*.cc")) or {}
+            local rawSrcs = ctx.fs.glob(util.join(srcDir, cspec.subdir, "**", "*.cc")) or {}
+            local srcs = strip_and_guard_vendored(ctx, srcDir, rawSrcs, src.exclude_paths)
             local bins, binMap = {}, {}
             if #(cspec.binaries or {}) > 0 then
                 local ext = exe_ext(ctx, facts)
@@ -153,7 +183,12 @@ function M.component()
             local bins, binMap = stage_bins(ctx, facts, cspec.binaries, nil)
             local incs, libdirs = stage_libs(ctx, facts, cspec)
             ctx.intent.record("atomic.compile", "gcc/" .. cname, {
-                component = cname, version = ver, subdir = cspec.subdir, sha256 = src.sha256,
+                component = cname,
+                version = ver,
+                subdir = cspec.subdir,
+                sha256 = src.sha256,
+                exclude_paths = src.exclude_paths or {},
+                isolation_flags = facts.configure_isolation_flags or {},
             }, "ok")
             return {
                 scope = "store", portable = true, linkage = (cspec.kind == "lib") and "shared" or nil,
@@ -164,7 +199,7 @@ function M.component()
     }
 end
 
-local function aggregate_subports(ctx, facts)
+local function aggregate_subports(ctx, facts, isFormal)
     local umb = (facts.artifacts and facts.artifacts.umbrella_subports) or {}
     local bins, binMap, incs, libdirs, rdirs = {}, {}, {}, {}, {}
     local function merge_dep(depId, required)
@@ -181,14 +216,30 @@ local function aggregate_subports(ctx, facts)
     end
     for _, depId in ipairs(umb.core or {}) do merge_dep(depId, true) end
     for _, depId in ipairs(umb.optional or {}) do merge_dep(depId, false) end
-    -- Ensure libstdc++.so.6 is also reachable directly under root umbrella prefix for plugins/runtime/libstdc++
-    for _, rel in ipairs(facts.artifacts.external_runtime_files or {}) do
-        local p = util.join(ctx.prefix, rel)
-        ctx.fs.mkdirs(util.dirname(p))
-        ctx.fs.write(p, tostring(facts.artifacts.formal_lib_marker))
+    if isFormal then
+        for _, rel in ipairs(facts.artifacts.external_runtime_files or {}) do
+            local p = util.join(ctx.prefix, rel)
+            ctx.fs.mkdirs(util.dirname(p))
+            ctx.fs.write(p, tostring(facts.artifacts.formal_lib_marker))
+        end
+        libdirs[#libdirs + 1] = util.join(ctx.final_prefix, "lib")
+        rdirs[#rdirs + 1] = util.join(ctx.final_prefix, "lib")
+    else
+        for _, rel in ipairs(facts.artifacts.external_runtime_files or {}) do
+            local bn = util.basename(rel)
+            for _, srcDir in ipairs(rdirs) do
+                local cand = util.join(srcDir, bn)
+                if ctx.fs.isfile(cand) then
+                    local dst = util.join(ctx.prefix, rel)
+                    ctx.fs.mkdirs(util.dirname(dst))
+                    ctx.fs.copy(cand, dst)
+                    libdirs[#libdirs + 1] = util.join(ctx.final_prefix or ctx.prefix, "lib")
+                    rdirs[#rdirs + 1] = util.join(ctx.final_prefix or ctx.prefix, "lib")
+                    break
+                end
+            end
+        end
     end
-    libdirs[#libdirs + 1] = util.join(ctx.final_prefix, "lib")
-    rdirs[#rdirs + 1] = util.join(ctx.final_prefix, "lib")
     return util.uniq(bins), binMap, util.uniq(incs), util.uniq(libdirs), util.uniq(rdirs)
 end
 
@@ -221,7 +272,7 @@ function M.meta()
             end
             if mode == "source" then
                 if facts.deps.meta_recipe and ctx.has and ctx.has(facts.deps.meta_recipe) then ctx.use(facts.deps.meta_recipe) end
-                local bins, binMap, incs, libdirs, rdirs = aggregate_subports(ctx, facts)
+                local bins, binMap, incs, libdirs, rdirs = aggregate_subports(ctx, facts, false)
                 return {
                     scope = "store", portable = true, meta = true,
                     binaries = bins, bin_map = binMap, includes = incs, libdirs = libdirs, runtime_libdirs = rdirs,
@@ -277,7 +328,7 @@ function M.meta()
 
             if mode == "source" then
                 if facts.deps.meta_recipe and ctx.has and ctx.has(facts.deps.meta_recipe) then ctx.use(facts.deps.meta_recipe) end
-                local bins, binMap, incs, libdirs, rdirs = aggregate_subports(ctx, facts)
+                local bins, binMap, incs, libdirs, rdirs = aggregate_subports(ctx, facts, true)
                 local marker = util.join(ctx.prefix, facts.artifacts.meta_marker_rel)
                 ctx.fs.mkdirs(util.dirname(marker))
                 ctx.fs.write(marker, tostring(ctx.port_id) .. "@" .. ver)

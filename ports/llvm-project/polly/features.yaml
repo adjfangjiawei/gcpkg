@@ -18,5 +18,17 @@ modes:
     build_dependencies:
       - "plugins/systems/cc[bootstrap]"
       - "plugins/acquire/http-tar"
+    consume_dependencies:
+      - "ports/llvm-project/llvm/config"
+      - "ports/llvm-project/llvm/support"
+      - "ports/llvm-project/llvm/ir"
+      - "ports/llvm-project/llvm/analysis"
+      - "ports/llvm-project/llvm/transforms"
+      - "ports/llvm-project/llvm/passes"
     runtime_dependencies: []
-features: {}
+features:
+  isl:
+    default: false
+    description: "Link standalone ISL polyhedral library (POLLY_USE_SYSTEM_ISL=1; zero vendored polly/lib/External/isl)"
+    consume_requires: ["ports/isl--repo-or-cz"]
+    runtime_requires: ["ports/isl--repo-or-cz"]

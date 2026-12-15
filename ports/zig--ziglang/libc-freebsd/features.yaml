@@ -2,7 +2,7 @@ schema: 2
 port: ports/zig--ziglang/libc-freebsd
 version: "0.17.1"
 version_range: "0.13.0..0.99.99"
-license: "MIT"
+license: "BSD-2-Clause"
 description: "Zig 0.17.1 functional atom: Zig FreeBSD libc ABI stubs"
 abi_surface: tool
 compat_ring: 0

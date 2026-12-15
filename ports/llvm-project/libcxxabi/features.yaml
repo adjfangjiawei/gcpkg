@@ -91,5 +91,8 @@ modes:
     build_dependencies:
       - "plugins/systems/cc[bootstrap]"
       - "plugins/acquire/http-tar"
-    runtime_dependencies: []
+    consume_dependencies:
+      - "ports/llvm-project/libunwind"
+    runtime_dependencies:
+      - "ports/llvm-project/libunwind"
 features: {}

@@ -18,5 +18,22 @@ modes:
     build_dependencies:
       - "plugins/systems/cc[bootstrap]"
       - "plugins/acquire/http-tar"
+    consume_dependencies:
+      - "ports/llvm-project/llvm/config"
     runtime_dependencies: []
-features: {}
+features:
+  hwloc:
+    default: false
+    description: "Enable hwloc NUMA/CPU topology affinity in libomp (LIBOMP_USE_HWLOC=1)"
+    consume_requires: ["ports/hwloc--open-mpi"]
+    runtime_requires: ["ports/hwloc--open-mpi"]
+  ittnotify:
+    default: false
+    description: "Enable Intel VTune ITT notifications via external ittapi (LIBOMP_USE_ITT_NOTIFY=1; zero vendored thirdparty/ittnotify)"
+    consume_requires: ["ports/ittapi--intel"]
+    runtime_requires: ["ports/ittapi--intel"]
+  offload_ffi:
+    default: false
+    description: "Enable libffi host offloading plugin in OpenMP target runtime (LIBOMPTARGET_ENABLE_FFI=1)"
+    consume_requires: ["ports/libffi--libffi"]
+    runtime_requires: ["ports/libffi--libffi"]

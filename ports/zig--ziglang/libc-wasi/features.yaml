@@ -2,7 +2,7 @@ schema: 2
 port: ports/zig--ziglang/libc-wasi
 version: "0.17.1"
 version_range: "0.13.0..0.99.99"
-license: "MIT"
+license: "Apache-2.0 WITH LLVM-exception AND MIT"
 description: "Zig 0.17.1 functional atom: Zig WASI WebAssembly libc sources"
 abi_surface: tool
 compat_ring: 0

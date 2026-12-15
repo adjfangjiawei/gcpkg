@@ -10,11 +10,13 @@ exports_link_artifacts: false
 default_mode: binary
 modes:
   binary:
+    when: { os: "windows" }
     scope: store
     portable: true
     mutates_host: false
     build_dependencies:
       - "plugins/acquire/source-acquire"
       - "plugins/acquire/7zip-archive"
-    runtime_dependencies: []
+    runtime_dependencies:
+      - "ports/msvc--microsoft/cl"
 features: {}

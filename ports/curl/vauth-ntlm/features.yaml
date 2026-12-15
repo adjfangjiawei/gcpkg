@@ -16,7 +16,18 @@ modes:
       sha256: "c261a4db579b289a7501565497658bbd52d3138fdbaccf1490fa918129ab45bc"
       strip: 1
       extract_paths: ["*/lib/vauth/ntlm.c", "*/lib/vauth/ntlm_sspi.c", "*/lib/curl_ntlm_core.c", "*/lib/http_ntlm.c"]
-    build_dependencies: ["plugins/acquire/http-tar", "plugins/systems/cmake", "plugins/toolchain/c-toolchain", "plugins/recipe"]
-    consume_dependencies: ["ports/curl/config", "ports/curl/curlx", "ports/curl/vauth-basic"]
-    runtime_dependencies: ["ports/openssl/crypto"]
-features: {}
+    build_dependencies: ["plugins/acquire/http-tar", "plugins/toolchain/c-toolchain", "plugins/recipe"]
+    consume_dependencies: ["ports/curl/config", "ports/curl/curlx"]
+    runtime_dependencies: []
+features:
+  openssl:
+    default: false
+    conflicts: ["no-openssl"]
+    description: "Use OpenSSL crypto primitives for NTLM via ports/openssl/crypto"
+    consume_requires: ["ports/curl/vauth-basic[openssl]"]
+    runtime_requires: ["ports/openssl/crypto"]
+  no-openssl:
+    default: true
+    conflicts: ["openssl"]
+    description: "Build NTLM atom without OpenSSL crypto dependency"
+    consume_requires: ["ports/curl/vauth-basic[no-openssl]"]

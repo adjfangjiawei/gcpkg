@@ -1,0 +1,136 @@
+schema: 1
+version: "1.12.1"
+version_range: "1.10.0..6.99.99"
+license: "Apache-2.0"
+homepage: "https://ninja-build.org"
+
+files:
+  atoms: "atoms.yaml"
+
+source:
+  url: "https://codeload.github.com/ninja-build/ninja/tar.gz/refs/tags/v1.12.1"
+  sha256: "821bdff48a3f683bc4bb3b6f0b5fe7b2d647cf65d52aeb63328c91a6c6df285a"
+  strip: 1
+  header_extract_paths:
+    - "src/browse.h"
+    - "src/build.h"
+    - "src/build_log.h"
+    - "src/clean.h"
+    - "src/clparser.h"
+    - "src/debug_flags.h"
+    - "src/depfile_parser.h"
+    - "src/deps_log.h"
+    - "src/disk_interface.h"
+    - "src/dyndep.h"
+    - "src/dyndep_parser.h"
+    - "src/edit_distance.h"
+    - "src/eval_env.h"
+    - "src/exit_status.h"
+    - "src/graph.h"
+    - "src/graphviz.h"
+    - "src/hash_map.h"
+    - "src/includes_normalize.h"
+    - "src/json.h"
+    - "src/lexer.h"
+    - "src/line_printer.h"
+    - "src/load_status.h"
+    - "src/manifest_parser.h"
+    - "src/metrics.h"
+    - "src/missing_deps.h"
+    - "src/msvc_helper.h"
+    - "src/parser.h"
+    - "src/state.h"
+    - "src/status.h"
+    - "src/string_piece.h"
+    - "src/string_piece_util.h"
+    - "src/subprocess.h"
+    - "src/timestamp.h"
+    - "src/util.h"
+    - "src/version.h"
+    - "src/win32port.h"
+  windows_header_extract_paths:
+    - "src/getopt.h"
+
+deps:
+  http_tar: "plugins/acquire/http-tar"
+  cc_bootstrap: "plugins/systems/cc"
+  c_toolchain: "plugins/toolchain/c-toolchain"
+  headers: "ports/ninja--ninja-build/headers"
+  cli: "ports/ninja--ninja-build/cli"
+  external_channel: "plugins/channels/external"
+
+cxx_std: "c++11"
+
+defines:
+  base: []
+  windows:
+    - "_WIN32_WINNT=0x0601"
+    - "__USE_MINGW_ANSI_STDIO=1"
+    - "NOMINMAX"
+  pselect:
+    - "USE_PSELECT=1"
+
+artifacts:
+  lib_prefix: "ninja_"
+  exe_name: "ninja"
+  header_subdir: "ninja"
+  meta_marker_rel: "share/gcpkg/ninja.meta"
+  formal_archive_header: "!<arch>\n"
+  formal_exe_marker: "FORMAL_NINJA_EXE"
+  static_lib_prefix_by_os:
+    windows: ""
+    default: "lib"
+  static_lib_ext_by_os:
+    windows: ".lib"
+    default: ".a"
+  exe_ext_by_os:
+    windows: ".exe"
+    default: ""
+
+external:
+  probe_binaries:
+    - "ninja"
+  version_cmd:
+    - "ninja"
+    - "--version"
+  version_pattern: "([%d%.]+)"
+  virtual_host_bin_dir: "/__gcpkg_sim__/host/ninja/bin"
+
+channels:
+  apt:
+    plugin: "plugins/channels/apt"
+    package: "ninja-build"
+    os: "linux"
+    virtual_host_bin_dir: "/__gcpkg_sim__/apt/bin"
+  dnf:
+    plugin: "plugins/channels/dnf"
+    package: "ninja-build"
+    os: "linux"
+    virtual_host_bin_dir: "/__gcpkg_sim__/dnf/bin"
+  pacman:
+    plugin: "plugins/channels/pacman"
+    package: "ninja"
+    os: "linux"
+    virtual_host_bin_dir: "/__gcpkg_sim__/pacman/bin"
+  brew:
+    plugin: "plugins/channels/brew"
+    package: "ninja"
+    os: "macos"
+    virtual_host_bin_dir: "/__gcpkg_sim__/brew/bin"
+
+abi_defaults:
+  default_os: "linux"
+  default_arch: "x86_64"
+  min_glibc: "2.17"
+  libc_by_os:
+    linux: "glibc"
+    windows: "ucrt"
+    macos: "darwin-libsystem"
+    freebsd: "freebsd-libc"
+    android: "bionic"
+    default: "glibc"
+  stdlib_by_os:
+    linux: "libstdc++"
+    windows: "msvc-stl"
+    macos: "libc++"
+    default: "libstdc++"

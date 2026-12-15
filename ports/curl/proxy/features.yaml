@@ -24,16 +24,20 @@ modes:
         - "*/lib/socks.c"
         - "*/lib/socks_gssapi.c"
         - "*/lib/socks_sspi.c"
-    build_dependencies: ["plugins/acquire/http-tar", "plugins/systems/cmake", "plugins/toolchain/c-toolchain", "plugins/recipe"]
+    build_dependencies: ["plugins/acquire/http-tar", "plugins/toolchain/c-toolchain", "plugins/recipe"]
     consume_dependencies: ["ports/curl/config", "ports/curl/curlx", "ports/curl/cfilters"]
     runtime_dependencies: []
 features:
   http2:
-    default: true
+    default: false
     conflicts: ["no-http2"]
     description: "Enable HTTP/2 proxy tunnel (cf-h2-proxy) via ports/nghttp2/libnghttp2"
     runtime_requires: ["ports/nghttp2/libnghttp2"]
   no-http2:
-    default: false
+    default: true
     conflicts: ["http2"]
     description: "Disable HTTP/2 proxy tunnel"
+  gssapi:
+    default: false
+    description: "Enable GSS-API SOCKS5 authentication via standalone ports/krb5--mit"
+    runtime_requires: ["ports/krb5--mit"]

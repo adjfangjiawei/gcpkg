@@ -33,9 +33,7 @@ modes:
     runtime_dependencies:
       - "ports/zig--ziglang/compiler"
       - "ports/zig--ziglang/zig-h"
-      - "ports/zig--ziglang/include"
       - "ports/zig--ziglang/compiler-rt"
-      - "ports/zig--ziglang/libc-include"
       - "ports/zig--ziglang/std-core"
       - "ports/zig--ziglang/std-build"
       - "ports/zig--ziglang/std-os"
@@ -127,16 +125,22 @@ modes:
     channel: { provider: "plugins/channels/scoop", package: "zig" }
 
 features:
-  cxx:
-    default: true
-    description: "Include bundled LLVM libc++, libc++abi & libunwind for zig c++"
+  c-builtins:
+    default: false
+    description: "Opt-in Clang builtin intrinsic headers (Apache-2.0 WITH LLVM-exception) from official Zig binary release"
     runtime_requires:
+      - "ports/zig--ziglang/include"
+  cxx:
+    default: false
+    description: "Opt-in Zig binary-release LLVM libc++, libc++abi & libunwind trees (Apache-2.0 WITH LLVM-exception; prefer standalone ports/llvm-project/{libcxx,libcxxabi,libunwind})"
+    runtime_requires:
+      - "ports/zig--ziglang/include"
       - "ports/zig--ziglang/libcxx"
       - "ports/zig--ziglang/libcxxabi"
       - "ports/zig--ziglang/libunwind"
   cross-libc:
-    default: true
-    description: "Include all 9 hermetic cross-compilation libc target trees"
+    default: false
+    description: "Opt-in hermetic cross-compilation libc target trees (glibc/musl/mingw/darwin/bsd/wasi; distinct third-party licenses)"
     runtime_requires:
       - "ports/zig--ziglang/libc-include"
       - "ports/zig--ziglang/libc-glibc"
@@ -147,6 +151,18 @@ features:
       - "ports/zig--ziglang/libc-netbsd"
       - "ports/zig--ziglang/libc-openbsd"
       - "ports/zig--ziglang/libc-wasi"
+  system-llvm:
+    default: false
+    description: "Pair Zig with standalone Store LLVM/Clang/LLD toolchain (-DZIG_SHARED_LLVM=ON)"
+    runtime_requires: ["ports/llvm-project"]
+  zstd:
+    default: false
+    description: "Link standalone libzstd (-DZIG_STATIC_ZSTD=OFF) for compressed debug sections"
+    runtime_requires: ["ports/zstd--facebook/libzstd"]
+  libxml2:
+    default: false
+    description: "Link standalone libxml2 for Windows manifest / LLVM XML features"
+    runtime_requires: ["ports/libxml2--gnome"]
   full-std:
     default: false
     description: "Include all 30 Zig standard library functional domains"

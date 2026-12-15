@@ -16,7 +16,17 @@ modes:
       sha256: "c261a4db579b289a7501565497658bbd52d3138fdbaccf1490fa918129ab45bc"
       strip: 1
       extract_paths: ["*/lib/vquic/vquic.c", "*/lib/vquic/vquic-tls.c"]
-    build_dependencies: ["plugins/acquire/http-tar", "plugins/systems/cmake", "plugins/toolchain/c-toolchain", "plugins/recipe"]
+    build_dependencies: ["plugins/acquire/http-tar", "plugins/toolchain/c-toolchain", "plugins/recipe"]
     consume_dependencies: ["ports/curl/config", "ports/curl/curlx", "ports/curl/cfilters"]
     runtime_dependencies: []
-features: {}
+features:
+  http3-ngtcp2:
+    default: false
+    conflicts: ["http3-openssl"]
+    description: "Enable HTTP/3 QUIC transport via standalone ngtcp2 + nghttp3 ports"
+    runtime_requires: ["ports/ngtcp2--ngtcp2", "ports/nghttp3--ngtcp2"]
+  http3-openssl:
+    default: false
+    conflicts: ["http3-ngtcp2"]
+    description: "Enable HTTP/3 QUIC transport via OpenSSL QUIC + standalone nghttp3 port"
+    runtime_requires: ["ports/nghttp3--ngtcp2", "ports/openssl/ssl", "ports/openssl/crypto"]

@@ -28,4 +28,6 @@ modes:
       - "plugins/toolchain/c-toolchain"
       - "plugins/recipe"
     runtime_dependencies: []
-features: {}
+features:
+  ipv6: { default: true, conflicts: ["no-ipv6"], description: "Define USE_IPV6=1 in curl_config.h" }
+  no-ipv6: { default: false, conflicts: ["ipv6"], description: "Omit USE_IPV6 from curl_config.h" }

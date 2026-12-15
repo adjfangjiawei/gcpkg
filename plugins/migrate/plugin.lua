@@ -341,6 +341,9 @@ return {
             if not srcArg or not dstArg then
                 error("usage: gcpkg migrate [SRC_STORE] <DST_STORE> [--pkg=NAME] [--dry-run] [--force-abi]")
             end
+            if cliCtx and type(cliCtx.allow_write_root) == "function" and not tostring(dstArg):find("://", 1, true) then
+                cliCtx.allow_write_root(dstArg)
+            end
             local rep = migrate(srcArg, dstArg, {
                 packages = cliCtx and cliCtx.opts and cliCtx.opts.pkgs,
                 dry_run = cliCtx and cliCtx.opts and cliCtx.opts.dry_run,

@@ -6,7 +6,9 @@
 gcpkg install --ports ./plugins:./sys-ports:./ports plugins/workspace
 ```
 
-安装后即可使用 `new`、`init`、`add`、`remove`、`set`、`build`、`inject`、`port` 等项目命令。
+安装后即可使用 `new`、`init`、`add`、`remove`、`set`、`configure`、`build`、`workspace`、`inject`、`port` 等项目与同构工作区命令。
+
+> 单项目 `gcpkg.yaml` 与多级嵌套 `workspace.yaml` 同构：可在同一项目中直接声明 `members:` 与 `targets:`，通过两阶段 `gcpkg configure`（零编译直接由依赖图生成 `build.ninja` 与 `compile_commands.json`）→ `gcpkg build` / `ninja -C <build_dir>` → `gcpkg workspace install --prefix/--to-store` 完成端到端元构建。详见 [MANAGED_WORKSPACES.md](MANAGED_WORKSPACES.md)。
 
 ---
 
@@ -161,4 +163,7 @@ gcpkg build apps/demo --frozen --ports ./plugins:./sys-ports:./ports
 
 ## 6. 编译数据库（`compile_commands.json`）
 
-`gcpkg build <project>` 会自动汇总内层构建系统原生 compdb、编译拦截记录与依赖 manifest 中的 compdb，归一化文件路径后写出 `<project>/compile_commands.json` 与 `.clangd`，开箱支持 `clangd` 跨依赖源码精准跳转。详见 [DEPENDENCY_INJECTION.md](DEPENDENCY_INJECTION.md) 与 [TOOLCHAIN.md](TOOLCHAIN.md)。
+- **两阶段原生工作区模式**：`gcpkg configure` 在**配置阶段（零编译）**即可直接基于统一依赖图写出 `<root>/compile_commands.json`、`<build_dir>/compile_commands.json` 与 `.clangd`，IDE/`clangd` 无需等待首次编译即可跨嵌套子工作区与外部 Store 依赖精准跳转。
+- **内层构建系统托管模式**：`gcpkg build <project>` 自动汇总内层构建系统原生 compdb、编译拦截记录与依赖 manifest 中的 compdb，归一化文件路径后写出 `<project>/compile_commands.json` 与 `.clangd`。
+
+详见 [MANAGED_WORKSPACES.md](MANAGED_WORKSPACES.md)、[DEPENDENCY_INJECTION.md](DEPENDENCY_INJECTION.md) 与 [TOOLCHAIN.md](TOOLCHAIN.md)。

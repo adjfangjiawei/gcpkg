@@ -1,7 +1,19 @@
-# Static project & port scaffolding templates for `plugins/workspace` (Red Line 4).
+# Static project, nested workspace & port scaffolding templates + formal verification fixtures
+# for `plugins/workspace` (Red Line 5: zero static values hardcoded in Lua).
 dep_start: "# --- gcpkg managed dependencies ---"
 dep_end: "# --- end gcpkg managed dependencies ---"
 local_ports_dir: "gcpkg-ports"
+default_generator: "ninja"
+default_build_subdir: ".gcpkg/build"
+default_install_subdir: ".gcpkg/install"
+manifest_filenames:
+  - "workspace.yaml"
+  - "gcpkg.yaml"
+c_toolchain_port: "plugins/toolchain/c-toolchain"
+recipe_port: "plugins/recipe"
+generator_capability_prefix: "@build-generator:"
+default_generator_ports:
+  ninja: "plugins/systems/ninja"
 
 project_gcpkg_lua: |
   -- Project build description for %s
@@ -23,6 +35,7 @@ project_gitignore: |
   .gcpkg/
   build/
   compile_commands.json
+  .clangd
 
 port_features_yaml: |
   schema: 2
@@ -67,14 +80,116 @@ port_build_lua: |
       end,
   }
 
+# Dual-contract `use.lua` (consume exports dev search paths; activate leaks ZERO dev vars!)
 port_use_lua: |
+  local util = require("gcpkg.util")
+  local function prepend(env, key, val)
+      if not val or val == "" then return end
+      local sep = util.path_sep()
+      env[key] = (env[key] and env[key] ~= "") and (val .. sep .. env[key]) or val
+  end
   return {
+      consume = function(ctx, env, m)
+          m = m or (ctx and ctx.manifest) or {}
+          for _, inc in ipairs(m.includes or {}) do prepend(env, "CPATH", inc) end
+          for _, ld in ipairs(m.libdirs or {}) do prepend(env, "LIBRARY_PATH", ld) end
+          return { includes = m.includes or {}, libdirs = m.libdirs or {}, libs = m.libs or {} }
+      end,
       activate = function(ctx, env, m)
-          if m.prefix then
-              local inc = m.prefix .. "/include"
-              local lib = m.prefix .. "/lib"
-              env.CPATH = (env.CPATH and env.CPATH ~= "") and (inc .. ":" .. env.CPATH) or inc
-              env.LIBRARY_PATH = (env.LIBRARY_PATH and env.LIBRARY_PATH ~= "") and (lib .. ":" .. env.LIBRARY_PATH) or lib
-          end
+          m = m or (ctx and ctx.manifest) or {}
+          for _, bd in ipairs(m.binaries or {}) do prepend(env, "PATH", bd) end
       end,
   }
+
+workspace_new_yaml: |
+  schema: 2
+  workspace: %s
+  version: "0.1.0"
+  workspaces: []
+  targets: []
+
+formal_verify:
+  root_dir: "/__gcpkg_sim__/verify/ws_nested"
+  cycle_dir: "/__gcpkg_sim__/verify/ws_cycle"
+  bad_member_dir: "/__gcpkg_sim__/verify/ws_bad_member"
+  dup_target_dir: "/__gcpkg_sim__/verify/ws_dup_target"
+  sample_cc: "/__gcpkg_sim__/bin/clang"
+  sample_cxx: "/__gcpkg_sim__/bin/clang++"
+  sample_ar: "/__gcpkg_sim__/bin/llvm-ar"
+  expect_cycle_code: "E_WORKSPACE_CYCLE"
+  expect_invalid_member_code: "E_WORKSPACE_INVALID_MEMBER"
+  expect_dup_target_code: "E_WORKSPACE_DUPLICATE_TARGET"
+  nested_files:
+    "workspace.yaml": |
+      schema: 2
+      workspace: root-ws
+      version: "1.0.0"
+      defines: ["ROOT_INHERITED=1"]
+      workspaces:
+        - "libs/core"
+        - "apps/cli"
+    "libs/core/workspace.yaml": |
+      schema: 2
+      workspace: core
+      version: "1.0.0"
+      workspaces:
+        - "detail"
+        - "math"
+    "libs/core/detail/workspace.yaml": |
+      schema: 2
+      workspace: detail
+      version: "1.0.0"
+      targets:
+        - name: detail
+          kind: static_lib
+          sources: ["detail.c"]
+          public_includes: ["include"]
+          public_defines: ["SECRET_DETAIL_DEFINE=1"]
+    "libs/core/math/workspace.yaml": |
+      schema: 2
+      workspace: math
+      version: "1.0.0"
+      targets:
+        - name: math
+          kind: static_lib
+          sources: ["math.c"]
+          public_includes: ["include"]
+          public_defines: ["MATH_PUBLIC_DEFINE=1"]
+          consume_dependencies:
+            - { id: "libs/core/detail:detail", visibility: "private" }
+    "apps/cli/workspace.yaml": |
+      schema: 2
+      workspace: cli
+      version: "1.0.0"
+      targets:
+        - name: cli
+          kind: executable
+          sources: ["main.cpp"]
+          std: "c++17"
+          consume_dependencies:
+            - { id: "libs/core/math:math", visibility: "private" }
+  cycle_files:
+    "workspace.yaml": |
+      schema: 2
+      workspace: cyc-root
+      workspaces: ["a"]
+    "a/workspace.yaml": |
+      schema: 2
+      workspace: a
+      workspaces: ["../b"]
+    "b/workspace.yaml": |
+      schema: 2
+      workspace: b
+      workspaces: ["../a"]
+  bad_member_files:
+    "workspace.yaml": |
+      schema: 2
+      workspace: bad-root
+      workspaces: ["does_not_exist"]
+  dup_target_files:
+    "workspace.yaml": |
+      schema: 2
+      workspace: dup-root
+      targets:
+        - { id: "shared:foo", name: "foo", kind: "static_lib", sources: ["a.c"] }
+        - { id: "shared:foo", name: "foo", kind: "static_lib", sources: ["b.c"] }

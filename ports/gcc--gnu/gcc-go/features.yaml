@@ -21,5 +21,14 @@ modes:
       - "plugins/acquire/http-tar"
     consume_dependencies:
       - "ports/gcc--gnu/config"
+      - "ports/gcc--gnu/libiberty"
+      - "ports/gcc--gnu/libcpp"
+      - "ports/gcc--gnu/gcc-common"
+      - "ports/gcc--gnu/gcc-diagnostics"
     runtime_dependencies: []
-features: {}
+features:
+  libffi:
+    default: false
+    description: "Enable Go runtime reflection/FFI via standalone libffi (--with-system-libffi; zero vendored gcc/libffi)"
+    consume_requires: ["ports/libffi--libffi"]
+    runtime_requires: ["ports/libffi--libffi"]

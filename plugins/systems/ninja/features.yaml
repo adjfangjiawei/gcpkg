@@ -1,16 +1,22 @@
 schema: 2
 port: plugins/systems/ninja
-version: "2.0.0"
+version: "2.1.0"
 version_range: "2.0.0..99.99.99"
 license: "Apache-2.0"
 homepage: "https://ninja-build.org"
-description: "Ninja direct build-system plugin (build.ninja execution & -t compdb export)"
+description: "Ninja direct build-system & two-phase dependency-graph meta-build generator plugin (DAG -> build.ninja + configure-time compile_commands.json + .clangd)"
 abi_surface: tool
+artifact_profile: none
 provides:
   - { cap: "@build-system", traits: ["ninja"] }
   - { cap: "@build-system:ninja" }
+  - { cap: "@build-generator", traits: ["ninja"] }
+  - { cap: "@build-generator:ninja" }
 plugin:
   entry: "plugin.lua"
+  files:
+    - "plugin.lua"
+    - "facts.yaml"
 permissions:
   exec: true
 default_mode: builtin
@@ -20,6 +26,7 @@ modes:
     build_dependencies: []
     runtime_dependencies:
       - "plugins/toolchain/c-toolchain"
+      - "plugins/toolchain/compdb"
 
 features:
   ninja:
@@ -29,7 +36,7 @@ features:
     conflicts: ["rules_only"]
   rules_only:
     default: false
-    description: "Install only Ninja Lua rules without bundling ports/ninja--ninja-build"
+    description: "Install only Ninja Lua rules & generator without bundling ports/ninja--ninja-build"
     conflicts: ["ninja"]
 
 build_system:

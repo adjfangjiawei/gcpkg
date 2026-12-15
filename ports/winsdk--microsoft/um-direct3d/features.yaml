@@ -15,5 +15,11 @@ modes:
     build_dependencies:
       - "plugins/acquire/source-acquire"
       - "plugins/acquire/7zip-archive"
+    consume_dependencies:
+      - "ports/winsdk--microsoft/shared-headers"
+      - "ports/winsdk--microsoft/ucrt-headers"
+      - "ports/winsdk--microsoft/um-kernel32"
+      - "ports/winsdk--microsoft/um-dxgi"
+      - "ports/winsdk--microsoft/um-ole-com"
     runtime_dependencies: []
 features: {}

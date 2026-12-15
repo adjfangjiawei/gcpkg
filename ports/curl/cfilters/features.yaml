@@ -36,7 +36,7 @@ modes:
         - "*/lib/system_win32.c"
         - "*/lib/macos.c"
         - "*/lib/amigaos.c"
-    build_dependencies: ["plugins/acquire/http-tar", "plugins/systems/cmake", "plugins/toolchain/c-toolchain", "plugins/recipe"]
+    build_dependencies: ["plugins/acquire/http-tar", "plugins/toolchain/c-toolchain", "plugins/recipe"]
     consume_dependencies: ["ports/curl/config", "ports/curl/curlx", "ports/curl/containers", "ports/curl/thrdqueue"]
     runtime_dependencies: []
 features: {}

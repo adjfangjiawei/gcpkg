@@ -28,4 +28,28 @@ modes:
       - "ports/llvm-project/clang/sema"
       - "ports/llvm-project/clang/tooling"
     runtime_dependencies: []
-features: {}
+features:
+  remote:
+    default: false
+    description: "Enable clangd remote index client/server (CLANGD_ENABLE_REMOTE=1) via standalone gRPC & Protobuf ports"
+    build_requires:
+      - "ports/protobuf--protocolbuffers/protoc"
+      - "ports/grpc--grpc/grpc-cpp-plugin"
+    consume_requires:
+      - "ports/grpc--grpc/grpc++"
+      - "ports/protobuf--protocolbuffers/libprotobuf"
+    runtime_requires:
+      - "ports/grpc--grpc/grpc++"
+      - "ports/protobuf--protocolbuffers/libprotobuf"
+  grpc_reflection:
+    default: false
+    description: "Enable gRPC server reflection in clangd-index-server (ENABLE_GRPC_REFLECTION=1)"
+    consume_requires:
+      - "ports/grpc--grpc/grpc++_reflection"
+    runtime_requires:
+      - "ports/grpc--grpc/grpc++_reflection"
+  tidy:
+    default: false
+    description: "Enable clang-tidy diagnostics integration inside clangd (CLANGD_TIDY_CHECKS=1)"
+    consume_requires:
+      - "ports/llvm-project/clang-tools-extra/clang-tidy"

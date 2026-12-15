@@ -1,0 +1,156 @@
+# Static data & Ninja rule templates for `plugins/systems/ninja` (Red Line 5: zero static values in Lua).
+ninja_required_version: "1.5"
+ninja_port: "ports/ninja--ninja-build"
+c_toolchain_port: "plugins/toolchain/c-toolchain"
+compdb_port: "plugins/toolchain/compdb"
+
+ninja_bin_names:
+  unix: ["ninja"]
+  windows: ["ninja.exe", "ninja"]
+
+cxx_extensions:
+  - ".cc"
+  - ".cpp"
+  - ".cxx"
+  - ".C"
+  - ".mm"
+
+c_extensions:
+  - ".c"
+  - ".m"
+
+asm_extensions:
+  - ".s"
+  - ".S"
+
+artifact_naming:
+  unix:
+    static_prefix: "lib"
+    static_ext: ".a"
+    shared_prefix: "lib"
+    shared_ext: ".so"
+    exe_ext: ""
+    obj_ext: ".o"
+  macos:
+    static_prefix: "lib"
+    static_ext: ".a"
+    shared_prefix: "lib"
+    shared_ext: ".dylib"
+    exe_ext: ""
+    obj_ext: ".o"
+  windows:
+    static_prefix: ""
+    static_ext: ".lib"
+    shared_prefix: ""
+    shared_ext: ".dll"
+    exe_ext: ".exe"
+    obj_ext: ".obj"
+
+rules_unix: |
+  rule cc
+    command = $cc $cflags -MMD -MF $out.d -c $in -o $out
+    depfile = $out.d
+    deps = gcc
+    description = CC $out
+
+  rule cxx
+    command = $cxx $cxxflags -MMD -MF $out.d -c $in -o $out
+    depfile = $out.d
+    deps = gcc
+    description = CXX $out
+
+  rule ar
+    command = rm -f $out && $ar rcs $out @$out.rsp
+    rspfile = $out.rsp
+    rspfile_content = $in_newline
+    description = AR $out
+
+  rule link_shared
+    command = $link_driver -shared $ldflags @$out.rsp $libs -o $out
+    rspfile = $out.rsp
+    rspfile_content = $in_newline
+    description = LINK_SHARED $out
+
+  rule link_exe
+    command = $link_driver $ldflags @$out.rsp $libs -o $out
+    rspfile = $out.rsp
+    rspfile_content = $in_newline
+    description = LINK $out
+
+  rule install_file
+    command = mkdir -p $dst_dir && cp -f $in $out
+    description = INSTALL $out
+
+  rule custom
+    command = $cmd
+    description = CUSTOM $out
+
+rules_windows_msvc: |
+  rule cc
+    command = $cc /nologo /showIncludes $cflags /c $in /Fo$out
+    deps = msvc
+    description = CC $out
+
+  rule cxx
+    command = $cxx /nologo /showIncludes $cxxflags /c $in /Fo$out
+    deps = msvc
+    description = CXX $out
+
+  rule ar
+    command = $ar /nologo /OUT:$out @$out.rsp
+    rspfile = $out.rsp
+    rspfile_content = $in_newline
+    description = AR $out
+
+  rule link_shared
+    command = $link_driver /nologo /LD $ldflags @$out.rsp $libs /Fe:$out
+    rspfile = $out.rsp
+    rspfile_content = $in_newline
+    description = LINK_SHARED $out
+
+  rule link_exe
+    command = $link_driver /nologo $ldflags @$out.rsp $libs /Fe:$out
+    rspfile = $out.rsp
+    rspfile_content = $in_newline
+    description = LINK $out
+
+  rule install_file
+    command = cmd /c "if not exist \"$dst_dir\" mkdir \"$dst_dir\" & copy /Y \"$in\" \"$out\" >NUL"
+    description = INSTALL $out
+
+  rule custom
+    command = $cmd
+    description = CUSTOM $out
+
+formal_verify:
+  build_dir: "/__gcpkg_sim__/verify/ninja_gen/build"
+  root_dir: "/__gcpkg_sim__/verify/ninja_gen"
+  install_prefix: "/__gcpkg_sim__/verify/ninja_gen/install"
+  sample_cc: "/__gcpkg_sim__/bin/clang"
+  sample_cxx: "/__gcpkg_sim__/bin/clang++"
+  sample_ar: "/__gcpkg_sim__/bin/llvm-ar"
+  sample_targets:
+    - id: "core/math:math"
+      name: "math"
+      workspace: "core/math"
+      kind: "static_lib"
+      dir: "/__gcpkg_sim__/verify/ninja_gen/core/math"
+      sources: ["src/math.c"]
+      includes: ["/__gcpkg_sim__/verify/ninja_gen/core/math/include"]
+      defines: ["MATH_BUILD=1"]
+      compile_flags: ["-O2"]
+      std: "c11"
+      pic: true
+      install_headers:
+        - { src: "/__gcpkg_sim__/verify/ninja_gen/core/math/include/math.h", rel: "math.h" }
+    - id: "app:demo"
+      name: "demo"
+      workspace: "app"
+      kind: "executable"
+      dir: "/__gcpkg_sim__/verify/ninja_gen/app"
+      sources: ["src/main.cpp"]
+      includes: ["/__gcpkg_sim__/verify/ninja_gen/core/math/include"]
+      defines: []
+      compile_flags: ["-O2"]
+      std: "c++17"
+      dep_targets: ["core/math:math"]

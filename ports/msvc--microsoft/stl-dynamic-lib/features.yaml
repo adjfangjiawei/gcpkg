@@ -16,5 +16,7 @@ modes:
     build_dependencies:
       - "plugins/acquire/source-acquire"
       - "plugins/acquire/7zip-archive"
-    runtime_dependencies: []
+    runtime_dependencies:
+      - "ports/winsdk--microsoft/ucrt-dynamic"
+      - "ports/winsdk--microsoft/um-kernel32"
 features: {}

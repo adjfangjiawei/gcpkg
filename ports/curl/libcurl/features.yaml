@@ -76,7 +76,6 @@ modes:
         - "*/lib/easygetopt.c"
     build_dependencies:
       - "plugins/acquire/http-tar"
-      - "plugins/systems/cmake"
       - "plugins/toolchain/c-toolchain"
       - "plugins/recipe"
     consume_dependencies:
@@ -85,7 +84,6 @@ modes:
       - "ports/curl/containers"
       - "ports/curl/mprintf"
       - "ports/curl/parsedate"
-      - "ports/curl/rand"
       - "ports/curl/speedcheck"
       - "ports/curl/thrdqueue"
       - "ports/curl/netrc"
@@ -98,14 +96,13 @@ modes:
       - "ports/curl/cfilters"
       - "ports/curl/transfer"
       - "ports/curl/vdns"
-      - "ports/curl/vauth-basic"
       - "ports/curl/vauth-digest"
-      - "ports/curl/vauth-ntlm"
       - "ports/curl/vauth-sasl"
       - "ports/curl/vauth-spnego"
       - "ports/curl/vauth-oauth2"
       - "ports/curl/vauth-sigv4"
       - "ports/curl/vquic"
+      - "ports/curl/encoding"
       - "ports/curl/easy"
     runtime_dependencies: []
 features:
@@ -113,33 +110,68 @@ features:
   shared: { default: false, conflicts: ["static"], description: "Assemble shared libcurl.so / .dylib" }
   openssl:
     default: true
-    conflicts: ["no-openssl"]
-    description: "Enable TLS via ports/curl/vtls + ports/openssl/{ssl,crypto}"
-    consume_requires: ["ports/curl/vtls"]
+    conflicts: ["no-openssl", "mbedtls", "wolfssl", "gnutls", "schannel", "sectransp", "no-tls"]
+    description: "Enable TLS via ports/curl/vtls[openssl] + ports/openssl/{ssl,crypto}"
+    consume_requires: ["ports/curl/vtls[openssl]", "ports/curl/rand[openssl]", "ports/curl/vauth-basic[openssl]", "ports/curl/vauth-ntlm[openssl]"]
     runtime_requires: ["ports/openssl/ssl", "ports/openssl/crypto"]
-  no-openssl: { default: false, conflicts: ["openssl"], description: "Disable OpenSSL TLS backend" }
+  no-openssl:
+    default: false
+    conflicts: ["openssl"]
+    description: "Disable OpenSSL TLS/crypto backend (zero ports/openssl/* closure leak)"
+    consume_requires: ["ports/curl/rand[no-openssl]", "ports/curl/vauth-basic[no-openssl]", "ports/curl/vauth-ntlm[no-openssl]"]
+  mbedtls:
+    default: false
+    conflicts: ["openssl", "wolfssl", "gnutls", "schannel", "sectransp", "no-tls"]
+    description: "Enable MbedTLS backend via ports/curl/vtls[mbedtls] + standalone ports/mbedtls--mbed-tls"
+    consume_requires: ["ports/curl/vtls[mbedtls]", "ports/curl/rand[no-openssl]", "ports/curl/vauth-basic[no-openssl]", "ports/curl/vauth-ntlm[no-openssl]"]
+    runtime_requires: ["ports/mbedtls--mbed-tls"]
+  wolfssl:
+    default: false
+    conflicts: ["openssl", "mbedtls", "gnutls", "schannel", "sectransp", "no-tls"]
+    description: "Enable wolfSSL backend via ports/curl/vtls[wolfssl] + standalone ports/wolfssl--wolfssl"
+    consume_requires: ["ports/curl/vtls[wolfssl]", "ports/curl/rand[no-openssl]", "ports/curl/vauth-basic[no-openssl]", "ports/curl/vauth-ntlm[no-openssl]"]
+    runtime_requires: ["ports/wolfssl--wolfssl"]
+  gnutls:
+    default: false
+    conflicts: ["openssl", "mbedtls", "wolfssl", "schannel", "sectransp", "no-tls"]
+    description: "Enable GnuTLS backend via ports/curl/vtls[gnutls] + standalone ports/gnutls--gnu"
+    consume_requires: ["ports/curl/vtls[gnutls]", "ports/curl/rand[no-openssl]", "ports/curl/vauth-basic[no-openssl]", "ports/curl/vauth-ntlm[no-openssl]"]
+    runtime_requires: ["ports/gnutls--gnu"]
+  schannel:
+    default: false
+    when: { os: "windows" }
+    conflicts: ["openssl", "mbedtls", "wolfssl", "gnutls", "sectransp", "no-tls"]
+    description: "Enable native Windows Schannel TLS backend"
+    consume_requires: ["ports/curl/vtls[schannel]", "ports/curl/rand[no-openssl]", "ports/curl/vauth-basic[no-openssl]", "ports/curl/vauth-ntlm[no-openssl]"]
+  sectransp:
+    default: false
+    when: { os: "macos" }
+    conflicts: ["openssl", "mbedtls", "wolfssl", "gnutls", "schannel", "no-tls"]
+    description: "Enable native macOS Secure Transport TLS backend"
+    consume_requires: ["ports/curl/vtls[sectransp]", "ports/curl/rand[no-openssl]", "ports/curl/vauth-basic[no-openssl]", "ports/curl/vauth-ntlm[no-openssl]"]
+  no-tls:
+    default: false
+    conflicts: ["openssl", "mbedtls", "wolfssl", "gnutls", "schannel", "sectransp"]
+    description: "Disable all TLS backends"
+    consume_requires: ["ports/curl/rand[no-openssl]", "ports/curl/vauth-basic[no-openssl]", "ports/curl/vauth-ntlm[no-openssl]"]
   zlib:
     default: true
     conflicts: ["no-zlib"]
     description: "Enable gzip/deflate content encoding via ports/zlib--madler/libz"
-    consume_requires: ["ports/curl/encoding[zlib]"]
     runtime_requires: ["ports/zlib--madler/libz"]
   no-zlib:
     default: false
     conflicts: ["zlib"]
     description: "Disable gzip/deflate decoding"
-    consume_requires: ["ports/curl/encoding[no-zlib]"]
   zstd:
     default: true
     conflicts: ["no-zstd"]
     description: "Enable zstd content encoding via ports/zstd--facebook/libzstd"
-    consume_requires: ["ports/curl/encoding[zstd]"]
     runtime_requires: ["ports/zstd--facebook/libzstd"]
   no-zstd:
     default: false
     conflicts: ["zstd"]
     description: "Disable zstd decoding"
-    consume_requires: ["ports/curl/encoding[no-zstd]"]
   http2:
     default: true
     conflicts: ["no-http2"]
@@ -156,7 +188,62 @@ features:
     description: "Enable SCP/SFTP via ports/curl/vssh + ports/libssh2/lib"
     consume_requires: ["ports/curl/vssh"]
     runtime_requires: ["ports/libssh2/lib"]
-  ipv6: { default: true, description: "Enable IPv6 support" }
+  brotli:
+    default: false
+    description: "Enable Brotli content-encoding via standalone ports/brotli--google/libbrotlidec"
+    runtime_requires: ["ports/brotli--google/libbrotlidec"]
+  http3-ngtcp2:
+    default: false
+    conflicts: ["http3-openssl"]
+    description: "Enable HTTP/3 QUIC via standalone ngtcp2 + nghttp3"
+    consume_requires: ["ports/curl/vquic[http3-ngtcp2]"]
+    runtime_requires: ["ports/ngtcp2--ngtcp2", "ports/nghttp3--ngtcp2"]
+  http3-openssl:
+    default: false
+    conflicts: ["http3-ngtcp2"]
+    description: "Enable HTTP/3 QUIC via OpenSSL QUIC + standalone nghttp3"
+    consume_requires: ["ports/curl/vquic[http3-openssl]"]
+    runtime_requires: ["ports/nghttp3--ngtcp2", "ports/openssl/ssl", "ports/openssl/crypto"]
+  cares:
+    default: false
+    description: "Enable c-ares asynchronous DNS resolver via ports/c-ares--c-ares"
+    consume_requires: ["ports/curl/vdns[cares]"]
+    runtime_requires: ["ports/c-ares--c-ares"]
+  idn2:
+    default: false
+    description: "Enable Internationalized Domain Names via ports/libidn2--gnu"
+    consume_requires: ["ports/curl/urlapi[idn2]"]
+    runtime_requires: ["ports/libidn2--gnu"]
+  psl:
+    default: false
+    description: "Enable Public Suffix List validation via ports/libpsl--rockdaboot"
+    consume_requires: ["ports/curl/cookie[psl]"]
+    runtime_requires: ["ports/libpsl--rockdaboot"]
+  gssapi:
+    default: false
+    description: "Enable Kerberos 5 / GSS-API Negotiate & SOCKS5 auth via ports/krb5--mit"
+    consume_requires: ["ports/curl/vauth-spnego[gssapi]"]
+    runtime_requires: ["ports/krb5--mit"]
+  gsasl:
+    default: false
+    description: "Enable GNU SASL auth via ports/libgsasl--gnu"
+    consume_requires: ["ports/curl/vauth-sasl[gsasl]"]
+    runtime_requires: ["ports/libgsasl--gnu"]
+  rtmp:
+    default: false
+    description: "Enable RTMP streaming protocol via ports/rtmpdump--mplayerhq"
+    consume_requires: ["ports/curl/proto-rtsp[rtmp]"]
+    runtime_requires: ["ports/rtmpdump--mplayerhq"]
+  websockets:
+    default: true
+    conflicts: ["no-websockets"]
+    description: "Enable RFC 6455 WebSockets protocol support"
+  no-websockets:
+    default: false
+    conflicts: ["websockets"]
+    description: "Disable WebSockets support (CURL_DISABLE_WEBSOCKETS=1)"
+  ipv6: { default: true, conflicts: ["no-ipv6"], description: "Enable IPv6 support" }
+  no-ipv6: { default: false, conflicts: ["ipv6"], description: "Disable IPv6 support (USE_IPV6=0)" }
   ftp: { default: true, conflicts: ["no-ftp"], description: "Include FTP/FTPS protocol atom", consume_requires: ["ports/curl/proto-ftp"] }
   no-ftp: { default: false, conflicts: ["ftp"], description: "Omit FTP/FTPS protocol atom" }
   file: { default: true, conflicts: ["no-file"], description: "Include file:// protocol atom", consume_requires: ["ports/curl/proto-file"] }
@@ -181,4 +268,8 @@ features:
   no-smb: { default: false, conflicts: ["smb"], description: "Omit SMB/SMBS protocol atom" }
   mqtt: { default: true, conflicts: ["no-mqtt"], description: "Include MQTT protocol atom", consume_requires: ["ports/curl/proto-mqtt"] }
   no-mqtt: { default: false, conflicts: ["mqtt"], description: "Omit MQTT protocol atom" }
-  ldap: { default: false, description: "Include LDAP/LDAPS protocol atom", consume_requires: ["ports/curl/proto-ldap"] }
+  ldap:
+    default: false
+    description: "Include LDAP/LDAPS protocol atom via standalone ports/openldap--openldap"
+    consume_requires: ["ports/curl/proto-ldap[openldap]"]
+    runtime_requires: ["ports/openldap--openldap"]

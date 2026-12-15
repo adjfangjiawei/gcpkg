@@ -583,6 +583,10 @@ function M.meta()
         formal_install = function(ctx)
             local macros = load_macros(ctx)
             local depsCfg = macros.deps or {}
+            local umb = macros.umbrella or {}
+            local cmDir = util.join(ctx.prefix, "lib", "cmake", umb.cmake_package)
+            ctx.fs.mkdirs(cmDir)
+            ctx.fs.write(util.join(cmDir, umb.cmake_config_file), "# formal meta umbrella for " .. tostring(macros.family) .. "\n")
             local lib = ctx.dep(depsCfg.libxxhash)
             local hdr = ctx.dep(depsCfg.headers)
             ctx.intent.record("meta.forward", depsCfg.libxxhash, { has_lib = (lib ~= nil), has_hdr = (hdr ~= nil) }, "ok")
@@ -593,6 +597,7 @@ function M.meta()
                 includes = util.deepcopy((hdr and hdr.includes) or {}),
                 libdirs = util.deepcopy((lib and lib.libdirs) or {}),
                 libs = util.deepcopy((lib and lib.libs) or {}),
+                cmake_dirs = { util.join(ctx.final_prefix or ctx.prefix, "lib", "cmake", umb.cmake_package) },
             }
         end,
     }

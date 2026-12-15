@@ -152,9 +152,14 @@ local function compute_derivation_digest(node, portHash, depManifests, declaredA
         end
     end
     local resolvedInputDigests = {}
-    if type(resolvedInputs) == "table" and type(resolvedInputs.digests) == "table" then
-        for _, d in ipairs(resolvedInputs.digests) do
-            resolvedInputDigests[#resolvedInputDigests + 1] = tostring(d)
+    if type(resolvedInputs) == "table" then
+        if type(resolvedInputs.digests) == "table" then
+            for _, d in ipairs(resolvedInputs.digests) do
+                resolvedInputDigests[#resolvedInputDigests + 1] = tostring(d)
+            end
+        end
+        if type(resolvedInputs.digest) == "string" and resolvedInputs.digest ~= "" then
+            resolvedInputDigests[#resolvedInputDigests + 1] = resolvedInputs.digest
         end
         table.sort(resolvedInputDigests)
     end
@@ -180,36 +185,35 @@ local function compute_fingerprint(node, portHash, depManifests, declaredAbiDige
     return compute_derivation_digest(node, portHash, depManifests, declaredAbiDigest, resolvedInputs, bindingHash)
 end
 
--- Audit staged text/config files for leaked `staging_prefix` paths (`E_STAGING_PATH_LEAK`, §8.12 Model 1).
-local TEXT_AUDIT_EXTS = {
-    [".pc"] = true, [".cmake"] = true, [".la"] = true, [".lua"] = true,
-    [".json"] = true, [".yaml"] = true, [".yml"] = true, [".ini"] = true,
-    [".cfg"] = true, [".sh"] = true, [".bat"] = true, [".ps1"] = true,
-    [".h"] = true, [".hpp"] = true, [".txt"] = true,
-}
-
-local RELOC_META_EXTS = { [".pc"] = true, [".cmake"] = true, [".la"] = true }
-
-local function check_staging_path_leak(stageDir, portId, storeRoot, checkAbsolutePrefix)
+-- Domain-agnostic audit of staged non-binary files for leaked `staging_prefix` paths
+-- (`E_STAGING_PATH_LEAK`) and optional portable absolute-prefix leaks (`E_ABSOLUTE_PREFIX_LEAK`,
+-- §8.12 Model 1). Zero hardcoded file extensions (Red Line 1 microkernel purity): binary files are
+-- skipped generically by NUL-byte detection, and domain plugins may also register `audit_staged_artifact` hooks.
+local function check_staging_path_leak(stageDir, portId, storeRoot, checkAbsolutePrefix, buildScope)
     if not stageDir or stageDir == "" or not fs.isdir(stageDir) then return end
     local normStage = stageDir:gsub("\\", "/")
     local altStage = stageDir:gsub("/", "\\")
     local normStore = storeRoot and tostring(storeRoot):gsub("\\", "/"):gsub("/+$", "") or ""
     local altStore = normStore:gsub("/", "\\")
+    if buildScope and type(buildScope.collect) == "function" then
+        buildScope:collect("audit_staged_artifact", {
+            stage_dir = stageDir,
+            port_id = portId,
+            store_root = normStore,
+            strict_relocatable = (checkAbsolutePrefix == true),
+        })
+    end
     local entries = fs.walk_tree(stageDir) or {}
     local stageAuditRels = {}
     local relocAuditRels = {}
     for _, e in ipairs(entries) do
         if (e.type or e.kind) == "file" then
-            local ext = e.path:match("(%.[^./\\]+)$")
-            local extLow = ext and ext:lower() or nil
-            if extLow and TEXT_AUDIT_EXTS[extLow] then
-                local sz = tonumber(e.size) or fs.size(util.join(stageDir, e.path)) or 0
-                if sz > 0 and sz <= 1048576 then
-                    stageAuditRels[#stageAuditRels + 1] = e.path
-                    if checkAbsolutePrefix and RELOC_META_EXTS[extLow] and normStore ~= "" then
-                        relocAuditRels[#relocAuditRels + 1] = e.path
-                    end
+            local sz = tonumber(e.size) or fs.size(util.join(stageDir, e.path)) or 0
+            if sz > 0 and sz <= 1048576 then
+                stageAuditRels[#stageAuditRels + 1] = e.path
+                local normRel = tostring(e.path):gsub("\\", "/")
+                if checkAbsolutePrefix and normStore ~= "" and not util.startswith(normRel, "share/gcpkg/") then
+                    relocAuditRels[#relocAuditRels + 1] = e.path
                 end
             end
         end
@@ -218,7 +222,7 @@ local function check_staging_path_leak(stageDir, portId, storeRoot, checkAbsolut
     if sys and type(sys.scan_files_for_substrings) == "function" then
         if #stageAuditRels > 0 then
             local needles = (altStage ~= normStage) and { normStage, altStage } or { normStage }
-            local hit = sys.scan_files_for_substrings(stageDir, stageAuditRels, needles, 1048576)
+            local hit = sys.scan_files_for_substrings(stageDir, stageAuditRels, needles, 1048576, true)
             if hit then
                 error("E_STAGING_PATH_LEAK: artifact '" .. tostring(portId) .. "' leaked staging_prefix '"
                       .. normStage .. "' into output file '" .. tostring(hit.path) .. "'")
@@ -226,26 +230,29 @@ local function check_staging_path_leak(stageDir, portId, storeRoot, checkAbsolut
         end
         if #relocAuditRels > 0 then
             local needles = (altStore ~= normStore) and { normStore, altStore } or { normStore }
-            local hit = sys.scan_files_for_substrings(stageDir, relocAuditRels, needles, 1048576)
+            local hit = sys.scan_files_for_substrings(stageDir, relocAuditRels, needles, 1048576, true)
             if hit then
                 error("E_ABSOLUTE_PREFIX_LEAK: portable artifact '" .. tostring(portId) .. "' leaked absolute store prefix '"
-                      .. normStore .. "' into '" .. tostring(hit.path) .. "' (use ${pcfiledir} / CMAKE_CURRENT_LIST_DIR)")
+                      .. normStore .. "' into '" .. tostring(hit.path) .. "' (use relative/relocatable paths)")
             end
         end
         return
     end
     for _, rel in ipairs(stageAuditRels) do
-        local data = fs.read(util.join(stageDir, rel))
-        if data and (data:find(normStage, 1, true) or (altStage ~= normStage and data:find(altStage, 1, true))) then
-            error("E_STAGING_PATH_LEAK: artifact '" .. tostring(portId) .. "' leaked staging_prefix '"
-                  .. normStage .. "' into output file '" .. tostring(rel) .. "'")
-        end
-        local ext = rel:match("(%.[^./\\]+)$")
-        local extLow = ext and ext:lower() or nil
-        if checkAbsolutePrefix and extLow and RELOC_META_EXTS[extLow] and normStore ~= "" and data
-           and (data:find(normStore, 1, true) or (altStore ~= normStore and data:find(altStore, 1, true))) then
-            error("E_ABSOLUTE_PREFIX_LEAK: portable artifact '" .. tostring(portId) .. "' leaked absolute store prefix '"
-                  .. normStore .. "' into '" .. tostring(rel) .. "' (use ${pcfiledir} / CMAKE_CURRENT_LIST_DIR)")
+        local fullP = util.join(stageDir, rel)
+        local head = fs.read_head(fullP, 512)
+        if head and not head:find("\0", 1, true) then
+            local data = fs.read(fullP)
+            if data and (data:find(normStage, 1, true) or (altStage ~= normStage and data:find(altStage, 1, true))) then
+                error("E_STAGING_PATH_LEAK: artifact '" .. tostring(portId) .. "' leaked staging_prefix '"
+                      .. normStage .. "' into output file '" .. tostring(rel) .. "'")
+            end
+            local normRel = tostring(rel):gsub("\\", "/")
+            if checkAbsolutePrefix and normStore ~= "" and not util.startswith(normRel, "share/gcpkg/") and data
+               and (data:find(normStore, 1, true) or (altStore ~= normStore and data:find(altStore, 1, true))) then
+                error("E_ABSOLUTE_PREFIX_LEAK: portable artifact '" .. tostring(portId) .. "' leaked absolute store prefix '"
+                      .. normStore .. "' into '" .. tostring(rel) .. "' (use relative/relocatable paths)")
+            end
         end
     end
 end
@@ -531,7 +538,12 @@ local function install_single_node(st, node, depManifestMap, opts)
     local traceName = tostring(node.port_id or node.node_id)
     trace.start(traceSlot, traceName, "check_reuse", "")
     -- Static `ArtifactNode` (explicit pin / BootstrapRoot) or fresh reused manifest:
-    if (node.pinned_manifest or node.reuse_manifest) and not opts.force then
+    -- Never bypass Phase B `resolve_inputs()` on an unpinned manifest with unlocked floating inputs (AC-033)!
+    local reuseIsFloating = (not node.pinned_manifest)
+        and type(node.reuse_manifest) == "table"
+        and type(node.reuse_manifest.resolved_inputs) == "table"
+        and node.reuse_manifest.resolved_inputs.locked == false
+    if (node.pinned_manifest or (node.reuse_manifest and not reuseIsFloating)) and not opts.force then
         local m = node.pinned_manifest or node.reuse_manifest
         artifact_acceptance_gate(st, m, node, opts)
         local durMs = trace.finish(traceSlot, "reused")
@@ -1235,7 +1247,7 @@ local function install_single_node(st, node, depManifestMap, opts)
                 -- Staging path & portable absolute-prefix leak audit (`E_STAGING_PATH_LEAK` / `E_ABSOLUTE_PREFIX_LEAK`, §8.12 Model 1)
                 if effScope ~= "system" and not (node.doc.raw and node.doc.raw.allow_staging_path == true) then
                     local checkAbs = (node.mode_def.portable ~= false) and (node.doc.raw and node.doc.raw.strict_relocatable == true)
-                    check_staging_path_leak(outStage, node.port_id, st.root, checkAbs)
+                    check_staging_path_leak(outStage, node.port_id, st.root, checkAbs, buildScope)
                 end
 
                 -- Inspect Observed Artifact ABI and verify `ObservedArtifactABI satisfies DeclaredABIConstraints`!
@@ -1279,6 +1291,7 @@ local function install_single_node(st, node, depManifestMap, opts)
                     hermetic = node.hermetic ~= false,
                     host_id = (effScope == "system") and store.host_id() or nil,
                     binding_hash = (bindingHash ~= "") and bindingHash or nil,
+                    resolved_inputs = resolvedInputs,
                     cache_impact = node.cache_impact,
                     exports_link_artifacts = node.exports_link_artifacts,
                     provides = node.doc.raw and node.doc.raw.provides or {},

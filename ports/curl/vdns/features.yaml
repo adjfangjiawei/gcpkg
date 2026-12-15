@@ -25,7 +25,11 @@ modes:
         - "*/lib/asyn-ares.c"
         - "*/lib/doh.c"
         - "*/lib/httpsrr.c"
-    build_dependencies: ["plugins/acquire/http-tar", "plugins/systems/cmake", "plugins/toolchain/c-toolchain", "plugins/recipe"]
+    build_dependencies: ["plugins/acquire/http-tar", "plugins/toolchain/c-toolchain", "plugins/recipe"]
     consume_dependencies: ["ports/curl/config", "ports/curl/curlx", "ports/curl/containers", "ports/curl/thrdqueue"]
     runtime_dependencies: []
-features: {}
+features:
+  cares:
+    default: false
+    description: "Enable c-ares asynchronous DNS resolver via standalone ports/c-ares--c-ares"
+    runtime_requires: ["ports/c-ares--c-ares"]

@@ -21,5 +21,6 @@ modes:
       - "ports/7zip--ip7zip/c-platform"
       - port: "ports/libb2--blake2/blake2sp"
         visibility: public
-    runtime_dependencies: []
+    runtime_dependencies:
+      - "ports/libb2--blake2/blake2sp"
 features: {}

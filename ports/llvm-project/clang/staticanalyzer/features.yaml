@@ -28,4 +28,12 @@ modes:
       - "ports/llvm-project/clang/frontend"
       - "ports/llvm-project/clang/lex"
     runtime_dependencies: []
-features: {}
+features:
+  z3:
+    default: false
+    description: "Enable Z3 constraint manager in Clang Static Analyzer (CLANG_ANALYZER_WITH_Z3=1)"
+    consume_requires:
+      - "ports/z3--z3prover"
+      - "ports/llvm-project/llvm/support[z3]"
+    runtime_requires:
+      - "ports/z3--z3prover"

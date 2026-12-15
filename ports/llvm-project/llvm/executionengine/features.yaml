@@ -26,4 +26,14 @@ modes:
       - "ports/llvm-project/llvm/object"
       - "ports/llvm-project/llvm/target"
     runtime_dependencies: []
-features: {}
+features:
+  libffi:
+    default: false
+    description: "Enable libffi interpreter foreign-function calls (HAVE_FFI_CALL=1)"
+    consume_requires: ["ports/libffi--libffi"]
+    runtime_requires: ["ports/libffi--libffi"]
+  ittnotify:
+    default: false
+    description: "Enable Intel VTune JIT profiling events (LLVM_USE_INTEL_JITEVENTS=1)"
+    consume_requires: ["ports/ittapi--intel"]
+    runtime_requires: ["ports/ittapi--intel"]

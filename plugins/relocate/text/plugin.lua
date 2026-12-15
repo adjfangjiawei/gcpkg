@@ -150,6 +150,28 @@ return {
                         })
                     end
                 end,
+                audit_staged_artifact = function(info)
+                    if type(info) ~= "table" or info.strict_relocatable ~= true then return end
+                    local stageDir = info.stage_dir
+                    local storeRoot = strip_trailing_sep(info.store_root or "")
+                    if not stageDir or storeRoot == "" or not fs.isdir(stageDir) then return end
+                    local normStore = storeRoot:gsub("\\", "/")
+                    local altStore = normStore:gsub("/", "\\")
+                    for _, rel in ipairs(fs.walk_files(stageDir) or {}) do
+                        local normRel = tostring(rel):gsub("\\", "/")
+                        local matchExt = false
+                        for _, pat in ipairs(facts.text_extensions or {}) do
+                            if normRel:match(pat) then matchExt = true; break end
+                        end
+                        if matchExt then
+                            local data = fs.read(util.join(stageDir, rel))
+                            if data and (data:find(normStore, 1, true) or (altStore ~= normStore and data:find(altStore, 1, true))) then
+                                error("E_ABSOLUTE_PREFIX_LEAK: portable artifact '" .. tostring(info.port_id)
+                                      .. "' leaked absolute store prefix '" .. normStore .. "' into '" .. normRel .. "'")
+                            end
+                        end
+                    end
+                end,
             },
         }
     end,

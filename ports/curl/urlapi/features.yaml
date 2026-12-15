@@ -16,7 +16,11 @@ modes:
       sha256: "c261a4db579b289a7501565497658bbd52d3138fdbaccf1490fa918129ab45bc"
       strip: 1
       extract_paths: ["*/lib/urlapi.c", "*/lib/escape.c", "*/lib/idn.c", "*/lib/curl_fnmatch.c", "*/lib/strequal.c", "*/lib/strdup.c", "*/lib/curl_memrchr.c"]
-    build_dependencies: ["plugins/acquire/http-tar", "plugins/systems/cmake", "plugins/toolchain/c-toolchain", "plugins/recipe"]
+    build_dependencies: ["plugins/acquire/http-tar", "plugins/toolchain/c-toolchain", "plugins/recipe"]
     consume_dependencies: ["ports/curl/config", "ports/curl/curlx"]
     runtime_dependencies: []
-features: {}
+features:
+  idn2:
+    default: false
+    description: "Enable Internationalized Domain Names (IDNA 2008) via standalone ports/libidn2--gnu"
+    runtime_requires: ["ports/libidn2--gnu"]

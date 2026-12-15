@@ -217,6 +217,8 @@ components:
     vs_component_id: "Microsoft.VisualStudio.Component.VC.ASAN"
     install_lib_prefix: "lib"
     sample_libs: ["clang_rt.asan_dynamic-x86_64.lib", "clang_rt.asan_dynamic_runtime_thunk-x86_64.lib"]
+    install_redist_prefix: "redist"
+    sample_dlls: ["clang_rt.asan_dynamic-x86_64.dll"]
   openmp-runtime:
     kind: "sdk_lib"
     vs_component_id: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64"
@@ -243,5 +245,13 @@ components:
 external:
   virtual_host_bin_dir: "/__gcpkg_sim__/host/msvc/bin/Hostx64/x64"
 channels:
-  winget: { plugin: "plugins/channels/winget", package: "Microsoft.VisualStudio.2022.BuildTools", virtual_host_bin_dir: "/__gcpkg_sim__/winget/msvc/bin/x64" }
-  choco:  { plugin: "plugins/channels/choco",  package: "visualstudio2022buildtools",            virtual_host_bin_dir: "/__gcpkg_sim__/choco/msvc/bin/x64" }
+  winget:
+    plugin: "plugins/channels/winget"
+    package: "Microsoft.VisualStudio.2022.BuildTools"
+    override: "--add Microsoft.VisualStudio.Workload.VCTools --includeRecommended --quiet --wait --norestart"
+    virtual_host_bin_dir: "/__gcpkg_sim__/winget/msvc/bin/x64"
+  choco:
+    plugin: "plugins/channels/choco"
+    package: "visualstudio2022buildtools"
+    package_parameters: "--add Microsoft.VisualStudio.Workload.VCTools --includeRecommended --quiet --wait --norestart"
+    virtual_host_bin_dir: "/__gcpkg_sim__/choco/msvc/bin/x64"

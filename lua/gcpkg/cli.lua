@@ -1936,6 +1936,7 @@ function M.main(argv)
             if sys.os() == "windows" then np = np:lower(); nr = nr:lower() end
             return np == nr or util.startswith(np, nr .. "/")
         end
+        local extraWriteRoots = {}
         local cliCtx = {
             store = st,
             scope = cmdScope,
@@ -1977,14 +1978,22 @@ function M.main(argv)
                     error("E_SANDBOX_VIOLATION: plugin command requested write root outside cwd/store/policy: " .. absDir)
                 end
                 paths.allow_root(absDir)
+                if not util.contains(extraWriteRoots, absDir) then
+                    extraWriteRoots[#extraWriteRoots + 1] = absDir
+                end
                 if cmdScope then
-                    cmdScope.read_roots = cmdScope.read_roots or {}
-                    cmdScope.read_roots[#cmdScope.read_roots + 1] = absDir
-                    cmdScope.write_roots = cmdScope.write_roots or {}
-                    cmdScope.write_roots[#cmdScope.write_roots + 1] = absDir
+                    if type(cmdScope.allow_root) == "function" then
+                        cmdScope:allow_root(absDir, true)
+                    else
+                        cmdScope.read_roots = cmdScope.read_roots or {}
+                        cmdScope.read_roots[#cmdScope.read_roots + 1] = absDir
+                        cmdScope.write_roots = cmdScope.write_roots or {}
+                        cmdScope.write_roots[#cmdScope.write_roots + 1] = absDir
+                    end
                 end
             end,
             plan = function(reqs, popts)
+                if not reqs or #reqs == 0 then return { roots = {}, order = {}, nodes = {} } end
                 local parsed = {}
                 for _, r in ipairs(reqs or {}) do
                     parsed[#parsed + 1] = (type(r) == "string") and features.parse_dep_spec(r) or r
@@ -2007,6 +2016,7 @@ function M.main(argv)
                 return graph.plan(idx, parsed, popts)
             end,
             install = function(reqs, iopts)
+                if not reqs or #reqs == 0 then return {} end
                 local parsed = {}
                 for _, r in ipairs(reqs or {}) do
                     parsed[#parsed + 1] = (type(r) == "string") and features.parse_dep_spec(r) or r
@@ -2027,8 +2037,83 @@ function M.main(argv)
                 }, iopts or {})
                 return port.install(st, parsed, iopts)
             end,
-            load_store_scope = function()
-                return bus.load_installed(st)
+            commit_artifact = function(stageDir, manifestSpec, copts)
+                copts = copts or {}
+                local dstSt = st
+                if copts.store_root and tostring(copts.store_root) ~= "" and tostring(copts.store_root) ~= st.root then
+                    dstSt = store.new(tostring(copts.store_root))
+                end
+                local pName = tostring(manifestSpec.name or "workspace/artifact")
+                local pVer = tostring(manifestSpec.version or "0.1.0")
+                local outName = tostring(manifestSpec.output_name or "default")
+                local treeDig = store.compute_tree_digest(stageDir)
+                local derivDig = manifestSpec.derivation_key or util.canonical_hash("gcpkg.derivation.v1", {
+                    name = pName,
+                    version = pVer,
+                    profile_id = tostring(manifestSpec.profile_id or tgtP),
+                    tree_digest = treeDig,
+                    runtime_deps = manifestSpec.runtime_deps or {},
+                })
+                local outKey, outDig = store.output_key(pName, pVer, derivDig, outName)
+                local finalPrefix = util.join(dstSt.pkg, outKey)
+                local m = util.merge({
+                    schema = 2,
+                    key = outKey,
+                    derivation_key = derivDig,
+                    output_digest = outDig,
+                    output_name = outName,
+                    name = pName,
+                    rel_id = pName,
+                    version = pVer,
+                    mode = "workspace",
+                    profile_id = tgtP,
+                    scope = "store",
+                    portable = true,
+                    hermetic = true,
+                    install_state = "committed",
+                    installed_at = os.time(),
+                    prefix = finalPrefix,
+                    prefix_rel = "pkg/" .. outKey,
+                    tree_digest = treeDig,
+                    content_digest = treeDig,
+                    build_deps = {},
+                    consume_deps = {},
+                    runtime_deps = {},
+                }, manifestSpec or {})
+                m.key = outKey
+                m.derivation_key = derivDig
+                m.output_digest = outDig
+                m.prefix = finalPrefix
+                m.prefix_rel = "pkg/" .. outKey
+                m.tree_digest = treeDig
+                m.content_digest = treeDig
+                -- Rewrite caller-declared relative prefix fields to finalPrefix (domain-agnostic, Red Line 1)
+                for _, lf in ipairs(copts.prefix_rel_fields or {}) do
+                    if type(m[lf]) == "table" then
+                        for idx, v in ipairs(m[lf]) do
+                            if type(v) == "string" and not util.isabs(v) then
+                                m[lf][idx] = util.join(finalPrefix, v)
+                            end
+                        end
+                    end
+                end
+                m.manifest_digest = store.compute_manifest_digest(m)
+                local _, committed = store.commit_staged(dstSt, outKey, stageDir, m, {
+                    force = copts.force == true,
+                    verified_tree_digest = treeDig,
+                })
+                store.add_explicit_root(dstSt, outKey, { intent = copts.retention_intent or "development", port = pName })
+                return committed
+            end,
+            load_store_scope = function(sopts)
+                sopts = sopts or {}
+                local rRoots = util.uniq(util.concat(extraWriteRoots, sopts.read_roots or {}))
+                local wRoots = util.uniq(util.concat(extraWriteRoots, sopts.write_roots or {}))
+                return bus.load_installed(st, util.merge(sopts, {
+                    read_roots = rRoots,
+                    write_roots = wRoots,
+                    plugin_read_roots = rRoots,
+                }))
             end,
         }
         return pluginCmd.handler(rest, cliCtx) or 0

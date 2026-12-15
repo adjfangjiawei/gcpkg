@@ -16,7 +16,11 @@ modes:
       sha256: "c261a4db579b289a7501565497658bbd52d3138fdbaccf1490fa918129ab45bc"
       strip: 1
       extract_paths: ["*/lib/curl_sasl.c", "*/lib/vauth/gsasl.c"]
-    build_dependencies: ["plugins/acquire/http-tar", "plugins/systems/cmake", "plugins/toolchain/c-toolchain", "plugins/recipe"]
+    build_dependencies: ["plugins/acquire/http-tar", "plugins/toolchain/c-toolchain", "plugins/recipe"]
     consume_dependencies: ["ports/curl/config", "ports/curl/curlx", "ports/curl/vauth-basic"]
     runtime_dependencies: []
-features: {}
+features:
+  gsasl:
+    default: false
+    description: "Enable GNU SASL authentication mechanisms via standalone ports/libgsasl--gnu"
+    runtime_requires: ["ports/libgsasl--gnu"]

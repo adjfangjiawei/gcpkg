@@ -1,6 +1,13 @@
 schema: 1
 version: "0.17.1"
 version_range: "0.13.0..0.99.99"
+source_cmake_isolation_flags:
+  - "-DZIG_STATIC=OFF"
+  - "-DZIG_SHARED_LLVM=ON"
+  - "-DZIG_USE_LLVM_CONFIG=OFF"
+  - "-DZIG_TARGET_MCPU=baseline"
+  - "-DZIG_STATIC_ZLIB=OFF"
+  - "-DZIG_STATIC_ZSTD=OFF"
 deps:
   source_acquire: "plugins/acquire/source-acquire"
   external_channel: "plugins/channels/external"

@@ -2,7 +2,7 @@ schema: 2
 port: ports/zig--ziglang/libc-mingw
 version: "0.17.1"
 version_range: "0.13.0..0.99.99"
-license: "MIT"
+license: "ZPL-2.1 AND LicenseRef-MinGW-w64-Public-Domain"
 description: "Zig 0.17.1 functional atom: Zig MinGW-w64 Windows CRT & import defs"
 abi_surface: tool
 compat_ring: 0

@@ -2386,6 +2386,11 @@ bool isFormalNoExecMode() {
 
 std::string formalKernelGuardStatus() {
     std::lock_guard<std::mutex> lk(g_formalGuardMutex);
+#if defined(_WIN32)
+    if (g_formalJobHandle != nullptr && g_formalKernelGuard.empty()) {
+        return "win32-job-object(ActiveProcessLimit=1)";
+    }
+#endif
     return g_formalKernelGuard;
 }
 

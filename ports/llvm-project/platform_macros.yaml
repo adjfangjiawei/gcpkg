@@ -1,0 +1,148 @@
+schema: 1
+# Authoritative L0/L1 config-header & third-party feature macro matrix for ports/llvm-project (LLVM 23.1.7).
+# CRITICAL upstream C/C++ preprocessor invariant:
+#   - `undef_by_default` macros are tested with `#ifdef` / `#if defined(...)` in LLVM/Clang sources.
+#     They MUST be emitted as `/* #undef NAME */` when OFF — emitting `#define NAME 0` would
+#     silently evaluate `#ifdef NAME` as TRUE and pull unmodeled host headers!
+#   - `zero_by_default` macros are tested with `#if NAME` in LLVM/Clang/Clangd/LLDB/OpenMP/Polly sources.
+#     They MUST be emitted as `#define NAME 0` when OFF and `#define NAME 1` when ON.
+# Zero static values in Lua: _common.lua renders all config headers purely from this table.
+
+config_headers:
+  "llvm/config":
+    - output: "include/llvm/Config/config.h"
+      guard: "GCPKG_LLVM_CONFIG_H"
+      undef_by_default:
+        - "LLVM_ENABLE_CURL"
+        - "LLVM_ENABLE_HTTPLIB"
+        - "HAVE_LIBEDIT"
+        - "HAVE_FFI_CALL"
+        - "HAVE_FFI_H"
+        - "HAVE_FFI_FFI_H"
+        - "HAVE_LIBPFM"
+        - "LLVM_ENABLE_LIBXML2"
+        - "LLVM_WITH_Z3"
+        - "LLVM_HAVE_TFLITE"
+        - "LLVM_ENABLE_RPMALLOC"
+        - "LLVM_ENABLE_SIPHASH"
+      zero_by_default:
+        LLVM_ENABLE_ZLIB: 0
+        LLVM_ENABLE_ZSTD: 0
+        LLVM_ENABLE_DIA_SDK: 0
+        HAVE_ICU: 0
+        HAVE_ICONV: 0
+        LLVM_USE_INTEL_JITEVENTS: 0
+        LLVM_ENABLE_BLAKE3: 0
+        LLVM_ENABLE_SYSTEM_XXHASH: 1
+      feature_macros:
+        curl:      { LLVM_ENABLE_CURL: 1 }
+        httplib:   { LLVM_ENABLE_HTTPLIB: 1 }
+        libedit:   { HAVE_LIBEDIT: 1 }
+        libffi:    { HAVE_FFI_CALL: 1, HAVE_FFI_H: 1 }
+        libpfm:    { HAVE_LIBPFM: 1 }
+        libxml2:   { LLVM_ENABLE_LIBXML2: 1 }
+        z3:        { LLVM_WITH_Z3: 1 }
+        rpmalloc:  { LLVM_ENABLE_RPMALLOC: 1 }
+        siphash:   { LLVM_ENABLE_SIPHASH: 1 }
+        zlib:      { LLVM_ENABLE_ZLIB: 1 }
+        zstd:      { LLVM_ENABLE_ZSTD: 1 }
+        dia_sdk:   { LLVM_ENABLE_DIA_SDK: 1 }
+        icu:       { HAVE_ICU: 1 }
+        iconv:     { HAVE_ICONV: 1 }
+        ittnotify: { LLVM_USE_INTEL_JITEVENTS: 1 }
+        blake3:    { LLVM_ENABLE_BLAKE3: 1 }
+    - output: "include/llvm/Config/llvm-config.h"
+      guard: "GCPKG_LLVM_PUBLIC_CONFIG_H"
+      undef_by_default:
+        - "LLVM_ENABLE_CURL"
+        - "LLVM_ENABLE_HTTPLIB"
+      zero_by_default:
+        LLVM_VERSION_MAJOR: 23
+        LLVM_VERSION_MINOR: 1
+        LLVM_VERSION_PATCH: 7
+        LLVM_ENABLE_ZLIB: 0
+        LLVM_ENABLE_ZSTD: 0
+        LLVM_ENABLE_THREADS: 1
+      feature_macros:
+        curl:    { LLVM_ENABLE_CURL: 1 }
+        httplib: { LLVM_ENABLE_HTTPLIB: 1 }
+        zlib:    { LLVM_ENABLE_ZLIB: 1 }
+        zstd:    { LLVM_ENABLE_ZSTD: 1 }
+
+  "clang/config":
+    - output: "include/clang/Config/config.h"
+      guard: "GCPKG_CLANG_CONFIG_H"
+      undef_by_default:
+        - "CLANG_HAVE_LIBXML"
+        - "CLANG_ENABLE_PROTO_FUZZER"
+      zero_by_default:
+        CLANG_ENABLE_STATIC_ANALYZER: 1
+        CLANG_ANALYZER_WITH_Z3: 0
+      feature_macros:
+        libxml2:      { CLANG_HAVE_LIBXML: 1 }
+        proto_fuzzer: { CLANG_ENABLE_PROTO_FUZZER: 1 }
+        z3:           { CLANG_ANALYZER_WITH_Z3: 1 }
+
+  "clang-tools-extra/clangd":
+    - output: "include/clangd/Features.inc"
+      guard: "GCPKG_CLANGD_FEATURES_INC"
+      undef_by_default: []
+      zero_by_default:
+        CLANGD_ENABLE_REMOTE: 0
+        ENABLE_GRPC_REFLECTION: 0
+        CLANGD_TIDY_CHECKS: 0
+        CLANGD_MALLOC_TRIM: 0
+      feature_macros:
+        remote:          { CLANGD_ENABLE_REMOTE: 1 }
+        grpc_reflection: { ENABLE_GRPC_REFLECTION: 1 }
+        tidy:            { CLANGD_TIDY_CHECKS: 1 }
+
+  "lldb":
+    - output: "include/lldb/Host/Config.h"
+      guard: "GCPKG_LLDB_HOST_CONFIG_H"
+      undef_by_default: []
+      zero_by_default:
+        LLDB_ENABLE_LIBXML2: 0
+        LLDB_ENABLE_LIBEDIT: 0
+        LLDB_ENABLE_CURSES: 0
+        LLDB_ENABLE_LZMA: 0
+        LLDB_ENABLE_ZLIB: 0
+        LLDB_ENABLE_ZSTD: 0
+        LLDB_ENABLE_CURL: 0
+        LLDB_ENABLE_PYTHON: 0
+        LLDB_ENABLE_LUA: 0
+        LLDB_ENABLE_TREESITTER: 0
+      feature_macros:
+        libxml2:    { LLDB_ENABLE_LIBXML2: 1 }
+        libedit:    { LLDB_ENABLE_LIBEDIT: 1 }
+        curses:     { LLDB_ENABLE_CURSES: 1 }
+        lzma:       { LLDB_ENABLE_LZMA: 1 }
+        zlib:       { LLDB_ENABLE_ZLIB: 1 }
+        zstd:       { LLDB_ENABLE_ZSTD: 1 }
+        curl:       { LLDB_ENABLE_CURL: 1 }
+        python:     { LLDB_ENABLE_PYTHON: 1 }
+        lua:        { LLDB_ENABLE_LUA: 1 }
+        treesitter: { LLDB_ENABLE_TREESITTER: 1 }
+
+  "openmp":
+    - output: "include/kmp_config.h"
+      guard: "GCPKG_KMP_CONFIG_H"
+      undef_by_default: []
+      zero_by_default:
+        LIBOMP_USE_HWLOC: 0
+        LIBOMP_USE_ITT_NOTIFY: 0
+        LIBOMPTARGET_ENABLE_FFI: 0
+      feature_macros:
+        hwloc:       { LIBOMP_USE_HWLOC: 1 }
+        ittnotify:   { LIBOMP_USE_ITT_NOTIFY: 1 }
+        offload_ffi: { LIBOMPTARGET_ENABLE_FFI: 1 }
+
+  "polly":
+    - output: "include/polly/Config/config.h"
+      guard: "GCPKG_POLLY_CONFIG_H"
+      undef_by_default: []
+      zero_by_default:
+        POLLY_BUNDLED_ISL: 0
+        POLLY_USE_SYSTEM_ISL: 0
+      feature_macros:
+        isl: { POLLY_USE_SYSTEM_ISL: 1 }

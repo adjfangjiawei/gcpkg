@@ -5,6 +5,16 @@ source:
   url: "https://ftp.gnu.org/gnu/gcc/gcc-16.2.0/gcc-16.2.0.tar.xz"
   sha256: "e6738e29597f733270731aa90600f37ffdc045079dfc27ec7e8192cc81085c3e"
   strip: 1
+  exclude_paths: ["zlib", "intl", "libffi"]
+configure_isolation_flags:
+  - "--with-system-zlib"
+  - "--with-target-system-zlib"
+  - "--with-system-libffi"
+  - "--without-isl"
+  - "--without-zstd"
+  - "--disable-nls"
+  - "--without-libiconv-prefix"
+  - "--without-cuda-driver"
 deps:
   cc_bootstrap: "plugins/systems/cc"
   http_tar: "plugins/acquire/http-tar"
@@ -23,7 +33,6 @@ artifacts:
       - "ports/gcc--gnu/gcc-cp"
       - "ports/gcc--gnu/libgcc"
       - "ports/gcc--gnu/libstdc++"
-      - "ports/gcc--gnu/binutils-wrap"
     optional:
       - "ports/gcc--gnu/config"
       - "ports/gcc--gnu/libiberty"
@@ -136,7 +145,6 @@ components:
   "libtsan": { kind: "lib", subdir: "libsanitizer/tsan", extract_paths: ["libsanitizer/tsan"], binaries: [], include_subdirs: [], lib_subdirs: ["lib"], libs: ["tsan"], virtual_files: ["lib/libtsan.so.2"] }
   "liblsan": { kind: "lib", subdir: "libsanitizer/lsan", extract_paths: ["libsanitizer/lsan"], binaries: [], include_subdirs: [], lib_subdirs: ["lib"], libs: ["lsan"], virtual_files: ["lib/liblsan.so.0"] }
   "libhwasan": { kind: "lib", subdir: "libsanitizer/hwasan", extract_paths: ["libsanitizer/hwasan"], binaries: [], include_subdirs: [], lib_subdirs: ["lib"], libs: ["hwasan"], virtual_files: ["lib/libhwasan.so.0"] }
-  "binutils-wrap": { kind: "tool", subdir: "gcc", extract_paths: ["gcc"], binaries: ["ld.bfd", "ld", "ar", "ranlib", "nm", "strip", "objcopy", "objdump", "readelf"], include_subdirs: [], lib_subdirs: [], libs: [], virtual_files: [] }
 external:
   virtual_host_bin_dir: "/__gcpkg_sim__/host/gcc-16/bin"
 channels:

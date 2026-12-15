@@ -25,4 +25,9 @@ modes:
       - "ports/llvm-project/llvm/object"
       - "ports/llvm-project/llvm/support"
     runtime_dependencies: []
-features: {}
+features:
+  dia_sdk:
+    default: false
+    when: { os: "windows" }
+    description: "Enable Microsoft Debug Interface Access (DIA) SDK PDB reader (LLVM_ENABLE_DIA_SDK=1)"
+    consume_requires: ["ports/msvc--microsoft/dia-sdk"]

@@ -1272,15 +1272,20 @@ function M.run_groups(controlStore, groups, runOpts)
                         cmd[#cmd + 1] = "--"
                         for _, a in ipairs(t.args) do cmd[#cmd + 1] = a end
                     end
-                    -- Boundary #54: pre-compute runtime_deps libdirs BEFORE `execve`!
+                    -- Boundary #54: pre-compute runtime_deps library search paths strictly from manifest declarations (Red Line 1).
                     local preEnv = { GCPKG_CTRL_NONCE = ctrlNonce }
                     local allM = store.all_manifests(targetSt)
                     local rtKeys = bus.expand_closure(allM, { m.key })
                     local libDirs = {}
                     for _, rk in ipairs(rtKeys) do
                         local rm = allM[rk]
-                        if rm and rm.prefix and fs.isdir(util.join(rm.prefix, "lib")) then
-                            libDirs[#libDirs + 1] = util.join(rm.prefix, "lib")
+                        if rm and type(rm.libdirs) == "table" then
+                            for _, ld in ipairs(rm.libdirs) do
+                                if type(ld) == "string" and ld ~= "" then
+                                    local absLd = util.isabs(ld) and ld or (rm.prefix and util.join(rm.prefix, ld) or ld)
+                                    if fs.isdir(absLd) then libDirs[#libDirs + 1] = absLd end
+                                end
+                            end
                         end
                     end
                     if #libDirs > 0 then

@@ -26,4 +26,11 @@ modes:
       - "ports/llvm-project/llvm/object"
       - "ports/llvm-project/llvm/windowsmanifest"
     runtime_dependencies: []
-features: {}
+features:
+  libxml2:
+    default: false
+    description: "Enable embedded Windows XML manifest merging in lld/COFF"
+    consume_requires:
+      - "ports/libxml2--gnome"
+      - "ports/llvm-project/llvm/windowsmanifest[libxml2]"
+    runtime_requires: ["ports/libxml2--gnome"]

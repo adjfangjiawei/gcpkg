@@ -1,0 +1,82 @@
+schema: 2
+port: ports/ninja--ninja-build
+version: "1.12.1"
+version_range: "1.10.0..6.99.99"
+license: "Apache-2.0"
+homepage: "https://ninja-build.org"
+description: "Ninja parallel build executor (external / OS channels / functional-point atomized source build)"
+abi_surface: tool
+exports_link_artifacts: false
+compat_ring: 0
+default_mode: external
+modes:
+  external:
+    scope: system
+    portable: false
+    mutates_host: false
+    build_dependencies: ["plugins/channels/external"]
+    runtime_dependencies: []
+    probe:
+      binaries: ["ninja"]
+      version_cmd: ["ninja", "--version"]
+      version_pattern: "([%d%.]+)"
+  apt:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/apt"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/apt"
+      package: "ninja-build"
+  dnf:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/dnf"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/dnf"
+      package: "ninja-build"
+  pacman:
+    when: { os: "linux" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/pacman"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/pacman"
+      package: "ninja"
+  brew:
+    when: { os: "macos" }
+    scope: system
+    portable: false
+    mutates_host: true
+    build_dependencies: ["plugins/channels/brew"]
+    runtime_dependencies: []
+    channel:
+      provider: "plugins/channels/brew"
+      package: "ninja"
+  source:
+    scope: store
+    portable: true
+    build_dependencies:
+      - "plugins/recipe[meta]"
+    runtime_dependencies:
+      - "ports/ninja--ninja-build/cli"
+features:
+  pselect:
+    default: false
+    description: "Use pselect() even on platforms that provide ppoll()"
+    runtime_requires: ["ports/ninja--ninja-build/cli[pselect]"]
+  browse:
+    default: false
+    description: "Enable `ninja -t browse` interactive dependency graph web UI via standalone Python"
+    runtime_requires: ["ports/python"]
+  re2c:
+    default: false
+    description: "Enable regenerating lexer/depfile_parser C++ tables via standalone re2c"
+    build_requires: ["ports/re2c--skvadrik"]

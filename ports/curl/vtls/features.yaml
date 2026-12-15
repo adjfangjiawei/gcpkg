@@ -24,7 +24,45 @@ modes:
         - "*/lib/vtls/cipher_suite.c"
         - "*/lib/vtls/x509asn1.c"
         - "*/lib/vtls/openssl.c"
-    build_dependencies: ["plugins/acquire/http-tar", "plugins/systems/cmake", "plugins/toolchain/c-toolchain", "plugins/recipe"]
+    build_dependencies: ["plugins/acquire/http-tar", "plugins/toolchain/c-toolchain", "plugins/recipe"]
     consume_dependencies: ["ports/curl/config", "ports/curl/curlx", "ports/curl/cfilters"]
-    runtime_dependencies: ["ports/openssl/ssl", "ports/openssl/crypto"]
-features: {}
+    runtime_dependencies: []
+features:
+  openssl:
+    default: true
+    conflicts: ["no-openssl", "mbedtls", "wolfssl", "gnutls", "schannel", "sectransp", "no-tls"]
+    description: "Enable OpenSSL TLS backend via ports/openssl/{ssl,crypto}"
+    runtime_requires: ["ports/openssl/ssl", "ports/openssl/crypto"]
+  no-openssl:
+    default: false
+    conflicts: ["openssl"]
+    description: "Disable OpenSSL TLS backend"
+  mbedtls:
+    default: false
+    conflicts: ["openssl", "wolfssl", "gnutls", "schannel", "sectransp", "no-tls"]
+    description: "Enable MbedTLS backend via standalone ports/mbedtls--mbed-tls"
+    runtime_requires: ["ports/mbedtls--mbed-tls"]
+  wolfssl:
+    default: false
+    conflicts: ["openssl", "mbedtls", "gnutls", "schannel", "sectransp", "no-tls"]
+    description: "Enable wolfSSL backend via standalone ports/wolfssl--wolfssl"
+    runtime_requires: ["ports/wolfssl--wolfssl"]
+  gnutls:
+    default: false
+    conflicts: ["openssl", "mbedtls", "wolfssl", "schannel", "sectransp", "no-tls"]
+    description: "Enable GnuTLS backend via standalone ports/gnutls--gnu"
+    runtime_requires: ["ports/gnutls--gnu"]
+  schannel:
+    default: false
+    when: { os: "windows" }
+    conflicts: ["openssl", "mbedtls", "wolfssl", "gnutls", "sectransp", "no-tls"]
+    description: "Enable native Windows Schannel TLS backend"
+  sectransp:
+    default: false
+    when: { os: "macos" }
+    conflicts: ["openssl", "mbedtls", "wolfssl", "gnutls", "schannel", "no-tls"]
+    description: "Enable native macOS Secure Transport TLS backend"
+  no-tls:
+    default: false
+    conflicts: ["openssl", "mbedtls", "wolfssl", "gnutls", "schannel", "sectransp"]
+    description: "Disable all TLS backends"

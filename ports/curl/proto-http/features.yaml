@@ -16,13 +16,21 @@ modes:
       sha256: "c261a4db579b289a7501565497658bbd52d3138fdbaccf1490fa918129ab45bc"
       strip: 1
       extract_paths: ["*/lib/http.c", "*/lib/http1.c", "*/lib/http2.c", "*/lib/http_chunks.c", "*/lib/ws.c"]
-    build_dependencies: ["plugins/acquire/http-tar", "plugins/systems/cmake", "plugins/toolchain/c-toolchain", "plugins/recipe"]
+    build_dependencies: ["plugins/acquire/http-tar", "plugins/toolchain/c-toolchain", "plugins/recipe"]
     consume_dependencies: ["ports/curl/config", "ports/curl/curlx", "ports/curl/transfer"]
     runtime_dependencies: []
 features:
   http2:
-    default: true
+    default: false
     conflicts: ["no-http2"]
     description: "Enable HTTP/2 via ports/nghttp2/libnghttp2"
     runtime_requires: ["ports/nghttp2/libnghttp2"]
-  no-http2: { default: false, conflicts: ["http2"], description: "Disable HTTP/2" }
+  no-http2: { default: true, conflicts: ["http2"], description: "Disable HTTP/2" }
+  websockets:
+    default: true
+    conflicts: ["no-websockets"]
+    description: "Enable RFC 6455 WebSockets protocol support"
+  no-websockets:
+    default: false
+    conflicts: ["websockets"]
+    description: "Disable WebSockets support (CURL_DISABLE_WEBSOCKETS=1)"

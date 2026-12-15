@@ -477,26 +477,27 @@ local function check_staging_path_leak(manifest, stageDir, portId)
         if s:find("/.gcpkg/stage/", 1, true) then return true end
         return false
     end
-    for _, field in ipairs({ "includes", "libdirs", "binaries", "pkgconfig_dirs" }) do
-        local list = manifest[field]
-        if type(list) == "table" then
-            for _, v in ipairs(list) do
-                if bad_path(v) then
-                    return "E_STAGING_PATH_LEAK: formal_install of '" .. tostring(portId)
-                           .. "' leaked staging path in " .. field .. ": " .. tostring(v)
+    local skipTop = { formal_trace = true, formal_intents = true }
+    local function walk_val(val, pathLabel, seen)
+        local vt = type(val)
+        if vt == "string" then
+            if bad_path(val) then
+                return "E_STAGING_PATH_LEAK: formal_install of '" .. tostring(portId)
+                       .. "' leaked staging path in " .. pathLabel .. ": " .. val
+            end
+        elseif vt == "table" and not seen[val] then
+            seen[val] = true
+            for k, v in pairs(val) do
+                if pathLabel ~= "" or not skipTop[k] then
+                    local nextLabel = (pathLabel == "") and tostring(k) or (pathLabel .. "[" .. tostring(k) .. "]")
+                    local err = walk_val(v, nextLabel, seen)
+                    if err then return err end
                 end
             end
         end
+        return nil
     end
-    if type(manifest.bin_map) == "table" then
-        for k, v in pairs(manifest.bin_map) do
-            if bad_path(v) then
-                return "E_STAGING_PATH_LEAK: formal_install of '" .. tostring(portId)
-                       .. "' leaked staging path in bin_map[" .. tostring(k) .. "]: " .. tostring(v)
-            end
-        end
-    end
-    return nil
+    return walk_val(manifest, "", {})
 end
 
 -- Controlled env collector implementing §9.2 conflict policies (`E_ENV_CONFLICT`) for formal `use.lua` replay.

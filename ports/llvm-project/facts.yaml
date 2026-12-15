@@ -2,6 +2,8 @@ schema: 1
 version: "23.1.7"
 llvm_major: "23"
 version_range: "23.0.0..29.99.99"
+files:
+  platform_macros: "platform_macros.yaml"
 source:
   url: "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.7/llvm-project-23.1.7.src.tar.xz"
   sha256: "dad1251bcc0b96000c6dc68097b571b7de9794cb77c30c0adbd35d297de6923c"
@@ -123,7 +125,7 @@ components:
     include_subdirs: ["include", "include/clang/Config"]
     virtual_files: ["include/clang/Config/config.h", "include/clang/Basic/Version.inc"]
   "llvm/demangle": { kind: "lib", subdir: "llvm/lib/Demangle", extract_paths: ["llvm/lib/Demangle"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMDemangle"], virtual_files: ["lib/libLLVMDemangle.a"] }
-  "llvm/support": { kind: "lib", subdir: "llvm/lib/Support", extract_paths: ["llvm/lib/Support"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMSupport"], virtual_files: ["lib/libLLVMSupport.a"] }
+  "llvm/support": { kind: "lib", subdir: "llvm/lib/Support", extract_paths: ["llvm/lib/Support"], exclude_paths: ["llvm/lib/Support/BLAKE3", "llvm/lib/Support/xxhash.cpp", "llvm/lib/Support/rpmalloc"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMSupport"], virtual_files: ["lib/libLLVMSupport.a"] }
   "llvm/targetparser": { kind: "lib", subdir: "llvm/lib/TargetParser", extract_paths: ["llvm/lib/TargetParser"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMTargetParser"], virtual_files: ["lib/libLLVMTargetParser.a"] }
   "llvm/tablegen": { kind: "lib", subdir: "llvm/lib/TableGen", extract_paths: ["llvm/lib/TableGen"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMTableGen"], virtual_files: ["lib/libLLVMTableGen.a"] }
   "llvm/binaryformat": { kind: "lib", subdir: "llvm/lib/BinaryFormat", extract_paths: ["llvm/lib/BinaryFormat"], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["LLVMBinaryFormat"], virtual_files: ["lib/libLLVMBinaryFormat.a"] }
@@ -253,8 +255,8 @@ components:
   "libcxx": { kind: "rt", subdir: "libcxx", extract_paths: ["libcxx/src", "libcxx/include"], binaries: [], include_subdirs: ["include/c++/v1"], lib_subdirs: ["lib"], libs: ["c++"], virtual_files: ["lib/libc++.so.1", "lib/libc++.a", "include/c++/v1/__config"], channels: { "apt": "libc++-dev", "apt-llvm": "libc++-23-dev", "dnf": "libcxx-devel", "pacman": "libc++", "brew": "llvm", "apk": "libc++-dev", "zypper": "libc++-devel", "pkg": "llvm23" } }
   "libcxxabi": { kind: "rt", subdir: "libcxxabi", extract_paths: ["libcxxabi/src", "libcxxabi/include"], binaries: [], include_subdirs: ["include/c++/v1"], lib_subdirs: ["lib"], libs: ["c++abi"], virtual_files: ["lib/libc++abi.so.1", "lib/libc++abi.a"], channels: { "apt": "libc++abi-dev", "apt-llvm": "libc++abi-23-dev", "dnf": "libcxxabi-devel", "pacman": "libc++abi", "brew": "llvm", "apk": "libc++abi-dev", "zypper": "libc++abi-devel", "pkg": "llvm23" } }
   "libunwind": { kind: "rt", subdir: "libunwind", extract_paths: ["libunwind/src", "libunwind/include"], binaries: [], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["unwind"], virtual_files: ["lib/libunwind.so.1", "lib/libunwind.a"], channels: { "apt": "libunwind-dev", "apt-llvm": "libunwind-23-dev", "dnf": "llvm-libunwind-devel", "pacman": "libunwind", "brew": "llvm", "apk": "llvm-libunwind-dev", "zypper": "libunwind-devel", "pkg": "llvm23" } }
-  "openmp": { kind: "lib", subdir: "openmp", extract_paths: ["openmp/runtime/src"], binaries: [], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["omp"], virtual_files: ["lib/libomp.so", "include/omp.h"] }
-  "polly": { kind: "lib", subdir: "polly", extract_paths: ["polly/lib", "polly/include"], binaries: [], include_subdirs: ["include/polly"], lib_subdirs: ["lib"], libs: ["Polly"], virtual_files: ["lib/libPolly.a"] }
+  "openmp": { kind: "lib", subdir: "openmp", extract_paths: ["openmp/runtime/src"], exclude_paths: ["openmp/runtime/src/thirdparty"], binaries: [], include_subdirs: ["include"], lib_subdirs: ["lib"], libs: ["omp"], virtual_files: ["lib/libomp.so", "include/omp.h"] }
+  "polly": { kind: "lib", subdir: "polly", extract_paths: ["polly/lib", "polly/include"], exclude_paths: ["polly/lib/External"], binaries: [], include_subdirs: ["include/polly"], lib_subdirs: ["lib"], libs: ["Polly"], virtual_files: ["lib/libPolly.a"] }
   "bolt": { kind: "tool", subdir: "bolt", extract_paths: ["bolt/tools/driver", "bolt/lib"], binaries: ["llvm-bolt"], include_subdirs: [], lib_subdirs: [], libs: [], virtual_files: [] }
   "lldb": { kind: "tool", subdir: "lldb", extract_paths: ["lldb/tools/driver", "lldb/tools/lldb-server"], binaries: ["lldb", "lldb-server"], include_subdirs: [], lib_subdirs: [], libs: [], virtual_files: [] }
   "llvm":  { kind: "submeta", forward_deps: ["ports/llvm-project/llvm/tools/llvm-ar", "ports/llvm-project/llvm/tools/llvm-nm", "ports/llvm-project/llvm/tools/llvm-objcopy", "ports/llvm-project/llvm/tools/llvm-objdump", "ports/llvm-project/llvm/tools/llvm-readobj", "ports/llvm-project/llvm/tools/llvm-strings", "ports/llvm-project/llvm/tools/llvm-rc"] }

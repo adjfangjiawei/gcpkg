@@ -22,4 +22,9 @@ modes:
       - "ports/llvm-project/llvm/config"
       - "ports/llvm-project/llvm/support"
     runtime_dependencies: []
-features: {}
+features:
+  libedit:
+    default: false
+    description: "Enable interactive readline/editline editing via standalone libedit (HAVE_LIBEDIT=1)"
+    consume_requires: ["ports/libedit--thrysoee"]
+    runtime_requires: ["ports/libedit--thrysoee"]
