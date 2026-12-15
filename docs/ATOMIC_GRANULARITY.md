@@ -59,9 +59,13 @@
      - **标准复用栈与生态组合**：优先复用 `ports/cli11--cliutils`（`CLI::App` 命令行与子命令）、`ports/nlohmann-json--nlohmann`（JSON 编解码）、`ports/fmt--fmtlib`（现代格式化与表格报告）、`ports/libxml2--gnome`（XML 解析）、`ports/xxhash--cyan4973` / `ports/zlib--madler` / `ports/zstd--facebook` / `ports/libb2--blake2` / `boost` / `abseil` / `folly` 及其他独立原子 Port（其他第三方依赖仅声明在 example 自身的 `gcpkg.yaml` 及 `features.yaml` 的 `examples[].uses` 中，与原子 `features.yaml` 构建/消费依赖完全隔离！）；
      - **写完 example 强制“去轮子复审”**：每写完一个 example 必须完整回看一遍源码，排查是否有任何通用子功能可直接引用第三方 Port 替代，有则立刻替换，确保 ≥500 行有效代码全部是真正解决领域问题的实干代码。
 4. **好 Example 的十条黄金铁律（What Makes a GOOD Example — 永久封死充数、造轮子与单一形态）**：
-   1. **✅ 选对问题——软件本身绝不能是重复造轮子**：解决**网上没有单个现成库直接包办的真实复合业务场景**；**严禁**把 example 写成“再造一个通用 ASN.1 / robots.txt / Tarjan SCC / MIME 魔数 / 密码熵 / JSON/XML 解析器”。
-   2. **✅ 全方位复用——生态三方 Port 与同大 Port 兄弟原子统统直接引用**：不仅网络/HTTP/GUI/DB/JSON/配置/日志必须复用生态 Port，连 `to_lower`/`trim`/`split`/hex（`abseil/strings`）、时间（`abseil/time`）、字节序（`boost/endian`）、图算法（`boost/graph`）、分位数（`folly::TDigest`）、公后缀（`libpsl`）、常量时间比对（`libsodium`）、X.509（`openssl/crypto`）、密码强度（`zxcvbn-c`）及**同家族其他独立原子**都**必须直接引用，绝不手写**！写示例阶段允许直接声明规范目标 Port，后续由 `gcpkg` 依赖图一次性查出待闭环三方依赖。
-   3. **✅ 100% 纯软件业务代码——严禁 `run_self_test()` / `--self-test` / `selftest` / 内嵌假测试数据与任何充数废话**：`src/` 下每一行代码都必须直接实现软件本身的真实功能！**绝对禁止**编写 `int run_self_test()`、`--self-test`、`selftest` 子命令、内嵌假测试 fixture、超长硬编码样板数据、ASCII 装饰或废话注释来凑行数。若需要自动化测试，测试必须独立放在 `tests/` 目录，且**绝不计入** `min_loc: 500` 软件功能代码行数。
+   1. **✅ 真实需求驱动——先想到现实中真有人用的需求，绝不生造“XX 审计器/模拟器”凑数，也绝不重复造轮子**：写 example 前必须先真正思考**现实世界里工程师或用户真实存在的痛点需求**（例如：防死链的单文件离线网页归档器、本地 Mbox 邮件会话聚合与全文检索器、FastCDC 内容寻址增量去重备份引擎、项目文件监听与增量构建重启器、HTTP 录制与离线确定性回放磁带引擎、多源日志防 OOM 广播服务、延迟任务与重试队列内核）；**严禁**为了凑数生造无人使用的“XX Linter / XX Inspector / XX Auditor / XX Simulator”，也**严禁**重造网上已有现成库提供的单一算法（如手写 ASN.1 / robots.txt / Tarjan SCC / MIME 魔数 / Base64URL 转换 / 密码熵）。
+   2. **✅ 全方位复用——生态三方 Port 与同大 Port 兄弟原子统统直接引用**：不仅网络/HTTP/DOM/DB/JSON/配置/日志必须复用生态 Port，连 Base64URL 解码（`abseil`/`libsodium`）、字符串（`abseil/strings`）、时间（`abseil/time`）、字节序（`boost/endian`）、图算法（`boost/graph`）、分位数（`folly`）、公后缀（`libpsl`）、常量时间比对（`libsodium`）、X.509（`openssl/crypto`）、MIME 识别（`file/libmagic`）、高级数据库封装（`sqlite_orm`）及**同家族其他独立原子**都**必须直接引用，绝不手写**！写示例阶段允许直接声明规范目标 Port，后续由 `gcpkg` 依赖图一次性查出待闭环三方依赖。
+   3. **✅ 100% 纯核心业务代码——严禁 `run_self_test()`、严禁外围脚手架/CRUD 路由/底层绑定样板注水**：`src/` 下每一行代码都必须直接承载核心问题本身的真实算法、协议流转或领域逻辑！**绝对禁止**以任何形式注水凑行数：
+      - 禁止 `run_self_test()`、`--self-test`、`selftest` 与硬编码假测试 fixture；
+      - 禁止为了撑长度而堆砌 `/healthz`、`/metrics`、手写 Prometheus 文本、无关 REST CRUD 路由（如 `/v1/audit/recent`）；
+      - 禁止大段原生 `sqlite3_prepare_v2`/`sqlite3_bind_*` 样板或十几行重复的 `if (root["x"]) c.x = ...` 配置赋值（该用 `sqlite_orm` 或 `nlohmann::json` 一行反序列化就直接用！）；
+      若某极小单函数原语本身撑不起一款真正实用的独立软件，必须诚实写 `no_example_reason`，绝不套壳硬凑。
    4. **✅ 软件形态与业务领域必须全面多样化——严禁全是命令行工具、严禁清一色安全审计单一文化**：同一 Port 家族乃至全仓的 examples 必须广泛覆盖多样化的真实软件形态与业务场景：
       - **后端服务 / 微服务 / 网关中间件 / 代理守护进程**（如基于 `cpp-httplib` / `Boost.Beast` / `drogon` / `grpc` 的真实 HTTP/gRPC 服务端、Webhook 网关、反向代理中间件、定时调度 Daemon）；
       - **桌面 GUI 客户端（仅在 GUI/图形类 Port 或强视觉场景下使用）**：非 GUI 类的纯网络/压缩/密码学/数据底层 Port **尽量不要硬写重型 GUI 窗口程序**（避免引入无关窗口事件循环与渲染样板），优先选用后端服务、客户端无 UI 核心引擎、数据管线、LSP 与守护进程等最贴合该 Port 真实生产落地位置的软件形态；
