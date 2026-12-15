@@ -397,10 +397,41 @@ function M.run_one(st, portSpec, opts)
         }
 
         -- Invoke every runtime dependency's active `use.lua` `activate(ctx, env)` ONLY
-        -- inside an isolated `use_activate` sub-scope (NEVER `consume`, §8.12 Model 2 & §9.2).
+        -- inside an isolated `use_activate` sub-scope (NEVER `consume`, §8.12 Model 2 & §9.2),
+        -- ordered deterministically by `(topo_level, output_key)` (AC-053).
+        local topoLevel = {}
+        local function compute_level(k, visiting)
+            if topoLevel[k] ~= nil then return topoLevel[k] end
+            if visiting[k] then return 0 end
+            visiting[k] = true
+            local dm = allManifests[k]
+            local maxChild = -1
+            if dm then
+                for _, rk in ipairs(dm.runtime_deps or {}) do
+                    local ck = type(rk) == "table" and (rk.output_key or rk.key) or rk
+                    if allManifests[ck] then
+                        local lv = compute_level(ck, visiting)
+                        if lv > maxChild then maxChild = lv end
+                    end
+                end
+            end
+            visiting[k] = nil
+            topoLevel[k] = maxChild + 1
+            return topoLevel[k]
+        end
+        local sortedClosure = {}
+        for _, dk in ipairs(runtimeClosure) do
+            compute_level(dk, {})
+            sortedClosure[#sortedClosure + 1] = dk
+        end
+        table.sort(sortedClosure, function(a, b)
+            local la, lb = topoLevel[a] or 0, topoLevel[b] or 0
+            if la ~= lb then return la < lb end
+            return tostring(a) < tostring(b)
+        end)
         local setEnv = make_runtime_env_helper(runtimeEnv)
         ctx.env_set = function(k, v, pol) setEnv(k, v, pol, manifest.name) end
-        for _, dk in ipairs(runtimeClosure) do
+        for _, dk in ipairs(sortedClosure) do
             local dm = allManifests[dk]
             local usePath = dm and resolve_use_entry(dm) or nil
             if usePath then
@@ -488,6 +519,8 @@ function M.parse_run_args(argv, defaultStore)
         escape_byte = string.char(0x1d), -- Ctrl+]
         no_escape = false,
         direct_stdio = false,
+        restart_policy = "never",        -- never | on-failure | always
+        log_overflow = "rotate",         -- rotate | drop | block
     }
     local curGroup = nil
     local curTask = nil
@@ -540,6 +573,14 @@ function M.parse_run_args(argv, defaultStore)
             runOpts.no_escape = true
         elseif a == "--direct-stdio" then
             runOpts.direct_stdio = true
+        elseif a == "--restart" then
+            i = i + 1; runOpts.restart_policy = argv[i] or "never"
+        elseif util.startswith(a, "--restart=") then
+            runOpts.restart_policy = a:sub(11)
+        elseif a == "--log-overflow" then
+            i = i + 1; runOpts.log_overflow = argv[i] or "rotate"
+        elseif util.startswith(a, "--log-overflow=") then
+            runOpts.log_overflow = a:sub(16)
         elseif a == "--as" then
             i = i + 1
             if curTask then curTask.alias = argv[i] end
@@ -1058,54 +1099,85 @@ function M.run_groups(controlStore, groups, runOpts)
         end
     end
 
-    local function consume_parent_stdin()
-        if parentStdinEof then return end
-        local chunk, eof = exec.stdin_read(65536)
-        if chunk and #chunk > 0 then
-            if not escapeEnabled then
-                local fp = focusedAlias and procByAlias[focusedAlias] or nil
-                if fp then enqueue_stdin(fp, chunk) end
-            else
-                ttyLineBuf = ttyLineBuf .. chunk
-                while true do
-                    local nl = ttyLineBuf:find("\n", 1, true)
-                    if not nl then break end
-                    local rawLine = ttyLineBuf:sub(1, nl)
-                    ttyLineBuf = ttyLineBuf:sub(nl + 1)
-                    if rawLine:sub(1, 1) == escapeByte then
-                        handle_escape_command(rawLine:sub(2):gsub("[\r\n]+$", ""))
-                    else
-                        local fp = focusedAlias and procByAlias[focusedAlias] or nil
-                        if fp then
-                            -- Secret inputs (`waiting_kind == "secret"`) go ONLY to target stdin, NEVER to any log file!
-                            enqueue_stdin(fp, rawLine)
-                        end
-                    end
+    local function count_live_input_procs()
+        local n = 0
+        for _, p in ipairs(procs) do
+            if p.alive and not p.stdin_closed and p.stdin_mode ~= "none" then
+                n = n + 1
+            end
+        end
+        return n
+    end
+
+    local function dispatch_buffered_stdin()
+        local fp = focusedAlias and procByAlias[focusedAlias] or nil
+        if not fp or not fp.alive or fp.stdin_closed then return end
+        if escapeEnabled then
+            while true do
+                local nl = ttyLineBuf:find("\n", 1, true)
+                if not nl then break end
+                local rawLine = ttyLineBuf:sub(1, nl)
+                ttyLineBuf = ttyLineBuf:sub(nl + 1)
+                if rawLine:sub(1, 1) == escapeByte then
+                    handle_escape_command(rawLine:sub(2):gsub("[\r\n]+$", ""))
+                    fp = focusedAlias and procByAlias[focusedAlias] or nil
+                    if not fp or not fp.alive or fp.stdin_closed then break end
+                else
+                    -- Secret inputs (`waiting_kind == "secret"`) go ONLY to target stdin, NEVER to any log file!
+                    enqueue_stdin(fp, rawLine)
+                    fp.waiting_kind = nil
                 end
             end
-        elseif eof then
-            parentStdinEof = true
-            if #ttyLineBuf > 0 then
-                local fp = focusedAlias and procByAlias[focusedAlias] or nil
-                if fp and ttyLineBuf:sub(1, 1) ~= escapeByte then
+            if parentStdinEof and #ttyLineBuf > 0 then
+                fp = focusedAlias and procByAlias[focusedAlias] or nil
+                if fp and fp.alive and not fp.stdin_closed and ttyLineBuf:sub(1, 1) ~= escapeByte then
                     enqueue_stdin(fp, ttyLineBuf)
                 end
                 ttyLineBuf = ""
             end
-            if focusedAlias and procByAlias[focusedAlias] then
-                local fp = procByAlias[focusedAlias]
-                if not fp.stdin_closed then
-                    fp.stdin_eof_pending = true
+        elseif #ttyLineBuf > 0 then
+            local liveInputs = count_live_input_procs()
+            if liveInputs <= 1 and fp.waiting_kind == nil then
+                enqueue_stdin(fp, ttyLineBuf)
+                ttyLineBuf = ""
+            elseif fp.waiting_kind ~= nil then
+                local nl = ttyLineBuf:find("\n", 1, true)
+                if nl then
+                    enqueue_stdin(fp, ttyLineBuf:sub(1, nl))
+                    ttyLineBuf = ttyLineBuf:sub(nl + 1)
+                    fp.waiting_kind = nil
+                elseif parentStdinEof then
+                    enqueue_stdin(fp, ttyLineBuf)
+                    ttyLineBuf = ""
+                    fp.waiting_kind = nil
                 end
             end
-            flush_stdin_queues()
         end
+        if parentStdinEof then
+            fp = focusedAlias and procByAlias[focusedAlias] or nil
+            if fp and fp.alive and not fp.stdin_closed and #ttyLineBuf == 0 then
+                fp.stdin_eof_pending = true
+            end
+        end
+    end
+
+    local function consume_parent_stdin()
+        if not parentStdinEof then
+            local chunk, eof = exec.stdin_read(65536)
+            if chunk and #chunk > 0 then
+                ttyLineBuf = ttyLineBuf .. chunk
+            elseif eof then
+                parentStdinEof = true
+            end
+        end
+        dispatch_buffered_stdin()
+        flush_stdin_queues()
     end
 
     local function collect_poll_ids()
         local ids = {}
         for _, p in ipairs(procs) do
-            if p.chan.chan_id and (not p.out_eof or not p.err_eof) then
+            if p.chan.chan_id and (not p.out_eof or not p.err_eof or (p.has_ctrl and not p.ctrl_eof)) then
                 ids[#ids + 1] = p.chan.chan_id
             end
         end
@@ -1310,11 +1382,12 @@ function M.run_groups(controlStore, groups, runOpts)
         -- Main unified event loop: continuously drain ALL stdout/stderr, route stdin, monitor exits.
         while not sys.interrupted() and not userQuit do
             local wantStdinTop = (not parentStdinEof) and (escapeEnabled or focusedAlias ~= nil)
-            if wantStdinTop then
+            if wantStdinTop or #ttyLineBuf > 0 or parentStdinEof then
                 consume_parent_stdin()
             end
             flush_stdin_queues()
             drain_all(8)
+            dispatch_buffered_stdin()
             flush_stdin_queues()
 
             local remainingTasks = 0

@@ -22,28 +22,26 @@ return {
         local function query_installed(pkg)
             local out, code = scope:capture({ brew_bin(), "list", "--versions", "--", pkg }, { clean_env = true })
             if code ~= 0 or not out then return false, nil end
-            local ver = util.trim(out):match("^%S+%s+(%S+)")
+            local toks = util.split(util.trim(out))
+            local ver = (#toks >= 2) and toks[#toks] or nil
             return ver ~= nil, ver
         end
 
         local function snapshot_installed()
             local out, code = scope:capture({ brew_bin(), "list", "--formula", "-1" }, { clean_env = true })
+            if code ~= 0 or not out then
+                error("E_CHANNEL_SNAPSHOT_FAILED: brew list --formula -1 failed (exit " .. tostring(code) .. ")")
+            end
             local set = {}
-            if code == 0 and out then
-                for _, line in ipairs(util.lines(out)) do
-                    local n = util.trim(line)
-                    if n ~= "" then set[n] = true end
-                end
+            for _, line in ipairs(util.lines(out)) do
+                local n = util.trim(line)
+                if n ~= "" then set[n] = true end
             end
             return set
         end
 
         local function with_host_lock(ctx, fn)
-            local lockBase = ctx and ctx.cache_dir
-            if lockBase and lockBase ~= "" and type(fs.with_lock) == "function" then
-                return fs.with_lock(util.join(lockBase, ".locks", "host-channel-brew.lock"), fn, { exclusive = true, blocking = true })
-            end
-            return fn()
+            return ext.with_host_lock(ctx, "brew", fn)
         end
 
         local function install_pkg(ctx, pkgSpec, opts)
@@ -66,7 +64,8 @@ return {
                         return
                     end
                     beforeSet = snapshot_installed()
-                    scope:exec({ brew_bin(), "install", "--", pkg }, { log = ctx and ctx.log, clean_env = true })
+                    local rc = scope:exec({ brew_bin(), "install", "--", pkg }, { log = ctx and ctx.log, check = false, clean_env = true })
+                    if rc ~= 0 then error("E_PRIVILEGE_REQUIRED: brew install failed (exit " .. tostring(rc) .. ") for '" .. pkg .. "'") end
                     installed, rawVer = query_installed(pkg)
                     if not installed then error("channels/brew: formula '" .. pkg .. "' missing after brew install") end
                     afterSet = snapshot_installed()
@@ -102,41 +101,60 @@ return {
                 beforeSet,
                 afterSet,
                 ctx and ctx.prev_host_provenance,
-                { snapshot_before_at = snapAt }
+                { snapshot_before_at = snapAt, installed_versions = { [pkg] = rawVer } }
             )
+            ext.record_host_refs(ctx, "plugins/channels/brew", { pkg })
             return projected
         end
 
-        local function uninstall_host_pkgs(_, pkgNames, opts)
+        local function uninstall_host_pkgs(ctx, pkgNames, opts)
             opts = opts or {}
             local willRemove, removed, kept = {}, {}, {}
-            for _, rawPkg in ipairs(pkgNames or {}) do
-                local pkg = util.trim(tostring(rawPkg or ""))
-                if pkg ~= "" and pkg:sub(1, 1) ~= "-" then
-                    local okInst = query_installed(pkg)
-                    if not okInst then
-                        kept[#kept + 1] = { package = pkg, reason = "not installed on host" }
-                    else
-                        local usesOut, uCode = scope:capture({ brew_bin(), "uses", "--installed", "--", pkg }, { clean_env = true })
-                        local rdeps = {}
-                        if uCode == 0 and usesOut then
-                            for _, l in ipairs(util.lines(usesOut)) do
-                                local t = util.trim(l)
-                                if t ~= "" and t ~= pkg then rdeps[#rdeps + 1] = t end
-                            end
-                        end
-                        if #rdeps > 0 then
-                            kept[#kept + 1] = { package = pkg, reason = "still required by Homebrew formula(e): " .. table.concat(rdeps, ", ") }
-                        elseif opts.dry_run then
-                            willRemove[#willRemove + 1] = pkg
+            with_host_lock(ctx, function()
+                for _, rawPkg in ipairs(pkgNames or {}) do
+                    local pkg = util.trim(tostring(rawPkg or ""))
+                    if pkg ~= "" and pkg:sub(1, 1) ~= "-" then
+                        local okInst, curRawVer = query_installed(pkg)
+                        if not okInst then
+                            kept[#kept + 1] = { package = pkg, reason = "not installed on host" }
                         else
-                            local rc = scope:exec({ brew_bin(), "uninstall", "--", pkg }, { check = false, clean_env = true })
-                            if rc == 0 then removed[#removed + 1] = pkg
-                            else kept[#kept + 1] = { package = pkg, reason = "brew uninstall failed (exit " .. tostring(rc) .. ")" } end
+                            local crossBlocked, crossReason = ext.check_cross_store_refs(ctx, "plugins/channels/brew", pkg)
+                            local contOk, contReason = ext.check_entity_continuity(pkg, curRawVer, opts.provenance_by_pkg and opts.provenance_by_pkg[pkg])
+                            if crossBlocked then
+                                kept[#kept + 1] = { package = pkg, reason = crossReason }
+                            elseif not contOk then
+                                kept[#kept + 1] = { package = pkg, reason = contReason }
+                            else
+                                local usesOut, uCode = scope:capture({ brew_bin(), "uses", "--installed", "--", pkg }, { clean_env = true })
+                                if uCode ~= 0 or not usesOut then
+                                    kept[#kept + 1] = { package = pkg, reason = "brew uses --installed failed (fail-closed conservative KEEP)" }
+                                else
+                                    local rdeps = {}
+                                    for _, l in ipairs(util.lines(usesOut)) do
+                                        local t = util.trim(l)
+                                        if t ~= "" and t ~= pkg then rdeps[#rdeps + 1] = t end
+                                    end
+                                    if #rdeps > 0 then
+                                        kept[#kept + 1] = { package = pkg, reason = "still required by Homebrew formula(e): " .. table.concat(rdeps, ", ") }
+                                    elseif opts.dry_run then
+                                        willRemove[#willRemove + 1] = pkg
+                                    else
+                                        local rc = scope:exec({ brew_bin(), "uninstall", "--", pkg }, { check = false, clean_env = true })
+                                        if rc == 0 then
+                                            removed[#removed + 1] = pkg
+                                            ext.prune_host_ref(ctx, "plugins/channels/brew", pkg)
+                                        elseif opts.strict_purge_host then
+                                            error("E_PRIVILEGE_REQUIRED: brew uninstall failed (exit " .. tostring(rc) .. ") for '" .. pkg .. "'")
+                                        else
+                                            kept[#kept + 1] = { package = pkg, reason = "brew uninstall failed (exit " .. tostring(rc) .. ")" }
+                                        end
+                                    end
+                                end
+                            end
                         end
                     end
                 end
-            end
+            end)
             return { will_remove = willRemove, removed = removed, kept = kept }
         end
 

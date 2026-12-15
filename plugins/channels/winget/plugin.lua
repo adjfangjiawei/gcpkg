@@ -31,11 +31,7 @@ return {
         end
 
         local function with_host_lock(ctx, fn)
-            local lockBase = ctx and ctx.cache_dir
-            if lockBase and lockBase ~= "" and type(fs.with_lock) == "function" then
-                return fs.with_lock(util.join(lockBase, ".locks", "host-channel-winget.lock"), fn, { exclusive = true, blocking = true })
-            end
-            return fn()
+            return ext.with_host_lock(ctx, "winget", fn)
         end
 
         local function install_pkg(ctx, pkgSpec, opts)
@@ -75,6 +71,11 @@ return {
                 error("E_CHANNEL_VERSION_MISMATCH: winget package '" .. pkgId .. "' version " .. ver .. " violates " .. tostring(verRange))
             end
 
+            local prov = ext.build_host_provenance(
+                "plugins/channels/winget", { pkgId }, beforeSet, afterSet,
+                ctx and ctx.prev_host_provenance, { snapshot_before_at = snapAt, installed_versions = { [pkgId] = ver } }
+            )
+            ext.record_host_refs(ctx, "plugins/channels/winget", { pkgId })
             return {
                 scope = "system",
                 portable = false,
@@ -82,33 +83,44 @@ return {
                 external_origin = "winget:" .. pkgId .. "=" .. tostring(ver),
                 channel = { provider = "plugins/channels/winget", package = pkgId, raw_version = ver },
                 system_effects = { "winget:" .. pkgId },
-                host_provenance = ext.build_host_provenance(
-                    "plugins/channels/winget", { pkgId }, beforeSet, afterSet,
-                    ctx and ctx.prev_host_provenance, { snapshot_before_at = snapAt }
-                ),
+                host_provenance = prov,
                 includes = {}, libdirs = {}, binaries = {}, libs = {},
             }
         end
 
-        local function uninstall_host_pkgs(_, pkgNames, opts)
+        -- Boundary #79 fail-closed iron law: winget lacks a reverse-dependency graph and a
+        -- bounded dry-run removal set (`actual_to_remove ⊆ approved_candidates`), so we MUST
+        -- conservatively KEEP host packages instead of blindly running destructive MSI/EXE uninstallers!
+        local function uninstall_host_pkgs(ctx, pkgNames, opts)
             opts = opts or {}
             local willRemove, removed, kept = {}, {}, {}
-            for _, rawPkg in ipairs(pkgNames or {}) do
-                local pkgId = util.trim(tostring(rawPkg or ""))
-                if pkgId ~= "" and pkgId:sub(1, 1) ~= "-" then
-                    if not query_installed(pkgId) then
-                        kept[#kept + 1] = { package = pkgId, reason = "not installed on host" }
-                    elseif opts.dry_run then
-                        willRemove[#willRemove + 1] = pkgId
-                    else
-                        local rc = scope:exec({
-                            winget_bin(), "uninstall", "--id", pkgId, "--exact", "--silent",
-                        }, { check = false, clean_env = true })
-                        if rc == 0 then removed[#removed + 1] = pkgId
-                        else kept[#kept + 1] = { package = pkgId, reason = "winget uninstall failed (exit " .. tostring(rc) .. ")" } end
+            with_host_lock(ctx, function()
+                for _, rawPkg in ipairs(pkgNames or {}) do
+                    local pkgId = util.trim(tostring(rawPkg or ""))
+                    if pkgId ~= "" and pkgId:sub(1, 1) ~= "-" then
+                        local okInst, curVer = query_installed(pkgId)
+                        if not okInst then
+                            kept[#kept + 1] = { package = pkgId, reason = "not installed on host" }
+                        else
+                            local low = pkgId:lower()
+                            local crossBlocked, crossReason = ext.check_cross_store_refs(ctx, "plugins/channels/winget", pkgId)
+                            local contOk, contReason = ext.check_entity_continuity(pkgId, curVer, opts.provenance_by_pkg and opts.provenance_by_pkg[pkgId])
+                            if crossBlocked then
+                                kept[#kept + 1] = { package = pkgId, reason = crossReason }
+                            elseif not contOk then
+                                kept[#kept + 1] = { package = pkgId, reason = contReason }
+                            elseif low:find("vcredist", 1, true) or low:find("microsoft.windows", 1, true) or low:find("microsoft.vclibs", 1, true) then
+                                kept[#kept + 1] = { package = pkgId, reason = "protected Windows system/VC++ runtime package" }
+                            else
+                                kept[#kept + 1] = {
+                                    package = pkgId,
+                                    reason = "winget lacks reverse-dependency & dry-run bounded removal proof (Boundary #79 fail-closed conservative KEEP)",
+                                }
+                            end
+                        end
                     end
                 end
-            end
+            end)
             return { will_remove = willRemove, removed = removed, kept = kept }
         end
 

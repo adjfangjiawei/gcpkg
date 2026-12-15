@@ -17,30 +17,37 @@ return {
             error("E_HOST_TOOL_FORBIDDEN: '" .. name .. "' missing from installed sys-ports/dnf-cli")
         end
 
+        local PROTECTED_RPMS = {
+            glibc = true, systemd = true, rpm = true, dnf = true, bash = true,
+            filesystem = true, coreutils = true, sudo = true, ["basesystem"] = true,
+        }
+
         local function query_installed(pkg)
             local out, code = scope:capture({ tool("rpm"), "-q", "--qf", "%{VERSION}\n", "--", pkg }, { clean_env = true })
             if code ~= 0 or not out then return false, nil end
-            return true, util.trim(out)
+            local first = util.lines(out)[1] or ""
+            return first ~= "", util.trim(first)
         end
 
         local function snapshot_installed()
-            local out, code = scope:capture({ tool("rpm"), "-qa", "--qf", "%{NAME}\n" }, { clean_env = true })
-            local set = {}
-            if code == 0 and out then
-                for _, line in ipairs(util.lines(out)) do
-                    local n = util.trim(line)
-                    if n ~= "" then set[n] = true end
+            local out, code = scope:capture({ tool("rpm"), "-qa", "--qf", "%{NAME}\t%{EVR}\n" }, { clean_env = true })
+            if code ~= 0 or not out then
+                error("E_CHANNEL_SNAPSHOT_FAILED: rpm -qa failed (exit " .. tostring(code) .. ")")
+            end
+            local set, vers = {}, {}
+            for _, line in ipairs(util.lines(out)) do
+                local n, evr = line:match("^([^\t]+)\t?(.*)$")
+                if n and util.trim(n) ~= "" then
+                    local pn = util.trim(n)
+                    set[pn] = true
+                    vers[pn] = util.trim(evr or "")
                 end
             end
-            return set
+            return set, vers, util.sha256(out)
         end
 
         local function with_host_lock(ctx, fn)
-            local lockBase = ctx and ctx.cache_dir
-            if lockBase and lockBase ~= "" and type(fs.with_lock) == "function" then
-                return fs.with_lock(util.join(lockBase, ".locks", "host-channel-dnf.lock"), fn, { exclusive = true, blocking = true })
-            end
-            return fn()
+            return ext.with_host_lock(ctx, "dnf", fn)
         end
 
         local function install_pkg(ctx, pkgSpec, opts)
@@ -64,7 +71,7 @@ return {
                         return
                     end
                     beforeSet = snapshot_installed()
-                    local rc = scope:exec({ tool("dnf"), "install", "-y", "--", pkg }, {
+                    local rc = scope:exec(ext.wrap_sudo(scope, { tool("dnf"), "install", "-y", "--", pkg }), {
                         log = ctx and ctx.log, check = false, clean_env = true,
                     })
                     if rc ~= 0 then
@@ -97,59 +104,82 @@ return {
                 beforeSet,
                 afterSet,
                 ctx and ctx.prev_host_provenance,
-                { snapshot_before_at = snapAt }
+                { snapshot_before_at = snapAt, installed_versions = { [pkg] = ver } }
             )
+            ext.record_host_refs(ctx, "plugins/channels/dnf", { pkg })
             return projected
         end
 
-        local function uninstall_host_pkgs(_, pkgNames, opts)
+        local function uninstall_host_pkgs(ctx, pkgNames, opts)
             opts = opts or {}
             local willRemove, removed, kept = {}, {}, {}
-            for _, rawPkg in ipairs(pkgNames or {}) do
-                local pkg = util.trim(tostring(rawPkg or ""))
-                if pkg ~= "" and pkg:sub(1, 1) ~= "-" then
-                    local okInst = query_installed(pkg)
-                    if not okInst then
-                        kept[#kept + 1] = { package = pkg, reason = "not installed on host" }
-                    else
-                        local rdeps = {}
-                        local seenR = {}
-                        local function check_whatrequires(cap)
-                            local reqOut, reqCode = scope:capture({ tool("rpm"), "-q", "--whatrequires", "--", cap }, {
-                                env = { LC_ALL = "C" }, clean_env = true,
-                            })
-                            if reqCode == 0 and reqOut and not tostring(reqOut):find("no package requires", 1, true) then
-                                for _, line in ipairs(util.lines(reqOut)) do
-                                    local r = util.trim(line)
-                                    if r ~= "" and not util.startswith(r, pkg .. "-") and r ~= pkg and not seenR[r] then
-                                        seenR[r] = true
-                                        rdeps[#rdeps + 1] = r
+            with_host_lock(ctx, function()
+                for _, rawPkg in ipairs(pkgNames or {}) do
+                    local pkg = util.trim(tostring(rawPkg or ""))
+                    if pkg ~= "" and pkg:sub(1, 1) ~= "-" then
+                        local okInst, curVer = query_installed(pkg)
+                        if not okInst then
+                            kept[#kept + 1] = { package = pkg, reason = "not installed on host" }
+                        elseif PROTECTED_RPMS[pkg] then
+                            kept[#kept + 1] = { package = pkg, reason = "protected core RPM system package" }
+                        else
+                            local crossBlocked, crossReason = ext.check_cross_store_refs(ctx, "plugins/channels/dnf", pkg)
+                            local contOk, contReason = ext.check_entity_continuity(pkg, curVer, opts.provenance_by_pkg and opts.provenance_by_pkg[pkg])
+                            if crossBlocked then
+                                kept[#kept + 1] = { package = pkg, reason = crossReason }
+                            elseif not contOk then
+                                kept[#kept + 1] = { package = pkg, reason = contReason }
+                            else
+                                local rdeps, seenR, queryFailed = {}, {}, false
+                                local function check_whatrequires(cap)
+                                    local reqOut, reqCode = scope:capture({ tool("rpm"), "-q", "--qf", "%{NAME}\n", "--whatrequires", "--", cap }, {
+                                        env = { LC_ALL = "C" }, clean_env = true,
+                                    })
+                                    if reqCode == 0 and reqOut then
+                                        for _, line in ipairs(util.lines(reqOut)) do
+                                            local r = util.trim(line)
+                                            if r ~= "" and r ~= pkg and not seenR[r] then
+                                                seenR[r] = true; rdeps[#rdeps + 1] = r
+                                            end
+                                        end
+                                    elseif not (reqOut and tostring(reqOut):find("no package requires", 1, true)) then
+                                        queryFailed = true
+                                    end
+                                end
+                                check_whatrequires(pkg)
+                                local provOut, provCode = scope:capture({ tool("rpm"), "-q", "--provides", "--", pkg }, {
+                                    env = { LC_ALL = "C" }, clean_env = true,
+                                })
+                                if provCode ~= 0 or not provOut then
+                                    queryFailed = true
+                                else
+                                    for _, line in ipairs(util.lines(provOut)) do
+                                        local cap = util.trim(line):match("^([^%s=<>]+)")
+                                        if cap and cap ~= "" and cap ~= pkg then check_whatrequires(cap) end
+                                    end
+                                end
+                                if queryFailed then
+                                    kept[#kept + 1] = { package = pkg, reason = "rpm reverse-dependency query failed (fail-closed conservative KEEP)" }
+                                elseif #rdeps > 0 then
+                                    kept[#kept + 1] = { package = pkg, reason = "still required by host RPM(s): " .. table.concat(rdeps, ", ") }
+                                elseif opts.dry_run then
+                                    willRemove[#willRemove + 1] = pkg
+                                else
+                                    local rc = scope:exec(ext.wrap_sudo(scope, { tool("dnf"), "remove", "-y", "--noautoremove", "--", pkg }), { check = false, clean_env = true })
+                                    if rc == 0 then
+                                        removed[#removed + 1] = pkg
+                                        ext.prune_host_ref(ctx, "plugins/channels/dnf", pkg)
+                                    elseif opts.strict_purge_host then
+                                        error("E_PRIVILEGE_REQUIRED: dnf remove failed (exit " .. tostring(rc) .. ") for '" .. pkg .. "'")
+                                    else
+                                        kept[#kept + 1] = { package = pkg, reason = "dnf remove failed (exit " .. tostring(rc) .. ")" }
                                     end
                                 end
                             end
                         end
-                        check_whatrequires(pkg)
-                        local provOut, provCode = scope:capture({ tool("rpm"), "-q", "--provides", "--", pkg }, {
-                            env = { LC_ALL = "C" }, clean_env = true,
-                        })
-                        if provCode == 0 and provOut then
-                            for _, line in ipairs(util.lines(provOut)) do
-                                local cap = util.trim(line):match("^([^%s=<>]+)")
-                                if cap and cap ~= "" and cap ~= pkg then check_whatrequires(cap) end
-                            end
-                        end
-                        if #rdeps > 0 then
-                            kept[#kept + 1] = { package = pkg, reason = "still required by host RPM(s): " .. table.concat(rdeps, ", ") }
-                        elseif opts.dry_run then
-                            willRemove[#willRemove + 1] = pkg
-                        else
-                            local rc = scope:exec({ tool("dnf"), "remove", "-y", "--", pkg }, { check = false, clean_env = true })
-                            if rc == 0 then removed[#removed + 1] = pkg
-                            else kept[#kept + 1] = { package = pkg, reason = "dnf remove failed (exit " .. tostring(rc) .. ")" } end
-                        end
                     end
                 end
-            end
+            end)
             return { will_remove = willRemove, removed = removed, kept = kept }
         end
 

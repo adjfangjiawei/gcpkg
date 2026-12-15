@@ -41,4 +41,21 @@ return {
             bin_map = { ["gcpkg-registry-server"] = outBin },
         }
     end,
+    formal_install = function(ctx)
+        local binDir = util.join(ctx.prefix, "bin")
+        local finalPfx = ctx.final_prefix or ctx.prefix
+        local finalBinDir = util.join(finalPfx, "bin")
+        local isWin = ctx.target_facts and ctx.target_facts.os == "windows"
+        local exeName = isWin and "gcpkg-registry-server.exe" or "gcpkg-registry-server"
+        local outBin = util.join(binDir, exeName)
+        ctx.fs.mkdirs(binDir)
+        ctx.fs.write(outBin, "#!/bin/sh\n")
+        ctx.intent.record("cc.compile_link", util.join(finalBinDir, exeName), { port = ctx.port_id, version = ctx.version }, "ok")
+        return {
+            scope = "store",
+            portable = true,
+            binaries = { finalBinDir },
+            bin_map = { ["gcpkg-registry-server"] = util.join(finalBinDir, exeName) },
+        }
+    end,
 }

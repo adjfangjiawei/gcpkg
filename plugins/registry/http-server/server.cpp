@@ -323,26 +323,75 @@ static void handle_client(sock_t c, const fs::path& canonRoot) {
             send_http(c, 404, "Not Found", "application/json", "{\"error\":\"port_not_found\"}");
             return;
         }
-        std::ostringstream filesJson, famJson, digestInput;
-        filesJson << "[";
-        bool first = true;
+        std::string featTxt;
+        read_file_bytes(pdir / "features.yaml", featTxt);
+        std::string portVer = extract_yaml_scalar(featTxt, "version");
+
+        // Parse optional `?version=<ver>` query parameter (returns 404 version_not_found if mismatched)
+        std::string reqVer;
+        if (!query.empty()) {
+            std::istringstream qss(query);
+            std::string kv;
+            while (std::getline(qss, kv, '&')) {
+                if (kv.rfind("version=", 0) == 0) {
+                    reqVer = kv.substr(8);
+                    break;
+                }
+            }
+        }
+        if (!reqVer.empty() && reqVer != portVer) {
+            // Also check if `reqVer` appears as a key under `versions:` block in features.yaml
+            bool foundVer = false;
+            std::istringstream fss(featTxt);
+            std::string fline;
+            bool inVers = false;
+            while (std::getline(fss, fline)) {
+                if (fline.rfind("versions:", 0) == 0) { inVers = true; continue; }
+                if (inVers) {
+                    if (!fline.empty() && fline[0] != ' ' && fline[0] != '\t' && fline[0] != '#') break;
+                    size_t b = fline.find_first_not_of(" \t");
+                    if (b != std::string::npos) {
+                        std::string k = fline.substr(b);
+                        auto colon = k.find(':');
+                        if (colon != std::string::npos) {
+                            k = k.substr(0, colon);
+                            if (k.size() >= 2 && ((k.front() == '"' && k.back() == '"') || (k.front() == '\'' && k.back() == '\''))) {
+                                k = k.substr(1, k.size() - 2);
+                            }
+                            if (k == reqVer) { foundVer = true; break; }
+                        }
+                    }
+                }
+            }
+            if (!foundVer) {
+                send_http(c, 404, "Not Found", "application/json", "{\"error\":\"version_not_found\"}");
+                return;
+            }
+            portVer = reqVer;
+        }
+
+        struct FileRec {
+            std::string rel;     // path relative to portDir (or canonRoot for family_files)
+            std::string fullRel; // canonical path relative to canonRoot for §9.4 DefinitionDigest
+            std::string sha;
+            bool exec = false;
+        };
+        std::vector<FileRec> portFiles;
+        std::vector<FileRec> famFiles;
         std::error_code ec;
-        for (const auto& ent : fs::directory_iterator(pdir, ec)) {
+        for (const auto& ent : fs::recursive_directory_iterator(pdir, ec)) {
             if (!ent.is_regular_file()) continue;
-            std::string name = ent.path().filename().generic_string();
+            std::string rel = fs::relative(ent.path(), pdir, ec).generic_string();
+            if (ec || rel.empty()) continue;
             std::string data;
             if (!read_file_bytes(ent.path(), data)) continue;
-            std::string sha = sha256_bytes(data);
-            digestInput << name << ":" << sha << "\n";
-            if (!first) filesJson << ",";
-            first = false;
-            filesJson << "{\"path\":\"" << json_esc(name) << "\",\"sha256\":\"" << sha << "\"}";
+            auto perms = ent.status(ec).permissions();
+            bool isExec = !ec && ((perms & fs::perms::owner_exec) != fs::perms::none);
+            portFiles.push_back({ rel, pid + "/" + rel, sha256_bytes(data), isExec });
         }
-        filesJson << "]";
+        std::sort(portFiles.begin(), portFiles.end(), [](const FileRec& a, const FileRec& b){ return a.rel < b.rel; });
 
         // Discover true ancestor `_common.lua` & `platform_macros.yaml`
-        famJson << "[";
-        bool ffirst = true;
         fs::path anc = pdir.parent_path();
         while (is_inside_root(anc, canonRoot) && anc != canonRoot) {
             for (const char* fname : { "_common.lua", "platform_macros.yaml" }) {
@@ -351,21 +400,55 @@ static void handle_client(sock_t c, const fs::path& canonRoot) {
                     std::string data;
                     if (read_file_bytes(cand, data)) {
                         std::string rel = fs::relative(cand, canonRoot, ec).generic_string();
-                        std::string sha = sha256_bytes(data);
-                        digestInput << rel << ":" << sha << "\n";
-                        if (!ffirst) famJson << ",";
-                        ffirst = false;
-                        famJson << "{\"path\":\"" << json_esc(rel) << "\",\"sha256\":\"" << sha << "\"}";
+                        auto perms = fs::status(cand, ec).permissions();
+                        bool isExec = !ec && ((perms & fs::perms::owner_exec) != fs::perms::none);
+                        famFiles.push_back({ rel, rel, sha256_bytes(data), isExec });
                     }
                 }
             }
             anc = anc.parent_path();
         }
+        std::sort(famFiles.begin(), famFiles.end(), [](const FileRec& a, const FileRec& b){ return a.rel < b.rel; });
+
+        std::ostringstream filesJson, famJson;
+        filesJson << "[";
+        for (size_t i = 0; i < portFiles.size(); ++i) {
+            if (i > 0) filesJson << ",";
+            filesJson << "{\"path\":\"" << json_esc(portFiles[i].rel) << "\",\"sha256\":\"" << portFiles[i].sha
+                      << "\",\"executable\":" << (portFiles[i].exec ? "true" : "false") << "}";
+        }
+        filesJson << "]";
+
+        famJson << "[";
+        for (size_t i = 0; i < famFiles.size(); ++i) {
+            if (i > 0) famJson << ",";
+            famJson << "{\"path\":\"" << json_esc(famFiles[i].rel) << "\",\"sha256\":\"" << famFiles[i].sha
+                    << "\",\"executable\":" << (famFiles[i].exec ? "true" : "false") << "}";
+        }
         famJson << "]";
 
-        std::string defSha = sha256_bytes(digestInput.str());
+        // Frozen §9.4 `canonical_encode_v1("gcpkg.definition.v1", { schema=2, id=pid, ver=portVer, files=... })`
+        auto enc_str = [](const std::string& s) {
+            return "S" + std::to_string(s.size()) + ":" + s + ";";
+        };
+        std::vector<FileRec> allDefFiles = portFiles;
+        allDefFiles.insert(allDefFiles.end(), famFiles.begin(), famFiles.end());
+        std::sort(allDefFiles.begin(), allDefFiles.end(), [](const FileRec& a, const FileRec& b){ return a.fullRel < b.fullRel; });
+        std::ostringstream canon;
+        canon << enc_str("gcpkg.definition.v1") << "M4{";
+        canon << enc_str("files") << "A" << allDefFiles.size() << "[";
+        for (const auto& f : allDefFiles) {
+            canon << "A4[" << enc_str(f.fullRel) << enc_str("file") << (f.exec ? "B1;" : "B0;") << enc_str(f.sha) << "]";
+        }
+        canon << "]";
+        canon << enc_str("id") << enc_str(pid);
+        canon << enc_str("schema") << "I2;";
+        canon << enc_str("ver") << enc_str(portVer);
+        canon << "}";
+        std::string defSha = sha256_bytes(canon.str());
         std::ostringstream oss;
-        oss << "{\"id\":\"" << json_esc(pid) << "\",\"definition_sha256\":\"" << defSha
+        oss << "{\"id\":\"" << json_esc(pid) << "\",\"version\":\"" << json_esc(portVer)
+            << "\",\"definition_sha256\":\"" << defSha
             << "\",\"files\":" << filesJson.str() << ",\"family_files\":" << famJson.str() << "}";
         std::string body = oss.str();
         send_http(c, 200, "OK", "application/json", body, defSha.substr(0, 16));

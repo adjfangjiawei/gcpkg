@@ -38,28 +38,28 @@ return {
             return true, read_scoop_ver(p) or "installed", p
         end
 
+        local PROTECTED_SCOOP = { scoop = true, git = true, ["7zip"] = true }
+
         local function snapshot_installed()
             local out, code = scope:capture({ scoop_bin(), "export" }, { clean_env = true })
+            if code ~= 0 or not out then
+                error("E_CHANNEL_SNAPSHOT_FAILED: scoop export failed (exit " .. tostring(code) .. ")")
+            end
+            local ok, doc = pcall(json.decode, out)
+            if not ok or type(doc) ~= "table" or type(doc.apps) ~= "table" then
+                error("E_CHANNEL_SNAPSHOT_FAILED: scoop export returned non-JSON payload")
+            end
             local set = {}
-            if code == 0 and out then
-                local ok, doc = pcall(json.decode, out)
-                if ok and type(doc) == "table" and type(doc.apps) == "table" then
-                    for _, app in ipairs(doc.apps) do
-                        if type(app) == "table" and type(app.Name) == "string" and app.Name ~= "" then
-                            set[app.Name:lower()] = true
-                        end
-                    end
+            for _, app in ipairs(doc.apps) do
+                if type(app) == "table" and type(app.Name) == "string" and app.Name ~= "" then
+                    set[app.Name:lower()] = true
                 end
             end
             return set
         end
 
         local function with_host_lock(ctx, fn)
-            local lockBase = ctx and ctx.cache_dir
-            if lockBase and lockBase ~= "" and type(fs.with_lock) == "function" then
-                return fs.with_lock(util.join(lockBase, ".locks", "host-channel-scoop.lock"), fn, { exclusive = true, blocking = true })
-            end
-            return fn()
+            return ext.with_host_lock(ctx, "scoop", fn)
         end
 
         local function install_pkg(ctx, pkgSpec, opts)
@@ -101,35 +101,92 @@ return {
             if pfx and fs.isdir(pfx) then
                 for _, rel in ipairs(fs.walk_files(pfx) or {}) do owned[#owned + 1] = util.join(pfx, rel) end
             end
-            local projected = ext.project_package_files(ctx, owned, opts)
+            local projOpts = util.merge({ project_root_exes = true }, opts)
+            local projected = ext.project_package_files(ctx, owned, projOpts)
             projected.actual_version = ver
             projected.external_origin = pfx or ("scoop:" .. pkg)
             projected.channel = { provider = "plugins/channels/scoop", package = pkg, raw_version = ver, prefix = pfx }
             projected.system_effects = { "scoop:" .. pkg }
             projected.host_provenance = ext.build_host_provenance(
                 "plugins/channels/scoop", { pkgLow }, beforeSet, afterSet,
-                ctx and ctx.prev_host_provenance, { snapshot_before_at = snapAt }
+                ctx and ctx.prev_host_provenance, { snapshot_before_at = snapAt, installed_versions = { [pkgLow] = ver } }
             )
+            ext.record_host_refs(ctx, "plugins/channels/scoop", { pkgLow })
             return projected
         end
 
-        local function uninstall_host_pkgs(_, pkgNames, opts)
-            opts = opts or {}
-            local willRemove, removed, kept = {}, {}, {}
-            for _, rawPkg in ipairs(pkgNames or {}) do
-                local pkg = util.trim(tostring(rawPkg or ""))
-                if pkg ~= "" and pkg:sub(1, 1) ~= "-" then
-                    if not query_installed(pkg) then
-                        kept[#kept + 1] = { package = pkg, reason = "not installed on host" }
-                    elseif opts.dry_run then
-                        willRemove[#willRemove + 1] = pkg
-                    else
-                        local rc = scope:exec({ scoop_bin(), "uninstall", pkg }, { check = false, clean_env = true })
-                        if rc == 0 then removed[#removed + 1] = pkg
-                        else kept[#kept + 1] = { package = pkg, reason = "scoop uninstall failed (exit " .. tostring(rc) .. ")" } end
+        local function find_scoop_rdeps(targetPkg, targetPfx)
+            local rdeps = {}
+            local appsDir = targetPfx and util.dirname(util.dirname(targetPfx)) or nil
+            if not appsDir or not fs.isdir(appsDir) then return nil, "cannot locate Scoop apps dir for rdepends scan" end
+            local okL, apps = pcall(fs.listdir, appsDir)
+            if not okL or type(apps) ~= "table" then return nil, "cannot list Scoop apps dir" end
+            local tLow = targetPkg:lower()
+            for _, appName in ipairs(apps) do
+                if appName:lower() ~= tLow then
+                    local mf = util.join(appsDir, appName, "current", "manifest.json")
+                    if fs.isfile(mf) then
+                        local okJ, doc = pcall(json.decode, fs.read(mf) or "")
+                        if okJ and type(doc) == "table" and doc.depends then
+                            local deps = type(doc.depends) == "table" and doc.depends or { doc.depends }
+                            for _, d in ipairs(deps) do
+                                local dn = tostring(d):match("([^/]+)$") or tostring(d)
+                                if dn:lower() == tLow then
+                                    rdeps[#rdeps + 1] = appName
+                                    break
+                                end
+                            end
+                        end
                     end
                 end
             end
+            return rdeps, nil
+        end
+
+        local function uninstall_host_pkgs(ctx, pkgNames, opts)
+            opts = opts or {}
+            local willRemove, removed, kept = {}, {}, {}
+            with_host_lock(ctx, function()
+                for _, rawPkg in ipairs(pkgNames or {}) do
+                    local pkg = util.trim(tostring(rawPkg or ""))
+                    if pkg ~= "" and pkg:sub(1, 1) ~= "-" then
+                        local pkgLow = pkg:lower()
+                        local okInst, curVer, pfx = query_installed(pkg)
+                        if not okInst then
+                            kept[#kept + 1] = { package = pkg, reason = "not installed on host" }
+                        elseif PROTECTED_SCOOP[pkgLow] or pkgLow:find("vcredist", 1, true) then
+                            kept[#kept + 1] = { package = pkg, reason = "protected core Scoop/VC++ package" }
+                        else
+                            local crossBlocked, crossReason = ext.check_cross_store_refs(ctx, "plugins/channels/scoop", pkgLow)
+                            local contOk, contReason = ext.check_entity_continuity(pkgLow, curVer, opts.provenance_by_pkg and (opts.provenance_by_pkg[pkg] or opts.provenance_by_pkg[pkgLow]))
+                            if crossBlocked then
+                                kept[#kept + 1] = { package = pkg, reason = crossReason }
+                            elseif not contOk then
+                                kept[#kept + 1] = { package = pkg, reason = contReason }
+                            else
+                                local rdeps, rErr = find_scoop_rdeps(pkg, pfx)
+                                if not rdeps then
+                                    kept[#kept + 1] = { package = pkg, reason = rErr .. " (fail-closed conservative KEEP)" }
+                                elseif #rdeps > 0 then
+                                    kept[#kept + 1] = { package = pkg, reason = "still required by Scoop app(s): " .. table.concat(rdeps, ", ") }
+                                elseif opts.dry_run then
+                                    willRemove[#willRemove + 1] = pkg
+                                else
+                                    local rc = scope:exec({ scoop_bin(), "uninstall", pkg }, { check = false, clean_env = true })
+                                    if rc == 0 then
+                                        removed[#removed + 1] = pkg
+                                        ext.prune_host_ref(ctx, "plugins/channels/scoop", pkgLow)
+                                    elseif opts.strict_purge_host then
+                                        error("E_PRIVILEGE_REQUIRED: scoop uninstall failed (exit " .. tostring(rc) .. ") for '" .. pkg .. "'")
+                                    else
+                                        kept[#kept + 1] = { package = pkg, reason = "scoop uninstall failed (exit " .. tostring(rc) .. ")" }
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end)
             return { will_remove = willRemove, removed = removed, kept = kept }
         end
 

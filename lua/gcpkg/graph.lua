@@ -77,7 +77,12 @@ function M.ensure_entry_doc(entry, opts)
         local featPathOrYaml = prov.fetch_features(entry.registry.spec, entry.id, entry.remote_version, opts or {})
         if type(featPathOrYaml) == "string" then
             if fs.isfile(featPathOrYaml) then
-                entry.doc = features.load(util.dirname(featPathOrYaml))
+                local raw = require("gcpkg.yaml").parse_file(featPathOrYaml)
+                if type(raw) == "table" then
+                    if not raw.port or raw.port == "" then raw.port = entry.id end
+                    if not raw.version and entry.remote_version then raw.version = entry.remote_version end
+                    entry.doc = features.parse_doc(raw, featPathOrYaml)
+                end
             else
                 local raw = require("gcpkg.yaml").parse(featPathOrYaml)
                 if type(raw) == "table" then
@@ -127,7 +132,7 @@ function M.build_index(portRoots, opts)
         local cap = "@port-registry:" .. scheme
         local bus = require("gcpkg.bus")
         local regWriteRoots = (opts.store and opts.store.cache)
-            and { util.join(opts.store.cache, "registry") }
+            and { util.join(opts.store.cache, "registries"), util.join(opts.store.cache, ".curl") }
             or nil
         local prov = opts.store and bus.store_capability(opts.store, cap, { write_roots = regWriteRoots }) or nil
         if not prov then

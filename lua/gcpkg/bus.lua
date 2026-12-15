@@ -1187,6 +1187,8 @@ function M.load_installed(st, opts)
     return M.create_scope(st, selectedKeys, {
         lifecycle = "plugin",
         all_manifests = allManifests,
+        read_roots = opts.read_roots,
+        plugin_read_roots = opts.plugin_read_roots,
         write_roots = opts.write_roots,
         permissions = opts.permissions,
     })

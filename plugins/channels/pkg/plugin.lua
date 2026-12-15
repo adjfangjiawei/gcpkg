@@ -18,7 +18,7 @@ return {
         end
 
         local function query_installed(pkg)
-            local out, code = scope:capture({ pkg_bin(), "query", "%v", pkg }, { clean_env = true })
+            local out, code = scope:capture({ pkg_bin(), "query", "%v", "--", pkg }, { clean_env = true })
             if code ~= 0 or not out then return false, nil end
             local v = util.trim(out)
             return v ~= "", v
@@ -26,22 +26,19 @@ return {
 
         local function snapshot_installed()
             local out, code = scope:capture({ pkg_bin(), "query", "%n" }, { clean_env = true })
+            if code ~= 0 or not out then
+                error("E_CHANNEL_SNAPSHOT_FAILED: pkg query %n failed (exit " .. tostring(code) .. ")")
+            end
             local set = {}
-            if code == 0 and out then
-                for _, line in ipairs(util.lines(out)) do
-                    local n = util.trim(line)
-                    if n ~= "" then set[n] = true end
-                end
+            for _, line in ipairs(util.lines(out)) do
+                local n = util.trim(line)
+                if n ~= "" then set[n] = true end
             end
             return set
         end
 
         local function with_host_lock(ctx, fn)
-            local lockBase = ctx and ctx.cache_dir
-            if lockBase and lockBase ~= "" and type(fs.with_lock) == "function" then
-                return fs.with_lock(util.join(lockBase, ".locks", "host-channel-pkg.lock"), fn, { exclusive = true, blocking = true })
-            end
-            return fn()
+            return ext.with_host_lock(ctx, "pkg", fn)
         end
 
         local function install_pkg(ctx, pkgSpec, opts)
@@ -62,7 +59,7 @@ return {
                         beforeSet = { [pkg] = true }; afterSet = { [pkg] = true }; return
                     end
                     beforeSet = snapshot_installed()
-                    local rc = scope:exec({ pkg_bin(), "install", "-y", pkg }, { log = ctx and ctx.log, check = false, clean_env = true })
+                    local rc = scope:exec(ext.wrap_sudo(scope, { pkg_bin(), "install", "-y", "--", pkg }), { log = ctx and ctx.log, check = false, clean_env = true })
                     if rc ~= 0 then error("E_PRIVILEGE_REQUIRED: pkg install failed (exit " .. tostring(rc) .. ")") end
                     installed, rawVer = query_installed(pkg)
                     if not installed then error("channels/pkg: package '" .. pkg .. "' missing after pkg install") end
@@ -79,7 +76,7 @@ return {
                 error("E_CHANNEL_VERSION_MISMATCH: FreeBSD pkg '" .. pkg .. "' version " .. normVer .. " violates " .. tostring(verRange))
             end
 
-            local filesOut, fCode = scope:capture({ pkg_bin(), "info", "-l", pkg }, { clean_env = true })
+            local filesOut, fCode = scope:capture({ pkg_bin(), "info", "-l", "--", pkg }, { clean_env = true })
             if fCode ~= 0 then error("channels/pkg: pkg info -l failed for '" .. pkg .. "'") end
             local owned = {}
             for _, line in ipairs(util.lines(filesOut or "")) do
@@ -93,40 +90,73 @@ return {
             projected.system_effects = { "pkg:" .. pkg }
             projected.host_provenance = ext.build_host_provenance(
                 "plugins/channels/pkg", { pkg }, beforeSet, afterSet,
-                ctx and ctx.prev_host_provenance, { snapshot_before_at = snapAt }
+                ctx and ctx.prev_host_provenance, { snapshot_before_at = snapAt, installed_versions = { [pkg] = rawVer } }
             )
+            ext.record_host_refs(ctx, "plugins/channels/pkg", { pkg })
             return projected
         end
 
-        local function uninstall_host_pkgs(_, pkgNames, opts)
+        local function uninstall_host_pkgs(ctx, pkgNames, opts)
             opts = opts or {}
             local willRemove, removed, kept = {}, {}, {}
-            for _, rawPkg in ipairs(pkgNames or {}) do
-                local pkg = util.trim(tostring(rawPkg or ""))
-                if pkg ~= "" and pkg:sub(1, 1) ~= "-" then
-                    if not query_installed(pkg) then
-                        kept[#kept + 1] = { package = pkg, reason = "not installed on host" }
-                    else
-                        local rOut, rCode = scope:capture({ pkg_bin(), "query", "%rn", pkg }, { clean_env = true })
-                        local rdeps = {}
-                        if rCode == 0 and rOut then
-                            for _, l in ipairs(util.lines(rOut)) do
-                                local t = util.trim(l)
-                                if t ~= "" and t ~= pkg then rdeps[#rdeps + 1] = t end
-                            end
-                        end
-                        if #rdeps > 0 then
-                            kept[#kept + 1] = { package = pkg, reason = "still required by FreeBSD pkg(s): " .. table.concat(rdeps, ", ") }
-                        elseif opts.dry_run then
-                            willRemove[#willRemove + 1] = pkg
+            with_host_lock(ctx, function()
+                for _, rawPkg in ipairs(pkgNames or {}) do
+                    local pkg = util.trim(tostring(rawPkg or ""))
+                    if pkg ~= "" and pkg:sub(1, 1) ~= "-" then
+                        local okInst, curRawVer = query_installed(pkg)
+                        if not okInst then
+                            kept[#kept + 1] = { package = pkg, reason = "not installed on host" }
                         else
-                            local rc = scope:exec({ pkg_bin(), "delete", "-y", pkg }, { check = false, clean_env = true })
-                            if rc == 0 then removed[#removed + 1] = pkg
-                            else kept[#kept + 1] = { package = pkg, reason = "pkg delete failed (exit " .. tostring(rc) .. ")" } end
+                            local crossBlocked, crossReason = ext.check_cross_store_refs(ctx, "plugins/channels/pkg", pkg)
+                            local contOk, contReason = ext.check_entity_continuity(pkg, curRawVer, opts.provenance_by_pkg and opts.provenance_by_pkg[pkg])
+                            if crossBlocked then
+                                kept[#kept + 1] = { package = pkg, reason = crossReason }
+                            elseif not contOk then
+                                kept[#kept + 1] = { package = pkg, reason = contReason }
+                            else
+                                local vkOut, vkCode = scope:capture({ pkg_bin(), "query", "%V\t%k", "--", pkg }, { clean_env = true })
+                                local vital, locked = (vkCode == 0 and vkOut) and vkOut:match("^([^\t]*)\t([^\r\n]*)") or nil, nil
+                                if vkCode ~= 0 then
+                                    kept[#kept + 1] = { package = pkg, reason = "pkg query vital/locked failed (fail-closed conservative KEEP)" }
+                                elseif util.trim(vital or "") == "1" or util.trim(locked or "") == "1" then
+                                    kept[#kept + 1] = { package = pkg, reason = "vital/locked FreeBSD system package" }
+                                else
+                                    local rOut, rCode = scope:capture({ pkg_bin(), "query", "%rn", "--", pkg }, { clean_env = true })
+                                    if rCode ~= 0 or not rOut then
+                                        kept[#kept + 1] = { package = pkg, reason = "pkg query %rn failed (fail-closed conservative KEEP)" }
+                                    else
+                                        local rdeps = {}
+                                        for _, l in ipairs(util.lines(rOut)) do
+                                            local t = util.trim(l)
+                                            if t ~= "" and t ~= pkg then rdeps[#rdeps + 1] = t end
+                                        end
+                                        if #rdeps > 0 then
+                                            kept[#kept + 1] = { package = pkg, reason = "still required by FreeBSD pkg(s): " .. table.concat(rdeps, ", ") }
+                                        else
+                                            local _, simCode = scope:capture({ pkg_bin(), "delete", "-n", "--", pkg }, { clean_env = true })
+                                            if simCode ~= 0 then
+                                                kept[#kept + 1] = { package = pkg, reason = "pkg delete -n dry-run refused removal (conservative KEEP)" }
+                                            elseif opts.dry_run then
+                                                willRemove[#willRemove + 1] = pkg
+                                            else
+                                                local rc = scope:exec(ext.wrap_sudo(scope, { pkg_bin(), "delete", "-y", "--", pkg }), { check = false, clean_env = true })
+                                                if rc == 0 then
+                                                    removed[#removed + 1] = pkg
+                                                    ext.prune_host_ref(ctx, "plugins/channels/pkg", pkg)
+                                                elseif opts.strict_purge_host then
+                                                    error("E_PRIVILEGE_REQUIRED: pkg delete failed (exit " .. tostring(rc) .. ") for '" .. pkg .. "'")
+                                                else
+                                                    kept[#kept + 1] = { package = pkg, reason = "pkg delete failed (exit " .. tostring(rc) .. ")" }
+                                                end
+                                            end
+                                        end
+                                    end
+                                end
+                            end
                         end
                     end
                 end
-            end
+            end)
             return { will_remove = willRemove, removed = removed, kept = kept }
         end
 

@@ -54,35 +54,29 @@ return {
 
         local function snapshot_installed()
             local out, code = scope:capture({
-                tool("dpkg-query"), "-W", "-f=${Package}\t${Status}\n",
+                tool("dpkg-query"), "-W", "-f=${Package}\t${Status}\t${Version}\n",
             }, { clean_env = true })
-            local set = {}
-            if code == 0 and out then
-                for _, line in ipairs(util.lines(out)) do
-                    local pkg, status = line:match("^([^\t]+)\t(.+)$")
-                    if pkg and status and status:find("install ok installed", 1, true) then
-                        set[util.trim(pkg)] = true
-                    end
+            if code ~= 0 or not out then
+                error("E_CHANNEL_SNAPSHOT_FAILED: dpkg-query -W failed (exit " .. tostring(code) .. "); refusing to assume empty host package set")
+            end
+            local set, vers = {}, {}
+            for _, line in ipairs(util.lines(out)) do
+                local pkg, status, ver = line:match("^([^\t]+)\t([^\t]+)\t?(.*)$")
+                if pkg and status and status:find("install ok installed", 1, true) then
+                    local p = util.trim(pkg)
+                    set[p] = true
+                    vers[p] = util.trim(ver or "")
                 end
             end
-            return set
+            return set, vers, util.sha256(out)
         end
 
         local function wrap_sudo(cmd)
-            local okSudo, sudoDep = pcall(scope.dep, scope, "sys-ports/sudo-cli")
-            if okSudo and sudoDep and sudoDep.bin_map and sudoDep.bin_map.sudo then
-                table.insert(cmd, 1, "-n")
-                table.insert(cmd, 1, sudoDep.bin_map.sudo)
-            end
-            return cmd
+            return ext.wrap_sudo(scope, cmd)
         end
 
         local function with_host_lock(ctx, fn)
-            local lockBase = ctx and ctx.cache_dir
-            if lockBase and lockBase ~= "" and type(fs.with_lock) == "function" then
-                return fs.with_lock(util.join(lockBase, ".locks", "host-channel-apt.lock"), fn, { exclusive = true, blocking = true })
-            end
-            return fn()
+            return ext.with_host_lock(ctx, "apt", fn)
         end
 
         local function detect_distro_codename(repoSpec, opts)
@@ -200,7 +194,7 @@ return {
                     primaryRawVer = rv
                 end
             end
-            local beforeSet, afterSet
+            local beforeSet, afterSet, afterVers, dbFp
             if #missing > 0 then
                 if not (ctx and ctx.allow_host_install == true) and not opts.allow_host_install then
                     error("E_HOST_MUTATION_FORBIDDEN: Debian package(s) '" .. table.concat(missing, " ")
@@ -213,8 +207,8 @@ return {
                         if not okI then missing[#missing + 1] = p elseif p == pkg then primaryRawVer = rv end
                     end
                     if #missing == 0 then
-                        beforeSet, afterSet = {}, {}
-                        for _, p in ipairs(pkgs) do beforeSet[p] = true; afterSet[p] = true end
+                        beforeSet, afterVers, dbFp = snapshot_installed()
+                        afterSet = beforeSet
                         return
                     end
                     if repoSpec then ensure_apt_repo(ctx, repoSpec, opts) end
@@ -237,11 +231,15 @@ return {
                         error("channels/apt: package '" .. pkg .. "' still not present after apt-get install")
                     end
                     primaryRawVer = rvP
-                    afterSet = snapshot_installed()
+                    afterSet, afterVers, dbFp = snapshot_installed()
                 end)
             else
-                beforeSet, afterSet = {}, {}
-                for _, p in ipairs(pkgs) do beforeSet[p] = true; afterSet[p] = true end
+                beforeSet, afterSet, afterVers = {}, {}, {}
+                for _, p in ipairs(pkgs) do
+                    beforeSet[p] = true; afterSet[p] = true
+                    local _, rv = query_installed(p)
+                    if rv then afterVers[p] = rv end
+                end
             end
 
             local rawVer = primaryRawVer
@@ -265,30 +263,37 @@ return {
             projected.external_origin = "apt:" .. pkg .. "=" .. tostring(rawVer)
             projected.channel = { provider = "plugins/channels/apt", package = pkg, packages = pkgs, raw_version = rawVer, apt_repo = repoSpec and repoSpec.base_url or nil }
             projected.system_effects = { "apt:" .. table.concat(pkgs, ",") }
+            local instVers = {}
+            for _, p in ipairs(pkgs) do
+                if afterVers and afterVers[p] then instVers[p] = afterVers[p] end
+            end
             projected.host_provenance = ext.build_host_provenance(
                 "plugins/channels/apt",
                 pkgs,
                 beforeSet,
                 afterSet,
                 ctx and ctx.prev_host_provenance,
-                { snapshot_before_at = snapAt }
+                { snapshot_before_at = snapAt, installed_versions = instVers, db_fingerprint = dbFp }
             )
+            ext.record_host_refs(ctx, "plugins/channels/apt", pkgs)
             return projected
         end
 
-        local function is_essential_or_depended(pkg)
+        local function is_essential_or_depended(pkg, approvedSet)
             local metaOut, mCode = scope:capture({
                 tool("dpkg-query"), "-W", "-f=${Essential}\t${Priority}\n", "--", pkg,
             }, { clean_env = true })
-            if mCode == 0 and metaOut then
-                local ess, prio = metaOut:match("^([^\t]*)\t([^\r\n]*)")
-                if util.trim(ess or "") == "yes" or util.trim(prio or "") == "required" then
-                    return true, "essential/required Debian system package"
-                end
+            if mCode ~= 0 or not metaOut then
+                return true, "dpkg-query metadata lookup failed (fail-closed conservative KEEP)"
             end
-            -- Dry-run `apt-get -s remove` to check if removing `pkg` would cascade-remove other packages.
+            local ess, prio = metaOut:match("^([^\t]*)\t([^\r\n]*)")
+            local prioTrim = util.trim(prio or "")
+            if util.trim(ess or "") == "yes" or prioTrim == "required" or prioTrim == "important" then
+                return true, "essential/required/important Debian system package"
+            end
+            -- Dry-run `apt-get -s remove --no-remove-essential` to prove `actual_to_remove ⊆ approved_candidates`.
             local simOut, simCode = scope:capture({
-                tool("apt-get"), "-s", "remove", "--", pkg,
+                tool("apt-get"), "-s", "remove", "--no-remove-essential", "--", pkg,
             }, { env = { DEBIAN_FRONTEND = "noninteractive", LC_ALL = "C" }, clean_env = true })
             if simCode ~= 0 then
                 return true, "apt-get simulation refused removal"
@@ -296,8 +301,11 @@ return {
             local extraRemoved = {}
             for line in (tostring(simOut or "") .. "\n"):gmatch("([^\r\n]+)\r?\n") do
                 local remPkg = line:match("^Remv%s+([^%s]+)")
-                if remPkg and remPkg ~= pkg then
-                    extraRemoved[#extraRemoved + 1] = remPkg
+                if remPkg then
+                    local basePkg = remPkg:match("^([^:]+)") or remPkg
+                    if remPkg ~= pkg and basePkg ~= pkg and not (approvedSet and (approvedSet[remPkg] or approvedSet[basePkg])) then
+                        extraRemoved[#extraRemoved + 1] = remPkg
+                    end
                 end
             end
             if #extraRemoved > 0 then
@@ -306,40 +314,65 @@ return {
             return false, nil
         end
 
-        local function uninstall_host_pkgs(_, pkgNames, opts)
+        local function uninstall_host_pkgs(ctx, pkgNames, opts)
             opts = opts or {}
             local willRemove, removed, kept = {}, {}, {}
+            local approvedSet = {}
             for _, rawPkg in ipairs(pkgNames or {}) do
-                local pkg = util.trim(tostring(rawPkg or ""))
-                if pkg ~= "" and pkg:sub(1, 1) ~= "-" then
-                    local okInst = query_installed(pkg)
-                    if not okInst then
-                        kept[#kept + 1] = { package = pkg, reason = "not installed on host" }
-                    else
-                        local blocked, reason = is_essential_or_depended(pkg)
-                        if blocked then
-                            if opts.strict_purge_host and not opts.dry_run then
-                                error("E_HOST_PACKAGE_PROTECTED: apt package '" .. pkg .. "' is protected: " .. tostring(reason))
-                            end
-                            kept[#kept + 1] = { package = pkg, reason = reason }
-                        elseif opts.dry_run then
-                            willRemove[#willRemove + 1] = pkg
+                local p = util.trim(tostring(rawPkg or ""))
+                if p ~= "" and p:sub(1, 1) ~= "-" then approvedSet[p] = true end
+            end
+            with_host_lock(ctx, function()
+                for _, rawPkg in ipairs(pkgNames or {}) do
+                    local pkg = util.trim(tostring(rawPkg or ""))
+                    if pkg ~= "" and pkg:sub(1, 1) ~= "-" then
+                        local okInst, curRawVer = query_installed(pkg)
+                        if not okInst then
+                            kept[#kept + 1] = { package = pkg, reason = "not installed on host" }
                         else
-                            local cmd = wrap_sudo({ tool("apt-get"), "remove", "-y", "--", pkg })
-                            local rc = scope:exec(cmd, {
-                                env = { DEBIAN_FRONTEND = "noninteractive" },
-                                check = false,
-                                clean_env = true,
-                            })
-                            if rc == 0 then
-                                removed[#removed + 1] = pkg
+                            local crossBlocked, crossReason = ext.check_cross_store_refs(ctx, "plugins/channels/apt", pkg)
+                            local prov = opts.provenance_by_pkg and opts.provenance_by_pkg[pkg] or nil
+                            local contOk, contReason = ext.check_entity_continuity(pkg, curRawVer, prov)
+                            if crossBlocked then
+                                kept[#kept + 1] = { package = pkg, reason = crossReason }
+                            elseif not contOk then
+                                kept[#kept + 1] = { package = pkg, reason = contReason }
                             else
-                                kept[#kept + 1] = { package = pkg, reason = "apt-get remove failed (exit " .. tostring(rc) .. ")" }
+                                local _, _, fpBefore = snapshot_installed()
+                                local blocked, reason = is_essential_or_depended(pkg, approvedSet)
+                                if blocked then
+                                    if opts.strict_purge_host and not opts.dry_run then
+                                        error("E_HOST_PACKAGE_PROTECTED: apt package '" .. pkg .. "' is protected: " .. tostring(reason))
+                                    end
+                                    kept[#kept + 1] = { package = pkg, reason = reason }
+                                elseif opts.dry_run then
+                                    willRemove[#willRemove + 1] = pkg
+                                else
+                                    local _, _, fpCheck = snapshot_installed()
+                                    if fpCheck ~= fpBefore then
+                                        kept[#kept + 1] = { package = pkg, reason = "OS package DB changed between dry-run and remove (conservative KEEP)" }
+                                    else
+                                        local cmd = wrap_sudo({ tool("apt-get"), "remove", "-y", "--no-remove-essential", "--", pkg })
+                                        local rc = scope:exec(cmd, {
+                                            env = { DEBIAN_FRONTEND = "noninteractive" },
+                                            check = false,
+                                            clean_env = true,
+                                        })
+                                        if rc == 0 then
+                                            removed[#removed + 1] = pkg
+                                            ext.prune_host_ref(ctx, "plugins/channels/apt", pkg)
+                                        elseif rc == 100 or opts.strict_purge_host then
+                                            error("E_PRIVILEGE_REQUIRED: apt-get remove failed (exit " .. tostring(rc) .. ") for '" .. pkg .. "'")
+                                        else
+                                            kept[#kept + 1] = { package = pkg, reason = "apt-get remove failed (exit " .. tostring(rc) .. ")" }
+                                        end
+                                    end
+                                end
                             end
                         end
                     end
                 end
-            end
+            end)
             return { will_remove = willRemove, removed = removed, kept = kept }
         end
 

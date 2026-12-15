@@ -20,30 +20,27 @@ return {
         end
 
         local function query_installed(pkg)
-            local out, code = scope:capture({ choco_bin(), "list", "--exact", "--limit-output", pkg }, { clean_env = true })
+            local out, code = scope:capture({ choco_bin(), "list", "--local-only", "--exact", "--limit-output", pkg }, { clean_env = true })
             if code ~= 0 or not out then return false, nil end
             local name, ver = util.trim(out):match("^([^|]+)|(.+)$")
             return (name ~= nil and name:lower() == pkg:lower()), ver
         end
 
         local function snapshot_installed()
-            local out, code = scope:capture({ choco_bin(), "list", "--limit-output" }, { clean_env = true })
+            local out, code = scope:capture({ choco_bin(), "list", "--local-only", "--limit-output" }, { clean_env = true })
+            if code ~= 0 or not out then
+                error("E_CHANNEL_SNAPSHOT_FAILED: choco list --local-only failed (exit " .. tostring(code) .. ")")
+            end
             local set = {}
-            if code == 0 and out then
-                for _, line in ipairs(util.lines(out)) do
-                    local name = util.trim(line):match("^([^|]+)|")
-                    if name and name ~= "" then set[name:lower()] = true end
-                end
+            for _, line in ipairs(util.lines(out)) do
+                local name = util.trim(line):match("^([^|]+)|")
+                if name and name ~= "" then set[name:lower()] = true end
             end
             return set
         end
 
         local function with_host_lock(ctx, fn)
-            local lockBase = ctx and ctx.cache_dir
-            if lockBase and lockBase ~= "" and type(fs.with_lock) == "function" then
-                return fs.with_lock(util.join(lockBase, ".locks", "host-channel-choco.lock"), fn, { exclusive = true, blocking = true })
-            end
-            return fn()
+            return ext.with_host_lock(ctx, "choco", fn)
         end
 
         local function install_pkg(ctx, pkgSpec, opts)
@@ -81,6 +78,11 @@ return {
                 error("E_CHANNEL_VERSION_MISMATCH: choco package '" .. pkg .. "' version " .. ver .. " violates " .. tostring(verRange))
             end
 
+            local prov = ext.build_host_provenance(
+                "plugins/channels/choco", { pkgLow }, beforeSet, afterSet,
+                ctx and ctx.prev_host_provenance, { snapshot_before_at = snapAt, installed_versions = { [pkgLow] = ver } }
+            )
+            ext.record_host_refs(ctx, "plugins/channels/choco", { pkgLow })
             return {
                 scope = "system",
                 portable = false,
@@ -88,31 +90,53 @@ return {
                 external_origin = "choco:" .. pkg .. "=" .. tostring(ver),
                 channel = { provider = "plugins/channels/choco", package = pkg, raw_version = ver },
                 system_effects = { "choco:" .. pkg },
-                host_provenance = ext.build_host_provenance(
-                    "plugins/channels/choco", { pkgLow }, beforeSet, afterSet,
-                    ctx and ctx.prev_host_provenance, { snapshot_before_at = snapAt }
-                ),
+                host_provenance = prov,
                 includes = {}, libdirs = {}, binaries = {}, libs = {},
             }
         end
 
-        local function uninstall_host_pkgs(_, pkgNames, opts)
+        local function uninstall_host_pkgs(ctx, pkgNames, opts)
             opts = opts or {}
             local willRemove, removed, kept = {}, {}, {}
-            for _, rawPkg in ipairs(pkgNames or {}) do
-                local pkg = util.trim(tostring(rawPkg or ""))
-                if pkg ~= "" and pkg:sub(1, 1) ~= "-" then
-                    if not query_installed(pkg) then
-                        kept[#kept + 1] = { package = pkg, reason = "not installed on host" }
-                    elseif opts.dry_run then
-                        willRemove[#willRemove + 1] = pkg
-                    else
-                        local rc = scope:exec({ choco_bin(), "uninstall", "-y", pkg }, { check = false, clean_env = true })
-                        if rc == 0 then removed[#removed + 1] = pkg
-                        else kept[#kept + 1] = { package = pkg, reason = "choco uninstall failed (exit " .. tostring(rc) .. ")" } end
+            with_host_lock(ctx, function()
+                for _, rawPkg in ipairs(pkgNames or {}) do
+                    local pkg = util.trim(tostring(rawPkg or ""))
+                    if pkg ~= "" and pkg:sub(1, 1) ~= "-" then
+                        local pkgLow = pkg:lower()
+                        local okInst, curVer = query_installed(pkg)
+                        if not okInst then
+                            kept[#kept + 1] = { package = pkg, reason = "not installed on host" }
+                        elseif pkgLow == "chocolatey" or pkgLow:find("vcredist", 1, true) or pkgLow:find("dotnet", 1, true) then
+                            kept[#kept + 1] = { package = pkg, reason = "protected Windows/Chocolatey runtime package" }
+                        else
+                            local crossBlocked, crossReason = ext.check_cross_store_refs(ctx, "plugins/channels/choco", pkgLow)
+                            local contOk, contReason = ext.check_entity_continuity(pkgLow, curVer, opts.provenance_by_pkg and (opts.provenance_by_pkg[pkg] or opts.provenance_by_pkg[pkgLow]))
+                            if crossBlocked then
+                                kept[#kept + 1] = { package = pkg, reason = crossReason }
+                            elseif not contOk then
+                                kept[#kept + 1] = { package = pkg, reason = contReason }
+                            else
+                                local _, simCode = scope:capture({ choco_bin(), "uninstall", "--whatif", "-y", pkg }, { clean_env = true })
+                                if simCode ~= 0 then
+                                    kept[#kept + 1] = { package = pkg, reason = "choco uninstall --whatif refused removal (fail-closed conservative KEEP)" }
+                                elseif opts.dry_run then
+                                    willRemove[#willRemove + 1] = pkg
+                                else
+                                    local rc = scope:exec({ choco_bin(), "uninstall", "-y", pkg }, { check = false, clean_env = true })
+                                    if rc == 0 then
+                                        removed[#removed + 1] = pkg
+                                        ext.prune_host_ref(ctx, "plugins/channels/choco", pkgLow)
+                                    elseif opts.strict_purge_host then
+                                        error("E_PRIVILEGE_REQUIRED: choco uninstall failed (exit " .. tostring(rc) .. ") for '" .. pkg .. "'")
+                                    else
+                                        kept[#kept + 1] = { package = pkg, reason = "choco uninstall failed (exit " .. tostring(rc) .. ")" }
+                                    end
+                                end
+                            end
+                        end
                     end
                 end
-            end
+            end)
             return { will_remove = willRemove, removed = removed, kept = kept }
         end
 

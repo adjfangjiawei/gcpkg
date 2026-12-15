@@ -26,24 +26,26 @@ return {
             return rawVer ~= nil, rawVer
         end
 
+        local PROTECTED_PKGS = {
+            base = true, glibc = true, systemd = true, pacman = true, bash = true,
+            filesystem = true, coreutils = true, sudo = true,
+        }
+
         local function snapshot_installed()
             local out, code = scope:capture({ pacman_bin(), "-Qq" }, { clean_env = true })
+            if code ~= 0 or not out then
+                error("E_CHANNEL_SNAPSHOT_FAILED: pacman -Qq failed (exit " .. tostring(code) .. ")")
+            end
             local set = {}
-            if code == 0 and out then
-                for _, line in ipairs(util.lines(out)) do
-                    local n = util.trim(line)
-                    if n ~= "" then set[n] = true end
-                end
+            for _, line in ipairs(util.lines(out)) do
+                local n = util.trim(line)
+                if n ~= "" then set[n] = true end
             end
             return set
         end
 
         local function with_host_lock(ctx, fn)
-            local lockBase = ctx and ctx.cache_dir
-            if lockBase and lockBase ~= "" and type(fs.with_lock) == "function" then
-                return fs.with_lock(util.join(lockBase, ".locks", "host-channel-pacman.lock"), fn, { exclusive = true, blocking = true })
-            end
-            return fn()
+            return ext.with_host_lock(ctx, "pacman", fn)
         end
 
         local function install_pkg(ctx, pkgSpec, opts)
@@ -67,7 +69,7 @@ return {
                         return
                     end
                     beforeSet = snapshot_installed()
-                    local rc = scope:exec({ pacman_bin(), "-S", "--noconfirm", "--needed", "--", pkg }, {
+                    local rc = scope:exec(ext.wrap_sudo(scope, { pacman_bin(), "-S", "--noconfirm", "--needed", "--", pkg }), {
                         log = ctx and ctx.log, check = false, clean_env = true,
                     })
                     if rc ~= 0 then error("E_PRIVILEGE_REQUIRED: pacman -S failed (exit " .. tostring(rc) .. ") for '" .. pkg .. "'") end
@@ -99,36 +101,71 @@ return {
                 beforeSet,
                 afterSet,
                 ctx and ctx.prev_host_provenance,
-                { snapshot_before_at = snapAt }
+                { snapshot_before_at = snapAt, installed_versions = { [pkg] = rawVer } }
             )
+            ext.record_host_refs(ctx, "plugins/channels/pacman", { pkg })
             return projected
         end
 
-        local function uninstall_host_pkgs(_, pkgNames, opts)
+        local function uninstall_host_pkgs(ctx, pkgNames, opts)
             opts = opts or {}
             local willRemove, removed, kept = {}, {}, {}
-            for _, rawPkg in ipairs(pkgNames or {}) do
-                local pkg = util.trim(tostring(rawPkg or ""))
-                if pkg ~= "" and pkg:sub(1, 1) ~= "-" then
-                    local okInst = query_installed(pkg)
-                    if not okInst then
-                        kept[#kept + 1] = { package = pkg, reason = "not installed on host" }
-                    else
-                        local qiOut, qiCode = scope:capture({ pacman_bin(), "-Qi", "--", pkg }, { env = { LC_ALL = "C" }, clean_env = true })
-                        local reqBy = (qiCode == 0 and qiOut) and tostring(qiOut):match("Required By%s*:%s*([^\r\n]+)") or nil
-                        reqBy = util.trim(reqBy or "")
-                        if reqBy ~= "" and reqBy ~= "None" then
-                            kept[#kept + 1] = { package = pkg, reason = "still required by host package(s): " .. reqBy }
-                        elseif opts.dry_run then
-                            willRemove[#willRemove + 1] = pkg
+            with_host_lock(ctx, function()
+                for _, rawPkg in ipairs(pkgNames or {}) do
+                    local pkg = util.trim(tostring(rawPkg or ""))
+                    if pkg ~= "" and pkg:sub(1, 1) ~= "-" then
+                        local okInst, curRawVer = query_installed(pkg)
+                        if not okInst then
+                            kept[#kept + 1] = { package = pkg, reason = "not installed on host" }
+                        elseif PROTECTED_PKGS[pkg] then
+                            kept[#kept + 1] = { package = pkg, reason = "protected core Arch/MSYS2 system package" }
                         else
-                            local rc = scope:exec({ pacman_bin(), "-R", "--noconfirm", "--", pkg }, { check = false, clean_env = true })
-                            if rc == 0 then removed[#removed + 1] = pkg
-                            else kept[#kept + 1] = { package = pkg, reason = "pacman -R failed (exit " .. tostring(rc) .. ")" } end
+                            local crossBlocked, crossReason = ext.check_cross_store_refs(ctx, "plugins/channels/pacman", pkg)
+                            local contOk, contReason = ext.check_entity_continuity(pkg, curRawVer, opts.provenance_by_pkg and opts.provenance_by_pkg[pkg])
+                            if crossBlocked then
+                                kept[#kept + 1] = { package = pkg, reason = crossReason }
+                            elseif not contOk then
+                                kept[#kept + 1] = { package = pkg, reason = contReason }
+                            else
+                                local qiOut, qiCode = scope:capture({ pacman_bin(), "-Qi", "--", pkg }, { env = { LC_ALL = "C" }, clean_env = true })
+                                if qiCode ~= 0 or not qiOut then
+                                    kept[#kept + 1] = { package = pkg, reason = "pacman -Qi failed (fail-closed conservative KEEP)" }
+                                else
+                                    local reqBy = util.trim(tostring(qiOut):match("Required By%s*:%s*([^\r\n]+)") or "")
+                                    local groups = tostring(qiOut):match("Groups%s*:%s*([^\r\n]+)") or ""
+                                    if groups:find("%f[%w]base%f[%W]") then
+                                        kept[#kept + 1] = { package = pkg, reason = "member of protected Arch 'base' group" }
+                                    elseif reqBy ~= "" and reqBy ~= "None" then
+                                        kept[#kept + 1] = { package = pkg, reason = "still required by host package(s): " .. reqBy }
+                                    else
+                                        local simOut, simCode = scope:capture({ pacman_bin(), "-Rp", "--", pkg }, { env = { LC_ALL = "C" }, clean_env = true })
+                                        if simCode ~= 0 then
+                                            kept[#kept + 1] = { package = pkg, reason = "pacman -Rp dry-run refused removal (conservative KEEP)" }
+                                        else
+                                            local simLines = util.lines(simOut or "")
+                                            if #simLines > 1 then
+                                                kept[#kept + 1] = { package = pkg, reason = "pacman -Rp dry-run would remove >1 package (conservative KEEP)" }
+                                            elseif opts.dry_run then
+                                                willRemove[#willRemove + 1] = pkg
+                                            else
+                                                local rc = scope:exec(ext.wrap_sudo(scope, { pacman_bin(), "-R", "--noconfirm", "--", pkg }), { check = false, clean_env = true })
+                                                if rc == 0 then
+                                                    removed[#removed + 1] = pkg
+                                                    ext.prune_host_ref(ctx, "plugins/channels/pacman", pkg)
+                                                elseif opts.strict_purge_host then
+                                                    error("E_PRIVILEGE_REQUIRED: pacman -R failed (exit " .. tostring(rc) .. ") for '" .. pkg .. "'")
+                                                else
+                                                    kept[#kept + 1] = { package = pkg, reason = "pacman -R failed (exit " .. tostring(rc) .. ")" }
+                                                end
+                                            end
+                                        end
+                                    end
+                                end
+                            end
                         end
                     end
                 end
-            end
+            end)
             return { will_remove = willRemove, removed = removed, kept = kept }
         end
 

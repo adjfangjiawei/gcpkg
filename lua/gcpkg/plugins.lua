@@ -263,12 +263,27 @@ local function create_subprocess_proxy(scope, manifest, absPath, pm, effPerms)
             local storePol = (scope and scope.store) and config.read_policy(scope.store) or {}
             local sbManifest = sbItem and scope.all_manifests and scope.all_manifests[sbItem.owner_key] or nil
             if sbManifest then
-                local okT, errT = sandbox.verify_trusted_mechanism(sbManifest, "os_sandbox", storePol, scope.all_manifests)
+                local okT, errT = sandbox.verify_trusted_mechanism(sbManifest, "os_sandbox", storePol, scope.all_manifests, { isolation = iso })
                 if not okT then
                     if iso == "sandboxed_strict" then
                         error("E_SANDBOX_UNAVAILABLE: " .. tostring(errT))
                     end
                     sb = nil
+                end
+            elseif iso == "sandboxed_strict" then
+                error("E_SANDBOX_UNAVAILABLE: isolation='sandboxed_strict' requires a manifest-backed trusted 'os_sandbox' provider")
+            end
+            if sb then
+                local availFn = (type(sb.verify_effective_isolation) == "function" and sb.verify_effective_isolation)
+                    or (type(sb.is_available) == "function" and sb.is_available)
+                if availFn then
+                    local okAv, errAv = availFn(effPerms or manifest.permissions or {}, manifest)
+                    if not okAv then
+                        if iso == "sandboxed_strict" then
+                            error("E_SANDBOX_UNAVAILABLE: os_sandbox provider cannot establish effective isolation: " .. tostring(errAv or "unavailable"))
+                        end
+                        sb = nil
+                    end
                 end
             end
             if sb then

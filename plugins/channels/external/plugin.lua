@@ -11,7 +11,23 @@
 --      into their runtime SONAME targets) into `<ctx.prefix>/{include,lib,bin}` and rewrites
 --      `.pc` `prefix=` to `${pcfiledir}/../..`.
 local util = require("gcpkg.util")
+local json = require("gcpkg.json")
 local version = require("gcpkg.version")
+
+local function is_bare_system_dir(p)
+    local n = tostring(p or ""):gsub("\\", "/"):gsub("/+$", ""):lower()
+    for _, bad in ipairs({
+        "", "/", "/usr", "/usr/include", "/usr/lib", "/usr/lib64", "/usr/bin", "/bin",
+        "/lib", "/lib64", "/usr/local", "/usr/local/include", "/usr/local/lib",
+        "/opt/homebrew", "/opt/homebrew/include", "/opt/homebrew/lib",
+    }) do
+        if n == bad then return true end
+    end
+    if n:match("^/usr/include/[%w_]+%-linux%-[%w_]+$") or n:match("^/usr/lib/[%w_]+%-linux%-[%w_]+$") then
+        return true
+    end
+    return false
+end
 
 local function shquote(s)
     return "'" .. tostring(s or ""):gsub("'", "'\\''") .. "'"
@@ -428,11 +444,12 @@ return {
             end
 
             -- Project optional SDK include/lib subtrees into isolated prefix (supporting >1 entry!)
+            -- Boundary #2/#43 iron law: NEVER symlink bare `/usr/include` or `/usr/lib`!
             local includes, libdirs = {}, {}
-            if resolved.sdk_root then
+            if resolved.sdk_root and not is_bare_system_dir(resolved.sdk_root) then
                 for idx, rel in ipairs(spec.includes or {}) do
                     local srcInc = util.isabs(rel) and rel or util.join(resolved.sdk_root, rel)
-                    if fs.isdir(srcInc) then
+                    if fs.isdir(srcInc) and not is_bare_system_dir(srcInc) then
                         local dstName = (idx == 1) and "include" or ("include_" .. tostring(idx))
                         local dstInc = util.join(prefix, dstName)
                         if not fs.exists(dstInc) then
@@ -444,7 +461,7 @@ return {
                 end
                 for idx, rel in ipairs(spec.libdirs or {}) do
                     local srcLib = util.isabs(rel) and rel or util.join(resolved.sdk_root, rel)
-                    if fs.isdir(srcLib) then
+                    if fs.isdir(srcLib) and not is_bare_system_dir(srcLib) then
                         local dstName = (idx == 1) and "lib" or ("lib_" .. tostring(idx))
                         local dstLib = util.join(prefix, dstName)
                         if not fs.exists(dstLib) then
@@ -501,6 +518,171 @@ return {
             }
         end
 
+        -- Boundary #79: Host-level serial lock (`$GCPKG_HOME/locks/host-channel-<mgr>.lock`, AC-060)
+        -- Falls back to `<cache_dir>/.locks/` only if `$GCPKG_HOME` is not explicitly configured/writable.
+        local function resolve_host_home(ctx)
+            if type(ctx) == "table" and type(ctx.home) == "string" and ctx.home ~= "" then
+                return ctx.home
+            end
+            local explicitEnv = safe_getenv("GCPKG_HOME")
+            if explicitEnv and explicitEnv ~= "" then return explicitEnv end
+            return nil
+        end
+
+        local function host_fs(ctx)
+            if type(ctx) == "table" and ctx.scope and type(ctx.scope.fs) == "function" then
+                return ctx.scope:fs()
+            end
+            return fs
+        end
+
+        local function with_host_lock(ctx, mgrName, fn)
+            local hfs = host_fs(ctx)
+            local lockName = "host-channel-" .. tostring(mgrName or "os") .. ".lock"
+            local hostHome = resolve_host_home(ctx)
+            local candidates = {}
+            if hostHome and hostHome ~= "" then
+                candidates[#candidates + 1] = util.join(hostHome, "locks", lockName)
+            end
+            if type(ctx) == "table" and type(ctx.cache_dir) == "string" and ctx.cache_dir ~= "" then
+                candidates[#candidates + 1] = util.join(ctx.cache_dir, ".locks", lockName)
+            end
+            if type(hfs.with_lock) == "function" then
+                for _, lp in ipairs(candidates) do
+                    local okDir = pcall(hfs.mkdirs, util.dirname(lp))
+                    if okDir then
+                        return hfs.with_lock(lp, fn, { exclusive = true, blocking = true })
+                    end
+                end
+            end
+            return fn()
+        end
+
+        -- Boundary #79 Gate 3b: Cross-Store conservative host-package reference ledger
+        -- (`$GCPKG_HOME/host-pkg-refs.json`, AC-063).
+        local function ledger_path(ctx)
+            local h = resolve_host_home(ctx)
+            if not h or h == "" then return nil end
+            return util.join(h, "host-pkg-refs.json")
+        end
+
+        local function read_host_ledger(ctx)
+            local hfs = host_fs(ctx)
+            local lp = ledger_path(ctx)
+            if not lp or not hfs.isfile(lp) then return {} end
+            local ok, doc = pcall(json.decode, hfs.read(lp) or "")
+            return (ok and type(doc) == "table") and doc or {}
+        end
+
+        local function write_host_ledger(ctx, doc)
+            local hfs = host_fs(ctx)
+            local lp = ledger_path(ctx)
+            if not lp then return false end
+            local ok = pcall(function()
+                hfs.mkdirs(util.dirname(lp))
+                hfs.write(lp, json.encode(doc, true) .. "\n")
+            end)
+            return ok
+        end
+
+        local function record_host_refs(ctx, channelId, pkgs)
+            local storeRoot = (type(ctx) == "table" and (ctx.store_root or (ctx.store and ctx.store.root))) or nil
+            if not storeRoot or storeRoot == "" then return end
+            with_host_lock(ctx, "ledger", function()
+                local doc = read_host_ledger(ctx)
+                for _, pkg in ipairs(pkgs or {}) do
+                    local rk = tostring(channelId) .. "::" .. tostring(pkg)
+                    if type(doc[rk]) ~= "table" then doc[rk] = {} end
+                    doc[rk][storeRoot] = { updated_at = os.time() }
+                end
+                write_host_ledger(ctx, doc)
+            end)
+        end
+
+        -- Returns `(blocked: bool, reason: string|nil)` — strictly CONSERVATIVE KEEP if any other
+        -- registered Store is inaccessible or still holds a manifest referencing `channelId::pkg`!
+        local function check_cross_store_refs(ctx, channelId, pkg)
+            local hfs = host_fs(ctx)
+            local curStore = (type(ctx) == "table" and (ctx.store_root or (ctx.store and ctx.store.root))) or ""
+            local doc = read_host_ledger(ctx)
+            local rk = tostring(channelId) .. "::" .. tostring(pkg)
+            local stores = doc[rk]
+            if type(stores) ~= "table" then return false, nil end
+            for otherStore, _ in pairs(stores) do
+                if tostring(otherStore) ~= tostring(curStore) then
+                    if not hfs.isdir(otherStore) then
+                        return true, "cross-store ledger references inaccessible Store '" .. tostring(otherStore) .. "' (conservative KEEP)"
+                    end
+                    local manDir = util.join(otherStore, "manifest")
+                    if not hfs.isdir(manDir) then
+                        return true, "cross-store ledger Store '" .. tostring(otherStore) .. "' manifest dir inaccessible (conservative KEEP)"
+                    end
+                    local okList, entries = pcall(hfs.listdir, manDir)
+                    if not okList or type(entries) ~= "table" then
+                        return true, "cannot inspect manifests of Store '" .. tostring(otherStore) .. "' (conservative KEEP)"
+                    end
+                    for _, fn in ipairs(entries) do
+                        if util.endswith(fn, ".json") then
+                            local okR, raw = pcall(hfs.read, util.join(manDir, fn))
+                            if not okR or type(raw) ~= "string" then
+                                return true, "cannot read manifest '" .. tostring(fn) .. "' of other Store '" .. tostring(otherStore) .. "' (conservative KEEP)"
+                            end
+                            local okJ, m = pcall(json.decode, raw)
+                            if okJ and type(m) == "table" and type(m.host_provenance) == "table"
+                               and tostring(m.host_provenance.channel or "") == tostring(channelId) then
+                                local hp = m.host_provenance
+                                for _, field in ipairs({ "installed_packages", "referenced_packages", "transitive_installed", "requested_packages" }) do
+                                    local list = hp[field]
+                                    if type(list) == "table" and util.contains(list, pkg) then
+                                        return true, "still referenced by other Store '" .. tostring(otherStore) .. "' manifest " .. tostring(m.key or fn)
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+            return false, nil
+        end
+
+        local function prune_host_ref(ctx, channelId, pkg)
+            local curStore = (type(ctx) == "table" and (ctx.store_root or (ctx.store and ctx.store.root))) or nil
+            if not curStore or curStore == "" then return end
+            with_host_lock(ctx, "ledger", function()
+                local doc = read_host_ledger(ctx)
+                local rk = tostring(channelId) .. "::" .. tostring(pkg)
+                if type(doc[rk]) == "table" then
+                    doc[rk][curStore] = nil
+                    if next(doc[rk]) == nil then doc[rk] = nil end
+                    write_host_ledger(ctx, doc)
+                end
+            end)
+        end
+
+        -- Boundary #79 Gate 4: Entity continuity check (version drift invalidates gcpkg ownership!).
+        local function check_entity_continuity(pkg, currentRawVer, prov)
+            if type(prov) ~= "table" then return true, nil end
+            if type(prov.installed_versions) == "table" and prov.installed_versions[pkg] ~= nil then
+                local origVer = tostring(prov.installed_versions[pkg])
+                if origVer ~= "" and tostring(currentRawVer or "") ~= "" and tostring(currentRawVer) ~= origVer then
+                    return false, "host package entity continuity broken: version changed externally (" .. origVer .. " -> " .. tostring(currentRawVer) .. "); ownership invalidated"
+                end
+            end
+            return true, nil
+        end
+
+        -- Shared `sys-ports/sudo-cli` wrapper for Linux/BSD OS channels (AC-065).
+        local function wrap_sudo(callerScope, cmd)
+            if callerScope and type(callerScope.dep) == "function" then
+                local okSudo, sudoDep = pcall(callerScope.dep, callerScope, "sys-ports/sudo-cli")
+                if okSudo and sudoDep and sudoDep.bin_map and sudoDep.bin_map.sudo then
+                    table.insert(cmd, 1, "-n")
+                    table.insert(cmd, 1, sudoDep.bin_map.sudo)
+                end
+            end
+            return cmd
+        end
+
         -- Boundary #79: Exact before/after host package provenance snapshot ledger.
         local function build_host_provenance(channelId, requestedPkgs, beforeSet, afterSet, prevProv, opts)
             opts = opts or {}
@@ -518,15 +700,25 @@ return {
 
             local refSet = {}
             local prevInstSet = {}
+            local prevTransSet = {}
             if type(prevProv) == "table" then
                 for _, p in ipairs(prevProv.referenced_packages or {}) do
                     refSet[tostring(p)] = true
                 end
                 for _, p in ipairs(prevProv.installed_packages or {}) do
-                    if afterSet[tostring(p)] and not refSet[tostring(p)] then
+                    if (next(afterSet) == nil or afterSet[tostring(p)]) and not refSet[tostring(p)] then
                         prevInstSet[tostring(p)] = true
                     end
                 end
+                for _, p in ipairs(prevProv.transitive_installed or {}) do
+                    if (next(afterSet) == nil or afterSet[tostring(p)]) and not refSet[tostring(p)] then
+                        prevTransSet[tostring(p)] = true
+                    end
+                end
+            end
+            for _, p in ipairs(opts.projected_dep_pkgs or {}) do
+                local s = tostring(p)
+                if beforeSet[s] then refSet[s] = true end
             end
 
             local deltaSet = {}
@@ -537,7 +729,7 @@ return {
             end
 
             local installedList, referencedList, transitiveList = {}, {}, {}
-            local seenInst, seenRef = {}, {}
+            local seenInst, seenRef, seenTrans = {}, {}, {}
             for _, pkg in ipairs(reqList) do
                 if beforeSet[pkg] or refSet[pkg] then
                     if not seenRef[pkg] then seenRef[pkg] = true; referencedList[#referencedList + 1] = pkg end
@@ -555,9 +747,14 @@ return {
                     seenInst[pkg] = true; installedList[#installedList + 1] = pkg
                 end
             end
+            for pkg in pairs(prevTransSet) do
+                if not seenInst[pkg] and not seenRef[pkg] and not seenTrans[pkg] then
+                    seenTrans[pkg] = true; transitiveList[#transitiveList + 1] = pkg
+                end
+            end
             for pkg in pairs(deltaSet) do
-                if not seenInst[pkg] and not seenRef[pkg] then
-                    transitiveList[#transitiveList + 1] = pkg
+                if not seenInst[pkg] and not seenRef[pkg] and not seenTrans[pkg] then
+                    seenTrans[pkg] = true; transitiveList[#transitiveList + 1] = pkg
                 end
             end
             table.sort(installedList)
@@ -580,6 +777,8 @@ return {
                 referenced_packages = referencedList,
                 installed_packages = installedList,
                 transitive_installed = transitiveList,
+                installed_versions = type(opts.installed_versions) == "table" and util.deepcopy(opts.installed_versions) or nil,
+                db_fingerprint = opts.db_fingerprint and tostring(opts.db_fingerprint) or nil,
                 snapshot_before_at = tonumber(opts.snapshot_before_at) or os.time(),
                 host_paths_never_delete = true,
             }
@@ -663,7 +862,8 @@ return {
                         if libStem then libs[#libs + 1] = libStem end
                         record_digest("lib:" .. base, realTarget)
                         hasLib = true
-                    elseif pNorm:match("/bin/([^/]+)$") or pNorm:match("/sbin/([^/]+)$") then
+                    elseif pNorm:match("/bin/([^/]+)$") or pNorm:match("/sbin/([^/]+)$")
+                           or ((isWin or opts.project_root_exes) and pNorm:lower():match("%.exe$")) then
                         local bName = util.basename(p)
                         local dirReal = fs.realpath(util.dirname(p)) or util.dirname(p)
                         local preserved = util.join(dirReal, bName)
@@ -723,10 +923,17 @@ return {
 
         local api = {
             name = "external",
+            is_bare_system_dir = is_bare_system_dir,
             write_thin_wrapper = write_thin_wrapper,
             find_binary = find_binary,
             bind_external = bind_external,
             probe_binding = probe_binding,
+            with_host_lock = with_host_lock,
+            record_host_refs = record_host_refs,
+            check_cross_store_refs = check_cross_store_refs,
+            prune_host_ref = prune_host_ref,
+            check_entity_continuity = check_entity_continuity,
+            wrap_sudo = wrap_sudo,
             build_host_provenance = build_host_provenance,
             project_package_files = project_package_files,
             declare = declare,

@@ -512,7 +512,9 @@ local function artifact_acceptance_gate(st, m, node, opts)
                 error("E_RECIPE_SOURCE_DRIFT: --frozen derivation_lock mismatch for '" .. node.port_id
                       .. "' (expected " .. tostring(le.derivation_key) .. ", got " .. tostring(m.derivation_key) .. ")")
             end
-            if le.tree_digest and m.tree_digest and le.tree_digest ~= m.tree_digest then
+            local expContent = le.content_digest or le.tree_digest
+            local gotContent = m.content_digest or m.tree_digest
+            if expContent and gotContent and expContent ~= gotContent then
                 error("E_ARTIFACT_CONTENT_CONFLICT: --frozen output_lock content digest mismatch for '" .. node.port_id .. "'")
             end
             if le.manifest_digest and m.manifest_digest and le.manifest_digest ~= m.manifest_digest then
@@ -965,6 +967,8 @@ local function install_single_node(st, node, depManifestMap, opts)
             work_dir = workDir,
             port_dir = node.dir,
             cache_dir = st.cache,
+            home = config.home(),
+            store_root = st.root,
             store = { root = st.root, cache = st.cache, compdb = st.compdb, logs = st.logs },
             log = logPath,
             jobs = tonumber(opts.worker_jobs or opts.jobs) or 1,
@@ -1203,12 +1207,27 @@ local function install_single_node(st, node, depManifestMap, opts)
             end
         end
 
-        -- Validate ALL promised outputs BEFORE publishing ANY output (§8.11 Contract 6 / P0-03)!
+        -- Validate ALL promised outputs BEFORE publishing ANY output (§8.11 Contract 6 / P0-03),
+        -- ordered topologically by sibling `consume_outputs` (e.g. `runtime` BEFORE `development`)!
         trace.phase(traceSlot, "stage_audit", "")
+        local orderedOutputs = {}
+        do
+            local visitedOut = {}
+            local function visit_out(oName)
+                if visitedOut[oName] then return end
+                visitedOut[oName] = true
+                local oDef = node.doc and node.doc.output_defs and node.doc.output_defs[oName]
+                for _, sib in ipairs((oDef and oDef.consume_outputs) or {}) do
+                    if outputKeys[sib] then visit_out(sib) end
+                end
+                orderedOutputs[#orderedOutputs + 1] = oName
+            end
+            for _, oName in ipairs(outputsList) do visit_out(oName) end
+        end
         local preparedOutputs = {}
         local buildSetOutputs = {}
         local okAudit, auditErr = pcall(function()
-            for _, outName in ipairs(outputsList) do
+            for _, outName in ipairs(orderedOutputs) do
                 local outKey = outputKeys[outName]
                 local outStage = stageByOutput[outName]
                 local packaged = package_behavior_files(node.dir, outStage, node.doc)
@@ -1223,6 +1242,19 @@ local function install_single_node(st, node, depManifestMap, opts)
                 trace.phase(traceSlot, "abi_inspect", "")
                 local artAbi = (#buildScope:abi_axes() > 0) and abi.inspect_artifact(buildScope, outStage) or {}
 
+                -- Record sibling `consume_outputs` OutputKeys in this output's `consume_deps`
+                -- WITHOUT feeding back into `DerivationKey` (§8.11 Contract 6 / AC-025).
+                local effConsumeDeps = util.deepcopy(consumeDepKeys)
+                local oDef = node.doc and node.doc.output_defs and node.doc.output_defs[outName]
+                local sibRefs = {}
+                for _, sib in ipairs((oDef and oDef.consume_outputs) or {}) do
+                    local sk = outputKeys[sib]
+                    if sk and not util.contains(effConsumeDeps, sk) then
+                        effConsumeDeps[#effConsumeDeps + 1] = sk
+                        sibRefs[sib] = sk
+                    end
+                end
+
                 local outManifest = util.merge(extraManifestFields, {
                     schema = 2,
                     key = outKey,
@@ -1230,6 +1262,7 @@ local function install_single_node(st, node, depManifestMap, opts)
                     output_digest = outputDigests[outName],
                     output_name = outName,
                     outputs = outputsList,
+                    sibling_outputs = (next(sibRefs) ~= nil) and sibRefs or nil,
                     name = node.port_id,
                     rel_id = node.rel_id,
                     version = node.version,
@@ -1259,7 +1292,7 @@ local function install_single_node(st, node, depManifestMap, opts)
                     run_entry = packaged["run.lua"],
                     native_plugin = nativePluginRecord or extraManifestFields.native_plugin,
                     build_deps = buildDepKeys,
-                    consume_deps = consumeDepKeys,
+                    consume_deps = effConsumeDeps,
                     runtime_deps = runtimeDepKeys,
                     public_runtime_deps = (#publicRuntimeDepKeys > 0) and publicRuntimeDepKeys or nil,
                     public_consume_deps = (#publicConsumeDepKeys > 0) and publicConsumeDepKeys or nil,
@@ -1284,7 +1317,10 @@ local function install_single_node(st, node, depManifestMap, opts)
 
                 -- Post-build `ObservedABI satisfies DeclaredABI` verification (§8.11 Contract 1)
                 if #buildScope:abi_axes() > 0 then
-                    abi.verify_observed_satisfies_declared(buildScope, declaredAbi, outManifest.abi, outManifest)
+                    local obsChk = abi.verify_observed_satisfies_declared(buildScope, declaredAbi, outManifest.abi, outManifest)
+                    if obsChk and not obsChk.ok then
+                        error(table.concat(obsChk.errors or { "E_ABI_INCOMPATIBLE: observed artifact ABI violates declared constraints" }, "; "))
+                    end
                 end
 
                 trace.phase(traceSlot, "tree_digest", "")
@@ -2141,7 +2177,46 @@ function M.uninstall(st, targets, opts)
         -- (which performs Gate 3b cross-Store host ledger check + OS rdepends + Essential protection).
         local chNames = util.keys(candByChannel)
         if #chNames > 0 then
-            local storeScope = bus.load_installed(st)
+            local hostHome = config.home()
+            local uninstWriteRoots = { st.cache }
+            local uninstReadRoots = { st.root }
+            if hostHome and hostHome ~= "" and not sandbox.is_forbidden_host_dir(hostHome) then
+                local envHome = gcpkg.sys.getenv and gcpkg.sys.getenv("GCPKG_HOME") or ""
+                if envHome ~= "" then
+                    paths.allow_root(hostHome)
+                    uninstWriteRoots[#uninstWriteRoots + 1] = hostHome
+                    uninstReadRoots[#uninstReadRoots + 1] = hostHome
+                    -- Authorize read inspection of other Stores listed in `$GCPKG_HOME/host-pkg-refs.json`
+                    -- so Boundary #79 Gate 3b cross-Store reference verification respects C++20 `fs_gate`!
+                    local ledgerFile = util.join(hostHome, "host-pkg-refs.json")
+                    if fs.isfile(ledgerFile) then
+                        local okL, ldoc = pcall(require("gcpkg.json").decode, fs.read(ledgerFile) or "")
+                        if okL and type(ldoc) == "table" then
+                            local seenOther = {}
+                            for _, chId in ipairs(chNames) do
+                                for _, item in ipairs(candByChannel[chId]) do
+                                    local rk = tostring(chId) .. "::" .. tostring(item.package)
+                                    local entry = ldoc[rk]
+                                    if type(entry) == "table" then
+                                        for otherStore, _ in pairs(entry) do
+                                            local osStr = tostring(otherStore)
+                                            if osStr ~= "" and osStr ~= st.root and not seenOther[osStr]
+                                               and not sandbox.is_forbidden_host_dir(osStr) then
+                                                seenOther[osStr] = true
+                                                if gcpkg.sys and type(gcpkg.sys.fs_gate_allow_read) == "function" then
+                                                    gcpkg.sys.fs_gate_allow_read(osStr)
+                                                end
+                                                uninstReadRoots[#uninstReadRoots + 1] = osStr
+                                            end
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+            local storeScope = bus.load_installed(st, { read_roots = uninstReadRoots, write_roots = uninstWriteRoots })
             for _, chId in ipairs(chNames) do
                 if chId == "" or not storeScope:has(chId) then
                     error("E_PLUGIN_NOT_INSTALLED: cannot --purge-host for channel '" .. chId
@@ -2155,19 +2230,26 @@ function M.uninstall(st, targets, opts)
                 end
                 local pkgNames = {}
                 local keyByPkg = {}
+                local provByPkg = {}
                 for _, item in ipairs(candByChannel[chId]) do
                     pkgNames[#pkgNames + 1] = item.package
                     keyByPkg[item.package] = item.manifest_key
+                    local mm = all[item.manifest_key]
+                    if mm and type(mm.host_provenance) == "table" then
+                        provByPkg[item.package] = mm.host_provenance
+                    end
                 end
                 local res = chApi.uninstall_host_pkgs({
                     store = st,
                     store_root = st.root,
-                    home = config.home(),
+                    cache_dir = st.cache,
+                    home = hostHome,
                     scope = storeScope,
                 }, pkgNames, {
                     dry_run = (opts.dry_run == true),
                     strict_purge_host = (opts.strict_purge_host == true),
                     removed_keys = orderedKeys,
+                    provenance_by_pkg = provByPkg,
                 }) or {}
                 for _, p in ipairs(res.will_remove or {}) do
                     hostWillRemove[#hostWillRemove + 1] = {

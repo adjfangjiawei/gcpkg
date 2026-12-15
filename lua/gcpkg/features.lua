@@ -121,10 +121,17 @@ function M.eval_when_3val(pred, facts)
                     if cond["in"] ~= nil then
                         if not util.contains(cond["in"], actual) then return "false" end
                     end
-                    if cond.gte ~= nil and version.compare(actual, cond.gte) < 0 then return "false" end
-                    if cond.lte ~= nil and version.compare(actual, cond.lte) > 0 then return "false" end
-                    if cond.gt ~= nil and version.compare(actual, cond.gt) <= 0 then return "false" end
-                    if cond.lt ~= nil and version.compare(actual, cond.lt) >= 0 then return "false" end
+                    local function cmp_ord(a, b)
+                        if type(a) == "number" and type(b) == "number" then
+                            if a == b then return 0 end
+                            return a < b and -1 or 1
+                        end
+                        return version.compare(a, b)
+                    end
+                    if cond.gte ~= nil and cmp_ord(actual, cond.gte) < 0 then return "false" end
+                    if cond.lte ~= nil and cmp_ord(actual, cond.lte) > 0 then return "false" end
+                    if cond.gt ~= nil and cmp_ord(actual, cond.gt) <= 0 then return "false" end
+                    if cond.lt ~= nil and cmp_ord(actual, cond.lt) >= 0 then return "false" end
                 end
             else
                 if actual == nil then
@@ -422,6 +429,7 @@ function M.parse_doc(raw, path)
     end
     local doc = {
         path = path,
+        _raw_schema = raw.schema,
         schema = tonumber(raw.schema) or 2,
         lua_api = raw.lua_api and tostring(raw.lua_api) or "1.0",
         port = raw.port,
@@ -508,18 +516,19 @@ function M.resolve(doc, opts)
     local evalPred = opts.allow_unknown and M.eval_when_feasible or M.eval_when
 
     -- Step A: Select installation mode (first-class `modes:`)
-    local modeName = opts.mode
+    local explicitMode = (type(opts.mode) == "string" and opts.mode ~= "") and opts.mode or nil
+    local modeName = explicitMode
     local modeDef = nil
     if doc and next(doc.modes) ~= nil then
-        if not modeName or modeName == "" then
+        if not modeName then
             modeName = doc.default_mode
-        end
-        if not modeName or not doc.modes[modeName] then
-            for _, m in ipairs(util.keys(doc.modes)) do
-                local md = doc.modes[m]
-                if evalPred(md.when, targetFacts) and evalPred(md.host_when, hostFacts) then
-                    modeName = m
-                    break
+            if not modeName or not doc.modes[modeName] then
+                for _, m in ipairs(util.keys(doc.modes)) do
+                    local md = doc.modes[m]
+                    if evalPred(md.when, targetFacts) and evalPred(md.host_when, hostFacts) then
+                        modeName = m
+                        break
+                    end
                 end
             end
         end
@@ -791,8 +800,8 @@ end
 function M.validate(doc)
     local errs = {}
     if not doc then return { "missing features.yaml" } end
-    if doc.schema ~= 2 then
-        errs[#errs + 1] = "features.yaml must declare `schema: 2` (got " .. tostring(doc.schema) .. ")"
+    if doc._raw_schema == nil or tonumber(doc._raw_schema) ~= 2 then
+        errs[#errs + 1] = "features.yaml must declare `schema: 2` (got " .. tostring(doc._raw_schema) .. ")"
     end
     if doc.lua_api ~= nil and tostring(doc.lua_api) ~= "" then
         local maj, min = tostring(doc.lua_api):match("^(%d+)%.(%d+)$")
@@ -814,13 +823,34 @@ function M.validate(doc)
     if doc.version_scheme ~= "natural" and doc.version_scheme ~= "semver" then
         errs[#errs + 1] = "invalid `version_scheme` (expected natural|semver): " .. tostring(doc.version_scheme)
     end
+    if doc.run_mode ~= "task" and doc.run_mode ~= "service" then
+        errs[#errs + 1] = "invalid `run_mode` (expected task|service): " .. tostring(doc.run_mode)
+    end
+    if doc.stdin_mode ~= nil and doc.stdin_mode ~= "none" and doc.stdin_mode ~= "line"
+       and doc.stdin_mode ~= "interactive" and doc.stdin_mode ~= "pty" then
+        errs[#errs + 1] = "invalid `stdin_mode` (expected none|line|interactive|pty): " .. tostring(doc.stdin_mode)
+    end
+    if type(doc.permissions) == "table" and doc.permissions.isolation ~= nil then
+        local iso = tostring(doc.permissions.isolation)
+        if iso ~= "in_process" and iso ~= "subprocess" and iso ~= "sandboxed" and iso ~= "sandboxed_strict" then
+            errs[#errs + 1] = "invalid `permissions.isolation` (expected in_process|subprocess|sandboxed|sandboxed_strict): " .. iso
+        end
+    end
+    for cap, ov in pairs(doc.provider_overrides or {}) do
+        if ov.scope ~= "self" and ov.scope ~= "build_context" and ov.scope ~= "bootstrap_subtree" then
+            errs[#errs + 1] = "provider_overrides['" .. cap .. "'] invalid scope '" .. tostring(ov.scope) .. "'"
+        end
+    end
     -- §8.11 Contract 10: reject legacy shorthand `dependencies:` / `requires:`
-    if type(doc.raw) == "table" and doc.raw.dependencies ~= nil then
-        errs[#errs + 1] = "legacy `dependencies:` shorthand is forbidden in schema 2 (use explicit build_dependencies / consume_dependencies / runtime_dependencies)"
+    if type(doc.raw) == "table" and (doc.raw.dependencies ~= nil or doc.raw.requires ~= nil) then
+        errs[#errs + 1] = "legacy `dependencies:`/`requires:` shorthand is forbidden in schema 2 (use explicit build_dependencies / consume_dependencies / runtime_dependencies)"
     end
     for mName, mDef in pairs(doc.modes or {}) do
-        if type(mDef.raw) == "table" and mDef.raw.dependencies ~= nil then
-            errs[#errs + 1] = "mode '" .. mName .. "' uses forbidden legacy `dependencies:` shorthand"
+        if mDef.scope ~= "store" and mDef.scope ~= "system" then
+            errs[#errs + 1] = "mode '" .. mName .. "' has invalid scope (expected store|system): " .. tostring(mDef.scope)
+        end
+        if type(mDef.raw) == "table" and (mDef.raw.dependencies ~= nil or mDef.raw.requires ~= nil) then
+            errs[#errs + 1] = "mode '" .. mName .. "' uses forbidden legacy `dependencies:`/`requires:` shorthand"
         end
         for cap, ov in pairs(mDef.provider_overrides or {}) do
             if ov.scope ~= "self" and ov.scope ~= "build_context" and ov.scope ~= "bootstrap_subtree" then
@@ -829,8 +859,13 @@ function M.validate(doc)
         end
     end
     for fName, fDef in pairs(doc.features or {}) do
-        if type(fDef.raw) == "table" and fDef.raw.requires ~= nil then
-            errs[#errs + 1] = "feature '" .. fName .. "' uses forbidden legacy `requires:` shorthand (use build_requires/consume_requires/runtime_requires)"
+        if type(fDef.raw) == "table" and (fDef.raw.requires ~= nil or fDef.raw.dependencies ~= nil) then
+            errs[#errs + 1] = "feature '" .. fName .. "' uses forbidden legacy `requires:`/`dependencies:` shorthand (use build_requires/consume_requires/runtime_requires)"
+        end
+        for cap, ov in pairs(fDef.provider_overrides or {}) do
+            if ov.scope ~= "self" and ov.scope ~= "build_context" and ov.scope ~= "bootstrap_subtree" then
+                errs[#errs + 1] = "feature '" .. fName .. "' provider_overrides['" .. cap .. "'] invalid scope '" .. tostring(ov.scope) .. "'"
+            end
         end
     end
     -- Validate sibling output references in `outputs:` are acyclic and reference declared outputs.

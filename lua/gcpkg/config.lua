@@ -276,9 +276,52 @@ function M.set_registries(list, st)
     local target = (type(st) == "table" and st.state) and util.join(st.state, "config.yaml")
                    or assert(M.path(), "gcpkg.config: store boundary not configured")
     local doc = fs.isfile(target) and (yaml.parse_file(target) or {}) or {}
-    doc.registries = util.deepcopy(list or {})
+    doc.registries = util.as_array(util.deepcopy(list or {}))
     write_doc(target, doc)
     return doc.registries
+end
+
+function M.add_registry(entry, st)
+    if type(entry) == "string" then
+        entry = { uri = entry }
+    end
+    assert(type(entry) == "table" and (entry.uri or entry.url), "gcpkg.config.add_registry: uri required")
+    local uri = tostring(entry.uri or entry.url)
+    local name = entry.name and tostring(entry.name) or nil
+    local list = M.read_registries(st)
+    local replaced = false
+    for i, r in ipairs(list) do
+        local rUri = type(r) == "table" and tostring(r.uri or r.url or "") or tostring(r)
+        local rName = type(r) == "table" and r.name and tostring(r.name) or nil
+        if (name and rName == name) or rUri == uri then
+            list[i] = util.deepcopy(entry)
+            replaced = true
+            break
+        end
+    end
+    if not replaced then
+        list[#list + 1] = util.deepcopy(entry)
+    end
+    return M.set_registries(list, st)
+end
+
+function M.remove_registry(nameOrUri, st)
+    local needle = tostring(nameOrUri or "")
+    assert(needle ~= "", "gcpkg.config.remove_registry: name or uri required")
+    local list = M.read_registries(st)
+    local kept = {}
+    local removed = 0
+    for _, r in ipairs(list) do
+        local rUri = type(r) == "table" and tostring(r.uri or r.url or "") or tostring(r)
+        local rName = type(r) == "table" and r.name and tostring(r.name) or nil
+        if rName == needle or rUri == needle then
+            removed = removed + 1
+        else
+            kept[#kept + 1] = r
+        end
+    end
+    M.set_registries(kept, st)
+    return removed, kept
 end
 
 -- Store-scoped security policy (`policy:` in `<store>/.gcpkg/config.yaml`, §8.11 Contract 9):
